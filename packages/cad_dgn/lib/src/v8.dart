@@ -63,8 +63,10 @@ abstract final class _T {
   static const bsplineKnots = 26;
   static const bsplineCurve = 27;
   static const bsplineWeights = 28;
+  static const dimension = 33;
   static const sharedCellDef = 34;
   static const sharedCell = 35;
+  static const multiline = 36;
   static const tag = 37;
   static const tableEntry = 95;
   static const referenceAttachment = 100;
@@ -730,6 +732,11 @@ class DgnV8Reader {
       case _T.tag:
         final t = _tag(e, p);
         return t == null ? const [] : [t];
+      case _T.multiline:
+        return _multiline(e, p);
+      case _T.dimension:
+        final d = _dimension(e, p);
+        if (d != null) return d;
     }
     final name = 'type ${e.type}';
     _skipped[name] = (_skipped[name] ?? 0) + 1;
@@ -982,6 +989,59 @@ class DgnV8Reader {
         widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
         style: 'font ${e.u8(0x68)}',
         normal: normal.isUnitZ ? CadVec3.unitZ : normal);
+  }
+
+  /// Wire-note terminators: dimensions (kind 8 or 9 in the byte at 0x84)
+  /// whose two points are an arrow tip on a wire (x, y, z from 0x130) and a
+  /// point back along the note's leader (from 0x160, after a record
+  /// marker FFFF at 0x158). The plots draw a filled arrowhead there, as
+  /// long as the two points are apart and 0.4 times as wide. Other
+  /// dimension kinds are not drawn yet.
+  List<CadEntity>? _dimension(_El e, CadEntityProps p) {
+    final kind = e.u8(0x84);
+    if ((kind != 8 && kind != 9) || e.u16(0x158) != 0xFFFF) return null;
+    final tip = _pt(e, 0x130, e.is3d);
+    final back = _pt(e, 0x160, e.is3d);
+    final dir = back - tip;
+    final length = dir.length;
+    if (length == 0 || !length.isFinite) return null;
+    final side = CadVec3(-dir.y, dir.x) * (0.2);
+    final a = back + side, b = back - side;
+    return [
+      CadHatch(p,
+          loops: [
+            [
+              CadPolylineVertex(tip.x, tip.y),
+              CadPolylineVertex(a.x, a.y),
+              CadPolylineVertex(b.x, b.y),
+            ]
+          ],
+          solid: true,
+          elevation: tip.z),
+      CadLine(p, start: tip, end: back),
+    ];
+  }
+
+  /// A multiline, drawn as its work line (the offset lines of its profile
+  /// aren't drawn yet).
+  ///
+  /// The only sample (GDAL's test file, one point, reported by GDAL as a
+  /// single point) gives: 0x7C the point count, 0x7E the line (profile)
+  /// count, 44-byte profiles from 0x80, then 40-byte point records whose
+  /// first 24 bytes are x, y, z. 2D multilines are assumed to use 32-byte
+  /// records.
+  List<CadEntity> _multiline(_El e, CadEntityProps p) {
+    final n = e.u16(0x7C);
+    final lines = e.u16(0x7E);
+    final size = e.is3d ? 40 : 32;
+    final start = 0x80 + lines * 44;
+    final pts = [
+      for (var i = 0; i < n && e.has(start + i * size, e.is3d ? 24 : 16); i++)
+        _pt(e, start + i * size, e.is3d),
+    ];
+    if (pts.isEmpty) return const [];
+    if (pts.length == 1) return [CadPoint(p, position: pts.first)];
+    return [_poly(p, pts)];
   }
 
   /// A tag (attribute value) displayed as text.

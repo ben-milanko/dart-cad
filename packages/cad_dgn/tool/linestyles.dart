@@ -36,8 +36,9 @@ void main(List<String> args) {
       }
       if (e.path.contains('Dgn^G') && type < 90 && len > 56) {
         final s = d.getInt32(p + 44, Endian.little);
-        if (s < 0 && s != -1 || s > 7 && s != 0x7fffffff)
+        if (s < 0 && s != -1 || s > 7 && s != 0x7fffffff) {
           used[s] = (used[s] ?? 0) + 1;
+        }
       }
       p += len;
     }
