@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('CadView builds', (tester) async {
-    await tester.pumpWidget(const CadView(drawing: CadDrawing()));
+    await tester.pumpWidget(CadView(drawing: CadDrawing()));
     expect(find.byType(CadView), findsOneWidget);
   });
 }

@@ -1,0 +1,208 @@
+import 'dart:typed_data';
+
+import 'bit_reader.dart';
+
+/// DWG release, from the `ACxxxx` tag. Comparisons use the numeric code.
+class DwgVersion implements Comparable<DwgVersion> {
+  const DwgVersion._(this.code, this.tag, this.release);
+
+  static const r13 = DwgVersion._(1012, 'AC1012', 'R13');
+  static const r14 = DwgVersion._(1014, 'AC1014', 'R14');
+  static const r2000 = DwgVersion._(1015, 'AC1015', 'R2000');
+  static const r2004 = DwgVersion._(1018, 'AC1018', 'R2004');
+  static const r2007 = DwgVersion._(1021, 'AC1021', 'R2007');
+  static const r2010 = DwgVersion._(1024, 'AC1024', 'R2010');
+  static const r2013 = DwgVersion._(1027, 'AC1027', 'R2013');
+  static const r2018 = DwgVersion._(1032, 'AC1032', 'R2018');
+
+  static const all = [r13, r14, r2000, r2004, r2007, r2010, r2013, r2018];
+
+  final int code;
+  final String tag;
+  final String release;
+
+  static DwgVersion? fromTag(String tag) {
+    for (final v in all) {
+      if (v.tag == tag) return v;
+    }
+    return null;
+  }
+
+  bool get isR13R14 => code <= 1014;
+  bool get isR2000Plus => code >= 1015;
+  bool get isR2004Plus => code >= 1018;
+  bool get isR2007Plus => code >= 1021;
+  bool get isR2010Plus => code >= 1024;
+  bool get isR2013Plus => code >= 1027;
+  bool get isR2018Plus => code >= 1032;
+
+  @override
+  int compareTo(DwgVersion other) => code.compareTo(other.code);
+
+  @override
+  String toString() => '$release ($tag)';
+}
+
+/// A custom class definition from AcDb:Classes.
+class DwgClass {
+  const DwgClass(
+      {required this.number,
+      required this.dxfName,
+      required this.cppName,
+      required this.appName,
+      required this.isEntity});
+
+  final int number;
+  final String dxfName;
+  final String cppName;
+  final String appName;
+  final bool isEntity;
+}
+
+/// The container layer of a DWG: where each object lives, independent of
+/// how the file organises its sections (R15 flat file vs R2004+ pages).
+class DwgFile {
+  DwgFile({
+    required this.version,
+    required this.codepage,
+    required this.classes,
+    required this.objectMap,
+    required this.objectData,
+    required this.headerVars,
+    List<String>? warnings,
+  }) : warnings = warnings ?? [];
+
+  final DwgVersion version;
+  final int codepage;
+
+  /// Keyed by class number (500+).
+  final Map<int, DwgClass> classes;
+
+  /// Handle to byte offset in [objectData], in map order.
+  final Map<int, int> objectMap;
+
+  /// The bytes object offsets index into: the whole file for R13-R15, the
+  /// decompressed AcDb:AcDbObjects section for R2004+.
+  final Uint8List objectData;
+
+  /// The raw AcDb:Header section payload (after the sentinel and size), or
+  /// null if it could not be located.
+  final Uint8List? headerVars;
+  final List<String> warnings;
+}
+
+const _headerSentinelLen = 16;
+
+/// Parses an R13, R14 or R2000 file (spec chapter 3).
+DwgFile readR15Container(Uint8List bytes, DwgVersion version) {
+  final r = BitReader(bytes);
+  final warnings = <String>[];
+  r.bitPosition = 0x13 * 8;
+  final codepage = r.readRS();
+  final count = r.readRL();
+  final seekers = <int, (int, int)>{};
+  for (var i = 0; i < count; i++) {
+    final no = r.readRC();
+    final seeker = r.readRL();
+    final size = r.readRL();
+    seekers[no] = (seeker, size);
+  }
+
+  final classes = <int, DwgClass>{};
+  final classLoc = seekers[1];
+  if (classLoc != null) {
+    try {
+      final cr = BitReader(bytes, bitPosition: (classLoc.$1 + 16) * 8);
+      final size = cr.readRL();
+      _readClassesR15(bytes, cr.bitPosition, size, classes);
+    } on DwgFormatException catch (e) {
+      warnings.add('classes section unreadable: ${e.message}');
+    }
+  } else {
+    warnings.add('no classes section locator');
+  }
+
+  final mapLoc = seekers[2];
+  if (mapLoc == null) {
+    throw DwgFormatException('no object map section locator');
+  }
+  final objectMap = readObjectMap(bytes, mapLoc.$1, warnings: warnings);
+
+  Uint8List? headerVars;
+  final hdrLoc = seekers[0];
+  if (hdrLoc != null) {
+    final start = hdrLoc.$1 + _headerSentinelLen;
+    if (start + 4 <= bytes.length) {
+      final size = ByteData.sublistView(bytes, start, start + 4)
+          .getUint32(0, Endian.little);
+      if (start + 4 + size <= bytes.length) {
+        headerVars = Uint8List.sublistView(bytes, start + 4, start + 4 + size);
+      }
+    }
+  }
+
+  return DwgFile(
+    version: version,
+    codepage: codepage,
+    classes: classes,
+    objectMap: objectMap,
+    objectData: bytes,
+    headerVars: headerVars,
+    warnings: warnings,
+  );
+}
+
+void _readClassesR15(
+    Uint8List bytes, int bitStart, int size, Map<int, DwgClass> out) {
+  final end = bitStart + size * 8;
+  final r = BitReader(bytes, bitPosition: bitStart, bitLimit: end);
+  // Each class is at least 7 fields; stop when too little remains to hold
+  // another (the tail is padding before the CRC).
+  while (r.bitsRemaining > 32) {
+    final number = r.readBS();
+    r.readBS(); // version / flags
+    final app = r.readT();
+    final cpp = r.readT();
+    final dxf = r.readT();
+    r.readBit(); // was a zombie
+    final itemClass = r.readBS();
+    out[number] = DwgClass(
+        number: number,
+        dxfName: dxf,
+        cppName: cpp,
+        appName: app,
+        isEntity: itemClass == 0x1F2);
+  }
+}
+
+/// Parses the object map (spec 23): runs of (handle delta, offset delta)
+/// modular chars in big-endian-sized sections. The first pair of each
+/// section is absolute.
+Map<int, int> readObjectMap(Uint8List bytes, int start,
+    {List<String>? warnings, int? end}) {
+  final map = <int, int>{};
+  var pos = start;
+  final limit = end ?? bytes.length;
+  while (pos + 2 <= limit) {
+    final size = (bytes[pos] << 8) | bytes[pos + 1];
+    if (size <= 2) break;
+    final sectionEnd = pos + size;
+    // Each section restarts the running handle and offset.
+    var handle = 0;
+    var loc = 0;
+    final r =
+        BitReader(bytes, bitPosition: (pos + 2) * 8, bitLimit: sectionEnd * 8);
+    try {
+      while (r.bitPosition < sectionEnd * 8) {
+        handle += r.readUMC();
+        loc += r.readMC();
+        map[handle] = loc;
+      }
+    } on DwgFormatException {
+      warnings?.add('object map section at $pos truncated');
+    }
+    // The section is followed by a big-endian CRC.
+    pos = sectionEnd + 2;
+  }
+  return map;
+}

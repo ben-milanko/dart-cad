@@ -1,5 +1,8 @@
 /// Format-neutral CAD drawing model shared by the DWG and DGN readers.
 library;
 
+export 'src/color.dart';
 export 'src/drawing.dart';
+export 'src/entities.dart';
 export 'src/format.dart';
+export 'src/geometry.dart';

@@ -1,4 +1,163 @@
-/// A parsed drawing. Placeholder until the entity model lands.
+import 'color.dart';
+import 'entities.dart';
+import 'format.dart';
+import 'geometry.dart';
+
+class CadLayer {
+  const CadLayer(this.name,
+      {this.color = const CadIndexColor(7),
+      this.linetype = 'Continuous',
+      this.lineweight = CadLineweight.byDefault,
+      this.on = true,
+      this.frozen = false,
+      this.locked = false,
+      this.plottable = true});
+
+  final String name;
+
+  /// Never ByLayer/ByBlock.
+  final CadColor color;
+  final String linetype;
+  final int lineweight;
+  final bool on;
+  final bool frozen;
+  final bool locked;
+  final bool plottable;
+
+  bool get visible => on && !frozen;
+}
+
+class CadLinetype {
+  const CadLinetype(this.name,
+      {this.description = '', this.pattern = const []});
+
+  final String name;
+  final String description;
+
+  /// Dash lengths in drawing units: positive draws, negative is a gap, zero
+  /// is a dot. Empty means continuous.
+  final List<double> pattern;
+
+  double get patternLength => pattern.fold(0.0, (sum, d) => sum + d.abs());
+}
+
+class CadTextStyle {
+  const CadTextStyle(this.name,
+      {this.font = '',
+      this.bigFont = '',
+      this.height = 0,
+      this.widthFactor = 1,
+      this.oblique = 0});
+
+  final String name;
+  final String font;
+  final String bigFont;
+
+  /// Fixed height, 0 when variable.
+  final double height;
+  final double widthFactor;
+  final double oblique;
+}
+
+class CadBlock {
+  CadBlock(this.name,
+      {this.basePoint = CadVec3.zero,
+      List<CadEntity>? entities,
+      this.isXref = false,
+      this.xrefPath = ''})
+      : entities = entities ?? [];
+
+  final String name;
+  final CadVec3 basePoint;
+  final List<CadEntity> entities;
+  final bool isXref;
+  final String xrefPath;
+
+  bool get isAnonymous => name.startsWith('*');
+}
+
+/// A paper-space layout (sheet). Model space is [CadDrawing.modelSpace].
+class CadLayout {
+  const CadLayout(this.name, {required this.block, this.tabOrder = 0});
+
+  final String name;
+
+  /// Name of the block holding this layout's entities.
+  final String block;
+  final int tabOrder;
+}
+
+/// Measurement units of drawing coordinates.
+enum CadUnits {
+  unitless,
+  inches,
+  feet,
+  miles,
+  millimeters,
+  centimeters,
+  meters,
+  kilometers,
+}
+
+/// Severity of a problem found while reading.
+enum CadDiagnosticLevel { info, warning, error }
+
+class CadDiagnostic {
+  const CadDiagnostic(this.level, this.message);
+  final CadDiagnosticLevel level;
+  final String message;
+  @override
+  String toString() => '${level.name}: $message';
+}
+
+/// A parsed drawing.
 class CadDrawing {
-  const CadDrawing();
+  CadDrawing({
+    this.format = CadFormat.unknown,
+    this.version = '',
+    Map<String, CadLayer>? layers,
+    Map<String, CadLinetype>? linetypes,
+    Map<String, CadTextStyle>? textStyles,
+    Map<String, CadBlock>? blocks,
+    List<CadEntity>? modelSpace,
+    List<CadLayout>? layouts,
+    List<CadDiagnostic>? diagnostics,
+    this.units = CadUnits.unitless,
+  })  : layers = layers ?? {},
+        linetypes = linetypes ?? {},
+        textStyles = textStyles ?? {},
+        blocks = blocks ?? {},
+        modelSpace = modelSpace ?? [],
+        layouts = layouts ?? [],
+        diagnostics = diagnostics ?? [];
+
+  final CadFormat format;
+
+  /// Format-specific version label, e.g. `AC1015` or `V7`.
+  final String version;
+
+  /// Keyed by name, case-sensitive as stored. Use [layer] for lookups.
+  final Map<String, CadLayer> layers;
+  final Map<String, CadLinetype> linetypes;
+  final Map<String, CadTextStyle> textStyles;
+  final Map<String, CadBlock> blocks;
+  final List<CadEntity> modelSpace;
+  final List<CadLayout> layouts;
+  final List<CadDiagnostic> diagnostics;
+  CadUnits units;
+
+  late final Map<String, CadLayer> _layersUpper = {
+    for (final l in layers.values) l.name.toUpperCase(): l
+  };
+  late final Map<String, CadBlock> _blocksUpper = {
+    for (final b in blocks.values) b.name.toUpperCase(): b
+  };
+
+  /// Case-insensitive layer lookup (CAD names are case-insensitive).
+  CadLayer? layer(String name) =>
+      layers[name] ?? _layersUpper[name.toUpperCase()];
+
+  /// Case-insensitive block lookup.
+  CadBlock? block(String name) =>
+      blocks[name] ?? _blocksUpper[name.toUpperCase()];
 }

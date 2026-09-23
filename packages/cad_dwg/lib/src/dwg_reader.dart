@@ -1,0 +1,415 @@
+import 'dart:typed_data';
+
+import 'package:cad_model/cad_model.dart';
+
+import 'bit_reader.dart';
+import 'dwg_file.dart';
+import 'entity_decoder.dart';
+import 'objects.dart';
+import 'r2004.dart';
+
+/// Thrown for files this reader cannot open at all.
+class DwgUnsupportedException implements Exception {
+  DwgUnsupportedException(this.message);
+  final String message;
+  @override
+  String toString() => 'DwgUnsupportedException: $message';
+}
+
+/// Reads a DWG file into a [CadDrawing].
+///
+/// Lenient: an object that fails to decode is skipped and reported in
+/// [CadDrawing.diagnostics]. Throws [DwgUnsupportedException] only when the
+/// container itself can't be read.
+CadDrawing readDwg(Uint8List bytes) {
+  if (bytes.length < 0x80) {
+    throw DwgUnsupportedException('file too short to be a DWG');
+  }
+  final tag = String.fromCharCodes(bytes.sublist(0, 6));
+  final version = DwgVersion.fromTag(tag);
+  if (version == null) {
+    throw DwgUnsupportedException('unsupported or pre-R13 DWG version $tag');
+  }
+  final DwgFile file;
+  try {
+    file = openDwgContainer(bytes, version);
+  } on DwgFormatException catch (e) {
+    throw DwgUnsupportedException('cannot read $version container: $e');
+  }
+  return DwgDrawingBuilder(file).build();
+}
+
+/// Dispatches to the container reader for [version].
+DwgFile openDwgContainer(Uint8List bytes, DwgVersion version) {
+  if (!version.isR2004Plus) return readR15Container(bytes, version);
+  if (version == DwgVersion.r2007) {
+    throw DwgUnsupportedException('$version container is not supported yet');
+  }
+  return readR2004Container(bytes, version);
+}
+
+class _BlockInfo {
+  _BlockInfo(this.handle, this.name);
+  final int handle;
+  final String name;
+  CadVec3 base = CadVec3.zero;
+  bool isXref = false;
+  String xrefPath = '';
+  List<int> owned = const [];
+}
+
+/// Builds a [CadDrawing] from an opened [DwgFile].
+class DwgDrawingBuilder {
+  DwgDrawingBuilder(this.file) : reader = DwgObjectReader(file);
+
+  final DwgFile file;
+  final DwgObjectReader reader;
+  final _diag = <CadDiagnostic>[];
+  final _skipped = <String, int>{};
+  final _failed = <String, int>{};
+  final _firstError = <String, String>{};
+
+  final layerNames = <int, String>{};
+  final ltypeNames = <int, String>{};
+  final styleNames = <int, String>{};
+  final _blocks = <int, _BlockInfo>{};
+  final _usedBlockNames = <String>{};
+  final _anonCounter = <String, int>{};
+
+  CadDrawing build() {
+    for (final w in file.warnings) {
+      _diag.add(CadDiagnostic(CadDiagnosticLevel.warning, w));
+    }
+    final byType = <int, List<int>>{};
+    final order = <int>[];
+    for (final handle in file.objectMap.keys) {
+      final type = reader.peekType(handle);
+      if (type == null) continue;
+      (byType[type] ??= []).add(handle);
+      order.add(handle);
+    }
+
+    final drawing =
+        CadDrawing(format: CadFormat.dwg, version: file.version.tag);
+
+    for (final h in byType[DwgType.layer] ?? const <int>[]) {
+      _guard('LAYER', () => _readLayer(h, drawing), h);
+    }
+    for (final h in byType[DwgType.ltype] ?? const <int>[]) {
+      _guard('LTYPE', () => _readLtype(h, drawing));
+    }
+    for (final h in byType[DwgType.style] ?? const <int>[]) {
+      _guard('STYLE', () => _readStyle(h, drawing));
+    }
+    for (final h in byType[DwgType.blockHeader] ?? const <int>[]) {
+      _guard('BLOCK_HEADER', () => _readBlockHeader(h), h);
+    }
+
+    final decoder = DwgEntityDecoder(this);
+    final records = <int, DwgEntityRecord>{};
+    for (final handle in order) {
+      final type = reader.peekType(handle)!;
+      if (!reader.isEntityType(type)) continue;
+      final name = reader.typeName(type);
+      _guard(name, () {
+        final rec = decoder.decode(handle);
+        if (rec != null) {
+          records[handle] = rec;
+        } else {
+          _skipped[name] = (_skipped[name] ?? 0) + 1;
+        }
+      }, handle);
+    }
+
+    // Group entities by the block that owns them, children under parents.
+    int? modelHandle, paperHandle;
+    for (final b in _blocks.values) {
+      final upper = b.name.toUpperCase();
+      if (upper == '*MODEL_SPACE') modelHandle = b.handle;
+      if (upper == '*PAPER_SPACE') paperHandle = b.handle;
+    }
+    final contents = <int, List<DwgEntityRecord>>{};
+    for (final rec in records.values) {
+      final owner = switch (rec.header.entmode) {
+        2 => modelHandle,
+        1 => paperHandle,
+        _ => rec.header.owner,
+      };
+      if (owner == null) continue;
+      final parent = records[owner];
+      if (parent != null) {
+        parent.children.add(rec);
+      } else {
+        (contents[owner] ??= []).add(rec);
+      }
+    }
+
+    for (final b in _blocks.values) {
+      var recs = contents[b.handle] ?? const <DwgEntityRecord>[];
+      if (b.owned.isNotEmpty) {
+        final rank = {for (var i = 0; i < b.owned.length; i++) b.owned[i]: i};
+        recs = [...recs]..sort((x, y) =>
+            (rank[x.handle] ?? 1 << 30).compareTo(rank[y.handle] ?? 1 << 30));
+      }
+      final entities = <CadEntity>[];
+      for (final rec in recs) {
+        _guard(rec.typeName, () => entities.addAll(rec.finish(rec)));
+      }
+      if (b.handle == modelHandle) {
+        drawing.modelSpace.addAll(entities);
+      } else {
+        drawing.blocks[b.name] = CadBlock(b.name,
+            basePoint: b.base,
+            entities: entities,
+            isXref: b.isXref,
+            xrefPath: b.xrefPath);
+      }
+    }
+
+    final layouts = <CadLayout>[];
+    for (final h in byType[DwgType.layout] ?? const <int>[]) {
+      _guard('LAYOUT', () => _readLayout(h, layouts));
+    }
+    for (final c in file.classes.values) {
+      if (c.dxfName == 'LAYOUT') {
+        for (final h in byType[c.number] ?? const <int>[]) {
+          _guard('LAYOUT', () => _readLayout(h, layouts));
+        }
+      }
+    }
+    layouts.sort((a, b) => a.tabOrder.compareTo(b.tabOrder));
+    drawing.layouts.addAll(layouts);
+
+    if (_skipped.isNotEmpty) {
+      _diag.add(CadDiagnostic(CadDiagnosticLevel.info,
+          'entity types not drawn yet: ${_fmtCounts(_skipped)}'));
+    }
+    if (_failed.isNotEmpty) {
+      _diag.add(CadDiagnostic(CadDiagnosticLevel.warning,
+          'objects that failed to decode: ${_fmtCounts(_failed)}'));
+      for (final e in _firstError.entries) {
+        _diag.add(CadDiagnostic(
+            CadDiagnosticLevel.info, 'first ${e.key} error: ${e.value}'));
+      }
+    }
+    drawing.diagnostics.addAll(_diag);
+    return drawing;
+  }
+
+  static String _fmtCounts(Map<String, int> m) =>
+      (m.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
+          .map((e) => '${e.key} x${e.value}')
+          .join(', ');
+
+  void _guard(String what, void Function() body, [int? handle]) {
+    final at = handle == null ? '' : ' (handle 0x${handle.toRadixString(16)})';
+    try {
+      body();
+    } on DwgFormatException catch (e) {
+      _fail(what, '${e.message}$at');
+    } on RangeError catch (e) {
+      _fail(what, '$e$at');
+    }
+  }
+
+  void _fail(String what, String message) {
+    _failed[what] = (_failed[what] ?? 0) + 1;
+    _firstError[what] ??= message;
+  }
+
+  /// Layer name for a handle, falling back to "0".
+  String layerName(int handle) => layerNames[handle] ?? '0';
+  String? ltypeName(int handle) => ltypeNames[handle];
+  String styleName(int handle) => styleNames[handle] ?? 'Standard';
+  String? blockName(int handle) => _blocks[handle]?.name;
+
+  (DwgObject, DwgEntityHeader?)? open(int handle) => reader.open(handle);
+
+  /// Reads the common table-record prefix: name, 64-flag, xref index, xdep.
+  ///
+  /// R2007+ files store only two flag bits here (no xref-index BS), which
+  /// real files confirm: the following fields only line up that way.
+  String _tableName(DwgObject o) {
+    final name = o.readTV();
+    o.data.readBit();
+    if (!o.version.isR2007Plus) o.data.readBS();
+    o.data.readBit();
+    return name;
+  }
+
+  void _readLayer(int handle, CadDrawing drawing) {
+    final (o, _) = open(handle)!;
+    final r = o.data;
+    final name = _tableName(o);
+    var frozen = false, on = true, locked = false, plot = true;
+    var lw = CadLineweight.byDefault;
+    if (o.version.isR13R14) {
+      frozen = r.readBit();
+      on = r.readBit();
+      r.readBit();
+      locked = r.readBit();
+    } else {
+      final v = r.readBS();
+      frozen = v & 1 != 0;
+      on = v & 2 == 0;
+      locked = v & 8 != 0;
+      plot = v & 16 != 0;
+      lw = lineweightFromIndex((v & 0x3E0) >> 5);
+    }
+    final (color, index) = o.readCmcWithIndex();
+    if (index < 0) on = false;
+    o.readHandle(); // xref block
+    if (o.version.isR2000Plus) o.readHandle(); // plot style
+    if (o.version.isR2007Plus) o.readHandle(); // material
+    final lt = o.readHandle();
+    layerNames[o.handle] = name;
+    drawing.layers[name] = CadLayer(name,
+        color: color is CadIndexColor || color is CadTrueColor
+            ? color
+            : const CadIndexColor(7),
+        linetype: ltypeNames[lt] ?? 'Continuous',
+        lineweight: lw,
+        on: on,
+        frozen: frozen,
+        locked: locked,
+        plottable: plot);
+    _pendingLayerLtypes[name] = lt;
+  }
+
+  final _pendingLayerLtypes = <String, int>{};
+
+  void _readLtype(int handle, CadDrawing drawing) {
+    final (o, _) = open(handle)!;
+    final r = o.data;
+    final name = _tableName(o);
+    final desc = o.readTV();
+    r.readBD(); // pattern length
+    r.readRC(); // alignment
+    final n = r.readRC();
+    final pattern = <double>[];
+    for (var i = 0; i < n; i++) {
+      pattern.add(r.readBD());
+      r.readBS();
+      r.readRD();
+      r.readRD();
+      r.readBD();
+      r.readBD();
+      r.readBS();
+    }
+    ltypeNames[o.handle] = name;
+    drawing.linetypes[name] =
+        CadLinetype(name, description: desc, pattern: pattern);
+    // Layers read before their linetype get patched up.
+    for (final e in _pendingLayerLtypes.entries) {
+      if (e.value == o.handle) {
+        final l = drawing.layers[e.key]!;
+        drawing.layers[e.key] = CadLayer(l.name,
+            color: l.color,
+            linetype: name,
+            lineweight: l.lineweight,
+            on: l.on,
+            frozen: l.frozen,
+            locked: l.locked,
+            plottable: l.plottable);
+      }
+    }
+  }
+
+  void _readStyle(int handle, CadDrawing drawing) {
+    final (o, _) = open(handle)!;
+    final r = o.data;
+    final name = _tableName(o);
+    r.readBit(); // vertical
+    r.readBit(); // shape file
+    final height = r.readBD();
+    final width = r.readBD();
+    final oblique = r.readBD();
+    r.readRC(); // generation
+    r.readBD(); // last height
+    final font = o.readTV();
+    final bigFont = o.readTV();
+    styleNames[o.handle] = name;
+    if (name.isNotEmpty) {
+      drawing.textStyles[name] = CadTextStyle(name,
+          font: font,
+          bigFont: bigFont,
+          height: height,
+          widthFactor: width == 0 ? 1 : width,
+          oblique: oblique);
+    }
+  }
+
+  void _readBlockHeader(int handle) {
+    final (o, _) = open(handle)!;
+    final r = o.data;
+    var name = _tableName(o);
+    final anonymous = r.readBit();
+    r.readBit(); // has attdefs
+    final isXref = r.readBit();
+    final overlaid = r.readBit();
+    if (o.version.isR2000Plus) r.readBit(); // loaded
+    var ownedCount = 0;
+    if (o.version.isR2004Plus) ownedCount = r.readBL();
+    final base = r.read3BD();
+    final xrefPath = o.readTV();
+    // Anonymous blocks are stored as a bare prefix (`*D`, `*U`, ...);
+    // number them the way AutoCAD does on load so names stay unique.
+    if (anonymous || _usedBlockNames.contains(name.toUpperCase())) {
+      final prefix = name.isEmpty ? '*U' : name;
+      var n = _anonCounter[prefix] ?? 1;
+      while (_usedBlockNames.contains('$prefix$n'.toUpperCase())) {
+        n++;
+      }
+      _anonCounter[prefix] = n + 1;
+      name = '$prefix$n';
+    }
+    _usedBlockNames.add(name.toUpperCase());
+    final info = _BlockInfo(o.handle, name)
+      ..base = base
+      ..isXref = isXref || overlaid
+      ..xrefPath = xrefPath;
+    _blocks[o.handle] = info;
+    o.readHandle(); // NULL
+    o.readHandle(); // BLOCK entity
+    if (o.version.isR2004Plus) {
+      info.owned = [for (var i = 0; i < ownedCount; i++) o.readHandle()];
+    }
+  }
+
+  void _readLayout(int handle, List<CadLayout> out) {
+    final (o, _) = open(handle)!;
+    final r = o.data;
+    o.readTV(); // page setup name
+    o.readTV(); // printer / config
+    r.readBS();
+    for (var i = 0; i < 6; i++) {
+      r.readBD();
+    }
+    o.readTV(); // paper size
+    r.read2BD();
+    r.readBS();
+    r.readBS();
+    r.readBS();
+    r.read2BD();
+    r.read2BD();
+    if (!o.version.isR2004Plus) r.readT(); // plot view name
+    r.readBD();
+    r.readBD();
+    o.readTV(); // style sheet
+    r.readBS();
+    r.readBD();
+    r.read2BD();
+    if (o.version.isR2004Plus) {
+      r.readBS();
+      r.readBS();
+      r.readBS();
+    }
+    final name = o.readTV();
+    final tab = r.readBL();
+    if (o.version.isR2004Plus) o.readHandle(); // plot view
+    if (o.version.isR2007Plus) o.readHandle(); // visual style
+    final block = blockName(o.readHandle());
+    if (block == null || block.toUpperCase() == '*MODEL_SPACE') return;
+    out.add(CadLayout(name, block: block, tabOrder: tab));
+  }
+}

@@ -1,4 +1,4 @@
-/// See README.md at the repo root for this package's place in the stack.
+/// Pure-Dart reader for AutoCAD DWG drawings.
 library;
 
-export 'package:cad_model/cad_model.dart' show CadDrawing;
+export 'src/dwg_reader.dart' show readDwg, DwgUnsupportedException;

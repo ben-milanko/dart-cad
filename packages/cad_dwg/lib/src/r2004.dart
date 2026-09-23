@@ -1,0 +1,369 @@
+import 'dart:typed_data';
+
+import 'bit_reader.dart';
+import 'dwg_file.dart';
+
+/// Decompresses the R2004 LZ77 variant (spec 4.7) from [src] into [dst]
+/// starting at [dstOffset]. Returns the number of bytes written.
+int decompressR2004(Uint8List src, Uint8List dst,
+    {int srcOffset = 0, int? srcEnd, int dstOffset = 0, int? dstEnd}) {
+  var ip = srcOffset;
+  final iend = srcEnd ?? src.length;
+  var op = dstOffset;
+  final oend = dstEnd ?? dst.length;
+
+  int byte() {
+    if (ip >= iend) {
+      throw DwgFormatException('compressed stream truncated');
+    }
+    return src[ip++];
+  }
+
+  void literal(int n) {
+    if (ip + n > iend || op + n > oend) {
+      throw DwgFormatException('literal run of $n overruns the buffer');
+    }
+    dst.setRange(op, op + n, src, ip);
+    ip += n;
+    op += n;
+  }
+
+  // Literal Length. Returns 0 (and pushes the byte back) when the next byte
+  // is really an opcode.
+  int literalLength() {
+    final b = byte();
+    if (b == 0) {
+      var total = 0x0F;
+      while (true) {
+        final c = byte();
+        if (c == 0) {
+          total += 0xFF;
+        } else {
+          return total + c + 3;
+        }
+      }
+    }
+    if (b & 0xF0 != 0) {
+      ip--;
+      return 0;
+    }
+    return b + 3;
+  }
+
+  int longCompressionOffset() {
+    var b = byte();
+    if (b != 0) return b;
+    var total = 0xFF;
+    while ((b = byte()) == 0) {
+      total += 0xFF;
+    }
+    return total + b;
+  }
+
+  literal(literalLength());
+  while (ip < iend) {
+    final op1 = byte();
+    int count, offset, lit;
+    if (op1 == 0x11) break;
+    if (op1 >= 0x40) {
+      count = (op1 >> 4) - 1;
+      final op2 = byte();
+      offset = (op2 << 2) | ((op1 & 0x0C) >> 2);
+      lit = op1 & 0x03;
+    } else if (op1 >= 0x21) {
+      count = op1 - 0x1E;
+      (offset, lit) = _twoByteOffset(byte, 0);
+    } else if (op1 == 0x20) {
+      count = longCompressionOffset() + 0x21;
+      (offset, lit) = _twoByteOffset(byte, 0);
+    } else if (op1 >= 0x12) {
+      count = (op1 & 0x0F) + 2;
+      (offset, lit) = _twoByteOffset(byte, 0x3FFF);
+    } else if (op1 == 0x10) {
+      count = longCompressionOffset() + 9;
+      (offset, lit) = _twoByteOffset(byte, 0x3FFF);
+    } else {
+      throw DwgFormatException('invalid opcode 0x${op1.toRadixString(16)}');
+    }
+    // Back-reference; may overlap its own output.
+    var from = op - offset - 1;
+    if (from < dstOffset || op + count > oend) {
+      throw DwgFormatException('back-reference out of range');
+    }
+    for (var i = 0; i < count; i++) {
+      dst[op++] = dst[from++];
+    }
+    if (lit == 0) lit = literalLength();
+    literal(lit);
+  }
+  return op - dstOffset;
+}
+
+(int, int) _twoByteOffset(int Function() byte, int add) {
+  final first = byte();
+  final offset = ((first >> 2) | (byte() << 6)) + add;
+  return (offset, first & 0x03);
+}
+
+/// The 0x6C-byte XOR mask for the R2004 file header (spec 4.1).
+final Uint8List r2004HeaderMagic = () {
+  final out = Uint8List(0x100);
+  var seed = 1;
+  for (var i = 0; i < out.length; i++) {
+    seed = (seed * 0x343FD + 0x269EC3) & 0xFFFFFFFF;
+    out[i] = (seed >> 16) & 0xFF;
+  }
+  return out;
+}();
+
+class _SectionInfo {
+  _SectionInfo(this.name, this.size, this.maxPageSize, this.compressed,
+      this.encrypted, this.pages);
+  final String name;
+  final int size;
+  final int maxPageSize;
+  final bool compressed;
+  final int encrypted;
+
+  /// (page number, compressed size, start offset).
+  final List<(int, int, int)> pages;
+}
+
+/// Section directory of an R2004-style file (R2004, R2010, R2013, R2018).
+class R2004Sections {
+  R2004Sections._(this.bytes, this._pageAddress, this._sections);
+
+  final Uint8List bytes;
+  final Map<int, int> _pageAddress;
+  final Map<String, _SectionInfo> _sections;
+
+  Iterable<String> get names => _sections.keys;
+
+  static R2004Sections open(Uint8List bytes) {
+    if (bytes.length < 0x100) throw DwgFormatException('file too short');
+    final hdr = Uint8List(0x6C);
+    for (var i = 0; i < 0x6C; i++) {
+      hdr[i] = bytes[0x80 + i] ^ r2004HeaderMagic[i];
+    }
+    final id = String.fromCharCodes(hdr.sublist(0, 11));
+    if (id != 'AcFssFcAJMB') {
+      throw DwgFormatException('bad R2004 file header id "$id"');
+    }
+    final h = ByteData.sublistView(hdr);
+    final pageMapAddr = h.getUint64(0x54, Endian.little) + 0x100;
+    final sectionMapId = h.getUint32(0x5C, Endian.little);
+
+    // Section page map: (page number, size) running from 0x100.
+    final pageMap = _readSystemPage(bytes, pageMapAddr);
+    final pm = ByteData.sublistView(pageMap);
+    final pageAddress = <int, int>{};
+    var addr = 0x100;
+    var i = 0;
+    while (i + 8 <= pageMap.length) {
+      final number = pm.getInt32(i, Endian.little);
+      final size = pm.getInt32(i + 4, Endian.little);
+      i += 8;
+      if (number < 0) {
+        i += 16;
+      } else {
+        pageAddress[number] = addr;
+      }
+      addr += size;
+    }
+
+    final smAddr = pageAddress[sectionMapId];
+    if (smAddr == null) throw DwgFormatException('section map page missing');
+    final sm = _readSystemPage(bytes, smAddr);
+    final s = ByteData.sublistView(sm);
+    final count = s.getInt32(0, Endian.little);
+    var p = 0x14;
+    final sections = <String, _SectionInfo>{};
+    for (var n = 0; n < count && p + 0x60 <= sm.length; n++) {
+      final size = s.getUint64(p, Endian.little);
+      final pageCount = s.getUint32(p + 0x08, Endian.little);
+      final maxPageSize = s.getUint32(p + 0x0C, Endian.little);
+      final compressed = s.getUint32(p + 0x14, Endian.little) == 2;
+      final encrypted = s.getUint32(p + 0x1C, Endian.little);
+      final nameBytes = sm.sublist(p + 0x20, p + 0x60);
+      final z = nameBytes.indexOf(0);
+      final name =
+          String.fromCharCodes(z < 0 ? nameBytes : nameBytes.sublist(0, z));
+      p += 0x60;
+      final pages = <(int, int, int)>[];
+      for (var k = 0; k < pageCount && p + 16 <= sm.length; k++) {
+        pages.add((
+          s.getInt32(p, Endian.little),
+          s.getUint32(p + 4, Endian.little),
+          s.getUint64(p + 8, Endian.little)
+        ));
+        p += 16;
+      }
+      sections[name] =
+          _SectionInfo(name, size, maxPageSize, compressed, encrypted, pages);
+    }
+    return R2004Sections._(bytes, pageAddress, sections);
+  }
+
+  /// Reads a system page (spec 4.3) and returns its decompressed data.
+  static Uint8List _readSystemPage(Uint8List bytes, int addr) {
+    final d = ByteData.sublistView(bytes, addr, addr + 0x14);
+    final decompSize = d.getUint32(4, Endian.little);
+    final compSize = d.getUint32(8, Endian.little);
+    final type = d.getUint32(12, Endian.little);
+    final start = addr + 0x14;
+    if (type != 2) {
+      return Uint8List.sublistView(bytes, start, start + decompSize);
+    }
+    final out = Uint8List(decompSize);
+    decompressR2004(bytes, out, srcOffset: start, srcEnd: start + compSize);
+    return out;
+  }
+
+  /// Assembles the logical section [name], or null if absent.
+  Uint8List? section(String name) {
+    final info = _sections[name];
+    if (info == null) return null;
+    if (info.encrypted == 1) {
+      throw DwgFormatException('section $name is encrypted');
+    }
+    final out = Uint8List(info.size);
+    for (final (number, compSize, startOffset) in info.pages) {
+      final addr = _pageAddress[number];
+      if (addr == null || startOffset >= out.length) continue;
+      final hdr = ByteData(32);
+      final mask = 0x4164536B ^ addr;
+      for (var j = 0; j < 8; j++) {
+        hdr.setUint32(
+            j * 4,
+            ByteData.sublistView(bytes, addr + j * 4, addr + j * 4 + 4)
+                    .getUint32(0, Endian.little) ^
+                (mask & 0xFFFFFFFF),
+            Endian.little);
+      }
+      final dataSize = hdr.getUint32(8, Endian.little);
+      final src = addr + 32;
+      final n = (out.length - startOffset).clamp(0, info.maxPageSize);
+      if (info.compressed) {
+        // Pages decompress to a full maxPageSize even when the section ends
+        // sooner, so decompress into scratch and copy what fits.
+        final page = Uint8List(info.maxPageSize);
+        decompressR2004(bytes, page,
+            srcOffset: src,
+            srcEnd: src + (dataSize == 0 ? compSize : dataSize));
+        out.setRange(startOffset, startOffset + n, page);
+      } else {
+        out.setRange(startOffset, startOffset + n, bytes, src);
+      }
+    }
+    return out;
+  }
+}
+
+/// Parses an R2004-style container (R2004, R2010, R2013, R2018).
+DwgFile readR2004Container(Uint8List bytes, DwgVersion version) {
+  final warnings = <String>[];
+  final secs = R2004Sections.open(bytes);
+  final maint = bytes[0x0B];
+  final codepage = bytes[0x13] | (bytes[0x14] << 8);
+
+  final objects = secs.section('AcDb:AcDbObjects');
+  if (objects == null) throw DwgFormatException('no AcDb:AcDbObjects');
+  final handles = secs.section('AcDb:Handles');
+  if (handles == null) throw DwgFormatException('no AcDb:Handles');
+  final objectMap = readObjectMap(handles, 0, warnings: warnings);
+
+  final classes = <int, DwgClass>{};
+  try {
+    final cls = secs.section('AcDb:Classes');
+    if (cls != null) readClassesR18(cls, version, maint, classes);
+  } on DwgFormatException catch (e) {
+    warnings.add('classes section unreadable: ${e.message}');
+  }
+
+  Uint8List? headerVars;
+  final hv = secs.section('AcDb:Header');
+  if (hv != null && hv.length > 20) {
+    var off = 16;
+    final size = ByteData.sublistView(hv).getUint32(off, Endian.little);
+    off += 4;
+    if ((version.isR2010Plus && maint > 3) || version.isR2018Plus) off += 4;
+    if (off + size <= hv.length) {
+      headerVars = Uint8List.sublistView(hv, off, off + size);
+    }
+  }
+
+  return DwgFile(
+    version: version,
+    codepage: codepage,
+    classes: classes,
+    objectMap: objectMap,
+    objectData: objects,
+    headerVars: headerVars,
+    warnings: warnings,
+  );
+}
+
+/// Reads the R2004+ AcDb:Classes section (spec 10.2).
+void readClassesR18(
+    Uint8List data, DwgVersion version, int maint, Map<int, DwgClass> out) {
+  final r = BitReader(data, bitPosition: 16 * 8);
+  final size = r.readRL();
+  if ((version.isR2010Plus && maint > 3) || version.isR2018Plus) r.readRL();
+  final start = r.bitPosition;
+  var end = start + size * 8;
+  BitReader strings = r;
+  if (version.isR2007Plus) {
+    // The data area begins with its size in bits; strings sit at its end,
+    // located the same way as an object's string stream.
+    final bits = r.readRL();
+    end = start + bits;
+    final s = _classStrings(data, start, end);
+    if (s != null) strings = s;
+  }
+  r.bitLimit = end;
+  r.readBS(); // max class number
+  r.readRC();
+  r.readRC();
+  r.readBit();
+  String tv() => version.isR2007Plus ? strings.readTU() : r.readT();
+  while (r.bitsRemaining > 32) {
+    final number = r.readBS();
+    r.readBS(); // proxy flags
+    final app = tv();
+    final cpp = tv();
+    final dxf = tv();
+    r.readBit();
+    final itemClass = r.readBS();
+    r.readBL();
+    r.readBS();
+    r.readBS();
+    r.readBL();
+    r.readBL();
+    out[number] = DwgClass(
+        number: number,
+        dxfName: dxf,
+        cppName: cpp,
+        appName: app,
+        isEntity: itemClass == 0x1F2);
+    if (strings != r && strings.bitsRemaining <= 0) break;
+  }
+}
+
+BitReader? _classStrings(Uint8List bytes, int start, int endBit) {
+  final flagPos = endBit - 1;
+  final probe = BitReader(bytes, bitPosition: flagPos);
+  if (!probe.readBit()) return null;
+  var pos = flagPos - 16;
+  probe.bitPosition = pos;
+  var size = probe.readRS() & 0xFFFF;
+  if (size & 0x8000 != 0) {
+    pos -= 16;
+    probe.bitPosition = pos;
+    final hi = probe.readRS() & 0xFFFF;
+    size = (size & 0x7FFF) | (hi << 15);
+  }
+  final strStart = pos - size;
+  if (strStart < start) return null;
+  // Keep the data reader from running into the string area.
+  return BitReader(bytes, bitPosition: strStart, bitLimit: pos);
+}
