@@ -1,0 +1,42 @@
+# dart-cad - pure-Dart DWG/DGN reader & Flutter viewer
+
+Monorepo using **pub workspaces** (root `pubspec.yaml` lists members under
+`packages/`). Flutter is managed with **fvm** (see `.fvmrc`, pinned to
+Trax's version); use `fvm flutter` / `fvm dart`.
+
+## Commands
+
+- `fvm flutter pub get` (at repo root - resolves every workspace package)
+- `fvm dart analyze` (at root)
+- `cd packages/<pkg> && fvm dart test` (pure-Dart packages)
+- `cd packages/dart_cad_viewer && fvm flutter test`
+
+## Layering rules (strict)
+
+`cad_model` ← `cad_dwg`, `cad_dgn` ← `cad_graphics` ← `dart_cad_viewer`
+
+(`cad_graphics` depends only on `cad_model`; the readers never depend on
+each other or on `cad_graphics`.)
+
+- `dart:ui` and Flutter imports are **only** allowed in `dart_cad_viewer`.
+  Everything else must run on the Dart VM (server/CLI/tests) and on the web.
+- `dart:io` is not allowed anywhere in `lib/` (web support).
+- `cad_model` is format-neutral: no DWG handles or DGN element types leak
+  into it. Keep format-specific data as an opaque extension on the entity
+  if the viewer needs it later.
+
+## Design conventions
+
+- Parsers are lenient on input (real drawings are broken: bad CRCs,
+  truncated sections, unknown object classes) and never throw on an unknown
+  entity. Skip it and record a diagnostic.
+- Bytes stay as `Uint8List.sublistView` views until decoded. DWG bit
+  streams read through one `BitReader`, never ad-hoc shifts.
+- Test fixtures are built programmatically where possible so offsets and
+  CRCs are always correct. Real drawings go in `corpus/` (git-ignored).
+
+## Clean room
+
+LibreDWG is GPLv3 and this repo is Apache-2.0. Never copy or port its
+code. Work from the ODA DWG spec and the DGN docs. LibreDWG may be used
+only as an external oracle in tests.

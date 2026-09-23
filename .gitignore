@@ -1,0 +1,13 @@
+.dart_tool/
+build/
+coverage/
+doc/api/
+.fvm/
+.idea/
+*.iml
+.DS_Store
+
+# local test corpus of real-world DWG/DGN drawings (never committed; often
+# client or licensed data)
+corpus/
+output/

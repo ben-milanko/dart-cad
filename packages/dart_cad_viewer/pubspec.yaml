@@ -1,0 +1,25 @@
+name: dart_cad_viewer
+description: >-
+  Flutter viewer for DWG and DGN drawings: pan/zoom canvas, layers, and model/layout spaces. No native CAD libraries.
+version: 0.0.1
+repository: https://github.com/ben-milanko/dart-cad/tree/main/packages/dart_cad_viewer
+issue_tracker: https://github.com/ben-milanko/dart-cad/issues
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.5.0
+  flutter: '>=3.24.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cad_dgn: ^0.0.1
+  cad_dwg: ^0.0.1
+  cad_graphics: ^0.0.1
+  cad_model: ^0.0.1
+
+dev_dependencies:
+  lints: ^6.1.0
+  flutter_test:
+    sdk: flutter

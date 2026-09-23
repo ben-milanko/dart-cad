@@ -1,0 +1,17 @@
+name: cad_model
+description: >-
+  Format-neutral CAD drawing model: entities, layers, blocks, line styles, colour tables and units. Pure Dart, web-ready.
+version: 0.0.1
+repository: https://github.com/ben-milanko/dart-cad/tree/main/packages/cad_model
+issue_tracker: https://github.com/ben-milanko/dart-cad/issues
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.25.0
