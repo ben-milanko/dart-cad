@@ -54,6 +54,16 @@ only as an external oracle in tests.
   oracle diffs), `bits.dart`/`sections.dart` (low-level debugging).
 - Renders: `RENDER=a.dwg,b.dgn fvm flutter test
   test/render_corpus_test.dart` in `packages/dart_cad_viewer` writes PNGs
-  to `corpus/_renders/`. Look at them after rendering changes.
+  to `corpus/_renders/` (`LIGHT=1` for white paper). Look at them after
+  rendering changes.
+- DGN V8 (no spec; reverse engineered): `corpus/dgn/v8/` holds real
+  drawings, most with the PDF plotted from them. `tool/compare_pdf.sh
+  NAME...` renders ours above the PDF. `packages/cad_dgn/tool/`:
+  `v8dump.dart` (inflate every stream), `v8el.dart` (split an element
+  stream, dump headers and bodies; `@text` finds the element holding a
+  string), `levels.dart`, `probe.dart`, `texts.dart`. These drawings
+  belong to a client project: never commit them, and keep tests to
+  structural facts (no people's names or project details beyond a
+  drawing number).
 - Where real files contradict the ODA spec, the code says so in a comment
   at that spot; keep doing that.

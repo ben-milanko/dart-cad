@@ -1,0 +1,1068 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart' show ZLibDecoder;
+import 'package:cad_model/cad_model.dart';
+
+import 'cfb.dart';
+import 'default_colors.dart';
+import 'v7.dart' show DgnFormatException;
+
+// MicroStation V8 design files, reverse engineered from sample files.
+//
+// There is no public specification. Everything here was worked out by
+// comparing decoded values with PDF plots of the same drawings and with
+// GDAL's reference output for its test file; the notes next to each offset
+// say what was checked.
+//
+// Container: an OLE compound file. Non-model data (levels, colours, text
+// styles, shared cell definitions) lives in `Dgn^Nm/$n`; each model has a
+// folder `Dgn-Md/#nnnnnn` with a header stream `Dgn~Mh`, control elements
+// in `Dgn^C/$n` and graphic elements in `Dgn^G/$n`. Element streams are a
+// 16-byte header (u32 element count, ...) followed by zlib data; the
+// inflated data starts with a u32 and then holds elements back to back.
+//
+// Element layout (byte offsets from the element start, little-endian):
+//
+//     0  u32  type (low 8 bits) and flags: 0x20000000 complex header,
+//             0x40000000 complex component
+//     4  u32  words to follow: the element is 4 + 2 * words bytes
+//     8  u32  attribute offset in words: linkages start at 2 * this
+//    12  u32  level id (for table entries: the table id)
+//    16  u64  element id
+//    24  f64  last modified
+//
+// Graphic elements continue with a display header:
+//
+//    32  u32  graphic group
+//    40  u16  properties; 0x0800 marks a 3D element
+//    44  i32  line style (0x7FFFFFFF by level)
+//    48  u32  weight (0xFFFFFFFF by level)
+//    52  u32  colour (0xFFFFFFFF by level; > 255 is an extended colour)
+//    56  6 x i64 range: low x, y, z then size x, y, z
+//   104  type-specific data
+//
+// 2D and 3D elements can share a model; 3D elements store three
+// coordinates and a quaternion or 3x3 matrix instead of an angle.
+
+abstract final class _T {
+  static const cellHeader = 2;
+  static const line = 3;
+  static const lineString = 4;
+  static const colorTable = 5;
+  static const shape = 6;
+  static const textNode = 7;
+  static const curve = 11;
+  static const complexChain = 12;
+  static const complexShape = 14;
+  static const ellipse = 15;
+  static const arc = 16;
+  static const text = 17;
+  static const bsplinePoles = 21;
+  static const pointString = 22;
+  static const bsplineKnots = 26;
+  static const bsplineCurve = 27;
+  static const bsplineWeights = 28;
+  static const sharedCellDef = 34;
+  static const sharedCell = 35;
+  static const tag = 37;
+  static const tableEntry = 95;
+  static const referenceAttachment = 100;
+}
+
+class _El {
+  _El(this.b, this.d, this.p, this.len);
+
+  final Uint8List b;
+  final ByteData d;
+  final int p;
+  final int len;
+  final children = <_El>[];
+
+  int get _w0 => d.getUint32(p, Endian.little);
+  int get type => _w0 & 0xFF;
+  bool get isHeader => _w0 & 0x20000000 != 0;
+  bool get isComponent => _w0 & 0x40000000 != 0;
+  int get level => u32(12);
+  int get id => u32(16);
+  int get props => u16(40);
+  bool get is3d => props & 0x0800 != 0;
+
+  /// Property bit 0x0080: not displayed (template tags on the samples'
+  /// title blocks, which the plots leave out). Same bit as in V7.
+  bool get invisible => props & 0x0080 != 0;
+
+  /// Element class in the low four bits of the properties (as in V7);
+  /// 2 is construction geometry, which plots leave out (a box drawn
+  /// around a sheet's location label in the samples).
+  bool get construction => props & 0x000F == 2;
+  int get style => i32(44);
+  int get weight => u32(48);
+  int get color => u32(52);
+
+  /// Number of direct components of a complex header.
+  int get componentCount => len >= 0x6C ? u32(0x68) : 0;
+
+  int get linkageStart => (u32(8) * 2).clamp(0, len);
+
+  bool has(int at, int n) => at >= 0 && at + n <= len;
+  int u8(int at) => has(at, 1) ? b[p + at] : 0;
+  int u16(int at) => has(at, 2) ? d.getUint16(p + at, Endian.little) : 0;
+  int u32(int at) => has(at, 4) ? d.getUint32(p + at, Endian.little) : 0;
+  int i32(int at) => has(at, 4) ? d.getInt32(p + at, Endian.little) : 0;
+  double f64(int at) => has(at, 8) ? d.getFloat64(p + at, Endian.little) : 0;
+
+  /// Linkages as (header word, id, byte offset, byte length).
+  Iterable<({int id, int at, int length})> get linkages sync* {
+    var at = linkageStart;
+    while (at + 4 <= len) {
+      final header = u16(at);
+      if (header == 0) break;
+      // Bit 12 set: the low byte is the size in words minus one.
+      final words = header & 0x1000 != 0 ? (header & 0xFF) + 1 : 4;
+      yield (id: u16(at + 2), at: at, length: words * 2);
+      at += words * 2;
+    }
+  }
+
+  /// A string linkage (id 0x56D2) of [subtype]: 1 is an element's name.
+  String? stringLinkage(int subtype) {
+    for (final l in linkages) {
+      if (l.id != 0x56D2 || u32(l.at + 4) != subtype) continue;
+      return _string(l.at + 12, u32(l.at + 8), l.at + l.length);
+    }
+    return null;
+  }
+
+  String name() => stringLinkage(1) ?? '';
+
+  /// A string of [n] bytes at [at] (UTF-16 when it starts FF FE or FF FD),
+  /// stopping at a terminator and at [end].
+  String _string(int at, int n, [int? end]) {
+    end = math.min(end ?? len, math.min(len, at + n));
+    if (at >= end) return '';
+    return decodeDgnString(Uint8List.sublistView(b, p + at, p + end));
+  }
+}
+
+/// Decodes a DGN string: 8-bit, or UTF-16LE after an FF FE / FF FD marker.
+String decodeDgnString(Uint8List raw) {
+  var start = 0;
+  if (raw.length >= 2 && raw[0] == 0xFF && (raw[1] == 0xFE || raw[1] == 0xFD)) {
+    start = 2;
+    // V8 text writes FF FE 01 00 then single-byte characters; plain UTF-16
+    // follows FF FD.
+    if (raw[1] == 0xFE && raw.length >= 4 && raw[2] == 1 && raw[3] == 0) {
+      start = 4;
+    } else {
+      final units = <int>[];
+      for (var i = start; i + 1 < raw.length; i += 2) {
+        final u = raw[i] | (raw[i + 1] << 8);
+        if (u == 0) break;
+        units.add(u);
+      }
+      return String.fromCharCodes(units);
+    }
+  }
+  var end = raw.indexOf(0, start);
+  if (end < 0) end = raw.length;
+  // Latin-1 (the V8 text in the samples is ANSI code page 1252).
+  return String.fromCharCodes(raw, start, end);
+}
+
+class _Level {
+  _Level(this.id, this.name, this.colour, this.weight, this.style, this.on);
+  final int id;
+  final String name;
+  final int colour;
+  final int weight;
+  final int style;
+  final bool on;
+}
+
+class _Model {
+  _Model(this.index, this.name, this.uorPerMaster, this.isSheet,
+      [this.masterPerMm = 1]);
+  final int index;
+  final String name;
+  final double uorPerMaster;
+  final bool isSheet;
+
+  /// Master units per millimetre, for sizing standard line styles.
+  final double masterPerMm;
+  final graphics = <_El>[];
+  final control = <_El>[];
+  String get blockName => '*Model_$name';
+}
+
+/// Reads a MicroStation V8 design file.
+class DgnV8Reader {
+  DgnV8Reader(this.bytes);
+
+  final Uint8List bytes;
+  final _diag = <CadDiagnostic>[];
+  final _skipped = <String, int>{};
+  late final CfbFile _cfb;
+
+  List<int> _colors = defaultDgnColors;
+  final _levels = <int, _Level>{};
+  final _usedLevels = <int>{};
+  final _blocks = <String, CadBlock>{};
+  final _sharedDefs = <String, _El>{};
+  final _sharedDefsById = <int, String>{};
+
+  /// UORs per master unit of the model being converted.
+  double _scale = 1;
+
+  /// Linetype scale for standard line styles in the model being converted.
+  double _ltScale = 1;
+
+  CadDrawing read() {
+    try {
+      _cfb = CfbFile.open(bytes);
+    } on CfbFormatException catch (e) {
+      throw DgnFormatException(e.message);
+    }
+
+    final nonModel = _elementsOf('Dgn^Nm');
+    _readTables(nonModel);
+
+    final models = _readModels();
+    if (models.isEmpty) throw DgnFormatException('no models');
+
+    // Shared cell definitions are in the UORs of whichever model places
+    // them (a METRO logo defined 11 units wide is placed with a matrix of
+    // 40 on a 10 UOR/mm sheet), so their blocks stay in raw UORs and each
+    // insert divides by its model's scale.
+    _scale = 1;
+    for (final def in _sharedDefs.entries) {
+      _blocks[_sharedBlockName(def.key)] = CadBlock(_sharedBlockName(def.key),
+          basePoint: _defOrigin(def.value),
+          entities: _convertAll(def.value.children));
+    }
+
+    final spaces = <_Model, List<CadEntity>>{};
+    for (final m in models) {
+      _scale = m.uorPerMaster;
+      // Paper-like models (mm, cm) get plot-sized dashes; for models in
+      // metres or larger, a unit stands in for a plotted millimetre.
+      _ltScale = m.masterPerMm >= 0.1 ? m.masterPerMm : 1;
+      spaces[m] = _convertAll(m.graphics);
+    }
+    // Reference attachments to other models of the same file become block
+    // inserts, so a sheet shows the design it references.
+    for (final m in models) {
+      _scale = m.uorPerMaster;
+      for (final e in m.control) {
+        if (e.type != _T.referenceAttachment) continue;
+        final ins = _attachment(e, m, models);
+        if (ins == null) continue;
+        // Each attachment also has per-view level masks (type 99
+        // elements after it, linkage 0x5710, two bits per level), but
+        // their indexing isn't understood yet: they are not applied.
+        spaces[m]!.insert(0, ins);
+      }
+    }
+    for (final m in models) {
+      _blocks[m.blockName] = CadBlock(m.blockName, entities: spaces[m]);
+    }
+
+    final design =
+        models.firstWhere((m) => !m.isSheet, orElse: () => models.first);
+    final layouts = <CadLayout>[
+      for (final m in models)
+        if (!identical(m, design))
+          CadLayout(m.name, block: m.blockName, tabOrder: m.index),
+    ];
+
+    if (_skipped.isNotEmpty) {
+      final list = _skipped.entries.map((e) => '${e.key} x${e.value}');
+      _diag.add(CadDiagnostic(CadDiagnosticLevel.info,
+          'element types not drawn yet: ${list.join(', ')}'));
+    }
+
+    final layers = <String, CadLayer>{};
+    for (final id in _usedLevels.toList()..sort()) {
+      final l = _levels[id];
+      final name = _levelName(id);
+      layers[name] = CadLayer(name,
+          color: l == null ? const CadIndexColor(7) : _rgb(l.colour),
+          lineweight:
+              l == null ? CadLineweight.byDefault : _lineweight(l.weight),
+          linetype: l == null ? 'Continuous' : _styleName(l.style),
+          on: l?.on ?? true);
+    }
+
+    return CadDrawing(
+      format: CadFormat.dgnV8,
+      version: 'V8',
+      layers: layers,
+      linetypes: {...dgnStandardLinetypes},
+      blocks: _blocks,
+      modelSpace: spaces[design],
+      layouts: layouts,
+      diagnostics: _diag,
+      units: CadUnits.unitless,
+      // Sheets are what these files are plotted from; open the first by
+      // name regardless of the order of the models.
+      initialLayout: (models
+              .where((m) => m.isSheet && !identical(m, design))
+              .map((m) => m.name)
+              .toList()
+            ..sort())
+          .firstOrNull,
+    );
+  }
+
+  // --- container ---
+
+  /// Inflates an element stream (16-byte header then zlib), or a stream
+  /// that is zlib from the start.
+  Uint8List _inflate(Uint8List raw) {
+    int? start;
+    if (raw.length > 18 && raw[16] == 0x78) {
+      start = 16;
+    } else if (raw.length > 2 && raw[0] == 0x78) {
+      start = 0;
+    }
+    if (start == null) return Uint8List(0);
+    try {
+      final out = const ZLibDecoder()
+          .decodeBytes(Uint8List.sublistView(raw, start), verify: false);
+      return out;
+    } catch (e) {
+      _diag.add(CadDiagnostic(
+          CadDiagnosticLevel.warning, 'could not inflate a stream: $e'));
+      return Uint8List(0);
+    }
+  }
+
+  /// The numbered streams `$1`, `$2`, ... under [folder], in order.
+  List<CfbEntry> _numbered(String folder) {
+    final out = <(int, CfbEntry)>[];
+    for (final e in _cfb.streams) {
+      if (!e.path.startsWith('$folder/\$')) continue;
+      final n = int.tryParse(e.path.substring(folder.length + 2));
+      if (n != null) out.add((n, e));
+    }
+    out.sort((a, b) => a.$1.compareTo(b.$1));
+    return [for (final e in out) e.$2];
+  }
+
+  List<_El> _elementsOf(String folder) {
+    final flat = <_El>[];
+    for (final s in _numbered(folder)) {
+      final data = _inflate(_cfb.read(s));
+      _split(data, 4, flat);
+    }
+    return _tree(flat);
+  }
+
+  void _split(Uint8List data, int start, List<_El> out) {
+    final d = ByteData.sublistView(data);
+    var p = start;
+    while (p + 12 <= data.length) {
+      final len = d.getUint32(p + 4, Endian.little) * 2 + 4;
+      if (len < 12) break;
+      // The last element of a stream can end 4 bytes short.
+      out.add(_El(data, d, p, math.min(len, data.length - p)));
+      p += len;
+    }
+  }
+
+  /// Nests the components of complex headers under them.
+  List<_El> _tree(List<_El> flat) {
+    final top = <_El>[];
+    var i = 0;
+    late _El Function() take;
+    take = () {
+      final e = flat[i++];
+      if (e.isHeader && e.type < 90) {
+        final n = e.componentCount;
+        while (e.children.length < n && i < flat.length) {
+          if (!flat[i].isComponent) break;
+          e.children.add(take());
+        }
+      }
+      return e;
+    };
+    while (i < flat.length) {
+      top.add(take());
+    }
+    return top;
+  }
+
+  List<_Model> _readModels() {
+    final folders = <String>{};
+    for (final e in _cfb.entries) {
+      final m = RegExp(r'^(Dgn-Md/#[0-9A-Fa-f]+)').firstMatch(e.path);
+      if (m != null) folders.add(m.group(1)!);
+    }
+    final models = <_Model>[];
+    for (final folder in folders.toList()..sort()) {
+      final i = int.parse(folder.substring(folder.indexOf('#') + 1), radix: 16);
+      final header = _cfb.entry('$folder/Dgn~Mh');
+      var name = 'Model $i';
+      var uorPerMaster = 1.0;
+      var masterPerMm = 1.0;
+      var isSheet = false;
+      if (header != null) {
+        final data = _inflate(_cfb.read(header));
+        final els = <_El>[];
+        // The model header element follows a 4096-byte block.
+        if (data.length > 0x1010) _split(data, 0x1004, els);
+        if (els.isNotEmpty) {
+          final h = els.first;
+          name = h.name().isEmpty ? name : h.name();
+          uorPerMaster = _uorPerMaster(h);
+          final num = h.f64(0x50), den = h.f64(0x58);
+          if (num > 0 && den > 0) masterPerMm = num / den / 1000;
+          // Sheet models carry a second string linkage naming the paper
+          // size (subtype 0x35 in the samples: "ISO A3").
+          isSheet = h.stringLinkage(0x35) != null;
+        }
+      }
+      final model = _Model(i, name, uorPerMaster, isSheet, masterPerMm);
+      model.graphics.addAll(_elementsOf('$folder/Dgn^G'));
+      model.control.addAll(_elementsOf('$folder/Dgn^C'));
+      models.add(model);
+    }
+    // Unique names for the block table.
+    final seen = <String, int>{};
+    return [
+      for (final m in models)
+        if ((seen[m.name] = (seen[m.name] ?? 0) + 1) == 1)
+          m
+        else
+          _Model(m.index, '${m.name} (${seen[m.name]})', m.uorPerMaster,
+              m.isSheet, m.masterPerMm)
+            ..graphics.addAll(m.graphics)
+            ..control.addAll(m.control),
+    ];
+  }
+
+  /// Storage resolution from the model header element.
+  ///
+  /// Checked on three models: 0x50/0x58 are the master unit as a ratio
+  /// per metre (1000/1 for mm), 0xE0 the storage unit per metre and 0xE8
+  /// the UORs per storage unit. A sheet in 0.1 mm storage units (10000/m,
+  /// 1 UOR each) and a design in mm (1000/m, 1000 UOR each) then give 10
+  /// and 1000 UOR per mm, matching their A3 extents; GDAL's test file
+  /// gives 10000 UOR per metre, matching its reference coordinates.
+  double _uorPerMaster(_El h) {
+    final masterNum = h.f64(0x50), masterDen = h.f64(0x58);
+    final storagePerMetre = h.f64(0xE0);
+    final uorPerStorage = h.f64(0xE8);
+    if (masterNum <= 0 ||
+        masterDen <= 0 ||
+        storagePerMetre <= 0 ||
+        uorPerStorage <= 0) {
+      return 1;
+    }
+    final uorPerMetre = storagePerMetre * uorPerStorage;
+    final masterPerMetre = masterNum / masterDen;
+    return uorPerMetre / masterPerMetre;
+  }
+
+  // --- tables ---
+
+  void _readTables(List<_El> nonModel) {
+    for (final e in nonModel) {
+      if (e.type == _T.colorTable && e.level == 1) _readColorTable(e);
+      if (e.type == _T.tableEntry && e.level == 1) _readLevel(e);
+      if (e.type == _T.sharedCellDef) {
+        final name = e.name();
+        if (name.isEmpty) continue;
+        _sharedDefs[name] = e;
+        _sharedDefsById[e.id] = name;
+      }
+    }
+  }
+
+  void _readColorTable(_El e) {
+    // As in V7: the background colour, then 255 RGB triples for indexes
+    // 0..254 (the default palette starts white, blue, green, red, yellow).
+    if (!e.has(0x22, 768)) return;
+    final c = List<int>.filled(256, 0);
+    int rgb(int at) => (e.u8(at) << 16) | (e.u8(at + 1) << 8) | e.u8(at + 2);
+    c[255] = rgb(0x22);
+    for (var i = 0; i < 255; i++) {
+      c[i] = rgb(0x25 + i * 3);
+    }
+    _colors = c;
+  }
+
+  void _readLevel(_El e) {
+    final id = e.u32(0x20);
+    // Files can hold further copies of the level table (from attached
+    // level libraries) after their own; the first entry for an id wins.
+    if (_levels.containsKey(id)) return;
+    final name = e.name();
+    // Symbology in the same order as an element's: style at 0x40, weight
+    // at 0x44, colour at 0x48 (0x5C is the level code). Bits 0x20 and
+    // 0x40 of the flags at 0x2A are both set on displayed levels; the
+    // levels the plots leave out have one of them clear.
+    _levels[id] = _Level(id, name.isEmpty ? 'Level $id' : name, e.u32(0x48),
+        e.u32(0x44), e.i32(0x40), e.u16(0x2A) & 0x60 == 0x60);
+  }
+
+  /// Standard styles 1-7 have dash patterns; 0 and custom line styles
+  /// (not decoded yet) draw solid.
+  static String _styleName(int s) =>
+      s >= 1 && s <= 7 ? 'DGN_STYLE_$s' : 'Continuous';
+
+  String _levelName(int id) => _levels[id]?.name ?? 'Level $id';
+
+  String _sharedBlockName(String name) => '*Shared_$name';
+
+  // --- conversion ---
+
+  List<CadEntity> _convertAll(List<_El> els) {
+    final out = <CadEntity>[];
+    for (final e in els) {
+      try {
+        out.addAll(_convert(e));
+      } catch (err) {
+        _diag.add(CadDiagnostic(CadDiagnosticLevel.warning,
+            'element ${e.id} (type ${e.type}): $err'));
+      }
+    }
+    return out;
+  }
+
+  CadColor _rgb(int index) => dgnColor(_colors, index);
+
+  static int _lineweight(int w) => w == 0 ? 0 : (w * 8).clamp(0, 211);
+
+  CadEntityProps _props(_El e) {
+    _usedLevels.add(e.level);
+    final c = e.color;
+    final w = e.weight;
+    final s = e.style;
+    return CadEntityProps(
+      layer: _levelName(e.level),
+      color: c == 0xFFFFFFFF ? CadColor.byLayer : _rgb(c),
+      linetype: s == 0x7FFFFFFF
+          ? CadLinetypeRef.byLayer
+          : CadLinetypeRef.named(_styleName(s)),
+      linetypeScale: _ltScale,
+      lineweight: w == 0xFFFFFFFF ? CadLineweight.byLayer : _lineweight(w),
+    );
+  }
+
+  CadVec3 _pt(_El e, int at, bool is3d) => CadVec3(
+        e.f64(at) / _scale,
+        e.f64(at + 8) / _scale,
+        is3d ? e.f64(at + 16) / _scale : 0,
+      );
+
+  List<CadVec3> _points(_El e, int countAt, int at) {
+    final is3d = e.is3d;
+    final size = is3d ? 24 : 16;
+    final n = e.u32(countAt);
+    return [
+      for (var i = 0; i < n && e.has(at + i * size, size); i++)
+        _pt(e, at + i * size, is3d),
+    ];
+  }
+
+  CadPolyline _poly(CadEntityProps p, List<CadVec3> pts,
+      {bool closed = false}) {
+    if (closed && pts.length > 1 && pts.first == pts.last) {
+      pts = pts.sublist(0, pts.length - 1);
+    }
+    return CadPolyline(p,
+        vertices: [for (final v in pts) CadPolylineVertex(v.x, v.y, z: v.z)],
+        closed: closed,
+        is3d: true);
+  }
+
+  List<CadEntity> _convert(_El e) {
+    if (e.invisible || e.construction) return const [];
+    switch (e.type) {
+      case _T.cellHeader:
+      case _T.textNode:
+        // Components are stored in design coordinates.
+        return _convertAll(e.children);
+      case _T.complexChain:
+      case _T.complexShape:
+        return _complex(e);
+      case _T.sharedCellDef:
+        return const [];
+      case _T.bsplineCurve:
+        final c = _bspline(e);
+        return c == null ? const [] : [c];
+      case _T.sharedCell:
+        final ins = _sharedCell(e);
+        return ins == null ? const [] : [ins];
+    }
+    final p = _props(e);
+    switch (e.type) {
+      case _T.line:
+        final a = _pt(e, 0x68, e.is3d);
+        final b = _pt(e, e.is3d ? 0x80 : 0x78, e.is3d);
+        if (a == b) return [CadPoint(p, position: a)];
+        return [CadLine(p, start: a, end: b)];
+      case _T.lineString:
+      case _T.pointString:
+        final pts = _points(e, 0x68, 0x70);
+        if (pts.isEmpty) return const [];
+        if (e.type == _T.pointString) {
+          return [for (final v in pts) CadPoint(p, position: v)];
+        }
+        if (pts.length == 1) return [CadPoint(p, position: pts.first)];
+        return [_poly(p, pts)];
+      case _T.shape:
+        final pts = _points(e, 0x68, 0x70);
+        if (pts.length < 2) return const [];
+        return _closed(e, p, pts);
+      case _T.curve:
+        final pts = _points(e, 0x68, 0x70);
+        // The first two and last two points only set end tangents.
+        if (pts.length < 6) return pts.length >= 2 ? [_poly(p, pts)] : const [];
+        return [
+          CadSpline(p, degree: 3, fitPoints: pts.sublist(2, pts.length - 2))
+        ];
+      case _T.ellipse:
+        final el = _ellipse(e, p);
+        if (e.is3d) return [el];
+        // Filled circles (terminal dots) carry a fill linkage.
+        final pts = [
+          for (var i = 0; i < 48; i++)
+            () {
+              final t = i / 48 * 2 * math.pi;
+              final a = el.majorAxis;
+              final b = el.normal.cross(a) * el.ratio;
+              return el.center + a * math.cos(t) + b * math.sin(t);
+            }()
+        ];
+        final fill = _fill(e, p, pts);
+        return [if (fill != null) fill, el];
+      case _T.arc:
+        return [_arc(e, p)];
+      case _T.text:
+        final t = _text(e, p);
+        return t == null ? const [] : [t];
+      case _T.tag:
+        final t = _tag(e, p);
+        return t == null ? const [] : [t];
+    }
+    final name = 'type ${e.type}';
+    _skipped[name] = (_skipped[name] ?? 0) + 1;
+    return const [];
+  }
+
+  /// A closed outline, plus a solid fill when the element has a fill
+  /// linkage (id 0x0041, colour in the byte at +8, as in V7).
+  List<CadEntity> _closed(_El e, CadEntityProps p, List<CadVec3> pts) {
+    final outline = _poly(p, pts, closed: true);
+    final fill = _fill(e, p, pts);
+    return [if (fill != null) fill, outline];
+  }
+
+  /// A solid fill from a fill linkage (id 0x0041: a u32 at +4 then the
+  /// fill colour at +8, 0xFFFFFFFF meaning the element's own colour).
+  CadHatch? _fill(_El e, CadEntityProps p, List<CadVec3> pts) {
+    int? fill;
+    for (final l in e.linkages) {
+      if (l.id == 0x0041) fill = e.u32(l.at + 8);
+    }
+    if (fill == null || pts.length < 3 || e.props & 0x8000 != 0) return null;
+    return CadHatch(
+        CadEntityProps(
+            layer: p.layer, color: fill == 0xFFFFFFFF ? p.color : _rgb(fill)),
+        loops: [
+          [for (final v in pts) CadPolylineVertex(v.x, v.y)]
+        ],
+        solid: true,
+        elevation: pts.first.z);
+  }
+
+  List<CadEntity> _complex(_El header) {
+    final p = _props(header);
+    final pts = <CadVec3>[];
+    final other = <CadEntity>[];
+    void append(List<CadVec3> more) {
+      if (more.isEmpty) return;
+      if (pts.isNotEmpty && pts.last == more.first) {
+        pts.addAll(more.skip(1));
+      } else {
+        pts.addAll(more);
+      }
+    }
+
+    for (final ent in _convertAll(header.children)) {
+      switch (ent) {
+        case CadLine(:final start, :final end):
+          append([start, end]);
+        case CadPolyline(:final vertices):
+          append([for (final v in vertices) CadVec3(v.x, v.y, v.z)]);
+        default:
+          other.add(ent);
+      }
+    }
+    if (header.type == _T.complexShape && other.isEmpty && pts.length > 2) {
+      return _closed(header, p, pts);
+    }
+    return [if (pts.length > 1) _poly(p, pts), ...other];
+  }
+
+  /// A B-spline curve: a header (type 27) with its poles (21) and
+  /// optionally knots (26) and weights (28) as components.
+  ///
+  /// Header, checked against GDAL's test file and splines in the samples:
+  /// 0x6C low nibble is the order minus 2 and bit 0x80 marks a rational
+  /// curve; bit 0x01 of 0x6D a closed (periodic) curve; bit 0x08 of 0x6F
+  /// says the knots element holds the full knot vector (otherwise only
+  /// interior knots, ends clamped); 0x70 is the pole count and 0x74 the
+  /// knot count (0 for uniform knots). Knot and weight elements hold plain
+  /// doubles from 0x20.
+  CadSpline? _bspline(_El h) {
+    final order = (h.u8(0x6C) & 0x0F) + 2;
+    final degree = order - 1;
+    final closed = h.u8(0x6D) & 0x01 != 0;
+    final rational = h.u8(0x6C) & 0x80 != 0;
+    final fullKnots = h.u8(0x6F) & 0x08 != 0;
+    final nKnots = h.u32(0x74);
+    _El? poles, knotsEl, weightsEl;
+    for (final c in h.children) {
+      switch (c.type) {
+        case _T.bsplinePoles:
+          poles = c;
+        case _T.bsplineKnots:
+          knotsEl = c;
+        case _T.bsplineWeights:
+          weightsEl = c;
+      }
+    }
+    if (poles == null) return null;
+    var ctrl = _points(poles, 0x68, 0x70);
+    final n = ctrl.length;
+    if (n < 2 || order > n + (closed ? 1 : 0)) {
+      return null;
+    }
+    var weights = <double>[];
+    if (rational && weightsEl != null) {
+      weights = [
+        for (var i = 0; i < n && weightsEl.has(0x20 + i * 8, 8); i++)
+          weightsEl.f64(0x20 + i * 8)
+      ];
+      if (weights.length != n) weights = [];
+    }
+    List<double> knots;
+    if (closed) {
+      // Periodic: wrap the first `degree` poles, uniform knots.
+      ctrl = [...ctrl, ...ctrl.take(degree)];
+      if (weights.isNotEmpty) weights = [...weights, ...weights.take(degree)];
+      knots = [for (var i = 0; i < ctrl.length + order; i++) i.toDouble()];
+    } else {
+      final stored = <double>[
+        if (knotsEl != null)
+          for (var i = 0; i < nKnots && knotsEl.has(0x20 + i * 8, 8); i++)
+            knotsEl.f64(0x20 + i * 8)
+      ];
+      if (fullKnots && stored.length == n + order) {
+        knots = stored;
+      } else {
+        final interior = stored.length == n - order
+            ? stored
+            : [for (var i = 1; i <= n - order; i++) i / (n - order + 1)];
+        knots = [
+          for (var i = 0; i < order; i++) 0.0,
+          ...interior,
+          for (var i = 0; i < order; i++) 1.0,
+        ];
+      }
+    }
+    return CadSpline(_props(h),
+        degree: degree,
+        controlPoints: ctrl,
+        knots: knots,
+        weights: weights,
+        closed: false);
+  }
+
+  /// Rotation matrix columns (x axis, y axis, normal) from a quaternion
+  /// stored w, x, y, z (identity is 1, 0, 0, 0 in GDAL's test file).
+  (CadVec3, CadVec3, CadVec3) _quat(_El e, int at) {
+    final w = e.f64(at), x = e.f64(at + 8), y = e.f64(at + 16);
+    final z = e.f64(at + 24);
+    final ax = CadVec3(
+        1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y));
+    final ay = CadVec3(
+        2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x));
+    final az = CadVec3(
+        2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y));
+    return (ax, ay, az);
+  }
+
+  CadEllipse _ellipse(_El e, CadEntityProps p) {
+    // 2D: primary, secondary, rotation (radians), centre x, y.
+    // 3D: primary, secondary, quaternion, centre x, y, z.
+    final primary = e.f64(0x68) / _scale;
+    final secondary = e.f64(0x70) / _scale;
+    return _conic(e, p, primary, secondary, 0x78, 0, 2 * math.pi);
+  }
+
+  CadEllipse _arc(_El e, CadEntityProps p) {
+    // Start and sweep in radians, then as an ellipse.
+    final start = e.f64(0x68);
+    var sweep = e.f64(0x70);
+    if (sweep == 0) sweep = 2 * math.pi;
+    final primary = e.f64(0x78) / _scale;
+    final secondary = e.f64(0x80) / _scale;
+    var a0 = start, a1 = start + sweep;
+    if (sweep < 0) {
+      a0 = start + sweep;
+      a1 = start;
+    }
+    return _conic(e, p, primary, secondary, 0x88, a0, a1);
+  }
+
+  CadEllipse _conic(_El e, CadEntityProps p, double primary, double secondary,
+      int rotAt, double t0, double t1) {
+    CadVec3 axisX, normal;
+    CadVec3 center;
+    if (e.is3d) {
+      final (ax, _, az) = _quat(e, rotAt);
+      axisX = ax;
+      normal = az;
+      center = _pt(e, rotAt + 32, true);
+    } else {
+      final rot = e.f64(rotAt);
+      axisX = CadVec3(math.cos(rot), math.sin(rot));
+      normal = CadVec3.unitZ;
+      center = _pt(e, rotAt + 8, false);
+    }
+    // Negative radii flip the axis.
+    if (primary < 0) {
+      primary = -primary;
+      axisX = axisX * -1;
+    }
+    secondary = secondary.abs();
+    final ratio = primary == 0 ? 1.0 : secondary / primary;
+    if (ratio > 1) {
+      // CadEllipse wants the major axis; swap axes and shift parameters.
+      final minorDir = normal.cross(axisX);
+      return CadEllipse(p,
+          center: center,
+          majorAxis: minorDir * secondary,
+          ratio: primary / secondary,
+          startParam: t0 - math.pi / 2,
+          endParam: t1 - math.pi / 2,
+          normal: normal);
+    }
+    return CadEllipse(p,
+        center: center,
+        majorAxis: axisX * primary,
+        ratio: ratio,
+        startParam: t0,
+        endParam: t1,
+        normal: normal);
+  }
+
+  /// Text sizes are stored like V7's "multipliers": UORs * 1000 / 6.
+  static const _textUnit = 6 / 1000;
+
+  CadText? _text(_El e, CadEntityProps p) {
+    // 0x68 font, 0x6C justification, 0x6E byte count, 0x70 width and 0x78
+    // height multipliers, 0x80/0x88 the laid-out size in UORs; then the
+    // rotation (radians) and lower-left origin (2D) or a quaternion and
+    // origin (3D); a u16 and the string.
+    final n = e.u16(0x6E);
+    final width = e.f64(0x70) * _textUnit / _scale;
+    final height = e.f64(0x78) * _textUnit / _scale;
+    double rotation;
+    CadVec3 origin;
+    int strAt;
+    CadVec3 normal = CadVec3.unitZ;
+    if (e.is3d) {
+      final (ax, _, az) = _quat(e, 0x90);
+      rotation = math.atan2(ax.y, ax.x);
+      normal = az;
+      origin = _pt(e, 0xB0, true);
+      strAt = 0xCA;
+    } else {
+      rotation = e.f64(0x90);
+      origin = _pt(e, 0x98, false);
+      strAt = 0xAA;
+    }
+    final text = e._string(strAt, n);
+    if (text.trim().isEmpty) return null;
+    // The origin is the lower-left corner whatever the justification.
+    return CadText(p,
+        text: text,
+        position: origin,
+        height: height.abs(),
+        rotation: rotation,
+        widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
+        style: 'font ${e.u8(0x68)}',
+        normal: normal.isUnitZ ? CadVec3.unitZ : normal);
+  }
+
+  /// A tag (attribute value) displayed as text.
+  CadText? _tag(_El e, CadEntityProps p) {
+    if (e.is3d) {
+      _skipped['3D tag'] = (_skipped['3D tag'] ?? 0) + 1;
+      return null;
+    }
+    // Checked against the title block of a sheet: 0xA0 the tag origin,
+    // 0xB8 the offset of the justification point from it, 0xF0/0xF8 width
+    // and height multipliers, 0x130 the justification, 0x138 the value's
+    // byte length and 0x140 the value.
+    final flags = e.u16(0x9A);
+    // Bit 0x0001 of the flags: displayed. Hidden tags hold data only.
+    if (flags & 0x0001 == 0) return null;
+    final origin = _pt(e, 0xA0, false);
+    final offset = _pt(e, 0xB8, false);
+    final width = e.f64(0xF0) * _textUnit / _scale;
+    final height = e.f64(0xF8) * _textUnit / _scale;
+    final just = e.u32(0x130);
+    final n = e.u32(0x138);
+    final text = e._string(0x140, n);
+    if (text.trim().isEmpty) return null;
+    final at = origin + offset;
+    final (h, v) = _justification(just);
+    return CadText(p,
+        text: text,
+        position: at,
+        alignPoint: at,
+        height: height.abs(),
+        widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
+        hAlign: h,
+        vAlign: v,
+        style: 'font ${e.u8(0x12C)}');
+  }
+
+  /// DGN justification codes: 0-2 left top/centre/bottom, 6-8 centre,
+  /// 12-14 right.
+  static (CadTextHAlign, CadTextVAlign) _justification(int j) {
+    final h = switch (j ~/ 6) {
+      0 => CadTextHAlign.left,
+      1 => CadTextHAlign.center,
+      _ => CadTextHAlign.right,
+    };
+    final v = switch (j % 6) {
+      0 => CadTextVAlign.top,
+      1 => CadTextVAlign.middle,
+      _ => CadTextVAlign.bottom,
+    };
+    return (h, v);
+  }
+
+  static _El? _find(List<_El> els, int id) {
+    for (final e in els) {
+      if (e.id == id) return e;
+      final inner = _find(e.children, id);
+      if (inner != null) return inner;
+    }
+    return null;
+  }
+
+  CadVec3 _defOrigin(_El def) => _pt(def, 0xE8, def.is3d);
+
+  CadInsert? _sharedCell(_El e) {
+    // Same layout as the definition: range at 0x70, a 3x3 matrix
+    // (row-major) at 0xA0 and the origin at 0xE8. The definition is found
+    // by the instance's name.
+    final name = e.name();
+    if (!_sharedDefs.containsKey(name)) {
+      _skipped['shared cell without definition'] =
+          (_skipped['shared cell without definition'] ?? 0) + 1;
+      return null;
+    }
+    final m = [for (var i = 0; i < 9; i++) e.f64(0xA0 + i * 8) / _scale];
+    final origin = _pt(e, 0xE8, e.is3d);
+    return _insert(_props(e), _sharedBlockName(name), m, origin);
+  }
+
+  /// A block insert from a row-major 3x3 matrix [m] (columns are the
+  /// block's axes) placing the block's base point at [origin].
+  CadInsert _insert(
+      CadEntityProps p, String block, List<double> m, CadVec3 origin) {
+    final sx = math.sqrt(m[0] * m[0] + m[3] * m[3]);
+    var sy = math.sqrt(m[1] * m[1] + m[4] * m[4]);
+    final det = m[0] * m[4] - m[1] * m[3];
+    if (det < 0) sy = -sy;
+    final sz = m[8] == 0 ? 1.0 : m[8];
+    return CadInsert(p,
+        block: block,
+        position: origin,
+        scale: CadVec3(sx, sy, sz),
+        rotation: math.atan2(m[3], m[0]));
+  }
+
+  CadInsert? _attachment(_El e, _Model host, List<_Model> models) {
+    // Reference attachment to a model of this file (checked on a sheet
+    // that references its design model): 0xA8 the reference origin in the
+    // referenced model's UORs, 0xC0 where it lands in this model's UORs,
+    // a 3x3 matrix at 0xD8 and the scale at 0x120. External files carry a
+    // file name linkage; those can't be resolved from one file.
+    // The target model is named by string linkage 0x15;
+    // without one it is the default model. None of the samples carries a
+    // file name, so every attachment is taken to be to this file.
+    final targetName = e.stringLinkage(0x15);
+    final target = targetName == null
+        ? models.first
+        : models.where((m) => m.name == targetName).firstOrNull;
+    if (target == null || identical(target, host)) return null;
+    final refOrigin = CadVec3(e.f64(0xA8), e.f64(0xB0), e.f64(0xB8)) *
+        (1 / target.uorPerMaster);
+    final masterOrigin = CadVec3(e.f64(0xC0), e.f64(0xC8), e.f64(0xD0)) *
+        (1 / host.uorPerMaster);
+    var scale = e.f64(0x120);
+    if (scale == 0) scale = 1;
+    // The scale is between master units ("1:500" from a design in metres
+    // to a sheet in mm is 0.002), so convert the referenced model's
+    // master units to this model's too.
+    scale *= host.masterPerMm / target.masterPerMm;
+    final m = [for (var i = 0; i < 9; i++) e.f64(0xD8 + i * 8) * scale];
+    // Place the referenced model's (0,0,0) so that refOrigin lands on
+    // masterOrigin.
+    final mapped = CadVec3(
+      m[0] * refOrigin.x + m[1] * refOrigin.y + m[2] * refOrigin.z,
+      m[3] * refOrigin.x + m[4] * refOrigin.y + m[5] * refOrigin.z,
+      m[6] * refOrigin.x + m[7] * refOrigin.y + m[8] * refOrigin.z,
+    );
+    // Clip boundary: a point count at 0x16E and 2D points from 0x170, in
+    // this model's UORs relative to the master origin.
+    final clip = <CadVec3>[];
+    final n = e.u16(0x16E);
+    for (var i = 0; i < n && e.has(0x170 + i * 16, 16); i++) {
+      clip.add(masterOrigin +
+          CadVec3(e.f64(0x170 + i * 16), e.f64(0x178 + i * 16)) *
+              (1 / host.uorPerMaster));
+    }
+    final position = masterOrigin - mapped;
+    if (clip.isEmpty) {
+      // Otherwise the boundary is a shape in the referenced model, named
+      // by a dependency record (type 66) in this model's control
+      // elements: 0x46 holds the attachment's id, 0x3E the shape's.
+      // Checked on a key plan whose two attachments of the design model
+      // are each cut to one sheet frame.
+      for (final dep in host.control) {
+        if (dep.type != 66 || dep.u32(0x46) != e.id) continue;
+        final shape = _find(target.graphics, dep.u32(0x3E));
+        if (shape == null || shape.type != _T.shape) continue;
+        final saved = _scale;
+        _scale = target.uorPerMaster;
+        final pts = _points(shape, 0x68, 0x70);
+        _scale = saved;
+        for (final q in pts) {
+          clip.add(position +
+              CadVec3(m[0] * q.x + m[1] * q.y + m[2] * q.z,
+                  m[3] * q.x + m[4] * q.y + m[5] * q.z, 0));
+        }
+      }
+    }
+    final ins = _insert(
+        const CadEntityProps(layer: '0'), target.blockName, m, position);
+    if (clip.length < 3) return ins;
+    return CadInsert(ins.props,
+        block: ins.block,
+        position: ins.position,
+        scale: ins.scale,
+        rotation: ins.rotation,
+        clip: clip);
+  }
+}

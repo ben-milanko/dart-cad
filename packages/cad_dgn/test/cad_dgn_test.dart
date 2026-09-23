@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cad_dgn/cad_dgn.dart';
@@ -20,11 +21,11 @@ void main() {
     expect(vaxDouble(Uint8List(8), 0), 0.0);
   });
 
-  test('V8 is reported as unsupported', () {
-    final d = readDgn(Uint8List.fromList(
-        [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 0, 0]));
-    expect(d.format, CadFormat.dgnV8);
-    expect(d.diagnostics.single.level, CadDiagnosticLevel.error);
+  test('a truncated V8 file is a format error', () {
+    expect(
+        () => readDgn(Uint8List.fromList(
+            [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 0, 0])),
+        throwsA(isA<DgnFormatException>()));
   });
 
   const dir = '../../corpus/dgn';
@@ -69,5 +70,110 @@ void main() {
     final data = f.read(g);
     expect(data[16], 0x78);
     expect(f.streams.map((s) => s.path), contains('Dgn~H'));
+  });
+
+  // GDAL's reference output for its V8 test file (made with the ODA
+  // libraries): test_dgnv8_ref.csv.
+  test('test_dgnv8.dgn matches GDAL', skip: skip, () {
+    final d = readDgn(File('$dir/test_dgnv8.dgn').readAsBytesSync());
+    expect(d.format, CadFormat.dgnV8);
+    final m = d.modelSpace;
+
+    // "POINT Z (0 1 2)", level 1, colour 3, weight 5, style 4.
+    final p = m.whereType<CadPoint>().first;
+    expect([p.position.x, p.position.y, p.position.z], [0, 1, 2]);
+    expect(p.props.layer, d.layers.keys.firstWhere((k) => k != 'Default'));
+    expect(p.props.linetype.name, 'DGN_STYLE_4');
+
+    // "LINESTRING Z (0 1 2,3 4 5)".
+    final line = m.whereType<CadLine>().first;
+    expect([line.end.x, line.end.y, line.end.z], [3, 4, 5]);
+
+    // "myTéxt" at (0 1), 1 unit high, a:-45.
+    final t = m.whereType<CadText>().first;
+    expect(t.text, 'myTéxt');
+    expect([t.position.x, t.position.y], [0, 1]);
+    expect(t.height, closeTo(1, 1e-9));
+    expect(t.rotation * 180 / math.pi, closeTo(-45, 1e-9));
+
+    // First ellipse: centre (0 1), primary 1 along x, secondary 2.
+    final e = m.whereType<CadEllipse>().first;
+    expect([e.center.x, e.center.y], [0, 1]);
+    expect(e.majorAxis.length, closeTo(2, 1e-9));
+    expect(e.ratio, closeTo(0.5, 1e-9));
+
+    // First arc: "LINESTRING (0.9848 1.3473, ...", 10 to 190 degrees on
+    // an ellipse about (0 1) with radii 1 (x) and 2 (y).
+    final arc = m
+        .whereType<CadEllipse>()
+        .firstWhere((a) => (a.endParam - a.startParam - math.pi).abs() < 1e-9);
+    final start = arc.center +
+        arc.majorAxis * math.cos(arc.startParam) +
+        arc.normal.cross(arc.majorAxis) * arc.ratio * math.sin(arc.startParam);
+    expect(start.x, closeTo(0.984807753012208, 1e-9));
+    expect(start.y, closeTo(1.34729635533386, 1e-9));
+
+    // The shared cell "Named definition" placed at (0 1 2).
+    final ins = m.whereType<CadInsert>().single;
+    expect(ins.block, '*Shared_Named definition');
+    expect([ins.position.x, ins.position.y, ins.position.z], [0, 1, 2]);
+    expect(d.blocks[ins.block]!.entities, isNotEmpty);
+  });
+
+  // Use local aliases for optional V8 files. An environment variable
+  // such as DARTCAD_DGN_CLIPPED_SHEET may instead give the path.
+  File sample(String role) => File(
+    Platform.environment['DARTCAD_DGN_${role.toUpperCase()}'] ??
+        '$dir/v8/$role.dgn',
+  );
+
+  final v8 = sample('clipped_sheet');
+  test('a V8 sheet shows its design model through a clipped reference',
+      skip: v8.existsSync() ? null : 'V8 samples not present', () {
+    final d = readDgn(v8.readAsBytesSync());
+    expect(d.version, 'V8');
+    // The design model ("Default", mm) holds the drawing index...
+    final texts = d.modelSpace.whereType<CadText>().map((t) => t.text);
+    expect(texts.where((s) => s.isNotEmpty), isNotEmpty);
+    // ...and the A3 sheet (0.1 mm storage units) attaches it at 1:1,
+    // clipped to the frame, next to its own title block tags.
+    final sheet = d.blocks[d.layouts.single.block]!.entities;
+    final ref = sheet
+        .whereType<CadInsert>()
+        .firstWhere((i) => i.block == '*Model_Default');
+    expect(ref.scale.x, closeTo(1, 1e-9));
+    expect(ref.clip, hasLength(5));
+    final xs = ref.clip.map((p) => p.x);
+    expect(xs.reduce(math.max), greaterThan(xs.reduce(math.min)));
+    final tags = sheet.whereType<CadText>().map((t) => t.text);
+    expect(tags.where((s) => s.isNotEmpty), isNotEmpty);
+    // Template placeholders are invisible.
+    expect(tags, isNot(contains('<COMPANY NAME>')));
+    expect(d.layers.values.any((l) => !l.on), isTrue);
+    expect(d.layers.values.any((l) => l.on), isTrue);
+  });
+
+  final v8Dir = Directory('$dir/v8');
+  test('every V8 sample reads without warnings and shows its references',
+      skip: v8Dir.existsSync() ? null : 'V8 samples not present', () {
+    final files = v8Dir
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.toLowerCase().endsWith('.dgn'))
+        .toList();
+    expect(files, isNotEmpty);
+    for (final f in files) {
+      final d = readDgn(f.readAsBytesSync());
+      final name = f.uri.pathSegments.last;
+      expect(d.diagnostics.where((m) => m.level != CadDiagnosticLevel.info),
+          isEmpty,
+          reason: name);
+      for (final l in d.layouts) {
+        for (final ins in d.blocks[l.block]!.entities.whereType<CadInsert>()) {
+          expect(d.blocks[ins.block]?.entities, isNotEmpty,
+              reason: '$name ${l.name} -> ${ins.block}');
+        }
+      }
+    }
   });
 }

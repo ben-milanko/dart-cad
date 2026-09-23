@@ -151,6 +151,38 @@ class CadDisplayListBuilder {
     return lw;
   }
 
+  /// Dash pattern of the entity being drawn (linetype pattern times its
+  /// linetype scale, in the entity's coordinates), or null for solid.
+  List<double>? _pattern;
+
+  List<double>? _patternOf(CadEntity e, String layer) {
+    final ref = e.props.linetype;
+    final name = ref.isByLayer
+        ? drawing.layer(layer)?.linetype
+        : ref.isByBlock
+            ? null
+            : ref.name;
+    if (name == null) return null;
+    final lt = drawing.linetypes[name] ??
+        drawing.linetypes[name.toUpperCase()] ??
+        () {
+          final upper = name.toUpperCase();
+          for (final l in drawing.linetypes.values) {
+            if (l.name.toUpperCase() == upper) return l;
+          }
+          return null;
+        }();
+    if (lt == null || lt.pattern.length < 2 || lt.patternLength <= 0) {
+      return null;
+    }
+    final scale = e.props.linetypeScale > 0 ? e.props.linetypeScale : 1.0;
+    return [for (final d in lt.pattern) d * scale];
+  }
+
+  /// Most dashes one stroke may be split into before it is drawn solid
+  /// (a pattern far finer than the geometry would only cost memory).
+  static const maxDashes = 20000;
+
   void _stroke(
       String layer, int color, int lw, Iterable<CadVec3> pts, CadMatrix m,
       {bool closed = false}) {
@@ -163,8 +195,63 @@ class CadDisplayListBuilder {
       xy[i * 2 + 1] = m.mapY(p.x, p.y, p.z);
     }
     _layers.add(layer);
-    _out.add(CadStroke(layer, color, xy,
-        closed: closed, lineweight: lw < 0 ? 0 : lw));
+    final width = lw < 0 ? 0 : lw;
+    final pattern = _pattern;
+    if (pattern != null && list.length > 1) {
+      final dashes = _dash(xy, closed, pattern, m.planarScale);
+      if (dashes != null) {
+        if (dashes.isNotEmpty) _out.add(CadSegments(layer, color, dashes));
+        return;
+      }
+    }
+    _out.add(CadStroke(layer, color, xy, closed: closed, lineweight: width));
+  }
+
+  /// Splits a polyline into dash segments (interleaved x0, y0, x1, y1).
+  /// Positive pattern entries are dashes, negative gaps and zero dots.
+  /// Returns null when the pattern is too fine to be worth drawing.
+  static Float64List? _dash(
+      Float64List xy, bool closed, List<double> pattern, double scale) {
+    final pat = [for (final d in pattern) d * scale];
+    final period = pat.fold(0.0, (s, d) => s + d.abs());
+    if (period <= 0) return null;
+    final n = xy.length ~/ 2;
+    var total = 0.0;
+    final segs = closed ? n : n - 1;
+    for (var i = 0; i < segs; i++) {
+      final j = (i + 1) % n;
+      total += math.sqrt(math.pow(xy[j * 2] - xy[i * 2], 2) +
+          math.pow(xy[j * 2 + 1] - xy[i * 2 + 1], 2));
+    }
+    if (total / period * pat.length > maxDashes) return null;
+    // Dots get a small visible length.
+    final dot = period * 0.02;
+    final out = <double>[];
+    var k = 0; // pattern index
+    var left = pat[0].abs(); // length left in the current pattern entry
+    if (pat[0] == 0) left = dot;
+    for (var i = 0; i < segs; i++) {
+      final j = (i + 1) % n;
+      var x0 = xy[i * 2], y0 = xy[i * 2 + 1];
+      final x1 = xy[j * 2], y1 = xy[j * 2 + 1];
+      var len = math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+      if (len == 0) continue;
+      final ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+      while (len > 0) {
+        final step = math.min(left, len);
+        final nx = x0 + ux * step, ny = y0 + uy * step;
+        if (pat[k] >= 0) out.addAll([x0, y0, nx, ny]);
+        x0 = nx;
+        y0 = ny;
+        len -= step;
+        left -= step;
+        if (left <= 1e-12) {
+          k = (k + 1) % pat.length;
+          left = pat[k] == 0 ? dot : pat[k].abs();
+        }
+      }
+    }
+    return Float64List.fromList(out);
   }
 
   /// Fills from hatches, drawn beneath everything else in their space:
@@ -197,6 +284,7 @@ class CadDisplayListBuilder {
     final color = _colorOf(e, layer, ctx);
     final lw = _lineweightOf(e, layer, ctx);
     final m = ctx.m;
+    _pattern = e is CadInsert ? null : _patternOf(e, layer);
     switch (e) {
       case CadLine(:final start, :final end):
         _stroke(layer, color, lw, [start, end], m);
@@ -468,10 +556,18 @@ class CadDisplayListBuilder {
     final base = CadMatrix.translation(
         -block.basePoint.x, -block.basePoint.y, -block.basePoint.z);
     final scale = CadMatrix.scale(ins.scale.x, ins.scale.y, ins.scale.z);
-    final place = ctx.m *
-        CadMatrix.ocs(ins.normal) *
+    final ocs = ctx.m * CadMatrix.ocs(ins.normal);
+    final place = ocs *
         CadMatrix.translation(ins.position.x, ins.position.y, ins.position.z) *
         CadMatrix.rotationZ(ins.rotation);
+    final clipped = ins.clip.length >= 3;
+    List<CadPrimitive>? saved, savedBehind;
+    if (clipped) {
+      saved = List.of(_out);
+      savedBehind = List.of(_behind);
+      _out.clear();
+      _behind.clear();
+    }
     for (var r = 0; r < ins.rows; r++) {
       for (var c = 0; c < ins.columns; c++) {
         final m = place *
@@ -485,5 +581,24 @@ class CadDisplayListBuilder {
       }
     }
     _expanding.remove(key);
+    if (clipped) {
+      final children = [..._behind, ..._out];
+      _out
+        ..clear()
+        ..addAll(saved!);
+      _behind
+        ..clear()
+        ..addAll(savedBehind!);
+      if (children.isEmpty) return;
+      _out.add(CadClipGroup(
+          layer,
+          Float64List.fromList([
+            for (final p in ins.clip) ...[
+              ocs.mapX(p.x, p.y, p.z),
+              ocs.mapY(p.x, p.y, p.z)
+            ]
+          ]),
+          children));
+    }
   }
 }

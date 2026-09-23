@@ -281,7 +281,8 @@ class CadInsert extends CadEntity {
       this.columnSpacing = 0,
       this.rowSpacing = 0,
       this.attributes = const [],
-      this.normal = CadVec3.unitZ});
+      this.normal = CadVec3.unitZ,
+      this.clip = const []});
 
   /// Block name, looked up in [CadDrawing.blocks].
   final String block;
@@ -298,6 +299,10 @@ class CadInsert extends CadEntity {
   /// Attribute values, drawn as text in WCS (not transformed by the insert).
   final List<CadText> attributes;
   final CadVec3 normal;
+
+  /// Optional clip polygon in the same coordinates as [position] (a
+  /// clipped reference or xref); only the block content inside it draws.
+  final List<CadVec3> clip;
 }
 
 /// A paper-space window onto model space.
