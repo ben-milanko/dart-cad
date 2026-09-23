@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:cad_graphics/cad_graphics.dart';
+import 'package:cad_model/cad_model.dart' show CadBounds;
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dart_cad_viewer/src/cad_painter.dart';
 import 'package:flutter/painting.dart';
@@ -16,7 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 ///     RENDER=path/to/a.dwg[,more.dwg] fvm flutter test test/render_corpus_test.dart
 ///
 /// PNGs land in corpus/_renders/ (git-ignored). `LIGHT=1` draws on white,
-/// for comparing with PDF plots.
+/// for comparing with PDF plots; `CROP=x0,y0,x1,y1` renders only that
+/// window (drawing units) of each space.
 void main() {
   final spec = Platform.environment['RENDER'];
   testWidgets('render drawings', skip: spec == null, (tester) async {
@@ -54,7 +56,13 @@ final _light = Platform.environment['LIGHT'] != null;
 
 Future<Uint8List> _render(CadDisplayList dl, int w, int h,
     bool Function(String layer) isLayerVisible) async {
-  final bounds = dl.robustBounds();
+  final crop =
+      Platform.environment['CROP']?.split(',').map(double.parse).toList();
+  final bounds = crop == null
+      ? dl.robustBounds()
+      : (CadBounds()
+        ..add(crop[0], crop[1])
+        ..add(crop[2], crop[3]));
   final origin = bounds.isEmpty
       ? Offset.zero
       : Offset(
