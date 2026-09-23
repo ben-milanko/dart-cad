@@ -40,3 +40,20 @@ each other or on `cad_graphics`.)
 LibreDWG is GPLv3 and this repo is Apache-2.0. Never copy or port its
 code. Work from the ODA DWG spec and the DGN docs. LibreDWG may be used
 only as an external oracle in tests.
+
+## Verification tooling
+
+- Corpus: `corpus/` is git-ignored. `corpus/libredwg-test-data` is a
+  symlink to LibreDWG's test data (141 DWGs, R1.4-R2018);
+  `corpus/dgn/` holds GDAL/dgnlib DGN samples; `corpus/spec/` the ODA DWG
+  spec and the ISFF (DGN V7) notes.
+- Oracles (external, black-box only): `dwgread -O JSON` (LibreDWG) and
+  `ogrinfo -al` (GDAL). Compare entity by entity, don't read their code.
+- `packages/cad_dwg/tool/`: `probe.dart` (summary + diagnostics),
+  `sweep.dart <dir>` (whole-corpus health), `dump.dart` (JSON lines for
+  oracle diffs), `bits.dart`/`sections.dart` (low-level debugging).
+- Renders: `RENDER=a.dwg,b.dgn fvm flutter test
+  test/render_corpus_test.dart` in `packages/dart_cad_viewer` writes PNGs
+  to `corpus/_renders/`. Look at them after rendering changes.
+- Where real files contradict the ODA spec, the code says so in a comment
+  at that spot; keep doing that.
