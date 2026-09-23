@@ -294,4 +294,5 @@ final dgnStandardLinetypes = <String, CadLinetype>{
 /// The PDF plots of the V8 samples draw weight w at (w + 1) * 0.24 pt,
 /// (w + 1) * 0.0847 mm: a sheet frame of weight 3 at 0.96 pt and its
 /// border of weight 1 at 0.48 pt. Weight 0 stays a hairline.
-int dgnLineweight(int w) => w <= 0 ? 0 : ((w + 1) * 8.4667).round();
+/// Values outside MicroStation's 0-31 range are treated as 0.
+int dgnLineweight(int w) => w <= 0 || w > 31 ? 0 : ((w + 1) * 8.4667).round();
