@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cad_dgn/cad_dgn.dart';
+import 'package:cad_dgn/src/cfb.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:test/test.dart';
 
@@ -58,5 +59,15 @@ void main() {
     expect(t.rotation * 180 / 3.141592653589793, closeTo(298, 0.5));
     // GDAL: 343 text elements, 48 of them empty (not drawn).
     expect(d.modelSpace.whereType<CadText>().length, 295);
+  });
+
+  test('V8 compound file directory', skip: skip, () {
+    final f = CfbFile.open(File('$dir/test_dgnv8.dgn').readAsBytesSync());
+    final g = f.entry(r'Dgn-Md/#000000/Dgn^G/$1')!;
+    expect(g.size, 1496);
+    // Graphic element streams are a 16-byte header then zlib data.
+    final data = f.read(g);
+    expect(data[16], 0x78);
+    expect(f.streams.map((s) => s.path), contains('Dgn~H'));
   });
 }
