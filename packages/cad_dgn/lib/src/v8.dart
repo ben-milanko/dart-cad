@@ -209,6 +209,12 @@ class DgnV8Reader {
   final _usedLevels = <int>{};
   final _blocks = <String, CadBlock>{};
   final _sharedDefs = <String, _El>{};
+
+  /// Custom line styles by (negative) style id: name and definition
+  /// element id, and line style components (table 8) by element id.
+  final _styleNames = <int, (String, int)>{};
+  final _styleComponents = <int, _El>{};
+  final _customLinetypes = <String, CadLinetype>{};
   final _sharedDefsById = <int, String>{};
 
   /// UORs per master unit of the model being converted.
@@ -298,7 +304,7 @@ class DgnV8Reader {
       format: CadFormat.dgnV8,
       version: 'V8',
       layers: layers,
-      linetypes: {...dgnStandardLinetypes},
+      linetypes: {...dgnStandardLinetypes, ..._customLinetypes},
       blocks: _blocks,
       modelSpace: spaces[design],
       layouts: layouts,
@@ -473,6 +479,19 @@ class DgnV8Reader {
     for (final e in nonModel) {
       if (e.type == _T.colorTable && e.level == 1) _readColorTable(e);
       if (e.type == _T.tableEntry && e.level == 1) _readLevel(e);
+      if (e.type == _T.tableEntry && e.level == 7) {
+        // Line style names: the style id elements use at 0x5C, a UTF-16
+        // name from 0x60, the definition's element id at 0x50 (0 when
+        // the style lives in an external resource file).
+        final units = <int>[];
+        for (var at = 0x60; at + 1 < e.len; at += 2) {
+          final u = e.u16(at);
+          if (u == 0) break;
+          units.add(u);
+        }
+        _styleNames[e.i32(0x5C)] = (String.fromCharCodes(units), e.u32(0x50));
+      }
+      if (e.type == _T.tableEntry && e.level == 8) _styleComponents[e.id] = e;
       if (e.type == _T.sharedCellDef) {
         final name = e.name();
         if (name.isEmpty) continue;
@@ -510,10 +529,67 @@ class DgnV8Reader {
         e.u32(0x44), e.i32(0x40), e.u16(0x2A) & 0x60 == 0x60);
   }
 
-  /// Standard styles 1-7 have dash patterns; 0 and custom line styles
-  /// (not decoded yet) draw solid.
-  static String _styleName(int s) =>
-      s >= 1 && s <= 7 ? 'DGN_STYLE_$s' : 'Continuous';
+  /// Standard styles 1-7 have dash patterns; custom (negative) styles use
+  /// the dash pattern of their definition when it is in the file; others
+  /// draw solid.
+  String _styleName(int s) {
+    if (s >= 1 && s <= 7) return 'DGN_STYLE_$s';
+    final custom = _styleNames[s];
+    if (s < 0 && custom != null) {
+      final name = custom.$1;
+      if (_customLinetypes.containsKey(name)) return name;
+      final pattern = _linePattern(custom.$2);
+      if (pattern != null) {
+        _customLinetypes[name] = CadLinetype(name, pattern: pattern);
+        return name;
+      }
+    }
+    return 'Continuous';
+  }
+
+  /// The dash pattern of a line style definition (table 8): the strokes
+  /// of the first line code (component kind 3 at 0x42) reachable from
+  /// [id] through compound and point components, which list their
+  /// components' element ids in their bodies. A line code holds a stroke
+  /// count at 0x198 and 0x30-byte strokes from 0x19C: the length first,
+  /// flags at +0x2C with bit 0 set on dashes. Point symbols along the line
+  /// aren't drawn. Checked on a track plan's fence and cable route styles.
+  List<double>? _linePattern(int id) {
+    final seen = <int>{};
+    final queue = [id];
+    while (queue.isNotEmpty) {
+      final c = _styleComponents[queue.removeAt(0)];
+      if (c == null || !seen.add(c.id)) continue;
+      if (c.u16(0x42) == 3) {
+        final n = c.u32(0x198);
+        final pattern = <double>[];
+        for (var i = 0; i < n && c.has(0x19C + i * 0x30, 0x30); i++) {
+          final length = c.f64(0x19C + i * 0x30).abs();
+          final dash = c.u32(0x19C + i * 0x30 + 0x2C) & 1 != 0;
+          pattern.add(dash ? length : -length);
+        }
+        if (pattern.length >= 2 && pattern.any((d) => d < 0)) return pattern;
+        continue;
+      }
+      for (var at = 0xC0; at + 4 <= c.len; at += 4) {
+        final ref = c.u32(at);
+        if (_styleComponents.containsKey(ref)) queue.add(ref);
+      }
+    }
+    return null;
+  }
+
+  /// Line style scale from linkage 0x79F9 (flags at +4, bit 0: a scale
+  /// double follows at +8), or 1.
+  static double _styleScale(_El e) {
+    for (final l in e.linkages) {
+      if (l.id == 0x79F9 && e.u32(l.at + 4) & 1 != 0) {
+        final s = e.f64(l.at + 8);
+        if (s > 0 && s.isFinite) return s;
+      }
+    }
+    return 1;
+  }
 
   String _levelName(int id) => _levels[id]?.name ?? 'Level $id';
 
@@ -549,7 +625,11 @@ class DgnV8Reader {
       linetype: s == 0x7FFFFFFF
           ? CadLinetypeRef.byLayer
           : CadLinetypeRef.named(_styleName(s)),
-      linetypeScale: _ltScale,
+      // Custom line style lengths are stored in UORs; standard styles are
+      // in plotted mm.
+      linetypeScale: s < 0 && _styleNames.containsKey(s)
+          ? _styleScale(e) / _scale
+          : _ltScale,
       lineweight: w == 0xFFFFFFFF ? CadLineweight.byLayer : _lineweight(w),
     );
   }
