@@ -284,7 +284,7 @@ class DgnV7Reader {
           ? const CadLinetypeRef.named('Continuous')
           : CadLinetypeRef.named('DGN_STYLE_${e.style}'),
       // Working units vary; a master unit stands in for a plotted mm.
-      lineweight: e.weight == 0 ? 0 : (e.weight * 8).clamp(0, 211),
+      lineweight: dgnLineweight(e.weight),
     );
   }
 

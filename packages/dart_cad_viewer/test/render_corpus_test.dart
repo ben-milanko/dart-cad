@@ -59,13 +59,6 @@ Future<Uint8List> _render(CadDisplayList dl, int w, int h,
       ? Offset.zero
       : Offset(
           (bounds.minX + bounds.maxX) / 2, (bounds.minY + bounds.maxY) / 2);
-  final picture = CadPictureRecorder(
-    displayList: dl,
-    origin: origin,
-    isLayerVisible: isLayerVisible,
-    foreground: _light ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
-    fontFamily: 'CadRender',
-  ).record();
   final scale = bounds.isEmpty
       ? 1.0
       : 0.92 *
@@ -73,6 +66,14 @@ Future<Uint8List> _render(CadDisplayList dl, int w, int h,
             w / bounds.width.clamp(1e-9, double.infinity),
             h / bounds.height.clamp(1e-9, double.infinity)
           ].reduce((a, b) => a < b ? a : b);
+  final picture = CadPictureRecorder(
+    displayList: dl,
+    origin: origin,
+    isLayerVisible: isLayerVisible,
+    foreground: _light ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
+    fontFamily: 'CadRender',
+    pixelsPerUnit: scale,
+  ).record();
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec);
   canvas.drawRect(

@@ -54,7 +54,10 @@ class CadStroke extends CadPrimitive {
 
 /// Disjoint line segments (hatch patterns): pairs of points.
 class CadSegments extends CadPrimitive {
-  CadSegments(super.layer, super.color, this.points);
+  CadSegments(super.layer, super.color, this.points, {this.lineweight = 0});
+
+  /// Hundredths of a millimetre; 0 is the thinnest line.
+  final int lineweight;
 
   /// Interleaved x0, y0, x1, y1 per segment.
   final Float64List points;
@@ -169,7 +172,11 @@ class CadTextRun extends CadPrimitive {
 
 /// Everything the viewer draws for one space (model or a layout).
 class CadDisplayList {
-  CadDisplayList(this.primitives, {required this.layers});
+  CadDisplayList(this.primitives, {required this.layers, this.unitsPerMm});
+
+  /// Display-list units per plotted millimetre, for drawing lineweights
+  /// to scale; null draws every line as a hairline.
+  final double? unitsPerMm;
 
   final List<CadPrimitive> primitives;
 

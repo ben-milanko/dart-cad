@@ -17,6 +17,8 @@ class CadPictureRecorder {
     required this.isLayerVisible,
     required this.foreground,
     this.fontFamily,
+    this.showLineweights = true,
+    this.pixelsPerUnit,
   });
 
   final CadDisplayList displayList;
@@ -30,6 +32,26 @@ class CadPictureRecorder {
   /// fonts aren't mapped yet.
   final String? fontFamily;
 
+  /// Draws lines at their lineweight when the display list knows its
+  /// units per millimetre; otherwise every line is a hairline.
+  final bool showLineweights;
+
+  /// Screen pixels per drawing unit the picture will be shown at. Lines
+  /// that would come out thinner than a pixel are drawn as hairlines, so
+  /// weighted lines never look fainter than unweighted ones.
+  final double? pixelsPerUnit;
+
+  /// Stroke width in drawing units for a lineweight (hundredths of a mm);
+  /// 0 is a hairline.
+  double _width(int lineweight) {
+    final perMm = displayList.unitsPerMm;
+    if (!showLineweights || perMm == null || lineweight <= 0) return 0;
+    final w = lineweight / 100 * perMm;
+    final ppu = pixelsPerUnit;
+    if (ppu != null && w * ppu < 1) return 0;
+    return w;
+  }
+
   static const _layoutFontSize = 100.0;
 
   /// Cap height as a fraction of font size for the fallback font.
@@ -41,19 +63,35 @@ class CadPictureRecorder {
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0 // hairline at any zoom
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
       ..isAntiAlias = true;
     final fill = Paint()
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
 
-    // Batch consecutive strokes of one colour into a single path.
+    // Batch consecutive strokes of one colour and width into one path.
     Path? batch;
     int? batchColor;
+    var batchWidth = 0.0;
     void flush() {
       if (batch != null) {
-        canvas.drawPath(batch!, stroke..color = _color(batchColor!));
+        canvas.drawPath(
+            batch!,
+            stroke
+              ..color = _color(batchColor!)
+              ..strokeWidth = batchWidth);
         batch = null;
         batchColor = null;
+      }
+    }
+
+    void start(int color, double width) {
+      if (batchColor != color || batchWidth != width) {
+        flush();
+        batch = Path();
+        batchColor = color;
+        batchWidth = width;
       }
     }
 
@@ -83,14 +121,14 @@ class CadPictureRecorder {
                 ..clear()
                 ..add(_pt(p.points[0], p.points[1]));
               canvas.drawPoints(
-                  ui.PointMode.points, points, stroke..color = _color(p.color));
+                  ui.PointMode.points,
+                  points,
+                  stroke
+                    ..color = _color(p.color)
+                    ..strokeWidth = _width(p.lineweight));
               continue;
             }
-            if (batchColor != p.color) {
-              flush();
-              batch = Path();
-              batchColor = p.color;
-            }
+            start(p.color, _width(p.lineweight));
             final xy = p.points;
             batch!.moveTo(xy[0] - origin.dx, -(xy[1] - origin.dy));
             for (var i = 2; i + 1 < xy.length; i += 2) {
@@ -98,11 +136,7 @@ class CadPictureRecorder {
             }
             if (p.closed) batch!.close();
           case CadSegments():
-            if (batchColor != p.color) {
-              flush();
-              batch = Path();
-              batchColor = p.color;
-            }
+            start(p.color, _width(p.lineweight));
             final xy = p.points;
             for (var i = 0; i + 3 < xy.length; i += 4) {
               batch!.moveTo(xy[i] - origin.dx, -(xy[i + 1] - origin.dy));

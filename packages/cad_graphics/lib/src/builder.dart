@@ -38,12 +38,14 @@ class CadDisplayListBuilder {
   final _expanding = <String>{};
 
   /// Builds model space.
-  CadDisplayList buildModel() => _build(drawing.modelSpace);
+  CadDisplayList buildModel() =>
+      _build(drawing.modelSpace, unitsPerMm: drawing.modelUnitsPerMm);
 
   /// Builds the paper space of [layout], with model space drawn through
   /// its viewports.
   CadDisplayList buildLayout(CadLayout layout) =>
-      _build(drawing.block(layout.block)?.entities ?? const [], paper: true);
+      _build(drawing.block(layout.block)?.entities ?? const [],
+          paper: true, unitsPerMm: layout.unitsPerMm);
 
   static const _root = _Ctx(
       CadMatrix.identity, null, foregroundColor, CadLineweight.byDefault, 0);
@@ -51,7 +53,8 @@ class CadDisplayListBuilder {
   /// Layers frozen in the viewport being drawn.
   Set<String> _frozen = const {};
 
-  CadDisplayList _build(List<CadEntity> entities, {bool paper = false}) {
+  CadDisplayList _build(List<CadEntity> entities,
+      {bool paper = false, double? unitsPerMm}) {
     _out.clear();
     _behind.clear();
     _layers.clear();
@@ -65,7 +68,8 @@ class CadDisplayListBuilder {
       }
       _entity(e, _root);
     }
-    return CadDisplayList([..._behind, ..._out], layers: _layers.toList());
+    return CadDisplayList([..._behind, ..._out],
+        layers: _layers.toList(), unitsPerMm: unitsPerMm);
   }
 
   /// Draws model space into [vp]: model -> view (target, direction,
@@ -200,7 +204,9 @@ class CadDisplayListBuilder {
     if (pattern != null && list.length > 1) {
       final dashes = _dash(xy, closed, pattern, m.planarScale);
       if (dashes != null) {
-        if (dashes.isNotEmpty) _out.add(CadSegments(layer, color, dashes));
+        if (dashes.isNotEmpty) {
+          _out.add(CadSegments(layer, color, dashes, lineweight: width));
+        }
         return;
       }
     }

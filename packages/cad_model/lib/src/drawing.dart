@@ -78,9 +78,14 @@ class CadBlock {
 
 /// A paper-space layout (sheet). Model space is [CadDrawing.modelSpace].
 class CadLayout {
-  const CadLayout(this.name, {required this.block, this.tabOrder = 0});
+  const CadLayout(this.name,
+      {required this.block, this.tabOrder = 0, this.unitsPerMm});
 
   final String name;
+
+  /// Drawing units per plotted millimetre (1 for a sheet in mm), or null
+  /// when unknown. Lineweights are drawn to scale only when this is known.
+  final double? unitsPerMm;
 
   /// Name of the block holding this layout's entities.
   final String block;
@@ -124,6 +129,7 @@ class CadDrawing {
     List<CadDiagnostic>? diagnostics,
     this.units = CadUnits.unitless,
     this.initialLayout,
+    this.modelUnitsPerMm,
   })  : layers = layers ?? {},
         linetypes = linetypes ?? {},
         textStyles = textStyles ?? {},
@@ -151,6 +157,10 @@ class CadDrawing {
   /// space (a DGN whose sheets reference its design model opens on the
   /// first sheet, as that is what gets plotted).
   final String? initialLayout;
+
+  /// Model-space units per plotted millimetre, or null when unknown (see
+  /// [CadLayout.unitsPerMm]).
+  final double? modelUnitsPerMm;
 
   late final Map<String, CadLayer> _layersUpper = {
     for (final l in layers.values) l.name.toUpperCase(): l

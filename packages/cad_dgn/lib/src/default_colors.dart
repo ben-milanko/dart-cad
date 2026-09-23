@@ -288,3 +288,10 @@ final dgnStandardLinetypes = <String, CadLinetype>{
   ].indexed)
     'DGN_STYLE_${i + 1}': CadLinetype('DGN_STYLE_${i + 1}', pattern: pattern),
 };
+
+/// A DGN line weight (0-31) as a lineweight in hundredths of a millimetre.
+///
+/// The PDF plots of the V8 samples draw weight w at (w + 1) * 0.24 pt,
+/// (w + 1) * 0.0847 mm: a sheet frame of weight 3 at 0.96 pt and its
+/// border of weight 1 at 0.48 pt. Weight 0 stays a hairline.
+int dgnLineweight(int w) => w <= 0 ? 0 : ((w + 1) * 8.4667).round();
