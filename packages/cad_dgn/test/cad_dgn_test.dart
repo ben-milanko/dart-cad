@@ -171,4 +171,48 @@ void main() {
       }
     }
   });
+
+  test('DGN weights map to the plotted widths', () {
+    // (w + 1) * 0.24 pt, as in the samples' PDF plots.
+    expect(dgnLineweight(0), 0);
+    expect(dgnLineweight(1), 17);
+    expect(dgnLineweight(3), 34);
+    expect(dgnLineweight(99), 0);
+  });
+
+  final withRef = File('$dir/v8/VT-DRG-MPD-GGE-SIG-0087.dgn');
+  final standIn = File('$dir/v8/VT-DRG-MPD-GGE-SIG-0086.dgn');
+  test('references to other files resolve when supplied',
+      skip: withRef.existsSync() && standIn.existsSync()
+          ? null
+          : 'V8 samples not present', () {
+    final bytes = withRef.readAsBytesSync();
+    expect(dgnReferencedFiles(bytes), ['Huts_Layout_General.dgn']);
+    final alone = readDgn(bytes);
+    expect(alone.diagnostics.map((d) => d.message),
+        contains(contains('Huts_Layout_General.dgn')));
+    // Any V8 file stands in for the missing one; names match
+    // case-insensitively.
+    final d = readDgn(bytes,
+        references: {'huts_layout_general.DGN': standIn.readAsBytesSync()});
+    final ins = d.modelSpace.whereType<CadInsert>().single;
+    expect(ins.block, '*Ref[Huts_Layout_General.dgn]*Model_Default');
+    expect(d.blocks[ins.block]!.entities, isNotEmpty);
+    expect(d.diagnostics.map((m) => m.message),
+        isNot(contains(contains('not supplied'))));
+  });
+
+  final withDims = File('$dir/v8/VT-DRG-ESD-GGE-SIG-0198.dgn');
+  test('wire-note dimensions draw arrowheads',
+      skip: withDims.existsSync() ? null : 'V8 samples not present', () {
+    final d = readDgn(withDims.readAsBytesSync());
+    // Seven note terminators, each a filled triangle.
+    final arrows = d.modelSpace
+        .whereType<CadHatch>()
+        .where((h) => h.loops.single.length == 3)
+        .toList();
+    expect(arrows.length, greaterThanOrEqualTo(7));
+    expect(
+        d.diagnostics.map((m) => m.message).join(), isNot(contains('type 33')));
+  });
 }
