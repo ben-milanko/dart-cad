@@ -42,6 +42,12 @@ class CadViewController extends ChangeNotifier {
     for (final l in drawing.layers.values) {
       _layerVisible[l.name] = l.visible;
     }
+    final initial = drawing.initialLayout;
+    if (initial != null) {
+      for (final s in spaces) {
+        if (s is CadLayoutSpace && s.layout.name == initial) _space = s;
+      }
+    }
     _rebuild();
   }
 

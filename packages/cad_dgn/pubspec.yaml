@@ -11,6 +11,7 @@ environment:
   sdk: ^3.5.0
 
 dependencies:
+  archive: ^4.0.0
   cad_model: ^0.0.1
 
 dev_dependencies:

@@ -1,3 +1,5 @@
+import 'package:cad_model/cad_model.dart';
+
 /// MicroStation's default V7 colour table, used when a design file has no
 /// colour table element (type 5, level 1).
 ///
@@ -261,3 +263,28 @@ const List<int> defaultDgnColors = [
   0xC0C0C0,
   0x1C0064,
 ];
+
+/// A colour-table entry as a [CadColor]. White is MicroStation's usual
+/// foreground (index 0 in the default table), so it follows the viewer's
+/// foreground like AutoCAD's colour 7 instead of vanishing on white paper.
+CadColor dgnColor(List<int> table, int index) {
+  if (index < 0 || index >= table.length) return const CadIndexColor(7);
+  final rgb = table[index] & 0xFFFFFF;
+  return rgb == 0xFFFFFF ? const CadIndexColor(7) : CadTrueColor(rgb);
+}
+
+/// MicroStation's standard line styles 1-7 as dash patterns in plotted
+/// millimetres (positive dash, negative gap, zero dot). MicroStation draws
+/// them at a fixed screen/plot size; these lengths approximate a plot.
+final dgnStandardLinetypes = <String, CadLinetype>{
+  for (final (i, pattern) in const [
+    [0.0, -0.8],
+    [2.5, -1.2],
+    [6.0, -1.5],
+    [6.0, -1.2, 0.0, -1.2],
+    [1.2, -1.2],
+    [5.0, -1.0, 0.0, -1.0, 0.0, -1.0],
+    [6.0, -1.2, 2.0, -1.2],
+  ].indexed)
+    'DGN_STYLE_${i + 1}': CadLinetype('DGN_STYLE_${i + 1}', pattern: pattern),
+};

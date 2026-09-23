@@ -145,6 +145,8 @@ class DgnV7Reader {
       final e = elements[i];
       i++;
       if (e.deleted || !e.hasDisplayHeader) continue;
+      // Property bit 0x0080: invisible; class 2: construction geometry.
+      if (e.props & 0x0080 != 0 || e.props & 0x000F == 2) continue;
       switch (e.type) {
         case DgnType.complexChain:
         case DgnType.complexShape:
@@ -178,6 +180,7 @@ class DgnV7Reader {
     return CadDrawing(
       format: CadFormat.dgnV7,
       version: is3d ? 'V7 3D' : 'V7 2D',
+      linetypes: {...dgnStandardLinetypes},
       layers: {
         for (final l in levels.toList()..sort())
           _levelName(l): CadLayer(_levelName(l), color: const CadIndexColor(7))
@@ -274,13 +277,13 @@ class DgnV7Reader {
 
   CadEntityProps _props(_Element e, {int? colorOverride}) {
     final idx = colorOverride ?? e.color;
-    final rgb = _colors[idx.clamp(0, 255)];
     return CadEntityProps(
       layer: _levelName(e.level),
-      color: CadTrueColor(rgb),
+      color: dgnColor(_colors, idx.clamp(0, 255)),
       linetype: e.style == 0
           ? const CadLinetypeRef.named('Continuous')
           : CadLinetypeRef.named('DGN_STYLE_${e.style}'),
+      // Working units vary; a master unit stands in for a plotted mm.
       lineweight: e.weight == 0 ? 0 : (e.weight * 8).clamp(0, 211),
     );
   }

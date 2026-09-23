@@ -11,10 +11,12 @@ consumer is Trax, which already lists DWG as a CAD file type but can't open
 it.
 
 > Status: viewer working. DWG R13 through R2018 (every release since
-> 1994) and DGN V7 are read. Model space and paper-space layouts (with
-> their viewports) render in the Flutter `CadView` and the DartCAD app
-> (`app/`), including hatches. Not yet: DGN V8, pre-R13 DWG, linetype
-> dashes, SHX fonts, leaders/tables/images.
+> 1994), DGN V7 and DGN V8 are read. Model space and paper-space layouts
+> (with their viewports), DGN sheet models (with their clipped reference
+> attachments), hatches and dashed line styles render in the Flutter
+> `CadView` and the DartCAD app (`app/`). Not yet: pre-R13 DWG, DGN
+> dimensions and multilines, custom line styles, SHX fonts, lineweights,
+> leaders/tables/images, references to other files.
 
 ## Packages
 
@@ -35,9 +37,11 @@ it.
 4. ~~`cad_graphics` display list and `CadView` canvas with fit, pan and
    zoom.~~
 5. ~~DWG 2004+ paged containers, including R2007's Reed-Solomon pages.~~
-6. DGN V8 (OLE container, model and element streams).
-7. ~~Layout viewports, hatches~~; xrefs, linetypes, SHX/TTF text.
-8. Trax integration: open DWG/DGN files from the file tile.
+6. ~~DGN V8 (OLE container, model and element streams, sheets and
+   reference attachments).~~
+7. ~~Layout viewports, hatches, linetypes~~; xrefs, SHX/TTF text.
+8. ~~Trax integration: open DWG/DGN files from the file tile~~ (branch
+   `feat/cad-viewer`, waiting on how Trax gets the packages).
 
 ## Verification
 
@@ -45,6 +49,12 @@ it.
   as an external oracle). All 130 R13-R2018 drawings in
   LibreDWG's test data read with no warnings.
 - DGN V7: against GDAL's `ogrinfo` on GDAL's and dgnlib's sample files.
+- DGN V8: there is no public spec. The format was worked out from 128
+  real signalling drawings, 100 of them with the PDF plot made from the
+  same file (`tool/compare_pdf.sh` renders them side by side), and from
+  GDAL's reference output for its V8 test file. The notes in
+  `packages/cad_dgn/lib/src/v8.dart` say what each offset was checked
+  against.
 - Rendering: `RENDER=a.dwg,b.dgn fvm flutter test
   test/render_corpus_test.dart` in `packages/dart_cad_viewer` writes PNGs
   to `corpus/_renders/`.

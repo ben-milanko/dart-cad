@@ -15,7 +15,8 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 ///     RENDER=path/to/a.dwg[,more.dwg] fvm flutter test test/render_corpus_test.dart
 ///
-/// PNGs land in corpus/_renders/ (git-ignored).
+/// PNGs land in corpus/_renders/ (git-ignored). `LIGHT=1` draws on white,
+/// for comparing with PDF plots.
 void main() {
   final spec = Platform.environment['RENDER'];
   testWidgets('render drawings', skip: spec == null, (tester) async {
@@ -39,7 +40,8 @@ void main() {
           if (dl.primitives.isNotEmpty) spaces[l.name] = dl;
         }
         for (final e in spaces.entries) {
-          final png = await _render(e.value, 1600, 1200);
+          final png = await _render(e.value, 1600, 1200,
+              (layer) => drawing.layer(layer)?.visible ?? true);
           final name = path.split('/').last.replaceAll('.', '_');
           File('${outDir.path}/${name}_${e.key}.png').writeAsBytesSync(png);
         }
@@ -48,7 +50,10 @@ void main() {
   });
 }
 
-Future<Uint8List> _render(CadDisplayList dl, int w, int h) async {
+final _light = Platform.environment['LIGHT'] != null;
+
+Future<Uint8List> _render(CadDisplayList dl, int w, int h,
+    bool Function(String layer) isLayerVisible) async {
   final bounds = dl.robustBounds();
   final origin = bounds.isEmpty
       ? Offset.zero
@@ -57,8 +62,8 @@ Future<Uint8List> _render(CadDisplayList dl, int w, int h) async {
   final picture = CadPictureRecorder(
     displayList: dl,
     origin: origin,
-    isLayerVisible: (_) => true,
-    foreground: const Color(0xFFFFFFFF),
+    isLayerVisible: isLayerVisible,
+    foreground: _light ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
     fontFamily: 'CadRender',
   ).record();
   final scale = bounds.isEmpty
@@ -70,8 +75,10 @@ Future<Uint8List> _render(CadDisplayList dl, int w, int h) async {
           ].reduce((a, b) => a < b ? a : b);
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec);
-  canvas.drawRect(Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-      Paint()..color = const Color(0xFF1E2127));
+  canvas.drawRect(
+      Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+      Paint()
+        ..color = _light ? const Color(0xFFFFFFFF) : const Color(0xFF1E2127));
   canvas.translate(w / 2, h / 2);
   canvas.scale(scale);
   canvas.drawPicture(picture);

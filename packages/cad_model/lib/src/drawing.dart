@@ -123,6 +123,7 @@ class CadDrawing {
     List<CadLayout>? layouts,
     List<CadDiagnostic>? diagnostics,
     this.units = CadUnits.unitless,
+    this.initialLayout,
   })  : layers = layers ?? {},
         linetypes = linetypes ?? {},
         textStyles = textStyles ?? {},
@@ -145,6 +146,11 @@ class CadDrawing {
   final List<CadLayout> layouts;
   final List<CadDiagnostic> diagnostics;
   CadUnits units;
+
+  /// Name of the layout a viewer should open first, or null for model
+  /// space (a DGN whose sheets reference its design model opens on the
+  /// first sheet, as that is what gets plotted).
+  final String? initialLayout;
 
   late final Map<String, CadLayer> _layersUpper = {
     for (final l in layers.values) l.name.toUpperCase(): l
