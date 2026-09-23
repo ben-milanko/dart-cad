@@ -194,7 +194,10 @@ class _Model {
   final double masterPerMm;
   final graphics = <_El>[];
   final control = <_El>[];
-  String get blockName => '*Model_$name';
+  String get blockName => blockNameOverride ?? '*Model_$name';
+
+  /// Block name of a model read from a referenced file.
+  String? blockNameOverride;
 
   /// The model as seen through a reference attachment.
   String get refBlockName => '*Model_$name (reference)';
@@ -202,9 +205,57 @@ class _Model {
 
 /// Reads a MicroStation V8 design file.
 class DgnV8Reader {
-  DgnV8Reader(this.bytes);
+  DgnV8Reader(this.bytes,
+      {Map<String, Uint8List> references = const {},
+      int depth = 0,
+      Set<String> visiting = const {}})
+      : _references = {
+          for (final e in references.entries) _fileKey(e.key): e.value
+        },
+        _depth = depth,
+        _visiting = visiting;
 
   final Uint8List bytes;
+
+  /// Other design files by lower-case base name, for references to them.
+  final Map<String, Uint8List> _references;
+  final int _depth;
+  final Set<String> _visiting;
+
+  /// References deeper than this are not followed (MicroStation's default
+  /// nesting depth is 1; cycles are cut by [_visiting] too).
+  static const maxDepth = 3;
+
+  /// Files referenced but not supplied, by the name the drawing uses.
+  final missingReferences = <String>{};
+
+  static String _fileKey(String name) =>
+      name.split(RegExp(r'[\\/]')).last.toLowerCase();
+
+  /// Names of the other design files a V8 file references (from its
+  /// reference attachments' file name linkages), without reading its
+  /// graphics.
+  static List<String> referencedFiles(Uint8List bytes) {
+    final r = DgnV8Reader(bytes);
+    try {
+      r._cfb = CfbFile.open(bytes);
+    } on CfbFormatException {
+      return const [];
+    }
+    final names = <String>{};
+    for (final e in r._cfb.entries) {
+      final m = RegExp(r'^(Dgn-Md/#[0-9A-Fa-f]+)/Dgn\^C$').firstMatch(e.path);
+      if (m == null) continue;
+      for (final el in r._elementsOf(e.path)) {
+        if (el.type != _T.referenceAttachment) continue;
+        final name = el.stringLinkage(3);
+        if (name != null && name.isNotEmpty) names.add(name);
+      }
+    }
+    return names.toList();
+  }
+
+  late List<_Model> _models;
   final _diag = <CadDiagnostic>[];
   final _skipped = <String, int>{};
   late final CfbFile _cfb;
@@ -241,7 +292,7 @@ class DgnV8Reader {
     final nonModel = _elementsOf('Dgn^Nm');
     _readTables(nonModel);
 
-    final models = _readModels();
+    final models = _models = _readModels();
     if (models.isEmpty) throw DgnFormatException('no models');
 
     // Shared cell definitions are in the UORs of whichever model places
@@ -295,8 +346,9 @@ class DgnV8Reader {
         if (e.type != _T.referenceAttachment) continue;
         var ins = _attachment(e, m, models);
         if (ins == null) continue;
-        final target = models.firstWhere((t) => t.blockName == ins!.block);
-        if (referenced.containsKey(target)) {
+        final target =
+            models.where((t) => t.blockName == ins!.block).firstOrNull;
+        if (target != null && referenced.containsKey(target)) {
           ins = CadInsert(ins.props,
               block: target.refBlockName,
               position: ins.position,
@@ -350,12 +402,26 @@ class DgnV8Reader {
           linetype: l == null ? 'Continuous' : _styleName(l.style),
           on: l?.on ?? true);
     }
+    // Levels of referenced files (ours win on a name clash).
+    for (final l in _referenceLayers.values) {
+      layers.putIfAbsent(l.name, () => l);
+    }
+    if (missingReferences.isNotEmpty && _depth == 0) {
+      _diag.add(CadDiagnostic(
+          CadDiagnosticLevel.info,
+          'referenced files not supplied: '
+          '${(missingReferences.toList()..sort()).join(', ')}'));
+    }
 
     return CadDrawing(
       format: CadFormat.dgnV8,
       version: 'V8',
       layers: layers,
-      linetypes: {...dgnStandardLinetypes, ..._customLinetypes},
+      linetypes: {
+        ..._referenceLinetypes,
+        ...dgnStandardLinetypes,
+        ..._customLinetypes
+      },
       blocks: _blocks,
       modelSpace: spaces[design],
       layouts: layouts,
@@ -1143,6 +1209,76 @@ class DgnV8Reader {
     return (h, v);
   }
 
+  /// Reads a referenced file and adds its models' content as blocks
+  /// prefixed with the file name. Returns the target model, or null when
+  /// the file wasn't supplied or can't be read.
+  _Model? _external(String file, String? modelName) {
+    final key = _fileKey(file);
+    final data = _references[key];
+    if (data == null) {
+      missingReferences.add(file);
+      return null;
+    }
+    if (_depth >= maxDepth || _visiting.contains(key)) return null;
+    if (sniffCadFormat(data) != CadFormat.dgnV8) {
+      _diag.add(CadDiagnostic(CadDiagnosticLevel.warning,
+          'reference $file is not a V8 design file; not drawn'));
+      return null;
+    }
+    final prefix = '*Ref[$file]';
+    final loaded = _loadedReferences[key];
+    final (DgnV8Reader reader, CadDrawing drawing) = loaded ??
+        () {
+          final r = DgnV8Reader(data,
+              references: _references,
+              depth: _depth + 1,
+              visiting: {..._visiting, key});
+          final d = r.read();
+          missingReferences.addAll(r.missingReferences);
+          // Its blocks, renamed so they can't collide with ours.
+          String rename(String b) => '$prefix$b';
+          for (final b in d.blocks.values) {
+            _blocks[rename(b.name)] =
+                CadBlock(rename(b.name), basePoint: b.basePoint, entities: [
+              for (final e in b.entities)
+                e is CadInsert
+                    ? CadInsert(e.props,
+                        block: rename(e.block),
+                        position: e.position,
+                        scale: e.scale,
+                        rotation: e.rotation,
+                        columns: e.columns,
+                        rows: e.rows,
+                        columnSpacing: e.columnSpacing,
+                        rowSpacing: e.rowSpacing,
+                        attributes: e.attributes,
+                        normal: e.normal,
+                        clip: e.clip)
+                    : e
+            ]);
+          }
+          for (final l in d.layers.values) {
+            _referenceLayers.putIfAbsent(l.name, () => l);
+          }
+          _referenceLinetypes.addAll(d.linetypes);
+          final pair = (r, d);
+          _loadedReferences[key] = pair;
+          return pair;
+        }();
+    final target = modelName == null
+        ? reader._models.first
+        : reader._models.where((m) => m.name == modelName).firstOrNull;
+    if (target == null) return null;
+    return _Model(target.index, '', target.uorPerMaster, target.isSheet,
+        target.masterPerMm)
+      ..blockNameOverride = '$prefix${target.blockName}'
+      ..graphics.addAll(target.graphics);
+  }
+
+  final _loadedReferences = <String, (DgnV8Reader, CadDrawing)>{};
+  final _referenceLayers = <String, CadLayer>{};
+  final _referenceLinetypes = <String, CadLinetype>{};
+
   static _El? _find(List<_El> els, int id) {
     for (final e in els) {
       if (e.id == id) return e;
@@ -1186,19 +1322,25 @@ class DgnV8Reader {
   }
 
   CadInsert? _attachment(_El e, _Model host, List<_Model> models) {
-    // Reference attachment to a model of this file (checked on a sheet
-    // that references its design model): 0xA8 the reference origin in the
-    // referenced model's UORs, 0xC0 where it lands in this model's UORs,
-    // a 3x3 matrix at 0xD8 and the scale at 0x120. External files carry a
-    // file name linkage; those can't be resolved from one file.
-    // The target model is named by string linkage 0x15;
-    // without one it is the default model. None of the samples carries a
-    // file name, so every attachment is taken to be to this file.
+    // Reference attachment (checked on sheets that reference their design
+    // model): 0xA8 the reference origin in the referenced model's UORs,
+    // 0xC0 where it lands in this model's UORs, a 3x3 matrix at 0xD8 and
+    // the scale at 0x120. String linkage 0x15 names the target model.
+    // If absent, use the default model. Another file is
+    // named by string linkage 3 (its base name; 0x1F holds the path it had
+    // on the author's machine) and must be supplied to the reader.
     final targetName = e.stringLinkage(0x15);
-    final target = targetName == null
-        ? models.first
-        : models.where((m) => m.name == targetName).firstOrNull;
-    if (target == null || identical(target, host)) return null;
+    final file = e.stringLinkage(3);
+    _Model? target;
+    if (file != null && file.isNotEmpty) {
+      target = _external(file, targetName);
+      if (target == null) return null;
+    } else {
+      target = targetName == null
+          ? models.first
+          : models.where((m) => m.name == targetName).firstOrNull;
+      if (target == null || identical(target, host)) return null;
+    }
     final refOrigin = CadVec3(e.f64(0xA8), e.f64(0xB0), e.f64(0xB8)) *
         (1 / target.uorPerMaster);
     final masterOrigin = CadVec3(e.f64(0xC0), e.f64(0xC8), e.f64(0xD0)) *

@@ -13,14 +13,24 @@ class CadOpenException implements Exception {
 
 /// Opens drawing bytes, detecting the format.
 ///
-/// Parsing runs off the UI thread where the platform allows it.
-Future<CadDrawing> openCadDrawing(Uint8List bytes) =>
-    compute(_parse, bytes, debugLabel: 'openCadDrawing');
+/// [references] holds other files the drawing references (DGN reference
+/// attachments), keyed by file name; see [cadReferencedFiles]. Parsing
+/// runs off the UI thread where the platform allows it.
+Future<CadDrawing> openCadDrawing(Uint8List bytes,
+        {Map<String, Uint8List> references = const {}}) =>
+    compute(_parse, (bytes, references), debugLabel: 'openCadDrawing');
 
-CadDrawing _parse(Uint8List bytes) => parseCadDrawing(bytes);
+CadDrawing _parse((Uint8List, Map<String, Uint8List>) args) =>
+    parseCadDrawing(args.$1, references: args.$2);
+
+/// File names of other drawings [bytes] references, which a host can
+/// fetch (usually from the same folder) and pass to [openCadDrawing].
+List<String> cadReferencedFiles(Uint8List bytes) =>
+    dgn.dgnReferencedFiles(bytes);
 
 /// Synchronous version of [openCadDrawing].
-CadDrawing parseCadDrawing(Uint8List bytes) {
+CadDrawing parseCadDrawing(Uint8List bytes,
+    {Map<String, Uint8List> references = const {}}) {
   switch (sniffCadFormat(bytes)) {
     case CadFormat.dwg:
       try {
@@ -30,7 +40,7 @@ CadDrawing parseCadDrawing(Uint8List bytes) {
       }
     case CadFormat.dgnV7:
     case CadFormat.dgnV8:
-      return dgn.readDgn(bytes);
+      return dgn.readDgn(bytes, references: references);
     case CadFormat.unknown:
       throw CadOpenException('Not a DWG or DGN file');
   }

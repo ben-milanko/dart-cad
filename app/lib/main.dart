@@ -1,4 +1,4 @@
-import 'dart:io' show File;
+import 'dart:io' show Directory, File;
 
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -52,7 +52,7 @@ class _ViewerPageState extends State<ViewerPage> {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         try {
           final bytes = await File(_startupFile).readAsBytes();
-          await _load(_startupFile.split('/').last, bytes);
+          await _load(_startupFile.split('/').last, bytes, path: _startupFile);
         } catch (e) {
           setState(() => _error = 'Could not read $_startupFile: $e');
         }
@@ -68,16 +68,39 @@ class _ViewerPageState extends State<ViewerPage> {
     );
     final file = await openFile(acceptedTypeGroups: [group]);
     if (file == null) return;
-    _load(file.name, await file.readAsBytes());
+    _load(file.name, await file.readAsBytes(), path: kIsWeb ? null : file.path);
   }
 
-  Future<void> _load(String name, Uint8List bytes) async {
+  /// Reads the files [bytes] references from the folder of [path] (desktop
+  /// only; matched case-insensitively, as DGN references often are).
+  Map<String, Uint8List> _siblings(Uint8List bytes, String? path) {
+    final wanted = cadReferencedFiles(bytes);
+    if (path == null || kIsWeb || wanted.isEmpty) return const {};
+    final dir = File(path).parent;
+    final found = <String, Uint8List>{};
+    try {
+      final files = {
+        for (final f in Directory(dir.path).listSync().whereType<File>())
+          f.uri.pathSegments.last.toLowerCase(): f
+      };
+      for (final name in wanted) {
+        final f = files[name.toLowerCase()];
+        if (f != null) found[name] = f.readAsBytesSync();
+      }
+    } catch (_) {
+      // Unreadable folder (e.g. sandboxed): open without references.
+    }
+    return found;
+  }
+
+  Future<void> _load(String name, Uint8List bytes, {String? path}) async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final drawing = await openCadDrawing(bytes);
+      final drawing =
+          await openCadDrawing(bytes, references: _siblings(bytes, path));
       final errors = drawing.diagnostics
           .where((d) => d.level == CadDiagnosticLevel.error)
           .map((d) => d.message)
@@ -128,6 +151,15 @@ class _ViewerPageState extends State<ViewerPage> {
               icon: const Icon(Icons.fit_screen),
               onPressed: c.zoomExtents,
             ),
+            ListenableBuilder(
+              listenable: c,
+              builder: (context, _) => IconButton(
+                tooltip: 'Lineweights',
+                icon: const Icon(Icons.line_weight),
+                isSelected: c.showLineweights,
+                onPressed: () => c.showLineweights = !c.showLineweights,
+              ),
+            ),
             IconButton(
               tooltip: 'Background',
               icon: const Icon(Icons.contrast),
@@ -154,7 +186,7 @@ class _ViewerPageState extends State<ViewerPage> {
           setState(() => _dragging = false);
           if (details.files.isEmpty) return;
           final f = details.files.first;
-          _load(f.name, await f.readAsBytes());
+          _load(f.name, await f.readAsBytes(), path: kIsWeb ? null : f.path);
         },
         child: Stack(
           children: [
