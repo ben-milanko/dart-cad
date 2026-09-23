@@ -10,8 +10,11 @@ a pure-Dart display list, and a thin Flutter layer on top. The first
 consumer is Trax, which already lists DWG as a CAD file type but can't open
 it.
 
-> Status: scaffold. Nothing is parsed yet except format detection
-> (`sniffCadFormat`).
+> Status: viewer working. DWG R13, R14, R2000, R2004, R2010, R2013 and
+> R2018 are read (R2007 not yet), plus DGN V7. Model space and paper-space
+> layouts render in the Flutter `CadView` and the DartCAD app (`app/`).
+> Not yet: DWG R2007, DGN V8, hatches from DWG, layout viewports,
+> linetype dashes, SHX fonts.
 
 ## Packages
 
@@ -25,15 +28,27 @@ it.
 
 ## Roadmap (viewer first)
 
-1. Format detection and version headers for DWG and DGN.
-2. DWG R2000 (`AC1015`) sections, classes, object map, and the core
-   2D entities: line, polyline, arc, circle, text, insert.
-3. DGN V7 elements (line, line string, shape, arc, ellipse, text, cell).
-4. `cad_graphics` display list and `CadView` canvas with fit, pan and zoom.
-5. DWG 2004+ (`AC1018`+): compressed and encrypted section pages.
+1. ~~Format detection and version headers for DWG and DGN.~~
+2. ~~DWG R13-R2000 sections, classes, object map and the core entities.~~
+3. ~~DGN V7 elements (line, line string, shape, arc, ellipse, text,
+   complex chains/shapes, fills, colour tables, working units).~~
+4. ~~`cad_graphics` display list and `CadView` canvas with fit, pan and
+   zoom.~~
+5. ~~DWG 2004+ paged container~~ (R2004/R2010/R2013/R2018 done; R2007's
+   Reed-Solomon container still to do).
 6. DGN V8 (OLE container, model and element streams).
-7. Layouts and paper space, xrefs, hatches, dimensions, SHX/TTF text.
+7. Layout viewports, xrefs, hatches, linetypes, SHX/TTF text.
 8. Trax integration: open DWG/DGN files from the file tile.
+
+## Verification
+
+- DWG: entity-by-entity against LibreDWG's `dwgread -O JSON` (used only
+  as an external oracle). All 111 R13-R2018 (non-R2007) drawings in
+  LibreDWG's test data read with no warnings.
+- DGN V7: against GDAL's `ogrinfo` on GDAL's and dgnlib's sample files.
+- Rendering: `RENDER=a.dwg,b.dgn fvm flutter test
+  test/render_corpus_test.dart` in `packages/dart_cad_viewer` writes PNGs
+  to `corpus/_renders/`.
 
 ## Clean-room note
 
