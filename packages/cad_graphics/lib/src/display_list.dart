@@ -69,6 +69,25 @@ class CadSegments extends CadPrimitive {
   }();
 }
 
+/// Primitives drawn clipped to a polygon (a layout viewport's window onto
+/// model space).
+class CadClipGroup extends CadPrimitive {
+  CadClipGroup(String layer, this.clip, this.children) : super(layer, 0);
+
+  /// Clip polygon, interleaved x, y.
+  final Float64List clip;
+  final List<CadPrimitive> children;
+
+  @override
+  late final CadBounds bounds = () {
+    final b = CadBounds();
+    for (var i = 0; i + 1 < clip.length; i += 2) {
+      b.add(clip[i], clip[i + 1]);
+    }
+    return b;
+  }();
+}
+
 /// A filled area; rings use the even-odd rule.
 class CadFill extends CadPrimitive {
   CadFill(super.layer, super.color, this.rings);

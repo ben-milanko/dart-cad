@@ -300,6 +300,44 @@ class CadInsert extends CadEntity {
   final CadVec3 normal;
 }
 
+/// A paper-space window onto model space.
+class CadViewport extends CadEntity {
+  const CadViewport(super.props,
+      {required this.center,
+      required this.width,
+      required this.height,
+      required this.viewCenter,
+      required this.viewHeight,
+      this.viewTarget = CadVec3.zero,
+      this.viewDirection = CadVec3.unitZ,
+      this.twist = 0,
+      this.frozenLayers = const [],
+      this.on = true});
+
+  /// Paper-space centre and size of the window.
+  final CadVec3 center;
+  final double width, height;
+
+  /// Model-space point (in view coordinates, relative to [viewTarget])
+  /// shown at the window centre.
+  final CadVec3 viewCenter;
+
+  /// Model-space height shown in the window; sets the scale.
+  final double viewHeight;
+  final CadVec3 viewTarget;
+  final CadVec3 viewDirection;
+
+  /// Radians.
+  final double twist;
+
+  /// Layers frozen in this viewport only.
+  final List<String> frozenLayers;
+  final bool on;
+
+  /// Paper units per model unit.
+  double get scale => viewHeight == 0 ? 1 : height / viewHeight;
+}
+
 /// One family of parallel hatch lines (DXF groups 53/43/44/45/46/49),
 /// already scaled and rotated by the hatch's pattern scale and angle.
 class CadHatchLine {

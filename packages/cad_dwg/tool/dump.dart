@@ -75,6 +75,17 @@ void main(List<String> args) {
                     h.patternLines.first.dashes
                   ]
           },
+        CadViewport v => {
+            't': 'VIEWPORT',
+            'c': [v.center.x, v.center.y],
+            'w': v.width,
+            'h': v.height,
+            'vc': [v.viewCenter.x, v.viewCenter.y],
+            'vh': v.viewHeight,
+            'tw': v.twist,
+            'on': v.on,
+            'frozen': v.frozenLayers
+          },
         _ => {'t': e.runtimeType.toString()},
       };
   for (final e in d.modelSpace) {

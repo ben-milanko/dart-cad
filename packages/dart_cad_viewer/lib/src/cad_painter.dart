@@ -58,57 +58,75 @@ class CadPictureRecorder {
     }
 
     final points = <Offset>[];
-    for (final p in displayList.primitives) {
-      if (!isLayerVisible(p.layer)) continue;
-      switch (p) {
-        case CadStroke():
-          if (p.length == 1) {
+    void draw(List<CadPrimitive> primitives) {
+      for (final p in primitives) {
+        if (p is! CadClipGroup && !isLayerVisible(p.layer)) continue;
+        switch (p) {
+          case CadClipGroup():
             flush();
-            points
-              ..clear()
-              ..add(_pt(p.points[0], p.points[1]));
-            canvas.drawPoints(
-                ui.PointMode.points, points, stroke..color = _color(p.color));
-            continue;
-          }
-          if (batchColor != p.color) {
-            flush();
-            batch = Path();
-            batchColor = p.color;
-          }
-          final xy = p.points;
-          batch!.moveTo(xy[0] - origin.dx, -(xy[1] - origin.dy));
-          for (var i = 2; i + 1 < xy.length; i += 2) {
-            batch!.lineTo(xy[i] - origin.dx, -(xy[i + 1] - origin.dy));
-          }
-          if (p.closed) batch!.close();
-        case CadSegments():
-          if (batchColor != p.color) {
-            flush();
-            batch = Path();
-            batchColor = p.color;
-          }
-          final xy = p.points;
-          for (var i = 0; i + 3 < xy.length; i += 4) {
-            batch!.moveTo(xy[i] - origin.dx, -(xy[i + 1] - origin.dy));
-            batch!.lineTo(xy[i + 2] - origin.dx, -(xy[i + 3] - origin.dy));
-          }
-        case CadFill():
-          flush();
-          final path = Path()..fillType = PathFillType.evenOdd;
-          for (final r in p.rings) {
-            path.moveTo(r[0] - origin.dx, -(r[1] - origin.dy));
-            for (var i = 2; i + 1 < r.length; i += 2) {
-              path.lineTo(r[i] - origin.dx, -(r[i + 1] - origin.dy));
+            final clip = Path();
+            final c = p.clip;
+            clip.moveTo(c[0] - origin.dx, -(c[1] - origin.dy));
+            for (var i = 2; i + 1 < c.length; i += 2) {
+              clip.lineTo(c[i] - origin.dx, -(c[i + 1] - origin.dy));
             }
-            path.close();
-          }
-          canvas.drawPath(path, fill..color = _color(p.color));
-        case CadTextRun():
-          flush();
-          _drawText(canvas, p);
+            clip.close();
+            canvas.save();
+            canvas.clipPath(clip);
+            draw(p.children);
+            flush();
+            canvas.restore();
+          case CadStroke():
+            if (p.length == 1) {
+              flush();
+              points
+                ..clear()
+                ..add(_pt(p.points[0], p.points[1]));
+              canvas.drawPoints(
+                  ui.PointMode.points, points, stroke..color = _color(p.color));
+              continue;
+            }
+            if (batchColor != p.color) {
+              flush();
+              batch = Path();
+              batchColor = p.color;
+            }
+            final xy = p.points;
+            batch!.moveTo(xy[0] - origin.dx, -(xy[1] - origin.dy));
+            for (var i = 2; i + 1 < xy.length; i += 2) {
+              batch!.lineTo(xy[i] - origin.dx, -(xy[i + 1] - origin.dy));
+            }
+            if (p.closed) batch!.close();
+          case CadSegments():
+            if (batchColor != p.color) {
+              flush();
+              batch = Path();
+              batchColor = p.color;
+            }
+            final xy = p.points;
+            for (var i = 0; i + 3 < xy.length; i += 4) {
+              batch!.moveTo(xy[i] - origin.dx, -(xy[i + 1] - origin.dy));
+              batch!.lineTo(xy[i + 2] - origin.dx, -(xy[i + 3] - origin.dy));
+            }
+          case CadFill():
+            flush();
+            final path = Path()..fillType = PathFillType.evenOdd;
+            for (final r in p.rings) {
+              path.moveTo(r[0] - origin.dx, -(r[1] - origin.dy));
+              for (var i = 2; i + 1 < r.length; i += 2) {
+                path.lineTo(r[i] - origin.dx, -(r[i + 1] - origin.dy));
+              }
+              path.close();
+            }
+            canvas.drawPath(path, fill..color = _color(p.color));
+          case CadTextRun():
+            flush();
+            _drawText(canvas, p);
+        }
       }
     }
+
+    draw(displayList.primitives);
     flush();
     return rec.endRecording();
   }

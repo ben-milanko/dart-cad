@@ -138,6 +138,8 @@ class DwgEntityDecoder {
         return single(_spline(o, p));
       case DwgType.hatch:
         return single(_hatch(o, p));
+      case DwgType.viewport:
+        return single(_viewport(o, p));
       case DwgType.insert:
       case DwgType.minsert:
         return _insert(o, h, p);
@@ -419,6 +421,47 @@ class DwgEntityDecoder {
         weights: weights,
         fitPoints: fit,
         closed: closed);
+  }
+
+  CadViewport _viewport(DwgObject o, CadEntityProps p) {
+    final r = o.data;
+    final center = r.read3BD();
+    final width = r.readBD();
+    final height = r.readBD();
+    var target = CadVec3.zero, direction = CadVec3.unitZ, viewCenter = center;
+    var twist = 0.0, viewHeight = height;
+    var frozen = 0;
+    if (o.version.isR2000Plus) {
+      target = r.read3BD();
+      direction = r.read3BD();
+      twist = r.readBD();
+      viewHeight = r.readBD();
+      r.readBD(); // lens length
+      r.readBD(); // front clip
+      r.readBD(); // back clip
+      r.readBD(); // snap angle
+      viewCenter = r.read2RD();
+      r.read2RD(); // snap base
+      r.read2RD(); // snap spacing
+      r.read2RD(); // grid spacing
+      r.readBS(); // circle zoom
+      if (o.version.isR2007Plus) r.readBS();
+      frozen = r.readBL();
+      r.readBL(); // status flags
+    }
+    final frozenLayers = [
+      for (var i = 0; i < frozen; i++) b.layerName(o.readHandle())
+    ];
+    return CadViewport(p,
+        center: center,
+        width: width,
+        height: height,
+        viewCenter: viewCenter,
+        viewHeight: viewHeight,
+        viewTarget: target,
+        viewDirection: direction.length == 0 ? CadVec3.unitZ : direction,
+        twist: twist,
+        frozenLayers: frozenLayers);
   }
 
   CadHatch _hatch(DwgObject o, CadEntityProps p) {

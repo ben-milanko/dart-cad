@@ -40,19 +40,85 @@ class CadDisplayListBuilder {
   /// Builds model space.
   CadDisplayList buildModel() => _build(drawing.modelSpace);
 
-  /// Builds the paper space of [layout].
+  /// Builds the paper space of [layout], with model space drawn through
+  /// its viewports.
   CadDisplayList buildLayout(CadLayout layout) =>
-      _build(drawing.block(layout.block)?.entities ?? const []);
+      _build(drawing.block(layout.block)?.entities ?? const [], paper: true);
 
-  CadDisplayList _build(List<CadEntity> entities) {
+  static const _root = _Ctx(
+      CadMatrix.identity, null, foregroundColor, CadLineweight.byDefault, 0);
+
+  /// Layers frozen in the viewport being drawn.
+  Set<String> _frozen = const {};
+
+  CadDisplayList _build(List<CadEntity> entities, {bool paper = false}) {
     _out.clear();
+    _behind.clear();
     _layers.clear();
-    const root = _Ctx(
-        CadMatrix.identity, null, foregroundColor, CadLineweight.byDefault, 0);
+    var firstViewport = true;
     for (final e in entities) {
-      _entity(e, root);
+      if (e is CadViewport) {
+        // The first viewport of a layout is the sheet itself.
+        if (paper && !firstViewport) _viewport(e);
+        firstViewport = false;
+        continue;
+      }
+      _entity(e, _root);
     }
-    return CadDisplayList(List.of(_out), layers: _layers.toList());
+    return CadDisplayList([..._behind, ..._out], layers: _layers.toList());
+  }
+
+  /// Draws model space into [vp]: model -> view (target, direction,
+  /// twist) -> paper (centre and scale), clipped to the window.
+  void _viewport(CadViewport vp) {
+    if (!vp.on || vp.width <= 0 || vp.height <= 0 || vp.viewHeight <= 0) {
+      return;
+    }
+    final s = vp.scale;
+    final ocs = CadMatrix.ocs(vp.viewDirection);
+    // Inverse of the OCS rotation is its transpose.
+    final toView = CadMatrix(
+        ocs.a, ocs.d, ocs.g, 0, ocs.b, ocs.e, ocs.h, 0, ocs.c, ocs.f, ocs.i, 0);
+    final m = CadMatrix.translation(vp.center.x, vp.center.y) *
+        CadMatrix.scale(s, s, s) *
+        CadMatrix.translation(-vp.viewCenter.x, -vp.viewCenter.y) *
+        CadMatrix.rotationZ(-vp.twist) *
+        toView *
+        CadMatrix.translation(
+            -vp.viewTarget.x, -vp.viewTarget.y, -vp.viewTarget.z);
+    final saved = List.of(_out);
+    final savedBehind = List.of(_behind);
+    _out.clear();
+    _behind.clear();
+    _frozen = {for (final l in vp.frozenLayers) l.toUpperCase()};
+    final ctx = _Ctx(m, null, foregroundColor, CadLineweight.byDefault, 0);
+    for (final e in drawing.modelSpace) {
+      _entity(e, ctx);
+    }
+    _frozen = const {};
+    final children = [..._behind, ..._out];
+    _out
+      ..clear()
+      ..addAll(saved);
+    _behind
+      ..clear()
+      ..addAll(savedBehind);
+    if (children.isEmpty) return;
+    final hw = vp.width / 2, hh = vp.height / 2;
+    final cx = vp.center.x, cy = vp.center.y;
+    _out.add(CadClipGroup(
+        vp.props.layer,
+        Float64List.fromList([
+          cx - hw,
+          cy - hh,
+          cx + hw,
+          cy - hh,
+          cx + hw,
+          cy + hh,
+          cx - hw,
+          cy + hh
+        ]),
+        children));
   }
 
   String _layerOf(CadEntity e, _Ctx ctx) =>
@@ -101,6 +167,12 @@ class CadDisplayListBuilder {
         closed: closed, lineweight: lw < 0 ? 0 : lw));
   }
 
+  /// Fills from hatches, drawn beneath everything else in their space:
+  /// AutoCAD sends hatches to the back by default, and drawings rely on it
+  /// (title-block panels behind text).
+  final _behind = <CadPrimitive>[];
+  bool _toBack = false;
+
   void _fill(String layer, int color, List<List<CadVec3>> rings, CadMatrix m) {
     final out = <Float64List>[];
     for (final ring in rings) {
@@ -115,12 +187,13 @@ class CadDisplayListBuilder {
     }
     if (out.isEmpty) return;
     _layers.add(layer);
-    _out.add(CadFill(layer, color, out));
+    (_toBack ? _behind : _out).add(CadFill(layer, color, out));
   }
 
   void _entity(CadEntity e, _Ctx ctx) {
     if (!e.props.visible) return;
     final layer = _layerOf(e, ctx);
+    if (_frozen.isNotEmpty && _frozen.contains(layer.toUpperCase())) return;
     final color = _colorOf(e, layer, ctx);
     final lw = _lineweightOf(e, layer, ctx);
     final m = ctx.m;
@@ -198,7 +271,9 @@ class CadDisplayListBuilder {
         ];
         final mm = m * CadMatrix.ocs(normal);
         if (solid || patternLines.isEmpty) {
+          _toBack = true;
           _fill(layer, solid ? color : _translucent(color), rings, mm);
+          _toBack = false;
           return;
         }
         final segs = hatchSegments(rings, patternLines);
@@ -213,6 +288,9 @@ class CadDisplayListBuilder {
         }
         _layers.add(layer);
         _out.add(CadSegments(layer, color, xy));
+      case CadViewport():
+        // Viewports only draw in paper space (see _viewport).
+        break;
     }
   }
 
