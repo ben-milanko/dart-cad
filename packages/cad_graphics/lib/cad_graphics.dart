@@ -1,4 +1,10 @@
-/// See README.md at the repo root for this package's place in the stack.
+/// Turns a cad_model drawing into a resolved display list: block
+/// expansion, ByLayer/ByBlock resolution, OCS transforms and curve
+/// tessellation. Pure Dart.
 library;
 
-export 'package:cad_model/cad_model.dart' show CadDrawing;
+export 'src/builder.dart';
+export 'src/display_list.dart';
+export 'src/tessellate.dart' show splinePoints, bulgeSegment, arcPoints;
+export 'src/text_codes.dart';
+export 'src/transform.dart';

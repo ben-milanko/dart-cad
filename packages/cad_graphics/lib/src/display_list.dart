@@ -1,0 +1,178 @@
+import 'dart:typed_data';
+
+import 'package:cad_model/cad_model.dart';
+
+/// A resolved, device-independent drawing primitive in WCS, projected onto
+/// the XY plane (plan view).
+sealed class CadPrimitive {
+  CadPrimitive(this.layer, this.color);
+
+  /// Effective layer (layer "0" inside a block takes the insert's layer), so
+  /// the viewer can toggle layers without rebuilding.
+  final String layer;
+
+  /// 0xRRGGBB, fully resolved (never ByLayer/ByBlock). ACI 7 is stored as
+  /// [foregroundColor] so viewers can swap it for their background.
+  final int color;
+
+  CadBounds get bounds;
+}
+
+/// Sentinel colour for ACI 7 ("white on dark, black on light").
+const int foregroundColor = -1;
+
+/// A connected run of line segments.
+class CadStroke extends CadPrimitive {
+  CadStroke(super.layer, super.color, this.points,
+      {this.closed = false, this.lineweight = 0});
+
+  /// Interleaved x, y.
+  final Float64List points;
+  final bool closed;
+
+  /// Hundredths of a millimetre; 0 is the thinnest line.
+  final int lineweight;
+
+  int get length => points.length ~/ 2;
+
+  @override
+  late final CadBounds bounds = () {
+    final b = CadBounds();
+    for (var i = 0; i + 1 < points.length; i += 2) {
+      b.add(points[i], points[i + 1]);
+    }
+    return b;
+  }();
+}
+
+/// A filled area; rings use the even-odd rule.
+class CadFill extends CadPrimitive {
+  CadFill(super.layer, super.color, this.rings);
+
+  /// Each ring is interleaved x, y, implicitly closed.
+  final List<Float64List> rings;
+
+  @override
+  late final CadBounds bounds = () {
+    final b = CadBounds();
+    for (final r in rings) {
+      for (var i = 0; i + 1 < r.length; i += 2) {
+        b.add(r[i], r[i + 1]);
+      }
+    }
+    return b;
+  }();
+}
+
+/// Where a text anchor sits relative to the text box.
+enum CadTextAnchorX { left, center, right }
+
+enum CadTextAnchorY { baseline, bottom, middle, top }
+
+/// A single line (or MTEXT paragraph block) of text.
+class CadTextRun extends CadPrimitive {
+  CadTextRun(super.layer, super.color,
+      {required this.text,
+      required this.x,
+      required this.y,
+      required this.height,
+      this.rotation = 0,
+      this.widthFactor = 1,
+      this.oblique = 0,
+      this.anchorX = CadTextAnchorX.left,
+      this.anchorY = CadTextAnchorY.baseline,
+      this.wrapWidth = 0,
+      this.font = '',
+      this.fitWidth = 0});
+
+  /// Plain text; lines separated by '\n'.
+  final String text;
+
+  /// Anchor point, WCS.
+  final double x, y;
+
+  /// Cap height in drawing units.
+  final double height;
+
+  /// Radians, counter-clockwise.
+  final double rotation;
+  final double widthFactor;
+  final double oblique;
+  final CadTextAnchorX anchorX;
+  final CadTextAnchorY anchorY;
+
+  /// MTEXT reference width in drawing units; 0 for no wrapping.
+  final double wrapWidth;
+  final String font;
+
+  /// For aligned/fit text: the baseline length the text must span.
+  final double fitWidth;
+
+  @override
+  late final CadBounds bounds = () {
+    // Conservative estimate: text is roughly 0.7 em wide per character.
+    final lines = text.split('\n');
+    final longest = lines.fold<int>(0, (m, l) => l.length > m ? l.length : m);
+    final w = wrapWidth > 0
+        ? wrapWidth
+        : (fitWidth > 0 ? fitWidth : longest * height * 0.7 * widthFactor);
+    final h = lines.length * height * 1.67;
+    final b = CadBounds()
+      ..add(x - w, y - h)
+      ..add(x + w, y + h);
+    return b;
+  }();
+}
+
+/// Everything the viewer draws for one space (model or a layout).
+class CadDisplayList {
+  CadDisplayList(this.primitives, {required this.layers});
+
+  final List<CadPrimitive> primitives;
+
+  /// Layer names referenced by [primitives], in first-use order.
+  final List<String> layers;
+
+  late final CadBounds bounds = () {
+    final b = CadBounds();
+    for (final p in primitives) {
+      b.addBounds(p.bounds);
+    }
+    return b;
+  }();
+
+  /// Extents ignoring outliers: the box holding the central [fraction] of
+  /// primitive centres, grown to include primitives fully inside it. Real
+  /// drawings often have stray entities far away that make "zoom extents"
+  /// useless.
+  CadBounds robustBounds([double fraction = 0.98]) {
+    if (primitives.length < 50) return bounds;
+    final xs = <double>[], ys = <double>[];
+    for (final p in primitives) {
+      final b = p.bounds;
+      if (b.isEmpty) continue;
+      xs.add((b.minX + b.maxX) / 2);
+      ys.add((b.minY + b.maxY) / 2);
+    }
+    if (xs.isEmpty) return bounds;
+    xs.sort();
+    ys.sort();
+    final lo = ((1 - fraction) / 2 * (xs.length - 1)).round();
+    final hi = xs.length - 1 - lo;
+    final core = CadBounds()
+      ..add(xs[lo], ys[lo])
+      ..add(xs[hi], ys[hi]);
+    final out = CadBounds()..addBounds(core);
+    for (final p in primitives) {
+      final b = p.bounds;
+      if (b.isEmpty) continue;
+      if (b.minX >= core.minX - core.width &&
+          b.maxX <= core.maxX + core.width &&
+          b.minY >= core.minY - core.height &&
+          b.maxY <= core.maxY + core.height) {
+        out.addBounds(b);
+      }
+    }
+    return out;
+  }
+}

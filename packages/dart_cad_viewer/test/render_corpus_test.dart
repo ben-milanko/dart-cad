@@ -1,0 +1,81 @@
+@Tags(['render'])
+library;
+
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:cad_graphics/cad_graphics.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dart_cad_viewer/src/cad_painter.dart';
+import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Renders drawings to PNG for eyeballing. Opt-in:
+///
+///     RENDER=path/to/a.dwg[,more.dwg] fvm flutter test test/render_corpus_test.dart
+///
+/// PNGs land in corpus/_renders/ (git-ignored).
+void main() {
+  final spec = Platform.environment['RENDER'];
+  testWidgets('render drawings', skip: spec == null, (tester) async {
+    await tester.runAsync(() async {
+      // Real glyphs instead of the test font's boxes, where available.
+      const font = '/System/Library/Fonts/Supplemental/Arial.ttf';
+      if (File(font).existsSync()) {
+        final loader = FontLoader('CadRender')
+          ..addFont(
+              Future.value(ByteData.sublistView(File(font).readAsBytesSync())));
+        await loader.load();
+      }
+      final outDir = Directory('../../corpus/_renders')
+        ..createSync(recursive: true);
+      for (final path in spec!.split(',')) {
+        final drawing = parseCadDrawing(File(path).readAsBytesSync());
+        final b = CadDisplayListBuilder(drawing);
+        final spaces = <String, CadDisplayList>{'model': b.buildModel()};
+        for (final l in drawing.layouts) {
+          final dl = b.buildLayout(l);
+          if (dl.primitives.isNotEmpty) spaces[l.name] = dl;
+        }
+        for (final e in spaces.entries) {
+          final png = await _render(e.value, 1600, 1200);
+          final name = path.split('/').last.replaceAll('.', '_');
+          File('${outDir.path}/${name}_${e.key}.png').writeAsBytesSync(png);
+        }
+      }
+    });
+  });
+}
+
+Future<Uint8List> _render(CadDisplayList dl, int w, int h) async {
+  final bounds = dl.robustBounds();
+  final origin = bounds.isEmpty
+      ? Offset.zero
+      : Offset(
+          (bounds.minX + bounds.maxX) / 2, (bounds.minY + bounds.maxY) / 2);
+  final picture = CadPictureRecorder(
+    displayList: dl,
+    origin: origin,
+    isLayerVisible: (_) => true,
+    foreground: const Color(0xFFFFFFFF),
+    fontFamily: 'CadRender',
+  ).record();
+  final scale = bounds.isEmpty
+      ? 1.0
+      : 0.92 *
+          [
+            w / bounds.width.clamp(1e-9, double.infinity),
+            h / bounds.height.clamp(1e-9, double.infinity)
+          ].reduce((a, b) => a < b ? a : b);
+  final rec = ui.PictureRecorder();
+  final canvas = Canvas(rec);
+  canvas.drawRect(Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+      Paint()..color = const Color(0xFF1E2127));
+  canvas.translate(w / 2, h / 2);
+  canvas.scale(scale);
+  canvas.drawPicture(picture);
+  final image = await rec.endRecording().toImage(w, h);
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  return data!.buffer.asUint8List();
+}

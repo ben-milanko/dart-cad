@@ -11,6 +11,7 @@ workspace:
   - packages/cad_dgn
   - packages/cad_graphics
   - packages/dart_cad_viewer
+  - app
 
 dev_dependencies:
   lints: ^6.1.0

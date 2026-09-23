@@ -1,0 +1,172 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:cad_graphics/cad_graphics.dart';
+import 'package:flutter/painting.dart';
+
+/// Records a display list into a [ui.Picture] in a local, Y-down frame:
+/// `local = (wcs.x - origin.x, -(wcs.y - origin.y))`.
+///
+/// Subtracting [origin] keeps real-world coordinates (UTM/MGA eastings in
+/// the millions) within float32 precision on the GPU.
+class CadPictureRecorder {
+  CadPictureRecorder({
+    required this.displayList,
+    required this.origin,
+    required this.isLayerVisible,
+    required this.foreground,
+    this.fontFamily,
+  });
+
+  final CadDisplayList displayList;
+  final Offset origin;
+  final bool Function(String layer) isLayerVisible;
+
+  /// Colour used for ACI 7.
+  final Color foreground;
+
+  /// Font for all text; null uses the platform default. SHX and drawing
+  /// fonts aren't mapped yet.
+  final String? fontFamily;
+
+  static const _layoutFontSize = 100.0;
+
+  /// Cap height as a fraction of font size for the fallback font.
+  static const _capHeight = 0.7;
+
+  ui.Picture record() {
+    final rec = ui.PictureRecorder();
+    final canvas = Canvas(rec);
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0 // hairline at any zoom
+      ..isAntiAlias = true;
+    final fill = Paint()
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+
+    // Batch consecutive strokes of one colour into a single path.
+    Path? batch;
+    int? batchColor;
+    void flush() {
+      if (batch != null) {
+        canvas.drawPath(batch!, stroke..color = _color(batchColor!));
+        batch = null;
+        batchColor = null;
+      }
+    }
+
+    final points = <Offset>[];
+    for (final p in displayList.primitives) {
+      if (!isLayerVisible(p.layer)) continue;
+      switch (p) {
+        case CadStroke():
+          if (p.length == 1) {
+            flush();
+            points
+              ..clear()
+              ..add(_pt(p.points[0], p.points[1]));
+            canvas.drawPoints(
+                ui.PointMode.points, points, stroke..color = _color(p.color));
+            continue;
+          }
+          if (batchColor != p.color) {
+            flush();
+            batch = Path();
+            batchColor = p.color;
+          }
+          final xy = p.points;
+          batch!.moveTo(xy[0] - origin.dx, -(xy[1] - origin.dy));
+          for (var i = 2; i + 1 < xy.length; i += 2) {
+            batch!.lineTo(xy[i] - origin.dx, -(xy[i + 1] - origin.dy));
+          }
+          if (p.closed) batch!.close();
+        case CadFill():
+          flush();
+          final path = Path()..fillType = PathFillType.evenOdd;
+          for (final r in p.rings) {
+            path.moveTo(r[0] - origin.dx, -(r[1] - origin.dy));
+            for (var i = 2; i + 1 < r.length; i += 2) {
+              path.lineTo(r[i] - origin.dx, -(r[i + 1] - origin.dy));
+            }
+            path.close();
+          }
+          canvas.drawPath(path, fill..color = _color(p.color));
+        case CadTextRun():
+          flush();
+          _drawText(canvas, p);
+      }
+    }
+    flush();
+    return rec.endRecording();
+  }
+
+  Offset _pt(double x, double y) => Offset(x - origin.dx, -(y - origin.dy));
+
+  Color _color(int c) =>
+      c == foregroundColor ? foreground : Color(0xFF000000 | c);
+
+  void _drawText(Canvas canvas, CadTextRun t) {
+    if (t.height <= 0 || !t.height.isFinite) return;
+    // Lay out at a fixed size and scale, so tiny or huge drawing units
+    // don't hit font-size limits.
+    final k = t.height / (_capHeight * _layoutFontSize);
+    final painter = TextPainter(
+      text: TextSpan(
+        text: t.text,
+        style: TextStyle(
+          color: _color(t.color),
+          fontFamily: fontFamily,
+          fontSize: _layoutFontSize,
+          height: 1.25,
+        ),
+      ),
+      textAlign: switch (t.anchorX) {
+        CadTextAnchorX.left => TextAlign.left,
+        CadTextAnchorX.center => TextAlign.center,
+        CadTextAnchorX.right => TextAlign.right,
+      },
+      textDirection: TextDirection.ltr,
+    );
+    final maxWidth = t.wrapWidth > 0 ? t.wrapWidth / k : double.infinity;
+    painter.layout(maxWidth: maxWidth);
+    final baseline =
+        painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    var sx = k * t.widthFactor;
+    if (t.fitWidth > 0 && painter.width > 0) sx = t.fitWidth / painter.width;
+    final w = painter.width;
+    final dx = switch (t.anchorX) {
+      CadTextAnchorX.left => 0.0,
+      CadTextAnchorX.center => -w / 2,
+      CadTextAnchorX.right => -w,
+    };
+    // Vertical anchors are relative to the first line for single-line text
+    // and to the whole block for MTEXT.
+    final capTop = baseline - _capHeight * _layoutFontSize;
+    final dy = switch (t.anchorY) {
+      CadTextAnchorY.baseline => -baseline,
+      CadTextAnchorY.bottom =>
+        t.wrapWidth > 0 || t.text.contains('\n') ? -painter.height : -baseline,
+      CadTextAnchorY.middle => t.wrapWidth > 0 || t.text.contains('\n')
+          ? -painter.height / 2
+          : -(capTop + baseline) / 2,
+      CadTextAnchorY.top => -capTop,
+    };
+    canvas.save();
+    canvas.translate(t.x - origin.dx, -(t.y - origin.dy));
+    canvas.rotate(-t.rotation);
+    if (t.oblique != 0) {
+      canvas.transform(Float64List.fromList([
+        1, 0, 0, 0, //
+        -math.tan(t.oblique), 1, 0, 0,
+        0, 0, 1, 0,
+        0, 0, 0, 1,
+      ]));
+    }
+    canvas.scale(sx, k);
+    painter.paint(canvas, Offset(dx, dy));
+    canvas.restore();
+    painter.dispose();
+  }
+}

@@ -1,0 +1,389 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:cad_model/cad_model.dart';
+
+import 'display_list.dart';
+import 'tessellate.dart';
+import 'text_codes.dart';
+import 'transform.dart';
+
+/// Inherited state while expanding block references.
+class _Ctx {
+  const _Ctx(this.m, this.layer, this.color, this.lineweight, this.depth);
+
+  final CadMatrix m;
+
+  /// Layer that layer-"0" entities inside the block take on.
+  final String? layer;
+
+  /// Resolved colour ByBlock entities take on.
+  final int color;
+  final int lineweight;
+  final int depth;
+}
+
+/// Builds a [CadDisplayList] for model space or one layout of a drawing.
+class CadDisplayListBuilder {
+  CadDisplayListBuilder(this.drawing, {this.maxDepth = 16});
+
+  final CadDrawing drawing;
+
+  /// Nesting limit for block references (guards against cycles).
+  final int maxDepth;
+
+  final _out = <CadPrimitive>[];
+  final _layers = <String>{};
+  final _expanding = <String>{};
+
+  /// Builds model space.
+  CadDisplayList buildModel() => _build(drawing.modelSpace);
+
+  /// Builds the paper space of [layout].
+  CadDisplayList buildLayout(CadLayout layout) =>
+      _build(drawing.block(layout.block)?.entities ?? const []);
+
+  CadDisplayList _build(List<CadEntity> entities) {
+    _out.clear();
+    _layers.clear();
+    const root = _Ctx(
+        CadMatrix.identity, null, foregroundColor, CadLineweight.byDefault, 0);
+    for (final e in entities) {
+      _entity(e, root);
+    }
+    return CadDisplayList(List.of(_out), layers: _layers.toList());
+  }
+
+  String _layerOf(CadEntity e, _Ctx ctx) =>
+      e.props.layer == '0' && ctx.layer != null ? ctx.layer! : e.props.layer;
+
+  int _colorOf(CadEntity e, String layer, _Ctx ctx) {
+    final c = e.props.color;
+    return switch (c) {
+      CadByBlock() => ctx.color,
+      CadByLayer() => _layerColor(layer),
+      CadIndexColor(:final index) => index == 7 ? foregroundColor : c.rgb,
+      CadTrueColor(:final rgb) => rgb,
+    };
+  }
+
+  int _layerColor(String layer) {
+    final l = drawing.layer(layer);
+    if (l == null) return foregroundColor;
+    final c = l.color;
+    if (c is CadIndexColor && c.index == 7) return foregroundColor;
+    return c.rgb ?? foregroundColor;
+  }
+
+  int _lineweightOf(CadEntity e, String layer, _Ctx ctx) {
+    final lw = e.props.lineweight;
+    if (lw == CadLineweight.byBlock) return ctx.lineweight;
+    if (lw == CadLineweight.byLayer) {
+      return drawing.layer(layer)?.lineweight ?? CadLineweight.byDefault;
+    }
+    return lw;
+  }
+
+  void _stroke(
+      String layer, int color, int lw, Iterable<CadVec3> pts, CadMatrix m,
+      {bool closed = false}) {
+    final list = pts.toList();
+    if (list.isEmpty) return;
+    final xy = Float64List(list.length * 2);
+    for (var i = 0; i < list.length; i++) {
+      final p = list[i];
+      xy[i * 2] = m.mapX(p.x, p.y, p.z);
+      xy[i * 2 + 1] = m.mapY(p.x, p.y, p.z);
+    }
+    _layers.add(layer);
+    _out.add(CadStroke(layer, color, xy,
+        closed: closed, lineweight: lw < 0 ? 0 : lw));
+  }
+
+  void _fill(String layer, int color, List<List<CadVec3>> rings, CadMatrix m) {
+    final out = <Float64List>[];
+    for (final ring in rings) {
+      if (ring.length < 3) continue;
+      final xy = Float64List(ring.length * 2);
+      for (var i = 0; i < ring.length; i++) {
+        final p = ring[i];
+        xy[i * 2] = m.mapX(p.x, p.y, p.z);
+        xy[i * 2 + 1] = m.mapY(p.x, p.y, p.z);
+      }
+      out.add(xy);
+    }
+    if (out.isEmpty) return;
+    _layers.add(layer);
+    _out.add(CadFill(layer, color, out));
+  }
+
+  void _entity(CadEntity e, _Ctx ctx) {
+    if (!e.props.visible) return;
+    final layer = _layerOf(e, ctx);
+    final color = _colorOf(e, layer, ctx);
+    final lw = _lineweightOf(e, layer, ctx);
+    final m = ctx.m;
+    switch (e) {
+      case CadLine(:final start, :final end):
+        _stroke(layer, color, lw, [start, end], m);
+      case CadPoint(:final position):
+        _stroke(layer, color, lw, [position], m);
+      case CadCircle(:final center, :final radius, :final normal):
+        _stroke(layer, color, lw, arcPoints(center, radius, 0, 2 * math.pi),
+            m * CadMatrix.ocs(normal),
+            closed: true);
+      case CadArc(
+          :final center,
+          :final radius,
+          :final startAngle,
+          :final endAngle,
+          :final normal
+        ):
+        _stroke(
+            layer,
+            color,
+            lw,
+            arcPoints(center, radius, startAngle, endAngle),
+            m * CadMatrix.ocs(normal));
+      case CadEllipse(
+          :final center,
+          :final majorAxis,
+          :final ratio,
+          :final startParam,
+          :final endParam,
+          :final normal
+        ):
+        final full = (endParam - startParam - 2 * math.pi).abs() < 1e-9 ||
+            (endParam - startParam).abs() < 1e-12;
+        _stroke(
+            layer,
+            color,
+            lw,
+            ellipsePoints(center, majorAxis, ratio, startParam,
+                full ? startParam + 2 * math.pi : endParam, normal),
+            m,
+            closed: full);
+      case CadPolyline():
+        _polyline(e, layer, color, lw, m);
+      case CadSolid(:final corners, :final normal):
+        final c = corners;
+        final ring =
+            c[2] == c[3] ? [c[0], c[1], c[2]] : [c[0], c[1], c[3], c[2]];
+        _fill(layer, color, [ring], m * CadMatrix.ocs(normal));
+      case CadFace(:final corners, :final hiddenEdges):
+        for (var i = 0; i < 4; i++) {
+          if (hiddenEdges & (1 << i) != 0) continue;
+          final a = corners[i], b = corners[(i + 1) % 4];
+          if (a == b) continue;
+          _stroke(layer, color, lw, [a, b], m);
+        }
+      case CadSpline():
+        _stroke(layer, color, lw, splinePoints(e), m, closed: e.closed);
+      case CadText():
+        _text(e, layer, color, m);
+      case CadMText():
+        _mtext(e, layer, color, m);
+      case CadInsert():
+        _insert(e, layer, color, lw, ctx);
+      case CadHatch(
+          :final loops,
+          :final solid,
+          :final elevation,
+          :final normal
+        ):
+        if (!solid) return;
+        final rings = [
+          for (final loop in loops) _polylinePoints(loop, true, elevation)
+        ];
+        _fill(layer, color, rings, m * CadMatrix.ocs(normal));
+    }
+  }
+
+  List<CadVec3> _polylinePoints(
+      List<CadPolylineVertex> v, bool closed, double z) {
+    final pts = <CadVec3>[];
+    if (v.isEmpty) return pts;
+    pts.add(CadVec3(v[0].x, v[0].y, z));
+    final n = closed ? v.length : v.length - 1;
+    for (var i = 0; i < n; i++) {
+      final a = v[i], b = v[(i + 1) % v.length];
+      pts.addAll(
+          bulgeSegment(CadVec3(a.x, a.y, z), CadVec3(b.x, b.y, z), a.bulge));
+    }
+    return pts;
+  }
+
+  void _polyline(CadPolyline p, String layer, int color, int lw, CadMatrix m) {
+    if (p.vertices.isEmpty) return;
+    if (p.is3d) {
+      _stroke(layer, color, lw,
+          [for (final v in p.vertices) CadVec3(v.x, v.y, v.z)], m,
+          closed: p.closed);
+      return;
+    }
+    final mm = m * CadMatrix.ocs(p.normal);
+    final wide = p.constantWidth > 0 ||
+        p.vertices.any((v) => v.startWidth > 0 || v.endWidth > 0);
+    if (wide) {
+      _widePolyline(p, layer, color, mm);
+      return;
+    }
+    _stroke(layer, color, lw,
+        _polylinePoints(p.vertices, p.closed, p.elevation), mm,
+        closed: p.closed);
+  }
+
+  /// Wide polylines become one filled quad per (tessellated) segment.
+  void _widePolyline(CadPolyline p, String layer, int color, CadMatrix m) {
+    final v = p.vertices;
+    final z = p.elevation;
+    final n = p.closed ? v.length : v.length - 1;
+    final rings = <List<CadVec3>>[];
+    for (var i = 0; i < n; i++) {
+      final a = v[i], b = v[(i + 1) % v.length];
+      final w0 = a.startWidth > 0 ? a.startWidth : p.constantWidth;
+      final w1 = a.endWidth > 0 ? a.endWidth : p.constantWidth;
+      final pts = [
+        CadVec3(a.x, a.y, z),
+        ...bulgeSegment(CadVec3(a.x, a.y, z), CadVec3(b.x, b.y, z), a.bulge)
+      ];
+      for (var k = 0; k + 1 < pts.length; k++) {
+        final t0 = k / (pts.length - 1), t1 = (k + 1) / (pts.length - 1);
+        final h0 = (w0 + (w1 - w0) * t0) / 2, h1 = (w0 + (w1 - w0) * t1) / 2;
+        final p0 = pts[k], p1 = pts[k + 1];
+        final dx = p1.x - p0.x, dy = p1.y - p0.y;
+        final len = math.sqrt(dx * dx + dy * dy);
+        if (len < 1e-12) continue;
+        final nx = -dy / len, ny = dx / len;
+        rings.add([
+          CadVec3(p0.x + nx * h0, p0.y + ny * h0, z),
+          CadVec3(p1.x + nx * h1, p1.y + ny * h1, z),
+          CadVec3(p1.x - nx * h1, p1.y - ny * h1, z),
+          CadVec3(p0.x - nx * h0, p0.y - ny * h0, z),
+        ]);
+      }
+    }
+    // Each quad is its own fill so overlapping joints don't cancel out
+    // under the even-odd rule.
+    for (final r in rings) {
+      _fill(layer, color, [r], m);
+    }
+  }
+
+  double _angleOf(CadMatrix m, double rotation) {
+    final dir = m.mapVector(CadVec3(math.cos(rotation), math.sin(rotation)));
+    return math.atan2(dir.y, dir.x);
+  }
+
+  void _text(CadText t, String layer, int color, CadMatrix m) {
+    final text = plainText(t.text);
+    if (text.trim().isEmpty) return;
+    final mm = m * CadMatrix.ocs(t.normal);
+    final scale = mm.planarScale;
+    var anchor = t.position;
+    var rotation = t.rotation;
+    var ax = CadTextAnchorX.left;
+    var ay = CadTextAnchorY.baseline;
+    var fit = 0.0;
+    final align = t.alignPoint ?? t.position;
+    switch (t.hAlign) {
+      case CadTextHAlign.left:
+        break;
+      case CadTextHAlign.center:
+        anchor = align;
+        ax = CadTextAnchorX.center;
+      case CadTextHAlign.right:
+        anchor = align;
+        ax = CadTextAnchorX.right;
+      case CadTextHAlign.middle:
+        anchor = align;
+        ax = CadTextAnchorX.center;
+        ay = CadTextAnchorY.middle;
+      case CadTextHAlign.aligned:
+      case CadTextHAlign.fit:
+        final dx = align.x - t.position.x, dy = align.y - t.position.y;
+        fit = math.sqrt(dx * dx + dy * dy) * scale;
+        if (fit > 0) rotation = math.atan2(dy, dx);
+    }
+    if (t.hAlign != CadTextHAlign.middle) {
+      if (t.vAlign != CadTextVAlign.baseline) {
+        anchor = align;
+        ay = switch (t.vAlign) {
+          CadTextVAlign.bottom => CadTextAnchorY.bottom,
+          CadTextVAlign.middle => CadTextAnchorY.middle,
+          _ => CadTextAnchorY.top,
+        };
+      }
+    }
+    final p = mm.map(anchor);
+    _layers.add(layer);
+    _out.add(CadTextRun(layer, color,
+        text: text,
+        x: p.x,
+        y: p.y,
+        height: t.height * scale,
+        rotation: _angleOf(mm, rotation),
+        widthFactor: t.widthFactor,
+        oblique: t.oblique,
+        anchorX: ax,
+        anchorY: ay,
+        fitWidth: fit,
+        font: drawing.textStyles[t.style]?.font ?? ''));
+  }
+
+  void _mtext(CadMText t, String layer, int color, CadMatrix m) {
+    final text = plainMText(t.text);
+    if (text.trim().isEmpty) return;
+    final scale = m.planarScale;
+    final p = m.map(t.position);
+    final dir = m.mapVector(t.xAxis);
+    final a = t.attachment - 1;
+    _layers.add(layer);
+    _out.add(CadTextRun(layer, color,
+        text: text,
+        x: p.x,
+        y: p.y,
+        height: t.height * scale,
+        rotation: math.atan2(dir.y, dir.x),
+        anchorX: CadTextAnchorX.values[a % 3],
+        anchorY: const [
+          CadTextAnchorY.top,
+          CadTextAnchorY.middle,
+          CadTextAnchorY.bottom
+        ][a ~/ 3],
+        wrapWidth: t.width * scale,
+        font: drawing.textStyles[t.style]?.font ?? ''));
+  }
+
+  void _insert(CadInsert ins, String layer, int color, int lw, _Ctx ctx) {
+    for (final a in ins.attributes) {
+      _text(a, _layerOf(a, ctx), _colorOf(a, _layerOf(a, ctx), ctx), ctx.m);
+    }
+    if (ctx.depth >= maxDepth) return;
+    final block = drawing.block(ins.block);
+    if (block == null || block.isXref) return;
+    final key = block.name.toUpperCase();
+    if (_expanding.contains(key)) return;
+    _expanding.add(key);
+    final base = CadMatrix.translation(
+        -block.basePoint.x, -block.basePoint.y, -block.basePoint.z);
+    final scale = CadMatrix.scale(ins.scale.x, ins.scale.y, ins.scale.z);
+    final place = ctx.m *
+        CadMatrix.ocs(ins.normal) *
+        CadMatrix.translation(ins.position.x, ins.position.y, ins.position.z) *
+        CadMatrix.rotationZ(ins.rotation);
+    for (var r = 0; r < ins.rows; r++) {
+      for (var c = 0; c < ins.columns; c++) {
+        final m = place *
+            CadMatrix.translation(c * ins.columnSpacing, r * ins.rowSpacing) *
+            scale *
+            base;
+        final child = _Ctx(m, layer, color, lw, ctx.depth + 1);
+        for (final e in block.entities) {
+          _entity(e, child);
+        }
+      }
+    }
+    _expanding.remove(key);
+  }
+}
