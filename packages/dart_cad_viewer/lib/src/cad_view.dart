@@ -25,6 +25,11 @@ class CadView extends StatefulWidget {
 class _CadViewState extends State<CadView> {
   ui.Picture? _picture;
   int _pictureVersion = -1;
+
+  /// Zoom bucket (power of two of the view scale) the picture was recorded
+  /// for; weighted lines are re-recorded when it changes so none drops
+  /// below a pixel.
+  int? _pictureZoom;
   Offset _origin = Offset.zero;
   Offset _lastFocal = Offset.zero;
   double _lastScale = 1;
@@ -57,7 +62,13 @@ class _CadViewState extends State<CadView> {
   void _changed() => setState(() {});
 
   ui.Picture _ensurePicture() {
-    if (_picture == null || _pictureVersion != _c.contentVersion) {
+    final weighted = _c.showLineweights && _c.displayList.unitsPerMm != null;
+    final zoom = weighted && _c.scale > 0
+        ? (math.log(_c.scale) / math.ln2).floor()
+        : null;
+    if (_picture == null ||
+        _pictureVersion != _c.contentVersion ||
+        _pictureZoom != zoom) {
       _picture?.dispose();
       final b = _c.displayList.robustBounds();
       _origin = b.isEmpty
@@ -70,8 +81,11 @@ class _CadViewState extends State<CadView> {
         foreground: _c.darkBackground
             ? const Color(0xFFFFFFFF)
             : const Color(0xFF000000),
+        showLineweights: _c.showLineweights,
+        pixelsPerUnit: zoom == null ? null : math.pow(2, zoom).toDouble(),
       ).record();
       _pictureVersion = _c.contentVersion;
+      _pictureZoom = zoom;
     }
     return _picture!;
   }

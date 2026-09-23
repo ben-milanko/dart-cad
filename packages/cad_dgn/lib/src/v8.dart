@@ -272,7 +272,8 @@ class DgnV8Reader {
     final layouts = <CadLayout>[
       for (final m in models)
         if (!identical(m, design))
-          CadLayout(m.name, block: m.blockName, tabOrder: m.index),
+          CadLayout(m.name,
+              block: m.blockName, tabOrder: m.index, unitsPerMm: m.masterPerMm),
     ];
 
     if (_skipped.isNotEmpty) {
@@ -306,6 +307,7 @@ class DgnV8Reader {
       // Sheets are what these files are plotted from; open the first by
       // name ("Sheet 01 Key Plan" before "Sheet 02", whatever the model
       // order).
+      modelUnitsPerMm: design.masterPerMm,
       initialLayout: (models
               .where((m) => m.isSheet && !identical(m, design))
               .map((m) => m.name)
@@ -534,7 +536,7 @@ class DgnV8Reader {
 
   CadColor _rgb(int index) => dgnColor(_colors, index);
 
-  static int _lineweight(int w) => w == 0 ? 0 : (w * 8).clamp(0, 211);
+  static int _lineweight(int w) => dgnLineweight(w);
 
   CadEntityProps _props(_El e) {
     _usedLevels.add(e.level);

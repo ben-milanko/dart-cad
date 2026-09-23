@@ -98,6 +98,18 @@ class CadViewController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _lineweights = true;
+
+  /// Whether lines are drawn at their lineweight (when the drawing says
+  /// what its units are); off draws every line as a hairline.
+  bool get showLineweights => _lineweights;
+  set showLineweights(bool value) {
+    if (value == _lineweights) return;
+    _lineweights = value;
+    _contentVersion++;
+    notifyListeners();
+  }
+
   bool _dark;
   bool get darkBackground => _dark;
   set darkBackground(bool value) {
