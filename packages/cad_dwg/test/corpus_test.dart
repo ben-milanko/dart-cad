@@ -31,6 +31,7 @@ void main() {
     'CadInsert': 19,
     'CadFace': 3,
     'CadSolid': 1,
+    'CadHatch': 1,
   };
 
   for (final v in ['r14', '2000', '2004', '2010', '2013', '2018']) {
