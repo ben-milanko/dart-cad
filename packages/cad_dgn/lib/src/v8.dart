@@ -195,6 +195,9 @@ class _Model {
   final graphics = <_El>[];
   final control = <_El>[];
   String get blockName => '*Model_$name';
+
+  /// The model as seen through a reference attachment.
+  String get refBlockName => '*Model_$name (reference)';
 }
 
 /// Reads a MicroStation V8 design file.
@@ -218,6 +221,9 @@ class DgnV8Reader {
   final _styleComponents = <int, _El>{};
   final _customLinetypes = <String, CadLinetype>{};
   final _sharedDefsById = <int, String>{};
+
+  /// Levels not to convert (reference boundary levels, see [read]).
+  Set<int> _skipLevels = const {};
 
   /// UORs per master unit of the model being converted.
   double _scale = 1;
@@ -249,13 +255,37 @@ class DgnV8Reader {
           entities: _convertAll(def.value.children));
     }
 
+    // Shapes that bound a reference (named through dependency records,
+    // see _attachment) are not drawn through references, nor is anything
+    // else on their levels: the plots of sheets show none of the sheet
+    // frames drawn on the design model's boundary level.
+    final boundaries = <int>{};
+    for (final m in models) {
+      final attachments = {
+        for (final e in m.control)
+          if (e.type == _T.referenceAttachment) e.id
+      };
+      for (final dep in m.control) {
+        if (dep.type == 66 && attachments.contains(dep.u32(0x46))) {
+          boundaries.add(dep.u32(0x3E));
+        }
+      }
+    }
     final spaces = <_Model, List<CadEntity>>{};
+    final referenced = <_Model, List<CadEntity>>{};
     for (final m in models) {
       _scale = m.uorPerMaster;
       // Paper-like models (mm, cm) get plot-sized dashes; for models in
       // metres or larger, a unit stands in for a plotted millimetre.
       _ltScale = m.masterPerMm >= 0.1 ? m.masterPerMm : 1;
       spaces[m] = _convertAll(m.graphics);
+      final levels = {for (final id in boundaries) _find(m.graphics, id)?.level}
+        ..remove(null);
+      if (levels.isNotEmpty) {
+        _skipLevels = levels.cast<int>().toSet();
+        referenced[m] = _convertAll(m.graphics);
+        _skipLevels = const {};
+      }
     }
     // Reference attachments to other models of the same file become block
     // inserts, so a sheet shows the design it references.
@@ -263,8 +293,17 @@ class DgnV8Reader {
       _scale = m.uorPerMaster;
       for (final e in m.control) {
         if (e.type != _T.referenceAttachment) continue;
-        final ins = _attachment(e, m, models);
+        var ins = _attachment(e, m, models);
         if (ins == null) continue;
+        final target = models.firstWhere((t) => t.blockName == ins!.block);
+        if (referenced.containsKey(target)) {
+          ins = CadInsert(ins.props,
+              block: target.refBlockName,
+              position: ins.position,
+              scale: ins.scale,
+              rotation: ins.rotation,
+              clip: ins.clip);
+        }
         // Each attachment also has per-view level masks (type 99
         // elements after it, linkage 0x5710, two bits per level), but
         // their indexing isn't understood yet: they are not applied.
@@ -273,6 +312,16 @@ class DgnV8Reader {
     }
     for (final m in models) {
       _blocks[m.blockName] = CadBlock(m.blockName, entities: spaces[m]);
+      final ref = referenced[m];
+      if (ref != null) {
+        // Shares the references the model itself holds.
+        ref.insertAll(
+            0,
+            spaces[m]!
+                .whereType<CadInsert>()
+                .where((i) => i.block.startsWith('*Model_')));
+        _blocks[m.refBlockName] = CadBlock(m.refBlockName, entities: ref);
+      }
     }
 
     final design =
@@ -662,7 +711,9 @@ class DgnV8Reader {
   }
 
   List<CadEntity> _convert(_El e) {
-    if (e.invisible || e.construction) return const [];
+    if (e.invisible || e.construction || _skipLevels.contains(e.level)) {
+      return const [];
+    }
     switch (e.type) {
       case _T.cellHeader:
       case _T.textNode:
