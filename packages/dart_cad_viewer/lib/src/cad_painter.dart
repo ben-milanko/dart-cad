@@ -82,6 +82,17 @@ class CadPictureRecorder {
             batch!.lineTo(xy[i] - origin.dx, -(xy[i + 1] - origin.dy));
           }
           if (p.closed) batch!.close();
+        case CadSegments():
+          if (batchColor != p.color) {
+            flush();
+            batch = Path();
+            batchColor = p.color;
+          }
+          final xy = p.points;
+          for (var i = 0; i + 3 < xy.length; i += 4) {
+            batch!.moveTo(xy[i] - origin.dx, -(xy[i + 1] - origin.dy));
+            batch!.lineTo(xy[i + 2] - origin.dx, -(xy[i + 3] - origin.dy));
+          }
         case CadFill():
           flush();
           final path = Path()..fillType = PathFillType.evenOdd;
@@ -104,8 +115,14 @@ class CadPictureRecorder {
 
   Offset _pt(double x, double y) => Offset(x - origin.dx, -(y - origin.dy));
 
-  Color _color(int c) =>
-      c == foregroundColor ? foreground : Color(0xFF000000 | c);
+  Color _color(int c) {
+    if (c == foregroundColor) return foreground;
+    if (c == foregroundTranslucent) return foreground.withAlpha(0x40);
+    if (c & translucentBit != 0) {
+      return Color(0x40000000 | (c & 0xFFFFFF));
+    }
+    return Color(0xFF000000 | c);
+  }
 
   void _drawText(Canvas canvas, CadTextRun t) {
     if (t.height <= 0 || !t.height.isFinite) return;

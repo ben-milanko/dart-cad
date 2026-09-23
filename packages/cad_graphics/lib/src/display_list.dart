@@ -21,6 +21,13 @@ sealed class CadPrimitive {
 /// Sentinel colour for ACI 7 ("white on dark, black on light").
 const int foregroundColor = -1;
 
+/// [foregroundColor] at 25% alpha.
+const int foregroundTranslucent = -2;
+
+/// Bit set on an 0xRRGGBB colour to draw it at 25% alpha (used for hatch
+/// patterns too dense to draw line by line).
+const int translucentBit = 0x40000000;
+
 /// A connected run of line segments.
 class CadStroke extends CadPrimitive {
   CadStroke(super.layer, super.color, this.points,
@@ -34,6 +41,23 @@ class CadStroke extends CadPrimitive {
   final int lineweight;
 
   int get length => points.length ~/ 2;
+
+  @override
+  late final CadBounds bounds = () {
+    final b = CadBounds();
+    for (var i = 0; i + 1 < points.length; i += 2) {
+      b.add(points[i], points[i + 1]);
+    }
+    return b;
+  }();
+}
+
+/// Disjoint line segments (hatch patterns): pairs of points.
+class CadSegments extends CadPrimitive {
+  CadSegments(super.layer, super.color, this.points);
+
+  /// Interleaved x0, y0, x1, y1 per segment.
+  final Float64List points;
 
   @override
   late final CadBounds bounds = () {

@@ -60,6 +60,21 @@ void main(List<String> args) {
             'm': v(e.majorAxis),
             'r': e.ratio
           },
+        CadHatch h => {
+            't': 'HATCH',
+            'name': h.pattern,
+            'solid': h.solid,
+            'loops': [for (final l in h.loops) l.length],
+            'lines': h.patternLines.length,
+            'first': h.patternLines.isEmpty
+                ? null
+                : [
+                    h.patternLines.first.angle,
+                    h.patternLines.first.offset.x,
+                    h.patternLines.first.offset.y,
+                    h.patternLines.first.dashes
+                  ]
+          },
         _ => {'t': e.runtimeType.toString()},
       };
   for (final e in d.modelSpace) {

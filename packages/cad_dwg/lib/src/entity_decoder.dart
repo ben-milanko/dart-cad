@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:cad_model/cad_model.dart';
 
+import 'bit_reader.dart';
 import 'dwg_reader.dart';
 import 'objects.dart';
 
@@ -133,6 +136,8 @@ class DwgEntityDecoder {
         return single(_lwpolyline(o, p));
       case DwgType.spline:
         return single(_spline(o, p));
+      case DwgType.hatch:
+        return single(_hatch(o, p));
       case DwgType.insert:
       case DwgType.minsert:
         return _insert(o, h, p);
@@ -414,6 +419,206 @@ class DwgEntityDecoder {
         weights: weights,
         fitPoints: fit,
         closed: closed);
+  }
+
+  CadHatch _hatch(DwgObject o, CadEntityProps p) {
+    final r = o.data;
+    if (o.version.isR2004Plus) {
+      r.readBL(); // gradient flag
+      r.readBL();
+      r.readBD();
+      r.readBD();
+      r.readBL();
+      r.readBD();
+      final n = r.readBL();
+      for (var i = 0; i < n; i++) {
+        r.readBD();
+        r.readBS();
+        r.readBL();
+        r.readRC();
+      }
+      o.readTV();
+    }
+    final z = r.readBD();
+    final normal = r.read3BD();
+    final name = o.readTV();
+    final solid = r.readBit();
+    r.readBit(); // associative
+    final numPaths = r.readBL();
+    final loops = <List<CadPolylineVertex>>[];
+    var pixelSize = false;
+    for (var i = 0; i < numPaths; i++) {
+      final flag = r.readBL();
+      if (flag & 4 != 0) pixelSize = true;
+      if (flag & 2 == 0) {
+        loops.add(_hatchEdges(o));
+      } else {
+        final bulges = r.readBit();
+        r.readBit(); // closed
+        final n = r.readBL();
+        final loop = <CadPolylineVertex>[];
+        for (var k = 0; k < n; k++) {
+          final pt = r.read2RD();
+          loop.add(
+              CadPolylineVertex(pt.x, pt.y, bulge: bulges ? r.readBD() : 0));
+        }
+        loops.add(loop);
+      }
+      r.readBL(); // boundary object handle count
+    }
+    r.readBS(); // style
+    r.readBS(); // pattern type
+    final lines = <CadHatchLine>[];
+    if (!solid) {
+      r.readBD(); // angle
+      r.readBD(); // scale
+      r.readBit(); // double
+      final n = r.readBS();
+      for (var i = 0; i < n; i++) {
+        final angle = r.readBD();
+        final base = r.read2BD();
+        final offset = r.read2BD();
+        final nd = r.readBS();
+        lines.add(CadHatchLine(
+            angle: angle,
+            base: base,
+            offset: offset,
+            dashes: [for (var k = 0; k < nd; k++) r.readBD()]));
+      }
+    }
+    if (pixelSize) r.readBD();
+    return CadHatch(p,
+        loops: loops,
+        solid: solid,
+        pattern: name,
+        patternLines: lines,
+        elevation: z,
+        normal: normal);
+  }
+
+  /// An edge-defined hatch boundary, tessellated to a point loop.
+  List<CadPolylineVertex> _hatchEdges(DwgObject o) {
+    final r = o.data;
+    final out = <CadPolylineVertex>[];
+    void add(double x, double y) {
+      if (out.isNotEmpty) {
+        final l = out.last;
+        if ((l.x - x).abs() < 1e-12 && (l.y - y).abs() < 1e-12) return;
+      }
+      out.add(CadPolylineVertex(x, y));
+    }
+
+    void arc(double cx, double cy, double rx, double ry, double rot, double a0,
+        double a1, bool ccw) {
+      // Clockwise edges store mirrored angles.
+      if (!ccw) {
+        a0 = -a0;
+        a1 = -a1;
+      }
+      var sweep = ccw ? a1 - a0 : a0 - a1;
+      while (sweep <= 0) {
+        sweep += 2 * math.pi;
+      }
+      if (sweep > 2 * math.pi) sweep = 2 * math.pi;
+      final n = (sweep / (2 * math.pi) * 72).ceil().clamp(2, 720);
+      final c = math.cos(rot), s = math.sin(rot);
+      for (var i = 0; i <= n; i++) {
+        final t = a0 + (ccw ? 1 : -1) * sweep * i / n;
+        final ex = rx * math.cos(t), ey = ry * math.sin(t);
+        add(cx + ex * c - ey * s, cy + ex * s + ey * c);
+      }
+    }
+
+    final n = r.readBL();
+    for (var i = 0; i < n; i++) {
+      switch (r.readRC()) {
+        case 1:
+          final a = r.read2RD(), b = r.read2RD();
+          add(a.x, a.y);
+          add(b.x, b.y);
+        case 2:
+          final c = r.read2RD();
+          final radius = r.readBD();
+          final a0 = r.readBD(), a1 = r.readBD();
+          arc(c.x, c.y, radius, radius, 0, a0, a1, r.readBit());
+        case 3:
+          final c = r.read2RD();
+          final major = r.read2RD();
+          final ratio = r.readBD();
+          final a0 = r.readBD(), a1 = r.readBD();
+          final len = math.sqrt(major.x * major.x + major.y * major.y);
+          arc(c.x, c.y, len, len * ratio, math.atan2(major.y, major.x), a0, a1,
+              r.readBit());
+        case 4:
+          final degree = r.readBL();
+          final rational = r.readBit();
+          r.readBit(); // periodic
+          final nk = r.readBL();
+          final nc = r.readBL();
+          final knots = [for (var k = 0; k < nk; k++) r.readBD()];
+          final ctrl = <CadVec3>[];
+          final weights = <double>[];
+          for (var k = 0; k < nc; k++) {
+            ctrl.add(r.read2RD());
+            if (rational) weights.add(r.readBD());
+          }
+          var fit = <CadVec3>[];
+          if (o.version.isR2010Plus) {
+            final nf = r.readBL();
+            fit = [for (var k = 0; k < nf; k++) r.read2RD()];
+            if (nf > 0) {
+              r.read2RD();
+              r.read2RD();
+            }
+          }
+          for (final pt in _evalSpline(degree, knots, ctrl, weights, fit)) {
+            add(pt.x, pt.y);
+          }
+        default:
+          throw DwgFormatException('unknown hatch edge type');
+      }
+    }
+    return out;
+  }
+
+  /// Samples a spline edge (de Boor); falls back to its control polygon.
+  static List<CadVec3> _evalSpline(int p, List<double> knots,
+      List<CadVec3> ctrl, List<double> w, List<CadVec3> fit) {
+    final n = ctrl.length;
+    if (n < 2 || knots.length != n + p + 1 || p < 1) {
+      return fit.isNotEmpty ? fit : ctrl;
+    }
+    final t0 = knots[p], t1 = knots[n];
+    final samples = (n * 8).clamp(8, 400);
+    final out = <CadVec3>[];
+    for (var s = 0; s <= samples; s++) {
+      final t = t0 + (t1 - t0) * s / samples;
+      var k = p;
+      while (k < n - 1 && t >= knots[k + 1]) {
+        k++;
+      }
+      final dx = <double>[], dy = <double>[], dw = <double>[];
+      for (var j = 0; j <= p; j++) {
+        final idx = j + k - p;
+        final wt = w.length == n ? w[idx] : 1.0;
+        dx.add(ctrl[idx].x * wt);
+        dy.add(ctrl[idx].y * wt);
+        dw.add(wt);
+      }
+      for (var rr = 1; rr <= p; rr++) {
+        for (var j = p; j >= rr; j--) {
+          final i = j + k - p;
+          final den = knots[i + p - rr + 1] - knots[i];
+          final a = den.abs() < 1e-12 ? 0.0 : (t - knots[i]) / den;
+          dx[j] = (1 - a) * dx[j - 1] + a * dx[j];
+          dy[j] = (1 - a) * dy[j - 1] + a * dy[j];
+          dw[j] = (1 - a) * dw[j - 1] + a * dw[j];
+        }
+      }
+      final ww = dw[p] == 0 ? 1.0 : dw[p];
+      out.add(CadVec3(dx[p] / ww, dy[p] / ww));
+    }
+    return out;
   }
 
   DwgEntityRecord _insert(DwgObject o, DwgEntityHeader h, CadEntityProps p) {

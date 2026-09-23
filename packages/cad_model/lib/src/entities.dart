@@ -300,18 +300,44 @@ class CadInsert extends CadEntity {
   final CadVec3 normal;
 }
 
-/// A hatch or fill region. Boundary loops are OCS polylines.
+/// One family of parallel hatch lines (DXF groups 53/43/44/45/46/49),
+/// already scaled and rotated by the hatch's pattern scale and angle.
+class CadHatchLine {
+  const CadHatchLine(
+      {required this.angle,
+      required this.base,
+      required this.offset,
+      this.dashes = const []});
+
+  /// Line direction, radians.
+  final double angle;
+
+  /// A point the first line passes through (OCS).
+  final CadVec3 base;
+
+  /// Displacement from one line of the family to the next (OCS).
+  final CadVec3 offset;
+
+  /// Dash lengths: positive draws, negative is a gap, zero is a dot.
+  /// Empty means continuous.
+  final List<double> dashes;
+}
+
+/// A hatch or fill region. Boundary loops are OCS polylines; curved edges
+/// are already tessellated or carry bulges.
 class CadHatch extends CadEntity {
   const CadHatch(super.props,
       {required this.loops,
       this.solid = false,
       this.pattern = '',
+      this.patternLines = const [],
       this.elevation = 0,
       this.normal = CadVec3.unitZ});
 
   final List<List<CadPolylineVertex>> loops;
   final bool solid;
   final String pattern;
+  final List<CadHatchLine> patternLines;
   final double elevation;
   final CadVec3 normal;
 }

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cad_model/cad_model.dart';
 
 import 'display_list.dart';
+import 'hatch.dart';
 import 'tessellate.dart';
 import 'text_codes.dart';
 import 'transform.dart';
@@ -188,16 +189,37 @@ class CadDisplayListBuilder {
       case CadHatch(
           :final loops,
           :final solid,
+          :final patternLines,
           :final elevation,
           :final normal
         ):
-        if (!solid) return;
         final rings = [
           for (final loop in loops) _polylinePoints(loop, true, elevation)
         ];
-        _fill(layer, color, rings, m * CadMatrix.ocs(normal));
+        final mm = m * CadMatrix.ocs(normal);
+        if (solid || patternLines.isEmpty) {
+          _fill(layer, solid ? color : _translucent(color), rings, mm);
+          return;
+        }
+        final segs = hatchSegments(rings, patternLines);
+        if (segs == null) {
+          _fill(layer, _translucent(color), rings, mm);
+          return;
+        }
+        final xy = Float64List(segs.length);
+        for (var i = 0; i + 1 < segs.length; i += 2) {
+          xy[i] = mm.mapX(segs[i], segs[i + 1], elevation);
+          xy[i + 1] = mm.mapY(segs[i], segs[i + 1], elevation);
+        }
+        _layers.add(layer);
+        _out.add(CadSegments(layer, color, xy));
     }
   }
+
+  /// Stand-in for patterns too dense to draw: the colour at 25% alpha,
+  /// encoded above the RGB bits.
+  static int _translucent(int color) =>
+      color == foregroundColor ? foregroundTranslucent : color | translucentBit;
 
   List<CadVec3> _polylinePoints(
       List<CadPolylineVertex> v, bool closed, double z) {

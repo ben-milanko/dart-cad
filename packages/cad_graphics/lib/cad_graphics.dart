@@ -5,6 +5,7 @@ library;
 
 export 'src/builder.dart';
 export 'src/display_list.dart';
+export 'src/hatch.dart';
 export 'src/tessellate.dart' show splinePoints, bulgeSegment, arcPoints;
 export 'src/text_codes.dart';
 export 'src/transform.dart';

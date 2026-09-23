@@ -118,4 +118,53 @@ void main() {
     expect(plainMText(r'Ø\~10'), 'Ø 10');
     expect(plainText('45%%d %%p0.1 %%c20'), '45° ±0.1 ⌀20');
   });
+
+  test('hatch lines are clipped to the boundary with even-odd holes', () {
+    final square = [
+      const CadVec3(0, 0),
+      const CadVec3(10, 0),
+      const CadVec3(10, 10),
+      const CadVec3(0, 10)
+    ];
+    final hole = [
+      const CadVec3(4, 4),
+      const CadVec3(6, 4),
+      const CadVec3(6, 6),
+      const CadVec3(4, 6)
+    ];
+    // Horizontal lines every 1 unit, continuous.
+    const lines = [
+      CadHatchLine(angle: 0, base: CadVec3(0, 0.5), offset: CadVec3(0, 1))
+    ];
+    final segs = hatchSegments([square, hole], lines)!;
+    // 10 lines; the two through the hole (y = 4.5, 5.5) split in two.
+    expect(segs.length ~/ 4, 12);
+    for (var i = 0; i < segs.length; i += 4) {
+      final y = segs[i + 1];
+      if (y > 4 && y < 6) {
+        final x0 = segs[i], x1 = segs[i + 2];
+        expect(x1 <= 4 + 1e-9 || x0 >= 6 - 1e-9, isTrue);
+      }
+    }
+  });
+
+  test('dashes follow the pattern period', () {
+    final square = [
+      const CadVec3(0, 0),
+      const CadVec3(10, 0),
+      const CadVec3(10, 1),
+      const CadVec3(0, 1)
+    ];
+    const lines = [
+      CadHatchLine(
+          angle: 0,
+          base: CadVec3(0, 0.5),
+          offset: CadVec3(0, 10),
+          dashes: [1, -1])
+    ];
+    final segs = hatchSegments([square], lines)!;
+    expect(segs.length ~/ 4, 5);
+    expect(segs[0], closeTo(0, 1e-9));
+    expect(segs[2], closeTo(1, 1e-9));
+  });
 }
