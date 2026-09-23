@@ -7,6 +7,7 @@ import 'dwg_file.dart';
 import 'entity_decoder.dart';
 import 'objects.dart';
 import 'r2004.dart';
+import 'r2007.dart';
 
 /// Thrown for files this reader cannot open at all.
 class DwgUnsupportedException implements Exception {
@@ -42,9 +43,7 @@ CadDrawing readDwg(Uint8List bytes) {
 /// Dispatches to the container reader for [version].
 DwgFile openDwgContainer(Uint8List bytes, DwgVersion version) {
   if (!version.isR2004Plus) return readR15Container(bytes, version);
-  if (version == DwgVersion.r2007) {
-    throw DwgUnsupportedException('$version container is not supported yet');
-  }
+  if (version == DwgVersion.r2007) return readR2007Container(bytes, version);
   return readR2004Container(bytes, version);
 }
 

@@ -34,7 +34,7 @@ void main() {
     'CadHatch': 1,
   };
 
-  for (final v in ['r14', '2000', '2004', '2010', '2013', '2018']) {
+  for (final v in ['r14', '2000', '2004', '2007', '2010', '2013', '2018']) {
     test('example_$v.dwg decodes cleanly', skip: skip, () {
       final d = readDwg(File('$dir/example_$v.dwg').readAsBytesSync());
       final counts = <String, int>{};
@@ -56,8 +56,7 @@ void main() {
     });
   }
 
-  test('every R13-R2018 drawing (except R2007) reads without warnings',
-      skip: skip, () {
+  test('every R13-R2018 drawing reads without warnings', skip: skip, () {
     final files = Directory(dir)
         .listSync(recursive: true)
         .whereType<File>()
@@ -71,6 +70,7 @@ void main() {
         'AC1014',
         'AC1015',
         'AC1018',
+        'AC1021',
         'AC1024',
         'AC1027',
         'AC1032'
@@ -83,6 +83,6 @@ void main() {
           reason: f.path);
       checked++;
     }
-    expect(checked, greaterThan(100));
+    expect(checked, greaterThan(120));
   });
 }

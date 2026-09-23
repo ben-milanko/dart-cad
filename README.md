@@ -10,11 +10,11 @@ a pure-Dart display list, and a thin Flutter layer on top. The first
 consumer is Trax, which already lists DWG as a CAD file type but can't open
 it.
 
-> Status: viewer working. DWG R13, R14, R2000, R2004, R2010, R2013 and
-> R2018 are read (R2007 not yet), plus DGN V7. Model space and paper-space
-> layouts render in the Flutter `CadView` and the DartCAD app (`app/`).
-> Not yet: DWG R2007, DGN V8, hatches from DWG, layout viewports,
-> linetype dashes, SHX fonts.
+> Status: viewer working. DWG R13 through R2018 (every release since
+> 1994) and DGN V7 are read. Model space and paper-space layouts (with
+> their viewports) render in the Flutter `CadView` and the DartCAD app
+> (`app/`), including hatches. Not yet: DGN V8, pre-R13 DWG, linetype
+> dashes, SHX fonts, leaders/tables/images.
 
 ## Packages
 
@@ -34,16 +34,15 @@ it.
    complex chains/shapes, fills, colour tables, working units).~~
 4. ~~`cad_graphics` display list and `CadView` canvas with fit, pan and
    zoom.~~
-5. ~~DWG 2004+ paged container~~ (R2004/R2010/R2013/R2018 done; R2007's
-   Reed-Solomon container still to do).
+5. ~~DWG 2004+ paged containers, including R2007's Reed-Solomon pages.~~
 6. DGN V8 (OLE container, model and element streams).
-7. Layout viewports, xrefs, hatches, linetypes, SHX/TTF text.
+7. ~~Layout viewports, hatches~~; xrefs, linetypes, SHX/TTF text.
 8. Trax integration: open DWG/DGN files from the file tile.
 
 ## Verification
 
 - DWG: entity-by-entity against LibreDWG's `dwgread -O JSON` (used only
-  as an external oracle). All 111 R13-R2018 (non-R2007) drawings in
+  as an external oracle). All 130 R13-R2018 drawings in
   LibreDWG's test data read with no warnings.
 - DGN V7: against GDAL's `ogrinfo` on GDAL's and dgnlib's sample files.
 - Rendering: `RENDER=a.dwg,b.dgn fvm flutter test
