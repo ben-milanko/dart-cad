@@ -25,10 +25,12 @@ void main(List<String> args) {
         final pts = <String>[];
         for (var at = 0x100; at + 32 <= len; at += 4) {
           if (d.getUint32(p + at, Endian.little) == 0x0090ffff) {
-            pts.add('@${at.toRadixString(16)}(${(d.getFloat64(p + at + 8, Endian.little) / 1000).toStringAsFixed(2)},${(d.getFloat64(p + at + 16, Endian.little) / 1000).toStringAsFixed(2)})');
+            pts.add(
+                '@${at.toRadixString(16)}(${(d.getFloat64(p + at + 8, Endian.little) / 1000).toStringAsFixed(2)},${(d.getFloat64(p + at + 16, Endian.little) / 1000).toStringAsFixed(2)})');
           }
         }
-        print('${e.path} id=${d.getUint32(p + 16, Endian.little)} len=$len props=${h(40, 2)} 68:${h(0x68, 8)} 78:${h(0x78, 16)} 88:${h(0x88, 16)} pt0=(${(d.getFloat64(p + 0x130, Endian.little) / 1000).toStringAsFixed(2)},${(d.getFloat64(p + 0x138, Endian.little) / 1000).toStringAsFixed(2)}) ${pts.join(' ')}');
+        print(
+            '${e.path} id=${d.getUint32(p + 16, Endian.little)} len=$len props=${h(40, 2)} 68:${h(0x68, 8)} 78:${h(0x78, 16)} 88:${h(0x88, 16)} pt0=(${(d.getFloat64(p + 0x130, Endian.little) / 1000).toStringAsFixed(2)},${(d.getFloat64(p + 0x138, Endian.little) / 1000).toStringAsFixed(2)}) ${pts.join(' ')}');
       }
       p += len;
     }
