@@ -12,11 +12,13 @@ it.
 
 > Status: viewer working. DWG R13 through R2018 (every release since
 > 1994), DGN V7 and DGN V8 are read. Model space and paper-space layouts
-> (with their viewports), DGN sheet models (with their clipped reference
-> attachments), hatches and dashed line styles render in the Flutter
-> `CadView` and the DartCAD app (`app/`). Not yet: pre-R13 DWG, DGN
-> dimensions and multilines, custom line styles, SHX fonts, lineweights,
-> leaders/tables/images, references to other files.
+> (with their viewports), DGN sheet models with their clipped reference
+> attachments (including other files, when supplied), hatches, dashed and
+> custom line styles, and lineweights render in the Flutter `CadView` and
+> the DartCAD app (`app/`). Not yet: pre-R13 DWG, most DGN dimension
+> kinds (wire-note arrows are drawn), multiline offset lines, point
+> symbols in custom line styles, per-view level masks on DGN references,
+> SHX fonts, DWG lineweights, leaders/tables/images.
 
 ## Packages
 
