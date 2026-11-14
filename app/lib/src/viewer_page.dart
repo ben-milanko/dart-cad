@@ -11,6 +11,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../l10n/app_l10n.dart';
+import '../l10n/app_localizations.dart';
+import 'app_language.dart';
 import 'command_line.dart';
 import 'info_dialog.dart';
 import 'properties_panel.dart';
@@ -24,9 +27,18 @@ import 'tool_palette.dart';
 const _compactWidth = 720.0;
 
 class ViewerPage extends StatefulWidget {
-  const ViewerPage({super.key, required this.recents, this.startupFile});
+  const ViewerPage({
+    super.key,
+    required this.recents,
+    this.language,
+    this.startupFile,
+  });
 
   final RecentFiles recents;
+
+  /// The UI language the File menu's Language submenu sets (hidden when
+  /// null).
+  final AppLanguage? language;
 
   /// Opened on launch (desktop development, `--dart-define=CAD_FILE=...`).
   final String? startupFile;
@@ -75,24 +87,28 @@ class _ViewerPageState extends State<ViewerPage> {
   Future<bool> _confirmDiscard() async {
     final c = _controller;
     if (c == null || !c.session.dirty) return true;
+    final name = _name;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Discard changes?'),
-        content: Text(
-          '${_name ?? 'This drawing'} has changes that haven\'t been saved.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+      builder: (context) {
+        final l = appL10n(context);
+        return AlertDialog(
+          title: Text(l.discardTitle),
+          content: Text(
+            name == null ? l.discardBodyUntitled : l.discardBody(name),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Discard'),
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l.discard),
+            ),
+          ],
+        );
+      },
     );
     return ok ?? false;
   }
@@ -110,18 +126,24 @@ class _ViewerPageState extends State<ViewerPage> {
     );
   }
 
+  AppLocalizations get _l => appL10n(context);
+
+  /// A controller for [d] speaking the UI language.
+  CadViewController _controllerFor(CadDrawing d) => CadViewController(
+    d,
+    darkBackground: _controller?.darkBackground ?? true,
+    strings: cadL10n(context),
+  );
+
   /// Starts an empty drawing (millimetres, layer 0).
   Future<void> _newDrawing() async {
     if (!await _confirmDiscard()) return;
+    if (!mounted) return;
     final d = CadDrawing(
       units: CadUnits.millimeters,
       layers: {'0': const CadLayer('0')},
     );
-    final old = _controller;
-    _setController(
-      CadViewController(d, darkBackground: old?.darkBackground ?? true),
-      'Untitled',
-    );
+    _setController(_controllerFor(d), _l.untitled);
     setState(() => _error = null);
   }
 
@@ -136,7 +158,7 @@ class _ViewerPageState extends State<ViewerPage> {
       }.contains(defaultTargetPlatform);
 
   String get _dxfName {
-    final n = _name ?? 'Untitled';
+    final n = _name ?? _l.untitled;
     final dot = n.lastIndexOf('.');
     return '${dot > 0 ? n.substring(0, dot) : n}.dxf';
   }
@@ -192,8 +214,8 @@ class _ViewerPageState extends State<ViewerPage> {
       }
       final loc = await getSaveLocation(
         suggestedName: name,
-        acceptedTypeGroups: const [
-          XTypeGroup(label: 'DXF drawing', extensions: ['dxf']),
+        acceptedTypeGroups: [
+          XTypeGroup(label: _l.dxfFileType, extensions: const ['dxf']),
         ],
       );
       if (loc == null) return;
@@ -201,7 +223,7 @@ class _ViewerPageState extends State<ViewerPage> {
       if (!path.toLowerCase().endsWith('.dxf')) path = '$path.dxf';
       await _writeTo(path);
     } catch (e) {
-      setState(() => _error = 'Could not save $name: $e');
+      if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
     }
   }
 
@@ -213,7 +235,9 @@ class _ViewerPageState extends State<ViewerPage> {
       _saved(baseName(path), path);
       widget.recents.add(path);
     } catch (e) {
-      setState(() => _error = 'Could not save ${baseName(path)}: $e');
+      if (mounted) {
+        setState(() => _error = _l.couldNotSave(baseName(path), '$e'));
+      }
     }
   }
 
@@ -228,7 +252,7 @@ class _ViewerPageState extends State<ViewerPage> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Saved $name'),
+          content: Text(_l.saved(name)),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -274,7 +298,7 @@ class _ViewerPageState extends State<ViewerPage> {
     final m = CadTransforms.move(dx, dy);
     c.addEntities(
       [for (final e in _clipboard) transformEntity(e, m)],
-      label: 'Paste',
+      label: _l.undoPaste,
       select: true,
     );
   }
@@ -284,6 +308,8 @@ class _ViewerPageState extends State<ViewerPage> {
     if (c == null) return;
     final has = c.selection.isNotEmpty;
     final last = c.lastCommand;
+    final l = _l;
+    final undoLabel = c.session.undoLabel;
     final pick = await showMenu<String>(
       context: context,
       position: RelativeRect.fromLTRB(
@@ -294,11 +320,11 @@ class _ViewerPageState extends State<ViewerPage> {
       ),
       items: [
         if (last != null)
-          PopupMenuItem(value: last, child: Text('Repeat $last')),
+          PopupMenuItem(value: last, child: Text(l.repeatCommand(last))),
         PopupMenuItem(
           value: 'U',
           enabled: c.session.canUndo,
-          child: Text('Undo ${c.session.undoLabel ?? ''}'),
+          child: Text(undoLabel == null ? l.undo : l.undoNamed(undoLabel)),
         ),
         if (has) ...[
           const PopupMenuDivider(),
@@ -309,14 +335,14 @@ class _ViewerPageState extends State<ViewerPage> {
                 children: [
                   it.iconWidget(18),
                   const SizedBox(width: 12),
-                  Text(it.label),
+                  Text(it.labelIn(context)),
                 ],
               ),
             ),
           const PopupMenuDivider(),
-          const PopupMenuItem(value: '_deselect', child: Text('Deselect all')),
+          PopupMenuItem(value: '_deselect', child: Text(l.deselectAll)),
         ] else
-          const PopupMenuItem(value: '_all', child: Text('Select all')),
+          PopupMenuItem(value: '_all', child: Text(l.selectAll)),
       ],
     );
     if (pick == null) return;
@@ -333,16 +359,17 @@ class _ViewerPageState extends State<ViewerPage> {
 
   Future<void> _pick() async {
     if (!await _confirmDiscard()) return;
-    const group = XTypeGroup(
-      label: 'Drawings',
-      extensions: ['dwg', 'dgn'],
-      uniformTypeIdentifiers: ['public.data'],
+    if (!mounted) return;
+    final group = XTypeGroup(
+      label: _l.drawingsFileType,
+      extensions: const ['dwg', 'dgn'],
+      uniformTypeIdentifiers: const ['public.data'],
     );
     final XFile? file;
     try {
       file = await openFile(acceptedTypeGroups: [group]);
     } catch (e) {
-      setState(() => _error = 'Could not open the file picker: $e');
+      if (mounted) setState(() => _error = _l.couldNotOpenPicker('$e'));
       return;
     }
     if (file == null) return;
@@ -359,11 +386,9 @@ class _ViewerPageState extends State<ViewerPage> {
       await _load(baseName(path), bytes, path: path);
     } catch (e) {
       widget.recents.remove(path);
-      setState(
-        () => _error =
-            'Could not read ${baseName(path)}. '
-            'It may have been moved or deleted.',
-      );
+      if (mounted) {
+        setState(() => _error = _l.couldNotReadMoved(baseName(path)));
+      }
     }
   }
 
@@ -399,27 +424,31 @@ class _ViewerPageState extends State<ViewerPage> {
         bytes,
         references: _siblings(bytes, path),
       );
+      if (!mounted) return;
       final old = _controller;
       final errors = drawing.diagnostics
           .where((d) => d.level == CadDiagnosticLevel.error)
           .length;
       _setController(
-        CadViewController(drawing, darkBackground: old?.darkBackground ?? true)
-          ..showLineweights = old?.showLineweights ?? true,
+        _controllerFor(drawing)..showLineweights = old?.showLineweights ?? true,
         name,
         path: path,
       );
       setState(() {
-        _error = errors == 0
-            ? null
-            : 'Parts of this drawing could not be read ($errors '
-                  '${errors == 1 ? 'error' : 'errors'}). See drawing info.';
+        _error = errors == 0 ? null : _l.partsUnreadable(errors);
       });
       if (path != null) widget.recents.add(path);
     } on CadOpenException catch (e) {
-      setState(() => _error = '$name: ${e.message}');
+      if (mounted) {
+        setState(
+          () => _error = _l.openFailed(
+            name,
+            e.notCad ? _l.notADrawing : e.message,
+          ),
+        );
+      }
     } catch (e) {
-      setState(() => _error = 'Could not read $name: $e');
+      if (mounted) setState(() => _error = _l.couldNotRead(name, '$e'));
     } finally {
       if (mounted) setState(() => _loading = null);
     }
@@ -446,7 +475,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   void _info() {
     final c = _controller;
-    if (c != null) showDrawingInfo(context, _name ?? 'Drawing', c);
+    if (c != null) showDrawingInfo(context, _name ?? _l.drawing, c);
   }
 
   @override
@@ -455,6 +484,10 @@ class _ViewerPageState extends State<ViewerPage> {
     final width = MediaQuery.sizeOf(context).width;
     final compact = width < _compactWidth;
     final theme = Theme.of(context);
+    final l = appL10n(context);
+    // Prompts and history follow the UI language (CadView does the same;
+    // set here too so siblings built first, like the command line, see it).
+    c?.strings = cadL10n(context);
 
     Widget body = Stack(
       children: [
@@ -546,9 +579,21 @@ class _ViewerPageState extends State<ViewerPage> {
                           style: const ButtonStyle(
                             visualDensity: VisualDensity.compact,
                           ),
-                          segments: const [
-                            ButtonSegment(value: 0, label: Text('Properties')),
-                            ButtonSegment(value: 1, label: Text('Layers')),
+                          segments: [
+                            ButtonSegment(
+                              value: 0,
+                              label: Text(
+                                l.propertiesTab,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            ButtonSegment(
+                              value: 1,
+                              label: Text(
+                                l.layersTab,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                           ],
                           selected: {_panelTab},
                           onSelectionChanged: (s) =>
@@ -577,7 +622,7 @@ class _ViewerPageState extends State<ViewerPage> {
               borderRadius: BorderRadius.circular(12),
               color: theme.colorScheme.errorContainer,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
                 child: Row(
                   children: [
                     Icon(
@@ -594,9 +639,9 @@ class _ViewerPageState extends State<ViewerPage> {
                       ),
                     ),
                     if (c != null && problemCount(c.drawing) > 0)
-                      TextButton(onPressed: _info, child: const Text('Info')),
+                      TextButton(onPressed: _info, child: Text(l.info)),
                     IconButton(
-                      tooltip: 'Dismiss',
+                      tooltip: l.dismiss,
                       icon: const Icon(Icons.close),
                       color: theme.colorScheme.onErrorContainer,
                       onPressed: () => setState(() => _error = null),
@@ -616,7 +661,7 @@ class _ViewerPageState extends State<ViewerPage> {
                   children: [
                     const CircularProgressIndicator(),
                     const SizedBox(height: 16),
-                    Text('Opening $_loading…'),
+                    Text(l.opening(_loading!), textAlign: TextAlign.center),
                   ],
                 ),
               ),
@@ -637,8 +682,9 @@ class _ViewerPageState extends State<ViewerPage> {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  'Drop a DWG, DXF or DGN file to open it',
+                  l.dropToOpen,
                   style: theme.textTheme.titleMedium,
+                  textAlign: TextAlign.center,
                 ),
               ),
             ),
@@ -707,7 +753,7 @@ class _ViewerPageState extends State<ViewerPage> {
           leading: c == null
               ? null
               : IconButton(
-                  tooltip: 'Close drawing',
+                  tooltip: l.closeDrawing,
                   icon: const Icon(Icons.close),
                   onPressed: _close,
                 ),
@@ -722,6 +768,7 @@ class _ViewerPageState extends State<ViewerPage> {
               onOpen: _pick,
               onSave: c == null ? null : _save,
               onSaveAs: c == null ? null : _saveAs,
+              language: widget.language,
             ),
             const SizedBox(width: 8),
           ],
@@ -745,25 +792,25 @@ class _ViewerPageState extends State<ViewerPage> {
     const SizedBox(width: 8),
     if (roomy) ...[
       IconButton(
-        tooltip: 'Zoom out (−)',
+        tooltip: _l.zoomOut,
         icon: const Icon(Icons.zoom_out),
         onPressed: () => c.zoomBy(0.8),
       ),
       IconButton(
-        tooltip: 'Zoom in (+)',
+        tooltip: _l.zoomIn,
         icon: const Icon(Icons.zoom_in),
         onPressed: () => c.zoomBy(1.25),
       ),
     ],
     IconButton(
-      tooltip: 'Zoom extents (Home)',
+      tooltip: _l.zoomExtentsHome,
       icon: const Icon(Icons.fit_screen),
       onPressed: c.zoomExtents,
     ),
     _DisplayMenu(controller: c),
     _InfoButton(controller: c, onPressed: _info),
     IconButton(
-      tooltip: 'Properties and layers',
+      tooltip: _l.propertiesAndLayers,
       icon: const Icon(Icons.view_sidebar_outlined),
       selectedIcon: const Icon(Icons.view_sidebar),
       isSelected: _showLayers,
@@ -785,7 +832,8 @@ class _Title extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    if (c == null) return const Text('DartCAD');
+    final l = appL10n(context);
+    if (c == null) return Text(l.appTitle);
     final theme = Theme.of(context);
     return ListenableBuilder(
       listenable: c,
@@ -794,13 +842,13 @@ class _Title extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            '${name ?? 'Drawing'}${c.session.dirty ? ' •' : ''}',
+            '${name ?? l.drawing}${c.session.dirty ? ' •' : ''}',
             overflow: TextOverflow.ellipsis,
           ),
           Text(
             c.drawing.format == CadFormat.unknown
-                ? 'New drawing'
-                : describeDrawing(c.drawing),
+                ? l.newDrawing
+                : describeDrawing(c.drawing, cadL10n(context)),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -824,18 +872,19 @@ class _UndoRedo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = controller.session;
+    final l = appL10n(context);
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: s.canUndo ? 'Undo ${s.undoLabel}' : 'Undo',
+            tooltip: s.canUndo ? l.undoNamed(s.undoLabel ?? '') : l.undo,
             icon: const Icon(Icons.undo),
             onPressed: s.canUndo ? onUndo : null,
           ),
           IconButton(
-            tooltip: s.canRedo ? 'Redo ${s.redoLabel}' : 'Redo',
+            tooltip: s.canRedo ? l.redoNamed(s.redoLabel ?? '') : l.redo,
             icon: const Icon(Icons.redo),
             onPressed: s.canRedo ? onRedo : null,
           ),
@@ -852,13 +901,17 @@ class _FileMenu extends StatelessWidget {
     required this.onOpen,
     this.onSave,
     this.onSaveAs,
+    this.language,
   });
   final VoidCallback onNew, onOpen;
   final VoidCallback? onSave, onSaveAs;
+  final AppLanguage? language;
 
   @override
   Widget build(BuildContext context) {
     final mac = defaultTargetPlatform == TargetPlatform.macOS;
+    final l = appL10n(context);
+    final lang = language;
     return MenuAnchor(
       menuChildren: [
         MenuItemButton(
@@ -869,7 +922,7 @@ class _FileMenu extends StatelessWidget {
             control: !mac,
           ),
           onPressed: onNew,
-          child: const Text('New drawing'),
+          child: Text(l.newDrawing),
         ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.folder_open, size: 18),
@@ -879,7 +932,7 @@ class _FileMenu extends StatelessWidget {
             control: !mac,
           ),
           onPressed: onOpen,
-          child: const Text('Open…'),
+          child: Text(l.openFile),
         ),
         const Divider(height: 1),
         MenuItemButton(
@@ -890,7 +943,7 @@ class _FileMenu extends StatelessWidget {
             control: !mac,
           ),
           onPressed: onSave,
-          child: const Text('Save'),
+          child: Text(l.save),
         ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.save_as_outlined, size: 18),
@@ -901,11 +954,15 @@ class _FileMenu extends StatelessWidget {
             shift: true,
           ),
           onPressed: onSaveAs,
-          child: const Text('Save as DXF…'),
+          child: Text(l.saveAsDxf),
         ),
+        if (lang != null) ...[
+          const Divider(height: 1),
+          _LanguageMenu(language: lang),
+        ],
       ],
       builder: (context, menu, _) => IconButton(
-        tooltip: 'File',
+        tooltip: l.fileMenu,
         icon: const Icon(Icons.folder_open),
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),
       ),
@@ -940,7 +997,7 @@ class _SpaceMenu extends StatelessWidget {
                     ? const Icon(Icons.check, size: 18)
                     : null,
                 onPressed: () => c.space = s,
-                child: Text('$s'),
+                child: Text(spaceLabel(s, cadL10n(context))),
               ),
           ],
           builder: (context, menu, _) => TextButton.icon(
@@ -956,7 +1013,10 @@ class _SpaceMenu extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(
-                    child: Text('${c.space}', overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      spaceLabel(c.space, cadL10n(context)),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   const Icon(Icons.arrow_drop_down),
                 ],
@@ -977,6 +1037,7 @@ class _ToolSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
+    final l = appL10n(context);
     return ListenableBuilder(
       listenable: c,
       builder: (context, _) => SegmentedButton<CadTool>(
@@ -993,27 +1054,27 @@ class _ToolSelector extends StatelessWidget {
         ),
         segments: [
           if (c.editable)
-            const ButtonSegment(
+            ButtonSegment(
               value: CadTool.select,
-              icon: Icon(Icons.near_me_outlined, size: 18),
-              tooltip: 'Select',
+              icon: const Icon(Icons.near_me_outlined, size: 18),
+              tooltip: l.toolSelect,
             ),
-          const ButtonSegment(
+          ButtonSegment(
             value: CadTool.pan,
-            icon: Icon(Icons.pan_tool_outlined, size: 18),
-            tooltip: 'Pan',
+            icon: const Icon(Icons.pan_tool_outlined, size: 18),
+            tooltip: l.toolPan,
           ),
           // Pinch does this on phones, and the bar has no room for it.
           if (!compact)
-            const ButtonSegment(
+            ButtonSegment(
               value: CadTool.zoomWindow,
-              icon: Icon(Icons.crop_free, size: 18),
-              tooltip: 'Zoom to box (Z)',
+              icon: const Icon(Icons.crop_free, size: 18),
+              tooltip: l.toolZoomWindow,
             ),
-          const ButtonSegment(
+          ButtonSegment(
             value: CadTool.measure,
-            icon: Icon(Icons.straighten, size: 18),
-            tooltip: 'Measure (DI)',
+            icon: const Icon(Icons.straighten, size: 18),
+            tooltip: l.toolMeasure,
           ),
         ],
         selected: {c.tool},
@@ -1031,6 +1092,7 @@ class _DisplayMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
+    final l = appL10n(context);
     return ListenableBuilder(
       listenable: c,
       builder: (context, _) => MenuAnchor(
@@ -1040,16 +1102,16 @@ class _DisplayMenu extends StatelessWidget {
             onChanged: c.displayList.unitsPerMm == null
                 ? null
                 : (v) => c.showLineweights = v ?? true,
-            child: const Text('Show lineweights'),
+            child: Text(l.showLineweights),
           ),
           CheckboxMenuButton(
             value: c.darkBackground,
             onChanged: (v) => c.darkBackground = v ?? true,
-            child: const Text('Dark background'),
+            child: Text(l.darkBackground),
           ),
         ],
         builder: (context, menu, _) => IconButton(
-          tooltip: 'Display',
+          tooltip: l.displayMenu,
           icon: const Icon(Icons.tune),
           onPressed: () => menu.isOpen ? menu.close() : menu.open(),
         ),
@@ -1068,8 +1130,8 @@ class _InfoButton extends StatelessWidget {
     final n = problemCount(controller.drawing);
     return IconButton(
       tooltip: n == 0
-          ? 'Drawing info'
-          : 'Drawing info ($n reader ${n == 1 ? 'message' : 'messages'})',
+          ? appL10n(context).drawingInfo
+          : appL10n(context).drawingInfoMessages(n),
       onPressed: onPressed,
       icon: Badge(
         isLabelVisible: n > 0,
@@ -1088,6 +1150,7 @@ class _CompactToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
+    final l = appL10n(context);
     return BottomAppBar(
       height: 64,
       padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1102,17 +1165,17 @@ class _CompactToolbar extends StatelessWidget {
           _ToolSelector(controller: c, compact: true),
           if (c.editable)
             IconButton(
-              tooltip: 'Draw and modify',
+              tooltip: l.drawAndModify,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => showCommandSheet(context, c),
             ),
           IconButton(
-            tooltip: 'Zoom extents',
+            tooltip: l.zoomExtents,
             icon: const Icon(Icons.fit_screen),
             onPressed: c.zoomExtents,
           ),
           IconButton(
-            tooltip: 'Layers',
+            tooltip: l.layersTab,
             icon: const Icon(Icons.layers_outlined),
             onPressed: () => Scaffold.of(context).openEndDrawer(),
           ),
@@ -1139,25 +1202,27 @@ class _ToolHint extends StatelessWidget {
       TargetPlatform.iOS,
       TargetPlatform.android,
     }.contains(defaultTargetPlatform);
-    final verb = touch ? 'Tap' : 'Click';
+    final l = appL10n(context);
     return ListenableBuilder(
       listenable: c,
       builder: (context, _) {
         final m = c.measurement;
         final cmd = c.command;
         if (showCommand && cmd != null) {
-          return _CommandPill(controller: c, verb: verb);
+          return _CommandPill(controller: c);
         }
         final String? text = switch (c.tool) {
           CadTool.pan || CadTool.select => null,
-          CadTool.zoomWindow => 'Drag a box to zoom to it',
+          CadTool.zoomWindow => l.hintDragZoomBox,
           CadTool.measure when m != null =>
-            '${c.formatLength(m.distance)}   '
-                'Δx ${c.formatLength(m.dx)}   Δy ${c.formatLength(m.dy)}   '
-                '${m.angleDegrees.toStringAsFixed(1)}°',
+            '${c.formatMeasurement(m.distance)}   '
+                'Δx ${c.formatMeasurement(m.dx)}   '
+                'Δy ${c.formatMeasurement(m.dy)}   '
+                '${c.formatAngle(m.angleDegrees)}',
           CadTool.measure when c.measureFrom != null =>
-            '$verb the second point',
-          CadTool.measure => '$verb the first point · snaps to vertices',
+            touch ? l.hintMeasureSecondTap : l.hintMeasureSecondClick,
+          CadTool.measure =>
+            touch ? l.hintMeasureFirstTap : l.hintMeasureFirstClick,
         };
         if (text == null) return const SizedBox.shrink();
         return Center(
@@ -1166,7 +1231,7 @@ class _ToolHint extends StatelessWidget {
             color: theme.colorScheme.inverseSurface,
             borderRadius: BorderRadius.circular(20),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 4),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -1180,7 +1245,7 @@ class _ToolHint extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Done (Esc)',
+                    tooltip: l.doneEsc,
                     iconSize: 18,
                     visualDensity: VisualDensity.compact,
                     color: theme.colorScheme.onInverseSurface,
@@ -1206,6 +1271,7 @@ class _StatusBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final theme = Theme.of(context);
+    final l = appL10n(context);
     final style = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -1230,8 +1296,8 @@ class _StatusBar extends StatelessWidget {
                     Flexible(
                       child: Text(
                         '${units.isEmpty ? '' : '$units · '}'
-                        '${c.visibleLayerCount}/${c.layers.length} layers'
-                        '${c.selection.isEmpty ? '' : '  ·  ${c.selection.length} selected'}',
+                        '${l.statusLayers(c.visibleLayerCount, c.layers.length)}'
+                        '${c.selection.isEmpty ? '' : '  ·  ${l.statusSelected(c.selection.length)}'}',
                         style: style,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1253,41 +1319,44 @@ class _StatusBar extends StatelessWidget {
                         builder: (context, p, _) {
                           if (p == null) return const SizedBox.shrink();
                           final at = p.point;
+                          // Model coordinates read left to right in every
+                          // language.
                           return Text(
                             'X ${c.formatCoordinate(at.dx)}   '
                             'Y ${c.formatCoordinate(at.dy)}',
                             style: style,
+                            textDirection: TextDirection.ltr,
                           );
                         },
                       ),
                       const SizedBox(width: 12),
                       _Toggle(
-                        label: 'GRID',
-                        tooltip: 'Grid display (F7)',
+                        label: l.statusGrid,
+                        tooltip: l.statusGridTooltip,
                         on: c.gridOn,
                         onTap: c.toggleGrid,
                       ),
                       _Toggle(
-                        label: 'SNAP',
-                        tooltip: 'Snap to grid (F9)',
+                        label: l.statusSnap,
+                        tooltip: l.statusSnapTooltip,
                         on: c.gridSnapOn,
                         onTap: c.toggleGridSnap,
                       ),
                       _Toggle(
-                        label: 'POLAR',
-                        tooltip: 'Polar tracking, 45° (F10)',
+                        label: l.statusPolar,
+                        tooltip: l.statusPolarTooltip,
                         on: c.polarOn,
                         onTap: c.togglePolar,
                       ),
                       _Toggle(
-                        label: 'OSNAP',
-                        tooltip: 'Object snap (F3)',
+                        label: l.statusOsnap,
+                        tooltip: l.statusOsnapTooltip,
                         on: c.osnapOn,
                         onTap: c.toggleOsnap,
                       ),
                       _Toggle(
-                        label: 'ORTHO',
-                        tooltip: 'Ortho mode (F8)',
+                        label: l.statusOrtho,
+                        tooltip: l.statusOrthoTooltip,
                         on: c.orthoOn,
                         onTap: c.toggleOrtho,
                       ),
@@ -1349,16 +1418,15 @@ class _Toggle extends StatelessWidget {
 /// The running command on phones: prompt, options, a way to type a value,
 /// Enter and Cancel.
 class _CommandPill extends StatelessWidget {
-  const _CommandPill({required this.controller, required this.verb});
+  const _CommandPill({required this.controller});
   final CadViewController controller;
-  final String verb;
 
   Future<void> _typeValue(BuildContext context) async {
     final c = controller;
     final v = await promptText(
       context,
       title: c.command?.prompt ?? '',
-      hint: 'Value, x,y or @dx,dy',
+      hint: appL10n(context).valueHint,
     );
     if (v != null) c.commandInput(v);
   }
@@ -1369,13 +1437,15 @@ class _CommandPill extends StatelessWidget {
     final cmd = c.command!;
     final theme = Theme.of(context);
     final on = theme.colorScheme.onInverseSurface;
+    final l = appL10n(context);
+    final strings = cadL10n(context);
     return Center(
       child: Material(
         elevation: 2,
         color: theme.colorScheme.inverseSurface,
         borderRadius: BorderRadius.circular(20),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 4),
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 4,
@@ -1388,24 +1458,24 @@ class _CommandPill extends StatelessWidget {
                 TextButton(
                   style: TextButton.styleFrom(foregroundColor: on),
                   onPressed: () => c.commandInput(k),
-                  child: Text(k),
+                  child: Text(keywordLabel(k, strings)),
                 ),
               IconButton(
-                tooltip: 'Type a value',
+                tooltip: l.typeAValue,
                 iconSize: 18,
                 color: on,
                 icon: const Icon(Icons.keyboard_outlined),
                 onPressed: () => _typeValue(context),
               ),
               IconButton(
-                tooltip: 'Enter',
+                tooltip: l.enterKey,
                 iconSize: 18,
                 color: on,
                 icon: const Icon(Icons.keyboard_return),
                 onPressed: c.enter,
               ),
               IconButton(
-                tooltip: 'Cancel',
+                tooltip: l.cancel,
                 iconSize: 18,
                 color: on,
                 icon: const Icon(Icons.close),
@@ -1430,8 +1500,11 @@ class _SpaceTabs extends StatelessWidget {
     final spaces = c.spaces;
     if (spaces.length < 2) {
       return Padding(
-        padding: const EdgeInsets.only(right: 12),
-        child: Text('Model', style: Theme.of(context).textTheme.labelMedium),
+        padding: const EdgeInsetsDirectional.only(end: 12),
+        child: Text(
+          cadL10n(context).modelSpace,
+          style: Theme.of(context).textTheme.labelMedium,
+        ),
       );
     }
     final theme = Theme.of(context);
@@ -1442,7 +1515,7 @@ class _SpaceTabs extends StatelessWidget {
           children: [
             for (final s in spaces)
               Padding(
-                padding: const EdgeInsets.only(right: 2),
+                padding: const EdgeInsetsDirectional.only(end: 2),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(4),
                   onTap: () => c.space = s,
@@ -1458,7 +1531,7 @@ class _SpaceTabs extends StatelessWidget {
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      '$s',
+                      spaceLabel(s, cadL10n(context)),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: s == c.space
                             ? theme.colorScheme.onSecondaryContainer
@@ -1473,6 +1546,42 @@ class _SpaceTabs extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The File menu's Language submenu: the system default, then every
+/// shipped language by its own name. The choice persists and applies at
+/// once.
+class _LanguageMenu extends StatelessWidget {
+  const _LanguageMenu({required this.language});
+  final AppLanguage language;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = appL10n(context);
+    final locales = [...appSupportedLocales]
+      ..sort(
+        (a, b) =>
+            languageDisplayName(a)
+                .toLowerCase()
+                .compareTo(languageDisplayName(b).toLowerCase()),
+      );
+    Widget item(Locale? locale, String label) => MenuItemButton(
+      trailingIcon: language.locale == locale
+          ? const Icon(Icons.check, size: 18)
+          : null,
+      onPressed: () => language.locale = locale,
+      child: Text(label),
+    );
+    return SubmenuButton(
+      leadingIcon: const Icon(Icons.language, size: 18),
+      menuChildren: [
+        item(null, l.languageSystem),
+        const Divider(height: 1),
+        for (final locale in locales) item(locale, languageDisplayName(locale)),
+      ],
+      child: Text(l.language),
     );
   }
 }

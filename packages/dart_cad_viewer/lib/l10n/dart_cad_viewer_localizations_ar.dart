@@ -1,0 +1,661 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get create => 'إنشاء';
+
+  @override
+  String get clear => 'مسح';
+
+  @override
+  String get layersTitle => 'الطبقات';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => 'طبقة جديدة';
+
+  @override
+  String get layersShowAll => 'الكل';
+
+  @override
+  String get layersShowNone => 'لا شيء';
+
+  @override
+  String get layersFilterHint => 'تصفية الطبقات';
+
+  @override
+  String get noLayers => 'لا توجد طبقات';
+
+  @override
+  String get noLayersMatch => 'لا توجد طبقات مطابقة';
+
+  @override
+  String get layerNameLabel => 'الاسم';
+
+  @override
+  String get layerNameEmpty => 'أدخل اسمًا';
+
+  @override
+  String get layerNameTaken => 'توجد طبقة بهذا الاسم';
+
+  @override
+  String get currentLayerTooltip =>
+      'الطبقة الحالية: تُضاف الكائنات الجديدة إليها';
+
+  @override
+  String get lockedLayerTooltip => 'مقفلة: لا يمكن تحديدها';
+
+  @override
+  String get showOnlyThisLayer => 'إظهار هذه الطبقة فقط';
+
+  @override
+  String get makeLayerCurrent => 'جعلها حالية';
+
+  @override
+  String get lockLayer => 'قفل';
+
+  @override
+  String get unlockLayer => 'إلغاء القفل';
+
+  @override
+  String get layerColor => 'اللون';
+
+  @override
+  String get layerOptions => 'خيارات الطبقة';
+
+  @override
+  String get undoLayerColor => 'لون الطبقة';
+
+  @override
+  String get undoLockLayer => 'قفل الطبقة';
+
+  @override
+  String get undoUnlockLayer => 'إلغاء قفل الطبقة';
+
+  @override
+  String get colorByLayer => 'حسب الطبقة';
+
+  @override
+  String get colorByBlock => 'حسب الكتلة';
+
+  @override
+  String get colorRed => 'أحمر';
+
+  @override
+  String get colorYellow => 'أصفر';
+
+  @override
+  String get colorGreen => 'أخضر';
+
+  @override
+  String get colorCyan => 'سماوي';
+
+  @override
+  String get colorBlue => 'أزرق';
+
+  @override
+  String get colorMagenta => 'أرجواني';
+
+  @override
+  String get colorWhite => 'أبيض';
+
+  @override
+  String get colorGray => 'رمادي';
+
+  @override
+  String get colorLightGray => 'رمادي فاتح';
+
+  @override
+  String get linetypeContinuous => 'متصل';
+
+  @override
+  String get lineweightDefault => 'افتراضي';
+
+  @override
+  String get modelSpace => 'النموذج';
+
+  @override
+  String get formatUnknown => 'غير معروف';
+
+  @override
+  String get osnapEndpoint => 'نقطة النهاية';
+
+  @override
+  String get osnapMidpoint => 'نقطة المنتصف';
+
+  @override
+  String get osnapCenter => 'المركز';
+
+  @override
+  String get osnapQuadrant => 'الربع';
+
+  @override
+  String get osnapNode => 'العقدة';
+
+  @override
+  String get osnapInsertion => 'نقطة الإدراج';
+
+  @override
+  String get osnapIntersection => 'التقاطع';
+
+  @override
+  String get osnapPerpendicular => 'عمودي';
+
+  @override
+  String get osnapNearest => 'الأقرب';
+
+  @override
+  String polarReadout(String angle) {
+    return 'قطبي $angle°';
+  }
+
+  @override
+  String get entityLine => 'خط';
+
+  @override
+  String get entityPoint => 'نقطة';
+
+  @override
+  String get entityCircle => 'دائرة';
+
+  @override
+  String get entityArc => 'قوس';
+
+  @override
+  String get entityEllipse => 'قطع ناقص';
+
+  @override
+  String get entityPolyline => 'خط متعدد';
+
+  @override
+  String get entity3dPolyline => 'خط متعدد ثلاثي الأبعاد';
+
+  @override
+  String get entitySolid => 'مصمت';
+
+  @override
+  String get entity3dFace => 'وجه ثلاثي الأبعاد';
+
+  @override
+  String get entitySpline => 'منحنى Spline';
+
+  @override
+  String get entityText => 'نص';
+
+  @override
+  String get entityMText => 'نص متعدد الأسطر';
+
+  @override
+  String get entityDimension => 'بُعد';
+
+  @override
+  String get entityBlockReference => 'مرجع كتلة';
+
+  @override
+  String get entityViewport => 'إطار عرض';
+
+  @override
+  String get entityHatch => 'تهشير';
+
+  @override
+  String get commandLine => 'خط';
+
+  @override
+  String get commandPolyline => 'خط متعدد';
+
+  @override
+  String get commandCircle => 'دائرة';
+
+  @override
+  String get commandArc => 'قوس';
+
+  @override
+  String get commandRectangle => 'مستطيل';
+
+  @override
+  String get commandText => 'نص';
+
+  @override
+  String get commandPoint => 'نقطة';
+
+  @override
+  String get commandDimension => 'بُعد';
+
+  @override
+  String get commandHatch => 'تهشير';
+
+  @override
+  String get commandMove => 'نقل';
+
+  @override
+  String get commandCopy => 'نسخ';
+
+  @override
+  String get commandRotate => 'تدوير';
+
+  @override
+  String get commandScale => 'تحجيم';
+
+  @override
+  String get commandMirror => 'انعكاس';
+
+  @override
+  String get commandOffset => 'إزاحة';
+
+  @override
+  String get commandStretch => 'مط';
+
+  @override
+  String get commandTrim => 'قص';
+
+  @override
+  String get commandExtend => 'تمديد';
+
+  @override
+  String get commandFillet => 'تدوير الزاوية';
+
+  @override
+  String get commandArray => 'مصفوفة';
+
+  @override
+  String get commandJoin => 'ضم';
+
+  @override
+  String get commandExplode => 'تفجير';
+
+  @override
+  String get commandMatchProperties => 'مطابقة الخصائص';
+
+  @override
+  String get commandErase => 'مسح';
+
+  @override
+  String get helpLine => 'رسم قطع مستقيمة';
+
+  @override
+  String get helpPline => 'رسم خط متعدد';
+
+  @override
+  String get helpCircle => 'دائرة بالمركز ونصف القطر';
+
+  @override
+  String get helpArc => 'قوس يمر بثلاث نقاط';
+
+  @override
+  String get helpRectang => 'مستطيل بركنين';
+
+  @override
+  String get helpText => 'نص بسطر واحد';
+
+  @override
+  String get helpPoint => 'نقطة';
+
+  @override
+  String get helpDimlinear => 'بُعد أفقي أو رأسي';
+
+  @override
+  String get helpDimaligned => 'بُعد موازٍ لنقطتين';
+
+  @override
+  String get helpHatch => 'ملء الخطوط المتعددة المغلقة والدوائر';
+
+  @override
+  String get helpStretch => 'مط النقاط داخل نافذة التقاطع';
+
+  @override
+  String get helpMatchprop => 'نسخ الخصائص من كائن إلى كائنات أخرى';
+
+  @override
+  String get helpJoin => 'ضم الخطوط والأقواس والخطوط المتعددة المتصلة';
+
+  @override
+  String get helpMove => 'نقل الكائنات';
+
+  @override
+  String get helpCopy => 'نسخ الكائنات';
+
+  @override
+  String get helpRotate => 'تدوير الكائنات';
+
+  @override
+  String get helpScale => 'تحجيم الكائنات';
+
+  @override
+  String get helpMirror => 'عكس الكائنات';
+
+  @override
+  String get helpOffset => 'إزاحة الخطوط والدوائر والأقواس والخطوط المتعددة';
+
+  @override
+  String get helpTrim => 'قص الكائنات عند تقاطعاتها';
+
+  @override
+  String get helpExtend => 'تمديد الخطوط إلى أقرب حد';
+
+  @override
+  String get helpFillet => 'تدوير الزاوية بين خطين أو جعلها قائمة';
+
+  @override
+  String get helpExplode => 'تفكيك الكتل والخطوط المتعددة إلى أجزائها';
+
+  @override
+  String get helpArray => 'نسخ الكائنات في صفوف وأعمدة';
+
+  @override
+  String get helpArraypolar => 'نسخ الكائنات حول مركز';
+
+  @override
+  String get helpErase => 'مسح الكائنات';
+
+  @override
+  String get helpUndo => 'التراجع عن آخر تغيير';
+
+  @override
+  String get helpRedo => 'إعادة';
+
+  @override
+  String get helpZoom => 'تكبير إلى الحدود أو إلى نافذة';
+
+  @override
+  String get helpDist => 'قياس مسافة';
+
+  @override
+  String get promptFirstPoint => 'حدد النقطة الأولى';
+
+  @override
+  String get promptNextPoint => 'حدد النقطة التالية';
+
+  @override
+  String get promptStartPoint => 'حدد نقطة البداية';
+
+  @override
+  String get promptCenterPoint => 'حدد نقطة المركز';
+
+  @override
+  String get promptRadius => 'حدد نصف القطر (اكتب قيمة أو اختر نقطة)';
+
+  @override
+  String get promptArcStart => 'حدد نقطة بداية القوس';
+
+  @override
+  String get promptArcSecond => 'حدد النقطة الثانية للقوس';
+
+  @override
+  String get promptArcEnd => 'حدد نقطة نهاية القوس';
+
+  @override
+  String get promptFirstCorner => 'حدد الركن الأول';
+
+  @override
+  String get promptOtherCorner => 'حدد الركن الآخر (أو @العرض,الارتفاع)';
+
+  @override
+  String get promptPoint => 'حدد نقطة';
+
+  @override
+  String get promptTextStart => 'حدد نقطة بداية النص';
+
+  @override
+  String promptTextHeight(String height) {
+    return 'حدد الارتفاع <$height>';
+  }
+
+  @override
+  String get promptTextRotation => 'حدد زاوية دوران النص <0>';
+
+  @override
+  String get promptEnterText => 'أدخل النص';
+
+  @override
+  String get promptSelectObjects => 'حدد الكائنات';
+
+  @override
+  String get promptBasePoint => 'حدد نقطة الأساس';
+
+  @override
+  String get promptSecondPoint => 'حدد النقطة الثانية';
+
+  @override
+  String get promptSecondPointOrEnter => 'حدد النقطة الثانية (Enter للإنهاء)';
+
+  @override
+  String get promptRotationAngle => 'حدد زاوية الدوران';
+
+  @override
+  String get promptScaleFactor => 'حدد معامل التحجيم';
+
+  @override
+  String get promptMirrorFirst => 'حدد النقطة الأولى لخط الانعكاس';
+
+  @override
+  String get promptMirrorSecond => 'حدد النقطة الثانية لخط الانعكاس';
+
+  @override
+  String get promptEraseSource => 'مسح الكائنات المصدر؟ <لا>';
+
+  @override
+  String get promptOffsetDistance => 'حدد مسافة الإزاحة';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return 'حدد مسافة الإزاحة <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect => 'حدد الكائن المراد إزاحته (Enter للإنهاء)';
+
+  @override
+  String get promptOffsetSide => 'حدد نقطة في جهة الإزاحة';
+
+  @override
+  String get promptTrimSelect => 'حدد الكائن المراد قصه (Enter للإنهاء)';
+
+  @override
+  String get promptExtendSelect => 'حدد الكائن المراد تمديده (Enter للإنهاء)';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return 'حدد نصف قطر التدوير <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return 'حدد الخط الأول (نصف القطر $radius)';
+  }
+
+  @override
+  String get promptFilletSecond => 'حدد الخط الثاني';
+
+  @override
+  String get promptArrayRows => 'أدخل عدد الصفوف <1>';
+
+  @override
+  String get promptArrayColumns => 'أدخل عدد الأعمدة <4>';
+
+  @override
+  String get promptArrayRowGap => 'حدد المسافة بين الصفوف';
+
+  @override
+  String get promptArrayColumnGap => 'حدد المسافة بين الأعمدة';
+
+  @override
+  String get promptPolarCenter => 'حدد نقطة مركز المصفوفة';
+
+  @override
+  String get promptPolarCount => 'أدخل عدد العناصر <6>';
+
+  @override
+  String get promptPolarAngle => 'حدد زاوية التوزيع <360>';
+
+  @override
+  String get promptDimFirst => 'حدد أصل خط الامتداد الأول';
+
+  @override
+  String get promptDimSecond => 'حدد أصل خط الامتداد الثاني';
+
+  @override
+  String get promptDimLocation => 'حدد موضع خط البُعد';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return 'حدد حدودًا مغلقة، ثم Enter للتهشير ($pattern)';
+  }
+
+  @override
+  String get promptStretchFirst => 'حدد الركن الأول لنافذة التقاطع';
+
+  @override
+  String get promptStretchOpposite => 'حدد الركن المقابل';
+
+  @override
+  String get promptMatchSource => 'حدد الكائن المصدر';
+
+  @override
+  String get promptMatchDestination =>
+      'حدد الكائن أو الكائنات الهدف (Enter للإنهاء)';
+
+  @override
+  String get keywordClose => 'إغلاق';
+
+  @override
+  String get keywordUndo => 'تراجع';
+
+  @override
+  String get keywordYes => 'نعم';
+
+  @override
+  String get keywordNo => 'لا';
+
+  @override
+  String get keywordRadius => 'نصف القطر';
+
+  @override
+  String get keywordSolid => 'مصمت';
+
+  @override
+  String get keywordLines => 'خطوط';
+
+  @override
+  String get keywordCross => 'متقاطع';
+
+  @override
+  String get noteNoBoundary => 'لا يوجد حد في ذلك الاتجاه.';
+
+  @override
+  String get noteNoCuttingEdge => 'الكائن لا يتقاطع مع حافة قطع.';
+
+  @override
+  String get noteFilletLinesOnly => 'يعمل FILLET على الخطوط فقط.';
+
+  @override
+  String get noteFilletFailed =>
+      'الخطوط متوازية أو أقصر من أن تتسع لنصف القطر هذا.';
+
+  @override
+  String get noteNothingExplodes => 'لا شيء في التحديد قابل للتفجير.';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذّر تفجير $countString كائن.',
+      many: 'تعذّر تفجير $countString كائنًا.',
+      few: 'تعذّر تفجير $countString كائنات.',
+      two: 'تعذّر تفجير كائنين.',
+      one: 'تعذّر تفجير كائن واحد.',
+      zero: 'لا توجد كائنات تعذّر تفجيرها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed =>
+      'حدد خطوطًا متعددة مغلقة أو دوائر لتهشيرها.';
+
+  @override
+  String get noteNothingJoins => 'لا شيء في التحديد متصل طرفًا بطرف.';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ضُمّ $countString كائن في خط متعدد.',
+      many: 'ضُمّ $countString كائنًا في خط متعدد.',
+      few: 'ضُمّت $countString كائنات في خط متعدد.',
+      two: 'ضُمّ كائنان في خط متعدد.',
+      one: 'ضُمّ كائن واحد في خط متعدد.',
+      zero: 'لم يُضمّ أي كائن.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return 'الأمر: $name';
+  }
+
+  @override
+  String get historyCancel => '*إلغاء*';
+
+  @override
+  String historyUndid(String label) {
+    return 'تم التراجع عن $label';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return 'أمر غير معروف \"$name\".';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return 'إدخال غير صالح \"$input\".';
+  }
+
+  @override
+  String get undoEdit => 'تحرير';
+
+  @override
+  String get undoAdd => 'إضافة';
+
+  @override
+  String get undoProperties => 'الخصائص';
+
+  @override
+  String get undoGripEdit => 'تحرير بالمقابض';
+}

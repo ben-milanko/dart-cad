@@ -1,0 +1,563 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Korean (`ko`).
+class AppLocalizationsKo extends AppLocalizations {
+  AppLocalizationsKo([String locale = 'ko']) : super(locale);
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline => 'DWG, DXF, DGN 도면 보기 및 편집';
+
+  @override
+  String get openDrawing => '도면 열기';
+
+  @override
+  String get newDrawing => '새 도면';
+
+  @override
+  String dropHint(String shortcut) {
+    return '또는 여기에 파일을 놓기 · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 및 V8';
+
+  @override
+  String get recentFiles => '최근 파일';
+
+  @override
+  String get clearRecent => '지우기';
+
+  @override
+  String get removeFromList => '목록에서 제거';
+
+  @override
+  String get cancel => '취소';
+
+  @override
+  String get ok => '확인';
+
+  @override
+  String get close => '닫기';
+
+  @override
+  String get discardTitle => '변경 내용을 취소하시겠습니까?';
+
+  @override
+  String discardBody(String name) {
+    return '$name에 저장하지 않은 변경 내용이 있습니다.';
+  }
+
+  @override
+  String get discardBodyUntitled => '이 도면에 저장하지 않은 변경 내용이 있습니다.';
+
+  @override
+  String get discard => '버리기';
+
+  @override
+  String get untitled => '제목 없음';
+
+  @override
+  String get drawing => '도면';
+
+  @override
+  String get dxfFileType => 'DXF 도면';
+
+  @override
+  String get drawingsFileType => '도면';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return '$name을(를) 저장할 수 없습니다: $error';
+  }
+
+  @override
+  String saved(String name) {
+    return '$name 저장됨';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return '파일 선택기를 열 수 없습니다: $error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return '$name을(를) 읽을 수 없습니다. 이동되었거나 삭제되었을 수 있습니다.';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '이 도면의 일부를 읽을 수 없습니다(오류 $countString개). 도면 정보를 확인하십시오.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name: $message';
+  }
+
+  @override
+  String get notADrawing => 'DWG, DXF 또는 DGN 파일이 아닙니다';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return '$name을(를) 읽을 수 없습니다: $error';
+  }
+
+  @override
+  String opening(String name) {
+    return '$name 여는 중…';
+  }
+
+  @override
+  String get dropToOpen => 'DWG, DXF 또는 DGN 파일을 놓아서 열기';
+
+  @override
+  String get info => '정보';
+
+  @override
+  String get dismiss => '닫기';
+
+  @override
+  String repeatCommand(String command) {
+    return '$command 반복';
+  }
+
+  @override
+  String get undo => '명령 취소';
+
+  @override
+  String undoNamed(String label) {
+    return '명령 취소: $label';
+  }
+
+  @override
+  String get redo => '명령 복구';
+
+  @override
+  String redoNamed(String label) {
+    return '명령 복구: $label';
+  }
+
+  @override
+  String get deselectAll => '모두 선택 해제';
+
+  @override
+  String get selectAll => '모두 선택';
+
+  @override
+  String get undoPaste => '붙여넣기';
+
+  @override
+  String get propertiesTab => '특성';
+
+  @override
+  String get layersTab => '도면층';
+
+  @override
+  String get closeDrawing => '도면 닫기';
+
+  @override
+  String get zoomOut => '축소 (−)';
+
+  @override
+  String get zoomIn => '확대 (+)';
+
+  @override
+  String get zoomExtentsHome => '범위 줌 (Home)';
+
+  @override
+  String get zoomExtents => '범위 줌';
+
+  @override
+  String get propertiesAndLayers => '특성 및 도면층';
+
+  @override
+  String get fileMenu => '파일';
+
+  @override
+  String get openFile => '열기…';
+
+  @override
+  String get save => '저장';
+
+  @override
+  String get saveAsDxf => 'DXF로 저장…';
+
+  @override
+  String get language => '언어';
+
+  @override
+  String get languageSystem => '시스템 기본값';
+
+  @override
+  String get toolSelect => '선택';
+
+  @override
+  String get toolPan => '초점이동';
+
+  @override
+  String get toolZoomWindow => '윈도우 줌 (Z)';
+
+  @override
+  String get toolMeasure => '측정 (DI)';
+
+  @override
+  String get showLineweights => '선가중치 표시';
+
+  @override
+  String get darkBackground => '어두운 배경';
+
+  @override
+  String get displayMenu => '표시';
+
+  @override
+  String get drawingInfo => '도면 정보';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '도면 정보 (판독 메시지 $countString개)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => '그리기 및 수정';
+
+  @override
+  String get paletteDraw => '그리기';
+
+  @override
+  String get paletteModify => '수정';
+
+  @override
+  String get hintDragZoomBox => '상자를 끌어서 해당 영역으로 줌';
+
+  @override
+  String get hintMeasureFirstClick => '첫 번째 점 클릭 · 정점에 스냅';
+
+  @override
+  String get hintMeasureFirstTap => '첫 번째 점 탭 · 정점에 스냅';
+
+  @override
+  String get hintMeasureSecondClick => '두 번째 점 클릭';
+
+  @override
+  String get hintMeasureSecondTap => '두 번째 점 탭';
+
+  @override
+  String get doneEsc => '완료 (Esc)';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '도면층 $visibleString/$totalString',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString개 선택됨';
+  }
+
+  @override
+  String get statusGrid => '그리드';
+
+  @override
+  String get statusSnap => '스냅';
+
+  @override
+  String get statusPolar => '극좌표';
+
+  @override
+  String get statusOsnap => '객체 스냅';
+
+  @override
+  String get statusOrtho => '직교';
+
+  @override
+  String get statusGridTooltip => '그리드 표시 (F7)';
+
+  @override
+  String get statusSnapTooltip => '그리드에 스냅 (F9)';
+
+  @override
+  String get statusPolarTooltip => '극좌표 추적, 45° (F10)';
+
+  @override
+  String get statusOsnapTooltip => '객체 스냅 (F3)';
+
+  @override
+  String get statusOrthoTooltip => '직교 모드 (F8)';
+
+  @override
+  String get typeACommand => '명령 입력';
+
+  @override
+  String get typeAValue => '값 입력';
+
+  @override
+  String get valueHint => '값, x,y 또는 @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => '형식';
+
+  @override
+  String get infoVersion => '버전';
+
+  @override
+  String get infoUnits => '단위';
+
+  @override
+  String get infoModelEntities => '모형 객체';
+
+  @override
+  String get infoLayers => '도면층';
+
+  @override
+  String get infoBlocks => '블록';
+
+  @override
+  String get infoLayouts => '배치';
+
+  @override
+  String get infoNone => '없음';
+
+  @override
+  String get unitsNotSet => '설정 안 됨';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': '인치',
+      'feet': '피트',
+      'miles': '마일',
+      'millimeters': '밀리미터',
+      'centimeters': '센티미터',
+      'meters': '미터',
+      'kilometers': '킬로미터',
+      'other': '단위 없음',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => '문제 없이 읽었습니다.';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '판독 메시지 ($countString)';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…외 $countString개';
+  }
+
+  @override
+  String get noSelection => '선택 없음';
+
+  @override
+  String get currentLayer => '현재 도면층';
+
+  @override
+  String get selectionHelp =>
+      '객체를 선택하면 특성을 보고 변경할 수 있습니다. 클릭하여 선택하고, 왼쪽에서 오른쪽으로 끌면 윈도우 선택, 오른쪽에서 왼쪽으로 끌면 걸치기 선택입니다.';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type ($countString)';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '모두 ($countString)';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => '일반';
+
+  @override
+  String get sectionGeometry => '형상';
+
+  @override
+  String get propLayer => '도면층';
+
+  @override
+  String get propColor => '색상';
+
+  @override
+  String get propLinetype => '선종류';
+
+  @override
+  String get propLineweight => '선가중치';
+
+  @override
+  String get varies => '*다양함*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value mm';
+  }
+
+  @override
+  String get propStartX => '시작 X';
+
+  @override
+  String get propStartY => '시작 Y';
+
+  @override
+  String get propEndX => '끝 X';
+
+  @override
+  String get propEndY => '끝 Y';
+
+  @override
+  String get propLength => '길이';
+
+  @override
+  String get propAngle => '각도';
+
+  @override
+  String get propCenterX => '중심 X';
+
+  @override
+  String get propCenterY => '중심 Y';
+
+  @override
+  String get propRadius => '반지름';
+
+  @override
+  String get propDiameter => '지름';
+
+  @override
+  String get propCircumference => '원주';
+
+  @override
+  String get propArea => '면적';
+
+  @override
+  String get propStartAngle => '시작 각도';
+
+  @override
+  String get propEndAngle => '끝 각도';
+
+  @override
+  String get propArcLength => '호 길이';
+
+  @override
+  String get propVertices => '정점';
+
+  @override
+  String get propClosed => '닫힘';
+
+  @override
+  String get propGlobalWidth => '전역 폭';
+
+  @override
+  String get propContents => '내용';
+
+  @override
+  String get propHeight => '높이';
+
+  @override
+  String get propRotation => '회전';
+
+  @override
+  String get propPosition => '위치';
+
+  @override
+  String get propStyle => '스타일';
+
+  @override
+  String get propName => '이름';
+
+  @override
+  String get propScale => '축척';
+
+  @override
+  String get propAttribute => '속성';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => '범위 최소';
+
+  @override
+  String get propExtentsMax => '범위 최대';
+
+  @override
+  String get editText => '문자 편집';
+}

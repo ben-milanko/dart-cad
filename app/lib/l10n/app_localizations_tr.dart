@@ -1,0 +1,570 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class AppLocalizationsTr extends AppLocalizations {
+  AppLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline =>
+      'DWG, DXF ve DGN çizimlerini görüntüleyin ve düzenleyin';
+
+  @override
+  String get openDrawing => 'Çizim aç';
+
+  @override
+  String get newDrawing => 'Yeni çizim';
+
+  @override
+  String dropHint(String shortcut) {
+    return 'veya bir dosyayı buraya bırakın · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 ve V8';
+
+  @override
+  String get recentFiles => 'Son kullanılanlar';
+
+  @override
+  String get clearRecent => 'Temizle';
+
+  @override
+  String get removeFromList => 'Listeden kaldır';
+
+  @override
+  String get cancel => 'İptal';
+
+  @override
+  String get ok => 'Tamam';
+
+  @override
+  String get close => 'Kapat';
+
+  @override
+  String get discardTitle => 'Değişiklikler atılsın mı?';
+
+  @override
+  String discardBody(String name) {
+    return '$name dosyasında kaydedilmemiş değişiklikler var.';
+  }
+
+  @override
+  String get discardBodyUntitled =>
+      'Bu çizimde kaydedilmemiş değişiklikler var.';
+
+  @override
+  String get discard => 'At';
+
+  @override
+  String get untitled => 'Adsız';
+
+  @override
+  String get drawing => 'Çizim';
+
+  @override
+  String get dxfFileType => 'DXF çizimi';
+
+  @override
+  String get drawingsFileType => 'Çizimler';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return '$name kaydedilemedi: $error';
+  }
+
+  @override
+  String saved(String name) {
+    return '$name kaydedildi';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return 'Dosya seçici açılamadı: $error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return '$name okunamadı. Taşınmış veya silinmiş olabilir.';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bu çizimin bazı bölümleri okunamadı ($countString hata). Çizim bilgilerine bakın.',
+      one: 'Bu çizimin bazı bölümleri okunamadı (1 hata). Çizim bilgilerine bakın.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name: $message';
+  }
+
+  @override
+  String get notADrawing => 'DWG, DXF veya DGN dosyası değil';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return '$name okunamadı: $error';
+  }
+
+  @override
+  String opening(String name) {
+    return '$name açılıyor…';
+  }
+
+  @override
+  String get dropToOpen => 'Açmak için bir DWG, DXF veya DGN dosyası bırakın';
+
+  @override
+  String get info => 'Bilgi';
+
+  @override
+  String get dismiss => 'Kapat';
+
+  @override
+  String repeatCommand(String command) {
+    return '$command komutunu yinele';
+  }
+
+  @override
+  String get undo => 'Geri al';
+
+  @override
+  String undoNamed(String label) {
+    return 'Geri al: $label';
+  }
+
+  @override
+  String get redo => 'Yinele';
+
+  @override
+  String redoNamed(String label) {
+    return 'Yinele: $label';
+  }
+
+  @override
+  String get deselectAll => 'Tüm seçimi kaldır';
+
+  @override
+  String get selectAll => 'Tümünü seç';
+
+  @override
+  String get undoPaste => 'Yapıştır';
+
+  @override
+  String get propertiesTab => 'Özellikler';
+
+  @override
+  String get layersTab => 'Katmanlar';
+
+  @override
+  String get closeDrawing => 'Çizimi kapat';
+
+  @override
+  String get zoomOut => 'Uzaklaştır (−)';
+
+  @override
+  String get zoomIn => 'Yakınlaştır (+)';
+
+  @override
+  String get zoomExtentsHome => 'Kapsama yakınlaştır (Home)';
+
+  @override
+  String get zoomExtents => 'Kapsama yakınlaştır';
+
+  @override
+  String get propertiesAndLayers => 'Özellikler ve katmanlar';
+
+  @override
+  String get fileMenu => 'Dosya';
+
+  @override
+  String get openFile => 'Aç…';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get saveAsDxf => 'DXF olarak kaydet…';
+
+  @override
+  String get language => 'Dil';
+
+  @override
+  String get languageSystem => 'Sistem varsayılanı';
+
+  @override
+  String get toolSelect => 'Seç';
+
+  @override
+  String get toolPan => 'Kaydır';
+
+  @override
+  String get toolZoomWindow => 'Pencereye yakınlaştır (Z)';
+
+  @override
+  String get toolMeasure => 'Ölç (DI)';
+
+  @override
+  String get showLineweights => 'Çizgi kalınlıklarını göster';
+
+  @override
+  String get darkBackground => 'Koyu arka plan';
+
+  @override
+  String get displayMenu => 'Görünüm';
+
+  @override
+  String get drawingInfo => 'Çizim bilgileri';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Çizim bilgileri ($countString okuyucu iletisi)',
+      one: 'Çizim bilgileri (1 okuyucu iletisi)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => 'Çiz ve değiştir';
+
+  @override
+  String get paletteDraw => 'Çiz';
+
+  @override
+  String get paletteModify => 'Değiştir';
+
+  @override
+  String get hintDragZoomBox => 'Yakınlaştırmak için bir kutu sürükleyin';
+
+  @override
+  String get hintMeasureFirstClick =>
+      'İlk noktaya tıklayın · köşelere kenetlenir';
+
+  @override
+  String get hintMeasureFirstTap => 'İlk noktaya dokunun · köşelere kenetlenir';
+
+  @override
+  String get hintMeasureSecondClick => 'İkinci noktaya tıklayın';
+
+  @override
+  String get hintMeasureSecondTap => 'İkinci noktaya dokunun';
+
+  @override
+  String get doneEsc => 'Bitti (Esc)';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$visibleString/$totalString katman',
+      one: '$visibleString/1 katman',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString seçili';
+  }
+
+  @override
+  String get statusGrid => 'IZGARA';
+
+  @override
+  String get statusSnap => 'KENET';
+
+  @override
+  String get statusPolar => 'KUTUPSAL';
+
+  @override
+  String get statusOsnap => 'NKENET';
+
+  @override
+  String get statusOrtho => 'ORTO';
+
+  @override
+  String get statusGridTooltip => 'Izgara gösterimi (F7)';
+
+  @override
+  String get statusSnapTooltip => 'Izgaraya kenetle (F9)';
+
+  @override
+  String get statusPolarTooltip => 'Kutupsal izleme, 45° (F10)';
+
+  @override
+  String get statusOsnapTooltip => 'Nesne kenetleme (F3)';
+
+  @override
+  String get statusOrthoTooltip => 'Orto modu (F8)';
+
+  @override
+  String get typeACommand => 'Bir komut yazın';
+
+  @override
+  String get typeAValue => 'Bir değer yazın';
+
+  @override
+  String get valueHint => 'Değer, x,y veya @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => 'Biçim';
+
+  @override
+  String get infoVersion => 'Sürüm';
+
+  @override
+  String get infoUnits => 'Birimler';
+
+  @override
+  String get infoModelEntities => 'Model nesneleri';
+
+  @override
+  String get infoLayers => 'Katmanlar';
+
+  @override
+  String get infoBlocks => 'Bloklar';
+
+  @override
+  String get infoLayouts => 'Yerleşimler';
+
+  @override
+  String get infoNone => 'Yok';
+
+  @override
+  String get unitsNotSet => 'Ayarlanmamış';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': 'İnç',
+      'feet': 'Fit',
+      'miles': 'Mil',
+      'millimeters': 'Milimetre',
+      'centimeters': 'Santimetre',
+      'meters': 'Metre',
+      'kilometers': 'Kilometre',
+      'other': 'Birimsiz',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => 'Sorunsuz okundu.';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Okuyucu iletileri ($countString)';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…ve $countString tane daha';
+  }
+
+  @override
+  String get noSelection => 'Seçim yok';
+
+  @override
+  String get currentLayer => 'Geçerli katman';
+
+  @override
+  String get selectionHelp =>
+      'Özelliklerini görmek ve değiştirmek için nesneleri seçin. Seçmek için tıklayın; pencere seçimi için soldan sağa, kesişen seçim için sağdan sola sürükleyin.';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type ($countString)';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Tümü ($countString)';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => 'Genel';
+
+  @override
+  String get sectionGeometry => 'Geometri';
+
+  @override
+  String get propLayer => 'Katman';
+
+  @override
+  String get propColor => 'Renk';
+
+  @override
+  String get propLinetype => 'Çizgi tipi';
+
+  @override
+  String get propLineweight => 'Çizgi kalınlığı';
+
+  @override
+  String get varies => '*DEĞİŞKEN*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value mm';
+  }
+
+  @override
+  String get propStartX => 'Başlangıç X';
+
+  @override
+  String get propStartY => 'Başlangıç Y';
+
+  @override
+  String get propEndX => 'Bitiş X';
+
+  @override
+  String get propEndY => 'Bitiş Y';
+
+  @override
+  String get propLength => 'Uzunluk';
+
+  @override
+  String get propAngle => 'Açı';
+
+  @override
+  String get propCenterX => 'Merkez X';
+
+  @override
+  String get propCenterY => 'Merkez Y';
+
+  @override
+  String get propRadius => 'Yarıçap';
+
+  @override
+  String get propDiameter => 'Çap';
+
+  @override
+  String get propCircumference => 'Çevre';
+
+  @override
+  String get propArea => 'Alan';
+
+  @override
+  String get propStartAngle => 'Başlangıç açısı';
+
+  @override
+  String get propEndAngle => 'Bitiş açısı';
+
+  @override
+  String get propArcLength => 'Yay uzunluğu';
+
+  @override
+  String get propVertices => 'Köşeler';
+
+  @override
+  String get propClosed => 'Kapalı';
+
+  @override
+  String get propGlobalWidth => 'Genel genişlik';
+
+  @override
+  String get propContents => 'İçerik';
+
+  @override
+  String get propHeight => 'Yükseklik';
+
+  @override
+  String get propRotation => 'Döndürme';
+
+  @override
+  String get propPosition => 'Konum';
+
+  @override
+  String get propStyle => 'Stil';
+
+  @override
+  String get propName => 'Ad';
+
+  @override
+  String get propScale => 'Ölçek';
+
+  @override
+  String get propAttribute => 'Nitelik';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => 'Kapsam min.';
+
+  @override
+  String get propExtentsMax => 'Kapsam maks.';
+
+  @override
+  String get editText => 'Metni düzenle';
+}

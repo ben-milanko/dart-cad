@@ -1,0 +1,1115 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline => '查看和编辑 DWG、DXF 和 DGN 图形';
+
+  @override
+  String get openDrawing => '打开图形';
+
+  @override
+  String get newDrawing => '新建图形';
+
+  @override
+  String dropHint(String shortcut) {
+    return '或将文件拖放到此处 · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8';
+
+  @override
+  String get recentFiles => '最近使用';
+
+  @override
+  String get clearRecent => '清除';
+
+  @override
+  String get removeFromList => '从列表中删除';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get ok => '确定';
+
+  @override
+  String get close => '关闭';
+
+  @override
+  String get discardTitle => '放弃更改？';
+
+  @override
+  String discardBody(String name) {
+    return '$name 有尚未保存的更改。';
+  }
+
+  @override
+  String get discardBodyUntitled => '此图形有尚未保存的更改。';
+
+  @override
+  String get discard => '放弃';
+
+  @override
+  String get untitled => '未命名';
+
+  @override
+  String get drawing => '图形';
+
+  @override
+  String get dxfFileType => 'DXF 图形';
+
+  @override
+  String get drawingsFileType => '图形';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return '无法保存 $name：$error';
+  }
+
+  @override
+  String saved(String name) {
+    return '已保存 $name';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return '无法打开文件选择器：$error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return '无法读取 $name。该文件可能已被移动或删除。';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此图形的部分内容无法读取（$countString 个错误）。请查看图形信息。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name：$message';
+  }
+
+  @override
+  String get notADrawing => '不是 DWG、DXF 或 DGN 文件';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return '无法读取 $name：$error';
+  }
+
+  @override
+  String opening(String name) {
+    return '正在打开 $name…';
+  }
+
+  @override
+  String get dropToOpen => '拖放 DWG、DXF 或 DGN 文件以打开';
+
+  @override
+  String get info => '信息';
+
+  @override
+  String get dismiss => '关闭';
+
+  @override
+  String repeatCommand(String command) {
+    return '重复 $command';
+  }
+
+  @override
+  String get undo => '放弃';
+
+  @override
+  String undoNamed(String label) {
+    return '放弃 $label';
+  }
+
+  @override
+  String get redo => '重做';
+
+  @override
+  String redoNamed(String label) {
+    return '重做 $label';
+  }
+
+  @override
+  String get deselectAll => '全部取消选择';
+
+  @override
+  String get selectAll => '全部选择';
+
+  @override
+  String get undoPaste => '粘贴';
+
+  @override
+  String get propertiesTab => '特性';
+
+  @override
+  String get layersTab => '图层';
+
+  @override
+  String get closeDrawing => '关闭图形';
+
+  @override
+  String get zoomOut => '缩小（−）';
+
+  @override
+  String get zoomIn => '放大（+）';
+
+  @override
+  String get zoomExtentsHome => '范围缩放（Home）';
+
+  @override
+  String get zoomExtents => '范围缩放';
+
+  @override
+  String get propertiesAndLayers => '特性和图层';
+
+  @override
+  String get fileMenu => '文件';
+
+  @override
+  String get openFile => '打开…';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get saveAsDxf => '另存为 DXF…';
+
+  @override
+  String get language => '语言';
+
+  @override
+  String get languageSystem => '系统默认';
+
+  @override
+  String get toolSelect => '选择';
+
+  @override
+  String get toolPan => '平移';
+
+  @override
+  String get toolZoomWindow => '窗口缩放（Z）';
+
+  @override
+  String get toolMeasure => '测量（DI）';
+
+  @override
+  String get showLineweights => '显示线宽';
+
+  @override
+  String get darkBackground => '深色背景';
+
+  @override
+  String get displayMenu => '显示';
+
+  @override
+  String get drawingInfo => '图形信息';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '图形信息（$countString 条读取消息）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => '绘图和修改';
+
+  @override
+  String get paletteDraw => '绘图';
+
+  @override
+  String get paletteModify => '修改';
+
+  @override
+  String get hintDragZoomBox => '拖出一个框以缩放到该区域';
+
+  @override
+  String get hintMeasureFirstClick => '单击第一个点 · 捕捉到顶点';
+
+  @override
+  String get hintMeasureFirstTap => '点按第一个点 · 捕捉到顶点';
+
+  @override
+  String get hintMeasureSecondClick => '单击第二个点';
+
+  @override
+  String get hintMeasureSecondTap => '点按第二个点';
+
+  @override
+  String get doneEsc => '完成（Esc）';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$visibleString/$totalString 个图层',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '已选择 $countString 个';
+  }
+
+  @override
+  String get statusGrid => '栅格';
+
+  @override
+  String get statusSnap => '捕捉';
+
+  @override
+  String get statusPolar => '极轴';
+
+  @override
+  String get statusOsnap => '对象捕捉';
+
+  @override
+  String get statusOrtho => '正交';
+
+  @override
+  String get statusGridTooltip => '显示栅格（F7）';
+
+  @override
+  String get statusSnapTooltip => '捕捉到栅格（F9）';
+
+  @override
+  String get statusPolarTooltip => '极轴追踪，45°（F10）';
+
+  @override
+  String get statusOsnapTooltip => '对象捕捉（F3）';
+
+  @override
+  String get statusOrthoTooltip => '正交模式（F8）';
+
+  @override
+  String get typeACommand => '输入命令';
+
+  @override
+  String get typeAValue => '输入值';
+
+  @override
+  String get valueHint => '值、x,y 或 @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => '格式';
+
+  @override
+  String get infoVersion => '版本';
+
+  @override
+  String get infoUnits => '单位';
+
+  @override
+  String get infoModelEntities => '模型对象';
+
+  @override
+  String get infoLayers => '图层';
+
+  @override
+  String get infoBlocks => '块';
+
+  @override
+  String get infoLayouts => '布局';
+
+  @override
+  String get infoNone => '无';
+
+  @override
+  String get unitsNotSet => '未设置';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': '英寸',
+      'feet': '英尺',
+      'miles': '英里',
+      'millimeters': '毫米',
+      'centimeters': '厘米',
+      'meters': '米',
+      'kilometers': '千米',
+      'other': '无单位',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => '读取时未发现问题。';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '读取消息（$countString）';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…还有 $countString 条';
+  }
+
+  @override
+  String get noSelection => '未选择';
+
+  @override
+  String get currentLayer => '当前图层';
+
+  @override
+  String get selectionHelp => '选择对象以查看和更改其特性。单击以拾取，从左向右拖动为窗口选择，从右向左拖动为窗交选择。';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type（$countString）';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '全部（$countString）';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => '常规';
+
+  @override
+  String get sectionGeometry => '几何图形';
+
+  @override
+  String get propLayer => '图层';
+
+  @override
+  String get propColor => '颜色';
+
+  @override
+  String get propLinetype => '线型';
+
+  @override
+  String get propLineweight => '线宽';
+
+  @override
+  String get varies => '*多种*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value 毫米';
+  }
+
+  @override
+  String get propStartX => '起点 X';
+
+  @override
+  String get propStartY => '起点 Y';
+
+  @override
+  String get propEndX => '端点 X';
+
+  @override
+  String get propEndY => '端点 Y';
+
+  @override
+  String get propLength => '长度';
+
+  @override
+  String get propAngle => '角度';
+
+  @override
+  String get propCenterX => '圆心 X';
+
+  @override
+  String get propCenterY => '圆心 Y';
+
+  @override
+  String get propRadius => '半径';
+
+  @override
+  String get propDiameter => '直径';
+
+  @override
+  String get propCircumference => '周长';
+
+  @override
+  String get propArea => '面积';
+
+  @override
+  String get propStartAngle => '起点角度';
+
+  @override
+  String get propEndAngle => '端点角度';
+
+  @override
+  String get propArcLength => '弧长';
+
+  @override
+  String get propVertices => '顶点';
+
+  @override
+  String get propClosed => '闭合';
+
+  @override
+  String get propGlobalWidth => '全局宽度';
+
+  @override
+  String get propContents => '内容';
+
+  @override
+  String get propHeight => '高度';
+
+  @override
+  String get propRotation => '旋转';
+
+  @override
+  String get propPosition => '位置';
+
+  @override
+  String get propStyle => '样式';
+
+  @override
+  String get propName => '名称';
+
+  @override
+  String get propScale => '比例';
+
+  @override
+  String get propAttribute => '属性';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => '范围最小值';
+
+  @override
+  String get propExtentsMax => '范围最大值';
+
+  @override
+  String get editText => '编辑文字';
+}
+
+/// The translations for Chinese, using the Han script (`zh_Hant`).
+class AppLocalizationsZhHant extends AppLocalizationsZh {
+  AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline => '檢視和編輯 DWG、DXF 和 DGN 圖面';
+
+  @override
+  String get openDrawing => '開啟圖面';
+
+  @override
+  String get newDrawing => '新圖面';
+
+  @override
+  String dropHint(String shortcut) {
+    return '或將檔案拖放到這裡 · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8';
+
+  @override
+  String get recentFiles => '最近使用';
+
+  @override
+  String get clearRecent => '清除';
+
+  @override
+  String get removeFromList => '從清單中移除';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get ok => '確定';
+
+  @override
+  String get close => '關閉';
+
+  @override
+  String get discardTitle => '捨棄變更？';
+
+  @override
+  String discardBody(String name) {
+    return '$name 有尚未儲存的變更。';
+  }
+
+  @override
+  String get discardBodyUntitled => '此圖面有尚未儲存的變更。';
+
+  @override
+  String get discard => '捨棄';
+
+  @override
+  String get untitled => '未命名';
+
+  @override
+  String get drawing => '圖面';
+
+  @override
+  String get dxfFileType => 'DXF 圖面';
+
+  @override
+  String get drawingsFileType => '圖面';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return '無法儲存 $name：$error';
+  }
+
+  @override
+  String saved(String name) {
+    return '已儲存 $name';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return '無法開啟檔案選擇器：$error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return '無法讀取 $name。檔案可能已被移動或刪除。';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此圖面有部分內容無法讀取（$countString 個錯誤）。請參閱圖面資訊。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name：$message';
+  }
+
+  @override
+  String get notADrawing => '不是 DWG、DXF 或 DGN 檔案';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return '無法讀取 $name：$error';
+  }
+
+  @override
+  String opening(String name) {
+    return '正在開啟 $name…';
+  }
+
+  @override
+  String get dropToOpen => '拖放 DWG、DXF 或 DGN 檔案以開啟';
+
+  @override
+  String get info => '資訊';
+
+  @override
+  String get dismiss => '關閉';
+
+  @override
+  String repeatCommand(String command) {
+    return '重複 $command';
+  }
+
+  @override
+  String get undo => '復原';
+
+  @override
+  String undoNamed(String label) {
+    return '復原 $label';
+  }
+
+  @override
+  String get redo => '重做';
+
+  @override
+  String redoNamed(String label) {
+    return '重做 $label';
+  }
+
+  @override
+  String get deselectAll => '全部取消選取';
+
+  @override
+  String get selectAll => '全選';
+
+  @override
+  String get undoPaste => '貼上';
+
+  @override
+  String get propertiesTab => '性質';
+
+  @override
+  String get layersTab => '圖層';
+
+  @override
+  String get closeDrawing => '關閉圖面';
+
+  @override
+  String get zoomOut => '縮小（−）';
+
+  @override
+  String get zoomIn => '放大（+）';
+
+  @override
+  String get zoomExtentsHome => '實際範圍縮放（Home）';
+
+  @override
+  String get zoomExtents => '實際範圍縮放';
+
+  @override
+  String get propertiesAndLayers => '性質和圖層';
+
+  @override
+  String get fileMenu => '檔案';
+
+  @override
+  String get openFile => '開啟…';
+
+  @override
+  String get save => '儲存';
+
+  @override
+  String get saveAsDxf => '另存為 DXF…';
+
+  @override
+  String get language => '語言';
+
+  @override
+  String get languageSystem => '系統預設';
+
+  @override
+  String get toolSelect => '選取';
+
+  @override
+  String get toolPan => '平移';
+
+  @override
+  String get toolZoomWindow => '視窗縮放（Z）';
+
+  @override
+  String get toolMeasure => '量測（DI）';
+
+  @override
+  String get showLineweights => '顯示線粗';
+
+  @override
+  String get darkBackground => '深色背景';
+
+  @override
+  String get displayMenu => '顯示';
+
+  @override
+  String get drawingInfo => '圖面資訊';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '圖面資訊（$countString 則讀取訊息）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => '繪製和修改';
+
+  @override
+  String get paletteDraw => '繪製';
+
+  @override
+  String get paletteModify => '修改';
+
+  @override
+  String get hintDragZoomBox => '拖曳出方框以縮放至該處';
+
+  @override
+  String get hintMeasureFirstClick => '按一下第一點 · 鎖點至頂點';
+
+  @override
+  String get hintMeasureFirstTap => '點選第一點 · 鎖點至頂點';
+
+  @override
+  String get hintMeasureSecondClick => '按一下第二點';
+
+  @override
+  String get hintMeasureSecondTap => '點選第二點';
+
+  @override
+  String get doneEsc => '完成（Esc）';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$visibleString/$totalString 個圖層',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '已選取 $countString 個';
+  }
+
+  @override
+  String get statusGrid => '格線';
+
+  @override
+  String get statusSnap => '鎖點';
+
+  @override
+  String get statusPolar => '極座標';
+
+  @override
+  String get statusOsnap => '物件鎖點';
+
+  @override
+  String get statusOrtho => '正交';
+
+  @override
+  String get statusGridTooltip => '顯示格線（F7）';
+
+  @override
+  String get statusSnapTooltip => '鎖點至格線（F9）';
+
+  @override
+  String get statusPolarTooltip => '極座標追蹤，45°（F10）';
+
+  @override
+  String get statusOsnapTooltip => '物件鎖點（F3）';
+
+  @override
+  String get statusOrthoTooltip => '正交模式（F8）';
+
+  @override
+  String get typeACommand => '輸入指令';
+
+  @override
+  String get typeAValue => '輸入值';
+
+  @override
+  String get valueHint => '值、x,y 或 @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => '格式';
+
+  @override
+  String get infoVersion => '版本';
+
+  @override
+  String get infoUnits => '單位';
+
+  @override
+  String get infoModelEntities => '模型物件';
+
+  @override
+  String get infoLayers => '圖層';
+
+  @override
+  String get infoBlocks => '圖塊';
+
+  @override
+  String get infoLayouts => '配置';
+
+  @override
+  String get infoNone => '無';
+
+  @override
+  String get unitsNotSet => '未設定';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': '英吋',
+      'feet': '英呎',
+      'miles': '英哩',
+      'millimeters': '公釐',
+      'centimeters': '公分',
+      'meters': '公尺',
+      'kilometers': '公里',
+      'other': '無單位',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => '讀取時沒有問題。';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '讀取訊息（$countString）';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…還有 $countString 則';
+  }
+
+  @override
+  String get noSelection => '未選取';
+
+  @override
+  String get currentLayer => '目前圖層';
+
+  @override
+  String get selectionHelp => '選取物件以檢視和變更其性質。按一下即可點選，從左向右拖曳為視窗選取，從右向左拖曳為框選。';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type（$countString）';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '全部（$countString）';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => '一般';
+
+  @override
+  String get sectionGeometry => '幾何圖形';
+
+  @override
+  String get propLayer => '圖層';
+
+  @override
+  String get propColor => '顏色';
+
+  @override
+  String get propLinetype => '線型';
+
+  @override
+  String get propLineweight => '線粗';
+
+  @override
+  String get varies => '*多種*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value mm';
+  }
+
+  @override
+  String get propStartX => '起點 X';
+
+  @override
+  String get propStartY => '起點 Y';
+
+  @override
+  String get propEndX => '終點 X';
+
+  @override
+  String get propEndY => '終點 Y';
+
+  @override
+  String get propLength => '長度';
+
+  @override
+  String get propAngle => '角度';
+
+  @override
+  String get propCenterX => '中心點 X';
+
+  @override
+  String get propCenterY => '中心點 Y';
+
+  @override
+  String get propRadius => '半徑';
+
+  @override
+  String get propDiameter => '直徑';
+
+  @override
+  String get propCircumference => '圓周';
+
+  @override
+  String get propArea => '面積';
+
+  @override
+  String get propStartAngle => '起始角度';
+
+  @override
+  String get propEndAngle => '終止角度';
+
+  @override
+  String get propArcLength => '弧長';
+
+  @override
+  String get propVertices => '頂點';
+
+  @override
+  String get propClosed => '封閉';
+
+  @override
+  String get propGlobalWidth => '全域寬度';
+
+  @override
+  String get propContents => '內容';
+
+  @override
+  String get propHeight => '高度';
+
+  @override
+  String get propRotation => '旋轉';
+
+  @override
+  String get propPosition => '位置';
+
+  @override
+  String get propStyle => '型式';
+
+  @override
+  String get propName => '名稱';
+
+  @override
+  String get propScale => '比例';
+
+  @override
+  String get propAttribute => '屬性';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => '範圍最小值';
+
+  @override
+  String get propExtentsMax => '範圍最大值';
+
+  @override
+  String get editText => '編輯文字';
+}

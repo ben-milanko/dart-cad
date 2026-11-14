@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_l10n.dart';
+
 /// Asks for a line (or a few lines) of text; null when cancelled.
 ///
 /// The dialog owns its text controller, so nothing is disposed while the
@@ -67,11 +69,11 @@ class _TextPromptState extends State<_TextPrompt> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: Text(appL10n(context).cancel),
       ),
       FilledButton(
         onPressed: () => Navigator.pop(context, _text.text),
-        child: const Text('OK'),
+        child: Text(appL10n(context).ok),
       ),
     ],
   );

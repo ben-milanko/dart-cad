@@ -1,0 +1,564 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Vietnamese (`vi`).
+class AppLocalizationsVi extends AppLocalizations {
+  AppLocalizationsVi([String locale = 'vi']) : super(locale);
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline => 'Xem và chỉnh sửa bản vẽ DWG, DXF và DGN';
+
+  @override
+  String get openDrawing => 'Mở bản vẽ';
+
+  @override
+  String get newDrawing => 'Bản vẽ mới';
+
+  @override
+  String dropHint(String shortcut) {
+    return 'hoặc thả tệp vào đây · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 và V8';
+
+  @override
+  String get recentFiles => 'Gần đây';
+
+  @override
+  String get clearRecent => 'Xóa';
+
+  @override
+  String get removeFromList => 'Xóa khỏi danh sách';
+
+  @override
+  String get cancel => 'Hủy';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get close => 'Đóng';
+
+  @override
+  String get discardTitle => 'Bỏ các thay đổi?';
+
+  @override
+  String discardBody(String name) {
+    return '$name có thay đổi chưa được lưu.';
+  }
+
+  @override
+  String get discardBodyUntitled => 'Bản vẽ này có thay đổi chưa được lưu.';
+
+  @override
+  String get discard => 'Bỏ';
+
+  @override
+  String get untitled => 'Chưa đặt tên';
+
+  @override
+  String get drawing => 'Bản vẽ';
+
+  @override
+  String get dxfFileType => 'Bản vẽ DXF';
+
+  @override
+  String get drawingsFileType => 'Bản vẽ';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return 'Không thể lưu $name: $error';
+  }
+
+  @override
+  String saved(String name) {
+    return 'Đã lưu $name';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return 'Không thể mở trình chọn tệp: $error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return 'Không thể đọc $name. Tệp có thể đã bị di chuyển hoặc xóa.';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Không đọc được một phần bản vẽ này ($countString lỗi). Xem thông tin bản vẽ.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name: $message';
+  }
+
+  @override
+  String get notADrawing => 'Không phải tệp DWG, DXF hoặc DGN';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return 'Không thể đọc $name: $error';
+  }
+
+  @override
+  String opening(String name) {
+    return 'Đang mở $name…';
+  }
+
+  @override
+  String get dropToOpen => 'Thả tệp DWG, DXF hoặc DGN để mở';
+
+  @override
+  String get info => 'Thông tin';
+
+  @override
+  String get dismiss => 'Đóng';
+
+  @override
+  String repeatCommand(String command) {
+    return 'Lặp lại $command';
+  }
+
+  @override
+  String get undo => 'Hoàn tác';
+
+  @override
+  String undoNamed(String label) {
+    return 'Hoàn tác $label';
+  }
+
+  @override
+  String get redo => 'Làm lại';
+
+  @override
+  String redoNamed(String label) {
+    return 'Làm lại $label';
+  }
+
+  @override
+  String get deselectAll => 'Bỏ chọn tất cả';
+
+  @override
+  String get selectAll => 'Chọn tất cả';
+
+  @override
+  String get undoPaste => 'Dán';
+
+  @override
+  String get propertiesTab => 'Thuộc tính';
+
+  @override
+  String get layersTab => 'Lớp';
+
+  @override
+  String get closeDrawing => 'Đóng bản vẽ';
+
+  @override
+  String get zoomOut => 'Thu nhỏ (−)';
+
+  @override
+  String get zoomIn => 'Phóng to (+)';
+
+  @override
+  String get zoomExtentsHome => 'Thu phóng toàn bộ (Home)';
+
+  @override
+  String get zoomExtents => 'Thu phóng toàn bộ';
+
+  @override
+  String get propertiesAndLayers => 'Thuộc tính và lớp';
+
+  @override
+  String get fileMenu => 'Tệp';
+
+  @override
+  String get openFile => 'Mở…';
+
+  @override
+  String get save => 'Lưu';
+
+  @override
+  String get saveAsDxf => 'Lưu dưới dạng DXF…';
+
+  @override
+  String get language => 'Ngôn ngữ';
+
+  @override
+  String get languageSystem => 'Mặc định hệ thống';
+
+  @override
+  String get toolSelect => 'Chọn';
+
+  @override
+  String get toolPan => 'Di chuyển khung nhìn';
+
+  @override
+  String get toolZoomWindow => 'Thu phóng theo khung (Z)';
+
+  @override
+  String get toolMeasure => 'Đo (DI)';
+
+  @override
+  String get showLineweights => 'Hiện độ dày nét';
+
+  @override
+  String get darkBackground => 'Nền tối';
+
+  @override
+  String get displayMenu => 'Hiển thị';
+
+  @override
+  String get drawingInfo => 'Thông tin bản vẽ';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Thông tin bản vẽ ($countString thông báo từ trình đọc)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => 'Vẽ và hiệu chỉnh';
+
+  @override
+  String get paletteDraw => 'Vẽ';
+
+  @override
+  String get paletteModify => 'Hiệu chỉnh';
+
+  @override
+  String get hintDragZoomBox => 'Kéo một khung để phóng to vùng đó';
+
+  @override
+  String get hintMeasureFirstClick => 'Nhấp điểm đầu tiên · bắt vào đỉnh';
+
+  @override
+  String get hintMeasureFirstTap => 'Chạm điểm đầu tiên · bắt vào đỉnh';
+
+  @override
+  String get hintMeasureSecondClick => 'Nhấp điểm thứ hai';
+
+  @override
+  String get hintMeasureSecondTap => 'Chạm điểm thứ hai';
+
+  @override
+  String get doneEsc => 'Xong (Esc)';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$visibleString/$totalString lớp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Đã chọn $countString';
+  }
+
+  @override
+  String get statusGrid => 'GRID';
+
+  @override
+  String get statusSnap => 'SNAP';
+
+  @override
+  String get statusPolar => 'POLAR';
+
+  @override
+  String get statusOsnap => 'OSNAP';
+
+  @override
+  String get statusOrtho => 'ORTHO';
+
+  @override
+  String get statusGridTooltip => 'Hiển thị lưới (F7)';
+
+  @override
+  String get statusSnapTooltip => 'Bắt điểm lưới (F9)';
+
+  @override
+  String get statusPolarTooltip => 'Truy bắt cực, 45° (F10)';
+
+  @override
+  String get statusOsnapTooltip => 'Bắt điểm đối tượng (F3)';
+
+  @override
+  String get statusOrthoTooltip => 'Chế độ trực giao (F8)';
+
+  @override
+  String get typeACommand => 'Nhập lệnh';
+
+  @override
+  String get typeAValue => 'Nhập giá trị';
+
+  @override
+  String get valueHint => 'Giá trị, x,y hoặc @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => 'Định dạng';
+
+  @override
+  String get infoVersion => 'Phiên bản';
+
+  @override
+  String get infoUnits => 'Đơn vị';
+
+  @override
+  String get infoModelEntities => 'Đối tượng trong Model';
+
+  @override
+  String get infoLayers => 'Lớp';
+
+  @override
+  String get infoBlocks => 'Khối';
+
+  @override
+  String get infoLayouts => 'Layout';
+
+  @override
+  String get infoNone => 'Không có';
+
+  @override
+  String get unitsNotSet => 'Chưa đặt';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': 'Inch',
+      'feet': 'Feet',
+      'miles': 'Dặm',
+      'millimeters': 'Milimét',
+      'centimeters': 'Centimét',
+      'meters': 'Mét',
+      'kilometers': 'Kilômét',
+      'other': 'Không đơn vị',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => 'Đọc không có lỗi.';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Thông báo từ trình đọc ($countString)';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…và $countString thông báo khác';
+  }
+
+  @override
+  String get noSelection => 'Chưa chọn gì';
+
+  @override
+  String get currentLayer => 'Lớp hiện hành';
+
+  @override
+  String get selectionHelp =>
+      'Chọn đối tượng để xem và thay đổi thuộc tính. Nhấp để chọn, kéo từ trái sang phải để chọn bằng cửa sổ hoặc từ phải sang trái để chọn cắt.';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type ($countString)';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Tất cả ($countString)';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => 'Chung';
+
+  @override
+  String get sectionGeometry => 'Hình học';
+
+  @override
+  String get propLayer => 'Lớp';
+
+  @override
+  String get propColor => 'Màu';
+
+  @override
+  String get propLinetype => 'Kiểu đường';
+
+  @override
+  String get propLineweight => 'Độ dày nét';
+
+  @override
+  String get varies => '*KHÁC NHAU*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value mm';
+  }
+
+  @override
+  String get propStartX => 'X đầu';
+
+  @override
+  String get propStartY => 'Y đầu';
+
+  @override
+  String get propEndX => 'X cuối';
+
+  @override
+  String get propEndY => 'Y cuối';
+
+  @override
+  String get propLength => 'Chiều dài';
+
+  @override
+  String get propAngle => 'Góc';
+
+  @override
+  String get propCenterX => 'X tâm';
+
+  @override
+  String get propCenterY => 'Y tâm';
+
+  @override
+  String get propRadius => 'Bán kính';
+
+  @override
+  String get propDiameter => 'Đường kính';
+
+  @override
+  String get propCircumference => 'Chu vi';
+
+  @override
+  String get propArea => 'Diện tích';
+
+  @override
+  String get propStartAngle => 'Góc đầu';
+
+  @override
+  String get propEndAngle => 'Góc cuối';
+
+  @override
+  String get propArcLength => 'Chiều dài cung';
+
+  @override
+  String get propVertices => 'Số đỉnh';
+
+  @override
+  String get propClosed => 'Kín';
+
+  @override
+  String get propGlobalWidth => 'Độ rộng chung';
+
+  @override
+  String get propContents => 'Nội dung';
+
+  @override
+  String get propHeight => 'Chiều cao';
+
+  @override
+  String get propRotation => 'Góc xoay';
+
+  @override
+  String get propPosition => 'Vị trí';
+
+  @override
+  String get propStyle => 'Kiểu';
+
+  @override
+  String get propName => 'Tên';
+
+  @override
+  String get propScale => 'Tỷ lệ';
+
+  @override
+  String get propAttribute => 'Thuộc tính khối';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => 'Giới hạn nhỏ nhất';
+
+  @override
+  String get propExtentsMax => 'Giới hạn lớn nhất';
+
+  @override
+  String get editText => 'Sửa văn bản';
+}

@@ -1,0 +1,563 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Japanese (`ja`).
+class AppLocalizationsJa extends AppLocalizations {
+  AppLocalizationsJa([String locale = 'ja']) : super(locale);
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline => 'DWG、DXF、DGN 図面を表示・編集';
+
+  @override
+  String get openDrawing => '図面を開く';
+
+  @override
+  String get newDrawing => '新規図面';
+
+  @override
+  String dropHint(String shortcut) {
+    return 'またはここにファイルをドロップ · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 および V8';
+
+  @override
+  String get recentFiles => '最近使用したファイル';
+
+  @override
+  String get clearRecent => 'クリア';
+
+  @override
+  String get removeFromList => '一覧から削除';
+
+  @override
+  String get cancel => 'キャンセル';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get close => '閉じる';
+
+  @override
+  String get discardTitle => '変更を破棄しますか?';
+
+  @override
+  String discardBody(String name) {
+    return '$name には保存されていない変更があります。';
+  }
+
+  @override
+  String get discardBodyUntitled => 'この図面には保存されていない変更があります。';
+
+  @override
+  String get discard => '破棄';
+
+  @override
+  String get untitled => '無題';
+
+  @override
+  String get drawing => '図面';
+
+  @override
+  String get dxfFileType => 'DXF 図面';
+
+  @override
+  String get drawingsFileType => '図面';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return '$name を保存できませんでした: $error';
+  }
+
+  @override
+  String saved(String name) {
+    return '$name を保存しました';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return 'ファイル選択を開けませんでした: $error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return '$name を読み込めませんでした。移動または削除された可能性があります。';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この図面の一部を読み込めませんでした（エラー $countString 件）。図面情報を参照してください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name: $message';
+  }
+
+  @override
+  String get notADrawing => 'DWG、DXF、DGN ファイルではありません';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return '$name を読み込めませんでした: $error';
+  }
+
+  @override
+  String opening(String name) {
+    return '$name を開いています…';
+  }
+
+  @override
+  String get dropToOpen => 'DWG、DXF、DGN ファイルをドロップして開く';
+
+  @override
+  String get info => '情報';
+
+  @override
+  String get dismiss => '閉じる';
+
+  @override
+  String repeatCommand(String command) {
+    return '$command を繰り返す';
+  }
+
+  @override
+  String get undo => '元に戻す';
+
+  @override
+  String undoNamed(String label) {
+    return '元に戻す: $label';
+  }
+
+  @override
+  String get redo => 'やり直し';
+
+  @override
+  String redoNamed(String label) {
+    return 'やり直し: $label';
+  }
+
+  @override
+  String get deselectAll => 'すべて選択解除';
+
+  @override
+  String get selectAll => 'すべて選択';
+
+  @override
+  String get undoPaste => '貼り付け';
+
+  @override
+  String get propertiesTab => 'プロパティ';
+
+  @override
+  String get layersTab => '画層';
+
+  @override
+  String get closeDrawing => '図面を閉じる';
+
+  @override
+  String get zoomOut => '縮小（−）';
+
+  @override
+  String get zoomIn => '拡大（+）';
+
+  @override
+  String get zoomExtentsHome => 'オブジェクト範囲ズーム（Home）';
+
+  @override
+  String get zoomExtents => 'オブジェクト範囲ズーム';
+
+  @override
+  String get propertiesAndLayers => 'プロパティと画層';
+
+  @override
+  String get fileMenu => 'ファイル';
+
+  @override
+  String get openFile => '開く…';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get saveAsDxf => 'DXF として保存…';
+
+  @override
+  String get language => '言語';
+
+  @override
+  String get languageSystem => 'システムの既定';
+
+  @override
+  String get toolSelect => '選択';
+
+  @override
+  String get toolPan => '画面移動';
+
+  @override
+  String get toolZoomWindow => '窓ズーム（Z）';
+
+  @override
+  String get toolMeasure => '計測（DI）';
+
+  @override
+  String get showLineweights => '線の太さを表示';
+
+  @override
+  String get darkBackground => '暗い背景';
+
+  @override
+  String get displayMenu => '表示';
+
+  @override
+  String get drawingInfo => '図面情報';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '図面情報（読み込みメッセージ $countString 件）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => '作成と修正';
+
+  @override
+  String get paletteDraw => '作成';
+
+  @override
+  String get paletteModify => '修正';
+
+  @override
+  String get hintDragZoomBox => 'ドラッグした範囲にズーム';
+
+  @override
+  String get hintMeasureFirstClick => '1 点目をクリック · 頂点にスナップ';
+
+  @override
+  String get hintMeasureFirstTap => '1 点目をタップ · 頂点にスナップ';
+
+  @override
+  String get hintMeasureSecondClick => '2 点目をクリック';
+
+  @override
+  String get hintMeasureSecondTap => '2 点目をタップ';
+
+  @override
+  String get doneEsc => '完了（Esc）';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$visibleString/$totalString 画層',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString 個選択';
+  }
+
+  @override
+  String get statusGrid => 'グリッド';
+
+  @override
+  String get statusSnap => 'スナップ';
+
+  @override
+  String get statusPolar => '極トラッキング';
+
+  @override
+  String get statusOsnap => 'Oスナップ';
+
+  @override
+  String get statusOrtho => '直交';
+
+  @override
+  String get statusGridTooltip => 'グリッド表示（F7）';
+
+  @override
+  String get statusSnapTooltip => 'グリッドにスナップ（F9）';
+
+  @override
+  String get statusPolarTooltip => '極トラッキング、45°（F10）';
+
+  @override
+  String get statusOsnapTooltip => 'オブジェクト スナップ（F3）';
+
+  @override
+  String get statusOrthoTooltip => '直交モード（F8）';
+
+  @override
+  String get typeACommand => 'コマンドを入力';
+
+  @override
+  String get typeAValue => '値を入力';
+
+  @override
+  String get valueHint => '値、x,y または @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => '形式';
+
+  @override
+  String get infoVersion => 'バージョン';
+
+  @override
+  String get infoUnits => '単位';
+
+  @override
+  String get infoModelEntities => 'モデルのオブジェクト';
+
+  @override
+  String get infoLayers => '画層';
+
+  @override
+  String get infoBlocks => 'ブロック';
+
+  @override
+  String get infoLayouts => 'レイアウト';
+
+  @override
+  String get infoNone => 'なし';
+
+  @override
+  String get unitsNotSet => '未設定';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': 'インチ',
+      'feet': 'フィート',
+      'miles': 'マイル',
+      'millimeters': 'ミリメートル',
+      'centimeters': 'センチメートル',
+      'meters': 'メートル',
+      'kilometers': 'キロメートル',
+      'other': '単位なし',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => '問題なく読み込みました。';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '読み込みメッセージ（$countString）';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…ほか $countString 件';
+  }
+
+  @override
+  String get noSelection => '選択なし';
+
+  @override
+  String get currentLayer => '現在の画層';
+
+  @override
+  String get selectionHelp =>
+      'オブジェクトを選択すると、そのプロパティを表示・変更できます。クリックで選択、左から右へのドラッグで窓選択、右から左へのドラッグで交差選択になります。';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type（$countString）';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'すべて（$countString）';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => '一般';
+
+  @override
+  String get sectionGeometry => 'ジオメトリ';
+
+  @override
+  String get propLayer => '画層';
+
+  @override
+  String get propColor => '色';
+
+  @override
+  String get propLinetype => '線種';
+
+  @override
+  String get propLineweight => '線の太さ';
+
+  @override
+  String get varies => '*ばらばら*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value mm';
+  }
+
+  @override
+  String get propStartX => '始点 X';
+
+  @override
+  String get propStartY => '始点 Y';
+
+  @override
+  String get propEndX => '終点 X';
+
+  @override
+  String get propEndY => '終点 Y';
+
+  @override
+  String get propLength => '長さ';
+
+  @override
+  String get propAngle => '角度';
+
+  @override
+  String get propCenterX => '中心 X';
+
+  @override
+  String get propCenterY => '中心 Y';
+
+  @override
+  String get propRadius => '半径';
+
+  @override
+  String get propDiameter => '直径';
+
+  @override
+  String get propCircumference => '円周';
+
+  @override
+  String get propArea => '面積';
+
+  @override
+  String get propStartAngle => '開始角度';
+
+  @override
+  String get propEndAngle => '終了角度';
+
+  @override
+  String get propArcLength => '弧の長さ';
+
+  @override
+  String get propVertices => '頂点数';
+
+  @override
+  String get propClosed => '閉じる';
+
+  @override
+  String get propGlobalWidth => 'グローバル幅';
+
+  @override
+  String get propContents => '内容';
+
+  @override
+  String get propHeight => '高さ';
+
+  @override
+  String get propRotation => '回転';
+
+  @override
+  String get propPosition => '位置';
+
+  @override
+  String get propStyle => 'スタイル';
+
+  @override
+  String get propName => '名前';
+
+  @override
+  String get propScale => '尺度';
+
+  @override
+  String get propAttribute => '属性';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => '範囲の最小';
+
+  @override
+  String get propExtentsMax => '範囲の最大';
+
+  @override
+  String get editText => '文字を編集';
+}

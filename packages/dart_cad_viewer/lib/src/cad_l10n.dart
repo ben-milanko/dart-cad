@@ -1,0 +1,190 @@
+import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_model/cad_model.dart';
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/dart_cad_viewer_localizations.dart';
+import '../l10n/dart_cad_viewer_localizations_en.dart';
+import 'cad_view_controller.dart';
+
+/// The viewer's strings for [context], falling back to English when the
+/// host never registered [DartCadViewerLocalizations.delegate] - so the
+/// widgets work out of the box, and hosts opt into translations by adding
+/// the delegate to their app.
+DartCadViewerLocalizations cadL10n(BuildContext context) =>
+    Localizations.of<DartCadViewerLocalizations>(
+      context,
+      DartCadViewerLocalizations,
+    ) ??
+    cadEnglish;
+
+/// English strings, for code that runs without a [BuildContext] (a
+/// [CadViewController] before a [CadView] gives it the ambient locale).
+final DartCadViewerLocalizations cadEnglish = DartCadViewerLocalizationsEn();
+
+final _numberFormats = <(String, int), NumberFormat>{};
+
+/// [v] with exactly [digits] decimals, in [locale]'s digits and decimal
+/// separator, without grouping (for readouts; typed input stays ASCII).
+String formatDecimal(double v, int digits, String locale) {
+  final f = _numberFormats.putIfAbsent((locale, digits), () {
+    final f = NumberFormat('0', locale);
+    return f
+      ..minimumFractionDigits = digits
+      ..maximumFractionDigits = digits;
+  });
+  return f.format(v);
+}
+
+/// AutoCAD's label for an object snap mode.
+String osnapLabel(CadOsnapMode m, DartCadViewerLocalizations s) => switch (m) {
+  CadOsnapMode.endpoint => s.osnapEndpoint,
+  CadOsnapMode.midpoint => s.osnapMidpoint,
+  CadOsnapMode.center => s.osnapCenter,
+  CadOsnapMode.quadrant => s.osnapQuadrant,
+  CadOsnapMode.node => s.osnapNode,
+  CadOsnapMode.insertion => s.osnapInsertion,
+  CadOsnapMode.intersection => s.osnapIntersection,
+  CadOsnapMode.perpendicular => s.osnapPerpendicular,
+  CadOsnapMode.nearest => s.osnapNearest,
+};
+
+/// The object type of [e], as the Properties palette names it.
+String entityTypeLabel(CadEntity e, DartCadViewerLocalizations s) =>
+    switch (e) {
+      CadLine() => s.entityLine,
+      CadPoint() => s.entityPoint,
+      CadCircle() => s.entityCircle,
+      CadArc() => s.entityArc,
+      CadEllipse() => s.entityEllipse,
+      CadPolyline(:final is3d) => is3d ? s.entity3dPolyline : s.entityPolyline,
+      CadSolid() => s.entitySolid,
+      CadFace() => s.entity3dFace,
+      CadSpline() => s.entitySpline,
+      CadText() => s.entityText,
+      CadMText() => s.entityMText,
+      CadInsert(:final block) =>
+        block.startsWith('*D') || block.startsWith('*d')
+            ? s.entityDimension
+            : s.entityBlockReference,
+      CadViewport() => s.entityViewport,
+      CadHatch() => s.entityHatch,
+    };
+
+/// Display name of a draw or modify command (tool palette, Undo labels);
+/// the English [command] name for any other.
+String commandLabel(String command, DartCadViewerLocalizations s) =>
+    switch (command) {
+      'LINE' => s.commandLine,
+      'PLINE' => s.commandPolyline,
+      'CIRCLE' => s.commandCircle,
+      'ARC' => s.commandArc,
+      'RECTANG' => s.commandRectangle,
+      'TEXT' => s.commandText,
+      'POINT' => s.commandPoint,
+      'DIMLINEAR' || 'DIMALIGNED' => s.commandDimension,
+      'HATCH' => s.commandHatch,
+      'MOVE' => s.commandMove,
+      'COPY' => s.commandCopy,
+      'ROTATE' => s.commandRotate,
+      'SCALE' => s.commandScale,
+      'MIRROR' => s.commandMirror,
+      'OFFSET' => s.commandOffset,
+      'STRETCH' => s.commandStretch,
+      'TRIM' => s.commandTrim,
+      'EXTEND' => s.commandExtend,
+      'FILLET' => s.commandFillet,
+      'ARRAY' || 'ARRAYPOLAR' => s.commandArray,
+      'JOIN' => s.commandJoin,
+      'EXPLODE' => s.commandExplode,
+      'MATCHPROP' => s.commandMatchProperties,
+      'ERASE' => s.commandErase,
+      _ => command,
+    };
+
+/// One-line help for a command in [commandHelp]; the English text for
+/// any other.
+String commandDescription(String name, DartCadViewerLocalizations s) =>
+    switch (name) {
+      'LINE' => s.helpLine,
+      'PLINE' => s.helpPline,
+      'CIRCLE' => s.helpCircle,
+      'ARC' => s.helpArc,
+      'RECTANG' => s.helpRectang,
+      'TEXT' => s.helpText,
+      'POINT' => s.helpPoint,
+      'DIMLINEAR' => s.helpDimlinear,
+      'DIMALIGNED' => s.helpDimaligned,
+      'HATCH' => s.helpHatch,
+      'STRETCH' => s.helpStretch,
+      'MATCHPROP' => s.helpMatchprop,
+      'JOIN' => s.helpJoin,
+      'MOVE' => s.helpMove,
+      'COPY' => s.helpCopy,
+      'ROTATE' => s.helpRotate,
+      'SCALE' => s.helpScale,
+      'MIRROR' => s.helpMirror,
+      'OFFSET' => s.helpOffset,
+      'TRIM' => s.helpTrim,
+      'EXTEND' => s.helpExtend,
+      'FILLET' => s.helpFillet,
+      'EXPLODE' => s.helpExplode,
+      'ARRAY' => s.helpArray,
+      'ARRAYPOLAR' => s.helpArraypolar,
+      'ERASE' => s.helpErase,
+      'UNDO' => s.helpUndo,
+      'REDO' => s.helpRedo,
+      'ZOOM' => s.helpZoom,
+      'DIST' => s.helpDist,
+      _ => name,
+    };
+
+/// Display label of a command option. Options are named by their English
+/// keyword (whose first letter selects it); this is what the user reads.
+String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
+    switch (keyword) {
+      'Close' => s.keywordClose,
+      'Undo' => s.keywordUndo,
+      'Yes' => s.keywordYes,
+      'No' => s.keywordNo,
+      'Radius' => s.keywordRadius,
+      'Solid' => s.keywordSolid,
+      'Lines' => s.keywordLines,
+      'Cross' => s.keywordCross,
+      _ => keyword,
+    };
+
+/// Name of a hatch pattern.
+String hatchPatternLabel(CadHatchPattern p, DartCadViewerLocalizations s) =>
+    switch (p) {
+      CadHatchPattern.solid => s.keywordSolid,
+      CadHatchPattern.lines => s.keywordLines,
+      CadHatchPattern.cross => s.keywordCross,
+    };
+
+/// The tab label of a space: model space translated, layouts by name.
+String spaceLabel(CadSpace space, DartCadViewerLocalizations s) =>
+    switch (space) {
+      CadModelSpace() => s.modelSpace,
+      CadLayoutSpace(:final layout) => layout.name,
+    };
+
+/// AutoCAD's name for ByLayer, ByBlock and index colours 1 to 9; null for
+/// other colours.
+String? colorLabel(CadColor c, DartCadViewerLocalizations s) => switch (c) {
+  CadByLayer() => s.colorByLayer,
+  CadByBlock() => s.colorByBlock,
+  CadIndexColor(:final index) => switch (index) {
+    1 => s.colorRed,
+    2 => s.colorYellow,
+    3 => s.colorGreen,
+    4 => s.colorCyan,
+    5 => s.colorBlue,
+    6 => s.colorMagenta,
+    7 => s.colorWhite,
+    8 => s.colorGray,
+    9 => s.colorLightGray,
+    _ => null,
+  },
+  CadTrueColor() => null,
+};

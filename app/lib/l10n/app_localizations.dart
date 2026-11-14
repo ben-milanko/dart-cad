@@ -1,0 +1,1128 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_de.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_id.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_nl.dart';
+import 'app_localizations_pl.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_th.dart';
+import 'app_localizations_tr.dart';
+import 'app_localizations_uk.dart';
+import 'app_localizations_vi.dart';
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('de'),
+    Locale('en'),
+    Locale('en', 'AU'),
+    Locale('en', 'GB'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
+    Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+  ];
+
+  /// App name in the window title and app bar. Product name: keep as is unless your script needs it transliterated.
+  ///
+  /// In en, this message translates to:
+  /// **'DartCAD'**
+  String get appTitle;
+
+  /// Start screen subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View and edit DWG, DXF and DGN drawings'**
+  String get appTagline;
+
+  /// Start screen button.
+  ///
+  /// In en, this message translates to:
+  /// **'Open drawing'**
+  String get openDrawing;
+
+  /// Start screen button and File menu item; also the subtitle of an unsaved new drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'New drawing'**
+  String get newDrawing;
+
+  /// Start screen hint on desktop; shortcut is the open shortcut (⌘O or Ctrl+O).
+  ///
+  /// In en, this message translates to:
+  /// **'or drop a file here · {shortcut}'**
+  String dropHint(String shortcut);
+
+  /// Start screen hint on phones: the formats the app reads. Keep the format names.
+  ///
+  /// In en, this message translates to:
+  /// **'DWG R13–2018, DXF, DGN V7 and V8'**
+  String get supportedFormats;
+
+  /// Heading of the recent files list.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get recentFiles;
+
+  /// Button: clears the recent files list.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearRecent;
+
+  /// Tooltip: removes one recent file.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get removeFromList;
+
+  /// Dialog button.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Dialog button: accept the typed value.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// Dialog button.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// Title of the unsaved changes dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardTitle;
+
+  /// Body of the unsaved changes dialog; name is the file name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has changes that haven\'t been saved.'**
+  String discardBody(String name);
+
+  /// Body of the unsaved changes dialog for a drawing with no name.
+  ///
+  /// In en, this message translates to:
+  /// **'This drawing has changes that haven\'t been saved.'**
+  String get discardBodyUntitled;
+
+  /// Button: drop unsaved changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// Name of a new drawing before it is saved; also used for the suggested file name.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get untitled;
+
+  /// Fallback name of the open drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing'**
+  String get drawing;
+
+  /// File type label in the save dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'DXF drawing'**
+  String get dxfFileType;
+
+  /// File type label in the open dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawings'**
+  String get drawingsFileType;
+
+  /// Error banner; error is a system message.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save {name}: {error}'**
+  String couldNotSave(String name, String error);
+
+  /// Snack bar after saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}'**
+  String saved(String name);
+
+  /// Error banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the file picker: {error}'**
+  String couldNotOpenPicker(String error);
+
+  /// Error banner when a recent file is gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read {name}. It may have been moved or deleted.'**
+  String couldNotReadMoved(String name);
+
+  /// Error banner after opening a damaged drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Parts of this drawing could not be read (1 error). See drawing info.} other{Parts of this drawing could not be read ({count} errors). See drawing info.}}'**
+  String partsUnreadable(int count);
+
+  /// Error banner when a file cannot be opened; message is the reason.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {message}'**
+  String openFailed(String name, String message);
+
+  /// Reason a file cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a DWG, DXF or DGN file'**
+  String get notADrawing;
+
+  /// Error banner; error is a system message.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read {name}: {error}'**
+  String couldNotRead(String name, String error);
+
+  /// Shown while a drawing loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening {name}…'**
+  String opening(String name);
+
+  /// Shown while a file is dragged over the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop a DWG, DXF or DGN file to open it'**
+  String get dropToOpen;
+
+  /// Button on the error banner: opens drawing info.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get info;
+
+  /// Tooltip: closes the error banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
+  /// Context menu item; command is the English command name.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat {command}'**
+  String repeatCommand(String command);
+
+  /// Tooltip and context menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// Tooltip and context menu item; label names the change (e.g. Line).
+  ///
+  /// In en, this message translates to:
+  /// **'Undo {label}'**
+  String undoNamed(String label);
+
+  /// Tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get redo;
+
+  /// Tooltip; label names the change.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo {label}'**
+  String redoNamed(String label);
+
+  /// Context menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect all'**
+  String get deselectAll;
+
+  /// Context menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// Undo label: objects pasted from the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get undoPaste;
+
+  /// Side panel tab (AutoCAD Properties palette).
+  ///
+  /// In en, this message translates to:
+  /// **'Properties'**
+  String get propertiesTab;
+
+  /// Side panel tab and tooltip of the layers button on phones.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get layersTab;
+
+  /// Tooltip of the close button.
+  ///
+  /// In en, this message translates to:
+  /// **'Close drawing'**
+  String get closeDrawing;
+
+  /// Toolbar tooltip; the key is in brackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out (−)'**
+  String get zoomOut;
+
+  /// Toolbar tooltip; the key is in brackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in (+)'**
+  String get zoomIn;
+
+  /// Toolbar tooltip; Home is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom extents (Home)'**
+  String get zoomExtentsHome;
+
+  /// Toolbar tooltip (phones).
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom extents'**
+  String get zoomExtents;
+
+  /// Toolbar tooltip: shows or hides the side panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Properties and layers'**
+  String get propertiesAndLayers;
+
+  /// Tooltip of the File menu button.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get fileMenu;
+
+  /// File menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Open…'**
+  String get openFile;
+
+  /// File menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// File menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as DXF…'**
+  String get saveAsDxf;
+
+  /// File menu submenu: the app language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// Language menu item: follow the device language.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get languageSystem;
+
+  /// Tool tooltip: select objects.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get toolSelect;
+
+  /// Tool tooltip: pan the view.
+  ///
+  /// In en, this message translates to:
+  /// **'Pan'**
+  String get toolPan;
+
+  /// Tool tooltip; Z is the command alias.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom to box (Z)'**
+  String get toolZoomWindow;
+
+  /// Tool tooltip; DI is the command alias.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure (DI)'**
+  String get toolMeasure;
+
+  /// Display menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Show lineweights'**
+  String get showLineweights;
+
+  /// Display menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark background'**
+  String get darkBackground;
+
+  /// Tooltip of the display menu button.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get displayMenu;
+
+  /// Tooltip of the drawing info button.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing info'**
+  String get drawingInfo;
+
+  /// Tooltip of the drawing info button when the reader reported problems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Drawing info (1 reader message)} other{Drawing info ({count} reader messages)}}'**
+  String drawingInfoMessages(int count);
+
+  /// Tooltip (phones): opens the draw and modify commands.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw and modify'**
+  String get drawAndModify;
+
+  /// Tool palette heading (AutoCAD Draw panel).
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get paletteDraw;
+
+  /// Tool palette heading (AutoCAD Modify panel).
+  ///
+  /// In en, this message translates to:
+  /// **'Modify'**
+  String get paletteModify;
+
+  /// Hint while the zoom window tool is active.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a box to zoom to it'**
+  String get hintDragZoomBox;
+
+  /// Measure hint (mouse).
+  ///
+  /// In en, this message translates to:
+  /// **'Click the first point · snaps to vertices'**
+  String get hintMeasureFirstClick;
+
+  /// Measure hint (touch).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the first point · snaps to vertices'**
+  String get hintMeasureFirstTap;
+
+  /// Measure hint (mouse).
+  ///
+  /// In en, this message translates to:
+  /// **'Click the second point'**
+  String get hintMeasureSecondClick;
+
+  /// Measure hint (touch).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the second point'**
+  String get hintMeasureSecondTap;
+
+  /// Tooltip: ends the current tool; Esc is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Done (Esc)'**
+  String get doneEsc;
+
+  /// Status bar: visible layers out of the layers in the current space.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{visible}/1 layer} other{{visible}/{total} layers}}'**
+  String statusLayers(int visible, int total);
+
+  /// Status bar: number of selected objects.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String statusSelected(int count);
+
+  /// Status bar toggle label (AutoCAD GRID). Short, upper case where the script has case.
+  ///
+  /// In en, this message translates to:
+  /// **'GRID'**
+  String get statusGrid;
+
+  /// Status bar toggle label (AutoCAD SNAP).
+  ///
+  /// In en, this message translates to:
+  /// **'SNAP'**
+  String get statusSnap;
+
+  /// Status bar toggle label (AutoCAD POLAR).
+  ///
+  /// In en, this message translates to:
+  /// **'POLAR'**
+  String get statusPolar;
+
+  /// Status bar toggle label (AutoCAD OSNAP).
+  ///
+  /// In en, this message translates to:
+  /// **'OSNAP'**
+  String get statusOsnap;
+
+  /// Status bar toggle label (AutoCAD ORTHO).
+  ///
+  /// In en, this message translates to:
+  /// **'ORTHO'**
+  String get statusOrtho;
+
+  /// Status bar tooltip; F7 is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid display (F7)'**
+  String get statusGridTooltip;
+
+  /// Status bar tooltip; F9 is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap to grid (F9)'**
+  String get statusSnapTooltip;
+
+  /// Status bar tooltip; F10 is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Polar tracking, 45° (F10)'**
+  String get statusPolarTooltip;
+
+  /// Status bar tooltip; F3 is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Object snap (F3)'**
+  String get statusOsnapTooltip;
+
+  /// Status bar tooltip; F8 is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Ortho mode (F8)'**
+  String get statusOrthoTooltip;
+
+  /// Hint of the empty command line.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a command'**
+  String get typeACommand;
+
+  /// Tooltip (phones): type a value for the running command.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a value'**
+  String get typeAValue;
+
+  /// Hint of the value field. Keep x,y and @dx,dy: they are typed coordinate syntax.
+  ///
+  /// In en, this message translates to:
+  /// **'Value, x,y or @dx,dy'**
+  String get valueHint;
+
+  /// Tooltip (phones): the Enter key for the running command.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get enterKey;
+
+  /// Drawing info row.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get infoFormat;
+
+  /// Drawing info row.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get infoVersion;
+
+  /// Drawing info row.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get infoUnits;
+
+  /// Drawing info row: number of objects in model space.
+  ///
+  /// In en, this message translates to:
+  /// **'Model entities'**
+  String get infoModelEntities;
+
+  /// Drawing info row.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get infoLayers;
+
+  /// Drawing info row.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks'**
+  String get infoBlocks;
+
+  /// Drawing info row.
+  ///
+  /// In en, this message translates to:
+  /// **'Layouts'**
+  String get infoLayouts;
+
+  /// Drawing info value: no layouts.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get infoNone;
+
+  /// Drawing info value: the drawing does not say its units.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get unitsNotSet;
+
+  /// Drawing info value: drawing units.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit, select, inches{Inches} feet{Feet} miles{Miles} millimeters{Millimeters} centimeters{Centimeters} meters{Meters} kilometers{Kilometers} other{Unitless}}'**
+  String unitName(String unit);
+
+  /// Drawing info: the reader reported nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Read without problems.'**
+  String get readWithoutProblems;
+
+  /// Drawing info heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader messages ({count})'**
+  String readerMessages(int count);
+
+  /// Drawing info: messages not listed.
+  ///
+  /// In en, this message translates to:
+  /// **'…and {count} more'**
+  String moreMessages(int count);
+
+  /// Properties palette heading when nothing is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'No selection'**
+  String get noSelection;
+
+  /// Properties row: the layer new objects go on.
+  ///
+  /// In en, this message translates to:
+  /// **'Current layer'**
+  String get currentLayer;
+
+  /// Properties palette help when nothing is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select objects to see and change their properties. Click to pick, drag left-to-right for a window or right-to-left for a crossing selection.'**
+  String get selectionHelp;
+
+  /// Properties heading for several objects of one type.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} ({count})'**
+  String selectionOfType(String type, int count);
+
+  /// Properties heading for several objects of different types.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String selectionAll(int count);
+
+  /// Selection breakdown item: an object type and how many are selected.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} {count}'**
+  String typeCount(String type, int count);
+
+  /// Properties section (AutoCAD General).
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get sectionGeneral;
+
+  /// Properties section (AutoCAD Geometry).
+  ///
+  /// In en, this message translates to:
+  /// **'Geometry'**
+  String get sectionGeometry;
+
+  /// Properties row; also its Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer'**
+  String get propLayer;
+
+  /// Properties row; also its Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get propColor;
+
+  /// Properties row; also its Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Linetype'**
+  String get propLinetype;
+
+  /// Properties row; also its Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Lineweight'**
+  String get propLineweight;
+
+  /// Properties value when the selection differs (AutoCAD *VARIES*).
+  ///
+  /// In en, this message translates to:
+  /// **'*VARIES*'**
+  String get varies;
+
+  /// A lineweight in millimeters.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} mm'**
+  String lineweightMm(String value);
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Start X'**
+  String get propStartX;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Y'**
+  String get propStartY;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'End X'**
+  String get propEndX;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'End Y'**
+  String get propEndY;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get propLength;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Angle'**
+  String get propAngle;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Center X'**
+  String get propCenterX;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Center Y'**
+  String get propCenterY;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius'**
+  String get propRadius;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Diameter'**
+  String get propDiameter;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Circumference'**
+  String get propCircumference;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get propArea;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Start angle'**
+  String get propStartAngle;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'End angle'**
+  String get propEndAngle;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Arc length'**
+  String get propArcLength;
+
+  /// Properties row: number of vertices.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertices'**
+  String get propVertices;
+
+  /// Properties row: whether the polyline is closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get propClosed;
+
+  /// Properties row (AutoCAD polyline global width).
+  ///
+  /// In en, this message translates to:
+  /// **'Global width'**
+  String get propGlobalWidth;
+
+  /// Properties row: text contents.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get propContents;
+
+  /// Properties row: text height.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get propHeight;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotation'**
+  String get propRotation;
+
+  /// Properties row.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get propPosition;
+
+  /// Properties row: text style.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get propStyle;
+
+  /// Properties row: block name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get propName;
+
+  /// Properties row: block scale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale'**
+  String get propScale;
+
+  /// Properties row: a block attribute value.
+  ///
+  /// In en, this message translates to:
+  /// **'Attribute'**
+  String get propAttribute;
+
+  /// Properties row: X coordinate of a point object. Usually kept as X.
+  ///
+  /// In en, this message translates to:
+  /// **'X'**
+  String get propPointX;
+
+  /// Properties row: Y coordinate of a point object. Usually kept as Y.
+  ///
+  /// In en, this message translates to:
+  /// **'Y'**
+  String get propPointY;
+
+  /// Properties row: lower-left corner of the object.
+  ///
+  /// In en, this message translates to:
+  /// **'Extents min'**
+  String get propExtentsMin;
+
+  /// Properties row: upper-right corner of the object.
+  ///
+  /// In en, this message translates to:
+  /// **'Extents max'**
+  String get propExtentsMax;
+
+  /// Dialog title and Undo label for editing text.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text'**
+  String get editText;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return AppLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'en':
+      {
+        switch (locale.countryCode) {
+          case 'AU':
+            return AppLocalizationsEnAu();
+          case 'GB':
+            return AppLocalizationsEnGb();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'de':
+      return AppLocalizationsDe();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'id':
+      return AppLocalizationsId();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'nl':
+      return AppLocalizationsNl();
+    case 'pl':
+      return AppLocalizationsPl();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'th':
+      return AppLocalizationsTh();
+    case 'tr':
+      return AppLocalizationsTr();
+    case 'uk':
+      return AppLocalizationsUk();
+    case 'vi':
+      return AppLocalizationsVi();
+    case 'zh':
+      return AppLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

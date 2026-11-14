@@ -1,0 +1,1421 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations_ar.dart';
+import 'dart_cad_viewer_localizations_de.dart';
+import 'dart_cad_viewer_localizations_en.dart';
+import 'dart_cad_viewer_localizations_es.dart';
+import 'dart_cad_viewer_localizations_fr.dart';
+import 'dart_cad_viewer_localizations_hi.dart';
+import 'dart_cad_viewer_localizations_id.dart';
+import 'dart_cad_viewer_localizations_it.dart';
+import 'dart_cad_viewer_localizations_ja.dart';
+import 'dart_cad_viewer_localizations_ko.dart';
+import 'dart_cad_viewer_localizations_nl.dart';
+import 'dart_cad_viewer_localizations_pl.dart';
+import 'dart_cad_viewer_localizations_pt.dart';
+import 'dart_cad_viewer_localizations_ru.dart';
+import 'dart_cad_viewer_localizations_th.dart';
+import 'dart_cad_viewer_localizations_tr.dart';
+import 'dart_cad_viewer_localizations_uk.dart';
+import 'dart_cad_viewer_localizations_vi.dart';
+import 'dart_cad_viewer_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of DartCadViewerLocalizations
+/// returned by `DartCadViewerLocalizations.of(context)`.
+///
+/// Applications need to include `DartCadViewerLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/dart_cad_viewer_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: DartCadViewerLocalizations.localizationsDelegates,
+///   supportedLocales: DartCadViewerLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the DartCadViewerLocalizations.supportedLocales
+/// property.
+abstract class DartCadViewerLocalizations {
+  DartCadViewerLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static DartCadViewerLocalizations? of(BuildContext context) {
+    return Localizations.of<DartCadViewerLocalizations>(
+      context,
+      DartCadViewerLocalizations,
+    );
+  }
+
+  static const LocalizationsDelegate<DartCadViewerLocalizations> delegate =
+      _DartCadViewerLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('de'),
+    Locale('en'),
+    Locale('en', 'AU'),
+    Locale('en', 'GB'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
+    Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+  ];
+
+  /// Button: dismisses a dialog without changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Button: confirms creating a new layer.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// Tooltip: clears the layer filter field.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// Heading of the layer list panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get layersTitle;
+
+  /// Shown after the layer list heading: visible layers out of all listed layers.
+  ///
+  /// In en, this message translates to:
+  /// **'{visible}/{total}'**
+  String layersVisibleCount(int visible, int total);
+
+  /// Tooltip and dialog title for adding a layer; also the Undo label for it.
+  ///
+  /// In en, this message translates to:
+  /// **'New layer'**
+  String get newLayer;
+
+  /// Button: makes every layer visible.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get layersShowAll;
+
+  /// Button: hides every layer.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get layersShowNone;
+
+  /// Hint text of the layer name filter field.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter layers'**
+  String get layersFilterHint;
+
+  /// Shown when the drawing has no layers.
+  ///
+  /// In en, this message translates to:
+  /// **'No layers'**
+  String get noLayers;
+
+  /// Shown when no layer name matches the filter.
+  ///
+  /// In en, this message translates to:
+  /// **'No layers match'**
+  String get noLayersMatch;
+
+  /// Label of the new layer name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get layerNameLabel;
+
+  /// Error: the new layer name is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get layerNameEmpty;
+
+  /// Error: the new layer name is already used.
+  ///
+  /// In en, this message translates to:
+  /// **'A layer with that name exists'**
+  String get layerNameTaken;
+
+  /// Tooltip on the current-layer marker.
+  ///
+  /// In en, this message translates to:
+  /// **'Current layer: new objects go here'**
+  String get currentLayerTooltip;
+
+  /// Tooltip on the locked-layer marker.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked: can\'t be selected'**
+  String get lockedLayerTooltip;
+
+  /// Tooltip and menu item: hides every other layer (solo).
+  ///
+  /// In en, this message translates to:
+  /// **'Show only this layer'**
+  String get showOnlyThisLayer;
+
+  /// Layer menu item: new objects go on this layer.
+  ///
+  /// In en, this message translates to:
+  /// **'Make current'**
+  String get makeLayerCurrent;
+
+  /// Layer menu item: lock the layer.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get lockLayer;
+
+  /// Layer menu item: unlock the layer.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlockLayer;
+
+  /// Layer menu submenu: choose the layer color.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get layerColor;
+
+  /// Tooltip of the layer row menu button.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer options'**
+  String get layerOptions;
+
+  /// Undo label: a layer color change.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer color'**
+  String get undoLayerColor;
+
+  /// Undo label: a layer was locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock layer'**
+  String get undoLockLayer;
+
+  /// Undo label: a layer was unlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock layer'**
+  String get undoUnlockLayer;
+
+  /// AutoCAD color/linetype/lineweight value: follow the layer. Use the localized AutoCAD term.
+  ///
+  /// In en, this message translates to:
+  /// **'ByLayer'**
+  String get colorByLayer;
+
+  /// AutoCAD color/linetype/lineweight value: follow the block. Use the localized AutoCAD term.
+  ///
+  /// In en, this message translates to:
+  /// **'ByBlock'**
+  String get colorByBlock;
+
+  /// AutoCAD index color 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get colorRed;
+
+  /// AutoCAD index color 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get colorYellow;
+
+  /// AutoCAD index color 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get colorGreen;
+
+  /// AutoCAD index color 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyan'**
+  String get colorCyan;
+
+  /// AutoCAD index color 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get colorBlue;
+
+  /// AutoCAD index color 6.
+  ///
+  /// In en, this message translates to:
+  /// **'Magenta'**
+  String get colorMagenta;
+
+  /// AutoCAD index color 7.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get colorWhite;
+
+  /// AutoCAD index color 8.
+  ///
+  /// In en, this message translates to:
+  /// **'Gray'**
+  String get colorGray;
+
+  /// AutoCAD index color 9.
+  ///
+  /// In en, this message translates to:
+  /// **'Light gray'**
+  String get colorLightGray;
+
+  /// The solid linetype (AutoCAD CONTINUOUS).
+  ///
+  /// In en, this message translates to:
+  /// **'Continuous'**
+  String get linetypeContinuous;
+
+  /// Lineweight value: the default lineweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get lineweightDefault;
+
+  /// Name of model space (AutoCAD Model tab).
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get modelSpace;
+
+  /// Drawing format when it is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get formatUnknown;
+
+  /// Object snap marker label (AutoCAD Endpoint).
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint'**
+  String get osnapEndpoint;
+
+  /// Object snap marker label (AutoCAD Midpoint).
+  ///
+  /// In en, this message translates to:
+  /// **'Midpoint'**
+  String get osnapMidpoint;
+
+  /// Object snap marker label (AutoCAD Center).
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get osnapCenter;
+
+  /// Object snap marker label (AutoCAD Quadrant).
+  ///
+  /// In en, this message translates to:
+  /// **'Quadrant'**
+  String get osnapQuadrant;
+
+  /// Object snap marker label (AutoCAD Node).
+  ///
+  /// In en, this message translates to:
+  /// **'Node'**
+  String get osnapNode;
+
+  /// Object snap marker label (AutoCAD Insertion).
+  ///
+  /// In en, this message translates to:
+  /// **'Insertion'**
+  String get osnapInsertion;
+
+  /// Object snap marker label (AutoCAD Intersection).
+  ///
+  /// In en, this message translates to:
+  /// **'Intersection'**
+  String get osnapIntersection;
+
+  /// Object snap marker label (AutoCAD Perpendicular).
+  ///
+  /// In en, this message translates to:
+  /// **'Perpendicular'**
+  String get osnapPerpendicular;
+
+  /// Object snap marker label (AutoCAD Nearest).
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get osnapNearest;
+
+  /// Polar tracking label by the cursor; angle is a formatted number of degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Polar {angle}°'**
+  String polarReadout(String angle);
+
+  /// Object type name (Properties palette).
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get entityLine;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Point'**
+  String get entityPoint;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get entityCircle;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Arc'**
+  String get entityArc;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ellipse'**
+  String get entityEllipse;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Polyline'**
+  String get entityPolyline;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'3D Polyline'**
+  String get entity3dPolyline;
+
+  /// Object type name (a filled 2D solid).
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get entitySolid;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'3D Face'**
+  String get entity3dFace;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Spline'**
+  String get entitySpline;
+
+  /// Object type name (single-line text).
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get entityText;
+
+  /// Object type name (multiline text, AutoCAD MTEXT).
+  ///
+  /// In en, this message translates to:
+  /// **'MText'**
+  String get entityMText;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimension'**
+  String get entityDimension;
+
+  /// Object type name (a block insert).
+  ///
+  /// In en, this message translates to:
+  /// **'Block Reference'**
+  String get entityBlockReference;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport'**
+  String get entityViewport;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Hatch'**
+  String get entityHatch;
+
+  /// Draw command display name (tool palette, Undo label).
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get commandLine;
+
+  /// Draw command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Polyline'**
+  String get commandPolyline;
+
+  /// Draw command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get commandCircle;
+
+  /// Draw command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Arc'**
+  String get commandArc;
+
+  /// Draw command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle'**
+  String get commandRectangle;
+
+  /// Draw command display name; also the placeholder text previewed at the cursor.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get commandText;
+
+  /// Draw command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Point'**
+  String get commandPoint;
+
+  /// Draw command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimension'**
+  String get commandDimension;
+
+  /// Draw command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Hatch'**
+  String get commandHatch;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get commandMove;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get commandCopy;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get commandRotate;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale'**
+  String get commandScale;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror'**
+  String get commandMirror;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Offset'**
+  String get commandOffset;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch'**
+  String get commandStretch;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get commandTrim;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend'**
+  String get commandExtend;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Fillet'**
+  String get commandFillet;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Array'**
+  String get commandArray;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get commandJoin;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Explode'**
+  String get commandExplode;
+
+  /// Modify command display name (AutoCAD MATCHPROP).
+  ///
+  /// In en, this message translates to:
+  /// **'Match properties'**
+  String get commandMatchProperties;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get commandErase;
+
+  /// Command line completion help for LINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw line segments'**
+  String get helpLine;
+
+  /// Help for PLINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a polyline'**
+  String get helpPline;
+
+  /// Help for CIRCLE.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle by center and radius'**
+  String get helpCircle;
+
+  /// Help for ARC.
+  ///
+  /// In en, this message translates to:
+  /// **'Arc through three points'**
+  String get helpArc;
+
+  /// Help for RECTANG.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle by two corners'**
+  String get helpRectang;
+
+  /// Help for TEXT.
+  ///
+  /// In en, this message translates to:
+  /// **'Single-line text'**
+  String get helpText;
+
+  /// Help for POINT.
+  ///
+  /// In en, this message translates to:
+  /// **'Point'**
+  String get helpPoint;
+
+  /// Help for DIMLINEAR.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal or vertical dimension'**
+  String get helpDimlinear;
+
+  /// Help for DIMALIGNED.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimension aligned to two points'**
+  String get helpDimaligned;
+
+  /// Help for HATCH.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill closed polylines and circles'**
+  String get helpHatch;
+
+  /// Help for STRETCH.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch the points inside a crossing window'**
+  String get helpStretch;
+
+  /// Help for MATCHPROP.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy properties from one object to others'**
+  String get helpMatchprop;
+
+  /// Help for JOIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Join connected lines, arcs and polylines'**
+  String get helpJoin;
+
+  /// Help for MOVE.
+  ///
+  /// In en, this message translates to:
+  /// **'Move objects'**
+  String get helpMove;
+
+  /// Help for COPY.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy objects'**
+  String get helpCopy;
+
+  /// Help for ROTATE.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate objects'**
+  String get helpRotate;
+
+  /// Help for SCALE.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale objects'**
+  String get helpScale;
+
+  /// Help for MIRROR.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror objects'**
+  String get helpMirror;
+
+  /// Help for OFFSET.
+  ///
+  /// In en, this message translates to:
+  /// **'Offset lines, circles, arcs and polylines'**
+  String get helpOffset;
+
+  /// Help for TRIM.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim objects at their intersections'**
+  String get helpTrim;
+
+  /// Help for EXTEND.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend lines to the nearest boundary'**
+  String get helpExtend;
+
+  /// Help for FILLET.
+  ///
+  /// In en, this message translates to:
+  /// **'Round or square the corner between two lines'**
+  String get helpFillet;
+
+  /// Help for EXPLODE.
+  ///
+  /// In en, this message translates to:
+  /// **'Break blocks and polylines into their parts'**
+  String get helpExplode;
+
+  /// Help for ARRAY.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy objects in rows and columns'**
+  String get helpArray;
+
+  /// Help for ARRAYPOLAR.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy objects around a center'**
+  String get helpArraypolar;
+
+  /// Help for ERASE.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase objects'**
+  String get helpErase;
+
+  /// Help for UNDO.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the last change'**
+  String get helpUndo;
+
+  /// Help for REDO.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get helpRedo;
+
+  /// Help for ZOOM.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom extents or window'**
+  String get helpZoom;
+
+  /// Help for DIST.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure a distance'**
+  String get helpDist;
+
+  /// Command prompt (LINE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first point'**
+  String get promptFirstPoint;
+
+  /// Command prompt (LINE, PLINE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify next point'**
+  String get promptNextPoint;
+
+  /// Command prompt (PLINE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify start point'**
+  String get promptStartPoint;
+
+  /// Command prompt (CIRCLE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify center point'**
+  String get promptCenterPoint;
+
+  /// Command prompt (CIRCLE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify radius (type a value or pick a point)'**
+  String get promptRadius;
+
+  /// Command prompt (ARC).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify start point of arc'**
+  String get promptArcStart;
+
+  /// Command prompt (ARC).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second point of arc'**
+  String get promptArcSecond;
+
+  /// Command prompt (ARC).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify end point of arc'**
+  String get promptArcEnd;
+
+  /// Command prompt (RECTANG).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first corner'**
+  String get promptFirstCorner;
+
+  /// Command prompt (RECTANG). Keep "@" and the comma: it is typed coordinate syntax.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify other corner (or @width,height)'**
+  String get promptOtherCorner;
+
+  /// Command prompt (POINT).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify a point'**
+  String get promptPoint;
+
+  /// Command prompt (TEXT).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify start point of text'**
+  String get promptTextStart;
+
+  /// Command prompt (TEXT); the default in angle brackets is accepted with Enter.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify height <{height}>'**
+  String promptTextHeight(String height);
+
+  /// Command prompt (TEXT).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify rotation angle of text <0>'**
+  String get promptTextRotation;
+
+  /// Command prompt (TEXT): type the text.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter text'**
+  String get promptEnterText;
+
+  /// Command prompt (modify commands).
+  ///
+  /// In en, this message translates to:
+  /// **'Select objects'**
+  String get promptSelectObjects;
+
+  /// Command prompt (MOVE, COPY, ROTATE, SCALE, STRETCH).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify base point'**
+  String get promptBasePoint;
+
+  /// Command prompt (MOVE, STRETCH).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second point'**
+  String get promptSecondPoint;
+
+  /// Command prompt (COPY): Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second point (Enter to finish)'**
+  String get promptSecondPointOrEnter;
+
+  /// Command prompt (ROTATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify rotation angle'**
+  String get promptRotationAngle;
+
+  /// Command prompt (SCALE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify scale factor'**
+  String get promptScaleFactor;
+
+  /// Command prompt (MIRROR).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first point of mirror line'**
+  String get promptMirrorFirst;
+
+  /// Command prompt (MIRROR).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second point of mirror line'**
+  String get promptMirrorSecond;
+
+  /// Command prompt (MIRROR); the default in angle brackets is the "No" keyword.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase source objects? <No>'**
+  String get promptEraseSource;
+
+  /// Command prompt (OFFSET).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify offset distance'**
+  String get promptOffsetDistance;
+
+  /// Command prompt (OFFSET) with the last distance as the default.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify offset distance <{distance}>'**
+  String promptOffsetDistanceDefault(String distance);
+
+  /// Command prompt (OFFSET).
+  ///
+  /// In en, this message translates to:
+  /// **'Select object to offset (Enter to finish)'**
+  String get promptOffsetSelect;
+
+  /// Command prompt (OFFSET).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify point on side to offset'**
+  String get promptOffsetSide;
+
+  /// Command prompt (TRIM).
+  ///
+  /// In en, this message translates to:
+  /// **'Select object to trim (Enter to finish)'**
+  String get promptTrimSelect;
+
+  /// Command prompt (EXTEND).
+  ///
+  /// In en, this message translates to:
+  /// **'Select object to extend (Enter to finish)'**
+  String get promptExtendSelect;
+
+  /// Command prompt (FILLET).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify fillet radius <{radius}>'**
+  String promptFilletRadius(String radius);
+
+  /// Command prompt (FILLET).
+  ///
+  /// In en, this message translates to:
+  /// **'Select first line (radius {radius})'**
+  String promptFilletFirst(String radius);
+
+  /// Command prompt (FILLET).
+  ///
+  /// In en, this message translates to:
+  /// **'Select second line'**
+  String get promptFilletSecond;
+
+  /// Command prompt (ARRAY).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter number of rows <1>'**
+  String get promptArrayRows;
+
+  /// Command prompt (ARRAY).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter number of columns <4>'**
+  String get promptArrayColumns;
+
+  /// Command prompt (ARRAY).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify the distance between rows'**
+  String get promptArrayRowGap;
+
+  /// Command prompt (ARRAY).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify the distance between columns'**
+  String get promptArrayColumnGap;
+
+  /// Command prompt (ARRAYPOLAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify center point of array'**
+  String get promptPolarCenter;
+
+  /// Command prompt (ARRAYPOLAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter number of items <6>'**
+  String get promptPolarCount;
+
+  /// Command prompt (ARRAYPOLAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify the angle to fill <360>'**
+  String get promptPolarAngle;
+
+  /// Command prompt (DIMLINEAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first extension line origin'**
+  String get promptDimFirst;
+
+  /// Command prompt (DIMLINEAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second extension line origin'**
+  String get promptDimSecond;
+
+  /// Command prompt (DIMLINEAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify dimension line location'**
+  String get promptDimLocation;
+
+  /// Command prompt (HATCH); pattern is the current pattern name (Solid, Lines or Cross).
+  ///
+  /// In en, this message translates to:
+  /// **'Select closed boundaries, Enter to hatch ({pattern})'**
+  String promptHatchSelect(String pattern);
+
+  /// Command prompt (STRETCH).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first corner of crossing window'**
+  String get promptStretchFirst;
+
+  /// Command prompt (STRETCH).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify opposite corner'**
+  String get promptStretchOpposite;
+
+  /// Command prompt (MATCHPROP).
+  ///
+  /// In en, this message translates to:
+  /// **'Select source object'**
+  String get promptMatchSource;
+
+  /// Command prompt (MATCHPROP).
+  ///
+  /// In en, this message translates to:
+  /// **'Select destination object(s) (Enter to finish)'**
+  String get promptMatchDestination;
+
+  /// Command option label (LINE, PLINE). The English first letter C still selects it.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get keywordClose;
+
+  /// Command option label (LINE, PLINE). The English letter U still selects it.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get keywordUndo;
+
+  /// Command option label (MIRROR).
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get keywordYes;
+
+  /// Command option label (MIRROR).
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get keywordNo;
+
+  /// Command option label (FILLET).
+  ///
+  /// In en, this message translates to:
+  /// **'Radius'**
+  String get keywordRadius;
+
+  /// Hatch pattern option (HATCH).
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get keywordSolid;
+
+  /// Hatch pattern option (HATCH).
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get keywordLines;
+
+  /// Hatch pattern option (HATCH): cross-hatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross'**
+  String get keywordCross;
+
+  /// Command line message (EXTEND).
+  ///
+  /// In en, this message translates to:
+  /// **'No boundary in that direction.'**
+  String get noteNoBoundary;
+
+  /// Command line message (TRIM).
+  ///
+  /// In en, this message translates to:
+  /// **'Object does not cross a cutting edge.'**
+  String get noteNoCuttingEdge;
+
+  /// Command line message; FILLET is the command name and stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'FILLET works on lines.'**
+  String get noteFilletLinesOnly;
+
+  /// Command line message (FILLET).
+  ///
+  /// In en, this message translates to:
+  /// **'Lines are parallel or too short for that radius.'**
+  String get noteFilletFailed;
+
+  /// Command line message (EXPLODE).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the selection explodes.'**
+  String get noteNothingExplodes;
+
+  /// Command line message (EXPLODE).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 object could not be exploded.} other{{count} objects could not be exploded.}}'**
+  String noteNotExploded(int count);
+
+  /// Command line message (HATCH).
+  ///
+  /// In en, this message translates to:
+  /// **'Select closed polylines or circles to hatch.'**
+  String get noteHatchNeedsClosed;
+
+  /// Command line message (JOIN).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the selection connects end to end.'**
+  String get noteNothingJoins;
+
+  /// Command line message (JOIN).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 object joined into a polyline.} other{{count} objects joined into a polyline.}}'**
+  String noteJoined(int count);
+
+  /// Command line history line when a command starts; name is the English command name.
+  ///
+  /// In en, this message translates to:
+  /// **'Command: {name}'**
+  String historyCommand(String name);
+
+  /// Command line history line when a command is canceled (AutoCAD *Cancel*).
+  ///
+  /// In en, this message translates to:
+  /// **'*Cancel*'**
+  String get historyCancel;
+
+  /// Command line history after UNDO; label names the change.
+  ///
+  /// In en, this message translates to:
+  /// **'Undid {label}'**
+  String historyUndid(String label);
+
+  /// Command line history for an unknown command name.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown command \"{name}\".'**
+  String historyUnknownCommand(String name);
+
+  /// Command line history for input the command could not use.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid input \"{input}\".'**
+  String historyInvalidInput(String input);
+
+  /// Undo label: a generic edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get undoEdit;
+
+  /// Undo label: objects added.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get undoAdd;
+
+  /// Undo label: properties changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Properties'**
+  String get undoProperties;
+
+  /// Undo label: a grip was dragged.
+  ///
+  /// In en, this message translates to:
+  /// **'Grip edit'**
+  String get undoGripEdit;
+}
+
+class _DartCadViewerLocalizationsDelegate
+    extends LocalizationsDelegate<DartCadViewerLocalizations> {
+  const _DartCadViewerLocalizationsDelegate();
+
+  @override
+  Future<DartCadViewerLocalizations> load(Locale locale) {
+    return SynchronousFuture<DartCadViewerLocalizations>(
+      lookupDartCadViewerLocalizations(locale),
+    );
+  }
+
+  @override
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_DartCadViewerLocalizationsDelegate old) => false;
+}
+
+DartCadViewerLocalizations lookupDartCadViewerLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return DartCadViewerLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'en':
+      {
+        switch (locale.countryCode) {
+          case 'AU':
+            return DartCadViewerLocalizationsEnAu();
+          case 'GB':
+            return DartCadViewerLocalizationsEnGb();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return DartCadViewerLocalizationsAr();
+    case 'de':
+      return DartCadViewerLocalizationsDe();
+    case 'en':
+      return DartCadViewerLocalizationsEn();
+    case 'es':
+      return DartCadViewerLocalizationsEs();
+    case 'fr':
+      return DartCadViewerLocalizationsFr();
+    case 'hi':
+      return DartCadViewerLocalizationsHi();
+    case 'id':
+      return DartCadViewerLocalizationsId();
+    case 'it':
+      return DartCadViewerLocalizationsIt();
+    case 'ja':
+      return DartCadViewerLocalizationsJa();
+    case 'ko':
+      return DartCadViewerLocalizationsKo();
+    case 'nl':
+      return DartCadViewerLocalizationsNl();
+    case 'pl':
+      return DartCadViewerLocalizationsPl();
+    case 'pt':
+      return DartCadViewerLocalizationsPt();
+    case 'ru':
+      return DartCadViewerLocalizationsRu();
+    case 'th':
+      return DartCadViewerLocalizationsTh();
+    case 'tr':
+      return DartCadViewerLocalizationsTr();
+    case 'uk':
+      return DartCadViewerLocalizationsUk();
+    case 'vi':
+      return DartCadViewerLocalizationsVi();
+    case 'zh':
+      return DartCadViewerLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'DartCadViewerLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

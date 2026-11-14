@@ -1,0 +1,660 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Hindi (`hi`).
+class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsHi([String locale = 'hi']) : super(locale);
+
+  @override
+  String get cancel => 'रद्द करें';
+
+  @override
+  String get create => 'बनाएँ';
+
+  @override
+  String get clear => 'साफ़ करें';
+
+  @override
+  String get layersTitle => 'लेयर';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => 'नई लेयर';
+
+  @override
+  String get layersShowAll => 'सभी';
+
+  @override
+  String get layersShowNone => 'कोई नहीं';
+
+  @override
+  String get layersFilterHint => 'लेयर फ़िल्टर करें';
+
+  @override
+  String get noLayers => 'कोई लेयर नहीं';
+
+  @override
+  String get noLayersMatch => 'कोई लेयर मेल नहीं खाती';
+
+  @override
+  String get layerNameLabel => 'नाम';
+
+  @override
+  String get layerNameEmpty => 'नाम दर्ज करें';
+
+  @override
+  String get layerNameTaken => 'इस नाम की लेयर पहले से मौजूद है';
+
+  @override
+  String get currentLayerTooltip => 'वर्तमान लेयर: नए ऑब्जेक्ट यहाँ जाते हैं';
+
+  @override
+  String get lockedLayerTooltip => 'लॉक: चुनी नहीं जा सकती';
+
+  @override
+  String get showOnlyThisLayer => 'केवल यह लेयर दिखाएँ';
+
+  @override
+  String get makeLayerCurrent => 'वर्तमान बनाएँ';
+
+  @override
+  String get lockLayer => 'लॉक करें';
+
+  @override
+  String get unlockLayer => 'अनलॉक करें';
+
+  @override
+  String get layerColor => 'रंग';
+
+  @override
+  String get layerOptions => 'लेयर विकल्प';
+
+  @override
+  String get undoLayerColor => 'लेयर रंग';
+
+  @override
+  String get undoLockLayer => 'लेयर लॉक';
+
+  @override
+  String get undoUnlockLayer => 'लेयर अनलॉक';
+
+  @override
+  String get colorByLayer => 'ByLayer';
+
+  @override
+  String get colorByBlock => 'ByBlock';
+
+  @override
+  String get colorRed => 'लाल';
+
+  @override
+  String get colorYellow => 'पीला';
+
+  @override
+  String get colorGreen => 'हरा';
+
+  @override
+  String get colorCyan => 'सियान';
+
+  @override
+  String get colorBlue => 'नीला';
+
+  @override
+  String get colorMagenta => 'मैजेंटा';
+
+  @override
+  String get colorWhite => 'सफ़ेद';
+
+  @override
+  String get colorGray => 'धूसर';
+
+  @override
+  String get colorLightGray => 'हल्का धूसर';
+
+  @override
+  String get linetypeContinuous => 'सतत';
+
+  @override
+  String get lineweightDefault => 'डिफ़ॉल्ट';
+
+  @override
+  String get modelSpace => 'मॉडल';
+
+  @override
+  String get formatUnknown => 'अज्ञात';
+
+  @override
+  String get osnapEndpoint => 'अंत बिंदु';
+
+  @override
+  String get osnapMidpoint => 'मध्य बिंदु';
+
+  @override
+  String get osnapCenter => 'केंद्र';
+
+  @override
+  String get osnapQuadrant => 'चतुर्थांश';
+
+  @override
+  String get osnapNode => 'नोड';
+
+  @override
+  String get osnapInsertion => 'इंसर्शन';
+
+  @override
+  String get osnapIntersection => 'प्रतिच्छेदन';
+
+  @override
+  String get osnapPerpendicular => 'लंब';
+
+  @override
+  String get osnapNearest => 'निकटतम';
+
+  @override
+  String polarReadout(String angle) {
+    return 'पोलर $angle°';
+  }
+
+  @override
+  String get entityLine => 'रेखा';
+
+  @override
+  String get entityPoint => 'बिंदु';
+
+  @override
+  String get entityCircle => 'वृत्त';
+
+  @override
+  String get entityArc => 'चाप';
+
+  @override
+  String get entityEllipse => 'दीर्घवृत्त';
+
+  @override
+  String get entityPolyline => 'पॉलीलाइन';
+
+  @override
+  String get entity3dPolyline => '3D पॉलीलाइन';
+
+  @override
+  String get entitySolid => 'सॉलिड';
+
+  @override
+  String get entity3dFace => '3D फ़ेस';
+
+  @override
+  String get entitySpline => 'स्प्लाइन';
+
+  @override
+  String get entityText => 'टेक्स्ट';
+
+  @override
+  String get entityMText => 'MText';
+
+  @override
+  String get entityDimension => 'डाइमेंशन';
+
+  @override
+  String get entityBlockReference => 'ब्लॉक रेफ़रेंस';
+
+  @override
+  String get entityViewport => 'व्यूपोर्ट';
+
+  @override
+  String get entityHatch => 'हैच';
+
+  @override
+  String get commandLine => 'रेखा';
+
+  @override
+  String get commandPolyline => 'पॉलीलाइन';
+
+  @override
+  String get commandCircle => 'वृत्त';
+
+  @override
+  String get commandArc => 'चाप';
+
+  @override
+  String get commandRectangle => 'आयत';
+
+  @override
+  String get commandText => 'टेक्स्ट';
+
+  @override
+  String get commandPoint => 'बिंदु';
+
+  @override
+  String get commandDimension => 'डाइमेंशन';
+
+  @override
+  String get commandHatch => 'हैच';
+
+  @override
+  String get commandMove => 'मूव';
+
+  @override
+  String get commandCopy => 'कॉपी';
+
+  @override
+  String get commandRotate => 'घुमाएँ';
+
+  @override
+  String get commandScale => 'स्केल';
+
+  @override
+  String get commandMirror => 'मिरर';
+
+  @override
+  String get commandOffset => 'ऑफ़सेट';
+
+  @override
+  String get commandStretch => 'स्ट्रेच';
+
+  @override
+  String get commandTrim => 'ट्रिम';
+
+  @override
+  String get commandExtend => 'एक्सटेंड';
+
+  @override
+  String get commandFillet => 'फ़िलेट';
+
+  @override
+  String get commandArray => 'ऐरे';
+
+  @override
+  String get commandJoin => 'जॉइन';
+
+  @override
+  String get commandExplode => 'एक्सप्लोड';
+
+  @override
+  String get commandMatchProperties => 'गुण मिलाएँ';
+
+  @override
+  String get commandErase => 'मिटाएँ';
+
+  @override
+  String get helpLine => 'रेखा खंड बनाएँ';
+
+  @override
+  String get helpPline => 'पॉलीलाइन बनाएँ';
+
+  @override
+  String get helpCircle => 'केंद्र और त्रिज्या से वृत्त';
+
+  @override
+  String get helpArc => 'तीन बिंदुओं से होकर चाप';
+
+  @override
+  String get helpRectang => 'दो कोनों से आयत';
+
+  @override
+  String get helpText => 'एक-पंक्ति टेक्स्ट';
+
+  @override
+  String get helpPoint => 'बिंदु';
+
+  @override
+  String get helpDimlinear => 'क्षैतिज या ऊर्ध्वाधर डाइमेंशन';
+
+  @override
+  String get helpDimaligned => 'दो बिंदुओं के संरेखित डाइमेंशन';
+
+  @override
+  String get helpHatch => 'बंद पॉलीलाइन और वृत्त भरें';
+
+  @override
+  String get helpStretch => 'क्रॉसिंग विंडो के अंदर के बिंदु खींचें';
+
+  @override
+  String get helpMatchprop => 'एक ऑब्जेक्ट के गुण दूसरों पर कॉपी करें';
+
+  @override
+  String get helpJoin => 'जुड़ी हुई रेखाएँ, चाप और पॉलीलाइन जोड़ें';
+
+  @override
+  String get helpMove => 'ऑब्जेक्ट खिसकाएँ';
+
+  @override
+  String get helpCopy => 'ऑब्जेक्ट कॉपी करें';
+
+  @override
+  String get helpRotate => 'ऑब्जेक्ट घुमाएँ';
+
+  @override
+  String get helpScale => 'ऑब्जेक्ट स्केल करें';
+
+  @override
+  String get helpMirror => 'ऑब्जेक्ट मिरर करें';
+
+  @override
+  String get helpOffset => 'रेखा, वृत्त, चाप और पॉलीलाइन ऑफ़सेट करें';
+
+  @override
+  String get helpTrim => 'ऑब्जेक्ट को प्रतिच्छेदन पर ट्रिम करें';
+
+  @override
+  String get helpExtend => 'रेखाओं को निकटतम सीमा तक बढ़ाएँ';
+
+  @override
+  String get helpFillet => 'दो रेखाओं के बीच का कोना गोल या समकोण करें';
+
+  @override
+  String get helpExplode => 'ब्लॉक और पॉलीलाइन को उनके भागों में तोड़ें';
+
+  @override
+  String get helpArray => 'ऑब्जेक्ट को पंक्तियों और स्तंभों में कॉपी करें';
+
+  @override
+  String get helpArraypolar => 'ऑब्जेक्ट को केंद्र के चारों ओर कॉपी करें';
+
+  @override
+  String get helpErase => 'ऑब्जेक्ट मिटाएँ';
+
+  @override
+  String get helpUndo => 'अंतिम बदलाव पूर्ववत करें';
+
+  @override
+  String get helpRedo => 'फिर से करें';
+
+  @override
+  String get helpZoom => 'एक्सटेंट्स या विंडो तक ज़ूम करें';
+
+  @override
+  String get helpDist => 'दूरी मापें';
+
+  @override
+  String get promptFirstPoint => 'पहला बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptNextPoint => 'अगला बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptStartPoint => 'प्रारंभ बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptCenterPoint => 'केंद्र बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptRadius =>
+      'त्रिज्या निर्दिष्ट करें (मान टाइप करें या बिंदु चुनें)';
+
+  @override
+  String get promptArcStart => 'चाप का प्रारंभ बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptArcSecond => 'चाप का दूसरा बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptArcEnd => 'चाप का अंत बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptFirstCorner => 'पहला कोना निर्दिष्ट करें';
+
+  @override
+  String get promptOtherCorner =>
+      'दूसरा कोना निर्दिष्ट करें (या @चौड़ाई,ऊँचाई)';
+
+  @override
+  String get promptPoint => 'एक बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptTextStart => 'टेक्स्ट का प्रारंभ बिंदु निर्दिष्ट करें';
+
+  @override
+  String promptTextHeight(String height) {
+    return 'ऊँचाई निर्दिष्ट करें <$height>';
+  }
+
+  @override
+  String get promptTextRotation => 'टेक्स्ट का घूर्णन कोण निर्दिष्ट करें <0>';
+
+  @override
+  String get promptEnterText => 'टेक्स्ट दर्ज करें';
+
+  @override
+  String get promptSelectObjects => 'ऑब्जेक्ट चुनें';
+
+  @override
+  String get promptBasePoint => 'आधार बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptSecondPoint => 'दूसरा बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptSecondPointOrEnter =>
+      'दूसरा बिंदु निर्दिष्ट करें (समाप्त करने के लिए Enter)';
+
+  @override
+  String get promptRotationAngle => 'घूर्णन कोण निर्दिष्ट करें';
+
+  @override
+  String get promptScaleFactor => 'स्केल फ़ैक्टर निर्दिष्ट करें';
+
+  @override
+  String get promptMirrorFirst => 'मिरर रेखा का पहला बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptMirrorSecond => 'मिरर रेखा का दूसरा बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptEraseSource => 'स्रोत ऑब्जेक्ट मिटाएँ? <नहीं>';
+
+  @override
+  String get promptOffsetDistance => 'ऑफ़सेट दूरी निर्दिष्ट करें';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return 'ऑफ़सेट दूरी निर्दिष्ट करें <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect =>
+      'ऑफ़सेट करने के लिए ऑब्जेक्ट चुनें (समाप्त करने के लिए Enter)';
+
+  @override
+  String get promptOffsetSide => 'ऑफ़सेट की ओर एक बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptTrimSelect =>
+      'ट्रिम करने के लिए ऑब्जेक्ट चुनें (समाप्त करने के लिए Enter)';
+
+  @override
+  String get promptExtendSelect =>
+      'बढ़ाने के लिए ऑब्जेक्ट चुनें (समाप्त करने के लिए Enter)';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return 'फ़िलेट त्रिज्या निर्दिष्ट करें <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return 'पहली रेखा चुनें (त्रिज्या $radius)';
+  }
+
+  @override
+  String get promptFilletSecond => 'दूसरी रेखा चुनें';
+
+  @override
+  String get promptArrayRows => 'पंक्तियों की संख्या दर्ज करें <1>';
+
+  @override
+  String get promptArrayColumns => 'स्तंभों की संख्या दर्ज करें <4>';
+
+  @override
+  String get promptArrayRowGap => 'पंक्तियों के बीच की दूरी निर्दिष्ट करें';
+
+  @override
+  String get promptArrayColumnGap => 'स्तंभों के बीच की दूरी निर्दिष्ट करें';
+
+  @override
+  String get promptPolarCenter => 'ऐरे का केंद्र बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptPolarCount => 'आइटम की संख्या दर्ज करें <6>';
+
+  @override
+  String get promptPolarAngle => 'भरने का कोण निर्दिष्ट करें <360>';
+
+  @override
+  String get promptDimFirst =>
+      'पहली एक्सटेंशन लाइन का मूल बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDimSecond =>
+      'दूसरी एक्सटेंशन लाइन का मूल बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDimLocation => 'डाइमेंशन लाइन का स्थान निर्दिष्ट करें';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return 'बंद सीमाएँ चुनें, हैच के लिए Enter ($pattern)';
+  }
+
+  @override
+  String get promptStretchFirst => 'क्रॉसिंग विंडो का पहला कोना निर्दिष्ट करें';
+
+  @override
+  String get promptStretchOpposite => 'सामने का कोना निर्दिष्ट करें';
+
+  @override
+  String get promptMatchSource => 'स्रोत ऑब्जेक्ट चुनें';
+
+  @override
+  String get promptMatchDestination =>
+      'लक्ष्य ऑब्जेक्ट चुनें (समाप्त करने के लिए Enter)';
+
+  @override
+  String get keywordClose => 'बंद करें';
+
+  @override
+  String get keywordUndo => 'पूर्ववत';
+
+  @override
+  String get keywordYes => 'हाँ';
+
+  @override
+  String get keywordNo => 'नहीं';
+
+  @override
+  String get keywordRadius => 'त्रिज्या';
+
+  @override
+  String get keywordSolid => 'सॉलिड';
+
+  @override
+  String get keywordLines => 'रेखाएँ';
+
+  @override
+  String get keywordCross => 'क्रॉस';
+
+  @override
+  String get noteNoBoundary => 'उस दिशा में कोई सीमा नहीं है।';
+
+  @override
+  String get noteNoCuttingEdge => 'ऑब्जेक्ट किसी कटिंग एज को नहीं काटता।';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET केवल रेखाओं पर काम करता है।';
+
+  @override
+  String get noteFilletFailed =>
+      'रेखाएँ समानांतर हैं या उस त्रिज्या के लिए बहुत छोटी हैं।';
+
+  @override
+  String get noteNothingExplodes => 'चयन में कुछ भी एक्सप्लोड नहीं होता।';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ऑब्जेक्ट एक्सप्लोड नहीं हो सके।',
+      one: '$countString ऑब्जेक्ट एक्सप्लोड नहीं हो सका।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed =>
+      'हैच करने के लिए बंद पॉलीलाइन या वृत्त चुनें।';
+
+  @override
+  String get noteNothingJoins => 'चयन में कुछ भी सिरे से सिरा नहीं जुड़ता।';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ऑब्जेक्ट को पॉलीलाइन में जोड़ा गया।',
+      one: '$countString ऑब्जेक्ट को पॉलीलाइन में जोड़ा गया।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return 'कमांड: $name';
+  }
+
+  @override
+  String get historyCancel => '*रद्द*';
+
+  @override
+  String historyUndid(String label) {
+    return 'पूर्ववत किया: $label';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return 'अज्ञात कमांड \"$name\"।';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return 'अमान्य इनपुट \"$input\"।';
+  }
+
+  @override
+  String get undoEdit => 'संपादन';
+
+  @override
+  String get undoAdd => 'जोड़ें';
+
+  @override
+  String get undoProperties => 'गुण';
+
+  @override
+  String get undoGripEdit => 'ग्रिप संपादन';
+}
