@@ -6,7 +6,7 @@ void main() {
   testWidgets('starts on the open prompt', (tester) async {
     await tester.pumpWidget(DartCadApp(recents: RecentFiles.memory()));
     expect(find.text('Open drawing'), findsOneWidget);
-    expect(find.textContaining('DWG and MicroStation DGN'), findsOneWidget);
+    expect(find.textContaining('DWG, DXF and DGN'), findsOneWidget);
     expect(find.text('Recent'), findsNothing);
   });
 

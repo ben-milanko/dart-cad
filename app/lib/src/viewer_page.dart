@@ -1,5 +1,6 @@
 import 'dart:io' show Directory, File;
 
+import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -8,6 +9,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'command_line.dart';
 import 'info_dialog.dart';
@@ -36,6 +38,9 @@ class _ViewerPageState extends State<ViewerPage> {
   final _scaffold = GlobalKey<ScaffoldState>();
   CadViewController? _controller;
   String? _name;
+
+  /// Where the open drawing lives on disk (desktop/mobile), if anywhere.
+  String? _path;
   String? _error;
   String? _loading;
   bool _showLayers = true;
@@ -91,11 +96,12 @@ class _ViewerPageState extends State<ViewerPage> {
     return ok ?? false;
   }
 
-  void _setController(CadViewController next, String name) {
+  void _setController(CadViewController next, String name, {String? path}) {
     final old = _controller;
     setState(() {
       _controller = next;
       _name = name;
+      _path = path;
     });
     old?.dispose();
     WidgetsBinding.instance.addPostFrameCallback(
@@ -119,6 +125,114 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   void _focusCanvas() => _canvasFocus.requestFocus();
+
+  static bool get _desktop =>
+      !kIsWeb &&
+      const {
+        TargetPlatform.macOS,
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+      }.contains(defaultTargetPlatform);
+
+  String get _dxfName {
+    final n = _name ?? 'Untitled';
+    final dot = n.lastIndexOf('.');
+    return '${dot > 0 ? n.substring(0, dot) : n}.dxf';
+  }
+
+  /// Saves over the open file when it is a DXF on disk, else asks where.
+  Future<void> _save() async {
+    final c = _controller;
+    final path = _path;
+    if (c == null) return;
+    if (path != null &&
+        path.toLowerCase().endsWith('.dxf') &&
+        !kIsWeb &&
+        _desktop) {
+      await _writeTo(path);
+    } else {
+      await _saveAs();
+    }
+  }
+
+  /// Saves a copy as DXF (AutoCAD 2000), choosing where: a save dialog on
+  /// desktop, a download on the web, the share sheet on phones.
+  Future<void> _saveAs() async {
+    final c = _controller;
+    if (c == null) return;
+    final name = _dxfName;
+    try {
+      if (kIsWeb) {
+        final bytes = encodeDxf(c.drawing);
+        await XFile.fromData(
+          bytes,
+          mimeType: 'image/vnd.dxf',
+          name: name,
+        ).saveTo(name);
+        _saved(name, null);
+        return;
+      }
+      if (!_desktop) {
+        final bytes = encodeDxf(c.drawing);
+        final box = context.findRenderObject() as RenderBox?;
+        final result = await SharePlus.instance.share(
+          ShareParams(
+            files: [
+              XFile.fromData(bytes, mimeType: 'image/vnd.dxf', name: name),
+            ],
+            fileNameOverrides: [name],
+            sharePositionOrigin: box == null
+                ? null
+                : box.localToGlobal(Offset.zero) & box.size,
+          ),
+        );
+        if (result.status == ShareResultStatus.success) _saved(name, null);
+        return;
+      }
+      final loc = await getSaveLocation(
+        suggestedName: name,
+        acceptedTypeGroups: const [
+          XTypeGroup(label: 'DXF drawing', extensions: ['dxf']),
+        ],
+      );
+      if (loc == null) return;
+      var path = loc.path;
+      if (!path.toLowerCase().endsWith('.dxf')) path = '$path.dxf';
+      await _writeTo(path);
+    } catch (e) {
+      setState(() => _error = 'Could not save $name: $e');
+    }
+  }
+
+  Future<void> _writeTo(String path) async {
+    final c = _controller;
+    if (c == null) return;
+    try {
+      await File(path).writeAsBytes(encodeDxf(c.drawing), flush: true);
+      _saved(baseName(path), path);
+      widget.recents.add(path);
+    } catch (e) {
+      setState(() => _error = 'Could not save ${baseName(path)}: $e');
+    }
+  }
+
+  void _saved(String name, String? path) {
+    final c = _controller;
+    if (c == null) return;
+    c.session.markSaved();
+    setState(() {
+      _name = name;
+      _path = path ?? _path;
+    });
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Saved $name'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
 
   void _undo() {
     final c = _controller;
@@ -521,7 +635,7 @@ class _ViewerPageState extends State<ViewerPage> {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  'Drop a DWG or DGN file to open it',
+                  'Drop a DWG, DXF or DGN file to open it',
                   style: theme.textTheme.titleMedium,
                 ),
               ),
@@ -558,6 +672,15 @@ class _ViewerPageState extends State<ViewerPage> {
             _toggleLayers(compact),
         const SingleActivator(LogicalKeyboardKey.keyL, control: true): () =>
             _toggleLayers(compact),
+        const SingleActivator(LogicalKeyboardKey.keyS, meta: true): _save,
+        const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
+        const SingleActivator(LogicalKeyboardKey.keyS, meta: true, shift: true):
+            _saveAs,
+        const SingleActivator(
+          LogicalKeyboardKey.keyS,
+          control: true,
+          shift: true,
+        ): _saveAs,
         const SingleActivator(LogicalKeyboardKey.keyN, meta: true): _newDrawing,
         const SingleActivator(LogicalKeyboardKey.keyN, control: true):
             _newDrawing,
@@ -592,7 +715,12 @@ class _ViewerPageState extends State<ViewerPage> {
               _UndoRedo(controller: c, onUndo: _undo, onRedo: _redo),
             if (c != null && !compact) ..._wideActions(c, roomy: width >= 1000),
             if (c != null && compact) ..._compactActions(c),
-            _FileMenu(onNew: _newDrawing, onOpen: _pick),
+            _FileMenu(
+              onNew: _newDrawing,
+              onOpen: _pick,
+              onSave: c == null ? null : _save,
+              onSaveAs: c == null ? null : _saveAs,
+            ),
             const SizedBox(width: 8),
           ],
         ),
@@ -719,8 +847,14 @@ class _UndoRedo extends StatelessWidget {
 
 /// New, open (and save, where available).
 class _FileMenu extends StatelessWidget {
-  const _FileMenu({required this.onNew, required this.onOpen});
+  const _FileMenu({
+    required this.onNew,
+    required this.onOpen,
+    this.onSave,
+    this.onSaveAs,
+  });
   final VoidCallback onNew, onOpen;
+  final VoidCallback? onSave, onSaveAs;
 
   @override
   Widget build(BuildContext context) {
@@ -746,6 +880,28 @@ class _FileMenu extends StatelessWidget {
           ),
           onPressed: onOpen,
           child: const Text('Open…'),
+        ),
+        const Divider(height: 1),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.save_outlined, size: 18),
+          shortcut: SingleActivator(
+            LogicalKeyboardKey.keyS,
+            meta: mac,
+            control: !mac,
+          ),
+          onPressed: onSave,
+          child: const Text('Save'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.save_as_outlined, size: 18),
+          shortcut: SingleActivator(
+            LogicalKeyboardKey.keyS,
+            meta: mac,
+            control: !mac,
+            shift: true,
+          ),
+          onPressed: onSaveAs,
+          child: const Text('Save as DXF…'),
         ),
       ],
       builder: (context, menu, _) => IconButton(

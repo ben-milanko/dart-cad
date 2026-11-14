@@ -48,7 +48,7 @@ class StartView extends StatelessWidget {
               Text('DartCAD', style: theme.textTheme.headlineMedium),
               const SizedBox(height: 4),
               Text(
-                'View and edit AutoCAD DWG and MicroStation DGN drawings',
+                'View and edit DWG, DXF and DGN drawings',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -89,7 +89,7 @@ class StartView extends StatelessWidget {
               Text(
                 _canDrop
                     ? 'or drop a file here · $shortcut'
-                    : 'DWG R13–2018, DGN V7 and V8',
+                    : 'DWG R13–2018, DXF, DGN V7 and V8',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
