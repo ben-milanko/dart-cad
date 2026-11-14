@@ -21,6 +21,9 @@ sealed class CadPrimitive {
   /// through a layout viewport.
   CadEntity? source;
 
+  /// Drawn before everything else (solid fills), so lines stay on top.
+  bool behind = false;
+
   CadBounds get bounds;
 }
 
@@ -240,6 +243,18 @@ class CadDisplayList {
     double fraction = 0.98,
     bool Function(String layer)? include,
   }) {
+    if (include == null && fraction == 0.98) {
+      return _robust ??= _robustBounds(fraction, null);
+    }
+    return _robustBounds(fraction, include);
+  }
+
+  CadBounds? _robust;
+
+  CadBounds _robustBounds(
+    double fraction,
+    bool Function(String layer)? include,
+  ) {
     final candidates = include == null
         ? primitives
         : [

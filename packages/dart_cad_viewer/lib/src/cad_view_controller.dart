@@ -513,7 +513,8 @@ class CadViewController extends ChangeNotifier {
     ..onChange = _edited;
 
   void _edited() {
-    _rebuildList();
+    final change = session.lastChange;
+    if (change == null || !_spliceList(change)) _rebuildList();
     // Keep selected entities that still exist (undo may remove them).
     final pick = _pick;
     _selection = [
@@ -521,6 +522,49 @@ class CadViewController extends ChangeNotifier {
         if (pick.boundsOf(e) != null) e,
     ];
     notifyListeners();
+  }
+
+  /// Updates the display list for [change] by rebuilding only the
+  /// entities it touched, keeping draw order. False when it can't (another
+  /// space, viewports), and a full rebuild is needed.
+  bool _spliceList(CadEditChange change) {
+    if (!identical(change.list, entities)) return false;
+    if (change.removed.any((e) => e is CadViewport) ||
+        change.added.any((e) => e is CadViewport)) {
+      return false;
+    }
+    final old = _displayList;
+    final fresh = CadDisplayListBuilder(drawing)
+        .buildEntities(change.added, unitsPerMm: old.unitsPerMm);
+    final groups = Map<CadEntity, List<CadPrimitive>>.identity();
+    for (final p in [...old.primitives, ...fresh.primitives]) {
+      final s = p.source;
+      if (s == null) return false;
+      (groups[s] ??= []).add(p);
+    }
+    for (final e in change.removed) {
+      if (!change.added.any((a) => identical(a, e))) groups.remove(e);
+    }
+    final behind = <CadPrimitive>[], front = <CadPrimitive>[];
+    for (final e in change.list) {
+      final g = groups[e];
+      if (g == null) continue;
+      for (final p in g) {
+        (p.behind ? behind : front).add(p);
+      }
+    }
+    final layers = {...old.layers, ...fresh.layers}.toList();
+    _displayList = CadDisplayList(
+      [...behind, ...front],
+      layers: layers,
+      unitsPerMm: old.unitsPerMm,
+    );
+    _snapIndex = null;
+    _pickIndex = null;
+    _osnapIndex = null;
+    _selectionVersion++;
+    _contentVersion++;
+    return true;
   }
 
   /// The entity list of the current space.

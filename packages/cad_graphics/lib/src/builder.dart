@@ -51,8 +51,10 @@ class CadDisplayListBuilder {
 
   /// Builds just [entities] (previews of new or edited entities), resolved
   /// against the drawing's layers and blocks.
-  CadDisplayList buildEntities(List<CadEntity> entities, {double? unitsPerMm}) =>
-      _build(entities, unitsPerMm: unitsPerMm);
+  CadDisplayList buildEntities(
+    List<CadEntity> entities, {
+    double? unitsPerMm,
+  }) => _build(entities, unitsPerMm: unitsPerMm);
 
   static const _root = _Ctx(
     CadMatrix.identity,
@@ -77,8 +79,12 @@ class CadDisplayListBuilder {
     for (final e in entities) {
       if (e is CadViewport) {
         // The first viewport of a layout is the sheet itself.
+        final out0 = _out.length;
         if (paper && !firstViewport) _viewport(e);
         firstViewport = false;
+        for (var i = out0; i < _out.length; i++) {
+          _out[i].source = e;
+        }
         continue;
       }
       final out0 = _out.length, behind0 = _behind.length;
@@ -87,7 +93,9 @@ class CadDisplayListBuilder {
         _out[i].source = e;
       }
       for (var i = behind0; i < _behind.length; i++) {
-        _behind[i].source = e;
+        _behind[i]
+          ..source = e
+          ..behind = true;
       }
     }
     return CadDisplayList(

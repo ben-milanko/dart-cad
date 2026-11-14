@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/gestures.dart';
@@ -85,6 +86,7 @@ Future<void> _mouseDrag(WidgetTester t, Offset from, Offset to) async {
 }
 
 void main() {
+  spliceTests();
   testWidgets('click selects, Shift+click and Escape deselect', (t) async {
     final c = await _pump(t, _drawing());
     expect(c.tool, CadTool.select);
@@ -501,5 +503,67 @@ void main() {
     expect(open.vertices.first.y, closeTo(-1, 1e-9));
     expect(open.vertices[1].x, closeTo(11, 1e-9));
     expect(commandHelp.map((h) => h.$1), contains('OFFSET'));
+  });
+}
+
+/// What a display list draws, comparable across rebuilds.
+List<String> _signature(List<CadPrimitive> ps) => [
+  for (final p in ps)
+    '${p.runtimeType} ${p.layer} ${p.color} ${p.bounds}'
+        '${p is CadClipGroup ? _signature(p.children) : ''}',
+];
+
+void spliceTests() {
+  testWidgets('incremental redraw matches a full rebuild', (t) async {
+    final d = CadDrawing(
+      layers: {'0': const CadLayer('0'), 'H': const CadLayer('H')},
+      blocks: {
+        'B': CadBlock('B', entities: [_line(0, 0, 5, 5)]),
+      },
+      modelSpace: [
+        _line(0, 0, 10, 0),
+        const CadHatch(
+          CadEntityProps(layer: 'H'),
+          solid: true,
+          loops: [
+            [
+              CadPolylineVertex(0, 0),
+              CadPolylineVertex(10, 0),
+              CadPolylineVertex(10, 10),
+            ],
+          ],
+        ),
+        const CadInsert(CadEntityProps(), block: 'B', position: CadVec3(20, 0)),
+        _line(0, 5, 10, 5),
+      ],
+    );
+    final c = CadViewController(d);
+    void check(String what) {
+      final full = CadDisplayListBuilder(d).buildModel();
+      expect(
+        _signature(c.displayList.primitives),
+        _signature(full.primitives),
+        reason: what,
+      );
+    }
+
+    c.select([d.modelSpace[1]]);
+    c.transformSelection(CadTransforms.move(3, 3));
+    check('move hatch');
+    c.select([d.modelSpace[2], d.modelSpace[0]]);
+    c.transformSelection(CadTransforms.rotate(0, 0, 1), copy: true);
+    check('copy');
+    c.eraseSelection();
+    check('erase');
+    c.addEntities([_line(1, 1, 2, 2, 'NEWLAYER')]);
+    check('add on a new layer');
+    expect(c.displayList.layers, contains('NEWLAYER'));
+    while (c.undo()) {
+      check('undo');
+    }
+    while (c.redo()) {
+      check('redo');
+    }
+    c.dispose();
   });
 }

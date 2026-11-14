@@ -4,9 +4,22 @@ import 'package:cad_model/cad_model.dart';
 import 'entity_ops.dart';
 
 class _Step {
-  _Step(this.label, this.redo, this.undo);
+  _Step(this.label, this.redo, this.undo, [this.forward, this.backward]);
   final String label;
   final void Function() redo, undo;
+
+  /// What [redo] and [undo] change, for incremental redraws; null when
+  /// the step changes tables (layers), which needs a full redraw.
+  final CadEditChange? forward, backward;
+}
+
+/// Entities a step took out of and put into one space's list.
+class CadEditChange {
+  const CadEditChange(this.list, this.removed, this.added);
+
+  /// The space's entity list.
+  final List<CadEntity> list;
+  final List<CadEntity> removed, added;
 }
 
 /// Undoable edits to a drawing. Entities are immutable, so an edit swaps
@@ -28,6 +41,10 @@ class CadEditSession {
   /// Called after any change.
   void Function()? onChange;
 
+  /// The entities the latest edit, undo or redo swapped, or null when it
+  /// changed something else (a layer) and everything should be redrawn.
+  CadEditChange? lastChange;
+
   int get revision => _revision;
   bool get canUndo => _undo.isNotEmpty;
   bool get canRedo => _redo.isNotEmpty;
@@ -40,6 +57,7 @@ class CadEditSession {
   void markSaved() => _savedRevision = _revision;
 
   void _push(_Step s) {
+    lastChange = s.forward;
     s.redo();
     _undo.add(s);
     if (_undo.length > maxUndo) _undo.removeAt(0);
@@ -50,7 +68,9 @@ class CadEditSession {
 
   bool undo() {
     if (_undo.isEmpty) return false;
-    final s = _undo.removeLast()..undo();
+    final s = _undo.removeLast();
+    lastChange = s.backward;
+    s.undo();
     _redo.add(s);
     _revision--;
     onChange?.call();
@@ -59,7 +79,9 @@ class CadEditSession {
 
   bool redo() {
     if (_redo.isEmpty) return false;
-    final s = _redo.removeLast()..redo();
+    final s = _redo.removeLast();
+    lastChange = s.forward;
+    s.redo();
     _undo.add(s);
     _revision++;
     onChange?.call();
@@ -103,11 +125,15 @@ class CadEditSession {
       inserted.add((at++, e));
     }
     if (removed.isEmpty && inserted.isEmpty) return;
+    final out = [for (final (_, e) in removed) e];
+    final into = [for (final (_, e) in inserted) e];
     _push(
       _Step(
         label,
         () => _apply(list, removed, inserted),
         () => _apply(list, inserted, removed),
+        CadEditChange(list, out, into),
+        CadEditChange(list, into, out),
       ),
     );
   }
