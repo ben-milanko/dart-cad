@@ -102,6 +102,7 @@ class CadEditSession {
     Map<CadEntity, CadEntity> replace = const {},
     Iterable<CadEntity> remove = const [],
     Iterable<CadEntity> add = const [],
+    List<CadBlock> blocks = const [],
   }) {
     final gone = Set<CadEntity>.identity()..addAll(remove);
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
@@ -127,11 +128,32 @@ class CadEditSession {
     if (removed.isEmpty && inserted.isEmpty) return;
     final out = [for (final (_, e) in removed) e];
     final into = [for (final (_, e) in inserted) e];
+    // New blocks (dimensions) come and go with the entities using them.
+    void addBlocks() {
+      for (final b in blocks) {
+        drawing.blocks[b.name] = b;
+      }
+      if (blocks.isNotEmpty) drawing.invalidateIndexes();
+    }
+
+    void removeBlocks() {
+      for (final b in blocks) {
+        drawing.blocks.remove(b.name);
+      }
+      if (blocks.isNotEmpty) drawing.invalidateIndexes();
+    }
+
     _push(
       _Step(
         label,
-        () => _apply(list, removed, inserted),
-        () => _apply(list, inserted, removed),
+        () {
+          addBlocks();
+          _apply(list, removed, inserted);
+        },
+        () {
+          _apply(list, inserted, removed);
+          removeBlocks();
+        },
         CadEditChange(list, out, into),
         CadEditChange(list, into, out),
       ),

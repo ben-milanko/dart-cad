@@ -4,7 +4,17 @@ import 'package:material_ui/material_ui.dart';
 
 /// Drawn icons for the CAD commands Material has no symbol for, in the
 /// style of AutoCAD's ribbon (geometry with its defining points).
-enum CadGlyph { line, polyline, circle, arc, rectangle, text, point, offset }
+enum CadGlyph {
+  line,
+  polyline,
+  circle,
+  arc,
+  rectangle,
+  text,
+  point,
+  offset,
+  dimension,
+}
 
 class CadIcon extends StatelessWidget {
   const CadIcon(this.glyph, {super.key, this.size = 20});
@@ -94,6 +104,24 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawLine(p(0.2, 0.5), p(0.8, 0.5), line..strokeWidth = s / 16);
         canvas.drawLine(p(0.5, 0.2), p(0.5, 0.8), line);
         canvas.drawCircle(p(0.5, 0.5), s * 0.12, dot);
+      case CadGlyph.dimension:
+        canvas.drawLine(p(0.14, 0.3), p(0.14, 0.86), line);
+        canvas.drawLine(p(0.86, 0.3), p(0.86, 0.86), line);
+        canvas.drawLine(p(0.14, 0.62), p(0.86, 0.62), line);
+        for (final (tip, dir) in [
+          (p(0.14, 0.62), 1.0),
+          (p(0.86, 0.62), -1.0),
+        ]) {
+          canvas.drawPath(
+            Path()
+              ..moveTo(tip.dx, tip.dy)
+              ..lineTo(tip.dx + dir * s * 0.18, tip.dy - s * 0.08)
+              ..lineTo(tip.dx + dir * s * 0.18, tip.dy + s * 0.08)
+              ..close(),
+            dot,
+          );
+        }
+        canvas.drawLine(p(0.38, 0.4), p(0.62, 0.4), line..strokeWidth = s / 16);
       case CadGlyph.offset:
         canvas.drawArc(
           Rect.fromCircle(center: p(0.85, 0.85), radius: s * 0.62),

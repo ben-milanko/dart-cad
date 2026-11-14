@@ -126,6 +126,11 @@ List<CadGrip> gripsOf(CadEntity e) {
       return [_g(_wcs(normal, position), mv, 0)];
     case CadMText(:final position):
       return [_g(position, mv, 0)];
+    case CadInsert(:final block)
+        when block.startsWith('*D') || block.startsWith('*d'):
+      // Dimensions sit at the origin with their geometry in the block; a
+      // grip there would be far from anything on screen.
+      return const [];
     case CadInsert(:final position, :final normal):
       return [_g(_wcs(normal, position), mv, 0)];
     case CadViewport(:final center):

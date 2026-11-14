@@ -43,8 +43,8 @@ Enter, Cancel and a keyboard button for values.
 | `L` LINE | `REC` RECTANG | `M` MOVE | `O` OFFSET |
 | `PL` PLINE | `T` TEXT | `CO` COPY | `TR` TRIM |
 | `C` CIRCLE | `PO` POINT | `RO` ROTATE | `EX` EXTEND |
-| `A` ARC (3 points) | | `SC` SCALE | `F` FILLET |
-| | | `MI` MIRROR | `AR` ARRAY, `ARRAYPOLAR` |
+| `A` ARC (3 points) | `DLI` DIMLINEAR | `SC` SCALE | `F` FILLET |
+| | `DAL` DIMALIGNED | `MI` MIRROR | `AR` ARRAY, `ARRAYPOLAR` |
 | | | `E` ERASE | `X` EXPLODE |
 
 Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and

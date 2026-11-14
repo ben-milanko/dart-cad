@@ -87,6 +87,7 @@ Future<void> _mouseDrag(WidgetTester t, Offset from, Offset to) async {
 
 void main() {
   spliceTests();
+  dimensionTests();
   draftingAidTests();
   layerTests();
   modifyCommandTests();
@@ -778,5 +779,39 @@ void draftingAidTests() {
     c.hover(c.toScreen(Offset(g * 3.2, g * 1.9)));
     expect(c.pointer.value!.point.dx, closeTo(g * 3, 1e-9));
     expect(c.pointer.value!.point.dy, closeTo(g * 2, 1e-9));
+  });
+}
+
+void dimensionTests() {
+  testWidgets('DIMLINEAR picks horizontal or vertical; DIMALIGNED', (t) async {
+    final d = CadDrawing(layers: {'0': const CadLayer('0')});
+    final c = await _pump(t, d);
+    c.osnapOn = false;
+    c.polarOn = false;
+    c.runCommand('DLI');
+    c.commandInput('0,0');
+    c.commandInput('100,40');
+    c.hover(c.toScreen(const Offset(50, 80)));
+    expect(c.command!.preview(c.cursorWorld!), isNotEmpty);
+    c.commandInput('50,80');
+    final ins = d.modelSpace.single as CadInsert;
+    final texts = d.block(ins.block)!.entities.whereType<CadText>();
+    expect(texts.single.text, '100');
+    // To the side: vertical.
+    c.runCommand('DLI');
+    c.commandInput('0,0');
+    c.commandInput('100,40');
+    c.commandInput('150,20');
+    final v = d.modelSpace.last as CadInsert;
+    expect(d.block(v.block)!.entities.whereType<CadText>().single.text, '40');
+    c.runCommand('DAL');
+    c.commandInput('0,0');
+    c.commandInput('30,40');
+    c.commandInput('0,40');
+    final a = d.modelSpace.last as CadInsert;
+    expect(d.block(a.block)!.entities.whereType<CadText>().single.text, '50');
+    expect(d.blocks, hasLength(3));
+    c.undo();
+    expect(d.blocks, hasLength(2));
   });
 }
