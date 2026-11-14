@@ -37,6 +37,11 @@ const modifyItems = [
   PaletteItem('SCALE', 'Scale', 'SC', icon: Icons.open_in_full),
   PaletteItem('MIRROR', 'Mirror', 'MI', icon: Icons.flip),
   PaletteItem('OFFSET', 'Offset', 'O', glyph: CadGlyph.offset),
+  PaletteItem('TRIM', 'Trim', 'TR', icon: Icons.content_cut),
+  PaletteItem('EXTEND', 'Extend', 'EX', icon: Icons.keyboard_tab),
+  PaletteItem('FILLET', 'Fillet', 'F', icon: Icons.rounded_corner),
+  PaletteItem('ARRAY', 'Array', 'AR', icon: Icons.grid_view),
+  PaletteItem('EXPLODE', 'Explode', 'X', icon: Icons.scatter_plot_outlined),
   PaletteItem('ERASE', 'Erase', 'E', icon: Icons.delete_outline),
 ];
 
