@@ -475,28 +475,42 @@ class _CadViewState extends State<CadView> {
                 onScaleStart: _onScaleStart,
                 onScaleUpdate: _onScaleUpdate,
                 onScaleEnd: _onScaleEnd,
-                child: CustomPaint(
-                  size: size,
-                  painter: _Painter(
-                    picture: picture,
-                    selection: _ensureSelectionPicture(),
-                    origin: _origin,
-                    center: _c.center,
-                    scale: _c.scale,
-                    background: _c.darkBackground
-                        ? const Color(0xFF1E2127)
-                        : const Color(0xFFFFFFFF),
-                  ),
-                  foregroundPainter: _OverlayPainter(
-                    controller: _c,
-                    box: _box,
-                    boxIsSelection: () => _drag == _Drag.selectBox,
-                    accent: widget.accentColor,
-                    dark: _c.darkBackground,
-                    selection: _selPicture,
-                    origin: _origin,
-                    crosshair: () => _mouseInside && _c.tool == CadTool.select,
-                  ),
+                // Separate layers: pointer moves repaint only the overlay,
+                // not the (possibly huge) drawing picture.
+                child: Stack(
+                  children: [
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        size: size,
+                        painter: _Painter(
+                          picture: picture,
+                          selection: _ensureSelectionPicture(),
+                          origin: _origin,
+                          center: _c.center,
+                          scale: _c.scale,
+                          background: _c.darkBackground
+                              ? const Color(0xFF1E2127)
+                              : const Color(0xFFFFFFFF),
+                        ),
+                      ),
+                    ),
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        size: size,
+                        painter: _OverlayPainter(
+                          controller: _c,
+                          box: _box,
+                          boxIsSelection: () => _drag == _Drag.selectBox,
+                          accent: widget.accentColor,
+                          dark: _c.darkBackground,
+                          selection: _selPicture,
+                          origin: _origin,
+                          crosshair: () =>
+                              _mouseInside && _c.tool == CadTool.select,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

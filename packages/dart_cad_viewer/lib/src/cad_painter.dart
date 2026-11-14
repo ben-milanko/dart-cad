@@ -199,25 +199,8 @@ class CadPictureRecorder {
     // Lay out at a fixed size and scale, so tiny or huge drawing units
     // don't hit font-size limits.
     final k = t.height / (_capHeight * _layoutFontSize);
-    final painter = TextPainter(
-      text: TextSpan(
-        text: t.text,
-        style: TextStyle(
-          color: _color(t.color),
-          fontFamily: fontFamily,
-          fontSize: _layoutFontSize,
-          height: 1.25,
-        ),
-      ),
-      textAlign: switch (t.anchorX) {
-        CadTextAnchorX.left => TextAlign.left,
-        CadTextAnchorX.center => TextAlign.center,
-        CadTextAnchorX.right => TextAlign.right,
-      },
-      textDirection: TextDirection.ltr,
-    );
     final maxWidth = t.wrapWidth > 0 ? t.wrapWidth / k : double.infinity;
-    painter.layout(maxWidth: maxWidth);
+    final painter = _layout(t, maxWidth);
     final baseline = painter.computeDistanceToActualBaseline(
       TextBaseline.alphabetic,
     );
@@ -258,6 +241,58 @@ class CadPictureRecorder {
     canvas.scale(sx, k);
     painter.paint(canvas, Offset(dx, dy));
     canvas.restore();
-    painter.dispose();
+  }
+
+  /// Laid-out text, shared across recordings: re-recording after an edit,
+  /// a layer toggle or a lineweight zoom step reuses every layout, and
+  /// sheets repeat the same strings (DGN often stores text a character
+  /// at a time). Paragraphs are immutable once laid out, and a picture
+  /// keeps what it drew alive, so evicting is safe.
+  static final _layouts =
+      <(String, int, String?, CadTextAnchorX, double), TextPainter>{};
+  static const _maxLayouts = 50000;
+
+  /// Number of cached text layouts (for tests).
+  static int get cachedLayouts => _layouts.length;
+
+  /// Drops every cached text layout.
+  static void clearLayoutCache() {
+    for (final p in _layouts.values) {
+      p.dispose();
+    }
+    _layouts.clear();
+  }
+
+  TextPainter _layout(CadTextRun t, double maxWidth) {
+    final color = _color(t.color);
+    final key = (t.text, color.toARGB32(), fontFamily, t.anchorX, maxWidth);
+    final hit = _layouts.remove(key);
+    if (hit != null) {
+      _layouts[key] = hit; // most recently used last
+      return hit;
+    }
+    final painter = TextPainter(
+      text: TextSpan(
+        text: t.text,
+        style: TextStyle(
+          color: color,
+          fontFamily: fontFamily,
+          fontSize: _layoutFontSize,
+          height: 1.25,
+        ),
+      ),
+      textAlign: switch (t.anchorX) {
+        CadTextAnchorX.left => TextAlign.left,
+        CadTextAnchorX.center => TextAlign.center,
+        CadTextAnchorX.right => TextAlign.right,
+      },
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: maxWidth);
+    _layouts[key] = painter;
+    if (_layouts.length > _maxLayouts) {
+      final oldest = _layouts.keys.first;
+      _layouts.remove(oldest)!.dispose();
+    }
+    return painter;
   }
 }
