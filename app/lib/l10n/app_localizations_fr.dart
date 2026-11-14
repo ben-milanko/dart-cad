@@ -1,0 +1,570 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline => 'Consultez et modifiez des dessins DWG, DXF et DGN';
+
+  @override
+  String get openDrawing => 'Ouvrir un dessin';
+
+  @override
+  String get newDrawing => 'Nouveau dessin';
+
+  @override
+  String dropHint(String shortcut) {
+    return 'ou déposez un fichier ici · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 et V8';
+
+  @override
+  String get recentFiles => 'Récents';
+
+  @override
+  String get clearRecent => 'Effacer';
+
+  @override
+  String get removeFromList => 'Retirer de la liste';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get close => 'Fermer';
+
+  @override
+  String get discardTitle => 'Ignorer les modifications ?';
+
+  @override
+  String discardBody(String name) {
+    return '$name contient des modifications non enregistrées.';
+  }
+
+  @override
+  String get discardBodyUntitled =>
+      'Ce dessin contient des modifications non enregistrées.';
+
+  @override
+  String get discard => 'Ignorer';
+
+  @override
+  String get untitled => 'Sans titre';
+
+  @override
+  String get drawing => 'Dessin';
+
+  @override
+  String get dxfFileType => 'Dessin DXF';
+
+  @override
+  String get drawingsFileType => 'Dessins';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return 'Impossible d\'enregistrer $name : $error';
+  }
+
+  @override
+  String saved(String name) {
+    return '$name enregistré';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return 'Impossible d\'ouvrir le sélecteur de fichiers : $error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return 'Impossible de lire $name. Il a peut-être été déplacé ou supprimé.';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Certaines parties de ce dessin n\'ont pas pu être lues ($countString erreurs). Voir les infos du dessin.',
+      one: 'Certaines parties de ce dessin n\'ont pas pu être lues (1 erreur). Voir les infos du dessin.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name : $message';
+  }
+
+  @override
+  String get notADrawing => 'Ce n\'est pas un fichier DWG, DXF ou DGN';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return 'Impossible de lire $name : $error';
+  }
+
+  @override
+  String opening(String name) {
+    return 'Ouverture de $name…';
+  }
+
+  @override
+  String get dropToOpen => 'Déposez un fichier DWG, DXF ou DGN pour l\'ouvrir';
+
+  @override
+  String get info => 'Infos';
+
+  @override
+  String get dismiss => 'Fermer';
+
+  @override
+  String repeatCommand(String command) {
+    return 'Répéter $command';
+  }
+
+  @override
+  String get undo => 'Annuler';
+
+  @override
+  String undoNamed(String label) {
+    return 'Annuler $label';
+  }
+
+  @override
+  String get redo => 'Rétablir';
+
+  @override
+  String redoNamed(String label) {
+    return 'Rétablir $label';
+  }
+
+  @override
+  String get deselectAll => 'Tout désélectionner';
+
+  @override
+  String get selectAll => 'Tout sélectionner';
+
+  @override
+  String get undoPaste => 'Coller';
+
+  @override
+  String get propertiesTab => 'Propriétés';
+
+  @override
+  String get layersTab => 'Calques';
+
+  @override
+  String get closeDrawing => 'Fermer le dessin';
+
+  @override
+  String get zoomOut => 'Zoom arrière (−)';
+
+  @override
+  String get zoomIn => 'Zoom avant (+)';
+
+  @override
+  String get zoomExtentsHome => 'Zoom étendu (Home)';
+
+  @override
+  String get zoomExtents => 'Zoom étendu';
+
+  @override
+  String get propertiesAndLayers => 'Propriétés et calques';
+
+  @override
+  String get fileMenu => 'Fichier';
+
+  @override
+  String get openFile => 'Ouvrir…';
+
+  @override
+  String get save => 'Enregistrer';
+
+  @override
+  String get saveAsDxf => 'Enregistrer en DXF…';
+
+  @override
+  String get language => 'Langue';
+
+  @override
+  String get languageSystem => 'Langue du système';
+
+  @override
+  String get toolSelect => 'Sélectionner';
+
+  @override
+  String get toolPan => 'Panoramique';
+
+  @override
+  String get toolZoomWindow => 'Zoom fenêtre (Z)';
+
+  @override
+  String get toolMeasure => 'Mesurer (DI)';
+
+  @override
+  String get showLineweights => 'Afficher les épaisseurs de ligne';
+
+  @override
+  String get darkBackground => 'Fond sombre';
+
+  @override
+  String get displayMenu => 'Affichage';
+
+  @override
+  String get drawingInfo => 'Infos du dessin';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Infos du dessin ($countString messages de lecture)',
+      one: 'Infos du dessin (1 message de lecture)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => 'Dessiner et modifier';
+
+  @override
+  String get paletteDraw => 'Dessiner';
+
+  @override
+  String get paletteModify => 'Modifier';
+
+  @override
+  String get hintDragZoomBox => 'Tracez un cadre pour zoomer dessus';
+
+  @override
+  String get hintMeasureFirstClick =>
+      'Cliquez sur le premier point · accrochage aux sommets';
+
+  @override
+  String get hintMeasureFirstTap =>
+      'Touchez le premier point · accrochage aux sommets';
+
+  @override
+  String get hintMeasureSecondClick => 'Cliquez sur le deuxième point';
+
+  @override
+  String get hintMeasureSecondTap => 'Touchez le deuxième point';
+
+  @override
+  String get doneEsc => 'Terminé (Esc)';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$visibleString/$totalString calques',
+      one: '$visibleString/1 calque',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString sélectionné(s)';
+  }
+
+  @override
+  String get statusGrid => 'GRILLE';
+
+  @override
+  String get statusSnap => 'RESOL';
+
+  @override
+  String get statusPolar => 'POLAIRE';
+
+  @override
+  String get statusOsnap => 'ACCROBJ';
+
+  @override
+  String get statusOrtho => 'ORTHO';
+
+  @override
+  String get statusGridTooltip => 'Affichage de la grille (F7)';
+
+  @override
+  String get statusSnapTooltip => 'Accrochage à la grille (F9)';
+
+  @override
+  String get statusPolarTooltip => 'Repérage polaire, 45° (F10)';
+
+  @override
+  String get statusOsnapTooltip => 'Accrochage aux objets (F3)';
+
+  @override
+  String get statusOrthoTooltip => 'Mode Ortho (F8)';
+
+  @override
+  String get typeACommand => 'Entrez une commande';
+
+  @override
+  String get typeAValue => 'Entrez une valeur';
+
+  @override
+  String get valueHint => 'Valeur, x,y ou @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => 'Format';
+
+  @override
+  String get infoVersion => 'Version';
+
+  @override
+  String get infoUnits => 'Unités';
+
+  @override
+  String get infoModelEntities => 'Entités de l\'espace objet';
+
+  @override
+  String get infoLayers => 'Calques';
+
+  @override
+  String get infoBlocks => 'Blocs';
+
+  @override
+  String get infoLayouts => 'Présentations';
+
+  @override
+  String get infoNone => 'Aucune';
+
+  @override
+  String get unitsNotSet => 'Non défini';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': 'Pouces',
+      'feet': 'Pieds',
+      'miles': 'Miles',
+      'millimeters': 'Millimètres',
+      'centimeters': 'Centimètres',
+      'meters': 'Mètres',
+      'kilometers': 'Kilomètres',
+      'other': 'Sans unité',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => 'Lu sans problème.';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Messages de lecture ($countString)';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…et $countString de plus';
+  }
+
+  @override
+  String get noSelection => 'Aucune sélection';
+
+  @override
+  String get currentLayer => 'Calque courant';
+
+  @override
+  String get selectionHelp =>
+      'Sélectionnez des objets pour voir et modifier leurs propriétés. Cliquez pour choisir, faites glisser de gauche à droite pour une fenêtre ou de droite à gauche pour une capture.';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type ($countString)';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Tout ($countString)';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => 'Général';
+
+  @override
+  String get sectionGeometry => 'Géométrie';
+
+  @override
+  String get propLayer => 'Calque';
+
+  @override
+  String get propColor => 'Couleur';
+
+  @override
+  String get propLinetype => 'Type de ligne';
+
+  @override
+  String get propLineweight => 'Epaisseur de ligne';
+
+  @override
+  String get varies => '*VARIE*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value mm';
+  }
+
+  @override
+  String get propStartX => 'Départ X';
+
+  @override
+  String get propStartY => 'Départ Y';
+
+  @override
+  String get propEndX => 'Fin X';
+
+  @override
+  String get propEndY => 'Fin Y';
+
+  @override
+  String get propLength => 'Longueur';
+
+  @override
+  String get propAngle => 'Angle';
+
+  @override
+  String get propCenterX => 'Centre X';
+
+  @override
+  String get propCenterY => 'Centre Y';
+
+  @override
+  String get propRadius => 'Rayon';
+
+  @override
+  String get propDiameter => 'Diamètre';
+
+  @override
+  String get propCircumference => 'Circonférence';
+
+  @override
+  String get propArea => 'Aire';
+
+  @override
+  String get propStartAngle => 'Angle de départ';
+
+  @override
+  String get propEndAngle => 'Angle de fin';
+
+  @override
+  String get propArcLength => 'Longueur d\'arc';
+
+  @override
+  String get propVertices => 'Sommets';
+
+  @override
+  String get propClosed => 'Fermée';
+
+  @override
+  String get propGlobalWidth => 'Largeur globale';
+
+  @override
+  String get propContents => 'Contenu';
+
+  @override
+  String get propHeight => 'Hauteur';
+
+  @override
+  String get propRotation => 'Rotation';
+
+  @override
+  String get propPosition => 'Position';
+
+  @override
+  String get propStyle => 'Style';
+
+  @override
+  String get propName => 'Nom';
+
+  @override
+  String get propScale => 'Echelle';
+
+  @override
+  String get propAttribute => 'Attribut';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => 'Etendue min.';
+
+  @override
+  String get propExtentsMax => 'Etendue max.';
+
+  @override
+  String get editText => 'Modifier le texte';
+}

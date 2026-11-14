@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_l10n.dart';
 import 'recent_files.dart';
 
 /// Shown before a drawing is open: open button, drop hint, recent files.
@@ -32,6 +33,7 @@ class StartView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l = appL10n(context);
     final shortcut = defaultTargetPlatform == TargetPlatform.macOS
         ? '⌘O'
         : 'Ctrl+O';
@@ -45,10 +47,10 @@ class StartView extends StatelessWidget {
             children: [
               Icon(Icons.architecture, size: 72, color: scheme.primary),
               const SizedBox(height: 16),
-              Text('DartCAD', style: theme.textTheme.headlineMedium),
+              Text(l.appTitle, style: theme.textTheme.headlineMedium),
               const SizedBox(height: 4),
               Text(
-                'View and edit DWG, DXF and DGN drawings',
+                l.appTagline,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -63,7 +65,7 @@ class StartView extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: onOpen,
                     icon: const Icon(Icons.folder_open),
-                    label: const Text('Open drawing'),
+                    label: Text(l.openDrawing),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
@@ -75,7 +77,7 @@ class StartView extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: onNew,
                       icon: const Icon(Icons.note_add_outlined),
-                      label: const Text('New drawing'),
+                      label: Text(l.newDrawing),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,
@@ -87,9 +89,8 @@ class StartView extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                _canDrop
-                    ? 'or drop a file here · $shortcut'
-                    : 'DWG R13–2018, DXF, DGN V7 and V8',
+                _canDrop ? l.dropHint(shortcut) : l.supportedFormats,
+                textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -107,17 +108,24 @@ class StartView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              16,
+                              8,
+                              4,
+                              0,
+                            ),
                             child: Row(
                               children: [
-                                Text(
-                                  'Recent',
-                                  style: theme.textTheme.titleSmall,
+                                Expanded(
+                                  child: Text(
+                                    l.recentFiles,
+                                    style: theme.textTheme.titleSmall,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                                const Spacer(),
                                 TextButton(
                                   onPressed: recents.clear,
-                                  child: const Text('Clear'),
+                                  child: Text(l.clearRecent),
                                 ),
                               ],
                             ),
@@ -140,7 +148,7 @@ class StartView extends StatelessWidget {
                               ),
                               onTap: () => onOpenRecent(p),
                               trailing: IconButton(
-                                tooltip: 'Remove from list',
+                                tooltip: l.removeFromList,
                                 icon: const Icon(Icons.close, size: 18),
                                 onPressed: () => recents.remove(p),
                               ),

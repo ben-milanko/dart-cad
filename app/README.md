@@ -75,6 +75,17 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - **Undo** Cmd/Ctrl+Z, **redo** Cmd+Shift+Z / Ctrl+Y, **copy and paste**
   Cmd/Ctrl+C and V (pastes at the cursor).
 
+## Languages
+
+The app follows the device language, or the one picked under File →
+Language (remembered between runs): English (US, UK, Australia), Arabic,
+Chinese (Simplified and Traditional), Dutch, French, German, Hindi,
+Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil),
+Russian, Spanish, Thai, Turkish, Ukrainian and Vietnamese. Command names
+and option letters stay English, as in AutoCAD's international editions;
+prompts, menus and messages are translated. See
+[../doc/i18n.md](../doc/i18n.md) for adding strings and languages.
+
 ## Development
 
 ```sh

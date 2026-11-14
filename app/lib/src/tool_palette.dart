@@ -1,6 +1,7 @@
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_l10n.dart';
 import 'cad_icons.dart';
 
 /// A draw or modify command for the palette.
@@ -12,9 +13,15 @@ class PaletteItem {
     this.icon,
     this.glyph,
   });
+
+  /// English command name, alias and display [label]; [labelIn] gives
+  /// the label in the UI language.
   final String command, label, alias;
   final IconData? icon;
   final CadGlyph? glyph;
+
+  String labelIn(BuildContext context) =>
+      commandLabel(command, cadL10n(context));
 
   Widget iconWidget([double size = 20]) =>
       glyph != null ? CadIcon(glyph!, size: size) : Icon(icon, size: size);
@@ -72,7 +79,7 @@ class ToolPalette extends StatelessWidget {
     Widget button(PaletteItem it) {
       final active = c.command?.name == it.command;
       return Tooltip(
-        message: '${it.label} (${it.alias})',
+        message: '${it.labelIn(context)} (${it.alias})',
         waitDuration: const Duration(milliseconds: 300),
         child: IconButton(
           isSelected: active,
@@ -94,13 +101,13 @@ class ToolPalette extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Column(
             children: [
-              _Label('Draw', theme),
+              _Label(appL10n(context).paletteDraw, theme),
               for (final it in drawItems) button(it),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 6),
                 child: SizedBox(width: 28, child: Divider(height: 1)),
               ),
-              _Label('Modify', theme),
+              _Label(appL10n(context).paletteModify, theme),
               for (final it in modifyItems) button(it),
             ],
           ),
@@ -158,8 +165,9 @@ Future<void> showCommandSheet(BuildContext context, CadViewController c) =>
                             it.iconWidget(24),
                             const SizedBox(height: 4),
                             Text(
-                              it.label,
+                              it.labelIn(context),
                               style: Theme.of(context).textTheme.bodySmall,
+                              textAlign: TextAlign.center,
                             ),
                           ],
                         ),
@@ -176,8 +184,8 @@ Future<void> showCommandSheet(BuildContext context, CadViewController c) =>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                grid('Draw', drawItems),
-                grid('Modify', modifyItems),
+                grid(appL10n(context).paletteDraw, drawItems),
+                grid(appL10n(context).paletteModify, modifyItems),
                 const SizedBox(height: 8),
               ],
             ),
