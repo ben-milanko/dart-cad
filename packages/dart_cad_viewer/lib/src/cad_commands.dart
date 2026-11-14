@@ -196,7 +196,9 @@ class LineCommand extends CadCommand {
       return true;
     }
     if (k == 'U' && _made > 0) {
-      c.undo();
+      // Undo inside the command keeps it running (controller.undo()
+      // would cancel it).
+      c.session.undo();
       _pts.removeLast();
       _made--;
       return true;

@@ -407,6 +407,7 @@ class _ViewerPageState extends State<ViewerPage> {
         CadViewController(drawing, darkBackground: old?.darkBackground ?? true)
           ..showLineweights = old?.showLineweights ?? true,
         name,
+        path: path,
       );
       setState(() {
         _error = errors == 0
@@ -1222,57 +1223,77 @@ class _StatusBar extends StatelessWidget {
           final units = c.unitLabel;
           return Row(
             children: [
-              _SpaceTabs(controller: c),
-              Text(
-                '${units.isEmpty ? '' : '$units · '}'
-                '${c.visibleLayerCount}/${c.layers.length} layers',
-                style: style,
+              Expanded(
+                child: Row(
+                  children: [
+                    _SpaceTabs(controller: c),
+                    Flexible(
+                      child: Text(
+                        '${units.isEmpty ? '' : '$units · '}'
+                        '${c.visibleLayerCount}/${c.layers.length} layers'
+                        '${c.selection.isEmpty ? '' : '  ·  ${c.selection.length} selected'}',
+                        style: style,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              if (c.selection.isNotEmpty)
-                Text('  ·  ${c.selection.length} selected', style: style),
-              const Spacer(),
-              ValueListenableBuilder(
-                valueListenable: c.pointer,
-                builder: (context, p, _) {
-                  if (p == null) return const SizedBox.shrink();
-                  final at = p.point;
-                  return Text(
-                    'X ${c.formatCoordinate(at.dx)}   '
-                    'Y ${c.formatCoordinate(at.dy)}',
-                    style: style,
-                  );
-                },
-              ),
-              const SizedBox(width: 12),
-              _Toggle(
-                label: 'GRID',
-                tooltip: 'Grid display (F7)',
-                on: c.gridOn,
-                onTap: c.toggleGrid,
-              ),
-              _Toggle(
-                label: 'SNAP',
-                tooltip: 'Snap to grid (F9)',
-                on: c.gridSnapOn,
-                onTap: c.toggleGridSnap,
-              ),
-              _Toggle(
-                label: 'POLAR',
-                tooltip: 'Polar tracking, 45° (F10)',
-                on: c.polarOn,
-                onTap: c.togglePolar,
-              ),
-              _Toggle(
-                label: 'OSNAP',
-                tooltip: 'Object snap (F3)',
-                on: c.osnapOn,
-                onTap: c.toggleOsnap,
-              ),
-              _Toggle(
-                label: 'ORTHO',
-                tooltip: 'Ortho mode (F8)',
-                on: c.orthoOn,
-                onTap: c.toggleOrtho,
+              // Coordinates and mode toggles scroll rather than overflow
+              // in narrow windows.
+              Flexible(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  reverse: true,
+                  child: Row(
+                    children: [
+                      ValueListenableBuilder(
+                        valueListenable: c.pointer,
+                        builder: (context, p, _) {
+                          if (p == null) return const SizedBox.shrink();
+                          final at = p.point;
+                          return Text(
+                            'X ${c.formatCoordinate(at.dx)}   '
+                            'Y ${c.formatCoordinate(at.dy)}',
+                            style: style,
+                          );
+                        },
+                      ),
+                      const SizedBox(width: 12),
+                      _Toggle(
+                        label: 'GRID',
+                        tooltip: 'Grid display (F7)',
+                        on: c.gridOn,
+                        onTap: c.toggleGrid,
+                      ),
+                      _Toggle(
+                        label: 'SNAP',
+                        tooltip: 'Snap to grid (F9)',
+                        on: c.gridSnapOn,
+                        onTap: c.toggleGridSnap,
+                      ),
+                      _Toggle(
+                        label: 'POLAR',
+                        tooltip: 'Polar tracking, 45° (F10)',
+                        on: c.polarOn,
+                        onTap: c.togglePolar,
+                      ),
+                      _Toggle(
+                        label: 'OSNAP',
+                        tooltip: 'Object snap (F3)',
+                        on: c.osnapOn,
+                        onTap: c.toggleOsnap,
+                      ),
+                      _Toggle(
+                        label: 'ORTHO',
+                        tooltip: 'Ortho mode (F8)',
+                        on: c.orthoOn,
+                        onTap: c.toggleOrtho,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           );
