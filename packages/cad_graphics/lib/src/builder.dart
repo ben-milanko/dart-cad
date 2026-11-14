@@ -139,6 +139,35 @@ class CadDisplayListBuilder {
           -vp.viewTarget.y,
           -vp.viewTarget.z,
         );
+    if (planViewportCache &&
+        vp.viewDirection.isUnitZ &&
+        vp.frozenLayers.isEmpty) {
+      // A plan view: model space drawn once, then mapped by the 2D view
+      // transform (sheets often show the same model through many
+      // viewports, and every layout of a drawing views the same model).
+      final model = _planModel ??= _buildPlanModel();
+      if (model.isEmpty) return;
+      final hw = vp.width / 2, hh = vp.height / 2;
+      final cx = vp.center.x, cy = vp.center.y;
+      _out.add(
+        CadClipGroup(
+          vp.props.layer,
+          Float64List.fromList([
+            cx - hw,
+            cy - hh,
+            cx + hw,
+            cy - hh,
+            cx + hw,
+            cy + hh,
+            cx - hw,
+            cy + hh,
+          ]),
+          [for (final p in model) _mapPrimitive(p, m)],
+        ),
+      );
+      _layers.addAll(_planModelLayers);
+      return;
+    }
     final saved = List.of(_out);
     final savedBehind = List.of(_behind);
     _out.clear();
@@ -177,6 +206,98 @@ class CadDisplayListBuilder {
     );
   }
 
+  /// Draw model space once for all plan-view viewports (off only to
+  /// compare against the direct path in tests).
+  static bool planViewportCache = true;
+
+  /// Model space as seen through plan-view viewports, built once.
+  List<CadPrimitive>? _planModel;
+  Set<String> _planModelLayers = const {};
+
+  List<CadPrimitive> _buildPlanModel() {
+    final saved = List.of(_out);
+    final savedBehind = List.of(_behind);
+    final savedLayers = Set.of(_layers);
+    _out.clear();
+    _behind.clear();
+    _layers.clear();
+    final ctx = _Ctx(
+      CadMatrix.identity,
+      null,
+      foregroundColor,
+      CadLineweight.byDefault,
+      0,
+    );
+    for (final e in drawing.modelSpace) {
+      _entity(e, ctx);
+    }
+    final model = [..._behind, ..._out];
+    _planModelLayers = Set.of(_layers);
+    _out
+      ..clear()
+      ..addAll(saved);
+    _behind
+      ..clear()
+      ..addAll(savedBehind);
+    _layers
+      ..clear()
+      ..addAll(savedLayers);
+    return model;
+  }
+
+  /// [p] mapped by the 2D similarity [m] (a plan viewport).
+  static CadPrimitive _mapPrimitive(CadPrimitive p, CadMatrix m) {
+    Float64List map(Float64List xy) {
+      final out = Float64List(xy.length);
+      for (var i = 0; i + 1 < xy.length; i += 2) {
+        final x = xy[i], y = xy[i + 1];
+        out[i] = m.a * x + m.b * y + m.tx;
+        out[i + 1] = m.d * x + m.e * y + m.ty;
+      }
+      return out;
+    }
+
+    final CadPrimitive q = switch (p) {
+      CadStroke() => CadStroke(
+        p.layer,
+        p.color,
+        map(p.points),
+        closed: p.closed,
+        lineweight: p.lineweight,
+      ),
+      CadSegments() => CadSegments(
+        p.layer,
+        p.color,
+        map(p.points),
+        lineweight: p.lineweight,
+      ),
+      CadFill() => CadFill(p.layer, p.color, [for (final r in p.rings) map(r)]),
+      CadTextRun() => () {
+        final s = m.planarScale;
+        return CadTextRun(
+          p.layer,
+          p.color,
+          text: p.text,
+          x: m.a * p.x + m.b * p.y + m.tx,
+          y: m.d * p.x + m.e * p.y + m.ty,
+          height: p.height * s,
+          rotation: p.rotation + math.atan2(m.d, m.a),
+          widthFactor: p.widthFactor,
+          oblique: p.oblique,
+          anchorX: p.anchorX,
+          anchorY: p.anchorY,
+          wrapWidth: p.wrapWidth * s,
+          font: p.font,
+          fitWidth: p.fitWidth * s,
+        );
+      }(),
+      CadClipGroup() => CadClipGroup(p.layer, map(p.clip), [
+        for (final c in p.children) _mapPrimitive(c, m),
+      ]),
+    };
+    return q..behind = p.behind;
+  }
+
   String _layerOf(CadEntity e, _Ctx ctx) =>
       e.props.layer == '0' && ctx.layer != null ? ctx.layer! : e.props.layer;
 
@@ -211,6 +332,10 @@ class CadDisplayListBuilder {
   /// linetype scale, in the entity's coordinates), or null for solid.
   List<double>? _pattern;
 
+  late final Map<String, CadLinetype> _linetypesUpper = {
+    for (final l in drawing.linetypes.values) l.name.toUpperCase(): l,
+  };
+
   List<double>? _patternOf(CadEntity e, String layer) {
     final ref = e.props.linetype;
     final name = ref.isByLayer
@@ -219,16 +344,7 @@ class CadDisplayListBuilder {
         ? null
         : ref.name;
     if (name == null) return null;
-    final lt =
-        drawing.linetypes[name] ??
-        drawing.linetypes[name.toUpperCase()] ??
-        () {
-          final upper = name.toUpperCase();
-          for (final l in drawing.linetypes.values) {
-            if (l.name.toUpperCase() == upper) return l;
-          }
-          return null;
-        }();
+    final lt = drawing.linetypes[name] ?? _linetypesUpper[name.toUpperCase()];
     if (lt == null || lt.pattern.length < 2 || lt.patternLength <= 0) {
       return null;
     }
@@ -248,7 +364,7 @@ class CadDisplayListBuilder {
     CadMatrix m, {
     bool closed = false,
   }) {
-    final list = pts.toList();
+    final list = pts is List<CadVec3> ? pts : pts.toList();
     if (list.isEmpty) return;
     final xy = Float64List(list.length * 2);
     for (var i = 0; i < list.length; i++) {
