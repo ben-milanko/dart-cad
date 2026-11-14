@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1024" height="500" viewBox="0 0 1024 500">
+  <!-- Google Play feature graphic (1024x500). Text uses Helvetica Neue: render on macOS with tool/make_icons.sh (Play rejects alpha, so the PNG is flattened). -->
+  <defs>
+    <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0E2550"/>
+      <stop offset="1" stop-color="#081733"/>
+    </linearGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFB020"/>
+      <stop offset="1" stop-color="#FF8A00"/>
+    </linearGradient>
+    <!-- the mark, copied from logo.svg -->
+    <symbol id="mark" viewBox="0 0 1024 1024">
+<linearGradient id="mk-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2F6FDE"/>
+      <stop offset="1" stop-color="#0B3784"/>
+    </linearGradient>
+    <clipPath id="mk-tile">
+      <rect width="1024" height="1024" rx="224"/>
+    </clipPath>
+    <rect width="1024" height="1024" rx="224" fill="url(#mk-bg)"/>
+    <g clip-path="url(#mk-tile)" stroke="#FFFFFF" fill="none">
+    <path stroke-opacity="0.07" stroke-width="3"
+    d="M64 0V1024M128 0V1024M192 0V1024M320 0V1024M384 0V1024M448 0V1024M576 0V1024M640 0V1024M704 0V1024M832 0V1024M896 0V1024M960 0V1024
+    M0 64H1024M0 128H1024M0 192H1024M0 320H1024M0 384H1024M0 448H1024M0 576H1024M0 640H1024M0 704H1024M0 832H1024M0 896H1024M0 960H1024"/>
+    <path stroke-opacity="0.14" stroke-width="4"
+    d="M256 0V1024M512 0V1024M768 0V1024M0 256H1024M0 512H1024M0 768H1024"/>
+    </g>
+    <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 736 760 H 288 V 312" stroke-width="44"/>
+    <path d="M 288 312 A 448 448 0 0 1 736 760" stroke-width="22" stroke-dasharray="1 0"/>
+    </g>
+    <circle cx="288" cy="760" r="34" fill="#FFFFFF"/>
+    <g stroke="#FFB020" stroke-linecap="round" fill="none">
+    <path d="M 605 263 V 391 M 605 495 V 623 M 425 443 H 553 M 657 443 H 785" stroke-width="22"/>
+    <rect x="553" y="391" width="104" height="104" rx="10" stroke-width="22"/>
+    </g>
+    </symbol>
+  </defs>
+
+  <rect width="1024" height="500" fill="url(#canvas)"/>
+  <path d="M40 0V500M80 0V500M120 0V500M160 0V500M200 0V500M240 0V500M280 0V500M320 0V500M360 0V500M400 0V500M440 0V500M480 0V500M520 0V500M560 0V500M600 0V500M640 0V500M680 0V500M720 0V500M760 0V500M800 0V500M840 0V500M880 0V500M920 0V500M960 0V500M1000 0V500M0 40H1024M0 80H1024M0 120H1024M0 160H1024M0 200H1024M0 240H1024M0 280H1024M0 320H1024M0 360H1024M0 400H1024M0 440H1024M0 480H1024" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1" fill="none"/>
+  <path d="M200 0V500M400 0V500M600 0V500M800 0V500M1000 0V500M0 200H1024M0 400H1024" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1.5" fill="none"/>
+  <g transform="translate(800 372) scale(0.62)" fill="none" stroke="#9CC3FF" stroke-opacity="0.14"
+     stroke-linecap="square">
+    <path d="M0 0H400V300H0Z M0 0H400V300H0Z" stroke-width="10"/>
+    <path d="M220 0V120 M220 180V300 M0 170H120 M170 170H220 M220 120H400" stroke-width="6"/>
+    <path d="M120 170A50 50 0 0 1 170 120 M120 170V120" stroke-width="3"/>
+    <path d="M220 180A60 60 0 0 0 280 120" stroke-width="3"/>
+  </g>
+  <use xlink:href="#mark" x="72" y="110" width="280" height="280"/>
+  <text x="400" y="236" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="104" font-weight="bold" fill="#FFFFFF">DartCAD</text>
+  <rect x="404" y="263" width="354" height="6" rx="3" fill="url(#rule)"/>
+  <text x="400" y="320" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" fill="#B8C7E0">DWG, DXF and DGN drawings,</text>
+  <text x="400" y="362" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" fill="#B8C7E0">viewed and edited on your device</text>
+</svg>
