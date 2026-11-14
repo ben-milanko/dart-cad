@@ -24,6 +24,10 @@ it.
 > arrays), selection, grips, object snaps and undo, saved as AutoCAD 2000
 > DXF. DWG and DGN files open for editing and save as DXF; writing DWG
 > and DGN is not done.
+>
+> Languages: the viewer and the app are translated into 21 languages
+> plus English (Arabic right to left), with a Language picker in the
+> app's File menu. See [doc/i18n.md](doc/i18n.md).
 
 ## Packages
 
