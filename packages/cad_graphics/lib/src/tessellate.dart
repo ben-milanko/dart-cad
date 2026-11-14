@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
@@ -17,14 +18,12 @@ List<CadVec3> arcPoints(CadVec3 c, double r, double a0, double a1) {
   }
   if (sweep > _twoPi) sweep = _twoPi;
   final n = arcSegments(sweep);
-  return [
-    for (var i = 0; i <= n; i++)
-      CadVec3(
-        c.x + r * math.cos(a0 + sweep * i / n),
-        c.y + r * math.sin(a0 + sweep * i / n),
-        c.z,
-      ),
-  ];
+  final out = List<CadVec3>.filled(n + 1, c);
+  for (var i = 0; i <= n; i++) {
+    final a = a0 + sweep * i / n;
+    out[i] = CadVec3(c.x + r * math.cos(a), c.y + r * math.sin(a), c.z);
+  }
+  return out;
 }
 
 /// Points on an ellipse (WCS center/major axis, [normal] gives the plane).
@@ -43,12 +42,22 @@ List<CadVec3> ellipsePoints(
   }
   if (sweep > _twoPi + 1e-9) sweep = _twoPi;
   final n = arcSegments(sweep);
-  return [
-    for (var i = 0; i <= n; i++)
-      c +
-          major * math.cos(t0 + sweep * i / n) +
-          minor * math.sin(t0 + sweep * i / n),
-  ];
+  // Same arithmetic as c + major * cos + minor * sin, without the
+  // intermediate vectors or a growing list.
+  final out = List<CadVec3>.filled(n + 1, c);
+  final cx = c.x, cy = c.y, cz = c.z;
+  final mx = major.x, my = major.y, mz = major.z;
+  final nx = minor.x, ny = minor.y, nz = minor.z;
+  for (var i = 0; i <= n; i++) {
+    final t = t0 + sweep * i / n;
+    final cs = math.cos(t), sn = math.sin(t);
+    out[i] = CadVec3(
+      cx + mx * cs + nx * sn,
+      cy + my * cs + ny * sn,
+      cz + mz * cs + nz * sn,
+    );
+  }
+  return out;
 }
 
 /// Expands one polyline segment with [bulge] into points (excluding the
@@ -68,14 +77,16 @@ List<CadVec3> bulgeSegment(CadVec3 p0, CadVec3 p1, double bulge) {
   final cy = my + sign * h * dx / chord;
   final a0 = math.atan2(p0.y - cy, p0.x - cx);
   final n = arcSegments(theta);
-  return [
-    for (var i = 1; i <= n; i++)
-      CadVec3(
-        cx + radius * math.cos(a0 + theta * i / n),
-        cy + radius * math.sin(a0 + theta * i / n),
-        p0.z,
-      ),
-  ];
+  final out = List<CadVec3>.filled(n, p1);
+  for (var i = 1; i <= n; i++) {
+    final a = a0 + theta * i / n;
+    out[i - 1] = CadVec3(
+      cx + radius * math.cos(a),
+      cy + radius * math.sin(a),
+      p0.z,
+    );
+  }
+  return out;
 }
 
 /// Evaluates a (possibly rational) B-spline. Falls back to a smoothed
@@ -91,12 +102,23 @@ List<CadVec3> splinePoints(CadSpline s) {
   final w = s.weights.length == ctrl.length ? s.weights : null;
   final t0 = knots[p], t1 = knots[ctrl.length];
   final samples = (ctrl.length * 10).clamp(16, 2000);
-  final out = <CadVec3>[];
+  final out = List<CadVec3>.filled(samples + 1, CadVec3.zero);
+  final scratch = _DeBoorScratch(p);
   for (var i = 0; i <= samples; i++) {
     final t = t0 + (t1 - t0) * i / samples;
-    out.add(_deBoor(t, p, knots, ctrl, w));
+    out[i] = _deBoor(t, p, knots, ctrl, w, scratch);
   }
   return out;
+}
+
+/// Working arrays for [_deBoor], reused across the samples of a spline.
+class _DeBoorScratch {
+  _DeBoorScratch(int p)
+    : dx = Float64List(p + 1),
+      dy = Float64List(p + 1),
+      dz = Float64List(p + 1),
+      dw = Float64List(p + 1);
+  final Float64List dx, dy, dz, dw;
 }
 
 CadVec3 _deBoor(
@@ -105,6 +127,7 @@ CadVec3 _deBoor(
   List<double> knots,
   List<CadVec3> ctrl,
   List<double>? w,
+  _DeBoorScratch s,
 ) {
   final n = ctrl.length;
   // Find span k with knots[k] <= t < knots[k+1], clamped to valid range.
@@ -112,10 +135,7 @@ CadVec3 _deBoor(
   while (k < n - 1 && t >= knots[k + 1]) {
     k++;
   }
-  final dx = List<double>.filled(p + 1, 0);
-  final dy = List<double>.filled(p + 1, 0);
-  final dz = List<double>.filled(p + 1, 0);
-  final dw = List<double>.filled(p + 1, 1);
+  final dx = s.dx, dy = s.dy, dz = s.dz, dw = s.dw;
   for (var j = 0; j <= p; j++) {
     final idx = (j + k - p).clamp(0, n - 1);
     final weight = w?[idx] ?? 1.0;
