@@ -1,0 +1,15 @@
+{
+  "hosting": {
+    "site": "dartcad",
+    "public": ".",
+    "ignore": ["firebase.json", ".firebaserc", "**/.*", "README.md", "i18n/_validate.py", "firebase-debug*.log"],
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "headers": [
+      {
+        "source": "assets/**",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+      }
+    ]
+  }
+}

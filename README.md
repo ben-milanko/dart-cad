@@ -44,6 +44,12 @@ it.
 The DartCAD app in `app/` puts these together for desktop, mobile and the
 web; see [app/README.md](app/README.md) for its controls.
 
+## Website
+
+The DartCAD website (home, developers, support and privacy pages, in 20
+languages) is a static site in [`site/`](site/README.md), with its SEO and
+link checker and artwork generator in `tool/site/`.
+
 ## Roadmap (viewer first)
 
 1. ~~Format detection and version headers for DWG and DGN.~~

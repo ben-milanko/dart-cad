@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="sp_metaTitle">DartCAD support: questions, commands and shortcuts</title>
+  <meta name="description" data-i18n-attr="content:sp_metaDesc"
+    content="Help with DartCAD: which DWG, DXF and DGN files it opens, saving as DXF, privacy, and every command, alias and keyboard shortcut." />
+  <link rel="canonical" href="https://dart-cad.com/support" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DartCAD" />
+  <meta property="og:url" content="https://dart-cad.com/support" />
+  <meta property="og:title" data-i18n-attr="content:sp_metaTitle" content="DartCAD support: questions, commands and shortcuts" />
+  <meta property="og:description" data-i18n-attr="content:sp_metaDesc"
+    content="Help with DartCAD: which DWG, DXF and DGN files it opens, saving as DXF, privacy, and every command, alias and keyboard shortcut." />
+  <meta property="og:image" content="https://dart-cad.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://dart-cad.com/assets/og-image.png" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a111e" media="(prefers-color-scheme: dark)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/site.css" />
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+
+<body>
+
+  <header class="site solid" id="header">
+    <div class="wrap">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="/" aria-label="DartCAD home">
+          <img class="mark" src="/assets/logo.svg" alt="" width="30" height="30" />
+          DartCAD
+        </a>
+        <div class="nav-links">
+          <a href="/#features" data-i18n="nav_features">Features</a>
+          <a class="opt" href="/#formats" data-i18n="nav_formats">Formats</a>
+          <a href="/#commands" data-i18n="nav_commands">Commands</a>
+          <a href="/developers" data-i18n="nav_developers">Developers</a>
+          <a href="/support" data-i18n="nav_support">Support</a>
+        </div>
+        <div class="nav-right">
+          <span data-i18n-switcher></span>
+          <a class="btn btn-ghost" href="https://app.dart-cad.com" target="_blank" rel="noopener">
+            <span data-i18n="nav_openBrowser">Open in browser</span>
+            <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+          </a>
+          <a class="btn btn-primary" href="/#download" data-i18n="nav_download">Download</a>
+          <button class="menu-btn" id="menuBtn" aria-label="Open menu" data-i18n-attr="aria-label:nav_menuAria"
+            aria-expanded="false" aria-controls="mobileMenu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="/#features" data-i18n="nav_features">Features</a>
+      <a href="/#formats" data-i18n="nav_formats">Formats</a>
+      <a href="/#commands" data-i18n="nav_commands">Commands</a>
+      <a href="/developers" data-i18n="nav_developers">Developers</a>
+      <a href="/support" data-i18n="nav_support">Support</a>
+      <a href="https://app.dart-cad.com" target="_blank" rel="noopener" data-i18n="nav_openBrowser">Open in browser</a>
+      <a class="menu-cta" href="/#download" data-i18n="nav_download">Download</a>
+    </div>
+  </header>
+
+  <main class="doc">
+    <p class="eyebrow" data-i18n="sp_eyebrow">Support</p>
+    <h1 data-i18n="sp_h1">How can we help?</h1>
+    <p class="lede" data-i18n-html="sp_lede">Answers to common questions, and every command and shortcut in DartCAD. <strong>The fastest way to reach us is by email</strong>, and we usually reply within a couple of business days.</p>
+
+    <div class="card">
+      <h2 data-i18n="sp_contactH2">Contact us</h2>
+      <p class="contact-row" data-i18n-html="sp_email_label"><strong>Email:</strong> <a href="mailto:ben.milanko@protonmail.com?subject=DartCAD%20support">ben.milanko@protonmail.com</a></p>
+      <p class="contact-row" data-i18n-html="sp_bug_label"><strong>Report a bug or request a feature:</strong> <a href="https://github.com/ben-milanko/dart-cad/issues" target="_blank" rel="noopener">github.com/ben-milanko/dart-cad/issues</a></p>
+      <p data-i18n="sp_contact_note">It helps to include your device and operating system, the file format and version (the ⓘ button in the toolbar shows it, with any messages from the reader), and the steps that led to the problem. If you can share the drawing, that speeds things up, but it's never required.</p>
+    </div>
+
+    <h2 data-i18n="sp_faqH2">Common questions</h2>
+    <div class="faq">
+      <details open>
+        <summary data-i18n="sp_q_formats">Which files can DartCAD open?</summary>
+        <p data-i18n="sp_a_formats">AutoCAD DWG from R13 (1994) to 2018, DXF from R12 to 2018 in text or binary form, and MicroStation DGN V7 and V8. Model space and paper-space layouts with their viewports, hatches, linetypes and lineweights are shown. DWG files older than R13 can't be opened yet.</p>
+      </details>
+      <details>
+        <summary data-i18n="sp_q_open">How do I open a drawing?</summary>
+        <p data-i18n-html="sp_a_open">Use the Open button or <kbd>Ctrl+O</kbd> (<kbd>⌘O</kbd> on a Mac), or drop a file on the window on desktop and in the browser. <kbd>Ctrl+N</kbd> starts a new drawing. Recent files are listed on the start screen, except on the web, where files have no path to reopen.</p>
+      </details>
+      <details>
+        <summary data-i18n="sp_q_save">Can I save as DWG or DGN?</summary>
+        <p data-i18n-html="sp_a_save">No. DartCAD saves as AutoCAD 2000 DXF, which most CAD programs can open. <kbd>Ctrl+S</kbd> writes back over a DXF you opened. For a DWG or DGN, or with <strong>Save as DXF</strong> (<kbd>Ctrl+Shift+S</kbd>), DartCAD asks where to save: a save dialog on desktop, a download in the browser, and the share sheet on phones and tablets.</p>
+      </details>
+      <details>
+        <summary data-i18n="sp_q_unsaved">How do I know if I have unsaved changes?</summary>
+        <p data-i18n="sp_a_unsaved">A dot after the file name means the drawing has unsaved changes, and DartCAD asks before closing it.</p>
+      </details>
+      <details>
+        <summary data-i18n="sp_q_refs">Does it show DGN reference files?</summary>
+        <p data-i18n="sp_a_refs">On desktop, yes: DartCAD reads reference attachments from the same folder as the DGN. On phones, tablets and the web, the drawing opens without them.</p>
+      </details>
+      <details>
+        <summary data-i18n="sp_q_missing">Why does something in my drawing look different?</summary>
+        <p data-i18n="sp_a_missing">Some things aren't supported yet: SHX fonts (text is drawn with a substitute font), leaders, tables and raster images, multiline offset lines, and most DGN dimension types. Anything the reader skips is listed in the drawing info (ⓘ). If a drawing looks wrong, please report it.</p>
+      </details>
+      <details>
+        <summary data-i18n="sp_q_private">Are my drawings private?</summary>
+        <p data-i18n-html="sp_a_private">Yes. DartCAD reads and saves drawings on your device. It has no accounts, analytics, ads or servers, and nothing is uploaded. See the <a href="/privacy">privacy policy</a> for the details.</p>
+      </details>
+      <details>
+        <summary data-i18n="sp_q_cost">Does DartCAD cost anything?</summary>
+        <p data-i18n-html="sp_a_cost">No. DartCAD is free and open source under the Apache-2.0 license. The source is on <a href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">GitHub</a>.</p>
+      </details>
+    </div>
+
+    <h2 id="shortcuts" data-i18n="sp_keysH2">Commands and shortcuts</h2>
+    <p data-i18n="sp_keysIntro">Type a command anywhere over the drawing; it appears on the command line. Enter or Space runs it, and on an empty line repeats the last command. Right-click is Enter while a command runs. Esc cancels. The tool palette starts the same commands, and on phones the pencil button opens them.</p>
+
+    <h3 data-i18n="sp_drawH3">Draw</h3>
+    <div class="tbl-wrap">
+      <table class="keys cmd-table">
+        <thead><tr><th data-i18n="sp_th_alias">Alias</th><th data-i18n="sp_th_command">Command</th><th data-i18n="sp_th_does">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>L</code></td><td><code>LINE</code></td><td data-i18n="cmd_line">Draws line segments</td></tr>
+          <tr><td><code>PL</code></td><td><code>PLINE</code></td><td data-i18n="cmd_pline">Draws a polyline</td></tr>
+          <tr><td><code>C</code></td><td><code>CIRCLE</code></td><td data-i18n="cmd_circle">Draws a circle from its centre and radius</td></tr>
+          <tr><td><code>A</code></td><td><code>ARC</code></td><td data-i18n="cmd_arc">Draws an arc through three points</td></tr>
+          <tr><td><code>REC</code></td><td><code>RECTANG</code></td><td data-i18n="cmd_rectang">Draws a rectangle from two corners</td></tr>
+          <tr><td><code>T</code></td><td><code>TEXT</code></td><td data-i18n="cmd_text">Places single-line text</td></tr>
+          <tr><td><code>PO</code></td><td><code>POINT</code></td><td data-i18n="cmd_point">Places a point</td></tr>
+          <tr><td><code>H</code></td><td><code>HATCH</code></td><td data-i18n="cmd_hatch">Fills closed boundaries with a hatch pattern</td></tr>
+          <tr><td><code>DLI</code></td><td><code>DIMLINEAR</code></td><td data-i18n="cmd_dimlinear">Adds a horizontal or vertical dimension</td></tr>
+          <tr><td><code>DAL</code></td><td><code>DIMALIGNED</code></td><td data-i18n="cmd_dimaligned">Adds a dimension aligned with two points</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 data-i18n="sp_modifyH3">Modify</h3>
+    <div class="tbl-wrap">
+      <table class="keys cmd-table">
+        <thead><tr><th data-i18n="sp_th_alias">Alias</th><th data-i18n="sp_th_command">Command</th><th data-i18n="sp_th_does">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>M</code></td><td><code>MOVE</code></td><td data-i18n="cmd_move">Moves objects from a base point</td></tr>
+          <tr><td><code>CO</code></td><td><code>COPY</code></td><td data-i18n="cmd_copy">Copies objects, as many times as you like</td></tr>
+          <tr><td><code>RO</code></td><td><code>ROTATE</code></td><td data-i18n="cmd_rotate">Rotates objects about a base point</td></tr>
+          <tr><td><code>SC</code></td><td><code>SCALE</code></td><td data-i18n="cmd_scale">Scales objects about a base point</td></tr>
+          <tr><td><code>MI</code></td><td><code>MIRROR</code></td><td data-i18n="cmd_mirror">Mirrors objects across a line</td></tr>
+          <tr><td><code>O</code></td><td><code>OFFSET</code></td><td data-i18n="cmd_offset">Draws a parallel copy at a distance</td></tr>
+          <tr><td><code>TR</code></td><td><code>TRIM</code></td><td data-i18n="cmd_trim">Trims objects to the edges they cross</td></tr>
+          <tr><td><code>EX</code></td><td><code>EXTEND</code></td><td data-i18n="cmd_extend">Extends objects to meet a boundary</td></tr>
+          <tr><td><code>F</code></td><td><code>FILLET</code></td><td data-i18n="cmd_fillet">Joins two lines with a sharp corner or a rounded arc</td></tr>
+          <tr><td><code>S</code></td><td><code>STRETCH</code></td><td data-i18n="cmd_stretch">Stretches the parts of objects inside a crossing window</td></tr>
+          <tr><td><code>J</code></td><td><code>JOIN</code></td><td data-i18n="cmd_join">Joins lines and arcs that meet into a polyline</td></tr>
+          <tr><td><code>X</code></td><td><code>EXPLODE</code></td><td data-i18n="cmd_explode">Breaks polylines and blocks into their parts</td></tr>
+          <tr><td><code>AR</code></td><td><code>ARRAY</code></td><td data-i18n="cmd_array">Copies objects in rows and columns</td></tr>
+          <tr><td></td><td><code>ARRAYPOLAR</code></td><td data-i18n="cmd_arraypolar">Copies objects around a centre point</td></tr>
+          <tr><td><code>MA</code></td><td><code>MATCHPROP</code></td><td data-i18n="cmd_matchprop">Copies layer, colour and linetype from one object to others</td></tr>
+          <tr><td><code>E</code></td><td><code>ERASE</code></td><td data-i18n="cmd_erase">Deletes objects</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 data-i18n="sp_aidsH3">Drafting aids and input</h3>
+    <div class="tbl-wrap">
+      <table class="keys">
+        <thead><tr><th data-i18n="sp_th_key">Key</th><th data-i18n="sp_th_does">What it does</th></tr></thead>
+        <tbody>
+          <tr><td class="k"><kbd>F3</kbd> <code>OSNAP</code></td><td data-i18n="key_osnap">Object snaps: endpoint, midpoint, centre, quadrant, node, insertion and intersection, with perpendicular and nearest as fallbacks</td></tr>
+          <tr><td class="k"><kbd>F8</kbd> <code>ORTHO</code></td><td data-i18n="key_ortho">Ortho: constrains to horizontal and vertical</td></tr>
+          <tr><td class="k"><kbd>F10</kbd> <code>POLAR</code></td><td data-i18n="key_polar">Polar tracking: locks onto 45° rays from the last point</td></tr>
+          <tr><td class="k"><kbd>F7</kbd></td><td data-i18n="key_grid">Shows the adaptive grid</td></tr>
+          <tr><td class="k"><kbd>F9</kbd></td><td data-i18n="key_snap">Snaps to the grid</td></tr>
+          <tr><td class="k"><code>x,y</code></td><td data-i18n="key_abs">Absolute coordinates</td></tr>
+          <tr><td class="k"><code>@dx,dy</code></td><td data-i18n="key_rel">Relative to the last point</td></tr>
+          <tr><td class="k"><code>d&lt;angle</code> <code>@d&lt;angle</code></td><td data-i18n="key_polarInput">Polar: a distance at an angle, absolute or relative</td></tr>
+          <tr><td class="k"><code>d</code></td><td data-i18n="key_direct">A bare distance, along the cursor direction</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 data-i18n="sp_selectH3">Selecting and editing</h3>
+    <div class="tbl-wrap">
+      <table class="keys">
+        <thead><tr><th data-i18n="sp_th_action">Action</th><th data-i18n="sp_th_how">How</th></tr></thead>
+        <tbody>
+          <tr><td data-i18n="act_pick">Select objects</td><td data-i18n="how_pick">Click to add, Shift+click to remove</td></tr>
+          <tr><td data-i18n="act_window">Window selection</td><td data-i18n="how_window">Drag left to right: objects wholly inside</td></tr>
+          <tr><td data-i18n="act_crossing">Crossing selection</td><td data-i18n="how_crossing">Drag right to left: anything the box touches</td></tr>
+          <tr><td data-i18n="act_all">Select all, clear, erase</td><td><kbd>Ctrl+A</kbd>, <kbd>Esc</kbd>, <kbd>Delete</kbd></td></tr>
+          <tr><td data-i18n="act_grips">Grips</td><td data-i18n="how_grips">Drag a grip to stretch an end or vertex, change a radius, or move the object</td></tr>
+          <tr><td data-i18n="act_text">Edit text</td><td data-i18n="how_text">Double-click it</td></tr>
+          <tr><td data-i18n="act_undo">Undo, redo</td><td><kbd>Ctrl+Z</kbd>, <kbd>Ctrl+Y</kbd> (<kbd>⌘Z</kbd>, <kbd>⌘⇧Z</kbd>)</td></tr>
+          <tr><td data-i18n="act_paste">Copy, paste at the cursor</td><td><kbd>Ctrl+C</kbd>, <kbd>Ctrl+V</kbd></td></tr>
+          <tr><td data-i18n="act_layers">Layers</td><td data-i18n="how_layers">+ adds a layer and makes it current; a layer's menu makes it current, locks it or sets its colour</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 data-i18n="sp_viewH3">Viewing</h3>
+    <div class="tbl-wrap">
+      <table class="keys">
+        <thead><tr><th data-i18n="sp_th_action">Action</th><th data-i18n="sp_th_mouse">Mouse or touch</th><th data-i18n="sp_th_keys">Keys</th></tr></thead>
+        <tbody>
+          <tr><td data-i18n="view_pan">Pan</td><td data-i18n="view_panHow">Middle or right drag, one-finger drag on touch, or the hand tool</td><td data-i18n="view_arrows">Arrow keys</td></tr>
+          <tr><td data-i18n="view_zoom">Zoom</td><td data-i18n="view_zoomHow">Wheel, pinch or toolbar</td><td><kbd>+</kbd> <kbd>-</kbd></td></tr>
+          <tr><td data-i18n="view_extents">Zoom extents</td><td data-i18n="view_extentsHow">Double-click the middle button, or toolbar</td><td><kbd>Home</kbd> <code>ZE</code></td></tr>
+          <tr><td data-i18n="view_window">Zoom window</td><td data-i18n="view_windowHow">Box tool, then drag</td><td><code>Z</code></td></tr>
+          <tr><td data-i18n="view_measure">Measure</td><td data-i18n="view_measureHow">Ruler tool, then two clicks (with snaps)</td><td><code>DI</code></td></tr>
+          <tr><td data-i18n="view_panel">Properties and layers</td><td data-i18n="view_panelHow">Side panel, or a drawer on phones</td><td><kbd>Ctrl+L</kbd></td></tr>
+          <tr><td data-i18n="view_info">Drawing info and reader messages</td><td>ⓘ</td><td><kbd>Ctrl+I</kbd></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p data-i18n-html="sp_macNote">On a Mac, use <kbd>⌘</kbd> wherever this page says <kbd>Ctrl</kbd>.</p>
+
+    <h2 data-i18n="sp_stuckH2">Still stuck?</h2>
+    <p data-i18n-html="sp_stuck_p">Email <a href="mailto:ben.milanko@protonmail.com?subject=DartCAD%20support">ben.milanko@protonmail.com</a> and tell us what you were trying to do. We read every message.</p>
+
+    <hr class="rule" />
+    <p><a href="/" data-i18n="back_arrow">← Back to DartCAD</a></p>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-bottom">
+        <span>© Ben Milanko</span>
+        <span><a href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">GitHub</a> · <a href="/developers" data-i18n="foot_developers">Developers</a> · <a href="/privacy" data-i18n="foot_privacyPolicy">Privacy policy</a> · <a href="/">DartCAD</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/site.js" defer></script>
+  <script src="/i18n.js" defer></script>
+</body>
+
+</html>
