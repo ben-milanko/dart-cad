@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DWG, DXF and DGN for Dart and Flutter: the dart-cad packages | DartCAD</title>
+  <meta name="description"
+    content="Pure-Dart readers for AutoCAD DWG and DXF and MicroStation DGN, a DXF writer, an editing engine and a Flutter CAD viewer. No native libraries; runs on every Flutter platform and the web." />
+  <link rel="canonical" href="https://dart-cad.com/developers" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DartCAD" />
+  <meta property="og:url" content="https://dart-cad.com/developers" />
+  <meta property="og:title" content="DWG, DXF and DGN for Dart and Flutter: the dart-cad packages" />
+  <meta property="og:description"
+    content="Pure-Dart readers for AutoCAD DWG and DXF and MicroStation DGN, a DXF writer, an editing engine and a Flutter CAD viewer. No native libraries." />
+  <meta property="og:image" content="https://dart-cad.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://dart-cad.com/assets/og-image.png" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a111e" media="(prefers-color-scheme: dark)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/site.css" />
+  <script>document.documentElement.classList.add('js');</script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "dart-cad",
+    "description": "Pure-Dart readers for AutoCAD DWG and DXF and MicroStation DGN, an AutoCAD 2000 DXF writer, an editing engine and a Flutter CAD viewer.",
+    "codeRepository": "https://github.com/ben-milanko/dart-cad",
+    "programmingLanguage": "Dart",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "author": { "@type": "Person", "name": "Ben Milanko" }
+  }
+  </script>
+</head>
+
+<body>
+
+  <header class="site solid" id="header">
+    <div class="wrap">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="/" aria-label="DartCAD home">
+          <img class="mark" src="/assets/logo.svg" alt="" width="30" height="30" />
+          DartCAD
+        </a>
+        <div class="nav-links">
+          <a href="/#features" data-i18n="nav_features">Features</a>
+          <a class="opt" href="/#formats" data-i18n="nav_formats">Formats</a>
+          <a href="/#commands" data-i18n="nav_commands">Commands</a>
+          <a href="/developers" data-i18n="nav_developers">Developers</a>
+          <a href="/support" data-i18n="nav_support">Support</a>
+        </div>
+        <div class="nav-right">
+          <span data-i18n-switcher></span>
+          <a class="btn btn-ghost" href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">GitHub
+            <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+          </a>
+          <a class="btn btn-primary" href="/#download" data-i18n="nav_download">Download</a>
+          <button class="menu-btn" id="menuBtn" aria-label="Open menu" data-i18n-attr="aria-label:nav_menuAria"
+            aria-expanded="false" aria-controls="mobileMenu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="/#features" data-i18n="nav_features">Features</a>
+      <a href="/#formats" data-i18n="nav_formats">Formats</a>
+      <a href="/#commands" data-i18n="nav_commands">Commands</a>
+      <a href="/developers" data-i18n="nav_developers">Developers</a>
+      <a href="/support" data-i18n="nav_support">Support</a>
+      <a href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">GitHub</a>
+      <a class="menu-cta" href="/#download" data-i18n="nav_download">Download</a>
+    </div>
+  </header>
+
+  <main class="doc" style="max-width:920px" lang="en" dir="ltr">
+    <p class="eyebrow">Developers</p>
+    <h1>DWG, DXF and DGN for Dart and Flutter</h1>
+    <p class="lede"><strong>dart-cad</strong> is the open-source engine behind DartCAD: readers for AutoCAD DWG and DXF and
+      MicroStation DGN, an AutoCAD 2000 DXF writer, an editing engine and a Flutter viewer. It is written in Dart from
+      the file format specifications. There is no ODA SDK, no native library and no platform channel, so the same code
+      runs on iOS, Android, macOS, Windows, Linux and the web, and everything below the viewer also runs on the Dart VM
+      for command-line tools and servers.</p>
+    <div class="stack" aria-label="Package layers">
+      <span>cad_model</span><b>←</b><span>cad_dwg · cad_dgn · cad_dxf</span><b>←</b><span>cad_graphics</span><b>←</b><span>cad_edit</span><b>←</b><span>dart_cad_viewer</span>
+    </div>
+    <p style="margin-top:18px"><a href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">github.com/ben-milanko/dart-cad</a> ·
+      Apache-2.0 · Dart 3.14, Flutter 3.50</p>
+
+    <h2 id="packages">Packages</h2>
+    <p>The packages are strictly layered. Only <code>dart_cad_viewer</code> imports Flutter, and nothing in the
+      libraries uses <code>dart:io</code>, so they all compile for the web.</p>
+    <div class="tbl-wrap">
+      <table class="keys pkg-table">
+        <thead><tr><th>Package</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><code>cad_model</code></td><td>Format-neutral drawing model: entities, layers, blocks, linetypes, text styles, colour tables, units and layouts. Also format detection (<code>sniffCadFormat</code>).</td></tr>
+          <tr><td><code>cad_dwg</code></td><td>DWG reader, R13 to 2018 (<code>AC1012</code>–<code>AC1032</code>): <code>readDwg(bytes)</code>.</td></tr>
+          <tr><td><code>cad_dgn</code></td><td>DGN reader, V7 (ISFF) and V8, including sheet models and reference attachments: <code>readDgn(bytes, references: …)</code>.</td></tr>
+          <tr><td><code>cad_dxf</code></td><td>DXF reader (ASCII R12 to 2018, and binary) and AutoCAD 2000 (<code>AC1015</code>) writer: <code>readDxf</code>, <code>writeDxf</code>, <code>encodeDxf</code>.</td></tr>
+          <tr><td><code>cad_graphics</code></td><td>Drawing to display list: block and cell expansion, ByLayer/ByBlock resolution, linetypes, hatches, curve tessellation and extents. Each primitive remembers the entity it came from.</td></tr>
+          <tr><td><code>cad_edit</code></td><td>Editing: transforms for every entity type, grips, object snaps, picking and window/crossing selection, trim, extend, fillet, explode, arrays, and an undoable <code>CadEditSession</code>.</td></tr>
+          <tr><td><code>dart_cad_viewer</code></td><td>Flutter widgets: <code>CadView</code> (pan and zoom, selection, grips, snaps, command previews, measuring, keyboard control) and <code>CadLayerList</code>, driven by a <code>CadViewController</code> that runs the AutoCAD-style commands.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="install">Install</h2>
+    <p>The packages are not on pub.dev yet. Until they are, clone the repository and depend on it by path. The packages
+      refer to each other by version, so override all of them to the same checkout.</p>
+    <div class="code-block">
+      <div class="cap">pubspec.yaml</div>
+<pre><span class="t">dependencies</span>:
+  <span class="t">dart_cad_viewer</span>:
+    <span class="t">path</span>: <span class="s">../dart-cad/packages/dart_cad_viewer</span>
+
+<span class="t">dependency_overrides</span>:
+  <span class="t">cad_model</span>: {<span class="t">path</span>: <span class="s">../dart-cad/packages/cad_model</span>}
+  <span class="t">cad_dwg</span>: {<span class="t">path</span>: <span class="s">../dart-cad/packages/cad_dwg</span>}
+  <span class="t">cad_dgn</span>: {<span class="t">path</span>: <span class="s">../dart-cad/packages/cad_dgn</span>}
+  <span class="t">cad_dxf</span>: {<span class="t">path</span>: <span class="s">../dart-cad/packages/cad_dxf</span>}
+  <span class="t">cad_graphics</span>: {<span class="t">path</span>: <span class="s">../dart-cad/packages/cad_graphics</span>}
+  <span class="t">cad_edit</span>: {<span class="t">path</span>: <span class="s">../dart-cad/packages/cad_edit</span>}</pre>
+    </div>
+    <p>A pure-Dart tool that only reads and writes files needs just <code>cad_model</code> and the readers or writer
+      it uses.</p>
+
+    <h2 id="viewer">Show a drawing in Flutter</h2>
+    <p><code>openCadDrawing</code> detects the format from the bytes and parses off the UI thread where the platform
+      allows. A <code>CadViewController</code> holds the drawing, the visible space, layer visibility and the view;
+      <code>CadView</code> draws it and handles input.</p>
+    <div class="code-block">
+      <div class="cap">drawing_page.dart</div>
+<pre><span class="k">import</span> <span class="s">'dart:typed_data'</span>;
+
+<span class="k">import</span> <span class="s">'package:dart_cad_viewer/dart_cad_viewer.dart'</span>;
+<span class="k">import</span> <span class="s">'package:flutter/widgets.dart'</span>;
+
+<span class="k">class</span> <span class="t">DrawingPage</span> <span class="k">extends</span> <span class="t">StatefulWidget</span> {
+  <span class="k">const</span> <span class="t">DrawingPage</span>({<span class="k">super</span>.key, <span class="k">required this</span>.bytes});
+  <span class="k">final</span> <span class="t">Uint8List</span> bytes;
+
+  <span class="f">@override</span>
+  <span class="t">State</span>&lt;<span class="t">DrawingPage</span>&gt; <span class="f">createState</span>() =&gt; <span class="t">_DrawingPageState</span>();
+}
+
+<span class="k">class</span> <span class="t">_DrawingPageState</span> <span class="k">extends</span> <span class="t">State</span>&lt;<span class="t">DrawingPage</span>&gt; {
+  <span class="t">CadViewController</span>? _controller;
+
+  <span class="f">@override</span>
+  <span class="k">void</span> <span class="f">initState</span>() {
+    <span class="k">super</span>.<span class="f">initState</span>();
+    <span class="c">// DWG, DXF or DGN: the format is detected from the bytes.</span>
+    <span class="f">openCadDrawing</span>(widget.bytes).<span class="f">then</span>((drawing) {
+      <span class="f">setState</span>(() =&gt; _controller = <span class="t">CadViewController</span>(drawing));
+    });
+  }
+
+  <span class="f">@override</span>
+  <span class="t">Widget</span> <span class="f">build</span>(<span class="t">BuildContext</span> context) {
+    <span class="k">final</span> controller = _controller;
+    <span class="k">if</span> (controller == <span class="k">null</span>) <span class="k">return const</span> <span class="t">SizedBox</span>();
+    <span class="k">return</span> <span class="t">CadView</span>(controller: controller);
+  }
+}</pre>
+    </div>
+    <p>The controller runs the same commands as the app, by name or alias: <code>controller.runCommand('LINE')</code>,
+      then points come from the view or from typed input. <code>zoomExtents()</code>, <code>space</code> (model or a
+      layout) and <code>CadViewController(drawing, editable: false)</code> for a read-only viewer are there too. For DGN
+      reference attachments, <code>cadReferencedFiles(bytes)</code> lists the file names to fetch and pass to
+      <code>openCadDrawing(bytes, references: …)</code>.</p>
+
+    <h2 id="convert">Convert DWG to DXF on the Dart VM</h2>
+    <p>No Flutter needed. Readers are lenient: an unknown or broken object is skipped and recorded in
+      <code>drawing.diagnostics</code> instead of throwing.</p>
+    <div class="code-block">
+      <div class="cap">bin/dwg2dxf.dart</div>
+<pre><span class="k">import</span> <span class="s">'dart:io'</span>;
+
+<span class="k">import</span> <span class="s">'package:cad_dwg/cad_dwg.dart'</span>;
+<span class="k">import</span> <span class="s">'package:cad_dxf/cad_dxf.dart'</span>;
+
+<span class="k">void</span> <span class="f">main</span>() {
+  <span class="k">final</span> drawing = <span class="f">readDwg</span>(<span class="t">File</span>(<span class="s">'plan.dwg'</span>).<span class="f">readAsBytesSync</span>());
+  <span class="f">print</span>(<span class="s">'${drawing.version}: ${drawing.layers.length} layers, '</span>
+      <span class="s">'${drawing.modelSpace.length} entities'</span>);
+  <span class="k">for</span> (<span class="k">final</span> d <span class="k">in</span> drawing.diagnostics) {
+    <span class="f">print</span>(d);
+  }
+  <span class="t">File</span>(<span class="s">'plan.dxf'</span>).<span class="f">writeAsBytesSync</span>(<span class="f">encodeDxf</span>(drawing));
+}</pre>
+    </div>
+
+    <h2 id="edit">Build and edit a drawing</h2>
+    <p>Entities are immutable values in a mutable <code>CadDrawing</code>. <code>CadEditSession</code> applies changes
+      as undoable steps, and <code>CadDisplayListBuilder</code> turns the result into device-independent primitives.</p>
+    <div class="code-block">
+      <div class="cap">walls.dart</div>
+<pre><span class="k">import</span> <span class="s">'dart:io'</span>;
+
+<span class="k">import</span> <span class="s">'package:cad_dxf/cad_dxf.dart'</span>;
+<span class="k">import</span> <span class="s">'package:cad_edit/cad_edit.dart'</span>;
+<span class="k">import</span> <span class="s">'package:cad_graphics/cad_graphics.dart'</span>;
+<span class="k">import</span> <span class="s">'package:cad_model/cad_model.dart'</span>;
+
+<span class="k">void</span> <span class="f">main</span>() {
+  <span class="k">final</span> drawing = <span class="t">CadDrawing</span>(
+    layers: {<span class="s">'WALLS'</span>: <span class="k">const</span> <span class="t">CadLayer</span>(<span class="s">'WALLS'</span>, color: <span class="t">CadIndexColor</span>(<span class="f">5</span>))},
+    modelSpace: [
+      <span class="k">const</span> <span class="t">CadLine</span>(
+        <span class="t">CadEntityProps</span>(layer: <span class="s">'WALLS'</span>),
+        start: <span class="t">CadVec3</span>(<span class="f">0</span>, <span class="f">0</span>),
+        end: <span class="t">CadVec3</span>(<span class="f">6000</span>, <span class="f">0</span>),
+      ),
+    ],
+  );
+
+  <span class="c">// Copy the wall 3600 up, as one undoable step.</span>
+  <span class="k">final</span> session = <span class="t">CadEditSession</span>(drawing);
+  <span class="k">final</span> model = session.<span class="f">entitiesOf</span>(<span class="k">null</span>);
+  session.<span class="f">transform</span>(model, model.<span class="f">toList</span>(), <span class="t">CadMatrix</span>.<span class="f">translation</span>(<span class="f">0</span>, <span class="f">3600</span>), copy: <span class="k">true</span>);
+
+  <span class="k">final</span> list = <span class="t">CadDisplayListBuilder</span>(drawing).<span class="f">buildModel</span>();
+  <span class="f">print</span>(<span class="s">'${list.primitives.length} primitives in ${list.robustBounds()}'</span>);
+
+  <span class="t">File</span>(<span class="s">'walls.dxf'</span>).<span class="f">writeAsStringSync</span>(<span class="f">writeDxf</span>(drawing));
+}</pre>
+    </div>
+
+    <h2 id="status">What's supported</h2>
+    <ul>
+      <li><strong>DWG</strong> R13 to 2018, including the R2004+ paged containers and R2007's Reed-Solomon pages.</li>
+      <li><strong>DGN</strong> V7 elements and V8 models, sheets and clipped reference attachments (including other files, when supplied).</li>
+      <li><strong>DXF</strong> R12 to 2018, ASCII and binary; writing as AutoCAD 2000 DXF.</li>
+      <li>Model space and paper-space layouts with their viewports, hatches, dashed and custom linetypes, and lineweights.</li>
+      <li>Editing: the AutoCAD-style draw and modify commands, selection, grips, object snaps and undo.</li>
+    </ul>
+    <p>Not yet: pre-R13 DWG, writing DWG or DGN, SHX fonts, leaders, tables and raster images, multiline offset lines,
+      most DGN dimension kinds, point symbols in custom linetypes, per-view level masks on DGN references, and DWG
+      lineweights.</p>
+
+    <h2 id="verification">How it's checked</h2>
+    <p>The readers are written from the ODA's <em>Open Design Specification for .dwg files</em> and the Bentley ISFF
+      notes for DGN V7. DWG output is compared entity by entity against LibreDWG's <code>dwgread</code>, used only as an
+      external black-box oracle (no LibreDWG code is copied or ported). DGN V7 is compared against GDAL's
+      <code>ogrinfo</code>. DGN V8 has no public specification; it was worked out from real drawings and their PDF plots,
+      with notes in the source on what each offset was checked against. The pure-Dart packages are kept at close to
+      100% line coverage.</p>
+
+    <h2 id="app">The DartCAD app</h2>
+    <p>The app in <a href="https://github.com/ben-milanko/dart-cad/tree/main/app" target="_blank" rel="noopener"><code>app/</code></a>
+      puts the packages together for desktop, mobile and the web: start screen, command line, tool palette, properties
+      and layers, and saving as DXF. It is a good reference for wiring up <code>CadView</code>. See the
+      <a href="/support#shortcuts">commands and shortcuts</a>.</p>
+
+    <hr class="rule" />
+    <p><a href="/" data-i18n="back_arrow">← Back to DartCAD</a></p>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-bottom">
+        <span>© Ben Milanko</span>
+        <span><a href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">GitHub</a> · <a href="/support" data-i18n="foot_support">Support</a> · <a href="/privacy" data-i18n="foot_privacyPolicy">Privacy policy</a> · <a href="/">DartCAD</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/site.js" defer></script>
+  <script src="/i18n.js" defer></script>
+</body>
+
+</html>
