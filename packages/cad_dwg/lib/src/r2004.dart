@@ -12,12 +12,31 @@ int decompressR2004(
   int? srcEnd,
   int dstOffset = 0,
   int? dstEnd,
-}) {
-  var ip = srcOffset;
-  final iend = srcEnd ?? src.length;
-  var op = dstOffset;
-  final oend = dstEnd ?? dst.length;
+}) => _R2004Decoder(
+  src,
+  srcOffset,
+  srcEnd ?? src.length,
+  dst,
+  dstOffset,
+  dstEnd ?? dst.length,
+).run();
 
+/// State of one [decompressR2004] call. A class rather than closures over
+/// local variables so the input and output positions stay in fields the
+/// compiler can keep in registers (this loop dominates reading R2004+).
+class _R2004Decoder {
+  _R2004Decoder(this.src, this.ip, this.iend, this.dst, this.op, this.oend)
+    : dstStart = op;
+
+  final Uint8List src;
+  final Uint8List dst;
+  final int iend;
+  final int oend;
+  final int dstStart;
+  int ip;
+  int op;
+
+  @pragma('vm:prefer-inline')
   int byte() {
     if (ip >= iend) {
       throw DwgFormatException('compressed stream truncated');
@@ -66,49 +85,55 @@ int decompressR2004(
     return total + b;
   }
 
-  literal(literalLength());
-  while (ip < iend) {
-    final op1 = byte();
-    int count, offset, lit;
-    if (op1 == 0x11) break;
-    if (op1 >= 0x40) {
-      count = (op1 >> 4) - 1;
-      final op2 = byte();
-      offset = (op2 << 2) | ((op1 & 0x0C) >> 2);
-      lit = op1 & 0x03;
-    } else if (op1 >= 0x21) {
-      count = op1 - 0x1E;
-      (offset, lit) = _twoByteOffset(byte, 0);
-    } else if (op1 == 0x20) {
-      count = longCompressionOffset() + 0x21;
-      (offset, lit) = _twoByteOffset(byte, 0);
-    } else if (op1 >= 0x12) {
-      count = (op1 & 0x0F) + 2;
-      (offset, lit) = _twoByteOffset(byte, 0x3FFF);
-    } else if (op1 == 0x10) {
-      count = longCompressionOffset() + 9;
-      (offset, lit) = _twoByteOffset(byte, 0x3FFF);
-    } else {
-      throw DwgFormatException('invalid opcode 0x${op1.toRadixString(16)}');
+  int run() {
+    literal(literalLength());
+    while (ip < iend) {
+      final op1 = byte();
+      int count, offset, lit;
+      if (op1 == 0x11) break;
+      if (op1 >= 0x40) {
+        count = (op1 >> 4) - 1;
+        final op2 = byte();
+        offset = (op2 << 2) | ((op1 & 0x0C) >> 2);
+        lit = op1 & 0x03;
+      } else {
+        if (op1 >= 0x21) {
+          count = op1 - 0x1E;
+        } else if (op1 == 0x20) {
+          count = longCompressionOffset() + 0x21;
+        } else if (op1 >= 0x12) {
+          count = (op1 & 0x0F) + 2;
+        } else if (op1 == 0x10) {
+          count = longCompressionOffset() + 9;
+        } else {
+          throw DwgFormatException('invalid opcode 0x${op1.toRadixString(16)}');
+        }
+        // Two-byte offset; opcodes below 0x20 add 0x3FFF.
+        final first = byte();
+        offset = (first >> 2) | (byte() << 6);
+        if (op1 < 0x20) offset += 0x3FFF;
+        lit = first & 0x03;
+      }
+      // Back-reference; may overlap its own output.
+      var from = op - offset - 1;
+      if (from < dstStart || op + count > oend) {
+        throw DwgFormatException('back-reference out of range');
+      }
+      if (op - from >= count) {
+        dst.setRange(op, op + count, dst, from);
+        op += count;
+      } else {
+        // Overlapping: copy forwards byte by byte to repeat the pattern.
+        final d = dst;
+        for (var i = 0; i < count; i++) {
+          d[op++] = d[from++];
+        }
+      }
+      if (lit == 0) lit = literalLength();
+      literal(lit);
     }
-    // Back-reference; may overlap its own output.
-    var from = op - offset - 1;
-    if (from < dstOffset || op + count > oend) {
-      throw DwgFormatException('back-reference out of range');
-    }
-    for (var i = 0; i < count; i++) {
-      dst[op++] = dst[from++];
-    }
-    if (lit == 0) lit = literalLength();
-    literal(lit);
+    return op - dstStart;
   }
-  return op - dstOffset;
-}
-
-(int, int) _twoByteOffset(int Function() byte, int add) {
-  final first = byte();
-  final offset = ((first >> 2) | (byte() << 6)) + add;
-  return (offset, first & 0x03);
 }
 
 /// The 0x6C-byte XOR mask for the R2004 file header (spec 4.1).
