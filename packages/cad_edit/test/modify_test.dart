@@ -300,4 +300,83 @@ void main() {
     expect((half.last as CadLine).start.x, near(-1));
     expect(polarArray([line(1, 0, 2, 0)], 0, 0, 1, math.pi), isEmpty);
   });
+
+  group('hatch', () {
+    test('loops of closed objects', () {
+      const rect = CadPolyline(
+        p0,
+        vertices: [
+          CadPolylineVertex(0, 0, bulge: 0.2),
+          CadPolylineVertex(4, 0),
+          CadPolylineVertex(4, 4),
+        ],
+        closed: true,
+      );
+      expect(hatchLoopOf(rect)!.first.bulge, 0.2);
+      final circle = hatchLoopOf(
+        const CadCircle(p0, center: CadVec3(5, 5), radius: 2),
+      )!;
+      expect(circle.map((v) => (v.x, v.bulge)), [(3.0, 1.0), (7.0, 1.0)]);
+      expect(hatchLoopOf(line(0, 0, 1, 1)), isNull);
+      expect(
+        hatchLoopOf(
+          const CadPolyline(
+            p0,
+            vertices: [CadPolylineVertex(0, 0), CadPolylineVertex(1, 0)],
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test('patterns', () {
+      final loop = hatchLoopOf(
+        const CadCircle(p0, center: CadVec3.zero, radius: 1),
+      )!;
+      expect(hatchFor(p0, loop, CadHatchPattern.solid, 1).solid, isTrue);
+      final lines = hatchFor(p0, loop, CadHatchPattern.lines, 2);
+      expect(lines.patternLines.single.offset.length, near(2));
+      expect(
+        hatchFor(p0, loop, CadHatchPattern.cross, 1).patternLines,
+        hasLength(2),
+      );
+    });
+  });
+
+  group('stretch', () {
+    test('moves only the points inside the window', () {
+      final l = stretchEntity(line(0, 0, 10, 0), 8, -1, 12, 1, 5, 2) as CadLine;
+      expect(l.start, CadVec3.zero);
+      expect(l.end, const CadVec3(15, 2));
+      final whole =
+          stretchEntity(line(0, 0, 10, 0), -1, -1, 11, 1, 1, 1) as CadLine;
+      expect(whole.start, const CadVec3(1, 1));
+      expect(stretchEntity(line(0, 0, 10, 0), 20, 20, 30, 30, 1, 1), isNull);
+      const pl = CadPolyline(
+        p0,
+        vertices: [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(10, 0),
+          CadPolylineVertex(10, 10),
+        ],
+      );
+      final s = stretchEntity(pl, 9, -1, 11, 11, 3, 0) as CadPolyline;
+      expect(s.vertices.map((v) => v.x), [0, 13, 13]);
+    });
+
+    test('circles and text move when their centre or insertion is inside', () {
+      const c = CadCircle(p0, center: CadVec3(5, 5), radius: 3);
+      expect((stretchEntity(c, 4, 4, 6, 6, 1, 0) as CadCircle).center.x, 6);
+      expect(stretchEntity(c, 7.5, 4, 9, 6, 1, 0), isNull);
+      const t = CadText(p0, text: 'x', position: CadVec3(1, 1), height: 1);
+      expect(
+        (stretchEntity(t, 0, 0, 2, 2, 1, 1) as CadText).position,
+        const CadVec3(2, 2),
+      );
+      expect(
+        stretchEntity(const CadHatch(p0, loops: []), 0, 0, 1, 1, 1, 1),
+        isNull,
+      );
+    });
+  });
 }

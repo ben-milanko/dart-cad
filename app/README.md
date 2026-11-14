@@ -36,7 +36,8 @@ Enter or Space runs it, and on an empty line repeats the last command.
 Right-click is Enter while a command runs, else a context menu. Esc
 cancels. The tool palette on the left starts the same commands; on phones
 the pencil button opens them, and the prompt shows at the top with
-Enter, Cancel and a keyboard button for values.
+Enter, Cancel and a keyboard button for values. Dragging a finger to
+place a point or a grip puts the cursor just above the fingertip.
 
 | Draw | | Modify | |
 | --- | --- | --- | --- |
@@ -44,8 +45,9 @@ Enter, Cancel and a keyboard button for values.
 | `PL` PLINE | `T` TEXT | `CO` COPY | `TR` TRIM |
 | `C` CIRCLE | `PO` POINT | `RO` ROTATE | `EX` EXTEND |
 | `A` ARC (3 points) | `DLI` DIMLINEAR | `SC` SCALE | `F` FILLET |
-| | `DAL` DIMALIGNED | `MI` MIRROR | `AR` ARRAY, `ARRAYPOLAR` |
+| `H` HATCH | `DAL` DIMALIGNED | `MI` MIRROR | `AR` ARRAY, `ARRAYPOLAR` |
 | | | `E` ERASE | `X` EXPLODE |
+| | | `S` STRETCH | `MA` MATCHPROP |
 
 Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 `@d<angle` (polar), or a bare distance along the cursor direction.

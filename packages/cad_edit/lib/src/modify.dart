@@ -4,6 +4,7 @@ import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 
 import 'entity_ops.dart';
+import 'grips.dart';
 
 const _tau = 2 * math.pi;
 
@@ -497,4 +498,103 @@ List<CadEntity> polarArray(
               CadMatrix.translation(-cx, -cy),
         ),
   ];
+}
+
+// --- hatch ---
+
+/// Hatch patterns HATCH offers.
+enum CadHatchPattern { solid, lines, cross }
+
+/// The boundary loop of a closed object, as hatch vertices: closed plan
+/// polylines and circles. Null for anything else.
+List<CadPolylineVertex>? hatchLoopOf(CadEntity e) => switch (e) {
+  CadPolyline(:final vertices, :final normal)
+      when e.closed && !e.is3d && normal.isUnitZ && vertices.length >= 3 =>
+    [for (final v in vertices) CadPolylineVertex(v.x, v.y, bulge: v.bulge)],
+  CadCircle(:final center, :final radius, :final normal)
+      when normal.isUnitZ && radius > 0 =>
+    [
+      CadPolylineVertex(center.x - radius, center.y, bulge: 1),
+      CadPolylineVertex(center.x + radius, center.y, bulge: 1),
+    ],
+  _ => null,
+};
+
+/// A hatch filling [loop] with [pattern]; [spacing] is the distance
+/// between pattern lines.
+CadHatch hatchFor(
+  CadEntityProps props,
+  List<CadPolylineVertex> loop,
+  CadHatchPattern pattern,
+  double spacing,
+) {
+  CadHatchLine family(double angle) => CadHatchLine(
+    angle: angle,
+    base: CadVec3.zero,
+    offset: CadVec3(-math.sin(angle) * spacing, math.cos(angle) * spacing),
+  );
+  return switch (pattern) {
+    CadHatchPattern.solid => CadHatch(
+      props,
+      loops: [loop],
+      solid: true,
+      pattern: 'SOLID',
+    ),
+    CadHatchPattern.lines => CadHatch(
+      props,
+      loops: [loop],
+      pattern: 'ANSI31',
+      patternLines: [family(math.pi / 4)],
+    ),
+    CadHatchPattern.cross => CadHatch(
+      props,
+      loops: [loop],
+      pattern: 'ANSI37',
+      patternLines: [family(math.pi / 4), family(3 * math.pi / 4)],
+    ),
+  };
+}
+
+// --- stretch ---
+
+/// STRETCH: [e] with the points inside the window (x0, y0)-(x1, y1) moved
+/// by (dx, dy). Objects wholly inside move; others move only their
+/// defining points (line ends, polyline vertices, arc ends) that are
+/// inside. Null when nothing of [e] is inside.
+CadEntity? stretchEntity(
+  CadEntity e,
+  double x0,
+  double y0,
+  double x1,
+  double y1,
+  double dx,
+  double dy,
+) {
+  bool inside(double x, double y) =>
+      x >= math.min(x0, x1) &&
+      x <= math.max(x0, x1) &&
+      y >= math.min(y0, y1) &&
+      y <= math.max(y0, y1);
+  final grips = gripsOf(e);
+  if (grips.isEmpty) return null;
+  final stretch = [
+    for (final g in grips)
+      if (g.kind == CadGripKind.stretch) g,
+  ];
+  final all = stretch.isNotEmpty && stretch.every((g) => inside(g.x, g.y));
+  final moves = grips.where((g) => g.kind == CadGripKind.move).toList();
+  if (all || (stretch.isEmpty && moves.any((g) => inside(g.x, g.y)))) {
+    return transformEntity(e, CadMatrix.translation(dx, dy));
+  }
+  var out = e;
+  var changed = false;
+  for (final g in stretch) {
+    if (!inside(g.x, g.y)) continue;
+    // Grips are recomputed on the updated entity so indices stay valid.
+    final current = gripsOf(out)
+        .firstWhere((x) => x.index == g.index && x.kind == g.kind);
+    out = moveGrip(out, current, g.x + dx, g.y + dy);
+    changed = true;
+  }
+  return changed ? out : null;
 }

@@ -109,6 +109,11 @@ class _CadViewState extends State<CadView> {
   Duration _downTime = Duration.zero;
   bool _mouseInside = false;
 
+  /// Where the cursor sits relative to a dragging finger: above it, so
+  /// the point being placed isn't hidden under the fingertip.
+  Offset _fingerOffset = Offset.zero;
+  static const _touchLift = Offset(0, -64);
+
   /// For double-click detection without delaying single clicks.
   Duration? _lastTapTime;
   Offset? _lastTapAt;
@@ -327,6 +332,7 @@ class _CadViewState extends State<CadView> {
     _lastScale = 1;
     final start = _downAt ?? d.localFocalPoint;
     _drag = _Drag.pan;
+    _fingerOffset = Offset.zero;
     if (d.pointerCount != 1) return;
     final mousePrimary =
         _downKind == PointerDeviceKind.mouse &&
@@ -343,11 +349,14 @@ class _CadViewState extends State<CadView> {
         _drag = _Drag.zoomBox;
         _box.value = (start, d.localFocalPoint);
       case CadTool.select:
+        final touch = _downKind != PointerDeviceKind.mouse;
         if (_c.command == null && _c.beginGripDrag(start)) {
           _drag = _Drag.grip;
+          if (touch) _fingerOffset = _touchLift;
         } else if (_commandWantsPoint) {
           // Drag to the point: released where the finger/mouse lifts.
           _drag = _Drag.point;
+          if (touch) _fingerOffset = _touchLift;
         } else if (mousePrimary) {
           _drag = _Drag.selectBox;
           _box.value = (start, d.localFocalPoint);
@@ -369,7 +378,7 @@ class _CadViewState extends State<CadView> {
         _box.value = (_box.value!.$1, d.localFocalPoint);
         _c.hover(d.localFocalPoint);
       case _Drag.grip || _Drag.point:
-        _c.hover(d.localFocalPoint);
+        _c.hover(d.localFocalPoint + _fingerOffset);
       case _Drag.pan:
         _c.panBy(d.localFocalPoint - _lastFocal);
         if (d.scale != _lastScale) {
@@ -396,12 +405,13 @@ class _CadViewState extends State<CadView> {
       case _Drag.selectBox:
         if (box != null) _c.selectBox(box.$1, box.$2, remove: _shift);
       case _Drag.grip:
-        _c.endGripDrag(_lastFocal);
+        _c.endGripDrag(_lastFocal + _fingerOffset);
       case _Drag.point:
-        _c.tapAt(_lastFocal);
+        _c.tapAt(_lastFocal + _fingerOffset);
       case _Drag.pan || _Drag.none:
         break;
     }
+    _fingerOffset = Offset.zero;
   }
 
   MouseCursor get _cursor {
@@ -516,7 +526,8 @@ class _CadViewState extends State<CadView> {
                           selection: _selPicture,
                           origin: _origin,
                           crosshair: () =>
-                              _mouseInside && _c.tool == CadTool.select,
+                              (_mouseInside || _fingerOffset != Offset.zero) &&
+                              _c.tool == CadTool.select,
                         ),
                       ),
                     ),

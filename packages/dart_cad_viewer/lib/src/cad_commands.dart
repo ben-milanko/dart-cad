@@ -110,6 +110,9 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'X' || 'EXPLODE' => ExplodeCommand(c),
       'AR' || 'ARRAY' || 'ARRAYRECT' => ArrayCommand(c),
       'ARRAYPOLAR' || 'AP' => PolarArrayCommand(c),
+      'H' || 'BH' || 'HATCH' => HatchCommand(c),
+      'S' || 'STRETCH' => StretchCommand(c),
+      'MA' || 'MATCHPROP' => MatchPropCommand(c),
       'DLI' || 'DIMLINEAR' => DimensionCommand(c),
       'DAL' || 'DIMALIGNED' => DimensionCommand(c, aligned: true),
       _ => null,
@@ -127,6 +130,9 @@ const commandHelp = <(String, String, String)>[
   ('POINT', 'PO', 'Point'),
   ('DIMLINEAR', 'DLI', 'Horizontal or vertical dimension'),
   ('DIMALIGNED', 'DAL', 'Dimension aligned to two points'),
+  ('HATCH', 'H', 'Fill closed polylines and circles'),
+  ('STRETCH', 'S', 'Stretch the points inside a crossing window'),
+  ('MATCHPROP', 'MA', 'Copy properties from one object to others'),
   ('MOVE', 'M', 'Move objects'),
   ('COPY', 'CO', 'Copy objects'),
   ('ROTATE', 'RO', 'Rotate objects'),
@@ -1399,4 +1405,178 @@ class DimensionCommand extends CadCommand {
 
   @override
   String? readout(Offset cursor) => null;
+}
+
+/// HATCH: fills the selected closed polylines and circles with the
+/// current pattern (Solid, Lines or Cross; typed at any point).
+class HatchCommand extends _SelectionCommand {
+  // Always asks (keeping any current selection), so the pattern can be
+  // chosen first; Enter hatches.
+  HatchCommand(super.c) {
+    _selecting = true;
+  }
+
+  @override
+  String get name => 'HATCH';
+
+  @override
+  String get prompt => _selecting
+      ? 'Select closed boundaries, Enter to hatch (${c.hatchPattern.name})'
+      : selectedPrompt;
+
+  @override
+  String get selectedPrompt => '';
+
+  @override
+  List<String> get keywords => const ['Solid', 'Lines', 'Cross'];
+
+  @override
+  bool keyword(String k) {
+    c.hatchPattern = switch (k) {
+      'S' => CadHatchPattern.solid,
+      'L' => CadHatchPattern.lines,
+      'C' => CadHatchPattern.cross,
+      _ => c.hatchPattern,
+    };
+    return const {'S', 'L', 'C'}.contains(k);
+  }
+
+  @override
+  void begin() {
+    final made = <CadEntity>[];
+    for (final e in c.selection) {
+      final loop = hatchLoopOf(e);
+      if (loop == null) continue;
+      made.add(hatchFor(c.newProps, loop, c.hatchPattern, c.textHeight));
+    }
+    if (made.isEmpty) {
+      c.note('Select closed polylines or circles to hatch.');
+    } else {
+      c.clearSelection();
+      c.addEntities(made, label: 'Hatch');
+    }
+    finish();
+  }
+}
+
+/// STRETCH: a crossing window (two corners), then a base point and a
+/// second point. Points inside the window move; objects wholly inside
+/// move.
+class StretchCommand extends CadCommand {
+  StretchCommand(super.c);
+
+  Offset? _a, _b, _from;
+
+  @override
+  String get name => 'STRETCH';
+
+  @override
+  String get prompt => _a == null
+      ? 'Specify first corner of crossing window'
+      : _b == null
+      ? 'Specify opposite corner'
+      : _from == null
+      ? 'Specify base point'
+      : 'Specify second point';
+
+  @override
+  Offset? get base => _b == null ? null : _from;
+
+  @override
+  bool get picksObjects => _b == null;
+
+  List<CadEntity> get _targets =>
+      c.pickIndex.select(_a!.dx, _a!.dy, _b!.dx, _b!.dy, crossing: true);
+
+  @override
+  void point(Offset p) {
+    if (_a == null) {
+      _a = p;
+    } else if (_b == null) {
+      _b = p;
+      c.select(_targets);
+    } else if (_from == null) {
+      _from = p;
+    } else {
+      final d = p - _from!;
+      final changes = <CadEntity, CadEntity>{};
+      for (final e in _targets) {
+        final n = stretchEntity(e, _a!.dx, _a!.dy, _b!.dx, _b!.dy, d.dx, d.dy);
+        if (n != null) changes[e] = n;
+      }
+      c.replaceEntities(changes, label: 'Stretch');
+      finish();
+    }
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    final a = _a;
+    if (a == null) return const [];
+    if (_b == null) {
+      return [
+        CadPolyline(
+          c.newProps,
+          vertices: [
+            CadPolylineVertex(a.dx, a.dy),
+            CadPolylineVertex(cursor.dx, a.dy),
+            CadPolylineVertex(cursor.dx, cursor.dy),
+            CadPolylineVertex(a.dx, cursor.dy),
+          ],
+          closed: true,
+        ),
+      ];
+    }
+    final from = _from;
+    if (from == null) return const [];
+    final d = cursor - from;
+    return [
+      for (final e in _targets)
+        ?stretchEntity(e, a.dx, a.dy, _b!.dx, _b!.dy, d.dx, d.dy),
+    ];
+  }
+}
+
+/// MATCHPROP: pick a source object, then objects to give its layer,
+/// colour, linetype and lineweight.
+class MatchPropCommand extends CadCommand {
+  MatchPropCommand(super.c);
+
+  CadEntityProps? _source;
+
+  @override
+  String get name => 'MATCHPROP';
+
+  @override
+  String get prompt => _source == null
+      ? 'Select source object'
+      : 'Select destination object(s) (Enter to finish)';
+
+  @override
+  bool get picksObjects => true;
+
+  @override
+  void point(Offset p) {
+    final e = c.entityAt(p);
+    if (e == null) return;
+    final src = _source;
+    if (src == null) {
+      _source = e.props;
+      return;
+    }
+    c.replaceEntity(
+      e,
+      withProps(
+        e,
+        e.props.copyWith(
+          layer: src.layer,
+          color: src.color,
+          linetype: src.linetype,
+          linetypeScale: src.linetypeScale,
+          lineweight: src.lineweight,
+        ),
+      ),
+      label: 'Match properties',
+    );
+  }
 }

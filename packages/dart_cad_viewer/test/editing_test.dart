@@ -87,6 +87,8 @@ Future<void> _mouseDrag(WidgetTester t, Offset from, Offset to) async {
 
 void main() {
   spliceTests();
+  touchTests();
+  moreCommandTests();
   dimensionTests();
   draftingAidTests();
   layerTests();
@@ -813,5 +815,85 @@ void dimensionTests() {
     expect(d.blocks, hasLength(3));
     c.undo();
     expect(d.blocks, hasLength(2));
+  });
+}
+
+void moreCommandTests() {
+  testWidgets('HATCH, STRETCH and MATCHPROP', (t) async {
+    final d = CadDrawing(
+      layers: {'0': const CadLayer('0'), 'R': const CadLayer('R')},
+      modelSpace: [
+        const CadPolyline(
+          CadEntityProps(layer: 'R', color: CadIndexColor(1)),
+          vertices: [
+            CadPolylineVertex(0, 0),
+            CadPolylineVertex(50, 0),
+            CadPolylineVertex(50, 30),
+            CadPolylineVertex(0, 30),
+          ],
+          closed: true,
+        ),
+        _line(0, 50, 100, 50),
+      ],
+    );
+    final c = await _pump(t, d);
+    c.osnapOn = false;
+    c.polarOn = false;
+    c.select([d.modelSpace.first]);
+    c.runCommand('H');
+    expect(c.command!.selecting, isTrue);
+    c.commandInput('L');
+    expect(c.hatchPattern, CadHatchPattern.lines);
+    c.enter();
+    final h = d.modelSpace.last as CadHatch;
+    expect(h.patternLines, hasLength(1));
+    // Nothing closed selected: a note.
+    c.select([d.modelSpace[1]]);
+    c.runCommand('H');
+    c.enter();
+    expect(c.history.last, contains('closed'));
+
+    c.runCommand('S');
+    c.commandInput('90,40');
+    c.commandInput('110,60');
+    expect(c.selection.single, same(d.modelSpace[1]));
+    c.commandInput('0,0');
+    c.hover(c.toScreen(const Offset(10, 0)));
+    expect(c.command!.preview(c.cursorWorld!), hasLength(1));
+    c.commandInput('10,5');
+    final l = d.modelSpace[1] as CadLine;
+    expect(l.start, const CadVec3(0, 50));
+    expect(l.end, const CadVec3(110, 55));
+
+    c.runCommand('MA');
+    c.tapAt(c.toScreen(const Offset(25, 0)));
+    c.tapAt(c.toScreen(const Offset(50, 52.5)));
+    c.enter();
+    expect(d.modelSpace[1].props.layer, 'R');
+    expect(d.modelSpace[1].props.color, const CadIndexColor(1));
+  });
+}
+
+void touchTests() {
+  testWidgets('touch drags place points above the finger', (t) async {
+    final d = CadDrawing(layers: {'0': const CadLayer('0')});
+    final c = await _pump(t, d);
+    c.osnapOn = false;
+    c.polarOn = false;
+    c.runCommand('PO');
+    final start = t.getCenter(find.byType(CadView));
+    final g = await t.startGesture(start, kind: PointerDeviceKind.touch);
+    for (var i = 1; i <= 10; i++) {
+      await g.moveBy(const Offset(6, 0));
+      await t.pump();
+    }
+    // The cursor follows 64 px above the finger.
+    final lifted = start + const Offset(60, -64);
+    final local = lifted - t.getTopLeft(find.byType(CadView));
+    expect(c.pointer.value!.world.dx, closeTo(c.toWorld(local).dx, 1e-6));
+    await g.up();
+    await t.pump();
+    final p = (d.modelSpace.single as CadPoint).position;
+    expect(p.y, closeTo(c.toWorld(local).dy, 1e-6));
   });
 }
