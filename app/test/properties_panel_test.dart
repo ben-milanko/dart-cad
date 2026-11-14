@@ -1,0 +1,349 @@
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/src/properties_panel.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support.dart';
+
+const _p = CadEntityProps();
+
+CadDrawing _drawing() => CadDrawing(
+  units: CadUnits.millimeters,
+  layers: {
+    '0': const CadLayer('0'),
+    'A': const CadLayer('A', color: CadIndexColor(1)),
+    'b': const CadLayer('b', color: CadTrueColor(0x00FF00)),
+  },
+  linetypes: {
+    'ByLayer': const CadLinetype('ByLayer'),
+    'DASHED': const CadLinetype('DASHED', pattern: [1, -1]),
+  },
+  blocks: {
+    'BOX': CadBlock('BOX', entities: [line(0, 0, 1, 1)]),
+  },
+  modelSpace: [
+    line(0, 0, 100, 0),
+    const CadCircle(_p, center: CadVec3(50, 50), radius: 10),
+    const CadArc(
+      _p,
+      center: CadVec3(0, 50),
+      radius: 5,
+      startAngle: math.pi / 2,
+      endAngle: 0,
+    ),
+    const CadPolyline(
+      _p,
+      vertices: [
+        CadPolylineVertex(0, 0),
+        CadPolylineVertex(10, 0),
+        CadPolylineVertex(10, 10),
+      ],
+    ),
+    const CadText(
+      _p,
+      text: 'Label',
+      position: CadVec3(20, 20),
+      height: 2.5,
+      rotation: -0.5,
+    ),
+    const CadMText(_p, text: 'Para', position: CadVec3(30, 30), height: 3),
+    const CadInsert(
+      _p,
+      block: 'BOX',
+      position: CadVec3(5, 5),
+      attributes: [
+        CadText(_p, text: 'TAG1', position: CadVec3(5, 5), height: 1),
+      ],
+    ),
+    const CadPoint(_p, position: CadVec3(7, 8)),
+    const CadEllipse(
+      _p,
+      center: CadVec3(80, 80),
+      majorAxis: CadVec3(10, 0),
+      ratio: 0.5,
+    ),
+    const CadLine(
+      CadEntityProps(
+        layer: 'A',
+        color: CadTrueColor(0x123456),
+        linetype: CadLinetypeRef.named('Odd'),
+        lineweight: 33,
+      ),
+      start: CadVec3(0, 0),
+      end: CadVec3(0, 10),
+    ),
+  ],
+);
+
+Future<CadViewController> _pump(
+  WidgetTester t, {
+  CadDrawing? drawing,
+  bool editable = true,
+}) async {
+  setWindow(t, const Size(700, 1000));
+  final c = CadViewController(drawing ?? _drawing(), editable: editable);
+  addTearDown(c.dispose);
+  await t.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: Row(
+          children: [
+            SizedBox(width: 440, child: PropertiesPanel(controller: c)),
+            const Expanded(child: TextField(key: Key('elsewhere'))),
+          ],
+        ),
+      ),
+    ),
+  );
+  return c;
+}
+
+T _first<T>(CadViewController c) => c.entities.whereType<T>().first;
+
+Finder _field(String label) => find.descendant(
+  of: find.ancestor(of: find.text(label), matching: find.byType(Row)).first,
+  matching: find.byType(TextField),
+);
+
+Future<void> _submit(WidgetTester t, String label, String v) async {
+  await t.tap(_field(label));
+  await t.pump();
+  await t.enterText(_field(label), v);
+  await t.testTextInput.receiveAction(TextInputAction.done);
+  await t.pump();
+}
+
+Future<void> _blur(WidgetTester t, String label, String v) async {
+  await t.tap(_field(label));
+  await t.pump();
+  await t.enterText(_field(label), v);
+  await t.tap(find.byKey(const Key('elsewhere')));
+  await t.pump();
+}
+
+Future<void> _pick(WidgetTester t, String label, String item) async {
+  final dd = find.descendant(
+    of: find.ancestor(of: find.text(label), matching: find.byType(Row)).first,
+    matching: find.byWidgetPredicate((w) => w is DropdownButton),
+  );
+  await t.tap(dd);
+  await t.pumpAndSettle();
+  await t.tap(find.text(item).last);
+  await t.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('no selection sets the current layer', (t) async {
+    final c = await _pump(t);
+    expect(find.text('No selection'), findsOneWidget);
+    expect(find.textContaining('Select objects'), findsOneWidget);
+    await _pick(t, 'Current layer', 'A');
+    expect(c.currentLayer, 'A');
+  });
+
+  testWidgets('read-only drawings omit the selection hint', (t) async {
+    await _pump(t, editable: false);
+    expect(find.textContaining('Select objects'), findsNothing);
+  });
+
+  testWidgets('line geometry edits by Enter and by leaving the field', (
+    t,
+  ) async {
+    final c = await _pump(t);
+    c.select([_first<CadLine>(c)]);
+    await t.pump();
+    expect(find.text('Line'), findsOneWidget);
+    expect(find.text('Length'), findsOneWidget);
+    expect(find.text('0.00°'), findsOneWidget);
+
+    await _submit(t, 'Start X', '5');
+    expect(_first<CadLine>(c).start.x, 5);
+    await _blur(t, 'Start Y', '6');
+    expect(_first<CadLine>(c).start.y, 6);
+    await _submit(t, 'End X', '50');
+    expect(_first<CadLine>(c).end.x, 50);
+    await _submit(t, 'End Y', '-20');
+    expect(_first<CadLine>(c).end.y, -20);
+
+    // Unparseable and unchanged values don't edit.
+    final before = c.session.undoLabel;
+    final n = c.entities.length;
+    await _submit(t, 'End Y', '1e');
+    await _submit(t, 'End Y', '-20');
+    expect(c.entities.length, n);
+    expect(c.session.undoLabel, before);
+  });
+
+  testWidgets('general properties: layer, colour, linetype, lineweight', (
+    t,
+  ) async {
+    final c = await _pump(t);
+    c.select([_first<CadLine>(c)]);
+    await t.pump();
+    await _pick(t, 'Layer', 'b');
+    expect(_first<CadLine>(c).props.layer, 'b');
+    c.select([
+      c.entities.whereType<CadLine>().firstWhere((e) => e.props.layer == 'b'),
+    ]);
+    await t.pump();
+    await _pick(t, 'Color', 'Red');
+    var l = c.selection.single as CadLine;
+    expect(l.props.color, const CadIndexColor(1));
+    await _pick(t, 'Linetype', 'DASHED');
+    l = c.selection.single as CadLine;
+    expect('${l.props.linetype}', 'DASHED');
+    await _pick(t, 'Linetype', 'ByBlock');
+    await _pick(t, 'Linetype', 'ByLayer');
+    l = c.selection.single as CadLine;
+    expect('${l.props.linetype}', '${CadLinetypeRef.byLayer}');
+    await _pick(t, 'Lineweight', '0.25 mm');
+    l = c.selection.single as CadLine;
+    expect(l.props.lineweight, 25);
+  });
+
+  testWidgets('unlisted colour, linetype and lineweight still show', (t) async {
+    final c = await _pump(t);
+    c.select([c.entities.whereType<CadLine>().last]);
+    await t.pump();
+    expect(find.text('Odd'), findsOneWidget);
+    expect(find.text('0.33 mm'), findsOneWidget);
+  });
+
+  testWidgets('several objects: count by type and *VARIES*', (t) async {
+    final c = await _pump(t);
+    final lines = c.entities.whereType<CadLine>().toList();
+    c.select(lines);
+    await t.pump();
+    expect(find.text('Line (2)'), findsOneWidget);
+    expect(find.text('*VARIES*'), findsNWidgets(4));
+    c.select([lines.first, _first<CadCircle>(c)]);
+    await t.pump();
+    expect(find.text('All (2)'), findsOneWidget);
+    expect(find.text('Line 1 · Circle 1'), findsOneWidget);
+    expect(find.text('Geometry'), findsNothing);
+  });
+
+  testWidgets('circle', (t) async {
+    final c = await _pump(t);
+    c.select([_first<CadCircle>(c)]);
+    await t.pump();
+    expect(find.text('Circumference'), findsOneWidget);
+    await _submit(t, 'Center X', '1');
+    await _submit(t, 'Center Y', '2');
+    await _submit(t, 'Radius', '-3');
+    expect(_first<CadCircle>(c).radius, 3);
+    expect(_first<CadCircle>(c).center, const CadVec3(1, 2));
+    await _submit(t, 'Diameter', '10');
+    expect(_first<CadCircle>(c).radius, 5);
+  });
+
+  testWidgets('arc', (t) async {
+    final c = await _pump(t);
+    c.select([_first<CadArc>(c)]);
+    await t.pump();
+    expect(find.text('Arc length'), findsOneWidget);
+    await _submit(t, 'Center X', '1');
+    await _submit(t, 'Center Y', '2');
+    await _submit(t, 'Radius', '4');
+    await _submit(t, 'Start angle', '180');
+    await _submit(t, 'End angle', '270');
+    final a = _first<CadArc>(c);
+    expect(a.radius, 4);
+    expect(a.startAngle, closeTo(math.pi, 1e-9));
+    expect(a.endAngle, closeTo(1.5 * math.pi, 1e-9));
+  });
+
+  testWidgets('polyline: closed switch and width', (t) async {
+    final c = await _pump(t);
+    c.select([_first<CadPolyline>(c)]);
+    await t.pump();
+    expect(find.text('Vertices'), findsOneWidget);
+    expect(find.text('Area'), findsNothing);
+    await t.tap(find.byType(Switch));
+    await t.pump();
+    expect(_first<CadPolyline>(c).closed, isTrue);
+    c.select([_first<CadPolyline>(c)]);
+    await t.pump();
+    expect(find.text('Area'), findsOneWidget);
+    expect(find.text('50.000'), findsOneWidget);
+    await _submit(t, 'Global width', '-2');
+    expect(_first<CadPolyline>(c).constantWidth, 2);
+  });
+
+  testWidgets('text: contents, height and rotation', (t) async {
+    final c = await _pump(t);
+    c.select([_first<CadText>(c)]);
+    await t.pump();
+    expect(find.text('Style'), findsOneWidget);
+    await _submit(t, 'Contents', 'New');
+    expect(_first<CadText>(c).text, 'New');
+    // Unchanged submit does nothing; blur with a change commits.
+    await _submit(t, 'Contents', 'New');
+    await _blur(t, 'Contents', 'Newer');
+    expect(_first<CadText>(c).text, 'Newer');
+    await _submit(t, 'Height', '5');
+    expect(_first<CadText>(c).height, 5);
+    await _submit(t, 'Rotation', '90');
+    expect(_first<CadText>(c).rotation, closeTo(math.pi / 2, 1e-9));
+  });
+
+  testWidgets('mtext contents commit on leaving the field', (t) async {
+    final c = await _pump(t);
+    c.select([_first<CadMText>(c)]);
+    await t.pump();
+    await _blur(t, 'Contents', 'Para 2');
+    expect(_first<CadMText>(c).text, 'Para 2');
+  });
+
+  testWidgets('insert, point and other entities', (t) async {
+    final c = await _pump(t);
+    c.select([_first<CadInsert>(c)]);
+    await t.pump();
+    expect(find.text('BOX'), findsOneWidget);
+    expect(find.text('TAG1'), findsOneWidget);
+
+    c.select([_first<CadPoint>(c)]);
+    await t.pump();
+    await _submit(t, 'X', '1');
+    await _submit(t, 'Y', '2');
+    expect(_first<CadPoint>(c).position, const CadVec3(1, 2));
+
+    c.select([_first<CadEllipse>(c)]);
+    await t.pump();
+    expect(find.text('Extents min'), findsOneWidget);
+    expect(find.text('Extents max'), findsOneWidget);
+  });
+
+  testWidgets('editTextDialog edits text and mtext, ignores others', (t) async {
+    final c = await _pump(t);
+    final ctx = t.element(find.byType(PropertiesPanel));
+
+    // Not text: nothing happens.
+    await editTextDialog(ctx, c, _first<CadPoint>(c));
+
+    var done = editTextDialog(ctx, c, _first<CadMText>(c));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).last, 'Changed');
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    await done;
+    expect(_first<CadMText>(c).text, 'Changed');
+
+    // Cancel and unchanged leave the drawing alone.
+    final label = c.session.undoLabel;
+    done = editTextDialog(ctx, c, _first<CadText>(c));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    await done;
+    done = editTextDialog(ctx, c, _first<CadText>(c));
+    await t.pumpAndSettle();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    await done;
+    expect(c.session.undoLabel, label);
+  });
+}
