@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart' as app;
@@ -8,6 +10,14 @@ import 'package:dartcad/src/text_prompt.dart';
 import 'package:dartcad/src/tool_palette.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+// The app only depends on shared_preferences; its platform interface
+// (resolved through the workspace) provides the in-memory test store.
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/types.dart';
 
 Widget _host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
@@ -110,6 +120,54 @@ void main() {
     expect(find.text('…and 7 more'), findsOneWidget);
     await t.tap(find.text('Close'));
     await t.pumpAndSettle();
+  });
+
+  testWidgets('drawing info shows info-level messages', (t) async {
+    final c = CadViewController(
+      CadDrawing(
+        diagnostics: [
+          const CadDiagnostic(CadDiagnosticLevel.info, 'just so you know'),
+        ],
+      ),
+    );
+    addTearDown(c.dispose);
+    expect(problemCount(c.drawing), 0);
+    await t.pumpWidget(
+      _host(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showDrawingInfo(context, 'y.dxf', c),
+            child: const Text('go'),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text('go'));
+    await t.pumpAndSettle();
+    expect(find.text('just so you know'), findsOneWidget);
+    expect(find.byIcon(Icons.info_outline), findsOneWidget);
+  });
+
+  test('recent files load from preferences, dropping missing files', () async {
+    final dir = Directory.systemTemp.createTempSync('dartcad_recent');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final kept = File('${dir.path}/kept.dwg')..writeAsBytesSync([0]);
+    final prefs = InMemorySharedPreferencesAsync.withData({
+      'recentFiles': [kept.path, '${dir.path}/gone.dwg'],
+    });
+    SharedPreferencesAsyncPlatform.instance = prefs;
+    addTearDown(() => SharedPreferencesAsyncPlatform.instance = null);
+    final r = await RecentFiles.load();
+    expect(r.paths, [kept.path]);
+    r.add('/new.dwg');
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      await prefs.getStringList(
+        'recentFiles',
+        const SharedPreferencesOptions(),
+      ),
+      ['/new.dwg', kept.path],
+    );
   });
 
   testWidgets('text prompt returns the text, or null when cancelled', (

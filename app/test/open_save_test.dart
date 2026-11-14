@@ -118,8 +118,7 @@ void main() {
       await t.tap(find.byTooltip('File'));
       await settle(t);
       await t.tap(find.text('Save'));
-      await drain(t);
-      expect(find.text('Saved plan.dxf'), findsOneWidget);
+      await waitFor(t, find.text('Saved plan.dxf'));
       expect(find.text('plan.dxf'), findsOneWidget);
       expect(readDxf(File(path).readAsBytesSync()).modelSpace, hasLength(3));
       await t.pumpWidget(const SizedBox());
@@ -137,17 +136,17 @@ void main() {
     await t.sendKeyDownEvent(LogicalKeyboardKey.control);
     await t.sendKeyEvent(LogicalKeyboardKey.keyS);
     await t.sendKeyUpEvent(LogicalKeyboardKey.control);
-    await drain(t);
+    await waitFor(t, find.text('Saved again.dxf'));
     expect(lastCall['method'], 'getSavePath');
-    expect(find.text('Saved again.dxf'), findsOneWidget);
 
     lastCall = {};
     c.addEntities([line(0, 0, 2, 2)]);
     await t.pump();
+    expect(c.session.dirty, isTrue);
     await t.sendKeyDownEvent(LogicalKeyboardKey.control);
     await t.sendKeyEvent(LogicalKeyboardKey.keyS);
     await t.sendKeyUpEvent(LogicalKeyboardKey.control);
-    await drain(t);
+    await waitUntil(t, () => !c.session.dirty);
     expect(lastCall, isEmpty, reason: 'saved without asking');
     expect(readDxf(File(target).readAsBytesSync()).modelSpace, hasLength(2));
     await t.pumpWidget(const SizedBox());
@@ -175,8 +174,7 @@ void main() {
     await t.tap(find.byTooltip('File'));
     await settle(t);
     await t.tap(find.text('Save'));
-    await drain(t);
-    expect(find.text('Saved copy.dxf'), findsOneWidget);
+    await waitFor(t, find.text('Saved copy.dxf'));
     expect(File('$target.dxf').existsSync(), isTrue);
 
     // A path that can't be written reports it.
@@ -184,8 +182,7 @@ void main() {
     await t.tap(find.byTooltip('File'));
     await settle(t);
     await t.tap(find.text('Save as DXF…'));
-    await drain(t);
-    expect(find.textContaining('Could not save x.dxf'), findsOneWidget);
+    await waitFor(t, find.textContaining('Could not save x.dxf'));
     await t.pumpWidget(const SizedBox());
     debugDefaultTargetPlatformOverride = null;
   });
@@ -198,9 +195,8 @@ void main() {
     await t.tap(find.byTooltip('File'));
     await settle(t);
     await t.tap(find.text('Save'));
-    await drain(t, 20);
+    await waitFor(t, find.text('Saved Untitled.dxf'));
     expect(lastCall['method'], 'share');
-    expect(find.text('Saved Untitled.dxf'), findsOneWidget);
     expect(c.session.dirty, isFalse);
   });
 
@@ -221,8 +217,7 @@ void main() {
     await t.tap(find.byTooltip('File'));
     await settle(t);
     await t.tap(find.text('Open…'));
-    await drain(t);
-    expect(find.text('picked.dxf'), findsOneWidget);
+    await waitFor(t, find.text('picked.dxf'));
   });
 
   testWidgets('opens a recent file from the start view', (t) async {
@@ -289,6 +284,67 @@ void main() {
     write('OTHER.DGN', other);
     await open(t, path);
     expect(find.text('host.dgn'), findsOneWidget);
+  });
+
+  testWidgets('a reader exception is reported', (t) async {
+    // DGN V7 magic with no elements: the reader throws its own exception.
+    final path = write('bad.dgn', [0x08, 0x09, 0xFF, 0xFF]);
+    setWindow(t, const Size(1400, 900));
+    await t.pumpWidget(
+      DartCadApp(recents: RecentFiles.memory(), startupFile: path),
+    );
+    await waitFor(t, find.textContaining('Could not read bad.dgn'));
+  });
+
+  testWidgets('lineweights toggle when the drawing has a paper scale', (
+    t,
+  ) async {
+    final path = write('plan.dxf', encodeDxf(_sample()));
+    final c = await open(t, path);
+    await t.tap(find.text('Sheet 1'));
+    await t.pump();
+    expect(c.displayList.unitsPerMm, isNotNull);
+    final on = c.showLineweights;
+    await t.tap(find.byTooltip('Display'));
+    await settle(t);
+    await t.tap(find.text('Show lineweights'));
+    await settle(t);
+    expect(c.showLineweights, !on);
+  });
+
+  group('drag and drop', () {
+    Future<void> send(WidgetTester t, String method, Object? args) async {
+      final m =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      await m.handlePlatformMessage(
+        'desktop_drop',
+        const StandardMethodCodec().encodeMethodCall(MethodCall(method, args)),
+        (_) {},
+      );
+      await t.pump();
+    }
+
+    testWidgets('drop a file to open it', (t) async {
+      final path = write('dropped.dxf', encodeDxf(_sample()));
+      setWindow(t, const Size(1400, 900));
+      await t.pumpWidget(DartCadApp(recents: RecentFiles.memory()));
+      await send(t, 'entered', [300.0, 300.0]);
+      expect(find.text('Drop a DWG, DXF or DGN file to open it'), findsOne);
+      await send(t, 'updated', [310.0, 310.0]);
+      await send(t, 'exited', null);
+      expect(find.text('Drop a DWG, DXF or DGN file to open it'), findsNothing);
+
+      // A drop with no files does nothing.
+      await send(t, 'entered', [300.0, 300.0]);
+      await send(t, 'performOperation', <String>[]);
+      expect(find.byType(CadView), findsNothing);
+
+      await send(t, 'entered', [300.0, 300.0]);
+      await send(t, 'performOperation', [path]);
+      await waitFor(t, find.byType(CadView));
+      await settle(t);
+      expect(find.text('dropped.dxf'), findsOneWidget);
+    });
   });
 }
 

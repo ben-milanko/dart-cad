@@ -329,8 +329,7 @@ void main() {
     await settle(t);
     await t.tap(find.text('Save'));
     await settle(t);
-    await drain(t);
-    expect(find.textContaining('Could not save Untitled.dxf'), findsOneWidget);
+    await waitFor(t, find.textContaining('Could not save Untitled.dxf'));
     await t.tap(find.byTooltip('Dismiss'));
     await settle(t);
     expect(find.textContaining('Could not save'), findsNothing);
@@ -339,19 +338,14 @@ void main() {
     await settle(t);
     await t.tap(find.text('Save as DXF…'));
     await settle(t);
-    await drain(t);
-    expect(find.textContaining('Could not save'), findsOneWidget);
+    await waitFor(t, find.textContaining('Could not save'));
 
     // Open: the picker has no plugin either.
     await t.tap(find.byTooltip('File'));
     await settle(t);
     await t.tap(find.text('Open…'));
     await settle(t);
-    await drain(t);
-    expect(
-      find.textContaining('Could not open the file picker'),
-      findsOneWidget,
-    );
+    await waitFor(t, find.textContaining('Could not open the file picker'));
 
     // Toggle the file menu open and closed.
     await t.tap(find.byTooltip('File'));
@@ -368,10 +362,10 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.keyS);
       if (shift) await t.sendKeyUpEvent(LogicalKeyboardKey.shift);
       await t.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await waitFor(t, find.textContaining('Could not save'));
+      await t.tap(find.byTooltip('Dismiss'));
       await settle(t);
-      await drain(t);
     }
-    expect(find.textContaining('Could not save'), findsOneWidget);
 
     await t.sendKeyDownEvent(LogicalKeyboardKey.control);
     await t.sendKeyEvent(LogicalKeyboardKey.keyL);
@@ -388,8 +382,7 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.keyO);
     await t.sendKeyUpEvent(LogicalKeyboardKey.control);
     await settle(t);
-    await drain(t);
-    expect(find.textContaining('file picker'), findsOneWidget);
+    await waitFor(t, find.textContaining('file picker'));
   });
 
   testWidgets('tool palette starts each command', (t) async {
