@@ -1044,9 +1044,12 @@ String describeDrawing(CadDrawing d) {
     CadFormat.dwg => 'DWG',
     CadFormat.dgnV7 => 'DGN V7',
     CadFormat.dgnV8 => 'DGN V8',
+    CadFormat.dxf => 'DXF',
     CadFormat.unknown => 'Unknown',
   };
-  final version = d.format == CadFormat.dwg
+  final version =
+      (d.format == CadFormat.dwg || d.format == CadFormat.dxf) &&
+          d.version.isNotEmpty
       ? ' ${dwgReleaseName(d.version)}'
       : '';
   return '$format$version';
@@ -1054,6 +1057,7 @@ String describeDrawing(CadDrawing d) {
 
 /// AutoCAD release for a DWG version string (`AC1032` → `2018`).
 String dwgReleaseName(String version) => switch (version) {
+  'AC1009' => 'R12',
   'AC1012' => 'R13',
   'AC1014' => 'R14',
   'AC1015' => '2000',
