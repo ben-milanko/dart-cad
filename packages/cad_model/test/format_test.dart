@@ -38,6 +38,17 @@ void main() {
     );
   });
 
+  test('sniffs ASCII and binary DXF', () {
+    CadFormat sniff(String s) =>
+        sniffCadFormat(Uint8List.fromList(s.codeUnits));
+    expect(sniff('  0\r\nSECTION\r\n  2\r\nHEADER\r\n'), CadFormat.dxf);
+    expect(sniff('0\nSECTION\n'), CadFormat.dxf);
+    expect(sniff('ï»¿  0\nSECTION\n'), CadFormat.dxf);
+    expect(sniff('999\nwritten by hand\n  0\nSECTION\n'), CadFormat.dxf);
+    expect(sniff('AutoCAD Binary DXF\r\n\x1A\x00'), CadFormat.dxf);
+    expect(sniff('  0\nLINE\n'), CadFormat.unknown);
+  });
+
   test('anything else is unknown', () {
     expect(
       sniffCadFormat(Uint8List.fromList('%PDF-1.7'.codeUnits)),

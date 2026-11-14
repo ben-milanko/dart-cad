@@ -1,0 +1,1201 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:cad_model/cad_model.dart';
+
+import 'dxf_common.dart';
+
+/// Writes [drawing] as an AutoCAD 2000 (AC1015) ASCII DXF.
+///
+/// Every table, block record and layout AutoCAD needs is written, with
+/// unique handles and owner (330) links. Names that AutoCAD would reject
+/// are sanitised, and layers, linetypes, text styles and blocks that
+/// entities reference but the drawing lacks are added with defaults.
+String writeDxf(CadDrawing drawing) => _DxfWriter(drawing).write();
+
+/// [writeDxf] as bytes. The text is pure ASCII (non-ASCII characters are
+/// written as `\U+XXXX` escapes).
+Uint8List encodeDxf(CadDrawing drawing) =>
+    Uint8List.fromList(ascii.encode(writeDxf(drawing)));
+
+/// Tag writer for one section.
+class _Out {
+  final b = StringBuffer();
+
+  void raw(int code, String value) {
+    b
+      ..write(code.toString().padLeft(3))
+      ..write('\n')
+      ..write(value)
+      ..write('\n');
+  }
+
+  void str(int code, String value) => raw(code, escapeDxfString(value));
+  void i(int code, int value) => raw(code, value.toString());
+  void d(int code, double value) => raw(code, formatDxfDouble(value));
+  void h(int code, int handle) =>
+      raw(code, handle.toRadixString(16).toUpperCase());
+
+  void pt(int code, CadVec3 p) {
+    d(code, p.x);
+    d(code + 10, p.y);
+    d(code + 20, p.z);
+  }
+
+  void pt2(int code, double x, double y) {
+    d(code, x);
+    d(code + 10, y);
+  }
+
+  @override
+  String toString() => b.toString();
+}
+
+/// Assigns table names that AutoCAD accepts: invalid characters become
+/// `_` and names that collide case-insensitively get a numeric suffix.
+class _Names {
+  _Names({this.allowStar = false});
+
+  final bool allowStar;
+  final _map = <String, String>{};
+  final _used = <String>{};
+  final order = <String>[];
+
+  static final _invalid = RegExp(r'[<>/\\":;?*|=`,\x00-\x1F]');
+
+  bool has(String original) => _map.containsKey(original);
+
+  /// Registers [original] (once) and returns its output name.
+  String add(String original, {String? fixed}) {
+    final known = _map[original];
+    if (known != null) return known;
+    var name = fixed ?? original;
+    if (fixed == null) {
+      final star = allowStar && name.startsWith('*');
+      name =
+          (star ? '*' : '') +
+          name.substring(star ? 1 : 0).replaceAll(_invalid, '_');
+      name = name.trim();
+      if (name.isEmpty || name == '*') name = '${name}UNNAMED';
+    }
+    var unique = name;
+    for (var n = 2; _used.contains(unique.toUpperCase()); n++) {
+      unique = '${name}_$n';
+    }
+    _used.add(unique.toUpperCase());
+    _map[original] = unique;
+    order.add(original);
+    return unique;
+  }
+
+  /// Makes [original] write as the already registered [target] name.
+  void alias(String original, String target) =>
+      _map.putIfAbsent(original, () => target);
+
+  String operator [](String original) => _map[original] ?? add(original);
+}
+
+class _BlockOut {
+  _BlockOut(this.name, this.entities)
+    : base = CadVec3.zero,
+      xref = false,
+      xrefPath = '';
+  _BlockOut.of(this.name, CadBlock b)
+    : entities = b.entities,
+      base = b.basePoint,
+      xref = b.isXref,
+      xrefPath = b.xrefPath;
+
+  final String name;
+  final List<CadEntity> entities;
+  final CadVec3 base;
+  final bool xref;
+  final String xrefPath;
+  int record = 0, begin = 0, end = 0, layout = 0;
+  bool paper = false;
+}
+
+class _LayoutOut {
+  _LayoutOut(this.name, this.block, this.tabOrder, this.unitsPerMm);
+  final String name;
+  final _BlockOut block;
+  int tabOrder;
+  final double? unitsPerMm;
+  int handle = 0;
+}
+
+class _DxfWriter {
+  _DxfWriter(this.d);
+
+  final CadDrawing d;
+  var _next = 0x30;
+  int _alloc() => _next++;
+
+  final _layers = _Names();
+  final _ltypes = _Names();
+  final _styles = _Names();
+  final _blocks = _Names(allowStar: true);
+  final _layerHandles = <String, int>{};
+  final _styleHandles = <String, int>{};
+  final _ltypeHandles = <String, int>{};
+
+  late final _BlockOut _model;
+  final _paper = <_BlockOut>[];
+  final _layouts = <_LayoutOut>[];
+  final _userBlocks = <_BlockOut>[];
+  final _blockByOriginal = <String, String>{};
+
+  String write() {
+    _collectNames();
+    _planBlocks();
+
+    // The standard objects get the handles AutoCAD gives them (some
+    // readers, LibreDWG's dxf2dwg among them, expect *Model_Space at 1F);
+    // everything else is numbered from 0x30. All are known before any
+    // section is written, so tables can point forward.
+    const hRootDict = 0xC, hGroupDict = 0xD, hLayoutDict = 0x1A;
+    const hMlineDict = 0x17, hMlineStd = 0x18;
+    const tables = {
+      'BLOCK_RECORD': 1,
+      'LAYER': 2,
+      'STYLE': 3,
+      'LTYPE': 5,
+      'VIEW': 6,
+      'UCS': 7,
+      'VPORT': 8,
+      'APPID': 9,
+      'DIMSTYLE': 0xA,
+    };
+    for (final l in _layers.order) {
+      final name = _layers[l];
+      _layerHandles[name] = name == '0' ? 0x10 : _alloc();
+    }
+    for (final s in _styles.order) {
+      final name = _styles[s];
+      _styleHandles[name] = name == 'Standard' ? 0x11 : _alloc();
+    }
+    for (final l in _ltypes.order) {
+      final name = _ltypes[l];
+      _ltypeHandles[name] = switch (name) {
+        'ByBlock' => 0x14,
+        'ByLayer' => 0x15,
+        'Continuous' => 0x16,
+        _ => _alloc(),
+      };
+    }
+    _model
+      ..record = 0x1F
+      ..begin = 0x20
+      ..end = 0x21
+      ..layout = 0x22;
+    _paper.first
+      ..record = 0x1B
+      ..begin = 0x1C
+      ..end = 0x1D;
+    _layouts.first.handle = 0x1E;
+    for (final b in [..._paper.skip(1), ..._userBlocks]) {
+      b
+        ..record = _alloc()
+        ..begin = _alloc()
+        ..end = _alloc();
+    }
+    for (final l in _layouts) {
+      if (l.handle == 0) l.handle = _alloc();
+      l.block.layout = l.handle;
+    }
+    const hModelLayout = 0x22;
+
+    final entities = _Out();
+    _writeEntities(entities, _model.entities, _model.record, false);
+    if (_paper.isNotEmpty) {
+      _writeEntities(
+        entities,
+        _paper.first.entities,
+        _paper.first.record,
+        true,
+      );
+    }
+    final blocks = _Out();
+    for (final b in [_model, ..._paper, ..._userBlocks]) {
+      _writeBlock(blocks, b, inline: b == _model || b == _paper.firstOrNull);
+    }
+    final tablesOut = _Out();
+    _writeTables(tablesOut, tables);
+    final objects = _Out();
+    _writeObjects(
+      objects,
+      hRootDict,
+      hGroupDict,
+      hLayoutDict,
+      hMlineDict,
+      hMlineStd,
+      hModelLayout,
+    );
+
+    final header = _Out();
+    _writeHeader(header);
+
+    final out = _Out();
+    void section(String name, _Out body) {
+      out.raw(0, 'SECTION');
+      out.raw(2, name);
+      out.b.write(body.b);
+      out.raw(0, 'ENDSEC');
+    }
+
+    section('HEADER', header);
+    final classes = _Out()
+      ..raw(0, 'CLASS')
+      ..raw(1, 'LAYOUT')
+      ..raw(2, 'AcDbLayout')
+      ..raw(3, 'ObjectDBX Classes')
+      ..i(90, 0)
+      ..i(280, 0)
+      ..i(281, 0);
+    section('CLASSES', classes);
+    section('TABLES', tablesOut);
+    section('BLOCKS', blocks);
+    section('ENTITIES', entities);
+    section('OBJECTS', objects);
+    out.raw(0, 'EOF');
+    return out.toString();
+  }
+
+  // ---------------------------------------------------------------- names
+
+  Iterable<CadEntity> _allEntities() sync* {
+    yield* d.modelSpace;
+    for (final b in d.blocks.values) {
+      yield* b.entities;
+    }
+  }
+
+  void _collectNames() {
+    _ltypes
+      ..add('ByBlock', fixed: 'ByBlock')
+      ..add('ByLayer', fixed: 'ByLayer')
+      ..add('Continuous', fixed: 'Continuous');
+    for (final n in d.linetypes.keys) {
+      final u = n.toUpperCase();
+      if (u == 'BYBLOCK' || u == 'BYLAYER' || u == 'CONTINUOUS') {
+        _ltypes.alias(n, _canonLtype(u));
+      } else {
+        _ltypes.add(n);
+      }
+    }
+    _layers.add('0', fixed: '0');
+    d.layers.keys.forEach(_layers.add);
+    _styles.add('Standard', fixed: 'Standard');
+    d.textStyles.keys.forEach(_styles.add);
+    for (final l in d.layers.values) {
+      _ltype(l.linetype);
+    }
+
+    void props(CadEntityProps p) {
+      _layers[p.layer];
+      if (p.linetype.name case final n?) _ltype(n);
+    }
+
+    for (final e in _allEntities()) {
+      props(e.props);
+      switch (e) {
+        case CadText(:final style) || CadMText(:final style):
+          _styles[style];
+        case CadInsert():
+          for (final a in e.attributes) {
+            props(a.props);
+            _styles[a.style];
+          }
+        case CadViewport():
+          e.frozenLayers.forEach(_layers.add);
+        default:
+      }
+    }
+  }
+
+  static String _canonLtype(String upper) => switch (upper) {
+    'BYBLOCK' => 'ByBlock',
+    'BYLAYER' => 'ByLayer',
+    _ => 'Continuous',
+  };
+
+  String _ltype(String name) {
+    final u = name.toUpperCase();
+    if (u == 'BYBLOCK' || u == 'BYLAYER' || u == 'CONTINUOUS') {
+      return _ltypes[_canonLtype(u)];
+    }
+    return _ltypes[name];
+  }
+
+  void _planBlocks() {
+    _blocks.add('*Model_Space', fixed: '*Model_Space');
+    _model = _BlockOut('*Model_Space', d.modelSpace);
+
+    final sorted = [...d.layouts]
+      ..sort((a, b) => a.tabOrder.compareTo(b.tabOrder));
+    if (sorted.isEmpty) {
+      final ps = d.block('*Paper_Space');
+      sorted.add(CadLayout('Layout1', block: ps?.name ?? '*Paper_Space'));
+    }
+    if (d.initialLayout case final init?) {
+      final i = sorted.indexWhere((l) => l.name == init);
+      if (i > 0) sorted.insert(0, sorted.removeAt(i));
+    }
+    final layoutNames = _Names()..add('\u0000model', fixed: 'Model');
+    final tabs = {for (final l in sorted) l.tabOrder};
+    final keepTabs = tabs.length == sorted.length && !tabs.any((t) => t < 1);
+    final layoutBlocks = <String>{};
+    for (var i = 0; i < sorted.length; i++) {
+      final l = sorted[i];
+      final name = i == 0 ? '*Paper_Space' : '*Paper_Space${i - 1}';
+      _blocks.add('\u0000layout$i', fixed: name);
+      final src = d.block(l.block);
+      layoutBlocks.add(l.block.toUpperCase());
+      _blockByOriginal.putIfAbsent(l.block, () => name);
+      final b = _BlockOut(name, src?.entities ?? const [])..paper = true;
+      _paper.add(b);
+      _layouts.add(
+        _LayoutOut(
+          layoutNames[l.name],
+          b,
+          keepTabs ? l.tabOrder : i + 1,
+          l.unitsPerMm,
+        ),
+      );
+    }
+    for (final b in d.blocks.values) {
+      final upper = b.name.toUpperCase();
+      // Layout blocks were written above; a paper space block no layout
+      // claims can't be written (AutoCAD requires a LAYOUT for each).
+      if (layoutBlocks.contains(upper) ||
+          upper.startsWith('*MODEL_SPACE') ||
+          upper.startsWith('*PAPER_SPACE')) {
+        continue;
+      }
+      final name = _blocks.add(b.name);
+      _blockByOriginal[b.name] = name;
+      _userBlocks.add(_BlockOut.of(name, b));
+    }
+    // Blocks inserted but never defined get an empty definition.
+    for (final e in _allEntities()) {
+      if (e is CadInsert && _blockName(e.block) == null) {
+        if (_blocks.has(e.block)) {
+          _blockByOriginal[e.block] = _blocks[e.block];
+          continue;
+        }
+        final name = _blocks.add(e.block);
+        _blockByOriginal[e.block] = name;
+        _userBlocks.add(_BlockOut(name, const []));
+      }
+    }
+  }
+
+  String? _blockName(String original) =>
+      _blockByOriginal[original] ??
+      _blockByOriginal[d.block(original)?.name ?? '\u0000'];
+
+  // --------------------------------------------------------------- header
+
+  void _writeHeader(_Out o) {
+    void v(String name) => o.raw(9, name);
+    v(r'$ACADVER');
+    o.raw(1, 'AC1015');
+    v(r'$ACADMAINTVER');
+    o.i(70, 6);
+    v(r'$DWGCODEPAGE');
+    o.raw(3, 'ANSI_1252');
+    v(r'$INSBASE');
+    o.pt(10, CadVec3.zero);
+    final ext = modelExtents(d.modelSpace);
+    v(r'$EXTMIN');
+    o.pt(10, ext?.$1 ?? CadVec3.zero);
+    v(r'$EXTMAX');
+    o.pt(10, ext?.$2 ?? CadVec3.zero);
+    v(r'$LIMMIN');
+    o.pt2(10, 0, 0);
+    v(r'$LIMMAX');
+    o.pt2(10, 420, 297);
+    v(r'$LTSCALE');
+    o.d(40, 1);
+    v(r'$TEXTSTYLE');
+    o.raw(7, 'Standard');
+    v(r'$CLAYER');
+    o.raw(8, '0');
+    v(r'$CELTYPE');
+    o.raw(6, 'ByLayer');
+    v(r'$DIMSTYLE');
+    o.raw(2, 'Standard');
+    v(r'$INSUNITS');
+    o.i(70, d.units.index);
+    v(r'$MEASUREMENT');
+    o.i(70, switch (d.units) {
+      CadUnits.inches || CadUnits.feet || CadUnits.miles => 0,
+      _ => 1,
+    });
+    v(r'$TILEMODE');
+    o.i(70, d.initialLayout == null ? 1 : 0);
+    v(r'$HANDSEED');
+    o.h(5, _next);
+  }
+
+  // --------------------------------------------------------------- tables
+
+  void _table(
+    _Out o,
+    String name,
+    int handle,
+    int count,
+    void Function() records, {
+    void Function()? extra,
+  }) {
+    o
+      ..raw(0, 'TABLE')
+      ..raw(2, name)
+      ..h(5, handle)
+      ..h(330, 0)
+      ..raw(100, 'AcDbSymbolTable')
+      ..i(70, count);
+    extra?.call();
+    records();
+    o.raw(0, 'ENDTAB');
+  }
+
+  void _record(_Out o, String type, int handle, int owner, String subclass) {
+    o
+      ..raw(0, type)
+      ..h(type == 'DIMSTYLE' ? 105 : 5, handle)
+      ..h(330, owner)
+      ..raw(100, 'AcDbSymbolTableRecord')
+      ..raw(100, subclass);
+  }
+
+  void _writeTables(_Out o, Map<String, int> t) {
+    final ext = modelExtents(d.modelSpace);
+    _table(o, 'VPORT', t['VPORT']!, 1, () {
+      _record(o, 'VPORT', 0x29, t['VPORT']!, 'AcDbViewportTableRecord');
+      final lo = ext?.$1 ?? CadVec3.zero, hi = ext?.$2 ?? const CadVec3(1, 1);
+      final h = (hi.y - lo.y) > 0 ? (hi.y - lo.y) * 1.1 : 1.0;
+      o
+        ..raw(2, '*Active')
+        ..i(70, 0)
+        ..pt2(10, 0, 0)
+        ..pt2(11, 1, 1)
+        ..pt2(12, (lo.x + hi.x) / 2, (lo.y + hi.y) / 2)
+        ..pt2(13, 0, 0)
+        ..pt2(14, 10, 10)
+        ..pt2(15, 10, 10)
+        ..pt(16, CadVec3.unitZ)
+        ..pt(17, CadVec3.zero)
+        ..d(40, h)
+        ..d(41, 1.5)
+        ..d(42, 50)
+        ..d(43, 0)
+        ..d(44, 0)
+        ..d(50, 0)
+        ..d(51, 0)
+        ..i(71, 0)
+        ..i(72, 1000)
+        ..i(73, 1)
+        ..i(74, 3)
+        ..i(75, 0)
+        ..i(76, 0)
+        ..i(77, 0)
+        ..i(78, 0);
+    });
+
+    final lt = t['LTYPE']!;
+    _table(o, 'LTYPE', lt, _ltypes.order.length, () {
+      for (final orig in _ltypes.order) {
+        final name = _ltypes[orig];
+        final def = d.linetypes[orig];
+        final pattern =
+            name == 'Continuous' || name == 'ByLayer' || name == 'ByBlock'
+            ? const <double>[]
+            : def?.pattern ?? const <double>[];
+        _record(
+          o,
+          'LTYPE',
+          _ltypeHandles[name]!,
+          lt,
+          'AcDbLinetypeTableRecord',
+        );
+        o
+          ..str(2, name)
+          ..i(70, 0)
+          ..str(
+            3,
+            def?.description ?? (name == 'Continuous' ? 'Solid line' : ''),
+          )
+          ..i(72, 65)
+          ..i(73, pattern.length)
+          ..d(40, pattern.fold(0.0, (s, v) => s + v.abs()));
+        for (final dash in pattern) {
+          o
+            ..d(49, dash)
+            ..i(74, 0);
+        }
+      }
+    });
+
+    final la = t['LAYER']!;
+    _table(o, 'LAYER', la, _layers.order.length, () {
+      for (final orig in _layers.order) {
+        final name = _layers[orig];
+        final l = d.layers[orig] ?? CadLayer(name);
+        _record(o, 'LAYER', _layerHandles[name]!, la, 'AcDbLayerTableRecord');
+        o
+          ..str(2, name)
+          ..i(70, (l.frozen ? 1 : 0) | (l.locked ? 4 : 0));
+        final (aci, rgb) = switch (l.color) {
+          CadIndexColor(:final index) when index > 0 && index < 256 => (
+            index,
+            null,
+          ),
+          CadTrueColor(:final rgb) => (nearestAci(rgb), rgb),
+          _ => (7, null),
+        };
+        o.i(62, l.on ? aci : -aci);
+        if (rgb != null) o.i(420, rgb & 0xFFFFFF);
+        o.str(6, _ltype(l.linetype));
+        if (!l.plottable) o.i(290, 0);
+        o.i(370, snapLineweight(l.lineweight));
+      }
+    });
+
+    final st = t['STYLE']!;
+    _table(o, 'STYLE', st, _styles.order.length, () {
+      for (final orig in _styles.order) {
+        final name = _styles[orig];
+        final s = d.textStyles[orig];
+        _record(
+          o,
+          'STYLE',
+          _styleHandles[name]!,
+          st,
+          'AcDbTextStyleTableRecord',
+        );
+        o
+          ..str(2, name)
+          ..i(70, 0)
+          ..d(40, s?.height ?? 0)
+          ..d(41, s?.widthFactor ?? 1)
+          ..d(50, (s?.oblique ?? 0) * radToDeg)
+          ..i(71, 0)
+          ..d(42, s == null || s.height == 0 ? 2.5 : s.height)
+          ..str(3, s?.font ?? 'txt')
+          ..str(4, s?.bigFont ?? '');
+      }
+    });
+
+    _table(o, 'VIEW', t['VIEW']!, 0, () {});
+    _table(o, 'UCS', t['UCS']!, 0, () {});
+    _table(o, 'APPID', t['APPID']!, 1, () {
+      _record(o, 'APPID', 0x12, t['APPID']!, 'AcDbRegAppTableRecord');
+      o
+        ..raw(2, 'ACAD')
+        ..i(70, 0);
+    });
+    final ds = t['DIMSTYLE']!;
+    final hStd = 0x27;
+    _table(
+      o,
+      'DIMSTYLE',
+      ds,
+      1,
+      () {
+        _record(o, 'DIMSTYLE', hStd, ds, 'AcDbDimStyleTableRecord');
+        o
+          ..raw(2, 'Standard')
+          ..i(70, 0)
+          ..h(340, _styleHandles['Standard']!);
+      },
+      extra: () => o
+        ..raw(100, 'AcDbDimStyleTable')
+        ..i(71, 1)
+        ..h(340, hStd),
+    );
+    final br = t['BLOCK_RECORD']!;
+    final all = [_model, ..._paper, ..._userBlocks];
+    _table(o, 'BLOCK_RECORD', br, all.length, () {
+      for (final b in all) {
+        _record(o, 'BLOCK_RECORD', b.record, br, 'AcDbBlockTableRecord');
+        o.str(2, b.name);
+        if (b.layout != 0) o.h(340, b.layout);
+      }
+    });
+  }
+
+  // --------------------------------------------------------------- blocks
+
+  void _writeBlock(_Out o, _BlockOut b, {required bool inline}) {
+    void common(String type, int handle) {
+      o
+        ..raw(0, type)
+        ..h(5, handle)
+        ..h(330, b.record)
+        ..raw(100, 'AcDbEntity');
+      if (b.paper) o.i(67, 1);
+      o.raw(8, '0');
+    }
+
+    common('BLOCK', b.begin);
+    final anonymous =
+        b.name.startsWith('*') && b != _model && !_paper.contains(b);
+    o
+      ..raw(100, 'AcDbBlockBegin')
+      ..str(2, b.name)
+      ..i(70, (anonymous ? 1 : 0) | (b.xref ? 4 : 0))
+      ..pt(10, b.base)
+      ..str(3, b.name)
+      ..str(1, b.xrefPath);
+    if (!inline) _writeEntities(o, b.entities, b.record, b.paper);
+    common('ENDBLK', b.end);
+    o.raw(100, 'AcDbBlockEnd');
+  }
+
+  // ------------------------------------------------------------- entities
+
+  void _writeEntities(_Out o, List<CadEntity> entities, int owner, bool paper) {
+    var viewportId = 0;
+    for (final e in entities) {
+      if (e is CadViewport) viewportId++;
+      _entity(o, e, owner, paper, viewportId);
+    }
+  }
+
+  int _head(_Out o, String type, CadEntityProps p, int owner, bool paper) {
+    final handle = _alloc();
+    o
+      ..raw(0, type)
+      ..h(5, handle)
+      ..h(330, owner)
+      ..raw(100, 'AcDbEntity');
+    if (paper) o.i(67, 1);
+    o.str(8, _layers[p.layer]);
+    if (p.linetype.isByBlock) {
+      o.raw(6, 'ByBlock');
+    } else if (p.linetype.name case final n?) {
+      o.str(6, _ltype(n));
+    }
+    switch (p.color) {
+      case CadByLayer():
+        break;
+      case CadByBlock():
+        o.i(62, 0);
+      case CadIndexColor(:final index):
+        o.i(62, index.clamp(1, 255));
+      case CadTrueColor(:final rgb):
+        o
+          ..i(62, nearestAci(rgb))
+          ..i(420, rgb & 0xFFFFFF);
+    }
+    if (p.lineweight != CadLineweight.byLayer) {
+      o.i(370, snapLineweight(p.lineweight));
+    }
+    if (p.linetypeScale != 1) o.d(48, p.linetypeScale);
+    if (!p.visible) o.i(60, 1);
+    return handle;
+  }
+
+  void _normal(_Out o, CadVec3 n) {
+    if (!n.isUnitZ) o.pt(210, n);
+  }
+
+  void _entity(_Out o, CadEntity e, int owner, bool paper, int viewportId) {
+    final p = e.props;
+    switch (e) {
+      case CadLine():
+        _head(o, 'LINE', p, owner, paper);
+        o
+          ..raw(100, 'AcDbLine')
+          ..pt(10, e.start)
+          ..pt(11, e.end);
+      case CadPoint():
+        _head(o, 'POINT', p, owner, paper);
+        o
+          ..raw(100, 'AcDbPoint')
+          ..pt(10, e.position);
+      case CadCircle():
+        _head(o, 'CIRCLE', p, owner, paper);
+        o
+          ..raw(100, 'AcDbCircle')
+          ..pt(10, e.center)
+          ..d(40, e.radius);
+        _normal(o, e.normal);
+      case CadArc():
+        _head(o, 'ARC', p, owner, paper);
+        o
+          ..raw(100, 'AcDbCircle')
+          ..pt(10, e.center)
+          ..d(40, e.radius);
+        _normal(o, e.normal);
+        o
+          ..raw(100, 'AcDbArc')
+          ..d(50, e.startAngle * radToDeg)
+          ..d(51, e.endAngle * radToDeg);
+      case CadEllipse():
+        _ellipse(o, e, owner, paper);
+      case CadPolyline():
+        if (e.is3d) {
+          _polyline3d(o, e, owner, paper);
+        } else {
+          _lwpolyline(o, e, owner, paper);
+        }
+      case CadSolid():
+        _head(o, 'SOLID', p, owner, paper);
+        o.raw(100, 'AcDbTrace');
+        for (var i = 0; i < 4; i++) {
+          o.pt(10 + i, _corner(e.corners, i));
+        }
+        _normal(o, e.normal);
+      case CadFace():
+        _head(o, '3DFACE', p, owner, paper);
+        o.raw(100, 'AcDbFace');
+        for (var i = 0; i < 4; i++) {
+          o.pt(10 + i, _corner(e.corners, i));
+        }
+        if (e.hiddenEdges != 0) o.i(70, e.hiddenEdges);
+      case CadSpline():
+        _spline(o, e, owner, paper);
+      case CadText():
+        _head(o, 'TEXT', p, owner, paper);
+        _textBody(o, e);
+        o.raw(100, 'AcDbText');
+        if (e.vAlign.index != 0) o.i(73, e.vAlign.index);
+      case CadMText():
+        _mtext(o, e, owner, paper);
+      case CadInsert():
+        _insert(o, e, owner, paper);
+      case CadViewport():
+        _viewport(o, e, owner, paper, viewportId);
+      case CadHatch():
+        _hatch(o, e, owner, paper);
+    }
+  }
+
+  static CadVec3 _corner(List<CadVec3> c, int i) => c.isEmpty
+      ? CadVec3.zero
+      : i < c.length
+      ? c[i]
+      : c.last;
+
+  void _ellipse(_Out o, CadEllipse e, int owner, bool paper) {
+    var major = e.majorAxis, ratio = e.ratio;
+    var s = e.startParam, t = e.endParam;
+    if (ratio > 1) {
+      // AutoCAD needs ratio <= 1: the minor axis becomes the major one.
+      major = e.normal.normalized().cross(major) * ratio;
+      ratio = 1 / ratio;
+      s -= 1.5707963267948966;
+      t -= 1.5707963267948966;
+    }
+    _head(o, 'ELLIPSE', e.props, owner, paper);
+    o
+      ..raw(100, 'AcDbEllipse')
+      ..pt(10, e.center)
+      ..pt(11, major)
+      ..pt(210, e.normal)
+      ..d(40, ratio)
+      ..d(41, s)
+      ..d(42, t);
+  }
+
+  void _lwpolyline(_Out o, CadPolyline e, int owner, bool paper) {
+    _head(o, 'LWPOLYLINE', e.props, owner, paper);
+    final cw = e.constantWidth;
+    final widths = e.vertices.any(
+      (v) => v.startWidth != cw || v.endWidth != cw,
+    );
+    o
+      ..raw(100, 'AcDbPolyline')
+      ..i(90, e.vertices.length)
+      ..i(70, e.closed ? 1 : 0);
+    if (cw != 0) o.d(43, cw);
+    if (e.elevation != 0) o.d(38, e.elevation);
+    for (final v in e.vertices) {
+      o.pt2(10, v.x, v.y);
+      if (widths) {
+        o
+          ..d(40, v.startWidth)
+          ..d(41, v.endWidth);
+      }
+      if (v.bulge != 0) o.d(42, v.bulge);
+    }
+    _normal(o, e.normal);
+  }
+
+  void _polyline3d(_Out o, CadPolyline e, int owner, bool paper) {
+    final h = _head(o, 'POLYLINE', e.props, owner, paper);
+    o
+      ..raw(100, 'AcDb3dPolyline')
+      ..i(66, 1)
+      ..pt(10, CadVec3.zero)
+      ..i(70, 8 | (e.closed ? 1 : 0));
+    for (final v in e.vertices) {
+      _head(o, 'VERTEX', e.props, h, paper);
+      o
+        ..raw(100, 'AcDbVertex')
+        ..raw(100, 'AcDb3dPolylineVertex')
+        ..pt(10, CadVec3(v.x, v.y, v.z))
+        ..i(70, 32);
+    }
+    _head(o, 'SEQEND', e.props, h, paper);
+  }
+
+  void _spline(_Out o, CadSpline e, int owner, bool paper) {
+    _head(o, 'SPLINE', e.props, owner, paper);
+    var degree = e.degree;
+    var knots = e.knots;
+    var ctrl = e.controlPoints;
+    // A fit-point-only spline (as R2013+ DWGs store them) also gets the
+    // control points of a curve through its fit points: readers such as
+    // GDAL reject a SPLINE without them.
+    if (ctrl.isEmpty) {
+      if (interpolateSpline(e.fitPoints, degree) case (
+        final p,
+        final k,
+        final c,
+      )) {
+        degree = p;
+        knots = k;
+        ctrl = c;
+      }
+    }
+    final rational = e.weights.isNotEmpty && ctrl == e.controlPoints;
+    o
+      ..raw(100, 'AcDbSpline')
+      ..i(70, (e.closed ? 1 : 0) | (rational ? 4 : 0))
+      ..i(71, degree)
+      ..i(72, knots.length)
+      ..i(73, ctrl.length)
+      ..i(74, e.fitPoints.length)
+      ..d(42, 1e-10)
+      ..d(43, 1e-10);
+    if (e.fitPoints.isNotEmpty) o.d(44, 1e-10);
+    for (final k in knots) {
+      o.d(40, k);
+    }
+    for (var i = 0; i < ctrl.length; i++) {
+      o.pt(10, ctrl[i]);
+      if (rational) o.d(41, i < e.weights.length ? e.weights[i] : 1);
+    }
+    for (final f in e.fitPoints) {
+      o.pt(11, f);
+    }
+  }
+
+  /// AcDbText subclass shared by TEXT and ATTRIB, up to the extrusion.
+  void _textBody(_Out o, CadText t) {
+    o
+      ..raw(100, 'AcDbText')
+      ..pt(10, t.position)
+      ..d(40, t.height)
+      ..raw(1, caretSafe(escapeDxfString(t.text)));
+    if (t.rotation != 0) o.d(50, t.rotation * radToDeg);
+    if (t.widthFactor != 1) o.d(41, t.widthFactor);
+    if (t.oblique != 0) o.d(51, t.oblique * radToDeg);
+    o.str(7, _styles[t.style]);
+    if (t.hAlign.index != 0) o.i(72, t.hAlign.index);
+    final align =
+        t.alignPoint ??
+        (t.hAlign.index != 0 || t.vAlign.index != 0 ? t.position : null);
+    if (align != null) o.pt(11, align);
+    _normal(o, t.normal);
+  }
+
+  void _mtext(_Out o, CadMText e, int owner, bool paper) {
+    _head(o, 'MTEXT', e.props, owner, paper);
+    o
+      ..raw(100, 'AcDbMText')
+      ..pt(10, e.position)
+      ..d(40, e.height)
+      ..d(41, e.width)
+      ..i(71, e.attachment.clamp(1, 9))
+      ..i(72, 1);
+    final text = e.text.replaceAll('\r\n', r'\P').replaceAll('\n', r'\P');
+    // At most 250 characters per group once escaped (an escaped literal
+    // backslash can add 6), never splitting an escape.
+    final chunks = <String>[];
+    final cur = StringBuffer();
+    var len = 0;
+    for (var i = 0; i < text.length; i++) {
+      final c = text.codeUnitAt(i);
+      final n = escapedLength(c);
+      if (len + n > 244) {
+        chunks.add(cur.toString());
+        cur.clear();
+        len = 0;
+      }
+      cur.writeCharCode(c);
+      len += n;
+    }
+    chunks.add(cur.toString());
+    for (var i = 0; i < chunks.length - 1; i++) {
+      o.str(3, chunks[i]);
+    }
+    o
+      ..str(1, chunks.last)
+      ..str(7, _styles[e.style]);
+    _normal(o, e.normal);
+    o.pt(11, e.xAxis);
+  }
+
+  void _insert(_Out o, CadInsert e, int owner, bool paper) {
+    final h = _head(o, 'INSERT', e.props, owner, paper);
+    final array = e.columns != 1 || e.rows != 1;
+    o.raw(100, array ? 'AcDbMInsertBlock' : 'AcDbBlockReference');
+    if (e.attributes.isNotEmpty) o.i(66, 1);
+    o
+      ..str(2, _blockName(e.block)!)
+      ..pt(10, e.position);
+    if (e.scale.x != 1) o.d(41, e.scale.x);
+    if (e.scale.y != 1) o.d(42, e.scale.y);
+    if (e.scale.z != 1) o.d(43, e.scale.z);
+    if (e.rotation != 0) o.d(50, e.rotation * radToDeg);
+    if (e.columns != 1) o.i(70, e.columns);
+    if (e.rows != 1) o.i(71, e.rows);
+    if (e.columnSpacing != 0) o.d(44, e.columnSpacing);
+    if (e.rowSpacing != 0) o.d(45, e.rowSpacing);
+    _normal(o, e.normal);
+    if (e.attributes.isEmpty) return;
+    for (var i = 0; i < e.attributes.length; i++) {
+      final a = e.attributes[i];
+      _head(o, 'ATTRIB', a.props, h, paper);
+      _textBody(o, a);
+      o
+        ..raw(100, 'AcDbAttribute')
+        ..raw(2, 'ATTR${i + 1}')
+        ..i(70, 0);
+      if (a.vAlign.index != 0) o.i(74, a.vAlign.index);
+    }
+    _head(o, 'SEQEND', e.props, h, paper);
+  }
+
+  void _viewport(_Out o, CadViewport e, int owner, bool paper, int id) {
+    _head(o, 'VIEWPORT', e.props, owner, paper);
+    o
+      ..raw(100, 'AcDbViewport')
+      ..pt(10, e.center)
+      ..d(40, e.width)
+      ..d(41, e.height)
+      ..i(68, e.on ? id : 0)
+      ..i(69, id)
+      ..pt2(12, e.viewCenter.x, e.viewCenter.y)
+      ..pt2(13, 0, 0)
+      ..pt2(14, 10, 10)
+      ..pt2(15, 10, 10)
+      ..pt(16, e.viewDirection)
+      ..pt(17, e.viewTarget)
+      ..d(42, 50)
+      ..d(43, 0)
+      ..d(44, 0)
+      ..d(45, e.viewHeight)
+      ..d(50, 0)
+      ..d(51, e.twist * radToDeg)
+      ..i(72, 1000);
+    for (final l in e.frozenLayers) {
+      o.h(331, _layerHandles[_layers[l]]!);
+    }
+    o
+      ..i(90, 32800 | (e.on ? 0 : 0x20000))
+      ..raw(1, '')
+      ..i(281, 0)
+      ..i(71, 1)
+      ..i(74, 0)
+      ..pt(110, CadVec3.zero)
+      ..pt(111, const CadVec3(1, 0, 0))
+      ..pt(112, const CadVec3(0, 1, 0))
+      ..i(79, 0)
+      ..d(146, 0);
+  }
+
+  void _hatch(_Out o, CadHatch e, int owner, bool paper) {
+    _head(o, 'HATCH', e.props, owner, paper);
+    final name = e.pattern.isNotEmpty
+        ? e.pattern
+        : e.solid
+        ? 'SOLID'
+        : 'USER';
+    o
+      ..raw(100, 'AcDbHatch')
+      ..pt(10, CadVec3(0, 0, e.elevation))
+      ..pt(210, e.normal)
+      ..str(2, name)
+      ..i(70, e.solid ? 1 : 0)
+      ..i(71, 0)
+      ..i(91, e.loops.length);
+    for (var i = 0; i < e.loops.length; i++) {
+      final loop = e.loops[i];
+      final bulges = loop.any((v) => v.bulge != 0);
+      o
+        ..i(92, i == 0 ? 3 : 2)
+        ..i(72, bulges ? 1 : 0)
+        ..i(73, 1)
+        ..i(93, loop.length);
+      for (final v in loop) {
+        o.pt2(10, v.x, v.y);
+        if (bulges) o.d(42, v.bulge);
+      }
+      o.i(97, 0);
+    }
+    o
+      ..i(75, 0)
+      ..i(76, e.solid || e.pattern.isNotEmpty ? 1 : 0);
+    if (!e.solid) {
+      o
+        ..d(52, 0)
+        ..d(41, 1)
+        ..i(77, 0)
+        ..i(78, e.patternLines.length);
+      for (final l in e.patternLines) {
+        o
+          ..d(53, l.angle * radToDeg)
+          ..d(43, l.base.x)
+          ..d(44, l.base.y)
+          ..d(45, l.offset.x)
+          ..d(46, l.offset.y)
+          ..i(79, l.dashes.length);
+        for (final dash in l.dashes) {
+          o.d(49, dash);
+        }
+      }
+    }
+    o.i(98, 0);
+  }
+
+  // -------------------------------------------------------------- objects
+
+  void _writeObjects(
+    _Out o,
+    int root,
+    int groups,
+    int layouts,
+    int mlines,
+    int mlineStd,
+    int modelLayout,
+  ) {
+    void dict(int handle, int owner, Map<String, int> entries) {
+      o
+        ..raw(0, 'DICTIONARY')
+        ..h(5, handle);
+      if (owner != 0) {
+        o
+          ..raw(102, '{ACAD_REACTORS')
+          ..h(330, owner)
+          ..raw(102, '}');
+      }
+      o
+        ..h(330, owner)
+        ..raw(100, 'AcDbDictionary')
+        ..i(281, 1);
+      for (final e in entries.entries) {
+        o
+          ..str(3, e.key)
+          ..h(350, e.value);
+      }
+    }
+
+    dict(root, 0, {
+      'ACAD_GROUP': groups,
+      'ACAD_LAYOUT': layouts,
+      'ACAD_MLINESTYLE': mlines,
+    });
+    dict(groups, root, const {});
+    dict(layouts, root, {
+      'Model': modelLayout,
+      for (final l in _layouts) l.name: l.handle,
+    });
+    dict(mlines, root, {'Standard': mlineStd});
+
+    _layout(o, modelLayout, layouts, 'Model', 0, _model.record, null);
+    for (final l in _layouts) {
+      _layout(o, l.handle, layouts, l.name, l.tabOrder, l.block.record, l);
+    }
+
+    o
+      ..raw(0, 'MLINESTYLE')
+      ..h(5, mlineStd)
+      ..raw(102, '{ACAD_REACTORS')
+      ..h(330, mlines)
+      ..raw(102, '}')
+      ..h(330, mlines)
+      ..raw(100, 'AcDbMlineStyle')
+      ..raw(2, 'Standard')
+      ..i(70, 0)
+      ..raw(3, '')
+      ..i(62, 256)
+      ..d(51, 90)
+      ..d(52, 90)
+      ..i(71, 2)
+      ..d(49, 0.5)
+      ..i(62, 256)
+      ..raw(6, 'BYLAYER')
+      ..d(49, -0.5)
+      ..i(62, 256)
+      ..raw(6, 'BYLAYER');
+  }
+
+  void _layout(
+    _Out o,
+    int handle,
+    int owner,
+    String name,
+    int tab,
+    int record,
+    _LayoutOut? l,
+  ) {
+    final perMm = l?.unitsPerMm;
+    final ok = perMm != null && perMm > 0 && perMm.isFinite;
+    final isModel = l == null;
+    o
+      ..raw(0, 'LAYOUT')
+      ..h(5, handle)
+      ..raw(102, '{ACAD_REACTORS')
+      ..h(330, owner)
+      ..raw(102, '}')
+      ..h(330, owner)
+      ..raw(100, 'AcDbPlotSettings')
+      ..raw(1, '')
+      ..raw(2, 'none_device')
+      ..raw(4, '')
+      ..raw(6, '')
+      ..d(40, 0)
+      ..d(41, 0)
+      ..d(42, 0)
+      ..d(43, 0)
+      ..d(44, 420)
+      ..d(45, 297)
+      ..d(46, 0)
+      ..d(47, 0)
+      ..d(48, 0)
+      ..d(49, 0)
+      ..d(140, 0)
+      ..d(141, 0)
+      ..d(142, 1)
+      ..d(143, ok ? perMm : 1)
+      ..i(70, isModel ? 1712 : 688)
+      ..i(72, 1)
+      ..i(73, 0)
+      ..i(74, isModel ? 0 : 5)
+      ..raw(7, '')
+      ..i(75, 0)
+      ..d(147, ok ? 1 / perMm : 1)
+      ..d(148, 0)
+      ..d(149, 0)
+      ..raw(100, 'AcDbLayout')
+      ..str(1, name)
+      ..i(70, 1)
+      ..i(71, tab)
+      ..pt2(10, 0, 0)
+      ..pt2(11, 420, 297)
+      ..pt(12, CadVec3.zero)
+      ..pt(14, CadVec3.zero)
+      ..pt(15, CadVec3.zero)
+      ..d(146, 0)
+      ..pt(13, CadVec3.zero)
+      ..pt(16, const CadVec3(1, 0, 0))
+      ..pt(17, const CadVec3(0, 1, 0))
+      ..i(76, 0)
+      ..h(330, record);
+  }
+}

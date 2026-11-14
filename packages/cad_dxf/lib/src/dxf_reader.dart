@@ -1,0 +1,1169 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:cad_model/cad_model.dart';
+
+import 'dxf_common.dart';
+import 'dxf_tags.dart';
+
+/// Reads an ASCII (R12 through 2018) or binary DXF file into a
+/// [CadDrawing].
+///
+/// Lenient like the other readers: unknown sections, objects and entity
+/// types are skipped and summarised in [CadDrawing.diagnostics]; malformed
+/// lines and numbers are skipped or read as their defaults. Never throws
+/// on bad input.
+CadDrawing readDxf(Uint8List bytes) => _DxfReader(bytes).read();
+
+/// One `0`-delimited record: its type and the tags after it, with
+/// application groups (102), embedded objects (101) and xdata removed.
+class _Rec {
+  _Rec(this.type, this.tags, this.reader);
+
+  final String type;
+  final List<DxfTag> tags;
+  final _DxfReader reader;
+
+  DxfTag? _first(int code) {
+    for (final t in tags) {
+      if (t.code == code) return t;
+    }
+    return null;
+  }
+
+  bool has(int code) => _first(code) != null;
+
+  /// Raw string value (no escape decoding).
+  String? raw(int code) => _first(code)?.value;
+
+  /// String value with `\U+XXXX` escapes decoded.
+  String? s(int code) {
+    final v = _first(code)?.value;
+    return v == null ? null : unescapeDxfString(v);
+  }
+
+  double d(int code, [double def = 0]) {
+    final t = _first(code);
+    return t == null ? def : reader.toDouble(t.value, def);
+  }
+
+  int i(int code, [int def = 0]) {
+    final t = _first(code);
+    return t == null ? def : reader.toInt(t.value, def);
+  }
+
+  CadVec3 p(int code, [CadVec3 def = CadVec3.zero]) {
+    if (!has(code) && !has(code + 10)) return def;
+    return CadVec3(d(code), d(code + 10), d(code + 20));
+  }
+
+  /// Every point of a repeated [code] group, in order.
+  List<CadVec3> points(int code) {
+    final out = <CadVec3>[];
+    double? x, y, z;
+    void flush() {
+      if (x case final x?) out.add(CadVec3(x, y ?? 0, z ?? 0));
+    }
+
+    for (final t in tags) {
+      if (t.code == code) {
+        flush();
+        x = reader.toDouble(t.value, 0);
+        y = z = null;
+      } else if (x != null && t.code == code + 10) {
+        y = reader.toDouble(t.value, 0);
+      } else if (x != null && t.code == code + 20) {
+        z = reader.toDouble(t.value, 0);
+      }
+    }
+    flush();
+    return out;
+  }
+
+  List<double> doubles(int code) => [
+    for (final t in tags)
+      if (t.code == code) reader.toDouble(t.value, 0),
+  ];
+
+  /// Tags after the `100` subclass marker [name] (all tags if absent).
+  List<DxfTag> after(String name) {
+    for (var k = 0; k < tags.length; k++) {
+      if (tags[k].code == 100 && tags[k].value.trim() == name) {
+        return tags.sublist(k + 1);
+      }
+    }
+    return tags;
+  }
+
+  /// Owner handle (the first 330).
+  String? get owner => raw(330)?.trim().toUpperCase();
+  String? get handle => (raw(5) ?? raw(105))?.trim().toUpperCase();
+}
+
+/// An entity record with the records that follow it (VERTEX, ATTRIB).
+class _Ent {
+  _Ent(this.rec);
+  final _Rec rec;
+  final followers = <_Rec>[];
+}
+
+class _BlockDef {
+  _BlockDef(this.name, this.base, this.isXref, this.xrefPath);
+  final String name;
+  final CadVec3 base;
+  final bool isXref;
+  final String xrefPath;
+}
+
+class _Vtx {
+  _Vtx(this.x, this.y);
+  double x, y;
+  double? sw, ew;
+  double bulge = 0;
+}
+
+class _DxfReader {
+  _DxfReader(this.bytes);
+
+  final Uint8List bytes;
+  final _diag = <CadDiagnostic>[];
+  final _skipped = <String, int>{};
+  var _badNumbers = 0;
+
+  final _header = <String, List<DxfTag>>{};
+  final _layers = <String, CadLayer>{};
+  final _linetypes = <String, CadLinetype>{};
+  final _styles = <String, CadTextStyle>{};
+  final _layerByHandle = <String, String>{};
+  final _recordNames = <String, String>{};
+  final _blockDefs = <_BlockDef>[];
+  final _contents = <String, List<CadEntity>>{};
+  final _model = <CadEntity>[];
+  final _layoutRecs = <_Rec>[];
+
+  double toDouble(String v, double def) {
+    final r = double.tryParse(v.trim());
+    if (r == null || !r.isFinite) {
+      _badNumbers++;
+      return def;
+    }
+    return r;
+  }
+
+  int toInt(String v, int def) {
+    final t = v.trim();
+    final r = int.tryParse(t) ?? double.tryParse(t)?.toInt();
+    if (r == null) {
+      _badNumbers++;
+      return def;
+    }
+    return r;
+  }
+
+  CadDrawing read() {
+    final tags = tokenizeDxf(bytes, _diag);
+    final recs = _split(tags);
+    var k = 0;
+    var sawEof = false;
+    while (k < recs.length) {
+      final r = recs[k++];
+      if (r.type == 'EOF') {
+        sawEof = true;
+        break;
+      }
+      if (r.type != 'SECTION') continue;
+      final name = (r.raw(2) ?? '').trim().toUpperCase();
+      final body = <_Rec>[];
+      var closed = false;
+      while (k < recs.length) {
+        final x = recs[k];
+        if (x.type == 'ENDSEC') {
+          k++;
+          closed = true;
+          break;
+        }
+        if (x.type == 'SECTION' || x.type == 'EOF') break;
+        body.add(x);
+        k++;
+      }
+      if (!closed) {
+        _warn('section $name has no ENDSEC');
+      }
+      switch (name) {
+        case 'HEADER':
+          _readHeader(r.tags);
+        case 'TABLES':
+          _readTables(body);
+        case 'BLOCKS':
+          _readBlocks(body);
+        case 'ENTITIES':
+          _readEntitySection(body);
+        case 'OBJECTS':
+          _layoutRecs.addAll(body.where((x) => x.type == 'LAYOUT'));
+      }
+    }
+    if (recs.isEmpty) {
+      _diag.add(
+        const CadDiagnostic(CadDiagnosticLevel.error, 'no DXF data found'),
+      );
+    } else if (!sawEof) {
+      _warn('no EOF marker; the file may be truncated');
+    }
+    return _build();
+  }
+
+  void _warn(String m) =>
+      _diag.add(CadDiagnostic(CadDiagnosticLevel.warning, m));
+
+  List<_Rec> _split(List<DxfTag> tags) {
+    final recs = <_Rec>[];
+    var k = 0;
+    while (k < tags.length && tags[k].code != 0) {
+      k++;
+    }
+    while (k < tags.length) {
+      final type = tags[k].value.trim().toUpperCase();
+      var e = k + 1;
+      while (e < tags.length && tags[e].code != 0) {
+        e++;
+      }
+      final body = tags.sublist(k + 1, e);
+      recs.add(_Rec(type, type == 'SECTION' ? body : _clean(body), this));
+      k = e;
+    }
+    return recs;
+  }
+
+  static List<DxfTag> _clean(List<DxfTag> tags) {
+    final out = <DxfTag>[];
+    var depth = 0;
+    for (final t in tags) {
+      if (t.code == 102) {
+        final v = t.value.trim();
+        if (v.startsWith('{')) {
+          depth++;
+        } else if (v == '}' && depth > 0) {
+          depth--;
+        }
+        continue;
+      }
+      if (depth > 0) continue;
+      if (t.code == 1001 || t.code == 101) break;
+      out.add(t);
+    }
+    return out;
+  }
+
+  // --------------------------------------------------------------- header
+
+  void _readHeader(List<DxfTag> tags) {
+    List<DxfTag>? cur;
+    for (final t in tags) {
+      if (t.code == 9) {
+        cur = _header[t.value.trim().toUpperCase()] = [];
+      } else {
+        cur?.add(t);
+      }
+    }
+  }
+
+  String? _headerString(String name, int code) {
+    for (final t in _header[name] ?? const <DxfTag>[]) {
+      if (t.code == code) return t.value.trim();
+    }
+    return null;
+  }
+
+  int? _headerInt(String name) {
+    final v = _headerString(name, 70);
+    return v == null ? null : toInt(v, 0);
+  }
+
+  // --------------------------------------------------------------- tables
+
+  void _readTables(List<_Rec> recs) {
+    for (final r in recs) {
+      switch (r.type) {
+        case 'LAYER':
+          _readLayer(r);
+        case 'LTYPE':
+          final name = r.s(2);
+          if (name == null || name.isEmpty) continue;
+          _linetypes[name] = CadLinetype(
+            name,
+            description: r.s(3) ?? '',
+            pattern: r.doubles(49),
+          );
+        case 'STYLE':
+          final name = r.s(2);
+          if (name == null || name.isEmpty) continue;
+          final w = r.d(41, 1);
+          _styles[name] = CadTextStyle(
+            name,
+            font: r.s(3) ?? '',
+            bigFont: r.s(4) ?? '',
+            height: r.d(40),
+            widthFactor: w == 0 ? 1 : w,
+            oblique: r.d(50) * degToRad,
+          );
+        case 'BLOCK_RECORD':
+          final h = r.handle, name = r.s(2);
+          if (h != null && name != null) _recordNames[h] = name;
+      }
+    }
+  }
+
+  void _readLayer(_Rec r) {
+    final name = r.s(2);
+    if (name == null || name.isEmpty) return;
+    final flags = r.i(70);
+    final aci = r.i(62, 7);
+    CadColor color = aci.abs() >= 1 && aci.abs() <= 255
+        ? CadIndexColor(aci.abs())
+        : const CadIndexColor(7);
+    if (r.has(420)) color = CadTrueColor(r.i(420) & 0xFFFFFF);
+    _layers[name] = CadLayer(
+      name,
+      color: color,
+      linetype: r.s(6) ?? 'Continuous',
+      lineweight: r.i(370, CadLineweight.byDefault),
+      on: aci >= 0,
+      frozen: flags & 1 != 0,
+      locked: flags & 4 != 0,
+      plottable: r.i(290, 1) != 0,
+    );
+    if (r.handle case final h?) _layerByHandle[h] = name;
+  }
+
+  // --------------------------------------------------------------- blocks
+
+  void _readBlocks(List<_Rec> recs) {
+    var k = 0;
+    while (k < recs.length) {
+      final r = recs[k++];
+      if (r.type != 'BLOCK') continue;
+      final name = r.s(2) ?? r.s(3) ?? '';
+      final flags = r.i(70);
+      if (r.owner case final o?) _recordNames.putIfAbsent(o, () => name);
+      final body = <_Rec>[];
+      while (k < recs.length &&
+          recs[k].type != 'ENDBLK' &&
+          recs[k].type != 'BLOCK') {
+        body.add(recs[k++]);
+      }
+      if (k < recs.length && recs[k].type == 'ENDBLK') k++;
+      final upper = name.toUpperCase();
+      final entities = _convertAll(body);
+      if (upper == '*MODEL_SPACE' || upper == r'$MODEL_SPACE') {
+        _model.addAll(entities);
+        continue;
+      }
+      if (_blockDefs.any((b) => b.name.toUpperCase() == upper)) {
+        _warn('duplicate block definition "$name"; keeping both contents');
+      } else {
+        _blockDefs.add(_BlockDef(name, r.p(10), flags & 12 != 0, r.s(1) ?? ''));
+      }
+      (_contents[upper] ??= []).addAll(entities);
+    }
+  }
+
+  // ------------------------------------------------------------- entities
+
+  void _readEntitySection(List<_Rec> recs) {
+    for (final ent in _group(recs)) {
+      final owner = _recordNames[ent.rec.owner ?? ''];
+      final upper = owner?.toUpperCase();
+      final List<CadEntity> target;
+      // Only model space and a paper space live in ENTITIES, so an owner
+      // naming anything else is broken (LibreDWG's R14 output names the
+      // model space record "*U") and the paper-space flag decides.
+      if (upper != null && upper.startsWith('*PAPER_SPACE')) {
+        target = _contents[upper] ??= [];
+      } else if (ent.rec.i(67) == 1) {
+        target = _contents['*PAPER_SPACE'] ??= [];
+      } else {
+        target = _model;
+      }
+      target.addAll(_convert(ent));
+    }
+  }
+
+  /// Attaches VERTEX/ATTRIB records (and their SEQEND) to their parent.
+  List<_Ent> _group(List<_Rec> recs) {
+    final out = <_Ent>[];
+    var k = 0;
+    while (k < recs.length) {
+      final e = _Ent(recs[k++]);
+      out.add(e);
+      final follower = switch (e.rec.type) {
+        'POLYLINE' => 'VERTEX',
+        'INSERT' => 'ATTRIB',
+        _ => null,
+      };
+      if (follower == null) continue;
+      while (k < recs.length && recs[k].type == follower) {
+        e.followers.add(recs[k++]);
+      }
+      if (k < recs.length && recs[k].type == 'SEQEND') k++;
+    }
+    return out;
+  }
+
+  List<CadEntity> _convertAll(List<_Rec> recs) => [
+    for (final e in _group(recs)) ..._convert(e),
+  ];
+
+  void _skip(String type) => _skipped[type] = (_skipped[type] ?? 0) + 1;
+
+  CadEntityProps _props(_Rec r) {
+    CadColor color;
+    final aci = r.i(62, 256);
+    if (r.has(420)) {
+      color = CadTrueColor(r.i(420) & 0xFFFFFF);
+    } else if (aci == 0) {
+      color = CadColor.byBlock;
+    } else if (aci.abs() >= 1 && aci.abs() <= 255) {
+      color = CadIndexColor(aci.abs());
+    } else {
+      color = CadColor.byLayer;
+    }
+    final lt = r.s(6);
+    return CadEntityProps(
+      layer: r.s(8) ?? '0',
+      color: color,
+      linetype: switch (lt?.toUpperCase()) {
+        null || 'BYLAYER' => CadLinetypeRef.byLayer,
+        'BYBLOCK' => CadLinetypeRef.byBlock,
+        _ => CadLinetypeRef.named(lt!),
+      },
+      linetypeScale: r.d(48, 1),
+      lineweight: r.i(370, CadLineweight.byLayer),
+      visible: r.i(60) != 1,
+    );
+  }
+
+  List<CadEntity> _convert(_Ent ent) {
+    final r = ent.rec;
+    final p = _props(r);
+    switch (r.type) {
+      case 'LINE':
+      case '3DLINE': // R10 and older
+        return [CadLine(p, start: r.p(10), end: r.p(11))];
+      case 'POINT':
+        return [CadPoint(p, position: r.p(10))];
+      case 'CIRCLE':
+        return [
+          CadCircle(
+            p,
+            center: r.p(10),
+            radius: r.d(40),
+            normal: r.p(210, CadVec3.unitZ),
+          ),
+        ];
+      case 'ARC':
+        return [
+          CadArc(
+            p,
+            center: r.p(10),
+            radius: r.d(40),
+            startAngle: r.d(50) * degToRad,
+            endAngle: r.d(51) * degToRad,
+            normal: r.p(210, CadVec3.unitZ),
+          ),
+        ];
+      case 'ELLIPSE':
+        return [
+          CadEllipse(
+            p,
+            center: r.p(10),
+            majorAxis: r.p(11),
+            ratio: r.d(40, 1),
+            startParam: r.d(41),
+            endParam: r.d(42, 2 * math.pi),
+            normal: r.p(210, CadVec3.unitZ),
+          ),
+        ];
+      case 'SOLID':
+      case 'TRACE':
+        final c = [for (var k = 10; k < 13; k++) r.p(k)];
+        c.add(r.has(13) ? r.p(13) : c[2]);
+        return [CadSolid(p, corners: c, normal: r.p(210, CadVec3.unitZ))];
+      case '3DFACE':
+        final c = [for (var k = 10; k < 13; k++) r.p(k)];
+        c.add(r.has(13) ? r.p(13) : c[2]);
+        return [CadFace(p, corners: c, hiddenEdges: r.i(70))];
+      case 'LWPOLYLINE':
+        return [_lwpolyline(r, p)];
+      case 'POLYLINE':
+        return _polyline(ent, p);
+      case 'SPLINE':
+        final weights = r.doubles(41);
+        return [
+          CadSpline(
+            p,
+            degree: r.i(71, 3),
+            knots: r.doubles(40),
+            controlPoints: r.points(10),
+            weights: weights,
+            fitPoints: r.points(11),
+            closed: r.i(70) & 1 != 0,
+          ),
+        ];
+      case 'TEXT':
+        return [_text(r, p, attrib: false)];
+      case 'MTEXT':
+        return [_mtext(r, p)];
+      case 'INSERT':
+        return [_insert(ent, p)];
+      case 'DIMENSION':
+        // AutoCAD draws a dimension from its anonymous *D block (WCS).
+        final block = r.s(2);
+        if (block == null || block.isEmpty) {
+          _skip('DIMENSION (no block)');
+          return const [];
+        }
+        return [CadInsert(p, block: block, position: CadVec3.zero)];
+      case 'VIEWPORT':
+        return [_viewport(r, p)];
+      case 'HATCH':
+        return [_hatch(r, p)];
+      case 'ATTDEF':
+      case 'SEQEND':
+      case 'ENDBLK':
+        return const [];
+      default:
+        _skip(r.type);
+        return const [];
+    }
+  }
+
+  CadPolyline _lwpolyline(_Rec r, CadEntityProps p) {
+    final verts = <_Vtx>[];
+    var cw = 0.0;
+    for (final t in r.tags) {
+      final last = verts.isEmpty ? null : verts.last;
+      switch (t.code) {
+        case 10:
+          verts.add(_Vtx(toDouble(t.value, 0), 0));
+        case 20:
+          last?.y = toDouble(t.value, 0);
+        case 40:
+          last?.sw = toDouble(t.value, 0);
+        case 41:
+          last?.ew = toDouble(t.value, 0);
+        case 42:
+          last?.bulge = toDouble(t.value, 0);
+        case 43:
+          cw = toDouble(t.value, 0);
+      }
+    }
+    final flags = r.i(70);
+    return CadPolyline(
+      p,
+      vertices: [
+        for (final v in verts)
+          CadPolylineVertex(
+            v.x,
+            v.y,
+            bulge: v.bulge,
+            startWidth: v.sw ?? cw,
+            endWidth: v.ew ?? cw,
+          ),
+      ],
+      closed: flags & 1 != 0,
+      elevation: r.d(38),
+      constantWidth: cw,
+      normal: r.p(210, CadVec3.unitZ),
+    );
+  }
+
+  List<CadEntity> _polyline(_Ent ent, CadEntityProps p) {
+    final r = ent.rec;
+    final flags = r.i(70);
+    final verts = ent.followers;
+    if (flags & 64 != 0) return _pface(verts, p);
+    if (flags & 16 != 0) return _mesh(verts, p, flags, r.i(71), r.i(72));
+    final splined = flags & 4 != 0;
+    final used = [
+      for (final v in verts)
+        if (v.i(70) & 16 == 0 && (!splined || v.i(70) & 8 != 0)) v,
+    ];
+    if (flags & 8 != 0) {
+      return [
+        CadPolyline(
+          p,
+          vertices: [
+            for (final v in used)
+              CadPolylineVertex(v.d(10), v.d(20), z: v.d(30)),
+          ],
+          closed: flags & 1 != 0,
+          is3d: true,
+        ),
+      ];
+    }
+    final sw = r.d(40), ew = r.d(41);
+    return [
+      CadPolyline(
+        p,
+        vertices: [
+          for (final v in used)
+            CadPolylineVertex(
+              v.d(10),
+              v.d(20),
+              bulge: v.d(42),
+              startWidth: v.has(40) ? v.d(40) : sw,
+              endWidth: v.has(41) ? v.d(41) : ew,
+            ),
+        ],
+        closed: flags & 1 != 0,
+        elevation: r.d(30),
+        normal: r.p(210, CadVec3.unitZ),
+      ),
+    ];
+  }
+
+  List<CadEntity> _pface(List<_Rec> verts, CadEntityProps p) {
+    final pts = <CadVec3>[];
+    final faces = <List<int>>[];
+    for (final v in verts) {
+      final f = v.i(70);
+      if (f & 128 != 0 && f & 64 == 0) {
+        faces.add([for (var k = 71; k <= 74; k++) v.i(k)]);
+      } else {
+        pts.add(v.p(10));
+      }
+    }
+    final out = <CadEntity>[];
+    for (final f in faces) {
+      final idx = f.where((i) => i != 0).toList();
+      if (idx.length < 3 || idx.any((i) => i.abs() > pts.length)) continue;
+      final corners = [for (final i in idx) pts[i.abs() - 1]];
+      while (corners.length < 4) {
+        corners.add(corners.last);
+      }
+      var hidden = 0;
+      for (var e = 0; e < idx.length; e++) {
+        if (idx[e] < 0) hidden |= 1 << e;
+      }
+      out.add(CadFace(p, corners: corners, hiddenEdges: hidden));
+    }
+    return out;
+  }
+
+  List<CadEntity> _mesh(
+    List<_Rec> verts,
+    CadEntityProps p,
+    int flags,
+    int m,
+    int n,
+  ) {
+    final pts = [for (final v in verts) v.p(10)];
+    if (m <= 0 || n <= 0 || pts.length < m * n) return const [];
+    CadPolylineVertex vx(CadVec3 q) => CadPolylineVertex(q.x, q.y, z: q.z);
+    return [
+      for (var i = 0; i < m; i++)
+        CadPolyline(
+          p,
+          vertices: [for (var j = 0; j < n; j++) vx(pts[i * n + j])],
+          closed: flags & 32 != 0,
+          is3d: true,
+        ),
+      for (var j = 0; j < n; j++)
+        CadPolyline(
+          p,
+          vertices: [for (var i = 0; i < m; i++) vx(pts[i * n + j])],
+          closed: flags & 1 != 0,
+          is3d: true,
+        ),
+    ];
+  }
+
+  CadText _text(_Rec r, CadEntityProps p, {required bool attrib}) {
+    final w = r.d(41, 1);
+    return CadText(
+      p,
+      text: unescapeDxfString(uncaretDxfString(r.raw(1) ?? '')),
+      position: r.p(10),
+      alignPoint: r.has(11) ? r.p(11) : null,
+      height: r.d(40),
+      rotation: r.d(50) * degToRad,
+      widthFactor: w == 0 ? 1 : w,
+      oblique: r.d(51) * degToRad,
+      hAlign: CadTextHAlign.values[r.i(72).clamp(0, 5)],
+      vAlign: CadTextVAlign.values[r.i(attrib ? 74 : 73).clamp(0, 3)],
+      style: r.s(7) ?? 'Standard',
+      normal: r.p(210, CadVec3.unitZ),
+    );
+  }
+
+  CadMText _mtext(_Rec r, CadEntityProps p) {
+    final b = StringBuffer();
+    for (final t in r.tags) {
+      if (t.code == 3) b.write(t.value);
+    }
+    b.write(r.raw(1) ?? '');
+    final normal = r.p(210, CadVec3.unitZ);
+    var xAxis = const CadVec3(1, 0, 0);
+    if (r.has(11)) {
+      xAxis = r.p(11);
+    } else if (r.has(50)) {
+      final a = r.d(50) * degToRad;
+      xAxis = CadVec3(math.cos(a), math.sin(a));
+    }
+    return CadMText(
+      p,
+      text: unescapeDxfString(b.toString()),
+      position: r.p(10),
+      height: r.d(40),
+      xAxis: xAxis,
+      width: r.d(41),
+      attachment: r.i(71, 1).clamp(1, 9),
+      style: r.s(7) ?? 'Standard',
+      normal: normal,
+    );
+  }
+
+  CadInsert _insert(_Ent ent, CadEntityProps p) {
+    final r = ent.rec;
+    final cols = r.i(70, 1), rows = r.i(71, 1);
+    return CadInsert(
+      p,
+      block: r.s(2) ?? '',
+      position: r.p(10),
+      scale: CadVec3(r.d(41, 1), r.d(42, 1), r.d(43, 1)),
+      rotation: r.d(50) * degToRad,
+      columns: cols < 1 ? 1 : cols,
+      rows: rows < 1 ? 1 : rows,
+      columnSpacing: r.d(44),
+      rowSpacing: r.d(45),
+      normal: r.p(210, CadVec3.unitZ),
+      attributes: [
+        for (final a in ent.followers)
+          if (a.i(70) & 1 == 0) _text(a, _props(a), attrib: true),
+      ],
+    );
+  }
+
+  CadViewport _viewport(_Rec r, CadEntityProps p) {
+    final center = r.p(10);
+    final height = r.d(41);
+    final hasView = r.has(45);
+    var dir = r.p(16, CadVec3.unitZ);
+    if (dir.length == 0) dir = CadVec3.unitZ;
+    return CadViewport(
+      p,
+      center: center,
+      width: r.d(40),
+      height: height,
+      viewCenter: hasView ? CadVec3(r.d(12), r.d(22)) : center,
+      viewHeight: hasView ? r.d(45) : height,
+      viewTarget: r.p(17),
+      viewDirection: dir,
+      twist: r.d(51) * degToRad,
+      frozenLayers: [
+        for (final t in r.tags)
+          if (t.code == 331 || t.code == 341)
+            ?_layerByHandle[t.value.trim().toUpperCase()],
+      ],
+      on: r.i(90) & 0x20000 == 0,
+    );
+  }
+
+  CadHatch _hatch(_Rec r, CadEntityProps p) {
+    final c = _Cursor(r.tags, this);
+    var elevation = 0.0, solid = false, name = '';
+    var normal = CadVec3.unitZ;
+    var nx = 0.0, ny = 0.0, nz = 1.0;
+    var paths = 0;
+    while (!c.done) {
+      final t = c.next();
+      switch (t.code) {
+        case 30:
+          elevation = toDouble(t.value, 0);
+        case 210:
+          nx = toDouble(t.value, 0);
+        case 220:
+          ny = toDouble(t.value, 0);
+        case 230:
+          nz = toDouble(t.value, 1);
+        case 2:
+          name = unescapeDxfString(t.value);
+        case 70:
+          solid = toInt(t.value, 0) & 1 != 0;
+      }
+      if (t.code == 91) {
+        paths = toInt(t.value, 0);
+        break;
+      }
+    }
+    normal = CadVec3(nx, ny, nz);
+    final loops = <List<CadPolylineVertex>>[];
+    for (var k = 0; k < paths && !c.done; k++) {
+      final flag = c.take(92) ?? 0;
+      if (flag & 2 != 0) {
+        c.take(72);
+        c.take(73);
+        final n = c.take(93) ?? 0;
+        final loop = <CadPolylineVertex>[];
+        for (var v = 0; v < n; v++) {
+          final x = c.takeD(10), y = c.takeD(20);
+          if (x == null || y == null) break;
+          loop.add(CadPolylineVertex(x, y, bulge: c.takeD(42) ?? 0));
+        }
+        loops.add(loop);
+      } else {
+        loops.add(_edges(c));
+      }
+      if (c.take(97) != null) {
+        while (c.peek == 330) {
+          c.next();
+        }
+      }
+    }
+    final lines = <CadHatchLine>[];
+    double? angle, bx, by, ox, oy;
+    var dashes = <double>[];
+    void flush() {
+      if (angle != null) {
+        lines.add(
+          CadHatchLine(
+            angle: angle! * degToRad,
+            base: CadVec3(bx ?? 0, by ?? 0),
+            offset: CadVec3(ox ?? 0, oy ?? 0),
+            dashes: dashes,
+          ),
+        );
+      }
+      angle = bx = by = ox = oy = null;
+      dashes = [];
+    }
+
+    var inLines = false;
+    while (!c.done) {
+      final t = c.next();
+      if (t.code == 98) break;
+      if (t.code == 78) inLines = true;
+      if (!inLines) continue;
+      final v = toDouble(t.value, 0);
+      switch (t.code) {
+        case 53:
+          flush();
+          angle = v;
+        case 43:
+          bx = v;
+        case 44:
+          by = v;
+        case 45:
+          ox = v;
+        case 46:
+          oy = v;
+        case 49:
+          dashes.add(v);
+      }
+    }
+    flush();
+    return CadHatch(
+      p,
+      loops: loops,
+      solid: solid,
+      pattern: name,
+      patternLines: solid ? const [] : lines,
+      elevation: elevation,
+      normal: normal,
+    );
+  }
+
+  /// An edge-defined hatch boundary, tessellated to a point loop.
+  List<CadPolylineVertex> _edges(_Cursor c) {
+    final out = <CadPolylineVertex>[];
+    void add(double x, double y) {
+      if (out.isNotEmpty) {
+        final l = out.last;
+        if ((l.x - x).abs() < 1e-12 && (l.y - y).abs() < 1e-12) return;
+      }
+      out.add(CadPolylineVertex(x, y));
+    }
+
+    final n = c.take(93) ?? 0;
+    for (var k = 0; k < n && !c.done; k++) {
+      final type = c.take(72);
+      switch (type) {
+        case 1:
+          final ax = c.takeD(10) ?? 0, ay = c.takeD(20) ?? 0;
+          final bx = c.takeD(11) ?? 0, by = c.takeD(21) ?? 0;
+          add(ax, ay);
+          add(bx, by);
+        case 2:
+          final cx = c.takeD(10) ?? 0, cy = c.takeD(20) ?? 0;
+          final radius = c.takeD(40) ?? 0;
+          final a0 = (c.takeD(50) ?? 0) * degToRad;
+          final a1 = (c.takeD(51) ?? 0) * degToRad;
+          final ccw = (c.take(73) ?? 1) != 0;
+          _arc(add, cx, cy, radius, radius, 0, a0, a1, ccw);
+        case 3:
+          final cx = c.takeD(10) ?? 0, cy = c.takeD(20) ?? 0;
+          final mx = c.takeD(11) ?? 0, my = c.takeD(21) ?? 0;
+          final ratio = c.takeD(40) ?? 1;
+          final a0 = (c.takeD(50) ?? 0) * degToRad;
+          final a1 = (c.takeD(51) ?? 0) * degToRad;
+          final ccw = (c.take(73) ?? 1) != 0;
+          final len = math.sqrt(mx * mx + my * my);
+          _arc(add, cx, cy, len, len * ratio, math.atan2(my, mx), a0, a1, ccw);
+        case 4:
+          final degree = c.take(94) ?? 3;
+          c.take(73); // rational
+          c.take(74); // periodic
+          final nk = c.take(95) ?? 0;
+          final nc = c.take(96) ?? 0;
+          final knots = <double>[];
+          for (var i = 0; i < nk; i++) {
+            final v = c.takeD(40);
+            if (v == null) break;
+            knots.add(v);
+          }
+          final ctrl = <CadVec3>[];
+          final w = <double>[];
+          for (var i = 0; i < nc; i++) {
+            final x = c.takeD(10), y = c.takeD(20);
+            if (x == null || y == null) break;
+            ctrl.add(CadVec3(x, y));
+            if (c.peek == 42) w.add(c.takeD(42)!);
+          }
+          final fit = <CadVec3>[];
+          if (c.peek == 97) {
+            final nf = c.take(97)!;
+            for (var i = 0; i < nf; i++) {
+              final x = c.takeD(11), y = c.takeD(21);
+              if (x == null || y == null) break;
+              fit.add(CadVec3(x, y));
+            }
+            for (final code in const [12, 22, 13, 23]) {
+              c.takeD(code);
+            }
+          }
+          for (final pt in evalSpline(degree, knots, ctrl, w, fit)) {
+            add(pt.x, pt.y);
+          }
+        default:
+          _warn('unknown hatch edge type $type');
+          return out;
+      }
+    }
+    return out;
+  }
+
+  static void _arc(
+    void Function(double, double) add,
+    double cx,
+    double cy,
+    double rx,
+    double ry,
+    double rot,
+    double a0,
+    double a1,
+    bool ccw,
+  ) {
+    // Clockwise edges store their angles mirrored about the x axis.
+    if (!ccw) {
+      a0 = -a0;
+      a1 = -a1;
+    }
+    var sweep = ccw ? a1 - a0 : a0 - a1;
+    while (sweep <= 0) {
+      sweep += 2 * math.pi;
+    }
+    if (sweep > 2 * math.pi) sweep = 2 * math.pi;
+    final n = (sweep / (2 * math.pi) * 72).ceil().clamp(2, 720);
+    final cr = math.cos(rot), sr = math.sin(rot);
+    for (var i = 0; i <= n; i++) {
+      final t = a0 + (ccw ? 1 : -1) * sweep * i / n;
+      final ex = rx * math.cos(t), ey = ry * math.sin(t);
+      add(cx + ex * cr - ey * sr, cy + ex * sr + ey * cr);
+    }
+  }
+
+  // ---------------------------------------------------------------- build
+
+  CadDrawing _build() {
+    final blocks = <String, CadBlock>{};
+    final defined = <String>{};
+    for (final b in _blockDefs) {
+      final upper = b.name.toUpperCase();
+      defined.add(upper);
+      blocks[b.name] = CadBlock(
+        b.name,
+        basePoint: b.base,
+        entities: _contents[upper] ?? [],
+        isXref: b.isXref,
+        xrefPath: b.xrefPath,
+      );
+    }
+    // Paper space entities with no BLOCK definition (R12 files).
+    for (final e in _contents.entries) {
+      if (defined.contains(e.key)) continue;
+      final name = e.key == '*PAPER_SPACE'
+          ? '*Paper_Space'
+          : _recordNames.values.where((n) => n.toUpperCase() == e.key).first;
+      blocks[name] = CadBlock(name, entities: e.value);
+    }
+
+    final layouts = <CadLayout>[];
+    for (final r in _layoutRecs) {
+      final tail = _Rec(r.type, r.after('AcDbLayout'), this);
+      final block = _recordNames[tail.owner ?? ''];
+      if (block == null) {
+        _warn('layout "${tail.s(1)}" has no block record');
+        continue;
+      }
+      if (block.toUpperCase() == '*MODEL_SPACE') continue;
+      // Plot scale: 142 paper units per 143 drawing units; 72 is the
+      // paper unit (0 inches, 1 millimetres).
+      final paperUnits = r.i(72, 1);
+      final num = r.d(142), den = r.d(143);
+      double? perMm;
+      if (num > 0 && den > 0 && (paperUnits == 0 || paperUnits == 1)) {
+        perMm = den / num / (paperUnits == 0 ? 25.4 : 1);
+      }
+      // The record and BLOCK may differ in case; a layout whose block was
+      // never defined gets an empty sheet.
+      final key =
+          blocks.keys
+              .where((n) => n.toUpperCase() == block.toUpperCase())
+              .firstOrNull ??
+          (blocks[block] = CadBlock(block)).name;
+      layouts.add(
+        CadLayout(
+          tail.s(1) ?? block,
+          block: key,
+          tabOrder: tail.i(71),
+          unitsPerMm: perMm,
+        ),
+      );
+    }
+    if (_layoutRecs.isEmpty) {
+      // R12/R14: no LAYOUT objects, but paper space should stay reachable.
+      final ps = blocks.keys.where((n) => n.toUpperCase() == '*PAPER_SPACE');
+      if (ps.isNotEmpty && blocks[ps.first]!.entities.isNotEmpty) {
+        layouts.add(CadLayout('Layout1', block: ps.first, tabOrder: 1));
+      }
+    }
+    layouts.sort((a, b) => a.tabOrder.compareTo(b.tabOrder));
+
+    String? initial;
+    if (_headerInt(r'$TILEMODE') == 0) {
+      for (final l in layouts) {
+        if (l.block.toUpperCase() == '*PAPER_SPACE') initial = l.name;
+      }
+    }
+
+    final insunits = _headerInt(r'$INSUNITS') ?? 0;
+    if (insunits < 0 || insunits >= CadUnits.values.length) {
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.info,
+          r'$INSUNITS '
+          '$insunits has no model equivalent; read as unitless',
+        ),
+      );
+    }
+
+    if (_skipped.isNotEmpty) {
+      final list = _skipped.entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.info,
+          'entity types not drawn yet: '
+          '${list.map((e) => '${e.key} x${e.value}').join(', ')}',
+        ),
+      );
+    }
+    if (_badNumbers > 0) {
+      _warn('$_badNumbers unreadable numbers were read as defaults');
+    }
+
+    return CadDrawing(
+      format: CadFormat.dxf,
+      version: _headerString(r'$ACADVER', 1) ?? '',
+      layers: _layers,
+      linetypes: _linetypes,
+      textStyles: _styles,
+      blocks: blocks,
+      modelSpace: _model,
+      layouts: layouts,
+      diagnostics: _diag,
+      units: insunits >= 0 && insunits < CadUnits.values.length
+          ? CadUnits.values[insunits]
+          : CadUnits.unitless,
+      initialLayout: initial,
+    );
+  }
+}
+
+/// Sequential tag reader for entities whose groups repeat (HATCH).
+class _Cursor {
+  _Cursor(this.tags, this.reader);
+  final List<DxfTag> tags;
+  final _DxfReader reader;
+  var _k = 0;
+
+  bool get done => _k >= tags.length;
+  int? get peek => done ? null : tags[_k].code;
+  DxfTag next() => tags[_k++];
+
+  /// The next tag's integer value if it has [code].
+  int? take(int code) {
+    if (peek != code) return null;
+    return reader.toInt(next().value, 0);
+  }
+
+  double? takeD(int code) {
+    if (peek != code) return null;
+    return reader.toDouble(next().value, 0);
+  }
+}
+
+/// Samples a B-spline (de Boor); falls back to fit or control points.
+List<CadVec3> evalSpline(
+  int p,
+  List<double> knots,
+  List<CadVec3> ctrl,
+  List<double> w,
+  List<CadVec3> fit,
+) {
+  final n = ctrl.length;
+  if (n < 2 || p < 1 || knots.length != n + p + 1) {
+    return fit.isNotEmpty ? fit : ctrl;
+  }
+  final t0 = knots[p], t1 = knots[n];
+  final samples = (n * 8).clamp(8, 400);
+  final out = <CadVec3>[];
+  for (var s = 0; s <= samples; s++) {
+    final t = t0 + (t1 - t0) * s / samples;
+    var span = p;
+    while (span < n - 1 && t >= knots[span + 1]) {
+      span++;
+    }
+    final xs = <double>[], ys = <double>[], ws = <double>[];
+    for (var j = 0; j <= p; j++) {
+      final idx = span - p + j;
+      final wt = w.length == n ? w[idx] : 1.0;
+      xs.add(ctrl[idx].x * wt);
+      ys.add(ctrl[idx].y * wt);
+      ws.add(wt);
+    }
+    for (var r = 1; r <= p; r++) {
+      for (var j = p; j >= r; j--) {
+        final i = span - p + j;
+        final den = knots[i + p - r + 1] - knots[i];
+        final a = den.abs() < 1e-12 ? 0.0 : (t - knots[i]) / den;
+        xs[j] = (1 - a) * xs[j - 1] + a * xs[j];
+        ys[j] = (1 - a) * ys[j - 1] + a * ys[j];
+        ws[j] = (1 - a) * ws[j - 1] + a * ws[j];
+      }
+    }
+    final ww = ws[p] == 0 ? 1.0 : ws[p];
+    out.add(CadVec3(xs[p] / ww, ys[p] / ww));
+  }
+  return out;
+}
