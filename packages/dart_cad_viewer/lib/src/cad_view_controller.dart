@@ -5,7 +5,9 @@ import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:flutter/widgets.dart';
 
+import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_commands.dart';
+import 'cad_l10n.dart';
 
 /// Which space of the drawing is shown.
 sealed class CadSpace {
@@ -119,7 +121,9 @@ class CadViewController extends ChangeNotifier {
     this.drawing, {
     bool darkBackground = true,
     this.editable = true,
-  }) : _dark = darkBackground,
+    DartCadViewerLocalizations? strings,
+  }) : strings = strings ?? cadEnglish,
+       _dark = darkBackground,
        _tool = editable ? CadTool.select : CadTool.pan {
     for (final l in drawing.layers.values) {
       _layerVisible[l.name] = l.visible;
@@ -134,6 +138,12 @@ class CadViewController extends ChangeNotifier {
   }
 
   final CadDrawing drawing;
+
+  /// Language of command prompts, the command history and Undo labels:
+  /// English until a [CadView] sets the ambient locale's strings (it does
+  /// so whenever its dependencies change, without notifying: prompts are
+  /// read when widgets build).
+  DartCadViewerLocalizations strings;
 
   /// Whether selection and edit commands are offered.
   final bool editable;
@@ -204,12 +214,12 @@ class CadViewController extends ChangeNotifier {
 
   void setLayerColor(String name, CadColor color) => session.putLayer(
     _copyLayer(_layerDef(name), color: color),
-    label: 'Layer colour',
+    label: strings.undoLayerColor,
   );
 
   void setLayerLocked(String name, bool locked) => session.putLayer(
     _copyLayer(_layerDef(name), locked: locked),
-    label: locked ? 'Lock layer' : 'Unlock layer',
+    label: locked ? strings.undoLockLayer : strings.undoUnlockLayer,
   );
 
   /// Adds a layer (white, continuous) and makes it current. Returns false
@@ -217,7 +227,7 @@ class CadViewController extends ChangeNotifier {
   bool addLayer(String name) {
     final n = name.trim();
     if (n.isEmpty || drawing.layer(n) != null) return false;
-    session.putLayer(CadLayer(n), label: 'New layer');
+    session.putLayer(CadLayer(n), label: strings.newLayer);
     _layerVisible[n] = true;
     currentLayer = n;
     return true;
@@ -324,6 +334,22 @@ class CadViewController extends ChangeNotifier {
         ? v.toStringAsFixed(digits)
         : '${v.toStringAsFixed(digits)} $u';
   }
+
+  /// [formatLength] in the UI locale's digits and decimal separator, for
+  /// readouts (measurements, properties) rather than values a user
+  /// retypes, which keep AutoCAD's period.
+  String formatMeasurement(double v) {
+    final mag = v.abs() < 1e-12 ? 0 : (math.log(v.abs()) / math.ln10).floor();
+    final digits = (3 - mag).clamp(0, 4);
+    final u = unitLabel;
+    final n = formatDecimal(v, digits, strings.localeName);
+    return u.isEmpty ? n : '$n $u';
+  }
+
+  /// An angle in degrees with [digits] decimals and a degree sign, in the
+  /// UI locale's digits.
+  String formatAngle(double degrees, [int digits = 1]) =>
+      '${formatDecimal(degrees, digits, strings.localeName)}°';
 
   /// A coordinate rounded to what one screen pixel resolves.
   String formatCoordinate(double v) {
@@ -879,20 +905,21 @@ class CadViewController extends ChangeNotifier {
   void replaceWithPieces(
     CadEntity old,
     List<CadEntity> pieces, {
-    String label = 'Edit',
+    String? label,
   }) {
+    final l = label ?? strings.undoEdit;
     _selection = [
       for (final e in _selection)
         if (!identical(e, old)) e,
     ];
     if (pieces.isEmpty) {
-      session.change(entities, remove: [old], label: label);
+      session.change(entities, remove: [old], label: l);
     } else {
       session.change(
         entities,
         replace: {old: pieces.first},
         add: pieces.skip(1),
-        label: label,
+        label: l,
       );
     }
   }
@@ -911,7 +938,7 @@ class CadViewController extends ChangeNotifier {
     ];
     session.change(
       entities,
-      label: 'Explode',
+      label: strings.commandExplode,
       replace: {
         for (final MapEntry(:key, :value) in changes.entries) key: value.first,
       },
@@ -937,16 +964,12 @@ class CadViewController extends ChangeNotifier {
   }
 
   /// Adds [es] to the current space (selecting them when [select]).
-  void addEntities(
-    List<CadEntity> es, {
-    String label = 'Add',
-    bool select = false,
-  }) {
+  void addEntities(List<CadEntity> es, {String? label, bool select = false}) {
     if (es.isEmpty) return;
     for (final e in es) {
       _ensureLayer(e.props.layer);
     }
-    session.change(entities, add: es, label: label);
+    session.change(entities, add: es, label: label ?? strings.undoAdd);
     if (select) this.select(es);
   }
 
@@ -957,7 +980,7 @@ class CadViewController extends ChangeNotifier {
     final block = CadBlock(name, entities: geometry);
     session.change(
       entities,
-      label: 'Dimension',
+      label: strings.commandDimension,
       add: [CadInsert(newProps, block: name, position: CadVec3.zero)],
       blocks: [block],
     );
@@ -985,36 +1008,33 @@ class CadViewController extends ChangeNotifier {
     if (_selection.isEmpty) return;
     final gone = _selection;
     _selection = [];
-    session.change(entities, remove: gone, label: 'Erase');
+    session.change(entities, remove: gone, label: strings.commandErase);
   }
 
   /// Replaces [old] with [next] (grip edits, property panels), keeping it
   /// selected if it was.
-  void replaceEntity(CadEntity old, CadEntity next, {String label = 'Edit'}) {
+  void replaceEntity(CadEntity old, CadEntity next, {String? label}) {
     replaceEntities({old: next}, label: label);
   }
 
-  void replaceEntities(
-    Map<CadEntity, CadEntity> changes, {
-    String label = 'Edit',
-  }) {
+  void replaceEntities(Map<CadEntity, CadEntity> changes, {String? label}) {
     if (changes.isEmpty) return;
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(changes);
     for (final e in swap.values) {
       _ensureLayer(e.props.layer);
     }
     _selection = [for (final e in _selection) swap[e] ?? e];
-    session.change(entities, replace: swap, label: label);
+    session.change(entities, replace: swap, label: label ?? strings.undoEdit);
   }
 
   /// Changes the common properties of the selection.
   void setSelectionProps(
     CadEntityProps Function(CadEntityProps) update, {
-    String label = 'Properties',
+    String? label,
   }) {
     replaceEntities({
       for (final e in _selection) e: withProps(e, update(e.props)),
-    }, label: label);
+    }, label: label ?? strings.undoProperties);
   }
 
   bool undo() {
@@ -1087,7 +1107,11 @@ class CadViewController extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    replaceEntity(d.$1, moveGrip(d.$1, d.$2, p.dx, p.dy), label: 'Grip edit');
+    replaceEntity(
+      d.$1,
+      moveGrip(d.$1, d.$2, p.dx, p.dy),
+      label: strings.undoGripEdit,
+    );
   }
 
   /// Where a dragged grip lands: object snaps, then ortho from the
@@ -1114,7 +1138,7 @@ class CadViewController extends ChangeNotifier {
 
   void _cancelCommand() {
     if (_command == null) return;
-    _log('*Cancel*');
+    _log(strings.historyCancel);
     _command = null;
   }
 
@@ -1128,7 +1152,7 @@ class CadViewController extends ChangeNotifier {
     }
     _command = cmd;
     lastCommand = cmd.name;
-    _log('Command: ${cmd.name}');
+    _log(strings.historyCommand(cmd.name));
     cmd.started();
     _settle();
   }
@@ -1138,14 +1162,14 @@ class CadViewController extends ChangeNotifier {
     final n = name.trim().toUpperCase();
     switch (n) {
       case 'U' || 'UNDO':
-        _log('Command: UNDO');
+        _log(strings.historyCommand('UNDO'));
         final label = session.undoLabel;
-        if (undo()) _log('Undid $label');
+        if (undo()) _log(strings.historyUndid(label ?? ''));
         lastCommand = 'U';
         notifyListeners();
         return true;
       case 'REDO':
-        _log('Command: REDO');
+        _log(strings.historyCommand('REDO'));
         redo();
         lastCommand = 'REDO';
         notifyListeners();
@@ -1167,7 +1191,7 @@ class CadViewController extends ChangeNotifier {
     if (!editable) return false;
     final cmd = commandFor(n, this);
     if (cmd == null) {
-      _log('Unknown command "$n".');
+      _log(strings.historyUnknownCommand(n));
       notifyListeners();
       return false;
     }
@@ -1219,9 +1243,13 @@ class CadViewController extends ChangeNotifier {
       _settle();
       return true;
     }
+    // Options answer to their English name or its first letter (as in
+    // AutoCAD's international editions) and to their translated label.
     final k = t.toUpperCase();
     for (final kw in cmd.keywords) {
-      if (kw.toUpperCase() == k || kw[0].toUpperCase() == k) {
+      if (kw.toUpperCase() == k ||
+          kw[0].toUpperCase() == k ||
+          keywordLabel(kw, strings).toUpperCase() == k) {
         if (cmd.keyword(kw[0].toUpperCase())) {
           _settle();
           return true;
@@ -1233,7 +1261,7 @@ class CadViewController extends ChangeNotifier {
     if (commandFor(t, this) != null && !cmd.selecting) {
       return runCommand(t);
     }
-    _log('Invalid input "$t".');
+    _log(strings.historyInvalidInput(t));
     notifyListeners();
     return false;
   }

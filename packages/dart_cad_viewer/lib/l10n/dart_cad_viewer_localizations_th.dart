@@ -1,0 +1,650 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Thai (`th`).
+class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsTh([String locale = 'th']) : super(locale);
+
+  @override
+  String get cancel => 'ยกเลิก';
+
+  @override
+  String get create => 'สร้าง';
+
+  @override
+  String get clear => 'ล้าง';
+
+  @override
+  String get layersTitle => 'เลเยอร์';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => 'เลเยอร์ใหม่';
+
+  @override
+  String get layersShowAll => 'ทั้งหมด';
+
+  @override
+  String get layersShowNone => 'ไม่มี';
+
+  @override
+  String get layersFilterHint => 'กรองเลเยอร์';
+
+  @override
+  String get noLayers => 'ไม่มีเลเยอร์';
+
+  @override
+  String get noLayersMatch => 'ไม่มีเลเยอร์ที่ตรงกัน';
+
+  @override
+  String get layerNameLabel => 'ชื่อ';
+
+  @override
+  String get layerNameEmpty => 'ป้อนชื่อ';
+
+  @override
+  String get layerNameTaken => 'มีเลเยอร์ชื่อนี้อยู่แล้ว';
+
+  @override
+  String get currentLayerTooltip => 'เลเยอร์ปัจจุบัน: วัตถุใหม่จะอยู่ที่นี่';
+
+  @override
+  String get lockedLayerTooltip => 'ล็อกอยู่: เลือกไม่ได้';
+
+  @override
+  String get showOnlyThisLayer => 'แสดงเฉพาะเลเยอร์นี้';
+
+  @override
+  String get makeLayerCurrent => 'ตั้งเป็นปัจจุบัน';
+
+  @override
+  String get lockLayer => 'ล็อก';
+
+  @override
+  String get unlockLayer => 'ปลดล็อก';
+
+  @override
+  String get layerColor => 'สี';
+
+  @override
+  String get layerOptions => 'ตัวเลือกเลเยอร์';
+
+  @override
+  String get undoLayerColor => 'สีเลเยอร์';
+
+  @override
+  String get undoLockLayer => 'ล็อกเลเยอร์';
+
+  @override
+  String get undoUnlockLayer => 'ปลดล็อกเลเยอร์';
+
+  @override
+  String get colorByLayer => 'ByLayer';
+
+  @override
+  String get colorByBlock => 'ByBlock';
+
+  @override
+  String get colorRed => 'แดง';
+
+  @override
+  String get colorYellow => 'เหลือง';
+
+  @override
+  String get colorGreen => 'เขียว';
+
+  @override
+  String get colorCyan => 'ฟ้าอมเขียว';
+
+  @override
+  String get colorBlue => 'น้ำเงิน';
+
+  @override
+  String get colorMagenta => 'ม่วงแดง';
+
+  @override
+  String get colorWhite => 'ขาว';
+
+  @override
+  String get colorGray => 'เทา';
+
+  @override
+  String get colorLightGray => 'เทาอ่อน';
+
+  @override
+  String get linetypeContinuous => 'เส้นทึบ';
+
+  @override
+  String get lineweightDefault => 'ค่าเริ่มต้น';
+
+  @override
+  String get modelSpace => 'Model';
+
+  @override
+  String get formatUnknown => 'ไม่ทราบ';
+
+  @override
+  String get osnapEndpoint => 'จุดปลาย';
+
+  @override
+  String get osnapMidpoint => 'จุดกึ่งกลาง';
+
+  @override
+  String get osnapCenter => 'จุดศูนย์กลาง';
+
+  @override
+  String get osnapQuadrant => 'จุดควอดแรนต์';
+
+  @override
+  String get osnapNode => 'โหนด';
+
+  @override
+  String get osnapInsertion => 'จุดแทรก';
+
+  @override
+  String get osnapIntersection => 'จุดตัด';
+
+  @override
+  String get osnapPerpendicular => 'ตั้งฉาก';
+
+  @override
+  String get osnapNearest => 'ใกล้ที่สุด';
+
+  @override
+  String polarReadout(String angle) {
+    return 'โพลาร์ $angle°';
+  }
+
+  @override
+  String get entityLine => 'เส้นตรง';
+
+  @override
+  String get entityPoint => 'จุด';
+
+  @override
+  String get entityCircle => 'วงกลม';
+
+  @override
+  String get entityArc => 'ส่วนโค้ง';
+
+  @override
+  String get entityEllipse => 'วงรี';
+
+  @override
+  String get entityPolyline => 'โพลีไลน์';
+
+  @override
+  String get entity3dPolyline => 'โพลีไลน์ 3D';
+
+  @override
+  String get entitySolid => 'Solid';
+
+  @override
+  String get entity3dFace => 'พื้นผิว 3D';
+
+  @override
+  String get entitySpline => 'สไปลน์';
+
+  @override
+  String get entityText => 'ข้อความ';
+
+  @override
+  String get entityMText => 'MText';
+
+  @override
+  String get entityDimension => 'มิติ';
+
+  @override
+  String get entityBlockReference => 'การอ้างอิงบล็อก';
+
+  @override
+  String get entityViewport => 'วิวพอร์ต';
+
+  @override
+  String get entityHatch => 'แฮทช์';
+
+  @override
+  String get commandLine => 'เส้นตรง';
+
+  @override
+  String get commandPolyline => 'โพลีไลน์';
+
+  @override
+  String get commandCircle => 'วงกลม';
+
+  @override
+  String get commandArc => 'ส่วนโค้ง';
+
+  @override
+  String get commandRectangle => 'สี่เหลี่ยม';
+
+  @override
+  String get commandText => 'ข้อความ';
+
+  @override
+  String get commandPoint => 'จุด';
+
+  @override
+  String get commandDimension => 'มิติ';
+
+  @override
+  String get commandHatch => 'แฮทช์';
+
+  @override
+  String get commandMove => 'ย้าย';
+
+  @override
+  String get commandCopy => 'คัดลอก';
+
+  @override
+  String get commandRotate => 'หมุน';
+
+  @override
+  String get commandScale => 'ย่อ/ขยาย';
+
+  @override
+  String get commandMirror => 'สะท้อน';
+
+  @override
+  String get commandOffset => 'ออฟเซ็ต';
+
+  @override
+  String get commandStretch => 'ยืด';
+
+  @override
+  String get commandTrim => 'ตัด';
+
+  @override
+  String get commandExtend => 'ต่อยาว';
+
+  @override
+  String get commandFillet => 'ลบมุมโค้ง';
+
+  @override
+  String get commandArray => 'อาร์เรย์';
+
+  @override
+  String get commandJoin => 'เชื่อม';
+
+  @override
+  String get commandExplode => 'ระเบิด';
+
+  @override
+  String get commandMatchProperties => 'จับคู่คุณสมบัติ';
+
+  @override
+  String get commandErase => 'ลบ';
+
+  @override
+  String get helpLine => 'วาดส่วนของเส้นตรง';
+
+  @override
+  String get helpPline => 'วาดโพลีไลน์';
+
+  @override
+  String get helpCircle => 'วงกลมจากจุดศูนย์กลางและรัศมี';
+
+  @override
+  String get helpArc => 'ส่วนโค้งผ่านสามจุด';
+
+  @override
+  String get helpRectang => 'สี่เหลี่ยมจากสองมุม';
+
+  @override
+  String get helpText => 'ข้อความบรรทัดเดียว';
+
+  @override
+  String get helpPoint => 'จุด';
+
+  @override
+  String get helpDimlinear => 'มิติแนวนอนหรือแนวตั้ง';
+
+  @override
+  String get helpDimaligned => 'มิติที่ขนานกับสองจุด';
+
+  @override
+  String get helpHatch => 'เติมโพลีไลน์ปิดและวงกลม';
+
+  @override
+  String get helpStretch => 'ยืดจุดที่อยู่ในกรอบเลือกแบบตัดผ่าน';
+
+  @override
+  String get helpMatchprop => 'คัดลอกคุณสมบัติจากวัตถุหนึ่งไปยังวัตถุอื่น';
+
+  @override
+  String get helpJoin => 'เชื่อมเส้นตรง ส่วนโค้ง และโพลีไลน์ที่ต่อกัน';
+
+  @override
+  String get helpMove => 'ย้ายวัตถุ';
+
+  @override
+  String get helpCopy => 'คัดลอกวัตถุ';
+
+  @override
+  String get helpRotate => 'หมุนวัตถุ';
+
+  @override
+  String get helpScale => 'ย่อ/ขยายวัตถุ';
+
+  @override
+  String get helpMirror => 'สะท้อนวัตถุ';
+
+  @override
+  String get helpOffset => 'ออฟเซ็ตเส้นตรง วงกลม ส่วนโค้ง และโพลีไลน์';
+
+  @override
+  String get helpTrim => 'ตัดวัตถุที่จุดตัด';
+
+  @override
+  String get helpExtend => 'ต่อเส้นไปยังขอบเขตที่ใกล้ที่สุด';
+
+  @override
+  String get helpFillet => 'ทำมุมโค้งหรือมุมฉากระหว่างสองเส้น';
+
+  @override
+  String get helpExplode => 'แตกบล็อกและโพลีไลน์เป็นส่วนย่อย';
+
+  @override
+  String get helpArray => 'คัดลอกวัตถุเป็นแถวและคอลัมน์';
+
+  @override
+  String get helpArraypolar => 'คัดลอกวัตถุรอบจุดศูนย์กลาง';
+
+  @override
+  String get helpErase => 'ลบวัตถุ';
+
+  @override
+  String get helpUndo => 'เลิกทำการเปลี่ยนแปลงล่าสุด';
+
+  @override
+  String get helpRedo => 'ทำซ้ำ';
+
+  @override
+  String get helpZoom => 'ซูมทั้งหมดหรือซูมตามกรอบ';
+
+  @override
+  String get helpDist => 'วัดระยะทาง';
+
+  @override
+  String get promptFirstPoint => 'ระบุจุดแรก';
+
+  @override
+  String get promptNextPoint => 'ระบุจุดถัดไป';
+
+  @override
+  String get promptStartPoint => 'ระบุจุดเริ่มต้น';
+
+  @override
+  String get promptCenterPoint => 'ระบุจุดศูนย์กลาง';
+
+  @override
+  String get promptRadius => 'ระบุรัศมี (พิมพ์ค่าหรือเลือกจุด)';
+
+  @override
+  String get promptArcStart => 'ระบุจุดเริ่มต้นของส่วนโค้ง';
+
+  @override
+  String get promptArcSecond => 'ระบุจุดที่สองของส่วนโค้ง';
+
+  @override
+  String get promptArcEnd => 'ระบุจุดสิ้นสุดของส่วนโค้ง';
+
+  @override
+  String get promptFirstCorner => 'ระบุมุมแรก';
+
+  @override
+  String get promptOtherCorner => 'ระบุมุมตรงข้าม (หรือ @กว้าง,สูง)';
+
+  @override
+  String get promptPoint => 'ระบุจุด';
+
+  @override
+  String get promptTextStart => 'ระบุจุดเริ่มต้นของข้อความ';
+
+  @override
+  String promptTextHeight(String height) {
+    return 'ระบุความสูง <$height>';
+  }
+
+  @override
+  String get promptTextRotation => 'ระบุมุมหมุนของข้อความ <0>';
+
+  @override
+  String get promptEnterText => 'ป้อนข้อความ';
+
+  @override
+  String get promptSelectObjects => 'เลือกวัตถุ';
+
+  @override
+  String get promptBasePoint => 'ระบุจุดฐาน';
+
+  @override
+  String get promptSecondPoint => 'ระบุจุดที่สอง';
+
+  @override
+  String get promptSecondPointOrEnter => 'ระบุจุดที่สอง (Enter เพื่อเสร็จสิ้น)';
+
+  @override
+  String get promptRotationAngle => 'ระบุมุมหมุน';
+
+  @override
+  String get promptScaleFactor => 'ระบุตัวคูณมาตราส่วน';
+
+  @override
+  String get promptMirrorFirst => 'ระบุจุดแรกของเส้นสะท้อน';
+
+  @override
+  String get promptMirrorSecond => 'ระบุจุดที่สองของเส้นสะท้อน';
+
+  @override
+  String get promptEraseSource => 'ลบวัตถุต้นฉบับหรือไม่? <ไม่>';
+
+  @override
+  String get promptOffsetDistance => 'ระบุระยะออฟเซ็ต';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return 'ระบุระยะออฟเซ็ต <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect =>
+      'เลือกวัตถุที่จะออฟเซ็ต (Enter เพื่อเสร็จสิ้น)';
+
+  @override
+  String get promptOffsetSide => 'ระบุจุดด้านที่จะออฟเซ็ต';
+
+  @override
+  String get promptTrimSelect => 'เลือกวัตถุที่จะตัด (Enter เพื่อเสร็จสิ้น)';
+
+  @override
+  String get promptExtendSelect =>
+      'เลือกวัตถุที่จะต่อยาว (Enter เพื่อเสร็จสิ้น)';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return 'ระบุรัศมีมุมโค้ง <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return 'เลือกเส้นแรก (รัศมี $radius)';
+  }
+
+  @override
+  String get promptFilletSecond => 'เลือกเส้นที่สอง';
+
+  @override
+  String get promptArrayRows => 'ป้อนจำนวนแถว <1>';
+
+  @override
+  String get promptArrayColumns => 'ป้อนจำนวนคอลัมน์ <4>';
+
+  @override
+  String get promptArrayRowGap => 'ระบุระยะห่างระหว่างแถว';
+
+  @override
+  String get promptArrayColumnGap => 'ระบุระยะห่างระหว่างคอลัมน์';
+
+  @override
+  String get promptPolarCenter => 'ระบุจุดศูนย์กลางของอาร์เรย์';
+
+  @override
+  String get promptPolarCount => 'ป้อนจำนวนรายการ <6>';
+
+  @override
+  String get promptPolarAngle => 'ระบุมุมที่จะกระจาย <360>';
+
+  @override
+  String get promptDimFirst => 'ระบุจุดเริ่มเส้นช่วยมิติแรก';
+
+  @override
+  String get promptDimSecond => 'ระบุจุดเริ่มเส้นช่วยมิติที่สอง';
+
+  @override
+  String get promptDimLocation => 'ระบุตำแหน่งเส้นมิติ';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return 'เลือกขอบเขตปิด กด Enter เพื่อแฮทช์ ($pattern)';
+  }
+
+  @override
+  String get promptStretchFirst => 'ระบุมุมแรกของกรอบเลือกแบบตัดผ่าน';
+
+  @override
+  String get promptStretchOpposite => 'ระบุมุมตรงข้าม';
+
+  @override
+  String get promptMatchSource => 'เลือกวัตถุต้นแบบ';
+
+  @override
+  String get promptMatchDestination =>
+      'เลือกวัตถุปลายทาง (Enter เพื่อเสร็จสิ้น)';
+
+  @override
+  String get keywordClose => 'ปิด';
+
+  @override
+  String get keywordUndo => 'เลิกทำ';
+
+  @override
+  String get keywordYes => 'ใช่';
+
+  @override
+  String get keywordNo => 'ไม่';
+
+  @override
+  String get keywordRadius => 'รัศมี';
+
+  @override
+  String get keywordSolid => 'ทึบ';
+
+  @override
+  String get keywordLines => 'เส้น';
+
+  @override
+  String get keywordCross => 'ไขว้';
+
+  @override
+  String get noteNoBoundary => 'ไม่มีขอบเขตในทิศทางนั้น';
+
+  @override
+  String get noteNoCuttingEdge => 'วัตถุไม่ได้ตัดผ่านขอบตัด';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET ใช้ได้กับเส้นตรงเท่านั้น';
+
+  @override
+  String get noteFilletFailed => 'เส้นขนานกันหรือสั้นเกินไปสำหรับรัศมีนั้น';
+
+  @override
+  String get noteNothingExplodes => 'ไม่มีวัตถุที่เลือกใดระเบิดได้';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ระเบิดวัตถุ $countString ชิ้นไม่ได้',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed => 'เลือกโพลีไลน์ปิดหรือวงกลมเพื่อแฮทช์';
+
+  @override
+  String get noteNothingJoins => 'ไม่มีวัตถุที่เลือกใดต่อกันปลายชนปลาย';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เชื่อมวัตถุ $countString ชิ้นเป็นโพลีไลน์แล้ว',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return 'คำสั่ง: $name';
+  }
+
+  @override
+  String get historyCancel => '*ยกเลิก*';
+
+  @override
+  String historyUndid(String label) {
+    return 'เลิกทำ $label แล้ว';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return 'ไม่รู้จักคำสั่ง \"$name\"';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return 'ข้อมูลป้อนไม่ถูกต้อง \"$input\"';
+  }
+
+  @override
+  String get undoEdit => 'แก้ไข';
+
+  @override
+  String get undoAdd => 'เพิ่ม';
+
+  @override
+  String get undoProperties => 'คุณสมบัติ';
+
+  @override
+  String get undoGripEdit => 'แก้ไขด้วยกริป';
+}
