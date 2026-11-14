@@ -28,11 +28,12 @@ void main(List<String> args) {
           units.add(u);
         }
         String h(int at, int n) => [
-              for (var i = 0; i < n; i++)
-                b[p + at + i].toRadixString(16).padLeft(2, '0')
-            ].join('');
+          for (var i = 0; i < n; i++)
+            b[p + at + i].toRadixString(16).padLeft(2, '0'),
+        ].join('');
         print(
-            '${e.path} style $id "${String.fromCharCodes(units)}" 20:${h(0x20, 16)} 30:${h(0x30, 16)} 40:${h(0x40, 16)} 50:${h(0x50, 12)}');
+          '${e.path} style $id "${String.fromCharCodes(units)}" 20:${h(0x20, 16)} 30:${h(0x30, 16)} 40:${h(0x40, 16)} 50:${h(0x50, 12)}',
+        );
       }
       if (e.path.contains('Dgn^G') && type < 90 && len > 56) {
         final s = d.getInt32(p + 44, Endian.little);

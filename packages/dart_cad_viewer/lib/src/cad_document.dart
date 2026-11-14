@@ -16,9 +16,10 @@ class CadOpenException implements Exception {
 /// [references] holds other files the drawing references (DGN reference
 /// attachments), keyed by file name; see [cadReferencedFiles]. Parsing
 /// runs off the UI thread where the platform allows it.
-Future<CadDrawing> openCadDrawing(Uint8List bytes,
-        {Map<String, Uint8List> references = const {}}) =>
-    compute(_parse, (bytes, references), debugLabel: 'openCadDrawing');
+Future<CadDrawing> openCadDrawing(
+  Uint8List bytes, {
+  Map<String, Uint8List> references = const {},
+}) => compute(_parse, (bytes, references), debugLabel: 'openCadDrawing');
 
 CadDrawing _parse((Uint8List, Map<String, Uint8List>) args) =>
     parseCadDrawing(args.$1, references: args.$2);
@@ -29,8 +30,10 @@ List<String> cadReferencedFiles(Uint8List bytes) =>
     dgn.dgnReferencedFiles(bytes);
 
 /// Synchronous version of [openCadDrawing].
-CadDrawing parseCadDrawing(Uint8List bytes,
-    {Map<String, Uint8List> references = const {}}) {
+CadDrawing parseCadDrawing(
+  Uint8List bytes, {
+  Map<String, Uint8List> references = const {},
+}) {
   switch (sniffCadFormat(bytes)) {
     case CadFormat.dwg:
       try {

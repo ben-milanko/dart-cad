@@ -10,7 +10,12 @@ import 'objects.dart';
 /// it can become model entities.
 class DwgEntityRecord {
   DwgEntityRecord(
-      this.handle, this.type, this.typeName, this.header, this.finish);
+    this.handle,
+    this.type,
+    this.typeName,
+    this.header,
+    this.finish,
+  );
 
   final int handle;
   final int type;
@@ -26,8 +31,13 @@ class DwgEntityRecord {
 }
 
 class _Vertex {
-  _Vertex(this.flags, this.point,
-      {this.bulge = 0, this.startWidth = 0, this.endWidth = 0});
+  _Vertex(
+    this.flags,
+    this.point, {
+    this.bulge = 0,
+    this.startWidth = 0,
+    this.endWidth = 0,
+  });
   final int flags;
   final CadVec3 point;
   final double bulge, startWidth, endWidth;
@@ -46,20 +56,21 @@ class DwgEntityDecoder {
   final DwgDrawingBuilder b;
 
   CadEntityProps _props(DwgEntityHeader h) => CadEntityProps(
-        layer: b.layerName(h.layer),
-        color: h.color,
-        linetype: switch (h.ltypeFlags) {
-          0 => CadLinetypeRef.byLayer,
-          1 => CadLinetypeRef.byBlock,
-          2 => const CadLinetypeRef.named('Continuous'),
-          _ => b.ltypeName(h.ltype) == null
-              ? CadLinetypeRef.byLayer
-              : CadLinetypeRef.named(b.ltypeName(h.ltype)!),
-        },
-        linetypeScale: h.ltypeScale,
-        lineweight: h.lineweight,
-        visible: !h.invisible,
-      );
+    layer: b.layerName(h.layer),
+    color: h.color,
+    linetype: switch (h.ltypeFlags) {
+      0 => CadLinetypeRef.byLayer,
+      1 => CadLinetypeRef.byBlock,
+      2 => const CadLinetypeRef.named('Continuous'),
+      _ =>
+        b.ltypeName(h.ltype) == null
+            ? CadLinetypeRef.byLayer
+            : CadLinetypeRef.named(b.ltypeName(h.ltype)!),
+    },
+    linetypeScale: h.ltypeScale,
+    lineweight: h.lineweight,
+    visible: !h.invisible,
+  );
 
   /// Returns null for entity types that aren't drawn.
   DwgEntityRecord? decode(int handle) {
@@ -88,12 +99,16 @@ class DwgEntityDecoder {
         final n = o.readBE();
         final a0 = o.data.readBD();
         final a1 = o.data.readBD();
-        return single(CadArc(p,
+        return single(
+          CadArc(
+            p,
             center: c,
             radius: radius,
             startAngle: a0,
             endAngle: a1,
-            normal: n));
+            normal: n,
+          ),
+        );
       case DwgType.point:
         return single(CadPoint(p, position: o.data.read3BD()));
       case DwgType.ellipse:
@@ -103,13 +118,17 @@ class DwgEntityDecoder {
         final ratio = o.data.readBD();
         final s = o.data.readBD();
         final e = o.data.readBD();
-        return single(CadEllipse(p,
+        return single(
+          CadEllipse(
+            p,
             center: c,
             majorAxis: major,
             ratio: ratio,
             startParam: s,
             endParam: e,
-            normal: n));
+            normal: n,
+          ),
+        );
       case DwgType.solid:
       case DwgType.trace:
         o.readBT();
@@ -119,7 +138,7 @@ class DwgEntityDecoder {
             () {
               final q = o.data.read2RD();
               return CadVec3(q.x, q.y, z);
-            }()
+            }(),
         ];
         return single(CadSolid(p, corners: pts, normal: o.readBE()));
       case DwgType.face3d:
@@ -156,8 +175,13 @@ class DwgEntityDecoder {
         }
         final bulge = o.data.readBD();
         return rec((_) => const [])
-          ..payload =
-              _Vertex(flags, pt, bulge: bulge, startWidth: sw, endWidth: ew);
+          ..payload = _Vertex(
+            flags,
+            pt,
+            bulge: bulge,
+            startWidth: sw,
+            endWidth: ew,
+          );
       case DwgType.vertex3d:
       case DwgType.vertexMesh:
       case DwgType.vertexPface:
@@ -171,15 +195,19 @@ class DwgEntityDecoder {
       case DwgType.polyline3d:
         final splineFlags = o.data.readRC();
         final closed = o.data.readRC() & 1 != 0;
-        return rec((self) => [
-              CadPolyline(p,
-                  vertices: [
-                    for (final v in _vertices(self, splined: splineFlags != 0))
-                      CadPolylineVertex(v.point.x, v.point.y, z: v.point.z)
-                  ],
-                  closed: closed,
-                  is3d: true)
-            ]);
+        return rec(
+          (self) => [
+            CadPolyline(
+              p,
+              vertices: [
+                for (final v in _vertices(self, splined: splineFlags != 0))
+                  CadPolylineVertex(v.point.x, v.point.y, z: v.point.z),
+              ],
+              closed: closed,
+              is3d: true,
+            ),
+          ],
+        );
       case DwgType.polylinePface:
         return rec((self) => _pface(self, p));
       case DwgType.polylineMesh:
@@ -282,18 +310,20 @@ class DwgEntityDecoder {
       if (f & 0x80 == 0) v = r.readBS();
     }
     final style = b.styleName(o.readHandle());
-    return CadText(p,
-        text: text,
-        position: CadVec3(ins.x, ins.y, elevation),
-        alignPoint: CadVec3(align.x, align.y, elevation),
-        height: height,
-        rotation: rotation,
-        widthFactor: width == 0 ? 1 : width,
-        oblique: oblique,
-        hAlign: CadTextHAlign.values[h.clamp(0, 5)],
-        vAlign: CadTextVAlign.values[v.clamp(0, 3)],
-        style: style,
-        normal: normal);
+    return CadText(
+      p,
+      text: text,
+      position: CadVec3(ins.x, ins.y, elevation),
+      alignPoint: CadVec3(align.x, align.y, elevation),
+      height: height,
+      rotation: rotation,
+      widthFactor: width == 0 ? 1 : width,
+      oblique: oblique,
+      hAlign: CadTextHAlign.values[h.clamp(0, 5)],
+      vAlign: CadTextVAlign.values[v.clamp(0, 3)],
+      style: style,
+      normal: normal,
+    );
   }
 
   /// Reads the ATTRIB fields after the text; returns the invisible flag.
@@ -324,15 +354,17 @@ class DwgEntityDecoder {
     r.readBD();
     final text = o.readTV();
     final style = b.styleName(o.readHandle());
-    return CadMText(p,
-        text: text,
-        position: ins,
-        height: height,
-        xAxis: xAxis,
-        width: width,
-        attachment: attach.clamp(1, 9),
-        style: style,
-        normal: normal);
+    return CadMText(
+      p,
+      text: text,
+      position: ins,
+      height: height,
+      xAxis: xAxis,
+      width: width,
+      attachment: attach.clamp(1, 9),
+      style: style,
+      normal: normal,
+    );
   }
 
   CadPolyline _lwpolyline(DwgObject o, CadEntityProps p) {
@@ -363,18 +395,23 @@ class DwgEntityDecoder {
       r.readBL();
     }
     final widths = [for (var i = 0; i < nWidths; i++) (r.readBD(), r.readBD())];
-    return CadPolyline(p,
-        vertices: [
-          for (var i = 0; i < n; i++)
-            CadPolylineVertex(xs[i], ys[i],
-                bulge: i < bulges.length ? bulges[i] : 0,
-                startWidth: i < widths.length ? widths[i].$1 : constWidth,
-                endWidth: i < widths.length ? widths[i].$2 : constWidth)
-        ],
-        closed: flag & 512 != 0,
-        elevation: elevation,
-        constantWidth: constWidth,
-        normal: normal);
+    return CadPolyline(
+      p,
+      vertices: [
+        for (var i = 0; i < n; i++)
+          CadPolylineVertex(
+            xs[i],
+            ys[i],
+            bulge: i < bulges.length ? bulges[i] : 0,
+            startWidth: i < widths.length ? widths[i].$1 : constWidth,
+            endWidth: i < widths.length ? widths[i].$2 : constWidth,
+          ),
+      ],
+      closed: flag & 512 != 0,
+      elevation: elevation,
+      constantWidth: constWidth,
+      normal: normal,
+    );
   }
 
   CadSpline _spline(DwgObject o, CadEntityProps p) {
@@ -414,13 +451,15 @@ class DwgEntityDecoder {
       if (weighted) weights.add(r.readBD());
     }
     final fit = [for (var i = 0; i < nFit; i++) r.read3BD()];
-    return CadSpline(p,
-        degree: degree,
-        knots: knots,
-        controlPoints: ctrl,
-        weights: weights,
-        fitPoints: fit,
-        closed: closed);
+    return CadSpline(
+      p,
+      degree: degree,
+      knots: knots,
+      controlPoints: ctrl,
+      weights: weights,
+      fitPoints: fit,
+      closed: closed,
+    );
   }
 
   CadViewport _viewport(DwgObject o, CadEntityProps p) {
@@ -450,18 +489,20 @@ class DwgEntityDecoder {
       r.readBL(); // status flags
     }
     final frozenLayers = [
-      for (var i = 0; i < frozen; i++) b.layerName(o.readHandle())
+      for (var i = 0; i < frozen; i++) b.layerName(o.readHandle()),
     ];
-    return CadViewport(p,
-        center: center,
-        width: width,
-        height: height,
-        viewCenter: viewCenter,
-        viewHeight: viewHeight,
-        viewTarget: target,
-        viewDirection: direction.length == 0 ? CadVec3.unitZ : direction,
-        twist: twist,
-        frozenLayers: frozenLayers);
+    return CadViewport(
+      p,
+      center: center,
+      width: width,
+      height: height,
+      viewCenter: viewCenter,
+      viewHeight: viewHeight,
+      viewTarget: target,
+      viewDirection: direction.length == 0 ? CadVec3.unitZ : direction,
+      twist: twist,
+      frozenLayers: frozenLayers,
+    );
   }
 
   CadHatch _hatch(DwgObject o, CadEntityProps p) {
@@ -503,7 +544,8 @@ class DwgEntityDecoder {
         for (var k = 0; k < n; k++) {
           final pt = r.read2RD();
           loop.add(
-              CadPolylineVertex(pt.x, pt.y, bulge: bulges ? r.readBD() : 0));
+            CadPolylineVertex(pt.x, pt.y, bulge: bulges ? r.readBD() : 0),
+          );
         }
         loops.add(loop);
       }
@@ -522,21 +564,26 @@ class DwgEntityDecoder {
         final base = r.read2BD();
         final offset = r.read2BD();
         final nd = r.readBS();
-        lines.add(CadHatchLine(
+        lines.add(
+          CadHatchLine(
             angle: angle,
             base: base,
             offset: offset,
-            dashes: [for (var k = 0; k < nd; k++) r.readBD()]));
+            dashes: [for (var k = 0; k < nd; k++) r.readBD()],
+          ),
+        );
       }
     }
     if (pixelSize) r.readBD();
-    return CadHatch(p,
-        loops: loops,
-        solid: solid,
-        pattern: name,
-        patternLines: lines,
-        elevation: z,
-        normal: normal);
+    return CadHatch(
+      p,
+      loops: loops,
+      solid: solid,
+      pattern: name,
+      patternLines: lines,
+      elevation: z,
+      normal: normal,
+    );
   }
 
   /// An edge-defined hatch boundary, tessellated to a point loop.
@@ -551,8 +598,16 @@ class DwgEntityDecoder {
       out.add(CadPolylineVertex(x, y));
     }
 
-    void arc(double cx, double cy, double rx, double ry, double rot, double a0,
-        double a1, bool ccw) {
+    void arc(
+      double cx,
+      double cy,
+      double rx,
+      double ry,
+      double rot,
+      double a0,
+      double a1,
+      bool ccw,
+    ) {
       // Clockwise edges store mirrored angles.
       if (!ccw) {
         a0 = -a0;
@@ -590,8 +645,16 @@ class DwgEntityDecoder {
           final ratio = r.readBD();
           final a0 = r.readBD(), a1 = r.readBD();
           final len = math.sqrt(major.x * major.x + major.y * major.y);
-          arc(c.x, c.y, len, len * ratio, math.atan2(major.y, major.x), a0, a1,
-              r.readBit());
+          arc(
+            c.x,
+            c.y,
+            len,
+            len * ratio,
+            math.atan2(major.y, major.x),
+            a0,
+            a1,
+            r.readBit(),
+          );
         case 4:
           final degree = r.readBL();
           final rational = r.readBit();
@@ -625,8 +688,13 @@ class DwgEntityDecoder {
   }
 
   /// Samples a spline edge (de Boor); falls back to its control polygon.
-  static List<CadVec3> _evalSpline(int p, List<double> knots,
-      List<CadVec3> ctrl, List<double> w, List<CadVec3> fit) {
+  static List<CadVec3> _evalSpline(
+    int p,
+    List<double> knots,
+    List<CadVec3> ctrl,
+    List<double> w,
+    List<CadVec3> fit,
+  ) {
     final n = ctrl.length;
     if (n < 2 || knots.length != n + p + 1 || p < 1) {
       return fit.isNotEmpty ? fit : ctrl;
@@ -700,26 +768,31 @@ class DwgEntityDecoder {
     return DwgEntityRecord(o.handle, o.type, o.typeName, h, (self) {
       if (block.isEmpty) return const [];
       return [
-        CadInsert(p,
-            block: block,
-            position: pos,
-            scale: scale,
-            rotation: rotation,
-            columns: cols,
-            rows: rows,
-            columnSpacing: colSp,
-            rowSpacing: rowSp,
-            normal: normal,
-            attributes: [
-              for (final c in self.children)
-                if (c.payload case _Attrib a when !a.invisible) a.text
-            ])
+        CadInsert(
+          p,
+          block: block,
+          position: pos,
+          scale: scale,
+          rotation: rotation,
+          columns: cols,
+          rows: rows,
+          columnSpacing: colSp,
+          rowSpacing: rowSp,
+          normal: normal,
+          attributes: [
+            for (final c in self.children)
+              if (c.payload case _Attrib a when !a.invisible) a.text,
+          ],
+        ),
       ];
     });
   }
 
   DwgEntityRecord _polyline2d(
-      DwgObject o, DwgEntityHeader h, CadEntityProps p) {
+    DwgObject o,
+    DwgEntityHeader h,
+    CadEntityProps p,
+  ) {
     final r = o.data;
     final flags = r.readBS();
     r.readBS(); // curve type
@@ -731,17 +804,22 @@ class DwgEntityDecoder {
     return DwgEntityRecord(o.handle, o.type, o.typeName, h, (self) {
       final verts = _vertices(self, splined: flags & 4 != 0);
       return [
-        CadPolyline(p,
-            vertices: [
-              for (final v in verts)
-                CadPolylineVertex(v.point.x, v.point.y,
-                    bulge: v.bulge,
-                    startWidth: v.startWidth == 0 ? sw : v.startWidth,
-                    endWidth: v.endWidth == 0 ? ew : v.endWidth)
-            ],
-            closed: flags & 1 != 0,
-            elevation: elevation,
-            normal: normal)
+        CadPolyline(
+          p,
+          vertices: [
+            for (final v in verts)
+              CadPolylineVertex(
+                v.point.x,
+                v.point.y,
+                bulge: v.bulge,
+                startWidth: v.startWidth == 0 ? sw : v.startWidth,
+                endWidth: v.endWidth == 0 ? ew : v.endWidth,
+              ),
+          ],
+          closed: flags & 1 != 0,
+          elevation: elevation,
+          normal: normal,
+        ),
       ];
     });
   }
@@ -749,11 +827,11 @@ class DwgEntityDecoder {
   /// Vertices of an old-style polyline, skipping spline frame points (and,
   /// for splined polylines, the original control vertices).
   List<_Vertex> _vertices(DwgEntityRecord self, {required bool splined}) => [
-        for (final c in self.children)
-          if (c.payload case _Vertex v
-              when v.flags & 16 == 0 && (!splined || v.flags & 8 != 0))
-            v
-      ];
+    for (final c in self.children)
+      if (c.payload case _Vertex v
+          when v.flags & 16 == 0 && (!splined || v.flags & 8 != 0))
+        v,
+  ];
 
   List<CadEntity> _pface(DwgEntityRecord self, CadEntityProps p) {
     final verts = <CadVec3>[];
@@ -791,24 +869,33 @@ class DwgEntityDecoder {
   }
 
   List<CadEntity> _mesh(
-      DwgEntityRecord self, CadEntityProps p, int flags, int m, int n) {
+    DwgEntityRecord self,
+    CadEntityProps p,
+    int flags,
+    int m,
+    int n,
+  ) {
     final pts = [
       for (final c in self.children)
-        if (c.payload case _Vertex v) v.point
+        if (c.payload case _Vertex v) v.point,
     ];
     if (m <= 0 || n <= 0 || pts.length < m * n) return const [];
     CadPolylineVertex vx(CadVec3 q) => CadPolylineVertex(q.x, q.y, z: q.z);
     return [
       for (var i = 0; i < m; i++)
-        CadPolyline(p,
-            vertices: [for (var j = 0; j < n; j++) vx(pts[i * n + j])],
-            closed: flags & 32 != 0,
-            is3d: true),
+        CadPolyline(
+          p,
+          vertices: [for (var j = 0; j < n; j++) vx(pts[i * n + j])],
+          closed: flags & 32 != 0,
+          is3d: true,
+        ),
       for (var j = 0; j < n; j++)
-        CadPolyline(p,
-            vertices: [for (var i = 0; i < m; i++) vx(pts[i * n + j])],
-            closed: flags & 1 != 0,
-            is3d: true),
+        CadPolyline(
+          p,
+          vertices: [for (var i = 0; i < m; i++) vx(pts[i * n + j])],
+          closed: flags & 1 != 0,
+          is3d: true,
+        ),
     ];
   }
 }

@@ -23,12 +23,12 @@ class DwgHandleRef {
 
   /// Resolves relative codes against the handle of the referencing object.
   int absolute(int reference) => switch (code) {
-        0x6 => reference + 1,
-        0x8 => reference - 1,
-        0xA => reference + value,
-        0xC => reference - value,
-        _ => value,
-      };
+    0x6 => reference + 1,
+    0x8 => reference - 1,
+    0xA => reference + value,
+    0xC => reference - value,
+    _ => value,
+  };
 }
 
 /// Reads the DWG bit-coded types (spec chapter 2) from a byte buffer.
@@ -37,8 +37,8 @@ class DwgHandleRef {
 /// raw values are little-endian.
 class BitReader {
   BitReader(this.bytes, {int bitPosition = 0, int? bitLimit})
-      : _pos = bitPosition,
-        bitLimit = bitLimit ?? bytes.length * 8;
+    : _pos = bitPosition,
+      bitLimit = bitLimit ?? bytes.length * 8;
 
   final Uint8List bytes;
 
@@ -54,7 +54,8 @@ class BitReader {
   void _need(int bits) {
     if (_pos + bits > bitLimit) {
       throw DwgFormatException(
-          'read of $bits bits at $_pos passes the end ($bitLimit)');
+        'read of $bits bits at $_pos passes the end ($bitLimit)',
+      );
     }
   }
 
@@ -136,19 +137,19 @@ class BitReader {
 
   /// BS
   int readBS() => switch (readBB()) {
-        0 => readRS(),
-        1 => readRC(),
-        2 => 0,
-        _ => 256,
-      };
+    0 => readRS(),
+    1 => readRC(),
+    2 => 0,
+    _ => 256,
+  };
 
   /// BL
   int readBL() => switch (readBB()) {
-        0 => readRL(),
-        1 => readRC(),
-        2 => 0,
-        _ => throw DwgFormatException('invalid BL code 3 at ${_pos - 2}'),
-      };
+    0 => readRL(),
+    1 => readRC(),
+    2 => 0,
+    _ => throw DwgFormatException('invalid BL code 3 at ${_pos - 2}'),
+  };
 
   /// BLL. The byte count is three plain bits; the spec points at the 3B
   /// encoding, but real files use a fixed-width count.
@@ -163,11 +164,11 @@ class BitReader {
 
   /// BD
   double readBD() => switch (readBB()) {
-        0 => readRD(),
-        1 => 1.0,
-        2 => 0.0,
-        _ => throw DwgFormatException('invalid BD code 3 at ${_pos - 2}'),
-      };
+    0 => readRD(),
+    1 => 1.0,
+    2 => 0.0,
+    _ => throw DwgFormatException('invalid BD code 3 at ${_pos - 2}'),
+  };
 
   /// DD: a double patched over [def].
   double readDD(double def) {
@@ -261,7 +262,8 @@ class BitReader {
     final units = List<int>.generate(len, (_) => readRS() & 0xFFFF);
     final end = units.indexOf(0);
     return expandUnicodeEscapes(
-        String.fromCharCodes(end < 0 ? units : units.sublist(0, end)));
+      String.fromCharCodes(end < 0 ? units : units.sublist(0, end)),
+    );
   }
 
   /// BE
@@ -290,7 +292,9 @@ final _unicodeEscape = RegExp(r'\\[Uu]\+([0-9A-Fa-f]{4})');
 /// Expands AutoCAD's `\U+XXXX` escapes.
 String expandUnicodeEscapes(String s) => s.contains(r'\')
     ? s.replaceAllMapped(
-        _unicodeEscape, (m) => String.fromCharCode(int.parse(m[1]!, radix: 16)))
+        _unicodeEscape,
+        (m) => String.fromCharCode(int.parse(m[1]!, radix: 16)),
+      )
     : s;
 
 /// The 16-bit CRC used by R13+ (spec 2.14.1; CRC-16/ARC table).

@@ -13,10 +13,12 @@ void main(List<String> args) {
       for (final e in d.modelSpace) {
         counts['${e.runtimeType}'] = (counts['${e.runtimeType}'] ?? 0) + 1;
       }
-      print('${path.split('/').last} ${d.version} ${sw.elapsedMilliseconds}ms '
-          'model=${d.modelSpace.length} $counts '
-          'layouts=${d.layouts.map((l) => '${l.name}:${d.blocks[l.block]?.entities.length}').join(',')} '
-          'blocks=${d.blocks.length} layers=${d.layers.length}');
+      print(
+        '${path.split('/').last} ${d.version} ${sw.elapsedMilliseconds}ms '
+        'model=${d.modelSpace.length} $counts '
+        'layouts=${d.layouts.map((l) => '${l.name}:${d.blocks[l.block]?.entities.length}').join(',')} '
+        'blocks=${d.blocks.length} layers=${d.layers.length}',
+      );
       for (final m in d.diagnostics) {
         print('  $m');
       }

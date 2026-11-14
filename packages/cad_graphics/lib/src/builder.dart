@@ -43,18 +43,28 @@ class CadDisplayListBuilder {
 
   /// Builds the paper space of [layout], with model space drawn through
   /// its viewports.
-  CadDisplayList buildLayout(CadLayout layout) =>
-      _build(drawing.block(layout.block)?.entities ?? const [],
-          paper: true, unitsPerMm: layout.unitsPerMm);
+  CadDisplayList buildLayout(CadLayout layout) => _build(
+    drawing.block(layout.block)?.entities ?? const [],
+    paper: true,
+    unitsPerMm: layout.unitsPerMm,
+  );
 
   static const _root = _Ctx(
-      CadMatrix.identity, null, foregroundColor, CadLineweight.byDefault, 0);
+    CadMatrix.identity,
+    null,
+    foregroundColor,
+    CadLineweight.byDefault,
+    0,
+  );
 
   /// Layers frozen in the viewport being drawn.
   Set<String> _frozen = const {};
 
-  CadDisplayList _build(List<CadEntity> entities,
-      {bool paper = false, double? unitsPerMm}) {
+  CadDisplayList _build(
+    List<CadEntity> entities, {
+    bool paper = false,
+    double? unitsPerMm,
+  }) {
     _out.clear();
     _behind.clear();
     _layers.clear();
@@ -68,8 +78,11 @@ class CadDisplayListBuilder {
       }
       _entity(e, _root);
     }
-    return CadDisplayList([..._behind, ..._out],
-        layers: _layers.toList(), unitsPerMm: unitsPerMm);
+    return CadDisplayList(
+      [..._behind, ..._out],
+      layers: _layers.toList(),
+      unitsPerMm: unitsPerMm,
+    );
   }
 
   /// Draws model space into [vp]: model -> view (target, direction,
@@ -82,14 +95,30 @@ class CadDisplayListBuilder {
     final ocs = CadMatrix.ocs(vp.viewDirection);
     // Inverse of the OCS rotation is its transpose.
     final toView = CadMatrix(
-        ocs.a, ocs.d, ocs.g, 0, ocs.b, ocs.e, ocs.h, 0, ocs.c, ocs.f, ocs.i, 0);
-    final m = CadMatrix.translation(vp.center.x, vp.center.y) *
+      ocs.a,
+      ocs.d,
+      ocs.g,
+      0,
+      ocs.b,
+      ocs.e,
+      ocs.h,
+      0,
+      ocs.c,
+      ocs.f,
+      ocs.i,
+      0,
+    );
+    final m =
+        CadMatrix.translation(vp.center.x, vp.center.y) *
         CadMatrix.scale(s, s, s) *
         CadMatrix.translation(-vp.viewCenter.x, -vp.viewCenter.y) *
         CadMatrix.rotationZ(-vp.twist) *
         toView *
         CadMatrix.translation(
-            -vp.viewTarget.x, -vp.viewTarget.y, -vp.viewTarget.z);
+          -vp.viewTarget.x,
+          -vp.viewTarget.y,
+          -vp.viewTarget.z,
+        );
     final saved = List.of(_out);
     final savedBehind = List.of(_behind);
     _out.clear();
@@ -110,7 +139,8 @@ class CadDisplayListBuilder {
     if (children.isEmpty) return;
     final hw = vp.width / 2, hh = vp.height / 2;
     final cx = vp.center.x, cy = vp.center.y;
-    _out.add(CadClipGroup(
+    _out.add(
+      CadClipGroup(
         vp.props.layer,
         Float64List.fromList([
           cx - hw,
@@ -120,9 +150,11 @@ class CadDisplayListBuilder {
           cx + hw,
           cy + hh,
           cx - hw,
-          cy + hh
+          cy + hh,
         ]),
-        children));
+        children,
+      ),
+    );
   }
 
   String _layerOf(CadEntity e, _Ctx ctx) =>
@@ -164,10 +196,11 @@ class CadDisplayListBuilder {
     final name = ref.isByLayer
         ? drawing.layer(layer)?.linetype
         : ref.isByBlock
-            ? null
-            : ref.name;
+        ? null
+        : ref.name;
     if (name == null) return null;
-    final lt = drawing.linetypes[name] ??
+    final lt =
+        drawing.linetypes[name] ??
         drawing.linetypes[name.toUpperCase()] ??
         () {
           final upper = name.toUpperCase();
@@ -188,8 +221,13 @@ class CadDisplayListBuilder {
   static const maxDashes = 20000;
 
   void _stroke(
-      String layer, int color, int lw, Iterable<CadVec3> pts, CadMatrix m,
-      {bool closed = false}) {
+    String layer,
+    int color,
+    int lw,
+    Iterable<CadVec3> pts,
+    CadMatrix m, {
+    bool closed = false,
+  }) {
     final list = pts.toList();
     if (list.isEmpty) return;
     final xy = Float64List(list.length * 2);
@@ -217,7 +255,11 @@ class CadDisplayListBuilder {
   /// Positive pattern entries are dashes, negative gaps and zero dots.
   /// Returns null when the pattern is too fine to be worth drawing.
   static Float64List? _dash(
-      Float64List xy, bool closed, List<double> pattern, double scale) {
+    Float64List xy,
+    bool closed,
+    List<double> pattern,
+    double scale,
+  ) {
     final pat = [for (final d in pattern) d * scale];
     final period = pat.fold(0.0, (s, d) => s + d.abs());
     if (period <= 0) return null;
@@ -226,8 +268,10 @@ class CadDisplayListBuilder {
     final segs = closed ? n : n - 1;
     for (var i = 0; i < segs; i++) {
       final j = (i + 1) % n;
-      total += math.sqrt(math.pow(xy[j * 2] - xy[i * 2], 2) +
-          math.pow(xy[j * 2 + 1] - xy[i * 2 + 1], 2));
+      total += math.sqrt(
+        math.pow(xy[j * 2] - xy[i * 2], 2) +
+            math.pow(xy[j * 2 + 1] - xy[i * 2 + 1], 2),
+      );
     }
     if (total / period * pat.length > maxDashes) return null;
     // Dots get a small visible length.
@@ -297,46 +341,61 @@ class CadDisplayListBuilder {
       case CadPoint(:final position):
         _stroke(layer, color, lw, [position], m);
       case CadCircle(:final center, :final radius, :final normal):
-        _stroke(layer, color, lw, arcPoints(center, radius, 0, 2 * math.pi),
-            m * CadMatrix.ocs(normal),
-            closed: true);
-      case CadArc(
-          :final center,
-          :final radius,
-          :final startAngle,
-          :final endAngle,
-          :final normal
-        ):
         _stroke(
-            layer,
-            color,
-            lw,
-            arcPoints(center, radius, startAngle, endAngle),
-            m * CadMatrix.ocs(normal));
+          layer,
+          color,
+          lw,
+          arcPoints(center, radius, 0, 2 * math.pi),
+          m * CadMatrix.ocs(normal),
+          closed: true,
+        );
+      case CadArc(
+        :final center,
+        :final radius,
+        :final startAngle,
+        :final endAngle,
+        :final normal,
+      ):
+        _stroke(
+          layer,
+          color,
+          lw,
+          arcPoints(center, radius, startAngle, endAngle),
+          m * CadMatrix.ocs(normal),
+        );
       case CadEllipse(
-          :final center,
-          :final majorAxis,
-          :final ratio,
-          :final startParam,
-          :final endParam,
-          :final normal
-        ):
-        final full = (endParam - startParam - 2 * math.pi).abs() < 1e-9 ||
+        :final center,
+        :final majorAxis,
+        :final ratio,
+        :final startParam,
+        :final endParam,
+        :final normal,
+      ):
+        final full =
+            (endParam - startParam - 2 * math.pi).abs() < 1e-9 ||
             (endParam - startParam).abs() < 1e-12;
         _stroke(
-            layer,
-            color,
-            lw,
-            ellipsePoints(center, majorAxis, ratio, startParam,
-                full ? startParam + 2 * math.pi : endParam, normal),
-            m,
-            closed: full);
+          layer,
+          color,
+          lw,
+          ellipsePoints(
+            center,
+            majorAxis,
+            ratio,
+            startParam,
+            full ? startParam + 2 * math.pi : endParam,
+            normal,
+          ),
+          m,
+          closed: full,
+        );
       case CadPolyline():
         _polyline(e, layer, color, lw, m);
       case CadSolid(:final corners, :final normal):
         final c = corners;
-        final ring =
-            c[2] == c[3] ? [c[0], c[1], c[2]] : [c[0], c[1], c[3], c[2]];
+        final ring = c[2] == c[3]
+            ? [c[0], c[1], c[2]]
+            : [c[0], c[1], c[3], c[2]];
         _fill(layer, color, [ring], m * CadMatrix.ocs(normal));
       case CadFace(:final corners, :final hiddenEdges):
         for (var i = 0; i < 4; i++) {
@@ -354,14 +413,14 @@ class CadDisplayListBuilder {
       case CadInsert():
         _insert(e, layer, color, lw, ctx);
       case CadHatch(
-          :final loops,
-          :final solid,
-          :final patternLines,
-          :final elevation,
-          :final normal
-        ):
+        :final loops,
+        :final solid,
+        :final patternLines,
+        :final elevation,
+        :final normal,
+      ):
         final rings = [
-          for (final loop in loops) _polylinePoints(loop, true, elevation)
+          for (final loop in loops) _polylinePoints(loop, true, elevation),
         ];
         final mm = m * CadMatrix.ocs(normal);
         if (solid || patternLines.isEmpty) {
@@ -394,7 +453,10 @@ class CadDisplayListBuilder {
       color == foregroundColor ? foregroundTranslucent : color | translucentBit;
 
   List<CadVec3> _polylinePoints(
-      List<CadPolylineVertex> v, bool closed, double z) {
+    List<CadPolylineVertex> v,
+    bool closed,
+    double z,
+  ) {
     final pts = <CadVec3>[];
     if (v.isEmpty) return pts;
     pts.add(CadVec3(v[0].x, v[0].y, z));
@@ -402,7 +464,8 @@ class CadDisplayListBuilder {
     for (var i = 0; i < n; i++) {
       final a = v[i], b = v[(i + 1) % v.length];
       pts.addAll(
-          bulgeSegment(CadVec3(a.x, a.y, z), CadVec3(b.x, b.y, z), a.bulge));
+        bulgeSegment(CadVec3(a.x, a.y, z), CadVec3(b.x, b.y, z), a.bulge),
+      );
     }
     return pts;
   }
@@ -410,21 +473,32 @@ class CadDisplayListBuilder {
   void _polyline(CadPolyline p, String layer, int color, int lw, CadMatrix m) {
     if (p.vertices.isEmpty) return;
     if (p.is3d) {
-      _stroke(layer, color, lw,
-          [for (final v in p.vertices) CadVec3(v.x, v.y, v.z)], m,
-          closed: p.closed);
+      _stroke(
+        layer,
+        color,
+        lw,
+        [for (final v in p.vertices) CadVec3(v.x, v.y, v.z)],
+        m,
+        closed: p.closed,
+      );
       return;
     }
     final mm = m * CadMatrix.ocs(p.normal);
-    final wide = p.constantWidth > 0 ||
+    final wide =
+        p.constantWidth > 0 ||
         p.vertices.any((v) => v.startWidth > 0 || v.endWidth > 0);
     if (wide) {
       _widePolyline(p, layer, color, mm);
       return;
     }
-    _stroke(layer, color, lw,
-        _polylinePoints(p.vertices, p.closed, p.elevation), mm,
-        closed: p.closed);
+    _stroke(
+      layer,
+      color,
+      lw,
+      _polylinePoints(p.vertices, p.closed, p.elevation),
+      mm,
+      closed: p.closed,
+    );
   }
 
   /// Wide polylines become one filled quad per (tessellated) segment.
@@ -439,7 +513,7 @@ class CadDisplayListBuilder {
       final w1 = a.endWidth > 0 ? a.endWidth : p.constantWidth;
       final pts = [
         CadVec3(a.x, a.y, z),
-        ...bulgeSegment(CadVec3(a.x, a.y, z), CadVec3(b.x, b.y, z), a.bulge)
+        ...bulgeSegment(CadVec3(a.x, a.y, z), CadVec3(b.x, b.y, z), a.bulge),
       ];
       for (var k = 0; k + 1 < pts.length; k++) {
         final t0 = k / (pts.length - 1), t1 = (k + 1) / (pts.length - 1);
@@ -511,7 +585,10 @@ class CadDisplayListBuilder {
     }
     final p = mm.map(anchor);
     _layers.add(layer);
-    _out.add(CadTextRun(layer, color,
+    _out.add(
+      CadTextRun(
+        layer,
+        color,
         text: text,
         x: p.x,
         y: p.y,
@@ -522,7 +599,9 @@ class CadDisplayListBuilder {
         anchorX: ax,
         anchorY: ay,
         fitWidth: fit,
-        font: drawing.textStyles[t.style]?.font ?? ''));
+        font: drawing.textStyles[t.style]?.font ?? '',
+      ),
+    );
   }
 
   void _mtext(CadMText t, String layer, int color, CadMatrix m) {
@@ -533,7 +612,10 @@ class CadDisplayListBuilder {
     final dir = m.mapVector(t.xAxis);
     final a = t.attachment - 1;
     _layers.add(layer);
-    _out.add(CadTextRun(layer, color,
+    _out.add(
+      CadTextRun(
+        layer,
+        color,
         text: text,
         x: p.x,
         y: p.y,
@@ -543,10 +625,12 @@ class CadDisplayListBuilder {
         anchorY: const [
           CadTextAnchorY.top,
           CadTextAnchorY.middle,
-          CadTextAnchorY.bottom
+          CadTextAnchorY.bottom,
         ][a ~/ 3],
         wrapWidth: t.width * scale,
-        font: drawing.textStyles[t.style]?.font ?? ''));
+        font: drawing.textStyles[t.style]?.font ?? '',
+      ),
+    );
   }
 
   void _insert(CadInsert ins, String layer, int color, int lw, _Ctx ctx) {
@@ -560,10 +644,14 @@ class CadDisplayListBuilder {
     if (_expanding.contains(key)) return;
     _expanding.add(key);
     final base = CadMatrix.translation(
-        -block.basePoint.x, -block.basePoint.y, -block.basePoint.z);
+      -block.basePoint.x,
+      -block.basePoint.y,
+      -block.basePoint.z,
+    );
     final scale = CadMatrix.scale(ins.scale.x, ins.scale.y, ins.scale.z);
     final ocs = ctx.m * CadMatrix.ocs(ins.normal);
-    final place = ocs *
+    final place =
+        ocs *
         CadMatrix.translation(ins.position.x, ins.position.y, ins.position.z) *
         CadMatrix.rotationZ(ins.rotation);
     final clipped = ins.clip.length >= 3;
@@ -576,7 +664,8 @@ class CadDisplayListBuilder {
     }
     for (var r = 0; r < ins.rows; r++) {
       for (var c = 0; c < ins.columns; c++) {
-        final m = place *
+        final m =
+            place *
             CadMatrix.translation(c * ins.columnSpacing, r * ins.rowSpacing) *
             scale *
             base;
@@ -596,15 +685,18 @@ class CadDisplayListBuilder {
         ..clear()
         ..addAll(savedBehind!);
       if (children.isEmpty) return;
-      _out.add(CadClipGroup(
+      _out.add(
+        CadClipGroup(
           layer,
           Float64List.fromList([
             for (final p in ins.clip) ...[
               ocs.mapX(p.x, p.y, p.z),
-              ocs.mapY(p.x, p.y, p.z)
-            ]
+              ocs.mapY(p.x, p.y, p.z),
+            ],
           ]),
-          children));
+          children,
+        ),
+      );
     }
   }
 }

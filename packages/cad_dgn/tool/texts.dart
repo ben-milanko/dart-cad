@@ -9,15 +9,19 @@ void main(List<String> args) {
   void dump(String space, List<CadEntity> entities) {
     for (final e in entities) {
       if (e is CadText) {
-        print('$space ${e.props.layer} '
-            '${e.position.x.toStringAsFixed(2)},'
-            '${e.position.y.toStringAsFixed(2)} '
-            'h=${e.height.toStringAsFixed(2)} "${e.text}"');
+        print(
+          '$space ${e.props.layer} '
+          '${e.position.x.toStringAsFixed(2)},'
+          '${e.position.y.toStringAsFixed(2)} '
+          'h=${e.height.toStringAsFixed(2)} "${e.text}"',
+        );
       } else if (e is CadInsert) {
-        print('$space INSERT ${e.block} '
-            '${e.position.x.toStringAsFixed(3)},'
-            '${e.position.y.toStringAsFixed(3)} '
-            's=${e.scale.x} r=${e.rotation} clip=${e.clip.length}');
+        print(
+          '$space INSERT ${e.block} '
+          '${e.position.x.toStringAsFixed(3)},'
+          '${e.position.y.toStringAsFixed(3)} '
+          's=${e.scale.x} r=${e.rotation} clip=${e.clip.length}',
+        );
       }
     }
   }

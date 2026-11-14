@@ -6,17 +6,27 @@ import 'package:test/test.dart';
 
 void main() {
   CadDrawing drawing(List<CadEntity> model, {Map<String, CadBlock>? blocks}) =>
-      CadDrawing(modelSpace: model, blocks: blocks, layers: {
-        '0': const CadLayer('0'),
-        'RED': const CadLayer('RED', color: CadIndexColor(1)),
-      });
+      CadDrawing(
+        modelSpace: model,
+        blocks: blocks,
+        layers: {
+          '0': const CadLayer('0'),
+          'RED': const CadLayer('RED', color: CadIndexColor(1)),
+        },
+      );
 
   test('line resolves ByLayer colour and ACI 7 to foreground', () {
     final d = drawing([
-      const CadLine(CadEntityProps(layer: 'RED'),
-          start: CadVec3(0, 0), end: CadVec3(10, 0)),
-      const CadLine(CadEntityProps(),
-          start: CadVec3(0, 0), end: CadVec3(0, 10)),
+      const CadLine(
+        CadEntityProps(layer: 'RED'),
+        start: CadVec3(0, 0),
+        end: CadVec3(10, 0),
+      ),
+      const CadLine(
+        CadEntityProps(),
+        start: CadVec3(0, 0),
+        end: CadVec3(0, 10),
+      ),
     ]);
     final dl = CadDisplayListBuilder(d).buildModel();
     expect(dl.primitives, hasLength(2));
@@ -27,19 +37,29 @@ void main() {
   });
 
   test('insert applies base point, scale, rotation and ByBlock colour', () {
-    final block = CadBlock('B', basePoint: const CadVec3(1, 0), entities: [
-      const CadLine(CadEntityProps(color: CadColor.byBlock),
-          start: CadVec3(1, 0), end: CadVec3(2, 0)),
-    ]);
-    final d = drawing([
-      const CadInsert(CadEntityProps(layer: 'RED', color: CadIndexColor(3)),
+    final block = CadBlock(
+      'B',
+      basePoint: const CadVec3(1, 0),
+      entities: [
+        const CadLine(
+          CadEntityProps(color: CadColor.byBlock),
+          start: CadVec3(1, 0),
+          end: CadVec3(2, 0),
+        ),
+      ],
+    );
+    final d = drawing(
+      [
+        const CadInsert(
+          CadEntityProps(layer: 'RED', color: CadIndexColor(3)),
           block: 'B',
           position: CadVec3(5, 5),
           scale: CadVec3(2, 2, 1),
-          rotation: math.pi / 2),
-    ], blocks: {
-      'B': block
-    });
+          rotation: math.pi / 2,
+        ),
+      ],
+      blocks: {'B': block},
+    );
     final s =
         CadDisplayListBuilder(d).buildModel().primitives.single as CadStroke;
     // (1,0)-(2,0) minus base -> (0,0)-(1,0), x2 -> (0,0)-(2,0),
@@ -54,15 +74,31 @@ void main() {
   });
 
   test('self-referencing blocks do not recurse forever', () {
-    final block = CadBlock('LOOP', entities: [
-      const CadInsert(CadEntityProps(), block: 'LOOP', position: CadVec3.zero),
-      const CadLine(CadEntityProps(), start: CadVec3.zero, end: CadVec3(1, 1)),
-    ]);
-    final d = drawing([
-      const CadInsert(CadEntityProps(), block: 'LOOP', position: CadVec3.zero)
-    ], blocks: {
-      'LOOP': block
-    });
+    final block = CadBlock(
+      'LOOP',
+      entities: [
+        const CadInsert(
+          CadEntityProps(),
+          block: 'LOOP',
+          position: CadVec3.zero,
+        ),
+        const CadLine(
+          CadEntityProps(),
+          start: CadVec3.zero,
+          end: CadVec3(1, 1),
+        ),
+      ],
+    );
+    final d = drawing(
+      [
+        const CadInsert(
+          CadEntityProps(),
+          block: 'LOOP',
+          position: CadVec3.zero,
+        ),
+      ],
+      blocks: {'LOOP': block},
+    );
     expect(CadDisplayListBuilder(d).buildModel().primitives, hasLength(1));
   });
 
@@ -87,21 +123,17 @@ void main() {
   });
 
   test('clamped cubic B-spline passes through its end points', () {
-    const s = CadSpline(CadEntityProps(), degree: 3, knots: [
-      0,
-      0,
-      0,
-      0,
-      1,
-      1,
-      1,
-      1
-    ], controlPoints: [
-      CadVec3(0, 0),
-      CadVec3(1, 2),
-      CadVec3(3, 2),
-      CadVec3(4, 0)
-    ]);
+    const s = CadSpline(
+      CadEntityProps(),
+      degree: 3,
+      knots: [0, 0, 0, 0, 1, 1, 1, 1],
+      controlPoints: [
+        CadVec3(0, 0),
+        CadVec3(1, 2),
+        CadVec3(3, 2),
+        CadVec3(4, 0),
+      ],
+    );
     final pts = splinePoints(s);
     expect(pts.first.x, closeTo(0, 1e-9));
     expect(pts.last.x, closeTo(4, 1e-9));
@@ -124,17 +156,17 @@ void main() {
       const CadVec3(0, 0),
       const CadVec3(10, 0),
       const CadVec3(10, 10),
-      const CadVec3(0, 10)
+      const CadVec3(0, 10),
     ];
     final hole = [
       const CadVec3(4, 4),
       const CadVec3(6, 4),
       const CadVec3(6, 6),
-      const CadVec3(4, 6)
+      const CadVec3(4, 6),
     ];
     // Horizontal lines every 1 unit, continuous.
     const lines = [
-      CadHatchLine(angle: 0, base: CadVec3(0, 0.5), offset: CadVec3(0, 1))
+      CadHatchLine(angle: 0, base: CadVec3(0, 0.5), offset: CadVec3(0, 1)),
     ];
     final segs = hatchSegments([square, hole], lines)!;
     // 10 lines; the two through the hole (y = 4.5, 5.5) split in two.
@@ -153,14 +185,15 @@ void main() {
       const CadVec3(0, 0),
       const CadVec3(10, 0),
       const CadVec3(10, 1),
-      const CadVec3(0, 1)
+      const CadVec3(0, 1),
     ];
     const lines = [
       CadHatchLine(
-          angle: 0,
-          base: CadVec3(0, 0.5),
-          offset: CadVec3(0, 10),
-          dashes: [1, -1])
+        angle: 0,
+        base: CadVec3(0, 0.5),
+        offset: CadVec3(0, 10),
+        dashes: [1, -1],
+      ),
     ];
     final segs = hatchSegments([square], lines)!;
     expect(segs.length ~/ 4, 5);

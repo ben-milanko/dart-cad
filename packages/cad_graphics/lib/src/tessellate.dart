@@ -19,14 +19,23 @@ List<CadVec3> arcPoints(CadVec3 c, double r, double a0, double a1) {
   final n = arcSegments(sweep);
   return [
     for (var i = 0; i <= n; i++)
-      CadVec3(c.x + r * math.cos(a0 + sweep * i / n),
-          c.y + r * math.sin(a0 + sweep * i / n), c.z)
+      CadVec3(
+        c.x + r * math.cos(a0 + sweep * i / n),
+        c.y + r * math.sin(a0 + sweep * i / n),
+        c.z,
+      ),
   ];
 }
 
 /// Points on an ellipse (WCS center/major axis, [normal] gives the plane).
-List<CadVec3> ellipsePoints(CadVec3 c, CadVec3 major, double ratio, double t0,
-    double t1, CadVec3 normal) {
+List<CadVec3> ellipsePoints(
+  CadVec3 c,
+  CadVec3 major,
+  double ratio,
+  double t0,
+  double t1,
+  CadVec3 normal,
+) {
   final minor = normal.normalized().cross(major) * ratio;
   var sweep = t1 - t0;
   while (sweep <= 0) {
@@ -38,7 +47,7 @@ List<CadVec3> ellipsePoints(CadVec3 c, CadVec3 major, double ratio, double t0,
     for (var i = 0; i <= n; i++)
       c +
           major * math.cos(t0 + sweep * i / n) +
-          minor * math.sin(t0 + sweep * i / n)
+          minor * math.sin(t0 + sweep * i / n),
   ];
 }
 
@@ -61,8 +70,11 @@ List<CadVec3> bulgeSegment(CadVec3 p0, CadVec3 p1, double bulge) {
   final n = arcSegments(theta);
   return [
     for (var i = 1; i <= n; i++)
-      CadVec3(cx + radius * math.cos(a0 + theta * i / n),
-          cy + radius * math.sin(a0 + theta * i / n), p0.z)
+      CadVec3(
+        cx + radius * math.cos(a0 + theta * i / n),
+        cy + radius * math.sin(a0 + theta * i / n),
+        p0.z,
+      ),
   ];
 }
 
@@ -88,7 +100,12 @@ List<CadVec3> splinePoints(CadSpline s) {
 }
 
 CadVec3 _deBoor(
-    double t, int p, List<double> knots, List<CadVec3> ctrl, List<double>? w) {
+  double t,
+  int p,
+  List<double> knots,
+  List<CadVec3> ctrl,
+  List<double>? w,
+) {
   final n = ctrl.length;
   // Find span k with knots[k] <= t < knots[k+1], clamped to valid range.
   var k = p;
@@ -142,8 +159,13 @@ List<CadVec3> _catmullRom(List<CadVec3> pts) {
     final p3 = pts[i + 2 < pts.length ? i + 2 : pts.length - 1];
     for (var k = 1; k <= steps; k++) {
       final t = k / steps;
-      out.add(CadVec3(cr(p0.x, p1.x, p2.x, p3.x, t),
-          cr(p0.y, p1.y, p2.y, p3.y, t), p1.z + (p2.z - p1.z) * t));
+      out.add(
+        CadVec3(
+          cr(p0.x, p1.x, p2.x, p3.x, t),
+          cr(p0.y, p1.y, p2.y, p3.y, t),
+          p1.z + (p2.z - p1.z) * t,
+        ),
+      );
     }
   }
   return out;

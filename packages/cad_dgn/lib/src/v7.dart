@@ -174,8 +174,12 @@ class DgnV7Reader {
 
     if (_skipped.isNotEmpty) {
       final list = _skipped.entries.map((e) => '${e.key} x${e.value}');
-      _diag.add(CadDiagnostic(CadDiagnosticLevel.info,
-          'element types not drawn yet: ${list.join(', ')}'));
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.info,
+          'element types not drawn yet: ${list.join(', ')}',
+        ),
+      );
     }
     return CadDrawing(
       format: CadFormat.dgnV7,
@@ -183,7 +187,7 @@ class DgnV7Reader {
       linetypes: {...dgnStandardLinetypes},
       layers: {
         for (final l in levels.toList()..sort())
-          _levelName(l): CadLayer(_levelName(l), color: const CadIndexColor(7))
+          _levelName(l): CadLayer(_levelName(l), color: const CadIndexColor(7)),
       },
       modelSpace: model,
       diagnostics: _diag,
@@ -201,8 +205,12 @@ class DgnV7Reader {
       final words = bytes[p + 2] | (bytes[p + 3] << 8);
       final len = (words + 2) * 2;
       if (p + len > bytes.length) {
-        _diag.add(CadDiagnostic(CadDiagnosticLevel.warning,
-            'element at byte $p runs past the end of the file'));
+        _diag.add(
+          CadDiagnostic(
+            CadDiagnosticLevel.warning,
+            'element at byte $p runs past the end of the file',
+          ),
+        );
         break;
       }
       out.add(_Element(bytes, p, len));
@@ -218,7 +226,8 @@ class DgnV7Reader {
     is3d = e.u8(1214) & 0x40 != 0 || e.u8(0) & 0x40 != 0;
     final uorPerSub = e.s32(1112);
     final subPerMaster = e.s32(1116);
-    final uorPerMaster = (uorPerSub == 0 ? 1 : uorPerSub) *
+    final uorPerMaster =
+        (uorPerSub == 0 ? 1 : uorPerSub) *
         (subPerMaster == 0 ? 1 : subPerMaster);
     _scale = 1 / uorPerMaster;
     _ox = e.vax(1240) / uorPerMaster;
@@ -297,15 +306,20 @@ class DgnV7Reader {
     return out;
   }
 
-  CadPolyline _poly(CadEntityProps p, List<CadVec3> pts,
-      {bool closed = false}) {
+  CadPolyline _poly(
+    CadEntityProps p,
+    List<CadVec3> pts, {
+    bool closed = false,
+  }) {
     if (closed && pts.length > 1 && pts.first == pts.last) {
       pts = pts.sublist(0, pts.length - 1);
     }
-    return CadPolyline(p,
-        vertices: [for (final v in pts) CadPolylineVertex(v.x, v.y, z: v.z)],
-        closed: closed,
-        is3d: true);
+    return CadPolyline(
+      p,
+      vertices: [for (final v in pts) CadPolylineVertex(v.x, v.y, z: v.z)],
+      closed: closed,
+      is3d: true,
+    );
   }
 
   List<CadEntity> _element(_Element e) {
@@ -335,7 +349,7 @@ class DgnV7Reader {
         // The first two and last two points only set end tangents.
         if (pts.length < 6) return pts.length >= 2 ? [_poly(p, pts)] : const [];
         return [
-          CadSpline(p, degree: 3, fitPoints: pts.sublist(2, pts.length - 2))
+          CadSpline(p, degree: 3, fitPoints: pts.sublist(2, pts.length - 2)),
         ];
       case DgnType.ellipse:
         return [_ellipse(e, p)];
@@ -367,12 +381,14 @@ class DgnV7Reader {
     if (fill == null || e.hBit) return [outline];
     final z = pts.first.z;
     return [
-      CadHatch(_props(e, colorOverride: fill),
-          loops: [
-            [for (final v in pts) CadPolylineVertex(v.x, v.y)]
-          ],
-          solid: true,
-          elevation: z),
+      CadHatch(
+        _props(e, colorOverride: fill),
+        loops: [
+          [for (final v in pts) CadPolylineVertex(v.x, v.y)],
+        ],
+        solid: true,
+        elevation: z,
+      ),
       outline,
     ];
   }
@@ -440,8 +456,15 @@ class DgnV7Reader {
 
   /// Shared ellipse/arc geometry: rotation (2D angle or 3D quaternion) at
   /// [rotAt], centre right after it.
-  CadEllipse _conic(_Element e, CadEntityProps p, double primary,
-      double secondary, int rotAt, double t0, double t1) {
+  CadEllipse _conic(
+    _Element e,
+    CadEntityProps p,
+    double primary,
+    double secondary,
+    int rotAt,
+    double t0,
+    double t1,
+  ) {
     CadVec3 axisX, normal;
     int centerAt;
     if (is3d) {
@@ -457,13 +480,15 @@ class DgnV7Reader {
     }
     final center = _dpoint(e, centerAt);
     final ratio = primary == 0 ? 1.0 : secondary / primary;
-    return CadEllipse(p,
-        center: center,
-        majorAxis: axisX * primary,
-        ratio: ratio,
-        startParam: t0,
-        endParam: t1,
-        normal: normal);
+    return CadEllipse(
+      p,
+      center: center,
+      majorAxis: axisX * primary,
+      ratio: ratio,
+      startParam: t0,
+      endParam: t1,
+      normal: normal,
+    );
   }
 
   CadText? _text(_Element e, CadEntityProps p) {
@@ -486,19 +511,24 @@ class DgnV7Reader {
       strAt = 60;
     }
     if (!e.inRange(strAt, n)) n = math.max(0, e.length - strAt);
-    final raw =
-        Uint8List.sublistView(bytes, e.offset + strAt, e.offset + strAt + n);
+    final raw = Uint8List.sublistView(
+      bytes,
+      e.offset + strAt,
+      e.offset + strAt + n,
+    );
     final text = _decodeText(raw);
     if (text.trim().isEmpty) return null;
     // The stored origin is the lower-left corner regardless of
     // justification, so draw left/baseline from it.
-    return CadText(p,
-        text: text,
-        position: origin,
-        height: height,
-        rotation: rotation,
-        widthFactor: height == 0 ? 1 : (width / height).clamp(0.05, 20.0),
-        style: 'font $just');
+    return CadText(
+      p,
+      text: text,
+      position: origin,
+      height: height,
+      rotation: rotation,
+      widthFactor: height == 0 ? 1 : (width / height).clamp(0.05, 20.0),
+      style: 'font $just',
+    );
   }
 
   static String _decodeText(Uint8List raw) {

@@ -18,8 +18,10 @@ export 'src/v7.dart' show DgnFormatException, vaxDouble;
 /// references but that aren't supplied are listed in an info diagnostic.
 ///
 /// Throws [DgnFormatException] if the bytes are not a readable DGN file.
-CadDrawing readDgn(Uint8List bytes,
-    {Map<String, Uint8List> references = const {}}) {
+CadDrawing readDgn(
+  Uint8List bytes, {
+  Map<String, Uint8List> references = const {},
+}) {
   final format = sniffCadFormat(bytes);
   if (format == CadFormat.dgnV8) {
     return DgnV8Reader(bytes, references: references).read();
@@ -31,5 +33,5 @@ CadDrawing readDgn(Uint8List bytes,
 /// caller can fetch them (from the same folder) before [readDgn].
 List<String> dgnReferencedFiles(Uint8List bytes) =>
     sniffCadFormat(bytes) == CadFormat.dgnV8
-        ? DgnV8Reader.referencedFiles(bytes)
-        : const [];
+    ? DgnV8Reader.referencedFiles(bytes)
+    : const [];

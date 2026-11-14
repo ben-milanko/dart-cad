@@ -5,25 +5,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 CadLine _line(String layer, double x0, double y0, double x1, double y1) =>
-    CadLine(CadEntityProps(layer: layer),
-        start: CadVec3(x0, y0), end: CadVec3(x1, y1));
+    CadLine(
+      CadEntityProps(layer: layer),
+      start: CadVec3(x0, y0),
+      end: CadVec3(x1, y1),
+    );
 
 CadDrawing _drawing() => CadDrawing(
-      units: CadUnits.millimeters,
-      modelSpace: [
-        _line('A', 0, 0, 100, 0),
-        _line('A', 100, 0, 100, 50),
-        _line('FAR', 1000, 1000, 2000, 1000),
-      ],
-    );
+  units: CadUnits.millimeters,
+  modelSpace: [
+    _line('A', 0, 0, 100, 0),
+    _line('A', 100, 0, 100, 50),
+    _line('FAR', 1000, 1000, 2000, 1000),
+  ],
+);
 
 Future<CadViewController> _pump(WidgetTester tester, CadDrawing d) async {
   final c = CadViewController(d);
-  await tester.pumpWidget(MaterialApp(
-    home: Center(
-      child: SizedBox(width: 400, height: 300, child: CadView(controller: c)),
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Center(
+        child: SizedBox(width: 400, height: 300, child: CadView(controller: c)),
+      ),
     ),
-  ));
+  );
   return c;
 }
 
@@ -40,8 +45,9 @@ void main() {
     expect(c.center, const Offset(50, 25));
   });
 
-  testWidgets('measuring snaps to vertices and reports the distance',
-      (tester) async {
+  testWidgets('measuring snaps to vertices and reports the distance', (
+    tester,
+  ) async {
     final c = await _pump(tester, _drawing());
     c.setLayerVisible('FAR', false);
     c.zoomExtents();
@@ -97,14 +103,19 @@ void main() {
   });
 
   testWidgets('layer list filters and solos', (tester) async {
-    final d = CadDrawing(modelSpace: [
-      for (var i = 0; i < 12; i++) _line('L$i', i * 1.0, 0, i + 1.0, 1),
-    ]);
+    final d = CadDrawing(
+      modelSpace: [
+        for (var i = 0; i < 12; i++) _line('L$i', i * 1.0, 0, i + 1.0, 1),
+      ],
+    );
     final c = CadViewController(d);
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-          body: SizedBox(width: 300, child: CadLayerList(controller: c))),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(width: 300, child: CadLayerList(controller: c)),
+        ),
+      ),
+    );
     expect(find.textContaining('12/12', findRichText: true), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'L1');
     await tester.pump();

@@ -8,8 +8,11 @@ import 'package:cad_model/cad_model.dart';
 ///
 /// Gives up (returns null) past [maxSegments], so a pathologically dense
 /// pattern falls back to a translucent fill instead of stalling the UI.
-Float64List? hatchSegments(List<List<CadVec3>> rings, List<CadHatchLine> lines,
-    {int maxSegments = 200000}) {
+Float64List? hatchSegments(
+  List<List<CadVec3>> rings,
+  List<CadHatchLine> lines, {
+  int maxSegments = 200000,
+}) {
   final edges = <double>[];
   for (final ring in rings) {
     for (var i = 0; i < ring.length; i++) {
@@ -93,8 +96,15 @@ Float64List? hatchSegments(List<List<CadVec3>> rings, List<CadHatchLine> lines,
   return Float64List.fromList(out);
 }
 
-void _seg(List<double> out, double px, double py, double dx, double dy,
-    double t0, double t1) {
+void _seg(
+  List<double> out,
+  double px,
+  double py,
+  double dx,
+  double dy,
+  double t0,
+  double t1,
+) {
   out
     ..add(px + dx * t0)
     ..add(py + dy * t0)

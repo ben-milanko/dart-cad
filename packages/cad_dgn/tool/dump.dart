@@ -12,10 +12,12 @@ void main(List<String> args) {
     final c = e.props.color.rgb?.toRadixString(16).padLeft(6, '0');
     final s = switch (e) {
       CadLine l => 'LINE ${v(l.start)} ${v(l.end)}',
-      CadPolyline p => 'POLY n=${p.vertices.length} closed=${p.closed} '
-          'first=(${p.vertices.first.x.toStringAsFixed(4)} ${p.vertices.first.y.toStringAsFixed(4)})',
-      CadEllipse el => 'ELLIPSE c=${v(el.center)} major=${v(el.majorAxis)} '
-          'ratio=${el.ratio.toStringAsFixed(4)} t=${el.startParam.toStringAsFixed(3)}..${el.endParam.toStringAsFixed(3)}',
+      CadPolyline p =>
+        'POLY n=${p.vertices.length} closed=${p.closed} '
+            'first=(${p.vertices.first.x.toStringAsFixed(4)} ${p.vertices.first.y.toStringAsFixed(4)})',
+      CadEllipse el =>
+        'ELLIPSE c=${v(el.center)} major=${v(el.majorAxis)} '
+            'ratio=${el.ratio.toStringAsFixed(4)} t=${el.startParam.toStringAsFixed(3)}..${el.endParam.toStringAsFixed(3)}',
       CadText t =>
         'TEXT "${t.text}" ${v(t.position)} h=${t.height.toStringAsFixed(4)} '
             'rot=${t.rotation.toStringAsFixed(3)}',

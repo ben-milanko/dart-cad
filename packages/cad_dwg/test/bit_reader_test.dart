@@ -20,21 +20,26 @@ void main() {
   });
 
   test('BL examples from spec 2.3', () {
-    final r =
-        BitReader(bits('000000000100000001000000000000000010010000111110'));
+    final r = BitReader(
+      bits('000000000100000001000000000000000010010000111110'),
+    );
     expect([for (var i = 0; i < 4; i++) r.readBL()], [257, 0, 15, 0]);
   });
 
   test('MC examples from spec 2.6', () {
     expect(BitReader(bits('10000010 00100100')).readMC(), 4610);
-    expect(BitReader(bits('11101001 10010111 11100110 00110101')).readMC(),
-        112823273);
+    expect(
+      BitReader(bits('11101001 10010111 11100110 00110101')).readMC(),
+      112823273,
+    );
     expect(BitReader(bits('10000101 01001011')).readMC(), -1413);
   });
 
   test('MS example from spec 2.7', () {
-    expect(BitReader(bits('00110001 11110100 10001101 00000000')).readMS(),
-        4650033);
+    expect(
+      BitReader(bits('00110001 11110100 10001101 00000000')).readMS(),
+      4650033,
+    );
   });
 
   test('handle example from spec 2.13', () {
@@ -67,8 +72,10 @@ void main() {
       ..setFloat64(0, 1.5, Endian.little)
       ..setUint32(0, 0x01020304, Endian.little);
     final r = BitReader(bits('01 00000100 00000011 00000010 00000001'));
-    expect(r.readDD(def.getFloat64(0, Endian.little)),
-        expected.getFloat64(0, Endian.little));
+    expect(
+      r.readDD(def.getFloat64(0, Endian.little)),
+      expected.getFloat64(0, Endian.little),
+    );
   });
 
   test('CRC-16 table matches spec entries', () {
