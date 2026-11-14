@@ -6,6 +6,8 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'text_prompt.dart';
+
 /// AutoCAD's Properties palette: common properties of the selection
 /// (layer, colour, linetype, lineweight) and the geometry of a single
 /// object, all editable. With nothing selected it sets the current layer.
@@ -753,34 +755,12 @@ Future<void> editTextDialog(
   } else {
     return;
   }
-  final text = TextEditingController(text: current);
-  final result = await showDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Edit text'),
-      content: SizedBox(
-        width: 420,
-        child: TextField(
-          controller: text,
-          autofocus: true,
-          minLines: 1,
-          maxLines: e is CadMText ? 6 : 1,
-          onSubmitted: (v) => Navigator.pop(context, v),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, text.text),
-          child: const Text('OK'),
-        ),
-      ],
-    ),
+  final result = await promptText(
+    context,
+    title: 'Edit text',
+    initial: current,
+    maxLines: e is CadMText ? 6 : 1,
   );
-  text.dispose();
   if (result == null || result == current) return;
   c.replaceEntity(
     e,

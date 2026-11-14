@@ -15,6 +15,7 @@ import 'command_line.dart';
 import 'info_dialog.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
+import 'text_prompt.dart';
 import 'start_view.dart';
 import 'tool_palette.dart';
 
@@ -1317,30 +1318,11 @@ class _CommandPill extends StatelessWidget {
 
   Future<void> _typeValue(BuildContext context) async {
     final c = controller;
-    final text = TextEditingController();
-    final v = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(c.command?.prompt ?? ''),
-        content: TextField(
-          controller: text,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: 'Value, x,y or @dx,dy'),
-          onSubmitted: (v) => Navigator.pop(context, v),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, text.text),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
+    final v = await promptText(
+      context,
+      title: c.command?.prompt ?? '',
+      hint: 'Value, x,y or @dx,dy',
     );
-    text.dispose();
     if (v != null) c.commandInput(v);
   }
 

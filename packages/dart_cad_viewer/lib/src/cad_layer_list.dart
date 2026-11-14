@@ -30,7 +30,7 @@ class _CadLayerListState extends State<CadLayerList> {
     return ListenableBuilder(
       listenable: Listenable.merge([c, _filter]),
       builder: (context, _) {
-        final all = c.layers;
+        final all = c.listedLayers;
         final q = _filter.text.trim().toLowerCase();
         final layers = q.isEmpty
             ? all
@@ -63,6 +63,13 @@ class _CadLayerListState extends State<CadLayerList> {
                       ),
                     ),
                   ),
+                  if (c.editable)
+                    IconButton(
+                      tooltip: 'New layer',
+                      icon: const Icon(Icons.add, size: 20),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => _newLayer(context, c),
+                    ),
                   TextButton(
                     onPressed: () => c.setAllLayersVisible(true),
                     child: const Text('All'),
@@ -115,6 +122,86 @@ class _CadLayerListState extends State<CadLayerList> {
   }
 }
 
+Future<void> _newLayer(BuildContext context, CadViewController c) =>
+    showDialog<void>(
+      context: context,
+      builder: (context) => _NewLayerDialog(controller: c),
+    );
+
+/// Owns its text controller, so it outlives the closing animation.
+class _NewLayerDialog extends StatefulWidget {
+  const _NewLayerDialog({required this.controller});
+  final CadViewController controller;
+
+  @override
+  State<_NewLayerDialog> createState() => _NewLayerDialogState();
+}
+
+class _NewLayerDialogState extends State<_NewLayerDialog> {
+  late final _text = TextEditingController(text: _nextName(widget.controller))
+    ..selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _nextName(widget.controller).length,
+    );
+  String? _error;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (widget.controller.addLayer(_text.text)) {
+      Navigator.pop(context);
+    } else {
+      setState(
+        () => _error = _text.text.trim().isEmpty
+            ? 'Enter a name'
+            : 'A layer with that name exists',
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('New layer'),
+    content: TextField(
+      controller: _text,
+      autofocus: true,
+      decoration: InputDecoration(labelText: 'Name', errorText: _error),
+      onSubmitted: (_) => _submit(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(onPressed: _submit, child: const Text('Create')),
+    ],
+  );
+}
+
+String _nextName(CadViewController c) {
+  for (var i = 1; ; i++) {
+    final n = 'Layer$i';
+    if (c.drawing.layer(n) == null) return n;
+  }
+}
+
+/// AutoCAD's first colours, for the layer colour menu.
+const _layerColors = <(int, String)>[
+  (1, 'Red'),
+  (2, 'Yellow'),
+  (3, 'Green'),
+  (4, 'Cyan'),
+  (5, 'Blue'),
+  (6, 'Magenta'),
+  (7, 'White'),
+  (8, 'Grey'),
+  (9, 'Light grey'),
+];
+
 class _LayerRow extends StatefulWidget {
   const _LayerRow({required this.controller, required this.name});
   final CadViewController controller;
@@ -134,6 +221,9 @@ class _LayerRowState extends State<_LayerRow> {
     final visible = c.isLayerVisible(name);
     final layer = c.drawing.layer(name);
     final theme = Theme.of(context);
+    final current =
+        c.editable && c.currentLayer.toUpperCase() == name.toUpperCase();
+    final locked = c.isLayerLocked(name);
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -169,6 +259,7 @@ class _LayerRowState extends State<_LayerRow> {
                     name,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: current ? FontWeight.w700 : null,
                       color: visible
                           ? null
                           : theme.colorScheme.onSurface.withValues(alpha: 0.5),
@@ -176,6 +267,27 @@ class _LayerRowState extends State<_LayerRow> {
                   ),
                 ),
               ),
+              if (current)
+                Tooltip(
+                  message: 'Current layer: new objects go here',
+                  child: Icon(
+                    Icons.check_circle,
+                    size: 16,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              if (locked)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Tooltip(
+                    message: 'Locked: can\'t be selected',
+                    child: Icon(
+                      Icons.lock_outline,
+                      size: 16,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
               Opacity(
                 opacity: _hover ? 1 : 0,
                 child: IconButton(
@@ -185,6 +297,65 @@ class _LayerRowState extends State<_LayerRow> {
                   onPressed: () => c.soloLayer(name),
                 ),
               ),
+              if (c.editable)
+                MenuAnchor(
+                  menuChildren: [
+                    MenuItemButton(
+                      leadingIcon: const Icon(
+                        Icons.check_circle_outline,
+                        size: 18,
+                      ),
+                      onPressed: current ? null : () => c.currentLayer = name,
+                      child: const Text('Make current'),
+                    ),
+                    MenuItemButton(
+                      leadingIcon: Icon(
+                        locked ? Icons.lock_open : Icons.lock_outline,
+                        size: 18,
+                      ),
+                      onPressed: () => c.setLayerLocked(name, !locked),
+                      child: Text(locked ? 'Unlock' : 'Lock'),
+                    ),
+                    SubmenuButton(
+                      leadingIcon: const Icon(Icons.palette_outlined, size: 18),
+                      menuChildren: [
+                        for (final (aci, label) in _layerColors)
+                          MenuItemButton(
+                            leadingIcon: Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: Color(
+                                  0xFF000000 | CadIndexColor(aci).rgb,
+                                ),
+                                border: Border.all(
+                                  color: theme.colorScheme.outline,
+                                ),
+                              ),
+                            ),
+                            onPressed: () =>
+                                c.setLayerColor(name, CadIndexColor(aci)),
+                            child: Text(label),
+                          ),
+                      ],
+                      child: const Text('Colour'),
+                    ),
+                    MenuItemButton(
+                      leadingIcon: const Icon(
+                        Icons.center_focus_strong,
+                        size: 18,
+                      ),
+                      onPressed: () => c.soloLayer(name),
+                      child: const Text('Show only this layer'),
+                    ),
+                  ],
+                  builder: (context, menu, _) => IconButton(
+                    tooltip: 'Layer options',
+                    icon: const Icon(Icons.more_vert, size: 18),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+                  ),
+                ),
             ],
           ),
         ),

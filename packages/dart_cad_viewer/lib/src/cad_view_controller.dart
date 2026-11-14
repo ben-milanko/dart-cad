@@ -161,6 +161,60 @@ class CadViewController extends ChangeNotifier {
   List<String> get layers =>
       (_displayList.layers.toList()..sort((a, b) => a.compareTo(b)));
 
+  /// Layers to list: those the space uses, plus (when editing) every
+  /// layer the drawing defines, sorted by name.
+  List<String> get listedLayers {
+    if (!editable) return layers;
+    final names = <String>{..._displayList.layers};
+    for (final l in drawing.layers.values) {
+      if (!names.any((n) => n.toUpperCase() == l.name.toUpperCase())) {
+        names.add(l.name);
+      }
+    }
+    return names.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  }
+
+  /// Locked layers draw and snap but can't be selected.
+  bool isLayerLocked(String layer) => drawing.layer(layer)?.locked ?? false;
+
+  bool _selectable(String layer) =>
+      isLayerVisible(layer) && !isLayerLocked(layer);
+
+  CadLayer _layerDef(String name) => drawing.layer(name) ?? CadLayer(name);
+
+  CadLayer _copyLayer(CadLayer l, {CadColor? color, bool? locked}) => CadLayer(
+    l.name,
+    color: color ?? l.color,
+    linetype: l.linetype,
+    lineweight: l.lineweight,
+    on: l.on,
+    frozen: l.frozen,
+    locked: locked ?? l.locked,
+    plottable: l.plottable,
+  );
+
+  void setLayerColor(String name, CadColor color) => session.putLayer(
+    _copyLayer(_layerDef(name), color: color),
+    label: 'Layer colour',
+  );
+
+  void setLayerLocked(String name, bool locked) => session.putLayer(
+    _copyLayer(_layerDef(name), locked: locked),
+    label: locked ? 'Lock layer' : 'Unlock layer',
+  );
+
+  /// Adds a layer (white, continuous) and makes it current. Returns false
+  /// when the name is empty or taken.
+  bool addLayer(String name) {
+    final n = name.trim();
+    if (n.isEmpty || drawing.layer(n) != null) return false;
+    session.putLayer(CadLayer(n), label: 'New layer');
+    _layerVisible[n] = true;
+    currentLayer = n;
+    return true;
+  }
+
   bool isLayerVisible(String layer) =>
       _layerVisible[layer] ?? drawing.layer(layer)?.visible ?? true;
 
@@ -616,7 +670,7 @@ class CadViewController extends ChangeNotifier {
           world.dx,
           world.dy,
           pickRadius / _scale,
-          include: isLayerVisible,
+          include: _selectable,
         );
 
   List<CadEntity> _selection = [];
@@ -659,7 +713,7 @@ class CadViewController extends ChangeNotifier {
   void selectAll() => select([
     for (final e in entities)
       if (_pick.boundsOf(e) != null &&
-          _pick.primitivesOf(e).any((p) => isLayerVisible(p.layer)))
+          _pick.primitivesOf(e).any((p) => _selectable(p.layer)))
         e,
   ]);
 
@@ -685,7 +739,7 @@ class CadViewController extends ChangeNotifier {
       b.dx,
       b.dy,
       crossing: to.dx < from.dx,
-      include: isLayerVisible,
+      include: _selectable,
     );
     remove ? deselect(hits) : select(hits, add: true);
   }
