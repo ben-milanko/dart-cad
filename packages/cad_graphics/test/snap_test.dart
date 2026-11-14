@@ -86,15 +86,15 @@ void main() {
 
   group('text bounds', () {
     CadTextRun run(CadTextAnchorX ax, {double rotation = 0}) => CadTextRun(
-          '0',
-          0,
-          text: 'ABCDEFGHIJ',
-          x: 100,
-          y: 0,
-          height: 1,
-          anchorX: ax,
-          rotation: rotation,
-        );
+      '0',
+      0,
+      text: 'ABCDEFGHIJ',
+      x: 100,
+      y: 0,
+      height: 1,
+      anchorX: ax,
+      rotation: rotation,
+    );
 
     test('extend from the insertion point on the anchored side', () {
       final l = run(CadTextAnchorX.left).bounds;

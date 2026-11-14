@@ -6,8 +6,9 @@ import 'dart:typed_data';
 void main(List<String> args) {
   final b = File(args[0]).readAsBytesSync();
   // A second argument `@text` prints only the elements containing text.
-  final find =
-      args.length > 1 && args[1].startsWith('@') ? args[1].substring(1) : null;
+  final find = args.length > 1 && args[1].startsWith('@')
+      ? args[1].substring(1)
+      : null;
   final hits = <int>[];
   if (find != null) {
     final s = String.fromCharCodes(b);
@@ -31,27 +32,34 @@ void main(List<String> args) {
       n++;
       final attr = d.getUint32(p + 8, Endian.little);
       print(
-          '@${p.toRadixString(16)} type=$type flags=${(w >> 8).toRadixString(16)} len=$len attr=${attr * 2 + 4} '
-          'level=${d.getUint32(p + 12, Endian.little)} id=${d.getUint32(p + 16, Endian.little)} '
-          'gg=${d.getUint32(p + 32, Endian.little)} x24=${d.getUint32(p + 36, Endian.little).toRadixString(16)} '
-          'props=${d.getUint16(p + 40, Endian.little).toRadixString(16)} '
-          'sym=${d.getInt32(p + 44, Endian.little)}/${d.getInt32(p + 48, Endian.little)}/${d.getInt32(p + 52, Endian.little)}');
-      for (var i =
-              (type >= 90 || type == 66 || type == 5 || type == 9 ? 32 : 56);
-          i < len;
-          i += 16) {
+        '@${p.toRadixString(16)} type=$type flags=${(w >> 8).toRadixString(16)} len=$len attr=${attr * 2 + 4} '
+        'level=${d.getUint32(p + 12, Endian.little)} id=${d.getUint32(p + 16, Endian.little)} '
+        'gg=${d.getUint32(p + 32, Endian.little)} x24=${d.getUint32(p + 36, Endian.little).toRadixString(16)} '
+        'props=${d.getUint16(p + 40, Endian.little).toRadixString(16)} '
+        'sym=${d.getInt32(p + 44, Endian.little)}/${d.getInt32(p + 48, Endian.little)}/${d.getInt32(p + 52, Endian.little)}',
+      );
+      for (
+        var i = (type >= 90 || type == 66 || type == 5 || type == 9 ? 32 : 56);
+        i < len;
+        i += 16
+      ) {
         final row = b.sublist(
-            p + i, (p + i + 16).clamp(0, (p + len).clamp(0, b.length)));
-        final hex =
-            row.map((x) => x.toRadixString(16).padLeft(2, '0')).join(' ');
+          p + i,
+          (p + i + 16).clamp(0, (p + len).clamp(0, b.length)),
+        );
+        final hex = row
+            .map((x) => x.toRadixString(16).padLeft(2, '0'))
+            .join(' ');
         final dbl = <String>[];
         for (var j = 0; j + 8 <= row.length; j += 8) {
           final v = d.getFloat64(p + i + j, Endian.little);
           dbl.add(
-              v.abs() > 1e-6 && v.abs() < 1e12 ? v.toStringAsFixed(4) : '.');
+            v.abs() > 1e-6 && v.abs() < 1e12 ? v.toStringAsFixed(4) : '.',
+          );
         }
         print(
-            '  ${i.toRadixString(16).padLeft(3)}: ${hex.padRight(48)} ${dbl.join('  ')}  ${String.fromCharCodes(row.map((c) => c >= 32 && c < 127 ? c : 46))}');
+          '  ${i.toRadixString(16).padLeft(3)}: ${hex.padRight(48)} ${dbl.join('  ')}  ${String.fromCharCodes(row.map((c) => c >= 32 && c < 127 ? c : 46))}',
+        );
       }
     }
     p += len;

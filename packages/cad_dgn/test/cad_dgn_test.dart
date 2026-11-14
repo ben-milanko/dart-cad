@@ -11,26 +11,46 @@ void main() {
   test('VAX D-float decoding', () {
     // 1.0: exponent 129, zero fraction; stored word-swapped.
     expect(
-        vaxDouble(Uint8List.fromList([0x80, 0x40, 0, 0, 0, 0, 0, 0]), 0), 1.0);
+      vaxDouble(Uint8List.fromList([0x80, 0x40, 0, 0, 0, 0, 0, 0]), 0),
+      1.0,
+    );
     // -2.0: sign set, exponent 130.
     expect(
-        vaxDouble(Uint8List.fromList([0x00, 0xC1, 0, 0, 0, 0, 0, 0]), 0), -2.0);
+      vaxDouble(Uint8List.fromList([0x00, 0xC1, 0, 0, 0, 0, 0, 0]), 0),
+      -2.0,
+    );
     // 0.75 = 1.5 * 2^-1: exponent 128, top fraction bit set.
     expect(
-        vaxDouble(Uint8List.fromList([0x40, 0x40, 0, 0, 0, 0, 0, 0]), 0), 0.75);
+      vaxDouble(Uint8List.fromList([0x40, 0x40, 0, 0, 0, 0, 0, 0]), 0),
+      0.75,
+    );
     expect(vaxDouble(Uint8List(8), 0), 0.0);
   });
 
   test('a truncated V8 file is a format error', () {
     expect(
-        () => readDgn(Uint8List.fromList(
-            [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 0, 0])),
-        throwsA(isA<DgnFormatException>()));
+      () => readDgn(
+        Uint8List.fromList([
+          0xD0,
+          0xCF,
+          0x11,
+          0xE0,
+          0xA1,
+          0xB1,
+          0x1A,
+          0xE1,
+          0,
+          0,
+        ]),
+      ),
+      throwsA(isA<DgnFormatException>()),
+    );
   });
 
   const dir = '../../corpus/dgn';
-  final skip =
-      File('$dir/smalltest.dgn').existsSync() ? null : 'corpus not present';
+  final skip = File('$dir/smalltest.dgn').existsSync()
+      ? null
+      : 'corpus not present';
 
   // Values cross-checked against GDAL's ogrinfo on the same file.
   test('smalltest.dgn matches GDAL', skip: skip, () {
@@ -104,10 +124,11 @@ void main() {
 
     // First arc: "LINESTRING (0.9848 1.3473, ...", 10 to 190 degrees on
     // an ellipse about (0 1) with radii 1 (x) and 2 (y).
-    final arc = m
-        .whereType<CadEllipse>()
-        .firstWhere((a) => (a.endParam - a.startParam - math.pi).abs() < 1e-9);
-    final start = arc.center +
+    final arc = m.whereType<CadEllipse>().firstWhere(
+      (a) => (a.endParam - a.startParam - math.pi).abs() < 1e-9,
+    );
+    final start =
+        arc.center +
         arc.majorAxis * math.cos(arc.startParam) +
         arc.normal.cross(arc.majorAxis) * arc.ratio * math.sin(arc.startParam);
     expect(start.x, closeTo(0.984807753012208, 1e-9));
@@ -128,54 +149,66 @@ void main() {
   );
 
   final v8 = sample('clipped_sheet');
-  test('a V8 sheet shows its design model through a clipped reference',
-      skip: v8.existsSync() ? null : 'V8 samples not present', () {
-    final d = readDgn(v8.readAsBytesSync());
-    expect(d.version, 'V8');
-    // The design model ("Default", mm) holds the drawing index...
-    final texts = d.modelSpace.whereType<CadText>().map((t) => t.text);
-    expect(texts.where((s) => s.isNotEmpty), isNotEmpty);
-    // ...and the A3 sheet (0.1 mm storage units) attaches it at 1:1,
-    // clipped to the frame, next to its own title block tags.
-    final sheet = d.blocks[d.layouts.single.block]!.entities;
-    final ref = sheet
-        .whereType<CadInsert>()
-        .firstWhere((i) => i.block == '*Model_Default');
-    expect(ref.scale.x, closeTo(1, 1e-9));
-    expect(ref.clip, hasLength(5));
-    final xs = ref.clip.map((p) => p.x);
-    expect(xs.reduce(math.max), greaterThan(xs.reduce(math.min)));
-    final tags = sheet.whereType<CadText>().map((t) => t.text);
-    expect(tags.where((s) => s.isNotEmpty), isNotEmpty);
-    // Template placeholders are invisible.
-    expect(tags, isNot(contains('<COMPANY NAME>')));
-    expect(d.layers.values.any((l) => !l.on), isTrue);
-    expect(d.layers.values.any((l) => l.on), isTrue);
-  });
+  test(
+    'a V8 sheet shows its design model through a clipped reference',
+    skip: v8.existsSync() ? null : 'V8 samples not present',
+    () {
+      final d = readDgn(v8.readAsBytesSync());
+      expect(d.version, 'V8');
+      // The design model ("Default", mm) holds the drawing index...
+      final texts = d.modelSpace.whereType<CadText>().map((t) => t.text);
+      expect(texts.where((s) => s.isNotEmpty), isNotEmpty);
+      // ...and the A3 sheet (0.1 mm storage units) attaches it at 1:1,
+      // clipped to the frame, next to its own title block tags.
+      final sheet = d.blocks[d.layouts.single.block]!.entities;
+      final ref = sheet.whereType<CadInsert>().firstWhere(
+        (i) => i.block == '*Model_Default',
+      );
+      expect(ref.scale.x, closeTo(1, 1e-9));
+      expect(ref.clip, hasLength(5));
+      final xs = ref.clip.map((p) => p.x);
+      expect(xs.reduce(math.max), greaterThan(xs.reduce(math.min)));
+      final tags = sheet.whereType<CadText>().map((t) => t.text);
+      expect(tags.where((s) => s.isNotEmpty), isNotEmpty);
+      // Template placeholders are invisible.
+      expect(tags, isNot(contains('<COMPANY NAME>')));
+      expect(d.layers.values.any((l) => !l.on), isTrue);
+      expect(d.layers.values.any((l) => l.on), isTrue);
+    },
+  );
 
   final v8Dir = Directory('$dir/v8');
-  test('every V8 sample reads without warnings and shows its references',
-      skip: v8Dir.existsSync() ? null : 'V8 samples not present', () {
-    final files = v8Dir
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path.toLowerCase().endsWith('.dgn'))
-        .toList();
-    expect(files, isNotEmpty);
-    for (final f in files) {
-      final d = readDgn(f.readAsBytesSync());
-      final name = f.uri.pathSegments.last;
-      expect(d.diagnostics.where((m) => m.level != CadDiagnosticLevel.info),
+  test(
+    'every V8 sample reads without warnings and shows its references',
+    skip: v8Dir.existsSync() ? null : 'V8 samples not present',
+    () {
+      final files = v8Dir
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.toLowerCase().endsWith('.dgn'))
+          .toList();
+      expect(files, isNotEmpty);
+      for (final f in files) {
+        final d = readDgn(f.readAsBytesSync());
+        final name = f.uri.pathSegments.last;
+        expect(
+          d.diagnostics.where((m) => m.level != CadDiagnosticLevel.info),
           isEmpty,
-          reason: name);
-      for (final l in d.layouts) {
-        for (final ins in d.blocks[l.block]!.entities.whereType<CadInsert>()) {
-          expect(d.blocks[ins.block]?.entities, isNotEmpty,
-              reason: '$name ${l.name} -> ${ins.block}');
+          reason: name,
+        );
+        for (final l in d.layouts) {
+          for (final ins
+              in d.blocks[l.block]!.entities.whereType<CadInsert>()) {
+            expect(
+              d.blocks[ins.block]?.entities,
+              isNotEmpty,
+              reason: '$name ${l.name} -> ${ins.block}',
+            );
+          }
         }
       }
-    }
-  });
+    },
+  );
 
   test('DGN weights map to the plotted widths', () {
     // (w + 1) * 0.24 pt, as in the samples' PDF plots.
@@ -187,38 +220,49 @@ void main() {
 
   final withRef = sample('external_reference');
   final standIn = sample('reference_model');
-  test('references to other files resolve when supplied',
-      skip: withRef.existsSync() && standIn.existsSync()
-          ? null
-          : 'V8 samples not present', () {
-    final bytes = withRef.readAsBytesSync();
-    final name = dgnReferencedFiles(bytes).single;
-    expect(name.toLowerCase(), endsWith('.dgn'));
-    final alone = readDgn(bytes);
-    expect(alone.diagnostics.map((d) => d.message),
-        contains(contains(name)));
-    // Any V8 file stands in for the missing one; names match
-    // case-insensitively.
-    final d = readDgn(bytes,
-        references: {name.toUpperCase(): standIn.readAsBytesSync()});
-    final ins = d.modelSpace.whereType<CadInsert>().single;
-    expect(ins.block, '*Ref[$name]*Model_Default');
-    expect(d.blocks[ins.block]!.entities, isNotEmpty);
-    expect(d.diagnostics.map((m) => m.message),
-        isNot(contains(contains('not supplied'))));
-  });
+  test(
+    'references to other files resolve when supplied',
+    skip: withRef.existsSync() && standIn.existsSync()
+        ? null
+        : 'V8 samples not present',
+    () {
+      final bytes = withRef.readAsBytesSync();
+      final name = dgnReferencedFiles(bytes).single;
+      expect(name.toLowerCase(), endsWith('.dgn'));
+      final alone = readDgn(bytes);
+      expect(alone.diagnostics.map((d) => d.message), contains(contains(name)));
+      // Any V8 file stands in for the missing one; names match
+      // case-insensitively.
+      final d = readDgn(
+        bytes,
+        references: {name.toUpperCase(): standIn.readAsBytesSync()},
+      );
+      final ins = d.modelSpace.whereType<CadInsert>().single;
+      expect(ins.block, '*Ref[$name]*Model_Default');
+      expect(d.blocks[ins.block]!.entities, isNotEmpty);
+      expect(
+        d.diagnostics.map((m) => m.message),
+        isNot(contains(contains('not supplied'))),
+      );
+    },
+  );
 
   final withDims = sample('wire_notes');
-  test('wire-note dimensions draw arrowheads',
-      skip: withDims.existsSync() ? null : 'V8 samples not present', () {
-    final d = readDgn(withDims.readAsBytesSync());
-    // Seven note terminators, each a filled triangle.
-    final arrows = d.modelSpace
-        .whereType<CadHatch>()
-        .where((h) => h.loops.single.length == 3)
-        .toList();
-    expect(arrows.length, greaterThanOrEqualTo(7));
-    expect(
-        d.diagnostics.map((m) => m.message).join(), isNot(contains('type 33')));
-  });
+  test(
+    'wire-note dimensions draw arrowheads',
+    skip: withDims.existsSync() ? null : 'V8 samples not present',
+    () {
+      final d = readDgn(withDims.readAsBytesSync());
+      // Seven note terminators, each a filled triangle.
+      final arrows = d.modelSpace
+          .whereType<CadHatch>()
+          .where((h) => h.loops.single.length == 3)
+          .toList();
+      expect(arrows.length, greaterThanOrEqualTo(7));
+      expect(
+        d.diagnostics.map((m) => m.message).join(),
+        isNot(contains('type 33')),
+      );
+    },
+  );
 }

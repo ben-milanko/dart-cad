@@ -141,8 +141,15 @@ CadColor colorFrom(int index, int? packed) {
 /// One object opened for decoding: readers positioned at its data, handle
 /// and string streams.
 class DwgObject {
-  DwgObject._(this.handle, this.type, this.typeName, this.data, this.handles,
-      this._strings, this.version);
+  DwgObject._(
+    this.handle,
+    this.type,
+    this.typeName,
+    this.data,
+    this.handles,
+    this._strings,
+    this.version,
+  );
 
   final int handle;
   final int type;
@@ -256,10 +263,10 @@ class DwgObjectReader {
   }
 
   static int _readObjectType(BitReader r) => switch (r.readBB()) {
-        0 => r.readRC(),
-        1 => r.readRC() + 0x1F0,
-        _ => r.readRC() | (r.readRC() << 8),
-      };
+    0 => r.readRC(),
+    1 => r.readRC() + 0x1F0,
+    _ => r.readRC() | (r.readRC() << 8),
+  };
 
   /// Opens the object at [handle] and consumes the common header up to its
   /// type-specific data. For entities this includes the common entity data
@@ -309,8 +316,14 @@ class DwgObjectReader {
 
     final hr = BitReader(bytes, bitPosition: endBit, bitLimit: limit);
     final obj = DwgObject._(
-        ownHandle, canonicalType(type), typeName(type), r, hr, strings, version)
-      .._isEntity = entity;
+      ownHandle,
+      canonicalType(type),
+      typeName(type),
+      r,
+      hr,
+      strings,
+      version,
+    ).._isEntity = entity;
     r.bitLimit = endBit;
     if (!entity) {
       final numReactors = r.readBL();

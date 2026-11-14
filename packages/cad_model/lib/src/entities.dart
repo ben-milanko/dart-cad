@@ -19,8 +19,8 @@ class CadLinetypeRef {
   String toString() => isByLayer
       ? 'ByLayer'
       : isByBlock
-          ? 'ByBlock'
-          : name!;
+      ? 'ByBlock'
+      : name!;
 }
 
 /// Lineweight in hundredths of a millimetre, or one of the logical values.
@@ -75,10 +75,12 @@ class CadPoint extends CadEntity {
 }
 
 class CadCircle extends CadEntity {
-  const CadCircle(super.props,
-      {required this.center,
-      required this.radius,
-      this.normal = CadVec3.unitZ});
+  const CadCircle(
+    super.props, {
+    required this.center,
+    required this.radius,
+    this.normal = CadVec3.unitZ,
+  });
 
   /// OCS.
   final CadVec3 center;
@@ -87,12 +89,14 @@ class CadCircle extends CadEntity {
 }
 
 class CadArc extends CadEntity {
-  const CadArc(super.props,
-      {required this.center,
-      required this.radius,
-      required this.startAngle,
-      required this.endAngle,
-      this.normal = CadVec3.unitZ});
+  const CadArc(
+    super.props, {
+    required this.center,
+    required this.radius,
+    required this.startAngle,
+    required this.endAngle,
+    this.normal = CadVec3.unitZ,
+  });
 
   /// OCS.
   final CadVec3 center;
@@ -104,13 +108,15 @@ class CadArc extends CadEntity {
 }
 
 class CadEllipse extends CadEntity {
-  const CadEllipse(super.props,
-      {required this.center,
-      required this.majorAxis,
-      required this.ratio,
-      this.startParam = 0,
-      this.endParam = 6.283185307179586,
-      this.normal = CadVec3.unitZ});
+  const CadEllipse(
+    super.props, {
+    required this.center,
+    required this.majorAxis,
+    required this.ratio,
+    this.startParam = 0,
+    this.endParam = 6.283185307179586,
+    this.normal = CadVec3.unitZ,
+  });
 
   /// WCS (unlike circles and arcs).
   final CadVec3 center;
@@ -127,8 +133,14 @@ class CadEllipse extends CadEntity {
 }
 
 class CadPolylineVertex {
-  const CadPolylineVertex(this.x, this.y,
-      {this.z = 0, this.bulge = 0, this.startWidth = 0, this.endWidth = 0});
+  const CadPolylineVertex(
+    this.x,
+    this.y, {
+    this.z = 0,
+    this.bulge = 0,
+    this.startWidth = 0,
+    this.endWidth = 0,
+  });
 
   final double x, y, z;
 
@@ -139,13 +151,15 @@ class CadPolylineVertex {
 
 /// A 2D (lightweight or old-style) or 3D polyline.
 class CadPolyline extends CadEntity {
-  const CadPolyline(super.props,
-      {required this.vertices,
-      this.closed = false,
-      this.is3d = false,
-      this.elevation = 0,
-      this.constantWidth = 0,
-      this.normal = CadVec3.unitZ});
+  const CadPolyline(
+    super.props, {
+    required this.vertices,
+    this.closed = false,
+    this.is3d = false,
+    this.elevation = 0,
+    this.constantWidth = 0,
+    this.normal = CadVec3.unitZ,
+  });
 
   final List<CadPolylineVertex> vertices;
   final bool closed;
@@ -161,8 +175,11 @@ class CadPolyline extends CadEntity {
 /// A filled triangle or quadrilateral (DWG SOLID/TRACE, DGN filled shape).
 /// Corners are in DWG order (1, 2, 4, 3 is the drawing order).
 class CadSolid extends CadEntity {
-  const CadSolid(super.props,
-      {required this.corners, this.normal = CadVec3.unitZ});
+  const CadSolid(
+    super.props, {
+    required this.corners,
+    this.normal = CadVec3.unitZ,
+  });
 
   /// OCS, exactly four (the fourth may equal the third).
   final List<CadVec3> corners;
@@ -181,13 +198,15 @@ class CadFace extends CadEntity {
 }
 
 class CadSpline extends CadEntity {
-  const CadSpline(super.props,
-      {required this.degree,
-      this.knots = const [],
-      this.controlPoints = const [],
-      this.weights = const [],
-      this.fitPoints = const [],
-      this.closed = false});
+  const CadSpline(
+    super.props, {
+    required this.degree,
+    this.knots = const [],
+    this.controlPoints = const [],
+    this.weights = const [],
+    this.fitPoints = const [],
+    this.closed = false,
+  });
 
   final int degree;
   final List<double> knots;
@@ -206,18 +225,20 @@ enum CadTextHAlign { left, center, right, aligned, middle, fit }
 enum CadTextVAlign { baseline, bottom, middle, top }
 
 class CadText extends CadEntity {
-  const CadText(super.props,
-      {required this.text,
-      required this.position,
-      required this.height,
-      this.alignPoint,
-      this.rotation = 0,
-      this.widthFactor = 1,
-      this.oblique = 0,
-      this.hAlign = CadTextHAlign.left,
-      this.vAlign = CadTextVAlign.baseline,
-      this.style = 'Standard',
-      this.normal = CadVec3.unitZ});
+  const CadText(
+    super.props, {
+    required this.text,
+    required this.position,
+    required this.height,
+    this.alignPoint,
+    this.rotation = 0,
+    this.widthFactor = 1,
+    this.oblique = 0,
+    this.hAlign = CadTextHAlign.left,
+    this.vAlign = CadTextVAlign.baseline,
+    this.style = 'Standard',
+    this.normal = CadVec3.unitZ,
+  });
 
   final String text;
 
@@ -239,15 +260,17 @@ class CadText extends CadEntity {
 }
 
 class CadMText extends CadEntity {
-  const CadMText(super.props,
-      {required this.text,
-      required this.position,
-      required this.height,
-      this.xAxis = const CadVec3(1, 0, 0),
-      this.width = 0,
-      this.attachment = 1,
-      this.style = 'Standard',
-      this.normal = CadVec3.unitZ});
+  const CadMText(
+    super.props, {
+    required this.text,
+    required this.position,
+    required this.height,
+    this.xAxis = const CadVec3(1, 0, 0),
+    this.width = 0,
+    this.attachment = 1,
+    this.style = 'Standard',
+    this.normal = CadVec3.unitZ,
+  });
 
   /// Raw MTEXT string including inline formatting codes (`\P`, `{\f...;}`).
   final String text;
@@ -271,18 +294,20 @@ class CadMText extends CadEntity {
 /// A block reference. DWG dimensions also become inserts of their
 /// anonymous `*D` blocks, since that block is what AutoCAD displays.
 class CadInsert extends CadEntity {
-  const CadInsert(super.props,
-      {required this.block,
-      required this.position,
-      this.scale = const CadVec3(1, 1, 1),
-      this.rotation = 0,
-      this.columns = 1,
-      this.rows = 1,
-      this.columnSpacing = 0,
-      this.rowSpacing = 0,
-      this.attributes = const [],
-      this.normal = CadVec3.unitZ,
-      this.clip = const []});
+  const CadInsert(
+    super.props, {
+    required this.block,
+    required this.position,
+    this.scale = const CadVec3(1, 1, 1),
+    this.rotation = 0,
+    this.columns = 1,
+    this.rows = 1,
+    this.columnSpacing = 0,
+    this.rowSpacing = 0,
+    this.attributes = const [],
+    this.normal = CadVec3.unitZ,
+    this.clip = const [],
+  });
 
   /// Block name, looked up in [CadDrawing.blocks].
   final String block;
@@ -307,17 +332,19 @@ class CadInsert extends CadEntity {
 
 /// A paper-space window onto model space.
 class CadViewport extends CadEntity {
-  const CadViewport(super.props,
-      {required this.center,
-      required this.width,
-      required this.height,
-      required this.viewCenter,
-      required this.viewHeight,
-      this.viewTarget = CadVec3.zero,
-      this.viewDirection = CadVec3.unitZ,
-      this.twist = 0,
-      this.frozenLayers = const [],
-      this.on = true});
+  const CadViewport(
+    super.props, {
+    required this.center,
+    required this.width,
+    required this.height,
+    required this.viewCenter,
+    required this.viewHeight,
+    this.viewTarget = CadVec3.zero,
+    this.viewDirection = CadVec3.unitZ,
+    this.twist = 0,
+    this.frozenLayers = const [],
+    this.on = true,
+  });
 
   /// Paper-space centre and size of the window.
   final CadVec3 center;
@@ -346,11 +373,12 @@ class CadViewport extends CadEntity {
 /// One family of parallel hatch lines (DXF groups 53/43/44/45/46/49),
 /// already scaled and rotated by the hatch's pattern scale and angle.
 class CadHatchLine {
-  const CadHatchLine(
-      {required this.angle,
-      required this.base,
-      required this.offset,
-      this.dashes = const []});
+  const CadHatchLine({
+    required this.angle,
+    required this.base,
+    required this.offset,
+    this.dashes = const [],
+  });
 
   /// Line direction, radians.
   final double angle;
@@ -369,13 +397,15 @@ class CadHatchLine {
 /// A hatch or fill region. Boundary loops are OCS polylines; curved edges
 /// are already tessellated or carry bulges.
 class CadHatch extends CadEntity {
-  const CadHatch(super.props,
-      {required this.loops,
-      this.solid = false,
-      this.pattern = '',
-      this.patternLines = const [],
-      this.elevation = 0,
-      this.normal = CadVec3.unitZ});
+  const CadHatch(
+    super.props, {
+    required this.loops,
+    this.solid = false,
+    this.pattern = '',
+    this.patternLines = const [],
+    this.elevation = 0,
+    this.normal = CadVec3.unitZ,
+  });
 
   final List<List<CadPolylineVertex>> loops;
   final bool solid;

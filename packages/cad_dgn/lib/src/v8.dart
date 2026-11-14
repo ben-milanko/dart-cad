@@ -183,8 +183,13 @@ class _Level {
 }
 
 class _Model {
-  _Model(this.index, this.name, this.uorPerMaster, this.isSheet,
-      [this.masterPerMm = 1]);
+  _Model(
+    this.index,
+    this.name,
+    this.uorPerMaster,
+    this.isSheet, [
+    this.masterPerMm = 1,
+  ]);
   final int index;
   final String name;
   final double uorPerMaster;
@@ -205,13 +210,14 @@ class _Model {
 
 /// Reads a MicroStation V8 design file.
 class DgnV8Reader {
-  DgnV8Reader(this.bytes,
-      {Map<String, Uint8List> references = const {},
-      this._depth = 0,
-      this._visiting = const {}})
-      : _references = {
-          for (final e in references.entries) _fileKey(e.key): e.value
-        };
+  DgnV8Reader(
+    this.bytes, {
+    Map<String, Uint8List> references = const {},
+    this._depth = 0,
+    this._visiting = const {},
+  }) : _references = {
+         for (final e in references.entries) _fileKey(e.key): e.value,
+       };
 
   final Uint8List bytes;
 
@@ -299,9 +305,11 @@ class DgnV8Reader {
     // insert divides by its model's scale.
     _scale = 1;
     for (final def in _sharedDefs.entries) {
-      _blocks[_sharedBlockName(def.key)] = CadBlock(_sharedBlockName(def.key),
-          basePoint: _defOrigin(def.value),
-          entities: _convertAll(def.value.children));
+      _blocks[_sharedBlockName(def.key)] = CadBlock(
+        _sharedBlockName(def.key),
+        basePoint: _defOrigin(def.value),
+        entities: _convertAll(def.value.children),
+      );
     }
 
     // Shapes that bound a reference (named through dependency records,
@@ -312,7 +320,7 @@ class DgnV8Reader {
     for (final m in models) {
       final attachments = {
         for (final e in m.control)
-          if (e.type == _T.referenceAttachment) e.id
+          if (e.type == _T.referenceAttachment) e.id,
       };
       for (final dep in m.control) {
         if (dep.type == 66 && attachments.contains(dep.u32(0x46))) {
@@ -344,15 +352,18 @@ class DgnV8Reader {
         if (e.type != _T.referenceAttachment) continue;
         var ins = _attachment(e, m, models);
         if (ins == null) continue;
-        final target =
-            models.where((t) => t.blockName == ins!.block).firstOrNull;
+        final target = models
+            .where((t) => t.blockName == ins!.block)
+            .firstOrNull;
         if (target != null && referenced.containsKey(target)) {
-          ins = CadInsert(ins.props,
-              block: target.refBlockName,
-              position: ins.position,
-              scale: ins.scale,
-              rotation: ins.rotation,
-              clip: ins.clip);
+          ins = CadInsert(
+            ins.props,
+            block: target.refBlockName,
+            position: ins.position,
+            scale: ins.scale,
+            rotation: ins.rotation,
+            clip: ins.clip,
+          );
         }
         // Each attachment also has per-view level masks (type 99
         // elements after it, linkage 0x5710, two bits per level), but
@@ -366,49 +377,64 @@ class DgnV8Reader {
       if (ref != null) {
         // Shares the references the model itself holds.
         ref.insertAll(
-            0,
-            spaces[m]!
-                .whereType<CadInsert>()
-                .where((i) => i.block.startsWith('*Model_')));
+          0,
+          spaces[m]!.whereType<CadInsert>().where(
+            (i) => i.block.startsWith('*Model_'),
+          ),
+        );
         _blocks[m.refBlockName] = CadBlock(m.refBlockName, entities: ref);
       }
     }
 
-    final design =
-        models.firstWhere((m) => !m.isSheet, orElse: () => models.first);
+    final design = models.firstWhere(
+      (m) => !m.isSheet,
+      orElse: () => models.first,
+    );
     final layouts = <CadLayout>[
       for (final m in models)
         if (!identical(m, design))
-          CadLayout(m.name,
-              block: m.blockName, tabOrder: m.index, unitsPerMm: m.masterPerMm),
+          CadLayout(
+            m.name,
+            block: m.blockName,
+            tabOrder: m.index,
+            unitsPerMm: m.masterPerMm,
+          ),
     ];
 
     if (_skipped.isNotEmpty) {
       final list = _skipped.entries.map((e) => '${e.key} x${e.value}');
-      _diag.add(CadDiagnostic(CadDiagnosticLevel.info,
-          'element types not drawn yet: ${list.join(', ')}'));
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.info,
+          'element types not drawn yet: ${list.join(', ')}',
+        ),
+      );
     }
 
     final layers = <String, CadLayer>{};
     for (final id in _usedLevels.toList()..sort()) {
       final l = _levels[id];
       final name = _levelName(id);
-      layers[name] = CadLayer(name,
-          color: l == null ? const CadIndexColor(7) : _rgb(l.colour),
-          lineweight:
-              l == null ? CadLineweight.byDefault : _lineweight(l.weight),
-          linetype: l == null ? 'Continuous' : _styleName(l.style),
-          on: l?.on ?? true);
+      layers[name] = CadLayer(
+        name,
+        color: l == null ? const CadIndexColor(7) : _rgb(l.colour),
+        lineweight: l == null ? CadLineweight.byDefault : _lineweight(l.weight),
+        linetype: l == null ? 'Continuous' : _styleName(l.style),
+        on: l?.on ?? true,
+      );
     }
     // Levels of referenced files (ours win on a name clash).
     for (final l in _referenceLayers.values) {
       layers.putIfAbsent(l.name, () => l);
     }
     if (missingReferences.isNotEmpty && _depth == 0) {
-      _diag.add(CadDiagnostic(
+      _diag.add(
+        CadDiagnostic(
           CadDiagnosticLevel.info,
           'referenced files not supplied: '
-          '${(missingReferences.toList()..sort()).join(', ')}'));
+          '${(missingReferences.toList()..sort()).join(', ')}',
+        ),
+      );
     }
 
     return CadDrawing(
@@ -418,7 +444,7 @@ class DgnV8Reader {
       linetypes: {
         ..._referenceLinetypes,
         ...dgnStandardLinetypes,
-        ..._customLinetypes
+        ..._customLinetypes,
       },
       blocks: _blocks,
       modelSpace: spaces[design],
@@ -428,12 +454,13 @@ class DgnV8Reader {
       // Sheets are what these files are plotted from; open the first by
       // name regardless of the order of the models.
       modelUnitsPerMm: design.masterPerMm,
-      initialLayout: (models
-              .where((m) => m.isSheet && !identical(m, design))
-              .map((m) => m.name)
-              .toList()
-            ..sort())
-          .firstOrNull,
+      initialLayout:
+          (models
+                  .where((m) => m.isSheet && !identical(m, design))
+                  .map((m) => m.name)
+                  .toList()
+                ..sort())
+              .firstOrNull,
     );
   }
 
@@ -450,12 +477,18 @@ class DgnV8Reader {
     }
     if (start == null) return Uint8List(0);
     try {
-      final out = const ZLibDecoder()
-          .decodeBytes(Uint8List.sublistView(raw, start), verify: false);
+      final out = const ZLibDecoder().decodeBytes(
+        Uint8List.sublistView(raw, start),
+        verify: false,
+      );
       return out;
     } catch (e) {
-      _diag.add(CadDiagnostic(
-          CadDiagnosticLevel.warning, 'could not inflate a stream: $e'));
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.warning,
+          'could not inflate a stream: $e',
+        ),
+      );
       return Uint8List(0);
     }
   }
@@ -557,8 +590,13 @@ class DgnV8Reader {
         if ((seen[m.name] = (seen[m.name] ?? 0) + 1) == 1)
           m
         else
-          _Model(m.index, '${m.name} (${seen[m.name]})', m.uorPerMaster,
-              m.isSheet, m.masterPerMm)
+          _Model(
+              m.index,
+              '${m.name} (${seen[m.name]})',
+              m.uorPerMaster,
+              m.isSheet,
+              m.masterPerMm,
+            )
             ..graphics.addAll(m.graphics)
             ..control.addAll(m.control),
     ];
@@ -638,8 +676,14 @@ class DgnV8Reader {
     // at 0x44, colour at 0x48 (0x5C is the level code). Bits 0x20 and
     // 0x40 of the flags at 0x2A are both set on displayed levels; the
     // levels the plots leave out have one of them clear.
-    _levels[id] = _Level(id, name.isEmpty ? 'Level $id' : name, e.u32(0x48),
-        e.u32(0x44), e.i32(0x40), e.u16(0x2A) & 0x60 == 0x60);
+    _levels[id] = _Level(
+      id,
+      name.isEmpty ? 'Level $id' : name,
+      e.u32(0x48),
+      e.u32(0x44),
+      e.i32(0x40),
+      e.u16(0x2A) & 0x60 == 0x60,
+    );
   }
 
   /// Standard styles 1-7 have dash patterns; custom (negative) styles use
@@ -716,8 +760,12 @@ class DgnV8Reader {
       try {
         out.addAll(_convert(e));
       } catch (err) {
-        _diag.add(CadDiagnostic(CadDiagnosticLevel.warning,
-            'element ${e.id} (type ${e.type}): $err'));
+        _diag.add(
+          CadDiagnostic(
+            CadDiagnosticLevel.warning,
+            'element ${e.id} (type ${e.type}): $err',
+          ),
+        );
       }
     }
     return out;
@@ -748,10 +796,10 @@ class DgnV8Reader {
   }
 
   CadVec3 _pt(_El e, int at, bool is3d) => CadVec3(
-        e.f64(at) / _scale,
-        e.f64(at + 8) / _scale,
-        is3d ? e.f64(at + 16) / _scale : 0,
-      );
+    e.f64(at) / _scale,
+    e.f64(at + 8) / _scale,
+    is3d ? e.f64(at + 16) / _scale : 0,
+  );
 
   List<CadVec3> _points(_El e, int countAt, int at) {
     final is3d = e.is3d;
@@ -763,15 +811,20 @@ class DgnV8Reader {
     ];
   }
 
-  CadPolyline _poly(CadEntityProps p, List<CadVec3> pts,
-      {bool closed = false}) {
+  CadPolyline _poly(
+    CadEntityProps p,
+    List<CadVec3> pts, {
+    bool closed = false,
+  }) {
     if (closed && pts.length > 1 && pts.first == pts.last) {
       pts = pts.sublist(0, pts.length - 1);
     }
-    return CadPolyline(p,
-        vertices: [for (final v in pts) CadPolylineVertex(v.x, v.y, z: v.z)],
-        closed: closed,
-        is3d: true);
+    return CadPolyline(
+      p,
+      vertices: [for (final v in pts) CadPolylineVertex(v.x, v.y, z: v.z)],
+      closed: closed,
+      is3d: true,
+    );
   }
 
   List<CadEntity> _convert(_El e) {
@@ -820,7 +873,7 @@ class DgnV8Reader {
         // The first two and last two points only set end tangents.
         if (pts.length < 6) return pts.length >= 2 ? [_poly(p, pts)] : const [];
         return [
-          CadSpline(p, degree: 3, fitPoints: pts.sublist(2, pts.length - 2))
+          CadSpline(p, degree: 3, fitPoints: pts.sublist(2, pts.length - 2)),
         ];
       case _T.ellipse:
         final el = _ellipse(e, p);
@@ -833,7 +886,7 @@ class DgnV8Reader {
               final a = el.majorAxis;
               final b = el.normal.cross(a) * el.ratio;
               return el.center + a * math.cos(t) + b * math.sin(t);
-            }()
+            }(),
         ];
         final fill = _fill(e, p, pts);
         return [?fill, el];
@@ -873,13 +926,16 @@ class DgnV8Reader {
     }
     if (fill == null || pts.length < 3 || e.props & 0x8000 != 0) return null;
     return CadHatch(
-        CadEntityProps(
-            layer: p.layer, color: fill == 0xFFFFFFFF ? p.color : _rgb(fill)),
-        loops: [
-          [for (final v in pts) CadPolylineVertex(v.x, v.y)]
-        ],
-        solid: true,
-        elevation: pts.first.z);
+      CadEntityProps(
+        layer: p.layer,
+        color: fill == 0xFFFFFFFF ? p.color : _rgb(fill),
+      ),
+      loops: [
+        [for (final v in pts) CadPolylineVertex(v.x, v.y)],
+      ],
+      solid: true,
+      elevation: pts.first.z,
+    );
   }
 
   List<CadEntity> _complex(_El header) {
@@ -949,7 +1005,7 @@ class DgnV8Reader {
     if (rational && weightsEl != null) {
       weights = [
         for (var i = 0; i < n && weightsEl.has(0x20 + i * 8, 8); i++)
-          weightsEl.f64(0x20 + i * 8)
+          weightsEl.f64(0x20 + i * 8),
       ];
       if (weights.length != n) weights = [];
     }
@@ -963,7 +1019,7 @@ class DgnV8Reader {
       final stored = <double>[
         if (knotsEl != null)
           for (var i = 0; i < nKnots && knotsEl.has(0x20 + i * 8, 8); i++)
-            knotsEl.f64(0x20 + i * 8)
+            knotsEl.f64(0x20 + i * 8),
       ];
       if (fullKnots && stored.length == n + order) {
         knots = stored;
@@ -978,12 +1034,14 @@ class DgnV8Reader {
         ];
       }
     }
-    return CadSpline(_props(h),
-        degree: degree,
-        controlPoints: ctrl,
-        knots: knots,
-        weights: weights,
-        closed: false);
+    return CadSpline(
+      _props(h),
+      degree: degree,
+      controlPoints: ctrl,
+      knots: knots,
+      weights: weights,
+      closed: false,
+    );
   }
 
   /// Rotation matrix columns (x axis, y axis, normal) from a quaternion
@@ -992,11 +1050,20 @@ class DgnV8Reader {
     final w = e.f64(at), x = e.f64(at + 8), y = e.f64(at + 16);
     final z = e.f64(at + 24);
     final ax = CadVec3(
-        1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y));
+      1 - 2 * (y * y + z * z),
+      2 * (x * y + w * z),
+      2 * (x * z - w * y),
+    );
     final ay = CadVec3(
-        2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x));
+      2 * (x * y - w * z),
+      1 - 2 * (x * x + z * z),
+      2 * (y * z + w * x),
+    );
     final az = CadVec3(
-        2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y));
+      2 * (x * z + w * y),
+      2 * (y * z - w * x),
+      1 - 2 * (x * x + y * y),
+    );
     return (ax, ay, az);
   }
 
@@ -1023,8 +1090,15 @@ class DgnV8Reader {
     return _conic(e, p, primary, secondary, 0x88, a0, a1);
   }
 
-  CadEllipse _conic(_El e, CadEntityProps p, double primary, double secondary,
-      int rotAt, double t0, double t1) {
+  CadEllipse _conic(
+    _El e,
+    CadEntityProps p,
+    double primary,
+    double secondary,
+    int rotAt,
+    double t0,
+    double t1,
+  ) {
     CadVec3 axisX, normal;
     CadVec3 center;
     if (e.is3d) {
@@ -1048,21 +1122,25 @@ class DgnV8Reader {
     if (ratio > 1) {
       // CadEllipse wants the major axis; swap axes and shift parameters.
       final minorDir = normal.cross(axisX);
-      return CadEllipse(p,
-          center: center,
-          majorAxis: minorDir * secondary,
-          ratio: primary / secondary,
-          startParam: t0 - math.pi / 2,
-          endParam: t1 - math.pi / 2,
-          normal: normal);
-    }
-    return CadEllipse(p,
+      return CadEllipse(
+        p,
         center: center,
-        majorAxis: axisX * primary,
-        ratio: ratio,
-        startParam: t0,
-        endParam: t1,
-        normal: normal);
+        majorAxis: minorDir * secondary,
+        ratio: primary / secondary,
+        startParam: t0 - math.pi / 2,
+        endParam: t1 - math.pi / 2,
+        normal: normal,
+      );
+    }
+    return CadEllipse(
+      p,
+      center: center,
+      majorAxis: axisX * primary,
+      ratio: ratio,
+      startParam: t0,
+      endParam: t1,
+      normal: normal,
+    );
   }
 
   /// Text sizes are stored like V7's "multipliers": UORs * 1000 / 6.
@@ -1094,14 +1172,16 @@ class DgnV8Reader {
     final text = e._string(strAt, n);
     if (text.trim().isEmpty) return null;
     // The origin is the lower-left corner whatever the justification.
-    return CadText(p,
-        text: text,
-        position: origin,
-        height: height.abs(),
-        rotation: rotation,
-        widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
-        style: 'font ${e.u8(0x68)}',
-        normal: normal.isUnitZ ? CadVec3.unitZ : normal);
+    return CadText(
+      p,
+      text: text,
+      position: origin,
+      height: height.abs(),
+      rotation: rotation,
+      widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
+      style: 'font ${e.u8(0x68)}',
+      normal: normal.isUnitZ ? CadVec3.unitZ : normal,
+    );
   }
 
   /// Wire-note terminators: dimensions (kind 8 or 9 in the byte at 0x84)
@@ -1121,16 +1201,18 @@ class DgnV8Reader {
     final side = CadVec3(-dir.y, dir.x) * (0.2);
     final a = back + side, b = back - side;
     return [
-      CadHatch(p,
-          loops: [
-            [
-              CadPolylineVertex(tip.x, tip.y),
-              CadPolylineVertex(a.x, a.y),
-              CadPolylineVertex(b.x, b.y),
-            ]
+      CadHatch(
+        p,
+        loops: [
+          [
+            CadPolylineVertex(tip.x, tip.y),
+            CadPolylineVertex(a.x, a.y),
+            CadPolylineVertex(b.x, b.y),
           ],
-          solid: true,
-          elevation: tip.z),
+        ],
+        solid: true,
+        elevation: tip.z,
+      ),
       CadLine(p, start: tip, end: back),
     ];
   }
@@ -1180,15 +1262,17 @@ class DgnV8Reader {
     if (text.trim().isEmpty) return null;
     final at = origin + offset;
     final (h, v) = _justification(just);
-    return CadText(p,
-        text: text,
-        position: at,
-        alignPoint: at,
-        height: height.abs(),
-        widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
-        hAlign: h,
-        vAlign: v,
-        style: 'font ${e.u8(0x12C)}');
+    return CadText(
+      p,
+      text: text,
+      position: at,
+      alignPoint: at,
+      height: height.abs(),
+      widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
+      hAlign: h,
+      vAlign: v,
+      style: 'font ${e.u8(0x12C)}',
+    );
   }
 
   /// DGN justification codes: 0-2 left top/centre/bottom, 6-8 centre,
@@ -1219,41 +1303,53 @@ class DgnV8Reader {
     }
     if (_depth >= maxDepth || _visiting.contains(key)) return null;
     if (sniffCadFormat(data) != CadFormat.dgnV8) {
-      _diag.add(CadDiagnostic(CadDiagnosticLevel.warning,
-          'reference $file is not a V8 design file; not drawn'));
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.warning,
+          'reference $file is not a V8 design file; not drawn',
+        ),
+      );
       return null;
     }
     final prefix = '*Ref[$file]';
     final loaded = _loadedReferences[key];
-    final (DgnV8Reader reader, CadDrawing drawing) = loaded ??
+    final (DgnV8Reader reader, CadDrawing drawing) =
+        loaded ??
         () {
-          final r = DgnV8Reader(data,
-              references: _references,
-              depth: _depth + 1,
-              visiting: {..._visiting, key});
+          final r = DgnV8Reader(
+            data,
+            references: _references,
+            depth: _depth + 1,
+            visiting: {..._visiting, key},
+          );
           final d = r.read();
           missingReferences.addAll(r.missingReferences);
           // Its blocks, renamed so they can't collide with ours.
           String rename(String b) => '$prefix$b';
           for (final b in d.blocks.values) {
-            _blocks[rename(b.name)] =
-                CadBlock(rename(b.name), basePoint: b.basePoint, entities: [
-              for (final e in b.entities)
-                e is CadInsert
-                    ? CadInsert(e.props,
-                        block: rename(e.block),
-                        position: e.position,
-                        scale: e.scale,
-                        rotation: e.rotation,
-                        columns: e.columns,
-                        rows: e.rows,
-                        columnSpacing: e.columnSpacing,
-                        rowSpacing: e.rowSpacing,
-                        attributes: e.attributes,
-                        normal: e.normal,
-                        clip: e.clip)
-                    : e
-            ]);
+            _blocks[rename(b.name)] = CadBlock(
+              rename(b.name),
+              basePoint: b.basePoint,
+              entities: [
+                for (final e in b.entities)
+                  e is CadInsert
+                      ? CadInsert(
+                          e.props,
+                          block: rename(e.block),
+                          position: e.position,
+                          scale: e.scale,
+                          rotation: e.rotation,
+                          columns: e.columns,
+                          rows: e.rows,
+                          columnSpacing: e.columnSpacing,
+                          rowSpacing: e.rowSpacing,
+                          attributes: e.attributes,
+                          normal: e.normal,
+                          clip: e.clip,
+                        )
+                      : e,
+              ],
+            );
           }
           for (final l in d.layers.values) {
             _referenceLayers.putIfAbsent(l.name, () => l);
@@ -1267,8 +1363,13 @@ class DgnV8Reader {
         ? reader._models.first
         : reader._models.where((m) => m.name == modelName).firstOrNull;
     if (target == null) return null;
-    return _Model(target.index, '', target.uorPerMaster, target.isSheet,
-        target.masterPerMm)
+    return _Model(
+        target.index,
+        '',
+        target.uorPerMaster,
+        target.isSheet,
+        target.masterPerMm,
+      )
       ..blockNameOverride = '$prefix${target.blockName}'
       ..graphics.addAll(target.graphics);
   }
@@ -1306,17 +1407,23 @@ class DgnV8Reader {
   /// A block insert from a row-major 3x3 matrix [m] (columns are the
   /// block's axes) placing the block's base point at [origin].
   CadInsert _insert(
-      CadEntityProps p, String block, List<double> m, CadVec3 origin) {
+    CadEntityProps p,
+    String block,
+    List<double> m,
+    CadVec3 origin,
+  ) {
     final sx = math.sqrt(m[0] * m[0] + m[3] * m[3]);
     var sy = math.sqrt(m[1] * m[1] + m[4] * m[4]);
     final det = m[0] * m[4] - m[1] * m[3];
     if (det < 0) sy = -sy;
     final sz = m[8] == 0 ? 1.0 : m[8];
-    return CadInsert(p,
-        block: block,
-        position: origin,
-        scale: CadVec3(sx, sy, sz),
-        rotation: math.atan2(m[3], m[0]));
+    return CadInsert(
+      p,
+      block: block,
+      position: origin,
+      scale: CadVec3(sx, sy, sz),
+      rotation: math.atan2(m[3], m[0]),
+    );
   }
 
   CadInsert? _attachment(_El e, _Model host, List<_Model> models) {
@@ -1339,9 +1446,11 @@ class DgnV8Reader {
           : models.where((m) => m.name == targetName).firstOrNull;
       if (target == null || identical(target, host)) return null;
     }
-    final refOrigin = CadVec3(e.f64(0xA8), e.f64(0xB0), e.f64(0xB8)) *
+    final refOrigin =
+        CadVec3(e.f64(0xA8), e.f64(0xB0), e.f64(0xB8)) *
         (1 / target.uorPerMaster);
-    final masterOrigin = CadVec3(e.f64(0xC0), e.f64(0xC8), e.f64(0xD0)) *
+    final masterOrigin =
+        CadVec3(e.f64(0xC0), e.f64(0xC8), e.f64(0xD0)) *
         (1 / host.uorPerMaster);
     var scale = e.f64(0x120);
     if (scale == 0) scale = 1;
@@ -1362,9 +1471,11 @@ class DgnV8Reader {
     final clip = <CadVec3>[];
     final n = e.u16(0x16E);
     for (var i = 0; i < n && e.has(0x170 + i * 16, 16); i++) {
-      clip.add(masterOrigin +
-          CadVec3(e.f64(0x170 + i * 16), e.f64(0x178 + i * 16)) *
-              (1 / host.uorPerMaster));
+      clip.add(
+        masterOrigin +
+            CadVec3(e.f64(0x170 + i * 16), e.f64(0x178 + i * 16)) *
+                (1 / host.uorPerMaster),
+      );
     }
     final position = masterOrigin - mapped;
     if (clip.isEmpty) {
@@ -1382,20 +1493,31 @@ class DgnV8Reader {
         final pts = _points(shape, 0x68, 0x70);
         _scale = saved;
         for (final q in pts) {
-          clip.add(position +
-              CadVec3(m[0] * q.x + m[1] * q.y + m[2] * q.z,
-                  m[3] * q.x + m[4] * q.y + m[5] * q.z, 0));
+          clip.add(
+            position +
+                CadVec3(
+                  m[0] * q.x + m[1] * q.y + m[2] * q.z,
+                  m[3] * q.x + m[4] * q.y + m[5] * q.z,
+                  0,
+                ),
+          );
         }
       }
     }
     final ins = _insert(
-        const CadEntityProps(layer: '0'), target.blockName, m, position);
+      const CadEntityProps(layer: '0'),
+      target.blockName,
+      m,
+      position,
+    );
     if (clip.length < 3) return ins;
-    return CadInsert(ins.props,
-        block: ins.block,
-        position: ins.position,
-        scale: ins.scale,
-        rotation: ins.rotation,
-        clip: clip);
+    return CadInsert(
+      ins.props,
+      block: ins.block,
+      position: ins.position,
+      scale: ins.scale,
+      rotation: ins.rotation,
+      clip: clip,
+    );
   }
 }

@@ -46,7 +46,7 @@ final List<List<int>> _literalMaps = List.generate(33, (n) {
   List<int> expand(int count, int base) {
     if (count == 1) return [base];
     return [
-      for (final (c, s) in _literalLayout[count]!) ...expand(c, base + s)
+      for (final (c, s) in _literalLayout[count]!) ...expand(c, base + s),
     ];
   }
 
@@ -54,8 +54,12 @@ final List<List<int>> _literalMaps = List.generate(33, (n) {
 });
 
 /// Decompresses the R2007 LZ77 variant (spec 5.10).
-Uint8List decompressR2007(Uint8List src, int outSize,
-    {int start = 0, int? end}) {
+Uint8List decompressR2007(
+  Uint8List src,
+  int outSize, {
+  int start = 0,
+  int? end,
+}) {
   final dst = Uint8List(outSize);
   var ip = start;
   final iend = end ?? src.length;
@@ -162,7 +166,8 @@ Uint8List decompressR2007(Uint8List src, int outSize,
       var from = op - offset;
       if (from < 0 || op + count > dst.length) {
         throw DwgFormatException(
-            'R2007 back-reference out of range (op $op offset $offset count $count ip $ip)');
+          'R2007 back-reference out of range (op $op offset $offset count $count ip $ip)',
+        );
       }
       for (var i = 0; i < count; i++) {
         dst[op++] = dst[from++];
@@ -185,8 +190,13 @@ Uint8List decompressR2007(Uint8List src, int outSize,
 /// De-interleaves Reed-Solomon coded data: [blocks] codewords of 255 bytes,
 /// each carrying [k] data bytes. Without errors the code is systematic, so
 /// the data is just the first k bytes of each codeword.
-Uint8List rsData(Uint8List src, int start, int blocks, int k,
-    {bool interleaved = true}) {
+Uint8List rsData(
+  Uint8List src,
+  int start,
+  int blocks,
+  int k, {
+  bool interleaved = true,
+}) {
   final out = Uint8List(blocks * k);
   for (var b = 0; b < blocks; b++) {
     for (var i = 0; i < k; i++) {
@@ -219,8 +229,11 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
   final warnings = <String>[];
   // File header: 0x3D8 bytes RS(255,239) x3 at 0x80.
   final hdr = rsData(bytes, 0x80, 3, 239);
-  final comprLen =
-      ByteData.sublistView(hdr, 0x18, 0x1C).getInt32(0, Endian.little);
+  final comprLen = ByteData.sublistView(
+    hdr,
+    0x18,
+    0x1C,
+  ).getInt32(0, Endian.little);
   final Uint8List header;
   if (comprLen < 0) {
     header = Uint8List.sublistView(hdr, 0x20, 0x20 - comprLen);
@@ -236,22 +249,35 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
   final sectionsMapSizeRaw = _u64(header, 0xC8);
   final sectionsMapFactor = _u64(header, 0xD8);
 
-  final pageMap = _systemPage(bytes, 0x480 + pagesMapOffset, pagesMapSizeComp,
-      pagesMapSizeRaw, pagesMapFactor);
+  final pageMap = _systemPage(
+    bytes,
+    0x480 + pagesMapOffset,
+    pagesMapSizeComp,
+    pagesMapSizeRaw,
+    pagesMapFactor,
+  );
   final pages = <int, _R21Page>{};
   var offset = 0;
   for (var p = 0; p + 16 <= pageMap.length; p += 16) {
     final size = _u64(pageMap, p);
-    final id =
-        ByteData.sublistView(pageMap, p + 8, p + 16).getInt64(0, Endian.little);
+    final id = ByteData.sublistView(
+      pageMap,
+      p + 8,
+      p + 16,
+    ).getInt64(0, Endian.little);
     pages[id.abs()] = _R21Page(offset, size);
     offset += size;
   }
 
   final smPage = pages[sectionsMapId];
   if (smPage == null) throw DwgFormatException('R2007 section map missing');
-  final sm = _systemPage(bytes, 0x480 + smPage.offset, sectionsMapSizeComp,
-      sectionsMapSizeRaw, sectionsMapFactor);
+  final sm = _systemPage(
+    bytes,
+    0x480 + smPage.offset,
+    sectionsMapSizeComp,
+    sectionsMapSizeRaw,
+    sectionsMapFactor,
+  );
   final sections = <String, _R21Section>{};
   var p = 0;
   while (p + 0x40 <= sm.length) {
@@ -293,8 +319,13 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
       if (page == null || dataOffset >= out.length) continue;
       final aligned = (compSize + 7) & ~7;
       final blocks = (aligned + 250) ~/ 251;
-      final data = rsData(bytes, 0x480 + page.offset, blocks, 251,
-          interleaved: s.encoding == 4);
+      final data = rsData(
+        bytes,
+        0x480 + page.offset,
+        blocks,
+        251,
+        interleaved: s.encoding == 4,
+      );
       final Uint8List plain = compSize < rawSize
           ? decompressR2007(data, rawSize, end: compSize)
           : Uint8List.sublistView(data, 0, rawSize);
@@ -333,7 +364,12 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
 /// A system page (spec 5.3): RS(255,239) interleaved, the data repeated
 /// [factor] times; the first copy is decompressed.
 Uint8List _systemPage(
-    Uint8List bytes, int at, int compSize, int rawSize, int factor) {
+  Uint8List bytes,
+  int at,
+  int compSize,
+  int rawSize,
+  int factor,
+) {
   final aligned = (compSize + 7) & ~7;
   final blocks = (aligned * (factor == 0 ? 1 : factor) + 238) ~/ 239;
   final data = rsData(bytes, at, blocks, 239);
@@ -344,8 +380,11 @@ Uint8List _systemPage(
 /// For debugging: the decoded R2007 file header fields.
 Map<String, int> r2007FileHeader(Uint8List bytes) {
   final hdr = rsData(bytes, 0x80, 3, 239);
-  final comprLen =
-      ByteData.sublistView(hdr, 0x18, 0x1C).getInt32(0, Endian.little);
+  final comprLen = ByteData.sublistView(
+    hdr,
+    0x18,
+    0x1C,
+  ).getInt32(0, Endian.little);
   final h = comprLen < 0
       ? Uint8List.sublistView(hdr, 0x20, 0x20 - comprLen)
       : decompressR2007(hdr, 0x110, start: 0x20, end: 0x20 + comprLen);

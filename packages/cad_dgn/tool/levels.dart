@@ -20,16 +20,19 @@ void main(List<String> args) {
       if (type == 95 && d.getUint32(p + 12, Endian.little) == 1) {
         final attr = d.getUint32(p + 8, Endian.little) * 2;
         final nameLen = d.getUint32(p + attr + 8, Endian.little);
-        final name = String.fromCharCodes(b
-            .sublist(p + attr + 12, p + attr + 12 + nameLen)
-            .where((c) => c != 0));
+        final name = String.fromCharCodes(
+          b
+              .sublist(p + attr + 12, p + attr + 12 + nameLen)
+              .where((c) => c != 0),
+        );
         String h(int at, int n) => [
-              for (var i = 0; i < n; i++)
-                b[p + at + i].toRadixString(16).padLeft(2, '0')
-            ].join('');
+          for (var i = 0; i < n; i++)
+            b[p + at + i].toRadixString(16).padLeft(2, '0'),
+        ].join('');
         print(
-            '${e.path} id=${d.getUint32(p + 0x20, Endian.little)} f28=${h(0x28, 4)} '
-            'x40=${h(0x40, 12)} x58=${h(0x58, 12)} $name');
+          '${e.path} id=${d.getUint32(p + 0x20, Endian.little)} f28=${h(0x28, 4)} '
+          'x40=${h(0x40, 12)} x58=${h(0x58, 12)} $name',
+        );
       }
       p += len;
     }

@@ -45,12 +45,13 @@ class DwgVersion implements Comparable<DwgVersion> {
 
 /// A custom class definition from AcDb:Classes.
 class DwgClass {
-  const DwgClass(
-      {required this.number,
-      required this.dxfName,
-      required this.cppName,
-      required this.appName,
-      required this.isEntity});
+  const DwgClass({
+    required this.number,
+    required this.dxfName,
+    required this.cppName,
+    required this.appName,
+    required this.isEntity,
+  });
 
   final int number;
   final String dxfName;
@@ -133,8 +134,11 @@ DwgFile readR15Container(Uint8List bytes, DwgVersion version) {
   if (hdrLoc != null) {
     final start = hdrLoc.$1 + _headerSentinelLen;
     if (start + 4 <= bytes.length) {
-      final size = ByteData.sublistView(bytes, start, start + 4)
-          .getUint32(0, Endian.little);
+      final size = ByteData.sublistView(
+        bytes,
+        start,
+        start + 4,
+      ).getUint32(0, Endian.little);
       if (start + 4 + size <= bytes.length) {
         headerVars = Uint8List.sublistView(bytes, start + 4, start + 4 + size);
       }
@@ -153,7 +157,11 @@ DwgFile readR15Container(Uint8List bytes, DwgVersion version) {
 }
 
 void _readClassesR15(
-    Uint8List bytes, int bitStart, int size, Map<int, DwgClass> out) {
+  Uint8List bytes,
+  int bitStart,
+  int size,
+  Map<int, DwgClass> out,
+) {
   final end = bitStart + size * 8;
   final r = BitReader(bytes, bitPosition: bitStart, bitLimit: end);
   // Each class is at least 7 fields; stop when too little remains to hold
@@ -167,19 +175,24 @@ void _readClassesR15(
     r.readBit(); // was a zombie
     final itemClass = r.readBS();
     out[number] = DwgClass(
-        number: number,
-        dxfName: dxf,
-        cppName: cpp,
-        appName: app,
-        isEntity: itemClass == 0x1F2);
+      number: number,
+      dxfName: dxf,
+      cppName: cpp,
+      appName: app,
+      isEntity: itemClass == 0x1F2,
+    );
   }
 }
 
 /// Parses the object map (spec 23): runs of (handle delta, offset delta)
 /// modular chars in big-endian-sized sections. The first pair of each
 /// section is absolute.
-Map<int, int> readObjectMap(Uint8List bytes, int start,
-    {List<String>? warnings, int? end}) {
+Map<int, int> readObjectMap(
+  Uint8List bytes,
+  int start, {
+  List<String>? warnings,
+  int? end,
+}) {
   final map = <int, int>{};
   var pos = start;
   final limit = end ?? bytes.length;
@@ -190,8 +203,11 @@ Map<int, int> readObjectMap(Uint8List bytes, int start,
     // Each section restarts the running handle and offset.
     var handle = 0;
     var loc = 0;
-    final r =
-        BitReader(bytes, bitPosition: (pos + 2) * 8, bitLimit: sectionEnd * 8);
+    final r = BitReader(
+      bytes,
+      bitPosition: (pos + 2) * 8,
+      bitLimit: sectionEnd * 8,
+    );
     try {
       while (r.bitPosition < sectionEnd * 8) {
         handle += r.readUMC();

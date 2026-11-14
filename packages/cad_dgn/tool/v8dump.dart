@@ -28,6 +28,7 @@ void main(List<String> args) {
     }
     File('${out.path}/$name').writeAsBytesSync(data);
     print(
-        '${e.path} raw=${d.length} zoff=$z -> ${data.length} hdr=${d.sublist(0, z < 0 ? 0 : z).map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ')}');
+      '${e.path} raw=${d.length} zoff=$z -> ${data.length} hdr=${d.sublist(0, z < 0 ? 0 : z).map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ')}',
+    );
   }
 }

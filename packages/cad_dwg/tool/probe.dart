@@ -18,9 +18,11 @@ void main(List<String> args) {
 
       count(d.modelSpace);
       print('$path ${d.version} ${sw.elapsedMilliseconds}ms');
-      print('  layers ${d.layers.length} ltypes ${d.linetypes.length} '
-          'styles ${d.textStyles.length} blocks ${d.blocks.length} '
-          'layouts ${d.layouts.map((l) => l.name).toList()}');
+      print(
+        '  layers ${d.layers.length} ltypes ${d.linetypes.length} '
+        'styles ${d.textStyles.length} blocks ${d.blocks.length} '
+        'layouts ${d.layouts.map((l) => l.name).toList()}',
+      );
       print('  model: $counts');
       for (final x in d.diagnostics) {
         print('  $x');

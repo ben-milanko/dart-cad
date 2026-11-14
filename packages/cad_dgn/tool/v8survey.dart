@@ -17,10 +17,10 @@ void main(List<String> args) {
       final kind = e.path.contains('Dgn^G/')
           ? 'G'
           : e.path.contains('Dgn^C/')
-              ? 'C'
-              : e.path.startsWith(r'Dgn^Nm/')
-                  ? 'N'
-                  : null;
+          ? 'C'
+          : e.path.startsWith(r'Dgn^Nm/')
+          ? 'N'
+          : null;
       if (kind == null) continue;
       final raw = f.read(e);
       if (raw.length <= 18 || raw[16] != 0x78) continue;
@@ -46,9 +46,11 @@ void main(List<String> args) {
             if (id == 0x56d2) {
               final sub = d.getUint32(p + at + 4, Endian.little);
               final n = d.getUint32(p + at + 8, Endian.little);
-              final str = String.fromCharCodes(b
-                  .sublist(p + at + 12, (p + at + 12 + n).clamp(0, p + len))
-                  .where((c) => c >= 32 && c < 127));
+              final str = String.fromCharCodes(
+                b
+                    .sublist(p + at + 12, (p + at + 12 + n).clamp(0, p + len))
+                    .where((c) => c >= 32 && c < 127),
+              );
               final key = 'sub=$sub "$str"';
               refStrings[key] = (refStrings[key] ?? 0) + 1;
             }

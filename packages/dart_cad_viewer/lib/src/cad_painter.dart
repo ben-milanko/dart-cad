@@ -62,7 +62,8 @@ class CadPictureRecorder {
     final canvas = Canvas(rec);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0 // hairline at any zoom
+      ..strokeWidth =
+          0 // hairline at any zoom
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round
       ..isAntiAlias = true;
@@ -77,10 +78,11 @@ class CadPictureRecorder {
     void flush() {
       if (batch != null) {
         canvas.drawPath(
-            batch!,
-            stroke
-              ..color = _color(batchColor!)
-              ..strokeWidth = batchWidth);
+          batch!,
+          stroke
+            ..color = _color(batchColor!)
+            ..strokeWidth = batchWidth,
+        );
         batch = null;
         batchColor = null;
       }
@@ -121,11 +123,12 @@ class CadPictureRecorder {
                 ..clear()
                 ..add(_pt(p.points[0], p.points[1]));
               canvas.drawPoints(
-                  ui.PointMode.points,
-                  points,
-                  stroke
-                    ..color = _color(p.color)
-                    ..strokeWidth = _width(p.lineweight));
+                ui.PointMode.points,
+                points,
+                stroke
+                  ..color = _color(p.color)
+                  ..strokeWidth = _width(p.lineweight),
+              );
               continue;
             }
             start(p.color, _width(p.lineweight));
@@ -200,8 +203,9 @@ class CadPictureRecorder {
     );
     final maxWidth = t.wrapWidth > 0 ? t.wrapWidth / k : double.infinity;
     painter.layout(maxWidth: maxWidth);
-    final baseline =
-        painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    final baseline = painter.computeDistanceToActualBaseline(
+      TextBaseline.alphabetic,
+    );
     var sx = k * t.widthFactor;
     if (t.fitWidth > 0 && painter.width > 0) sx = t.fitWidth / painter.width;
     final w = painter.width;
@@ -217,21 +221,24 @@ class CadPictureRecorder {
       CadTextAnchorY.baseline => -baseline,
       CadTextAnchorY.bottom =>
         t.wrapWidth > 0 || t.text.contains('\n') ? -painter.height : -baseline,
-      CadTextAnchorY.middle => t.wrapWidth > 0 || t.text.contains('\n')
-          ? -painter.height / 2
-          : -(capTop + baseline) / 2,
+      CadTextAnchorY.middle =>
+        t.wrapWidth > 0 || t.text.contains('\n')
+            ? -painter.height / 2
+            : -(capTop + baseline) / 2,
       CadTextAnchorY.top => -capTop,
     };
     canvas.save();
     canvas.translate(t.x - origin.dx, -(t.y - origin.dy));
     canvas.rotate(-t.rotation);
     if (t.oblique != 0) {
-      canvas.transform(Float64List.fromList([
-        1, 0, 0, 0, //
-        -math.tan(t.oblique), 1, 0, 0,
-        0, 0, 1, 0,
-        0, 0, 0, 1,
-      ]));
+      canvas.transform(
+        Float64List.fromList([
+          1, 0, 0, 0, //
+          -math.tan(t.oblique), 1, 0, 0,
+          0, 0, 1, 0,
+          0, 0, 0, 1,
+        ]),
+      );
     }
     canvas.scale(sx, k);
     painter.paint(canvas, Offset(dx, dy));

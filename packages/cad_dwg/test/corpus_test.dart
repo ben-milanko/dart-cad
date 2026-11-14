@@ -45,12 +45,17 @@ void main() {
       expect(counts, expectedModel);
       // R14 upper-cases and underscores names; look them up loosely.
       for (final name in ['0', 'Tavolo 2', 'Tavolo 3', 'Defpoints']) {
-        expect(d.layer(name) ?? d.layer(name.replaceAll(' ', '_')), isNotNull,
-            reason: name);
+        expect(
+          d.layer(name) ?? d.layer(name.replaceAll(' ', '_')),
+          isNotNull,
+          reason: name,
+        );
       }
       expect(d.layouts.map((l) => l.name), ['Layout1', 'Layout2']);
-      expect(d.diagnostics.where((x) => x.level != CadDiagnosticLevel.info),
-          isEmpty);
+      expect(
+        d.diagnostics.where((x) => x.level != CadDiagnosticLevel.info),
+        isEmpty,
+      );
       final text = d.modelSpace.whereType<CadText>().map((t) => t.text);
       expect(text, contains('teksto simpla'));
     });
@@ -73,14 +78,16 @@ void main() {
         'AC1021',
         'AC1024',
         'AC1027',
-        'AC1032'
+        'AC1032',
       ].contains(tag)) {
         continue;
       }
       final d = readDwg(bytes);
-      expect(d.diagnostics.where((x) => x.level != CadDiagnosticLevel.info),
-          isEmpty,
-          reason: f.path);
+      expect(
+        d.diagnostics.where((x) => x.level != CadDiagnosticLevel.info),
+        isEmpty,
+        reason: f.path,
+      );
       checked++;
     }
     expect(checked, greaterThan(120));

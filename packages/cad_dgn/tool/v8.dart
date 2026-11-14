@@ -14,7 +14,8 @@ void main(List<String> args) {
     for (var i = 0; i < d.length && i < 512; i += 16) {
       final row = d.sublist(i, (i + 16).clamp(0, d.length));
       print(
-          '${i.toRadixString(16).padLeft(4, '0')}: ${row.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ')}');
+        '${i.toRadixString(16).padLeft(4, '0')}: ${row.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ')}',
+      );
     }
   }
 }

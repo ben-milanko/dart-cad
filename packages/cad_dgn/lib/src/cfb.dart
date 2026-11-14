@@ -10,8 +10,15 @@ class CfbFormatException implements Exception {
 
 /// A stream or storage in a compound file.
 class CfbEntry {
-  CfbEntry(this.name, this.type, this.start, this.size, this.left, this.right,
-      this.child);
+  CfbEntry(
+    this.name,
+    this.type,
+    this.start,
+    this.size,
+    this.left,
+    this.right,
+    this.child,
+  );
 
   final String name;
 
@@ -30,8 +37,14 @@ class CfbEntry {
 /// Minimal reader for Microsoft Compound File Binary files ([MS-CFB]),
 /// the container MicroStation V8 design files use.
 class CfbFile {
-  CfbFile._(this.bytes, this._sectorSize, this._fat, this._miniFat,
-      this.entries, this._miniStream);
+  CfbFile._(
+    this.bytes,
+    this._sectorSize,
+    this._fat,
+    this._miniFat,
+    this.entries,
+    this._miniStream,
+  );
 
   final Uint8List bytes;
   final int _sectorSize;
@@ -123,15 +136,17 @@ class CfbFile {
       for (var i = 0; i + 1 < nameLen - 2 && i < 64; i += 2) {
         units.add(d.getUint16(i, Endian.little));
       }
-      entries.add(CfbEntry(
-        String.fromCharCodes(units),
-        d.getUint8(0x42),
-        d.getUint32(0x74, Endian.little),
-        d.getUint32(0x78, Endian.little),
-        d.getUint32(0x44, Endian.little),
-        d.getUint32(0x48, Endian.little),
-        d.getUint32(0x4C, Endian.little),
-      ));
+      entries.add(
+        CfbEntry(
+          String.fromCharCodes(units),
+          d.getUint8(0x42),
+          d.getUint32(0x74, Endian.little),
+          d.getUint32(0x78, Endian.little),
+          d.getUint32(0x44, Endian.little),
+          d.getUint32(0x48, Endian.little),
+          d.getUint32(0x4C, Endian.little),
+        ),
+      );
     }
     if (entries.isEmpty) throw CfbFormatException('empty directory');
 
@@ -140,14 +155,21 @@ class CfbFile {
       final mf = chain(miniFatStart);
       for (var i = 0; i + 4 <= mf.length; i += 4) {
         miniFat.add(
-            ByteData.sublistView(mf, i, i + 4).getUint32(0, Endian.little));
+          ByteData.sublistView(mf, i, i + 4).getUint32(0, Endian.little),
+        );
       }
     }
     final root = entries[0];
     final miniStream = chain(root.start, size: root.size);
 
-    final file =
-        CfbFile._(bytes, sectorSize, fat, miniFat, entries, miniStream);
+    final file = CfbFile._(
+      bytes,
+      sectorSize,
+      fat,
+      miniFat,
+      entries,
+      miniStream,
+    );
     file._assignPaths(root.child, '');
     return file;
   }
@@ -187,8 +209,13 @@ class CfbFile {
           guard++ < _miniFat.length) {
         final off = s * 64;
         if (off >= _miniStream.length) break;
-        out.add(Uint8List.sublistView(
-            _miniStream, off, (off + 64).clamp(0, _miniStream.length)));
+        out.add(
+          Uint8List.sublistView(
+            _miniStream,
+            off,
+            (off + 64).clamp(0, _miniStream.length),
+          ),
+        );
         s = _miniFat[s];
       }
       final all = out.takeBytes();
@@ -200,8 +227,13 @@ class CfbFile {
     while (s < _endOfChain - 1 && s < _fat.length && guard++ < _fat.length) {
       final off = (s + 1) * _sectorSize;
       if (off >= bytes.length) break;
-      out.add(Uint8List.sublistView(
-          bytes, off, (off + _sectorSize).clamp(0, bytes.length)));
+      out.add(
+        Uint8List.sublistView(
+          bytes,
+          off,
+          (off + _sectorSize).clamp(0, bytes.length),
+        ),
+      );
       s = _fat[s];
     }
     final all = out.takeBytes();

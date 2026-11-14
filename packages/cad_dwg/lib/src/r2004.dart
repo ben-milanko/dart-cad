@@ -5,8 +5,14 @@ import 'dwg_file.dart';
 
 /// Decompresses the R2004 LZ77 variant (spec 4.7) from [src] into [dst]
 /// starting at [dstOffset]. Returns the number of bytes written.
-int decompressR2004(Uint8List src, Uint8List dst,
-    {int srcOffset = 0, int? srcEnd, int dstOffset = 0, int? dstEnd}) {
+int decompressR2004(
+  Uint8List src,
+  Uint8List dst, {
+  int srcOffset = 0,
+  int? srcEnd,
+  int dstOffset = 0,
+  int? dstEnd,
+}) {
   var ip = srcOffset;
   final iend = srcEnd ?? src.length;
   var op = dstOffset;
@@ -117,8 +123,14 @@ final Uint8List r2004HeaderMagic = () {
 }();
 
 class _SectionInfo {
-  _SectionInfo(this.name, this.size, this.maxPageSize, this.compressed,
-      this.encrypted, this.pages);
+  _SectionInfo(
+    this.name,
+    this.size,
+    this.maxPageSize,
+    this.compressed,
+    this.encrypted,
+    this.pages,
+  );
   final String name;
   final int size;
   final int maxPageSize;
@@ -186,20 +198,27 @@ class R2004Sections {
       final encrypted = s.getUint32(p + 0x1C, Endian.little);
       final nameBytes = sm.sublist(p + 0x20, p + 0x60);
       final z = nameBytes.indexOf(0);
-      final name =
-          String.fromCharCodes(z < 0 ? nameBytes : nameBytes.sublist(0, z));
+      final name = String.fromCharCodes(
+        z < 0 ? nameBytes : nameBytes.sublist(0, z),
+      );
       p += 0x60;
       final pages = <(int, int, int)>[];
       for (var k = 0; k < pageCount && p + 16 <= sm.length; k++) {
         pages.add((
           s.getInt32(p, Endian.little),
           s.getUint32(p + 4, Endian.little),
-          s.getUint64(p + 8, Endian.little)
+          s.getUint64(p + 8, Endian.little),
         ));
         p += 16;
       }
-      sections[name] =
-          _SectionInfo(name, size, maxPageSize, compressed, encrypted, pages);
+      sections[name] = _SectionInfo(
+        name,
+        size,
+        maxPageSize,
+        compressed,
+        encrypted,
+        pages,
+      );
     }
     return R2004Sections._(bytes, pageAddress, sections);
   }
@@ -234,11 +253,15 @@ class R2004Sections {
       final mask = 0x4164536B ^ addr;
       for (var j = 0; j < 8; j++) {
         hdr.setUint32(
-            j * 4,
-            ByteData.sublistView(bytes, addr + j * 4, addr + j * 4 + 4)
-                    .getUint32(0, Endian.little) ^
-                (mask & 0xFFFFFFFF),
-            Endian.little);
+          j * 4,
+          ByteData.sublistView(
+                bytes,
+                addr + j * 4,
+                addr + j * 4 + 4,
+              ).getUint32(0, Endian.little) ^
+              (mask & 0xFFFFFFFF),
+          Endian.little,
+        );
       }
       final dataSize = hdr.getUint32(8, Endian.little);
       final src = addr + 32;
@@ -247,9 +270,12 @@ class R2004Sections {
         // Pages decompress to a full maxPageSize even when the section ends
         // sooner, so decompress into scratch and copy what fits.
         final page = Uint8List(info.maxPageSize);
-        decompressR2004(bytes, page,
-            srcOffset: src,
-            srcEnd: src + (dataSize == 0 ? compSize : dataSize));
+        decompressR2004(
+          bytes,
+          page,
+          srcOffset: src,
+          srcEnd: src + (dataSize == 0 ? compSize : dataSize),
+        );
         out.setRange(startOffset, startOffset + n, page);
       } else {
         out.setRange(startOffset, startOffset + n, bytes, src);
@@ -305,7 +331,11 @@ DwgFile readR2004Container(Uint8List bytes, DwgVersion version) {
 
 /// Reads the R2004+ AcDb:Classes section (spec 10.2).
 void readClassesR18(
-    Uint8List data, DwgVersion version, int maint, Map<int, DwgClass> out) {
+  Uint8List data,
+  DwgVersion version,
+  int maint,
+  Map<int, DwgClass> out,
+) {
   final r = BitReader(data, bitPosition: 16 * 8);
   final size = r.readRL();
   if ((version.isR2010Plus && maint > 3) || version.isR2018Plus) r.readRL();
@@ -340,11 +370,12 @@ void readClassesR18(
     r.readBL();
     r.readBL();
     out[number] = DwgClass(
-        number: number,
-        dxfName: dxf,
-        cppName: cpp,
-        appName: app,
-        isEntity: itemClass == 0x1F2);
+      number: number,
+      dxfName: dxf,
+      cppName: cpp,
+      appName: app,
+      isEntity: itemClass == 0x1F2,
+    );
     if (strings != r && strings.bitsRemaining <= 0) break;
   }
 }

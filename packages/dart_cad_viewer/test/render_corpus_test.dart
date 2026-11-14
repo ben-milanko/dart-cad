@@ -28,7 +28,8 @@ void main() {
       if (File(font).existsSync()) {
         final loader = FontLoader('CadRender')
           ..addFont(
-              Future.value(ByteData.sublistView(File(font).readAsBytesSync())));
+            Future.value(ByteData.sublistView(File(font).readAsBytesSync())),
+          );
         await loader.load();
       }
       final outDir = Directory('../../corpus/_renders')
@@ -42,8 +43,12 @@ void main() {
           if (dl.primitives.isNotEmpty) spaces[l.name] = dl;
         }
         for (final e in spaces.entries) {
-          final png = await _render(e.value, 1600, 1200,
-              (layer) => drawing.layer(layer)?.visible ?? true);
+          final png = await _render(
+            e.value,
+            1600,
+            1200,
+            (layer) => drawing.layer(layer)?.visible ?? true,
+          );
           final name = path.split('/').last.replaceAll('.', '_');
           File('${outDir.path}/${name}_${e.key}.png').writeAsBytesSync(png);
         }
@@ -54,26 +59,34 @@ void main() {
 
 final _light = Platform.environment['LIGHT'] != null;
 
-Future<Uint8List> _render(CadDisplayList dl, int w, int h,
-    bool Function(String layer) isLayerVisible) async {
-  final crop =
-      Platform.environment['CROP']?.split(',').map(double.parse).toList();
+Future<Uint8List> _render(
+  CadDisplayList dl,
+  int w,
+  int h,
+  bool Function(String layer) isLayerVisible,
+) async {
+  final crop = Platform.environment['CROP']
+      ?.split(',')
+      .map(double.parse)
+      .toList();
   final bounds = crop == null
       ? dl.robustBounds()
       : (CadBounds()
-        ..add(crop[0], crop[1])
-        ..add(crop[2], crop[3]));
+          ..add(crop[0], crop[1])
+          ..add(crop[2], crop[3]));
   final origin = bounds.isEmpty
       ? Offset.zero
       : Offset(
-          (bounds.minX + bounds.maxX) / 2, (bounds.minY + bounds.maxY) / 2);
+          (bounds.minX + bounds.maxX) / 2,
+          (bounds.minY + bounds.maxY) / 2,
+        );
   final scale = bounds.isEmpty
       ? 1.0
       : 0.92 *
-          [
-            w / bounds.width.clamp(1e-9, double.infinity),
-            h / bounds.height.clamp(1e-9, double.infinity)
-          ].reduce((a, b) => a < b ? a : b);
+            [
+              w / bounds.width.clamp(1e-9, double.infinity),
+              h / bounds.height.clamp(1e-9, double.infinity),
+            ].reduce((a, b) => a < b ? a : b);
   final picture = CadPictureRecorder(
     displayList: dl,
     origin: origin,
@@ -85,9 +98,9 @@ Future<Uint8List> _render(CadDisplayList dl, int w, int h,
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec);
   canvas.drawRect(
-      Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-      Paint()
-        ..color = _light ? const Color(0xFFFFFFFF) : const Color(0xFF1E2127));
+    Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+    Paint()..color = _light ? const Color(0xFFFFFFFF) : const Color(0xFF1E2127),
+  );
   canvas.translate(w / 2, h / 2);
   canvas.scale(scale);
   canvas.drawPicture(picture);

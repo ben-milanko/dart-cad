@@ -88,8 +88,10 @@ class DwgDrawingBuilder {
       order.add(handle);
     }
 
-    final drawing =
-        CadDrawing(format: CadFormat.dwg, version: file.version.tag);
+    final drawing = CadDrawing(
+      format: CadFormat.dwg,
+      version: file.version.tag,
+    );
 
     for (final h in byType[DwgType.layer] ?? const <int>[]) {
       _guard('LAYER', () => _readLayer(h, drawing), h);
@@ -147,8 +149,12 @@ class DwgDrawingBuilder {
       var recs = contents[b.handle] ?? const <DwgEntityRecord>[];
       if (b.owned.isNotEmpty) {
         final rank = {for (var i = 0; i < b.owned.length; i++) b.owned[i]: i};
-        recs = [...recs]..sort((x, y) =>
-            (rank[x.handle] ?? 1 << 30).compareTo(rank[y.handle] ?? 1 << 30));
+        recs = [...recs]
+          ..sort(
+            (x, y) => (rank[x.handle] ?? 1 << 30).compareTo(
+              rank[y.handle] ?? 1 << 30,
+            ),
+          );
       }
       final entities = <CadEntity>[];
       for (final rec in recs) {
@@ -157,11 +163,13 @@ class DwgDrawingBuilder {
       if (b.handle == modelHandle) {
         drawing.modelSpace.addAll(entities);
       } else {
-        drawing.blocks[b.name] = CadBlock(b.name,
-            basePoint: b.base,
-            entities: entities,
-            isXref: b.isXref,
-            xrefPath: b.xrefPath);
+        drawing.blocks[b.name] = CadBlock(
+          b.name,
+          basePoint: b.base,
+          entities: entities,
+          isXref: b.isXref,
+          xrefPath: b.xrefPath,
+        );
       }
     }
 
@@ -180,15 +188,27 @@ class DwgDrawingBuilder {
     drawing.layouts.addAll(layouts);
 
     if (_skipped.isNotEmpty) {
-      _diag.add(CadDiagnostic(CadDiagnosticLevel.info,
-          'entity types not drawn yet: ${_fmtCounts(_skipped)}'));
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.info,
+          'entity types not drawn yet: ${_fmtCounts(_skipped)}',
+        ),
+      );
     }
     if (_failed.isNotEmpty) {
-      _diag.add(CadDiagnostic(CadDiagnosticLevel.warning,
-          'objects that failed to decode: ${_fmtCounts(_failed)}'));
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.warning,
+          'objects that failed to decode: ${_fmtCounts(_failed)}',
+        ),
+      );
       for (final e in _firstError.entries) {
-        _diag.add(CadDiagnostic(
-            CadDiagnosticLevel.info, 'first ${e.key} error: ${e.value}'));
+        _diag.add(
+          CadDiagnostic(
+            CadDiagnosticLevel.info,
+            'first ${e.key} error: ${e.value}',
+          ),
+        );
       }
     }
     drawing.diagnostics.addAll(_diag);
@@ -262,16 +282,18 @@ class DwgDrawingBuilder {
     if (o.version.isR2007Plus) o.readHandle(); // material
     final lt = o.readHandle();
     layerNames[o.handle] = name;
-    drawing.layers[name] = CadLayer(name,
-        color: color is CadIndexColor || color is CadTrueColor
-            ? color
-            : const CadIndexColor(7),
-        linetype: ltypeNames[lt] ?? 'Continuous',
-        lineweight: lw,
-        on: on,
-        frozen: frozen,
-        locked: locked,
-        plottable: plot);
+    drawing.layers[name] = CadLayer(
+      name,
+      color: color is CadIndexColor || color is CadTrueColor
+          ? color
+          : const CadIndexColor(7),
+      linetype: ltypeNames[lt] ?? 'Continuous',
+      lineweight: lw,
+      on: on,
+      frozen: frozen,
+      locked: locked,
+      plottable: plot,
+    );
     _pendingLayerLtypes[name] = lt;
   }
 
@@ -296,20 +318,25 @@ class DwgDrawingBuilder {
       r.readBS();
     }
     ltypeNames[o.handle] = name;
-    drawing.linetypes[name] =
-        CadLinetype(name, description: desc, pattern: pattern);
+    drawing.linetypes[name] = CadLinetype(
+      name,
+      description: desc,
+      pattern: pattern,
+    );
     // Layers read before their linetype get patched up.
     for (final e in _pendingLayerLtypes.entries) {
       if (e.value == o.handle) {
         final l = drawing.layers[e.key]!;
-        drawing.layers[e.key] = CadLayer(l.name,
-            color: l.color,
-            linetype: name,
-            lineweight: l.lineweight,
-            on: l.on,
-            frozen: l.frozen,
-            locked: l.locked,
-            plottable: l.plottable);
+        drawing.layers[e.key] = CadLayer(
+          l.name,
+          color: l.color,
+          linetype: name,
+          lineweight: l.lineweight,
+          on: l.on,
+          frozen: l.frozen,
+          locked: l.locked,
+          plottable: l.plottable,
+        );
       }
     }
   }
@@ -329,12 +356,14 @@ class DwgDrawingBuilder {
     final bigFont = o.readTV();
     styleNames[o.handle] = name;
     if (name.isNotEmpty) {
-      drawing.textStyles[name] = CadTextStyle(name,
-          font: font,
-          bigFont: bigFont,
-          height: height,
-          widthFactor: width == 0 ? 1 : width,
-          oblique: oblique);
+      drawing.textStyles[name] = CadTextStyle(
+        name,
+        font: font,
+        bigFont: bigFont,
+        height: height,
+        widthFactor: width == 0 ? 1 : width,
+        oblique: oblique,
+      );
     }
   }
 

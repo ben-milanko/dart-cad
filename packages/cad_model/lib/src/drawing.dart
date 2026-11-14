@@ -4,14 +4,16 @@ import 'format.dart';
 import 'geometry.dart';
 
 class CadLayer {
-  const CadLayer(this.name,
-      {this.color = const CadIndexColor(7),
-      this.linetype = 'Continuous',
-      this.lineweight = CadLineweight.byDefault,
-      this.on = true,
-      this.frozen = false,
-      this.locked = false,
-      this.plottable = true});
+  const CadLayer(
+    this.name, {
+    this.color = const CadIndexColor(7),
+    this.linetype = 'Continuous',
+    this.lineweight = CadLineweight.byDefault,
+    this.on = true,
+    this.frozen = false,
+    this.locked = false,
+    this.plottable = true,
+  });
 
   final String name;
 
@@ -28,8 +30,11 @@ class CadLayer {
 }
 
 class CadLinetype {
-  const CadLinetype(this.name,
-      {this.description = '', this.pattern = const []});
+  const CadLinetype(
+    this.name, {
+    this.description = '',
+    this.pattern = const [],
+  });
 
   final String name;
   final String description;
@@ -42,12 +47,14 @@ class CadLinetype {
 }
 
 class CadTextStyle {
-  const CadTextStyle(this.name,
-      {this.font = '',
-      this.bigFont = '',
-      this.height = 0,
-      this.widthFactor = 1,
-      this.oblique = 0});
+  const CadTextStyle(
+    this.name, {
+    this.font = '',
+    this.bigFont = '',
+    this.height = 0,
+    this.widthFactor = 1,
+    this.oblique = 0,
+  });
 
   final String name;
   final String font;
@@ -60,12 +67,13 @@ class CadTextStyle {
 }
 
 class CadBlock {
-  CadBlock(this.name,
-      {this.basePoint = CadVec3.zero,
-      List<CadEntity>? entities,
-      this.isXref = false,
-      this.xrefPath = ''})
-      : entities = entities ?? [];
+  CadBlock(
+    this.name, {
+    this.basePoint = CadVec3.zero,
+    List<CadEntity>? entities,
+    this.isXref = false,
+    this.xrefPath = '',
+  }) : entities = entities ?? [];
 
   final String name;
   final CadVec3 basePoint;
@@ -78,8 +86,12 @@ class CadBlock {
 
 /// A paper-space layout (sheet). Model space is [CadDrawing.modelSpace].
 class CadLayout {
-  const CadLayout(this.name,
-      {required this.block, this.tabOrder = 0, this.unitsPerMm});
+  const CadLayout(
+    this.name, {
+    required this.block,
+    this.tabOrder = 0,
+    this.unitsPerMm,
+  });
 
   final String name;
 
@@ -130,13 +142,13 @@ class CadDrawing {
     this.units = CadUnits.unitless,
     this.initialLayout,
     this.modelUnitsPerMm,
-  })  : layers = layers ?? {},
-        linetypes = linetypes ?? {},
-        textStyles = textStyles ?? {},
-        blocks = blocks ?? {},
-        modelSpace = modelSpace ?? [],
-        layouts = layouts ?? [],
-        diagnostics = diagnostics ?? [];
+  }) : layers = layers ?? {},
+       linetypes = linetypes ?? {},
+       textStyles = textStyles ?? {},
+       blocks = blocks ?? {},
+       modelSpace = modelSpace ?? [],
+       layouts = layouts ?? [],
+       diagnostics = diagnostics ?? [];
 
   final CadFormat format;
 
@@ -163,10 +175,10 @@ class CadDrawing {
   final double? modelUnitsPerMm;
 
   late final Map<String, CadLayer> _layersUpper = {
-    for (final l in layers.values) l.name.toUpperCase(): l
+    for (final l in layers.values) l.name.toUpperCase(): l,
   };
   late final Map<String, CadBlock> _blocksUpper = {
-    for (final b in blocks.values) b.name.toUpperCase(): b
+    for (final b in blocks.values) b.name.toUpperCase(): b,
   };
 
   /// Case-insensitive layer lookup (CAD names are case-insensitive).
