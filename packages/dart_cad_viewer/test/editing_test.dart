@@ -87,6 +87,7 @@ Future<void> _mouseDrag(WidgetTester t, Offset from, Offset to) async {
 
 void main() {
   spliceTests();
+  modifyCommandTests();
   testWidgets('click selects, Shift+click and Escape deselect', (t) async {
     final c = await _pump(t, _drawing());
     expect(c.tool, CadTool.select);
@@ -565,5 +566,121 @@ void spliceTests() {
       check('redo');
     }
     c.dispose();
+  });
+}
+
+void modifyCommandTests() {
+  CadDrawing cross() => CadDrawing(
+    layers: {'0': const CadLayer('0')},
+    modelSpace: [
+      _line(0, 0, 100, 0),
+      _line(30, -20, 30, 20),
+      _line(70, -20, 70, 20),
+    ],
+  );
+
+  testWidgets('TRIM and EXTEND by picking', (t) async {
+    final d = cross();
+    final c = await _pump(t, d);
+    c.runCommand('TR');
+    expect(c.command!.picksObjects, isTrue);
+    // Between the two edges: the middle goes.
+    await _click(t, _g(t, c, const Offset(50, 0)));
+    expect(
+      d.modelSpace.whereType<CadLine>().where(
+        (l) => l.start.y == 0 && l.end.y == 0,
+      ),
+      hasLength(2),
+    );
+    // A miss and an uncut object say so.
+    c.tapAt(c.toScreen(const Offset(50, 50)));
+    c.enter();
+    expect(c.command, isNull);
+
+    final d2 = CadDrawing(
+      layers: {'0': const CadLayer('0')},
+      modelSpace: [_line(0, 0, 50, 0), _line(80, -20, 80, 20)],
+    );
+    final c2 = await _pump(t, d2);
+    c2.runCommand('EX');
+    c2.tapAt(c2.toScreen(const Offset(45, 0)));
+    expect((d2.modelSpace.first as CadLine).end.x, closeTo(80, 1e-9));
+    c2.tapAt(c2.toScreen(const Offset(80, 10)));
+    expect(c2.history.last, contains('No boundary'));
+    c2.addEntities([_line(0, 30, 10, 30)]);
+    c2.runCommand('TR');
+    c2.tapAt(c2.toScreen(const Offset(5, 30)));
+    expect(c2.history.last, contains('cutting edge'));
+  });
+
+  testWidgets('FILLET with a radius', (t) async {
+    final d = CadDrawing(
+      layers: {'0': const CadLayer('0')},
+      modelSpace: [_line(0, 0, 40, 0), _line(50, 10, 50, 40)],
+    );
+    final c = await _pump(t, d);
+    c.runCommand('F');
+    expect(c.command!.keywords, ['Radius']);
+    c.commandInput('R');
+    c.commandInput('5');
+    expect(c.filletRadius, 5);
+    c.tapAt(c.toScreen(const Offset(20, 0)));
+    c.tapAt(c.toScreen(const Offset(50, 30)));
+    expect(c.command, isNull);
+    expect(d.modelSpace, hasLength(3));
+    final arc = d.modelSpace.last as CadArc;
+    expect(arc.center.x, closeTo(45, 1e-9));
+    expect(arc.center.y, closeTo(5, 1e-9));
+    // Not a line: a note, still waiting.
+    c.runCommand('F');
+    c.tapAt(
+      c.toScreen(Offset(arc.center.x + 5 * 0.7071, arc.center.y - 5 * 0.7071)),
+    );
+    expect(c.history.last, contains('lines'));
+    c.cancel();
+  });
+
+  testWidgets('EXPLODE, ARRAY and ARRAYPOLAR', (t) async {
+    final d = CadDrawing(
+      layers: {'0': const CadLayer('0')},
+      modelSpace: [
+        const CadPolyline(
+          CadEntityProps(),
+          vertices: [
+            CadPolylineVertex(0, 0),
+            CadPolylineVertex(10, 0),
+            CadPolylineVertex(10, 10),
+          ],
+        ),
+      ],
+    );
+    final c = await _pump(t, d);
+    c.select([d.modelSpace.first]);
+    c.runCommand('X');
+    expect(d.modelSpace, hasLength(2));
+    expect(c.selection, hasLength(2));
+    c.select([d.modelSpace.first]);
+    c.runCommand('AR');
+    c.commandInput('2');
+    c.commandInput('3');
+    c.commandInput('20');
+    c.commandInput('30');
+    expect(d.modelSpace, hasLength(2 + 5));
+    c.select([d.modelSpace.first]);
+    c.runCommand('ARRAYPOLAR');
+    c.commandInput('0,0');
+    c.enter(); // 6 items
+    c.enter(); // full circle
+    expect(d.modelSpace, hasLength(7 + 5));
+    c.select([d.modelSpace.first]);
+    c.runCommand('AR');
+    c.enter();
+    c.enter();
+    c.enter();
+    c.enter();
+    expect(d.modelSpace, hasLength(12 + 3));
+    c.select([d.modelSpace.first]);
+    c.runCommand('X');
+    expect(c.history.last, contains('Nothing'));
   });
 }

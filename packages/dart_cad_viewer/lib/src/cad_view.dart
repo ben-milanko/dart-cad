@@ -657,8 +657,8 @@ class _OverlayPainter extends CustomPainter {
 
   void _hover(Canvas canvas, CadPointer? pointer) {
     final e = pointer?.hover;
-    if (e == null ||
-        controller.command != null && !controller.command!.selecting) {
+    final cmd = controller.command;
+    if (e == null || cmd != null && !cmd.selecting && !cmd.picksObjects) {
       return;
     }
     _primitives(
@@ -909,7 +909,8 @@ class _OverlayPainter extends CustomPainter {
     final p = c.toScreen(pointer.world);
     final color = dark ? const Color(0xFFE6E6E6) : const Color(0xFF202020);
     final paint = _stroke(color, 1);
-    final picking = c.command == null || c.command!.selecting;
+    final picking =
+        c.command == null || c.command!.selecting || c.command!.picksObjects;
     const arm = 28.0;
     final gap = picking ? c.pickRadius + 1 : 0.0;
     canvas.drawLine(Offset(p.dx - arm, p.dy), Offset(p.dx - gap, p.dy), paint);

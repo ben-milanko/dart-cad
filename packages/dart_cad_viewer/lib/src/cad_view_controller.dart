@@ -405,7 +405,7 @@ class CadViewController extends ChangeNotifier {
   bool get _wantsPoint =>
       _tool == CadTool.measure ||
       _gripDrag != null ||
-      (_command != null && !_command!.selecting);
+      (_command != null && !_command!.selecting && !_command!.picksObjects);
 
   /// Where ortho and perpendicular measure from.
   Offset? get _basePoint {
@@ -717,6 +717,76 @@ class CadViewController extends ChangeNotifier {
   /// Distance the last OFFSET used.
   double? offsetDistance;
 
+  /// Radius FILLET uses (0 for a sharp corner).
+  double filletRadius = 0;
+
+  /// Adds a line to the command history (a command's feedback).
+  void note(String message) {
+    _log(message);
+    notifyListeners();
+  }
+
+  /// Cutting edges or boundaries for TRIM/EXTEND on [e]: the curves of
+  /// other visible objects (near [e] unless [everywhere]).
+  List<CadCurve> edgesFor(CadEntity e, {bool everywhere = false}) {
+    final b = _pick.boundsOf(e);
+    final Iterable<CadEntity> others = everywhere || b == null
+        ? entities
+        : _pick.near(b.minX, b.minY, b.maxX, b.maxY);
+    return [
+      for (final o in others)
+        if (!identical(o, e) && isLayerVisible(o.props.layer)) ...curvesOf(o),
+    ];
+  }
+
+  /// Replaces [old] with [pieces] (TRIM): the first takes its place in
+  /// draw order; none removes it.
+  void replaceWithPieces(
+    CadEntity old,
+    List<CadEntity> pieces, {
+    String label = 'Edit',
+  }) {
+    _selection = [
+      for (final e in _selection)
+        if (!identical(e, old)) e,
+    ];
+    if (pieces.isEmpty) {
+      session.change(entities, remove: [old], label: label);
+    } else {
+      session.change(
+        entities,
+        replace: {old: pieces.first},
+        add: pieces.skip(1),
+        label: label,
+      );
+    }
+  }
+
+  /// Replaces each key of [changes] with its parts (EXPLODE), selecting
+  /// the results.
+  void explode(Map<CadEntity, List<CadEntity>> changes) {
+    for (final parts in changes.values) {
+      for (final p in parts) {
+        _ensureLayer(p.props.layer);
+      }
+    }
+    final keep = [
+      for (final e in _selection)
+        if (!changes.keys.any((k) => identical(k, e))) e,
+    ];
+    session.change(
+      entities,
+      label: 'Explode',
+      replace: {
+        for (final MapEntry(:key, :value) in changes.entries) key: value.first,
+      },
+      add: [for (final parts in changes.values) ...parts.skip(1)],
+    );
+    _selection = [...keep, for (final parts in changes.values) ...parts];
+    _selectionVersion++;
+    notifyListeners();
+  }
+
   static double _niceLength(double v) {
     if (!(v > 0) || !v.isFinite) return 1;
     final p = math.pow(10, (math.log(v) / math.ln10).floor()).toDouble();
@@ -911,6 +981,7 @@ class CadViewController extends ChangeNotifier {
     _command = cmd;
     lastCommand = cmd.name;
     _log('Command: ${cmd.name}');
+    cmd.started();
     _settle();
   }
 
@@ -1027,7 +1098,7 @@ class CadViewController extends ChangeNotifier {
   void tapAt(Offset screen, {bool shift = false}) {
     final cmd = _command;
     if (cmd != null && !cmd.selecting) {
-      cmd.point(pointFor(screen));
+      cmd.point(cmd.picksObjects ? toWorld(screen) : pointFor(screen));
       _settle();
       return;
     }

@@ -36,6 +36,10 @@ abstract class CadCommand {
   /// True when the next input is free text (TEXT contents).
   bool get acceptsText => false;
 
+  /// True when the next click picks an object rather than a point: no
+  /// object snap, and the pick box shows.
+  bool get picksObjects => false;
+
   bool _done = false;
 
   /// Finished or cancelled; the controller drops it.
@@ -44,6 +48,9 @@ abstract class CadCommand {
   void finish() => _done = true;
 
   void point(Offset p) {}
+
+  /// Called once the controller has made this the running command.
+  void started() {}
 
   /// A bare number. Commands waiting for a point from [base] treat it as
   /// a distance along the cursor direction (direct distance entry).
@@ -97,6 +104,12 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'MI' || 'MIRROR' => MirrorCommand(c),
       'E' || 'ERASE' || 'DEL' || 'DELETE' => EraseCommand(c),
       'O' || 'OFFSET' => OffsetCommand(c),
+      'TR' || 'TRIM' => TrimCommand(c),
+      'EX' || 'EXTEND' => TrimCommand(c, extend: true),
+      'F' || 'FILLET' => FilletCommand(c),
+      'X' || 'EXPLODE' => ExplodeCommand(c),
+      'AR' || 'ARRAY' || 'ARRAYRECT' => ArrayCommand(c),
+      'ARRAYPOLAR' || 'AP' => PolarArrayCommand(c),
       _ => null,
     };
 
@@ -116,6 +129,12 @@ const commandHelp = <(String, String, String)>[
   ('SCALE', 'SC', 'Scale objects'),
   ('MIRROR', 'MI', 'Mirror objects'),
   ('OFFSET', 'O', 'Offset lines, circles, arcs and polylines'),
+  ('TRIM', 'TR', 'Trim objects at their intersections'),
+  ('EXTEND', 'EX', 'Extend lines to the nearest boundary'),
+  ('FILLET', 'F', 'Round or square the corner between two lines'),
+  ('EXPLODE', 'X', 'Break blocks and polylines into their parts'),
+  ('ARRAY', 'AR', 'Copy objects in rows and columns'),
+  ('ARRAYPOLAR', 'AP', 'Copy objects round a centre'),
   ('ERASE', 'E', 'Erase objects'),
   ('UNDO', 'U', 'Undo the last change'),
   ('REDO', '', 'Redo'),
@@ -566,6 +585,11 @@ abstract class _SelectionCommand extends CadCommand {
   void begin() {}
 
   @override
+  void started() {
+    if (!_selecting) begin();
+  }
+
+  @override
   void enter() {
     if (_selecting) {
       if (c.selection.isEmpty) {
@@ -581,9 +605,7 @@ abstract class _SelectionCommand extends CadCommand {
 }
 
 class EraseCommand extends _SelectionCommand {
-  EraseCommand(super.c) {
-    if (!_selecting) begin();
-  }
+  EraseCommand(super.c);
 
   @override
   String get name => 'ERASE';
@@ -839,6 +861,9 @@ class OffsetCommand extends CadCommand {
       : 'Specify point on side to offset';
 
   @override
+  bool get picksObjects => _distance != null && _source == null;
+
+  @override
   bool value(double v) {
     if (_distance != null || v <= 0) return false;
     _distance = c.offsetDistance = v;
@@ -1017,4 +1042,291 @@ Offset? parsePoint(String s, Offset? last) {
   if (p == null) return null;
   if (rel) return (last ?? Offset.zero) + p;
   return p;
+}
+
+/// TRIM and EXTEND in AutoCAD's quick mode: every visible object is a
+/// cutting edge or boundary; click the part to trim or the end to extend.
+class TrimCommand extends CadCommand {
+  TrimCommand(super.c, {this.extend = false});
+
+  final bool extend;
+
+  @override
+  String get name => extend ? 'EXTEND' : 'TRIM';
+
+  @override
+  String get prompt => extend
+      ? 'Select object to extend (Enter to finish)'
+      : 'Select object to trim (Enter to finish)';
+
+  @override
+  bool get picksObjects => true;
+
+  @override
+  void point(Offset p) {
+    final e = c.entityAt(p);
+    if (e == null) return;
+    if (extend) {
+      final n = extendEntity(e, c.edgesFor(e, everywhere: true), p.dx, p.dy);
+      if (n == null) {
+        c.note('No boundary in that direction.');
+      } else {
+        c.replaceEntity(e, n, label: 'Extend');
+      }
+      return;
+    }
+    final pieces = trimEntity(e, c.edgesFor(e), p.dx, p.dy);
+    if (pieces == null) {
+      c.note('Object does not cross a cutting edge.');
+    } else {
+      c.replaceWithPieces(e, pieces, label: 'Trim');
+    }
+  }
+}
+
+/// FILLET between two lines, with a radius (0 makes a sharp corner).
+class FilletCommand extends CadCommand {
+  FilletCommand(super.c);
+
+  CadLine? _first;
+  Offset? _firstAt;
+  bool _askRadius = false;
+
+  @override
+  String get name => 'FILLET';
+
+  @override
+  String get prompt => _askRadius
+      ? 'Specify fillet radius <${c.formatLength(c.filletRadius)}>'
+      : _first == null
+      ? 'Select first line (radius ${c.formatLength(c.filletRadius)})'
+      : 'Select second line';
+
+  @override
+  List<String> get keywords =>
+      _first == null && !_askRadius ? const ['Radius'] : const [];
+
+  @override
+  bool get picksObjects => !_askRadius;
+
+  @override
+  bool keyword(String k) {
+    if (k == 'R' && _first == null) {
+      _askRadius = true;
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  bool value(double v) {
+    if (!_askRadius || v < 0) return false;
+    c.filletRadius = v;
+    _askRadius = false;
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (_askRadius) {
+      _askRadius = false;
+    } else {
+      finish();
+    }
+  }
+
+  @override
+  void point(Offset p) {
+    if (_askRadius) return;
+    final e = c.entityAt(p);
+    if (e is! CadLine) {
+      if (e != null) c.note('FILLET works on lines.');
+      return;
+    }
+    final first = _first;
+    if (first == null) {
+      _first = e;
+      _firstAt = p;
+      c.select([e]);
+      return;
+    }
+    if (identical(first, e)) return;
+    final r = filletLines(
+      first,
+      (_firstAt!.dx, _firstAt!.dy),
+      e,
+      (p.dx, p.dy),
+      c.filletRadius,
+    );
+    if (r == null) {
+      c.note('Lines are parallel or too short for that radius.');
+      return;
+    }
+    final (a, b, arc) = r;
+    c.clearSelection();
+    c.session.change(
+      c.entities,
+      label: 'Fillet',
+      replace: {first: a, e: b},
+      add: [?arc],
+    );
+    finish();
+  }
+}
+
+class ExplodeCommand extends _SelectionCommand {
+  ExplodeCommand(super.c);
+
+  @override
+  String get name => 'EXPLODE';
+
+  @override
+  String get selectedPrompt => '';
+
+  @override
+  void begin() {
+    final changes = <CadEntity, List<CadEntity>>{};
+    for (final e in c.selection) {
+      final parts = explodeEntity(e, c.drawing);
+      if (parts != null && parts.isNotEmpty) changes[e] = parts;
+    }
+    if (changes.isEmpty) {
+      c.note('Nothing in the selection explodes.');
+    } else {
+      c.explode(changes);
+      if (changes.length < c.selection.length) {
+        c.note('${c.selection.length - changes.length} could not be exploded.');
+      }
+    }
+    finish();
+  }
+}
+
+/// Rectangular ARRAY: rows, columns and their spacing.
+class ArrayCommand extends _SelectionCommand {
+  ArrayCommand(super.c);
+
+  int? _rows, _cols;
+  double? _rowGap;
+
+  @override
+  String get name => 'ARRAY';
+
+  @override
+  String get selectedPrompt => _rows == null
+      ? 'Enter number of rows <1>'
+      : _cols == null
+      ? 'Enter number of columns <4>'
+      : _rowGap == null
+      ? 'Specify the distance between rows'
+      : 'Specify the distance between columns';
+
+  double get _size {
+    final b = c.pickIndex.boundsOfAll(c.selection);
+    return b.isEmpty ? 1 : math.max(b.width, b.height) * 1.5;
+  }
+
+  @override
+  bool value(double v) {
+    if (selecting) return false;
+    if (_rows == null) {
+      if (v < 1) return false;
+      _rows = v.round();
+    } else if (_cols == null) {
+      if (v < 1) return false;
+      _cols = v.round();
+    } else if (_rowGap == null) {
+      _rowGap = v;
+    } else {
+      _make(v);
+    }
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (selecting) return super.enter();
+    if (_rows == null) {
+      _rows = 1;
+    } else if (_cols == null) {
+      _cols = 4;
+    } else if (_rowGap == null) {
+      _rowGap = _size;
+    } else {
+      _make(_size);
+    }
+  }
+
+  void _make(double colGap) {
+    final copies = rectangularArray(
+      c.selection,
+      _rows!,
+      _cols!,
+      colGap,
+      _rowGap!,
+    );
+    c.addEntities(copies, label: 'Array');
+    finish();
+  }
+}
+
+/// ARRAYPOLAR: copies round a centre point.
+class PolarArrayCommand extends _SelectionCommand {
+  PolarArrayCommand(super.c);
+
+  Offset? _center;
+  int? _count;
+
+  @override
+  String get name => 'ARRAYPOLAR';
+
+  @override
+  String get selectedPrompt => _center == null
+      ? 'Specify center point of array'
+      : _count == null
+      ? 'Enter number of items <6>'
+      : 'Specify the angle to fill <360>';
+
+  @override
+  Offset? get base => selecting ? null : _center;
+
+  @override
+  void point(Offset p) {
+    _center ??= p;
+  }
+
+  @override
+  bool value(double v) {
+    if (_center == null) return false;
+    if (_count == null) {
+      if (v < 2) return false;
+      _count = v.round();
+      return true;
+    }
+    _make(v * math.pi / 180);
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (selecting) return super.enter();
+    if (_center == null) return;
+    if (_count == null) {
+      _count = 6;
+    } else {
+      _make(2 * math.pi);
+    }
+  }
+
+  void _make(double fill) {
+    final copies = polarArray(
+      c.selection,
+      _center!.dx,
+      _center!.dy,
+      _count!,
+      fill,
+    );
+    c.addEntities(copies, label: 'Array');
+    finish();
+  }
 }
