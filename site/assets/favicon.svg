@@ -1,13 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- DartCAD mark: a door-swing arc (a quarter circle with its two radii,
+       the most familiar symbol on a floor plan) on blueprint paper, with an
+       amber CAD crosshair and pick box snapped to the arc.
+       The same artwork is the app icon. tool/make_icons.sh renders it with
+       rx="0" (full bleed) for iOS, the web's maskable icons and
+       icon-1024.png, and as-is (rounded) everywhere else. -->
   <defs>
-    <linearGradient id="dc-bg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#3584F5"/>
-      <stop offset="1" stop-color="#143F9C"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2F6FDE"/>
+      <stop offset="1" stop-color="#0B3784"/>
     </linearGradient>
+    <clipPath id="tile">
+      <rect width="1024" height="1024" rx="224"/>
+    </clipPath>
   </defs>
-  <rect x="1" y="1" width="30" height="30" rx="7.5" fill="url(#dc-bg)"/>
-  <path d="M4 10.5h24M4 21.5h24M10.5 4v24M21.5 4v24" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
-  <path d="M6.5 25.5A19 19 0 0 1 25.5 6.5" stroke="#FFB547" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-  <path d="M16 5.5v6.2M16 20.3v6.2M5.5 16h6.2M20.3 16h6.2" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>
-  <rect x="12.9" y="12.9" width="6.2" height="6.2" rx=".9" stroke="#fff" stroke-width="1.9" fill="none"/>
+
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+
+  <!-- blueprint grid: minor every 64, major every 256 -->
+  <g clip-path="url(#tile)" stroke="#FFFFFF" fill="none">
+    <path stroke-opacity="0.07" stroke-width="3"
+          d="M64 0V1024M128 0V1024M192 0V1024M320 0V1024M384 0V1024M448 0V1024M576 0V1024M640 0V1024M704 0V1024M832 0V1024M896 0V1024M960 0V1024
+             M0 64H1024M0 128H1024M0 192H1024M0 320H1024M0 384H1024M0 448H1024M0 576H1024M0 640H1024M0 704H1024M0 832H1024M0 896H1024M0 960H1024"/>
+    <path stroke-opacity="0.14" stroke-width="4"
+          d="M256 0V1024M512 0V1024M768 0V1024M0 256H1024M0 512H1024M0 768H1024"/>
+  </g>
+
+  <!-- the door swing: hinge at (288,760), leaf up to (288,312), arc to (736,760) -->
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 736 760 H 288 V 312" stroke-width="44"/>
+    <path d="M 288 312 A 448 448 0 0 1 736 760" stroke-width="22" stroke-dasharray="1 0"/>
+  </g>
+  <!-- hinge node -->
+  <circle cx="288" cy="760" r="34" fill="#FFFFFF"/>
+
+  <!-- amber crosshair + pick box, snapped to the arc at 45 degrees:
+       (288 + 448 cos45, 760 - 448 sin45) = (605, 443) -->
+  <g stroke="#FFB020" stroke-linecap="round" fill="none">
+    <path d="M 605 263 V 391 M 605 495 V 623 M 425 443 H 553 M 657 443 H 785" stroke-width="22"/>
+    <rect x="553" y="391" width="104" height="104" rx="10" stroke-width="22"/>
+  </g>
 </svg>
