@@ -46,6 +46,18 @@ Future<void> drain(WidgetTester t, [int rounds = 10]) async {
   }
 }
 
+/// Pumps until [done] holds, letting real async work run in between.
+Future<void> waitUntil(WidgetTester t, bool Function() done) async {
+  for (var i = 0; i < 200; i++) {
+    await t.pump(const Duration(milliseconds: 20));
+    if (done()) return;
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+  }
+  throw TestFailure('timed out');
+}
+
 /// Pumps until [finder] matches, letting real async work (file reads,
 /// the parse isolate) run in between.
 Future<void> waitFor(WidgetTester t, Finder finder) async {
