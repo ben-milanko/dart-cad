@@ -27,6 +27,7 @@ it.
 | `cad_model` | Format-neutral drawing model: entities, layers, blocks, line styles, colour tables, units. Also format detection. |
 | `cad_dwg` | DWG reader (R13 to 2018+, `AC1012`–`AC1032`) into `cad_model`. |
 | `cad_dgn` | DGN reader (V7 ISFF and V8 OLE) into `cad_model`. |
+| `cad_dxf` | DXF reader (ASCII R12 to 2018, binary) into `cad_model`, and an AutoCAD 2000 (`AC1015`) DXF writer from it. |
 | `cad_graphics` | Drawing to display list: block/cell expansion, ByLayer/ByBlock resolution, linetypes, curve tessellation, extents. |
 | `dart_cad_viewer` | Flutter widgets: `CadView` (pan/zoom, zoom to box, measure with vertex snapping, keyboard control) and `CadLayerList` (filter, solo), driven by a `CadViewController`. The only package that imports Flutter. |
 
