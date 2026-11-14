@@ -5,7 +5,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Opens this file on launch (desktop development):
 /// `--dart-define=CAD_FILE=/path/to/drawing.dwg`.
