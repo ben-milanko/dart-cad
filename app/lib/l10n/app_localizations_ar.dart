@@ -1,0 +1,581 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline => 'عرض رسومات DWG وDXF وDGN وتحريرها';
+
+  @override
+  String get openDrawing => 'فتح رسم';
+
+  @override
+  String get newDrawing => 'رسم جديد';
+
+  @override
+  String dropHint(String shortcut) {
+    return 'أو أفلت ملفًا هنا · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018 وDXF وDGN V7 وV8';
+
+  @override
+  String get recentFiles => 'الأخيرة';
+
+  @override
+  String get clearRecent => 'مسح';
+
+  @override
+  String get removeFromList => 'إزالة من القائمة';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get ok => 'موافق';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get discardTitle => 'تجاهل التغييرات؟';
+
+  @override
+  String discardBody(String name) {
+    return 'يحتوي $name على تغييرات لم تُحفظ.';
+  }
+
+  @override
+  String get discardBodyUntitled => 'يحتوي هذا الرسم على تغييرات لم تُحفظ.';
+
+  @override
+  String get discard => 'تجاهل';
+
+  @override
+  String get untitled => 'بلا عنوان';
+
+  @override
+  String get drawing => 'رسم';
+
+  @override
+  String get dxfFileType => 'رسم DXF';
+
+  @override
+  String get drawingsFileType => 'الرسومات';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return 'تعذّر حفظ $name: $error';
+  }
+
+  @override
+  String saved(String name) {
+    return 'تم حفظ $name';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return 'تعذّر فتح منتقي الملفات: $error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return 'تعذّرت قراءة $name. ربما نُقل أو حُذف.';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'تعذّرت قراءة أجزاء من هذا الرسم ($countString خطأ). راجع معلومات الرسم.',
+      many:
+          'تعذّرت قراءة أجزاء من هذا الرسم ($countString خطأً). راجع معلومات الرسم.',
+      few:
+          'تعذّرت قراءة أجزاء من هذا الرسم ($countString أخطاء). راجع معلومات الرسم.',
+      two: 'تعذّرت قراءة أجزاء من هذا الرسم (خطآن). راجع معلومات الرسم.',
+      one: 'تعذّرت قراءة أجزاء من هذا الرسم (خطأ واحد). راجع معلومات الرسم.',
+      zero: 'تعذّرت قراءة أجزاء من هذا الرسم. راجع معلومات الرسم.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name: $message';
+  }
+
+  @override
+  String get notADrawing => 'ليس ملف DWG أو DXF أو DGN';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return 'تعذّرت قراءة $name: $error';
+  }
+
+  @override
+  String opening(String name) {
+    return 'جارٍ فتح $name…';
+  }
+
+  @override
+  String get dropToOpen => 'أفلت ملف DWG أو DXF أو DGN لفتحه';
+
+  @override
+  String get info => 'معلومات';
+
+  @override
+  String get dismiss => 'إغلاق';
+
+  @override
+  String repeatCommand(String command) {
+    return 'تكرار $command';
+  }
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String undoNamed(String label) {
+    return 'تراجع عن $label';
+  }
+
+  @override
+  String get redo => 'إعادة';
+
+  @override
+  String redoNamed(String label) {
+    return 'إعادة $label';
+  }
+
+  @override
+  String get deselectAll => 'إلغاء تحديد الكل';
+
+  @override
+  String get selectAll => 'تحديد الكل';
+
+  @override
+  String get undoPaste => 'لصق';
+
+  @override
+  String get propertiesTab => 'الخصائص';
+
+  @override
+  String get layersTab => 'الطبقات';
+
+  @override
+  String get closeDrawing => 'إغلاق الرسم';
+
+  @override
+  String get zoomOut => 'تصغير (−)';
+
+  @override
+  String get zoomIn => 'تكبير (+)';
+
+  @override
+  String get zoomExtentsHome => 'تكبير إلى الحدود (Home)';
+
+  @override
+  String get zoomExtents => 'تكبير إلى الحدود';
+
+  @override
+  String get propertiesAndLayers => 'الخصائص والطبقات';
+
+  @override
+  String get fileMenu => 'ملف';
+
+  @override
+  String get openFile => 'فتح…';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get saveAsDxf => 'حفظ بتنسيق DXF…';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get languageSystem => 'لغة النظام';
+
+  @override
+  String get toolSelect => 'تحديد';
+
+  @override
+  String get toolPan => 'تحريك العرض';
+
+  @override
+  String get toolZoomWindow => 'تكبير إلى مربع (Z)';
+
+  @override
+  String get toolMeasure => 'قياس (DI)';
+
+  @override
+  String get showLineweights => 'إظهار سماكات الخطوط';
+
+  @override
+  String get darkBackground => 'خلفية داكنة';
+
+  @override
+  String get displayMenu => 'العرض';
+
+  @override
+  String get drawingInfo => 'معلومات الرسم';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'معلومات الرسم ($countString رسالة من القارئ)',
+      many: 'معلومات الرسم ($countString رسالة من القارئ)',
+      few: 'معلومات الرسم ($countString رسائل من القارئ)',
+      two: 'معلومات الرسم (رسالتان من القارئ)',
+      one: 'معلومات الرسم (رسالة واحدة من القارئ)',
+      zero: 'معلومات الرسم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => 'رسم وتعديل';
+
+  @override
+  String get paletteDraw => 'رسم';
+
+  @override
+  String get paletteModify => 'تعديل';
+
+  @override
+  String get hintDragZoomBox => 'اسحب مربعًا للتكبير إليه';
+
+  @override
+  String get hintMeasureFirstClick => 'انقر النقطة الأولى · يلتقط الرؤوس';
+
+  @override
+  String get hintMeasureFirstTap => 'المس النقطة الأولى · يلتقط الرؤوس';
+
+  @override
+  String get hintMeasureSecondClick => 'انقر النقطة الثانية';
+
+  @override
+  String get hintMeasureSecondTap => 'المس النقطة الثانية';
+
+  @override
+  String get doneEsc => 'تم (Esc)';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$visibleString/$totalString طبقة',
+      many: '$visibleString/$totalString طبقة',
+      few: '$visibleString/$totalString طبقات',
+      two: '$visibleString/$totalString طبقة',
+      one: '$visibleString/1 طبقة',
+      zero: '$visibleString/$totalString طبقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString محدد';
+  }
+
+  @override
+  String get statusGrid => 'شبكة';
+
+  @override
+  String get statusSnap => 'التقاط';
+
+  @override
+  String get statusPolar => 'قطبي';
+
+  @override
+  String get statusOsnap => 'التقاط كائن';
+
+  @override
+  String get statusOrtho => 'تعامد';
+
+  @override
+  String get statusGridTooltip => 'عرض الشبكة (F7)';
+
+  @override
+  String get statusSnapTooltip => 'الالتقاط بالشبكة (F9)';
+
+  @override
+  String get statusPolarTooltip => 'التتبع القطبي، 45° (F10)';
+
+  @override
+  String get statusOsnapTooltip => 'الالتقاط بالكائن (F3)';
+
+  @override
+  String get statusOrthoTooltip => 'وضع التعامد (F8)';
+
+  @override
+  String get typeACommand => 'اكتب أمرًا';
+
+  @override
+  String get typeAValue => 'اكتب قيمة';
+
+  @override
+  String get valueHint => 'قيمة، أو x,y أو @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => 'التنسيق';
+
+  @override
+  String get infoVersion => 'الإصدار';
+
+  @override
+  String get infoUnits => 'الوحدات';
+
+  @override
+  String get infoModelEntities => 'كائنات النموذج';
+
+  @override
+  String get infoLayers => 'الطبقات';
+
+  @override
+  String get infoBlocks => 'الكتل';
+
+  @override
+  String get infoLayouts => 'التخطيطات';
+
+  @override
+  String get infoNone => 'لا يوجد';
+
+  @override
+  String get unitsNotSet => 'غير محددة';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': 'بوصة',
+      'feet': 'قدم',
+      'miles': 'ميل',
+      'millimeters': 'مليمتر',
+      'centimeters': 'سنتيمتر',
+      'meters': 'متر',
+      'kilometers': 'كيلومتر',
+      'other': 'بلا وحدات',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => 'قُرئ دون مشكلات.';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'رسائل القارئ ($countString)';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…و$countString أخرى';
+  }
+
+  @override
+  String get noSelection => 'لا يوجد تحديد';
+
+  @override
+  String get currentLayer => 'الطبقة الحالية';
+
+  @override
+  String get selectionHelp =>
+      'حدد كائنات لعرض خصائصها وتغييرها. انقر للاختيار، واسحب من اليسار إلى اليمين للتحديد بالنافذة أو من اليمين إلى اليسار للتحديد بالتقاطع.';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type ($countString)';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'الكل ($countString)';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => 'عام';
+
+  @override
+  String get sectionGeometry => 'الهندسة';
+
+  @override
+  String get propLayer => 'الطبقة';
+
+  @override
+  String get propColor => 'اللون';
+
+  @override
+  String get propLinetype => 'نوع الخط';
+
+  @override
+  String get propLineweight => 'سماكة الخط';
+
+  @override
+  String get varies => '*متنوع*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value مم';
+  }
+
+  @override
+  String get propStartX => 'X البداية';
+
+  @override
+  String get propStartY => 'Y البداية';
+
+  @override
+  String get propEndX => 'X النهاية';
+
+  @override
+  String get propEndY => 'Y النهاية';
+
+  @override
+  String get propLength => 'الطول';
+
+  @override
+  String get propAngle => 'الزاوية';
+
+  @override
+  String get propCenterX => 'X المركز';
+
+  @override
+  String get propCenterY => 'Y المركز';
+
+  @override
+  String get propRadius => 'نصف القطر';
+
+  @override
+  String get propDiameter => 'القطر';
+
+  @override
+  String get propCircumference => 'المحيط';
+
+  @override
+  String get propArea => 'المساحة';
+
+  @override
+  String get propStartAngle => 'زاوية البداية';
+
+  @override
+  String get propEndAngle => 'زاوية النهاية';
+
+  @override
+  String get propArcLength => 'طول القوس';
+
+  @override
+  String get propVertices => 'الرؤوس';
+
+  @override
+  String get propClosed => 'مغلق';
+
+  @override
+  String get propGlobalWidth => 'العرض الكلي';
+
+  @override
+  String get propContents => 'المحتوى';
+
+  @override
+  String get propHeight => 'الارتفاع';
+
+  @override
+  String get propRotation => 'الدوران';
+
+  @override
+  String get propPosition => 'الموضع';
+
+  @override
+  String get propStyle => 'النمط';
+
+  @override
+  String get propName => 'الاسم';
+
+  @override
+  String get propScale => 'المقياس';
+
+  @override
+  String get propAttribute => 'السمة';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => 'الحد الأدنى للامتداد';
+
+  @override
+  String get propExtentsMax => 'الحد الأقصى للامتداد';
+
+  @override
+  String get editText => 'تحرير النص';
+}

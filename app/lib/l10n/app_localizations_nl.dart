@@ -1,0 +1,571 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Dutch Flemish (`nl`).
+class AppLocalizationsNl extends AppLocalizations {
+  AppLocalizationsNl([String locale = 'nl']) : super(locale);
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline => 'DWG-, DXF- en DGN-tekeningen bekijken en bewerken';
+
+  @override
+  String get openDrawing => 'Tekening openen';
+
+  @override
+  String get newDrawing => 'Nieuwe tekening';
+
+  @override
+  String dropHint(String shortcut) {
+    return 'of zet hier een bestand neer · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 en V8';
+
+  @override
+  String get recentFiles => 'Recent';
+
+  @override
+  String get clearRecent => 'Wissen';
+
+  @override
+  String get removeFromList => 'Uit lijst verwijderen';
+
+  @override
+  String get cancel => 'Annuleren';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get close => 'Sluiten';
+
+  @override
+  String get discardTitle => 'Wijzigingen negeren?';
+
+  @override
+  String discardBody(String name) {
+    return '$name heeft wijzigingen die niet zijn opgeslagen.';
+  }
+
+  @override
+  String get discardBodyUntitled =>
+      'Deze tekening heeft wijzigingen die niet zijn opgeslagen.';
+
+  @override
+  String get discard => 'Negeren';
+
+  @override
+  String get untitled => 'Naamloos';
+
+  @override
+  String get drawing => 'Tekening';
+
+  @override
+  String get dxfFileType => 'DXF-tekening';
+
+  @override
+  String get drawingsFileType => 'Tekeningen';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return 'Kan $name niet opslaan: $error';
+  }
+
+  @override
+  String saved(String name) {
+    return '$name opgeslagen';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return 'Kan de bestandskiezer niet openen: $error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return 'Kan $name niet lezen. Het bestand is mogelijk verplaatst of verwijderd.';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Delen van deze tekening konden niet worden gelezen ($countString fouten). Zie tekeninginfo.',
+      one: 'Delen van deze tekening konden niet worden gelezen (1 fout). Zie tekeninginfo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name: $message';
+  }
+
+  @override
+  String get notADrawing => 'Geen DWG-, DXF- of DGN-bestand';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return 'Kan $name niet lezen: $error';
+  }
+
+  @override
+  String opening(String name) {
+    return '$name openen…';
+  }
+
+  @override
+  String get dropToOpen =>
+      'Zet een DWG-, DXF- of DGN-bestand neer om het te openen';
+
+  @override
+  String get info => 'Info';
+
+  @override
+  String get dismiss => 'Sluiten';
+
+  @override
+  String repeatCommand(String command) {
+    return '$command herhalen';
+  }
+
+  @override
+  String get undo => 'Ongedaan maken';
+
+  @override
+  String undoNamed(String label) {
+    return '$label ongedaan maken';
+  }
+
+  @override
+  String get redo => 'Opnieuw';
+
+  @override
+  String redoNamed(String label) {
+    return '$label opnieuw';
+  }
+
+  @override
+  String get deselectAll => 'Alles deselecteren';
+
+  @override
+  String get selectAll => 'Alles selecteren';
+
+  @override
+  String get undoPaste => 'Plakken';
+
+  @override
+  String get propertiesTab => 'Eigenschappen';
+
+  @override
+  String get layersTab => 'Lagen';
+
+  @override
+  String get closeDrawing => 'Tekening sluiten';
+
+  @override
+  String get zoomOut => 'Uitzoomen (−)';
+
+  @override
+  String get zoomIn => 'Inzoomen (+)';
+
+  @override
+  String get zoomExtentsHome => 'Zoom op alles (Home)';
+
+  @override
+  String get zoomExtents => 'Zoom op alles';
+
+  @override
+  String get propertiesAndLayers => 'Eigenschappen en lagen';
+
+  @override
+  String get fileMenu => 'Bestand';
+
+  @override
+  String get openFile => 'Openen…';
+
+  @override
+  String get save => 'Opslaan';
+
+  @override
+  String get saveAsDxf => 'Opslaan als DXF…';
+
+  @override
+  String get language => 'Taal';
+
+  @override
+  String get languageSystem => 'Systeemstandaard';
+
+  @override
+  String get toolSelect => 'Selecteren';
+
+  @override
+  String get toolPan => 'Pannen';
+
+  @override
+  String get toolZoomWindow => 'Zoom op venster (Z)';
+
+  @override
+  String get toolMeasure => 'Meten (DI)';
+
+  @override
+  String get showLineweights => 'Lijndiktes tonen';
+
+  @override
+  String get darkBackground => 'Donkere achtergrond';
+
+  @override
+  String get displayMenu => 'Weergave';
+
+  @override
+  String get drawingInfo => 'Tekeninginfo';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tekeninginfo ($countString lezermeldingen)',
+      one: 'Tekeninginfo (1 lezermelding)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => 'Tekenen en wijzigen';
+
+  @override
+  String get paletteDraw => 'Tekenen';
+
+  @override
+  String get paletteModify => 'Wijzigen';
+
+  @override
+  String get hintDragZoomBox => 'Sleep een kader om erop in te zoomen';
+
+  @override
+  String get hintMeasureFirstClick =>
+      'Klik op het eerste punt · snapt naar hoekpunten';
+
+  @override
+  String get hintMeasureFirstTap =>
+      'Tik op het eerste punt · snapt naar hoekpunten';
+
+  @override
+  String get hintMeasureSecondClick => 'Klik op het tweede punt';
+
+  @override
+  String get hintMeasureSecondTap => 'Tik op het tweede punt';
+
+  @override
+  String get doneEsc => 'Klaar (Esc)';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$visibleString/$totalString lagen',
+      one: '$visibleString/1 laag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString geselecteerd';
+  }
+
+  @override
+  String get statusGrid => 'RASTER';
+
+  @override
+  String get statusSnap => 'SNAP';
+
+  @override
+  String get statusPolar => 'POLAIR';
+
+  @override
+  String get statusOsnap => 'OSNAP';
+
+  @override
+  String get statusOrtho => 'ORTHO';
+
+  @override
+  String get statusGridTooltip => 'Rasterweergave (F7)';
+
+  @override
+  String get statusSnapTooltip => 'Snappen op raster (F9)';
+
+  @override
+  String get statusPolarTooltip => 'Polaire tracking, 45° (F10)';
+
+  @override
+  String get statusOsnapTooltip => 'Objectsnap (F3)';
+
+  @override
+  String get statusOrthoTooltip => 'Orthomodus (F8)';
+
+  @override
+  String get typeACommand => 'Typ een opdracht';
+
+  @override
+  String get typeAValue => 'Typ een waarde';
+
+  @override
+  String get valueHint => 'Waarde, x,y of @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => 'Formaat';
+
+  @override
+  String get infoVersion => 'Versie';
+
+  @override
+  String get infoUnits => 'Eenheden';
+
+  @override
+  String get infoModelEntities => 'Modelobjecten';
+
+  @override
+  String get infoLayers => 'Lagen';
+
+  @override
+  String get infoBlocks => 'Blokken';
+
+  @override
+  String get infoLayouts => 'Layouts';
+
+  @override
+  String get infoNone => 'Geen';
+
+  @override
+  String get unitsNotSet => 'Niet ingesteld';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': 'Inch',
+      'feet': 'Voet',
+      'miles': 'Mijl',
+      'millimeters': 'Millimeter',
+      'centimeters': 'Centimeter',
+      'meters': 'Meter',
+      'kilometers': 'Kilometer',
+      'other': 'Zonder eenheid',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => 'Zonder problemen gelezen.';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Lezermeldingen ($countString)';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…en nog $countString';
+  }
+
+  @override
+  String get noSelection => 'Geen selectie';
+
+  @override
+  String get currentLayer => 'Huidige laag';
+
+  @override
+  String get selectionHelp =>
+      'Selecteer objecten om hun eigenschappen te zien en te wijzigen. Klik om te kiezen, sleep van links naar rechts voor een venster of van rechts naar links voor een kruisende selectie.';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type ($countString)';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Alle ($countString)';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => 'Algemeen';
+
+  @override
+  String get sectionGeometry => 'Geometrie';
+
+  @override
+  String get propLayer => 'Laag';
+
+  @override
+  String get propColor => 'Kleur';
+
+  @override
+  String get propLinetype => 'Lijntype';
+
+  @override
+  String get propLineweight => 'Lijndikte';
+
+  @override
+  String get varies => '*VARIEERT*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value mm';
+  }
+
+  @override
+  String get propStartX => 'Begin X';
+
+  @override
+  String get propStartY => 'Begin Y';
+
+  @override
+  String get propEndX => 'Eind X';
+
+  @override
+  String get propEndY => 'Eind Y';
+
+  @override
+  String get propLength => 'Lengte';
+
+  @override
+  String get propAngle => 'Hoek';
+
+  @override
+  String get propCenterX => 'Middelpunt X';
+
+  @override
+  String get propCenterY => 'Middelpunt Y';
+
+  @override
+  String get propRadius => 'Straal';
+
+  @override
+  String get propDiameter => 'Diameter';
+
+  @override
+  String get propCircumference => 'Omtrek';
+
+  @override
+  String get propArea => 'Oppervlakte';
+
+  @override
+  String get propStartAngle => 'Beginhoek';
+
+  @override
+  String get propEndAngle => 'Eindhoek';
+
+  @override
+  String get propArcLength => 'Booglengte';
+
+  @override
+  String get propVertices => 'Hoekpunten';
+
+  @override
+  String get propClosed => 'Gesloten';
+
+  @override
+  String get propGlobalWidth => 'Globale breedte';
+
+  @override
+  String get propContents => 'Inhoud';
+
+  @override
+  String get propHeight => 'Hoogte';
+
+  @override
+  String get propRotation => 'Rotatie';
+
+  @override
+  String get propPosition => 'Positie';
+
+  @override
+  String get propStyle => 'Stijl';
+
+  @override
+  String get propName => 'Naam';
+
+  @override
+  String get propScale => 'Schaal';
+
+  @override
+  String get propAttribute => 'Attribuut';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => 'Bereik min';
+
+  @override
+  String get propExtentsMax => 'Bereik max';
+
+  @override
+  String get editText => 'Tekst bewerken';
+}

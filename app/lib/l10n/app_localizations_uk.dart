@@ -1,0 +1,583 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Ukrainian (`uk`).
+class AppLocalizationsUk extends AppLocalizations {
+  AppLocalizationsUk([String locale = 'uk']) : super(locale);
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline => 'Перегляд і редагування креслень DWG, DXF і DGN';
+
+  @override
+  String get openDrawing => 'Відкрити креслення';
+
+  @override
+  String get newDrawing => 'Нове креслення';
+
+  @override
+  String dropHint(String shortcut) {
+    return 'або перетягніть файл сюди · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 і V8';
+
+  @override
+  String get recentFiles => 'Нещодавні';
+
+  @override
+  String get clearRecent => 'Очистити';
+
+  @override
+  String get removeFromList => 'Вилучити зі списку';
+
+  @override
+  String get cancel => 'Скасувати';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get close => 'Закрити';
+
+  @override
+  String get discardTitle => 'Відкинути зміни?';
+
+  @override
+  String discardBody(String name) {
+    return 'У файлі $name є незбережені зміни.';
+  }
+
+  @override
+  String get discardBodyUntitled => 'У цьому кресленні є незбережені зміни.';
+
+  @override
+  String get discard => 'Не зберігати';
+
+  @override
+  String get untitled => 'Без назви';
+
+  @override
+  String get drawing => 'Креслення';
+
+  @override
+  String get dxfFileType => 'Креслення DXF';
+
+  @override
+  String get drawingsFileType => 'Креслення';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return 'Не вдалося зберегти $name: $error';
+  }
+
+  @override
+  String saved(String name) {
+    return 'Збережено: $name';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return 'Не вдалося відкрити вікно вибору файлу: $error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return 'Не вдалося прочитати $name. Можливо, файл переміщено або видалено.';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Частину креслення не вдалося прочитати ($countString помилки). Див. відомості про креслення.',
+      many:
+          'Частину креслення не вдалося прочитати ($countString помилок). Див. відомості про креслення.',
+      few:
+          'Частину креслення не вдалося прочитати ($countString помилки). Див. відомості про креслення.',
+      one:
+          'Частину креслення не вдалося прочитати ($countString помилка). Див. відомості про креслення.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name: $message';
+  }
+
+  @override
+  String get notADrawing => 'Це не файл DWG, DXF або DGN';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return 'Не вдалося прочитати $name: $error';
+  }
+
+  @override
+  String opening(String name) {
+    return 'Відкриття $name…';
+  }
+
+  @override
+  String get dropToOpen =>
+      'Перетягніть файл DWG, DXF або DGN, щоб відкрити його';
+
+  @override
+  String get info => 'Відомості';
+
+  @override
+  String get dismiss => 'Закрити';
+
+  @override
+  String repeatCommand(String command) {
+    return 'Повторити $command';
+  }
+
+  @override
+  String get undo => 'Скасувати';
+
+  @override
+  String undoNamed(String label) {
+    return 'Скасувати: $label';
+  }
+
+  @override
+  String get redo => 'Повторити';
+
+  @override
+  String redoNamed(String label) {
+    return 'Повторити: $label';
+  }
+
+  @override
+  String get deselectAll => 'Зняти виділення';
+
+  @override
+  String get selectAll => 'Вибрати все';
+
+  @override
+  String get undoPaste => 'Вставлення';
+
+  @override
+  String get propertiesTab => 'Властивості';
+
+  @override
+  String get layersTab => 'Шари';
+
+  @override
+  String get closeDrawing => 'Закрити креслення';
+
+  @override
+  String get zoomOut => 'Зменшити (−)';
+
+  @override
+  String get zoomIn => 'Збільшити (+)';
+
+  @override
+  String get zoomExtentsHome => 'Показати до меж (Home)';
+
+  @override
+  String get zoomExtents => 'Показати до меж';
+
+  @override
+  String get propertiesAndLayers => 'Властивості й шари';
+
+  @override
+  String get fileMenu => 'Файл';
+
+  @override
+  String get openFile => 'Відкрити…';
+
+  @override
+  String get save => 'Зберегти';
+
+  @override
+  String get saveAsDxf => 'Зберегти як DXF…';
+
+  @override
+  String get language => 'Мова';
+
+  @override
+  String get languageSystem => 'Як у системі';
+
+  @override
+  String get toolSelect => 'Вибір';
+
+  @override
+  String get toolPan => 'Панорамування';
+
+  @override
+  String get toolZoomWindow => 'Показати рамкою (Z)';
+
+  @override
+  String get toolMeasure => 'Виміряти (DI)';
+
+  @override
+  String get showLineweights => 'Показати ваги ліній';
+
+  @override
+  String get darkBackground => 'Темне тло';
+
+  @override
+  String get displayMenu => 'Вигляд';
+
+  @override
+  String get drawingInfo => 'Відомості про креслення';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Відомості про креслення ($countString повідомлення під час читання)',
+      many:
+          'Відомості про креслення ($countString повідомлень під час читання)',
+      few:
+          'Відомості про креслення ($countString повідомлення під час читання)',
+      one:
+          'Відомості про креслення ($countString повідомлення під час читання)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => 'Креслення й редагування';
+
+  @override
+  String get paletteDraw => 'Креслення';
+
+  @override
+  String get paletteModify => 'Редагування';
+
+  @override
+  String get hintDragZoomBox => 'Обведіть рамку для збільшення';
+
+  @override
+  String get hintMeasureFirstClick =>
+      'Клацніть першу точку · прив’язка до вершин';
+
+  @override
+  String get hintMeasureFirstTap =>
+      'Торкніться першої точки · прив’язка до вершин';
+
+  @override
+  String get hintMeasureSecondClick => 'Клацніть другу точку';
+
+  @override
+  String get hintMeasureSecondTap => 'Торкніться другої точки';
+
+  @override
+  String get doneEsc => 'Готово (Esc)';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$visibleString/$totalString шару',
+      many: '$visibleString/$totalString шарів',
+      few: '$visibleString/$totalString шарів',
+      one: '$visibleString/$totalString шару',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Вибрано: $countString';
+  }
+
+  @override
+  String get statusGrid => 'СІТКА';
+
+  @override
+  String get statusSnap => 'КРОК';
+
+  @override
+  String get statusPolar => 'ПОЛЯР';
+
+  @override
+  String get statusOsnap => 'ПРИВ’ЯЗКА';
+
+  @override
+  String get statusOrtho => 'ОРТО';
+
+  @override
+  String get statusGridTooltip => 'Відображення сітки (F7)';
+
+  @override
+  String get statusSnapTooltip => 'Прив’язка до сітки (F9)';
+
+  @override
+  String get statusPolarTooltip => 'Полярне відстеження, 45° (F10)';
+
+  @override
+  String get statusOsnapTooltip => 'Об’єктна прив’язка (F3)';
+
+  @override
+  String get statusOrthoTooltip => 'Режим «Орто» (F8)';
+
+  @override
+  String get typeACommand => 'Введіть команду';
+
+  @override
+  String get typeAValue => 'Введіть значення';
+
+  @override
+  String get valueHint => 'Значення, x,y або @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => 'Формат';
+
+  @override
+  String get infoVersion => 'Версія';
+
+  @override
+  String get infoUnits => 'Одиниці';
+
+  @override
+  String get infoModelEntities => 'Об’єкти моделі';
+
+  @override
+  String get infoLayers => 'Шари';
+
+  @override
+  String get infoBlocks => 'Блоки';
+
+  @override
+  String get infoLayouts => 'Аркуші';
+
+  @override
+  String get infoNone => 'Немає';
+
+  @override
+  String get unitsNotSet => 'Не задано';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': 'Дюйми',
+      'feet': 'Фути',
+      'miles': 'Милі',
+      'millimeters': 'Міліметри',
+      'centimeters': 'Сантиметри',
+      'meters': 'Метри',
+      'kilometers': 'Кілометри',
+      'other': 'Без одиниць',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => 'Прочитано без помилок.';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Повідомлення під час читання ($countString)';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…і ще $countString';
+  }
+
+  @override
+  String get noSelection => 'Нічого не вибрано';
+
+  @override
+  String get currentLayer => 'Поточний шар';
+
+  @override
+  String get selectionHelp =>
+      'Виберіть об’єкти, щоб переглянути й змінити їхні властивості. Клацніть, щоб вибрати; протягніть зліва направо для рамки або справа наліво для січної рамки.';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type ($countString)';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Усі ($countString)';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => 'Загальні';
+
+  @override
+  String get sectionGeometry => 'Геометрія';
+
+  @override
+  String get propLayer => 'Шар';
+
+  @override
+  String get propColor => 'Колір';
+
+  @override
+  String get propLinetype => 'Тип ліній';
+
+  @override
+  String get propLineweight => 'Вага ліній';
+
+  @override
+  String get varies => '*РІЗНІ*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value мм';
+  }
+
+  @override
+  String get propStartX => 'Початок X';
+
+  @override
+  String get propStartY => 'Початок Y';
+
+  @override
+  String get propEndX => 'Кінець X';
+
+  @override
+  String get propEndY => 'Кінець Y';
+
+  @override
+  String get propLength => 'Довжина';
+
+  @override
+  String get propAngle => 'Кут';
+
+  @override
+  String get propCenterX => 'Центр X';
+
+  @override
+  String get propCenterY => 'Центр Y';
+
+  @override
+  String get propRadius => 'Радіус';
+
+  @override
+  String get propDiameter => 'Діаметр';
+
+  @override
+  String get propCircumference => 'Довжина кола';
+
+  @override
+  String get propArea => 'Площа';
+
+  @override
+  String get propStartAngle => 'Початковий кут';
+
+  @override
+  String get propEndAngle => 'Кінцевий кут';
+
+  @override
+  String get propArcLength => 'Довжина дуги';
+
+  @override
+  String get propVertices => 'Вершини';
+
+  @override
+  String get propClosed => 'Замкнена';
+
+  @override
+  String get propGlobalWidth => 'Глобальна ширина';
+
+  @override
+  String get propContents => 'Вміст';
+
+  @override
+  String get propHeight => 'Висота';
+
+  @override
+  String get propRotation => 'Поворот';
+
+  @override
+  String get propPosition => 'Положення';
+
+  @override
+  String get propStyle => 'Стиль';
+
+  @override
+  String get propName => 'Ім’я';
+
+  @override
+  String get propScale => 'Масштаб';
+
+  @override
+  String get propAttribute => 'Атрибут';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => 'Межі, мін.';
+
+  @override
+  String get propExtentsMax => 'Межі, макс.';
+
+  @override
+  String get editText => 'Редагувати текст';
+}
