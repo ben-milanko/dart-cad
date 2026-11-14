@@ -1,5 +1,6 @@
 import 'dart:io' show Directory, File;
 
+import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:desktop_drop/desktop_drop.dart';
@@ -8,9 +9,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'command_line.dart';
 import 'info_dialog.dart';
+import 'properties_panel.dart';
 import 'recent_files.dart';
 import 'start_view.dart';
+import 'tool_palette.dart';
 
 /// Below this width the layer panel becomes a drawer and the tools move to
 /// a bottom bar.
@@ -37,6 +41,14 @@ class _ViewerPageState extends State<ViewerPage> {
   bool _showLayers = true;
   bool _dragging = false;
 
+  /// Side panel tab: 0 properties, 1 layers.
+  int _panelTab = 0;
+  final _canvasFocus = FocusNode(debugLabel: 'drawing');
+  final _commandLine = GlobalKey<CommandLineState>();
+
+  /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
+  List<CadEntity> _clipboard = const [];
+
   @override
   void initState() {
     super.initState();
@@ -49,10 +61,163 @@ class _ViewerPageState extends State<ViewerPage> {
   @override
   void dispose() {
     _controller?.dispose();
+    _canvasFocus.dispose();
     super.dispose();
   }
 
+  /// Asks before dropping unsaved edits. True to go ahead.
+  Future<bool> _confirmDiscard() async {
+    final c = _controller;
+    if (c == null || !c.session.dirty) return true;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Discard changes?'),
+        content: Text(
+          '${_name ?? 'This drawing'} has changes that haven\'t been saved.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Discard'),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
+
+  void _setController(CadViewController next, String name) {
+    final old = _controller;
+    setState(() {
+      _controller = next;
+      _name = name;
+    });
+    old?.dispose();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _canvasFocus.requestFocus(),
+    );
+  }
+
+  /// Starts an empty drawing (millimetres, layer 0).
+  Future<void> _newDrawing() async {
+    if (!await _confirmDiscard()) return;
+    final d = CadDrawing(
+      units: CadUnits.millimeters,
+      layers: {'0': const CadLayer('0')},
+    );
+    final old = _controller;
+    _setController(
+      CadViewController(d, darkBackground: old?.darkBackground ?? true),
+      'Untitled',
+    );
+    setState(() => _error = null);
+  }
+
+  void _focusCanvas() => _canvasFocus.requestFocus();
+
+  void _undo() {
+    final c = _controller;
+    if (c != null && c.undo()) _focusCanvas();
+  }
+
+  void _redo() {
+    final c = _controller;
+    if (c != null && c.redo()) _focusCanvas();
+  }
+
+  void _copy() {
+    final c = _controller;
+    if (c == null || c.selection.isEmpty) return;
+    _clipboard = c.selection;
+  }
+
+  /// Pastes the clipboard so its extents' lower-left corner lands at the
+  /// cursor (or in place when the cursor isn't over the drawing).
+  void _paste() {
+    final c = _controller;
+    if (c == null || _clipboard.isEmpty) return;
+    final at = c.pointer.value?.world;
+    var dx = 0.0, dy = 0.0;
+    if (at != null) {
+      var minX = double.infinity, minY = double.infinity;
+      for (final e in _clipboard) {
+        for (final g in gripsOf(e)) {
+          if (g.x < minX) minX = g.x;
+          if (g.y < minY) minY = g.y;
+        }
+      }
+      if (minX.isFinite) {
+        dx = at.dx - minX;
+        dy = at.dy - minY;
+      }
+    }
+    final m = CadTransforms.move(dx, dy);
+    c.addEntities(
+      [for (final e in _clipboard) transformEntity(e, m)],
+      label: 'Paste',
+      select: true,
+    );
+  }
+
+  Future<void> _contextMenu(Offset global) async {
+    final c = _controller;
+    if (c == null) return;
+    final has = c.selection.isNotEmpty;
+    final last = c.lastCommand;
+    final pick = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+        global.dx,
+        global.dy,
+        global.dx,
+        global.dy,
+      ),
+      items: [
+        if (last != null)
+          PopupMenuItem(value: last, child: Text('Repeat $last')),
+        PopupMenuItem(
+          value: 'U',
+          enabled: c.session.canUndo,
+          child: Text('Undo ${c.session.undoLabel ?? ''}'),
+        ),
+        if (has) ...[
+          const PopupMenuDivider(),
+          for (final it in modifyItems)
+            PopupMenuItem(
+              value: it.command,
+              child: Row(
+                children: [
+                  it.iconWidget(18),
+                  const SizedBox(width: 12),
+                  Text(it.label),
+                ],
+              ),
+            ),
+          const PopupMenuDivider(),
+          const PopupMenuItem(value: '_deselect', child: Text('Deselect all')),
+        ] else
+          const PopupMenuItem(value: '_all', child: Text('Select all')),
+      ],
+    );
+    if (pick == null) return;
+    switch (pick) {
+      case '_deselect':
+        c.clearSelection();
+      case '_all':
+        c.selectAll();
+      default:
+        c.runCommand(pick);
+    }
+    _focusCanvas();
+  }
+
   Future<void> _pick() async {
+    if (!await _confirmDiscard()) return;
     const group = XTypeGroup(
       label: 'Drawings',
       extensions: ['dwg', 'dgn'],
@@ -123,18 +288,17 @@ class _ViewerPageState extends State<ViewerPage> {
       final errors = drawing.diagnostics
           .where((d) => d.level == CadDiagnosticLevel.error)
           .length;
+      _setController(
+        CadViewController(drawing, darkBackground: old?.darkBackground ?? true)
+          ..showLineweights = old?.showLineweights ?? true,
+        name,
+      );
       setState(() {
-        _controller = CadViewController(
-          drawing,
-          darkBackground: old?.darkBackground ?? true,
-        )..showLineweights = old?.showLineweights ?? true;
-        _name = name;
         _error = errors == 0
             ? null
             : 'Parts of this drawing could not be read ($errors '
                   '${errors == 1 ? 'error' : 'errors'}). See drawing info.';
       });
-      old?.dispose();
       if (path != null) widget.recents.add(path);
     } on CadOpenException catch (e) {
       setState(() => _error = '$name: ${e.message}');
@@ -145,7 +309,8 @@ class _ViewerPageState extends State<ViewerPage> {
     }
   }
 
-  void _close() {
+  Future<void> _close() async {
+    if (!await _confirmDiscard()) return;
     final old = _controller;
     setState(() {
       _controller = null;
@@ -184,35 +349,103 @@ class _ViewerPageState extends State<ViewerPage> {
               child: c == null
                   ? StartView(
                       onOpen: _pick,
+                      onNew: _newDrawing,
                       onOpenRecent: _openPath,
                       recents: widget.recents,
                     )
-                  : Column(
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (!compact && c.editable) ...[
+                          SizedBox(
+                            width: 52,
+                            child: ToolPalette(
+                              controller: c,
+                              onUsed: _focusCanvas,
+                            ),
+                          ),
+                          const VerticalDivider(width: 1),
+                        ],
                         Expanded(
-                          child: Stack(
+                          child: Column(
                             children: [
-                              Positioned.fill(child: CadView(controller: c)),
-                              Positioned(
-                                top: 12,
-                                left: 12,
-                                right: 12,
-                                child: _ToolHint(controller: c),
+                              Expanded(
+                                child: Stack(
+                                  children: [
+                                    Positioned.fill(
+                                      child: CadView(
+                                        controller: c,
+                                        focusNode: _canvasFocus,
+                                        keyInterceptor: compact
+                                            ? null
+                                            : (e) =>
+                                                  _commandLine.currentState
+                                                      ?.handleKey(e) ??
+                                                  false,
+                                        onContextMenu: _contextMenu,
+                                        onEntityDoubleTap: (e) =>
+                                            editTextDialog(context, c, e),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      top: 12,
+                                      left: 12,
+                                      right: 12,
+                                      child: _ToolHint(
+                                        controller: c,
+                                        showCommand: compact,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
+                              if (!compact) ...[
+                                const Divider(height: 1),
+                                CommandLine(
+                                  key: _commandLine,
+                                  controller: c,
+                                  onDone: _focusCanvas,
+                                ),
+                                _StatusBar(controller: c),
+                              ],
                             ],
                           ),
                         ),
-                        if (!compact) _StatusBar(controller: c),
                       ],
                     ),
             ),
             if (c != null && !compact && _showLayers) ...[
               const VerticalDivider(width: 1),
               SizedBox(
-                width: 280,
+                width: 300,
                 child: Material(
                   color: theme.colorScheme.surfaceContainerLow,
-                  child: CadLayerList(controller: c),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: SegmentedButton<int>(
+                          showSelectedIcon: false,
+                          style: const ButtonStyle(
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          segments: const [
+                            ButtonSegment(value: 0, label: Text('Properties')),
+                            ButtonSegment(value: 1, label: Text('Layers')),
+                          ],
+                          selected: {_panelTab},
+                          onSelectionChanged: (s) =>
+                              setState(() => _panelTab = s.first),
+                        ),
+                      ),
+                      Expanded(
+                        child: _panelTab == 0
+                            ? PropertiesPanel(controller: c)
+                            : CadLayerList(controller: c),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -325,6 +558,22 @@ class _ViewerPageState extends State<ViewerPage> {
             _toggleLayers(compact),
         const SingleActivator(LogicalKeyboardKey.keyL, control: true): () =>
             _toggleLayers(compact),
+        const SingleActivator(LogicalKeyboardKey.keyN, meta: true): _newDrawing,
+        const SingleActivator(LogicalKeyboardKey.keyN, control: true):
+            _newDrawing,
+        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): _undo,
+        const SingleActivator(LogicalKeyboardKey.keyZ, control: true): _undo,
+        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true):
+            _redo,
+        const SingleActivator(LogicalKeyboardKey.keyY, control: true): _redo,
+        const SingleActivator(LogicalKeyboardKey.keyA, meta: true): () =>
+            _controller?.selectAll(),
+        const SingleActivator(LogicalKeyboardKey.keyA, control: true): () =>
+            _controller?.selectAll(),
+        const SingleActivator(LogicalKeyboardKey.keyC, meta: true): _copy,
+        const SingleActivator(LogicalKeyboardKey.keyC, control: true): _copy,
+        const SingleActivator(LogicalKeyboardKey.keyV, meta: true): _paste,
+        const SingleActivator(LogicalKeyboardKey.keyV, control: true): _paste,
       },
       child: Scaffold(
         key: _scaffold,
@@ -339,13 +588,11 @@ class _ViewerPageState extends State<ViewerPage> {
                 ),
           title: _Title(name: _name, controller: c),
           actions: [
+            if (c != null && c.editable)
+              _UndoRedo(controller: c, onUndo: _undo, onRedo: _redo),
             if (c != null && !compact) ..._wideActions(c, roomy: width >= 1000),
             if (c != null && compact) ..._compactActions(c),
-            IconButton(
-              tooltip: 'Open drawing',
-              icon: const Icon(Icons.folder_open),
-              onPressed: _pick,
-            ),
+            _FileMenu(onNew: _newDrawing, onOpen: _pick),
             const SizedBox(width: 8),
           ],
         ),
@@ -381,16 +628,16 @@ class _ViewerPageState extends State<ViewerPage> {
       ),
     ],
     IconButton(
-      tooltip: 'Zoom extents (F)',
+      tooltip: 'Zoom extents (Home)',
       icon: const Icon(Icons.fit_screen),
       onPressed: c.zoomExtents,
     ),
     _DisplayMenu(controller: c),
     _InfoButton(controller: c, onPressed: _info),
     IconButton(
-      tooltip: 'Layers',
-      icon: const Icon(Icons.layers_outlined),
-      selectedIcon: const Icon(Icons.layers),
+      tooltip: 'Properties and layers',
+      icon: const Icon(Icons.view_sidebar_outlined),
+      selectedIcon: const Icon(Icons.view_sidebar),
       isSelected: _showLayers,
       onPressed: () => _toggleLayers(false),
     ),
@@ -412,18 +659,100 @@ class _Title extends StatelessWidget {
     final c = controller;
     if (c == null) return const Text('DartCAD');
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(name ?? 'Drawing', overflow: TextOverflow.ellipsis),
-        Text(
-          describeDrawing(c.drawing),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+    return ListenableBuilder(
+      listenable: c,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '${name ?? 'Drawing'}${c.session.dirty ? ' •' : ''}',
+            overflow: TextOverflow.ellipsis,
           ),
+          Text(
+            c.drawing.format == CadFormat.unknown
+                ? 'New drawing'
+                : describeDrawing(c.drawing),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Undo and redo, labelled with what they'd change.
+class _UndoRedo extends StatelessWidget {
+  const _UndoRedo({
+    required this.controller,
+    required this.onUndo,
+    required this.onRedo,
+  });
+  final CadViewController controller;
+  final VoidCallback onUndo, onRedo;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = controller.session;
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: s.canUndo ? 'Undo ${s.undoLabel}' : 'Undo',
+            icon: const Icon(Icons.undo),
+            onPressed: s.canUndo ? onUndo : null,
+          ),
+          IconButton(
+            tooltip: s.canRedo ? 'Redo ${s.redoLabel}' : 'Redo',
+            icon: const Icon(Icons.redo),
+            onPressed: s.canRedo ? onRedo : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// New, open (and save, where available).
+class _FileMenu extends StatelessWidget {
+  const _FileMenu({required this.onNew, required this.onOpen});
+  final VoidCallback onNew, onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final mac = defaultTargetPlatform == TargetPlatform.macOS;
+    return MenuAnchor(
+      menuChildren: [
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.note_add_outlined, size: 18),
+          shortcut: SingleActivator(
+            LogicalKeyboardKey.keyN,
+            meta: mac,
+            control: !mac,
+          ),
+          onPressed: onNew,
+          child: const Text('New drawing'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.folder_open, size: 18),
+          shortcut: SingleActivator(
+            LogicalKeyboardKey.keyO,
+            meta: mac,
+            control: !mac,
+          ),
+          onPressed: onOpen,
+          child: const Text('Open…'),
         ),
       ],
+      builder: (context, menu, _) => IconButton(
+        tooltip: 'File',
+        icon: const Icon(Icons.folder_open),
+        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+      ),
     );
   }
 }
@@ -506,21 +835,27 @@ class _ToolSelector extends StatelessWidget {
                 )
               : null,
         ),
-        segments: const [
-          ButtonSegment(
+        segments: [
+          if (c.editable)
+            const ButtonSegment(
+              value: CadTool.select,
+              icon: Icon(Icons.near_me_outlined, size: 18),
+              tooltip: 'Select',
+            ),
+          const ButtonSegment(
             value: CadTool.pan,
             icon: Icon(Icons.pan_tool_outlined, size: 18),
             tooltip: 'Pan',
           ),
-          ButtonSegment(
+          const ButtonSegment(
             value: CadTool.zoomWindow,
             icon: Icon(Icons.crop_free, size: 18),
             tooltip: 'Zoom to box (Z)',
           ),
-          ButtonSegment(
+          const ButtonSegment(
             value: CadTool.measure,
             icon: Icon(Icons.straighten, size: 18),
-            tooltip: 'Measure (M)',
+            tooltip: 'Measure (DI)',
           ),
         ],
         selected: {c.tool},
@@ -607,6 +942,12 @@ class _CompactToolbar extends StatelessWidget {
             ),
           ),
           _ToolSelector(controller: c, compact: true),
+          if (c.editable)
+            IconButton(
+              tooltip: 'Draw and modify',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => showCommandSheet(context, c),
+            ),
           IconButton(
             tooltip: 'Zoom extents',
             icon: const Icon(Icons.fit_screen),
@@ -625,8 +966,12 @@ class _CompactToolbar extends StatelessWidget {
 
 /// What the current tool wants next, and the measurement result.
 class _ToolHint extends StatelessWidget {
-  const _ToolHint({required this.controller});
+  const _ToolHint({required this.controller, this.showCommand = false});
   final CadViewController controller;
+
+  /// Also shows the running command's prompt and options (phones, which
+  /// have no command line).
+  final bool showCommand;
 
   @override
   Widget build(BuildContext context) {
@@ -641,8 +986,12 @@ class _ToolHint extends StatelessWidget {
       listenable: c,
       builder: (context, _) {
         final m = c.measurement;
+        final cmd = c.command;
+        if (showCommand && cmd != null) {
+          return _CommandPill(controller: c, verb: verb);
+        }
         final String? text = switch (c.tool) {
-          CadTool.pan => null,
+          CadTool.pan || CadTool.select => null,
           CadTool.zoomWindow => 'Drag a box to zoom to it',
           CadTool.measure when m != null =>
             '${c.formatLength(m.distance)}   '
@@ -678,7 +1027,7 @@ class _ToolHint extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     color: theme.colorScheme.onInverseSurface,
                     icon: const Icon(Icons.close),
-                    onPressed: () => c.tool = CadTool.pan,
+                    onPressed: () => c.tool = c.defaultTool,
                   ),
                 ],
               ),
@@ -722,6 +1071,8 @@ class _StatusBar extends StatelessWidget {
                 ' · ${c.visibleLayerCount}/${c.layers.length} layers',
                 style: style,
               ),
+              if (c.selection.isNotEmpty)
+                Text('  ·  ${c.selection.length} selected', style: style),
               const Spacer(),
               ValueListenableBuilder(
                 valueListenable: c.pointer,
@@ -729,16 +1080,163 @@ class _StatusBar extends StatelessWidget {
                   if (p == null) return const SizedBox.shrink();
                   final at = p.point;
                   return Text(
-                    '${p.snap != null ? 'Snap  ' : ''}'
                     'X ${c.formatCoordinate(at.dx)}   '
                     'Y ${c.formatCoordinate(at.dy)}',
                     style: style,
                   );
                 },
               ),
+              const SizedBox(width: 12),
+              _Toggle(
+                label: 'OSNAP',
+                tooltip: 'Object snap (F3)',
+                on: c.osnapOn,
+                onTap: c.toggleOsnap,
+              ),
+              _Toggle(
+                label: 'ORTHO',
+                tooltip: 'Ortho mode (F8)',
+                on: c.orthoOn,
+                onTap: c.toggleOrtho,
+              ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// A status-bar mode toggle (OSNAP, ORTHO).
+class _Toggle extends StatelessWidget {
+  const _Toggle({
+    required this.label,
+    required this.tooltip,
+    required this.on,
+    required this.onTap,
+  });
+  final String label, tooltip;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(4),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: on ? theme.colorScheme.primaryContainer : null,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: on
+                  ? theme.colorScheme.onPrimaryContainer
+                  : theme.colorScheme.onSurfaceVariant,
+              fontWeight: on ? FontWeight.w700 : FontWeight.w400,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The running command on phones: prompt, options, a way to type a value,
+/// Enter and Cancel.
+class _CommandPill extends StatelessWidget {
+  const _CommandPill({required this.controller, required this.verb});
+  final CadViewController controller;
+  final String verb;
+
+  Future<void> _typeValue(BuildContext context) async {
+    final c = controller;
+    final text = TextEditingController();
+    final v = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(c.command?.prompt ?? ''),
+        content: TextField(
+          controller: text,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'Value, x,y or @dx,dy'),
+          onSubmitted: (v) => Navigator.pop(context, v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, text.text),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+    text.dispose();
+    if (v != null) c.commandInput(v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final cmd = c.command!;
+    final theme = Theme.of(context);
+    final on = theme.colorScheme.onInverseSurface;
+    return Center(
+      child: Material(
+        elevation: 2,
+        color: theme.colorScheme.inverseSurface,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            children: [
+              Text(
+                '${cmd.name}: ${cmd.prompt}',
+                style: theme.textTheme.bodyMedium?.copyWith(color: on),
+              ),
+              for (final k in cmd.keywords)
+                TextButton(
+                  style: TextButton.styleFrom(foregroundColor: on),
+                  onPressed: () => c.commandInput(k),
+                  child: Text(k),
+                ),
+              IconButton(
+                tooltip: 'Type a value',
+                iconSize: 18,
+                color: on,
+                icon: const Icon(Icons.keyboard_outlined),
+                onPressed: () => _typeValue(context),
+              ),
+              IconButton(
+                tooltip: 'Enter',
+                iconSize: 18,
+                color: on,
+                icon: const Icon(Icons.keyboard_return),
+                onPressed: c.enter,
+              ),
+              IconButton(
+                tooltip: 'Cancel',
+                iconSize: 18,
+                color: on,
+                icon: const Icon(Icons.close),
+                onPressed: c.cancel,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

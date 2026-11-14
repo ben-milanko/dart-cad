@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:flutter/widgets.dart';
+
+import 'cad_commands.dart';
 
 /// Which space of the drawing is shown.
 sealed class CadSpace {
@@ -33,6 +36,11 @@ class CadLayoutSpace extends CadSpace {
 
 /// What a primary drag or tap does in a [CadView].
 enum CadTool {
+  /// Click selects, a mouse drag selects with a window (left to right) or
+  /// crossing (right to left); touch drags pan. Grips on the selection
+  /// can be dragged.
+  select,
+
   /// Drag pans; double-tap zooms to extents.
   pan,
 
@@ -46,16 +54,37 @@ enum CadTool {
 /// Where the pointer is over a [CadView], in drawing coordinates.
 @immutable
 class CadPointer {
-  const CadPointer(this.world, {this.snap});
+  const CadPointer(
+    this.world, {
+    this.snap,
+    this.snapMode,
+    this.ortho,
+    this.hover,
+    this.grip,
+  });
 
   /// Drawing coordinates under the pointer.
   final Offset world;
 
-  /// The vertex the pointer snaps to while measuring, if any.
+  /// The point the pointer snaps to, if any.
   final Offset? snap;
 
-  /// [snap] if there is one, else [world].
-  Offset get point => snap ?? world;
+  /// Which object snap found [snap]; null for a plain vertex snap.
+  final CadOsnapMode? snapMode;
+
+  /// [world] constrained horizontal or vertical from the command's base
+  /// point, when ortho is on and nothing snapped.
+  final Offset? ortho;
+
+  /// The entity under the pointer (rollover highlight), when selecting.
+  final CadEntity? hover;
+
+  /// The grip under the pointer, if any.
+  final (CadEntity, CadGrip)? grip;
+
+  /// Where a click would land: the snap, else the ortho point, else
+  /// [world].
+  Offset get point => snap ?? ortho ?? world;
 }
 
 /// A finished or in-progress distance measurement.
@@ -81,8 +110,12 @@ class CadMeasurement {
 /// The view maps WCS to the widget: `screen = (wcs - center) * scale`, with
 /// Y flipped so +Y is up.
 class CadViewController extends ChangeNotifier {
-  CadViewController(this.drawing, {bool darkBackground = true})
-    : _dark = darkBackground {
+  CadViewController(
+    this.drawing, {
+    bool darkBackground = true,
+    this.editable = true,
+  }) : _dark = darkBackground,
+       _tool = editable ? CadTool.select : CadTool.pan {
     for (final l in drawing.layers.values) {
       _layerVisible[l.name] = l.visible;
     }
@@ -97,11 +130,16 @@ class CadViewController extends ChangeNotifier {
 
   final CadDrawing drawing;
 
+  /// Whether selection and edit commands are offered.
+  final bool editable;
+
   CadSpace _space = const CadModelSpace();
   CadSpace get space => _space;
   set space(CadSpace value) {
     if (value == _space) return;
     _space = value;
+    _cancelCommand();
+    _selection = [];
     _rebuild();
     _fitPending = true;
     notifyListeners();
@@ -179,14 +217,21 @@ class CadViewController extends ChangeNotifier {
   int _contentVersion = 0;
 
   void _rebuild() {
+    _rebuildList();
+    _measureFrom = null;
+    _measurement = null;
+  }
+
+  void _rebuildList() {
     final b = CadDisplayListBuilder(drawing);
     _displayList = switch (_space) {
       CadModelSpace() => b.buildModel(),
       CadLayoutSpace(:final layout) => b.buildLayout(layout),
     };
     _snapIndex = null;
-    _measureFrom = null;
-    _measurement = null;
+    _pickIndex = null;
+    _osnapIndex = null;
+    _selectionVersion++;
     _contentVersion++;
   }
 
@@ -321,15 +366,19 @@ class CadViewController extends ChangeNotifier {
 
   // --- tools, pointer and measuring ---
 
-  CadTool _tool = CadTool.pan;
+  CadTool _tool;
   CadTool get tool => _tool;
   set tool(CadTool value) {
     if (value == _tool) return;
     _tool = value;
     _measureFrom = null;
     _measurement = null;
+    if (value != CadTool.select) _cancelCommand();
     notifyListeners();
   }
+
+  /// The tool Escape returns to.
+  CadTool get defaultTool => editable ? CadTool.select : CadTool.pan;
 
   /// The pointer over the view; notifies on every move without notifying
   /// the controller's own listeners (so hovering doesn't rebuild panels).
@@ -348,20 +397,72 @@ class CadViewController extends ChangeNotifier {
       pointer.value = null;
       return;
     }
-    final world = toWorld(screen);
-    pointer.value = CadPointer(world, snap: _snapAt(world));
+    pointer.value = _pointerAt(screen);
   }
 
-  Offset? _snapAt(Offset world) {
-    if (_tool != CadTool.measure || _scale <= 0) return null;
-    final p = _snaps.nearest(
-      world.dx,
-      world.dy,
-      snapRadius / _scale,
-      include: isLayerVisible,
-    );
-    return p == null ? null : Offset(p.x, p.y);
+  /// Whether the pointer should snap: measuring, or a command that wants
+  /// a point.
+  bool get _wantsPoint =>
+      _tool == CadTool.measure ||
+      _gripDrag != null ||
+      (_command != null && !_command!.selecting);
+
+  /// Where ortho and perpendicular measure from.
+  Offset? get _basePoint {
+    final g = _gripDrag;
+    if (g != null) return Offset(g.$2.x, g.$2.y);
+    return _tool == CadTool.measure ? _measureFrom : _command?.base;
   }
+
+  CadPointer _pointerAt(Offset screen) {
+    final world = toWorld(screen);
+    if (_wantsPoint) {
+      final (snap, mode) = _snapAt(world);
+      Offset? ortho;
+      final base = _basePoint;
+      if (snap == null && orthoOn && base != null) {
+        final d = world - base;
+        ortho = d.dx.abs() >= d.dy.abs()
+            ? Offset(world.dx, base.dy)
+            : Offset(base.dx, world.dy);
+      }
+      return CadPointer(world, snap: snap, snapMode: mode, ortho: ortho);
+    }
+    if (!editable || _tool != CadTool.select) return CadPointer(world);
+    final grip = _command == null ? gripAt(screen) : null;
+    return CadPointer(
+      world,
+      grip: grip,
+      hover: grip == null ? entityAt(world) : null,
+    );
+  }
+
+  (Offset?, CadOsnapMode?) _snapAt(Offset world) {
+    if (_scale <= 0) return (null, null);
+    final r = snapRadius / _scale;
+    if (osnapOn) {
+      final base = _basePoint;
+      final hit = _osnap.find(
+        world.dx,
+        world.dy,
+        r,
+        modes: osnapModes,
+        include: isLayerVisible,
+        from: base == null ? null : (base.dx, base.dy),
+      );
+      if (hit != null) return (Offset(hit.x, hit.y), hit.mode);
+    }
+    // Geometry seen through layout viewports (and anything the object
+    // snaps don't cover) snaps to drawn vertices.
+    if (osnapOn || _tool == CadTool.measure) {
+      final p = _snaps.nearest(world.dx, world.dy, r, include: isLayerVisible);
+      if (p != null) return (Offset(p.x, p.y), null);
+    }
+    return (null, null);
+  }
+
+  /// Where a tap at [screen] lands, with snaps and ortho applied.
+  Offset pointFor(Offset screen) => _pointerAt(screen).point;
 
   Offset? _measureFrom;
   CadMeasurement? _measurement;
@@ -374,8 +475,7 @@ class CadViewController extends ChangeNotifier {
 
   /// Called by the view on a tap at [screen] while measuring.
   void measureTap(Offset screen) {
-    final world = toWorld(screen);
-    final p = _snapAt(world) ?? world;
+    final p = pointFor(screen);
     if (_measureFrom == null) {
       _measureFrom = p;
       _measurement = null;
@@ -386,19 +486,513 @@ class CadViewController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Drops the measurement, or leaves the current tool for [CadTool.pan].
+  /// Escape: cancels the command, then drops the measurement, then the
+  /// selection, then returns to the default tool.
   void cancel() {
-    if (_measureFrom != null || _measurement != null) {
+    if (_gripDrag != null) {
+      _gripDrag = null;
+      notifyListeners();
+    } else if (_command != null) {
+      _cancelCommand();
+      notifyListeners();
+    } else if (_measureFrom != null || _measurement != null) {
       _measureFrom = null;
       _measurement = null;
       notifyListeners();
+    } else if (_selection.isNotEmpty) {
+      clearSelection();
     } else {
-      tool = CadTool.pan;
+      tool = defaultTool;
     }
+  }
+
+  // --- editing ---
+
+  /// Undo history of this drawing's edits.
+  late final CadEditSession session = CadEditSession(drawing)
+    ..onChange = _edited;
+
+  void _edited() {
+    _rebuildList();
+    // Keep selected entities that still exist (undo may remove them).
+    final pick = _pick;
+    _selection = [
+      for (final e in _selection)
+        if (pick.boundsOf(e) != null) e,
+    ];
+    notifyListeners();
+  }
+
+  /// The entity list of the current space.
+  List<CadEntity> get entities => session.entitiesOf(switch (_space) {
+    CadModelSpace() => null,
+    CadLayoutSpace(:final layout) => layout,
+  });
+
+  CadPickIndex? _pickIndex;
+  CadPickIndex get _pick => _pickIndex ??= CadPickIndex(_displayList);
+  CadOsnap? _osnapIndex;
+  CadOsnap get _osnap => _osnapIndex ??= CadOsnap(_pick);
+
+  /// Picks and snaps for tests and hosts.
+  CadPickIndex get pickIndex => _pick;
+
+  /// Object snap on (F3).
+  bool osnapOn = true;
+
+  /// Ortho on (F8): points from a base point go horizontal or vertical.
+  bool orthoOn = false;
+
+  /// Running object snap modes.
+  Set<CadOsnapMode> osnapModes = {...CadOsnapMode.defaults};
+
+  void toggleOsnap() {
+    osnapOn = !osnapOn;
+    notifyListeners();
+  }
+
+  void toggleOrtho() {
+    orthoOn = !orthoOn;
+    notifyListeners();
+  }
+
+  void setOsnapMode(CadOsnapMode m, bool on) {
+    osnapModes = {...osnapModes};
+    on ? osnapModes.add(m) : osnapModes.remove(m);
+    notifyListeners();
+  }
+
+  /// Pick box half-size in screen pixels.
+  double pickRadius = 5;
+
+  /// The top-level entity at [world] on a visible layer, if any.
+  CadEntity? entityAt(Offset world) => _scale <= 0
+      ? null
+      : _pick.pick(
+          world.dx,
+          world.dy,
+          pickRadius / _scale,
+          include: isLayerVisible,
+        );
+
+  List<CadEntity> _selection = [];
+  int _selectionVersion = 0;
+
+  /// Bumped when the selection or the entities it shows change.
+  int get selectionVersion => _selectionVersion;
+
+  /// Selected entities, in selection order.
+  List<CadEntity> get selection => List.unmodifiable(_selection);
+
+  void select(Iterable<CadEntity> es, {bool add = false}) {
+    final next = add ? [..._selection] : <CadEntity>[];
+    for (final e in es) {
+      if (!next.any((x) => identical(x, e))) next.add(e);
+    }
+    _selection = next;
+    _selectionVersion++;
+    notifyListeners();
+  }
+
+  void deselect(Iterable<CadEntity> es) {
+    final drop = Set<CadEntity>.identity()..addAll(es);
+    _selection = [
+      for (final e in _selection)
+        if (!drop.contains(e)) e,
+    ];
+    _selectionVersion++;
+    notifyListeners();
+  }
+
+  void clearSelection() {
+    if (_selection.isEmpty) return;
+    _selection = [];
+    _selectionVersion++;
+    notifyListeners();
+  }
+
+  /// Selects everything on visible layers in the current space.
+  void selectAll() => select([
+    for (final e in entities)
+      if (_pick.boundsOf(e) != null &&
+          _pick.primitivesOf(e).any((p) => isLayerVisible(p.layer)))
+        e,
+  ]);
+
+  /// A click at [screen] while selecting: adds the entity under it (or
+  /// removes it with [remove], AutoCAD's Shift+click); an empty spot
+  /// clears the selection when not in a command.
+  void selectAt(Offset screen, {bool remove = false}) {
+    final e = entityAt(toWorld(screen));
+    if (e == null) {
+      if (_command == null && !remove) clearSelection();
+      return;
+    }
+    remove ? deselect([e]) : select([e], add: true);
+  }
+
+  /// Window (dragged left to right: wholly inside) or crossing (right to
+  /// left: touching) selection between two screen points.
+  void selectBox(Offset from, Offset to, {bool remove = false}) {
+    final a = toWorld(from), b = toWorld(to);
+    final hits = _pick.select(
+      a.dx,
+      a.dy,
+      b.dx,
+      b.dy,
+      crossing: to.dx < from.dx,
+      include: isLayerVisible,
+    );
+    remove ? deselect(hits) : select(hits, add: true);
+  }
+
+  /// Layer new entities go on.
+  String get currentLayer {
+    final l = _currentLayer;
+    if (l != null && drawing.layer(l) != null) return l;
+    return drawing.layer('0')?.name ?? '0';
+  }
+
+  String? _currentLayer;
+  set currentLayer(String name) {
+    _currentLayer = name;
+    notifyListeners();
+  }
+
+  /// Properties for new entities.
+  CadEntityProps get newProps => CadEntityProps(layer: currentLayer);
+
+  /// Height for new text: the last used, else a round number suited to
+  /// the view.
+  double get textHeight => _textHeight ??= _niceLength(
+    _viewport.height / math.max(_scale, 1e-12) / 40,
+  );
+  set textHeight(double v) => _textHeight = v;
+  double? _textHeight;
+
+  /// Distance the last OFFSET used.
+  double? offsetDistance;
+
+  static double _niceLength(double v) {
+    if (!(v > 0) || !v.isFinite) return 1;
+    final p = math.pow(10, (math.log(v) / math.ln10).floor()).toDouble();
+    final m = v / p;
+    return (m < 2 ? 1 : (m < 5 ? 2.5 : 5)) * p;
+  }
+
+  void _ensureLayer(String name) {
+    if (drawing.layer(name) == null) {
+      drawing.layers[name] = CadLayer(name);
+      drawing.invalidateIndexes();
+    }
+  }
+
+  /// Adds [es] to the current space (selecting them when [select]).
+  void addEntities(
+    List<CadEntity> es, {
+    String label = 'Add',
+    bool select = false,
+  }) {
+    if (es.isEmpty) return;
+    for (final e in es) {
+      _ensureLayer(e.props.layer);
+    }
+    session.change(entities, add: es, label: label);
+    if (select) this.select(es);
+  }
+
+  /// Applies [m] to the selection (or to copies when [copy]), which then
+  /// selects the results.
+  void transformSelection(CadMatrix m, {bool copy = false, String? label}) {
+    if (_selection.isEmpty) return;
+    final out = session.transform(
+      entities,
+      _selection,
+      m,
+      copy: copy,
+      label: label,
+    );
+    if (!copy) {
+      _selection = out;
+      _selectionVersion++;
+      notifyListeners();
+    }
+  }
+
+  void eraseSelection() {
+    if (_selection.isEmpty) return;
+    final gone = _selection;
+    _selection = [];
+    session.change(entities, remove: gone, label: 'Erase');
+  }
+
+  /// Replaces [old] with [next] (grip edits, property panels), keeping it
+  /// selected if it was.
+  void replaceEntity(CadEntity old, CadEntity next, {String label = 'Edit'}) {
+    replaceEntities({old: next}, label: label);
+  }
+
+  void replaceEntities(
+    Map<CadEntity, CadEntity> changes, {
+    String label = 'Edit',
+  }) {
+    if (changes.isEmpty) return;
+    final swap = Map<CadEntity, CadEntity>.identity()..addAll(changes);
+    for (final e in swap.values) {
+      _ensureLayer(e.props.layer);
+    }
+    _selection = [for (final e in _selection) swap[e] ?? e];
+    session.change(entities, replace: swap, label: label);
+  }
+
+  /// Changes the common properties of the selection.
+  void setSelectionProps(
+    CadEntityProps Function(CadEntityProps) update, {
+    String label = 'Properties',
+  }) {
+    replaceEntities({
+      for (final e in _selection) e: withProps(e, update(e.props)),
+    }, label: label);
+  }
+
+  bool undo() {
+    _cancelCommand();
+    return session.undo();
+  }
+
+  bool redo() {
+    _cancelCommand();
+    return session.redo();
+  }
+
+  // --- grips ---
+
+  /// Most selected entities that still show grips (AutoCAD GRIPOBJLIMIT).
+  static const gripLimit = 100;
+
+  /// Grips of the selection, when it is small enough and no command runs.
+  List<(CadEntity, CadGrip)> get grips {
+    if (!editable || _command != null || _selection.length > gripLimit) {
+      return const [];
+    }
+    return [
+      for (final e in _selection)
+        for (final g in gripsOf(e)) (e, g),
+    ];
+  }
+
+  /// Grip size in screen pixels (half the square's side).
+  double gripRadius = 5;
+
+  (CadEntity, CadGrip)? gripAt(Offset screen) {
+    for (final eg in grips.reversed) {
+      final p = toScreen(Offset(eg.$2.x, eg.$2.y));
+      if ((p.dx - screen.dx).abs() <= gripRadius + 2 &&
+          (p.dy - screen.dy).abs() <= gripRadius + 2) {
+        return eg;
+      }
+    }
+    return null;
+  }
+
+  (CadEntity, CadGrip)? _gripDrag;
+
+  /// The grip being dragged.
+  (CadEntity, CadGrip)? get gripDrag => _gripDrag;
+
+  /// Starts dragging the grip at [screen]; false when there is none.
+  bool beginGripDrag(Offset screen) {
+    final g = gripAt(screen);
+    if (g == null) return false;
+    _gripDrag = g;
+    notifyListeners();
+    return true;
+  }
+
+  /// The entity as it would be with the dragged grip at [world].
+  CadEntity? gripPreview(Offset world) {
+    final d = _gripDrag;
+    return d == null ? null : moveGrip(d.$1, d.$2, world.dx, world.dy);
+  }
+
+  /// Drops the dragged grip at [screen] (snapped).
+  void endGripDrag(Offset screen) {
+    final d = _gripDrag;
+    if (d == null) return;
+    _gripDrag = null;
+    final p = gripPoint(screen);
+    if (p.dx == d.$2.x && p.dy == d.$2.y) {
+      notifyListeners();
+      return;
+    }
+    replaceEntity(d.$1, moveGrip(d.$1, d.$2, p.dx, p.dy), label: 'Grip edit');
+  }
+
+  /// Where a dragged grip lands: object snaps, then ortho from the
+  /// grip's start.
+  Offset gripPoint(Offset screen) => _pointerAt(screen).point;
+
+  // --- commands ---
+
+  CadCommand? _command;
+
+  /// The command in progress.
+  CadCommand? get command => _command;
+
+  /// Name of the last command, which Enter repeats.
+  String? lastCommand;
+
+  /// Short history of what the command line said, newest last.
+  final List<String> history = [];
+
+  void _log(String line) {
+    history.add(line);
+    if (history.length > 200) history.removeAt(0);
+  }
+
+  void _cancelCommand() {
+    if (_command == null) return;
+    _log('*Cancel*');
+    _command = null;
+  }
+
+  /// Starts [cmd], replacing any command in progress.
+  void startCommand(CadCommand cmd) {
+    _cancelCommand();
+    if (_tool != CadTool.select) {
+      _tool = CadTool.select;
+      _measureFrom = null;
+      _measurement = null;
+    }
+    _command = cmd;
+    lastCommand = cmd.name;
+    _log('Command: ${cmd.name}');
+    _settle();
+  }
+
+  /// Runs a typed command name or alias. Returns false when unknown.
+  bool runCommand(String name) {
+    final n = name.trim().toUpperCase();
+    switch (n) {
+      case 'U' || 'UNDO':
+        _log('Command: UNDO');
+        final label = session.undoLabel;
+        if (undo()) _log('Undid $label');
+        lastCommand = 'U';
+        notifyListeners();
+        return true;
+      case 'REDO':
+        _log('Command: REDO');
+        redo();
+        lastCommand = 'REDO';
+        notifyListeners();
+        return true;
+      case 'Z' || 'ZOOM':
+        _cancelCommand();
+        tool = CadTool.zoomWindow;
+        lastCommand = n;
+        return true;
+      case 'ZE':
+        zoomExtents();
+        return true;
+      case 'DI' || 'DIST' || 'MEASUREGEOM':
+        _cancelCommand();
+        tool = CadTool.measure;
+        lastCommand = n;
+        return true;
+    }
+    if (!editable) return false;
+    final cmd = commandFor(n, this);
+    if (cmd == null) {
+      _log('Unknown command "$n".');
+      notifyListeners();
+      return false;
+    }
+    startCommand(cmd);
+    return true;
+  }
+
+  /// Drops a finished command and notifies.
+  void _settle() {
+    if (_command?.done ?? false) _command = null;
+    notifyListeners();
+  }
+
+  /// The cursor position with snaps and ortho, for command previews.
+  Offset? get cursorWorld => pointer.value?.point;
+
+  /// Text typed on the command line: a command when none is running, else
+  /// a point, a number, a keyword or text for the running command. Empty
+  /// input is Enter.
+  bool commandInput(String raw) {
+    final cmd = _command;
+    final t = raw.trim();
+    if (cmd == null) {
+      if (t.isEmpty) {
+        final last = lastCommand;
+        return last != null && runCommand(last);
+      }
+      return runCommand(t);
+    }
+    if (cmd.acceptsText) {
+      cmd.text(raw);
+      _settle();
+      return true;
+    }
+    if (t.isEmpty) {
+      cmd.enter();
+      _settle();
+      return true;
+    }
+    final last = cmd.base;
+    final p = parsePoint(t, last);
+    if (p != null && !cmd.selecting) {
+      cmd.point(p);
+      _settle();
+      return true;
+    }
+    final v = double.tryParse(t);
+    if (v != null && cmd.value(v)) {
+      _settle();
+      return true;
+    }
+    final k = t.toUpperCase();
+    for (final kw in cmd.keywords) {
+      if (kw.toUpperCase() == k || kw[0].toUpperCase() == k) {
+        if (cmd.keyword(kw[0].toUpperCase())) {
+          _settle();
+          return true;
+        }
+      }
+    }
+    // Another command name starts that command (AutoCAD transparently
+    // cancels).
+    if (commandFor(t, this) != null && !cmd.selecting) {
+      return runCommand(t);
+    }
+    _log('Invalid input "$t".');
+    notifyListeners();
+    return false;
+  }
+
+  /// Enter, Space or right-click in the drawing.
+  void enter() => commandInput('');
+
+  /// A click at [screen] with the select tool: goes to the command (a
+  /// point, or selection while it collects objects), else selects.
+  void tapAt(Offset screen, {bool shift = false}) {
+    final cmd = _command;
+    if (cmd != null && !cmd.selecting) {
+      cmd.point(pointFor(screen));
+      _settle();
+      return;
+    }
+    selectAt(screen, remove: shift);
   }
 
   @override
   void dispose() {
+    session.onChange = null;
     pointer.dispose();
     super.dispose();
   }

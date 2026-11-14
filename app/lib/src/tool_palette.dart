@@ -1,0 +1,172 @@
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'cad_icons.dart';
+
+/// A draw or modify command for the palette.
+class PaletteItem {
+  const PaletteItem(
+    this.command,
+    this.label,
+    this.alias, {
+    this.icon,
+    this.glyph,
+  });
+  final String command, label, alias;
+  final IconData? icon;
+  final CadGlyph? glyph;
+
+  Widget iconWidget([double size = 20]) =>
+      glyph != null ? CadIcon(glyph!, size: size) : Icon(icon, size: size);
+}
+
+const drawItems = [
+  PaletteItem('LINE', 'Line', 'L', glyph: CadGlyph.line),
+  PaletteItem('PLINE', 'Polyline', 'PL', glyph: CadGlyph.polyline),
+  PaletteItem('CIRCLE', 'Circle', 'C', glyph: CadGlyph.circle),
+  PaletteItem('ARC', 'Arc', 'A', glyph: CadGlyph.arc),
+  PaletteItem('RECTANG', 'Rectangle', 'REC', glyph: CadGlyph.rectangle),
+  PaletteItem('TEXT', 'Text', 'T', glyph: CadGlyph.text),
+  PaletteItem('POINT', 'Point', 'PO', glyph: CadGlyph.point),
+];
+
+const modifyItems = [
+  PaletteItem('MOVE', 'Move', 'M', icon: Icons.open_with),
+  PaletteItem('COPY', 'Copy', 'CO', icon: Icons.copy_all_outlined),
+  PaletteItem('ROTATE', 'Rotate', 'RO', icon: Icons.rotate_right),
+  PaletteItem('SCALE', 'Scale', 'SC', icon: Icons.open_in_full),
+  PaletteItem('MIRROR', 'Mirror', 'MI', icon: Icons.flip),
+  PaletteItem('OFFSET', 'Offset', 'O', glyph: CadGlyph.offset),
+  PaletteItem('ERASE', 'Erase', 'E', icon: Icons.delete_outline),
+];
+
+/// Vertical strip of draw and modify commands (desktop), like AutoCAD's
+/// Draw and Modify panels.
+class ToolPalette extends StatelessWidget {
+  const ToolPalette({super.key, required this.controller, this.onUsed});
+
+  final CadViewController controller;
+
+  /// Called after a command starts (to refocus the drawing).
+  final VoidCallback? onUsed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final theme = Theme.of(context);
+    Widget button(PaletteItem it) {
+      final active = c.command?.name == it.command;
+      return Tooltip(
+        message: '${it.label} (${it.alias})',
+        waitDuration: const Duration(milliseconds: 300),
+        child: IconButton(
+          isSelected: active,
+          style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
+          icon: it.iconWidget(),
+          onPressed: () {
+            c.runCommand(it.command);
+            onUsed?.call();
+          },
+        ),
+      );
+    }
+
+    return Material(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: ListenableBuilder(
+        listenable: c,
+        builder: (context, _) => SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            children: [
+              _Label('Draw', theme),
+              for (final it in drawItems) button(it),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 6),
+                child: SizedBox(width: 28, child: Divider(height: 1)),
+              ),
+              _Label('Modify', theme),
+              for (final it in modifyItems) button(it),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Label extends StatelessWidget {
+  const _Label(this.text, this.theme);
+  final String text;
+  final ThemeData theme;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 2),
+    child: Text(
+      text,
+      style: theme.textTheme.labelSmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    ),
+  );
+}
+
+/// The draw and modify commands as a sheet (phones).
+Future<void> showCommandSheet(BuildContext context, CadViewController c) =>
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        Widget grid(String title, List<PaletteItem> items) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: Text(title, style: Theme.of(context).textTheme.titleSmall),
+            ),
+            Wrap(
+              children: [
+                for (final it in items)
+                  SizedBox(
+                    width: 84,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () {
+                        Navigator.pop(context);
+                        c.runCommand(it.command);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Column(
+                          children: [
+                            it.iconWidget(24),
+                            const SizedBox(height: 4),
+                            Text(
+                              it.label,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        );
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                grid('Draw', drawItems),
+                grid('Modify', modifyItems),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        );
+      },
+    );

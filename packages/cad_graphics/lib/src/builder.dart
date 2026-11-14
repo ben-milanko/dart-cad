@@ -49,6 +49,11 @@ class CadDisplayListBuilder {
     unitsPerMm: layout.unitsPerMm,
   );
 
+  /// Builds just [entities] (previews of new or edited entities), resolved
+  /// against the drawing's layers and blocks.
+  CadDisplayList buildEntities(List<CadEntity> entities, {double? unitsPerMm}) =>
+      _build(entities, unitsPerMm: unitsPerMm);
+
   static const _root = _Ctx(
     CadMatrix.identity,
     null,

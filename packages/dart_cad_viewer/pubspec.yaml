@@ -16,6 +16,7 @@ dependencies:
     sdk: flutter
   cad_dgn: ^0.0.1
   cad_dwg: ^0.0.1
+  cad_edit: ^0.0.1
   cad_graphics: ^0.0.1
   cad_model: ^0.0.1
   material_ui: ^1.11.0

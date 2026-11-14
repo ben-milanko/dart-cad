@@ -70,7 +70,7 @@ void main() {
     expect(c.measurement, isNull);
     expect(c.tool, CadTool.measure);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    expect(c.tool, CadTool.pan);
+    expect(c.tool, CadTool.select);
   });
 
   testWidgets('zoom window zooms to the dragged box', (tester) async {
@@ -88,7 +88,7 @@ void main() {
     await tester.pump();
     expect(c.center.dx, closeTo(25, 0.5));
     expect(c.center.dy, closeTo(25, 0.5));
-    expect(c.tool, CadTool.pan);
+    expect(c.tool, CadTool.select);
   });
 
   testWidgets('keys zoom and fit', (tester) async {

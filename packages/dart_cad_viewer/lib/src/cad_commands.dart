@@ -1,0 +1,1020 @@
+import 'dart:math' as math;
+import 'dart:ui' show Offset;
+
+import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_graphics/cad_graphics.dart';
+import 'package:cad_model/cad_model.dart';
+
+import 'cad_view_controller.dart';
+
+CadVec3 _v(Offset p) => CadVec3(p.dx, p.dy);
+
+/// An AutoCAD-style command: a sequence of prompts answered with picked
+/// points, typed values or keywords. Commands drive [CadViewController]
+/// edits and supply previews for the cursor position.
+abstract class CadCommand {
+  CadCommand(this.c);
+
+  final CadViewController c;
+
+  /// Upper-case command name, shown on the command line.
+  String get name;
+
+  /// What the command wants next.
+  String get prompt;
+
+  /// Options the prompt offers (typed by first letter or in full).
+  List<String> get keywords => const [];
+
+  /// Point rubber bands and ortho measure from, and typed relative
+  /// coordinates are relative to.
+  Offset? get base => null;
+
+  /// True while the command is collecting a selection (clicks select).
+  bool get selecting => false;
+
+  /// True when the next input is free text (TEXT contents).
+  bool get acceptsText => false;
+
+  bool _done = false;
+
+  /// Finished or cancelled; the controller drops it.
+  bool get done => _done;
+
+  void finish() => _done = true;
+
+  void point(Offset p) {}
+
+  /// A bare number. Commands waiting for a point from [base] treat it as
+  /// a distance along the cursor direction (direct distance entry).
+  bool value(double v) {
+    final b = base;
+    final cur = c.cursorWorld;
+    if (b == null || cur == null) return false;
+    final d = cur - b;
+    if (d.distance == 0) return false;
+    point(b + d / d.distance * v);
+    return true;
+  }
+
+  bool keyword(String k) => false;
+
+  void text(String t) {}
+
+  /// Enter, Space or right-click: accept and finish by default.
+  void enter() => finish();
+
+  /// Entities to draw at the cursor (rubber band shapes).
+  List<CadEntity> preview(Offset cursor) => const [];
+
+  /// Transform to draw the selection with at the cursor (move, rotate...).
+  CadMatrix? previewMatrix(Offset cursor) => null;
+
+  /// Live value next to the cursor (length, angle, radius).
+  String? readout(Offset cursor) {
+    final b = base;
+    if (b == null) return null;
+    final d = cursor - b;
+    final a = (math.atan2(d.dy, d.dx) * 180 / math.pi + 360) % 360;
+    return '${c.formatLength(d.distance)} < ${a.toStringAsFixed(1)}°';
+  }
+}
+
+/// Looks up a command by name or alias (AutoCAD's defaults).
+CadCommand? commandFor(String name, CadViewController c) =>
+    switch (name.trim().toUpperCase()) {
+      'L' || 'LINE' => LineCommand(c),
+      'PL' || 'PLINE' || 'POLYLINE' => PolylineCommand(c),
+      'C' || 'CIRCLE' => CircleCommand(c),
+      'A' || 'ARC' => ArcCommand(c),
+      'REC' || 'RECTANG' || 'RECTANGLE' => RectangleCommand(c),
+      'T' || 'DT' || 'TEXT' || 'DTEXT' => TextCommand(c),
+      'PO' || 'POINT' => PointCommand(c),
+      'M' || 'MOVE' => MoveCommand(c),
+      'CO' || 'CP' || 'COPY' => MoveCommand(c, copy: true),
+      'RO' || 'ROTATE' => RotateCommand(c),
+      'SC' || 'SCALE' => ScaleCommand(c),
+      'MI' || 'MIRROR' => MirrorCommand(c),
+      'E' || 'ERASE' || 'DEL' || 'DELETE' => EraseCommand(c),
+      'O' || 'OFFSET' => OffsetCommand(c),
+      _ => null,
+    };
+
+/// Every command name with a one-line description, for help and
+/// completion.
+const commandHelp = <(String, String, String)>[
+  ('LINE', 'L', 'Draw line segments'),
+  ('PLINE', 'PL', 'Draw a polyline'),
+  ('CIRCLE', 'C', 'Circle by centre and radius'),
+  ('ARC', 'A', 'Arc through three points'),
+  ('RECTANG', 'REC', 'Rectangle by two corners'),
+  ('TEXT', 'T', 'Single-line text'),
+  ('POINT', 'PO', 'Point'),
+  ('MOVE', 'M', 'Move objects'),
+  ('COPY', 'CO', 'Copy objects'),
+  ('ROTATE', 'RO', 'Rotate objects'),
+  ('SCALE', 'SC', 'Scale objects'),
+  ('MIRROR', 'MI', 'Mirror objects'),
+  ('OFFSET', 'O', 'Offset lines, circles, arcs and polylines'),
+  ('ERASE', 'E', 'Erase objects'),
+  ('UNDO', 'U', 'Undo the last change'),
+  ('REDO', '', 'Redo'),
+  ('ZOOM', 'Z', 'Zoom extents or window'),
+  ('DIST', 'DI', 'Measure a distance'),
+];
+
+// --- drawing ---
+
+class LineCommand extends CadCommand {
+  LineCommand(super.c);
+
+  final _pts = <Offset>[];
+  int _made = 0;
+
+  @override
+  String get name => 'LINE';
+
+  @override
+  String get prompt =>
+      _pts.isEmpty ? 'Specify first point' : 'Specify next point';
+
+  @override
+  List<String> get keywords => _made >= 2
+      ? const ['Close', 'Undo']
+      : (_made > 0 ? const ['Undo'] : const []);
+
+  @override
+  Offset? get base => _pts.isEmpty ? null : _pts.last;
+
+  @override
+  void point(Offset p) {
+    if (_pts.isNotEmpty) {
+      c.addEntities([
+        CadLine(c.newProps, start: _v(_pts.last), end: _v(p)),
+      ], label: 'Line');
+      _made++;
+    }
+    _pts.add(p);
+  }
+
+  @override
+  bool keyword(String k) {
+    if (k == 'C' && _made >= 2) {
+      point(_pts.first);
+      finish();
+      return true;
+    }
+    if (k == 'U' && _made > 0) {
+      c.undo();
+      _pts.removeLast();
+      _made--;
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) => _pts.isEmpty
+      ? const []
+      : [CadLine(c.newProps, start: _v(_pts.last), end: _v(cursor))];
+}
+
+class PolylineCommand extends CadCommand {
+  PolylineCommand(super.c);
+
+  final _pts = <Offset>[];
+
+  @override
+  String get name => 'PLINE';
+
+  @override
+  String get prompt =>
+      _pts.isEmpty ? 'Specify start point' : 'Specify next point';
+
+  @override
+  List<String> get keywords => _pts.length >= 3
+      ? const ['Close', 'Undo']
+      : (_pts.length > 1 ? const ['Undo'] : const []);
+
+  @override
+  Offset? get base => _pts.isEmpty ? null : _pts.last;
+
+  @override
+  void point(Offset p) => _pts.add(p);
+
+  CadPolyline _make(List<Offset> pts, {bool closed = false}) => CadPolyline(
+    c.newProps,
+    vertices: [for (final p in pts) CadPolylineVertex(p.dx, p.dy)],
+    closed: closed,
+  );
+
+  @override
+  bool keyword(String k) {
+    if (k == 'C' && _pts.length >= 3) {
+      c.addEntities([_make(_pts, closed: true)], label: 'Polyline');
+      finish();
+      return true;
+    }
+    if (k == 'U' && _pts.length > 1) {
+      _pts.removeLast();
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  void enter() {
+    if (_pts.length >= 2) c.addEntities([_make(_pts)], label: 'Polyline');
+    finish();
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) => _pts.isEmpty
+      ? const []
+      : [
+          _make([..._pts, cursor]),
+        ];
+}
+
+class CircleCommand extends CadCommand {
+  CircleCommand(super.c);
+
+  Offset? _center;
+
+  @override
+  String get name => 'CIRCLE';
+
+  @override
+  String get prompt => _center == null
+      ? 'Specify center point'
+      : 'Specify radius (type a value or pick a point)';
+
+  @override
+  Offset? get base => _center;
+
+  @override
+  void point(Offset p) {
+    final cen = _center;
+    if (cen == null) {
+      _center = p;
+    } else {
+      _make((p - cen).distance);
+    }
+  }
+
+  void _make(double r) {
+    if (r <= 0) return;
+    c.addEntities([
+      CadCircle(c.newProps, center: _v(_center!), radius: r),
+    ], label: 'Circle');
+    finish();
+  }
+
+  @override
+  bool value(double v) {
+    if (_center == null) return false;
+    _make(v);
+    return true;
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    final cen = _center;
+    if (cen == null) return const [];
+    final r = (cursor - cen).distance;
+    return [
+      if (r > 0) CadCircle(c.newProps, center: _v(cen), radius: r),
+      CadLine(c.newProps, start: _v(cen), end: _v(cursor)),
+    ];
+  }
+
+  @override
+  String? readout(Offset cursor) => _center == null
+      ? null
+      : 'R ${c.formatLength((cursor - _center!).distance)}';
+}
+
+/// The circle through three points, or null when they're collinear.
+(Offset, double)? circleThrough(Offset a, Offset b, Offset p) {
+  final d =
+      2 * (a.dx * (b.dy - p.dy) + b.dx * (p.dy - a.dy) + p.dx * (a.dy - b.dy));
+  if (d.abs() < 1e-12) return null;
+  final a2 = a.dx * a.dx + a.dy * a.dy;
+  final b2 = b.dx * b.dx + b.dy * b.dy;
+  final p2 = p.dx * p.dx + p.dy * p.dy;
+  final ux = (a2 * (b.dy - p.dy) + b2 * (p.dy - a.dy) + p2 * (a.dy - b.dy)) / d;
+  final uy = (a2 * (p.dx - b.dx) + b2 * (a.dx - p.dx) + p2 * (b.dx - a.dx)) / d;
+  final cen = Offset(ux, uy);
+  return (cen, (a - cen).distance);
+}
+
+/// An arc from [a] through [b] to [p].
+CadArc? arcThrough(CadEntityProps props, Offset a, Offset b, Offset p) {
+  final circle = circleThrough(a, b, p);
+  if (circle == null) return null;
+  final (cen, r) = circle;
+  double ang(Offset q) => math.atan2(q.dy - cen.dy, q.dx - cen.dx);
+  final a0 = ang(a), a1 = ang(b), a2 = ang(p);
+  // Counter-clockwise from a to p passes through b?
+  double ccw(double from, double to) {
+    final d = (to - from) % (2 * math.pi);
+    return d < 0 ? d + 2 * math.pi : d;
+  }
+
+  final through = ccw(a0, a1) < ccw(a0, a2);
+  return CadArc(
+    props,
+    center: _v(cen),
+    radius: r,
+    startAngle: through ? a0 : a2,
+    endAngle: through ? a2 : a0,
+  );
+}
+
+class ArcCommand extends CadCommand {
+  ArcCommand(super.c);
+
+  final _pts = <Offset>[];
+
+  @override
+  String get name => 'ARC';
+
+  @override
+  String get prompt => switch (_pts.length) {
+    0 => 'Specify start point of arc',
+    1 => 'Specify second point of arc',
+    _ => 'Specify end point of arc',
+  };
+
+  @override
+  Offset? get base => _pts.isEmpty ? null : _pts.last;
+
+  @override
+  void point(Offset p) {
+    if (_pts.length < 2) {
+      _pts.add(p);
+      return;
+    }
+    final arc = arcThrough(c.newProps, _pts[0], _pts[1], p);
+    if (arc == null) return;
+    c.addEntities([arc], label: 'Arc');
+    finish();
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    if (_pts.length == 1) {
+      return [CadLine(c.newProps, start: _v(_pts[0]), end: _v(cursor))];
+    }
+    if (_pts.length == 2) {
+      final arc = arcThrough(c.newProps, _pts[0], _pts[1], cursor);
+      return arc == null ? const [] : [arc];
+    }
+    return const [];
+  }
+}
+
+class RectangleCommand extends CadCommand {
+  RectangleCommand(super.c);
+
+  Offset? _a;
+
+  @override
+  String get name => 'RECTANG';
+
+  @override
+  String get prompt => _a == null
+      ? 'Specify first corner'
+      : 'Specify other corner (or @width,height)';
+
+  @override
+  Offset? get base => _a;
+
+  CadPolyline _make(Offset a, Offset b) => CadPolyline(
+    c.newProps,
+    vertices: [
+      CadPolylineVertex(a.dx, a.dy),
+      CadPolylineVertex(b.dx, a.dy),
+      CadPolylineVertex(b.dx, b.dy),
+      CadPolylineVertex(a.dx, b.dy),
+    ],
+    closed: true,
+  );
+
+  @override
+  void point(Offset p) {
+    final a = _a;
+    if (a == null) {
+      _a = p;
+    } else if (p.dx != a.dx && p.dy != a.dy) {
+      c.addEntities([_make(a, p)], label: 'Rectangle');
+      finish();
+    }
+  }
+
+  @override
+  bool value(double v) => false;
+
+  @override
+  List<CadEntity> preview(Offset cursor) =>
+      _a == null ? const [] : [_make(_a!, cursor)];
+
+  @override
+  String? readout(Offset cursor) {
+    final a = _a;
+    if (a == null) return null;
+    return '${c.formatLength((cursor.dx - a.dx).abs())} × '
+        '${c.formatLength((cursor.dy - a.dy).abs())}';
+  }
+}
+
+class PointCommand extends CadCommand {
+  PointCommand(super.c);
+
+  @override
+  String get name => 'POINT';
+
+  @override
+  String get prompt => 'Specify a point';
+
+  @override
+  void point(Offset p) =>
+      c.addEntities([CadPoint(c.newProps, position: _v(p))], label: 'Point');
+}
+
+class TextCommand extends CadCommand {
+  TextCommand(super.c);
+
+  Offset? _at;
+  double? _height;
+  double? _rotation;
+
+  @override
+  String get name => 'TEXT';
+
+  @override
+  String get prompt => _at == null
+      ? 'Specify start point of text'
+      : _height == null
+      ? 'Specify height <${c.formatLength(c.textHeight)}>'
+      : _rotation == null
+      ? 'Specify rotation angle of text <0>'
+      : 'Enter text';
+
+  @override
+  Offset? get base => _at != null && _rotation == null ? _at : null;
+
+  @override
+  bool get acceptsText => _rotation != null;
+
+  @override
+  void point(Offset p) {
+    final at = _at;
+    if (at == null) {
+      _at = p;
+    } else if (_height == null) {
+      final h = (p - at).distance;
+      if (h > 0) _height = c.textHeight = h;
+    } else {
+      _rotation ??= math.atan2(p.dy - at.dy, p.dx - at.dx);
+    }
+  }
+
+  @override
+  bool value(double v) {
+    if (_at == null) return false;
+    if (_height == null) {
+      if (v <= 0) return false;
+      _height = c.textHeight = v;
+      return true;
+    }
+    if (_rotation == null) {
+      _rotation = v * math.pi / 180;
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  void text(String t) {
+    if (t.isEmpty) {
+      finish();
+      return;
+    }
+    c.addEntities([
+      CadText(
+        c.newProps,
+        text: t,
+        position: _v(_at!),
+        height: _height!,
+        rotation: _rotation!,
+      ),
+    ], label: 'Text');
+    // Like DTEXT: the next line goes below.
+    final down = Offset(
+      math.sin(_rotation!) * _height! * 1.67,
+      -math.cos(_rotation!) * _height! * 1.67,
+    );
+    _at = _at! + down;
+  }
+
+  @override
+  void enter() {
+    if (_at != null && _height == null) {
+      _height = c.textHeight;
+    } else if (_height != null && _rotation == null) {
+      _rotation = 0;
+    } else {
+      finish();
+    }
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    final at = _at;
+    if (at == null) return const [];
+    return [
+      CadText(
+        c.newProps,
+        text: 'Text',
+        position: _v(at),
+        height: _height ?? c.textHeight,
+        rotation: _rotation ?? 0,
+      ),
+    ];
+  }
+}
+
+// --- modifying ---
+
+/// A command that works on a selection: uses the current one, or asks
+/// for objects first (Enter accepts them).
+abstract class _SelectionCommand extends CadCommand {
+  _SelectionCommand(super.c) : _selecting = c.selection.isEmpty;
+
+  bool _selecting;
+
+  @override
+  bool get selecting => _selecting;
+
+  String get selectedPrompt;
+
+  @override
+  String get prompt => _selecting ? 'Select objects' : selectedPrompt;
+
+  /// Called once the selection is settled.
+  void begin() {}
+
+  @override
+  void enter() {
+    if (_selecting) {
+      if (c.selection.isEmpty) {
+        finish();
+      } else {
+        _selecting = false;
+        begin();
+      }
+    } else {
+      finish();
+    }
+  }
+}
+
+class EraseCommand extends _SelectionCommand {
+  EraseCommand(super.c) {
+    if (!_selecting) begin();
+  }
+
+  @override
+  String get name => 'ERASE';
+
+  @override
+  String get selectedPrompt => '';
+
+  @override
+  void begin() {
+    c.eraseSelection();
+    finish();
+  }
+}
+
+class MoveCommand extends _SelectionCommand {
+  MoveCommand(super.c, {this.copy = false});
+
+  final bool copy;
+  Offset? _from;
+
+  @override
+  String get name => copy ? 'COPY' : 'MOVE';
+
+  @override
+  String get selectedPrompt => _from == null
+      ? 'Specify base point'
+      : 'Specify second point${copy ? ' (Enter to finish)' : ''}';
+
+  @override
+  Offset? get base => selecting ? null : _from;
+
+  @override
+  void point(Offset p) {
+    final from = _from;
+    if (from == null) {
+      _from = p;
+      return;
+    }
+    final m = CadTransforms.move(p.dx - from.dx, p.dy - from.dy);
+    c.transformSelection(m, copy: copy, label: name.toLowerCase());
+    if (!copy) finish();
+  }
+
+  @override
+  CadMatrix? previewMatrix(Offset cursor) => _from == null
+      ? null
+      : CadTransforms.move(cursor.dx - _from!.dx, cursor.dy - _from!.dy);
+
+  @override
+  List<CadEntity> preview(Offset cursor) => _from == null
+      ? const []
+      : [CadLine(c.newProps, start: _v(_from!), end: _v(cursor))];
+}
+
+class RotateCommand extends _SelectionCommand {
+  RotateCommand(super.c);
+
+  Offset? _base;
+
+  @override
+  String get name => 'ROTATE';
+
+  @override
+  String get selectedPrompt =>
+      _base == null ? 'Specify base point' : 'Specify rotation angle';
+
+  @override
+  Offset? get base => selecting ? null : _base;
+
+  double _angle(Offset p) => math.atan2(p.dy - _base!.dy, p.dx - _base!.dx);
+
+  @override
+  void point(Offset p) {
+    if (_base == null) {
+      _base = p;
+      return;
+    }
+    _rotate(_angle(p));
+  }
+
+  void _rotate(double a) {
+    c.transformSelection(
+      CadTransforms.rotate(_base!.dx, _base!.dy, a),
+      label: 'Rotate',
+    );
+    finish();
+  }
+
+  @override
+  bool value(double v) {
+    if (_base == null) return false;
+    _rotate(v * math.pi / 180);
+    return true;
+  }
+
+  @override
+  CadMatrix? previewMatrix(Offset cursor) => _base == null
+      ? null
+      : CadTransforms.rotate(_base!.dx, _base!.dy, _angle(cursor));
+
+  @override
+  List<CadEntity> preview(Offset cursor) => _base == null
+      ? const []
+      : [CadLine(c.newProps, start: _v(_base!), end: _v(cursor))];
+
+  @override
+  String? readout(Offset cursor) => _base == null
+      ? null
+      : '${(_angle(cursor) * 180 / math.pi).toStringAsFixed(1)}°';
+}
+
+class ScaleCommand extends _SelectionCommand {
+  ScaleCommand(super.c);
+
+  Offset? _base;
+
+  @override
+  String get name => 'SCALE';
+
+  @override
+  String get selectedPrompt =>
+      _base == null ? 'Specify base point' : 'Specify scale factor';
+
+  @override
+  Offset? get base => selecting ? null : _base;
+
+  /// Picking a point scales by its distance from the base point in
+  /// drawing units, as AutoCAD does.
+  double _factor(Offset p) => (p - _base!).distance;
+
+  @override
+  void point(Offset p) {
+    if (_base == null) {
+      _base = p;
+      return;
+    }
+    _scale(_factor(p));
+  }
+
+  void _scale(double f) {
+    if (f <= 0) return;
+    c.transformSelection(
+      CadTransforms.scale(_base!.dx, _base!.dy, f),
+      label: 'Scale',
+    );
+    finish();
+  }
+
+  @override
+  bool value(double v) {
+    if (_base == null) return false;
+    _scale(v);
+    return true;
+  }
+
+  @override
+  CadMatrix? previewMatrix(Offset cursor) {
+    if (_base == null) return null;
+    final f = _factor(cursor);
+    return f <= 0 ? null : CadTransforms.scale(_base!.dx, _base!.dy, f);
+  }
+
+  @override
+  String? readout(Offset cursor) =>
+      _base == null ? null : '× ${_factor(cursor).toStringAsPrecision(4)}';
+}
+
+class MirrorCommand extends _SelectionCommand {
+  MirrorCommand(super.c);
+
+  Offset? _a, _b;
+
+  @override
+  String get name => 'MIRROR';
+
+  @override
+  String get selectedPrompt => _a == null
+      ? 'Specify first point of mirror line'
+      : _b == null
+      ? 'Specify second point of mirror line'
+      : 'Erase source objects? <No>';
+
+  @override
+  List<String> get keywords => _b == null ? const [] : const ['Yes', 'No'];
+
+  @override
+  Offset? get base => selecting ? null : (_b == null ? _a : null);
+
+  @override
+  void point(Offset p) {
+    if (_a == null) {
+      _a = p;
+    } else if (_b == null && p != _a) {
+      _b = p;
+    }
+  }
+
+  void _apply(bool erase) {
+    final m = CadTransforms.mirror(_a!.dx, _a!.dy, _b!.dx, _b!.dy);
+    c.transformSelection(m, copy: !erase, label: 'Mirror');
+    finish();
+  }
+
+  @override
+  bool keyword(String k) {
+    if (_b == null) return false;
+    if (k == 'Y' || k == 'N') {
+      _apply(k == 'Y');
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  void enter() {
+    if (_b != null) {
+      _apply(false);
+    } else {
+      super.enter();
+    }
+  }
+
+  @override
+  CadMatrix? previewMatrix(Offset cursor) {
+    final a = _a;
+    if (a == null) return null;
+    final b = _b ?? cursor;
+    if (b == a) return null;
+    return CadTransforms.mirror(a.dx, a.dy, b.dx, b.dy);
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) => _a == null
+      ? const []
+      : [CadLine(c.newProps, start: _v(_a!), end: _v(_b ?? cursor))];
+}
+
+/// OFFSET: a distance, then pick an object and a side, repeatedly.
+class OffsetCommand extends CadCommand {
+  OffsetCommand(super.c);
+
+  double? _distance;
+  CadEntity? _source;
+
+  @override
+  String get name => 'OFFSET';
+
+  @override
+  String get prompt => _distance == null
+      ? 'Specify offset distance${c.offsetDistance == null ? '' : ' <${c.formatLength(c.offsetDistance!)}>'}'
+      : _source == null
+      ? 'Select object to offset (Enter to finish)'
+      : 'Specify point on side to offset';
+
+  @override
+  bool value(double v) {
+    if (_distance != null || v <= 0) return false;
+    _distance = c.offsetDistance = v;
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (_distance == null && c.offsetDistance != null) {
+      _distance = c.offsetDistance;
+    } else {
+      finish();
+    }
+  }
+
+  @override
+  void point(Offset p) {
+    final d = _distance;
+    if (d == null) return;
+    final src = _source;
+    if (src == null) {
+      final e = c.entityAt(p);
+      if (e != null && offsetEntity(e, d, p) != null) {
+        _source = e;
+        c.select([e]);
+      }
+      return;
+    }
+    final made = offsetEntity(src, d, p);
+    if (made != null) c.addEntities([made], label: 'Offset', select: false);
+    _source = null;
+    c.clearSelection();
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    final src = _source, d = _distance;
+    if (src == null || d == null) return const [];
+    final e = offsetEntity(src, d, cursor);
+    return e == null ? const [] : [e];
+  }
+
+  @override
+  String? readout(Offset cursor) => null;
+}
+
+/// [e] offset by [d] towards [side], for lines, circles, arcs and
+/// straight-segment polylines (as AutoCAD's OFFSET); null for others.
+CadEntity? offsetEntity(CadEntity e, double d, Offset side) {
+  switch (e) {
+    case CadLine(:final start, :final end):
+      final dir = end - start;
+      final len = dir.length;
+      if (len == 0) return null;
+      final n = CadVec3(-dir.y / len, dir.x / len);
+      final s = (side.dx - start.x) * n.x + (side.dy - start.y) * n.y;
+      final k = s >= 0 ? d : -d;
+      return CadLine(e.props, start: start + n * k, end: end + n * k);
+    case CadCircle(:final center, :final radius, :final normal)
+        when normal.isUnitZ:
+      final out = (Offset(center.x, center.y) - side).distance > radius;
+      final r = out ? radius + d : radius - d;
+      if (r <= 0) return null;
+      return CadCircle(e.props, center: center, radius: r);
+    case CadArc(:final center, :final radius, :final normal)
+        when normal.isUnitZ:
+      final out = (Offset(center.x, center.y) - side).distance > radius;
+      final r = out ? radius + d : radius - d;
+      if (r <= 0) return null;
+      return CadArc(
+        e.props,
+        center: center,
+        radius: r,
+        startAngle: e.startAngle,
+        endAngle: e.endAngle,
+      );
+    case CadPolyline(:final vertices, :final normal)
+        when !e.is3d &&
+            normal.isUnitZ &&
+            vertices.length >= 2 &&
+            vertices.every((v) => v.bulge == 0):
+      return _offsetPolyline(e, d, side);
+    default:
+      return null;
+  }
+}
+
+CadPolyline? _offsetPolyline(CadPolyline p, double d, Offset side) {
+  final v = p.vertices;
+  final n = v.length;
+  // Which side: the sign of the nearest segment's normal towards side.
+  var best = double.infinity;
+  var sign = 1.0;
+  final segs = p.closed ? n : n - 1;
+  for (var i = 0; i < segs; i++) {
+    final a = v[i], b = v[(i + 1) % n];
+    final dx = b.x - a.x, dy = b.y - a.y;
+    final l2 = dx * dx + dy * dy;
+    if (l2 == 0) continue;
+    final t = (((side.dx - a.x) * dx + (side.dy - a.y) * dy) / l2).clamp(
+      0.0,
+      1.0,
+    );
+    final qx = a.x + t * dx, qy = a.y + t * dy;
+    final dist = math.sqrt(
+      math.pow(side.dx - qx, 2) + math.pow(side.dy - qy, 2),
+    );
+    if (dist < best) {
+      best = dist;
+      sign = (-dy * (side.dx - a.x) + dx * (side.dy - a.y)) >= 0 ? 1 : -1;
+    }
+  }
+  // Offset each segment's line, then intersect neighbours (mitred).
+  final lines = <(double, double, double, double)>[];
+  for (var i = 0; i < segs; i++) {
+    final a = v[i], b = v[(i + 1) % n];
+    final dx = b.x - a.x, dy = b.y - a.y;
+    final l = math.sqrt(dx * dx + dy * dy);
+    if (l == 0) continue;
+    final nx = -dy / l * d * sign, ny = dx / l * d * sign;
+    lines.add((a.x + nx, a.y + ny, b.x + nx, b.y + ny));
+  }
+  if (lines.isEmpty) return null;
+  (double, double) meet(
+    (double, double, double, double) l1,
+    (double, double, double, double) l2,
+  ) {
+    final rX = l1.$3 - l1.$1, rY = l1.$4 - l1.$2;
+    final sX = l2.$3 - l2.$1, sY = l2.$4 - l2.$2;
+    final den = rX * sY - rY * sX;
+    if (den.abs() < 1e-12) return (l1.$3, l1.$4);
+    final t = ((l2.$1 - l1.$1) * sY - (l2.$2 - l1.$2) * sX) / den;
+    return (l1.$1 + t * rX, l1.$2 + t * rY);
+  }
+
+  final pts = <(double, double)>[];
+  final m = lines.length;
+  for (var i = 0; i < m; i++) {
+    if (i == 0 && !p.closed) {
+      pts.add((lines[0].$1, lines[0].$2));
+    } else {
+      pts.add(meet(lines[(i - 1 + m) % m], lines[i]));
+    }
+  }
+  if (!p.closed) pts.add((lines.last.$3, lines.last.$4));
+  return CadPolyline(
+    p.props,
+    vertices: [for (final (x, y) in pts) CadPolylineVertex(x, y)],
+    closed: p.closed,
+    elevation: p.elevation,
+    constantWidth: p.constantWidth,
+  );
+}
+
+/// Parses typed coordinates: `x,y`, `@dx,dy`, `d<angle` and `@d<angle`
+/// (angles in degrees). Relative forms are relative to [last]. Returns
+/// null for anything else.
+Offset? parsePoint(String s, Offset? last) {
+  final t = s.replaceAll(' ', '');
+  final rel = t.startsWith('@');
+  final body = rel ? t.substring(1) : t;
+  Offset? p;
+  final comma = body.split(',');
+  if (comma.length == 2) {
+    final x = double.tryParse(comma[0]), y = double.tryParse(comma[1]);
+    if (x != null && y != null) p = Offset(x, y);
+  }
+  final polar = body.split('<');
+  if (p == null && polar.length == 2) {
+    final d = double.tryParse(polar[0]), a = double.tryParse(polar[1]);
+    if (d != null && a != null) {
+      final r = a * math.pi / 180;
+      p = Offset(d * math.cos(r), d * math.sin(r));
+    }
+  }
+  if (p == null) return null;
+  if (rel) return (last ?? Offset.zero) + p;
+  return p;
+}
