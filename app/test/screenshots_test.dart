@@ -20,6 +20,7 @@ import 'dart:ui' as ui;
 
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:flutter/foundation.dart';
@@ -336,7 +337,9 @@ class _Run {
       c.space = c.spaces.firstWhere((s) => s is CadLayoutSpace);
       await settle(t);
       c.zoomExtents();
-      await t.tap(find.text('Layers'));
+      await t.tap(
+        find.text(lookupAppLocalizations(_parseLocale(_locale)).layersTab),
+      );
     }
     await settle(t);
     await t.pump(const Duration(seconds: 1));
