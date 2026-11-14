@@ -48,13 +48,15 @@ place a point or a grip puts the cursor just above the fingertip.
 | `H` HATCH | `DAL` DIMALIGNED | `MI` MIRROR | `AR` ARRAY, `ARRAYPOLAR` |
 | | | `E` ERASE | `X` EXPLODE |
 | | | `S` STRETCH | `MA` MATCHPROP |
+| | | `J` JOIN | |
 
 Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 `@d<angle` (polar), or a bare distance along the cursor direction.
 
 - **Selecting:** click objects to add them, Shift+click to remove. Drag
   left to right for a window (objects wholly inside) or right to left for
-  a crossing (anything touched). Cmd/Ctrl+A selects all, Esc clears,
+  a crossing (anything touched); what the box would select highlights as
+  you drag. Cmd/Ctrl+A selects all, Esc clears,
   Delete erases. Modify commands use the selection, or ask for one.
 - **Grips:** selected objects show grips; drag one to stretch a line end,
   polyline vertex or arc end, change a radius, or move the object.

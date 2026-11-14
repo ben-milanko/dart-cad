@@ -44,6 +44,7 @@ const modifyItems = [
   PaletteItem('EXTEND', 'Extend', 'EX', icon: Icons.keyboard_tab),
   PaletteItem('FILLET', 'Fillet', 'F', icon: Icons.rounded_corner),
   PaletteItem('ARRAY', 'Array', 'AR', icon: Icons.grid_view),
+  PaletteItem('JOIN', 'Join', 'J', icon: Icons.merge_type),
   PaletteItem('EXPLODE', 'Explode', 'X', icon: Icons.scatter_plot_outlined),
   PaletteItem(
     'MATCHPROP',

@@ -379,4 +379,60 @@ void main() {
       );
     });
   });
+
+  group('join', () {
+    test('lines and an arc into one polyline, in any direction', () {
+      final a = line(0, 0, 10, 0);
+      final b = line(10, 10, 10, 0); // reversed
+      const arc = CadArc(
+        p0,
+        center: CadVec3(5, 10),
+        radius: 5,
+        startAngle: 0,
+        endAngle: math.pi,
+      );
+      final c = line(0, 10, 0, 0);
+      final (pl, used) = joinEntities([a, b, arc, c])!;
+      expect(used, hasLength(4));
+      expect(pl.closed, isTrue);
+      expect(pl.vertices, hasLength(4));
+      // The arc runs counter-clockwise from (10,10) to (0,10): bulge 1.
+      final i = pl.vertices.indexWhere((v) => v.x == 10 && v.y == 10);
+      expect(pl.vertices[i].bulge, near(1));
+      // Shape matches the pieces: total drawn length.
+      expect(curvesOf(pl), hasLength(4));
+    });
+
+    test('prepends at the start and reverses arcs', () {
+      const arc = CadArc(
+        p0,
+        center: CadVec3(0, 0),
+        radius: 1,
+        startAngle: 0,
+        endAngle: math.pi / 2,
+      );
+      // Line ending at the arc's start, listed after it.
+      final (pl, _) = joinEntities([arc, line(5, 0, 1, 0)])!;
+      expect(pl.closed, isFalse);
+      expect(pl.vertices.first.x, 5);
+      expect(pl.vertices[1].bulge, near(math.tan(math.pi / 8)));
+      final (pr, _) = joinEntities([arc, line(1, 0, 5, 0)])!;
+      expect(pr.vertices.first.x, 5);
+      final (pe, _) = joinEntities([arc, line(-3, 1, 0, 1)])!;
+      expect(pe.vertices.last.x, -3);
+      expect(pe.vertices[pe.vertices.length - 2].bulge, 0);
+    });
+
+    test('nothing to join', () {
+      expect(joinEntities([line(0, 0, 1, 0)]), isNull);
+      expect(joinEntities([line(0, 0, 1, 0), line(5, 5, 6, 6)]), isNull);
+      expect(
+        joinEntities([
+          line(0, 0, 1, 0),
+          const CadPoint(p0, position: CadVec3.zero),
+        ]),
+        isNull,
+      );
+    });
+  });
 }

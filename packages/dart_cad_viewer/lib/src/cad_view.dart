@@ -782,6 +782,22 @@ class _OverlayPainter extends CustomPainter {
     }
     final crossing = b.$2.dx < b.$1.dx;
     final color = crossing ? _crossingColor : _windowColor;
+    // Selection preview: what releasing now would select.
+    final c = controller;
+    final w0 = c.toWorld(b.$1), w1 = c.toWorld(b.$2);
+    final hits = c.pickIndex.select(
+      w0.dx,
+      w0.dy,
+      w1.dx,
+      w1.dy,
+      crossing: crossing,
+      include: c.isLayerSelectable,
+    );
+    if (hits.isNotEmpty) {
+      _primitives(canvas, [
+        for (final e in hits.take(500)) ...c.pickIndex.primitivesOf(e),
+      ], _stroke(_selectionColor.withValues(alpha: 0.6), 2));
+    }
     canvas.drawRect(rect, Paint()..color = color.withValues(alpha: 0.18));
     final edge = _stroke(color, 1.2);
     if (!crossing) {

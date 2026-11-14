@@ -113,6 +113,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'H' || 'BH' || 'HATCH' => HatchCommand(c),
       'S' || 'STRETCH' => StretchCommand(c),
       'MA' || 'MATCHPROP' => MatchPropCommand(c),
+      'J' || 'JOIN' => JoinCommand(c),
       'DLI' || 'DIMLINEAR' => DimensionCommand(c),
       'DAL' || 'DIMALIGNED' => DimensionCommand(c, aligned: true),
       _ => null,
@@ -133,6 +134,7 @@ const commandHelp = <(String, String, String)>[
   ('HATCH', 'H', 'Fill closed polylines and circles'),
   ('STRETCH', 'S', 'Stretch the points inside a crossing window'),
   ('MATCHPROP', 'MA', 'Copy properties from one object to others'),
+  ('JOIN', 'J', 'Join connected lines, arcs and polylines'),
   ('MOVE', 'M', 'Move objects'),
   ('COPY', 'CO', 'Copy objects'),
   ('ROTATE', 'RO', 'Rotate objects'),
@@ -1578,5 +1580,39 @@ class MatchPropCommand extends CadCommand {
       ),
       label: 'Match properties',
     );
+  }
+}
+
+/// JOIN: connected lines, arcs and open polylines become one polyline.
+class JoinCommand extends _SelectionCommand {
+  JoinCommand(super.c);
+
+  @override
+  String get name => 'JOIN';
+
+  @override
+  String get selectedPrompt => '';
+
+  @override
+  void begin() {
+    final selected = c.selection.length;
+    final r = joinEntities(c.selection);
+    if (r == null) {
+      c.note('Nothing in the selection connects end to end.');
+    } else {
+      final (pl, used) = r;
+      c.clearSelection();
+      c.session.change(
+        c.entities,
+        replace: {used.first: pl},
+        remove: used.skip(1),
+        label: 'Join',
+      );
+      c.select([pl]);
+      if (used.length < selected) {
+        c.note('${used.length} objects joined into a polyline.');
+      }
+    }
+    finish();
   }
 }
