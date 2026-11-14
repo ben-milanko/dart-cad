@@ -38,12 +38,18 @@ class DwgHandleRef {
 class BitReader {
   BitReader(this.bytes, {int bitPosition = 0, int? bitLimit})
     : _pos = bitPosition,
-      bitLimit = bitLimit ?? bytes.length * 8;
+      _limit = bitLimit == null || bitLimit > bytes.length * 8
+          ? bytes.length * 8
+          : bitLimit;
 
   final Uint8List bytes;
 
-  /// First bit past the readable range.
-  int bitLimit;
+  /// First bit past the readable range. A limit from a corrupt size field
+  /// can't reach past the bytes, so overruns raise [DwgFormatException]
+  /// rather than [RangeError].
+  int get bitLimit => _limit;
+  set bitLimit(int v) => _limit = v > bytes.length * 8 ? bytes.length * 8 : v;
+  int _limit;
   int _pos;
 
   // ignore: unnecessary_getters_setters
@@ -52,7 +58,7 @@ class BitReader {
   int get bitsRemaining => bitLimit - _pos;
 
   void _need(int bits) {
-    if (_pos + bits > bitLimit) {
+    if (_pos + bits > _limit) {
       throw DwgFormatException(
         'read of $bits bits at $_pos passes the end ($bitLimit)',
       );

@@ -36,6 +36,9 @@ CadDrawing readDwg(Uint8List bytes) {
     file = openDwgContainer(bytes, version);
   } on DwgFormatException catch (e) {
     throw DwgUnsupportedException('cannot read $version container: $e');
+  } on RangeError catch (e) {
+    // Offsets from a corrupt header that point outside the file.
+    throw DwgUnsupportedException('cannot read $version container: $e');
   }
   return DwgDrawingBuilder(file).build();
 }
