@@ -740,8 +740,6 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   List<Widget> _wideActions(CadViewController c, {required bool roomy}) => [
-    _SpaceMenu(controller: c),
-    const SizedBox(width: 8),
     _ToolSelector(controller: c),
     const SizedBox(width: 8),
     if (roomy) ...[
@@ -1224,10 +1222,10 @@ class _StatusBar extends StatelessWidget {
           final units = c.unitLabel;
           return Row(
             children: [
+              _SpaceTabs(controller: c),
               Text(
-                '${c.space}'
-                '${units.isEmpty ? '' : ' · $units'}'
-                ' · ${c.visibleLayerCount}/${c.layers.length} layers',
+                '${units.isEmpty ? '' : '$units · '}'
+                '${c.visibleLayerCount}/${c.layers.length} layers',
                 style: style,
               ),
               if (c.selection.isNotEmpty)
@@ -1246,6 +1244,24 @@ class _StatusBar extends StatelessWidget {
                 },
               ),
               const SizedBox(width: 12),
+              _Toggle(
+                label: 'GRID',
+                tooltip: 'Grid display (F7)',
+                on: c.gridOn,
+                onTap: c.toggleGrid,
+              ),
+              _Toggle(
+                label: 'SNAP',
+                tooltip: 'Snap to grid (F9)',
+                on: c.gridSnapOn,
+                onTap: c.toggleGridSnap,
+              ),
+              _Toggle(
+                label: 'POLAR',
+                tooltip: 'Polar tracking, 45° (F10)',
+                on: c.polarOn,
+                onTap: c.togglePolar,
+              ),
               _Toggle(
                 label: 'OSNAP',
                 tooltip: 'Object snap (F3)',
@@ -1376,6 +1392,64 @@ class _CommandPill extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Model and layout tabs, as along the bottom of AutoCAD's drawing area.
+class _SpaceTabs extends StatelessWidget {
+  const _SpaceTabs({required this.controller});
+  final CadViewController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final spaces = c.spaces;
+    if (spaces.length < 2) {
+      return Padding(
+        padding: const EdgeInsets.only(right: 12),
+        child: Text('Model', style: Theme.of(context).textTheme.labelMedium),
+      );
+    }
+    final theme = Theme.of(context);
+    return Flexible(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final s in spaces)
+              Padding(
+                padding: const EdgeInsets.only(right: 2),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(4),
+                  onTap: () => c.space = s,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: s == c.space
+                          ? theme.colorScheme.secondaryContainer
+                          : null,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      '$s',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: s == c.space
+                            ? theme.colorScheme.onSecondaryContainer
+                            : theme.colorScheme.onSurfaceVariant,
+                        fontWeight: s == c.space ? FontWeight.w600 : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(width: 10),
+          ],
         ),
       ),
     );

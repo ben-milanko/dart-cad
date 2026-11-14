@@ -61,7 +61,12 @@ class CadPointer {
     this.ortho,
     this.hover,
     this.grip,
+    this.polarAngle,
   });
+
+  /// Polar tracking angle (radians) [ortho] lies on, when it came from
+  /// polar tracking rather than ortho.
+  final double? polarAngle;
 
   /// Drawing coordinates under the pointer.
   final Offset world;
@@ -473,14 +478,42 @@ class CadViewController extends ChangeNotifier {
     if (_wantsPoint) {
       final (snap, mode) = _snapAt(world);
       Offset? ortho;
+      double? polar;
       final base = _basePoint;
-      if (snap == null && orthoOn && base != null) {
+      if (snap == null && base != null && world != base) {
         final d = world - base;
-        ortho = d.dx.abs() >= d.dy.abs()
-            ? Offset(world.dx, base.dy)
-            : Offset(base.dx, world.dy);
+        if (orthoOn) {
+          ortho = d.dx.abs() >= d.dy.abs()
+              ? Offset(world.dx, base.dy)
+              : Offset(base.dx, world.dy);
+        } else if (polarOn) {
+          // Within a few pixels of a polar ray: slide along it.
+          final step = polarIncrement;
+          final a = math.atan2(d.dy, d.dx);
+          final ray = (a / step).round() * step;
+          final dir = Offset(math.cos(ray), math.sin(ray));
+          final along = d.dx * dir.dx + d.dy * dir.dy;
+          final off = (d - dir * along).distance * _scale;
+          if (along > 0 && off <= 8) {
+            ortho = base + dir * along;
+            polar = ray;
+          }
+        }
       }
-      return CadPointer(world, snap: snap, snapMode: mode, ortho: ortho);
+      if (snap == null && ortho == null && gridSnapOn) {
+        final g = gridSpacing;
+        ortho = Offset(
+          (world.dx / g).roundToDouble() * g,
+          (world.dy / g).roundToDouble() * g,
+        );
+      }
+      return CadPointer(
+        world,
+        snap: snap,
+        snapMode: mode,
+        ortho: ortho,
+        polarAngle: polar,
+      );
     }
     if (!editable || _tool != CadTool.select) return CadPointer(world);
     final grip = _command == null ? gripAt(screen) : null;
@@ -651,7 +684,49 @@ class CadViewController extends ChangeNotifier {
 
   void toggleOrtho() {
     orthoOn = !orthoOn;
+    if (orthoOn) polarOn = false;
     notifyListeners();
+  }
+
+  /// Polar tracking (F10): points near a multiple of [polarIncrement]
+  /// from the base point lock onto it. Off while ortho is on.
+  bool polarOn = true;
+
+  /// Polar tracking step, radians (45°).
+  double polarIncrement = math.pi / 4;
+
+  void togglePolar() {
+    polarOn = !polarOn;
+    if (polarOn) orthoOn = false;
+    notifyListeners();
+  }
+
+  /// Grid display (F7).
+  bool gridOn = false;
+
+  /// Snap to the grid (F9) when no object snap applies.
+  bool gridSnapOn = false;
+
+  void toggleGrid() {
+    gridOn = !gridOn;
+    notifyListeners();
+  }
+
+  void toggleGridSnap() {
+    gridSnapOn = !gridSnapOn;
+    notifyListeners();
+  }
+
+  /// Grid spacing in drawing units: a round 1, 2 or 5 step at least
+  /// 12 pixels apart at the current zoom (AutoCAD's adaptive grid).
+  double get gridSpacing {
+    if (_scale <= 0) return 1;
+    final min = 12 / _scale;
+    final p = math.pow(10, (math.log(min) / math.ln10).floor()).toDouble();
+    for (final m in const [1, 2, 5, 10]) {
+      if (m * p >= min) return m * p;
+    }
+    return 10 * p;
   }
 
   void setOsnapMode(CadOsnapMode m, bool on) {

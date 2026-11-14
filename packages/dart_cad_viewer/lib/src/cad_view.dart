@@ -239,6 +239,12 @@ class _CadViewState extends State<CadView> {
       _c.toggleOsnap();
     } else if (k == LogicalKeyboardKey.f8 && down) {
       _c.toggleOrtho();
+    } else if (k == LogicalKeyboardKey.f7 && down) {
+      _c.toggleGrid();
+    } else if (k == LogicalKeyboardKey.f9 && down) {
+      _c.toggleGridSnap();
+    } else if (k == LogicalKeyboardKey.f10 && down) {
+      _c.togglePolar();
     } else if ((k == LogicalKeyboardKey.enter ||
             k == LogicalKeyboardKey.numpadEnter ||
             k == LogicalKeyboardKey.space) &&
@@ -485,6 +491,10 @@ class _CadViewState extends State<CadView> {
                         painter: _Painter(
                           picture: picture,
                           selection: _ensureSelectionPicture(),
+                          grid: _c.gridOn ? _c.gridSpacing : null,
+                          gridColor: _c.darkBackground
+                              ? const Color(0xFFFFFFFF)
+                              : const Color(0xFF000000),
                           origin: _origin,
                           center: _c.center,
                           scale: _c.scale,
@@ -589,6 +599,7 @@ class _OverlayPainter extends CustomPainter {
     if (b != null) _box(canvas, b, line);
 
     if (pointer != null) _snapMarker(canvas, pointer);
+    if (pointer != null) _polar(canvas, size, pointer);
 
     if (c.tool == CadTool.measure) _measure(canvas, size, pointer, line);
 
@@ -877,6 +888,37 @@ class _OverlayPainter extends CustomPainter {
     }
   }
 
+  /// Polar tracking: a dotted ray from the base point and its angle.
+  void _polar(Canvas canvas, Size size, CadPointer pointer) {
+    final a = pointer.polarAngle;
+    final at = pointer.ortho;
+    if (a == null || at == null) return;
+    final c = controller;
+    final p = c.toScreen(at);
+    final dir = Offset(math.cos(a), -math.sin(a));
+    final far = size.longestSide * 2;
+    final from = p - dir * far, to = p + dir * far;
+    final paint = _stroke(const Color(0xFF2EE65C), 1);
+    final len = (to - from).distance;
+    final path = Path();
+    for (var t = 0.0; t < len; t += 6) {
+      final s0 = from + dir * t, s1 = from + dir * math.min(t + 2, len);
+      path
+        ..moveTo(s0.dx, s0.dy)
+        ..lineTo(s1.dx, s1.dy);
+    }
+    canvas.drawPath(path, paint);
+    final deg = (a * 180 / math.pi + 360) % 360;
+    _pill(
+      canvas,
+      size,
+      p + const Offset(12, -16),
+      'Polar ${deg.toStringAsFixed(0)}°',
+      const Color(0xFF2EE65C),
+      left: true,
+    );
+  }
+
   void _measure(Canvas canvas, Size size, CadPointer? pointer, Paint line) {
     final c = controller;
     final from = c.measureFrom;
@@ -1003,6 +1045,8 @@ class _Painter extends CustomPainter {
   _Painter({
     required this.picture,
     required this.selection,
+    this.grid,
+    this.gridColor = const Color(0xFFFFFFFF),
     required this.origin,
     required this.center,
     required this.scale,
@@ -1011,6 +1055,10 @@ class _Painter extends CustomPainter {
 
   final ui.Picture picture;
   final ui.Picture? selection;
+
+  /// Grid spacing in drawing units, or null for no grid.
+  final double? grid;
+  final Color gridColor;
   final Offset origin;
   final Offset center;
   final double scale;
@@ -1019,6 +1067,8 @@ class _Painter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = background);
+    final g = grid;
+    if (g != null) _grid(canvas, size, g);
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     canvas.translate(size.width / 2, size.height / 2);
@@ -1029,8 +1079,42 @@ class _Painter extends CustomPainter {
     canvas.restore();
   }
 
+  /// Grid lines, every fifth stronger (AutoCAD's major lines).
+  void _grid(Canvas canvas, Size size, double g) {
+    final x0 = center.dx - size.width / 2 / scale;
+    final y0 = center.dy - size.height / 2 / scale;
+    final x1 = center.dx + size.width / 2 / scale;
+    final y1 = center.dy + size.height / 2 / scale;
+    final minor = Paint()
+      ..color = gridColor.withValues(alpha: 0.06)
+      ..strokeWidth = 1;
+    final major = Paint()
+      ..color = gridColor.withValues(alpha: 0.13)
+      ..strokeWidth = 1;
+    double sx(double x) => (x - center.dx) * scale + size.width / 2;
+    double sy(double y) => -(y - center.dy) * scale + size.height / 2;
+    for (var i = (x0 / g).floor(); i * g <= x1; i++) {
+      final x = sx(i * g);
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x, size.height),
+        i % 5 == 0 ? major : minor,
+      );
+    }
+    for (var j = (y0 / g).floor(); j * g <= y1; j++) {
+      final y = sy(j * g);
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(size.width, y),
+        j % 5 == 0 ? major : minor,
+      );
+    }
+  }
+
   @override
   bool shouldRepaint(_Painter old) =>
+      old.grid != grid ||
+      old.gridColor != gridColor ||
       old.picture != picture ||
       old.selection != selection ||
       old.center != center ||
