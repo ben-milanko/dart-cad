@@ -515,8 +515,9 @@ class DgnV8Reader {
   /// The numbered streams `$1`, `$2`, ... under [folder], in order.
   List<CfbEntry> _numbered(String folder) {
     final out = <(int, CfbEntry)>[];
+    final prefix = '$folder/\$';
     for (final e in _cfb.streams) {
-      if (!e.path.startsWith('$folder/\$')) continue;
+      if (!e.path.startsWith(prefix)) continue;
       final n = int.tryParse(e.path.substring(folder.length + 2));
       if (n != null) out.add((n, e));
     }
@@ -785,6 +786,10 @@ class DgnV8Reader {
   ];
 
   String _sharedBlockName(String name) => '*Shared_$name';
+
+  /// Text style name for font number [n] (0-255), formatted once.
+  static String _fontStyle(int n) => _fontStyles[n] ??= 'font $n';
+  static final _fontStyles = List<String?>.filled(256, null);
 
   // --- conversion ---
 
@@ -1277,7 +1282,7 @@ class DgnV8Reader {
       height: height.abs(),
       rotation: rotation,
       widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
-      style: 'font ${e.u8(0x68)}',
+      style: _fontStyle(e.u8(0x68)),
       normal: normal.isUnitZ ? CadVec3.unitZ : normal,
     );
   }
@@ -1369,7 +1374,7 @@ class DgnV8Reader {
       widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
       hAlign: h,
       vAlign: v,
-      style: 'font ${e.u8(0x12C)}',
+      style: _fontStyle(e.u8(0x12C)),
     );
   }
 
