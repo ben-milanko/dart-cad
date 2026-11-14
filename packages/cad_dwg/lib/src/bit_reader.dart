@@ -74,15 +74,31 @@ class BitReader {
   int readBits(int count) {
     _need(count);
     var v = 0;
-    for (var i = 0; i < count; i++) {
-      v = (v << 1) | ((bytes[_pos >> 3] >> (7 - (_pos & 7))) & 1);
-      _pos++;
+    var pos = _pos;
+    var left = count;
+    // Up to a byte at a time.
+    while (left > 0) {
+      final avail = 8 - (pos & 7);
+      final take = left < avail ? left : avail;
+      v =
+          (v << take) |
+          ((bytes[pos >> 3] >> (avail - take)) & ((1 << take) - 1));
+      pos += take;
+      left -= take;
     }
+    _pos = pos;
     return v;
   }
 
   /// BB
-  int readBB() => readBits(2);
+  int readBB() {
+    final shift = _pos & 7;
+    if (shift > 6) return readBits(2);
+    _need(2);
+    final v = (bytes[_pos >> 3] >> (6 - shift)) & 3;
+    _pos += 2;
+    return v;
+  }
 
   /// 3B
   int read3B() {
@@ -131,9 +147,28 @@ class BitReader {
     return (b0 | (b1 << 8) | (b2 << 16) | (b3 << 24)).toSigned(32);
   }
 
+  /// Scratch for assembling doubles.
+  static final _f64Bytes = Uint8List(8);
+  static final _f64 = ByteData.sublistView(_f64Bytes);
+
   /// RD
-  double readRD() =>
-      ByteData.sublistView(readBytes(8)).getFloat64(0, Endian.little);
+  double readRD() {
+    _need(64);
+    final out = _f64Bytes;
+    final shift = _pos & 7;
+    final at = _pos >> 3;
+    _pos += 64;
+    if (shift == 0) {
+      for (var k = 0; k < 8; k++) {
+        out[k] = bytes[at + k];
+      }
+    } else {
+      for (var k = 0; k < 8; k++) {
+        out[k] = (bytes[at + k] << shift) | (bytes[at + k + 1] >> (8 - shift));
+      }
+    }
+    return _f64.getFloat64(0, Endian.little);
+  }
 
   /// BS
   int readBS() => switch (readBB()) {
@@ -175,7 +210,7 @@ class BitReader {
     final code = readBB();
     if (code == 0) return def;
     if (code == 3) return readRD();
-    final b = ByteData(8)..setFloat64(0, def, Endian.little);
+    final b = _f64..setFloat64(0, def, Endian.little);
     if (code == 1) {
       for (var i = 0; i < 4; i++) {
         b.setUint8(i, readRC());

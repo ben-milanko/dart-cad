@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart' show ZLibDecoder;
+import 'package:archive/archive.dart'
+    show InputMemoryStream, OutputMemoryStream, ZLibDecoder;
 import 'package:cad_model/cad_model.dart';
 
 import 'cfb.dart';
@@ -115,16 +116,20 @@ class _El {
   double f64(int at) => has(at, 8) ? d.getFloat64(p + at, Endian.little) : 0;
 
   /// Linkages as (header word, id, byte offset, byte length).
-  Iterable<({int id, int at, int length})> get linkages sync* {
+  /// (A list rather than a sync* generator, which is several times
+  /// slower to iterate and this is asked of most elements.)
+  List<({int id, int at, int length})> get linkages {
+    final out = <({int id, int at, int length})>[];
     var at = linkageStart;
     while (at + 4 <= len) {
       final header = u16(at);
       if (header == 0) break;
       // Bit 12 set: the low byte is the size in words minus one.
       final words = header & 0x1000 != 0 ? (header & 0xFF) + 1 : 4;
-      yield (id: u16(at + 2), at: at, length: words * 2);
+      out.add((id: u16(at + 2), at: at, length: words * 2));
       at += words * 2;
     }
+    return out;
   }
 
   /// A string linkage (id 0x56D2) of [subtype]: 1 is an element's name.
@@ -171,6 +176,17 @@ String decodeDgnString(Uint8List raw) {
   // Latin-1 (the V8 text in the samples is ANSI code page 1252).
   return String.fromCharCodes(raw, start, end);
 }
+
+/// What converting one element produced: ranges in the output, the skip
+/// log and the diagnostics (see DgnV8Reader._convertAll).
+typedef _Converted = ({
+  int start,
+  int end,
+  int skipStart,
+  int skipEnd,
+  int diagStart,
+  int diagEnd,
+});
 
 class _Level {
   _Level(this.id, this.name, this.colour, this.weight, this.style, this.on);
@@ -335,12 +351,15 @@ class DgnV8Reader {
       // Paper-like models (mm, cm) get plot-sized dashes; for models in
       // metres or larger, a unit stands in for a plotted millimetre.
       _ltScale = m.masterPerMm >= 0.1 ? m.masterPerMm : 1;
-      spaces[m] = _convertAll(m.graphics);
       final levels = {for (final id in boundaries) _find(m.graphics, id)?.level}
         ..remove(null);
-      if (levels.isNotEmpty) {
+      if (levels.isEmpty) {
+        spaces[m] = _convertAll(m.graphics);
+      } else {
+        final record = <_Converted>[];
+        final all = spaces[m] = _convertAll(m.graphics, record);
         _skipLevels = levels.cast<int>().toSet();
-        referenced[m] = _convertAll(m.graphics);
+        referenced[m] = _convertAllAgain(m.graphics, all, record);
         _skipLevels = const {};
       }
     }
@@ -477,11 +496,19 @@ class DgnV8Reader {
     }
     if (start == null) return Uint8List(0);
     try {
-      final out = const ZLibDecoder().decodeBytes(
-        Uint8List.sublistView(raw, start),
+      // Into a buffer sized for the usual 6-8x ratio, which saves the
+      // decoder growing one from the input size by doubling.
+      final input = Uint8List.sublistView(raw, start);
+      final out = OutputMemoryStream(size: input.length * 8 + 1024);
+      const ZLibDecoder().decodeStream(
+        InputMemoryStream(input),
+        out,
         verify: false,
       );
-      return out;
+      final bytes = out.getBytes();
+      return bytes.length < bytes.buffer.lengthInBytes >> 1
+          ? Uint8List.fromList(bytes)
+          : bytes;
     } catch (e) {
       _diag.add(
         CadDiagnostic(
@@ -496,8 +523,9 @@ class DgnV8Reader {
   /// The numbered streams `$1`, `$2`, ... under [folder], in order.
   List<CfbEntry> _numbered(String folder) {
     final out = <(int, CfbEntry)>[];
+    final prefix = '$folder/\$';
     for (final e in _cfb.streams) {
-      if (!e.path.startsWith('$folder/\$')) continue;
+      if (!e.path.startsWith(prefix)) continue;
       final n = int.tryParse(e.path.substring(folder.length + 2));
       if (n != null) out.add((n, e));
     }
@@ -690,7 +718,7 @@ class DgnV8Reader {
   /// the dash pattern of their definition when it is in the file; others
   /// draw solid.
   String _styleName(int s) {
-    if (s >= 1 && s <= 7) return 'DGN_STYLE_$s';
+    if (s >= 1 && s <= 7) return _standardStyleNames[s - 1];
     final custom = _styleNames[s];
     if (s < 0 && custom != null) {
       final name = custom.$1;
@@ -748,28 +776,110 @@ class DgnV8Reader {
     return 1;
   }
 
-  String _levelName(int id) => _levels[id]?.name ?? 'Level $id';
+  String _levelName(int id) =>
+      _levels[id]?.name ?? (_unknownLevelNames[id] ??= 'Level $id');
+
+  /// Names made up for elements on levels missing from the level table.
+  final _unknownLevelNames = <int, String>{};
+
+  static const _standardStyleNames = [
+    'DGN_STYLE_1',
+    'DGN_STYLE_2',
+    'DGN_STYLE_3',
+    'DGN_STYLE_4',
+    'DGN_STYLE_5',
+    'DGN_STYLE_6',
+    'DGN_STYLE_7',
+  ];
 
   String _sharedBlockName(String name) => '*Shared_$name';
 
+  /// Text style name for font number [n] (0-255), formatted once.
+  static String _fontStyle(int n) => _fontStyles[n] ??= 'font $n';
+  static final _fontStyles = List<String?>.filled(256, null);
+
   // --- conversion ---
 
-  List<CadEntity> _convertAll(List<_El> els) {
+  /// Converts [els]. With [record], notes per element which entities,
+  /// skip counts and diagnostics it produced, for [_convertAllAgain].
+  List<CadEntity> _convertAll(List<_El> els, [List<_Converted>? record]) {
     final out = <CadEntity>[];
     for (final e in els) {
-      try {
-        out.addAll(_convert(e));
-      } catch (err) {
-        _diag.add(
-          CadDiagnostic(
-            CadDiagnosticLevel.warning,
-            'element ${e.id} (type ${e.type}): $err',
-          ),
-        );
+      final start = out.length, skips = _skipLog.length, diags = _diag.length;
+      if (record != null) _logSkips = true;
+      _convertOne(e, out);
+      if (record != null) {
+        _logSkips = false;
+        record.add((
+          start: start,
+          end: out.length,
+          skipStart: skips,
+          skipEnd: _skipLog.length,
+          diagStart: diags,
+          diagEnd: _diag.length,
+        ));
       }
     }
     return out;
   }
+
+  void _convertOne(_El e, List<CadEntity> out) {
+    try {
+      out.addAll(_convert(e));
+    } catch (err) {
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.warning,
+          'element ${e.id} (type ${e.type}): $err',
+        ),
+      );
+    }
+  }
+
+  /// Converts [els] again with [_skipLevels] set, as [_convertAll] would,
+  /// reusing [first] (converted from the same elements with nothing
+  /// skipped, see [record]) for elements with nothing on a skipped level:
+  /// their conversion can't differ. Their skip counts and diagnostics are
+  /// repeated as a fresh conversion would add them.
+  List<CadEntity> _convertAllAgain(
+    List<_El> els,
+    List<CadEntity> first,
+    List<_Converted> record,
+  ) {
+    final out = <CadEntity>[];
+    for (var i = 0; i < els.length; i++) {
+      final e = els[i];
+      if (_onLevels(e, _skipLevels)) {
+        _convertOne(e, out);
+        continue;
+      }
+      final r = record[i];
+      out.addAll(first.getRange(r.start, r.end));
+      for (var k = r.skipStart; k < r.skipEnd; k++) {
+        _skip(_skipLog[k]);
+      }
+      _diag.addAll(_diag.getRange(r.diagStart, r.diagEnd).toList());
+    }
+    return out;
+  }
+
+  /// Whether [e] or any element nested in it is on one of [levels].
+  static bool _onLevels(_El e, Set<int> levels) {
+    if (levels.contains(e.level)) return true;
+    for (final c in e.children) {
+      if (_onLevels(c, levels)) return true;
+    }
+    return false;
+  }
+
+  /// Counts an element not drawn under [name] (logged while recording).
+  void _skip(String name) {
+    _skipped[name] = (_skipped[name] ?? 0) + 1;
+    if (_logSkips) _skipLog.add(name);
+  }
+
+  final _skipLog = <String>[];
+  bool _logSkips = false;
 
   CadColor _rgb(int index) => dgnColor(_colors, index);
 
@@ -905,7 +1015,7 @@ class DgnV8Reader {
         if (d != null) return d;
     }
     final name = 'type ${e.type}';
-    _skipped[name] = (_skipped[name] ?? 0) + 1;
+    _skip(name);
     return const [];
   }
 
@@ -1179,7 +1289,7 @@ class DgnV8Reader {
       height: height.abs(),
       rotation: rotation,
       widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
-      style: 'font ${e.u8(0x68)}',
+      style: _fontStyle(e.u8(0x68)),
       normal: normal.isUnitZ ? CadVec3.unitZ : normal,
     );
   }
@@ -1242,7 +1352,7 @@ class DgnV8Reader {
   /// A tag (attribute value) displayed as text.
   CadText? _tag(_El e, CadEntityProps p) {
     if (e.is3d) {
-      _skipped['3D tag'] = (_skipped['3D tag'] ?? 0) + 1;
+      _skip('3D tag');
       return null;
     }
     // Checked against the title block of a sheet: 0xA0 the tag origin,
@@ -1271,7 +1381,7 @@ class DgnV8Reader {
       widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
       hAlign: h,
       vAlign: v,
-      style: 'font ${e.u8(0x12C)}',
+      style: _fontStyle(e.u8(0x12C)),
     );
   }
 
@@ -1395,8 +1505,7 @@ class DgnV8Reader {
     // by the instance's name.
     final name = e.name();
     if (!_sharedDefs.containsKey(name)) {
-      _skipped['shared cell without definition'] =
-          (_skipped['shared cell without definition'] ?? 0) + 1;
+      _skip('shared cell without definition');
       return null;
     }
     final m = [for (var i = 0; i < 9; i++) e.f64(0xA0 + i * 8) / _scale];
