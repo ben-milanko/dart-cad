@@ -19,7 +19,16 @@ class CadPictureRecorder {
     this.fontFamily,
     this.showLineweights = true,
     this.pixelsPerUnit,
+    this.colorOverride,
+    this.hairlineWidth = 0,
   });
+
+  /// Width (in drawing units) of lines with no lineweight; 0 is one
+  /// device pixel. Highlights pass a few pixels' worth.
+  final double hairlineWidth;
+
+  /// Draws everything in this colour (selection highlights, previews).
+  final Color? colorOverride;
 
   final CadDisplayList displayList;
   final Offset origin;
@@ -45,7 +54,9 @@ class CadPictureRecorder {
   /// 0 is a hairline.
   double _width(int lineweight) {
     final perMm = displayList.unitsPerMm;
-    if (!showLineweights || perMm == null || lineweight <= 0) return 0;
+    if (!showLineweights || perMm == null || lineweight <= 0) {
+      return hairlineWidth;
+    }
     final w = lineweight / 100 * perMm;
     final ppu = pixelsPerUnit;
     if (ppu != null && w * ppu < 1) return 0;
@@ -62,8 +73,7 @@ class CadPictureRecorder {
     final canvas = Canvas(rec);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth =
-          0 // hairline at any zoom
+      ..strokeWidth = hairlineWidth
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round
       ..isAntiAlias = true;
@@ -171,6 +181,11 @@ class CadPictureRecorder {
   Offset _pt(double x, double y) => Offset(x - origin.dx, -(y - origin.dy));
 
   Color _color(int c) {
+    if (colorOverride case final o?) {
+      return c & translucentBit != 0 || c == foregroundTranslucent
+          ? o.withAlpha(0x40)
+          : o;
+    }
     if (c == foregroundColor) return foreground;
     if (c == foregroundTranslucent) return foreground.withAlpha(0x40);
     if (c & translucentBit != 0) {

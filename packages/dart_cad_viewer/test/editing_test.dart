@@ -1,0 +1,505 @@
+import 'dart:math' as math;
+
+import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_model/cad_model.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+CadLine _line(double x0, double y0, double x1, double y1, [String l = '0']) =>
+    CadLine(
+      CadEntityProps(layer: l),
+      start: CadVec3(x0, y0),
+      end: CadVec3(x1, y1),
+    );
+
+CadDrawing _drawing() => CadDrawing(
+  units: CadUnits.millimeters,
+  layers: {'0': const CadLayer('0'), 'A': const CadLayer('A')},
+  modelSpace: [
+    _line(0, 0, 100, 0, 'A'),
+    _line(100, 0, 100, 50, 'A'),
+    const CadCircle(
+      CadEntityProps(layer: 'A'),
+      center: CadVec3(50, 25),
+      radius: 10,
+    ),
+  ],
+);
+
+Future<CadViewController> _pump(
+  WidgetTester tester,
+  CadDrawing d, {
+  List<String>? typed,
+  List<CadEntity>? doubleTapped,
+}) async {
+  final c = CadViewController(d);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Center(
+        child: SizedBox(
+          width: 400,
+          height: 300,
+          child: CadView(
+            controller: c,
+            onType: typed?.add,
+            onEntityDoubleTap: doubleTapped?.add,
+          ),
+        ),
+      ),
+    ),
+  );
+  c.zoomExtents();
+  await tester.pump();
+  return c;
+}
+
+Offset _g(WidgetTester t, CadViewController c, Offset world) =>
+    t.getTopLeft(find.byType(CadView)) + c.toScreen(world);
+
+/// A mouse click (not a touch tap).
+Future<void> _click(
+  WidgetTester t,
+  Offset at, {
+  int buttons = kPrimaryButton,
+}) async {
+  final g = await t.startGesture(
+    at,
+    kind: PointerDeviceKind.mouse,
+    buttons: buttons,
+  );
+  await g.up();
+  await t.pump(const Duration(milliseconds: 500));
+}
+
+Future<void> _mouseDrag(WidgetTester t, Offset from, Offset to) async {
+  final g = await t.startGesture(from, kind: PointerDeviceKind.mouse);
+  for (var i = 1; i <= 10; i++) {
+    await g.moveTo(Offset.lerp(from, to, i / 10)!);
+    await t.pump();
+  }
+  await g.up();
+  await t.pump();
+}
+
+void main() {
+  testWidgets('click selects, Shift+click and Escape deselect', (t) async {
+    final c = await _pump(t, _drawing());
+    expect(c.tool, CadTool.select);
+    await _click(t, _g(t, c, const Offset(30, 0.2)));
+    expect(c.selection.single, isA<CadLine>());
+    await _click(t, _g(t, c, const Offset(100, 30)));
+    expect(c.selection, hasLength(2));
+    expect(c.grips, hasLength(6));
+
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await _click(t, _g(t, c, const Offset(100, 30)));
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(c.selection, hasLength(1));
+
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(c.selection, isEmpty);
+
+    // Clicking empty space clears too.
+    await _click(t, _g(t, c, const Offset(30, 0.2)));
+    await _click(t, _g(t, c, const Offset(20, 40)));
+    expect(c.selection, isEmpty);
+  });
+
+  testWidgets('window and crossing selection by mouse drag', (t) async {
+    final c = await _pump(t, _drawing());
+    // Left to right: only what's wholly inside (the circle).
+    await _mouseDrag(
+      t,
+      _g(t, c, const Offset(35, 45)),
+      _g(t, c, const Offset(65, 5)),
+    );
+    expect(c.selection.single, isA<CadCircle>());
+    c.clearSelection();
+    // Right to left: anything touched (the circle and the bottom line).
+    await _mouseDrag(
+      t,
+      _g(t, c, const Offset(65, 45)),
+      _g(t, c, const Offset(45, -5)),
+    );
+    expect(c.selection, hasLength(2));
+  });
+
+  testWidgets('Delete erases the selection; undo and redo', (t) async {
+    final d = _drawing();
+    final c = await _pump(t, d);
+    await _click(t, _g(t, c, const Offset(30, 0.2)));
+    await t.sendKeyEvent(LogicalKeyboardKey.delete);
+    expect(d.modelSpace, hasLength(2));
+    expect(c.session.dirty, isTrue);
+    expect(c.undo(), isTrue);
+    expect(d.modelSpace, hasLength(3));
+    expect(c.redo(), isTrue);
+    expect(d.modelSpace, hasLength(2));
+  });
+
+  testWidgets('LINE from the command line with snaps and typed points', (
+    t,
+  ) async {
+    final d = _drawing();
+    final typed = <String>[];
+    final c = await _pump(t, d, typed: typed);
+    // Typing goes to the host's command line.
+    await t.sendKeyEvent(LogicalKeyboardKey.keyL);
+    expect(typed, ['l']);
+
+    expect(c.commandInput('L'), isTrue);
+    expect(c.command!.name, 'LINE');
+    // Click near the end of the first line: endpoint snap.
+    await _click(t, _g(t, c, const Offset(1, 1)));
+    expect(c.command!.base, Offset.zero);
+    // Hover shows a preview and readout.
+    c.hover(c.toScreen(const Offset(0, 40)));
+    expect(c.command!.preview(c.cursorWorld!), hasLength(1));
+    expect(c.command!.readout(c.cursorWorld!), contains('<'));
+    // Typed relative and polar points.
+    c.commandInput('@0,40');
+    c.commandInput('@10<0');
+    expect(d.modelSpace, hasLength(5));
+    final last = d.modelSpace.last as CadLine;
+    expect(last.end.x, closeTo(10, 1e-9));
+    expect(last.end.y, closeTo(40, 1e-9));
+    // Close back to the start, which ends the command.
+    c.commandInput('c');
+    expect(c.command, isNull);
+    expect(d.modelSpace, hasLength(6));
+    // Enter repeats the last command; Escape cancels it.
+    c.enter();
+    expect(c.command!.name, 'LINE');
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(c.command, isNull);
+    expect(c.history, contains('*Cancel*'));
+  });
+
+  testWidgets('direct distance entry and ortho', (t) async {
+    final d = _drawing();
+    final c = await _pump(t, d);
+    c.osnapOn = false;
+    c.orthoOn = true;
+    c.runCommand('LINE');
+    c.commandInput('200,200');
+    // Cursor up and slightly right: ortho makes it vertical.
+    c.hover(c.toScreen(const Offset(203, 260)));
+    expect(c.pointer.value!.ortho, const Offset(200, 260));
+    c.commandInput('25');
+    final l = d.modelSpace.last as CadLine;
+    expect(l.end.x, closeTo(200, 1e-9));
+    expect(l.end.y, closeTo(225, 1e-9));
+    await t.sendKeyEvent(LogicalKeyboardKey.f8);
+    expect(c.orthoOn, isFalse);
+    await t.sendKeyEvent(LogicalKeyboardKey.f3);
+    expect(c.osnapOn, isTrue);
+  });
+
+  testWidgets('MOVE, COPY, ROTATE, SCALE and MIRROR the selection', (t) async {
+    final d = _drawing();
+    final c = await _pump(t, d);
+    c.osnapOn = false;
+    c.select([d.modelSpace[2]]); // the circle
+    c.runCommand('M');
+    c.commandInput('50,25');
+    c.hover(c.toScreen(const Offset(60, 25)));
+    expect(c.command!.previewMatrix(c.cursorWorld!), isNotNull);
+    await t.pump();
+    c.commandInput('60,25');
+    expect((d.modelSpace[2] as CadCircle).center, const CadVec3(60, 25));
+    expect(c.selection.single, same(d.modelSpace[2]));
+
+    c.runCommand('CO');
+    c.commandInput('0,0');
+    c.commandInput('0,10');
+    c.commandInput('0,20');
+    c.enter();
+    expect(d.modelSpace, hasLength(5));
+
+    c.select([d.modelSpace[0]]);
+    c.runCommand('RO');
+    c.commandInput('0,0');
+    c.commandInput('90');
+    final r = d.modelSpace[0] as CadLine;
+    expect(r.end.x, closeTo(0, 1e-9));
+    expect(r.end.y, closeTo(100, 1e-9));
+
+    c.runCommand('SC');
+    c.commandInput('0,0');
+    c.commandInput('0.5');
+    expect((d.modelSpace[0] as CadLine).end.y, closeTo(50, 1e-9));
+
+    c.runCommand('MI');
+    c.commandInput('-10,0');
+    c.commandInput('-10,10');
+    expect(c.command!.keywords, ['Yes', 'No']);
+    c.commandInput('Y');
+    expect(c.command, isNull);
+    expect((d.modelSpace[0] as CadLine).end.x, closeTo(-20, 1e-9));
+    expect(d.modelSpace, hasLength(5));
+  });
+
+  testWidgets('commands ask for objects when nothing is selected', (t) async {
+    final d = _drawing();
+    final c = await _pump(t, d);
+    c.runCommand('E');
+    expect(c.command!.selecting, isTrue);
+    expect(c.command!.prompt, 'Select objects');
+    await _click(t, _g(t, c, const Offset(30, 0.2)));
+    expect(c.selection, hasLength(1));
+    c.enter();
+    expect(d.modelSpace, hasLength(2));
+    expect(c.command, isNull);
+    // Enter with nothing selected just ends it.
+    c.runCommand('M');
+    c.enter();
+    expect(c.command, isNull);
+  });
+
+  testWidgets('drawing commands: circle, arc, rectangle, pline, text, point', (
+    t,
+  ) async {
+    final d = CadDrawing(layers: {'0': const CadLayer('0')});
+    final c = await _pump(t, d);
+    c.osnapOn = false;
+    c.runCommand('C');
+    c.commandInput('0,0');
+    c.commandInput('5');
+    expect((d.modelSpace.last as CadCircle).radius, 5);
+
+    c.runCommand('A');
+    c.commandInput('10,0');
+    c.commandInput('0,10');
+    c.hover(c.toScreen(const Offset(-10, 0)));
+    expect(c.command!.preview(const Offset(-10, 0)), hasLength(1));
+    c.commandInput('-10,0');
+    final a = d.modelSpace.last as CadArc;
+    expect(a.radius, closeTo(10, 1e-9));
+    expect(a.startAngle, closeTo(0, 1e-9));
+    expect(a.endAngle, closeTo(math.pi, 1e-9));
+
+    c.runCommand('REC');
+    c.commandInput('0,0');
+    c.commandInput('@20,10');
+    final r = d.modelSpace.last as CadPolyline;
+    expect(r.closed, isTrue);
+    expect(r.vertices[2].x, 20);
+
+    c.runCommand('PL');
+    c.commandInput('0,0');
+    c.commandInput('10,0');
+    c.commandInput('10,10');
+    c.commandInput('u');
+    c.commandInput('5,5');
+    c.enter();
+    final pl = d.modelSpace.last as CadPolyline;
+    expect(pl.vertices, hasLength(3));
+    expect(pl.vertices.last.x, 5);
+
+    c.runCommand('T');
+    c.commandInput('0,-20');
+    c.commandInput('2.5');
+    c.enter(); // rotation 0
+    expect(c.command!.acceptsText, isTrue);
+    c.commandInput('Hello');
+    c.commandInput('World');
+    c.commandInput('');
+    final texts = d.modelSpace.whereType<CadText>().toList();
+    expect(texts.map((x) => x.text), ['Hello', 'World']);
+    expect(texts[1].position.y, lessThan(texts[0].position.y));
+
+    c.runCommand('PO');
+    c.commandInput('1,1');
+    c.enter();
+    expect(d.modelSpace.last, isA<CadPoint>());
+
+    expect(c.commandInput('NOPE'), isFalse);
+    expect(c.history.last, contains('Unknown command'));
+  });
+
+  testWidgets('OFFSET a line and a rectangle', (t) async {
+    final d = CadDrawing(
+      layers: {'0': const CadLayer('0')},
+      modelSpace: [
+        _line(0, 0, 100, 0),
+        const CadPolyline(
+          CadEntityProps(),
+          vertices: [
+            CadPolylineVertex(200, 0),
+            CadPolylineVertex(300, 0),
+            CadPolylineVertex(300, 100),
+            CadPolylineVertex(200, 100),
+          ],
+          closed: true,
+        ),
+      ],
+    );
+    final c = await _pump(t, d);
+    c.osnapOn = false;
+    c.runCommand('O');
+    c.commandInput('10');
+    await _click(t, _g(t, c, const Offset(50, 0)));
+    await _click(t, _g(t, c, const Offset(50, 30)));
+    final l = d.modelSpace.last as CadLine;
+    expect(l.start.y, closeTo(10, 1e-9));
+    // Inside the rectangle: it shrinks.
+    await _click(t, _g(t, c, const Offset(300, 50)));
+    await _click(t, _g(t, c, const Offset(250, 50)));
+    final r = d.modelSpace.last as CadPolyline;
+    expect(r.vertices.first.x, closeTo(210, 1e-9));
+    expect(r.vertices.first.y, closeTo(10, 1e-9));
+    c.enter();
+    expect(c.command, isNull);
+    expect(c.offsetDistance, 10);
+  });
+
+  testWidgets('dragging a grip stretches a line end', (t) async {
+    final d = _drawing();
+    final c = await _pump(t, d);
+    c.osnapOn = false;
+    c.select([d.modelSpace[0]]);
+    await t.pump();
+    await _mouseDrag(
+      t,
+      _g(t, c, const Offset(100, 0)),
+      _g(t, c, const Offset(80, 20)),
+    );
+    final l = d.modelSpace[0] as CadLine;
+    expect(l.end.x, closeTo(80, 1));
+    expect(l.end.y, closeTo(20, 1));
+    expect(c.selection.single, same(l));
+    expect(c.session.undoLabel, 'Grip edit');
+  });
+
+  testWidgets('right-click is Enter in a command; double-click edits', (
+    t,
+  ) async {
+    final d = _drawing();
+    final edits = <CadEntity>[];
+    final c = await _pump(t, d, doubleTapped: edits);
+    c.runCommand('PL');
+    c.commandInput('0,100');
+    c.commandInput('10,100');
+    await _click(t, _g(t, c, const Offset(20, 40)), buttons: kSecondaryButton);
+    expect(c.command, isNull);
+    expect(d.modelSpace.last, isA<CadPolyline>());
+
+    final at = _g(t, c, const Offset(30, 0.2));
+    final g1 = await t.startGesture(at, kind: PointerDeviceKind.mouse);
+    await g1.up();
+    await t.pump(const Duration(milliseconds: 50));
+    final g2 = await t.startGesture(at, kind: PointerDeviceKind.mouse);
+    await g2.up();
+    await t.pump(const Duration(milliseconds: 500));
+    expect(edits.single, same(d.modelSpace[0]));
+  });
+
+  testWidgets('hover shows rollover and snap markers', (t) async {
+    final c = await _pump(t, _drawing());
+    c.hover(c.toScreen(const Offset(30, 0.1)));
+    expect(c.pointer.value!.hover, isA<CadLine>());
+    await t.pump();
+    c.runCommand('L');
+    c.hover(c.toScreen(const Offset(50.3, 25.2)));
+    expect(c.pointer.value!.snapMode, CadOsnapMode.center);
+    await t.pump();
+    c.hover(c.toScreen(const Offset(49, 0.3)));
+    expect(c.pointer.value!.snapMode, CadOsnapMode.midpoint);
+    await t.pump();
+    c.hover(null);
+    expect(c.pointer.value, isNull);
+  });
+
+  testWidgets('select all, layer properties and current layer', (t) async {
+    final d = _drawing();
+    final c = await _pump(t, d);
+    c.selectAll();
+    expect(c.selection, hasLength(3));
+    c.setSelectionProps((p) => p.copyWith(layer: 'NEW'));
+    expect(d.modelSpace.every((e) => e.props.layer == 'NEW'), isTrue);
+    expect(d.layer('NEW'), isNotNull, reason: 'created on demand');
+    expect(c.selection, hasLength(3));
+    c.currentLayer = 'A';
+    expect(c.newProps.layer, 'A');
+    c.currentLayer = 'MISSING';
+    expect(c.currentLayer, '0');
+  });
+
+  testWidgets('read-only controllers keep the pan tool', (t) async {
+    final c = CadViewController(_drawing(), editable: false);
+    expect(c.tool, CadTool.pan);
+    expect(c.runCommand('L'), isFalse);
+    expect(c.grips, isEmpty);
+    c.dispose();
+  });
+
+  test('parsePoint forms', () {
+    expect(parsePoint('3,4', null), const Offset(3, 4));
+    expect(parsePoint('@1,1', const Offset(2, 2)), const Offset(3, 3));
+    final p = parsePoint('@10<90', Offset.zero)!;
+    expect(p.dx, closeTo(0, 1e-9));
+    expect(p.dy, closeTo(10, 1e-9));
+    expect(parsePoint('10<0', null), const Offset(10, 0));
+    expect(parsePoint('abc', null), isNull);
+    expect(parsePoint('1,x', null), isNull);
+  });
+
+  test('arc and circle through points', () {
+    expect(
+      circleThrough(Offset.zero, const Offset(1, 1), const Offset(2, 2)),
+      isNull,
+    );
+    final cw = arcThrough(
+      const CadEntityProps(),
+      const Offset(-10, 0),
+      const Offset(0, 10),
+      const Offset(10, 0),
+    )!;
+    // Clockwise input becomes a counter-clockwise arc from the end.
+    expect(cw.startAngle, closeTo(0, 1e-9));
+    expect(cw.endAngle, closeTo(math.pi, 1e-9));
+  });
+
+  test('offsetEntity covers arcs and circles, rejects others', () {
+    const arc = CadArc(
+      CadEntityProps(),
+      center: CadVec3.zero,
+      radius: 5,
+      startAngle: 0,
+      endAngle: 1,
+    );
+    expect((offsetEntity(arc, 1, const Offset(10, 0)) as CadArc).radius, 6);
+    expect(offsetEntity(arc, 10, const Offset(1, 0)), isNull);
+    const circle = CadCircle(CadEntityProps(), center: CadVec3.zero, radius: 5);
+    expect(
+      (offsetEntity(circle, 1, const Offset(1, 0)) as CadCircle).radius,
+      4,
+    );
+    expect(
+      offsetEntity(
+        const CadPoint(CadEntityProps(), position: CadVec3.zero),
+        1,
+        Offset.zero,
+      ),
+      isNull,
+    );
+    final open = offsetEntity(
+      const CadPolyline(
+        CadEntityProps(),
+        vertices: [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(10, 0),
+          CadPolylineVertex(10, 10),
+        ],
+      ),
+      1,
+      const Offset(5, -5),
+    ) as CadPolyline;
+    expect(open.vertices.first.y, closeTo(-1, 1e-9));
+    expect(open.vertices[1].x, closeTo(11, 1e-9));
+    expect(commandHelp.map((h) => h.$1), contains('OFFSET'));
+  });
+}

@@ -8,11 +8,15 @@ class StartView extends StatelessWidget {
   const StartView({
     super.key,
     required this.onOpen,
+    this.onNew,
     required this.onOpenRecent,
     required this.recents,
   });
 
   final VoidCallback onOpen;
+
+  /// Starts an empty drawing.
+  final VoidCallback? onNew;
   final ValueChanged<String> onOpenRecent;
   final RecentFiles recents;
 
@@ -44,23 +48,42 @@ class StartView extends StatelessWidget {
               Text('DartCAD', style: theme.textTheme.headlineMedium),
               const SizedBox(height: 4),
               Text(
-                'View AutoCAD DWG and MicroStation DGN drawings',
+                'View and edit AutoCAD DWG and MicroStation DGN drawings',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: onOpen,
-                icon: const Icon(Icons.folder_open),
-                label: const Text('Open drawing'),
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 16,
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                alignment: WrapAlignment.center,
+                children: [
+                  FilledButton.icon(
+                    onPressed: onOpen,
+                    icon: const Icon(Icons.folder_open),
+                    label: const Text('Open drawing'),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 16,
+                      ),
+                    ),
                   ),
-                ),
+                  if (onNew != null)
+                    OutlinedButton.icon(
+                      onPressed: onNew,
+                      icon: const Icon(Icons.note_add_outlined),
+                      label: const Text('New drawing'),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 16,
+                        ),
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: 12),
               Text(

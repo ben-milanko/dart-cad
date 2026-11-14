@@ -1,23 +1,35 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'cad_painter.dart';
 import 'cad_view_controller.dart';
 
-/// Pan/zoom canvas for a drawing.
+/// Pan/zoom/edit canvas for a drawing.
 ///
-/// Mouse wheel and pinch zoom about the pointer; drag pans (also with the
-/// middle or right mouse button); double-tap zooms to extents. With
-/// [CadTool.zoomWindow] a drag zooms to the box; with [CadTool.measure]
-/// taps measure between two points, snapping to vertices.
+/// Mouse wheel and pinch zoom about the pointer; middle or right drag
+/// pans, as does a one-finger drag on touch; double-clicking the middle
+/// button zooms to extents.
 ///
-/// Keys (when focused): F or Home zooms to extents, + and - zoom, arrows
-/// pan, M measures, Z zooms to a window, Escape cancels.
+/// With [CadTool.select] (the default when the controller is editable)
+/// clicks select, a mouse drag selects with a window (left to right) or
+/// crossing (right to left), Shift+click deselects, and the grips of the
+/// selection can be dragged. While a command runs, clicks give it points
+/// (with object snaps and ortho) and right-click is Enter.
+///
+/// Keys (when focused): Home zooms to extents, + and - zoom, arrows pan,
+/// Escape cancels, Enter/Space repeats or finishes a command, Delete
+/// erases the selection, F3 toggles object snap and F8 ortho. Other
+/// printable keys go to [onType] (a command line); without one, F, M and
+/// Z are shortcuts for extents, measure and zoom window.
 ///
 /// Drawn from a cached [ui.Picture], so panning and zooming don't re-walk
 /// the display list.
@@ -27,18 +39,50 @@ class CadView extends StatefulWidget {
     required this.controller,
     this.accentColor = const Color(0xFFFF9800),
     this.autofocus = true,
+    this.onType,
+    this.keyInterceptor,
+    this.onContextMenu,
+    this.onEntityDoubleTap,
+    this.focusNode,
   });
+
+  /// Focus of the canvas (to hand focus back after a command line).
+  final FocusNode? focusNode;
 
   final CadViewController controller;
 
-  /// Colour of the measure line, snap marker and zoom box.
+  /// Colour of the measure line, snap marker, zoom box and previews.
   final Color accentColor;
 
   final bool autofocus;
 
+  /// A printable character typed while the view has focus (for a command
+  /// line).
+  final ValueChanged<String>? onType;
+
+  /// Sees every key first while the view has focus; return true to
+  /// consume it (a command line editing its text in place).
+  final bool Function(KeyEvent event)? keyInterceptor;
+
+  /// Right-click with no command running, at a global position.
+  final ValueChanged<Offset>? onContextMenu;
+
+  /// Double-click on an entity with the select tool (edit its text...).
+  final ValueChanged<CadEntity>? onEntityDoubleTap;
+
   @override
   State<CadView> createState() => _CadViewState();
 }
+
+/// Highlight colours, after AutoCAD's.
+const _selectionColor = Color(0xFF4FA3FF);
+const _gripColor = Color(0xFF2F6FDE);
+const _gripHover = Color(0xFFFF6E9C);
+const _gripHot = Color(0xFFE53935);
+const _windowColor = Color(0xFF3D7CF5);
+const _crossingColor = Color(0xFF2EB82E);
+
+enum _Drag { none, pan, zoomBox, selectBox, grip, point }
 
 class _CadViewState extends State<CadView> {
   ui.Picture? _picture;
@@ -49,13 +93,26 @@ class _CadViewState extends State<CadView> {
   /// below a pixel.
   int? _pictureZoom;
   Offset _origin = Offset.zero;
+
+  ui.Picture? _selPicture;
+  (int, int, int)? _selKey;
+
   Offset _lastFocal = Offset.zero;
   double _lastScale = 1;
 
-  /// Zoom-window box being dragged, in screen space.
-  final _box = ValueNotifier<Rect?>(null);
-  Offset? _boxStart;
+  /// Zoom-window or selection box being dragged, in screen space.
+  final _box = ValueNotifier<(Offset, Offset)?>(null);
+  _Drag _drag = _Drag.none;
   Offset? _downAt;
+  PointerDeviceKind _downKind = PointerDeviceKind.mouse;
+  int _downButtons = 0;
+  Duration _downTime = Duration.zero;
+  bool _mouseInside = false;
+
+  /// For double-click detection without delaying single clicks.
+  Duration? _lastTapTime;
+  Offset? _lastTapAt;
+  Duration? _lastMiddleTime;
 
   CadViewController get _c => widget.controller;
 
@@ -72,6 +129,7 @@ class _CadViewState extends State<CadView> {
       old.controller.removeListener(_changed);
       widget.controller.addListener(_changed);
       _pictureVersion = -1;
+      _selKey = null;
     }
   }
 
@@ -79,6 +137,7 @@ class _CadViewState extends State<CadView> {
   void dispose() {
     _c.removeListener(_changed);
     _picture?.dispose();
+    _selPicture?.dispose();
     _box.dispose();
     super.dispose();
   }
@@ -110,9 +169,36 @@ class _CadViewState extends State<CadView> {
       ).record();
       _pictureVersion = _c.contentVersion;
       _pictureZoom = zoom;
+      _selKey = null;
     }
     return _picture!;
   }
+
+  /// The selection drawn in the highlight colour, in the picture's frame.
+  ui.Picture? _ensureSelectionPicture() {
+    final sel = _c.selection;
+    if (sel.isEmpty) return null;
+    // Re-recorded per zoom step so the highlight stays ~2px wide.
+    final zoom = _c.scale > 0 ? (math.log(_c.scale) / math.ln2 * 2).round() : 0;
+    final key = (_c.selectionVersion, _c.contentVersion, zoom);
+    if (_selPicture != null && _selKey == key) return _selPicture;
+    _selPicture?.dispose();
+    final pick = _c.pickIndex;
+    final prims = [for (final e in sel) ...pick.primitivesOf(e)];
+    _selPicture = CadPictureRecorder(
+      displayList: CadDisplayList(prims, layers: const []),
+      origin: _origin,
+      isLayerVisible: _c.isLayerVisible,
+      foreground: _selectionColor,
+      colorOverride: _selectionColor,
+      showLineweights: false,
+      hairlineWidth: _c.scale > 0 ? 2 / _c.scale : 0,
+    ).record();
+    _selKey = key;
+    return _selPicture;
+  }
+
+  bool get _shift => HardwareKeyboard.instance.isShiftPressed;
 
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
     if (e is! KeyDownEvent && e is! KeyRepeatEvent) {
@@ -122,9 +208,13 @@ class _CadViewState extends State<CadView> {
     if (keys.isMetaPressed || keys.isControlPressed || keys.isAltPressed) {
       return KeyEventResult.ignored;
     }
+    if (widget.keyInterceptor?.call(e) ?? false) {
+      return KeyEventResult.handled;
+    }
     final step = _c.viewportSize.shortestSide / 8;
     final k = e.logicalKey;
-    if (k == LogicalKeyboardKey.keyF || k == LogicalKeyboardKey.home) {
+    final down = e is KeyDownEvent;
+    if (k == LogicalKeyboardKey.home) {
       _c.zoomExtents();
     } else if (k == LogicalKeyboardKey.equal ||
         k == LogicalKeyboardKey.add ||
@@ -141,42 +231,228 @@ class _CadViewState extends State<CadView> {
       _c.panBy(Offset(0, step));
     } else if (k == LogicalKeyboardKey.arrowDown) {
       _c.panBy(Offset(0, -step));
-    } else if (k == LogicalKeyboardKey.keyM && e is KeyDownEvent) {
-      _c.tool = _c.tool == CadTool.measure ? CadTool.pan : CadTool.measure;
-    } else if (k == LogicalKeyboardKey.keyZ && e is KeyDownEvent) {
-      _c.tool = _c.tool == CadTool.zoomWindow
-          ? CadTool.pan
-          : CadTool.zoomWindow;
     } else if (k == LogicalKeyboardKey.escape) {
       _box.value = null;
-      _boxStart = null;
+      _drag = _Drag.none;
       _c.cancel();
+    } else if (k == LogicalKeyboardKey.f3 && down) {
+      _c.toggleOsnap();
+    } else if (k == LogicalKeyboardKey.f8 && down) {
+      _c.toggleOrtho();
+    } else if ((k == LogicalKeyboardKey.enter ||
+            k == LogicalKeyboardKey.numpadEnter ||
+            k == LogicalKeyboardKey.space) &&
+        down &&
+        _c.editable) {
+      _c.enter();
+    } else if ((k == LogicalKeyboardKey.delete ||
+            k == LogicalKeyboardKey.backspace) &&
+        down &&
+        _c.editable &&
+        _c.command == null) {
+      _c.eraseSelection();
+    } else if (widget.onType != null &&
+        e.character != null &&
+        e.character!.trim().isNotEmpty &&
+        down) {
+      widget.onType!(e.character!);
+    } else if (k == LogicalKeyboardKey.keyF && widget.onType == null) {
+      _c.zoomExtents();
+    } else if (k == LogicalKeyboardKey.keyM && down && widget.onType == null) {
+      _c.tool = _c.tool == CadTool.measure ? _c.defaultTool : CadTool.measure;
+    } else if (k == LogicalKeyboardKey.keyZ && down && widget.onType == null) {
+      _c.tool = _c.tool == CadTool.zoomWindow
+          ? _c.defaultTool
+          : CadTool.zoomWindow;
     } else {
       return KeyEventResult.ignored;
     }
     return KeyEventResult.handled;
   }
 
+  /// Whether a click should go to a running command as a point.
+  bool get _commandWantsPoint => _c.command != null && !_c.command!.selecting;
+
+  void _onTapUp(TapUpDetails d) {
+    final tool = _c.tool;
+    final p = d.localPosition;
+    final now = _downTime;
+    final double =
+        _lastTapTime != null &&
+        now - _lastTapTime! < const Duration(milliseconds: 350) &&
+        (_lastTapAt! - p).distance < 6;
+    _lastTapTime = double ? null : now;
+    _lastTapAt = p;
+    _c.hover(p);
+    switch (tool) {
+      case CadTool.measure:
+        _c.measureTap(p);
+      case CadTool.pan:
+        if (double) _c.zoomExtents();
+      case CadTool.zoomWindow:
+        break;
+      case CadTool.select:
+        if (double && _c.command == null) {
+          final e = _c.entityAt(_c.toWorld(p));
+          if (e != null) {
+            widget.onEntityDoubleTap?.call(e);
+            return;
+          }
+          if (_downKind == PointerDeviceKind.touch) _c.zoomExtents();
+          return;
+        }
+        _c.tapAt(p, shift: _shift);
+    }
+  }
+
+  void _onSecondaryTap(TapUpDetails d) {
+    if (!_c.editable) return;
+    if (_c.command != null) {
+      _c.enter();
+    } else if (widget.onContextMenu != null) {
+      widget.onContextMenu!(d.globalPosition);
+    } else {
+      _c.enter();
+    }
+  }
+
+  void _onScaleStart(ScaleStartDetails d) {
+    _lastFocal = d.localFocalPoint;
+    _lastScale = 1;
+    final start = _downAt ?? d.localFocalPoint;
+    _drag = _Drag.pan;
+    if (d.pointerCount != 1) return;
+    final mousePrimary =
+        _downKind == PointerDeviceKind.mouse &&
+        _downButtons & kPrimaryMouseButton != 0;
+    final otherButton = _downKind == PointerDeviceKind.mouse && !mousePrimary;
+    if (otherButton) {
+      _drag = _Drag.none; // the Listener pans
+      return;
+    }
+    switch (_c.tool) {
+      case CadTool.zoomWindow:
+        // The gesture starts after the drag slop; the box starts where
+        // the pointer went down.
+        _drag = _Drag.zoomBox;
+        _box.value = (start, d.localFocalPoint);
+      case CadTool.select:
+        if (_c.command == null && _c.beginGripDrag(start)) {
+          _drag = _Drag.grip;
+        } else if (_commandWantsPoint) {
+          // Drag to the point: released where the finger/mouse lifts.
+          _drag = _Drag.point;
+        } else if (mousePrimary) {
+          _drag = _Drag.selectBox;
+          _box.value = (start, d.localFocalPoint);
+        }
+      case CadTool.pan || CadTool.measure:
+        break;
+    }
+  }
+
+  void _onScaleUpdate(ScaleUpdateDetails d) {
+    if (d.pointerCount > 1 && _drag != _Drag.pan) {
+      // A second finger turns any drag into pan/zoom.
+      _c.cancel();
+      _box.value = null;
+      _drag = _Drag.pan;
+    }
+    switch (_drag) {
+      case _Drag.zoomBox || _Drag.selectBox:
+        _box.value = (_box.value!.$1, d.localFocalPoint);
+        _c.hover(d.localFocalPoint);
+      case _Drag.grip || _Drag.point:
+        _c.hover(d.localFocalPoint);
+      case _Drag.pan:
+        _c.panBy(d.localFocalPoint - _lastFocal);
+        if (d.scale != _lastScale) {
+          _c.zoomAt(d.localFocalPoint, d.scale / _lastScale);
+        }
+      case _Drag.none:
+        break;
+    }
+    _lastFocal = d.localFocalPoint;
+    _lastScale = d.scale;
+  }
+
+  void _onScaleEnd(ScaleEndDetails d) {
+    final box = _box.value;
+    _box.value = null;
+    final drag = _drag;
+    _drag = _Drag.none;
+    switch (drag) {
+      case _Drag.zoomBox:
+        if (box != null) {
+          _c.zoomToRect(Rect.fromPoints(box.$1, box.$2));
+          _c.tool = _c.defaultTool;
+        }
+      case _Drag.selectBox:
+        if (box != null) _c.selectBox(box.$1, box.$2, remove: _shift);
+      case _Drag.grip:
+        _c.endGripDrag(_lastFocal);
+      case _Drag.point:
+        _c.tapAt(_lastFocal);
+      case _Drag.pan || _Drag.none:
+        break;
+    }
+  }
+
+  MouseCursor get _cursor {
+    if (_c.tool == CadTool.pan) return SystemMouseCursors.basic;
+    // The overlay draws AutoCAD's crosshair and pick box instead.
+    if (_c.tool == CadTool.select) return SystemMouseCursors.none;
+    return SystemMouseCursors.precise;
+  }
+
   @override
   Widget build(BuildContext context) {
     final tool = _c.tool;
     return Focus(
+      focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       onKeyEvent: _onKey,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final size = constraints.biggest;
           _c.attachViewport(size);
+          final picture = _ensurePicture();
           return MouseRegion(
-            cursor: tool == CadTool.pan
-                ? SystemMouseCursors.basic
-                : SystemMouseCursors.precise,
-            onHover: (e) => _c.hover(e.localPosition),
-            onExit: (_) => _c.hover(null),
+            cursor: _cursor,
+            onEnter: (_) => _mouseInside = true,
+            onHover: (e) {
+              _mouseInside = true;
+              _c.hover(e.localPosition);
+            },
+            onExit: (_) {
+              _mouseInside = false;
+              _c.hover(null);
+            },
             child: Listener(
               onPointerDown: (e) {
                 Focus.of(context).requestFocus();
                 _downAt = e.localPosition;
+                _downKind = e.kind;
+                _downButtons = e.buttons;
+                // Synthesised events (tests) carry no timestamp.
+                _downTime = e.timeStamp != Duration.zero
+                    ? e.timeStamp
+                    : SchedulerBinding.instance.currentSystemFrameTimeStamp;
+                _c.snapRadius = e.kind == PointerDeviceKind.touch ? 24 : 10;
+                _c.pickRadius = e.kind == PointerDeviceKind.touch ? 14 : 5;
+                _c.gripRadius = e.kind == PointerDeviceKind.touch ? 9 : 5;
+                if (e.kind == PointerDeviceKind.mouse &&
+                    e.buttons & kMiddleMouseButton != 0) {
+                  final now = e.timeStamp;
+                  final last = _lastMiddleTime;
+                  if (last != null &&
+                      now - last < const Duration(milliseconds: 400)) {
+                    _c.zoomExtents();
+                    _lastMiddleTime = null;
+                  } else {
+                    _lastMiddleTime = now;
+                  }
+                }
               },
               onPointerSignal: (e) {
                 if (e is PointerScrollEvent) {
@@ -189,57 +465,21 @@ class _CadViewState extends State<CadView> {
                     e.buttons & (kMiddleMouseButton | kSecondaryMouseButton) !=
                         0) {
                   _c.panBy(e.delta);
+                  _c.hover(e.localPosition);
                 }
               },
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onDoubleTap: tool == CadTool.pan ? _c.zoomExtents : null,
-                onTapDown: (d) =>
-                    _c.snapRadius = d.kind == PointerDeviceKind.touch ? 24 : 10,
-                onTapUp: tool == CadTool.measure
-                    ? (d) {
-                        _c.hover(d.localPosition);
-                        _c.measureTap(d.localPosition);
-                      }
-                    : null,
-                onScaleStart: (d) {
-                  _lastFocal = d.localFocalPoint;
-                  _lastScale = 1;
-                  if (tool == CadTool.zoomWindow && d.pointerCount == 1) {
-                    // The gesture starts after the drag slop; the box
-                    // starts where the pointer went down.
-                    _boxStart = _downAt ?? d.localFocalPoint;
-                  }
-                },
-                onScaleUpdate: (d) {
-                  final start = _boxStart;
-                  if (start != null && d.pointerCount == 1) {
-                    _box.value = Rect.fromPoints(start, d.localFocalPoint);
-                    _c.hover(d.localFocalPoint);
-                    return;
-                  }
-                  _boxStart = null;
-                  _box.value = null;
-                  _c.panBy(d.localFocalPoint - _lastFocal);
-                  if (d.scale != _lastScale) {
-                    _c.zoomAt(d.localFocalPoint, d.scale / _lastScale);
-                  }
-                  _lastFocal = d.localFocalPoint;
-                  _lastScale = d.scale;
-                },
-                onScaleEnd: (_) {
-                  final box = _box.value;
-                  _boxStart = null;
-                  _box.value = null;
-                  if (box != null) {
-                    _c.zoomToRect(box);
-                    _c.tool = CadTool.pan;
-                  }
-                },
+                onTapUp: tool == CadTool.zoomWindow ? null : _onTapUp,
+                onSecondaryTapUp: _onSecondaryTap,
+                onScaleStart: _onScaleStart,
+                onScaleUpdate: _onScaleUpdate,
+                onScaleEnd: _onScaleEnd,
                 child: CustomPaint(
                   size: size,
                   painter: _Painter(
-                    picture: _ensurePicture(),
+                    picture: picture,
+                    selection: _ensureSelectionPicture(),
                     origin: _origin,
                     center: _c.center,
                     scale: _c.scale,
@@ -250,8 +490,12 @@ class _CadViewState extends State<CadView> {
                   foregroundPainter: _OverlayPainter(
                     controller: _c,
                     box: _box,
+                    boxIsSelection: () => _drag == _Drag.selectBox,
                     accent: widget.accentColor,
                     dark: _c.darkBackground,
+                    selection: _selPicture,
+                    origin: _origin,
+                    crosshair: () => _mouseInside && _c.tool == CadTool.select,
                   ),
                 ),
               ),
@@ -263,20 +507,56 @@ class _CadViewState extends State<CadView> {
   }
 }
 
-/// Measure line, snap marker and zoom box, repainted on pointer moves
-/// without re-recording the drawing.
+/// Applies the view transform for pictures recorded in the local frame
+/// around [origin], then an optional world transform [m].
+void _viewTransform(
+  Canvas canvas,
+  Size size,
+  CadViewController c,
+  Offset origin, [
+  CadMatrix? m,
+]) {
+  canvas.translate(size.width / 2, size.height / 2);
+  canvas.scale(c.scale);
+  canvas.translate(origin.dx - c.center.dx, c.center.dy - origin.dy);
+  if (m != null) {
+    // World affine in the local Y-down frame (see CadPictureRecorder).
+    final ox = origin.dx, oy = origin.dy;
+    final tu = m.a * ox + m.b * oy + m.tx - ox;
+    final tv = oy - (m.d * ox + m.e * oy + m.ty);
+    canvas.transform(
+      Float64List.fromList([
+        m.a, -m.d, 0, 0, //
+        -m.b, m.e, 0, 0,
+        0, 0, 1, 0,
+        tu, tv, 0, 1,
+      ]),
+    );
+  }
+}
+
+/// Measure line, snap marker, boxes, grips, previews and the crosshair,
+/// repainted on pointer moves without re-recording the drawing.
 class _OverlayPainter extends CustomPainter {
   _OverlayPainter({
     required this.controller,
     required this.box,
+    required this.boxIsSelection,
     required this.accent,
     required this.dark,
+    required this.selection,
+    required this.origin,
+    required this.crosshair,
   }) : super(repaint: Listenable.merge([controller, controller.pointer, box]));
 
   final CadViewController controller;
-  final ValueNotifier<Rect?> box;
+  final ValueNotifier<(Offset, Offset)?> box;
+  final bool Function() boxIsSelection;
   final Color accent;
   final bool dark;
+  final ui.Picture? selection;
+  final Offset origin;
+  final bool Function() crosshair;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -285,21 +565,306 @@ class _OverlayPainter extends CustomPainter {
       ..color = accent
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
+    final pointer = c.pointer.value;
+
+    _hover(canvas, pointer);
+    _commandPreview(canvas, size, pointer);
+    _grips(canvas, pointer);
 
     final b = box.value;
-    if (b != null) {
-      canvas.drawRect(b, Paint()..color = accent.withValues(alpha: 0.12));
-      canvas.drawRect(b, line);
+    if (b != null) _box(canvas, b, line);
+
+    if (pointer != null) _snapMarker(canvas, pointer);
+
+    if (c.tool == CadTool.measure) _measure(canvas, size, pointer, line);
+
+    if (pointer != null && crosshair()) _crosshair(canvas, size, pointer);
+    if (pointer != null) _tooltip(canvas, size, pointer);
+  }
+
+  Paint _stroke(Color color, [double width = 1]) => Paint()
+    ..color = color
+    ..strokeWidth = width
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+
+  /// Draws primitives in screen space (small sets: hover, grip previews).
+  void _primitives(Canvas canvas, List<CadPrimitive> prims, Paint paint) {
+    final c = controller;
+    final path = Path();
+    var budget = 20000;
+    void poly(Float64List xy, bool closed) {
+      if (xy.length < 2) return;
+      final p0 = c.toScreen(Offset(xy[0], xy[1]));
+      path.moveTo(p0.dx, p0.dy);
+      if (xy.length == 2) {
+        path.addOval(Rect.fromCircle(center: p0, radius: 1.5));
+      }
+      for (var i = 2; i + 1 < xy.length; i += 2) {
+        final p = c.toScreen(Offset(xy[i], xy[i + 1]));
+        path.lineTo(p.dx, p.dy);
+      }
+      if (closed) path.close();
+      budget -= xy.length ~/ 2;
     }
 
-    if (c.tool != CadTool.measure) return;
-    final pointer = c.pointer.value;
-    final snap = pointer?.snap;
-    if (snap != null) {
-      final p = c.toScreen(snap);
-      canvas.drawRect(Rect.fromCenter(center: p, width: 10, height: 10), line);
+    for (final p in prims) {
+      if (budget <= 0) break;
+      switch (p) {
+        case CadStroke(:final points, :final closed):
+          poly(points, closed);
+        case CadSegments(:final points):
+          for (var i = 0; i + 3 < points.length && budget > 0; i += 4) {
+            final a = c.toScreen(Offset(points[i], points[i + 1]));
+            final z = c.toScreen(Offset(points[i + 2], points[i + 3]));
+            path
+              ..moveTo(a.dx, a.dy)
+              ..lineTo(z.dx, z.dy);
+            budget--;
+          }
+        case CadFill(:final rings):
+          for (final r in rings) {
+            poly(r, true);
+          }
+        case CadTextRun():
+          final b = p.bounds;
+          final r = Rect.fromPoints(
+            c.toScreen(Offset(b.minX, b.minY)),
+            c.toScreen(Offset(b.maxX, b.maxY)),
+          );
+          path.addRect(r);
+        case CadClipGroup():
+          break;
+      }
+    }
+    canvas.drawPath(path, paint);
+  }
+
+  void _hover(Canvas canvas, CadPointer? pointer) {
+    final e = pointer?.hover;
+    if (e == null ||
+        controller.command != null && !controller.command!.selecting) {
+      return;
+    }
+    _primitives(
+      canvas,
+      controller.pickIndex.primitivesOf(e),
+      _stroke(_selectionColor.withValues(alpha: 0.55), 3),
+    );
+  }
+
+  void _commandPreview(Canvas canvas, Size size, CadPointer? pointer) {
+    final c = controller;
+    if (pointer == null) return;
+    final at = pointer.point;
+    final drag = c.gripDrag;
+    if (drag != null) {
+      final g = drag.$2;
+      final preview = c.gripPreview(at);
+      if (preview != null) _previewEntities(canvas, size, [preview]);
+      final from = c.toScreen(Offset(g.x, g.y));
+      canvas.drawLine(from, c.toScreen(at), _stroke(accent, 1.5));
+      return;
+    }
+    final cmd = c.command;
+    if (cmd == null || cmd.selecting) return;
+    final m = cmd.previewMatrix(at);
+    final sel = selection;
+    if (m != null && sel != null) {
+      canvas.save();
+      canvas.clipRect(Offset.zero & size);
+      _viewTransform(canvas, size, c, origin, m);
+      canvas.drawPicture(sel);
+      canvas.restore();
+    }
+    final prev = cmd.preview(at);
+    if (prev.isNotEmpty) _previewEntities(canvas, size, prev);
+  }
+
+  void _previewEntities(Canvas canvas, Size size, List<CadEntity> es) {
+    final c = controller;
+    final list = CadDisplayListBuilder(c.drawing).buildEntities(es);
+    final pic = CadPictureRecorder(
+      displayList: list,
+      origin: origin,
+      isLayerVisible: (_) => true,
+      foreground: accent,
+      colorOverride: accent,
+      showLineweights: false,
+      hairlineWidth: c.scale > 0 ? 1.5 / c.scale : 0,
+    ).record();
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    _viewTransform(canvas, size, c, origin);
+    canvas.drawPicture(pic);
+    canvas.restore();
+    pic.dispose();
+  }
+
+  void _grips(Canvas canvas, CadPointer? pointer) {
+    final c = controller;
+    final grips = c.grips;
+    if (grips.isEmpty) return;
+    final hot = c.gripDrag;
+    final over = pointer?.grip;
+    final r = c.gripRadius;
+    final fill = Paint();
+    final edge = _stroke(const Color(0xFFFFFFFF), 1);
+    for (final (e, g) in grips) {
+      final p = c.toScreen(Offset(g.x, g.y));
+      final isHot =
+          hot != null && identical(hot.$1, e) && hot.$2.index == g.index;
+      final isOver =
+          over != null && identical(over.$1, e) && over.$2.index == g.index;
+      fill.color = isHot ? _gripHot : (isOver ? _gripHover : _gripColor);
+      final rect = Rect.fromCenter(center: p, width: r * 2, height: r * 2);
+      if (g.kind == CadGripKind.radius) {
+        // AutoCAD shows quadrant/arc grips like the others; a diamond
+        // marks the ones that change size.
+        final path = Path()
+          ..moveTo(p.dx, p.dy - r - 1)
+          ..lineTo(p.dx + r + 1, p.dy)
+          ..lineTo(p.dx, p.dy + r + 1)
+          ..lineTo(p.dx - r - 1, p.dy)
+          ..close();
+        canvas.drawPath(path, fill);
+        canvas.drawPath(path, edge);
+      } else {
+        canvas.drawRect(rect, fill);
+        canvas.drawRect(rect, edge);
+      }
+    }
+  }
+
+  void _box(Canvas canvas, (Offset, Offset) b, Paint line) {
+    final rect = Rect.fromPoints(b.$1, b.$2);
+    if (!boxIsSelection()) {
+      canvas.drawRect(rect, Paint()..color = accent.withValues(alpha: 0.12));
+      canvas.drawRect(rect, line);
+      return;
+    }
+    final crossing = b.$2.dx < b.$1.dx;
+    final color = crossing ? _crossingColor : _windowColor;
+    canvas.drawRect(rect, Paint()..color = color.withValues(alpha: 0.18));
+    final edge = _stroke(color, 1.2);
+    if (!crossing) {
+      canvas.drawRect(rect, edge);
+      return;
+    }
+    // Dashed border for crossing, as AutoCAD.
+    final path = Path();
+    void dash(Offset a, Offset z) {
+      final len = (z - a).distance;
+      if (len == 0) return;
+      final dir = (z - a) / len;
+      for (var t = 0.0; t < len; t += 8) {
+        final s = a + dir * t, e = a + dir * math.min(t + 4, len);
+        path
+          ..moveTo(s.dx, s.dy)
+          ..lineTo(e.dx, e.dy);
+      }
     }
 
+    dash(rect.topLeft, rect.topRight);
+    dash(rect.topRight, rect.bottomRight);
+    dash(rect.bottomRight, rect.bottomLeft);
+    dash(rect.bottomLeft, rect.topLeft);
+    canvas.drawPath(path, edge);
+  }
+
+  void _snapMarker(Canvas canvas, CadPointer pointer) {
+    final snap = pointer.snap;
+    if (snap == null) return;
+    final c = controller;
+    final p = c.toScreen(snap);
+    final paint = _stroke(const Color(0xFF2EE65C), 2);
+    const r = 6.0;
+    switch (pointer.snapMode) {
+      case CadOsnapMode.endpoint || null:
+        canvas.drawRect(Rect.fromCircle(center: p, radius: r), paint);
+      case CadOsnapMode.midpoint:
+        canvas.drawPath(
+          Path()
+            ..moveTo(p.dx, p.dy - r)
+            ..lineTo(p.dx + r, p.dy + r * 0.8)
+            ..lineTo(p.dx - r, p.dy + r * 0.8)
+            ..close(),
+          paint,
+        );
+      case CadOsnapMode.center:
+        canvas.drawCircle(p, r, paint);
+      case CadOsnapMode.quadrant:
+        canvas.drawPath(
+          Path()
+            ..moveTo(p.dx, p.dy - r)
+            ..lineTo(p.dx + r, p.dy)
+            ..lineTo(p.dx, p.dy + r)
+            ..lineTo(p.dx - r, p.dy)
+            ..close(),
+          paint,
+        );
+      case CadOsnapMode.node:
+        canvas.drawCircle(p, r, paint);
+        canvas.drawLine(
+          p + const Offset(-r, -r) * 0.7,
+          p + const Offset(r, r) * 0.7,
+          paint,
+        );
+        canvas.drawLine(
+          p + const Offset(-r, r) * 0.7,
+          p + const Offset(r, -r) * 0.7,
+          paint,
+        );
+      case CadOsnapMode.insertion:
+        canvas.drawRect(Rect.fromLTWH(p.dx - r, p.dy - r, r, r), paint);
+        canvas.drawRect(Rect.fromLTWH(p.dx, p.dy, r, r), paint);
+      case CadOsnapMode.intersection:
+        canvas.drawLine(
+          p + const Offset(-r, -r),
+          p + const Offset(r, r),
+          paint,
+        );
+        canvas.drawLine(
+          p + const Offset(-r, r),
+          p + const Offset(r, -r),
+          paint,
+        );
+      case CadOsnapMode.perpendicular:
+        canvas.drawLine(p + const Offset(-r, r), p + const Offset(r, r), paint);
+        canvas.drawLine(
+          p + const Offset(-r, r),
+          p + const Offset(-r, -r),
+          paint,
+        );
+        canvas.drawLine(p + const Offset(-r, 0), p + const Offset(0, 0), paint);
+        canvas.drawLine(p + const Offset(0, 0), p + const Offset(0, r), paint);
+      case CadOsnapMode.nearest:
+        canvas.drawPath(
+          Path()
+            ..moveTo(p.dx - r, p.dy - r)
+            ..lineTo(p.dx + r, p.dy - r)
+            ..lineTo(p.dx - r, p.dy + r)
+            ..lineTo(p.dx + r, p.dy + r)
+            ..close(),
+          paint,
+        );
+    }
+    final mode = pointer.snapMode;
+    if (mode != null) {
+      _pill(
+        canvas,
+        null,
+        p + const Offset(12, -16),
+        mode.label,
+        const Color(0xFF2EE65C),
+        left: true,
+      );
+    }
+  }
+
+  void _measure(Canvas canvas, Size size, CadPointer? pointer, Paint line) {
+    final c = controller;
     final from = c.measureFrom;
     final done = c.measurement;
     CadMeasurement? m;
@@ -316,23 +881,70 @@ class _OverlayPainter extends CustomPainter {
     canvas.drawLine(a, z, line);
     _dot(canvas, a);
     _dot(canvas, z);
-    _label(
+    _pill(
       canvas,
       size,
-      Offset.lerp(a, z, 0.5)!,
+      Offset.lerp(a, z, 0.5)! - const Offset(0, 18),
       '${c.formatLength(m.distance)}  ·  ${m.angleDegrees.toStringAsFixed(1)}°',
+      accent,
+    );
+  }
+
+  void _crosshair(Canvas canvas, Size size, CadPointer pointer) {
+    final c = controller;
+    final p = c.toScreen(pointer.world);
+    final color = dark ? const Color(0xFFE6E6E6) : const Color(0xFF202020);
+    final paint = _stroke(color, 1);
+    final picking = c.command == null || c.command!.selecting;
+    const arm = 28.0;
+    final gap = picking ? c.pickRadius + 1 : 0.0;
+    canvas.drawLine(Offset(p.dx - arm, p.dy), Offset(p.dx - gap, p.dy), paint);
+    canvas.drawLine(Offset(p.dx + gap, p.dy), Offset(p.dx + arm, p.dy), paint);
+    canvas.drawLine(Offset(p.dx, p.dy - arm), Offset(p.dx, p.dy - gap), paint);
+    canvas.drawLine(Offset(p.dx, p.dy + gap), Offset(p.dx, p.dy + arm), paint);
+    if (picking) {
+      canvas.drawRect(Rect.fromCircle(center: p, radius: c.pickRadius), paint);
+    }
+  }
+
+  /// AutoCAD's dynamic input: the prompt and a live readout by the cursor.
+  void _tooltip(Canvas canvas, Size size, CadPointer pointer) {
+    final c = controller;
+    final cmd = c.command;
+    if (cmd == null) return;
+    final at = c.toScreen(pointer.world) + const Offset(18, 22);
+    final read = cmd.selecting ? null : cmd.readout(pointer.point);
+    final text = read == null ? cmd.prompt : '${cmd.prompt}   $read';
+    _pill(
+      canvas,
+      size,
+      at,
+      text,
+      dark ? const Color(0xFF3A3F48) : const Color(0xFFEDEFF3),
+      textColor: dark ? const Color(0xFFFFFFFF) : const Color(0xFF1E2127),
+      left: true,
     );
   }
 
   void _dot(Canvas canvas, Offset p) =>
       canvas.drawCircle(p, 3.5, Paint()..color = accent);
 
-  void _label(Canvas canvas, Size size, Offset at, String text) {
+  void _pill(
+    Canvas canvas,
+    Size? size,
+    Offset at,
+    String text,
+    Color color, {
+    Color? textColor,
+    bool left = false,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
         style: TextStyle(
-          color: dark ? const Color(0xFF1E2127) : const Color(0xFFFFFFFF),
+          color:
+              textColor ??
+              (dark ? const Color(0xFF1E2127) : const Color(0xFFFFFFFF)),
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
@@ -340,22 +952,23 @@ class _OverlayPainter extends CustomPainter {
       textDirection: TextDirection.ltr,
     )..layout();
     const pad = EdgeInsets.symmetric(horizontal: 8, vertical: 4);
-    var r = Rect.fromCenter(
-      center: at - const Offset(0, 18),
-      width: tp.width + pad.horizontal,
-      height: tp.height + pad.vertical,
-    );
-    // Keep it on screen.
-    final dx = r.left < 4
-        ? 4 - r.left
-        : (r.right > size.width - 4 ? size.width - 4 - r.right : 0.0);
-    final dy = r.top < 4
-        ? 4 - r.top
-        : (r.bottom > size.height - 4 ? size.height - 4 - r.bottom : 0.0);
-    r = r.shift(Offset(dx, dy));
+    final w = tp.width + pad.horizontal, h = tp.height + pad.vertical;
+    var r = left
+        ? Rect.fromLTWH(at.dx, at.dy - h / 2, w, h)
+        : Rect.fromCenter(center: at, width: w, height: h);
+    if (size != null) {
+      // Keep it on screen.
+      final dx = r.left < 4
+          ? 4 - r.left
+          : (r.right > size.width - 4 ? size.width - 4 - r.right : 0.0);
+      final dy = r.top < 4
+          ? 4 - r.top
+          : (r.bottom > size.height - 4 ? size.height - 4 - r.bottom : 0.0);
+      r = r.shift(Offset(dx, dy));
+    }
     canvas.drawRRect(
       RRect.fromRectAndRadius(r, const Radius.circular(6)),
-      Paint()..color = accent,
+      Paint()..color = color,
     );
     tp.paint(canvas, r.topLeft + Offset(pad.left, pad.top));
     tp.dispose();
@@ -366,12 +979,15 @@ class _OverlayPainter extends CustomPainter {
       old.controller != controller ||
       old.accent != accent ||
       old.dark != dark ||
-      old.box != box;
+      old.box != box ||
+      old.selection != selection ||
+      old.origin != origin;
 }
 
 class _Painter extends CustomPainter {
   _Painter({
     required this.picture,
+    required this.selection,
     required this.origin,
     required this.center,
     required this.scale,
@@ -379,6 +995,7 @@ class _Painter extends CustomPainter {
   });
 
   final ui.Picture picture;
+  final ui.Picture? selection;
   final Offset origin;
   final Offset center;
   final double scale;
@@ -393,12 +1010,14 @@ class _Painter extends CustomPainter {
     canvas.scale(scale);
     canvas.translate(origin.dx - center.dx, center.dy - origin.dy);
     canvas.drawPicture(picture);
+    if (selection != null) canvas.drawPicture(selection!);
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(_Painter old) =>
       old.picture != picture ||
+      old.selection != selection ||
       old.center != center ||
       old.scale != scale ||
       old.background != background;
