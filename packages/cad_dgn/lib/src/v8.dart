@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart' show ZLibDecoder;
+import 'package:archive/archive.dart'
+    show InputMemoryStream, OutputMemoryStream, ZLibDecoder;
 import 'package:cad_model/cad_model.dart';
 
 import 'cfb.dart';
@@ -495,11 +496,19 @@ class DgnV8Reader {
     }
     if (start == null) return Uint8List(0);
     try {
-      final out = const ZLibDecoder().decodeBytes(
-        Uint8List.sublistView(raw, start),
+      // Into a buffer sized for the usual 6-8x ratio, which saves the
+      // decoder growing one from the input size by doubling.
+      final input = Uint8List.sublistView(raw, start);
+      final out = OutputMemoryStream(size: input.length * 8 + 1024);
+      const ZLibDecoder().decodeStream(
+        InputMemoryStream(input),
+        out,
         verify: false,
       );
-      return out;
+      final bytes = out.getBytes();
+      return bytes.length < bytes.buffer.lengthInBytes >> 1
+          ? Uint8List.fromList(bytes)
+          : bytes;
     } catch (e) {
       _diag.add(
         CadDiagnostic(
