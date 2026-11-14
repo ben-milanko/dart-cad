@@ -10,6 +10,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../l10n/dart_cad_viewer_localizations.dart';
+import 'cad_l10n.dart';
 import 'cad_painter.dart';
 import 'cad_view_controller.dart';
 
@@ -134,11 +136,20 @@ class _CadViewState extends State<CadView> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Prompts, notes and Undo labels follow the ambient locale. Set
+    // without notifying: they are read when widgets next build.
+    _c.strings = cadL10n(context);
+  }
+
+  @override
   void didUpdateWidget(CadView old) {
     super.didUpdateWidget(old);
     if (old.controller != widget.controller) {
       old.controller.removeListener(_changed);
       widget.controller.addListener(_changed);
+      widget.controller.strings = cadL10n(context);
       _pictureVersion = -1;
       _selKey = null;
     }
@@ -534,6 +545,9 @@ class _CadViewState extends State<CadView> {
                           crosshair: () =>
                               (_mouseInside || _fingerOffset != Offset.zero) &&
                               _c.tool == CadTool.select,
+                          textDirection:
+                              Directionality.maybeOf(context) ??
+                              TextDirection.ltr,
                         ),
                       ),
                     ),
@@ -588,7 +602,12 @@ class _OverlayPainter extends CustomPainter {
     required this.selection,
     required this.origin,
     required this.crosshair,
+    this.textDirection = TextDirection.ltr,
   }) : super(repaint: Listenable.merge([controller, controller.pointer, box]));
+
+  /// Direction of the labels' text. Only the text is shaped by it: the
+  /// labels stay where the cursor geometry puts them in every language.
+  final TextDirection textDirection;
 
   final CadViewController controller;
   final ValueNotifier<(Offset, Offset)?> box;
@@ -914,7 +933,7 @@ class _OverlayPainter extends CustomPainter {
         canvas,
         null,
         p + const Offset(12, -16),
-        mode.label,
+        osnapLabel(mode, controller.strings),
         const Color(0xFF2EE65C),
         left: true,
       );
@@ -946,7 +965,7 @@ class _OverlayPainter extends CustomPainter {
       canvas,
       size,
       p + const Offset(12, -16),
-      'Polar ${deg.toStringAsFixed(0)}°',
+      c.strings.polarReadout(formatDecimal(deg, 0, c.strings.localeName)),
       const Color(0xFF2EE65C),
       left: true,
     );
@@ -974,7 +993,7 @@ class _OverlayPainter extends CustomPainter {
       canvas,
       size,
       Offset.lerp(a, z, 0.5)! - const Offset(0, 18),
-      '${c.formatLength(m.distance)}  ·  ${m.angleDegrees.toStringAsFixed(1)}°',
+      '${c.formatMeasurement(m.distance)}  ·  ${c.formatAngle(m.angleDegrees)}',
       accent,
     );
   }
@@ -1040,7 +1059,7 @@ class _OverlayPainter extends CustomPainter {
           fontFamily: CadView.defaultFontFamily,
         ),
       ),
-      textDirection: TextDirection.ltr,
+      textDirection: textDirection,
     )..layout();
     const pad = EdgeInsets.symmetric(horizontal: 8, vertical: 4);
     final w = tp.width + pad.horizontal, h = tp.height + pad.vertical;
@@ -1072,7 +1091,8 @@ class _OverlayPainter extends CustomPainter {
       old.dark != dark ||
       old.box != box ||
       old.selection != selection ||
-      old.origin != origin;
+      old.origin != origin ||
+      old.textDirection != textDirection;
 }
 
 class _Painter extends CustomPainter {
@@ -1156,14 +1176,15 @@ class _Painter extends CustomPainter {
       old.background != background;
 }
 
-/// Human-readable summary of a drawing, for status bars.
-String describeDrawing(CadDrawing d) {
+/// Human-readable summary of a drawing, for status bars ([strings] names
+/// an unknown format; English by default).
+String describeDrawing(CadDrawing d, [DartCadViewerLocalizations? strings]) {
   final format = switch (d.format) {
     CadFormat.dwg => 'DWG',
     CadFormat.dgnV7 => 'DGN V7',
     CadFormat.dgnV8 => 'DGN V8',
     CadFormat.dxf => 'DXF',
-    CadFormat.unknown => 'Unknown',
+    CadFormat.unknown => (strings ?? cadEnglish).formatUnknown,
   };
   final version =
       (d.format == CadFormat.dwg || d.format == CadFormat.dxf) &&

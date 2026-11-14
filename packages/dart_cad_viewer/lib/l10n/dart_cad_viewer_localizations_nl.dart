@@ -1,0 +1,658 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Dutch Flemish (`nl`).
+class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsNl([String locale = 'nl']) : super(locale);
+
+  @override
+  String get cancel => 'Annuleren';
+
+  @override
+  String get create => 'Maken';
+
+  @override
+  String get clear => 'Wissen';
+
+  @override
+  String get layersTitle => 'Lagen';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => 'Nieuwe laag';
+
+  @override
+  String get layersShowAll => 'Alle';
+
+  @override
+  String get layersShowNone => 'Geen';
+
+  @override
+  String get layersFilterHint => 'Lagen filteren';
+
+  @override
+  String get noLayers => 'Geen lagen';
+
+  @override
+  String get noLayersMatch => 'Geen overeenkomende lagen';
+
+  @override
+  String get layerNameLabel => 'Naam';
+
+  @override
+  String get layerNameEmpty => 'Voer een naam in';
+
+  @override
+  String get layerNameTaken => 'Er bestaat al een laag met die naam';
+
+  @override
+  String get currentLayerTooltip => 'Huidige laag: nieuwe objecten komen hier';
+
+  @override
+  String get lockedLayerTooltip => 'Vergrendeld: niet selecteerbaar';
+
+  @override
+  String get showOnlyThisLayer => 'Alleen deze laag tonen';
+
+  @override
+  String get makeLayerCurrent => 'Huidig maken';
+
+  @override
+  String get lockLayer => 'Vergrendelen';
+
+  @override
+  String get unlockLayer => 'Ontgrendelen';
+
+  @override
+  String get layerColor => 'Kleur';
+
+  @override
+  String get layerOptions => 'Laagopties';
+
+  @override
+  String get undoLayerColor => 'Laagkleur';
+
+  @override
+  String get undoLockLayer => 'Laag vergrendelen';
+
+  @override
+  String get undoUnlockLayer => 'Laag ontgrendelen';
+
+  @override
+  String get colorByLayer => 'DoorLaag';
+
+  @override
+  String get colorByBlock => 'DoorBlok';
+
+  @override
+  String get colorRed => 'Rood';
+
+  @override
+  String get colorYellow => 'Geel';
+
+  @override
+  String get colorGreen => 'Groen';
+
+  @override
+  String get colorCyan => 'Cyaan';
+
+  @override
+  String get colorBlue => 'Blauw';
+
+  @override
+  String get colorMagenta => 'Magenta';
+
+  @override
+  String get colorWhite => 'Wit';
+
+  @override
+  String get colorGray => 'Grijs';
+
+  @override
+  String get colorLightGray => 'Lichtgrijs';
+
+  @override
+  String get linetypeContinuous => 'Doorgetrokken';
+
+  @override
+  String get lineweightDefault => 'Standaard';
+
+  @override
+  String get modelSpace => 'Model';
+
+  @override
+  String get formatUnknown => 'Onbekend';
+
+  @override
+  String get osnapEndpoint => 'Eindpunt';
+
+  @override
+  String get osnapMidpoint => 'Middelpunt';
+
+  @override
+  String get osnapCenter => 'Centrum';
+
+  @override
+  String get osnapQuadrant => 'Kwadrant';
+
+  @override
+  String get osnapNode => 'Knooppunt';
+
+  @override
+  String get osnapInsertion => 'Invoegpunt';
+
+  @override
+  String get osnapIntersection => 'Snijpunt';
+
+  @override
+  String get osnapPerpendicular => 'Loodrecht';
+
+  @override
+  String get osnapNearest => 'Dichtstbijzijnd';
+
+  @override
+  String polarReadout(String angle) {
+    return 'Polair $angle°';
+  }
+
+  @override
+  String get entityLine => 'Lijn';
+
+  @override
+  String get entityPoint => 'Punt';
+
+  @override
+  String get entityCircle => 'Cirkel';
+
+  @override
+  String get entityArc => 'Boog';
+
+  @override
+  String get entityEllipse => 'Ellips';
+
+  @override
+  String get entityPolyline => 'Polylijn';
+
+  @override
+  String get entity3dPolyline => '3D-polylijn';
+
+  @override
+  String get entitySolid => '2D-solid';
+
+  @override
+  String get entity3dFace => '3D-vlak';
+
+  @override
+  String get entitySpline => 'Spline';
+
+  @override
+  String get entityText => 'Tekst';
+
+  @override
+  String get entityMText => 'MTekst';
+
+  @override
+  String get entityDimension => 'Maatvoering';
+
+  @override
+  String get entityBlockReference => 'Blokverwijzing';
+
+  @override
+  String get entityViewport => 'Viewport';
+
+  @override
+  String get entityHatch => 'Arcering';
+
+  @override
+  String get commandLine => 'Lijn';
+
+  @override
+  String get commandPolyline => 'Polylijn';
+
+  @override
+  String get commandCircle => 'Cirkel';
+
+  @override
+  String get commandArc => 'Boog';
+
+  @override
+  String get commandRectangle => 'Rechthoek';
+
+  @override
+  String get commandText => 'Tekst';
+
+  @override
+  String get commandPoint => 'Punt';
+
+  @override
+  String get commandDimension => 'Maatvoering';
+
+  @override
+  String get commandHatch => 'Arcering';
+
+  @override
+  String get commandMove => 'Verplaatsen';
+
+  @override
+  String get commandCopy => 'Kopiëren';
+
+  @override
+  String get commandRotate => 'Roteren';
+
+  @override
+  String get commandScale => 'Schalen';
+
+  @override
+  String get commandMirror => 'Spiegelen';
+
+  @override
+  String get commandOffset => 'Verschuiven';
+
+  @override
+  String get commandStretch => 'Rekken';
+
+  @override
+  String get commandTrim => 'Bijsnijden';
+
+  @override
+  String get commandExtend => 'Verlengen';
+
+  @override
+  String get commandFillet => 'Afronden';
+
+  @override
+  String get commandArray => 'Reeks';
+
+  @override
+  String get commandJoin => 'Samenvoegen';
+
+  @override
+  String get commandExplode => 'Exploderen';
+
+  @override
+  String get commandMatchProperties => 'Eigenschappen overnemen';
+
+  @override
+  String get commandErase => 'Wissen';
+
+  @override
+  String get helpLine => 'Lijnsegmenten tekenen';
+
+  @override
+  String get helpPline => 'Een polylijn tekenen';
+
+  @override
+  String get helpCircle => 'Cirkel met middelpunt en straal';
+
+  @override
+  String get helpArc => 'Boog door drie punten';
+
+  @override
+  String get helpRectang => 'Rechthoek met twee hoeken';
+
+  @override
+  String get helpText => 'Tekst op één regel';
+
+  @override
+  String get helpPoint => 'Punt';
+
+  @override
+  String get helpDimlinear => 'Horizontale of verticale maatvoering';
+
+  @override
+  String get helpDimaligned => 'Maatvoering uitgelijnd op twee punten';
+
+  @override
+  String get helpHatch => 'Gesloten polylijnen en cirkels vullen';
+
+  @override
+  String get helpStretch => 'De punten in een kruisend venster rekken';
+
+  @override
+  String get helpMatchprop =>
+      'Eigenschappen van één object naar andere kopiëren';
+
+  @override
+  String get helpJoin => 'Verbonden lijnen, bogen en polylijnen samenvoegen';
+
+  @override
+  String get helpMove => 'Objecten verplaatsen';
+
+  @override
+  String get helpCopy => 'Objecten kopiëren';
+
+  @override
+  String get helpRotate => 'Objecten roteren';
+
+  @override
+  String get helpScale => 'Objecten schalen';
+
+  @override
+  String get helpMirror => 'Objecten spiegelen';
+
+  @override
+  String get helpOffset => 'Lijnen, cirkels, bogen en polylijnen verschuiven';
+
+  @override
+  String get helpTrim => 'Objecten bijsnijden op hun snijpunten';
+
+  @override
+  String get helpExtend => 'Lijnen verlengen tot de dichtstbijzijnde grens';
+
+  @override
+  String get helpFillet => 'De hoek tussen twee lijnen afronden of haaks maken';
+
+  @override
+  String get helpExplode => 'Blokken en polylijnen opsplitsen in hun delen';
+
+  @override
+  String get helpArray => 'Objecten in rijen en kolommen kopiëren';
+
+  @override
+  String get helpArraypolar => 'Objecten rond een middelpunt kopiëren';
+
+  @override
+  String get helpErase => 'Objecten wissen';
+
+  @override
+  String get helpUndo => 'De laatste wijziging ongedaan maken';
+
+  @override
+  String get helpRedo => 'Opnieuw';
+
+  @override
+  String get helpZoom => 'Zoom op alles of venster';
+
+  @override
+  String get helpDist => 'Een afstand meten';
+
+  @override
+  String get promptFirstPoint => 'Geef eerste punt op';
+
+  @override
+  String get promptNextPoint => 'Geef volgend punt op';
+
+  @override
+  String get promptStartPoint => 'Geef beginpunt op';
+
+  @override
+  String get promptCenterPoint => 'Geef middelpunt op';
+
+  @override
+  String get promptRadius => 'Geef straal op (typ een waarde of kies een punt)';
+
+  @override
+  String get promptArcStart => 'Geef beginpunt van boog op';
+
+  @override
+  String get promptArcSecond => 'Geef tweede punt van boog op';
+
+  @override
+  String get promptArcEnd => 'Geef eindpunt van boog op';
+
+  @override
+  String get promptFirstCorner => 'Geef eerste hoek op';
+
+  @override
+  String get promptOtherCorner => 'Geef andere hoek op (of @breedte,hoogte)';
+
+  @override
+  String get promptPoint => 'Geef een punt op';
+
+  @override
+  String get promptTextStart => 'Geef beginpunt van tekst op';
+
+  @override
+  String promptTextHeight(String height) {
+    return 'Geef hoogte op <$height>';
+  }
+
+  @override
+  String get promptTextRotation => 'Geef rotatiehoek van tekst op <0>';
+
+  @override
+  String get promptEnterText => 'Voer tekst in';
+
+  @override
+  String get promptSelectObjects => 'Selecteer objecten';
+
+  @override
+  String get promptBasePoint => 'Geef basispunt op';
+
+  @override
+  String get promptSecondPoint => 'Geef tweede punt op';
+
+  @override
+  String get promptSecondPointOrEnter =>
+      'Geef tweede punt op (Enter om te voltooien)';
+
+  @override
+  String get promptRotationAngle => 'Geef rotatiehoek op';
+
+  @override
+  String get promptScaleFactor => 'Geef schaalfactor op';
+
+  @override
+  String get promptMirrorFirst => 'Geef eerste punt van spiegellijn op';
+
+  @override
+  String get promptMirrorSecond => 'Geef tweede punt van spiegellijn op';
+
+  @override
+  String get promptEraseSource => 'Bronobjecten wissen? <Nee>';
+
+  @override
+  String get promptOffsetDistance => 'Geef verschuivingsafstand op';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return 'Geef verschuivingsafstand op <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect =>
+      'Selecteer object om te verschuiven (Enter om te voltooien)';
+
+  @override
+  String get promptOffsetSide => 'Geef punt op aan de kant van de verschuiving';
+
+  @override
+  String get promptTrimSelect =>
+      'Selecteer object om bij te snijden (Enter om te voltooien)';
+
+  @override
+  String get promptExtendSelect =>
+      'Selecteer object om te verlengen (Enter om te voltooien)';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return 'Geef afrondingsstraal op <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return 'Selecteer eerste lijn (straal $radius)';
+  }
+
+  @override
+  String get promptFilletSecond => 'Selecteer tweede lijn';
+
+  @override
+  String get promptArrayRows => 'Voer aantal rijen in <1>';
+
+  @override
+  String get promptArrayColumns => 'Voer aantal kolommen in <4>';
+
+  @override
+  String get promptArrayRowGap => 'Geef de afstand tussen rijen op';
+
+  @override
+  String get promptArrayColumnGap => 'Geef de afstand tussen kolommen op';
+
+  @override
+  String get promptPolarCenter => 'Geef middelpunt van reeks op';
+
+  @override
+  String get promptPolarCount => 'Voer aantal items in <6>';
+
+  @override
+  String get promptPolarAngle => 'Geef de te vullen hoek op <360>';
+
+  @override
+  String get promptDimFirst => 'Geef oorsprong van eerste maathulplijn op';
+
+  @override
+  String get promptDimSecond => 'Geef oorsprong van tweede maathulplijn op';
+
+  @override
+  String get promptDimLocation => 'Geef positie van maatlijn op';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return 'Selecteer gesloten grenzen, Enter om te arceren ($pattern)';
+  }
+
+  @override
+  String get promptStretchFirst => 'Geef eerste hoek van kruisend venster op';
+
+  @override
+  String get promptStretchOpposite => 'Geef tegenoverliggende hoek op';
+
+  @override
+  String get promptMatchSource => 'Selecteer bronobject';
+
+  @override
+  String get promptMatchDestination =>
+      'Selecteer doelobject(en) (Enter om te voltooien)';
+
+  @override
+  String get keywordClose => 'Sluiten';
+
+  @override
+  String get keywordUndo => 'Ongedaan';
+
+  @override
+  String get keywordYes => 'Ja';
+
+  @override
+  String get keywordNo => 'Nee';
+
+  @override
+  String get keywordRadius => 'Straal';
+
+  @override
+  String get keywordSolid => 'Massief';
+
+  @override
+  String get keywordLines => 'Lijnen';
+
+  @override
+  String get keywordCross => 'Kruis';
+
+  @override
+  String get noteNoBoundary => 'Geen grens in die richting.';
+
+  @override
+  String get noteNoCuttingEdge => 'Object kruist geen snijrand.';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET werkt op lijnen.';
+
+  @override
+  String get noteFilletFailed =>
+      'Lijnen zijn evenwijdig of te kort voor die straal.';
+
+  @override
+  String get noteNothingExplodes =>
+      'Niets in de selectie kan worden geëxplodeerd.';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString objecten konden niet worden geëxplodeerd.',
+      one: '1 object kon niet worden geëxplodeerd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed =>
+      'Selecteer gesloten polylijnen of cirkels om te arceren.';
+
+  @override
+  String get noteNothingJoins => 'Niets in de selectie sluit eind op eind aan.';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString objecten samengevoegd tot een polylijn.',
+      one: '1 object samengevoegd tot een polylijn.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return 'Opdracht: $name';
+  }
+
+  @override
+  String get historyCancel => '*Annuleren*';
+
+  @override
+  String historyUndid(String label) {
+    return '$label ongedaan gemaakt';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return 'Onbekende opdracht \"$name\".';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return 'Ongeldige invoer \"$input\".';
+  }
+
+  @override
+  String get undoEdit => 'Bewerken';
+
+  @override
+  String get undoAdd => 'Toevoegen';
+
+  @override
+  String get undoProperties => 'Eigenschappen';
+
+  @override
+  String get undoGripEdit => 'Gripbewerking';
+}

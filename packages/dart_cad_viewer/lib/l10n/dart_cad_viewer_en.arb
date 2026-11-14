@@ -1,0 +1,851 @@
+{
+  "@@locale": "en",
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Button: dismisses a dialog without changes."
+  },
+  "create": "Create",
+  "@create": {
+    "description": "Button: confirms creating a new layer."
+  },
+  "clear": "Clear",
+  "@clear": {
+    "description": "Tooltip: clears the layer filter field."
+  },
+  "layersTitle": "Layers",
+  "@layersTitle": {
+    "description": "Heading of the layer list panel."
+  },
+  "layersVisibleCount": "{visible}/{total}",
+  "@layersVisibleCount": {
+    "description": "Shown after the layer list heading: visible layers out of all listed layers.",
+    "placeholders": {
+      "visible": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "newLayer": "New layer",
+  "@newLayer": {
+    "description": "Tooltip and dialog title for adding a layer; also the Undo label for it."
+  },
+  "layersShowAll": "All",
+  "@layersShowAll": {
+    "description": "Button: makes every layer visible."
+  },
+  "layersShowNone": "None",
+  "@layersShowNone": {
+    "description": "Button: hides every layer."
+  },
+  "layersFilterHint": "Filter layers",
+  "@layersFilterHint": {
+    "description": "Hint text of the layer name filter field."
+  },
+  "noLayers": "No layers",
+  "@noLayers": {
+    "description": "Shown when the drawing has no layers."
+  },
+  "noLayersMatch": "No layers match",
+  "@noLayersMatch": {
+    "description": "Shown when no layer name matches the filter."
+  },
+  "layerNameLabel": "Name",
+  "@layerNameLabel": {
+    "description": "Label of the new layer name field."
+  },
+  "layerNameEmpty": "Enter a name",
+  "@layerNameEmpty": {
+    "description": "Error: the new layer name is empty."
+  },
+  "layerNameTaken": "A layer with that name exists",
+  "@layerNameTaken": {
+    "description": "Error: the new layer name is already used."
+  },
+  "currentLayerTooltip": "Current layer: new objects go here",
+  "@currentLayerTooltip": {
+    "description": "Tooltip on the current-layer marker."
+  },
+  "lockedLayerTooltip": "Locked: can't be selected",
+  "@lockedLayerTooltip": {
+    "description": "Tooltip on the locked-layer marker."
+  },
+  "showOnlyThisLayer": "Show only this layer",
+  "@showOnlyThisLayer": {
+    "description": "Tooltip and menu item: hides every other layer (solo)."
+  },
+  "makeLayerCurrent": "Make current",
+  "@makeLayerCurrent": {
+    "description": "Layer menu item: new objects go on this layer."
+  },
+  "lockLayer": "Lock",
+  "@lockLayer": {
+    "description": "Layer menu item: lock the layer."
+  },
+  "unlockLayer": "Unlock",
+  "@unlockLayer": {
+    "description": "Layer menu item: unlock the layer."
+  },
+  "layerColor": "Color",
+  "@layerColor": {
+    "description": "Layer menu submenu: choose the layer color."
+  },
+  "layerOptions": "Layer options",
+  "@layerOptions": {
+    "description": "Tooltip of the layer row menu button."
+  },
+  "undoLayerColor": "Layer color",
+  "@undoLayerColor": {
+    "description": "Undo label: a layer color change."
+  },
+  "undoLockLayer": "Lock layer",
+  "@undoLockLayer": {
+    "description": "Undo label: a layer was locked."
+  },
+  "undoUnlockLayer": "Unlock layer",
+  "@undoUnlockLayer": {
+    "description": "Undo label: a layer was unlocked."
+  },
+  "colorByLayer": "ByLayer",
+  "@colorByLayer": {
+    "description": "AutoCAD color/linetype/lineweight value: follow the layer. Use the localized AutoCAD term."
+  },
+  "colorByBlock": "ByBlock",
+  "@colorByBlock": {
+    "description": "AutoCAD color/linetype/lineweight value: follow the block. Use the localized AutoCAD term."
+  },
+  "colorRed": "Red",
+  "@colorRed": {
+    "description": "AutoCAD index color 1."
+  },
+  "colorYellow": "Yellow",
+  "@colorYellow": {
+    "description": "AutoCAD index color 2."
+  },
+  "colorGreen": "Green",
+  "@colorGreen": {
+    "description": "AutoCAD index color 3."
+  },
+  "colorCyan": "Cyan",
+  "@colorCyan": {
+    "description": "AutoCAD index color 4."
+  },
+  "colorBlue": "Blue",
+  "@colorBlue": {
+    "description": "AutoCAD index color 5."
+  },
+  "colorMagenta": "Magenta",
+  "@colorMagenta": {
+    "description": "AutoCAD index color 6."
+  },
+  "colorWhite": "White",
+  "@colorWhite": {
+    "description": "AutoCAD index color 7."
+  },
+  "colorGray": "Gray",
+  "@colorGray": {
+    "description": "AutoCAD index color 8."
+  },
+  "colorLightGray": "Light gray",
+  "@colorLightGray": {
+    "description": "AutoCAD index color 9."
+  },
+  "linetypeContinuous": "Continuous",
+  "@linetypeContinuous": {
+    "description": "The solid linetype (AutoCAD CONTINUOUS)."
+  },
+  "lineweightDefault": "Default",
+  "@lineweightDefault": {
+    "description": "Lineweight value: the default lineweight."
+  },
+  "modelSpace": "Model",
+  "@modelSpace": {
+    "description": "Name of model space (AutoCAD Model tab)."
+  },
+  "formatUnknown": "Unknown",
+  "@formatUnknown": {
+    "description": "Drawing format when it is not known."
+  },
+  "osnapEndpoint": "Endpoint",
+  "@osnapEndpoint": {
+    "description": "Object snap marker label (AutoCAD Endpoint)."
+  },
+  "osnapMidpoint": "Midpoint",
+  "@osnapMidpoint": {
+    "description": "Object snap marker label (AutoCAD Midpoint)."
+  },
+  "osnapCenter": "Center",
+  "@osnapCenter": {
+    "description": "Object snap marker label (AutoCAD Center)."
+  },
+  "osnapQuadrant": "Quadrant",
+  "@osnapQuadrant": {
+    "description": "Object snap marker label (AutoCAD Quadrant)."
+  },
+  "osnapNode": "Node",
+  "@osnapNode": {
+    "description": "Object snap marker label (AutoCAD Node)."
+  },
+  "osnapInsertion": "Insertion",
+  "@osnapInsertion": {
+    "description": "Object snap marker label (AutoCAD Insertion)."
+  },
+  "osnapIntersection": "Intersection",
+  "@osnapIntersection": {
+    "description": "Object snap marker label (AutoCAD Intersection)."
+  },
+  "osnapPerpendicular": "Perpendicular",
+  "@osnapPerpendicular": {
+    "description": "Object snap marker label (AutoCAD Perpendicular)."
+  },
+  "osnapNearest": "Nearest",
+  "@osnapNearest": {
+    "description": "Object snap marker label (AutoCAD Nearest)."
+  },
+  "polarReadout": "Polar {angle}°",
+  "@polarReadout": {
+    "description": "Polar tracking label by the cursor; angle is a formatted number of degrees.",
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "entityLine": "Line",
+  "@entityLine": {
+    "description": "Object type name (Properties palette)."
+  },
+  "entityPoint": "Point",
+  "@entityPoint": {
+    "description": "Object type name."
+  },
+  "entityCircle": "Circle",
+  "@entityCircle": {
+    "description": "Object type name."
+  },
+  "entityArc": "Arc",
+  "@entityArc": {
+    "description": "Object type name."
+  },
+  "entityEllipse": "Ellipse",
+  "@entityEllipse": {
+    "description": "Object type name."
+  },
+  "entityPolyline": "Polyline",
+  "@entityPolyline": {
+    "description": "Object type name."
+  },
+  "entity3dPolyline": "3D Polyline",
+  "@entity3dPolyline": {
+    "description": "Object type name."
+  },
+  "entitySolid": "Solid",
+  "@entitySolid": {
+    "description": "Object type name (a filled 2D solid)."
+  },
+  "entity3dFace": "3D Face",
+  "@entity3dFace": {
+    "description": "Object type name."
+  },
+  "entitySpline": "Spline",
+  "@entitySpline": {
+    "description": "Object type name."
+  },
+  "entityText": "Text",
+  "@entityText": {
+    "description": "Object type name (single-line text)."
+  },
+  "entityMText": "MText",
+  "@entityMText": {
+    "description": "Object type name (multiline text, AutoCAD MTEXT)."
+  },
+  "entityDimension": "Dimension",
+  "@entityDimension": {
+    "description": "Object type name."
+  },
+  "entityBlockReference": "Block Reference",
+  "@entityBlockReference": {
+    "description": "Object type name (a block insert)."
+  },
+  "entityViewport": "Viewport",
+  "@entityViewport": {
+    "description": "Object type name."
+  },
+  "entityHatch": "Hatch",
+  "@entityHatch": {
+    "description": "Object type name."
+  },
+  "commandLine": "Line",
+  "@commandLine": {
+    "description": "Draw command display name (tool palette, Undo label)."
+  },
+  "commandPolyline": "Polyline",
+  "@commandPolyline": {
+    "description": "Draw command display name."
+  },
+  "commandCircle": "Circle",
+  "@commandCircle": {
+    "description": "Draw command display name."
+  },
+  "commandArc": "Arc",
+  "@commandArc": {
+    "description": "Draw command display name."
+  },
+  "commandRectangle": "Rectangle",
+  "@commandRectangle": {
+    "description": "Draw command display name."
+  },
+  "commandText": "Text",
+  "@commandText": {
+    "description": "Draw command display name; also the placeholder text previewed at the cursor."
+  },
+  "commandPoint": "Point",
+  "@commandPoint": {
+    "description": "Draw command display name."
+  },
+  "commandDimension": "Dimension",
+  "@commandDimension": {
+    "description": "Draw command display name."
+  },
+  "commandHatch": "Hatch",
+  "@commandHatch": {
+    "description": "Draw command display name."
+  },
+  "commandMove": "Move",
+  "@commandMove": {
+    "description": "Modify command display name."
+  },
+  "commandCopy": "Copy",
+  "@commandCopy": {
+    "description": "Modify command display name."
+  },
+  "commandRotate": "Rotate",
+  "@commandRotate": {
+    "description": "Modify command display name."
+  },
+  "commandScale": "Scale",
+  "@commandScale": {
+    "description": "Modify command display name."
+  },
+  "commandMirror": "Mirror",
+  "@commandMirror": {
+    "description": "Modify command display name."
+  },
+  "commandOffset": "Offset",
+  "@commandOffset": {
+    "description": "Modify command display name."
+  },
+  "commandStretch": "Stretch",
+  "@commandStretch": {
+    "description": "Modify command display name."
+  },
+  "commandTrim": "Trim",
+  "@commandTrim": {
+    "description": "Modify command display name."
+  },
+  "commandExtend": "Extend",
+  "@commandExtend": {
+    "description": "Modify command display name."
+  },
+  "commandFillet": "Fillet",
+  "@commandFillet": {
+    "description": "Modify command display name."
+  },
+  "commandArray": "Array",
+  "@commandArray": {
+    "description": "Modify command display name."
+  },
+  "commandJoin": "Join",
+  "@commandJoin": {
+    "description": "Modify command display name."
+  },
+  "commandExplode": "Explode",
+  "@commandExplode": {
+    "description": "Modify command display name."
+  },
+  "commandMatchProperties": "Match properties",
+  "@commandMatchProperties": {
+    "description": "Modify command display name (AutoCAD MATCHPROP)."
+  },
+  "commandErase": "Erase",
+  "@commandErase": {
+    "description": "Modify command display name."
+  },
+  "helpLine": "Draw line segments",
+  "@helpLine": {
+    "description": "Command line completion help for LINE."
+  },
+  "helpPline": "Draw a polyline",
+  "@helpPline": {
+    "description": "Help for PLINE."
+  },
+  "helpCircle": "Circle by center and radius",
+  "@helpCircle": {
+    "description": "Help for CIRCLE."
+  },
+  "helpArc": "Arc through three points",
+  "@helpArc": {
+    "description": "Help for ARC."
+  },
+  "helpRectang": "Rectangle by two corners",
+  "@helpRectang": {
+    "description": "Help for RECTANG."
+  },
+  "helpText": "Single-line text",
+  "@helpText": {
+    "description": "Help for TEXT."
+  },
+  "helpPoint": "Point",
+  "@helpPoint": {
+    "description": "Help for POINT."
+  },
+  "helpDimlinear": "Horizontal or vertical dimension",
+  "@helpDimlinear": {
+    "description": "Help for DIMLINEAR."
+  },
+  "helpDimaligned": "Dimension aligned to two points",
+  "@helpDimaligned": {
+    "description": "Help for DIMALIGNED."
+  },
+  "helpHatch": "Fill closed polylines and circles",
+  "@helpHatch": {
+    "description": "Help for HATCH."
+  },
+  "helpStretch": "Stretch the points inside a crossing window",
+  "@helpStretch": {
+    "description": "Help for STRETCH."
+  },
+  "helpMatchprop": "Copy properties from one object to others",
+  "@helpMatchprop": {
+    "description": "Help for MATCHPROP."
+  },
+  "helpJoin": "Join connected lines, arcs and polylines",
+  "@helpJoin": {
+    "description": "Help for JOIN."
+  },
+  "helpMove": "Move objects",
+  "@helpMove": {
+    "description": "Help for MOVE."
+  },
+  "helpCopy": "Copy objects",
+  "@helpCopy": {
+    "description": "Help for COPY."
+  },
+  "helpRotate": "Rotate objects",
+  "@helpRotate": {
+    "description": "Help for ROTATE."
+  },
+  "helpScale": "Scale objects",
+  "@helpScale": {
+    "description": "Help for SCALE."
+  },
+  "helpMirror": "Mirror objects",
+  "@helpMirror": {
+    "description": "Help for MIRROR."
+  },
+  "helpOffset": "Offset lines, circles, arcs and polylines",
+  "@helpOffset": {
+    "description": "Help for OFFSET."
+  },
+  "helpTrim": "Trim objects at their intersections",
+  "@helpTrim": {
+    "description": "Help for TRIM."
+  },
+  "helpExtend": "Extend lines to the nearest boundary",
+  "@helpExtend": {
+    "description": "Help for EXTEND."
+  },
+  "helpFillet": "Round or square the corner between two lines",
+  "@helpFillet": {
+    "description": "Help for FILLET."
+  },
+  "helpExplode": "Break blocks and polylines into their parts",
+  "@helpExplode": {
+    "description": "Help for EXPLODE."
+  },
+  "helpArray": "Copy objects in rows and columns",
+  "@helpArray": {
+    "description": "Help for ARRAY."
+  },
+  "helpArraypolar": "Copy objects around a center",
+  "@helpArraypolar": {
+    "description": "Help for ARRAYPOLAR."
+  },
+  "helpErase": "Erase objects",
+  "@helpErase": {
+    "description": "Help for ERASE."
+  },
+  "helpUndo": "Undo the last change",
+  "@helpUndo": {
+    "description": "Help for UNDO."
+  },
+  "helpRedo": "Redo",
+  "@helpRedo": {
+    "description": "Help for REDO."
+  },
+  "helpZoom": "Zoom extents or window",
+  "@helpZoom": {
+    "description": "Help for ZOOM."
+  },
+  "helpDist": "Measure a distance",
+  "@helpDist": {
+    "description": "Help for DIST."
+  },
+  "promptFirstPoint": "Specify first point",
+  "@promptFirstPoint": {
+    "description": "Command prompt (LINE)."
+  },
+  "promptNextPoint": "Specify next point",
+  "@promptNextPoint": {
+    "description": "Command prompt (LINE, PLINE)."
+  },
+  "promptStartPoint": "Specify start point",
+  "@promptStartPoint": {
+    "description": "Command prompt (PLINE)."
+  },
+  "promptCenterPoint": "Specify center point",
+  "@promptCenterPoint": {
+    "description": "Command prompt (CIRCLE)."
+  },
+  "promptRadius": "Specify radius (type a value or pick a point)",
+  "@promptRadius": {
+    "description": "Command prompt (CIRCLE)."
+  },
+  "promptArcStart": "Specify start point of arc",
+  "@promptArcStart": {
+    "description": "Command prompt (ARC)."
+  },
+  "promptArcSecond": "Specify second point of arc",
+  "@promptArcSecond": {
+    "description": "Command prompt (ARC)."
+  },
+  "promptArcEnd": "Specify end point of arc",
+  "@promptArcEnd": {
+    "description": "Command prompt (ARC)."
+  },
+  "promptFirstCorner": "Specify first corner",
+  "@promptFirstCorner": {
+    "description": "Command prompt (RECTANG)."
+  },
+  "promptOtherCorner": "Specify other corner (or @width,height)",
+  "@promptOtherCorner": {
+    "description": "Command prompt (RECTANG). Keep \"@\" and the comma: it is typed coordinate syntax."
+  },
+  "promptPoint": "Specify a point",
+  "@promptPoint": {
+    "description": "Command prompt (POINT)."
+  },
+  "promptTextStart": "Specify start point of text",
+  "@promptTextStart": {
+    "description": "Command prompt (TEXT)."
+  },
+  "promptTextHeight": "Specify height <{height}>",
+  "@promptTextHeight": {
+    "description": "Command prompt (TEXT); the default in angle brackets is accepted with Enter.",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "promptTextRotation": "Specify rotation angle of text <0>",
+  "@promptTextRotation": {
+    "description": "Command prompt (TEXT)."
+  },
+  "promptEnterText": "Enter text",
+  "@promptEnterText": {
+    "description": "Command prompt (TEXT): type the text."
+  },
+  "promptSelectObjects": "Select objects",
+  "@promptSelectObjects": {
+    "description": "Command prompt (modify commands)."
+  },
+  "promptBasePoint": "Specify base point",
+  "@promptBasePoint": {
+    "description": "Command prompt (MOVE, COPY, ROTATE, SCALE, STRETCH)."
+  },
+  "promptSecondPoint": "Specify second point",
+  "@promptSecondPoint": {
+    "description": "Command prompt (MOVE, STRETCH)."
+  },
+  "promptSecondPointOrEnter": "Specify second point (Enter to finish)",
+  "@promptSecondPointOrEnter": {
+    "description": "Command prompt (COPY): Enter is the key."
+  },
+  "promptRotationAngle": "Specify rotation angle",
+  "@promptRotationAngle": {
+    "description": "Command prompt (ROTATE)."
+  },
+  "promptScaleFactor": "Specify scale factor",
+  "@promptScaleFactor": {
+    "description": "Command prompt (SCALE)."
+  },
+  "promptMirrorFirst": "Specify first point of mirror line",
+  "@promptMirrorFirst": {
+    "description": "Command prompt (MIRROR)."
+  },
+  "promptMirrorSecond": "Specify second point of mirror line",
+  "@promptMirrorSecond": {
+    "description": "Command prompt (MIRROR)."
+  },
+  "promptEraseSource": "Erase source objects? <No>",
+  "@promptEraseSource": {
+    "description": "Command prompt (MIRROR); the default in angle brackets is the \"No\" keyword."
+  },
+  "promptOffsetDistance": "Specify offset distance",
+  "@promptOffsetDistance": {
+    "description": "Command prompt (OFFSET)."
+  },
+  "promptOffsetDistanceDefault": "Specify offset distance <{distance}>",
+  "@promptOffsetDistanceDefault": {
+    "description": "Command prompt (OFFSET) with the last distance as the default.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "promptOffsetSelect": "Select object to offset (Enter to finish)",
+  "@promptOffsetSelect": {
+    "description": "Command prompt (OFFSET)."
+  },
+  "promptOffsetSide": "Specify point on side to offset",
+  "@promptOffsetSide": {
+    "description": "Command prompt (OFFSET)."
+  },
+  "promptTrimSelect": "Select object to trim (Enter to finish)",
+  "@promptTrimSelect": {
+    "description": "Command prompt (TRIM)."
+  },
+  "promptExtendSelect": "Select object to extend (Enter to finish)",
+  "@promptExtendSelect": {
+    "description": "Command prompt (EXTEND)."
+  },
+  "promptFilletRadius": "Specify fillet radius <{radius}>",
+  "@promptFilletRadius": {
+    "description": "Command prompt (FILLET).",
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "promptFilletFirst": "Select first line (radius {radius})",
+  "@promptFilletFirst": {
+    "description": "Command prompt (FILLET).",
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "promptFilletSecond": "Select second line",
+  "@promptFilletSecond": {
+    "description": "Command prompt (FILLET)."
+  },
+  "promptArrayRows": "Enter number of rows <1>",
+  "@promptArrayRows": {
+    "description": "Command prompt (ARRAY)."
+  },
+  "promptArrayColumns": "Enter number of columns <4>",
+  "@promptArrayColumns": {
+    "description": "Command prompt (ARRAY)."
+  },
+  "promptArrayRowGap": "Specify the distance between rows",
+  "@promptArrayRowGap": {
+    "description": "Command prompt (ARRAY)."
+  },
+  "promptArrayColumnGap": "Specify the distance between columns",
+  "@promptArrayColumnGap": {
+    "description": "Command prompt (ARRAY)."
+  },
+  "promptPolarCenter": "Specify center point of array",
+  "@promptPolarCenter": {
+    "description": "Command prompt (ARRAYPOLAR)."
+  },
+  "promptPolarCount": "Enter number of items <6>",
+  "@promptPolarCount": {
+    "description": "Command prompt (ARRAYPOLAR)."
+  },
+  "promptPolarAngle": "Specify the angle to fill <360>",
+  "@promptPolarAngle": {
+    "description": "Command prompt (ARRAYPOLAR)."
+  },
+  "promptDimFirst": "Specify first extension line origin",
+  "@promptDimFirst": {
+    "description": "Command prompt (DIMLINEAR)."
+  },
+  "promptDimSecond": "Specify second extension line origin",
+  "@promptDimSecond": {
+    "description": "Command prompt (DIMLINEAR)."
+  },
+  "promptDimLocation": "Specify dimension line location",
+  "@promptDimLocation": {
+    "description": "Command prompt (DIMLINEAR)."
+  },
+  "promptHatchSelect": "Select closed boundaries, Enter to hatch ({pattern})",
+  "@promptHatchSelect": {
+    "description": "Command prompt (HATCH); pattern is the current pattern name (Solid, Lines or Cross).",
+    "placeholders": {
+      "pattern": {
+        "type": "String"
+      }
+    }
+  },
+  "promptStretchFirst": "Specify first corner of crossing window",
+  "@promptStretchFirst": {
+    "description": "Command prompt (STRETCH)."
+  },
+  "promptStretchOpposite": "Specify opposite corner",
+  "@promptStretchOpposite": {
+    "description": "Command prompt (STRETCH)."
+  },
+  "promptMatchSource": "Select source object",
+  "@promptMatchSource": {
+    "description": "Command prompt (MATCHPROP)."
+  },
+  "promptMatchDestination": "Select destination object(s) (Enter to finish)",
+  "@promptMatchDestination": {
+    "description": "Command prompt (MATCHPROP)."
+  },
+  "keywordClose": "Close",
+  "@keywordClose": {
+    "description": "Command option label (LINE, PLINE). The English first letter C still selects it."
+  },
+  "keywordUndo": "Undo",
+  "@keywordUndo": {
+    "description": "Command option label (LINE, PLINE). The English letter U still selects it."
+  },
+  "keywordYes": "Yes",
+  "@keywordYes": {
+    "description": "Command option label (MIRROR)."
+  },
+  "keywordNo": "No",
+  "@keywordNo": {
+    "description": "Command option label (MIRROR)."
+  },
+  "keywordRadius": "Radius",
+  "@keywordRadius": {
+    "description": "Command option label (FILLET)."
+  },
+  "keywordSolid": "Solid",
+  "@keywordSolid": {
+    "description": "Hatch pattern option (HATCH)."
+  },
+  "keywordLines": "Lines",
+  "@keywordLines": {
+    "description": "Hatch pattern option (HATCH)."
+  },
+  "keywordCross": "Cross",
+  "@keywordCross": {
+    "description": "Hatch pattern option (HATCH): cross-hatching."
+  },
+  "noteNoBoundary": "No boundary in that direction.",
+  "@noteNoBoundary": {
+    "description": "Command line message (EXTEND)."
+  },
+  "noteNoCuttingEdge": "Object does not cross a cutting edge.",
+  "@noteNoCuttingEdge": {
+    "description": "Command line message (TRIM)."
+  },
+  "noteFilletLinesOnly": "FILLET works on lines.",
+  "@noteFilletLinesOnly": {
+    "description": "Command line message; FILLET is the command name and stays English."
+  },
+  "noteFilletFailed": "Lines are parallel or too short for that radius.",
+  "@noteFilletFailed": {
+    "description": "Command line message (FILLET)."
+  },
+  "noteNothingExplodes": "Nothing in the selection explodes.",
+  "@noteNothingExplodes": {
+    "description": "Command line message (EXPLODE)."
+  },
+  "noteNotExploded": "{count, plural, =1{1 object could not be exploded.} other{{count} objects could not be exploded.}}",
+  "@noteNotExploded": {
+    "description": "Command line message (EXPLODE).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteHatchNeedsClosed": "Select closed polylines or circles to hatch.",
+  "@noteHatchNeedsClosed": {
+    "description": "Command line message (HATCH)."
+  },
+  "noteNothingJoins": "Nothing in the selection connects end to end.",
+  "@noteNothingJoins": {
+    "description": "Command line message (JOIN)."
+  },
+  "noteJoined": "{count, plural, =1{1 object joined into a polyline.} other{{count} objects joined into a polyline.}}",
+  "@noteJoined": {
+    "description": "Command line message (JOIN).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "historyCommand": "Command: {name}",
+  "@historyCommand": {
+    "description": "Command line history line when a command starts; name is the English command name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyCancel": "*Cancel*",
+  "@historyCancel": {
+    "description": "Command line history line when a command is canceled (AutoCAD *Cancel*)."
+  },
+  "historyUndid": "Undid {label}",
+  "@historyUndid": {
+    "description": "Command line history after UNDO; label names the change.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "historyUnknownCommand": "Unknown command \"{name}\".",
+  "@historyUnknownCommand": {
+    "description": "Command line history for an unknown command name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyInvalidInput": "Invalid input \"{input}\".",
+  "@historyInvalidInput": {
+    "description": "Command line history for input the command could not use.",
+    "placeholders": {
+      "input": {
+        "type": "String"
+      }
+    }
+  },
+  "undoEdit": "Edit",
+  "@undoEdit": {
+    "description": "Undo label: a generic edit."
+  },
+  "undoAdd": "Add",
+  "@undoAdd": {
+    "description": "Undo label: objects added."
+  },
+  "undoProperties": "Properties",
+  "@undoProperties": {
+    "description": "Undo label: properties changed."
+  },
+  "undoGripEdit": "Grip edit",
+  "@undoGripEdit": {
+    "description": "Undo label: a grip was dragged."
+  }
+}

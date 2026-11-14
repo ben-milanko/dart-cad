@@ -1,0 +1,657 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Vietnamese (`vi`).
+class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsVi([String locale = 'vi']) : super(locale);
+
+  @override
+  String get cancel => 'Hủy';
+
+  @override
+  String get create => 'Tạo';
+
+  @override
+  String get clear => 'Xóa';
+
+  @override
+  String get layersTitle => 'Lớp';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => 'Lớp mới';
+
+  @override
+  String get layersShowAll => 'Tất cả';
+
+  @override
+  String get layersShowNone => 'Không';
+
+  @override
+  String get layersFilterHint => 'Lọc lớp';
+
+  @override
+  String get noLayers => 'Không có lớp';
+
+  @override
+  String get noLayersMatch => 'Không có lớp nào khớp';
+
+  @override
+  String get layerNameLabel => 'Tên';
+
+  @override
+  String get layerNameEmpty => 'Nhập tên';
+
+  @override
+  String get layerNameTaken => 'Đã có lớp mang tên này';
+
+  @override
+  String get currentLayerTooltip =>
+      'Lớp hiện hành: đối tượng mới được đặt ở đây';
+
+  @override
+  String get lockedLayerTooltip => 'Đã khóa: không thể chọn';
+
+  @override
+  String get showOnlyThisLayer => 'Chỉ hiện lớp này';
+
+  @override
+  String get makeLayerCurrent => 'Đặt làm hiện hành';
+
+  @override
+  String get lockLayer => 'Khóa';
+
+  @override
+  String get unlockLayer => 'Mở khóa';
+
+  @override
+  String get layerColor => 'Màu';
+
+  @override
+  String get layerOptions => 'Tùy chọn lớp';
+
+  @override
+  String get undoLayerColor => 'Màu lớp';
+
+  @override
+  String get undoLockLayer => 'Khóa lớp';
+
+  @override
+  String get undoUnlockLayer => 'Mở khóa lớp';
+
+  @override
+  String get colorByLayer => 'ByLayer';
+
+  @override
+  String get colorByBlock => 'ByBlock';
+
+  @override
+  String get colorRed => 'Đỏ';
+
+  @override
+  String get colorYellow => 'Vàng';
+
+  @override
+  String get colorGreen => 'Xanh lá';
+
+  @override
+  String get colorCyan => 'Lục lam';
+
+  @override
+  String get colorBlue => 'Xanh dương';
+
+  @override
+  String get colorMagenta => 'Đỏ tươi';
+
+  @override
+  String get colorWhite => 'Trắng';
+
+  @override
+  String get colorGray => 'Xám';
+
+  @override
+  String get colorLightGray => 'Xám nhạt';
+
+  @override
+  String get linetypeContinuous => 'Liền';
+
+  @override
+  String get lineweightDefault => 'Mặc định';
+
+  @override
+  String get modelSpace => 'Model';
+
+  @override
+  String get formatUnknown => 'Không rõ';
+
+  @override
+  String get osnapEndpoint => 'Điểm cuối';
+
+  @override
+  String get osnapMidpoint => 'Trung điểm';
+
+  @override
+  String get osnapCenter => 'Tâm';
+
+  @override
+  String get osnapQuadrant => 'Góc phần tư';
+
+  @override
+  String get osnapNode => 'Nút';
+
+  @override
+  String get osnapInsertion => 'Điểm chèn';
+
+  @override
+  String get osnapIntersection => 'Giao điểm';
+
+  @override
+  String get osnapPerpendicular => 'Vuông góc';
+
+  @override
+  String get osnapNearest => 'Gần nhất';
+
+  @override
+  String polarReadout(String angle) {
+    return 'Cực $angle°';
+  }
+
+  @override
+  String get entityLine => 'Đường thẳng';
+
+  @override
+  String get entityPoint => 'Điểm';
+
+  @override
+  String get entityCircle => 'Đường tròn';
+
+  @override
+  String get entityArc => 'Cung tròn';
+
+  @override
+  String get entityEllipse => 'Elip';
+
+  @override
+  String get entityPolyline => 'Đa tuyến';
+
+  @override
+  String get entity3dPolyline => 'Đa tuyến 3D';
+
+  @override
+  String get entitySolid => 'Solid';
+
+  @override
+  String get entity3dFace => 'Mặt 3D';
+
+  @override
+  String get entitySpline => 'Spline';
+
+  @override
+  String get entityText => 'Văn bản';
+
+  @override
+  String get entityMText => 'MText';
+
+  @override
+  String get entityDimension => 'Kích thước';
+
+  @override
+  String get entityBlockReference => 'Tham chiếu khối';
+
+  @override
+  String get entityViewport => 'Khung nhìn';
+
+  @override
+  String get entityHatch => 'Mặt cắt';
+
+  @override
+  String get commandLine => 'Đường thẳng';
+
+  @override
+  String get commandPolyline => 'Đa tuyến';
+
+  @override
+  String get commandCircle => 'Đường tròn';
+
+  @override
+  String get commandArc => 'Cung tròn';
+
+  @override
+  String get commandRectangle => 'Hình chữ nhật';
+
+  @override
+  String get commandText => 'Văn bản';
+
+  @override
+  String get commandPoint => 'Điểm';
+
+  @override
+  String get commandDimension => 'Kích thước';
+
+  @override
+  String get commandHatch => 'Tô mặt cắt';
+
+  @override
+  String get commandMove => 'Di chuyển';
+
+  @override
+  String get commandCopy => 'Sao chép';
+
+  @override
+  String get commandRotate => 'Xoay';
+
+  @override
+  String get commandScale => 'Tỷ lệ';
+
+  @override
+  String get commandMirror => 'Đối xứng';
+
+  @override
+  String get commandOffset => 'Offset';
+
+  @override
+  String get commandStretch => 'Kéo giãn';
+
+  @override
+  String get commandTrim => 'Cắt';
+
+  @override
+  String get commandExtend => 'Kéo dài';
+
+  @override
+  String get commandFillet => 'Bo góc';
+
+  @override
+  String get commandArray => 'Mảng';
+
+  @override
+  String get commandJoin => 'Nối';
+
+  @override
+  String get commandExplode => 'Phá khối';
+
+  @override
+  String get commandMatchProperties => 'Sao chép thuộc tính';
+
+  @override
+  String get commandErase => 'Xóa';
+
+  @override
+  String get helpLine => 'Vẽ các đoạn thẳng';
+
+  @override
+  String get helpPline => 'Vẽ đa tuyến';
+
+  @override
+  String get helpCircle => 'Đường tròn theo tâm và bán kính';
+
+  @override
+  String get helpArc => 'Cung qua ba điểm';
+
+  @override
+  String get helpRectang => 'Hình chữ nhật theo hai góc';
+
+  @override
+  String get helpText => 'Văn bản một dòng';
+
+  @override
+  String get helpPoint => 'Điểm';
+
+  @override
+  String get helpDimlinear => 'Kích thước ngang hoặc đứng';
+
+  @override
+  String get helpDimaligned => 'Kích thước thẳng hàng theo hai điểm';
+
+  @override
+  String get helpHatch => 'Tô đa tuyến kín và đường tròn';
+
+  @override
+  String get helpStretch => 'Kéo giãn các điểm trong cửa sổ cắt';
+
+  @override
+  String get helpMatchprop =>
+      'Sao chép thuộc tính từ một đối tượng sang đối tượng khác';
+
+  @override
+  String get helpJoin => 'Nối các đường thẳng, cung và đa tuyến liền nhau';
+
+  @override
+  String get helpMove => 'Di chuyển đối tượng';
+
+  @override
+  String get helpCopy => 'Sao chép đối tượng';
+
+  @override
+  String get helpRotate => 'Xoay đối tượng';
+
+  @override
+  String get helpScale => 'Thay đổi tỷ lệ đối tượng';
+
+  @override
+  String get helpMirror => 'Lấy đối xứng đối tượng';
+
+  @override
+  String get helpOffset => 'Offset đường thẳng, đường tròn, cung và đa tuyến';
+
+  @override
+  String get helpTrim => 'Cắt đối tượng tại giao điểm';
+
+  @override
+  String get helpExtend => 'Kéo dài đường thẳng tới biên gần nhất';
+
+  @override
+  String get helpFillet => 'Bo tròn hoặc vát vuông góc giữa hai đường thẳng';
+
+  @override
+  String get helpExplode => 'Phá khối và đa tuyến thành các phần';
+
+  @override
+  String get helpArray => 'Sao chép đối tượng theo hàng và cột';
+
+  @override
+  String get helpArraypolar => 'Sao chép đối tượng quanh một tâm';
+
+  @override
+  String get helpErase => 'Xóa đối tượng';
+
+  @override
+  String get helpUndo => 'Hoàn tác thay đổi cuối';
+
+  @override
+  String get helpRedo => 'Làm lại';
+
+  @override
+  String get helpZoom => 'Thu phóng toàn bộ hoặc theo cửa sổ';
+
+  @override
+  String get helpDist => 'Đo khoảng cách';
+
+  @override
+  String get promptFirstPoint => 'Chỉ định điểm đầu tiên';
+
+  @override
+  String get promptNextPoint => 'Chỉ định điểm tiếp theo';
+
+  @override
+  String get promptStartPoint => 'Chỉ định điểm bắt đầu';
+
+  @override
+  String get promptCenterPoint => 'Chỉ định tâm';
+
+  @override
+  String get promptRadius => 'Chỉ định bán kính (nhập giá trị hoặc chọn điểm)';
+
+  @override
+  String get promptArcStart => 'Chỉ định điểm đầu của cung';
+
+  @override
+  String get promptArcSecond => 'Chỉ định điểm thứ hai của cung';
+
+  @override
+  String get promptArcEnd => 'Chỉ định điểm cuối của cung';
+
+  @override
+  String get promptFirstCorner => 'Chỉ định góc thứ nhất';
+
+  @override
+  String get promptOtherCorner => 'Chỉ định góc còn lại (hoặc @rộng,cao)';
+
+  @override
+  String get promptPoint => 'Chỉ định một điểm';
+
+  @override
+  String get promptTextStart => 'Chỉ định điểm bắt đầu văn bản';
+
+  @override
+  String promptTextHeight(String height) {
+    return 'Chỉ định chiều cao <$height>';
+  }
+
+  @override
+  String get promptTextRotation => 'Chỉ định góc xoay văn bản <0>';
+
+  @override
+  String get promptEnterText => 'Nhập văn bản';
+
+  @override
+  String get promptSelectObjects => 'Chọn đối tượng';
+
+  @override
+  String get promptBasePoint => 'Chỉ định điểm cơ sở';
+
+  @override
+  String get promptSecondPoint => 'Chỉ định điểm thứ hai';
+
+  @override
+  String get promptSecondPointOrEnter =>
+      'Chỉ định điểm thứ hai (Enter để kết thúc)';
+
+  @override
+  String get promptRotationAngle => 'Chỉ định góc xoay';
+
+  @override
+  String get promptScaleFactor => 'Chỉ định hệ số tỷ lệ';
+
+  @override
+  String get promptMirrorFirst => 'Chỉ định điểm đầu của trục đối xứng';
+
+  @override
+  String get promptMirrorSecond => 'Chỉ định điểm thứ hai của trục đối xứng';
+
+  @override
+  String get promptEraseSource => 'Xóa đối tượng gốc? <Không>';
+
+  @override
+  String get promptOffsetDistance => 'Chỉ định khoảng cách offset';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return 'Chỉ định khoảng cách offset <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect =>
+      'Chọn đối tượng để offset (Enter để kết thúc)';
+
+  @override
+  String get promptOffsetSide => 'Chỉ định điểm ở phía cần offset';
+
+  @override
+  String get promptTrimSelect => 'Chọn đối tượng để cắt (Enter để kết thúc)';
+
+  @override
+  String get promptExtendSelect =>
+      'Chọn đối tượng để kéo dài (Enter để kết thúc)';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return 'Chỉ định bán kính bo góc <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return 'Chọn đường thẳng thứ nhất (bán kính $radius)';
+  }
+
+  @override
+  String get promptFilletSecond => 'Chọn đường thẳng thứ hai';
+
+  @override
+  String get promptArrayRows => 'Nhập số hàng <1>';
+
+  @override
+  String get promptArrayColumns => 'Nhập số cột <4>';
+
+  @override
+  String get promptArrayRowGap => 'Chỉ định khoảng cách giữa các hàng';
+
+  @override
+  String get promptArrayColumnGap => 'Chỉ định khoảng cách giữa các cột';
+
+  @override
+  String get promptPolarCenter => 'Chỉ định tâm của mảng';
+
+  @override
+  String get promptPolarCount => 'Nhập số phần tử <6>';
+
+  @override
+  String get promptPolarAngle => 'Chỉ định góc để điền <360>';
+
+  @override
+  String get promptDimFirst => 'Chỉ định gốc đường gióng thứ nhất';
+
+  @override
+  String get promptDimSecond => 'Chỉ định gốc đường gióng thứ hai';
+
+  @override
+  String get promptDimLocation => 'Chỉ định vị trí đường kích thước';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return 'Chọn biên kín, Enter để tô ($pattern)';
+  }
+
+  @override
+  String get promptStretchFirst => 'Chỉ định góc đầu của cửa sổ cắt';
+
+  @override
+  String get promptStretchOpposite => 'Chỉ định góc đối diện';
+
+  @override
+  String get promptMatchSource => 'Chọn đối tượng nguồn';
+
+  @override
+  String get promptMatchDestination =>
+      'Chọn (các) đối tượng đích (Enter để kết thúc)';
+
+  @override
+  String get keywordClose => 'Đóng';
+
+  @override
+  String get keywordUndo => 'Hoàn tác';
+
+  @override
+  String get keywordYes => 'Có';
+
+  @override
+  String get keywordNo => 'Không';
+
+  @override
+  String get keywordRadius => 'Bán kính';
+
+  @override
+  String get keywordSolid => 'Đặc';
+
+  @override
+  String get keywordLines => 'Đường';
+
+  @override
+  String get keywordCross => 'Lưới chéo';
+
+  @override
+  String get noteNoBoundary => 'Không có biên theo hướng đó.';
+
+  @override
+  String get noteNoCuttingEdge => 'Đối tượng không cắt qua cạnh cắt nào.';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET chỉ dùng cho đường thẳng.';
+
+  @override
+  String get noteFilletFailed =>
+      'Các đường song song hoặc quá ngắn so với bán kính đó.';
+
+  @override
+  String get noteNothingExplodes =>
+      'Không có gì trong lựa chọn có thể phá được.';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Không thể phá $countString đối tượng.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed =>
+      'Chọn đa tuyến kín hoặc đường tròn để tô mặt cắt.';
+
+  @override
+  String get noteNothingJoins =>
+      'Không có gì trong lựa chọn nối liền đầu với đầu.';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã nối $countString đối tượng thành một đa tuyến.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return 'Lệnh: $name';
+  }
+
+  @override
+  String get historyCancel => '*Hủy*';
+
+  @override
+  String historyUndid(String label) {
+    return 'Đã hoàn tác $label';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return 'Lệnh không xác định \"$name\".';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return 'Dữ liệu nhập không hợp lệ \"$input\".';
+  }
+
+  @override
+  String get undoEdit => 'Chỉnh sửa';
+
+  @override
+  String get undoAdd => 'Thêm';
+
+  @override
+  String get undoProperties => 'Thuộc tính';
+
+  @override
+  String get undoGripEdit => 'Sửa bằng grip';
+}

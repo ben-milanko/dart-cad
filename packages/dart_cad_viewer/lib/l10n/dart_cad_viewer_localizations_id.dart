@@ -1,0 +1,659 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Indonesian (`id`).
+class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String get create => 'Buat';
+
+  @override
+  String get clear => 'Hapus';
+
+  @override
+  String get layersTitle => 'Lapisan';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => 'Lapisan baru';
+
+  @override
+  String get layersShowAll => 'Semua';
+
+  @override
+  String get layersShowNone => 'Tidak ada';
+
+  @override
+  String get layersFilterHint => 'Saring lapisan';
+
+  @override
+  String get noLayers => 'Tidak ada lapisan';
+
+  @override
+  String get noLayersMatch => 'Tidak ada lapisan yang cocok';
+
+  @override
+  String get layerNameLabel => 'Nama';
+
+  @override
+  String get layerNameEmpty => 'Masukkan nama';
+
+  @override
+  String get layerNameTaken => 'Lapisan dengan nama itu sudah ada';
+
+  @override
+  String get currentLayerTooltip => 'Lapisan aktif: objek baru masuk ke sini';
+
+  @override
+  String get lockedLayerTooltip => 'Terkunci: tidak dapat dipilih';
+
+  @override
+  String get showOnlyThisLayer => 'Tampilkan hanya lapisan ini';
+
+  @override
+  String get makeLayerCurrent => 'Jadikan aktif';
+
+  @override
+  String get lockLayer => 'Kunci';
+
+  @override
+  String get unlockLayer => 'Buka kunci';
+
+  @override
+  String get layerColor => 'Warna';
+
+  @override
+  String get layerOptions => 'Opsi lapisan';
+
+  @override
+  String get undoLayerColor => 'Warna lapisan';
+
+  @override
+  String get undoLockLayer => 'Kunci lapisan';
+
+  @override
+  String get undoUnlockLayer => 'Buka kunci lapisan';
+
+  @override
+  String get colorByLayer => 'ByLayer';
+
+  @override
+  String get colorByBlock => 'ByBlock';
+
+  @override
+  String get colorRed => 'Merah';
+
+  @override
+  String get colorYellow => 'Kuning';
+
+  @override
+  String get colorGreen => 'Hijau';
+
+  @override
+  String get colorCyan => 'Sian';
+
+  @override
+  String get colorBlue => 'Biru';
+
+  @override
+  String get colorMagenta => 'Magenta';
+
+  @override
+  String get colorWhite => 'Putih';
+
+  @override
+  String get colorGray => 'Abu-abu';
+
+  @override
+  String get colorLightGray => 'Abu-abu muda';
+
+  @override
+  String get linetypeContinuous => 'Kontinu';
+
+  @override
+  String get lineweightDefault => 'Bawaan';
+
+  @override
+  String get modelSpace => 'Model';
+
+  @override
+  String get formatUnknown => 'Tidak diketahui';
+
+  @override
+  String get osnapEndpoint => 'Titik ujung';
+
+  @override
+  String get osnapMidpoint => 'Titik tengah';
+
+  @override
+  String get osnapCenter => 'Pusat';
+
+  @override
+  String get osnapQuadrant => 'Kuadran';
+
+  @override
+  String get osnapNode => 'Node';
+
+  @override
+  String get osnapInsertion => 'Penyisipan';
+
+  @override
+  String get osnapIntersection => 'Perpotongan';
+
+  @override
+  String get osnapPerpendicular => 'Tegak lurus';
+
+  @override
+  String get osnapNearest => 'Terdekat';
+
+  @override
+  String polarReadout(String angle) {
+    return 'Polar $angle°';
+  }
+
+  @override
+  String get entityLine => 'Garis';
+
+  @override
+  String get entityPoint => 'Titik';
+
+  @override
+  String get entityCircle => 'Lingkaran';
+
+  @override
+  String get entityArc => 'Busur';
+
+  @override
+  String get entityEllipse => 'Elips';
+
+  @override
+  String get entityPolyline => 'Polilini';
+
+  @override
+  String get entity3dPolyline => 'Polilini 3D';
+
+  @override
+  String get entitySolid => 'Solid';
+
+  @override
+  String get entity3dFace => 'Muka 3D';
+
+  @override
+  String get entitySpline => 'Spline';
+
+  @override
+  String get entityText => 'Teks';
+
+  @override
+  String get entityMText => 'MText';
+
+  @override
+  String get entityDimension => 'Dimensi';
+
+  @override
+  String get entityBlockReference => 'Referensi Blok';
+
+  @override
+  String get entityViewport => 'Viewport';
+
+  @override
+  String get entityHatch => 'Arsiran';
+
+  @override
+  String get commandLine => 'Garis';
+
+  @override
+  String get commandPolyline => 'Polilini';
+
+  @override
+  String get commandCircle => 'Lingkaran';
+
+  @override
+  String get commandArc => 'Busur';
+
+  @override
+  String get commandRectangle => 'Persegi panjang';
+
+  @override
+  String get commandText => 'Teks';
+
+  @override
+  String get commandPoint => 'Titik';
+
+  @override
+  String get commandDimension => 'Dimensi';
+
+  @override
+  String get commandHatch => 'Arsir';
+
+  @override
+  String get commandMove => 'Pindah';
+
+  @override
+  String get commandCopy => 'Salin';
+
+  @override
+  String get commandRotate => 'Putar';
+
+  @override
+  String get commandScale => 'Skala';
+
+  @override
+  String get commandMirror => 'Cermin';
+
+  @override
+  String get commandOffset => 'Offset';
+
+  @override
+  String get commandStretch => 'Regang';
+
+  @override
+  String get commandTrim => 'Pangkas';
+
+  @override
+  String get commandExtend => 'Perpanjang';
+
+  @override
+  String get commandFillet => 'Fillet';
+
+  @override
+  String get commandArray => 'Larik';
+
+  @override
+  String get commandJoin => 'Gabung';
+
+  @override
+  String get commandExplode => 'Pecah';
+
+  @override
+  String get commandMatchProperties => 'Samakan properti';
+
+  @override
+  String get commandErase => 'Hapus';
+
+  @override
+  String get helpLine => 'Gambar segmen garis';
+
+  @override
+  String get helpPline => 'Gambar polilini';
+
+  @override
+  String get helpCircle => 'Lingkaran dengan pusat dan jari-jari';
+
+  @override
+  String get helpArc => 'Busur melalui tiga titik';
+
+  @override
+  String get helpRectang => 'Persegi panjang dengan dua sudut';
+
+  @override
+  String get helpText => 'Teks satu baris';
+
+  @override
+  String get helpPoint => 'Titik';
+
+  @override
+  String get helpDimlinear => 'Dimensi horizontal atau vertikal';
+
+  @override
+  String get helpDimaligned => 'Dimensi sejajar dua titik';
+
+  @override
+  String get helpHatch => 'Isi polilini tertutup dan lingkaran';
+
+  @override
+  String get helpStretch => 'Regangkan titik di dalam jendela silang';
+
+  @override
+  String get helpMatchprop => 'Salin properti dari satu objek ke objek lain';
+
+  @override
+  String get helpJoin => 'Gabungkan garis, busur, dan polilini yang tersambung';
+
+  @override
+  String get helpMove => 'Pindahkan objek';
+
+  @override
+  String get helpCopy => 'Salin objek';
+
+  @override
+  String get helpRotate => 'Putar objek';
+
+  @override
+  String get helpScale => 'Skalakan objek';
+
+  @override
+  String get helpMirror => 'Cerminkan objek';
+
+  @override
+  String get helpOffset => 'Offset garis, lingkaran, busur, dan polilini';
+
+  @override
+  String get helpTrim => 'Pangkas objek pada perpotongannya';
+
+  @override
+  String get helpExtend => 'Perpanjang garis ke batas terdekat';
+
+  @override
+  String get helpFillet => 'Bulatkan atau siku sudut antara dua garis';
+
+  @override
+  String get helpExplode => 'Pecah blok dan polilini menjadi bagian-bagiannya';
+
+  @override
+  String get helpArray => 'Salin objek dalam baris dan kolom';
+
+  @override
+  String get helpArraypolar => 'Salin objek mengelilingi pusat';
+
+  @override
+  String get helpErase => 'Hapus objek';
+
+  @override
+  String get helpUndo => 'Urungkan perubahan terakhir';
+
+  @override
+  String get helpRedo => 'Ulangi';
+
+  @override
+  String get helpZoom => 'Zoom ke batas gambar atau jendela';
+
+  @override
+  String get helpDist => 'Ukur jarak';
+
+  @override
+  String get promptFirstPoint => 'Tentukan titik pertama';
+
+  @override
+  String get promptNextPoint => 'Tentukan titik berikutnya';
+
+  @override
+  String get promptStartPoint => 'Tentukan titik awal';
+
+  @override
+  String get promptCenterPoint => 'Tentukan titik pusat';
+
+  @override
+  String get promptRadius =>
+      'Tentukan jari-jari (ketik nilai atau pilih titik)';
+
+  @override
+  String get promptArcStart => 'Tentukan titik awal busur';
+
+  @override
+  String get promptArcSecond => 'Tentukan titik kedua busur';
+
+  @override
+  String get promptArcEnd => 'Tentukan titik akhir busur';
+
+  @override
+  String get promptFirstCorner => 'Tentukan sudut pertama';
+
+  @override
+  String get promptOtherCorner => 'Tentukan sudut lainnya (atau @lebar,tinggi)';
+
+  @override
+  String get promptPoint => 'Tentukan titik';
+
+  @override
+  String get promptTextStart => 'Tentukan titik awal teks';
+
+  @override
+  String promptTextHeight(String height) {
+    return 'Tentukan tinggi <$height>';
+  }
+
+  @override
+  String get promptTextRotation => 'Tentukan sudut rotasi teks <0>';
+
+  @override
+  String get promptEnterText => 'Masukkan teks';
+
+  @override
+  String get promptSelectObjects => 'Pilih objek';
+
+  @override
+  String get promptBasePoint => 'Tentukan titik dasar';
+
+  @override
+  String get promptSecondPoint => 'Tentukan titik kedua';
+
+  @override
+  String get promptSecondPointOrEnter =>
+      'Tentukan titik kedua (Enter untuk selesai)';
+
+  @override
+  String get promptRotationAngle => 'Tentukan sudut rotasi';
+
+  @override
+  String get promptScaleFactor => 'Tentukan faktor skala';
+
+  @override
+  String get promptMirrorFirst => 'Tentukan titik pertama garis cermin';
+
+  @override
+  String get promptMirrorSecond => 'Tentukan titik kedua garis cermin';
+
+  @override
+  String get promptEraseSource => 'Hapus objek sumber? <Tidak>';
+
+  @override
+  String get promptOffsetDistance => 'Tentukan jarak offset';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return 'Tentukan jarak offset <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect =>
+      'Pilih objek untuk di-offset (Enter untuk selesai)';
+
+  @override
+  String get promptOffsetSide => 'Tentukan titik di sisi offset';
+
+  @override
+  String get promptTrimSelect =>
+      'Pilih objek untuk dipangkas (Enter untuk selesai)';
+
+  @override
+  String get promptExtendSelect =>
+      'Pilih objek untuk diperpanjang (Enter untuk selesai)';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return 'Tentukan jari-jari fillet <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return 'Pilih garis pertama (jari-jari $radius)';
+  }
+
+  @override
+  String get promptFilletSecond => 'Pilih garis kedua';
+
+  @override
+  String get promptArrayRows => 'Masukkan jumlah baris <1>';
+
+  @override
+  String get promptArrayColumns => 'Masukkan jumlah kolom <4>';
+
+  @override
+  String get promptArrayRowGap => 'Tentukan jarak antarbaris';
+
+  @override
+  String get promptArrayColumnGap => 'Tentukan jarak antarkolom';
+
+  @override
+  String get promptPolarCenter => 'Tentukan titik pusat larik';
+
+  @override
+  String get promptPolarCount => 'Masukkan jumlah item <6>';
+
+  @override
+  String get promptPolarAngle => 'Tentukan sudut yang diisi <360>';
+
+  @override
+  String get promptDimFirst => 'Tentukan pangkal garis bantu pertama';
+
+  @override
+  String get promptDimSecond => 'Tentukan pangkal garis bantu kedua';
+
+  @override
+  String get promptDimLocation => 'Tentukan letak garis dimensi';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return 'Pilih batas tertutup, Enter untuk mengarsir ($pattern)';
+  }
+
+  @override
+  String get promptStretchFirst => 'Tentukan sudut pertama jendela silang';
+
+  @override
+  String get promptStretchOpposite => 'Tentukan sudut seberang';
+
+  @override
+  String get promptMatchSource => 'Pilih objek sumber';
+
+  @override
+  String get promptMatchDestination =>
+      'Pilih objek tujuan (Enter untuk selesai)';
+
+  @override
+  String get keywordClose => 'Tutup';
+
+  @override
+  String get keywordUndo => 'Urungkan';
+
+  @override
+  String get keywordYes => 'Ya';
+
+  @override
+  String get keywordNo => 'Tidak';
+
+  @override
+  String get keywordRadius => 'Jari-jari';
+
+  @override
+  String get keywordSolid => 'Solid';
+
+  @override
+  String get keywordLines => 'Garis';
+
+  @override
+  String get keywordCross => 'Silang';
+
+  @override
+  String get noteNoBoundary => 'Tidak ada batas ke arah itu.';
+
+  @override
+  String get noteNoCuttingEdge => 'Objek tidak memotong tepi pemotong.';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET hanya berlaku untuk garis.';
+
+  @override
+  String get noteFilletFailed =>
+      'Garis sejajar atau terlalu pendek untuk jari-jari itu.';
+
+  @override
+  String get noteNothingExplodes =>
+      'Tidak ada yang dapat dipecah dalam pilihan.';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString objek tidak dapat dipecah.',
+      one: '1 objek tidak dapat dipecah.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed =>
+      'Pilih polilini tertutup atau lingkaran untuk diarsir.';
+
+  @override
+  String get noteNothingJoins =>
+      'Tidak ada yang tersambung ujung ke ujung dalam pilihan.';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString objek digabung menjadi polilini.',
+      one: '1 objek digabung menjadi polilini.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return 'Perintah: $name';
+  }
+
+  @override
+  String get historyCancel => '*Batal*';
+
+  @override
+  String historyUndid(String label) {
+    return 'Diurungkan: $label';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return 'Perintah tidak dikenal \"$name\".';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return 'Masukan tidak valid \"$input\".';
+  }
+
+  @override
+  String get undoEdit => 'Edit';
+
+  @override
+  String get undoAdd => 'Tambah';
+
+  @override
+  String get undoProperties => 'Properti';
+
+  @override
+  String get undoGripEdit => 'Edit grip';
+}

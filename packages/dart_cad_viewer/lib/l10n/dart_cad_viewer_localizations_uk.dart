@@ -1,0 +1,661 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Ukrainian (`uk`).
+class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsUk([String locale = 'uk']) : super(locale);
+
+  @override
+  String get cancel => 'Скасувати';
+
+  @override
+  String get create => 'Створити';
+
+  @override
+  String get clear => 'Очистити';
+
+  @override
+  String get layersTitle => 'Шари';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => 'Новий шар';
+
+  @override
+  String get layersShowAll => 'Усі';
+
+  @override
+  String get layersShowNone => 'Жодного';
+
+  @override
+  String get layersFilterHint => 'Фільтр шарів';
+
+  @override
+  String get noLayers => 'Немає шарів';
+
+  @override
+  String get noLayersMatch => 'Немає відповідних шарів';
+
+  @override
+  String get layerNameLabel => 'Ім’я';
+
+  @override
+  String get layerNameEmpty => 'Введіть ім’я';
+
+  @override
+  String get layerNameTaken => 'Шар із таким ім’ям уже існує';
+
+  @override
+  String get currentLayerTooltip =>
+      'Поточний шар: сюди потрапляють нові об’єкти';
+
+  @override
+  String get lockedLayerTooltip => 'Заблоковано: вибір неможливий';
+
+  @override
+  String get showOnlyThisLayer => 'Показати лише цей шар';
+
+  @override
+  String get makeLayerCurrent => 'Зробити поточним';
+
+  @override
+  String get lockLayer => 'Заблокувати';
+
+  @override
+  String get unlockLayer => 'Розблокувати';
+
+  @override
+  String get layerColor => 'Колір';
+
+  @override
+  String get layerOptions => 'Параметри шару';
+
+  @override
+  String get undoLayerColor => 'Колір шару';
+
+  @override
+  String get undoLockLayer => 'Блокування шару';
+
+  @override
+  String get undoUnlockLayer => 'Розблокування шару';
+
+  @override
+  String get colorByLayer => 'ПОШАРУ';
+
+  @override
+  String get colorByBlock => 'ПОБЛОКУ';
+
+  @override
+  String get colorRed => 'Червоний';
+
+  @override
+  String get colorYellow => 'Жовтий';
+
+  @override
+  String get colorGreen => 'Зелений';
+
+  @override
+  String get colorCyan => 'Блакитний';
+
+  @override
+  String get colorBlue => 'Синій';
+
+  @override
+  String get colorMagenta => 'Пурпуровий';
+
+  @override
+  String get colorWhite => 'Білий';
+
+  @override
+  String get colorGray => 'Сірий';
+
+  @override
+  String get colorLightGray => 'Світло-сірий';
+
+  @override
+  String get linetypeContinuous => 'Суцільна';
+
+  @override
+  String get lineweightDefault => 'За замовчуванням';
+
+  @override
+  String get modelSpace => 'Модель';
+
+  @override
+  String get formatUnknown => 'Невідомо';
+
+  @override
+  String get osnapEndpoint => 'Кінцева точка';
+
+  @override
+  String get osnapMidpoint => 'Середина';
+
+  @override
+  String get osnapCenter => 'Центр';
+
+  @override
+  String get osnapQuadrant => 'Квадрант';
+
+  @override
+  String get osnapNode => 'Вузол';
+
+  @override
+  String get osnapInsertion => 'Точка вставки';
+
+  @override
+  String get osnapIntersection => 'Перетин';
+
+  @override
+  String get osnapPerpendicular => 'Нормаль';
+
+  @override
+  String get osnapNearest => 'Найближча';
+
+  @override
+  String polarReadout(String angle) {
+    return 'Полярне $angle°';
+  }
+
+  @override
+  String get entityLine => 'Відрізок';
+
+  @override
+  String get entityPoint => 'Точка';
+
+  @override
+  String get entityCircle => 'Коло';
+
+  @override
+  String get entityArc => 'Дуга';
+
+  @override
+  String get entityEllipse => 'Еліпс';
+
+  @override
+  String get entityPolyline => 'Полілінія';
+
+  @override
+  String get entity3dPolyline => '3D полілінія';
+
+  @override
+  String get entitySolid => 'Фігура';
+
+  @override
+  String get entity3dFace => '3D грань';
+
+  @override
+  String get entitySpline => 'Сплайн';
+
+  @override
+  String get entityText => 'Текст';
+
+  @override
+  String get entityMText => 'БТекст';
+
+  @override
+  String get entityDimension => 'Розмір';
+
+  @override
+  String get entityBlockReference => 'Входження блоку';
+
+  @override
+  String get entityViewport => 'Видовий екран';
+
+  @override
+  String get entityHatch => 'Штрихування';
+
+  @override
+  String get commandLine => 'Відрізок';
+
+  @override
+  String get commandPolyline => 'Полілінія';
+
+  @override
+  String get commandCircle => 'Коло';
+
+  @override
+  String get commandArc => 'Дуга';
+
+  @override
+  String get commandRectangle => 'Прямокутник';
+
+  @override
+  String get commandText => 'Текст';
+
+  @override
+  String get commandPoint => 'Точка';
+
+  @override
+  String get commandDimension => 'Розмір';
+
+  @override
+  String get commandHatch => 'Штрихування';
+
+  @override
+  String get commandMove => 'Перемістити';
+
+  @override
+  String get commandCopy => 'Копіювати';
+
+  @override
+  String get commandRotate => 'Повернути';
+
+  @override
+  String get commandScale => 'Масштаб';
+
+  @override
+  String get commandMirror => 'Дзеркало';
+
+  @override
+  String get commandOffset => 'Подібність';
+
+  @override
+  String get commandStretch => 'Розтягнути';
+
+  @override
+  String get commandTrim => 'Обрізати';
+
+  @override
+  String get commandExtend => 'Подовжити';
+
+  @override
+  String get commandFillet => 'Спряження';
+
+  @override
+  String get commandArray => 'Масив';
+
+  @override
+  String get commandJoin => 'З’єднати';
+
+  @override
+  String get commandExplode => 'Розчленувати';
+
+  @override
+  String get commandMatchProperties => 'Копіювання властивостей';
+
+  @override
+  String get commandErase => 'Стерти';
+
+  @override
+  String get helpLine => 'Креслення відрізків';
+
+  @override
+  String get helpPline => 'Креслення полілінії';
+
+  @override
+  String get helpCircle => 'Коло за центром і радіусом';
+
+  @override
+  String get helpArc => 'Дуга за трьома точками';
+
+  @override
+  String get helpRectang => 'Прямокутник за двома кутами';
+
+  @override
+  String get helpText => 'Однорядковий текст';
+
+  @override
+  String get helpPoint => 'Точка';
+
+  @override
+  String get helpDimlinear => 'Горизонтальний або вертикальний розмір';
+
+  @override
+  String get helpDimaligned => 'Розмір, паралельний двом точкам';
+
+  @override
+  String get helpHatch => 'Заливка замкнених поліліній і кіл';
+
+  @override
+  String get helpStretch => 'Розтягнути точки всередині січної рамки';
+
+  @override
+  String get helpMatchprop => 'Копіювання властивостей одного об’єкта на інші';
+
+  @override
+  String get helpJoin => 'З’єднати суміжні відрізки, дуги й полілінії';
+
+  @override
+  String get helpMove => 'Переміщення об’єктів';
+
+  @override
+  String get helpCopy => 'Копіювання об’єктів';
+
+  @override
+  String get helpRotate => 'Поворот об’єктів';
+
+  @override
+  String get helpScale => 'Масштабування об’єктів';
+
+  @override
+  String get helpMirror => 'Дзеркальне відображення об’єктів';
+
+  @override
+  String get helpOffset => 'Подібність відрізків, кіл, дуг і поліліній';
+
+  @override
+  String get helpTrim => 'Обрізання об’єктів за перетинами';
+
+  @override
+  String get helpExtend => 'Подовження відрізків до найближчої межі';
+
+  @override
+  String get helpFillet => 'Заокруглити або зрізати кут між двома відрізками';
+
+  @override
+  String get helpExplode => 'Розчленування блоків і поліліній на частини';
+
+  @override
+  String get helpArray => 'Копіювання об’єктів рядками й стовпцями';
+
+  @override
+  String get helpArraypolar => 'Копіювання об’єктів навколо центру';
+
+  @override
+  String get helpErase => 'Видалення об’єктів';
+
+  @override
+  String get helpUndo => 'Скасувати останню зміну';
+
+  @override
+  String get helpRedo => 'Повторити';
+
+  @override
+  String get helpZoom => 'Показати до меж або рамкою';
+
+  @override
+  String get helpDist => 'Виміряти відстань';
+
+  @override
+  String get promptFirstPoint => 'Перша точка';
+
+  @override
+  String get promptNextPoint => 'Наступна точка';
+
+  @override
+  String get promptStartPoint => 'Початкова точка';
+
+  @override
+  String get promptCenterPoint => 'Центр кола';
+
+  @override
+  String get promptRadius => 'Радіус кола (введіть значення або вкажіть точку)';
+
+  @override
+  String get promptArcStart => 'Початкова точка дуги';
+
+  @override
+  String get promptArcSecond => 'Друга точка дуги';
+
+  @override
+  String get promptArcEnd => 'Кінцева точка дуги';
+
+  @override
+  String get promptFirstCorner => 'Перший кут';
+
+  @override
+  String get promptOtherCorner => 'Другий кут (або @ширина,висота)';
+
+  @override
+  String get promptPoint => 'Вкажіть точку';
+
+  @override
+  String get promptTextStart => 'Початкова точка тексту';
+
+  @override
+  String promptTextHeight(String height) {
+    return 'Висота <$height>';
+  }
+
+  @override
+  String get promptTextRotation => 'Кут повороту тексту <0>';
+
+  @override
+  String get promptEnterText => 'Введіть текст';
+
+  @override
+  String get promptSelectObjects => 'Виберіть об’єкти';
+
+  @override
+  String get promptBasePoint => 'Базова точка';
+
+  @override
+  String get promptSecondPoint => 'Друга точка';
+
+  @override
+  String get promptSecondPointOrEnter => 'Друга точка (Enter — завершити)';
+
+  @override
+  String get promptRotationAngle => 'Кут повороту';
+
+  @override
+  String get promptScaleFactor => 'Масштаб';
+
+  @override
+  String get promptMirrorFirst => 'Перша точка осі відображення';
+
+  @override
+  String get promptMirrorSecond => 'Друга точка осі відображення';
+
+  @override
+  String get promptEraseSource => 'Видалити вихідні об’єкти? <Ні>';
+
+  @override
+  String get promptOffsetDistance => 'Відстань зміщення';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return 'Відстань зміщення <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect =>
+      'Виберіть об’єкт для зміщення (Enter — завершити)';
+
+  @override
+  String get promptOffsetSide => 'Вкажіть точку з боку зміщення';
+
+  @override
+  String get promptTrimSelect =>
+      'Виберіть об’єкт для обрізання (Enter — завершити)';
+
+  @override
+  String get promptExtendSelect =>
+      'Виберіть об’єкт для подовження (Enter — завершити)';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return 'Радіус спряження <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return 'Виберіть перший відрізок (радіус $radius)';
+  }
+
+  @override
+  String get promptFilletSecond => 'Виберіть другий відрізок';
+
+  @override
+  String get promptArrayRows => 'Кількість рядків <1>';
+
+  @override
+  String get promptArrayColumns => 'Кількість стовпців <4>';
+
+  @override
+  String get promptArrayRowGap => 'Відстань між рядками';
+
+  @override
+  String get promptArrayColumnGap => 'Відстань між стовпцями';
+
+  @override
+  String get promptPolarCenter => 'Центр масиву';
+
+  @override
+  String get promptPolarCount => 'Кількість елементів <6>';
+
+  @override
+  String get promptPolarAngle => 'Кут заповнення <360>';
+
+  @override
+  String get promptDimFirst => 'Початок першої виносної лінії';
+
+  @override
+  String get promptDimSecond => 'Початок другої виносної лінії';
+
+  @override
+  String get promptDimLocation => 'Положення розмірної лінії';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return 'Виберіть замкнені контури, Enter — штрихувати ($pattern)';
+  }
+
+  @override
+  String get promptStretchFirst => 'Перший кут січної рамки';
+
+  @override
+  String get promptStretchOpposite => 'Протилежний кут';
+
+  @override
+  String get promptMatchSource => 'Виберіть вихідний об’єкт';
+
+  @override
+  String get promptMatchDestination =>
+      'Виберіть цільові об’єкти (Enter — завершити)';
+
+  @override
+  String get keywordClose => 'Замкнути';
+
+  @override
+  String get keywordUndo => 'Скасувати';
+
+  @override
+  String get keywordYes => 'Так';
+
+  @override
+  String get keywordNo => 'Ні';
+
+  @override
+  String get keywordRadius => 'Радіус';
+
+  @override
+  String get keywordSolid => 'Суцільна';
+
+  @override
+  String get keywordLines => 'Лінії';
+
+  @override
+  String get keywordCross => 'Сітка';
+
+  @override
+  String get noteNoBoundary => 'У цьому напрямку немає межі.';
+
+  @override
+  String get noteNoCuttingEdge => 'Об’єкт не перетинає ріжучу кромку.';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET працює з відрізками.';
+
+  @override
+  String get noteFilletFailed =>
+      'Відрізки паралельні або закороткі для цього радіуса.';
+
+  @override
+  String get noteNothingExplodes =>
+      'У наборі немає об’єктів, які можна розчленувати.';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не вдалося розчленувати $countString об’єкта.',
+      many: 'Не вдалося розчленувати $countString об’єктів.',
+      few: 'Не вдалося розчленувати $countString об’єкти.',
+      one: 'Не вдалося розчленувати $countString об’єкт.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed =>
+      'Виберіть замкнені полілінії або кола для штрихування.';
+
+  @override
+  String get noteNothingJoins => 'У наборі немає об’єктів, з’єднаних кінцями.';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString об’єкта з’єднано в полілінію.',
+      many: '$countString об’єктів з’єднано в полілінію.',
+      few: '$countString об’єкти з’єднано в полілінію.',
+      one: '$countString об’єкт з’єднано в полілінію.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return 'Команда: $name';
+  }
+
+  @override
+  String get historyCancel => '*Перервано*';
+
+  @override
+  String historyUndid(String label) {
+    return 'Скасовано: $label';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return 'Невідома команда «$name».';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return 'Неприпустиме введення «$input».';
+  }
+
+  @override
+  String get undoEdit => 'Редагування';
+
+  @override
+  String get undoAdd => 'Додавання';
+
+  @override
+  String get undoProperties => 'Властивості';
+
+  @override
+  String get undoGripEdit => 'Редагування ручками';
+}

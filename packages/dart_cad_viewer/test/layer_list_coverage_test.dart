@@ -116,7 +116,7 @@ void main() {
 
     await t.tap(find.byTooltip('Layer options').at(1));
     await t.pumpAndSettle();
-    await t.tap(find.text('Colour'));
+    await t.tap(find.text('Color'));
     await t.pumpAndSettle();
     await t.tap(find.text('Blue'));
     await t.pumpAndSettle();

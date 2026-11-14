@@ -4,8 +4,11 @@ import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_l10n.dart';
+import '../l10n/app_localizations.dart';
 import 'text_prompt.dart';
 
 /// AutoCAD's Properties palette: common properties of the selection
@@ -24,12 +27,14 @@ class PropertiesPanel extends StatelessWidget {
       builder: (context, _) {
         final sel = c.selection;
         final theme = Theme.of(context);
+        final l = appL10n(context);
+        final s = cadL10n(context);
         final children = <Widget>[];
         if (sel.isEmpty) {
           children.addAll([
-            _Header('No selection', theme),
+            _Header(l.noSelection, theme),
             _Row(
-              'Current layer',
+              l.currentLayer,
               _LayerDropdown(
                 c: c,
                 value: c.currentLayer,
@@ -40,9 +45,7 @@ class PropertiesPanel extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 child: Text(
-                  'Select objects to see and change their properties. '
-                  'Click to pick, drag left-to-right for a window or '
-                  'right-to-left for a crossing selection.',
+                  l.selectionHelp,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -52,15 +55,19 @@ class PropertiesPanel extends StatelessWidget {
         } else {
           final types = <String, int>{};
           for (final e in sel) {
-            types.update(entityTypeName(e), (n) => n + 1, ifAbsent: () => 1);
+            types.update(
+              entityTypeLabel(e, s),
+              (n) => n + 1,
+              ifAbsent: () => 1,
+            );
           }
           children.addAll([
             _Header(
               sel.length == 1
-                  ? entityTypeName(sel.single)
+                  ? entityTypeLabel(sel.single, s)
                   : types.length == 1
-                  ? '${types.keys.single} (${sel.length})'
-                  : 'All (${sel.length})',
+                  ? l.selectionOfType(types.keys.single, sel.length)
+                  : l.selectionAll(sel.length),
               theme,
             ),
             if (types.length > 1)
@@ -69,14 +76,14 @@ class PropertiesPanel extends StatelessWidget {
                 child: Text(
                   [
                     for (final MapEntry(:key, :value) in types.entries)
-                      '$key $value',
+                      l.typeCount(key, value),
                   ].join(' · '),
                   style: theme.textTheme.bodySmall,
                 ),
               ),
-            _Section('General', theme),
-            ..._general(c, sel),
-            if (sel.length == 1) ..._geometry(c, sel.single, theme),
+            _Section(l.sectionGeneral, theme),
+            ..._general(c, sel, l, s),
+            if (sel.length == 1) ..._geometry(c, sel.single, theme, l),
           ]);
         }
         return ListView(
@@ -92,37 +99,46 @@ class PropertiesPanel extends StatelessWidget {
     return sel.every((e) => f(e.props) == v) ? v : null;
   }
 
-  List<Widget> _general(CadViewController c, List<CadEntity> sel) {
+  List<Widget> _general(
+    CadViewController c,
+    List<CadEntity> sel,
+    AppLocalizations l,
+    DartCadViewerLocalizations s,
+  ) {
     final layer = _same(sel, (p) => p.layer);
     final color = _same(sel, (p) => p.color);
     final lw = _same(sel, (p) => p.lineweight);
     final lt = _same(sel, (p) => p.linetype.toString());
     return [
       _Row(
-        'Layer',
+        l.propLayer,
         _LayerDropdown(
           c: c,
           value: layer,
-          onChanged: (l) =>
-              c.setSelectionProps((p) => p.copyWith(layer: l), label: 'Layer'),
+          onChanged: (v) => c.setSelectionProps(
+            (p) => p.copyWith(layer: v),
+            label: l.propLayer,
+          ),
         ),
       ),
       _Row(
-        'Color',
+        l.propColor,
         _ColorDropdown(
           value: color,
-          onChanged: (v) =>
-              c.setSelectionProps((p) => p.copyWith(color: v), label: 'Color'),
+          onChanged: (v) => c.setSelectionProps(
+            (p) => p.copyWith(color: v),
+            label: l.propColor,
+          ),
         ),
       ),
       _Row(
-        'Linetype',
+        l.propLinetype,
         DropdownButton<String>(
           isExpanded: true,
           isDense: true,
           underline: const SizedBox.shrink(),
           value: lt,
-          hint: const Text('*VARIES*'),
+          hint: Text(l.varies),
           items: [
             for (final name in {
               'ByLayer',
@@ -139,7 +155,12 @@ class PropertiesPanel extends StatelessWidget {
             })
               DropdownMenuItem(
                 value: name,
-                child: Text(name, overflow: TextOverflow.ellipsis),
+                child: Text(switch (name) {
+                  'ByLayer' => s.colorByLayer,
+                  'ByBlock' => s.colorByBlock,
+                  'Continuous' => s.linetypeContinuous,
+                  _ => name,
+                }, overflow: TextOverflow.ellipsis),
               ),
           ],
           onChanged: (v) {
@@ -151,28 +172,28 @@ class PropertiesPanel extends StatelessWidget {
             };
             c.setSelectionProps(
               (p) => p.copyWith(linetype: ref),
-              label: 'Linetype',
+              label: l.propLinetype,
             );
           },
         ),
       ),
       _Row(
-        'Lineweight',
+        l.propLineweight,
         DropdownButton<int>(
           isExpanded: true,
           isDense: true,
           underline: const SizedBox.shrink(),
           value: lw,
-          hint: const Text('*VARIES*'),
+          hint: Text(l.varies),
           items: [
             for (final w in {..._lineweights, ?lw})
-              DropdownMenuItem(value: w, child: Text(_lwLabel(w))),
+              DropdownMenuItem(value: w, child: Text(_lwLabel(w, l, s))),
           ],
           onChanged: (v) {
             if (v == null) return;
             c.setSelectionProps(
               (p) => p.copyWith(lineweight: v),
-              label: 'Lineweight',
+              label: l.propLineweight,
             );
           },
         ),
@@ -210,15 +231,25 @@ class PropertiesPanel extends StatelessWidget {
     211,
   ];
 
-  static String _lwLabel(int w) => switch (w) {
-    CadLineweight.byLayer => 'ByLayer',
-    CadLineweight.byBlock => 'ByBlock',
-    CadLineweight.byDefault => 'Default',
-    _ => '${(w / 100).toStringAsFixed(2)} mm',
+  static String _lwLabel(
+    int w,
+    AppLocalizations l,
+    DartCadViewerLocalizations s,
+  ) => switch (w) {
+    CadLineweight.byLayer => s.colorByLayer,
+    CadLineweight.byBlock => s.colorByBlock,
+    CadLineweight.byDefault => s.lineweightDefault,
+    _ => l.lineweightMm(formatDecimal(w / 100, 2, l.localeName)),
   };
 
-  List<Widget> _geometry(CadViewController c, CadEntity e, ThemeData theme) {
+  List<Widget> _geometry(
+    CadViewController c,
+    CadEntity e,
+    ThemeData theme,
+    AppLocalizations l,
+  ) {
     String f(double v) => c.formatCoordinate(v);
+    String area(double v) => formatDecimal(v, 3, l.localeName);
     Widget num(String label, double v, CadEntity Function(double) apply) =>
         _Row(
           label,
@@ -234,56 +265,59 @@ class PropertiesPanel extends StatelessWidget {
       return d < 0 ? d + 360 : d;
     }
 
-    final out = <Widget>[_Section('Geometry', theme)];
+    final out = <Widget>[_Section(l.sectionGeometry, theme)];
     switch (e) {
       case CadLine(:final start, :final end):
         final d = end - start;
         out.addAll([
           num(
-            'Start X',
+            l.propStartX,
             start.x,
             (v) =>
                 CadLine(e.props, start: CadVec3(v, start.y, start.z), end: end),
           ),
           num(
-            'Start Y',
+            l.propStartY,
             start.y,
             (v) =>
                 CadLine(e.props, start: CadVec3(start.x, v, start.z), end: end),
           ),
           num(
-            'End X',
+            l.propEndX,
             end.x,
             (v) =>
                 CadLine(e.props, start: start, end: CadVec3(v, end.y, end.z)),
           ),
           num(
-            'End Y',
+            l.propEndY,
             end.y,
             (v) =>
                 CadLine(e.props, start: start, end: CadVec3(end.x, v, end.z)),
           ),
-          ro('Length', c.formatLength(math.sqrt(d.x * d.x + d.y * d.y))),
-          ro('Angle', '${deg(math.atan2(d.y, d.x)).toStringAsFixed(2)}°'),
+          ro(
+            l.propLength,
+            c.formatMeasurement(math.sqrt(d.x * d.x + d.y * d.y)),
+          ),
+          ro(l.propAngle, c.formatAngle(deg(math.atan2(d.y, d.x)), 2)),
         ]);
       case CadCircle(:final center, :final radius) when e.normal.isUnitZ:
         CadCircle mk({CadVec3? cen, double? r}) =>
             CadCircle(e.props, center: cen ?? center, radius: r ?? radius);
         out.addAll([
           num(
-            'Center X',
+            l.propCenterX,
             center.x,
             (v) => mk(cen: CadVec3(v, center.y, center.z)),
           ),
           num(
-            'Center Y',
+            l.propCenterY,
             center.y,
             (v) => mk(cen: CadVec3(center.x, v, center.z)),
           ),
-          num('Radius', radius, (v) => mk(r: v.abs())),
-          num('Diameter', radius * 2, (v) => mk(r: v.abs() / 2)),
-          ro('Circumference', c.formatLength(2 * math.pi * radius)),
-          ro('Area', (math.pi * radius * radius).toStringAsFixed(3)),
+          num(l.propRadius, radius, (v) => mk(r: v.abs())),
+          num(l.propDiameter, radius * 2, (v) => mk(r: v.abs() / 2)),
+          ro(l.propCircumference, c.formatMeasurement(2 * math.pi * radius)),
+          ro(l.propArea, area(math.pi * radius * radius)),
         ]);
       case CadArc(:final center, :final radius) when e.normal.isUnitZ:
         CadArc mk({CadVec3? cen, double? r, double? a0, double? a1}) => CadArc(
@@ -299,38 +333,45 @@ class PropertiesPanel extends StatelessWidget {
         }
         out.addAll([
           num(
-            'Center X',
+            l.propCenterX,
             center.x,
             (v) => mk(cen: CadVec3(v, center.y, center.z)),
           ),
           num(
-            'Center Y',
+            l.propCenterY,
             center.y,
             (v) => mk(cen: CadVec3(center.x, v, center.z)),
           ),
-          num('Radius', radius, (v) => mk(r: v.abs())),
+          num(l.propRadius, radius, (v) => mk(r: v.abs())),
           num(
-            'Start angle',
+            l.propStartAngle,
             deg(e.startAngle),
             (v) => mk(a0: v * math.pi / 180),
           ),
-          num('End angle', deg(e.endAngle), (v) => mk(a1: v * math.pi / 180)),
-          ro('Arc length', c.formatLength(radius * sweep)),
+          num(
+            l.propEndAngle,
+            deg(e.endAngle),
+            (v) => mk(a1: v * math.pi / 180),
+          ),
+          ro(l.propArcLength, c.formatMeasurement(radius * sweep)),
         ]);
       case CadPolyline(:final vertices) when !e.is3d:
-        var len = 0.0, area = 0.0;
+        var len = 0.0, sum = 0.0;
         final n = vertices.length;
         for (var i = 0; i < (e.closed ? n : n - 1); i++) {
           final a = vertices[i], b = vertices[(i + 1) % n];
           len += math.sqrt(math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2));
-          area += a.x * b.y - b.x * a.y;
+          sum += a.x * b.y - b.x * a.y;
         }
         out.addAll([
-          ro('Vertices', '$n'),
+          ro(
+            l.propVertices,
+            NumberFormat.decimalPattern(l.localeName).format(n),
+          ),
           _Row(
-            'Closed',
+            l.propClosed,
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Switch(
                 value: e.closed,
                 onChanged: (v) => c.replaceEntity(
@@ -343,13 +384,13 @@ class PropertiesPanel extends StatelessWidget {
                     constantWidth: e.constantWidth,
                     normal: e.normal,
                   ),
-                  label: 'Closed',
+                  label: l.propClosed,
                 ),
               ),
             ),
           ),
           num(
-            'Global width',
+            l.propGlobalWidth,
             e.constantWidth,
             (v) => CadPolyline(
               e.props,
@@ -360,32 +401,32 @@ class PropertiesPanel extends StatelessWidget {
               normal: e.normal,
             ),
           ),
-          ro('Length', c.formatLength(len)),
-          if (e.closed) ro('Area', (area.abs() / 2).toStringAsFixed(3)),
+          ro(l.propLength, c.formatMeasurement(len)),
+          if (e.closed) ro(l.propArea, area(sum.abs() / 2)),
         ]);
       case CadText():
         out.addAll([
           _Row(
-            'Contents',
+            l.propContents,
             _TextField(
               value: e.text,
               onSubmit: (v) =>
-                  c.replaceEntity(e, copyText(e, text: v), label: 'Text'),
+                  c.replaceEntity(e, copyText(e, text: v), label: l.editText),
             ),
           ),
-          num('Height', e.height, (v) => copyText(e, height: v.abs())),
+          num(l.propHeight, e.height, (v) => copyText(e, height: v.abs())),
           num(
-            'Rotation',
+            l.propRotation,
             deg(e.rotation),
             (v) => copyText(e, rotation: v * math.pi / 180),
           ),
-          ro('Position', '${f(e.position.x)}, ${f(e.position.y)}'),
-          ro('Style', e.style),
+          ro(l.propPosition, '${f(e.position.x)}, ${f(e.position.y)}'),
+          ro(l.propStyle, e.style),
         ]);
       case CadMText():
         out.addAll([
           _Row(
-            'Contents',
+            l.propContents,
             _TextField(
               value: e.text,
               multiline: true,
@@ -402,35 +443,35 @@ class PropertiesPanel extends StatelessWidget {
                   style: e.style,
                   normal: e.normal,
                 ),
-                label: 'Text',
+                label: l.editText,
               ),
             ),
           ),
-          ro('Height', c.formatLength(e.height)),
-          ro('Position', '${f(e.position.x)}, ${f(e.position.y)}'),
+          ro(l.propHeight, c.formatMeasurement(e.height)),
+          ro(l.propPosition, '${f(e.position.x)}, ${f(e.position.y)}'),
         ]);
       case CadInsert():
         out.addAll([
-          ro('Name', e.block),
-          ro('Position', '${f(e.position.x)}, ${f(e.position.y)}'),
+          ro(l.propName, e.block),
+          ro(l.propPosition, '${f(e.position.x)}, ${f(e.position.y)}'),
           ro(
-            'Scale',
+            l.propScale,
             '${e.scale.x.toStringAsPrecision(4)}, ${e.scale.y.toStringAsPrecision(4)}',
           ),
-          ro('Rotation', '${deg(e.rotation).toStringAsFixed(2)}°'),
+          ro(l.propRotation, c.formatAngle(deg(e.rotation), 2)),
           if (e.attributes.isNotEmpty)
-            for (final a in e.attributes) ro('Attribute', a.text),
+            for (final a in e.attributes) ro(l.propAttribute, a.text),
         ]);
       case CadPoint(:final position):
         out.addAll([
           num(
-            'X',
+            l.propPointX,
             position.x,
             (v) =>
                 CadPoint(e.props, position: CadVec3(v, position.y, position.z)),
           ),
           num(
-            'Y',
+            l.propPointY,
             position.y,
             (v) =>
                 CadPoint(e.props, position: CadVec3(position.x, v, position.z)),
@@ -440,8 +481,8 @@ class PropertiesPanel extends StatelessWidget {
         final b = c.pickIndex.boundsOf(e);
         if (b != null) {
           out.addAll([
-            ro('Extents min', '${f(b.minX)}, ${f(b.minY)}'),
-            ro('Extents max', '${f(b.maxX)}, ${f(b.maxY)}'),
+            ro(l.propExtentsMin, '${f(b.minX)}, ${f(b.minY)}'),
+            ro(l.propExtentsMax, '${f(b.maxX)}, ${f(b.maxY)}'),
           ]);
         }
     }
@@ -506,7 +547,10 @@ class _Row extends StatelessWidget {
               style: theme.textTheme.bodyMedium,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 32),
-                child: Align(alignment: Alignment.centerLeft, child: child),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: child,
+                ),
               ),
             ),
           ),
@@ -535,7 +579,7 @@ class _LayerDropdown extends StatelessWidget {
       isDense: true,
       underline: const SizedBox.shrink(),
       value: value,
-      hint: const Text('*VARIES*'),
+      hint: Text(appL10n(context).varies),
       items: [
         for (final n in names)
           DropdownMenuItem(
@@ -577,33 +621,34 @@ class _ColorDropdown extends StatelessWidget {
   final CadColor? value;
   final ValueChanged<CadColor> onChanged;
 
-  static const _named = <(CadColor, String)>[
-    (CadColor.byLayer, 'ByLayer'),
-    (CadColor.byBlock, 'ByBlock'),
-    (CadIndexColor(1), 'Red'),
-    (CadIndexColor(2), 'Yellow'),
-    (CadIndexColor(3), 'Green'),
-    (CadIndexColor(4), 'Cyan'),
-    (CadIndexColor(5), 'Blue'),
-    (CadIndexColor(6), 'Magenta'),
-    (CadIndexColor(7), 'White'),
-    (CadIndexColor(8), 'Grey'),
-    (CadIndexColor(9), 'Light grey'),
+  static const _named = <CadColor>[
+    CadColor.byLayer,
+    CadColor.byBlock,
+    CadIndexColor(1),
+    CadIndexColor(2),
+    CadIndexColor(3),
+    CadIndexColor(4),
+    CadIndexColor(5),
+    CadIndexColor(6),
+    CadIndexColor(7),
+    CadIndexColor(8),
+    CadIndexColor(9),
   ];
 
   @override
   Widget build(BuildContext context) {
     final v = value;
+    final s = cadL10n(context);
     final entries = [
-      ..._named,
-      if (v != null && !_named.any((n) => n.$1 == v)) (v, v.toString()),
+      for (final c in _named) (c, colorLabel(c, s)!),
+      if (v != null && !_named.contains(v)) (v, v.toString()),
     ];
     return DropdownButton<CadColor>(
       isExpanded: true,
       isDense: true,
       underline: const SizedBox.shrink(),
       value: v,
-      hint: const Text('*VARIES*'),
+      hint: Text(appL10n(context).varies),
       items: [
         for (final (col, name) in entries)
           DropdownMenuItem(
@@ -612,7 +657,7 @@ class _ColorDropdown extends StatelessWidget {
               children: [
                 _Swatch(col.rgb),
                 const SizedBox(width: 8),
-                Text(name),
+                Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
               ],
             ),
           ),
@@ -755,9 +800,10 @@ Future<void> editTextDialog(
   } else {
     return;
   }
+  final label = appL10n(context).editText;
   final result = await promptText(
     context,
-    title: 'Edit text',
+    title: appL10n(context).editText,
     initial: current,
     maxLines: e is CadMText ? 6 : 1,
   );
@@ -777,6 +823,6 @@ Future<void> editTextDialog(
             style: e.style,
             normal: e.normal,
           ),
-    label: 'Edit text',
+    label: label,
   );
 }

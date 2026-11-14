@@ -1,0 +1,569 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Indonesian (`id`).
+class AppLocalizationsId extends AppLocalizations {
+  AppLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline => 'Lihat dan edit gambar DWG, DXF, dan DGN';
+
+  @override
+  String get openDrawing => 'Buka gambar';
+
+  @override
+  String get newDrawing => 'Gambar baru';
+
+  @override
+  String dropHint(String shortcut) {
+    return 'atau letakkan file di sini · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 dan V8';
+
+  @override
+  String get recentFiles => 'Terbaru';
+
+  @override
+  String get clearRecent => 'Hapus';
+
+  @override
+  String get removeFromList => 'Hapus dari daftar';
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get close => 'Tutup';
+
+  @override
+  String get discardTitle => 'Buang perubahan?';
+
+  @override
+  String discardBody(String name) {
+    return '$name memiliki perubahan yang belum disimpan.';
+  }
+
+  @override
+  String get discardBodyUntitled =>
+      'Gambar ini memiliki perubahan yang belum disimpan.';
+
+  @override
+  String get discard => 'Buang';
+
+  @override
+  String get untitled => 'Tanpa judul';
+
+  @override
+  String get drawing => 'Gambar';
+
+  @override
+  String get dxfFileType => 'Gambar DXF';
+
+  @override
+  String get drawingsFileType => 'Gambar';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return 'Tidak dapat menyimpan $name: $error';
+  }
+
+  @override
+  String saved(String name) {
+    return '$name disimpan';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return 'Tidak dapat membuka pemilih file: $error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return 'Tidak dapat membaca $name. File mungkin telah dipindahkan atau dihapus.';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Sebagian gambar ini tidak dapat dibaca ($countString galat). Lihat info gambar.',
+      one: 'Sebagian gambar ini tidak dapat dibaca (1 galat). Lihat info gambar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name: $message';
+  }
+
+  @override
+  String get notADrawing => 'Bukan file DWG, DXF, atau DGN';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return 'Tidak dapat membaca $name: $error';
+  }
+
+  @override
+  String opening(String name) {
+    return 'Membuka $name…';
+  }
+
+  @override
+  String get dropToOpen => 'Letakkan file DWG, DXF, atau DGN untuk membukanya';
+
+  @override
+  String get info => 'Info';
+
+  @override
+  String get dismiss => 'Tutup';
+
+  @override
+  String repeatCommand(String command) {
+    return 'Ulangi $command';
+  }
+
+  @override
+  String get undo => 'Urungkan';
+
+  @override
+  String undoNamed(String label) {
+    return 'Urungkan $label';
+  }
+
+  @override
+  String get redo => 'Ulangi';
+
+  @override
+  String redoNamed(String label) {
+    return 'Ulangi $label';
+  }
+
+  @override
+  String get deselectAll => 'Batalkan semua pilihan';
+
+  @override
+  String get selectAll => 'Pilih semua';
+
+  @override
+  String get undoPaste => 'Tempel';
+
+  @override
+  String get propertiesTab => 'Properti';
+
+  @override
+  String get layersTab => 'Lapisan';
+
+  @override
+  String get closeDrawing => 'Tutup gambar';
+
+  @override
+  String get zoomOut => 'Perkecil (−)';
+
+  @override
+  String get zoomIn => 'Perbesar (+)';
+
+  @override
+  String get zoomExtentsHome => 'Zoom batas (Home)';
+
+  @override
+  String get zoomExtents => 'Zoom batas';
+
+  @override
+  String get propertiesAndLayers => 'Properti dan lapisan';
+
+  @override
+  String get fileMenu => 'File';
+
+  @override
+  String get openFile => 'Buka…';
+
+  @override
+  String get save => 'Simpan';
+
+  @override
+  String get saveAsDxf => 'Simpan sebagai DXF…';
+
+  @override
+  String get language => 'Bahasa';
+
+  @override
+  String get languageSystem => 'Bawaan sistem';
+
+  @override
+  String get toolSelect => 'Pilih';
+
+  @override
+  String get toolPan => 'Geser';
+
+  @override
+  String get toolZoomWindow => 'Zoom ke kotak (Z)';
+
+  @override
+  String get toolMeasure => 'Ukur (DI)';
+
+  @override
+  String get showLineweights => 'Tampilkan ketebalan garis';
+
+  @override
+  String get darkBackground => 'Latar gelap';
+
+  @override
+  String get displayMenu => 'Tampilan';
+
+  @override
+  String get drawingInfo => 'Info gambar';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Info gambar ($countString pesan pembaca)',
+      one: 'Info gambar (1 pesan pembaca)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => 'Gambar dan modifikasi';
+
+  @override
+  String get paletteDraw => 'Gambar';
+
+  @override
+  String get paletteModify => 'Modifikasi';
+
+  @override
+  String get hintDragZoomBox => 'Seret kotak untuk zoom ke area itu';
+
+  @override
+  String get hintMeasureFirstClick =>
+      'Klik titik pertama · menempel ke verteks';
+
+  @override
+  String get hintMeasureFirstTap => 'Ketuk titik pertama · menempel ke verteks';
+
+  @override
+  String get hintMeasureSecondClick => 'Klik titik kedua';
+
+  @override
+  String get hintMeasureSecondTap => 'Ketuk titik kedua';
+
+  @override
+  String get doneEsc => 'Selesai (Esc)';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$visibleString/$totalString lapisan',
+      one: '$visibleString/1 lapisan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString dipilih';
+  }
+
+  @override
+  String get statusGrid => 'GRID';
+
+  @override
+  String get statusSnap => 'SNAP';
+
+  @override
+  String get statusPolar => 'POLAR';
+
+  @override
+  String get statusOsnap => 'OSNAP';
+
+  @override
+  String get statusOrtho => 'ORTHO';
+
+  @override
+  String get statusGridTooltip => 'Tampilan grid (F7)';
+
+  @override
+  String get statusSnapTooltip => 'Snap ke grid (F9)';
+
+  @override
+  String get statusPolarTooltip => 'Pelacakan polar, 45° (F10)';
+
+  @override
+  String get statusOsnapTooltip => 'Snap objek (F3)';
+
+  @override
+  String get statusOrthoTooltip => 'Mode ortho (F8)';
+
+  @override
+  String get typeACommand => 'Ketik perintah';
+
+  @override
+  String get typeAValue => 'Ketik nilai';
+
+  @override
+  String get valueHint => 'Nilai, x,y atau @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => 'Format';
+
+  @override
+  String get infoVersion => 'Versi';
+
+  @override
+  String get infoUnits => 'Satuan';
+
+  @override
+  String get infoModelEntities => 'Entitas model';
+
+  @override
+  String get infoLayers => 'Lapisan';
+
+  @override
+  String get infoBlocks => 'Blok';
+
+  @override
+  String get infoLayouts => 'Layout';
+
+  @override
+  String get infoNone => 'Tidak ada';
+
+  @override
+  String get unitsNotSet => 'Tidak diatur';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': 'Inci',
+      'feet': 'Kaki',
+      'miles': 'Mil',
+      'millimeters': 'Milimeter',
+      'centimeters': 'Sentimeter',
+      'meters': 'Meter',
+      'kilometers': 'Kilometer',
+      'other': 'Tanpa satuan',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => 'Terbaca tanpa masalah.';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pesan pembaca ($countString)';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…dan $countString lainnya';
+  }
+
+  @override
+  String get noSelection => 'Tidak ada pilihan';
+
+  @override
+  String get currentLayer => 'Lapisan aktif';
+
+  @override
+  String get selectionHelp =>
+      'Pilih objek untuk melihat dan mengubah propertinya. Klik untuk memilih, seret dari kiri ke kanan untuk pilihan jendela atau dari kanan ke kiri untuk pilihan silang.';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type ($countString)';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Semua ($countString)';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => 'Umum';
+
+  @override
+  String get sectionGeometry => 'Geometri';
+
+  @override
+  String get propLayer => 'Lapisan';
+
+  @override
+  String get propColor => 'Warna';
+
+  @override
+  String get propLinetype => 'Jenis garis';
+
+  @override
+  String get propLineweight => 'Ketebalan garis';
+
+  @override
+  String get varies => '*BERVARIASI*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value mm';
+  }
+
+  @override
+  String get propStartX => 'Awal X';
+
+  @override
+  String get propStartY => 'Awal Y';
+
+  @override
+  String get propEndX => 'Akhir X';
+
+  @override
+  String get propEndY => 'Akhir Y';
+
+  @override
+  String get propLength => 'Panjang';
+
+  @override
+  String get propAngle => 'Sudut';
+
+  @override
+  String get propCenterX => 'Pusat X';
+
+  @override
+  String get propCenterY => 'Pusat Y';
+
+  @override
+  String get propRadius => 'Jari-jari';
+
+  @override
+  String get propDiameter => 'Diameter';
+
+  @override
+  String get propCircumference => 'Keliling';
+
+  @override
+  String get propArea => 'Luas';
+
+  @override
+  String get propStartAngle => 'Sudut awal';
+
+  @override
+  String get propEndAngle => 'Sudut akhir';
+
+  @override
+  String get propArcLength => 'Panjang busur';
+
+  @override
+  String get propVertices => 'Verteks';
+
+  @override
+  String get propClosed => 'Tertutup';
+
+  @override
+  String get propGlobalWidth => 'Lebar global';
+
+  @override
+  String get propContents => 'Isi';
+
+  @override
+  String get propHeight => 'Tinggi';
+
+  @override
+  String get propRotation => 'Rotasi';
+
+  @override
+  String get propPosition => 'Posisi';
+
+  @override
+  String get propStyle => 'Gaya';
+
+  @override
+  String get propName => 'Nama';
+
+  @override
+  String get propScale => 'Skala';
+
+  @override
+  String get propAttribute => 'Atribut';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => 'Batas min';
+
+  @override
+  String get propExtentsMax => 'Batas maks';
+
+  @override
+  String get editText => 'Edit teks';
+}

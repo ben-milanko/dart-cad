@@ -1,0 +1,663 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Polish (`pl`).
+class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsPl([String locale = 'pl']) : super(locale);
+
+  @override
+  String get cancel => 'Anuluj';
+
+  @override
+  String get create => 'Utwórz';
+
+  @override
+  String get clear => 'Wyczyść';
+
+  @override
+  String get layersTitle => 'Warstwy';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => 'Nowa warstwa';
+
+  @override
+  String get layersShowAll => 'Wszystkie';
+
+  @override
+  String get layersShowNone => 'Żadne';
+
+  @override
+  String get layersFilterHint => 'Filtruj warstwy';
+
+  @override
+  String get noLayers => 'Brak warstw';
+
+  @override
+  String get noLayersMatch => 'Brak pasujących warstw';
+
+  @override
+  String get layerNameLabel => 'Nazwa';
+
+  @override
+  String get layerNameEmpty => 'Wpisz nazwę';
+
+  @override
+  String get layerNameTaken => 'Warstwa o tej nazwie już istnieje';
+
+  @override
+  String get currentLayerTooltip => 'Bieżąca warstwa: tu trafiają nowe obiekty';
+
+  @override
+  String get lockedLayerTooltip => 'Zablokowana: nie można wybrać';
+
+  @override
+  String get showOnlyThisLayer => 'Pokaż tylko tę warstwę';
+
+  @override
+  String get makeLayerCurrent => 'Ustaw jako bieżącą';
+
+  @override
+  String get lockLayer => 'Zablokuj';
+
+  @override
+  String get unlockLayer => 'Odblokuj';
+
+  @override
+  String get layerColor => 'Kolor';
+
+  @override
+  String get layerOptions => 'Opcje warstwy';
+
+  @override
+  String get undoLayerColor => 'Kolor warstwy';
+
+  @override
+  String get undoLockLayer => 'Zablokuj warstwę';
+
+  @override
+  String get undoUnlockLayer => 'Odblokuj warstwę';
+
+  @override
+  String get colorByLayer => 'JakWarstwa';
+
+  @override
+  String get colorByBlock => 'JakBlok';
+
+  @override
+  String get colorRed => 'Czerwony';
+
+  @override
+  String get colorYellow => 'Żółty';
+
+  @override
+  String get colorGreen => 'Zielony';
+
+  @override
+  String get colorCyan => 'Cyjan';
+
+  @override
+  String get colorBlue => 'Niebieski';
+
+  @override
+  String get colorMagenta => 'Karmazynowy';
+
+  @override
+  String get colorWhite => 'Biały';
+
+  @override
+  String get colorGray => 'Szary';
+
+  @override
+  String get colorLightGray => 'Jasnoszary';
+
+  @override
+  String get linetypeContinuous => 'Ciągła';
+
+  @override
+  String get lineweightDefault => 'Domyślna';
+
+  @override
+  String get modelSpace => 'Model';
+
+  @override
+  String get formatUnknown => 'Nieznany';
+
+  @override
+  String get osnapEndpoint => 'Punkt końcowy';
+
+  @override
+  String get osnapMidpoint => 'Punkt środkowy';
+
+  @override
+  String get osnapCenter => 'Środek';
+
+  @override
+  String get osnapQuadrant => 'Kwadrant';
+
+  @override
+  String get osnapNode => 'Węzeł';
+
+  @override
+  String get osnapInsertion => 'Wstawienie';
+
+  @override
+  String get osnapIntersection => 'Przecięcie';
+
+  @override
+  String get osnapPerpendicular => 'Prostopadły';
+
+  @override
+  String get osnapNearest => 'Bliski';
+
+  @override
+  String polarReadout(String angle) {
+    return 'Biegunowe $angle°';
+  }
+
+  @override
+  String get entityLine => 'Linia';
+
+  @override
+  String get entityPoint => 'Punkt';
+
+  @override
+  String get entityCircle => 'Okrąg';
+
+  @override
+  String get entityArc => 'Łuk';
+
+  @override
+  String get entityEllipse => 'Elipsa';
+
+  @override
+  String get entityPolyline => 'Polilinia';
+
+  @override
+  String get entity3dPolyline => 'Polilinia 3D';
+
+  @override
+  String get entitySolid => 'Solid 2D';
+
+  @override
+  String get entity3dFace => 'Powierzchnia 3D';
+
+  @override
+  String get entitySpline => 'Splajn';
+
+  @override
+  String get entityText => 'Tekst';
+
+  @override
+  String get entityMText => 'Tekst wielowierszowy';
+
+  @override
+  String get entityDimension => 'Wymiar';
+
+  @override
+  String get entityBlockReference => 'Odniesienie bloku';
+
+  @override
+  String get entityViewport => 'Rzutnia';
+
+  @override
+  String get entityHatch => 'Kreskowanie';
+
+  @override
+  String get commandLine => 'Linia';
+
+  @override
+  String get commandPolyline => 'Polilinia';
+
+  @override
+  String get commandCircle => 'Okrąg';
+
+  @override
+  String get commandArc => 'Łuk';
+
+  @override
+  String get commandRectangle => 'Prostokąt';
+
+  @override
+  String get commandText => 'Tekst';
+
+  @override
+  String get commandPoint => 'Punkt';
+
+  @override
+  String get commandDimension => 'Wymiar';
+
+  @override
+  String get commandHatch => 'Kreskowanie';
+
+  @override
+  String get commandMove => 'Przesuń';
+
+  @override
+  String get commandCopy => 'Kopiuj';
+
+  @override
+  String get commandRotate => 'Obróć';
+
+  @override
+  String get commandScale => 'Skala';
+
+  @override
+  String get commandMirror => 'Lustro';
+
+  @override
+  String get commandOffset => 'Odsuń';
+
+  @override
+  String get commandStretch => 'Rozciągnij';
+
+  @override
+  String get commandTrim => 'Utnij';
+
+  @override
+  String get commandExtend => 'Wydłuż';
+
+  @override
+  String get commandFillet => 'Zaokrąglij';
+
+  @override
+  String get commandArray => 'Szyk';
+
+  @override
+  String get commandJoin => 'Połącz';
+
+  @override
+  String get commandExplode => 'Rozbij';
+
+  @override
+  String get commandMatchProperties => 'Dopasuj właściwości';
+
+  @override
+  String get commandErase => 'Wymaż';
+
+  @override
+  String get helpLine => 'Rysuj odcinki linii';
+
+  @override
+  String get helpPline => 'Rysuj polilinię';
+
+  @override
+  String get helpCircle => 'Okrąg przez środek i promień';
+
+  @override
+  String get helpArc => 'Łuk przez trzy punkty';
+
+  @override
+  String get helpRectang => 'Prostokąt przez dwa narożniki';
+
+  @override
+  String get helpText => 'Tekst jednowierszowy';
+
+  @override
+  String get helpPoint => 'Punkt';
+
+  @override
+  String get helpDimlinear => 'Wymiar poziomy lub pionowy';
+
+  @override
+  String get helpDimaligned => 'Wymiar wyrównany do dwóch punktów';
+
+  @override
+  String get helpHatch => 'Wypełnij zamknięte polilinie i okręgi';
+
+  @override
+  String get helpStretch => 'Rozciągnij punkty wewnątrz okna przecinającego';
+
+  @override
+  String get helpMatchprop => 'Kopiuj właściwości z jednego obiektu na inne';
+
+  @override
+  String get helpJoin => 'Połącz stykające się linie, łuki i polilinie';
+
+  @override
+  String get helpMove => 'Przesuń obiekty';
+
+  @override
+  String get helpCopy => 'Kopiuj obiekty';
+
+  @override
+  String get helpRotate => 'Obróć obiekty';
+
+  @override
+  String get helpScale => 'Skaluj obiekty';
+
+  @override
+  String get helpMirror => 'Odbij obiekty lustrzanie';
+
+  @override
+  String get helpOffset => 'Odsuń linie, okręgi, łuki i polilinie';
+
+  @override
+  String get helpTrim => 'Utnij obiekty w miejscach przecięć';
+
+  @override
+  String get helpExtend => 'Wydłuż linie do najbliższej krawędzi';
+
+  @override
+  String get helpFillet =>
+      'Zaokrąglij lub wyostrz narożnik między dwiema liniami';
+
+  @override
+  String get helpExplode => 'Rozbij bloki i polilinie na części';
+
+  @override
+  String get helpArray => 'Kopiuj obiekty w wierszach i kolumnach';
+
+  @override
+  String get helpArraypolar => 'Kopiuj obiekty wokół środka';
+
+  @override
+  String get helpErase => 'Wymaż obiekty';
+
+  @override
+  String get helpUndo => 'Cofnij ostatnią zmianę';
+
+  @override
+  String get helpRedo => 'Ponów';
+
+  @override
+  String get helpZoom => 'Zoom zakres lub okno';
+
+  @override
+  String get helpDist => 'Zmierz odległość';
+
+  @override
+  String get promptFirstPoint => 'Określ pierwszy punkt';
+
+  @override
+  String get promptNextPoint => 'Określ następny punkt';
+
+  @override
+  String get promptStartPoint => 'Określ punkt początkowy';
+
+  @override
+  String get promptCenterPoint => 'Określ środek';
+
+  @override
+  String get promptRadius => 'Określ promień (wpisz wartość lub wskaż punkt)';
+
+  @override
+  String get promptArcStart => 'Określ punkt początkowy łuku';
+
+  @override
+  String get promptArcSecond => 'Określ drugi punkt łuku';
+
+  @override
+  String get promptArcEnd => 'Określ punkt końcowy łuku';
+
+  @override
+  String get promptFirstCorner => 'Określ pierwszy narożnik';
+
+  @override
+  String get promptOtherCorner =>
+      'Określ drugi narożnik (lub @szerokość,wysokość)';
+
+  @override
+  String get promptPoint => 'Określ punkt';
+
+  @override
+  String get promptTextStart => 'Określ punkt początkowy tekstu';
+
+  @override
+  String promptTextHeight(String height) {
+    return 'Określ wysokość <$height>';
+  }
+
+  @override
+  String get promptTextRotation => 'Określ kąt obrotu tekstu <0>';
+
+  @override
+  String get promptEnterText => 'Wpisz tekst';
+
+  @override
+  String get promptSelectObjects => 'Wybierz obiekty';
+
+  @override
+  String get promptBasePoint => 'Określ punkt bazowy';
+
+  @override
+  String get promptSecondPoint => 'Określ drugi punkt';
+
+  @override
+  String get promptSecondPointOrEnter =>
+      'Określ drugi punkt (Enter, aby zakończyć)';
+
+  @override
+  String get promptRotationAngle => 'Określ kąt obrotu';
+
+  @override
+  String get promptScaleFactor => 'Określ współczynnik skali';
+
+  @override
+  String get promptMirrorFirst => 'Określ pierwszy punkt osi odbicia';
+
+  @override
+  String get promptMirrorSecond => 'Określ drugi punkt osi odbicia';
+
+  @override
+  String get promptEraseSource => 'Wymazać obiekty źródłowe? <Nie>';
+
+  @override
+  String get promptOffsetDistance => 'Określ odległość odsunięcia';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return 'Określ odległość odsunięcia <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect =>
+      'Wybierz obiekt do odsunięcia (Enter, aby zakończyć)';
+
+  @override
+  String get promptOffsetSide => 'Określ punkt po stronie odsunięcia';
+
+  @override
+  String get promptTrimSelect =>
+      'Wybierz obiekt do ucięcia (Enter, aby zakończyć)';
+
+  @override
+  String get promptExtendSelect =>
+      'Wybierz obiekt do wydłużenia (Enter, aby zakończyć)';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return 'Określ promień zaokrąglenia <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return 'Wybierz pierwszą linię (promień $radius)';
+  }
+
+  @override
+  String get promptFilletSecond => 'Wybierz drugą linię';
+
+  @override
+  String get promptArrayRows => 'Wpisz liczbę wierszy <1>';
+
+  @override
+  String get promptArrayColumns => 'Wpisz liczbę kolumn <4>';
+
+  @override
+  String get promptArrayRowGap => 'Określ odległość między wierszami';
+
+  @override
+  String get promptArrayColumnGap => 'Określ odległość między kolumnami';
+
+  @override
+  String get promptPolarCenter => 'Określ środek szyku';
+
+  @override
+  String get promptPolarCount => 'Wpisz liczbę elementów <6>';
+
+  @override
+  String get promptPolarAngle => 'Określ kąt wypełnienia <360>';
+
+  @override
+  String get promptDimFirst => 'Określ początek pierwszej linii pomocniczej';
+
+  @override
+  String get promptDimSecond => 'Określ początek drugiej linii pomocniczej';
+
+  @override
+  String get promptDimLocation => 'Określ położenie linii wymiarowej';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return 'Wybierz zamknięte obwiednie, Enter, aby kreskować ($pattern)';
+  }
+
+  @override
+  String get promptStretchFirst =>
+      'Określ pierwszy narożnik okna przecinającego';
+
+  @override
+  String get promptStretchOpposite => 'Określ przeciwległy narożnik';
+
+  @override
+  String get promptMatchSource => 'Wybierz obiekt źródłowy';
+
+  @override
+  String get promptMatchDestination =>
+      'Wybierz obiekty docelowe (Enter, aby zakończyć)';
+
+  @override
+  String get keywordClose => 'Zamknij';
+
+  @override
+  String get keywordUndo => 'Cofaj';
+
+  @override
+  String get keywordYes => 'Tak';
+
+  @override
+  String get keywordNo => 'Nie';
+
+  @override
+  String get keywordRadius => 'Promień';
+
+  @override
+  String get keywordSolid => 'Pełne';
+
+  @override
+  String get keywordLines => 'Linie';
+
+  @override
+  String get keywordCross => 'Krzyżowe';
+
+  @override
+  String get noteNoBoundary => 'Brak krawędzi w tym kierunku.';
+
+  @override
+  String get noteNoCuttingEdge => 'Obiekt nie przecina krawędzi tnącej.';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET działa na liniach.';
+
+  @override
+  String get noteFilletFailed =>
+      'Linie są równoległe lub za krótkie dla tego promienia.';
+
+  @override
+  String get noteNothingExplodes => 'Nic w wyborze nie da się rozbić.';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nie udało się rozbić $countString obiektu.',
+      many: 'Nie udało się rozbić $countString obiektów.',
+      few: 'Nie udało się rozbić $countString obiektów.',
+      one: 'Nie udało się rozbić $countString obiektu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed =>
+      'Wybierz zamknięte polilinie lub okręgi do kreskowania.';
+
+  @override
+  String get noteNothingJoins => 'Nic w wyborze nie łączy się końcami.';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Połączono $countString obiektu w polilinię.',
+      many: 'Połączono $countString obiektów w polilinię.',
+      few: 'Połączono $countString obiekty w polilinię.',
+      one: 'Połączono $countString obiekt w polilinię.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return 'Polecenie: $name';
+  }
+
+  @override
+  String get historyCancel => '*Anuluj*';
+
+  @override
+  String historyUndid(String label) {
+    return 'Cofnięto: $label';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return 'Nieznane polecenie „$name”.';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return 'Nieprawidłowe dane „$input”.';
+  }
+
+  @override
+  String get undoEdit => 'Edycja';
+
+  @override
+  String get undoAdd => 'Dodanie';
+
+  @override
+  String get undoProperties => 'Właściwości';
+
+  @override
+  String get undoGripEdit => 'Edycja uchwytem';
+}

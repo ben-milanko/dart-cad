@@ -1,0 +1,571 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Hindi (`hi`).
+class AppLocalizationsHi extends AppLocalizations {
+  AppLocalizationsHi([String locale = 'hi']) : super(locale);
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline => 'DWG, DXF और DGN ड्रॉइंग देखें और संपादित करें';
+
+  @override
+  String get openDrawing => 'ड्रॉइंग खोलें';
+
+  @override
+  String get newDrawing => 'नई ड्रॉइंग';
+
+  @override
+  String dropHint(String shortcut) {
+    return 'या फ़ाइल यहाँ छोड़ें · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 और V8';
+
+  @override
+  String get recentFiles => 'हाल की';
+
+  @override
+  String get clearRecent => 'साफ़ करें';
+
+  @override
+  String get removeFromList => 'सूची से हटाएँ';
+
+  @override
+  String get cancel => 'रद्द करें';
+
+  @override
+  String get ok => 'ठीक है';
+
+  @override
+  String get close => 'बंद करें';
+
+  @override
+  String get discardTitle => 'बदलाव छोड़ें?';
+
+  @override
+  String discardBody(String name) {
+    return '$name में ऐसे बदलाव हैं जो सहेजे नहीं गए हैं।';
+  }
+
+  @override
+  String get discardBodyUntitled =>
+      'इस ड्रॉइंग में ऐसे बदलाव हैं जो सहेजे नहीं गए हैं।';
+
+  @override
+  String get discard => 'छोड़ें';
+
+  @override
+  String get untitled => 'शीर्षकहीन';
+
+  @override
+  String get drawing => 'ड्रॉइंग';
+
+  @override
+  String get dxfFileType => 'DXF ड्रॉइंग';
+
+  @override
+  String get drawingsFileType => 'ड्रॉइंग';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return '$name सहेजी नहीं जा सकी: $error';
+  }
+
+  @override
+  String saved(String name) {
+    return '$name सहेजी गई';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return 'फ़ाइल पिकर नहीं खुल सका: $error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return '$name पढ़ी नहीं जा सकी। हो सकता है वह हटा दी गई हो या कहीं और ले जाई गई हो।';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'इस ड्रॉइंग के कुछ भाग पढ़े नहीं जा सके ($countString त्रुटियाँ)। ड्रॉइंग जानकारी देखें।',
+      one:
+          'इस ड्रॉइंग के कुछ भाग पढ़े नहीं जा सके ($countString त्रुटि)। ड्रॉइंग जानकारी देखें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name: $message';
+  }
+
+  @override
+  String get notADrawing => 'DWG, DXF या DGN फ़ाइल नहीं है';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return '$name पढ़ी नहीं जा सकी: $error';
+  }
+
+  @override
+  String opening(String name) {
+    return '$name खुल रही है…';
+  }
+
+  @override
+  String get dropToOpen => 'खोलने के लिए DWG, DXF या DGN फ़ाइल छोड़ें';
+
+  @override
+  String get info => 'जानकारी';
+
+  @override
+  String get dismiss => 'हटाएँ';
+
+  @override
+  String repeatCommand(String command) {
+    return '$command दोहराएँ';
+  }
+
+  @override
+  String get undo => 'पूर्ववत करें';
+
+  @override
+  String undoNamed(String label) {
+    return '$label पूर्ववत करें';
+  }
+
+  @override
+  String get redo => 'फिर से करें';
+
+  @override
+  String redoNamed(String label) {
+    return '$label फिर से करें';
+  }
+
+  @override
+  String get deselectAll => 'सभी का चयन हटाएँ';
+
+  @override
+  String get selectAll => 'सभी चुनें';
+
+  @override
+  String get undoPaste => 'पेस्ट';
+
+  @override
+  String get propertiesTab => 'गुण';
+
+  @override
+  String get layersTab => 'लेयर';
+
+  @override
+  String get closeDrawing => 'ड्रॉइंग बंद करें';
+
+  @override
+  String get zoomOut => 'ज़ूम आउट (−)';
+
+  @override
+  String get zoomIn => 'ज़ूम इन (+)';
+
+  @override
+  String get zoomExtentsHome => 'ज़ूम एक्सटेंट्स (Home)';
+
+  @override
+  String get zoomExtents => 'ज़ूम एक्सटेंट्स';
+
+  @override
+  String get propertiesAndLayers => 'गुण और लेयर';
+
+  @override
+  String get fileMenu => 'फ़ाइल';
+
+  @override
+  String get openFile => 'खोलें…';
+
+  @override
+  String get save => 'सहेजें';
+
+  @override
+  String get saveAsDxf => 'DXF के रूप में सहेजें…';
+
+  @override
+  String get language => 'भाषा';
+
+  @override
+  String get languageSystem => 'सिस्टम डिफ़ॉल्ट';
+
+  @override
+  String get toolSelect => 'चुनें';
+
+  @override
+  String get toolPan => 'पैन';
+
+  @override
+  String get toolZoomWindow => 'बॉक्स तक ज़ूम (Z)';
+
+  @override
+  String get toolMeasure => 'मापें (DI)';
+
+  @override
+  String get showLineweights => 'लाइनवेट दिखाएँ';
+
+  @override
+  String get darkBackground => 'गहरी पृष्ठभूमि';
+
+  @override
+  String get displayMenu => 'डिस्प्ले';
+
+  @override
+  String get drawingInfo => 'ड्रॉइंग जानकारी';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ड्रॉइंग जानकारी ($countString रीडर संदेश)',
+      one: 'ड्रॉइंग जानकारी ($countString रीडर संदेश)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => 'ड्रॉ और मॉडिफ़ाई';
+
+  @override
+  String get paletteDraw => 'ड्रॉ';
+
+  @override
+  String get paletteModify => 'मॉडिफ़ाई';
+
+  @override
+  String get hintDragZoomBox => 'ज़ूम करने के लिए बॉक्स खींचें';
+
+  @override
+  String get hintMeasureFirstClick =>
+      'पहले बिंदु पर क्लिक करें · शीर्षों पर स्नैप होता है';
+
+  @override
+  String get hintMeasureFirstTap =>
+      'पहले बिंदु पर टैप करें · शीर्षों पर स्नैप होता है';
+
+  @override
+  String get hintMeasureSecondClick => 'दूसरे बिंदु पर क्लिक करें';
+
+  @override
+  String get hintMeasureSecondTap => 'दूसरे बिंदु पर टैप करें';
+
+  @override
+  String get doneEsc => 'हो गया (Esc)';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$visibleString/$totalString लेयर',
+      one: '$visibleString/$totalString लेयर',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString चयनित';
+  }
+
+  @override
+  String get statusGrid => 'GRID';
+
+  @override
+  String get statusSnap => 'SNAP';
+
+  @override
+  String get statusPolar => 'POLAR';
+
+  @override
+  String get statusOsnap => 'OSNAP';
+
+  @override
+  String get statusOrtho => 'ORTHO';
+
+  @override
+  String get statusGridTooltip => 'ग्रिड प्रदर्शन (F7)';
+
+  @override
+  String get statusSnapTooltip => 'ग्रिड पर स्नैप (F9)';
+
+  @override
+  String get statusPolarTooltip => 'पोलर ट्रैकिंग, 45° (F10)';
+
+  @override
+  String get statusOsnapTooltip => 'ऑब्जेक्ट स्नैप (F3)';
+
+  @override
+  String get statusOrthoTooltip => 'ऑर्थो मोड (F8)';
+
+  @override
+  String get typeACommand => 'कमांड टाइप करें';
+
+  @override
+  String get typeAValue => 'मान टाइप करें';
+
+  @override
+  String get valueHint => 'मान, x,y या @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => 'फ़ॉर्मेट';
+
+  @override
+  String get infoVersion => 'संस्करण';
+
+  @override
+  String get infoUnits => 'इकाइयाँ';
+
+  @override
+  String get infoModelEntities => 'मॉडल ऑब्जेक्ट';
+
+  @override
+  String get infoLayers => 'लेयर';
+
+  @override
+  String get infoBlocks => 'ब्लॉक';
+
+  @override
+  String get infoLayouts => 'लेआउट';
+
+  @override
+  String get infoNone => 'कोई नहीं';
+
+  @override
+  String get unitsNotSet => 'सेट नहीं';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': 'इंच',
+      'feet': 'फ़ुट',
+      'miles': 'मील',
+      'millimeters': 'मिलीमीटर',
+      'centimeters': 'सेंटीमीटर',
+      'meters': 'मीटर',
+      'kilometers': 'किलोमीटर',
+      'other': 'इकाई रहित',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => 'बिना किसी समस्या के पढ़ी गई।';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'रीडर संदेश ($countString)';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…और $countString अन्य';
+  }
+
+  @override
+  String get noSelection => 'कोई चयन नहीं';
+
+  @override
+  String get currentLayer => 'वर्तमान लेयर';
+
+  @override
+  String get selectionHelp =>
+      'गुण देखने और बदलने के लिए ऑब्जेक्ट चुनें। चुनने के लिए क्लिक करें, विंडो चयन के लिए बाएँ से दाएँ या क्रॉसिंग चयन के लिए दाएँ से बाएँ खींचें।';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type ($countString)';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'सभी ($countString)';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => 'सामान्य';
+
+  @override
+  String get sectionGeometry => 'ज्यामिति';
+
+  @override
+  String get propLayer => 'लेयर';
+
+  @override
+  String get propColor => 'रंग';
+
+  @override
+  String get propLinetype => 'लाइनटाइप';
+
+  @override
+  String get propLineweight => 'लाइनवेट';
+
+  @override
+  String get varies => '*भिन्न*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value मिमी';
+  }
+
+  @override
+  String get propStartX => 'प्रारंभ X';
+
+  @override
+  String get propStartY => 'प्रारंभ Y';
+
+  @override
+  String get propEndX => 'अंत X';
+
+  @override
+  String get propEndY => 'अंत Y';
+
+  @override
+  String get propLength => 'लंबाई';
+
+  @override
+  String get propAngle => 'कोण';
+
+  @override
+  String get propCenterX => 'केंद्र X';
+
+  @override
+  String get propCenterY => 'केंद्र Y';
+
+  @override
+  String get propRadius => 'त्रिज्या';
+
+  @override
+  String get propDiameter => 'व्यास';
+
+  @override
+  String get propCircumference => 'परिधि';
+
+  @override
+  String get propArea => 'क्षेत्रफल';
+
+  @override
+  String get propStartAngle => 'प्रारंभ कोण';
+
+  @override
+  String get propEndAngle => 'अंत कोण';
+
+  @override
+  String get propArcLength => 'चाप की लंबाई';
+
+  @override
+  String get propVertices => 'शीर्ष';
+
+  @override
+  String get propClosed => 'बंद';
+
+  @override
+  String get propGlobalWidth => 'ग्लोबल चौड़ाई';
+
+  @override
+  String get propContents => 'सामग्री';
+
+  @override
+  String get propHeight => 'ऊँचाई';
+
+  @override
+  String get propRotation => 'घूर्णन';
+
+  @override
+  String get propPosition => 'स्थिति';
+
+  @override
+  String get propStyle => 'शैली';
+
+  @override
+  String get propName => 'नाम';
+
+  @override
+  String get propScale => 'स्केल';
+
+  @override
+  String get propAttribute => 'एट्रिब्यूट';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => 'न्यूनतम सीमा';
+
+  @override
+  String get propExtentsMax => 'अधिकतम सीमा';
+
+  @override
+  String get editText => 'टेक्स्ट संपादित करें';
+}

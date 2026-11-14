@@ -2,6 +2,8 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_l10n.dart';
+
 /// AutoCAD's command line: recent history, the current prompt with its
 /// options, and an input that takes command names, coordinates and
 /// values. Typing on the drawing lands here (see [CommandLineState.type]).
@@ -126,8 +128,9 @@ class CommandLineState extends State<CommandLine> {
               ? hist
               : hist.sublist(hist.length - 2);
           final prompt = cmd == null
-              ? 'Type a command'
+              ? appL10n(context).typeACommand
               : '${cmd.name}  ${cmd.prompt}';
+          final strings = cadL10n(context);
           final sugg = _suggestions(_text.text);
           return Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
@@ -181,18 +184,18 @@ class CommandLineState extends State<CommandLine> {
                       if (cmd != null)
                         for (final k in cmd.keywords)
                           Padding(
-                            padding: const EdgeInsets.only(left: 4),
+                            padding: const EdgeInsetsDirectional.only(start: 4),
                             child: ActionChip(
                               visualDensity: VisualDensity.compact,
-                              label: Text(k),
+                              label: Text(keywordLabel(k, strings)),
                               onPressed: () => _submit(k),
                             ),
                           ),
-                      for (final (name, alias, help) in sugg)
+                      for (final (name, alias, _) in sugg)
                         Padding(
-                          padding: const EdgeInsets.only(left: 4),
+                          padding: const EdgeInsetsDirectional.only(start: 4),
                           child: Tooltip(
-                            message: help,
+                            message: commandDescription(name, strings),
                             child: ActionChip(
                               visualDensity: VisualDensity.compact,
                               label: Text(

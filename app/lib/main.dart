@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'l10n/app_l10n.dart';
+import 'src/app_language.dart';
 import 'src/recent_files.dart';
 import 'src/viewer_page.dart';
 
@@ -10,14 +12,34 @@ const _startupFile = String.fromEnvironment('CAD_FILE');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final recents = await RecentFiles.load();
-  runApp(DartCadApp(recents: recents, startupFile: _startupFile));
+  final language = await AppLanguage.load();
+  runApp(
+    DartCadApp(recents: recents, language: language, startupFile: _startupFile),
+  );
 }
 
-class DartCadApp extends StatelessWidget {
-  const DartCadApp({super.key, required this.recents, this.startupFile});
+class DartCadApp extends StatefulWidget {
+  const DartCadApp({
+    super.key,
+    required this.recents,
+    this.language,
+    this.startupFile,
+  });
 
   final RecentFiles recents;
+
+  /// The chosen UI language; an unsaved system-default choice when null.
+  final AppLanguage? language;
   final String? startupFile;
+
+  @override
+  State<DartCadApp> createState() => _DartCadAppState();
+}
+
+class _DartCadAppState extends State<DartCadApp> {
+  late final AppLanguage _ownLanguage = AppLanguage.memory();
+
+  AppLanguage get _language => widget.language ?? _ownLanguage;
 
   static const _seed = Color(0xFF2F6FDE);
 
@@ -31,13 +53,31 @@ class DartCadApp extends StatelessWidget {
   );
 
   @override
+  void dispose() {
+    _ownLanguage.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'DartCAD',
-      debugShowCheckedModeBanner: false,
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
-      home: ViewerPage(recents: recents, startupFile: startupFile),
+    return ListenableBuilder(
+      listenable: _language,
+      builder: (context, _) => MaterialApp(
+        onGenerateTitle: (context) => appL10n(context).appTitle,
+        debugShowCheckedModeBanner: false,
+        theme: _theme(Brightness.light),
+        darkTheme: _theme(Brightness.dark),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: appSupportedLocales,
+        // Passed as `locale` (not only read in a resolution callback), so
+        // WidgetsApp re-resolves as soon as the choice changes.
+        locale: _language.locale,
+        home: ViewerPage(
+          recents: widget.recents,
+          language: _language,
+          startupFile: widget.startupFile,
+        ),
+      ),
     );
   }
 }

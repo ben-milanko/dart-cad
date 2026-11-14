@@ -1,0 +1,730 @@
+{
+  "@@locale": "en",
+  "appTitle": "DartCAD",
+  "@appTitle": {
+    "description": "App name in the window title and app bar. Product name: keep as is unless your script needs it transliterated."
+  },
+  "appTagline": "View and edit DWG, DXF and DGN drawings",
+  "@appTagline": {
+    "description": "Start screen subtitle."
+  },
+  "openDrawing": "Open drawing",
+  "@openDrawing": {
+    "description": "Start screen button."
+  },
+  "newDrawing": "New drawing",
+  "@newDrawing": {
+    "description": "Start screen button and File menu item; also the subtitle of an unsaved new drawing."
+  },
+  "dropHint": "or drop a file here · {shortcut}",
+  "@dropHint": {
+    "description": "Start screen hint on desktop; shortcut is the open shortcut (⌘O or Ctrl+O).",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8",
+  "@supportedFormats": {
+    "description": "Start screen hint on phones: the formats the app reads. Keep the format names."
+  },
+  "recentFiles": "Recent",
+  "@recentFiles": {
+    "description": "Heading of the recent files list."
+  },
+  "clearRecent": "Clear",
+  "@clearRecent": {
+    "description": "Button: clears the recent files list."
+  },
+  "removeFromList": "Remove from list",
+  "@removeFromList": {
+    "description": "Tooltip: removes one recent file."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Dialog button."
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "Dialog button: accept the typed value."
+  },
+  "close": "Close",
+  "@close": {
+    "description": "Dialog button."
+  },
+  "discardTitle": "Discard changes?",
+  "@discardTitle": {
+    "description": "Title of the unsaved changes dialog."
+  },
+  "discardBody": "{name} has changes that haven't been saved.",
+  "@discardBody": {
+    "description": "Body of the unsaved changes dialog; name is the file name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discardBodyUntitled": "This drawing has changes that haven't been saved.",
+  "@discardBodyUntitled": {
+    "description": "Body of the unsaved changes dialog for a drawing with no name."
+  },
+  "discard": "Discard",
+  "@discard": {
+    "description": "Button: drop unsaved changes."
+  },
+  "untitled": "Untitled",
+  "@untitled": {
+    "description": "Name of a new drawing before it is saved; also used for the suggested file name."
+  },
+  "drawing": "Drawing",
+  "@drawing": {
+    "description": "Fallback name of the open drawing."
+  },
+  "dxfFileType": "DXF drawing",
+  "@dxfFileType": {
+    "description": "File type label in the save dialog."
+  },
+  "drawingsFileType": "Drawings",
+  "@drawingsFileType": {
+    "description": "File type label in the open dialog."
+  },
+  "couldNotSave": "Could not save {name}: {error}",
+  "@couldNotSave": {
+    "description": "Error banner; error is a system message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "saved": "Saved {name}",
+  "@saved": {
+    "description": "Snack bar after saving.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotOpenPicker": "Could not open the file picker: {error}",
+  "@couldNotOpenPicker": {
+    "description": "Error banner.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotReadMoved": "Could not read {name}. It may have been moved or deleted.",
+  "@couldNotReadMoved": {
+    "description": "Error banner when a recent file is gone.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partsUnreadable": "{count, plural, =1{Parts of this drawing could not be read (1 error). See drawing info.} other{Parts of this drawing could not be read ({count} errors). See drawing info.}}",
+  "@partsUnreadable": {
+    "description": "Error banner after opening a damaged drawing.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "openFailed": "{name}: {message}",
+  "@openFailed": {
+    "description": "Error banner when a file cannot be opened; message is the reason.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "notADrawing": "Not a DWG, DXF or DGN file",
+  "@notADrawing": {
+    "description": "Reason a file cannot be opened."
+  },
+  "couldNotRead": "Could not read {name}: {error}",
+  "@couldNotRead": {
+    "description": "Error banner; error is a system message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "opening": "Opening {name}…",
+  "@opening": {
+    "description": "Shown while a drawing loads.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dropToOpen": "Drop a DWG, DXF or DGN file to open it",
+  "@dropToOpen": {
+    "description": "Shown while a file is dragged over the window."
+  },
+  "info": "Info",
+  "@info": {
+    "description": "Button on the error banner: opens drawing info."
+  },
+  "dismiss": "Dismiss",
+  "@dismiss": {
+    "description": "Tooltip: closes the error banner."
+  },
+  "repeatCommand": "Repeat {command}",
+  "@repeatCommand": {
+    "description": "Context menu item; command is the English command name.",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "Tooltip and context menu item."
+  },
+  "undoNamed": "Undo {label}",
+  "@undoNamed": {
+    "description": "Tooltip and context menu item; label names the change (e.g. Line).",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "redo": "Redo",
+  "@redo": {
+    "description": "Tooltip."
+  },
+  "redoNamed": "Redo {label}",
+  "@redoNamed": {
+    "description": "Tooltip; label names the change.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "deselectAll": "Deselect all",
+  "@deselectAll": {
+    "description": "Context menu item."
+  },
+  "selectAll": "Select all",
+  "@selectAll": {
+    "description": "Context menu item."
+  },
+  "undoPaste": "Paste",
+  "@undoPaste": {
+    "description": "Undo label: objects pasted from the clipboard."
+  },
+  "propertiesTab": "Properties",
+  "@propertiesTab": {
+    "description": "Side panel tab (AutoCAD Properties palette)."
+  },
+  "layersTab": "Layers",
+  "@layersTab": {
+    "description": "Side panel tab and tooltip of the layers button on phones."
+  },
+  "closeDrawing": "Close drawing",
+  "@closeDrawing": {
+    "description": "Tooltip of the close button."
+  },
+  "zoomOut": "Zoom out (−)",
+  "@zoomOut": {
+    "description": "Toolbar tooltip; the key is in brackets."
+  },
+  "zoomIn": "Zoom in (+)",
+  "@zoomIn": {
+    "description": "Toolbar tooltip; the key is in brackets."
+  },
+  "zoomExtentsHome": "Zoom extents (Home)",
+  "@zoomExtentsHome": {
+    "description": "Toolbar tooltip; Home is the key."
+  },
+  "zoomExtents": "Zoom extents",
+  "@zoomExtents": {
+    "description": "Toolbar tooltip (phones)."
+  },
+  "propertiesAndLayers": "Properties and layers",
+  "@propertiesAndLayers": {
+    "description": "Toolbar tooltip: shows or hides the side panel."
+  },
+  "fileMenu": "File",
+  "@fileMenu": {
+    "description": "Tooltip of the File menu button."
+  },
+  "openFile": "Open…",
+  "@openFile": {
+    "description": "File menu item."
+  },
+  "save": "Save",
+  "@save": {
+    "description": "File menu item."
+  },
+  "saveAsDxf": "Save as DXF…",
+  "@saveAsDxf": {
+    "description": "File menu item."
+  },
+  "language": "Language",
+  "@language": {
+    "description": "File menu submenu: the app language."
+  },
+  "languageSystem": "System default",
+  "@languageSystem": {
+    "description": "Language menu item: follow the device language."
+  },
+  "toolSelect": "Select",
+  "@toolSelect": {
+    "description": "Tool tooltip: select objects."
+  },
+  "toolPan": "Pan",
+  "@toolPan": {
+    "description": "Tool tooltip: pan the view."
+  },
+  "toolZoomWindow": "Zoom to box (Z)",
+  "@toolZoomWindow": {
+    "description": "Tool tooltip; Z is the command alias."
+  },
+  "toolMeasure": "Measure (DI)",
+  "@toolMeasure": {
+    "description": "Tool tooltip; DI is the command alias."
+  },
+  "showLineweights": "Show lineweights",
+  "@showLineweights": {
+    "description": "Display menu item."
+  },
+  "darkBackground": "Dark background",
+  "@darkBackground": {
+    "description": "Display menu item."
+  },
+  "displayMenu": "Display",
+  "@displayMenu": {
+    "description": "Tooltip of the display menu button."
+  },
+  "drawingInfo": "Drawing info",
+  "@drawingInfo": {
+    "description": "Tooltip of the drawing info button."
+  },
+  "drawingInfoMessages": "{count, plural, =1{Drawing info (1 reader message)} other{Drawing info ({count} reader messages)}}",
+  "@drawingInfoMessages": {
+    "description": "Tooltip of the drawing info button when the reader reported problems.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "drawAndModify": "Draw and modify",
+  "@drawAndModify": {
+    "description": "Tooltip (phones): opens the draw and modify commands."
+  },
+  "paletteDraw": "Draw",
+  "@paletteDraw": {
+    "description": "Tool palette heading (AutoCAD Draw panel)."
+  },
+  "paletteModify": "Modify",
+  "@paletteModify": {
+    "description": "Tool palette heading (AutoCAD Modify panel)."
+  },
+  "hintDragZoomBox": "Drag a box to zoom to it",
+  "@hintDragZoomBox": {
+    "description": "Hint while the zoom window tool is active."
+  },
+  "hintMeasureFirstClick": "Click the first point · snaps to vertices",
+  "@hintMeasureFirstClick": {
+    "description": "Measure hint (mouse)."
+  },
+  "hintMeasureFirstTap": "Tap the first point · snaps to vertices",
+  "@hintMeasureFirstTap": {
+    "description": "Measure hint (touch)."
+  },
+  "hintMeasureSecondClick": "Click the second point",
+  "@hintMeasureSecondClick": {
+    "description": "Measure hint (mouse)."
+  },
+  "hintMeasureSecondTap": "Tap the second point",
+  "@hintMeasureSecondTap": {
+    "description": "Measure hint (touch)."
+  },
+  "doneEsc": "Done (Esc)",
+  "@doneEsc": {
+    "description": "Tooltip: ends the current tool; Esc is the key."
+  },
+  "statusLayers": "{total, plural, =1{{visible}/1 layer} other{{visible}/{total} layers}}",
+  "@statusLayers": {
+    "description": "Status bar: visible layers out of the layers in the current space.",
+    "placeholders": {
+      "visible": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statusSelected": "{count} selected",
+  "@statusSelected": {
+    "description": "Status bar: number of selected objects.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statusGrid": "GRID",
+  "@statusGrid": {
+    "description": "Status bar toggle label (AutoCAD GRID). Short, upper case where the script has case."
+  },
+  "statusSnap": "SNAP",
+  "@statusSnap": {
+    "description": "Status bar toggle label (AutoCAD SNAP)."
+  },
+  "statusPolar": "POLAR",
+  "@statusPolar": {
+    "description": "Status bar toggle label (AutoCAD POLAR)."
+  },
+  "statusOsnap": "OSNAP",
+  "@statusOsnap": {
+    "description": "Status bar toggle label (AutoCAD OSNAP)."
+  },
+  "statusOrtho": "ORTHO",
+  "@statusOrtho": {
+    "description": "Status bar toggle label (AutoCAD ORTHO)."
+  },
+  "statusGridTooltip": "Grid display (F7)",
+  "@statusGridTooltip": {
+    "description": "Status bar tooltip; F7 is the key."
+  },
+  "statusSnapTooltip": "Snap to grid (F9)",
+  "@statusSnapTooltip": {
+    "description": "Status bar tooltip; F9 is the key."
+  },
+  "statusPolarTooltip": "Polar tracking, 45° (F10)",
+  "@statusPolarTooltip": {
+    "description": "Status bar tooltip; F10 is the key."
+  },
+  "statusOsnapTooltip": "Object snap (F3)",
+  "@statusOsnapTooltip": {
+    "description": "Status bar tooltip; F3 is the key."
+  },
+  "statusOrthoTooltip": "Ortho mode (F8)",
+  "@statusOrthoTooltip": {
+    "description": "Status bar tooltip; F8 is the key."
+  },
+  "typeACommand": "Type a command",
+  "@typeACommand": {
+    "description": "Hint of the empty command line."
+  },
+  "typeAValue": "Type a value",
+  "@typeAValue": {
+    "description": "Tooltip (phones): type a value for the running command."
+  },
+  "valueHint": "Value, x,y or @dx,dy",
+  "@valueHint": {
+    "description": "Hint of the value field. Keep x,y and @dx,dy: they are typed coordinate syntax."
+  },
+  "enterKey": "Enter",
+  "@enterKey": {
+    "description": "Tooltip (phones): the Enter key for the running command."
+  },
+  "infoFormat": "Format",
+  "@infoFormat": {
+    "description": "Drawing info row."
+  },
+  "infoVersion": "Version",
+  "@infoVersion": {
+    "description": "Drawing info row."
+  },
+  "infoUnits": "Units",
+  "@infoUnits": {
+    "description": "Drawing info row."
+  },
+  "infoModelEntities": "Model entities",
+  "@infoModelEntities": {
+    "description": "Drawing info row: number of objects in model space."
+  },
+  "infoLayers": "Layers",
+  "@infoLayers": {
+    "description": "Drawing info row."
+  },
+  "infoBlocks": "Blocks",
+  "@infoBlocks": {
+    "description": "Drawing info row."
+  },
+  "infoLayouts": "Layouts",
+  "@infoLayouts": {
+    "description": "Drawing info row."
+  },
+  "infoNone": "None",
+  "@infoNone": {
+    "description": "Drawing info value: no layouts."
+  },
+  "unitsNotSet": "Not set",
+  "@unitsNotSet": {
+    "description": "Drawing info value: the drawing does not say its units."
+  },
+  "unitName": "{unit, select, inches{Inches} feet{Feet} miles{Miles} millimeters{Millimeters} centimeters{Centimeters} meters{Meters} kilometers{Kilometers} other{Unitless}}",
+  "@unitName": {
+    "description": "Drawing info value: drawing units.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "readWithoutProblems": "Read without problems.",
+  "@readWithoutProblems": {
+    "description": "Drawing info: the reader reported nothing."
+  },
+  "readerMessages": "Reader messages ({count})",
+  "@readerMessages": {
+    "description": "Drawing info heading.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "moreMessages": "…and {count} more",
+  "@moreMessages": {
+    "description": "Drawing info: messages not listed.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noSelection": "No selection",
+  "@noSelection": {
+    "description": "Properties palette heading when nothing is selected."
+  },
+  "currentLayer": "Current layer",
+  "@currentLayer": {
+    "description": "Properties row: the layer new objects go on."
+  },
+  "selectionHelp": "Select objects to see and change their properties. Click to pick, drag left-to-right for a window or right-to-left for a crossing selection.",
+  "@selectionHelp": {
+    "description": "Properties palette help when nothing is selected."
+  },
+  "selectionOfType": "{type} ({count})",
+  "@selectionOfType": {
+    "description": "Properties heading for several objects of one type.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "selectionAll": "All ({count})",
+  "@selectionAll": {
+    "description": "Properties heading for several objects of different types.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "typeCount": "{type} {count}",
+  "@typeCount": {
+    "description": "Selection breakdown item: an object type and how many are selected.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sectionGeneral": "General",
+  "@sectionGeneral": {
+    "description": "Properties section (AutoCAD General)."
+  },
+  "sectionGeometry": "Geometry",
+  "@sectionGeometry": {
+    "description": "Properties section (AutoCAD Geometry)."
+  },
+  "propLayer": "Layer",
+  "@propLayer": {
+    "description": "Properties row; also its Undo label."
+  },
+  "propColor": "Color",
+  "@propColor": {
+    "description": "Properties row; also its Undo label."
+  },
+  "propLinetype": "Linetype",
+  "@propLinetype": {
+    "description": "Properties row; also its Undo label."
+  },
+  "propLineweight": "Lineweight",
+  "@propLineweight": {
+    "description": "Properties row; also its Undo label."
+  },
+  "varies": "*VARIES*",
+  "@varies": {
+    "description": "Properties value when the selection differs (AutoCAD *VARIES*)."
+  },
+  "lineweightMm": "{value} mm",
+  "@lineweightMm": {
+    "description": "A lineweight in millimeters.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "propStartX": "Start X",
+  "@propStartX": {
+    "description": "Properties row."
+  },
+  "propStartY": "Start Y",
+  "@propStartY": {
+    "description": "Properties row."
+  },
+  "propEndX": "End X",
+  "@propEndX": {
+    "description": "Properties row."
+  },
+  "propEndY": "End Y",
+  "@propEndY": {
+    "description": "Properties row."
+  },
+  "propLength": "Length",
+  "@propLength": {
+    "description": "Properties row."
+  },
+  "propAngle": "Angle",
+  "@propAngle": {
+    "description": "Properties row."
+  },
+  "propCenterX": "Center X",
+  "@propCenterX": {
+    "description": "Properties row."
+  },
+  "propCenterY": "Center Y",
+  "@propCenterY": {
+    "description": "Properties row."
+  },
+  "propRadius": "Radius",
+  "@propRadius": {
+    "description": "Properties row."
+  },
+  "propDiameter": "Diameter",
+  "@propDiameter": {
+    "description": "Properties row."
+  },
+  "propCircumference": "Circumference",
+  "@propCircumference": {
+    "description": "Properties row."
+  },
+  "propArea": "Area",
+  "@propArea": {
+    "description": "Properties row."
+  },
+  "propStartAngle": "Start angle",
+  "@propStartAngle": {
+    "description": "Properties row."
+  },
+  "propEndAngle": "End angle",
+  "@propEndAngle": {
+    "description": "Properties row."
+  },
+  "propArcLength": "Arc length",
+  "@propArcLength": {
+    "description": "Properties row."
+  },
+  "propVertices": "Vertices",
+  "@propVertices": {
+    "description": "Properties row: number of vertices."
+  },
+  "propClosed": "Closed",
+  "@propClosed": {
+    "description": "Properties row: whether the polyline is closed."
+  },
+  "propGlobalWidth": "Global width",
+  "@propGlobalWidth": {
+    "description": "Properties row (AutoCAD polyline global width)."
+  },
+  "propContents": "Contents",
+  "@propContents": {
+    "description": "Properties row: text contents."
+  },
+  "propHeight": "Height",
+  "@propHeight": {
+    "description": "Properties row: text height."
+  },
+  "propRotation": "Rotation",
+  "@propRotation": {
+    "description": "Properties row."
+  },
+  "propPosition": "Position",
+  "@propPosition": {
+    "description": "Properties row."
+  },
+  "propStyle": "Style",
+  "@propStyle": {
+    "description": "Properties row: text style."
+  },
+  "propName": "Name",
+  "@propName": {
+    "description": "Properties row: block name."
+  },
+  "propScale": "Scale",
+  "@propScale": {
+    "description": "Properties row: block scale."
+  },
+  "propAttribute": "Attribute",
+  "@propAttribute": {
+    "description": "Properties row: a block attribute value."
+  },
+  "propPointX": "X",
+  "@propPointX": {
+    "description": "Properties row: X coordinate of a point object. Usually kept as X."
+  },
+  "propPointY": "Y",
+  "@propPointY": {
+    "description": "Properties row: Y coordinate of a point object. Usually kept as Y."
+  },
+  "propExtentsMin": "Extents min",
+  "@propExtentsMin": {
+    "description": "Properties row: lower-left corner of the object."
+  },
+  "propExtentsMax": "Extents max",
+  "@propExtentsMax": {
+    "description": "Properties row: upper-right corner of the object."
+  },
+  "editText": "Edit text",
+  "@editText": {
+    "description": "Dialog title and Undo label for editing text."
+  }
+}

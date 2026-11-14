@@ -6,8 +6,15 @@ import 'package:flutter/foundation.dart';
 
 /// Thrown when bytes can't be opened as any supported drawing format.
 class CadOpenException implements Exception {
-  CadOpenException(this.message);
+  CadOpenException(this.message, {this.notCad = false});
+
+  /// Why, in English (the readers' own wording).
   final String message;
+
+  /// True when the bytes are no supported format at all, so a host can
+  /// say so in the UI language.
+  final bool notCad;
+
   @override
   String toString() => message;
 }
@@ -48,6 +55,6 @@ CadDrawing parseCadDrawing(
     case CadFormat.dxf:
       return readDxf(bytes);
     case CadFormat.unknown:
-      throw CadOpenException('Not a DWG, DXF or DGN file');
+      throw CadOpenException('Not a DWG, DXF or DGN file', notCad: true);
   }
 }

@@ -14,15 +14,25 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   cad_dgn: ^0.0.1
   cad_dxf: ^0.0.1
   cad_dwg: ^0.0.1
   cad_edit: ^0.0.1
   cad_graphics: ^0.0.1
   cad_model: ^0.0.1
+  # ICU message formatting (plurals/select) and NumberFormat for the
+  # shipped localizations; see lib/l10n/ and doc/i18n.md.
+  intl: ^0.20.2
   material_ui: ^1.11.0
 
 dev_dependencies:
   lints: ^6.1.0
   flutter_test:
     sdk: flutter
+
+flutter:
+  # Generates DartCadViewerLocalizations from lib/l10n (see l10n.yaml). The
+  # generated Dart is checked in, so hosts never run codegen.
+  generate: true

@@ -1,6 +1,9 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_l10n.dart';
 
 /// Number of warnings and errors the reader reported.
 int problemCount(CadDrawing d) =>
@@ -14,18 +17,23 @@ Future<void> showDrawingInfo(
 ) {
   final d = c.drawing;
   final theme = Theme.of(context);
+  final l = appL10n(context);
+  String n(int v) => NumberFormat.decimalPattern(l.localeName).format(v);
   final layouts = [
     for (final s in c.spaces)
       if (s is CadLayoutSpace) s.layout.name,
   ];
   final rows = <(String, String)>[
-    ('Format', describeDrawing(d)),
-    if (d.version.isNotEmpty) ('Version', d.version),
-    ('Units', d.units == CadUnits.unitless ? 'Not set' : d.units.name),
-    ('Model entities', '${d.modelSpace.length}'),
-    ('Layers', '${d.layers.length}'),
-    ('Blocks', '${d.blocks.length}'),
-    ('Layouts', layouts.isEmpty ? 'None' : layouts.join(', ')),
+    (l.infoFormat, describeDrawing(d, cadL10n(context))),
+    if (d.version.isNotEmpty) (l.infoVersion, d.version),
+    (
+      l.infoUnits,
+      d.units == CadUnits.unitless ? l.unitsNotSet : l.unitName(d.units.name),
+    ),
+    (l.infoModelEntities, n(d.modelSpace.length)),
+    (l.infoLayers, n(d.layers.length)),
+    (l.infoBlocks, n(d.blocks.length)),
+    (l.infoLayouts, layouts.isEmpty ? l.infoNone : layouts.join(', ')),
   ];
   final diags = [...d.diagnostics]
     ..sort((a, b) => b.level.index.compareTo(a.level.index));
@@ -48,7 +56,12 @@ Future<void> showDrawingInfo(
                     TableRow(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(0, 4, 16, 4),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            0,
+                            4,
+                            16,
+                            4,
+                          ),
                           child: Text(
                             k,
                             style: theme.textTheme.bodyMedium?.copyWith(
@@ -67,8 +80,8 @@ Future<void> showDrawingInfo(
               const SizedBox(height: 16),
               Text(
                 diags.isEmpty
-                    ? 'Read without problems.'
-                    : 'Reader messages (${diags.length})',
+                    ? l.readWithoutProblems
+                    : l.readerMessages(diags.length),
                 style: theme.textTheme.titleSmall,
               ),
               const SizedBox(height: 4),
@@ -95,7 +108,7 @@ Future<void> showDrawingInfo(
                 ),
               if (diags.length > 200)
                 Text(
-                  '…and ${diags.length - 200} more',
+                  l.moreMessages(diags.length - 200),
                   style: theme.textTheme.bodySmall,
                 ),
             ],
@@ -105,7 +118,7 @@ Future<void> showDrawingInfo(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
+          child: Text(l.close),
         ),
       ],
     ),

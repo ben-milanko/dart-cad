@@ -1,0 +1,563 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Thai (`th`).
+class AppLocalizationsTh extends AppLocalizations {
+  AppLocalizationsTh([String locale = 'th']) : super(locale);
+
+  @override
+  String get appTitle => 'DartCAD';
+
+  @override
+  String get appTagline => 'ดูและแก้ไขแบบ DWG, DXF และ DGN';
+
+  @override
+  String get openDrawing => 'เปิดแบบ';
+
+  @override
+  String get newDrawing => 'แบบใหม่';
+
+  @override
+  String dropHint(String shortcut) {
+    return 'หรือวางไฟล์ที่นี่ · $shortcut';
+  }
+
+  @override
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 และ V8';
+
+  @override
+  String get recentFiles => 'ล่าสุด';
+
+  @override
+  String get clearRecent => 'ล้าง';
+
+  @override
+  String get removeFromList => 'นำออกจากรายการ';
+
+  @override
+  String get cancel => 'ยกเลิก';
+
+  @override
+  String get ok => 'ตกลง';
+
+  @override
+  String get close => 'ปิด';
+
+  @override
+  String get discardTitle => 'ละทิ้งการเปลี่ยนแปลง?';
+
+  @override
+  String discardBody(String name) {
+    return '$name มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก';
+  }
+
+  @override
+  String get discardBodyUntitled => 'แบบนี้มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก';
+
+  @override
+  String get discard => 'ละทิ้ง';
+
+  @override
+  String get untitled => 'ไม่มีชื่อ';
+
+  @override
+  String get drawing => 'แบบ';
+
+  @override
+  String get dxfFileType => 'แบบ DXF';
+
+  @override
+  String get drawingsFileType => 'แบบ';
+
+  @override
+  String couldNotSave(String name, String error) {
+    return 'บันทึก $name ไม่ได้: $error';
+  }
+
+  @override
+  String saved(String name) {
+    return 'บันทึก $name แล้ว';
+  }
+
+  @override
+  String couldNotOpenPicker(String error) {
+    return 'เปิดตัวเลือกไฟล์ไม่ได้: $error';
+  }
+
+  @override
+  String couldNotReadMoved(String name) {
+    return 'อ่าน $name ไม่ได้ ไฟล์อาจถูกย้ายหรือลบไปแล้ว';
+  }
+
+  @override
+  String partsUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'อ่านบางส่วนของแบบนี้ไม่ได้ ($countString ข้อผิดพลาด) ดูข้อมูลแบบ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openFailed(String name, String message) {
+    return '$name: $message';
+  }
+
+  @override
+  String get notADrawing => 'ไม่ใช่ไฟล์ DWG, DXF หรือ DGN';
+
+  @override
+  String couldNotRead(String name, String error) {
+    return 'อ่าน $name ไม่ได้: $error';
+  }
+
+  @override
+  String opening(String name) {
+    return 'กำลังเปิด $name…';
+  }
+
+  @override
+  String get dropToOpen => 'วางไฟล์ DWG, DXF หรือ DGN เพื่อเปิด';
+
+  @override
+  String get info => 'ข้อมูล';
+
+  @override
+  String get dismiss => 'ปิด';
+
+  @override
+  String repeatCommand(String command) {
+    return 'ทำซ้ำ $command';
+  }
+
+  @override
+  String get undo => 'เลิกทำ';
+
+  @override
+  String undoNamed(String label) {
+    return 'เลิกทำ $label';
+  }
+
+  @override
+  String get redo => 'ทำซ้ำ';
+
+  @override
+  String redoNamed(String label) {
+    return 'ทำซ้ำ $label';
+  }
+
+  @override
+  String get deselectAll => 'ยกเลิกการเลือกทั้งหมด';
+
+  @override
+  String get selectAll => 'เลือกทั้งหมด';
+
+  @override
+  String get undoPaste => 'วาง';
+
+  @override
+  String get propertiesTab => 'คุณสมบัติ';
+
+  @override
+  String get layersTab => 'เลเยอร์';
+
+  @override
+  String get closeDrawing => 'ปิดแบบ';
+
+  @override
+  String get zoomOut => 'ซูมออก (−)';
+
+  @override
+  String get zoomIn => 'ซูมเข้า (+)';
+
+  @override
+  String get zoomExtentsHome => 'ซูมทั้งหมด (Home)';
+
+  @override
+  String get zoomExtents => 'ซูมทั้งหมด';
+
+  @override
+  String get propertiesAndLayers => 'คุณสมบัติและเลเยอร์';
+
+  @override
+  String get fileMenu => 'ไฟล์';
+
+  @override
+  String get openFile => 'เปิด…';
+
+  @override
+  String get save => 'บันทึก';
+
+  @override
+  String get saveAsDxf => 'บันทึกเป็น DXF…';
+
+  @override
+  String get language => 'ภาษา';
+
+  @override
+  String get languageSystem => 'ตามระบบ';
+
+  @override
+  String get toolSelect => 'เลือก';
+
+  @override
+  String get toolPan => 'แพน';
+
+  @override
+  String get toolZoomWindow => 'ซูมตามกรอบ (Z)';
+
+  @override
+  String get toolMeasure => 'วัด (DI)';
+
+  @override
+  String get showLineweights => 'แสดงความหนาเส้น';
+
+  @override
+  String get darkBackground => 'พื้นหลังสีเข้ม';
+
+  @override
+  String get displayMenu => 'การแสดงผล';
+
+  @override
+  String get drawingInfo => 'ข้อมูลแบบ';
+
+  @override
+  String drawingInfoMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ข้อมูลแบบ ($countString ข้อความจากตัวอ่าน)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drawAndModify => 'วาดและแก้ไข';
+
+  @override
+  String get paletteDraw => 'วาด';
+
+  @override
+  String get paletteModify => 'แก้ไข';
+
+  @override
+  String get hintDragZoomBox => 'ลากกรอบเพื่อซูมไปยังบริเวณนั้น';
+
+  @override
+  String get hintMeasureFirstClick => 'คลิกจุดแรก · สแนปไปที่จุดยอด';
+
+  @override
+  String get hintMeasureFirstTap => 'แตะจุดแรก · สแนปไปที่จุดยอด';
+
+  @override
+  String get hintMeasureSecondClick => 'คลิกจุดที่สอง';
+
+  @override
+  String get hintMeasureSecondTap => 'แตะจุดที่สอง';
+
+  @override
+  String get doneEsc => 'เสร็จ (Esc)';
+
+  @override
+  String statusLayers(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$visibleString/$totalString เลเยอร์',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusSelected(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'เลือก $countString';
+  }
+
+  @override
+  String get statusGrid => 'GRID';
+
+  @override
+  String get statusSnap => 'SNAP';
+
+  @override
+  String get statusPolar => 'POLAR';
+
+  @override
+  String get statusOsnap => 'OSNAP';
+
+  @override
+  String get statusOrtho => 'ORTHO';
+
+  @override
+  String get statusGridTooltip => 'แสดงกริด (F7)';
+
+  @override
+  String get statusSnapTooltip => 'สแนปกริด (F9)';
+
+  @override
+  String get statusPolarTooltip => 'การติดตามแบบโพลาร์, 45° (F10)';
+
+  @override
+  String get statusOsnapTooltip => 'สแนปวัตถุ (F3)';
+
+  @override
+  String get statusOrthoTooltip => 'โหมดออร์โธ (F8)';
+
+  @override
+  String get typeACommand => 'พิมพ์คำสั่ง';
+
+  @override
+  String get typeAValue => 'พิมพ์ค่า';
+
+  @override
+  String get valueHint => 'ค่า, x,y หรือ @dx,dy';
+
+  @override
+  String get enterKey => 'Enter';
+
+  @override
+  String get infoFormat => 'รูปแบบ';
+
+  @override
+  String get infoVersion => 'เวอร์ชัน';
+
+  @override
+  String get infoUnits => 'หน่วย';
+
+  @override
+  String get infoModelEntities => 'วัตถุใน Model';
+
+  @override
+  String get infoLayers => 'เลเยอร์';
+
+  @override
+  String get infoBlocks => 'บล็อก';
+
+  @override
+  String get infoLayouts => 'เลย์เอาต์';
+
+  @override
+  String get infoNone => 'ไม่มี';
+
+  @override
+  String get unitsNotSet => 'ไม่ได้ตั้งค่า';
+
+  @override
+  String unitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'inches': 'นิ้ว',
+      'feet': 'ฟุต',
+      'miles': 'ไมล์',
+      'millimeters': 'มิลลิเมตร',
+      'centimeters': 'เซนติเมตร',
+      'meters': 'เมตร',
+      'kilometers': 'กิโลเมตร',
+      'other': 'ไม่มีหน่วย',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get readWithoutProblems => 'อ่านได้โดยไม่มีปัญหา';
+
+  @override
+  String readerMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ข้อความจากตัวอ่าน ($countString)';
+  }
+
+  @override
+  String moreMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '…และอีก $countString รายการ';
+  }
+
+  @override
+  String get noSelection => 'ไม่มีการเลือก';
+
+  @override
+  String get currentLayer => 'เลเยอร์ปัจจุบัน';
+
+  @override
+  String get selectionHelp =>
+      'เลือกวัตถุเพื่อดูและเปลี่ยนคุณสมบัติ คลิกเพื่อเลือก ลากจากซ้ายไปขวาเพื่อเลือกแบบกรอบ หรือจากขวาไปซ้ายเพื่อเลือกแบบตัดผ่าน';
+
+  @override
+  String selectionOfType(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type ($countString)';
+  }
+
+  @override
+  String selectionAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ทั้งหมด ($countString)';
+  }
+
+  @override
+  String typeCount(String type, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$type $countString';
+  }
+
+  @override
+  String get sectionGeneral => 'ทั่วไป';
+
+  @override
+  String get sectionGeometry => 'เรขาคณิต';
+
+  @override
+  String get propLayer => 'เลเยอร์';
+
+  @override
+  String get propColor => 'สี';
+
+  @override
+  String get propLinetype => 'ชนิดเส้น';
+
+  @override
+  String get propLineweight => 'ความหนาเส้น';
+
+  @override
+  String get varies => '*หลากหลาย*';
+
+  @override
+  String lineweightMm(String value) {
+    return '$value มม.';
+  }
+
+  @override
+  String get propStartX => 'X เริ่มต้น';
+
+  @override
+  String get propStartY => 'Y เริ่มต้น';
+
+  @override
+  String get propEndX => 'X สิ้นสุด';
+
+  @override
+  String get propEndY => 'Y สิ้นสุด';
+
+  @override
+  String get propLength => 'ความยาว';
+
+  @override
+  String get propAngle => 'มุม';
+
+  @override
+  String get propCenterX => 'X ศูนย์กลาง';
+
+  @override
+  String get propCenterY => 'Y ศูนย์กลาง';
+
+  @override
+  String get propRadius => 'รัศมี';
+
+  @override
+  String get propDiameter => 'เส้นผ่านศูนย์กลาง';
+
+  @override
+  String get propCircumference => 'เส้นรอบวง';
+
+  @override
+  String get propArea => 'พื้นที่';
+
+  @override
+  String get propStartAngle => 'มุมเริ่มต้น';
+
+  @override
+  String get propEndAngle => 'มุมสิ้นสุด';
+
+  @override
+  String get propArcLength => 'ความยาวส่วนโค้ง';
+
+  @override
+  String get propVertices => 'จุดยอด';
+
+  @override
+  String get propClosed => 'ปิด';
+
+  @override
+  String get propGlobalWidth => 'ความกว้างรวม';
+
+  @override
+  String get propContents => 'เนื้อหา';
+
+  @override
+  String get propHeight => 'ความสูง';
+
+  @override
+  String get propRotation => 'การหมุน';
+
+  @override
+  String get propPosition => 'ตำแหน่ง';
+
+  @override
+  String get propStyle => 'สไตล์';
+
+  @override
+  String get propName => 'ชื่อ';
+
+  @override
+  String get propScale => 'มาตราส่วน';
+
+  @override
+  String get propAttribute => 'แอตทริบิวต์';
+
+  @override
+  String get propPointX => 'X';
+
+  @override
+  String get propPointY => 'Y';
+
+  @override
+  String get propExtentsMin => 'ขอบเขตต่ำสุด';
+
+  @override
+  String get propExtentsMax => 'ขอบเขตสูงสุด';
+
+  @override
+  String get editText => 'แก้ไขข้อความ';
+}
