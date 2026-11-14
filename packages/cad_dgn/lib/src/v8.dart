@@ -1404,6 +1404,8 @@ class DgnV8Reader {
   /// Reads a referenced file and adds its models' content as blocks
   /// prefixed with the file name. Returns the target model, or null when
   /// the file wasn't supplied or can't be read.
+  final _referenceSpelling = <String, String>{};
+
   _Model? _external(String file, String? modelName) {
     final key = _fileKey(file);
     final data = _references[key];
@@ -1421,7 +1423,9 @@ class DgnV8Reader {
       );
       return null;
     }
-    final prefix = '*Ref[$file]';
+    // Named after the first spelling seen, so a file attached again as
+    // `other.DGN` finds the blocks loaded for `Other.dgn`.
+    final prefix = '*Ref[${_referenceSpelling.putIfAbsent(key, () => file)}]';
     final loaded = _loadedReferences[key];
     final (DgnV8Reader reader, CadDrawing drawing) =
         loaded ??

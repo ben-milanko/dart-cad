@@ -1109,22 +1109,15 @@ void main() {
       expect(d.linetypes.keys, contains('Fence'));
     });
 
-    test(
-      'one file attached under two spellings resolves both inserts',
-      skip:
-          'bug: the second attachment reuses the loaded reference but '
-          'prefixes its insert with its own spelling of the file name, so '
-          'it names a block that does not exist (DgnV8Reader._external)',
-      () {
-        final d = readDgn(
-          host([attachFile('Other.dgn'), attachFile('other.DGN')]),
-          references: {'Other.dgn': other},
-        );
-        for (final i in d.modelSpace.whereType<CadInsert>()) {
-          expect(d.blocks[i.block], isNotNull, reason: i.block);
-        }
-      },
-    );
+    test('one file attached under two spellings resolves both inserts', () {
+      final d = readDgn(
+        host([attachFile('Other.dgn'), attachFile('other.DGN')]),
+        references: {'Other.dgn': other},
+      );
+      for (final i in d.modelSpace.whereType<CadInsert>()) {
+        expect(d.blocks[i.block], isNotNull, reason: i.block);
+      }
+    });
 
     test('unknown model, non-V8 and cyclic references', () {
       final notV8 = v7File([v7Tcb()]);

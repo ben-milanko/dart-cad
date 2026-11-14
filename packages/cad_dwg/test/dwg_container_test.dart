@@ -169,27 +169,20 @@ void main() {
       expect(readR15Container(big, DwgVersion.r2000).headerVars, isNull);
     });
 
-    test(
-      'a class section size past the end of the file is a warning',
-      () {
-        final b = sample(DwgVersion.r2000);
-        final bytes = b.toR15Bytes();
-        // The classes start 20 bytes before the end: the size field is
-        // readable but the bit limit it implies lies past the data.
-        final bd = ByteData.sublistView(bytes);
-        for (var p = 0x19; p < 0x19 + 27; p += 9) {
-          if (bytes[p] == 1) {
-            bd.setUint32(p + 1, bytes.length - 20, Endian.little);
-          }
+    test('a class section size past the end of the file is a warning', () {
+      final b = sample(DwgVersion.r2000);
+      final bytes = b.toR15Bytes();
+      // The classes start 20 bytes before the end: the size field is
+      // readable but the bit limit it implies lies past the data.
+      final bd = ByteData.sublistView(bytes);
+      for (var p = 0x19; p < 0x19 + 27; p += 9) {
+        if (bytes[p] == 1) {
+          bd.setUint32(p + 1, bytes.length - 20, Endian.little);
         }
-        final f = readR15Container(bytes, DwgVersion.r2000);
-        expect(f.warnings.single, startsWith('classes section unreadable'));
-      },
-      skip:
-          'BUG: BitReader trusts a bitLimit beyond its bytes, so the read '
-          'throws RangeError, which readR15Container (and readDwg) do not '
-          'catch',
-    );
+      }
+      final f = readR15Container(bytes, DwgVersion.r2000);
+      expect(f.warnings.single, startsWith('classes section unreadable'));
+    });
   });
 
   group('object map', () {

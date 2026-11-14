@@ -115,6 +115,9 @@ DwgFile readR15Container(Uint8List bytes, DwgVersion version) {
     try {
       final cr = BitReader(bytes, bitPosition: (classLoc.$1 + 16) * 8);
       final size = cr.readRL();
+      if (cr.bitPosition ~/ 8 + size > bytes.length) {
+        throw DwgFormatException('size $size passes the end of the file');
+      }
       _readClassesR15(bytes, cr.bitPosition, size, classes);
     } on DwgFormatException catch (e) {
       warnings.add('classes section unreadable: ${e.message}');
