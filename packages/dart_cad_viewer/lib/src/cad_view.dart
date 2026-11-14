@@ -34,6 +34,12 @@ import 'cad_view_controller.dart';
 /// Drawn from a cached [ui.Picture], so panning and zooming don't re-walk
 /// the display list.
 class CadView extends StatefulWidget {
+  /// Font family for drawing text and the canvas labels (snap names,
+  /// measurements) when nothing more specific is set; null is the platform
+  /// default. Screenshot tests set it because the test engine always draws
+  /// the platform default with its placeholder font.
+  static String? defaultFontFamily;
+
   const CadView({
     super.key,
     required this.controller,
@@ -1031,6 +1037,7 @@ class _OverlayPainter extends CustomPainter {
               (dark ? const Color(0xFF1E2127) : const Color(0xFFFFFFFF)),
           fontSize: 12,
           fontWeight: FontWeight.w600,
+          fontFamily: CadView.defaultFontFamily,
         ),
       ),
       textDirection: TextDirection.ltr,
