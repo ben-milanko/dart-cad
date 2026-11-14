@@ -21,7 +21,12 @@ class CadPictureRecorder {
     this.pixelsPerUnit,
     this.colorOverride,
     this.hairlineWidth = 0,
+    this.devicePixelRatio = 1,
   });
+
+  /// Device pixels per logical pixel of the screen the picture is for
+  /// (see [maxGlyphDevicePixels]).
+  final double devicePixelRatio;
 
   /// Width (in drawing units) of lines with no lineweight; 0 is one
   /// device pixel. Highlights pass a few pixels' worth.
@@ -194,8 +199,27 @@ class CadPictureRecorder {
     return Color(0xFF000000 | c);
   }
 
+  /// Text drawn smaller than this on screen (pixels) is left out: it
+  /// can't be read, and each size is another glyph rasterisation.
+  static const minTextPixels = 0.5;
+
+  /// Glyphs bigger than this many device pixels are left out. Impeller
+  /// rasterises glyphs at their on-screen size into a texture atlas, and a
+  /// few huge glyphs overflow the device's texture limit, which fails the
+  /// atlas for the whole frame (every label in the app goes blank). Text
+  /// this big fills most of a phone screen per letter.
+  static const maxGlyphDevicePixels = 1024.0;
+
   void _drawText(Canvas canvas, CadTextRun t) {
     if (t.height <= 0 || !t.height.isFinite) return;
+    final ppu = pixelsPerUnit;
+    if (ppu != null) {
+      // The picture is shown at up to twice ppu (see CadView's zoom
+      // buckets).
+      final px = t.height * ppu;
+      final widest = px * 2 * devicePixelRatio * math.max(1.0, t.widthFactor);
+      if (px * 2 < minTextPixels || widest > maxGlyphDevicePixels) return;
+    }
     // Lay out at a fixed size and scale, so tiny or huge drawing units
     // don't hit font-size limits.
     final k = t.height / (_capHeight * _layoutFontSize);
