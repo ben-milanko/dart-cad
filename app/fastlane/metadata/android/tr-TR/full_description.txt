@@ -1,0 +1,30 @@
+DartCAD, CAD çizimlerini telefonunuzda, tabletinizde veya bilgisayarınızda açar ve hiçbir şey yüklemeden düzenlemenizi sağlar.
+
+Bir ölçüyü kontrol etmek, katmanları açıp kapatmak, pafta düzenlerine göz atmak ya da bildiğiniz komutlarla hızlı bir değişiklik yapmak için DWG, DXF veya DGN dosyası açın. Düzenlemeleriniz DXF dosyası olarak kaydedilir.
+
+Hiçbir şey yüklenmez. Hesap yok, eşitleme yok, reklam yok.
+
+Görüntüleme:
+
+• DWG (R13–2018), DXF (R12–2018) ve DGN (V7 ve V8)
+• Model alanı ve görünüm pencereleriyle kağıt alanı düzenleri
+• Taramalar, kesikli ve özel çizgi tipleri, çizgi kalınlıkları
+• Kaydırma, iki parmakla yakınlaştırma, sınırlara veya pencereye yakınlaştırma
+• Geometriye kenetlenerek mesafe ve açı ölçümü
+• Aramalı katman listesi: göster ve gizle, yalnız göster, kilitle
+• Okunamayan öğeler dahil çizim bilgileri
+
+Düzenleme:
+
+• Alışılmış kısaltmalarla komut satırı: L, PL, C, A, REC, T, H, M, CO, RO, SC, MI, O, TR, EX, F, AR ve daha fazlası
+• Çizgi, çoklu çizgi, daire, yay, dikdörtgen, metin, nokta, tarama ve doğrusal ölçü çizimi
+• Taşı, kopyala, döndür, ölçekle, aynala, ötele, buda, uzat, kavis, esnet, birleştir, patlat ve dizi
+• Nesne kenetleme, ortho, kutupsal izleme ve ızgara kenetleme
+• Koordinat girişi: mutlak, göreli (@dx,dy) veya kutupsal (@distance<angle)
+• Pencere ve kesişim seçimi, tutamaçlar ve özellik eşleme
+• Katman, renk, çizgi tipi, çizgi kalınlığı, geometri ve metin için özellikler paneli
+• Geri al ve yinele, kopyala ve yapıştır
+
+DWG ve DGN çizimleri düzenlemek için açılır ve diğer CAD programlarının açabileceği bir DXF kopyası (R2000 formatı) olarak kaydedilir. DartCAD, DWG veya DGN dosyası yazmaz.
+
+Android, iPhone, iPad ve Mac'in yanı sıra Windows, Linux ve web'de çalışır. Çizimleri dosya yöneticinizden ya da masaüstünde sürükle-bırak ile açar. Telefon ve tabletlerde dokunmatik, masaüstünde klavye ve fare kullanımı için tasarlandı. Açık ve koyu tema.

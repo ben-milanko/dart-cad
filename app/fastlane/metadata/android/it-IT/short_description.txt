@@ -1,0 +1,1 @@
+Apri disegni DWG, DXF e DGN offline. Misura, controlla i layer e modifica.

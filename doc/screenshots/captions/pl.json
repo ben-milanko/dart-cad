@@ -1,0 +1,26 @@
+{
+  "locale": "pl",
+  "_comment": "Localized marketing-screenshot captions. Keyed app/<basename>, matching the raw capture PNG names under doc/screenshots/app/<platform>/. Each entry is the headline and subtitle that tool/compose_marketing.dart sets above the framed store shot; \\n breaks the subtitle. Keep headlines short (they set large) and follow App Store Guideline 2.3.10: no other-platform names (Android, Windows, Linux, web) in any caption, in any language.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "Otwieraj DWG, DXF i DGN",
+      "subtitle": "Rysunki CAD na Twoim urządzeniu.\nBez konta. Bez wysyłania."
+    },
+    "app/02-command": {
+      "headline": "Znane polecenia",
+      "subtitle": "Wiersz poleceń, lokalizacja obiektów\ni podgląd na żywo."
+    },
+    "app/03-layers": {
+      "headline": "Warstwy i arkusze",
+      "subtitle": "Pokazuj, ukrywaj, izoluj i blokuj warstwy.\nPrzełączaj się na arkusze."
+    },
+    "app/04-edit": {
+      "headline": "Edytuj i zapisz w DXF",
+      "subtitle": "Uchwyty, właściwości, utnij,\nodsuń, zaokrąglij i więcej."
+    },
+    "app/05-measure": {
+      "headline": "Zmierz wszystko",
+      "subtitle": "Odległości i kąty z przyciąganiem\ndo geometrii. Jasny lub ciemny."
+    }
+  }
+}

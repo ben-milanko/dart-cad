@@ -1,0 +1,30 @@
+DartCAD ouvre les dessins CAO sur votre iPhone, iPad et Mac, et vous permet de les modifier sans rien envoyer en ligne.
+
+Ouvrez un fichier DWG, DXF ou DGN pour vérifier une cote, activer ou désactiver des calques, parcourir les présentations ou faire une modification rapide avec les commandes que vous connaissez déjà. Vos modifications sont enregistrées dans un fichier DXF.
+
+Rien n'est envoyé en ligne. Pas de compte, pas de synchronisation, pas de publicité.
+
+Affichage :
+
+• DWG (R13 à 2018), DXF (R12 à 2018) et DGN (V7 et V8)
+• Espace objet et présentations en espace papier, avec leurs fenêtres
+• Hachures, types de ligne discontinus et personnalisés, épaisseurs de ligne
+• Panoramique, zoom à deux doigts, zoom étendu ou zoom fenêtre
+• Mesure de distances et d'angles, avec accrochage à la géométrie
+• Liste des calques avec recherche, affichage et masquage, isolement et verrouillage
+• Informations sur le dessin, y compris tout ce qui n'a pas pu être lu
+
+Édition :
+
+• Une ligne de commande avec les alias habituels : L, PL, C, A, REC, T, H, M, CO, RO, SC, MI, O, TR, EX, F, AR et d'autres
+• Lignes, polylignes, cercles, arcs, rectangles, texte, points, hachures et cotes linéaires
+• Déplacer, copier, rotation, échelle, miroir, décaler, ajuster, prolonger, raccord, étirer, joindre, décomposer et réseaux
+• Accrochage aux objets, ortho, repérage polaire et accrochage à la grille
+• Saisie des coordonnées : absolues, relatives (@dx,dy) ou polaires (@distance<angle)
+• Sélection par fenêtre et par capture, poignées et Copier les propriétés
+• Un panneau Propriétés pour le calque, la couleur, le type de ligne, l'épaisseur de ligne, la géométrie et le texte
+• Annuler et rétablir, copier et coller
+
+Les dessins DWG et DGN s'ouvrent en modification et s'enregistrent sous forme de copie DXF (format R2000) que les autres logiciels de CAO peuvent ouvrir. DartCAD n'écrit pas de fichiers DWG ni DGN.
+
+Ouvre les dessins depuis l'app Fichiers, ou par glisser-déposer sur Mac. Conçu pour le tactile sur iPhone et iPad, et pour le clavier et la souris sur Mac. Thèmes clair et sombre.

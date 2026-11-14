@@ -1,0 +1,26 @@
+{
+  "locale": "zh",
+  "_comment": "Simplified Chinese marketing-screenshot captions, keyed like en.json. \\n breaks the subtitle. Keep headlines short and follow App Store Guideline 2.3.10: no other-platform names (Android, Windows, Linux, web) in any caption, in any script.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "打开 DWG、DXF、DGN",
+      "subtitle": "在设备上查看 CAD 图纸。\n无需账户，不上传。"
+    },
+    "app/02-command": {
+      "headline": "熟悉的命令绘图",
+      "subtitle": "命令行、对象捕捉\n和实时预览。"
+    },
+    "app/03-layers": {
+      "headline": "图层与布局",
+      "subtitle": "显示、隐藏、单独显示和锁定图层。\n切换到图纸布局。"
+    },
+    "app/04-edit": {
+      "headline": "编辑后存为 DXF",
+      "subtitle": "夹点、特性、修剪、偏移、\n圆角等。"
+    },
+    "app/05-measure": {
+      "headline": "随手测量",
+      "subtitle": "捕捉几何图形测量距离和角度。\n浅色或深色主题。"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+DartCAD 0.1.0
+
+La première version. Ouvrez des dessins DWG, DXF et DGN, parcourez présentations et calques, et mesurez avec l'accrochage aux objets. Dessinez et modifiez avec les commandes CAO habituelles, puis enregistrez en DXF. Tout reste sur votre appareil.

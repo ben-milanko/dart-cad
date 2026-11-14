@@ -1,0 +1,3 @@
+DartCAD 0.1.0
+
+İlk sürüm. DWG, DXF ve DGN çizimlerini açın, düzenler ve katmanlar arasında gezinin, nesne kenetleme ile ölçün. Tanıdık CAD komutlarıyla çizip değiştirin ve düzenlemelerinizi DXF olarak kaydedin. Her şey cihazınızda kalır.

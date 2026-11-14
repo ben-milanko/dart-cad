@@ -1,0 +1,21 @@
+DartCAD 0.1.0
+
+Phiên bản đầu tiên của DartCAD.
+
+MỞ VÀ XEM
+• Mở bản vẽ DWG (R13 đến 2018), DXF và DGN (V7 và V8).
+• Chuyển giữa không gian mô hình và các layout bản vẽ cùng khung nhìn của chúng.
+• Hiện, ẩn, cô lập và khóa layer, tìm kiếm trong danh sách layer.
+• Đo khoảng cách và góc với bắt điểm đối tượng.
+
+VẼ VÀ HIỆU CHỈNH
+• Gõ lệnh và lệnh tắt trên dòng lệnh, hoặc chọn từ bảng công cụ.
+• Vẽ đường thẳng, đa tuyến, đường tròn, cung tròn, hình chữ nhật, văn bản, mặt cắt và kích thước.
+• Di chuyển, sao chép, xoay, thu phóng tỉ lệ, đối xứng, offset, trim, extend, fillet và array.
+• Sửa layer, màu, kiểu đường và độ dày nét trong bảng thuộc tính.
+• Hoàn tác và làm lại mọi thay đổi.
+
+LƯU
+• Lưu các thay đổi thành tệp DXF. Bản vẽ DWG và DGN được lưu thành bản sao DXF.
+
+Mọi thứ chạy trên thiết bị của bạn. Không tài khoản và không có gì bị tải lên.

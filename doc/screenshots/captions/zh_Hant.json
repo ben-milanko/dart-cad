@@ -1,0 +1,26 @@
+{
+  "locale": "zh_Hant",
+  "_comment": "Traditional Chinese (Taiwan) marketing-screenshot captions, keyed like en.json. \\n breaks the subtitle. Keep headlines short and follow App Store Guideline 2.3.10: no other-platform names (Android, Windows, Linux, web) in any caption, in any script.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "開啟 DWG、DXF、DGN",
+      "subtitle": "在裝置上檢視 CAD 圖面。\n不需帳號，不會上傳。"
+    },
+    "app/02-command": {
+      "headline": "用熟悉的指令繪圖",
+      "subtitle": "指令列、物件鎖點\n與即時預覽。"
+    },
+    "app/03-layers": {
+      "headline": "圖層與配置",
+      "subtitle": "顯示、隱藏、單獨顯示與鎖住圖層。\n切換到圖紙配置。"
+    },
+    "app/04-edit": {
+      "headline": "編輯後存成 DXF",
+      "subtitle": "掣點、性質、修剪、偏移、\n圓角等功能。"
+    },
+    "app/05-measure": {
+      "headline": "隨手量測",
+      "subtitle": "鎖點至幾何圖形量測距離與角度。\n淺色或深色主題。"
+    }
+  }
+}

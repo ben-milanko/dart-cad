@@ -1,0 +1,26 @@
+{
+  "locale": "ar",
+  "_comment": "Localized marketing-screenshot captions, keyed like en.json (app/<basename>). Headline and subtitle set above the framed store shot; \\n breaks the subtitle. Guideline 2.3.10: no other-platform names in any caption.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "افتح DWG وDXF وDGN",
+      "subtitle": "رسومات CAD على جهازك.\nبلا حساب. بلا رفع للملفات."
+    },
+    "app/02-command": {
+      "headline": "ارسم بأوامر مألوفة",
+      "subtitle": "سطر الأوامر والتقاط الكائنات\nومعاينة مباشرة."
+    },
+    "app/03-layers": {
+      "headline": "الطبقات والتخطيطات",
+      "subtitle": "أظهر الطبقات وأخفها واعزلها واقفلها،\nوانتقل إلى تخطيطات اللوحات."
+    },
+    "app/04-edit": {
+      "headline": "عدّل واحفظ بصيغة DXF",
+      "subtitle": "المقابض والخصائص والقص والإزاحة\nوتدوير الزوايا والمزيد."
+    },
+    "app/05-measure": {
+      "headline": "قِس أي شيء",
+      "subtitle": "مسافات وزوايا ملتقطة إلى\nالأشكال الهندسية. فاتح أو داكن."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "locale": "ja",
+  "_comment": "Japanese marketing-screenshot captions, keyed like en.json. \\n breaks the subtitle. Keep headlines short and follow App Store Guideline 2.3.10: no other-platform names (Android, Windows, Linux, web) in any caption, in any script.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "DWG・DXF・DGNを開く",
+      "subtitle": "CAD図面をデバイス上で。\nアカウント不要、アップロードなし。"
+    },
+    "app/02-command": {
+      "headline": "おなじみのコマンドで作図",
+      "subtitle": "コマンドライン、オブジェクトスナップ、\nリアルタイムプレビュー。"
+    },
+    "app/03-layers": {
+      "headline": "画層とレイアウト",
+      "subtitle": "画層の表示/非表示、単独表示、ロック。\nシートのレイアウトに切り替え。"
+    },
+    "app/04-edit": {
+      "headline": "編集してDXFで保存",
+      "subtitle": "グリップ、プロパティ、トリム、\nオフセット、フィレットなど。"
+    },
+    "app/05-measure": {
+      "headline": "何でも計測",
+      "subtitle": "ジオメトリにスナップして距離と角度を。\nライト/ダークテーマ対応。"
+    }
+  }
+}

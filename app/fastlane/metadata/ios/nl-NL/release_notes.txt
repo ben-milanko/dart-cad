@@ -1,0 +1,21 @@
+DartCAD 0.1.0
+
+De eerste versie van DartCAD.
+
+OPENEN EN BEKIJKEN
+• Open DWG- (R13 t/m 2018), DXF- en DGN-tekeningen (V7 en V8).
+• Wissel tussen modelspace en de layouts, met hun viewports.
+• Toon, verberg, isoleer en vergrendel layers, en doorzoek de layerlijst.
+• Meet afstanden en hoeken met objectsnaps.
+
+TEKENEN EN WIJZIGEN
+• Typ commando's en aliassen op de commandoregel, of kies ze uit het gereedschapspalet.
+• Teken lijnen, polylijnen, cirkels, bogen, rechthoeken, tekst, arceringen en maten.
+• Verplaatsen, kopiëren, roteren, schalen, spiegelen, offset, trim, extend, fillet en array.
+• Wijzig layer, kleur, lijntype en lijndikte in het eigenschappenpaneel.
+• Maak elke wijziging ongedaan en voer ze opnieuw uit.
+
+OPSLAAN
+• Sla je wijzigingen op als DXF-bestand. DWG- en DGN-tekeningen worden opgeslagen als DXF-kopie.
+
+Alles draait op je apparaat. Geen account en er wordt niets geüpload.

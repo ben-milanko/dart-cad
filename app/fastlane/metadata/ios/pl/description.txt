@@ -1,0 +1,30 @@
+DartCAD otwiera rysunki CAD na iPhonie, iPadzie i Macu i pozwala je edytować bez wysyłania czegokolwiek.
+
+Otwórz plik DWG, DXF lub DGN, żeby sprawdzić wymiar, włączyć lub wyłączyć warstwy, przejrzeć arkusze albo szybko coś poprawić poleceniami, które już znasz. Zmiany zapisują się w pliku DXF.
+
+Nic nie jest wysyłane. Bez konta, bez synchronizacji i bez reklam.
+
+Przeglądanie:
+
+• DWG (od R13 do 2018), DXF (od R12 do 2018) i DGN (V7 i V8)
+• Obszar modelu i arkusze w obszarze papieru wraz z rzutniami
+• Kreskowania, linie przerywane i niestandardowe rodzaje linii oraz szerokości linii
+• Przesuwanie widoku, powiększanie dwoma palcami, zoom do zakresu lub oknem
+• Pomiar odległości i kątów z przyciąganiem do geometrii
+• Lista warstw z wyszukiwaniem, pokazywaniem i ukrywaniem, izolowaniem i blokowaniem
+• Informacje o rysunku, w tym o wszystkim, czego nie udało się odczytać
+
+Edycja:
+
+• Wiersz poleceń ze znanymi skrótami: L, PL, C, A, REC, T, H, M, CO, RO, SC, MI, O, TR, EX, F, AR i innymi
+• Rysowanie linii, polilinii, okręgów, łuków, prostokątów, tekstu, punktów, kreskowań i wymiarów liniowych
+• Przesuń, kopiuj, obróć, skala, lustro, odsuń, utnij, wydłuż, zaokrąglij, rozciągnij, połącz, rozbij i szyki
+• Lokalizacja względem obiektów, orto, śledzenie biegunowe i skok
+• Wpisywanie współrzędnych: bezwzględnych, względnych (@dx,dy) lub biegunowych (@distance<angle)
+• Wybór oknem i oknem przecinającym, uchwyty i dopasowanie właściwości
+• Panel właściwości: warstwa, kolor, rodzaj linii, szerokość linii, geometria i tekst
+• Cofnij i ponów, kopiuj i wklej
+
+Rysunki DWG i DGN otwierają się do edycji i zapisują jako kopia DXF (format R2000), którą otworzą inne programy CAD. DartCAD nie zapisuje plików DWG ani DGN.
+
+Otwiera rysunki z aplikacji Pliki lub przez przeciąganie i upuszczanie na Macu. Stworzony do obsługi dotykiem na iPhonie i iPadzie oraz klawiaturą i myszą na Macu. Jasny i ciemny motyw.

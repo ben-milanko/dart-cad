@@ -1,0 +1,1 @@
+cad,disegno,planimetria,progetto,tavole,layer,layout,ingegneria,architetto,rilievo,quote,2d,cantiere

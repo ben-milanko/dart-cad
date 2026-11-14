@@ -1,0 +1,1 @@
+Trình xem và sửa CAD chạy hoàn toàn trên thiết bị. Mở bản vẽ DWG, DXF và DGN, đo đạc, chỉnh sửa bằng lệnh quen thuộc và lưu thành DXF. Không tài khoản, không tải lên.

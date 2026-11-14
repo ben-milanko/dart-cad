@@ -1,0 +1,26 @@
+{
+  "locale": "vi",
+  "_comment": "Localized marketing-screenshot captions, keyed like en.json (app/<basename>). Headline and subtitle set above the framed store shot; \\n breaks the subtitle. Guideline 2.3.10: no other-platform names in any caption.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "Mở DWG, DXF và DGN",
+      "subtitle": "Bản vẽ CAD trên thiết bị của bạn.\nKhông tài khoản. Không tải lên."
+    },
+    "app/02-command": {
+      "headline": "Vẽ bằng lệnh quen thuộc",
+      "subtitle": "Dòng lệnh, bắt điểm đối tượng\nvà xem trước trực tiếp."
+    },
+    "app/03-layers": {
+      "headline": "Layer và layout",
+      "subtitle": "Hiện, ẩn, cô lập và khóa layer.\nChuyển sang các layout bản vẽ."
+    },
+    "app/04-edit": {
+      "headline": "Sửa rồi lưu thành DXF",
+      "subtitle": "Grip, thuộc tính, trim, offset,\nfillet và nhiều hơn nữa."
+    },
+    "app/05-measure": {
+      "headline": "Đo mọi thứ",
+      "subtitle": "Khoảng cách và góc, bắt điểm\nvào hình học. Sáng hoặc tối."
+    }
+  }
+}

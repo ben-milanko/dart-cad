@@ -1,0 +1,26 @@
+{
+  "locale": "hi",
+  "_comment": "Localized marketing-screenshot captions, keyed like en.json (app/<basename>). Headline and subtitle set above the framed store shot; \\n breaks the subtitle. Guideline 2.3.10: no other-platform names in any caption.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "DWG, DXF और DGN खोलें",
+      "subtitle": "आपके डिवाइस पर CAD ड्रॉइंग।\nन अकाउंट, न अपलोड।"
+    },
+    "app/02-command": {
+      "headline": "जाने-पहचाने कमांड",
+      "subtitle": "कमांड लाइन, ऑब्जेक्ट स्नैप\nऔर लाइव प्रीव्यू।"
+    },
+    "app/03-layers": {
+      "headline": "लेयर और लेआउट",
+      "subtitle": "लेयर दिखाएँ, छिपाएँ, सोलो और लॉक करें।\nशीट लेआउट पर जाएँ।"
+    },
+    "app/04-edit": {
+      "headline": "एडिट करें, DXF में सेव",
+      "subtitle": "ग्रिप्स, प्रॉपर्टीज़, ट्रिम, ऑफ़सेट,\nफ़िलेट और बहुत कुछ।"
+    },
+    "app/05-measure": {
+      "headline": "कुछ भी मापें",
+      "subtitle": "ज्योमेट्री पर स्नैप होकर दूरी\nऔर कोण। लाइट या डार्क।"
+    }
+  }
+}

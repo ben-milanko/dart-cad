@@ -1,0 +1,1 @@
+Visor y editor CAD que funciona por completo en tu dispositivo. Abre DWG, DXF y DGN, mide, edita con los comandos de siempre y guarda en DXF. Sin cuenta ni subidas.

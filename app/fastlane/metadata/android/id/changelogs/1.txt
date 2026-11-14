@@ -1,0 +1,3 @@
+DartCAD 0.1.0
+
+Rilis pertama. Buka gambar DWG, DXF, dan DGN, jelajahi layout dan layer, serta ukur dengan object snap. Gambar dan ubah dengan perintah CAD yang sudah dikenal, lalu simpan hasil edit sebagai DXF. Semuanya tetap di perangkat Anda.

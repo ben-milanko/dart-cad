@@ -1,0 +1,26 @@
+{
+  "locale": "th",
+  "_comment": "Localized marketing-screenshot captions, keyed like en.json (app/<basename>). Headline and subtitle set above the framed store shot; \\n breaks the subtitle. Guideline 2.3.10: no other-platform names in any caption.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "เปิด DWG, DXF และ DGN",
+      "subtitle": "แบบ CAD บนอุปกรณ์ของคุณ\nไม่ต้องมีบัญชี ไม่มีการอัปโหลด"
+    },
+    "app/02-command": {
+      "headline": "ใช้คำสั่งที่คุ้นเคย",
+      "subtitle": "บรรทัดคำสั่ง Object Snap\nและพรีวิวแบบสด"
+    },
+    "app/03-layers": {
+      "headline": "เลเยอร์และเลย์เอาต์",
+      "subtitle": "แสดง ซ่อน แสดงเดี่ยว และล็อกเลเยอร์\nสลับไปยังเลย์เอาต์แผ่นงาน"
+    },
+    "app/04-edit": {
+      "headline": "แก้ไขแล้วบันทึกเป็น DXF",
+      "subtitle": "กริป คุณสมบัติ Trim, Offset,\nFillet และอีกมากมาย"
+    },
+    "app/05-measure": {
+      "headline": "วัดได้ทุกอย่าง",
+      "subtitle": "ระยะและมุมที่สแนปกับรูปทรง\nธีมสว่างหรือมืด"
+    }
+  }
+}

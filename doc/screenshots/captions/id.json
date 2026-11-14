@@ -1,0 +1,26 @@
+{
+  "locale": "id",
+  "_comment": "Localized marketing-screenshot captions, keyed like en.json (app/<basename>). Headline and subtitle set above the framed store shot; \\n breaks the subtitle. Guideline 2.3.10: no other-platform names in any caption.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "Buka DWG, DXF, dan DGN",
+      "subtitle": "Gambar CAD di perangkat Anda.\nTanpa akun. Tanpa unggahan."
+    },
+    "app/02-command": {
+      "headline": "Perintah yang familier",
+      "subtitle": "Baris perintah, object snap,\ndan pratinjau langsung."
+    },
+    "app/03-layers": {
+      "headline": "Layer dan layout",
+      "subtitle": "Tampilkan, sembunyikan, solo, kunci layer.\nBeralih ke layout lembar gambar."
+    },
+    "app/04-edit": {
+      "headline": "Edit, simpan sebagai DXF",
+      "subtitle": "Grip, properti, trim, offset,\nfillet, dan lainnya."
+    },
+    "app/05-measure": {
+      "headline": "Ukur apa saja",
+      "subtitle": "Jarak dan sudut dengan snap\nke geometri. Terang atau gelap."
+    }
+  }
+}

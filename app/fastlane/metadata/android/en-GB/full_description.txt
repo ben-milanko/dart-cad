@@ -1,0 +1,30 @@
+DartCAD opens CAD drawings on your phone, tablet or computer, and lets you edit them without uploading anything.
+
+Open a DWG, DXF or DGN file to check a dimension, switch layers on and off, look through the sheet layouts, or make a quick change with the commands you already know. Your edits save as a DXF file.
+
+Nothing is uploaded. There's no account, no sync and no ads.
+
+Viewing:
+
+• DWG (R13 to 2018), DXF (R12 to 2018) and DGN (V7 and V8)
+• Model space and paper-space layouts with their viewports
+• Hatches, dashed and custom linetypes, and lineweights
+• Pan, pinch to zoom, zoom to extents or to a window
+• Measure distances and angles, snapping to the geometry
+• Layer list with search, show and hide, solo and lock
+• Drawing info, including anything the reader couldn't open
+
+Editing:
+
+• A command line with the usual aliases: L, PL, C, A, REC, T, H, M, CO, RO, SC, MI, O, TR, EX, F, AR and more
+• Draw lines, polylines, circles, arcs, rectangles, text, points, hatches and linear dimensions
+• Move, copy, rotate, scale, mirror, offset, trim, extend, fillet, stretch, join, explode and arrays
+• Object snaps, ortho, polar tracking and grid snap
+• Type coordinates: absolute, relative (@dx,dy) or polar (@distance<angle)
+• Window and crossing selection, grips and Match Properties
+• A properties panel for layer, colour, linetype, lineweight, geometry and text
+• Undo and redo, copy and paste
+
+DWG and DGN drawings open for editing and save as a DXF copy (R2000 format) that other CAD programs can open. DartCAD does not write DWG or DGN files.
+
+Runs on Android, iPhone, iPad and Mac, plus Windows, Linux and the web. Opens drawings from your file manager, or by drag and drop on desktop. Built for touch on phones and tablets and for keyboard and mouse on desktop. Light and dark themes.

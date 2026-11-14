@@ -1,0 +1,3 @@
+DartCAD 0.1.0
+
+La primera versión. Abre dibujos DWG, DXF y DGN, recorre presentaciones y capas, y mide con referencia a objetos. Dibuja y modifica con los comandos CAD de siempre y guarda tus cambios en DXF. Todo se queda en tu dispositivo.
