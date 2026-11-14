@@ -1,0 +1,1109 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:cad_dwg/src/bit_reader.dart';
+import 'package:cad_dwg/src/dwg_file.dart';
+import 'package:cad_dwg/src/dwg_reader.dart';
+import 'package:cad_dwg/src/objects.dart';
+import 'package:cad_model/cad_model.dart';
+import 'package:test/test.dart';
+
+import 'support/dwg_writer.dart';
+import 'support/fixtures.dart';
+
+CadDrawing build(DwgBuild b) => DwgDrawingBuilder(b.toFile()).build();
+
+T only<T>(List<CadEntity> es) => es.whereType<T>().single;
+
+List<String> messages(CadDrawing d) => [
+  for (final m in d.diagnostics) m.message,
+];
+
+void main() {
+  for (final v in DwgVersion.all) {
+    group('$v', () {
+      test('tables: layers, linetypes, styles, blocks, layouts', () {
+        final b = DwgBuild(v)..standardTables();
+        b.layout(H.layoutObj, 'Sheet 1', 1, H.paper);
+        b.layout(0x18, 'Model', 0, H.model);
+        final d = build(b);
+
+        expect(d.version, v.tag);
+        expect(d.layers.keys, containsAll(['0', 'Walls']));
+        final walls = d.layers['Walls']!;
+        expect(walls.linetype, 'DASHED');
+        expect(walls.frozen, isTrue);
+        expect(walls.locked, isTrue);
+        expect(walls.color, const CadIndexColor(3));
+        if (v.isR2000Plus) {
+          expect(walls.plottable, isTrue);
+          expect(walls.lineweight, 18);
+        }
+        expect(d.layers['0']!.linetype, 'Continuous');
+        expect(d.linetypes['DASHED']!.pattern, [0.5, -0.25]);
+        expect(d.linetypes['DASHED']!.description, 'DASHED ---');
+        expect(d.textStyles['Standard']!.height, 2.5);
+        expect(d.textStyles['Romans']!.widthFactor, 1);
+        expect(d.textStyles['Romans']!.font, 'romans.shx');
+        expect(d.blocks['B']!.basePoint, const CadVec3(1, 2, 3));
+        expect(d.blocks.containsKey('*Paper_Space'), isTrue);
+        expect(d.layouts.map((l) => l.name), ['Sheet 1']);
+        expect(d.layouts.single.block, '*Paper_Space');
+        expect(d.diagnostics, isEmpty);
+      });
+
+      test('every drawn entity type decodes', () {
+        final b = DwgBuild(v)..standardTables();
+        var hd = 0x40;
+        // LINE in 3D, with linetype by handle.
+        b.add(
+          b.entity(
+            DwgType.line,
+            hd++,
+            const Ent(layer: H.walls, ltypeFlags: 3, ltype: H.dashed),
+          )..line(const CadVec3(1, 2, 3), const CadVec3(4, 5, 6)),
+        );
+        // LINE flat, linetype by block / continuous.
+        b.add(
+          b.entity(DwgType.line, hd++, Ent(ltypeFlags: v.isR13R14 ? 0 : 1))
+            ..line(const CadVec3(1, 2), const CadVec3(1, 7)),
+        );
+        b.add(
+          b.entity(DwgType.circle, hd++, Ent(ltypeFlags: v.isR13R14 ? 0 : 2))
+            ..d.bd3(const CadVec3(5, 5))
+            ..d.bd(2)
+            ..bt(0.5)
+            ..be(const CadVec3(0, 0, -1)),
+        );
+        b.add(
+          b.entity(DwgType.arc, hd++)
+            ..d.bd3(const CadVec3(1, 1))
+            ..d.bd(3)
+            ..bt(0)
+            ..be(CadVec3.unitZ)
+            ..d.bd(0.25)
+            ..d.bd(1.5),
+        );
+        b.add(b.entity(DwgType.point, hd++)..d.bd3(const CadVec3(9, 8, 7)));
+        b.add(
+          b.entity(DwgType.ellipse, hd++)
+            ..d.bd3(const CadVec3(0, 0))
+            ..d.bd3(const CadVec3(4, 0))
+            ..d.bd3(CadVec3.unitZ)
+            ..d.bd(0.5)
+            ..d.bd(0)
+            ..d.bd(math.pi),
+        );
+        for (final t in [DwgType.solid, DwgType.trace]) {
+          final o = b.entity(t, hd++)
+            ..bt(0)
+            ..d.bd(2);
+          for (var i = 0; i < 4; i++) {
+            o.d.rd2(CadVec3(i.toDouble(), i * 2.0));
+          }
+          o.be(CadVec3.unitZ);
+          b.add(o);
+        }
+        b.add(
+          b.entity(DwgType.text, hd++)
+            ..text('Hello', align: const CadVec3(5, 6), style: H.romans),
+        );
+        final mo = b.entity(DwgType.mtext, hd++)
+          ..d.bd3(const CadVec3(1, 1))
+          ..d.bd3(CadVec3.unitZ)
+          ..d.bd3(const CadVec3(1, 0))
+          ..d.bd(30);
+        if (v.isR2007Plus) mo.d.bd(5);
+        b.add(
+          mo
+            ..d.bd(2)
+            ..d.bs(5)
+            ..d.bs(1)
+            ..d.bd(1)
+            ..d.bd(0)
+            ..tv(r'Multi\Pline')
+            ..ref(H.standard),
+        );
+        b.add(
+          b.entity(DwgType.viewport, hd++, const Ent(entmode: 1))
+            ..d.bd3(const CadVec3(100, 100))
+            ..d.bd(50)
+            ..d.bd(40)
+            ..vpTail(v),
+        );
+        b.add(
+          b.entity(DwgType.lwpolyline, hd++)..lwpolyline(
+            [(0, 0), (10, 0), (10, 10)],
+            flag: 512 | 16 | 32 | 4 | 8 | 2 | 1 | 1024,
+            constWidth: 0.5,
+            elevation: 3,
+            bulges: [0.5, 0, 0],
+            ids: [1, 2, 3],
+            widths: [(0.1, 0.2)],
+          ),
+        );
+        final d = build(b);
+        expect(d.diagnostics, isEmpty, reason: messages(d).join('\n'));
+        final ms = d.modelSpace;
+
+        final lines = ms.whereType<CadLine>().toList();
+        expect(lines, hasLength(2));
+        if (v.isR13R14) {
+          expect(lines[0].start, const CadVec3(1, 2, 3));
+        } else {
+          expect(lines[0].end, const CadVec3(4, 5, 6));
+        }
+        expect(lines[0].props.layer, 'Walls');
+        expect(lines[0].props.linetype.name, 'DASHED');
+        expect(lines[1].end, const CadVec3(1, 7));
+        if (!v.isR13R14) expect(lines[1].props.linetype.isByBlock, isTrue);
+
+        final circle = only<CadCircle>(ms);
+        expect(circle.radius, 2);
+        expect(circle.normal, const CadVec3(0, 0, -1));
+        if (!v.isR13R14) expect(circle.props.linetype.name, 'Continuous');
+        expect(only<CadArc>(ms).endAngle, 1.5);
+        expect(only<CadPoint>(ms).position, const CadVec3(9, 8, 7));
+        expect(only<CadEllipse>(ms).ratio, 0.5);
+        final solids = ms.whereType<CadSolid>().toList();
+        expect(solids, hasLength(2));
+        expect(solids[0].corners[3], const CadVec3(3, 6, 2));
+
+        final text = only<CadText>(ms);
+        expect(text.text, 'Hello');
+        expect(text.style, 'Romans');
+        expect(text.height, 2.5);
+        expect(text.hAlign, CadTextHAlign.center);
+        expect(text.vAlign, CadTextVAlign.middle);
+        expect(text.alignPoint!.x, 5);
+        expect(text.position.z, 0.5);
+
+        final mt = only<CadMText>(ms);
+        expect(mt.text, r'Multi\Pline');
+        expect(mt.attachment, 5);
+        expect(mt.width, 30);
+
+        final vp = d.blocks['*Paper_Space']!.entities.single as CadViewport;
+        expect(vp.width, 50);
+        if (v.isR2000Plus) {
+          expect(vp.viewHeight, 25);
+          expect(vp.viewCenter, const CadVec3(7, 8));
+          expect(vp.frozenLayers, ['Walls']);
+        } else {
+          expect(vp.viewHeight, 40);
+        }
+
+        final pl = only<CadPolyline>(ms);
+        expect(pl.closed, isTrue);
+        expect(pl.vertices.map((p) => p.x), [0, 10, 10]);
+        expect(pl.vertices.first.bulge, 0.5);
+        expect(pl.vertices.first.startWidth, 0.1);
+        expect(pl.vertices.last.startWidth, 0.5);
+        expect(pl.elevation, 3);
+        expect(pl.normal, const CadVec3(0, 0, -1));
+      });
+
+      test('inserts, attributes, minsert arrays and block contents', () {
+        final b = DwgBuild(v)
+          ..standardTables()
+          ..blockHeader(H.anon, '*U', anonymous: true)
+          ..blockHeader(H.anon2, '*U', anonymous: true)
+          ..blockHeader(0x30, 'B') // duplicate name gets numbered
+          ..blockHeader(0x31, '', anonymous: true)
+          ..blockHeader(0x32, 'XR', xref: true, xrefPath: 'other.dwg')
+          ..blockHeader(0x33, 'OV', overlaid: true);
+        // An entity inside block B.
+        b.add(
+          b.entity(DwgType.circle, 0x40, const Ent(entmode: 0, owner: H.blockB))
+            ..d.bd3(CadVec3.zero)
+            ..d.bd(1)
+            ..bt(0)
+            ..be(CadVec3.unitZ),
+        );
+        // INSERT with two attributes (one invisible) and a SEQEND.
+        b.add(
+          b.entity(DwgType.insert, 0x41)
+            ..insert(scale: const CadVec3(2, 3, 4), hasAttribs: true),
+        );
+        b.add(
+          b.entity(DwgType.attrib, 0x42, const Ent(entmode: 0, owner: 0x41))
+            ..text('VAL', flags: 0xFF)
+            ..attribTail(),
+        );
+        b.add(
+          b.entity(DwgType.attrib, 0x43, const Ent(entmode: 0, owner: 0x41))
+            ..text('HIDDEN')
+            ..attribTail(invisible: true),
+        );
+        b.add(
+          b.entity(DwgType.seqend, 0x44, const Ent(entmode: 0, owner: 0x41)),
+        );
+        b.add(
+          b.entity(DwgType.minsert, 0x45)
+            ..insert(scale: const CadVec3(2, 2, 2), array: (3, 2, 5.0, 6.0)),
+        );
+        b.add(
+          b.entity(DwgType.insert, 0x46)..insert(scale: const CadVec3(1, 2, 3)),
+        );
+        b.add(b.entity(DwgType.insert, 0x47)..insert(scaleCode: 3));
+        // INSERT of an unknown block draws nothing.
+        b.add(b.entity(DwgType.insert, 0x48)..insert(block: 0x777));
+        for (final t in [DwgType.block, DwgType.endblk, DwgType.attdef]) {
+          b.add(b.entity(t, 0x50 + t, const Ent(entmode: 0, owner: H.blockB)));
+        }
+        final d = build(b);
+        expect(d.diagnostics, isEmpty, reason: messages(d).join('\n'));
+
+        expect(
+          d.blocks.keys,
+          containsAll(['B', '*U1', '*U2', 'B1', '*U3', 'XR', 'OV']),
+        );
+        expect(d.blocks['XR']!.isXref, isTrue);
+        expect(d.blocks['XR']!.xrefPath, 'other.dwg');
+        expect(d.blocks['OV']!.isXref, isTrue);
+        expect(d.blocks['B']!.entities.single, isA<CadCircle>());
+
+        final inserts = d.modelSpace.whereType<CadInsert>().toList();
+        expect(inserts, hasLength(4));
+        final i0 = inserts[0];
+        expect(i0.block, 'B');
+        expect(i0.position, const CadVec3(10, 20, 0));
+        expect(i0.rotation, 0.5);
+        expect(i0.scale, const CadVec3(2, 3, 4));
+        expect(i0.attributes.map((t) => t.text), ['VAL']);
+        final a = i0.attributes.single;
+        // R2000+ flags 0xFF: no elevation, rotation or width stored.
+        expect(a.position.z, v.isR13R14 ? 0.5 : 0);
+        expect(a.rotation, v.isR13R14 ? 0.3 : 0);
+        expect(a.widthFactor, v.isR13R14 ? 0.8 : 1);
+        final mi = inserts[1];
+        expect(mi.scale, const CadVec3(2, 2, 2));
+        expect(mi.columns, 3);
+        expect(mi.rows, 2);
+        expect(mi.columnSpacing, 5);
+        expect(mi.rowSpacing, 6);
+        expect(inserts[2].scale, const CadVec3(1, 2, 3));
+        expect(inserts[3].scale, const CadVec3(1, 1, 1));
+      });
+
+      test('old-style polylines, vertices, faces and meshes', () {
+        final b = DwgBuild(v)..standardTables();
+        void vertex2d(int h, int owner, double x, {int flags = 0}) {
+          final o = b.entity(
+            DwgType.vertex2d,
+            h,
+            Ent(entmode: 0, owner: owner),
+          );
+          o.d.rc(flags);
+          o.d.bd3(CadVec3(x, x * 2));
+          if (x == 1) {
+            o.d.bd(-0.5); // negative: both widths
+          } else {
+            o.d.bd(0);
+            o.d.bd(0);
+          }
+          o.d.bd(x == 2 ? 0.25 : 0);
+          b.add(o);
+        }
+
+        void vertex3d(int type, int h, int owner, CadVec3 p, {int flags = 0}) {
+          final o = b.entity(type, h, Ent(entmode: 0, owner: owner));
+          o.d.rc(flags);
+          o.d.bd3(p);
+          b.add(o);
+        }
+
+        // POLYLINE_2D, closed, with a spline frame vertex that is skipped.
+        b.add(
+          b.entity(DwgType.polyline2d, 0x40)
+            ..d.bs(1)
+            ..d.bs(0)
+            ..d.bd(0.3)
+            ..d.bd(0.4)
+            ..bt(0)
+            ..d.bd(7)
+            ..be(CadVec3.unitZ),
+        );
+        vertex2d(0x41, 0x40, 1);
+        vertex2d(0x42, 0x40, 2);
+        vertex2d(0x43, 0x40, 3, flags: 16);
+        b.add(
+          b.entity(DwgType.seqend, 0x44, const Ent(entmode: 0, owner: 0x40)),
+        );
+
+        // Splined POLYLINE_2D keeps only flag-8 vertices.
+        b.add(
+          b.entity(DwgType.polyline2d, 0x45)
+            ..d.bs(4)
+            ..d.bs(6)
+            ..d.bd(0)
+            ..d.bd(0)
+            ..bt(0)
+            ..d.bd(0)
+            ..be(CadVec3.unitZ),
+        );
+        vertex2d(0x46, 0x45, 4, flags: 8);
+        vertex2d(0x47, 0x45, 5);
+
+        // POLYLINE_3D.
+        b.add(
+          b.entity(DwgType.polyline3d, 0x48)
+            ..d.rc(0)
+            ..d.rc(1),
+        );
+        vertex3d(DwgType.vertex3d, 0x49, 0x48, const CadVec3(1, 2, 3));
+        vertex3d(DwgType.vertex3d, 0x4A, 0x48, const CadVec3(4, 5, 6));
+        // Splined POLYLINE_3D.
+        b.add(
+          b.entity(DwgType.polyline3d, 0x4B)
+            ..d.rc(1)
+            ..d.rc(0),
+        );
+        vertex3d(
+          DwgType.vertex3d,
+          0x4C,
+          0x4B,
+          const CadVec3(1, 1, 1),
+          flags: 8,
+        );
+        vertex3d(DwgType.vertex3d, 0x4D, 0x4B, const CadVec3(2, 2, 2));
+
+        // POLYLINE_PFACE: 4 vertices, a quad with a hidden edge, a
+        // triangle, a degenerate face and one with a bad index.
+        b.add(b.entity(DwgType.polylinePface, 0x50));
+        for (var i = 0; i < 4; i++) {
+          vertex3d(
+            DwgType.vertexPface,
+            0x51 + i,
+            0x50,
+            CadVec3(i.toDouble(), 0),
+          );
+        }
+        void face(int h, List<int> idx) {
+          final o = b.entity(
+            DwgType.vertexPfaceFace,
+            h,
+            const Ent(entmode: 0, owner: 0x50),
+          );
+          idx.forEach(o.d.bs);
+          b.add(o);
+        }
+
+        face(0x55, [1, -2, 3, 4]);
+        face(0x56, [1, 2, 3, 0]);
+        face(0x57, [1, 2, 0, 0]);
+        face(0x58, [1, 2, 9, 0]);
+
+        // POLYLINE_MESH 2x2, closed in both directions.
+        b.add(
+          b.entity(DwgType.polylineMesh, 0x60)
+            ..d.bs(1 | 32)
+            ..d.bs(0)
+            ..d.bs(2)
+            ..d.bs(2),
+        );
+        for (var i = 0; i < 4; i++) {
+          vertex3d(
+            DwgType.vertexMesh,
+            0x61 + i,
+            0x60,
+            CadVec3(i.toDouble(), i.toDouble()),
+          );
+        }
+        // A mesh with too few vertices draws nothing.
+        b.add(
+          b.entity(DwgType.polylineMesh, 0x70)
+            ..d.bs(0)
+            ..d.bs(0)
+            ..d.bs(3)
+            ..d.bs(3),
+        );
+
+        final d = build(b);
+        expect(d.diagnostics, isEmpty, reason: messages(d).join('\n'));
+        final pls = d.modelSpace.whereType<CadPolyline>().toList();
+        // 2D, splined 2D, 3D, splined 3D, mesh 2 rows + 2 columns.
+        expect(pls, hasLength(8));
+        final p2 = pls[0];
+        expect(p2.closed, isTrue);
+        expect(p2.elevation, 7);
+        expect(p2.vertices, hasLength(2));
+        expect(p2.vertices[0].startWidth, 0.5);
+        expect(p2.vertices[0].endWidth, 0.5);
+        expect(p2.vertices[1].startWidth, 0.3);
+        expect(p2.vertices[1].endWidth, 0.4);
+        expect(p2.vertices[1].bulge, 0.25);
+        expect(pls[1].vertices.single.x, 4);
+        expect(pls[2].is3d, isTrue);
+        expect(pls[2].closed, isTrue);
+        expect(pls[2].vertices[1].z, 6);
+        expect(pls[3].vertices.single.z, 1);
+        expect(pls[4].closed, isTrue);
+        expect(pls[4].vertices.map((p) => p.x), [0, 1]);
+        expect(pls[6].vertices.map((p) => p.x), [0, 2]);
+
+        final faces = d.modelSpace.whereType<CadFace>().toList();
+        expect(faces, hasLength(2));
+        expect(faces[0].hiddenEdges, 2);
+        expect(faces[1].corners[3], faces[1].corners[2]);
+      });
+
+      test('splines in both scenarios', () {
+        final b = DwgBuild(v)..standardTables();
+        // Control points, weighted.
+        final o = b.entity(DwgType.spline, 0x40);
+        o.d.bl(1);
+        if (v.isR2013Plus) {
+          o.d.bl(0);
+          o.d.bl(0);
+        }
+        o.d.bl(2);
+        o.d.bit(true);
+        o.d.bit(true);
+        o.d.bit(false);
+        o.d.bd(0);
+        o.d.bd(0);
+        o.d.bl(6);
+        o.d.bl(3);
+        o.d.bit(true);
+        for (final k in [0.0, 0, 0, 1, 1, 1]) {
+          o.d.bd(k.toDouble());
+        }
+        for (var i = 0; i < 3; i++) {
+          o.d.bd3(CadVec3(i.toDouble(), 1));
+          o.d.bd(i == 1 ? 2 : 1);
+        }
+        b.add(o);
+        // Fit points.
+        final f = b.entity(DwgType.spline, 0x41);
+        f.d.bl(2);
+        if (v.isR2013Plus) {
+          f.d.bl(1);
+          f.d.bl(0);
+        }
+        f.d.bl(3);
+        f.d.bd(0.001);
+        f.d.bd3(const CadVec3(1, 0));
+        f.d.bd3(const CadVec3(1, 0));
+        f.d.bl(2);
+        f.d.bd3(const CadVec3(0, 0));
+        f.d.bd3(const CadVec3(5, 5));
+        b.add(f);
+        final d = build(b);
+        expect(d.diagnostics, isEmpty, reason: messages(d).join('\n'));
+        final s = d.modelSpace.whereType<CadSpline>().toList();
+        expect(s[0].degree, 2);
+        expect(s[0].closed, isTrue);
+        expect(s[0].knots, hasLength(6));
+        expect(s[0].weights, [1, 2, 1]);
+        expect(s[1].fitPoints.last, const CadVec3(5, 5));
+        expect(s[1].controlPoints, isEmpty);
+      });
+
+      test('hatches: polyline and edge loops, pattern lines', () {
+        final b = DwgBuild(v)..standardTables();
+        final o = b.entity(DwgType.hatch, 0x40);
+        final d = o.d;
+        if (v.isR2004Plus) {
+          d.bl(1);
+          d.bl(0);
+          d.bd(0);
+          d.bd(0);
+          d.bl(0);
+          d.bd(0);
+          d.bl(2);
+          for (var i = 0; i < 2; i++) {
+            d.bd(i.toDouble());
+            d.bs(0);
+            d.bl(0xFF0000);
+            d.rc(0);
+          }
+          o.tv('LINEAR');
+        }
+        d.bd(1.5);
+        d.bd3(CadVec3.unitZ);
+        o.tv('ANSI31');
+        d.bit(false);
+        d.bit(true);
+        d.bl(3);
+        // Polyline loop with bulges.
+        d.bl(2 | 4);
+        d.bit(true);
+        d.bit(true);
+        d.bl(3);
+        for (final (x, y) in [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0)]) {
+          d.rd2(CadVec3(x, y));
+          d.bd(x == 10 && y == 0 ? 0.5 : 0);
+        }
+        d.bl(0);
+        // Edge loop: line, CCW arc, CW ellipse arc, spline.
+        d.bl(1);
+        d.bl(5);
+        d.rc(1);
+        d.rd2(const CadVec3(0, 0));
+        d.rd2(const CadVec3(10, 0));
+        d.rc(2);
+        d.rd2(const CadVec3(10, 5));
+        d.bd(5);
+        d.bd(-math.pi / 2);
+        d.bd(math.pi / 2);
+        d.bit(true);
+        d.rc(3);
+        d.rd2(const CadVec3(5, 10));
+        d.rd2(const CadVec3(5, 0));
+        d.bd(0.5);
+        d.bd(0);
+        d.bd(math.pi);
+        d.bit(false);
+        d.rc(4);
+        d.bl(2);
+        d.bit(true);
+        d.bit(false);
+        d.bl(6);
+        d.bl(3);
+        for (final k in [0.0, 0, 0, 1, 1, 1]) {
+          d.bd(k.toDouble());
+        }
+        for (var i = 0; i < 3; i++) {
+          d.rd2(CadVec3(0, 10 - i * 5.0));
+          d.bd(1);
+        }
+        if (v.isR2010Plus) {
+          d.bl(1);
+          d.rd2(const CadVec3(0, 0));
+          d.rd2(const CadVec3(0, 1));
+          d.rd2(const CadVec3(0, 1));
+        }
+        // Spline with bad knot count: falls back to fit or control points.
+        d.rc(4);
+        d.bl(3);
+        d.bit(false);
+        d.bit(false);
+        d.bl(1);
+        d.bl(2);
+        d.bd(0);
+        d.rd2(const CadVec3(1, 1));
+        d.rd2(const CadVec3(2, 2));
+        if (v.isR2010Plus) d.bl(0);
+        d.bl(1);
+        // A loop with one full-circle arc edge, CW.
+        d.bl(1);
+        d.bl(1);
+        d.rc(2);
+        d.rd2(const CadVec3(0, 0));
+        d.bd(1);
+        d.bd(0);
+        d.bd(4 * math.pi);
+        d.bit(false);
+        d.bl(0);
+        // Style, pattern type, then the pattern definition.
+        d.bs(0);
+        d.bs(1);
+        d.bd(math.pi / 4);
+        d.bd(1);
+        d.bit(false);
+        d.bs(2);
+        for (var i = 0; i < 2; i++) {
+          d.bd(math.pi / 4);
+          d.bd2(const CadVec3(0, 0));
+          d.bd2(const CadVec3(-0.1, 0.1));
+          d.bs(i);
+          for (var k = 0; k < i; k++) {
+            d.bd(0.5);
+          }
+        }
+        d.bd(0.01); // pixel size
+        b.add(o);
+
+        // A solid hatch with an unknown edge type fails to decode.
+        final bad = b.entity(DwgType.hatch, 0x41);
+        if (v.isR2004Plus) {
+          for (var i = 0; i < 6; i++) {
+            bad.d.bl(0);
+          }
+          bad.d.bl(0);
+          bad.tv('');
+        }
+        bad.d.bd(0);
+        bad.d.bd3(CadVec3.unitZ);
+        bad.tv('SOLID');
+        bad.d.bit(true);
+        bad.d.bit(false);
+        bad.d.bl(1);
+        bad.d.bl(0);
+        bad.d.bl(1);
+        bad.d.rc(9);
+        b.add(bad);
+
+        final dr = build(b);
+        final h = only<CadHatch>(dr.modelSpace);
+        expect(h.pattern, 'ANSI31');
+        expect(h.solid, isFalse);
+        expect(h.elevation, 1.5);
+        expect(h.loops, hasLength(3));
+        expect(h.loops[0][1].bulge, 0.5);
+        expect(h.loops[1].first.x, 0);
+        expect(h.loops[1].length, greaterThan(20));
+        expect(h.loops[2].length, greaterThan(70));
+        expect(h.patternLines, hasLength(2));
+        expect(h.patternLines[1].dashes, [0.5]);
+        expect(h.patternLines[0].dashes, isEmpty);
+        expect(
+          messages(dr),
+          contains(startsWith('objects that failed to decode: HATCH x1')),
+        );
+        expect(messages(dr), contains(contains('unknown hatch edge type')));
+      });
+
+      test('3D faces', () {
+        final b = DwgBuild(v)..standardTables();
+        final o = b.entity(DwgType.face3d, 0x40);
+        final pts = const [
+          CadVec3(0, 0, 1),
+          CadVec3(1, 0, 1),
+          CadVec3(1, 1, 1),
+          CadVec3(0, 1, 2),
+        ];
+        if (v.isR13R14) {
+          pts.forEach(o.d.bd3);
+          o.d.bs(5);
+        } else {
+          o.d.bit(false);
+          o.d.bit(false);
+          o.d.rd(0);
+          o.d.rd(0);
+          o.d.rd(1);
+          for (var i = 1; i < 4; i++) {
+            o.d.dd(pts[i].x, pts[i - 1].x);
+            o.d.dd(pts[i].y, pts[i - 1].y);
+            o.d.dd(pts[i].z, pts[i - 1].z);
+          }
+          o.d.bs(5);
+        }
+        b.add(o);
+        if (!v.isR13R14) {
+          final f = b.entity(DwgType.face3d, 0x41);
+          f.d.bit(true);
+          f.d.bit(true);
+          f.d.rd(3);
+          f.d.rd(4);
+          for (var i = 0; i < 9; i++) {
+            f.d.bb(0);
+          }
+          b.add(f);
+        }
+        final d = build(b);
+        expect(d.diagnostics, isEmpty, reason: messages(d).join('\n'));
+        final faces = d.modelSpace.whereType<CadFace>().toList();
+        expect(faces[0].corners, pts);
+        expect(faces[0].hiddenEdges, 5);
+        if (!v.isR13R14) {
+          expect(faces[1].corners.toSet(), {const CadVec3(3, 4)});
+          expect(faces[1].hiddenEdges, 0);
+        }
+      });
+
+      test('dimensions become inserts of their block; others skipped', () {
+        final b = DwgBuild(v)
+          ..standardTables()
+          ..blockHeader(H.dimBlock, '*D', anonymous: true);
+        for (var t = DwgType.dimOrdinate; t <= DwgType.dimDiameter; t++) {
+          b.add(
+            b.entity(t, 0x40 + t)
+              ..ref(0x99)
+              ..ref(H.dimBlock),
+          );
+        }
+        // A dimension whose block is missing, a RAY and an XLINE.
+        b.add(
+          b.entity(DwgType.dimRadius, 0x80)
+            ..ref(0x99)
+            ..ref(0x777),
+        );
+        b.add(b.entity(DwgType.ray, 0x81));
+        b.add(b.entity(DwgType.ray, 0x82));
+        b.add(b.entity(DwgType.xline, 0x83));
+        final d = build(b);
+        final ins = d.modelSpace.whereType<CadInsert>().toList();
+        expect(ins, hasLength(7));
+        expect(ins.first.block, '*D1');
+        expect(
+          messages(d),
+          contains(
+            'entity types not drawn yet: RAY x2, '
+            'DIMENSION_RADIUS x1, XLINE x1',
+          ),
+        );
+      });
+    });
+  }
+
+  group('entity common data', () {
+    test('colours, lineweight, invisibility, reactors, xdictionary', () {
+      for (final v in DwgVersion.all) {
+        final b = DwgBuild(v)..standardTables();
+        b.add(
+          b.entity(
+            DwgType.point,
+            0x40,
+            Ent(
+              color: v.isR2004Plus ? 0 : 1,
+              rgb: v.isR2004Plus ? 0xC2123456 : null,
+              colorBook: v.isR2004Plus ? 0x88 : null,
+              transparency: v.isR2004Plus ? 0x02000080 : null,
+              reactors: const [0x90, 0x91],
+              xdic: 0x92,
+              invisible: true,
+              lineweight: 9,
+              ltScale: 2.5,
+              plotStyle: 0x93,
+              material: 0x94,
+              visualStyles: const [true, false, true],
+              links: (0x95, 0x96),
+            ),
+            true,
+            const [9, 9, 9],
+          )..d.bd3(CadVec3.zero),
+        );
+        final d = build(b);
+        expect(d.diagnostics, isEmpty, reason: '$v ${messages(d)}');
+        final p = d.modelSpace.single.props;
+        expect(
+          p.color,
+          v.isR2004Plus ? const CadTrueColor(0x123456) : const CadIndexColor(1),
+        );
+        expect(p.visible, isFalse);
+        expect(p.linetypeScale, 2.5);
+        if (v.isR2000Plus) expect(p.lineweight, 35);
+      }
+    });
+
+    test('colour methods', () {
+      expect(colorFrom(5, 0xC0000000), CadColor.byLayer);
+      expect(colorFrom(5, 0xC1000000), CadColor.byBlock);
+      expect(colorFrom(5, 0xC3000000), CadColor.byBlock);
+      expect(colorFrom(5, 0xC3000004), const CadIndexColor(4));
+      expect(colorFrom(5, 0), const CadIndexColor(5));
+      expect(colorFrom(0, null), CadColor.byBlock);
+      expect(colorFrom(256, null), CadColor.byLayer);
+      expect(colorFrom(-3, null), const CadIndexColor(3));
+    });
+
+    test('lineweight indices', () {
+      expect(lineweightFromIndex(0), 0);
+      expect(lineweightFromIndex(23), 211);
+      expect(lineweightFromIndex(29), CadLineweight.byLayer);
+      expect(lineweightFromIndex(30), CadLineweight.byBlock);
+      expect(lineweightFromIndex(31), CadLineweight.byDefault);
+      expect(lineweightFromIndex(-1), CadLineweight.byDefault);
+    });
+
+    test('type names and entity classification', () {
+      expect(DwgType.fixedName(DwgType.line), 'LINE');
+      expect(DwgType.fixedName(0x99), isNull);
+      expect(DwgType.isDimension(0x16), isTrue);
+      expect(DwgType.isFixedEntity(9), isFalse);
+      expect(DwgType.isFixedEntity(0x4A), isTrue);
+      expect(DwgType.isFixedEntity(DwgType.layer), isFalse);
+      final r = DwgObjectReader(DwgBuild(DwgVersion.r2000).toFile());
+      expect(r.typeName(600), 'UNKNOWN_600');
+      expect(r.isEntityType(600), isFalse);
+      expect(r.canonicalType(600), 600);
+    });
+  });
+
+  group('layer details', () {
+    test('negative colour turns a layer off; true colour and names', () {
+      for (final v in DwgVersion.all) {
+        final b = DwgBuild(v)
+          ..layer(0x10, 'Off', color: -5 & 0xFFFF, flags: 2)
+          ..layer(
+            0x11,
+            'True',
+            color: 1,
+            rgb: v.isR2004Plus ? 0xC2FF8000 : null,
+            colorNameFlags: v.isR2004Plus ? 3 : 0,
+          )
+          ..layer(0x12, 'ByLayer', color: 256);
+        final d = build(b);
+        expect(d.diagnostics, isEmpty, reason: '$v ${messages(d)}');
+        expect(d.layers['Off']!.on, isFalse);
+        expect(d.layers['Off']!.color, const CadIndexColor(5));
+        expect(
+          d.layers['True']!.color,
+          v.isR2004Plus ? const CadTrueColor(0xFF8000) : const CadIndexColor(1),
+        );
+        // A ByLayer colour on a layer falls back to white.
+        expect(d.layers['ByLayer']!.color, const CadIndexColor(7));
+        // No linetype record: the default name stays.
+        expect(d.layers['Off']!.linetype, 'Continuous');
+      }
+    });
+  });
+
+  group('class-based types', () {
+    for (final v in [DwgVersion.r2000, DwgVersion.r2010, DwgVersion.r2018]) {
+      test('$v: LWPOLYLINE, HATCH, LAYOUT and unknown classes', () {
+        final b = DwgBuild(v)..standardTables();
+        b.classes.addAll(const [
+          ClassDef(500, 'LWPOLYLINE', isEntity: true),
+          ClassDef(501, 'HATCH', isEntity: true),
+          ClassDef(502, 'LAYOUT'),
+          ClassDef(503, 'WIPEOUT', isEntity: true),
+          ClassDef(504, 'DICTIONARYVAR'),
+          ClassDef(0x2F5, 'BIGCLASS', isEntity: true),
+        ]);
+        b.add(b.entity(500, 0x40)..lwpolyline([(0, 0), (1, 1)]));
+        b.add(b.entity(503, 0x41));
+        b.add(b.entity(0x2F5, 0x42));
+        b.add(b.obj(504, 0x43)..object(owner: 1, reactors: [1], xdic: 2));
+        b.layout(0x44, 'Layout1', 2, H.paper, type: 502);
+        // A layout whose block isn't known is dropped.
+        b.layout(0x45, 'Ghost', 3, 0x777, type: 502);
+        final d = build(b);
+        expect(d.modelSpace.single, isA<CadPolyline>());
+        expect(d.layouts.single.name, 'Layout1');
+        expect(
+          messages(d),
+          contains('entity types not drawn yet: WIPEOUT x1, BIGCLASS x1'),
+        );
+      });
+    }
+  });
+
+  group('odds and ends', () {
+    test('anonymous names skip ones already taken', () {
+      final b = DwgBuild(DwgVersion.r2000)
+        ..blockHeader(0x30, '*U1')
+        ..blockHeader(0x31, '*U', anonymous: true);
+      expect(build(b).blocks.keys, containsAll(['*U1', '*U2']));
+    });
+
+    test('table records with reactors and an xdictionary', () {
+      for (final v in [DwgVersion.r2000, DwgVersion.r2004]) {
+        final b = DwgBuild(v);
+        final o = b.obj(DwgType.ltype, 0x20)
+          ..object(owner: 3, reactors: [5, 6], xdic: 7)
+          ..tableName('DOT');
+        o.tv('');
+        o.d
+          ..bd(0)
+          ..rc(65)
+          ..rc(0);
+        b.add(o);
+        expect(build(b).linetypes.keys, ['DOT']);
+      }
+    });
+
+    test('CMC colours on non-entity objects', () {
+      for (final v in [DwgVersion.r2000, DwgVersion.r2004, DwgVersion.r2007]) {
+        final b = DwgBuild(v);
+        final o = b.obj(0x48, 0x20)..object(owner: 1);
+        o.d.bs(5);
+        if (v.isR2004Plus) {
+          o.d.bl(0xC2010203);
+          o.d.rc(3);
+          o.tv('name');
+          o.tv('book');
+        }
+        b.add(o);
+        final (obj, header) = DwgObjectReader(b.toFile()).open(0x20)!;
+        expect(header, isNull);
+        expect(obj.isEntity, isFalse);
+        expect(obj.typeName, 'GROUP');
+        expect(
+          obj.readCmc(),
+          v.isR2004Plus ? const CadTrueColor(0x010203) : const CadIndexColor(5),
+        );
+      }
+    });
+
+    test('hatch arcs of zero sweep and multi-span spline edges', () {
+      final b = DwgBuild(DwgVersion.r2000)..standardTables();
+      final o = b.entity(DwgType.hatch, 0x40);
+      final d = o.d
+        ..bd(0)
+        ..bd3(CadVec3.unitZ);
+      o.tv('SOLID');
+      d
+        ..bit(true)
+        ..bit(false)
+        ..bl(1)
+        ..bl(1)
+        ..bl(2)
+        // A CCW arc whose end equals its start: a full circle.
+        ..rc(2)
+        ..rd2(const CadVec3(0, 0))
+        ..bd(1)
+        ..bd(1)
+        ..bd(1)
+        ..bit(true)
+        // A degree-2 spline over two knot spans.
+        ..rc(4)
+        ..bl(2)
+        ..bit(false)
+        ..bit(false)
+        ..bl(7)
+        ..bl(4);
+      for (final k in [0.0, 0, 0, 0.5, 1, 1, 1]) {
+        d.bd(k.toDouble());
+      }
+      for (var i = 0; i < 4; i++) {
+        d.rd2(CadVec3(i.toDouble(), (i % 2).toDouble()));
+      }
+      d
+        ..bl(0)
+        ..bs(0)
+        ..bs(1);
+      b.add(o);
+      final h = only<CadHatch>(build(b).modelSpace);
+      expect(h.solid, isTrue);
+      final loop = h.loops.single;
+      expect(loop.length, greaterThan(72 + 32));
+      expect(loop.last.x, closeTo(3, 1e-9));
+    });
+  });
+
+  group('R2004+ block entity order', () {
+    test('model space follows the owned-entity list', () {
+      final b = DwgBuild(DwgVersion.r2004)
+        ..standardTables(modelOwned: [0x42, 0x40]);
+      for (var i = 0; i < 3; i++) {
+        b.add(
+          b.entity(DwgType.point, 0x40 + i)..d.bd3(CadVec3(i.toDouble(), 0)),
+        );
+      }
+      final d = build(b);
+      expect(
+        [for (final p in d.modelSpace.cast<CadPoint>()) p.position.x],
+        [2, 0, 1],
+      );
+    });
+  });
+
+  group('R2007+ strings', () {
+    test('text falls back to the data stream without a string stream', () {
+      final b = DwgBuild(DwgVersion.r2007)..standardTables();
+      final o = b.entity(DwgType.text, 0x40)..noStringStream = true;
+      o.text('inline');
+      b.add(o);
+      final d = build(b);
+      expect(only<CadText>(d.modelSpace).text, 'inline');
+    });
+
+    test('a string stream over 32767 bits uses the extended size', () {
+      final b = DwgBuild(DwgVersion.r2010)..standardTables();
+      final long = 'x' * 2100;
+      b.add(b.entity(DwgType.text, 0x40)..text(long));
+      final d = build(b);
+      expect(only<CadText>(d.modelSpace).text, long);
+    });
+
+    test('R2018 multi-line attributes draw their text', () {
+      final b = DwgBuild(DwgVersion.r2018)..standardTables();
+      b.add(b.entity(DwgType.insert, 0x40)..insert(hasAttribs: true));
+      b.add(
+        b.entity(DwgType.attrib, 0x41, const Ent(entmode: 0, owner: 0x40))
+          ..text('ML')
+          ..attribTail(r2018Type: 2),
+      );
+      final d = build(b);
+      expect(only<CadInsert>(d.modelSpace).attributes.single.text, 'ML');
+    });
+  });
+
+  group('lenient decoding', () {
+    test('truncated entities and objects become diagnostics', () {
+      final b = DwgBuild(DwgVersion.r2000)..standardTables();
+      // A LINE with no body.
+      b.add(b.entity(DwgType.line, 0x40));
+      // A LAYER with no body.
+      b.add(b.obj(DwgType.layer, 0x41)..object(owner: 2));
+      // An LWPOLYLINE with a negative point count.
+      b.add(
+        b.entity(DwgType.lwpolyline, 0x42)
+          ..d.bs(0)
+          ..d.bl(-2),
+      );
+      final d = build(b);
+      final m = messages(d);
+      expect(m, contains(startsWith('objects that failed to decode:')));
+      expect(m.join('\n'), contains('LINE x1'));
+      expect(m.join('\n'), contains('LAYER x1'));
+      expect(m.join('\n'), contains('LWPOLYLINE x1'));
+      expect(m, contains(startsWith('first LINE error:')));
+      expect(m, contains(contains('(handle 0x40)')));
+    });
+
+    test('bad object map entries are skipped or reported', () {
+      final b = DwgBuild(DwgVersion.r2000)..standardTables();
+      b.add(b.entity(DwgType.point, 0x40)..d.bd3(CadVec3.zero));
+      final f = b.toFile(warnings: ['container warning']);
+      final data = f.objectData;
+      // An object whose size runs past the data, one past the end and
+      // one at a negative offset.
+      final over = Uint8List.fromList([...data, 0xFF, 0x7F, 0x44, 0xC0]);
+      final map = {
+        ...f.objectMap,
+        0x50: data.length,
+        0x51: over.length + 10,
+        0x52: -1,
+      };
+      final file = DwgFile(
+        version: f.version,
+        codepage: 0,
+        classes: const {},
+        objectMap: map,
+        objectData: over,
+        headerVars: null,
+        warnings: f.warnings,
+      );
+      final r = DwgObjectReader(file);
+      expect(r.peekType(0x51), isNull);
+      expect(r.peekType(0x52), isNull);
+      expect(r.open(0x999), isNull);
+      expect(() => r.open(0x50), throwsA(isA<DwgFormatException>()));
+      final d = DwgDrawingBuilder(file).build();
+      final m = messages(d);
+      expect(m.first, 'container warning');
+      expect(m.join('\n'), contains('LINE x1'));
+      expect(m.join('\n'), contains('overruns'));
+      expect(d.modelSpace.single, isA<CadPoint>());
+    });
+
+    test('peekType reports truncated headers as unknown', () {
+      final f = DwgFile(
+        version: DwgVersion.r2010,
+        codepage: 0,
+        classes: const {},
+        objectMap: const {1: 0},
+        objectData: Uint8List.fromList([0x05]),
+        headerVars: null,
+      );
+      expect(DwgObjectReader(f).peekType(1), isNull);
+    });
+  });
+}
+
+extension on ObjWriter {
+  void vpTail(DwgVersion v) {
+    if (!v.isR2000Plus) return;
+    d.bd3(const CadVec3(1, 1));
+    d.bd3(const CadVec3(0, 0, 0));
+    d.bd(0.1);
+    d.bd(25);
+    d.bd(50);
+    d.bd(0);
+    d.bd(0);
+    d.bd(0);
+    d.rd2(const CadVec3(7, 8));
+    d.rd2(CadVec3.zero);
+    d.rd2(const CadVec3(1, 1));
+    d.rd2(const CadVec3(1, 1));
+    d.bs(100);
+    if (v.isR2007Plus) d.bs(0);
+    d.bl(1);
+    d.bl(0);
+    ref(H.walls);
+  }
+}
