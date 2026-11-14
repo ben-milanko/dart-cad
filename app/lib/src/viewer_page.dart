@@ -1003,11 +1003,13 @@ class _ToolSelector extends StatelessWidget {
             icon: Icon(Icons.pan_tool_outlined, size: 18),
             tooltip: 'Pan',
           ),
-          const ButtonSegment(
-            value: CadTool.zoomWindow,
-            icon: Icon(Icons.crop_free, size: 18),
-            tooltip: 'Zoom to box (Z)',
-          ),
+          // Pinch does this on phones, and the bar has no room for it.
+          if (!compact)
+            const ButtonSegment(
+              value: CadTool.zoomWindow,
+              icon: Icon(Icons.crop_free, size: 18),
+              tooltip: 'Zoom to box (Z)',
+            ),
           const ButtonSegment(
             value: CadTool.measure,
             icon: Icon(Icons.straighten, size: 18),

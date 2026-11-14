@@ -145,10 +145,9 @@ class _CadViewState extends State<CadView> {
   void _changed() => setState(() {});
 
   ui.Picture _ensurePicture() {
-    final weighted = _c.showLineweights && _c.displayList.unitsPerMm != null;
-    final zoom = weighted && _c.scale > 0
-        ? (math.log(_c.scale) / math.ln2).floor()
-        : null;
+    // Recorded per power-of-two zoom step: weighted lines never drop below
+    // a pixel, and text too small or too large to draw is left out.
+    final zoom = _c.scale > 0 ? (math.log(_c.scale) / math.ln2).floor() : null;
     if (_picture == null ||
         _pictureVersion != _c.contentVersion ||
         _pictureZoom != zoom) {
@@ -166,6 +165,7 @@ class _CadViewState extends State<CadView> {
             : const Color(0xFF000000),
         showLineweights: _c.showLineweights,
         pixelsPerUnit: zoom == null ? null : math.pow(2, zoom).toDouble(),
+        devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
       ).record();
       _pictureVersion = _c.contentVersion;
       _pictureZoom = zoom;
