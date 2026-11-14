@@ -183,8 +183,11 @@ class CadViewController extends ChangeNotifier {
   /// Locked layers draw and snap but can't be selected.
   bool isLayerLocked(String layer) => drawing.layer(layer)?.locked ?? false;
 
-  bool _selectable(String layer) =>
+  /// Whether objects on [layer] can be selected (visible and unlocked).
+  bool isLayerSelectable(String layer) =>
       isLayerVisible(layer) && !isLayerLocked(layer);
+
+  bool _selectable(String layer) => isLayerSelectable(layer);
 
   CadLayer _layerDef(String name) => drawing.layer(name) ?? CadLayer(name);
 

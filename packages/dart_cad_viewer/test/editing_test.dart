@@ -87,6 +87,7 @@ Future<void> _mouseDrag(WidgetTester t, Offset from, Offset to) async {
 
 void main() {
   spliceTests();
+  joinTests();
   touchTests();
   moreCommandTests();
   dimensionTests();
@@ -895,5 +896,52 @@ void touchTests() {
     await t.pump();
     final p = (d.modelSpace.single as CadPoint).position;
     expect(p.y, closeTo(c.toWorld(local).dy, 1e-6));
+  });
+}
+
+void joinTests() {
+  testWidgets('JOIN makes one polyline in one undo step', (t) async {
+    final d = CadDrawing(
+      layers: {'0': const CadLayer('0')},
+      modelSpace: [
+        _line(0, 0, 10, 0),
+        _line(10, 0, 10, 10),
+        _line(50, 50, 60, 60),
+      ],
+    );
+    final c = await _pump(t, d);
+    c.selectAll();
+    c.runCommand('J');
+    expect(d.modelSpace, hasLength(2));
+    expect(d.modelSpace.first, isA<CadPolyline>());
+    expect(c.selection.single, same(d.modelSpace.first));
+    expect(c.history.last, contains('2 objects joined'));
+    c.undo();
+    expect(d.modelSpace, hasLength(3));
+    c.select([d.modelSpace.last]);
+    c.runCommand('J');
+    expect(c.history.last, contains('Nothing'));
+  });
+
+  testWidgets('a box drag previews what it will select', (t) async {
+    final c = await _pump(t, _drawing());
+    final g = await t.startGesture(
+      _g(t, c, const Offset(35, 45)),
+      kind: PointerDeviceKind.mouse,
+    );
+    for (var i = 1; i <= 8; i++) {
+      await g.moveTo(
+        Offset.lerp(
+          _g(t, c, const Offset(35, 45)),
+          _g(t, c, const Offset(65, 5)),
+          i / 8,
+        )!,
+      );
+      await t.pump();
+    }
+    expect(c.selection, isEmpty);
+    await g.up();
+    await t.pump();
+    expect(c.selection.single, isA<CadCircle>());
   });
 }

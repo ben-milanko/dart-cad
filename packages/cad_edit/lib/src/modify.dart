@@ -598,3 +598,106 @@ CadEntity? stretchEntity(
   }
   return changed ? out : null;
 }
+
+// --- join ---
+
+typedef _Chain = List<(double, double, double)>; // x, y, bulge to next
+
+_Chain? _chainOf(CadEntity e) => switch (e) {
+  CadLine(:final start, :final end) => [
+    (start.x, start.y, 0.0),
+    (end.x, end.y, 0.0),
+  ],
+  CadArc(:final center, :final radius, :final normal) when normal.isUnitZ =>
+    () {
+      final sweep = _sweep(e.startAngle, e.endAngle);
+      return <(double, double, double)>[
+        (
+          center.x + radius * math.cos(e.startAngle),
+          center.y + radius * math.sin(e.startAngle),
+          math.tan(sweep / 4),
+        ),
+        (
+          center.x + radius * math.cos(e.endAngle),
+          center.y + radius * math.sin(e.endAngle),
+          0.0,
+        ),
+      ];
+    }(),
+  CadPolyline(:final vertices, :final normal)
+      when !e.closed && !e.is3d && normal.isUnitZ && vertices.length >= 2 =>
+    [for (final v in vertices) (v.x, v.y, v.bulge)],
+  _ => null,
+};
+
+_Chain _reversed(_Chain c) {
+  final n = c.length;
+  return [
+    for (var i = n - 1; i >= 0; i--)
+      (c[i].$1, c[i].$2, i > 0 ? -c[i - 1].$3 : 0.0),
+  ];
+}
+
+/// JOIN: lines, arcs and open polylines of [es] that meet end to end
+/// (within [tolerance]) chained into one polyline, closed when the chain
+/// comes back to its start. Returns the polyline and the entities it
+/// replaces, or null when fewer than two connect.
+(CadPolyline, List<CadEntity>)? joinEntities(
+  List<CadEntity> es, {
+  double tolerance = 1e-6,
+}) {
+  final pool = <(CadEntity, _Chain)>[
+    for (final e in es)
+      if (_chainOf(e) case final c?) (e, c),
+  ];
+  if (pool.length < 2) return null;
+  final first = pool.removeAt(0);
+  var chain = [...first.$2];
+  final used = [first.$1];
+  bool same((double, double, double) a, (double, double, double) b) =>
+      (a.$1 - b.$1).abs() <= tolerance && (a.$2 - b.$2).abs() <= tolerance;
+  var grew = true;
+  while (grew && pool.isNotEmpty) {
+    grew = false;
+    for (var i = 0; i < pool.length; i++) {
+      final (e, c) = pool[i];
+      _Chain? next;
+      var atEnd = true;
+      if (same(chain.last, c.first)) {
+        next = c;
+      } else if (same(chain.last, c.last)) {
+        next = _reversed(c);
+      } else if (same(chain.first, c.last)) {
+        next = c;
+        atEnd = false;
+      } else if (same(chain.first, c.first)) {
+        next = _reversed(c);
+        atEnd = false;
+      }
+      if (next == null) continue;
+      if (atEnd) {
+        // The joint takes the next piece's first bulge.
+        chain = [...chain.sublist(0, chain.length - 1), ...next];
+      } else {
+        chain = [...next.sublist(0, next.length - 1), ...chain];
+      }
+      used.add(e);
+      pool.removeAt(i);
+      grew = true;
+      break;
+    }
+  }
+  if (used.length < 2) return null;
+  final closed = chain.length > 2 && same(chain.first, chain.last);
+  if (closed) chain.removeLast();
+  return (
+    CadPolyline(
+      first.$1.props,
+      vertices: [
+        for (final (x, y, b) in chain) CadPolylineVertex(x, y, bulge: b),
+      ],
+      closed: closed,
+    ),
+    used,
+  );
+}
