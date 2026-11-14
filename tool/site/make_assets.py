@@ -22,20 +22,8 @@ MONO = "IBM Plex Mono, SF Mono, Menlo, Consolas, monospace"
 
 # ---------------------------------------------------------------- logo
 
-LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <defs>
-    <linearGradient id="dc-bg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#3584F5"/>
-      <stop offset="1" stop-color="#143F9C"/>
-    </linearGradient>
-  </defs>
-  <rect x="1" y="1" width="30" height="30" rx="7.5" fill="url(#dc-bg)"/>
-  <path d="M4 10.5h24M4 21.5h24M10.5 4v24M21.5 4v24" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
-  <path d="M6.5 25.5A19 19 0 0 1 25.5 6.5" stroke="#FFB547" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-  <path d="M16 5.5v6.2M16 20.3v6.2M5.5 16h6.2M20.3 16h6.2" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>
-  <rect x="12.9" y="12.9" width="6.2" height="6.2" rx=".9" stroke="#fff" stroke-width="1.9" fill="none"/>
-</svg>
-"""
+# The app icon is the brand mark everywhere (tool/make_icons.sh renders it).
+LOGO = (Path(__file__).resolve().parents[2] / "doc" / "logo.svg").read_text()
 
 # ---------------------------------------------------------------- plan
 
@@ -521,7 +509,7 @@ def og():
     o.append(f'<g opacity=".95">{body.replace("#596273", "#2A5BB8")}</g>')
     # Wordmark.
     logo_inner = LOGO.split("\n", 1)[1].rsplit("</svg>", 1)[0]
-    o.append(f'<g transform="translate(72 74) scale(2.3)">{logo_inner}</g>')
+    o.append(f'<g transform="translate(72 74) scale(0.071875)">{logo_inner}</g>')
     o.append(f'<text x="160" y="128" font-family="{SANS}" font-size="50" font-weight="700" fill="#fff" '
              f'letter-spacing="-1">DartCAD</text>')
     o.append(f'<text font-family="{SANS}" font-size="46" font-weight="700" fill="#fff" letter-spacing="-1">'

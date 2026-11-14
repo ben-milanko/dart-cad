@@ -22,17 +22,47 @@
 <g fill="#FFB547" stroke="#fff" stroke-width="0.72"><rect x="856.9" y="408.7" width="7.6" height="7.6"/><rect x="884.9" y="408.7" width="7.6" height="7.6"/><rect x="829.0" y="408.7" width="7.6" height="7.6"/><rect x="856.9" y="380.8" width="7.6" height="7.6"/><rect x="856.9" y="436.7" width="7.6" height="7.6"/></g>
 <g fill="#DCE8FF" font-family="IBM Plex Sans, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="500" letter-spacing=".5"><text x="783.3" y="412.5" font-size="11.2" text-anchor="middle">LIVING</text><text x="748.9" y="255.6" font-size="11.2" text-anchor="middle">KITCHEN</text><text x="871.5" y="223.3" font-size="11.2" text-anchor="middle">BATH</text><text x="1049.9" y="300.7" font-size="11.2" text-anchor="middle">BED 1</text><text x="987.5" y="434.0" font-size="11.2" text-anchor="middle">STUDY</text><text x="1105.8" y="434.0" font-size="11.2" text-anchor="middle">BED 2</text></g>
 <g stroke="#FFC35C" stroke-width="0.81" fill="none"><line x1="650.0" y1="137.3" x2="1166.0" y2="137.3"/><line x1="650.0" y1="169.6" x2="650.0" y2="128.7"/><line x1="646.0" y1="141.3" x2="654.0" y2="133.3" stroke-width="1.44"/><line x1="1166.0" y1="169.6" x2="1166.0" y2="128.7"/><line x1="1162.0" y1="141.3" x2="1170.0" y2="133.3" stroke-width="1.44"/><line x1="650.0" y1="554.4" x2="929.5" y2="554.4"/><line x1="650.0" y1="526.5" x2="650.0" y2="563.0"/><line x1="646.0" y1="558.4" x2="654.0" y2="550.4" stroke-width="1.44"/><line x1="929.5" y1="526.5" x2="929.5" y2="563.0"/><line x1="925.5" y1="558.4" x2="933.5" y2="550.4" stroke-width="1.44"/><line x1="929.5" y1="554.4" x2="1166.0" y2="554.4"/><line x1="929.5" y1="526.5" x2="929.5" y2="563.0"/><line x1="925.5" y1="558.4" x2="933.5" y2="550.4" stroke-width="1.44"/><line x1="1166.0" y1="526.5" x2="1166.0" y2="563.0"/><line x1="1162.0" y1="558.4" x2="1170.0" y2="550.4" stroke-width="1.44"/><line x1="611.3" y1="520.0" x2="611.3" y2="176.0"/><line x1="643.5" y1="520.0" x2="602.7" y2="520.0"/><line x1="607.3" y1="524.0" x2="615.3" y2="516.0" stroke-width="1.44"/><line x1="643.5" y1="176.0" x2="602.7" y2="176.0"/><line x1="607.3" y1="180.0" x2="615.3" y2="172.0" stroke-width="1.44"/></g><g fill="#FFC35C" font-family="IBM Plex Sans, Helvetica Neue, Helvetica, Arial, sans-serif"><text x="908.0" y="132.1" font-size="9.9" text-anchor="middle">12000</text><text x="789.8" y="549.2" font-size="9.9" text-anchor="middle">6500</text><text x="1047.8" y="549.2" font-size="9.9" text-anchor="middle">5500</text><text x="606.1" y="348.0" font-size="9.9" text-anchor="middle" transform="rotate(-90 606.1 348.0)">8000</text></g></g>
-<g transform="translate(72 74) scale(2.3)">  <defs>
-    <linearGradient id="dc-bg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#3584F5"/>
-      <stop offset="1" stop-color="#143F9C"/>
+<g transform="translate(72 74) scale(0.071875)">  <!-- DartCAD mark: a door-swing arc (a quarter circle with its two radii,
+       the most familiar symbol on a floor plan) on blueprint paper, with an
+       amber CAD crosshair and pick box snapped to the arc.
+       The same artwork is the app icon. tool/make_icons.sh renders it with
+       rx="0" (full bleed) for iOS, the web's maskable icons and
+       icon-1024.png, and as-is (rounded) everywhere else. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2F6FDE"/>
+      <stop offset="1" stop-color="#0B3784"/>
     </linearGradient>
+    <clipPath id="tile">
+      <rect width="1024" height="1024" rx="224"/>
+    </clipPath>
   </defs>
-  <rect x="1" y="1" width="30" height="30" rx="7.5" fill="url(#dc-bg)"/>
-  <path d="M4 10.5h24M4 21.5h24M10.5 4v24M21.5 4v24" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>
-  <path d="M6.5 25.5A19 19 0 0 1 25.5 6.5" stroke="#FFB547" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-  <path d="M16 5.5v6.2M16 20.3v6.2M5.5 16h6.2M20.3 16h6.2" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>
-  <rect x="12.9" y="12.9" width="6.2" height="6.2" rx=".9" stroke="#fff" stroke-width="1.9" fill="none"/>
+
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+
+  <!-- blueprint grid: minor every 64, major every 256 -->
+  <g clip-path="url(#tile)" stroke="#FFFFFF" fill="none">
+    <path stroke-opacity="0.07" stroke-width="3"
+          d="M64 0V1024M128 0V1024M192 0V1024M320 0V1024M384 0V1024M448 0V1024M576 0V1024M640 0V1024M704 0V1024M832 0V1024M896 0V1024M960 0V1024
+             M0 64H1024M0 128H1024M0 192H1024M0 320H1024M0 384H1024M0 448H1024M0 576H1024M0 640H1024M0 704H1024M0 832H1024M0 896H1024M0 960H1024"/>
+    <path stroke-opacity="0.14" stroke-width="4"
+          d="M256 0V1024M512 0V1024M768 0V1024M0 256H1024M0 512H1024M0 768H1024"/>
+  </g>
+
+  <!-- the door swing: hinge at (288,760), leaf up to (288,312), arc to (736,760) -->
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 736 760 H 288 V 312" stroke-width="44"/>
+    <path d="M 288 312 A 448 448 0 0 1 736 760" stroke-width="22" stroke-dasharray="1 0"/>
+  </g>
+  <!-- hinge node -->
+  <circle cx="288" cy="760" r="34" fill="#FFFFFF"/>
+
+  <!-- amber crosshair + pick box, snapped to the arc at 45 degrees:
+       (288 + 448 cos45, 760 - 448 sin45) = (605, 443) -->
+  <g stroke="#FFB020" stroke-linecap="round" fill="none">
+    <path d="M 605 263 V 391 M 605 495 V 623 M 425 443 H 553 M 657 443 H 785" stroke-width="22"/>
+    <rect x="553" y="391" width="104" height="104" rx="10" stroke-width="22"/>
+  </g>
 </g>
 <text x="160" y="128" font-family="IBM Plex Sans, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="50" font-weight="700" fill="#fff" letter-spacing="-1">DartCAD</text>
 <text font-family="IBM Plex Sans, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#fff" letter-spacing="-1"><tspan x="72" y="246">Open and edit</tspan><tspan x="72" y="302">DWG, DXF and DGN</tspan><tspan x="72" y="358" fill="#FFC35C">on any device.</tspan></text>
