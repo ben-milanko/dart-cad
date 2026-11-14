@@ -1,0 +1,468 @@
+import 'dart:math' as math;
+
+import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_graphics/cad_graphics.dart';
+import 'package:cad_model/cad_model.dart';
+import 'package:test/test.dart';
+
+const p0 = CadEntityProps();
+
+CadLine line(
+  double x0,
+  double y0,
+  double x1,
+  double y1, [
+  String layer = '0',
+]) => CadLine(
+  p0.copyWith(layer: layer),
+  start: CadVec3(x0, y0),
+  end: CadVec3(x1, y1),
+);
+
+void main() {
+  group('CadEditSession', () {
+    late CadDrawing d;
+    late CadEditSession s;
+    late List<CadEntity> ms;
+    late CadLine a, b, c;
+    var changes = 0;
+
+    setUp(() {
+      a = line(0, 0, 1, 0);
+      b = line(0, 1, 1, 1);
+      c = line(0, 2, 1, 2);
+      d = CadDrawing(modelSpace: [a, b, c]);
+      s = CadEditSession(d)..onChange = () => changes++;
+      ms = s.entitiesOf(null);
+      changes = 0;
+    });
+
+    test('replace keeps draw order; undo and redo restore it', () {
+      final n = s.transform(ms, [b], CadTransforms.move(5, 0)).single;
+      expect(ms, [a, n, c]);
+      expect(s.dirty, isTrue);
+      expect(s.undoLabel, 'Move');
+      expect(s.undo(), isTrue);
+      expect(ms, [a, b, c]);
+      expect(s.dirty, isFalse);
+      expect(s.redoLabel, 'Move');
+      expect(s.redo(), isTrue);
+      expect(ms, [a, n, c]);
+      expect(changes, 3);
+      expect(s.redo(), isFalse);
+    });
+
+    test('mixed remove, replace and add in one step', () {
+      final a2 = line(9, 9, 8, 8);
+      final e = line(5, 5, 6, 6);
+      s.change(ms, remove: [b], replace: {c: a2}, add: [e], label: 'Mix');
+      expect(ms, [a, a2, e]);
+      s.undo();
+      expect(ms, [a, b, c]);
+      s.redo();
+      expect(ms, [a, a2, e]);
+    });
+
+    test('removing first and last, undone in any order', () {
+      s.change(ms, remove: [a, c]);
+      expect(ms, [b]);
+      s.change(ms, add: [a]);
+      expect(ms, [b, a]);
+      s.undo();
+      s.undo();
+      expect(ms, [a, b, c]);
+      expect(s.canUndo, isFalse);
+      expect(s.undo(), isFalse);
+    });
+
+    test('copy adds transformed copies and a new edit clears redo', () {
+      final copies = s.transform(
+        ms,
+        [a, c],
+        CadTransforms.move(0, 10),
+        copy: true,
+      );
+      expect(ms, [a, b, c, ...copies]);
+      expect((copies.first as CadLine).start.y, 10);
+      s.undo();
+      expect(s.canRedo, isTrue);
+      s.setProps(ms, [a], (p) => p.copyWith(layer: 'L'));
+      expect(s.canRedo, isFalse);
+      expect(ms.first.props.layer, 'L');
+    });
+
+    test('no-op changes are not recorded', () {
+      s.change(ms);
+      expect(s.canUndo, isFalse);
+      expect(changes, 0);
+    });
+
+    test('markSaved tracks dirty across undo', () {
+      s.change(ms, remove: [a]);
+      s.markSaved();
+      expect(s.dirty, isFalse);
+      s.undo();
+      expect(s.dirty, isTrue);
+      s.redo();
+      expect(s.dirty, isFalse);
+    });
+
+    test('putLayer is undoable and lookups see it', () {
+      s.putLayer(const CadLayer('Walls', color: CadIndexColor(1)));
+      expect(d.layer('WALLS')?.name, 'Walls');
+      s.putLayer(const CadLayer('Walls', color: CadIndexColor(2)));
+      expect(d.layer('walls')?.color, const CadIndexColor(2));
+      s.undo();
+      expect(d.layer('walls')?.color, const CadIndexColor(1));
+      s.undo();
+      expect(d.layer('walls'), isNull);
+    });
+
+    test('layout spaces edit their block', () {
+      final blk = CadBlock('*Paper_Space', entities: [a]);
+      final d2 = CadDrawing(
+        blocks: {'*Paper_Space': blk},
+        layouts: [const CadLayout('Layout1', block: '*Paper_Space')],
+      );
+      final s2 = CadEditSession(d2);
+      final list = s2.entitiesOf(d2.layouts.first);
+      s2.change(list, remove: [a]);
+      expect(blk.entities, isEmpty);
+      expect(
+        () => s2.entitiesOf(const CadLayout('x', block: 'missing')),
+        throwsStateError,
+      );
+    });
+
+    test('undo history is capped', () {
+      final s3 = CadEditSession(d, maxUndo: 2);
+      for (var i = 0; i < 4; i++) {
+        s3.change(ms, add: [line(0, 0, i + 1, 0)]);
+      }
+      expect(s3.undo(), isTrue);
+      expect(s3.undo(), isTrue);
+      expect(s3.undo(), isFalse);
+    });
+  });
+
+  group('CadPickIndex', () {
+    final l1 = line(0, 0, 10, 0, 'A');
+    final l2 = line(0, 5, 10, 5, 'B');
+    final circle = CadCircle(p0, center: const CadVec3(20, 0), radius: 2);
+    final fill = CadHatch(
+      p0,
+      solid: true,
+      loops: const [
+        [
+          CadPolylineVertex(30, 0),
+          CadPolylineVertex(40, 0),
+          CadPolylineVertex(40, 10),
+          CadPolylineVertex(30, 10),
+        ],
+      ],
+    );
+    final text = CadText(
+      p0,
+      text: 'Hello',
+      position: const CadVec3(0, 20),
+      height: 2,
+    );
+    final ins = CadInsert(p0, block: 'B', position: const CadVec3(50, 0));
+    final d = CadDrawing(
+      modelSpace: [l1, l2, circle, fill, text, ins],
+      blocks: {
+        'B': CadBlock('B', entities: [line(0, 0, 0, 5)]),
+      },
+    );
+    final pick = CadPickIndex(CadDisplayListBuilder(d).buildModel());
+
+    test('picks the nearest entity within tolerance', () {
+      expect(pick.length, 6);
+      expect(pick.pick(5, 0.3, 1), same(l1));
+      expect(pick.pick(5, 4.5, 1), same(l2));
+      expect(pick.pick(5, 2.5, 1), isNull);
+      expect(pick.pick(22.1, 0, 0.5), same(circle));
+      expect(pick.pick(20, 0, 0.5), isNull, reason: 'circle centre is empty');
+      expect(pick.pick(35, 5, 0.1), same(fill), reason: 'inside a fill');
+      expect(pick.pick(1, 21, 0.1), same(text));
+      expect(pick.pick(50.2, 2, 0.5), same(ins), reason: 'block content');
+      expect(pick.pick(1000, 1000, 1), isNull);
+    });
+
+    test('layer filter', () {
+      expect(pick.pick(5, 0.3, 1, include: (l) => l != 'A'), isNull);
+    });
+
+    test('window and crossing selection', () {
+      expect(pick.select(-1, -1, 11, 6), [l1, l2]);
+      expect(pick.select(-1, -1, 11, 2), [l1]);
+      // A crossing box touching only the middle of the lines.
+      expect(pick.select(4, -1, 6, 6, crossing: true), [l1, l2]);
+      expect(pick.select(4, -1, 6, 6), isEmpty);
+      // Inside the circle's box but touching nothing.
+      expect(pick.select(19.5, -0.5, 20.5, 0.5, crossing: true), isEmpty);
+      // A box wholly inside the fill crosses it.
+      expect(pick.select(34, 4, 36, 6, crossing: true), [fill]);
+      expect(pick.select(11, 4, -1, -1), [l1], reason: 'corners in any order');
+      expect(pick.select(-1, -1, 11, 6, include: (l) => l == 'B'), [l2]);
+    });
+
+    test('bounds and primitives per entity', () {
+      expect(pick.primitivesOf(l1), hasLength(1));
+      expect(pick.primitivesOf(line(0, 0, 1, 1)), isEmpty);
+      expect(pick.boundsOf(l1)!.width, 10);
+      expect(pick.boundsOf(line(0, 0, 1, 1)), isNull);
+      final b = pick.boundsOfAll([l1, l2]);
+      expect(b.height, 5);
+      expect(pick.near(-1, -1, 1, 1), contains(l1));
+    });
+
+    test('many entities use the grid', () {
+      final many = [
+        for (var i = 0; i < 2000; i++) line(i * 2.0, 0, i * 2.0 + 1, 0),
+        line(-100, -100, 5000, 100), // one huge entity
+      ];
+      final p = CadPickIndex(
+        CadDisplayListBuilder(CadDrawing(modelSpace: many)).buildModel(),
+      );
+      expect(p.pick(1000.5, 0.1, 0.2), same(many[500]));
+      expect(p.select(999, -1, 1004, 1), [many[500], many[501]]);
+      expect(p.pick(-100, -100, 0.5), same(many.last));
+    });
+  });
+
+  group('grips', () {
+    test('line grips stretch ends and move from the middle', () {
+      final l = line(0, 0, 10, 0);
+      final g = gripsOf(l);
+      expect(g.map((x) => x.kind), [
+        CadGripKind.stretch,
+        CadGripKind.move,
+        CadGripKind.stretch,
+      ]);
+      final e = moveGrip(l, g[2], 10, 10) as CadLine;
+      expect(e.end, const CadVec3(10, 10));
+      expect(e.start, CadVec3.zero);
+      final s = moveGrip(l, g[0], -1, 0) as CadLine;
+      expect(s.start, const CadVec3(-1, 0));
+      final m = moveGrip(l, g[1], 5, 3) as CadLine;
+      expect(m.start, const CadVec3(0, 3));
+    });
+
+    test('circle quadrant sets the radius', () {
+      const c = CadCircle(p0, center: CadVec3(1, 1), radius: 1);
+      final g = gripsOf(c);
+      expect(g, hasLength(5));
+      final r = moveGrip(c, g[1], 4, 5) as CadCircle;
+      expect(r.radius, 5);
+      final m = moveGrip(c, g[0], 0, 0) as CadCircle;
+      expect(m.center, CadVec3.zero);
+    });
+
+    test('arc ends change angles, middle the radius', () {
+      const a = CadArc(
+        p0,
+        center: CadVec3.zero,
+        radius: 2,
+        startAngle: 0,
+        endAngle: math.pi / 2,
+      );
+      final g = gripsOf(a);
+      expect(g[2].x, closeTo(math.sqrt2, 1e-9));
+      final e = moveGrip(a, g[3], -1, 0) as CadArc;
+      expect(e.endAngle, closeTo(math.pi, 1e-9));
+      final s = moveGrip(a, g[1], 0, -3) as CadArc;
+      expect(s.startAngle, closeTo(-math.pi / 2, 1e-9));
+      expect(s.radius, 2);
+      final r = moveGrip(a, g[2], 3, 4) as CadArc;
+      expect(r.radius, 5);
+      // Sweep through zero.
+      const wrap = CadArc(
+        p0,
+        center: CadVec3.zero,
+        radius: 1,
+        startAngle: 3,
+        endAngle: 1,
+      );
+      expect(gripsOf(wrap), hasLength(4));
+    });
+
+    test('polyline, solid, face, spline and ellipse grips', () {
+      const pl = CadPolyline(
+        p0,
+        vertices: [
+          CadPolylineVertex(0, 0, bulge: 0.2),
+          CadPolylineVertex(1, 0),
+        ],
+      );
+      final g = gripsOf(pl);
+      final e = moveGrip(pl, g[1], 3, 3) as CadPolyline;
+      expect(e.vertices[1].x, 3);
+      expect(e.vertices[0].bulge, 0.2);
+
+      const pl3 = CadPolyline(
+        p0,
+        vertices: [CadPolylineVertex(0, 0, z: 4), CadPolylineVertex(1, 0)],
+        is3d: true,
+      );
+      final e3 = moveGrip(pl3, gripsOf(pl3)[0], 2, 2) as CadPolyline;
+      expect(e3.vertices[0].z, 4);
+
+      const so = CadSolid(
+        p0,
+        corners: [CadVec3(0, 0), CadVec3(1, 0), CadVec3(0, 1), CadVec3(0, 1)],
+        normal: CadVec3(0, 0, -1),
+      );
+      final gs = gripsOf(so);
+      expect(gs[1].x, -1, reason: '-Z OCS mirrors x');
+      final es = moveGrip(so, gs[1], -2, 0) as CadSolid;
+      expect(es.corners[1].x, closeTo(2, 1e-9));
+
+      const f = CadFace(
+        p0,
+        corners: [CadVec3(0, 0), CadVec3(1, 0), CadVec3(1, 1), CadVec3(0, 1)],
+      );
+      expect((moveGrip(f, gripsOf(f)[2], 5, 5) as CadFace).corners[2].x, 5);
+
+      const sp = CadSpline(
+        p0,
+        degree: 2,
+        fitPoints: [CadVec3(0, 0), CadVec3(1, 1)],
+      );
+      final esp = moveGrip(sp, gripsOf(sp)[1], 2, 2) as CadSpline;
+      expect(esp.fitPoints[1], const CadVec3(2, 2));
+      const sc = CadSpline(
+        p0,
+        degree: 1,
+        controlPoints: [CadVec3(0, 0), CadVec3(1, 1)],
+      );
+      expect(
+        (moveGrip(sc, gripsOf(sc)[0], -1, 0) as CadSpline).controlPoints[0],
+        const CadVec3(-1, 0),
+      );
+
+      const el = CadEllipse(
+        p0,
+        center: CadVec3.zero,
+        majorAxis: CadVec3(4, 0),
+        ratio: 0.5,
+      );
+      final ee = moveGrip(el, gripsOf(el)[1], 8, 0) as CadEllipse;
+      expect(ee.majorAxis.x, 8);
+      expect(ee.ratio, 0.25, reason: 'minor axis keeps its length');
+    });
+
+    test('move-only grips for the rest', () {
+      final others = <CadEntity>[
+        const CadPoint(p0, position: CadVec3(1, 1)),
+        const CadText(p0, text: 't', position: CadVec3(1, 1), height: 1),
+        const CadMText(p0, text: 't', position: CadVec3(1, 1), height: 1),
+        const CadInsert(p0, block: 'B', position: CadVec3(1, 1)),
+        const CadViewport(
+          p0,
+          center: CadVec3(1, 1),
+          width: 1,
+          height: 1,
+          viewCenter: CadVec3.zero,
+          viewHeight: 1,
+        ),
+      ];
+      for (final e in others) {
+        final g = gripsOf(e).single;
+        expect(g.kind, CadGripKind.move);
+        expect((g.x, g.y), (1.0, 1.0));
+        final moved = moveGrip(e, g, 3, 1);
+        expect(gripsOf(moved).single.x, closeTo(3, 1e-9), reason: '$e');
+      }
+      expect(gripsOf(const CadHatch(p0, loops: [])), isEmpty);
+    });
+  });
+
+  group('CadOsnap', () {
+    final l1 = line(0, 0, 10, 0);
+    final l2 = line(7, -5, 7, 3);
+    const c = CadCircle(p0, center: CadVec3(20, 0), radius: 2);
+    const a = CadArc(
+      p0,
+      center: CadVec3(30, 0),
+      radius: 2,
+      startAngle: 0,
+      endAngle: math.pi,
+    );
+    const pt = CadPoint(p0, position: CadVec3(40, 0));
+    const tx = CadText(p0, text: 'T', position: CadVec3(50, 0), height: 1);
+    const pl = CadPolyline(
+      p0,
+      vertices: [CadPolylineVertex(60, 0, bulge: 1), CadPolylineVertex(64, 0)],
+    );
+    final ins = CadInsert(p0, block: 'B', position: const CadVec3(70, 0));
+    const el = CadEllipse(
+      p0,
+      center: CadVec3(80, 0),
+      majorAxis: CadVec3(2, 0),
+      ratio: 0.5,
+    );
+    const sp = CadSpline(
+      p0,
+      degree: 1,
+      knots: [0, 0, 1, 1],
+      controlPoints: [CadVec3(90, 0), CadVec3(92, 2)],
+    );
+    final d = CadDrawing(
+      modelSpace: [l1, l2, c, a, pt, tx, pl, ins, el, sp],
+      blocks: {
+        'B': CadBlock('B', entities: [line(0, 0, 4, 0)]),
+      },
+    );
+    final snap = CadOsnap(CadPickIndex(CadDisplayListBuilder(d).buildModel()));
+
+    CadOsnapHit? at(
+      double x,
+      double y, {
+      Set<CadOsnapMode> modes = CadOsnapMode.defaults,
+      (double, double)? from,
+    }) => snap.find(x, y, 0.6, modes: modes, from: from);
+
+    test('exact points', () {
+      expect(at(0.2, 0.1)!.mode, CadOsnapMode.endpoint);
+      expect(at(2.6, 0.1)?.mode, isNull);
+      expect(at(7.3, 0.4)!.mode, CadOsnapMode.intersection);
+      expect(at(20.1, 0.1)!.mode, CadOsnapMode.center);
+      expect(at(20.1, 1.9)!.mode, CadOsnapMode.quadrant);
+      expect(at(28.1, 0.1)!.x, closeTo(28, 1e-9));
+      final mid = at(30.1, 1.8)!;
+      expect(mid.mode, CadOsnapMode.quadrant, reason: 'arc top is both');
+      expect(at(40.1, 0)!.mode, CadOsnapMode.node);
+      expect(at(50.1, 0)!.mode, CadOsnapMode.insertion);
+      final pm = at(62, -2.1)!;
+      expect(pm.mode, CadOsnapMode.midpoint);
+      expect(pm.y, closeTo(-2, 1e-9), reason: 'bulge 1 arcs right of a->b');
+      expect(at(70.1, 0)!.x, 70);
+      expect(at(74, 0.1)!.mode, CadOsnapMode.endpoint, reason: 'block content');
+      expect(at(72, 0.1)!.mode, CadOsnapMode.midpoint, reason: 'block content');
+      expect(at(80, 0.9)!.mode, CadOsnapMode.quadrant);
+      expect(at(92, 2)!.mode, CadOsnapMode.endpoint);
+    });
+
+    test('midpoint of a line', () {
+      final h = at(4.7, 0.2, modes: {CadOsnapMode.midpoint})!;
+      expect((h.x, h.y), (5.0, 0.0));
+      expect(h.entity, same(l1));
+    });
+
+    test('nearest and perpendicular', () {
+      final n = at(2.6, 0.3, modes: {CadOsnapMode.nearest})!;
+      expect((n.x, n.y.abs()), (2.6, 0.0));
+      final p = at(
+        2.6,
+        0.3,
+        modes: {CadOsnapMode.perpendicular},
+        from: (3, 8),
+      )!;
+      expect(p.x, closeTo(3, 1e-9));
+      expect(p.mode, CadOsnapMode.perpendicular);
+      expect(at(2.6, 0.3, modes: {}), isNull);
+      expect(at(500, 500), isNull);
+    });
+  });
+}

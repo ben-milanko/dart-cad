@@ -48,6 +48,22 @@ class CadEntityProps {
   final double linetypeScale;
   final int lineweight;
   final bool visible;
+
+  CadEntityProps copyWith({
+    String? layer,
+    CadColor? color,
+    CadLinetypeRef? linetype,
+    double? linetypeScale,
+    int? lineweight,
+    bool? visible,
+  }) => CadEntityProps(
+    layer: layer ?? this.layer,
+    color: color ?? this.color,
+    linetype: linetype ?? this.linetype,
+    linetypeScale: linetypeScale ?? this.linetypeScale,
+    lineweight: lineweight ?? this.lineweight,
+    visible: visible ?? this.visible,
+  );
 }
 
 /// Base of all drawable entities.

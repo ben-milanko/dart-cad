@@ -1,0 +1,9 @@
+/// Editing for cad_model drawings: entity transforms, grips, object snaps
+/// and an undoable edit session. Pure Dart.
+library;
+
+export 'src/edit_session.dart';
+export 'src/entity_ops.dart';
+export 'src/grips.dart';
+export 'src/osnap.dart';
+export 'src/pick.dart';

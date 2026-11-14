@@ -1,0 +1,345 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:cad_graphics/cad_graphics.dart';
+import 'package:cad_model/cad_model.dart';
+
+import 'pick.dart';
+
+/// AutoCAD's running object snap modes.
+enum CadOsnapMode {
+  endpoint('Endpoint'),
+  midpoint('Midpoint'),
+  center('Center'),
+  quadrant('Quadrant'),
+  node('Node'),
+  insertion('Insertion'),
+  intersection('Intersection'),
+  perpendicular('Perpendicular'),
+  nearest('Nearest');
+
+  const CadOsnapMode(this.label);
+  final String label;
+
+  /// The modes on by default (AutoCAD's defaults plus quadrant).
+  static const defaults = {
+    endpoint,
+    midpoint,
+    center,
+    quadrant,
+    node,
+    insertion,
+    intersection,
+  };
+}
+
+/// A snapped point.
+class CadOsnapHit {
+  const CadOsnapHit(this.x, this.y, this.mode, [this.entity]);
+  final double x, y;
+  final CadOsnapMode mode;
+  final CadEntity? entity;
+
+  @override
+  String toString() => 'CadOsnapHit($x, $y, ${mode.name})';
+}
+
+typedef _Cand = (double, double, CadOsnapMode);
+
+/// Object snaps over the top-level entities of a display list.
+///
+/// Exact points come from entity geometry (line ends, arc centres, ...);
+/// block references snap to the ends and midpoints of what they draw;
+/// intersections, perpendiculars and nearest points work on the drawn
+/// (tessellated) geometry.
+class CadOsnap {
+  CadOsnap(this.pick);
+
+  final CadPickIndex pick;
+  final _cache = Map<CadEntity, List<_Cand>>.identity();
+
+  /// The best snap within [radius] of (x, y) for the enabled [modes].
+  /// [from] is the previous point of the command, for perpendicular.
+  CadOsnapHit? find(
+    double x,
+    double y,
+    double radius, {
+    Set<CadOsnapMode> modes = CadOsnapMode.defaults,
+    bool Function(String layer)? include,
+    (double, double)? from,
+  }) {
+    if (modes.isEmpty) return null;
+    final near = [
+      for (final e in pick.near(x - radius, y - radius, x + radius, y + radius))
+        if (include == null || include(e.props.layer) || e is CadInsert) e,
+    ];
+    if (near.isEmpty) return null;
+    CadOsnapHit? best;
+    var bestD = radius;
+    void consider(double cx, double cy, CadOsnapMode m, CadEntity? e) {
+      if (!modes.contains(m)) return;
+      final d = math.sqrt((cx - x) * (cx - x) + (cy - y) * (cy - y));
+      if (d <= bestD) {
+        bestD = d;
+        best = CadOsnapHit(cx, cy, m, e);
+      }
+    }
+
+    for (final e in near) {
+      for (final (cx, cy, m) in _cache[e] ??= _candidates(e)) {
+        consider(cx, cy, m, e);
+      }
+    }
+    if (best != null) return best;
+
+    // Segments of the drawn geometry under the cursor.
+    final segs = <(double, double, double, double, CadEntity)>[];
+    for (final e in near) {
+      for (final p in pick.primitivesOf(e)) {
+        if (include != null && !include(p.layer)) continue;
+        if (p is CadStroke) {
+          _segmentsNear(p.points, p.closed, x, y, radius, e, segs);
+        }
+      }
+    }
+    if (modes.contains(CadOsnapMode.intersection)) {
+      for (var i = 0; i < segs.length; i++) {
+        for (var j = i + 1; j < segs.length; j++) {
+          final a = segs[i], b = segs[j];
+          // Same entity: adjacent pieces of one curve meet at every
+          // tessellation vertex.
+          if (identical(a.$5, b.$5)) continue;
+          final hit = _intersect(
+            a.$1,
+            a.$2,
+            a.$3,
+            a.$4,
+            b.$1,
+            b.$2,
+            b.$3,
+            b.$4,
+          );
+          if (hit != null) {
+            consider(hit.$1, hit.$2, CadOsnapMode.intersection, a.$5);
+          }
+        }
+      }
+      if (best != null) return best;
+    }
+    if (from != null && modes.contains(CadOsnapMode.perpendicular)) {
+      for (final s in segs) {
+        final q = _foot(from.$1, from.$2, s.$1, s.$2, s.$3, s.$4, clamp: false);
+        consider(q.$1, q.$2, CadOsnapMode.perpendicular, s.$5);
+      }
+      if (best != null) return best;
+    }
+    if (modes.contains(CadOsnapMode.nearest)) {
+      for (final s in segs) {
+        final q = _foot(x, y, s.$1, s.$2, s.$3, s.$4, clamp: true);
+        consider(q.$1, q.$2, CadOsnapMode.nearest, s.$5);
+      }
+    }
+    return best;
+  }
+
+  List<_Cand> _candidates(CadEntity e) {
+    const end = CadOsnapMode.endpoint, mid = CadOsnapMode.midpoint;
+    const cen = CadOsnapMode.center, quad = CadOsnapMode.quadrant;
+    final out = <_Cand>[];
+    void add(CadVec3 p, CadOsnapMode m) => out.add((p.x, p.y, m));
+    CadVec3 w(CadVec3 normal, CadVec3 p) =>
+        normal.isUnitZ ? p : CadMatrix.ocs(normal).map(p);
+    switch (e) {
+      case CadLine(:final start, :final end):
+        add(start, CadOsnapMode.endpoint);
+        add(end, CadOsnapMode.endpoint);
+        add((start + end) * 0.5, mid);
+      case CadPoint(:final position):
+        add(position, CadOsnapMode.node);
+      case CadCircle(:final center, :final radius, :final normal):
+        add(w(normal, center), cen);
+        for (var q = 0; q < 4; q++) {
+          final a = q * math.pi / 2;
+          add(
+            w(
+              normal,
+              center + CadVec3(radius * math.cos(a), radius * math.sin(a)),
+            ),
+            quad,
+          );
+        }
+      case CadArc(
+        :final center,
+        :final radius,
+        :final startAngle,
+        :final endAngle,
+        :final normal,
+      ):
+        CadVec3 at(double a) => w(
+          normal,
+          center + CadVec3(radius * math.cos(a), radius * math.sin(a)),
+        );
+        var sweep = endAngle - startAngle;
+        while (sweep <= 0) {
+          sweep += 2 * math.pi;
+        }
+        add(w(normal, center), cen);
+        add(at(startAngle), end);
+        add(at(endAngle), end);
+        add(at(startAngle + sweep / 2), mid);
+        for (var q = 0; q < 4; q++) {
+          final a = q * math.pi / 2;
+          var rel = (a - startAngle) % (2 * math.pi);
+          if (rel < 0) rel += 2 * math.pi;
+          if (rel <= sweep) add(at(a), quad);
+        }
+      case CadEllipse(
+        :final center,
+        :final majorAxis,
+        :final ratio,
+        :final normal,
+      ):
+        add(center, cen);
+        final minor =
+            normal.cross(majorAxis).normalized() * (majorAxis.length * ratio);
+        for (final v in [majorAxis, majorAxis * -1, minor, minor * -1]) {
+          add(center + v, quad);
+        }
+      case CadPolyline(:final vertices, :final elevation, :final normal):
+        CadVec3 pt(int i) => e.is3d
+            ? CadVec3(vertices[i].x, vertices[i].y, vertices[i].z)
+            : w(normal, CadVec3(vertices[i].x, vertices[i].y, elevation));
+        for (var i = 0; i < vertices.length; i++) {
+          add(pt(i), end);
+        }
+        final n = e.closed ? vertices.length : vertices.length - 1;
+        for (var i = 0; i < n; i++) {
+          final j = (i + 1) % vertices.length;
+          final a = pt(i), b = pt(j);
+          final bulge = e.is3d ? 0.0 : vertices[i].bulge;
+          if (bulge == 0) {
+            add((a + b) * 0.5, mid);
+          } else {
+            // Arc midpoint: off the chord midpoint by the sagitta.
+            final m = (a + b) * 0.5;
+            final d = b - a;
+            final sag = -bulge * d.length / 2;
+            final perp = CadVec3(-d.y, d.x).normalized();
+            add(m + perp * sag, mid);
+          }
+        }
+      case CadSolid(:final corners, :final normal):
+        for (final c in corners) {
+          add(w(normal, c), end);
+        }
+      case CadFace(:final corners):
+        for (final c in corners) {
+          add(c, end);
+        }
+      case CadSpline():
+        final pts = e.fitPoints.isNotEmpty ? e.fitPoints : e.controlPoints;
+        if (pts.isNotEmpty && !e.closed) {
+          add(pts.first, end);
+          add(pts.last, end);
+        }
+      case CadText(:final position, :final normal):
+        add(w(normal, position), CadOsnapMode.insertion);
+      case CadMText(:final position):
+        add(position, CadOsnapMode.insertion);
+      case CadInsert(:final position, :final normal):
+        add(w(normal, position), CadOsnapMode.insertion);
+        for (final p in pick.primitivesOf(e)) {
+          if (p is! CadStroke) continue;
+          final pts = p.points;
+          final n = pts.length ~/ 2;
+          if (n == 0) continue;
+          out.add((pts[0], pts[1], end));
+          if (n > 1 && !p.closed) {
+            out.add((pts[n * 2 - 2], pts[n * 2 - 1], end));
+          }
+          // Straight runs (not tessellated curves) also give corners and
+          // midpoints.
+          if (n <= 8) {
+            final segs = p.closed ? n : n - 1;
+            for (var i = 0; i < segs; i++) {
+              final j = (i + 1) % n;
+              out.add((pts[j * 2], pts[j * 2 + 1], end));
+              out.add((
+                (pts[i * 2] + pts[j * 2]) / 2,
+                (pts[i * 2 + 1] + pts[j * 2 + 1]) / 2,
+                mid,
+              ));
+            }
+          }
+        }
+      case CadViewport() || CadHatch():
+        break;
+    }
+    return out;
+  }
+}
+
+void _segmentsNear(
+  Float64List pts,
+  bool closed,
+  double x,
+  double y,
+  double r,
+  CadEntity e,
+  List<(double, double, double, double, CadEntity)> out,
+) {
+  final n = pts.length ~/ 2;
+  final segs = closed ? n : n - 1;
+  for (var i = 0; i < segs; i++) {
+    final j = (i + 1) % n;
+    final ax = pts[i * 2], ay = pts[i * 2 + 1];
+    final bx = pts[j * 2], by = pts[j * 2 + 1];
+    if (math.min(ax, bx) > x + r ||
+        math.max(ax, bx) < x - r ||
+        math.min(ay, by) > y + r ||
+        math.max(ay, by) < y - r) {
+      continue;
+    }
+    final f = _foot(x, y, ax, ay, bx, by, clamp: true);
+    if ((f.$1 - x) * (f.$1 - x) + (f.$2 - y) * (f.$2 - y) <= r * r) {
+      out.add((ax, ay, bx, by, e));
+    }
+  }
+}
+
+(double, double) _foot(
+  double px,
+  double py,
+  double ax,
+  double ay,
+  double bx,
+  double by, {
+  required bool clamp,
+}) {
+  final dx = bx - ax, dy = by - ay;
+  final l2 = dx * dx + dy * dy;
+  if (l2 == 0) return (ax, ay);
+  var t = ((px - ax) * dx + (py - ay) * dy) / l2;
+  if (clamp) t = t.clamp(0.0, 1.0);
+  return (ax + t * dx, ay + t * dy);
+}
+
+(double, double)? _intersect(
+  double ax,
+  double ay,
+  double bx,
+  double by,
+  double cx,
+  double cy,
+  double dx,
+  double dy,
+) {
+  final rX = bx - ax, rY = by - ay, sX = dx - cx, sY = dy - cy;
+  final den = rX * sY - rY * sX;
+  if (den.abs() < 1e-18) return null;
+  final t = ((cx - ax) * sY - (cy - ay) * sX) / den;
+  final u = ((cx - ax) * rY - (cy - ay) * rX) / den;
+  const eps = 1e-9;
+  if (t < -eps || t > 1 + eps || u < -eps || u > 1 + eps) return null;
+  return (ax + t * rX, ay + t * rY);
+}
