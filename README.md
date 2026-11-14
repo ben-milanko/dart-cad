@@ -28,7 +28,10 @@ it.
 | `cad_dwg` | DWG reader (R13 to 2018+, `AC1012`–`AC1032`) into `cad_model`. |
 | `cad_dgn` | DGN reader (V7 ISFF and V8 OLE) into `cad_model`. |
 | `cad_graphics` | Drawing to display list: block/cell expansion, ByLayer/ByBlock resolution, linetypes, curve tessellation, extents. |
-| `dart_cad_viewer` | Flutter widget: pan/zoom canvas, layer panel, model/layout spaces. The only package that imports Flutter. |
+| `dart_cad_viewer` | Flutter widgets: `CadView` (pan/zoom, zoom to box, measure with vertex snapping, keyboard control) and `CadLayerList` (filter, solo), driven by a `CadViewController`. The only package that imports Flutter. |
+
+The DartCAD app in `app/` puts these together for desktop, mobile and the
+web; see [app/README.md](app/README.md) for its controls.
 
 ## Roadmap (viewer first)
 

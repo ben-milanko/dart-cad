@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
@@ -30,8 +31,13 @@ const int translucentBit = 0x40000000;
 
 /// A connected run of line segments.
 class CadStroke extends CadPrimitive {
-  CadStroke(super.layer, super.color, this.points,
-      {this.closed = false, this.lineweight = 0});
+  CadStroke(
+    super.layer,
+    super.color,
+    this.points, {
+    this.closed = false,
+    this.lineweight = 0,
+  });
 
   /// Interleaved x, y.
   final Float64List points;
@@ -117,19 +123,22 @@ enum CadTextAnchorY { baseline, bottom, middle, top }
 
 /// A single line (or MTEXT paragraph block) of text.
 class CadTextRun extends CadPrimitive {
-  CadTextRun(super.layer, super.color,
-      {required this.text,
-      required this.x,
-      required this.y,
-      required this.height,
-      this.rotation = 0,
-      this.widthFactor = 1,
-      this.oblique = 0,
-      this.anchorX = CadTextAnchorX.left,
-      this.anchorY = CadTextAnchorY.baseline,
-      this.wrapWidth = 0,
-      this.font = '',
-      this.fitWidth = 0});
+  CadTextRun(
+    super.layer,
+    super.color, {
+    required this.text,
+    required this.x,
+    required this.y,
+    required this.height,
+    this.rotation = 0,
+    this.widthFactor = 1,
+    this.oblique = 0,
+    this.anchorX = CadTextAnchorX.left,
+    this.anchorY = CadTextAnchorY.baseline,
+    this.wrapWidth = 0,
+    this.font = '',
+    this.fitWidth = 0,
+  });
 
   /// Plain text; lines separated by '\n'.
   final String text;
@@ -157,15 +166,31 @@ class CadTextRun extends CadPrimitive {
   @override
   late final CadBounds bounds = () {
     // Conservative estimate: text is roughly 0.7 em wide per character.
+    // The box sits on the side of the insertion point the anchors say
+    // (estimating both sides made long left-aligned notes push "zoom
+    // extents" far past the sheet), then turns with the text.
     final lines = text.split('\n');
     final longest = lines.fold<int>(0, (m, l) => l.length > m ? l.length : m);
     final w = wrapWidth > 0
         ? wrapWidth
         : (fitWidth > 0 ? fitWidth : longest * height * 0.7 * widthFactor);
     final h = lines.length * height * 1.67;
-    final b = CadBounds()
-      ..add(x - w, y - h)
-      ..add(x + w, y + h);
+    final (x0, x1) = switch (anchorX) {
+      CadTextAnchorX.left => (0.0, w),
+      CadTextAnchorX.center => (-w / 2, w / 2),
+      CadTextAnchorX.right => (-w, 0.0),
+    };
+    final (y0, y1) = switch (anchorY) {
+      CadTextAnchorY.baseline => (-h, height * 1.2),
+      CadTextAnchorY.bottom => (0.0, h),
+      CadTextAnchorY.middle => (-h / 2, h / 2),
+      CadTextAnchorY.top => (-h, 0.0),
+    };
+    final c = math.cos(rotation), s = math.sin(rotation);
+    final b = CadBounds();
+    for (final (lx, ly) in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]) {
+      b.add(x + lx * c - ly * s, y + lx * s + ly * c);
+    }
     return b;
   }();
 }
@@ -191,20 +216,40 @@ class CadDisplayList {
     return b;
   }();
 
+  /// Extents of the primitives on layers [include] accepts (all when
+  /// null).
+  CadBounds boundsWhere(bool Function(String layer)? include) {
+    if (include == null) return bounds;
+    final b = CadBounds();
+    for (final p in primitives) {
+      if (include(p.layer)) b.addBounds(p.bounds);
+    }
+    return b;
+  }
+
   /// Extents ignoring outliers: the box holding the central [fraction] of
   /// primitive centres, grown to include primitives fully inside it. Real
   /// drawings often have stray entities far away that make "zoom extents"
-  /// useless.
-  CadBounds robustBounds([double fraction = 0.98]) {
-    if (primitives.length < 50) return bounds;
+  /// useless. [include] limits it to some layers (the visible ones).
+  CadBounds robustBounds({
+    double fraction = 0.98,
+    bool Function(String layer)? include,
+  }) {
+    final candidates = include == null
+        ? primitives
+        : [
+            for (final p in primitives)
+              if (include(p.layer)) p,
+          ];
+    if (candidates.length < 50) return boundsWhere(include);
     final xs = <double>[], ys = <double>[];
-    for (final p in primitives) {
+    for (final p in candidates) {
       final b = p.bounds;
       if (b.isEmpty) continue;
       xs.add((b.minX + b.maxX) / 2);
       ys.add((b.minY + b.maxY) / 2);
     }
-    if (xs.isEmpty) return bounds;
+    if (xs.isEmpty) return boundsWhere(include);
     xs.sort();
     ys.sort();
     final lo = ((1 - fraction) / 2 * (xs.length - 1)).round();
@@ -213,7 +258,7 @@ class CadDisplayList {
       ..add(xs[lo], ys[lo])
       ..add(xs[hi], ys[hi]);
     final out = CadBounds()..addBounds(core);
-    for (final p in primitives) {
+    for (final p in candidates) {
       final b = p.bounds;
       if (b.isEmpty) continue;
       if (b.minX >= core.minX - core.width &&
