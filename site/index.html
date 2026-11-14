@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="index_metaTitle">DartCAD: open and edit DWG, DXF and DGN drawings on any device</title>
+  <meta name="description" data-i18n-attr="content:index_metaDesc"
+    content="Free CAD viewer and editor for AutoCAD DWG and DXF and MicroStation DGN. Draw and modify with AutoCAD-style commands, then save as DXF. On desktop, mobile and the web, with no uploads." />
+  <link rel="canonical" href="https://dart-cad.com/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DartCAD" />
+  <meta property="og:url" content="https://dart-cad.com/" />
+  <meta property="og:title" data-i18n-attr="content:index_metaTitle" content="DartCAD: open and edit DWG, DXF and DGN drawings on any device" />
+  <meta property="og:description" data-i18n-attr="content:index_metaDesc"
+    content="Free CAD viewer and editor for AutoCAD DWG and DXF and MicroStation DGN. Draw and modify with AutoCAD-style commands, then save as DXF. On desktop, mobile and the web, with no uploads." />
+  <meta property="og:image" content="https://dart-cad.com/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="DartCAD: open and edit DWG, DXF and DGN on any device" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" data-i18n-attr="content:index_metaTitle" content="DartCAD: open and edit DWG, DXF and DGN drawings on any device" />
+  <meta name="twitter:description" data-i18n-attr="content:index_metaDesc"
+    content="Free CAD viewer and editor for AutoCAD DWG and DXF and MicroStation DGN. Draw and modify with AutoCAD-style commands, then save as DXF. On desktop, mobile and the web, with no uploads." />
+  <meta name="twitter:image" content="https://dart-cad.com/assets/og-image.png" />
+
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a111e" media="(prefers-color-scheme: dark)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/site.css" />
+  <script>document.documentElement.classList.add('js');</script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DartCAD",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "macOS, Windows, Linux, iOS, Android, Web",
+    "description": "A free, open-source CAD viewer and editor for AutoCAD DWG and DXF and MicroStation DGN drawings. Draw and modify with AutoCAD-style commands and save as AutoCAD 2000 DXF. Drawings are processed on your device.",
+    "url": "https://dart-cad.com/",
+    "image": "https://dart-cad.com/assets/og-image.png",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Ben Milanko" },
+    "softwareHelp": "https://dart-cad.com/support",
+    "privacyPolicy": "https://dart-cad.com/privacy"
+  }
+  </script>
+</head>
+
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site" id="header">
+    <div class="wrap">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="/" aria-label="DartCAD home">
+          <img class="mark" src="/assets/logo.svg" alt="" width="30" height="30" />
+          DartCAD
+        </a>
+        <div class="nav-links">
+          <a href="#features" data-i18n="nav_features">Features</a>
+          <a class="opt" href="#formats" data-i18n="nav_formats">Formats</a>
+          <a href="#commands" data-i18n="nav_commands">Commands</a>
+          <a class="opt" href="#privacy" data-i18n="nav_privacy">Privacy</a>
+          <a href="/developers" data-i18n="nav_developers">Developers</a>
+          <a href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <div class="nav-right">
+          <span data-i18n-switcher></span>
+          <a class="btn btn-ghost" href="https://app.dart-cad.com" target="_blank" rel="noopener">
+            <span data-i18n="nav_openBrowser">Open in browser</span>
+            <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+          </a>
+          <a class="btn btn-primary" href="#download" data-i18n="nav_download">Download</a>
+          <button class="menu-btn" id="menuBtn" aria-label="Open menu" data-i18n-attr="aria-label:nav_menuAria"
+            aria-expanded="false" aria-controls="mobileMenu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#features" data-i18n="nav_features">Features</a>
+      <a href="#formats" data-i18n="nav_formats">Formats</a>
+      <a href="#commands" data-i18n="nav_commands">Commands</a>
+      <a href="#privacy" data-i18n="nav_privacy">Privacy</a>
+      <a href="/developers" data-i18n="nav_developers">Developers</a>
+      <a href="/support" data-i18n="nav_support">Support</a>
+      <a href="https://app.dart-cad.com" target="_blank" rel="noopener" data-i18n="nav_openBrowser">Open in browser</a>
+      <a href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">GitHub</a>
+      <a class="menu-cta" href="#download" data-i18n="nav_download">Download</a>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero grid-bg">
+      <div class="wrap">
+        <div class="hero-inner">
+          <div>
+            <p class="eyebrow" data-i18n="hero_eyebrow">CAD viewer and editor</p>
+            <h1 data-i18n-html="hero_h1">Open and edit DWG, DXF and DGN <span class="hl">on any device.</span></h1>
+            <p class="sub" data-i18n="hero_sub">DartCAD opens AutoCAD and MicroStation drawings and lets you change them with
+              the commands you already know: LINE, TRIM, OFFSET, FILLET and the rest, with snaps, grips and a command line.
+              Save your work as DXF. It runs on desktop, mobile and the web, and your drawings stay on your device.</p>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="#download">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+                <span data-i18n="hero_ctaDownload">Download</span>
+              </a>
+              <a class="btn btn-ghost" href="https://app.dart-cad.com" target="_blank" rel="noopener">
+                <span data-i18n="hero_ctaTry">Try it in your browser</span>
+                <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+              </a>
+            </div>
+            <p class="hero-note"><span class="dot" aria-hidden="true"></span><span data-i18n="hero_note">Free and open source. No account. No uploads.</span></p>
+          </div>
+          <div class="hero-visual">
+            <div class="hero-window">
+              <img src="/assets/hero-desktop.svg" width="1200" height="760" fetchpriority="high"
+                alt="Illustration of DartCAD on a desktop: a house floor plan with walls, doors, windows and dimensions, a line being drawn on the command line, and the layer list."
+                data-i18n-attr="alt:hero_shotAlt" />
+            </div>
+            <div class="hero-phone">
+              <img src="/assets/hero-phone.svg" width="390" height="844" alt="Illustration of DartCAD on a phone, drawing a circle."
+                data-i18n-attr="alt:hero_phoneAlt" />
+            </div>
+            <span class="device-tag">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.3 2.9 7.7 7 9 4.1-1.3 7-4.7 7-9V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+              <span data-i18n="hero_deviceTag">Stays on your device</span>
+            </span>
+          </div>
+        </div>
+        <div class="formats-strip">
+          <span class="label" data-i18n="hero_opens">Opens</span>
+          <span class="chip"><i></i>DWG <span class="v">R13–2018</span></span>
+          <span class="chip"><i class="green"></i>DXF <span class="v">R12–2018</span></span>
+          <span class="chip"><i class="amber"></i>DGN <span class="v">V7 · V8</span></span>
+          <span class="label" style="margin-inline-start:10px" data-i18n="hero_runsOn">Runs on</span>
+          <span>macOS · Windows · Linux · iOS · Android · Web</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURES ============ -->
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="eyebrow" data-i18n="feat_eyebrow">Features</p>
+          <h2 data-i18n="feat_h2">A real drawing editor, not just a viewer.</h2>
+          <p data-i18n="feat_intro">Check a drawing on site, fix a dimension on your tablet, or redraw a detail on the train. DartCAD has the drafting tools you reach for every day.</p>
+        </div>
+        <div class="feat-grid">
+          <div class="feat reveal">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4M9 13h6M9 17h4" /></svg></div>
+            <h3 data-i18n="featOpen_t">Open DWG, DXF and DGN</h3>
+            <p data-i18n="featOpen_d">AutoCAD DWG from R13 to 2018, DXF from R12 to 2018, and MicroStation DGN V7 and V8, with model space and paper-space layouts.</p>
+          </div>
+          <div class="feat reveal">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 20 4" /><circle cx="15" cy="15" r="5" /><path d="M4 4h6v6H4z" /></svg></div>
+            <h3 data-i18n="featDraw_t">Draw</h3>
+            <p data-i18n="featDraw_d">Lines, polylines, circles, arcs, rectangles, text, points, hatches, and linear and aligned dimensions.</p>
+            <div class="cmds"><code>LINE</code><code>PLINE</code><code>CIRCLE</code><code>ARC</code><code>HATCH</code><code>DIMLINEAR</code></div>
+          </div>
+          <div class="feat reveal">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" /></svg></div>
+            <h3 data-i18n="featModify_t">Modify</h3>
+            <p data-i18n="featModify_d">Move, copy, rotate, scale, mirror, offset, stretch, join and explode, plus rectangular and polar arrays.</p>
+            <div class="cmds"><code>MOVE</code><code>COPY</code><code>ROTATE</code><code>OFFSET</code><code>ARRAY</code></div>
+          </div>
+          <div class="feat reveal">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11a7 7 0 0 1 7-7h9" /><path d="M14 20h6M20 14v6" /></svg></div>
+            <h3 data-i18n="featTrim_t">Trim, extend and fillet</h3>
+            <p data-i18n="featTrim_d">Clean up corners and intersections the way you would in AutoCAD.</p>
+            <div class="cmds"><code>TRIM</code><code>EXTEND</code><code>FILLET</code></div>
+          </div>
+          <div class="feat reveal">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v6M12 16v6M2 12h6M16 12h6" /><rect x="9" y="9" width="6" height="6" /></svg></div>
+            <h3 data-i18n="featPrecision_t">Precise input</h3>
+            <p data-i18n="featPrecision_d">Object snaps, ortho, polar tracking, grid and grid snap, and typed absolute, relative and polar coordinates.</p>
+          </div>
+          <div class="feat reveal">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h12v12H3z" stroke-dasharray="3 2.5" /><rect x="13" y="13" width="4" height="4" /><path d="M17 17l4 4" /></svg></div>
+            <h3 data-i18n="featSelect_t">Select and grip-edit</h3>
+            <p data-i18n="featSelect_d">Window and crossing selection with a live preview, and grips to stretch line ends, polyline vertices and radii.</p>
+          </div>
+          <div class="feat reveal">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg></div>
+            <h3 data-i18n="featLayers_t">Layers and properties</h3>
+            <p data-i18n="featLayers_d">Add layers, set the current one, lock or recolour them, and edit colour, linetype, lineweight and geometry in the properties panel.</p>
+          </div>
+          <div class="feat reveal">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="1.5" /><rect x="11" y="9" width="7" height="6" /><path d="M3 21h5M10 21h5" /></svg></div>
+            <h3 data-i18n="featLayouts_t">Model and layouts</h3>
+            <p data-i18n="featLayouts_d">Switch between model space and paper-space layouts with their viewports. Measure distances with snaps and zoom to a window.</p>
+          </div>
+          <div class="feat reveal">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" /><path d="M8 3v5h7V3M8 21v-7h8v7" /></svg></div>
+            <h3 data-i18n="featSave_t">Save as DXF</h3>
+            <p data-i18n="featSave_d">Save your edits as AutoCAD 2000 DXF, with undo and redo, and copy and paste between drawings.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FORMATS ============ -->
+    <section class="section formats" id="formats">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="eyebrow" data-i18n="fmt_eyebrow">File formats</p>
+          <h2 data-i18n="fmt_h2">Reads the drawings you already have.</h2>
+          <p data-i18n="fmt_intro">The readers are written from the file format specifications and are lenient with real-world files: an unknown object is skipped and noted, not fatal.</p>
+        </div>
+        <div class="fmt-grid">
+          <div class="fmt reveal">
+            <span class="corner" aria-hidden="true"></span>
+            <div class="ext">DWG</div>
+            <div class="from">AutoCAD</div>
+            <dl>
+              <div><dt data-i18n="fmt_versions">Versions</dt><dd>R13 – 2018</dd></div>
+              <div><dt data-i18n="fmt_open">Open</dt><dd data-i18n="fmt_dwgOpen">Model space, layouts and viewports, hatches, linetypes</dd></div>
+              <div><dt data-i18n="fmt_save">Save</dt><dd data-i18n="fmt_asDxf">As DXF</dd></div>
+            </dl>
+          </div>
+          <div class="fmt reveal">
+            <span class="corner" aria-hidden="true"></span>
+            <div class="ext">DXF</div>
+            <div class="from">AutoCAD</div>
+            <dl>
+              <div><dt data-i18n="fmt_versions">Versions</dt><dd>R12 – 2018</dd></div>
+              <div><dt data-i18n="fmt_open">Open</dt><dd data-i18n="fmt_dxfOpen">Text (ASCII) and binary DXF</dd></div>
+              <div><dt data-i18n="fmt_save">Save</dt><dd data-i18n="fmt_dxfSave">AutoCAD 2000 DXF</dd></div>
+            </dl>
+          </div>
+          <div class="fmt reveal">
+            <span class="corner" aria-hidden="true"></span>
+            <div class="ext">DGN</div>
+            <div class="from">MicroStation</div>
+            <dl>
+              <div><dt data-i18n="fmt_versions">Versions</dt><dd>V7, V8</dd></div>
+              <div><dt data-i18n="fmt_open">Open</dt><dd data-i18n="fmt_dgnOpen">Design and sheet models, with reference attachments on desktop</dd></div>
+              <div><dt data-i18n="fmt_save">Save</dt><dd data-i18n="fmt_asDxf">As DXF</dd></div>
+            </dl>
+          </div>
+        </div>
+        <p class="fmt-note reveal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+          <span data-i18n="fmt_note">DWG and DGN drawings open for editing and save as DXF; DartCAD doesn't write DWG or DGN files. DWG files older than R13 can't be opened yet.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ COMMANDS ============ -->
+    <section class="section" id="commands">
+      <div class="wrap cmd-inner">
+        <div class="reveal">
+          <div class="sec-head">
+            <p class="eyebrow" data-i18n="cmd_eyebrow">Editing</p>
+            <h2 data-i18n="cmd_h2">AutoCAD-style commands, with a command line.</h2>
+            <p data-i18n="cmd_intro">Type a command anywhere over the drawing, or pick it from the tool palette. Enter or Space runs it, and Enter on an empty line repeats the last one. On phones, the prompt sits at the top with Enter, Cancel and a keyboard for values.</p>
+          </div>
+          <div class="aids">
+            <div class="aid"><kbd>F3</kbd><span data-i18n="aid_osnap">Object snaps</span></div>
+            <div class="aid"><kbd>F8</kbd><span data-i18n="aid_ortho">Ortho</span></div>
+            <div class="aid"><kbd>F10</kbd><span data-i18n="aid_polar">Polar tracking</span></div>
+            <div class="aid"><kbd>F7</kbd><span data-i18n="aid_grid">Grid</span></div>
+            <div class="aid"><kbd>F9</kbd><span data-i18n="aid_snap">Grid snap</span></div>
+            <div class="aid"><kbd>@x,y</kbd><span data-i18n="aid_coords">Typed coordinates</span></div>
+            <div class="aid"><kbd>Ctrl+Z</kbd><span data-i18n="aid_undo">Undo and redo</span></div>
+            <div class="aid"><kbd>Ctrl+C</kbd><span data-i18n="aid_copy">Copy and paste</span></div>
+          </div>
+        </div>
+        <div class="terminal reveal" aria-hidden="true">
+          <div class="bar"><i></i><i></i><i></i><span>house-plan.dxf</span></div>
+<pre><span class="p">Command:</span> <span class="u">REC</span>
+<span class="p">RECTANG Specify first corner:</span> <span class="u">0,0</span>
+<span class="p">Specify other corner (or @width,height):</span> <span class="u">@12000,8000</span>
+<span class="p">Command:</span> <span class="u">C</span>
+<span class="p">CIRCLE Specify center point:</span> <span class="u">4900,2500</span>
+<span class="p">Specify radius (type a value or pick a point):</span> <span class="u">650</span>
+<span class="p">Command:</span> <span class="u">L</span>
+<span class="p">LINE Specify first point:</span> <span class="u">7600,4355</span>
+<span class="p">Specify next point:</span> <span class="u">@2400&lt;90</span><span class="cur"></span></pre>
+          <div class="cmd-cloud">
+            <code><b>L</b>LINE</code><code><b>PL</b>PLINE</code><code><b>C</b>CIRCLE</code><code><b>A</b>ARC</code>
+            <code><b>REC</b>RECTANG</code><code><b>T</b>TEXT</code><code><b>PO</b>POINT</code><code><b>H</b>HATCH</code>
+            <code><b>DLI</b>DIMLINEAR</code><code><b>DAL</b>DIMALIGNED</code><code><b>M</b>MOVE</code><code><b>CO</b>COPY</code>
+            <code><b>RO</b>ROTATE</code><code><b>SC</b>SCALE</code><code><b>MI</b>MIRROR</code><code><b>O</b>OFFSET</code>
+            <code><b>TR</b>TRIM</code><code><b>EX</b>EXTEND</code><code><b>F</b>FILLET</code><code><b>S</b>STRETCH</code>
+            <code><b>J</b>JOIN</code><code><b>X</b>EXPLODE</code><code><b>AR</b>ARRAY</code><code>ARRAYPOLAR</code>
+            <code><b>MA</b>MATCHPROP</code><code><b>E</b>ERASE</code>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <p class="free-note reveal" style="margin-top:36px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" /></svg>
+          <span data-i18n-html="cmd_more">Every command, alias and shortcut is listed on the <a href="/support#shortcuts">support page</a>.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ PRIVACY ============ -->
+    <section class="band grid-bg" id="privacy">
+      <div class="wrap band-inner">
+        <div class="reveal">
+          <p class="eyebrow" data-i18n="privBand_eyebrow">Privacy</p>
+          <h2 data-i18n="privBand_h2">Your drawings stay on your device.</h2>
+          <p data-i18n="privBand_p">DartCAD has no servers, accounts, analytics or ads. Drawings are read and saved on your device, and leave it only when you save or share them somewhere yourself.</p>
+          <a class="more" href="/privacy"><span data-i18n="privBand_link">Read the privacy policy</span>
+            <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+        </div>
+        <div class="priv-list reveal">
+          <div class="priv-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6M3 3l18 18" /></svg><span data-i18n="privItem1">No account</span></div>
+          <div class="priv-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9" /><path d="M3 3l18 18" /></svg><span data-i18n="privItem2">No uploads</span></div>
+          <div class="priv-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /><path d="M3 3l18 18" /></svg><span data-i18n="privItem3">No analytics, no ads</span></div>
+          <div class="priv-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 8-5 4 5 4M15 8l5 4-5 4" /></svg><span data-i18n="privItem4">Open source</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DOWNLOAD ============ -->
+    <section class="section grid-bg" id="download">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <p class="eyebrow" data-i18n="dl_eyebrow">Download</p>
+          <h2 data-i18n="dl_h2">One app for every platform.</h2>
+          <p data-i18n="dl_intro">DartCAD runs on macOS, Windows, Linux, iOS, Android and the web. The web app is ready now; store releases for the other platforms are on the way.</p>
+        </div>
+        <!-- Platform cards. Store URLs live in site.js (DARTCAD_STORE_URLS). -->
+        <div class="dl-grid reveal">
+          <a class="dl-card primary" href="https://app.dart-cad.com" target="_blank" rel="noopener">
+            <div class="top">
+              <svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c2.7 2.7 2.7 16.3 0 19M12 2.5c-2.7 2.7-2.7 16.3 0 19" /></svg>
+              <span class="pill go" data-i18n="dl_open">Open</span>
+            </div>
+            <div><div class="name" data-i18n="dlWeb_name">Web</div><div class="meta" data-i18n="dlWeb_meta">Runs in any modern browser</div></div>
+          </a>
+          <a class="dl-card" href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">
+            <div class="top">
+              <svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
+              <span class="pill soon" data-i18n="dl_soon">Coming soon</span>
+            </div>
+            <div><div class="name">macOS</div><div class="meta" data-i18n="dl_desktopMeta">Desktop app</div></div>
+          </a>
+          <a class="dl-card" href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">
+            <div class="top">
+              <svg class="os" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 3.5 10.4 2.2v9.2H1V3.5Zm10.5-1.4L23 .5v10.9H11.5V2.1ZM1 12.6h9.4v9.2L1 20.5v-7.9Zm10.5 0H23v10.9l-11.5-1.6v-9.3Z" /></svg>
+              <span class="pill soon" data-i18n="dl_soon">Coming soon</span>
+            </div>
+            <div><div class="name">Windows</div><div class="meta" data-i18n="dl_desktopMeta">Desktop app</div></div>
+          </a>
+          <a class="dl-card" href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">
+            <div class="top">
+              <svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c-2.6 0-3.6 2.2-3.6 4.6 0 1.7-.6 2.6-1.8 4.3C5.3 13.3 4.6 15 5 16.9M12 2.5c2.6 0 3.6 2.2 3.6 4.6 0 1.7.6 2.6 1.8 4.3 1.3 1.9 2 3.6 1.6 5.5" /><path d="M5 16.9c-1 .4-2 .9-1.6 2 .4 1.2 2.6 1 3.9 2.1.9.7 2.1.3 2.4-.8M19 16.9c1 .4 2 .9 1.6 2-.4 1.2-2.6 1-3.9 2.1-.9.7-2.1.3-2.4-.8M9.7 20.2c.7.3 1.5.4 2.3.4s1.6-.1 2.3-.4" /><circle cx="10.4" cy="7" r=".6" fill="currentColor" /><circle cx="13.6" cy="7" r=".6" fill="currentColor" /><path d="M10.6 9.4c.8.6 2 .6 2.8 0" /></svg>
+              <span class="pill soon" data-i18n="dl_soon">Coming soon</span>
+            </div>
+            <div><div class="name">Linux</div><div class="meta" data-i18n="dl_desktopMeta">Desktop app</div></div>
+          </a>
+          <a class="dl-card" href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">
+            <div class="top">
+              <svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
+              <span class="pill soon" data-i18n="dl_soon">Coming soon</span>
+            </div>
+            <div><div class="name">iOS &amp; iPadOS</div><div class="meta" data-i18n="dl_mobileMeta">Phone and tablet app</div></div>
+          </a>
+          <a class="dl-card" href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">
+            <div class="top">
+              <svg class="os" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a7 7 0 0 1 14 0v1H5v-1ZM7.5 5.5 6 3.5M16.5 5.5 18 3.5" /><path d="M5 14h14v4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4Z" /><circle cx="9.3" cy="8.6" r=".6" fill="currentColor" /><circle cx="14.7" cy="8.6" r=".6" fill="currentColor" /></svg>
+              <span class="pill soon" data-i18n="dl_soon">Coming soon</span>
+            </div>
+            <div><div class="name">Android</div><div class="meta" data-i18n="dl_mobileMeta">Phone and tablet app</div></div>
+          </a>
+        </div>
+
+        <div class="store-row reveal">
+          <a class="store-badge" data-store="appStore" href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener"
+            data-soon="Coming soon" data-i18n-attr="data-soon:dl_soon" aria-label="DartCAD on the App Store">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
+            <span><span class="s1">Download on the</span><span class="s2">App Store</span></span>
+          </a>
+          <a class="store-badge" data-store="macAppStore" href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener"
+            data-soon="Coming soon" data-i18n-attr="data-soon:dl_soon" aria-label="DartCAD on the Mac App Store">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
+            <span><span class="s1">Download on the</span><span class="s2">Mac App Store</span></span>
+          </a>
+          <a class="store-badge" data-store="googlePlay" href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener"
+            data-soon="Coming soon" data-i18n-attr="data-soon:dl_soon" aria-label="DartCAD on Google Play">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z" /></svg>
+            <span><span class="s1">Get it on</span><span class="s2">Google Play</span></span>
+          </a>
+          <a class="store-badge" data-store="microsoftStore" href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener"
+            data-soon="Coming soon" data-i18n-attr="data-soon:dl_soon" aria-label="DartCAD on Microsoft Store">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 3.5 10.4 2.2v9.2H1V3.5Zm10.5-1.4L23 .5v10.9H11.5V2.1ZM1 12.6h9.4v9.2L1 20.5v-7.9Zm10.5 0H23v10.9l-11.5-1.6v-9.3Z" /></svg>
+            <span><span class="s1">Get it from</span><span class="s2">Microsoft Store</span></span>
+          </a>
+        </div>
+
+        <p class="free-note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="9" /></svg>
+          <span data-i18n-html="dl_freeNote">Free and open source under Apache-2.0. Until the store releases are out, you can build DartCAD for any platform from the <a href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">source on GitHub</a>.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ DEVELOPERS ============ -->
+    <section class="dev grid-bg" id="developers">
+      <div class="wrap dev-inner">
+        <div class="reveal">
+          <p class="eyebrow" data-i18n="dev_eyebrow">Developers</p>
+          <h2 data-i18n="dev_h2">A pure-Dart CAD stack you can build on.</h2>
+          <p data-i18n="dev_p">DartCAD is built from seven Dart packages: readers for DWG, DXF and DGN, a format-neutral drawing model, a display-list builder, an editing engine and a Flutter viewer. No ODA SDK, no native libraries, no platform channels, so it runs wherever Flutter does, including the web.</p>
+          <div class="dev-cta">
+            <a class="btn btn-primary" href="/developers"><span data-i18n="dev_ctaOverview">Developer overview</span>
+              <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+            <a class="btn btn-outline-light" href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 8.8 21.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .3.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z" /></svg>
+              <span data-i18n="dev_ctaGithub">View on GitHub</span>
+            </a>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="pkg-box">
+            <div class="top"><span class="title" data-i18n="dev_bTitle">Open source packages</span><span class="lic">Apache-2.0</span></div>
+            <div class="pkg"><code>cad_model</code><span data-i18n="pkgModel_d">Format-neutral drawing model: entities, layers, blocks, linetypes</span></div>
+            <div class="pkg"><code>cad_dwg</code><span data-i18n="pkgDwg_d">AutoCAD DWG reader, R13 to 2018</span></div>
+            <div class="pkg"><code>cad_dxf</code><span data-i18n="pkgDxf_d">DXF reader and AutoCAD 2000 DXF writer</span></div>
+            <div class="pkg"><code>cad_dgn</code><span data-i18n="pkgDgn_d">MicroStation DGN reader, V7 and V8</span></div>
+            <div class="pkg"><code>cad_graphics</code><span data-i18n="pkgGraphics_d">Display list: blocks, linetypes, curves, extents</span></div>
+            <div class="pkg"><code>cad_edit</code><span data-i18n="pkgEdit_d">Transforms, grips, snaps, trim and undo</span></div>
+            <div class="pkg"><code>dart_cad_viewer</code><span data-i18n="pkgViewer_d">Flutter view, controller and commands</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot">
+        <div class="foot-brand">
+          <a class="brand" href="/"><img class="mark" src="/assets/logo.svg" alt="" width="30" height="30" />DartCAD</a>
+          <p data-i18n="foot_tagline">Open and edit DWG, DXF and DGN drawings on any device.</p>
+        </div>
+        <div class="foot-cols">
+          <div class="foot-col">
+            <h4 data-i18n="foot_col_product">Product</h4>
+            <a href="/#features" data-i18n="foot_features">Features</a>
+            <a href="/#formats" data-i18n="foot_formats">File formats</a>
+            <a href="/#commands" data-i18n="foot_commands">Commands</a>
+            <a href="/#download" data-i18n="foot_download">Download</a>
+            <a href="https://app.dart-cad.com" target="_blank" rel="noopener" data-i18n="foot_webApp">Web app</a>
+          </div>
+          <div class="foot-col">
+            <h4 data-i18n="foot_col_opensource">Open source</h4>
+            <a href="https://github.com/ben-milanko/dart-cad" target="_blank" rel="noopener">GitHub</a>
+            <a href="/developers" data-i18n="foot_developers">Developers</a>
+            <a href="https://github.com/ben-milanko/dart-cad/issues" target="_blank" rel="noopener" data-i18n="foot_issues">Report an issue</a>
+          </div>
+          <div class="foot-col">
+            <h4 data-i18n="foot_col_help">Help</h4>
+            <a href="/support" data-i18n="foot_support">Support</a>
+            <a href="/privacy" data-i18n="foot_privacyPolicy">Privacy policy</a>
+            <a href="https://github.com/ben-milanko/dart-cad/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="foot_license">License</a>
+          </div>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© Ben Milanko</span>
+        <span data-i18n="foot_oss">Free and open source under Apache-2.0.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/site.js" defer></script>
+  <script src="/i18n.js" defer></script>
+</body>
+
+</html>

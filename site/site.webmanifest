@@ -1,0 +1,13 @@
+{
+  "name": "DartCAD",
+  "short_name": "DartCAD",
+  "description": "Open and edit DWG, DXF and DGN drawings on any device.",
+  "icons": [
+    { "src": "/assets/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/assets/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "/assets/favicon.svg", "type": "image/svg+xml", "sizes": "any" }
+  ],
+  "theme_color": "#1f5fd1",
+  "background_color": "#f5f7fb",
+  "display": "browser"
+}

@@ -1,0 +1,100 @@
+# DartCAD website
+
+The marketing site for the **DartCAD** app and the dart-cad packages. A
+static site (HTML + one shared stylesheet and script, no build step), modelled
+on the DartPDF site. Light and dark mode follow the visitor's system setting.
+
+## Files
+
+- `index.html`: home page (hero, features, file formats, commands, privacy
+  band, download, developers, footer).
+- `developers.html`: the Dart/Flutter packages at `/developers`, with install
+  instructions and code samples that compile against the current public APIs.
+  English-only body (`lang="en"` on `<main>`); its header and footer localize.
+- `support.html`: FAQ plus every command, alias and shortcut (from
+  `app/README.md`). Keep it in sync when commands or shortcuts change.
+- `privacy.html`: the privacy policy. This is the URL for the App Store / Play
+  Store "privacy policy" field: `https://dart-cad.com/privacy`.
+- `404.html`: served by Hosting for unknown URLs at any path depth, so every
+  link on it is root-absolute. `noindex`, and not in the sitemap.
+- `site.css`, `site.js`: shared styles and behaviour (header, mobile menu,
+  scroll reveal, store links).
+- `assets/`: logo/favicon, icons, `og-image.{svg,png}` (1200×630), and the hero
+  illustrations `hero-desktop.svg` / `hero-phone.svg`. These are drawn, not
+  captured: a fictional floor plan in an illustration of the app. Regenerate
+  everything with `python3 tool/site/make_assets.py` (needs `rsvg-convert` for
+  PNGs and ImageMagick for `favicon.ico`). Never use drawings from `corpus/`
+  in public assets.
+- `firebase.json`, `robots.txt`, `sitemap.xml`, `site.webmanifest`.
+
+## Store links
+
+Store badges and platform cards say "Coming soon" and link to the GitHub repo.
+When a store listing exists, set its URL in `DARTCAD_STORE_URLS` at the top of
+`site.js`; the badge then links there and drops the label. Update the platform
+cards in the `#download` section of `index.html` to match.
+
+## Localization (i18n)
+
+Same client-side system as the DartPDF site: English lives in the HTML, and
+the 19 other locales (ar, de, es, fr, hi, id, it, ja, ko, nl, pl, pt, ru, th,
+tr, uk, vi, zh, zh-Hant) are applied over the DOM by `i18n.js`.
+
+- `i18n/en.json` is the source of truth (flat key → English string) and the
+  runtime fallback. `i18n/<locale>.json` has the same keys.
+- Locale choice: `?lang=` override (remembered) → saved choice →
+  `navigator.languages` → English. Arabic sets `dir="rtl"`. The language
+  `<select>` is injected into `[data-i18n-switcher]`.
+
+| Attribute | Effect |
+|---|---|
+| `data-i18n="key"` | sets `textContent` |
+| `data-i18n-html="key"` | sets `innerHTML` (values with inline `<a>`/`<strong>`/`<kbd>`) |
+| `data-i18n-attr="content:key;alt:key2"` | sets the named attribute(s) |
+
+To add or change a string: edit the HTML and the same key in `i18n/en.json`,
+add it to every locale, then run
+
+```sh
+python3 site/i18n/_validate.py
+```
+
+It checks key parity, that HTML values keep the same tags as English, and that
+every `data-i18n*` key in the pages exists in `en.json` (and no key is unused).
+AutoCAD command names, key names, format names and versions stay in English
+in every locale.
+
+## Search and links
+
+Canonical URLs are extensionless on `https://dart-cad.com` (Hosting has
+`cleanUrls`). `tool/site/seo.py` checks canonicals, titles, descriptions,
+H1s, internal links and `#fragments`, local assets, reachability from the home
+page, robots.txt and the sitemap, and regenerates `sitemap.xml` (lastmod from
+each page's last Git commit):
+
+```sh
+python3 tool/site/seo.py                  # check
+python3 tool/site/seo.py --write-sitemap  # after committing page edits
+```
+
+## Local preview
+
+```sh
+cd site && python3 -m http.server 8000   # http://localhost:8000
+```
+
+The plain server has no clean URLs: open `/support.html` etc. locally.
+
+## Deploy (not set up yet)
+
+`firebase.json` targets a Hosting site named `dartcad`; create it (and a
+`.firebaserc`) in the Firebase project of your choice, point `dart-cad.com`
+at it, then:
+
+```sh
+python3 tool/site/seo.py --write-sitemap
+cd site && firebase deploy --only hosting:dartcad --project <project>
+```
+
+The web app link (`https://app.dart-cad.com`) assumes the Flutter web build of
+`app/` is hosted there.
