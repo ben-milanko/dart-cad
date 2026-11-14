@@ -1003,10 +1003,7 @@ class _DxfReader {
       if (defined.contains(e.key)) continue;
       final name = e.key == '*PAPER_SPACE'
           ? '*Paper_Space'
-          : _recordNames.values.firstWhere(
-              (n) => n.toUpperCase() == e.key,
-              orElse: () => e.key,
-            );
+          : _recordNames.values.where((n) => n.toUpperCase() == e.key).first;
       blocks[name] = CadBlock(name, entities: e.value);
     }
 
@@ -1027,15 +1024,17 @@ class _DxfReader {
       if (num > 0 && den > 0 && (paperUnits == 0 || paperUnits == 1)) {
         perMm = den / num / (paperUnits == 0 ? 25.4 : 1);
       }
+      // The record and BLOCK may differ in case; a layout whose block was
+      // never defined gets an empty sheet.
+      final key =
+          blocks.keys
+              .where((n) => n.toUpperCase() == block.toUpperCase())
+              .firstOrNull ??
+          (blocks[block] = CadBlock(block)).name;
       layouts.add(
         CadLayout(
           tail.s(1) ?? block,
-          block: blocks.containsKey(block)
-              ? block
-              : blocks.keys.firstWhere(
-                  (n) => n.toUpperCase() == block.toUpperCase(),
-                  orElse: () => block,
-                ),
+          block: key,
           tabOrder: tail.i(71),
           unitsPerMm: perMm,
         ),

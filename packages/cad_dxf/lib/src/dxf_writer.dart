@@ -341,7 +341,7 @@ class _DxfWriter {
       final i = sorted.indexWhere((l) => l.name == init);
       if (i > 0) sorted.insert(0, sorted.removeAt(i));
     }
-    final layoutNames = _Names()..add('Model', fixed: 'Model');
+    final layoutNames = _Names()..add('\u0000model', fixed: 'Model');
     final tabs = {for (final l in sorted) l.tabOrder};
     final keepTabs = tabs.length == sorted.length && !tabs.any((t) => t < 1);
     final layoutBlocks = <String>{};
@@ -844,22 +844,39 @@ class _DxfWriter {
 
   void _spline(_Out o, CadSpline e, int owner, bool paper) {
     _head(o, 'SPLINE', e.props, owner, paper);
-    final rational = e.weights.isNotEmpty;
+    var degree = e.degree;
+    var knots = e.knots;
+    var ctrl = e.controlPoints;
+    // A fit-point-only spline (as R2013+ DWGs store them) also gets the
+    // control points of a curve through its fit points: readers such as
+    // GDAL reject a SPLINE without them.
+    if (ctrl.isEmpty) {
+      if (interpolateSpline(e.fitPoints, degree) case (
+        final p,
+        final k,
+        final c,
+      )) {
+        degree = p;
+        knots = k;
+        ctrl = c;
+      }
+    }
+    final rational = e.weights.isNotEmpty && ctrl == e.controlPoints;
     o
       ..raw(100, 'AcDbSpline')
       ..i(70, (e.closed ? 1 : 0) | (rational ? 4 : 0))
-      ..i(71, e.degree)
-      ..i(72, e.knots.length)
-      ..i(73, e.controlPoints.length)
+      ..i(71, degree)
+      ..i(72, knots.length)
+      ..i(73, ctrl.length)
       ..i(74, e.fitPoints.length)
       ..d(42, 1e-10)
       ..d(43, 1e-10);
     if (e.fitPoints.isNotEmpty) o.d(44, 1e-10);
-    for (final k in e.knots) {
+    for (final k in knots) {
       o.d(40, k);
     }
-    for (var i = 0; i < e.controlPoints.length; i++) {
-      o.pt(10, e.controlPoints[i]);
+    for (var i = 0; i < ctrl.length; i++) {
+      o.pt(10, ctrl[i]);
       if (rational) o.d(41, i < e.weights.length ? e.weights[i] : 1);
     }
     for (final f in e.fitPoints) {
