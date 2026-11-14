@@ -58,7 +58,12 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   polyline vertex or arc end, change a radius, or move the object.
 - **Snaps:** endpoint, midpoint, centre, quadrant, node, insertion,
   intersection (F3 or OSNAP toggles them), plus perpendicular and nearest
-  as fallbacks. F8 or ORTHO constrains to horizontal and vertical.
+  as fallbacks. F8 or ORTHO constrains to horizontal and vertical; F10 or
+  POLAR locks onto 45° rays from the last point. F7 shows the adaptive
+  grid and F9 snaps to it.
+- **Layers:** + adds a layer and makes it current; each layer's menu makes
+  it current, locks it (still drawn and snapped, not selectable) or sets
+  its colour. The bottom-left tabs switch between model and layouts.
 - **Properties:** the Properties tab edits layer, colour, linetype and
   lineweight of the selection, the geometry of a single object, and text
   contents. Double-click text to edit it. With nothing selected it sets

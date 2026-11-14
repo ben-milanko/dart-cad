@@ -87,6 +87,7 @@ Future<void> _mouseDrag(WidgetTester t, Offset from, Offset to) async {
 
 void main() {
   spliceTests();
+  draftingAidTests();
   layerTests();
   modifyCommandTests();
   testWidgets('click selects, Shift+click and Escape deselect', (t) async {
@@ -737,5 +738,45 @@ void layerTests() {
     await t.pumpAndSettle();
     expect(find.byIcon(Icons.lock_outline), findsWidgets);
     c.dispose();
+  });
+}
+
+void draftingAidTests() {
+  testWidgets('polar tracking, grid and grid snap', (t) async {
+    final d = CadDrawing(layers: {'0': const CadLayer('0')});
+    final c = await _pump(t, d);
+    c.osnapOn = false;
+    expect(c.polarOn, isTrue);
+    c.runCommand('L');
+    c.commandInput('0,0');
+    // Just off the 45° ray: locks onto it.
+    final near45 = Offset(100, 100 + 2 / c.scale);
+    c.hover(c.toScreen(near45));
+    final p = c.pointer.value!;
+    expect(p.polarAngle, closeTo(math.pi / 4, 1e-9));
+    expect(p.point.dx, closeTo(p.point.dy, 1e-9));
+    await t.pump();
+    // Far off any ray: free.
+    c.hover(c.toScreen(const Offset(100, 60)));
+    expect(c.pointer.value!.polarAngle, isNull);
+    // Ortho turns polar off and back.
+    await t.sendKeyEvent(LogicalKeyboardKey.f8);
+    expect((c.orthoOn, c.polarOn), (true, false));
+    await t.sendKeyEvent(LogicalKeyboardKey.f10);
+    expect((c.orthoOn, c.polarOn), (false, true));
+    c.cancel();
+
+    await t.sendKeyEvent(LogicalKeyboardKey.f7);
+    expect(c.gridOn, isTrue);
+    await t.pump();
+    final g = c.gridSpacing;
+    expect(g * c.scale, greaterThanOrEqualTo(12));
+    expect(g * c.scale, lessThan(12 * 2.5 + 1e-9));
+    await t.sendKeyEvent(LogicalKeyboardKey.f9);
+    c.polarOn = false;
+    c.runCommand('L');
+    c.hover(c.toScreen(Offset(g * 3.2, g * 1.9)));
+    expect(c.pointer.value!.point.dx, closeTo(g * 3, 1e-9));
+    expect(c.pointer.value!.point.dy, closeTo(g * 2, 1e-9));
   });
 }
