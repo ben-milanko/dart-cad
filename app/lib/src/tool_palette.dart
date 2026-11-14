@@ -28,6 +28,7 @@ const drawItems = [
   PaletteItem('RECTANG', 'Rectangle', 'REC', glyph: CadGlyph.rectangle),
   PaletteItem('TEXT', 'Text', 'T', glyph: CadGlyph.text),
   PaletteItem('POINT', 'Point', 'PO', glyph: CadGlyph.point),
+  PaletteItem('DIMLINEAR', 'Dimension', 'DLI', glyph: CadGlyph.dimension),
 ];
 
 const modifyItems = [

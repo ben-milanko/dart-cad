@@ -2,6 +2,7 @@
 /// and an undoable edit session. Pure Dart.
 library;
 
+export 'src/dimension.dart';
 export 'src/edit_session.dart';
 export 'src/entity_ops.dart';
 export 'src/grips.dart';

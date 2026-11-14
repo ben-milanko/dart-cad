@@ -110,6 +110,8 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'X' || 'EXPLODE' => ExplodeCommand(c),
       'AR' || 'ARRAY' || 'ARRAYRECT' => ArrayCommand(c),
       'ARRAYPOLAR' || 'AP' => PolarArrayCommand(c),
+      'DLI' || 'DIMLINEAR' => DimensionCommand(c),
+      'DAL' || 'DIMALIGNED' => DimensionCommand(c, aligned: true),
       _ => null,
     };
 
@@ -123,6 +125,8 @@ const commandHelp = <(String, String, String)>[
   ('RECTANG', 'REC', 'Rectangle by two corners'),
   ('TEXT', 'T', 'Single-line text'),
   ('POINT', 'PO', 'Point'),
+  ('DIMLINEAR', 'DLI', 'Horizontal or vertical dimension'),
+  ('DIMALIGNED', 'DAL', 'Dimension aligned to two points'),
   ('MOVE', 'M', 'Move objects'),
   ('COPY', 'CO', 'Copy objects'),
   ('ROTATE', 'RO', 'Rotate objects'),
@@ -1329,4 +1333,70 @@ class PolarArrayCommand extends _SelectionCommand {
     c.addEntities(copies, label: 'Array');
     finish();
   }
+}
+
+/// DIMLINEAR and DIMALIGNED: two extension line origins, then where the
+/// dimension line goes. A linear dimension is horizontal or vertical
+/// depending on which side of the points the line is placed.
+class DimensionCommand extends CadCommand {
+  DimensionCommand(super.c, {this.aligned = false});
+
+  final bool aligned;
+  Offset? _p1, _p2;
+
+  @override
+  String get name => aligned ? 'DIMALIGNED' : 'DIMLINEAR';
+
+  @override
+  String get prompt => _p1 == null
+      ? 'Specify first extension line origin'
+      : _p2 == null
+      ? 'Specify second extension line origin'
+      : 'Specify dimension line location';
+
+  @override
+  Offset? get base => _p2 ?? _p1;
+
+  double _direction(Offset at) {
+    final a = _p1!, b = _p2!;
+    if (aligned) return math.atan2(b.dy - a.dy, b.dx - a.dx);
+    final inX = at.dx >= math.min(a.dx, b.dx) && at.dx <= math.max(a.dx, b.dx);
+    final inY = at.dy >= math.min(a.dy, b.dy) && at.dy <= math.max(a.dy, b.dy);
+    if (inX && !inY) return 0;
+    if (inY && !inX) return math.pi / 2;
+    return (b.dx - a.dx).abs() >= (b.dy - a.dy).abs() ? 0 : math.pi / 2;
+  }
+
+  List<CadEntity> _geometry(Offset at) => linearDimensionGeometry(
+    c.newProps,
+    p1: _v(_p1!),
+    p2: _v(_p2!),
+    at: _v(at),
+    direction: _direction(at),
+    textHeight: c.textHeight,
+  );
+
+  @override
+  void point(Offset p) {
+    if (_p1 == null) {
+      _p1 = p;
+    } else if (_p2 == null) {
+      if (p != _p1) _p2 = p;
+    } else {
+      c.addDimension(_geometry(p));
+      finish();
+    }
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    if (_p1 == null) return const [];
+    if (_p2 == null) {
+      return [CadLine(c.newProps, start: _v(_p1!), end: _v(cursor))];
+    }
+    return _geometry(cursor);
+  }
+
+  @override
+  String? readout(Offset cursor) => null;
 }

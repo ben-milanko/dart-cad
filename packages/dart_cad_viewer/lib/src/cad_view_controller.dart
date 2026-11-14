@@ -944,6 +944,19 @@ class CadViewController extends ChangeNotifier {
     if (select) this.select(es);
   }
 
+  /// Adds a dimension made of [geometry]: an anonymous `*D` block placed
+  /// at the origin, as DWG files store dimensions.
+  void addDimension(List<CadEntity> geometry) {
+    final name = nextDimensionBlockName(drawing);
+    final block = CadBlock(name, entities: geometry);
+    session.change(
+      entities,
+      label: 'Dimension',
+      add: [CadInsert(newProps, block: name, position: CadVec3.zero)],
+      blocks: [block],
+    );
+  }
+
   /// Applies [m] to the selection (or to copies when [copy]), which then
   /// selects the results.
   void transformSelection(CadMatrix m, {bool copy = false, String? label}) {
