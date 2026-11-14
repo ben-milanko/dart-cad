@@ -1,0 +1,133 @@
+// CadLayerList: show all/none, filter clearing, the new-layer dialog's
+// error and cancel paths, row hover, and every layer menu item.
+import 'package:cad_model/cad_model.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+CadDrawing _drawing({int extra = 0}) => CadDrawing(
+  layers: {'0': const CadLayer('0'), 'A': const CadLayer('A')},
+  modelSpace: [
+    for (final l in ['0', 'A', for (var i = 0; i < extra; i++) 'L$i'])
+      CadLine(
+        CadEntityProps(layer: l),
+        start: CadVec3.zero,
+        end: const CadVec3(1, 1),
+      ),
+  ],
+);
+
+Future<CadViewController> _pump(
+  WidgetTester t,
+  CadDrawing d, {
+  bool editable = true,
+}) async {
+  final c = CadViewController(d, editable: editable);
+  await t.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 320,
+          height: 600,
+          child: CadLayerList(controller: c),
+        ),
+      ),
+    ),
+  );
+  return c;
+}
+
+void main() {
+  testWidgets('All and None; empty and unmatched lists', (t) async {
+    final c = await _pump(t, _drawing(extra: 9));
+    await t.tap(find.text('None'));
+    await t.pump();
+    expect(c.visibleLayerCount, 0);
+    await t.tap(find.text('All'));
+    await t.pump();
+    expect(c.visibleLayerCount, c.layers.length);
+
+    await t.enterText(find.byType(TextField), 'zzz');
+    await t.pump();
+    expect(find.text('No layers match'), findsOneWidget);
+    await t.tap(find.byTooltip('Clear'));
+    await t.pump();
+    expect(find.text('No layers match'), findsNothing);
+
+    await _pump(t, CadDrawing(), editable: false);
+    expect(find.text('No layers'), findsOneWidget);
+    expect(find.byTooltip('New layer'), findsNothing);
+  });
+
+  testWidgets('new-layer dialog: empty name, cancel', (t) async {
+    final c = await _pump(t, _drawing());
+    await t.tap(find.byTooltip('New layer'));
+    await t.pumpAndSettle();
+    expect(find.text('Layer1'), findsOneWidget);
+    await t.enterText(find.byType(TextField).last, '  ');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    expect(find.text('Enter a name'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(c.drawing.layer('Layer1'), isNull);
+  });
+
+  testWidgets('row hover, tap, solo button, menu items', (t) async {
+    final c = await _pump(t, _drawing());
+    final row = find.text('A');
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(t.getCenter(row));
+    await t.pump();
+    await t.tap(find.byTooltip('Show only this layer').at(1));
+    await t.pump();
+    expect(c.visibleLayerCount, 1);
+    await mouse.moveTo(const Offset(1000, 1000));
+    await t.pump();
+    await mouse.removePointer();
+
+    await t.tap(row);
+    await t.pump();
+    expect(c.isLayerVisible('A'), isFalse);
+    await t.tap(find.byType(Checkbox).at(1));
+    await t.pump();
+    expect(c.isLayerVisible('A'), isTrue);
+
+    Future<void> menu(String item) async {
+      await t.tap(find.byTooltip('Layer options').at(1));
+      await t.pumpAndSettle();
+      await t.tap(find.text(item).last);
+      await t.pumpAndSettle();
+    }
+
+    await menu('Make current');
+    expect(c.currentLayer, 'A');
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    await menu('Lock');
+    expect(c.isLayerLocked('A'), isTrue);
+    await menu('Unlock');
+    expect(c.isLayerLocked('A'), isFalse);
+    c.setAllLayersVisible(true);
+    await menu('Show only this layer');
+    expect(c.visibleLayerCount, 1);
+
+    await t.tap(find.byTooltip('Layer options').at(1));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Colour'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Blue'));
+    await t.pumpAndSettle();
+    expect(c.drawing.layer('A')!.color, const CadIndexColor(5));
+    expect(c.drawing.layer('A')!.uiColor, isNot(const Color(0xFFFFFFFF)));
+
+    // The menu button toggles the menu closed again.
+    await t.tap(find.byTooltip('Layer options').first);
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Layer options').first, warnIfMissed: false);
+    await t.pumpAndSettle();
+    expect(find.text('Make current'), findsNothing);
+  });
+}
