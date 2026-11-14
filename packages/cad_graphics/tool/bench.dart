@@ -10,7 +10,8 @@ import 'package:cad_model/cad_model.dart';
 /// every layout, each timed separately.
 ///
 ///     dart run tool/bench.dart [-n RUNS] [-w WARMUP] [--only SUBSTR]
-///         [--fingerprint OUT] [--top N] [--csv OUT] [DIR_OR_FILE...]
+///         [--fingerprint OUT] [--top N] [--csv OUT] [--parse-only]
+///         [DIR_OR_FILE...]
 ///
 /// With no paths it uses ../../corpus/{libredwg-test-data, dgn, dgn/v8}.
 /// `--fingerprint OUT` runs each file once and writes a per-file summary
@@ -18,6 +19,7 @@ import 'package:cad_model/cad_model.dart';
 /// before/after an optimisation.
 void main(List<String> args) {
   var runs = 5, warmup = 1, top = 10;
+  var parseOnly = false;
   String? only, fingerprint, csv;
   final paths = <String>[];
   for (var i = 0; i < args.length; i++) {
@@ -32,6 +34,8 @@ void main(List<String> args) {
         only = args[++i];
       case '--fingerprint':
         fingerprint = args[++i];
+      case '--parse-only':
+        parseOnly = true;
       case '--csv':
         csv = args[++i];
       default:
@@ -89,9 +93,9 @@ void main(List<String> args) {
           break;
         }
         final tParse = sw.elapsedMicroseconds;
-        CadDisplayListBuilder(d).buildModel();
+        if (!parseOnly) CadDisplayListBuilder(d).buildModel();
         final tModel = sw.elapsedMicroseconds;
-        for (final l in d.layouts) {
+        for (final l in parseOnly ? const <CadLayout>[] : d.layouts) {
           CadDisplayListBuilder(d).buildLayout(l);
         }
         final tLayouts = sw.elapsedMicroseconds;
