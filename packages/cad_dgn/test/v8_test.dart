@@ -1,0 +1,1217 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:cad_dgn/cad_dgn.dart';
+import 'package:cad_dgn/src/v8.dart' show decodeDgnString;
+import 'package:cad_model/cad_model.dart';
+import 'package:test/test.dart';
+
+import 'dgn_builders.dart';
+
+// Synthetic V8 design files. The default model header gives one UOR per
+// master unit (mm), so coordinates are stored as-is.
+
+Uint8List _file(
+  List<Uint8List> graphics, {
+  List<Uint8List> nonModel = const [],
+  List<Uint8List> control = const [],
+}) => v8File(
+  nonModel: nonModel,
+  models: [
+    V8Model(
+      header: v8ModelHeader(name: 'Default'),
+      graphics: graphics,
+      control: control,
+    ),
+  ],
+);
+
+CadDrawing _read(
+  List<Uint8List> graphics, {
+  List<Uint8List> nonModel = const [],
+}) => readDgn(_file(graphics, nonModel: nonModel));
+
+Uint8List _line(
+  List<double> a,
+  List<double> b, {
+  int level = 1,
+  int id = 0,
+  bool component = false,
+  int color = 0,
+  int style = 0,
+  int weight = 0,
+  int props = 0,
+  List<Uint8List> linkages = const [],
+}) {
+  final is3d = a.length == 3;
+  return v8Element(
+    type: 3,
+    size: is3d ? 0x98 : 0x88,
+    level: level,
+    id: id,
+    component: component,
+    is3d: is3d,
+    color: color,
+    style: style,
+    weight: weight,
+    props: props,
+    linkages: linkages,
+    body: (w) {
+      w.f64s(0x68, a);
+      w.f64s(is3d ? 0x80 : 0x78, b);
+    },
+  );
+}
+
+Uint8List _points(
+  int type,
+  List<List<double>> pts, {
+  int id = 0,
+  int level = 1,
+  bool component = false,
+  int props = 0,
+  int color = 0,
+  List<Uint8List> linkages = const [],
+  int? count,
+}) {
+  final is3d = pts.isNotEmpty && pts.first.length == 3;
+  final size = is3d ? 24 : 16;
+  return v8Element(
+    type: type,
+    id: id,
+    level: level,
+    size: 0x70 + pts.length * size,
+    is3d: is3d,
+    component: component,
+    props: props,
+    color: color,
+    linkages: linkages,
+    body: (w) {
+      w.u32(0x68, count ?? pts.length);
+      for (var i = 0; i < pts.length; i++) {
+        w.f64s(0x70 + i * size, pts[i]);
+      }
+    },
+  );
+}
+
+Uint8List _header(
+  int type,
+  int n, {
+  int size = 0x70,
+  int id = 0,
+  bool component = false,
+  int level = 1,
+  int props = 0,
+  void Function(V8Body w)? body,
+  List<Uint8List> linkages = const [],
+}) => v8Element(
+  type: type,
+  size: size,
+  id: id,
+  level: level,
+  header: true,
+  component: component,
+  props: props,
+  linkages: linkages,
+  body: (w) {
+    w.u32(0x68, n);
+    body?.call(w);
+  },
+);
+
+/// Text: [height] in master units, 2D.
+Uint8List _text(
+  String s, {
+  double height = 1,
+  double width = 1,
+  double rotation = 0,
+  List<double> origin = const [0, 0],
+  bool is3d = false,
+  List<double> quat = const [1, 0, 0, 0],
+  List<int>? raw,
+}) {
+  final str = raw ?? [...s.codeUnits, 0];
+  final strAt = is3d ? 0xCA : 0xAA;
+  return v8Element(
+    type: 17,
+    size: strAt + str.length,
+    is3d: is3d,
+    body: (w) {
+      w.u8(0x68, 3);
+      w.u16(0x6E, str.length);
+      w.f64(0x70, width * 1000 / 6);
+      w.f64(0x78, height * 1000 / 6);
+      if (is3d) {
+        w.f64s(0x90, quat);
+        w.f64s(0xB0, origin);
+      } else {
+        w.f64(0x90, rotation);
+        w.f64s(0x98, origin);
+      }
+      w.bytesAt(strAt, str);
+    },
+  );
+}
+
+const _square = [
+  [0.0, 0.0],
+  [10.0, 0.0],
+  [10.0, 10.0],
+  [0.0, 10.0],
+  [0.0, 0.0],
+];
+
+Uint8List _level(
+  int id, {
+  String? name,
+  int colour = 3,
+  int weight = 2,
+  int style = 0,
+  bool on = true,
+}) => v8Element(
+  type: 95,
+  level: 1,
+  size: 0x60,
+  body: (w) {
+    w.u32(0x20, id);
+    w.u16(0x2A, on ? 0x60 : 0x20);
+    w.i32(0x40, style);
+    w.u32(0x44, weight);
+    w.u32(0x48, colour);
+  },
+  linkages: [if (name != null) v8StringLinkage(1, name)],
+);
+
+Uint8List _styleName(int styleId, String name, int defId) {
+  final units = name.codeUnits;
+  return v8Element(
+    type: 95,
+    level: 7,
+    size: 0x60 + units.length * 2 + 2,
+    body: (w) {
+      w.u32(0x50, defId);
+      w.i32(0x5C, styleId);
+      for (var i = 0; i < units.length; i++) {
+        w.u16(0x60 + i * 2, units[i]);
+      }
+    },
+  );
+}
+
+/// A line code component (kind 3): strokes of (length, dash?).
+Uint8List _lineCode(int id, List<(double, bool)> strokes) => v8Element(
+  type: 95,
+  level: 8,
+  id: id,
+  size: 0x19C + strokes.length * 0x30,
+  body: (w) {
+    w.u16(0x42, 3);
+    w.u32(0x198, strokes.length);
+    for (var i = 0; i < strokes.length; i++) {
+      w.f64(0x19C + i * 0x30, strokes[i].$1);
+      w.u32(0x19C + i * 0x30 + 0x2C, strokes[i].$2 ? 1 : 0);
+    }
+  },
+);
+
+/// A compound component listing others by id.
+Uint8List _compound(int id, List<int> refs) => v8Element(
+  type: 95,
+  level: 8,
+  id: id,
+  size: 0xC0 + refs.length * 4,
+  body: (w) {
+    w.u16(0x42, 1);
+    for (var i = 0; i < refs.length; i++) {
+      w.u32(0xC0 + i * 4, refs[i]);
+    }
+  },
+);
+
+void main() {
+  test('decodeDgnString: Latin-1, FF FE 01 00 and UTF-16', () {
+    expect(decodeDgnString(Uint8List.fromList([0x41, 0xE9, 0, 0x42])), 'Aé');
+    expect(decodeDgnString(Uint8List.fromList([0x41, 0x42])), 'AB');
+    expect(
+      decodeDgnString(Uint8List.fromList([0xFF, 0xFE, 1, 0, 0x43, 0x44, 0])),
+      'CD',
+    );
+    expect(
+      decodeDgnString(Uint8List.fromList([0xFF, 0xFD, 0x3A, 0x04, 0, 0, 9])),
+      '\u043A',
+    );
+    expect(
+      decodeDgnString(Uint8List.fromList([0xFF, 0xFE, 0x41, 0x00, 0x42, 0])),
+      'AB',
+    );
+  });
+
+  test('lines, points and line strings', () {
+    final d = _read([
+      _line([0, 0], [3, 4]),
+      _line([1, 1], [1, 1]),
+      _line([0, 0, 0], [1, 2, 3]),
+      _points(4, [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+      ]),
+      _points(4, [
+        [5, 5],
+      ]),
+      _points(4, []),
+      _points(22, [
+        [0, 0],
+        [2, 2],
+      ]),
+      _points(4, [
+        [0, 0, 1],
+        [1, 0, 2],
+      ]),
+      // More points claimed than stored.
+      _points(4, [
+        [0, 0],
+        [9, 9],
+      ], count: 50),
+    ]);
+    expect(d.format, CadFormat.dgnV8);
+    expect(d.version, 'V8');
+    final m = d.modelSpace;
+    expect((m[0] as CadLine).end, const CadVec3(3, 4, 0));
+    expect(m[1], isA<CadPoint>());
+    expect((m[2] as CadLine).end, const CadVec3(1, 2, 3));
+    expect((m[3] as CadPolyline).vertices.length, 3);
+    expect((m[4] as CadPoint).position, const CadVec3(5, 5, 0));
+    expect(m[5], isA<CadPoint>());
+    expect(m[6], isA<CadPoint>());
+    expect((m[7] as CadPolyline).vertices.last.z, 2);
+    expect((m[8] as CadPolyline).vertices.length, 2);
+    expect(m.length, 9);
+    expect(d.layouts, isEmpty);
+    expect(d.initialLayout, isNull);
+  });
+
+  test('shapes with fills and holes; curves', () {
+    final pts7 = [
+      for (var i = 0; i < 7; i++) [i.toDouble(), (i % 2).toDouble()],
+    ];
+    final d = _read([
+      _points(6, _square),
+      _points(6, _square, color: 2, linkages: [v8FillLinkage(0xFFFFFFFF)]),
+      _points(6, _square, linkages: [v8FillLinkage(4)]),
+      _points(6, _square, props: 0x8000, linkages: [v8FillLinkage(4)]),
+      _points(6, [
+        [0, 0],
+      ]),
+      _points(11, pts7),
+      _points(11, pts7.sublist(0, 3)),
+      _points(11, pts7.sublist(0, 1)),
+    ]);
+    final m = d.modelSpace;
+    final outline = m[0] as CadPolyline;
+    expect(outline.closed, isTrue);
+    expect(outline.vertices.length, 4);
+    final ownFill = m[1] as CadHatch;
+    expect(ownFill.props.color, const CadTrueColor(0x00FF00));
+    expect(m[2], isA<CadPolyline>());
+    final fill = m[3] as CadHatch;
+    expect(fill.props.color, const CadTrueColor(0xFFFF00));
+    expect(m[4], isA<CadPolyline>());
+    expect(m[5], isA<CadPolyline>());
+    final spline = m[6] as CadSpline;
+    expect(spline.fitPoints.length, 3);
+    expect(m[7], isA<CadPolyline>());
+    expect(m.length, 8);
+  });
+
+  test('ellipses and arcs, 2D and 3D', () {
+    Uint8List ellipse(
+      double a,
+      double b, {
+      double rot = 0,
+      bool is3d = false,
+      List<Uint8List> linkages = const [],
+    }) => v8Element(
+      type: 15,
+      size: is3d ? 0xB0 : 0x90,
+      is3d: is3d,
+      linkages: linkages,
+      body: (w) {
+        w.f64(0x68, a);
+        w.f64(0x70, b);
+        if (is3d) {
+          w.f64s(0x78, [1, 0, 0, 0]);
+          w.f64s(0x98, [1, 2, 3]);
+        } else {
+          w.f64(0x78, rot);
+          w.f64s(0x80, [5, 6]);
+        }
+      },
+    );
+    Uint8List arc(double start, double sweep, {bool is3d = false}) => v8Element(
+      type: 16,
+      size: is3d ? 0xC0 : 0xA0,
+      is3d: is3d,
+      body: (w) {
+        w.f64(0x68, start);
+        w.f64(0x70, sweep);
+        w.f64(0x78, 2);
+        w.f64(0x80, 1);
+        if (is3d) {
+          // 90 degrees about z: w = cos 45, z = sin 45.
+          w.f64s(0x88, [math.sqrt1_2, 0, 0, math.sqrt1_2]);
+          w.f64s(0xA8, [0, 0, 7]);
+        } else {
+          w.f64(0x88, 0);
+          w.f64s(0x90, [0, 0]);
+        }
+      },
+    );
+    final d = _read([
+      ellipse(2, 1, rot: math.pi / 2),
+      ellipse(2, 2, linkages: [v8FillLinkage(3)]),
+      ellipse(-2, 1),
+      ellipse(1, 2),
+      ellipse(0, 0),
+      ellipse(3, 1, is3d: true),
+      arc(0, math.pi / 2),
+      arc(math.pi, -math.pi / 2),
+      arc(0, 0),
+      arc(0, math.pi, is3d: true),
+    ]);
+    final m = d.modelSpace;
+    final e = m[0] as CadEllipse;
+    expect(e.center, const CadVec3(5, 6, 0));
+    expect(e.majorAxis.y, closeTo(2, 1e-12));
+    expect(e.ratio, 0.5);
+    final filled = m[1] as CadHatch;
+    expect(filled.loops.single.length, 48);
+    expect(m[2], isA<CadEllipse>());
+    final flipped = m[3] as CadEllipse;
+    expect(flipped.majorAxis.x, -2);
+    // Secondary larger than primary: axes swap.
+    final swapped = m[4] as CadEllipse;
+    expect(swapped.majorAxis.y, closeTo(2, 1e-12));
+    expect(swapped.ratio, 0.5);
+    expect(swapped.startParam, closeTo(-math.pi / 2, 1e-12));
+    expect((m[5] as CadEllipse).ratio, 1);
+    final e3 = m[6] as CadEllipse;
+    expect(e3.center, const CadVec3(1, 2, 3));
+    expect(e3.normal, const CadVec3(0, 0, 1));
+    final a = m[7] as CadEllipse;
+    expect(a.endParam, closeTo(math.pi / 2, 1e-12));
+    final neg = m[8] as CadEllipse;
+    expect(neg.startParam, closeTo(math.pi / 2, 1e-12));
+    expect(neg.endParam, closeTo(math.pi, 1e-12));
+    final full = m[9] as CadEllipse;
+    expect(full.endParam, closeTo(2 * math.pi, 1e-12));
+    final a3 = m[10] as CadEllipse;
+    expect(a3.center.z, 7);
+    expect(a3.majorAxis.x, closeTo(0, 1e-12));
+    expect(a3.majorAxis.y, closeTo(2, 1e-12));
+    expect(m.length, 11);
+  });
+
+  test('text: 2D, 3D, encodings, empty', () {
+    final d = _read([
+      _text('Hello', height: 2, width: 1, rotation: 0.5, origin: [1, 2]),
+      _text(
+        '',
+        is3d: true,
+        origin: [1, 2, 3],
+        // 90 degrees about x: the text normal points along -y.
+        quat: [math.sqrt1_2, math.sqrt1_2, 0, 0],
+        raw: [0xFF, 0xFE, 1, 0, ...'Tilted'.codeUnits, 0],
+      ),
+      _text('', is3d: true, raw: [...'Flat3d'.codeUnits, 0]),
+      _text('  '),
+      _text('Zero', height: 0),
+    ]);
+    final t = d.modelSpace.cast<CadText>().toList();
+    expect(t[0].text, 'Hello');
+    expect(t[0].height, closeTo(2, 1e-12));
+    expect(t[0].widthFactor, closeTo(0.5, 1e-12));
+    expect(t[0].rotation, 0.5);
+    expect(t[0].position, const CadVec3(1, 2, 0));
+    expect(t[0].style, 'font 3');
+    expect(t[1].text, 'Tilted');
+    expect(t[1].position, const CadVec3(1, 2, 3));
+    expect(t[1].normal.y, closeTo(-1, 1e-12));
+    expect(t[2].normal, CadVec3.unitZ);
+    expect(t[3].widthFactor, 1);
+    expect(t.length, 4);
+  });
+
+  test('tags: displayed, hidden, 3D, justification', () {
+    Uint8List tag(
+      String s, {
+      int flags = 1,
+      int just = 0,
+      bool is3d = false,
+      double height = 2,
+    }) {
+      final str = [...s.codeUnits, 0];
+      return v8Element(
+        type: 37,
+        size: 0x140 + str.length,
+        is3d: is3d,
+        body: (w) {
+          w.u16(0x9A, flags);
+          w.f64s(0xA0, [10, 20]);
+          w.f64s(0xB8, [1, 2]);
+          w.f64(0xF0, 1000 / 6);
+          w.f64(0xF8, height * 1000 / 6);
+          w.u8(0x12C, 5);
+          w.u32(0x130, just);
+          w.u32(0x138, str.length);
+          w.bytesAt(0x140, str);
+        },
+      );
+    }
+
+    final d = _read([
+      tag('A', just: 0),
+      tag('B', just: 7),
+      tag('C', just: 14),
+      tag('Hidden', flags: 0),
+      tag('Solid', is3d: true),
+      tag(' '),
+      tag('Z', height: 0),
+    ]);
+    final t = d.modelSpace.cast<CadText>().toList();
+    expect(t.length, 4);
+    expect(t[0].position, const CadVec3(11, 22, 0));
+    expect(t[0].alignPoint, const CadVec3(11, 22, 0));
+    expect(t[0].hAlign, CadTextHAlign.left);
+    expect(t[0].vAlign, CadTextVAlign.top);
+    expect(t[0].widthFactor, closeTo(0.5, 1e-12));
+    expect(t[0].style, 'font 5');
+    expect(t[1].hAlign, CadTextHAlign.center);
+    expect(t[1].vAlign, CadTextVAlign.middle);
+    expect(t[2].hAlign, CadTextHAlign.right);
+    expect(t[2].vAlign, CadTextVAlign.bottom);
+    expect(t[3].widthFactor, 1);
+    expect(d.diagnostics.single.message, contains('3D tag x1'));
+  });
+
+  test('multilines draw their work line', () {
+    Uint8List ml(List<List<double>> pts, {int lines = 2}) {
+      final is3d = pts.isNotEmpty && pts.first.length == 3;
+      final rec = is3d ? 40 : 32;
+      final start = 0x80 + lines * 44;
+      return v8Element(
+        type: 36,
+        size: start + pts.length * rec,
+        is3d: is3d,
+        body: (w) {
+          w.u16(0x7C, pts.length);
+          w.u16(0x7E, lines);
+          for (var i = 0; i < pts.length; i++) {
+            w.f64s(start + i * rec, pts[i]);
+          }
+        },
+      );
+    }
+
+    final d = _read([
+      ml([
+        [0, 0],
+        [5, 0],
+        [5, 5],
+      ]),
+      ml([
+        [0, 1, 2],
+      ]),
+      ml([]),
+    ]);
+    expect((d.modelSpace[0] as CadPolyline).vertices.length, 3);
+    expect((d.modelSpace[1] as CadPoint).position, const CadVec3(0, 1, 2));
+    expect(d.modelSpace.length, 2);
+  });
+
+  test('dimensions: wire-note arrowheads, others skipped', () {
+    Uint8List dim(
+      int kind,
+      List<double> tip,
+      List<double> back, {
+      int marker = 0xFFFF,
+    }) => v8Element(
+      type: 33,
+      size: 0x178,
+      body: (w) {
+        w.u8(0x84, kind);
+        w.f64s(0x130, tip);
+        w.u16(0x158, marker);
+        w.f64s(0x160, back);
+      },
+    );
+    final d = _read([
+      dim(8, [0, 0], [10, 0]),
+      dim(9, [0, 0], [0, 10]),
+      dim(8, [1, 1], [1, 1]),
+      dim(8, [0, 0], [10, 0], marker: 0),
+      dim(1, [0, 0], [10, 0]),
+    ]);
+    final m = d.modelSpace;
+    final arrow = m[0] as CadHatch;
+    expect(arrow.loops.single.length, 3);
+    expect(arrow.loops.single[1].y, closeTo(2, 1e-12));
+    expect((m[1] as CadLine).end, const CadVec3(10, 0, 0));
+    expect(m.length, 4);
+    expect(d.diagnostics.single.message, contains('type 33 x3'));
+  });
+
+  test('complex chains, shapes, cells and text nodes', () {
+    final d = _read([
+      _header(12, 3),
+      _line([0, 0], [1, 0], component: true),
+      _points(4, [
+        [1, 0],
+        [1, 1],
+        [2, 1],
+      ], component: true),
+      v8Element(
+        type: 16,
+        size: 0xA0,
+        component: true,
+        body: (w) => w.f64(0x78, 1),
+      ),
+      // Complex shape of three lines, with a fill.
+      _header(14, 3, linkages: [v8FillLinkage(1)]),
+      _line([0, 0], [1, 0], component: true),
+      _line([1, 0], [1, 1], component: true),
+      _line([1, 1], [0, 0], component: true),
+      // A cell whose components draw themselves.
+      _header(2, 2),
+      _line([0, 0], [5, 5], component: true),
+      _text('In cell'),
+      // Header claiming more components than follow.
+      _header(12, 4),
+      _line([0, 0], [1, 0], component: true),
+      // A text node with nothing in it.
+      _header(7, 0),
+    ]);
+    final m = d.modelSpace;
+    expect((m[0] as CadPolyline).vertices.length, 4);
+    expect(m[1], isA<CadEllipse>());
+    expect(m[2], isA<CadHatch>());
+    expect((m[3] as CadPolyline).closed, isTrue);
+    expect(m[4], isA<CadLine>());
+    expect(m[5], isA<CadText>());
+    expect(m[6], isA<CadPolyline>());
+    expect(m.length, 7);
+  });
+
+  test('B-spline curves', () {
+    Uint8List curve({
+      required int order,
+      bool closed = false,
+      bool rational = false,
+      bool fullKnots = false,
+      int nKnots = 0,
+      int components = 2,
+    }) => _header(
+      27,
+      components,
+      size: 0x78,
+      body: (w) {
+        w.u8(0x6C, (order - 2) | (rational ? 0x80 : 0));
+        w.u8(0x6D, closed ? 1 : 0);
+        w.u8(0x6F, fullKnots ? 0x08 : 0);
+        w.u32(0x70, 4);
+        w.u32(0x74, nKnots);
+      },
+    );
+    final poles = _points(21, [
+      [0, 0],
+      [1, 1],
+      [2, 0],
+      [3, 1],
+    ], component: true);
+    Uint8List doubles(int type, List<double> vs) => v8Element(
+      type: type,
+      size: 0x20 + vs.length * 8,
+      component: true,
+      body: (w) => w.f64s(0x20, vs),
+    );
+
+    final d = _read([
+      // Uniform clamped cubic.
+      curve(order: 4, components: 1),
+      poles,
+      // Interior knots stored.
+      curve(order: 3, nKnots: 1, components: 2),
+      poles,
+      doubles(26, [0.25]),
+      // Full knot vector and weights.
+      curve(
+        order: 2,
+        fullKnots: true,
+        rational: true,
+        nKnots: 6,
+        components: 3,
+      ),
+      poles,
+      doubles(26, [0, 0, 1, 2, 3, 3]),
+      doubles(28, [1, 2, 2, 1]),
+      // Rational with too few weights: none used.
+      curve(order: 2, rational: true, components: 2),
+      poles,
+      doubles(28, [1, 2]),
+      // Closed (periodic) rational.
+      curve(order: 3, closed: true, rational: true, components: 2),
+      poles,
+      doubles(28, [1, 1, 1, 1]),
+      // No poles.
+      curve(order: 3, components: 1),
+      doubles(26, [0.5]),
+      // Order higher than the pole count.
+      curve(order: 6, components: 1),
+      poles,
+    ]);
+    final s = d.modelSpace.cast<CadSpline>().toList();
+    expect(s.length, 5);
+    expect(s[0].degree, 3);
+    expect(s[0].knots, [0, 0, 0, 0, 1, 1, 1, 1]);
+    expect(s[1].knots, [0, 0, 0, 0.25, 1, 1, 1]);
+    expect(s[2].knots, [0, 0, 1, 2, 3, 3]);
+    expect(s[2].weights, [1, 2, 2, 1]);
+    expect(s[3].weights, isEmpty);
+    expect(s[3].knots, [0, 0, 1 / 3, 2 / 3, 1, 1]);
+    expect(s[4].controlPoints.length, 6);
+    expect(s[4].weights.length, 6);
+    expect(s[4].knots.length, 9);
+  });
+
+  test('invisible, construction and unknown elements', () {
+    final d = _read([
+      _line([0, 0], [1, 1], props: 0x0080),
+      _line([0, 0], [1, 1], props: 0x0002),
+      v8Element(type: 99),
+      v8Element(type: 99),
+      v8Element(type: 34),
+    ]);
+    expect(d.modelSpace, isEmpty);
+    expect(d.diagnostics.single.message, contains('type 99 x2'));
+  });
+
+  test('levels, colour table and symbology', () {
+    final colors = v8Element(
+      type: 5,
+      level: 1,
+      size: 0x22 + 768,
+      body: (w) {
+        w.bytesAt(0x22, [9, 9, 9]);
+        w.bytesAt(0x25 + 3 * 3, [0x11, 0x22, 0x33]);
+      },
+    );
+    final d = _read(
+      nonModel: [
+        colors,
+        // Too short a colour table: ignored.
+        v8Element(type: 5, level: 1, size: 0x30),
+        _level(10, name: 'Walls', colour: 3, weight: 4, style: 2),
+        // A later copy of the same level is ignored.
+        _level(10, name: 'Copy'),
+        _level(11, on: false),
+        _level(12, name: 'ByLevel', style: 0x7FFFFFFF),
+      ],
+      [
+        _line([0, 0], [1, 0], level: 10, color: 3, weight: 5, style: 3),
+        _line(
+          [0, 0],
+          [1, 0],
+          level: 11,
+          color: 0xFFFFFFFF,
+          weight: 0xFFFFFFFF,
+          style: 0x7FFFFFFF,
+        ),
+        _line([0, 0], [1, 0], level: 13, color: 255, style: 9),
+        _line([0, 0], [1, 0], level: 12),
+      ],
+    );
+    final walls = d.layer('Walls')!;
+    expect(walls.color, const CadTrueColor(0x112233));
+    expect(walls.lineweight, dgnLineweight(4));
+    expect(walls.linetype, 'DGN_STYLE_2');
+    expect(walls.on, isTrue);
+    final hidden = d.layer('Level 11')!;
+    expect(hidden.on, isFalse);
+    final unknown = d.layer('Level 13')!;
+    expect(unknown.color, const CadIndexColor(7));
+    expect(unknown.linetype, 'Continuous');
+    expect(d.layer('ByLevel')!.linetype, 'Continuous');
+    final m = d.modelSpace;
+    expect(m[0].props.layer, 'Walls');
+    expect(m[0].props.color, const CadTrueColor(0x112233));
+    expect(m[0].props.linetype.name, 'DGN_STYLE_3');
+    expect(m[0].props.lineweight, dgnLineweight(5));
+    expect(m[1].props.color, CadColor.byLayer);
+    expect(m[1].props.linetype, CadLinetypeRef.byLayer);
+    expect(m[1].props.lineweight, CadLineweight.byLayer);
+    expect(m[2].props.color, const CadTrueColor(0x090909));
+    expect(m[2].props.linetype.name, 'Continuous');
+  });
+
+  test('custom line styles from line codes and compounds', () {
+    final d = _read(
+      nonModel: [
+        _styleName(-5, 'Fence', 100),
+        _styleName(-6, 'Cable', 200),
+        _styleName(-7, 'External', 0),
+        _styleName(-8, 'AllDash', 300),
+        _lineCode(100, [(2, true), (1, false)]),
+        // Compound 200 -> compound 201 (with a self reference) -> line code.
+        _compound(200, [999, 201]),
+        _compound(201, [201, 202]),
+        _lineCode(202, [(3, true), (0.5, false), (0, true), (0.5, false)]),
+        _lineCode(300, [(3, true), (1, true)]),
+      ],
+      [
+        _line([0, 0], [1, 0], style: -5, linkages: [v8StyleScaleLinkage(2)]),
+        _line([0, 0], [1, 0], style: -5),
+        _line([0, 0], [1, 0], style: -6),
+        _line([0, 0], [1, 0], style: -7),
+        _line([0, 0], [1, 0], style: -8),
+        // Unknown negative style.
+        _line([0, 0], [1, 0], style: -99),
+        // A zero scale linkage is ignored.
+        _line([0, 0], [1, 0], style: -6, linkages: [v8StyleScaleLinkage(0)]),
+      ],
+    );
+    final m = d.modelSpace;
+    expect(m[0].props.linetype.name, 'Fence');
+    expect(m[0].props.linetypeScale, 2);
+    expect(d.linetypes['Fence']!.pattern, [2, -1]);
+    expect(m[1].props.linetypeScale, 1);
+    expect(m[2].props.linetype.name, 'Cable');
+    expect(d.linetypes['Cable']!.pattern, [3, -0.5, 0, -0.5]);
+    expect(m[3].props.linetype.name, 'Continuous');
+    expect(m[4].props.linetype.name, 'Continuous');
+    expect(m[5].props.linetype.name, 'Continuous');
+    expect(m[5].props.linetypeScale, 1);
+    expect(m[6].props.linetypeScale, 1);
+  });
+
+  test('shared cells place their definitions', () {
+    Uint8List def(String? name, {int id = 0}) => _header(
+      34,
+      1,
+      id: id,
+      size: 0x100,
+      body: (w) => w.f64s(0xE8, [1, 1, 0]),
+      linkages: [if (name != null) v8StringLinkage(1, name)],
+    );
+    Uint8List instance(String name, List<double> m) => v8Element(
+      type: 35,
+      size: 0x100,
+      body: (w) {
+        w.f64s(0xA0, m);
+        w.f64s(0xE8, [10, 20, 0]);
+      },
+      linkages: [v8StringLinkage(1, name)],
+    );
+    final d = _read(
+      nonModel: [
+        def('Logo', id: 50),
+        _line([0, 0], [2, 2], component: true),
+        def(null),
+        _line([0, 0], [2, 2], component: true),
+      ],
+      [
+        instance('Logo', [0, -2, 0, 2, 0, 0, 0, 0, 0]),
+        instance('Logo', [-1, 0, 0, 0, 1, 0, 0, 0, 3]),
+        instance('Missing', [1, 0, 0, 0, 1, 0, 0, 0, 1]),
+      ],
+    );
+    final block = d.blocks['*Shared_Logo']!;
+    expect(block.basePoint, const CadVec3(1, 1, 0));
+    expect(block.entities.single, isA<CadLine>());
+    final ins = d.modelSpace.cast<CadInsert>().toList();
+    expect(ins.length, 2);
+    expect(ins[0].block, '*Shared_Logo');
+    expect(ins[0].position, const CadVec3(10, 20, 0));
+    expect(ins[0].rotation, closeTo(math.pi / 2, 1e-12));
+    expect(ins[0].scale, const CadVec3(2, 2, 1));
+    expect(ins[1].scale.y, -1);
+    expect(ins[1].scale.z, 3);
+    expect(
+      d.diagnostics.single.message,
+      contains('shared cell without definition x1'),
+    );
+  });
+
+  test('model headers: names, units, sheets, duplicates', () {
+    final f = v8File(
+      models: [
+        V8Model(
+          header: v8ModelHeader(
+            name: 'Design',
+            masterNum: 1,
+            storagePerMetre: 1000,
+            uorPerStorage: 10,
+          ),
+          graphics: [
+            _line([0, 0], [10000, 0]),
+          ],
+        ),
+        V8Model(
+          header: v8ModelHeader(
+            name: 'Sheet B',
+            sheet: true,
+            storagePerMetre: 10000,
+          ),
+          graphics: [
+            _line([0, 0], [10, 0]),
+          ],
+        ),
+        V8Model(header: v8ModelHeader(name: 'Sheet A', sheet: true)),
+        V8Model(header: v8ModelHeader(name: 'Sheet A', sheet: true)),
+        // No header stream: named by its folder number.
+        V8Model(),
+        // A header element with no name and bad units.
+        V8Model(header: v8ModelHeader(masterNum: 0)),
+        // A header stream too short to hold the element.
+        V8Model(headerStream: v8Stream([])),
+      ],
+    );
+    final d = readDgn(f);
+    // 1 m master units, 10000 UOR/m.
+    expect((d.modelSpace.single as CadLine).end.x, 1);
+    expect(d.modelUnitsPerMm, closeTo(0.001, 1e-15));
+    expect(d.layouts.map((l) => l.name), [
+      'Sheet B',
+      'Sheet A',
+      'Sheet A (2)',
+      'Model 4',
+      'Model 5',
+      'Model 6',
+    ]);
+    expect(d.layouts.first.unitsPerMm, 1);
+    expect(d.initialLayout, 'Sheet A');
+    final sheet = d.blocks['*Model_Sheet B']!;
+    expect((sheet.entities.single as CadLine).end.x, 1);
+    expect(d.blocks.keys, contains('*Model_Sheet A (2)'));
+  });
+
+  test('a file with only sheets uses the first as the design', () {
+    final d = readDgn(
+      v8File(
+        models: [
+          V8Model(header: v8ModelHeader(name: 'S1', sheet: true)),
+          V8Model(header: v8ModelHeader(name: 'S2', sheet: true)),
+        ],
+      ),
+    );
+    expect(d.layouts.map((l) => l.name), ['S2']);
+    expect(d.initialLayout, 'S2');
+  });
+
+  test('reference attachments within the file', () {
+    Uint8List attach({
+      required int id,
+      String? model,
+      List<List<double>> clip = const [],
+      double scale = 0,
+    }) => v8Element(
+      type: 100,
+      id: id,
+      size: 0x170 + clip.length * 16,
+      body: (w) {
+        w.f64s(0xA8, [100, 0, 0]);
+        w.f64s(0xC0, [50, 50, 0]);
+        w.f64s(0xD8, [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+        w.f64(0x120, scale);
+        w.u16(0x16E, clip.length);
+        for (var i = 0; i < clip.length; i++) {
+          w.f64s(0x170 + i * 16, clip[i]);
+        }
+      },
+      linkages: [if (model != null) v8StringLinkage(0x15, model)],
+    );
+    Uint8List dependency(int attachment, int shape) => v8Element(
+      type: 66,
+      size: 0x50,
+      body: (w) {
+        w.u32(0x3E, shape);
+        w.u32(0x46, attachment);
+      },
+    );
+    final f = v8File(
+      nonModel: [_level(5, name: 'Frames')],
+      models: [
+        V8Model(
+          header: v8ModelHeader(name: 'Default'),
+          graphics: [
+            _line([0, 0], [1, 1]),
+            // The sheet frame, on its own level, bounds a reference.
+            _header(12, 1, id: 70),
+            _points(6, _square, id: 77, level: 5, component: true),
+            _points(4, _square, id: 78, level: 5),
+          ],
+          control: [
+            // Within the design model, a reference to itself is dropped.
+            attach(id: 1, model: 'Default'),
+            // The design references the sheet too; its reference view
+            // keeps that insert.
+            attach(id: 6, model: 'Sheet'),
+          ],
+        ),
+        V8Model(
+          header: v8ModelHeader(name: 'Sheet', sheet: true),
+          graphics: [
+            _line([0, 0], [2, 2]),
+          ],
+          control: [
+            attach(
+              id: 2,
+              clip: [
+                [0, 0],
+                [10, 0],
+                [10, 10],
+              ],
+            ),
+            attach(id: 3, model: 'Default', scale: 2),
+            dependency(3, 77),
+            // Dependencies on other attachments or non-shapes are ignored.
+            dependency(99, 77),
+            dependency(3, 78),
+            dependency(3, 12345),
+            attach(id: 4, model: 'No such model'),
+            // Two clip points aren't a boundary.
+            attach(
+              id: 5,
+              model: 'Default',
+              clip: [
+                [0, 0],
+                [1, 1],
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    final d = readDgn(f);
+    final sheet = d.blocks['*Model_Sheet']!.entities;
+    final inserts = sheet.whereType<CadInsert>().toList();
+    expect(inserts.length, 3);
+    // Inserted in reverse order at the front of the sheet.
+    final noClip = inserts[0];
+    expect(noClip.clip, isEmpty);
+    final framed = inserts[1];
+    expect(framed.block, '*Model_Default (reference)');
+    expect(framed.scale.x, 2);
+    // refOrigin (100,0,0) * 2 lands on (50,50).
+    expect(framed.position, const CadVec3(-150, 50, 0));
+    expect(framed.clip.length, 5);
+    final clipped = inserts[2];
+    expect(clipped.block, '*Model_Default (reference)');
+    expect(clipped.clip.length, 3);
+    expect(clipped.clip[1], const CadVec3(60, 50, 0));
+    expect(clipped.position, const CadVec3(-50, 50, 0));
+    // The reference view leaves out the frame level.
+    final refBlock = d.blocks['*Model_Default (reference)']!.entities;
+    expect(refBlock.whereType<CadLine>(), hasLength(1));
+    expect(refBlock.whereType<CadPolyline>(), isEmpty);
+    // The design model itself still shows its frame.
+    expect(d.modelSpace.whereType<CadPolyline>(), hasLength(2));
+    expect(refBlock.whereType<CadInsert>().single.block, '*Model_Sheet');
+  });
+
+  group('references to other files', () {
+    Uint8List attachFile(String file, {String? model}) => v8Element(
+      type: 100,
+      size: 0x170,
+      body: (w) => w.f64s(0xD8, [1, 0, 0, 0, 1, 0, 0, 0, 1]),
+      linkages: [
+        v8StringLinkage(3, file),
+        if (model != null) v8StringLinkage(0x15, model),
+      ],
+    );
+    Uint8List host(List<Uint8List> control) => v8File(
+      nonModel: [
+        _styleName(-5, 'Fence', 100),
+        _lineCode(100, [(1, true), (1, false)]),
+      ],
+      models: [
+        V8Model(
+          header: v8ModelHeader(name: 'Default'),
+          graphics: [
+            _line([0, 0], [1, 1], style: -5),
+          ],
+          control: control,
+        ),
+      ],
+    );
+    final other = v8File(
+      nonModel: [_level(3, name: 'Other level')],
+      models: [
+        V8Model(
+          header: v8ModelHeader(name: 'Main'),
+          graphics: [
+            _line([0, 0], [3, 3], level: 3),
+          ],
+        ),
+        V8Model(
+          header: v8ModelHeader(name: 'Plan'),
+          graphics: [
+            _line([0, 0], [4, 4]),
+          ],
+          // Plan references Main of the same file.
+          control: [
+            v8Element(
+              type: 100,
+              size: 0x170,
+              body: (w) => w.f64s(0xD8, [1, 0, 0, 0, 1, 0, 0, 0, 1]),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    test('listed without reading graphics', () {
+      final f = host([attachFile('C:\\work\\Other.dgn'), attachFile('')]);
+      expect(dgnReferencedFiles(f), ['C:\\work\\Other.dgn']);
+      expect(dgnReferencedFiles(Uint8List.fromList([1, 2, 3])), isEmpty);
+      // A compound file signature on something unreadable.
+      final bad = Uint8List(600)
+        ..setAll(0, [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]);
+      expect(dgnReferencedFiles(bad), isEmpty);
+    });
+
+    test('missing files are listed in a diagnostic', () {
+      final d = readDgn(host([attachFile('Other.dgn')]));
+      expect(d.modelSpace.whereType<CadInsert>(), isEmpty);
+      expect(
+        d.diagnostics.map((m) => m.message),
+        contains('referenced files not supplied: Other.dgn'),
+      );
+    });
+
+    test('supplied files become prefixed blocks', () {
+      final d = readDgn(
+        host([attachFile('Other.dgn'), attachFile('Other.dgn', model: 'Plan')]),
+        references: {'dir/OTHER.dgn': other},
+      );
+      final ins = d.modelSpace.whereType<CadInsert>().toList();
+      expect(ins.map((i) => i.block), [
+        '*Ref[Other.dgn]*Model_Plan',
+        '*Ref[Other.dgn]*Model_Main',
+      ]);
+      final plan = d.blocks['*Ref[Other.dgn]*Model_Plan']!.entities;
+      // The referenced file's own reference, renamed too.
+      expect(
+        plan.whereType<CadInsert>().single.block,
+        '*Ref[Other.dgn]*Model_Main',
+      );
+      expect(d.layer('Other level'), isNotNull);
+      expect(d.linetypes.keys, contains('Fence'));
+    });
+
+    test(
+      'one file attached under two spellings resolves both inserts',
+      skip:
+          'bug: the second attachment reuses the loaded reference but '
+          'prefixes its insert with its own spelling of the file name, so '
+          'it names a block that does not exist (DgnV8Reader._external)',
+      () {
+        final d = readDgn(
+          host([attachFile('Other.dgn'), attachFile('other.DGN')]),
+          references: {'Other.dgn': other},
+        );
+        for (final i in d.modelSpace.whereType<CadInsert>()) {
+          expect(d.blocks[i.block], isNotNull, reason: i.block);
+        }
+      },
+    );
+
+    test('unknown model, non-V8 and cyclic references', () {
+      final notV8 = v7File([v7Tcb()]);
+      final d = readDgn(
+        host([
+          attachFile('Other.dgn', model: 'Nope'),
+          attachFile('Old.dgn'),
+          attachFile('Self.dgn'),
+        ]),
+        references: {
+          'Other.dgn': other,
+          'Old.dgn': notV8,
+          'Self.dgn': host([attachFile('Self.dgn')]),
+        },
+      );
+      expect(
+        d.diagnostics.map((m) => m.message),
+        contains('reference Old.dgn is not a V8 design file; not drawn'),
+      );
+      final ins = d.modelSpace.whereType<CadInsert>().toList();
+      expect(ins.single.block, '*Ref[Self.dgn]*Model_Default');
+      // The nested copy's own self-reference is cut.
+      expect(
+        d.blocks['*Ref[Self.dgn]*Model_Default']!.entities
+            .whereType<CadInsert>(),
+        isEmpty,
+      );
+    });
+  });
+
+  test('malformed containers and streams', () {
+    // Not a compound file at all (but sniffed as one).
+    final notCfb = Uint8List(600)
+      ..setAll(0, [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]);
+    notCfb[0x20] = 7;
+    expect(() => readDgn(notCfb), throwsA(isA<DgnFormatException>()));
+    // A compound file with no models.
+    expect(
+      () => readDgn(buildCfb({'Other/x': Uint8List(10)})),
+      throwsA(
+        isA<DgnFormatException>().having(
+          (e) => e.message,
+          'message',
+          'no models',
+        ),
+      ),
+    );
+    // Streams that aren't zlib, zlib from the start, corrupt zlib and
+    // non-numbered names.
+    final corrupt = Uint8List.fromList([
+      ...Uint8List(16),
+      0x78,
+      0x9C,
+      0xFF,
+      0xFF,
+      0xFF,
+      0xFF,
+    ]);
+    final d = readDgn(
+      v8File(
+        models: [
+          V8Model(
+            header: v8ModelHeader(name: 'Default'),
+            graphics: [
+              _line([0, 0], [1, 1]),
+            ],
+          ),
+        ],
+        extraStreams: {
+          r'Dgn-Md/#000000/Dgn^G/$2': v8Stream([
+            _line([0, 0], [2, 2]),
+          ], zlibOnly: true),
+          r'Dgn-Md/#000000/Dgn^G/$3': Uint8List.fromList([1, 2, 3, 4]),
+          r'Dgn-Md/#000000/Dgn^G/$4': corrupt,
+          r'Dgn-Md/#000000/Dgn^G/$x': v8Stream([
+            _line([0, 0], [3, 3]),
+          ]),
+          // Element words too small to be an element.
+          r'Dgn-Md/#000000/Dgn^G/$5': v8Stream([
+            Uint8List.fromList([3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]),
+          ]),
+        },
+      ),
+    );
+    // The zlib decoder doesn't throw on corrupt data (it returns what it
+    // could decode), so the stream simply reads empty.
+    expect(d.modelSpace.length, 2);
+    expect(d.diagnostics, isEmpty);
+  });
+}

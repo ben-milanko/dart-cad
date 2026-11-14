@@ -1,0 +1,1039 @@
+import 'dart:math' as math;
+
+import 'package:cad_graphics/cad_graphics.dart';
+import 'package:cad_model/cad_model.dart';
+import 'package:test/test.dart';
+
+const _p = CadEntityProps();
+
+CadDrawing _drawing(
+  List<CadEntity> model, {
+  Map<String, CadBlock>? blocks,
+  Map<String, CadLayer>? layers,
+  Map<String, CadLinetype>? linetypes,
+  Map<String, CadTextStyle>? textStyles,
+  List<CadLayout>? layouts,
+}) => CadDrawing(
+  modelSpace: model,
+  blocks: blocks,
+  layouts: layouts,
+  linetypes: linetypes,
+  textStyles: textStyles,
+  layers:
+      layers ??
+      {
+        '0': const CadLayer('0'),
+        'RED': const CadLayer('RED', color: CadIndexColor(1), lineweight: 35),
+        'TRUE': const CadLayer('TRUE', color: CadTrueColor(0x123456)),
+        'DASH': const CadLayer('DASH', linetype: 'dashed'),
+      },
+);
+
+List<CadPrimitive> _model(
+  List<CadEntity> model, {
+  Map<String, CadBlock>? blocks,
+  Map<String, CadLinetype>? linetypes,
+  Map<String, CadTextStyle>? textStyles,
+}) => CadDisplayListBuilder(
+  _drawing(model, blocks: blocks, linetypes: linetypes, textStyles: textStyles),
+).buildModel().primitives;
+
+Matcher _closeXY(double x, double y) => isA<CadTextRun>()
+    .having((t) => t.x, 'x', closeTo(x, 1e-9))
+    .having((t) => t.y, 'y', closeTo(y, 1e-9));
+
+void main() {
+  group('colours and lineweights', () {
+    test('every colour kind resolves', () {
+      final prims = _model([
+        const CadPoint(
+          CadEntityProps(color: CadTrueColor(0xABCDEF)),
+          position: CadVec3(1, 1),
+        ),
+        const CadPoint(
+          CadEntityProps(color: CadIndexColor(7)),
+          position: CadVec3(1, 1),
+        ),
+        const CadPoint(
+          CadEntityProps(color: CadIndexColor(5)),
+          position: CadVec3(1, 1),
+        ),
+        const CadPoint(CadEntityProps(layer: 'TRUE'), position: CadVec3.zero),
+        const CadPoint(CadEntityProps(layer: 'NONE'), position: CadVec3.zero),
+        // ByBlock at the top level takes the foreground.
+        const CadPoint(
+          CadEntityProps(color: CadColor.byBlock),
+          position: CadVec3.zero,
+        ),
+      ]);
+      expect(prims.map((p) => p.color).toList(), [
+        0xABCDEF,
+        foregroundColor,
+        0x0000FF,
+        0x123456,
+        foregroundColor,
+        foregroundColor,
+      ]);
+      expect((prims.first as CadStroke).length, 1);
+    });
+
+    test('logical lineweights', () {
+      final prims = _model([
+        const CadLine(
+          CadEntityProps(layer: 'RED'),
+          start: CadVec3.zero,
+          end: CadVec3(1, 0),
+        ),
+        const CadLine(
+          CadEntityProps(layer: 'NONE'),
+          start: CadVec3.zero,
+          end: CadVec3(1, 0),
+        ),
+        const CadLine(
+          CadEntityProps(lineweight: 50),
+          start: CadVec3.zero,
+          end: CadVec3(1, 0),
+        ),
+        const CadLine(
+          CadEntityProps(lineweight: CadLineweight.byBlock),
+          start: CadVec3.zero,
+          end: CadVec3(1, 0),
+        ),
+      ]);
+      expect(prims.map((p) => (p as CadStroke).lineweight).toList(), [
+        35,
+        0,
+        50,
+        0,
+      ]);
+    });
+
+    test('viewports nested in blocks draw nothing', () {
+      final prims = _model(
+        [const CadInsert(_p, block: 'V', position: CadVec3.zero)],
+        blocks: {
+          'V': CadBlock(
+            'V',
+            entities: [
+              const CadViewport(
+                _p,
+                center: CadVec3.zero,
+                width: 1,
+                height: 1,
+                viewCenter: CadVec3.zero,
+                viewHeight: 1,
+              ),
+            ],
+          ),
+        },
+      );
+      expect(prims, isEmpty);
+    });
+
+    test('invisible entities and model-space viewports draw nothing', () {
+      final prims = _model([
+        const CadLine(
+          CadEntityProps(visible: false),
+          start: CadVec3.zero,
+          end: CadVec3(1, 0),
+        ),
+        const CadViewport(
+          _p,
+          center: CadVec3.zero,
+          width: 1,
+          height: 1,
+          viewCenter: CadVec3.zero,
+          viewHeight: 1,
+        ),
+      ]);
+      expect(prims, isEmpty);
+    });
+  });
+
+  group('curves', () {
+    test('circle is closed and follows its normal', () {
+      final s =
+          _model([
+                const CadCircle(
+                  _p,
+                  center: CadVec3(1, 0),
+                  radius: 1,
+                  normal: CadVec3(0, 0, -1),
+                ),
+              ]).single
+              as CadStroke;
+      expect(s.closed, isTrue);
+      // OCS (1,0) under a -Z normal is WCS (-1,0).
+      expect(s.bounds.minX, closeTo(-2, 1e-9));
+      expect(s.bounds.maxX, closeTo(0, 1e-9));
+    });
+
+    test('arc', () {
+      final s =
+          _model([
+                const CadArc(
+                  _p,
+                  center: CadVec3.zero,
+                  radius: 2,
+                  startAngle: 0,
+                  endAngle: math.pi,
+                ),
+              ]).single
+              as CadStroke;
+      expect(s.closed, isFalse);
+      expect(s.bounds.minY, closeTo(0, 1e-9));
+      expect(s.bounds.maxY, closeTo(2, 1e-9));
+    });
+
+    test('ellipses: full, zero-length params and partial', () {
+      final prims = _model([
+        const CadEllipse(
+          _p,
+          center: CadVec3.zero,
+          majorAxis: CadVec3(2, 0),
+          ratio: 0.5,
+        ),
+        const CadEllipse(
+          _p,
+          center: CadVec3.zero,
+          majorAxis: CadVec3(2, 0),
+          ratio: 0.5,
+          startParam: 1,
+          endParam: 1,
+        ),
+        const CadEllipse(
+          _p,
+          center: CadVec3.zero,
+          majorAxis: CadVec3(2, 0),
+          ratio: 0.5,
+          startParam: 0,
+          endParam: math.pi,
+        ),
+      ]).cast<CadStroke>();
+      expect(prims.map((s) => s.closed).toList(), [true, true, false]);
+      expect(prims[0].bounds.maxY, closeTo(1, 1e-9));
+      expect(prims[2].bounds.minY, closeTo(0, 1e-9));
+    });
+
+    test('closed spline', () {
+      final s =
+          _model([
+                const CadSpline(
+                  _p,
+                  degree: 1,
+                  controlPoints: [CadVec3(0, 0), CadVec3(1, 0), CadVec3(0, 1)],
+                  knots: [0, 0, 1, 2, 2],
+                  closed: true,
+                ),
+              ]).single
+              as CadStroke;
+      expect(s.closed, isTrue);
+      expect(s.bounds.maxX, closeTo(1, 1e-9));
+    });
+  });
+
+  group('polylines', () {
+    test('empty polyline draws nothing', () {
+      expect(_model([const CadPolyline(_p, vertices: [])]), isEmpty);
+    });
+
+    test('3D polyline keeps WCS vertices and ignores bulges', () {
+      final s =
+          _model([
+                const CadPolyline(
+                  _p,
+                  is3d: true,
+                  closed: true,
+                  vertices: [
+                    CadPolylineVertex(0, 0, z: 5, bulge: 1),
+                    CadPolylineVertex(3, 4, z: 6),
+                  ],
+                ),
+              ]).single
+              as CadStroke;
+      expect(s.length, 2);
+      expect(s.closed, isTrue);
+    });
+
+    test('closed 2D polyline with bulge and elevation', () {
+      final s =
+          _model([
+                const CadPolyline(
+                  _p,
+                  closed: true,
+                  elevation: 3,
+                  vertices: [
+                    CadPolylineVertex(0, 0),
+                    CadPolylineVertex(2, 0, bulge: 1),
+                  ],
+                ),
+              ]).single
+              as CadStroke;
+      expect(s.closed, isTrue);
+      // The closing segment bulges: a semicircle from (2,0) back to (0,0)
+      // counter-clockwise, through (1,1).
+      expect(s.bounds.maxY, closeTo(1, 1e-9));
+    });
+
+    test('constant width becomes filled quads', () {
+      final prims = _model([
+        const CadPolyline(
+          _p,
+          constantWidth: 2,
+          vertices: [
+            CadPolylineVertex(0, 0),
+            CadPolylineVertex(10, 0),
+            CadPolylineVertex(10, 0), // zero-length segment is skipped
+          ],
+        ),
+      ]);
+      expect(prims, hasLength(1));
+      final f = prims.single as CadFill;
+      expect(f.bounds.minY, closeTo(-1, 1e-9));
+      expect(f.bounds.maxY, closeTo(1, 1e-9));
+    });
+
+    test('tapered, bulged, closed wide polyline', () {
+      final prims = _model([
+        const CadPolyline(
+          _p,
+          closed: true,
+          vertices: [
+            CadPolylineVertex(0, 0, startWidth: 1, endWidth: 3, bulge: 0.5),
+            CadPolylineVertex(10, 0),
+          ],
+        ),
+      ]);
+      expect(prims.length, greaterThan(2));
+      expect(prims.every((p) => p is CadFill), isTrue);
+    });
+  });
+
+  group('solids and faces', () {
+    test('triangle and quad solids are fills', () {
+      final prims = _model([
+        const CadSolid(
+          _p,
+          corners: [CadVec3(0, 0), CadVec3(1, 0), CadVec3(0, 1), CadVec3(0, 1)],
+        ),
+        const CadSolid(
+          _p,
+          corners: [CadVec3(0, 0), CadVec3(1, 0), CadVec3(0, 1), CadVec3(1, 1)],
+        ),
+      ]).cast<CadFill>();
+      expect(prims[0].rings.single.length, 6);
+      expect(prims[1].rings.single.length, 8);
+      // Drawing order 1, 2, 4, 3.
+      expect(prims[1].rings.single.sublist(4, 6), [1, 1]);
+    });
+
+    test('face edges skip hidden and degenerate ones', () {
+      final prims = _model([
+        const CadFace(
+          _p,
+          corners: [CadVec3(0, 0), CadVec3(1, 0), CadVec3(1, 1), CadVec3(1, 1)],
+          hiddenEdges: 1,
+        ),
+      ]);
+      // Edge 0 hidden, edge 2 degenerate: edges 1 and 3 remain.
+      expect(prims, hasLength(2));
+    });
+  });
+
+  group('text', () {
+    CadTextRun one(CadText t, {Map<String, CadTextStyle>? styles}) =>
+        _model([t], textStyles: styles).single as CadTextRun;
+
+    test('blank text is dropped, codes are converted', () {
+      expect(
+        _model([
+          const CadText(_p, text: '  ', position: CadVec3.zero, height: 1),
+        ]),
+        isEmpty,
+      );
+      final t = one(
+        const CadText(_p, text: '90%%d', position: CadVec3.zero, height: 2),
+      );
+      expect(t.text, '90°');
+      expect(t.height, 2);
+      expect(t.font, '');
+    });
+
+    test('font comes from the text style', () {
+      final t = one(
+        const CadText(
+          _p,
+          text: 'A',
+          position: CadVec3.zero,
+          height: 1,
+          style: 'S',
+          widthFactor: 0.8,
+          oblique: 0.2,
+        ),
+        styles: {'S': const CadTextStyle('S', font: 'romans.shx')},
+      );
+      expect(t.font, 'romans.shx');
+      expect(t.widthFactor, 0.8);
+      expect(t.oblique, 0.2);
+    });
+
+    test('horizontal alignments use the alignment point', () {
+      const pos = CadVec3(1, 1), al = CadVec3(5, 1);
+      CadTextRun aligned(
+        CadTextHAlign h, [
+        CadTextVAlign v = CadTextVAlign.baseline,
+      ]) => one(
+        CadText(
+          _p,
+          text: 'A',
+          position: pos,
+          alignPoint: al,
+          height: 1,
+          hAlign: h,
+          vAlign: v,
+        ),
+      );
+      final c = aligned(CadTextHAlign.center);
+      expect(c, _closeXY(5, 1));
+      expect(c.anchorX, CadTextAnchorX.center);
+      expect(c.anchorY, CadTextAnchorY.baseline);
+      final r = aligned(CadTextHAlign.right);
+      expect(r.anchorX, CadTextAnchorX.right);
+      final m = aligned(CadTextHAlign.middle, CadTextVAlign.top);
+      expect(m.anchorX, CadTextAnchorX.center);
+      expect(m.anchorY, CadTextAnchorY.middle);
+      expect(
+        aligned(CadTextHAlign.left, CadTextVAlign.bottom).anchorY,
+        CadTextAnchorY.bottom,
+      );
+      expect(
+        aligned(CadTextHAlign.left, CadTextVAlign.middle),
+        isA<CadTextRun>()
+            .having((t) => t.anchorY, 'anchorY', CadTextAnchorY.middle)
+            .having((t) => t.x, 'x', 5),
+      );
+      expect(
+        aligned(CadTextHAlign.right, CadTextVAlign.top).anchorY,
+        CadTextAnchorY.top,
+      );
+    });
+
+    test('aligned and fit text span the two points', () {
+      final a = one(
+        const CadText(
+          _p,
+          text: 'A',
+          position: CadVec3(0, 0),
+          alignPoint: CadVec3(0, 4),
+          height: 1,
+          hAlign: CadTextHAlign.aligned,
+        ),
+      );
+      expect(a.fitWidth, closeTo(4, 1e-9));
+      expect(a.rotation, closeTo(math.pi / 2, 1e-9));
+      // Coincident points: no fit, rotation unchanged.
+      final f = one(
+        const CadText(
+          _p,
+          text: 'A',
+          position: CadVec3(0, 0),
+          height: 1,
+          rotation: 0.3,
+          hAlign: CadTextHAlign.fit,
+        ),
+      );
+      expect(f.fitWidth, 0);
+      expect(f.rotation, closeTo(0.3, 1e-9));
+    });
+
+    test('text under a -Z normal mirrors its position', () {
+      final t = one(
+        const CadText(
+          _p,
+          text: 'A',
+          position: CadVec3(2, 0),
+          height: 1,
+          normal: CadVec3(0, 0, -1),
+        ),
+      );
+      expect(t, _closeXY(-2, 0));
+    });
+
+    test('mtext attachments and wrapping', () {
+      final prims = _model(
+        [
+          for (var a = 1; a <= 9; a++)
+            CadMText(
+              _p,
+              text: r'{\fArial;line}\Pnext',
+              position: const CadVec3(1, 2),
+              height: 2,
+              width: 30,
+              attachment: a,
+              xAxis: const CadVec3(0, 1, 0),
+              style: 'S',
+            ),
+          const CadMText(_p, text: r'\P', position: CadVec3.zero, height: 1),
+        ],
+        textStyles: {'S': const CadTextStyle('S', font: 'arial.ttf')},
+      ).cast<CadTextRun>();
+      expect(prims, hasLength(9));
+      expect(prims.first.text, 'line\nnext');
+      expect(prims.first.wrapWidth, 30);
+      expect(prims.first.font, 'arial.ttf');
+      expect(prims.first.rotation, closeTo(math.pi / 2, 1e-9));
+      expect(
+        [for (final t in prims) t.anchorX],
+        [for (var r = 0; r < 3; r++) ...CadTextAnchorX.values],
+      );
+      expect(
+        [for (final t in prims) t.anchorY],
+        [
+          for (final y in [
+            CadTextAnchorY.top,
+            CadTextAnchorY.middle,
+            CadTextAnchorY.bottom,
+          ]) ...[y, y, y],
+        ],
+      );
+    });
+  });
+
+  group('inserts', () {
+    final square = CadBlock(
+      'SQ',
+      entities: [
+        const CadLine(_p, start: CadVec3(0, 0), end: CadVec3(1, 0)),
+        const CadLine(
+          CadEntityProps(color: CadColor.byBlock, lineweight: -2),
+          start: CadVec3(0, 0),
+          end: CadVec3(0, 1),
+        ),
+      ],
+    );
+
+    test('arrays repeat the block', () {
+      final prims = _model(
+        [
+          const CadInsert(
+            CadEntityProps(layer: 'RED', lineweight: 70),
+            block: 'sq',
+            position: CadVec3(10, 10),
+            columns: 3,
+            rows: 2,
+            columnSpacing: 5,
+            rowSpacing: 7,
+          ),
+        ],
+        blocks: {'SQ': square},
+      );
+      expect(prims, hasLength(12));
+      // Layer-0 entities take the insert's layer and colour.
+      expect(prims.every((p) => p.layer == 'RED'), isTrue);
+      expect(prims[1].color, 0xFF0000);
+      expect((prims[1] as CadStroke).lineweight, 70);
+      final b = CadBounds();
+      for (final p in prims) {
+        b.addBounds(p.bounds);
+      }
+      expect([b.minX, b.minY, b.maxX, b.maxY], [10, 10, 21, 18]);
+    });
+
+    test('attributes draw as WCS text, missing and xref blocks skip', () {
+      final prims = _model(
+        [
+          const CadInsert(
+            CadEntityProps(layer: 'RED'),
+            block: 'MISSING',
+            position: CadVec3(100, 0),
+            attributes: [
+              CadText(
+                CadEntityProps(color: CadColor.byBlock),
+                text: 'TAG',
+                position: CadVec3(1, 2),
+                height: 1,
+              ),
+            ],
+          ),
+          const CadInsert(_p, block: 'XR', position: CadVec3.zero),
+        ],
+        blocks: {'XR': CadBlock('XR', isXref: true, entities: square.entities)},
+      );
+      final t = prims.single as CadTextRun;
+      expect(t, _closeXY(1, 2));
+      // Attributes keep their own layer (they are not block content).
+      expect(t.layer, '0');
+      expect(t.color, foregroundColor);
+    });
+
+    test('maxDepth stops deep nesting', () {
+      final blocks = {
+        for (var i = 0; i < 5; i++)
+          'B$i': CadBlock(
+            'B$i',
+            entities: [
+              const CadPoint(_p, position: CadVec3.zero),
+              if (i < 4)
+                CadInsert(_p, block: 'B${i + 1}', position: CadVec3.zero),
+            ],
+          ),
+      };
+      final d = _drawing([
+        const CadInsert(_p, block: 'B0', position: CadVec3.zero),
+      ], blocks: blocks);
+      expect(CadDisplayListBuilder(d).buildModel().primitives, hasLength(5));
+      expect(
+        CadDisplayListBuilder(d, maxDepth: 2).buildModel().primitives,
+        hasLength(2),
+      );
+    });
+
+    test('a clip polygon wraps the block content in a clip group', () {
+      final prims = _model(
+        [
+          const CadPoint(_p, position: CadVec3(-50, -50)),
+          const CadInsert(
+            _p,
+            block: 'SQ',
+            position: CadVec3(10, 0),
+            normal: CadVec3(0, 0, -1),
+            clip: [CadVec3(0, 0), CadVec3(1, 0), CadVec3(1, 1)],
+          ),
+        ],
+        blocks: {'SQ': square},
+      );
+      expect(prims, hasLength(2));
+      final g = prims[1] as CadClipGroup;
+      expect(g.children, hasLength(2));
+      // Clip is mapped through the insert's OCS (mirrored by -Z).
+      expect(g.clip.sublist(0, 4), [-0.0, 0.0, -1.0, 0.0]);
+      expect(prims[0], isA<CadStroke>());
+    });
+
+    test('a clipped insert of an empty block adds nothing', () {
+      final prims = _model(
+        [
+          const CadInsert(
+            _p,
+            block: 'E',
+            position: CadVec3.zero,
+            clip: [CadVec3(0, 0), CadVec3(1, 0), CadVec3(1, 1)],
+          ),
+        ],
+        blocks: {'E': CadBlock('E')},
+      );
+      expect(prims, isEmpty);
+    });
+
+    test('hatches in a clipped block keep their back layer', () {
+      final prims = _model(
+        [
+          const CadInsert(
+            _p,
+            block: 'H',
+            position: CadVec3.zero,
+            clip: [CadVec3(0, 0), CadVec3(5, 0), CadVec3(5, 5)],
+          ),
+        ],
+        blocks: {
+          'H': CadBlock(
+            'H',
+            entities: [
+              const CadLine(_p, start: CadVec3.zero, end: CadVec3(1, 1)),
+              const CadHatch(
+                _p,
+                solid: true,
+                loops: [
+                  [
+                    CadPolylineVertex(0, 0),
+                    CadPolylineVertex(1, 0),
+                    CadPolylineVertex(1, 1),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        },
+      );
+      final g = prims.single as CadClipGroup;
+      expect(g.children.first, isA<CadFill>());
+      expect(g.children.last, isA<CadStroke>());
+    });
+  });
+
+  group('hatches', () {
+    const loop = [
+      CadPolylineVertex(0, 0),
+      CadPolylineVertex(10, 0),
+      CadPolylineVertex(10, 10),
+      CadPolylineVertex(0, 10),
+    ];
+
+    test('solid and pattern-less fills go behind other geometry', () {
+      final prims = _model([
+        const CadLine(_p, start: CadVec3.zero, end: CadVec3(1, 1)),
+        const CadHatch(
+          CadEntityProps(color: CadIndexColor(1)),
+          loops: [loop],
+          solid: true,
+        ),
+        const CadHatch(_p, loops: [loop], pattern: 'ANSI31'),
+        const CadHatch(CadEntityProps(color: CadIndexColor(3)), loops: [loop]),
+      ]);
+      expect(prims.map((p) => p.runtimeType).toList(), [
+        CadFill,
+        CadFill,
+        CadFill,
+        CadStroke,
+      ]);
+      expect(prims[0].color, 0xFF0000);
+      expect(prims[1].color, foregroundTranslucent);
+      expect(prims[2].color, 0x00FF00 | translucentBit);
+    });
+
+    test('pattern lines become segments in WCS', () {
+      final prims = _model([
+        const CadHatch(
+          _p,
+          loops: [loop],
+          elevation: 2,
+          normal: CadVec3(0, 0, -1),
+          patternLines: [
+            CadHatchLine(
+              angle: 0,
+              base: CadVec3(0, 0.5),
+              offset: CadVec3(0, 1),
+            ),
+          ],
+        ),
+      ]);
+      final s = prims.single as CadSegments;
+      expect(s.points.length ~/ 4, 10);
+      expect(s.bounds.maxX, closeTo(0, 1e-9));
+      expect(s.bounds.minX, closeTo(-10, 1e-9));
+    });
+
+    test('too-dense patterns fall back to a translucent fill', () {
+      final prims = _model([
+        const CadHatch(
+          _p,
+          loops: [loop],
+          patternLines: [
+            CadHatchLine(
+              angle: 0,
+              base: CadVec3.zero,
+              offset: CadVec3(0, 1e-5),
+            ),
+          ],
+        ),
+      ]);
+      expect(prims.single, isA<CadFill>());
+      expect(prims.single.color, foregroundTranslucent);
+    });
+
+    test('degenerate loops draw nothing', () {
+      expect(
+        _model([
+          const CadHatch(
+            _p,
+            solid: true,
+            loops: [
+              [CadPolylineVertex(0, 0)],
+              [],
+            ],
+          ),
+        ]),
+        isEmpty,
+      );
+    });
+  });
+
+  group('linetypes', () {
+    final lts = {
+      'DASHED': const CadLinetype('Dashed', pattern: [1, -1]),
+      'dot': const CadLinetype('dot', pattern: [0, -1]),
+      'Short': const CadLinetype('Short', pattern: [1]),
+      'Mixed': const CadLinetype('MixedCase', pattern: [2, -2]),
+    };
+
+    test('ByLayer, named, case-insensitive and ByBlock linetypes', () {
+      final prims = _model([
+        // Layer DASH has linetype "dashed": found by upper-casing.
+        const CadLine(
+          CadEntityProps(layer: 'DASH'),
+          start: CadVec3.zero,
+          end: CadVec3(10, 0),
+        ),
+        // Found by scanning names case-insensitively.
+        const CadLine(
+          CadEntityProps(linetype: CadLinetypeRef.named('mixedcase')),
+          start: CadVec3.zero,
+          end: CadVec3(10, 0),
+        ),
+        const CadLine(
+          CadEntityProps(linetype: CadLinetypeRef.byBlock),
+          start: CadVec3.zero,
+          end: CadVec3(10, 0),
+        ),
+        const CadLine(
+          CadEntityProps(linetype: CadLinetypeRef.named('Short')),
+          start: CadVec3.zero,
+          end: CadVec3(10, 0),
+        ),
+        const CadLine(
+          CadEntityProps(linetype: CadLinetypeRef.named('nope')),
+          start: CadVec3.zero,
+          end: CadVec3(10, 0),
+        ),
+        // Missing layer: ByLayer resolves to no linetype.
+        const CadLine(
+          CadEntityProps(layer: 'NONE'),
+          start: CadVec3.zero,
+          end: CadVec3(10, 0),
+        ),
+      ], linetypes: lts);
+      expect(prims[0], isA<CadSegments>());
+      expect((prims[0] as CadSegments).points.length ~/ 4, 5);
+      expect((prims[1] as CadSegments).points.length ~/ 4, 3);
+      expect(prims.skip(2).every((p) => p is CadStroke), isTrue);
+    });
+
+    test('linetype scale stretches the pattern, 0 means 1', () {
+      final prims = _model([
+        const CadLine(
+          CadEntityProps(
+            linetype: CadLinetypeRef.named('DASHED'),
+            linetypeScale: 2.5,
+          ),
+          start: CadVec3.zero,
+          end: CadVec3(10, 0),
+        ),
+        const CadLine(
+          CadEntityProps(
+            linetype: CadLinetypeRef.named('DASHED'),
+            linetypeScale: 0,
+          ),
+          start: CadVec3.zero,
+          end: CadVec3(10, 0),
+        ),
+      ], linetypes: lts);
+      expect((prims[0] as CadSegments).points.length ~/ 4, 2);
+      expect((prims[1] as CadSegments).points.length ~/ 4, 5);
+    });
+
+    test('dots, closed shapes and zero-length segments', () {
+      final prims = _model([
+        const CadPolyline(
+          CadEntityProps(linetype: CadLinetypeRef.named('dot')),
+          closed: true,
+          vertices: [
+            CadPolylineVertex(0, 0),
+            CadPolylineVertex(4, 0),
+            CadPolylineVertex(4, 0),
+            CadPolylineVertex(4, 4),
+          ],
+        ),
+      ], linetypes: lts);
+      final s = prims.single as CadSegments;
+      // Perimeter 4 + 4 + 4*sqrt2 with a period of 1: one dot per unit.
+      expect(s.points.length ~/ 4, inInclusiveRange(12, 15));
+      for (var i = 0; i < s.points.length; i += 4) {
+        final dx = s.points[i + 2] - s.points[i];
+        final dy = s.points[i + 3] - s.points[i + 1];
+        expect(math.sqrt(dx * dx + dy * dy), lessThanOrEqualTo(0.02 + 1e-9));
+      }
+    });
+
+    test('patterns finer than maxDashes draw solid', () {
+      final prims = _model([
+        const CadLine(
+          CadEntityProps(linetype: CadLinetypeRef.named('DASHED')),
+          start: CadVec3.zero,
+          end: CadVec3(1e6, 0),
+        ),
+      ], linetypes: lts);
+      expect(prims.single, isA<CadStroke>());
+    });
+
+    test('a pattern made only of gaps draws nothing', () {
+      final prims = _model(
+        [
+          const CadLine(
+            CadEntityProps(linetype: CadLinetypeRef.named('GAPS')),
+            start: CadVec3.zero,
+            end: CadVec3(10, 0),
+          ),
+        ],
+        linetypes: {
+          'GAPS': const CadLinetype('GAPS', pattern: [-1, -1]),
+        },
+      );
+      expect(prims, isEmpty);
+    });
+
+    test('single points are never dashed', () {
+      final prims = _model([
+        const CadPoint(
+          CadEntityProps(linetype: CadLinetypeRef.named('DASHED')),
+          position: CadVec3(1, 1),
+        ),
+      ], linetypes: lts);
+      expect(prims.single, isA<CadStroke>());
+    });
+
+    test('dashes scale with the insert', () {
+      final prims = _model(
+        [
+          const CadInsert(
+            _p,
+            block: 'L',
+            position: CadVec3.zero,
+            scale: CadVec3(2, 2, 1),
+          ),
+        ],
+        blocks: {
+          'L': CadBlock(
+            'L',
+            entities: [
+              const CadLine(
+                CadEntityProps(linetype: CadLinetypeRef.named('DASHED')),
+                start: CadVec3.zero,
+                end: CadVec3(10, 0),
+              ),
+            ],
+          ),
+        },
+        linetypes: lts,
+      );
+      expect((prims.single as CadSegments).points.length ~/ 4, 5);
+    });
+  });
+
+  group('layouts', () {
+    CadViewport vp({
+      double width = 10,
+      double height = 10,
+      double viewHeight = 100,
+      bool on = true,
+      List<String> frozen = const [],
+      double twist = 0,
+      CadVec3 viewDirection = CadVec3.unitZ,
+      CadVec3 viewCenter = CadVec3.zero,
+      CadVec3 viewTarget = CadVec3.zero,
+    }) => CadViewport(
+      const CadEntityProps(layer: 'VP'),
+      center: const CadVec3(50, 50),
+      width: width,
+      height: height,
+      viewCenter: viewCenter,
+      viewHeight: viewHeight,
+      viewTarget: viewTarget,
+      viewDirection: viewDirection,
+      twist: twist,
+      frozenLayers: frozen,
+      on: on,
+    );
+
+    CadDisplayList layout(List<CadEntity> paper, List<CadEntity> model) {
+      final d = _drawing(
+        model,
+        blocks: {'*Paper_Space': CadBlock('*Paper_Space', entities: paper)},
+        layouts: [const CadLayout('L', block: '*Paper_Space', unitsPerMm: 1)],
+      );
+      return CadDisplayListBuilder(d).buildLayout(d.layouts.single);
+    }
+
+    final model = <CadEntity>[
+      const CadLine(
+        CadEntityProps(layer: 'RED'),
+        start: CadVec3(0, 0),
+        end: CadVec3(10, 0),
+      ),
+      const CadHatch(
+        _p,
+        solid: true,
+        loops: [
+          [
+            CadPolylineVertex(0, 0),
+            CadPolylineVertex(1, 0),
+            CadPolylineVertex(1, 1),
+          ],
+        ],
+      ),
+    ];
+
+    test('a missing layout block draws nothing', () {
+      final d = _drawing([]);
+      final dl = CadDisplayListBuilder(d)
+          .buildLayout(const CadLayout('X', block: 'NOPE'));
+      expect(dl.primitives, isEmpty);
+      expect(dl.unitsPerMm, isNull);
+    });
+
+    test('the first viewport is the sheet; later ones show model space', () {
+      final dl = layout([
+        vp(),
+        const CadLine(_p, start: CadVec3(0, 0), end: CadVec3(1, 0)),
+        vp(viewCenter: const CadVec3(5, 0)),
+      ], model);
+      expect(dl.unitsPerMm, 1);
+      expect(dl.primitives, hasLength(2));
+      final g = dl.primitives[1] as CadClipGroup;
+      expect(g.layer, 'VP');
+      expect(g.bounds.minX, 45);
+      expect(g.bounds.maxY, 55);
+      // Scale 0.1: the 10-unit line is 1 unit on paper, centred.
+      final line = g.children.whereType<CadStroke>().single;
+      expect(line.points, [49.5, 50, 50.5, 50]);
+      expect(g.children.first, isA<CadFill>());
+    });
+
+    test('off, empty and degenerate viewports are skipped', () {
+      final dl = layout([
+        vp(),
+        vp(on: false),
+        vp(width: 0),
+        vp(viewHeight: 0),
+        vp(frozen: ['red', '0']),
+      ], model);
+      expect(dl.primitives, isEmpty);
+    });
+
+    test('frozen layers are hidden only in their viewport', () {
+      final dl = layout([
+        vp(),
+        vp(frozen: ['red']),
+        vp(),
+      ], model);
+      final groups = dl.primitives.cast<CadClipGroup>();
+      expect(groups.first.children.whereType<CadStroke>(), isEmpty);
+      expect(groups.last.children.whereType<CadStroke>(), hasLength(1));
+    });
+
+    test('twist and view direction rotate the view', () {
+      final dl = layout([
+        vp(),
+        vp(twist: math.pi / 2, viewTarget: const CadVec3(0, 0, 0)),
+        vp(viewDirection: const CadVec3(0, -1, 0)),
+      ], model);
+      final twisted = (dl.primitives[0] as CadClipGroup).children
+          .whereType<CadStroke>()
+          .single;
+      expect(twisted.points[2], closeTo(50, 1e-9));
+      expect(twisted.points[3], closeTo(49, 1e-9));
+      // Looking along +Y at the XZ plane the line still runs along X.
+      final side = (dl.primitives[1] as CadClipGroup).children
+          .whereType<CadStroke>()
+          .single;
+      expect((side.points[2] - side.points[0]).abs(), closeTo(1, 1e-9));
+    });
+
+    test('model space is unaffected by a layout build', () {
+      final d = _drawing(model);
+      final b = CadDisplayListBuilder(d);
+      final dl = b.buildModel();
+      expect(dl.layers, ['RED', '0']);
+      expect(dl.primitives.first, isA<CadFill>());
+    });
+  });
+}
