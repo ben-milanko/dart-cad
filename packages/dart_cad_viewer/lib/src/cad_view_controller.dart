@@ -31,6 +31,50 @@ class CadLayoutSpace extends CadSpace {
   String toString() => layout.name;
 }
 
+/// What a primary drag or tap does in a [CadView].
+enum CadTool {
+  /// Drag pans; double-tap zooms to extents.
+  pan,
+
+  /// Drag a box to zoom to it; returns to [pan] afterwards.
+  zoomWindow,
+
+  /// Tap two points (snapping to vertices) to measure between them.
+  measure,
+}
+
+/// Where the pointer is over a [CadView], in drawing coordinates.
+@immutable
+class CadPointer {
+  const CadPointer(this.world, {this.snap});
+
+  /// Drawing coordinates under the pointer.
+  final Offset world;
+
+  /// The vertex the pointer snaps to while measuring, if any.
+  final Offset? snap;
+
+  /// [snap] if there is one, else [world].
+  Offset get point => snap ?? world;
+}
+
+/// A finished or in-progress distance measurement.
+@immutable
+class CadMeasurement {
+  const CadMeasurement(this.from, this.to);
+  final Offset from, to;
+
+  double get dx => to.dx - from.dx;
+  double get dy => to.dy - from.dy;
+  double get distance => math.sqrt(dx * dx + dy * dy);
+
+  /// Counter-clockwise from +X, in degrees, 0 to 360.
+  double get angleDegrees {
+    final a = math.atan2(dy, dx) * 180 / math.pi;
+    return a < 0 ? a + 360 : a;
+  }
+}
+
 /// State of a [CadView]: the drawing, visible space, layer visibility and
 /// the view transform.
 ///
@@ -38,7 +82,7 @@ class CadLayoutSpace extends CadSpace {
 /// Y flipped so +Y is up.
 class CadViewController extends ChangeNotifier {
   CadViewController(this.drawing, {bool darkBackground = true})
-      : _dark = darkBackground {
+    : _dark = darkBackground {
     for (final l in drawing.layers.values) {
       _layerVisible[l.name] = l.visible;
     }
@@ -65,11 +109,10 @@ class CadViewController extends ChangeNotifier {
 
   /// Spaces the drawing offers: model plus every non-empty layout.
   List<CadSpace> get spaces => [
-        const CadModelSpace(),
-        for (final l in drawing.layouts)
-          if ((drawing.block(l.block)?.entities.length ?? 0) > 0)
-            CadLayoutSpace(l),
-      ];
+    const CadModelSpace(),
+    for (final l in drawing.layouts)
+      if ((drawing.block(l.block)?.entities.length ?? 0) > 0) CadLayoutSpace(l),
+  ];
 
   late CadDisplayList _displayList;
   CadDisplayList get displayList => _displayList;
@@ -89,6 +132,18 @@ class CadViewController extends ChangeNotifier {
     _contentVersion++;
     notifyListeners();
   }
+
+  /// Shows only [layer] in the current space.
+  void soloLayer(String layer) {
+    for (final l in layers) {
+      _layerVisible[l] = l == layer;
+    }
+    _contentVersion++;
+    notifyListeners();
+  }
+
+  /// Number of the current space's layers that are visible.
+  int get visibleLayerCount => layers.where(isLayerVisible).length;
 
   void setAllLayersVisible(bool visible) {
     for (final l in layers) {
@@ -129,7 +184,46 @@ class CadViewController extends ChangeNotifier {
       CadModelSpace() => b.buildModel(),
       CadLayoutSpace(:final layout) => b.buildLayout(layout),
     };
+    _snapIndex = null;
+    _measureFrom = null;
+    _measurement = null;
     _contentVersion++;
+  }
+
+  // --- units ---
+
+  /// Short unit label for lengths in the current space ('mm', 'm', 'ft'),
+  /// or '' when the drawing doesn't say.
+  String get unitLabel => switch (_space) {
+    CadLayoutSpace(:final layout) => layout.unitsPerMm == 1 ? 'mm' : '',
+    CadModelSpace() => switch (drawing.units) {
+      CadUnits.unitless => '',
+      CadUnits.inches => 'in',
+      CadUnits.feet => 'ft',
+      CadUnits.miles => 'mi',
+      CadUnits.millimeters => 'mm',
+      CadUnits.centimeters => 'cm',
+      CadUnits.meters => 'm',
+      CadUnits.kilometers => 'km',
+    },
+  };
+
+  /// A length in drawing units with sensible precision and the unit label.
+  String formatLength(double v) {
+    final mag = v.abs() < 1e-12 ? 0 : (math.log(v.abs()) / math.ln10).floor();
+    final digits = (3 - mag).clamp(0, 4);
+    final u = unitLabel;
+    return u.isEmpty
+        ? v.toStringAsFixed(digits)
+        : '${v.toStringAsFixed(digits)} $u';
+  }
+
+  /// A coordinate rounded to what one screen pixel resolves.
+  String formatCoordinate(double v) {
+    final digits = _scale <= 0
+        ? 2
+        : (math.log(_scale) / math.ln10).ceil().clamp(0, 6);
+    return v.toStringAsFixed(digits);
   }
 
   // --- view transform ---
@@ -153,13 +247,39 @@ class CadViewController extends ChangeNotifier {
     _viewport = size;
     if (_fitPending && !size.isEmpty) {
       _fitPending = false;
-      _fitNow(_displayList.robustBounds());
+      _fitNow(_visibleBounds());
     }
   }
 
-  /// Zooms to show the whole drawing (ignoring far outliers).
+  CadBounds _visibleBounds() {
+    final b = _displayList.robustBounds(include: isLayerVisible);
+    // Everything hidden: fit what there is rather than nothing.
+    return b.isEmpty ? _displayList.robustBounds() : b;
+  }
+
+  /// Zooms to show the whole drawing's visible layers (ignoring far
+  /// outliers).
   void zoomExtents() {
-    _fitNow(_displayList.robustBounds());
+    _fitNow(_visibleBounds());
+    notifyListeners();
+  }
+
+  /// Zooms in (factor > 1) or out about the middle of the view.
+  void zoomBy(double factor) =>
+      zoomAt(Offset(_viewport.width / 2, _viewport.height / 2), factor);
+
+  /// Zooms so the screen rectangle [rect] fills the view.
+  void zoomToRect(Rect rect) {
+    if (rect.width < 4 || rect.height < 4 || _viewport.isEmpty) return;
+    final a = toWorld(rect.topLeft), b = toWorld(rect.bottomRight);
+    final box = CadBounds()
+      ..add(a.dx, a.dy)
+      ..add(b.dx, b.dy);
+    _center = Offset((box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2);
+    _scale = math.min(
+      _viewport.width / box.width,
+      _viewport.height / box.height,
+    );
     notifyListeners();
   }
 
@@ -175,12 +295,14 @@ class CadViewController extends ChangeNotifier {
   }
 
   Offset toScreen(Offset wcs) => Offset(
-      (wcs.dx - _center.dx) * _scale + _viewport.width / 2,
-      -(wcs.dy - _center.dy) * _scale + _viewport.height / 2);
+    (wcs.dx - _center.dx) * _scale + _viewport.width / 2,
+    -(wcs.dy - _center.dy) * _scale + _viewport.height / 2,
+  );
 
   Offset toWorld(Offset screen) => Offset(
-      (screen.dx - _viewport.width / 2) / _scale + _center.dx,
-      -(screen.dy - _viewport.height / 2) / _scale + _center.dy);
+    (screen.dx - _viewport.width / 2) / _scale + _center.dx,
+    -(screen.dy - _viewport.height / 2) / _scale + _center.dy,
+  );
 
   /// Pans by a screen-space delta.
   void panBy(Offset delta) {
@@ -195,5 +317,89 @@ class CadViewController extends ChangeNotifier {
     final after = toWorld(focus);
     _center += before - after;
     notifyListeners();
+  }
+
+  // --- tools, pointer and measuring ---
+
+  CadTool _tool = CadTool.pan;
+  CadTool get tool => _tool;
+  set tool(CadTool value) {
+    if (value == _tool) return;
+    _tool = value;
+    _measureFrom = null;
+    _measurement = null;
+    notifyListeners();
+  }
+
+  /// The pointer over the view; notifies on every move without notifying
+  /// the controller's own listeners (so hovering doesn't rebuild panels).
+  final ValueNotifier<CadPointer?> pointer = ValueNotifier(null);
+
+  CadSnapIndex? _snapIndex;
+  CadSnapIndex get _snaps => _snapIndex ??= CadSnapIndex(_displayList);
+
+  /// Snap radius in screen pixels (larger for touch).
+  double snapRadius = 10;
+
+  /// Called by the view when the pointer moves to [screen]; null when it
+  /// leaves.
+  void hover(Offset? screen) {
+    if (screen == null || _viewport.isEmpty) {
+      pointer.value = null;
+      return;
+    }
+    final world = toWorld(screen);
+    pointer.value = CadPointer(world, snap: _snapAt(world));
+  }
+
+  Offset? _snapAt(Offset world) {
+    if (_tool != CadTool.measure || _scale <= 0) return null;
+    final p = _snaps.nearest(
+      world.dx,
+      world.dy,
+      snapRadius / _scale,
+      include: isLayerVisible,
+    );
+    return p == null ? null : Offset(p.x, p.y);
+  }
+
+  Offset? _measureFrom;
+  CadMeasurement? _measurement;
+
+  /// First point of a measurement in progress (waiting for the second).
+  Offset? get measureFrom => _measureFrom;
+
+  /// The last completed measurement.
+  CadMeasurement? get measurement => _measurement;
+
+  /// Called by the view on a tap at [screen] while measuring.
+  void measureTap(Offset screen) {
+    final world = toWorld(screen);
+    final p = _snapAt(world) ?? world;
+    if (_measureFrom == null) {
+      _measureFrom = p;
+      _measurement = null;
+    } else {
+      _measurement = CadMeasurement(_measureFrom!, p);
+      _measureFrom = null;
+    }
+    notifyListeners();
+  }
+
+  /// Drops the measurement, or leaves the current tool for [CadTool.pan].
+  void cancel() {
+    if (_measureFrom != null || _measurement != null) {
+      _measureFrom = null;
+      _measurement = null;
+      notifyListeners();
+    } else {
+      tool = CadTool.pan;
+    }
+  }
+
+  @override
+  void dispose() {
+    pointer.dispose();
+    super.dispose();
   }
 }
