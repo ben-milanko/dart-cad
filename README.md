@@ -1,7 +1,7 @@
-# dart-cad: Flutter DWG and DGN viewer
+# dart-cad: Flutter DWG, DXF and DGN viewer and editor
 
-A pure-Dart reader and Flutter viewer for AutoCAD DWG and MicroStation DGN
-drawings. No ODA SDK, no native libraries, no platform channels. It runs on
+A pure-Dart reader, editor and Flutter viewer for AutoCAD DWG and DXF and
+MicroStation DGN drawings. No ODA SDK, no native libraries, no platform channels. It runs on
 mobile, desktop and the web.
 
 It uses the same approach as [dart-pdf](https://github.com/ben-milanko/dart-pdf):
@@ -19,6 +19,11 @@ it.
 > kinds (wire-note arrows are drawn), multiline offset lines, point
 > symbols in custom line styles, per-view level masks on DGN references,
 > SHX fonts, DWG lineweights, leaders/tables/images.
+>
+> Editing: AutoCAD-style commands (draw, modify, trim/extend/fillet,
+> arrays), selection, grips, object snaps and undo, saved as AutoCAD 2000
+> DXF. DWG and DGN files open for editing and save as DXF; writing DWG
+> and DGN is not done.
 
 ## Packages
 
@@ -28,8 +33,9 @@ it.
 | `cad_dwg` | DWG reader (R13 to 2018+, `AC1012`–`AC1032`) into `cad_model`. |
 | `cad_dgn` | DGN reader (V7 ISFF and V8 OLE) into `cad_model`. |
 | `cad_dxf` | DXF reader (ASCII R12 to 2018, binary) into `cad_model`, and an AutoCAD 2000 (`AC1015`) DXF writer from it. |
-| `cad_graphics` | Drawing to display list: block/cell expansion, ByLayer/ByBlock resolution, linetypes, curve tessellation, extents. |
-| `dart_cad_viewer` | Flutter widgets: `CadView` (pan/zoom, zoom to box, measure with vertex snapping, keyboard control) and `CadLayerList` (filter, solo), driven by a `CadViewController`. The only package that imports Flutter. |
+| `cad_graphics` | Drawing to display list: block/cell expansion, ByLayer/ByBlock resolution, linetypes, curve tessellation, extents. Primitives remember the entity they came from. |
+| `cad_edit` | Editing: transforms for every entity type, grips, object snaps, picking and window/crossing selection, trim/extend/fillet/explode/array, and an undoable edit session. |
+| `dart_cad_viewer` | Flutter widgets: `CadView` (pan/zoom, selection, grips, object snaps, command previews, measuring, keyboard control) and `CadLayerList` (filter, solo), driven by a `CadViewController` that runs the AutoCAD-style commands. The only package that imports Flutter. |
 
 The DartCAD app in `app/` puts these together for desktop, mobile and the
 web; see [app/README.md](app/README.md) for its controls.

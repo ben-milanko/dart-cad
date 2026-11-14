@@ -1,8 +1,8 @@
 # dart-cad - pure-Dart DWG/DGN reader & Flutter viewer
 
 Monorepo using **pub workspaces** (root `pubspec.yaml` lists members under
-`packages/`). Flutter is managed with **fvm** (see `.fvmrc`, pinned to
-Trax's version); use `fvm flutter` / `fvm dart`.
+`packages/`). Flutter is managed with **fvm** (see `.fvmrc`, currently 3.50.0); use
+`fvm flutter` / `fvm dart`.
 
 ## Commands
 
@@ -10,13 +10,22 @@ Trax's version); use `fvm flutter` / `fvm dart`.
 - `fvm dart analyze` (at root)
 - `cd packages/<pkg> && fvm dart test` (pure-Dart packages)
 - `cd packages/dart_cad_viewer && fvm flutter test`
+- Coverage: `fvm dart test --coverage=coverage` then
+  `fvm dart run coverage:format_coverage --lcov --in=coverage
+  --out=coverage/lcov.info --report-on=lib`. The pure-Dart packages are
+  at ~100% line coverage without the corpus; keep it there.
+- Performance: `PERF=a.dgn,b.dwg fvm flutter test
+  test/perf_bench_test.dart` (viewer: build, record, pick, snap, edit)
+  and `packages/cad_graphics/tool/bench.dart` (load times).
 
 ## Layering rules (strict)
 
-`cad_model` ← `cad_dwg`, `cad_dgn` ← `cad_graphics` ← `dart_cad_viewer`
+`cad_model` ← `cad_dwg`, `cad_dgn`, `cad_dxf` ← `cad_graphics` ←
+`cad_edit` ← `dart_cad_viewer`
 
 (`cad_graphics` depends only on `cad_model`; the readers never depend on
-each other or on `cad_graphics`.)
+each other or on `cad_graphics`; `cad_edit` depends on `cad_model` and
+`cad_graphics` only.)
 
 - `dart:ui` and Flutter imports are **only** allowed in `dart_cad_viewer`.
   Everything else must run on the Dart VM (server/CLI/tests) and on the web.
