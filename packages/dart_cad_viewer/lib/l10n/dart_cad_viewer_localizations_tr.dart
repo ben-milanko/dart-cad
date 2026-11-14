@@ -1,0 +1,661 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get cancel => 'İptal';
+
+  @override
+  String get create => 'Oluştur';
+
+  @override
+  String get clear => 'Temizle';
+
+  @override
+  String get layersTitle => 'Katmanlar';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => 'Yeni katman';
+
+  @override
+  String get layersShowAll => 'Tümü';
+
+  @override
+  String get layersShowNone => 'Hiçbiri';
+
+  @override
+  String get layersFilterHint => 'Katmanları filtrele';
+
+  @override
+  String get noLayers => 'Katman yok';
+
+  @override
+  String get noLayersMatch => 'Eşleşen katman yok';
+
+  @override
+  String get layerNameLabel => 'Ad';
+
+  @override
+  String get layerNameEmpty => 'Bir ad girin';
+
+  @override
+  String get layerNameTaken => 'Bu adda bir katman zaten var';
+
+  @override
+  String get currentLayerTooltip =>
+      'Geçerli katman: yeni nesneler buraya eklenir';
+
+  @override
+  String get lockedLayerTooltip => 'Kilitli: seçilemez';
+
+  @override
+  String get showOnlyThisLayer => 'Yalnızca bu katmanı göster';
+
+  @override
+  String get makeLayerCurrent => 'Geçerli yap';
+
+  @override
+  String get lockLayer => 'Kilitle';
+
+  @override
+  String get unlockLayer => 'Kilidi aç';
+
+  @override
+  String get layerColor => 'Renk';
+
+  @override
+  String get layerOptions => 'Katman seçenekleri';
+
+  @override
+  String get undoLayerColor => 'Katman rengi';
+
+  @override
+  String get undoLockLayer => 'Katmanı kilitle';
+
+  @override
+  String get undoUnlockLayer => 'Katman kilidini aç';
+
+  @override
+  String get colorByLayer => 'KatmanaGöre';
+
+  @override
+  String get colorByBlock => 'BloğaGöre';
+
+  @override
+  String get colorRed => 'Kırmızı';
+
+  @override
+  String get colorYellow => 'Sarı';
+
+  @override
+  String get colorGreen => 'Yeşil';
+
+  @override
+  String get colorCyan => 'Camgöbeği';
+
+  @override
+  String get colorBlue => 'Mavi';
+
+  @override
+  String get colorMagenta => 'Eflatun';
+
+  @override
+  String get colorWhite => 'Beyaz';
+
+  @override
+  String get colorGray => 'Gri';
+
+  @override
+  String get colorLightGray => 'Açık gri';
+
+  @override
+  String get linetypeContinuous => 'Sürekli';
+
+  @override
+  String get lineweightDefault => 'Varsayılan';
+
+  @override
+  String get modelSpace => 'Model';
+
+  @override
+  String get formatUnknown => 'Bilinmiyor';
+
+  @override
+  String get osnapEndpoint => 'Son nokta';
+
+  @override
+  String get osnapMidpoint => 'Orta nokta';
+
+  @override
+  String get osnapCenter => 'Merkez';
+
+  @override
+  String get osnapQuadrant => 'Çeyrek';
+
+  @override
+  String get osnapNode => 'Düğüm';
+
+  @override
+  String get osnapInsertion => 'Ekleme noktası';
+
+  @override
+  String get osnapIntersection => 'Kesişim';
+
+  @override
+  String get osnapPerpendicular => 'Dik';
+
+  @override
+  String get osnapNearest => 'En yakın';
+
+  @override
+  String polarReadout(String angle) {
+    return 'Kutupsal $angle°';
+  }
+
+  @override
+  String get entityLine => 'Çizgi';
+
+  @override
+  String get entityPoint => 'Nokta';
+
+  @override
+  String get entityCircle => 'Daire';
+
+  @override
+  String get entityArc => 'Yay';
+
+  @override
+  String get entityEllipse => 'Elips';
+
+  @override
+  String get entityPolyline => 'Çoklu çizgi';
+
+  @override
+  String get entity3dPolyline => '3B çoklu çizgi';
+
+  @override
+  String get entitySolid => 'Katı';
+
+  @override
+  String get entity3dFace => '3B yüz';
+
+  @override
+  String get entitySpline => 'Eğri';
+
+  @override
+  String get entityText => 'Metin';
+
+  @override
+  String get entityMText => 'Çok satırlı metin';
+
+  @override
+  String get entityDimension => 'Ölçü';
+
+  @override
+  String get entityBlockReference => 'Blok başvurusu';
+
+  @override
+  String get entityViewport => 'Görünüm penceresi';
+
+  @override
+  String get entityHatch => 'Tarama';
+
+  @override
+  String get commandLine => 'Çizgi';
+
+  @override
+  String get commandPolyline => 'Çoklu çizgi';
+
+  @override
+  String get commandCircle => 'Daire';
+
+  @override
+  String get commandArc => 'Yay';
+
+  @override
+  String get commandRectangle => 'Dikdörtgen';
+
+  @override
+  String get commandText => 'Metin';
+
+  @override
+  String get commandPoint => 'Nokta';
+
+  @override
+  String get commandDimension => 'Ölçü';
+
+  @override
+  String get commandHatch => 'Tarama';
+
+  @override
+  String get commandMove => 'Taşı';
+
+  @override
+  String get commandCopy => 'Kopyala';
+
+  @override
+  String get commandRotate => 'Döndür';
+
+  @override
+  String get commandScale => 'Ölçekle';
+
+  @override
+  String get commandMirror => 'Ayna';
+
+  @override
+  String get commandOffset => 'Öteleme';
+
+  @override
+  String get commandStretch => 'Esnet';
+
+  @override
+  String get commandTrim => 'Budama';
+
+  @override
+  String get commandExtend => 'Uzat';
+
+  @override
+  String get commandFillet => 'Yuvarla';
+
+  @override
+  String get commandArray => 'Dizi';
+
+  @override
+  String get commandJoin => 'Birleştir';
+
+  @override
+  String get commandExplode => 'Patlat';
+
+  @override
+  String get commandMatchProperties => 'Özellikleri eşle';
+
+  @override
+  String get commandErase => 'Sil';
+
+  @override
+  String get helpLine => 'Çizgi parçaları çiz';
+
+  @override
+  String get helpPline => 'Çoklu çizgi çiz';
+
+  @override
+  String get helpCircle => 'Merkez ve yarıçapla daire';
+
+  @override
+  String get helpArc => 'Üç noktadan geçen yay';
+
+  @override
+  String get helpRectang => 'İki köşeyle dikdörtgen';
+
+  @override
+  String get helpText => 'Tek satırlı metin';
+
+  @override
+  String get helpPoint => 'Nokta';
+
+  @override
+  String get helpDimlinear => 'Yatay veya dikey ölçü';
+
+  @override
+  String get helpDimaligned => 'İki noktaya hizalı ölçü';
+
+  @override
+  String get helpHatch => 'Kapalı çoklu çizgileri ve daireleri doldur';
+
+  @override
+  String get helpStretch => 'Kesişen penceredeki noktaları esnet';
+
+  @override
+  String get helpMatchprop => 'Bir nesnenin özelliklerini diğerlerine kopyala';
+
+  @override
+  String get helpJoin =>
+      'Bağlı çizgileri, yayları ve çoklu çizgileri birleştir';
+
+  @override
+  String get helpMove => 'Nesneleri taşı';
+
+  @override
+  String get helpCopy => 'Nesneleri kopyala';
+
+  @override
+  String get helpRotate => 'Nesneleri döndür';
+
+  @override
+  String get helpScale => 'Nesneleri ölçekle';
+
+  @override
+  String get helpMirror => 'Nesnelerin aynasını al';
+
+  @override
+  String get helpOffset => 'Çizgi, daire, yay ve çoklu çizgileri ötele';
+
+  @override
+  String get helpTrim => 'Nesneleri kesişimlerinden buda';
+
+  @override
+  String get helpExtend => 'Çizgileri en yakın sınıra uzat';
+
+  @override
+  String get helpFillet =>
+      'İki çizgi arasındaki köşeyi yuvarla veya keskinleştir';
+
+  @override
+  String get helpExplode => 'Blokları ve çoklu çizgileri parçalarına ayır';
+
+  @override
+  String get helpArray => 'Nesneleri satır ve sütunlara kopyala';
+
+  @override
+  String get helpArraypolar => 'Nesneleri bir merkez etrafında kopyala';
+
+  @override
+  String get helpErase => 'Nesneleri sil';
+
+  @override
+  String get helpUndo => 'Son değişikliği geri al';
+
+  @override
+  String get helpRedo => 'Yinele';
+
+  @override
+  String get helpZoom => 'Kapsama veya pencereye yakınlaştır';
+
+  @override
+  String get helpDist => 'Mesafe ölç';
+
+  @override
+  String get promptFirstPoint => 'İlk noktayı belirtin';
+
+  @override
+  String get promptNextPoint => 'Sonraki noktayı belirtin';
+
+  @override
+  String get promptStartPoint => 'Başlangıç noktasını belirtin';
+
+  @override
+  String get promptCenterPoint => 'Merkez noktasını belirtin';
+
+  @override
+  String get promptRadius => 'Yarıçapı belirtin (değer yazın veya nokta seçin)';
+
+  @override
+  String get promptArcStart => 'Yayın başlangıç noktasını belirtin';
+
+  @override
+  String get promptArcSecond => 'Yayın ikinci noktasını belirtin';
+
+  @override
+  String get promptArcEnd => 'Yayın bitiş noktasını belirtin';
+
+  @override
+  String get promptFirstCorner => 'İlk köşeyi belirtin';
+
+  @override
+  String get promptOtherCorner =>
+      'Diğer köşeyi belirtin (veya @genişlik,yükseklik)';
+
+  @override
+  String get promptPoint => 'Bir nokta belirtin';
+
+  @override
+  String get promptTextStart => 'Metnin başlangıç noktasını belirtin';
+
+  @override
+  String promptTextHeight(String height) {
+    return 'Yüksekliği belirtin <$height>';
+  }
+
+  @override
+  String get promptTextRotation => 'Metnin döndürme açısını belirtin <0>';
+
+  @override
+  String get promptEnterText => 'Metni girin';
+
+  @override
+  String get promptSelectObjects => 'Nesneleri seçin';
+
+  @override
+  String get promptBasePoint => 'Baz noktasını belirtin';
+
+  @override
+  String get promptSecondPoint => 'İkinci noktayı belirtin';
+
+  @override
+  String get promptSecondPointOrEnter =>
+      'İkinci noktayı belirtin (bitirmek için Enter)';
+
+  @override
+  String get promptRotationAngle => 'Döndürme açısını belirtin';
+
+  @override
+  String get promptScaleFactor => 'Ölçek faktörünü belirtin';
+
+  @override
+  String get promptMirrorFirst => 'Ayna çizgisinin ilk noktasını belirtin';
+
+  @override
+  String get promptMirrorSecond => 'Ayna çizgisinin ikinci noktasını belirtin';
+
+  @override
+  String get promptEraseSource => 'Kaynak nesneler silinsin mi? <Hayır>';
+
+  @override
+  String get promptOffsetDistance => 'Öteleme mesafesini belirtin';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return 'Öteleme mesafesini belirtin <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect =>
+      'Ötelenecek nesneyi seçin (bitirmek için Enter)';
+
+  @override
+  String get promptOffsetSide => 'Öteleme yönündeki noktayı belirtin';
+
+  @override
+  String get promptTrimSelect =>
+      'Budanacak nesneyi seçin (bitirmek için Enter)';
+
+  @override
+  String get promptExtendSelect =>
+      'Uzatılacak nesneyi seçin (bitirmek için Enter)';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return 'Yuvarlama yarıçapını belirtin <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return 'İlk çizgiyi seçin (yarıçap $radius)';
+  }
+
+  @override
+  String get promptFilletSecond => 'İkinci çizgiyi seçin';
+
+  @override
+  String get promptArrayRows => 'Satır sayısını girin <1>';
+
+  @override
+  String get promptArrayColumns => 'Sütun sayısını girin <4>';
+
+  @override
+  String get promptArrayRowGap => 'Satırlar arası mesafeyi belirtin';
+
+  @override
+  String get promptArrayColumnGap => 'Sütunlar arası mesafeyi belirtin';
+
+  @override
+  String get promptPolarCenter => 'Dizinin merkez noktasını belirtin';
+
+  @override
+  String get promptPolarCount => 'Öğe sayısını girin <6>';
+
+  @override
+  String get promptPolarAngle => 'Doldurulacak açıyı belirtin <360>';
+
+  @override
+  String get promptDimFirst => 'İlk uzatma çizgisinin başlangıcını belirtin';
+
+  @override
+  String get promptDimSecond =>
+      'İkinci uzatma çizgisinin başlangıcını belirtin';
+
+  @override
+  String get promptDimLocation => 'Ölçü çizgisinin konumunu belirtin';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return 'Kapalı sınırları seçin, taramak için Enter ($pattern)';
+  }
+
+  @override
+  String get promptStretchFirst => 'Kesişen pencerenin ilk köşesini belirtin';
+
+  @override
+  String get promptStretchOpposite => 'Karşı köşeyi belirtin';
+
+  @override
+  String get promptMatchSource => 'Kaynak nesneyi seçin';
+
+  @override
+  String get promptMatchDestination =>
+      'Hedef nesneleri seçin (bitirmek için Enter)';
+
+  @override
+  String get keywordClose => 'Kapat';
+
+  @override
+  String get keywordUndo => 'Geri al';
+
+  @override
+  String get keywordYes => 'Evet';
+
+  @override
+  String get keywordNo => 'Hayır';
+
+  @override
+  String get keywordRadius => 'Yarıçap';
+
+  @override
+  String get keywordSolid => 'Dolu';
+
+  @override
+  String get keywordLines => 'Çizgiler';
+
+  @override
+  String get keywordCross => 'Çapraz';
+
+  @override
+  String get noteNoBoundary => 'Bu yönde sınır yok.';
+
+  @override
+  String get noteNoCuttingEdge => 'Nesne bir kesme kenarıyla kesişmiyor.';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET yalnızca çizgilerle çalışır.';
+
+  @override
+  String get noteFilletFailed =>
+      'Çizgiler paralel veya bu yarıçap için çok kısa.';
+
+  @override
+  String get noteNothingExplodes => 'Seçimde patlatılabilecek nesne yok.';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString nesne patlatılamadı.',
+      one: '1 nesne patlatılamadı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed =>
+      'Taramak için kapalı çoklu çizgiler veya daireler seçin.';
+
+  @override
+  String get noteNothingJoins => 'Seçimde uç uca bağlanan nesne yok.';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString nesne bir çoklu çizgide birleştirildi.',
+      one: '1 nesne bir çoklu çizgide birleştirildi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return 'Komut: $name';
+  }
+
+  @override
+  String get historyCancel => '*İptal*';
+
+  @override
+  String historyUndid(String label) {
+    return 'Geri alındı: $label';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return 'Bilinmeyen komut \"$name\".';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return 'Geçersiz giriş \"$input\".';
+  }
+
+  @override
+  String get undoEdit => 'Düzenle';
+
+  @override
+  String get undoAdd => 'Ekle';
+
+  @override
+  String get undoProperties => 'Özellikler';
+
+  @override
+  String get undoGripEdit => 'Tutamaç düzenleme';
+}

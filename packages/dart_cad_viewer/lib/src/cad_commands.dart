@@ -5,6 +5,8 @@ import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 
+import '../l10n/dart_cad_viewer_localizations.dart';
+import 'cad_l10n.dart';
 import 'cad_view_controller.dart';
 
 CadVec3 _v(Offset p) => CadVec3(p.dx, p.dy);
@@ -17,13 +19,20 @@ abstract class CadCommand {
 
   final CadViewController c;
 
-  /// Upper-case command name, shown on the command line.
+  /// The controller's strings: prompts, notes and Undo labels follow the
+  /// UI language.
+  DartCadViewerLocalizations get s => c.strings;
+
+  /// Upper-case command name, shown on the command line. Command names
+  /// stay English in every language, as AutoCAD's international editions
+  /// accept them.
   String get name;
 
-  /// What the command wants next.
+  /// What the command wants next, in the UI language.
   String get prompt;
 
-  /// Options the prompt offers (typed by first letter or in full).
+  /// Options the prompt offers, by their English names (typed by first
+  /// letter or in full); [keywordLabel] gives what to show.
   List<String> get keywords => const [];
 
   /// Point rubber bands and ortho measure from, and typed relative
@@ -119,12 +128,12 @@ CadCommand? commandFor(String name, CadViewController c) =>
       _ => null,
     };
 
-/// Every command name with a one-line description, for help and
-/// completion.
+/// Every command name and alias with a one-line English description, for
+/// help and completion ([commandDescription] translates the description).
 const commandHelp = <(String, String, String)>[
   ('LINE', 'L', 'Draw line segments'),
   ('PLINE', 'PL', 'Draw a polyline'),
-  ('CIRCLE', 'C', 'Circle by centre and radius'),
+  ('CIRCLE', 'C', 'Circle by center and radius'),
   ('ARC', 'A', 'Arc through three points'),
   ('RECTANG', 'REC', 'Rectangle by two corners'),
   ('TEXT', 'T', 'Single-line text'),
@@ -146,7 +155,7 @@ const commandHelp = <(String, String, String)>[
   ('FILLET', 'F', 'Round or square the corner between two lines'),
   ('EXPLODE', 'X', 'Break blocks and polylines into their parts'),
   ('ARRAY', 'AR', 'Copy objects in rows and columns'),
-  ('ARRAYPOLAR', 'AP', 'Copy objects round a centre'),
+  ('ARRAYPOLAR', 'AP', 'Copy objects around a center'),
   ('ERASE', 'E', 'Erase objects'),
   ('UNDO', 'U', 'Undo the last change'),
   ('REDO', '', 'Redo'),
@@ -166,8 +175,7 @@ class LineCommand extends CadCommand {
   String get name => 'LINE';
 
   @override
-  String get prompt =>
-      _pts.isEmpty ? 'Specify first point' : 'Specify next point';
+  String get prompt => _pts.isEmpty ? s.promptFirstPoint : s.promptNextPoint;
 
   @override
   List<String> get keywords => _made >= 2
@@ -182,7 +190,7 @@ class LineCommand extends CadCommand {
     if (_pts.isNotEmpty) {
       c.addEntities([
         CadLine(c.newProps, start: _v(_pts.last), end: _v(p)),
-      ], label: 'Line');
+      ], label: s.commandLine);
       _made++;
     }
     _pts.add(p);
@@ -221,8 +229,7 @@ class PolylineCommand extends CadCommand {
   String get name => 'PLINE';
 
   @override
-  String get prompt =>
-      _pts.isEmpty ? 'Specify start point' : 'Specify next point';
+  String get prompt => _pts.isEmpty ? s.promptStartPoint : s.promptNextPoint;
 
   @override
   List<String> get keywords => _pts.length >= 3
@@ -244,7 +251,7 @@ class PolylineCommand extends CadCommand {
   @override
   bool keyword(String k) {
     if (k == 'C' && _pts.length >= 3) {
-      c.addEntities([_make(_pts, closed: true)], label: 'Polyline');
+      c.addEntities([_make(_pts, closed: true)], label: s.commandPolyline);
       finish();
       return true;
     }
@@ -257,7 +264,9 @@ class PolylineCommand extends CadCommand {
 
   @override
   void enter() {
-    if (_pts.length >= 2) c.addEntities([_make(_pts)], label: 'Polyline');
+    if (_pts.length >= 2) {
+      c.addEntities([_make(_pts)], label: s.commandPolyline);
+    }
     finish();
   }
 
@@ -278,9 +287,7 @@ class CircleCommand extends CadCommand {
   String get name => 'CIRCLE';
 
   @override
-  String get prompt => _center == null
-      ? 'Specify center point'
-      : 'Specify radius (type a value or pick a point)';
+  String get prompt => _center == null ? s.promptCenterPoint : s.promptRadius;
 
   @override
   Offset? get base => _center;
@@ -299,7 +306,7 @@ class CircleCommand extends CadCommand {
     if (r <= 0) return;
     c.addEntities([
       CadCircle(c.newProps, center: _v(_center!), radius: r),
-    ], label: 'Circle');
+    ], label: s.commandCircle);
     finish();
   }
 
@@ -374,9 +381,9 @@ class ArcCommand extends CadCommand {
 
   @override
   String get prompt => switch (_pts.length) {
-    0 => 'Specify start point of arc',
-    1 => 'Specify second point of arc',
-    _ => 'Specify end point of arc',
+    0 => s.promptArcStart,
+    1 => s.promptArcSecond,
+    _ => s.promptArcEnd,
   };
 
   @override
@@ -390,7 +397,7 @@ class ArcCommand extends CadCommand {
     }
     final arc = arcThrough(c.newProps, _pts[0], _pts[1], p);
     if (arc == null) return;
-    c.addEntities([arc], label: 'Arc');
+    c.addEntities([arc], label: s.commandArc);
     finish();
   }
 
@@ -416,9 +423,7 @@ class RectangleCommand extends CadCommand {
   String get name => 'RECTANG';
 
   @override
-  String get prompt => _a == null
-      ? 'Specify first corner'
-      : 'Specify other corner (or @width,height)';
+  String get prompt => _a == null ? s.promptFirstCorner : s.promptOtherCorner;
 
   @override
   Offset? get base => _a;
@@ -440,7 +445,7 @@ class RectangleCommand extends CadCommand {
     if (a == null) {
       _a = p;
     } else if (p.dx != a.dx && p.dy != a.dy) {
-      c.addEntities([_make(a, p)], label: 'Rectangle');
+      c.addEntities([_make(a, p)], label: s.commandRectangle);
       finish();
     }
   }
@@ -468,11 +473,12 @@ class PointCommand extends CadCommand {
   String get name => 'POINT';
 
   @override
-  String get prompt => 'Specify a point';
+  String get prompt => s.promptPoint;
 
   @override
-  void point(Offset p) =>
-      c.addEntities([CadPoint(c.newProps, position: _v(p))], label: 'Point');
+  void point(Offset p) => c.addEntities([
+    CadPoint(c.newProps, position: _v(p)),
+  ], label: s.commandPoint);
 }
 
 class TextCommand extends CadCommand {
@@ -487,12 +493,12 @@ class TextCommand extends CadCommand {
 
   @override
   String get prompt => _at == null
-      ? 'Specify start point of text'
+      ? s.promptTextStart
       : _height == null
-      ? 'Specify height <${c.formatLength(c.textHeight)}>'
+      ? s.promptTextHeight(c.formatLength(c.textHeight))
       : _rotation == null
-      ? 'Specify rotation angle of text <0>'
-      : 'Enter text';
+      ? s.promptTextRotation
+      : s.promptEnterText;
 
   @override
   Offset? get base => _at != null && _rotation == null ? _at : null;
@@ -542,7 +548,7 @@ class TextCommand extends CadCommand {
         height: _height!,
         rotation: _rotation!,
       ),
-    ], label: 'Text');
+    ], label: s.commandText);
     // Like DTEXT: the next line goes below.
     final down = Offset(
       math.sin(_rotation!) * _height! * 1.67,
@@ -569,7 +575,7 @@ class TextCommand extends CadCommand {
     return [
       CadText(
         c.newProps,
-        text: 'Text',
+        text: s.commandText,
         position: _v(at),
         height: _height ?? c.textHeight,
         rotation: _rotation ?? 0,
@@ -593,7 +599,7 @@ abstract class _SelectionCommand extends CadCommand {
   String get selectedPrompt;
 
   @override
-  String get prompt => _selecting ? 'Select objects' : selectedPrompt;
+  String get prompt => _selecting ? s.promptSelectObjects : selectedPrompt;
 
   /// Called once the selection is settled.
   void begin() {}
@@ -645,8 +651,8 @@ class MoveCommand extends _SelectionCommand {
 
   @override
   String get selectedPrompt => _from == null
-      ? 'Specify base point'
-      : 'Specify second point${copy ? ' (Enter to finish)' : ''}';
+      ? s.promptBasePoint
+      : (copy ? s.promptSecondPointOrEnter : s.promptSecondPoint);
 
   @override
   Offset? get base => selecting ? null : _from;
@@ -659,7 +665,7 @@ class MoveCommand extends _SelectionCommand {
       return;
     }
     final m = CadTransforms.move(p.dx - from.dx, p.dy - from.dy);
-    c.transformSelection(m, copy: copy, label: name.toLowerCase());
+    c.transformSelection(m, copy: copy, label: commandLabel(name, s));
     if (!copy) finish();
   }
 
@@ -684,7 +690,7 @@ class RotateCommand extends _SelectionCommand {
 
   @override
   String get selectedPrompt =>
-      _base == null ? 'Specify base point' : 'Specify rotation angle';
+      _base == null ? s.promptBasePoint : s.promptRotationAngle;
 
   @override
   Offset? get base => selecting ? null : _base;
@@ -703,7 +709,7 @@ class RotateCommand extends _SelectionCommand {
   void _rotate(double a) {
     c.transformSelection(
       CadTransforms.rotate(_base!.dx, _base!.dy, a),
-      label: 'Rotate',
+      label: s.commandRotate,
     );
     finish();
   }
@@ -741,7 +747,7 @@ class ScaleCommand extends _SelectionCommand {
 
   @override
   String get selectedPrompt =>
-      _base == null ? 'Specify base point' : 'Specify scale factor';
+      _base == null ? s.promptBasePoint : s.promptScaleFactor;
 
   @override
   Offset? get base => selecting ? null : _base;
@@ -763,7 +769,7 @@ class ScaleCommand extends _SelectionCommand {
     if (f <= 0) return;
     c.transformSelection(
       CadTransforms.scale(_base!.dx, _base!.dy, f),
-      label: 'Scale',
+      label: s.commandScale,
     );
     finish();
   }
@@ -797,10 +803,10 @@ class MirrorCommand extends _SelectionCommand {
 
   @override
   String get selectedPrompt => _a == null
-      ? 'Specify first point of mirror line'
+      ? s.promptMirrorFirst
       : _b == null
-      ? 'Specify second point of mirror line'
-      : 'Erase source objects? <No>';
+      ? s.promptMirrorSecond
+      : s.promptEraseSource;
 
   @override
   List<String> get keywords => _b == null ? const [] : const ['Yes', 'No'];
@@ -819,7 +825,7 @@ class MirrorCommand extends _SelectionCommand {
 
   void _apply(bool erase) {
     final m = CadTransforms.mirror(_a!.dx, _a!.dy, _b!.dx, _b!.dy);
-    c.transformSelection(m, copy: !erase, label: 'Mirror');
+    c.transformSelection(m, copy: !erase, label: s.commandMirror);
     finish();
   }
 
@@ -869,10 +875,12 @@ class OffsetCommand extends CadCommand {
 
   @override
   String get prompt => _distance == null
-      ? 'Specify offset distance${c.offsetDistance == null ? '' : ' <${c.formatLength(c.offsetDistance!)}>'}'
+      ? (c.offsetDistance == null
+            ? s.promptOffsetDistance
+            : s.promptOffsetDistanceDefault(c.formatLength(c.offsetDistance!)))
       : _source == null
-      ? 'Select object to offset (Enter to finish)'
-      : 'Specify point on side to offset';
+      ? s.promptOffsetSelect
+      : s.promptOffsetSide;
 
   @override
   bool get picksObjects => _distance != null && _source == null;
@@ -907,7 +915,9 @@ class OffsetCommand extends CadCommand {
       return;
     }
     final made = offsetEntity(src, d, p);
-    if (made != null) c.addEntities([made], label: 'Offset', select: false);
+    if (made != null) {
+      c.addEntities([made], label: s.commandOffset, select: false);
+    }
     _source = null;
     c.clearSelection();
   }
@@ -1069,9 +1079,7 @@ class TrimCommand extends CadCommand {
   String get name => extend ? 'EXTEND' : 'TRIM';
 
   @override
-  String get prompt => extend
-      ? 'Select object to extend (Enter to finish)'
-      : 'Select object to trim (Enter to finish)';
+  String get prompt => extend ? s.promptExtendSelect : s.promptTrimSelect;
 
   @override
   bool get picksObjects => true;
@@ -1083,17 +1091,17 @@ class TrimCommand extends CadCommand {
     if (extend) {
       final n = extendEntity(e, c.edgesFor(e, everywhere: true), p.dx, p.dy);
       if (n == null) {
-        c.note('No boundary in that direction.');
+        c.note(s.noteNoBoundary);
       } else {
-        c.replaceEntity(e, n, label: 'Extend');
+        c.replaceEntity(e, n, label: s.commandExtend);
       }
       return;
     }
     final pieces = trimEntity(e, c.edgesFor(e), p.dx, p.dy);
     if (pieces == null) {
-      c.note('Object does not cross a cutting edge.');
+      c.note(s.noteNoCuttingEdge);
     } else {
-      c.replaceWithPieces(e, pieces, label: 'Trim');
+      c.replaceWithPieces(e, pieces, label: s.commandTrim);
     }
   }
 }
@@ -1111,10 +1119,10 @@ class FilletCommand extends CadCommand {
 
   @override
   String get prompt => _askRadius
-      ? 'Specify fillet radius <${c.formatLength(c.filletRadius)}>'
+      ? s.promptFilletRadius(c.formatLength(c.filletRadius))
       : _first == null
-      ? 'Select first line (radius ${c.formatLength(c.filletRadius)})'
-      : 'Select second line';
+      ? s.promptFilletFirst(c.formatLength(c.filletRadius))
+      : s.promptFilletSecond;
 
   @override
   List<String> get keywords =>
@@ -1154,7 +1162,7 @@ class FilletCommand extends CadCommand {
     if (_askRadius) return;
     final e = c.entityAt(p);
     if (e is! CadLine) {
-      if (e != null) c.note('FILLET works on lines.');
+      if (e != null) c.note(s.noteFilletLinesOnly);
       return;
     }
     final first = _first;
@@ -1173,14 +1181,14 @@ class FilletCommand extends CadCommand {
       c.filletRadius,
     );
     if (r == null) {
-      c.note('Lines are parallel or too short for that radius.');
+      c.note(s.noteFilletFailed);
       return;
     }
     final (a, b, arc) = r;
     c.clearSelection();
     c.session.change(
       c.entities,
-      label: 'Fillet',
+      label: s.commandFillet,
       replace: {first: a, e: b},
       add: [?arc],
     );
@@ -1205,11 +1213,11 @@ class ExplodeCommand extends _SelectionCommand {
       if (parts != null && parts.isNotEmpty) changes[e] = parts;
     }
     if (changes.isEmpty) {
-      c.note('Nothing in the selection explodes.');
+      c.note(s.noteNothingExplodes);
     } else {
       c.explode(changes);
       if (changes.length < c.selection.length) {
-        c.note('${c.selection.length - changes.length} could not be exploded.');
+        c.note(s.noteNotExploded(c.selection.length - changes.length));
       }
     }
     finish();
@@ -1228,12 +1236,12 @@ class ArrayCommand extends _SelectionCommand {
 
   @override
   String get selectedPrompt => _rows == null
-      ? 'Enter number of rows <1>'
+      ? s.promptArrayRows
       : _cols == null
-      ? 'Enter number of columns <4>'
+      ? s.promptArrayColumns
       : _rowGap == null
-      ? 'Specify the distance between rows'
-      : 'Specify the distance between columns';
+      ? s.promptArrayRowGap
+      : s.promptArrayColumnGap;
 
   double get _size {
     final b = c.pickIndex.boundsOfAll(c.selection);
@@ -1279,7 +1287,7 @@ class ArrayCommand extends _SelectionCommand {
       colGap,
       _rowGap!,
     );
-    c.addEntities(copies, label: 'Array');
+    c.addEntities(copies, label: s.commandArray);
     finish();
   }
 }
@@ -1296,10 +1304,10 @@ class PolarArrayCommand extends _SelectionCommand {
 
   @override
   String get selectedPrompt => _center == null
-      ? 'Specify center point of array'
+      ? s.promptPolarCenter
       : _count == null
-      ? 'Enter number of items <6>'
-      : 'Specify the angle to fill <360>';
+      ? s.promptPolarCount
+      : s.promptPolarAngle;
 
   @override
   Offset? get base => selecting ? null : _center;
@@ -1340,7 +1348,7 @@ class PolarArrayCommand extends _SelectionCommand {
       _count!,
       fill,
     );
-    c.addEntities(copies, label: 'Array');
+    c.addEntities(copies, label: s.commandArray);
     finish();
   }
 }
@@ -1359,10 +1367,10 @@ class DimensionCommand extends CadCommand {
 
   @override
   String get prompt => _p1 == null
-      ? 'Specify first extension line origin'
+      ? s.promptDimFirst
       : _p2 == null
-      ? 'Specify second extension line origin'
-      : 'Specify dimension line location';
+      ? s.promptDimSecond
+      : s.promptDimLocation;
 
   @override
   Offset? get base => _p2 ?? _p1;
@@ -1425,7 +1433,7 @@ class HatchCommand extends _SelectionCommand {
 
   @override
   String get prompt => _selecting
-      ? 'Select closed boundaries, Enter to hatch (${c.hatchPattern.name})'
+      ? s.promptHatchSelect(hatchPatternLabel(c.hatchPattern, s))
       : selectedPrompt;
 
   @override
@@ -1454,10 +1462,10 @@ class HatchCommand extends _SelectionCommand {
       made.add(hatchFor(c.newProps, loop, c.hatchPattern, c.textHeight));
     }
     if (made.isEmpty) {
-      c.note('Select closed polylines or circles to hatch.');
+      c.note(s.noteHatchNeedsClosed);
     } else {
       c.clearSelection();
-      c.addEntities(made, label: 'Hatch');
+      c.addEntities(made, label: s.commandHatch);
     }
     finish();
   }
@@ -1476,12 +1484,12 @@ class StretchCommand extends CadCommand {
 
   @override
   String get prompt => _a == null
-      ? 'Specify first corner of crossing window'
+      ? s.promptStretchFirst
       : _b == null
-      ? 'Specify opposite corner'
+      ? s.promptStretchOpposite
       : _from == null
-      ? 'Specify base point'
-      : 'Specify second point';
+      ? s.promptBasePoint
+      : s.promptSecondPoint;
 
   @override
   Offset? get base => _b == null ? null : _from;
@@ -1508,7 +1516,7 @@ class StretchCommand extends CadCommand {
         final n = stretchEntity(e, _a!.dx, _a!.dy, _b!.dx, _b!.dy, d.dx, d.dy);
         if (n != null) changes[e] = n;
       }
-      c.replaceEntities(changes, label: 'Stretch');
+      c.replaceEntities(changes, label: s.commandStretch);
       finish();
     }
   }
@@ -1552,9 +1560,8 @@ class MatchPropCommand extends CadCommand {
   String get name => 'MATCHPROP';
 
   @override
-  String get prompt => _source == null
-      ? 'Select source object'
-      : 'Select destination object(s) (Enter to finish)';
+  String get prompt =>
+      _source == null ? s.promptMatchSource : s.promptMatchDestination;
 
   @override
   bool get picksObjects => true;
@@ -1580,7 +1587,7 @@ class MatchPropCommand extends CadCommand {
           lineweight: src.lineweight,
         ),
       ),
-      label: 'Match properties',
+      label: s.commandMatchProperties,
     );
   }
 }
@@ -1600,7 +1607,7 @@ class JoinCommand extends _SelectionCommand {
     final selected = c.selection.length;
     final r = joinEntities(c.selection);
     if (r == null) {
-      c.note('Nothing in the selection connects end to end.');
+      c.note(s.noteNothingJoins);
     } else {
       final (pl, used) = r;
       c.clearSelection();
@@ -1608,11 +1615,11 @@ class JoinCommand extends _SelectionCommand {
         c.entities,
         replace: {used.first: pl},
         remove: used.skip(1),
-        label: 'Join',
+        label: s.commandJoin,
       );
       c.select([pl]);
       if (used.length < selected) {
-        c.note('${used.length} objects joined into a polyline.');
+        c.note(s.noteJoined(used.length));
       }
     }
     finish();

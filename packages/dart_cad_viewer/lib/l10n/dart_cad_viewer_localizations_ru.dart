@@ -1,0 +1,661 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Russian (`ru`).
+class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsRu([String locale = 'ru']) : super(locale);
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
+  String get create => 'Создать';
+
+  @override
+  String get clear => 'Очистить';
+
+  @override
+  String get layersTitle => 'Слои';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => 'Новый слой';
+
+  @override
+  String get layersShowAll => 'Все';
+
+  @override
+  String get layersShowNone => 'Ни одного';
+
+  @override
+  String get layersFilterHint => 'Фильтр слоёв';
+
+  @override
+  String get noLayers => 'Нет слоёв';
+
+  @override
+  String get noLayersMatch => 'Нет подходящих слоёв';
+
+  @override
+  String get layerNameLabel => 'Имя';
+
+  @override
+  String get layerNameEmpty => 'Введите имя';
+
+  @override
+  String get layerNameTaken => 'Слой с таким именем уже есть';
+
+  @override
+  String get currentLayerTooltip => 'Текущий слой: сюда попадают новые объекты';
+
+  @override
+  String get lockedLayerTooltip => 'Блокирован: выбор невозможен';
+
+  @override
+  String get showOnlyThisLayer => 'Показать только этот слой';
+
+  @override
+  String get makeLayerCurrent => 'Сделать текущим';
+
+  @override
+  String get lockLayer => 'Блокировать';
+
+  @override
+  String get unlockLayer => 'Разблокировать';
+
+  @override
+  String get layerColor => 'Цвет';
+
+  @override
+  String get layerOptions => 'Параметры слоя';
+
+  @override
+  String get undoLayerColor => 'Цвет слоя';
+
+  @override
+  String get undoLockLayer => 'Блокировка слоя';
+
+  @override
+  String get undoUnlockLayer => 'Разблокировка слоя';
+
+  @override
+  String get colorByLayer => 'ПОСЛОЮ';
+
+  @override
+  String get colorByBlock => 'ПОБЛОКУ';
+
+  @override
+  String get colorRed => 'Красный';
+
+  @override
+  String get colorYellow => 'Жёлтый';
+
+  @override
+  String get colorGreen => 'Зелёный';
+
+  @override
+  String get colorCyan => 'Голубой';
+
+  @override
+  String get colorBlue => 'Синий';
+
+  @override
+  String get colorMagenta => 'Фиолетовый';
+
+  @override
+  String get colorWhite => 'Белый';
+
+  @override
+  String get colorGray => 'Серый';
+
+  @override
+  String get colorLightGray => 'Светло-серый';
+
+  @override
+  String get linetypeContinuous => 'Сплошная';
+
+  @override
+  String get lineweightDefault => 'По умолчанию';
+
+  @override
+  String get modelSpace => 'Модель';
+
+  @override
+  String get formatUnknown => 'Неизвестно';
+
+  @override
+  String get osnapEndpoint => 'Конточка';
+
+  @override
+  String get osnapMidpoint => 'Середина';
+
+  @override
+  String get osnapCenter => 'Центр';
+
+  @override
+  String get osnapQuadrant => 'Квадрант';
+
+  @override
+  String get osnapNode => 'Узел';
+
+  @override
+  String get osnapInsertion => 'Точка вставки';
+
+  @override
+  String get osnapIntersection => 'Пересечение';
+
+  @override
+  String get osnapPerpendicular => 'Нормаль';
+
+  @override
+  String get osnapNearest => 'Ближайшая';
+
+  @override
+  String polarReadout(String angle) {
+    return 'Полярный $angle°';
+  }
+
+  @override
+  String get entityLine => 'Отрезок';
+
+  @override
+  String get entityPoint => 'Точка';
+
+  @override
+  String get entityCircle => 'Круг';
+
+  @override
+  String get entityArc => 'Дуга';
+
+  @override
+  String get entityEllipse => 'Эллипс';
+
+  @override
+  String get entityPolyline => 'Полилиния';
+
+  @override
+  String get entity3dPolyline => '3D полилиния';
+
+  @override
+  String get entitySolid => 'Фигура';
+
+  @override
+  String get entity3dFace => '3D грань';
+
+  @override
+  String get entitySpline => 'Сплайн';
+
+  @override
+  String get entityText => 'Текст';
+
+  @override
+  String get entityMText => 'МТекст';
+
+  @override
+  String get entityDimension => 'Размер';
+
+  @override
+  String get entityBlockReference => 'Вхождение блока';
+
+  @override
+  String get entityViewport => 'Видовой экран';
+
+  @override
+  String get entityHatch => 'Штриховка';
+
+  @override
+  String get commandLine => 'Отрезок';
+
+  @override
+  String get commandPolyline => 'Полилиния';
+
+  @override
+  String get commandCircle => 'Круг';
+
+  @override
+  String get commandArc => 'Дуга';
+
+  @override
+  String get commandRectangle => 'Прямоугольник';
+
+  @override
+  String get commandText => 'Текст';
+
+  @override
+  String get commandPoint => 'Точка';
+
+  @override
+  String get commandDimension => 'Размер';
+
+  @override
+  String get commandHatch => 'Штриховка';
+
+  @override
+  String get commandMove => 'Перенести';
+
+  @override
+  String get commandCopy => 'Копировать';
+
+  @override
+  String get commandRotate => 'Повернуть';
+
+  @override
+  String get commandScale => 'Масштаб';
+
+  @override
+  String get commandMirror => 'Зеркало';
+
+  @override
+  String get commandOffset => 'Подобие';
+
+  @override
+  String get commandStretch => 'Растянуть';
+
+  @override
+  String get commandTrim => 'Обрезать';
+
+  @override
+  String get commandExtend => 'Удлинить';
+
+  @override
+  String get commandFillet => 'Сопряжение';
+
+  @override
+  String get commandArray => 'Массив';
+
+  @override
+  String get commandJoin => 'Соединить';
+
+  @override
+  String get commandExplode => 'Расчленить';
+
+  @override
+  String get commandMatchProperties => 'Копирование свойств';
+
+  @override
+  String get commandErase => 'Стереть';
+
+  @override
+  String get helpLine => 'Рисование отрезков';
+
+  @override
+  String get helpPline => 'Рисование полилинии';
+
+  @override
+  String get helpCircle => 'Круг по центру и радиусу';
+
+  @override
+  String get helpArc => 'Дуга по трём точкам';
+
+  @override
+  String get helpRectang => 'Прямоугольник по двум углам';
+
+  @override
+  String get helpText => 'Однострочный текст';
+
+  @override
+  String get helpPoint => 'Точка';
+
+  @override
+  String get helpDimlinear => 'Горизонтальный или вертикальный размер';
+
+  @override
+  String get helpDimaligned => 'Размер, параллельный двум точкам';
+
+  @override
+  String get helpHatch => 'Заливка замкнутых полилиний и кругов';
+
+  @override
+  String get helpStretch => 'Растянуть точки внутри секущей рамки';
+
+  @override
+  String get helpMatchprop => 'Копирование свойств одного объекта на другие';
+
+  @override
+  String get helpJoin => 'Соединить смежные отрезки, дуги и полилинии';
+
+  @override
+  String get helpMove => 'Перенос объектов';
+
+  @override
+  String get helpCopy => 'Копирование объектов';
+
+  @override
+  String get helpRotate => 'Поворот объектов';
+
+  @override
+  String get helpScale => 'Масштабирование объектов';
+
+  @override
+  String get helpMirror => 'Зеркальное отражение объектов';
+
+  @override
+  String get helpOffset => 'Подобие отрезков, кругов, дуг и полилиний';
+
+  @override
+  String get helpTrim => 'Обрезка объектов по пересечениям';
+
+  @override
+  String get helpExtend => 'Удлинение отрезков до ближайшей границы';
+
+  @override
+  String get helpFillet => 'Скруглить или срезать угол между двумя отрезками';
+
+  @override
+  String get helpExplode => 'Расчленение блоков и полилиний на части';
+
+  @override
+  String get helpArray => 'Копирование объектов по строкам и столбцам';
+
+  @override
+  String get helpArraypolar => 'Копирование объектов вокруг центра';
+
+  @override
+  String get helpErase => 'Удаление объектов';
+
+  @override
+  String get helpUndo => 'Отменить последнее изменение';
+
+  @override
+  String get helpRedo => 'Повторить';
+
+  @override
+  String get helpZoom => 'Показать до границ или рамкой';
+
+  @override
+  String get helpDist => 'Измерить расстояние';
+
+  @override
+  String get promptFirstPoint => 'Первая точка';
+
+  @override
+  String get promptNextPoint => 'Следующая точка';
+
+  @override
+  String get promptStartPoint => 'Начальная точка';
+
+  @override
+  String get promptCenterPoint => 'Центр круга';
+
+  @override
+  String get promptRadius =>
+      'Радиус круга (введите значение или укажите точку)';
+
+  @override
+  String get promptArcStart => 'Начальная точка дуги';
+
+  @override
+  String get promptArcSecond => 'Вторая точка дуги';
+
+  @override
+  String get promptArcEnd => 'Конечная точка дуги';
+
+  @override
+  String get promptFirstCorner => 'Первый угол';
+
+  @override
+  String get promptOtherCorner => 'Второй угол (или @ширина,высота)';
+
+  @override
+  String get promptPoint => 'Укажите точку';
+
+  @override
+  String get promptTextStart => 'Начальная точка текста';
+
+  @override
+  String promptTextHeight(String height) {
+    return 'Высота <$height>';
+  }
+
+  @override
+  String get promptTextRotation => 'Угол поворота текста <0>';
+
+  @override
+  String get promptEnterText => 'Введите текст';
+
+  @override
+  String get promptSelectObjects => 'Выберите объекты';
+
+  @override
+  String get promptBasePoint => 'Базовая точка';
+
+  @override
+  String get promptSecondPoint => 'Вторая точка';
+
+  @override
+  String get promptSecondPointOrEnter => 'Вторая точка (Enter — завершить)';
+
+  @override
+  String get promptRotationAngle => 'Угол поворота';
+
+  @override
+  String get promptScaleFactor => 'Масштаб';
+
+  @override
+  String get promptMirrorFirst => 'Первая точка оси отражения';
+
+  @override
+  String get promptMirrorSecond => 'Вторая точка оси отражения';
+
+  @override
+  String get promptEraseSource => 'Удалить исходные объекты? <Нет>';
+
+  @override
+  String get promptOffsetDistance => 'Расстояние смещения';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return 'Расстояние смещения <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect =>
+      'Выберите объект для смещения (Enter — завершить)';
+
+  @override
+  String get promptOffsetSide => 'Укажите точку, определяющую сторону смещения';
+
+  @override
+  String get promptTrimSelect =>
+      'Выберите обрезаемый объект (Enter — завершить)';
+
+  @override
+  String get promptExtendSelect =>
+      'Выберите удлиняемый объект (Enter — завершить)';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return 'Радиус сопряжения <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return 'Выберите первый отрезок (радиус $radius)';
+  }
+
+  @override
+  String get promptFilletSecond => 'Выберите второй отрезок';
+
+  @override
+  String get promptArrayRows => 'Число строк <1>';
+
+  @override
+  String get promptArrayColumns => 'Число столбцов <4>';
+
+  @override
+  String get promptArrayRowGap => 'Расстояние между строками';
+
+  @override
+  String get promptArrayColumnGap => 'Расстояние между столбцами';
+
+  @override
+  String get promptPolarCenter => 'Центр массива';
+
+  @override
+  String get promptPolarCount => 'Число элементов <6>';
+
+  @override
+  String get promptPolarAngle => 'Угол заполнения <360>';
+
+  @override
+  String get promptDimFirst => 'Начало первой выносной линии';
+
+  @override
+  String get promptDimSecond => 'Начало второй выносной линии';
+
+  @override
+  String get promptDimLocation => 'Положение размерной линии';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return 'Выберите замкнутые контуры, Enter — штриховать ($pattern)';
+  }
+
+  @override
+  String get promptStretchFirst => 'Первый угол секущей рамки';
+
+  @override
+  String get promptStretchOpposite => 'Противоположный угол';
+
+  @override
+  String get promptMatchSource => 'Выберите исходный объект';
+
+  @override
+  String get promptMatchDestination =>
+      'Выберите целевые объекты (Enter — завершить)';
+
+  @override
+  String get keywordClose => 'Замкнуть';
+
+  @override
+  String get keywordUndo => 'Отменить';
+
+  @override
+  String get keywordYes => 'Да';
+
+  @override
+  String get keywordNo => 'Нет';
+
+  @override
+  String get keywordRadius => 'Радиус';
+
+  @override
+  String get keywordSolid => 'Сплошная';
+
+  @override
+  String get keywordLines => 'Линии';
+
+  @override
+  String get keywordCross => 'Сетка';
+
+  @override
+  String get noteNoBoundary => 'В этом направлении нет границы.';
+
+  @override
+  String get noteNoCuttingEdge => 'Объект не пересекает режущую кромку.';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET работает с отрезками.';
+
+  @override
+  String get noteFilletFailed =>
+      'Отрезки параллельны или слишком коротки для этого радиуса.';
+
+  @override
+  String get noteNothingExplodes =>
+      'В наборе нет объектов, которые можно расчленить.';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не удалось расчленить $countString объекта.',
+      many: 'Не удалось расчленить $countString объектов.',
+      few: 'Не удалось расчленить $countString объекта.',
+      one: 'Не удалось расчленить $countString объект.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed =>
+      'Выберите замкнутые полилинии или круги для штриховки.';
+
+  @override
+  String get noteNothingJoins => 'В наборе нет объектов, соединённых концами.';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString объекта соединены в полилинию.',
+      many: '$countString объектов соединены в полилинию.',
+      few: '$countString объекта соединены в полилинию.',
+      one: '$countString объект соединён в полилинию.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return 'Команда: $name';
+  }
+
+  @override
+  String get historyCancel => '*Прервано*';
+
+  @override
+  String historyUndid(String label) {
+    return 'Отменено: $label';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return 'Неизвестная команда «$name».';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return 'Недопустимый ввод «$input».';
+  }
+
+  @override
+  String get undoEdit => 'Редактирование';
+
+  @override
+  String get undoAdd => 'Добавление';
+
+  @override
+  String get undoProperties => 'Свойства';
+
+  @override
+  String get undoGripEdit => 'Редактирование ручками';
+}

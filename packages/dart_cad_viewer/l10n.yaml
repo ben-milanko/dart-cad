@@ -1,0 +1,17 @@
+arb-dir: lib/l10n
+template-arb-file: dart_cad_viewer_en.arb
+output-localization-file: dart_cad_viewer_localizations.dart
+output-class: DartCadViewerLocalizations
+# Deferred loading is deliberately OFF. With it on, each locale is a lazily
+# loaded library, so switching language at runtime only swaps the strings once
+# that library finishes loading asynchronously - a visible lag (a network chunk
+# fetch on web), which reads as "the language picker did nothing". Synchronous
+# loading keeps a locale switch instant. See doc/i18n.md.
+use-deferred-loading: false
+# Flutter 3.50 deprecates flutter_localizations' GlobalMaterialLocalizations /
+# GlobalCupertinoLocalizations (moved to material_ui / cupertino_ui), but
+# gen-l10n still emits them in `localizationsDelegates`. The generated code is
+# the tool's to migrate, so silence the info rather than hand-edit the output.
+# Generated lookups are excluded from coverage; test/l10n_test.dart walks
+# every locale instead.
+header: "// coverage:ignore-file\n// ignore_for_file: deprecated_member_use"

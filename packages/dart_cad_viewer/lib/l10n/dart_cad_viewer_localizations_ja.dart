@@ -1,0 +1,647 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Japanese (`ja`).
+class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsJa([String locale = 'ja']) : super(locale);
+
+  @override
+  String get cancel => 'キャンセル';
+
+  @override
+  String get create => '作成';
+
+  @override
+  String get clear => 'クリア';
+
+  @override
+  String get layersTitle => '画層';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => '新規画層';
+
+  @override
+  String get layersShowAll => 'すべて';
+
+  @override
+  String get layersShowNone => 'なし';
+
+  @override
+  String get layersFilterHint => '画層をフィルタ';
+
+  @override
+  String get noLayers => '画層がありません';
+
+  @override
+  String get noLayersMatch => '一致する画層がありません';
+
+  @override
+  String get layerNameLabel => '名前';
+
+  @override
+  String get layerNameEmpty => '名前を入力してください';
+
+  @override
+  String get layerNameTaken => 'その名前の画層は既に存在します';
+
+  @override
+  String get currentLayerTooltip => '現在の画層: 新しいオブジェクトはここに作成されます';
+
+  @override
+  String get lockedLayerTooltip => 'ロック: 選択できません';
+
+  @override
+  String get showOnlyThisLayer => 'この画層のみ表示';
+
+  @override
+  String get makeLayerCurrent => '現在に設定';
+
+  @override
+  String get lockLayer => 'ロック';
+
+  @override
+  String get unlockLayer => 'ロック解除';
+
+  @override
+  String get layerColor => '色';
+
+  @override
+  String get layerOptions => '画層オプション';
+
+  @override
+  String get undoLayerColor => '画層の色';
+
+  @override
+  String get undoLockLayer => '画層をロック';
+
+  @override
+  String get undoUnlockLayer => '画層のロックを解除';
+
+  @override
+  String get colorByLayer => 'ByLayer';
+
+  @override
+  String get colorByBlock => 'ByBlock';
+
+  @override
+  String get colorRed => '赤';
+
+  @override
+  String get colorYellow => '黄';
+
+  @override
+  String get colorGreen => '緑';
+
+  @override
+  String get colorCyan => 'シアン';
+
+  @override
+  String get colorBlue => '青';
+
+  @override
+  String get colorMagenta => 'マゼンタ';
+
+  @override
+  String get colorWhite => '白';
+
+  @override
+  String get colorGray => 'グレー';
+
+  @override
+  String get colorLightGray => 'ライトグレー';
+
+  @override
+  String get linetypeContinuous => 'Continuous';
+
+  @override
+  String get lineweightDefault => '既定';
+
+  @override
+  String get modelSpace => 'モデル';
+
+  @override
+  String get formatUnknown => '不明';
+
+  @override
+  String get osnapEndpoint => '端点';
+
+  @override
+  String get osnapMidpoint => '中点';
+
+  @override
+  String get osnapCenter => '中心';
+
+  @override
+  String get osnapQuadrant => '四半円点';
+
+  @override
+  String get osnapNode => '点';
+
+  @override
+  String get osnapInsertion => '挿入基点';
+
+  @override
+  String get osnapIntersection => '交点';
+
+  @override
+  String get osnapPerpendicular => '垂線';
+
+  @override
+  String get osnapNearest => '近接点';
+
+  @override
+  String polarReadout(String angle) {
+    return '極 $angle°';
+  }
+
+  @override
+  String get entityLine => '線分';
+
+  @override
+  String get entityPoint => '点';
+
+  @override
+  String get entityCircle => '円';
+
+  @override
+  String get entityArc => '円弧';
+
+  @override
+  String get entityEllipse => '楕円';
+
+  @override
+  String get entityPolyline => 'ポリライン';
+
+  @override
+  String get entity3dPolyline => '3D ポリライン';
+
+  @override
+  String get entitySolid => '2D 塗り潰し';
+
+  @override
+  String get entity3dFace => '3D 面';
+
+  @override
+  String get entitySpline => 'スプライン';
+
+  @override
+  String get entityText => '文字';
+
+  @override
+  String get entityMText => 'マルチ テキスト';
+
+  @override
+  String get entityDimension => '寸法';
+
+  @override
+  String get entityBlockReference => 'ブロック参照';
+
+  @override
+  String get entityViewport => 'ビューポート';
+
+  @override
+  String get entityHatch => 'ハッチング';
+
+  @override
+  String get commandLine => '線分';
+
+  @override
+  String get commandPolyline => 'ポリライン';
+
+  @override
+  String get commandCircle => '円';
+
+  @override
+  String get commandArc => '円弧';
+
+  @override
+  String get commandRectangle => '長方形';
+
+  @override
+  String get commandText => '文字';
+
+  @override
+  String get commandPoint => '点';
+
+  @override
+  String get commandDimension => '寸法';
+
+  @override
+  String get commandHatch => 'ハッチング';
+
+  @override
+  String get commandMove => '移動';
+
+  @override
+  String get commandCopy => '複写';
+
+  @override
+  String get commandRotate => '回転';
+
+  @override
+  String get commandScale => '尺度変更';
+
+  @override
+  String get commandMirror => '鏡像';
+
+  @override
+  String get commandOffset => 'オフセット';
+
+  @override
+  String get commandStretch => 'ストレッチ';
+
+  @override
+  String get commandTrim => 'トリム';
+
+  @override
+  String get commandExtend => '延長';
+
+  @override
+  String get commandFillet => 'フィレット';
+
+  @override
+  String get commandArray => '配列複写';
+
+  @override
+  String get commandJoin => '結合';
+
+  @override
+  String get commandExplode => '分解';
+
+  @override
+  String get commandMatchProperties => 'プロパティコピー';
+
+  @override
+  String get commandErase => '削除';
+
+  @override
+  String get helpLine => '線分を作図';
+
+  @override
+  String get helpPline => 'ポリラインを作図';
+
+  @override
+  String get helpCircle => '中心と半径で円を作図';
+
+  @override
+  String get helpArc => '3 点を通る円弧';
+
+  @override
+  String get helpRectang => '2 つのコーナーで長方形を作図';
+
+  @override
+  String get helpText => '1 行文字';
+
+  @override
+  String get helpPoint => '点';
+
+  @override
+  String get helpDimlinear => '水平または垂直の寸法';
+
+  @override
+  String get helpDimaligned => '2 点に平行な寸法';
+
+  @override
+  String get helpHatch => '閉じたポリラインと円を塗り潰し';
+
+  @override
+  String get helpStretch => '交差窓内の点をストレッチ';
+
+  @override
+  String get helpMatchprop => 'あるオブジェクトのプロパティを他のオブジェクトにコピー';
+
+  @override
+  String get helpJoin => 'つながった線分、円弧、ポリラインを結合';
+
+  @override
+  String get helpMove => 'オブジェクトを移動';
+
+  @override
+  String get helpCopy => 'オブジェクトを複写';
+
+  @override
+  String get helpRotate => 'オブジェクトを回転';
+
+  @override
+  String get helpScale => 'オブジェクトの尺度を変更';
+
+  @override
+  String get helpMirror => 'オブジェクトを鏡像化';
+
+  @override
+  String get helpOffset => '線分、円、円弧、ポリラインをオフセット';
+
+  @override
+  String get helpTrim => '交点でオブジェクトをトリム';
+
+  @override
+  String get helpExtend => '最も近い境界まで線分を延長';
+
+  @override
+  String get helpFillet => '2 本の線分の角を丸めるか直角にする';
+
+  @override
+  String get helpExplode => 'ブロックやポリラインを構成要素に分解';
+
+  @override
+  String get helpArray => 'オブジェクトを行と列に配列複写';
+
+  @override
+  String get helpArraypolar => 'オブジェクトを中心の周りに配列複写';
+
+  @override
+  String get helpErase => 'オブジェクトを削除';
+
+  @override
+  String get helpUndo => '最後の変更を元に戻す';
+
+  @override
+  String get helpRedo => 'やり直し';
+
+  @override
+  String get helpZoom => 'オブジェクト範囲または窓でズーム';
+
+  @override
+  String get helpDist => '距離を計測';
+
+  @override
+  String get promptFirstPoint => '1 点目を指定';
+
+  @override
+  String get promptNextPoint => '次の点を指定';
+
+  @override
+  String get promptStartPoint => '始点を指定';
+
+  @override
+  String get promptCenterPoint => '中心点を指定';
+
+  @override
+  String get promptRadius => '半径を指定（値を入力するか点を指示）';
+
+  @override
+  String get promptArcStart => '円弧の始点を指定';
+
+  @override
+  String get promptArcSecond => '円弧の 2 点目を指定';
+
+  @override
+  String get promptArcEnd => '円弧の終点を指定';
+
+  @override
+  String get promptFirstCorner => '一方のコーナーを指定';
+
+  @override
+  String get promptOtherCorner => 'もう一方のコーナーを指定（または @幅,高さ）';
+
+  @override
+  String get promptPoint => '点を指定';
+
+  @override
+  String get promptTextStart => '文字列の始点を指定';
+
+  @override
+  String promptTextHeight(String height) {
+    return '高さを指定 <$height>';
+  }
+
+  @override
+  String get promptTextRotation => '文字列の角度を指定 <0>';
+
+  @override
+  String get promptEnterText => '文字を入力';
+
+  @override
+  String get promptSelectObjects => 'オブジェクトを選択';
+
+  @override
+  String get promptBasePoint => '基点を指定';
+
+  @override
+  String get promptSecondPoint => '2 点目を指定';
+
+  @override
+  String get promptSecondPointOrEnter => '2 点目を指定（Enter で終了）';
+
+  @override
+  String get promptRotationAngle => '回転角度を指定';
+
+  @override
+  String get promptScaleFactor => '尺度を指定';
+
+  @override
+  String get promptMirrorFirst => '対称軸の 1 点目を指定';
+
+  @override
+  String get promptMirrorSecond => '対称軸の 2 点目を指定';
+
+  @override
+  String get promptEraseSource => '元のオブジェクトを消去しますか? <いいえ>';
+
+  @override
+  String get promptOffsetDistance => 'オフセット距離を指定';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return 'オフセット距離を指定 <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect => 'オフセットするオブジェクトを選択（Enter で終了）';
+
+  @override
+  String get promptOffsetSide => 'オフセットする側の点を指定';
+
+  @override
+  String get promptTrimSelect => 'トリムするオブジェクトを選択（Enter で終了）';
+
+  @override
+  String get promptExtendSelect => '延長するオブジェクトを選択（Enter で終了）';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return 'フィレット半径を指定 <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return '1 本目の線分を選択（半径 $radius）';
+  }
+
+  @override
+  String get promptFilletSecond => '2 本目の線分を選択';
+
+  @override
+  String get promptArrayRows => '行の数を入力 <1>';
+
+  @override
+  String get promptArrayColumns => '列の数を入力 <4>';
+
+  @override
+  String get promptArrayRowGap => '行の間隔を指定';
+
+  @override
+  String get promptArrayColumnGap => '列の間隔を指定';
+
+  @override
+  String get promptPolarCenter => '配列複写の中心点を指定';
+
+  @override
+  String get promptPolarCount => '項目数を入力 <6>';
+
+  @override
+  String get promptPolarAngle => '全体の角度を指定 <360>';
+
+  @override
+  String get promptDimFirst => '1 本目の寸法補助線の起点を指定';
+
+  @override
+  String get promptDimSecond => '2 本目の寸法補助線の起点を指定';
+
+  @override
+  String get promptDimLocation => '寸法線の位置を指定';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return '閉じた境界を選択、Enter でハッチング（$pattern）';
+  }
+
+  @override
+  String get promptStretchFirst => '交差窓の一方のコーナーを指定';
+
+  @override
+  String get promptStretchOpposite => 'もう一方のコーナーを指定';
+
+  @override
+  String get promptMatchSource => 'コピー元オブジェクトを選択';
+
+  @override
+  String get promptMatchDestination => 'コピー先オブジェクトを選択（Enter で終了）';
+
+  @override
+  String get keywordClose => '閉じる';
+
+  @override
+  String get keywordUndo => '元に戻す';
+
+  @override
+  String get keywordYes => 'はい';
+
+  @override
+  String get keywordNo => 'いいえ';
+
+  @override
+  String get keywordRadius => '半径';
+
+  @override
+  String get keywordSolid => '塗り潰し';
+
+  @override
+  String get keywordLines => '線';
+
+  @override
+  String get keywordCross => 'クロス';
+
+  @override
+  String get noteNoBoundary => 'その方向に境界がありません。';
+
+  @override
+  String get noteNoCuttingEdge => 'オブジェクトが切り取りエッジと交差していません。';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET は線分にのみ使用できます。';
+
+  @override
+  String get noteFilletFailed => '線分が平行か、その半径には短すぎます。';
+
+  @override
+  String get noteNothingExplodes => '選択セットに分解できるオブジェクトがありません。';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個のオブジェクトを分解できませんでした。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed => 'ハッチングする閉じたポリラインまたは円を選択してください。';
+
+  @override
+  String get noteNothingJoins => '選択セットに端点同士でつながるオブジェクトがありません。';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個のオブジェクトを 1 つのポリラインに結合しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return 'コマンド: $name';
+  }
+
+  @override
+  String get historyCancel => '*キャンセル*';
+
+  @override
+  String historyUndid(String label) {
+    return '元に戻しました: $label';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return '不明なコマンド「$name」。';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return '無効な入力「$input」。';
+  }
+
+  @override
+  String get undoEdit => '編集';
+
+  @override
+  String get undoAdd => '追加';
+
+  @override
+  String get undoProperties => 'プロパティ';
+
+  @override
+  String get undoGripEdit => 'グリップ編集';
+}

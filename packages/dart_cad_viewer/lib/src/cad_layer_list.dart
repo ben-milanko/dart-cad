@@ -1,6 +1,7 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'cad_l10n.dart';
 import 'cad_view_controller.dart';
 
 /// Layers used by the current space: visibility checkboxes, a filter
@@ -27,6 +28,7 @@ class _CadLayerListState extends State<CadLayerList> {
   Widget build(BuildContext context) {
     final c = widget.controller;
     final theme = Theme.of(context);
+    final s = cadL10n(context);
     return ListenableBuilder(
       listenable: Listenable.merge([c, _filter]),
       builder: (context, _) {
@@ -42,19 +44,23 @@ class _CadLayerListState extends State<CadLayerList> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 0),
               child: Row(
                 children: [
                   Expanded(
+                    flex: 2,
                     child: Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(
-                            text: 'Layers ',
+                            text: '${s.layersTitle} ',
                             style: theme.textTheme.titleSmall,
                           ),
                           TextSpan(
-                            text: '${c.visibleLayerCount}/${all.length}',
+                            text: s.layersVisibleCount(
+                              c.visibleLayerCount,
+                              all.length,
+                            ),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -65,19 +71,30 @@ class _CadLayerListState extends State<CadLayerList> {
                   ),
                   if (c.editable)
                     IconButton(
-                      tooltip: 'New layer',
+                      tooltip: s.newLayer,
                       icon: const Icon(Icons.add, size: 20),
                       visualDensity: VisualDensity.compact,
                       onPressed: () => _newLayer(context, c),
                     ),
-                  TextButton(
-                    onPressed: () => c.setAllLayersVisible(true),
-                    child: const Text('All'),
-                  ),
-                  TextButton(
-                    onPressed: () => c.setAllLayersVisible(false),
-                    child: const Text('None'),
-                  ),
+                  // Long labels (some languages) shrink rather than
+                  // squeeze the heading.
+                  for (final (label, all) in [
+                    (s.layersShowAll, true),
+                    (s.layersShowNone, false),
+                  ])
+                    Flexible(
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: () => c.setAllLayersVisible(all),
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -88,12 +105,12 @@ class _CadLayerListState extends State<CadLayerList> {
                   controller: _filter,
                   decoration: InputDecoration(
                     isDense: true,
-                    hintText: 'Filter layers',
+                    hintText: s.layersFilterHint,
                     prefixIcon: const Icon(Icons.search, size: 18),
                     suffixIcon: q.isEmpty
                         ? null
                         : IconButton(
-                            tooltip: 'Clear',
+                            tooltip: s.clear,
                             icon: const Icon(Icons.close, size: 18),
                             onPressed: _filter.clear,
                           ),
@@ -105,7 +122,7 @@ class _CadLayerListState extends State<CadLayerList> {
               child: layers.isEmpty
                   ? Center(
                       child: Text(
-                        all.isEmpty ? 'No layers' : 'No layers match',
+                        all.isEmpty ? s.noLayers : s.noLayersMatch,
                         style: theme.textTheme.bodySmall,
                       ),
                     )
@@ -155,33 +172,42 @@ class _NewLayerDialogState extends State<_NewLayerDialog> {
     if (widget.controller.addLayer(_text.text)) {
       Navigator.pop(context);
     } else {
+      final s = cadL10n(context);
       setState(
         () => _error = _text.text.trim().isEmpty
-            ? 'Enter a name'
-            : 'A layer with that name exists',
+            ? s.layerNameEmpty
+            : s.layerNameTaken,
       );
     }
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('New layer'),
-    content: TextField(
-      controller: _text,
-      autofocus: true,
-      decoration: InputDecoration(labelText: 'Name', errorText: _error),
-      onSubmitted: (_) => _submit(),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+  Widget build(BuildContext context) {
+    final s = cadL10n(context);
+    return AlertDialog(
+      title: Text(s.newLayer),
+      content: TextField(
+        controller: _text,
+        autofocus: true,
+        decoration: InputDecoration(
+          labelText: s.layerNameLabel,
+          errorText: _error,
+        ),
+        onSubmitted: (_) => _submit(),
       ),
-      FilledButton(onPressed: _submit, child: const Text('Create')),
-    ],
-  );
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(s.cancel),
+        ),
+        FilledButton(onPressed: _submit, child: Text(s.create)),
+      ],
+    );
+  }
 }
 
+/// The next free `LayerN` name. Drawing data rather than UI, so it stays
+/// English (as AutoCAD names new layers in every language).
 String _nextName(CadViewController c) {
   for (var i = 1; ; i++) {
     final n = 'Layer$i';
@@ -190,17 +216,7 @@ String _nextName(CadViewController c) {
 }
 
 /// AutoCAD's first colours, for the layer colour menu.
-const _layerColors = <(int, String)>[
-  (1, 'Red'),
-  (2, 'Yellow'),
-  (3, 'Green'),
-  (4, 'Cyan'),
-  (5, 'Blue'),
-  (6, 'Magenta'),
-  (7, 'White'),
-  (8, 'Grey'),
-  (9, 'Light grey'),
-];
+const _layerColors = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 class _LayerRow extends StatefulWidget {
   const _LayerRow({required this.controller, required this.name});
@@ -224,6 +240,7 @@ class _LayerRowState extends State<_LayerRow> {
     final current =
         c.editable && c.currentLayer.toUpperCase() == name.toUpperCase();
     final locked = c.isLayerLocked(name);
+    final s = cadL10n(context);
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -269,7 +286,7 @@ class _LayerRowState extends State<_LayerRow> {
               ),
               if (current)
                 Tooltip(
-                  message: 'Current layer: new objects go here',
+                  message: s.currentLayerTooltip,
                   child: Icon(
                     Icons.check_circle,
                     size: 16,
@@ -278,9 +295,9 @@ class _LayerRowState extends State<_LayerRow> {
                 ),
               if (locked)
                 Padding(
-                  padding: const EdgeInsets.only(left: 4),
+                  padding: const EdgeInsetsDirectional.only(start: 4),
                   child: Tooltip(
-                    message: 'Locked: can\'t be selected',
+                    message: s.lockedLayerTooltip,
                     child: Icon(
                       Icons.lock_outline,
                       size: 16,
@@ -291,7 +308,7 @@ class _LayerRowState extends State<_LayerRow> {
               Opacity(
                 opacity: _hover ? 1 : 0,
                 child: IconButton(
-                  tooltip: 'Show only this layer',
+                  tooltip: s.showOnlyThisLayer,
                   icon: const Icon(Icons.center_focus_strong, size: 18),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => c.soloLayer(name),
@@ -306,7 +323,7 @@ class _LayerRowState extends State<_LayerRow> {
                         size: 18,
                       ),
                       onPressed: current ? null : () => c.currentLayer = name,
-                      child: const Text('Make current'),
+                      child: Text(s.makeLayerCurrent),
                     ),
                     MenuItemButton(
                       leadingIcon: Icon(
@@ -314,12 +331,12 @@ class _LayerRowState extends State<_LayerRow> {
                         size: 18,
                       ),
                       onPressed: () => c.setLayerLocked(name, !locked),
-                      child: Text(locked ? 'Unlock' : 'Lock'),
+                      child: Text(locked ? s.unlockLayer : s.lockLayer),
                     ),
                     SubmenuButton(
                       leadingIcon: const Icon(Icons.palette_outlined, size: 18),
                       menuChildren: [
-                        for (final (aci, label) in _layerColors)
+                        for (final aci in _layerColors)
                           MenuItemButton(
                             leadingIcon: Container(
                               width: 12,
@@ -335,10 +352,10 @@ class _LayerRowState extends State<_LayerRow> {
                             ),
                             onPressed: () =>
                                 c.setLayerColor(name, CadIndexColor(aci)),
-                            child: Text(label),
+                            child: Text(colorLabel(CadIndexColor(aci), s)!),
                           ),
                       ],
-                      child: const Text('Colour'),
+                      child: Text(s.layerColor),
                     ),
                     MenuItemButton(
                       leadingIcon: const Icon(
@@ -346,11 +363,11 @@ class _LayerRowState extends State<_LayerRow> {
                         size: 18,
                       ),
                       onPressed: () => c.soloLayer(name),
-                      child: const Text('Show only this layer'),
+                      child: Text(s.showOnlyThisLayer),
                     ),
                   ],
                   builder: (context, menu, _) => IconButton(
-                    tooltip: 'Layer options',
+                    tooltip: s.layerOptions,
                     icon: const Icon(Icons.more_vert, size: 18),
                     visualDensity: VisualDensity.compact,
                     onPressed: () => menu.isOpen ? menu.close() : menu.open(),

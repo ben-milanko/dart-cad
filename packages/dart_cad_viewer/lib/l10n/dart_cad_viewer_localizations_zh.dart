@@ -1,0 +1,1285 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get create => '创建';
+
+  @override
+  String get clear => '清除';
+
+  @override
+  String get layersTitle => '图层';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => '新建图层';
+
+  @override
+  String get layersShowAll => '全部';
+
+  @override
+  String get layersShowNone => '无';
+
+  @override
+  String get layersFilterHint => '过滤图层';
+
+  @override
+  String get noLayers => '没有图层';
+
+  @override
+  String get noLayersMatch => '没有匹配的图层';
+
+  @override
+  String get layerNameLabel => '名称';
+
+  @override
+  String get layerNameEmpty => '请输入名称';
+
+  @override
+  String get layerNameTaken => '已存在同名图层';
+
+  @override
+  String get currentLayerTooltip => '当前图层：新对象将放在此图层上';
+
+  @override
+  String get lockedLayerTooltip => '已锁定：无法选择';
+
+  @override
+  String get showOnlyThisLayer => '仅显示此图层';
+
+  @override
+  String get makeLayerCurrent => '置为当前';
+
+  @override
+  String get lockLayer => '锁定';
+
+  @override
+  String get unlockLayer => '解锁';
+
+  @override
+  String get layerColor => '颜色';
+
+  @override
+  String get layerOptions => '图层选项';
+
+  @override
+  String get undoLayerColor => '图层颜色';
+
+  @override
+  String get undoLockLayer => '锁定图层';
+
+  @override
+  String get undoUnlockLayer => '解锁图层';
+
+  @override
+  String get colorByLayer => 'ByLayer';
+
+  @override
+  String get colorByBlock => 'ByBlock';
+
+  @override
+  String get colorRed => '红';
+
+  @override
+  String get colorYellow => '黄';
+
+  @override
+  String get colorGreen => '绿';
+
+  @override
+  String get colorCyan => '青';
+
+  @override
+  String get colorBlue => '蓝';
+
+  @override
+  String get colorMagenta => '洋红';
+
+  @override
+  String get colorWhite => '白';
+
+  @override
+  String get colorGray => '灰';
+
+  @override
+  String get colorLightGray => '浅灰';
+
+  @override
+  String get linetypeContinuous => 'Continuous';
+
+  @override
+  String get lineweightDefault => '默认';
+
+  @override
+  String get modelSpace => '模型';
+
+  @override
+  String get formatUnknown => '未知';
+
+  @override
+  String get osnapEndpoint => '端点';
+
+  @override
+  String get osnapMidpoint => '中点';
+
+  @override
+  String get osnapCenter => '圆心';
+
+  @override
+  String get osnapQuadrant => '象限点';
+
+  @override
+  String get osnapNode => '节点';
+
+  @override
+  String get osnapInsertion => '插入点';
+
+  @override
+  String get osnapIntersection => '交点';
+
+  @override
+  String get osnapPerpendicular => '垂足';
+
+  @override
+  String get osnapNearest => '最近点';
+
+  @override
+  String polarReadout(String angle) {
+    return '极轴 $angle°';
+  }
+
+  @override
+  String get entityLine => '直线';
+
+  @override
+  String get entityPoint => '点';
+
+  @override
+  String get entityCircle => '圆';
+
+  @override
+  String get entityArc => '圆弧';
+
+  @override
+  String get entityEllipse => '椭圆';
+
+  @override
+  String get entityPolyline => '多段线';
+
+  @override
+  String get entity3dPolyline => '三维多段线';
+
+  @override
+  String get entitySolid => '二维填充';
+
+  @override
+  String get entity3dFace => '三维面';
+
+  @override
+  String get entitySpline => '样条曲线';
+
+  @override
+  String get entityText => '文字';
+
+  @override
+  String get entityMText => '多行文字';
+
+  @override
+  String get entityDimension => '标注';
+
+  @override
+  String get entityBlockReference => '块参照';
+
+  @override
+  String get entityViewport => '视口';
+
+  @override
+  String get entityHatch => '图案填充';
+
+  @override
+  String get commandLine => '直线';
+
+  @override
+  String get commandPolyline => '多段线';
+
+  @override
+  String get commandCircle => '圆';
+
+  @override
+  String get commandArc => '圆弧';
+
+  @override
+  String get commandRectangle => '矩形';
+
+  @override
+  String get commandText => '文字';
+
+  @override
+  String get commandPoint => '点';
+
+  @override
+  String get commandDimension => '标注';
+
+  @override
+  String get commandHatch => '图案填充';
+
+  @override
+  String get commandMove => '移动';
+
+  @override
+  String get commandCopy => '复制';
+
+  @override
+  String get commandRotate => '旋转';
+
+  @override
+  String get commandScale => '缩放';
+
+  @override
+  String get commandMirror => '镜像';
+
+  @override
+  String get commandOffset => '偏移';
+
+  @override
+  String get commandStretch => '拉伸';
+
+  @override
+  String get commandTrim => '修剪';
+
+  @override
+  String get commandExtend => '延伸';
+
+  @override
+  String get commandFillet => '圆角';
+
+  @override
+  String get commandArray => '阵列';
+
+  @override
+  String get commandJoin => '合并';
+
+  @override
+  String get commandExplode => '分解';
+
+  @override
+  String get commandMatchProperties => '特性匹配';
+
+  @override
+  String get commandErase => '删除';
+
+  @override
+  String get helpLine => '绘制直线段';
+
+  @override
+  String get helpPline => '绘制多段线';
+
+  @override
+  String get helpCircle => '按圆心和半径画圆';
+
+  @override
+  String get helpArc => '通过三点画圆弧';
+
+  @override
+  String get helpRectang => '按两个角点画矩形';
+
+  @override
+  String get helpText => '单行文字';
+
+  @override
+  String get helpPoint => '点';
+
+  @override
+  String get helpDimlinear => '水平或垂直标注';
+
+  @override
+  String get helpDimaligned => '与两点对齐的标注';
+
+  @override
+  String get helpHatch => '填充闭合多段线和圆';
+
+  @override
+  String get helpStretch => '拉伸窗交窗口内的点';
+
+  @override
+  String get helpMatchprop => '将一个对象的特性复制到其他对象';
+
+  @override
+  String get helpJoin => '合并首尾相连的直线、圆弧和多段线';
+
+  @override
+  String get helpMove => '移动对象';
+
+  @override
+  String get helpCopy => '复制对象';
+
+  @override
+  String get helpRotate => '旋转对象';
+
+  @override
+  String get helpScale => '缩放对象';
+
+  @override
+  String get helpMirror => '镜像对象';
+
+  @override
+  String get helpOffset => '偏移直线、圆、圆弧和多段线';
+
+  @override
+  String get helpTrim => '在交点处修剪对象';
+
+  @override
+  String get helpExtend => '将直线延伸到最近的边界';
+
+  @override
+  String get helpFillet => '将两条直线之间的角倒圆或修成直角';
+
+  @override
+  String get helpExplode => '将块和多段线分解为组成部分';
+
+  @override
+  String get helpArray => '按行和列复制对象';
+
+  @override
+  String get helpArraypolar => '围绕中心复制对象';
+
+  @override
+  String get helpErase => '删除对象';
+
+  @override
+  String get helpUndo => '放弃上一次更改';
+
+  @override
+  String get helpRedo => '重做';
+
+  @override
+  String get helpZoom => '范围缩放或窗口缩放';
+
+  @override
+  String get helpDist => '测量距离';
+
+  @override
+  String get promptFirstPoint => '指定第一个点';
+
+  @override
+  String get promptNextPoint => '指定下一点';
+
+  @override
+  String get promptStartPoint => '指定起点';
+
+  @override
+  String get promptCenterPoint => '指定圆心';
+
+  @override
+  String get promptRadius => '指定半径（输入值或拾取点）';
+
+  @override
+  String get promptArcStart => '指定圆弧的起点';
+
+  @override
+  String get promptArcSecond => '指定圆弧的第二个点';
+
+  @override
+  String get promptArcEnd => '指定圆弧的端点';
+
+  @override
+  String get promptFirstCorner => '指定第一个角点';
+
+  @override
+  String get promptOtherCorner => '指定另一个角点（或 @宽度,高度）';
+
+  @override
+  String get promptPoint => '指定点';
+
+  @override
+  String get promptTextStart => '指定文字的起点';
+
+  @override
+  String promptTextHeight(String height) {
+    return '指定高度 <$height>';
+  }
+
+  @override
+  String get promptTextRotation => '指定文字的旋转角度 <0>';
+
+  @override
+  String get promptEnterText => '输入文字';
+
+  @override
+  String get promptSelectObjects => '选择对象';
+
+  @override
+  String get promptBasePoint => '指定基点';
+
+  @override
+  String get promptSecondPoint => '指定第二个点';
+
+  @override
+  String get promptSecondPointOrEnter => '指定第二个点（按 Enter 结束）';
+
+  @override
+  String get promptRotationAngle => '指定旋转角度';
+
+  @override
+  String get promptScaleFactor => '指定比例因子';
+
+  @override
+  String get promptMirrorFirst => '指定镜像线的第一点';
+
+  @override
+  String get promptMirrorSecond => '指定镜像线的第二点';
+
+  @override
+  String get promptEraseSource => '要删除源对象吗？<否>';
+
+  @override
+  String get promptOffsetDistance => '指定偏移距离';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return '指定偏移距离 <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect => '选择要偏移的对象（按 Enter 结束）';
+
+  @override
+  String get promptOffsetSide => '指定要偏移的那一侧上的点';
+
+  @override
+  String get promptTrimSelect => '选择要修剪的对象（按 Enter 结束）';
+
+  @override
+  String get promptExtendSelect => '选择要延伸的对象（按 Enter 结束）';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return '指定圆角半径 <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return '选择第一条直线（半径 $radius）';
+  }
+
+  @override
+  String get promptFilletSecond => '选择第二条直线';
+
+  @override
+  String get promptArrayRows => '输入行数 <1>';
+
+  @override
+  String get promptArrayColumns => '输入列数 <4>';
+
+  @override
+  String get promptArrayRowGap => '指定行间距';
+
+  @override
+  String get promptArrayColumnGap => '指定列间距';
+
+  @override
+  String get promptPolarCenter => '指定阵列的中心点';
+
+  @override
+  String get promptPolarCount => '输入项目数 <6>';
+
+  @override
+  String get promptPolarAngle => '指定填充角度 <360>';
+
+  @override
+  String get promptDimFirst => '指定第一条尺寸界线原点';
+
+  @override
+  String get promptDimSecond => '指定第二条尺寸界线原点';
+
+  @override
+  String get promptDimLocation => '指定尺寸线位置';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return '选择闭合边界，按 Enter 填充（$pattern）';
+  }
+
+  @override
+  String get promptStretchFirst => '指定窗交窗口的第一个角点';
+
+  @override
+  String get promptStretchOpposite => '指定对角点';
+
+  @override
+  String get promptMatchSource => '选择源对象';
+
+  @override
+  String get promptMatchDestination => '选择目标对象（按 Enter 结束）';
+
+  @override
+  String get keywordClose => '闭合';
+
+  @override
+  String get keywordUndo => '放弃';
+
+  @override
+  String get keywordYes => '是';
+
+  @override
+  String get keywordNo => '否';
+
+  @override
+  String get keywordRadius => '半径';
+
+  @override
+  String get keywordSolid => '实体';
+
+  @override
+  String get keywordLines => '直线';
+
+  @override
+  String get keywordCross => '交叉';
+
+  @override
+  String get noteNoBoundary => '该方向上没有边界。';
+
+  @override
+  String get noteNoCuttingEdge => '对象未与剪切边相交。';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET 只适用于直线。';
+
+  @override
+  String get noteFilletFailed => '直线平行，或对该半径而言太短。';
+
+  @override
+  String get noteNothingExplodes => '选择集中没有可分解的对象。';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $countString 个对象无法分解。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed => '请选择要填充的闭合多段线或圆。';
+
+  @override
+  String get noteNothingJoins => '选择集中没有首尾相连的对象。';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已将 $countString 个对象合并为一条多段线。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return '命令: $name';
+  }
+
+  @override
+  String get historyCancel => '*取消*';
+
+  @override
+  String historyUndid(String label) {
+    return '已放弃 $label';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return '未知命令“$name”。';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return '无效输入“$input”。';
+  }
+
+  @override
+  String get undoEdit => '编辑';
+
+  @override
+  String get undoAdd => '添加';
+
+  @override
+  String get undoProperties => '特性';
+
+  @override
+  String get undoGripEdit => '夹点编辑';
+}
+
+/// The translations for Chinese, using the Han script (`zh_Hant`).
+class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
+  DartCadViewerLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get create => '建立';
+
+  @override
+  String get clear => '清除';
+
+  @override
+  String get layersTitle => '圖層';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => '新圖層';
+
+  @override
+  String get layersShowAll => '全部';
+
+  @override
+  String get layersShowNone => '無';
+
+  @override
+  String get layersFilterHint => '篩選圖層';
+
+  @override
+  String get noLayers => '沒有圖層';
+
+  @override
+  String get noLayersMatch => '沒有符合的圖層';
+
+  @override
+  String get layerNameLabel => '名稱';
+
+  @override
+  String get layerNameEmpty => '請輸入名稱';
+
+  @override
+  String get layerNameTaken => '已有同名的圖層';
+
+  @override
+  String get currentLayerTooltip => '目前圖層：新物件會放在此圖層';
+
+  @override
+  String get lockedLayerTooltip => '已鎖住：無法選取';
+
+  @override
+  String get showOnlyThisLayer => '僅顯示此圖層';
+
+  @override
+  String get makeLayerCurrent => '設為目前';
+
+  @override
+  String get lockLayer => '鎖住';
+
+  @override
+  String get unlockLayer => '解鎖';
+
+  @override
+  String get layerColor => '顏色';
+
+  @override
+  String get layerOptions => '圖層選項';
+
+  @override
+  String get undoLayerColor => '圖層顏色';
+
+  @override
+  String get undoLockLayer => '鎖住圖層';
+
+  @override
+  String get undoUnlockLayer => '解鎖圖層';
+
+  @override
+  String get colorByLayer => 'ByLayer';
+
+  @override
+  String get colorByBlock => 'ByBlock';
+
+  @override
+  String get colorRed => '紅';
+
+  @override
+  String get colorYellow => '黃';
+
+  @override
+  String get colorGreen => '綠';
+
+  @override
+  String get colorCyan => '青';
+
+  @override
+  String get colorBlue => '藍';
+
+  @override
+  String get colorMagenta => '洋紅';
+
+  @override
+  String get colorWhite => '白';
+
+  @override
+  String get colorGray => '灰';
+
+  @override
+  String get colorLightGray => '淺灰';
+
+  @override
+  String get linetypeContinuous => 'Continuous';
+
+  @override
+  String get lineweightDefault => '預設';
+
+  @override
+  String get modelSpace => '模型';
+
+  @override
+  String get formatUnknown => '未知';
+
+  @override
+  String get osnapEndpoint => '端點';
+
+  @override
+  String get osnapMidpoint => '中點';
+
+  @override
+  String get osnapCenter => '中心點';
+
+  @override
+  String get osnapQuadrant => '四分點';
+
+  @override
+  String get osnapNode => '節點';
+
+  @override
+  String get osnapInsertion => '插入點';
+
+  @override
+  String get osnapIntersection => '交點';
+
+  @override
+  String get osnapPerpendicular => '垂直點';
+
+  @override
+  String get osnapNearest => '最近點';
+
+  @override
+  String polarReadout(String angle) {
+    return '極座標 $angle°';
+  }
+
+  @override
+  String get entityLine => '線';
+
+  @override
+  String get entityPoint => '點';
+
+  @override
+  String get entityCircle => '圓';
+
+  @override
+  String get entityArc => '弧';
+
+  @override
+  String get entityEllipse => '橢圓';
+
+  @override
+  String get entityPolyline => '聚合線';
+
+  @override
+  String get entity3dPolyline => '3D 聚合線';
+
+  @override
+  String get entitySolid => '2D 實面';
+
+  @override
+  String get entity3dFace => '3D 面';
+
+  @override
+  String get entitySpline => '雲形線';
+
+  @override
+  String get entityText => '文字';
+
+  @override
+  String get entityMText => '多行文字';
+
+  @override
+  String get entityDimension => '標註';
+
+  @override
+  String get entityBlockReference => '圖塊參考';
+
+  @override
+  String get entityViewport => '視埠';
+
+  @override
+  String get entityHatch => '填充線';
+
+  @override
+  String get commandLine => '線';
+
+  @override
+  String get commandPolyline => '聚合線';
+
+  @override
+  String get commandCircle => '圓';
+
+  @override
+  String get commandArc => '弧';
+
+  @override
+  String get commandRectangle => '矩形';
+
+  @override
+  String get commandText => '文字';
+
+  @override
+  String get commandPoint => '點';
+
+  @override
+  String get commandDimension => '標註';
+
+  @override
+  String get commandHatch => '填充線';
+
+  @override
+  String get commandMove => '移動';
+
+  @override
+  String get commandCopy => '複製';
+
+  @override
+  String get commandRotate => '旋轉';
+
+  @override
+  String get commandScale => '比例';
+
+  @override
+  String get commandMirror => '鏡射';
+
+  @override
+  String get commandOffset => '偏移';
+
+  @override
+  String get commandStretch => '拉伸';
+
+  @override
+  String get commandTrim => '修剪';
+
+  @override
+  String get commandExtend => '延伸';
+
+  @override
+  String get commandFillet => '圓角';
+
+  @override
+  String get commandArray => '陣列';
+
+  @override
+  String get commandJoin => '接合';
+
+  @override
+  String get commandExplode => '分解';
+
+  @override
+  String get commandMatchProperties => '複製性質';
+
+  @override
+  String get commandErase => '刪除';
+
+  @override
+  String get helpLine => '繪製線段';
+
+  @override
+  String get helpPline => '繪製聚合線';
+
+  @override
+  String get helpCircle => '以中心點和半徑畫圓';
+
+  @override
+  String get helpArc => '通過三點的弧';
+
+  @override
+  String get helpRectang => '以兩個角點畫矩形';
+
+  @override
+  String get helpText => '單行文字';
+
+  @override
+  String get helpPoint => '點';
+
+  @override
+  String get helpDimlinear => '水平或垂直標註';
+
+  @override
+  String get helpDimaligned => '對齊兩點的標註';
+
+  @override
+  String get helpHatch => '填滿封閉的聚合線和圓';
+
+  @override
+  String get helpStretch => '拉伸框選窗內的點';
+
+  @override
+  String get helpMatchprop => '將一個物件的性質複製到其他物件';
+
+  @override
+  String get helpJoin => '接合相連的線、弧和聚合線';
+
+  @override
+  String get helpMove => '移動物件';
+
+  @override
+  String get helpCopy => '複製物件';
+
+  @override
+  String get helpRotate => '旋轉物件';
+
+  @override
+  String get helpScale => '調整物件比例';
+
+  @override
+  String get helpMirror => '鏡射物件';
+
+  @override
+  String get helpOffset => '偏移線、圓、弧和聚合線';
+
+  @override
+  String get helpTrim => '在交點處修剪物件';
+
+  @override
+  String get helpExtend => '將線延伸到最近的邊界';
+
+  @override
+  String get helpFillet => '將兩條線之間的角變為圓角或直角';
+
+  @override
+  String get helpExplode => '將圖塊和聚合線分解成組成部分';
+
+  @override
+  String get helpArray => '以列和欄複製物件';
+
+  @override
+  String get helpArraypolar => '繞中心複製物件';
+
+  @override
+  String get helpErase => '刪除物件';
+
+  @override
+  String get helpUndo => '復原上次變更';
+
+  @override
+  String get helpRedo => '重做';
+
+  @override
+  String get helpZoom => '實際範圍或視窗縮放';
+
+  @override
+  String get helpDist => '量測距離';
+
+  @override
+  String get promptFirstPoint => '指定第一點';
+
+  @override
+  String get promptNextPoint => '指定下一點';
+
+  @override
+  String get promptStartPoint => '指定起點';
+
+  @override
+  String get promptCenterPoint => '指定中心點';
+
+  @override
+  String get promptRadius => '指定半徑（輸入值或點選一點）';
+
+  @override
+  String get promptArcStart => '指定弧的起點';
+
+  @override
+  String get promptArcSecond => '指定弧的第二點';
+
+  @override
+  String get promptArcEnd => '指定弧的終點';
+
+  @override
+  String get promptFirstCorner => '指定第一角點';
+
+  @override
+  String get promptOtherCorner => '指定另一角點（或 @寬度,高度）';
+
+  @override
+  String get promptPoint => '指定點';
+
+  @override
+  String get promptTextStart => '指定文字的起點';
+
+  @override
+  String promptTextHeight(String height) {
+    return '指定高度 <$height>';
+  }
+
+  @override
+  String get promptTextRotation => '指定文字的旋轉角度 <0>';
+
+  @override
+  String get promptEnterText => '輸入文字';
+
+  @override
+  String get promptSelectObjects => '選取物件';
+
+  @override
+  String get promptBasePoint => '指定基準點';
+
+  @override
+  String get promptSecondPoint => '指定第二點';
+
+  @override
+  String get promptSecondPointOrEnter => '指定第二點（按 Enter 結束）';
+
+  @override
+  String get promptRotationAngle => '指定旋轉角度';
+
+  @override
+  String get promptScaleFactor => '指定比例係數';
+
+  @override
+  String get promptMirrorFirst => '指定鏡射線的第一點';
+
+  @override
+  String get promptMirrorSecond => '指定鏡射線的第二點';
+
+  @override
+  String get promptEraseSource => '是否刪除來源物件？<否>';
+
+  @override
+  String get promptOffsetDistance => '指定偏移距離';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return '指定偏移距離 <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect => '選取要偏移的物件（按 Enter 結束）';
+
+  @override
+  String get promptOffsetSide => '指定要偏移那一側上的點';
+
+  @override
+  String get promptTrimSelect => '選取要修剪的物件（按 Enter 結束）';
+
+  @override
+  String get promptExtendSelect => '選取要延伸的物件（按 Enter 結束）';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return '指定圓角半徑 <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return '選取第一條線（半徑 $radius）';
+  }
+
+  @override
+  String get promptFilletSecond => '選取第二條線';
+
+  @override
+  String get promptArrayRows => '輸入列數 <1>';
+
+  @override
+  String get promptArrayColumns => '輸入欄數 <4>';
+
+  @override
+  String get promptArrayRowGap => '指定列之間的距離';
+
+  @override
+  String get promptArrayColumnGap => '指定欄之間的距離';
+
+  @override
+  String get promptPolarCenter => '指定陣列的中心點';
+
+  @override
+  String get promptPolarCount => '輸入項目數 <6>';
+
+  @override
+  String get promptPolarAngle => '指定要填滿的角度 <360>';
+
+  @override
+  String get promptDimFirst => '指定第一條延伸線原點';
+
+  @override
+  String get promptDimSecond => '指定第二條延伸線原點';
+
+  @override
+  String get promptDimLocation => '指定標註線位置';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return '選取封閉邊界，按 Enter 填充（$pattern）';
+  }
+
+  @override
+  String get promptStretchFirst => '指定框選窗的第一角點';
+
+  @override
+  String get promptStretchOpposite => '指定對角點';
+
+  @override
+  String get promptMatchSource => '選取來源物件';
+
+  @override
+  String get promptMatchDestination => '選取目標物件（按 Enter 結束）';
+
+  @override
+  String get keywordClose => '關閉';
+
+  @override
+  String get keywordUndo => '退回';
+
+  @override
+  String get keywordYes => '是';
+
+  @override
+  String get keywordNo => '否';
+
+  @override
+  String get keywordRadius => '半徑';
+
+  @override
+  String get keywordSolid => '實體';
+
+  @override
+  String get keywordLines => '線';
+
+  @override
+  String get keywordCross => '交叉';
+
+  @override
+  String get noteNoBoundary => '該方向沒有邊界。';
+
+  @override
+  String get noteNoCuttingEdge => '物件未與切割邊相交。';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET 僅適用於線。';
+
+  @override
+  String get noteFilletFailed => '線是平行的，或對該半徑而言太短。';
+
+  @override
+  String get noteNothingExplodes => '選集中沒有可分解的物件。';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $countString 個物件無法分解。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed => '請選取要填充的封閉聚合線或圓。';
+
+  @override
+  String get noteNothingJoins => '選集中沒有首尾相連的物件。';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $countString 個物件接合為一條聚合線。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return '指令: $name';
+  }
+
+  @override
+  String get historyCancel => '*取消*';
+
+  @override
+  String historyUndid(String label) {
+    return '已復原 $label';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return '未知的指令「$name」。';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return '無效的輸入「$input」。';
+  }
+
+  @override
+  String get undoEdit => '編輯';
+
+  @override
+  String get undoAdd => '加入';
+
+  @override
+  String get undoProperties => '性質';
+
+  @override
+  String get undoGripEdit => '掣點編輯';
+}

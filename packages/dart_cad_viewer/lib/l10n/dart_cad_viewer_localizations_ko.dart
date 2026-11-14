@@ -1,0 +1,647 @@
+// coverage:ignore-file
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'dart_cad_viewer_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Korean (`ko`).
+class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
+  DartCadViewerLocalizationsKo([String locale = 'ko']) : super(locale);
+
+  @override
+  String get cancel => '취소';
+
+  @override
+  String get create => '만들기';
+
+  @override
+  String get clear => '지우기';
+
+  @override
+  String get layersTitle => '도면층';
+
+  @override
+  String layersVisibleCount(int visible, int total) {
+    final intl.NumberFormat visibleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String visibleString = visibleNumberFormat.format(visible);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$visibleString/$totalString';
+  }
+
+  @override
+  String get newLayer => '새 도면층';
+
+  @override
+  String get layersShowAll => '모두';
+
+  @override
+  String get layersShowNone => '없음';
+
+  @override
+  String get layersFilterHint => '도면층 필터';
+
+  @override
+  String get noLayers => '도면층 없음';
+
+  @override
+  String get noLayersMatch => '일치하는 도면층 없음';
+
+  @override
+  String get layerNameLabel => '이름';
+
+  @override
+  String get layerNameEmpty => '이름을 입력하십시오';
+
+  @override
+  String get layerNameTaken => '같은 이름의 도면층이 있습니다';
+
+  @override
+  String get currentLayerTooltip => '현재 도면층: 새 객체가 여기에 작성됩니다';
+
+  @override
+  String get lockedLayerTooltip => '잠김: 선택할 수 없음';
+
+  @override
+  String get showOnlyThisLayer => '이 도면층만 표시';
+
+  @override
+  String get makeLayerCurrent => '현재로 설정';
+
+  @override
+  String get lockLayer => '잠금';
+
+  @override
+  String get unlockLayer => '잠금 해제';
+
+  @override
+  String get layerColor => '색상';
+
+  @override
+  String get layerOptions => '도면층 옵션';
+
+  @override
+  String get undoLayerColor => '도면층 색상';
+
+  @override
+  String get undoLockLayer => '도면층 잠금';
+
+  @override
+  String get undoUnlockLayer => '도면층 잠금 해제';
+
+  @override
+  String get colorByLayer => 'ByLayer';
+
+  @override
+  String get colorByBlock => 'ByBlock';
+
+  @override
+  String get colorRed => '빨간색';
+
+  @override
+  String get colorYellow => '노란색';
+
+  @override
+  String get colorGreen => '초록색';
+
+  @override
+  String get colorCyan => '하늘색';
+
+  @override
+  String get colorBlue => '파란색';
+
+  @override
+  String get colorMagenta => '선홍색';
+
+  @override
+  String get colorWhite => '흰색';
+
+  @override
+  String get colorGray => '회색';
+
+  @override
+  String get colorLightGray => '밝은 회색';
+
+  @override
+  String get linetypeContinuous => 'Continuous';
+
+  @override
+  String get lineweightDefault => '기본값';
+
+  @override
+  String get modelSpace => '모형';
+
+  @override
+  String get formatUnknown => '알 수 없음';
+
+  @override
+  String get osnapEndpoint => '끝점';
+
+  @override
+  String get osnapMidpoint => '중간점';
+
+  @override
+  String get osnapCenter => '중심';
+
+  @override
+  String get osnapQuadrant => '사분점';
+
+  @override
+  String get osnapNode => '노드';
+
+  @override
+  String get osnapInsertion => '삽입';
+
+  @override
+  String get osnapIntersection => '교차점';
+
+  @override
+  String get osnapPerpendicular => '직교';
+
+  @override
+  String get osnapNearest => '근처점';
+
+  @override
+  String polarReadout(String angle) {
+    return '극좌표 $angle°';
+  }
+
+  @override
+  String get entityLine => '선';
+
+  @override
+  String get entityPoint => '점';
+
+  @override
+  String get entityCircle => '원';
+
+  @override
+  String get entityArc => '호';
+
+  @override
+  String get entityEllipse => '타원';
+
+  @override
+  String get entityPolyline => '폴리선';
+
+  @override
+  String get entity3dPolyline => '3D 폴리선';
+
+  @override
+  String get entitySolid => '솔리드';
+
+  @override
+  String get entity3dFace => '3D 면';
+
+  @override
+  String get entitySpline => '스플라인';
+
+  @override
+  String get entityText => '문자';
+
+  @override
+  String get entityMText => '여러 줄 문자';
+
+  @override
+  String get entityDimension => '치수';
+
+  @override
+  String get entityBlockReference => '블록 참조';
+
+  @override
+  String get entityViewport => '뷰포트';
+
+  @override
+  String get entityHatch => '해치';
+
+  @override
+  String get commandLine => '선';
+
+  @override
+  String get commandPolyline => '폴리선';
+
+  @override
+  String get commandCircle => '원';
+
+  @override
+  String get commandArc => '호';
+
+  @override
+  String get commandRectangle => '직사각형';
+
+  @override
+  String get commandText => '문자';
+
+  @override
+  String get commandPoint => '점';
+
+  @override
+  String get commandDimension => '치수';
+
+  @override
+  String get commandHatch => '해치';
+
+  @override
+  String get commandMove => '이동';
+
+  @override
+  String get commandCopy => '복사';
+
+  @override
+  String get commandRotate => '회전';
+
+  @override
+  String get commandScale => '축척';
+
+  @override
+  String get commandMirror => '대칭';
+
+  @override
+  String get commandOffset => '간격띄우기';
+
+  @override
+  String get commandStretch => '신축';
+
+  @override
+  String get commandTrim => '자르기';
+
+  @override
+  String get commandExtend => '연장';
+
+  @override
+  String get commandFillet => '모깎기';
+
+  @override
+  String get commandArray => '배열';
+
+  @override
+  String get commandJoin => '결합';
+
+  @override
+  String get commandExplode => '분해';
+
+  @override
+  String get commandMatchProperties => '특성 일치';
+
+  @override
+  String get commandErase => '지우기';
+
+  @override
+  String get helpLine => '선분 그리기';
+
+  @override
+  String get helpPline => '폴리선 그리기';
+
+  @override
+  String get helpCircle => '중심과 반지름으로 원 그리기';
+
+  @override
+  String get helpArc => '세 점을 지나는 호';
+
+  @override
+  String get helpRectang => '두 구석으로 직사각형 그리기';
+
+  @override
+  String get helpText => '단일 행 문자';
+
+  @override
+  String get helpPoint => '점';
+
+  @override
+  String get helpDimlinear => '수평 또는 수직 치수';
+
+  @override
+  String get helpDimaligned => '두 점에 정렬된 치수';
+
+  @override
+  String get helpHatch => '닫힌 폴리선과 원 채우기';
+
+  @override
+  String get helpStretch => '걸치기 윈도우 안의 점 신축';
+
+  @override
+  String get helpMatchprop => '한 객체의 특성을 다른 객체로 복사';
+
+  @override
+  String get helpJoin => '연결된 선, 호, 폴리선 결합';
+
+  @override
+  String get helpMove => '객체 이동';
+
+  @override
+  String get helpCopy => '객체 복사';
+
+  @override
+  String get helpRotate => '객체 회전';
+
+  @override
+  String get helpScale => '객체 축척';
+
+  @override
+  String get helpMirror => '객체 대칭';
+
+  @override
+  String get helpOffset => '선, 원, 호, 폴리선 간격띄우기';
+
+  @override
+  String get helpTrim => '교차점에서 객체 자르기';
+
+  @override
+  String get helpExtend => '가장 가까운 경계까지 선 연장';
+
+  @override
+  String get helpFillet => '두 선 사이의 모서리를 둥글게 또는 직각으로';
+
+  @override
+  String get helpExplode => '블록과 폴리선을 구성 요소로 분해';
+
+  @override
+  String get helpArray => '행과 열로 객체 복사';
+
+  @override
+  String get helpArraypolar => '중심 주위로 객체 복사';
+
+  @override
+  String get helpErase => '객체 지우기';
+
+  @override
+  String get helpUndo => '마지막 변경 명령 취소';
+
+  @override
+  String get helpRedo => '명령 복구';
+
+  @override
+  String get helpZoom => '범위 또는 윈도우 줌';
+
+  @override
+  String get helpDist => '거리 측정';
+
+  @override
+  String get promptFirstPoint => '첫 번째 점 지정';
+
+  @override
+  String get promptNextPoint => '다음 점 지정';
+
+  @override
+  String get promptStartPoint => '시작점 지정';
+
+  @override
+  String get promptCenterPoint => '중심점 지정';
+
+  @override
+  String get promptRadius => '반지름 지정 (값 입력 또는 점 선택)';
+
+  @override
+  String get promptArcStart => '호의 시작점 지정';
+
+  @override
+  String get promptArcSecond => '호의 두 번째 점 지정';
+
+  @override
+  String get promptArcEnd => '호의 끝점 지정';
+
+  @override
+  String get promptFirstCorner => '첫 번째 구석 지정';
+
+  @override
+  String get promptOtherCorner => '다른 구석 지정 (또는 @폭,높이)';
+
+  @override
+  String get promptPoint => '점 지정';
+
+  @override
+  String get promptTextStart => '문자의 시작점 지정';
+
+  @override
+  String promptTextHeight(String height) {
+    return '높이 지정 <$height>';
+  }
+
+  @override
+  String get promptTextRotation => '문자의 회전 각도 지정 <0>';
+
+  @override
+  String get promptEnterText => '문자 입력';
+
+  @override
+  String get promptSelectObjects => '객체 선택';
+
+  @override
+  String get promptBasePoint => '기준점 지정';
+
+  @override
+  String get promptSecondPoint => '두 번째 점 지정';
+
+  @override
+  String get promptSecondPointOrEnter => '두 번째 점 지정 (Enter로 종료)';
+
+  @override
+  String get promptRotationAngle => '회전 각도 지정';
+
+  @override
+  String get promptScaleFactor => '축척 비율 지정';
+
+  @override
+  String get promptMirrorFirst => '대칭선의 첫 번째 점 지정';
+
+  @override
+  String get promptMirrorSecond => '대칭선의 두 번째 점 지정';
+
+  @override
+  String get promptEraseSource => '원본 객체를 지우시겠습니까? <아니오>';
+
+  @override
+  String get promptOffsetDistance => '간격띄우기 거리 지정';
+
+  @override
+  String promptOffsetDistanceDefault(String distance) {
+    return '간격띄우기 거리 지정 <$distance>';
+  }
+
+  @override
+  String get promptOffsetSelect => '간격띄우기할 객체 선택 (Enter로 종료)';
+
+  @override
+  String get promptOffsetSide => '간격띄우기할 면의 점 지정';
+
+  @override
+  String get promptTrimSelect => '자를 객체 선택 (Enter로 종료)';
+
+  @override
+  String get promptExtendSelect => '연장할 객체 선택 (Enter로 종료)';
+
+  @override
+  String promptFilletRadius(String radius) {
+    return '모깎기 반지름 지정 <$radius>';
+  }
+
+  @override
+  String promptFilletFirst(String radius) {
+    return '첫 번째 선 선택 (반지름 $radius)';
+  }
+
+  @override
+  String get promptFilletSecond => '두 번째 선 선택';
+
+  @override
+  String get promptArrayRows => '행 수 입력 <1>';
+
+  @override
+  String get promptArrayColumns => '열 수 입력 <4>';
+
+  @override
+  String get promptArrayRowGap => '행 사이의 거리 지정';
+
+  @override
+  String get promptArrayColumnGap => '열 사이의 거리 지정';
+
+  @override
+  String get promptPolarCenter => '배열의 중심점 지정';
+
+  @override
+  String get promptPolarCount => '항목 수 입력 <6>';
+
+  @override
+  String get promptPolarAngle => '채울 각도 지정 <360>';
+
+  @override
+  String get promptDimFirst => '첫 번째 치수보조선 원점 지정';
+
+  @override
+  String get promptDimSecond => '두 번째 치수보조선 원점 지정';
+
+  @override
+  String get promptDimLocation => '치수선의 위치 지정';
+
+  @override
+  String promptHatchSelect(String pattern) {
+    return '닫힌 경계 선택, Enter로 해치 ($pattern)';
+  }
+
+  @override
+  String get promptStretchFirst => '걸치기 윈도우의 첫 번째 구석 지정';
+
+  @override
+  String get promptStretchOpposite => '반대 구석 지정';
+
+  @override
+  String get promptMatchSource => '원본 객체 선택';
+
+  @override
+  String get promptMatchDestination => '대상 객체 선택 (Enter로 종료)';
+
+  @override
+  String get keywordClose => '닫기';
+
+  @override
+  String get keywordUndo => '명령 취소';
+
+  @override
+  String get keywordYes => '예';
+
+  @override
+  String get keywordNo => '아니오';
+
+  @override
+  String get keywordRadius => '반지름';
+
+  @override
+  String get keywordSolid => '솔리드';
+
+  @override
+  String get keywordLines => '선';
+
+  @override
+  String get keywordCross => '교차';
+
+  @override
+  String get noteNoBoundary => '그 방향에 경계가 없습니다.';
+
+  @override
+  String get noteNoCuttingEdge => '객체가 절단 모서리와 교차하지 않습니다.';
+
+  @override
+  String get noteFilletLinesOnly => 'FILLET은 선에만 사용할 수 있습니다.';
+
+  @override
+  String get noteFilletFailed => '선이 평행하거나 해당 반지름에 비해 너무 짧습니다.';
+
+  @override
+  String get noteNothingExplodes => '선택 항목 중 분해할 수 있는 객체가 없습니다.';
+
+  @override
+  String noteNotExploded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '객체 $countString개를 분해할 수 없습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteHatchNeedsClosed => '해치할 닫힌 폴리선 또는 원을 선택하십시오.';
+
+  @override
+  String get noteNothingJoins => '선택 항목 중 끝점끼리 연결되는 객체가 없습니다.';
+
+  @override
+  String noteJoined(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '객체 $countString개를 폴리선으로 결합했습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyCommand(String name) {
+    return '명령: $name';
+  }
+
+  @override
+  String get historyCancel => '*취소*';
+
+  @override
+  String historyUndid(String label) {
+    return '명령 취소: $label';
+  }
+
+  @override
+  String historyUnknownCommand(String name) {
+    return '알 수 없는 명령 \"$name\".';
+  }
+
+  @override
+  String historyInvalidInput(String input) {
+    return '잘못된 입력 \"$input\".';
+  }
+
+  @override
+  String get undoEdit => '편집';
+
+  @override
+  String get undoAdd => '추가';
+
+  @override
+  String get undoProperties => '특성';
+
+  @override
+  String get undoGripEdit => '그립 편집';
+}
