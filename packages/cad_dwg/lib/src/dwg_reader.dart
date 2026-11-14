@@ -115,14 +115,20 @@ class DwgDrawingBuilder {
       final handle = order[i], type = orderTypes[i];
       if (!reader.isEntityType(type)) continue;
       final name = reader.typeName(type);
-      _guard(name, () {
+      // _guard inlined: a closure per entity costs more than the decode
+      // of a simple one.
+      try {
         final rec = decoder.decode(handle);
         if (rec != null) {
           records[handle] = rec;
         } else {
           _skipped[name] = (_skipped[name] ?? 0) + 1;
         }
-      }, handle);
+      } on DwgFormatException catch (e) {
+        _fail(name, '${e.message}${_at(handle)}');
+      } on RangeError catch (e) {
+        _fail(name, '$e${_at(handle)}');
+      }
     }
 
     // Group entities by the block that owns them, children under parents.
@@ -150,7 +156,7 @@ class DwgDrawingBuilder {
 
     for (final b in _blocks.values) {
       var recs = contents[b.handle] ?? const <DwgEntityRecord>[];
-      if (b.owned.isNotEmpty) {
+      if (b.owned.isNotEmpty && !_inOwnedOrder(recs, b.owned)) {
         final rank = {for (var i = 0; i < b.owned.length; i++) b.owned[i]: i};
         // Look each rank up once, not twice per comparison. Same
         // comparisons in the same order, so ties land as before.
@@ -217,22 +223,33 @@ class DwgDrawingBuilder {
     return drawing;
   }
 
+  /// Whether [recs] are exactly the [owned] handles in order, so sorting
+  /// them by their rank in [owned] would leave them as they are.
+  static bool _inOwnedOrder(List<DwgEntityRecord> recs, List<int> owned) {
+    if (recs.length != owned.length) return false;
+    for (var i = 0; i < recs.length; i++) {
+      if (recs[i].handle != owned[i]) return false;
+    }
+    return true;
+  }
+
   static String _fmtCounts(Map<String, int> m) =>
       (m.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
           .map((e) => '${e.key} x${e.value}')
           .join(', ');
 
   void _guard(String what, void Function() body, [int? handle]) {
-    String at() =>
-        handle == null ? '' : ' (handle 0x${handle.toRadixString(16)})';
     try {
       body();
     } on DwgFormatException catch (e) {
-      _fail(what, '${e.message}${at()}');
+      _fail(what, '${e.message}${_at(handle)}');
     } on RangeError catch (e) {
-      _fail(what, '$e${at()}');
+      _fail(what, '$e${_at(handle)}');
     }
   }
+
+  static String _at(int? handle) =>
+      handle == null ? '' : ' (handle 0x${handle.toRadixString(16)})';
 
   void _fail(String what, String message) {
     _failed[what] = (_failed[what] ?? 0) + 1;
