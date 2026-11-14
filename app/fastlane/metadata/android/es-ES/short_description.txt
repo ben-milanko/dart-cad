@@ -1,0 +1,1 @@
+Abre planos DWG, DXF y DGN sin conexión. Mide, revisa capas y haz cambios.

@@ -1,0 +1,26 @@
+{
+  "locale": "ru",
+  "_comment": "Localized marketing-screenshot captions, keyed like en.json (app/<basename>). Headline and subtitle set above the framed store shot; \\n breaks the subtitle. Guideline 2.3.10: no other-platform names in any caption.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "Открывайте DWG, DXF и DGN",
+      "subtitle": "CAD-чертежи на вашем устройстве.\nБез аккаунта. Без загрузок."
+    },
+    "app/02-command": {
+      "headline": "Привычные команды",
+      "subtitle": "Командная строка, привязки\nи предпросмотр на лету."
+    },
+    "app/03-layers": {
+      "headline": "Слои и листы",
+      "subtitle": "Включайте, скрывайте, изолируйте\nи блокируйте слои. Переходите к листам."
+    },
+    "app/04-edit": {
+      "headline": "Правка и сохранение в DXF",
+      "subtitle": "Ручки, свойства, обрезка, подобие,\nсопряжение и многое другое."
+    },
+    "app/05-measure": {
+      "headline": "Измеряйте что угодно",
+      "subtitle": "Расстояния и углы с привязкой\nк геометрии. Светлая или тёмная тема."
+    }
+  }
+}

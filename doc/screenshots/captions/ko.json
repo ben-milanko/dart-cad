@@ -1,0 +1,26 @@
+{
+  "locale": "ko",
+  "_comment": "Korean marketing-screenshot captions, keyed like en.json. \\n breaks the subtitle. Keep headlines short and follow App Store Guideline 2.3.10: no other-platform names (Android, Windows, Linux, web) in any caption, in any script.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "DWG, DXF, DGN 열기",
+      "subtitle": "기기에서 바로 보는 CAD 도면.\n계정 없이, 업로드 없이."
+    },
+    "app/02-command": {
+      "headline": "익숙한 명령으로 그리기",
+      "subtitle": "명령행, 객체 스냅,\n실시간 미리보기."
+    },
+    "app/03-layers": {
+      "headline": "도면층과 배치",
+      "subtitle": "도면층 켜기/끄기, 단독 표시, 잠금.\n시트 배치로 전환."
+    },
+    "app/04-edit": {
+      "headline": "편집하고 DXF로 저장",
+      "subtitle": "그립, 특성, 자르기, 간격띄우기,\n모깎기 등."
+    },
+    "app/05-measure": {
+      "headline": "무엇이든 측정",
+      "subtitle": "형상에 스냅한 거리와 각도.\n라이트 또는 다크 테마."
+    }
+  }
+}

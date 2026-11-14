@@ -1,0 +1,3 @@
+DartCAD 0.1.0
+
+A primeira versão. Abra desenhos DWG, DXF e DGN, navegue por layouts e layers e meça com snap ao objeto. Desenhe e modifique com os comandos CAD de sempre e salve suas edições em DXF. Tudo fica no seu aparelho.

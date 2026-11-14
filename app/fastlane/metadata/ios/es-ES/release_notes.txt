@@ -1,0 +1,21 @@
+DartCAD 0.1.0
+
+La primera versión de DartCAD.
+
+ABRIR Y VER
+• Abre dibujos DWG (R13 a 2018), DXF y DGN (V7 y V8).
+• Cambia entre el espacio modelo y las presentaciones, con sus ventanas gráficas.
+• Muestra, oculta, aísla y bloquea capas, y busca en la lista de capas.
+• Mide distancias y ángulos con referencia a objetos.
+
+DIBUJAR Y MODIFICAR
+• Escribe comandos y alias en la línea de comandos, o elígelos en la paleta de herramientas.
+• Dibuja líneas, polilíneas, círculos, arcos, rectángulos, texto, sombreados y cotas.
+• Desplazar, copiar, girar, escala, simetría, desfase, recortar, alargar, empalme y matriz.
+• Cambia capa, color, tipo de línea y grosor de línea en el panel de propiedades.
+• Deshaz y rehaz cualquier cambio.
+
+GUARDAR
+• Guarda tus cambios en un archivo DXF. Los dibujos DWG y DGN se guardan como copia DXF.
+
+Todo funciona en tu dispositivo. Sin cuenta y sin subir nada.

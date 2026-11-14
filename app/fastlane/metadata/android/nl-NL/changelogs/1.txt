@@ -1,0 +1,3 @@
+DartCAD 0.1.0
+
+De eerste versie. Open DWG-, DXF- en DGN-tekeningen, blader door layouts en layers en meet met objectsnaps. Teken en wijzig met bekende CAD-commando's en sla je wijzigingen op als DXF. Alles blijft op je apparaat.

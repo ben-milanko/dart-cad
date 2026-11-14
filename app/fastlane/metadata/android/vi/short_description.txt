@@ -1,0 +1,1 @@
+Mở bản vẽ DWG, DXF và DGN ngoại tuyến. Đo đạc, xem layer và chỉnh sửa.

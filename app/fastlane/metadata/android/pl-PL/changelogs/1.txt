@@ -1,0 +1,3 @@
+DartCAD 0.1.0
+
+Pierwsza wersja. Otwieraj rysunki DWG, DXF i DGN, przeglądaj arkusze i warstwy, mierz z lokalizacją względem obiektów. Rysuj i modyfikuj znanymi poleceniami CAD i zapisuj zmiany jako DXF. Wszystko zostaje na Twoim urządzeniu.

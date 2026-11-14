@@ -1,0 +1,30 @@
+DartCAD mở bản vẽ CAD trên điện thoại, máy tính bảng hoặc máy tính, đồng thời cho phép bạn chỉnh sửa mà không tải lên bất cứ thứ gì.
+
+Mở tệp DWG, DXF hoặc DGN để kiểm tra kích thước, bật tắt layer, xem qua các layout bản vẽ, hoặc sửa nhanh bằng những lệnh bạn đã quen. Các thay đổi được lưu thành tệp DXF.
+
+Không có gì bị tải lên. Không tài khoản, không đồng bộ, không quảng cáo.
+
+Xem bản vẽ:
+
+• DWG (R13 đến 2018), DXF (R12 đến 2018) và DGN (V7 và V8)
+• Không gian mô hình và layout không gian giấy cùng các khung nhìn
+• Mặt cắt (hatch), kiểu đường nét đứt và tùy chỉnh, độ dày nét
+• Kéo, chụm để thu phóng, phóng to toàn bộ hoặc theo cửa sổ
+• Đo khoảng cách và góc, bắt điểm vào hình học
+• Danh sách layer có tìm kiếm, hiện và ẩn, cô lập và khóa
+• Thông tin bản vẽ, gồm cả những phần không đọc được
+
+Chỉnh sửa:
+
+• Dòng lệnh với các lệnh tắt quen thuộc: L, PL, C, A, REC, T, H, M, CO, RO, SC, MI, O, TR, EX, F, AR và nhiều lệnh khác
+• Vẽ đường thẳng, đa tuyến, đường tròn, cung tròn, hình chữ nhật, văn bản, điểm, mặt cắt và kích thước thẳng
+• Di chuyển, sao chép, xoay, thu phóng tỉ lệ, đối xứng, offset, cắt (trim), kéo dài (extend), bo góc (fillet), kéo giãn (stretch), nối (join), phá khối (explode) và mảng (array)
+• Bắt điểm đối tượng, ortho, polar tracking và bắt điểm lưới
+• Nhập tọa độ: tuyệt đối, tương đối (@dx,dy) hoặc cực (@distance<angle)
+• Chọn theo cửa sổ và cắt qua, grip và sao chép thuộc tính (Match Properties)
+• Bảng thuộc tính cho layer, màu, kiểu đường, độ dày nét, hình học và văn bản
+• Hoàn tác và làm lại, sao chép và dán
+
+Bản vẽ DWG và DGN được mở để chỉnh sửa và lưu thành bản sao DXF (định dạng R2000) mà các phần mềm CAD khác đều mở được. DartCAD không ghi tệp DWG hay DGN.
+
+Chạy trên Android, iPhone, iPad và Mac, cùng với Windows, Linux và trình duyệt web. Mở bản vẽ từ trình quản lý tệp, hoặc kéo thả trên máy tính. Thiết kế cho cảm ứng trên điện thoại và máy tính bảng, bàn phím và chuột trên máy tính. Giao diện sáng và tối.

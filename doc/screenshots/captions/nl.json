@@ -1,0 +1,26 @@
+{
+  "locale": "nl",
+  "_comment": "Localized marketing-screenshot captions. Keyed app/<basename>, matching the raw capture PNG names under doc/screenshots/app/<platform>/. Each entry is the headline and subtitle that tool/compose_marketing.dart sets above the framed store shot; \\n breaks the subtitle. Keep headlines short (they set large) and follow App Store Guideline 2.3.10: no other-platform names (Android, Windows, Linux, web) in any caption, in any language.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "Open DWG, DXF en DGN",
+      "subtitle": "CAD-tekeningen op je apparaat.\nGeen account. Geen uploads."
+    },
+    "app/02-command": {
+      "headline": "Bekende commando's",
+      "subtitle": "Commandoregel, objectsnaps\nen live voorbeelden."
+    },
+    "app/03-layers": {
+      "headline": "Layers en layouts",
+      "subtitle": "Layers tonen, verbergen, isoleren, vergrendelen.\nNaar de layouts wisselen."
+    },
+    "app/04-edit": {
+      "headline": "Bewerk, sla op als DXF",
+      "subtitle": "Grips, eigenschappen, trim, offset,\nfillet en meer."
+    },
+    "app/05-measure": {
+      "headline": "Meet alles",
+      "subtitle": "Afstanden en hoeken, gesnapt\nop de geometrie. Licht of donker."
+    }
+  }
+}

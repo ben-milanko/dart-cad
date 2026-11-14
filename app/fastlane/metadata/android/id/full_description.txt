@@ -1,0 +1,30 @@
+DartCAD membuka gambar CAD di ponsel, tablet, atau komputer Anda, serta memungkinkan Anda mengeditnya tanpa mengunggah apa pun.
+
+Buka file DWG, DXF, atau DGN untuk mengecek dimensi, menyalakan dan mematikan layer, melihat layout lembar gambar, atau membuat perubahan cepat dengan perintah yang sudah Anda kenal. Hasil edit disimpan sebagai file DXF.
+
+Tidak ada yang diunggah. Tanpa akun, tanpa sinkronisasi, dan tanpa iklan.
+
+Melihat:
+
+• DWG (R13 hingga 2018), DXF (R12 hingga 2018), dan DGN (V7 dan V8)
+• Model space dan layout paper space beserta viewport-nya
+• Arsiran, jenis garis putus-putus dan kustom, serta ketebalan garis
+• Geser, cubit untuk zoom, zoom extents atau zoom window
+• Ukur jarak dan sudut dengan snap ke geometri
+• Daftar layer dengan pencarian, tampilkan dan sembunyikan, solo, dan kunci
+• Info gambar, termasuk bagian yang tidak bisa dibaca
+
+Mengedit:
+
+• Baris perintah dengan alias yang biasa dipakai: L, PL, C, A, REC, T, H, M, CO, RO, SC, MI, O, TR, EX, F, AR, dan lainnya
+• Gambar garis, polyline, lingkaran, busur, persegi panjang, teks, titik, arsiran, dan dimensi linear
+• Pindahkan, salin, putar, skala, cerminkan, offset, trim, extend, fillet, stretch, join, explode, dan array
+• Object snap, ortho, polar tracking, dan grid snap
+• Ketik koordinat: absolut, relatif (@dx,dy), atau polar (@distance<angle)
+• Seleksi window dan crossing, grip, dan Match Properties
+• Panel properti untuk layer, warna, jenis garis, ketebalan garis, geometri, dan teks
+• Undo dan redo, salin dan tempel
+
+Gambar DWG dan DGN dapat dibuka untuk diedit dan disimpan sebagai salinan DXF (format R2000) yang bisa dibuka program CAD lain. DartCAD tidak menulis file DWG atau DGN.
+
+Berjalan di Android, iPhone, iPad, dan Mac, juga di Windows, Linux, dan web. Membuka gambar dari pengelola file, atau dengan seret dan lepas di desktop. Dirancang untuk sentuhan di ponsel dan tablet serta keyboard dan mouse di desktop. Tema terang dan gelap.

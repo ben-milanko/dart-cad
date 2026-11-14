@@ -1,0 +1,1 @@
+CAD-Viewer und -Editor, der komplett auf Ihrem Gerät läuft. DWG, DXF und DGN öffnen, messen, mit vertrauten Befehlen ändern und als DXF speichern. Ohne Konto und Upload.

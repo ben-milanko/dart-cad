@@ -1,0 +1,1 @@
+cad,projeto,planta baixa,desenho,layers,camadas,layout,engenharia,arquiteto,topografia,cotas,2d

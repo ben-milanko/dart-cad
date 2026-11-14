@@ -1,0 +1,26 @@
+{
+  "locale": "tr",
+  "_comment": "Localized marketing-screenshot captions, keyed like en.json (app/<basename>). Headline and subtitle set above the framed store shot; \\n breaks the subtitle. Guideline 2.3.10: no other-platform names in any caption.",
+  "captions": {
+    "app/01-drawing": {
+      "headline": "DWG, DXF ve DGN açın",
+      "subtitle": "CAD çizimleri cihazınızda.\nHesap yok. Yükleme yok."
+    },
+    "app/02-command": {
+      "headline": "Tanıdık komutlarla çizin",
+      "subtitle": "Komut satırı, nesne kenetleme\nve canlı önizleme."
+    },
+    "app/03-layers": {
+      "headline": "Katmanlar ve düzenler",
+      "subtitle": "Katmanları gösterin, gizleyin,\nkilitleyin. Paftalara geçin."
+    },
+    "app/04-edit": {
+      "headline": "Düzenleyin, DXF kaydedin",
+      "subtitle": "Tutamaçlar, özellikler, buda, ötele,\nkavis ve daha fazlası."
+    },
+    "app/05-measure": {
+      "headline": "Her şeyi ölçün",
+      "subtitle": "Geometriye kenetlenen mesafe\nve açılar. Açık veya koyu tema."
+    }
+  }
+}

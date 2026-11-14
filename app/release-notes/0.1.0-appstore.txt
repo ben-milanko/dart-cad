@@ -1,0 +1,21 @@
+DartCAD 0.1.0
+
+The first release of DartCAD.
+
+OPEN AND VIEW
+• Open DWG (R13 to 2018), DXF and DGN (V7 and V8) drawings.
+• Switch between model space and the sheet layouts, with their viewports.
+• Show, hide, solo and lock layers, and search the layer list.
+• Measure distances and angles with object snaps.
+
+DRAW AND MODIFY
+• Type commands and aliases on the command line, or pick them from the tool palette.
+• Draw lines, polylines, circles, arcs, rectangles, text, hatches and dimensions.
+• Move, copy, rotate, scale, mirror, offset, trim, extend, fillet and array.
+• Edit layer, color, linetype and lineweight in the properties panel.
+• Undo and redo every change.
+
+SAVE
+• Save your edits as a DXF file. DWG and DGN drawings save as a DXF copy.
+
+Everything runs on your device. There's no account and nothing is uploaded.

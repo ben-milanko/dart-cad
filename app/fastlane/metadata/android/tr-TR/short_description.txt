@@ -1,0 +1,1 @@
+DWG, DXF ve DGN çizimleri çevrimdışı açın. Ölçün, katmanlara bakın, düzenleyin.
