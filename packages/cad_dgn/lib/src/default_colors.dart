@@ -276,7 +276,10 @@ CadColor dgnColor(List<int> table, int index) {
 /// MicroStation's standard line styles 1-7 as dash patterns in plotted
 /// millimetres (positive dash, negative gap, zero dot). MicroStation draws
 /// them at a fixed screen/plot size; these lengths approximate a plot.
+/// Style 0 is solid: 'Continuous', listed so that name resolves (a
+/// display-list builder falls back to a slow scan for unknown names).
 final dgnStandardLinetypes = <String, CadLinetype>{
+  'Continuous': const CadLinetype('Continuous'),
   for (final (i, pattern) in const [
     [0.0, -0.8],
     [2.5, -1.2],
