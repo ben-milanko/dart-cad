@@ -80,12 +80,15 @@ class DwgDrawingBuilder {
       _diag.add(CadDiagnostic(CadDiagnosticLevel.warning, w));
     }
     final byType = <int, List<int>>{};
+    // Handles in file order with their types (peeked once).
     final order = <int>[];
+    final orderTypes = <int>[];
     for (final handle in file.objectMap.keys) {
       final type = reader.peekType(handle);
       if (type == null) continue;
       (byType[type] ??= []).add(handle);
       order.add(handle);
+      orderTypes.add(type);
     }
 
     final drawing = CadDrawing(
@@ -108,8 +111,8 @@ class DwgDrawingBuilder {
 
     final decoder = DwgEntityDecoder(this);
     final records = <int, DwgEntityRecord>{};
-    for (final handle in order) {
-      final type = reader.peekType(handle)!;
+    for (var i = 0; i < order.length; i++) {
+      final handle = order[i], type = orderTypes[i];
       if (!reader.isEntityType(type)) continue;
       final name = reader.typeName(type);
       _guard(name, () {
@@ -149,12 +152,11 @@ class DwgDrawingBuilder {
       var recs = contents[b.handle] ?? const <DwgEntityRecord>[];
       if (b.owned.isNotEmpty) {
         final rank = {for (var i = 0; i < b.owned.length; i++) b.owned[i]: i};
-        recs = [...recs]
-          ..sort(
-            (x, y) => (rank[x.handle] ?? 1 << 30).compareTo(
-              rank[y.handle] ?? 1 << 30,
-            ),
-          );
+        // Look each rank up once, not twice per comparison. Same
+        // comparisons in the same order, so ties land as before.
+        final keyed = [for (final r in recs) (rank[r.handle] ?? 1 << 30, r)]
+          ..sort((x, y) => x.$1.compareTo(y.$1));
+        recs = [for (final k in keyed) k.$2];
       }
       final entities = <CadEntity>[];
       for (final rec in recs) {
@@ -221,13 +223,14 @@ class DwgDrawingBuilder {
           .join(', ');
 
   void _guard(String what, void Function() body, [int? handle]) {
-    final at = handle == null ? '' : ' (handle 0x${handle.toRadixString(16)})';
+    String at() =>
+        handle == null ? '' : ' (handle 0x${handle.toRadixString(16)})';
     try {
       body();
     } on DwgFormatException catch (e) {
-      _fail(what, '${e.message}$at');
+      _fail(what, '${e.message}${at()}');
     } on RangeError catch (e) {
-      _fail(what, '$e$at');
+      _fail(what, '$e${at()}');
     }
   }
 
