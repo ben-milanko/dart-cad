@@ -91,7 +91,14 @@ class BitReader {
   }
 
   /// BB
-  int readBB() => readBits(2);
+  int readBB() {
+    final shift = _pos & 7;
+    if (shift > 6) return readBits(2);
+    _need(2);
+    final v = (bytes[_pos >> 3] >> (6 - shift)) & 3;
+    _pos += 2;
+    return v;
+  }
 
   /// 3B
   int read3B() {
@@ -141,16 +148,26 @@ class BitReader {
   }
 
   /// Scratch for assembling doubles.
-  static final _f64 = ByteData(8);
+  static final _f64Bytes = Uint8List(8);
+  static final _f64 = ByteData.sublistView(_f64Bytes);
 
   /// RD
   double readRD() {
     _need(64);
-    final b = _f64;
-    for (var i = 0; i < 8; i++) {
-      b.setUint8(i, readRC());
+    final out = _f64Bytes;
+    final shift = _pos & 7;
+    final at = _pos >> 3;
+    _pos += 64;
+    if (shift == 0) {
+      for (var k = 0; k < 8; k++) {
+        out[k] = bytes[at + k];
+      }
+    } else {
+      for (var k = 0; k < 8; k++) {
+        out[k] = (bytes[at + k] << shift) | (bytes[at + k + 1] >> (8 - shift));
+      }
     }
-    return b.getFloat64(0, Endian.little);
+    return _f64.getFloat64(0, Endian.little);
   }
 
   /// BS
