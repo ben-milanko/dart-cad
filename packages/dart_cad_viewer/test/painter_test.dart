@@ -1,0 +1,212 @@
+// CadPictureRecorder over every primitive kind and text option.
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:cad_graphics/cad_graphics.dart';
+import 'package:dart_cad_viewer/src/cad_painter.dart';
+import 'package:flutter/painting.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Float64List _xy(List<double> v) => Float64List.fromList(v);
+
+CadTextRun _text(
+  String s, {
+  double x = 0,
+  double y = 0,
+  double height = 5,
+  CadTextAnchorX ax = CadTextAnchorX.left,
+  CadTextAnchorY ay = CadTextAnchorY.baseline,
+  double oblique = 0,
+  double fitWidth = 0,
+  double wrapWidth = 0,
+  double widthFactor = 1,
+  int color = foregroundColor,
+  String layer = 'T',
+}) => CadTextRun(
+  layer,
+  color,
+  text: s,
+  x: x,
+  y: y,
+  height: height,
+  anchorX: ax,
+  anchorY: ay,
+  oblique: oblique,
+  fitWidth: fitWidth,
+  wrapWidth: wrapWidth,
+  widthFactor: widthFactor,
+  rotation: 0.3,
+);
+
+List<CadPrimitive> _everything() => [
+  CadStroke('A', 0xFF0000, _xy([1, 1])), // a single point
+  CadStroke('A', 0xFF0000, _xy([0, 0, 10, 0, 10, 10]), closed: true),
+  CadStroke('A', 0xFF0000, _xy([0, 0, 5, 5]), lineweight: 50),
+  CadStroke('A', 0x00FF00, _xy([0, 0, 5, 5]), lineweight: 50),
+  CadSegments('A', foregroundColor, _xy([0, 0, 1, 1, 2, 2, 3, 3])),
+  CadSegments('A', foregroundTranslucent, _xy([0, 0, 1, 1])),
+  CadSegments('A', 0x123456 | translucentBit, _xy([0, 0, 1, 1])),
+  CadFill('A', 0x0000FF, [
+    _xy([0, 0, 10, 0, 10, 10, 0, 10]),
+    _xy([2, 2, 4, 2, 4, 4]),
+  ]),
+  CadClipGroup('V', _xy([0, 0, 50, 0, 50, 50, 0, 50]), [
+    CadStroke('A', 0xFF00FF, _xy([0, 0, 100, 100])),
+    CadStroke('HIDDEN', 0xFF00FF, _xy([0, 0, 100, 100])),
+  ]),
+  CadStroke('HIDDEN', 0xFF00FF, _xy([0, 0, 100, 100])),
+  for (final ax in CadTextAnchorX.values)
+    for (final ay in CadTextAnchorY.values) ...[
+      _text('Hi', ax: ax, ay: ay),
+      _text('two\nlines', ax: ax, ay: ay),
+      _text('wrapped text here', ax: ax, ay: ay, wrapWidth: 20),
+    ],
+  _text('slanted', oblique: 0.2),
+  _text('fitted', fitWidth: 40),
+  _text('wide', widthFactor: 2),
+  _text('nothing', height: 0),
+  _text('nan', height: double.nan),
+  _text('', fitWidth: 10), // fit with no width
+];
+
+ui.Picture _record(
+  List<CadPrimitive> ps, {
+  double? unitsPerMm = 1,
+  double? pixelsPerUnit,
+  Color? override,
+  bool lineweights = true,
+}) => CadPictureRecorder(
+  displayList: CadDisplayList(ps, layers: const ['A'], unitsPerMm: unitsPerMm),
+  origin: const Offset(1, 1),
+  isLayerVisible: (l) => l != 'HIDDEN',
+  foreground: const Color(0xFFFFFFFF),
+  showLineweights: lineweights,
+  pixelsPerUnit: pixelsPerUnit,
+  colorOverride: override,
+  hairlineWidth: 0.5,
+  devicePixelRatio: 2,
+).record();
+
+Future<Color> _pixel(ui.Picture p, int x, int y, {int w = 64}) async {
+  final img = await p.toImage(w, w);
+  final data = (await img.toByteData())!;
+  final i = (y * w + x) * 4;
+  return Color.fromARGB(
+    data.getUint8(i + 3),
+    data.getUint8(i),
+    data.getUint8(i + 1),
+    data.getUint8(i + 2),
+  );
+}
+
+void main() {
+  setUp(CadPictureRecorder.clearLayoutCache);
+
+  test('records every primitive kind in every mode', () {
+    for (final override in [null, const Color(0xFF00FFFF)]) {
+      for (final ppu in [null, 0.01, 1.0, 100.0]) {
+        for (final upm in [null, 1.0]) {
+          for (final lw in [true, false]) {
+            final p = _record(
+              _everything(),
+              unitsPerMm: upm,
+              pixelsPerUnit: ppu,
+              override: override,
+              lineweights: lw,
+            );
+            expect(p.approximateBytesUsed, greaterThan(0));
+            p.dispose();
+          }
+        }
+      }
+    }
+    expect(CadPictureRecorder.cachedLayouts, greaterThan(0));
+  });
+
+  test('text layouts are cached and reused', () {
+    _record([_text('cached')]).dispose();
+    final n = CadPictureRecorder.cachedLayouts;
+    _record([_text('cached')]).dispose();
+    expect(CadPictureRecorder.cachedLayouts, n);
+    // A different colour is another layout.
+    _record([_text('cached', color: 0x00FF00)]).dispose();
+    expect(CadPictureRecorder.cachedLayouts, n + 1);
+    CadPictureRecorder.clearLayoutCache();
+    expect(CadPictureRecorder.cachedLayouts, 0);
+  });
+
+  test('text too small or too big for the screen is left out', () {
+    _record([_text('tiny', height: 1)], pixelsPerUnit: 0.01).dispose();
+    _record([_text('huge', height: 1000)], pixelsPerUnit: 10).dispose();
+    expect(CadPictureRecorder.cachedLayouts, 0);
+    _record([_text('fine', height: 10)], pixelsPerUnit: 1).dispose();
+    expect(CadPictureRecorder.cachedLayouts, 1);
+  });
+
+  test('the layout cache evicts the oldest past its limit', () {
+    // 50000 layouts; cheap single characters.
+    final runs = [for (var i = 0; i < 50001; i++) _text('$i')];
+    _record(runs).dispose();
+    expect(CadPictureRecorder.cachedLayouts, 50000);
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  test('fills and colours land in the picture', () async {
+    final fill = CadFill('A', 0xFF0000, [
+      _xy([1, -63, 63, -63, 63, 1, 1, 1]),
+    ]);
+    final rec = CadPictureRecorder(
+      displayList: CadDisplayList([fill], layers: const ['A']),
+      origin: Offset.zero,
+      isLayerVisible: (_) => true,
+      foreground: const Color(0xFFFFFFFF),
+    );
+    expect(await _pixel(rec.record(), 32, 32), const Color(0xFFFF0000));
+
+    final over = CadPictureRecorder(
+      displayList: CadDisplayList([fill], layers: const ['A']),
+      origin: Offset.zero,
+      isLayerVisible: (_) => true,
+      foreground: const Color(0xFFFFFFFF),
+      colorOverride: const Color(0xFF0000FF),
+    );
+    expect(await _pixel(over.record(), 32, 32), const Color(0xFF0000FF));
+
+    // Hidden layers don't draw.
+    final hidden = CadPictureRecorder(
+      displayList: CadDisplayList([fill], layers: const ['A']),
+      origin: Offset.zero,
+      isLayerVisible: (_) => false,
+      foreground: const Color(0xFFFFFFFF),
+    );
+    expect((await _pixel(hidden.record(), 32, 32)).a, 0);
+
+    // A clip group cuts the fill to its window.
+    final clipped = CadPictureRecorder(
+      displayList: CadDisplayList(
+        [
+          CadClipGroup('V', _xy([0, 0, 10, 0, 10, -10, 0, -10]), [fill]),
+        ],
+        layers: const ['A'],
+      ),
+      origin: Offset.zero,
+      isLayerVisible: (_) => true,
+      foreground: const Color(0xFFFFFFFF),
+    ).record();
+    expect(await _pixel(clipped, 5, 5), const Color(0xFFFF0000));
+    expect((await _pixel(clipped, 32, 32)).a, 0);
+  });
+
+  test('translucent foreground fill is a quarter alpha', () async {
+    final fill = CadFill('A', foregroundTranslucent, [
+      _xy([0, -64, 64, -64, 64, 0, 0, 0]),
+    ]);
+    final p = CadPictureRecorder(
+      displayList: CadDisplayList([fill], layers: const ['A']),
+      origin: Offset.zero,
+      isLayerVisible: (_) => true,
+      foreground: const Color(0xFFFFFFFF),
+    ).record();
+    final c = await _pixel(p, 32, 32);
+    expect(c.a, closeTo(0x40 / 255, 0.02));
+  });
+}
