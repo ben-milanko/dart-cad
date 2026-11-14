@@ -174,18 +174,40 @@ class CadDrawing {
   /// [CadLayout.unitsPerMm]).
   final double? modelUnitsPerMm;
 
-  late final Map<String, CadLayer> _layersUpper = {
-    for (final l in layers.values) l.name.toUpperCase(): l,
-  };
-  late final Map<String, CadBlock> _blocksUpper = {
-    for (final b in blocks.values) b.name.toUpperCase(): b,
-  };
+  // Upper-case indexes, rebuilt when the maps change size (editing can
+  // add layers and blocks).
+  Map<String, CadLayer>? _layersUpper;
+  Map<String, CadBlock>? _blocksUpper;
+  int _layersIndexed = -1, _blocksIndexed = -1;
+
+  /// Call after replacing a layer or block in place (same count), so
+  /// case-insensitive lookups see it.
+  void invalidateIndexes() {
+    _layersUpper = null;
+    _blocksUpper = null;
+  }
+
+  Map<String, CadLayer> get _layerIndex {
+    if (_layersUpper == null || _layersIndexed != layers.length) {
+      _layersUpper = {for (final l in layers.values) l.name.toUpperCase(): l};
+      _layersIndexed = layers.length;
+    }
+    return _layersUpper!;
+  }
+
+  Map<String, CadBlock> get _blockIndex {
+    if (_blocksUpper == null || _blocksIndexed != blocks.length) {
+      _blocksUpper = {for (final b in blocks.values) b.name.toUpperCase(): b};
+      _blocksIndexed = blocks.length;
+    }
+    return _blocksUpper!;
+  }
 
   /// Case-insensitive layer lookup (CAD names are case-insensitive).
   CadLayer? layer(String name) =>
-      layers[name] ?? _layersUpper[name.toUpperCase()];
+      layers[name] ?? _layerIndex[name.toUpperCase()];
 
   /// Case-insensitive block lookup.
   CadBlock? block(String name) =>
-      blocks[name] ?? _blocksUpper[name.toUpperCase()];
+      blocks[name] ?? _blockIndex[name.toUpperCase()];
 }

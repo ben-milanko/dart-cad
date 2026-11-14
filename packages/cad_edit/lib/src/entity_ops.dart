@@ -1,0 +1,491 @@
+import 'dart:math' as math;
+
+import 'package:cad_graphics/cad_graphics.dart';
+import 'package:cad_model/cad_model.dart';
+
+/// Transforms for the edit commands. All are similarity transforms in the
+/// XY plane (translation, rotation, uniform scale, mirror), which is what
+/// keeps circles circular and lets every entity type follow exactly.
+abstract final class CadTransforms {
+  static CadMatrix move(double dx, double dy) => CadMatrix.translation(dx, dy);
+
+  /// Rotation by [radians] about (cx, cy).
+  static CadMatrix rotate(double cx, double cy, double radians) =>
+      CadMatrix.translation(cx, cy) *
+      CadMatrix.rotationZ(radians) *
+      CadMatrix.translation(-cx, -cy);
+
+  /// Uniform scale by [factor] about (cx, cy).
+  static CadMatrix scale(double cx, double cy, double factor) =>
+      CadMatrix.translation(cx, cy) *
+      CadMatrix.scale(factor, factor, factor) *
+      CadMatrix.translation(-cx, -cy);
+
+  /// Reflection in the line through (x0, y0) and (x1, y1).
+  static CadMatrix mirror(double x0, double y0, double x1, double y1) {
+    final phi = math.atan2(y1 - y0, x1 - x0);
+    final c = math.cos(2 * phi), s = math.sin(2 * phi);
+    return CadMatrix.translation(x0, y0) *
+        CadMatrix(c, s, 0, 0, s, -c, 0, 0, 0, 0, 1, 0) *
+        CadMatrix.translation(-x0, -y0);
+  }
+}
+
+/// The 2D linear part of [m] as scale, rotation and whether it mirrors:
+/// `L = s · R(theta) · (mirror ? diag(1, -1) : I)`.
+({double s, double theta, bool mirror}) _decompose(CadMatrix m) {
+  final det = m.a * m.e - m.b * m.d;
+  return (
+    s: math.sqrt(det.abs()),
+    theta: math.atan2(m.d, m.a),
+    mirror: det < 0,
+  );
+}
+
+CadMatrix _transpose(CadMatrix r) =>
+    CadMatrix(r.a, r.d, r.g, 0, r.b, r.e, r.h, 0, r.c, r.f, r.i, 0);
+
+/// [m] expressed in the OCS of [normal] (before) and of the transformed
+/// normal (after), so OCS coordinates can be mapped directly.
+(CadMatrix, CadVec3) _ocsMatrix(CadMatrix m, CadVec3 normal) {
+  if (normal.isUnitZ && m.c == 0 && m.f == 0 && m.g == 0 && m.h == 0) {
+    return (m, normal);
+  }
+  var n2 = m.mapVector(normal).normalized();
+  if ((n2.x).abs() < 1e-12 && n2.y.abs() < 1e-12 && n2.z > 0) {
+    n2 = CadVec3.unitZ;
+  }
+  final mo = _transpose(CadMatrix.ocs(n2)) * m * CadMatrix.ocs(normal);
+  return (mo, n2);
+}
+
+double _angleOf(CadVec3 v) => math.atan2(v.y, v.x);
+
+/// Normalises an angle to [0, 2π).
+double _norm(double a) {
+  final t = a % (2 * math.pi);
+  return t < 0 ? t + 2 * math.pi : t;
+}
+
+/// Picks the readable one of a mirrored text direction and its reverse:
+/// whichever is closer to the original [before] direction. Returns the
+/// direction and whether it was reversed.
+(double, bool) _readable(double mirrored, double before) {
+  double gap(double a) {
+    final d = _norm(a - before);
+    return d > math.pi ? 2 * math.pi - d : d;
+  }
+
+  final flipped = mirrored + math.pi;
+  return gap(flipped) < gap(mirrored)
+      ? (_norm(flipped), true)
+      : (_norm(mirrored), false);
+}
+
+CadPolylineVertex _vertex(
+  CadPolylineVertex v,
+  CadMatrix mo,
+  double z,
+  double s,
+  bool mirror,
+) => CadPolylineVertex(
+  mo.mapX(v.x, v.y, z),
+  mo.mapY(v.x, v.y, z),
+  z: v.z,
+  bulge: mirror ? -v.bulge : v.bulge,
+  startWidth: v.startWidth * s,
+  endWidth: v.endWidth * s,
+);
+
+/// [e] with [m] applied. [m] must be a similarity transform in the XY plane
+/// (see [CadTransforms]); text and MTEXT stay readable when mirrored, as
+/// AutoCAD does with MIRRTEXT off.
+CadEntity transformEntity(CadEntity e, CadMatrix m) {
+  final p = e.props;
+  switch (e) {
+    case CadLine(:final start, :final end):
+      return CadLine(p, start: m.map(start), end: m.map(end));
+    case CadPoint(:final position):
+      return CadPoint(p, position: m.map(position));
+    case CadCircle(:final center, :final radius, :final normal):
+      final (mo, n) = _ocsMatrix(m, normal);
+      return CadCircle(
+        p,
+        center: mo.map(center),
+        radius: radius * _decompose(mo).s,
+        normal: n,
+      );
+    case CadArc(
+      :final center,
+      :final radius,
+      :final startAngle,
+      :final endAngle,
+      :final normal,
+    ):
+      final (mo, n) = _ocsMatrix(m, normal);
+      final d = _decompose(mo);
+      final c2 = mo.map(center);
+      double angleAt(double a) {
+        final q = mo.map(
+          CadVec3(
+            center.x + radius * math.cos(a),
+            center.y + radius * math.sin(a),
+            center.z,
+          ),
+        );
+        return _norm(math.atan2(q.y - c2.y, q.x - c2.x));
+      }
+
+      final a0 = angleAt(startAngle), a1 = angleAt(endAngle);
+      return CadArc(
+        p,
+        center: c2,
+        radius: radius * d.s,
+        startAngle: d.mirror ? a1 : a0,
+        endAngle: d.mirror ? a0 : a1,
+        normal: n,
+      );
+    case CadEllipse(
+      :final center,
+      :final majorAxis,
+      :final ratio,
+      :final startParam,
+      :final endParam,
+      :final normal,
+    ):
+      final mirror = _decompose(m).mirror;
+      return CadEllipse(
+        p,
+        center: m.map(center),
+        majorAxis: m.mapVector(majorAxis),
+        ratio: ratio,
+        startParam: mirror ? -endParam : startParam,
+        endParam: mirror ? -startParam : endParam,
+        normal: m.mapVector(normal).normalized(),
+      );
+    case CadPolyline(:final vertices, :final is3d) when is3d:
+      return CadPolyline(
+        p,
+        vertices: [
+          for (final v in vertices)
+            () {
+              final q = m.map(CadVec3(v.x, v.y, v.z));
+              return CadPolylineVertex(q.x, q.y, z: q.z);
+            }(),
+        ],
+        closed: e.closed,
+        is3d: true,
+      );
+    case CadPolyline(:final vertices, :final elevation, :final normal):
+      final (mo, n) = _ocsMatrix(m, normal);
+      final d = _decompose(mo);
+      return CadPolyline(
+        p,
+        vertices: [
+          for (final v in vertices) _vertex(v, mo, elevation, d.s, d.mirror),
+        ],
+        closed: e.closed,
+        elevation: mo.map(CadVec3(0, 0, elevation)).z,
+        constantWidth: e.constantWidth * d.s,
+        normal: n,
+      );
+    case CadSolid(:final corners, :final normal):
+      final (mo, n) = _ocsMatrix(m, normal);
+      return CadSolid(
+        p,
+        corners: [for (final c in corners) mo.map(c)],
+        normal: n,
+      );
+    case CadFace(:final corners, :final hiddenEdges):
+      return CadFace(
+        p,
+        corners: [for (final c in corners) m.map(c)],
+        hiddenEdges: hiddenEdges,
+      );
+    case CadSpline():
+      return CadSpline(
+        p,
+        degree: e.degree,
+        knots: e.knots,
+        controlPoints: [for (final c in e.controlPoints) m.map(c)],
+        weights: e.weights,
+        fitPoints: [for (final c in e.fitPoints) m.map(c)],
+        closed: e.closed,
+      );
+    case CadText():
+      return _text(e, m);
+    case CadMText():
+      final d = _decompose(m);
+      final x0 = _angleOf(e.xAxis);
+      final x1 = _angleOf(m.mapVector(e.xAxis));
+      var attachment = e.attachment;
+      var dir = x1;
+      if (d.mirror) {
+        final (r, reversed) = _readable(x1, x0);
+        dir = r;
+        if (reversed) {
+          final col = (attachment - 1) % 3;
+          attachment = attachment - col + (2 - col);
+        }
+      }
+      return CadMText(
+        p,
+        text: e.text,
+        position: m.map(e.position),
+        height: e.height * d.s,
+        xAxis: CadVec3(math.cos(dir), math.sin(dir)),
+        width: e.width * d.s,
+        attachment: attachment,
+        style: e.style,
+        normal: e.normal,
+      );
+    case CadInsert():
+      final (mo, n) = _ocsMatrix(m, e.normal);
+      final d = _decompose(mo);
+      final sc = e.scale;
+      return CadInsert(
+        p,
+        block: e.block,
+        position: mo.map(e.position),
+        scale: d.mirror
+            ? CadVec3(sc.x * d.s, -sc.y * d.s, sc.z * d.s)
+            : CadVec3(sc.x * d.s, sc.y * d.s, sc.z * d.s),
+        rotation: _norm(d.mirror ? d.theta - e.rotation : d.theta + e.rotation),
+        columns: e.columns,
+        rows: e.rows,
+        columnSpacing: e.columnSpacing * d.s,
+        rowSpacing: e.rowSpacing * d.s,
+        attributes: [for (final a in e.attributes) _text(a, m)],
+        normal: n,
+        clip: [for (final c in e.clip) mo.map(c)],
+      );
+    case CadViewport():
+      final s = _decompose(m).s;
+      return CadViewport(
+        p,
+        center: m.map(e.center),
+        width: e.width * s,
+        height: e.height * s,
+        viewCenter: e.viewCenter,
+        viewHeight: e.viewHeight,
+        viewTarget: e.viewTarget,
+        viewDirection: e.viewDirection,
+        twist: e.twist,
+        frozenLayers: e.frozenLayers,
+        on: e.on,
+      );
+    case CadHatch():
+      final (mo, n) = _ocsMatrix(m, e.normal);
+      final d = _decompose(mo);
+      final z = e.elevation;
+      return CadHatch(
+        p,
+        loops: [
+          for (final loop in e.loops)
+            [for (final v in loop) _vertex(v, mo, z, d.s, d.mirror)],
+        ],
+        solid: e.solid,
+        pattern: e.pattern,
+        patternLines: [
+          for (final l in e.patternLines)
+            CadHatchLine(
+              angle: _norm(
+                _angleOf(
+                  mo.mapVector(CadVec3(math.cos(l.angle), math.sin(l.angle))),
+                ),
+              ),
+              base: mo.map(CadVec3(l.base.x, l.base.y, z)),
+              offset: mo.mapVector(l.offset),
+              dashes: [for (final x in l.dashes) x * d.s],
+            ),
+        ],
+        elevation: mo.map(CadVec3(0, 0, z)).z,
+        normal: n,
+      );
+  }
+}
+
+CadText _text(CadText t, CadMatrix m) {
+  final (mo, n) = _ocsMatrix(m, t.normal);
+  final d = _decompose(mo);
+  final dir = CadVec3(math.cos(t.rotation), math.sin(t.rotation));
+  final mapped = _angleOf(mo.mapVector(dir));
+  var rotation = _norm(mapped);
+  var h = t.hAlign;
+  var position = mo.map(t.position);
+  var align = t.alignPoint == null ? null : mo.map(t.alignPoint!);
+  if (d.mirror) {
+    final (r, reversed) = _readable(mapped, t.rotation);
+    rotation = r;
+    if (reversed) {
+      switch (h) {
+        case CadTextHAlign.left:
+          // Anchor the end that sat at the insertion point.
+          h = CadTextHAlign.right;
+          align = position;
+        case CadTextHAlign.right:
+          h = CadTextHAlign.left;
+          position = align ?? position;
+          align = null;
+        case CadTextHAlign.aligned || CadTextHAlign.fit:
+          if (align != null) (position, align) = (align, position);
+        case CadTextHAlign.center || CadTextHAlign.middle:
+          break;
+      }
+    }
+  }
+  return CadText(
+    t.props,
+    text: t.text,
+    position: position,
+    alignPoint: align,
+    height: t.height * d.s,
+    rotation: rotation,
+    widthFactor: t.widthFactor,
+    oblique: t.oblique,
+    hAlign: h,
+    vAlign: t.vAlign,
+    style: t.style,
+    normal: n,
+  );
+}
+
+/// [e] with its common properties replaced.
+CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
+  CadLine() => CadLine(p, start: e.start, end: e.end),
+  CadPoint() => CadPoint(p, position: e.position),
+  CadCircle() => CadCircle(
+    p,
+    center: e.center,
+    radius: e.radius,
+    normal: e.normal,
+  ),
+  CadArc() => CadArc(
+    p,
+    center: e.center,
+    radius: e.radius,
+    startAngle: e.startAngle,
+    endAngle: e.endAngle,
+    normal: e.normal,
+  ),
+  CadEllipse() => CadEllipse(
+    p,
+    center: e.center,
+    majorAxis: e.majorAxis,
+    ratio: e.ratio,
+    startParam: e.startParam,
+    endParam: e.endParam,
+    normal: e.normal,
+  ),
+  CadPolyline() => CadPolyline(
+    p,
+    vertices: e.vertices,
+    closed: e.closed,
+    is3d: e.is3d,
+    elevation: e.elevation,
+    constantWidth: e.constantWidth,
+    normal: e.normal,
+  ),
+  CadSolid() => CadSolid(p, corners: e.corners, normal: e.normal),
+  CadFace() => CadFace(p, corners: e.corners, hiddenEdges: e.hiddenEdges),
+  CadSpline() => CadSpline(
+    p,
+    degree: e.degree,
+    knots: e.knots,
+    controlPoints: e.controlPoints,
+    weights: e.weights,
+    fitPoints: e.fitPoints,
+    closed: e.closed,
+  ),
+  CadText() => copyText(e, props: p),
+  CadMText() => CadMText(
+    p,
+    text: e.text,
+    position: e.position,
+    height: e.height,
+    xAxis: e.xAxis,
+    width: e.width,
+    attachment: e.attachment,
+    style: e.style,
+    normal: e.normal,
+  ),
+  CadInsert() => CadInsert(
+    p,
+    block: e.block,
+    position: e.position,
+    scale: e.scale,
+    rotation: e.rotation,
+    columns: e.columns,
+    rows: e.rows,
+    columnSpacing: e.columnSpacing,
+    rowSpacing: e.rowSpacing,
+    attributes: e.attributes,
+    normal: e.normal,
+    clip: e.clip,
+  ),
+  CadViewport() => CadViewport(
+    p,
+    center: e.center,
+    width: e.width,
+    height: e.height,
+    viewCenter: e.viewCenter,
+    viewHeight: e.viewHeight,
+    viewTarget: e.viewTarget,
+    viewDirection: e.viewDirection,
+    twist: e.twist,
+    frozenLayers: e.frozenLayers,
+    on: e.on,
+  ),
+  CadHatch() => CadHatch(
+    p,
+    loops: e.loops,
+    solid: e.solid,
+    pattern: e.pattern,
+    patternLines: e.patternLines,
+    elevation: e.elevation,
+    normal: e.normal,
+  ),
+};
+
+/// [t] with some fields replaced.
+CadText copyText(
+  CadText t, {
+  CadEntityProps? props,
+  String? text,
+  double? height,
+  double? rotation,
+}) => CadText(
+  props ?? t.props,
+  text: text ?? t.text,
+  position: t.position,
+  alignPoint: t.alignPoint,
+  height: height ?? t.height,
+  rotation: rotation ?? t.rotation,
+  widthFactor: t.widthFactor,
+  oblique: t.oblique,
+  hAlign: t.hAlign,
+  vAlign: t.vAlign,
+  style: t.style,
+  normal: t.normal,
+);
+
+/// A short type name for property panels ("Line", "Polyline", ...).
+String entityTypeName(CadEntity e) => switch (e) {
+  CadLine() => 'Line',
+  CadPoint() => 'Point',
+  CadCircle() => 'Circle',
+  CadArc() => 'Arc',
+  CadEllipse() => 'Ellipse',
+  CadPolyline(:final is3d) => is3d ? '3D Polyline' : 'Polyline',
+  CadSolid() => 'Solid',
+  CadFace() => '3D Face',
+  CadSpline() => 'Spline',
+  CadText() => 'Text',
+  CadMText() => 'MText',
+  CadInsert(:final block) =>
+    block.startsWith('*D') || block.startsWith('*d')
+        ? 'Dimension'
+        : 'Block Reference',
+  CadViewport() => 'Viewport',
+  CadHatch() => 'Hatch',
+};

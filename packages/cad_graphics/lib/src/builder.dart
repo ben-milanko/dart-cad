@@ -76,7 +76,14 @@ class CadDisplayListBuilder {
         firstViewport = false;
         continue;
       }
+      final out0 = _out.length, behind0 = _behind.length;
       _entity(e, _root);
+      for (var i = out0; i < _out.length; i++) {
+        _out[i].source = e;
+      }
+      for (var i = behind0; i < _behind.length; i++) {
+        _behind[i].source = e;
+      }
     }
     return CadDisplayList(
       [..._behind, ..._out],

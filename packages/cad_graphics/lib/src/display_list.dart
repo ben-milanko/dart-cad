@@ -16,6 +16,11 @@ sealed class CadPrimitive {
   /// [foregroundColor] so viewers can swap it for their background.
   final int color;
 
+  /// The top-level entity of the space this was drawn from (an insert for
+  /// everything inside its block), for picking. Null for primitives seen
+  /// through a layout viewport.
+  CadEntity? source;
+
   CadBounds get bounds;
 }
 
