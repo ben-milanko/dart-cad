@@ -104,27 +104,22 @@ void main() {
     await settle(t);
   });
 
-  testWidgets(
-    'Save writes over the DXF that was opened',
-    skip: true, // BUG: _load never passes the path to _setController, so
-    // _path stays null after opening and Save always asks where to save.
-    (t) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      final path = write('plan.dxf', encodeDxf(_sample()));
-      final c = await open(t, path);
-      c.addEntities([line(5, 5, 6, 6)]);
-      await t.pump();
-      expect(find.text('plan.dxf •'), findsOneWidget);
-      await t.tap(find.byTooltip('File'));
-      await settle(t);
-      await t.tap(find.text('Save'));
-      await waitFor(t, find.text('Saved plan.dxf'));
-      expect(find.text('plan.dxf'), findsOneWidget);
-      expect(readDxf(File(path).readAsBytesSync()).modelSpace, hasLength(3));
-      await t.pumpWidget(const SizedBox());
-      debugDefaultTargetPlatformOverride = null;
-    },
-  );
+  testWidgets('Save writes over the DXF that was opened', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    final path = write('plan.dxf', encodeDxf(_sample()));
+    final c = await open(t, path);
+    c.addEntities([line(5, 5, 6, 6)]);
+    await t.pump();
+    expect(find.text('plan.dxf •'), findsOneWidget);
+    await t.tap(find.byTooltip('File'));
+    await settle(t);
+    await t.tap(find.text('Save'));
+    await waitFor(t, find.text('Saved plan.dxf'));
+    expect(find.text('plan.dxf'), findsOneWidget);
+    expect(readDxf(File(path).readAsBytesSync()).modelSpace, hasLength(3));
+    await t.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
+  });
 
   testWidgets('after Save as, Save writes to the same file', (t) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;

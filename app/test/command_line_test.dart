@@ -107,23 +107,19 @@ void main() {
     expect(c.command, isNull);
   });
 
-  testWidgets(
-    'LINE Undo keyword steps back one segment and keeps drawing',
-    skip: true, // BUG: LineCommand.keyword('U') calls c.undo(), which
-    // cancels the running command, so the command ends (history logs
-    // *Cancel*) and further points are read as command names.
-    (t) async {
-      final c = await newDrawing(t);
-      await type(t, 'line ');
-      await type(t, '0,0 ');
-      await type(t, '10,0 ');
-      await type(t, '10,10 ');
-      await t.tap(find.widgetWithText(ActionChip, 'Undo'));
-      await t.pump();
-      expect(c.entities, hasLength(1));
-      expect(c.command?.name, 'LINE');
-    },
-  );
+  testWidgets('LINE Undo keyword steps back one segment and keeps drawing', (
+    t,
+  ) async {
+    final c = await newDrawing(t);
+    await type(t, 'line ');
+    await type(t, '0,0 ');
+    await type(t, '10,0 ');
+    await type(t, '10,10 ');
+    await t.tap(find.widgetWithText(ActionChip, 'Undo'));
+    await t.pump();
+    expect(c.entities, hasLength(1));
+    expect(c.command?.name, 'LINE');
+  });
 
   testWidgets('text commands take spaces and empty Enter', (t) async {
     final c = await newDrawing(t);

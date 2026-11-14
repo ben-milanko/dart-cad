@@ -441,12 +441,10 @@ void main() {
     await settle(t);
     expect(c.entities.whereType<CadText>().single.text, 'World');
   });
-  testWidgets(
-    'status bar fits a 760 px window with the side panel open',
-    (t) async {
-      await newDrawing(t, size: const Size(760, 700));
-      expect(t.takeException(), isNull);
-    },
-    skip: true, // BUG: _StatusBar's Row overflows (no Flexible/scroll).
-  );
+  testWidgets('status bar fits a 760 px window with the side panel open', (
+    t,
+  ) async {
+    await newDrawing(t, size: const Size(760, 700));
+    expect(t.takeException(), isNull);
+  });
 }

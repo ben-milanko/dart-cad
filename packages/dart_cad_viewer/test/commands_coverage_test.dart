@@ -150,7 +150,7 @@ void main() {
     // CadViewController.undo() cancels the running command, so LINE
     // ends here and the next typed point is an unknown command.
     expect(c.command, isA<LineCommand>());
-  }, skip: 'BUG: LINE/Undo calls controller.undo(), which cancels the command');
+  });
 
   test('PLINE: Undo, Close, Enter and a short line', () {
     final c = _ctl();
