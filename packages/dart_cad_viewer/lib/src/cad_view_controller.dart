@@ -849,6 +849,9 @@ class CadViewController extends ChangeNotifier {
   /// Radius FILLET uses (0 for a sharp corner).
   double filletRadius = 0;
 
+  /// Pattern HATCH uses.
+  CadHatchPattern hatchPattern = CadHatchPattern.solid;
+
   /// Adds a line to the command history (a command's feedback).
   void note(String message) {
     _log(message);

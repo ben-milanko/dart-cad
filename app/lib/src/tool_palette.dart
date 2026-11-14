@@ -29,6 +29,7 @@ const drawItems = [
   PaletteItem('TEXT', 'Text', 'T', glyph: CadGlyph.text),
   PaletteItem('POINT', 'Point', 'PO', glyph: CadGlyph.point),
   PaletteItem('DIMLINEAR', 'Dimension', 'DLI', glyph: CadGlyph.dimension),
+  PaletteItem('HATCH', 'Hatch', 'H', icon: Icons.texture),
 ];
 
 const modifyItems = [
@@ -38,11 +39,18 @@ const modifyItems = [
   PaletteItem('SCALE', 'Scale', 'SC', icon: Icons.open_in_full),
   PaletteItem('MIRROR', 'Mirror', 'MI', icon: Icons.flip),
   PaletteItem('OFFSET', 'Offset', 'O', glyph: CadGlyph.offset),
+  PaletteItem('STRETCH', 'Stretch', 'S', icon: Icons.unfold_more_double),
   PaletteItem('TRIM', 'Trim', 'TR', icon: Icons.content_cut),
   PaletteItem('EXTEND', 'Extend', 'EX', icon: Icons.keyboard_tab),
   PaletteItem('FILLET', 'Fillet', 'F', icon: Icons.rounded_corner),
   PaletteItem('ARRAY', 'Array', 'AR', icon: Icons.grid_view),
   PaletteItem('EXPLODE', 'Explode', 'X', icon: Icons.scatter_plot_outlined),
+  PaletteItem(
+    'MATCHPROP',
+    'Match properties',
+    'MA',
+    icon: Icons.format_paint_outlined,
+  ),
   PaletteItem('ERASE', 'Erase', 'E', icon: Icons.delete_outline),
 ];
 
