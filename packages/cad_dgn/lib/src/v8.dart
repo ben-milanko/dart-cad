@@ -207,13 +207,11 @@ class _Model {
 class DgnV8Reader {
   DgnV8Reader(this.bytes,
       {Map<String, Uint8List> references = const {},
-      int depth = 0,
-      Set<String> visiting = const {}})
+      this._depth = 0,
+      this._visiting = const {}})
       : _references = {
           for (final e in references.entries) _fileKey(e.key): e.value
-        },
-        _depth = depth,
-        _visiting = visiting;
+        };
 
   final Uint8List bytes;
 
@@ -838,7 +836,7 @@ class DgnV8Reader {
             }()
         ];
         final fill = _fill(e, p, pts);
-        return [if (fill != null) fill, el];
+        return [?fill, el];
       case _T.arc:
         return [_arc(e, p)];
       case _T.text:
@@ -863,7 +861,7 @@ class DgnV8Reader {
   List<CadEntity> _closed(_El e, CadEntityProps p, List<CadVec3> pts) {
     final outline = _poly(p, pts, closed: true);
     final fill = _fill(e, p, pts);
-    return [if (fill != null) fill, outline];
+    return [?fill, outline];
   }
 
   /// A solid fill from a fill linkage (id 0x0041: a u32 at +4 then the

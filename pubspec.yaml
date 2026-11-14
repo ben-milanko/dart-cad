@@ -3,7 +3,7 @@ description: Workspace for a pure-Dart DWG/DGN reader and Flutter CAD viewer.
 publish_to: none
 
 environment:
-  sdk: ^3.5.0
+  sdk: ^3.14.0
 
 workspace:
   - packages/cad_model
