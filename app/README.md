@@ -1,28 +1,70 @@
 # DartCAD
 
-The viewer app for dart-cad: opens AutoCAD DWG (R13–2018) and MicroStation
-DGN (V7 and V8) drawings on macOS, Windows, Linux, iOS, Android and the web.
+The app for dart-cad: opens and edits AutoCAD DWG (R13–2018) and DXF
+(R12–2018) and MicroStation DGN (V7 and V8) drawings on macOS, Windows,
+Linux, iOS, Android and the web. Edits save as AutoCAD 2000 DXF.
 
-## Using it
+## Opening and saving
 
 Open a drawing with the button, Cmd/Ctrl+O, or by dropping a file on the
-window (desktop and web). Recent files are listed on the start screen
-(not on the web, where files have no path to reopen). On desktop, DGN
-reference attachments are read from the drawing's folder.
+window (desktop and web), or start a new one (Cmd/Ctrl+N). Recent files
+are listed on the start screen (not on the web, where files have no path
+to reopen). On desktop, DGN reference attachments are read from the
+drawing's folder.
+
+Save (Cmd/Ctrl+S) writes back over a DXF you opened; anything else, and
+Save as DXF (Cmd/Ctrl+Shift+S), asks where: a save dialog on desktop, a
+download on the web, the share sheet on phones. A dot after the file name
+means there are unsaved changes, and closing asks first.
+
+## Viewing
 
 | Action | Mouse / touch | Keys |
 | --- | --- | --- |
-| Pan | Drag, or middle/right drag | Arrows |
+| Pan | Middle or right drag; one-finger drag on touch; hand tool | Arrows |
 | Zoom | Wheel, pinch, toolbar | `+` / `-` |
-| Zoom extents | Double-click, toolbar | `F` or Home |
+| Zoom extents | Double-click the middle button, toolbar | Home, `ZE` |
 | Zoom to a box | Box tool, then drag | `Z` |
-| Measure | Ruler tool, then two clicks (snaps to vertices) | `M`, Esc to clear |
-| Layers panel | Toolbar (a drawer on phones) | Cmd/Ctrl+L |
+| Measure | Ruler tool, then two clicks (snaps) | `DI`, Esc to clear |
+| Properties and layers | Side panel (a drawer on phones) | Cmd/Ctrl+L |
 | Drawing info and reader messages | ⓘ in the toolbar | Cmd/Ctrl+I |
 
-In the layer panel, click a row to toggle it and long-press it (or use its
-target button) to show only that layer. The filter box appears once a
-space has more than eight layers. Zoom extents fits the visible layers.
+## Editing (AutoCAD style)
+
+Type a command anywhere over the drawing; it appears on the command line.
+Enter or Space runs it, and on an empty line repeats the last command.
+Right-click is Enter while a command runs, else a context menu. Esc
+cancels. The tool palette on the left starts the same commands; on phones
+the pencil button opens them, and the prompt shows at the top with
+Enter, Cancel and a keyboard button for values.
+
+| Draw | | Modify | |
+| --- | --- | --- | --- |
+| `L` LINE | `REC` RECTANG | `M` MOVE | `O` OFFSET |
+| `PL` PLINE | `T` TEXT | `CO` COPY | `TR` TRIM |
+| `C` CIRCLE | `PO` POINT | `RO` ROTATE | `EX` EXTEND |
+| `A` ARC (3 points) | | `SC` SCALE | `F` FILLET |
+| | | `MI` MIRROR | `AR` ARRAY, `ARRAYPOLAR` |
+| | | `E` ERASE | `X` EXPLODE |
+
+Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
+`@d<angle` (polar), or a bare distance along the cursor direction.
+
+- **Selecting:** click objects to add them, Shift+click to remove. Drag
+  left to right for a window (objects wholly inside) or right to left for
+  a crossing (anything touched). Cmd/Ctrl+A selects all, Esc clears,
+  Delete erases. Modify commands use the selection, or ask for one.
+- **Grips:** selected objects show grips; drag one to stretch a line end,
+  polyline vertex or arc end, change a radius, or move the object.
+- **Snaps:** endpoint, midpoint, centre, quadrant, node, insertion,
+  intersection (F3 or OSNAP toggles them), plus perpendicular and nearest
+  as fallbacks. F8 or ORTHO constrains to horizontal and vertical.
+- **Properties:** the Properties tab edits layer, colour, linetype and
+  lineweight of the selection, the geometry of a single object, and text
+  contents. Double-click text to edit it. With nothing selected it sets
+  the layer new objects go on.
+- **Undo** Cmd/Ctrl+Z, **redo** Cmd+Shift+Z / Ctrl+Y, **copy and paste**
+  Cmd/Ctrl+C and V (pastes at the cursor).
 
 ## Development
 
