@@ -87,6 +87,7 @@ Future<void> _mouseDrag(WidgetTester t, Offset from, Offset to) async {
 
 void main() {
   spliceTests();
+  layerTests();
   modifyCommandTests();
   testWidgets('click selects, Shift+click and Escape deselect', (t) async {
     final c = await _pump(t, _drawing());
@@ -682,5 +683,59 @@ void modifyCommandTests() {
     c.select([d.modelSpace.first]);
     c.runCommand('X');
     expect(c.history.last, contains('Nothing'));
+  });
+}
+
+void layerTests() {
+  testWidgets('new layer, current, colour and lock', (t) async {
+    final d = _drawing();
+    final c = await _pump(t, d);
+    expect(c.addLayer('Walls'), isTrue);
+    expect(c.addLayer('walls'), isFalse);
+    expect(c.addLayer('  '), isFalse);
+    expect(c.currentLayer, 'Walls');
+    expect(c.listedLayers, containsAll(['0', 'A', 'Walls']));
+    c.setLayerColor('Walls', const CadIndexColor(1));
+    expect(d.layer('Walls')!.color, const CadIndexColor(1));
+    // Locked layers draw but can't be picked.
+    c.setLayerLocked('A', true);
+    expect(c.entityAt(const Offset(30, 0)), isNull);
+    c.selectAll();
+    expect(c.selection, isEmpty);
+    c.undo();
+    expect(c.entityAt(const Offset(30, 0)), isNotNull);
+    c.undo();
+    c.undo();
+    expect(d.layer('Walls'), isNull);
+    expect(c.currentLayer, '0');
+  });
+
+  testWidgets('layer panel menu and new-layer dialog', (t) async {
+    final d = _drawing();
+    final c = CadViewController(d);
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(width: 320, child: CadLayerList(controller: c)),
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.check_circle), findsOneWidget); // layer 0
+    await t.tap(find.byTooltip('New layer'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).last, 'A');
+    await t.tap(find.text('Create'));
+    await t.pumpAndSettle();
+    expect(find.text('A layer with that name exists'), findsOneWidget);
+    await t.enterText(find.byType(TextField).last, 'Doors');
+    await t.tap(find.text('Create'));
+    await t.pumpAndSettle();
+    expect(c.currentLayer, 'Doors');
+    await t.tap(find.byTooltip('Layer options').first);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Lock'));
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.lock_outline), findsWidgets);
+    c.dispose();
   });
 }
