@@ -5,6 +5,8 @@ import 'dart:ui' as ui;
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:flutter/painting.dart';
 
+import 'cad_view.dart' show CadView;
+
 /// Records a display list into a [ui.Picture] in a local, Y-down frame:
 /// `local = (wcs.x - origin.x, -(wcs.y - origin.y))`.
 ///
@@ -300,7 +302,7 @@ class CadPictureRecorder {
         text: t.text,
         style: TextStyle(
           color: color,
-          fontFamily: fontFamily,
+          fontFamily: fontFamily ?? CadView.defaultFontFamily,
           fontSize: _layoutFontSize,
           height: 1.25,
         ),
