@@ -1,4 +1,5 @@
 import 'dart:io' show Directory, File, FileSystemEntity, FileSystemException;
+import 'dart:ui' show AppExitResponse;
 
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
@@ -21,6 +22,7 @@ import 'recent_files.dart';
 import 'text_prompt.dart';
 import 'start_view.dart';
 import 'tool_palette.dart';
+import 'unload_guard.dart';
 
 /// Below this width the layer panel becomes a drawer and the tools move to
 /// a bottom bar.
@@ -73,9 +75,15 @@ class _ViewerPageState extends State<ViewerPage> {
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
   CadClipboard? _clipboard;
 
+  late final AppLifecycleListener _lifecycle;
+  late final void Function() _removeUnloadGuard;
+  bool _confirming = false;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
+    _removeUnloadGuard = guardUnload(() => _unsaved);
     final f = widget.startupFile;
     if (f != null && f.isNotEmpty && !kIsWeb) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openPath(f));
@@ -84,15 +92,43 @@ class _ViewerPageState extends State<ViewerPage> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _removeUnloadGuard();
     _controller?.dispose();
     _canvasFocus.dispose();
     super.dispose();
   }
 
-  /// Asks before dropping unsaved edits. True to go ahead.
+  bool get _unsaved => _controller?.session.dirty ?? false;
+
+  /// Desktop: the window is closing or the app is quitting.
+  Future<AppExitResponse> _exitRequested() async =>
+      await _confirmDiscard() ? AppExitResponse.exit : AppExitResponse.cancel;
+
+  /// Android: the back button or gesture, held back by unsaved edits.
+  Future<void> _backBlocked() async {
+    final scaffold = _scaffold.currentState;
+    if (scaffold != null && scaffold.isEndDrawerOpen) {
+      scaffold.closeEndDrawer();
+      return;
+    }
+    if (await _confirmDiscard()) await SystemNavigator.pop();
+  }
+
+  /// Asks before dropping unsaved edits. True to go ahead. False when
+  /// already asking: closing the window again doesn't stack dialogs.
   Future<bool> _confirmDiscard() async {
-    final c = _controller;
-    if (c == null || !c.session.dirty) return true;
+    if (!_unsaved) return true;
+    if (_confirming) return false;
+    _confirming = true;
+    try {
+      return await _askDiscard();
+    } finally {
+      _confirming = false;
+    }
+  }
+
+  Future<bool> _askDiscard() async {
     final name = _name;
     final ok = await showDialog<bool>(
       context: context,
@@ -781,6 +817,7 @@ class _ViewerPageState extends State<ViewerPage> {
         onDragDone: (details) async {
           setState(() => _dragging = false);
           if (details.files.isEmpty) return;
+          if (!await _confirmDiscard() || !mounted) return;
           final f = details.files.first;
           await _load(
             f.name,
@@ -792,7 +829,7 @@ class _ViewerPageState extends State<ViewerPage> {
       );
     }
 
-    return CallbackShortcuts(
+    final page = CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyO, meta: true): _pick,
         const SingleActivator(LogicalKeyboardKey.keyO, control: true): _pick,
@@ -866,6 +903,18 @@ class _ViewerPageState extends State<ViewerPage> {
             : null,
         body: body,
       ),
+    );
+    return ListenableBuilder(
+      listenable: Listenable.merge([c]),
+      builder: (context, child) => PopScope<Object?>(
+        // On the web, back leaves the page and [guardUnload] asks.
+        canPop: kIsWeb || !_unsaved,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _backBlocked();
+        },
+        child: child!,
+      ),
+      child: page,
     );
   }
 
