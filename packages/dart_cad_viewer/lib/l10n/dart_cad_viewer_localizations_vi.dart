@@ -1738,4 +1738,16 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return 'Đã xóa: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'Xoay các khối theo đối tượng? <Có>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Số khối đã thêm: $countString';
+  }
 }

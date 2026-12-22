@@ -510,5 +510,7 @@
   "noteOverkill": "हटाए गए डुप्लिकेट: {duplicates}, दूसरों में जोड़े गए: {joined}",
   "noteNothingUnused": "हटाने के लिए कुछ भी अप्रयुक्त नहीं है",
   "noteUnused": "अप्रयुक्त: {list}",
-  "notePurged": "हटाए गए: {list}"
+  "notePurged": "हटाए गए: {list}",
+  "promptBlocksAlong": "ब्लॉक को ऑब्जेक्ट के अनुसार घुमाएँ? <हाँ>",
+  "noteBlocksAdded": "जोड़े गए ब्लॉक: {count}"
 }

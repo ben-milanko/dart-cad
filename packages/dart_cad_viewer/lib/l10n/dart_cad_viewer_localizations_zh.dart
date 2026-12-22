@@ -1690,6 +1690,18 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return '已删除：$list';
   }
+
+  @override
+  String get promptBlocksAlong => '是否使块沿对象旋转？<是>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '已添加块：$countString';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3373,5 +3385,17 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   @override
   String notePurged(String list) {
     return '已刪除：$list';
+  }
+
+  @override
+  String get promptBlocksAlong => '是否讓圖塊沿物件旋轉？<是>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '已加入圖塊：$countString';
   }
 }

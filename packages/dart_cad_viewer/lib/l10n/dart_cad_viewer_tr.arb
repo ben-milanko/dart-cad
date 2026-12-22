@@ -510,5 +510,7 @@
   "noteOverkill": "Kaldırılan yinelenenler: {duplicates}, başkalarıyla birleştirilenler: {joined}",
   "noteNothingUnused": "Kaldırılacak kullanılmayan bir şey yok",
   "noteUnused": "Kullanılmayan: {list}",
-  "notePurged": "Kaldırılan: {list}"
+  "notePurged": "Kaldırılan: {list}",
+  "promptBlocksAlong": "Bloklar nesneye göre döndürülsün mü? <Evet>",
+  "noteBlocksAdded": "Eklenen bloklar: {count}"
 }
