@@ -16,6 +16,14 @@ class _Step {
   late final int before, after;
 }
 
+/// What a step takes out of [list] and puts into it, with positions as
+/// [CadEditSession._apply] takes them.
+typedef _Plan = ({
+  List<CadEntity> list,
+  List<(int, CadEntity)> removed,
+  List<(int, CadEntity)> inserted,
+});
+
 /// Entities a step took out of and put into one space's list.
 class CadEditChange {
   const CadEditChange(this.list, this.removed, this.added);
@@ -112,30 +120,11 @@ class CadEditSession {
     Iterable<CadEntity> add = const [],
     List<CadBlock> blocks = const [],
   }) {
-    final gone = Set<CadEntity>.identity()..addAll(remove);
-    final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
-    // Positions in the list before the step.
-    final removed = <(int, CadEntity)>[];
-    final inserted = <(int, CadEntity)>[];
-    var shift = 0;
-    for (var i = 0; i < list.length; i++) {
-      final e = list[i];
-      if (gone.contains(e)) {
-        removed.add((i, e));
-        shift--;
-      } else if (swap[e] case final n?) {
-        removed.add((i, e));
-        inserted.add((i + shift, n));
-      }
-    }
-    final keep = list.length - removed.length + inserted.length;
-    var at = keep;
-    for (final e in add) {
-      inserted.add((at++, e));
-    }
-    if (removed.isEmpty && inserted.isEmpty) return;
-    final out = [for (final (_, e) in removed) e];
-    final into = [for (final (_, e) in inserted) e];
+    final own = _plan(list, replace: replace, remove: remove, add: add);
+    if (own == null) return;
+    final plans = [own, ..._viewPlans(list, replace, remove, add)];
+    final out = [for (final (_, e) in own.removed) e];
+    final into = [for (final (_, e) in own.inserted) e];
     // New blocks (dimensions) come and go with the entities using them.
     void addBlocks() {
       for (final b in blocks) {
@@ -156,16 +145,86 @@ class CadEditSession {
         label,
         () {
           addBlocks();
-          _apply(list, removed, inserted);
+          for (final p in plans) {
+            _apply(p.list, p.removed, p.inserted);
+          }
         },
         () {
-          _apply(list, inserted, removed);
+          for (final p in plans) {
+            _apply(p.list, p.inserted, p.removed);
+          }
           removeBlocks();
         },
         CadEditChange(list, out, into),
         CadEditChange(list, into, out),
       ),
     );
+  }
+
+  /// Where in [list] an edit takes entities out and puts them in, or null
+  /// when it changes nothing there.
+  static _Plan? _plan(
+    List<CadEntity> list, {
+    required Map<CadEntity, CadEntity> replace,
+    required Iterable<CadEntity> remove,
+    required Iterable<CadEntity> add,
+  }) {
+    final gone = Set<CadEntity>.identity()..addAll(remove);
+    final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
+    // Positions in the list before the step.
+    final removed = <(int, CadEntity)>[];
+    final inserted = <(int, CadEntity)>[];
+    var shift = 0;
+    for (var i = 0; i < list.length; i++) {
+      final e = list[i];
+      if (gone.contains(e)) {
+        removed.add((i, e));
+        shift--;
+      } else if (swap[e] case final n?) {
+        removed.add((i, e));
+        inserted.add((i + shift, n));
+      }
+    }
+    var at = list.length - removed.length + inserted.length;
+    for (final e in add) {
+      inserted.add((at++, e));
+    }
+    return removed.isEmpty && inserted.isEmpty
+        ? null
+        : (list: list, removed: removed, inserted: inserted);
+  }
+
+  /// The same edit in every block that is a view of [list] (see
+  /// [CadBlock.viewOf]), less what is on the layers the view hides.
+  Iterable<_Plan> _viewPlans(
+    List<CadEntity> list,
+    Map<CadEntity, CadEntity> replace,
+    Iterable<CadEntity> remove,
+    Iterable<CadEntity> add,
+  ) sync* {
+    for (final view in drawing.blocks.values) {
+      final of = view.viewOf;
+      if (of == null || !identical(drawing.block(of)?.entities, list)) continue;
+      final hidden = {for (final l in view.hiddenLayers) l.toUpperCase()};
+      bool shown(CadEntity e) => !hidden.contains(e.props.layer.toUpperCase());
+      final plan = _plan(
+        view.entities,
+        replace: Map.identity()
+          ..addEntries(replace.entries.where((e) => shown(e.value))),
+        remove: [
+          ...remove,
+          for (final MapEntry(:key, :value) in replace.entries)
+            if (!shown(value)) key,
+        ],
+        add: [
+          // Moved off a hidden layer.
+          for (final MapEntry(:key, :value) in replace.entries)
+            if (!shown(key) && shown(value)) value,
+          ...add.where(shown),
+        ],
+      );
+      if (plan != null) yield plan;
+    }
   }
 
   /// Takes [out] out of [list], then puts [into] in. Positions ascend:
