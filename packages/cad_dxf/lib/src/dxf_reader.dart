@@ -145,6 +145,10 @@ class _DxfReader {
   final _simplified = <String, int>{};
   final _data = DxfDrawingData();
   final _dimStyleRecs = <_Rec>[];
+  final _dimStyles = <String, CadDimStyle>{};
+
+  /// The block each dimension is drawn from.
+  final _dimensionBlocks = Map<CadDimension, String>.identity();
   final _styleByHandle = <String, String>{};
   final _ltypeByHandle = <String, String>{};
   final _attdefByHandle = <String, CadAttribute>{};
@@ -599,6 +603,7 @@ class _DxfReader {
     'GROUP',
     'FIELD',
     'ACAD_EVALUATION_GRAPH', // dynamic blocks
+    'DIMASSOC', // dimensions that follow what they measure
   };
 
   /// True when [r] has properties its model entity lacks.
@@ -745,14 +750,15 @@ class _DxfReader {
       case 'INSERT':
         return [_insert(ent, p)];
       case 'DIMENSION':
+        final e = _dimension(r, p);
         // AutoCAD draws a dimension from its anonymous *D block (WCS).
-        final block = r.s(2);
-        if (block == null || block.isEmpty) {
+        final block = r.s(2) ?? '';
+        if (block.isEmpty && e.measurement == null) {
           _skip('DIMENSION (no block)');
           return const [];
         }
-        _simplify('DIMENSION');
-        return [CadInsert(p, block: block, position: CadVec3.zero)];
+        _dimensionBlocks[e] = block;
+        return [e];
       case 'VIEWPORT':
         return [_viewport(r, p)];
       case 'HATCH':
@@ -1032,51 +1038,115 @@ class _DxfReader {
     return CadAttributeDefinition(a, prompt: r.s(3) ?? '');
   }
 
-  CadLeader _leader(_Rec r, CadEntityProps p) {
-    final name = r.s(3) ?? 'Standard';
-    final overrides = _dimOverrides(r.acadXdata);
-    final upper = name.toUpperCase();
-    final style = _dimStyleRecs
-        .where((s) => s.s(2)?.toUpperCase() == upper)
-        .firstOrNull;
-    double value(int code, double def) {
-      final o = overrides[code];
-      return o != null ? toDouble(o, def) : style?.d(code, def) ?? def;
-    }
+  /// The style [name], or AutoCAD's defaults when there is none.
+  CadDimStyle _dimStyle(String name) =>
+      _dimStyles.putIfAbsent(name.toUpperCase(), () {
+        final upper = name.toUpperCase();
+        final r = _dimStyleRecs
+            .where((s) => s.s(2)?.toUpperCase() == upper)
+            .firstOrNull;
+        return CadDimStyle(
+          r?.s(2) ?? name,
+          r == null
+              ? const {}
+              : {...dimValues(r.tags), ..._dimRecords((c) => r.raw(c))},
+        );
+      });
 
-    final (arrowSize, arrowBlock) = leaderArrow(
-      scale: value(40, 1),
-      size: value(41, CadLeader.defaultArrowSize),
-      block:
-          _recordNames[(overrides[341] ?? style?.raw(341))
-              ?.trim()
-              .toUpperCase()],
+  /// The text style and blocks a dimension style names by handle, where
+  /// [raw] gives its groups. A block without a name is the usual arrowhead.
+  Map<int, Object> _dimRecords(String? Function(int code) raw) => {
+    for (var code = CadDimVar.textStyle; code <= CadDimVar.block2; code++)
+      if (raw(code)?.trim().toUpperCase() case final h?)
+        if (code != CadDimVar.textStyle)
+          code: _recordNames[h] ?? ''
+        else
+          code: ?_styleByHandle[h],
+  };
+
+  /// The style of [r], a dimension or leader, with its own overrides.
+  CadDimStyle _ownDimStyle(_Rec r) {
+    final own = _dimOverrides(r.acadXdata);
+    return _dimStyle(r.s(3) ?? 'Standard').withValues({
+      ...dimValues([for (final o in own.entries) DxfTag(o.key, o.value)]),
+      ..._dimRecords((c) => own[c]),
+    });
+  }
+
+  CadDimension _dimension(_Rec r, CadEntityProps p) {
+    final flags = r.i(70);
+    final type = flags & 7;
+    final kind = CadDimensionKind.values[type > 6 ? 0 : type];
+    final normal = r.p(210, CadVec3.unitZ);
+    return CadDimension(
+      p,
+      kind: kind,
+      points: !r.has(10) && !r.has(13)
+          ? const []
+          : switch (kind) {
+              CadDimensionKind.linear ||
+              CadDimensionKind.aligned => [r.p(13), r.p(14), r.p(10)],
+              CadDimensionKind.angularLines => [
+                r.p(13),
+                r.p(14),
+                r.p(15),
+                r.p(10),
+                ocsToWcs(normal, r.p(16)),
+              ],
+              CadDimensionKind.diameter => [r.p(15), r.p(10)],
+              CadDimensionKind.radius => [r.p(10), r.p(15)],
+              CadDimensionKind.angularPoints => [
+                r.p(15),
+                r.p(13),
+                r.p(14),
+                r.p(10),
+              ],
+              CadDimensionKind.ordinate => [r.p(10), r.p(13), r.p(14)],
+            },
+      angle: r.d(50) * degToRad,
+      oblique: r.d(52) * degToRad,
+      text: r.s(1) ?? '',
+      textPosition: r.has(11) ? ocsToWcs(normal, r.p(11)) : null,
+      textMoved: flags & 128 != 0,
+      textRotation: r.d(53) * degToRad,
+      // Stored as the turn from the user's X axis to the object's.
+      horizontal: -r.d(51) * degToRad,
+      alongX: flags & 64 != 0,
+      leaderLength: r.d(40),
+      style: _ownDimStyle(r),
+      normal: normal,
     );
+  }
+
+  CadLeader _leader(_Rec r, CadEntityProps p) {
+    final style = _ownDimStyle(r);
     final horizontal = r.p(211, const CadVec3(1, 0, 0));
     final splined = r.i(72) == 1;
     var vertices = r.points(10);
     final width = r.d(41);
-    if (r.i(73, 3) == 0 && !splined && width > 0 && value(77, 0) != 0) {
-      final scale = value(40, 1);
+    if (r.i(73, 3) == 0 &&
+        !splined &&
+        width > 0 &&
+        style.flag(CadDimVar.textAbove)) {
       vertices = CadLeader.underNote(
         vertices,
         horizontal,
-        width + value(147, 0.09) * (scale == 0 ? 1 : scale),
+        width + style.number(CadDimVar.gap) * style.scale,
         // The reference says 1 is the same direction; AutoCAD means the
         // opposite.
         backwards: r.i(74) == 1,
       );
     }
     return CadLeader(
-      CadMultiLeader.colored(p, dimColor(value(176, 0))),
+      CadMultiLeader.colored(p, style.color(CadDimVar.lineColor)),
       vertices: vertices,
       arrow: r.i(71, 1) != 0,
       splined: splined,
-      style: name,
+      style: r.s(3) ?? 'Standard',
       normal: r.p(210, CadVec3.unitZ),
       horizontal: horizontal,
-      arrowSize: arrowSize,
-      arrowBlock: arrowBlock,
+      arrowSize: style.arrowSize * style.scale,
+      arrowBlock: style.string(CadDimVar.leaderBlock),
     );
   }
 
@@ -1331,35 +1401,19 @@ class _DxfReader {
   }
 
   CadTolerance _tolerance(_Rec r, CadEntityProps p) {
-    final name = r.s(3) ?? 'Standard';
-    final overrides = _dimOverrides(r.acadXdata);
-    final upper = name.toUpperCase();
-    final style = _dimStyleRecs
-        .where((s) => s.s(2)?.toUpperCase() == upper)
-        .firstOrNull;
-    double value(int code, double def) {
-      final o = overrides[code];
-      return o != null ? toDouble(o, def) : style?.d(code, def) ?? def;
-    }
-
-    final scale = value(40, 1);
-    final size = scale == 0 ? 1.0 : scale;
+    final style = _ownDimStyle(r);
     return CadTolerance(
       p,
       text: uncaretDxfString(r.s(1) ?? ''),
       position: r.p(10),
       xAxis: r.p(11, const CadVec3(1, 0, 0)),
       normal: r.p(210, CadVec3.unitZ),
-      style: name,
-      textHeight: value(140, 0.18) * size,
-      gap: value(147, 0.09).abs() * size,
-      textStyle:
-          _styleByHandle[(overrides[340] ?? style?.raw(340))
-              ?.trim()
-              .toUpperCase()] ??
-          'Standard',
-      lineColor: dimColor(value(176, 0)),
-      textColor: dimColor(value(178, 0)),
+      style: r.s(3) ?? 'Standard',
+      textHeight: style.textHeight * style.scale,
+      gap: style.gap * style.scale,
+      textStyle: style.textStyle,
+      lineColor: style.color(CadDimVar.lineColor),
+      textColor: style.color(CadDimVar.textColor),
     );
   }
 
@@ -1717,18 +1771,10 @@ class _DxfReader {
       blocks[name] = CadBlock(name, entities: e.value);
     }
 
-    for (final r in _dimStyleRecs) {
-      final name = r.s(2);
-      if (name == null || name.isEmpty) continue;
-      final style = DxfDimStyle(name, keptDimStyleTags(r.tags));
-      String? ref(int code, Map<String, String> names) =>
-          names[r.raw(code)?.trim().toUpperCase()];
-      style.textStyle = ref(340, _styleByHandle);
-      for (var code = 341; code <= 344; code++) {
-        if (ref(code, _recordNames) case final b?) style.blocks[code] = b;
-      }
-      _data.dimStyles.add(style);
-    }
+    final dimStyles = {
+      for (final r in _dimStyleRecs)
+        if (r.s(2) case final name? when name.isNotEmpty) name: _dimStyle(name),
+    };
 
     final layouts = <CadLayout>[];
     for (final r in _layoutRecs) {
@@ -1826,12 +1872,13 @@ class _DxfReader {
     }
 
     final ltscale = toDouble(_headerString(r'$LTSCALE', 40) ?? '1', 1);
-    return CadDrawing(
+    final drawing = CadDrawing(
       format: CadFormat.dxf,
       version: _headerString(r'$ACADVER', 1) ?? '',
       layers: _layers,
       linetypes: _linetypes,
       textStyles: _styles,
+      dimStyles: dimStyles,
       blocks: blocks,
       modelSpace: _model,
       layouts: layouts,
@@ -1846,6 +1893,8 @@ class _DxfReader {
       simplified: _simplified,
       formatData: _data,
     );
+    attachDimensionPictures(drawing, _dimensionBlocks);
+    return drawing;
   }
 }
 

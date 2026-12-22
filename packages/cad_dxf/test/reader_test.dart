@@ -375,28 +375,33 @@ void main() {
       expect(faces[2].corners[3], const CadVec3(1, 1, 0));
     });
 
-    test('inserts keep their attributes; dimensions become inserts', () {
-      final ins = d.modelSpace.whereType<CadInsert>().toList();
-      expect(ins.first.block, 'B1');
-      expect(ins.first.scale, const CadVec3(2, 1, 1));
-      expect(ins.first.rotation, closeTo(math.pi / 2, 1e-12));
-      expect(ins.first.columns, 1);
-      final hidden = ins.first.attributes[1] as CadAttribute;
-      expect(hidden.text, 'invisible');
-      expect(hidden.tag, 'TAG2');
-      expect(hidden.hidden, isTrue);
-      final a = ins.first.shownAttributes.single as CadAttribute;
-      expect(a.tag, 'TAG');
-      expect(a.text, 'visible\ntext');
-      expect(a.hAlign, CadTextHAlign.middle);
-      expect(a.vAlign, CadTextVAlign.top);
-      expect(a.alignPoint, const CadVec3(6, 7));
-      expect(a.props.layer, 'ATT');
-      expect(ins[1].attributes, isEmpty);
-      expect(ins[2].block, '*D1');
-      expect(ins[2].props.layer, 'DIM');
-      expect(ins, hasLength(3));
-    });
+    test(
+      'inserts keep their attributes; a dimension needs a block or points',
+      () {
+        final ins = d.modelSpace.whereType<CadInsert>().toList();
+        expect(ins.first.block, 'B1');
+        expect(ins.first.scale, const CadVec3(2, 1, 1));
+        expect(ins.first.rotation, closeTo(math.pi / 2, 1e-12));
+        expect(ins.first.columns, 1);
+        final hidden = ins.first.attributes[1] as CadAttribute;
+        expect(hidden.text, 'invisible');
+        expect(hidden.tag, 'TAG2');
+        expect(hidden.hidden, isTrue);
+        final a = ins.first.shownAttributes.single as CadAttribute;
+        expect(a.tag, 'TAG');
+        expect(a.text, 'visible\ntext');
+        expect(a.hAlign, CadTextHAlign.middle);
+        expect(a.vAlign, CadTextVAlign.top);
+        expect(a.alignPoint, const CadVec3(6, 7));
+        expect(a.props.layer, 'ATT');
+        expect(ins[1].attributes, isEmpty);
+        expect(ins, hasLength(2));
+        // One without a block or points is left out.
+        final dimension = only<CadDimension>(d.modelSpace);
+        expect(dimension.props.layer, 'DIM');
+        expect(dimension.picture, isEmpty);
+      },
+    );
 
     test('solids, traces, text and old 3DLINE', () {
       final solids = d.modelSpace.whereType<CadSolid>().toList();

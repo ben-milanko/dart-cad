@@ -76,6 +76,7 @@ List<CadEntity>? transformAffine(CadEntity e, CadMatrix m) {
         CadWipeout() ||
         CadMLine() ||
         CadTolerance() ||
+        CadDimension() ||
         CadLine() ||
         CadPoint() ||
         CadPolyline() ||

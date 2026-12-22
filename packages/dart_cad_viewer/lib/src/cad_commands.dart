@@ -2376,9 +2376,10 @@ class DimensionCommand extends CadCommand {
   @override
   Offset? get base => _p2 ?? _p1;
 
-  double _direction(Offset at) {
+  /// Null for along the two points.
+  double? _direction(Offset at) {
+    if (aligned) return null;
     final a = _p1!, b = _p2!;
-    if (aligned) return math.atan2(b.dy - a.dy, b.dx - a.dx);
     final inX = at.dx >= math.min(a.dx, b.dx) && at.dx <= math.max(a.dx, b.dx);
     final inY = at.dy >= math.min(a.dy, b.dy) && at.dy <= math.max(a.dy, b.dy);
     if (inX && !inY) return 0;
@@ -2386,13 +2387,14 @@ class DimensionCommand extends CadCommand {
     return (b.dx - a.dx).abs() >= (b.dy - a.dy).abs() ? 0 : math.pi / 2;
   }
 
-  List<CadEntity> _geometry(Offset at) => linearDimensionGeometry(
+  CadDimension? _dimension(Offset at) => newLinearDimension(
     c.newProps,
     p1: _v(_p1!),
     p2: _v(_p2!),
     at: _v(at),
     direction: _direction(at),
     textHeight: c.textHeight,
+    style: c.drawing.dimStyle('Standard') ?? const CadDimStyle('Standard'),
   );
 
   @override
@@ -2402,7 +2404,9 @@ class DimensionCommand extends CadCommand {
     } else if (_p2 == null) {
       if (p != _p1) _p2 = p;
     } else {
-      c.addDimension(_geometry(p));
+      if (_dimension(p) case final e?) {
+        c.addEntities([e], label: s.commandDimension);
+      }
       finish();
     }
   }
@@ -2413,7 +2417,7 @@ class DimensionCommand extends CadCommand {
     if (_p2 == null) {
       return [CadLine(c.newProps, start: _v(_p1!), end: _v(cursor))];
     }
-    return _geometry(cursor);
+    return [?_dimension(cursor)];
   }
 
   @override

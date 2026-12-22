@@ -67,6 +67,7 @@ String entityTypeLabel(CadEntity e, DartCadViewerLocalizations s) =>
         block.startsWith('*D') || block.startsWith('*d')
             ? s.entityDimension
             : s.entityBlockReference,
+      CadDimension() => s.entityDimension,
       CadViewport() => s.entityViewport,
       CadHatch() => s.entityHatch,
       CadLeader() => s.entityLeader,

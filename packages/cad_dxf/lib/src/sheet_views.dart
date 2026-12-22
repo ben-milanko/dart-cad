@@ -78,6 +78,7 @@ CadDrawing sheetViewsAsViewports(CadDrawing d) {
     },
     linetypes: d.linetypes,
     textStyles: d.textStyles,
+    dimStyles: d.dimStyles,
     blocks: blocks,
     modelSpace: d.modelSpace,
     layouts: d.layouts,
