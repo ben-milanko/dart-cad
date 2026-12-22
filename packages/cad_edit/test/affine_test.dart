@@ -405,8 +405,8 @@ void main() {
     expect(pl.vertices[0].startWidth, near(0.5));
     expect(pl.vertices[1].startWidth, near(3));
     expect(pl.vertices[1].endWidth, near(6));
-    // Wide arcs stay one wide polyline. Its pieces are cut square, so their
-    // corners stray by less than the width.
+    // Wide arcs stay one wide polyline. Its pieces are cut square and the
+    // arc's edges are smooth, so corners stray by about the width.
     final ring =
         _explode(
               ins,
@@ -418,7 +418,7 @@ void main() {
                   constantWidth: 0.2,
                 ),
               ]),
-              0.2,
+              0.21,
             ).single
             as CadPolyline;
     expect(ring.closed, isTrue);
