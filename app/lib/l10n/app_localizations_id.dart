@@ -869,4 +869,28 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetWidth => 'Lebar';
+
+  @override
+  String get sheetStartCorner => 'Sudut awal';
+
+  @override
+  String get sheetEndCorner => 'Sudut akhir';
+
+  @override
+  String get sheetCornerOpen => 'Terbuka';
+
+  @override
+  String get sheetCornerMeet => 'Tepi bertemu';
+
+  @override
+  String get sheetCornerCovers => 'Menutupi yang lain';
+
+  @override
+  String get sheetCornerCovered => 'Ditutupi yang lain';
+
+  @override
+  String get sheetGap => 'Celah';
+
+  @override
+  String get sheetCloseCorners => 'Tutup sudut';
 }

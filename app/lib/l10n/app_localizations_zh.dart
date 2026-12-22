@@ -859,6 +859,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetWidth => '宽度';
+
+  @override
+  String get sheetStartCorner => '起点角';
+
+  @override
+  String get sheetEndCorner => '终点角';
+
+  @override
+  String get sheetCornerOpen => '开放';
+
+  @override
+  String get sheetCornerMeet => '边缘相接';
+
+  @override
+  String get sheetCornerCovers => '盖住另一个';
+
+  @override
+  String get sheetCornerCovered => '被另一个盖住';
+
+  @override
+  String get sheetGap => '间隙';
+
+  @override
+  String get sheetCloseCorners => '闭合角';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1712,4 +1736,28 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetWidth => '寬度';
+
+  @override
+  String get sheetStartCorner => '起點角';
+
+  @override
+  String get sheetEndCorner => '終點角';
+
+  @override
+  String get sheetCornerOpen => '開放';
+
+  @override
+  String get sheetCornerMeet => '邊緣相接';
+
+  @override
+  String get sheetCornerCovers => '蓋住另一個';
+
+  @override
+  String get sheetCornerCovered => '被另一個蓋住';
+
+  @override
+  String get sheetGap => '間隙';
+
+  @override
+  String get sheetCloseCorners => '閉合角';
 }
