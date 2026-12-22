@@ -323,6 +323,7 @@ class _CadViewState extends State<CadView> {
         if (double && _c.command == null) {
           final e = _c.entityAt(_c.toWorld(p));
           if (e != null) {
+            if (_c.openReference(e, p)) return;
             widget.onEntityDoubleTap?.call(e);
             return;
           }
@@ -669,7 +670,7 @@ class _OverlayPainter extends CustomPainter {
     for (final p in prims) {
       if (budget <= 0) break;
       // A block can hold lines on hidden layers.
-      if (!p.isShown(c.isLayerVisible)) continue;
+      if (p is! CadClipGroup && !p.isShown(c.isLayerVisible)) continue;
       switch (p) {
         case CadStroke(:final points, :final closed, :final arcs):
           poly(points, closed, arcs);
@@ -693,8 +694,16 @@ class _OverlayPainter extends CustomPainter {
             c.toScreen(Offset(b.maxX, b.maxY)),
           );
           path.addRect(r);
-        case CadClipGroup():
-          break;
+        case CadClipGroup(:final clip, :final children):
+          final window = Path()
+            ..addPolygon([
+              for (var i = 0; i + 1 < clip.length; i += 2)
+                c.toScreen(Offset(clip[i], clip[i + 1])),
+            ], true);
+          canvas.save();
+          canvas.clipPath(window);
+          _primitives(canvas, children, paint);
+          canvas.restore();
       }
     }
     canvas.drawPath(path, paint);

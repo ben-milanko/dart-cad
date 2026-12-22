@@ -74,6 +74,8 @@ class CadBlock {
     this.isXref = false,
     this.xrefPath = '',
     this.attributeDefinitions = const [],
+    this.viewOf,
+    this.hiddenLayers = const {},
   }) : entities = entities ?? [];
 
   final String name;
@@ -84,6 +86,14 @@ class CadBlock {
 
   /// The attributes new references of this block should have.
   final List<CadAttributeDefinition> attributeDefinitions;
+
+  /// Name of the block this one is a view of: it holds the same entities
+  /// except those on [hiddenLayers], and edits to that block's entities
+  /// must be made here too. Null for an ordinary block.
+  final String? viewOf;
+
+  /// Layers left out of a view (see [viewOf]).
+  final Set<String> hiddenLayers;
 
   bool get isAnonymous => name.startsWith('*');
 }
