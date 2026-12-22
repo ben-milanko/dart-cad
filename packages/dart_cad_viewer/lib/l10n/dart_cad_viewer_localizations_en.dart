@@ -263,6 +263,21 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get entityImage => 'Image';
 
   @override
+  String get entityWipeout => 'Wipeout';
+
+  @override
+  String get entityMultiline => 'Multiline';
+
+  @override
+  String get entityConstructionLine => 'Construction Line';
+
+  @override
+  String get entityRay => 'Ray';
+
+  @override
+  String get entityTolerance => 'Tolerance';
+
+  @override
   String get commandLine => 'Line';
 
   @override
@@ -1119,6 +1134,21 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get entityImage => 'Image';
 
   @override
+  String get entityWipeout => 'Wipeout';
+
+  @override
+  String get entityMultiline => 'Multiline';
+
+  @override
+  String get entityConstructionLine => 'Construction Line';
+
+  @override
+  String get entityRay => 'Ray';
+
+  @override
+  String get entityTolerance => 'Tolerance';
+
+  @override
   String get commandLine => 'Line';
 
   @override
@@ -1973,6 +2003,21 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get entityImage => 'Image';
+
+  @override
+  String get entityWipeout => 'Wipeout';
+
+  @override
+  String get entityMultiline => 'Multiline';
+
+  @override
+  String get entityConstructionLine => 'Construction Line';
+
+  @override
+  String get entityRay => 'Ray';
+
+  @override
+  String get entityTolerance => 'Tolerance';
 
   @override
   String get commandLine => 'Line';

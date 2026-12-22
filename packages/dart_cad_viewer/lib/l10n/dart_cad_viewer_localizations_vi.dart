@@ -264,6 +264,21 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get entityImage => 'Hình ảnh';
 
   @override
+  String get entityWipeout => 'Vùng che';
+
+  @override
+  String get entityMultiline => 'Đa tuyến song song';
+
+  @override
+  String get entityConstructionLine => 'Đường dựng hình';
+
+  @override
+  String get entityRay => 'Tia';
+
+  @override
+  String get entityTolerance => 'Dung sai';
+
+  @override
   String get commandLine => 'Đường thẳng';
 
   @override

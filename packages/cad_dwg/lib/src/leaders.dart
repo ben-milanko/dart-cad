@@ -14,6 +14,9 @@ class DwgDimStyle {
     this.gap = 0.09,
     this.color = CadColor.byBlock,
     this.leaderBlock = 0,
+    this.textHeight = 0.18,
+    this.textStyle = 0,
+    this.textColor = CadColor.byBlock,
   });
 
   /// DIMSCALE; 0 (scale to the layout) is taken as 1.
@@ -34,6 +37,15 @@ class DwgDimStyle {
   /// DIMLDRBLK as a block header handle, 0 for the filled arrowhead.
   final int leaderBlock;
 
+  /// DIMTXT, before [scale].
+  final double textHeight;
+
+  /// DIMTXSTY as a STYLE handle, 0 if not read.
+  final int textStyle;
+
+  /// DIMCLRT.
+  final CadColor textColor;
+
   /// This style with an entity's overrides, keyed by DXF group code.
   DwgDimStyle override(Map<int, num> o) => DwgDimStyle(
     scale: o[40]?.toDouble() ?? scale,
@@ -42,6 +54,9 @@ class DwgDimStyle {
     gap: o[147]?.toDouble() ?? gap,
     color: o[176] == null ? color : colorFrom(o[176]!.toInt(), null),
     leaderBlock: o[341]?.toInt() ?? leaderBlock,
+    textHeight: o[140]?.toDouble() ?? textHeight,
+    textStyle: o[340]?.toInt() ?? textStyle,
+    textColor: o[178] == null ? textColor : colorFrom(o[178]!.toInt(), null),
   );
 }
 
@@ -50,7 +65,7 @@ class DwgDimStyle {
 DwgDimStyle readDimStyle(DwgObject o) {
   final r = o.data;
   final v = o.version;
-  double scale, size, gap;
+  double scale, size, gap, text;
   bool above;
   if (v.isR13R14) {
     for (var i = 0; i < 11; i++) {
@@ -76,8 +91,9 @@ DwgDimStyle readDimStyle(DwgObject o) {
     for (var i = 0; i < 7; i++) {
       r.readBD(); // DIMEXO ... DIMTM
     }
-    for (var i = 0; i < 7; i++) {
-      r.readBD(); // DIMTXT ... DIMTFAC
+    text = r.readBD(); // DIMTXT
+    for (var i = 0; i < 6; i++) {
+      r.readBD(); // DIMCEN ... DIMTFAC
     }
     gap = r.readBD();
     return DwgDimStyle(
@@ -85,6 +101,7 @@ DwgDimStyle readDimStyle(DwgObject o) {
       arrowSize: size,
       textAbove: above,
       gap: gap,
+      textHeight: text,
     );
   }
   o.readTV(); // DIMPOST
@@ -107,8 +124,9 @@ DwgDimStyle readDimStyle(DwgObject o) {
   r.readBS(); // DIMZIN
   r.readBS(); // DIMAZIN
   if (v.isR2007Plus) r.readBS(); // DIMARCSYM
-  for (var i = 0; i < 7; i++) {
-    r.readBD(); // DIMTXT ... DIMTFAC
+  text = r.readBD(); // DIMTXT
+  for (var i = 0; i < 6; i++) {
+    r.readBD(); // DIMCEN ... DIMTFAC
   }
   gap = r.readBD();
   r.readBD(); // DIMALTRND
@@ -118,8 +136,10 @@ DwgDimStyle readDimStyle(DwgObject o) {
     r.readBit(); // DIMTOFL, DIMSAH, DIMTIX, DIMSOXD
   }
   final color = o.readCmc();
+  o.readCmc(); // DIMCLRE
+  final textColor = o.readCmc();
   o.readHandle(); // xref block
-  o.readHandle(); // DIMTXSTY
+  final textStyle = o.readHandle(); // DIMTXSTY
   final block = o.readHandle(); // DIMLDRBLK
   return DwgDimStyle(
     scale: scale,
@@ -128,6 +148,9 @@ DwgDimStyle readDimStyle(DwgObject o) {
     gap: gap,
     color: color,
     leaderBlock: block,
+    textHeight: text,
+    textStyle: textStyle,
+    textColor: textColor,
   );
 }
 
@@ -221,6 +244,24 @@ CadImage readImage(DwgDrawingBuilder b, DwgObject o, CadEntityProps p) {
     brightness: brightness,
     contrast: contrast,
     fade: fade,
+  );
+}
+
+/// Decodes a WIPEOUT, which is stored like an image clipped to the area
+/// it hides.
+CadWipeout readWipeout(DwgDrawingBuilder b, DwgObject o, CadEntityProps p) {
+  final i = readImage(b, o, p);
+  return CadWipeout(
+    p,
+    boundary: CadWipeout.imageBoundary(
+      position: i.position,
+      u: i.u,
+      v: i.v,
+      width: i.pixelWidth,
+      height: i.pixelHeight,
+      clip: i.clipped ? i.clip : const [],
+    ),
+    frame: b.wipeoutFrames,
   );
 }
 

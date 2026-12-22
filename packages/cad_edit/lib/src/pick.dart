@@ -16,18 +16,23 @@ class CadPickIndex {
         _entities.add(s);
         _prims.add([]);
         _bounds.add(CadBounds());
+        _reach.add(CadBounds());
         return _entities.length - 1;
       }();
       _prims[i].add(p);
       _bounds[i].addBounds(p.bounds);
+      _reach[i].addBounds(p.reach);
     }
-    _grid = _Grid(_bounds);
+    _grid = _Grid(_reach);
   }
 
   final _index = Map<CadEntity, int>.identity();
   final _entities = <CadEntity>[];
   final _prims = <List<CadPrimitive>>[];
   final _bounds = <CadBounds>[];
+
+  /// Boxes to search in, which hold all of an endless line.
+  final _reach = <CadBounds>[];
   late final _Grid _grid;
 
   int get length => _entities.length;
@@ -70,7 +75,7 @@ class CadPickIndex {
       x + tolerance,
       y + tolerance,
     )) {
-      final b = _bounds[i];
+      final b = _reach[i];
       if (x < b.minX - tolerance ||
           x > b.maxX + tolerance ||
           y < b.minY - tolerance ||
@@ -95,7 +100,7 @@ class CadPickIndex {
   /// Entities whose extents overlap the rectangle, in no particular order.
   Iterable<CadEntity> near(double x0, double y0, double x1, double y1) sync* {
     for (final i in _grid.query(x0, y0, x1, y1)) {
-      final b = _bounds[i];
+      final b = _reach[i];
       if (b.maxX >= x0 && b.minX <= x1 && b.maxY >= y0 && b.minY <= y1) {
         yield _entities[i];
       }
@@ -132,7 +137,7 @@ class CadPickIndex {
       if (prims.isEmpty) continue;
       final b = CadBounds();
       for (final p in prims) {
-        b.addBounds(p.bounds);
+        b.addBounds(p.reach);
       }
       if (b.isEmpty) continue;
       final inside =
@@ -311,6 +316,10 @@ double _distance(
         if (d < best) best = d;
       }
       return best;
+    // A mask is picked by its frame, like an image, so that what lies on top
+    // of it stays within reach.
+    case CadFill(color: backgroundColor):
+      return double.infinity;
     case CadFill(:final rings):
       var inside = false;
       var best = double.infinity;
@@ -499,6 +508,8 @@ bool _touches(
           return true;
         }
       }
+      return false;
+    case CadFill(color: backgroundColor):
       return false;
     case CadFill(:final rings):
       for (final r in rings) {

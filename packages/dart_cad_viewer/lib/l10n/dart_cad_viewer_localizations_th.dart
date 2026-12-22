@@ -262,6 +262,21 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get entityImage => 'รูปภาพ';
 
   @override
+  String get entityWipeout => 'พื้นที่ปิดทับ';
+
+  @override
+  String get entityMultiline => 'เส้นหลายแนว';
+
+  @override
+  String get entityConstructionLine => 'เส้นช่วยสร้าง';
+
+  @override
+  String get entityRay => 'รังสี';
+
+  @override
+  String get entityTolerance => 'พิกัดความเผื่อ';
+
+  @override
   String get commandLine => 'เส้นตรง';
 
   @override

@@ -70,11 +70,13 @@ class CadDisplayListBuilder {
   );
 
   /// Builds just [entities] (previews of new or edited entities), resolved
-  /// against the drawing's layers and blocks.
+  /// against the drawing's layers and blocks. Endless lines are drawn past
+  /// [around], the extents of what they are shown with.
   CadDisplayList buildEntities(
     List<CadEntity> entities, {
     double? unitsPerMm,
-  }) => _build(entities, unitsPerMm: unitsPerMm);
+    CadBounds? around,
+  }) => _build(entities, unitsPerMm: unitsPerMm, around: around);
 
   static const _root = _Ctx(CadMatrix.identity);
 
@@ -85,9 +87,11 @@ class CadDisplayListBuilder {
     List<CadEntity> entities, {
     bool paper = false,
     double? unitsPerMm,
+    CadBounds? around,
   }) {
     _out.clear();
     _behind.clear();
+    _masks.clear();
     _layers.clear();
     var firstViewport = true;
     for (final e in entities) {
@@ -113,7 +117,7 @@ class CadDisplayListBuilder {
       }
     }
     return CadDisplayList(
-      [..._behind, ..._out],
+      _finished(around),
       layers: _layers.toList(),
       unitsPerMm: unitsPerMm,
     );
@@ -184,21 +188,26 @@ class CadDisplayListBuilder {
     }
     final saved = List.of(_out);
     final savedBehind = List.of(_behind);
+    final savedMasks = List.of(_masks);
     _out.clear();
     _behind.clear();
+    _masks.clear();
     _frozen = {for (final l in vp.frozenLayers) l.toUpperCase()};
     final ctx = _Ctx(m);
     for (final e in drawing.modelSpace) {
       _entity(e, ctx);
     }
     _frozen = const {};
-    final children = [..._behind, ..._out];
+    final children = _finished();
     _out
       ..clear()
       ..addAll(saved);
     _behind
       ..clear()
       ..addAll(savedBehind);
+    _masks
+      ..clear()
+      ..addAll(savedMasks);
     if (children.isEmpty) return;
     final hw = vp.width / 2, hh = vp.height / 2;
     final cx = vp.center.x, cy = vp.center.y;
@@ -231,14 +240,16 @@ class CadDisplayListBuilder {
   List<CadPrimitive> _buildPlanModel() {
     final saved = List.of(_out);
     final savedBehind = List.of(_behind);
+    final savedMasks = List.of(_masks);
     final savedLayers = Set.of(_layers);
     _out.clear();
     _behind.clear();
+    _masks.clear();
     _layers.clear();
     for (final e in drawing.modelSpace) {
       _entity(e, _root);
     }
-    final model = [..._behind, ..._out];
+    final model = _finished();
     _planModelLayers = Set.of(_layers);
     _out
       ..clear()
@@ -246,6 +257,9 @@ class CadDisplayListBuilder {
     _behind
       ..clear()
       ..addAll(savedBehind);
+    _masks
+      ..clear()
+      ..addAll(savedMasks);
     _layers
       ..clear()
       ..addAll(savedLayers);
@@ -267,6 +281,10 @@ class CadDisplayListBuilder {
     List<CadArcSpan>? mapArcs(List<CadArcSpan>? arcs) =>
         arcs == null ? null : [for (final a in arcs) a.mapped(m)];
 
+    (double, double)? from((double, double)? at) => at == null
+        ? null
+        : (m.a * at.$1 + m.b * at.$2 + m.tx, m.d * at.$1 + m.e * at.$2 + m.ty);
+
     final CadPrimitive q = switch (p) {
       CadStroke() => CadStroke(
         p.layer,
@@ -275,12 +293,14 @@ class CadDisplayListBuilder {
         closed: p.closed,
         lineweight: p.lineweight,
         arcs: mapArcs(p.arcs),
+        endlessFrom: from(p.endlessFrom),
       ),
       CadSegments() => CadSegments(
         p.layer,
         p.color,
         map(p.points),
         lineweight: p.lineweight,
+        endlessFrom: from(p.endlessFrom),
       ),
       CadFill() => CadFill(p.layer, p.color, [
         for (final r in p.rings) map(r),
@@ -628,6 +648,142 @@ class CadDisplayListBuilder {
   final _behind = <CadPrimitive>[];
   bool _toBack = false;
 
+  /// The masks drawn so far.
+  final _masks = <CadPrimitive>[];
+
+  /// Adds [p] beneath everything else, or in its turn when a mask drawn
+  /// before it would then hide it.
+  void _addBehind(CadPrimitive p) {
+    final b = p.bounds;
+    final masked = _masks.any((mask) {
+      final o = mask.bounds;
+      return o.maxX > b.minX &&
+          o.minX < b.maxX &&
+          o.maxY > b.minY &&
+          o.minY < b.maxY;
+    });
+    (masked ? _out : _behind).add(p);
+  }
+
+  /// Endless lines waiting for a length, which until then are strokes from
+  /// their start to a point further on, with their dash patterns.
+  final _endless =
+      Map<CadPrimitive, ({List<double>? pattern, bool bothWays})>.identity();
+
+  /// How many times the size of the drawing an endless line goes past it.
+  static const _endlessReach = 100.0;
+
+  /// Everything drawn, with endless lines given a length now that the size
+  /// of the drawing is known.
+  List<CadPrimitive> _finished([CadBounds? around]) {
+    final all = [..._behind, ..._out];
+    if (_endless.isEmpty) return all;
+    final size = CadBounds();
+    if (around != null) size.addBounds(around);
+    for (final p in all) {
+      size.addBounds(p.bounds);
+    }
+    final diagonal = math.sqrt(
+      size.width * size.width + size.height * size.height,
+    );
+    final reach = diagonal > 0 ? diagonal * _endlessReach : 1e6;
+    for (var i = 0; i < all.length; i++) {
+      final p = all[i];
+      if (_endless.remove(p) case final line?) {
+        all[i] =
+            _endlessLine(
+                p as CadStroke,
+                line.pattern,
+                line.bothWays,
+                reach,
+                diagonal,
+              )
+              ..source = p.source
+              ..frozenBy = p.frozenBy;
+      }
+    }
+    return all;
+  }
+
+  static CadPrimitive _endlessLine(
+    CadStroke p,
+    List<double>? pattern,
+    bool bothWays,
+    double reach,
+    double diagonal,
+  ) {
+    final xy = p.points, x = xy[0], y = xy[1];
+    var dx = xy[2] - x, dy = xy[3] - y;
+    final l = math.sqrt(dx * dx + dy * dy);
+    dx /= l;
+    dy /= l;
+    Float64List line(double length) => Float64List.fromList([
+      if (bothWays) ...[x - dx * length, y - dy * length] else ...[x, y],
+      x + dx * length,
+      y + dy * length,
+    ]);
+    if (pattern != null) {
+      // As many dashes as a line may have, if those get past the drawing.
+      final period = pattern.fold(0.0, (s, d) => s + d.abs());
+      final most = maxDashes / pattern.length * period * 0.49;
+      final length = math.min(reach, most);
+      if (length > diagonal) {
+        final dashes = _dash(line(length), false, pattern, 1);
+        if (dashes != null) {
+          return CadSegments(
+            p.layer,
+            p.color,
+            dashes,
+            lineweight: p.lineweight,
+            endlessFrom: (x, y),
+          );
+        }
+      }
+    }
+    return CadStroke(
+      p.layer,
+      p.color,
+      line(reach),
+      lineweight: p.lineweight,
+      endlessFrom: (x, y),
+    );
+  }
+
+  void _ray(CadRay e, String layer, int color, int lw, CadMatrix m) {
+    final from = m.map(e.start), to = m.mapVector(e.direction);
+    // Seen end on, it is a point.
+    final flat = math.sqrt(to.x * to.x + to.y * to.y) <= 1e-9 * to.length;
+    final p = CadStroke(
+      layer,
+      color,
+      Float64List.fromList([
+        from.x,
+        from.y,
+        if (!flat) ...[from.x + to.x, from.y + to.y],
+      ]),
+      lineweight: lw < 0 ? 0 : lw,
+      endlessFrom: (from.x, from.y),
+    );
+    if (!flat) {
+      final scale = m.planarScale;
+      final pattern = _pattern;
+      _endless[p] = (
+        pattern: pattern == null ? null : [for (final d in pattern) d * scale],
+        bothWays: e.bothWays,
+      );
+    }
+    _layers.add(layer);
+    _out.add(p);
+  }
+
+  void _wipeout(CadWipeout e, String layer, int color, int lw, CadMatrix m) {
+    if (e.boundary.length < 3) return;
+    final mask = _out.length;
+    _fill(layer, backgroundColor, [e.boundary], m);
+    _masks.addAll(_out.skip(mask));
+    if (e.frame) _stroke(layer, color, lw, e.boundary, m, closed: true);
+  }
+
   void _fill(
     String layer,
     int color,
@@ -651,14 +807,13 @@ class CadDisplayListBuilder {
     }
     if (out.isEmpty) return;
     _layers.add(layer);
-    (_toBack ? _behind : _out).add(
-      CadFill(
-        layer,
-        color,
-        out,
-        arcs: outArcs.any((a) => a != null) ? outArcs : null,
-      ),
+    final fill = CadFill(
+      layer,
+      color,
+      out,
+      arcs: outArcs.any((a) => a != null) ? outArcs : null,
     );
+    _toBack ? _addBehind(fill) : _out.add(fill);
   }
 
   void _entity(CadEntity e, _Ctx ctx) {
@@ -831,6 +986,18 @@ class CadDisplayListBuilder {
         _leader(e, layer, color, lw, lt, ctx);
       case CadImage():
         _image(e, layer, color, lw, ctx);
+      case CadRay():
+        _ray(e, layer, color, lw, m);
+      case CadWipeout():
+        _wipeout(e, layer, color, lw, m);
+      case CadMLine():
+        for (final part in e.toEntities()) {
+          _entity(part, ctx);
+        }
+      case CadTolerance():
+        for (final part in e.toEntities()) {
+          _entity(part, ctx);
+        }
     }
   }
 
@@ -921,21 +1088,11 @@ class CadDisplayListBuilder {
   void _image(CadImage e, String layer, int color, int lw, _Ctx ctx) {
     CadVec3 at(double x, double y) => e.position + e.u * x + e.v * y;
     final w = e.pixelWidth, h = e.pixelHeight;
-    // Clip boundaries count from the centre of the corner pixel.
-    final clip = [
-      if (e.clipped && e.displayFlags & 4 != 0)
-        for (final p in e.clip) CadVec3(p.x + 0.5, p.y + 0.5),
-    ];
-    final corners = switch (clip.length) {
-      0 || 1 => [CadVec3.zero, CadVec3(w, 0), CadVec3(w, h), CadVec3(0, h)],
-      2 => [
-        clip[0],
-        CadVec3(clip[1].x, clip[0].y),
-        clip[1],
-        CadVec3(clip[0].x, clip[1].y),
-      ],
-      _ => clip,
-    };
+    final corners = CadImage.clipCorners(
+      e.clipped && e.displayFlags & 4 != 0 ? e.clip : const [],
+      w,
+      h,
+    );
     final outline = [for (final c in corners) at(c.x, c.y)];
     _pattern = null;
     _stroke(layer, color, lw, outline, ctx.m, closed: true);
@@ -944,7 +1101,7 @@ class CadDisplayListBuilder {
     final origin = ctx.m.map(e.position);
     final across = ctx.m.mapVector(e.u * w), up = ctx.m.mapVector(e.v * h);
     // Beneath the linework, which is usually traced over it.
-    _behind.add(
+    _addBehind(
       CadRaster(
         layer,
         color,
@@ -1240,11 +1397,24 @@ class CadDisplayListBuilder {
     String? linetype,
     _Ctx ctx,
   ) {
+    _content(ins, layer, color, lw, linetype, ctx);
+    // On top, as the block may hold a mask for them to be read against.
     for (final a in ins.shownAttributes) {
       final l = _layerOf(a, ctx);
       if (_frozen.contains(l.toUpperCase())) continue;
       _text(a, l, _colorOf(a, l, ctx), ctx.m);
     }
+  }
+
+  /// What the block of [ins] draws.
+  void _content(
+    CadInsert ins,
+    String layer,
+    int color,
+    int lw,
+    String? linetype,
+    _Ctx ctx,
+  ) {
     if (ctx.depth >= maxDepth) return;
     final block = drawing.block(ins.block);
     if (block == null) return;
@@ -1294,7 +1464,7 @@ class CadDisplayListBuilder {
     }
     _expanding.remove(key);
     if (clipped) {
-      final children = [..._behind, ..._out];
+      final children = _finished();
       _out
         ..clear()
         ..addAll(saved!);
