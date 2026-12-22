@@ -232,6 +232,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get saveAsDxf => 'Salva come DXF…';
 
   @override
+  String get addShxFonts => 'Aggiungi font SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString font SHX aggiunti',
+      one: '1 font SHX aggiunto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Nessuno di questi file è un font SHX';
+
+  @override
   String get language => 'Lingua';
 
   @override
@@ -804,4 +825,51 @@ class AppLocalizationsIt extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'Impossibile stampare: $error';
   }
+
+  @override
+  String get sheetBase => 'Base';
+
+  @override
+  String get sheetAddHem => 'Aggiungi orlo';
+
+  @override
+  String get sheetStartMiter => 'Taglio obliquo iniziale';
+
+  @override
+  String get sheetEndMiter => 'Taglio obliquo finale';
+
+  @override
+  String get sheetReliefWidth => 'Larghezza scarico';
+
+  @override
+  String get sheetReliefDepth => 'Profondità scarico';
+
+  @override
+  String get sheetMeasure => 'Lunghezza da';
+
+  @override
+  String get sheetMeasureOutside => 'Facce esterne';
+
+  @override
+  String get sheetMeasureTangent => 'Fine della piega';
+
+  @override
+  String get sheetHoles => 'Fori';
+
+  @override
+  String sheetHole(int number) {
+    return 'Foro $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Foro tondo';
+
+  @override
+  String get sheetRectangularHole => 'Foro rettangolare';
+
+  @override
+  String get sheetDeleteHole => 'Elimina foro';
+
+  @override
+  String get sheetWidth => 'Larghezza';
 }

@@ -236,6 +236,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveAsDxf => 'حفظ بتنسيق DXF…';
 
   @override
+  String get addShxFonts => 'إضافة خطوط SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمت إضافة $countString خط SHX',
+      many: 'تمت إضافة $countString خط SHX',
+      few: 'تمت إضافة $countString خطوط SHX',
+      two: 'تمت إضافة خطي SHX',
+      one: 'تمت إضافة خط SHX واحد',
+      zero: 'لم تتم إضافة أي خط SHX',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'لا يوجد خط SHX بين هذه الملفات';
+
+  @override
   String get language => 'اللغة';
 
   @override
@@ -813,4 +838,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'تعذّرت الطباعة: $error';
   }
+
+  @override
+  String get sheetBase => 'القاعدة';
+
+  @override
+  String get sheetAddHem => 'إضافة طية حافة';
+
+  @override
+  String get sheetStartMiter => 'شطف البداية';
+
+  @override
+  String get sheetEndMiter => 'شطف النهاية';
+
+  @override
+  String get sheetReliefWidth => 'عرض التحرير';
+
+  @override
+  String get sheetReliefDepth => 'عمق التحرير';
+
+  @override
+  String get sheetMeasure => 'الطول من';
+
+  @override
+  String get sheetMeasureOutside => 'الأوجه الخارجية';
+
+  @override
+  String get sheetMeasureTangent => 'نهاية الثني';
+
+  @override
+  String get sheetHoles => 'الثقوب';
+
+  @override
+  String sheetHole(int number) {
+    return 'ثقب $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'ثقب دائري';
+
+  @override
+  String get sheetRectangularHole => 'ثقب مستطيل';
+
+  @override
+  String get sheetDeleteHole => 'حذف الثقب';
+
+  @override
+  String get sheetWidth => 'العرض';
 }

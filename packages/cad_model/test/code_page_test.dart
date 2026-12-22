@@ -68,6 +68,18 @@ void main() {
     }
   });
 
+  test('encoding is decoding backwards', () {
+    int? code(String page, String s) =>
+        CadCodePage.named(page)!.encode(s.runes.single);
+    expect(code('ANSI_1251', 'Ж'), 0xC6);
+    expect(code('ANSI_1251', 'A'), 0x41);
+    expect(code('ANSI_1251', 'é'), isNull);
+    expect(code('ANSI_932', '表'), 0x955C);
+    expect(code('ANSI_932', '\uFF71'), 0xB1);
+    expect(code('ANSI_936', '件'), 0xBCFE);
+    expect(code('ANSI_936', 'é'), 0xA8A6);
+  });
+
   test('names', () {
     expect(CadCodePage.named('Ansi_1251')!.name, 'Windows-1251');
     expect(CadCodePage.named('ascii'), same(CadCodePage.windows1252));

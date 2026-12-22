@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-const em = 1 / 0.7;
+const em = 1 / cadCapHeight;
 
 CadTextRun run(
   String text, {

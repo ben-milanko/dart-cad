@@ -233,6 +233,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get saveAsDxf => 'Als DXF speichern…';
 
   @override
+  String get addShxFonts => 'SHX-Schriften hinzufügen…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX-Schriften hinzugefügt',
+      one: '1 SHX-Schrift hinzugefügt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Keine dieser Dateien ist eine SHX-Schrift';
+
+  @override
   String get language => 'Sprache';
 
   @override
@@ -807,4 +828,51 @@ class AppLocalizationsDe extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'Drucken nicht möglich: $error';
   }
+
+  @override
+  String get sheetBase => 'Grundplatte';
+
+  @override
+  String get sheetAddHem => 'Umschlag hinzufügen';
+
+  @override
+  String get sheetStartMiter => 'Gehrung am Anfang';
+
+  @override
+  String get sheetEndMiter => 'Gehrung am Ende';
+
+  @override
+  String get sheetReliefWidth => 'Freistellungsbreite';
+
+  @override
+  String get sheetReliefDepth => 'Freistellungstiefe';
+
+  @override
+  String get sheetMeasure => 'Länge ab';
+
+  @override
+  String get sheetMeasureOutside => 'Außenflächen';
+
+  @override
+  String get sheetMeasureTangent => 'Biegungsende';
+
+  @override
+  String get sheetHoles => 'Löcher';
+
+  @override
+  String sheetHole(int number) {
+    return 'Loch $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Rundes Loch';
+
+  @override
+  String get sheetRectangularHole => 'Rechteckiges Loch';
+
+  @override
+  String get sheetDeleteHole => 'Loch löschen';
+
+  @override
+  String get sheetWidth => 'Breite';
 }
