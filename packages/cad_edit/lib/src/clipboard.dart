@@ -127,7 +127,9 @@ class CadClipboard {
           basePoint: block.basePoint,
           entities: [for (final e in block.entities) bring(e)],
           isXref: block.isXref,
+          isOverlay: block.isOverlay,
           xrefPath: block.xrefPath,
+          fromXref: block.fromXref,
           attributeDefinitions: block.attributeDefinitions,
         ),
       );

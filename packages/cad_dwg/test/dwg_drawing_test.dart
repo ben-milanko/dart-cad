@@ -260,7 +260,9 @@ void main() {
         );
         expect(d.blocks['XR']!.isXref, isTrue);
         expect(d.blocks['XR']!.xrefPath, 'other.dwg');
+        expect(d.blocks['XR']!.isOverlay, isFalse);
         expect(d.blocks['OV']!.isXref, isTrue);
+        expect(d.blocks['OV']!.isOverlay, isTrue);
         expect(d.blocks['B']!.entities.single, isA<CadCircle>());
 
         final inserts = d.modelSpace.whereType<CadInsert>().toList();

@@ -56,6 +56,7 @@ class _BlockInfo {
   final String name;
   CadVec3 base = CadVec3.zero;
   bool isXref = false;
+  bool isOverlay = false;
   String xrefPath = '';
   List<int> owned = const [];
 }
@@ -191,6 +192,7 @@ class DwgDrawingBuilder {
           basePoint: b.base,
           entities: entities,
           isXref: b.isXref,
+          isOverlay: b.isOverlay,
           xrefPath: b.xrefPath,
         );
       }
@@ -430,6 +432,7 @@ class DwgDrawingBuilder {
     final info = _BlockInfo(o.handle, name)
       ..base = base
       ..isXref = isXref || overlaid
+      ..isOverlay = overlaid
       ..xrefPath = xrefPath;
     _blocks[o.handle] = info;
     o.readHandle(); // NULL

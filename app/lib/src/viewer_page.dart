@@ -1,4 +1,4 @@
-import 'dart:io' show Directory, File, FileSystemEntity, FileSystemException;
+import 'dart:io' show File, FileSystemEntity, FileSystemException;
 
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
@@ -18,6 +18,7 @@ import 'command_line.dart';
 import 'info_dialog.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
+import 'sibling_files.dart';
 import 'text_prompt.dart';
 import 'start_view.dart';
 import 'tool_palette.dart';
@@ -480,28 +481,6 @@ class _ViewerPageState extends State<ViewerPage> {
     }
   }
 
-  /// Reads the files [bytes] references from the folder of [path] (desktop
-  /// only; matched case-insensitively, as DGN references often are).
-  Map<String, Uint8List> _siblings(Uint8List bytes, String? path) {
-    final wanted = cadReferencedFiles(bytes);
-    if (path == null || kIsWeb || wanted.isEmpty) return const {};
-    final dir = File(path).parent;
-    final found = <String, Uint8List>{};
-    try {
-      final files = {
-        for (final f in Directory(dir.path).listSync().whereType<File>())
-          f.uri.pathSegments.last.toLowerCase(): f,
-      };
-      for (final name in wanted) {
-        final f = files[name.toLowerCase()];
-        if (f != null) found[name] = f.readAsBytesSync();
-      }
-    } catch (_) {
-      // Unreadable folder (e.g. sandboxed): open without references.
-    }
-    return found;
-  }
-
   Future<void> _load(String name, Uint8List bytes, {String? path}) async {
     setState(() {
       _loading = name;
@@ -510,7 +489,7 @@ class _ViewerPageState extends State<ViewerPage> {
     try {
       final drawing = await openCadDrawing(
         bytes,
-        references: _siblings(bytes, path),
+        loadReference: path == null || kIsWeb ? null : siblingReader(path),
       );
       if (!mounted) return;
       final old = _controller;
