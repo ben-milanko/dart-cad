@@ -1720,6 +1720,18 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => '删除';
+
+  @override
+  String get promptLeaderStart => '指定箭头所指的点';
+
+  @override
+  String get promptLeaderNext => '指定下一点（按 Enter 输入注释）';
+
+  @override
+  String get promptLeaderText => '输入注释（按 Enter 表示无）';
+
+  @override
+  String get helpLeader => '带注释的箭头';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3434,4 +3446,16 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordDelete => '刪除';
+
+  @override
+  String get promptLeaderStart => '指定箭頭所指的點';
+
+  @override
+  String get promptLeaderNext => '指定下一點（按 Enter 輸入註解）';
+
+  @override
+  String get promptLeaderText => '輸入註解（按 Enter 表示無）';
+
+  @override
+  String get helpLeader => '帶註解的箭頭';
 }

@@ -518,5 +518,9 @@
   "promptViewport": "Sélectionnez une fenêtre",
   "promptViewportShape": "Sélectionnez un objet fermé comme contour de la fenêtre",
   "noteViewportShape": "Une fenêtre peut prendre la forme d'une polyligne fermée, d'un cercle, d'une ellipse ou d'une spline fermée à plat sur la feuille.",
-  "keywordDelete": "Supprimer"
+  "keywordDelete": "Supprimer",
+  "promptLeaderStart": "Spécifiez ce que la flèche désigne",
+  "promptLeaderNext": "Spécifiez le point suivant (Entrée pour saisir la note)",
+  "promptLeaderText": "Saisissez la note (Entrée pour aucune)",
+  "helpLeader": "Flèche avec une note"
 }

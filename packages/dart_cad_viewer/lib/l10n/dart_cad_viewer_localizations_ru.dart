@@ -1779,4 +1779,16 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Удалить';
+
+  @override
+  String get promptLeaderStart => 'Точка, на которую указывает стрелка';
+
+  @override
+  String get promptLeaderNext => 'Следующая точка (Enter — ввести примечание)';
+
+  @override
+  String get promptLeaderText => 'Введите примечание (Enter — без него)';
+
+  @override
+  String get helpLeader => 'Стрелка с примечанием';
 }

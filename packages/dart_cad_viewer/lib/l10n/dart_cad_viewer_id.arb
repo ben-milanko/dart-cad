@@ -518,5 +518,9 @@
   "promptViewport": "Pilih viewport",
   "promptViewportShape": "Pilih objek tertutup sebagai tepi viewport",
   "noteViewportShape": "Viewport dapat dipotong ke polyline tertutup, lingkaran, elips, atau spline tertutup yang rata pada lembar.",
-  "keywordDelete": "Hapus"
+  "keywordDelete": "Hapus",
+  "promptLeaderStart": "Tentukan yang ditunjuk panah",
+  "promptLeaderNext": "Tentukan titik berikutnya (Enter untuk mengetik catatan)",
+  "promptLeaderText": "Masukkan catatan (Enter untuk tanpa catatan)",
+  "helpLeader": "Panah dengan catatan"
 }

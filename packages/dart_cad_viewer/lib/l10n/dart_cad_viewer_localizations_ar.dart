@@ -1754,4 +1754,16 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'حذف';
+
+  @override
+  String get promptLeaderStart => 'حدد ما يشير إليه السهم';
+
+  @override
+  String get promptLeaderNext => 'حدد النقطة التالية (Enter لكتابة الملاحظة)';
+
+  @override
+  String get promptLeaderText => 'أدخل الملاحظة (Enter لعدم الإضافة)';
+
+  @override
+  String get helpLeader => 'سهم مع ملاحظة';
 }

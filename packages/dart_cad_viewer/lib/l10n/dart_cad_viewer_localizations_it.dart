@@ -1809,4 +1809,17 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Elimina';
+
+  @override
+  String get promptLeaderStart => 'Specificare cosa indica la freccia';
+
+  @override
+  String get promptLeaderNext =>
+      'Specificare punto successivo (Invio per scrivere la nota)';
+
+  @override
+  String get promptLeaderText => 'Immettere la nota (Invio per nessuna)';
+
+  @override
+  String get helpLeader => 'Freccia con una nota';
 }

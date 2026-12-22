@@ -518,5 +518,9 @@
   "promptViewport": "Wybierz rzutnię",
   "promptViewportShape": "Wybierz zamknięty obiekt jako krawędź rzutni",
   "noteViewportShape": "Rzutnię można przyciąć do zamkniętej polilinii, okręgu, elipsy lub zamkniętego splajnu leżącego płasko na arkuszu.",
-  "keywordDelete": "Usuń"
+  "keywordDelete": "Usuń",
+  "promptLeaderStart": "Określ, na co wskazuje strzałka",
+  "promptLeaderNext": "Określ następny punkt (Enter, aby wpisać notatkę)",
+  "promptLeaderText": "Wpisz notatkę (Enter, aby pominąć)",
+  "helpLeader": "Strzałka z notatką"
 }

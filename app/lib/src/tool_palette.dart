@@ -44,6 +44,7 @@ const drawItems = [
   PaletteItem('MTEXT', 'MText', 'MT', icon: Icons.notes),
   PaletteItem('POINT', 'Point', 'PO', glyph: CadGlyph.point),
   PaletteItem('DIMLINEAR', 'Dimension', 'DLI', glyph: CadGlyph.dimension),
+  PaletteItem('LEADER', 'Leader', 'LE', icon: Icons.call_received),
   PaletteItem('HATCH', 'Hatch', 'H', icon: Icons.texture),
   PaletteItem('BLOCK', 'Block', 'B', icon: Icons.widgets_outlined),
   PaletteItem('INSERT', 'Insert block', 'I', icon: Icons.add_box_outlined),

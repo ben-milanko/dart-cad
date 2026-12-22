@@ -518,5 +518,9 @@
   "promptViewport": "選取視埠",
   "promptViewportShape": "選取封閉物件作為視埠邊界",
   "noteViewportShape": "視埠可以裁剪為平放在圖紙上的封閉聚合線、圓、橢圓或封閉雲形線。",
-  "keywordDelete": "刪除"
+  "keywordDelete": "刪除",
+  "promptLeaderStart": "指定箭頭所指的點",
+  "promptLeaderNext": "指定下一點（按 Enter 輸入註解）",
+  "promptLeaderText": "輸入註解（按 Enter 表示無）",
+  "helpLeader": "帶註解的箭頭"
 }

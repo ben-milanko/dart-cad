@@ -1779,4 +1779,17 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'हटाएँ';
+
+  @override
+  String get promptLeaderStart => 'तीर किस ओर इशारा करे, निर्दिष्ट करें';
+
+  @override
+  String get promptLeaderNext =>
+      'अगला बिंदु निर्दिष्ट करें (नोट लिखने के लिए Enter)';
+
+  @override
+  String get promptLeaderText => 'नोट दर्ज करें (कोई नहीं के लिए Enter)';
+
+  @override
+  String get helpLeader => 'नोट के साथ तीर';
 }

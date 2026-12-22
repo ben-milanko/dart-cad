@@ -1797,4 +1797,17 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Löschen';
+
+  @override
+  String get promptLeaderStart => 'Punkt angeben, auf den der Pfeil zeigt';
+
+  @override
+  String get promptLeaderNext =>
+      'Nächsten Punkt angeben (Enter, um die Notiz einzugeben)';
+
+  @override
+  String get promptLeaderText => 'Notiz eingeben (Enter für keine)';
+
+  @override
+  String get helpLeader => 'Pfeil mit einer Notiz';
 }

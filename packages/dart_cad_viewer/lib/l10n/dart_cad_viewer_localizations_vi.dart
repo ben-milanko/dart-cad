@@ -1770,4 +1770,17 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Xóa';
+
+  @override
+  String get promptLeaderStart => 'Chỉ định điểm mũi tên chỉ vào';
+
+  @override
+  String get promptLeaderNext =>
+      'Chỉ định điểm tiếp theo (Enter để nhập ghi chú)';
+
+  @override
+  String get promptLeaderText => 'Nhập ghi chú (Enter nếu không có)';
+
+  @override
+  String get helpLeader => 'Mũi tên kèm ghi chú';
 }

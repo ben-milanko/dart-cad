@@ -518,5 +518,9 @@
   "promptViewport": "Select a viewport",
   "promptViewportShape": "Select a closed object for the edge of the viewport",
   "noteViewportShape": "A viewport can be cut to a closed polyline, circle, ellipse or spline that lies flat on the sheet.",
-  "keywordDelete": "Delete"
+  "keywordDelete": "Delete",
+  "promptLeaderStart": "Specify what the arrow points at",
+  "promptLeaderNext": "Specify next point (Enter to type the note)",
+  "promptLeaderText": "Enter the note (Enter for none)",
+  "helpLeader": "Arrow with a note"
 }

@@ -518,5 +518,9 @@
   "promptViewport": "Seleziona una finestra",
   "promptViewportShape": "Seleziona un oggetto chiuso come bordo della finestra",
   "noteViewportShape": "Una finestra può essere ritagliata con una polilinea chiusa, un cerchio, un'ellisse o una spline chiusa che giace piana sul foglio.",
-  "keywordDelete": "Elimina"
+  "keywordDelete": "Elimina",
+  "promptLeaderStart": "Specificare cosa indica la freccia",
+  "promptLeaderNext": "Specificare punto successivo (Invio per scrivere la nota)",
+  "promptLeaderText": "Immettere la nota (Invio per nessuna)",
+  "helpLeader": "Freccia con una nota"
 }
