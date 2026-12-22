@@ -3,6 +3,7 @@
 /// tessellation. Pure Dart.
 library;
 
+export 'src/arc_span.dart';
 export 'src/builder.dart';
 export 'src/display_list.dart';
 export 'src/fonts.dart';
