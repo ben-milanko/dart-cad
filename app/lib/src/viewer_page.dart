@@ -2302,7 +2302,8 @@ class _SpaceTabs extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            for (final s in spaces)
+            // A block being edited is open beside them.
+            for (final s in [if (c.editedBlock != null) c.space, ...spaces])
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 2),
                 child: _SpaceTab(controller: c, space: s),
