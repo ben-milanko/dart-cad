@@ -243,6 +243,9 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get commandPoint => 'Punto';
 
   @override
+  String get commandPolygon => 'Poligono';
+
+  @override
   String get commandDimension => 'Quota';
 
   @override
@@ -279,6 +282,12 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get commandFillet => 'Raccordo';
 
   @override
+  String get commandChamfer => 'Cima';
+
+  @override
+  String get commandBreak => 'Spezza';
+
+  @override
   String get commandArray => 'Serie';
 
   @override
@@ -309,7 +318,16 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get helpRectang => 'Rettangolo per due angoli';
 
   @override
+  String get helpEllipse => 'Ellisse tramite i suoi assi';
+
+  @override
+  String get helpPolygon => 'Poligono regolare per centro o lato';
+
+  @override
   String get helpText => 'Testo su una riga';
+
+  @override
+  String get helpMtext => 'Testo su più righe, a capo in un riquadro';
 
   @override
   String get helpPoint => 'Punto';
@@ -359,6 +377,12 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get helpFillet => 'Arrotonda o squadra l\'angolo tra due linee';
+
+  @override
+  String get helpChamfer => 'Smussa l\'angolo tra due linee';
+
+  @override
+  String get helpBreak => 'Rimuove parte di un oggetto o lo divide';
 
   @override
   String get helpExplode => 'Scompone blocchi e polilinee nelle loro parti';
@@ -417,6 +441,39 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       'Specificare altro angolo (o @larghezza,altezza)';
 
   @override
+  String get promptEllipseAxisStart => 'Specificare punto finale dell\'asse';
+
+  @override
+  String get promptEllipseAxisEnd =>
+      'Specificare altro punto finale dell\'asse';
+
+  @override
+  String get promptEllipseCenter => 'Specificare centro dell\'ellisse';
+
+  @override
+  String get promptEllipseOther => 'Specificare distanza dall\'altro asse';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Immettere numero di lati <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Specificare centro del poligono';
+
+  @override
+  String get promptPolygonFit =>
+      'Inscritto nel cerchio o circoscritto al cerchio? <Inscritto>';
+
+  @override
+  String get promptPolygonEdgeStart =>
+      'Specificare primo punto finale del lato';
+
+  @override
+  String get promptPolygonEdgeEnd =>
+      'Specificare secondo punto finale del lato';
+
+  @override
   String get promptPoint => 'Specificare un punto';
 
   @override
@@ -433,6 +490,14 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Immettere testo';
+
+  @override
+  String get promptMtextCorner =>
+      'Specificare angolo opposto (o digitare una larghezza)';
+
+  @override
+  String get promptMtextNext =>
+      'Immettere riga successiva (Enter per terminare)';
 
   @override
   String get promptSelectObjects => 'Selezionare oggetti';
@@ -501,6 +566,31 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get promptFilletSecond => 'Selezionare seconda linea';
 
   @override
+  String promptChamferDistance1(String distance) {
+    return 'Specificare prima distanza di cimatura <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'Specificare seconda distanza di cimatura <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'Selezionare prima linea (distanze $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Selezionare oggetto da spezzare';
+
+  @override
+  String get promptBreakFirst => 'Specificare primo punto di spezzatura';
+
+  @override
+  String get promptBreakSecond =>
+      'Specificare secondo punto di spezzatura (@ divide senza spazio)';
+
+  @override
   String get promptArrayRows => 'Immettere numero di righe <1>';
 
   @override
@@ -567,6 +657,27 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get keywordRadius => 'Raggio';
 
   @override
+  String get keywordCenter => 'Centro';
+
+  @override
+  String get keywordEdge => 'Lato';
+
+  @override
+  String get keywordInscribed => 'Inscritto';
+
+  @override
+  String get keywordCircumscribed => 'Circoscritto';
+
+  @override
+  String get keywordHeight => 'Altezza';
+
+  @override
+  String get keywordDistance => 'Distanza';
+
+  @override
+  String get keywordFirst => 'Primo punto';
+
+  @override
   String get keywordSolid => 'Pieno';
 
   @override
@@ -588,6 +699,20 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get noteFilletFailed =>
       'Le linee sono parallele o troppo corte per quel raggio.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER funziona con le linee.';
+
+  @override
+  String get noteChamferFailed =>
+      'Le linee sono parallele o troppo corte per quelle distanze.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK funziona con linee, archi, cerchi, ellissi e polilinee.';
+
+  @override
+  String get noteBreakFailed => 'Niente da spezzare tra quei punti.';
 
   @override
   String get noteNothingExplodes =>

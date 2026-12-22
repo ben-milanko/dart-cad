@@ -307,6 +307,10 @@
   "@commandPoint": {
     "description": "Draw command display name."
   },
+  "commandPolygon": "Polygon",
+  "@commandPolygon": {
+    "description": "Draw command display name."
+  },
   "commandDimension": "Dimension",
   "@commandDimension": {
     "description": "Draw command display name."
@@ -355,6 +359,14 @@
   "@commandFillet": {
     "description": "Modify command display name."
   },
+  "commandChamfer": "Chamfer",
+  "@commandChamfer": {
+    "description": "Modify command display name."
+  },
+  "commandBreak": "Break",
+  "@commandBreak": {
+    "description": "Modify command display name (cuts a gap in an object)."
+  },
   "commandArray": "Array",
   "@commandArray": {
     "description": "Modify command display name."
@@ -395,9 +407,21 @@
   "@helpRectang": {
     "description": "Help for RECTANG."
   },
+  "helpEllipse": "Ellipse by its axes",
+  "@helpEllipse": {
+    "description": "Help for ELLIPSE."
+  },
+  "helpPolygon": "Regular polygon by center or edge",
+  "@helpPolygon": {
+    "description": "Help for POLYGON."
+  },
   "helpText": "Single-line text",
   "@helpText": {
     "description": "Help for TEXT."
+  },
+  "helpMtext": "Text on several lines, wrapped in a box",
+  "@helpMtext": {
+    "description": "Help for MTEXT."
   },
   "helpPoint": "Point",
   "@helpPoint": {
@@ -462,6 +486,14 @@
   "helpFillet": "Round or square the corner between two lines",
   "@helpFillet": {
     "description": "Help for FILLET."
+  },
+  "helpChamfer": "Bevel the corner between two lines",
+  "@helpChamfer": {
+    "description": "Help for CHAMFER."
+  },
+  "helpBreak": "Remove part of an object, or split it",
+  "@helpBreak": {
+    "description": "Help for BREAK."
   },
   "helpExplode": "Break blocks and polylines into their parts",
   "@helpExplode": {
@@ -535,6 +567,47 @@
   "@promptOtherCorner": {
     "description": "Command prompt (RECTANG). Keep \"@\" and the comma: it is typed coordinate syntax."
   },
+  "promptEllipseAxisStart": "Specify endpoint of axis",
+  "@promptEllipseAxisStart": {
+    "description": "Command prompt (ELLIPSE): an end of the first axis."
+  },
+  "promptEllipseAxisEnd": "Specify other endpoint of axis",
+  "@promptEllipseAxisEnd": {
+    "description": "Command prompt (ELLIPSE)."
+  },
+  "promptEllipseCenter": "Specify center of ellipse",
+  "@promptEllipseCenter": {
+    "description": "Command prompt (ELLIPSE)."
+  },
+  "promptEllipseOther": "Specify distance to other axis",
+  "@promptEllipseOther": {
+    "description": "Command prompt (ELLIPSE): from the center to the end of the second axis."
+  },
+  "promptPolygonSides": "Enter number of sides <{count}>",
+  "@promptPolygonSides": {
+    "description": "Command prompt (POLYGON); count is the default.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "promptPolygonCenter": "Specify center of polygon",
+  "@promptPolygonCenter": {
+    "description": "Command prompt (POLYGON)."
+  },
+  "promptPolygonFit": "Inscribed in circle or circumscribed about it? <Inscribed>",
+  "@promptPolygonFit": {
+    "description": "Command prompt (POLYGON): whether the corners lie on the circle, or its sides touch it. Use the same words as keywordInscribed and keywordCircumscribed."
+  },
+  "promptPolygonEdgeStart": "Specify first endpoint of edge",
+  "@promptPolygonEdgeStart": {
+    "description": "Command prompt (POLYGON)."
+  },
+  "promptPolygonEdgeEnd": "Specify second endpoint of edge",
+  "@promptPolygonEdgeEnd": {
+    "description": "Command prompt (POLYGON)."
+  },
   "promptPoint": "Specify a point",
   "@promptPoint": {
     "description": "Command prompt (POINT)."
@@ -559,6 +632,14 @@
   "promptEnterText": "Enter text",
   "@promptEnterText": {
     "description": "Command prompt (TEXT): type the text."
+  },
+  "promptMtextCorner": "Specify opposite corner (or type a width)",
+  "@promptMtextCorner": {
+    "description": "Command prompt (MTEXT)."
+  },
+  "promptMtextNext": "Enter next line (Enter to finish)",
+  "@promptMtextNext": {
+    "description": "Command prompt (MTEXT)."
   },
   "promptSelectObjects": "Select objects",
   "@promptSelectObjects": {
@@ -647,6 +728,48 @@
   "@promptFilletSecond": {
     "description": "Command prompt (FILLET)."
   },
+  "promptChamferDistance1": "Specify first chamfer distance <{distance}>",
+  "@promptChamferDistance1": {
+    "description": "Command prompt (CHAMFER).",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "promptChamferDistance2": "Specify second chamfer distance <{distance}>",
+  "@promptChamferDistance2": {
+    "description": "Command prompt (CHAMFER).",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "promptChamferFirst": "Select first line (distances {first}, {second})",
+  "@promptChamferFirst": {
+    "description": "Command prompt (CHAMFER).",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "promptBreakSelect": "Select object to break",
+  "@promptBreakSelect": {
+    "description": "Command prompt (BREAK)."
+  },
+  "promptBreakFirst": "Specify first break point",
+  "@promptBreakFirst": {
+    "description": "Command prompt (BREAK)."
+  },
+  "promptBreakSecond": "Specify second break point (@ splits without a gap)",
+  "@promptBreakSecond": {
+    "description": "Command prompt (BREAK); @ is typed."
+  },
   "promptArrayRows": "Enter number of rows <1>",
   "@promptArrayRows": {
     "description": "Command prompt (ARRAY)."
@@ -732,6 +855,34 @@
   "@keywordRadius": {
     "description": "Command option label (FILLET)."
   },
+  "keywordCenter": "Center",
+  "@keywordCenter": {
+    "description": "Command option (ELLIPSE)."
+  },
+  "keywordEdge": "Edge",
+  "@keywordEdge": {
+    "description": "Command option (POLYGON): draw from one side."
+  },
+  "keywordInscribed": "Inscribed",
+  "@keywordInscribed": {
+    "description": "Command option (POLYGON): inside the circle."
+  },
+  "keywordCircumscribed": "Circumscribed",
+  "@keywordCircumscribed": {
+    "description": "Command option (POLYGON): around the circle."
+  },
+  "keywordHeight": "Height",
+  "@keywordHeight": {
+    "description": "Command option (MTEXT): text height."
+  },
+  "keywordDistance": "Distance",
+  "@keywordDistance": {
+    "description": "Command option (CHAMFER)."
+  },
+  "keywordFirst": "First point",
+  "@keywordFirst": {
+    "description": "Command option (BREAK): choose the first break point again."
+  },
   "keywordSolid": "Solid",
   "@keywordSolid": {
     "description": "Hatch pattern option (HATCH)."
@@ -759,6 +910,22 @@
   "noteFilletFailed": "Lines are parallel or too short for that radius.",
   "@noteFilletFailed": {
     "description": "Command line message (FILLET)."
+  },
+  "noteChamferLinesOnly": "CHAMFER works on lines.",
+  "@noteChamferLinesOnly": {
+    "description": "Command line message; CHAMFER is the command name and stays English."
+  },
+  "noteChamferFailed": "Lines are parallel or too short for those distances.",
+  "@noteChamferFailed": {
+    "description": "Command line message (CHAMFER)."
+  },
+  "noteBreakUnsupported": "BREAK works on lines, arcs, circles, ellipses and polylines.",
+  "@noteBreakUnsupported": {
+    "description": "Command line message; BREAK is the command name and stays English."
+  },
+  "noteBreakFailed": "Nothing to break between those points.",
+  "@noteBreakFailed": {
+    "description": "Command line message (BREAK)."
   },
   "noteNothingExplodes": "Nothing in the selection explodes.",
   "@noteNothingExplodes": {
