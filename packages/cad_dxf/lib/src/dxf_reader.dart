@@ -1603,9 +1603,7 @@ class _DxfReader {
     for (final (i, v) in entities.indexed) {
       if (v is! CadViewport) continue;
       final shape = byHandle[_viewportShapes[v]];
-      if (shape == null ||
-          !CadViewport.canBeBoundary(shape) ||
-          !used.add(shape)) {
+      if (shape == null || !v.canBeCutTo(shape) || !used.add(shape)) {
         continue;
       }
       entities[i] = v.withBoundary(shape);
