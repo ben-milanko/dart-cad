@@ -69,6 +69,14 @@ class _ImageDef {
   final users = <(int, int)>[];
 }
 
+/// The MLINESTYLE object for one multiline style.
+class _MLineStyleOut {
+  _MLineStyleOut(this.handle, this.name, this.style);
+  final int handle;
+  final String name;
+  final CadMLineStyle style;
+}
+
 /// Assigns table names that AutoCAD accepts: invalid characters become
 /// `_` and names that collide case-insensitively get a numeric suffix.
 class _Names {
@@ -175,6 +183,12 @@ class _DxfWriter {
   final _dimStyles = _Names();
   final _dimStyleHandles = <String, int>{};
   final _images = <String, _ImageDef>{};
+
+  /// By what they look like: two drawings pasted together can have
+  /// different styles of one name.
+  final _mlineStyles = <String, _MLineStyleOut>{};
+  final _mlineNames = _Names();
+  bool? _wipeoutFrames;
   late final DxfDrawingData _data = switch (d.formatData) {
     final DxfDrawingData x => x,
     _ => DxfDrawingData(),
@@ -198,7 +212,7 @@ class _DxfWriter {
     // everything else is numbered from 0x30. All are known before any
     // section is written, so tables can point forward.
     const hRootDict = 0xC, hGroupDict = 0xD, hLayoutDict = 0x1A;
-    const hMlineDict = 0x17, hMlineStd = 0x18;
+    const hMlineDict = 0x17;
     const tables = {
       'BLOCK_RECORD': 1,
       'LAYER': 2,
@@ -276,7 +290,6 @@ class _DxfWriter {
       hGroupDict,
       hLayoutDict,
       hMlineDict,
-      hMlineStd,
       hModelLayout,
     );
 
@@ -300,21 +313,25 @@ class _DxfWriter {
       ..i(90, 0)
       ..i(280, 0)
       ..i(281, 0);
-    if (_images.isNotEmpty) {
-      for (final (name, cls, flags, isEntity) in const [
-        ('IMAGE', 'AcDbRasterImage', 127, 1),
-        ('IMAGEDEF', 'AcDbRasterImageDef', 0, 0),
-        ('IMAGEDEF_REACTOR', 'AcDbRasterImageDefReactor', 1, 0),
-      ]) {
-        classes
-          ..raw(0, 'CLASS')
-          ..raw(1, name)
-          ..raw(2, cls)
-          ..raw(3, 'ISM')
-          ..i(90, flags)
-          ..i(280, 0)
-          ..i(281, isEntity);
-      }
+    for (final (name, cls, app, flags, isEntity) in [
+      if (_images.isNotEmpty) ...const [
+        ('IMAGE', 'AcDbRasterImage', 'ISM', 127, 1),
+        ('IMAGEDEF', 'AcDbRasterImageDef', 'ISM', 0, 0),
+        ('IMAGEDEF_REACTOR', 'AcDbRasterImageDefReactor', 'ISM', 1, 0),
+      ],
+      if (_wipeoutFrames != null) ...const [
+        ('WIPEOUT', 'AcDbWipeout', 'WipeOut', 127, 1),
+        ('WIPEOUTVARIABLES', 'AcDbWipeoutVariables', 'WipeOut', 0, 0),
+      ],
+    ]) {
+      classes
+        ..raw(0, 'CLASS')
+        ..raw(1, name)
+        ..raw(2, cls)
+        ..raw(3, app)
+        ..i(90, flags)
+        ..i(280, 0)
+        ..i(281, isEntity);
     }
     section('CLASSES', classes);
     section('TABLES', tablesOut);
@@ -407,6 +424,13 @@ class _DxfWriter {
           e.frozenLayers.forEach(_layers.add);
         case CadLeader():
           _addDimStyle(e.style);
+        case CadTolerance():
+          _addDimStyle(e.style);
+          _styles[e.textStyle];
+        case CadMLine():
+          for (final l in e.style.elements) {
+            if (l.linetype.name case final n?) _ltype(n);
+          }
         default:
       }
     }
@@ -437,6 +461,15 @@ class _DxfWriter {
     final u = name.toUpperCase();
     if (u == 'BYBLOCK' || u == 'BYLAYER' || u == 'CONTINUOUS') {
       return _ltypes[_canonLtype(u)];
+    }
+    if (!_ltypes.has(name)) {
+      // Names are case-insensitive.
+      for (final known in _ltypes.order) {
+        if (known.toUpperCase() == u) {
+          _ltypes.alias(name, _ltypes[known]);
+          break;
+        }
+      }
     }
     return _ltypes[name];
   }
@@ -931,6 +964,18 @@ class _DxfWriter {
         _leader(o, e, owner, paper);
       case CadImage():
         _image(o, e, owner, paper);
+      case CadRay():
+        _head(o, e.bothWays ? 'XLINE' : 'RAY', p, owner, paper);
+        o
+          ..raw(100, e.bothWays ? 'AcDbXline' : 'AcDbRay')
+          ..pt(10, e.start)
+          ..pt(11, e.direction.normalized());
+      case CadWipeout():
+        _wipeout(o, e, owner, paper);
+      case CadMLine():
+        _mline(o, e, owner, paper);
+      case CadTolerance():
+        _tolerance(o, e, owner, paper);
     }
   }
 
@@ -1214,6 +1259,211 @@ class _DxfWriter {
     o.raw(1002, '}');
   }
 
+  void _wipeout(_Out o, CadWipeout e, int owner, bool paper) {
+    if (e.boundary.length < 3) return;
+    _wipeoutFrames = (_wipeoutFrames ?? false) || e.frame;
+    // The plane of the boundary (Newell's method), facing up.
+    var n = CadVec3.zero;
+    for (var i = 0; i < e.boundary.length; i++) {
+      final a = e.boundary[i], b = e.boundary[(i + 1) % e.boundary.length];
+      n += CadVec3(
+        (a.y - b.y) * (a.z + b.z),
+        (a.z - b.z) * (a.x + b.x),
+        (a.x - b.x) * (a.y + b.y),
+      );
+    }
+    n = n.normalized() * (n.z < 0 ? -1 : 1);
+    final (x, y, z) = n.x.abs() < 1e-9 && n.y.abs() < 1e-9
+        ? (const CadVec3(1, 0), const CadVec3(0, 1), CadVec3.unitZ)
+        : ocsAxes(n);
+    // A one pixel image as large as the boundary, clipped to it.
+    final box = CadBounds();
+    for (final p in e.boundary) {
+      box.add(p.dot(x), p.dot(y));
+    }
+    final w = box.width > 0 ? box.width : 1.0;
+    final h = box.height > 0 ? box.height : 1.0;
+    final corners = [...e.boundary, e.boundary.first];
+    _head(o, 'WIPEOUT', e.props, owner, paper);
+    o
+      ..raw(100, 'AcDbWipeout')
+      ..i(90, 0)
+      ..pt(10, x * box.minX + y * box.minY + z * e.boundary.first.dot(z))
+      ..pt(11, x * w)
+      ..pt(12, y * h)
+      ..pt2(13, 1, 1)
+      ..h(340, 0)
+      ..i(70, 7)
+      ..i(280, 1)
+      ..i(281, 50)
+      ..i(282, 50)
+      ..i(283, 0)
+      ..h(360, 0)
+      ..i(71, 2)
+      ..i(91, corners.length);
+    for (final p in corners) {
+      o.pt2(
+        14,
+        (p.dot(x) - box.minX) / w - 0.5,
+        0.5 - (p.dot(y) - box.minY) / h,
+      );
+    }
+  }
+
+  _MLineStyleOut _mlineStyle(CadMLineStyle s) {
+    final key = [
+      s.name.toUpperCase(),
+      s.description,
+      s.flags,
+      s.fillColor,
+      s.startAngle,
+      s.endAngle,
+      for (final l in s.elements) ...[l.offset, l.color, l.linetype],
+    ].join('\u0000');
+    return _mlineStyles[key] ??= () {
+      final clean = s.name.replaceAll(_Names._invalid, '_').trim();
+      final name = _mlineNames.add(key, fixed: clean.isEmpty ? '_' : clean);
+      return _MLineStyleOut(
+        name.toUpperCase() == 'STANDARD' ? 0x18 : _alloc(),
+        name,
+        s,
+      );
+    }();
+  }
+
+  void _mline(_Out o, CadMLine e, int owner, bool paper) {
+    if (e.vertices.isEmpty) return;
+    final style = _mlineStyle(e.style);
+    _head(o, 'MLINE', e.props, owner, paper);
+    o
+      ..raw(100, 'AcDbMline')
+      ..str(2, style.name)
+      ..h(340, style.handle)
+      ..d(40, e.scale)
+      ..i(70, e.justification)
+      ..i(
+        71,
+        1 | (e.closed ? 2 : 0) | (e.startCap ? 0 : 4) | (e.endCap ? 0 : 8),
+      )
+      ..i(72, e.vertices.length)
+      ..i(73, e.style.elements.length)
+      ..pt(10, e.vertices.first.point)
+      ..pt(210, e.normal);
+    for (final v in e.vertices) {
+      o
+        ..pt(11, v.point)
+        ..pt(12, v.direction)
+        ..pt(13, v.miter);
+      for (var k = 0; k < e.style.elements.length; k++) {
+        final params = k < v.params.length ? v.params[k] : const <double>[];
+        o.i(74, params.length);
+        for (final p in params) {
+          o.d(41, p);
+        }
+        o.i(75, 0);
+      }
+    }
+  }
+
+  void _mlineStyleObject(_Out o, _MLineStyleOut s, int dict) {
+    void color(CadColor c) {
+      switch (c) {
+        case CadByBlock():
+          o.i(62, 0);
+        case CadByLayer():
+          o.i(62, 256);
+        case CadIndexColor(:final index):
+          o.i(62, index.clamp(1, 255));
+        case CadTrueColor(:final rgb):
+          o
+            ..i(62, nearestAci(rgb))
+            ..i(420, rgb & 0xFFFFFF);
+      }
+    }
+
+    o
+      ..raw(0, 'MLINESTYLE')
+      ..h(5, s.handle)
+      ..raw(102, '{ACAD_REACTORS')
+      ..h(330, dict)
+      ..raw(102, '}')
+      ..h(330, dict)
+      ..raw(100, 'AcDbMlineStyle')
+      ..str(2, s.name)
+      ..i(70, s.style.flags)
+      ..str(3, s.style.description);
+    color(s.style.fillColor);
+    o
+      ..d(51, s.style.startAngle * radToDeg)
+      ..d(52, s.style.endAngle * radToDeg)
+      ..i(71, s.style.elements.length);
+    for (final l in s.style.elements) {
+      o.d(49, l.offset);
+      color(l.color);
+      final linetype = l.linetype;
+      o.str(6, switch (linetype.name) {
+        final n? => _ltype(n),
+        null => linetype.isByBlock ? 'BYBLOCK' : 'BYLAYER',
+      });
+    }
+  }
+
+  void _tolerance(_Out o, CadTolerance e, int owner, bool paper) {
+    _head(o, 'TOLERANCE', e.props, owner, paper);
+    o
+      ..raw(100, 'AcDbFcf')
+      ..str(3, _dimStyles[e.style])
+      ..pt(10, e.position)
+      ..raw(
+        1,
+        e.text.split('\n').map((l) => caretSafe(escapeDxfString(l))).join('^J'),
+      )
+      ..pt(210, e.normal)
+      ..pt(11, e.xAxis);
+    // What the dimension style has otherwise, or isn't there to say.
+    final style = _dimStyleByName[e.style.toUpperCase()];
+    double value(int code, double def) => double.parse(
+      style?.values.where((t) => t.code == code).firstOrNull?.value ?? '$def',
+    );
+    final scale = value(40, 1), size = scale == 0 ? 1.0 : scale;
+    bool differs(double a, double b) => (a - b).abs() > 1e-9 * a.abs();
+    final sized =
+        differs(e.textHeight, value(140, 0.18) * size) ||
+        differs(e.gap, value(147, 0.09).abs() * size);
+    int aci(CadColor c) => switch (c) {
+      CadByBlock() => 0,
+      CadByLayer() => 256,
+      CadIndexColor(:final index) => index,
+      CadTrueColor(:final rgb) => nearestAci(rgb),
+    };
+    final overrides = <(int, int, String)>[
+      if (sized) ...[
+        (40, 1040, '1.0'),
+        (140, 1040, formatDxfDouble(e.textHeight)),
+        (147, 1040, formatDxfDouble(e.gap)),
+      ],
+      if (aci(e.lineColor) != value(176, 0)) (176, 1070, '${aci(e.lineColor)}'),
+      if (aci(e.textColor) != value(178, 0)) (178, 1070, '${aci(e.textColor)}'),
+      if (_styles[style?.textStyle ?? 'Standard'] != _styles[e.textStyle])
+        (
+          340,
+          1005,
+          _styleHandles[_styles[e.textStyle]]!.toRadixString(16).toUpperCase(),
+        ),
+    ];
+    if (overrides.isEmpty) return;
+    o
+      ..raw(1001, 'ACAD')
+      ..raw(1000, 'DSTYLE')
+      ..raw(1002, '{');
+    for (final (code, type, v) in overrides) {
+      o
+        ..i(1070, code)
+        ..raw(type, v);
+    }
+    o.raw(1002, '}');
+  }
+
   void _image(_Out o, CadImage e, int owner, bool paper) {
     final h = _head(o, 'IMAGE', e.props, owner, paper);
     final def = _images[e.path] ??= _ImageDef(_alloc(), e);
@@ -1348,7 +1598,6 @@ class _DxfWriter {
     int groups,
     int layouts,
     int mlines,
-    int mlineStd,
     int modelLayout,
   ) {
     void dict(int handle, int owner, Map<String, int> entries) {
@@ -1373,18 +1622,23 @@ class _DxfWriter {
     }
 
     final imageDict = _images.isEmpty ? 0 : _alloc();
+    final frames = _wipeoutFrames == null ? 0 : _alloc();
+    if (!_mlineNames._used.contains('STANDARD')) {
+      _mlineStyle(const CadMLineStyle('Standard'));
+    }
     dict(root, 0, {
       if (imageDict != 0) 'ACAD_IMAGE_DICT': imageDict,
       'ACAD_GROUP': groups,
       'ACAD_LAYOUT': layouts,
       'ACAD_MLINESTYLE': mlines,
+      if (frames != 0) 'ACAD_WIPEOUT_VARS': frames,
     });
     dict(groups, root, const {});
     dict(layouts, root, {
       'Model': modelLayout,
       for (final l in _layouts) l.name: l.handle,
     });
-    dict(mlines, root, {'Standard': mlineStd});
+    dict(mlines, root, {for (final s in _mlineStyles.values) s.name: s.handle});
 
     if (imageDict != 0) {
       final names = _Names();
@@ -1402,27 +1656,20 @@ class _DxfWriter {
       _layout(o, l.handle, layouts, l.name, l.tabOrder, l.block.record, l);
     }
 
-    o
-      ..raw(0, 'MLINESTYLE')
-      ..h(5, mlineStd)
-      ..raw(102, '{ACAD_REACTORS')
-      ..h(330, mlines)
-      ..raw(102, '}')
-      ..h(330, mlines)
-      ..raw(100, 'AcDbMlineStyle')
-      ..raw(2, 'Standard')
-      ..i(70, 0)
-      ..raw(3, '')
-      ..i(62, 256)
-      ..d(51, 90)
-      ..d(52, 90)
-      ..i(71, 2)
-      ..d(49, 0.5)
-      ..i(62, 256)
-      ..raw(6, 'BYLAYER')
-      ..d(49, -0.5)
-      ..i(62, 256)
-      ..raw(6, 'BYLAYER');
+    for (final s in _mlineStyles.values) {
+      _mlineStyleObject(o, s, mlines);
+    }
+    if (frames != 0) {
+      o
+        ..raw(0, 'WIPEOUTVARIABLES')
+        ..h(5, frames)
+        ..raw(102, '{ACAD_REACTORS')
+        ..h(330, root)
+        ..raw(102, '}')
+        ..h(330, root)
+        ..raw(100, 'AcDbWipeoutVariables')
+        ..i(70, _wipeoutFrames! ? 1 : 0);
+    }
   }
 
   /// The file name without folder and extension, as AutoCAD names images.

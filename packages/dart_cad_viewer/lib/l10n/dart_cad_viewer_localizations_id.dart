@@ -228,6 +228,21 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get entityImage => 'Gambar';
 
   @override
+  String get entityWipeout => 'Penutup';
+
+  @override
+  String get entityMultiline => 'Multigaris';
+
+  @override
+  String get entityConstructionLine => 'Garis konstruksi';
+
+  @override
+  String get entityRay => 'Sinar';
+
+  @override
+  String get entityTolerance => 'Toleransi';
+
+  @override
   String get commandLine => 'Garis';
 
   @override

@@ -148,6 +148,12 @@ class CadClipboard {
           }
           final name = place(e.block);
           if (name != e.block) return _reference(e, name);
+        case CadMLine():
+          for (final l in e.style.elements) {
+            if (l.linetype.name case final n?) linetype(n);
+          }
+        case CadTolerance():
+          style(e.textStyle);
         default:
       }
       return e;
