@@ -1367,57 +1367,202 @@ class DgnV8Reader {
     );
   }
 
-  /// Note leaders: dimensions whose type byte at 0x85 is 0x35, with two
-  /// points, the arrow tip (x, y, z from 0x130) and the next point back
-  /// along the leader (from 0x160, after a record marker FFFF at 0x158).
-  /// The byte before the type is 8, 9 or 11, by the version that wrote the
-  /// element; only 8 and 9 are drawn. Other dimension types (0x01 is a
-  /// linear dimension) are not drawn yet.
+  /// Note leaders and linear dimensions.
   ///
-  /// The arrowhead's size is stored, whatever the leader's length: 0xE8 its
+  /// 0x84 is 8, 9 or 11, by the version that wrote the element, and 0x85
+  /// the dimension type: 0x35 a note's leader, 0x01 a linear dimension.
+  /// Other types are not drawn yet. 0x87 is the point count, and 48-byte
+  /// point records follow from 0x130 (x, y, z, then see [_linearDimension];
+  /// at 0x28 a text index, FFFF for none, and flags).
+  List<CadEntity>? _dimension(_El e, CadEntityProps p) {
+    final version = e.u8(0x84);
+    if (version != 8 && version != 9 && version != 11) return null;
+    final n = e.u8(0x87);
+    if (n < 2 || !e.has(0x130, n * 48) || e.u16(0x158) != 0xFFFF) return null;
+    final points = [for (var i = 0; i < n; i++) _pt(e, 0x130 + i * 48, e.is3d)];
+    if (points.any((v) => !v.length.isFinite)) return null;
+    return switch (e.u8(0x85)) {
+      0x35 => _noteLeader(e, p, points),
+      // How a 3D dimension stores its axes isn't known.
+      0x01 when !e.is3d => _linearDimension(e, p, points),
+      _ => null,
+    };
+  }
+
+  /// A note's leader: [points] from the arrow tip to the note.
+  List<CadEntity>? _noteLeader(_El e, CadEntityProps p, List<CadVec3> points) {
+    final leader = points[1] - points[0];
+    final length = leader.length;
+    if (length == 0) return null;
+    return [
+      ?_arrowhead(e, p, points[0], leader * (1 / length)),
+      if (points.length == 2)
+        CadLine(p, start: points[0], end: points[1])
+      else
+        _poly(p, points),
+    ];
+  }
+
+  /// The filled arrowhead of dimension [e] with its [tip] at one end and
+  /// its body towards the unit vector [dir].
+  ///
+  /// The size is stored, whatever the length of the line it ends: 0xE8 its
   /// length and 0xF0 its full width, in UORs. Measured on the plots of
   /// leaders from 1.6 to 22 mm long: 1800 by 900 plots as 1.8 by 0.9 mm
   /// and 2500 by 833 as 2.5 by 0.83 mm.
-  List<CadEntity>? _dimension(_El e, CadEntityProps p) {
-    final version = e.u8(0x84);
-    if ((version != 8 && version != 9) ||
-        e.u8(0x85) != 0x35 ||
-        e.u16(0x158) != 0xFFFF) {
+  CadHatch? _arrowhead(_El e, CadEntityProps p, CadVec3 tip, CadVec3 dir) {
+    final length = e.f64(0xE8) / _scale;
+    final width = e.f64(0xF0) / _scale;
+    if (!length.isFinite || !width.isFinite || length <= 0 || width <= 0) {
       return null;
     }
-    final tip = _pt(e, 0x130, e.is3d);
-    final back = _pt(e, 0x160, e.is3d);
-    final leader = back - tip;
-    final length = leader.length;
-    if (length == 0 || !length.isFinite) return null;
-    final line = CadLine(p, start: tip, end: back);
-    final arrowLength = e.f64(0xE8) / _scale;
-    final arrowWidth = e.f64(0xF0) / _scale;
-    if (!arrowLength.isFinite ||
-        !arrowWidth.isFinite ||
-        arrowLength <= 0 ||
-        arrowWidth <= 0) {
-      return [line];
-    }
-    final dir = leader * (1 / length);
-    final base = tip + dir * arrowLength;
-    final side = CadVec3(-dir.y, dir.x) * (arrowWidth / 2);
+    final base = tip + dir * length;
+    final side = CadVec3(-dir.y, dir.x) * (width / 2);
     final a = base + side, b = base - side;
-    return [
-      CadHatch(
-        p,
-        loops: [
-          [
-            CadPolylineVertex(tip.x, tip.y),
-            CadPolylineVertex(a.x, a.y),
-            CadPolylineVertex(b.x, b.y),
-          ],
+    return CadHatch(
+      p,
+      loops: [
+        [
+          CadPolylineVertex(tip.x, tip.y),
+          CadPolylineVertex(a.x, a.y),
+          CadPolylineVertex(b.x, b.y),
         ],
-        solid: true,
-        elevation: tip.z,
-      ),
-      line,
+      ],
+      solid: true,
+      elevation: tip.z,
+    );
+  }
+
+  /// A linear dimension, or a chain of them, measuring between successive
+  /// [points].
+  ///
+  /// Checked against the plots of three drawings: 0x78 the scale from
+  /// drawing to measured lengths; 0x98 and 0xA0 the text's width and
+  /// height; 0xC0 and 0xC8 the witness lines' gap and overshoot (always
+  /// equal, so which is which is a guess), 0xD0 and 0xD8 the text's margins
+  /// (likewise), 0xE0 the length of a line outside the witness lines;
+  /// 0x110-0x128 a 2x2 matrix with the measured direction and the direction
+  /// towards the dimension line as its columns. A point record has at 0x18
+  /// the first point's distance to the dimension line, and for later points
+  /// the place of the text (see below).
+  List<CadEntity>? _linearDimension(
+    _El e,
+    CadEntityProps p,
+    List<CadVec3> points,
+  ) {
+    final along = CadVec3(e.f64(0x110), e.f64(0x120));
+    final away = CadVec3(e.f64(0x118), e.f64(0x128));
+    final offset = e.f64(0x148) / _scale;
+    if ((along.length - 1).abs() > 1e-3 ||
+        (away.length - 1).abs() > 1e-3 ||
+        !offset.isFinite) {
+      return null;
+    }
+    double size(int at) {
+      final v = e.f64(at) / _scale;
+      return v.isFinite && v > 0 ? v : 0;
+    }
+
+    final gap = size(0xC0), overshoot = size(0xC8);
+    final margin = size(0xD0), outside = size(0xE0);
+    final textWidth = size(0x98), textHeight = size(0xA0);
+
+    // Each point carried to the dimension line.
+    final onLine = [
+      for (final v in points)
+        v + away * (offset - (v - points.first).dot(away)),
     ];
+    final out = <CadEntity>[];
+    for (final (i, v) in points.indexed) {
+      final distance = (onLine[i] - v).dot(away);
+      final dir = away * (distance < 0 ? -1.0 : 1.0);
+      out.add(
+        CadLine(p, start: v + dir * gap, end: onLine[i] + dir * overshoot),
+      );
+    }
+
+    // Text reads left to right, or bottom to top.
+    var angle = math.atan2(along.y, along.x);
+    final flipped = angle > math.pi / 2 + 1e-6 || angle <= -math.pi / 2 + 1e-6;
+    if (flipped) angle += angle > 0 ? -math.pi : math.pi;
+    final up = CadVec3(-math.sin(angle), math.cos(angle));
+
+    for (var i = 1; i < points.length; i++) {
+      final a = onLine[i - 1], b = onLine[i];
+      final measured = (b - a).dot(along);
+      final length = measured.abs();
+      if (length == 0) continue;
+      final dir = along * measured.sign;
+      final record = 0x130 + i * 48;
+      final label = _dimensionLabel(
+        e,
+        points.length,
+        e.u16(record + 0x28),
+        length,
+      );
+
+      // Arrowheads go outside when the element says so, or when they and
+      // the text don't fit. Digits in the plots are 0.74 of the text width.
+      final forced = e.u8(0x10B) & 0x80 != 0;
+      final fits = length >= 2 * outside + label.length * textWidth * 0.74;
+      final inside = !forced && fits;
+      final reach = inside ? CadVec3.zero : dir * outside;
+      out
+        ..add(CadLine(p, start: a - reach, end: b + reach))
+        ..addAll([
+          ?_arrowhead(e, p, a, inside ? dir : dir * -1),
+          ?_arrowhead(e, p, b, inside ? dir * -1 : dir),
+        ]);
+      if (label.isEmpty || textHeight == 0 || textWidth == 0) continue;
+
+      // Above the middle of the line, unless bit 0x80 of the flags is
+      // clear: then the text was moved, and starts a margin past the
+      // stored distance from the first point.
+      final centred = e.u8(record + 0x2A) & 0x80 != 0;
+      final moved = e.f64(record + 0x18) / _scale + margin;
+      if (!centred && !moved.isFinite) continue;
+      final at = (centred ? (a + b) * 0.5 : a + along * moved) + up * margin;
+      out.add(
+        CadText(
+          p,
+          text: label,
+          position: at,
+          alignPoint: at,
+          height: textHeight,
+          rotation: angle,
+          widthFactor: (textWidth / textHeight).clamp(0.05, 20.0),
+          hAlign: centred
+              ? CadTextHAlign.center
+              : flipped
+              ? CadTextHAlign.right
+              : CadTextHAlign.left,
+        ),
+      );
+    }
+    return out;
+  }
+
+  /// The label of a measured [length]: the measurement, or the text typed
+  /// in its place, where `*` stands for the measurement.
+  ///
+  /// A typed text is at 0x60 past the [n] point records. Only elements with
+  /// one were seen (index 0), so others are left out rather than guessed.
+  String _dimensionLabel(_El e, int n, int textIndex, double length) {
+    final tail = 0x130 + n * 48;
+    final scale = e.f64(0x78);
+    var value = '';
+    if (scale.isFinite && scale > 0) {
+      // 0x11 at 0x2C past the points is on every sample, all labelled in
+      // whole units. Other formats aren't known: keep two decimals.
+      final v = length * scale;
+      value = e.u32(tail + 0x2C) == 0x11
+          ? v.toStringAsFixed(0)
+          : v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+    }
+    if (textIndex == 0xFFFF) return value;
+    if (textIndex != 0) return '';
+    final at = tail + 0x60;
+    return e._string(at, e.linkageStart - at).trim().replaceAll('*', value);
   }
 
   /// A multiline, drawn as its work line (the offset lines of its profile
