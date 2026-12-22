@@ -431,5 +431,22 @@
   "noteDimLine": "Selezionare una linea.",
   "noteDimParallel": "Queste linee sono parallele, quindi non formano un angolo.",
   "noteDimNone": "Non c'è ancora una quota da cui continuare.",
-  "noteDimContinue": "Le quote di raggio e diametro non possono essere continuate."
+  "noteDimContinue": "Le quote di raggio e diametro non possono essere continuate.",
+  "commandPedit": "Modifica polilinea",
+  "helpPedit": "Modificare una polilinea: unire, larghezza, vertici, curve",
+  "keywordOpen": "Apri",
+  "keywordDecurve": "Raddrizza",
+  "keywordReverse": "Inverti",
+  "keywordAddVertex": "Aggiungi vertice",
+  "keywordRemoveVertex": "Rimuovi vertice",
+  "keywordMultiple": "Multiplo",
+  "promptPedit": "Selezionare una polilinea, linea o arco",
+  "promptPeditOption": "Scegliere cosa modificare (Enter per finire)",
+  "promptPeditWidth": "Specificare nuova larghezza per tutti i segmenti",
+  "promptAddVertex": "Fare clic sulla polilinea dove aggiungere un vertice (Enter per finire)",
+  "promptPlaceVertex": "Specificare posizione del nuovo vertice",
+  "promptRemoveVertex": "Fare clic su un vertice da rimuovere (Enter per finire)",
+  "notePeditUnsupported": "Solo polilinee, linee e archi si possono modificare così",
+  "notePeditNoCurve": "Una curva richiede almeno tre punti",
+  "noteVertexNeeded": "La polilinea ha bisogno dei vertici rimasti"
 }

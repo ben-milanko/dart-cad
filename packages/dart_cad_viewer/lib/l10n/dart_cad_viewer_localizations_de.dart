@@ -1475,4 +1475,60 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Radius- und Durchmesserbemaßungen können nicht fortgesetzt werden.';
+
+  @override
+  String get commandPedit => 'Polylinie bearbeiten';
+
+  @override
+  String get helpPedit =>
+      'Polylinie bearbeiten: verbinden, Breite, Ecken, Kurven';
+
+  @override
+  String get keywordOpen => 'Öffnen';
+
+  @override
+  String get keywordDecurve => 'Begradigen';
+
+  @override
+  String get keywordReverse => 'Umkehren';
+
+  @override
+  String get keywordAddVertex => 'Scheitelpunkt hinzufügen';
+
+  @override
+  String get keywordRemoveVertex => 'Scheitelpunkt entfernen';
+
+  @override
+  String get keywordMultiple => 'Mehrere';
+
+  @override
+  String get promptPedit => 'Polylinie, Linie oder Bogen wählen';
+
+  @override
+  String get promptPeditOption => 'Änderung wählen (Enter zum Beenden)';
+
+  @override
+  String get promptPeditWidth => 'Neue Breite für alle Segmente angeben';
+
+  @override
+  String get promptAddVertex =>
+      'Auf die Polylinie klicken, um einen Scheitelpunkt hinzuzufügen (Enter, wenn fertig)';
+
+  @override
+  String get promptPlaceVertex => 'Position des neuen Scheitelpunkts angeben';
+
+  @override
+  String get promptRemoveVertex =>
+      'Auf einen Scheitelpunkt klicken, um ihn zu entfernen (Enter, wenn fertig)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Nur Polylinien, Linien und Bögen können so bearbeitet werden';
+
+  @override
+  String get notePeditNoCurve => 'Eine Kurve braucht mindestens drei Punkte';
+
+  @override
+  String get noteVertexNeeded =>
+      'Die Polylinie braucht ihre übrigen Scheitelpunkte';
 }

@@ -1920,5 +1920,73 @@
   "noteDimContinue": "Radius and diameter dimensions can't be continued.",
   "@noteDimContinue": {
     "description": "Command line note (DIMCONTINUE, DIMBASELINE) when such a dimension was picked."
+  },
+  "commandPedit": "Edit polyline",
+  "@commandPedit": {
+    "description": "Command name in Undo labels (PEDIT)."
+  },
+  "helpPedit": "Edit a polyline: join, width, corners, curves",
+  "@helpPedit": {
+    "description": "Help for PEDIT."
+  },
+  "keywordOpen": "Open",
+  "@keywordOpen": {
+    "description": "PEDIT option: take away the segment that closes the polyline."
+  },
+  "keywordDecurve": "Decurve",
+  "@keywordDecurve": {
+    "description": "PEDIT option: make all segments straight."
+  },
+  "keywordReverse": "Reverse",
+  "@keywordReverse": {
+    "description": "PEDIT option: swap start and end."
+  },
+  "keywordAddVertex": "Add vertex",
+  "@keywordAddVertex": {
+    "description": "PEDIT option."
+  },
+  "keywordRemoveVertex": "Remove vertex",
+  "@keywordRemoveVertex": {
+    "description": "PEDIT option."
+  },
+  "keywordMultiple": "Multiple",
+  "@keywordMultiple": {
+    "description": "PEDIT option: edit several polylines at once."
+  },
+  "promptPedit": "Select a polyline, line or arc",
+  "@promptPedit": {
+    "description": "Command prompt (PEDIT): click the object to edit."
+  },
+  "promptPeditOption": "Choose what to change (Enter to finish)",
+  "@promptPeditOption": {
+    "description": "Command prompt (PEDIT): the options are shown beside it. Enter is the key."
+  },
+  "promptPeditWidth": "Specify new width for all segments",
+  "@promptPeditWidth": {
+    "description": "Command prompt (PEDIT Width)."
+  },
+  "promptAddVertex": "Click the polyline where to add a vertex (Enter when done)",
+  "@promptAddVertex": {
+    "description": "Command prompt (PEDIT Add vertex). Enter is the key."
+  },
+  "promptPlaceVertex": "Specify location for the new vertex",
+  "@promptPlaceVertex": {
+    "description": "Command prompt (PEDIT Add vertex), after the click on the polyline."
+  },
+  "promptRemoveVertex": "Click a vertex to remove (Enter when done)",
+  "@promptRemoveVertex": {
+    "description": "Command prompt (PEDIT Remove vertex). Enter is the key."
+  },
+  "notePeditUnsupported": "Only polylines, lines and arcs can be edited this way",
+  "@notePeditUnsupported": {
+    "description": "PEDIT: nothing selected can be edited."
+  },
+  "notePeditNoCurve": "A curve needs at least three points",
+  "@notePeditNoCurve": {
+    "description": "PEDIT Fit or Spline on a polyline with two points."
+  },
+  "noteVertexNeeded": "The polyline needs its remaining vertices",
+  "@noteVertexNeeded": {
+    "description": "PEDIT Remove vertex: too few would be left."
   }
 }

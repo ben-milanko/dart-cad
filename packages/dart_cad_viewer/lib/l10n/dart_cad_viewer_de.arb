@@ -431,5 +431,22 @@
   "noteDimLine": "Eine Linie wählen.",
   "noteDimParallel": "Diese Linien sind parallel, daher gibt es keinen Winkel zwischen ihnen.",
   "noteDimNone": "Es gibt noch keine Bemaßung, die fortgesetzt werden kann.",
-  "noteDimContinue": "Radius- und Durchmesserbemaßungen können nicht fortgesetzt werden."
+  "noteDimContinue": "Radius- und Durchmesserbemaßungen können nicht fortgesetzt werden.",
+  "commandPedit": "Polylinie bearbeiten",
+  "helpPedit": "Polylinie bearbeiten: verbinden, Breite, Ecken, Kurven",
+  "keywordOpen": "Öffnen",
+  "keywordDecurve": "Begradigen",
+  "keywordReverse": "Umkehren",
+  "keywordAddVertex": "Scheitelpunkt hinzufügen",
+  "keywordRemoveVertex": "Scheitelpunkt entfernen",
+  "keywordMultiple": "Mehrere",
+  "promptPedit": "Polylinie, Linie oder Bogen wählen",
+  "promptPeditOption": "Änderung wählen (Enter zum Beenden)",
+  "promptPeditWidth": "Neue Breite für alle Segmente angeben",
+  "promptAddVertex": "Auf die Polylinie klicken, um einen Scheitelpunkt hinzuzufügen (Enter, wenn fertig)",
+  "promptPlaceVertex": "Position des neuen Scheitelpunkts angeben",
+  "promptRemoveVertex": "Auf einen Scheitelpunkt klicken, um ihn zu entfernen (Enter, wenn fertig)",
+  "notePeditUnsupported": "Nur Polylinien, Linien und Bögen können so bearbeitet werden",
+  "notePeditNoCurve": "Eine Kurve braucht mindestens drei Punkte",
+  "noteVertexNeeded": "Die Polylinie braucht ihre übrigen Scheitelpunkte"
 }

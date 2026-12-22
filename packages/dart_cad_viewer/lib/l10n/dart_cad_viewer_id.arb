@@ -431,5 +431,22 @@
   "noteDimLine": "Pilih garis.",
   "noteDimParallel": "Garis-garis itu sejajar, jadi tidak ada sudut di antaranya.",
   "noteDimNone": "Belum ada dimensi yang dapat dilanjutkan.",
-  "noteDimContinue": "Dimensi jari-jari dan diameter tidak dapat dilanjutkan."
+  "noteDimContinue": "Dimensi jari-jari dan diameter tidak dapat dilanjutkan.",
+  "commandPedit": "Edit polyline",
+  "helpPedit": "Edit polyline: gabung, lebar, titik sudut, kurva",
+  "keywordOpen": "Buka",
+  "keywordDecurve": "Luruskan",
+  "keywordReverse": "Balik",
+  "keywordAddVertex": "Tambah titik sudut",
+  "keywordRemoveVertex": "Hapus titik sudut",
+  "keywordMultiple": "Beberapa",
+  "promptPedit": "Pilih polyline, garis, atau busur",
+  "promptPeditOption": "Pilih yang akan diubah (Enter untuk selesai)",
+  "promptPeditWidth": "Tentukan lebar baru untuk semua segmen",
+  "promptAddVertex": "Klik polyline di tempat titik sudut baru (Enter jika selesai)",
+  "promptPlaceVertex": "Tentukan lokasi titik sudut baru",
+  "promptRemoveVertex": "Klik titik sudut yang akan dihapus (Enter jika selesai)",
+  "notePeditUnsupported": "Hanya polyline, garis, dan busur yang dapat diedit dengan cara ini",
+  "notePeditNoCurve": "Kurva memerlukan sedikitnya tiga titik",
+  "noteVertexNeeded": "Polyline memerlukan titik sudut yang tersisa"
 }
