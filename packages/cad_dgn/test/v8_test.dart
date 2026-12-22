@@ -1574,6 +1574,54 @@ void main() {
     expect(refBlock.whereType<CadInsert>().single.block, '*Model_Sheet');
   });
 
+  test('a reference is cut by its latest boundary only', () {
+    Uint8List dependency(int shape) => v8Element(
+      type: 66,
+      size: 0x50,
+      body: (w) {
+        w.u32(0x3E, shape);
+        w.u32(0x46, 3);
+      },
+    );
+    final d = readDgn(
+      v8File(
+        models: [
+          V8Model(
+            header: v8ModelHeader(name: 'Default'),
+            graphics: [
+              _points(6, _square, id: 77),
+              _points(6, [
+                for (final p in _square) [p[0] + 100, p[1]],
+              ], id: 78),
+            ],
+          ),
+          V8Model(
+            header: v8ModelHeader(name: 'Sheet', sheet: true),
+            control: [
+              v8Element(
+                type: 100,
+                id: 3,
+                size: 0x170,
+                body: (w) => w.f64s(0xD8, [1, 0, 0, 0, 1, 0, 0, 0, 1]),
+              ),
+              dependency(78),
+              dependency(77),
+            ],
+          ),
+        ],
+      ),
+    );
+    final view = d.blocks[d.layouts.single.block]!.entities
+        .whereType<CadInsert>()
+        .single;
+    final square = d.modelSpace.whereType<CadPolyline>().first;
+    expect(
+      [for (final p in view.clip.take(4)) (p.x, p.y)],
+      [for (final v in square.vertices.take(4)) (v.x, v.y)],
+    );
+    expect(view.clip.length, lessThan(6));
+  });
+
   test('a reference view shares the objects of its model', () {
     final attachment = v8Element(
       type: 100,
