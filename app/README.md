@@ -1,7 +1,7 @@
 # DartCAD
 
 The app for dart-cad: opens and edits AutoCAD DWG (R13–2018) and DXF
-(R12–2018) and MicroStation DGN (V7 and V8) drawings on macOS, Windows,
+(R12–2018) and MicroStation DGN (V7 and V8) drawings, and imports PDFs, on macOS, Windows,
 Linux, iOS, Android and the web. Edits save as AutoCAD 2000 DXF.
 
 ## Opening and saving
@@ -39,7 +39,23 @@ can be written (the macOS sandbox, read-only folders), the new version is
 kept in the app's folder until it is in place, and opening the drawing again
 finishes the save.
 
-## PDF and printing
+## PDFs
+
+Opening a PDF (or dropping one on the window) shows it, with search,
+thumbnails and printing, over the drawing you have open, which stays as it is.
+Import as drawing turns the page, or all pages, into lines, arcs, curves, text,
+filled areas and pictures on the PDF's layers, in a new drawing or the open
+one. Give it the scale printed on the sheet and lengths come out at their real
+size; when the PDF says its scale, that is filled in. Import PDF in the File
+menu (or `PDFIMPORT`) goes straight to it for the open drawing.
+
+A scan has only a picture to import. Transparency comes in as paler colours,
+and text whose letters the PDF doesn't name comes in as shapes. Saving as DXF
+writes the PDF's pictures beside the file on desktop; where only the file
+itself can be written (the macOS sandbox, phones, the web), a message lists the
+pictures it is without.
+
+## Export as PDF and printing
 
 Export as PDF and Print (Cmd/Ctrl+P), in the file menu, ask which sheets to
 include, the paper and the colours. Sheets come out at the paper size and

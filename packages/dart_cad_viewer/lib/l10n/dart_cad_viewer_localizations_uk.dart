@@ -1833,4 +1833,35 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get promptRectSide =>
       'Клацніть з того боку від кута, де буде прямокутник';
+
+  @override
+  String get keywordTwoTangents => '2 дотики, радіус';
+
+  @override
+  String get keywordThreeTangents => '3 дотики';
+
+  @override
+  String get promptTangentFirst =>
+      'Виберіть перший об’єкт, якого торкається коло';
+
+  @override
+  String get promptTangentSecond =>
+      'Виберіть другий об’єкт, якого торкається коло';
+
+  @override
+  String get promptTangentThird =>
+      'Виберіть третій об’єкт, якого торкається коло';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Радіус кола <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'Коло може торкатися відрізків, дуг, кіл і 2D-поліліній.';
+
+  @override
+  String get noteNoTangentCircle =>
+      'Немає такого кола, яке торкається цих об’єктів.';
 }

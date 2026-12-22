@@ -531,5 +531,13 @@
   "promptRectArea": "Введіть площу прямокутника",
   "promptRectWidth": "Ширина прямокутника",
   "promptRectHeight": "Висота прямокутника",
-  "promptRectSide": "Клацніть з того боку від кута, де буде прямокутник"
+  "promptRectSide": "Клацніть з того боку від кута, де буде прямокутник",
+  "keywordTwoTangents": "2 дотики, радіус",
+  "keywordThreeTangents": "3 дотики",
+  "promptTangentFirst": "Виберіть перший об’єкт, якого торкається коло",
+  "promptTangentSecond": "Виберіть другий об’єкт, якого торкається коло",
+  "promptTangentThird": "Виберіть третій об’єкт, якого торкається коло",
+  "promptTangentRadius": "Радіус кола <{radius}>",
+  "noteTangentUnsupported": "Коло може торкатися відрізків, дуг, кіл і 2D-поліліній.",
+  "noteNoTangentCircle": "Немає такого кола, яке торкається цих об’єктів."
 }

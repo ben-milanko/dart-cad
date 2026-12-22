@@ -1774,4 +1774,30 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptRectSide => '구석을 기준으로 직사각형을 놓을 쪽을 클릭';
+
+  @override
+  String get keywordTwoTangents => '접선 2개, 반지름';
+
+  @override
+  String get keywordThreeTangents => '접선 3개';
+
+  @override
+  String get promptTangentFirst => '원이 접할 첫 번째 객체 선택';
+
+  @override
+  String get promptTangentSecond => '원이 접할 두 번째 객체 선택';
+
+  @override
+  String get promptTangentThird => '원이 접할 세 번째 객체 선택';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return '원의 반지름 지정 <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported => '원은 선, 호, 원, 2D 폴리선에 접할 수 있습니다.';
+
+  @override
+  String get noteNoTangentCircle => '이 객체들에 접하는 그런 원이 없습니다.';
 }

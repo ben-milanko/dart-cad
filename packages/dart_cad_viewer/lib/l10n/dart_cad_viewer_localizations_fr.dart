@@ -1871,4 +1871,35 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get promptRectSide => 'Cliquez du côté du coin où placer le rectangle';
+
+  @override
+  String get keywordTwoTangents => '2 tangentes, rayon';
+
+  @override
+  String get keywordThreeTangents => '3 tangentes';
+
+  @override
+  String get promptTangentFirst =>
+      'Choisissez le premier objet que touche le cercle';
+
+  @override
+  String get promptTangentSecond =>
+      'Choisissez le deuxième objet que touche le cercle';
+
+  @override
+  String get promptTangentThird =>
+      'Choisissez le troisième objet que touche le cercle';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Spécifiez le rayon du cercle <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'Un cercle peut toucher des lignes, arcs, cercles et polylignes 2D.';
+
+  @override
+  String get noteNoTangentCircle =>
+      'Aucun cercle de ce type ne touche ces objets.';
 }

@@ -1790,28 +1790,10 @@ class _DxfReader {
         byHandle ??= {
           for (final e in list) ?_entityHandles[e]?.toUpperCase(): e,
         };
-        // Which point goes with which object shows from where they are. The
-        // numbers for the parts of an object aren't documented.
-        final objects = [for (final h in from) ?byHandle[h]];
-        final links = [
-          for (final p in d.points)
-            objects
-                    .map((e) => CadDimensionLink.find(e, p))
-                    .nonNulls
-                    .firstOrNull ??
-                objects
-                    .map((e) => CadDimensionLink.find(e, p, along: true))
-                    .nonNulls
-                    .firstOrNull,
-        ];
-        // Where the line goes is not measured.
-        if (d.kind != CadDimensionKind.radius &&
-            d.kind != CadDimensionKind.diameter) {
-          links.last = null;
-        }
-        if (links.every((l) => l == null)) continue;
+        final next = d.attachedTo([for (final h in from) ?byHandle[h]]);
+        if (next == null) continue;
         linked++;
-        final next = list[i] = d.copyWith(links: links);
+        list[i] = next;
         if (_dimensionBlocks.remove(d) case final block?) {
           _dimensionBlocks[next] = block;
         }

@@ -16,7 +16,7 @@ identifiers.
 
 ## Your drawings
 
-DWG, DXF, and DGN drawings you open, view, measure, or edit are read and
+DWG, DXF, and DGN drawings and PDFs you open, view, measure, or edit are read and
 processed **locally on your device only**. Their contents are never uploaded
 to us or to any third party.
 
@@ -27,6 +27,8 @@ system share sheet (phones and tablets). While it writes over an existing
 file, the desktop app keeps a temporary copy of the new version on your
 device, next to that file or in the app's own folder, so that an interrupted
 save can't cost you the drawing. The copy is removed once the save finishes.
+Pictures you imported from a PDF are written beside a DXF you save, as DXF
+files can't hold them.
 
 When a drawing refers to other files (DWG and DXF xrefs, DGN reference
 attachments, images), the desktop app looks for those files in the same
@@ -47,11 +49,12 @@ requested and for no other purpose.
 
 ## App preferences
 
-The list of recently opened drawings (their file paths) is stored locally on
-your device using the operating system's standard preference storage. It is
-never sent anywhere. You can remove entries or clear the list from the start
-screen, and it is deleted when you uninstall the app or clear its data. The
-web version keeps no recent-files list.
+The list of recently opened files (their paths), and how far you had read a
+PDF, are stored locally on your device using the operating system's standard
+preference storage. They are never sent anywhere. You can remove entries or
+clear the list from the start screen, and all of it is deleted when you
+uninstall the app or clear its data. The web version keeps no recent-files
+list.
 
 ## Third parties
 

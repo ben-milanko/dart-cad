@@ -422,4 +422,230 @@ void main() {
     expect(m.spatialScale, closeTo(math.pow(24, 1 / 3), 1e-12));
     expect(CadMatrix.scale(1, 1, 0).inverted().isIdentity, isTrue);
   });
+
+  group('what is picked', () {
+    // A plate in a block, in an assembly placed at 10, 20 and turned.
+    final plate = _plate('P', 10, 0);
+    const inner = CadInsert(
+      _p,
+      block: 'P',
+      position: CadVec3(10, 0, 5),
+      scale: _unit,
+    );
+    const outer = CadInsert(
+      _p,
+      block: 'A',
+      position: CadVec3(10, 20),
+      scale: _unit,
+      columns: 2,
+      columnSpacing: 40,
+      attributes: [CadText(_p, text: 'A1', position: CadVec3(0, 0), height: 1)],
+    );
+    final d = CadDrawing(
+      blocks: {
+        'P': plate,
+        'A': CadBlock(
+          'A',
+          entities: [inner, _line(CadVec3.zero, const CadVec3(0, 0, 1))],
+        ),
+      },
+      modelSpace: const [outer],
+    );
+
+    test('is a triangle with its place, point and normal', () {
+      final s = CadScene.of(d);
+      final i = CadSceneRenderer(s).render(_above(s), 100, 100);
+      final hit = i.pick(25.5, 100 - 25.5)!;
+      expect(hit.place!.path, [outer, inner]);
+      expect(hit.place!.parent!.column, 0);
+      expect(hit.place!.matrix.map(CadVec3.zero), const CadVec3(20, 20, 5));
+      expect(hit.point.x, closeTo(25.5, 1e-9));
+      expect(hit.point.y, closeTo(25.5, 1e-9));
+      expect(hit.point.z, closeTo(5, 1e-9));
+      expect(hit.normal, CadVec3.unitZ);
+      expect(hit.line, isNull);
+      final (a, b, c) = hit.triangle!;
+      expect({a.z, b.z, c.z}, {5});
+      expect(hit.face, lessThan(s.faceCount));
+      final other = i.pick(65, 75)!;
+      expect(other.place!.parent!.column, 1);
+      expect(i.pick(2, 2), isNull);
+      // Attributes go with their reference.
+      final text = s.items[s.texts.single];
+      expect(text.place!.insert, outer);
+      expect(s.itemsIn(text.place!).length, lessThan(s.items.length));
+      expect(s.itemsOf(outer).length, s.items.length);
+    });
+
+    test('is the line first when asked, at the point nearest', () {
+      final s = CadScene.of(d);
+      final i = CadSceneRenderer(s).render(_above(s), 100, 100);
+      final near = (22.0, 100 - 25.3);
+      expect(i.pick(near.$1, near.$2, reach: 4)!.line, isNull);
+      final hit = i.pick(near.$1, near.$2, reach: 4, lines: true)!;
+      final (a, b) = hit.line!;
+      expect({a.x, b.x}, {20});
+      expect(hit.point.x, 20);
+      expect(hit.point.y, closeTo(25.3, 1e-9));
+      expect(hit.normal, isNull);
+      expect(i.pick(25, 75, reach: 1, lines: true)!.triangle, isNotNull);
+      // Seen end on, it is a point.
+      expect(i.pick(10, 80, reach: 2)!.point.x, 10);
+    });
+
+    test('follows what is moved', () {
+      final s = CadScene.of(d);
+      final r = CadSceneRenderer(s);
+      final place = r.render(_above(s), 100, 100).pick(25.5, 74.5)!.place!;
+      final before = s.moves;
+      s.move(s.itemsIn(place), CadMatrix.translation(0, 30, 2));
+      expect(s.moves, isNot(before));
+      final i = r.render(_above(s), 100, 100);
+      expect(i.pick(25.5, 74.5), isNull);
+      final hit = i.pick(25.5, 44.5)!;
+      expect(hit.place, same(place));
+      expect((hit.point - const CadVec3(25.5, 55.5, 7)).length, lessThan(1e-9));
+      final line = i.pick(20, 45, reach: 2, lines: true)!;
+      expect(line.line!.$1.z, 7);
+      final (_, high) = s.box((_) => true)!;
+      expect(s.origin.y + high.y, 60);
+      s.move(s.items, null);
+      expect(s.items.every((i) => i.moved == null), isTrue);
+      expect(r.render(_above(s), 100, 100).pick(25.5, 74.5), isNotNull);
+    });
+
+    test('is the plane of a filled area', () {
+      final d = CadDrawing(
+        modelSpace: const [
+          CadSolid(
+            _p,
+            corners: [
+              CadVec3(0, 0, 3),
+              CadVec3(50, 0, 3),
+              CadVec3(0, 50, 3),
+              CadVec3(50, 50, 3),
+            ],
+          ),
+        ],
+      );
+      final s = CadScene.of(d);
+      final i = CadSceneRenderer(s).render(_above(s), 100, 100);
+      final hit = i.pick(20.5, 79.5)!;
+      expect((hit.point - const CadVec3(20.5, 20.5, 3)).length, lessThan(1e-9));
+      expect((hit.normal! - CadVec3.unitZ).length, lessThan(1e-9));
+      expect((hit.place, hit.face), (null, null));
+    });
+  });
+
+  test('marks go on top, behind what covers them unless told not to', () {
+    final d = CadDrawing(
+      blocks: {'P': _plate('P', 50, 10, color: const CadTrueColor(0))},
+      modelSpace: const [
+        CadInsert(_p, block: 'P', position: CadVec3.zero, scale: _unit),
+      ],
+    );
+    final s = CadScene.of(d);
+    final r = CadSceneRenderer(s);
+    int at(double z, {bool through = false, int x = 25}) => _rgb(
+      r.render(
+        _above(s),
+        100,
+        100,
+        marks: [
+          CadSceneMark(
+            color: 0xFF0000,
+            opacity: 0.5,
+            through: through,
+            triangles: [
+              CadVec3(0, 0, z),
+              CadVec3(100, 0, z),
+              CadVec3(0, 100, z),
+            ],
+            lines: [CadVec3(30, 0, z), CadVec3(30, 100, z)],
+          ),
+        ],
+      ),
+      x,
+      80,
+    );
+    expect(at(5), 0);
+    expect(at(10) >> 16, closeTo(128, 2));
+    expect(at(5, through: true) >> 16, closeTo(128, 2));
+    expect(at(5, x: 30), 0);
+    expect(at(10, x: 30), 0xFF0000);
+    expect(at(5, x: 30, through: true), 0xFF0000);
+  });
+
+  test(
+    'a tint is instead of its own colour, and glass shows what is behind',
+    () {
+      CadSurface sheet(double z, int color, int opacity) => CadSurface(
+        CadEntityProps(color: CadTrueColor(color), opacity: opacity),
+        points: [
+          CadVec3(0, 0, z),
+          CadVec3(50, 0, z),
+          CadVec3(50, 50, z),
+          CadVec3(0, 50, z),
+        ],
+        faces: const [
+          [0, 1, 2, 3],
+        ],
+      );
+      final d = CadDrawing(
+        blocks: {
+          'P': CadBlock(
+            'P',
+            readSurfaces: () => [
+              sheet(10, 0xFF0000, 127),
+              sheet(0, 0x0000FF, 255),
+            ],
+          ),
+        },
+        modelSpace: const [
+          CadInsert(_p, block: 'P', position: CadVec3.zero, scale: _unit),
+        ],
+      );
+      final s = CadScene.of(d);
+      final r = CadSceneRenderer(s);
+      final mixed = _rgb(r.render(_above(s), 100, 100), 25, 80);
+      expect(mixed >> 16, greaterThan(80));
+      expect(mixed & 0xFF, greaterThan(80));
+      final i = r.render(
+        _above(s),
+        100,
+        100,
+        tints: Int32List.fromList([0x00FF00, -1]),
+      );
+      final green = _rgb(i, 25, 80);
+      expect(green >> 16, 0);
+      expect(green >> 8 & 0xFF, greaterThan(80));
+    },
+  );
+
+  test('faces drawn one by one in a block are one smooth skin', () {
+    CadFace strip(double a, double b) {
+      CadVec3 at(double t, double y) =>
+          CadVec3(20 * math.cos(t), y, 20 * math.sin(t));
+      return CadFace(_p, corners: [at(a, 0), at(b, 0), at(b, 9), at(a, 9)]);
+    }
+
+    final faces = [for (var i = 0; i < 8; i++) strip(i * 0.2, (i + 1) * 0.2)];
+    final inBlock = CadScene.of(
+      CadDrawing(
+        blocks: {'B': CadBlock('B', entities: faces)},
+        modelSpace: const [
+          CadInsert(_p, block: 'B', position: CadVec3.zero, scale: _unit),
+        ],
+      ),
+    );
+    final skins = inBlock.items.where((i) => i.primitive is CadSkin);
+    expect(skins, hasLength(1));
+    expect(inBlock.faceCount, 16);
+    // The two sides of a joint face the same way there.
+    final n = inBlock.normals;
+    expect(n[3], closeTo(n[18], 1e-6));
+    // On their own they are picked one by one.
+    final loose = CadScene.of(CadDrawing(modelSpace: faces));
+    expect(loose.items.where((i) => i.primitive is CadSkin), hasLength(8));
+  });
 }
