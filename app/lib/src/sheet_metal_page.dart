@@ -6,13 +6,13 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
+import 'part_widgets.dart';
 import 'sheet_metal_model.dart';
 
 /// Extension of a saved sheet metal part.
@@ -166,25 +166,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
   );
 
   Future<void> _openPart() async {
-    if (_m.dirty) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(_l.discardTitle),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(_l.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(_l.discard),
-            ),
-          ],
-        ),
-      );
-      if (ok != true || !mounted) return;
-    }
+    if (_m.dirty && !await askDiscard(context) || !mounted) return;
     setState(() => _problem = null);
     XFile? file;
     try {
@@ -227,172 +209,32 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
   @override
   Widget build(BuildContext context) {
     final l = _l;
-    final theme = Theme.of(context);
-    final wide = MediaQuery.sizeOf(context).width >= 720;
-    final dark = theme.brightness == Brightness.dark;
     final error = _m.error;
-    final message = _problem ?? (error == null ? null : l.sheetCantMake(error));
-
-    final view = Stack(
-      children: [
-        Positioned.fill(
-          child: CadPartView(
-            controller: _view,
-            background: theme.colorScheme.surfaceContainerLowest,
-            edgeColor: dark ? const Color(0xFF0B1118) : const Color(0xFF1B2733),
-          ),
-        ),
-        PositionedDirectional(
-          top: 8,
-          start: 8,
-          end: 8,
-          child: Wrap(
-            spacing: 4,
-            children: [
-              for (final (label, camera) in [
-                (l.sheetView3d, const OrbitCamera()),
-                (l.sheetViewTop, OrbitCamera.top),
-                (l.sheetViewFront, OrbitCamera.front),
-                (l.sheetViewRight, OrbitCamera.right),
-              ])
-                TextButton(
-                  onPressed: () => _view.fit(camera),
-                  child: Text(label),
-                ),
-            ],
-          ),
-        ),
-        PositionedDirectional(
-          bottom: 8,
-          start: 16,
-          end: 16,
-          child: Row(
-            children: [
-              Text(l.sheetFlat),
-              Expanded(
-                child: Slider(value: _m.fold, onChanged: (v) => _m.fold = v),
-              ),
-              Text(l.sheetFolded),
-            ],
-          ),
-        ),
+    return PartScaffold(
+      title: l.sheetMetal,
+      view: _view,
+      message: _problem ?? (error == null ? null : l.sheetCantMake(error)),
+      onUndo: _m.canUndo ? _m.undo : null,
+      onRedo: _m.canRedo ? _m.redo : null,
+      onSave: _savePart,
+      menu: [
+        PartMenuItem(Icons.folder_open, l.sheetOpenPart, _openPart),
+        PartMenuItem(Icons.save_outlined, l.sheetSavePart, _savePart),
+        const Divider(height: 1),
+        PartMenuItem(Icons.add_to_photos_outlined, l.sheetPlaceFlat, _place),
+        PartMenuItem(Icons.crop_square, l.sheetExportFlat, _exportFlat),
+        PartMenuItem(Icons.view_in_ar, l.sheetExportStl, _exportStl),
       ],
-    );
-
-    return CallbackShortcuts(
-      bindings: {
-        for (final meta in [true, false]) ...{
-          SingleActivator(LogicalKeyboardKey.keyZ, meta: meta, control: !meta):
-              _m.undo,
-          SingleActivator(
-            LogicalKeyboardKey.keyZ,
-            meta: meta,
-            control: !meta,
-            shift: true,
-          ): _m.redo,
-          SingleActivator(LogicalKeyboardKey.keyS, meta: meta, control: !meta):
-              _savePart,
-        },
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l.sheetMetal),
-          actions: [
-            IconButton(
-              tooltip: l.undo,
-              icon: const Icon(Icons.undo),
-              onPressed: _m.canUndo ? _m.undo : null,
-            ),
-            IconButton(
-              tooltip: l.redo,
-              icon: const Icon(Icons.redo),
-              onPressed: _m.canRedo ? _m.redo : null,
-            ),
-            MenuAnchor(
-              menuChildren: [
-                MenuItemButton(
-                  leadingIcon: const Icon(Icons.folder_open, size: 18),
-                  onPressed: _openPart,
-                  child: Text(l.sheetOpenPart),
-                ),
-                MenuItemButton(
-                  leadingIcon: const Icon(Icons.save_outlined, size: 18),
-                  onPressed: _savePart,
-                  child: Text(l.sheetSavePart),
-                ),
-                const Divider(height: 1),
-                MenuItemButton(
-                  leadingIcon: const Icon(
-                    Icons.add_to_photos_outlined,
-                    size: 18,
-                  ),
-                  onPressed: _place,
-                  child: Text(l.sheetPlaceFlat),
-                ),
-                MenuItemButton(
-                  leadingIcon: const Icon(Icons.crop_square, size: 18),
-                  onPressed: _exportFlat,
-                  child: Text(l.sheetExportFlat),
-                ),
-                MenuItemButton(
-                  leadingIcon: const Icon(Icons.view_in_ar, size: 18),
-                  onPressed: _exportStl,
-                  child: Text(l.sheetExportStl),
-                ),
-              ],
-              builder: (context, menu, _) => IconButton(
-                tooltip: l.fileMenu,
-                icon: const Icon(Icons.folder_open),
-                onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-              ),
-            ),
-            const SizedBox(width: 8),
-          ],
-        ),
-        body: Column(
-          children: [
-            if (message != null)
-              Material(
-                color: theme.colorScheme.errorContainer,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          message,
-                          style: TextStyle(
-                            color: theme.colorScheme.onErrorContainer,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            Expanded(
-              child: Flex(
-                direction: wide ? Axis.horizontal : Axis.vertical,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: view),
-                  if (wide)
-                    const VerticalDivider(width: 1)
-                  else
-                    const Divider(height: 1),
-                  if (wide)
-                    SizedBox(width: 360, child: _Panel(_m, _view))
-                  else
-                    Expanded(child: _Panel(_m, _view)),
-                ],
-              ),
-            ),
-          ],
-        ),
+      footer: Row(
+        children: [
+          Text(l.sheetFlat),
+          Expanded(
+            child: Slider(value: _m.fold, onChanged: (v) => _m.fold = v),
+          ),
+          Text(l.sheetFolded),
+        ],
       ),
+      panel: _Panel(_m, _view),
     );
   }
 }
@@ -421,34 +263,14 @@ class _Panel extends StatelessWidget {
     String deg(double a) =>
         '${NumberFormat('0.#', l.localeName).format(a * 180 / math.pi)}°';
 
-    Widget header(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Text(text, style: theme.textTheme.titleSmall),
-    );
-    Widget row(String label, Widget child) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      child: Row(
-        children: [
-          Expanded(flex: 5, child: Text(label)),
-          const SizedBox(width: 8),
-          Expanded(flex: 4, child: child),
-        ],
-      ),
-    );
+    Widget header(String text) => PanelHeader(text);
+    Widget row(String label, Widget child) => PanelRow(label, child);
     Widget field(
       String label,
       double value,
       ValueChanged<double> set, {
       Object? key,
-    }) => row(
-      label,
-      _NumberField(
-        key: ValueKey((label, key)),
-        label: label,
-        value: value,
-        onSubmit: set,
-      ),
-    );
+    }) => PanelNumber(label, value, set, key: ValueKey((label, key)));
 
     final (lo, hi) = _extents(flat.outline);
 
@@ -876,74 +698,4 @@ class _Panel extends StatelessWidget {
     }
     return (CadVec3(b.minX, b.minY), CadVec3(b.maxX, b.maxY));
   }
-}
-
-/// A number that commits on Enter or when focus leaves.
-class _NumberField extends StatefulWidget {
-  const _NumberField({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.onSubmit,
-  });
-
-  final String label;
-  final double value;
-  final ValueChanged<double> onSubmit;
-
-  @override
-  State<_NumberField> createState() => _NumberFieldState();
-}
-
-class _NumberFieldState extends State<_NumberField> {
-  late final _text = TextEditingController(text: _shown);
-  final _focus = FocusNode();
-
-  /// Up to four decimals, without trailing zeros. A period in every
-  /// language, like the other fields a value is typed in.
-  String get _shown {
-    final s = widget.value.toStringAsFixed(4);
-    return s.replaceFirst(RegExp(r'\.?0+$'), '');
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _focus.addListener(() {
-      if (!_focus.hasFocus) _commit();
-    });
-  }
-
-  @override
-  void didUpdateWidget(_NumberField old) {
-    super.didUpdateWidget(old);
-    if (!_focus.hasFocus) _text.text = _shown;
-  }
-
-  @override
-  void dispose() {
-    _text.dispose();
-    _focus.dispose();
-    super.dispose();
-  }
-
-  void _commit() {
-    final text = _text.text.trim();
-    if (text == _shown) return;
-    final v = double.tryParse(text);
-    if (v != null && v.isFinite) widget.onSubmit(v);
-    // Refused, or not a number: back to what the part has.
-    if (mounted) _text.text = _shown;
-  }
-
-  @override
-  Widget build(BuildContext context) => TextField(
-    controller: _text,
-    focusNode: _focus,
-    textDirection: TextDirection.ltr,
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]'))],
-    decoration: const InputDecoration(isDense: true),
-    onSubmitted: (_) => _commit(),
-  );
 }
