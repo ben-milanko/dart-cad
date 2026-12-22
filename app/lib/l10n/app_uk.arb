@@ -330,5 +330,19 @@
   "sheetDeleteForm": "Видалити",
   "sheetProblemFormNoRoom": "Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента.",
   "paperPortrait": "Книжкова",
-  "paperLandscape": "Альбомна"
+  "paperLandscape": "Альбомна",
+  "view3d": "3D-вигляд",
+  "backToPlan": "Повернутися до плану",
+  "viewFrom": "Вигляд з",
+  "viewSouthwest": "ПдЗх ізометрія",
+  "viewSoutheast": "ПдСх ізометрія",
+  "viewNortheast": "ПнСх ізометрія",
+  "viewNorthwest": "ПнЗх ізометрія",
+  "viewBottom": "Знизу",
+  "viewBack": "Ззаду",
+  "viewLeft": "Зліва",
+  "styleWireframe": "Каркас",
+  "styleHidden": "Приховані лінії",
+  "styleShaded": "Тонований",
+  "styleShadedWithEdges": "Тонований із ребрами"
 }

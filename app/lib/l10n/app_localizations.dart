@@ -2119,6 +2119,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Landscape'**
   String get paperLandscape;
+
+  /// 3D menu: shows the drawing in 3D in place of the plan.
+  ///
+  /// In en, this message translates to:
+  /// **'3D view'**
+  String get view3d;
+
+  /// Button over the 3D view, and 3D menu: shows the flat drawing again.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to plan'**
+  String get backToPlan;
+
+  /// Button over the 3D view that opens a list of directions to look from.
+  ///
+  /// In en, this message translates to:
+  /// **'View from'**
+  String get viewFrom;
+
+  /// 3D view directions: from the south-west corner above, all three sides alike.
+  ///
+  /// In en, this message translates to:
+  /// **'Southwest isometric'**
+  String get viewSouthwest;
+
+  /// 3D view directions: from the south-east corner above.
+  ///
+  /// In en, this message translates to:
+  /// **'Southeast isometric'**
+  String get viewSoutheast;
+
+  /// 3D view directions: from the north-east corner above.
+  ///
+  /// In en, this message translates to:
+  /// **'Northeast isometric'**
+  String get viewNortheast;
+
+  /// 3D view directions: from the north-west corner above.
+  ///
+  /// In en, this message translates to:
+  /// **'Northwest isometric'**
+  String get viewNorthwest;
+
+  /// 3D view directions: from below.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get viewBottom;
+
+  /// 3D view directions: from behind.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get viewBack;
+
+  /// 3D view directions: from the left-hand side.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get viewLeft;
+
+  /// 3D view style: all edges, see-through.
+  ///
+  /// In en, this message translates to:
+  /// **'Wireframe'**
+  String get styleWireframe;
+
+  /// 3D view style: only the edges that nothing covers.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden line'**
+  String get styleHidden;
+
+  /// 3D view style: coloured faces without edges.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaded'**
+  String get styleShaded;
+
+  /// 3D view style: coloured faces with their edges.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaded with edges'**
+  String get styleShadedWithEdges;
 }
 
 class _AppLocalizationsDelegate

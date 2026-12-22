@@ -1164,4 +1164,46 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get paperLandscape => '가로';
+
+  @override
+  String get view3d => '3D 뷰';
+
+  @override
+  String get backToPlan => '평면도로 돌아가기';
+
+  @override
+  String get viewFrom => '보는 방향';
+
+  @override
+  String get viewSouthwest => '남서 등각투영';
+
+  @override
+  String get viewSoutheast => '남동 등각투영';
+
+  @override
+  String get viewNortheast => '북동 등각투영';
+
+  @override
+  String get viewNorthwest => '북서 등각투영';
+
+  @override
+  String get viewBottom => '맨 아래';
+
+  @override
+  String get viewBack => '뒤';
+
+  @override
+  String get viewLeft => '왼쪽';
+
+  @override
+  String get styleWireframe => '와이어프레임';
+
+  @override
+  String get styleHidden => '숨은선';
+
+  @override
+  String get styleShaded => '음영처리';
+
+  @override
+  String get styleShadedWithEdges => '모서리 포함 음영처리';
 }

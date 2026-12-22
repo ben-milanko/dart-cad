@@ -1175,4 +1175,46 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Yatay';
+
+  @override
+  String get view3d => '3B görünüm';
+
+  @override
+  String get backToPlan => 'Plana dön';
+
+  @override
+  String get viewFrom => 'Bakış yönü';
+
+  @override
+  String get viewSouthwest => 'Güneybatı izometrik';
+
+  @override
+  String get viewSoutheast => 'Güneydoğu izometrik';
+
+  @override
+  String get viewNortheast => 'Kuzeydoğu izometrik';
+
+  @override
+  String get viewNorthwest => 'Kuzeybatı izometrik';
+
+  @override
+  String get viewBottom => 'Alt';
+
+  @override
+  String get viewBack => 'Arka';
+
+  @override
+  String get viewLeft => 'Sol';
+
+  @override
+  String get styleWireframe => 'Tel kafes';
+
+  @override
+  String get styleHidden => 'Gizli çizgi';
+
+  @override
+  String get styleShaded => 'Gölgeli';
+
+  @override
+  String get styleShadedWithEdges => 'Kenarlı gölgeli';
 }

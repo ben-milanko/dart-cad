@@ -330,5 +330,19 @@
   "sheetDeleteForm": "Sil",
   "sheetProblemFormNoRoom": "Bir kabartma veya panjur kenara, büküme, deliğe ya da başka bir şekle çok yakın.",
   "paperPortrait": "Dikey",
-  "paperLandscape": "Yatay"
+  "paperLandscape": "Yatay",
+  "view3d": "3B görünüm",
+  "backToPlan": "Plana dön",
+  "viewFrom": "Bakış yönü",
+  "viewSouthwest": "Güneybatı izometrik",
+  "viewSoutheast": "Güneydoğu izometrik",
+  "viewNortheast": "Kuzeydoğu izometrik",
+  "viewNorthwest": "Kuzeybatı izometrik",
+  "viewBottom": "Alt",
+  "viewBack": "Arka",
+  "viewLeft": "Sol",
+  "styleWireframe": "Tel kafes",
+  "styleHidden": "Gizli çizgi",
+  "styleShaded": "Gölgeli",
+  "styleShadedWithEdges": "Kenarlı gölgeli"
 }

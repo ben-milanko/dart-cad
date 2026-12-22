@@ -330,5 +330,19 @@
   "sheetDeleteForm": "删除",
   "sheetProblemFormNoRoom": "冲压或百叶窗离边缘、折弯、孔或另一个特征太近。",
   "paperPortrait": "纵向",
-  "paperLandscape": "横向"
+  "paperLandscape": "横向",
+  "view3d": "三维视图",
+  "backToPlan": "返回平面图",
+  "viewFrom": "视图方向",
+  "viewSouthwest": "西南等轴测",
+  "viewSoutheast": "东南等轴测",
+  "viewNortheast": "东北等轴测",
+  "viewNorthwest": "西北等轴测",
+  "viewBottom": "仰视",
+  "viewBack": "后视",
+  "viewLeft": "左视",
+  "styleWireframe": "线框",
+  "styleHidden": "消隐",
+  "styleShaded": "着色",
+  "styleShadedWithEdges": "带边缘着色"
 }

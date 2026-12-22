@@ -330,5 +330,19 @@
   "sheetDeleteForm": "Excluir",
   "sheetProblemFormNoRoom": "Um estampo ou uma veneziana está perto demais de uma borda, uma dobra, um furo ou outro.",
   "paperPortrait": "Retrato",
-  "paperLandscape": "Paisagem"
+  "paperLandscape": "Paisagem",
+  "view3d": "Vista 3D",
+  "backToPlan": "Voltar à planta",
+  "viewFrom": "Ver de",
+  "viewSouthwest": "Isométrica sudoeste",
+  "viewSoutheast": "Isométrica sudeste",
+  "viewNortheast": "Isométrica nordeste",
+  "viewNorthwest": "Isométrica noroeste",
+  "viewBottom": "Inferior",
+  "viewBack": "Posterior",
+  "viewLeft": "Esquerda",
+  "styleWireframe": "Estrutura de arame",
+  "styleHidden": "Linhas ocultas",
+  "styleShaded": "Sombreado",
+  "styleShadedWithEdges": "Sombreado com arestas"
 }

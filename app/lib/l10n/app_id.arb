@@ -330,5 +330,19 @@
   "sheetDeleteForm": "Hapus",
   "sheetProblemFormNoRoom": "Cetakan tekan atau kisi terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain.",
   "paperPortrait": "Potret",
-  "paperLandscape": "Lanskap"
+  "paperLandscape": "Lanskap",
+  "view3d": "Tampilan 3D",
+  "backToPlan": "Kembali ke denah",
+  "viewFrom": "Lihat dari",
+  "viewSouthwest": "Isometrik barat daya",
+  "viewSoutheast": "Isometrik tenggara",
+  "viewNortheast": "Isometrik timur laut",
+  "viewNorthwest": "Isometrik barat laut",
+  "viewBottom": "Bawah",
+  "viewBack": "Belakang",
+  "viewLeft": "Kiri",
+  "styleWireframe": "Rangka kawat",
+  "styleHidden": "Garis tersembunyi",
+  "styleShaded": "Berbayang",
+  "styleShadedWithEdges": "Berbayang dengan tepi"
 }

@@ -330,5 +330,19 @@
   "sheetDeleteForm": "삭제",
   "sheetProblemFormNoRoom": "스탬프나 루버가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.",
   "paperPortrait": "세로",
-  "paperLandscape": "가로"
+  "paperLandscape": "가로",
+  "view3d": "3D 뷰",
+  "backToPlan": "평면도로 돌아가기",
+  "viewFrom": "보는 방향",
+  "viewSouthwest": "남서 등각투영",
+  "viewSoutheast": "남동 등각투영",
+  "viewNortheast": "북동 등각투영",
+  "viewNorthwest": "북서 등각투영",
+  "viewBottom": "맨 아래",
+  "viewBack": "뒤",
+  "viewLeft": "왼쪽",
+  "styleWireframe": "와이어프레임",
+  "styleHidden": "숨은선",
+  "styleShaded": "음영처리",
+  "styleShadedWithEdges": "모서리 포함 음영처리"
 }

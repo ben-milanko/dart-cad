@@ -1180,4 +1180,46 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Querformat';
+
+  @override
+  String get view3d => '3D-Ansicht';
+
+  @override
+  String get backToPlan => 'Zurück zum Grundriss';
+
+  @override
+  String get viewFrom => 'Ansicht von';
+
+  @override
+  String get viewSouthwest => 'Isometrie Südwest';
+
+  @override
+  String get viewSoutheast => 'Isometrie Südost';
+
+  @override
+  String get viewNortheast => 'Isometrie Nordost';
+
+  @override
+  String get viewNorthwest => 'Isometrie Nordwest';
+
+  @override
+  String get viewBottom => 'Unten';
+
+  @override
+  String get viewBack => 'Hinten';
+
+  @override
+  String get viewLeft => 'Links';
+
+  @override
+  String get styleWireframe => 'Drahtkörper';
+
+  @override
+  String get styleHidden => 'Verdeckte Linien';
+
+  @override
+  String get styleShaded => 'Schattiert';
+
+  @override
+  String get styleShadedWithEdges => 'Schattiert mit Kanten';
 }

@@ -330,5 +330,19 @@
   "sheetDeleteForm": "Удалить",
   "sheetProblemFormNoRoom": "Штамповка или жалюзи слишком близко к краю, сгибу, отверстию или другому элементу.",
   "paperPortrait": "Книжная",
-  "paperLandscape": "Альбомная"
+  "paperLandscape": "Альбомная",
+  "view3d": "3D-вид",
+  "backToPlan": "Вернуться к плану",
+  "viewFrom": "Вид с",
+  "viewSouthwest": "ЮЗ изометрия",
+  "viewSoutheast": "ЮВ изометрия",
+  "viewNortheast": "СВ изометрия",
+  "viewNorthwest": "СЗ изометрия",
+  "viewBottom": "Снизу",
+  "viewBack": "Сзади",
+  "viewLeft": "Слева",
+  "styleWireframe": "Каркас",
+  "styleHidden": "Скрытые линии",
+  "styleShaded": "Тонированный",
+  "styleShadedWithEdges": "Тонированный с кромками"
 }
