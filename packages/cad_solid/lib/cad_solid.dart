@@ -25,6 +25,7 @@ export 'src/sketch_solver.dart';
 export 'src/solid.dart';
 export 'src/solid_build.dart';
 export 'src/solid_feature.dart';
+export 'src/solid_loft.dart';
 export 'src/solid_mesh.dart';
 export 'src/solid_sweep.dart';
 export 'src/step.dart';
