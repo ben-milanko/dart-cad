@@ -295,7 +295,8 @@ double _distance(CadPrimitive p, double x, double y) {
       final dx = math.max(0.0, math.max(b.minX - x, x - b.maxX));
       final dy = math.max(0.0, math.max(b.minY - y, y - b.maxY));
       return math.sqrt(dx * dx + dy * dy);
-    case CadClipGroup():
+    // Images are picked by their frame, which is a stroke of its own.
+    case CadRaster() || CadClipGroup():
       return double.infinity;
   }
 }
@@ -399,7 +400,7 @@ bool _touches(CadPrimitive p, double x0, double y0, double x1, double y1) {
     case CadTextRun():
       final b = p.bounds;
       return b.maxX >= x0 && b.minX <= x1 && b.maxY >= y0 && b.minY <= y1;
-    case CadClipGroup():
+    case CadRaster() || CadClipGroup():
       return false;
   }
 }

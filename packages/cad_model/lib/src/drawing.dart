@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'color.dart';
 import 'entities.dart';
 import 'format.dart';
@@ -175,10 +177,12 @@ class CadDrawing {
     this.initialLayout,
     this.modelUnitsPerMm,
     this.linetypeScale = 1,
+    Map<String, Uint8List>? images,
     Map<String, int>? omitted,
     Map<String, int>? simplified,
     this.formatData,
-  }) : omitted = omitted ?? {},
+  }) : images = images ?? {},
+       omitted = omitted ?? {},
        simplified = simplified ?? {},
        layers = layers ?? {},
        linetypes = linetypes ?? {},
@@ -215,6 +219,11 @@ class CadDrawing {
   /// Scale of every linetype pattern in the drawing, on top of each
   /// entity's own [CadEntityProps.linetypeScale].
   final double linetypeScale;
+
+  /// Contents of the files the drawing's images show, by lower-case
+  /// [CadImage.fileName]. Drawings only name those files, so the readers
+  /// leave this empty and whoever opens the drawing fills it.
+  final Map<String, Uint8List> images;
 
   /// What the file holds and this model doesn't, as counts by the format's
   /// own type names. Saving over the file would remove it. Only the DXF

@@ -12,15 +12,15 @@ it.
 
 > Status: viewer working. DWG R13 through R2018 (every release since
 > 1994), DGN V7 and DGN V8 are read. Model space and paper-space layouts
-> (with their viewports), xrefs, DGN sheet models with clipped reference
+> (with their viewports), xrefs, images, DGN sheet models with clipped reference
 > attachments (including other files, when supplied), hatches, dashed and
 > custom line styles, and lineweights render in the Flutter `CadView` and
 > the DartCAD app (`app/`). Not yet: pre-R13 DWG, most DGN dimension
 > kinds (wire-note arrows are drawn), multiline offset lines, point
 > symbols in custom line styles, per-view level masks on DGN references,
 > the strokes of SHX fonts (a similar platform font stands in), DWG
-> lineweights, the pixels of images (their outline and file name are
-> drawn), wipeouts, frames around multileader text. Leaders, multileaders
+> lineweights, images in formats the platform can't decode, mostly TIFF
+> (their outline and file name are drawn), wipeouts, frames around multileader text. Leaders, multileaders
 > and tables are drawn. MTEXT formatting (fonts, colours, sizes, stacked
 > fractions, indents and tabs) is drawn; columns are not.
 >

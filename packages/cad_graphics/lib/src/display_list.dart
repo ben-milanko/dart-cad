@@ -137,6 +137,53 @@ class CadFill extends CadPrimitive {
   }();
 }
 
+/// A raster image. The pixels aren't here: a viewer looks [file] up in
+/// [CadDrawing.images], and draws [name] in their place without them.
+class CadRaster extends CadPrimitive {
+  CadRaster(
+    super.layer,
+    super.color, {
+    required this.file,
+    required this.x,
+    required this.y,
+    required this.across,
+    required this.up,
+    required this.outline,
+    this.name,
+    this.brightness = 50,
+    this.contrast = 50,
+    this.fade = 0,
+  });
+
+  /// Key into [CadDrawing.images].
+  final String file;
+
+  /// Lower-left corner of the whole image, WCS.
+  final double x, y;
+
+  /// Along the whole of its bottom edge, and up the whole of its left one.
+  final (double, double) across, up;
+
+  /// The part to show, interleaved x, y, implicitly closed.
+  final Float64List outline;
+
+  /// The file's name written across the outline; null when it has none or
+  /// there is no room.
+  final CadTextRun? name;
+
+  /// 0 to 100, as in [CadImage].
+  final int brightness, contrast, fade;
+
+  @override
+  late final CadBounds bounds = () {
+    final b = CadBounds();
+    for (var i = 0; i + 1 < outline.length; i += 2) {
+      b.add(outline[i], outline[i + 1]);
+    }
+    return b;
+  }();
+}
+
 /// Where a text anchor sits relative to the text box.
 enum CadTextAnchorX { left, center, right }
 

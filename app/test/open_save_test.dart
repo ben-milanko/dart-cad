@@ -499,6 +499,41 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  testWidgets('a DXF opens with the pictures beside it', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    CadImage image(String file) => CadImage(
+      const CadEntityProps(),
+      path: 'C:\\scans\\$file',
+      position: CadVec3.zero,
+      u: const CadVec3(1, 0),
+      v: const CadVec3(0, 1),
+      pixelWidth: 1,
+      pixelHeight: 1,
+    );
+    final path = write(
+      'photo.dxf',
+      encodeDxf(CadDrawing(modelSpace: [image('site.png'), image('no.png')])),
+    );
+    // One transparent pixel.
+    write(
+      'Site.PNG',
+      base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk'
+        'YPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+      ),
+    );
+    final c = await open(t, path);
+    expect(c.drawing.images.keys, ['site.png']);
+    for (var i = 0; i < 200 && c.images['site.png'] == null; i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+    }
+    expect(c.images['site.png']!.width, 1);
+    await t.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   testWidgets('a reader exception is reported', (t) async {
     // DGN V7 magic with no elements: the reader throws its own exception.
     final path = write('bad.dgn', [0x08, 0x09, 0xFF, 0xFF]);
