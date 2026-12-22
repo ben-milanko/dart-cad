@@ -1162,4 +1162,110 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Đổi tỷ lệ đối tượng theo các điểm căn chỉnh? <Không>';
+
+  @override
+  String get commandDonut => 'Vành khuyên';
+
+  @override
+  String get helpSpline => 'Đường cong trơn qua các điểm';
+
+  @override
+  String get helpXline => 'Đường dựng hình không có đầu mút';
+
+  @override
+  String get helpRay => 'Đường bắt đầu từ một điểm và không kết thúc';
+
+  @override
+  String get helpDonut => 'Vành hoặc đĩa tô kín';
+
+  @override
+  String get helpList => 'Hiện lớp, vị trí và kích thước của đối tượng';
+
+  @override
+  String get helpId => 'Hiện tọa độ của một điểm';
+
+  @override
+  String get keywordHorizontal => 'Ngang';
+
+  @override
+  String get keywordVertical => 'Dọc';
+
+  @override
+  String get keywordBisect => 'Phân giác';
+
+  @override
+  String get keywordThrough => 'Qua điểm';
+
+  @override
+  String get keywordMethod => 'Phương pháp';
+
+  @override
+  String get keywordFit => 'Khớp điểm';
+
+  @override
+  String get keywordControl => 'Điều khiển';
+
+  @override
+  String get promptThroughPoint => 'Chỉ định điểm đi qua';
+
+  @override
+  String get promptXlineAngle => 'Nhập góc của đường <0>';
+
+  @override
+  String get promptSelectLine => 'Chọn một đường thẳng';
+
+  @override
+  String get promptAngleVertex => 'Chỉ định đỉnh góc';
+
+  @override
+  String get promptAngleStart => 'Chỉ định điểm đầu của góc';
+
+  @override
+  String get promptAngleEnd => 'Chỉ định điểm cuối của góc';
+
+  @override
+  String get promptOffsetOrThrough => 'Chỉ định khoảng cách offset <Qua điểm>';
+
+  @override
+  String get noteNotALine => 'Đối tượng đó không phải đường thẳng';
+
+  @override
+  String get promptSplineMethod => 'Vẽ qua điểm khớp hay bằng điểm điều khiển?';
+
+  @override
+  String get promptFirstControlPoint => 'Chỉ định điểm điều khiển đầu tiên';
+
+  @override
+  String get promptNextControlPoint => 'Chỉ định điểm điều khiển tiếp theo';
+
+  @override
+  String get promptStartTangent =>
+      'Chỉ định tiếp tuyến đầu (Enter để kết thúc tự nhiên)';
+
+  @override
+  String get promptEndTangent =>
+      'Chỉ định tiếp tuyến cuối (Enter để kết thúc tự nhiên)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Chỉ định đường kính trong <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Chỉ định đường kính ngoài <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Chỉ định tâm vành khuyên (Enter để kết thúc)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Đối tượng: $countString, tổng chiều dài $length';
+  }
 }

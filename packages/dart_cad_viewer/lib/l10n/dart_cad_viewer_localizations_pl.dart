@@ -1166,4 +1166,112 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Skalować obiekty do punktów dopasowania? <Nie>';
+
+  @override
+  String get commandDonut => 'Pierścień';
+
+  @override
+  String get helpSpline => 'Gładka krzywa przez punkty';
+
+  @override
+  String get helpXline => 'Linia konstrukcyjna bez końców';
+
+  @override
+  String get helpRay => 'Linia, która zaczyna się w punkcie i nie ma końca';
+
+  @override
+  String get helpDonut => 'Wypełniony pierścień lub koło';
+
+  @override
+  String get helpList => 'Pokaż warstwę, położenie i rozmiar obiektów';
+
+  @override
+  String get helpId => 'Pokaż współrzędne punktu';
+
+  @override
+  String get keywordHorizontal => 'Pozioma';
+
+  @override
+  String get keywordVertical => 'Wertykalna';
+
+  @override
+  String get keywordBisect => 'Dwusieczna';
+
+  @override
+  String get keywordThrough => 'Przez punkt';
+
+  @override
+  String get keywordMethod => 'Metoda';
+
+  @override
+  String get keywordFit => 'Dopasowanie';
+
+  @override
+  String get keywordControl => 'Sterowanie';
+
+  @override
+  String get promptThroughPoint => 'Określ punkt przejścia';
+
+  @override
+  String get promptXlineAngle => 'Podaj kąt linii <0>';
+
+  @override
+  String get promptSelectLine => 'Wybierz linię prostą';
+
+  @override
+  String get promptAngleVertex => 'Określ wierzchołek kąta';
+
+  @override
+  String get promptAngleStart => 'Określ punkt początkowy kąta';
+
+  @override
+  String get promptAngleEnd => 'Określ punkt końcowy kąta';
+
+  @override
+  String get promptOffsetOrThrough =>
+      'Określ odległość odsunięcia <Przez punkt>';
+
+  @override
+  String get noteNotALine => 'Ten obiekt nie jest linią prostą';
+
+  @override
+  String get promptSplineMethod =>
+      'Rysować przez punkty dopasowania czy z punktami sterującymi?';
+
+  @override
+  String get promptFirstControlPoint => 'Określ pierwszy punkt sterujący';
+
+  @override
+  String get promptNextControlPoint => 'Określ następny punkt sterujący';
+
+  @override
+  String get promptStartTangent =>
+      'Określ styczną początkową (Enter: naturalny koniec)';
+
+  @override
+  String get promptEndTangent =>
+      'Określ styczną końcową (Enter: naturalny koniec)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Określ średnicę wewnętrzną <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Określ średnicę zewnętrzną <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Określ środek pierścienia (Enter, aby zakończyć)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Obiekty: $countString, łączna długość $length';
+  }
 }

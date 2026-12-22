@@ -1169,4 +1169,112 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Objecten schalen naar de uitlijnpunten? <Nee>';
+
+  @override
+  String get commandDonut => 'Ring';
+
+  @override
+  String get helpSpline => 'Vloeiende kromme door punten';
+
+  @override
+  String get helpXline => 'Hulplijn zonder uiteinden';
+
+  @override
+  String get helpRay => 'Lijn die bij een punt begint en nooit eindigt';
+
+  @override
+  String get helpDonut => 'Gevulde ring of schijf';
+
+  @override
+  String get helpList => 'Laag, positie en grootte van objecten tonen';
+
+  @override
+  String get helpId => 'Coördinaten van een punt tonen';
+
+  @override
+  String get keywordHorizontal => 'Horizontaal';
+
+  @override
+  String get keywordVertical => 'Verticaal';
+
+  @override
+  String get keywordBisect => 'Bissectrice';
+
+  @override
+  String get keywordThrough => 'Door punt';
+
+  @override
+  String get keywordMethod => 'Methode';
+
+  @override
+  String get keywordFit => 'Passend';
+
+  @override
+  String get keywordControl => 'Controlepunten';
+
+  @override
+  String get promptThroughPoint => 'Geef doorgaand punt op';
+
+  @override
+  String get promptXlineAngle => 'Voer hoek van lijn in <0>';
+
+  @override
+  String get promptSelectLine => 'Selecteer een rechte lijn';
+
+  @override
+  String get promptAngleVertex => 'Geef hoekpunt op';
+
+  @override
+  String get promptAngleStart => 'Geef beginpunt van hoek op';
+
+  @override
+  String get promptAngleEnd => 'Geef eindpunt van hoek op';
+
+  @override
+  String get promptOffsetOrThrough =>
+      'Geef verschuivingsafstand op <Door punt>';
+
+  @override
+  String get noteNotALine => 'Dat object is geen rechte lijn';
+
+  @override
+  String get promptSplineMethod =>
+      'Tekenen door paspunten of met controlepunten?';
+
+  @override
+  String get promptFirstControlPoint => 'Geef eerste controlepunt op';
+
+  @override
+  String get promptNextControlPoint => 'Geef volgend controlepunt op';
+
+  @override
+  String get promptStartTangent =>
+      'Geef beginraaklijn op (Enter voor een natuurlijk einde)';
+
+  @override
+  String get promptEndTangent =>
+      'Geef eindraaklijn op (Enter voor een natuurlijk einde)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Geef binnendiameter op <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Geef buitendiameter op <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Geef middelpunt van ring op (Enter om te voltooien)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objecten: $countString, totale lengte $length';
+  }
 }

@@ -1166,4 +1166,110 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Масштабировать объекты по точкам выравнивания? <Нет>';
+
+  @override
+  String get commandDonut => 'Кольцо';
+
+  @override
+  String get helpSpline => 'Гладкая кривая через точки';
+
+  @override
+  String get helpXline => 'Вспомогательная прямая без концов';
+
+  @override
+  String get helpRay => 'Линия от точки без конца';
+
+  @override
+  String get helpDonut => 'Закрашенное кольцо или круг';
+
+  @override
+  String get helpList => 'Показать слой, положение и размер объектов';
+
+  @override
+  String get helpId => 'Показать координаты точки';
+
+  @override
+  String get keywordHorizontal => 'Горизонтальная';
+
+  @override
+  String get keywordVertical => 'Вертикальная';
+
+  @override
+  String get keywordBisect => 'Биссектриса';
+
+  @override
+  String get keywordThrough => 'Через точку';
+
+  @override
+  String get keywordMethod => 'Метод';
+
+  @override
+  String get keywordFit => 'Определяющие';
+
+  @override
+  String get keywordControl => 'Управляющие';
+
+  @override
+  String get promptThroughPoint => 'Точка, через которую проходит линия';
+
+  @override
+  String get promptXlineAngle => 'Угол прямой <0>';
+
+  @override
+  String get promptSelectLine => 'Выберите прямую линию';
+
+  @override
+  String get promptAngleVertex => 'Вершина угла';
+
+  @override
+  String get promptAngleStart => 'Начальная точка угла';
+
+  @override
+  String get promptAngleEnd => 'Конечная точка угла';
+
+  @override
+  String get promptOffsetOrThrough => 'Расстояние смещения <Через точку>';
+
+  @override
+  String get noteNotALine => 'Этот объект не прямая линия';
+
+  @override
+  String get promptSplineMethod =>
+      'Строить через определяющие точки или по управляющим вершинам?';
+
+  @override
+  String get promptFirstControlPoint => 'Первая управляющая вершина';
+
+  @override
+  String get promptNextControlPoint => 'Следующая управляющая вершина';
+
+  @override
+  String get promptStartTangent =>
+      'Касательная в начале (Enter: естественный конец)';
+
+  @override
+  String get promptEndTangent =>
+      'Касательная в конце (Enter: естественный конец)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Внутренний диаметр <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Внешний диаметр <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Центр кольца (Enter для завершения)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Объектов: $countString, общая длина $length';
+  }
 }

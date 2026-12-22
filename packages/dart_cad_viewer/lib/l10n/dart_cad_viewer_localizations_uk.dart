@@ -1164,4 +1164,109 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Масштабувати об\'єкти за точками вирівнювання? <Ні>';
+
+  @override
+  String get commandDonut => 'Кільце';
+
+  @override
+  String get helpSpline => 'Гладка крива через точки';
+
+  @override
+  String get helpXline => 'Допоміжна пряма без кінців';
+
+  @override
+  String get helpRay => 'Лінія від точки без кінця';
+
+  @override
+  String get helpDonut => 'Зафарбоване кільце або круг';
+
+  @override
+  String get helpList => 'Показати шар, розташування й розмір об\'єктів';
+
+  @override
+  String get helpId => 'Показати координати точки';
+
+  @override
+  String get keywordHorizontal => 'Горизонтальна';
+
+  @override
+  String get keywordVertical => 'Вертикальна';
+
+  @override
+  String get keywordBisect => 'Бісектриса';
+
+  @override
+  String get keywordThrough => 'Через точку';
+
+  @override
+  String get keywordMethod => 'Метод';
+
+  @override
+  String get keywordFit => 'Визначальні';
+
+  @override
+  String get keywordControl => 'Керувальні';
+
+  @override
+  String get promptThroughPoint => 'Точка, через яку проходить лінія';
+
+  @override
+  String get promptXlineAngle => 'Кут прямої <0>';
+
+  @override
+  String get promptSelectLine => 'Виберіть пряму лінію';
+
+  @override
+  String get promptAngleVertex => 'Вершина кута';
+
+  @override
+  String get promptAngleStart => 'Початкова точка кута';
+
+  @override
+  String get promptAngleEnd => 'Кінцева точка кута';
+
+  @override
+  String get promptOffsetOrThrough => 'Відстань зміщення <Через точку>';
+
+  @override
+  String get noteNotALine => 'Цей об\'єкт не пряма лінія';
+
+  @override
+  String get promptSplineMethod =>
+      'Будувати через визначальні точки чи за керувальними вершинами?';
+
+  @override
+  String get promptFirstControlPoint => 'Перша керувальна вершина';
+
+  @override
+  String get promptNextControlPoint => 'Наступна керувальна вершина';
+
+  @override
+  String get promptStartTangent =>
+      'Дотична на початку (Enter: природний кінець)';
+
+  @override
+  String get promptEndTangent => 'Дотична в кінці (Enter: природний кінець)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Внутрішній діаметр <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Зовнішній діаметр <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Центр кільця (Enter для завершення)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Об\'єктів: $countString, загальна довжина $length';
+  }
 }
