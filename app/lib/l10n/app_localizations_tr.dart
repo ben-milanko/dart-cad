@@ -741,4 +741,67 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Sac metal parçalar';
+
+  @override
+  String get exportPdf => 'PDF olarak dışa aktar…';
+
+  @override
+  String get print => 'Yazdır…';
+
+  @override
+  String get exportPdfTitle => 'PDF olarak dışa aktar';
+
+  @override
+  String get printTitle => 'Yazdır';
+
+  @override
+  String get exportButton => 'Dışa aktar';
+
+  @override
+  String get printPreview => 'Önizleme';
+
+  @override
+  String get pdfSheets => 'Paftalar';
+
+  @override
+  String get pdfPaper => 'Kâğıt boyutu';
+
+  @override
+  String get pdfPaperFromDrawing => 'Çizimdeki gibi';
+
+  @override
+  String get pdfPaperFit => 'Çizim kâğıda sığacak şekilde ölçeklenir.';
+
+  @override
+  String get pdfColors => 'Renkler';
+
+  @override
+  String get pdfColorsDrawn => 'Çizildiği gibi';
+
+  @override
+  String get pdfColorsGray => 'Gri tonlama';
+
+  @override
+  String get pdfColorsBlack => 'Tümü siyah';
+
+  @override
+  String get pdfFileType => 'PDF belgesi';
+
+  @override
+  String get preparingPdf => 'PDF hazırlanıyor…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Bu karakterler eklenemedi ve ? olarak görünüyor: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Eklenmeyen görüntüler: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Yazdırılamadı: $error';
+  }
 }
