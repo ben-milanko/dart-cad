@@ -294,5 +294,13 @@
   "promptReferenceLength": "حدد الطول المرجعي <1>",
   "promptNewAngle": "حدد الزاوية الجديدة",
   "promptNewLength": "حدد الطول الجديد",
-  "notePolylineWidth": "عرض الخط الحالي هو {width}"
+  "notePolylineWidth": "عرض الخط الحالي هو {width}",
+  "keywordAll": "الكل",
+  "keywordLast": "الأخير",
+  "keywordPrevious": "السابق",
+  "keywordFence": "سياج",
+  "keywordBase": "أساس",
+  "keywordExit": "خروج",
+  "promptStretchPoint": "حدد نقطة المط",
+  "promptRemoveObjects": "حدد الكائنات المراد إزالتها من التحديد"
 }

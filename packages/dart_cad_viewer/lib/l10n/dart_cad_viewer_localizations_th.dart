@@ -991,4 +991,28 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String notePolylineWidth(String width) {
     return 'ความกว้างเส้นปัจจุบันคือ $width';
   }
+
+  @override
+  String get keywordAll => 'ทั้งหมด';
+
+  @override
+  String get keywordLast => 'ล่าสุด';
+
+  @override
+  String get keywordPrevious => 'ก่อนหน้า';
+
+  @override
+  String get keywordFence => 'เส้นรั้ว';
+
+  @override
+  String get keywordBase => 'ฐาน';
+
+  @override
+  String get keywordExit => 'ออก';
+
+  @override
+  String get promptStretchPoint => 'ระบุจุดยืด';
+
+  @override
+  String get promptRemoveObjects => 'เลือกวัตถุที่จะเอาออกจากการเลือก';
 }

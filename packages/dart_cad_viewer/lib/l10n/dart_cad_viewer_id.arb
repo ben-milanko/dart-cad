@@ -294,5 +294,13 @@
   "promptReferenceLength": "Tentukan panjang referensi <1>",
   "promptNewAngle": "Tentukan sudut baru",
   "promptNewLength": "Tentukan panjang baru",
-  "notePolylineWidth": "Lebar garis saat ini {width}"
+  "notePolylineWidth": "Lebar garis saat ini {width}",
+  "keywordAll": "Semua",
+  "keywordLast": "Terakhir",
+  "keywordPrevious": "Sebelumnya",
+  "keywordFence": "Pagar",
+  "keywordBase": "Dasar",
+  "keywordExit": "Keluar",
+  "promptStretchPoint": "Tentukan titik regang",
+  "promptRemoveObjects": "Pilih objek yang akan dikeluarkan dari pilihan"
 }

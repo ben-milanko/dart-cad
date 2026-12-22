@@ -1019,4 +1019,28 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String notePolylineWidth(String width) {
     return 'A largura de linha atual é $width';
   }
+
+  @override
+  String get keywordAll => 'Tudo';
+
+  @override
+  String get keywordLast => 'Último';
+
+  @override
+  String get keywordPrevious => 'Anterior';
+
+  @override
+  String get keywordFence => 'Cerca';
+
+  @override
+  String get keywordBase => 'Base';
+
+  @override
+  String get keywordExit => 'Sair';
+
+  @override
+  String get promptStretchPoint => 'Especifique o ponto de esticamento';
+
+  @override
+  String get promptRemoveObjects => 'Selecione objetos a remover da seleção';
 }
