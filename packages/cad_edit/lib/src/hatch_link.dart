@@ -5,11 +5,13 @@ import 'entity_ops.dart';
 import 'measure.dart';
 import 'region.dart';
 
-/// [h] with another boundary, and [loops] when given.
+/// [h] with another boundary, and [loops] when given. [loopSources] stay
+/// as they are for a boundary of the same objects.
 CadHatch hatchWithBoundary(
   CadHatch h,
   List<CadEntity> boundary, {
   List<List<CadPolylineVertex>>? loops,
+  List<List<int>>? loopSources,
   CadVec3? seed,
 }) => CadHatch(
   h.props,
@@ -20,6 +22,9 @@ CadHatch hatchWithBoundary(
   elevation: h.elevation,
   normal: h.normal,
   boundary: boundary,
+  loopSources:
+      loopSources ??
+      (boundary.length == h.boundary.length ? h.loopSources : const []),
   seed: seed ?? h.seed,
 );
 
@@ -40,12 +45,11 @@ List<CadEntity> linkHatches(List<CadEntity> from, List<CadEntity> to) {
     for (var i = 0; i < from.length; i++)
       if ((from[i], to[i]) case (final CadHatch was, final CadHatch h)
           when was.boundary.isNotEmpty)
-        hatchWithBoundary(
-          h,
-          was.boundary.every(now.containsKey)
-              ? [for (final e in was.boundary) now[e]!]
-              : const [],
-        )
+        was.boundary.every(now.containsKey)
+            ? hatchWithBoundary(h, [
+                for (final e in was.boundary) now[e]!,
+              ], loopSources: was.loopSources)
+            : hatchWithBoundary(h, const [])
       else
         to[i],
   ];
@@ -141,20 +145,20 @@ CadHatch _follow(
     return alone;
   }
   if (now == null) {
-    return erased ? alone : hatchWithBoundary(h, kept);
+    return erased
+        ? alone
+        : hatchWithBoundary(h, kept, loopSources: was.loopSources);
   }
   if (!now.contains(at.x, at.y)) {
     final (x, y) = now.interior;
     at = CadVec3(x, y);
   }
-  final used = f.entitiesOf(now);
+  final link = f.linkOf(now, all, keep: after.length);
   return hatchWithBoundary(
     h,
-    [
-      for (var i = 0; i < all.length; i++)
-        if (all[i] case final e? when i < after.length || used.contains(i)) e,
-    ],
+    link.boundary,
     loops: now.loops,
+    loopSources: link.loopSources,
     seed: at,
   );
 }
