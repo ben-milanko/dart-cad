@@ -117,10 +117,10 @@ class _Ent {
 }
 
 class _BlockDef {
-  _BlockDef(this.name, this.base, this.isXref, this.xrefPath);
+  _BlockDef(this.name, this.base, this.flags, this.xrefPath);
   final String name;
   final CadVec3 base;
-  final bool isXref;
+  final int flags;
   final String xrefPath;
 }
 
@@ -425,7 +425,7 @@ class _DxfReader {
       if (_blockDefs.any((b) => b.name.toUpperCase() == upper)) {
         _warn('duplicate block definition "$name"; keeping both contents');
       } else {
-        _blockDefs.add(_BlockDef(name, r.p(10), flags & 12 != 0, r.s(1) ?? ''));
+        _blockDefs.add(_BlockDef(name, r.p(10), flags, r.s(1) ?? ''));
       }
       (_contents[upper] ??= []).addAll(entities);
       if (attdefs.isEmpty) continue;
@@ -1184,7 +1184,8 @@ class _DxfReader {
         b.name,
         basePoint: b.base,
         entities: _contents[upper] ?? [],
-        isXref: b.isXref,
+        isXref: b.flags & 12 != 0,
+        isOverlay: b.flags & 8 != 0,
         xrefPath: b.xrefPath,
         attributeDefinitions: _attdefs[upper] ?? const [],
       );

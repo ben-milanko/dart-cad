@@ -25,11 +25,11 @@ the DXF you opened, to a location you pick in a save dialog, to your
 browser's downloads (web), or to the app or destination you pick in the
 system share sheet (phones and tablets).
 
-When a DGN drawing refers to other drawings (reference attachments), the
-desktop app looks for those files in the same folder as the drawing you
-opened and reads them the same way, locally. Nothing else on your device is
-read. If the operating system does not allow access to that folder, the
-drawing opens without its references.
+When a drawing refers to other drawings (DWG and DXF xrefs, DGN reference
+attachments), the desktop app looks for those files in the same folder as
+the drawing you opened and reads them the same way, locally. Nothing else on
+your device is read. If the operating system does not allow access to that
+folder, the drawing opens without its references.
 
 ## Device permissions
 

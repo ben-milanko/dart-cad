@@ -1039,7 +1039,7 @@ class CadDisplayListBuilder {
     }
     if (ctx.depth >= maxDepth) return;
     final block = drawing.block(ins.block);
-    if (block == null || block.isXref) return;
+    if (block == null) return;
     final key = block.name.toUpperCase();
     if (_expanding.contains(key)) return;
     _expanding.add(key);

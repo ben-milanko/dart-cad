@@ -13,6 +13,7 @@ class CadLayer {
     this.frozen = false,
     this.locked = false,
     this.plottable = true,
+    this.fromXref = false,
   });
 
   final String name;
@@ -26,6 +27,10 @@ class CadLayer {
   final bool locked;
   final bool plottable;
 
+  /// Whether this came from a referenced drawing rather than the file
+  /// itself, so saving leaves it out.
+  final bool fromXref;
+
   bool get visible => on && !frozen;
 }
 
@@ -34,6 +39,7 @@ class CadLinetype {
     this.name, {
     this.description = '',
     this.pattern = const [],
+    this.fromXref = false,
   });
 
   final String name;
@@ -42,6 +48,10 @@ class CadLinetype {
   /// Dash lengths in drawing units: positive draws, negative is a gap, zero
   /// is a dot. Empty means continuous.
   final List<double> pattern;
+
+  /// Whether this came from a referenced drawing rather than the file
+  /// itself, so saving leaves it out.
+  final bool fromXref;
 
   double get patternLength => pattern.fold(0.0, (sum, d) => sum + d.abs());
 }
@@ -54,6 +64,7 @@ class CadTextStyle {
     this.height = 0,
     this.widthFactor = 1,
     this.oblique = 0,
+    this.fromXref = false,
   });
 
   final String name;
@@ -64,6 +75,10 @@ class CadTextStyle {
   final double height;
   final double widthFactor;
   final double oblique;
+
+  /// Whether this came from a referenced drawing rather than the file
+  /// itself, so saving leaves it out.
+  final bool fromXref;
 }
 
 class CadBlock {
@@ -72,15 +87,28 @@ class CadBlock {
     this.basePoint = CadVec3.zero,
     List<CadEntity>? entities,
     this.isXref = false,
+    this.isOverlay = false,
     this.xrefPath = '',
+    this.fromXref = false,
     this.attributeDefinitions = const [],
   }) : entities = entities ?? [];
 
   final String name;
   final CadVec3 basePoint;
   final List<CadEntity> entities;
+
+  /// Whether this stands for another drawing, the file at [xrefPath]. Its
+  /// [entities] are that drawing's when a host loaded it, else empty; they
+  /// are never saved.
   final bool isXref;
+
+  /// For an xref: drawn here, but not in drawings that reference this one.
+  final bool isOverlay;
   final String xrefPath;
+
+  /// Whether this came from a referenced drawing rather than the file
+  /// itself, so saving leaves it out.
+  final bool fromXref;
 
   /// The attributes new references of this block should have.
   final List<CadAttributeDefinition> attributeDefinitions;

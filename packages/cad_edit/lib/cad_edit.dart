@@ -12,3 +12,4 @@ export 'src/modify.dart';
 export 'src/offset.dart';
 export 'src/osnap.dart';
 export 'src/pick.dart';
+export 'src/xrefs.dart';

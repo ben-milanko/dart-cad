@@ -192,7 +192,8 @@ List<(double, double)> _circleCircle(CadArcCurve a, CadArcCurve b) {
 
 /// [e] broken into simpler entities: block references into their block's
 /// entities (placed, with layer 0 and ByBlock taking the reference's), and
-/// polylines into lines and arcs. Null when [e] doesn't explode.
+/// polylines into lines and arcs. Null when [e] doesn't explode, as with
+/// a referenced drawing (its contents belong to another file).
 ///
 /// An unevenly scaled reference turns its circles and arcs into ellipses.
 List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
@@ -248,8 +249,8 @@ List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
 }
 
 /// The content of [e]'s block where [e] shows it, with [outer] applied on
-/// top. Null when there is no block, or it is in [open] (the blocks being
-/// placed) and so contains itself.
+/// top. Null when there is no block, it is a referenced drawing, or it is in
+/// [open] (the blocks being placed) and so contains itself.
 List<CadEntity>? _placeBlock(
   CadInsert e,
   CadDrawing drawing,
@@ -258,7 +259,7 @@ List<CadEntity>? _placeBlock(
   required Set<CadBlock> open,
 }) {
   final block = drawing.block(e.block);
-  if (block == null || !open.add(block)) return null;
+  if (block == null || block.isXref || !open.add(block)) return null;
   CadEntity inherit(CadEntity child) {
     final p = child.props;
     return withProps(
