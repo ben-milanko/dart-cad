@@ -437,6 +437,16 @@ void main() {
     expect(c.currentLayer, '0');
   });
 
+  testWidgets('selecting keeps order and drops repeats', (t) async {
+    final d = _drawing();
+    final c = await _pump(t, d);
+    final [a, b, e, ...] = d.modelSpace;
+    c.select([b, a, b]);
+    expect(c.selection, [same(b), same(a)]);
+    c.select([a, e, e], add: true);
+    expect(c.selection, [same(b), same(a), same(e)]);
+  });
+
   testWidgets('read-only controllers keep the pan tool', (t) async {
     final c = CadViewController(_drawing(), editable: false);
     expect(c.tool, CadTool.pan);
