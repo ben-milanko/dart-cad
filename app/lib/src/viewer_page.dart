@@ -247,11 +247,36 @@ class _ViewerPageState extends State<ViewerPage> {
   AppLocalizations get _l => appL10n(context);
 
   /// A controller for [d] speaking the UI language.
-  CadViewController _controllerFor(CadDrawing d) => CadViewController(
-    d,
-    darkBackground: _controller?.darkBackground ?? true,
-    strings: cadL10n(context),
-  )..hostCommands.addAll({'SHEETMETAL': _sheetMetal, 'SM': _sheetMetal});
+  CadViewController _controllerFor(CadDrawing d) =>
+      CadViewController(
+          d,
+          darkBackground: _controller?.darkBackground ?? true,
+          strings: cadL10n(context),
+        )
+        ..hostCommands.addAll({
+          'SHEETMETAL': _sheetMetal,
+          'SM': _sheetMetal,
+          // AutoCAD's names, old and new.
+          for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
+            name: _editAttributes,
+        });
+
+  /// Edits the attributes of the selected block.
+  void _editAttributes() {
+    final c = _controller;
+    if (c == null) return;
+    final block = c.selection
+        .whereType<CadInsert>()
+        .where((e) => e.attributes.isNotEmpty)
+        .firstOrNull;
+    if (block == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(_l.attributesNeedBlock)));
+      return;
+    }
+    editAttributesDialog(context, c, block);
+  }
 
   /// Opens the sheet metal page on the selected outline, or on the part
   /// last worked on when nothing is selected.
@@ -899,7 +924,7 @@ class _ViewerPageState extends State<ViewerPage> {
                                                   false,
                                         onContextMenu: _contextMenu,
                                         onEntityDoubleTap: (e) =>
-                                            editTextDialog(context, c, e),
+                                            editEntityDialog(context, c, e),
                                       ),
                                     ),
                                     Positioned(
