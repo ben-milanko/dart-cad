@@ -1191,4 +1191,22 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Orizzontale';
+
+  @override
+  String get solidUnion => 'Unione';
+
+  @override
+  String get solidSubtraction => 'Sottrazione';
+
+  @override
+  String get solidIntersection => 'Intersezione';
+
+  @override
+  String get solidPickOther => 'Fare clic sul solido con cui combinarlo.';
+
+  @override
+  String get solidPickTool => 'Fare clic sul solido da sottrarre.';
+
+  @override
+  String get solidSeparate => 'Separa';
 }

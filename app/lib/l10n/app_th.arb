@@ -334,5 +334,11 @@
   "sheetDeleteForm": "ลบ",
   "sheetProblemFormNoRoom": "รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป",
   "paperPortrait": "แนวตั้ง",
-  "paperLandscape": "แนวนอน"
+  "paperLandscape": "แนวนอน",
+  "solidUnion": "รวม",
+  "solidSubtraction": "ลบออก",
+  "solidIntersection": "ส่วนร่วม",
+  "solidPickOther": "คลิกทรงตันที่ต้องการนำมารวม",
+  "solidPickTool": "คลิกทรงตันที่ต้องการตัดออก",
+  "solidSeparate": "แยกออก"
 }

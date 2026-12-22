@@ -334,5 +334,11 @@
   "sheetDeleteForm": "刪除",
   "sheetProblemFormNoRoom": "沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。",
   "paperPortrait": "直向",
-  "paperLandscape": "橫向"
+  "paperLandscape": "橫向",
+  "solidUnion": "聯集",
+  "solidSubtraction": "差集",
+  "solidIntersection": "交集",
+  "solidPickOther": "按一下要與之組合的實體。",
+  "solidPickTool": "按一下要減去的實體。",
+  "solidSeparate": "分離"
 }
