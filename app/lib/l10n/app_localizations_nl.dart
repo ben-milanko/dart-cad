@@ -1261,92 +1261,93 @@ class AppLocalizationsNl extends AppLocalizations {
   String get styleShadedWithEdges => 'Gearceerd met randen';
 
   @override
-  String get sketch => 'Sketch';
+  String get sketch => 'Schets';
 
   @override
-  String get sketchEdit => 'Edit sketch';
+  String get sketchEdit => 'Schets bewerken';
 
   @override
-  String get sketchFinish => 'Finish';
+  String get sketchFinish => 'Voltooien';
 
   @override
   String get sketchConflict =>
-      'That can\'t hold together with the other constraints and dimensions.';
+      'Dat gaat niet samen met de andere beperkingen en maten.';
 
   @override
   String get sketchNeedless =>
-      'The sketch already does that, so it isn\'t needed.';
+      'De schets legt dat al vast, dus het is niet nodig.';
 
   @override
   String get sketchHintSelect =>
-      'Click lines and points to constrain them, or drag them. Shift adds to the selection.';
+      'Klik op lijnen en punten om ze te beperken, of sleep ze. Shift voegt toe aan de selectie.';
 
   @override
   String get sketchHintLine =>
-      'Click where each line starts and ends. Esc stops.';
+      'Klik waar elke lijn begint en eindigt. Esc stopt.';
 
   @override
-  String get sketchHintRectangle => 'Click two opposite corners.';
+  String get sketchHintRectangle => 'Klik op twee tegenoverliggende hoeken.';
 
   @override
   String get sketchHintCircle =>
-      'Click the center, then a point on the circle.';
+      'Klik op het middelpunt en dan op een punt van de cirkel.';
 
   @override
-  String get sketchHintArc => 'Click both ends of the arc, then a point on it.';
+  String get sketchHintArc =>
+      'Klik op beide uiteinden van de boog en dan op een punt erop.';
 
   @override
   String get sketchHintFillet =>
-      'Click a corner between two lines to round it.';
+      'Klik op een hoek tussen twee lijnen om die af te ronden.';
 
   @override
   String get sketchHintDimension =>
-      'Click a line, a circle, or two things, then where the dimension goes.';
+      'Klik op een lijn, een cirkel of twee objecten en dan waar de maat komt.';
 
   @override
-  String get sketchCoincident => 'Coincident';
+  String get sketchCoincident => 'Samenvallend';
 
   @override
-  String get sketchParallel => 'Parallel';
+  String get sketchParallel => 'Evenwijdig';
 
   @override
-  String get sketchCollinear => 'Collinear';
+  String get sketchCollinear => 'Collineair';
 
   @override
-  String get sketchEqual => 'Equal';
+  String get sketchEqual => 'Gelijk';
 
   @override
-  String get sketchSymmetric => 'Symmetric';
+  String get sketchSymmetric => 'Symmetrisch';
 
   @override
-  String get sketchConcentric => 'Concentric';
+  String get sketchConcentric => 'Concentrisch';
 
   @override
-  String get sketchFixed => 'Fixed';
+  String get sketchFixed => 'Vast';
 
   @override
-  String get sketchConstruction => 'Construction';
+  String get sketchConstruction => 'Constructie';
 
   @override
-  String get sketchConstraints => 'Constraints';
+  String get sketchConstraints => 'Beperkingen';
 
   @override
   String get sketchPickFirst =>
-      'Select lines, circles or points to constrain them.';
+      'Selecteer lijnen, cirkels of punten om ze te beperken.';
 
   @override
-  String get sketchDimensions => 'Dimensions';
+  String get sketchDimensions => 'Maten';
 
   @override
-  String get sketchDefined => 'Fully defined';
+  String get sketchDefined => 'Volledig bepaald';
 
   @override
   String sketchFree(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sizes or positions still open',
-      one: '1 size or position still open',
+      other: 'Nog $count maten of posities open',
+      one: 'Nog 1 maat of positie open',
     );
     return '$_temp0';
   }

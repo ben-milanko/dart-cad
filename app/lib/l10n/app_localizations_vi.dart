@@ -1253,92 +1253,89 @@ class AppLocalizationsVi extends AppLocalizations {
   String get styleShadedWithEdges => 'Tô bóng có cạnh';
 
   @override
-  String get sketch => 'Sketch';
+  String get sketch => 'Phác thảo';
 
   @override
-  String get sketchEdit => 'Edit sketch';
+  String get sketchEdit => 'Sửa phác thảo';
 
   @override
-  String get sketchFinish => 'Finish';
+  String get sketchFinish => 'Hoàn tất';
 
   @override
   String get sketchConflict =>
-      'That can\'t hold together with the other constraints and dimensions.';
+      'Điều đó không thể đúng cùng với các ràng buộc và kích thước khác.';
 
   @override
   String get sketchNeedless =>
-      'The sketch already does that, so it isn\'t needed.';
+      'Phác thảo đã đảm bảo điều đó nên không cần thêm.';
 
   @override
   String get sketchHintSelect =>
-      'Click lines and points to constrain them, or drag them. Shift adds to the selection.';
+      'Nhấp vào đường và điểm để ràng buộc, hoặc kéo chúng. Shift để chọn thêm.';
 
   @override
   String get sketchHintLine =>
-      'Click where each line starts and ends. Esc stops.';
+      'Nhấp vào điểm đầu và điểm cuối của mỗi đường. Esc để dừng.';
 
   @override
-  String get sketchHintRectangle => 'Click two opposite corners.';
+  String get sketchHintRectangle => 'Nhấp vào hai góc đối diện.';
 
   @override
-  String get sketchHintCircle =>
-      'Click the center, then a point on the circle.';
+  String get sketchHintCircle => 'Nhấp vào tâm, rồi một điểm trên đường tròn.';
 
   @override
-  String get sketchHintArc => 'Click both ends of the arc, then a point on it.';
+  String get sketchHintArc => 'Nhấp vào hai đầu cung, rồi một điểm trên cung.';
 
   @override
-  String get sketchHintFillet =>
-      'Click a corner between two lines to round it.';
+  String get sketchHintFillet => 'Nhấp vào góc giữa hai đường để bo tròn.';
 
   @override
   String get sketchHintDimension =>
-      'Click a line, a circle, or two things, then where the dimension goes.';
+      'Nhấp vào một đường, một đường tròn hoặc hai đối tượng, rồi vị trí đặt kích thước.';
 
   @override
-  String get sketchCoincident => 'Coincident';
+  String get sketchCoincident => 'Trùng nhau';
 
   @override
-  String get sketchParallel => 'Parallel';
+  String get sketchParallel => 'Song song';
 
   @override
-  String get sketchCollinear => 'Collinear';
+  String get sketchCollinear => 'Thẳng hàng';
 
   @override
-  String get sketchEqual => 'Equal';
+  String get sketchEqual => 'Bằng nhau';
 
   @override
-  String get sketchSymmetric => 'Symmetric';
+  String get sketchSymmetric => 'Đối xứng';
 
   @override
-  String get sketchConcentric => 'Concentric';
+  String get sketchConcentric => 'Đồng tâm';
 
   @override
-  String get sketchFixed => 'Fixed';
+  String get sketchFixed => 'Cố định';
 
   @override
-  String get sketchConstruction => 'Construction';
+  String get sketchConstruction => 'Đường dựng';
 
   @override
-  String get sketchConstraints => 'Constraints';
+  String get sketchConstraints => 'Ràng buộc';
 
   @override
   String get sketchPickFirst =>
-      'Select lines, circles or points to constrain them.';
+      'Chọn đường, đường tròn hoặc điểm để ràng buộc.';
 
   @override
-  String get sketchDimensions => 'Dimensions';
+  String get sketchDimensions => 'Kích thước';
 
   @override
-  String get sketchDefined => 'Fully defined';
+  String get sketchDefined => 'Đã xác định đầy đủ';
 
   @override
   String sketchFree(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sizes or positions still open',
-      one: '1 size or position still open',
+      other: 'Còn $count kích thước hoặc vị trí tự do',
     );
     return '$_temp0';
   }
