@@ -67,9 +67,15 @@ class CadDimensionLink {
 
   /// The link to the point of [e] that is at [p], in WCS. Points that are
   /// just somewhere [along] a curve count only when asked for, except the
-  /// quadrants of a circle.
-  static CadDimensionLink? find(CadEntity e, CadVec3 p, {bool along = false}) {
-    final near = tolerance(p);
+  /// quadrants of a circle. [within] is how far off it may be, if more than
+  /// rounding.
+  static CadDimensionLink? find(
+    CadEntity e,
+    CadVec3 p, {
+    bool along = false,
+    double within = 0,
+  }) {
+    final near = math.max(within, tolerance(p));
     for (final (i, piece) in _pieces(e).indexed) {
       for (final at in CadLinkPoint.values) {
         if (at == CadLinkPoint.along) continue;
@@ -158,6 +164,35 @@ class CadDimensionLink {
   static double _turn(double a) {
     final t = a % (2 * math.pi);
     return t == 0 ? 2 * math.pi : t;
+  }
+}
+
+/// How a reader attaches a dimension to what the file says it follows.
+extension CadDimensionLinks on CadDimension {
+  /// This attached to [objects], or null when none has a point of it.
+  ///
+  /// Which point goes with which object shows from where they are. The
+  /// numbers that files have for the parts of an object aren't documented.
+  CadDimension? attachedTo(List<CadEntity> objects) {
+    // The file says they belong together, and some programs round the points.
+    final size = [for (final p in points) (p - points.first).length]
+        .fold(0.0, math.max);
+    CadDimensionLink? link(CadVec3 p, {required bool along}) => objects
+        .map(
+          (e) => CadDimensionLink.find(e, p, along: along, within: size * 1e-4),
+        )
+        .nonNulls
+        .firstOrNull;
+    // Where the line goes is not measured.
+    final measured =
+        kind == CadDimensionKind.radius || kind == CadDimensionKind.diameter
+        ? points.length
+        : points.length - 1;
+    final links = [
+      for (final (i, p) in points.indexed)
+        i < measured ? link(p, along: false) ?? link(p, along: true) : null,
+    ];
+    return links.every((l) => l == null) ? null : copyWith(links: links);
   }
 }
 
