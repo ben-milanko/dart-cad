@@ -524,5 +524,12 @@
   "helpLeader": "Pijl met een notitie",
   "promptPolyline2d": "Selecteer een 2D-polylijn",
   "noteCornersCut": "Gewijzigde hoeken: {done}, ongewijzigd: {left}",
-  "noteChamferUnsupported": "CHAMFER werkt op lijnen en op twee segmenten van dezelfde 2D-polylijn."
+  "noteChamferUnsupported": "CHAMFER werkt op lijnen en op twee segmenten van dezelfde 2D-polylijn.",
+  "keywordArea": "Oppervlakte",
+  "keywordDimensions": "Afmetingen",
+  "promptLineWidth": "Geef lijnbreedte op <{width}>",
+  "promptRectArea": "Voer oppervlakte van de rechthoek in",
+  "promptRectWidth": "Geef breedte van de rechthoek op",
+  "promptRectHeight": "Geef hoogte van de rechthoek op",
+  "promptRectSide": "Klik aan de kant van de hoek waar de rechthoek komt"
 }

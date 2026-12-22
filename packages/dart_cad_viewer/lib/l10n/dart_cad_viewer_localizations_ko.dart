@@ -1751,4 +1751,27 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER는 선과 한 2D 폴리선의 두 세그먼트에 사용할 수 있습니다.';
+
+  @override
+  String get keywordArea => '면적';
+
+  @override
+  String get keywordDimensions => '크기';
+
+  @override
+  String promptLineWidth(String width) {
+    return '선 폭 지정 <$width>';
+  }
+
+  @override
+  String get promptRectArea => '직사각형의 면적 입력';
+
+  @override
+  String get promptRectWidth => '직사각형의 폭 지정';
+
+  @override
+  String get promptRectHeight => '직사각형의 높이 지정';
+
+  @override
+  String get promptRectSide => '구석을 기준으로 직사각형을 놓을 쪽을 클릭';
 }

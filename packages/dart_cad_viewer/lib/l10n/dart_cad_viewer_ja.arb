@@ -524,5 +524,12 @@
   "helpLeader": "注記付きの矢印",
   "promptPolyline2d": "2D ポリラインを選択",
   "noteCornersCut": "変更した角: {done}、そのままの角: {left}",
-  "noteChamferUnsupported": "CHAMFER は線分と、1 本の 2D ポリラインの 2 つのセグメントに使用できます。"
+  "noteChamferUnsupported": "CHAMFER は線分と、1 本の 2D ポリラインの 2 つのセグメントに使用できます。",
+  "keywordArea": "面積",
+  "keywordDimensions": "寸法",
+  "promptLineWidth": "線の幅を指定 <{width}>",
+  "promptRectArea": "長方形の面積を入力",
+  "promptRectWidth": "長方形の幅を指定",
+  "promptRectHeight": "長方形の高さを指定",
+  "promptRectSide": "コーナーから見て長方形を置く側をクリック"
 }

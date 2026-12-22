@@ -524,5 +524,12 @@
   "helpLeader": "Mũi tên kèm ghi chú",
   "promptPolyline2d": "Chọn một đa tuyến 2D",
   "noteCornersCut": "Số góc đã đổi: {done}, giữ nguyên: {left}",
-  "noteChamferUnsupported": "CHAMFER dùng cho đường thẳng và cho hai đoạn của cùng một đa tuyến 2D."
+  "noteChamferUnsupported": "CHAMFER dùng cho đường thẳng và cho hai đoạn của cùng một đa tuyến 2D.",
+  "keywordArea": "Diện tích",
+  "keywordDimensions": "Kích thước",
+  "promptLineWidth": "Chỉ định độ rộng nét <{width}>",
+  "promptRectArea": "Nhập diện tích hình chữ nhật",
+  "promptRectWidth": "Chỉ định chiều rộng hình chữ nhật",
+  "promptRectHeight": "Chỉ định chiều cao hình chữ nhật",
+  "promptRectSide": "Nhấp vào phía của góc nơi đặt hình chữ nhật"
 }

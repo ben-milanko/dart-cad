@@ -2504,6 +2504,16 @@ class CadViewController extends ChangeNotifier {
   /// a sharp corner).
   (double, double) chamferDistances = (0, 0);
 
+  /// How RECTANG makes its corners: rounded, cut off, or sharp when all
+  /// are 0. Setting one turns the other off.
+  ({double fillet, (double, double) chamfer}) rectangleCorners = (
+    fillet: 0,
+    chamfer: (0, 0),
+  );
+
+  /// Width of the lines RECTANG draws.
+  double rectangleLineWidth = 0;
+
   /// Width PLINE starts with: the last one set.
   double polylineWidth = 0;
 
