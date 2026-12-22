@@ -302,5 +302,8 @@
   "keywordBase": "Base",
   "keywordExit": "Exit",
   "promptStretchPoint": "Specify stretch point",
-  "promptRemoveObjects": "Select objects to remove from the selection"
+  "promptRemoveObjects": "Select objects to remove from the selection",
+  "helpMview": "Show the model on a layout, in a viewport",
+  "keywordFit": "Fit",
+  "noteViewportOnLayout": "Viewports go on a layout. Open a layout first."
 }

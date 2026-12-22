@@ -1023,4 +1023,14 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => 'حدد الكائنات المراد إزالتها من التحديد';
+
+  @override
+  String get helpMview => 'عرض النموذج في تخطيط داخل إطار عرض';
+
+  @override
+  String get keywordFit => 'ملاءمة';
+
+  @override
+  String get noteViewportOnLayout =>
+      'توضع إطارات العرض على تخطيط. افتح تخطيطًا أولاً.';
 }

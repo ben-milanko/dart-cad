@@ -302,5 +302,8 @@
   "keywordBase": "Базова точка",
   "keywordExit": "Вихід",
   "promptStretchPoint": "Точка розтягування",
-  "promptRemoveObjects": "Виберіть об’єкти для вилучення з набору"
+  "promptRemoveObjects": "Виберіть об’єкти для вилучення з набору",
+  "helpMview": "Показати модель на аркуші у видовому екрані",
+  "keywordFit": "Вписати",
+  "noteViewportOnLayout": "Видові екрани створюються на аркуші. Спочатку відкрийте аркуш."
 }

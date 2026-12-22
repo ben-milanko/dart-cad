@@ -1027,4 +1027,14 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => 'Seçimden çıkarılacak nesneleri seçin';
+
+  @override
+  String get helpMview => 'Modeli bir yerleşimde, görünüm penceresinde göster';
+
+  @override
+  String get keywordFit => 'Sığdır';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Görünüm pencereleri bir yerleşime konur. Önce bir yerleşim açın.';
 }

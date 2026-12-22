@@ -1034,4 +1034,14 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get promptRemoveObjects =>
       'Pilih objek yang akan dikeluarkan dari pilihan';
+
+  @override
+  String get helpMview => 'Tampilkan model pada layout, dalam viewport';
+
+  @override
+  String get keywordFit => 'Paskan';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Viewport ditempatkan pada layout. Buka layout terlebih dahulu.';
 }

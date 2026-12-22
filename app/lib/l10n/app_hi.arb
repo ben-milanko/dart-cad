@@ -242,5 +242,9 @@
   "sheetCornerCovers": "दूसरे को ढकता है",
   "sheetCornerCovered": "दूसरे से ढका",
   "sheetGap": "अंतराल",
-  "sheetCloseCorners": "कोने बंद करें"
+  "sheetCloseCorners": "कोने बंद करें",
+  "propWidth": "चौड़ाई",
+  "propViewLocked": "दृश्य लॉक",
+  "propViewOn": "चालू",
+  "propFrozenLayers": "फ़्रीज़ की गई लेयर"
 }

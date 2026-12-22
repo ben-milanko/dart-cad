@@ -302,5 +302,8 @@
   "keywordBase": "Base",
   "keywordExit": "Sair",
   "promptStretchPoint": "Especifique o ponto de esticamento",
-  "promptRemoveObjects": "Selecione objetos a remover da seleção"
+  "promptRemoveObjects": "Selecione objetos a remover da seleção",
+  "helpMview": "Mostrar o modelo em um layout, em uma janela de visualização",
+  "keywordFit": "Ajustar",
+  "noteViewportOnLayout": "As janelas de visualização ficam em um layout. Abra um layout primeiro."
 }

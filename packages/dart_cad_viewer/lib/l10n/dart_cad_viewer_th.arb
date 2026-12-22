@@ -302,5 +302,8 @@
   "keywordBase": "ฐาน",
   "keywordExit": "ออก",
   "promptStretchPoint": "ระบุจุดยืด",
-  "promptRemoveObjects": "เลือกวัตถุที่จะเอาออกจากการเลือก"
+  "promptRemoveObjects": "เลือกวัตถุที่จะเอาออกจากการเลือก",
+  "helpMview": "แสดงโมเดลบนเลย์เอาต์ในวิวพอร์ต",
+  "keywordFit": "พอดี",
+  "noteViewportOnLayout": "วิวพอร์ตต้องอยู่บนเลย์เอาต์ เปิดเลย์เอาต์ก่อน"
 }

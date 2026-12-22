@@ -1361,5 +1361,17 @@
   "promptRemoveObjects": "Select objects to remove from the selection",
   "@promptRemoveObjects": {
     "description": "Prompt while picking objects to take out of the selection (REMOVE)."
+  },
+  "helpMview": "Show the model on a layout, in a viewport",
+  "@helpMview": {
+    "description": "Command help: MVIEW."
+  },
+  "keywordFit": "Fit",
+  "@keywordFit": {
+    "description": "Option of MVIEW: a viewport as big as the printable part of the paper. Typed as F."
+  },
+  "noteViewportOnLayout": "Viewports go on a layout. Open a layout first.",
+  "@noteViewportOnLayout": {
+    "description": "Command history when MVIEW is started in model space."
   }
 }

@@ -884,4 +884,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => '코너 닫기';
+
+  @override
+  String get propWidth => '폭';
+
+  @override
+  String get propViewLocked => '뷰 잠금';
+
+  @override
+  String get propViewOn => '켜기';
+
+  @override
+  String get propFrozenLayers => '동결된 도면층';
 }

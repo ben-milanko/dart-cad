@@ -1006,6 +1006,15 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => '选择要从选择集中删除的对象';
+
+  @override
+  String get helpMview => '在布局的视口中显示模型';
+
+  @override
+  String get keywordFit => '布满';
+
+  @override
+  String get noteViewportOnLayout => '视口只能放在布局上。请先打开一个布局。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2006,4 +2015,13 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptRemoveObjects => '選取要從選集移除的物件';
+
+  @override
+  String get helpMview => '在配置的視埠中顯示模型';
+
+  @override
+  String get keywordFit => '佈滿';
+
+  @override
+  String get noteViewportOnLayout => '視埠只能放在配置上。請先開啟一個配置。';
 }

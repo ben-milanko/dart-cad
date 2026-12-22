@@ -302,5 +302,8 @@
   "keywordBase": "Базовая точка",
   "keywordExit": "Выход",
   "promptStretchPoint": "Точка растягивания",
-  "promptRemoveObjects": "Выберите объекты для исключения из набора"
+  "promptRemoveObjects": "Выберите объекты для исключения из набора",
+  "helpMview": "Показать модель на листе в видовом экране",
+  "keywordFit": "Вписать",
+  "noteViewportOnLayout": "Видовые экраны создаются на листе. Сначала откройте лист."
 }

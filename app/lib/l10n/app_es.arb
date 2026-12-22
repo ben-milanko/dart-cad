@@ -242,5 +242,9 @@
   "sheetCornerCovers": "Cubre la otra",
   "sheetCornerCovered": "Cubierta por la otra",
   "sheetGap": "Separación",
-  "sheetCloseCorners": "Cerrar esquinas"
+  "sheetCloseCorners": "Cerrar esquinas",
+  "propWidth": "Anchura",
+  "propViewLocked": "Vista bloqueada",
+  "propViewOn": "Activada",
+  "propFrozenLayers": "Capas inutilizadas"
 }

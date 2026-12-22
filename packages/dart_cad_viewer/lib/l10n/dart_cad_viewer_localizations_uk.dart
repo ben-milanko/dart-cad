@@ -1032,4 +1032,14 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => 'Виберіть об’єкти для вилучення з набору';
+
+  @override
+  String get helpMview => 'Показати модель на аркуші у видовому екрані';
+
+  @override
+  String get keywordFit => 'Вписати';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Видові екрани створюються на аркуші. Спочатку відкрийте аркуш.';
 }

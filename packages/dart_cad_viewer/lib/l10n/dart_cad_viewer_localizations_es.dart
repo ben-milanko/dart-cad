@@ -1041,4 +1041,15 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get promptRemoveObjects =>
       'Designe objetos que quitar de la selección';
+
+  @override
+  String get helpMview =>
+      'Mostrar el modelo en una presentación, en una ventana gráfica';
+
+  @override
+  String get keywordFit => 'Ajustar';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Las ventanas gráficas van en una presentación. Abra primero una presentación.';
 }

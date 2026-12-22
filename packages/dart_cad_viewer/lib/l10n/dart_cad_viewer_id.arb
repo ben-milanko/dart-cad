@@ -302,5 +302,8 @@
   "keywordBase": "Dasar",
   "keywordExit": "Keluar",
   "promptStretchPoint": "Tentukan titik regang",
-  "promptRemoveObjects": "Pilih objek yang akan dikeluarkan dari pilihan"
+  "promptRemoveObjects": "Pilih objek yang akan dikeluarkan dari pilihan",
+  "helpMview": "Tampilkan model pada layout, dalam viewport",
+  "keywordFit": "Paskan",
+  "noteViewportOnLayout": "Viewport ditempatkan pada layout. Buka layout terlebih dahulu."
 }

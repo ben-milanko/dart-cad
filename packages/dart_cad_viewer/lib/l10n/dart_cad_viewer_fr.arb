@@ -302,5 +302,8 @@
   "keywordBase": "Base",
   "keywordExit": "Quitter",
   "promptStretchPoint": "Spécifiez le point d'étirement",
-  "promptRemoveObjects": "Choisissez les objets à retirer de la sélection"
+  "promptRemoveObjects": "Choisissez les objets à retirer de la sélection",
+  "helpMview": "Afficher le modèle sur une présentation, dans une fenêtre",
+  "keywordFit": "Ajuster",
+  "noteViewportOnLayout": "Les fenêtres se placent sur une présentation. Ouvrez d’abord une présentation."
 }

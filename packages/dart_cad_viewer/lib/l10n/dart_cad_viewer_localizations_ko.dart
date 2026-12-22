@@ -1006,4 +1006,13 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => '선택에서 제거할 객체 선택';
+
+  @override
+  String get helpMview => '배치의 뷰포트에 모형 표시';
+
+  @override
+  String get keywordFit => '맞춤';
+
+  @override
+  String get noteViewportOnLayout => '뷰포트는 배치에 만듭니다. 먼저 배치를 여십시오.';
 }

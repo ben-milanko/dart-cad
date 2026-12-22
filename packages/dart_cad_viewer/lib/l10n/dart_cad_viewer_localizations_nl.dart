@@ -1034,4 +1034,14 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get promptRemoveObjects =>
       'Selecteer objecten om uit de selectie te verwijderen';
+
+  @override
+  String get helpMview => 'Het model op een layout tonen, in een viewport';
+
+  @override
+  String get keywordFit => 'Passend';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Viewports horen op een layout. Open eerst een layout.';
 }

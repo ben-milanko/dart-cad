@@ -242,5 +242,9 @@
   "sheetCornerCovers": "Zakrywa drugie",
   "sheetCornerCovered": "Zakryte przez drugie",
   "sheetGap": "Szczelina",
-  "sheetCloseCorners": "Zamknij narożniki"
+  "sheetCloseCorners": "Zamknij narożniki",
+  "propWidth": "Szerokość",
+  "propViewLocked": "Widok zablokowany",
+  "propViewOn": "Włączona",
+  "propFrozenLayers": "Zamrożone warstwy"
 }
