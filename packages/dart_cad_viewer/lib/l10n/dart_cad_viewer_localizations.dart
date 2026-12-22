@@ -1697,7 +1697,7 @@ abstract class DartCadViewerLocalizations {
   /// **'Block \"{name}\" can\'t contain itself.'**
   String noteBlockInItself(String name);
 
-  /// Command line message (INSERT): the drawing has nothing to insert.
+  /// Command prompt (INSERT) when the drawing has nothing to insert.
   ///
   /// In en, this message translates to:
   /// **'This drawing has no blocks. Make one with BLOCK.'**
