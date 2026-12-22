@@ -67,6 +67,7 @@ class CadPictureRecorder {
     required this.origin,
     required this.isLayerVisible,
     required this.foreground,
+    this.background,
     this.fontFamily,
     this.showLineweights = true,
     this.pixelsPerUnit,
@@ -97,6 +98,9 @@ class CadPictureRecorder {
 
   /// Colour used for ACI 7.
   final Color foreground;
+
+  /// Colour of the paper, which masks are filled with; null leaves them out.
+  final Color? background;
 
   /// Font for all text; null uses the drawing's fonts where the platform
   /// has them or something like them (see [resolveCadFont]).
@@ -207,6 +211,11 @@ class CadPictureRecorder {
               batch!.lineTo(xy[i + 2] - origin.dx, -(xy[i + 3] - origin.dy));
             }
           case CadFill():
+            // Highlights and previews show the frame of a mask alone.
+            if (p.color == backgroundColor &&
+                (background == null || colorOverride != null)) {
+              continue;
+            }
             flush();
             final path = Path()..fillType = PathFillType.evenOdd;
             for (var i = 0; i < p.rings.length; i++) {
@@ -283,6 +292,7 @@ class CadPictureRecorder {
           : o;
     }
     if (c == foregroundColor) return foreground;
+    if (c == backgroundColor) return background!;
     if (c == foregroundTranslucent) return foreground.withAlpha(0x40);
     if (c & translucentBit != 0) {
       return Color(0x40000000 | (c & 0xFFFFFF));

@@ -652,7 +652,9 @@ void main() {
         expect(h.loops[0][1].bulge, 0.5);
         expect(h.loops[1].first.x, 0);
         expect(h.loops[1].length, greaterThan(20));
-        expect(h.loops[2].length, greaterThan(70));
+        // A clockwise circle, as three arcs.
+        expect(h.loops[2], hasLength(4));
+        expect(h.loops[2].first.bulge, closeTo(-math.tan(math.pi / 6), 1e-9));
         expect(h.patternLines, hasLength(2));
         expect(h.patternLines[1].dashes, [0.5]);
         expect(h.patternLines[0].dashes, isEmpty);
@@ -722,15 +724,15 @@ void main() {
               ..ref(H.dimBlock),
           );
         }
-        // A dimension whose block is missing, a RAY and an XLINE.
+        // A dimension whose block is missing, two SHAPEs and a REGION.
         b.add(
           b.entity(DwgType.dimRadius, 0x80)
             ..ref(0x99)
             ..ref(0x777),
         );
-        b.add(b.entity(DwgType.ray, 0x81));
-        b.add(b.entity(DwgType.ray, 0x82));
-        b.add(b.entity(DwgType.xline, 0x83));
+        b.add(b.entity(DwgType.shape, 0x81));
+        b.add(b.entity(DwgType.shape, 0x82));
+        b.add(b.entity(DwgType.region, 0x83));
         final d = build(b);
         final ins = d.modelSpace.whereType<CadInsert>().toList();
         expect(ins, hasLength(7));
@@ -738,8 +740,8 @@ void main() {
         expect(
           messages(d),
           contains(
-            'entity types not drawn yet: RAY x2, '
-            'DIMENSION_RADIUS x1, XLINE x1',
+            'entity types not drawn yet: SHAPE x2, '
+            'DIMENSION_RADIUS x1, REGION x1',
           ),
         );
       });
@@ -857,7 +859,7 @@ void main() {
           ClassDef(500, 'LWPOLYLINE', isEntity: true),
           ClassDef(501, 'HATCH', isEntity: true),
           ClassDef(502, 'LAYOUT'),
-          ClassDef(503, 'WIPEOUT', isEntity: true),
+          ClassDef(503, 'OLEFRAME', isEntity: true),
           ClassDef(504, 'DICTIONARYVAR'),
           ClassDef(0x2F5, 'BIGCLASS', isEntity: true),
         ]);
@@ -873,7 +875,7 @@ void main() {
         expect(d.layouts.single.name, 'Layout1');
         expect(
           messages(d),
-          contains('entity types not drawn yet: WIPEOUT x1, BIGCLASS x1'),
+          contains('entity types not drawn yet: OLEFRAME x1, BIGCLASS x1'),
         );
       });
     }
@@ -967,7 +969,8 @@ void main() {
       final h = only<CadHatch>(build(b).modelSpace);
       expect(h.solid, isTrue);
       final loop = h.loops.single;
-      expect(loop.length, greaterThan(72 + 32));
+      // Three arcs for the circle, then the spline.
+      expect(loop, hasLength(4 + 33));
       expect(loop.last.x, closeTo(3, 1e-9));
     });
   });

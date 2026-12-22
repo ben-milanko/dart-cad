@@ -331,6 +331,26 @@
   "@entityImage": {
     "description": "Object type name."
   },
+  "entityWipeout": "Wipeout",
+  "@entityWipeout": {
+    "description": "Object type name: a masked area that hides what is under it."
+  },
+  "entityMultiline": "Multiline",
+  "@entityMultiline": {
+    "description": "Object type name: several parallel lines drawn as one."
+  },
+  "entityConstructionLine": "Construction Line",
+  "@entityConstructionLine": {
+    "description": "Object type name: a line without end in both directions."
+  },
+  "entityRay": "Ray",
+  "@entityRay": {
+    "description": "Object type name: a line without end in one direction."
+  },
+  "entityTolerance": "Tolerance",
+  "@entityTolerance": {
+    "description": "Object type name: a geometric tolerance frame."
+  },
   "commandLine": "Line",
   "@commandLine": {
     "description": "Draw command display name (tool palette, Undo label)."

@@ -1,3 +1,5 @@
+import 'package:cad_model/cad_model.dart';
+
 import 'dxf_common.dart';
 import 'dxf_tags.dart';
 
@@ -33,6 +35,13 @@ class DxfDimStyle {
   required double size,
   String? block,
 }) => (size * (scale == 0 ? 1 : scale), block ?? '');
+
+/// A colour of a dimension style.
+CadColor dimColor(double aci) => switch (aci.toInt()) {
+  0 => CadColor.byBlock,
+  final i when i >= 1 && i <= 255 => CadIndexColor(i),
+  _ => CadColor.byLayer,
+};
 
 /// Header variables carried over: single numbers that R2000 has, change
 /// how the drawing looks or measures, and refer to nothing else.

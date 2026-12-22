@@ -96,9 +96,15 @@ extension on DwgBuild {
     d.bs(2);
     bits(4);
     if (version.isR2004Plus) {
-      o.cmc(_red);
+      o
+        ..cmc(_red)
+        ..cmc(_byBlock)
+        ..cmc(_green);
     } else {
-      d.bs(1);
+      d
+        ..bs(1)
+        ..bs(0)
+        ..bs(3);
     }
     o
       ..ref(0)
