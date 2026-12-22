@@ -1080,14 +1080,17 @@ class DgnV8Reader {
   }
 
   /// What fills a closed element: a solid fill from a fill linkage (id
-  /// 0x0041: a u32 at +4 then the fill colour at +8, 0xFFFFFFFF meaning the
+  /// 0x0041: 8 at +4 then the fill colour at +8, 0xFFFFFFFF meaning the
   /// element's own colour), then hatching from a pattern linkage.
+  ///
+  /// The same linkage with 0x10009 at +4 and 0.2 at +8 is something else:
+  /// only dashed elements have it, one an open line that plots unfilled.
   List<CadHatch> _fills(_El e, CadEntityProps p, List<CadPolylineVertex> loop) {
     if (loop.isEmpty || e.hole) return const [];
     CadHatch? solid, pattern;
     for (final l in e.linkages) {
       switch (l.id) {
-        case 0x0041:
+        case 0x0041 when e.u32(l.at + 4) == 8:
           final fill = e.u32(l.at + 8);
           solid = CadHatch(
             CadEntityProps(
@@ -1925,7 +1928,9 @@ class DgnV8Reader {
       // by a dependency record (type 66) in this model's control
       // elements: 0x46 holds the attachment's id, 0x3E the shape's.
       // Checked on a key plan whose two attachments of the design model
-      // are each cut to one sheet frame.
+      // are each cut to one sheet frame. A boundary that was changed
+      // leaves its old record behind, so the last one counts: drawing
+      // them all puts one frame's content on top of another's.
       for (final dep in host.control) {
         if (dep.type != 66 || dep.u32(0x46) != e.id) continue;
         final shape = _find(target.graphics, dep.u32(0x3E));
@@ -1934,6 +1939,7 @@ class DgnV8Reader {
         _scale = target.uorPerMaster;
         final pts = _points(shape, 0x68, 0x70);
         _scale = saved;
+        clip.clear();
         for (final q in pts) {
           clip.add(
             position +
