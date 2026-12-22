@@ -301,6 +301,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get commandAttribute => 'एट्रिब्यूट';
 
   @override
+  String get commandBlock => 'ब्लॉक';
+
+  @override
+  String get commandInsert => 'ब्लॉक डालें';
+
+  @override
   String get commandPoint => 'बिंदु';
 
   @override
@@ -396,6 +402,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'टेक्स्ट जिसका मान ब्लॉक के हर रेफ़रेंस में अलग होता है';
+
+  @override
+  String get helpBlock => 'ऑब्जेक्ट से ब्लॉक बनाएँ, जिसे बार-बार डाला जा सके';
+
+  @override
+  String get helpInsert => 'ब्लॉक डालें';
 
   @override
   String get helpDimlinear => 'क्षैतिज या ऊर्ध्वाधर डाइमेंशन';
@@ -564,6 +576,20 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'डिफ़ॉल्ट मान दर्ज करें, या बिना मान के लिए Enter दबाएँ';
+
+  @override
+  String get promptBlockName => 'ब्लॉक के लिए नाम दर्ज करें';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'ब्लॉक \"$name\" पहले से मौजूद है। इसे हर जगह बदलें? <नहीं>';
+  }
+
+  @override
+  String get promptInsertName => 'डाले जाने वाले ब्लॉक का नाम दर्ज करें';
+
+  @override
+  String get promptInsertionPoint => 'इन्सर्शन पॉइंट निर्दिष्ट करें';
 
   @override
   String get promptMtextCorner =>
@@ -851,6 +877,23 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
       one: '$countString ऑब्जेक्ट को पॉलीलाइन में जोड़ा गया।',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'यह ब्लॉक का नाम नहीं हो सकता।';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'ब्लॉक \"$name\" स्वयं को शामिल नहीं कर सकता।';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'इस ड्रॉइंग में कोई ब्लॉक नहीं है। BLOCK से एक बनाएँ।';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '\"$name\" नाम का कोई ब्लॉक नहीं है।';
   }
 
   @override

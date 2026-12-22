@@ -300,6 +300,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get commandAttribute => '属性';
 
   @override
+  String get commandBlock => '块';
+
+  @override
+  String get commandInsert => '插入块';
+
+  @override
   String get commandPoint => '点';
 
   @override
@@ -394,6 +400,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => '在每个块参照中都有各自值的文字';
+
+  @override
+  String get helpBlock => '将对象制作成可反复插入的块';
+
+  @override
+  String get helpInsert => '插入块';
 
   @override
   String get helpDimlinear => '水平或垂直标注';
@@ -554,6 +566,20 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptAttributeDefault => '输入默认值，无默认值则按 Enter';
+
+  @override
+  String get promptBlockName => '输入块的名称';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return '块“$name”已存在。是否全部替换？<否>';
+  }
+
+  @override
+  String get promptInsertName => '输入要插入的块的名称';
+
+  @override
+  String get promptInsertionPoint => '指定插入点';
 
   @override
   String get promptMtextCorner => '指定对角点（或输入宽度）';
@@ -824,6 +850,22 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
       other: '已将 $countString 个对象合并为一条多段线。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => '该名称不能用作块名。';
+
+  @override
+  String noteBlockInItself(String name) {
+    return '块“$name”不能包含自身。';
+  }
+
+  @override
+  String get noteNoBlocks => '此图形中没有块。请用 BLOCK 创建。';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '没有名为“$name”的块。';
   }
 
   @override
@@ -1709,6 +1751,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get commandAttribute => '屬性';
 
   @override
+  String get commandBlock => '圖塊';
+
+  @override
+  String get commandInsert => '插入圖塊';
+
+  @override
   String get commandPoint => '點';
 
   @override
@@ -1803,6 +1851,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get helpAttdef => '在每個圖塊參考中都有各自值的文字';
+
+  @override
+  String get helpBlock => '將物件製作成可重複插入的圖塊';
+
+  @override
+  String get helpInsert => '插入圖塊';
 
   @override
   String get helpDimlinear => '水平或垂直標註';
@@ -1963,6 +2017,20 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptAttributeDefault => '輸入預設值，無預設值則按 Enter';
+
+  @override
+  String get promptBlockName => '輸入圖塊的名稱';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return '圖塊「$name」已存在。是否全部取代？<否>';
+  }
+
+  @override
+  String get promptInsertName => '輸入要插入的圖塊名稱';
+
+  @override
+  String get promptInsertionPoint => '指定插入點';
 
   @override
   String get promptMtextCorner => '指定對角點（或輸入寬度）';
@@ -2233,6 +2301,22 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
       other: '已將 $countString 個物件接合為一條聚合線。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => '該名稱不能用作圖塊名稱。';
+
+  @override
+  String noteBlockInItself(String name) {
+    return '圖塊「$name」不能包含自身。';
+  }
+
+  @override
+  String get noteNoBlocks => '此圖面中沒有圖塊。請用 BLOCK 建立。';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '沒有名為「$name」的圖塊。';
   }
 
   @override

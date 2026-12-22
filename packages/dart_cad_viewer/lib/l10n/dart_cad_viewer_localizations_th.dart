@@ -301,6 +301,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get commandAttribute => 'แอตทริบิวต์';
 
   @override
+  String get commandBlock => 'บล็อก';
+
+  @override
+  String get commandInsert => 'แทรกบล็อก';
+
+  @override
   String get commandPoint => 'จุด';
 
   @override
@@ -395,6 +401,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => 'ข้อความที่การอ้างอิงบล็อกแต่ละตัวมีค่าของตัวเอง';
+
+  @override
+  String get helpBlock => 'สร้างบล็อกจากวัตถุเพื่อแทรกซ้ำได้หลายครั้ง';
+
+  @override
+  String get helpInsert => 'แทรกบล็อก';
 
   @override
   String get helpDimlinear => 'มิติแนวนอนหรือแนวตั้ง';
@@ -559,6 +571,20 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get promptAttributeDefault => 'ป้อนค่าเริ่มต้น หรือกด Enter หากไม่มี';
+
+  @override
+  String get promptBlockName => 'ป้อนชื่อสำหรับบล็อก';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'มีบล็อก \"$name\" อยู่แล้ว แทนที่ทุกแห่งหรือไม่ <ไม่>';
+  }
+
+  @override
+  String get promptInsertName => 'ป้อนชื่อบล็อกที่จะแทรก';
+
+  @override
+  String get promptInsertionPoint => 'ระบุจุดแทรก';
 
   @override
   String get promptMtextCorner => 'ระบุมุมตรงข้าม (หรือพิมพ์ความกว้าง)';
@@ -835,6 +861,22 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
       other: 'เชื่อมวัตถุ $countString ชิ้นเป็นโพลีไลน์แล้ว',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'ใช้ชื่อนี้เป็นชื่อบล็อกไม่ได้';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'บล็อก \"$name\" ไม่สามารถมีตัวเองอยู่ภายในได้';
+  }
+
+  @override
+  String get noteNoBlocks => 'แบบเขียนนี้ไม่มีบล็อก สร้างด้วยคำสั่ง BLOCK';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'ไม่มีบล็อก \"$name\"';
   }
 
   @override

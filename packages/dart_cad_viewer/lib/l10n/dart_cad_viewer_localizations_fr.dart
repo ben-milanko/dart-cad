@@ -303,6 +303,12 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get commandAttribute => 'Attribut';
 
   @override
+  String get commandBlock => 'Bloc';
+
+  @override
+  String get commandInsert => 'Insérer un bloc';
+
+  @override
   String get commandPoint => 'Point';
 
   @override
@@ -399,6 +405,13 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Texte dont chaque référence d\'un bloc a sa propre valeur';
+
+  @override
+  String get helpBlock =>
+      'Créer un bloc à partir d\'objets, à insérer autant de fois que voulu';
+
+  @override
+  String get helpInsert => 'Insérer un bloc';
 
   @override
   String get helpDimlinear => 'Cote horizontale ou verticale';
@@ -571,6 +584,20 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Entrez la valeur par défaut, ou appuyez sur Enter pour aucune';
+
+  @override
+  String get promptBlockName => 'Entrez un nom pour le bloc';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Le bloc \"$name\" existe déjà. Le remplacer partout ? <Non>';
+  }
+
+  @override
+  String get promptInsertName => 'Entrez le nom du bloc à insérer';
+
+  @override
+  String get promptInsertionPoint => 'Spécifiez le point d\'insertion';
 
   @override
   String get promptMtextCorner =>
@@ -867,6 +894,23 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       one: '1 objet joint en une polyligne.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Ce nom ne peut pas être celui d\'un bloc.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Le bloc \"$name\" ne peut pas se contenir lui-même.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Ce dessin n\'a pas de blocs. Créez-en un avec BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Il n\'y a pas de bloc \"$name\".';
   }
 
   @override
