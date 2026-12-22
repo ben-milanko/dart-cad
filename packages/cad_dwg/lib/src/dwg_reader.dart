@@ -5,6 +5,7 @@ import 'package:cad_model/cad_model.dart';
 import 'bit_reader.dart';
 import 'dwg_file.dart';
 import 'entity_decoder.dart';
+import 'header_vars.dart';
 import 'objects.dart';
 import 'r2004.dart';
 import 'r2007.dart';
@@ -94,9 +95,12 @@ class DwgDrawingBuilder {
       orderTypes.add(type);
     }
 
+    final vars = _readHeader();
     final drawing = CadDrawing(
       format: CadFormat.dwg,
       version: file.version.tag,
+      units: _unitsOf(vars.insUnits ?? 0),
+      linetypeScale: vars.ltScale,
     );
 
     for (final h in byType[DwgType.layer] ?? const <int>[]) {
@@ -224,6 +228,32 @@ class DwgDrawingBuilder {
     }
     drawing.diagnostics.addAll(_diag);
     return drawing;
+  }
+
+  DwgHeaderVars _readHeader() {
+    final bytes = file.headerVars;
+    if (bytes == null) return DwgHeaderVars();
+    final vars = readHeaderVars(bytes, file.version);
+    if (vars.problem case final p?) {
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.warning,
+          'header variables unreadable, so the units are unknown: $p',
+        ),
+      );
+    }
+    return vars;
+  }
+
+  CadUnits _unitsOf(int insUnits) {
+    if (insUnits < CadUnits.values.length) return CadUnits.values[insUnits];
+    _diag.add(
+      CadDiagnostic(
+        CadDiagnosticLevel.info,
+        'INSUNITS $insUnits has no model equivalent; read as unitless',
+      ),
+    );
+    return CadUnits.unitless;
   }
 
   /// Whether [recs] are exactly the [owned] handles in order, so sorting
@@ -438,14 +468,14 @@ class DwgDrawingBuilder {
     }
     o.readTV(); // paper size
     r.read2BD();
-    r.readBS();
+    final paperUnits = r.readBS(); // 0 inches, 1 millimetres, 2 pixels
     r.readBS();
     r.readBS();
     r.read2BD();
     r.read2BD();
     if (!o.version.isR2004Plus) r.readT(); // plot view name
-    r.readBD();
-    r.readBD();
+    // Plot scale: this many paper units per this many drawing units.
+    final paper = r.readBD(), drawn = r.readBD();
     o.readTV(); // style sheet
     r.readBS();
     r.readBD();
@@ -461,6 +491,16 @@ class DwgDrawingBuilder {
     if (o.version.isR2007Plus) o.readHandle(); // visual style
     final block = blockName(o.readHandle());
     if (block == null || block.toUpperCase() == '*MODEL_SPACE') return;
-    out.add(CadLayout(name, block: block, tabOrder: tab));
+    final perMm = paperUnits == 0 || paperUnits == 1
+        ? drawn / paper / (paperUnits == 0 ? 25.4 : 1)
+        : 0.0;
+    out.add(
+      CadLayout(
+        name,
+        block: block,
+        tabOrder: tab,
+        unitsPerMm: perMm > 0 && perMm.isFinite ? perMm : null,
+      ),
+    );
   }
 }

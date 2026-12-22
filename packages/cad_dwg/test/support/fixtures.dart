@@ -118,7 +118,16 @@ extension Tables on DwgBuild {
     add(o);
   }
 
-  void layout(int handle, String name, int tab, int block, {int? type}) {
+  void layout(
+    int handle,
+    String name,
+    int tab,
+    int block, {
+    int? type,
+    int paperUnits = 1,
+    double paper = 1,
+    double drawn = 1,
+  }) {
     final o = obj(type ?? DwgType.layout, handle)..object(owner: 5);
     final d = o.d;
     o.tv('setup');
@@ -129,14 +138,14 @@ extension Tables on DwgBuild {
     }
     o.tv('A4');
     d.bd2(const CadVec3(0, 0));
-    d.bs(1);
+    d.bs(paperUnits);
     d.bs(0);
     d.bs(0);
     d.bd2(const CadVec3(0, 0));
     d.bd2(const CadVec3(0, 0));
     if (!version.isR2004Plus) d.t('');
-    d.bd(1);
-    d.bd(1);
+    d.bd(paper);
+    d.bd(drawn);
     o.tv('style.ctb');
     d.bs(0);
     d.bd(1);
