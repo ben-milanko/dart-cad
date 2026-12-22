@@ -485,6 +485,7 @@ class CadHatch extends CadEntity {
     this.elevation = 0,
     this.normal = CadVec3.unitZ,
     this.boundary = const [],
+    this.loopSources = const [],
     this.seed,
   });
 
@@ -498,6 +499,11 @@ class CadHatch extends CadEntity {
   /// The objects around the area and its holes, by identity, when the hatch
   /// follows them as they are edited. Empty when it stands on its own.
   final List<CadEntity> boundary;
+
+  /// For each of [loops], where in [boundary] the objects along it are. An
+  /// object in none of them, such as an island moved out of the area, is
+  /// still watched. Files keep the link by this; without it they lose it.
+  final List<List<int>> loopSources;
 
   /// The point (WCS) that was picked to hatch the area around it, or another
   /// one inside.
