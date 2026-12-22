@@ -661,6 +661,9 @@ class Sketch {
   Sketch setConstruction(int id, bool on) =>
       _with(curves: {..._curves, id: curve(id).withConstruction(on)});
 
+  /// With [c] in place of the curve that has its id.
+  Sketch withCurve(SketchCurve c) => _with(curves: {..._curves, c.id: c});
+
   /// Puts points and radii elsewhere, whatever the constraints say.
   Sketch moved({
     Map<int, (double, double)> points = const {},
