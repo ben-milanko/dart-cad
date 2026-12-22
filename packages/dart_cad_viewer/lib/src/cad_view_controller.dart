@@ -213,7 +213,44 @@ class CadViewController extends ChangeNotifier {
       (d.dx * c + d.dy * s) / e.scale.x + block.basePoint.x,
       (d.dy * c - d.dx * s) / e.scale.y + block.basePoint.y,
     );
-    final scale = _scale * e.scale.x.abs();
+    _goTo(target, at, screen, _scale * e.scale.x.abs());
+    return true;
+  }
+
+  /// Like [openReference], for model space seen through a layout viewport
+  /// at [screen]. False when there is none, or it isn't a plan view.
+  bool openViewport(Offset screen) {
+    if (!editable || _space is! CadLayoutSpace) return false;
+    final w = toWorld(screen);
+    // The first viewport of a layout is the sheet itself.
+    final v = entities
+        .whereType<CadViewport>()
+        .skip(1)
+        .where(
+          (v) =>
+              v.on &&
+              v.viewHeight > 0 &&
+              v.viewDirection.isUnitZ &&
+              (w.dx - v.center.x).abs() <= v.width / 2 &&
+              (w.dy - v.center.y).abs() <= v.height / 2,
+        )
+        .lastOrNull;
+    if (v == null) return false;
+    final x = (w.dx - v.center.x) / v.scale + v.viewCenter.x;
+    final y = (w.dy - v.center.y) / v.scale + v.viewCenter.y;
+    final c = math.cos(v.twist), s = math.sin(v.twist);
+    _goTo(
+      const CadModelSpace(),
+      Offset(x * c - y * s + v.viewTarget.x, x * s + y * c + v.viewTarget.y),
+      screen,
+      _scale * v.scale,
+    );
+    return true;
+  }
+
+  /// Shows [target] with its point [at] under [screen], and selects what is
+  /// there.
+  void _goTo(CadSpace target, Offset at, Offset screen, double scale) {
     space = target;
     _fitPending = false;
     _scale = scale;
@@ -221,7 +258,6 @@ class CadViewController extends ChangeNotifier {
     _center += at - toWorld(screen);
     final hit = entityAt(at);
     select([?hit]);
-    return true;
   }
 
   /// Spaces the drawing offers: model plus every non-empty layout.

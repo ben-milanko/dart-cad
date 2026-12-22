@@ -6,6 +6,7 @@ import 'package:cad_model/cad_model.dart';
 import 'dxf_common.dart';
 import 'dxf_data.dart';
 import 'dxf_tags.dart';
+import 'insert_clip.dart';
 
 /// Reads an ASCII (R12 through 2018) or binary DXF file into a
 /// [CadDrawing].
@@ -148,6 +149,10 @@ class _DxfReader {
   final _ltypeByHandle = <String, String>{};
   final _attdefByHandle = <String, CadAttribute>{};
   final _imageDefs = <String, _Rec>{};
+
+  /// Boundaries of clipped block references, by the reference's handle.
+  final _clips = <String, _Rec>{};
+  final _blockBases = <String, CadVec3>{};
   final _attdefs = <String, List<CadAttributeDefinition>>{};
   var _badNumbers = 0;
 
@@ -191,6 +196,7 @@ class _DxfReader {
       if (r.type != 'IMAGEDEF') continue;
       if (r.handle case final h?) _imageDefs[h] = r;
     }
+    _findClips(recs);
     var k = 0;
     var sawEof = false;
     while (k < recs.length) {
@@ -233,6 +239,7 @@ class _DxfReader {
           }
       }
     }
+    if (_clips.isNotEmpty) _omit('SPATIAL_FILTER', _clips.length);
     if (recs.isEmpty) {
       _diag.add(
         const CadDiagnostic(CadDiagnosticLevel.error, 'no DXF data found'),
@@ -241,6 +248,70 @@ class _DxfReader {
       _warn('no EOF marker; the file may be truncated');
     }
     return _build();
+  }
+
+  /// Finds the boundary of each clipped reference: a SPATIAL_FILTER, owned
+  /// by the ACAD_FILTER dictionary in the reference's extension dictionary.
+  /// Ones the model can't hold (turned off, inside out, or cut in depth)
+  /// are only counted.
+  void _findClips(List<_Rec> recs) {
+    final filters = [
+      for (final r in recs)
+        if (r.type == 'SPATIAL_FILTER') r,
+    ];
+    if (filters.isEmpty) return;
+    final dictionaries = <String, _Rec>{};
+    for (final r in recs) {
+      if (r.type == 'DICTIONARY') {
+        if (r.handle case final h?) dictionaries[h] = r;
+      } else if (r.type == 'BLOCK') {
+        if (r.s(2) case final n?) _blockBases[n.toUpperCase()] = r.p(10);
+      }
+    }
+    for (final f in filters) {
+      final filter = dictionaries[f.owner];
+      final insert = dictionaries[filter?.owner]?.owner;
+      final inverted = filter?.tags.any(
+        (t) =>
+            t.code == 3 &&
+            t.value.toUpperCase().startsWith('ACAD_INVERTEDCLIP'),
+      );
+      if (insert == null ||
+          inverted! ||
+          f.i(71, 1) == 0 ||
+          f.i(72) != 0 ||
+          f.i(73) != 0) {
+        _omit(f.type);
+      } else {
+        _clips[insert] = f;
+      }
+    }
+  }
+
+  /// The boundary [f] of the reference [r], where it falls in the drawing.
+  List<CadVec3> _clip(_Rec r, _Rec f) {
+    var pts = f.points(10);
+    if (pts.length == 2) {
+      final [a, b] = pts;
+      pts = [a, CadVec3(b.x, a.y), b, CadVec3(a.x, b.y)];
+    }
+    // Back to block coordinates from wherever the block was when it was
+    // clipped, by three rows of a 3x4 matrix.
+    final m = f.doubles(40);
+    if (pts.length < 3 || m.length < 12) return const [];
+    final to = InsertClip(
+      r.p(10),
+      CadVec3(r.d(41, 1), r.d(42, 1), r.d(43, 1)),
+      r.d(50) * degToRad,
+      _blockBases[(r.s(2) ?? '').toUpperCase()] ?? CadVec3.zero,
+    );
+    return [
+      for (final p in pts)
+        to.toDrawing(
+          m[0] * p.x + m[1] * p.y + m[3],
+          m[4] * p.x + m[5] * p.y + m[7],
+        ),
+    ];
   }
 
   void _warn(String m) =>
@@ -511,7 +582,6 @@ class _DxfReader {
   static const _lostObjects = {
     'GROUP',
     'FIELD',
-    'SPATIAL_FILTER', // clipped block references
     'SORTENTSTABLE', // draw order
     'ACAD_EVALUATION_GRAPH', // dynamic blocks
   };
@@ -1147,6 +1217,9 @@ class _DxfReader {
   CadInsert _insert(_Ent ent, CadEntityProps p) {
     final r = ent.rec;
     final cols = r.i(70, 1), rows = r.i(71, 1);
+    final filter = _clips.remove(r.handle);
+    final clip = filter == null ? const <CadVec3>[] : _clip(r, filter);
+    if (filter != null && clip.isEmpty) _omit(filter.type);
     return CadInsert(
       p,
       block: r.s(2) ?? '',
@@ -1160,6 +1233,7 @@ class _DxfReader {
       rowSpacing: r.d(45),
       normal: r.p(210, CadVec3.unitZ),
       attributes: [for (final a in ent.followers) _attribute(a)],
+      clip: clip,
     );
   }
 
