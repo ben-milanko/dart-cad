@@ -5,9 +5,22 @@ import 'clipboard.dart';
 import 'entity_ops.dart';
 
 class _Step {
-  _Step(this.label, this.redo, this.undo, [this.forward, this.backward]);
+  _Step(this.label, this.redo, this.undo, [this.forward, this.backward])
+    : layersForward = null,
+      layersBackward = null;
+  _Step.layers(
+    this.label,
+    this.redo,
+    this.undo,
+    this.layersForward,
+    this.layersBackward,
+  ) : forward = null,
+      backward = null;
   final String label;
   final void Function() redo, undo;
+
+  /// What [redo] and [undo] do to layers, when that is what they change.
+  final CadLayerChange? layersForward, layersBackward;
 
   /// What [redo] and [undo] change, for incremental redraws; null when
   /// the step changes tables (layers), which needs a full redraw.
@@ -17,6 +30,14 @@ class _Step {
   late final int before, after;
 }
 
+/// What a step takes out of [list] and puts into it, with positions as
+/// [CadEditSession._apply] takes them.
+typedef _Plan = ({
+  List<CadEntity> list,
+  List<(int, CadEntity)> removed,
+  List<(int, CadEntity)> inserted,
+});
+
 /// Entities a step took out of and put into one space's list.
 class CadEditChange {
   const CadEditChange(this.list, this.removed, this.added);
@@ -24,6 +45,27 @@ class CadEditChange {
   /// The space's entity list.
   final List<CadEntity> list;
   final List<CadEntity> removed, added;
+}
+
+/// What a step did to the layer table.
+class CadLayerChange {
+  const CadLayerChange({
+    this.redraw = true,
+    this.renamed,
+    this.replaced = const {},
+  });
+
+  /// Whether objects look different (a colour, say, or a frozen layer,
+  /// which hides what is inside its block references). False when layers
+  /// were only turned on or off or locked: the display list still holds.
+  final bool redraw;
+
+  /// The old and new name of a renamed layer.
+  final (String, String)? renamed;
+
+  /// Entities swapped for ones that name the layer's new state, by
+  /// identity.
+  final Map<CadEntity, CadEntity> replaced;
 }
 
 /// Undoable edits to a drawing. Entities are immutable, so an edit swaps
@@ -45,6 +87,10 @@ class CadEditSession {
 
   /// Called after any change.
   void Function()? onChange;
+
+  /// What the latest edit, undo or redo did to layers, or null when it
+  /// changed entities.
+  CadLayerChange? lastLayerChange;
 
   /// The entities the latest edit, undo or redo swapped, or null when it
   /// changed something else (a layer) and everything should be redrawn.
@@ -69,6 +115,7 @@ class CadEditSession {
 
   void _push(_Step s) {
     lastChange = s.forward;
+    lastLayerChange = s.layersForward;
     s.redo();
     _undo.add(s);
     if (_undo.length > maxUndo) _undo.removeAt(0);
@@ -82,6 +129,7 @@ class CadEditSession {
     if (_undo.isEmpty) return false;
     final s = _undo.removeLast();
     lastChange = s.backward;
+    lastLayerChange = s.layersBackward;
     s.undo();
     _redo.add(s);
     _revision = s.before;
@@ -93,6 +141,7 @@ class CadEditSession {
     if (_redo.isEmpty) return false;
     final s = _redo.removeLast();
     lastChange = s.forward;
+    lastLayerChange = s.layersForward;
     s.redo();
     _undo.add(s);
     _revision = s.after;
@@ -118,30 +167,11 @@ class CadEditSession {
     List<CadBlock> blocks = const [],
     CadDefinitions define = const CadDefinitions(),
   }) {
-    final gone = Set<CadEntity>.identity()..addAll(remove);
-    final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
-    // Positions in the list before the step.
-    final removed = <(int, CadEntity)>[];
-    final inserted = <(int, CadEntity)>[];
-    var shift = 0;
-    for (var i = 0; i < list.length; i++) {
-      final e = list[i];
-      if (gone.contains(e)) {
-        removed.add((i, e));
-        shift--;
-      } else if (swap[e] case final n?) {
-        removed.add((i, e));
-        inserted.add((i + shift, n));
-      }
-    }
-    final keep = list.length - removed.length + inserted.length;
-    var at = keep;
-    for (final e in add) {
-      inserted.add((at++, e));
-    }
-    if (removed.isEmpty && inserted.isEmpty) return;
-    final out = [for (final (_, e) in removed) e];
-    final into = [for (final (_, e) in inserted) e];
+    final own = _plan(list, replace: replace, remove: remove, add: add);
+    if (own == null) return;
+    final plans = [own, ..._viewPlans(list, replace, remove, add)];
+    final out = [for (final (_, e) in own.removed) e];
+    final into = [for (final (_, e) in own.inserted) e];
     // New definitions come and go with the entities using them.
     final newBlocks = [...blocks, ...define.blocks];
     void addDefinitions() {
@@ -189,16 +219,86 @@ class CadEditSession {
         label,
         () {
           addDefinitions();
-          _apply(list, removed, inserted);
+          for (final p in plans) {
+            _apply(p.list, p.removed, p.inserted);
+          }
         },
         () {
-          _apply(list, inserted, removed);
+          for (final p in plans) {
+            _apply(p.list, p.inserted, p.removed);
+          }
           removeDefinitions();
         },
         redrawAll ? null : CadEditChange(list, out, into),
         redrawAll ? null : CadEditChange(list, into, out),
       ),
     );
+  }
+
+  /// Where in [list] an edit takes entities out and puts them in, or null
+  /// when it changes nothing there.
+  static _Plan? _plan(
+    List<CadEntity> list, {
+    required Map<CadEntity, CadEntity> replace,
+    required Iterable<CadEntity> remove,
+    required Iterable<CadEntity> add,
+  }) {
+    final gone = Set<CadEntity>.identity()..addAll(remove);
+    final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
+    // Positions in the list before the step.
+    final removed = <(int, CadEntity)>[];
+    final inserted = <(int, CadEntity)>[];
+    var shift = 0;
+    for (var i = 0; i < list.length; i++) {
+      final e = list[i];
+      if (gone.contains(e)) {
+        removed.add((i, e));
+        shift--;
+      } else if (swap[e] case final n?) {
+        removed.add((i, e));
+        inserted.add((i + shift, n));
+      }
+    }
+    var at = list.length - removed.length + inserted.length;
+    for (final e in add) {
+      inserted.add((at++, e));
+    }
+    return removed.isEmpty && inserted.isEmpty
+        ? null
+        : (list: list, removed: removed, inserted: inserted);
+  }
+
+  /// The same edit in every block that is a view of [list] (see
+  /// [CadBlock.viewOf]), less what is on the layers the view hides.
+  Iterable<_Plan> _viewPlans(
+    List<CadEntity> list,
+    Map<CadEntity, CadEntity> replace,
+    Iterable<CadEntity> remove,
+    Iterable<CadEntity> add,
+  ) sync* {
+    for (final view in drawing.blocks.values) {
+      final of = view.viewOf;
+      if (of == null || !identical(drawing.block(of)?.entities, list)) continue;
+      final hidden = {for (final l in view.hiddenLayers) l.toUpperCase()};
+      bool shown(CadEntity e) => !hidden.contains(e.props.layer.toUpperCase());
+      final plan = _plan(
+        view.entities,
+        replace: Map.identity()
+          ..addEntries(replace.entries.where((e) => shown(e.value))),
+        remove: [
+          ...remove,
+          for (final MapEntry(:key, :value) in replace.entries)
+            if (!shown(value)) key,
+        ],
+        add: [
+          // Moved off a hidden layer.
+          for (final MapEntry(:key, :value) in replace.entries)
+            if (!shown(key) && shown(value)) value,
+          ...add.where(shown),
+        ],
+      );
+      if (plan != null) yield plan;
+    }
   }
 
   /// Takes [out] out of [list], then puts [into] in. Positions ascend:
@@ -270,23 +370,166 @@ class CadEditSession {
   }
 
   /// Adds or replaces a layer definition.
-  void putLayer(CadLayer layer, {String label = 'Layer'}) {
-    final before = drawing.layers[layer.name];
+  void putLayer(CadLayer layer, {String label = 'Layer'}) =>
+      putLayers([layer], label: label);
+
+  /// Adds or replaces layer definitions as one step.
+  void putLayers(Iterable<CadLayer> layers, {String label = 'Layer'}) {
+    final after = {
+      for (final l in layers) drawing.layer(l.name)?.name ?? l.name: l,
+    };
+    if (after.isEmpty) return;
+    final before = {for (final k in after.keys) k: drawing.layers[k]};
+    final change = CadLayerChange(
+      redraw: after.entries.any(
+        // An undefined layer draws like a new one.
+        (e) => !_drawsAlike(before[e.key] ?? CadLayer(e.key), e.value),
+      ),
+    );
     _push(
-      _Step(
+      _Step.layers(
         label,
         () {
-          drawing.layers[layer.name] = layer;
+          drawing.layers.addAll(after);
           drawing.invalidateIndexes();
         },
         () {
-          if (before == null) {
-            drawing.layers.remove(layer.name);
-          } else {
-            drawing.layers[layer.name] = before;
+          for (final MapEntry(:key, :value) in before.entries) {
+            if (value == null) {
+              drawing.layers.remove(key);
+            } else {
+              drawing.layers[key] = value;
+            }
           }
           drawing.invalidateIndexes();
         },
+        change,
+        change,
+      ),
+    );
+  }
+
+  static bool _drawsAlike(CadLayer a, CadLayer b) =>
+      a.color == b.color &&
+      a.linetype == b.linetype &&
+      a.lineweight == b.lineweight &&
+      a.frozen == b.frozen;
+
+  /// Every entity list in the drawing, once each: model space can also be
+  /// a block's.
+  Set<List<CadEntity>> get _lists => Set.identity()
+    ..add(drawing.modelSpace)
+    ..addAll([for (final b in drawing.blocks.values) b.entities]);
+
+  /// Upper-case names of the layers that have objects on them, in any
+  /// space or block.
+  Set<String> layersInUse() {
+    final names = <String>{
+      for (final b in drawing.blocks.values)
+        for (final a in b.attributeDefinitions) a.attribute.props.layer,
+    };
+    for (final list in _lists) {
+      for (final e in list) {
+        names.addAll(layersOf(e));
+      }
+    }
+    return {for (final n in names) n.toUpperCase()};
+  }
+
+  /// Renames the layer [from], moving everything on it along. The caller
+  /// checks that [to] is free.
+  void renameLayer(String from, String to, {String label = 'Rename layer'}) {
+    final old = drawing.layer(from) ?? CadLayer(from);
+    _changeLayer(old, old.copyWith(name: to), label);
+  }
+
+  /// Removes the definition of a layer with nothing on it (see
+  /// [layersInUse]).
+  void removeLayer(String name, {String label = 'Delete layer'}) {
+    final old = drawing.layer(name);
+    if (old != null) _changeLayer(old, null, label);
+  }
+
+  void _changeLayer(CadLayer old, CadLayer? next, String label) {
+    final forward = Map<CadEntity, CadEntity>.identity();
+    final backward = Map<CadEntity, CadEntity>.identity();
+    final swaps = <(List<CadEntity>, int, CadEntity, CadEntity)>[];
+    for (final list in _lists) {
+      for (var i = 0; i < list.length; i++) {
+        final e = list[i];
+        final n = forward[e] ?? withLayerRenamed(e, old.name, next?.name);
+        if (identical(n, e)) continue;
+        forward[e] = n;
+        backward[n] = e;
+        swaps.add((list, i, e, n));
+      }
+    }
+    final blocks = <String, (CadBlock, CadBlock)>{};
+    if (next != null) {
+      for (final MapEntry(:key, value: b) in drawing.blocks.entries) {
+        var changed = false;
+        final definitions = [
+          for (final d in b.attributeDefinitions)
+            if (withLayerRenamed(d.attribute, old.name, next.name)
+                case final CadAttribute a when !identical(a, d.attribute))
+              () {
+                changed = true;
+                return CadAttributeDefinition(a, prompt: d.prompt);
+              }()
+            else
+              d,
+        ];
+        if (changed) blocks[key] = (b, b.withAttributeDefinitions(definitions));
+      }
+    }
+    // Where the definition is, to keep the table's order.
+    final at = drawing.layers.keys.toList().indexOf(old.name);
+    void table(CadLayer? out, CadLayer? into) {
+      final rest = [
+        for (final l in drawing.layers.entries)
+          if (l.key != out?.name) l,
+      ];
+      if (into != null) {
+        rest.insert(
+          at < 0 || at > rest.length ? rest.length : at,
+          MapEntry(into.name, into),
+        );
+      }
+      drawing.layers
+        ..clear()
+        ..addEntries(rest);
+      drawing.invalidateIndexes();
+    }
+
+    _push(
+      _Step.layers(
+        label,
+        () {
+          for (final (list, i, _, n) in swaps) {
+            list[i] = n;
+          }
+          for (final MapEntry(:key, :value) in blocks.entries) {
+            drawing.blocks[key] = value.$2;
+          }
+          table(old, next);
+        },
+        () {
+          for (final (list, i, e, _) in swaps) {
+            list[i] = e;
+          }
+          for (final MapEntry(:key, :value) in blocks.entries) {
+            drawing.blocks[key] = value.$1;
+          }
+          table(next, at < 0 ? null : old);
+        },
+        CadLayerChange(
+          renamed: next == null ? null : (old.name, next.name),
+          replaced: forward,
+        ),
+        CadLayerChange(
+          renamed: next == null ? null : (next.name, old.name),
+          replaced: backward,
+        ),
       ),
     );
   }

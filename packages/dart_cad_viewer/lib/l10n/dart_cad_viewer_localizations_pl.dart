@@ -97,6 +97,41 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Odblokuj warstwę';
 
   @override
+  String get freezeLayer => 'Zamroź';
+
+  @override
+  String get thawLayer => 'Odmroź';
+
+  @override
+  String get renameLayer => 'Zmień nazwę';
+
+  @override
+  String get deleteLayer => 'Usuń';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Nie można usunąć warstwy 0, warstwy bieżącej ani warstw używanych';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Zamrożona: ukryta wraz z umieszczonymi na niej blokami';
+
+  @override
+  String get undoFreezeLayer => 'Zamroź warstwę';
+
+  @override
+  String get undoThawLayer => 'Odmroź warstwę';
+
+  @override
+  String get undoRenameLayer => 'Zmień nazwę warstwy';
+
+  @override
+  String get undoDeleteLayer => 'Usuń warstwę';
+
+  @override
+  String get undoLayerVisibility => 'Widoczność warstw';
+
+  @override
   String get colorByLayer => 'JakWarstwa';
 
   @override

@@ -204,6 +204,50 @@ void main() {
       );
     });
 
+    test('edits reach views of the space, less their hidden layers', () {
+      final frame = line(0, 3, 1, 3, 'FRAME');
+      final model = <CadEntity>[a, frame, b];
+      final view = CadBlock(
+        'view',
+        entities: [a, b],
+        viewOf: 'model',
+        hiddenLayers: {'Frame'},
+      );
+      final d2 = CadDrawing(
+        modelSpace: model,
+        blocks: {
+          'model': CadBlock('model', entities: model),
+          'view': view,
+          'other': CadBlock('other', entities: [a], viewOf: 'missing'),
+        },
+      );
+      final s2 = CadEditSession(d2);
+      final a2 = line(5, 0, 6, 0);
+      s2.change(
+        model,
+        replace: {a: a2},
+        remove: [b],
+        add: [c, line(0, 4, 1, 4, 'Frame')],
+      );
+      expect(model, hasLength(4));
+      expect(view.entities, [same(a2), same(c)]);
+
+      // Onto a hidden layer, and off one.
+      final hidden = line(5, 0, 6, 0, 'Frame'), shown = line(0, 3, 1, 3);
+      s2.change(model, replace: {a2: hidden, frame: shown});
+      expect(view.entities, [same(c), same(shown)]);
+      // Nothing the view shows.
+      s2.change(model, remove: [hidden]);
+      expect(view.entities, [same(c), same(shown)]);
+
+      while (s2.undo()) {}
+      expect(model, [same(a), same(frame), same(b)]);
+      expect(view.entities, [same(a), same(b)]);
+      while (s2.redo()) {}
+      expect(view.entities, [same(c), same(shown)]);
+      expect(d2.block('other')!.entities, [same(a)]);
+    });
+
     test('undo history is capped', () {
       final s3 = CadEditSession(d, maxUndo: 2);
       for (var i = 0; i < 4; i++) {
@@ -559,6 +603,98 @@ void main() {
       expect(p.mode, CadOsnapMode.perpendicular);
       expect(at(2.6, 0.3, modes: {}), isNull);
       expect(at(500, 500), isNull);
+    });
+  });
+
+  group('clipped references', () {
+    List<CadVec3> box(double x0, double y0, double x1, double y1) => [
+      CadVec3(x0, y0),
+      CadVec3(x1, y0),
+      CadVec3(x1, y1),
+      CadVec3(x0, y1),
+    ];
+    final ref = CadInsert(
+      p0,
+      block: 'M',
+      position: CadVec3.zero,
+      clip: box(0, 0, 50, 50),
+    );
+    final note = line(0, 60, 50, 60);
+    final sheet = CadViewport(
+      p0,
+      center: const CadVec3(200, 0),
+      width: 10,
+      height: 10,
+      viewCenter: CadVec3.zero,
+      viewHeight: 10,
+    );
+    final window = CadViewport(
+      p0,
+      center: const CadVec3(200, 0),
+      width: 10,
+      height: 10,
+      viewCenter: CadVec3.zero,
+      viewHeight: 10,
+    );
+    final d = CadDrawing(
+      modelSpace: [line(-5, 0, 5, 0)],
+      layouts: [const CadLayout('S', block: 'S')],
+      blocks: {
+        'M': CadBlock(
+          'M',
+          entities: [
+            line(10, 10, 90, 10, 'A'),
+            line(10, 20, 90, 20, 'B'),
+            CadInsert(
+              p0,
+              block: 'N',
+              position: CadVec3.zero,
+              clip: box(0, 30, 20, 45),
+            ),
+          ],
+        ),
+        'N': CadBlock('N', entities: [line(0, 40, 90, 40, 'A')]),
+        'S': CadBlock('S', entities: [sheet, ref, note, window]),
+      },
+    );
+    final pick = CadPickIndex(
+      CadDisplayListBuilder(d).buildLayout(d.layouts.first),
+    );
+
+    test('are picked by what shows inside the boundary', () {
+      expect(pick.pick(30, 10.2, 0.5), same(ref));
+      expect(pick.pick(70, 10.2, 0.5), isNull, reason: 'clipped off');
+      expect(pick.pick(30, 15, 0.5), isNull, reason: 'empty');
+      expect(pick.pick(10, 40.2, 0.5), same(ref), reason: 'nested');
+      expect(pick.pick(30, 40, 0.5), isNull, reason: 'nested clip');
+      expect(pick.pick(30, 60, 0.5), same(note));
+      expect(pick.pick(30, 10, 0.5, include: (l) => l != 'A'), isNull);
+      expect(pick.pick(30, 20, 0.5, include: (l) => l != 'A'), same(ref));
+      expect(pick.pick(10, 40, 0.5, include: (l) => l != 'A'), isNull);
+    });
+
+    test('are crossed where they show something', () {
+      List<CadEntity> cross(
+        double x0,
+        double y0,
+        double x1,
+        double y1, [
+        bool Function(String)? include,
+      ]) => pick.select(x0, y0, x1, y1, crossing: true, include: include);
+      expect(cross(30, 5, 35, 12), [same(ref)]);
+      expect(cross(30, 12, 35, 18), isEmpty);
+      expect(cross(48, 5, 70, 12), [same(ref)]);
+      expect(cross(51, 5, 70, 12), isEmpty);
+      expect(cross(5, 35, 8, 42), [same(ref)]);
+      expect(cross(25, 35, 30, 42), isEmpty);
+      expect(cross(30, 5, 35, 12, (l) => l != 'A'), isEmpty);
+      expect(cross(30, 5, 35, 12, (l) => l == 'none'), isEmpty);
+      expect(pick.select(-1, -1, 51, 51), [same(ref)]);
+    });
+
+    test('viewports are not picked through', () {
+      expect(pick.pick(200, 0, 0.5), isNull);
+      expect(pick.select(199, -1, 201, 1, crossing: true), isEmpty);
     });
   });
 

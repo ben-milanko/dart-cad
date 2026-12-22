@@ -351,6 +351,9 @@ class CadPictureRecorder {
     var sx = k * t.widthFactor * layout.widthFactor;
     final w = layout.width;
     if (t.fitWidth > 0 && w > 0) sx = t.fitWidth / w;
+    if (t.maxWidth > 0 && w * sx > t.maxWidth) {
+      sx *= math.max(CadTextRun.minCondense, t.maxWidth / (w * sx));
+    }
     final dx = switch (t.anchorX) {
       CadTextAnchorX.left => 0.0,
       CadTextAnchorX.center => -w / 2,

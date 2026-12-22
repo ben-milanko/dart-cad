@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cad_model/cad_model.dart';
 
 import 'arc_span.dart';
+import 'dimension_text.dart';
 import 'display_list.dart';
 import 'hatch.dart';
 import 'tessellate.dart';
@@ -38,12 +39,19 @@ class _Ctx {
 
 /// Builds a [CadDisplayList] for model space or one layout of a drawing.
 class CadDisplayListBuilder {
-  CadDisplayListBuilder(this.drawing, {this.maxDepth = 16});
+  CadDisplayListBuilder(
+    this.drawing, {
+    this.maxDepth = 16,
+    this.defaultLineweight = 0,
+  });
 
   final CadDrawing drawing;
 
   /// Nesting limit for block references (guards against cycles).
   final int maxDepth;
+
+  /// What the "Default" lineweight draws as, in hundredths of a millimetre.
+  final int defaultLineweight;
 
   final _out = <CadPrimitive>[];
   final _layers = <String>{};
@@ -294,6 +302,7 @@ class CadDisplayListBuilder {
           wrapWidth: p.wrapWidth * s,
           font: p.font,
           fitWidth: p.fitWidth * s,
+          maxWidth: p.maxWidth * s,
           paragraphs: p.paragraphs,
         );
       }(),
@@ -350,6 +359,11 @@ class CadDisplayListBuilder {
   }
 
   int _lineweightOf(CadEntity e, String layer, _Ctx ctx) {
+    final lw = _ownLineweight(e, layer, ctx);
+    return lw == CadLineweight.byDefault ? defaultLineweight : lw;
+  }
+
+  int _ownLineweight(CadEntity e, String layer, _Ctx ctx) {
     final lw = e.props.lineweight;
     if (lw == CadLineweight.byBlock) return ctx.lineweight;
     if (lw == CadLineweight.byLayer) {
@@ -1271,9 +1285,11 @@ class CadDisplayListBuilder {
           linetype: linetype,
           depth: ctx.depth + 1,
         );
+        final out0 = _out.length;
         for (final e in block.entities) {
           _entity(e, child);
         }
+        if (isDimensionBlock(block.name)) fitDimensionText(_out, out0);
       }
     }
     _expanding.remove(key);

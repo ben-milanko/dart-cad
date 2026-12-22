@@ -98,6 +98,41 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Déverrouiller le calque';
 
   @override
+  String get freezeLayer => 'Geler';
+
+  @override
+  String get thawLayer => 'Libérer';
+
+  @override
+  String get renameLayer => 'Renommer';
+
+  @override
+  String get deleteLayer => 'Supprimer';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Le calque 0, le calque courant et les calques utilisés ne peuvent pas être supprimés';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Gelé : masqué, avec les blocs placés dessus';
+
+  @override
+  String get undoFreezeLayer => 'Geler le calque';
+
+  @override
+  String get undoThawLayer => 'Libérer le calque';
+
+  @override
+  String get undoRenameLayer => 'Renommer le calque';
+
+  @override
+  String get undoDeleteLayer => 'Supprimer le calque';
+
+  @override
+  String get undoLayerVisibility => 'Visibilité des calques';
+
+  @override
   String get colorByLayer => 'DuCalque';
 
   @override
