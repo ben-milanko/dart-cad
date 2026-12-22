@@ -1367,22 +1367,42 @@ class DgnV8Reader {
     );
   }
 
-  /// Wire-note terminators: dimensions (kind 8 or 9 in the byte at 0x84)
-  /// whose two points are an arrow tip on a wire (x, y, z from 0x130) and a
-  /// point back along the note's leader (from 0x160, after a record
-  /// marker FFFF at 0x158). The plots draw a filled arrowhead there, as
-  /// long as the two points are apart and 0.4 times as wide. Other
-  /// dimension kinds are not drawn yet.
+  /// Note leaders: dimensions whose type byte at 0x85 is 0x35, with two
+  /// points, the arrow tip (x, y, z from 0x130) and the next point back
+  /// along the leader (from 0x160, after a record marker FFFF at 0x158).
+  /// The byte before the type is 8, 9 or 11, by the version that wrote the
+  /// element; only 8 and 9 are drawn. Other dimension types (0x01 is a
+  /// linear dimension) are not drawn yet.
+  ///
+  /// The arrowhead's size is stored, whatever the leader's length: 0xE8 its
+  /// length and 0xF0 its full width, in UORs. Measured on the plots of
+  /// leaders from 1.6 to 22 mm long: 1800 by 900 plots as 1.8 by 0.9 mm
+  /// and 2500 by 833 as 2.5 by 0.83 mm.
   List<CadEntity>? _dimension(_El e, CadEntityProps p) {
-    final kind = e.u8(0x84);
-    if ((kind != 8 && kind != 9) || e.u16(0x158) != 0xFFFF) return null;
+    final version = e.u8(0x84);
+    if ((version != 8 && version != 9) ||
+        e.u8(0x85) != 0x35 ||
+        e.u16(0x158) != 0xFFFF) {
+      return null;
+    }
     final tip = _pt(e, 0x130, e.is3d);
     final back = _pt(e, 0x160, e.is3d);
-    final dir = back - tip;
-    final length = dir.length;
+    final leader = back - tip;
+    final length = leader.length;
     if (length == 0 || !length.isFinite) return null;
-    final side = CadVec3(-dir.y, dir.x) * (0.2);
-    final a = back + side, b = back - side;
+    final line = CadLine(p, start: tip, end: back);
+    final arrowLength = e.f64(0xE8) / _scale;
+    final arrowWidth = e.f64(0xF0) / _scale;
+    if (!arrowLength.isFinite ||
+        !arrowWidth.isFinite ||
+        arrowLength <= 0 ||
+        arrowWidth <= 0) {
+      return [line];
+    }
+    final dir = leader * (1 / length);
+    final base = tip + dir * arrowLength;
+    final side = CadVec3(-dir.y, dir.x) * (arrowWidth / 2);
+    final a = base + side, b = base - side;
     return [
       CadHatch(
         p,
@@ -1396,7 +1416,7 @@ class DgnV8Reader {
         solid: true,
         elevation: tip.z,
       ),
-      CadLine(p, start: tip, end: back),
+      line,
     ];
   }
 
