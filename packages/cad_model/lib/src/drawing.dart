@@ -34,6 +34,26 @@ class CadLayer {
   final bool fromXref;
 
   bool get visible => on && !frozen;
+
+  /// This layer with some of it changed. The copy is the drawing's own even
+  /// when this is [fromXref]: a change to a referenced drawing's layer is
+  /// kept in the host, so it has to be saved there.
+  CadLayer copyWith({
+    String? name,
+    CadColor? color,
+    bool? on,
+    bool? frozen,
+    bool? locked,
+  }) => CadLayer(
+    name ?? this.name,
+    color: color ?? this.color,
+    linetype: linetype,
+    lineweight: lineweight,
+    on: on ?? this.on,
+    frozen: frozen ?? this.frozen,
+    locked: locked ?? this.locked,
+    plottable: plottable,
+  );
 }
 
 class CadLinetype {
@@ -116,6 +136,20 @@ class CadBlock {
   final List<CadAttributeDefinition> attributeDefinitions;
 
   bool get isAnonymous => name.startsWith('*');
+
+  /// This block with other attribute definitions. Shares [entities], so an
+  /// edit to either one's list shows in both.
+  CadBlock withAttributeDefinitions(List<CadAttributeDefinition> definitions) =>
+      CadBlock(
+        name,
+        basePoint: basePoint,
+        entities: entities,
+        isXref: isXref,
+        xrefPath: xrefPath,
+        isOverlay: isOverlay,
+        fromXref: fromXref,
+        attributeDefinitions: definitions,
+      );
 }
 
 /// A paper-space layout (sheet). Model space is [CadDrawing.modelSpace].

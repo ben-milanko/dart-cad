@@ -97,6 +97,41 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Unlock layer';
 
   @override
+  String get freezeLayer => 'Freeze';
+
+  @override
+  String get thawLayer => 'Thaw';
+
+  @override
+  String get renameLayer => 'Rename';
+
+  @override
+  String get deleteLayer => 'Delete';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Layer 0, the current layer and layers in use can\'t be deleted';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Frozen: hidden, with the blocks placed on it';
+
+  @override
+  String get undoFreezeLayer => 'Freeze layer';
+
+  @override
+  String get undoThawLayer => 'Thaw layer';
+
+  @override
+  String get undoRenameLayer => 'Rename layer';
+
+  @override
+  String get undoDeleteLayer => 'Delete layer';
+
+  @override
+  String get undoLayerVisibility => 'Layer visibility';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override
@@ -877,6 +912,41 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get undoUnlockLayer => 'Unlock layer';
 
   @override
+  String get freezeLayer => 'Freeze';
+
+  @override
+  String get thawLayer => 'Thaw';
+
+  @override
+  String get renameLayer => 'Rename';
+
+  @override
+  String get deleteLayer => 'Delete';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Layer 0, the current layer and layers in use can\'t be deleted';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Frozen: hidden, with the blocks placed on it';
+
+  @override
+  String get undoFreezeLayer => 'Freeze layer';
+
+  @override
+  String get undoThawLayer => 'Thaw layer';
+
+  @override
+  String get undoRenameLayer => 'Rename layer';
+
+  @override
+  String get undoDeleteLayer => 'Delete layer';
+
+  @override
+  String get undoLayerVisibility => 'Layer visibility';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override
@@ -1655,6 +1725,41 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get undoUnlockLayer => 'Unlock layer';
+
+  @override
+  String get freezeLayer => 'Freeze';
+
+  @override
+  String get thawLayer => 'Thaw';
+
+  @override
+  String get renameLayer => 'Rename';
+
+  @override
+  String get deleteLayer => 'Delete';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Layer 0, the current layer and layers in use can\'t be deleted';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Frozen: hidden, with the blocks placed on it';
+
+  @override
+  String get undoFreezeLayer => 'Freeze layer';
+
+  @override
+  String get undoThawLayer => 'Thaw layer';
+
+  @override
+  String get undoRenameLayer => 'Rename layer';
+
+  @override
+  String get undoDeleteLayer => 'Delete layer';
+
+  @override
+  String get undoLayerVisibility => 'Layer visibility';
 
   @override
   String get colorByLayer => 'ByLayer';

@@ -97,6 +97,39 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get undoUnlockLayer => '解锁图层';
 
   @override
+  String get freezeLayer => '冻结';
+
+  @override
+  String get thawLayer => '解冻';
+
+  @override
+  String get renameLayer => '重命名';
+
+  @override
+  String get deleteLayer => '删除';
+
+  @override
+  String get deleteLayerBlocked => '无法删除图层 0、当前图层和正在使用的图层';
+
+  @override
+  String get frozenLayerTooltip => '已冻结：连同放置在其上的块一起隐藏';
+
+  @override
+  String get undoFreezeLayer => '冻结图层';
+
+  @override
+  String get undoThawLayer => '解冻图层';
+
+  @override
+  String get undoRenameLayer => '重命名图层';
+
+  @override
+  String get undoDeleteLayer => '删除图层';
+
+  @override
+  String get undoLayerVisibility => '图层可见性';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override
@@ -861,6 +894,39 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get undoUnlockLayer => '解鎖圖層';
+
+  @override
+  String get freezeLayer => '凍結';
+
+  @override
+  String get thawLayer => '解凍';
+
+  @override
+  String get renameLayer => '更名';
+
+  @override
+  String get deleteLayer => '刪除';
+
+  @override
+  String get deleteLayerBlocked => '無法刪除圖層 0、目前圖層和使用中的圖層';
+
+  @override
+  String get frozenLayerTooltip => '已凍結：連同放置其上的圖塊一起隱藏';
+
+  @override
+  String get undoFreezeLayer => '凍結圖層';
+
+  @override
+  String get undoThawLayer => '解凍圖層';
+
+  @override
+  String get undoRenameLayer => '更名圖層';
+
+  @override
+  String get undoDeleteLayer => '刪除圖層';
+
+  @override
+  String get undoLayerVisibility => '圖層可見性';
 
   @override
   String get colorByLayer => 'ByLayer';
