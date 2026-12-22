@@ -310,5 +310,21 @@
   "dimTextAlong": "Уздовж лінії",
   "dimTextLevel": "Горизонтально",
   "dimLineGap": "Відступ від об’єкта",
-  "dimLinePast": "Вихід за розмірну лінію"
+  "dimLinePast": "Вихід за розмірну лінію",
+  "sheetAddJog": "Додати підсічку",
+  "sheetJog": "Підсічка {number}",
+  "sheetJogKeeps": "Розмір деталі зберігається",
+  "sheetJogAdds": "Збільшує деталь",
+  "sheetForms": "Штампування та жалюзі",
+  "sheetRoundStamp": "Кругле штампування",
+  "sheetRectangularStamp": "Прямокутне штампування",
+  "sheetAddLouvre": "Жалюзі",
+  "sheetStamp": "Штампування {number}",
+  "sheetLouvre": "Жалюзі {number}",
+  "sheetDepth": "Глибина",
+  "sheetCornerRadius": "Радіус кутів",
+  "sheetOpenBottom": "Відкрите дно",
+  "sheetMakeStamp": "Перетворити на штампування",
+  "sheetDeleteForm": "Видалити",
+  "sheetProblemFormNoRoom": "Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента."
 }

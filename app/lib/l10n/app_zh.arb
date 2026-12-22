@@ -310,5 +310,21 @@
   "dimTextAlong": "沿尺寸线",
   "dimTextLevel": "水平",
   "dimLineGap": "与对象的间距",
-  "dimLinePast": "超出尺寸线"
+  "dimLinePast": "超出尺寸线",
+  "sheetAddJog": "添加折弯台阶",
+  "sheetJog": "台阶 {number}",
+  "sheetJogKeeps": "零件保持尺寸",
+  "sheetJogAdds": "增加零件尺寸",
+  "sheetForms": "冲压与百叶窗",
+  "sheetRoundStamp": "圆形冲压",
+  "sheetRectangularStamp": "矩形冲压",
+  "sheetAddLouvre": "百叶窗",
+  "sheetStamp": "冲压 {number}",
+  "sheetLouvre": "百叶窗 {number}",
+  "sheetDepth": "深度",
+  "sheetCornerRadius": "圆角半径",
+  "sheetOpenBottom": "底部开口",
+  "sheetMakeStamp": "转换为冲压",
+  "sheetDeleteForm": "删除",
+  "sheetProblemFormNoRoom": "冲压或百叶窗离边缘、折弯、孔或另一个特征太近。"
 }

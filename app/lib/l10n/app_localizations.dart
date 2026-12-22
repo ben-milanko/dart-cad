@@ -1999,6 +1999,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extension past line'**
   String get dimLinePast;
+
+  /// Button: steps the sheet up along the picked edge, to a level parallel to the rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Add jog'**
+  String get sheetAddJog;
+
+  /// List entry: a jog, a step in the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Jog {number}'**
+  String sheetJog(int number);
+
+  /// Choice for a jog's position: the folded part stays as large as before.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps size'**
+  String get sheetJogKeeps;
+
+  /// Choice for a jog's position: the jog makes the part larger.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds size'**
+  String get sheetJogAdds;
+
+  /// Heading over shapes pressed into the sheet: dishes and ventilation slots.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamps and louvres'**
+  String get sheetForms;
+
+  /// Button: presses a round dish into the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Round stamp'**
+  String get sheetRoundStamp;
+
+  /// Button: presses a rectangular dish into the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangular stamp'**
+  String get sheetRectangularStamp;
+
+  /// Button: presses a ventilation slot, cut along one side, into the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Louvre'**
+  String get sheetAddLouvre;
+
+  /// List entry: a dish pressed into the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp {number}'**
+  String sheetStamp(int number);
+
+  /// List entry: a ventilation slot in the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Louvre {number}'**
+  String sheetLouvre(int number);
+
+  /// Number field: how far a stamp or louvre goes out of the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth'**
+  String get sheetDepth;
+
+  /// Number field: rounding of the corners of a stamp's outline.
+  ///
+  /// In en, this message translates to:
+  /// **'Corner radius'**
+  String get sheetCornerRadius;
+
+  /// Switch: the stamp has walls but no bottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Open bottom'**
+  String get sheetOpenBottom;
+
+  /// Button: turns the selected hole into a pressed dish of the same outline.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it a stamp'**
+  String get sheetMakeStamp;
+
+  /// Tooltip of the button that removes a stamp or louvre.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get sheetDeleteForm;
+
+  /// Warning under the flat pattern.
+  ///
+  /// In en, this message translates to:
+  /// **'A stamp or louvre is too close to an edge, a bend, a hole or another one.'**
+  String get sheetProblemFormNoRoom;
 }
 
 class _AppLocalizationsDelegate
