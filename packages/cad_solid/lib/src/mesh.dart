@@ -66,6 +66,29 @@ class TriMesh {
     return (b - a).cross(c - a).normalized();
   }
 
+  /// The outward unit normal of every triangle. One in a flat face has the
+  /// face's: its own can point anywhere when it is hardly wider than a line,
+  /// as between holes in a row.
+  late final List<CadVec3> normals = () {
+    final (lo, hi) = bounds;
+    final thin = 1e-6 * (hi - lo).length;
+    final own = [for (var i = 0; i < triangleCount; i++) normal(i)];
+    final flat = <int, CadVec3>{}, curved = <int>{};
+    for (final (i, face) in faces.indexed) {
+      final (a, b, c) = triangle(i);
+      final longest = math.max(
+        (b - a).length,
+        math.max((c - b).length, (a - c).length),
+      );
+      if ((b - a).cross(c - a).length <= thin * longest) continue;
+      if ((flat[face] ??= own[i]).dot(own[i]) < 1 - 1e-9) curved.add(face);
+    }
+    return [
+      for (final (i, face) in faces.indexed)
+        curved.contains(face) ? own[i] : flat[face] ?? own[i],
+    ];
+  }();
+
   /// Enclosed volume. Only meaningful when [isClosed].
   double get volume {
     var v = 0.0;
@@ -133,7 +156,7 @@ class TriMesh {
     final limit = math.cos(angle);
     bool sharp(int a, int b) =>
         !(smoothFaces && faces[a] == faces[b]) &&
-        normal(a).dot(normal(b)) < limit;
+        normals[a].dot(normals[b]) < limit;
     return [
       for (final MapEntry(:key, :value) in edgeTriangles().entries)
         if (!seams.contains(key) &&
