@@ -1,34 +1,82 @@
 import 'dart:typed_data';
 
-/// A single-byte code page: how 8-bit drawing text maps to Unicode.
+import 'cjk_tables.dart';
+
+/// A code page: how 8-bit drawing text maps to Unicode.
 ///
-/// The lower half of every page is ASCII. The East Asian multi-byte pages
-/// (Shift-JIS, GBK, Korean, Big5, Johab) are not covered.
-class CadCodePage {
-  const CadCodePage._(this.name, this._high);
+/// The lower half of every page is ASCII. Korean Johab (1361) is the one
+/// page AutoCAD uses that is not covered.
+sealed class CadCodePage {
+  const CadCodePage._(this.name);
 
   /// Name for messages, such as `Windows-1251`.
   final String name;
-
-  /// The characters for bytes 0x80-0xFF. Bytes a page leaves undefined are
-  /// C1 controls below 0xA0, as Windows decodes them, and U+FFFD above.
-  final String _high;
 
   /// Windows-1252, the default when a drawing does not name a page.
   static final CadCodePage windows1252 = _pages['ansi1252']!;
 
   /// The page AutoCAD calls [name] (`ANSI_1251`, `dos866`, `ISO8859-5`,
-  /// `mac-roman`), ignoring case and punctuation. Plain `ascii` is read as
-  /// Windows-1252, which extends it. Null when the page is unknown or
-  /// multi-byte.
+  /// `mac-roman`, `gb2312`), ignoring case and punctuation. Plain `ascii`
+  /// is read as Windows-1252, which extends it. Null when unknown.
   static CadCodePage? named(String name) {
     final key = name.toLowerCase().replaceAll(_punctuation, '');
-    return key == 'ascii' ? windows1252 : _pages[key];
+    return switch (key) {
+      'ascii' => windows1252,
+      'ansi932' || 'dos932' => _japanese,
+      // GBK and Windows-949 extend the older national standards.
+      'ansi936' || 'gb2312' => _simplifiedChinese,
+      'ansi949' || 'ksc5601' => _korean,
+      'ansi950' || 'big5' => _traditionalChinese,
+      _ => _pages[key],
+    };
   }
+
+  /// Whether some characters take two bytes.
+  bool get isDoubleByte => this is _DoubleByte;
 
   static final _punctuation = RegExp('[^a-z0-9]');
 
-  /// Decodes [bytes], one character per byte.
+  static final _japanese = _DoubleByte('Windows-932', cp932);
+  static final _simplifiedChinese = _DoubleByte('Windows-936', cp936);
+  static final _korean = _DoubleByte('Windows-949', cp949);
+  static final _traditionalChinese = _DoubleByte('Windows-950', cp950);
+
+  /// Decodes [bytes]. Undefined bytes become U+FFFD.
+  String decode(Uint8List bytes);
+
+  /// Expands AutoCAD's `\M+nXXXX` escapes: the bytes XXXX of a character in
+  /// East Asian code page n. An escape for Johab (4) or an undefined
+  /// character stays as it is.
+  static String expandMultibyteEscapes(String s) => s.contains(r'\')
+      ? s.replaceAllMapped(_multibyteEscape, (m) {
+          final page = switch (m[1]) {
+            '1' => _japanese,
+            '2' => _traditionalChinese,
+            '3' => _korean,
+            '5' => _simplifiedChinese,
+            _ => null,
+          };
+          final unit = page?._pair(
+            int.parse(m[2]!, radix: 16),
+            int.parse(m[3]!, radix: 16),
+          );
+          return unit == null || unit == 0 ? m[0]! : String.fromCharCode(unit);
+        })
+      : s;
+
+  static final _multibyteEscape = RegExp(
+    r'\\[Mm]\+([1-5])([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})',
+  );
+}
+
+class _SingleByte extends CadCodePage {
+  const _SingleByte(super.name, this._high) : super._();
+
+  /// The characters for bytes 0x80-0xFF. Bytes a page leaves undefined are
+  /// C1 controls below 0xA0, as Windows decodes them, and U+FFFD above.
+  final String _high;
+
+  @override
   String decode(Uint8List bytes) {
     final units = Uint16List(bytes.length);
     for (var i = 0; i < bytes.length; i++) {
@@ -39,11 +87,76 @@ class CadCodePage {
   }
 }
 
+class _DoubleByte extends CadCodePage {
+  _DoubleByte(super.name, this._packed) : super._();
+
+  final String _packed;
+
+  /// Characters for bytes 0x80-0xFF, then for pairs; 0 where undefined.
+  /// Unpacked on first use, since few drawings need it.
+  late final Uint16List _table = _unpack(_packed);
+
+  static const _trails = 191;
+
+  /// Reads the format cjk_tables.dart describes.
+  static Uint16List _unpack(String packed) {
+    final table = Uint16List(128 + 126 * _trails);
+    var at = 0;
+    for (var i = 0; i < packed.length;) {
+      final c = packed.codeUnitAt(i++);
+      if (c >= 0x80) {
+        table[at++] = c;
+        continue;
+      }
+      var n = 0;
+      while (i < packed.length && packed.codeUnitAt(i) < 0x3A) {
+        final digit = packed.codeUnitAt(i) - 0x30;
+        if (digit < 0) break; // The next + or -.
+        n = n * 10 + digit;
+        i++;
+      }
+      if (c == 0x2D) {
+        at += n;
+      } else {
+        for (; n > 0; n--, at++) {
+          table[at] = table[at - 1] + 1;
+        }
+      }
+    }
+    return table;
+  }
+
+  /// The character for a byte pair, or 0.
+  int _pair(int lead, int trail) =>
+      lead > 0x80 && lead < 0xFF && trail >= 0x40 && trail < 0xFF
+      ? _table[128 + (lead - 0x81) * _trails + trail - 0x40]
+      : 0;
+
+  @override
+  String decode(Uint8List bytes) {
+    final units = Uint16List(bytes.length);
+    var n = 0;
+    for (var i = 0; i < bytes.length; i++) {
+      final c = bytes[i];
+      var unit = c < 0x80 ? c : _table[c - 0x80];
+      if (unit == 0 && c >= 0x80) {
+        final trail = i + 1 < bytes.length ? bytes[i + 1] : 0;
+        unit = _pair(c, trail);
+        // An ASCII byte after a bad lead byte is kept: it may be a line end.
+        if (unit != 0 || trail >= 0x80) i++;
+        if (unit == 0) unit = 0xFFFD;
+      }
+      units[n++] = unit;
+    }
+    return String.fromCharCodes(units, 0, n);
+  }
+}
+
 // Generated from Python's codecs, which follow the Unicode Consortium's
 // mapping tables. Combining, right-to-left and invisible characters are
 // escaped to keep the source readable.
 const _pages = <String, CadCodePage>{
-  'ansi874': CadCodePage._(
+  'ansi874': _SingleByte(
     'Windows-874',
     '€\u0081\u0082\u0083\u0084…\u0086\u0087'
         '\u0088\u0089\u008A\u008B\u008C\u008D\u008E\u008F'
@@ -61,7 +174,7 @@ const _pages = <String, CadCodePage>{
         '\u0E50\u0E51\u0E52\u0E53\u0E54\u0E55\u0E56\u0E57'
         '\u0E58\u0E59\u0E5A\u0E5B\uFFFD\uFFFD\uFFFD\uFFFD',
   ),
-  'ansi1250': CadCodePage._(
+  'ansi1250': _SingleByte(
     'Windows-1250',
     '€\u0081‚\u0083„…†‡\u0088‰Š‹ŚŤŽŹ'
         '\u0090‘’“”•–—\u0098™š›śťžź'
@@ -72,7 +185,7 @@ const _pages = <String, CadCodePage>{
         'ŕáâăäĺćçčéęëěíîď'
         'đńňóôőö÷řůúűüýţ\u02D9',
   ),
-  'ansi1251': CadCodePage._(
+  'ansi1251': _SingleByte(
     'Windows-1251',
     'ЂЃ‚ѓ„…†‡€‰Љ‹ЊЌЋЏ'
         'ђ‘’“”•–—\u0098™љ›њќћџ'
@@ -83,7 +196,7 @@ const _pages = <String, CadCodePage>{
         'абвгдежзийклмноп'
         'рстуфхцчшщъыьэюя',
   ),
-  'ansi1252': CadCodePage._(
+  'ansi1252': _SingleByte(
     'Windows-1252',
     '€\u0081‚ƒ„…†‡\u02C6‰Š‹Œ\u008DŽ\u008F'
         '\u0090‘’“”•–—\u02DC™š›œ\u009DžŸ'
@@ -94,7 +207,7 @@ const _pages = <String, CadCodePage>{
         'àáâãäåæçèéêëìíîï'
         'ðñòóôõö÷øùúûüýþÿ',
   ),
-  'ansi1253': CadCodePage._(
+  'ansi1253': _SingleByte(
     'Windows-1253',
     '€\u0081‚ƒ„…†‡\u0088‰\u008A‹\u008C\u008D\u008E\u008F'
         '\u0090‘’“”•–—\u0098™\u009A›\u009C\u009D\u009E\u009F'
@@ -105,7 +218,7 @@ const _pages = <String, CadCodePage>{
         'ΰαβγδεζηθικλμνξο'
         'πρςστυφχψωϊϋόύώ\uFFFD',
   ),
-  'ansi1254': CadCodePage._(
+  'ansi1254': _SingleByte(
     'Windows-1254',
     '€\u0081‚ƒ„…†‡\u02C6‰Š‹Œ\u008D\u008E\u008F'
         '\u0090‘’“”•–—\u02DC™š›œ\u009D\u009EŸ'
@@ -116,7 +229,7 @@ const _pages = <String, CadCodePage>{
         'àáâãäåæçèéêëìíîï'
         'ğñòóôõö÷øùúûüışÿ',
   ),
-  'ansi1255': CadCodePage._(
+  'ansi1255': _SingleByte(
     'Windows-1255',
     '€\u0081‚ƒ„…†‡\u02C6‰\u008A‹\u008C\u008D\u008E\u008F'
         '\u0090‘’“”•–—\u02DC™\u009A›\u009C\u009D\u009E\u009F'
@@ -131,7 +244,7 @@ const _pages = <String, CadCodePage>{
         '\u05E0\u05E1\u05E2\u05E3\u05E4\u05E5\u05E6\u05E7'
         '\u05E8\u05E9\u05EA\uFFFD\uFFFD\u200E\u200F\uFFFD',
   ),
-  'ansi1256': CadCodePage._(
+  'ansi1256': _SingleByte(
     'Windows-1256',
     '€\u067E‚ƒ„…†‡\u02C6‰\u0679‹Œ\u0686\u0698\u0688'
         '\u06AF‘’“”•–—\u06A9™\u0691›œ\u200C\u200D\u06BA'
@@ -145,7 +258,7 @@ const _pages = <String, CadCodePage>{
         '\u064B\u064C\u064D\u064Eô\u064F\u0650÷'
         '\u0651ù\u0652ûü\u200E\u200F\u06D2',
   ),
-  'ansi1257': CadCodePage._(
+  'ansi1257': _SingleByte(
     'Windows-1257',
     '€\u0081‚\u0083„…†‡\u0088‰\u008A‹\u008C\u00A8\u02C7\u00B8'
         '\u0090‘’“”•–—\u0098™\u009A›\u009C\u00AF\u02DB\u009F'
@@ -156,7 +269,7 @@ const _pages = <String, CadCodePage>{
         'ąįāćäåęēčéźėģķīļ'
         'šńņóōõö÷ųłśūüżž\u02D9',
   ),
-  'ansi1258': CadCodePage._(
+  'ansi1258': _SingleByte(
     'Windows-1258',
     '€\u0081‚ƒ„…†‡\u02C6‰\u008A‹Œ\u008D\u008E\u008F'
         '\u0090‘’“”•–—\u02DC™\u009A›œ\u009D\u009EŸ'
@@ -167,7 +280,7 @@ const _pages = <String, CadCodePage>{
         'àáâăäåæçèéêë\u0301íîï'
         'đñ\u0323óôơö÷øùúûüư₫ÿ',
   ),
-  'iso88591': CadCodePage._(
+  'iso88591': _SingleByte(
     'ISO 8859-1',
     '\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087'
         '\u0088\u0089\u008A\u008B\u008C\u008D\u008E\u008F'
@@ -180,7 +293,7 @@ const _pages = <String, CadCodePage>{
         'àáâãäåæçèéêëìíîï'
         'ðñòóôõö÷øùúûüýþÿ',
   ),
-  'iso88592': CadCodePage._(
+  'iso88592': _SingleByte(
     'ISO 8859-2',
     '\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087'
         '\u0088\u0089\u008A\u008B\u008C\u008D\u008E\u008F'
@@ -193,7 +306,7 @@ const _pages = <String, CadCodePage>{
         'ŕáâăäĺćçčéęëěíîď'
         'đńňóôőö÷řůúűüýţ\u02D9',
   ),
-  'iso88593': CadCodePage._(
+  'iso88593': _SingleByte(
     'ISO 8859-3',
     '\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087'
         '\u0088\u0089\u008A\u008B\u008C\u008D\u008E\u008F'
@@ -206,7 +319,7 @@ const _pages = <String, CadCodePage>{
         'àáâ\uFFFDäċĉçèéêëìíîï'
         '\uFFFDñòóôġö÷ĝùúûüŭŝ\u02D9',
   ),
-  'iso88594': CadCodePage._(
+  'iso88594': _SingleByte(
     'ISO 8859-4',
     '\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087'
         '\u0088\u0089\u008A\u008B\u008C\u008D\u008E\u008F'
@@ -219,7 +332,7 @@ const _pages = <String, CadCodePage>{
         'āáâãäåæįčéęëėíîī'
         'đņōķôõö÷øųúûüũū\u02D9',
   ),
-  'iso88595': CadCodePage._(
+  'iso88595': _SingleByte(
     'ISO 8859-5',
     '\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087'
         '\u0088\u0089\u008A\u008B\u008C\u008D\u008E\u008F'
@@ -232,7 +345,7 @@ const _pages = <String, CadCodePage>{
         'рстуфхцчшщъыьэюя'
         '№ёђѓєѕіїјљњћќ§ўџ',
   ),
-  'iso88596': CadCodePage._(
+  'iso88596': _SingleByte(
     'ISO 8859-6',
     '\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087'
         '\u0088\u0089\u008A\u008B\u008C\u008D\u008E\u008F'
@@ -251,7 +364,7 @@ const _pages = <String, CadCodePage>{
         '\u0650\u0651\u0652\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD'
         '\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\uFFFD',
   ),
-  'iso88597': CadCodePage._(
+  'iso88597': _SingleByte(
     'ISO 8859-7',
     '\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087'
         '\u0088\u0089\u008A\u008B\u008C\u008D\u008E\u008F'
@@ -264,7 +377,7 @@ const _pages = <String, CadCodePage>{
         'ΰαβγδεζηθικλμνξο'
         'πρςστυφχψωϊϋόύώ\uFFFD',
   ),
-  'iso88598': CadCodePage._(
+  'iso88598': _SingleByte(
     'ISO 8859-8',
     '\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087'
         '\u0088\u0089\u008A\u008B\u008C\u008D\u008E\u008F'
@@ -281,7 +394,7 @@ const _pages = <String, CadCodePage>{
         '\u05E0\u05E1\u05E2\u05E3\u05E4\u05E5\u05E6\u05E7'
         '\u05E8\u05E9\u05EA\uFFFD\uFFFD\u200E\u200F\uFFFD',
   ),
-  'iso88599': CadCodePage._(
+  'iso88599': _SingleByte(
     'ISO 8859-9',
     '\u0080\u0081\u0082\u0083\u0084\u0085\u0086\u0087'
         '\u0088\u0089\u008A\u008B\u008C\u008D\u008E\u008F'
@@ -294,7 +407,7 @@ const _pages = <String, CadCodePage>{
         'àáâãäåæçèéêëìíîï'
         'ğñòóôõö÷øùúûüışÿ',
   ),
-  'dos437': CadCodePage._(
+  'dos437': _SingleByte(
     'DOS 437',
     'ÇüéâäàåçêëèïîìÄÅ'
         'ÉæÆôöòûùÿÖÜ¢£¥₧ƒ'
@@ -305,7 +418,7 @@ const _pages = <String, CadCodePage>{
         'αßΓπΣσµτΦΘΩδ∞φε∩'
         '≡±≥≤⌠⌡÷≈°∙·√\u207F²■\u00A0',
   ),
-  'dos850': CadCodePage._(
+  'dos850': _SingleByte(
     'DOS 850',
     'ÇüéâäàåçêëèïîìÄÅ'
         'ÉæÆôöòûùÿÖÜø£Ø×ƒ'
@@ -316,7 +429,7 @@ const _pages = <String, CadCodePage>{
         'ÓßÔÒõÕµþÞÚÛÙýÝ\u00AF\u00B4'
         '\u00AD±‗¾¶§÷\u00B8°\u00A8·¹³²■\u00A0',
   ),
-  'dos852': CadCodePage._(
+  'dos852': _SingleByte(
     'DOS 852',
     'ÇüéâäůćçłëŐőîŹÄĆ'
         'ÉĹĺôöĽľŚśÖÜŤťŁ×č'
@@ -327,7 +440,7 @@ const _pages = <String, CadCodePage>{
         'ÓßÔŃńňŠšŔÚŕŰýÝţ\u00B4'
         '\u00AD\u02DD\u02DB\u02C7\u02D8§÷\u00B8°\u00A8\u02D9űŘř■\u00A0',
   ),
-  'dos855': CadCodePage._(
+  'dos855': _SingleByte(
     'DOS 855',
     'ђЂѓЃёЁєЄѕЅіІїЇјЈ'
         'љЉњЊћЋќЌўЎџЏюЮъЪ'
@@ -338,7 +451,7 @@ const _pages = <String, CadCodePage>{
         'ЯрРсСтТуУжЖвВьЬ№'
         '\u00ADыЫзЗшШэЭщЩчЧ§■\u00A0',
   ),
-  'dos857': CadCodePage._(
+  'dos857': _SingleByte(
     'DOS 857',
     'ÇüéâäàåçêëèïîıÄÅ'
         'ÉæÆôöòûùİÖÜø£ØŞş'
@@ -349,7 +462,7 @@ const _pages = <String, CadCodePage>{
         'ÓßÔÒõÕµ\uFFFD×ÚÛÙìÿ\u00AF\u00B4'
         '\u00AD±\uFFFD¾¶§÷\u00B8°\u00A8·¹³²■\u00A0',
   ),
-  'dos860': CadCodePage._(
+  'dos860': _SingleByte(
     'DOS 860',
     'ÇüéâãàÁçêÊèÍÔìÃÂ'
         'ÉÀÈôõòÚùÌÕÜ¢£Ù₧Ó'
@@ -360,7 +473,7 @@ const _pages = <String, CadCodePage>{
         'αßΓπΣσµτΦΘΩδ∞φε∩'
         '≡±≥≤⌠⌡÷≈°∙·√\u207F²■\u00A0',
   ),
-  'dos861': CadCodePage._(
+  'dos861': _SingleByte(
     'DOS 861',
     'ÇüéâäàåçêëèÐðÞÄÅ'
         'ÉæÆôöþûÝýÖÜø£Ø₧ƒ'
@@ -371,7 +484,7 @@ const _pages = <String, CadCodePage>{
         'αßΓπΣσµτΦΘΩδ∞φε∩'
         '≡±≥≤⌠⌡÷≈°∙·√\u207F²■\u00A0',
   ),
-  'dos863': CadCodePage._(
+  'dos863': _SingleByte(
     'DOS 863',
     'ÇüéâÂà¶çêëèïî‗À§'
         'ÉÈÊôËÏûù¤ÔÜ¢£ÙÛƒ'
@@ -382,7 +495,7 @@ const _pages = <String, CadCodePage>{
         'αßΓπΣσµτΦΘΩδ∞φε∩'
         '≡±≥≤⌠⌡÷≈°∙·√\u207F²■\u00A0',
   ),
-  'dos864': CadCodePage._(
+  'dos864': _SingleByte(
     'DOS 864',
     '°·∙√▒─│┼┤┬├┴┐┌└┘'
         'β∞φ±½¼≈«»\uFEF7\uFEF8\u009B\u009C\uFEFB\uFEFC\u009F'
@@ -399,7 +512,7 @@ const _pages = <String, CadCodePage>{
         '\uFE7D\u0651\uFEE5\uFEE9\uFEEC\uFEF0\uFEF2\uFED0'
         '\uFED5\uFEF5\uFEF6\uFEDD\uFED9\uFEF1■\uFFFD',
   ),
-  'dos865': CadCodePage._(
+  'dos865': _SingleByte(
     'DOS 865',
     'ÇüéâäàåçêëèïîìÄÅ'
         'ÉæÆôöòûùÿÖÜø£Ø₧ƒ'
@@ -410,7 +523,7 @@ const _pages = <String, CadCodePage>{
         'αßΓπΣσµτΦΘΩδ∞φε∩'
         '≡±≥≤⌠⌡÷≈°∙·√\u207F²■\u00A0',
   ),
-  'dos866': CadCodePage._(
+  'dos866': _SingleByte(
     'DOS 866',
     'АБВГДЕЖЗИЙКЛМНОП'
         'РСТУФХЦЧШЩЪЫЬЭЮЯ'
@@ -421,7 +534,7 @@ const _pages = <String, CadCodePage>{
         'рстуфхцчшщъыьэюя'
         'ЁёЄєЇїЎў°∙·√№¤■\u00A0',
   ),
-  'dos869': CadCodePage._(
+  'dos869': _SingleByte(
     'DOS 869',
     '\u0080\u0081\u0082\u0083\u0084\u0085Ά\u0087·¬¦‘’Έ―Ή'
         'ΊΪΌ\u0093\u0094ΎΫ©Ώ²³ά£έήί'
@@ -432,7 +545,7 @@ const _pages = <String, CadCodePage>{
         'ζηθικλμνξοπρσςτ\u0384'
         '\u00AD±υφχ§ψ\u0385°\u00A8ωϋΰώ■\u00A0',
   ),
-  'macroman': CadCodePage._(
+  'macroman': _SingleByte(
     'Mac Roman',
     'ÄÅÇÉÑÖÜáàâäãåçéè'
         'êëíìîïñóòôöõúùûü'

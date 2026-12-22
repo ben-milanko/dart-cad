@@ -1158,6 +1158,10 @@ void main() {
       for (final (page, bytes, name) in [
         ('ANSI_1251', [0xD1, 0xF2, 0xE5, 0xED, 0xE0], 'Стена'),
         ('dos866', [0x91, 0xE2, 0xA5, 0xAD, 0xA0], 'Стена'),
+        ('ANSI_932', [0x95, 0x5C], '表'),
+        ('ANSI_936', [0xC7, 0xBD], '墙'),
+        ('ANSI_949', [0xBA, 0xAE], '벽'),
+        ('ANSI_950', [0xC0, 0xF0], '牆'),
         ('ANSI_1253', [0xD4, 0xEF, 0xDF, 0xF7, 0xEF, 0xF2], 'Τοίχος'),
       ]) {
         final d = readDxf(withCodePage(page, bytes));
@@ -1168,14 +1172,18 @@ void main() {
     });
 
     test('UTF-8 wins over the declared code page', () {
+      // C7 BD is a UTF-8 letter too; a double-byte page is believed over it
+      // unless there is longer UTF-8 in the file.
+      final cn = readDxf(withCodePage('ANSI_936', utf8.encode('墙é')));
+      expect(cn.layers.keys.single, '墙é');
       final d = readDxf(withCodePage('ANSI_1251', utf8.encode('Стена')));
       expect(d.layers.keys.single, 'Стена');
     });
 
     test('an unsupported code page is reported', () {
-      final d = readDxf(withCodePage('ANSI_932', [0x95, 0xC7]));
+      final d = readDxf(withCodePage('ANSI_1361', [0x95, 0xC7]));
       expect(d.layers.keys.single, '•Ç');
-      expect(messages(d), contains('code page ANSI_932 is not supported'));
+      expect(messages(d), contains('code page ANSI_1361 is not supported'));
     });
 
     test('UTF-8 with BOM and CR-only line ends survive', () {
@@ -1268,7 +1276,11 @@ void main() {
 
     test('strings in the declared code page', () {
       // Bytes D0 90 are both UTF-8 for one letter and two in Windows-1251.
-      Uint8List file(String version, List<List<int>> names) {
+      Uint8List file(
+        String version,
+        List<List<int>> names, [
+        String page = 'ANSI_1251',
+      ]) {
         final b = BytesBuilder()
           ..add(latin1.encode('AutoCAD Binary DXF\r\n\x1A\x00'));
         void str(int c, List<int> v) => b
@@ -1280,7 +1292,7 @@ void main() {
         str(9, latin1.encode(r'$ACADVER'));
         str(1, latin1.encode(version));
         str(9, latin1.encode(r'$DWGCODEPAGE'));
-        str(3, latin1.encode('ANSI_1251'));
+        str(3, latin1.encode(page));
         str(0, latin1.encode('ENDSEC'));
         str(0, latin1.encode('SECTION'));
         str(2, latin1.encode('TABLES'));
@@ -1292,6 +1304,14 @@ void main() {
         str(0, latin1.encode('EOF'));
         return b.toBytes();
       }
+
+      Iterable<String> chinese(String version) => readDxf(
+        file(version, [
+          [0xC7, 0xBD],
+        ], 'ANSI_936'),
+      ).layers.keys;
+      expect(chinese('AC1015'), ['墙']);
+      expect(chinese('AC1021'), ['ǽ']);
 
       final d = readDxf(
         file('AC1015', [
