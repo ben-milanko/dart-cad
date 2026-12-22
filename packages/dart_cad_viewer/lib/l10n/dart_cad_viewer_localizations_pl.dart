@@ -372,11 +372,12 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get helpTrim => 'Utnij obiekty w miejscach przecięć';
 
   @override
-  String get helpExtend => 'Wydłuż linie do najbliższej krawędzi';
+  String get helpExtend =>
+      'Wydłuż linie, łuki i polilinie do najbliższej krawędzi';
 
   @override
   String get helpFillet =>
-      'Zaokrąglij lub wyostrz narożnik między dwiema liniami';
+      'Zaokrąglij lub wyostrz narożnik między liniami, łukami, okręgami lub segmentami polilinii';
 
   @override
   String get helpChamfer => 'Zetnij narożnik między dwiema liniami';
@@ -551,11 +552,14 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Wybierz pierwszą linię (promień $radius)';
+    return 'Wybierz pierwszy obiekt (promień $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Wybierz drugą linię';
+  String get promptFilletSecond => 'Wybierz drugi obiekt';
+
+  @override
+  String get promptChamferSecond => 'Wybierz drugą linię';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -677,17 +681,22 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get keywordCross => 'Krzyżowe';
 
   @override
+  String get noteOffsetNothing =>
+      'Przy tej odległości nic nie zostaje z obiektu.';
+
+  @override
   String get noteNoBoundary => 'Brak krawędzi w tym kierunku.';
 
   @override
   String get noteNoCuttingEdge => 'Obiekt nie przecina krawędzi tnącej.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET działa na liniach.';
+  String get noteFilletUnsupported =>
+      'FILLET działa na liniach, łukach, okręgach i poliliniach 2D.';
 
   @override
   String get noteFilletFailed =>
-      'Linie są równoległe lub za krótkie dla tego promienia.';
+      'Zaokrąglenie o tym promieniu nie mieści się w tym miejscu.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER działa na liniach.';

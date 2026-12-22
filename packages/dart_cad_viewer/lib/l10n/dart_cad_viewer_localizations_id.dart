@@ -372,10 +372,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get helpTrim => 'Pangkas objek pada perpotongannya';
 
   @override
-  String get helpExtend => 'Perpanjang garis ke batas terdekat';
+  String get helpExtend =>
+      'Perpanjang garis, busur, dan polilini ke batas terdekat';
 
   @override
-  String get helpFillet => 'Bulatkan atau siku sudut antara dua garis';
+  String get helpFillet =>
+      'Bulatkan atau siku sudut antara garis, busur, lingkaran, atau segmen polilini';
 
   @override
   String get helpChamfer => 'Serongkan sudut antara dua garis';
@@ -550,11 +552,14 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Pilih garis pertama (jari-jari $radius)';
+    return 'Pilih objek pertama (jari-jari $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Pilih garis kedua';
+  String get promptFilletSecond => 'Pilih objek kedua';
+
+  @override
+  String get promptChamferSecond => 'Pilih garis kedua';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -675,17 +680,22 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get keywordCross => 'Silang';
 
   @override
+  String get noteOffsetNothing =>
+      'Tidak ada yang tersisa dari objek pada jarak itu.';
+
+  @override
   String get noteNoBoundary => 'Tidak ada batas ke arah itu.';
 
   @override
   String get noteNoCuttingEdge => 'Objek tidak memotong tepi pemotong.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET hanya berlaku untuk garis.';
+  String get noteFilletUnsupported =>
+      'FILLET berlaku untuk garis, busur, lingkaran, dan polilini 2D.';
 
   @override
   String get noteFilletFailed =>
-      'Garis sejajar atau terlalu pendek untuk jari-jari itu.';
+      'Fillet dengan jari-jari itu tidak muat di sana.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER hanya berlaku untuk garis.';

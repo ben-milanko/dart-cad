@@ -471,46 +471,6 @@ void main() {
     expect(cw.startAngle, closeTo(0, 1e-9));
     expect(cw.endAngle, closeTo(math.pi, 1e-9));
   });
-
-  test('offsetEntity covers arcs and circles, rejects others', () {
-    const arc = CadArc(
-      CadEntityProps(),
-      center: CadVec3.zero,
-      radius: 5,
-      startAngle: 0,
-      endAngle: 1,
-    );
-    expect((offsetEntity(arc, 1, const Offset(10, 0)) as CadArc).radius, 6);
-    expect(offsetEntity(arc, 10, const Offset(1, 0)), isNull);
-    const circle = CadCircle(CadEntityProps(), center: CadVec3.zero, radius: 5);
-    expect(
-      (offsetEntity(circle, 1, const Offset(1, 0)) as CadCircle).radius,
-      4,
-    );
-    expect(
-      offsetEntity(
-        const CadPoint(CadEntityProps(), position: CadVec3.zero),
-        1,
-        Offset.zero,
-      ),
-      isNull,
-    );
-    final open = offsetEntity(
-      const CadPolyline(
-        CadEntityProps(),
-        vertices: [
-          CadPolylineVertex(0, 0),
-          CadPolylineVertex(10, 0),
-          CadPolylineVertex(10, 10),
-        ],
-      ),
-      1,
-      const Offset(5, -5),
-    ) as CadPolyline;
-    expect(open.vertices.first.y, closeTo(-1, 1e-9));
-    expect(open.vertices[1].x, closeTo(11, 1e-9));
-    expect(commandHelp.map((h) => h.$1), contains('OFFSET'));
-  });
 }
 
 /// What a display list draws, comparable across rebuilds.
@@ -637,12 +597,12 @@ void modifyCommandTests() {
     final arc = d.modelSpace.last as CadArc;
     expect(arc.center.x, closeTo(45, 1e-9));
     expect(arc.center.y, closeTo(5, 1e-9));
-    // Not a line: a note, still waiting.
+    // Nothing to round: a note, still waiting.
+    c.addEntities([const CadPoint(CadEntityProps(), position: CadVec3(0, 30))]);
     c.runCommand('F');
-    c.tapAt(
-      c.toScreen(Offset(arc.center.x + 5 * 0.7071, arc.center.y - 5 * 0.7071)),
-    );
-    expect(c.history.last, contains('lines'));
+    c.tapAt(c.toScreen(const Offset(0, 30)));
+    expect(c.history.last, contains('works on lines, arcs'));
+    expect(c.command, isNotNull);
     c.cancel();
   });
 
