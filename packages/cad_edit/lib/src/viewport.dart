@@ -28,6 +28,7 @@ CadViewport copyViewport(
   frozenLayers: frozenLayers ?? v.frozenLayers,
   on: on ?? v.on,
   locked: locked ?? v.locked,
+  style: v.style,
 );
 
 /// The window of [v] on its sheet.
@@ -188,7 +189,7 @@ bool isPlanViewport(CadViewport v) =>
   final u = (x - v.center.x) / v.scale + v.viewCenter.x;
   final w = (y - v.center.y) / v.scale + v.viewCenter.y;
   final c = math.cos(v.twist), s = math.sin(v.twist);
-  return (u * c - w * s + v.viewTarget.x, u * s + w * c + v.viewTarget.y);
+  return (u * c + w * s + v.viewTarget.x, w * c - u * s + v.viewTarget.y);
 }
 
 /// Where the model point (x, y) shows on the sheet, for a plan view.
@@ -196,8 +197,8 @@ bool isPlanViewport(CadViewport v) =>
   final dx = x - v.viewTarget.x, dy = y - v.viewTarget.y;
   final c = math.cos(v.twist), s = math.sin(v.twist);
   return (
-    (dx * c + dy * s - v.viewCenter.x) * v.scale + v.center.x,
-    (dy * c - dx * s - v.viewCenter.y) * v.scale + v.center.y,
+    (dx * c - dy * s - v.viewCenter.x) * v.scale + v.center.x,
+    (dx * s + dy * c - v.viewCenter.y) * v.scale + v.center.y,
   );
 }
 

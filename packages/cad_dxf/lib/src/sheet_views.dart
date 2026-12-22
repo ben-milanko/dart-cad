@@ -132,7 +132,7 @@ CadViewport? _viewport(CadInsert e, CadBlock? view) {
       (center.y - e.position.y) / s + n * b.x + c * b.y,
     ),
     viewHeight: (y1 - y0) / s,
-    twist: -e.rotation,
+    twist: e.rotation,
     frozenLayers: view.hiddenLayers.toList(),
   );
 }
