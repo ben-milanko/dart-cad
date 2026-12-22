@@ -107,6 +107,32 @@ void main() {
       expect(s.dirty, isFalse);
     });
 
+    test('an edit after undoing past the save is dirty', () {
+      s.change(ms, remove: [a]);
+      s.markSaved();
+      s.undo();
+      s.change(ms, remove: [b]);
+      expect(s.dirty, isTrue);
+      // The saved state is gone from the history, so nothing gets back to it.
+      s.undo();
+      expect(s.dirty, isTrue);
+      s.redo();
+      expect(s.dirty, isTrue);
+      s.markSaved();
+      expect(s.dirty, isFalse);
+    });
+
+    test('dirty survives the undo limit', () {
+      final s = CadEditSession(d, maxUndo: 1);
+      s.change(ms, remove: [a]);
+      s.markSaved();
+      s.change(ms, remove: [b]);
+      s.change(ms, remove: [c]);
+      s.undo();
+      expect(s.canUndo, isFalse);
+      expect(s.dirty, isTrue);
+    });
+
     test('putLayer is undoable and lookups see it', () {
       s.putLayer(const CadLayer('Walls', color: CadIndexColor(1)));
       expect(d.layer('WALLS')?.name, 'Walls');
