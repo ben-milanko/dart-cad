@@ -357,4 +357,20 @@ void main() {
       ['2.0', '9.0', '4.0'],
     );
   });
+
+  test('objects that spell a layer in another case stay on it', () {
+    final d = roundTrip(
+      CadDrawing(
+        layers: {'Walls': const CadLayer('Walls', on: false)},
+        modelSpace: [
+          const CadPoint(
+            CadEntityProps(layer: 'WALLS'),
+            position: CadVec3.zero,
+          ),
+        ],
+      ),
+    );
+    expect(d.layers.keys, ['0', 'Walls']);
+    expect(d.layer(d.modelSpace.single.props.layer)!.on, isFalse);
+  });
 }

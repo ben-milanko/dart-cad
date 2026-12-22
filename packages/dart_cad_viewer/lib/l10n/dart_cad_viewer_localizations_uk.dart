@@ -98,6 +98,41 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Розблокування шару';
 
   @override
+  String get freezeLayer => 'Заморозити';
+
+  @override
+  String get thawLayer => 'Розморозити';
+
+  @override
+  String get renameLayer => 'Перейменувати';
+
+  @override
+  String get deleteLayer => 'Видалити';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Шар 0, поточний шар і використовувані шари не можна видалити';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Заморожено: приховано разом із розміщеними на ньому блоками';
+
+  @override
+  String get undoFreezeLayer => 'Заморожування шару';
+
+  @override
+  String get undoThawLayer => 'Розморожування шару';
+
+  @override
+  String get undoRenameLayer => 'Перейменування шару';
+
+  @override
+  String get undoDeleteLayer => 'Видалення шару';
+
+  @override
+  String get undoLayerVisibility => 'Видимість шарів';
+
+  @override
   String get colorByLayer => 'ПОШАРУ';
 
   @override
