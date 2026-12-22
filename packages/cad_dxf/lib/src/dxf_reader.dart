@@ -165,7 +165,6 @@ class _DxfReader {
   /// Handles by entity, kept only when there is a draw order to apply or a
   /// hatch follows something.
   final _entityHandles = Map<CadEntity, String>.identity();
-  final _attdefs = <String, List<CadAttributeDefinition>>{};
   var _badNumbers = 0;
 
   final _header = <String, List<DxfTag>>{};
@@ -516,16 +515,9 @@ class _DxfReader {
       }
       if (k < recs.length && recs[k].type == 'ENDBLK') k++;
       final upper = name.toUpperCase();
-      final entities = _convertAll(
-        body.where((x) => x.type != 'ATTDEF').toList(),
-      );
-      final attdefs = [
-        for (final x in body)
-          if (x.type == 'ATTDEF') _attdef(x),
-      ];
+      final entities = _convertAll(body);
       if (upper == '*MODEL_SPACE' || upper == r'$MODEL_SPACE') {
         _model.addAll(entities);
-        if (attdefs.isNotEmpty) _omit('ATTDEF', attdefs.length);
         continue;
       }
       if (_blockDefs.any((b) => b.name.toUpperCase() == upper)) {
@@ -534,12 +526,6 @@ class _DxfReader {
         _blockDefs.add(_BlockDef(name, r.p(10), flags, r.s(1) ?? ''));
       }
       (_contents[upper] ??= []).addAll(entities);
-      if (attdefs.isEmpty) continue;
-      if (upper.startsWith('*PAPER_SPACE')) {
-        _omit('ATTDEF', attdefs.length);
-      } else {
-        (_attdefs[upper] ??= []).addAll(attdefs);
-      }
     }
   }
 
@@ -837,8 +823,7 @@ class _DxfReader {
       case 'TOLERANCE':
         return [_tolerance(r, p)];
       case 'ATTDEF':
-        _omit(r.type); // outside a block, where nothing can use it
-        return const [];
+        return [_attdef(r)];
       case 'SEQEND':
       case 'ENDBLK':
         return const [];
@@ -1033,11 +1018,9 @@ class _DxfReader {
   }
 
   CadAttributeDefinition _attdef(_Rec r) {
-    if (r.foreignXdata) _omit('XDATA');
-    if (_losesDetail(r)) _simplify(r.type);
     final a = _attribute(r);
     if (r.handle case final h?) _attdefByHandle[h] = a;
-    return CadAttributeDefinition(a, prompt: r.s(3) ?? '');
+    return CadAttributeDefinition.of(a, prompt: r.s(3) ?? '');
   }
 
   CadLeader _leader(_Rec r, CadEntityProps p) {
@@ -1760,7 +1743,6 @@ class _DxfReader {
         isXref: b.flags & 12 != 0,
         isOverlay: b.flags & 8 != 0,
         xrefPath: b.xrefPath,
-        attributeDefinitions: _attdefs[upper] ?? const [],
       );
     }
     // Paper space entities with no BLOCK definition (R12 files).

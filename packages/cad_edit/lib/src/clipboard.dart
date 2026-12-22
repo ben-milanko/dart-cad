@@ -119,10 +119,6 @@ class CadClipboard {
       final as = taken(block.name) ? unused(block.name) : block.name;
       names[key] = as;
       added.add(as.toUpperCase());
-      for (final a in block.attributeDefinitions) {
-        props(a.attribute.props);
-        style(a.attribute.style);
-      }
       blocks.add(
         CadBlock(
           as,
@@ -132,7 +128,6 @@ class CadClipboard {
           isOverlay: block.isOverlay,
           xrefPath: block.xrefPath,
           fromXref: block.fromXref,
-          attributeDefinitions: block.attributeDefinitions,
         ),
       );
       return as;

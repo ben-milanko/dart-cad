@@ -400,9 +400,54 @@ class PropertiesPanel extends StatelessWidget {
           if (area != null) ro(l.propArea, c.formatArea(area.area)),
         ]);
       case CadText():
+        Widget toggle(
+          String label,
+          bool value,
+          CadEntity Function(bool) apply,
+        ) => _Row(
+          label,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Switch(
+              value: value,
+              onChanged: (v) => c.replaceEntity(e, apply(v), label: label),
+            ),
+          ),
+        );
         out.addAll([
+          if (e is CadAttributeDefinition) ...[
+            _Row(
+              l.propTag,
+              _TextField(
+                value: e.tag,
+                onSubmit: (v) =>
+                    c.replaceEntity(e, _defined(e, tag: v), label: l.propTag),
+              ),
+            ),
+            _Row(
+              l.propPrompt,
+              _TextField(
+                value: e.prompt,
+                onSubmit: (v) => c.replaceEntity(
+                  e,
+                  _defined(e, prompt: v),
+                  label: l.propPrompt,
+                ),
+              ),
+            ),
+            toggle(
+              l.propInvisible,
+              e.hidden,
+              (v) => copyDefinition(e, hidden: v),
+            ),
+            toggle(
+              l.propConstant,
+              e.constant,
+              (v) => copyDefinition(e, constant: v),
+            ),
+          ],
           _Row(
-            l.propContents,
+            e is CadAttributeDefinition ? l.propDefault : l.propContents,
             _TextField(
               value: e.text,
               onSubmit: (v) =>
@@ -819,14 +864,17 @@ bool _isConstant(CadText a) => a is CadAttribute && a.constant;
 String _attributeName(CadText a, AppLocalizations l) =>
     a is CadAttribute && a.tag.isNotEmpty ? a.tag : l.propAttribute;
 
-/// Double-click on [e]: edits a text's contents or a block's attributes.
+/// Double-click on [e]: edits a text's contents, a block's attributes or an
+/// attribute's definition.
 Future<void> editEntityDialog(
   BuildContext context,
   CadViewController c,
   CadEntity e,
-) => e is CadInsert
-    ? editAttributesDialog(context, c, e)
-    : editTextDialog(context, c, e);
+) => switch (e) {
+  CadInsert() => editAttributesDialog(context, c, e),
+  CadAttributeDefinition() => editDefinitionDialog(context, c, e),
+  _ => editTextDialog(context, c, e),
+};
 
 /// Edits the attribute values of [e], all in one step. Nothing happens
 /// when it has none.
@@ -837,84 +885,151 @@ Future<void> editAttributesDialog(
 ) async {
   if (e.attributes.isEmpty) return;
   final label = appL10n(context).editAttributes;
-  final values = await showDialog<List<String>>(
-    context: context,
-    builder: (context) => _AttributesDialog(
-      insert: e,
-      prompts: {
-        for (final d
-            in c.drawing.block(e.block)?.attributeDefinitions ??
-                const <CadAttributeDefinition>[])
-          d.attribute.tag.toUpperCase(): d.prompt,
-      },
-    ),
+  final prompts = {
+    for (final d
+        in c.drawing.block(e.block)?.attributeDefinitions ??
+            const <CadAttributeDefinition>[])
+      d.tag.toUpperCase(): d.prompt,
+  };
+  // The block's question, unless it only repeats the tag.
+  String? prompt(CadText a) {
+    final tag = a is CadAttribute ? a.tag.toUpperCase() : '';
+    final p = prompts[tag] ?? '';
+    return p.isEmpty || p.toUpperCase() == tag ? null : p;
+  }
+
+  final l = appL10n(context);
+  final values = await _promptFields(
+    context,
+    title: '$label: ${e.block}',
+    fields: [
+      for (final a in e.attributes)
+        (
+          label: _attributeName(a, l),
+          value: a.text,
+          helper: prompt(a),
+          enabled: !_isConstant(a),
+        ),
+    ],
   );
   if (values == null) return;
-  final changed = [
-    for (final (i, a) in e.attributes.indexed) values[i] != a.text,
-  ].contains(true);
-  if (changed) {
-    c.replaceEntity(e, withAttributeValues(e, values), label: label);
-  }
+  c.replaceEntity(e, withAttributeValues(e, values), label: label);
 }
 
-/// A field for each attribute of a block; pops the values in their order.
-class _AttributesDialog extends StatefulWidget {
-  const _AttributesDialog({required this.insert, required this.prompts});
+/// Edits what the attribute definition [e] is called and asks for.
+Future<void> editDefinitionDialog(
+  BuildContext context,
+  CadViewController c,
+  CadAttributeDefinition e,
+) async {
+  final l = appL10n(context);
+  final values = await _promptFields(
+    context,
+    title: l.editDefinition,
+    fields: [
+      for (final (label, value) in [
+        (l.propTag, e.tag),
+        (l.propPrompt, e.prompt),
+        (l.propDefault, e.text),
+      ])
+        (label: label, value: value, helper: null, enabled: true),
+    ],
+  );
+  if (values == null) return;
+  final [tag, prompt, text] = values;
+  c.replaceEntity(
+    e,
+    _defined(e, tag: tag, prompt: prompt, text: text),
+    label: l.editDefinition,
+  );
+}
 
-  final CadInsert insert;
+/// [d] with what was typed. A tag has no spaces, and an empty one is
+/// ignored.
+CadAttributeDefinition _defined(
+  CadAttributeDefinition d, {
+  String? tag,
+  String? prompt,
+  String? text,
+}) {
+  final name = tag?.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '_');
+  return copyDefinition(
+    copyText(d, text: text) as CadAttributeDefinition,
+    tag: name == null || name.isEmpty ? null : name,
+    prompt: prompt,
+  );
+}
 
-  /// What the block asks for each attribute, by upper-case tag.
-  final Map<String, String> prompts;
+typedef _Field = ({String label, String value, String? helper, bool enabled});
+
+/// Asks for a line of text for each of [fields]. Null when cancelled or
+/// nothing was changed.
+Future<List<String>?> _promptFields(
+  BuildContext context, {
+  required String title,
+  required List<_Field> fields,
+}) async {
+  final values = await showDialog<List<String>>(
+    context: context,
+    builder: (context) => _FieldsDialog(title: title, fields: fields),
+  );
+  if (values == null) return null;
+  for (final (i, f) in fields.indexed) {
+    if (values[i] != f.value) return values;
+  }
+  return null;
+}
+
+/// Pops the values in the order of [fields].
+class _FieldsDialog extends StatefulWidget {
+  const _FieldsDialog({required this.title, required this.fields});
+
+  final String title;
+  final List<_Field> fields;
 
   @override
-  State<_AttributesDialog> createState() => _AttributesDialogState();
+  State<_FieldsDialog> createState() => _FieldsDialogState();
 }
 
-class _AttributesDialogState extends State<_AttributesDialog> {
-  late final _fields = [
-    for (final a in widget.insert.attributes)
-      TextEditingController(text: a.text),
+class _FieldsDialogState extends State<_FieldsDialog> {
+  late final _texts = [
+    for (final f in widget.fields) TextEditingController(text: f.value),
   ];
 
   @override
   void dispose() {
-    for (final f in _fields) {
-      f.dispose();
+    for (final t in _texts) {
+      t.dispose();
     }
     super.dispose();
   }
 
-  void _accept() => Navigator.pop(context, [for (final f in _fields) f.text]);
+  void _accept() => Navigator.pop(context, [for (final t in _texts) t.text]);
 
   @override
   Widget build(BuildContext context) {
     final l = appL10n(context);
-    final attributes = widget.insert.attributes;
-    final first = attributes.indexWhere((a) => !_isConstant(a));
-    final last = attributes.lastIndexWhere((a) => !_isConstant(a));
+    final first = widget.fields.indexWhere((f) => f.enabled);
+    final last = widget.fields.lastIndexWhere((f) => f.enabled);
     return AlertDialog(
-      title: Text('${l.editAttributes}: ${widget.insert.block}'),
+      title: Text(widget.title),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final (i, a) in attributes.indexed)
+              for (final (i, f) in widget.fields.indexed)
                 TextField(
-                  controller: _fields[i],
+                  controller: _texts[i],
                   autofocus: i == first,
-                  enabled: !_isConstant(a),
+                  enabled: f.enabled,
                   textInputAction: i == last
                       ? TextInputAction.done
                       : TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: _attributeName(a, l),
-                    helperText: switch (a) {
-                      CadAttribute(:final tag) => _prompt(tag),
-                      _ => null,
-                    },
+                    labelText: f.label,
+                    helperText: f.helper,
                   ),
                   onSubmitted: i == last ? (_) => _accept() : null,
                 ),
@@ -930,12 +1045,6 @@ class _AttributesDialogState extends State<_AttributesDialog> {
         FilledButton(onPressed: _accept, child: Text(l.ok)),
       ],
     );
-  }
-
-  /// The block's question, unless it only repeats the tag.
-  String? _prompt(String tag) {
-    final p = widget.prompts[tag.toUpperCase()] ?? '';
-    return p.isEmpty || p.toUpperCase() == tag.toUpperCase() ? null : p;
   }
 }
 

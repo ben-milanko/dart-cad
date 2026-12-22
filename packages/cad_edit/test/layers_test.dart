@@ -35,10 +35,10 @@ CadDrawing _drawing() => CadDrawing(
   blocks: {
     'B': CadBlock(
       'B',
-      entities: [CadPoint(_on('Walls'), position: CadVec3.zero)],
-      attributeDefinitions: [
-        CadAttributeDefinition(_attribute('Walls'), prompt: 'Number?'),
-        CadAttributeDefinition(_attribute('0')),
+      entities: [
+        CadPoint(_on('Walls'), position: CadVec3.zero),
+        CadAttributeDefinition.of(_attribute('Walls'), prompt: 'Number?'),
+        CadAttributeDefinition.of(_attribute('0')),
       ],
     ),
     'Sheet': CadBlock(
@@ -70,7 +70,7 @@ List<String> _names(CadDrawing d) => [
       if (e is CadViewport) ...e.frozenLayers,
     ],
   for (final b in d.blocks.values)
-    for (final a in b.attributeDefinitions) a.attribute.props.layer,
+    for (final a in b.attributeDefinitions) a.props.layer,
 ];
 
 void main() {

@@ -133,6 +133,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'A' || 'ARC' => ArcCommand(c),
       'REC' || 'RECTANG' || 'RECTANGLE' => RectangleCommand(c),
       'T' || 'DT' || 'TEXT' || 'DTEXT' => TextCommand(c),
+      'ATT' || 'ATTDEF' => AttributeDefinitionCommand(c),
       'EL' || 'ELLIPSE' => EllipseCommand(c),
       'POL' || 'POLYGON' => PolygonCommand(c),
       'MT' || 'MTEXT' => MTextCommand(c),
@@ -175,6 +176,7 @@ const commandHelp = <(String, String, String)>[
   ('TEXT', 'T', 'Single-line text'),
   ('MTEXT', 'MT', 'Text on several lines, wrapped in a box'),
   ('POINT', 'PO', 'Point'),
+  ('ATTDEF', 'ATT', 'Text each reference of a block has its own value for'),
   ('DIMLINEAR', 'DLI', 'Horizontal or vertical dimension'),
   ('DIMALIGNED', 'DAL', 'Dimension aligned to two points'),
   ('HATCH', 'H', 'Fill an area or closed objects'),
@@ -1263,6 +1265,84 @@ class TextCommand extends CadCommand {
 
 /// MTEXT: a box for the text to wrap in, then its lines. Enter on an
 /// empty line places it.
+/// ATTDEF: what an attribute is called and asks for, then where it goes,
+/// as for TEXT.
+class AttributeDefinitionCommand extends TextCommand {
+  AttributeDefinitionCommand(super.c);
+
+  String? _tag, _question, _default;
+
+  bool get _described => _default != null;
+
+  @override
+  String get name => 'ATTDEF';
+
+  @override
+  String get prompt => _tag == null
+      ? s.promptAttributeTag
+      : _question == null
+      ? s.promptAttributeQuestion
+      : _default == null
+      ? s.promptAttributeDefault
+      : super.prompt;
+
+  @override
+  bool get acceptsText => !_described;
+
+  @override
+  void text(String t) {
+    if (_tag == null) {
+      // Tags have no spaces, as commands that list them split there.
+      final tag = t.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '_');
+      tag.isEmpty ? finish() : _tag = tag;
+    } else if (_question == null) {
+      _question = t.trim();
+    } else {
+      _default = t;
+    }
+  }
+
+  @override
+  void point(Offset p) {
+    if (!_described) return;
+    super.point(p);
+    _place();
+  }
+
+  @override
+  bool value(double v) {
+    final taken = super.value(v);
+    _place();
+    return taken;
+  }
+
+  @override
+  void enter() {
+    super.enter();
+    _place();
+  }
+
+  CadAttributeDefinition _definition(Offset at) => CadAttributeDefinition(
+    c.newProps,
+    tag: _tag!,
+    prompt: _question!,
+    text: _default!,
+    position: _v(at),
+    height: _height ?? c.textHeight,
+    rotation: _rotation ?? 0,
+  );
+
+  void _place() {
+    if (_rotation == null) return;
+    c.addEntities([_definition(_at!)], label: s.commandAttribute);
+    finish();
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) =>
+      _described ? [_definition(_at ?? cursor)] : const [];
+}
+
 class MTextCommand extends CadCommand {
   MTextCommand(super.c);
 
