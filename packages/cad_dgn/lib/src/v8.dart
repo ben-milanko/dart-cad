@@ -978,7 +978,7 @@ class DgnV8Reader {
     }
     switch (e.type) {
       case _T.cellHeader:
-        return _groupedHole(e) ?? _convertAll(e.children);
+        return _cell(e);
       case _T.textNode:
         // Components are stored in design coordinates.
         return _convertAll(e.children);
@@ -1087,36 +1087,34 @@ class DgnV8Reader {
       ? const []
       : [for (final v in pts) CadPolylineVertex(v.x, v.y, z: v.z)];
 
-  /// A grouped hole: a cell of one closed element followed only by closed
-  /// elements marked as holes, which are cut out of its fill (as in V7).
-  /// Null for any other cell.
-  List<CadEntity>? _groupedHole(_El cell) {
-    bool closed(_El e) =>
-        e.type == _T.shape || e.type == _T.complexShape || e.type == _T.ellipse;
-    final parts = cell.children;
-    if (parts.length < 2 || !closed(parts.first) || parts.first.hole) {
-      return null;
+  /// The components of a cell. Closed elements marked as holes are cut out
+  /// of the filled one right before them, as in V7's grouped holes; in the
+  /// samples such a cell can go on with separate outlines (the logos of a
+  /// title block: a filled ring, then its two circles).
+  List<CadEntity> _cell(_El cell) {
+    final out = <CadEntity>[];
+    // Where the fill that holes are cut from is in [out].
+    int? solid;
+    for (final e in cell.children) {
+      final ents = _convertAll([e]);
+      final closed =
+          e.type == _T.shape ||
+          e.type == _T.complexShape ||
+          e.type == _T.ellipse;
+      if (!closed || !e.hole) {
+        solid = closed && ents.firstOrNull is CadHatch ? out.length : null;
+      } else if (solid != null) {
+        final fill = out[solid] as CadHatch;
+        final hole = (DgnPath()..addAll(ents)).loop();
+        out[solid] = CadHatch(
+          fill.props,
+          loops: [...fill.loops, if (hole.isNotEmpty) hole],
+          solid: true,
+          elevation: fill.elevation,
+        );
+      }
+      out.addAll(ents);
     }
-    if (!parts.skip(1).every((e) => closed(e) && e.hole)) return null;
-    final solid = _convertAll([parts.first]);
-    final holes = [
-      for (final e in parts.skip(1)) _convertAll([e]),
-    ];
-    final out = [...solid, for (final h in holes) ...h];
-    final fill = solid.firstOrNull;
-    if (fill is! CadHatch) return out;
-    out[0] = CadHatch(
-      fill.props,
-      loops: [
-        ...fill.loops,
-        for (final h in holes)
-          if ((DgnPath()..addAll(h)).loop() case final loop
-              when loop.isNotEmpty)
-            loop,
-      ],
-      solid: true,
-      elevation: fill.elevation,
-    );
     return out;
   }
 
@@ -1228,10 +1226,12 @@ class DgnV8Reader {
   }
 
   /// Rotation matrix columns (x axis, y axis, normal) from a quaternion
-  /// stored w, x, y, z (identity is 1, 0, 0, 0 in GDAL's test file).
+  /// stored w, x, y, z (identity is 1, 0, 0, 0 in GDAL's test file). It
+  /// holds the inverse rotation, from design to element axes: only then do
+  /// the arcs in the samples' title block logos meet the lines next to them.
   (CadVec3, CadVec3, CadVec3) _quat(_El e, int at) {
-    final w = e.f64(at), x = e.f64(at + 8), y = e.f64(at + 16);
-    final z = e.f64(at + 24);
+    final w = e.f64(at), x = -e.f64(at + 8), y = -e.f64(at + 16);
+    final z = -e.f64(at + 24);
     final ax = CadVec3(
       1 - 2 * (y * y + z * z),
       2 * (x * y + w * z),
