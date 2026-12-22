@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
@@ -138,19 +139,26 @@ class _BlockOut {
     : base = CadVec3.zero,
       xref = false,
       overlay = false,
-      xrefPath = '';
+      xrefPath = '',
+      source = null;
   _BlockOut.of(this.name, CadBlock b)
     : entities = b.isXref ? const [] : b.entities,
       base = b.basePoint,
       xref = b.isXref,
       overlay = b.isOverlay,
-      xrefPath = b.xrefPath;
+      xrefPath = b.xrefPath,
+      source = b.source;
 
   final String name;
   final List<CadEntity> entities;
   final CadVec3 base;
   final bool xref, overlay;
   final String xrefPath;
+
+  /// See [CadBlock.source], and the handle of the dictionary that holds it.
+  final String? source;
+  int sourceDict = 0;
+
   int record = 0, begin = 0, end = 0, layout = 0;
   bool paper = false;
 }
@@ -717,10 +725,24 @@ class _DxfWriter {
     o.raw(0, 'ENDTAB');
   }
 
-  void _record(_Out o, String type, int handle, int owner, String subclass) {
+  void _record(
+    _Out o,
+    String type,
+    int handle,
+    int owner,
+    String subclass, {
+    int dictionary = 0,
+  }) {
     o
       ..raw(0, type)
-      ..h(type == 'DIMSTYLE' ? 105 : 5, handle)
+      ..h(type == 'DIMSTYLE' ? 105 : 5, handle);
+    if (dictionary != 0) {
+      o
+        ..raw(102, '{ACAD_XDICTIONARY')
+        ..h(360, dictionary)
+        ..raw(102, '}');
+    }
+    o
       ..h(330, owner)
       ..raw(100, 'AcDbSymbolTableRecord')
       ..raw(100, subclass);
@@ -910,7 +932,15 @@ class _DxfWriter {
     final br = t['BLOCK_RECORD']!;
     _table(o, 'BLOCK_RECORD', br, all.length, () {
       for (final b in all) {
-        _record(o, 'BLOCK_RECORD', b.record, br, 'AcDbBlockTableRecord');
+        if (b.source != null) b.sourceDict = _alloc();
+        _record(
+          o,
+          'BLOCK_RECORD',
+          b.record,
+          br,
+          'AcDbBlockTableRecord',
+          dictionary: b.sourceDict,
+        );
         o.str(2, b.name);
         if (b.layout != 0) o.h(340, b.layout);
       }
@@ -2083,6 +2113,23 @@ class _DxfWriter {
     for (final (d, handle, link, own, links) in _dimensionLinks) {
       dict(handle, own, {'ACAD_DIMASSOC': link}, owns: true);
       _dimensionLink(o, d, link, handle, own, links);
+    }
+    for (final b in _userBlocks) {
+      final source = b.source;
+      if (source == null) continue;
+      final record = _alloc();
+      dict(b.sourceDict, b.record, {blockSourceKey: record}, owns: true);
+      o
+        ..raw(0, 'XRECORD')
+        ..h(5, record)
+        ..h(330, b.sourceDict)
+        ..raw(100, 'AcDbXrecord')
+        ..i(280, 1);
+      // As base 64, so that no program changes its spaces or letters.
+      final text = base64.encode(utf8.encode(source));
+      for (var i = 0; i < text.length; i += 240) {
+        o.raw(1, text.substring(i, math.min(i + 240, text.length)));
+      }
     }
 
     _layout(o, modelLayout, layouts, 'Model', 0, _model.record, null);
