@@ -19,8 +19,10 @@ it.
 > kinds (wire-note arrows are drawn), multiline offset lines, point
 > symbols in custom line styles, per-view level masks on DGN references,
 > the strokes of SHX fonts (a similar platform font stands in),
-> leaders/tables/images. MTEXT formatting (fonts, colours,
-> sizes, stacked fractions, indents and tabs) is drawn; columns are not.
+> the pixels of images (their outline and file name are drawn),
+> wipeouts, frames around multileader text. Leaders, multileaders and
+> tables are drawn. MTEXT formatting (fonts, colours, sizes, stacked
+> fractions, indents and tabs) is drawn; columns are not.
 >
 > Editing: AutoCAD-style commands (draw, modify, trim/extend/fillet,
 > arrays), selection, grips, object snaps and undo, saved as AutoCAD 2000
