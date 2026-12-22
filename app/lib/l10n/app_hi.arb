@@ -330,5 +330,19 @@
   "sheetDeleteForm": "हटाएँ",
   "sheetProblemFormNoRoom": "कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।",
   "paperPortrait": "पोर्ट्रेट",
-  "paperLandscape": "लैंडस्केप"
+  "paperLandscape": "लैंडस्केप",
+  "view3d": "3D दृश्य",
+  "backToPlan": "प्लान पर वापस",
+  "viewFrom": "यहाँ से देखें",
+  "viewSouthwest": "दक्षिण-पश्चिम आइसोमेट्रिक",
+  "viewSoutheast": "दक्षिण-पूर्व आइसोमेट्रिक",
+  "viewNortheast": "उत्तर-पूर्व आइसोमेट्रिक",
+  "viewNorthwest": "उत्तर-पश्चिम आइसोमेट्रिक",
+  "viewBottom": "नीचे",
+  "viewBack": "पीछे",
+  "viewLeft": "बाएँ",
+  "styleWireframe": "वायरफ़्रेम",
+  "styleHidden": "छिपी रेखाएँ",
+  "styleShaded": "छायांकित",
+  "styleShadedWithEdges": "किनारों सहित छायांकित"
 }

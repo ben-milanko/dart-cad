@@ -330,5 +330,19 @@
   "sheetDeleteForm": "Verwijderen",
   "sheetProblemFormNoRoom": "Een persvorm of ventilatiesleuf zit te dicht bij een rand, een zetting, een gat of een andere.",
   "paperPortrait": "Staand",
-  "paperLandscape": "Liggend"
+  "paperLandscape": "Liggend",
+  "view3d": "3D-weergave",
+  "backToPlan": "Terug naar plattegrond",
+  "viewFrom": "Bekijken vanaf",
+  "viewSouthwest": "Isometrisch zuidwest",
+  "viewSoutheast": "Isometrisch zuidoost",
+  "viewNortheast": "Isometrisch noordoost",
+  "viewNorthwest": "Isometrisch noordwest",
+  "viewBottom": "Onder",
+  "viewBack": "Achter",
+  "viewLeft": "Links",
+  "styleWireframe": "Draadmodel",
+  "styleHidden": "Verborgen lijnen",
+  "styleShaded": "Gearceerd",
+  "styleShadedWithEdges": "Gearceerd met randen"
 }

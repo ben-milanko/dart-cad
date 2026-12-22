@@ -1178,4 +1178,46 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Liggend';
+
+  @override
+  String get view3d => '3D-weergave';
+
+  @override
+  String get backToPlan => 'Terug naar plattegrond';
+
+  @override
+  String get viewFrom => 'Bekijken vanaf';
+
+  @override
+  String get viewSouthwest => 'Isometrisch zuidwest';
+
+  @override
+  String get viewSoutheast => 'Isometrisch zuidoost';
+
+  @override
+  String get viewNortheast => 'Isometrisch noordoost';
+
+  @override
+  String get viewNorthwest => 'Isometrisch noordwest';
+
+  @override
+  String get viewBottom => 'Onder';
+
+  @override
+  String get viewBack => 'Achter';
+
+  @override
+  String get viewLeft => 'Links';
+
+  @override
+  String get styleWireframe => 'Draadmodel';
+
+  @override
+  String get styleHidden => 'Verborgen lijnen';
+
+  @override
+  String get styleShaded => 'Gearceerd';
+
+  @override
+  String get styleShadedWithEdges => 'Gearceerd met randen';
 }

@@ -330,5 +330,19 @@
   "sheetDeleteForm": "Löschen",
   "sheetProblemFormNoRoom": "Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.",
   "paperPortrait": "Hochformat",
-  "paperLandscape": "Querformat"
+  "paperLandscape": "Querformat",
+  "view3d": "3D-Ansicht",
+  "backToPlan": "Zurück zum Grundriss",
+  "viewFrom": "Ansicht von",
+  "viewSouthwest": "Isometrie Südwest",
+  "viewSoutheast": "Isometrie Südost",
+  "viewNortheast": "Isometrie Nordost",
+  "viewNorthwest": "Isometrie Nordwest",
+  "viewBottom": "Unten",
+  "viewBack": "Hinten",
+  "viewLeft": "Links",
+  "styleWireframe": "Drahtkörper",
+  "styleHidden": "Verdeckte Linien",
+  "styleShaded": "Schattiert",
+  "styleShadedWithEdges": "Schattiert mit Kanten"
 }

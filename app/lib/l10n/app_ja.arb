@@ -330,5 +330,19 @@
   "sheetDeleteForm": "削除",
   "sheetProblemFormNoRoom": "エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。",
   "paperPortrait": "縦",
-  "paperLandscape": "横"
+  "paperLandscape": "横",
+  "view3d": "3D ビュー",
+  "backToPlan": "平面図に戻る",
+  "viewFrom": "視点",
+  "viewSouthwest": "南西等角図",
+  "viewSoutheast": "南東等角図",
+  "viewNortheast": "北東等角図",
+  "viewNorthwest": "北西等角図",
+  "viewBottom": "底面",
+  "viewBack": "背面",
+  "viewLeft": "左側面",
+  "styleWireframe": "ワイヤフレーム",
+  "styleHidden": "隠線",
+  "styleShaded": "シェーディング",
+  "styleShadedWithEdges": "シェーディングとエッジ"
 }

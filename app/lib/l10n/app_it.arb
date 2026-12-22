@@ -330,5 +330,19 @@
   "sheetDeleteForm": "Elimina",
   "sheetProblemFormNoRoom": "Un'imbutitura o una feritoia è troppo vicina a un bordo, una piega, un foro o un'altra.",
   "paperPortrait": "Verticale",
-  "paperLandscape": "Orizzontale"
+  "paperLandscape": "Orizzontale",
+  "view3d": "Vista 3D",
+  "backToPlan": "Torna alla pianta",
+  "viewFrom": "Vista da",
+  "viewSouthwest": "Isometrica sud-ovest",
+  "viewSoutheast": "Isometrica sud-est",
+  "viewNortheast": "Isometrica nord-est",
+  "viewNorthwest": "Isometrica nord-ovest",
+  "viewBottom": "Basso",
+  "viewBack": "Retro",
+  "viewLeft": "Sinistra",
+  "styleWireframe": "Wireframe",
+  "styleHidden": "Linee nascoste",
+  "styleShaded": "Ombreggiato",
+  "styleShadedWithEdges": "Ombreggiato con spigoli"
 }

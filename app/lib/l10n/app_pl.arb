@@ -330,5 +330,19 @@
   "sheetDeleteForm": "Usuń",
   "sheetProblemFormNoRoom": "Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.",
   "paperPortrait": "Pionowa",
-  "paperLandscape": "Pozioma"
+  "paperLandscape": "Pozioma",
+  "view3d": "Widok 3D",
+  "backToPlan": "Wróć do rzutu",
+  "viewFrom": "Widok z",
+  "viewSouthwest": "Izometria płd.-zach.",
+  "viewSoutheast": "Izometria płd.-wsch.",
+  "viewNortheast": "Izometria płn.-wsch.",
+  "viewNorthwest": "Izometria płn.-zach.",
+  "viewBottom": "Dół",
+  "viewBack": "Tył",
+  "viewLeft": "Lewa",
+  "styleWireframe": "Model krawędziowy",
+  "styleHidden": "Linie ukryte",
+  "styleShaded": "Cieniowany",
+  "styleShadedWithEdges": "Cieniowany z krawędziami"
 }

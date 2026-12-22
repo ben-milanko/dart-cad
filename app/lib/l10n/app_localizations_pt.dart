@@ -1177,4 +1177,46 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Paisagem';
+
+  @override
+  String get view3d => 'Vista 3D';
+
+  @override
+  String get backToPlan => 'Voltar à planta';
+
+  @override
+  String get viewFrom => 'Ver de';
+
+  @override
+  String get viewSouthwest => 'Isométrica sudoeste';
+
+  @override
+  String get viewSoutheast => 'Isométrica sudeste';
+
+  @override
+  String get viewNortheast => 'Isométrica nordeste';
+
+  @override
+  String get viewNorthwest => 'Isométrica noroeste';
+
+  @override
+  String get viewBottom => 'Inferior';
+
+  @override
+  String get viewBack => 'Posterior';
+
+  @override
+  String get viewLeft => 'Esquerda';
+
+  @override
+  String get styleWireframe => 'Estrutura de arame';
+
+  @override
+  String get styleHidden => 'Linhas ocultas';
+
+  @override
+  String get styleShaded => 'Sombreado';
+
+  @override
+  String get styleShadedWithEdges => 'Sombreado com arestas';
 }
