@@ -156,6 +156,7 @@ CadPdfResult exportCadPdf(
     fontsFor: options.fontsFor,
   );
   final images = PdfImageSet(drawing.images, pdf.add);
+  final alphas = {255};
   final pages = <CadPdfPage>[];
   final contents = <CosReference>[];
   for (final (layout, list) in lists) {
@@ -175,6 +176,7 @@ CadPdfResult exportCadPdf(
       images,
       options,
       plots,
+      alphas,
     ).write(list);
     final packed = Uint8List.fromList(const ZLibEncoder().encodeBytes(content));
     contents.add(
@@ -195,8 +197,11 @@ CadPdfResult exportCadPdf(
     CosDictionary({
       'Font': fonts.build(pdf.add),
       'ExtGState': CosDictionary({
-        for (final (name, alpha) in [('G0', 1.0), ('G1', 0.25)])
-          name: CosDictionary({'ca': CosReal(alpha), 'CA': CosReal(alpha)}),
+        for (final alpha in alphas)
+          'G$alpha': CosDictionary({
+            'ca': CosReal(alpha / 255),
+            'CA': CosReal(alpha / 255),
+          }),
         ...images.states.entries,
       }),
       'XObject': images.xObjects,
@@ -254,6 +259,7 @@ class _PageWriter {
     this.images,
     this.options,
     this.isLayerVisible,
+    this.alphas,
   ) : _scale = _pointsPerMm / place.unitsPerMm;
 
   final PagePlacement place;
@@ -261,6 +267,9 @@ class _PageWriter {
   final PdfImageSet images;
   final CadPdfOptions options;
   final bool Function(String layer) isLayerVisible;
+
+  /// Every opacity a page has a graphics state for, out of 255.
+  final Set<int> alphas;
 
   /// Points per drawing unit.
   final double _scale;
@@ -273,7 +282,10 @@ class _PageWriter {
   // What the stream has set, to write only changes. Null is unknown.
   int? _strokeColor, _fillColor;
   double? _lineWidth;
-  bool _faint = false;
+  int _alpha = 255;
+
+  /// Opacity of the primitive being drawn.
+  int _opacity = CadOpacity.opaque;
 
   /// Operator that paints the path being built; null when there is none.
   String? _pending;
@@ -325,17 +337,21 @@ class _PageWriter {
     }
   }
 
+  void _setAlpha(int alpha) {
+    if (alpha == _alpha) return;
+    _flush();
+    alphas.add(alpha);
+    _out.op('/G$alpha gs');
+    _alpha = alpha;
+  }
+
   void _color(int color, {required bool stroke}) {
     final faint =
         color == foregroundTranslucent ||
         color != foregroundColor &&
             color != backgroundColor &&
             color & translucentBit != 0;
-    if (faint != _faint) {
-      _flush();
-      _out.op(faint ? '/G1 gs' : '/G0 gs');
-      _faint = faint;
-    }
+    _setAlpha(faint ? (_opacity / 4).round() : _opacity);
     final rgb = _rgb(color);
     if (rgb == (stroke ? _strokeColor : _fillColor)) return;
     _flush();
@@ -382,6 +398,7 @@ class _PageWriter {
         CadFill() || CadRaster() || CadClipGroup() => 0.0,
       };
       if (!_overlap(bounds, window, reach)) continue;
+      _opacity = p.opacity.clamp(0, 255);
       switch (p) {
         case CadClipGroup():
           _clip(p, window);
@@ -417,11 +434,11 @@ class _PageWriter {
       ..add(math.max(b.minX, window.minX), math.max(b.minY, window.minY))
       ..add(math.min(b.maxX, window.maxX), math.min(b.maxY, window.maxY));
     _flush();
-    final (stroke, fill, width, faint) = (
+    final (stroke, fill, width, alpha) = (
       _strokeColor,
       _fillColor,
       _lineWidth,
-      _faint,
+      _alpha,
     );
     _out.op('q');
     _polyline(g.clip, close: true);
@@ -433,7 +450,7 @@ class _PageWriter {
     _strokeColor = stroke;
     _fillColor = fill;
     _lineWidth = width;
-    _faint = faint;
+    _alpha = alpha;
   }
 
   /// Adds a line through [xy] that follows its true curves, [arcs].
@@ -571,11 +588,11 @@ class _PageWriter {
     // lightness of the picture with the lack of colour of white.
     final gray = options.colors != CadPdfColors.color;
     _out.op('q');
-    if (gray) _out.op('/G0 gs 1 g');
+    if (gray) _out.op('/G255 gs 1 g');
     _polyline(r.outline, close: true);
     _pendingPoints = 0;
     _out.op(gray ? 'W f' : 'W n');
-    _out.op('/${images.stateOf(r.fade, gray: gray)} gs');
+    _out.op('/${images.stateOf(r.fade, _opacity, gray: gray)} gs');
     for (final v in matrix) {
       _out.number(v, 6);
     }
