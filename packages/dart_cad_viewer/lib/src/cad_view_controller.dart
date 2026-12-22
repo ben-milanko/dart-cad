@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_commands.dart';
+import 'cad_images.dart';
 import 'cad_l10n.dart';
 
 /// Which space of the drawing is shown.
@@ -135,9 +137,41 @@ class CadViewController extends ChangeNotifier {
       }
     }
     _rebuild();
+    if (drawing.images.isNotEmpty) _decodeImages();
   }
 
   final CadDrawing drawing;
+
+  /// The drawing's pictures by file; null while one is being decoded. A
+  /// file that can't be decoded isn't listed.
+  Map<String, ui.Image?> get images => _images;
+  late final Map<String, ui.Image?> _images = {
+    for (final file in drawing.images.keys) file: null,
+  };
+  bool _disposed = false;
+
+  Future<void> _decodeImages() async {
+    await decodeCadImages(drawing.images, (file, image) {
+      if (_disposed) {
+        image?.dispose();
+        return false;
+      }
+      if (image == null) {
+        _images.remove(file);
+        drawing.diagnostics.add(
+          CadDiagnostic(
+            CadDiagnosticLevel.info,
+            'image $file not drawn: not a picture this device can read',
+          ),
+        );
+      } else {
+        _images[file] = image;
+      }
+      _contentVersion++;
+      notifyListeners();
+      return true;
+    });
+  }
 
   /// Language of command prompts, the command history and Undo labels:
   /// English until a [CadView] sets the ambient locale's strings (it does
@@ -1316,6 +1350,10 @@ class CadViewController extends ChangeNotifier {
   @override
   void dispose() {
     session.onChange = null;
+    _disposed = true;
+    for (final image in _images.values) {
+      image?.dispose();
+    }
     pointer.dispose();
     super.dispose();
   }

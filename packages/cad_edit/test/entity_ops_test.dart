@@ -150,7 +150,7 @@ List<(double, double)> drawnPoints(CadEntity e) {
         rings.forEach(take);
       case CadTextRun(:final x, :final y):
         out.add((x, y));
-      case CadClipGroup():
+      case CadRaster() || CadClipGroup():
         break;
     }
   }

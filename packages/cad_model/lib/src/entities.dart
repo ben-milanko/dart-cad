@@ -567,6 +567,9 @@ class CadImage extends CadEntity {
   /// The image file as the drawing names it.
   final String path;
 
+  /// [path] without its folder, whichever slash it uses.
+  String get fileName => path.split(RegExp(r'[/\\]')).last.trim();
+
   /// WCS position of the lower-left corner.
   final CadVec3 position;
 
