@@ -557,7 +557,7 @@ void main() {
           ),
           const CadInsert(_p, block: 'XR', position: CadVec3.zero),
         ],
-        blocks: {'XR': CadBlock('XR', isXref: true, entities: square.entities)},
+        blocks: {'XR': CadBlock('XR', isXref: true)},
       );
       final t = prims.single as CadTextRun;
       expect(t, _closeXY(1, 2));

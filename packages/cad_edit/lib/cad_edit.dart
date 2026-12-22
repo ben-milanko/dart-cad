@@ -2,6 +2,7 @@
 /// and an undoable edit session. Pure Dart.
 library;
 
+export 'src/clipboard.dart';
 export 'src/dimension.dart';
 export 'src/edit_session.dart';
 export 'src/entity_ops.dart';
@@ -9,3 +10,4 @@ export 'src/grips.dart';
 export 'src/modify.dart';
 export 'src/osnap.dart';
 export 'src/pick.dart';
+export 'src/xrefs.dart';
