@@ -180,6 +180,20 @@ void main() {
     }
   });
 
+  test('outlines on top of each other leave no crumbs of hatch', () {
+    List<CadVec3> outline(double by) => [
+      CadVec3(by, by),
+      CadVec3(100 + by, by),
+      CadVec3(100 + by, 100 + by),
+      CadVec3(by, 100 + by),
+    ];
+    const lines = [
+      CadHatchLine(angle: 0.7, base: CadVec3.zero, offset: CadVec3(0, 3)),
+    ];
+    expect(hatchSegments([outline(0)], lines), isNotEmpty);
+    expect(hatchSegments([outline(0), outline(1e-7)], lines), isEmpty);
+  });
+
   test('dashes follow the pattern period', () {
     final square = [
       const CadVec3(0, 0),
