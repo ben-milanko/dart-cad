@@ -1008,4 +1008,135 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String notePolylineWidth(String width) {
     return 'वर्तमान रेखा चौड़ाई $width है';
   }
+
+  @override
+  String get commandLengthen => 'लंबाई बदलें';
+
+  @override
+  String get commandDivide => 'विभाजित करें';
+
+  @override
+  String get commandMeasure => 'मापें';
+
+  @override
+  String get commandAlign => 'संरेखित करें';
+
+  @override
+  String get helpLengthen => 'रेखाओं, चापों और पॉलीलाइनों की लंबाई बदलें';
+
+  @override
+  String get helpDivide => 'ऑब्जेक्ट के बराबर भागों के बीच बिंदु रखें';
+
+  @override
+  String get helpMeasure => 'ऑब्जेक्ट पर बराबर दूरी पर बिंदु रखें';
+
+  @override
+  String get helpAlign =>
+      'ऑब्जेक्ट को बिंदुओं से मिलाने के लिए खिसकाएँ और घुमाएँ';
+
+  @override
+  String get keywordDelta => 'अंतर';
+
+  @override
+  String get keywordDynamic => 'गतिशील';
+
+  @override
+  String get keywordPercent => 'प्रतिशत';
+
+  @override
+  String get keywordTotal => 'कुल';
+
+  @override
+  String get promptLengthenFirst =>
+      'लंबाई बदलने का तरीका चुनें, या लंबाई देखने के लिए ऑब्जेक्ट चुनें';
+
+  @override
+  String get promptLengthenSelect =>
+      'बदलने के लिए ऑब्जेक्ट चुनें (समाप्त करने के लिए Enter)';
+
+  @override
+  String get promptLengthenEnd => 'नया अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptLengthenDelta => 'लंबाई में बदलाव दर्ज करें';
+
+  @override
+  String get promptLengthenDeltaAngle => 'कोण में बदलाव दर्ज करें';
+
+  @override
+  String get promptLengthenPercent => 'वर्तमान लंबाई का प्रतिशत दर्ज करें';
+
+  @override
+  String get promptLengthenTotal => 'कुल लंबाई दर्ज करें';
+
+  @override
+  String get promptLengthenTotalAngle => 'कुल कोण दर्ज करें';
+
+  @override
+  String noteLength(String length) {
+    return 'लंबाई $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'लंबाई $length, चाप का कोण $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'ऑब्जेक्ट की लंबाई इतनी नहीं हो सकती';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'केवल रेखाएँ, चाप और खुली पॉलीलाइन लंबी की जा सकती हैं';
+
+  @override
+  String get noteLengthenArcsOnly => 'केवल चाप कोण से लंबे किए जा सकते हैं';
+
+  @override
+  String get promptDivideSelect => 'विभाजित करने के लिए ऑब्जेक्ट चुनें';
+
+  @override
+  String get promptDivideCount => 'खंडों की संख्या दर्ज करें';
+
+  @override
+  String get promptMeasureSelect => 'मापने के लिए ऑब्जेक्ट चुनें';
+
+  @override
+  String get promptMeasureStep => 'खंड की लंबाई दर्ज करें';
+
+  @override
+  String get noteDivideUnsupported => 'उस ऑब्जेक्ट पर बिंदु नहीं रखे जा सकते';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'जोड़े गए बिंदु: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'पहला स्रोत बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptAlignTo1 => 'पहला गंतव्य बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptAlignFrom2 =>
+      'दूसरा स्रोत बिंदु निर्दिष्ट करें (केवल खिसकाने के लिए Enter)';
+
+  @override
+  String get promptAlignTo2 => 'दूसरा गंतव्य बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptAlignFrom3 =>
+      'तीसरा स्रोत बिंदु निर्दिष्ट करें (जारी रखने के लिए Enter)';
+
+  @override
+  String get promptAlignTo3 => 'तीसरा गंतव्य बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptAlignScale =>
+      'संरेखण बिंदुओं के अनुसार ऑब्जेक्ट स्केल करें? <नहीं>';
 }

@@ -1009,4 +1009,137 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String notePolylineWidth(String width) {
     return 'Текущая ширина линии: $width';
   }
+
+  @override
+  String get commandLengthen => 'Увеличить';
+
+  @override
+  String get commandDivide => 'Поделить';
+
+  @override
+  String get commandMeasure => 'Разметить';
+
+  @override
+  String get commandAlign => 'Выровнять';
+
+  @override
+  String get helpLengthen => 'Изменить длину отрезков, дуг и полилиний';
+
+  @override
+  String get helpDivide => 'Расставить точки между равными частями объекта';
+
+  @override
+  String get helpMeasure =>
+      'Расставить точки через равные расстояния вдоль объекта';
+
+  @override
+  String get helpAlign =>
+      'Переместить и повернуть объекты, совместив их с точками';
+
+  @override
+  String get keywordDelta => 'Дельта';
+
+  @override
+  String get keywordDynamic => 'Динамика';
+
+  @override
+  String get keywordPercent => 'Процент';
+
+  @override
+  String get keywordTotal => 'Всего';
+
+  @override
+  String get promptLengthenFirst =>
+      'Выберите способ изменения длины или объект, чтобы узнать её';
+
+  @override
+  String get promptLengthenSelect =>
+      'Выберите изменяемый объект (Enter для завершения)';
+
+  @override
+  String get promptLengthenEnd => 'Новая конечная точка';
+
+  @override
+  String get promptLengthenDelta => 'Приращение длины';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Приращение угла';
+
+  @override
+  String get promptLengthenPercent => 'Процент от текущей длины';
+
+  @override
+  String get promptLengthenTotal => 'Полная длина';
+
+  @override
+  String get promptLengthenTotalAngle => 'Полный угол';
+
+  @override
+  String noteLength(String length) {
+    return 'Длина $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Длина $length, центральный угол $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'Объект не может иметь такую длину';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Удлинять можно только отрезки, дуги и разомкнутые полилинии';
+
+  @override
+  String get noteLengthenArcsOnly => 'По углу можно удлинять только дуги';
+
+  @override
+  String get promptDivideSelect => 'Выберите объект для деления';
+
+  @override
+  String get promptDivideCount => 'Число сегментов';
+
+  @override
+  String get promptMeasureSelect => 'Выберите объект для разметки';
+
+  @override
+  String get promptMeasureStep => 'Длина сегмента';
+
+  @override
+  String get noteDivideUnsupported =>
+      'Вдоль этого объекта нельзя расставить точки';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Добавлено точек: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Первая исходная точка';
+
+  @override
+  String get promptAlignTo1 => 'Первая целевая точка';
+
+  @override
+  String get promptAlignFrom2 =>
+      'Вторая исходная точка (Enter, чтобы только переместить)';
+
+  @override
+  String get promptAlignTo2 => 'Вторая целевая точка';
+
+  @override
+  String get promptAlignFrom3 =>
+      'Третья исходная точка (Enter для продолжения)';
+
+  @override
+  String get promptAlignTo3 => 'Третья целевая точка';
+
+  @override
+  String get promptAlignScale =>
+      'Масштабировать объекты по точкам выравнивания? <Нет>';
 }

@@ -1906,6 +1906,234 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Current line width is {width}'**
   String notePolylineWidth(String width);
+
+  /// Command name in Undo labels (LENGTHEN).
+  ///
+  /// In en, this message translates to:
+  /// **'Lengthen'**
+  String get commandLengthen;
+
+  /// Command name in Undo labels (DIVIDE).
+  ///
+  /// In en, this message translates to:
+  /// **'Divide'**
+  String get commandDivide;
+
+  /// Command name in Undo labels (MEASURE: points at equal distances along an object).
+  ///
+  /// In en, this message translates to:
+  /// **'Measure'**
+  String get commandMeasure;
+
+  /// Command name in Undo labels (ALIGN).
+  ///
+  /// In en, this message translates to:
+  /// **'Align'**
+  String get commandAlign;
+
+  /// Help for LENGTHEN.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the length of lines, arcs and polylines'**
+  String get helpLengthen;
+
+  /// Help for DIVIDE.
+  ///
+  /// In en, this message translates to:
+  /// **'Put points between equal parts of an object'**
+  String get helpDivide;
+
+  /// Help for MEASURE.
+  ///
+  /// In en, this message translates to:
+  /// **'Put points at equal distances along an object'**
+  String get helpMeasure;
+
+  /// Help for ALIGN.
+  ///
+  /// In en, this message translates to:
+  /// **'Move and turn objects to line up with points'**
+  String get helpAlign;
+
+  /// LENGTHEN option: give how much longer or shorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Delta'**
+  String get keywordDelta;
+
+  /// LENGTHEN option: move an end with the cursor.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic'**
+  String get keywordDynamic;
+
+  /// LENGTHEN option: give the new length as a percentage of the present one.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent'**
+  String get keywordPercent;
+
+  /// LENGTHEN option: give the whole new length.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get keywordTotal;
+
+  /// Command prompt (LENGTHEN) before an option is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how to change the length, or select an object to see it'**
+  String get promptLengthenFirst;
+
+  /// Command prompt (LENGTHEN): click objects at the end to move.
+  ///
+  /// In en, this message translates to:
+  /// **'Select object to change (Enter to finish)'**
+  String get promptLengthenSelect;
+
+  /// Command prompt (LENGTHEN Dynamic).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify new endpoint'**
+  String get promptLengthenEnd;
+
+  /// Command prompt (LENGTHEN Delta); negative makes it shorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter change in length'**
+  String get promptLengthenDelta;
+
+  /// Command prompt (LENGTHEN Delta Angle), for arcs.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter change in angle'**
+  String get promptLengthenDeltaAngle;
+
+  /// Command prompt (LENGTHEN Percent).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter percentage of present length'**
+  String get promptLengthenPercent;
+
+  /// Command prompt (LENGTHEN Total).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter total length'**
+  String get promptLengthenTotal;
+
+  /// Command prompt (LENGTHEN Total Angle), for arcs.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter total angle'**
+  String get promptLengthenTotalAngle;
+
+  /// Result of clicking an object in LENGTHEN. {length} carries its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Length {length}'**
+  String noteLength(String length);
+
+  /// Result of clicking an arc in LENGTHEN.
+  ///
+  /// In en, this message translates to:
+  /// **'Length {length}, included angle {angle}'**
+  String noteArcLength(String length, String angle);
+
+  /// LENGTHEN: an arc would be a whole circle, or nothing would be left.
+  ///
+  /// In en, this message translates to:
+  /// **'The object can\'t be made that length'**
+  String get noteLengthenFailed;
+
+  /// LENGTHEN: the object clicked is closed or of another kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Only lines, arcs and open polylines can be lengthened'**
+  String get noteLengthenUnsupported;
+
+  /// LENGTHEN with the Angle option: the object clicked is not an arc.
+  ///
+  /// In en, this message translates to:
+  /// **'Only arcs can be lengthened by angle'**
+  String get noteLengthenArcsOnly;
+
+  /// Command prompt (DIVIDE).
+  ///
+  /// In en, this message translates to:
+  /// **'Select object to divide'**
+  String get promptDivideSelect;
+
+  /// Command prompt (DIVIDE).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter number of segments'**
+  String get promptDivideCount;
+
+  /// Command prompt (MEASURE).
+  ///
+  /// In en, this message translates to:
+  /// **'Select object to measure'**
+  String get promptMeasureSelect;
+
+  /// Command prompt (MEASURE): distance between the points.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter length of segment'**
+  String get promptMeasureStep;
+
+  /// DIVIDE and MEASURE: the object clicked has no length.
+  ///
+  /// In en, this message translates to:
+  /// **'Points can\'t be placed along that object'**
+  String get noteDivideUnsupported;
+
+  /// DIVIDE and MEASURE: how many points were added.
+  ///
+  /// In en, this message translates to:
+  /// **'Points added: {count}'**
+  String notePointsAdded(int count);
+
+  /// Command prompt (ALIGN): a point on the objects.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first source point'**
+  String get promptAlignFrom1;
+
+  /// Command prompt (ALIGN): where that point goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first destination point'**
+  String get promptAlignTo1;
+
+  /// Command prompt (ALIGN). Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second source point (Enter to only move)'**
+  String get promptAlignFrom2;
+
+  /// Command prompt (ALIGN).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second destination point'**
+  String get promptAlignTo2;
+
+  /// Command prompt (ALIGN). Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify third source point (Enter to continue)'**
+  String get promptAlignFrom3;
+
+  /// Command prompt (ALIGN).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify third destination point'**
+  String get promptAlignTo3;
+
+  /// Command prompt (ALIGN): yes or no; No is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale objects to the alignment points? <No>'**
+  String get promptAlignScale;
 }
 
 class _DartCadViewerLocalizationsDelegate
