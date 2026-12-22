@@ -254,7 +254,7 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         columns: e.columns,
         rows: e.rows,
         columnSpacing: e.columnSpacing * d.s,
-        rowSpacing: e.rowSpacing * d.s,
+        rowSpacing: e.rowSpacing * (d.mirror ? -d.s : d.s),
         attributes: [for (final a in e.attributes) _text(a, m)],
         normal: n,
         clip: [for (final c in e.clip) mo.map(c)],

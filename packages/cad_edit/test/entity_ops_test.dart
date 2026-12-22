@@ -332,6 +332,38 @@ void main() {
     expect(m.viewHeight, 10);
   });
 
+  test('a mirrored block array keeps its rows on the mirrored side', () {
+    const ins = CadInsert(
+      p0,
+      block: 'B',
+      position: CadVec3(1, 2),
+      rotation: 0.3,
+      columns: 2,
+      rows: 3,
+      columnSpacing: 5,
+      rowSpacing: 4,
+    );
+    final d = CadDrawing(
+      blocks: {
+        'B': CadBlock(
+          'B',
+          entities: [const CadPoint(p0, position: CadVec3(1, 0.5))],
+        ),
+      },
+    );
+    List<CadVec3> points(CadInsert i) => [
+      for (final e in explodeEntity(i, d)!) (e as CadPoint).position,
+    ];
+    final m = CadTransforms.mirror(0, 0, 3, 1);
+    final mirrored = points(transformEntity(ins, m) as CadInsert);
+    final expected = points(ins).map(m.map).toList();
+    expect(mirrored, hasLength(6));
+    for (var i = 0; i < 6; i++) {
+      expect(mirrored[i].x, closeTo(expected[i].x, 1e-9));
+      expect(mirrored[i].y, closeTo(expected[i].y, 1e-9));
+    }
+  });
+
   test('attributes keep their tag and flags when moved or restyled', () {
     const ins = CadInsert(
       p0,
