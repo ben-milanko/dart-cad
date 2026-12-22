@@ -373,11 +373,12 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get helpTrim => 'Apara objetos em suas interseções';
 
   @override
-  String get helpExtend => 'Estende linhas até o limite mais próximo';
+  String get helpExtend =>
+      'Estende linhas, arcos e polilinhas até o limite mais próximo';
 
   @override
   String get helpFillet =>
-      'Arredonda ou faz em canto vivo o canto entre duas linhas';
+      'Arredonda ou faz em canto vivo o canto entre linhas, arcos, círculos ou segmentos de polilinha';
 
   @override
   String get helpChamfer => 'Chanfra o canto entre duas linhas';
@@ -558,11 +559,14 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Selecione a primeira linha (raio $radius)';
+    return 'Selecione o primeiro objeto (raio $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Selecione a segunda linha';
+  String get promptFilletSecond => 'Selecione o segundo objeto';
+
+  @override
+  String get promptChamferSecond => 'Selecione a segunda linha';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -686,17 +690,20 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get keywordCross => 'Cruzado';
 
   @override
+  String get noteOffsetNothing => 'Nada resta do objeto a essa distância.';
+
+  @override
   String get noteNoBoundary => 'Nenhum limite nessa direção.';
 
   @override
   String get noteNoCuttingEdge => 'O objeto não cruza nenhuma aresta de corte.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET funciona com linhas.';
+  String get noteFilletUnsupported =>
+      'FILLET funciona com linhas, arcos, círculos e polilinhas 2D.';
 
   @override
-  String get noteFilletFailed =>
-      'As linhas são paralelas ou curtas demais para esse raio.';
+  String get noteFilletFailed => 'Uma concordância com esse raio não cabe ali.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER funciona com linhas.';

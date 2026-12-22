@@ -374,11 +374,11 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get helpTrim => 'Nesneleri kesişimlerinden buda';
 
   @override
-  String get helpExtend => 'Çizgileri en yakın sınıra uzat';
+  String get helpExtend => 'Çizgi, yay ve çoklu çizgileri en yakın sınıra uzat';
 
   @override
   String get helpFillet =>
-      'İki çizgi arasındaki köşeyi yuvarla veya keskinleştir';
+      'Çizgi, yay, daire veya çoklu çizgi parçaları arasındaki köşeyi yuvarla veya keskinleştir';
 
   @override
   String get helpChamfer => 'İki çizgi arasındaki köşeye pah kır';
@@ -552,11 +552,14 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'İlk çizgiyi seçin (yarıçap $radius)';
+    return 'İlk nesneyi seçin (yarıçap $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'İkinci çizgiyi seçin';
+  String get promptFilletSecond => 'İkinci nesneyi seçin';
+
+  @override
+  String get promptChamferSecond => 'İkinci çizgiyi seçin';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -678,17 +681,21 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get keywordCross => 'Çapraz';
 
   @override
+  String get noteOffsetNothing =>
+      'Bu mesafede nesneden geriye bir şey kalmıyor.';
+
+  @override
   String get noteNoBoundary => 'Bu yönde sınır yok.';
 
   @override
   String get noteNoCuttingEdge => 'Nesne bir kesme kenarıyla kesişmiyor.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET yalnızca çizgilerle çalışır.';
+  String get noteFilletUnsupported =>
+      'FILLET çizgi, yay, daire ve 2B çoklu çizgilerle çalışır.';
 
   @override
-  String get noteFilletFailed =>
-      'Çizgiler paralel veya bu yarıçap için çok kısa.';
+  String get noteFilletFailed => 'Bu yarıçapta bir yuvarlatma oraya sığmıyor.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER yalnızca çizgilerle çalışır.';

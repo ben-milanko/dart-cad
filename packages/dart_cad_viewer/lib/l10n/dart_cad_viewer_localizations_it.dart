@@ -373,10 +373,12 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get helpTrim => 'Taglia oggetti alle loro intersezioni';
 
   @override
-  String get helpExtend => 'Estende linee fino al contorno più vicino';
+  String get helpExtend =>
+      'Estende linee, archi e polilinee fino al contorno più vicino';
 
   @override
-  String get helpFillet => 'Arrotonda o squadra l\'angolo tra due linee';
+  String get helpFillet =>
+      'Arrotonda o squadra l\'angolo tra linee, archi, cerchi o segmenti di polilinea';
 
   @override
   String get helpChamfer => 'Smussa l\'angolo tra due linee';
@@ -559,11 +561,14 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Selezionare prima linea (raggio $radius)';
+    return 'Selezionare primo oggetto (raggio $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Selezionare seconda linea';
+  String get promptFilletSecond => 'Selezionare secondo oggetto';
+
+  @override
+  String get promptChamferSecond => 'Selezionare seconda linea';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -687,6 +692,10 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get keywordCross => 'Incrociato';
 
   @override
+  String get noteOffsetNothing =>
+      'A quella distanza non resta nulla dell\'oggetto.';
+
+  @override
   String get noteNoBoundary => 'Nessun contorno in quella direzione.';
 
   @override
@@ -694,11 +703,12 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       'L\'oggetto non interseca alcun bordo di taglio.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET funziona con le linee.';
+  String get noteFilletUnsupported =>
+      'FILLET funziona con linee, archi, cerchi e polilinee 2D.';
 
   @override
   String get noteFilletFailed =>
-      'Le linee sono parallele o troppo corte per quel raggio.';
+      'Un raccordo con quel raggio non entra in quel punto.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER funziona con le linee.';

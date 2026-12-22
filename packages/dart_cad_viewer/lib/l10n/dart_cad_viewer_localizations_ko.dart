@@ -372,10 +372,10 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get helpTrim => '교차점에서 객체 자르기';
 
   @override
-  String get helpExtend => '가장 가까운 경계까지 선 연장';
+  String get helpExtend => '가장 가까운 경계까지 선, 호, 폴리선 연장';
 
   @override
-  String get helpFillet => '두 선 사이의 모서리를 둥글게 또는 직각으로';
+  String get helpFillet => '선, 호, 원 또는 폴리선 세그먼트 사이의 모서리를 둥글게 또는 직각으로';
 
   @override
   String get helpChamfer => '두 선 사이의 모서리를 비스듬히 자르기';
@@ -543,11 +543,14 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return '첫 번째 선 선택 (반지름 $radius)';
+    return '첫 번째 객체 선택 (반지름 $radius)';
   }
 
   @override
-  String get promptFilletSecond => '두 번째 선 선택';
+  String get promptFilletSecond => '두 번째 객체 선택';
+
+  @override
+  String get promptChamferSecond => '두 번째 선 선택';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -666,16 +669,19 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get keywordCross => '교차';
 
   @override
+  String get noteOffsetNothing => '그 거리에서는 객체가 남지 않습니다.';
+
+  @override
   String get noteNoBoundary => '그 방향에 경계가 없습니다.';
 
   @override
   String get noteNoCuttingEdge => '객체가 절단 모서리와 교차하지 않습니다.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET은 선에만 사용할 수 있습니다.';
+  String get noteFilletUnsupported => 'FILLET은 선, 호, 원, 2D 폴리선에 사용할 수 있습니다.';
 
   @override
-  String get noteFilletFailed => '선이 평행하거나 해당 반지름에 비해 너무 짧습니다.';
+  String get noteFilletFailed => '그 반지름의 모깎기는 그곳에 맞지 않습니다.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER는 선에만 사용할 수 있습니다.';

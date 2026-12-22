@@ -159,8 +159,12 @@ const commandHelp = <(String, String, String)>[
   ('MIRROR', 'MI', 'Mirror objects'),
   ('OFFSET', 'O', 'Offset lines, circles, arcs and polylines'),
   ('TRIM', 'TR', 'Trim objects at their intersections'),
-  ('EXTEND', 'EX', 'Extend lines to the nearest boundary'),
-  ('FILLET', 'F', 'Round or square the corner between two lines'),
+  ('EXTEND', 'EX', 'Extend lines, arcs and polylines to the nearest boundary'),
+  (
+    'FILLET',
+    'F',
+    'Round or square the corner between lines, arcs, circles or polyline segments',
+  ),
   ('CHAMFER', 'CHA', 'Bevel the corner between two lines'),
   ('BREAK', 'BR', 'Remove part of an object, or split it'),
   ('EXPLODE', 'X', 'Break blocks and polylines into their parts'),
@@ -1243,15 +1247,17 @@ class OffsetCommand extends CadCommand {
     final src = _source;
     if (src == null) {
       final e = c.entityAt(p);
-      if (e != null && offsetEntity(e, d, p) != null) {
+      if (e != null && offsetEntity(e, d, p.dx, p.dy) != null) {
         _source = e;
         c.select([e]);
       }
       return;
     }
-    final made = offsetEntity(src, d, p);
-    if (made != null) {
-      c.addEntities([made], label: s.commandOffset, select: false);
+    final made = offsetEntity(src, d, p.dx, p.dy)!;
+    if (made.isEmpty) {
+      c.note(s.noteOffsetNothing);
+    } else {
+      c.addEntities(made, label: s.commandOffset, select: false);
     }
     _source = null;
     c.clearSelection();
@@ -1261,120 +1267,11 @@ class OffsetCommand extends CadCommand {
   List<CadEntity> preview(Offset cursor) {
     final src = _source, d = _distance;
     if (src == null || d == null) return const [];
-    final e = offsetEntity(src, d, cursor);
-    return e == null ? const [] : [e];
+    return offsetEntity(src, d, cursor.dx, cursor.dy)!;
   }
 
   @override
   String? readout(Offset cursor) => null;
-}
-
-/// [e] offset by [d] towards [side], for lines, circles, arcs and
-/// straight-segment polylines (as AutoCAD's OFFSET); null for others.
-CadEntity? offsetEntity(CadEntity e, double d, Offset side) {
-  switch (e) {
-    case CadLine(:final start, :final end):
-      final dir = end - start;
-      final len = dir.length;
-      if (len == 0) return null;
-      final n = CadVec3(-dir.y / len, dir.x / len);
-      final s = (side.dx - start.x) * n.x + (side.dy - start.y) * n.y;
-      final k = s >= 0 ? d : -d;
-      return CadLine(e.props, start: start + n * k, end: end + n * k);
-    case CadCircle(:final center, :final radius, :final normal)
-        when normal.isUnitZ:
-      final out = (Offset(center.x, center.y) - side).distance > radius;
-      final r = out ? radius + d : radius - d;
-      if (r <= 0) return null;
-      return CadCircle(e.props, center: center, radius: r);
-    case CadArc(:final center, :final radius, :final normal)
-        when normal.isUnitZ:
-      final out = (Offset(center.x, center.y) - side).distance > radius;
-      final r = out ? radius + d : radius - d;
-      if (r <= 0) return null;
-      return CadArc(
-        e.props,
-        center: center,
-        radius: r,
-        startAngle: e.startAngle,
-        endAngle: e.endAngle,
-      );
-    case CadPolyline(:final vertices, :final normal)
-        when !e.is3d &&
-            normal.isUnitZ &&
-            vertices.length >= 2 &&
-            vertices.every((v) => v.bulge == 0):
-      return _offsetPolyline(e, d, side);
-    default:
-      return null;
-  }
-}
-
-CadPolyline? _offsetPolyline(CadPolyline p, double d, Offset side) {
-  final v = p.vertices;
-  final n = v.length;
-  // Which side: the sign of the nearest segment's normal towards side.
-  var best = double.infinity;
-  var sign = 1.0;
-  final segs = p.closed ? n : n - 1;
-  for (var i = 0; i < segs; i++) {
-    final a = v[i], b = v[(i + 1) % n];
-    final dx = b.x - a.x, dy = b.y - a.y;
-    final l2 = dx * dx + dy * dy;
-    if (l2 == 0) continue;
-    final t = (((side.dx - a.x) * dx + (side.dy - a.y) * dy) / l2).clamp(
-      0.0,
-      1.0,
-    );
-    final qx = a.x + t * dx, qy = a.y + t * dy;
-    final dist = math.sqrt(
-      math.pow(side.dx - qx, 2) + math.pow(side.dy - qy, 2),
-    );
-    if (dist < best) {
-      best = dist;
-      sign = (-dy * (side.dx - a.x) + dx * (side.dy - a.y)) >= 0 ? 1 : -1;
-    }
-  }
-  // Offset each segment's line, then intersect neighbours (mitred).
-  final lines = <(double, double, double, double)>[];
-  for (var i = 0; i < segs; i++) {
-    final a = v[i], b = v[(i + 1) % n];
-    final dx = b.x - a.x, dy = b.y - a.y;
-    final l = math.sqrt(dx * dx + dy * dy);
-    if (l == 0) continue;
-    final nx = -dy / l * d * sign, ny = dx / l * d * sign;
-    lines.add((a.x + nx, a.y + ny, b.x + nx, b.y + ny));
-  }
-  if (lines.isEmpty) return null;
-  (double, double) meet(
-    (double, double, double, double) l1,
-    (double, double, double, double) l2,
-  ) {
-    final rX = l1.$3 - l1.$1, rY = l1.$4 - l1.$2;
-    final sX = l2.$3 - l2.$1, sY = l2.$4 - l2.$2;
-    final den = rX * sY - rY * sX;
-    if (den.abs() < 1e-12) return (l1.$3, l1.$4);
-    final t = ((l2.$1 - l1.$1) * sY - (l2.$2 - l1.$2) * sX) / den;
-    return (l1.$1 + t * rX, l1.$2 + t * rY);
-  }
-
-  final pts = <(double, double)>[];
-  final m = lines.length;
-  for (var i = 0; i < m; i++) {
-    if (i == 0 && !p.closed) {
-      pts.add((lines[0].$1, lines[0].$2));
-    } else {
-      pts.add(meet(lines[(i - 1 + m) % m], lines[i]));
-    }
-  }
-  if (!p.closed) pts.add((lines.last.$3, lines.last.$4));
-  return CadPolyline(
-    p.props,
-    vertices: [for (final (x, y) in pts) CadPolylineVertex(x, y)],
-    closed: p.closed,
-    elevation: p.elevation,
-    constantWidth: p.constantWidth,
-  );
 }
 
 /// Parses typed coordinates: `x,y`, `@dx,dy`, `d<angle` and `@d<angle`
@@ -1442,11 +1339,12 @@ class TrimCommand extends CadCommand {
   }
 }
 
-/// FILLET between two lines, with a radius (0 makes a sharp corner).
+/// FILLET between two lines, arcs, circles or polyline segments, with a
+/// radius (0 makes a sharp corner).
 class FilletCommand extends CadCommand {
   FilletCommand(super.c);
 
-  CadLine? _first;
+  CadEntity? _first;
   Offset? _firstAt;
   bool _askRadius = false;
 
@@ -1497,8 +1395,9 @@ class FilletCommand extends CadCommand {
   void point(Offset p) {
     if (_askRadius) return;
     final e = c.entityAt(p);
-    if (e is! CadLine) {
-      if (e != null) c.note(s.noteFilletLinesOnly);
+    if (e == null) return;
+    if (!canFillet(e)) {
+      c.note(s.noteFilletUnsupported);
       return;
     }
     final first = _first;
@@ -1508,8 +1407,9 @@ class FilletCommand extends CadCommand {
       c.select([e]);
       return;
     }
-    if (identical(first, e)) return;
-    final r = filletLines(
+    // Two segments of one polyline have a corner between them.
+    if (identical(first, e) && e is! CadPolyline) return;
+    final r = filletEntities(
       first,
       (_firstAt!.dx, _firstAt!.dy),
       e,
@@ -1520,13 +1420,13 @@ class FilletCommand extends CadCommand {
       c.note(s.noteFilletFailed);
       return;
     }
-    final (a, b, arc) = r;
     c.clearSelection();
     c.session.change(
       c.entities,
       label: s.commandFillet,
-      replace: {first: a, e: b},
-      add: [?arc],
+      replace: r.replace,
+      remove: r.remove,
+      add: r.add,
     );
     finish();
   }
@@ -1556,7 +1456,7 @@ class ChamferCommand extends CadCommand {
               c.formatLength(c.chamferDistances.$1),
               c.formatLength(c.chamferDistances.$2),
             )
-          : s.promptFilletSecond,
+          : s.promptChamferSecond,
   };
 
   @override

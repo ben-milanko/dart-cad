@@ -372,10 +372,10 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get helpTrim => '交点でオブジェクトをトリム';
 
   @override
-  String get helpExtend => '最も近い境界まで線分を延長';
+  String get helpExtend => '最も近い境界まで線分、円弧、ポリラインを延長';
 
   @override
-  String get helpFillet => '2 本の線分の角を丸めるか直角にする';
+  String get helpFillet => '線分、円弧、円、ポリライン セグメントの角を丸めるか直角にする';
 
   @override
   String get helpChamfer => '2 本の線分の角を面取りする';
@@ -543,11 +543,14 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return '1 本目の線分を選択（半径 $radius）';
+    return '1 つ目のオブジェクトを選択（半径 $radius）';
   }
 
   @override
-  String get promptFilletSecond => '2 本目の線分を選択';
+  String get promptFilletSecond => '2 つ目のオブジェクトを選択';
+
+  @override
+  String get promptChamferSecond => '2 本目の線分を選択';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -666,16 +669,19 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get keywordCross => 'クロス';
 
   @override
+  String get noteOffsetNothing => 'その距離ではオブジェクトが残りません。';
+
+  @override
   String get noteNoBoundary => 'その方向に境界がありません。';
 
   @override
   String get noteNoCuttingEdge => 'オブジェクトが切り取りエッジと交差していません。';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET は線分にのみ使用できます。';
+  String get noteFilletUnsupported => 'FILLET は線分、円弧、円、2D ポリラインに使用できます。';
 
   @override
-  String get noteFilletFailed => '線分が平行か、その半径には短すぎます。';
+  String get noteFilletFailed => 'その半径のフィレットはそこに収まりません。';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER は線分にのみ使用できます。';
