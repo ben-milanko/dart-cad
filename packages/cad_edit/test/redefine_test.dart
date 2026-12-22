@@ -36,10 +36,21 @@ void main() {
   });
 
   test('a copied block keeps its design', () {
-    final from = CadDrawing(blocks: {'P': CadBlock('P', source: 'x')});
+    final from = CadDrawing(
+      blocks: {
+        'P': CadBlock(
+          'P',
+          source: 'x',
+          readHistory: () => const [
+            CadFeature(name: 'Bend', kind: CadFeatureKind.bend),
+          ],
+        ),
+      },
+    );
     const insert = CadInsert(props, block: 'P', position: CadVec3.zero);
     final into = CadDrawing();
     final (_, define) = CadClipboard(from, [insert]).pasteInto(into);
     expect(define.blocks.single.source, 'x');
+    expect(define.blocks.single.history, hasLength(1));
   });
 }

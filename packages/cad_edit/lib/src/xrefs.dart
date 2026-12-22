@@ -189,6 +189,7 @@ class _Attach {
         xrefPath: b.xrefPath,
         fromXref: true,
         readSurfaces: b.readSurfaces,
+        readHistory: b.readHistory,
         source: b.source,
       );
       // Replaces the empty block some files keep under this name.
