@@ -41,6 +41,7 @@ import 'text_prompt.dart';
 import 'start_view.dart';
 import 'tool_palette.dart';
 import 'unload_guard.dart';
+import 'workshop_drawing.dart';
 
 /// Below this width the layer panel becomes a drawer and the tools move to
 /// a bottom bar.
@@ -421,6 +422,8 @@ class _ViewerPageState extends State<ViewerPage> {
           name: baseNameWithoutExtension(_name ?? _l.untitled),
           onOpen: (m) => _part = m,
           onPlace: (flat) => _placeFlat(c, flat),
+          onDraw: (part, options) =>
+              addWorkshopDrawing(this.context, c, part, options),
         ),
       ),
     );
@@ -462,6 +465,8 @@ class _ViewerPageState extends State<ViewerPage> {
           name: baseNameWithoutExtension(_name ?? _l.untitled),
           sketch: sketch,
           onOpen: (m) => _solids = m,
+          onDraw: (part, options) =>
+              addWorkshopDrawing(this.context, c, part, options),
         ),
       ),
     );

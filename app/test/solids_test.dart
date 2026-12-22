@@ -465,7 +465,12 @@ void main() {
       SolidModel? opened;
       await t.pumpWidget(
         MaterialApp(
-          home: SolidsPage(model: m, name: 'jig', onOpen: (n) => opened = n),
+          home: SolidsPage(
+            model: m,
+            name: 'jig',
+            onOpen: (n) => opened = n,
+            onDraw: (_, _) {},
+          ),
         ),
       );
       await settle(t);

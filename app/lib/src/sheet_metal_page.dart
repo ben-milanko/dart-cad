@@ -14,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import 'export_file.dart';
 import 'part_widgets.dart';
 import 'sheet_metal_model.dart';
+import 'workshop_drawing.dart';
 
 /// Extension of a saved sheet metal part.
 const partExtension = 'dcpart';
@@ -27,6 +28,7 @@ class SheetMetalPage extends StatefulWidget {
     required this.name,
     required this.onOpen,
     required this.onPlace,
+    required this.onDraw,
   });
 
   final SheetMetalModel model;
@@ -39,6 +41,9 @@ class SheetMetalPage extends StatefulWidget {
 
   /// Puts a flat pattern into the drawing.
   final ValueChanged<FlatPattern> onPlace;
+
+  /// Puts a workshop drawing of the part on a new layout.
+  final void Function(WorkshopPart, WorkshopOptions) onDraw;
 
   @override
   State<SheetMetalPage> createState() => _SheetMetalPageState();
@@ -206,6 +211,20 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     Navigator.pop(context);
   }
 
+  Future<void> _draw() async {
+    final options = await askWorkshopDrawing(context, name: widget.name);
+    if (options == null || !mounted) return;
+    widget.onDraw(
+      WorkshopPart(
+        _m.part.mesh(tolerance: 0.01 * unitsPerMm(_m.units)),
+        _m.units,
+        flat: _m.flat,
+      ),
+      options,
+    );
+    Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = _l;
@@ -221,6 +240,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
         PartMenuItem(Icons.folder_open, l.sheetOpenPart, _openPart),
         PartMenuItem(Icons.save_outlined, l.sheetSavePart, _savePart),
         const Divider(height: 1),
+        PartMenuItem(Icons.architecture, l.workshopDrawingMenu, _draw),
         PartMenuItem(Icons.add_to_photos_outlined, l.sheetPlaceFlat, _place),
         PartMenuItem(Icons.crop_square, l.sheetExportFlat, _exportFlat),
         PartMenuItem(Icons.view_in_ar, l.sheetExportStl, _exportStl),
