@@ -598,6 +598,154 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cut => 'Ausschneiden';
 
   @override
+  String get sheetMetal => 'Blechteil';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Wählen Sie zuerst eine geschlossene Kontur. Geschlossene Formen darin werden zu Löchern.';
+
+  @override
+  String get sheetPart => 'Teil';
+
+  @override
+  String get sheetThickness => 'Dicke';
+
+  @override
+  String get sheetBendRadius => 'Biegeradius';
+
+  @override
+  String get sheetKFactor => 'K-Faktor';
+
+  @override
+  String get sheetFlanges => 'Laschen';
+
+  @override
+  String get sheetPickEdge =>
+      'Klicken Sie auf eine Kante des Teils, um eine Lasche hinzuzufügen.';
+
+  @override
+  String get sheetAddFlange => 'Lasche hinzufügen';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Lasche $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Lasche löschen';
+
+  @override
+  String get sheetDirection => 'Richtung';
+
+  @override
+  String get sheetUp => 'Oben';
+
+  @override
+  String get sheetDown => 'Unten';
+
+  @override
+  String get sheetBendOutside => 'Biegung außen';
+
+  @override
+  String get sheetMaterialOutside => 'Material außen';
+
+  @override
+  String get sheetMaterialInside => 'Material innen';
+
+  @override
+  String get sheetStartInset => 'Einzug am Anfang';
+
+  @override
+  String get sheetEndInset => 'Einzug am Ende';
+
+  @override
+  String get sheetRelief => 'Biegefreistellung';
+
+  @override
+  String get sheetReliefNone => 'Keine';
+
+  @override
+  String get sheetReliefRectangular => 'Rechteckig';
+
+  @override
+  String get sheetReliefRound => 'Abgerundet';
+
+  @override
+  String get sheetUnbend => 'Abwickeln';
+
+  @override
+  String get sheetFlat => 'Flach';
+
+  @override
+  String get sheetFolded => 'Gebogen';
+
+  @override
+  String get sheetFlatPattern => 'Abwicklung';
+
+  @override
+  String get sheetFlatSize => 'Größe';
+
+  @override
+  String get sheetBendTable => 'Biegetabelle';
+
+  @override
+  String get sheetAllowance => 'Biegezugabe';
+
+  @override
+  String get sheetDeduction => 'Biegeverkürzung';
+
+  @override
+  String get sheetProblemOverlap =>
+      'Laschen überlappen sich in der Abwicklung.';
+
+  @override
+  String get sheetProblemHoleOutside =>
+      'Ein Loch reicht über die Kante hinaus.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Ein Loch liegt so nah an einer Biegung, dass es sich verzieht.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'Das lässt sich nicht herstellen: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Oben';
+
+  @override
+  String get sheetViewFront => 'Vorne';
+
+  @override
+  String get sheetViewRight => 'Rechts';
+
+  @override
+  String get sheetOpenPart => 'Teil öffnen…';
+
+  @override
+  String get sheetSavePart => 'Teil speichern…';
+
+  @override
+  String get sheetPlaceFlat => 'Abwicklung in Zeichnung einfügen';
+
+  @override
+  String get sheetExportFlat => 'Abwicklung exportieren (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Gebogenes Teil exportieren (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Blechteile';
+
+  @override
   String get exportPdf => 'Als PDF exportieren…';
 
   @override

@@ -114,6 +114,25 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   and paste** Cmd/Ctrl+X, C and V (pastes at the cursor). While a text
   field has focus these keys edit its text instead.
 
+## Sheet metal
+
+Select a closed outline (closed shapes inside it become holes) and press the
+cube button in the toolbar, or type `SM`. The page that opens turns the
+outline into a folded part:
+
+- Click an edge of the part, then Add flange. Each flange has its own length,
+  angle, bend radius, direction, insets and relief, and can carry more flanges.
+- Thickness, bend radius and K-factor set how far each bend stretches. The
+  flat size and the bend table follow every change, with a warning when the
+  flat pattern overlaps itself or a hole sits too close to a bend.
+- The slider unfolds the part. Drag orbits it, and the 3D, Top, Front and
+  Right buttons set the view.
+- The menu saves the part as a `.dcpart` file, puts the flat pattern in the
+  drawing with its bend lines dashed, or exports it as DXF and the folded part
+  as STL in millimetres.
+
+`SM` with nothing selected returns to the part you last worked on.
+
 ## Languages
 
 The app follows the device language, or the one picked under File →

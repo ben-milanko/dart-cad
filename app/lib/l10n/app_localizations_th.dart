@@ -589,6 +589,150 @@ class AppLocalizationsTh extends AppLocalizations {
   String get cut => 'ตัด';
 
   @override
+  String get sheetMetal => 'งานโลหะแผ่น';
+
+  @override
+  String get sheetNeedsOutline =>
+      'เลือกเส้นรอบรูปปิดก่อน รูปปิดด้านในจะกลายเป็นรู';
+
+  @override
+  String get sheetPart => 'ชิ้นงาน';
+
+  @override
+  String get sheetThickness => 'ความหนา';
+
+  @override
+  String get sheetBendRadius => 'รัศมีการพับ';
+
+  @override
+  String get sheetKFactor => 'ค่า K';
+
+  @override
+  String get sheetFlanges => 'ปีกพับ';
+
+  @override
+  String get sheetPickEdge => 'คลิกขอบของชิ้นงานเพื่อเพิ่มปีกพับ';
+
+  @override
+  String get sheetAddFlange => 'เพิ่มปีกพับ';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'ปีกพับ $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'ลบปีกพับ';
+
+  @override
+  String get sheetDirection => 'ทิศทาง';
+
+  @override
+  String get sheetUp => 'ขึ้น';
+
+  @override
+  String get sheetDown => 'ลง';
+
+  @override
+  String get sheetBendOutside => 'รอยพับด้านนอก';
+
+  @override
+  String get sheetMaterialOutside => 'วัสดุด้านนอก';
+
+  @override
+  String get sheetMaterialInside => 'วัสดุด้านใน';
+
+  @override
+  String get sheetStartInset => 'ระยะเว้นต้น';
+
+  @override
+  String get sheetEndInset => 'ระยะเว้นท้าย';
+
+  @override
+  String get sheetRelief => 'ร่องคลายรอยพับ';
+
+  @override
+  String get sheetReliefNone => 'ไม่มี';
+
+  @override
+  String get sheetReliefRectangular => 'สี่เหลี่ยม';
+
+  @override
+  String get sheetReliefRound => 'โค้งมน';
+
+  @override
+  String get sheetUnbend => 'คลี่รอยพับ';
+
+  @override
+  String get sheetFlat => 'แบน';
+
+  @override
+  String get sheetFolded => 'พับ';
+
+  @override
+  String get sheetFlatPattern => 'แบบแผ่คลี่';
+
+  @override
+  String get sheetFlatSize => 'ขนาด';
+
+  @override
+  String get sheetBendTable => 'ตารางการพับ';
+
+  @override
+  String get sheetAllowance => 'ระยะเผื่อพับ';
+
+  @override
+  String get sheetDeduction => 'ระยะหักพับ';
+
+  @override
+  String get sheetProblemOverlap => 'ปีกพับซ้อนทับกันในแบบแผ่คลี่';
+
+  @override
+  String get sheetProblemHoleOutside => 'มีรูเลยขอบออกไป';
+
+  @override
+  String get sheetProblemHoleNearBend => 'มีรูอยู่ใกล้รอยพับจนจะบิดเบี้ยว';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'ไม่สามารถทำได้: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'บน';
+
+  @override
+  String get sheetViewFront => 'หน้า';
+
+  @override
+  String get sheetViewRight => 'ขวา';
+
+  @override
+  String get sheetOpenPart => 'เปิดชิ้นงาน…';
+
+  @override
+  String get sheetSavePart => 'บันทึกชิ้นงาน…';
+
+  @override
+  String get sheetPlaceFlat => 'วางแบบแผ่คลี่ในแบบวาด';
+
+  @override
+  String get sheetExportFlat => 'ส่งออกแบบแผ่คลี่ (DXF)…';
+
+  @override
+  String get sheetExportStl => 'ส่งออกชิ้นงานที่พับแล้ว (STL)…';
+
+  @override
+  String get sheetPartFileType => 'ชิ้นงานโลหะแผ่น';
+
+  @override
   String get exportPdf => 'ส่งออกเป็น PDF…';
 
   @override
