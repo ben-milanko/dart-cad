@@ -1597,4 +1597,90 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Styl';
+
+  @override
+  String get commandCloud => 'Chmurka rewizji';
+
+  @override
+  String get commandOverkill => 'Usuń duplikaty';
+
+  @override
+  String get commandPurge => 'Wyczyść';
+
+  @override
+  String get helpCloud => 'Chmurka rewizji wokół zmiany';
+
+  @override
+  String get helpOverkill => 'Usuń zduplikowane i nakładające się obiekty';
+
+  @override
+  String get helpPurge => 'Usuń nieużywane bloki, warstwy i style';
+
+  @override
+  String get keywordArcLength => 'Długość łuku';
+
+  @override
+  String get keywordRectangular => 'Prostokątna';
+
+  @override
+  String get keywordPolygonal => 'Wieloboczna';
+
+  @override
+  String get keywordBlocks => 'Bloki';
+
+  @override
+  String get keywordLayers => 'Warstwy';
+
+  @override
+  String get keywordLinetypes => 'Rodzaje linii';
+
+  @override
+  String get keywordTextStyles => 'Style tekstu';
+
+  @override
+  String get keywordDimStyles => 'Style wymiarowania';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Określ długość łuku <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Wybierz obiekt do zamiany w chmurkę';
+
+  @override
+  String get promptPurge => 'Wybierz, co usunąć (Enter, aby zakończyć)';
+
+  @override
+  String get noteCloudUnsupported =>
+      'Tego obiektu nie można zamienić w chmurkę';
+
+  @override
+  String get noteNoDuplicates =>
+      'Nie znaleziono zduplikowanych ani nakładających się obiektów';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Usunięte duplikaty: $duplicatesString, połączone z innymi: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Nie ma nic nieużywanego do usunięcia';
+
+  @override
+  String noteUnused(String list) {
+    return 'Nieużywane: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Usunięte: $list';
+  }
 }

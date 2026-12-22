@@ -1632,4 +1632,88 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Style';
+
+  @override
+  String get commandCloud => 'Nuage de révision';
+
+  @override
+  String get commandOverkill => 'Supprimer les doublons';
+
+  @override
+  String get commandPurge => 'Purger';
+
+  @override
+  String get helpCloud => 'Nuage de révision autour d\'un changement';
+
+  @override
+  String get helpOverkill => 'Supprimer les objets en double et superposés';
+
+  @override
+  String get helpPurge => 'Supprimer les blocs, calques et styles inutilisés';
+
+  @override
+  String get keywordArcLength => 'Longueur d\'arc';
+
+  @override
+  String get keywordRectangular => 'Rectangulaire';
+
+  @override
+  String get keywordPolygonal => 'Polygonal';
+
+  @override
+  String get keywordBlocks => 'Blocs';
+
+  @override
+  String get keywordLayers => 'Calques';
+
+  @override
+  String get keywordLinetypes => 'Types de ligne';
+
+  @override
+  String get keywordTextStyles => 'Styles de texte';
+
+  @override
+  String get keywordDimStyles => 'Styles de cote';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Spécifiez la longueur d\'arc <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Choisissez l\'objet à transformer en nuage';
+
+  @override
+  String get promptPurge => 'Choisissez quoi supprimer (Enter pour terminer)';
+
+  @override
+  String get noteCloudUnsupported => 'Cet objet ne peut pas devenir un nuage';
+
+  @override
+  String get noteNoDuplicates => 'Aucun objet en double ou superposé';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Doublons supprimés : $duplicatesString, joints à d\'autres : $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Rien d\'inutilisé à supprimer';
+
+  @override
+  String noteUnused(String list) {
+    return 'Inutilisés : $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Supprimés : $list';
+  }
 }

@@ -1593,4 +1593,90 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'शैली';
+
+  @override
+  String get commandCloud => 'संशोधन बादल';
+
+  @override
+  String get commandOverkill => 'डुप्लिकेट हटाएँ';
+
+  @override
+  String get commandPurge => 'सफ़ाई';
+
+  @override
+  String get helpCloud => 'बदलाव के चारों ओर संशोधन बादल';
+
+  @override
+  String get helpOverkill => 'डुप्लिकेट और एक-दूसरे पर चढ़े ऑब्जेक्ट हटाएँ';
+
+  @override
+  String get helpPurge =>
+      'जिन ब्लॉक, लेयर और शैलियों का उपयोग नहीं है उन्हें हटाएँ';
+
+  @override
+  String get keywordArcLength => 'चाप की लंबाई';
+
+  @override
+  String get keywordRectangular => 'आयताकार';
+
+  @override
+  String get keywordPolygonal => 'बहुभुज';
+
+  @override
+  String get keywordBlocks => 'ब्लॉक';
+
+  @override
+  String get keywordLayers => 'लेयर';
+
+  @override
+  String get keywordLinetypes => 'रेखा प्रकार';
+
+  @override
+  String get keywordTextStyles => 'टेक्स्ट शैलियाँ';
+
+  @override
+  String get keywordDimStyles => 'आयाम शैलियाँ';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'चाप की लंबाई निर्दिष्ट करें <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'जिस ऑब्जेक्ट को बादल बनाना है उसे चुनें';
+
+  @override
+  String get promptPurge => 'क्या हटाना है चुनें (समाप्त करने के लिए Enter)';
+
+  @override
+  String get noteCloudUnsupported => 'उस ऑब्जेक्ट को बादल नहीं बनाया जा सकता';
+
+  @override
+  String get noteNoDuplicates =>
+      'कोई डुप्लिकेट या एक-दूसरे पर चढ़ा ऑब्जेक्ट नहीं मिला';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'हटाए गए डुप्लिकेट: $duplicatesString, दूसरों में जोड़े गए: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'हटाने के लिए कुछ भी अप्रयुक्त नहीं है';
+
+  @override
+  String noteUnused(String list) {
+    return 'अप्रयुक्त: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'हटाए गए: $list';
+  }
 }
