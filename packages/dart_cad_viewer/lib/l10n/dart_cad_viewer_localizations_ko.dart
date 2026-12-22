@@ -1690,4 +1690,16 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return '제거됨: $list';
   }
+
+  @override
+  String get promptBlocksAlong => '블록을 객체를 따라 회전할까요? <예>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '추가한 블록: $countString';
+  }
 }

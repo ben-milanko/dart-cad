@@ -510,5 +510,7 @@
   "noteOverkill": "Doublons supprimés : {duplicates}, joints à d'autres : {joined}",
   "noteNothingUnused": "Rien d'inutilisé à supprimer",
   "noteUnused": "Inutilisés : {list}",
-  "notePurged": "Supprimés : {list}"
+  "notePurged": "Supprimés : {list}",
+  "promptBlocksAlong": "Aligner les blocs sur l'objet ? <Oui>",
+  "noteBlocksAdded": "Blocs ajoutés : {count}"
 }

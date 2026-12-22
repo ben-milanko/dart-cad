@@ -4,8 +4,9 @@ import 'package:cad_model/cad_model.dart';
 
 /// The path of a complex chain or shape: component edges laid end to end.
 ///
-/// A shape's edges can mix lines, arcs and curves. Each curve stays an
-/// entity of its own so it draws and snaps exactly; the straight edges
+/// A shape's edges can mix lines, arcs and curves. Lines and circular arcs
+/// make one polyline. With any other curve among them, each curve stays an
+/// entity of its own so it draws and snaps exactly, and the straight edges
 /// between two curves join into one polyline.
 class DgnPath {
   final _edges = <_Edge>[];
@@ -69,6 +70,7 @@ class DgnPath {
   /// The outline: polylines in [props] and the curves between them.
   List<CadEntity> outline(CadEntityProps props, {required bool closed}) {
     _orient();
+    if (_rounded(props, closed) case final one?) return [one];
     final straight = _edges.every((e) => e.curve == null);
     final out = <CadEntity>[];
     var run = <CadPolylineVertex>[];
@@ -94,6 +96,49 @@ class DgnPath {
     return out;
   }
 
+  /// The whole outline as one polyline with arcs in it, where it has any and
+  /// is made of nothing but them and straight edges, end to end on a level.
+  CadPolyline? _rounded(CadEntityProps props, bool closed) {
+    if (_edges.length < 2 || _edges.every((e) => e.curve == null)) return null;
+    final z = _edges.first.vertices.first.z;
+    final out = <CadPolylineVertex>[];
+    for (final e in _edges) {
+      if (out.isNotEmpty && !_meet(out.last, e.vertices.first)) return null;
+      if (e.vertices.any((v) => v.z != z)) return null;
+      final curve = e.curve;
+      if (curve == null) {
+        _join(out, e.vertices);
+        continue;
+      }
+      if (curve is! CadEllipse || !_round(curve) || !_sameProps(curve, props)) {
+        return null;
+      }
+      // One bulge for the arc, so that it is one segment to edit. Past three
+      // quarters of a turn it takes several to be exact.
+      final turn = curve.endParam - curve.startParam;
+      if (turn.abs() > 1.5 * math.pi) {
+        _join(out, e.vertices);
+        continue;
+      }
+      final a = e.vertices.first, b = e.vertices.last;
+      final bulge = math.tan(turn.abs() / 4) * (a.bulge < 0 ? -1 : 1);
+      _join(out, [CadPolylineVertex(a.x, a.y, z: a.z, bulge: bulge), b]);
+    }
+    if (closed) {
+      if (!_meet(out.last, out.first)) return null;
+      out.removeLast();
+    }
+    return CadPolyline(props, vertices: out, closed: closed, elevation: z);
+  }
+
+  static bool _sameProps(CadEntity e, CadEntityProps p) =>
+      e.props.layer == p.layer &&
+      e.props.color == p.color &&
+      e.props.lineweight == p.lineweight &&
+      e.props.linetype.name == p.linetype.name &&
+      e.props.linetype.isByLayer == p.linetype.isByLayer &&
+      e.props.linetypeScale == p.linetypeScale;
+
   /// Appends [more] to [out], once where they meet.
   static void _join(List<CadPolylineVertex> out, List<CadPolylineVertex> more) {
     if (out.isNotEmpty && _meet(out.last, more.first)) out.removeLast();
@@ -109,6 +154,11 @@ class DgnPath {
     return math.sqrt(dx * dx + dy * dy + dz * dz);
   }
 
+  static bool _round(CadEllipse e) =>
+      (e.ratio - 1).abs() < 1e-9 &&
+      e.normal.x.abs() < 1e-9 &&
+      e.normal.y.abs() < 1e-9;
+
   static CadPolylineVertex _vertex(CadVec3 v) =>
       CadPolylineVertex(v.x, v.y, z: v.z);
 
@@ -117,10 +167,7 @@ class DgnPath {
     final sweep = e.endParam - e.startParam;
     // A circular arc seen square on is exact as bulges, a quarter turn at
     // most each. Anything else becomes chords of 5 degrees.
-    final circular =
-        (e.ratio - 1).abs() < 1e-9 &&
-        e.normal.x.abs() < 1e-9 &&
-        e.normal.y.abs() < 1e-9;
+    final circular = _round(e);
     final n = (sweep.abs() / (circular ? math.pi / 2 : math.pi / 36))
         .ceil()
         .clamp(1, 720);

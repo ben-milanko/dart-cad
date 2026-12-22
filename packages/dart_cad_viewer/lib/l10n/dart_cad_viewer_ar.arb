@@ -510,5 +510,7 @@
   "noteOverkill": "المكررات المزالة: {duplicates}، المدمجة في غيرها: {joined}",
   "noteNothingUnused": "لا يوجد شيء غير مستخدم لإزالته",
   "noteUnused": "غير مستخدم: {list}",
-  "notePurged": "أزيل: {list}"
+  "notePurged": "أزيل: {list}",
+  "promptBlocksAlong": "هل تُدار الكتل لتتبع الكائن؟ <نعم>",
+  "noteBlocksAdded": "الكتل المضافة: {count}"
 }

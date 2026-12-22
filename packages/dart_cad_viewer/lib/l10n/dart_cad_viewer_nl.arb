@@ -510,5 +510,7 @@
   "noteOverkill": "Duplicaten verwijderd: {duplicates}, samengevoegd met andere: {joined}",
   "noteNothingUnused": "Niets ongebruikts om te verwijderen",
   "noteUnused": "Ongebruikt: {list}",
-  "notePurged": "Verwijderd: {list}"
+  "notePurged": "Verwijderd: {list}",
+  "promptBlocksAlong": "Blokken met het object meedraaien? <Ja>",
+  "noteBlocksAdded": "Blokken toegevoegd: {count}"
 }

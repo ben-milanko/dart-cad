@@ -254,6 +254,18 @@ abstract class AppLocalizations {
   /// **'Parts of this file could not be read and will be lost.'**
   String get overwriteUnreadable;
 
+  /// In the overwrite warning and in a snack bar after saving: edits the DGN file will not have. items is a list of type names with counts, such as LAYOUT ×1.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes that can\'t be saved as DGN: {items}'**
+  String dgnUnsaved(String items);
+
+  /// In the overwrite warning, the first time a DGN is written over.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving as DGN is new. Check the saved file in MicroStation before you rely on it.'**
+  String get dgnCheckFile;
+
   /// Button in the overwrite warning: save under another name, leaving the original alone.
   ///
   /// In en, this message translates to:
@@ -283,6 +295,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'DXF drawing'**
   String get dxfFileType;
+
+  /// File type label in the save dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'DGN drawing'**
+  String get dgnFileType;
 
   /// File type label in the open dialog.
   ///
@@ -481,6 +499,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save as DXF…'**
   String get saveAsDxf;
+
+  /// File menu item, for a drawing opened from a DGN.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as DGN…'**
+  String get saveAsDgn;
 
   /// File menu item: picks AutoCAD font files (.shx) to draw text with.
   ///
@@ -2119,6 +2143,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Landscape'**
   String get paperLandscape;
+
+  /// Two or more solids joined; names the result and the button.
+  ///
+  /// In en, this message translates to:
+  /// **'Union'**
+  String get solidUnion;
+
+  /// One solid with others cut out of it; names the result and the button.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtraction'**
+  String get solidSubtraction;
+
+  /// What solids have in common; names the result and the button.
+  ///
+  /// In en, this message translates to:
+  /// **'Intersection'**
+  String get solidIntersection;
+
+  /// Hint after Union or Intersection is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the solid to combine it with.'**
+  String get solidPickOther;
+
+  /// Hint after Subtraction is chosen: the picked solid is removed from the first.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the solid to cut away.'**
+  String get solidPickTool;
+
+  /// Button: takes a combined solid apart into the original ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate'**
+  String get solidSeparate;
 
   /// 3D menu: shows the drawing in 3D in place of the plan.
   ///
