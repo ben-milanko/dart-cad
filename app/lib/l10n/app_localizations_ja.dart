@@ -228,6 +228,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get saveAsDxf => 'DXF として保存…';
 
   @override
+  String get addShxFonts => 'SHX フォントを追加…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個の SHX フォントを追加しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => '選択したファイルに SHX フォントはありません';
+
+  @override
   String get language => '言語';
 
   @override
@@ -793,4 +813,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String couldNotPrint(String error) {
     return '印刷できませんでした: $error';
   }
+
+  @override
+  String get sheetBase => 'ベース';
+
+  @override
+  String get sheetAddHem => 'ヘムを追加';
+
+  @override
+  String get sheetStartMiter => '始点の留め角';
+
+  @override
+  String get sheetEndMiter => '終点の留め角';
+
+  @override
+  String get sheetReliefWidth => '逃げの幅';
+
+  @override
+  String get sheetReliefDepth => '逃げの深さ';
+
+  @override
+  String get sheetMeasure => '長さの基準';
+
+  @override
+  String get sheetMeasureOutside => '外側の面';
+
+  @override
+  String get sheetMeasureTangent => '曲げの終わり';
+
+  @override
+  String get sheetHoles => '穴';
+
+  @override
+  String sheetHole(int number) {
+    return '穴 $number';
+  }
+
+  @override
+  String get sheetRoundHole => '丸穴';
+
+  @override
+  String get sheetRectangularHole => '角穴';
+
+  @override
+  String get sheetDeleteHole => '穴を削除';
+
+  @override
+  String get sheetWidth => '幅';
 }

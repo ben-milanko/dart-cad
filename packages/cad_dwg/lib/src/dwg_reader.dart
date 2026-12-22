@@ -116,6 +116,7 @@ class DwgDrawingBuilder {
       version: file.version.tag,
       units: _unitsOf(vars.insUnits ?? 0),
       linetypeScale: vars.ltScale,
+      codePage: CadCodePage.named(file.codepageName ?? ''),
     );
 
     for (final h in byType[DwgType.layer] ?? const <int>[]) {

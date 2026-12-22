@@ -232,6 +232,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get saveAsDxf => 'Simpan sebagai DXF…';
 
   @override
+  String get addShxFonts => 'Tambahkan font SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString font SHX ditambahkan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Tidak ada font SHX di antara file tersebut';
+
+  @override
   String get language => 'Bahasa';
 
   @override
@@ -802,4 +822,51 @@ class AppLocalizationsId extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'Tidak dapat mencetak: $error';
   }
+
+  @override
+  String get sheetBase => 'Dasar';
+
+  @override
+  String get sheetAddHem => 'Tambah lipatan tepi';
+
+  @override
+  String get sheetStartMiter => 'Miter awal';
+
+  @override
+  String get sheetEndMiter => 'Miter akhir';
+
+  @override
+  String get sheetReliefWidth => 'Lebar relief';
+
+  @override
+  String get sheetReliefDepth => 'Kedalaman relief';
+
+  @override
+  String get sheetMeasure => 'Panjang dari';
+
+  @override
+  String get sheetMeasureOutside => 'Permukaan luar';
+
+  @override
+  String get sheetMeasureTangent => 'Akhir tekukan';
+
+  @override
+  String get sheetHoles => 'Lubang';
+
+  @override
+  String sheetHole(int number) {
+    return 'Lubang $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Lubang bundar';
+
+  @override
+  String get sheetRectangularHole => 'Lubang persegi panjang';
+
+  @override
+  String get sheetDeleteHole => 'Hapus lubang';
+
+  @override
+  String get sheetWidth => 'Lebar';
 }

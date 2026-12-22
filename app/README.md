@@ -10,7 +10,13 @@ Open a drawing with the button, Cmd/Ctrl+O, or by dropping a file on the
 window (desktop and web), or start a new one (Cmd/Ctrl+N). Recent files
 are listed on the start screen (not on the web, where files have no path
 to reopen). On desktop, xrefs and images (DWG and DXF) and DGN reference
-attachments are read from the drawing's folder.
+attachments are read from the drawing's folder, and so are the SHX fonts
+its text styles name.
+
+SHX fonts from elsewhere are added with Add SHX fonts in the File menu: pick
+the .shx files, all at once if you like. The app keeps its own copies (in a
+browser, until the page closes) and uses them for every drawing. Text whose
+SHX font is missing is drawn in a similar ordinary font.
 
 Save (Cmd/Ctrl+S) writes back over a DXF you opened, first listing anything
 in it that would be lost or simplified; anything else, and
@@ -121,7 +127,11 @@ cube button in the toolbar, or type `SM`. The page that opens turns the
 outline into a folded part:
 
 - Click an edge of the part, then Add flange. Each flange has its own length,
-  angle, bend radius, direction, insets and relief, and can carry more flanges.
+  angle, bend radius, direction, insets, miters and relief, and can carry more
+  flanges. Add hem folds the edge back over the sheet instead.
+- Holes go in the piece selected in the list, the base or a flange, by the
+  position of their middle and their size. In a flange, X runs along the bend
+  and Y away from it.
 - Thickness, bend radius and K-factor set how far each bend stretches. The
   flat size and the bend table follow every change, with a warning when the
   flat pattern overlaps itself or a hole sits too close to a bend.

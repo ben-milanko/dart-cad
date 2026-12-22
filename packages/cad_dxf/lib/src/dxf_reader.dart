@@ -1839,6 +1839,7 @@ class _DxfReader {
           : CadUnits.unitless,
       initialLayout: initial,
       linetypeScale: ltscale > 0 ? ltscale : 1,
+      codePage: CadCodePage.named(_headerString(r'$DWGCODEPAGE', 3) ?? ''),
       omitted: _omitted,
       simplified: _simplified,
       formatData: _data,

@@ -228,6 +228,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveAsDxf => 'DXF로 저장…';
 
   @override
+  String get addShxFonts => 'SHX 글꼴 추가…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'SHX 글꼴 $countString개를 추가했습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => '선택한 파일 중 SHX 글꼴이 없습니다';
+
+  @override
   String get language => '언어';
 
   @override
@@ -793,4 +813,51 @@ class AppLocalizationsKo extends AppLocalizations {
   String couldNotPrint(String error) {
     return '인쇄할 수 없음: $error';
   }
+
+  @override
+  String get sheetBase => '베이스';
+
+  @override
+  String get sheetAddHem => '헴 추가';
+
+  @override
+  String get sheetStartMiter => '시작 마이터';
+
+  @override
+  String get sheetEndMiter => '끝 마이터';
+
+  @override
+  String get sheetReliefWidth => '릴리프 너비';
+
+  @override
+  String get sheetReliefDepth => '릴리프 깊이';
+
+  @override
+  String get sheetMeasure => '길이 기준';
+
+  @override
+  String get sheetMeasureOutside => '바깥 면';
+
+  @override
+  String get sheetMeasureTangent => '굽힘 끝';
+
+  @override
+  String get sheetHoles => '구멍';
+
+  @override
+  String sheetHole(int number) {
+    return '구멍 $number';
+  }
+
+  @override
+  String get sheetRoundHole => '둥근 구멍';
+
+  @override
+  String get sheetRectangularHole => '직사각형 구멍';
+
+  @override
+  String get sheetDeleteHole => '구멍 삭제';
+
+  @override
+  String get sheetWidth => '너비';
 }

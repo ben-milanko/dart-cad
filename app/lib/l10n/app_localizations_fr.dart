@@ -232,6 +232,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveAsDxf => 'Enregistrer en DXF…';
 
   @override
+  String get addShxFonts => 'Ajouter des polices SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString polices SHX ajoutées',
+      one: '$countString police SHX ajoutée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Aucun de ces fichiers n’est une police SHX';
+
+  @override
   String get language => 'Langue';
 
   @override
@@ -805,4 +826,51 @@ class AppLocalizationsFr extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'Impression impossible : $error';
   }
+
+  @override
+  String get sheetBase => 'Base';
+
+  @override
+  String get sheetAddHem => 'Ajouter un ourlet';
+
+  @override
+  String get sheetStartMiter => 'Onglet au début';
+
+  @override
+  String get sheetEndMiter => 'Onglet à la fin';
+
+  @override
+  String get sheetReliefWidth => 'Largeur du grugeage';
+
+  @override
+  String get sheetReliefDepth => 'Profondeur du grugeage';
+
+  @override
+  String get sheetMeasure => 'Longueur depuis';
+
+  @override
+  String get sheetMeasureOutside => 'Faces extérieures';
+
+  @override
+  String get sheetMeasureTangent => 'Fin du pli';
+
+  @override
+  String get sheetHoles => 'Trous';
+
+  @override
+  String sheetHole(int number) {
+    return 'Trou $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Trou rond';
+
+  @override
+  String get sheetRectangularHole => 'Trou rectangulaire';
+
+  @override
+  String get sheetDeleteHole => 'Supprimer le trou';
+
+  @override
+  String get sheetWidth => 'Largeur';
 }

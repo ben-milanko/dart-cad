@@ -482,6 +482,24 @@ abstract class AppLocalizations {
   /// **'Save as DXF…'**
   String get saveAsDxf;
 
+  /// File menu item: picks AutoCAD font files (.shx) to draw text with.
+  ///
+  /// In en, this message translates to:
+  /// **'Add SHX fonts…'**
+  String get addShxFonts;
+
+  /// Brief message after adding font files.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 SHX font added} other{{count} SHX fonts added}}'**
+  String shxFontsAdded(int count);
+
+  /// Brief message when none of the files picked can be used.
+  ///
+  /// In en, this message translates to:
+  /// **'None of those files is an SHX font'**
+  String get noShxFonts;
+
   /// File menu submenu: the app language.
   ///
   /// In en, this message translates to:
@@ -1435,6 +1453,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not print: {error}'**
   String couldNotPrint(String error);
+
+  /// List entry: the flat piece the flanges grow from.
+  ///
+  /// In en, this message translates to:
+  /// **'Base'**
+  String get sheetBase;
+
+  /// Button: folds the sheet back over itself along the picked edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Add hem'**
+  String get sheetAddHem;
+
+  /// Number field: angle in degrees that narrows a flange at the start of its edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Start miter'**
+  String get sheetStartMiter;
+
+  /// Number field: angle in degrees that narrows a flange at the end of its edge.
+  ///
+  /// In en, this message translates to:
+  /// **'End miter'**
+  String get sheetEndMiter;
+
+  /// Number field: width of the bend relief cut.
+  ///
+  /// In en, this message translates to:
+  /// **'Relief width'**
+  String get sheetReliefWidth;
+
+  /// Number field: how far the bend relief cut goes past the bend.
+  ///
+  /// In en, this message translates to:
+  /// **'Relief depth'**
+  String get sheetReliefDepth;
+
+  /// Choice: where a flange's length is measured from.
+  ///
+  /// In en, this message translates to:
+  /// **'Length from'**
+  String get sheetMeasure;
+
+  /// Length measured from the outside faces, as an outside dimension on a drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside faces'**
+  String get sheetMeasureOutside;
+
+  /// Length measured from the end of the bend, the flat part only.
+  ///
+  /// In en, this message translates to:
+  /// **'End of bend'**
+  String get sheetMeasureTangent;
+
+  /// Heading over the holes in the selected piece.
+  ///
+  /// In en, this message translates to:
+  /// **'Holes'**
+  String get sheetHoles;
+
+  /// List entry: a hole in a sheet metal piece.
+  ///
+  /// In en, this message translates to:
+  /// **'Hole {number}'**
+  String sheetHole(int number);
+
+  /// Button: adds a round hole.
+  ///
+  /// In en, this message translates to:
+  /// **'Round hole'**
+  String get sheetRoundHole;
+
+  /// Button: adds a rectangular hole.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangular hole'**
+  String get sheetRectangularHole;
+
+  /// Tooltip of the button that removes the hole.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete hole'**
+  String get sheetDeleteHole;
+
+  /// Number field: width of a rectangular hole.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get sheetWidth;
 }
 
 class _AppLocalizationsDelegate
