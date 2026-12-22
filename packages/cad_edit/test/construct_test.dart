@@ -62,6 +62,70 @@ void main() {
     });
   });
 
+  group('donut', () {
+    test('is a ring as wide as the gap between the circles', () {
+      final d = donut(p0, const CadVec3(10, 5), 4, 10)!;
+      expect(d.closed, isTrue);
+      expect(d.constantWidth, 3);
+      expect([for (final v in d.vertices) v.x], [6.5, 13.5]);
+      expect([for (final v in d.vertices) v.y], [5, 5]);
+      expect([for (final v in d.vertices) v.bulge], [1, 1]);
+    });
+
+    test('without a hole is a disc', () {
+      final d = donut(p0, const CadVec3(0, 0), 0, 8)!;
+      expect(d.constantWidth, 4);
+      expect(d.vertices.first.x, -2);
+    });
+
+    test('needs room between the circles', () {
+      expect(donut(p0, const CadVec3(0, 0), 5, 5), isNull);
+      expect(donut(p0, const CadVec3(0, 0), -1, 5), isNull);
+    });
+  });
+
+  group('splineByControlPoints', () {
+    const pts = [
+      CadVec3(0, 0),
+      CadVec3(10, 20),
+      CadVec3(30, 20),
+      CadVec3(40, 0),
+      CadVec3(60, 10),
+    ];
+
+    test('starts and ends at the first and last point', () {
+      final s = splineByControlPoints(p0, pts)!;
+      expect(s.degree, 3);
+      expect(s.knots, [0, 0, 0, 0, 1, 2, 2, 2, 2]);
+      final drawn = splinePoints(s);
+      expect(drawn.first.x, near(0));
+      expect(drawn.last.x, near(60));
+      expect(drawn.last.y, near(10));
+    });
+
+    test('has a lower degree with few points', () {
+      expect(splineByControlPoints(p0, pts.sublist(0, 1)), isNull);
+      expect(splineByControlPoints(p0, pts.sublist(0, 2))!.degree, 1);
+      expect(splineByControlPoints(p0, pts.sublist(0, 3))!.degree, 2);
+    });
+
+    test('closed, runs smoothly round', () {
+      expect(
+        splineByControlPoints(p0, pts.sublist(0, 2), closed: true),
+        isNull,
+      );
+      final s = splineByControlPoints(p0, pts, closed: true)!;
+      expect(s.closed, isTrue);
+      final drawn = splinePoints(s);
+      final a = drawn.first, b = drawn.last;
+      expect(a.x, near(b.x));
+      expect(a.y, near(b.y));
+      // One sixth, two thirds, one sixth of the first three points.
+      expect(a.x, near(70 / 6));
+      expect(a.y, near(100 / 6));
+    });
+  });
+
   test('escaped MTEXT reads as typed', () {
     const typed = 'C:\\Projects\\{A}\nsecond';
     expect(escapeMText(typed), r'C:\\Projects\\\{A\}\Psecond');

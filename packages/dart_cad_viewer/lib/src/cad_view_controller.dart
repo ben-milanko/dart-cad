@@ -1476,6 +1476,12 @@ class CadViewController extends ChangeNotifier {
   /// Width PLINE starts with: the last one set.
   double polylineWidth = 0;
 
+  /// Inner and outer diameter of the last DONUT.
+  (double, double) donutDiameters = (0.5, 1);
+
+  /// SPLINE takes control points, not points the curve passes through.
+  bool splineByControls = false;
+
   /// Number of sides the last POLYGON had.
   int polygonSides = 4;
 
