@@ -150,7 +150,7 @@ List<(double, double)> drawnPoints(CadEntity e) {
         rings.forEach(take);
       case CadTextRun(:final x, :final y):
         out.add((x, y));
-      case CadClipGroup():
+      case CadRaster() || CadClipGroup():
         break;
     }
   }
@@ -403,6 +403,8 @@ void main() {
       arrow: false,
       splined: true,
       style: 'S',
+      arrowSize: 2,
+      arrowBlock: 'Dot',
     );
     final m = CadTransforms.rotate(0, 0, math.pi / 2);
     final l = transformEntity(leader, m) as CadLeader;
@@ -431,6 +433,12 @@ void main() {
       clipped: true,
       fade: 10,
     );
+    final l4 = transformEntity(leader, CadTransforms.scale(0, 0, 3));
+    expect((l4 as CadLeader).arrowSize, closeTo(6, 1e-12));
+    for (final x in [l, l2, l3]) {
+      expect(x.arrowSize, closeTo(2, 1e-12));
+      expect(x.arrowBlock, 'Dot');
+    }
     final i = transformEntity(image, CadTransforms.scale(0, 0, 2)) as CadImage;
     expect(
       (i.position, i.u, i.v),

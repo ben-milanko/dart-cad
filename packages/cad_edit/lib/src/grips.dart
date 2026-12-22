@@ -251,6 +251,8 @@ CadEntity moveGrip(CadEntity e, CadGrip g, double x, double y) {
         style: e.style,
         normal: e.normal,
         horizontal: e.horizontal,
+        arrowSize: e.arrowSize,
+        arrowBlock: e.arrowBlock,
       );
     default:
       return transformEntity(e, CadMatrix.translation(x - g.x, y - g.y));

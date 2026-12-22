@@ -557,7 +557,7 @@ void main() {
           ),
           const CadInsert(_p, block: 'XR', position: CadVec3.zero),
         ],
-        blocks: {'XR': CadBlock('XR', isXref: true, entities: square.entities)},
+        blocks: {'XR': CadBlock('XR', isXref: true)},
       );
       final t = prims.single as CadTextRun;
       expect(t, _closeXY(1, 2));
@@ -566,7 +566,7 @@ void main() {
       expect(t.color, foregroundColor);
     });
 
-    test('hidden attributes, leaders and images draw nothing', () {
+    test('hidden attributes draw nothing', () {
       const hidden = CadEntityProps(visible: false);
       final prims = _model([
         const CadInsert(
@@ -584,16 +584,6 @@ void main() {
               hidden: true,
             ),
           ],
-        ),
-        const CadLeader(_p, vertices: [CadVec3.zero, CadVec3(1, 1)]),
-        const CadImage(
-          _p,
-          path: 'a.png',
-          position: CadVec3.zero,
-          u: CadVec3(1, 0),
-          v: CadVec3(0, 1),
-          pixelWidth: 2,
-          pixelHeight: 2,
         ),
       ]);
       expect(prims, isEmpty);

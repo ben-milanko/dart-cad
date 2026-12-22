@@ -12,15 +12,18 @@ it.
 
 > Status: viewer working. DWG R13 through R2018 (every release since
 > 1994), DGN V7 and DGN V8 are read. Model space and paper-space layouts
-> (with their viewports), DGN sheet models with their clipped reference
-> attachments (including other files, when supplied), hatches, dashed and
+> (with their viewports), xrefs, images, DGN sheet models with clipped
+> reference attachments (including other files, when supplied), hatches, dashed and
 > custom line styles, and lineweights render in the Flutter `CadView` and
 > the DartCAD app (`app/`). Not yet: pre-R13 DWG, most DGN dimension
 > kinds (wire-note arrows are drawn), multiline offset lines, point
 > symbols in custom line styles, per-view level masks on DGN references,
 > the strokes of SHX fonts (a similar platform font stands in),
-> leaders/tables/images. MTEXT formatting (fonts, colours,
-> sizes, stacked fractions, indents and tabs) is drawn; columns are not.
+> images in formats the platform can't decode, mostly TIFF (their outline
+> and file name are drawn), wipeouts, frames around multileader text.
+> Leaders, multileaders and tables are drawn. MTEXT formatting (fonts,
+> colours, sizes, stacked fractions, indents and tabs) is drawn; columns
+> are not.
 >
 > Editing: AutoCAD-style commands (draw, modify, trim/extend/fillet,
 > arrays), selection, grips, object snaps and undo, saved as AutoCAD 2000
@@ -40,8 +43,8 @@ it.
 | `cad_dgn` | DGN reader (V7 ISFF and V8 OLE) into `cad_model`. |
 | `cad_dxf` | DXF reader (ASCII R12 to 2018, binary) into `cad_model`, and an AutoCAD 2000 (`AC1015`) DXF writer from it. |
 | `cad_graphics` | Drawing to display list: block/cell expansion, ByLayer/ByBlock resolution, linetypes, curve tessellation, extents. Primitives remember the entity they came from. |
-| `cad_edit` | Editing: transforms for every entity type, grips, object snaps, picking and window/crossing selection, trim/extend/fillet/explode/array, and an undoable edit session. |
-| `cad_pdf` | Vector PDF export: a page per layout at its paper size and plot scale, with lineweights, colours and searchable text. |
+| `cad_edit` | Editing: transforms for every entity type, grips, object snaps, picking and window/crossing selection, trim/extend/fillet/explode/array, xref attachment, and an undoable edit session. |
+| `cad_pdf` | Vector PDF export: a page per layout at its paper size and plot scale, with lineweights, colours, JPEG and PNG images, and searchable text. |
 | `dart_cad_viewer` | Flutter widgets: `CadView` (pan/zoom, selection, grips, object snaps, command previews, measuring, keyboard control) and `CadLayerList` (filter, solo), driven by a `CadViewController` that runs the AutoCAD-style commands. The only package that imports Flutter. |
 
 The DartCAD app in `app/` puts these together for desktop, mobile and the
@@ -65,7 +68,7 @@ link checker and artwork generator in `tool/site/`.
 6. ~~DGN V8 (OLE container, model and element streams, sheets and
    reference attachments).~~
 7. ~~Layout viewports, hatches, linetypes~~; ~~TrueType fonts and MTEXT
-   formatting~~; xrefs, SHX text.
+   formatting; xrefs~~; SHX text.
 8. ~~Trax integration: open DWG/DGN files from the file tile~~ (branch
    `feat/cad-viewer`, waiting on how Trax gets the packages).
 

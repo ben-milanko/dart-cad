@@ -453,9 +453,12 @@ void readClassesR18(
     final dxf = tv();
     r.readBit();
     final itemClass = r.readBS();
-    r.readBL();
-    r.readBS();
-    r.readBS();
+    r.readBL(); // number of objects
+    r.readBL(); // DWG version
+    // The spec has these two as BS, but recent AutoCAD releases write
+    // maintenance versions above 255 as 32 bits, so they are BL. (Up to 255
+    // the two codes are the same.)
+    r.readBL(); // maintenance version
     r.readBL();
     r.readBL();
     out[number] = DwgClass(
