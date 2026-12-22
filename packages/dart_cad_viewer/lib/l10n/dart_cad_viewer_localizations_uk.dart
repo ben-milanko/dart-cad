@@ -1809,4 +1809,28 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER працює з відрізками та з двома сегментами однієї 2D-полілінії.';
+
+  @override
+  String get keywordArea => 'Площа';
+
+  @override
+  String get keywordDimensions => 'Розміри';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Ширина лінії <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Введіть площу прямокутника';
+
+  @override
+  String get promptRectWidth => 'Ширина прямокутника';
+
+  @override
+  String get promptRectHeight => 'Висота прямокутника';
+
+  @override
+  String get promptRectSide =>
+      'Клацніть з того боку від кута, де буде прямокутник';
 }

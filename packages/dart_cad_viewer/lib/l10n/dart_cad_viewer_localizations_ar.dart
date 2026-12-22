@@ -1784,4 +1784,27 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'يعمل CHAMFER على الخطوط وعلى مقطعين من خط متعدد واحد ثنائي الأبعاد.';
+
+  @override
+  String get keywordArea => 'المساحة';
+
+  @override
+  String get keywordDimensions => 'الأبعاد';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'حدد عرض الخط <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'أدخل مساحة المستطيل';
+
+  @override
+  String get promptRectWidth => 'حدد عرض المستطيل';
+
+  @override
+  String get promptRectHeight => 'حدد ارتفاع المستطيل';
+
+  @override
+  String get promptRectSide => 'انقر على جهة الركن التي يقع فيها المستطيل';
 }

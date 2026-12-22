@@ -1809,4 +1809,28 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER работает с отрезками и с двумя сегментами одной 2D-полилинии.';
+
+  @override
+  String get keywordArea => 'Площадь';
+
+  @override
+  String get keywordDimensions => 'Размеры';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Ширина линии <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Введите площадь прямоугольника';
+
+  @override
+  String get promptRectWidth => 'Ширина прямоугольника';
+
+  @override
+  String get promptRectHeight => 'Высота прямоугольника';
+
+  @override
+  String get promptRectSide =>
+      'Щёлкните с той стороны от угла, где будет прямоугольник';
 }
