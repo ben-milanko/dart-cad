@@ -195,6 +195,28 @@ void main() {
     expect(c.session.dirty, isFalse);
   });
 
+  for (final (platform, extensions) in [
+    (TargetPlatform.windows, ['dwg', 'dxf', 'dgn']),
+    (TargetPlatform.linux, ['dwg', 'dxf', 'dgn', 'DWG', 'DXF', 'DGN']),
+  ]) {
+    testWidgets('the picker offers every format on ${platform.name}', (
+      t,
+    ) async {
+      debugDefaultTargetPlatformOverride = platform;
+      Object? groups;
+      mock(_fileSelector, (call) {
+        groups = (call.arguments as Map)['acceptedTypeGroups'];
+        return null;
+      });
+      setWindow(t, const Size(1400, 900));
+      await t.pumpWidget(DartCadApp(recents: RecentFiles.memory()));
+      await t.tap(find.text('Open drawing'));
+      await settle(t);
+      expect(((groups! as List).single as Map)['extensions'], extensions);
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
+
   testWidgets('open from the picker', (t) async {
     final path = write('picked.dxf', encodeDxf(_sample()));
     mock(_fileSelector, (_) => [path]);
