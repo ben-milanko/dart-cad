@@ -1518,4 +1518,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get workshopSheet => 'शीट';
+
+  @override
+  String get sketchHintTrim =>
+      'रेखा, चाप या वृत्त के उस हिस्से पर क्लिक करें जिसे काटकर हटाना है।';
 }

@@ -1517,4 +1517,8 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get workshopSheet => 'Foglio';
+
+  @override
+  String get sketchHintTrim =>
+      'Fai clic sul tratto di linea, arco o cerchio da tagliare via.';
 }

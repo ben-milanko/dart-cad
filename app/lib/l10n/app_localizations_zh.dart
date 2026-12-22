@@ -1486,6 +1486,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workshopSheet => '图纸';
+
+  @override
+  String get sketchHintTrim => '单击直线、圆弧或圆上要剪掉的部分。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2966,4 +2969,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get workshopSheet => '圖紙';
+
+  @override
+  String get sketchHintTrim => '按一下直線、圓弧或圓上要剪掉的部分。';
 }

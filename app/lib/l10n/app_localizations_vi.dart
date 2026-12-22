@@ -1504,4 +1504,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get workshopSheet => 'Tờ';
+
+  @override
+  String get sketchHintTrim =>
+      'Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ.';
 }

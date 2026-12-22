@@ -1515,4 +1515,8 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get workshopSheet => 'Sayfa';
+
+  @override
+  String get sketchHintTrim =>
+      'Bir çizginin, yayın veya çemberin kesilip atılacak parçasına tıklayın.';
 }
