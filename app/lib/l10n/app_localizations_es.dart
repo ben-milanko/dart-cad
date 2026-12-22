@@ -1468,4 +1468,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pdfAreaView => 'Lo que muestra la ventana';
+
+  @override
+  String get workshopDrawing => 'Plano de taller';
+
+  @override
+  String get workshopDrawingMenu => 'Crear plano de taller…';
+
+  @override
+  String get workshopTitle => 'Título';
+
+  @override
+  String get workshopNumber => 'Número de plano';
+
+  @override
+  String get workshopRevision => 'Revisión';
+
+  @override
+  String get workshopMaterial => 'Material';
+
+  @override
+  String get workshopFinish => 'Acabado';
+
+  @override
+  String get workshopDrawnBy => 'Dibujado por';
+
+  @override
+  String get workshopDate => 'Fecha';
+
+  @override
+  String get workshopHidden => 'Líneas ocultas';
+
+  @override
+  String get workshopTangent => 'Líneas donde empiezan los pliegues';
+
+  @override
+  String get workshopSection => 'Vista en sección';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Sección $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isométrica';
+
+  @override
+  String get workshopBend => 'Pliegue';
+
+  @override
+  String get workshopSheet => 'Hoja';
 }

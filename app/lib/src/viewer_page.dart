@@ -44,6 +44,7 @@ import 'text_prompt.dart';
 import 'start_view.dart';
 import 'tool_palette.dart';
 import 'unload_guard.dart';
+import 'workshop_drawing.dart';
 
 /// Below this width the layer panel becomes a drawer and the tools move to
 /// a bottom bar.
@@ -480,6 +481,7 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   Future<void> _showSheetMetal(CadViewController c) async {
+    (WorkshopPart, WorkshopOptions)? sheet;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SheetMetalPage(
@@ -487,6 +489,7 @@ class _ViewerPageState extends State<ViewerPage> {
           name: baseNameWithoutExtension(_name ?? _l.untitled),
           onOpen: (m) => _part = m,
           onPlace: (flat) => _placeFlat(c, flat),
+          onDraw: (part, options) => sheet = (part, options),
         ),
       ),
     );
@@ -494,6 +497,10 @@ class _ViewerPageState extends State<ViewerPage> {
     if (_part case final m? when keepsParts(c.drawing)) {
       keepPart(c, m.source, label: _l.sheetMetal, recognized: _recognized);
       m.markSaved(m.part);
+    }
+    // After the part is kept, which goes where the drawing was left.
+    if (sheet case (final part, final options)?) {
+      addWorkshopDrawing(context, c, part, options);
     }
     setState(() {}); // the unsaved state may have changed
     _focusCanvas();
@@ -563,6 +570,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   Future<void> _showSolids(CadViewController c, SolidSketch? sketch) async {
     c.clearSelection();
+    (WorkshopPart, WorkshopOptions)? sheet;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SolidsPage(
@@ -570,6 +578,7 @@ class _ViewerPageState extends State<ViewerPage> {
           name: baseNameWithoutExtension(_name ?? _l.untitled),
           sketch: sketch,
           onOpen: (m) => _solids = m,
+          onDraw: (part, options) => sheet = (part, options),
         ),
       ),
     );
@@ -579,6 +588,10 @@ class _ViewerPageState extends State<ViewerPage> {
         keepPart(c, m.source, label: _l.solids);
         m.markSaved(m.solids);
       }
+    }
+    // After the part is kept, which goes where the drawing was left.
+    if (sheet case (final part, final options)?) {
+      addWorkshopDrawing(context, c, part, options);
     }
     setState(() {}); // the unsaved state may have changed
     _focusCanvas();

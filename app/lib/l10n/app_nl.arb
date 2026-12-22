@@ -408,5 +408,21 @@
   "pdfCutOff": "Op deze schaal is de tekening groter dan het papier, dus de randen vallen weg.",
   "pdfArea": "Deel van het model",
   "pdfAreaAll": "Alles",
-  "pdfAreaView": "Wat het venster toont"
+  "pdfAreaView": "Wat het venster toont",
+  "workshopDrawing": "Werkplaatstekening",
+  "workshopDrawingMenu": "Werkplaatstekening maken…",
+  "workshopTitle": "Titel",
+  "workshopNumber": "Tekeningnummer",
+  "workshopRevision": "Revisie",
+  "workshopMaterial": "Materiaal",
+  "workshopFinish": "Afwerking",
+  "workshopDrawnBy": "Getekend door",
+  "workshopDate": "Datum",
+  "workshopHidden": "Verborgen lijnen",
+  "workshopTangent": "Lijnen waar zettingen beginnen",
+  "workshopSection": "Doorsnedeaanzicht",
+  "workshopSectionName": "Doorsnede {letters}",
+  "workshopIsometric": "Isometrisch",
+  "workshopBend": "Zetting",
+  "workshopSheet": "Blad"
 }

@@ -408,5 +408,21 @@
   "pdfCutOff": "В этом масштабе чертёж больше листа, поэтому края обрезаны.",
   "pdfArea": "Часть модели",
   "pdfAreaAll": "Всё",
-  "pdfAreaView": "Видимое в окне"
+  "pdfAreaView": "Видимое в окне",
+  "workshopDrawing": "Рабочий чертёж",
+  "workshopDrawingMenu": "Создать рабочий чертёж…",
+  "workshopTitle": "Наименование",
+  "workshopNumber": "Номер чертежа",
+  "workshopRevision": "Редакция",
+  "workshopMaterial": "Материал",
+  "workshopFinish": "Покрытие",
+  "workshopDrawnBy": "Чертил",
+  "workshopDate": "Дата",
+  "workshopHidden": "Невидимые линии",
+  "workshopTangent": "Линии начала сгибов",
+  "workshopSection": "Вид в разрезе",
+  "workshopSectionName": "Разрез {letters}",
+  "workshopIsometric": "Изометрия",
+  "workshopBend": "Сгиб",
+  "workshopSheet": "Лист"
 }
