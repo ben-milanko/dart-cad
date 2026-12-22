@@ -597,6 +597,152 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cut => 'Kes';
 
   @override
+  String get sheetMetal => 'Sac metal';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Önce kapalı bir kontur seçin. İçindeki kapalı şekiller delik olur.';
+
+  @override
+  String get sheetPart => 'Parça';
+
+  @override
+  String get sheetThickness => 'Kalınlık';
+
+  @override
+  String get sheetBendRadius => 'Büküm yarıçapı';
+
+  @override
+  String get sheetKFactor => 'K faktörü';
+
+  @override
+  String get sheetFlanges => 'Flanşlar';
+
+  @override
+  String get sheetPickEdge =>
+      'Flanş eklemek için parçanın bir kenarına tıklayın.';
+
+  @override
+  String get sheetAddFlange => 'Flanş ekle';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Flanş $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Flanşı sil';
+
+  @override
+  String get sheetDirection => 'Yön';
+
+  @override
+  String get sheetUp => 'Yukarı';
+
+  @override
+  String get sheetDown => 'Aşağı';
+
+  @override
+  String get sheetBendOutside => 'Büküm dışta';
+
+  @override
+  String get sheetMaterialOutside => 'Malzeme dışta';
+
+  @override
+  String get sheetMaterialInside => 'Malzeme içte';
+
+  @override
+  String get sheetStartInset => 'Başlangıç boşluğu';
+
+  @override
+  String get sheetEndInset => 'Bitiş boşluğu';
+
+  @override
+  String get sheetRelief => 'Büküm boşaltması';
+
+  @override
+  String get sheetReliefNone => 'Yok';
+
+  @override
+  String get sheetReliefRectangular => 'Dikdörtgen';
+
+  @override
+  String get sheetReliefRound => 'Yuvarlatılmış';
+
+  @override
+  String get sheetUnbend => 'Bükümü aç';
+
+  @override
+  String get sheetFlat => 'Düz';
+
+  @override
+  String get sheetFolded => 'Bükülmüş';
+
+  @override
+  String get sheetFlatPattern => 'Açınım';
+
+  @override
+  String get sheetFlatSize => 'Boyut';
+
+  @override
+  String get sheetBendTable => 'Büküm tablosu';
+
+  @override
+  String get sheetAllowance => 'Büküm payı';
+
+  @override
+  String get sheetDeduction => 'Büküm düşümü';
+
+  @override
+  String get sheetProblemOverlap => 'Flanşlar açınımda üst üste biniyor.';
+
+  @override
+  String get sheetProblemHoleOutside => 'Bir delik kenarı aşıyor.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Bir delik büküme bozulacak kadar yakın.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'Bu üretilemez: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Üst';
+
+  @override
+  String get sheetViewFront => 'Ön';
+
+  @override
+  String get sheetViewRight => 'Sağ';
+
+  @override
+  String get sheetOpenPart => 'Parça aç…';
+
+  @override
+  String get sheetSavePart => 'Parçayı kaydet…';
+
+  @override
+  String get sheetPlaceFlat => 'Açınımı çizime yerleştir';
+
+  @override
+  String get sheetExportFlat => 'Açınımı dışa aktar (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Bükülmüş parçayı dışa aktar (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Sac metal parçalar';
+
+  @override
   String get exportPdf => 'PDF olarak dışa aktar…';
 
   @override
