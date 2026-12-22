@@ -54,6 +54,10 @@ List<CadEntity>? transformAffine(CadEntity e, CadMatrix m) {
     // stretch: those take the average scale, which is how they are drawn.
     case CadLeader() ||
         CadImage() ||
+        CadRay() ||
+        CadWipeout() ||
+        CadMLine() ||
+        CadTolerance() ||
         CadLine() ||
         CadPoint() ||
         CadPolyline() ||

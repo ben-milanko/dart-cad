@@ -945,8 +945,18 @@ class CadViewController extends ChangeNotifier {
       return false;
     }
     final old = _displayList;
-    final fresh = CadDisplayListBuilder(drawing)
-        .buildEntities(change.added, unitsPerMm: old.unitsPerMm);
+    // A mask decides whether the fills after it can go behind everything.
+    final changed = [...change.added, ...change.removed];
+    if (changed.any((e) => e is CadWipeout) ||
+        changed.any((e) => e is CadHatch || e is CadImage || e is CadInsert) &&
+            old.primitives.any((p) => p.color == backgroundColor)) {
+      return false;
+    }
+    final fresh = CadDisplayListBuilder(drawing).buildEntities(
+      change.added,
+      unitsPerMm: old.unitsPerMm,
+      around: old.bounds,
+    );
     final groups = Map<CadEntity, List<CadPrimitive>>.identity();
     for (final p in [...old.primitives, ...fresh.primitives]) {
       final s = p.source;

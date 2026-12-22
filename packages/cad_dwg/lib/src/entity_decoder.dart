@@ -5,6 +5,7 @@ import 'package:cad_model/cad_model.dart';
 import 'bit_reader.dart';
 import 'dwg_reader.dart';
 import 'leaders.dart';
+import 'multilines.dart';
 import 'objects.dart';
 
 /// A decoded entity waiting for its children (vertices, attributes) before
@@ -166,6 +167,15 @@ class DwgEntityDecoder {
         return rec((_) => leader.toEntities());
       case DwgType.image:
         return single(readImage(b, o, p));
+      case DwgType.wipeout:
+        return single(readWipeout(b, o, p));
+      case DwgType.ray:
+      case DwgType.xline:
+        return single(readRay(o, p));
+      case DwgType.mline:
+        return single(readMLine(b, o, p));
+      case DwgType.tolerance:
+        return single(readTolerance(b, o, p));
       case DwgType.vertex2d:
         final flags = o.data.readRC();
         final pt = o.data.read3BD();
@@ -640,46 +650,15 @@ class DwgEntityDecoder {
     );
   }
 
-  /// An edge-defined hatch boundary, tessellated to a point loop.
+  /// An edge-defined hatch boundary, as one loop.
   List<CadPolylineVertex> _hatchEdges(DwgObject o) {
     final r = o.data;
-    final out = <CadPolylineVertex>[];
-    void add(double x, double y) {
-      if (out.isNotEmpty) {
-        final l = out.last;
-        if ((l.x - x).abs() < 1e-12 && (l.y - y).abs() < 1e-12) return;
-      }
-      out.add(CadPolylineVertex(x, y));
-    }
-
-    void arc(
-      double cx,
-      double cy,
-      double rx,
-      double ry,
-      double rot,
-      double a0,
-      double a1,
-      bool ccw,
-    ) {
-      // Clockwise edges store mirrored angles.
-      if (!ccw) {
-        a0 = -a0;
-        a1 = -a1;
-      }
-      var sweep = ccw ? a1 - a0 : a0 - a1;
-      if (!sweep.isFinite) throw DwgFormatException('hatch arc angle');
-      // Not a loop: a damaged angle can be too large for one to end.
-      if (sweep <= 0) sweep %= 2 * math.pi;
-      if (sweep == 0) sweep = 2 * math.pi;
-      if (sweep > 2 * math.pi) sweep = 2 * math.pi;
-      final n = (sweep / (2 * math.pi) * 72).ceil().clamp(2, 720);
-      final c = math.cos(rot), s = math.sin(rot);
-      for (var i = 0; i <= n; i++) {
-        final t = a0 + (ccw ? 1 : -1) * sweep * i / n;
-        final ex = rx * math.cos(t), ey = ry * math.sin(t);
-        add(cx + ex * c - ey * s, cy + ex * s + ey * c);
-      }
+    final out = CadHatchPath();
+    final add = out.add;
+    void arc(CadVec3 c, double rx, double ry, double turn) {
+      final a0 = r.readBD(), a1 = r.readBD();
+      if (!(a1 - a0).isFinite) throw DwgFormatException('hatch arc angle');
+      out.addArc(c.x, c.y, rx, ry, turn, a0, a1, ccw: r.readBit());
     }
 
     final n = r.readBL();
@@ -692,23 +671,16 @@ class DwgEntityDecoder {
         case 2:
           final c = r.read2RD();
           final radius = r.readBD();
-          final a0 = r.readBD(), a1 = r.readBD();
-          arc(c.x, c.y, radius, radius, 0, a0, a1, r.readBit());
+          arc(c, radius, radius, 0);
         case 3:
           final c = r.read2RD();
           final major = r.read2RD();
           final ratio = r.readBD();
-          final a0 = r.readBD(), a1 = r.readBD();
-          final len = math.sqrt(major.x * major.x + major.y * major.y);
           arc(
-            c.x,
-            c.y,
-            len,
-            len * ratio,
+            c,
+            major.length,
+            major.length * ratio,
             math.atan2(major.y, major.x),
-            a0,
-            a1,
-            r.readBit(),
           );
         case 4:
           final degree = r.readBL();
@@ -739,7 +711,7 @@ class DwgEntityDecoder {
           throw DwgFormatException('unknown hatch edge type');
       }
     }
-    return out;
+    return out.vertices;
   }
 
   /// Samples a spline edge (de Boor); falls back to its control polygon.

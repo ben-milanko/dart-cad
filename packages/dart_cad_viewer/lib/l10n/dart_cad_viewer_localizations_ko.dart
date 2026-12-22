@@ -261,6 +261,21 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get entityImage => '이미지';
 
   @override
+  String get entityWipeout => '객체 가리기';
+
+  @override
+  String get entityMultiline => '여러 줄';
+
+  @override
+  String get entityConstructionLine => '구성선';
+
+  @override
+  String get entityRay => '광선';
+
+  @override
+  String get entityTolerance => '공차';
+
+  @override
   String get commandLine => '선';
 
   @override

@@ -235,6 +235,16 @@ const degToRad = math.pi / 180;
         add(e.center);
       case CadLeader():
         e.vertices.forEach(add);
+      case CadRay():
+        break; // Endless.
+      case CadWipeout():
+        e.boundary.forEach(add);
+      case CadMLine():
+        for (final v in e.vertices) {
+          add(v.point);
+        }
+      case CadTolerance():
+        add(e.position);
       case CadImage():
         final w = e.u * e.pixelWidth, h = e.v * e.pixelHeight;
         add(e.position);

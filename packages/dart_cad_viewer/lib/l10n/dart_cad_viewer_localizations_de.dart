@@ -263,6 +263,21 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get entityImage => 'Bild';
 
   @override
+  String get entityWipeout => 'Abdeckung';
+
+  @override
+  String get entityMultiline => 'Multilinie';
+
+  @override
+  String get entityConstructionLine => 'Konstruktionslinie';
+
+  @override
+  String get entityRay => 'Strahl';
+
+  @override
+  String get entityTolerance => 'Toleranz';
+
+  @override
   String get commandLine => 'Linie';
 
   @override

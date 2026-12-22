@@ -309,6 +309,24 @@ class CadOsnap {
         }
       case CadImage(:final position):
         add(position, CadOsnapMode.insertion);
+      case CadRay(:final start):
+        add(start, end);
+      case CadWipeout(:final boundary):
+        if (e.frame) {
+          for (final c in boundary) {
+            add(c, end);
+          }
+        }
+      case CadMLine():
+        for (final part in e.toEntities()) {
+          if (part is CadLine) {
+            add(part.start, end);
+            add(part.end, end);
+            add((part.start + part.end) * 0.5, mid);
+          }
+        }
+      case CadTolerance(:final position):
+        add(position, CadOsnapMode.insertion);
       case CadViewport() || CadHatch():
         break;
     }

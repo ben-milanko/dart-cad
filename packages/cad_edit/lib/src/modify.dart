@@ -192,8 +192,9 @@ List<(double, double)> _circleCircle(CadArcCurve a, CadArcCurve b) {
 
 /// [e] broken into simpler entities: block references into their block's
 /// entities (placed, with layer 0 and ByBlock taking the reference's), and
-/// polylines into lines and arcs. Null when [e] doesn't explode, as with
-/// a referenced drawing (its contents belong to another file).
+/// polylines, multilines and tolerances into lines and arcs. Null when [e]
+/// doesn't explode, as with a referenced drawing (its contents belong to
+/// another file).
 ///
 /// An unevenly scaled reference turns its circles and arcs into ellipses.
 List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
@@ -209,6 +210,12 @@ List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
         open: {},
       );
       return content == null ? null : [...content, ...e.shownAttributes];
+    case CadMLine():
+      final parts = e.toEntities();
+      return parts.isEmpty ? null : parts;
+    case CadTolerance():
+      final parts = e.toEntities();
+      return parts.isEmpty ? null : parts;
     case CadPolyline(:final vertices, is3d: true) when vertices.length >= 2:
       final n = vertices.length;
       CadVec3 at(int i) {
