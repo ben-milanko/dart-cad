@@ -294,5 +294,13 @@
   "promptReferenceLength": "Опорна довжина <1>",
   "promptNewAngle": "Новий кут",
   "promptNewLength": "Нова довжина",
-  "notePolylineWidth": "Поточна ширина лінії: {width}"
+  "notePolylineWidth": "Поточна ширина лінії: {width}",
+  "keywordAll": "Усі",
+  "keywordLast": "Останній",
+  "keywordPrevious": "Попередній",
+  "keywordFence": "Лінія",
+  "keywordBase": "Базова точка",
+  "keywordExit": "Вихід",
+  "promptStretchPoint": "Точка розтягування",
+  "promptRemoveObjects": "Виберіть об’єкти для вилучення з набору"
 }

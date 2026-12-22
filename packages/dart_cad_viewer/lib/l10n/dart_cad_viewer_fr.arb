@@ -294,5 +294,13 @@
   "promptReferenceLength": "Spécifiez la longueur de référence <1>",
   "promptNewAngle": "Spécifiez le nouvel angle",
   "promptNewLength": "Spécifiez la nouvelle longueur",
-  "notePolylineWidth": "La largeur de ligne courante est {width}"
+  "notePolylineWidth": "La largeur de ligne courante est {width}",
+  "keywordAll": "Tout",
+  "keywordLast": "Dernier",
+  "keywordPrevious": "Précédent",
+  "keywordFence": "Trajet",
+  "keywordBase": "Base",
+  "keywordExit": "Quitter",
+  "promptStretchPoint": "Spécifiez le point d'étirement",
+  "promptRemoveObjects": "Choisissez les objets à retirer de la sélection"
 }
