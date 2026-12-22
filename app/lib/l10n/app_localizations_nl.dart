@@ -596,4 +596,150 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get cut => 'Knippen';
+
+  @override
+  String get sheetMetal => 'Plaatwerk';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Selecteer eerst een gesloten omtrek. Gesloten vormen daarbinnen worden gaten.';
+
+  @override
+  String get sheetPart => 'Onderdeel';
+
+  @override
+  String get sheetThickness => 'Dikte';
+
+  @override
+  String get sheetBendRadius => 'Buigradius';
+
+  @override
+  String get sheetKFactor => 'K-factor';
+
+  @override
+  String get sheetFlanges => 'Flenzen';
+
+  @override
+  String get sheetPickEdge =>
+      'Klik op een rand van het onderdeel om een flens toe te voegen.';
+
+  @override
+  String get sheetAddFlange => 'Flens toevoegen';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Flens $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Flens verwijderen';
+
+  @override
+  String get sheetDirection => 'Richting';
+
+  @override
+  String get sheetUp => 'Omhoog';
+
+  @override
+  String get sheetDown => 'Omlaag';
+
+  @override
+  String get sheetBendOutside => 'Buiging buiten';
+
+  @override
+  String get sheetMaterialOutside => 'Materiaal buiten';
+
+  @override
+  String get sheetMaterialInside => 'Materiaal binnen';
+
+  @override
+  String get sheetStartInset => 'Inspringing begin';
+
+  @override
+  String get sheetEndInset => 'Inspringing eind';
+
+  @override
+  String get sheetRelief => 'Buigontlasting';
+
+  @override
+  String get sheetReliefNone => 'Geen';
+
+  @override
+  String get sheetReliefRectangular => 'Rechthoekig';
+
+  @override
+  String get sheetReliefRound => 'Afgerond';
+
+  @override
+  String get sheetUnbend => 'Ontbuigen';
+
+  @override
+  String get sheetFlat => 'Vlak';
+
+  @override
+  String get sheetFolded => 'Gebogen';
+
+  @override
+  String get sheetFlatPattern => 'Uitslag';
+
+  @override
+  String get sheetFlatSize => 'Afmeting';
+
+  @override
+  String get sheetBendTable => 'Buigtabel';
+
+  @override
+  String get sheetAllowance => 'Buigtoeslag';
+
+  @override
+  String get sheetDeduction => 'Buigaftrek';
+
+  @override
+  String get sheetProblemOverlap => 'Flenzen overlappen in de uitslag.';
+
+  @override
+  String get sheetProblemHoleOutside => 'Een gat steekt over de rand.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Een gat ligt zo dicht bij een buiging dat het vervormt.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'Dit kan niet worden gemaakt: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Boven';
+
+  @override
+  String get sheetViewFront => 'Voor';
+
+  @override
+  String get sheetViewRight => 'Rechts';
+
+  @override
+  String get sheetOpenPart => 'Onderdeel openen…';
+
+  @override
+  String get sheetSavePart => 'Onderdeel opslaan…';
+
+  @override
+  String get sheetPlaceFlat => 'Uitslag in tekening plaatsen';
+
+  @override
+  String get sheetExportFlat => 'Uitslag exporteren (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Gebogen onderdeel exporteren (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Plaatwerkonderdelen';
 }

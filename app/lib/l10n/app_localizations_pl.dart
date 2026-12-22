@@ -602,4 +602,149 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get cut => 'Wytnij';
+
+  @override
+  String get sheetMetal => 'Arkusz blachy';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Najpierw wybierz zamknięty kontur. Zamknięte kształty w jego wnętrzu staną się otworami.';
+
+  @override
+  String get sheetPart => 'Część';
+
+  @override
+  String get sheetThickness => 'Grubość';
+
+  @override
+  String get sheetBendRadius => 'Promień gięcia';
+
+  @override
+  String get sheetKFactor => 'Współczynnik K';
+
+  @override
+  String get sheetFlanges => 'Zagięcia';
+
+  @override
+  String get sheetPickEdge => 'Kliknij krawędź części, aby dodać zagięcie.';
+
+  @override
+  String get sheetAddFlange => 'Dodaj zagięcie';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Zagięcie $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Usuń zagięcie';
+
+  @override
+  String get sheetDirection => 'Kierunek';
+
+  @override
+  String get sheetUp => 'W górę';
+
+  @override
+  String get sheetDown => 'W dół';
+
+  @override
+  String get sheetBendOutside => 'Gięcie na zewnątrz';
+
+  @override
+  String get sheetMaterialOutside => 'Materiał na zewnątrz';
+
+  @override
+  String get sheetMaterialInside => 'Materiał wewnątrz';
+
+  @override
+  String get sheetStartInset => 'Odsunięcie początku';
+
+  @override
+  String get sheetEndInset => 'Odsunięcie końca';
+
+  @override
+  String get sheetRelief => 'Podcięcie gięcia';
+
+  @override
+  String get sheetReliefNone => 'Brak';
+
+  @override
+  String get sheetReliefRectangular => 'Prostokątne';
+
+  @override
+  String get sheetReliefRound => 'Zaokrąglone';
+
+  @override
+  String get sheetUnbend => 'Rozegnij';
+
+  @override
+  String get sheetFlat => 'Płaski';
+
+  @override
+  String get sheetFolded => 'Zagięty';
+
+  @override
+  String get sheetFlatPattern => 'Rozwinięcie';
+
+  @override
+  String get sheetFlatSize => 'Rozmiar';
+
+  @override
+  String get sheetBendTable => 'Tabela gięć';
+
+  @override
+  String get sheetAllowance => 'Naddatek';
+
+  @override
+  String get sheetDeduction => 'Odliczenie';
+
+  @override
+  String get sheetProblemOverlap => 'Zagięcia nakładają się w rozwinięciu.';
+
+  @override
+  String get sheetProblemHoleOutside => 'Otwór wychodzi poza krawędź.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Otwór jest tak blisko gięcia, że się odkształci.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'Nie można tego wykonać: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Góra';
+
+  @override
+  String get sheetViewFront => 'Przód';
+
+  @override
+  String get sheetViewRight => 'Prawo';
+
+  @override
+  String get sheetOpenPart => 'Otwórz część…';
+
+  @override
+  String get sheetSavePart => 'Zapisz część…';
+
+  @override
+  String get sheetPlaceFlat => 'Wstaw rozwinięcie do rysunku';
+
+  @override
+  String get sheetExportFlat => 'Eksportuj rozwinięcie (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Eksportuj zagiętą część (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Części z blachy';
 }

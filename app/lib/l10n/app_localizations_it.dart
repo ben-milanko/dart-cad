@@ -594,4 +594,151 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get cut => 'Taglia';
+
+  @override
+  String get sheetMetal => 'Lamiera';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Selezionare prima un contorno chiuso. Le forme chiuse al suo interno diventano fori.';
+
+  @override
+  String get sheetPart => 'Parte';
+
+  @override
+  String get sheetThickness => 'Spessore';
+
+  @override
+  String get sheetBendRadius => 'Raggio di piega';
+
+  @override
+  String get sheetKFactor => 'Fattore K';
+
+  @override
+  String get sheetFlanges => 'Flange';
+
+  @override
+  String get sheetPickEdge =>
+      'Fare clic su un bordo della parte per aggiungere una flangia.';
+
+  @override
+  String get sheetAddFlange => 'Aggiungi flangia';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Flangia $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Elimina flangia';
+
+  @override
+  String get sheetDirection => 'Direzione';
+
+  @override
+  String get sheetUp => 'Su';
+
+  @override
+  String get sheetDown => 'Giù';
+
+  @override
+  String get sheetBendOutside => 'Piega esterna';
+
+  @override
+  String get sheetMaterialOutside => 'Materiale esterno';
+
+  @override
+  String get sheetMaterialInside => 'Materiale interno';
+
+  @override
+  String get sheetStartInset => 'Rientro iniziale';
+
+  @override
+  String get sheetEndInset => 'Rientro finale';
+
+  @override
+  String get sheetRelief => 'Scarico di piega';
+
+  @override
+  String get sheetReliefNone => 'Nessuno';
+
+  @override
+  String get sheetReliefRectangular => 'Rettangolare';
+
+  @override
+  String get sheetReliefRound => 'Arrotondato';
+
+  @override
+  String get sheetUnbend => 'Dispiega';
+
+  @override
+  String get sheetFlat => 'Piatto';
+
+  @override
+  String get sheetFolded => 'Piegato';
+
+  @override
+  String get sheetFlatPattern => 'Sviluppo';
+
+  @override
+  String get sheetFlatSize => 'Dimensioni';
+
+  @override
+  String get sheetBendTable => 'Tabella pieghe';
+
+  @override
+  String get sheetAllowance => 'Aggiunta';
+
+  @override
+  String get sheetDeduction => 'Deduzione';
+
+  @override
+  String get sheetProblemOverlap =>
+      'Le flange si sovrappongono nello sviluppo.';
+
+  @override
+  String get sheetProblemHoleOutside => 'Un foro supera il bordo.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Un foro è così vicino a una piega che si deformerà.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'Impossibile da realizzare: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Alto';
+
+  @override
+  String get sheetViewFront => 'Fronte';
+
+  @override
+  String get sheetViewRight => 'Destra';
+
+  @override
+  String get sheetOpenPart => 'Apri parte…';
+
+  @override
+  String get sheetSavePart => 'Salva parte…';
+
+  @override
+  String get sheetPlaceFlat => 'Inserisci sviluppo nel disegno';
+
+  @override
+  String get sheetExportFlat => 'Esporta sviluppo (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Esporta parte piegata (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Parti in lamiera';
 }

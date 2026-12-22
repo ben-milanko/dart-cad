@@ -594,4 +594,151 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cut => 'Cortar';
+
+  @override
+  String get sheetMetal => 'Chapa metálica';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Seleccione primero un contorno cerrado. Las formas cerradas en su interior serán agujeros.';
+
+  @override
+  String get sheetPart => 'Pieza';
+
+  @override
+  String get sheetThickness => 'Espesor';
+
+  @override
+  String get sheetBendRadius => 'Radio de plegado';
+
+  @override
+  String get sheetKFactor => 'Factor K';
+
+  @override
+  String get sheetFlanges => 'Pestañas';
+
+  @override
+  String get sheetPickEdge =>
+      'Haga clic en una arista de la pieza para añadir una pestaña.';
+
+  @override
+  String get sheetAddFlange => 'Añadir pestaña';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Pestaña $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Eliminar pestaña';
+
+  @override
+  String get sheetDirection => 'Dirección';
+
+  @override
+  String get sheetUp => 'Arriba';
+
+  @override
+  String get sheetDown => 'Abajo';
+
+  @override
+  String get sheetBendOutside => 'Pliegue exterior';
+
+  @override
+  String get sheetMaterialOutside => 'Material exterior';
+
+  @override
+  String get sheetMaterialInside => 'Material interior';
+
+  @override
+  String get sheetStartInset => 'Margen inicial';
+
+  @override
+  String get sheetEndInset => 'Margen final';
+
+  @override
+  String get sheetRelief => 'Desahogo de pliegue';
+
+  @override
+  String get sheetReliefNone => 'Ninguno';
+
+  @override
+  String get sheetReliefRectangular => 'Rectangular';
+
+  @override
+  String get sheetReliefRound => 'Redondeado';
+
+  @override
+  String get sheetUnbend => 'Desplegar';
+
+  @override
+  String get sheetFlat => 'Plano';
+
+  @override
+  String get sheetFolded => 'Plegado';
+
+  @override
+  String get sheetFlatPattern => 'Desarrollo';
+
+  @override
+  String get sheetFlatSize => 'Tamaño';
+
+  @override
+  String get sheetBendTable => 'Tabla de pliegues';
+
+  @override
+  String get sheetAllowance => 'Tolerancia';
+
+  @override
+  String get sheetDeduction => 'Deducción';
+
+  @override
+  String get sheetProblemOverlap =>
+      'Las pestañas se superponen en el desarrollo.';
+
+  @override
+  String get sheetProblemHoleOutside => 'Un agujero sobrepasa el borde.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Un agujero está tan cerca de un pliegue que se deformará.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'No se puede fabricar: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Superior';
+
+  @override
+  String get sheetViewFront => 'Frontal';
+
+  @override
+  String get sheetViewRight => 'Derecha';
+
+  @override
+  String get sheetOpenPart => 'Abrir pieza…';
+
+  @override
+  String get sheetSavePart => 'Guardar pieza…';
+
+  @override
+  String get sheetPlaceFlat => 'Insertar desarrollo en el dibujo';
+
+  @override
+  String get sheetExportFlat => 'Exportar desarrollo (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Exportar pieza plegada (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Piezas de chapa';
 }
