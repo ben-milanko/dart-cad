@@ -1462,4 +1462,18 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'त्रिज्या और व्यास के डाइमेंशन जारी नहीं रखे जा सकते।';
+
+  @override
+  String get osnapTangent => 'स्पर्शरेखा';
+
+  @override
+  String get osnapNone => 'कोई नहीं';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'यहाँ नहीं मिला: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z मान को अनदेखा किया गया';
 }

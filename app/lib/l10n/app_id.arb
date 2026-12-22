@@ -90,7 +90,7 @@
   "statusOrtho": "ORTHO",
   "statusGridTooltip": "Tampilan grid (F7)",
   "statusSnapTooltip": "Snap ke grid (F9)",
-  "statusPolarTooltip": "Pelacakan polar, 45° (F10)",
+  "statusPolarTooltip": "Pelacakan polar, {angle} (F10)",
   "statusOsnapTooltip": "Snap objek (F3)",
   "statusOrthoTooltip": "Mode ortho (F8)",
   "typeACommand": "Ketik perintah",
@@ -280,5 +280,8 @@
   "solidSave": "Simpan benda padat…",
   "solidExportStep": "Ekspor STEP…",
   "solidExportStl": "Ekspor STL…",
-  "solidNeedsOutline": "Pilih garis tepi tertutup terlebih dahulu."
+  "solidNeedsOutline": "Pilih garis tepi tertutup terlebih dahulu.",
+  "statusTrack": "LACAK",
+  "statusTrackTooltip": "Pelacakan snap objek (F11)",
+  "statusMenuTooltip": "{mode}. Klik kanan untuk pengaturan"
 }

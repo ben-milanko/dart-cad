@@ -1415,4 +1415,18 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => '半径寸法と直径寸法は続けられません。';
+
+  @override
+  String get osnapTangent => '接線';
+
+  @override
+  String get osnapNone => 'なし';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'ここには見つかりません: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z 値は無視されました';
 }

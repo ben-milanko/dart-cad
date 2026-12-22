@@ -90,7 +90,7 @@
   "statusOrtho": "正交",
   "statusGridTooltip": "显示栅格（F7）",
   "statusSnapTooltip": "捕捉到栅格（F9）",
-  "statusPolarTooltip": "极轴追踪，45°（F10）",
+  "statusPolarTooltip": "极轴追踪，{angle}（F10）",
   "statusOsnapTooltip": "对象捕捉（F3）",
   "statusOrthoTooltip": "正交模式（F8）",
   "typeACommand": "输入命令",
@@ -280,5 +280,8 @@
   "solidSave": "保存实体…",
   "solidExportStep": "导出 STEP…",
   "solidExportStl": "导出 STL…",
-  "solidNeedsOutline": "请先选择一个闭合轮廓。"
+  "solidNeedsOutline": "请先选择一个闭合轮廓。",
+  "statusTrack": "对象追踪",
+  "statusTrackTooltip": "对象捕捉追踪（F11）",
+  "statusMenuTooltip": "{mode}。右键单击可进行设置"
 }

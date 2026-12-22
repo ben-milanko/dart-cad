@@ -389,7 +389,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusSnapTooltip => 'الالتقاط بالشبكة (F9)';
 
   @override
-  String get statusPolarTooltip => 'التتبع القطبي، 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'التتبع القطبي، $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'الالتقاط بالكائن (F3)';
@@ -1026,4 +1028,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'حدد أولاً محيطًا مغلقًا.';
+
+  @override
+  String get statusTrack => 'تتبع';
+
+  @override
+  String get statusTrackTooltip => 'تتبع الالتقاط بالكائن (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. انقر بالزر الأيمن للإعدادات';
+  }
 }

@@ -431,5 +431,9 @@
   "noteDimLine": "Choisissez une ligne.",
   "noteDimParallel": "Ces lignes sont parallèles : il n'y a pas d'angle entre elles.",
   "noteDimNone": "Il n'y a pas encore de cote à poursuivre.",
-  "noteDimContinue": "Les cotes de rayon et de diamètre ne peuvent pas être poursuivies."
+  "noteDimContinue": "Les cotes de rayon et de diamètre ne peuvent pas être poursuivies.",
+  "osnapTangent": "Tangente",
+  "osnapNone": "Aucun",
+  "noteNoSnap": "Introuvable ici : {snap}",
+  "noteHeightIgnored": "La valeur Z a été ignorée"
 }

@@ -431,5 +431,9 @@
   "noteDimLine": "Kies een lijn.",
   "noteDimParallel": "Die lijnen zijn evenwijdig, dus er is geen hoek tussen.",
   "noteDimNone": "Er is nog geen maatvoering om mee door te gaan.",
-  "noteDimContinue": "Straal- en diametermaten kunnen niet worden voortgezet."
+  "noteDimContinue": "Straal- en diametermaten kunnen niet worden voortgezet.",
+  "osnapTangent": "Raaklijn",
+  "osnapNone": "Geen",
+  "noteNoSnap": "Hier niet gevonden: {snap}",
+  "noteHeightIgnored": "De Z-waarde is genegeerd"
 }

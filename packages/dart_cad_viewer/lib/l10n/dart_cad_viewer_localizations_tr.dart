@@ -1454,4 +1454,18 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => 'Yarıçap ve çap ölçülerinden devam edilemez.';
+
+  @override
+  String get osnapTangent => 'Teğet';
+
+  @override
+  String get osnapNone => 'Yok';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Burada bulunamadı: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z değeri yok sayıldı';
 }

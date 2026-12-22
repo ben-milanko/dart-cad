@@ -431,5 +431,9 @@
   "noteDimLine": "اختر خطًا.",
   "noteDimParallel": "هذان الخطان متوازيان، فلا توجد زاوية بينهما.",
   "noteDimNone": "لا يوجد بُعد للمتابعة منه بعد.",
-  "noteDimContinue": "لا يمكن المتابعة من أبعاد نصف القطر والقطر."
+  "noteDimContinue": "لا يمكن المتابعة من أبعاد نصف القطر والقطر.",
+  "osnapTangent": "مماس",
+  "osnapNone": "بلا",
+  "noteNoSnap": "غير موجود هنا: {snap}",
+  "noteHeightIgnored": "تم تجاهل قيمة Z"
 }

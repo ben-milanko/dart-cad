@@ -1458,4 +1458,18 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Không thể nối tiếp kích thước bán kính và đường kính.';
+
+  @override
+  String get osnapTangent => 'Tiếp tuyến';
+
+  @override
+  String get osnapNone => 'Không';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Không tìm thấy ở đây: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Giá trị Z đã bị bỏ qua';
 }

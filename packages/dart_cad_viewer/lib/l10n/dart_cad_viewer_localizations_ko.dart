@@ -1415,4 +1415,18 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => '반지름 치수와 지름 치수는 이어 갈 수 없습니다.';
+
+  @override
+  String get osnapTangent => '접점';
+
+  @override
+  String get osnapNone => '없음';
+
+  @override
+  String noteNoSnap(String snap) {
+    return '여기에서 찾을 수 없음: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z 값이 무시되었습니다';
 }

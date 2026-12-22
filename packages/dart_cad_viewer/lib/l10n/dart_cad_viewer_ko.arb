@@ -431,5 +431,9 @@
   "noteDimLine": "선을 선택하세요.",
   "noteDimParallel": "두 선이 평행하여 사이에 각도가 없습니다.",
   "noteDimNone": "이어 갈 치수가 아직 없습니다.",
-  "noteDimContinue": "반지름 치수와 지름 치수는 이어 갈 수 없습니다."
+  "noteDimContinue": "반지름 치수와 지름 치수는 이어 갈 수 없습니다.",
+  "osnapTangent": "접점",
+  "osnapNone": "없음",
+  "noteNoSnap": "여기에서 찾을 수 없음: {snap}",
+  "noteHeightIgnored": "Z 값이 무시되었습니다"
 }

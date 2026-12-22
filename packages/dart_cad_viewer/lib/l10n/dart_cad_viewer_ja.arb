@@ -431,5 +431,9 @@
   "noteDimLine": "線分を選択してください。",
   "noteDimParallel": "これらの線分は平行なので、角度がありません。",
   "noteDimNone": "続けられる寸法がまだありません。",
-  "noteDimContinue": "半径寸法と直径寸法は続けられません。"
+  "noteDimContinue": "半径寸法と直径寸法は続けられません。",
+  "osnapTangent": "接線",
+  "osnapNone": "なし",
+  "noteNoSnap": "ここには見つかりません: {snap}",
+  "noteHeightIgnored": "Z 値は無視されました"
 }

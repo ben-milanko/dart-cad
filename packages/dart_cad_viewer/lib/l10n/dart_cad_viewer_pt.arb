@@ -431,5 +431,9 @@
   "noteDimLine": "Selecione uma linha.",
   "noteDimParallel": "Essas linhas são paralelas, portanto não há ângulo entre elas.",
   "noteDimNone": "Ainda não há uma cota a partir da qual continuar.",
-  "noteDimContinue": "Cotas de raio e diâmetro não podem ser continuadas."
+  "noteDimContinue": "Cotas de raio e diâmetro não podem ser continuadas.",
+  "osnapTangent": "Tangente",
+  "osnapNone": "Nenhum",
+  "noteNoSnap": "Não encontrado aqui: {snap}",
+  "noteHeightIgnored": "O valor Z foi ignorado"
 }
