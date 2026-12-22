@@ -25,7 +25,8 @@ Monorepo using **pub workspaces** (root `pubspec.yaml` lists members under
 
 (`cad_graphics` depends only on `cad_model`; the readers never depend on
 each other or on `cad_graphics`; `cad_edit` depends on `cad_model` and
-`cad_graphics` only.)
+`cad_graphics` only; `cad_solid`, the 3D parts, depends on `cad_model`
+only and is written without any native modelling library.)
 
 - `dart:ui` and Flutter imports are **only** allowed in `dart_cad_viewer`.
   Everything else must run on the Dart VM (server/CLI/tests) and on the web.

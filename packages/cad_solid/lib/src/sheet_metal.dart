@@ -1,0 +1,954 @@
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+
+import 'bend_rule.dart';
+import 'flat_pattern.dart';
+import 'frame.dart';
+import 'mesh.dart';
+import 'profile.dart';
+import 'triangulate.dart';
+
+/// A sheet metal part that can't be made as described. [message] says why,
+/// in English.
+class SheetMetalException implements Exception {
+  SheetMetalException(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
+/// Where a flange sits relative to the edge it grows from. The names give
+/// what lines up with the original edge when the bend is 90 degrees.
+enum FlangePosition {
+  /// The bend starts at the edge, so the part grows by the bend.
+  bendOutside,
+
+  /// The inside face of the flange lines up with the edge.
+  materialOutside,
+
+  /// The outside face of the flange lines up with the edge, so the part
+  /// keeps its overall size.
+  materialInside,
+}
+
+/// What a flange's length measures.
+enum FlangeLength {
+  /// From the end of the bend: the flat part of the flange only.
+  tangent,
+
+  /// From where the outside faces would meet if extended, as an outside
+  /// dimension on a drawing. Past 90 degrees, from the outermost point of
+  /// the bend.
+  outside,
+}
+
+enum ReliefShape {
+  /// No cut: the sheet tears at the end of the bend.
+  none,
+  rectangular,
+
+  /// Rectangular with a rounded end.
+  obround,
+}
+
+/// The cut beside a bend that ends part-way along an edge.
+class BendRelief {
+  const BendRelief({
+    this.shape = ReliefShape.rectangular,
+    this.width,
+    this.depth,
+  });
+
+  static const none = BendRelief(shape: ReliefShape.none);
+
+  final ReliefShape shape;
+
+  /// Width along the edge; the sheet thickness when null.
+  final double? width;
+
+  /// How far it goes past the start of the bend; the thickness plus the
+  /// bend radius when null.
+  final double? depth;
+}
+
+/// A bend along an edge and the flat piece beyond it.
+///
+/// The flat piece has its own coordinates: X along the bend from its start,
+/// Y away from the bend. Its edges are numbered 0 (the bend), 1, 2 (the far
+/// edge) and 3, so more flanges can grow from 1 to 3.
+class SheetFlange {
+  const SheetFlange({
+    required this.edge,
+    required this.length,
+    this.angle = math.pi / 2,
+    this.radius,
+    this.down = false,
+    this.startInset = 0,
+    this.endInset = 0,
+    this.position = FlangePosition.bendOutside,
+    this.measure = FlangeLength.outside,
+    this.startMiter = 0,
+    this.endMiter = 0,
+    this.relief = const BendRelief(),
+    this.allowance,
+    this.unbent = false,
+    this.holes = const [],
+    this.flanges = const [],
+  });
+
+  /// The parent's edge it grows from: edge n runs from vertex n to the next.
+  final int edge;
+
+  /// See [measure].
+  final double length;
+
+  /// How far the sheet turns, radians, up to a half turn (a hem).
+  final double angle;
+
+  /// Inside radius; the part's default when null.
+  final double? radius;
+
+  /// Bends away from the top face instead of towards it.
+  final bool down;
+
+  /// Distance from each end of the edge, following the outline.
+  final double startInset, endInset;
+  final FlangePosition position;
+  final FlangeLength measure;
+
+  /// Angles, radians, that narrow the flange towards its far edge. "Start"
+  /// is the side nearer the start of the parent's edge.
+  final double startMiter, endMiter;
+  final BendRelief relief;
+
+  /// This bend's flat length, overriding the part's [BendRule].
+  final double? allowance;
+
+  /// Shown flat in the folded part, as an unbend command leaves it.
+  final bool unbent;
+
+  /// Cut-outs, in the flat piece's coordinates.
+  final List<Loop> holes;
+
+  /// Further flanges on edges 1 to 3.
+  final List<SheetFlange> flanges;
+
+  SheetFlange copyWith({
+    int? edge,
+    double? length,
+    double? angle,
+    double? radius,
+    bool? down,
+    double? startInset,
+    double? endInset,
+    FlangePosition? position,
+    FlangeLength? measure,
+    double? startMiter,
+    double? endMiter,
+    BendRelief? relief,
+    double? allowance,
+    bool? unbent,
+    List<Loop>? holes,
+    List<SheetFlange>? flanges,
+  }) => SheetFlange(
+    edge: edge ?? this.edge,
+    length: length ?? this.length,
+    angle: angle ?? this.angle,
+    radius: radius ?? this.radius,
+    down: down ?? this.down,
+    startInset: startInset ?? this.startInset,
+    endInset: endInset ?? this.endInset,
+    position: position ?? this.position,
+    measure: measure ?? this.measure,
+    startMiter: startMiter ?? this.startMiter,
+    endMiter: endMiter ?? this.endMiter,
+    relief: relief ?? this.relief,
+    allowance: allowance ?? this.allowance,
+    unbent: unbent ?? this.unbent,
+    holes: holes ?? this.holes,
+    flanges: flanges ?? this.flanges,
+  );
+}
+
+/// A part folded from one sheet: a flat base plate and the flanges bent up
+/// or down from its edges. Immutable; the editing methods return new parts.
+///
+/// The base lies in XY with its underside at Z 0. A flange is named by its
+/// path: the index of the base's flange, then of that flange's flange, and
+/// so on. The empty path is the base.
+class SheetMetalPart {
+  /// [outline] may run either way; it is stored counter-clockwise, and
+  /// flanges refer to the edges of the stored one.
+  SheetMetalPart({
+    required Loop outline,
+    required this.thickness,
+    double? radius,
+    this.rule = const KFactorRule(),
+    this.holes = const [],
+    this.flanges = const [],
+  }) : outline = _outline(outline),
+       radius = radius ?? thickness {
+    if (!(thickness > 0) || !thickness.isFinite) {
+      throw SheetMetalException('The thickness must be more than zero');
+    }
+    _checkRadius(this.radius);
+  }
+
+  final Loop outline;
+  final double thickness;
+
+  /// Inside bend radius of flanges that don't give their own.
+  final double radius;
+  final BendRule rule;
+
+  /// Cut-outs in the base.
+  final List<Loop> holes;
+  final List<SheetFlange> flanges;
+
+  static Loop _outline(Loop loop) {
+    final clean = cleanLoop(loop);
+    final area = clean.length < 2 ? 0.0 : loopArea(clean);
+    if (!area.isFinite || area.abs() < 1e-9) {
+      throw SheetMetalException('The outline has no area');
+    }
+    if (loopsCross(flattenLoop(clean))) {
+      throw SheetMetalException('The outline crosses itself');
+    }
+    return area > 0 ? clean : reverseLoop(clean);
+  }
+
+  static void _checkRadius(double r) {
+    if (!(r >= 0) || !r.isFinite) {
+      throw SheetMetalException('The bend radius can\'t be negative');
+    }
+  }
+
+  SheetMetalPart copyWith({
+    Loop? outline,
+    double? thickness,
+    double? radius,
+    BendRule? rule,
+    List<Loop>? holes,
+    List<SheetFlange>? flanges,
+  }) => SheetMetalPart(
+    outline: outline ?? this.outline,
+    thickness: thickness ?? this.thickness,
+    radius: radius ?? this.radius,
+    rule: rule ?? this.rule,
+    holes: holes ?? this.holes,
+    flanges: flanges ?? this.flanges,
+  );
+
+  /// The flange at [path], which can't be empty.
+  SheetFlange flangeAt(List<int> path) {
+    var list = flanges;
+    for (final i in path.take(path.length - 1)) {
+      list = list[i].flanges;
+    }
+    return list[path.last];
+  }
+
+  /// Adds [flange] to the piece at [parent].
+  SheetMetalPart addFlange(SheetFlange flange, {List<int> parent = const []}) =>
+      parent.isEmpty
+      ? copyWith(flanges: [...flanges, flange])
+      : updateFlange(
+          parent,
+          (f) => f.copyWith(flanges: [...f.flanges, flange]),
+        );
+
+  /// Cuts [hole] out of the piece at [parent], in that piece's coordinates.
+  SheetMetalPart addHole(Loop hole, {List<int> parent = const []}) =>
+      parent.isEmpty
+      ? copyWith(holes: [...holes, hole])
+      : updateFlange(parent, (f) => f.copyWith(holes: [...f.holes, hole]));
+
+  SheetMetalPart updateFlange(
+    List<int> path,
+    SheetFlange Function(SheetFlange) change,
+  ) => copyWith(flanges: _update(flanges, path, (f) => [change(f)]));
+
+  /// Removes the flange at [path] and everything growing from it.
+  SheetMetalPart removeFlange(List<int> path) =>
+      copyWith(flanges: _update(flanges, path, (_) => const []));
+
+  static List<SheetFlange> _update(
+    List<SheetFlange> list,
+    List<int> path,
+    List<SheetFlange> Function(SheetFlange) change,
+  ) => [
+    for (final (i, f) in list.indexed)
+      if (i != path.first)
+        f
+      else if (path.length == 1)
+        ...change(f)
+      else
+        f.copyWith(flanges: _update(f.flanges, path.sublist(1), change)),
+  ];
+
+  /// The part as a closed mesh, with arcs drawn within [tolerance].
+  ///
+  /// [fold] goes from 0 (the flat pattern) to 1 (folded); in between, every
+  /// bend is part-way.
+  TriMesh mesh({double tolerance = 0.05, double fold = 1}) {
+    final root = _solve();
+    final b = MeshBuilder();
+    _meshPiece(b, root, Frame3.world, tolerance, fold.clamp(0, 1));
+    return b.build();
+  }
+
+  /// The blank to cut, with its bend lines.
+  FlatPattern flatPattern({double tolerance = 0.05}) {
+    final root = _solve();
+    final outline = <CadPolylineVertex>[];
+    final holes = <Loop>[];
+    final bends = <FlatBend>[];
+    _unfold(root, _Flat.identity, const [], outline, holes, bends);
+    final flat = flattenLoop(outline, tolerance: tolerance);
+    return FlatPattern(
+      outline: cleanLoop(outline),
+      holes: holes,
+      bends: bends,
+      thickness: thickness,
+      problems: [
+        if (loopsCross(flat)) FlatPatternProblem.overlap,
+        if (holes.any((h) {
+          final f = flattenLoop(h, tolerance: tolerance);
+          return loopsCross(f, flat) || !loopContains(flat, f[0].x, f[0].y);
+        }))
+          FlatPatternProblem.holeOutside,
+        if (_holeNearBend(root, tolerance)) FlatPatternProblem.holeNearBend,
+      ],
+    );
+  }
+
+  // --- solving ---
+
+  _Piece _solve() =>
+      _piece(outline, holes, flanges, attached: false, name: 'the base');
+
+  /// Works out where [flanges] leave the outline, trimming edges and
+  /// cutting reliefs.
+  _Piece _piece(
+    Loop loop,
+    List<Loop> holes,
+    List<SheetFlange> flanges, {
+    required bool attached,
+    required String name,
+    double ownRadius = 0,
+  }) {
+    final n = loop.length;
+    final byEdge = <int, List<_Bend>>{};
+    for (final (i, f) in flanges.indexed) {
+      if (f.edge < (attached ? 1 : 0) || f.edge >= n) {
+        throw SheetMetalException('There is no free edge ${f.edge} on $name');
+      }
+      if (loop[f.edge].bulge != 0) {
+        throw SheetMetalException(
+          'A flange needs a straight edge; edge ${f.edge} of $name is curved',
+        );
+      }
+      (byEdge[f.edge] ??= []).add(_bend(f, i));
+    }
+
+    // How far each edge moves in at its corners: only where a flange
+    // reaches the corner. Beside a flange's own bend nothing moves, or the
+    // bend would lose its full width.
+    final edges = [
+      for (var i = 0; i < n; i++) _Edge(loop[i], loop[(i + 1) % n]),
+    ];
+    final startShift = List.filled(n, 0.0), endShift = List.filled(n, 0.0);
+    byEdge.forEach((i, bends) {
+      bends.sort((a, b) => a.flange.startInset.compareTo(b.flange.startInset));
+      for (final b in bends) {
+        final f = b.flange;
+        if (f.startInset < 0 || f.endInset < 0) {
+          throw SheetMetalException('A flange can\'t be wider than its edge');
+        }
+        if (f.startInset < 1e-9 && !(attached && i == 1)) {
+          startShift[i] = b.shift;
+        }
+        if (f.endInset < 1e-9 && !(attached && i == n - 1)) {
+          endShift[i] = b.shift;
+        }
+      }
+    });
+    // Where edge i's trimmed ends are, along the edge.
+    final from = List.filled(n, 0.0);
+    final to = [for (final e in edges) e.length];
+    // The vertices at the corner before edge i.
+    final corners = List.generate(n, (i) => <CadPolylineVertex>[]);
+    for (var i = 0; i < n; i++) {
+      final p = (i + n - 1) % n;
+      final a = edges[p], b = edges[i];
+      final da = endShift[p], db = startShift[i];
+      if (da == 0 && db == 0) {
+        corners[i] = [CadPolylineVertex(b.a.x, b.a.y)];
+        continue;
+      }
+      if (loop[p].bulge != 0 || loop[i].bulge != 0) {
+        throw SheetMetalException(
+          'A flange that moves its edge in can\'t reach the curved corner '
+          'at edge $i of $name; inset it or start the bend at the edge',
+        );
+      }
+      final turn = a.ux * b.uy - a.uy * b.ux;
+      if (turn.abs() < 1e-6) {
+        corners[i] = [a.at(a.length, da), b.at(0, db)];
+        continue;
+      }
+      // Along edge b, the point da in from a and db in from b.
+      final cos = a.ux * b.ux + a.uy * b.uy;
+      from[i] = (da - db * cos) / turn;
+      final c = b.at(from[i], db);
+      to[p] = (c.x - a.a.x) * a.ux + (c.y - a.a.y) * a.uy;
+      corners[i] = [c];
+    }
+
+    final path = <_Step>[];
+    for (var i = 0; i < n; i++) {
+      final e = edges[i];
+      for (final c in corners[i]) {
+        path.add(_Step(c.x, c.y));
+      }
+      final bends = byEdge[i];
+      if (bends == null) {
+        path.last.bulge = loop[i].bulge;
+        continue;
+      }
+      _edgePath(
+        path,
+        e,
+        bends,
+        from[i],
+        to[i],
+        startAttached: attached && i == 1,
+        endAttached: attached && i == n - 1,
+        startShift: startShift[i],
+        name: 'edge $i of $name',
+      );
+    }
+    _dropRepeats(path);
+    final outline = [for (final s in path) s.vertex];
+    if (loopArea(outline) <= 0 || loopsCross(flattenLoop(outline))) {
+      throw SheetMetalException('The bends leave no material on $name');
+    }
+    return _Piece(
+      path,
+      [
+        for (final h in holes)
+          if (cleanLoop(h) case final c when c.length > 1)
+            loopArea(c) < 0 ? c : reverseLoop(c),
+      ],
+      attached: attached,
+      ownRadius: ownRadius,
+    );
+  }
+
+  /// Adds edge [e]'s flanges and reliefs to [path], after its start corner.
+  void _edgePath(
+    List<_Step> path,
+    _Edge e,
+    List<_Bend> bends,
+    double from,
+    double to, {
+    required bool startAttached,
+    required bool endAttached,
+    required double startShift,
+    required String name,
+  }) {
+    void add(double u, double v) {
+      final p = e.at(u, v);
+      path.add(_Step(p.x, p.y));
+    }
+
+    // One notch from u0 to u1 between depths, rounded at the bottom if
+    // asked and if it is deep enough.
+    void notch(double u0, double u1, double depth, bool round) {
+      final r = (u1 - u0) / 2;
+      if (round && depth > r) {
+        add(u0, depth - r);
+        path.last.bulge = -1;
+        add(u1, depth - r);
+      } else {
+        add(u0, depth);
+        add(u1, depth);
+      }
+    }
+
+    var u = from;
+    var v = startShift; // depth the path is at
+    _Bend? previous;
+    for (final b in bends) {
+      final f = b.flange;
+      final r = f.relief;
+      final reliefWidth = r.shape == ReliefShape.none
+          ? 0.0
+          : r.width ?? thickness;
+      final depth = b.shift + (r.depth ?? thickness + b.radius);
+      if (r.shape != ReliefShape.none && (reliefWidth <= 0 || depth <= 0)) {
+        throw SheetMetalException('A bend relief needs a width and a depth');
+      }
+      final margin = thickness + reliefWidth;
+      // Beside the parent's bend a flange that cuts in has to start clear.
+      final clear = b.shift > 0 ? margin : 0.0;
+      var start = math.max(f.startInset, startAttached ? clear : from);
+      var end = math.min(
+        e.length - f.endInset,
+        endAttached ? e.length - clear : to,
+      );
+      if (f.startInset < 1e-9 && !startAttached) start = from;
+      if (f.endInset < 1e-9 && !endAttached) end = to;
+      if (end - start < 1e-6) {
+        throw SheetMetalException('No room for the flange on $name');
+      }
+      if (start < u - 1e-6) {
+        throw SheetMetalException('Two flanges overlap on $name');
+      }
+      final round = r.shape == ReliefShape.obround;
+      final gap = start - u;
+      if (gap > 1e-6) {
+        // Bare edge before this flange, with a relief for it and for the
+        // flange before.
+        final p = previous?.flange.relief;
+        final before = p == null || p.shape == ReliefShape.none
+            ? 0.0
+            : p.width ?? thickness;
+        if (gap < before + reliefWidth + 1e-6 && before + reliefWidth > 0) {
+          if (previous == null) {
+            throw SheetMetalException(
+              'The strip beside the flange on $name is no wider than its '
+              'bend relief',
+            );
+          }
+          final deep = math.max(depth, previous.reliefDepth(thickness));
+          notch(u, start, deep, round);
+        } else {
+          if (before > 0) {
+            notch(
+              u,
+              u + before,
+              previous!.reliefDepth(thickness),
+              p!.shape == ReliefShape.obround,
+            );
+            add(u + before, 0);
+          } else if (v != 0) {
+            add(u, 0);
+          }
+          if (reliefWidth > 0) {
+            add(start - reliefWidth, 0);
+            notch(start - reliefWidth, start, depth, round);
+          } else {
+            add(start, 0);
+          }
+        }
+      }
+      add(start, b.shift);
+      path.last.bend = b;
+      b.width = end - start;
+      add(end, b.shift);
+      u = end;
+      v = b.shift;
+      previous = b;
+      b.child = _child(b, name);
+    }
+    final gap = to - u;
+    if (gap > 1e-6) {
+      final r = previous!.flange.relief;
+      final width = r.shape == ReliefShape.none ? 0.0 : r.width ?? thickness;
+      if (width > 0) {
+        if (gap < width + 1e-6) {
+          throw SheetMetalException(
+            'The strip beside the flange on $name is no wider than its '
+            'bend relief',
+          );
+        }
+        notch(
+          u,
+          u + width,
+          previous.reliefDepth(thickness),
+          r.shape == ReliefShape.obround,
+        );
+        add(u + width, 0);
+      } else {
+        add(u, 0);
+      }
+    }
+  }
+
+  _Bend _bend(SheetFlange f, int index) {
+    final r = f.radius ?? radius;
+    _checkRadius(r);
+    if (!(f.angle > 0) || f.angle > math.pi + 1e-9) {
+      throw SheetMetalException(
+        'A bend turns more than 0 and at most 180 degrees',
+      );
+    }
+    final allowance =
+        f.allowance ??
+        rule.allowance(angle: f.angle, radius: r, thickness: thickness);
+    if (!(allowance > 0) || !allowance.isFinite) {
+      throw SheetMetalException('A bend has no flat length');
+    }
+    // Past 90 degrees the bend's outermost point, not the flange, is what
+    // lines up with the edge.
+    final reach = f.angle < math.pi / 2 ? math.tan(f.angle / 2) : 1.0;
+    final shift = switch (f.position) {
+      FlangePosition.bendOutside => 0.0,
+      FlangePosition.materialOutside => r * reach,
+      FlangePosition.materialInside => (r + thickness) * reach,
+    };
+    final flat = switch (f.measure) {
+      FlangeLength.tangent => f.length,
+      FlangeLength.outside => f.length - (r + thickness) * reach,
+    };
+    if (!(flat > 1e-6)) {
+      throw SheetMetalException(
+        'The flange is too short for its bend: it needs more than '
+        '${(f.length - flat).toStringAsFixed(2)}',
+      );
+    }
+    return _Bend(f, index, r, allowance, shift, flat);
+  }
+
+  _Piece _child(_Bend b, String on) {
+    final f = b.flange;
+    final w = b.width, h = b.flat;
+    // X runs against the parent's edge, so the flange's start is at x = w.
+    final x1 = w - h * math.tan(f.startMiter), x0 = h * math.tan(f.endMiter);
+    if (x1 - x0 < 1e-6) {
+      throw SheetMetalException('The miters leave no far edge on the flange');
+    }
+    return _piece(
+      [
+        const CadPolylineVertex(0, 0),
+        CadPolylineVertex(w, 0),
+        CadPolylineVertex(x1, h),
+        CadPolylineVertex(x0, h),
+      ],
+      f.holes,
+      f.flanges,
+      attached: true,
+      ownRadius: b.radius,
+      name: 'the flange on $on',
+    );
+  }
+
+  static void _dropRepeats(List<_Step> path) {
+    for (var i = 0; i < path.length && path.length > 1;) {
+      final a = path[i], b = path[(i + 1) % path.length];
+      final same = (a.x - b.x).abs() < 1e-7 && (a.y - b.y).abs() < 1e-7;
+      if (same && a.bend == null) {
+        path.removeAt(i);
+      } else {
+        i++;
+      }
+    }
+  }
+
+  // --- folded ---
+
+  void _meshPiece(
+    MeshBuilder b,
+    _Piece piece,
+    Frame3 f,
+    double tolerance,
+    double fold,
+  ) {
+    // Flattened outline, remembering which segments continue into a bend.
+    final outer = <CadPolylineVertex>[];
+    final bends = <int, _Bend>{};
+    for (final (i, s) in piece.path.indexed) {
+      final next = piece.path[(i + 1) % piece.path.length];
+      if (s.bend case final bend?) bends[outer.length] = bend;
+      outer.addAll(
+        s.bulge == 0
+            ? [CadPolylineVertex(s.x, s.y)]
+            // The last point starts the segment that closes this pair.
+            : (flattenLoop([
+                s.vertex,
+                CadPolylineVertex(next.x, next.y),
+              ], tolerance: tolerance)..removeLast()),
+      );
+    }
+    final holes = [
+      for (final h in piece.holes) flattenLoop(h, tolerance: tolerance),
+    ];
+    final points = [...outer, for (final h in holes) ...h];
+    final tris = triangulate(outer, holes);
+    CadVec3 at(int i, double z) => f.at(points[i].x, points[i].y, z);
+    b.nextFace();
+    for (var i = 0; i < tris.length; i += 3) {
+      b.triangle(
+        at(tris[i], thickness),
+        at(tris[i + 1], thickness),
+        at(tris[i + 2], thickness),
+      );
+    }
+    b.nextFace();
+    for (var i = 0; i < tris.length; i += 3) {
+      b.triangle(at(tris[i + 2], 0), at(tris[i + 1], 0), at(tris[i], 0));
+    }
+    var base = 0;
+    for (final loop in [outer, ...holes]) {
+      b.nextFace();
+      for (var i = 0; i < loop.length; i++) {
+        // A piece's edge 0 joins its own bend when it has a parent.
+        final open =
+            base == 0 && (bends.containsKey(i) || (piece.attached && i == 0));
+        if (open) continue;
+        final p = base + i, q = base + (i + 1) % loop.length;
+        b.quad(at(p, 0), at(q, 0), at(q, thickness), at(p, thickness));
+      }
+      base += loop.length;
+    }
+    for (final MapEntry(key: i, value: bend) in bends.entries) {
+      final end = outer[(i + 1) % outer.length];
+      final start = outer[i];
+      final ux = (end.x - start.x) / bend.width;
+      final uy = (end.y - start.y) / bend.width;
+      final x = f.x * -ux + f.y * -uy;
+      final y = f.x * uy + f.y * -ux;
+      final here = Frame3(f.at(end.x, end.y), x, y, f.z);
+      final next = _meshBend(b, bend, here, tolerance, fold);
+      _meshPiece(b, bend.child, next, tolerance, fold);
+    }
+  }
+
+  /// Adds the curved strip of [bend], which starts at the origin of [f] and
+  /// heads along its Y. Returns the frame of the piece beyond.
+  Frame3 _meshBend(
+    MeshBuilder b,
+    _Bend bend,
+    Frame3 f,
+    double tolerance,
+    double fold,
+  ) {
+    final t = thickness;
+    final angle = bend.flange.unbent ? 0.0 : bend.flange.angle * fold;
+    final sign = bend.flange.down ? -1.0 : 1.0;
+    // The neutral line keeps its length whatever the angle, so a part-way
+    // bend has a larger radius.
+    final neutral = bend.allowance / bend.flange.angle - bend.radius;
+    final flat = angle < 1e-6;
+    final radius = flat ? 0.0 : bend.allowance / angle - neutral;
+
+    (double, double) at(double turn, double h) {
+      if (flat) return (bend.allowance * turn, h);
+      final a = angle * turn;
+      final r = bend.flange.down ? radius + h : radius + t - h;
+      final centre = bend.flange.down ? -radius : radius + t;
+      return (r * math.sin(a), centre - sign * r * math.cos(a));
+    }
+
+    final steps = flat ? 1 : arcSteps(radius + t, angle, tolerance);
+    CadVec3 p(double x, int i, double h) {
+      final (y, z) = at(i / steps, h);
+      return f.at(x, y, z);
+    }
+
+    final w = bend.width;
+    b.nextFace();
+    for (var i = 0; i < steps; i++) {
+      b.quad(p(0, i, t), p(w, i, t), p(w, i + 1, t), p(0, i + 1, t));
+    }
+    b.nextFace();
+    for (var i = 0; i < steps; i++) {
+      b.quad(p(0, i, 0), p(0, i + 1, 0), p(w, i + 1, 0), p(w, i, 0));
+    }
+    b.nextFace();
+    for (var i = 0; i < steps; i++) {
+      b.quad(p(0, i, 0), p(0, i, t), p(0, i + 1, t), p(0, i + 1, 0));
+    }
+    b.nextFace();
+    for (var i = 0; i < steps; i++) {
+      b.quad(p(w, i, 0), p(w, i + 1, 0), p(w, i + 1, t), p(w, i, t));
+    }
+    final c = math.cos(angle), s = math.sin(angle) * sign;
+    return Frame3(p(0, steps, 0), f.x, f.y * c + f.z * s, f.y * -s + f.z * c);
+  }
+
+  // --- flat ---
+
+  void _unfold(
+    _Piece piece,
+    _Flat at,
+    List<int> path,
+    List<CadPolylineVertex> outline,
+    List<Loop> holes,
+    List<FlatBend> bends,
+  ) {
+    for (final h in piece.holes) {
+      holes.add([for (final v in h) at.vertex(v)]);
+    }
+    final steps = piece.path;
+    // A flange's outline starts at the far end of its bend and goes round
+    // to the near end.
+    for (var k = piece.attached ? 1 : 0; k < steps.length; k++) {
+      final s = steps[k];
+      outline.add(at.vertex(s.vertex));
+      final bend = s.bend;
+      if (bend == null) continue;
+      final e = steps[(k + 1) % steps.length];
+      final ux = (e.x - s.x) / bend.width, uy = (e.y - s.y) / bend.width;
+      final start = at.vertex(e.vertex);
+      final (dx, dy) = at.direction(-ux, -uy);
+      // Outwards from the edge is X turned a quarter left.
+      final ba = bend.allowance;
+      final child = _Flat(start.x - dy * ba, start.y + dx * ba, dx, dy);
+      final id = [...path, bend.index];
+      final middle = _Flat(
+        start.x - dy * ba / 2,
+        start.y + dx * ba / 2,
+        dx,
+        dy,
+      );
+      final f = bend.flange;
+      final a = middle.vertex(CadPolylineVertex(0, 0));
+      final b = middle.vertex(CadPolylineVertex(bend.width, 0));
+      bends.add(
+        FlatBend(
+          path: id,
+          start: CadVec3(b.x, b.y),
+          end: CadVec3(a.x, a.y),
+          angle: f.angle,
+          radius: bend.radius,
+          down: f.down,
+          allowance: ba,
+          deduction: f.angle >= math.pi - 1e-9
+              ? null
+              : 2 * outsideSetback(f.angle, bend.radius, thickness) - ba,
+        ),
+      );
+      _unfold(bend.child, child, id, outline, holes, bends);
+      final near = child.vertex(bend.child.path.first.vertex);
+      outline.add(near);
+    }
+  }
+
+  /// Holes closer to a bend than twice the thickness distort in a press
+  /// brake.
+  bool _holeNearBend(_Piece piece, double tolerance) {
+    final lines = [
+      if (piece.attached)
+        (piece.path[0], piece.path[1], thickness * 2 + piece.ownRadius),
+      for (final (i, s) in piece.path.indexed)
+        if (s.bend case final b?)
+          (
+            s,
+            piece.path[(i + 1) % piece.path.length],
+            thickness * 2 + b.radius,
+          ),
+    ];
+    for (final h in piece.holes) {
+      for (final v in flattenLoop(h, tolerance: tolerance)) {
+        for (final (a, b, limit) in lines) {
+          final dx = b.x - a.x, dy = b.y - a.y;
+          final t = ((v.x - a.x) * dx + (v.y - a.y) * dy) / (dx * dx + dy * dy);
+          final u = t.clamp(0.0, 1.0);
+          final ex = v.x - a.x - dx * u, ey = v.y - a.y - dy * u;
+          if (ex * ex + ey * ey < limit * limit - 1e-9) return true;
+        }
+      }
+    }
+    return piece.path.any(
+      (s) => s.bend != null && _holeNearBend(s.bend!.child, tolerance),
+    );
+  }
+}
+
+/// A flat piece with its edges trimmed and its reliefs cut.
+class _Piece {
+  _Piece(
+    this.path,
+    this.holes, {
+    required this.attached,
+    required this.ownRadius,
+  });
+
+  final List<_Step> path;
+
+  /// Clockwise.
+  final List<Loop> holes;
+
+  /// True for a flange: its first segment joins its own bend, of inside
+  /// radius [ownRadius].
+  final bool attached;
+  final double ownRadius;
+}
+
+/// A vertex of a piece's outline and the segment that leaves it.
+class _Step {
+  _Step(this.x, this.y);
+
+  final double x, y;
+  double bulge = 0;
+
+  /// The bend this segment runs along, if any.
+  _Bend? bend;
+
+  CadPolylineVertex get vertex => CadPolylineVertex(x, y, bulge: bulge);
+}
+
+class _Bend {
+  _Bend(
+    this.flange,
+    this.index,
+    this.radius,
+    this.allowance,
+    this.shift,
+    this.flat,
+  );
+
+  final SheetFlange flange;
+
+  /// Among its parent's flanges.
+  final int index;
+  final double radius, allowance;
+
+  /// How far the bend starts inside the original edge.
+  final double shift;
+
+  /// Length of the flat piece beyond the bend.
+  final double flat;
+  double width = 0;
+  late _Piece child;
+
+  double reliefDepth(double thickness) =>
+      shift + (flange.relief.depth ?? thickness + radius);
+}
+
+/// A straight edge with a coordinate along it and one into the material.
+class _Edge {
+  _Edge(this.a, CadPolylineVertex b)
+    : length = math.sqrt(math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2)),
+      _dx = b.x - a.x,
+      _dy = b.y - a.y;
+
+  final CadPolylineVertex a;
+  final double length;
+  final double _dx, _dy;
+  double get ux => _dx / length;
+  double get uy => _dy / length;
+
+  CadPolylineVertex at(double u, double v) =>
+      CadPolylineVertex(a.x + ux * u - uy * v, a.y + uy * u + ux * v);
+}
+
+/// A placement in the flat pattern: an origin and the direction of X.
+class _Flat {
+  const _Flat(this.x, this.y, this.dx, this.dy);
+
+  static const identity = _Flat(0, 0, 1, 0);
+
+  final double x, y, dx, dy;
+
+  (double, double) direction(double a, double b) =>
+      (dx * a - dy * b, dy * a + dx * b);
+
+  CadPolylineVertex vertex(CadPolylineVertex v) {
+    final (a, b) = direction(v.x, v.y);
+    return CadPolylineVertex(x + a, y + b, bulge: v.bulge);
+  }
+}

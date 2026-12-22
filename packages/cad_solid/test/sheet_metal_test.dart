@@ -1,0 +1,459 @@
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
+import 'package:test/test.dart';
+
+const quarter = math.pi / 2;
+
+/// A 100 x 60 plate, 2 thick, with 3 inside radius and a K-factor of 0.4.
+SheetMetalPart plate({List<SheetFlange> flanges = const []}) => SheetMetalPart(
+  outline: rectangleLoop(0, 0, 100, 60),
+  thickness: 2,
+  radius: 3,
+  rule: const KFactorRule(0.4),
+  flanges: flanges,
+);
+
+/// Flat length of a quarter turn on [plate].
+const ba = quarter * (3 + 0.4 * 2);
+
+Matcher failsWith(String text) => throwsA(
+  isA<SheetMetalException>().having((e) => '$e', 'message', contains(text)),
+);
+
+(double, double, double) size(TriMesh m) {
+  final (lo, hi) = m.bounds;
+  return (hi.x - lo.x, hi.y - lo.y, hi.z - lo.z);
+}
+
+/// Checks that [part] is one closed solid whose volume matches its blank:
+/// the flat pieces keep their volume and each bend is an exact sector.
+void checkSolid(SheetMetalPart part) {
+  final flat = part.flatPattern();
+  final mesh = part.mesh(tolerance: 1e-4);
+  expect(mesh.isClosed, isTrue);
+  var volume = flat.area * part.thickness;
+  for (final b in flat.bends) {
+    final r = b.radius, t = part.thickness;
+    volume +=
+        b.length *
+        (b.angle / 2 * ((r + t) * (r + t) - r * r) - b.allowance * t);
+  }
+  expect(mesh.volume, closeTo(volume, volume * 1e-4));
+  final open = part.mesh(tolerance: 1e-4, fold: 0);
+  expect(open.isClosed, isTrue);
+  expect(open.volume, closeTo(flat.area * part.thickness, volume * 1e-4));
+  expect(part.mesh(fold: 0.5).isClosed, isTrue);
+}
+
+void main() {
+  test('a plate is a box, whichever way its outline runs', () {
+    final p = SheetMetalPart(
+      outline: reverseLoop(rectangleLoop(0, 0, 100, 60)),
+      thickness: 2,
+    );
+    expect(p.radius, 2);
+    expect(loopArea(p.outline), 6000);
+    expect(size(p.mesh()), (100, 60, 2));
+    expect(p.mesh().volume, closeTo(12000, 1e-6));
+    checkSolid(p);
+  });
+
+  test('one flange: folded size, flat length and bend table', () {
+    final p = plate(flanges: [const SheetFlange(edge: 1, length: 30)]);
+    // The bend starts at the edge: 100, then radius and thickness. The
+    // outside length runs from the underside.
+    final (x, y, z) = size(p.mesh(tolerance: 1e-4));
+    expect(x, closeTo(105, 1e-6));
+    expect(y, closeTo(60, 1e-6));
+    expect(z, closeTo(30, 1e-6));
+
+    final flat = p.flatPattern();
+    expect(flat.problems, isEmpty);
+    expect(flat.area, closeTo((100 + ba + 25) * 60, 1e-6));
+    final b = flat.bends.single;
+    expect(b.path, [0]);
+    expect(b.length, closeTo(60, 1e-9));
+    expect(b.start.x, closeTo(100 + ba / 2, 1e-9));
+    expect(b.start.y, closeTo(0, 1e-9));
+    expect(b.end.y, closeTo(60, 1e-9));
+    expect(b.allowance, closeTo(ba, 1e-9));
+    // Outside lengths 105 and 30 less the deduction give the flat length.
+    expect(105 + 30 - b.deduction!, closeTo(100 + ba + 25, 1e-9));
+    checkSolid(p);
+  });
+
+  test('flange positions keep the size their names promise', () {
+    double width(FlangePosition position) => size(
+      plate(flanges: [SheetFlange(edge: 1, length: 30, position: position)])
+          .mesh(tolerance: 1e-5),
+    ).$1;
+    expect(width(FlangePosition.bendOutside), closeTo(105, 1e-6));
+    expect(width(FlangePosition.materialOutside), closeTo(102, 1e-6));
+    expect(width(FlangePosition.materialInside), closeTo(100, 1e-6));
+  });
+
+  test('bending down goes below the plate and keeps the same blank', () {
+    const up = SheetFlange(edge: 1, length: 30);
+    final p = plate(flanges: [up.copyWith(down: true)]);
+    final (lo, hi) = p.mesh(tolerance: 1e-4).bounds;
+    expect(hi.z, closeTo(2, 1e-6));
+    expect(lo.z, closeTo(-28, 1e-6));
+    expect(
+      p.flatPattern().area,
+      closeTo(plate(flanges: [up]).flatPattern().area, 1e-9),
+    );
+    checkSolid(p);
+  });
+
+  test('acute, obtuse and half-turn bends', () {
+    for (final (angle, position) in [
+      (math.pi / 6, FlangePosition.materialInside),
+      (math.pi * 2 / 3, FlangePosition.materialInside),
+      (math.pi, FlangePosition.bendOutside),
+    ]) {
+      checkSolid(
+        plate(
+          flanges: [
+            SheetFlange(
+              edge: 0,
+              length: 20,
+              angle: angle,
+              position: position,
+              measure: FlangeLength.tangent,
+            ),
+          ],
+        ),
+      );
+    }
+    final hem = plate(
+      flanges: [const SheetFlange(edge: 0, length: 20, angle: math.pi)],
+    );
+    expect(hem.flatPattern().bends.single.deduction, isNull);
+    // Sheet, gap of twice the radius, sheet.
+    expect(size(hem.mesh(tolerance: 1e-4)).$3, closeTo(10, 1e-6));
+  });
+
+  test('a tray: four sides keep the outside size and notch the corners', () {
+    final tray = plate(
+      flanges: [
+        for (var i = 0; i < 4; i++)
+          SheetFlange(
+            edge: i,
+            length: 20,
+            position: FlangePosition.materialInside,
+          ),
+      ],
+    );
+    final (x, y, z) = size(tray.mesh(tolerance: 1e-5));
+    expect(x, closeTo(100, 1e-6));
+    expect(y, closeTo(60, 1e-6));
+    expect(z, closeTo(20, 1e-6));
+    final flat = tray.flatPattern();
+    expect(flat.problems, isEmpty);
+    expect(flat.bends.map((b) => b.length.round()), [90, 50, 90, 50]);
+    final side = ba + 15;
+    expect(flat.area, closeTo(90 * 50 + 2 * (90 + 50) * side, 1e-6));
+    checkSolid(tray);
+  });
+
+  test('a flange part-way along an edge gets reliefs', () {
+    SheetMetalPart tab(BendRelief relief) => plate(
+      flanges: [
+        SheetFlange(
+          edge: 2,
+          length: 20,
+          startInset: 30,
+          endInset: 40,
+          relief: relief,
+        ),
+      ],
+    );
+    final tabArea = 30 * (ba + 15);
+    final plain = tab(BendRelief.none);
+    expect(plain.flatPattern().area, closeTo(6000 + tabArea, 1e-6));
+    // Thickness wide, thickness plus radius deep, both sides.
+    final cut = tab(const BendRelief());
+    expect(cut.flatPattern().area, closeTo(6000 + tabArea - 20, 1e-6));
+    final round = tab(
+      const BendRelief(shape: ReliefShape.obround, width: 4, depth: 6),
+    );
+    expect(
+      round.flatPattern().area,
+      closeTo(6000 + tabArea - 2 * (4 * 4 + math.pi * 2), 1e-6),
+    );
+    // Too shallow to round: stays square.
+    final shallow = tab(
+      const BendRelief(shape: ReliefShape.obround, width: 4, depth: 1),
+    );
+    expect(shallow.flatPattern().area, closeTo(6000 + tabArea - 8, 1e-6));
+    [plain, cut, round, shallow].forEach(checkSolid);
+  });
+
+  test('several flanges on one edge, apart, close and touching', () {
+    SheetMetalPart two(double gap, {BendRelief relief = const BendRelief()}) =>
+        plate(
+          flanges: [
+            SheetFlange(
+              edge: 0,
+              length: 15,
+              startInset: 40 + gap,
+              position: FlangePosition.materialInside,
+              relief: relief,
+            ),
+            SheetFlange(
+              edge: 0,
+              length: 20,
+              endInset: 60,
+              down: true,
+              relief: relief,
+            ),
+          ],
+        );
+    for (final gap in [0.0, 1.0, 10.0]) {
+      final p = two(gap);
+      expect(p.flatPattern().bends, hasLength(2));
+      checkSolid(p);
+      checkSolid(two(gap, relief: BendRelief.none));
+    }
+    // Paths follow the order the flanges were added in, not the edge.
+    expect(two(10).flatPattern().bends.map((b) => b.path.single), [1, 0]);
+  });
+
+  test('the edge steps back out after a flange that moved it in', () {
+    const f = SheetFlange(
+      edge: 0,
+      length: 20,
+      endInset: 60,
+      position: FlangePosition.materialInside,
+      relief: BendRelief.none,
+    );
+    final p = plate(flanges: [f, f.copyWith(startInset: 60, endInset: 0)]);
+    // 5 in under each flange, nothing in the 20 between them.
+    expect(
+      p.flatPattern().area,
+      closeTo(6000 - 2 * 40 * 5 + 2 * 40 * (ba + 15), 1e-6),
+    );
+    checkSolid(p);
+  });
+
+  test('flanges on flanges, holes and miters', () {
+    final p = plate()
+        .addFlange(
+          const SheetFlange(
+            edge: 1,
+            length: 40,
+            startMiter: 0.1,
+            endMiter: 0.2,
+          ),
+        )
+        .addFlange(const SheetFlange(edge: 2, length: 15), parent: [0])
+        .addFlange(
+          const SheetFlange(
+            edge: 1,
+            length: 12,
+            position: FlangePosition.materialInside,
+          ),
+          parent: [0],
+        )
+        .addFlange(const SheetFlange(edge: 3, length: 12), parent: [0])
+        .addHole(circleLoop(50, 30, 10))
+        .addHole(rectangleLoop(20, 15, 8, 8), parent: [0]);
+    final flat = p.flatPattern();
+    expect(flat.problems, isEmpty);
+    expect(flat.holes, hasLength(2));
+    expect(flat.bends.map((b) => b.path.join('.')), ['0', '0.1', '0.0', '0.2']);
+    checkSolid(p);
+    expect(p.flangeAt([0, 1]).length, 12);
+    expect(p.removeFlange([0, 1]).flangeAt([0]).flanges, hasLength(2));
+    final flatter = p.updateFlange([0], (f) => f.copyWith(unbent: true));
+    expect(size(flatter.mesh()).$1, greaterThan(size(p.mesh()).$1 + 30));
+    expect(flatter.mesh().isClosed, isTrue);
+  });
+
+  test('an outline with arcs and slanted sides', () {
+    final p = SheetMetalPart(
+      outline: [
+        const CadPolylineVertex(0, 0),
+        const CadPolylineVertex(80, 0),
+        const CadPolylineVertex(100, 50, bulge: 0.5),
+        const CadPolylineVertex(20, 50),
+      ],
+      thickness: 1.5,
+      rule: const Din6935Rule(),
+      flanges: [
+        const SheetFlange(
+          edge: 0,
+          length: 20,
+          position: FlangePosition.materialInside,
+        ),
+        const SheetFlange(
+          edge: 1,
+          length: 20,
+          endInset: 10,
+          position: FlangePosition.materialOutside,
+        ),
+      ],
+      holes: [circleLoop(50, 25, 5)],
+    );
+    checkSolid(p);
+    final curved = p.addFlange(const SheetFlange(edge: 2, length: 20));
+    expect(curved.mesh, failsWith('straight edge'));
+    final reaches = p.addFlange(
+      const SheetFlange(
+        edge: 3,
+        length: 20,
+        position: FlangePosition.materialInside,
+      ),
+    );
+    expect(reaches.mesh, failsWith('curved corner'));
+  });
+
+  test('neighbouring edges in one line', () {
+    final p = SheetMetalPart(
+      outline: [
+        const CadPolylineVertex(0, 0),
+        const CadPolylineVertex(50, 0),
+        const CadPolylineVertex(100, 0),
+        const CadPolylineVertex(100, 60),
+        const CadPolylineVertex(0, 60),
+      ],
+      thickness: 2,
+      flanges: [
+        const SheetFlange(
+          edge: 0,
+          length: 20,
+          position: FlangePosition.materialInside,
+        ),
+      ],
+    );
+    checkSolid(p);
+  });
+
+  test('problems the workshop would send back', () {
+    List<FlatPatternProblem> problems(SheetMetalPart p) =>
+        p.flatPattern().problems;
+    // Long flanges either side of an inside corner run into each other.
+    final notched = SheetMetalPart(
+      outline: [
+        const CadPolylineVertex(0, 0),
+        const CadPolylineVertex(100, 0),
+        const CadPolylineVertex(100, 40),
+        const CadPolylineVertex(40, 40),
+        const CadPolylineVertex(40, 100),
+        const CadPolylineVertex(0, 100),
+      ],
+      thickness: 1,
+      flanges: [
+        const SheetFlange(edge: 2, length: 30),
+        const SheetFlange(edge: 3, length: 30),
+      ],
+    );
+    expect(problems(notched), [FlatPatternProblem.overlap]);
+    expect(problems(plate().addHole(circleLoop(100, 30, 5))), [
+      FlatPatternProblem.holeOutside,
+    ]);
+    expect(problems(plate().addHole(circleLoop(300, 30, 5))), [
+      FlatPatternProblem.holeOutside,
+    ]);
+    final flanged = plate(flanges: [const SheetFlange(edge: 1, length: 30)]);
+    // The limit is the radius plus twice the thickness: 7.
+    expect(problems(flanged.addHole(circleLoop(87, 30, 5))), isEmpty);
+    expect(problems(flanged.addHole(circleLoop(89, 30, 5))), [
+      FlatPatternProblem.holeNearBend,
+    ]);
+    expect(problems(flanged.addHole(circleLoop(30, 11, 5), parent: [0])), [
+      FlatPatternProblem.holeNearBend,
+    ]);
+  });
+
+  test('impossible parts say why', () {
+    void fails(SheetFlange f, String why) =>
+        expect(plate(flanges: [f]).flatPattern, failsWith(why));
+    fails(const SheetFlange(edge: 4, length: 20), 'no free edge 4');
+    fails(const SheetFlange(edge: 0, length: 5), 'more than 5.00');
+    fails(const SheetFlange(edge: 0, length: 20, angle: 0), '180');
+    fails(const SheetFlange(edge: 0, length: 20, angle: 4), '180');
+    fails(const SheetFlange(edge: 0, length: 20, radius: -1), 'negative');
+    fails(const SheetFlange(edge: 0, length: 20, allowance: 0), 'flat length');
+    fails(const SheetFlange(edge: 0, length: 20, startInset: -1), 'wider');
+    fails(
+      const SheetFlange(edge: 0, length: 20, startInset: 60, endInset: 40),
+      'No room',
+    );
+    fails(const SheetFlange(edge: 0, length: 20, startInset: 1), 'strip');
+    fails(const SheetFlange(edge: 0, length: 20, endInset: 1), 'strip');
+    fails(
+      const SheetFlange(edge: 0, length: 90, startMiter: 0.6, endMiter: 0.6),
+      'miters',
+    );
+    fails(
+      const SheetFlange(
+        edge: 0,
+        length: 20,
+        startInset: 20,
+        relief: BendRelief(width: 0),
+      ),
+      'relief needs',
+    );
+    fails(
+      const SheetFlange(
+        edge: 0,
+        length: 20,
+        startInset: 20,
+        relief: BendRelief(depth: 70),
+      ),
+      'no material',
+    );
+    expect(
+      plate(
+        flanges: [
+          const SheetFlange(edge: 0, length: 20),
+          const SheetFlange(edge: 0, length: 20, startInset: 50),
+        ],
+      ).mesh,
+      failsWith('overlap'),
+    );
+    expect(
+      plate()
+          .addFlange(const SheetFlange(edge: 0, length: 20))
+          .addFlange(const SheetFlange(edge: 0, length: 20), parent: [0])
+          .mesh,
+      failsWith('no free edge 0'),
+    );
+
+    SheetMetalPart sheet(Loop outline, double thickness) =>
+        SheetMetalPart(outline: outline, thickness: thickness);
+    expect(() => sheet(rectangleLoop(0, 0, 10, 10), 0), failsWith('thickness'));
+    expect(() => sheet(rectangleLoop(0, 0, 10, 0), 1), failsWith('no area'));
+    expect(
+      () => sheet([
+        const CadPolylineVertex(0, 0),
+        const CadPolylineVertex(10, 10),
+        const CadPolylineVertex(10, 0),
+        const CadPolylineVertex(0, 5),
+      ], 1),
+      failsWith('crosses itself'),
+    );
+  });
+
+  test('the flat pattern as a drawing', () {
+    final flat = plate(
+      flanges: [
+        const SheetFlange(edge: 1, length: 30),
+        const SheetFlange(edge: 3, length: 30, down: true),
+      ],
+    ).addHole(circleLoop(50, 30, 10)).flatPattern();
+    final d = flat.toDrawing();
+    expect(d.units, CadUnits.millimeters);
+    expect(d.modelSpace.map((e) => e.props.layer), [
+      'OUTLINE',
+      'HOLES',
+      'BEND_UP',
+      'BEND_DOWN',
+    ]);
+    expect(d.layers.keys, containsAll(d.modelSpace.map((e) => e.props.layer)));
+    expect((d.modelSpace.first as CadPolyline).closed, isTrue);
+  });
+}
