@@ -3,6 +3,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'clipboard.dart';
 import 'dimension.dart';
+import 'dimension_link.dart';
 import 'entity_ops.dart';
 import 'hatch_link.dart';
 
@@ -101,9 +102,9 @@ class CadEditSession {
   /// changed something else (a layer) and everything should be redrawn.
   CadEditChange? lastChange;
 
-  /// Hatches the latest edit changed because their boundary did, or that the
-  /// edit had in another version: what they were, or the edit made of them,
-  /// and what they are now.
+  /// Hatches and dimensions the latest edit changed because the objects they
+  /// follow did, or that the edit had in another version: what they were, or
+  /// the edit made of them, and what they are now.
   Map<CadEntity, CadEntity> lastFollowed = const {};
 
   /// Identifies the drawing's current state. Never reused for another
@@ -228,7 +229,8 @@ class CadEditSession {
   /// their place in draw order. [define] and [blocks] are names the new
   /// entities use and the drawing doesn't have yet; a block of a name it has
   /// takes the place of that one. Hatches follow the
-  /// objects they fill (see [followBoundaries]).
+  /// objects they fill (see [followBoundaries]), and dimensions those they
+  /// are attached to (see [followObjects]).
   void change(
     List<CadEntity> list, {
     String label = 'Edit',
@@ -258,14 +260,28 @@ class CadEditSession {
     CadMatrix? moved,
   }) {
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
-    final followed = followBoundaries(
-      list,
-      drawing,
-      replace: swap,
-      remove: Set.identity()..addAll(remove),
-      add: add.toList(),
-      moved: moved,
-    );
+    final gone = Set<CadEntity>.identity()..addAll(remove);
+    final added = add.toList();
+    final followed = Map<CadEntity, CadEntity>.identity()
+      ..addAll(
+        followBoundaries(
+          list,
+          drawing,
+          replace: swap,
+          remove: gone,
+          add: added,
+          moved: moved,
+        ),
+      )
+      ..addAll(
+        followObjects(
+          list,
+          replace: swap,
+          remove: gone,
+          add: added,
+          moved: moved,
+        ),
+      );
     if (followed.isNotEmpty) {
       replace = swap
         ..updateAll((_, e) => followed[e] ?? e)
@@ -760,9 +776,16 @@ class CadEditSession {
         forward[e] = n;
       }
     }
-    // Hatches still follow the same objects.
+    // Hatches and dimensions still follow the same objects.
     for (final list in _lists) {
       for (final e in list) {
+        if (e is CadDimension &&
+            e.links.any((l) => forward.containsKey(l?.object))) {
+          forward[e] = relinkDimension(
+            (forward[e] ?? e) as CadDimension,
+            (o) => forward[o] ?? o,
+          );
+        }
         if (e is! CadHatch || !e.boundary.any(forward.containsKey)) continue;
         final h = hatchWithBoundary((forward[e] ?? e) as CadHatch, [
           for (final b in e.boundary) forward[b] ?? b,

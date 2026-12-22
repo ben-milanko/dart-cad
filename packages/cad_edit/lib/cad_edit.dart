@@ -6,6 +6,7 @@ export 'src/blocks.dart';
 export 'src/clipboard.dart';
 export 'src/construct.dart';
 export 'src/dimension.dart';
+export 'src/dimension_link.dart';
 export 'src/edit_session.dart';
 export 'src/entity_ops.dart';
 export 'src/grips.dart';
