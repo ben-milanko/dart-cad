@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cad_model/cad_model.dart';
 
 import 'complex.dart';
+import 'curve.dart';
 import 'default_colors.dart';
 
 /// Thrown when a V7 file can't be read at all.
@@ -347,9 +348,7 @@ class DgnV7Reader {
         final pts = _points(e, 36, 38);
         // The first two and last two points only set end tangents.
         if (pts.length < 6) return pts.length >= 2 ? [_poly(p, pts)] : const [];
-        return [
-          CadSpline(p, degree: 3, fitPoints: pts.sublist(2, pts.length - 2)),
-        ];
+        return [dgnCurve(p, pts)];
       case DgnType.ellipse:
         return [_ellipse(e, p)];
       case DgnType.arc:
