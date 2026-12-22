@@ -123,6 +123,43 @@ void main() {
     expect(CadPictureRecorder.cachedLayouts, greaterThan(0));
   });
 
+  test('text wider than its room is condensed, but only so far', () async {
+    // Columns of the picture the text reaches.
+    Future<int> inked(double maxWidth) async {
+      final p = _record([
+        CadTextRun(
+          'T',
+          0xFF0000,
+          text: 'HHHH',
+          x: 100,
+          y: -50,
+          height: 20,
+          anchorX: CadTextAnchorX.center,
+          anchorY: CadTextAnchorY.middle,
+          maxWidth: maxWidth,
+        ),
+      ]);
+      final img = await p.toImage(200, 100);
+      final data = (await img.toByteData())!;
+      var n = 0;
+      for (var x = 0; x < 200; x++) {
+        for (var y = 0; y < 100; y++) {
+          if (data.getUint8((y * 200 + x) * 4 + 3) > 128) {
+            n++;
+            break;
+          }
+        }
+      }
+      return n;
+    }
+
+    final free = await inked(0);
+    expect(free, greaterThan(100));
+    expect(await inked(150), free);
+    expect(await inked(80), closeTo(80, 2));
+    expect(await inked(5), closeTo(free / 2, 2));
+  });
+
   test('text layouts are cached and reused', () {
     _record([_text('cached')]).dispose();
     final n = CadPictureRecorder.cachedLayouts;
