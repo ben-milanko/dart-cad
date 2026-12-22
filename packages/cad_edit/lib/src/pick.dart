@@ -146,7 +146,7 @@ class CadPickIndex {
   }
 }
 
-/// Uniform grid of entity bounding boxes.
+/// Grid of entity bounding boxes.
 class _Grid {
   _Grid(List<CadBounds> boxes) {
     final all = CadBounds();
@@ -156,8 +156,15 @@ class _Grid {
     _all = all;
     final n = math.max(1, boxes.length);
     _side = math.max(1, math.min(256, math.sqrt(n / 2).ceil()));
-    _cw = all.isEmpty ? 1 : math.max(all.width / _side, 1e-12);
-    _ch = all.isEmpty ? 1 : math.max(all.height / _side, 1e-12);
+    // Cells start where entities do, so that fewer straddle two cells.
+    _cols = CadGridAxis([
+      for (final b in boxes)
+        if (!b.isEmpty) b.minX,
+    ], _side);
+    _rows = CadGridAxis([
+      for (final b in boxes)
+        if (!b.isEmpty) b.minY,
+    ], _side);
     final cells = List<List<int>?>.filled(_side * _side, null);
     for (var i = 0; i < boxes.length; i++) {
       final b = boxes[i];
@@ -181,14 +188,11 @@ class _Grid {
 
   late final CadBounds _all;
   late final int _side;
-  late final double _cw, _ch;
+  late final CadGridAxis _cols, _rows;
   late final List<List<int>?> _cells;
   final _big = <int>[];
 
-  (int, int) _cell(double x, double y) => (
-    ((x - _all.minX) / _cw).floor().clamp(0, _side - 1),
-    ((y - _all.minY) / _ch).floor().clamp(0, _side - 1),
-  );
+  (int, int) _cell(double x, double y) => (_cols.cellOf(x), _rows.cellOf(y));
 
   Iterable<int> query(double x0, double y0, double x1, double y1) {
     if (_all.isEmpty ||

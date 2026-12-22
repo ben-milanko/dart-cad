@@ -168,16 +168,38 @@ class CadEditSession {
     );
   }
 
+  /// Takes [out] out of [list], then puts [into] in. Positions ascend:
+  /// those of [out] are in the list as it is, those of [into] in the
+  /// finished list. One pass each, since a step can hold every entity of
+  /// a large drawing.
   static void _apply(
     List<CadEntity> list,
     List<(int, CadEntity)> out,
     List<(int, CadEntity)> into,
   ) {
-    for (var k = out.length - 1; k >= 0; k--) {
-      list.removeAt(out[k].$1);
+    if (out.isNotEmpty) {
+      var to = out.first.$1;
+      for (var k = 0; k < out.length; k++) {
+        final end = k + 1 < out.length ? out[k + 1].$1 : list.length;
+        for (var i = out[k].$1 + 1; i < end; i++) {
+          list[to++] = list[i];
+        }
+      }
+      list.length = to;
     }
-    for (final (i, e) in into) {
-      list.insert(i, e);
+    if (into.isNotEmpty) {
+      // Shift the tail up from the end, dropping each new entity into the
+      // gap that opens at its position.
+      var from = list.length - 1;
+      list.addAll([for (final (_, e) in into) e]);
+      var to = list.length - 1;
+      for (var k = into.length - 1; k >= 0; k--) {
+        final (at, e) = into[k];
+        while (to > at) {
+          list[to--] = list[from--];
+        }
+        list[to--] = e;
+      }
     }
   }
 
