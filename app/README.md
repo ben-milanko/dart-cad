@@ -9,14 +9,22 @@ Linux, iOS, Android and the web. Edits save as AutoCAD 2000 DXF.
 Open a drawing with the button, Cmd/Ctrl+O, or by dropping a file on the
 window (desktop and web), or start a new one (Cmd/Ctrl+N). Recent files
 are listed on the start screen (not on the web, where files have no path
-to reopen). On desktop, DGN reference attachments are read from the
-drawing's folder.
+to reopen). On desktop, xrefs and images (DWG and DXF) and DGN reference
+attachments are read from the drawing's folder.
 
 Save (Cmd/Ctrl+S) writes back over a DXF you opened, first listing anything
 in it that would be lost or simplified; anything else, and
 Save as DXF (Cmd/Ctrl+Shift+S), asks where: a save dialog on desktop, a
 download on the web, the share sheet on phones. A dot after the file name
-means there are unsaved changes, and closing asks first.
+means there are unsaved changes, and closing the drawing, the window or the
+browser tab asks first, as does Back on Android. Swiping the app away on a
+phone can't ask.
+
+A save that is cut short doesn't cost you the file it was replacing: the new
+version is written beside it and then swapped in. Where only the file itself
+can be written (the macOS sandbox, read-only folders), the new version is
+kept in the app's folder until it is in place, and opening the drawing again
+finishes the save.
 
 ## Viewing
 

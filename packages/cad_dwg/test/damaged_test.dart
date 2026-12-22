@@ -253,6 +253,20 @@ void main() {
       expect(_messages(d), contains('classes section unreadable'));
     });
 
+    test('a header section with nothing in it is a warning', () {
+      final b = _drawing(DwgVersion.r2007);
+      final (data, map) = b.objectData();
+      final d = readDwg(
+        r2007Container([
+          R21SectionSpec('AcDb:Header', Uint8List(64)),
+          R21SectionSpec('AcDb:Handles', objectMapBytes(map)),
+          R21SectionSpec('AcDb:AcDbObjects', data),
+        ]),
+      );
+      expect(_messages(d), contains('header section unreadable'));
+      expect(d.modelSpace, hasLength(_lines));
+    });
+
     test('reads undamaged', () {
       expect(readDwg(file()).modelSpace, hasLength(_lines));
       expect(readDwg(file(compress: false)).modelSpace, hasLength(_lines));
