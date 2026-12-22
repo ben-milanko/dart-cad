@@ -25,16 +25,8 @@ extension SketchTrim on Sketch {
   Sketch trim(int id, double x, double y) {
     if (frameLines.contains(id)) return this;
     final c = curve(id);
-    final cuts = _cuts(c);
-    final here = _along(c, x, y);
-    if (c is SketchCircle) return _trimCircle(c, cuts, here);
-
-    // Meeting something at its own end is no cut.
-    const edge = 1e-7;
-    final before = cuts.where((k) => k.at > edge && k.at <= here).lastOrNull;
-    final after = cuts
-        .where((k) => k.at < 1 - edge && k.at > here && k != before)
-        .firstOrNull;
+    final (before, after) = _around(c, x, y);
+    if (c is SketchCircle) return _trimCircle(c, before, after);
     if (before == null && after == null) return remove({id});
 
     final [first, last] = c.ends;
@@ -104,10 +96,64 @@ extension SketchTrim on Sketch {
     return s._tidied({first, last});
   }
 
-  Sketch _trimCircle(SketchCircle c, List<_Cut> cuts, double here) {
-    if (cuts.length < 2) return remove({c.id});
-    final before = cuts.where((k) => k.at <= here).lastOrNull ?? cuts.last;
-    final after = cuts.where((k) => k.at > here).firstOrNull ?? cuts.first;
+  /// The piece that [trim] would cut away there, as places along it. Empty
+  /// where it cuts nothing.
+  List<(double, double)> trimPath(int id, double x, double y) {
+    if (frameLines.contains(id)) return const [];
+    final c = curve(id);
+    final (before, after) = _around(c, x, y);
+    if (c is SketchLine) {
+      final a = point(c.start), b = point(c.end);
+      return [
+        before == null ? (a.x, a.y) : (before.x, before.y),
+        after == null ? (b.x, b.y) : (after.x, after.y),
+      ];
+    }
+    final o = point((c as SketchRound).center);
+    final r = radiusOf(id);
+    final double from, sweep;
+    if (c is SketchArc) {
+      final a = point(c.start);
+      final all = sweepOf(id);
+      final first = before?.at ?? 0;
+      from = math.atan2(a.y - o.y, a.x - o.x) + first * all;
+      sweep = ((after?.at ?? 1) - first) * all;
+    } else {
+      from = before?.at ?? 0;
+      sweep = before == null ? 2 * math.pi : (after!.at - from) % (2 * math.pi);
+    }
+    final steps = math.max(2, (sweep * 24 / math.pi).ceil());
+    return [
+      for (var i = 0; i <= steps; i++)
+        (
+          o.x + r * math.cos(from + sweep * i / steps),
+          o.y + r * math.sin(from + sweep * i / steps),
+        ),
+    ];
+  }
+
+  /// The cuts on either side of [x], [y]. A circle has both or neither.
+  (_Cut?, _Cut?) _around(SketchCurve c, double x, double y) {
+    final cuts = _cuts(c);
+    final here = _along(c, x, y);
+    if (c is SketchCircle) {
+      if (cuts.length < 2) return (null, null);
+      return (
+        cuts.where((k) => k.at <= here).lastOrNull ?? cuts.last,
+        cuts.where((k) => k.at > here).firstOrNull ?? cuts.first,
+      );
+    }
+    // Meeting something at its own end is no cut.
+    const edge = 1e-7;
+    final inner = cuts.where((k) => k.at > edge && k.at < 1 - edge);
+    return (
+      inner.where((k) => k.at <= here).lastOrNull,
+      inner.where((k) => k.at > here).firstOrNull,
+    );
+  }
+
+  Sketch _trimCircle(SketchCircle c, _Cut? before, _Cut? after) {
+    if (before == null || after == null) return remove({c.id});
     var (s, p) = _end(after);
     final int q;
     (s, q) = s._end(before);

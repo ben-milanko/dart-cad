@@ -173,4 +173,35 @@ void main() {
     final outer = [for (final c in t.curves) c.id][1];
     expect(t.trim(outer, 10, 0).hasCurve(outer), isFalse);
   });
+
+  test('shows what would go', () {
+    void ends(List<(double, double)> path, List<double> at) {
+      final (a, b) = path.first;
+      final (c, d) = path.last;
+      for (final (i, v) in [a, b, c, d].indexed) {
+        expect(v, closeTo(at[i], 1e-6));
+      }
+    }
+
+    var s = Sketch.empty;
+    final int across, round;
+    (s, across) = line(s, -20, 0, 20, 0);
+    (s, round) = circle(s, 0, 0, 10);
+    ends(s.trimPath(across, -15, 0), [-20, 0, -10, 0]);
+    ends(s.trimPath(across, 0, 0), [-10, 0, 10, 0]);
+    ends(s.trimPath(across, 15, 0), [10, 0, 20, 0]);
+    final top = s.trimPath(round, 0, 10);
+    ends(top, [10, 0, -10, 0]);
+    expect(top[top.length ~/ 2].$2, closeTo(10, 1e-6));
+    ends(s.trimPath(round, 0, -10), [-10, 0, 10, 0]);
+    s = s.trim(round, 0, -10);
+    ends(s.trimPath(round, 0, 10), [10, 0, -10, 0]);
+    (s, _) = line(s, 0, 5, 0, 15);
+    ends(s.trimPath(round, 5, 8), [10, 0, 0, 10]);
+    ends(s.trimPath(round, -5, 8), [0, 10, -10, 0]);
+    final (t, whole) = circle(Sketch.empty, 0, 0, 10);
+    ends(t.trimPath(whole, 0, 10), [10, 0, 10, 0]);
+    final f = Sketch.empty.withFrame(rectangleLoop(0, 0, 10, 10));
+    expect(f.trimPath(f.frameLines[0], 5, 0), isEmpty);
+  });
 }
