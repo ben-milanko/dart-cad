@@ -157,7 +157,8 @@ class CadSceneRenderer {
         final tint =
             p.color == foregroundTranslucent ||
             p.color > 0 && p.color & translucentBit != 0;
-        final alpha = ((tint ? 0.25 : 1) * p.opacity * 256).round();
+        final alpha =
+            ((tint ? 0.25 : 1) * p.opacity * 256) ~/ CadOpacity.opaque;
         final translucent = alpha < 256;
         if (translucent != through) continue;
         final (c0, c1) = item.corners;
