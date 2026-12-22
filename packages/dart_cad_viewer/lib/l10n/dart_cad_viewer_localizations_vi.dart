@@ -881,4 +881,28 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Đóng (Esc)';
+
+  @override
+  String get keywordAll => 'Tất cả';
+
+  @override
+  String get keywordLast => 'Cuối cùng';
+
+  @override
+  String get keywordPrevious => 'Trước đó';
+
+  @override
+  String get keywordFence => 'Hàng rào';
+
+  @override
+  String get keywordBase => 'Cơ sở';
+
+  @override
+  String get keywordExit => 'Thoát';
+
+  @override
+  String get promptStretchPoint => 'Chỉ định điểm kéo giãn';
+
+  @override
+  String get promptRemoveObjects => 'Chọn đối tượng cần bỏ khỏi vùng chọn';
 }

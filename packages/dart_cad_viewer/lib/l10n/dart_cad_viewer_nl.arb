@@ -261,5 +261,13 @@
   "findNoMatches": "Geen resultaten",
   "findPrevious": "Vorig resultaat (Shift+Enter)",
   "findNext": "Volgend resultaat (Enter)",
-  "findClose": "Sluiten (Esc)"
+  "findClose": "Sluiten (Esc)",
+  "keywordAll": "Alles",
+  "keywordLast": "Laatste",
+  "keywordPrevious": "Vorige",
+  "keywordFence": "Hek",
+  "keywordBase": "Basis",
+  "keywordExit": "Afsluiten",
+  "promptStretchPoint": "Geef rekpunt op",
+  "promptRemoveObjects": "Selecteer objecten om uit de selectie te verwijderen"
 }

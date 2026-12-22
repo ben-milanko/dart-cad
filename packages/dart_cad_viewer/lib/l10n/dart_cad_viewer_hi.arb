@@ -261,5 +261,13 @@
   "findNoMatches": "कोई मिलान नहीं",
   "findPrevious": "पिछला मिलान (Shift+Enter)",
   "findNext": "अगला मिलान (Enter)",
-  "findClose": "बंद करें (Esc)"
+  "findClose": "बंद करें (Esc)",
+  "keywordAll": "सभी",
+  "keywordLast": "अंतिम",
+  "keywordPrevious": "पिछला",
+  "keywordFence": "फ़ेंस",
+  "keywordBase": "आधार",
+  "keywordExit": "बाहर निकलें",
+  "promptStretchPoint": "स्ट्रेच बिंदु निर्दिष्ट करें",
+  "promptRemoveObjects": "चयन से हटाने के लिए ऑब्जेक्ट चुनें"
 }

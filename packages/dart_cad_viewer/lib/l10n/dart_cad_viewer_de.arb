@@ -261,5 +261,13 @@
   "findNoMatches": "Keine Treffer",
   "findPrevious": "Vorheriger Treffer (Shift+Enter)",
   "findNext": "Nächster Treffer (Enter)",
-  "findClose": "Schließen (Esc)"
+  "findClose": "Schließen (Esc)",
+  "keywordAll": "Alle",
+  "keywordLast": "Letztes",
+  "keywordPrevious": "Vorher",
+  "keywordFence": "Zaun",
+  "keywordBase": "Basispunkt",
+  "keywordExit": "Exit",
+  "promptStretchPoint": "Streckungspunkt angeben",
+  "promptRemoveObjects": "Objekte aus der Auswahl entfernen"
 }

@@ -261,5 +261,13 @@
   "findNoMatches": "Eşleşme yok",
   "findPrevious": "Önceki eşleşme (Shift+Enter)",
   "findNext": "Sonraki eşleşme (Enter)",
-  "findClose": "Kapat (Esc)"
+  "findClose": "Kapat (Esc)",
+  "keywordAll": "Tümü",
+  "keywordLast": "Son",
+  "keywordPrevious": "Önceki",
+  "keywordFence": "Çit",
+  "keywordBase": "Baz",
+  "keywordExit": "Çıkış",
+  "promptStretchPoint": "Esnetme noktasını belirtin",
+  "promptRemoveObjects": "Seçimden çıkarılacak nesneleri seçin"
 }

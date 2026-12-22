@@ -877,6 +877,31 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Close (Esc)';
+
+  @override
+  String get keywordAll => 'All';
+
+  @override
+  String get keywordLast => 'Last';
+
+  @override
+  String get keywordPrevious => 'Previous';
+
+  @override
+  String get keywordFence => 'Fence';
+
+  @override
+  String get keywordBase => 'Base';
+
+  @override
+  String get keywordExit => 'Exit';
+
+  @override
+  String get promptStretchPoint => 'Specify stretch point';
+
+  @override
+  String get promptRemoveObjects =>
+      'Select objects to remove from the selection';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1748,6 +1773,31 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get findClose => 'Close (Esc)';
+
+  @override
+  String get keywordAll => 'All';
+
+  @override
+  String get keywordLast => 'Last';
+
+  @override
+  String get keywordPrevious => 'Previous';
+
+  @override
+  String get keywordFence => 'Fence';
+
+  @override
+  String get keywordBase => 'Base';
+
+  @override
+  String get keywordExit => 'Exit';
+
+  @override
+  String get promptStretchPoint => 'Specify stretch point';
+
+  @override
+  String get promptRemoveObjects =>
+      'Select objects to remove from the selection';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2619,4 +2669,29 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get findClose => 'Close (Esc)';
+
+  @override
+  String get keywordAll => 'All';
+
+  @override
+  String get keywordLast => 'Last';
+
+  @override
+  String get keywordPrevious => 'Previous';
+
+  @override
+  String get keywordFence => 'Fence';
+
+  @override
+  String get keywordBase => 'Base';
+
+  @override
+  String get keywordExit => 'Exit';
+
+  @override
+  String get promptStretchPoint => 'Specify stretch point';
+
+  @override
+  String get promptRemoveObjects =>
+      'Select objects to remove from the selection';
 }

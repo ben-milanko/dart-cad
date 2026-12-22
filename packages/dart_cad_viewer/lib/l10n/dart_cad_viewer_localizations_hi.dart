@@ -884,4 +884,28 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'बंद करें (Esc)';
+
+  @override
+  String get keywordAll => 'सभी';
+
+  @override
+  String get keywordLast => 'अंतिम';
+
+  @override
+  String get keywordPrevious => 'पिछला';
+
+  @override
+  String get keywordFence => 'फ़ेंस';
+
+  @override
+  String get keywordBase => 'आधार';
+
+  @override
+  String get keywordExit => 'बाहर निकलें';
+
+  @override
+  String get promptStretchPoint => 'स्ट्रेच बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptRemoveObjects => 'चयन से हटाने के लिए ऑब्जेक्ट चुनें';
 }

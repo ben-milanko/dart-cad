@@ -261,5 +261,13 @@
   "findNoMatches": "Không có kết quả",
   "findPrevious": "Kết quả trước (Shift+Enter)",
   "findNext": "Kết quả tiếp theo (Enter)",
-  "findClose": "Đóng (Esc)"
+  "findClose": "Đóng (Esc)",
+  "keywordAll": "Tất cả",
+  "keywordLast": "Cuối cùng",
+  "keywordPrevious": "Trước đó",
+  "keywordFence": "Hàng rào",
+  "keywordBase": "Cơ sở",
+  "keywordExit": "Thoát",
+  "promptStretchPoint": "Chỉ định điểm kéo giãn",
+  "promptRemoveObjects": "Chọn đối tượng cần bỏ khỏi vùng chọn"
 }
