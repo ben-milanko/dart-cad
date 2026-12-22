@@ -1859,4 +1859,34 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get promptRectSide =>
       'Haga clic en el lado de la esquina donde va el rectángulo';
+
+  @override
+  String get keywordTwoTangents => '2 tangentes, radio';
+
+  @override
+  String get keywordThreeTangents => '3 tangentes';
+
+  @override
+  String get promptTangentFirst =>
+      'Designe el primer objeto que toca el círculo';
+
+  @override
+  String get promptTangentSecond =>
+      'Designe el segundo objeto que toca el círculo';
+
+  @override
+  String get promptTangentThird =>
+      'Designe el tercer objeto que toca el círculo';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Precise radio del círculo <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'Un círculo puede tocar líneas, arcos, círculos y polilíneas 2D.';
+
+  @override
+  String get noteNoTangentCircle => 'Ningún círculo así toca estos objetos.';
 }

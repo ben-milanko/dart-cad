@@ -162,6 +162,25 @@ void main() {
     expect(await inked(5), closeTo(free / 2, 2));
   });
 
+  test('a line with a width is never fainter than a hairline', () async {
+    CadFill band(double w, {bool isBand = true}) => CadFill('A', 0xFF0000, [
+      Float64List.fromList([1, -20, 60, -20, 60, -20 - w, 1, -20 - w]),
+    ], isBand: isBand);
+    Future<double> ink(CadFill f) async {
+      final p = _record([f], pixelsPerUnit: 1);
+      var sum = 0.0;
+      for (var y = 15; y < 30; y++) {
+        sum += (await _pixel(p, 30, y)).a;
+      }
+      p.dispose();
+      return sum;
+    }
+
+    expect(await ink(band(0.02, isBand: false)), lessThan(0.1));
+    expect(await ink(band(0.02)), greaterThan(0.4));
+    expect(await ink(band(4)), closeTo(4, 0.1));
+  });
+
   test('text layouts are cached and reused', () {
     _record([_text('cached')]).dispose();
     final n = CadPictureRecorder.cachedLayouts;

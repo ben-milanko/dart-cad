@@ -531,5 +531,13 @@
   "promptRectArea": "输入矩形的面积",
   "promptRectWidth": "指定矩形的宽度",
   "promptRectHeight": "指定矩形的高度",
-  "promptRectSide": "在角点的一侧单击以放置矩形"
+  "promptRectSide": "在角点的一侧单击以放置矩形",
+  "keywordTwoTangents": "两个切点和半径",
+  "keywordThreeTangents": "三个切点",
+  "promptTangentFirst": "选择与圆相切的第一个对象",
+  "promptTangentSecond": "选择与圆相切的第二个对象",
+  "promptTangentThird": "选择与圆相切的第三个对象",
+  "promptTangentRadius": "指定圆的半径 <{radius}>",
+  "noteTangentUnsupported": "圆可以与直线、圆弧、圆和二维多段线相切。",
+  "noteNoTangentCircle": "没有这样的圆与这些对象相切。"
 }

@@ -30,7 +30,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 および V8';
+  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 および V8、PDF';
 
   @override
   String get recentFiles => '最近使用したファイル';
@@ -152,7 +152,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'DWG、DXF、DGN ファイルではありません';
+  String get notADrawing => 'DWG、DXF、DGN、PDF ファイルではありません';
 
   @override
   String couldNotRead(String name, String error) {
@@ -165,7 +165,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'DWG、DXF、DGN ファイルをドロップして開く';
+  String get dropToOpen => 'DWG、DXF、DGN、PDF ファイルをドロップして開く';
 
   @override
   String get info => '情報';
@@ -1244,4 +1244,181 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get styleShadedWithEdges => 'シェーディングとエッジ';
+
+  @override
+  String get importPdf => 'PDF を読み込む…';
+
+  @override
+  String get importPdfAsDrawing => '図面として読み込む…';
+
+  @override
+  String get importPdfTitle => 'PDF の読み込み';
+
+  @override
+  String get importButton => '読み込む';
+
+  @override
+  String get importPdfPages => 'ページ';
+
+  @override
+  String importPdfThisPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'このページ ($pageString)';
+  }
+
+  @override
+  String importPdfAllPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '全 $countString ページ';
+  }
+
+  @override
+  String get importPdfScale => '尺度';
+
+  @override
+  String get importPdfScaleHelp => '用紙に記載された尺度です。長さが実寸になります。';
+
+  @override
+  String get importPdfScaleFound => 'PDF から取得しました。';
+
+  @override
+  String get importPdfInto => '読み込み先';
+
+  @override
+  String get importPdfInclude => '含めるもの';
+
+  @override
+  String get importPdfText => '文字';
+
+  @override
+  String get importPdfFills => '塗りつぶし';
+
+  @override
+  String get importPdfPictures => '画像';
+
+  @override
+  String importPdfDone(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name から $countString 個のオブジェクトを読み込みました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdfOnlyPictures => 'スキャンまたは画像のため、線を個別に編集することはできません。';
+
+  @override
+  String importPdfLeftOut(String items) {
+    return '含まれなかったもの: $items';
+  }
+
+  @override
+  String importPdfNothing(String name) {
+    return '$name に読み込めるものはありませんでした';
+  }
+
+  @override
+  String pdfNeedsPassword(String name) {
+    return '$name はパスワードで保護されているため開けません';
+  }
+
+  @override
+  String picturesNotSaved(String files) {
+    return 'PDF のこれらの画像はファイルに含まれていません: $files';
+  }
+
+  @override
+  String get sketch => 'スケッチ';
+
+  @override
+  String get sketchEdit => 'スケッチを編集';
+
+  @override
+  String get sketchFinish => '完了';
+
+  @override
+  String get sketchConflict => 'ほかの拘束や寸法と同時には成り立ちません。';
+
+  @override
+  String get sketchNeedless => 'スケッチですでに満たされているため不要です。';
+
+  @override
+  String get sketchHintSelect => '線や点をクリックして拘束するか、ドラッグして動かします。Shift で選択に追加します。';
+
+  @override
+  String get sketchHintLine => '各線の始点と終点をクリックします。Esc で終了します。';
+
+  @override
+  String get sketchHintRectangle => '向かい合う 2 つの角をクリックします。';
+
+  @override
+  String get sketchHintCircle => '中心をクリックし、次に円上の点をクリックします。';
+
+  @override
+  String get sketchHintArc => '円弧の両端をクリックし、次に円弧上の点をクリックします。';
+
+  @override
+  String get sketchHintFillet => '2 本の線の間の角をクリックして丸めます。';
+
+  @override
+  String get sketchHintDimension => '線、円、または 2 つの要素をクリックし、次に寸法の位置をクリックします。';
+
+  @override
+  String get sketchCoincident => '一致';
+
+  @override
+  String get sketchParallel => '平行';
+
+  @override
+  String get sketchCollinear => '同一直線上';
+
+  @override
+  String get sketchEqual => '等しい値';
+
+  @override
+  String get sketchSymmetric => '対称';
+
+  @override
+  String get sketchConcentric => '同心円';
+
+  @override
+  String get sketchFixed => '固定';
+
+  @override
+  String get sketchConstruction => '作図線';
+
+  @override
+  String get sketchConstraints => '拘束';
+
+  @override
+  String get sketchPickFirst => '線、円、点を選択して拘束します。';
+
+  @override
+  String get sketchDimensions => '寸法';
+
+  @override
+  String get sketchDefined => '完全に定義済み';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '未定のサイズまたは位置: $count',
+    );
+    return '$_temp0';
+  }
 }

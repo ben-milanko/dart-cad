@@ -30,7 +30,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 dan V8';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 dan V8, PDF';
 
   @override
   String get recentFiles => 'Terbaru';
@@ -156,7 +156,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Bukan file DWG, DXF, atau DGN';
+  String get notADrawing => 'Bukan file DWG, DXF, DGN, atau PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -169,7 +169,8 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'Letakkan file DWG, DXF, atau DGN untuk membukanya';
+  String get dropToOpen =>
+      'Letakkan file DWG, DXF, DGN, atau PDF untuk membukanya';
 
   @override
   String get info => 'Info';
@@ -1254,4 +1255,191 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get styleShadedWithEdges => 'Berbayang dengan tepi';
+
+  @override
+  String get importPdf => 'Impor PDF…';
+
+  @override
+  String get importPdfAsDrawing => 'Impor sebagai gambar…';
+
+  @override
+  String get importPdfTitle => 'Impor PDF';
+
+  @override
+  String get importButton => 'Impor';
+
+  @override
+  String get importPdfPages => 'Halaman';
+
+  @override
+  String importPdfThisPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'Halaman ini ($pageString)';
+  }
+
+  @override
+  String importPdfAllPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Semua $countString halaman';
+  }
+
+  @override
+  String get importPdfScale => 'Skala';
+
+  @override
+  String get importPdfScaleHelp =>
+      'Skala yang tercetak di lembar, agar panjang sesuai ukuran sebenarnya.';
+
+  @override
+  String get importPdfScaleFound => 'Ditemukan di PDF.';
+
+  @override
+  String get importPdfInto => 'Impor ke';
+
+  @override
+  String get importPdfInclude => 'Sertakan';
+
+  @override
+  String get importPdfText => 'Teks';
+
+  @override
+  String get importPdfFills => 'Area terisi';
+
+  @override
+  String get importPdfPictures => 'Citra';
+
+  @override
+  String importPdfDone(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString objek diimpor dari $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdfOnlyPictures =>
+      'Ini hasil pindai atau citra, jadi garisnya tidak bisa diedit satu per satu.';
+
+  @override
+  String importPdfLeftOut(String items) {
+    return 'Tidak disertakan: $items';
+  }
+
+  @override
+  String importPdfNothing(String name) {
+    return 'Tidak ada yang bisa diimpor di $name';
+  }
+
+  @override
+  String pdfNeedsPassword(String name) {
+    return '$name dilindungi kata sandi sehingga tidak dapat dibuka';
+  }
+
+  @override
+  String picturesNotSaved(String files) {
+    return 'Citra dari PDF ini tidak ada di file: $files';
+  }
+
+  @override
+  String get sketch => 'Sketsa';
+
+  @override
+  String get sketchEdit => 'Edit sketsa';
+
+  @override
+  String get sketchFinish => 'Selesai';
+
+  @override
+  String get sketchConflict =>
+      'Itu tidak bisa berlaku bersama batasan dan dimensi lainnya.';
+
+  @override
+  String get sketchNeedless =>
+      'Sketsa sudah memenuhinya, jadi tidak diperlukan.';
+
+  @override
+  String get sketchHintSelect =>
+      'Klik garis dan titik untuk memberi batasan, atau seret. Shift menambah pilihan.';
+
+  @override
+  String get sketchHintLine =>
+      'Klik awal dan akhir setiap garis. Esc untuk berhenti.';
+
+  @override
+  String get sketchHintRectangle => 'Klik dua sudut yang berseberangan.';
+
+  @override
+  String get sketchHintCircle => 'Klik pusat, lalu satu titik pada lingkaran.';
+
+  @override
+  String get sketchHintArc =>
+      'Klik kedua ujung busur, lalu satu titik padanya.';
+
+  @override
+  String get sketchHintFillet =>
+      'Klik sudut di antara dua garis untuk membulatkannya.';
+
+  @override
+  String get sketchHintDimension =>
+      'Klik garis, lingkaran, atau dua objek, lalu tempat dimensinya.';
+
+  @override
+  String get sketchCoincident => 'Berimpit';
+
+  @override
+  String get sketchParallel => 'Sejajar';
+
+  @override
+  String get sketchCollinear => 'Segaris';
+
+  @override
+  String get sketchEqual => 'Sama';
+
+  @override
+  String get sketchSymmetric => 'Simetris';
+
+  @override
+  String get sketchConcentric => 'Konsentris';
+
+  @override
+  String get sketchFixed => 'Tetap';
+
+  @override
+  String get sketchConstruction => 'Konstruksi';
+
+  @override
+  String get sketchConstraints => 'Batasan';
+
+  @override
+  String get sketchPickFirst =>
+      'Pilih garis, lingkaran, atau titik untuk memberi batasan.';
+
+  @override
+  String get sketchDimensions => 'Dimensi';
+
+  @override
+  String get sketchDefined => 'Terdefinisi penuh';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ukuran atau posisi masih bebas',
+    );
+    return '$_temp0';
+  }
 }

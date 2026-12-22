@@ -30,7 +30,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 и V8';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 и V8, PDF';
 
   @override
   String get recentFiles => 'Недавние';
@@ -161,7 +161,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Это не файл DWG, DXF или DGN';
+  String get notADrawing => 'Это не файл DWG, DXF, DGN или PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -175,7 +175,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dropToOpen =>
-      'Перетащите файл DWG, DXF или DGN, чтобы открыть его';
+      'Перетащите файл DWG, DXF, DGN или PDF, чтобы открыть его';
 
   @override
   String get info => 'Сведения';
@@ -1268,4 +1268,196 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get styleShadedWithEdges => 'Тонированный с кромками';
+
+  @override
+  String get importPdf => 'Импорт PDF…';
+
+  @override
+  String get importPdfAsDrawing => 'Импортировать как чертёж…';
+
+  @override
+  String get importPdfTitle => 'Импорт PDF';
+
+  @override
+  String get importButton => 'Импортировать';
+
+  @override
+  String get importPdfPages => 'Страницы';
+
+  @override
+  String importPdfThisPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'Эта страница ($pageString)';
+  }
+
+  @override
+  String importPdfAllPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Все страницы ($countString)';
+  }
+
+  @override
+  String get importPdfScale => 'Масштаб';
+
+  @override
+  String get importPdfScaleHelp =>
+      'Масштаб, указанный на листе, чтобы длины получились в натуральную величину.';
+
+  @override
+  String get importPdfScaleFound => 'Найден в PDF.';
+
+  @override
+  String get importPdfInto => 'Импортировать в';
+
+  @override
+  String get importPdfInclude => 'Включить';
+
+  @override
+  String get importPdfText => 'Текст';
+
+  @override
+  String get importPdfFills => 'Закрашенные области';
+
+  @override
+  String get importPdfPictures => 'Изображения';
+
+  @override
+  String importPdfDone(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Импортировано $countString объекта из $name',
+      many: 'Импортировано $countString объектов из $name',
+      few: 'Импортировано $countString объекта из $name',
+      one: 'Импортирован $countString объект из $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdfOnlyPictures =>
+      'Это скан или изображение, поэтому линии нельзя редактировать по отдельности.';
+
+  @override
+  String importPdfLeftOut(String items) {
+    return 'Пропущено: $items';
+  }
+
+  @override
+  String importPdfNothing(String name) {
+    return 'В $name нечего импортировать';
+  }
+
+  @override
+  String pdfNeedsPassword(String name) {
+    return '$name защищён паролем, поэтому его нельзя открыть';
+  }
+
+  @override
+  String picturesNotSaved(String files) {
+    return 'Этих изображений из PDF нет в файле: $files';
+  }
+
+  @override
+  String get sketch => 'Эскиз';
+
+  @override
+  String get sketchEdit => 'Изменить эскиз';
+
+  @override
+  String get sketchFinish => 'Готово';
+
+  @override
+  String get sketchConflict =>
+      'Это несовместимо с остальными зависимостями и размерами.';
+
+  @override
+  String get sketchNeedless =>
+      'Эскиз уже это обеспечивает, поэтому это не нужно.';
+
+  @override
+  String get sketchHintSelect =>
+      'Щёлкайте линии и точки, чтобы наложить зависимости, или перетаскивайте их. Shift добавляет к выбору.';
+
+  @override
+  String get sketchHintLine =>
+      'Щёлкайте начало и конец каждой линии. Esc завершает.';
+
+  @override
+  String get sketchHintRectangle => 'Щёлкните два противоположных угла.';
+
+  @override
+  String get sketchHintCircle => 'Щёлкните центр, затем точку на окружности.';
+
+  @override
+  String get sketchHintArc => 'Щёлкните оба конца дуги, затем точку на ней.';
+
+  @override
+  String get sketchHintFillet =>
+      'Щёлкните угол между двумя линиями, чтобы скруглить его.';
+
+  @override
+  String get sketchHintDimension =>
+      'Щёлкните линию, окружность или два объекта, затем место размера.';
+
+  @override
+  String get sketchCoincident => 'Совпадение';
+
+  @override
+  String get sketchParallel => 'Параллельность';
+
+  @override
+  String get sketchCollinear => 'Коллинеарность';
+
+  @override
+  String get sketchEqual => 'Равенство';
+
+  @override
+  String get sketchSymmetric => 'Симметрия';
+
+  @override
+  String get sketchConcentric => 'Концентричность';
+
+  @override
+  String get sketchFixed => 'Фиксация';
+
+  @override
+  String get sketchConstruction => 'Вспомогательная';
+
+  @override
+  String get sketchConstraints => 'Зависимости';
+
+  @override
+  String get sketchPickFirst =>
+      'Выберите линии, окружности или точки, чтобы наложить зависимости.';
+
+  @override
+  String get sketchDimensions => 'Размеры';
+
+  @override
+  String get sketchDefined => 'Полностью определён';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count свободного размера или положения',
+      many: 'Осталось $count свободных размеров или положений',
+      few: 'Осталось $count свободных размера или положения',
+      one: 'Остался $count свободный размер или положение',
+    );
+    return '$_temp0';
+  }
 }

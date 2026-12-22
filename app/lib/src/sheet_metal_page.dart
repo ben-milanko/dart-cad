@@ -14,6 +14,8 @@ import '../l10n/app_localizations.dart';
 import 'export_file.dart';
 import 'part_widgets.dart';
 import 'sheet_metal_model.dart';
+import 'sketch_model.dart';
+import 'sketch_page.dart';
 
 /// Extension of a saved sheet metal part.
 const partExtension = 'dcpart';
@@ -201,6 +203,25 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     }
   }
 
+  /// Edits the sketch of the selected piece on a page of its own.
+  Future<void> _editSketch() async {
+    final path = _m.selected;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (context) => SketchPage(
+          model: SketchModel(_m.sketch, unitsPerMm: unitsPerMm(_m.units)),
+          onFinish: (s) {
+            _m.selected = path;
+            return _m.applySketch(s) ? null : _m.error;
+          },
+        ),
+      ),
+    );
+    // A refusal was shown there.
+    if (mounted && _m.error != null) _m.selected = path;
+  }
+
   void _place() {
     widget.onPlace(_m.flat);
     Navigator.pop(context);
@@ -234,17 +255,18 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
           Text(l.sheetFolded),
         ],
       ),
-      panel: _Panel(_m, _view),
+      panel: _Panel(_m, _view, _editSketch),
     );
   }
 }
 
 /// The part's numbers.
 class _Panel extends StatelessWidget {
-  const _Panel(this.m, this.view);
+  const _Panel(this.m, this.view, this.onSketch);
 
   final SheetMetalModel m;
   final CadPartController view;
+  final VoidCallback onSketch;
 
   @override
   Widget build(BuildContext context) {
@@ -386,6 +408,11 @@ class _Panel extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
+                FilledButton.tonalIcon(
+                  onPressed: onSketch,
+                  icon: const Icon(Icons.draw_outlined, size: 18),
+                  label: Text(l.sketchEdit),
+                ),
                 OutlinedButton.icon(
                   onPressed: () => m.addHole(round: true),
                   icon: const Icon(Icons.circle_outlined, size: 18),
@@ -774,10 +801,12 @@ class _Panel extends StatelessWidget {
     );
 
     final jog = f.jog;
+    // A shape of its own has no miters, and one way to measure it.
+    final shaped = f.outline != null;
     return [
       if (jog != null) number(l.propHeight, jog, (v) => f.copyWith(jog: v)),
-      number(l.propLength, f.length, (v) => f.copyWith(length: v)),
-      if (jog == null)
+      number(l.propLength, f.length, f.withLength),
+      if (jog == null && !shaped)
         choice(l.sheetMeasure, f.measure, {
           FlangeLength.outside: l.sheetMeasureOutside,
           FlangeLength.tangent: l.sheetMeasureTangent,
@@ -817,7 +846,7 @@ class _Panel extends StatelessWidget {
       number(l.sheetEndInset, f.endInset, (v) => f.copyWith(endInset: v)),
       for (final c in corners)
         if (_same(c.second, path)) ...corner(c, first: false),
-      if (jog == null && !closed(false))
+      if (jog == null && !shaped && !closed(false))
         number(
           l.sheetStartMiter,
           f.startMiter * 180 / math.pi,
@@ -825,7 +854,7 @@ class _Panel extends StatelessWidget {
         ),
       for (final c in corners)
         if (_same(c.first, path)) ...corner(c, first: true),
-      if (jog == null && !closed(true))
+      if (jog == null && !shaped && !closed(true))
         number(
           l.sheetEndMiter,
           f.endMiter * 180 / math.pi,

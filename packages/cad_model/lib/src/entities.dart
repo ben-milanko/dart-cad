@@ -515,6 +515,46 @@ class CadViewport extends CadEntity {
   static bool canBeBoundary(CadEntity e) =>
       e is CadPolyline || e is CadCircle || e is CadEllipse || e is CadSpline;
 
+  /// Whether a file that cuts this to [shape] can mean it. The window is the
+  /// box round its shape, but drawings converted from MicroStation name
+  /// shapes that are nowhere near it, which would hide all it shows.
+  bool canBeCutTo(CadEntity shape) {
+    if (!canBeBoundary(shape)) return false;
+    var minX = double.infinity, minY = double.infinity;
+    var maxX = double.negativeInfinity, maxY = double.negativeInfinity;
+    void add(CadVec3 p, [double r = 0]) {
+      if (p.x - r < minX) minX = p.x - r;
+      if (p.y - r < minY) minY = p.y - r;
+      if (p.x + r > maxX) maxX = p.x + r;
+      if (p.y + r > maxY) maxY = p.y + r;
+    }
+
+    switch (shape) {
+      // Seen from behind, their coordinates are mirrored.
+      case CadPolyline(:final normal, :final is3d) when !is3d && normal.z <= 0:
+      case CadCircle(:final normal) when normal.z <= 0:
+        return true;
+      case CadPolyline(:final vertices):
+        for (final v in vertices) {
+          add(CadVec3(v.x, v.y));
+        }
+      case CadCircle(:final center, :final radius):
+        add(center, radius);
+      case CadEllipse(:final center, :final majorAxis):
+        add(center, majorAxis.length);
+      case CadSpline(:final controlPoints, :final fitPoints):
+        controlPoints.forEach(add);
+        fitPoints.forEach(add);
+      default:
+    }
+    // Nothing to go by when it has no points.
+    return minX > maxX ||
+        minX <= center.x + width / 2 &&
+            maxX >= center.x - width / 2 &&
+            minY <= center.y + height / 2 &&
+            maxY >= center.y - height / 2;
+  }
+
   /// Paper-space centre and size of the window.
   final CadVec3 center;
   final double width, height;
@@ -640,6 +680,8 @@ class CadLeader extends CadEntity {
     this.horizontal = const CadVec3(1, 0, 0),
     this.arrowSize = defaultArrowSize,
     this.arrowBlock = '',
+    this.note,
+    this.underlined = false,
   });
 
   /// Arrowhead length where nothing gives one (AutoCAD's own default).
@@ -666,6 +708,58 @@ class CadLeader extends CadEntity {
   /// Block drawn as the arrowhead, one unit long and pointing along +X with
   /// its tip at the origin. Empty is the usual filled triangle.
   final String arrowBlock;
+
+  /// The text, tolerance or block reference this leads to: an entity of the
+  /// same space by identity, so that one follows when the other moves.
+  final CadEntity? note;
+
+  /// Whether the last of [vertices] ends a line under the [note] (see
+  /// [underNote]), so that the leader arrives at the one before it.
+  final bool underlined;
+
+  /// Where the leader arrives at its note.
+  CadVec3 get end => vertices[vertices.length - (underlined ? 2 : 1)];
+
+  /// Whether [e] can be the [note] of a leader.
+  static bool canBeNote(CadEntity? e) =>
+      e is CadMText || e is CadTolerance || e is CadInsert;
+
+  CadLeader copyWith({
+    CadEntityProps? props,
+    List<CadVec3>? vertices,
+    CadVec3? normal,
+    CadVec3? horizontal,
+    double? arrowSize,
+  }) => CadLeader(
+    props ?? this.props,
+    vertices: vertices ?? this.vertices,
+    arrow: arrow,
+    splined: splined,
+    style: style,
+    normal: normal ?? this.normal,
+    horizontal: horizontal ?? this.horizontal,
+    arrowSize: arrowSize ?? this.arrowSize,
+    arrowBlock: arrowBlock,
+    note: note,
+    underlined: underlined,
+  );
+
+  /// This leading to [note]. Without one there is nothing to underline.
+  CadLeader withNote(CadEntity? note) => CadLeader(
+    props,
+    vertices: note == null && underlined
+        ? vertices.sublist(0, vertices.length - 1)
+        : vertices,
+    arrow: arrow,
+    splined: splined,
+    style: style,
+    normal: normal,
+    horizontal: horizontal,
+    arrowSize: arrowSize,
+    arrowBlock: arrowBlock,
+    note: note,
+    underlined: underlined && note != null,
+  );
 
   /// [vertices] with the line AutoCAD continues underneath a note that sits
   /// above it, [length] long. Files don't store its end as a vertex. It

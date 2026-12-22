@@ -407,9 +407,13 @@ class CadDisplayListBuilder {
         lineweight: p.lineweight,
         endlessFrom: from(p.endlessFrom),
       ),
-      CadFill() => CadFill(p.layer, p.color, [
-        for (final r in p.rings) map(r),
-      ], arcs: p.arcs == null ? null : [for (final a in p.arcs!) mapArcs(a)]),
+      CadFill() => CadFill(
+        p.layer,
+        p.color,
+        [for (final r in p.rings) map(r)],
+        arcs: p.arcs == null ? null : [for (final a in p.arcs!) mapArcs(a)],
+        isBand: p.isBand,
+      ),
       CadTextRun() => () {
         final s = m.planarScale;
         return CadTextRun(
@@ -1019,6 +1023,7 @@ class CadDisplayListBuilder {
     List<List<CadVec3>> rings,
     CadMatrix m, {
     List<List<CadArcSpan>?>? arcs,
+    bool isBand = false,
   }) {
     final out = <Float64List>[];
     final outArcs = <List<CadArcSpan>?>[];
@@ -1041,6 +1046,7 @@ class CadDisplayListBuilder {
       color,
       out,
       arcs: outArcs.any((a) => a != null) ? outArcs : null,
+      isBand: isBand,
     );
     if (spatial) {
       fill.spatial = CadSpatial(
@@ -1540,7 +1546,7 @@ class CadDisplayListBuilder {
     final z = p.elevation;
     final n = p.closed ? v.length : v.length - 1;
     if (_donut(p) case final whole?) {
-      _fill(layer, color, whole, m);
+      _fill(layer, color, whole, m, isBand: true);
       return;
     }
     final rings = <List<CadVec3>>[];
@@ -1563,7 +1569,7 @@ class CadDisplayListBuilder {
     // Each band is its own fill so overlapping joints don't cancel out
     // under the even-odd rule.
     for (final r in rings) {
-      _fill(layer, color, [r], m);
+      _fill(layer, color, [r], m, isBand: true);
     }
   }
 
