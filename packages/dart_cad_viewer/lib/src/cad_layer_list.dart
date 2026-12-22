@@ -275,6 +275,7 @@ class _LayerRowState extends State<_LayerRow> {
         c.editable && c.currentLayer.toUpperCase() == name.toUpperCase();
     final locked = c.isLayerLocked(name);
     final frozen = c.isLayerFrozen(name);
+    final hidden = c.isFrozenInViewport(name);
     final s = cadL10n(context);
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
@@ -390,6 +391,17 @@ class _LayerRowState extends State<_LayerRow> {
                           : () => c.setLayerFrozen(name, !frozen),
                       child: Text(frozen ? s.thawLayer : s.freezeLayer),
                     ),
+                    if (c.activeViewport != null)
+                      MenuItemButton(
+                        leadingIcon: Icon(
+                          hidden ? Icons.wb_sunny_outlined : Icons.ac_unit,
+                          size: 18,
+                        ),
+                        onPressed: () => c.setFrozenInViewport(name, !hidden),
+                        child: Text(
+                          hidden ? s.thawInViewport : s.freezeInViewport,
+                        ),
+                      ),
                     SubmenuButton(
                       leadingIcon: const Icon(Icons.palette_outlined, size: 18),
                       menuChildren: [

@@ -1603,4 +1603,20 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get noteHeightIgnored => 'Il valore Z è stato ignorato';
+
+  @override
+  String get helpMspace => 'Lavora sul modello in una finestra del layout';
+
+  @override
+  String get helpPspace => 'Torna da una finestra al layout';
+
+  @override
+  String get noteNoViewport =>
+      'Questo layout non ha finestre in cui lavorare. Disegnarne una con MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Congela in questa finestra';
+
+  @override
+  String get thawInViewport => 'Scongela in questa finestra';
 }

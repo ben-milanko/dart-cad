@@ -464,5 +464,10 @@
   "osnapTangent": "Tangente",
   "osnapNone": "Keiner",
   "noteNoSnap": "Hier nicht gefunden: {snap}",
-  "noteHeightIgnored": "Der Z-Wert wurde ignoriert"
+  "noteHeightIgnored": "Der Z-Wert wurde ignoriert",
+  "helpMspace": "Im Modell in einem Ansichtsfenster des Layouts arbeiten",
+  "helpPspace": "Vom Ansichtsfenster zum Layout zurückkehren",
+  "noteNoViewport": "Dieses Layout hat kein Ansichtsfenster zum Arbeiten. Zeichnen Sie eines mit MVIEW.",
+  "freezeInViewport": "In diesem Ansichtsfenster frieren",
+  "thawInViewport": "In diesem Ansichtsfenster tauen"
 }

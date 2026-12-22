@@ -464,5 +464,10 @@
   "osnapTangent": "Teğet",
   "osnapNone": "Yok",
   "noteNoSnap": "Burada bulunamadı: {snap}",
-  "noteHeightIgnored": "Z değeri yok sayıldı"
+  "noteHeightIgnored": "Z değeri yok sayıldı",
+  "helpMspace": "Yerleşimin bir görünüm penceresinde model üzerinde çalış",
+  "helpPspace": "Görünüm penceresinden yerleşime dön",
+  "noteNoViewport": "Bu yerleşimde çalışılacak görünüm penceresi yok. MVIEW ile bir tane çizin.",
+  "freezeInViewport": "Bu görünüm penceresinde dondur",
+  "thawInViewport": "Bu görünüm penceresinde çöz"
 }

@@ -283,5 +283,6 @@
   "solidNeedsOutline": "Önce kapalı bir kontur seçin.",
   "statusTrack": "NKİZLE",
   "statusTrackTooltip": "Nesne kenetleme izlemesi (F11)",
-  "statusMenuTooltip": "{mode}. Ayarlar için sağ tıklayın"
+  "statusMenuTooltip": "{mode}. Ayarlar için sağ tıklayın",
+  "viewportLeave": "Sayfaya dön"
 }

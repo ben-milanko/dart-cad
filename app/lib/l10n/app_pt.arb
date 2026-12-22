@@ -283,5 +283,6 @@
   "solidNeedsOutline": "Selecione primeiro um contorno fechado.",
   "statusTrack": "RASTREIO",
   "statusTrackTooltip": "Rastreamento de snap ao objeto (F11)",
-  "statusMenuTooltip": "{mode}. Clique com o botão direito para configurar"
+  "statusMenuTooltip": "{mode}. Clique com o botão direito para configurar",
+  "viewportLeave": "Voltar à folha"
 }

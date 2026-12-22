@@ -283,5 +283,6 @@
   "solidNeedsOutline": "请先选择一个闭合轮廓。",
   "statusTrack": "对象追踪",
   "statusTrackTooltip": "对象捕捉追踪（F11）",
-  "statusMenuTooltip": "{mode}。右键单击可进行设置"
+  "statusMenuTooltip": "{mode}。右键单击可进行设置",
+  "viewportLeave": "返回图纸"
 }

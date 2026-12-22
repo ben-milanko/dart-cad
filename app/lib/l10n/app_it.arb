@@ -283,5 +283,6 @@
   "solidNeedsOutline": "Selezionare prima un contorno chiuso.",
   "statusTrack": "OPUNTAM",
   "statusTrackTooltip": "Puntamento snap ad oggetto (F11)",
-  "statusMenuTooltip": "{mode}. Clic destro per le impostazioni"
+  "statusMenuTooltip": "{mode}. Clic destro per le impostazioni",
+  "viewportLeave": "Torna al foglio"
 }

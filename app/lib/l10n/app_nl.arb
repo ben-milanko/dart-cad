@@ -283,5 +283,6 @@
   "solidNeedsOutline": "Selecteer eerst een gesloten omtrek.",
   "statusTrack": "OTRACK",
   "statusTrackTooltip": "Objectsnaptracking (F11)",
-  "statusMenuTooltip": "{mode}. Klik met rechts voor instellingen"
+  "statusMenuTooltip": "{mode}. Klik met rechts voor instellingen",
+  "viewportLeave": "Terug naar het blad"
 }

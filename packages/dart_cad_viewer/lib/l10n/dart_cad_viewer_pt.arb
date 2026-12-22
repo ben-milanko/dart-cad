@@ -464,5 +464,10 @@
   "osnapTangent": "Tangente",
   "osnapNone": "Nenhum",
   "noteNoSnap": "Não encontrado aqui: {snap}",
-  "noteHeightIgnored": "O valor Z foi ignorado"
+  "noteHeightIgnored": "O valor Z foi ignorado",
+  "helpMspace": "Trabalhar no modelo dentro de uma janela de visualização do layout",
+  "helpPspace": "Voltar da janela de visualização para o layout",
+  "noteNoViewport": "Este layout não tem janela de visualização para trabalhar. Desenhe uma com MVIEW.",
+  "freezeInViewport": "Congelar nesta janela de visualização",
+  "thawInViewport": "Descongelar nesta janela de visualização"
 }

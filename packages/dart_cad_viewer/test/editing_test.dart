@@ -500,7 +500,7 @@ void main() {
     );
   });
 
-  testWidgets('double-click in a viewport goes to the model', (t) async {
+  testWidgets('double-click in a viewport works on the model in it', (t) async {
     final hit = _line(10, 10, 90, 10);
     CadViewport view(double x, {bool on = true}) => CadViewport(
       const CadEntityProps(),
@@ -544,14 +544,31 @@ void main() {
       await g.up();
       await t.pump(const Duration(milliseconds: 50));
     }
-    expect(c.space, const CadModelSpace());
+    expect(c.layout!.name, 'S');
+    expect(c.entities, same(d.modelSpace));
+    expect(c.sheetScale, scale);
     expect(c.scale, closeTo(scale / 2, 1e-9));
-    expect(c.selection.single, same(hit));
+    expect(c.rotation, closeTo(math.pi / 2, 1e-12));
+    expect(c.entityAt(c.toWorld(screen)), same(hit));
     expect(
       (c.toScreen(const Offset(40, 10)) - screen).distance,
       lessThan(1e-6),
     );
-    expect(c.openViewport(screen), isFalse, reason: 'already in the model');
+    expect(c.openViewport(screen), isFalse, reason: 'already in it');
+
+    // Again beside it goes back to the sheet.
+    for (var i = 0; i < 2; i++) {
+      final g = await t.startGesture(
+        t.getTopLeft(find.byType(CadView)) +
+            c.activeViewportRect!.topLeft -
+            const Offset(20, 20),
+        kind: PointerDeviceKind.mouse,
+      );
+      await g.up();
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    expect(c.activeViewport, isNull);
+    expect(c.toScreen(shown), screen);
   });
 
   testWidgets('hover shows rollover and snap markers', (t) async {

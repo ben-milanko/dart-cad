@@ -464,5 +464,10 @@
   "osnapTangent": "接線",
   "osnapNone": "なし",
   "noteNoSnap": "ここには見つかりません: {snap}",
-  "noteHeightIgnored": "Z 値は無視されました"
+  "noteHeightIgnored": "Z 値は無視されました",
+  "helpMspace": "レイアウトのビューポート内でモデルを編集",
+  "helpPspace": "ビューポートからレイアウトに戻る",
+  "noteNoViewport": "このレイアウトには作業できるビューポートがありません。MVIEW で作成してください。",
+  "freezeInViewport": "このビューポートでフリーズ",
+  "thawInViewport": "このビューポートでフリーズ解除"
 }

@@ -283,5 +283,6 @@
   "solidNeedsOutline": "Seleccione primero un contorno cerrado.",
   "statusTrack": "RASTREO",
   "statusTrackTooltip": "Rastreo de referencia a objetos (F11)",
-  "statusMenuTooltip": "{mode}. Clic derecho para configurar"
+  "statusMenuTooltip": "{mode}. Clic derecho para configurar",
+  "viewportLeave": "Volver a la hoja"
 }

@@ -283,5 +283,6 @@
   "solidNeedsOutline": "Select a closed outline first.",
   "statusTrack": "TRACK",
   "statusTrackTooltip": "Object snap tracking (F11)",
-  "statusMenuTooltip": "{mode}. Right-click for settings"
+  "statusMenuTooltip": "{mode}. Right-click for settings",
+  "viewportLeave": "Back to the sheet"
 }

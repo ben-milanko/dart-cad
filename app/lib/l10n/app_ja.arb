@@ -283,5 +283,6 @@
   "solidNeedsOutline": "先に閉じた輪郭を選択してください。",
   "statusTrack": "Oトラック",
   "statusTrackTooltip": "オブジェクト スナップ トラッキング（F11）",
-  "statusMenuTooltip": "{mode}。右クリックで設定"
+  "statusMenuTooltip": "{mode}。右クリックで設定",
+  "viewportLeave": "シートに戻る"
 }

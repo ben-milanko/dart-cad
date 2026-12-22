@@ -1037,4 +1037,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. Щёлкните правой кнопкой для настройки';
   }
+
+  @override
+  String get viewportLeave => 'Вернуться на лист';
 }

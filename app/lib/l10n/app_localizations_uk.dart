@@ -1040,4 +1040,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. Клацніть правою кнопкою, щоб налаштувати';
   }
+
+  @override
+  String get viewportLeave => 'Повернутися на аркуш';
 }

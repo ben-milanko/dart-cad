@@ -70,12 +70,17 @@ class CadPictureRecorder {
     this.background,
     this.fontFamily,
     this.showLineweights = true,
+    double? unitsPerMm,
     this.pixelsPerUnit,
     this.colorOverride,
     this.hairlineWidth = 0,
     this.devicePixelRatio = 1,
     this.images = const {},
-  });
+  }) : unitsPerMm = unitsPerMm ?? displayList.unitsPerMm;
+
+  /// Drawing units per millimetre of paper, for lineweights; the display
+  /// list's own unless it is seen through a viewport.
+  final double? unitsPerMm;
 
   /// Pictures for the display list's [CadRaster]s, by their file. Null
   /// draws nothing (still being decoded); a file not listed shows its name.
@@ -118,7 +123,7 @@ class CadPictureRecorder {
   /// Stroke width in drawing units for a lineweight (hundredths of a mm);
   /// 0 is a hairline.
   double _width(int lineweight) {
-    final perMm = displayList.unitsPerMm;
+    final perMm = unitsPerMm;
     if (!showLineweights || perMm == null || lineweight <= 0) {
       return hairlineWidth;
     }
