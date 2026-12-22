@@ -91,6 +91,7 @@ void main() {
   touchTests();
   moreCommandTests();
   dimensionTests();
+  dimensionKindTests();
   draftingAidTests();
   layerTests();
   modifyCommandTests();
@@ -971,6 +972,194 @@ void dimensionTests() {
     expect(text().text, '100');
     expect(text().xAxis.x, closeTo(1, 1e-9));
     expect(text().position.x, closeTo(-50, 1e-6));
+  });
+}
+
+void dimensionKindTests() {
+  Future<CadViewController> start(
+    WidgetTester t, [
+    List<CadEntity> entities = const [],
+  ]) async {
+    final c = await _pump(
+      t,
+      CadDrawing(layers: {'0': const CadLayer('0')}, modelSpace: [...entities]),
+    );
+    c.osnapOn = false;
+    c.polarOn = false;
+    return c;
+  }
+
+  void type(CadViewController c, List<String> input) =>
+      input.forEach(c.commandInput);
+  String shown(CadViewController c) => (c.entities.last as CadDimension).picture
+      .whereType<CadMText>()
+      .single
+      .text;
+
+  testWidgets('DIMRADIUS and DIMDIAMETER', (t) async {
+    final c = await start(t, [
+      const CadCircle(CadEntityProps(), center: CadVec3(50, 50), radius: 20),
+      _line(0, 0, 100, 0),
+    ]);
+    c.runCommand('DRA');
+    expect(c.command!.picksObjects, isTrue);
+    expect(c.command!.preview(Offset.zero), isEmpty);
+    type(c, ['300,300', '50,0']); // nothing there, then a line
+    expect(c.history.last, 'Pick an arc or a circle.');
+    type(c, ['70,50']);
+    expect(c.command!.prompt, 'Specify dimension line location');
+    expect(c.command!.preview(const Offset(60, 60)), hasLength(1));
+    expect(c.command!.readout(Offset.zero), isNull);
+    type(c, ['50,50']); // no direction from the centre
+    expect(c.command, isNotNull);
+    type(c, ['100,50']);
+    expect((c.command, shown(c)), (null, 'R20'));
+    c.runCommand('DDI');
+    type(c, ['50,70', '50,55']);
+    expect(shown(c), 'Ø40');
+    c.undo();
+    expect(shown(c), 'R20');
+  });
+
+  testWidgets('DIMANGULAR', (t) async {
+    final c = await start(t, [
+      _line(0, 0, 100, 0),
+      _line(0, 0, 0, 100),
+      _line(0, 150, 100, 150),
+      const CadArc(
+        CadEntityProps(),
+        center: CadVec3(200, 0),
+        radius: 50,
+        startAngle: 0,
+        endAngle: math.pi / 3,
+      ),
+      const CadCircle(CadEntityProps(), center: CadVec3(400, 0), radius: 50),
+      const CadPoint(CadEntityProps(), position: CadVec3(300, 100)),
+    ]);
+    c.runCommand('DAN');
+    type(c, ['300,100']);
+    expect(c.history.last, 'Pick an arc, a circle or a line.');
+    type(c, ['500,500', '50,0']);
+    expect(c.command!.prompt, 'Select second line');
+    type(c, ['250,0']);
+    expect(c.history.last, 'Pick a line.');
+    type(c, ['50,150']);
+    expect(c.history.last, contains('parallel'));
+    type(c, ['0,50']);
+    expect(c.command!.prompt, 'Specify dimension arc location');
+    expect(c.command!.preview(const Offset(20, 20)), hasLength(1));
+    type(c, ['20,20']);
+    expect((c.command, shown(c)), (null, '90°'));
+
+    c.runCommand('DAN');
+    type(c, ['250,0', '270,20']);
+    expect(shown(c), '60°');
+
+    c.runCommand('DAN');
+    type(c, ['450,0']);
+    expect(c.command!.prompt, 'Specify second angle endpoint');
+    type(c, ['400,80', '440,40']);
+    expect(shown(c), '90°');
+
+    c.runCommand('DAN');
+    c.enter();
+    expect(c.command!.prompt, 'Specify angle vertex');
+    expect(c.command!.preview(Offset.zero), isEmpty);
+    type(c, ['0,0', '0,0', '10,0']);
+    expect(c.command!.preview(const Offset(0, 10)), hasLength(2));
+    type(c, ['10,10', '20,5']);
+    expect(shown(c), '45°');
+
+    c.runCommand('DAN');
+    type(c, ['50,0']);
+    c.enter();
+    expect(c.command, isNull);
+  });
+
+  testWidgets('DIMORDINATE', (t) async {
+    final c = await start(t);
+    c.runCommand('DOR');
+    expect(c.command!.keyword('X'), isFalse);
+    type(c, ['12,34']);
+    expect(c.command!.preview(const Offset(12, 34)), isEmpty);
+    type(c, ['@0,40']);
+    expect(shown(c), '12');
+    c.runCommand('DOR');
+    type(c, ['12,34', 'Y', '12,80']);
+    expect(shown(c), '34');
+  });
+
+  testWidgets('DIMCONTINUE and DIMBASELINE', (t) async {
+    final c = await start(t);
+    c.runCommand('DCO');
+    expect(c.command, isNull);
+    expect(c.history.last, 'There is no dimension to go on from yet.');
+
+    c.runCommand('DLI');
+    type(c, ['0,0', '100,0', '50,30']);
+    c.runCommand('DCO');
+    expect(c.command!.keywords, ['Select']);
+    expect(c.command!.preview(const Offset(130, 0)), hasLength(1));
+    expect(c.command!.readout(Offset.zero), isNull);
+    type(c, ['130,0']);
+    expect(shown(c), '30');
+    type(c, ['170,0']);
+    expect(shown(c), '40');
+    type(c, ['U']);
+    expect((c.entities.length, shown(c)), (2, '30'));
+    type(c, ['190,0']);
+    expect(shown(c), '60');
+    c.enter();
+    expect((c.command, c.entities.length), (null, 3));
+
+    // From the left end of the first one.
+    c.runCommand('DBA');
+    type(c, ['S']);
+    expect(c.command!.prompt, contains('dimension to go on from'));
+    c.enter(); // back without picking
+    type(c, ['S', '500,500', '20,30', '150,0']);
+    expect(shown(c), '150');
+    final at = (c.entities.last as CadDimension).points[2].y;
+    expect(at, greaterThan(30));
+    type(c, ['200,0']);
+    expect(shown(c), '200');
+    expect(
+      (c.entities.last as CadDimension).points[2].y - at,
+      closeTo(at - 30, 1e-9),
+    );
+    c.enter();
+
+    // A selected dimension comes before the last one.
+    c.select([c.entities.first]);
+    c.runCommand('DCO');
+    type(c, ['105,0']);
+    expect(shown(c), '5');
+    c.enter();
+    c.addEntities([_line(0, -50, 10, -50)]);
+    c.runCommand('DCO');
+    type(c, ['S', '5,-50']);
+    expect(c.history.last, contains("can't be continued"));
+  });
+
+  testWidgets('DIMLINEAR offers the other kinds', (t) async {
+    final c = await start(t);
+    for (final (typed, name) in [
+      ('G', 'DIMALIGNED'),
+      ('al', 'DIMALIGNED'),
+      ('R', 'DIMRADIUS'),
+      ('Diameter', 'DIMDIAMETER'),
+      ('A', 'DIMANGULAR'),
+      ('O', 'DIMORDINATE'),
+    ]) {
+      c.runCommand('DLI');
+      expect(c.command!.keywords, hasLength(7));
+      type(c, [typed]);
+      expect(c.command!.name, name);
+    }
+    c.runCommand('DLI');
+    type(c, ['0,0']);
+    expect(c.command!.keywords, isEmpty);
+    expect(c.command!.keyword('X'), isFalse);
   });
 }
 

@@ -1156,6 +1156,101 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => 'Scale objects to the alignment points? <No>';
+
+  @override
+  String get helpDimradius => 'Radius of a circle or arc';
+
+  @override
+  String get helpDimdiameter => 'Diameter of a circle or arc';
+
+  @override
+  String get helpDimangular => 'Angle between lines, of an arc or at a vertex';
+
+  @override
+  String get helpDimordinate => 'X or Y coordinate of a point';
+
+  @override
+  String get helpDimcontinue => 'Dimensions in a row from the last one';
+
+  @override
+  String get helpDimbaseline =>
+      'Dimensions from the same start as the last one';
+
+  @override
+  String get keywordAligned => 'Aligned';
+
+  @override
+  String get keywordAngular => 'Angular';
+
+  @override
+  String get keywordOrdinate => 'Ordinate';
+
+  @override
+  String get keywordContinue => 'Continue';
+
+  @override
+  String get keywordBaseline => 'Baseline';
+
+  @override
+  String get keywordSelect => 'Select';
+
+  @override
+  String get keywordXdatum => 'X coordinate';
+
+  @override
+  String get keywordYdatum => 'Y coordinate';
+
+  @override
+  String get promptDimArc => 'Select arc or circle';
+
+  @override
+  String get promptDimAngle =>
+      'Select arc, circle or line (Enter to give a vertex)';
+
+  @override
+  String get promptDimSecondLine => 'Select second line';
+
+  @override
+  String get promptDimVertex => 'Specify angle vertex';
+
+  @override
+  String get promptDimAngleFirst => 'Specify first angle endpoint';
+
+  @override
+  String get promptDimAngleSecond => 'Specify second angle endpoint';
+
+  @override
+  String get promptDimArcLocation => 'Specify dimension arc location';
+
+  @override
+  String get promptDimFeature => 'Specify the point to measure';
+
+  @override
+  String get promptDimLeaderEnd => 'Specify leader endpoint';
+
+  @override
+  String get promptDimSelect =>
+      'Select the dimension to go on from, near the end to use';
+
+  @override
+  String get noteDimArc => 'Pick an arc or a circle.';
+
+  @override
+  String get noteDimAngle => 'Pick an arc, a circle or a line.';
+
+  @override
+  String get noteDimLine => 'Pick a line.';
+
+  @override
+  String get noteDimParallel =>
+      'Those lines are parallel, so there is no angle between them.';
+
+  @override
+  String get noteDimNone => 'There is no dimension to go on from yet.';
+
+  @override
+  String get noteDimContinue =>
+      'Radius and diameter dimensions can\'t be continued.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2306,6 +2401,101 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptAlignScale => 'Scale objects to the alignment points? <No>';
+
+  @override
+  String get helpDimradius => 'Radius of a circle or arc';
+
+  @override
+  String get helpDimdiameter => 'Diameter of a circle or arc';
+
+  @override
+  String get helpDimangular => 'Angle between lines, of an arc or at a vertex';
+
+  @override
+  String get helpDimordinate => 'X or Y coordinate of a point';
+
+  @override
+  String get helpDimcontinue => 'Dimensions in a row from the last one';
+
+  @override
+  String get helpDimbaseline =>
+      'Dimensions from the same start as the last one';
+
+  @override
+  String get keywordAligned => 'Aligned';
+
+  @override
+  String get keywordAngular => 'Angular';
+
+  @override
+  String get keywordOrdinate => 'Ordinate';
+
+  @override
+  String get keywordContinue => 'Continue';
+
+  @override
+  String get keywordBaseline => 'Baseline';
+
+  @override
+  String get keywordSelect => 'Select';
+
+  @override
+  String get keywordXdatum => 'X coordinate';
+
+  @override
+  String get keywordYdatum => 'Y coordinate';
+
+  @override
+  String get promptDimArc => 'Select arc or circle';
+
+  @override
+  String get promptDimAngle =>
+      'Select arc, circle or line (Enter to give a vertex)';
+
+  @override
+  String get promptDimSecondLine => 'Select second line';
+
+  @override
+  String get promptDimVertex => 'Specify angle vertex';
+
+  @override
+  String get promptDimAngleFirst => 'Specify first angle endpoint';
+
+  @override
+  String get promptDimAngleSecond => 'Specify second angle endpoint';
+
+  @override
+  String get promptDimArcLocation => 'Specify dimension arc location';
+
+  @override
+  String get promptDimFeature => 'Specify the point to measure';
+
+  @override
+  String get promptDimLeaderEnd => 'Specify leader endpoint';
+
+  @override
+  String get promptDimSelect =>
+      'Select the dimension to go on from, near the end to use';
+
+  @override
+  String get noteDimArc => 'Pick an arc or a circle.';
+
+  @override
+  String get noteDimAngle => 'Pick an arc, a circle or a line.';
+
+  @override
+  String get noteDimLine => 'Pick a line.';
+
+  @override
+  String get noteDimParallel =>
+      'Those lines are parallel, so there is no angle between them.';
+
+  @override
+  String get noteDimNone => 'There is no dimension to go on from yet.';
+
+  @override
+  String get noteDimContinue =>
+      'Radius and diameter dimensions can\'t be continued.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3456,4 +3646,99 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptAlignScale => 'Scale objects to the alignment points? <No>';
+
+  @override
+  String get helpDimradius => 'Radius of a circle or arc';
+
+  @override
+  String get helpDimdiameter => 'Diameter of a circle or arc';
+
+  @override
+  String get helpDimangular => 'Angle between lines, of an arc or at a vertex';
+
+  @override
+  String get helpDimordinate => 'X or Y coordinate of a point';
+
+  @override
+  String get helpDimcontinue => 'Dimensions in a row from the last one';
+
+  @override
+  String get helpDimbaseline =>
+      'Dimensions from the same start as the last one';
+
+  @override
+  String get keywordAligned => 'Aligned';
+
+  @override
+  String get keywordAngular => 'Angular';
+
+  @override
+  String get keywordOrdinate => 'Ordinate';
+
+  @override
+  String get keywordContinue => 'Continue';
+
+  @override
+  String get keywordBaseline => 'Baseline';
+
+  @override
+  String get keywordSelect => 'Select';
+
+  @override
+  String get keywordXdatum => 'X coordinate';
+
+  @override
+  String get keywordYdatum => 'Y coordinate';
+
+  @override
+  String get promptDimArc => 'Select arc or circle';
+
+  @override
+  String get promptDimAngle =>
+      'Select arc, circle or line (Enter to give a vertex)';
+
+  @override
+  String get promptDimSecondLine => 'Select second line';
+
+  @override
+  String get promptDimVertex => 'Specify angle vertex';
+
+  @override
+  String get promptDimAngleFirst => 'Specify first angle endpoint';
+
+  @override
+  String get promptDimAngleSecond => 'Specify second angle endpoint';
+
+  @override
+  String get promptDimArcLocation => 'Specify dimension arc location';
+
+  @override
+  String get promptDimFeature => 'Specify the point to measure';
+
+  @override
+  String get promptDimLeaderEnd => 'Specify leader endpoint';
+
+  @override
+  String get promptDimSelect =>
+      'Select the dimension to go on from, near the end to use';
+
+  @override
+  String get noteDimArc => 'Pick an arc or a circle.';
+
+  @override
+  String get noteDimAngle => 'Pick an arc, a circle or a line.';
+
+  @override
+  String get noteDimLine => 'Pick a line.';
+
+  @override
+  String get noteDimParallel =>
+      'Those lines are parallel, so there is no angle between them.';
+
+  @override
+  String get noteDimNone => 'There is no dimension to go on from yet.';
+
+  @override
+  String get noteDimContinue =>
+      'Radius and diameter dimensions can\'t be continued.';
 }

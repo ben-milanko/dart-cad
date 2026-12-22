@@ -2182,6 +2182,186 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Scale objects to the alignment points? <No>'**
   String get promptAlignScale;
+
+  /// Help for DIMRADIUS.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius of a circle or arc'**
+  String get helpDimradius;
+
+  /// Help for DIMDIAMETER.
+  ///
+  /// In en, this message translates to:
+  /// **'Diameter of a circle or arc'**
+  String get helpDimdiameter;
+
+  /// Help for DIMANGULAR.
+  ///
+  /// In en, this message translates to:
+  /// **'Angle between lines, of an arc or at a vertex'**
+  String get helpDimangular;
+
+  /// Help for DIMORDINATE (coordinates measured from the drawing's origin).
+  ///
+  /// In en, this message translates to:
+  /// **'X or Y coordinate of a point'**
+  String get helpDimordinate;
+
+  /// Help for DIMCONTINUE.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions in a row from the last one'**
+  String get helpDimcontinue;
+
+  /// Help for DIMBASELINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions from the same start as the last one'**
+  String get helpDimbaseline;
+
+  /// DIMLINEAR option: a dimension parallel to its two points.
+  ///
+  /// In en, this message translates to:
+  /// **'Aligned'**
+  String get keywordAligned;
+
+  /// DIMLINEAR option: a dimension of an angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Angular'**
+  String get keywordAngular;
+
+  /// DIMLINEAR option: a dimension of the X or Y coordinate of a point.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordinate'**
+  String get keywordOrdinate;
+
+  /// DIMLINEAR option: carry on from the last dimension, end to end.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get keywordContinue;
+
+  /// DIMLINEAR option: dimensions that share one start and are stacked outwards.
+  ///
+  /// In en, this message translates to:
+  /// **'Baseline'**
+  String get keywordBaseline;
+
+  /// DIMCONTINUE option: pick the dimension to go on from.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get keywordSelect;
+
+  /// DIMORDINATE option: measure the X coordinate.
+  ///
+  /// In en, this message translates to:
+  /// **'X coordinate'**
+  String get keywordXdatum;
+
+  /// DIMORDINATE option: measure the Y coordinate.
+  ///
+  /// In en, this message translates to:
+  /// **'Y coordinate'**
+  String get keywordYdatum;
+
+  /// Command prompt (DIMRADIUS, DIMDIAMETER).
+  ///
+  /// In en, this message translates to:
+  /// **'Select arc or circle'**
+  String get promptDimArc;
+
+  /// Command prompt (DIMANGULAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Select arc, circle or line (Enter to give a vertex)'**
+  String get promptDimAngle;
+
+  /// Command prompt (DIMANGULAR), after a first line was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select second line'**
+  String get promptDimSecondLine;
+
+  /// Command prompt (DIMANGULAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle vertex'**
+  String get promptDimVertex;
+
+  /// Command prompt (DIMANGULAR): a point on the first side of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first angle endpoint'**
+  String get promptDimAngleFirst;
+
+  /// Command prompt (DIMANGULAR): a point on the second side of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second angle endpoint'**
+  String get promptDimAngleSecond;
+
+  /// Command prompt (DIMANGULAR): where the curved dimension line goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify dimension arc location'**
+  String get promptDimArcLocation;
+
+  /// Command prompt (DIMORDINATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify the point to measure'**
+  String get promptDimFeature;
+
+  /// Command prompt (DIMORDINATE): where the line from the point to its text ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify leader endpoint'**
+  String get promptDimLeaderEnd;
+
+  /// Command prompt (DIMCONTINUE, DIMBASELINE), after the Select option.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the dimension to go on from, near the end to use'**
+  String get promptDimSelect;
+
+  /// Command line note (DIMRADIUS, DIMDIAMETER) when something else was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an arc or a circle.'**
+  String get noteDimArc;
+
+  /// Command line note (DIMANGULAR) when something else was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an arc, a circle or a line.'**
+  String get noteDimAngle;
+
+  /// Command line note (DIMANGULAR) when the second object picked isn't a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a line.'**
+  String get noteDimLine;
+
+  /// Command line note (DIMANGULAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Those lines are parallel, so there is no angle between them.'**
+  String get noteDimParallel;
+
+  /// Command line note (DIMCONTINUE, DIMBASELINE).
+  ///
+  /// In en, this message translates to:
+  /// **'There is no dimension to go on from yet.'**
+  String get noteDimNone;
+
+  /// Command line note (DIMCONTINUE, DIMBASELINE) when such a dimension was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius and diameter dimensions can\'t be continued.'**
+  String get noteDimContinue;
 }
 
 class _DartCadViewerLocalizationsDelegate
