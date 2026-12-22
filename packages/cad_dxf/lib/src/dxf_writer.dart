@@ -989,6 +989,12 @@ class _DxfWriter {
         (_followers[e] ??= []).add(handle);
       }
     }
+    for (final l in here) {
+      if (l is! CadLeader || !here.contains(l.note)) continue;
+      final note = l.note!;
+      _linked[note] ??= _alloc();
+      (_followers[note] ??= []).add(_linked[l] = _alloc());
+    }
     for (final d in here) {
       if (d is! CadDimension || d.links.length != d.points.length) continue;
       final links = [
@@ -1448,44 +1454,79 @@ class _DxfWriter {
   }
 
   void _leader(_Out o, CadLeader e, int owner, bool paper) {
+    final note = e.note, linked = _linked[note];
+    final kind = linked == null
+        ? 3
+        : switch (note) {
+            CadMText() => 0,
+            CadTolerance() => 1,
+            CadInsert() => 2,
+            _ => 3,
+          };
+    final style = _dimStyle(e.style);
+    // The line under a note isn't saved: its length comes from the text's.
+    final under = kind == 0 && e.underlined && style.flag(CadDimVar.textAbove);
+    final vertices = under
+        ? e.vertices.sublist(0, e.vertices.length - 1)
+        : e.vertices;
+    var backwards = false;
+    var width = 0.0;
+    if (kind != 3 && e.vertices.length > 1) {
+      final last = e.vertices.last - e.vertices[e.vertices.length - 2];
+      backwards = last.dot(e.horizontal) < 0;
+      if (under) {
+        // An arrowhead of another size is written with a scale of 1.
+        final scale = _ownArrow(e, style) ? 1 : style.scale;
+        width = last.length - style.number(CadDimVar.gap) * scale;
+      }
+    }
     _head(o, 'LEADER', e.props, owner, paper);
     o
       ..raw(100, 'AcDbLeader')
       ..str(3, _dimStyles[e.style])
       ..i(71, e.arrow ? 1 : 0)
       ..i(72, e.splined ? 1 : 0)
-      ..i(73, 3) // no annotation attached
-      ..i(74, 0)
-      ..i(75, 0)
-      ..d(40, 0)
-      ..d(41, 0)
-      ..i(76, e.vertices.length);
-    for (final v in e.vertices) {
+      ..i(73, kind)
+      // The reference has these the wrong way round; see the reader.
+      ..i(74, backwards ? 1 : 0)
+      ..i(75, under ? 1 : 0)
+      ..d(40, note is CadMText && kind == 0 ? note.height : 0)
+      ..d(41, width)
+      ..i(76, vertices.length);
+    for (final v in vertices) {
       o.pt(10, v);
     }
+    if (kind != 3) o.h(340, linked!);
     o
       ..pt(210, e.normal)
       ..pt(211, e.horizontal)
       ..pt(212, CadVec3.zero)
       ..pt(213, CadVec3.zero);
-    _arrowOverrides(o, e);
+    _arrowOverrides(o, e, beside: kind == 0 && !under);
   }
 
   /// The style written under [name].
   CadDimStyle _dimStyle(String name) =>
       _dimStyleDefs[name.toUpperCase()] ?? CadDimStyle(name);
 
+  /// Whether the arrowhead of [e] isn't as big as [style] has it.
+  static bool _ownArrow(CadLeader e, CadDimStyle style) {
+    final size = style.arrowSize * style.scale;
+    return (e.arrowSize - size).abs() > 1e-9 * size.abs();
+  }
+
   /// Gives [e] its arrowhead where the dimension style has another one
   /// (leaders from multileaders or from other formats).
-  void _arrowOverrides(_Out o, CadLeader e) {
+  /// With [beside], its note has no line under it whatever the style says.
+  void _arrowOverrides(_Out o, CadLeader e, {required bool beside}) {
     final style = _dimStyle(e.style);
-    final size = style.arrowSize * style.scale;
     _overrides(o, style, {
-      if ((e.arrowSize - size).abs() > 1e-9 * size.abs()) ...{
+      if (_ownArrow(e, style)) ...{
         CadDimVar.scale: 1.0,
         CadDimVar.arrowSize: e.arrowSize,
       },
       CadDimVar.leaderBlock: e.arrowBlock,
+      if (beside && style.flag(CadDimVar.textAbove)) CadDimVar.textAbove: 0,
     });
   }
 

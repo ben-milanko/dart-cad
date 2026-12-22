@@ -1,0 +1,388 @@
+import 'dart:math' as math;
+
+import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_l10n.dart';
+import 'part_widgets.dart';
+import 'sketch_model.dart';
+import 'sketch_view.dart';
+
+/// Draws and constrains the sketch behind a part.
+class SketchPage extends StatefulWidget {
+  const SketchPage({super.key, required this.model, required this.onFinish});
+
+  final SketchModel model;
+
+  /// Takes the finished sketch. Returns why it can't be used, or null, which
+  /// closes the page.
+  final String? Function(Sketch) onFinish;
+
+  @override
+  State<SketchPage> createState() => _SketchPageState();
+}
+
+class _SketchPageState extends State<SketchPage> {
+  final _view = GlobalKey<SketchViewState>();
+  final _focus = FocusNode();
+  SketchModel get _m => widget.model;
+
+  /// Why finishing was refused, until something changes.
+  String? _problem;
+
+  @override
+  void initState() {
+    super.initState();
+    _m.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    _m.removeListener(_changed);
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _changed() => setState(() => _problem = null);
+
+  void _finish() {
+    final problem = widget.onFinish(_m.sketch);
+    if (problem == null) {
+      Navigator.pop(context);
+    } else {
+      setState(() => _problem = problem);
+    }
+  }
+
+  void _tool(SketchTool t) {
+    _m.tool = t;
+    _focus.requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = appL10n(context);
+    final cad = cadL10n(context);
+    final theme = Theme.of(context);
+    final wide = MediaQuery.sizeOf(context).width >= 720;
+    final number = NumberFormat('0.####', l.localeName);
+    String format(SketchConstraint c) => switch (c.rule) {
+      SketchRule.angle => '${number.format(c.value! * 180 / math.pi)}°',
+      SketchRule.radius => 'R${number.format(c.value)}',
+      SketchRule.diameter => '⌀${number.format(c.value)}',
+      _ => number.format(c.value),
+    };
+    final problem = _problem ?? _m.error;
+    final message = problem != null
+        ? l.sheetCantMake(problem)
+        : switch (_m.refusal) {
+            SketchRefusal.conflict => l.sketchConflict,
+            SketchRefusal.needless => l.sketchNeedless,
+            null => null,
+          };
+    final hint = switch (_m.tool) {
+      SketchTool.select => l.sketchHintSelect,
+      SketchTool.line => l.sketchHintLine,
+      SketchTool.rectangle => l.sketchHintRectangle,
+      SketchTool.circle => l.sketchHintCircle,
+      SketchTool.arc => l.sketchHintArc,
+      SketchTool.fillet => l.sketchHintFillet,
+      SketchTool.dimension => l.sketchHintDimension,
+    };
+
+    final canvas = Stack(
+      children: [
+        Positioned.fill(
+          child: SketchView(
+            key: _view,
+            model: _m,
+            format: format,
+            focusNode: _focus,
+          ),
+        ),
+        PositionedDirectional(
+          top: 8,
+          start: 8,
+          end: 8,
+          child: Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (final (tool, icon, label) in [
+                (SketchTool.select, Icons.near_me_outlined, l.toolSelect),
+                (SketchTool.line, Icons.show_chart, cad.commandLine),
+                (
+                  SketchTool.rectangle,
+                  Icons.rectangle_outlined,
+                  cad.commandRectangle,
+                ),
+                (SketchTool.circle, Icons.circle_outlined, cad.commandCircle),
+                (SketchTool.arc, Icons.architecture, cad.commandArc),
+                (SketchTool.fillet, Icons.rounded_corner, cad.commandFillet),
+                (SketchTool.dimension, Icons.straighten, cad.commandDimension),
+              ])
+                IconButton.filledTonal(
+                  tooltip: label,
+                  isSelected: _m.tool == tool,
+                  icon: Icon(icon),
+                  onPressed: () => _tool(tool),
+                ),
+              IconButton(
+                tooltip: l.zoomExtents,
+                icon: const Icon(Icons.fit_screen_outlined),
+                onPressed: () => _view.currentState?.fit(),
+              ),
+            ],
+          ),
+        ),
+        PositionedDirectional(
+          bottom: 8,
+          start: 16,
+          end: 16,
+          child: IgnorePointer(
+            child: Text(
+              hint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    return CallbackShortcuts(
+      bindings: {
+        for (final meta in [true, false]) ...{
+          SingleActivator(LogicalKeyboardKey.keyZ, meta: meta, control: !meta):
+              _m.undo,
+          SingleActivator(
+            LogicalKeyboardKey.keyZ,
+            meta: meta,
+            control: !meta,
+            shift: true,
+          ): _m.redo,
+        },
+      },
+      child: PopScope(
+        canPop: !_m.dirty,
+        onPopInvokedWithResult: (popped, _) async {
+          if (popped) return;
+          if (await askDiscard(context) && context.mounted) {
+            Navigator.pop(context);
+          }
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(l.sketch),
+            actions: [
+              IconButton(
+                tooltip: l.undo,
+                icon: const Icon(Icons.undo),
+                onPressed: _m.canUndo ? _m.undo : null,
+              ),
+              IconButton(
+                tooltip: l.redo,
+                icon: const Icon(Icons.redo),
+                onPressed: _m.canRedo ? _m.redo : null,
+              ),
+              const SizedBox(width: 8),
+              FilledButton(onPressed: _finish, child: Text(l.sketchFinish)),
+              const SizedBox(width: 12),
+            ],
+          ),
+          body: Column(
+            children: [
+              if (message != null)
+                Material(
+                  color: theme.colorScheme.errorContainer,
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    child: Text(
+                      message,
+                      style: TextStyle(
+                        color: theme.colorScheme.onErrorContainer,
+                      ),
+                    ),
+                  ),
+                ),
+              Expanded(
+                child: Flex(
+                  direction: wide ? Axis.horizontal : Axis.vertical,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(flex: 3, child: canvas),
+                    if (wide)
+                      const VerticalDivider(width: 1)
+                    else
+                      const Divider(height: 1),
+                    if (wide)
+                      SizedBox(width: 320, child: _panel(context))
+                    else
+                      Expanded(flex: 2, child: _panel(context)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _ruleName(SketchRule rule) {
+    final l = appL10n(context);
+    final cad = cadL10n(context);
+    return switch (rule) {
+      SketchRule.coincident => l.sketchCoincident,
+      SketchRule.horizontal => cad.keywordHorizontal,
+      SketchRule.vertical => cad.keywordVertical,
+      SketchRule.parallel => l.sketchParallel,
+      SketchRule.perpendicular => cad.osnapPerpendicular,
+      SketchRule.collinear => l.sketchCollinear,
+      SketchRule.tangent => cad.osnapTangent,
+      SketchRule.equal => l.sketchEqual,
+      SketchRule.symmetric => l.sketchSymmetric,
+      SketchRule.concentric => l.sketchConcentric,
+      SketchRule.midpoint => cad.osnapMidpoint,
+      SketchRule.fixed => l.sketchFixed,
+      SketchRule.distance => l.propLength,
+      SketchRule.distanceX => 'X',
+      SketchRule.distanceY => 'Y',
+      SketchRule.radius => l.propRadius,
+      SketchRule.diameter => l.propDiameter,
+      SketchRule.angle => l.propAngle,
+    };
+  }
+
+  Widget _panel(BuildContext context) {
+    final l = appL10n(context);
+    final theme = Theme.of(context);
+    final s = _m.sketch;
+    final picked = _m.selected.where((i) => !s.hasConstraint(i)).toSet();
+    final curves = picked.where(s.hasCurve).toList();
+    final sizes = [
+      for (final c in s.constraints)
+        if (c.rule.isDimension) c,
+    ];
+    // A point's constraints include those of joined points only by name, so
+    // a curve lists those of its points as well.
+    final near = {...picked, for (final c in curves) ...s.curve(c).points};
+    final held = [
+      for (final c in s.constraints)
+        if (!c.rule.isDimension &&
+            (_m.selected.contains(c.id) || c.of.any(near.contains)))
+          c,
+    ];
+    return Material(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          ListTile(
+            dense: true,
+            leading: Icon(
+              _m.freedom == 0 ? Icons.lock_outline : Icons.open_with,
+              color: theme.colorScheme.primary,
+            ),
+            title: Text(
+              _m.freedom == 0 ? l.sketchDefined : l.sketchFree(_m.freedom),
+            ),
+          ),
+          PanelHeader(l.sketchConstraints),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: picked.isEmpty
+                ? Text(
+                    l.sketchPickFirst,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  )
+                : Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final rule in SketchRule.values)
+                        if (!rule.isDimension && _m.canConstrain(rule))
+                          OutlinedButton(
+                            onPressed: () => _m.constrain(rule),
+                            child: Text(
+                              '${sketchGlyph(rule)}  ${_ruleName(rule)}',
+                            ),
+                          ),
+                      if (curves.isNotEmpty)
+                        FilterChip(
+                          label: Text(l.sketchConstruction),
+                          selected: curves.every(
+                            (i) => s.curve(i).construction,
+                          ),
+                          onSelected: (_) => _m.toggleConstruction(),
+                        ),
+                      OutlinedButton.icon(
+                        onPressed: _m.deleteSelected,
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        label: Text(l.sheetDeleteForm),
+                      ),
+                    ],
+                  ),
+          ),
+          for (final c in held)
+            ListTile(
+              key: ValueKey('constraint ${c.id}'),
+              dense: true,
+              selected: _m.selected.contains(c.id),
+              leading: Text(sketchGlyph(c.rule)),
+              title: Text(_ruleName(c.rule)),
+              trailing: IconButton(
+                tooltip: l.sheetDeleteForm,
+                icon: const Icon(Icons.close, size: 18),
+                onPressed: () => _m.remove(c.id),
+              ),
+              onTap: () => _m.select(c.id),
+            ),
+          if (sizes.isNotEmpty) PanelHeader(l.sketchDimensions),
+          for (final c in sizes)
+            Material(
+              key: ValueKey('size ${c.id}'),
+              color: _m.selected.contains(c.id)
+                  ? theme.colorScheme.secondaryContainer
+                  : Colors.transparent,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: PanelNumber(
+                      _ruleName(c.rule),
+                      c.rule == SketchRule.angle
+                          ? c.value! * 180 / math.pi
+                          : c.value!,
+                      (v) => _m.setValue(
+                        c.id,
+                        c.rule == SketchRule.angle ? v * math.pi / 180 : v,
+                      ),
+                      // Taking the focus, so that a new size can be typed
+                      // over at once.
+                      key: ValueKey((c.id, _m.selected.contains(c.id))),
+                      autofocus: _m.selected.contains(c.id),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l.sheetDeleteForm,
+                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: () => _m.remove(c.id),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
