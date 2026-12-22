@@ -901,8 +901,11 @@ void main() {
     expect(c.history.last, contains('Unknown command'));
     c.runCommand('POINT');
     c.commandInput('1,1');
-    // Typing another command name while one runs starts it.
-    expect(c.commandInput('LINE'), isTrue);
+    // Typing another command name while one runs doesn't end it.
+    expect(c.commandInput('LINE'), isFalse);
+    expect(c.command, isA<PointCommand>());
+    // A button or menu does.
+    expect(c.runCommand('LINE'), isTrue);
     expect(c.command, isA<LineCommand>());
     expect(c.history, contains('*Cancel*'));
     c.cancel();
