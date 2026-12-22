@@ -1024,4 +1024,128 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => '選択から除外するオブジェクトを選択';
+
+  @override
+  String get commandLengthen => '長さ変更';
+
+  @override
+  String get commandDivide => 'ディバイダ';
+
+  @override
+  String get commandMeasure => 'メジャー';
+
+  @override
+  String get commandAlign => '位置合わせ';
+
+  @override
+  String get helpLengthen => '線分、円弧、ポリラインの長さを変更';
+
+  @override
+  String get helpDivide => 'オブジェクトを等分する位置に点を配置';
+
+  @override
+  String get helpMeasure => 'オブジェクトに沿って等間隔に点を配置';
+
+  @override
+  String get helpAlign => 'オブジェクトを移動、回転して点に合わせる';
+
+  @override
+  String get keywordDelta => '増減';
+
+  @override
+  String get keywordDynamic => 'ダイナミック';
+
+  @override
+  String get keywordPercent => '比率';
+
+  @override
+  String get keywordTotal => '全体';
+
+  @override
+  String get promptLengthenFirst => '長さの変更方法を選ぶか、長さを調べるオブジェクトを選択';
+
+  @override
+  String get promptLengthenSelect => '変更するオブジェクトを選択（Enter で終了）';
+
+  @override
+  String get promptLengthenEnd => '新しい端点を指定';
+
+  @override
+  String get promptLengthenDelta => '長さの増減を入力';
+
+  @override
+  String get promptLengthenDeltaAngle => '角度の増減を入力';
+
+  @override
+  String get promptLengthenPercent => '現在の長さに対する比率 (%) を入力';
+
+  @override
+  String get promptLengthenTotal => '全体の長さを入力';
+
+  @override
+  String get promptLengthenTotalAngle => '全体の角度を入力';
+
+  @override
+  String noteLength(String length) {
+    return '長さ $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return '長さ $length、中心角 $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'オブジェクトをその長さにはできません';
+
+  @override
+  String get noteLengthenUnsupported => '長さを変更できるのは線分、円弧、開いたポリラインだけです';
+
+  @override
+  String get noteLengthenArcsOnly => '角度で長さを変更できるのは円弧だけです';
+
+  @override
+  String get promptDivideSelect => '分割するオブジェクトを選択';
+
+  @override
+  String get promptDivideCount => '分割数を入力';
+
+  @override
+  String get promptMeasureSelect => '計測するオブジェクトを選択';
+
+  @override
+  String get promptMeasureStep => '間隔の長さを入力';
+
+  @override
+  String get noteDivideUnsupported => 'そのオブジェクトに沿って点を配置できません';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '追加した点: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => '1 つ目の元の点を指定';
+
+  @override
+  String get promptAlignTo1 => '1 つ目の目的点を指定';
+
+  @override
+  String get promptAlignFrom2 => '2 つ目の元の点を指定（Enter で移動のみ）';
+
+  @override
+  String get promptAlignTo2 => '2 つ目の目的点を指定';
+
+  @override
+  String get promptAlignFrom3 => '3 つ目の元の点を指定（Enter で続行）';
+
+  @override
+  String get promptAlignTo3 => '3 つ目の目的点を指定';
+
+  @override
+  String get promptAlignScale => '位置合わせ点に基づいて尺度を変更しますか? <いいえ>';
 }

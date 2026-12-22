@@ -9,12 +9,14 @@ class CadDefinitions {
     this.layers = const [],
     this.linetypes = const [],
     this.textStyles = const [],
+    this.dimStyles = const [],
   });
 
   final List<CadBlock> blocks;
   final List<CadLayer> layers;
   final List<CadLinetype> linetypes;
   final List<CadTextStyle> textStyles;
+  final List<CadDimStyle> dimStyles;
 }
 
 /// Entities copied from a drawing, with the blocks, layers, linetypes and
@@ -26,21 +28,37 @@ class CadClipboard {
       _layers = _byName(source.layers.values, (l) => l.name),
       _linetypes = _byName(source.linetypes.values, (l) => l.name),
       _textStyles = _byName(source.textStyles.values, (s) => s.name) {
-    void take(Iterable<CadEntity> es) {
-      for (final e in es) {
-        if (e is! CadInsert) continue;
-        final key = e.block.toUpperCase();
-        final block = source.block(e.block);
-        if (block == null || _blocks.containsKey(key)) continue;
-        _blocks[key] = block;
-        take(block.entities);
-      }
+    late final void Function(Iterable<CadEntity>) take;
+    void takeBlock(String name) {
+      final key = name.toUpperCase();
+      final block = source.block(name);
+      if (block == null || _blocks.containsKey(key)) return;
+      _blocks[key] = block;
+      take(block.entities);
     }
+
+    take = (es) {
+      for (final e in es) {
+        if (e is CadDimension) {
+          take(e.picture);
+          for (final name in _arrowBlocks(e.style).values) {
+            takeBlock(name);
+          }
+        }
+        if (e is CadInsert) takeBlock(e.block);
+      }
+    };
 
     take(this.entities);
   }
 
   final List<CadEntity> entities;
+
+  /// The arrowhead blocks [s] names, by code.
+  static Map<int, String> _arrowBlocks(CadDimStyle s) => {
+    for (var code = CadDimVar.leaderBlock; code <= CadDimVar.block2; code++)
+      if (s.string(code) case final name when name.isNotEmpty) code: name,
+  };
 
   // Keyed by upper-case name. Only the blocks [entities] need, as they can
   // hold most of a drawing.
@@ -66,6 +84,7 @@ class CadClipboard {
     final layers = <String, CadLayer>{};
     final linetypes = <String, CadLinetype>{};
     final textStyles = <String, CadTextStyle>{};
+    final dimStyles = <String, CadDimStyle>{};
     final targetLinetypes = {
       for (final l in target.linetypes.values) l.name.toUpperCase(),
     };
@@ -145,6 +164,20 @@ class CadClipboard {
           }
           final name = place(e.block);
           if (name != e.block) return _reference(e, name);
+        case CadDimension():
+          final arrows = _arrowBlocks(e.style)
+              .map((code, name) => MapEntry(code, place(name)));
+          style(e.style.textStyle);
+          final own = e.style.withValues(arrows);
+          // The name can stand for another style in [target]; a dimension
+          // has all of its own with it.
+          if (target.dimStyle(own.name) == null) {
+            dimStyles.putIfAbsent(own.name.toUpperCase(), () => own);
+          }
+          return e.copyWith(
+            style: own,
+            picture: [for (final part in e.picture) bring(part)],
+          );
         case CadMLine():
           for (final l in e.style.elements) {
             if (l.linetype.name case final n?) linetype(n);
@@ -164,6 +197,7 @@ class CadClipboard {
         layers: [...layers.values],
         linetypes: [...linetypes.values],
         textStyles: [...textStyles.values],
+        dimStyles: [...dimStyles.values],
       ),
     );
   }

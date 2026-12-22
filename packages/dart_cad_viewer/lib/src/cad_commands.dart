@@ -9,6 +9,8 @@ import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_l10n.dart';
 import 'cad_view_controller.dart';
 
+part 'cad_commands_edit.dart';
+
 CadVec3 _v(Offset p) => CadVec3(p.dx, p.dy);
 
 /// An AutoCAD-style command: a sequence of prompts answered with picked
@@ -159,6 +161,10 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'J' || 'JOIN' => JoinCommand(c),
       'DLI' || 'DIMLINEAR' => DimensionCommand(c),
       'DAL' || 'DIMALIGNED' => DimensionCommand(c, aligned: true),
+      'LEN' || 'LENGTHEN' => LengthenCommand(c),
+      'DIV' || 'DIVIDE' => DivideCommand(c),
+      'ME' || 'MEASURE' => DivideCommand(c, measure: true),
+      'AL' || 'ALIGN' => AlignCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       _ => null,
     };
@@ -198,6 +204,10 @@ const commandHelp = <(String, String, String)>[
   ),
   ('CHAMFER', 'CHA', 'Bevel the corner between two lines'),
   ('BREAK', 'BR', 'Remove part of an object, or split it'),
+  ('LENGTHEN', 'LEN', 'Change the length of lines, arcs and polylines'),
+  ('DIVIDE', 'DIV', 'Put points between equal parts of an object'),
+  ('MEASURE', 'ME', 'Put points at equal distances along an object'),
+  ('ALIGN', 'AL', 'Move and turn objects to line up with points'),
   ('EXPLODE', 'X', 'Break blocks and polylines into their parts'),
   ('ARRAY', 'AR', 'Copy objects in rows and columns'),
   ('ARRAYPOLAR', 'AP', 'Copy objects around a center'),
@@ -2473,9 +2483,10 @@ class DimensionCommand extends CadCommand {
   @override
   Offset? get base => _p2 ?? _p1;
 
-  double _direction(Offset at) {
+  /// Null for along the two points.
+  double? _direction(Offset at) {
+    if (aligned) return null;
     final a = _p1!, b = _p2!;
-    if (aligned) return math.atan2(b.dy - a.dy, b.dx - a.dx);
     final inX = at.dx >= math.min(a.dx, b.dx) && at.dx <= math.max(a.dx, b.dx);
     final inY = at.dy >= math.min(a.dy, b.dy) && at.dy <= math.max(a.dy, b.dy);
     if (inX && !inY) return 0;
@@ -2483,13 +2494,14 @@ class DimensionCommand extends CadCommand {
     return (b.dx - a.dx).abs() >= (b.dy - a.dy).abs() ? 0 : math.pi / 2;
   }
 
-  List<CadEntity> _geometry(Offset at) => linearDimensionGeometry(
+  CadDimension? _dimension(Offset at) => newLinearDimension(
     c.newProps,
     p1: _v(_p1!),
     p2: _v(_p2!),
     at: _v(at),
     direction: _direction(at),
     textHeight: c.textHeight,
+    style: c.drawing.dimStyle('Standard') ?? const CadDimStyle('Standard'),
   );
 
   @override
@@ -2499,7 +2511,9 @@ class DimensionCommand extends CadCommand {
     } else if (_p2 == null) {
       if (p != _p1) _p2 = p;
     } else {
-      c.addDimension(_geometry(p));
+      if (_dimension(p) case final e?) {
+        c.addEntities([e], label: s.commandDimension);
+      }
       finish();
     }
   }
@@ -2510,7 +2524,7 @@ class DimensionCommand extends CadCommand {
     if (_p2 == null) {
       return [CadLine(c.newProps, start: _v(_p1!), end: _v(cursor))];
     }
-    return _geometry(cursor);
+    return [?_dimension(cursor)];
   }
 
   @override
@@ -2588,7 +2602,7 @@ class HatchCommand extends _SelectionCommand {
 
   @override
   void enter() {
-    if (_object && c.selection.isNotEmpty) begin();
+    if (_object && c.selection.isNotEmpty) _begin();
     finish();
   }
 

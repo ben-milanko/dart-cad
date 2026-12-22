@@ -828,7 +828,7 @@ class CadDisplayListBuilder {
     final lw = _lineweightOf(e, layer, ctx);
     final m = ctx.m;
     final lt = _linetypeOf(e, layer, ctx);
-    _pattern = e is CadInsert ? null : _patternOf(e, lt);
+    _pattern = e is CadInsert || e is CadDimension ? null : _patternOf(e, lt);
     switch (e) {
       case CadLine(:final start, :final end):
         _stroke(layer, color, lw, [start, end], m);
@@ -939,6 +939,13 @@ class CadDisplayListBuilder {
       case CadInsert():
         final out0 = _out.length, behind0 = _behind.length;
         _insert(e, layer, color, lw, lt, ctx);
+        if (drawing.layer(layer)?.frozen ?? false) {
+          _freeze(_out, out0, layer);
+          _freeze(_behind, behind0, layer);
+        }
+      case CadDimension():
+        final out0 = _out.length, behind0 = _behind.length;
+        _dimension(e, layer, color, lw, lt, ctx);
         if (drawing.layer(layer)?.frozen ?? false) {
           _freeze(_out, out0, layer);
           _freeze(_behind, behind0, layer);
@@ -1474,6 +1481,30 @@ class CadDisplayListBuilder {
       if (_frozen.contains(l.toUpperCase())) continue;
       _text(a, l, _colorOf(a, l, ctx), _lineweightOf(a, l, ctx), ctx.m);
     }
+  }
+
+  void _dimension(
+    CadDimension e,
+    String layer,
+    int color,
+    int lw,
+    String? linetype,
+    _Ctx ctx,
+  ) {
+    if (ctx.depth >= maxDepth) return;
+    final child = _Ctx(
+      ctx.m,
+      layer: layer,
+      color: color,
+      lineweight: lw,
+      linetype: linetype,
+      depth: ctx.depth + 1,
+    );
+    final out0 = _out.length;
+    for (final part in e.picture) {
+      _entity(part, child);
+    }
+    fitDimensionText(_out, out0);
   }
 
   /// What the block of [ins] draws.

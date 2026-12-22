@@ -1047,4 +1047,135 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => 'Seçimden çıkarılacak nesneleri seçin';
+
+  @override
+  String get commandLengthen => 'Uzat';
+
+  @override
+  String get commandDivide => 'Böl';
+
+  @override
+  String get commandMeasure => 'Ölç';
+
+  @override
+  String get commandAlign => 'Hizala';
+
+  @override
+  String get helpLengthen =>
+      'Çizgi, yay ve sürekli çizgilerin uzunluğunu değiştir';
+
+  @override
+  String get helpDivide => 'Bir nesnenin eşit parçaları arasına nokta koy';
+
+  @override
+  String get helpMeasure => 'Bir nesne boyunca eşit aralıklarla nokta koy';
+
+  @override
+  String get helpAlign => 'Nesneleri noktalara hizalamak için taşı ve döndür';
+
+  @override
+  String get keywordDelta => 'Fark';
+
+  @override
+  String get keywordDynamic => 'Dinamik';
+
+  @override
+  String get keywordPercent => 'Yüzde';
+
+  @override
+  String get keywordTotal => 'Toplam';
+
+  @override
+  String get promptLengthenFirst =>
+      'Uzunluğun nasıl değişeceğini veya görmek için bir nesne seçin';
+
+  @override
+  String get promptLengthenSelect =>
+      'Değiştirilecek nesneyi seçin (bitirmek için Enter)';
+
+  @override
+  String get promptLengthenEnd => 'Yeni uç noktayı belirtin';
+
+  @override
+  String get promptLengthenDelta => 'Uzunluk farkını girin';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Açı farkını girin';
+
+  @override
+  String get promptLengthenPercent => 'Şimdiki uzunluğun yüzdesini girin';
+
+  @override
+  String get promptLengthenTotal => 'Toplam uzunluğu girin';
+
+  @override
+  String get promptLengthenTotalAngle => 'Toplam açıyı girin';
+
+  @override
+  String noteLength(String length) {
+    return 'Uzunluk $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Uzunluk $length, iç açı $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'Nesne bu uzunlukta olamaz';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Yalnızca çizgiler, yaylar ve açık sürekli çizgiler uzatılabilir';
+
+  @override
+  String get noteLengthenArcsOnly => 'Yalnızca yaylar açıyla uzatılabilir';
+
+  @override
+  String get promptDivideSelect => 'Bölünecek nesneyi seçin';
+
+  @override
+  String get promptDivideCount => 'Parça sayısını girin';
+
+  @override
+  String get promptMeasureSelect => 'Ölçülecek nesneyi seçin';
+
+  @override
+  String get promptMeasureStep => 'Parça uzunluğunu girin';
+
+  @override
+  String get noteDivideUnsupported => 'Bu nesne boyunca nokta konamaz';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Eklenen nokta: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Birinci kaynak noktayı belirtin';
+
+  @override
+  String get promptAlignTo1 => 'Birinci hedef noktayı belirtin';
+
+  @override
+  String get promptAlignFrom2 =>
+      'İkinci kaynak noktayı belirtin (yalnızca taşımak için Enter)';
+
+  @override
+  String get promptAlignTo2 => 'İkinci hedef noktayı belirtin';
+
+  @override
+  String get promptAlignFrom3 =>
+      'Üçüncü kaynak noktayı belirtin (devam etmek için Enter)';
+
+  @override
+  String get promptAlignTo3 => 'Üçüncü hedef noktayı belirtin';
+
+  @override
+  String get promptAlignScale =>
+      'Nesneler hizalama noktalarına göre ölçeklensin mi? <Hayır>';
 }

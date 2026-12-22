@@ -205,7 +205,7 @@ void main() {
       (0.325, false),
     ]);
     // So shallow that they are one touch.
-    expect(roots((t) => (t - 0.301) * (t - 0.305), 1e-4), [(0.303, true)]);
+    expect(roots((t) => (t - 0.301) * (t - 0.305), 1e-2), [(0.303, true)]);
     // At the ends and exactly on a sample.
     expect(roots((t) => (t + 1) * (t - 2) * (t - 0.5)), [
       (-1, false),

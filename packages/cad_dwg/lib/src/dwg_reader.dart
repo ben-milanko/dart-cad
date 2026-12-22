@@ -200,6 +200,7 @@ class DwgDrawingBuilder {
       }
     }
 
+    final linking = decoder.hatchSources.isNotEmpty;
     for (final b in _blocks.values) {
       var recs = contents[b.handle] ?? const <DwgEntityRecord>[];
       if (b.owned.isNotEmpty && !_inOwnedOrder(recs, b.owned)) {
@@ -222,9 +223,15 @@ class DwgDrawingBuilder {
         recs = [for (final k in keyed) k.$3];
       }
       final entities = <CadEntity>[];
+      final byHandle = <int, CadEntity>{};
       for (final rec in recs) {
-        _guard(rec.typeName, () => entities.addAll(rec.finish(rec)));
+        _guard(rec.typeName, () {
+          final made = rec.finish(rec);
+          if (linking && made.length == 1) byHandle[rec.handle] = made.single;
+          entities.addAll(made);
+        });
       }
+      if (linking) _linkHatches(entities, decoder.hatchSources, byHandle);
       if (b.handle == modelHandle) {
         drawing.modelSpace.addAll(entities);
       } else {
@@ -278,6 +285,10 @@ class DwgDrawingBuilder {
       }
     }
     drawing.diagnostics.addAll(_diag);
+    for (final style in _dimStyles.values) {
+      drawing.dimStyles.putIfAbsent(style.name, () => style);
+    }
+    attachDimensionPictures(drawing, dimensionBlocks);
     return drawing;
   }
 
@@ -305,6 +316,38 @@ class DwgDrawingBuilder {
       ),
     );
     return CadUnits.unitless;
+  }
+
+  /// Links the hatches in [entities] to the objects that [sources] says they
+  /// follow. One whose objects aren't all there stays a plain hatch.
+  static void _linkHatches(
+    List<CadEntity> entities,
+    Map<CadHatch, List<List<int>>> sources,
+    Map<int, CadEntity> byHandle,
+  ) {
+    for (var i = 0; i < entities.length; i++) {
+      final h = entities[i];
+      if (h is! CadHatch) continue;
+      final loops = sources[h];
+      if (loops == null) continue;
+      final handles = {for (final l in loops) ...l}.toList();
+      final boundary = [for (final s in handles) ?byHandle[s]];
+      if (handles.isEmpty || boundary.length < handles.length) continue;
+      entities[i] = CadHatch(
+        h.props,
+        loops: h.loops,
+        solid: h.solid,
+        pattern: h.pattern,
+        patternLines: h.patternLines,
+        elevation: h.elevation,
+        normal: h.normal,
+        boundary: boundary,
+        loopSources: [
+          for (final l in loops) [for (final s in l) handles.indexOf(s)],
+        ],
+        seed: h.seed,
+      );
+    }
   }
 
   /// Whether [recs] are exactly the [owned] handles in order, so sorting
@@ -356,24 +399,42 @@ class DwgDrawingBuilder {
     },
   };
 
-  final _dimStyles = <int, (String, DwgDimStyle)>{};
+  final _dimStyles = <int, CadDimStyle>{};
 
-  (String, DwgDimStyle) _dimStyleAt(int handle) =>
-      _dimStyles.putIfAbsent(handle, () {
-        var name = 'Standard';
-        var style = const DwgDimStyle();
-        _guard('DIMSTYLE', () {
-          final o = open(handle)?.$1;
-          if (o == null || o.type != DwgType.dimStyle) return;
-          name = tableName(o);
-          style = readDimStyle(o);
-        }, handle);
-        return (name, style);
-      });
+  /// Dimension styles are read when something first uses them.
+  CadDimStyle dimStyle(int handle) => _dimStyles.putIfAbsent(handle, () {
+    var style = const CadDimStyle('Standard');
+    _guard('DIMSTYLE', () {
+      final o = open(handle)?.$1;
+      if (o == null || o.type != DwgType.dimStyle) return;
+      style = CadDimStyle(tableName(o));
+      style = style.withValues(_named(readDimStyle(o)));
+    }, handle);
+    return style;
+  });
 
-  /// Dimension styles are read when a leader first uses them.
-  DwgDimStyle dimStyle(int handle) => _dimStyleAt(handle).$2;
-  String dimStyleName(int handle) => _dimStyleAt(handle).$1;
+  /// The dimension style at [handle] with the overrides of [o].
+  CadDimStyle ownDimStyle(DwgObject o, int handle) =>
+      dimStyle(handle).withValues(_named({...o.dimOverrides}));
+
+  /// [values] of a dimension style with the names of the text style and
+  /// blocks they give by handle, and colours for their numbers.
+  Map<int, Object> _named(Map<int, Object> values) => {
+    for (final MapEntry(key: code, :value) in values.entries)
+      code: switch (value) {
+        final num n when code == CadDimVar.textStyle => styleName(n.toInt()),
+        final num n
+            when code >= CadDimVar.leaderBlock && code <= CadDimVar.block2 =>
+          arrowName(this, n.toInt()),
+        final num n
+            when code >= CadDimVar.lineColor && code <= CadDimVar.textColor =>
+          colorFrom(n.toInt(), null),
+        _ => value,
+      },
+  };
+
+  /// The block each dimension is drawn from.
+  final dimensionBlocks = Map<CadDimension, String>.identity();
 
   /// Whether masks show their outline (WIPEOUTFRAME).
   bool wipeoutFrames = true;

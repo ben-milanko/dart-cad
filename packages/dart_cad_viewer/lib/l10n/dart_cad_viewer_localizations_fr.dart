@@ -1072,4 +1072,141 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get promptRemoveObjects =>
       'Choisissez les objets à retirer de la sélection';
+
+  @override
+  String get commandLengthen => 'Modifier la longueur';
+
+  @override
+  String get commandDivide => 'Diviser';
+
+  @override
+  String get commandMeasure => 'Mesurer';
+
+  @override
+  String get commandAlign => 'Aligner';
+
+  @override
+  String get helpLengthen =>
+      'Modifier la longueur de lignes, arcs et polylignes';
+
+  @override
+  String get helpDivide =>
+      'Placer des points entre les parties égales d\'un objet';
+
+  @override
+  String get helpMeasure =>
+      'Placer des points à intervalles égaux le long d\'un objet';
+
+  @override
+  String get helpAlign =>
+      'Déplacer et tourner des objets pour les aligner sur des points';
+
+  @override
+  String get keywordDelta => 'Delta';
+
+  @override
+  String get keywordDynamic => 'Dynamique';
+
+  @override
+  String get keywordPercent => 'Pourcentage';
+
+  @override
+  String get keywordTotal => 'Total';
+
+  @override
+  String get promptLengthenFirst =>
+      'Choisissez comment modifier la longueur, ou un objet pour la voir';
+
+  @override
+  String get promptLengthenSelect =>
+      'Choisissez l\'objet à modifier (Enter pour terminer)';
+
+  @override
+  String get promptLengthenEnd => 'Spécifiez la nouvelle extrémité';
+
+  @override
+  String get promptLengthenDelta => 'Entrez la différence de longueur';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Entrez la différence d\'angle';
+
+  @override
+  String get promptLengthenPercent =>
+      'Entrez le pourcentage de la longueur actuelle';
+
+  @override
+  String get promptLengthenTotal => 'Entrez la longueur totale';
+
+  @override
+  String get promptLengthenTotalAngle => 'Entrez l\'angle total';
+
+  @override
+  String noteLength(String length) {
+    return 'Longueur $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Longueur $length, angle inscrit $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'L\'objet ne peut pas avoir cette longueur';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Seuls les lignes, arcs et polylignes ouvertes peuvent être allongés';
+
+  @override
+  String get noteLengthenArcsOnly =>
+      'Seuls les arcs peuvent être allongés par angle';
+
+  @override
+  String get promptDivideSelect => 'Choisissez l\'objet à diviser';
+
+  @override
+  String get promptDivideCount => 'Entrez le nombre de segments';
+
+  @override
+  String get promptMeasureSelect => 'Choisissez l\'objet à mesurer';
+
+  @override
+  String get promptMeasureStep => 'Entrez la longueur du segment';
+
+  @override
+  String get noteDivideUnsupported =>
+      'Impossible de placer des points le long de cet objet';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Points ajoutés : $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Spécifiez le premier point source';
+
+  @override
+  String get promptAlignTo1 => 'Spécifiez le premier point de destination';
+
+  @override
+  String get promptAlignFrom2 =>
+      'Spécifiez le deuxième point source (Enter pour déplacer seulement)';
+
+  @override
+  String get promptAlignTo2 => 'Spécifiez le deuxième point de destination';
+
+  @override
+  String get promptAlignFrom3 =>
+      'Spécifiez le troisième point source (Enter pour continuer)';
+
+  @override
+  String get promptAlignTo3 => 'Spécifiez le troisième point de destination';
+
+  @override
+  String get promptAlignScale =>
+      'Mettre les objets à l\'échelle des points d\'alignement ? <Non>';
 }

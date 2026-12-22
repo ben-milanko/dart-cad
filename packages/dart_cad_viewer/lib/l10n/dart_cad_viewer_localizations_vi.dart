@@ -1051,4 +1051,136 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => 'Chọn đối tượng cần bỏ khỏi vùng chọn';
+
+  @override
+  String get commandLengthen => 'Kéo dài';
+
+  @override
+  String get commandDivide => 'Chia đều';
+
+  @override
+  String get commandMeasure => 'Chia khoảng';
+
+  @override
+  String get commandAlign => 'Căn chỉnh';
+
+  @override
+  String get helpLengthen =>
+      'Thay đổi chiều dài của đường thẳng, cung và đa tuyến';
+
+  @override
+  String get helpDivide => 'Đặt điểm giữa các phần bằng nhau của đối tượng';
+
+  @override
+  String get helpMeasure => 'Đặt điểm cách đều dọc theo đối tượng';
+
+  @override
+  String get helpAlign => 'Di chuyển và xoay đối tượng cho khớp với các điểm';
+
+  @override
+  String get keywordDelta => 'Chênh lệch';
+
+  @override
+  String get keywordDynamic => 'Động';
+
+  @override
+  String get keywordPercent => 'Phần trăm';
+
+  @override
+  String get keywordTotal => 'Tổng';
+
+  @override
+  String get promptLengthenFirst =>
+      'Chọn cách thay đổi chiều dài, hoặc chọn đối tượng để xem';
+
+  @override
+  String get promptLengthenSelect =>
+      'Chọn đối tượng cần thay đổi (Enter để kết thúc)';
+
+  @override
+  String get promptLengthenEnd => 'Chỉ định điểm cuối mới';
+
+  @override
+  String get promptLengthenDelta => 'Nhập mức thay đổi chiều dài';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Nhập mức thay đổi góc';
+
+  @override
+  String get promptLengthenPercent => 'Nhập phần trăm của chiều dài hiện tại';
+
+  @override
+  String get promptLengthenTotal => 'Nhập tổng chiều dài';
+
+  @override
+  String get promptLengthenTotalAngle => 'Nhập tổng góc';
+
+  @override
+  String noteLength(String length) {
+    return 'Chiều dài $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Chiều dài $length, góc ở tâm $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'Đối tượng không thể có chiều dài đó';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Chỉ có thể kéo dài đường thẳng, cung và đa tuyến hở';
+
+  @override
+  String get noteLengthenArcsOnly => 'Chỉ có thể kéo dài cung theo góc';
+
+  @override
+  String get promptDivideSelect => 'Chọn đối tượng cần chia';
+
+  @override
+  String get promptDivideCount => 'Nhập số đoạn';
+
+  @override
+  String get promptMeasureSelect => 'Chọn đối tượng cần chia khoảng';
+
+  @override
+  String get promptMeasureStep => 'Nhập chiều dài đoạn';
+
+  @override
+  String get noteDivideUnsupported =>
+      'Không thể đặt điểm dọc theo đối tượng đó';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Số điểm đã thêm: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Chỉ định điểm nguồn thứ nhất';
+
+  @override
+  String get promptAlignTo1 => 'Chỉ định điểm đích thứ nhất';
+
+  @override
+  String get promptAlignFrom2 =>
+      'Chỉ định điểm nguồn thứ hai (Enter để chỉ di chuyển)';
+
+  @override
+  String get promptAlignTo2 => 'Chỉ định điểm đích thứ hai';
+
+  @override
+  String get promptAlignFrom3 =>
+      'Chỉ định điểm nguồn thứ ba (Enter để tiếp tục)';
+
+  @override
+  String get promptAlignTo3 => 'Chỉ định điểm đích thứ ba';
+
+  @override
+  String get promptAlignScale =>
+      'Đổi tỷ lệ đối tượng theo các điểm căn chỉnh? <Không>';
 }
