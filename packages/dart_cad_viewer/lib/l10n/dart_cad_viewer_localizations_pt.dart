@@ -1785,4 +1785,16 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
     return 'Blocos adicionados: $countString';
   }
+
+  @override
+  String get promptLeaderStart => 'Specify what the arrow points at';
+
+  @override
+  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+
+  @override
+  String get promptLeaderText => 'Enter the note (Enter for none)';
+
+  @override
+  String get helpLeader => 'Arrow with a note';
 }

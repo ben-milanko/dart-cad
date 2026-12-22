@@ -103,6 +103,7 @@ String commandLabel(String command, DartCadViewerLocalizations s) =>
       'DIMORDINATE' ||
       'DIMCONTINUE' ||
       'DIMBASELINE' => s.commandDimension,
+      'LEADER' => s.entityLeader,
       'HATCH' => s.commandHatch,
       'MVIEW' => s.entityViewport,
       'MOVE' => s.commandMove,
@@ -174,6 +175,7 @@ String commandDescription(String name, DartCadViewerLocalizations s) =>
       'DIMORDINATE' => s.helpDimordinate,
       'DIMCONTINUE' => s.helpDimcontinue,
       'DIMBASELINE' => s.helpDimbaseline,
+      'LEADER' => s.helpLeader,
       'HATCH' => s.helpHatch,
       'MVIEW' => s.helpMview,
       'STRETCH' => s.helpStretch,

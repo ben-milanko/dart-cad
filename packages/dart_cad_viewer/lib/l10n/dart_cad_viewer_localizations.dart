@@ -3214,6 +3214,30 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Blocks added: {count}'**
   String noteBlocksAdded(int count);
+
+  /// Prompt of LEADER for its first point.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify what the arrow points at'**
+  String get promptLeaderStart;
+
+  /// Prompt of LEADER once it has a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify next point (Enter to type the note)'**
+  String get promptLeaderNext;
+
+  /// Prompt of LEADER for the text at the end of its line.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the note (Enter for none)'**
+  String get promptLeaderText;
+
+  /// Help for LEADER.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow with a note'**
+  String get helpLeader;
 }
 
 class _DartCadViewerLocalizationsDelegate

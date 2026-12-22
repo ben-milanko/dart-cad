@@ -512,5 +512,9 @@
   "noteUnused": "Unused: {list}",
   "notePurged": "Removed: {list}",
   "promptBlocksAlong": "Turn the blocks to follow the object? <Yes>",
-  "noteBlocksAdded": "Blocks added: {count}"
+  "noteBlocksAdded": "Blocks added: {count}",
+  "promptLeaderStart": "Specify what the arrow points at",
+  "promptLeaderNext": "Specify next point (Enter to type the note)",
+  "promptLeaderText": "Enter the note (Enter for none)",
+  "helpLeader": "Arrow with a note"
 }

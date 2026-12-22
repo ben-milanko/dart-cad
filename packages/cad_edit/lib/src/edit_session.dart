@@ -696,6 +696,7 @@ class CadEditSession {
         final old = drawing.dimStyle(style.name);
         final own = old == null ? e.style.values : e.style.differencesFrom(old);
         final n = forward[e] ??= restyleDimension(e, style.withValues(own));
+        recordReplacement(e, n);
         backward[n] = e;
         swaps.add((list, i, e, n));
       }
