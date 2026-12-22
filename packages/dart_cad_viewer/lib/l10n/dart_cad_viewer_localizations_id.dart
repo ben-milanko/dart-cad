@@ -1599,4 +1599,88 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Gaya';
+
+  @override
+  String get commandCloud => 'Awan revisi';
+
+  @override
+  String get commandOverkill => 'Hapus duplikat';
+
+  @override
+  String get commandPurge => 'Bersihkan';
+
+  @override
+  String get helpCloud => 'Awan revisi di sekitar perubahan';
+
+  @override
+  String get helpOverkill => 'Hapus objek duplikat dan tumpang tindih';
+
+  @override
+  String get helpPurge => 'Hapus blok, layer, dan gaya yang tidak dipakai';
+
+  @override
+  String get keywordArcLength => 'Panjang busur';
+
+  @override
+  String get keywordRectangular => 'Persegi panjang';
+
+  @override
+  String get keywordPolygonal => 'Poligon';
+
+  @override
+  String get keywordBlocks => 'Blok';
+
+  @override
+  String get keywordLayers => 'Layer';
+
+  @override
+  String get keywordLinetypes => 'Jenis garis';
+
+  @override
+  String get keywordTextStyles => 'Gaya teks';
+
+  @override
+  String get keywordDimStyles => 'Gaya dimensi';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Tentukan panjang busur <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Pilih objek yang akan dijadikan awan';
+
+  @override
+  String get promptPurge => 'Pilih yang akan dihapus (Enter untuk selesai)';
+
+  @override
+  String get noteCloudUnsupported => 'Objek itu tidak dapat dijadikan awan';
+
+  @override
+  String get noteNoDuplicates => 'Tidak ada objek duplikat atau tumpang tindih';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Duplikat dihapus: $duplicatesString, digabung ke objek lain: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Tidak ada yang tidak terpakai';
+
+  @override
+  String noteUnused(String list) {
+    return 'Tidak dipakai: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Dihapus: $list';
+  }
 }

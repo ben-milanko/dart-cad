@@ -1588,4 +1588,89 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Stil';
+
+  @override
+  String get commandCloud => 'Revizyon bulutu';
+
+  @override
+  String get commandOverkill => 'Yinelenenleri kaldır';
+
+  @override
+  String get commandPurge => 'Temizle';
+
+  @override
+  String get helpCloud => 'Bir değişikliğin çevresine revizyon bulutu';
+
+  @override
+  String get helpOverkill => 'Yinelenen ve çakışan nesneleri kaldır';
+
+  @override
+  String get helpPurge =>
+      'Hiçbir şeyin kullanmadığı blokları, katmanları ve stilleri kaldır';
+
+  @override
+  String get keywordArcLength => 'Yay uzunluğu';
+
+  @override
+  String get keywordRectangular => 'Dikdörtgen';
+
+  @override
+  String get keywordPolygonal => 'Çokgen';
+
+  @override
+  String get keywordBlocks => 'Bloklar';
+
+  @override
+  String get keywordLayers => 'Katmanlar';
+
+  @override
+  String get keywordLinetypes => 'Çizgi tipleri';
+
+  @override
+  String get keywordTextStyles => 'Yazı stilleri';
+
+  @override
+  String get keywordDimStyles => 'Ölçü stilleri';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Yay uzunluğunu belirtin <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Buluta dönüşecek nesneyi seçin';
+
+  @override
+  String get promptPurge => 'Neyin kaldırılacağını seçin (bitirmek için Enter)';
+
+  @override
+  String get noteCloudUnsupported => 'Bu nesne buluta dönüştürülemez';
+
+  @override
+  String get noteNoDuplicates => 'Yinelenen veya çakışan nesne bulunamadı';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Kaldırılan yinelenenler: $duplicatesString, başkalarıyla birleştirilenler: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Kaldırılacak kullanılmayan bir şey yok';
+
+  @override
+  String noteUnused(String list) {
+    return 'Kullanılmayan: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Kaldırılan: $list';
+  }
 }

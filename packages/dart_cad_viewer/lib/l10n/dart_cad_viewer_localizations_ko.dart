@@ -1540,4 +1540,88 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => '스타일';
+
+  @override
+  String get commandCloud => '구름형 수정 기호';
+
+  @override
+  String get commandOverkill => '중복 제거';
+
+  @override
+  String get commandPurge => '소거';
+
+  @override
+  String get helpCloud => '변경 부분을 두르는 구름형 수정 기호';
+
+  @override
+  String get helpOverkill => '중복되거나 겹치는 객체 제거';
+
+  @override
+  String get helpPurge => '사용하지 않는 블록, 도면층, 스타일 제거';
+
+  @override
+  String get keywordArcLength => '호 길이';
+
+  @override
+  String get keywordRectangular => '직사각형';
+
+  @override
+  String get keywordPolygonal => '다각형';
+
+  @override
+  String get keywordBlocks => '블록';
+
+  @override
+  String get keywordLayers => '도면층';
+
+  @override
+  String get keywordLinetypes => '선종류';
+
+  @override
+  String get keywordTextStyles => '문자 스타일';
+
+  @override
+  String get keywordDimStyles => '치수 스타일';
+
+  @override
+  String promptCloudArc(String length) {
+    return '호 길이 지정 <$length>';
+  }
+
+  @override
+  String get promptCloudObject => '구름형으로 바꿀 객체 선택';
+
+  @override
+  String get promptPurge => '제거할 항목 선택 (Enter로 종료)';
+
+  @override
+  String get noteCloudUnsupported => '그 객체는 구름형으로 바꿀 수 없습니다';
+
+  @override
+  String get noteNoDuplicates => '중복되거나 겹치는 객체가 없습니다';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return '제거한 중복: $duplicatesString, 다른 객체에 결합: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => '제거할 미사용 항목이 없습니다';
+
+  @override
+  String noteUnused(String list) {
+    return '미사용: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return '제거됨: $list';
+  }
 }
