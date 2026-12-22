@@ -165,6 +165,8 @@
   "editText": "文字を編集",
   "editAttributes": "属性を編集",
   "editDefinition": "属性定義を編集",
+  "hintEditingBlock": "ブロック {name} を編集中。変更は配置されているすべての場所に反映されます。",
+  "closeBlock": "ブロックを閉じる",
   "attributesNeedBlock": "先に属性のあるブロックを選択してください。",
   "cut": "切り取り",
   "sheetMetal": "板金",

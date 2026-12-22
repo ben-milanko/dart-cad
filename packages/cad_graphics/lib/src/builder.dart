@@ -123,6 +123,11 @@ class CadDisplayListBuilder {
     );
   }
 
+  /// Builds what [block] holds, as if it were a space: at its own scale, with
+  /// the tags of its attribute definitions.
+  CadDisplayList buildBlock(CadBlock block) =>
+      _build(block.entities, unitsPerMm: drawing.modelUnitsPerMm);
+
   /// Builds just [entities] (previews of new or edited entities), resolved
   /// against the drawing's layers and blocks. Endless lines are drawn past
   /// [around], the extents of what they are shown with.

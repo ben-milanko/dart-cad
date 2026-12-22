@@ -399,6 +399,36 @@ void main() {
       expect(sheet(c).any((e) => identical(e, c.activeViewport)), isTrue);
     });
 
+    test('a block opened from it closes back into it', () {
+      final v = view(100);
+      final c = inside(v);
+      c.drawing.blocks['Door'] = CadBlock(
+        'Door',
+        entities: [
+          const CadLine(
+            CadEntityProps(),
+            start: CadVec3.zero,
+            end: CadVec3(900, 0),
+          ),
+        ],
+      );
+      final (center, scale) = (c.center, c.scale);
+      expect(c.editBlock('Door'), isTrue);
+      expect(c.activeViewport, isNull);
+      expect(c.entities, hasLength(1));
+      c.closeBlock();
+      expect(c.layout, isNotNull);
+      expect(c.activeViewport, same(v));
+      expect((c.center, c.scale), (center, scale));
+
+      // Gone meanwhile, it leaves the sheet.
+      c.editBlock('Door');
+      sheet(c).remove(v);
+      c.closeBlock();
+      expect(c.layout, isNotNull);
+      expect(c.activeViewport, isNull);
+    });
+
     test('clicks and commands go in, across and out', () {
       final a = view(60), b = view(250);
       final c = inside(a, b);

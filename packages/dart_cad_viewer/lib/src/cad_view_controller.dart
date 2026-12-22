@@ -40,6 +40,20 @@ class CadLayoutSpace extends CadSpace {
   String toString() => layout.name;
 }
 
+/// The contents of a block, for editing. Changes show wherever the block is
+/// placed.
+class CadBlockSpace extends CadSpace {
+  const CadBlockSpace(this.name);
+  final String name;
+  @override
+  bool operator ==(Object other) =>
+      other is CadBlockSpace && other.name.toUpperCase() == name.toUpperCase();
+  @override
+  int get hashCode => name.toUpperCase().hashCode;
+  @override
+  String toString() => name;
+}
+
 /// What a primary drag or tap does in a [CadView].
 enum CadTool {
   /// Click selects, a mouse drag selects with a window (left to right) or
@@ -217,6 +231,7 @@ class CadViewController extends ChangeNotifier {
       leaveViewport();
       return;
     }
+    if (value is! CadBlockSpace) _outside.clear();
     _space = value;
     _inside = null;
     _cancelCommand();
@@ -224,6 +239,76 @@ class CadViewController extends ChangeNotifier {
     _rebuild();
     _fitPending = true;
     notifyListeners();
+  }
+
+  /// What was shown before each block that was opened from it: the space, the
+  /// viewport being worked in, and the centre and scale of the view.
+  final _outside = <(CadSpace, CadViewport?, Offset, double)>[];
+
+  /// The block being edited, or null.
+  CadBlock? get editedBlock => switch (_space) {
+    CadBlockSpace(:final name) => drawing.block(name),
+    _ => null,
+  };
+
+  /// Whether [e] refers to a block [editBlock] opens.
+  bool canEditBlock(CadEntity e) =>
+      editable &&
+      e is CadInsert &&
+      insertableBlocks(drawing).contains(drawing.block(e.block));
+
+  /// Shows what the block [name] holds, to edit it. False when there is no
+  /// such block, or it isn't this drawing's to change.
+  bool editBlock(String name) {
+    final block = drawing.block(name);
+    if (!editable || !insertableBlocks(drawing).contains(block)) return false;
+    final from = (_space, _inside, _center, _scale);
+    final target = CadBlockSpace(block!.name);
+    if (target == _space) return true;
+    space = target;
+    _outside.add(from);
+    return true;
+  }
+
+  /// Leaves the block being edited for what was shown before it, as it was.
+  void closeBlock() {
+    if (_space is! CadBlockSpace) return;
+    while (_outside.isNotEmpty) {
+      final (before, inside, center, scale) = _outside.removeLast();
+      // Undo can take away a block that was open.
+      if (before case CadBlockSpace(:final name)
+          when before == _space || drawing.block(name) == null) {
+        continue;
+      }
+      space = before;
+      _fitPending = false;
+      _center = center;
+      _scale = scale;
+      if (inside != null && _openable.contains(inside)) {
+        enterViewport(inside);
+      }
+      notifyListeners();
+      return;
+    }
+    space = const CadModelSpace();
+  }
+
+  /// Whether putting [added] into the current space would make the block
+  /// being edited contain itself.
+  bool wouldNest(Iterable<CadEntity> added) => switch (_space) {
+    CadBlockSpace(:final name) => showsBlock(drawing, added, name),
+    _ => false,
+  };
+
+  /// Gives every reference of [block] the attributes the block defines now,
+  /// keeping their values. Returns how many there are.
+  int updateAttributes(CadBlock block) {
+    final swap = syncAttributes(block, session.allEntities);
+    if (swap.isEmpty) return 0;
+    _selection = [for (final e in _selection) swap[e] ?? e];
+    swap.forEach(_followPrevious);
+    session.replaceEverywhere(swap, label: strings.commandUpdateAttributes);
+    return swap.length;
   }
 
   /// When [e] is a reference to a space of this drawing (a DGN sheet
@@ -434,7 +519,7 @@ class CadViewController extends ChangeNotifier {
   /// The layout shown, or null in model space.
   CadLayout? get layout => switch (_space) {
     CadLayoutSpace(:final layout) => layout,
-    CadModelSpace() => null,
+    CadModelSpace() || CadBlockSpace() => null,
   };
 
   /// The sheet of paper the current layout is plotted on, in its units, and
@@ -742,6 +827,9 @@ class CadViewController extends ChangeNotifier {
     _displayList = switch (_space) {
       CadLayoutSpace(:final layout) when inside == null => b.buildLayout(
         layout,
+      ),
+      CadBlockSpace(:final name) => b.buildBlock(
+        drawing.block(name) ?? CadBlock(name),
       ),
       _ => b.buildModel(),
     };
@@ -1650,6 +1738,11 @@ class CadViewController extends ChangeNotifier {
   void _edited() {
     if (editable) _layerVisible.clear();
     _usedLayers = null;
+    if (_space is CadBlockSpace && editedBlock == null) {
+      // Undo took away the block being edited.
+      closeBlock();
+      return;
+    }
     final sameLists = _followInside();
     final layerChange = session.lastLayerChange;
     // What takes the place of a hidden object is hidden too. The old ones
@@ -1782,11 +1875,11 @@ class CadViewController extends ChangeNotifier {
   List<CadEntity> get entities =>
       _inside == null ? _entitiesOf(_space) : drawing.modelSpace;
 
-  List<CadEntity> _entitiesOf(CadSpace space) =>
-      session.entitiesOf(switch (space) {
-        CadModelSpace() => null,
-        CadLayoutSpace(:final layout) => layout,
-      });
+  List<CadEntity> _entitiesOf(CadSpace space) => switch (space) {
+    CadModelSpace() => session.entitiesOf(null),
+    CadLayoutSpace(:final layout) => session.entitiesOf(layout),
+    CadBlockSpace(:final name) => drawing.block(name)?.entities ?? [],
+  };
 
   CadPickIndex? _pickIndex;
   CadPickIndex get _pick => _pickIndex ??= CadPickIndex(_displayList);
@@ -2450,6 +2543,10 @@ class CadViewController extends ChangeNotifier {
   void paste(CadClipboard clip, CadMatrix m, {String? label}) {
     if (clip.entities.isEmpty) return;
     final (es, define) = clip.pasteInto(drawing);
+    if (wouldNest([...es, for (final b in define.blocks) ...b.entities])) {
+      note(strings.noteBlockInItself(editedBlock!.name));
+      return;
+    }
     final out = transformEntities(es, m);
     session.change(
       entities,
@@ -2674,7 +2771,7 @@ class CadViewController extends ChangeNotifier {
     _removing = false;
     _pointGiven();
     if (_command == null) return;
-    _log(strings.historyCancel);
+    if (!_command!.done) _log(strings.historyCancel);
     _command = null;
   }
 

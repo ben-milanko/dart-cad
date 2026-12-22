@@ -165,6 +165,8 @@
   "editText": "Tekst bewerken",
   "editAttributes": "Attributen bewerken",
   "editDefinition": "Attribuutdefinitie bewerken",
+  "hintEditingBlock": "Blok {name} wordt bewerkt. Wijzigingen zijn overal te zien waar het staat.",
+  "closeBlock": "Blok sluiten",
   "attributesNeedBlock": "Selecteer eerst een blok met attributen.",
   "cut": "Knippen",
   "sheetMetal": "Plaatwerk",

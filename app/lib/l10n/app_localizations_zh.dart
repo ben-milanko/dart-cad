@@ -637,6 +637,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editDefinition => '编辑属性定义';
 
   @override
+  String hintEditingBlock(String name) {
+    return '正在编辑块 $name。更改会显示在所有放置处。';
+  }
+
+  @override
+  String get closeBlock => '关闭块';
+
+  @override
   String get attributesNeedBlock => '请先选择带有属性的块。';
 
   @override
@@ -1776,6 +1784,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get editDefinition => '編輯屬性定義';
+
+  @override
+  String hintEditingBlock(String name) {
+    return '正在編輯圖塊 $name。變更會顯示在所有放置處。';
+  }
+
+  @override
+  String get closeBlock => '關閉圖塊';
 
   @override
   String get attributesNeedBlock => '請先選取帶有屬性的圖塊。';

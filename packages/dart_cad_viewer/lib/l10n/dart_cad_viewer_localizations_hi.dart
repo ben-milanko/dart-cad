@@ -173,6 +173,11 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get modelSpace => 'मॉडल';
 
   @override
+  String blockSpace(String name) {
+    return 'ब्लॉक: $name';
+  }
+
+  @override
   String get formatUnknown => 'अज्ञात';
 
   @override
@@ -307,6 +312,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get commandInsert => 'ब्लॉक डालें';
 
   @override
+  String get commandEditBlock => 'ब्लॉक संपादित करें';
+
+  @override
+  String get commandUpdateAttributes => 'एट्रिब्यूट अपडेट करें';
+
+  @override
   String get commandPoint => 'बिंदु';
 
   @override
@@ -408,6 +419,16 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'ब्लॉक डालें';
+
+  @override
+  String get helpBedit => 'ब्लॉक को हर उस जगह बदलें जहाँ वह रखा गया है';
+
+  @override
+  String get helpBclose => 'संपादित किए जा रहे ब्लॉक से बाहर निकलें';
+
+  @override
+  String get helpAttsync =>
+      'रखे गए ब्लॉक को उनके ब्लॉक के मौजूदा एट्रिब्यूट दें';
 
   @override
   String get helpDimlinear => 'क्षैतिज या ऊर्ध्वाधर डाइमेंशन';
@@ -587,6 +608,13 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'डाले जाने वाले ब्लॉक का नाम दर्ज करें';
+
+  @override
+  String get promptEditBlock => 'संपादित किए जाने वाले ब्लॉक का नाम दर्ज करें';
+
+  @override
+  String get promptSyncBlock =>
+      'उस ब्लॉक का नाम दर्ज करें जिसके रेफ़रेंस अपडेट करने हैं';
 
   @override
   String get promptInsertionPoint => 'इन्सर्शन पॉइंट निर्दिष्ट करें';
@@ -894,6 +922,21 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return '\"$name\" नाम का कोई ब्लॉक नहीं है।';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ब्लॉक रेफ़रेंस अपडेट किए गए।',
+      zero: 'अपडेट करने के लिए कुछ नहीं है।',
+    );
+    return '$_temp0';
   }
 
   @override

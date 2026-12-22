@@ -640,6 +640,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get editDefinition => 'Sửa định nghĩa thuộc tính khối';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Đang sửa khối $name. Thay đổi hiện ở mọi nơi khối được đặt.';
+  }
+
+  @override
+  String get closeBlock => 'Đóng khối';
+
+  @override
   String get attributesNeedBlock => 'Hãy chọn trước một khối có thuộc tính.';
 
   @override

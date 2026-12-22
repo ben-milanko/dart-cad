@@ -538,6 +538,39 @@ class CadEditSession {
       a.lineweight == b.lineweight &&
       a.frozen == b.frozen;
 
+  /// Swaps the keys of [swap] for their values wherever they are in the
+  /// drawing, as one step.
+  void replaceEverywhere(
+    Map<CadEntity, CadEntity> swap, {
+    String label = 'Edit',
+  }) {
+    final places = [
+      for (final list in _lists)
+        for (final (i, e) in list.indexed)
+          if (swap[e] case final n?) (list, i, e, n),
+    ];
+    if (places.isEmpty) return;
+    lastFollowed = const {};
+    _push(
+      _Step(
+        label,
+        () {
+          for (final (list, i, _, n) in places) {
+            list[i] = n;
+          }
+        },
+        () {
+          for (final (list, i, e, _) in places) {
+            list[i] = e;
+          }
+        },
+      ),
+    );
+  }
+
+  /// Every entity in the drawing, in the spaces and in the blocks.
+  Iterable<CadEntity> get allEntities => _lists.expand((l) => l);
+
   /// Every entity list in the drawing, once each: model space can also be
   /// a block's.
   Set<List<CadEntity>> get _lists => Set.identity()

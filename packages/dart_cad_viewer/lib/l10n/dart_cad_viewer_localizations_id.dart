@@ -174,6 +174,11 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'Blok: $name';
+  }
+
+  @override
   String get formatUnknown => 'Tidak diketahui';
 
   @override
@@ -308,6 +313,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get commandInsert => 'Sisipkan blok';
 
   @override
+  String get commandEditBlock => 'Edit blok';
+
+  @override
+  String get commandUpdateAttributes => 'Perbarui atribut';
+
+  @override
   String get commandPoint => 'Titik';
 
   @override
@@ -409,6 +420,16 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Sisipkan blok';
+
+  @override
+  String get helpBedit => 'Ubah blok di semua tempat ia dipakai';
+
+  @override
+  String get helpBclose => 'Keluar dari blok yang sedang diedit';
+
+  @override
+  String get helpAttsync =>
+      'Beri blok yang ditempatkan atribut terbaru dari bloknya';
 
   @override
   String get helpDimlinear => 'Dimensi horizontal atau vertikal';
@@ -587,6 +608,13 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Masukkan nama blok yang akan disisipkan';
+
+  @override
+  String get promptEditBlock => 'Masukkan nama blok yang akan diedit';
+
+  @override
+  String get promptSyncBlock =>
+      'Masukkan nama blok yang referensinya akan diperbarui';
 
   @override
   String get promptInsertionPoint => 'Tentukan titik penyisipan';
@@ -896,6 +924,21 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'Tidak ada blok \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString referensi blok diperbarui.',
+      zero: 'Tidak ada yang perlu diperbarui.',
+    );
+    return '$_temp0';
   }
 
   @override

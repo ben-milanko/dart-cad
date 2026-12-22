@@ -175,6 +175,11 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get modelSpace => 'Модель';
 
   @override
+  String blockSpace(String name) {
+    return 'Блок: $name';
+  }
+
+  @override
   String get formatUnknown => 'Невідомо';
 
   @override
@@ -309,6 +314,12 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get commandInsert => 'Вставити блок';
 
   @override
+  String get commandEditBlock => 'Редагувати блок';
+
+  @override
+  String get commandUpdateAttributes => 'Оновити атрибути';
+
+  @override
   String get commandPoint => 'Точка';
 
   @override
@@ -411,6 +422,16 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Вставити блок';
+
+  @override
+  String get helpBedit => 'Змінити блок усюди, де його вставлено';
+
+  @override
+  String get helpBclose => 'Вийти з редагованого блоку';
+
+  @override
+  String get helpAttsync =>
+      'Надати вставленим блокам поточні атрибути їхнього блоку';
 
   @override
   String get helpDimlinear => 'Горизонтальний або вертикальний розмір';
@@ -587,6 +608,13 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Введіть ім\'я блоку, який потрібно вставити';
+
+  @override
+  String get promptEditBlock => 'Введіть ім\'я блоку, який потрібно редагувати';
+
+  @override
+  String get promptSyncBlock =>
+      'Введіть ім\'я блоку, входження якого потрібно оновити';
 
   @override
   String get promptInsertionPoint => 'Укажіть точку вставлення';
@@ -896,6 +924,24 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'Блоку \"$name\" немає.';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Оновлено $countString входження блоку.',
+      many: 'Оновлено $countString входжень блоку.',
+      few: 'Оновлено $countString входження блоку.',
+      one: 'Оновлено $countString входження блоку.',
+      zero: 'Немає чого оновлювати.',
+    );
+    return '$_temp0';
   }
 
   @override

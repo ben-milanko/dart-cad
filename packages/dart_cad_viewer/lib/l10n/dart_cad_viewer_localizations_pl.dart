@@ -174,6 +174,11 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'Blok: $name';
+  }
+
+  @override
   String get formatUnknown => 'Nieznany';
 
   @override
@@ -308,6 +313,12 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get commandInsert => 'Wstaw blok';
 
   @override
+  String get commandEditBlock => 'Edytuj blok';
+
+  @override
+  String get commandUpdateAttributes => 'Aktualizuj atrybuty';
+
+  @override
   String get commandPoint => 'Punkt';
 
   @override
@@ -410,6 +421,16 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Wstaw blok';
+
+  @override
+  String get helpBedit => 'Zmień blok wszędzie, gdzie jest wstawiony';
+
+  @override
+  String get helpBclose => 'Opuść edytowany blok';
+
+  @override
+  String get helpAttsync =>
+      'Nadaj wstawionym blokom bieżące atrybuty ich bloku';
 
   @override
   String get helpDimlinear => 'Wymiar poziomy lub pionowy';
@@ -587,6 +608,13 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Podaj nazwę bloku do wstawienia';
+
+  @override
+  String get promptEditBlock => 'Podaj nazwę bloku do edycji';
+
+  @override
+  String get promptSyncBlock =>
+      'Podaj nazwę bloku, którego odniesienia mają zostać zaktualizowane';
 
   @override
   String get promptInsertionPoint => 'Wskaż punkt wstawienia';
@@ -898,6 +926,24 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'Nie ma bloku \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zaktualizowano $countString odniesienia do bloku.',
+      many: 'Zaktualizowano $countString odniesień do bloku.',
+      few: 'Zaktualizowano $countString odniesienia do bloku.',
+      one: 'Zaktualizowano $countString odniesienie do bloku.',
+      zero: 'Nie ma nic do zaktualizowania.',
+    );
+    return '$_temp0';
   }
 
   @override
