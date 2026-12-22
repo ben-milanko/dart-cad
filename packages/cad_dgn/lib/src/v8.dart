@@ -7,6 +7,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'cfb.dart';
 import 'complex.dart';
+import 'curve.dart';
 import 'default_colors.dart';
 import 'v7.dart' show DgnFormatException;
 
@@ -1021,9 +1022,7 @@ class DgnV8Reader {
         final pts = _points(e, 0x68, 0x70);
         // The first two and last two points only set end tangents.
         if (pts.length < 6) return pts.length >= 2 ? [_poly(p, pts)] : const [];
-        return [
-          CadSpline(p, degree: 3, fitPoints: pts.sublist(2, pts.length - 2)),
-        ];
+        return [dgnCurve(p, pts)];
       case _T.ellipse:
         final el = _ellipse(e, p);
         if (e.is3d) return [el];
