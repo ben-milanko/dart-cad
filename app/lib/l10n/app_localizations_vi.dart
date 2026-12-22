@@ -589,4 +589,150 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get cut => 'Cắt';
+
+  @override
+  String get sheetMetal => 'Kim loại tấm';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Trước tiên hãy chọn một đường bao kín. Các hình kín bên trong sẽ thành lỗ.';
+
+  @override
+  String get sheetPart => 'Chi tiết';
+
+  @override
+  String get sheetThickness => 'Độ dày';
+
+  @override
+  String get sheetBendRadius => 'Bán kính uốn';
+
+  @override
+  String get sheetKFactor => 'Hệ số K';
+
+  @override
+  String get sheetFlanges => 'Mép gấp';
+
+  @override
+  String get sheetPickEdge => 'Nhấp vào một cạnh của chi tiết để thêm mép gấp.';
+
+  @override
+  String get sheetAddFlange => 'Thêm mép gấp';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Mép gấp $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Xóa mép gấp';
+
+  @override
+  String get sheetDirection => 'Hướng';
+
+  @override
+  String get sheetUp => 'Lên';
+
+  @override
+  String get sheetDown => 'Xuống';
+
+  @override
+  String get sheetBendOutside => 'Uốn bên ngoài';
+
+  @override
+  String get sheetMaterialOutside => 'Vật liệu bên ngoài';
+
+  @override
+  String get sheetMaterialInside => 'Vật liệu bên trong';
+
+  @override
+  String get sheetStartInset => 'Khoảng lùi đầu';
+
+  @override
+  String get sheetEndInset => 'Khoảng lùi cuối';
+
+  @override
+  String get sheetRelief => 'Rãnh thoát uốn';
+
+  @override
+  String get sheetReliefNone => 'Không';
+
+  @override
+  String get sheetReliefRectangular => 'Chữ nhật';
+
+  @override
+  String get sheetReliefRound => 'Bo tròn';
+
+  @override
+  String get sheetUnbend => 'Duỗi phẳng';
+
+  @override
+  String get sheetFlat => 'Phẳng';
+
+  @override
+  String get sheetFolded => 'Đã gấp';
+
+  @override
+  String get sheetFlatPattern => 'Hình trải phẳng';
+
+  @override
+  String get sheetFlatSize => 'Kích thước';
+
+  @override
+  String get sheetBendTable => 'Bảng uốn';
+
+  @override
+  String get sheetAllowance => 'Lượng dư uốn';
+
+  @override
+  String get sheetDeduction => 'Lượng trừ uốn';
+
+  @override
+  String get sheetProblemOverlap =>
+      'Các mép gấp chồng lên nhau trên hình trải phẳng.';
+
+  @override
+  String get sheetProblemHoleOutside => 'Một lỗ vượt ra ngoài cạnh.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Một lỗ quá gần đường uốn nên sẽ bị biến dạng.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'Không thể chế tạo: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Trên';
+
+  @override
+  String get sheetViewFront => 'Trước';
+
+  @override
+  String get sheetViewRight => 'Phải';
+
+  @override
+  String get sheetOpenPart => 'Mở chi tiết…';
+
+  @override
+  String get sheetSavePart => 'Lưu chi tiết…';
+
+  @override
+  String get sheetPlaceFlat => 'Đặt hình trải phẳng vào bản vẽ';
+
+  @override
+  String get sheetExportFlat => 'Xuất hình trải phẳng (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Xuất chi tiết đã gấp (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Chi tiết kim loại tấm';
 }

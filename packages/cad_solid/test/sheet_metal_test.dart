@@ -357,6 +357,12 @@ void main() {
     expect(problems(plate().addHole(circleLoop(300, 30, 5))), [
       FlatPatternProblem.holeOutside,
     ]);
+    // Centred exactly on an edge, where only corners meet it.
+    expect(problems(plate().addHole(circleLoop(0, 30, 5))), [
+      FlatPatternProblem.holeOutside,
+    ]);
+    // Touching from inside is allowed.
+    expect(problems(plate().addHole(rectangleLoop(0, 20, 5, 5))), isEmpty);
     final flanged = plate(flanges: [const SheetFlange(edge: 1, length: 30)]);
     // The limit is the radius plus twice the thickness: 7.
     expect(problems(flanged.addHole(circleLoop(87, 30, 5))), isEmpty);
@@ -455,5 +461,10 @@ void main() {
     ]);
     expect(d.layers.keys, containsAll(d.modelSpace.map((e) => e.props.layer)));
     expect((d.modelSpace.first as CadPolyline).closed, isTrue);
+    expect(d.linetypes['DASHED']!.pattern, [6, -3]);
+
+    final inches = flat.toDrawing(units: CadUnits.inches, unitsPerMm: 1 / 25.4);
+    expect(inches.units, CadUnits.inches);
+    expect(inches.linetypes['DASHED']!.pattern.first, closeTo(6 / 25.4, 1e-12));
   });
 }
