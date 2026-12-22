@@ -1229,6 +1229,9 @@ class CadViewController extends ChangeNotifier {
   /// a sharp corner).
   (double, double) chamferDistances = (0, 0);
 
+  /// Width PLINE starts with: the last one set.
+  double polylineWidth = 0;
+
   /// Number of sides the last POLYGON had.
   int polygonSides = 4;
 
@@ -1635,8 +1638,7 @@ class CadViewController extends ChangeNotifier {
       _settle();
       return true;
     }
-    final last = cmd.base;
-    final p = parsePoint(t, last);
+    final p = parsePoint(t, cmd.lastPoint);
     if (p != null && !cmd.selecting) {
       cmd.point(p);
       _settle();
@@ -1647,14 +1649,15 @@ class CadViewController extends ChangeNotifier {
       _settle();
       return true;
     }
-    // Options answer to their English name or its first letter (as in
-    // AutoCAD's international editions) and to their translated label.
+    // Options answer to their English name, or the start of it from its
+    // key on (as in AutoCAD's international editions), and to their
+    // translated label.
     final k = t.toUpperCase();
     for (final kw in cmd.keywords) {
-      if (kw.toUpperCase() == k ||
-          kw[0].toUpperCase() == k ||
+      final key = cmd.keyFor(kw);
+      if ((k.length >= key.length && kw.toUpperCase().startsWith(k)) ||
           keywordLabel(kw, strings).toUpperCase() == k) {
-        if (cmd.keyword(kw[0].toUpperCase())) {
+        if (cmd.keyword(key)) {
           _settle();
           return true;
         }
