@@ -55,7 +55,7 @@ class CadSnapIndex {
 
   final _xs = <double>[];
   final _ys = <double>[];
-  final _layers = <String>[];
+  final _prims = <CadPrimitive>[];
   late final CadBounds _bounds;
   late final int _cols, _rows;
   late final double _cellW, _cellH;
@@ -64,7 +64,7 @@ class CadSnapIndex {
   /// Number of indexed points.
   int get length => _xs.length;
 
-  void _add(double x, double y, String layer, CadBounds? clip) {
+  void _add(double x, double y, CadPrimitive p, CadBounds? clip) {
     if (!x.isFinite || !y.isFinite) return;
     if (clip != null &&
         (x < clip.minX || x > clip.maxX || y < clip.minY || y > clip.maxY)) {
@@ -72,7 +72,7 @@ class CadSnapIndex {
     }
     _xs.add(x);
     _ys.add(y);
-    _layers.add(layer);
+    _prims.add(p);
   }
 
   void _collect(List<CadPrimitive> prims, CadBounds? clip) {
@@ -80,10 +80,10 @@ class CadSnapIndex {
       switch (p) {
         case CadStroke(:final points):
           for (var i = 0; i + 1 < points.length; i += 2) {
-            _add(points[i], points[i + 1], p.layer, clip);
+            _add(points[i], points[i + 1], p, clip);
           }
         case CadTextRun(:final x, :final y):
-          _add(x, y, p.layer, clip);
+          _add(x, y, p, clip);
         case CadClipGroup(:final children):
           _collect(children, p.bounds);
         case CadSegments() || CadFill():
@@ -98,8 +98,8 @@ class CadSnapIndex {
     return cy * _cols + cx;
   }
 
-  /// The indexed point nearest (x, y) within [radius] whose layer
-  /// [include] accepts, or null.
+  /// The indexed point nearest (x, y) within [radius] that shows
+  /// when [include] says which layers do, or null.
   CadSnapPoint? nearest(
     double x,
     double y,
@@ -138,13 +138,15 @@ class CadSnapIndex {
           final i = _order[k];
           final dx = _xs[i] - x, dy = _ys[i] - y;
           final d = dx * dx + dy * dy;
-          if (d <= bestD && (include == null || include(_layers[i]))) {
+          if (d <= bestD && (include == null || _prims[i].isShown(include))) {
             bestD = d;
             best = i;
           }
         }
       }
     }
-    return best < 0 ? null : CadSnapPoint(_xs[best], _ys[best], _layers[best]);
+    return best < 0
+        ? null
+        : CadSnapPoint(_xs[best], _ys[best], _prims[best].layer);
   }
 }

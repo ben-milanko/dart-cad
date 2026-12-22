@@ -117,7 +117,7 @@ class CadPictureRecorder {
     final points = <Offset>[];
     void draw(List<CadPrimitive> primitives) {
       for (final p in primitives) {
-        if (p is! CadClipGroup && !isLayerVisible(p.layer)) continue;
+        if (p is! CadClipGroup && !p.isShown(isLayerVisible)) continue;
         switch (p) {
           case CadClipGroup():
             flush();
