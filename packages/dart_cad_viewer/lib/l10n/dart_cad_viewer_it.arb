@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "L'oggetto non interseca alcun bordo di taglio.",
   "noteFilletUnsupported": "FILLET funziona con linee, archi, cerchi e polilinee 2D.",
   "noteFilletFailed": "Un raccordo con quel raggio non entra in quel punto.",
-  "noteChamferLinesOnly": "CHAMFER funziona con le linee.",
   "noteChamferFailed": "Le linee sono parallele o troppo corte per quelle distanze.",
   "noteBreakUnsupported": "BREAK funziona con linee, archi, cerchi, ellissi e polilinee.",
   "noteBreakFailed": "Niente da spezzare tra quei punti.",
@@ -512,5 +511,8 @@
   "noteUnused": "Non usati: {list}",
   "notePurged": "Rimossi: {list}",
   "promptBlocksAlong": "Allineare i blocchi all'oggetto? <Sì>",
-  "noteBlocksAdded": "Blocchi aggiunti: {count}"
+  "noteBlocksAdded": "Blocchi aggiunti: {count}",
+  "promptPolyline2d": "Selezionare una polilinea 2D",
+  "noteCornersCut": "Angoli modificati: {done}, lasciati invariati: {left}",
+  "noteChamferUnsupported": "CHAMFER funziona con le linee e con due segmenti della stessa polilinea 2D."
 }

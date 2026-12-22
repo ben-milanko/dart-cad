@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "El objeto no cruza ninguna arista de corte.",
   "noteFilletUnsupported": "FILLET funciona con líneas, arcos, círculos y polilíneas 2D.",
   "noteFilletFailed": "Ahí no cabe un empalme con ese radio.",
-  "noteChamferLinesOnly": "CHAMFER funciona con líneas.",
   "noteChamferFailed": "Las líneas son paralelas o demasiado cortas para esas distancias.",
   "noteBreakUnsupported": "BREAK funciona con líneas, arcos, círculos, elipses y polilíneas.",
   "noteBreakFailed": "No hay nada que partir entre esos puntos.",
@@ -512,5 +511,8 @@
   "noteUnused": "Sin usar: {list}",
   "notePurged": "Quitado: {list}",
   "promptBlocksAlong": "¿Girar los bloques siguiendo el objeto? <Sí>",
-  "noteBlocksAdded": "Bloques añadidos: {count}"
+  "noteBlocksAdded": "Bloques añadidos: {count}",
+  "promptPolyline2d": "Designe una polilínea 2D",
+  "noteCornersCut": "Esquinas modificadas: {done}, sin cambios: {left}",
+  "noteChamferUnsupported": "CHAMFER funciona con líneas y con dos segmentos de una misma polilínea 2D."
 }

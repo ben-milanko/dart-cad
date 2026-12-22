@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Об’єкт не перетинає ріжучу кромку.",
   "noteFilletUnsupported": "FILLET працює з відрізками, дугами, колами та 2D-полілініями.",
   "noteFilletFailed": "Спряження з таким радіусом тут не вміщується.",
-  "noteChamferLinesOnly": "CHAMFER працює з відрізками.",
   "noteChamferFailed": "Відрізки паралельні або закороткі для цих довжин.",
   "noteBreakUnsupported": "BREAK працює з відрізками, дугами, колами, еліпсами та полілініями.",
   "noteBreakFailed": "Між цими точками немає чого розривати.",
@@ -512,5 +511,8 @@
   "noteUnused": "Не використовується: {list}",
   "notePurged": "Видалено: {list}",
   "promptBlocksAlong": "Повернути блоки вздовж об'єкта? <Так>",
-  "noteBlocksAdded": "Додано блоків: {count}"
+  "noteBlocksAdded": "Додано блоків: {count}",
+  "promptPolyline2d": "Виберіть 2D-полілінію",
+  "noteCornersCut": "Змінено кутів: {done}, залишено без змін: {left}",
+  "noteChamferUnsupported": "CHAMFER працює з відрізками та з двома сегментами однієї 2D-полілінії."
 }

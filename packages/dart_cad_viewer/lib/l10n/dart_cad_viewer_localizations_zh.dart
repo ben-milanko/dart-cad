@@ -813,9 +813,6 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get noteFilletFailed => '该半径的圆角在此处放不下。';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER 只适用于直线。';
-
-  @override
   String get noteChamferFailed => '直线平行，或对这些距离而言太短。';
 
   @override
@@ -1702,6 +1699,26 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
     return '已添加块：$countString';
   }
+
+  @override
+  String get promptPolyline2d => '选择二维多段线';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return '已更改的角：$doneString，保持不变：$leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported => 'CHAMFER 适用于直线，以及同一条二维多段线的两个线段。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2507,9 +2524,6 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteFilletFailed => '該半徑的圓角在此處放不下。';
-
-  @override
-  String get noteChamferLinesOnly => 'CHAMFER 僅適用於線。';
 
   @override
   String get noteChamferFailed => '線是平行的，或對這些距離而言太短。';
@@ -3398,4 +3412,24 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
     return '已加入圖塊：$countString';
   }
+
+  @override
+  String get promptPolyline2d => '選取 2D 聚合線';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return '已變更的角：$doneString，維持不變：$leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported => 'CHAMFER 適用於線，以及同一條 2D 聚合線的兩個線段。';
 }

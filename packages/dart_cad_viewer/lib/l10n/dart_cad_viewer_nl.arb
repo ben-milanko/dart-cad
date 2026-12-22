@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Object kruist geen snijrand.",
   "noteFilletUnsupported": "FILLET werkt op lijnen, bogen, cirkels en 2D-polylijnen.",
   "noteFilletFailed": "Een afronding met die straal past daar niet.",
-  "noteChamferLinesOnly": "CHAMFER werkt op lijnen.",
   "noteChamferFailed": "Lijnen zijn evenwijdig of te kort voor die afstanden.",
   "noteBreakUnsupported": "BREAK werkt op lijnen, bogen, cirkels, ellipsen en polylijnen.",
   "noteBreakFailed": "Niets te breken tussen die punten.",
@@ -512,5 +511,8 @@
   "noteUnused": "Ongebruikt: {list}",
   "notePurged": "Verwijderd: {list}",
   "promptBlocksAlong": "Blokken met het object meedraaien? <Ja>",
-  "noteBlocksAdded": "Blokken toegevoegd: {count}"
+  "noteBlocksAdded": "Blokken toegevoegd: {count}",
+  "promptPolyline2d": "Selecteer een 2D-polylijn",
+  "noteCornersCut": "Gewijzigde hoeken: {done}, ongewijzigd: {left}",
+  "noteChamferUnsupported": "CHAMFER werkt op lijnen en op twee segmenten van dezelfde 2D-polylijn."
 }

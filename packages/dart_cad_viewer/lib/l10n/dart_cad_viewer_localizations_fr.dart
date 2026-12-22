@@ -850,9 +850,6 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       'Aucun raccord de ce rayon ne tient à cet endroit.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER s\'applique aux lignes.';
-
-  @override
   String get noteChamferFailed =>
       'Les lignes sont parallèles ou trop courtes pour ces distances.';
 
@@ -1797,4 +1794,25 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
     return 'Blocs ajoutés : $countString';
   }
+
+  @override
+  String get promptPolyline2d => 'Choisissez une polyligne 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Coins modifiés : $doneString, laissés tels quels : $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER s\'applique aux lignes et à deux segments d\'une même polyligne 2D.';
 }

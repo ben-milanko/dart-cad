@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Object does not cross a cutting edge.",
   "noteFilletUnsupported": "FILLET works on lines, arcs, circles and 2D polylines.",
   "noteFilletFailed": "No fillet with that radius fits there.",
-  "noteChamferLinesOnly": "CHAMFER works on lines.",
   "noteChamferFailed": "Lines are parallel or too short for those distances.",
   "noteBreakUnsupported": "BREAK works on lines, arcs, circles, ellipses and polylines.",
   "noteBreakFailed": "Nothing to break between those points.",
@@ -512,5 +511,8 @@
   "noteUnused": "Unused: {list}",
   "notePurged": "Removed: {list}",
   "promptBlocksAlong": "Turn the blocks to follow the object? <Yes>",
-  "noteBlocksAdded": "Blocks added: {count}"
+  "noteBlocksAdded": "Blocks added: {count}",
+  "promptPolyline2d": "Select a 2D polyline",
+  "noteCornersCut": "Corners changed: {done}, left as they were: {left}",
+  "noteChamferUnsupported": "CHAMFER works on lines, and on two segments of one 2D polyline."
 }

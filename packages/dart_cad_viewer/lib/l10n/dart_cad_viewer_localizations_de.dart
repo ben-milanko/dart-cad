@@ -837,9 +837,6 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
       'Eine Abrundung mit diesem Radius passt dort nicht.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER funktioniert mit Linien.';
-
-  @override
   String get noteChamferFailed =>
       'Linien sind parallel oder zu kurz für diese Abstände.';
 
@@ -1777,4 +1774,25 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
     return 'Eingefügte Blöcke: $countString';
   }
+
+  @override
+  String get promptPolyline2d => '2D-Polylinie wählen';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Geänderte Ecken: $doneString, unverändert: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER funktioniert mit Linien und mit zwei Segmenten einer 2D-Polylinie.';
 }
