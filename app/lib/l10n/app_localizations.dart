@@ -677,8 +677,8 @@ abstract class AppLocalizations {
   /// Status bar tooltip; F10 is the key.
   ///
   /// In en, this message translates to:
-  /// **'Polar tracking, 45° (F10)'**
-  String get statusPolarTooltip;
+  /// **'Polar tracking, {angle} (F10)'**
+  String statusPolarTooltip(String angle);
 
   /// Status bar tooltip; F3 is the key.
   ///
@@ -1819,6 +1819,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a closed outline first.'**
   String get solidNeedsOutline;
+
+  /// Status bar toggle for object snap tracking; short, like OSNAP.
+  ///
+  /// In en, this message translates to:
+  /// **'TRACK'**
+  String get statusTrack;
+
+  /// Tooltip of the object snap tracking toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Object snap tracking (F11)'**
+  String get statusTrackTooltip;
+
+  /// Tooltip of a status bar toggle that has a menu. {mode} is what it toggles.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode}. Right-click for settings'**
+  String statusMenuTooltip(String mode);
+
+  /// Status bar: tooltip of the button that stops working in a viewport and goes back to the layout round it.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the sheet'**
+  String get viewportLeave;
+
+  /// Title of the dialog that edits dimension styles (how dimensions look).
+  ///
+  /// In en, this message translates to:
+  /// **'Dimension styles'**
+  String get dimStyles;
+
+  /// Label of the choice of dimension style, in the dialog and the Properties palette.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimension style'**
+  String get dimStyle;
+
+  /// Choice of dimension style when none has been set: sizes follow the current text height.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get dimStyleAuto;
+
+  /// Button that makes a new dimension style from the current one, and the title of the prompt for its name.
+  ///
+  /// In en, this message translates to:
+  /// **'New style'**
+  String get dimStyleNew;
+
+  /// Message when a new dimension style has the name of another.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a style with that name.'**
+  String get dimStyleTaken;
+
+  /// Tooltip of the button that opens the dimension style dialog, and Undo label for its changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit dimension styles'**
+  String get dimStyleEdit;
+
+  /// Dimension style setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Text height'**
+  String get dimTextHeight;
+
+  /// Dimension style setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow size'**
+  String get dimArrowSize;
+
+  /// Dimension style setting: how many decimals measurements show.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimals'**
+  String get dimDecimals;
+
+  /// Dimension style switch: write 2.50 instead of 2.5.
+  ///
+  /// In en, this message translates to:
+  /// **'Show trailing zeros'**
+  String get dimTrailingZeros;
+
+  /// Dimension style setting: multiplies the size of text, arrows and gaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall scale'**
+  String get dimScale;
+
+  /// Dimension style setting: measurements are multiplied by it.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement factor'**
+  String get dimFactor;
+
+  /// Dimension style setting: text in front of measurements.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefix'**
+  String get dimPrefix;
+
+  /// Dimension style setting: text after measurements, such as mm.
+  ///
+  /// In en, this message translates to:
+  /// **'Suffix'**
+  String get dimSuffix;
+
+  /// Dimension style setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrowheads'**
+  String get dimArrowheads;
+
+  /// Choice of arrowhead: a filled arrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow'**
+  String get dimArrow;
+
+  /// Choice of arrowhead: a short slanted line, as architects use.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick'**
+  String get dimTick;
+
+  /// Dimension style setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Text position'**
+  String get dimTextPlace;
+
+  /// Choice of text position on a dimension line.
+  ///
+  /// In en, this message translates to:
+  /// **'Above the line'**
+  String get dimTextAbove;
+
+  /// Choice of text position: in a gap in the dimension line.
+  ///
+  /// In en, this message translates to:
+  /// **'In the line'**
+  String get dimTextInLine;
+
+  /// Choice of text position on a dimension line.
+  ///
+  /// In en, this message translates to:
+  /// **'Below the line'**
+  String get dimTextBelow;
+
+  /// Dimension style setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Text direction'**
+  String get dimTextTurn;
+
+  /// Choice of text direction: turned with the dimension line.
+  ///
+  /// In en, this message translates to:
+  /// **'Along the line'**
+  String get dimTextAlong;
+
+  /// Choice of text direction: always horizontal.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get dimTextLevel;
+
+  /// Dimension style setting: between the measured point and the extension line.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap from object'**
+  String get dimLineGap;
+
+  /// Dimension style setting: how far extension lines go beyond the dimension line.
+  ///
+  /// In en, this message translates to:
+  /// **'Extension past line'**
+  String get dimLinePast;
 }
 
 class _AppLocalizationsDelegate

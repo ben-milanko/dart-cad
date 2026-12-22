@@ -303,6 +303,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get commandAttribute => 'Nitelik';
 
   @override
+  String get commandBlock => 'Blok';
+
+  @override
+  String get commandInsert => 'Blok ekle';
+
+  @override
   String get commandPoint => 'Nokta';
 
   @override
@@ -397,6 +403,13 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => 'Her blok başvurusunda kendi değeri olan metin';
+
+  @override
+  String get helpBlock =>
+      'Nesnelerden tekrar tekrar eklenebilen bir blok oluştur';
+
+  @override
+  String get helpInsert => 'Bir blok ekle';
 
   @override
   String get helpDimlinear => 'Yatay veya dikey ölçü';
@@ -563,6 +576,20 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Varsayılan değeri girin ya da yoksa Enter\'a basın';
+
+  @override
+  String get promptBlockName => 'Blok için bir ad girin';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return '\"$name\" bloğu zaten var. Her yerde değiştirilsin mi? <Hayır>';
+  }
+
+  @override
+  String get promptInsertName => 'Eklenecek bloğun adını girin';
+
+  @override
+  String get promptInsertionPoint => 'Ekleme noktasını belirtin';
 
   @override
   String get promptMtextCorner => 'Karşı köşeyi belirtin (veya genişlik yazın)';
@@ -847,6 +874,23 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
       one: '1 nesne bir çoklu çizgide birleştirildi.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Bu, bir blok adı olamaz.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return '\"$name\" bloğu kendisini içeremez.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Bu çizimde blok yok. BLOCK ile bir tane oluşturun.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '\"$name\" adlı bir blok yok.';
   }
 
   @override
@@ -1454,4 +1498,94 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => 'Yarıçap ve çap ölçülerinden devam edilemez.';
+
+  @override
+  String get commandPedit => 'Çoklu çizgiyi düzenle';
+
+  @override
+  String get helpPedit =>
+      'Çoklu çizgiyi düzenle: birleştirme, genişlik, köşeler, eğriler';
+
+  @override
+  String get keywordOpen => 'Aç';
+
+  @override
+  String get keywordDecurve => 'Düzleştir';
+
+  @override
+  String get keywordReverse => 'Ters çevir';
+
+  @override
+  String get keywordAddVertex => 'Köşe ekle';
+
+  @override
+  String get keywordRemoveVertex => 'Köşe kaldır';
+
+  @override
+  String get keywordMultiple => 'Birden çok';
+
+  @override
+  String get promptPedit => 'Bir çoklu çizgi, çizgi veya yay seçin';
+
+  @override
+  String get promptPeditOption =>
+      'Neyin değişeceğini seçin (bitirmek için Enter)';
+
+  @override
+  String get promptPeditWidth => 'Tüm parçalar için yeni genişliği belirtin';
+
+  @override
+  String get promptAddVertex =>
+      'Köşe eklenecek yerde çoklu çizgiye tıklayın (bitince Enter)';
+
+  @override
+  String get promptPlaceVertex => 'Yeni köşenin yerini belirtin';
+
+  @override
+  String get promptRemoveVertex =>
+      'Kaldırılacak köşeye tıklayın (bitince Enter)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Yalnızca çoklu çizgiler, çizgiler ve yaylar böyle düzenlenebilir';
+
+  @override
+  String get notePeditNoCurve => 'Bir eğri için en az üç nokta gerekir';
+
+  @override
+  String get noteVertexNeeded => 'Çoklu çizginin kalan köşelerine ihtiyacı var';
+
+  @override
+  String get osnapTangent => 'Teğet';
+
+  @override
+  String get osnapNone => 'Yok';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Burada bulunamadı: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z değeri yok sayıldı';
+
+  @override
+  String get helpMspace =>
+      'Yerleşimin bir görünüm penceresinde model üzerinde çalış';
+
+  @override
+  String get helpPspace => 'Görünüm penceresinden yerleşime dön';
+
+  @override
+  String get noteNoViewport =>
+      'Bu yerleşimde çalışılacak görünüm penceresi yok. MVIEW ile bir tane çizin.';
+
+  @override
+  String get freezeInViewport => 'Bu görünüm penceresinde dondur';
+
+  @override
+  String get thawInViewport => 'Bu görünüm penceresinde çöz';
+
+  @override
+  String get keywordStyle => 'Stil';
 }

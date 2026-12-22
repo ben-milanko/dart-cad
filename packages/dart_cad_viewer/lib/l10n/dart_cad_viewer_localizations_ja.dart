@@ -300,6 +300,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get commandAttribute => '属性';
 
   @override
+  String get commandBlock => 'ブロック';
+
+  @override
+  String get commandInsert => 'ブロックを挿入';
+
+  @override
   String get commandPoint => '点';
 
   @override
@@ -394,6 +400,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => 'ブロック参照ごとに異なる値を持つ文字';
+
+  @override
+  String get helpBlock => 'オブジェクトから繰り返し挿入できるブロックを作成';
+
+  @override
+  String get helpInsert => 'ブロックを挿入';
 
   @override
   String get helpDimlinear => '水平または垂直の寸法';
@@ -554,6 +566,20 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptAttributeDefault => '既定値を入力、なしの場合は Enter';
+
+  @override
+  String get promptBlockName => 'ブロックの名前を入力';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'ブロック \"$name\" は既に存在します。すべて置き換えますか? <いいえ>';
+  }
+
+  @override
+  String get promptInsertName => '挿入するブロックの名前を入力';
+
+  @override
+  String get promptInsertionPoint => '挿入点を指定';
 
   @override
   String get promptMtextCorner => 'もう一方のコーナーを指定（または幅を入力）';
@@ -824,6 +850,22 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
       other: '$countString 個のオブジェクトを 1 つのポリラインに結合しました。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'ブロック名として使用できません。';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'ブロック \"$name\" にそれ自身を含めることはできません。';
+  }
+
+  @override
+  String get noteNoBlocks => 'この図面にはブロックがありません。BLOCK で作成してください。';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'ブロック \"$name\" はありません。';
   }
 
   @override
@@ -1415,4 +1457,87 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => '半径寸法と直径寸法は続けられません。';
+
+  @override
+  String get commandPedit => 'ポリラインを編集';
+
+  @override
+  String get helpPedit => 'ポリラインを編集: 結合、幅、頂点、曲線';
+
+  @override
+  String get keywordOpen => '開く';
+
+  @override
+  String get keywordDecurve => '直線化';
+
+  @override
+  String get keywordReverse => '反転';
+
+  @override
+  String get keywordAddVertex => '頂点を追加';
+
+  @override
+  String get keywordRemoveVertex => '頂点を削除';
+
+  @override
+  String get keywordMultiple => '複数';
+
+  @override
+  String get promptPedit => 'ポリライン、線分、または円弧を選択';
+
+  @override
+  String get promptPeditOption => '変更内容を選択（Enter で終了）';
+
+  @override
+  String get promptPeditWidth => '全セグメントの新しい幅を指定';
+
+  @override
+  String get promptAddVertex => '頂点を追加する位置でポリラインをクリック（完了したら Enter）';
+
+  @override
+  String get promptPlaceVertex => '新しい頂点の位置を指定';
+
+  @override
+  String get promptRemoveVertex => '削除する頂点をクリック（完了したら Enter）';
+
+  @override
+  String get notePeditUnsupported => 'この方法で編集できるのはポリライン、線分、円弧だけです';
+
+  @override
+  String get notePeditNoCurve => '曲線には 3 点以上必要です';
+
+  @override
+  String get noteVertexNeeded => 'ポリラインには残りの頂点が必要です';
+
+  @override
+  String get osnapTangent => '接線';
+
+  @override
+  String get osnapNone => 'なし';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'ここには見つかりません: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z 値は無視されました';
+
+  @override
+  String get helpMspace => 'レイアウトのビューポート内でモデルを編集';
+
+  @override
+  String get helpPspace => 'ビューポートからレイアウトに戻る';
+
+  @override
+  String get noteNoViewport => 'このレイアウトには作業できるビューポートがありません。MVIEW で作成してください。';
+
+  @override
+  String get freezeInViewport => 'このビューポートでフリーズ';
+
+  @override
+  String get thawInViewport => 'このビューポートでフリーズ解除';
+
+  @override
+  String get keywordStyle => 'スタイル';
 }

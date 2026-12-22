@@ -61,3 +61,81 @@ CadInsert withAttributeValues(CadInsert e, List<String?> values) =>
           _ => a,
         },
     ]);
+
+/// [name] as a block's name, or null when it can't be one: it is empty, or
+/// has a character that DWG and DXF files keep for themselves.
+String? blockNameOf(String name) {
+  final n = name.trim();
+  return n.isEmpty || n.length > 255 || n.contains(RegExp(r'[<>/\\":;?*|,=`]'))
+      ? null
+      : n;
+}
+
+/// The blocks of [drawing] that can be inserted by name, sorted: not the
+/// ones made for one object, the layouts, or what belongs to another file.
+List<CadBlock> insertableBlocks(CadDrawing drawing) {
+  final layouts = {for (final l in drawing.layouts) l.block.toUpperCase()};
+  return [
+    for (final b in drawing.blocks.values)
+      if (!b.isAnonymous &&
+          !b.isXref &&
+          !b.fromXref &&
+          b.viewOf == null &&
+          !identical(b.entities, drawing.modelSpace) &&
+          !layouts.contains(b.name.toUpperCase()))
+        b,
+  ]..sort((a, b) => a.name.toUpperCase().compareTo(b.name.toUpperCase()));
+}
+
+/// Whether [entities] show the block [name], themselves or through the
+/// blocks they reference. Such entities can't become part of it.
+bool showsBlock(CadDrawing drawing, Iterable<CadEntity> entities, String name) {
+  final seen = {name.toUpperCase()};
+  bool shows(Iterable<CadEntity> es) {
+    for (final e in es) {
+      if (e is! CadInsert) continue;
+      final key = e.block.toUpperCase();
+      if (key == name.toUpperCase()) return true;
+      if (seen.add(key) && shows(drawing.block(key)?.entities ?? const [])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  return shows(entities);
+}
+
+/// A reference of [block] at [position], turned by [rotation] radians and
+/// scaled evenly, with a value for each attribute that can have one: the
+/// one in [values], or the default.
+CadInsert insertOf(
+  CadBlock block,
+  CadEntityProps props, {
+  required CadVec3 position,
+  double scale = 1,
+  double rotation = 0,
+  Map<CadAttributeDefinition, String> values = const {},
+}) {
+  final m =
+      CadMatrix.translation(position.x, position.y, position.z) *
+      CadMatrix.rotationZ(rotation) *
+      CadMatrix.scale(scale, scale, scale) *
+      CadMatrix.translation(
+        -block.basePoint.x,
+        -block.basePoint.y,
+        -block.basePoint.z,
+      );
+  return CadInsert(
+    props,
+    block: block.name,
+    position: position,
+    scale: CadVec3(scale, scale, scale),
+    rotation: rotation,
+    attributes: [
+      for (final d in block.attributeDefinitions)
+        if (!d.constant)
+          transformAffine(d.value(values[d]), m)!.single as CadText,
+    ],
+  );
+}

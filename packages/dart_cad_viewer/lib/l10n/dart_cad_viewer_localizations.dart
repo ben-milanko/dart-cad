@@ -689,6 +689,18 @@ abstract class DartCadViewerLocalizations {
   /// **'Attribute'**
   String get commandAttribute;
 
+  /// Draw command display name (BLOCK): makes a block of objects; also the Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get commandBlock;
+
+  /// Draw command display name (INSERT): puts a block into the drawing; also the Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert block'**
+  String get commandInsert;
+
   /// Draw command display name.
   ///
   /// In en, this message translates to:
@@ -880,6 +892,18 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Text each reference of a block has its own value for'**
   String get helpAttdef;
+
+  /// Help for BLOCK.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a block of objects, to insert again and again'**
+  String get helpBlock;
+
+  /// Help for INSERT.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert a block'**
+  String get helpInsert;
 
   /// Help for DIMLINEAR.
   ///
@@ -1192,6 +1216,30 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Enter the default value, or press Enter for none'**
   String get promptAttributeDefault;
+
+  /// Command prompt (BLOCK): type the new block's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for the block'**
+  String get promptBlockName;
+
+  /// Command prompt (BLOCK) when a block of that name exists; No is the default. Followed by the options Yes and No.
+  ///
+  /// In en, this message translates to:
+  /// **'Block \"{name}\" already exists. Replace it everywhere? <No>'**
+  String promptRedefineBlock(String name);
+
+  /// Command prompt (INSERT): type or tap the name of the block to insert. May be followed by the last one in angle brackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name of the block to insert'**
+  String get promptInsertName;
+
+  /// Command prompt (INSERT): where the block goes. Followed by the options Scale and Rotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify insertion point'**
+  String get promptInsertionPoint;
 
   /// Command prompt (MTEXT).
   ///
@@ -1636,6 +1684,30 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 object joined into a polyline.} other{{count} objects joined into a polyline.}}'**
   String noteJoined(int count);
+
+  /// Command line message (BLOCK): the typed name can't be used.
+  ///
+  /// In en, this message translates to:
+  /// **'That can\'t be a block\'s name.'**
+  String get noteBlockName;
+
+  /// Command line message (BLOCK, INSERT): the objects or the block to insert already show the block being defined.
+  ///
+  /// In en, this message translates to:
+  /// **'Block \"{name}\" can\'t contain itself.'**
+  String noteBlockInItself(String name);
+
+  /// Command prompt (INSERT) when the drawing has nothing to insert.
+  ///
+  /// In en, this message translates to:
+  /// **'This drawing has no blocks. Make one with BLOCK.'**
+  String get noteNoBlocks;
+
+  /// Command line message (INSERT): no block has the typed name.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no block \"{name}\".'**
+  String noteNoSuchBlock(String name);
 
   /// Command line history line when a command starts; name is the English command name.
   ///
@@ -2728,6 +2800,168 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Radius and diameter dimensions can\'t be continued.'**
   String get noteDimContinue;
+
+  /// Command name in Undo labels (PEDIT).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit polyline'**
+  String get commandPedit;
+
+  /// Help for PEDIT.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit a polyline: join, width, corners, curves'**
+  String get helpPedit;
+
+  /// PEDIT option: take away the segment that closes the polyline.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get keywordOpen;
+
+  /// PEDIT option: make all segments straight.
+  ///
+  /// In en, this message translates to:
+  /// **'Decurve'**
+  String get keywordDecurve;
+
+  /// PEDIT option: swap start and end.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse'**
+  String get keywordReverse;
+
+  /// PEDIT option.
+  ///
+  /// In en, this message translates to:
+  /// **'Add vertex'**
+  String get keywordAddVertex;
+
+  /// PEDIT option.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove vertex'**
+  String get keywordRemoveVertex;
+
+  /// PEDIT option: edit several polylines at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple'**
+  String get keywordMultiple;
+
+  /// Command prompt (PEDIT): click the object to edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a polyline, line or arc'**
+  String get promptPedit;
+
+  /// Command prompt (PEDIT): the options are shown beside it. Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to change (Enter to finish)'**
+  String get promptPeditOption;
+
+  /// Command prompt (PEDIT Width).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify new width for all segments'**
+  String get promptPeditWidth;
+
+  /// Command prompt (PEDIT Add vertex). Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the polyline where to add a vertex (Enter when done)'**
+  String get promptAddVertex;
+
+  /// Command prompt (PEDIT Add vertex), after the click on the polyline.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify location for the new vertex'**
+  String get promptPlaceVertex;
+
+  /// Command prompt (PEDIT Remove vertex). Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Click a vertex to remove (Enter when done)'**
+  String get promptRemoveVertex;
+
+  /// PEDIT: nothing selected can be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Only polylines, lines and arcs can be edited this way'**
+  String get notePeditUnsupported;
+
+  /// PEDIT Fit or Spline on a polyline with two points.
+  ///
+  /// In en, this message translates to:
+  /// **'A curve needs at least three points'**
+  String get notePeditNoCurve;
+
+  /// PEDIT Remove vertex: too few would be left.
+  ///
+  /// In en, this message translates to:
+  /// **'The polyline needs its remaining vertices'**
+  String get noteVertexNeeded;
+
+  /// Object snap: the point where a line from the last point touches a curve.
+  ///
+  /// In en, this message translates to:
+  /// **'Tangent'**
+  String get osnapTangent;
+
+  /// Option in the list of snaps for the next point: do not snap.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get osnapNone;
+
+  /// Said when the snap asked for is not at the place clicked. {snap} is its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found here: {snap}'**
+  String noteNoSnap(String snap);
+
+  /// Said after typing x,y,z: drawing is flat, so only x and y were used.
+  ///
+  /// In en, this message translates to:
+  /// **'The Z value was ignored'**
+  String get noteHeightIgnored;
+
+  /// Command help: MSPACE.
+  ///
+  /// In en, this message translates to:
+  /// **'Work on the model in a viewport of the layout'**
+  String get helpMspace;
+
+  /// Command help: PSPACE.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back from a viewport to the layout'**
+  String get helpPspace;
+
+  /// Command history when MSPACE is started and there is no viewport on the layout, or no layout is open. MVIEW is a command name and stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'This layout has no viewport to work in. Draw one with MVIEW.'**
+  String get noteNoViewport;
+
+  /// Layer menu while working in a viewport: hides the layer in that viewport only.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeze in this viewport'**
+  String get freezeInViewport;
+
+  /// Layer menu while working in a viewport: shows a layer that was hidden in that viewport only.
+  ///
+  /// In en, this message translates to:
+  /// **'Thaw in this viewport'**
+  String get thawInViewport;
+
+  /// DIMLINEAR option: choose or edit the dimension style.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get keywordStyle;
 }
 
 class _DartCadViewerLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 
 import 'clipboard.dart';
+import 'dimension.dart';
 import 'entity_ops.dart';
 import 'hatch_link.dart';
 
@@ -29,6 +30,9 @@ class _Step {
 
   /// [CadEditSession.revision] on either side of the step.
   late final int before, after;
+
+  /// For a step [CadEditSession.adjust] made: the entity it started from.
+  CadEntity? adjusted;
 }
 
 /// What a step takes out of [list] and puts into it, with positions as
@@ -48,7 +52,7 @@ class CadEditChange {
   final List<CadEntity> removed, added;
 }
 
-/// What a step did to the layer table.
+/// What a step did to the layer table, or to the dimension styles.
 class CadLayerChange {
   const CadLayerChange({
     this.redraw = true,
@@ -112,12 +116,69 @@ class CadEditSession {
 
   /// True when the drawing differs from the last [markSaved]; undoing or
   /// redoing back to that state clears it.
-  bool get dirty => _revision != _savedRevision;
+  bool get dirty => _revision != _savedRevision || _adjusted;
+
+  /// Changed by [adjust] without a step since the last save.
+  bool _adjusted = false;
 
   /// Records that [revision] was saved: the one the written bytes came
   /// from, as edits can happen while they are being written. Defaults to
   /// the current one.
-  void markSaved([int? revision]) => _savedRevision = revision ?? _revision;
+  void markSaved([int? revision]) {
+    _savedRevision = revision ?? _revision;
+    _adjusted = false;
+  }
+
+  /// Puts [next] in the place of [old], for changes that come many a second
+  /// (the view of a viewport being zoomed). A run of them is one step to
+  /// undo, unless [merge] is false. With [step] false there is none, so that a command that is
+  /// running can still take back its own last one.
+  void adjust(
+    List<CadEntity> list,
+    CadEntity old,
+    CadEntity next, {
+    String label = 'View',
+    bool step = true,
+    bool merge = true,
+  }) {
+    final at = list.indexWhere((e) => identical(e, old));
+    if (at < 0) return;
+    lastFollowed = const {};
+    lastLayerChange = null;
+    lastChange = CadEditChange(list, [old], [next]);
+    list[at] = next;
+    if (!step) {
+      _adjusted = true;
+      onChange?.call();
+      return;
+    }
+    var from = old, before = _revision;
+    if (_undo.lastOrNull case final last?
+        when merge &&
+            _redo.isEmpty &&
+            last.adjusted != null &&
+            identical(last.forward!.list, list) &&
+            identical(last.forward!.added.single, old)) {
+      from = last.adjusted!;
+      before = last.before;
+      _undo.removeLast();
+    }
+    _undo.add(
+      _Step(
+          label,
+          () => list[at] = next,
+          () => list[at] = from,
+          CadEditChange(list, [from], [next]),
+          CadEditChange(list, [next], [from]),
+        )
+        ..adjusted = from
+        ..before = before
+        ..after = _revision = ++_lastRevision,
+    );
+    if (_undo.length > maxUndo) _undo.removeAt(0);
+    _redo.clear();
+    onChange?.call();
+  }
 
   void _push(_Step s) {
     lastChange = s.forward;
@@ -165,7 +226,8 @@ class CadEditSession {
   /// Removes, replaces and appends entities in [list] as one step.
   /// [replace] maps old entities (by identity) to new ones, which take
   /// their place in draw order. [define] and [blocks] are names the new
-  /// entities use and the drawing doesn't have yet. Hatches follow the
+  /// entities use and the drawing doesn't have yet; a block of a name it has
+  /// takes the place of that one. Hatches follow the
   /// objects they fill (see [followBoundaries]).
   void change(
     List<CadEntity> list, {
@@ -221,6 +283,9 @@ class CadEditSession {
     final into = [for (final (_, e) in own.inserted) e];
     // New definitions come and go with the entities using them.
     final newBlocks = [...blocks, ...define.blocks];
+    final oldBlocks = {
+      for (final b in newBlocks) b.name: ?drawing.blocks[b.name],
+    };
     void addDefinitions() {
       for (final b in newBlocks) {
         drawing.blocks[b.name] = b;
@@ -242,7 +307,11 @@ class CadEditSession {
 
     void removeDefinitions() {
       for (final b in newBlocks) {
-        drawing.blocks.remove(b.name);
+        if (oldBlocks[b.name] case final old?) {
+          drawing.blocks[b.name] = old;
+        } else {
+          drawing.blocks.remove(b.name);
+        }
       }
       for (final l in define.layers) {
         drawing.layers.remove(l.name);
@@ -500,6 +569,66 @@ class CadEditSession {
   void removeLayer(String name, {String label = 'Delete layer'}) {
     final old = drawing.layer(name);
     if (old != null) _changeLayer(old, null, label);
+  }
+
+  /// Defines [styles], or puts them in place of those of the same names,
+  /// and draws the dimensions in every space and block that use them again.
+  /// What a dimension sets for itself stays.
+  void setDimStyles(
+    Iterable<CadDimStyle> styles, {
+    String label = 'Dimension style',
+  }) {
+    final next = {for (final s in styles) s.name.toUpperCase(): s};
+    if (next.isEmpty) return;
+    lastFollowed = const {};
+    final before = Map.of(drawing.dimStyles);
+    final after = {
+      for (final MapEntry(:key, :value) in before.entries)
+        key: next[value.name.toUpperCase()] ?? value,
+      for (final s in next.values)
+        if (drawing.dimStyle(s.name) == null) s.name: s,
+    };
+    final forward = Map<CadEntity, CadEntity>.identity();
+    final backward = Map<CadEntity, CadEntity>.identity();
+    final swaps = <(List<CadEntity>, int, CadEntity, CadEntity)>[];
+    for (final list in _lists) {
+      for (final (i, e) in list.indexed) {
+        if (e is! CadDimension) continue;
+        final style = next[e.style.name.toUpperCase()];
+        if (style == null) continue;
+        final old = drawing.dimStyle(style.name);
+        final own = old == null ? e.style.values : e.style.differencesFrom(old);
+        final n = forward[e] ??= restyleDimension(e, style.withValues(own));
+        backward[n] = e;
+        swaps.add((list, i, e, n));
+      }
+    }
+    void table(Map<String, CadDimStyle> styles) {
+      drawing.dimStyles
+        ..clear()
+        ..addAll(styles);
+      drawing.invalidateIndexes();
+    }
+
+    _push(
+      _Step.layers(
+        label,
+        () {
+          for (final (list, i, _, n) in swaps) {
+            list[i] = n;
+          }
+          table(after);
+        },
+        () {
+          for (final (list, i, e, _) in swaps) {
+            list[i] = e;
+          }
+          table(before);
+        },
+        CadLayerChange(replaced: forward),
+        CadLayerChange(replaced: backward),
+      ),
+    );
   }
 
   void _changeLayer(CadLayer old, CadLayer? next, String label) {

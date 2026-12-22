@@ -374,7 +374,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusSnapTooltip => 'Snap to grid (F9)';
 
   @override
-  String get statusPolarTooltip => 'Polar tracking, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Polar tracking, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Object snap (F3)';
@@ -1011,6 +1013,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Select a closed outline first.';
+
+  @override
+  String get statusTrack => 'TRACK';
+
+  @override
+  String get statusTrackTooltip => 'Object snap tracking (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Right-click for settings';
+  }
+
+  @override
+  String get viewportLeave => 'Back to the sheet';
+
+  @override
+  String get dimStyles => 'Dimension styles';
+
+  @override
+  String get dimStyle => 'Dimension style';
+
+  @override
+  String get dimStyleAuto => 'Automatic';
+
+  @override
+  String get dimStyleNew => 'New style';
+
+  @override
+  String get dimStyleTaken => 'There is already a style with that name.';
+
+  @override
+  String get dimStyleEdit => 'Edit dimension styles';
+
+  @override
+  String get dimTextHeight => 'Text height';
+
+  @override
+  String get dimArrowSize => 'Arrow size';
+
+  @override
+  String get dimDecimals => 'Decimals';
+
+  @override
+  String get dimTrailingZeros => 'Show trailing zeros';
+
+  @override
+  String get dimScale => 'Overall scale';
+
+  @override
+  String get dimFactor => 'Measurement factor';
+
+  @override
+  String get dimPrefix => 'Prefix';
+
+  @override
+  String get dimSuffix => 'Suffix';
+
+  @override
+  String get dimArrowheads => 'Arrowheads';
+
+  @override
+  String get dimArrow => 'Arrow';
+
+  @override
+  String get dimTick => 'Tick';
+
+  @override
+  String get dimTextPlace => 'Text position';
+
+  @override
+  String get dimTextAbove => 'Above the line';
+
+  @override
+  String get dimTextInLine => 'In the line';
+
+  @override
+  String get dimTextBelow => 'Below the line';
+
+  @override
+  String get dimTextTurn => 'Text direction';
+
+  @override
+  String get dimTextAlong => 'Along the line';
+
+  @override
+  String get dimTextLevel => 'Level';
+
+  @override
+  String get dimLineGap => 'Gap from object';
+
+  @override
+  String get dimLinePast => 'Extension past line';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1379,7 +1473,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get statusSnapTooltip => 'Snap to grid (F9)';
 
   @override
-  String get statusPolarTooltip => 'Polar tracking, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Polar tracking, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Object snap (F3)';
@@ -2016,6 +2112,98 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidNeedsOutline => 'Select a closed outline first.';
+
+  @override
+  String get statusTrack => 'TRACK';
+
+  @override
+  String get statusTrackTooltip => 'Object snap tracking (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Right-click for settings';
+  }
+
+  @override
+  String get viewportLeave => 'Back to the sheet';
+
+  @override
+  String get dimStyles => 'Dimension styles';
+
+  @override
+  String get dimStyle => 'Dimension style';
+
+  @override
+  String get dimStyleAuto => 'Automatic';
+
+  @override
+  String get dimStyleNew => 'New style';
+
+  @override
+  String get dimStyleTaken => 'There is already a style with that name.';
+
+  @override
+  String get dimStyleEdit => 'Edit dimension styles';
+
+  @override
+  String get dimTextHeight => 'Text height';
+
+  @override
+  String get dimArrowSize => 'Arrow size';
+
+  @override
+  String get dimDecimals => 'Decimals';
+
+  @override
+  String get dimTrailingZeros => 'Show trailing zeros';
+
+  @override
+  String get dimScale => 'Overall scale';
+
+  @override
+  String get dimFactor => 'Measurement factor';
+
+  @override
+  String get dimPrefix => 'Prefix';
+
+  @override
+  String get dimSuffix => 'Suffix';
+
+  @override
+  String get dimArrowheads => 'Arrowheads';
+
+  @override
+  String get dimArrow => 'Arrow';
+
+  @override
+  String get dimTick => 'Tick';
+
+  @override
+  String get dimTextPlace => 'Text position';
+
+  @override
+  String get dimTextAbove => 'Above the line';
+
+  @override
+  String get dimTextInLine => 'In the line';
+
+  @override
+  String get dimTextBelow => 'Below the line';
+
+  @override
+  String get dimTextTurn => 'Text direction';
+
+  @override
+  String get dimTextAlong => 'Along the line';
+
+  @override
+  String get dimTextLevel => 'Level';
+
+  @override
+  String get dimLineGap => 'Gap from object';
+
+  @override
+  String get dimLinePast => 'Extension past line';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2384,7 +2572,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get statusSnapTooltip => 'Snap to grid (F9)';
 
   @override
-  String get statusPolarTooltip => 'Polar tracking, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Polar tracking, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Object snap (F3)';
@@ -3021,4 +3211,96 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidNeedsOutline => 'Select a closed outline first.';
+
+  @override
+  String get statusTrack => 'TRACK';
+
+  @override
+  String get statusTrackTooltip => 'Object snap tracking (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Right-click for settings';
+  }
+
+  @override
+  String get viewportLeave => 'Back to the sheet';
+
+  @override
+  String get dimStyles => 'Dimension styles';
+
+  @override
+  String get dimStyle => 'Dimension style';
+
+  @override
+  String get dimStyleAuto => 'Automatic';
+
+  @override
+  String get dimStyleNew => 'New style';
+
+  @override
+  String get dimStyleTaken => 'There is already a style with that name.';
+
+  @override
+  String get dimStyleEdit => 'Edit dimension styles';
+
+  @override
+  String get dimTextHeight => 'Text height';
+
+  @override
+  String get dimArrowSize => 'Arrow size';
+
+  @override
+  String get dimDecimals => 'Decimals';
+
+  @override
+  String get dimTrailingZeros => 'Show trailing zeros';
+
+  @override
+  String get dimScale => 'Overall scale';
+
+  @override
+  String get dimFactor => 'Measurement factor';
+
+  @override
+  String get dimPrefix => 'Prefix';
+
+  @override
+  String get dimSuffix => 'Suffix';
+
+  @override
+  String get dimArrowheads => 'Arrowheads';
+
+  @override
+  String get dimArrow => 'Arrow';
+
+  @override
+  String get dimTick => 'Tick';
+
+  @override
+  String get dimTextPlace => 'Text position';
+
+  @override
+  String get dimTextAbove => 'Above the line';
+
+  @override
+  String get dimTextInLine => 'In the line';
+
+  @override
+  String get dimTextBelow => 'Below the line';
+
+  @override
+  String get dimTextTurn => 'Text direction';
+
+  @override
+  String get dimTextAlong => 'Along the line';
+
+  @override
+  String get dimTextLevel => 'Level';
+
+  @override
+  String get dimLineGap => 'Gap from object';
+
+  @override
+  String get dimLinePast => 'Extension past line';
 }

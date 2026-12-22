@@ -366,7 +366,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statusSnapTooltip => 'グリッドにスナップ（F9）';
 
   @override
-  String get statusPolarTooltip => '極トラッキング、45°（F10）';
+  String statusPolarTooltip(String angle) {
+    return '極トラッキング、$angle（F10）';
+  }
 
   @override
   String get statusOsnapTooltip => 'オブジェクト スナップ（F3）';
@@ -1001,4 +1003,96 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => '先に閉じた輪郭を選択してください。';
+
+  @override
+  String get statusTrack => 'Oトラック';
+
+  @override
+  String get statusTrackTooltip => 'オブジェクト スナップ トラッキング（F11）';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode。右クリックで設定';
+  }
+
+  @override
+  String get viewportLeave => 'シートに戻る';
+
+  @override
+  String get dimStyles => '寸法スタイル';
+
+  @override
+  String get dimStyle => '寸法スタイル';
+
+  @override
+  String get dimStyleAuto => '自動';
+
+  @override
+  String get dimStyleNew => '新しいスタイル';
+
+  @override
+  String get dimStyleTaken => 'その名前のスタイルは既にあります。';
+
+  @override
+  String get dimStyleEdit => '寸法スタイルを編集';
+
+  @override
+  String get dimTextHeight => '文字の高さ';
+
+  @override
+  String get dimArrowSize => '矢印のサイズ';
+
+  @override
+  String get dimDecimals => '小数点以下の桁数';
+
+  @override
+  String get dimTrailingZeros => '末尾のゼロを表示';
+
+  @override
+  String get dimScale => '全体の尺度';
+
+  @override
+  String get dimFactor => '計測値の係数';
+
+  @override
+  String get dimPrefix => '接頭辞';
+
+  @override
+  String get dimSuffix => '接尾辞';
+
+  @override
+  String get dimArrowheads => '矢印の種類';
+
+  @override
+  String get dimArrow => '矢印';
+
+  @override
+  String get dimTick => '斜線';
+
+  @override
+  String get dimTextPlace => '文字の位置';
+
+  @override
+  String get dimTextAbove => '線の上';
+
+  @override
+  String get dimTextInLine => '線の中';
+
+  @override
+  String get dimTextBelow => '線の下';
+
+  @override
+  String get dimTextTurn => '文字の向き';
+
+  @override
+  String get dimTextAlong => '線に沿う';
+
+  @override
+  String get dimTextLevel => '水平';
+
+  @override
+  String get dimLineGap => '図形との間隔';
+
+  @override
+  String get dimLinePast => '寸法線からの延長';
 }

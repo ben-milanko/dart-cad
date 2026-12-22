@@ -301,6 +301,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get commandAttribute => 'एट्रिब्यूट';
 
   @override
+  String get commandBlock => 'ब्लॉक';
+
+  @override
+  String get commandInsert => 'ब्लॉक डालें';
+
+  @override
   String get commandPoint => 'बिंदु';
 
   @override
@@ -396,6 +402,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'टेक्स्ट जिसका मान ब्लॉक के हर रेफ़रेंस में अलग होता है';
+
+  @override
+  String get helpBlock => 'ऑब्जेक्ट से ब्लॉक बनाएँ, जिसे बार-बार डाला जा सके';
+
+  @override
+  String get helpInsert => 'ब्लॉक डालें';
 
   @override
   String get helpDimlinear => 'क्षैतिज या ऊर्ध्वाधर डाइमेंशन';
@@ -564,6 +576,20 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'डिफ़ॉल्ट मान दर्ज करें, या बिना मान के लिए Enter दबाएँ';
+
+  @override
+  String get promptBlockName => 'ब्लॉक के लिए नाम दर्ज करें';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'ब्लॉक \"$name\" पहले से मौजूद है। इसे हर जगह बदलें? <नहीं>';
+  }
+
+  @override
+  String get promptInsertName => 'डाले जाने वाले ब्लॉक का नाम दर्ज करें';
+
+  @override
+  String get promptInsertionPoint => 'इन्सर्शन पॉइंट निर्दिष्ट करें';
 
   @override
   String get promptMtextCorner =>
@@ -851,6 +877,23 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
       one: '$countString ऑब्जेक्ट को पॉलीलाइन में जोड़ा गया।',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'यह ब्लॉक का नाम नहीं हो सकता।';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'ब्लॉक \"$name\" स्वयं को शामिल नहीं कर सकता।';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'इस ड्रॉइंग में कोई ब्लॉक नहीं है। BLOCK से एक बनाएँ।';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '\"$name\" नाम का कोई ब्लॉक नहीं है।';
   }
 
   @override
@@ -1462,4 +1505,92 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'त्रिज्या और व्यास के डाइमेंशन जारी नहीं रखे जा सकते।';
+
+  @override
+  String get commandPedit => 'पॉलीलाइन संपादित करें';
+
+  @override
+  String get helpPedit => 'पॉलीलाइन संपादित करें: जोड़ना, चौड़ाई, शीर्ष, वक्र';
+
+  @override
+  String get keywordOpen => 'खोलें';
+
+  @override
+  String get keywordDecurve => 'सीधा करें';
+
+  @override
+  String get keywordReverse => 'उलटें';
+
+  @override
+  String get keywordAddVertex => 'शीर्ष जोड़ें';
+
+  @override
+  String get keywordRemoveVertex => 'शीर्ष हटाएँ';
+
+  @override
+  String get keywordMultiple => 'एकाधिक';
+
+  @override
+  String get promptPedit => 'एक पॉलीलाइन, रेखा या चाप चुनें';
+
+  @override
+  String get promptPeditOption =>
+      'क्या बदलना है चुनें (समाप्त करने के लिए Enter)';
+
+  @override
+  String get promptPeditWidth => 'सभी खंडों के लिए नई चौड़ाई निर्दिष्ट करें';
+
+  @override
+  String get promptAddVertex =>
+      'जहाँ शीर्ष जोड़ना है वहाँ पॉलीलाइन पर क्लिक करें (पूरा होने पर Enter)';
+
+  @override
+  String get promptPlaceVertex => 'नए शीर्ष का स्थान निर्दिष्ट करें';
+
+  @override
+  String get promptRemoveVertex =>
+      'हटाने के लिए शीर्ष पर क्लिक करें (पूरा होने पर Enter)';
+
+  @override
+  String get notePeditUnsupported =>
+      'केवल पॉलीलाइन, रेखाएँ और चाप इस तरह संपादित हो सकते हैं';
+
+  @override
+  String get notePeditNoCurve => 'वक्र के लिए कम से कम तीन बिंदु चाहिए';
+
+  @override
+  String get noteVertexNeeded => 'पॉलीलाइन को बचे हुए शीर्ष चाहिए';
+
+  @override
+  String get osnapTangent => 'स्पर्शरेखा';
+
+  @override
+  String get osnapNone => 'कोई नहीं';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'यहाँ नहीं मिला: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z मान को अनदेखा किया गया';
+
+  @override
+  String get helpMspace => 'लेआउट के व्यूपोर्ट में मॉडल पर काम करें';
+
+  @override
+  String get helpPspace => 'व्यूपोर्ट से लेआउट पर वापस जाएँ';
+
+  @override
+  String get noteNoViewport =>
+      'इस लेआउट में काम करने के लिए कोई व्यूपोर्ट नहीं है। MVIEW से एक बनाएँ।';
+
+  @override
+  String get freezeInViewport => 'इस व्यूपोर्ट में फ़्रीज़ करें';
+
+  @override
+  String get thawInViewport => 'इस व्यूपोर्ट में अनफ़्रीज़ करें';
+
+  @override
+  String get keywordStyle => 'शैली';
 }

@@ -300,6 +300,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get commandAttribute => '属性';
 
   @override
+  String get commandBlock => '块';
+
+  @override
+  String get commandInsert => '插入块';
+
+  @override
   String get commandPoint => '点';
 
   @override
@@ -394,6 +400,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => '在每个块参照中都有各自值的文字';
+
+  @override
+  String get helpBlock => '将对象制作成可反复插入的块';
+
+  @override
+  String get helpInsert => '插入块';
 
   @override
   String get helpDimlinear => '水平或垂直标注';
@@ -554,6 +566,20 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptAttributeDefault => '输入默认值，无默认值则按 Enter';
+
+  @override
+  String get promptBlockName => '输入块的名称';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return '块“$name”已存在。是否全部替换？<否>';
+  }
+
+  @override
+  String get promptInsertName => '输入要插入的块的名称';
+
+  @override
+  String get promptInsertionPoint => '指定插入点';
 
   @override
   String get promptMtextCorner => '指定对角点（或输入宽度）';
@@ -824,6 +850,22 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
       other: '已将 $countString 个对象合并为一条多段线。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => '该名称不能用作块名。';
+
+  @override
+  String noteBlockInItself(String name) {
+    return '块“$name”不能包含自身。';
+  }
+
+  @override
+  String get noteNoBlocks => '此图形中没有块。请用 BLOCK 创建。';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '没有名为“$name”的块。';
   }
 
   @override
@@ -1415,6 +1457,89 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => '半径标注和直径标注无法继续。';
+
+  @override
+  String get commandPedit => '编辑多段线';
+
+  @override
+  String get helpPedit => '编辑多段线：合并、宽度、顶点、曲线';
+
+  @override
+  String get keywordOpen => '打开';
+
+  @override
+  String get keywordDecurve => '拉直';
+
+  @override
+  String get keywordReverse => '反转';
+
+  @override
+  String get keywordAddVertex => '添加顶点';
+
+  @override
+  String get keywordRemoveVertex => '删除顶点';
+
+  @override
+  String get keywordMultiple => '多条';
+
+  @override
+  String get promptPedit => '选择多段线、直线或圆弧';
+
+  @override
+  String get promptPeditOption => '选择要更改的内容（按 Enter 结束）';
+
+  @override
+  String get promptPeditWidth => '指定所有线段的新宽度';
+
+  @override
+  String get promptAddVertex => '在多段线上单击要添加顶点的位置（完成后按 Enter）';
+
+  @override
+  String get promptPlaceVertex => '指定新顶点的位置';
+
+  @override
+  String get promptRemoveVertex => '单击要删除的顶点（完成后按 Enter）';
+
+  @override
+  String get notePeditUnsupported => '只有多段线、直线和圆弧可以这样编辑';
+
+  @override
+  String get notePeditNoCurve => '曲线至少需要三个点';
+
+  @override
+  String get noteVertexNeeded => '多段线需要保留其余顶点';
+
+  @override
+  String get osnapTangent => '切点';
+
+  @override
+  String get osnapNone => '无';
+
+  @override
+  String noteNoSnap(String snap) {
+    return '此处未找到：$snap';
+  }
+
+  @override
+  String get noteHeightIgnored => '已忽略 Z 值';
+
+  @override
+  String get helpMspace => '在布局的视口中编辑模型';
+
+  @override
+  String get helpPspace => '从视口返回布局';
+
+  @override
+  String get noteNoViewport => '此布局没有可编辑的视口。请用 MVIEW 绘制一个。';
+
+  @override
+  String get freezeInViewport => '在此视口中冻结';
+
+  @override
+  String get thawInViewport => '在此视口中解冻';
+
+  @override
+  String get keywordStyle => '样式';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1709,6 +1834,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get commandAttribute => '屬性';
 
   @override
+  String get commandBlock => '圖塊';
+
+  @override
+  String get commandInsert => '插入圖塊';
+
+  @override
   String get commandPoint => '點';
 
   @override
@@ -1803,6 +1934,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get helpAttdef => '在每個圖塊參考中都有各自值的文字';
+
+  @override
+  String get helpBlock => '將物件製作成可重複插入的圖塊';
+
+  @override
+  String get helpInsert => '插入圖塊';
 
   @override
   String get helpDimlinear => '水平或垂直標註';
@@ -1963,6 +2100,20 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptAttributeDefault => '輸入預設值，無預設值則按 Enter';
+
+  @override
+  String get promptBlockName => '輸入圖塊的名稱';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return '圖塊「$name」已存在。是否全部取代？<否>';
+  }
+
+  @override
+  String get promptInsertName => '輸入要插入的圖塊名稱';
+
+  @override
+  String get promptInsertionPoint => '指定插入點';
 
   @override
   String get promptMtextCorner => '指定對角點（或輸入寬度）';
@@ -2233,6 +2384,22 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
       other: '已將 $countString 個物件接合為一條聚合線。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => '該名稱不能用作圖塊名稱。';
+
+  @override
+  String noteBlockInItself(String name) {
+    return '圖塊「$name」不能包含自身。';
+  }
+
+  @override
+  String get noteNoBlocks => '此圖面中沒有圖塊。請用 BLOCK 建立。';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '沒有名為「$name」的圖塊。';
   }
 
   @override
@@ -2824,4 +2991,87 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteDimContinue => '半徑標註和直徑標註無法繼續。';
+
+  @override
+  String get commandPedit => '編輯聚合線';
+
+  @override
+  String get helpPedit => '編輯聚合線：接合、寬度、頂點、曲線';
+
+  @override
+  String get keywordOpen => '打開';
+
+  @override
+  String get keywordDecurve => '拉直';
+
+  @override
+  String get keywordReverse => '反轉';
+
+  @override
+  String get keywordAddVertex => '加入頂點';
+
+  @override
+  String get keywordRemoveVertex => '移除頂點';
+
+  @override
+  String get keywordMultiple => '多條';
+
+  @override
+  String get promptPedit => '選取聚合線、直線或弧';
+
+  @override
+  String get promptPeditOption => '選擇要變更的內容（按 Enter 結束）';
+
+  @override
+  String get promptPeditWidth => '指定所有線段的新寬度';
+
+  @override
+  String get promptAddVertex => '在聚合線上按一下要加入頂點的位置（完成後按 Enter）';
+
+  @override
+  String get promptPlaceVertex => '指定新頂點的位置';
+
+  @override
+  String get promptRemoveVertex => '按一下要移除的頂點（完成後按 Enter）';
+
+  @override
+  String get notePeditUnsupported => '只有聚合線、直線和弧可以這樣編輯';
+
+  @override
+  String get notePeditNoCurve => '曲線至少需要三個點';
+
+  @override
+  String get noteVertexNeeded => '聚合線需要保留其餘頂點';
+
+  @override
+  String get osnapTangent => '切點';
+
+  @override
+  String get osnapNone => '無';
+
+  @override
+  String noteNoSnap(String snap) {
+    return '此處找不到：$snap';
+  }
+
+  @override
+  String get noteHeightIgnored => '已忽略 Z 值';
+
+  @override
+  String get helpMspace => '在配置的視埠中編輯模型';
+
+  @override
+  String get helpPspace => '從視埠返回配置';
+
+  @override
+  String get noteNoViewport => '此配置沒有可編輯的視埠。請用 MVIEW 繪製一個。';
+
+  @override
+  String get freezeInViewport => '在此視埠中凍結';
+
+  @override
+  String get thawInViewport => '在此視埠中解凍';
+
+  @override
+  String get keywordStyle => '型式';
 }

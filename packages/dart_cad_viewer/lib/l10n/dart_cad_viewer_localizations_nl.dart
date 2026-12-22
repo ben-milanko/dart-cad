@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get commandAttribute => 'Attribuut';
 
   @override
+  String get commandBlock => 'Blok';
+
+  @override
+  String get commandInsert => 'Blok invoegen';
+
+  @override
   String get commandPoint => 'Punt';
 
   @override
@@ -398,6 +404,13 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Tekst waarvoor elke blokreferentie een eigen waarde heeft';
+
+  @override
+  String get helpBlock =>
+      'Maak een blok van objecten om telkens opnieuw in te voegen';
+
+  @override
+  String get helpInsert => 'Een blok invoegen';
 
   @override
   String get helpDimlinear => 'Horizontale of verticale maatvoering';
@@ -565,6 +578,21 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Geef de standaardwaarde op, of druk op Enter voor geen';
+
+  @override
+  String get promptBlockName => 'Geef een naam voor het blok op';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Blok \"$name\" bestaat al. Overal vervangen? <Nee>';
+  }
+
+  @override
+  String get promptInsertName =>
+      'Geef de naam op van het blok dat u wilt invoegen';
+
+  @override
+  String get promptInsertionPoint => 'Geef het invoegpunt op';
 
   @override
   String get promptMtextCorner =>
@@ -853,6 +881,23 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
       one: '1 object samengevoegd tot een polylijn.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Dat kan geen bloknaam zijn.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Blok \"$name\" kan zichzelf niet bevatten.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Deze tekening heeft geen blokken. Maak er een met BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Er is geen blok \"$name\".';
   }
 
   @override
@@ -1473,4 +1518,94 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Straal- en diametermaten kunnen niet worden voortgezet.';
+
+  @override
+  String get commandPedit => 'Polylijn bewerken';
+
+  @override
+  String get helpPedit =>
+      'Een polylijn bewerken: samenvoegen, breedte, hoekpunten, krommen';
+
+  @override
+  String get keywordOpen => 'Openen';
+
+  @override
+  String get keywordDecurve => 'Rechttrekken';
+
+  @override
+  String get keywordReverse => 'Omkeren';
+
+  @override
+  String get keywordAddVertex => 'Hoekpunt toevoegen';
+
+  @override
+  String get keywordRemoveVertex => 'Hoekpunt verwijderen';
+
+  @override
+  String get keywordMultiple => 'Meerdere';
+
+  @override
+  String get promptPedit => 'Selecteer een polylijn, lijn of boog';
+
+  @override
+  String get promptPeditOption =>
+      'Kies wat u wilt wijzigen (Enter om te voltooien)';
+
+  @override
+  String get promptPeditWidth => 'Geef nieuwe breedte voor alle segmenten op';
+
+  @override
+  String get promptAddVertex =>
+      'Klik op de polylijn waar een hoekpunt moet komen (Enter als u klaar bent)';
+
+  @override
+  String get promptPlaceVertex => 'Geef de plaats van het nieuwe hoekpunt op';
+
+  @override
+  String get promptRemoveVertex =>
+      'Klik op een hoekpunt om het te verwijderen (Enter als u klaar bent)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Alleen polylijnen, lijnen en bogen kunnen zo worden bewerkt';
+
+  @override
+  String get notePeditNoCurve => 'Een kromme heeft minstens drie punten nodig';
+
+  @override
+  String get noteVertexNeeded =>
+      'De polylijn heeft de overige hoekpunten nodig';
+
+  @override
+  String get osnapTangent => 'Raaklijn';
+
+  @override
+  String get osnapNone => 'Geen';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Hier niet gevonden: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'De Z-waarde is genegeerd';
+
+  @override
+  String get helpMspace => 'In een viewport van de layout aan het model werken';
+
+  @override
+  String get helpPspace => 'Van een viewport terug naar de layout';
+
+  @override
+  String get noteNoViewport =>
+      'Deze layout heeft geen viewport om in te werken. Teken er een met MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Bevriezen in deze viewport';
+
+  @override
+  String get thawInViewport => 'Ontdooien in deze viewport';
+
+  @override
+  String get keywordStyle => 'Stijl';
 }

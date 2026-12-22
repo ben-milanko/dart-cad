@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'dim_style_dialog.dart';
 import 'text_prompt.dart';
 
 /// AutoCAD's Properties palette: common properties of the selection
@@ -41,6 +42,7 @@ class PropertiesPanel extends StatelessWidget {
                 onChanged: (l) => c.currentLayer = l,
               ),
             ),
+            if (c.editable) _Row(l.dimStyle, DimStyleRow(controller: c)),
             if (c.editable)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -83,6 +85,11 @@ class PropertiesPanel extends StatelessWidget {
               ),
             _Section(l.sectionGeneral, theme),
             ..._general(c, sel, l, s),
+            if (sel.every((e) => e is CadDimension))
+              _Row(
+                l.dimStyle,
+                DimStyleRow(controller: c, dimensions: sel.cast()),
+              ),
             if (sel.length == 1) ..._geometry(c, sel.single, theme, l),
           ]);
         }
@@ -554,7 +561,6 @@ class PropertiesPanel extends StatelessWidget {
               e.isAngular ? l.propAngle : l.propLength,
               e.isAngular ? c.formatAngle(deg(m), 2) : c.formatMeasurement(m),
             ),
-          ro(l.propStyle, e.style.name),
         ]);
       case CadViewport(:final center):
         final layout = c.layout;
@@ -815,6 +821,18 @@ class _ColorDropdown extends StatelessWidget {
   }
 }
 
+/// Menu items for the usual plot scales, the current one ticked.
+List<Widget> plotScaleItems(double scale, ValueChanged<double> onPick) => [
+  for (final s in plotScales)
+    MenuItemButton(
+      trailingIcon: (s - scale).abs() <= 1e-9 * s
+          ? const Icon(Icons.check, size: 18)
+          : null,
+      onPressed: () => onPick(s),
+      child: Text(formatPlotScale(s)),
+    ),
+];
+
 /// The scale of a viewport: typed as `1:50`, or picked from the usual ones.
 class _PlotScaleField extends StatelessWidget {
   const _PlotScaleField({
@@ -844,16 +862,7 @@ class _PlotScaleField extends StatelessWidget {
           ),
         ),
         MenuAnchor(
-          menuChildren: [
-            for (final s in plotScales)
-              MenuItemButton(
-                trailingIcon: (s - scale).abs() <= 1e-9 * s
-                    ? const Icon(Icons.check, size: 18)
-                    : null,
-                onPressed: () => onSubmit(s),
-                child: Text(formatPlotScale(s)),
-              ),
-          ],
+          menuChildren: plotScaleItems(scale, onSubmit),
           builder: (context, menu, _) => IconButton(
             visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.arrow_drop_down),

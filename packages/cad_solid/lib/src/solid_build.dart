@@ -427,10 +427,12 @@ Solid revolve(
     if (c.x.abs() < 1e-9 * r) {
       return (SphereSurface(at(c.y), r), a.bulge < 0);
     }
-    if (c.x < r * (1 + 1e-9)) {
+    // The full circle may cross the axis as long as the arc stays clear of
+    // it, on the same side as its centre.
+    if (c.x < 0 || c.x < r * (1 + 1e-9) && math.min(a.x, b.x) <= 0) {
       throw const SolidException(
-        'An arc whose full circle reaches the axis can only be turned when '
-        'its centre is on the axis.',
+        'An arc that reaches the axis can only be turned when its centre is '
+        'on the axis.',
       );
     }
     final m = arc.direction(0.5);

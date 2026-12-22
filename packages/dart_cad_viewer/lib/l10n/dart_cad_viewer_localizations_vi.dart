@@ -303,6 +303,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get commandAttribute => 'Thuộc tính khối';
 
   @override
+  String get commandBlock => 'Khối';
+
+  @override
+  String get commandInsert => 'Chèn khối';
+
+  @override
   String get commandPoint => 'Điểm';
 
   @override
@@ -397,6 +403,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => 'Văn bản có giá trị riêng trong mỗi tham chiếu khối';
+
+  @override
+  String get helpBlock => 'Tạo khối từ các đối tượng để chèn nhiều lần';
+
+  @override
+  String get helpInsert => 'Chèn một khối';
 
   @override
   String get helpDimlinear => 'Kích thước ngang hoặc đứng';
@@ -564,6 +576,20 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Nhập giá trị mặc định, hoặc nhấn Enter nếu không có';
+
+  @override
+  String get promptBlockName => 'Nhập tên cho khối';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Khối \"$name\" đã tồn tại. Thay thế ở mọi nơi? <Không>';
+  }
+
+  @override
+  String get promptInsertName => 'Nhập tên khối cần chèn';
+
+  @override
+  String get promptInsertionPoint => 'Chỉ định điểm chèn';
 
   @override
   String get promptMtextCorner =>
@@ -847,6 +873,22 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
       other: 'Đã nối $countString đối tượng thành một đa tuyến.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Không thể dùng tên đó cho khối.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Khối \"$name\" không thể chứa chính nó.';
+  }
+
+  @override
+  String get noteNoBlocks => 'Bản vẽ này không có khối. Tạo khối bằng BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Không có khối \"$name\".';
   }
 
   @override
@@ -1458,4 +1500,90 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Không thể nối tiếp kích thước bán kính và đường kính.';
+
+  @override
+  String get commandPedit => 'Sửa đa tuyến';
+
+  @override
+  String get helpPedit => 'Sửa đa tuyến: nối, độ rộng, đỉnh, đường cong';
+
+  @override
+  String get keywordOpen => 'Mở';
+
+  @override
+  String get keywordDecurve => 'Làm thẳng';
+
+  @override
+  String get keywordReverse => 'Đảo chiều';
+
+  @override
+  String get keywordAddVertex => 'Thêm đỉnh';
+
+  @override
+  String get keywordRemoveVertex => 'Xóa đỉnh';
+
+  @override
+  String get keywordMultiple => 'Nhiều';
+
+  @override
+  String get promptPedit => 'Chọn một đa tuyến, đường thẳng hoặc cung';
+
+  @override
+  String get promptPeditOption => 'Chọn nội dung cần đổi (Enter để kết thúc)';
+
+  @override
+  String get promptPeditWidth => 'Chỉ định độ rộng mới cho mọi đoạn';
+
+  @override
+  String get promptAddVertex =>
+      'Bấm vào đa tuyến tại chỗ cần thêm đỉnh (Enter khi xong)';
+
+  @override
+  String get promptPlaceVertex => 'Chỉ định vị trí của đỉnh mới';
+
+  @override
+  String get promptRemoveVertex => 'Bấm vào đỉnh cần xóa (Enter khi xong)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Chỉ có thể sửa đa tuyến, đường thẳng và cung theo cách này';
+
+  @override
+  String get notePeditNoCurve => 'Đường cong cần ít nhất ba điểm';
+
+  @override
+  String get noteVertexNeeded => 'Đa tuyến cần các đỉnh còn lại';
+
+  @override
+  String get osnapTangent => 'Tiếp tuyến';
+
+  @override
+  String get osnapNone => 'Không';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Không tìm thấy ở đây: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Giá trị Z đã bị bỏ qua';
+
+  @override
+  String get helpMspace => 'Làm việc với mô hình trong khung nhìn của layout';
+
+  @override
+  String get helpPspace => 'Quay lại layout từ khung nhìn';
+
+  @override
+  String get noteNoViewport =>
+      'Layout này không có khung nhìn để làm việc. Hãy vẽ một khung bằng MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Đóng băng trong khung nhìn này';
+
+  @override
+  String get thawInViewport => 'Bỏ đóng băng trong khung nhìn này';
+
+  @override
+  String get keywordStyle => 'Kiểu';
 }

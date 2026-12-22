@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get commandAttribute => 'سمة';
 
   @override
+  String get commandBlock => 'كتلة';
+
+  @override
+  String get commandInsert => 'إدراج كتلة';
+
+  @override
   String get commandPoint => 'نقطة';
 
   @override
@@ -396,6 +402,12 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => 'نص تحمل كل نسخة من الكتلة قيمة خاصة بها له';
+
+  @override
+  String get helpBlock => 'إنشاء كتلة من الكائنات لإدراجها مرارًا';
+
+  @override
+  String get helpInsert => 'إدراج كتلة';
 
   @override
   String get helpDimlinear => 'بُعد أفقي أو رأسي';
@@ -559,6 +571,20 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'أدخل القيمة الافتراضية، أو اضغط Enter لتركها فارغة';
+
+  @override
+  String get promptBlockName => 'أدخل اسمًا للكتلة';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'الكتلة \"$name\" موجودة بالفعل. هل تريد استبدالها في كل مكان؟ <لا>';
+  }
+
+  @override
+  String get promptInsertName => 'أدخل اسم الكتلة المراد إدراجها';
+
+  @override
+  String get promptInsertionPoint => 'حدد نقطة الإدراج';
 
   @override
   String get promptMtextCorner => 'حدد الركن المقابل (أو اكتب عرضًا)';
@@ -843,6 +869,23 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
       zero: 'لم يُضمّ أي كائن.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'لا يمكن استخدام هذا كاسم كتلة.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'لا يمكن أن تحتوي الكتلة \"$name\" على نفسها.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'لا توجد كتل في هذا الرسم. أنشئ واحدة باستخدام BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'لا توجد كتلة باسم \"$name\".';
   }
 
   @override
@@ -1438,4 +1481,91 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => 'لا يمكن المتابعة من أبعاد نصف القطر والقطر.';
+
+  @override
+  String get commandPedit => 'تحرير الخط المتعدد';
+
+  @override
+  String get helpPedit => 'تحرير خط متعدد: الوصل والعرض والرؤوس والمنحنيات';
+
+  @override
+  String get keywordOpen => 'فتح';
+
+  @override
+  String get keywordDecurve => 'تقويم';
+
+  @override
+  String get keywordReverse => 'عكس';
+
+  @override
+  String get keywordAddVertex => 'إضافة رأس';
+
+  @override
+  String get keywordRemoveVertex => 'إزالة رأس';
+
+  @override
+  String get keywordMultiple => 'متعدد';
+
+  @override
+  String get promptPedit => 'حدد خطًا متعددًا أو خطًا أو قوسًا';
+
+  @override
+  String get promptPeditOption => 'اختر ما تريد تغييره (Enter للإنهاء)';
+
+  @override
+  String get promptPeditWidth => 'حدد العرض الجديد لكل المقاطع';
+
+  @override
+  String get promptAddVertex =>
+      'انقر على الخط المتعدد حيث تريد إضافة رأس (Enter عند الانتهاء)';
+
+  @override
+  String get promptPlaceVertex => 'حدد موقع الرأس الجديد';
+
+  @override
+  String get promptRemoveVertex =>
+      'انقر على الرأس المراد إزالته (Enter عند الانتهاء)';
+
+  @override
+  String get notePeditUnsupported =>
+      'يمكن تحرير الخطوط المتعددة والخطوط والأقواس فقط بهذه الطريقة';
+
+  @override
+  String get notePeditNoCurve => 'يحتاج المنحنى إلى ثلاث نقاط على الأقل';
+
+  @override
+  String get noteVertexNeeded => 'يحتاج الخط المتعدد إلى رؤوسه المتبقية';
+
+  @override
+  String get osnapTangent => 'مماس';
+
+  @override
+  String get osnapNone => 'بلا';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'غير موجود هنا: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'تم تجاهل قيمة Z';
+
+  @override
+  String get helpMspace => 'العمل على النموذج داخل إطار عرض في التخطيط';
+
+  @override
+  String get helpPspace => 'العودة من إطار العرض إلى التخطيط';
+
+  @override
+  String get noteNoViewport =>
+      'لا يوجد في هذا التخطيط إطار عرض للعمل فيه. ارسم واحدًا باستخدام MVIEW.';
+
+  @override
+  String get freezeInViewport => 'تجميد في إطار العرض هذا';
+
+  @override
+  String get thawInViewport => 'إلغاء التجميد في إطار العرض هذا';
+
+  @override
+  String get keywordStyle => 'النمط';
 }

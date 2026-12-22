@@ -300,6 +300,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get commandAttribute => '속성';
 
   @override
+  String get commandBlock => '블록';
+
+  @override
+  String get commandInsert => '블록 삽입';
+
+  @override
   String get commandPoint => '점';
 
   @override
@@ -394,6 +400,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => '블록 참조마다 고유한 값을 갖는 문자';
+
+  @override
+  String get helpBlock => '객체로 블록을 만들어 반복해서 삽입';
+
+  @override
+  String get helpInsert => '블록 삽입';
 
   @override
   String get helpDimlinear => '수평 또는 수직 치수';
@@ -554,6 +566,20 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptAttributeDefault => '기본값을 입력하거나, 없으면 Enter';
+
+  @override
+  String get promptBlockName => '블록 이름 입력';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return '\"$name\" 블록이 이미 있습니다. 모두 바꾸시겠습니까? <아니요>';
+  }
+
+  @override
+  String get promptInsertName => '삽입할 블록의 이름 입력';
+
+  @override
+  String get promptInsertionPoint => '삽입점 지정';
 
   @override
   String get promptMtextCorner => '반대 구석 지정 (또는 폭 입력)';
@@ -824,6 +850,22 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
       other: '객체 $countString개를 폴리선으로 결합했습니다.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => '블록 이름으로 사용할 수 없습니다.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return '\"$name\" 블록은 자기 자신을 포함할 수 없습니다.';
+  }
+
+  @override
+  String get noteNoBlocks => '이 도면에는 블록이 없습니다. BLOCK으로 만드세요.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '\"$name\" 블록이 없습니다.';
   }
 
   @override
@@ -1415,4 +1457,87 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => '반지름 치수와 지름 치수는 이어 갈 수 없습니다.';
+
+  @override
+  String get commandPedit => '폴리선 편집';
+
+  @override
+  String get helpPedit => '폴리선 편집: 결합, 폭, 정점, 곡선';
+
+  @override
+  String get keywordOpen => '열기';
+
+  @override
+  String get keywordDecurve => '직선화';
+
+  @override
+  String get keywordReverse => '반전';
+
+  @override
+  String get keywordAddVertex => '정점 추가';
+
+  @override
+  String get keywordRemoveVertex => '정점 제거';
+
+  @override
+  String get keywordMultiple => '여러 개';
+
+  @override
+  String get promptPedit => '폴리선, 선 또는 호 선택';
+
+  @override
+  String get promptPeditOption => '변경할 내용 선택 (Enter로 종료)';
+
+  @override
+  String get promptPeditWidth => '모든 세그먼트의 새 폭 지정';
+
+  @override
+  String get promptAddVertex => '정점을 추가할 위치에서 폴리선 클릭 (완료되면 Enter)';
+
+  @override
+  String get promptPlaceVertex => '새 정점의 위치 지정';
+
+  @override
+  String get promptRemoveVertex => '제거할 정점 클릭 (완료되면 Enter)';
+
+  @override
+  String get notePeditUnsupported => '폴리선, 선, 호만 이렇게 편집할 수 있습니다';
+
+  @override
+  String get notePeditNoCurve => '곡선에는 점이 세 개 이상 필요합니다';
+
+  @override
+  String get noteVertexNeeded => '폴리선에는 남은 정점이 필요합니다';
+
+  @override
+  String get osnapTangent => '접점';
+
+  @override
+  String get osnapNone => '없음';
+
+  @override
+  String noteNoSnap(String snap) {
+    return '여기에서 찾을 수 없음: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z 값이 무시되었습니다';
+
+  @override
+  String get helpMspace => '배치의 뷰포트 안에서 모형 작업';
+
+  @override
+  String get helpPspace => '뷰포트에서 배치로 돌아가기';
+
+  @override
+  String get noteNoViewport => '이 배치에는 작업할 뷰포트가 없습니다. MVIEW로 그리십시오.';
+
+  @override
+  String get freezeInViewport => '이 뷰포트에서 동결';
+
+  @override
+  String get thawInViewport => '이 뷰포트에서 동결 해제';
+
+  @override
+  String get keywordStyle => '스타일';
 }

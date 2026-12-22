@@ -374,7 +374,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get statusSnapTooltip => 'Snap alla griglia (F9)';
 
   @override
-  String get statusPolarTooltip => 'Puntamento polare, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Puntamento polare, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Snap ad oggetto (F3)';
@@ -1013,4 +1015,96 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Selezionare prima un contorno chiuso.';
+
+  @override
+  String get statusTrack => 'OPUNTAM';
+
+  @override
+  String get statusTrackTooltip => 'Puntamento snap ad oggetto (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Clic destro per le impostazioni';
+  }
+
+  @override
+  String get viewportLeave => 'Torna al foglio';
+
+  @override
+  String get dimStyles => 'Stili di quota';
+
+  @override
+  String get dimStyle => 'Stile di quota';
+
+  @override
+  String get dimStyleAuto => 'Automatico';
+
+  @override
+  String get dimStyleNew => 'Nuovo stile';
+
+  @override
+  String get dimStyleTaken => 'Esiste già uno stile con questo nome.';
+
+  @override
+  String get dimStyleEdit => 'Modifica stili di quota';
+
+  @override
+  String get dimTextHeight => 'Altezza del testo';
+
+  @override
+  String get dimArrowSize => 'Dimensione freccia';
+
+  @override
+  String get dimDecimals => 'Decimali';
+
+  @override
+  String get dimTrailingZeros => 'Mostra zeri finali';
+
+  @override
+  String get dimScale => 'Scala generale';
+
+  @override
+  String get dimFactor => 'Fattore di misura';
+
+  @override
+  String get dimPrefix => 'Prefisso';
+
+  @override
+  String get dimSuffix => 'Suffisso';
+
+  @override
+  String get dimArrowheads => 'Punte di freccia';
+
+  @override
+  String get dimArrow => 'Freccia';
+
+  @override
+  String get dimTick => 'Tratto obliquo';
+
+  @override
+  String get dimTextPlace => 'Posizione del testo';
+
+  @override
+  String get dimTextAbove => 'Sopra la linea';
+
+  @override
+  String get dimTextInLine => 'Nella linea';
+
+  @override
+  String get dimTextBelow => 'Sotto la linea';
+
+  @override
+  String get dimTextTurn => 'Direzione del testo';
+
+  @override
+  String get dimTextAlong => 'Lungo la linea';
+
+  @override
+  String get dimTextLevel => 'Orizzontale';
+
+  @override
+  String get dimLineGap => 'Distanza dall’oggetto';
+
+  @override
+  String get dimLinePast => 'Estensione oltre la linea';
 }

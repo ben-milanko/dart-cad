@@ -383,6 +383,14 @@
   "@commandAttribute": {
     "description": "Draw command display name (ATTDEF): defines a block attribute; also the Undo label."
   },
+  "commandBlock": "Block",
+  "@commandBlock": {
+    "description": "Draw command display name (BLOCK): makes a block of objects; also the Undo label."
+  },
+  "commandInsert": "Insert block",
+  "@commandInsert": {
+    "description": "Draw command display name (INSERT): puts a block into the drawing; also the Undo label."
+  },
   "commandPoint": "Point",
   "@commandPoint": {
     "description": "Draw command display name."
@@ -510,6 +518,14 @@
   "helpAttdef": "Text each reference of a block has its own value for",
   "@helpAttdef": {
     "description": "Help for ATTDEF."
+  },
+  "helpBlock": "Make a block of objects, to insert again and again",
+  "@helpBlock": {
+    "description": "Help for BLOCK."
+  },
+  "helpInsert": "Insert a block",
+  "@helpInsert": {
+    "description": "Help for INSERT."
   },
   "helpDimlinear": "Horizontal or vertical dimension",
   "@helpDimlinear": {
@@ -728,6 +744,27 @@
   "promptAttributeDefault": "Enter the default value, or press Enter for none",
   "@promptAttributeDefault": {
     "description": "Command prompt (ATTDEF): type the value the attribute has unless another is given."
+  },
+  "promptBlockName": "Enter a name for the block",
+  "@promptBlockName": {
+    "description": "Command prompt (BLOCK): type the new block's name."
+  },
+  "promptRedefineBlock": "Block \"{name}\" already exists. Replace it everywhere? <No>",
+  "@promptRedefineBlock": {
+    "description": "Command prompt (BLOCK) when a block of that name exists; No is the default. Followed by the options Yes and No.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "promptInsertName": "Enter the name of the block to insert",
+  "@promptInsertName": {
+    "description": "Command prompt (INSERT): type or tap the name of the block to insert. May be followed by the last one in angle brackets."
+  },
+  "promptInsertionPoint": "Specify insertion point",
+  "@promptInsertionPoint": {
+    "description": "Command prompt (INSERT): where the block goes. Followed by the options Scale and Rotate."
   },
   "promptMtextCorner": "Specify opposite corner (or type a width)",
   "@promptMtextCorner": {
@@ -1089,6 +1126,32 @@
       "count": {
         "type": "int",
         "format": "decimalPattern"
+      }
+    }
+  },
+  "noteBlockName": "That can't be a block's name.",
+  "@noteBlockName": {
+    "description": "Command line message (BLOCK): the typed name can't be used."
+  },
+  "noteBlockInItself": "Block \"{name}\" can't contain itself.",
+  "@noteBlockInItself": {
+    "description": "Command line message (BLOCK, INSERT): the objects or the block to insert already show the block being defined.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNoBlocks": "This drawing has no blocks. Make one with BLOCK.",
+  "@noteNoBlocks": {
+    "description": "Command prompt (INSERT) when the drawing has nothing to insert."
+  },
+  "noteNoSuchBlock": "There is no block \"{name}\".",
+  "@noteNoSuchBlock": {
+    "description": "Command line message (INSERT): no block has the typed name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },
@@ -1920,5 +1983,118 @@
   "noteDimContinue": "Radius and diameter dimensions can't be continued.",
   "@noteDimContinue": {
     "description": "Command line note (DIMCONTINUE, DIMBASELINE) when such a dimension was picked."
+  },
+  "commandPedit": "Edit polyline",
+  "@commandPedit": {
+    "description": "Command name in Undo labels (PEDIT)."
+  },
+  "helpPedit": "Edit a polyline: join, width, corners, curves",
+  "@helpPedit": {
+    "description": "Help for PEDIT."
+  },
+  "keywordOpen": "Open",
+  "@keywordOpen": {
+    "description": "PEDIT option: take away the segment that closes the polyline."
+  },
+  "keywordDecurve": "Decurve",
+  "@keywordDecurve": {
+    "description": "PEDIT option: make all segments straight."
+  },
+  "keywordReverse": "Reverse",
+  "@keywordReverse": {
+    "description": "PEDIT option: swap start and end."
+  },
+  "keywordAddVertex": "Add vertex",
+  "@keywordAddVertex": {
+    "description": "PEDIT option."
+  },
+  "keywordRemoveVertex": "Remove vertex",
+  "@keywordRemoveVertex": {
+    "description": "PEDIT option."
+  },
+  "keywordMultiple": "Multiple",
+  "@keywordMultiple": {
+    "description": "PEDIT option: edit several polylines at once."
+  },
+  "promptPedit": "Select a polyline, line or arc",
+  "@promptPedit": {
+    "description": "Command prompt (PEDIT): click the object to edit."
+  },
+  "promptPeditOption": "Choose what to change (Enter to finish)",
+  "@promptPeditOption": {
+    "description": "Command prompt (PEDIT): the options are shown beside it. Enter is the key."
+  },
+  "promptPeditWidth": "Specify new width for all segments",
+  "@promptPeditWidth": {
+    "description": "Command prompt (PEDIT Width)."
+  },
+  "promptAddVertex": "Click the polyline where to add a vertex (Enter when done)",
+  "@promptAddVertex": {
+    "description": "Command prompt (PEDIT Add vertex). Enter is the key."
+  },
+  "promptPlaceVertex": "Specify location for the new vertex",
+  "@promptPlaceVertex": {
+    "description": "Command prompt (PEDIT Add vertex), after the click on the polyline."
+  },
+  "promptRemoveVertex": "Click a vertex to remove (Enter when done)",
+  "@promptRemoveVertex": {
+    "description": "Command prompt (PEDIT Remove vertex). Enter is the key."
+  },
+  "notePeditUnsupported": "Only polylines, lines and arcs can be edited this way",
+  "@notePeditUnsupported": {
+    "description": "PEDIT: nothing selected can be edited."
+  },
+  "notePeditNoCurve": "A curve needs at least three points",
+  "@notePeditNoCurve": {
+    "description": "PEDIT Fit or Spline on a polyline with two points."
+  },
+  "noteVertexNeeded": "The polyline needs its remaining vertices",
+  "@noteVertexNeeded": {
+    "description": "PEDIT Remove vertex: too few would be left."
+  },
+  "osnapTangent": "Tangent",
+  "@osnapTangent": {
+    "description": "Object snap: the point where a line from the last point touches a curve."
+  },
+  "osnapNone": "None",
+  "@osnapNone": {
+    "description": "Option in the list of snaps for the next point: do not snap."
+  },
+  "noteNoSnap": "Not found here: {snap}",
+  "@noteNoSnap": {
+    "description": "Said when the snap asked for is not at the place clicked. {snap} is its name.",
+    "placeholders": {
+      "snap": {
+        "type": "String"
+      }
+    }
+  },
+  "noteHeightIgnored": "The Z value was ignored",
+  "@noteHeightIgnored": {
+    "description": "Said after typing x,y,z: drawing is flat, so only x and y were used."
+  },
+  "helpMspace": "Work on the model in a viewport of the layout",
+  "@helpMspace": {
+    "description": "Command help: MSPACE."
+  },
+  "helpPspace": "Go back from a viewport to the layout",
+  "@helpPspace": {
+    "description": "Command help: PSPACE."
+  },
+  "noteNoViewport": "This layout has no viewport to work in. Draw one with MVIEW.",
+  "@noteNoViewport": {
+    "description": "Command history when MSPACE is started and there is no viewport on the layout, or no layout is open. MVIEW is a command name and stays as it is."
+  },
+  "freezeInViewport": "Freeze in this viewport",
+  "@freezeInViewport": {
+    "description": "Layer menu while working in a viewport: hides the layer in that viewport only."
+  },
+  "thawInViewport": "Thaw in this viewport",
+  "@thawInViewport": {
+    "description": "Layer menu while working in a viewport: shows a layer that was hidden in that viewport only."
+  },
+  "keywordStyle": "Style",
+  "@keywordStyle": {
+    "description": "DIMLINEAR option: choose or edit the dimension style."
   }
 }

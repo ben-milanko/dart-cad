@@ -384,7 +384,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get statusSnapTooltip => 'Skok siatki (F9)';
 
   @override
-  String get statusPolarTooltip => 'Śledzenie biegunowe, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Śledzenie biegunowe, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Lokalizacja względem obiektów (F3)';
@@ -1021,4 +1023,97 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Najpierw wybierz zamknięty kontur.';
+
+  @override
+  String get statusTrack => 'ŚLEDZENIE';
+
+  @override
+  String get statusTrackTooltip =>
+      'Śledzenie lokalizacji względem obiektów (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Kliknij prawym przyciskiem, aby otworzyć ustawienia';
+  }
+
+  @override
+  String get viewportLeave => 'Wróć do arkusza';
+
+  @override
+  String get dimStyles => 'Style wymiarów';
+
+  @override
+  String get dimStyle => 'Styl wymiaru';
+
+  @override
+  String get dimStyleAuto => 'Automatyczny';
+
+  @override
+  String get dimStyleNew => 'Nowy styl';
+
+  @override
+  String get dimStyleTaken => 'Istnieje już styl o tej nazwie.';
+
+  @override
+  String get dimStyleEdit => 'Edytuj style wymiarów';
+
+  @override
+  String get dimTextHeight => 'Wysokość tekstu';
+
+  @override
+  String get dimArrowSize => 'Rozmiar strzałki';
+
+  @override
+  String get dimDecimals => 'Miejsca dziesiętne';
+
+  @override
+  String get dimTrailingZeros => 'Pokaż zera końcowe';
+
+  @override
+  String get dimScale => 'Skala ogólna';
+
+  @override
+  String get dimFactor => 'Współczynnik pomiaru';
+
+  @override
+  String get dimPrefix => 'Przedrostek';
+
+  @override
+  String get dimSuffix => 'Przyrostek';
+
+  @override
+  String get dimArrowheads => 'Groty strzałek';
+
+  @override
+  String get dimArrow => 'Strzałka';
+
+  @override
+  String get dimTick => 'Ukośna kreska';
+
+  @override
+  String get dimTextPlace => 'Położenie tekstu';
+
+  @override
+  String get dimTextAbove => 'Nad linią';
+
+  @override
+  String get dimTextInLine => 'W linii';
+
+  @override
+  String get dimTextBelow => 'Pod linią';
+
+  @override
+  String get dimTextTurn => 'Kierunek tekstu';
+
+  @override
+  String get dimTextAlong => 'Wzdłuż linii';
+
+  @override
+  String get dimTextLevel => 'Poziomo';
+
+  @override
+  String get dimLineGap => 'Odstęp od obiektu';
+
+  @override
+  String get dimLinePast => 'Przedłużenie poza linię';
 }

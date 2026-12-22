@@ -226,7 +226,30 @@ double chartArea(EdgeLoop loop, CadVec3 Function(CadVec3) chart) {
 
 /// Up to [count] points well inside [f], the roomiest places first.
 List<CadVec3> pointsInside(SolidFace f, int count, double tolerance) {
-  // Curves may need finer steps before a thin face shows up at all.
+  // How wide the face is, give or take.
+  var area = 0.0, around = 0.0;
+  for (final l in f.outline) {
+    for (final s in l) {
+      area += (s.a.x * s.b.y - s.b.x * s.a.y) / 2;
+      around += (s.b - s.a).length;
+    }
+  }
+  final width = 2 * area.abs() / around;
+  double clearance(CadVec3 q) {
+    var least = double.infinity;
+    for (final l in f.outline) {
+      for (final s in l) {
+        final d = s.b - s.a, n = d.dot(d);
+        final k = n == 0 ? 0.0 : ((q - s.a).dot(d) / n).clamp(0.0, 1.0);
+        least = math.min(least, (s.a + d * k - q).length - s.sag);
+      }
+    }
+    return least;
+  }
+
+  // Curves may need finer steps before a thin face shows up properly, or at
+  // all.
+  var rest = const <CadVec3>[];
   for (final pieces in [6, 24, 96]) {
     final rings = [
       for (final l in f.loops)
@@ -255,15 +278,20 @@ List<CadVec3> pointsInside(SolidFace f, int count, double tolerance) {
       ));
     }
     found.sort((a, b) => b.$1.compareTo(a.$1));
+    final roomy = [
+      for (final (_, q) in found.take(4 * count)) (clearance(q), q),
+    ]..sort((a, b) => b.$1.compareTo(a.$1));
     final out = <CadVec3>[];
-    for (final (_, q) in found.take(4 * count)) {
+    for (final (_, q) in roomy) {
       final p = f.fromChart(q);
       if (f.locate(p, tolerance) == Containment.inside) out.add(p);
       if (out.length == count) break;
     }
-    if (out.isNotEmpty) return out;
+    if (out.isEmpty) continue;
+    if (roomy.first.$1 > width / 10) return out;
+    rest = out;
   }
-  return const [];
+  return rest;
 }
 
 /// Whether two faces lie in the same surface, as far as the smaller of
