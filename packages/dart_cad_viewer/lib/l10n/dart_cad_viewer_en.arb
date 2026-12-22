@@ -2051,5 +2051,9 @@
   "noteVertexNeeded": "The polyline needs its remaining vertices",
   "@noteVertexNeeded": {
     "description": "PEDIT Remove vertex: too few would be left."
+  },
+  "keywordStyle": "Style",
+  "@keywordStyle": {
+    "description": "DIMLINEAR option: choose or edit the dimension style."
   }
 }

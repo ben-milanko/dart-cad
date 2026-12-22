@@ -460,5 +460,6 @@
   "promptRemoveVertex": "Click a vertex to remove (Enter when done)",
   "notePeditUnsupported": "Only polylines, lines and arcs can be edited this way",
   "notePeditNoCurve": "A curve needs at least three points",
-  "noteVertexNeeded": "The polyline needs its remaining vertices"
+  "noteVertexNeeded": "The polyline needs its remaining vertices",
+  "keywordStyle": "Style"
 }

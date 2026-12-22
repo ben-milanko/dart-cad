@@ -1549,6 +1549,9 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'The polyline needs its remaining vertices';
+
+  @override
+  String get keywordStyle => 'Style';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3092,6 +3095,9 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get noteVertexNeeded => 'The polyline needs its remaining vertices';
+
+  @override
+  String get keywordStyle => 'Style';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4635,4 +4641,7 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get noteVertexNeeded => 'The polyline needs its remaining vertices';
+
+  @override
+  String get keywordStyle => 'Style';
 }

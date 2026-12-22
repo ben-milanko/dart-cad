@@ -2902,6 +2902,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'The polyline needs its remaining vertices'**
   String get noteVertexNeeded;
+
+  /// DIMLINEAR option: choose or edit the dimension style.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get keywordStyle;
 }
 
 class _DartCadViewerLocalizationsDelegate

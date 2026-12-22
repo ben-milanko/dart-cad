@@ -1554,4 +1554,7 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'Çoklu çizginin kalan köşelerine ihtiyacı var';
+
+  @override
+  String get keywordStyle => 'Style';
 }

@@ -1677,6 +1677,34 @@ class CadViewController extends ChangeNotifier {
   set textHeight(double v) => _textHeight = v;
   double? _textHeight;
 
+  /// The style new dimensions get: the one chosen, or that of the last
+  /// dimension in the space. Null when there is neither, and they are sized
+  /// to suit [textHeight].
+  CadDimStyle? get dimStyle {
+    if (drawing.dimStyle(_dimStyle ?? '') case final chosen?) return chosen;
+    final last = entities.reversed.whereType<CadDimension>().firstOrNull;
+    if (last == null) return null;
+    final style = drawing.dimStyle(last.style.name);
+    if (style == null) return null;
+    // One drawn before styles were kept, over a Standard nobody set up.
+    final own = last.style.differencesFrom(style);
+    return style.name.toUpperCase() == 'STANDARD' && own.isNotEmpty
+        ? null
+        : style;
+  }
+
+  String? _dimStyle;
+
+  /// Makes the style called [name] the one new dimensions get.
+  void useDimStyle(String name) {
+    _dimStyle = name;
+    notifyListeners();
+  }
+
+  /// Defines or changes dimension styles, with every dimension in them.
+  void setDimStyles(Iterable<CadDimStyle> styles, {String? label}) =>
+      session.setDimStyles(styles, label: label ?? strings.undoEdit);
+
   /// Distance the last OFFSET used.
   double? offsetDistance;
 
@@ -1805,7 +1833,12 @@ class CadViewController extends ChangeNotifier {
   }
 
   /// Adds [es] to the current space (selecting them when [select]).
-  void addEntities(List<CadEntity> es, {String? label, bool select = false}) {
+  void addEntities(
+    List<CadEntity> es, {
+    String? label,
+    bool select = false,
+    CadDefinitions define = const CadDefinitions(),
+  }) {
     if (es.isEmpty) return;
     for (final e in es) {
       _ensureLayer(e.props.layer);
@@ -1813,6 +1846,7 @@ class CadViewController extends ChangeNotifier {
     session.change(
       entities,
       add: _withSheet(es),
+      define: define,
       label: label ?? strings.undoAdd,
     );
     if (select) this.select(es);

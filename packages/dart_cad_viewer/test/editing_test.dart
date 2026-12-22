@@ -996,6 +996,72 @@ void dimensionKindTests() {
       .single
       .text;
 
+  testWidgets('new dimensions follow the current style', (t) async {
+    final c = await start(t);
+    void across(double y) => type(c, ['DLI', '0,$y', '10.26,$y', '5,${y + 5}']);
+    double height() => (c.entities.last as CadDimension).picture
+        .whereType<CadMText>()
+        .single
+        .height;
+
+    // Without one, sized to the text height, which becomes Standard.
+    c.textHeight = 3;
+    expect(c.dimStyle, isNull);
+    across(0);
+    expect(height(), 3);
+    expect(c.drawing.dimStyle('Standard')!.textHeight, 3);
+    expect(c.dimStyle!.name, 'Standard');
+    c.undo();
+    expect(c.drawing.dimStyles, isEmpty);
+    c.redo();
+
+    // A chosen one counts from the next command.
+    c.setDimStyles([
+      const CadDimStyle('Site', {
+        CadDimVar.textHeight: 1.5,
+        CadDimVar.decimals: 0,
+      }),
+    ]);
+    expect(c.dimStyle!.name, 'Standard');
+    c.useDimStyle('site');
+    across(20);
+    expect((shown(c), height()), ('10', 1.5));
+
+    // Editing it redraws them, and a selected one stays selected.
+    c.select([c.entities.last]);
+    c.setDimStyles([
+      c.dimStyle!.withValues({CadDimVar.decimals: 1}),
+    ]);
+    expect(shown(c), '10.3');
+    expect(c.selection.single, same(c.entities.last));
+    c.undo();
+    expect(shown(c), '10');
+  });
+
+  testWidgets('a drawing\'s Standard is sized to the text', (t) async {
+    final c = await start(t);
+    c.drawing.dimStyles['Standard'] = const CadDimStyle('Standard');
+    c.textHeight = 3;
+    type(c, ['DLI', '0,0', '10,0', '5,5']);
+    expect((c.entities.last as CadDimension).style.textHeight, 3);
+    expect(c.dimStyle, isNull);
+    expect(c.drawing.dimStyle('Standard')!.values, isEmpty);
+    c.useDimStyle('Standard');
+    type(c, ['DLI', '0,0', '10,0', '5,5']);
+    expect((c.entities.last as CadDimension).style.textHeight, 0.18);
+  });
+
+  testWidgets('DIMLINEAR offers the styles where the app has them', (t) async {
+    final c = await start(t);
+    c.runCommand('DLI');
+    expect(c.command!.keywords, isNot(contains('Style')));
+    var opened = 0;
+    c.hostCommands['DIMSTYLE'] = () => opened++;
+    expect(c.command!.keywords, contains('Style'));
+    c.commandInput('S');
+    expect(opened, 1);
+  });
+
   testWidgets('DIMRADIUS and DIMDIAMETER', (t) async {
     final c = await start(t, [
       const CadCircle(CadEntityProps(), center: CadVec3(50, 50), radius: 20),

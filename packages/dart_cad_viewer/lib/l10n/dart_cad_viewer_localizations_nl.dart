@@ -1575,4 +1575,7 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteVertexNeeded =>
       'De polylijn heeft de overige hoekpunten nodig';
+
+  @override
+  String get keywordStyle => 'Style';
 }
