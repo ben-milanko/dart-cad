@@ -2425,6 +2425,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}'**
   String sketchFree(int count);
+
+  /// Hint while trimming curves in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click the piece of a line, arc or circle to cut away.'**
+  String get sketchHintTrim;
 }
 
 class _AppLocalizationsDelegate

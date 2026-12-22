@@ -1351,4 +1351,8 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'रेखा, चाप या वृत्त के उस हिस्से पर क्लिक करें जिसे काटकर हटाना है।';
 }

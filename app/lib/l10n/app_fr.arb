@@ -381,5 +381,6 @@
   "sketchPickFirst": "Sélectionnez des lignes, des cercles ou des points pour les contraindre.",
   "sketchDimensions": "Cotes",
   "sketchDefined": "Entièrement définie",
-  "sketchFree": "{count, plural, =1{Encore 1 dimension ou position libre} other{Encore {count} dimensions ou positions libres}}"
+  "sketchFree": "{count, plural, =1{Encore 1 dimension ou position libre} other{Encore {count} dimensions ou positions libres}}",
+  "sketchHintTrim": "Cliquez sur la partie d'une ligne, d'un arc ou d'un cercle à supprimer."
 }

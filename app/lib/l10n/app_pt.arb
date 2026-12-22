@@ -381,5 +381,6 @@
   "sketchPickFirst": "Selecione linhas, círculos ou pontos para restringi-los.",
   "sketchDimensions": "Cotas",
   "sketchDefined": "Totalmente definido",
-  "sketchFree": "{count, plural, =1{Ainda há 1 tamanho ou posição livre} other{Ainda há {count} tamanhos ou posições livres}}"
+  "sketchFree": "{count, plural, =1{Ainda há 1 tamanho ou posição livre} other{Ainda há {count} tamanhos ou posições livres}}",
+  "sketchHintTrim": "Clique no trecho de uma linha, um arco ou um círculo que deseja cortar."
 }

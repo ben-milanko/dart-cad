@@ -1356,4 +1356,8 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Klicken Sie auf das Stück einer Linie, eines Bogens oder eines Kreises, das wegfallen soll.';
 }

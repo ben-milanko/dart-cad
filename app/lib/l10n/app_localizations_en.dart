@@ -1346,6 +1346,10 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Click the piece of a line, arc or circle to cut away.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2686,6 +2690,10 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Click the piece of a line, arc or circle to cut away.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4026,4 +4034,8 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Click the piece of a line, arc or circle to cut away.';
 }

@@ -1347,4 +1347,8 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Bir çizginin, yayın veya çemberin kesilip atılacak parçasına tıklayın.';
 }

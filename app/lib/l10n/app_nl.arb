@@ -381,5 +381,6 @@
   "sketchPickFirst": "Selecteer lijnen, cirkels of punten om ze te beperken.",
   "sketchDimensions": "Maten",
   "sketchDefined": "Volledig bepaald",
-  "sketchFree": "{count, plural, =1{Nog 1 maat of positie open} other{Nog {count} maten of posities open}}"
+  "sketchFree": "{count, plural, =1{Nog 1 maat of positie open} other{Nog {count} maten of posities open}}",
+  "sketchHintTrim": "Klik op het stuk van een lijn, boog of cirkel dat weg moet."
 }

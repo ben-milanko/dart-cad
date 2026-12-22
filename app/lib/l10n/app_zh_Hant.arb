@@ -381,5 +381,6 @@
   "sketchPickFirst": "選取直線、圓或點以加上約束。",
   "sketchDimensions": "尺寸",
   "sketchDefined": "已完全定義",
-  "sketchFree": "{count, plural, other{還有 {count} 個尺寸或位置未確定}}"
+  "sketchFree": "{count, plural, other{還有 {count} 個尺寸或位置未確定}}",
+  "sketchHintTrim": "按一下直線、圓弧或圓上要剪掉的部分。"
 }

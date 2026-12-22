@@ -1328,4 +1328,7 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim => '선, 호 또는 원에서 잘라낼 부분을 클릭하세요.';
 }

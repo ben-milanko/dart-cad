@@ -381,5 +381,6 @@
   "sketchPickFirst": "प्रतिबंध लगाने के लिए रेखाएँ, वृत्त या बिंदु चुनें।",
   "sketchDimensions": "माप",
   "sketchDefined": "पूरी तरह निर्धारित",
-  "sketchFree": "{count, plural, one{{count} आकार या स्थिति अभी खुली है} other{{count} आकार या स्थितियाँ अभी खुली हैं}}"
+  "sketchFree": "{count, plural, one{{count} आकार या स्थिति अभी खुली है} other{{count} आकार या स्थितियाँ अभी खुली हैं}}",
+  "sketchHintTrim": "रेखा, चाप या वृत्त के उस हिस्से पर क्लिक करें जिसे काटकर हटाना है।"
 }

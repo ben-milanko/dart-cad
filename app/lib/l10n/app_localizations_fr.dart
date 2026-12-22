@@ -1351,4 +1351,8 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Cliquez sur la partie d\'une ligne, d\'un arc ou d\'un cercle à supprimer.';
 }

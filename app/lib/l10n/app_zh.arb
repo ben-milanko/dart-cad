@@ -381,5 +381,6 @@
   "sketchPickFirst": "选择直线、圆或点以添加约束。",
   "sketchDimensions": "尺寸",
   "sketchDefined": "已完全定义",
-  "sketchFree": "{count, plural, other{还有 {count} 个尺寸或位置未确定}}"
+  "sketchFree": "{count, plural, other{还有 {count} 个尺寸或位置未确定}}",
+  "sketchHintTrim": "单击直线、圆弧或圆上要剪掉的部分。"
 }

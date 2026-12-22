@@ -1351,4 +1351,8 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Klik op het stuk van een lijn, boog of cirkel dat weg moet.';
 }

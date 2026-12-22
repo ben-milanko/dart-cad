@@ -1359,4 +1359,8 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'انقر على الجزء المراد قصه من خط أو قوس أو دائرة.';
 }

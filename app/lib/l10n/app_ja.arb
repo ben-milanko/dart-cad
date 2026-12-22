@@ -381,5 +381,6 @@
   "sketchPickFirst": "線、円、点を選択して拘束します。",
   "sketchDimensions": "寸法",
   "sketchDefined": "完全に定義済み",
-  "sketchFree": "{count, plural, other{未定のサイズまたは位置: {count}}}"
+  "sketchFree": "{count, plural, other{未定のサイズまたは位置: {count}}}",
+  "sketchHintTrim": "線、円弧、または円の切り取る部分をクリックします。"
 }

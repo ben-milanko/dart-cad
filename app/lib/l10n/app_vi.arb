@@ -381,5 +381,6 @@
   "sketchPickFirst": "Chọn đường, đường tròn hoặc điểm để ràng buộc.",
   "sketchDimensions": "Kích thước",
   "sketchDefined": "Đã xác định đầy đủ",
-  "sketchFree": "{count, plural, other{Còn {count} kích thước hoặc vị trí tự do}}"
+  "sketchFree": "{count, plural, other{Còn {count} kích thước hoặc vị trí tự do}}",
+  "sketchHintTrim": "Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ."
 }

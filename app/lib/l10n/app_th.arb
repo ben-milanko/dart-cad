@@ -381,5 +381,6 @@
   "sketchPickFirst": "เลือกเส้น วงกลม หรือจุดเพื่อกำหนดเงื่อนไข",
   "sketchDimensions": "ขนาด",
   "sketchDefined": "กำหนดครบแล้ว",
-  "sketchFree": "{count, plural, other{ยังมีขนาดหรือตำแหน่งที่ไม่กำหนดอีก {count} รายการ}}"
+  "sketchFree": "{count, plural, other{ยังมีขนาดหรือตำแหน่งที่ไม่กำหนดอีก {count} รายการ}}",
+  "sketchHintTrim": "คลิกส่วนของเส้น ส่วนโค้ง หรือวงกลมที่ต้องการตัดออก"
 }

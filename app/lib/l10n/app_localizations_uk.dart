@@ -1362,4 +1362,8 @@ class AppLocalizationsUk extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Клацніть частину лінії, дуги або кола, яку треба відрізати.';
 }

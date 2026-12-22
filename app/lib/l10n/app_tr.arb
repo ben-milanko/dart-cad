@@ -381,5 +381,6 @@
   "sketchPickFirst": "Kısıtlamak için çizgi, çember veya nokta seçin.",
   "sketchDimensions": "Ölçüler",
   "sketchDefined": "Tamamen tanımlı",
-  "sketchFree": "{count, plural, =1{1 boyut veya konum hâlâ serbest} other{{count} boyut veya konum hâlâ serbest}}"
+  "sketchFree": "{count, plural, =1{1 boyut veya konum hâlâ serbest} other{{count} boyut veya konum hâlâ serbest}}",
+  "sketchHintTrim": "Bir çizginin, yayın veya çemberin kesilip atılacak parçasına tıklayın."
 }
