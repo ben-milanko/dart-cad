@@ -55,6 +55,73 @@ double unitsPerMm(CadUnits units) => switch (units) {
   );
 }
 
+/// A hole as its position and size, for editing.
+class HoleSize {
+  const HoleSize._(
+    this.x,
+    this.y,
+    this.width,
+    this.height, {
+    required this.round,
+    required this.resizable,
+  });
+
+  factory HoleSize.of(Loop loop) {
+    if (loop.length == 2 && loop.every((v) => v.bulge.abs() == 1)) {
+      final [a, b] = loop;
+      final dx = b.x - a.x, dy = b.y - a.y;
+      final d = math.sqrt(dx * dx + dy * dy);
+      return HoleSize._(
+        (a.x + b.x) / 2,
+        (a.y + b.y) / 2,
+        d,
+        d,
+        round: true,
+        resizable: true,
+      );
+    }
+    final b = CadBounds();
+    for (final v in flattenLoop(loop)) {
+      b.add(v.x, v.y);
+    }
+    return HoleSize._(
+      (b.minX + b.maxX) / 2,
+      (b.minY + b.maxY) / 2,
+      b.width,
+      b.height,
+      round: false,
+      resizable: loop.every((v) => v.bulge == 0),
+    );
+  }
+
+  /// The middle, and the overall size.
+  final double x, y, width, height;
+
+  /// A circle, of diameter [width].
+  final bool round;
+
+  /// False for a shape with arcs, which stretching would distort.
+  final bool resizable;
+
+  /// [loop], which this is the size of, moved or stretched.
+  Loop apply(Loop loop, {double? x, double? y, double? width, double? height}) {
+    final w = width ?? this.width, h = height ?? this.height;
+    if (!(w > 0) || !(h > 0)) {
+      throw SheetMetalException('A hole must be larger than zero');
+    }
+    if (round) return circleLoop(x ?? this.x, y ?? this.y, w / 2);
+    final sx = w / this.width, sy = h / this.height;
+    return [
+      for (final v in loop)
+        CadPolylineVertex(
+          (x ?? this.x) + (v.x - this.x) * sx,
+          (y ?? this.y) + (v.y - this.y) * sy,
+          bulge: v.bulge,
+        ),
+    ];
+  }
+}
+
 /// A sheet metal part being edited, with its own undo.
 class SheetMetalModel extends ChangeNotifier {
   SheetMetalModel(this._part, {this.units = CadUnits.millimeters}) {
@@ -120,10 +187,26 @@ class SheetMetalModel extends ChangeNotifier {
 
   List<int> _selected = const [];
 
-  /// Path of the flange being edited; empty for none.
+  /// Path of the flange being edited; empty for the base.
   List<int> get selected => _selected;
   set selected(List<int> path) {
     _selected = path;
+    _hole = null;
+    _error = null;
+    notifyListeners();
+  }
+
+  /// Holes in the selected piece, in its own coordinates: for a flange, X
+  /// runs along the bend and Y away from it.
+  List<Loop> get holes =>
+      _selected.isEmpty ? _part.holes : _part.flangeAt(_selected).holes;
+
+  int? _hole;
+
+  /// Which of [holes] is being edited.
+  int? get selectedHole => _hole;
+  set selectedHole(int? i) {
+    _hole = i;
     _error = null;
     notifyListeners();
   }
@@ -182,16 +265,70 @@ class SheetMetalModel extends ChangeNotifier {
   void addFlange(List<int> parent, int edge) {
     final mm = unitsPerMm(units);
     final length = math.max(20 * mm, 3 * (_part.radius + _part.thickness));
+    _addFlange(parent, SheetFlange(edge: edge, length: length));
+  }
+
+  void _addFlange(List<int> parent, SheetFlange flange) {
     final index = parent.isEmpty
         ? _part.flanges.length
         : _part.flangeAt(parent).flanges.length;
-    final done = change(
-      (p) => p.addFlange(
-        SheetFlange(edge: edge, length: length),
-        parent: parent,
-      ),
-    );
+    final done = change((p) => p.addFlange(flange, parent: parent));
     if (done) selected = [...parent, index];
+  }
+
+  /// Folds the sheet back over itself at an edge, with a gap as wide as the
+  /// sheet is thick, and selects the new flange.
+  void addHem(List<int> parent, int edge) => _addFlange(
+    parent,
+    SheetFlange(
+      edge: edge,
+      length: math.max(10 * unitsPerMm(units), 4 * _part.thickness),
+      angle: math.pi,
+      radius: _part.thickness / 2,
+    ),
+  );
+
+  void _setHoles(SheetMetalPart Function(SheetMetalPart) change, int? select) {
+    if (this.change(change)) selectedHole = select;
+  }
+
+  SheetMetalPart _withHoles(SheetMetalPart p, List<Loop> holes) =>
+      _selected.isEmpty
+      ? p.copyWith(holes: holes)
+      : p.updateFlange(_selected, (f) => f.copyWith(holes: holes));
+
+  /// Cuts a hole in the middle of the selected piece, 10 mm across or less
+  /// where that doesn't fit, and selects it.
+  void addHole({required bool round}) {
+    final piece = HoleSize.of(_part.outlineAt(_selected));
+    final d = math.min(
+      10 * unitsPerMm(units),
+      0.4 * math.min(piece.width, piece.height),
+    );
+    final hole = round
+        ? circleLoop(piece.x, piece.y, d / 2)
+        : rectangleLoop(piece.x - d / 2, piece.y - d / 2, d, d);
+    _setHoles((p) => _withHoles(p, [...holes, hole]), holes.length);
+  }
+
+  /// Moves or resizes the selected hole.
+  void updateHole({double? x, double? y, double? width, double? height}) {
+    final i = _hole;
+    if (i == null) return;
+    _setHoles((p) {
+      final hole = holes[i];
+      final next = HoleSize.of(hole)
+          .apply(hole, x: x, y: y, width: width, height: height);
+      return _withHoles(p, [
+        for (final (j, h) in holes.indexed) j == i ? next : h,
+      ]);
+    }, i);
+  }
+
+  void deleteHole() {
+    final i = _hole;
+    if (i == null) return;
+    _setHoles((p) => _withHoles(p, [...holes]..removeAt(i)), null);
   }
 
   void updateSelected(SheetFlange Function(SheetFlange) f) =>
@@ -201,6 +338,7 @@ class SheetMetalModel extends ChangeNotifier {
     final path = _selected;
     if (path.isEmpty) return;
     _selected = const [];
+    _hole = null;
     change((p) => p.removeFlange(path));
   }
 
@@ -214,6 +352,7 @@ class SheetMetalModel extends ChangeNotifier {
     _solve(_part);
     // The flange may not exist in that state, or be another one.
     _selected = const [];
+    _hole = null;
     _error = null;
     _saved = false;
     notifyListeners();
