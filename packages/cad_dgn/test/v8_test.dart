@@ -335,7 +335,7 @@ void main() {
     expect(m[4], isA<CadPolyline>());
     expect(m[5], isA<CadPolyline>());
     final spline = m[6] as CadSpline;
-    expect(spline.fitPoints.length, 3);
+    expect(spline.controlPoints.length, 7);
     expect(m[7], isA<CadPolyline>());
     expect(m.length, 8);
   });
