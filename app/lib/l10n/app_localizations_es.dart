@@ -1518,4 +1518,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get workshopSheet => 'Hoja';
+
+  @override
+  String get sketchHintTrim =>
+      'Haga clic en el tramo de una línea, un arco o un círculo que quiera recortar.';
 }

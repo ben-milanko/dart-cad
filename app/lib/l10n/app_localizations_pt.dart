@@ -1519,4 +1519,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get workshopSheet => 'Folha';
+
+  @override
+  String get sketchHintTrim =>
+      'Clique no trecho de uma linha, um arco ou um círculo que deseja cortar.';
 }

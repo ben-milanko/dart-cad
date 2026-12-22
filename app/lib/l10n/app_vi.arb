@@ -424,5 +424,6 @@
   "workshopSectionName": "Mặt cắt {letters}",
   "workshopIsometric": "Trục đo",
   "workshopBend": "Uốn",
-  "workshopSheet": "Tờ"
+  "workshopSheet": "Tờ",
+  "sketchHintTrim": "Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ."
 }

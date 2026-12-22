@@ -424,5 +424,6 @@
   "workshopSectionName": "Section {letters}",
   "workshopIsometric": "Isometric",
   "workshopBend": "Bend",
-  "workshopSheet": "Sheet"
+  "workshopSheet": "Sheet",
+  "sketchHintTrim": "Click the piece of a line, arc or circle to cut away."
 }
