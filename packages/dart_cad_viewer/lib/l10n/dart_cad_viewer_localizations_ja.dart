@@ -1130,4 +1130,69 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => '位置合わせ点に基づいて尺度を変更しますか? <いいえ>';
+
+  @override
+  String get commandSelectSimilar => '類似オブジェクトを選択';
+
+  @override
+  String get commandIsolateObjects => 'オブジェクトを選択表示';
+
+  @override
+  String get commandHideObjects => 'オブジェクトを非表示';
+
+  @override
+  String get commandShowHidden => '非表示オブジェクトを表示';
+
+  @override
+  String get helpSelectSimilar => '選択したものに似たオブジェクトを選択';
+
+  @override
+  String get helpIsolateObjects => '選択したオブジェクト以外を非表示';
+
+  @override
+  String get helpLayiso => '選択したオブジェクトの画層だけを表示';
+
+  @override
+  String get helpLayuniso => 'LAYISO で非表示またはロックした画層を元に戻す';
+
+  @override
+  String get helpLayoff => '選択したオブジェクトの画層を非表示';
+
+  @override
+  String get keywordSettings => '設定';
+
+  @override
+  String get keywordOff => 'オフ';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return '同じ種類かつ: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => '他の画層';
+
+  @override
+  String get noteNothingHidden => '非表示のオブジェクトはありません';
+
+  @override
+  String get noteNoIsolatedLayers => '元に戻す画層はありません';
+
+  @override
+  String get keywordLayer => '画層';
+
+  @override
+  String get keywordColor => '色';
+
+  @override
+  String get keywordLinetype => '線種';
+
+  @override
+  String get keywordLineweight => '線の太さ';
+
+  @override
+  String get keywordName => '名前';
+
+  @override
+  String get keywordLock => 'ロック';
 }

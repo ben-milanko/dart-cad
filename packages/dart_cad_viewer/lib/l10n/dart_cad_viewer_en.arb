@@ -1532,5 +1532,94 @@
   "promptAlignScale": "Scale objects to the alignment points? <No>",
   "@promptAlignScale": {
     "description": "Command prompt (ALIGN): yes or no; No is what Enter accepts."
+  },
+  "commandSelectSimilar": "Select similar",
+  "@commandSelectSimilar": {
+    "description": "Command and menu item: select every object like the ones selected (SELECTSIMILAR)."
+  },
+  "commandIsolateObjects": "Isolate objects",
+  "@commandIsolateObjects": {
+    "description": "Command and menu item: hide everything but the selected objects (ISOLATEOBJECTS)."
+  },
+  "commandHideObjects": "Hide objects",
+  "@commandHideObjects": {
+    "description": "Command and menu item: hide the selected objects (HIDEOBJECTS)."
+  },
+  "commandShowHidden": "Show hidden objects",
+  "@commandShowHidden": {
+    "description": "Command and menu item: show the objects hidden one by one (UNISOLATEOBJECTS)."
+  },
+  "helpSelectSimilar": "Select objects like the ones picked",
+  "@helpSelectSimilar": {
+    "description": "What SELECTSIMILAR does."
+  },
+  "helpIsolateObjects": "Hide everything but the objects picked",
+  "@helpIsolateObjects": {
+    "description": "What ISOLATEOBJECTS does."
+  },
+  "helpLayiso": "Show only the layers of the objects picked",
+  "@helpLayiso": {
+    "description": "What LAYISO does."
+  },
+  "helpLayuniso": "Bring back the layers LAYISO hid or locked",
+  "@helpLayuniso": {
+    "description": "What LAYUNISO does. LAYISO is a command name."
+  },
+  "helpLayoff": "Turn off the layers of the objects picked",
+  "@helpLayoff": {
+    "description": "What LAYOFF does."
+  },
+  "keywordSettings": "Settings",
+  "@keywordSettings": {
+    "description": "Option: change how the command works."
+  },
+  "keywordOff": "Off",
+  "@keywordOff": {
+    "description": "Option of LAYISO: turn the other layers off."
+  },
+  "promptSimilarBy": "Same type and: {properties}",
+  "@promptSimilarBy": {
+    "description": "Prompt of SELECTSIMILAR settings: objects must be of the same type and share these properties (a list, or - for none).",
+    "placeholders": {
+      "properties": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLayisoOthers": "Other layers",
+  "@promptLayisoOthers": {
+    "description": "Prompt of LAYISO settings: whether other layers are turned off or locked."
+  },
+  "noteNothingHidden": "No objects are hidden",
+  "@noteNothingHidden": {
+    "description": "Said when there is nothing to show again."
+  },
+  "noteNoIsolatedLayers": "No layers to bring back",
+  "@noteNoIsolatedLayers": {
+    "description": "Said by LAYUNISO when LAYISO changed no layers."
+  },
+  "keywordLayer": "Layer",
+  "@keywordLayer": {
+    "description": "Option of SELECTSIMILAR: compare layers."
+  },
+  "keywordColor": "Color",
+  "@keywordColor": {
+    "description": "Option of SELECTSIMILAR: compare colors."
+  },
+  "keywordLinetype": "Linetype",
+  "@keywordLinetype": {
+    "description": "Option of SELECTSIMILAR: compare linetypes."
+  },
+  "keywordLineweight": "Lineweight",
+  "@keywordLineweight": {
+    "description": "Option of SELECTSIMILAR: compare lineweights."
+  },
+  "keywordName": "Name",
+  "@keywordName": {
+    "description": "Option of SELECTSIMILAR: compare names of blocks and images."
+  },
+  "keywordLock": "Lock",
+  "@keywordLock": {
+    "description": "Option of LAYISO: lock the other layers."
   }
 }

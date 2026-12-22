@@ -922,4 +922,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Замкнуть углы';
+
+  @override
+  String statusHidden(int count) {
+    return 'Скрыто: $count';
+  }
 }

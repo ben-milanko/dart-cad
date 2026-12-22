@@ -1158,4 +1158,70 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Nesneler hizalama noktalarına göre ölçeklensin mi? <Hayır>';
+
+  @override
+  String get commandSelectSimilar => 'Benzerlerini seç';
+
+  @override
+  String get commandIsolateObjects => 'Nesneleri yalıt';
+
+  @override
+  String get commandHideObjects => 'Nesneleri gizle';
+
+  @override
+  String get commandShowHidden => 'Gizli nesneleri göster';
+
+  @override
+  String get helpSelectSimilar => 'Seçilenlere benzeyen nesneleri seç';
+
+  @override
+  String get helpIsolateObjects => 'Seçilen nesneler dışında her şeyi gizle';
+
+  @override
+  String get helpLayiso => 'Yalnızca seçilen nesnelerin katmanlarını göster';
+
+  @override
+  String get helpLayuniso =>
+      'LAYISO ile gizlenen veya kilitlenen katmanları geri getir';
+
+  @override
+  String get helpLayoff => 'Seçilen nesnelerin katmanlarını kapat';
+
+  @override
+  String get keywordSettings => 'Ayarlar';
+
+  @override
+  String get keywordOff => 'Kapat';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Aynı tür ve: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Diğer katmanlar';
+
+  @override
+  String get noteNothingHidden => 'Gizli nesne yok';
+
+  @override
+  String get noteNoIsolatedLayers => 'Geri getirilecek katman yok';
+
+  @override
+  String get keywordLayer => 'Katman';
+
+  @override
+  String get keywordColor => 'Renk';
+
+  @override
+  String get keywordLinetype => 'Çizgi tipi';
+
+  @override
+  String get keywordLineweight => 'Çizgi kalınlığı';
+
+  @override
+  String get keywordName => 'Ad';
+
+  @override
+  String get keywordLock => 'Kilitle';
 }

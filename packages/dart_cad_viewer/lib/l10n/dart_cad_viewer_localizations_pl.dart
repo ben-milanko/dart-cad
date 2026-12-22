@@ -1166,4 +1166,70 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Skalować obiekty do punktów dopasowania? <Nie>';
+
+  @override
+  String get commandSelectSimilar => 'Wybierz podobne';
+
+  @override
+  String get commandIsolateObjects => 'Izoluj obiekty';
+
+  @override
+  String get commandHideObjects => 'Ukryj obiekty';
+
+  @override
+  String get commandShowHidden => 'Pokaż ukryte obiekty';
+
+  @override
+  String get helpSelectSimilar => 'Wybierz obiekty podobne do wskazanych';
+
+  @override
+  String get helpIsolateObjects => 'Ukryj wszystko oprócz wskazanych obiektów';
+
+  @override
+  String get helpLayiso => 'Pokaż tylko warstwy wskazanych obiektów';
+
+  @override
+  String get helpLayuniso =>
+      'Przywróć warstwy ukryte lub zablokowane przez LAYISO';
+
+  @override
+  String get helpLayoff => 'Wyłącz warstwy wskazanych obiektów';
+
+  @override
+  String get keywordSettings => 'Ustawienia';
+
+  @override
+  String get keywordOff => 'Wyłącz';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Ten sam typ oraz: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Inne warstwy';
+
+  @override
+  String get noteNothingHidden => 'Brak ukrytych obiektów';
+
+  @override
+  String get noteNoIsolatedLayers => 'Brak warstw do przywrócenia';
+
+  @override
+  String get keywordLayer => 'Warstwa';
+
+  @override
+  String get keywordColor => 'Kolor';
+
+  @override
+  String get keywordLinetype => 'Rodzaj linii';
+
+  @override
+  String get keywordLineweight => 'Szerokość linii';
+
+  @override
+  String get keywordName => 'Nazwa';
+
+  @override
+  String get keywordLock => 'Zablokuj';
 }

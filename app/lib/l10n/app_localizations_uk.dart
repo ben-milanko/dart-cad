@@ -925,4 +925,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Замкнути кути';
+
+  @override
+  String statusHidden(int count) {
+    return 'Приховано: $count';
+  }
 }

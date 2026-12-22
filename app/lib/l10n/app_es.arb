@@ -247,5 +247,6 @@
   "sheetCornerCovers": "Cubre la otra",
   "sheetCornerCovered": "Cubierta por la otra",
   "sheetGap": "Separación",
-  "sheetCloseCorners": "Cerrar esquinas"
+  "sheetCloseCorners": "Cerrar esquinas",
+  "statusHidden": "{count} ocultos"
 }

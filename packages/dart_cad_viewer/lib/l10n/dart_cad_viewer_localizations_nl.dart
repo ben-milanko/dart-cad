@@ -1169,4 +1169,72 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Objecten schalen naar de uitlijnpunten? <Nee>';
+
+  @override
+  String get commandSelectSimilar => 'Vergelijkbare selecteren';
+
+  @override
+  String get commandIsolateObjects => 'Objecten isoleren';
+
+  @override
+  String get commandHideObjects => 'Objecten verbergen';
+
+  @override
+  String get commandShowHidden => 'Verborgen objecten tonen';
+
+  @override
+  String get helpSelectSimilar =>
+      'Objecten selecteren die op de gekozen objecten lijken';
+
+  @override
+  String get helpIsolateObjects =>
+      'Alles verbergen behalve de gekozen objecten';
+
+  @override
+  String get helpLayiso => 'Alleen de lagen van de gekozen objecten tonen';
+
+  @override
+  String get helpLayuniso =>
+      'Lagen terughalen die LAYISO verborg of vergrendelde';
+
+  @override
+  String get helpLayoff => 'Lagen van de gekozen objecten uitschakelen';
+
+  @override
+  String get keywordSettings => 'Instellingen';
+
+  @override
+  String get keywordOff => 'Uit';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Zelfde type en: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Andere lagen';
+
+  @override
+  String get noteNothingHidden => 'Er zijn geen objecten verborgen';
+
+  @override
+  String get noteNoIsolatedLayers => 'Geen lagen om terug te halen';
+
+  @override
+  String get keywordLayer => 'Laag';
+
+  @override
+  String get keywordColor => 'Kleur';
+
+  @override
+  String get keywordLinetype => 'Lijntype';
+
+  @override
+  String get keywordLineweight => 'Lijndikte';
+
+  @override
+  String get keywordName => 'Naam';
+
+  @override
+  String get keywordLock => 'Vergrendelen';
 }

@@ -1621,6 +1621,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close corners'**
   String get sheetCloseCorners;
+
+  /// Status bar: how many objects are hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hidden'**
+  String statusHidden(int count);
 }
 
 class _AppLocalizationsDelegate

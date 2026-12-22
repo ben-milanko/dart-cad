@@ -909,6 +909,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Close corners';
+
+  @override
+  String statusHidden(int count) {
+    return '$count hidden';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1812,6 +1817,11 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetCloseCorners => 'Close corners';
+
+  @override
+  String statusHidden(int count) {
+    return '$count hidden';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2715,4 +2725,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetCloseCorners => 'Close corners';
+
+  @override
+  String statusHidden(int count) {
+    return '$count hidden';
+  }
 }

@@ -247,5 +247,6 @@
   "sheetCornerCovers": "Zakrywa drugie",
   "sheetCornerCovered": "Zakryte przez drugie",
   "sheetGap": "Szczelina",
-  "sheetCloseCorners": "Zamknij narożniki"
+  "sheetCloseCorners": "Zamknij narożniki",
+  "statusHidden": "Ukryte: {count}"
 }

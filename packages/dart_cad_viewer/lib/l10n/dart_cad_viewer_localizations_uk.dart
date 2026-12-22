@@ -1164,4 +1164,69 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Масштабувати об\'єкти за точками вирівнювання? <Ні>';
+
+  @override
+  String get commandSelectSimilar => 'Вибрати подібні';
+
+  @override
+  String get commandIsolateObjects => 'Ізолювати об’єкти';
+
+  @override
+  String get commandHideObjects => 'Приховати об’єкти';
+
+  @override
+  String get commandShowHidden => 'Показати приховані об’єкти';
+
+  @override
+  String get helpSelectSimilar => 'Вибрати об’єкти, подібні до вказаних';
+
+  @override
+  String get helpIsolateObjects => 'Приховати все, крім указаних об’єктів';
+
+  @override
+  String get helpLayiso => 'Показати лише шари вказаних об’єктів';
+
+  @override
+  String get helpLayuniso => 'Повернути шари, приховані або заблоковані LAYISO';
+
+  @override
+  String get helpLayoff => 'Вимкнути шари вказаних об’єктів';
+
+  @override
+  String get keywordSettings => 'Налаштування';
+
+  @override
+  String get keywordOff => 'Вимкнути';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Той самий тип і: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Інші шари';
+
+  @override
+  String get noteNothingHidden => 'Прихованих об’єктів немає';
+
+  @override
+  String get noteNoIsolatedLayers => 'Немає шарів для повернення';
+
+  @override
+  String get keywordLayer => 'Шар';
+
+  @override
+  String get keywordColor => 'Колір';
+
+  @override
+  String get keywordLinetype => 'Тип ліній';
+
+  @override
+  String get keywordLineweight => 'Вага ліній';
+
+  @override
+  String get keywordName => 'Ім’я';
+
+  @override
+  String get keywordLock => 'Заблокувати';
 }

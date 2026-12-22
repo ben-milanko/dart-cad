@@ -899,4 +899,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => '코너 닫기';
+
+  @override
+  String statusHidden(int count) {
+    return '$count개 숨김';
+  }
 }

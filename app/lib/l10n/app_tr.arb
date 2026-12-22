@@ -247,5 +247,6 @@
   "sheetCornerCovers": "Diğerini örter",
   "sheetCornerCovered": "Diğeri örter",
   "sheetGap": "Boşluk",
-  "sheetCloseCorners": "Köşeleri kapat"
+  "sheetCloseCorners": "Köşeleri kapat",
+  "statusHidden": "{count} gizli"
 }

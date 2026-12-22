@@ -247,5 +247,6 @@
   "sheetCornerCovers": "Recouvre l'autre",
   "sheetCornerCovered": "Recouvert par l'autre",
   "sheetGap": "Jeu",
-  "sheetCloseCorners": "Fermer les coins"
+  "sheetCloseCorners": "Fermer les coins",
+  "statusHidden": "{count} masqué(s)"
 }

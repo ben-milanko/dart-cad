@@ -910,4 +910,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Köşeleri kapat';
+
+  @override
+  String statusHidden(int count) {
+    return '$count gizli';
+  }
 }

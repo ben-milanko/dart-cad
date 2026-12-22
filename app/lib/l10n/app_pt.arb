@@ -247,5 +247,6 @@
   "sheetCornerCovers": "Cobre a outra",
   "sheetCornerCovered": "Coberta pela outra",
   "sheetGap": "Folga",
-  "sheetCloseCorners": "Fechar cantos"
+  "sheetCloseCorners": "Fechar cantos",
+  "statusHidden": "{count} ocultos"
 }

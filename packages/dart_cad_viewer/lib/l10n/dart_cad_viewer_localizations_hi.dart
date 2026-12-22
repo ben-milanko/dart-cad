@@ -1163,4 +1163,69 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'संरेखण बिंदुओं के अनुसार ऑब्जेक्ट स्केल करें? <नहीं>';
+
+  @override
+  String get commandSelectSimilar => 'समान चुनें';
+
+  @override
+  String get commandIsolateObjects => 'ऑब्जेक्ट अलग दिखाएँ';
+
+  @override
+  String get commandHideObjects => 'ऑब्जेक्ट छिपाएँ';
+
+  @override
+  String get commandShowHidden => 'छिपे ऑब्जेक्ट दिखाएँ';
+
+  @override
+  String get helpSelectSimilar => 'चुने गए ऑब्जेक्ट जैसे ऑब्जेक्ट चुनें';
+
+  @override
+  String get helpIsolateObjects => 'चुने गए ऑब्जेक्ट को छोड़कर सब छिपाएँ';
+
+  @override
+  String get helpLayiso => 'केवल चुने गए ऑब्जेक्ट की लेयर दिखाएँ';
+
+  @override
+  String get helpLayuniso => 'LAYISO द्वारा छिपाई या लॉक की गई लेयर वापस लाएँ';
+
+  @override
+  String get helpLayoff => 'चुने गए ऑब्जेक्ट की लेयर बंद करें';
+
+  @override
+  String get keywordSettings => 'सेटिंग';
+
+  @override
+  String get keywordOff => 'बंद';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'समान प्रकार और: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'अन्य लेयर';
+
+  @override
+  String get noteNothingHidden => 'कोई ऑब्जेक्ट छिपा नहीं है';
+
+  @override
+  String get noteNoIsolatedLayers => 'वापस लाने के लिए कोई लेयर नहीं';
+
+  @override
+  String get keywordLayer => 'लेयर';
+
+  @override
+  String get keywordColor => 'रंग';
+
+  @override
+  String get keywordLinetype => 'लाइनटाइप';
+
+  @override
+  String get keywordLineweight => 'लाइनवेट';
+
+  @override
+  String get keywordName => 'नाम';
+
+  @override
+  String get keywordLock => 'लॉक करें';
 }

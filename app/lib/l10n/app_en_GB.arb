@@ -247,5 +247,6 @@
   "sheetCornerCovers": "Covers the other",
   "sheetCornerCovered": "Covered by the other",
   "sheetGap": "Gap",
-  "sheetCloseCorners": "Close corners"
+  "sheetCloseCorners": "Close corners",
+  "statusHidden": "{count} hidden"
 }

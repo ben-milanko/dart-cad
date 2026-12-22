@@ -247,5 +247,6 @@
   "sheetCornerCovers": "تغطي الأخرى",
   "sheetCornerCovered": "تغطيها الأخرى",
   "sheetGap": "الفجوة",
-  "sheetCloseCorners": "إغلاق الزوايا"
+  "sheetCloseCorners": "إغلاق الزوايا",
+  "statusHidden": "{count} مخفي"
 }
