@@ -16,17 +16,32 @@ void main() {
     expect(hidden.fromXref, isFalse);
   });
 
-  test('replacing attribute definitions keeps where a block came from', () {
+  test('attribute definitions are among the entities of their block', () {
+    const definition = CadAttributeDefinition(
+      CadEntityProps(layer: 'Tags'),
+      tag: 'NO',
+      text: '1',
+      position: CadVec3(2, 3),
+      height: 4,
+      prompt: 'Number?',
+      hidden: true,
+      preset: true,
+    );
     final block = CadBlock(
-      'SITE|Grid',
-      isXref: true,
-      xrefPath: 'grid.dwg',
-      isOverlay: true,
-      fromXref: true,
-    ).withAttributeDefinitions(const []);
-    expect(block.isXref, isTrue);
-    expect(block.xrefPath, 'grid.dwg');
-    expect(block.isOverlay, isTrue);
-    expect(block.fromXref, isTrue);
+      'B',
+      entities: [
+        const CadPoint(CadEntityProps(), position: CadVec3.zero),
+        definition,
+      ],
+    );
+    expect(block.attributeDefinitions, [definition]);
+    final value = definition.value('7');
+    expect(value, isNot(isA<CadAttributeDefinition>()));
+    expect((value.tag, value.text, value.height), ('NO', '7', 4));
+    expect((value.hidden, value.preset, value.verify), (true, true, false));
+    expect(definition.value().text, '1');
+    final again = CadAttributeDefinition.of(value, prompt: 'Which?');
+    expect((again.text, again.prompt), ('7', 'Which?'));
+    expect((again.position, again.props.layer), (const CadVec3(2, 3), 'Tags'));
   });
 }

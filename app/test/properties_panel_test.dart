@@ -361,10 +361,10 @@ void main() {
       blocks: {
         'DOOR': CadBlock(
           'DOOR',
-          entities: [line(0, 0, 1, 1)],
-          attributeDefinitions: [
-            CadAttributeDefinition(tag('NO', ''), prompt: 'Door number?'),
-            CadAttributeDefinition(tag('MAKER', ''), prompt: 'maker'),
+          entities: [
+            line(0, 0, 1, 1),
+            CadAttributeDefinition.of(tag('NO', ''), prompt: 'Door number?'),
+            CadAttributeDefinition.of(tag('MAKER', ''), prompt: 'maker'),
           ],
         ),
       },
@@ -446,6 +446,54 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
     });
+  });
+
+  testWidgets('an attribute definition', (t) async {
+    final c = await _pump(
+      t,
+      drawing: CadDrawing(
+        modelSpace: [
+          const CadAttributeDefinition(
+            _p,
+            tag: 'NO',
+            text: '1',
+            prompt: 'Number?',
+            position: CadVec3.zero,
+            height: 1,
+          ),
+        ],
+      ),
+    );
+    CadAttributeDefinition now() => _first<CadAttributeDefinition>(c);
+    c.select(c.entities);
+    await t.pump();
+    expect(find.text('Attribute Definition'), findsOneWidget);
+    await _submit(t, 'Tag', 'door no');
+    await _submit(t, 'Prompt', 'Which?');
+    await _submit(t, 'Default', '2');
+    expect((now().tag, now().prompt, now().text), ('DOOR_NO', 'Which?', '2'));
+    // It has to be called something.
+    await _submit(t, 'Tag', ' ');
+    expect(now().tag, 'DOOR_NO');
+    await t.tap(find.byType(Switch).first);
+    await t.pump();
+    await t.tap(find.byType(Switch).last);
+    await t.pump();
+    expect((now().hidden, now().constant), (true, true));
+
+    final ctx = t.element(find.byType(PropertiesPanel));
+    for (final button in ['Cancel', 'OK']) {
+      final done = editEntityDialog(ctx, c, now());
+      await t.pumpAndSettle();
+      expect(find.text('Edit attribute definition'), findsOneWidget);
+      await t.enterText(find.widgetWithText(TextField, 'Tag').last, 'id');
+      await t.enterText(find.widgetWithText(TextField, 'Prompt').last, '');
+      await t.tap(find.text(button));
+      await t.pumpAndSettle();
+      await done;
+      expect(now().tag, button == 'OK' ? 'ID' : 'DOOR_NO');
+    }
+    expect((now().prompt, now().text, now().hidden), ('', '2', true));
   });
 
   testWidgets('editTextDialog edits text and mtext, ignores others', (t) async {

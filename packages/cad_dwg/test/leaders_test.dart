@@ -405,6 +405,9 @@ void main() {
         a.d
           ..bs(0)
           ..rc(0);
+        if (v.isR2007Plus) a.d.bit(false);
+        if (v.isR2010Plus) a.d.rc(0);
+        a.tv('Number?');
         b.add(a);
         final d = build(b);
         expect(d.diagnostics, isEmpty);

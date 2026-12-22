@@ -45,6 +45,7 @@ const drawItems = [
   PaletteItem('POINT', 'Point', 'PO', glyph: CadGlyph.point),
   PaletteItem('DIMLINEAR', 'Dimension', 'DLI', glyph: CadGlyph.dimension),
   PaletteItem('HATCH', 'Hatch', 'H', icon: Icons.texture),
+  PaletteItem('ATTDEF', 'Attribute', 'ATT', icon: Icons.label_outline),
 ];
 
 const modifyItems = [

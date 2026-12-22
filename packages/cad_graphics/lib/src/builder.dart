@@ -926,6 +926,12 @@ class CadDisplayListBuilder {
         }
       case CadSpline():
         _stroke(layer, color, lw, splinePoints(e), m, closed: e.closed);
+      case CadAttributeDefinition():
+        if (ctx.depth == 0) {
+          _text(e, layer, color, lw, m, content: e.tag.isEmpty ? null : e.tag);
+        } else if (e.constant && !e.hidden) {
+          _text(e, layer, color, lw, m);
+        }
       case CadText():
         _text(e, layer, color, lw, m);
       case CadMText():
@@ -1329,8 +1335,16 @@ class CadDisplayListBuilder {
     return math.atan2(dir.y, dir.x);
   }
 
-  void _text(CadText t, String layer, int color, int lw, CadMatrix m) {
-    final spans = parseText(t.text);
+  /// Draws [t], or [content] in its place.
+  void _text(
+    CadText t,
+    String layer,
+    int color,
+    int lw,
+    CadMatrix m, {
+    String? content,
+  }) {
+    final spans = parseText(content ?? t.text);
     final text = spans.map((s) => s.text).join();
     if (text.trim().isEmpty) return;
     final mm = m * CadMatrix.ocs(t.normal);

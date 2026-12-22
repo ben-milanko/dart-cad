@@ -114,7 +114,6 @@ class CadBlock {
     this.isOverlay = false,
     this.xrefPath = '',
     this.fromXref = false,
-    this.attributeDefinitions = const [],
     this.viewOf,
     this.hiddenLayers = const {},
   }) : entities = entities ?? [];
@@ -136,8 +135,10 @@ class CadBlock {
   /// itself, so saving leaves it out.
   final bool fromXref;
 
-  /// The attributes new references of this block should have.
-  final List<CadAttributeDefinition> attributeDefinitions;
+  /// The attributes new references of this block should have, among its
+  /// [entities].
+  Iterable<CadAttributeDefinition> get attributeDefinitions =>
+      entities.whereType();
 
   /// Name of the block this one is a view of: it holds the same entities
   /// except those on [hiddenLayers], and edits to that block's entities
@@ -148,22 +149,6 @@ class CadBlock {
   final Set<String> hiddenLayers;
 
   bool get isAnonymous => name.startsWith('*');
-
-  /// This block with other attribute definitions. Shares [entities], so an
-  /// edit to either one's list shows in both.
-  CadBlock withAttributeDefinitions(List<CadAttributeDefinition> definitions) =>
-      CadBlock(
-        name,
-        basePoint: basePoint,
-        entities: entities,
-        isXref: isXref,
-        xrefPath: xrefPath,
-        isOverlay: isOverlay,
-        fromXref: fromXref,
-        attributeDefinitions: definitions,
-        viewOf: viewOf,
-        hiddenLayers: hiddenLayers,
-      );
 }
 
 /// A paper-space layout (sheet). Model space is [CadDrawing.modelSpace].
