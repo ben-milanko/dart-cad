@@ -2802,9 +2802,29 @@ class PolarArrayCommand extends _SelectionCommand {
   }
 }
 
-/// The style new dimensions start from.
-CadDimStyle _dimStyle(CadViewController c) =>
-    c.drawing.dimStyle('Standard') ?? const CadDimStyle('Standard');
+/// How a command's dimensions look, settled when it starts: the current
+/// style, or one sized to suit the current text height.
+class _DimLook {
+  _DimLook(CadViewController c) : this._(c, c.dimStyle);
+
+  _DimLook._(CadViewController c, CadDimStyle? current)
+    : style = current ?? c.drawing.dimStyle('Standard') ?? _standard,
+      textHeight = current == null ? c.textHeight : null;
+
+  static const _standard = CadDimStyle('Standard');
+
+  final CadDimStyle style;
+  final double? textHeight;
+
+  /// Adds [e], and its style when the drawing has none of that name.
+  void add(CadViewController c, CadDimension e) => c.addEntities(
+    [e],
+    label: c.strings.commandDimension,
+    define: CadDefinitions(
+      dimStyles: [if (c.drawing.dimStyle(e.style.name) == null) e.style],
+    ),
+  );
+}
 
 /// DIMLINEAR and DIMALIGNED: two extension line origins, then where the
 /// dimension line goes. A linear dimension is horizontal or vertical
@@ -2813,6 +2833,7 @@ class DimensionCommand extends CadCommand {
   DimensionCommand(super.c, {this.aligned = false});
 
   final bool aligned;
+  late final _look = _DimLook(c);
   Offset? _p1, _p2;
 
   @override
@@ -2831,11 +2852,13 @@ class DimensionCommand extends CadCommand {
   };
 
   @override
-  List<String> get keywords =>
-      _p1 == null && !aligned ? _others.keys.toList() : const [];
+  List<String> get keywords => _p1 == null && !aligned
+      ? [..._others.keys, if (c.hostCommands.containsKey('DIMSTYLE')) 'Style']
+      : const [];
 
   @override
   bool keyword(String k) {
+    if (k == 'S') return c.runCommand('DIMSTYLE');
     for (final e in _others.entries) {
       if (keyFor(e.key) == k) return c.runCommand(e.value);
     }
@@ -2869,8 +2892,8 @@ class DimensionCommand extends CadCommand {
     p2: _v(_p2!),
     at: _v(at),
     direction: _direction(at),
-    textHeight: c.textHeight,
-    style: _dimStyle(c),
+    textHeight: _look.textHeight,
+    style: _look.style,
   );
 
   @override
@@ -2881,7 +2904,7 @@ class DimensionCommand extends CadCommand {
       if (p != _p1) _p2 = p;
     } else {
       if (_dimension(p) case final e?) {
-        c.addEntities([e], label: s.commandDimension);
+        _look.add(c, e);
       }
       finish();
     }
@@ -2905,6 +2928,8 @@ class DimensionCommand extends CadCommand {
 abstract class _PlacedDimensionCommand extends CadCommand {
   _PlacedDimensionCommand(super.c);
 
+  late final _look = _DimLook(c);
+
   /// Whether everything but the place is known.
   bool get placing;
 
@@ -2914,7 +2939,7 @@ abstract class _PlacedDimensionCommand extends CadCommand {
   void place(Offset p) {
     final e = dimension(p);
     if (e == null) return;
-    c.addEntities([e], label: s.commandDimension);
+    _look.add(c, e);
     finish();
   }
 
@@ -2953,8 +2978,8 @@ class RadialDimensionCommand extends _PlacedDimensionCommand {
     radius: _arc!.r,
     at: _v(at),
     diameter: diameter,
-    textHeight: c.textHeight,
-    style: _dimStyle(c),
+    textHeight: _look.textHeight,
+    style: _look.style,
   );
 
   @override
@@ -3016,8 +3041,8 @@ class AngularDimensionCommand extends _PlacedDimensionCommand {
     c.newProps,
     sides: _sides,
     at: _v(at),
-    textHeight: c.textHeight,
-    style: _dimStyle(c),
+    textHeight: _look.textHeight,
+    style: _look.style,
   );
 
   @override
@@ -3116,8 +3141,8 @@ class OrdinateDimensionCommand extends _PlacedDimensionCommand {
           feature: _v(_feature!),
           end: _v(at),
           alongX: _alongX,
-          textHeight: c.textHeight,
-          style: _dimStyle(c),
+          textHeight: _look.textHeight,
+          style: _look.style,
         );
 
   @override

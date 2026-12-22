@@ -2,6 +2,7 @@ import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 
 import 'clipboard.dart';
+import 'dimension.dart';
 import 'entity_ops.dart';
 import 'hatch_link.dart';
 
@@ -48,7 +49,7 @@ class CadEditChange {
   final List<CadEntity> removed, added;
 }
 
-/// What a step did to the layer table.
+/// What a step did to the layer table, or to the dimension styles.
 class CadLayerChange {
   const CadLayerChange({
     this.redraw = true,
@@ -507,6 +508,66 @@ class CadEditSession {
   void removeLayer(String name, {String label = 'Delete layer'}) {
     final old = drawing.layer(name);
     if (old != null) _changeLayer(old, null, label);
+  }
+
+  /// Defines [styles], or puts them in place of those of the same names,
+  /// and draws the dimensions in every space and block that use them again.
+  /// What a dimension sets for itself stays.
+  void setDimStyles(
+    Iterable<CadDimStyle> styles, {
+    String label = 'Dimension style',
+  }) {
+    final next = {for (final s in styles) s.name.toUpperCase(): s};
+    if (next.isEmpty) return;
+    lastFollowed = const {};
+    final before = Map.of(drawing.dimStyles);
+    final after = {
+      for (final MapEntry(:key, :value) in before.entries)
+        key: next[value.name.toUpperCase()] ?? value,
+      for (final s in next.values)
+        if (drawing.dimStyle(s.name) == null) s.name: s,
+    };
+    final forward = Map<CadEntity, CadEntity>.identity();
+    final backward = Map<CadEntity, CadEntity>.identity();
+    final swaps = <(List<CadEntity>, int, CadEntity, CadEntity)>[];
+    for (final list in _lists) {
+      for (final (i, e) in list.indexed) {
+        if (e is! CadDimension) continue;
+        final style = next[e.style.name.toUpperCase()];
+        if (style == null) continue;
+        final old = drawing.dimStyle(style.name);
+        final own = old == null ? e.style.values : e.style.differencesFrom(old);
+        final n = forward[e] ??= restyleDimension(e, style.withValues(own));
+        backward[n] = e;
+        swaps.add((list, i, e, n));
+      }
+    }
+    void table(Map<String, CadDimStyle> styles) {
+      drawing.dimStyles
+        ..clear()
+        ..addAll(styles);
+      drawing.invalidateIndexes();
+    }
+
+    _push(
+      _Step.layers(
+        label,
+        () {
+          for (final (list, i, _, n) in swaps) {
+            list[i] = n;
+          }
+          table(after);
+        },
+        () {
+          for (final (list, i, e, _) in swaps) {
+            list[i] = e;
+          }
+          table(before);
+        },
+        CadLayerChange(replaced: forward),
+        CadLayerChange(replaced: backward),
+      ),
+    );
   }
 
   void _changeLayer(CadLayer old, CadLayer? next, String label) {

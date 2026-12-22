@@ -1001,4 +1001,82 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => '先に閉じた輪郭を選択してください。';
+
+  @override
+  String get dimStyles => 'Dimension styles';
+
+  @override
+  String get dimStyle => 'Dimension style';
+
+  @override
+  String get dimStyleAuto => 'Automatic';
+
+  @override
+  String get dimStyleNew => 'New style';
+
+  @override
+  String get dimStyleTaken => 'There is already a style with that name.';
+
+  @override
+  String get dimStyleEdit => 'Edit dimension styles';
+
+  @override
+  String get dimTextHeight => 'Text height';
+
+  @override
+  String get dimArrowSize => 'Arrow size';
+
+  @override
+  String get dimDecimals => 'Decimals';
+
+  @override
+  String get dimTrailingZeros => 'Show trailing zeros';
+
+  @override
+  String get dimScale => 'Overall scale';
+
+  @override
+  String get dimFactor => 'Measurement factor';
+
+  @override
+  String get dimPrefix => 'Prefix';
+
+  @override
+  String get dimSuffix => 'Suffix';
+
+  @override
+  String get dimArrowheads => 'Arrowheads';
+
+  @override
+  String get dimArrow => 'Arrow';
+
+  @override
+  String get dimTick => 'Tick';
+
+  @override
+  String get dimTextPlace => 'Text position';
+
+  @override
+  String get dimTextAbove => 'Above the line';
+
+  @override
+  String get dimTextInLine => 'In the line';
+
+  @override
+  String get dimTextBelow => 'Below the line';
+
+  @override
+  String get dimTextTurn => 'Text direction';
+
+  @override
+  String get dimTextAlong => 'Along the line';
+
+  @override
+  String get dimTextLevel => 'Level';
+
+  @override
+  String get dimLineGap => 'Gap from object';
+
+  @override
+  String get dimLinePast => 'Extension past line';
 }

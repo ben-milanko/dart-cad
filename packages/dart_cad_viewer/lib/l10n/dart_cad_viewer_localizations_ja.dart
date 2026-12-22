@@ -1508,4 +1508,7 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'ポリラインには残りの頂点が必要です';
+
+  @override
+  String get keywordStyle => 'Style';
 }

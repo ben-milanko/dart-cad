@@ -1560,4 +1560,7 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'पॉलीलाइन को बचे हुए शीर्ष चाहिए';
+
+  @override
+  String get keywordStyle => 'Style';
 }

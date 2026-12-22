@@ -290,6 +290,116 @@ void main() {
     expect(shown(d.modelSpace.single), '100');
   });
 
+  group('styles', () {
+    const site = CadDimStyle('Site', {
+      CadDimVar.textHeight: 2.5,
+      CadDimVar.arrowSize: 2.5,
+      CadDimVar.decimals: 1,
+    });
+    CadDimension on(
+      CadDimStyle style, {
+      CadVec3 to = const CadVec3(10.26, 0),
+    }) => newLinearDimension(
+      p0,
+      p1: CadVec3.zero,
+      p2: to,
+      at: const CadVec3(0, 5),
+      direction: 0,
+      style: style,
+    )!;
+    double height(CadEntity e) =>
+        (e as CadDimension).picture.whereType<CadMText>().single.height;
+
+    test('a new dimension has the sizes of its style, or fits the text', () {
+      final d = on(site);
+      expect(d.style, same(site));
+      expect(shown(d), '10.3');
+      expect(height(d), 2.5);
+      final sized = sizedDimStyle(site, 7);
+      expect(sized.name, 'Site');
+      expect((sized.textHeight, sized.arrowSize), (7, 7));
+      expect(sized.differencesFrom(sized), isEmpty);
+      expect(sized.differencesFrom(site)[CadDimVar.textHeight], 7);
+    });
+
+    test('an edited style redraws what uses it, and undoes in one step', () {
+      final own = site.withValues({CadDimVar.post: '<> mm'});
+      final other = on(const CadDimStyle('Other', {CadDimVar.decimals: 0}));
+      final d = CadDrawing(
+        dimStyles: {'Site': site},
+        blocks: {
+          'B': CadBlock('B', entities: [on(site)]),
+        },
+        modelSpace: [on(site), on(own), other],
+      );
+      final before = [...d.modelSpace];
+      final s = CadEditSession(d);
+      s.setDimStyles([
+        site.withValues({CadDimVar.decimals: 2, CadDimVar.textHeight: 4.0}),
+      ]);
+      expect(d.dimStyles.keys, ['Site']);
+      expect(d.dimStyle('site')!.textHeight, 4);
+      expect(shown(d.modelSpace[0]), '10.26');
+      expect(height(d.modelSpace[0]), 4);
+      // Its own setting stays.
+      expect(shown(d.modelSpace[1]), '10.26 mm');
+      expect(d.modelSpace[2], same(other));
+      expect(shown(d.blocks['B']!.entities.single), '10.26');
+
+      expect(s.undo(), isNotNull);
+      expect(d.dimStyle('Site'), same(site));
+      for (final (i, e) in before.indexed) {
+        expect(d.modelSpace[i], same(e));
+      }
+      expect(shown(d.blocks['B']!.entities.single), '10.3');
+      expect(s.redo(), isNotNull);
+      expect(shown(d.modelSpace[0]), '10.26');
+      expect(shown(d.blocks['B']!.entities.single), '10.26');
+    });
+
+    test('a new style is added, and one never defined is taken up', () {
+      final d = CadDrawing(modelSpace: [on(site)]);
+      final s = CadEditSession(d)..setDimStyles(const []);
+      expect(s.canUndo, isFalse);
+      s.setDimStyles([const CadDimStyle('New')]);
+      expect(d.dimStyles.keys, ['New']);
+      s.setDimStyles([
+        const CadDimStyle('SITE', {CadDimVar.decimals: 3}),
+      ]);
+      // All it had counts as its own.
+      expect(shown(d.modelSpace.single), '10.3');
+      s
+        ..undo()
+        ..undo();
+      expect(d.dimStyles, isEmpty);
+    });
+
+    test('put in another style, a dimension takes its sizes', () {
+      const big = CadDimStyle('Big', {
+        CadDimVar.textHeight: 5.0,
+        CadDimVar.decimals: 0,
+      });
+      final d = restyleDimension(on(site), big);
+      expect((shown(d), height(d)), ('10', 5.0));
+      // Of the same height, or a height for its layout: what it has.
+      final seen = on(site).copyWith(
+        picture: [
+          for (final e in on(site).picture)
+            e is CadMText
+                ? CadMText(p0, text: e.text, position: e.position, height: 9)
+                : e,
+        ],
+      );
+      expect(height(restyleDimension(seen, site)), 9);
+      expect(height(restyleDimension(seen, big)), 5);
+      // What can't be drawn again keeps its picture.
+      final broken = seen.copyWith(points: const []);
+      final kept = restyleDimension(broken, big);
+      expect(kept.style, same(big));
+      expect(kept.picture, broken.picture);
+    });
+  });
+
   test('layers of its picture are in use, and renamed', () {
     final d = CadDrawing(
       layers: {'Defpoints': const CadLayer('Defpoints')},

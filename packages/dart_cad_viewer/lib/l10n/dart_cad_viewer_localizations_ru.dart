@@ -1559,4 +1559,7 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'Полилинии нужны оставшиеся вершины';
+
+  @override
+  String get keywordStyle => 'Style';
 }
