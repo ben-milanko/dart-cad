@@ -1852,4 +1852,34 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get promptRectSide =>
       'Auf die Seite der Ecke klicken, auf der das Rechteck liegen soll';
+
+  @override
+  String get keywordTwoTangents => '2 Tangenten, Radius';
+
+  @override
+  String get keywordThreeTangents => '3 Tangenten';
+
+  @override
+  String get promptTangentFirst =>
+      'Erstes Objekt wählen, das der Kreis berührt';
+
+  @override
+  String get promptTangentSecond =>
+      'Zweites Objekt wählen, das der Kreis berührt';
+
+  @override
+  String get promptTangentThird =>
+      'Drittes Objekt wählen, das der Kreis berührt';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Radius des Kreises angeben <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'Ein Kreis kann Linien, Bögen, Kreise und 2D-Polylinien berühren.';
+
+  @override
+  String get noteNoTangentCircle => 'Kein solcher Kreis berührt diese Objekte.';
 }

@@ -2504,6 +2504,9 @@ class CadViewController extends ChangeNotifier {
   /// a sharp corner).
   (double, double) chamferDistances = (0, 0);
 
+  /// Radius of the last CIRCLE, null before the first.
+  double? circleRadius;
+
   /// How RECTANG makes its corners: rounded, cut off, or sharp when all
   /// are 0. Setting one turns the other off.
   ({double fillet, (double, double) chamfer}) rectangleCorners = (

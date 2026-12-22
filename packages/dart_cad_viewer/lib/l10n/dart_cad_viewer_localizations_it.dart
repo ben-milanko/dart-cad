@@ -1864,4 +1864,35 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get promptRectSide =>
       'Fare clic sul lato dell\'angolo in cui va il rettangolo';
+
+  @override
+  String get keywordTwoTangents => '2 tangenti, raggio';
+
+  @override
+  String get keywordThreeTangents => '3 tangenti';
+
+  @override
+  String get promptTangentFirst =>
+      'Selezionare il primo oggetto toccato dal cerchio';
+
+  @override
+  String get promptTangentSecond =>
+      'Selezionare il secondo oggetto toccato dal cerchio';
+
+  @override
+  String get promptTangentThird =>
+      'Selezionare il terzo oggetto toccato dal cerchio';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Specificare raggio del cerchio <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'Un cerchio può toccare linee, archi, cerchi e polilinee 2D.';
+
+  @override
+  String get noteNoTangentCircle =>
+      'Nessun cerchio di questo tipo tocca questi oggetti.';
 }

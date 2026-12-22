@@ -1822,6 +1822,33 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get promptRectSide =>
       'Click on the side of the corner where the rectangle goes';
+
+  @override
+  String get keywordTwoTangents => '2 tangents, radius';
+
+  @override
+  String get keywordThreeTangents => '3 tangents';
+
+  @override
+  String get promptTangentFirst => 'Select first object the circle touches';
+
+  @override
+  String get promptTangentSecond => 'Select second object the circle touches';
+
+  @override
+  String get promptTangentThird => 'Select third object the circle touches';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Specify radius of circle <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'A circle can touch lines, arcs, circles and 2D polylines.';
+
+  @override
+  String get noteNoTangentCircle => 'No such circle touches these objects.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3638,6 +3665,33 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get promptRectSide =>
       'Click on the side of the corner where the rectangle goes';
+
+  @override
+  String get keywordTwoTangents => '2 tangents, radius';
+
+  @override
+  String get keywordThreeTangents => '3 tangents';
+
+  @override
+  String get promptTangentFirst => 'Select first object the circle touches';
+
+  @override
+  String get promptTangentSecond => 'Select second object the circle touches';
+
+  @override
+  String get promptTangentThird => 'Select third object the circle touches';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Specify radius of circle <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'A circle can touch lines, arcs, circles and 2D polylines.';
+
+  @override
+  String get noteNoTangentCircle => 'No such circle touches these objects.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5454,4 +5508,31 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get promptRectSide =>
       'Click on the side of the corner where the rectangle goes';
+
+  @override
+  String get keywordTwoTangents => '2 tangents, radius';
+
+  @override
+  String get keywordThreeTangents => '3 tangents';
+
+  @override
+  String get promptTangentFirst => 'Select first object the circle touches';
+
+  @override
+  String get promptTangentSecond => 'Select second object the circle touches';
+
+  @override
+  String get promptTangentThird => 'Select third object the circle touches';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Specify radius of circle <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'A circle can touch lines, arcs, circles and 2D polylines.';
+
+  @override
+  String get noteNoTangentCircle => 'No such circle touches these objects.';
 }
