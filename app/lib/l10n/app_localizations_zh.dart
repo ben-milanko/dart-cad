@@ -1199,6 +1199,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidRestoreEdges => '恢复边';
+
+  @override
+  String get view3d => '三维视图';
+
+  @override
+  String get backToPlan => '返回平面图';
+
+  @override
+  String get viewFrom => '视图方向';
+
+  @override
+  String get viewSouthwest => '西南等轴测';
+
+  @override
+  String get viewSoutheast => '东南等轴测';
+
+  @override
+  String get viewNortheast => '东北等轴测';
+
+  @override
+  String get viewNorthwest => '西北等轴测';
+
+  @override
+  String get viewBottom => '仰视';
+
+  @override
+  String get viewBack => '后视';
+
+  @override
+  String get viewLeft => '左视';
+
+  @override
+  String get styleWireframe => '线框';
+
+  @override
+  String get styleHidden => '消隐';
+
+  @override
+  String get styleShaded => '着色';
+
+  @override
+  String get styleShadedWithEdges => '带边缘着色';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2392,4 +2434,46 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidRestoreEdges => '還原邊';
+
+  @override
+  String get view3d => '3D 視圖';
+
+  @override
+  String get backToPlan => '返回平面圖';
+
+  @override
+  String get viewFrom => '視圖方向';
+
+  @override
+  String get viewSouthwest => '西南等角';
+
+  @override
+  String get viewSoutheast => '東南等角';
+
+  @override
+  String get viewNortheast => '東北等角';
+
+  @override
+  String get viewNorthwest => '西北等角';
+
+  @override
+  String get viewBottom => '仰視';
+
+  @override
+  String get viewBack => '後視';
+
+  @override
+  String get viewLeft => '左視';
+
+  @override
+  String get styleWireframe => '線架構';
+
+  @override
+  String get styleHidden => '隱藏線';
+
+  @override
+  String get styleShaded => '描影';
+
+  @override
+  String get styleShadedWithEdges => '描影含邊緣';
 }
