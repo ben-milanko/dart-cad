@@ -1026,6 +1026,136 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get promptRemoveObjects =>
       'Select objects to remove from the selection';
+
+  @override
+  String get commandLengthen => 'Lengthen';
+
+  @override
+  String get commandDivide => 'Divide';
+
+  @override
+  String get commandMeasure => 'Measure';
+
+  @override
+  String get commandAlign => 'Align';
+
+  @override
+  String get helpLengthen => 'Change the length of lines, arcs and polylines';
+
+  @override
+  String get helpDivide => 'Put points between equal parts of an object';
+
+  @override
+  String get helpMeasure => 'Put points at equal distances along an object';
+
+  @override
+  String get helpAlign => 'Move and turn objects to line up with points';
+
+  @override
+  String get keywordDelta => 'Delta';
+
+  @override
+  String get keywordDynamic => 'Dynamic';
+
+  @override
+  String get keywordPercent => 'Percent';
+
+  @override
+  String get keywordTotal => 'Total';
+
+  @override
+  String get promptLengthenFirst =>
+      'Choose how to change the length, or select an object to see it';
+
+  @override
+  String get promptLengthenSelect =>
+      'Select object to change (Enter to finish)';
+
+  @override
+  String get promptLengthenEnd => 'Specify new endpoint';
+
+  @override
+  String get promptLengthenDelta => 'Enter change in length';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Enter change in angle';
+
+  @override
+  String get promptLengthenPercent => 'Enter percentage of present length';
+
+  @override
+  String get promptLengthenTotal => 'Enter total length';
+
+  @override
+  String get promptLengthenTotalAngle => 'Enter total angle';
+
+  @override
+  String noteLength(String length) {
+    return 'Length $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Length $length, included angle $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'The object can\'t be made that length';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Only lines, arcs and open polylines can be lengthened';
+
+  @override
+  String get noteLengthenArcsOnly => 'Only arcs can be lengthened by angle';
+
+  @override
+  String get promptDivideSelect => 'Select object to divide';
+
+  @override
+  String get promptDivideCount => 'Enter number of segments';
+
+  @override
+  String get promptMeasureSelect => 'Select object to measure';
+
+  @override
+  String get promptMeasureStep => 'Enter length of segment';
+
+  @override
+  String get noteDivideUnsupported =>
+      'Points can\'t be placed along that object';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Points added: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Specify first source point';
+
+  @override
+  String get promptAlignTo1 => 'Specify first destination point';
+
+  @override
+  String get promptAlignFrom2 =>
+      'Specify second source point (Enter to only move)';
+
+  @override
+  String get promptAlignTo2 => 'Specify second destination point';
+
+  @override
+  String get promptAlignFrom3 =>
+      'Specify third source point (Enter to continue)';
+
+  @override
+  String get promptAlignTo3 => 'Specify third destination point';
+
+  @override
+  String get promptAlignScale => 'Scale objects to the alignment points? <No>';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2046,6 +2176,136 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get promptRemoveObjects =>
       'Select objects to remove from the selection';
+
+  @override
+  String get commandLengthen => 'Lengthen';
+
+  @override
+  String get commandDivide => 'Divide';
+
+  @override
+  String get commandMeasure => 'Measure';
+
+  @override
+  String get commandAlign => 'Align';
+
+  @override
+  String get helpLengthen => 'Change the length of lines, arcs and polylines';
+
+  @override
+  String get helpDivide => 'Put points between equal parts of an object';
+
+  @override
+  String get helpMeasure => 'Put points at equal distances along an object';
+
+  @override
+  String get helpAlign => 'Move and turn objects to line up with points';
+
+  @override
+  String get keywordDelta => 'Delta';
+
+  @override
+  String get keywordDynamic => 'Dynamic';
+
+  @override
+  String get keywordPercent => 'Percent';
+
+  @override
+  String get keywordTotal => 'Total';
+
+  @override
+  String get promptLengthenFirst =>
+      'Choose how to change the length, or select an object to see it';
+
+  @override
+  String get promptLengthenSelect =>
+      'Select object to change (Enter to finish)';
+
+  @override
+  String get promptLengthenEnd => 'Specify new endpoint';
+
+  @override
+  String get promptLengthenDelta => 'Enter change in length';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Enter change in angle';
+
+  @override
+  String get promptLengthenPercent => 'Enter percentage of present length';
+
+  @override
+  String get promptLengthenTotal => 'Enter total length';
+
+  @override
+  String get promptLengthenTotalAngle => 'Enter total angle';
+
+  @override
+  String noteLength(String length) {
+    return 'Length $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Length $length, included angle $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'The object can\'t be made that length';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Only lines, arcs and open polylines can be lengthened';
+
+  @override
+  String get noteLengthenArcsOnly => 'Only arcs can be lengthened by angle';
+
+  @override
+  String get promptDivideSelect => 'Select object to divide';
+
+  @override
+  String get promptDivideCount => 'Enter number of segments';
+
+  @override
+  String get promptMeasureSelect => 'Select object to measure';
+
+  @override
+  String get promptMeasureStep => 'Enter length of segment';
+
+  @override
+  String get noteDivideUnsupported =>
+      'Points can\'t be placed along that object';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Points added: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Specify first source point';
+
+  @override
+  String get promptAlignTo1 => 'Specify first destination point';
+
+  @override
+  String get promptAlignFrom2 =>
+      'Specify second source point (Enter to only move)';
+
+  @override
+  String get promptAlignTo2 => 'Specify second destination point';
+
+  @override
+  String get promptAlignFrom3 =>
+      'Specify third source point (Enter to continue)';
+
+  @override
+  String get promptAlignTo3 => 'Specify third destination point';
+
+  @override
+  String get promptAlignScale => 'Scale objects to the alignment points? <No>';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3066,4 +3326,134 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get promptRemoveObjects =>
       'Select objects to remove from the selection';
+
+  @override
+  String get commandLengthen => 'Lengthen';
+
+  @override
+  String get commandDivide => 'Divide';
+
+  @override
+  String get commandMeasure => 'Measure';
+
+  @override
+  String get commandAlign => 'Align';
+
+  @override
+  String get helpLengthen => 'Change the length of lines, arcs and polylines';
+
+  @override
+  String get helpDivide => 'Put points between equal parts of an object';
+
+  @override
+  String get helpMeasure => 'Put points at equal distances along an object';
+
+  @override
+  String get helpAlign => 'Move and turn objects to line up with points';
+
+  @override
+  String get keywordDelta => 'Delta';
+
+  @override
+  String get keywordDynamic => 'Dynamic';
+
+  @override
+  String get keywordPercent => 'Percent';
+
+  @override
+  String get keywordTotal => 'Total';
+
+  @override
+  String get promptLengthenFirst =>
+      'Choose how to change the length, or select an object to see it';
+
+  @override
+  String get promptLengthenSelect =>
+      'Select object to change (Enter to finish)';
+
+  @override
+  String get promptLengthenEnd => 'Specify new endpoint';
+
+  @override
+  String get promptLengthenDelta => 'Enter change in length';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Enter change in angle';
+
+  @override
+  String get promptLengthenPercent => 'Enter percentage of present length';
+
+  @override
+  String get promptLengthenTotal => 'Enter total length';
+
+  @override
+  String get promptLengthenTotalAngle => 'Enter total angle';
+
+  @override
+  String noteLength(String length) {
+    return 'Length $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Length $length, included angle $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'The object can\'t be made that length';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Only lines, arcs and open polylines can be lengthened';
+
+  @override
+  String get noteLengthenArcsOnly => 'Only arcs can be lengthened by angle';
+
+  @override
+  String get promptDivideSelect => 'Select object to divide';
+
+  @override
+  String get promptDivideCount => 'Enter number of segments';
+
+  @override
+  String get promptMeasureSelect => 'Select object to measure';
+
+  @override
+  String get promptMeasureStep => 'Enter length of segment';
+
+  @override
+  String get noteDivideUnsupported =>
+      'Points can\'t be placed along that object';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Points added: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Specify first source point';
+
+  @override
+  String get promptAlignTo1 => 'Specify first destination point';
+
+  @override
+  String get promptAlignFrom2 =>
+      'Specify second source point (Enter to only move)';
+
+  @override
+  String get promptAlignTo2 => 'Specify second destination point';
+
+  @override
+  String get promptAlignFrom3 =>
+      'Specify third source point (Enter to continue)';
+
+  @override
+  String get promptAlignTo3 => 'Specify third destination point';
+
+  @override
+  String get promptAlignScale => 'Scale objects to the alignment points? <No>';
 }

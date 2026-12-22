@@ -1036,4 +1036,139 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => 'Objekte aus der Auswahl entfernen';
+
+  @override
+  String get commandLengthen => 'Längenänderung';
+
+  @override
+  String get commandDivide => 'Teilen';
+
+  @override
+  String get commandMeasure => 'Messen';
+
+  @override
+  String get commandAlign => 'Ausrichten';
+
+  @override
+  String get helpLengthen => 'Länge von Linien, Bögen und Polylinien ändern';
+
+  @override
+  String get helpDivide =>
+      'Punkte zwischen gleich lange Teile eines Objekts setzen';
+
+  @override
+  String get helpMeasure =>
+      'Punkte in gleichen Abständen entlang eines Objekts setzen';
+
+  @override
+  String get helpAlign =>
+      'Objekte verschieben und drehen, bis sie an Punkten liegen';
+
+  @override
+  String get keywordDelta => 'Delta';
+
+  @override
+  String get keywordDynamic => 'Dynamisch';
+
+  @override
+  String get keywordPercent => 'Prozent';
+
+  @override
+  String get keywordTotal => 'Gesamt';
+
+  @override
+  String get promptLengthenFirst =>
+      'Art der Längenänderung wählen oder Objekt für dessen Länge wählen';
+
+  @override
+  String get promptLengthenSelect =>
+      'Zu änderndes Objekt wählen (Enter zum Beenden)';
+
+  @override
+  String get promptLengthenEnd => 'Neuen Endpunkt angeben';
+
+  @override
+  String get promptLengthenDelta => 'Längenänderung eingeben';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Winkeländerung eingeben';
+
+  @override
+  String get promptLengthenPercent => 'Prozentsatz der jetzigen Länge eingeben';
+
+  @override
+  String get promptLengthenTotal => 'Gesamtlänge eingeben';
+
+  @override
+  String get promptLengthenTotalAngle => 'Gesamtwinkel eingeben';
+
+  @override
+  String noteLength(String length) {
+    return 'Länge $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Länge $length, eingeschlossener Winkel $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'Das Objekt kann diese Länge nicht annehmen';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Nur Linien, Bögen und offene Polylinien können verlängert werden';
+
+  @override
+  String get noteLengthenArcsOnly =>
+      'Nur Bögen können über den Winkel verlängert werden';
+
+  @override
+  String get promptDivideSelect => 'Zu teilendes Objekt wählen';
+
+  @override
+  String get promptDivideCount => 'Anzahl der Segmente eingeben';
+
+  @override
+  String get promptMeasureSelect => 'Zu messendes Objekt wählen';
+
+  @override
+  String get promptMeasureStep => 'Segmentlänge eingeben';
+
+  @override
+  String get noteDivideUnsupported =>
+      'Entlang dieses Objekts können keine Punkte gesetzt werden';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Hinzugefügte Punkte: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Ersten Ursprungspunkt angeben';
+
+  @override
+  String get promptAlignTo1 => 'Ersten Zielpunkt angeben';
+
+  @override
+  String get promptAlignFrom2 =>
+      'Zweiten Ursprungspunkt angeben (Enter, um nur zu verschieben)';
+
+  @override
+  String get promptAlignTo2 => 'Zweiten Zielpunkt angeben';
+
+  @override
+  String get promptAlignFrom3 =>
+      'Dritten Ursprungspunkt angeben (Enter zum Fortfahren)';
+
+  @override
+  String get promptAlignTo3 => 'Dritten Zielpunkt angeben';
+
+  @override
+  String get promptAlignScale =>
+      'Objekte anhand der Ausrichtepunkte skalieren? <Nein>';
 }
