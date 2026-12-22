@@ -638,6 +638,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editDefinition => '属性定義を編集';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'ブロック $name を編集中。変更は配置されているすべての場所に反映されます。';
+  }
+
+  @override
+  String get closeBlock => 'ブロックを閉じる';
+
+  @override
   String get attributesNeedBlock => '先に属性のあるブロックを選択してください。';
 
   @override
@@ -1095,4 +1103,64 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dimLinePast => '寸法線からの延長';
+
+  @override
+  String get sheetAddJog => '段曲げを追加';
+
+  @override
+  String sheetJog(int number) {
+    return '段曲げ $number';
+  }
+
+  @override
+  String get sheetJogKeeps => '部品の寸法を保つ';
+
+  @override
+  String get sheetJogAdds => '部品に追加する';
+
+  @override
+  String get sheetForms => 'エンボスとルーバー';
+
+  @override
+  String get sheetRoundStamp => '円形エンボス';
+
+  @override
+  String get sheetRectangularStamp => '長方形エンボス';
+
+  @override
+  String get sheetAddLouvre => 'ルーバー';
+
+  @override
+  String sheetStamp(int number) {
+    return 'エンボス $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'ルーバー $number';
+  }
+
+  @override
+  String get sheetDepth => '深さ';
+
+  @override
+  String get sheetCornerRadius => '角の半径';
+
+  @override
+  String get sheetOpenBottom => '底を開ける';
+
+  @override
+  String get sheetMakeStamp => 'エンボスに変換';
+
+  @override
+  String get sheetDeleteForm => '削除';
+
+  @override
+  String get sheetProblemFormNoRoom => 'エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。';
+
+  @override
+  String get paperPortrait => '縦';
+
+  @override
+  String get paperLandscape => '横';
 }

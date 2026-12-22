@@ -206,6 +206,178 @@ void main() {
     });
   });
 
+  group('jogs, stamps and louvres', () {
+    test('a jog keeps the size and lifts what is there', () {
+      final m = _model();
+      m.addHole(round: true);
+      m.updateHole(x: 150);
+      m.addJog(const [], 1);
+      expect(m.error, isNull);
+      expect(m.selected, [0]);
+      expect(m.holes, hasLength(1));
+      expect(m.part.holes, isEmpty);
+      final (lo, hi) = m.mesh().bounds;
+      expect(hi.x - lo.x, closeTo(160, 1e-6));
+      expect(hi.z, closeTo(12, 1e-6));
+      m.updateSelected((f) => f.copyWith(jog: 3));
+      expect(m.error, contains('6.00'));
+      m.undo();
+      expect(m.part.holes, hasLength(1));
+    });
+
+    test('forms are added, changed, refused and removed', () {
+      final m = _model();
+      m.addStamp(round: true);
+      m.addStamp(round: false);
+      expect(m.selectedForm, 1);
+      m.addLouvre();
+      expect(m.error, isNull);
+      expect(m.forms, hasLength(3));
+      expect(m.flat.problems, [FlatPatternProblem.formNoRoom]);
+      m.selectedForm = 1;
+      m.updateForm((f) => (f as SheetStamp).copyWith(depth: 90));
+      expect(m.error, contains('no room'));
+      expect((m.forms[1] as SheetStamp).depth, 5);
+      m.deleteForm();
+      m.deleteForm();
+      m.updateForm((f) => throw StateError('nothing is selected'));
+      expect(m.forms, hasLength(2));
+
+      m.addHole(round: false);
+      expect(m.selectedForm, isNull);
+      m.stampHole(); // too small for its walls
+      expect(m.error, contains('no room'));
+      m.updateHole(x: 30, width: 24, height: 20);
+      m.stampHole();
+      expect(m.selectedForm, 2);
+      expect(m.error, isNull);
+      expect(m.holes, isEmpty);
+      m.stampHole();
+      expect(SheetMetalModel.decode(m.encode()).forms, hasLength(3));
+      m.undo();
+      expect(m.selectedForm, isNull);
+
+      // They go in a flange too, and fit a thick sheet.
+      m.change((p) => p.copyWith(forms: const [], thickness: 6, radius: 6));
+      m.addFlange(const [], 0);
+      m.updateSelected((f) => f.copyWith(length: 90));
+      m.addLouvre();
+      expect(m.error, isNull);
+      expect(m.part.flangeAt([0]).forms, hasLength(1));
+    });
+
+    testWidgets('on the page', (t) async {
+      setWindow(t, const Size(1280, 1800));
+      final m = _model();
+      await t.pumpWidget(
+        MaterialApp(
+          home: SheetMetalPage(
+            model: m,
+            name: 'vent',
+            onOpen: (_) {},
+            onPlace: (_) {},
+          ),
+        ),
+      );
+      await settle(t);
+      Future<void> tap(String text) async {
+        await t.tap(find.text(text).last);
+        await settle(t);
+      }
+
+      Future<void> enter(String label, String value) async {
+        final row = find.ancestor(
+          of: find.text(label).last,
+          matching: find.byType(Row),
+        );
+        await t.enterText(
+          find.descendant(of: row, matching: find.byType(TextField)).first,
+          value,
+        );
+        await t.testTextInput.receiveAction(TextInputAction.done);
+        await settle(t);
+        expect(m.error, isNull, reason: label);
+      }
+
+      await tap('Louvre');
+      for (final (label, value) in [
+        ('X', '50'),
+        ('Y', '40'),
+        ('Rotation', '90'),
+        ('Length', '44'),
+        ('Width', '18'),
+        ('Depth', '6'),
+        ('Angle', '70'),
+        ('Bend radius', '1'),
+        ('Corner radius', '9'),
+      ]) {
+        await enter(label, value);
+      }
+      await tap('Up');
+      await tap('Down');
+      final louvre = m.forms.single as SheetLouvre;
+      expect(
+        (louvre.x, louvre.y, louvre.length, louvre.width, louvre.depth),
+        (50, 40, 44, 18, 6),
+      );
+      expect((louvre.radius, louvre.cornerRadius, louvre.down), (1, 9, true));
+      expect(louvre.rotation, closeTo(1.5708, 1e-4));
+
+      await tap('Rectangular stamp');
+      for (final (label, value) in [
+        ('X', '110'),
+        ('Y', '50'),
+        ('Width', '40'),
+        ('Height', '30'),
+        ('Depth', '7'),
+        ('Angle', '80'),
+        ('Bend radius', '1.5'),
+        ('Corner radius', '10'),
+      ]) {
+        await enter(label, value);
+      }
+      await tap('Up');
+      await tap('Down');
+      await t.tap(find.byType(Switch));
+      await settle(t);
+      final stamp = m.forms.last as SheetStamp;
+      final size = HoleSize.of(stamp.outline);
+      expect((size.x, size.y, size.width, size.height), (110, 50, 40, 30));
+      expect((stamp.depth, stamp.open, stamp.down), (7, true, true));
+      expect(m.flat.problems, isEmpty);
+
+      await tap('Round stamp');
+      await enter('Diameter', '25');
+      expect(find.text('Corner radius'), findsNothing);
+      expect(find.textContaining('too close to an edge'), findsOneWidget);
+      await t.tap(find.byTooltip('Delete'));
+      await settle(t);
+      await tap('Louvre 1');
+      expect(m.selectedForm, 0);
+
+      await tap('Round hole');
+      await enter('Y', '80');
+      await enter('Diameter', '14');
+      await tap('Make it a stamp');
+      expect(m.forms, hasLength(3));
+
+      final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
+      view.selected = view.edges[1];
+      await settle(t);
+      await tap('Add jog');
+      expect(find.text('Jog 1'), findsOneWidget);
+      await enter('Height', '9');
+      await tap('Keeps size');
+      await tap('Adds size');
+      final jog = m.part.flanges.single;
+      expect((jog.jog, jog.position), (9, FlangePosition.bendOutside));
+      await tap('Adds size');
+      await tap('Keeps size');
+      expect(m.part.flanges.single.position, FlangePosition.materialInside);
+      expect(find.text('Start miter'), findsNothing);
+    });
+  });
+
   testWidgets('from outline to flat pattern in the drawing', (t) async {
     final c = await newDrawing(t, size: const Size(1400, 2400));
     c.runCommand('SM');
@@ -444,7 +616,7 @@ void main() {
   });
 
   testWidgets('warns about what the flat pattern gets wrong', (t) async {
-    setWindow(t, const Size(1280, 1400));
+    setWindow(t, const Size(1280, 1800));
     // An L whose two inner edges both get a flange, a hole beside one of
     // the bends and another over the rim.
     final m = SheetMetalModel.fromEntities([
@@ -641,7 +813,16 @@ void main() {
       final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
       view.selected = view.edges[1];
       await settle(t);
-      await t.tap(find.text(l.sheetAddFlange));
+      await t.tap(find.text(l.sheetAddJog));
+      await settle(t);
+      await t.dragUntilVisible(
+        find.text(l.sheetAddLouvre),
+        find.byType(ListView),
+        const Offset(0, -100),
+      );
+      await t.ensureVisible(find.text(l.sheetAddLouvre));
+      await t.pump();
+      await t.tap(find.text(l.sheetAddLouvre));
       await settle(t);
       await t.dragUntilVisible(
         find.text(l.sheetBendTable),

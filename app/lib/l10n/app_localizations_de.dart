@@ -648,6 +648,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editDefinition => 'Attributdefinition bearbeiten';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Block $name wird bearbeitet. Änderungen erscheinen überall, wo er eingefügt ist.';
+  }
+
+  @override
+  String get closeBlock => 'Block schließen';
+
+  @override
   String get attributesNeedBlock =>
       'Wählen Sie zuerst einen Block mit Attributen aus.';
 
@@ -1111,4 +1119,65 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dimLinePast => 'Überstand der Hilfslinien';
+
+  @override
+  String get sheetAddJog => 'Absatz hinzufügen';
+
+  @override
+  String sheetJog(int number) {
+    return 'Absatz $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'Teil behält seine Größe';
+
+  @override
+  String get sheetJogAdds => 'Vergrößert das Teil';
+
+  @override
+  String get sheetForms => 'Prägungen und Lüftungsschlitze';
+
+  @override
+  String get sheetRoundStamp => 'Runde Prägung';
+
+  @override
+  String get sheetRectangularStamp => 'Rechteckige Prägung';
+
+  @override
+  String get sheetAddLouvre => 'Lüftungsschlitz';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Prägung $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Lüftungsschlitz $number';
+  }
+
+  @override
+  String get sheetDepth => 'Tiefe';
+
+  @override
+  String get sheetCornerRadius => 'Eckenradius';
+
+  @override
+  String get sheetOpenBottom => 'Boden offen';
+
+  @override
+  String get sheetMakeStamp => 'In Prägung umwandeln';
+
+  @override
+  String get sheetDeleteForm => 'Löschen';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.';
+
+  @override
+  String get paperPortrait => 'Hochformat';
+
+  @override
+  String get paperLandscape => 'Querformat';
 }

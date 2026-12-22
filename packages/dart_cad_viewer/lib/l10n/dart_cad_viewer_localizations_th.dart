@@ -173,6 +173,11 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'บล็อก: $name';
+  }
+
+  @override
   String get formatUnknown => 'ไม่ทราบ';
 
   @override
@@ -307,6 +312,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get commandInsert => 'แทรกบล็อก';
 
   @override
+  String get commandEditBlock => 'แก้ไขบล็อก';
+
+  @override
+  String get commandUpdateAttributes => 'อัปเดตแอตทริบิวต์';
+
+  @override
   String get commandPoint => 'จุด';
 
   @override
@@ -407,6 +418,15 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'แทรกบล็อก';
+
+  @override
+  String get helpBedit => 'เปลี่ยนบล็อกในทุกที่ที่วางไว้';
+
+  @override
+  String get helpBclose => 'ออกจากบล็อกที่กำลังแก้ไข';
+
+  @override
+  String get helpAttsync => 'ให้บล็อกที่วางไว้มีแอตทริบิวต์ปัจจุบันของบล็อก';
 
   @override
   String get helpDimlinear => 'มิติแนวนอนหรือแนวตั้ง';
@@ -582,6 +602,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'ป้อนชื่อบล็อกที่จะแทรก';
+
+  @override
+  String get promptEditBlock => 'ป้อนชื่อบล็อกที่จะแก้ไข';
+
+  @override
+  String get promptSyncBlock => 'ป้อนชื่อบล็อกที่จะอัปเดตการอ้างอิง';
 
   @override
   String get promptInsertionPoint => 'ระบุจุดแทรก';
@@ -877,6 +903,21 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'ไม่มีบล็อก \"$name\"';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'อัปเดตการอ้างอิงบล็อก $countString รายการแล้ว',
+      zero: 'ไม่มีสิ่งที่ต้องอัปเดต',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1561,4 +1602,113 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'สไตล์';
+
+  @override
+  String get newLayout => 'เลย์เอาต์ใหม่';
+
+  @override
+  String get copyLayout => 'คัดลอกเลย์เอาต์';
+
+  @override
+  String get renameLayout => 'เปลี่ยนชื่อเลย์เอาต์';
+
+  @override
+  String get deleteLayout => 'ลบเลย์เอาต์';
+
+  @override
+  String get pageSetup => 'ตั้งค่าหน้ากระดาษ';
+
+  @override
+  String get layoutMenu => 'ตัวเลือกเลย์เอาต์';
+
+  @override
+  String get layoutNameTaken => 'มีเลย์เอาต์ชื่อนี้อยู่แล้ว';
+
+  @override
+  String get layoutNameInvalid =>
+      'ชื่อต้องยาวไม่เกิน 255 อักขระ และต้องไม่มี < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'เมฆแก้ไข';
+
+  @override
+  String get commandOverkill => 'ลบรายการซ้ำ';
+
+  @override
+  String get commandPurge => 'ล้าง';
+
+  @override
+  String get helpCloud => 'เมฆแก้ไขรอบส่วนที่เปลี่ยน';
+
+  @override
+  String get helpOverkill => 'ลบวัตถุที่ซ้ำและซ้อนทับกัน';
+
+  @override
+  String get helpPurge => 'ลบบล็อก เลเยอร์ และสไตล์ที่ไม่มีการใช้';
+
+  @override
+  String get keywordArcLength => 'ความยาวส่วนโค้ง';
+
+  @override
+  String get keywordRectangular => 'สี่เหลี่ยม';
+
+  @override
+  String get keywordPolygonal => 'หลายเหลี่ยม';
+
+  @override
+  String get keywordBlocks => 'บล็อก';
+
+  @override
+  String get keywordLayers => 'เลเยอร์';
+
+  @override
+  String get keywordLinetypes => 'ชนิดเส้น';
+
+  @override
+  String get keywordTextStyles => 'สไตล์ข้อความ';
+
+  @override
+  String get keywordDimStyles => 'สไตล์มิติ';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'ระบุความยาวส่วนโค้ง <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'เลือกวัตถุที่จะเปลี่ยนเป็นเมฆ';
+
+  @override
+  String get promptPurge => 'เลือกสิ่งที่จะลบ (Enter เพื่อจบ)';
+
+  @override
+  String get noteCloudUnsupported => 'เปลี่ยนวัตถุนั้นเป็นเมฆไม่ได้';
+
+  @override
+  String get noteNoDuplicates => 'ไม่พบวัตถุที่ซ้ำหรือซ้อนทับกัน';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'ลบรายการซ้ำ: $duplicatesString รวมเข้ากับวัตถุอื่น: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'ไม่มีสิ่งที่ไม่ได้ใช้ให้ลบ';
+
+  @override
+  String noteUnused(String list) {
+    return 'ไม่ได้ใช้: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'ลบแล้ว: $list';
+  }
 }

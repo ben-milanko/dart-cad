@@ -175,6 +175,11 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get modelSpace => 'Modelo';
 
   @override
+  String blockSpace(String name) {
+    return 'Bloque: $name';
+  }
+
+  @override
   String get formatUnknown => 'Desconocido';
 
   @override
@@ -309,6 +314,12 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get commandInsert => 'Insertar bloque';
 
   @override
+  String get commandEditBlock => 'Editar bloque';
+
+  @override
+  String get commandUpdateAttributes => 'Actualizar atributos';
+
+  @override
   String get commandPoint => 'Punto';
 
   @override
@@ -411,6 +422,17 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Insertar un bloque';
+
+  @override
+  String get helpBedit =>
+      'Cambiar un bloque en todos los lugares donde aparece';
+
+  @override
+  String get helpBclose => 'Salir del bloque que se está editando';
+
+  @override
+  String get helpAttsync =>
+      'Dar a los bloques colocados los atributos que su bloque tiene ahora';
 
   @override
   String get helpDimlinear => 'Cota horizontal o vertical';
@@ -591,6 +613,13 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get promptInsertName =>
       'Indique el nombre del bloque que desea insertar';
+
+  @override
+  String get promptEditBlock => 'Indique el nombre del bloque que desea editar';
+
+  @override
+  String get promptSyncBlock =>
+      'Indique el nombre del bloque cuyas referencias desea actualizar';
 
   @override
   String get promptInsertionPoint => 'Precise punto de inserción';
@@ -905,6 +934,22 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'No existe el bloque \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString referencias de bloque actualizadas.',
+      one: '1 referencia de bloque actualizada.',
+      zero: 'Nada que actualizar.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1616,4 +1661,114 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Estilo';
+
+  @override
+  String get newLayout => 'Nueva presentación';
+
+  @override
+  String get copyLayout => 'Copiar presentación';
+
+  @override
+  String get renameLayout => 'Cambiar nombre de presentación';
+
+  @override
+  String get deleteLayout => 'Eliminar presentación';
+
+  @override
+  String get pageSetup => 'Configurar página';
+
+  @override
+  String get layoutMenu => 'Opciones de presentación';
+
+  @override
+  String get layoutNameTaken => 'Ya existe una presentación con ese nombre';
+
+  @override
+  String get layoutNameInvalid =>
+      'Un nombre no puede tener más de 255 caracteres ni contener < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Nube de revisión';
+
+  @override
+  String get commandOverkill => 'Quitar duplicados';
+
+  @override
+  String get commandPurge => 'Limpiar';
+
+  @override
+  String get helpCloud => 'Nube de revisión alrededor de un cambio';
+
+  @override
+  String get helpOverkill => 'Quitar objetos duplicados y superpuestos';
+
+  @override
+  String get helpPurge => 'Quitar bloques, capas y estilos que nada usa';
+
+  @override
+  String get keywordArcLength => 'Longitud de arco';
+
+  @override
+  String get keywordRectangular => 'Rectangular';
+
+  @override
+  String get keywordPolygonal => 'Poligonal';
+
+  @override
+  String get keywordBlocks => 'Bloques';
+
+  @override
+  String get keywordLayers => 'Capas';
+
+  @override
+  String get keywordLinetypes => 'Tipos de línea';
+
+  @override
+  String get keywordTextStyles => 'Estilos de texto';
+
+  @override
+  String get keywordDimStyles => 'Estilos de cota';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Precise longitud de arco <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Designe el objeto que se convertirá en nube';
+
+  @override
+  String get promptPurge => 'Elija qué quitar (Enter para terminar)';
+
+  @override
+  String get noteCloudUnsupported => 'Ese objeto no se puede convertir en nube';
+
+  @override
+  String get noteNoDuplicates =>
+      'No se han encontrado objetos duplicados ni superpuestos';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Duplicados quitados: $duplicatesString, unidos a otros: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'No hay nada sin usar que quitar';
+
+  @override
+  String noteUnused(String list) {
+    return 'Sin usar: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Quitado: $list';
+  }
 }

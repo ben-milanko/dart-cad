@@ -662,6 +662,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get editDefinition => 'Редагувати визначення атрибута';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Редагується блок $name. Зміни видно всюди, де його вставлено.';
+  }
+
+  @override
+  String get closeBlock => 'Закрити блок';
+
+  @override
   String get attributesNeedBlock => 'Спочатку виберіть блок з атрибутами.';
 
   @override
@@ -1121,4 +1129,65 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dimLinePast => 'Вихід за розмірну лінію';
+
+  @override
+  String get sheetAddJog => 'Додати підсічку';
+
+  @override
+  String sheetJog(int number) {
+    return 'Підсічка $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'Розмір деталі зберігається';
+
+  @override
+  String get sheetJogAdds => 'Збільшує деталь';
+
+  @override
+  String get sheetForms => 'Штампування та жалюзі';
+
+  @override
+  String get sheetRoundStamp => 'Кругле штампування';
+
+  @override
+  String get sheetRectangularStamp => 'Прямокутне штампування';
+
+  @override
+  String get sheetAddLouvre => 'Жалюзі';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Штампування $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Жалюзі $number';
+  }
+
+  @override
+  String get sheetDepth => 'Глибина';
+
+  @override
+  String get sheetCornerRadius => 'Радіус кутів';
+
+  @override
+  String get sheetOpenBottom => 'Відкрите дно';
+
+  @override
+  String get sheetMakeStamp => 'Перетворити на штампування';
+
+  @override
+  String get sheetDeleteForm => 'Видалити';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента.';
+
+  @override
+  String get paperPortrait => 'Книжкова';
+
+  @override
+  String get paperLandscape => 'Альбомна';
 }

@@ -661,6 +661,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editDefinition => 'تحرير تعريف السمة';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'يجري تحرير الكتلة $name. تظهر التغييرات في كل مكان توجد فيه.';
+  }
+
+  @override
+  String get closeBlock => 'إغلاق الكتلة';
+
+  @override
   String get attributesNeedBlock => 'حدد أولاً كتلة تحتوي على سمات.';
 
   @override
@@ -1120,4 +1128,65 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dimLinePast => 'الامتداد بعد الخط';
+
+  @override
+  String get sheetAddJog => 'إضافة درجة';
+
+  @override
+  String sheetJog(int number) {
+    return 'درجة $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'تحتفظ القطعة بحجمها';
+
+  @override
+  String get sheetJogAdds => 'تُضاف إلى القطعة';
+
+  @override
+  String get sheetForms => 'الكبس وفتحات التهوية';
+
+  @override
+  String get sheetRoundStamp => 'كبس دائري';
+
+  @override
+  String get sheetRectangularStamp => 'كبس مستطيل';
+
+  @override
+  String get sheetAddLouvre => 'فتحة تهوية';
+
+  @override
+  String sheetStamp(int number) {
+    return 'كبس $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'فتحة تهوية $number';
+  }
+
+  @override
+  String get sheetDepth => 'العمق';
+
+  @override
+  String get sheetCornerRadius => 'نصف قطر الزوايا';
+
+  @override
+  String get sheetOpenBottom => 'قاع مفتوح';
+
+  @override
+  String get sheetMakeStamp => 'تحويل إلى كبس';
+
+  @override
+  String get sheetDeleteForm => 'حذف';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'يوجد كبس أو فتحة تهوية قريبة جدًا من حافة أو ثنية أو ثقب أو شكل آخر.';
+
+  @override
+  String get paperPortrait => 'عمودي';
+
+  @override
+  String get paperLandscape => 'أفقي';
 }

@@ -998,12 +998,13 @@ String _attributeName(CadText a, AppLocalizations l) =>
     a is CadAttribute && a.tag.isNotEmpty ? a.tag : l.propAttribute;
 
 /// Double-click on [e]: edits a text's contents, a block's attributes or an
-/// attribute's definition.
+/// attribute's definition. A block without attributes opens for editing.
 Future<void> editEntityDialog(
   BuildContext context,
   CadViewController c,
   CadEntity e,
 ) => switch (e) {
+  CadInsert(attributes: []) => Future.sync(() => c.editBlock(e.block)),
   CadInsert() => editAttributesDialog(context, c, e),
   CadAttributeDefinition() => editDefinitionDialog(context, c, e),
   _ => editTextDialog(context, c, e),

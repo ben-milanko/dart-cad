@@ -646,6 +646,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get editDefinition => 'Nitelik tanımını düzenle';
 
   @override
+  String hintEditingBlock(String name) {
+    return '$name bloğu düzenleniyor. Değişiklikler yerleştirildiği her yerde görünür.';
+  }
+
+  @override
+  String get closeBlock => 'Bloğu kapat';
+
+  @override
   String get attributesNeedBlock => 'Önce niteliği olan bir blok seçin.';
 
   @override
@@ -1106,4 +1114,65 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dimLinePast => 'Çizgiyi aşan uzantı';
+
+  @override
+  String get sheetAddJog => 'Kademe ekle';
+
+  @override
+  String sheetJog(int number) {
+    return 'Kademe $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'Parça boyutunu korur';
+
+  @override
+  String get sheetJogAdds => 'Parçaya eklenir';
+
+  @override
+  String get sheetForms => 'Kabartmalar ve panjurlar';
+
+  @override
+  String get sheetRoundStamp => 'Yuvarlak kabartma';
+
+  @override
+  String get sheetRectangularStamp => 'Dikdörtgen kabartma';
+
+  @override
+  String get sheetAddLouvre => 'Panjur';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Kabartma $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Panjur $number';
+  }
+
+  @override
+  String get sheetDepth => 'Derinlik';
+
+  @override
+  String get sheetCornerRadius => 'Köşe yarıçapı';
+
+  @override
+  String get sheetOpenBottom => 'Açık taban';
+
+  @override
+  String get sheetMakeStamp => 'Kabartmaya dönüştür';
+
+  @override
+  String get sheetDeleteForm => 'Sil';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Bir kabartma veya panjur kenara, büküme, deliğe ya da başka bir şekle çok yakın.';
+
+  @override
+  String get paperPortrait => 'Dikey';
+
+  @override
+  String get paperLandscape => 'Yatay';
 }

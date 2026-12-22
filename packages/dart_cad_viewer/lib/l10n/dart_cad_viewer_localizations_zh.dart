@@ -172,6 +172,11 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get modelSpace => '模型';
 
   @override
+  String blockSpace(String name) {
+    return '块：$name';
+  }
+
+  @override
   String get formatUnknown => '未知';
 
   @override
@@ -306,6 +311,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get commandInsert => '插入块';
 
   @override
+  String get commandEditBlock => '编辑块';
+
+  @override
+  String get commandUpdateAttributes => '更新属性';
+
+  @override
   String get commandPoint => '点';
 
   @override
@@ -406,6 +417,15 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => '插入块';
+
+  @override
+  String get helpBedit => '在所有放置处更改块';
+
+  @override
+  String get helpBclose => '离开正在编辑的块';
+
+  @override
+  String get helpAttsync => '使已放置的块具有其块当前的属性';
 
   @override
   String get helpDimlinear => '水平或垂直标注';
@@ -577,6 +597,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => '输入要插入的块的名称';
+
+  @override
+  String get promptEditBlock => '输入要编辑的块的名称';
+
+  @override
+  String get promptSyncBlock => '输入要更新其参照的块的名称';
 
   @override
   String get promptInsertionPoint => '指定插入点';
@@ -866,6 +892,21 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return '没有名为“$name”的块。';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已更新 $countString 个块参照。',
+      zero: '没有可更新的内容。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1540,6 +1581,115 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => '样式';
+
+  @override
+  String get newLayout => '新建布局';
+
+  @override
+  String get copyLayout => '复制布局';
+
+  @override
+  String get renameLayout => '重命名布局';
+
+  @override
+  String get deleteLayout => '删除布局';
+
+  @override
+  String get pageSetup => '页面设置';
+
+  @override
+  String get layoutMenu => '布局选项';
+
+  @override
+  String get layoutNameTaken => '已存在同名布局';
+
+  @override
+  String get layoutNameInvalid =>
+      '名称不能超过 255 个字符，也不能包含 < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => '修订云线';
+
+  @override
+  String get commandOverkill => '删除重复对象';
+
+  @override
+  String get commandPurge => '清理';
+
+  @override
+  String get helpCloud => '围绕更改处绘制修订云线';
+
+  @override
+  String get helpOverkill => '删除重复和重叠的对象';
+
+  @override
+  String get helpPurge => '删除未使用的块、图层和样式';
+
+  @override
+  String get keywordArcLength => '弧长';
+
+  @override
+  String get keywordRectangular => '矩形';
+
+  @override
+  String get keywordPolygonal => '多边形';
+
+  @override
+  String get keywordBlocks => '块';
+
+  @override
+  String get keywordLayers => '图层';
+
+  @override
+  String get keywordLinetypes => '线型';
+
+  @override
+  String get keywordTextStyles => '文字样式';
+
+  @override
+  String get keywordDimStyles => '标注样式';
+
+  @override
+  String promptCloudArc(String length) {
+    return '指定弧长 <$length>';
+  }
+
+  @override
+  String get promptCloudObject => '选择要转换为云线的对象';
+
+  @override
+  String get promptPurge => '选择要删除的内容（按 Enter 结束）';
+
+  @override
+  String get noteCloudUnsupported => '该对象无法转换为云线';
+
+  @override
+  String get noteNoDuplicates => '未找到重复或重叠的对象';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return '已删除重复项：$duplicatesString，已合并到其他对象：$joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => '没有可删除的未使用项';
+
+  @override
+  String noteUnused(String list) {
+    return '未使用：$list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return '已删除：$list';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1706,6 +1856,11 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get modelSpace => '模型';
 
   @override
+  String blockSpace(String name) {
+    return '圖塊：$name';
+  }
+
+  @override
   String get formatUnknown => '未知';
 
   @override
@@ -1840,6 +1995,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get commandInsert => '插入圖塊';
 
   @override
+  String get commandEditBlock => '編輯圖塊';
+
+  @override
+  String get commandUpdateAttributes => '更新屬性';
+
+  @override
   String get commandPoint => '點';
 
   @override
@@ -1940,6 +2101,15 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get helpInsert => '插入圖塊';
+
+  @override
+  String get helpBedit => '在所有放置處變更圖塊';
+
+  @override
+  String get helpBclose => '離開正在編輯的圖塊';
+
+  @override
+  String get helpAttsync => '使已放置的圖塊具有其圖塊目前的屬性';
 
   @override
   String get helpDimlinear => '水平或垂直標註';
@@ -2111,6 +2281,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptInsertName => '輸入要插入的圖塊名稱';
+
+  @override
+  String get promptEditBlock => '輸入要編輯的圖塊名稱';
+
+  @override
+  String get promptSyncBlock => '輸入要更新其參考的圖塊名稱';
 
   @override
   String get promptInsertionPoint => '指定插入點';
@@ -2400,6 +2576,21 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   @override
   String noteNoSuchBlock(String name) {
     return '沒有名為「$name」的圖塊。';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已更新 $countString 個圖塊參考。',
+      zero: '沒有可更新的內容。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3074,4 +3265,113 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordStyle => '型式';
+
+  @override
+  String get newLayout => '新增配置';
+
+  @override
+  String get copyLayout => '複製配置';
+
+  @override
+  String get renameLayout => '重新命名配置';
+
+  @override
+  String get deleteLayout => '刪除配置';
+
+  @override
+  String get pageSetup => '頁面設定';
+
+  @override
+  String get layoutMenu => '配置選項';
+
+  @override
+  String get layoutNameTaken => '已有同名的配置';
+
+  @override
+  String get layoutNameInvalid =>
+      '名稱不能超過 255 個字元，也不能包含 < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => '修訂雲形';
+
+  @override
+  String get commandOverkill => '刪除重複物件';
+
+  @override
+  String get commandPurge => '清除';
+
+  @override
+  String get helpCloud => '圍繞變更處繪製修訂雲形';
+
+  @override
+  String get helpOverkill => '刪除重複和重疊的物件';
+
+  @override
+  String get helpPurge => '刪除未使用的圖塊、圖層和型式';
+
+  @override
+  String get keywordArcLength => '弧長';
+
+  @override
+  String get keywordRectangular => '矩形';
+
+  @override
+  String get keywordPolygonal => '多邊形';
+
+  @override
+  String get keywordBlocks => '圖塊';
+
+  @override
+  String get keywordLayers => '圖層';
+
+  @override
+  String get keywordLinetypes => '線型';
+
+  @override
+  String get keywordTextStyles => '文字型式';
+
+  @override
+  String get keywordDimStyles => '標註型式';
+
+  @override
+  String promptCloudArc(String length) {
+    return '指定弧長 <$length>';
+  }
+
+  @override
+  String get promptCloudObject => '選取要轉換為雲形的物件';
+
+  @override
+  String get promptPurge => '選擇要刪除的內容（按 Enter 結束）';
+
+  @override
+  String get noteCloudUnsupported => '該物件無法轉換為雲形';
+
+  @override
+  String get noteNoDuplicates => '找不到重複或重疊的物件';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return '已刪除重複項：$duplicatesString，已合併到其他物件：$joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => '沒有可刪除的未使用項目';
+
+  @override
+  String noteUnused(String list) {
+    return '未使用：$list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return '已刪除：$list';
+  }
 }

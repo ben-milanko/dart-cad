@@ -647,6 +647,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get editDefinition => 'Editar definição de atributo';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Editando o bloco $name. As alterações aparecem em todos os lugares onde ele está.';
+  }
+
+  @override
+  String get closeBlock => 'Fechar bloco';
+
+  @override
   String get attributesNeedBlock =>
       'Selecione primeiro um bloco que tenha atributos.';
 
@@ -1108,4 +1116,65 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dimLinePast => 'Extensão além da linha';
+
+  @override
+  String get sheetAddJog => 'Adicionar degrau';
+
+  @override
+  String sheetJog(int number) {
+    return 'Degrau $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'A peça mantém o tamanho';
+
+  @override
+  String get sheetJogAdds => 'Acrescenta à peça';
+
+  @override
+  String get sheetForms => 'Estampos e venezianas';
+
+  @override
+  String get sheetRoundStamp => 'Estampo redondo';
+
+  @override
+  String get sheetRectangularStamp => 'Estampo retangular';
+
+  @override
+  String get sheetAddLouvre => 'Veneziana';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Estampo $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Veneziana $number';
+  }
+
+  @override
+  String get sheetDepth => 'Profundidade';
+
+  @override
+  String get sheetCornerRadius => 'Raio dos cantos';
+
+  @override
+  String get sheetOpenBottom => 'Fundo aberto';
+
+  @override
+  String get sheetMakeStamp => 'Transformar em estampo';
+
+  @override
+  String get sheetDeleteForm => 'Excluir';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Um estampo ou uma veneziana está perto demais de uma borda, uma dobra, um furo ou outro.';
+
+  @override
+  String get paperPortrait => 'Retrato';
+
+  @override
+  String get paperLandscape => 'Paisagem';
 }

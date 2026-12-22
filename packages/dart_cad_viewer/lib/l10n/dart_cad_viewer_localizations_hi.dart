@@ -173,6 +173,11 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get modelSpace => 'मॉडल';
 
   @override
+  String blockSpace(String name) {
+    return 'ब्लॉक: $name';
+  }
+
+  @override
   String get formatUnknown => 'अज्ञात';
 
   @override
@@ -307,6 +312,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get commandInsert => 'ब्लॉक डालें';
 
   @override
+  String get commandEditBlock => 'ब्लॉक संपादित करें';
+
+  @override
+  String get commandUpdateAttributes => 'एट्रिब्यूट अपडेट करें';
+
+  @override
   String get commandPoint => 'बिंदु';
 
   @override
@@ -408,6 +419,16 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'ब्लॉक डालें';
+
+  @override
+  String get helpBedit => 'ब्लॉक को हर उस जगह बदलें जहाँ वह रखा गया है';
+
+  @override
+  String get helpBclose => 'संपादित किए जा रहे ब्लॉक से बाहर निकलें';
+
+  @override
+  String get helpAttsync =>
+      'रखे गए ब्लॉक को उनके ब्लॉक के मौजूदा एट्रिब्यूट दें';
 
   @override
   String get helpDimlinear => 'क्षैतिज या ऊर्ध्वाधर डाइमेंशन';
@@ -587,6 +608,13 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'डाले जाने वाले ब्लॉक का नाम दर्ज करें';
+
+  @override
+  String get promptEditBlock => 'संपादित किए जाने वाले ब्लॉक का नाम दर्ज करें';
+
+  @override
+  String get promptSyncBlock =>
+      'उस ब्लॉक का नाम दर्ज करें जिसके रेफ़रेंस अपडेट करने हैं';
 
   @override
   String get promptInsertionPoint => 'इन्सर्शन पॉइंट निर्दिष्ट करें';
@@ -894,6 +922,21 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return '\"$name\" नाम का कोई ब्लॉक नहीं है।';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ब्लॉक रेफ़रेंस अपडेट किए गए।',
+      zero: 'अपडेट करने के लिए कुछ नहीं है।',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1593,4 +1636,115 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'शैली';
+
+  @override
+  String get newLayout => 'नया लेआउट';
+
+  @override
+  String get copyLayout => 'लेआउट कॉपी करें';
+
+  @override
+  String get renameLayout => 'लेआउट का नाम बदलें';
+
+  @override
+  String get deleteLayout => 'लेआउट हटाएँ';
+
+  @override
+  String get pageSetup => 'पेज सेटअप';
+
+  @override
+  String get layoutMenu => 'लेआउट विकल्प';
+
+  @override
+  String get layoutNameTaken => 'इस नाम का लेआउट मौजूद है';
+
+  @override
+  String get layoutNameInvalid =>
+      'नाम 255 वर्णों से लंबा नहीं हो सकता और इसमें ये वर्ण नहीं हो सकते: < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'संशोधन बादल';
+
+  @override
+  String get commandOverkill => 'डुप्लिकेट हटाएँ';
+
+  @override
+  String get commandPurge => 'सफ़ाई';
+
+  @override
+  String get helpCloud => 'बदलाव के चारों ओर संशोधन बादल';
+
+  @override
+  String get helpOverkill => 'डुप्लिकेट और एक-दूसरे पर चढ़े ऑब्जेक्ट हटाएँ';
+
+  @override
+  String get helpPurge =>
+      'जिन ब्लॉक, लेयर और शैलियों का उपयोग नहीं है उन्हें हटाएँ';
+
+  @override
+  String get keywordArcLength => 'चाप की लंबाई';
+
+  @override
+  String get keywordRectangular => 'आयताकार';
+
+  @override
+  String get keywordPolygonal => 'बहुभुज';
+
+  @override
+  String get keywordBlocks => 'ब्लॉक';
+
+  @override
+  String get keywordLayers => 'लेयर';
+
+  @override
+  String get keywordLinetypes => 'रेखा प्रकार';
+
+  @override
+  String get keywordTextStyles => 'टेक्स्ट शैलियाँ';
+
+  @override
+  String get keywordDimStyles => 'आयाम शैलियाँ';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'चाप की लंबाई निर्दिष्ट करें <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'जिस ऑब्जेक्ट को बादल बनाना है उसे चुनें';
+
+  @override
+  String get promptPurge => 'क्या हटाना है चुनें (समाप्त करने के लिए Enter)';
+
+  @override
+  String get noteCloudUnsupported => 'उस ऑब्जेक्ट को बादल नहीं बनाया जा सकता';
+
+  @override
+  String get noteNoDuplicates =>
+      'कोई डुप्लिकेट या एक-दूसरे पर चढ़ा ऑब्जेक्ट नहीं मिला';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'हटाए गए डुप्लिकेट: $duplicatesString, दूसरों में जोड़े गए: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'हटाने के लिए कुछ भी अप्रयुक्त नहीं है';
+
+  @override
+  String noteUnused(String list) {
+    return 'अप्रयुक्त: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'हटाए गए: $list';
+  }
 }
