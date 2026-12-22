@@ -16,7 +16,9 @@ Save (Cmd/Ctrl+S) writes back over a DXF you opened, first listing anything
 in it that would be lost or simplified; anything else, and
 Save as DXF (Cmd/Ctrl+Shift+S), asks where: a save dialog on desktop, a
 download on the web, the share sheet on phones. A dot after the file name
-means there are unsaved changes, and closing asks first.
+means there are unsaved changes, and closing the drawing, the window or the
+browser tab asks first, as does Back on Android. Swiping the app away on a
+phone can't ask.
 
 ## Viewing
 

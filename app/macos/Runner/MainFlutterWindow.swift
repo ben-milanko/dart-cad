@@ -1,7 +1,7 @@
 import Cocoa
 import FlutterMacOS
 
-class MainFlutterWindow: NSWindow {
+class MainFlutterWindow: NSWindow, NSWindowDelegate {
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     self.contentViewController = flutterViewController
@@ -20,7 +20,15 @@ class MainFlutterWindow: NSWindow {
     self.minSize = NSSize(width: 480, height: 400)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    self.delegate = self
 
     super.awakeFromNib()
+  }
+
+  // Closing the window quits the app. Quit first, while the window is still
+  // there to ask about unsaved edits; it stays open if that is cancelled.
+  func windowShouldClose(_ sender: NSWindow) -> Bool {
+    NSApp.terminate(nil)
+    return false
   }
 }
