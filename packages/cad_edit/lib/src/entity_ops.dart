@@ -310,6 +310,8 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         ],
         elevation: mo.map(CadVec3(0, 0, z)).z,
         normal: n,
+        // No longer where its boundary is; see [linkHatches].
+        seed: e.seed == null ? null : m.map(e.seed!),
       );
     case CadLeader():
       return CadLeader(
@@ -630,6 +632,8 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
     patternLines: e.patternLines,
     elevation: e.elevation,
     normal: e.normal,
+    boundary: e.boundary,
+    seed: e.seed,
   ),
   CadLeader() => CadLeader(
     p,

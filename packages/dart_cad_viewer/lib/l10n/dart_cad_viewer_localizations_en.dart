@@ -395,7 +395,7 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Dimension aligned to two points';
 
   @override
-  String get helpHatch => 'Fill closed polylines and circles';
+  String get helpHatch => 'Fill an area or closed objects';
 
   @override
   String get helpStretch => 'Stretch the points inside a crossing window';
@@ -668,6 +668,11 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Specify dimension line location';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Click inside an area to hatch ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Select closed boundaries, Enter to hatch ($pattern)';
   }
@@ -781,7 +786,25 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Select closed polylines or circles to hatch.';
+      'The selected objects don\'t enclose a closed area.';
+
+  @override
+  String get noteHatchNoArea => 'No closed area around that point.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The boundary has $countString gaps, the widest $size at $point.',
+      one: 'The boundary has a gap of $size at $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins =>
@@ -1266,7 +1289,7 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get helpDimaligned => 'Dimension aligned to two points';
 
   @override
-  String get helpHatch => 'Fill closed polylines and circles';
+  String get helpHatch => 'Fill an area or closed objects';
 
   @override
   String get helpStretch => 'Stretch the points inside a crossing window';
@@ -1539,6 +1562,11 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get promptDimLocation => 'Specify dimension line location';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Click inside an area to hatch ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Select closed boundaries, Enter to hatch ($pattern)';
   }
@@ -1652,7 +1680,25 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Select closed polylines or circles to hatch.';
+      'The selected objects don\'t enclose a closed area.';
+
+  @override
+  String get noteHatchNoArea => 'No closed area around that point.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The boundary has $countString gaps, the widest $size at $point.',
+      one: 'The boundary has a gap of $size at $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins =>
@@ -2137,7 +2183,7 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get helpDimaligned => 'Dimension aligned to two points';
 
   @override
-  String get helpHatch => 'Fill closed polylines and circles';
+  String get helpHatch => 'Fill an area or closed objects';
 
   @override
   String get helpStretch => 'Stretch the points inside a crossing window';
@@ -2410,6 +2456,11 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get promptDimLocation => 'Specify dimension line location';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Click inside an area to hatch ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Select closed boundaries, Enter to hatch ($pattern)';
   }
@@ -2523,7 +2574,25 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Select closed polylines or circles to hatch.';
+      'The selected objects don\'t enclose a closed area.';
+
+  @override
+  String get noteHatchNoArea => 'No closed area around that point.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The boundary has $countString gaps, the widest $size at $point.',
+      one: 'The boundary has a gap of $size at $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins =>

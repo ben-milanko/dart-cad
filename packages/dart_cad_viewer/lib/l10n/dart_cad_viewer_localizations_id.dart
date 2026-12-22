@@ -395,7 +395,7 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Dimensi sejajar dua titik';
 
   @override
-  String get helpHatch => 'Isi polilini tertutup dan lingkaran';
+  String get helpHatch => 'Isi area atau objek tertutup';
 
   @override
   String get helpStretch => 'Regangkan titik di dalam jendela silang';
@@ -673,6 +673,11 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Tentukan letak garis dimensi';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Klik di dalam area untuk diarsir ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Pilih batas tertutup, Enter untuk mengarsir ($pattern)';
   }
@@ -789,7 +794,25 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Pilih polilini tertutup atau lingkaran untuk diarsir.';
+      'Objek yang dipilih tidak mengelilingi area tertutup.';
+
+  @override
+  String get noteHatchNoArea => 'Tidak ada area tertutup di sekitar titik itu.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Ada $countString celah pada batas, yang terlebar $size di $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins =>
