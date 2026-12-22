@@ -135,6 +135,8 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'A' || 'ARC' => ArcCommand(c),
       'REC' || 'RECTANG' || 'RECTANGLE' => RectangleCommand(c),
       'T' || 'DT' || 'TEXT' || 'DTEXT' => TextCommand(c),
+      'B' || 'BLOCK' || 'BMAKE' => BlockCommand(c),
+      'I' || 'INSERT' || 'DDINSERT' => InsertCommand(c),
       'ATT' || 'ATTDEF' => AttributeDefinitionCommand(c),
       'EL' || 'ELLIPSE' => EllipseCommand(c),
       'POL' || 'POLYGON' => PolygonCommand(c),
@@ -182,6 +184,8 @@ const commandHelp = <(String, String, String)>[
   ('TEXT', 'T', 'Single-line text'),
   ('MTEXT', 'MT', 'Text on several lines, wrapped in a box'),
   ('POINT', 'PO', 'Point'),
+  ('BLOCK', 'B', 'Make a block of objects, to insert again and again'),
+  ('INSERT', 'I', 'Insert a block'),
   ('ATTDEF', 'ATT', 'Text each reference of a block has its own value for'),
   ('DIMLINEAR', 'DLI', 'Horizontal or vertical dimension'),
   ('DIMALIGNED', 'DAL', 'Dimension aligned to two points'),
@@ -1351,6 +1355,222 @@ class AttributeDefinitionCommand extends TextCommand {
   @override
   List<CadEntity> preview(Offset cursor) =>
       _described ? [_definition(_at ?? cursor)] : const [];
+}
+
+/// BLOCK: makes a block of the selection, which a reference of it replaces.
+class BlockCommand extends _SelectionCommand {
+  BlockCommand(super.c);
+
+  String? _blockName;
+
+  /// A block has the name that was typed, and it isn't settled whether to
+  /// replace it.
+  bool _asking = false;
+
+  @override
+  String get name => 'BLOCK';
+
+  @override
+  String get selectedPrompt => _blockName == null
+      ? s.promptBlockName
+      : _asking
+      ? s.promptRedefineBlock(_blockName!)
+      : s.promptBasePoint;
+
+  @override
+  bool get acceptsText => !selecting && _blockName == null;
+
+  @override
+  List<String> get keywords => _asking ? const ['Yes', 'No'] : const [];
+
+  @override
+  void text(String t) {
+    if (t.trim().isEmpty) return finish();
+    final name = blockNameOf(t);
+    if (name == null) return c.note(s.noteBlockName);
+    final old = c.drawing.block(name);
+    if (showsBlock(c.drawing, c.selection, name)) {
+      return c.note(s.noteBlockInItself(name));
+    }
+    // What another file or a sheet shows isn't this drawing's to replace.
+    if (old != null && !insertableBlocks(c.drawing).contains(old)) {
+      return c.note(s.noteBlockName);
+    }
+    _blockName = old?.name ?? name;
+    _asking = old != null;
+  }
+
+  @override
+  bool keyword(String k) {
+    if (!_asking || (k != 'Y' && k != 'N')) return false;
+    _asking = false;
+    if (k == 'N') _blockName = null;
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (_asking) {
+      keyword('N');
+    } else {
+      super.enter();
+    }
+  }
+
+  @override
+  void point(Offset p) {
+    if (_blockName == null || _asking) return;
+    c.makeBlock(_blockName!, _v(p));
+    finish();
+  }
+}
+
+/// INSERT: a block's name, where it goes, and a value for each of its
+/// attributes.
+class InsertCommand extends CadCommand {
+  InsertCommand(super.c);
+
+  late final List<CadBlock> _blocks = insertableBlocks(c.drawing);
+  CadBlock? _block;
+  double _scale = 1, _rotation = 0;
+
+  /// The option whose value is being typed: S or R.
+  String? _typing;
+
+  Offset? _at;
+
+  /// The attributes still to ask for, and the answers.
+  final _questions = <CadAttributeDefinition>[];
+  final _values = <CadAttributeDefinition, String>{};
+
+  @override
+  String get name => 'INSERT';
+
+  /// The block Enter inserts.
+  CadBlock? get _last {
+    final last = c.lastInserted?.toUpperCase();
+    return _blocks.where((b) => b.name.toUpperCase() == last).firstOrNull;
+  }
+
+  @override
+  void started() {
+    if (_blocks.isEmpty) {
+      c.note(s.noteNoBlocks);
+      finish();
+    }
+  }
+
+  static String _withDefault(String prompt, String? value) =>
+      value == null || value.isEmpty ? prompt : '$prompt <$value>';
+
+  static String _number(double v) =>
+      v.toStringAsFixed(4).replaceFirst(RegExp(r'\.?0+$'), '');
+
+  @override
+  String get prompt {
+    if (_block == null) return _withDefault(s.promptInsertName, _last?.name);
+    if (_typing == 'S') {
+      return _withDefault(s.promptScaleFactor, _number(_scale));
+    }
+    if (_typing == 'R') {
+      return _withDefault(
+        s.promptRotationAngle,
+        _number(_rotation * 180 / math.pi),
+      );
+    }
+    if (_at == null) return s.promptInsertionPoint;
+    final q = _questions.first;
+    return _withDefault(q.prompt.isEmpty ? q.tag : q.prompt, q.text);
+  }
+
+  @override
+  bool get acceptsText => _block == null || _at != null;
+
+  /// How many blocks to offer; any other can be typed.
+  static const _offered = 30;
+
+  @override
+  List<String> get options => _block == null
+      ? [
+          for (final b in {?_last, ..._blocks}.take(_offered)) b.name,
+        ]
+      : super.options;
+
+  @override
+  List<String> get keywords => _block == null || _at != null || _typing != null
+      ? const []
+      : const ['Scale', 'Rotate'];
+
+  @override
+  bool keyword(String k) {
+    if (keywords.isEmpty || (k != 'S' && k != 'R')) return false;
+    _typing = k;
+    return true;
+  }
+
+  @override
+  void text(String t) {
+    if (_block == null) {
+      final n = t.trim();
+      if (n.isEmpty && _last == null) return finish();
+      _block = n.isEmpty
+          ? _last
+          : _blocks
+                .where((b) => b.name.toUpperCase() == n.toUpperCase())
+                .firstOrNull;
+      if (_block == null) c.note(s.noteNoSuchBlock(n));
+      return;
+    }
+    final q = _questions.removeAt(0);
+    if (t.isNotEmpty) _values[q] = t;
+    if (_questions.isEmpty) _place();
+  }
+
+  @override
+  bool value(double v) {
+    switch (_typing) {
+      case 'S' when v > 0:
+        _scale = v;
+      case 'R':
+        _rotation = v * math.pi / 180;
+      default:
+        return false;
+    }
+    _typing = null;
+    return true;
+  }
+
+  @override
+  void enter() => _typing == null ? finish() : _typing = null;
+
+  @override
+  void point(Offset p) {
+    if (_block == null || _at != null || _typing != null) return;
+    _at = p;
+    _questions.addAll(
+      _block!.attributeDefinitions.where((d) => !d.constant && !d.preset),
+    );
+    if (_questions.isEmpty) _place();
+  }
+
+  CadInsert _insert(Offset at) => insertOf(
+    _block!,
+    c.newProps,
+    position: _v(at),
+    scale: _scale,
+    rotation: _rotation,
+    values: _values,
+  );
+
+  void _place() {
+    c.lastInserted = _block!.name;
+    c.addEntities([_insert(_at!)], label: s.commandInsert);
+    finish();
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) =>
+      _block == null ? const [] : [_insert(_at ?? cursor)];
 }
 
 class MTextCommand extends CadCommand {
