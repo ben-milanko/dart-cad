@@ -460,5 +460,9 @@
   "promptRemoveVertex": "Haga clic en el vértice que quiere quitar (Enter al acabar)",
   "notePeditUnsupported": "Solo se pueden editar así polilíneas, líneas y arcos",
   "notePeditNoCurve": "Una curva necesita al menos tres puntos",
-  "noteVertexNeeded": "La polilínea necesita los vértices que le quedan"
+  "noteVertexNeeded": "La polilínea necesita los vértices que le quedan",
+  "osnapTangent": "Tangente",
+  "osnapNone": "Ninguno",
+  "noteNoSnap": "No se encuentra aquí: {snap}",
+  "noteHeightIgnored": "Se ha ignorado el valor Z"
 }

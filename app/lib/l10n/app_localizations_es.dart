@@ -374,7 +374,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statusSnapTooltip => 'Forzcursor a la rejilla (F9)';
 
   @override
-  String get statusPolarTooltip => 'Rastreo polar, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Rastreo polar, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Referencia a objetos (F3)';
@@ -1014,4 +1016,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Seleccione primero un contorno cerrado.';
+
+  @override
+  String get statusTrack => 'RASTREO';
+
+  @override
+  String get statusTrackTooltip => 'Rastreo de referencia a objetos (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Clic derecho para configurar';
+  }
 }

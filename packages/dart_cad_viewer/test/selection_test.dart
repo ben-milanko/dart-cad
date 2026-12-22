@@ -340,7 +340,7 @@ void main() {
       expect((c.entities.first as CadLine).start, CadVec3.zero);
       _type(c, 'U');
       expect(c.entities, hasLength(4));
-      expect(c.commandInput('Z'), isFalse);
+      expect(c.commandInput('Q'), isFalse);
       _type(c, 'X');
       expect(c.command, isNull);
     });

@@ -1560,4 +1560,18 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'पॉलीलाइन को बचे हुए शीर्ष चाहिए';
+
+  @override
+  String get osnapTangent => 'स्पर्शरेखा';
+
+  @override
+  String get osnapNone => 'कोई नहीं';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'यहाँ नहीं मिला: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z मान को अनदेखा किया गया';
 }

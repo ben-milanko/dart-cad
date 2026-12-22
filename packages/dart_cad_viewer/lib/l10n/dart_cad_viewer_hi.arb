@@ -460,5 +460,9 @@
   "promptRemoveVertex": "हटाने के लिए शीर्ष पर क्लिक करें (पूरा होने पर Enter)",
   "notePeditUnsupported": "केवल पॉलीलाइन, रेखाएँ और चाप इस तरह संपादित हो सकते हैं",
   "notePeditNoCurve": "वक्र के लिए कम से कम तीन बिंदु चाहिए",
-  "noteVertexNeeded": "पॉलीलाइन को बचे हुए शीर्ष चाहिए"
+  "noteVertexNeeded": "पॉलीलाइन को बचे हुए शीर्ष चाहिए",
+  "osnapTangent": "स्पर्शरेखा",
+  "osnapNone": "कोई नहीं",
+  "noteNoSnap": "यहाँ नहीं मिला: {snap}",
+  "noteHeightIgnored": "Z मान को अनदेखा किया गया"
 }

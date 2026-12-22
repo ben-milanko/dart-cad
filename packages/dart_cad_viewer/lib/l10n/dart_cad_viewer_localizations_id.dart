@@ -1566,4 +1566,18 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'Polyline memerlukan titik sudut yang tersisa';
+
+  @override
+  String get osnapTangent => 'Garis singgung';
+
+  @override
+  String get osnapNone => 'Tidak ada';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Tidak ditemukan di sini: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Nilai Z diabaikan';
 }

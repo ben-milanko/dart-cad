@@ -460,5 +460,9 @@
   "promptRemoveVertex": "คลิกจุดยอดที่จะลบ (Enter เมื่อเสร็จ)",
   "notePeditUnsupported": "แก้ไขแบบนี้ได้เฉพาะโพลีไลน์ เส้น และส่วนโค้ง",
   "notePeditNoCurve": "เส้นโค้งต้องมีอย่างน้อยสามจุด",
-  "noteVertexNeeded": "โพลีไลน์ต้องมีจุดยอดที่เหลืออยู่"
+  "noteVertexNeeded": "โพลีไลน์ต้องมีจุดยอดที่เหลืออยู่",
+  "osnapTangent": "สัมผัส",
+  "osnapNone": "ไม่มี",
+  "noteNoSnap": "ไม่พบที่นี่: {snap}",
+  "noteHeightIgnored": "ค่า Z ถูกละเว้น"
 }

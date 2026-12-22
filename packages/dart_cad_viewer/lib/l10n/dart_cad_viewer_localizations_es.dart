@@ -1582,4 +1582,18 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get noteVertexNeeded =>
       'La polilínea necesita los vértices que le quedan';
+
+  @override
+  String get osnapTangent => 'Tangente';
+
+  @override
+  String get osnapNone => 'Ninguno';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'No se encuentra aquí: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Se ha ignorado el valor Z';
 }

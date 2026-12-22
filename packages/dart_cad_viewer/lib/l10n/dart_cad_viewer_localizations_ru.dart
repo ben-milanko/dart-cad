@@ -1559,4 +1559,18 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'Полилинии нужны оставшиеся вершины';
+
+  @override
+  String get osnapTangent => 'Касательная';
+
+  @override
+  String get osnapNone => 'Нет';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Здесь не найдено: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Значение Z не учтено';
 }

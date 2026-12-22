@@ -1528,4 +1528,18 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'โพลีไลน์ต้องมีจุดยอดที่เหลืออยู่';
+
+  @override
+  String get osnapTangent => 'สัมผัส';
+
+  @override
+  String get osnapNone => 'ไม่มี';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'ไม่พบที่นี่: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'ค่า Z ถูกละเว้น';
 }
