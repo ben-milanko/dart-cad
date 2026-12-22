@@ -1306,6 +1306,43 @@ void main() {
     expect(d.diagnostics.single.message, contains('type 99 x2'));
   });
 
+  test('levels look as the drawing has them, not a reference', () {
+    Uint8List table(int attachment) => v8Element(
+      type: 96,
+      level: 1,
+      size: 0x40,
+      body: (w) => w.u32(0x28, attachment),
+    );
+    final d = readDgn(
+      v8File(
+        nonModel: [
+          table(900),
+          _level(1, name: 'Old', weight: 2, on: false),
+          _level(2, name: 'Theirs', weight: 1),
+          table(0),
+          _level(1, name: 'Ours', weight: 0),
+        ],
+        models: [
+          V8Model(
+            header: v8ModelHeader(name: 'Default'),
+            graphics: [
+              _line([0, 0], [1, 1], level: 1),
+              _line([0, 0], [1, 1], level: 2),
+            ],
+          ),
+        ],
+      ),
+    );
+    final ours = d.layers['Ours']!, theirs = d.layers['Theirs']!;
+    expect(d.layers.containsKey('Old'), isFalse);
+    expect(ours.lineweight, dgnLineweight(0));
+    // The first table still says what is shown.
+    expect(ours.visible, isFalse);
+    // A level only the reference has.
+    expect(theirs.lineweight, dgnLineweight(1));
+    expect(theirs.visible, isTrue);
+  });
+
   test('levels, colour table and symbology', () {
     final colors = v8Element(
       type: 5,
