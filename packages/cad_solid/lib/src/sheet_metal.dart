@@ -1456,13 +1456,13 @@ class SheetMetalPart {
               return FoldedBend(
                 from: curve.from,
                 width: b.width,
-                angle: curve.flat ? 0 : b.flange.angle,
+                angle: b.flange.angle,
+                flat: curve.flat,
                 radius: b.radius,
                 allowance: b.allowance,
                 down: b.flange.down,
-                square: [0.0, 0.5, 1.0].every(
-                  (turn) => b.pastStart(turn) == 0 && b.pastEnd(turn) == 0,
-                ),
+                start: b.start,
+                end: b.end,
                 beyond: visit(b.child, curve.end),
               );
             }(),
@@ -1895,10 +1895,12 @@ class FoldedBend {
     required this.from,
     required this.width,
     required this.angle,
+    required this.flat,
     required this.radius,
     required this.allowance,
     required this.down,
-    required this.square,
+    required this.start,
+    required this.end,
     required this.beyond,
   });
 
@@ -1907,17 +1909,20 @@ class FoldedBend {
   final Frame3 from;
   final double width;
 
-  /// Radians; 0 when it is shown flat, and is [allowance] long.
+  /// Radians.
   final double angle;
+
+  /// Whether it is shown unbent, and is [allowance] long.
+  final bool flat;
 
   /// Inside radius.
   final double radius;
   final double allowance;
   final bool down;
 
-  /// Whether both ends are. If not (see [BendEnd]), [width] is only that of
-  /// the side it is on, and the bend differs from it on the way round.
-  final bool square;
+  /// How far past the side it is on the bend is at both ends. As the
+  /// flange's own names go: [end] is at X 0 and [start] at the [width].
+  final BendEnd start, end;
   final FoldedPiece beyond;
 }
 
@@ -2014,12 +2019,14 @@ class _Bend {
 
   /// How far past where it starts the bend is at each end, [turn] (0 to 1)
   /// of the way round.
-  double pastStart(double turn) => _past(flange.bendStart, turn);
-  double pastEnd(double turn) => _past(flange.bendEnd, turn);
+  double pastStart(double turn) => start.at(turn, flange.angle, radius);
+  double pastEnd(double turn) => end.at(turn, flange.angle, radius);
 
-  double _past(BendEnd? end, double turn) => end == null || flange.jog != null
-      ? 0
-      : end.at(turn, flange.angle, radius);
+  BendEnd get start => _end(flange.bendStart);
+  BendEnd get end => _end(flange.bendEnd);
+
+  BendEnd _end(BendEnd? e) =>
+      e == null || flange.jog != null ? const BendEnd() : e;
 
   double reliefDepth(double thickness) =>
       shift + (flange.relief.depth ?? thickness + radius);

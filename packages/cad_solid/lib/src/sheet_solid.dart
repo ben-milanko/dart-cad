@@ -172,13 +172,8 @@ class _SheetBuild {
     List<EdgeUse> along,
     List<SolidEdge> posts,
   ) {
-    if (!b.square) {
-      throw const SolidException(
-        'A bend whose ends aren\'t square can\'t be made into a solid yet.',
-      );
-    }
     final f = b.from, end = b.beyond.frame;
-    final flat = b.angle == 0;
+    final flat = b.flat;
     // Which side of the sheet is on the inside, and where the axis is.
     final inside = b.down ? 0 : 1;
     final height = b.down ? -b.radius : b.radius + t;
@@ -186,9 +181,119 @@ class _SheetBuild {
     double radius(int side) => side == inside ? b.radius : b.radius + t;
     final sharp = !flat && b.radius <= 1e-9 * t;
 
+    // Where its ends are, [turn] (0 to 1) of the way round.
+    double at(int k, double turn) => k == 0
+        ? -b.end.at(turn, b.angle, b.radius)
+        : b.width + b.start.at(turn, b.angle, b.radius);
+    bool wider(int k) => (at(k, 0) - b.width * k).abs() > 1e-9 * t;
+    if (sharp &&
+        [0, 1].any((k) => wider(k) || (at(k, 1) - at(k, 0)).abs() > 1e-9 * t)) {
+      throw const SolidException(
+        'A bend without a radius can\'t be made into a solid unless its ends '
+        'are square.',
+      );
+    }
+
+    // The bend can start wider than the side it is on. What sticks out is
+    // bare there.
+    final first = [
+      for (final c in from) [...c],
+    ];
+    final starts = [
+      for (final u in along) [u.opposite],
+    ];
+    final through = [...posts];
+    for (final k in [0, 1]) {
+      if (!wider(k)) continue;
+      final sides = <EdgeUse>[];
+      for (final side in [0, 1]) {
+        final corner = SolidVertex(f.at(at(k, 0), 0, t * side));
+        first[side][k] = corner;
+        // Both run the way of X.
+        final edge = EdgeUse(
+          k == 0
+              ? SolidEdge.line(corner, from[side][k])
+              : SolidEdge.line(from[side][k], corner),
+        );
+        starts[side].insert(k == 0 ? 0 : starts[side].length, edge);
+        sides.add(edge);
+      }
+      through[k] = SolidEdge.line(first[0][k], first[1][k]);
+      final (left, right) = k == 0
+          ? (through[k], posts[k])
+          : (posts[k], through[k]);
+      faces.add(
+        SolidFace(PlaneSurface(Frame3(first[0][k].point, f.x, f.z, f.y * -1)), [
+          [
+            sides[0],
+            EdgeUse(right),
+            sides[1].opposite,
+            EdgeUse(left, reversed: true),
+          ],
+        ]),
+      );
+    }
+
     final to = <List<SolidVertex>>[], across = <EdgeUse>[];
-    // Round the bend on both sides of the sheet, at X 0 and at the width.
+    // Round the bend on both sides of the sheet, at both ends.
     final rounds = <List<SolidEdge?>>[];
+    // Angles go up from the start of the bend about this axis.
+    final axis = out.cross(f.y), middle = b.angle / 2;
+    final ahead = out * math.cos(middle) + f.y * math.sin(middle);
+    CylinderSurface round(int side) =>
+        CylinderSurface(frameAt(f.at(0, 0, height), axis, ahead), radius(side));
+    final slants = [
+      for (final k in [0, 1])
+        if ((k == 0 ? b.end : b.start) case final e
+            when !flat && (e.flare != 0 || e.miter != 0 && !sharp))
+          () {
+            // Out from the bend is down its axis at one end.
+            final up = (k == 0 ? -1.0 : 1.0) * axis.dot(f.x).sign;
+            return BendEndSurface(
+              frameAt(f.at(at(k, 0), 0, height), axis, ahead),
+              inner: b.radius,
+              outer: b.radius + t,
+              angle: b.angle,
+              flare: up * e.flare / b.angle,
+              miter: up * e.miter * b.radius,
+            );
+          }()
+        else
+          null,
+    ];
+    SolidEdge arc(int side, int k, SolidVertex a, SolidVertex z) {
+      final e = k == 0 ? b.end : b.start, r = radius(side);
+      final center = f.at(at(k, 0), 0, height);
+      if (slants[k] case final slant? when e.flare != 0) {
+        final n = math.max(4, (b.angle / 0.1).ceil());
+        final curve = CrossingCurve(round(side), slant, [
+          a.point,
+          for (var i = 1; i < n; i++)
+            center +
+                out * (r * math.cos(b.angle * i / n)) +
+                f.y * (r * math.sin(b.angle * i / n)) +
+                f.x * (at(k, i / n) - at(k, 0)),
+          z.point,
+        ], closed: false);
+        return SolidEdge(curve, 0, curve.length, a, z);
+      }
+      // A plane cuts a cylinder there, though another one on each side of
+      // the sheet.
+      final lean = slants[k] == null
+          ? 0.0
+          : (k == 0 ? -1 : 1) * e.miter * b.radius;
+      final y = f.y * r + f.x * lean;
+      return SolidEdge(
+        lean == 0
+            ? EllipseCurve.circle(center, out, f.y, r)
+            : EllipseCurve(center, out, y.normalized(), r, y.length),
+        0,
+        b.angle,
+        a,
+        z,
+      );
+    }
+
     for (final side in [0, 1]) {
       if (sharp && side == inside) {
         to.add(from[side]);
@@ -198,26 +303,15 @@ class _SheetBuild {
         continue;
       }
       final corners = [
-        for (final x in [0.0, b.width]) SolidVertex(end.at(x, 0, t * side)),
+        for (final k in [0, 1]) SolidVertex(end.at(at(k, 1), 0, t * side)),
       ];
       to.add(corners);
       across.add(EdgeUse(SolidEdge.line(corners[0], corners[1])));
       rounds.add([
-        for (final (k, x) in [0.0, b.width].indexed)
+        for (final k in [0, 1])
           flat
-              ? SolidEdge.line(from[side][k], corners[k])
-              : SolidEdge(
-                  EllipseCurve.circle(
-                    f.at(x, 0, height),
-                    out,
-                    f.y,
-                    radius(side),
-                  ),
-                  0,
-                  b.angle,
-                  from[side][k],
-                  corners[k],
-                ),
+              ? SolidEdge.line(first[side][k], corners[k])
+              : arc(side, k, first[side][k], corners[k]),
       ]);
     }
     final ends = [
@@ -228,12 +322,11 @@ class _SheetBuild {
       final [r0, r1] = rounds[side];
       if (r0 == null || r1 == null) continue;
       final over = [
-        along[side].opposite,
+        ...starts[side],
         EdgeUse(r1),
         across[side].opposite,
         EdgeUse(r0, reversed: true),
       ];
-      final middle = b.angle / 2;
       final z = side == 1 ? 1.0 : -1.0;
       faces.add(
         SolidFace(
@@ -241,14 +334,7 @@ class _SheetBuild {
               ? PlaneSurface(
                   Frame3(f.at(0, 0, t * side), f.x, f.y * z, f.z * z),
                 )
-              : CylinderSurface(
-                  frameAt(
-                    f.at(0, 0, height),
-                    f.x,
-                    out * math.cos(middle) + f.y * math.sin(middle),
-                  ),
-                  radius(side),
-                ),
+              : round(side),
           [
             if (side == 1)
               over
@@ -261,16 +347,26 @@ class _SheetBuild {
     }
     for (final k in [0, 1]) {
       final loop = [
-        EdgeUse(posts[k]),
+        EdgeUse(through[k]),
         if (rounds[1][k] case final e?) EdgeUse(e),
         EdgeUse(ends[k], reversed: true),
         if (rounds[0][k] case final e?) EdgeUse(e, reversed: true),
       ];
       final x = k == 0 ? -1.0 : 1.0;
+      final slant = slants[k];
+      final way = first[0][k].point, on = to[0][k].point - way;
       faces.add(
-        SolidFace(PlaneSurface(frameAt(f.at(b.width * k, 0), f.x * x, f.y)), [
-          if (k == 0) loop else [for (final u in loop.reversed) u.opposite],
-        ]),
+        SolidFace(
+          // Shown flat, it is cut straight from one side to the other.
+          slant ??
+              PlaneSurface(
+                frameAt(way, flat ? on.cross(f.z) * x : f.x * x, f.y),
+              ),
+          [
+            if (k == 0) loop else [for (final u in loop.reversed) u.opposite],
+          ],
+          reversed: slant != null && axis.dot(f.x) * x < 0,
+        ),
       );
     }
     piece(b.beyond, _Joint(to, across, ends));
