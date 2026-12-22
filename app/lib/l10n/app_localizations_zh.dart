@@ -586,6 +586,69 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cut => '剪切';
+
+  @override
+  String get exportPdf => '导出为 PDF…';
+
+  @override
+  String get print => '打印…';
+
+  @override
+  String get exportPdfTitle => '导出为 PDF';
+
+  @override
+  String get printTitle => '打印';
+
+  @override
+  String get exportButton => '导出';
+
+  @override
+  String get printPreview => '预览';
+
+  @override
+  String get pdfSheets => '图纸';
+
+  @override
+  String get pdfPaper => '图纸尺寸';
+
+  @override
+  String get pdfPaperFromDrawing => '按图形设置';
+
+  @override
+  String get pdfPaperFit => '图形会缩放以适合纸张。';
+
+  @override
+  String get pdfColors => '颜色';
+
+  @override
+  String get pdfColorsDrawn => '与图形一致';
+
+  @override
+  String get pdfColorsGray => '灰度';
+
+  @override
+  String get pdfColorsBlack => '全部黑色';
+
+  @override
+  String get pdfFileType => 'PDF 文档';
+
+  @override
+  String get preparingPdf => '正在准备 PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return '以下字符无法包含，显示为 ?：$characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return '未包含的图像：$files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return '无法打印：$error';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1166,4 +1229,67 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get cut => '剪下';
+
+  @override
+  String get exportPdf => '匯出為 PDF…';
+
+  @override
+  String get print => '列印…';
+
+  @override
+  String get exportPdfTitle => '匯出為 PDF';
+
+  @override
+  String get printTitle => '列印';
+
+  @override
+  String get exportButton => '匯出';
+
+  @override
+  String get printPreview => '預覽';
+
+  @override
+  String get pdfSheets => '圖紙';
+
+  @override
+  String get pdfPaper => '圖紙大小';
+
+  @override
+  String get pdfPaperFromDrawing => '依圖面設定';
+
+  @override
+  String get pdfPaperFit => '圖面會縮放以符合紙張。';
+
+  @override
+  String get pdfColors => '顏色';
+
+  @override
+  String get pdfColorsDrawn => '與圖面相同';
+
+  @override
+  String get pdfColorsGray => '灰階';
+
+  @override
+  String get pdfColorsBlack => '全部黑色';
+
+  @override
+  String get pdfFileType => 'PDF 文件';
+
+  @override
+  String get preparingPdf => '正在準備 PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return '以下字元無法包含，顯示為 ?：$characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return '未包含的影像：$files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return '無法列印：$error';
+  }
 }

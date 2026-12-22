@@ -587,4 +587,67 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cut => '切り取り';
+
+  @override
+  String get exportPdf => 'PDF として書き出す…';
+
+  @override
+  String get print => '印刷…';
+
+  @override
+  String get exportPdfTitle => 'PDF として書き出す';
+
+  @override
+  String get printTitle => '印刷';
+
+  @override
+  String get exportButton => '書き出す';
+
+  @override
+  String get printPreview => 'プレビュー';
+
+  @override
+  String get pdfSheets => 'シート';
+
+  @override
+  String get pdfPaper => '用紙サイズ';
+
+  @override
+  String get pdfPaperFromDrawing => '図面の設定';
+
+  @override
+  String get pdfPaperFit => '図面は用紙に合わせて拡大縮小されます。';
+
+  @override
+  String get pdfColors => '色';
+
+  @override
+  String get pdfColorsDrawn => '図面のとおり';
+
+  @override
+  String get pdfColorsGray => 'グレースケール';
+
+  @override
+  String get pdfColorsBlack => 'すべて黒';
+
+  @override
+  String get pdfFileType => 'PDF 文書';
+
+  @override
+  String get preparingPdf => 'PDF を準備しています…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return '次の文字は含められず、? と表示されます: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return '含まれなかった画像: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return '印刷できませんでした: $error';
+  }
 }

@@ -596,4 +596,67 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cut => 'काटें';
+
+  @override
+  String get exportPdf => 'PDF के रूप में निर्यात करें…';
+
+  @override
+  String get print => 'प्रिंट करें…';
+
+  @override
+  String get exportPdfTitle => 'PDF के रूप में निर्यात करें';
+
+  @override
+  String get printTitle => 'प्रिंट करें';
+
+  @override
+  String get exportButton => 'निर्यात करें';
+
+  @override
+  String get printPreview => 'पूर्वावलोकन';
+
+  @override
+  String get pdfSheets => 'शीट';
+
+  @override
+  String get pdfPaper => 'काग़ज़ का आकार';
+
+  @override
+  String get pdfPaperFromDrawing => 'ड्रॉइंग के अनुसार';
+
+  @override
+  String get pdfPaperFit => 'ड्रॉइंग को काग़ज़ के आकार में फ़िट किया जाता है।';
+
+  @override
+  String get pdfColors => 'रंग';
+
+  @override
+  String get pdfColorsDrawn => 'जैसा ड्रॉइंग में है';
+
+  @override
+  String get pdfColorsGray => 'ग्रेस्केल';
+
+  @override
+  String get pdfColorsBlack => 'सब काला';
+
+  @override
+  String get pdfFileType => 'PDF दस्तावेज़';
+
+  @override
+  String get preparingPdf => 'PDF तैयार हो रहा है…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'ये वर्ण शामिल नहीं किए जा सके और ? के रूप में दिखते हैं: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'छोड़ी गई छवियाँ: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'प्रिंट नहीं हो सका: $error';
+  }
 }
