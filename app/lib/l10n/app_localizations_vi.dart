@@ -1438,6 +1438,74 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get pdfScaleFit => 'Vừa với giấy';
+
+  @override
+  String get pdfScaleHelp => 'Cho mô hình. Các layout giữ tỷ lệ riêng.';
+
+  @override
+  String get pdfCutOff => 'Ở tỷ lệ này bản vẽ lớn hơn giấy nên các mép bị cắt.';
+
+  @override
+  String get pdfArea => 'Phần của mô hình';
+
+  @override
+  String get pdfAreaAll => 'Toàn bộ';
+
+  @override
+  String get pdfAreaView => 'Phần cửa sổ đang hiển thị';
+
+  @override
+  String get workshopDrawing => 'Bản vẽ chế tạo';
+
+  @override
+  String get workshopDrawingMenu => 'Tạo bản vẽ chế tạo…';
+
+  @override
+  String get workshopTitle => 'Tiêu đề';
+
+  @override
+  String get workshopNumber => 'Số bản vẽ';
+
+  @override
+  String get workshopRevision => 'Bản sửa đổi';
+
+  @override
+  String get workshopMaterial => 'Vật liệu';
+
+  @override
+  String get workshopFinish => 'Hoàn thiện bề mặt';
+
+  @override
+  String get workshopDrawnBy => 'Người vẽ';
+
+  @override
+  String get workshopDate => 'Ngày';
+
+  @override
+  String get workshopHidden => 'Nét khuất';
+
+  @override
+  String get workshopTangent => 'Đường bắt đầu uốn';
+
+  @override
+  String get workshopSection => 'Hình cắt';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Mặt cắt $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Trục đo';
+
+  @override
+  String get workshopBend => 'Uốn';
+
+  @override
+  String get workshopSheet => 'Tờ';
+
+  @override
   String get sketchHintTrim =>
       'Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ.';
 

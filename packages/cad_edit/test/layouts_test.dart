@@ -133,4 +133,30 @@ void main() {
     s.redo();
     expect(d.layouts, [same(plan), same(made)]);
   });
+
+  test('a new layout brings what it uses, and takes it along', () {
+    final d = _drawing(), s = CadEditSession(d);
+    final (made, block) = makeLayout(d, _model);
+    s.changeLayouts(
+      [...d.layouts, made],
+      add: [block],
+      define: CadDefinitions(
+        blocks: [CadBlock('View')],
+        layers: const [CadLayer('VISIBLE')],
+        linetypes: const [CadLinetype('HIDDEN')],
+        dimStyles: const [CadDimStyle('Workshop', {})],
+      ),
+    );
+    List<bool> has() => [
+      d.block('View') != null,
+      d.layer('VISIBLE') != null,
+      d.linetypes.containsKey('HIDDEN'),
+      d.dimStyles.containsKey('Workshop'),
+    ];
+    expect(has(), everyElement(isTrue));
+    s.undo();
+    expect(has(), everyElement(isFalse));
+    s.redo();
+    expect(has(), everyElement(isTrue));
+  });
 }

@@ -1432,6 +1432,74 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get pdfScaleFit => 'พอดีกับกระดาษ';
+
+  @override
+  String get pdfScaleHelp => 'สำหรับโมเดล ส่วนเลย์เอาต์ใช้มาตราส่วนของตัวเอง';
+
+  @override
+  String get pdfCutOff => 'ที่มาตราส่วนนี้แบบใหญ่กว่ากระดาษ ขอบจึงถูกตัดออก';
+
+  @override
+  String get pdfArea => 'ส่วนของโมเดล';
+
+  @override
+  String get pdfAreaAll => 'ทั้งหมด';
+
+  @override
+  String get pdfAreaView => 'ส่วนที่แสดงในหน้าต่าง';
+
+  @override
+  String get workshopDrawing => 'แบบสั่งผลิต';
+
+  @override
+  String get workshopDrawingMenu => 'สร้างแบบสั่งผลิต…';
+
+  @override
+  String get workshopTitle => 'ชื่อแบบ';
+
+  @override
+  String get workshopNumber => 'หมายเลขแบบ';
+
+  @override
+  String get workshopRevision => 'ฉบับแก้ไข';
+
+  @override
+  String get workshopMaterial => 'วัสดุ';
+
+  @override
+  String get workshopFinish => 'ผิวสำเร็จ';
+
+  @override
+  String get workshopDrawnBy => 'เขียนโดย';
+
+  @override
+  String get workshopDate => 'วันที่';
+
+  @override
+  String get workshopHidden => 'เส้นประ (ส่วนที่ถูกบัง)';
+
+  @override
+  String get workshopTangent => 'เส้นเริ่มรอยพับ';
+
+  @override
+  String get workshopSection => 'มุมมองภาพตัด';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'ภาพตัด $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'ไอโซเมตริก';
+
+  @override
+  String get workshopBend => 'รอยพับ';
+
+  @override
+  String get workshopSheet => 'แผ่น';
+
+  @override
   String get sketchHintTrim =>
       'คลิกส่วนของเส้น ส่วนโค้ง หรือวงกลมที่ต้องการตัดออก';
 

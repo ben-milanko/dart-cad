@@ -78,6 +78,22 @@ Solid sweep(
   List<Loop> holes = const [],
   CadVec3? side,
 }) {
+  final whole = sweepInPieces(outer, path, holes: holes, side: side);
+  final result = tidySolid(whole, 1e-7 * whole.bounds.diagonal);
+  if (result.problems().isNotEmpty) throw _itself;
+  return result;
+}
+
+const _itself = SolidException('The sweep would run into itself.');
+
+/// As [sweep], with a face of its own for each side of the outline along
+/// each piece of the path.
+Solid sweepInPieces(
+  Loop outer,
+  List<PathPiece> path, {
+  List<Loop> holes = const [],
+  CadVec3? side,
+}) {
   final loops = checkedOutlines(outer, holes);
   final first = sweepFrame(path, side);
   final pieces = <_Piece>[];
@@ -194,32 +210,24 @@ Solid sweep(
         ),
       ]),
   ];
-  const itself = SolidException('The sweep would run into itself.');
   // Pieces next to each other are on either side of the cut between them.
   for (var i = 0; i < bodies.length; i++) {
     for (var j = i + 2; j < bodies.length; j++) {
       if (closed && i == 0 && j == bodies.length - 1) continue;
       if (!bodies[i].bounds.touches(bodies[j].bounds, -near)) continue;
-      if (!intersectSolids(bodies[i], bodies[j]).isEmpty) throw itself;
+      if (!intersectSolids(bodies[i], bodies[j]).isEmpty) throw _itself;
     }
   }
-  final Solid whole;
-  if (closed) {
-    whole = assembleSolid([for (final s in sides) ...s]);
-  } else {
-    whole = Solid([
-      SolidLump(
-        SolidShell([
-          cuts.first.cap(facingBack: true),
-          cuts.last.cap(facingBack: false),
-          for (final s in sides) ...s,
-        ]),
-      ),
-    ]);
-  }
-  final result = tidySolid(whole, near);
-  if (result.problems().isNotEmpty) throw itself;
-  return result;
+  if (closed) return assembleSolid([for (final s in sides) ...s]);
+  return Solid([
+    SolidLump(
+      SolidShell([
+        cuts.first.cap(facingBack: true),
+        cuts.last.cap(facingBack: false),
+        for (final s in sides) ...s,
+      ]),
+    ),
+  ]);
 }
 
 /// [f] turned the short way that takes the direction [d] to [e].
