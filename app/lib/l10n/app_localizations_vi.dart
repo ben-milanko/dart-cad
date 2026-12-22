@@ -818,4 +818,51 @@ class AppLocalizationsVi extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'Không thể in: $error';
   }
+
+  @override
+  String get sheetBase => 'Tấm đế';
+
+  @override
+  String get sheetAddHem => 'Thêm viền gấp';
+
+  @override
+  String get sheetStartMiter => 'Góc vát đầu';
+
+  @override
+  String get sheetEndMiter => 'Góc vát cuối';
+
+  @override
+  String get sheetReliefWidth => 'Chiều rộng rãnh';
+
+  @override
+  String get sheetReliefDepth => 'Chiều sâu rãnh';
+
+  @override
+  String get sheetMeasure => 'Chiều dài tính từ';
+
+  @override
+  String get sheetMeasureOutside => 'Mặt ngoài';
+
+  @override
+  String get sheetMeasureTangent => 'Cuối đoạn uốn';
+
+  @override
+  String get sheetHoles => 'Lỗ';
+
+  @override
+  String sheetHole(int number) {
+    return 'Lỗ $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Lỗ tròn';
+
+  @override
+  String get sheetRectangularHole => 'Lỗ chữ nhật';
+
+  @override
+  String get sheetDeleteHole => 'Xóa lỗ';
+
+  @override
+  String get sheetWidth => 'Chiều rộng';
 }

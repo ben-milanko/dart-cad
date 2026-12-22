@@ -219,5 +219,20 @@
   "preparingPdf": "Preparando o PDF…",
   "pdfMissingCharacters": "Estes caracteres não puderam ser incluídos e aparecem como ?: {characters}",
   "pdfMissingImages": "Imagens omitidas: {files}",
-  "couldNotPrint": "Não foi possível imprimir: {error}"
+  "couldNotPrint": "Não foi possível imprimir: {error}",
+  "sheetBase": "Base",
+  "sheetAddHem": "Adicionar bainha",
+  "sheetStartMiter": "Meia-esquadria inicial",
+  "sheetEndMiter": "Meia-esquadria final",
+  "sheetReliefWidth": "Largura do alívio",
+  "sheetReliefDepth": "Profundidade do alívio",
+  "sheetMeasure": "Comprimento a partir de",
+  "sheetMeasureOutside": "Faces externas",
+  "sheetMeasureTangent": "Fim da dobra",
+  "sheetHoles": "Furos",
+  "sheetHole": "Furo {number}",
+  "sheetRoundHole": "Furo redondo",
+  "sheetRectangularHole": "Furo retangular",
+  "sheetDeleteHole": "Excluir furo",
+  "sheetWidth": "Largura"
 }

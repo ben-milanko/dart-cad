@@ -219,5 +219,20 @@
   "preparingPdf": "Đang chuẩn bị PDF…",
   "pdfMissingCharacters": "Không thể đưa vào các ký tự này nên chúng hiện thành ?: {characters}",
   "pdfMissingImages": "Hình ảnh bị bỏ qua: {files}",
-  "couldNotPrint": "Không thể in: {error}"
+  "couldNotPrint": "Không thể in: {error}",
+  "sheetBase": "Tấm đế",
+  "sheetAddHem": "Thêm viền gấp",
+  "sheetStartMiter": "Góc vát đầu",
+  "sheetEndMiter": "Góc vát cuối",
+  "sheetReliefWidth": "Chiều rộng rãnh",
+  "sheetReliefDepth": "Chiều sâu rãnh",
+  "sheetMeasure": "Chiều dài tính từ",
+  "sheetMeasureOutside": "Mặt ngoài",
+  "sheetMeasureTangent": "Cuối đoạn uốn",
+  "sheetHoles": "Lỗ",
+  "sheetHole": "Lỗ {number}",
+  "sheetRoundHole": "Lỗ tròn",
+  "sheetRectangularHole": "Lỗ chữ nhật",
+  "sheetDeleteHole": "Xóa lỗ",
+  "sheetWidth": "Chiều rộng"
 }

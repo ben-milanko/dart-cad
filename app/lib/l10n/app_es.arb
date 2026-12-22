@@ -219,5 +219,20 @@
   "preparingPdf": "Preparando el PDF…",
   "pdfMissingCharacters": "Estos caracteres no se pudieron incluir y aparecen como ?: {characters}",
   "pdfMissingImages": "Imágenes omitidas: {files}",
-  "couldNotPrint": "No se pudo imprimir: {error}"
+  "couldNotPrint": "No se pudo imprimir: {error}",
+  "sheetBase": "Base",
+  "sheetAddHem": "Añadir dobladillo",
+  "sheetStartMiter": "Inglete inicial",
+  "sheetEndMiter": "Inglete final",
+  "sheetReliefWidth": "Ancho del desahogo",
+  "sheetReliefDepth": "Profundidad del desahogo",
+  "sheetMeasure": "Longitud desde",
+  "sheetMeasureOutside": "Caras exteriores",
+  "sheetMeasureTangent": "Fin del pliegue",
+  "sheetHoles": "Agujeros",
+  "sheetHole": "Agujero {number}",
+  "sheetRoundHole": "Agujero redondo",
+  "sheetRectangularHole": "Agujero rectangular",
+  "sheetDeleteHole": "Eliminar agujero",
+  "sheetWidth": "Ancho"
 }

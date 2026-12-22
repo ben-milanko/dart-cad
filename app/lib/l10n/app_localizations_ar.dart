@@ -838,4 +838,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'تعذّرت الطباعة: $error';
   }
+
+  @override
+  String get sheetBase => 'القاعدة';
+
+  @override
+  String get sheetAddHem => 'إضافة طية حافة';
+
+  @override
+  String get sheetStartMiter => 'شطف البداية';
+
+  @override
+  String get sheetEndMiter => 'شطف النهاية';
+
+  @override
+  String get sheetReliefWidth => 'عرض التحرير';
+
+  @override
+  String get sheetReliefDepth => 'عمق التحرير';
+
+  @override
+  String get sheetMeasure => 'الطول من';
+
+  @override
+  String get sheetMeasureOutside => 'الأوجه الخارجية';
+
+  @override
+  String get sheetMeasureTangent => 'نهاية الثني';
+
+  @override
+  String get sheetHoles => 'الثقوب';
+
+  @override
+  String sheetHole(int number) {
+    return 'ثقب $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'ثقب دائري';
+
+  @override
+  String get sheetRectangularHole => 'ثقب مستطيل';
+
+  @override
+  String get sheetDeleteHole => 'حذف الثقب';
+
+  @override
+  String get sheetWidth => 'العرض';
 }

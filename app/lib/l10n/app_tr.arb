@@ -219,5 +219,20 @@
   "preparingPdf": "PDF hazırlanıyor…",
   "pdfMissingCharacters": "Bu karakterler eklenemedi ve ? olarak görünüyor: {characters}",
   "pdfMissingImages": "Eklenmeyen görüntüler: {files}",
-  "couldNotPrint": "Yazdırılamadı: {error}"
+  "couldNotPrint": "Yazdırılamadı: {error}",
+  "sheetBase": "Taban",
+  "sheetAddHem": "Kenar kıvrımı ekle",
+  "sheetStartMiter": "Başlangıç gönyesi",
+  "sheetEndMiter": "Bitiş gönyesi",
+  "sheetReliefWidth": "Boşaltma genişliği",
+  "sheetReliefDepth": "Boşaltma derinliği",
+  "sheetMeasure": "Uzunluk başlangıcı",
+  "sheetMeasureOutside": "Dış yüzeyler",
+  "sheetMeasureTangent": "Büküm sonu",
+  "sheetHoles": "Delikler",
+  "sheetHole": "Delik {number}",
+  "sheetRoundHole": "Yuvarlak delik",
+  "sheetRectangularHole": "Dikdörtgen delik",
+  "sheetDeleteHole": "Deliği sil",
+  "sheetWidth": "Genişlik"
 }
