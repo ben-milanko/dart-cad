@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get entityTolerance => 'تفاوت';
 
   @override
+  String get entityAttributeDefinition => 'تعريف سمة';
+
+  @override
   String get commandLine => 'خط';
 
   @override
@@ -294,6 +297,9 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'نص';
+
+  @override
+  String get commandAttribute => 'سمة';
 
   @override
   String get commandPoint => 'نقطة';
@@ -387,6 +393,9 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'نقطة';
+
+  @override
+  String get helpAttdef => 'نص تحمل كل نسخة من الكتلة قيمة خاصة بها له';
 
   @override
   String get helpDimlinear => 'بُعد أفقي أو رأسي';
@@ -539,6 +548,17 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'أدخل النص';
+
+  @override
+  String get promptAttributeTag => 'أدخل علامة السمة (اسمها بدون مسافات)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'أدخل السؤال الذي يُطرح عند إدراج الكتلة، أو اضغط Enter لتركه فارغًا';
+
+  @override
+  String get promptAttributeDefault =>
+      'أدخل القيمة الافتراضية، أو اضغط Enter لتركها فارغة';
 
   @override
   String get promptMtextCorner => 'حدد الركن المقابل (أو اكتب عرضًا)';

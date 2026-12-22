@@ -279,6 +279,9 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get entityTolerance => 'Допуск';
 
   @override
+  String get entityAttributeDefinition => 'Визначення атрибута';
+
+  @override
   String get commandLine => 'Відрізок';
 
   @override
@@ -295,6 +298,9 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Текст';
+
+  @override
+  String get commandAttribute => 'Атрибут';
 
   @override
   String get commandPoint => 'Точка';
@@ -388,6 +394,10 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Точка';
+
+  @override
+  String get helpAttdef =>
+      'Текст, який має власне значення в кожному входженні блоку';
 
   @override
   String get helpDimlinear => 'Горизонтальний або вертикальний розмір';
@@ -542,6 +552,17 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Введіть текст';
+
+  @override
+  String get promptAttributeTag => 'Введіть тег атрибута (ім\'я без пробілів)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Введіть запитання, яке ставиться під час вставлення блоку, або натисніть Enter, якщо воно не потрібне';
+
+  @override
+  String get promptAttributeDefault =>
+      'Введіть типове значення або натисніть Enter, якщо його немає';
 
   @override
   String get promptMtextCorner => 'Протилежний кут (або введіть ширину)';

@@ -249,7 +249,12 @@ void main() {
         b.add(b.entity(DwgType.insert, 0x47)..insert(scaleCode: 3));
         // INSERT of an unknown block draws nothing.
         b.add(b.entity(DwgType.insert, 0x48)..insert(block: 0x777));
-        for (final t in [DwgType.block, DwgType.endblk, DwgType.attdef]) {
+        b.add(
+          b.entity(DwgType.attdef, 0x53, const Ent(entmode: 0, owner: H.blockB))
+            ..text('DEFAULT')
+            ..attdefTail('Which?'),
+        );
+        for (final t in [DwgType.block, DwgType.endblk]) {
           b.add(b.entity(t, 0x50 + t, const Ent(entmode: 0, owner: H.blockB)));
         }
         final d = build(b);
@@ -264,7 +269,10 @@ void main() {
         expect(d.blocks['XR']!.isOverlay, isFalse);
         expect(d.blocks['OV']!.isXref, isTrue);
         expect(d.blocks['OV']!.isOverlay, isTrue);
-        expect(d.blocks['B']!.entities.single, isA<CadCircle>());
+        final [circle, definition] = d.blocks['B']!.entities;
+        expect(circle, isA<CadCircle>());
+        final def = definition as CadAttributeDefinition;
+        expect((def.tag, def.text, def.prompt), ('TAG', 'DEFAULT', 'Which?'));
 
         final inserts = d.modelSpace.whereType<CadInsert>().toList();
         expect(inserts, hasLength(4));

@@ -248,10 +248,9 @@ void main() {
     test('attribute definitions of a block', () {
       final def = after.block('Title')!.attributeDefinitions.single;
       expect(def.prompt, 'Drawing number?');
-      final a = def.attribute;
-      expect((a.tag, a.text, a.props.layer), ('DWGNO', 'none', 'Tags'));
-      expect((a.verify, a.preset, a.constant), (true, true, false));
-      expect(a.vAlign, CadTextVAlign.middle);
+      expect((def.tag, def.text, def.props.layer), ('DWGNO', 'none', 'Tags'));
+      expect((def.verify, def.preset, def.constant), (true, true, false));
+      expect(def.vAlign, CadTextVAlign.middle);
     });
 
     test('leaders', () {
@@ -425,14 +424,40 @@ void main() {
 0 EOF
 '''),
       );
-      expect(d.omitted, {
-        'VIEW': 1,
-        'ATTDEF': 3,
-        'XDATA': 2,
-        'MULTILEADER': 2,
-        'GROUP': 1,
-      });
+      expect(d.omitted, {'VIEW': 1, 'XDATA': 2, 'MULTILEADER': 2, 'GROUP': 1});
       expect(d.simplified, {'LTYPE': 1, 'ATTDEF': 1});
+      expect(
+        d.modelSpace.whereType<CadAttributeDefinition>().map((a) => a.tag),
+        ['A', 'A'],
+      );
+      expect(d.block('*Paper_Space')!.attributeDefinitions, hasLength(1));
+    });
+
+    test('attribute definitions outside a block are saved in place', () {
+      const definition = CadAttributeDefinition(
+        CadEntityProps(layer: 'Tags'),
+        tag: 'NO',
+        text: '1',
+        prompt: 'Number?',
+        position: CadVec3(3, 4),
+        height: 2,
+        hidden: true,
+      );
+      final back = readDxf(
+        encodeDxf(
+          CadDrawing(
+            layers: {'Tags': const CadLayer('Tags')},
+            modelSpace: [
+              definition,
+              const CadPoint(CadEntityProps(), position: CadVec3.zero),
+            ],
+          ),
+        ),
+      );
+      expect(back.omitted, isEmpty);
+      final a = back.modelSpace.first as CadAttributeDefinition;
+      expect((a.tag, a.text, a.prompt, a.hidden), ('NO', '1', 'Number?', true));
+      expect((a.position, a.props.layer), (const CadVec3(3, 4), 'Tags'));
     });
 
     test('entities kept in a plainer form', () {
@@ -556,16 +581,14 @@ void main() {
         'SITE|Door': CadBlock(
           'SITE|Door',
           fromXref: true,
-          entities: [secret],
-          attributeDefinitions: const [
-            CadAttributeDefinition(
-              CadAttribute(
-                loaded,
-                tag: 'T',
-                text: '',
-                position: CadVec3.zero,
-                height: 1,
-              ),
+          entities: [
+            secret,
+            const CadAttributeDefinition(
+              loaded,
+              tag: 'T',
+              text: '',
+              position: CadVec3.zero,
+              height: 1,
             ),
           ],
         ),

@@ -61,6 +61,7 @@ String entityTypeLabel(CadEntity e, DartCadViewerLocalizations s) =>
       CadSolid() => s.entitySolid,
       CadFace() => s.entity3dFace,
       CadSpline() => s.entitySpline,
+      CadAttributeDefinition() => s.entityAttributeDefinition,
       CadText() => s.entityText,
       CadMText() => s.entityMText,
       CadInsert(:final block) =>
@@ -117,6 +118,7 @@ String commandLabel(String command, DartCadViewerLocalizations s) =>
       'EXPLODE' => s.commandExplode,
       'MATCHPROP' => s.commandMatchProperties,
       'ERASE' => s.commandErase,
+      'ATTDEF' => s.commandAttribute,
       _ => command,
     };
 
@@ -134,6 +136,7 @@ String commandDescription(String name, DartCadViewerLocalizations s) =>
       'TEXT' => s.helpText,
       'MTEXT' => s.helpMtext,
       'POINT' => s.helpPoint,
+      'ATTDEF' => s.helpAttdef,
       'DIMLINEAR' => s.helpDimlinear,
       'DIMALIGNED' => s.helpDimaligned,
       'HATCH' => s.helpHatch,
