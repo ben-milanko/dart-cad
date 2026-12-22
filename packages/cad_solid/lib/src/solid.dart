@@ -449,31 +449,46 @@ class Solid {
         return Containment.boundary;
       }
     }
+    switch (enclosure(p, tolerance: tolerance)) {
+      case 0:
+        return Containment.outside;
+      case 1:
+        return Containment.inside;
+      default:
+        throw const SolidException(
+          'Could not tell whether a point is inside the solid.',
+        );
+    }
+  }
+
+  /// How many times the faces go around [p], which must not be on one: 1
+  /// inside, 0 outside, and -1 inside faces that are all turned inwards.
+  /// Null when it can't be told.
+  int? enclosure(CadVec3 p, {double tolerance = 0}) {
     // Count the faces a ray leaves and enters through. A ray that grazes
     // one or meets an edge says nothing, so take another.
     final far = bounds.diagonal + (p - bounds.center).length;
     for (final d in _rays) {
       final sum = _crossings(p, d.normalized(), far, tolerance);
-      if (sum == 0) return Containment.outside;
-      if (sum == 1) return Containment.inside;
+      if (sum != null) return sum;
     }
-    throw const SolidException(
-      'Could not tell whether a point is inside the solid.',
-    );
+    return null;
   }
 
   /// Exits less entries along a ray, or null when it isn't clear.
   int? _crossings(CadVec3 p, CadVec3 d, double far, double tolerance) {
+    // Room for rounding, so that no hit is lost between two faces.
+    final slack = math.max(tolerance, 1e-10 * far + 1e-13 * p.length);
     var sum = 0;
     for (final f in faces) {
-      final range = _rayRange(f.bounds, p, d, tolerance);
+      final range = _rayRange(f.bounds, p, d, slack);
       if (range == null) continue;
       final hits = lineHits(f.surface, p, d, range.$1, range.$2);
       if (hits == null) return null;
       for (final t in hits) {
         if (t <= 0) continue;
         final q = p + d * t;
-        switch (f.locate(q, math.max(tolerance, 1e-13 * far))) {
+        switch (f.locate(q, slack)) {
           case Containment.outside:
             continue;
           case Containment.boundary:
@@ -505,8 +520,10 @@ class Solid {
 
   /// What is wrong with the solid's structure; empty when it is sound.
   /// Every edge must join two faces that run along it in opposite
-  /// directions, and every corner must be where its curves and surfaces are.
-  List<String> problems({double tolerance = 1e-6}) {
+  /// directions, and every corner must be where its curves and surfaces are,
+  /// within [tolerance] or else a fraction of the solid's size.
+  List<String> problems({double? tolerance}) {
+    tolerance ??= 5e-7 * bounds.diagonal;
     final out = <String>[];
     final uses = <SolidEdge, List<bool>>{};
     for (final f in faces) {
@@ -619,7 +636,7 @@ List<Root>? functionRoots(
   }
   final out = <Root>[];
   void add(double t, bool touching) {
-    // Two roots with nothing above [zero] between them are one touch.
+    // Two roots with next to nothing between them are one touch.
     if (out.isNotEmpty) {
       final last = out.last.at;
       if ((t - last).abs() <= 1e-12 * (to - from)) {
@@ -691,27 +708,26 @@ List<Root>? functionRoots(
 
   if (v[0].abs() <= zero) add(from, v[0].sign == v[1].sign);
   for (var i = 0; i <= n; i++) {
-    if (i > 0 && i < n) {
-      final a = v[i - 1].abs(), m = v[i].abs(), b = v[i + 1].abs();
-      final s = v[i].sign;
-      if (m <= a && m <= b && v[i - 1].sign == s && v[i + 1].sign == s) {
-        // A dip towards zero that may touch or cross it between samples.
-        final t = lowest(at(i - 1), at(i + 1), s);
-        final ft = f(t);
-        if (ft * s < 0) {
-          if (t > at(i)) {
-            // Both crossings are in the next step.
-            add(cross(at(i), v[i], t, ft), false);
-            add(cross(t, ft, at(i + 1), v[i + 1]), false);
-          } else {
-            add(cross(at(i - 1), v[i - 1], t, ft), false);
-            add(cross(t, ft, at(i), v[i]), false);
-          }
-        } else if (ft.abs() <= zero) {
-          add(t, true);
-        }
-        continue;
+    // A dip towards zero that may touch or cross it between samples, also
+    // right after the start or before the end.
+    final p = math.max(i - 1, 0), q = math.min(i + 1, n);
+    final s = v[i].sign, m = v[i].abs();
+    if (m <= v[p].abs() &&
+        m <= v[q].abs() &&
+        v[p].sign == s &&
+        v[q].sign == s) {
+      final t = lowest(at(p), at(q), s);
+      final ft = f(t);
+      if (ft * s < 0) {
+        final j = t > at(i) ? i : i - 1;
+        add(cross(at(j), v[j], t, ft), false);
+        add(cross(t, ft, at(j + 1), v[j + 1]), false);
+      } else if (ft.abs() <= zero &&
+          t - from > 1e-6 * step &&
+          to - t > 1e-6 * step) {
+        add(t, true);
       }
+      continue;
     }
     if (i < n) {
       if (v[i] == 0) {
