@@ -9,6 +9,7 @@ import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_l10n.dart';
 import 'cad_view_controller.dart';
 
+part 'cad_commands_draw.dart';
 part 'cad_commands_edit.dart';
 
 CadVec3 _v(Offset p) => CadVec3(p.dx, p.dy);
@@ -164,6 +165,12 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'DIV' || 'DIVIDE' => DivideCommand(c),
       'ME' || 'MEASURE' => DivideCommand(c, measure: true),
       'AL' || 'ALIGN' => AlignCommand(c),
+      'XL' || 'XLINE' => XlineCommand(c),
+      'RAY' => XlineCommand(c, ray: true),
+      'SPL' || 'SPLINE' => SplineCommand(c),
+      'DO' || 'DONUT' => DonutCommand(c),
+      'LI' || 'LS' || 'LIST' => ListCommand(c),
+      'ID' => IdCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       _ => null,
     };
@@ -181,6 +188,10 @@ const commandHelp = <(String, String, String)>[
   ('TEXT', 'T', 'Single-line text'),
   ('MTEXT', 'MT', 'Text on several lines, wrapped in a box'),
   ('POINT', 'PO', 'Point'),
+  ('SPLINE', 'SPL', 'Smooth curve through points'),
+  ('XLINE', 'XL', 'Construction line without ends'),
+  ('RAY', '', 'Line that starts at a point and never ends'),
+  ('DONUT', 'DO', 'Filled ring or disc'),
   ('DIMLINEAR', 'DLI', 'Horizontal or vertical dimension'),
   ('DIMALIGNED', 'DAL', 'Dimension aligned to two points'),
   ('HATCH', 'H', 'Fill an area or closed objects'),
@@ -215,6 +226,8 @@ const commandHelp = <(String, String, String)>[
   ('ZOOM', 'Z', 'Zoom extents or window'),
   ('DIST', 'DI', 'Measure a distance'),
   ('AREA', 'AA', 'Measure an area and its perimeter'),
+  ('LIST', 'LI', 'Tell the layer, position and size of objects'),
+  ('ID', '', 'Tell the coordinates of a point'),
   ('FIND', '', 'Find text in the drawing'),
 ];
 
