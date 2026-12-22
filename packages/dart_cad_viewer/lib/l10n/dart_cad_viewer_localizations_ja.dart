@@ -1130,4 +1130,13 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => '位置合わせ点に基づいて尺度を変更しますか? <いいえ>';
+
+  @override
+  String get helpMview => 'レイアウト上のビューポートにモデルを表示';
+
+  @override
+  String get keywordFit => 'フィット';
+
+  @override
+  String get noteViewportOnLayout => 'ビューポートはレイアウト上に作成します。先にレイアウトを開いてください。';
 }

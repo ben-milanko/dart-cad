@@ -247,5 +247,9 @@
   "sheetCornerCovers": "Перекрывает другой",
   "sheetCornerCovered": "Перекрыт другим",
   "sheetGap": "Зазор",
-  "sheetCloseCorners": "Замкнуть углы"
+  "sheetCloseCorners": "Замкнуть углы",
+  "propWidth": "Ширина",
+  "propViewLocked": "Вид заблокирован",
+  "propViewOn": "Включён",
+  "propFrozenLayers": "Замороженные слои"
 }

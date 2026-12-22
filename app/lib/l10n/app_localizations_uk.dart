@@ -925,4 +925,16 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Замкнути кути';
+
+  @override
+  String get propWidth => 'Ширина';
+
+  @override
+  String get propViewLocked => 'Вигляд заблоковано';
+
+  @override
+  String get propViewOn => 'Увімкнено';
+
+  @override
+  String get propFrozenLayers => 'Заморожені шари';
 }

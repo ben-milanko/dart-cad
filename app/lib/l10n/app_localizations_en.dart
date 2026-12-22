@@ -909,6 +909,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Close corners';
+
+  @override
+  String get propWidth => 'Width';
+
+  @override
+  String get propViewLocked => 'View locked';
+
+  @override
+  String get propViewOn => 'On';
+
+  @override
+  String get propFrozenLayers => 'Frozen layers';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1812,6 +1824,18 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetCloseCorners => 'Close corners';
+
+  @override
+  String get propWidth => 'Width';
+
+  @override
+  String get propViewLocked => 'View locked';
+
+  @override
+  String get propViewOn => 'On';
+
+  @override
+  String get propFrozenLayers => 'Frozen layers';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2715,4 +2739,16 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetCloseCorners => 'Close corners';
+
+  @override
+  String get propWidth => 'Width';
+
+  @override
+  String get propViewLocked => 'View locked';
+
+  @override
+  String get propViewOn => 'On';
+
+  @override
+  String get propFrozenLayers => 'Frozen layers';
 }

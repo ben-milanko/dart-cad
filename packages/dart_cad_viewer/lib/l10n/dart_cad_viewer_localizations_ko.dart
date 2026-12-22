@@ -1130,4 +1130,13 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => '정렬점을 기준으로 객체의 축척을 조정합니까? <아니요>';
+
+  @override
+  String get helpMview => '배치의 뷰포트에 모형 표시';
+
+  @override
+  String get keywordFit => '맞춤';
+
+  @override
+  String get noteViewportOnLayout => '뷰포트는 배치에 만듭니다. 먼저 배치를 여십시오.';
 }

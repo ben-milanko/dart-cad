@@ -340,5 +340,8 @@
   "promptAlignTo2": "Określ drugi punkt docelowy",
   "promptAlignFrom3": "Określ trzeci punkt źródłowy (Enter, aby kontynuować)",
   "promptAlignTo3": "Określ trzeci punkt docelowy",
-  "promptAlignScale": "Skalować obiekty do punktów dopasowania? <Nie>"
+  "promptAlignScale": "Skalować obiekty do punktów dopasowania? <Nie>",
+  "helpMview": "Pokaż model na układzie, w rzutni",
+  "keywordFit": "Dopasuj",
+  "noteViewportOnLayout": "Rzutnie umieszcza się na układzie. Najpierw otwórz układ."
 }

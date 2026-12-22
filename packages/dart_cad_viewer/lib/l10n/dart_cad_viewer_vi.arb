@@ -340,5 +340,8 @@
   "promptAlignTo2": "Chỉ định điểm đích thứ hai",
   "promptAlignFrom3": "Chỉ định điểm nguồn thứ ba (Enter để tiếp tục)",
   "promptAlignTo3": "Chỉ định điểm đích thứ ba",
-  "promptAlignScale": "Đổi tỷ lệ đối tượng theo các điểm căn chỉnh? <Không>"
+  "promptAlignScale": "Đổi tỷ lệ đối tượng theo các điểm căn chỉnh? <Không>",
+  "helpMview": "Hiển thị mô hình trên layout, trong khung nhìn",
+  "keywordFit": "Vừa khít",
+  "noteViewportOnLayout": "Khung nhìn nằm trên layout. Hãy mở một layout trước."
 }

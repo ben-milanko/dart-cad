@@ -1130,6 +1130,15 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => '是否基于对齐点缩放对象？<否>';
+
+  @override
+  String get helpMview => '在布局的视口中显示模型';
+
+  @override
+  String get keywordFit => '布满';
+
+  @override
+  String get noteViewportOnLayout => '视口只能放在布局上。请先打开一个布局。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2254,4 +2263,13 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptAlignScale => '是否依對齊點縮放物件？<否>';
+
+  @override
+  String get helpMview => '在配置的視埠中顯示模型';
+
+  @override
+  String get keywordFit => '佈滿';
+
+  @override
+  String get noteViewportOnLayout => '視埠只能放在配置上。請先開啟一個配置。';
 }

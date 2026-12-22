@@ -1167,4 +1167,14 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Skalakan objek ke titik penyejajaran? <Tidak>';
+
+  @override
+  String get helpMview => 'Tampilkan model pada layout, dalam viewport';
+
+  @override
+  String get keywordFit => 'Paskan';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Viewport ditempatkan pada layout. Buka layout terlebih dahulu.';
 }

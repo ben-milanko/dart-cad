@@ -1538,6 +1538,7 @@ class _DxfReader {
             ?_layerByHandle[t.value.trim().toUpperCase()],
       ],
       on: r.i(90) & 0x20000 == 0,
+      locked: r.i(90) & 0x4000 != 0,
     );
   }
 

@@ -247,5 +247,9 @@
   "sheetCornerCovers": "Copre l'altra",
   "sheetCornerCovered": "Coperta dall'altra",
   "sheetGap": "Gioco",
-  "sheetCloseCorners": "Chiudi angoli"
+  "sheetCloseCorners": "Chiudi angoli",
+  "propWidth": "Larghezza",
+  "propViewLocked": "Vista bloccata",
+  "propViewOn": "Attiva",
+  "propFrozenLayers": "Layer congelati"
 }

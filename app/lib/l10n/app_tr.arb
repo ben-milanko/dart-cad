@@ -247,5 +247,9 @@
   "sheetCornerCovers": "Diğerini örter",
   "sheetCornerCovered": "Diğeri örter",
   "sheetGap": "Boşluk",
-  "sheetCloseCorners": "Köşeleri kapat"
+  "sheetCloseCorners": "Köşeleri kapat",
+  "propWidth": "Genişlik",
+  "propViewLocked": "Görünüm kilitli",
+  "propViewOn": "Açık",
+  "propFrozenLayers": "Dondurulmuş katmanlar"
 }

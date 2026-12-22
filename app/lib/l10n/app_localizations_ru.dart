@@ -922,4 +922,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Замкнуть углы';
+
+  @override
+  String get propWidth => 'Ширина';
+
+  @override
+  String get propViewLocked => 'Вид заблокирован';
+
+  @override
+  String get propViewOn => 'Включён';
+
+  @override
+  String get propFrozenLayers => 'Замороженные слои';
 }

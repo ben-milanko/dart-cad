@@ -247,5 +247,9 @@
   "sheetCornerCovers": "Перекриває інший",
   "sheetCornerCovered": "Перекритий іншим",
   "sheetGap": "Зазор",
-  "sheetCloseCorners": "Замкнути кути"
+  "sheetCloseCorners": "Замкнути кути",
+  "propWidth": "Ширина",
+  "propViewLocked": "Вигляд заблоковано",
+  "propViewOn": "Увімкнено",
+  "propFrozenLayers": "Заморожені шари"
 }

@@ -1186,5 +1186,21 @@
   "sheetCloseCorners": "Close corners",
   "@sheetCloseCorners": {
     "description": "Button: closes every open corner between two flanges."
+  },
+  "propWidth": "Width",
+  "@propWidth": {
+    "description": "Properties palette: width of a viewport."
+  },
+  "propViewLocked": "View locked",
+  "@propViewLocked": {
+    "description": "Properties palette: switch that keeps zooming and panning in a viewport from changing what it shows."
+  },
+  "propViewOn": "On",
+  "@propViewOn": {
+    "description": "Properties palette: switch for whether a viewport shows the model."
+  },
+  "propFrozenLayers": "Frozen layers",
+  "@propFrozenLayers": {
+    "description": "Properties palette: names of the layers a viewport hides."
   }
 }

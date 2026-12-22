@@ -1621,6 +1621,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close corners'**
   String get sheetCloseCorners;
+
+  /// Properties palette: width of a viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get propWidth;
+
+  /// Properties palette: switch that keeps zooming and panning in a viewport from changing what it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'View locked'**
+  String get propViewLocked;
+
+  /// Properties palette: switch for whether a viewport shows the model.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get propViewOn;
+
+  /// Properties palette: names of the layers a viewport hides.
+  ///
+  /// In en, this message translates to:
+  /// **'Frozen layers'**
+  String get propFrozenLayers;
 }
 
 class _AppLocalizationsDelegate

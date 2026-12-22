@@ -1142,4 +1142,14 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => 'ปรับขนาดวัตถุตามจุดจัดแนวหรือไม่ <ไม่>';
+
+  @override
+  String get helpMview => 'แสดงโมเดลบนเลย์เอาต์ในวิวพอร์ต';
+
+  @override
+  String get keywordFit => 'พอดี';
+
+  @override
+  String get noteViewportOnLayout =>
+      'วิวพอร์ตต้องอยู่บนเลย์เอาต์ เปิดเลย์เอาต์ก่อน';
 }
