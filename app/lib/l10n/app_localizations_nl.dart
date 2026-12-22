@@ -596,4 +596,68 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get cut => 'Knippen';
+
+  @override
+  String get exportPdf => 'Exporteren als PDF…';
+
+  @override
+  String get print => 'Afdrukken…';
+
+  @override
+  String get exportPdfTitle => 'Exporteren als PDF';
+
+  @override
+  String get printTitle => 'Afdrukken';
+
+  @override
+  String get exportButton => 'Exporteren';
+
+  @override
+  String get printPreview => 'Voorbeeld';
+
+  @override
+  String get pdfSheets => 'Bladen';
+
+  @override
+  String get pdfPaper => 'Papierformaat';
+
+  @override
+  String get pdfPaperFromDrawing => 'Uit de tekening';
+
+  @override
+  String get pdfPaperFit =>
+      'De tekening wordt passend gemaakt voor het papier.';
+
+  @override
+  String get pdfColors => 'Kleuren';
+
+  @override
+  String get pdfColorsDrawn => 'Zoals getekend';
+
+  @override
+  String get pdfColorsGray => 'Grijstinten';
+
+  @override
+  String get pdfColorsBlack => 'Alles zwart';
+
+  @override
+  String get pdfFileType => 'PDF-document';
+
+  @override
+  String get preparingPdf => 'PDF voorbereiden…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Deze tekens konden niet worden opgenomen en verschijnen als ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Weggelaten afbeeldingen: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Kan niet afdrukken: $error';
+  }
 }

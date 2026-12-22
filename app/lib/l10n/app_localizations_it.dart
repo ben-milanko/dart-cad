@@ -594,4 +594,67 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get cut => 'Taglia';
+
+  @override
+  String get exportPdf => 'Esporta come PDF…';
+
+  @override
+  String get print => 'Stampa…';
+
+  @override
+  String get exportPdfTitle => 'Esporta come PDF';
+
+  @override
+  String get printTitle => 'Stampa';
+
+  @override
+  String get exportButton => 'Esporta';
+
+  @override
+  String get printPreview => 'Anteprima';
+
+  @override
+  String get pdfSheets => 'Tavole';
+
+  @override
+  String get pdfPaper => 'Formato carta';
+
+  @override
+  String get pdfPaperFromDrawing => 'Dal disegno';
+
+  @override
+  String get pdfPaperFit => 'Il disegno viene adattato al foglio.';
+
+  @override
+  String get pdfColors => 'Colori';
+
+  @override
+  String get pdfColorsDrawn => 'Come nel disegno';
+
+  @override
+  String get pdfColorsGray => 'Scala di grigi';
+
+  @override
+  String get pdfColorsBlack => 'Tutto nero';
+
+  @override
+  String get pdfFileType => 'Documento PDF';
+
+  @override
+  String get preparingPdf => 'Preparazione del PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Non è stato possibile includere questi caratteri, che appaiono come ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Immagini omesse: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Impossibile stampare: $error';
+  }
 }

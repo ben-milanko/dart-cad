@@ -587,4 +587,67 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get cut => 'ตัด';
+
+  @override
+  String get exportPdf => 'ส่งออกเป็น PDF…';
+
+  @override
+  String get print => 'พิมพ์…';
+
+  @override
+  String get exportPdfTitle => 'ส่งออกเป็น PDF';
+
+  @override
+  String get printTitle => 'พิมพ์';
+
+  @override
+  String get exportButton => 'ส่งออก';
+
+  @override
+  String get printPreview => 'ดูตัวอย่าง';
+
+  @override
+  String get pdfSheets => 'แผ่นงาน';
+
+  @override
+  String get pdfPaper => 'ขนาดกระดาษ';
+
+  @override
+  String get pdfPaperFromDrawing => 'ตามแบบ';
+
+  @override
+  String get pdfPaperFit => 'ปรับสเกลแบบให้พอดีกับกระดาษ';
+
+  @override
+  String get pdfColors => 'สี';
+
+  @override
+  String get pdfColorsDrawn => 'ตามที่เขียนไว้';
+
+  @override
+  String get pdfColorsGray => 'ระดับสีเทา';
+
+  @override
+  String get pdfColorsBlack => 'สีดำทั้งหมด';
+
+  @override
+  String get pdfFileType => 'เอกสาร PDF';
+
+  @override
+  String get preparingPdf => 'กำลังเตรียม PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'ไม่สามารถใส่อักขระเหล่านี้ได้ จึงแสดงเป็น ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'รูปภาพที่ไม่ได้ใส่: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'พิมพ์ไม่ได้: $error';
+  }
 }

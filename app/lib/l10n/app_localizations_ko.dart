@@ -587,4 +587,67 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get cut => '잘라내기';
+
+  @override
+  String get exportPdf => 'PDF로 내보내기…';
+
+  @override
+  String get print => '인쇄…';
+
+  @override
+  String get exportPdfTitle => 'PDF로 내보내기';
+
+  @override
+  String get printTitle => '인쇄';
+
+  @override
+  String get exportButton => '내보내기';
+
+  @override
+  String get printPreview => '미리보기';
+
+  @override
+  String get pdfSheets => '시트';
+
+  @override
+  String get pdfPaper => '용지 크기';
+
+  @override
+  String get pdfPaperFromDrawing => '도면 설정대로';
+
+  @override
+  String get pdfPaperFit => '도면을 용지에 맞게 축척합니다.';
+
+  @override
+  String get pdfColors => '색상';
+
+  @override
+  String get pdfColorsDrawn => '도면과 같이';
+
+  @override
+  String get pdfColorsGray => '회색조';
+
+  @override
+  String get pdfColorsBlack => '모두 검은색';
+
+  @override
+  String get pdfFileType => 'PDF 문서';
+
+  @override
+  String get preparingPdf => 'PDF 준비 중…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return '다음 문자는 포함할 수 없어 ?로 표시됩니다: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return '제외된 이미지: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return '인쇄할 수 없음: $error';
+  }
 }

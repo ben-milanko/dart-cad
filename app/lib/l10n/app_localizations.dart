@@ -1051,6 +1051,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cut'**
   String get cut;
+
+  /// File menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PDF…'**
+  String get exportPdf;
+
+  /// File menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Print…'**
+  String get print;
+
+  /// Title of the dialog that asks what goes in the PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PDF'**
+  String get exportPdfTitle;
+
+  /// Title of the dialog that asks what to print.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get printTitle;
+
+  /// Button that makes the PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportButton;
+
+  /// Button that opens the print preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get printPreview;
+
+  /// Heading above the list of model space and layouts to export or print.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheets'**
+  String get pdfSheets;
+
+  /// Label of the paper size list.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper size'**
+  String get pdfPaper;
+
+  /// First choice in the paper size list: each layout's own paper and scale.
+  ///
+  /// In en, this message translates to:
+  /// **'From the drawing'**
+  String get pdfPaperFromDrawing;
+
+  /// Note under the paper size when one is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'The drawing is scaled to fit the paper.'**
+  String get pdfPaperFit;
+
+  /// Label of the list of ways to color an export.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors'**
+  String get pdfColors;
+
+  /// Choice in the colors list: keep the drawing's colors.
+  ///
+  /// In en, this message translates to:
+  /// **'As drawn'**
+  String get pdfColorsDrawn;
+
+  /// Choice in the colors list.
+  ///
+  /// In en, this message translates to:
+  /// **'Grayscale'**
+  String get pdfColorsGray;
+
+  /// Choice in the colors list: every line black.
+  ///
+  /// In en, this message translates to:
+  /// **'All black'**
+  String get pdfColorsBlack;
+
+  /// File type label in the save dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF document'**
+  String get pdfFileType;
+
+  /// Progress message while a PDF is made for exporting or printing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the PDF…'**
+  String get preparingPdf;
+
+  /// Message after making a PDF. characters is a list of single characters.
+  ///
+  /// In en, this message translates to:
+  /// **'These characters could not be included and show as ?: {characters}'**
+  String pdfMissingCharacters(String characters);
+
+  /// Message after making a PDF. files is a list of file names.
+  ///
+  /// In en, this message translates to:
+  /// **'Images left out: {files}'**
+  String pdfMissingImages(String files);
+
+  /// Error banner; error is a system message.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not print: {error}'**
+  String couldNotPrint(String error);
 }
 
 class _AppLocalizationsDelegate
