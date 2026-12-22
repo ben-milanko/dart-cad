@@ -12,8 +12,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../cad_graphics/test/shx_builder.dart';
 
-/// Capitals are 70 high, as many units as in a layout: a box is 70 to the
-/// next character, an `I` 70 / 3.
+/// The height of capitals in a layout. A box is as far to the next
+/// character, an `I` a third of it.
+const _cap = CadTextLayout.capHeight;
+
 CadTextRun _run(
   String mtext, {
   double wrapWidth = 0,
@@ -55,21 +57,21 @@ void main() {
 
   test('text is as wide as its strokes', () {
     final l = _layout(_run('AAA'));
-    expect(l.width, closeTo(210, 0.01));
+    expect(l.width, closeTo(3 * _cap, 0.01));
     expect(l.height, 125);
     expect(l.hasGlyphs, isFalse);
     final b = _inkBounds(l);
     expect(b.left, closeTo(0, 0.01));
     expect(b.bottom, closeTo(l.baseline, 0.5));
-    expect(b.height, closeTo(70, 0.01));
+    expect(b.height, closeTo(_cap, 0.01));
   });
 
   test('spaces are as wide as the font has them', () {
     final l = _layout(_run('A A'));
-    expect(l.width, closeTo(210, 1));
+    expect(l.width, closeTo(3 * _cap, 1));
     final b = _inkBounds(l);
     expect(b.left, closeTo(0, 0.01));
-    expect(b.right, closeTo(140 + 70 * 4 / 6, 1));
+    expect(b.right, closeTo(2 * _cap + _cap * 4 / 6, 1));
   });
 
   test('lines break at spaces', () {
@@ -78,9 +80,9 @@ void main() {
   });
 
   test('formatting', () {
-    expect(_layout(_run(r'A{\W2;A}')).width, closeTo(210, 0.01));
-    expect(_layout(_run(r'A{\T2;A}')).width, closeTo(210, 0.01));
-    expect(_layout(_run(r'A{\H2x;A}')).width, closeTo(210, 0.01));
+    expect(_layout(_run(r'A{\W2;A}')).width, closeTo(3 * _cap, 0.01));
+    expect(_layout(_run(r'A{\T2;A}')).width, closeTo(3 * _cap, 0.01));
+    expect(_layout(_run(r'A{\H2x;A}')).width, closeTo(3 * _cap, 0.01));
     // Lines under, over and through run on under spaces.
     final l = _layout(_run(r'{\L\O\KI I}'));
     final b = _inkBounds(l);
@@ -93,7 +95,7 @@ void main() {
 
   test('characters and fonts it lacks are ordinary text', () {
     final l = _layout(_run('AЖ'));
-    expect(l.width, closeTo(170, 0.01));
+    expect(l.width, closeTo(_cap + 100, 0.01));
     expect(l.hasGlyphs, isTrue);
     expect(_layout(_run(r'A{\fArial|b0;B}')).hasGlyphs, isTrue);
     final stack = _layout(_run(r'\S1/Ж; \S1#2; \S+1^-2;'));
