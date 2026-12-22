@@ -7,6 +7,7 @@ import 'display_list.dart';
 import 'hatch.dart';
 import 'tessellate.dart';
 import 'text_codes.dart';
+import 'text_format.dart';
 import 'transform.dart';
 
 /// Inherited state while expanding block references.
@@ -286,6 +287,7 @@ class CadDisplayListBuilder {
           wrapWidth: p.wrapWidth * s,
           font: p.font,
           fitWidth: p.fitWidth * s,
+          paragraphs: p.paragraphs,
         );
       }(),
       CadClipGroup() => CadClipGroup(p.layer, map(p.clip), [
@@ -300,15 +302,15 @@ class CadDisplayListBuilder {
   String _layerOf(CadEntity e, _Ctx ctx) =>
       e.props.layer == '0' && ctx.layer != null ? ctx.layer! : e.props.layer;
 
-  int _colorOf(CadEntity e, String layer, _Ctx ctx) {
-    final c = e.props.color;
-    return switch (c) {
-      CadByBlock() => ctx.color,
-      CadByLayer() => _layerColor(layer),
-      CadIndexColor(:final index) => index == 7 ? foregroundColor : c.rgb,
-      CadTrueColor(:final rgb) => rgb,
-    };
-  }
+  int _colorOf(CadEntity e, String layer, _Ctx ctx) =>
+      _resolveColor(e.props.color, layer, ctx);
+
+  int _resolveColor(CadColor c, String layer, _Ctx ctx) => switch (c) {
+    CadByBlock() => ctx.color,
+    CadByLayer() => _layerColor(layer),
+    CadIndexColor(:final index) => index == 7 ? foregroundColor : c.rgb,
+    CadTrueColor(:final rgb) => rgb,
+  };
 
   int _layerColor(String layer) {
     final l = drawing.layer(layer);
@@ -545,7 +547,7 @@ class CadDisplayListBuilder {
       case CadText():
         _text(e, layer, color, m);
       case CadMText():
-        _mtext(e, layer, color, m);
+        _mtext(e, layer, color, ctx);
       case CadInsert():
         final out0 = _out.length, behind0 = _behind.length;
         _insert(e, layer, color, lw, lt, ctx);
@@ -696,7 +698,8 @@ class CadDisplayListBuilder {
   }
 
   void _text(CadText t, String layer, int color, CadMatrix m) {
-    final text = plainText(t.text);
+    final spans = parseText(t.text);
+    final text = spans.map((s) => s.text).join();
     if (text.trim().isEmpty) return;
     final mm = m * CadMatrix.ocs(t.normal);
     final scale = mm.planarScale;
@@ -752,13 +755,29 @@ class CadDisplayListBuilder {
         anchorY: ay,
         fitWidth: fit,
         font: drawing.textStyles[t.style]?.font ?? '',
+        paragraphs: spans.every((s) => s.format == CadTextFormat.plain)
+            ? null
+            : [CadTextParagraph(spans)],
       ),
     );
   }
 
-  void _mtext(CadMText t, String layer, int color, CadMatrix m) {
-    final text = plainMText(t.text);
+  void _mtext(CadMText t, String layer, int color, _Ctx ctx) {
+    final style = drawing.textStyles[t.style];
+    var widthFactor = style?.widthFactor ?? 1;
+    if (widthFactor <= 0) widthFactor = 1;
+    final paragraphs = parseMText(
+      t.text,
+      height: t.height,
+      widthFactor: widthFactor,
+      // Slanted piece by piece: shearing the whole block would shift its
+      // lines against each other.
+      oblique: style?.oblique ?? 0,
+      resolveColor: (c) => _resolveColor(c, layer, ctx),
+    );
+    final text = paragraphs.map((p) => p.plain).join('\n');
     if (text.trim().isEmpty) return;
+    final m = ctx.m;
     final scale = m.planarScale;
     final p = m.map(t.position);
     final dir = m.mapVector(t.xAxis);
@@ -780,7 +799,9 @@ class CadDisplayListBuilder {
           CadTextAnchorY.bottom,
         ][a ~/ 3],
         wrapWidth: t.width * scale,
-        font: drawing.textStyles[t.style]?.font ?? '',
+        widthFactor: widthFactor,
+        font: style?.font ?? '',
+        paragraphs: paragraphs.every((p) => p.isPlain) ? null : paragraphs,
       ),
     );
   }
