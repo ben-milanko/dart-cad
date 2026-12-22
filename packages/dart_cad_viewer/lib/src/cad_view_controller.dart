@@ -57,6 +57,9 @@ enum CadTool {
   measure,
 }
 
+/// What SELECTSIMILAR compares, besides the type of object.
+enum CadSimilar { layer, color, linetype, lineweight, name }
+
 /// How the next points select. Each ends back at [auto].
 enum _Pick {
   /// An object, or a corner of a window or crossing where there is none.
@@ -325,7 +328,8 @@ class CadViewController extends ChangeNotifier {
   bool isSelectable(CadEntity e) =>
       _unlocked(e) && _pick.shows(e, isLayerVisible);
 
-  bool _unlocked(CadEntity e) => !isLayerLocked(e.props.layer);
+  bool _unlocked(CadEntity e) =>
+      !isLayerLocked(e.props.layer) && !_hidden.contains(e);
 
   CadLayer _layerDef(String name) => drawing.layer(name) ?? CadLayer(name);
 
@@ -414,11 +418,65 @@ class CadViewController extends ChangeNotifier {
   void setLayerVisible(String layer, bool visible) =>
       _setLayersVisible({layer: visible});
 
+  /// Whether [isolateLayers] locks the other layers instead of turning them
+  /// off.
+  bool isolateByLocking = false;
+
+  /// Layers [isolateLayers] changed, as they were.
+  Map<String, CadLayer> _beforeIsolating = {};
+
+  /// Turns off (or locks) every layer but those [es] are on or show things
+  /// on. The current layer becomes one of them, if it isn't.
+  void isolateLayers(Iterable<CadEntity> es) {
+    final keep = <String>{};
+    void drawn(CadPrimitive p) {
+      keep.add(p.layer.toUpperCase());
+      if (p is CadClipGroup) p.children.forEach(drawn);
+    }
+
+    for (final e in es) {
+      keep.add(e.props.layer.toUpperCase());
+      _pick.primitivesOf(e).forEach(drawn);
+    }
+    if (keep.isEmpty) return;
+    final change = [
+      for (final name in {...listedLayers, currentLayer})
+        if (!keep.contains(name.toUpperCase()) &&
+            (isolateByLocking ? !isLayerLocked(name) : isLayerVisible(name)))
+          _layerDef(name),
+    ];
+    if (!keep.contains(currentLayer.toUpperCase())) {
+      currentLayer = _layerDef(es.first.props.layer).name;
+    }
+    _beforeIsolating = {for (final l in change) l.name: l};
+    session.putLayers([
+      for (final l in change)
+        isolateByLocking ? l.copyWith(locked: true) : l.copyWith(on: false),
+    ], label: strings.undoLayerVisibility);
+  }
+
+  /// Turns the layers [isolateLayers] turned off back on (or unlocks them),
+  /// keeping what else was changed since. False when there are none.
+  bool restoreIsolatedLayers() {
+    final back = [
+      for (final was in _beforeIsolating.values)
+        if (drawing.layer(was.name) case final now?
+            when now.on != was.on || now.locked != was.locked)
+          now.copyWith(on: was.on, locked: was.locked),
+    ];
+    _beforeIsolating = {};
+    session.putLayers(back, label: strings.undoLayerVisibility);
+    return back.isNotEmpty;
+  }
+
   /// Shows only [layer] in the current space.
   void soloLayer(String layer) {
     final u = layer.toUpperCase();
     _setLayersVisible({for (final l in layers) l: l.toUpperCase() == u});
   }
+
+  void setLayersVisible(Iterable<String> names, bool visible) =>
+      _setLayersVisible({for (final l in names) l: visible});
 
   void setAllLayersVisible(bool visible) =>
       _setLayersVisible({for (final l in layers) l: visible});
@@ -492,17 +550,101 @@ class CadViewController extends ChangeNotifier {
   }
 
   void _rebuildList() {
-    final b = CadDisplayListBuilder(drawing);
+    final b = CadDisplayListBuilder(drawing, hidden: _hidden);
     _displayList = switch (_space) {
       CadModelSpace() => b.buildModel(),
       CadLayoutSpace(:final layout) => b.buildLayout(layout),
     };
+    _listChanged();
+  }
+
+  void _listChanged() {
     _snapIndex = null;
     _pickIndex = null;
     _osnapIndex = null;
+    _hiddenHere = null;
     _selectionVersion++;
     _contentVersion++;
   }
+
+  // --- hiding objects ---
+
+  /// Objects hidden one by one (HIDEOBJECTS, ISOLATEOBJECTS), in any space.
+  /// Only the view knows: the drawing isn't changed, and a saved file shows
+  /// them.
+  Set<CadEntity> _hidden = Set.identity();
+  int? _hiddenHere;
+
+  /// What was hidden before each hiding, and the [CadEditSession.revision]
+  /// it was done at, for undo.
+  final _hideSteps = <({int revision, Set<CadEntity> before, String label})>[];
+
+  Set<CadEntity> get hiddenObjects => Set.unmodifiable(_hidden);
+
+  /// How many objects of the current space are hidden.
+  int get hiddenCount => _hidden.isEmpty
+      ? 0
+      : _hiddenHere ??= entities.where(_hidden.contains).length;
+
+  /// The entities of the current space, without those hidden one by one.
+  List<CadEntity> get shownEntities => _hidden.isEmpty
+      ? entities
+      : [
+          for (final e in entities)
+            if (!_hidden.contains(e)) e,
+        ];
+
+  void hideObjects(Iterable<CadEntity> es) => _setHidden(
+    Set.identity()
+      ..addAll(_hidden)
+      ..addAll(es),
+  );
+
+  /// Hides everything in the current space but [es].
+  void isolateObjects(Iterable<CadEntity> es) {
+    final keep = Set<CadEntity>.identity()..addAll(es);
+    // The sheet's own viewport and the like draw nothing.
+    hideObjects(
+      entities.where((e) => !keep.contains(e) && _pick.boundsOf(e) != null),
+    );
+  }
+
+  /// Shows what was hidden in the current space, or in every other when
+  /// nothing here was. False when nothing is hidden.
+  bool showHiddenObjects() {
+    if (_hidden.isEmpty) return false;
+    final here = Set<CadEntity>.identity()..addAll(entities);
+    final left = Set<CadEntity>.identity()
+      ..addAll(_hidden.where((e) => !here.contains(e)));
+    _setHidden(left.length == _hidden.length ? Set.identity() : left);
+    return true;
+  }
+
+  void _setHidden(Set<CadEntity> next, {bool undoing = false}) {
+    if (next.length == _hidden.length) return;
+    if (!undoing) {
+      _hideSteps.add((
+        revision: session.revision,
+        before: _hidden,
+        label: next.length > _hidden.length
+            ? strings.commandHideObjects
+            : strings.commandShowHidden,
+      ));
+    }
+    _hidden = next;
+    _rebuildList();
+    _dropUnselectable();
+    notifyListeners();
+  }
+
+  bool get _hidLast =>
+      _hideSteps.isNotEmpty && _hideSteps.last.revision == session.revision;
+
+  /// Whether [undo] has something to undo: an edit, or hiding objects.
+  bool get canUndo => _hidLast || session.canUndo;
+
+  /// What [undo] undoes.
+  String? get undoLabel => _hidLast ? _hideSteps.last.label : session.undoLabel;
 
   // --- units ---
 
@@ -951,6 +1093,19 @@ class CadViewController extends ChangeNotifier {
     if (editable) _layerVisible.clear();
     _usedLayers = null;
     final layerChange = session.lastLayerChange;
+    // What takes the place of a hidden object is hidden too. The old ones
+    // stay in the set, for undo.
+    if (_hidden.isNotEmpty) {
+      _hidden = Set.identity()
+        ..addAll(_hidden)
+        ..addAll([
+          for (final MapEntry(:key, :value) in [
+            ...?layerChange?.replaced.entries,
+            ...session.lastFollowed.entries,
+          ])
+            if (_hidden.contains(key)) value,
+        ]);
+    }
     if (layerChange case final layers?) {
       if (!layers.redraw) {
         _dropUnselectable();
@@ -1023,7 +1178,7 @@ class CadViewController extends ChangeNotifier {
             old.primitives.any((p) => p.color == backgroundColor)) {
       return false;
     }
-    final fresh = CadDisplayListBuilder(drawing).buildEntities(
+    final fresh = CadDisplayListBuilder(drawing, hidden: _hidden).buildEntities(
       change.added,
       unitsPerMm: old.unitsPerMm,
       around: old.bounds,
@@ -1052,11 +1207,7 @@ class CadViewController extends ChangeNotifier {
       layers: layers,
       unitsPerMm: old.unitsPerMm,
     );
-    _snapIndex = null;
-    _pickIndex = null;
-    _osnapIndex = null;
-    _selectionVersion++;
-    _contentVersion++;
+    _listChanged();
     return true;
   }
 
@@ -1199,6 +1350,37 @@ class CadViewController extends ChangeNotifier {
     _selection = next;
     _selectionVersion++;
     notifyListeners();
+  }
+
+  /// What SELECTSIMILAR compares, besides the type.
+  Set<CadSimilar> similarBy = {CadSimilar.layer, CadSimilar.name};
+
+  /// Selects everything of the same type as any of [patterns] that also has
+  /// the same [similarBy] properties.
+  void selectSimilar(Iterable<CadEntity> patterns) {
+    Object key(CadEntity e) {
+      final p = e.props;
+      bool by(CadSimilar s) => similarBy.contains(s);
+      return (
+        entityTypeLabel(e, strings),
+        by(CadSimilar.layer) ? p.layer.toUpperCase() : null,
+        by(CadSimilar.color) ? p.color : null,
+        by(CadSimilar.linetype) ? p.linetype.toString().toUpperCase() : null,
+        by(CadSimilar.lineweight) ? p.lineweight : null,
+        !by(CadSimilar.name)
+            ? null
+            : switch (e) {
+                // Every dimension has a block of its own.
+                CadInsert(:final block) when !block.startsWith('*') =>
+                  block.toUpperCase(),
+                CadImage(:final fileName) => fileName.toUpperCase(),
+                _ => null,
+              },
+      );
+    }
+
+    final keys = patterns.map(key).toSet();
+    select(entities.where((e) => isSelectable(e) && keys.contains(key(e))));
   }
 
   void deselect(Iterable<CadEntity> es) {
@@ -1493,7 +1675,7 @@ class CadViewController extends ChangeNotifier {
   List<CadCurve> edgesFor(CadEntity e, {bool everywhere = false}) {
     final b = _pick.boundsOf(e);
     final Iterable<CadEntity> others = everywhere || b == null
-        ? entities
+        ? shownEntities
         : _pick.near(b.minX, b.minY, b.maxX, b.maxY);
     return [
       for (final o in others)
@@ -1658,6 +1840,10 @@ class CadViewController extends ChangeNotifier {
 
   bool undo() {
     _cancelCommand();
+    if (_hidLast) {
+      _setHidden(_hideSteps.removeLast().before, undoing: true);
+      return true;
+    }
     return session.undo();
   }
 
@@ -1797,7 +1983,7 @@ class CadViewController extends ChangeNotifier {
     switch (n) {
       case 'U' || 'UNDO':
         _log(strings.historyCommand('UNDO'));
-        final label = session.undoLabel;
+        final label = undoLabel;
         if (undo()) _log(strings.historyUndid(label ?? ''));
         lastCommand = 'U';
         notifyListeners();
