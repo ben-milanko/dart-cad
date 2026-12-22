@@ -960,4 +960,71 @@ class AppLocalizationsUk extends AppLocalizations {
   String statusHidden(int count) {
     return 'Приховано: $count';
   }
+
+  @override
+  String get solids => 'Тверді тіла';
+
+  @override
+  String get solidAdd => 'Додати';
+
+  @override
+  String get solidBox => 'Паралелепіпед';
+
+  @override
+  String get solidWedge => 'Клин';
+
+  @override
+  String get solidCylinder => 'Циліндр';
+
+  @override
+  String get solidCone => 'Конус';
+
+  @override
+  String get solidSphere => 'Куля';
+
+  @override
+  String get solidTorus => 'Тор';
+
+  @override
+  String get solidExtrusion => 'Видавлювання';
+
+  @override
+  String get solidRevolution => 'Тіло обертання';
+
+  @override
+  String get solidExtrude => 'Видавити контур';
+
+  @override
+  String get solidRevolve => 'Обертати контур';
+
+  @override
+  String get solidOutlineHint =>
+      'Щоб видавити або обертати, спочатку виберіть замкнені контури в кресленні. Окрема лінія, вибрана разом із ними, є віссю.';
+
+  @override
+  String get solidTopRadius => 'Верхній радіус';
+
+  @override
+  String get solidTubeRadius => 'Радіус трубки';
+
+  @override
+  String get solidVolume => 'Об\'єм';
+
+  @override
+  String get solidDelete => 'Видалити тіло';
+
+  @override
+  String get solidOpen => 'Відкрити тіла…';
+
+  @override
+  String get solidSave => 'Зберегти тіла…';
+
+  @override
+  String get solidExportStep => 'Експорт у STEP…';
+
+  @override
+  String get solidExportStl => 'Експорт у STL…';
+
+  @override
+  String get solidNeedsOutline => 'Спочатку виберіть замкнений контур.';
 }
