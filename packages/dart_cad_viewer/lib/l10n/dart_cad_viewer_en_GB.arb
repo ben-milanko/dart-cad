@@ -469,5 +469,6 @@
   "helpPspace": "Go back from a viewport to the layout",
   "noteNoViewport": "This layout has no viewport to work in. Draw one with MVIEW.",
   "freezeInViewport": "Freeze in this viewport",
-  "thawInViewport": "Thaw in this viewport"
+  "thawInViewport": "Thaw in this viewport",
+  "keywordStyle": "Style"
 }

@@ -469,5 +469,6 @@
   "helpPspace": "Görünüm penceresinden yerleşime dön",
   "noteNoViewport": "Bu yerleşimde çalışılacak görünüm penceresi yok. MVIEW ile bir tane çizin.",
   "freezeInViewport": "Bu görünüm penceresinde dondur",
-  "thawInViewport": "Bu görünüm penceresinde çöz"
+  "thawInViewport": "Bu görünüm penceresinde çöz",
+  "keywordStyle": "Stil"
 }

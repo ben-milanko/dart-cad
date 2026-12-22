@@ -1579,6 +1579,9 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Thaw in this viewport';
+
+  @override
+  String get keywordStyle => 'Style';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3152,6 +3155,9 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get thawInViewport => 'Thaw in this viewport';
+
+  @override
+  String get keywordStyle => 'Style';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4725,4 +4731,7 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get thawInViewport => 'Thaw in this viewport';
+
+  @override
+  String get keywordStyle => 'Style';
 }

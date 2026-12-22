@@ -469,5 +469,6 @@
   "helpPspace": "Voltar da janela de visualização para o layout",
   "noteNoViewport": "Este layout não tem janela de visualização para trabalhar. Desenhe uma com MVIEW.",
   "freezeInViewport": "Congelar nesta janela de visualização",
-  "thawInViewport": "Descongelar nesta janela de visualização"
+  "thawInViewport": "Descongelar nesta janela de visualização",
+  "keywordStyle": "Estilo"
 }

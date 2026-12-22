@@ -1033,4 +1033,82 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Zurück zum Blatt';
+
+  @override
+  String get dimStyles => 'Bemaßungsstile';
+
+  @override
+  String get dimStyle => 'Bemaßungsstil';
+
+  @override
+  String get dimStyleAuto => 'Automatisch';
+
+  @override
+  String get dimStyleNew => 'Neuer Stil';
+
+  @override
+  String get dimStyleTaken => 'Es gibt bereits einen Stil mit diesem Namen.';
+
+  @override
+  String get dimStyleEdit => 'Bemaßungsstile bearbeiten';
+
+  @override
+  String get dimTextHeight => 'Texthöhe';
+
+  @override
+  String get dimArrowSize => 'Pfeilgröße';
+
+  @override
+  String get dimDecimals => 'Dezimalstellen';
+
+  @override
+  String get dimTrailingZeros => 'Nachgestellte Nullen anzeigen';
+
+  @override
+  String get dimScale => 'Gesamtskalierung';
+
+  @override
+  String get dimFactor => 'Messfaktor';
+
+  @override
+  String get dimPrefix => 'Präfix';
+
+  @override
+  String get dimSuffix => 'Suffix';
+
+  @override
+  String get dimArrowheads => 'Pfeilspitzen';
+
+  @override
+  String get dimArrow => 'Pfeil';
+
+  @override
+  String get dimTick => 'Schrägstrich';
+
+  @override
+  String get dimTextPlace => 'Textposition';
+
+  @override
+  String get dimTextAbove => 'Über der Linie';
+
+  @override
+  String get dimTextInLine => 'In der Linie';
+
+  @override
+  String get dimTextBelow => 'Unter der Linie';
+
+  @override
+  String get dimTextTurn => 'Textrichtung';
+
+  @override
+  String get dimTextAlong => 'Entlang der Linie';
+
+  @override
+  String get dimTextLevel => 'Waagerecht';
+
+  @override
+  String get dimLineGap => 'Abstand vom Objekt';
+
+  @override
+  String get dimLinePast => 'Überstand der Hilfslinien';
 }

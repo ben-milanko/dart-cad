@@ -87,6 +87,12 @@ class CadDimStyle {
   CadDimStyle withValues(Map<int, Object> overrides) =>
       overrides.isEmpty ? this : CadDimStyle(name, {...values, ...overrides});
 
+  /// What this style sets differently from [base].
+  Map<int, Object> differencesFrom(CadDimStyle base) => {
+    for (final MapEntry(:key, :value) in values.entries)
+      if (base.values[key] != value) key: value,
+  };
+
   double number(int code) => switch (values[code] ?? _defaults[code]) {
     final num n when n.isFinite => n.toDouble(),
     _ => 0,

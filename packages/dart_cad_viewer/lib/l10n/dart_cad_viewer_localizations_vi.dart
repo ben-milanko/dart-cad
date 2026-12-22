@@ -1583,4 +1583,7 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Bỏ đóng băng trong khung nhìn này';
+
+  @override
+  String get keywordStyle => 'Kiểu';
 }

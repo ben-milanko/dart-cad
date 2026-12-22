@@ -469,5 +469,6 @@
   "helpPspace": "Wróć z rzutni do układu",
   "noteNoViewport": "Ten układ nie ma rzutni, w której można pracować. Narysuj ją poleceniem MVIEW.",
   "freezeInViewport": "Zamroź w tej rzutni",
-  "thawInViewport": "Odmroź w tej rzutni"
+  "thawInViewport": "Odmroź w tej rzutni",
+  "keywordStyle": "Styl"
 }

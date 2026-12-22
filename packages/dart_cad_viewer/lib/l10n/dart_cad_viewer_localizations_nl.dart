@@ -1605,4 +1605,7 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Ontdooien in deze viewport';
+
+  @override
+  String get keywordStyle => 'Stijl';
 }

@@ -469,5 +469,6 @@
   "helpPspace": "從視埠返回配置",
   "noteNoViewport": "此配置沒有可編輯的視埠。請用 MVIEW 繪製一個。",
   "freezeInViewport": "在此視埠中凍結",
-  "thawInViewport": "在此視埠中解凍"
+  "thawInViewport": "在此視埠中解凍",
+  "keywordStyle": "型式"
 }

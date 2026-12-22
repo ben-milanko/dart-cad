@@ -1040,4 +1040,82 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Вернуться на лист';
+
+  @override
+  String get dimStyles => 'Размерные стили';
+
+  @override
+  String get dimStyle => 'Размерный стиль';
+
+  @override
+  String get dimStyleAuto => 'Автоматически';
+
+  @override
+  String get dimStyleNew => 'Новый стиль';
+
+  @override
+  String get dimStyleTaken => 'Стиль с таким именем уже есть.';
+
+  @override
+  String get dimStyleEdit => 'Изменить размерные стили';
+
+  @override
+  String get dimTextHeight => 'Высота текста';
+
+  @override
+  String get dimArrowSize => 'Размер стрелки';
+
+  @override
+  String get dimDecimals => 'Знаков после запятой';
+
+  @override
+  String get dimTrailingZeros => 'Показывать конечные нули';
+
+  @override
+  String get dimScale => 'Общий масштаб';
+
+  @override
+  String get dimFactor => 'Множитель измерений';
+
+  @override
+  String get dimPrefix => 'Префикс';
+
+  @override
+  String get dimSuffix => 'Суффикс';
+
+  @override
+  String get dimArrowheads => 'Стрелки';
+
+  @override
+  String get dimArrow => 'Стрелка';
+
+  @override
+  String get dimTick => 'Засечка';
+
+  @override
+  String get dimTextPlace => 'Положение текста';
+
+  @override
+  String get dimTextAbove => 'Над линией';
+
+  @override
+  String get dimTextInLine => 'В разрыве линии';
+
+  @override
+  String get dimTextBelow => 'Под линией';
+
+  @override
+  String get dimTextTurn => 'Направление текста';
+
+  @override
+  String get dimTextAlong => 'Вдоль линии';
+
+  @override
+  String get dimTextLevel => 'Горизонтально';
+
+  @override
+  String get dimLineGap => 'Отступ от объекта';
+
+  @override
+  String get dimLinePast => 'Выход за размерную линию';
 }

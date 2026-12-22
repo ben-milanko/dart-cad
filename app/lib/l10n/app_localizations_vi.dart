@@ -1022,4 +1022,82 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Quay lại tờ giấy';
+
+  @override
+  String get dimStyles => 'Kiểu kích thước';
+
+  @override
+  String get dimStyle => 'Kiểu kích thước';
+
+  @override
+  String get dimStyleAuto => 'Tự động';
+
+  @override
+  String get dimStyleNew => 'Kiểu mới';
+
+  @override
+  String get dimStyleTaken => 'Đã có kiểu mang tên đó.';
+
+  @override
+  String get dimStyleEdit => 'Sửa kiểu kích thước';
+
+  @override
+  String get dimTextHeight => 'Chiều cao chữ';
+
+  @override
+  String get dimArrowSize => 'Cỡ mũi tên';
+
+  @override
+  String get dimDecimals => 'Số chữ số thập phân';
+
+  @override
+  String get dimTrailingZeros => 'Hiện số 0 ở cuối';
+
+  @override
+  String get dimScale => 'Tỷ lệ chung';
+
+  @override
+  String get dimFactor => 'Hệ số đo';
+
+  @override
+  String get dimPrefix => 'Tiền tố';
+
+  @override
+  String get dimSuffix => 'Hậu tố';
+
+  @override
+  String get dimArrowheads => 'Đầu mũi tên';
+
+  @override
+  String get dimArrow => 'Mũi tên';
+
+  @override
+  String get dimTick => 'Gạch chéo';
+
+  @override
+  String get dimTextPlace => 'Vị trí chữ';
+
+  @override
+  String get dimTextAbove => 'Trên đường';
+
+  @override
+  String get dimTextInLine => 'Trong đường';
+
+  @override
+  String get dimTextBelow => 'Dưới đường';
+
+  @override
+  String get dimTextTurn => 'Hướng chữ';
+
+  @override
+  String get dimTextAlong => 'Dọc theo đường';
+
+  @override
+  String get dimTextLevel => 'Nằm ngang';
+
+  @override
+  String get dimLineGap => 'Khoảng cách tới đối tượng';
+
+  @override
+  String get dimLinePast => 'Phần vượt quá đường';
 }

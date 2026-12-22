@@ -1349,5 +1349,109 @@
   "viewportLeave": "Back to the sheet",
   "@viewportLeave": {
     "description": "Status bar: tooltip of the button that stops working in a viewport and goes back to the layout round it."
+  },
+  "dimStyles": "Dimension styles",
+  "@dimStyles": {
+    "description": "Title of the dialog that edits dimension styles (how dimensions look)."
+  },
+  "dimStyle": "Dimension style",
+  "@dimStyle": {
+    "description": "Label of the choice of dimension style, in the dialog and the Properties palette."
+  },
+  "dimStyleAuto": "Automatic",
+  "@dimStyleAuto": {
+    "description": "Choice of dimension style when none has been set: sizes follow the current text height."
+  },
+  "dimStyleNew": "New style",
+  "@dimStyleNew": {
+    "description": "Button that makes a new dimension style from the current one, and the title of the prompt for its name."
+  },
+  "dimStyleTaken": "There is already a style with that name.",
+  "@dimStyleTaken": {
+    "description": "Message when a new dimension style has the name of another."
+  },
+  "dimStyleEdit": "Edit dimension styles",
+  "@dimStyleEdit": {
+    "description": "Tooltip of the button that opens the dimension style dialog, and Undo label for its changes."
+  },
+  "dimTextHeight": "Text height",
+  "@dimTextHeight": {
+    "description": "Dimension style setting."
+  },
+  "dimArrowSize": "Arrow size",
+  "@dimArrowSize": {
+    "description": "Dimension style setting."
+  },
+  "dimDecimals": "Decimals",
+  "@dimDecimals": {
+    "description": "Dimension style setting: how many decimals measurements show."
+  },
+  "dimTrailingZeros": "Show trailing zeros",
+  "@dimTrailingZeros": {
+    "description": "Dimension style switch: write 2.50 instead of 2.5."
+  },
+  "dimScale": "Overall scale",
+  "@dimScale": {
+    "description": "Dimension style setting: multiplies the size of text, arrows and gaps."
+  },
+  "dimFactor": "Measurement factor",
+  "@dimFactor": {
+    "description": "Dimension style setting: measurements are multiplied by it."
+  },
+  "dimPrefix": "Prefix",
+  "@dimPrefix": {
+    "description": "Dimension style setting: text in front of measurements."
+  },
+  "dimSuffix": "Suffix",
+  "@dimSuffix": {
+    "description": "Dimension style setting: text after measurements, such as mm."
+  },
+  "dimArrowheads": "Arrowheads",
+  "@dimArrowheads": {
+    "description": "Dimension style setting."
+  },
+  "dimArrow": "Arrow",
+  "@dimArrow": {
+    "description": "Choice of arrowhead: a filled arrow."
+  },
+  "dimTick": "Tick",
+  "@dimTick": {
+    "description": "Choice of arrowhead: a short slanted line, as architects use."
+  },
+  "dimTextPlace": "Text position",
+  "@dimTextPlace": {
+    "description": "Dimension style setting."
+  },
+  "dimTextAbove": "Above the line",
+  "@dimTextAbove": {
+    "description": "Choice of text position on a dimension line."
+  },
+  "dimTextInLine": "In the line",
+  "@dimTextInLine": {
+    "description": "Choice of text position: in a gap in the dimension line."
+  },
+  "dimTextBelow": "Below the line",
+  "@dimTextBelow": {
+    "description": "Choice of text position on a dimension line."
+  },
+  "dimTextTurn": "Text direction",
+  "@dimTextTurn": {
+    "description": "Dimension style setting."
+  },
+  "dimTextAlong": "Along the line",
+  "@dimTextAlong": {
+    "description": "Choice of text direction: turned with the dimension line."
+  },
+  "dimTextLevel": "Level",
+  "@dimTextLevel": {
+    "description": "Choice of text direction: always horizontal."
+  },
+  "dimLineGap": "Gap from object",
+  "@dimLineGap": {
+    "description": "Dimension style setting: between the measured point and the extension line."
+  },
+  "dimLinePast": "Extension past line",
+  "@dimLinePast": {
+    "description": "Dimension style setting: how far extension lines go beyond the dimension line."
   }
 }

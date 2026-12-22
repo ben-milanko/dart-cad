@@ -469,5 +469,6 @@
   "helpPspace": "Vom Ansichtsfenster zum Layout zurückkehren",
   "noteNoViewport": "Dieses Layout hat kein Ansichtsfenster zum Arbeiten. Zeichnen Sie eines mit MVIEW.",
   "freezeInViewport": "In diesem Ansichtsfenster frieren",
-  "thawInViewport": "In diesem Ansichtsfenster tauen"
+  "thawInViewport": "In diesem Ansichtsfenster tauen",
+  "keywordStyle": "Stil"
 }

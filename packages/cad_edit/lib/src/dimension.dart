@@ -6,42 +6,44 @@ import 'package:cad_model/cad_model.dart';
 /// (radians; 0 for a horizontal dimension, π/2 vertical), or aligned with
 /// the two points when that is null, with the dimension line through [at].
 ///
-/// Sizes follow [textHeight] like AutoCAD's ISO-25 style, whatever the
-/// drawing's own [style] says: arrows as long as the text is high,
-/// extension lines a fifth of it off their origins and half of it past the
-/// line, and up to two decimals. Null when there is nothing to measure.
+/// It has the sizes of [style], or with [textHeight] those of
+/// [sizedDimStyle]. Null when there is nothing to measure.
 CadDimension? newLinearDimension(
   CadEntityProps props, {
   required CadVec3 p1,
   required CadVec3 p2,
   required CadVec3 at,
   required double? direction,
-  required double textHeight,
+  double? textHeight,
   CadDimStyle style = const CadDimStyle('Standard'),
 }) => CadDimension(
   props,
   kind: direction == null ? CadDimensionKind.aligned : CadDimensionKind.linear,
   points: [p1, p2, at],
   angle: direction ?? 0,
-  style: _sized(style, textHeight),
+  style: textHeight == null ? style : sizedDimStyle(style, textHeight),
 ).redrawn();
 
-/// [style] with sizes that suit text of [textHeight].
-CadDimStyle _sized(CadDimStyle style, double textHeight) => style.withValues({
-  CadDimVar.scale: 1.0,
-  CadDimVar.textHeight: textHeight,
-  CadDimVar.arrowSize: textHeight,
-  CadDimVar.extensionOffset: textHeight * 0.2,
-  CadDimVar.extensionPast: textHeight * 0.5,
-  CadDimVar.gap: textHeight * 0.25,
-  CadDimVar.baselineSpacing: textHeight * 1.5,
-  CadDimVar.textAbove: 1,
-  CadDimVar.levelInside: 0,
-  CadDimVar.levelOutside: 0,
-  CadDimVar.lineInside: 1,
-  CadDimVar.decimals: 2,
-  CadDimVar.zeros: 8,
-});
+/// [style] with sizes that suit text of [textHeight], like those of
+/// AutoCAD's ISO-25 style: arrows as long as the text is high, extension
+/// lines a fifth of it off their origins and half of it past the line, and
+/// up to two decimals.
+CadDimStyle sizedDimStyle(CadDimStyle style, double textHeight) =>
+    style.withValues({
+      CadDimVar.scale: 1.0,
+      CadDimVar.textHeight: textHeight,
+      CadDimVar.arrowSize: textHeight,
+      CadDimVar.extensionOffset: textHeight * 0.2,
+      CadDimVar.extensionPast: textHeight * 0.5,
+      CadDimVar.gap: textHeight * 0.25,
+      CadDimVar.baselineSpacing: textHeight * 1.5,
+      CadDimVar.textAbove: 1,
+      CadDimVar.levelInside: 0,
+      CadDimVar.levelOutside: 0,
+      CadDimVar.lineInside: 1,
+      CadDimVar.decimals: 2,
+      CadDimVar.zeros: 8,
+    });
 
 /// The radius of the circle or arc of [radius] around [center], or its
 /// diameter, with the text at [at]. Null when [at] gives no direction.
@@ -51,7 +53,7 @@ CadDimension? newRadialDimension(
   required double radius,
   required CadVec3 at,
   required bool diameter,
-  required double textHeight,
+  double? textHeight,
   CadDimStyle style = const CadDimStyle('Standard'),
 }) {
   final way = at - center;
@@ -63,7 +65,7 @@ CadDimension? newRadialDimension(
     points: [diameter ? center - reach : center, center + reach],
     textPosition: at,
     textMoved: true,
-    style: _sized(style, textHeight),
+    style: textHeight == null ? style : sizedDimStyle(style, textHeight),
   ).redrawn();
 }
 
@@ -74,7 +76,7 @@ CadDimension? newAngularDimension(
   CadEntityProps props, {
   required List<CadVec3> sides,
   required CadVec3 at,
-  required double textHeight,
+  double? textHeight,
   CadDimStyle style = const CadDimStyle('Standard'),
 }) => CadDimension(
   props,
@@ -82,7 +84,7 @@ CadDimension? newAngularDimension(
       ? CadDimensionKind.angularPoints
       : CadDimensionKind.angularLines,
   points: [...sides, at],
-  style: _sized(style, textHeight),
+  style: textHeight == null ? style : sizedDimStyle(style, textHeight),
 ).redrawn();
 
 /// How far [feature] is from [datum] along X or Y, with a leader to [end].
@@ -93,7 +95,7 @@ CadDimension? newOrdinateDimension(
   required CadVec3 datum,
   required CadVec3 feature,
   required CadVec3 end,
-  required double textHeight,
+  double? textHeight,
   bool? alongX,
   CadDimStyle style = const CadDimStyle('Standard'),
 }) {
@@ -103,7 +105,7 @@ CadDimension? newOrdinateDimension(
     kind: CadDimensionKind.ordinate,
     points: [datum, feature, end],
     alongX: alongX ?? d.y.abs() >= d.x.abs(),
-    style: _sized(style, textHeight),
+    style: textHeight == null ? style : sizedDimStyle(style, textHeight),
   ).redrawn();
 }
 
@@ -216,3 +218,16 @@ bool _startsFirst(CadDimension d, CadDimensionCorner c) {
 
 /// [a] between -pi and pi.
 double _signed(double a) => math.atan2(math.sin(a), math.cos(a));
+
+/// [d] drawn in [style]. Its text keeps the height it has unless [style]
+/// says another: a layout's scale or the text style can have set it.
+CadDimension restyleDimension(CadDimension d, CadDimStyle style) {
+  double height(CadDimStyle s) =>
+      s.textHeight * s.number(CadDimVar.scale); // 0 fits it to a layout
+  final next = d.copyWith(
+    style: style,
+    picture: height(style) == height(d.style) ? null : const [],
+  );
+  // One that can't be drawn keeps the picture it came with.
+  return next.redrawn() ?? d.copyWith(style: style);
+}

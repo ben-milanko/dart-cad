@@ -1585,4 +1585,7 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Bu görünüm penceresinde çöz';
+
+  @override
+  String get keywordStyle => 'Stil';
 }

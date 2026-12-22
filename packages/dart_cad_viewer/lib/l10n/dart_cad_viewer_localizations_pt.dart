@@ -1615,4 +1615,7 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Descongelar nesta janela de visualização';
+
+  @override
+  String get keywordStyle => 'Estilo';
 }
