@@ -1,6 +1,7 @@
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 
+import 'clipboard.dart';
 import 'entity_ops.dart';
 
 class _Step {
@@ -54,7 +55,10 @@ class CadEditSession {
   /// True when there are changes since the last [markSaved].
   bool get dirty => _revision != _savedRevision;
 
-  void markSaved() => _savedRevision = _revision;
+  /// Records that [revision] was saved: the one the written bytes came
+  /// from, as edits can happen while they are being written. Defaults to
+  /// the current one.
+  void markSaved([int? revision]) => _savedRevision = revision ?? _revision;
 
   void _push(_Step s) {
     lastChange = s.forward;
@@ -95,7 +99,8 @@ class CadEditSession {
 
   /// Removes, replaces and appends entities in [list] as one step.
   /// [replace] maps old entities (by identity) to new ones, which take
-  /// their place in draw order.
+  /// their place in draw order. [define] and [blocks] are names the new
+  /// entities use and the drawing doesn't have yet.
   void change(
     List<CadEntity> list, {
     String label = 'Edit',
@@ -103,6 +108,7 @@ class CadEditSession {
     Iterable<CadEntity> remove = const [],
     Iterable<CadEntity> add = const [],
     List<CadBlock> blocks = const [],
+    CadDefinitions define = const CadDefinitions(),
   }) {
     final gone = Set<CadEntity>.identity()..addAll(remove);
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
@@ -128,34 +134,61 @@ class CadEditSession {
     if (removed.isEmpty && inserted.isEmpty) return;
     final out = [for (final (_, e) in removed) e];
     final into = [for (final (_, e) in inserted) e];
-    // New blocks (dimensions) come and go with the entities using them.
-    void addBlocks() {
-      for (final b in blocks) {
+    // New definitions come and go with the entities using them.
+    final newBlocks = [...blocks, ...define.blocks];
+    void addDefinitions() {
+      for (final b in newBlocks) {
         drawing.blocks[b.name] = b;
       }
-      if (blocks.isNotEmpty) drawing.invalidateIndexes();
+      for (final l in define.layers) {
+        drawing.layers[l.name] = l;
+      }
+      for (final l in define.linetypes) {
+        drawing.linetypes[l.name] = l;
+      }
+      for (final s in define.textStyles) {
+        drawing.textStyles[s.name] = s;
+      }
+      drawing.invalidateIndexes();
     }
 
-    void removeBlocks() {
-      for (final b in blocks) {
+    void removeDefinitions() {
+      for (final b in newBlocks) {
         drawing.blocks.remove(b.name);
       }
-      if (blocks.isNotEmpty) drawing.invalidateIndexes();
+      for (final l in define.layers) {
+        drawing.layers.remove(l.name);
+      }
+      for (final l in define.linetypes) {
+        drawing.linetypes.remove(l.name);
+      }
+      for (final s in define.textStyles) {
+        drawing.textStyles.remove(s.name);
+      }
+      drawing.invalidateIndexes();
     }
+
+    // Other entities may already use a name that had no definition, except
+    // for the anonymous blocks made for one entity (dimensions).
+    final redrawAll =
+        newBlocks.any((b) => !b.isAnonymous) ||
+        define.layers.isNotEmpty ||
+        define.linetypes.isNotEmpty ||
+        define.textStyles.isNotEmpty;
 
     _push(
       _Step(
         label,
         () {
-          addBlocks();
+          addDefinitions();
           _apply(list, removed, inserted);
         },
         () {
           _apply(list, inserted, removed);
-          removeBlocks();
+          removeDefinitions();
         },
-        CadEditChange(list, out, into),
-        CadEditChange(list, into, out),
+        redrawAll ? null : CadEditChange(list, out, into),
+        redrawAll ? null : CadEditChange(list, into, out),
       ),
     );
   }

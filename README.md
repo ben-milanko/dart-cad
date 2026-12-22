@@ -12,7 +12,7 @@ it.
 
 > Status: viewer working. DWG R13 through R2018 (every release since
 > 1994), DGN V7 and DGN V8 are read. Model space and paper-space layouts
-> (with their viewports), DGN sheet models with their clipped reference
+> (with their viewports), xrefs, DGN sheet models with clipped reference
 > attachments (including other files, when supplied), hatches, dashed and
 > custom line styles, and lineweights render in the Flutter `CadView` and
 > the DartCAD app (`app/`). Not yet: pre-R13 DWG, most DGN dimension
@@ -42,7 +42,7 @@ it.
 | `cad_dgn` | DGN reader (V7 ISFF and V8 OLE) into `cad_model`. |
 | `cad_dxf` | DXF reader (ASCII R12 to 2018, binary) into `cad_model`, and an AutoCAD 2000 (`AC1015`) DXF writer from it. |
 | `cad_graphics` | Drawing to display list: block/cell expansion, ByLayer/ByBlock resolution, linetypes, curve tessellation, extents. Primitives remember the entity they came from. |
-| `cad_edit` | Editing: transforms for every entity type, grips, object snaps, picking and window/crossing selection, trim/extend/fillet/explode/array, and an undoable edit session. |
+| `cad_edit` | Editing: transforms for every entity type, grips, object snaps, picking and window/crossing selection, trim/extend/fillet/explode/array, xref attachment, and an undoable edit session. |
 | `dart_cad_viewer` | Flutter widgets: `CadView` (pan/zoom, selection, grips, object snaps, command previews, measuring, keyboard control) and `CadLayerList` (filter, solo), driven by a `CadViewController` that runs the AutoCAD-style commands. The only package that imports Flutter. |
 
 The DartCAD app in `app/` puts these together for desktop, mobile and the

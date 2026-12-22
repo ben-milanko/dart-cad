@@ -400,6 +400,7 @@ CadText _rebuild(
   required double rotation,
   required CadTextHAlign hAlign,
   required CadVec3 normal,
+  String? style,
 }) => t is CadAttribute
     ? CadAttribute(
         props,
@@ -417,7 +418,7 @@ CadText _rebuild(
         oblique: t.oblique,
         hAlign: hAlign,
         vAlign: t.vAlign,
-        style: t.style,
+        style: style ?? t.style,
         normal: normal,
       )
     : CadText(
@@ -431,7 +432,7 @@ CadText _rebuild(
         oblique: t.oblique,
         hAlign: hAlign,
         vAlign: t.vAlign,
-        style: t.style,
+        style: style ?? t.style,
         normal: normal,
       );
 
@@ -551,6 +552,7 @@ CadText copyText(
   String? text,
   double? height,
   double? rotation,
+  String? style,
 }) => _rebuild(
   t,
   props ?? t.props,
@@ -561,6 +563,7 @@ CadText copyText(
   rotation: rotation ?? t.rotation,
   hAlign: t.hAlign,
   normal: t.normal,
+  style: style,
 );
 
 /// A short type name for property panels ("Line", "Polyline", ...).

@@ -379,6 +379,12 @@ CadDrawing richDrawing() {
         ],
       ),
       'Site': CadBlock('Site', isXref: true, xrefPath: 'C:\\xrefs\\site.dwg'),
+      'Grid': CadBlock(
+        'Grid',
+        isXref: true,
+        isOverlay: true,
+        xrefPath: 'grid.dwg',
+      ),
       '*Paper_Space': CadBlock('*Paper_Space', entities: paper),
       '*Paper_Space0': CadBlock('*Paper_Space0', entities: sheet2),
     },
