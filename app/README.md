@@ -143,6 +143,9 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   the other solid; or type `UNION` (`UNI`), `SUBTRACT` (`SU`) or `INTERSECT`
   (`IN`). The originals stay in the list under the result, where their sizes
   can still be changed, and Separate takes them apart again.
+- With a solid selected, click some of its edges, then Fillet to round them or
+  Chamfer to cut them off. One edge of a smooth outline stands for all of it.
+  The radius or distance can be changed later, and Restore edges removes it.
 - Solids are not stored in the drawing.
 
 ## Sheet metal
