@@ -276,6 +276,9 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get entityTolerance => '幾何公差';
 
   @override
+  String get entityAttributeDefinition => '属性定義';
+
+  @override
   String get commandLine => '線分';
 
   @override
@@ -292,6 +295,9 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get commandText => '文字';
+
+  @override
+  String get commandAttribute => '属性';
 
   @override
   String get commandPoint => '点';
@@ -385,6 +391,9 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => '点';
+
+  @override
+  String get helpAttdef => 'ブロック参照ごとに異なる値を持つ文字';
 
   @override
   String get helpDimlinear => '水平または垂直の寸法';
@@ -536,6 +545,15 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => '文字を入力';
+
+  @override
+  String get promptAttributeTag => '属性の名称を入力 (スペースなし)';
+
+  @override
+  String get promptAttributeQuestion => 'ブロック挿入時に表示する質問を入力、なしの場合は Enter';
+
+  @override
+  String get promptAttributeDefault => '既定値を入力、なしの場合は Enter';
 
   @override
   String get promptMtextCorner => 'もう一方のコーナーを指定（または幅を入力）';

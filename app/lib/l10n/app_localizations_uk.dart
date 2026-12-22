@@ -624,6 +624,21 @@ class AppLocalizationsUk extends AppLocalizations {
   String get propAttribute => 'Атрибут';
 
   @override
+  String get propTag => 'Тег';
+
+  @override
+  String get propPrompt => 'Підказка';
+
+  @override
+  String get propDefault => 'Типове';
+
+  @override
+  String get propInvisible => 'Невидимий';
+
+  @override
+  String get propConstant => 'Сталий';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -640,6 +655,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get editAttributes => 'Редагувати атрибути';
+
+  @override
+  String get editDefinition => 'Редагувати визначення атрибута';
 
   @override
   String get attributesNeedBlock => 'Спочатку виберіть блок з атрибутами.';
