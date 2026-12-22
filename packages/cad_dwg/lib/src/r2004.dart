@@ -414,6 +414,7 @@ DwgFile readR2004Container(Uint8List bytes, DwgVersion version) {
       headerSection(),
       extraSizeWord: (version.isR2010Plus && maint > 3) || version.isR2018Plus,
     ),
+    readSolidStore: () => secs.section('AcDb:AcDsPrototype_1b'),
     warnings: warnings,
   );
 }
