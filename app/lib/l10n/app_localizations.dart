@@ -1543,6 +1543,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Width'**
   String get sheetWidth;
+
+  /// Choice: how the flange meets its neighbor at the start of its edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Start corner'**
+  String get sheetStartCorner;
+
+  /// Choice: how the flange meets its neighbor at the end of its edge.
+  ///
+  /// In en, this message translates to:
+  /// **'End corner'**
+  String get sheetEndCorner;
+
+  /// Corner between two flanges left open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get sheetCornerOpen;
+
+  /// Corner where the inside faces of two flanges meet.
+  ///
+  /// In en, this message translates to:
+  /// **'Edges meet'**
+  String get sheetCornerMeet;
+
+  /// Corner where this flange covers the end of its neighbor.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers the other'**
+  String get sheetCornerCovers;
+
+  /// Corner where the neighbor covers the end of this flange.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered by the other'**
+  String get sheetCornerCovered;
+
+  /// Number field: space left between two flanges at a corner.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap'**
+  String get sheetGap;
+
+  /// Button: closes every open corner between two flanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Close corners'**
+  String get sheetCloseCorners;
 }
 
 class _AppLocalizationsDelegate

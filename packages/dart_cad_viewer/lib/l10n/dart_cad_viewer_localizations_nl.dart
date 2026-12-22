@@ -396,7 +396,7 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Maatvoering uitgelijnd op twee punten';
 
   @override
-  String get helpHatch => 'Gesloten polylijnen en cirkels vullen';
+  String get helpHatch => 'Een gebied of gesloten objecten vullen';
 
   @override
   String get helpStretch => 'De punten in een kruisend venster rekken';
@@ -675,6 +675,11 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Geef positie van maatlijn op';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Klik in een gebied om te arceren ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Selecteer gesloten grenzen, Enter om te arceren ($pattern)';
   }
@@ -789,7 +794,26 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Selecteer gesloten polylijnen of cirkels om te arceren.';
+      'De geselecteerde objecten omsluiten geen gesloten gebied.';
+
+  @override
+  String get noteHatchNoArea => 'Geen gesloten gebied rond dat punt.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'De grens heeft $countString openingen, de breedste $size bij $point.',
+      one: 'De grens heeft een opening van $size bij $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => 'Niets in de selectie sluit eind op eind aan.';

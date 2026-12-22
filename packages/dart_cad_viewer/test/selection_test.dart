@@ -260,7 +260,7 @@ void main() {
       c
         ..cancel()
         ..runCommand('HATCH');
-      _type(c, 'L');
+      _type(c, 'O L');
       expect(c.hatchPattern.name, 'lines');
       expect(c.selection, isEmpty);
       _type(c, 'LAST');

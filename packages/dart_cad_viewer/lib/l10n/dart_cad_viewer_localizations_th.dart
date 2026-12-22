@@ -394,7 +394,7 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get helpDimaligned => 'มิติที่ขนานกับสองจุด';
 
   @override
-  String get helpHatch => 'เติมโพลีไลน์ปิดและวงกลม';
+  String get helpHatch => 'เติมพื้นที่หรือวัตถุปิด';
 
   @override
   String get helpStretch => 'ยืดจุดที่อยู่ในกรอบเลือกแบบตัดผ่าน';
@@ -666,6 +666,11 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get promptDimLocation => 'ระบุตำแหน่งเส้นมิติ';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'คลิกภายในพื้นที่ที่จะแฮตช์ ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'เลือกขอบเขตปิด กด Enter เพื่อแฮทช์ ($pattern)';
   }
@@ -776,7 +781,24 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   }
 
   @override
-  String get noteHatchNeedsClosed => 'เลือกโพลีไลน์ปิดหรือวงกลมเพื่อแฮทช์';
+  String get noteHatchNeedsClosed => 'วัตถุที่เลือกไม่ได้ล้อมรอบพื้นที่ปิด';
+
+  @override
+  String get noteHatchNoArea => 'ไม่มีพื้นที่ปิดรอบจุดนั้น';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ขอบเขตมีช่องว่าง $countString จุด กว้างที่สุด $size ที่ $point',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => 'ไม่มีวัตถุที่เลือกใดต่อกันปลายชนปลาย';

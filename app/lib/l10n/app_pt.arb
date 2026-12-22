@@ -234,5 +234,13 @@
   "sheetRoundHole": "Furo redondo",
   "sheetRectangularHole": "Furo retangular",
   "sheetDeleteHole": "Excluir furo",
-  "sheetWidth": "Largura"
+  "sheetWidth": "Largura",
+  "sheetStartCorner": "Canto inicial",
+  "sheetEndCorner": "Canto final",
+  "sheetCornerOpen": "Aberto",
+  "sheetCornerMeet": "Bordas se encontram",
+  "sheetCornerCovers": "Cobre a outra",
+  "sheetCornerCovered": "Coberta pela outra",
+  "sheetGap": "Folga",
+  "sheetCloseCorners": "Fechar cantos"
 }

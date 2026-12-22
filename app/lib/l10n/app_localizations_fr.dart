@@ -873,4 +873,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetWidth => 'Largeur';
+
+  @override
+  String get sheetStartCorner => 'Coin au début';
+
+  @override
+  String get sheetEndCorner => 'Coin à la fin';
+
+  @override
+  String get sheetCornerOpen => 'Ouvert';
+
+  @override
+  String get sheetCornerMeet => 'Bords jointifs';
+
+  @override
+  String get sheetCornerCovers => 'Recouvre l\'autre';
+
+  @override
+  String get sheetCornerCovered => 'Recouvert par l\'autre';
+
+  @override
+  String get sheetGap => 'Jeu';
+
+  @override
+  String get sheetCloseCorners => 'Fermer les coins';
 }

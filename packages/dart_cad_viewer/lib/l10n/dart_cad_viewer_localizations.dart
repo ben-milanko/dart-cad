@@ -878,7 +878,7 @@ abstract class DartCadViewerLocalizations {
   /// Help for HATCH.
   ///
   /// In en, this message translates to:
-  /// **'Fill closed polylines and circles'**
+  /// **'Fill an area or closed objects'**
   String get helpHatch;
 
   /// Help for STRETCH.
@@ -1379,6 +1379,12 @@ abstract class DartCadViewerLocalizations {
   /// **'Specify dimension line location'**
   String get promptDimLocation;
 
+  /// Command prompt (HATCH): the click fills the area around it; pattern is the current pattern name (Solid, Lines or Cross).
+  ///
+  /// In en, this message translates to:
+  /// **'Click inside an area to hatch ({pattern})'**
+  String promptHatchPick(String pattern);
+
   /// Command prompt (HATCH); pattern is the current pattern name (Solid, Lines or Cross).
   ///
   /// In en, this message translates to:
@@ -1568,8 +1574,20 @@ abstract class DartCadViewerLocalizations {
   /// Command line message (HATCH).
   ///
   /// In en, this message translates to:
-  /// **'Select closed polylines or circles to hatch.'**
+  /// **'The selected objects don\'t enclose a closed area.'**
   String get noteHatchNeedsClosed;
+
+  /// Command line message (HATCH): nothing closes in the place clicked.
+  ///
+  /// In en, this message translates to:
+  /// **'No closed area around that point.'**
+  String get noteHatchNoArea;
+
+  /// Command line message (HATCH): the lines around the place clicked don't quite meet. size is a length, point the coordinates of the gap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The boundary has a gap of {size} at {point}.} other{The boundary has {count} gaps, the widest {size} at {point}.}}'**
+  String noteHatchGap(int count, String size, String point);
 
   /// Command line message (JOIN).
   ///

@@ -507,7 +507,7 @@
   "@helpDimaligned": {
     "description": "Help for DIMALIGNED."
   },
-  "helpHatch": "Fill closed polylines and circles",
+  "helpHatch": "Fill an area or closed objects",
   "@helpHatch": {
     "description": "Help for HATCH."
   },
@@ -886,6 +886,15 @@
   "@promptDimLocation": {
     "description": "Command prompt (DIMLINEAR)."
   },
+  "promptHatchPick": "Click inside an area to hatch ({pattern})",
+  "@promptHatchPick": {
+    "description": "Command prompt (HATCH): the click fills the area around it; pattern is the current pattern name (Solid, Lines or Cross).",
+    "placeholders": {
+      "pattern": {
+        "type": "String"
+      }
+    }
+  },
   "promptHatchSelect": "Select closed boundaries, Enter to hatch ({pattern})",
   "@promptHatchSelect": {
     "description": "Command prompt (HATCH); pattern is the current pattern name (Solid, Lines or Cross).",
@@ -1021,9 +1030,29 @@
       }
     }
   },
-  "noteHatchNeedsClosed": "Select closed polylines or circles to hatch.",
+  "noteHatchNeedsClosed": "The selected objects don't enclose a closed area.",
   "@noteHatchNeedsClosed": {
     "description": "Command line message (HATCH)."
+  },
+  "noteHatchNoArea": "No closed area around that point.",
+  "@noteHatchNoArea": {
+    "description": "Command line message (HATCH): nothing closes in the place clicked."
+  },
+  "noteHatchGap": "{count, plural, =1{The boundary has a gap of {size} at {point}.} other{The boundary has {count} gaps, the widest {size} at {point}.}}",
+  "@noteHatchGap": {
+    "description": "Command line message (HATCH): the lines around the place clicked don't quite meet. size is a length, point the coordinates of the gap.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "size": {
+        "type": "String"
+      },
+      "point": {
+        "type": "String"
+      }
+    }
   },
   "noteNothingJoins": "Nothing in the selection connects end to end.",
   "@noteNothingJoins": {

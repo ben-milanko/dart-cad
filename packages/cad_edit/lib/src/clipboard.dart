@@ -1,5 +1,7 @@
 import 'package:cad_model/cad_model.dart';
 
+import 'hatch_link.dart';
+
 /// Table entries an edit adds to a drawing along with its entities.
 class CadDefinitions {
   const CadDefinitions({
@@ -159,7 +161,7 @@ class CadClipboard {
       return e;
     };
 
-    final out = [for (final e in entities) bring(e)];
+    final out = linkHatches(entities, [for (final e in entities) bring(e)]);
     return (
       out,
       CadDefinitions(
