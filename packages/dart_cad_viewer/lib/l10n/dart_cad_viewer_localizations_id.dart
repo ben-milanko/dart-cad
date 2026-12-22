@@ -1838,4 +1838,35 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get promptRectSide =>
       'Klik di sisi sudut tempat persegi panjang diletakkan';
+
+  @override
+  String get keywordTwoTangents => '2 singgung, jari-jari';
+
+  @override
+  String get keywordThreeTangents => '3 singgung';
+
+  @override
+  String get promptTangentFirst =>
+      'Pilih objek pertama yang disinggung lingkaran';
+
+  @override
+  String get promptTangentSecond =>
+      'Pilih objek kedua yang disinggung lingkaran';
+
+  @override
+  String get promptTangentThird =>
+      'Pilih objek ketiga yang disinggung lingkaran';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Tentukan jari-jari lingkaran <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'Lingkaran dapat menyinggung garis, busur, lingkaran, dan polilini 2D.';
+
+  @override
+  String get noteNoTangentCircle =>
+      'Tidak ada lingkaran seperti itu yang menyinggung objek ini.';
 }

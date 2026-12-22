@@ -3328,6 +3328,54 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Click on the side of the corner where the rectangle goes'**
   String get promptRectSide;
+
+  /// Command option (CIRCLE): a circle with a given radius that touches two objects. Typed as T.
+  ///
+  /// In en, this message translates to:
+  /// **'2 tangents, radius'**
+  String get keywordTwoTangents;
+
+  /// Command option (CIRCLE): the circle that touches three objects. Typed as 3T.
+  ///
+  /// In en, this message translates to:
+  /// **'3 tangents'**
+  String get keywordThreeTangents;
+
+  /// Command prompt (CIRCLE, Ttr and 3T options).
+  ///
+  /// In en, this message translates to:
+  /// **'Select first object the circle touches'**
+  String get promptTangentFirst;
+
+  /// Command prompt (CIRCLE, Ttr and 3T options).
+  ///
+  /// In en, this message translates to:
+  /// **'Select second object the circle touches'**
+  String get promptTangentSecond;
+
+  /// Command prompt (CIRCLE, 3T option).
+  ///
+  /// In en, this message translates to:
+  /// **'Select third object the circle touches'**
+  String get promptTangentThird;
+
+  /// Command prompt (CIRCLE, Ttr option). The value in <> is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify radius of circle <{radius}>'**
+  String promptTangentRadius(String radius);
+
+  /// Note when a circle is to touch an object of another kind.
+  ///
+  /// In en, this message translates to:
+  /// **'A circle can touch lines, arcs, circles and 2D polylines.'**
+  String get noteTangentUnsupported;
+
+  /// Note when no circle touches all the picked objects.
+  ///
+  /// In en, this message translates to:
+  /// **'No such circle touches these objects.'**
+  String get noteNoTangentCircle;
 }
 
 class _DartCadViewerLocalizationsDelegate

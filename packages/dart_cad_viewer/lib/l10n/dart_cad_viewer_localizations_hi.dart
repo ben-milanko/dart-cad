@@ -1833,4 +1833,33 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get promptRectSide => 'कोने की उस ओर क्लिक करें जहाँ आयत बनाना है';
+
+  @override
+  String get keywordTwoTangents => '2 स्पर्श, त्रिज्या';
+
+  @override
+  String get keywordThreeTangents => '3 स्पर्श';
+
+  @override
+  String get promptTangentFirst => 'पहला ऑब्जेक्ट चुनें जिसे वृत्त स्पर्श करे';
+
+  @override
+  String get promptTangentSecond =>
+      'दूसरा ऑब्जेक्ट चुनें जिसे वृत्त स्पर्श करे';
+
+  @override
+  String get promptTangentThird => 'तीसरा ऑब्जेक्ट चुनें जिसे वृत्त स्पर्श करे';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'वृत्त की त्रिज्या निर्दिष्ट करें <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'वृत्त रेखाओं, चापों, वृत्तों और 2D पॉलीलाइनों को स्पर्श कर सकता है।';
+
+  @override
+  String get noteNoTangentCircle =>
+      'ऐसा कोई वृत्त इन ऑब्जेक्ट को स्पर्श नहीं करता।';
 }
