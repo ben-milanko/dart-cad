@@ -35,6 +35,9 @@ class CadLayer {
 
   bool get visible => on && !frozen;
 
+  /// This layer with some of it changed. The copy is the drawing's own even
+  /// when this is [fromXref]: a change to a referenced drawing's layer is
+  /// kept in the host, so it has to be saved there.
   CadLayer copyWith({
     String? name,
     CadColor? color,
@@ -143,6 +146,8 @@ class CadBlock {
         entities: entities,
         isXref: isXref,
         xrefPath: xrefPath,
+        isOverlay: isOverlay,
+        fromXref: fromXref,
         attributeDefinitions: definitions,
       );
 }
