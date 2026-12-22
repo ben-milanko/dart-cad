@@ -294,5 +294,13 @@
   "promptReferenceLength": "Referans uzunluğunu belirtin <1>",
   "promptNewAngle": "Yeni açıyı belirtin",
   "promptNewLength": "Yeni uzunluğu belirtin",
-  "notePolylineWidth": "Geçerli çizgi genişliği: {width}"
+  "notePolylineWidth": "Geçerli çizgi genişliği: {width}",
+  "keywordAll": "Tümü",
+  "keywordLast": "Son",
+  "keywordPrevious": "Önceki",
+  "keywordFence": "Çit",
+  "keywordBase": "Baz",
+  "keywordExit": "Çıkış",
+  "promptStretchPoint": "Esnetme noktasını belirtin",
+  "promptRemoveObjects": "Seçimden çıkarılacak nesneleri seçin"
 }

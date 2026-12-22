@@ -294,5 +294,13 @@
   "promptReferenceLength": "संदर्भ लंबाई निर्दिष्ट करें <1>",
   "promptNewAngle": "नया कोण निर्दिष्ट करें",
   "promptNewLength": "नई लंबाई निर्दिष्ट करें",
-  "notePolylineWidth": "वर्तमान रेखा चौड़ाई {width} है"
+  "notePolylineWidth": "वर्तमान रेखा चौड़ाई {width} है",
+  "keywordAll": "सभी",
+  "keywordLast": "अंतिम",
+  "keywordPrevious": "पिछला",
+  "keywordFence": "फ़ेंस",
+  "keywordBase": "आधार",
+  "keywordExit": "बाहर निकलें",
+  "promptStretchPoint": "स्ट्रेच बिंदु निर्दिष्ट करें",
+  "promptRemoveObjects": "चयन से हटाने के लिए ऑब्जेक्ट चुनें"
 }

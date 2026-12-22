@@ -294,5 +294,13 @@
   "promptReferenceLength": "ระบุความยาวอ้างอิง <1>",
   "promptNewAngle": "ระบุมุมใหม่",
   "promptNewLength": "ระบุความยาวใหม่",
-  "notePolylineWidth": "ความกว้างเส้นปัจจุบันคือ {width}"
+  "notePolylineWidth": "ความกว้างเส้นปัจจุบันคือ {width}",
+  "keywordAll": "ทั้งหมด",
+  "keywordLast": "ล่าสุด",
+  "keywordPrevious": "ก่อนหน้า",
+  "keywordFence": "เส้นรั้ว",
+  "keywordBase": "ฐาน",
+  "keywordExit": "ออก",
+  "promptStretchPoint": "ระบุจุดยืด",
+  "promptRemoveObjects": "เลือกวัตถุที่จะเอาออกจากการเลือก"
 }
