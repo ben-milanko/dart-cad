@@ -4,8 +4,10 @@ library;
 
 export 'src/assembly.dart';
 export 'src/bend_rule.dart';
+export 'src/block_mesh.dart';
 export 'src/blend.dart' show chamferEdges, filletEdges;
 export 'src/boolean.dart';
+export 'src/clash.dart';
 export 'src/curve.dart';
 export 'src/drawing_view.dart';
 export 'src/flat_pattern.dart';
@@ -16,6 +18,7 @@ export 'src/mesh.dart';
 export 'src/mesh_cut.dart';
 export 'src/part_edges.dart';
 export 'src/part_features.dart';
+export 'src/parts_list.dart';
 export 'src/profile.dart';
 export 'src/projection.dart';
 export 'src/render.dart';
