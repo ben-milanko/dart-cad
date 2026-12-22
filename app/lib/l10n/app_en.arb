@@ -1787,5 +1787,29 @@
         "type": "String"
       }
     }
+  },
+  "pdfScaleFit": "Fit to the paper",
+  "@pdfScaleFit": {
+    "description": "Choice of scale when exporting a PDF or printing: whatever makes the drawing fill the paper."
+  },
+  "pdfScaleHelp": "For the model. Layouts keep their own scale.",
+  "@pdfScaleHelp": {
+    "description": "Help under the scale field when exporting a PDF or printing."
+  },
+  "pdfCutOff": "The drawing is bigger than the paper at this scale, so its edges are cut off.",
+  "@pdfCutOff": {
+    "description": "Message after exporting a PDF or before printing."
+  },
+  "pdfArea": "Part of the model",
+  "@pdfArea": {
+    "description": "Label of the choice of how much of the model to export as PDF or print."
+  },
+  "pdfAreaAll": "Everything",
+  "@pdfAreaAll": {
+    "description": "Choice of how much of the model to export or print."
+  },
+  "pdfAreaView": "What the window shows",
+  "@pdfAreaView": {
+    "description": "Choice of how much of the model to export or print: only the part visible on the screen now."
   }
 }

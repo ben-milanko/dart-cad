@@ -377,5 +377,11 @@
   "importPdfLeftOut": "छोड़ा गया: {items}",
   "importPdfNothing": "{name} में आयात करने के लिए कुछ नहीं मिला",
   "pdfNeedsPassword": "{name} पासवर्ड से सुरक्षित है, इसलिए इसे खोला नहीं जा सकता",
-  "picturesNotSaved": "PDF की ये छवियाँ फ़ाइल में नहीं हैं: {files}"
+  "picturesNotSaved": "PDF की ये छवियाँ फ़ाइल में नहीं हैं: {files}",
+  "pdfScaleFit": "काग़ज़ के अनुसार फ़िट करें",
+  "pdfScaleHelp": "मॉडल के लिए। लेआउट अपना स्केल रखते हैं।",
+  "pdfCutOff": "इस स्केल पर ड्रॉइंग काग़ज़ से बड़ी है, इसलिए किनारे कट गए हैं।",
+  "pdfArea": "मॉडल का भाग",
+  "pdfAreaAll": "सब कुछ",
+  "pdfAreaView": "जो विंडो में दिख रहा है"
 }

@@ -377,5 +377,11 @@
   "importPdfLeftOut": "ไม่ได้นำเข้า: {items}",
   "importPdfNothing": "ไม่พบสิ่งที่จะนำเข้าใน {name}",
   "pdfNeedsPassword": "{name} มีรหัสผ่านป้องกัน จึงเปิดไม่ได้",
-  "picturesNotSaved": "รูปภาพจาก PDF เหล่านี้ไม่ได้อยู่ในไฟล์: {files}"
+  "picturesNotSaved": "รูปภาพจาก PDF เหล่านี้ไม่ได้อยู่ในไฟล์: {files}",
+  "pdfScaleFit": "พอดีกับกระดาษ",
+  "pdfScaleHelp": "สำหรับโมเดล ส่วนเลย์เอาต์ใช้มาตราส่วนของตัวเอง",
+  "pdfCutOff": "ที่มาตราส่วนนี้แบบใหญ่กว่ากระดาษ ขอบจึงถูกตัดออก",
+  "pdfArea": "ส่วนของโมเดล",
+  "pdfAreaAll": "ทั้งหมด",
+  "pdfAreaView": "ส่วนที่แสดงในหน้าต่าง"
 }

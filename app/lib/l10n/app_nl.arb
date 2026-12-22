@@ -377,5 +377,11 @@
   "importPdfLeftOut": "Weggelaten: {items}",
   "importPdfNothing": "Niets om te importeren gevonden in {name}",
   "pdfNeedsPassword": "{name} is met een wachtwoord beveiligd en kan niet worden geopend",
-  "picturesNotSaved": "Deze afbeeldingen uit de PDF zitten niet in het bestand: {files}"
+  "picturesNotSaved": "Deze afbeeldingen uit de PDF zitten niet in het bestand: {files}",
+  "pdfScaleFit": "Passend op het papier",
+  "pdfScaleHelp": "Voor het model. Lay-outs houden hun eigen schaal.",
+  "pdfCutOff": "Op deze schaal is de tekening groter dan het papier, dus de randen vallen weg.",
+  "pdfArea": "Deel van het model",
+  "pdfAreaAll": "Alles",
+  "pdfAreaView": "Wat het venster toont"
 }

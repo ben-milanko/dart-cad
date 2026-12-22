@@ -377,5 +377,11 @@
   "importPdfLeftOut": "含まれなかったもの: {items}",
   "importPdfNothing": "{name} に読み込めるものはありませんでした",
   "pdfNeedsPassword": "{name} はパスワードで保護されているため開けません",
-  "picturesNotSaved": "PDF のこれらの画像はファイルに含まれていません: {files}"
+  "picturesNotSaved": "PDF のこれらの画像はファイルに含まれていません: {files}",
+  "pdfScaleFit": "用紙に合わせる",
+  "pdfScaleHelp": "モデルに適用されます。レイアウトは独自の尺度のままです。",
+  "pdfCutOff": "この尺度では図面が用紙より大きいため、端が切れています。",
+  "pdfArea": "モデルの範囲",
+  "pdfAreaAll": "すべて",
+  "pdfAreaView": "画面に表示中の範囲"
 }

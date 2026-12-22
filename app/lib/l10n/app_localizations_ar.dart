@@ -1372,4 +1372,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'هذه الصور من ملف PDF ليست في الملف: $files';
   }
+
+  @override
+  String get pdfScaleFit => 'ملاءمة الورق';
+
+  @override
+  String get pdfScaleHelp => 'للنموذج. تحتفظ التخطيطات بمقياسها.';
+
+  @override
+  String get pdfCutOff => 'الرسم أكبر من الورق بهذا المقياس، لذا قُصّت حوافه.';
+
+  @override
+  String get pdfArea => 'جزء من النموذج';
+
+  @override
+  String get pdfAreaAll => 'الكل';
+
+  @override
+  String get pdfAreaView => 'ما تعرضه النافذة';
 }

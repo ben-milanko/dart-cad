@@ -377,5 +377,11 @@
   "importPdfLeftOut": "Weggelassen: {items}",
   "importPdfNothing": "In {name} wurde nichts zum Importieren gefunden",
   "pdfNeedsPassword": "{name} ist mit einem Kennwort geschützt und kann nicht geöffnet werden",
-  "picturesNotSaved": "Diese Bilder aus der PDF-Datei sind nicht in der Datei: {files}"
+  "picturesNotSaved": "Diese Bilder aus der PDF-Datei sind nicht in der Datei: {files}",
+  "pdfScaleFit": "An das Papier anpassen",
+  "pdfScaleHelp": "Für das Modell. Layouts behalten ihren eigenen Maßstab.",
+  "pdfCutOff": "Die Zeichnung ist in diesem Maßstab größer als das Papier, die Ränder sind daher abgeschnitten.",
+  "pdfArea": "Teil des Modells",
+  "pdfAreaAll": "Alles",
+  "pdfAreaView": "Was das Fenster zeigt"
 }

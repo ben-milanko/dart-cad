@@ -377,5 +377,11 @@
   "importPdfLeftOut": "Tidak disertakan: {items}",
   "importPdfNothing": "Tidak ada yang bisa diimpor di {name}",
   "pdfNeedsPassword": "{name} dilindungi kata sandi sehingga tidak dapat dibuka",
-  "picturesNotSaved": "Citra dari PDF ini tidak ada di file: {files}"
+  "picturesNotSaved": "Citra dari PDF ini tidak ada di file: {files}",
+  "pdfScaleFit": "Paskan ke kertas",
+  "pdfScaleHelp": "Untuk model. Layout tetap memakai skalanya sendiri.",
+  "pdfCutOff": "Pada skala ini gambar lebih besar dari kertas, jadi tepinya terpotong.",
+  "pdfArea": "Bagian model",
+  "pdfAreaAll": "Semuanya",
+  "pdfAreaView": "Yang tampak di jendela"
 }

@@ -1336,6 +1336,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String picturesNotSaved(String files) {
     return '文件中不含 PDF 的以下图像：$files';
   }
+
+  @override
+  String get pdfScaleFit => '布满图纸';
+
+  @override
+  String get pdfScaleHelp => '用于模型。布局保留各自的比例。';
+
+  @override
+  String get pdfCutOff => '按此比例图形大于图纸，因此边缘被裁掉。';
+
+  @override
+  String get pdfArea => '模型范围';
+
+  @override
+  String get pdfAreaAll => '全部';
+
+  @override
+  String get pdfAreaView => '窗口显示的部分';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2666,4 +2684,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String picturesNotSaved(String files) {
     return '檔案中不含 PDF 的以下影像：$files';
   }
+
+  @override
+  String get pdfScaleFit => '佈滿圖紙';
+
+  @override
+  String get pdfScaleHelp => '用於模型。配置保留各自的比例。';
+
+  @override
+  String get pdfCutOff => '依此比例圖面大於圖紙，因此邊緣被裁掉。';
+
+  @override
+  String get pdfArea => '模型範圍';
+
+  @override
+  String get pdfAreaAll => '全部';
+
+  @override
+  String get pdfAreaView => '視窗顯示的部分';
 }

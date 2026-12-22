@@ -377,5 +377,11 @@
   "importPdfLeftOut": "Omesso: {items}",
   "importPdfNothing": "Nessun contenuto da importare in {name}",
   "pdfNeedsPassword": "{name} è protetto da password e non può essere aperto",
-  "picturesNotSaved": "Queste immagini del PDF non sono nel file: {files}"
+  "picturesNotSaved": "Queste immagini del PDF non sono nel file: {files}",
+  "pdfScaleFit": "Adatta al foglio",
+  "pdfScaleHelp": "Per il modello. I layout mantengono la propria scala.",
+  "pdfCutOff": "A questa scala il disegno è più grande del foglio, quindi i bordi sono tagliati.",
+  "pdfArea": "Parte del modello",
+  "pdfAreaAll": "Tutto",
+  "pdfAreaView": "Ciò che mostra la finestra"
 }

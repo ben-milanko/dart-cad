@@ -1353,6 +1353,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'These pictures from the PDF aren\'t in the file: $files';
   }
+
+  @override
+  String get pdfScaleFit => 'Fit to the paper';
+
+  @override
+  String get pdfScaleHelp => 'For the model. Layouts keep their own scale.';
+
+  @override
+  String get pdfCutOff =>
+      'The drawing is bigger than the paper at this scale, so its edges are cut off.';
+
+  @override
+  String get pdfArea => 'Part of the model';
+
+  @override
+  String get pdfAreaAll => 'Everything';
+
+  @override
+  String get pdfAreaView => 'What the window shows';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2700,6 +2719,25 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String picturesNotSaved(String files) {
     return 'These pictures from the PDF aren\'t in the file: $files';
   }
+
+  @override
+  String get pdfScaleFit => 'Fit to the paper';
+
+  @override
+  String get pdfScaleHelp => 'For the model. Layouts keep their own scale.';
+
+  @override
+  String get pdfCutOff =>
+      'The drawing is bigger than the paper at this scale, so its edges are cut off.';
+
+  @override
+  String get pdfArea => 'Part of the model';
+
+  @override
+  String get pdfAreaAll => 'Everything';
+
+  @override
+  String get pdfAreaView => 'What the window shows';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4047,4 +4085,23 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String picturesNotSaved(String files) {
     return 'These pictures from the PDF aren\'t in the file: $files';
   }
+
+  @override
+  String get pdfScaleFit => 'Fit to the paper';
+
+  @override
+  String get pdfScaleHelp => 'For the model. Layouts keep their own scale.';
+
+  @override
+  String get pdfCutOff =>
+      'The drawing is bigger than the paper at this scale, so its edges are cut off.';
+
+  @override
+  String get pdfArea => 'Part of the model';
+
+  @override
+  String get pdfAreaAll => 'Everything';
+
+  @override
+  String get pdfAreaView => 'What the window shows';
 }

@@ -377,5 +377,11 @@
   "importPdfLeftOut": "Пропущено: {items}",
   "importPdfNothing": "У {name} немає чого імпортувати",
   "pdfNeedsPassword": "{name} захищено паролем, тому його не можна відкрити",
-  "picturesNotSaved": "Цих зображень із PDF немає у файлі: {files}"
+  "picturesNotSaved": "Цих зображень із PDF немає у файлі: {files}",
+  "pdfScaleFit": "Вписати в аркуш",
+  "pdfScaleHelp": "Для моделі. Аркуші зберігають власний масштаб.",
+  "pdfCutOff": "У цьому масштабі креслення більше за аркуш, тому краї обрізано.",
+  "pdfArea": "Частина моделі",
+  "pdfAreaAll": "Усе",
+  "pdfAreaView": "Видиме у вікні"
 }

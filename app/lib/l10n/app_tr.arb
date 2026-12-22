@@ -377,5 +377,11 @@
   "importPdfLeftOut": "Atlananlar: {items}",
   "importPdfNothing": "{name} içinde içe aktarılacak bir şey bulunamadı",
   "pdfNeedsPassword": "{name} parola korumalı olduğu için açılamıyor",
-  "picturesNotSaved": "PDF'deki şu resimler dosyada yok: {files}"
+  "picturesNotSaved": "PDF'deki şu resimler dosyada yok: {files}",
+  "pdfScaleFit": "Kâğıda sığdır",
+  "pdfScaleHelp": "Model için. Yerleşimler kendi ölçeğini korur.",
+  "pdfCutOff": "Bu ölçekte çizim kâğıttan büyük, bu yüzden kenarları kesildi.",
+  "pdfArea": "Modelin bölümü",
+  "pdfAreaAll": "Tümü",
+  "pdfAreaView": "Pencerede görünen"
 }

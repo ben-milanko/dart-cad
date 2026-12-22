@@ -377,5 +377,11 @@
   "importPdfLeftOut": "Пропущено: {items}",
   "importPdfNothing": "В {name} нечего импортировать",
   "pdfNeedsPassword": "{name} защищён паролем, поэтому его нельзя открыть",
-  "picturesNotSaved": "Этих изображений из PDF нет в файле: {files}"
+  "picturesNotSaved": "Этих изображений из PDF нет в файле: {files}",
+  "pdfScaleFit": "Вписать в лист",
+  "pdfScaleHelp": "Для модели. Листы сохраняют собственный масштаб.",
+  "pdfCutOff": "В этом масштабе чертёж больше листа, поэтому края обрезаны.",
+  "pdfArea": "Часть модели",
+  "pdfAreaAll": "Всё",
+  "pdfAreaView": "Видимое в окне"
 }
