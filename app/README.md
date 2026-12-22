@@ -66,7 +66,9 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - **DGN sheets:** what a sheet shows of the design model is one reference,
   so clicking it selects the whole view. Double-click something in it to go
   to that object in its own model and edit it there; every sheet showing it
-  follows.
+  follows. Saving as DXF turns these views into viewports, which stay
+  cropped and keep following the model.
+- **Viewports:** double-click inside one to go to that place in the model.
 - **Selecting:** click objects to add them, Shift+click to remove. Drag
   left to right for a window (objects wholly inside) or right to left for
   a crossing (anything touched); what the box would select highlights as
