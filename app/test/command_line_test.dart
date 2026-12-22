@@ -173,4 +173,34 @@ void main() {
     await t.sendKeyUpEvent(LogicalKeyboardKey.keyQ);
     await t.pump();
   });
+
+  testWidgets('F2, or a click on the history, shows more of it', (t) async {
+    final c = await newDrawing(t);
+    for (var i = 1; i <= 4; i++) {
+      c.note('note $i');
+    }
+    await t.pump();
+    expect(find.text('note 2'), findsNothing);
+
+    await t.sendKeyEvent(LogicalKeyboardKey.f2);
+    await t.pump();
+    expect(find.text('note 1'), findsOneWidget);
+    expect(find.text('note 4'), findsOneWidget);
+
+    // The same key while typing in the command line.
+    await t.tap(
+      find.descendant(
+        of: find.byType(CommandLine),
+        matching: find.byType(TextField),
+      ),
+    );
+    await t.pump();
+    await t.sendKeyEvent(LogicalKeyboardKey.f2);
+    await t.pump();
+    expect(find.text('note 1'), findsNothing);
+
+    await t.tap(find.text('note 4'));
+    await t.pump();
+    expect(find.text('note 1'), findsOneWidget);
+  });
 }

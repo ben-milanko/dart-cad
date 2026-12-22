@@ -1657,5 +1657,148 @@
   "keywordLock": "Lock",
   "@keywordLock": {
     "description": "Option of LAYISO: lock the other layers."
+  },
+  "commandDonut": "Donut",
+  "@commandDonut": {
+    "description": "Command name in Undo labels (DONUT: a filled ring)."
+  },
+  "helpSpline": "Smooth curve through points",
+  "@helpSpline": {
+    "description": "Help for SPLINE."
+  },
+  "helpXline": "Construction line without ends",
+  "@helpXline": {
+    "description": "Help for XLINE."
+  },
+  "helpRay": "Line that starts at a point and never ends",
+  "@helpRay": {
+    "description": "Help for RAY."
+  },
+  "helpDonut": "Filled ring or disc",
+  "@helpDonut": {
+    "description": "Help for DONUT."
+  },
+  "helpList": "Tell the layer, position and size of objects",
+  "@helpList": {
+    "description": "Help for LIST."
+  },
+  "helpId": "Tell the coordinates of a point",
+  "@helpId": {
+    "description": "Help for ID."
+  },
+  "keywordHorizontal": "Horizontal",
+  "@keywordHorizontal": {
+    "description": "XLINE option: level lines."
+  },
+  "keywordVertical": "Vertical",
+  "@keywordVertical": {
+    "description": "XLINE option: upright lines."
+  },
+  "keywordBisect": "Bisect",
+  "@keywordBisect": {
+    "description": "XLINE option: a line that halves an angle."
+  },
+  "keywordThrough": "Through",
+  "@keywordThrough": {
+    "description": "XLINE Offset option: go through a point instead of keeping a distance."
+  },
+  "keywordMethod": "Method",
+  "@keywordMethod": {
+    "description": "SPLINE option: choose between fit and control points."
+  },
+  "keywordFitPoints": "Fit",
+  "@keywordFitPoints": {
+    "description": "SPLINE Method option: the curve passes through the points."
+  },
+  "keywordControl": "Control",
+  "@keywordControl": {
+    "description": "SPLINE Method option: control points pull the curve."
+  },
+  "promptThroughPoint": "Specify through point",
+  "@promptThroughPoint": {
+    "description": "Command prompt (XLINE, RAY)."
+  },
+  "promptXlineAngle": "Enter angle of line <0>",
+  "@promptXlineAngle": {
+    "description": "Command prompt (XLINE Angle). 0 is what Enter accepts."
+  },
+  "promptSelectLine": "Select a straight line",
+  "@promptSelectLine": {
+    "description": "Command prompt (XLINE Offset, and Angle Reference): click a straight line."
+  },
+  "promptAngleVertex": "Specify angle vertex point",
+  "@promptAngleVertex": {
+    "description": "Command prompt (XLINE Bisect): the corner of the angle."
+  },
+  "promptAngleStart": "Specify angle start point",
+  "@promptAngleStart": {
+    "description": "Command prompt (XLINE Bisect): a point on the first side of the angle."
+  },
+  "promptAngleEnd": "Specify angle end point",
+  "@promptAngleEnd": {
+    "description": "Command prompt (XLINE Bisect): a point on the second side of the angle."
+  },
+  "promptOffsetOrThrough": "Specify offset distance <Through>",
+  "@promptOffsetOrThrough": {
+    "description": "Command prompt (XLINE Offset). Through is what Enter accepts."
+  },
+  "noteNotALine": "That object isn't a straight line",
+  "@noteNotALine": {
+    "description": "XLINE: the object clicked is not a straight line."
+  },
+  "promptSplineMethod": "Draw through fit points or by control points?",
+  "@promptSplineMethod": {
+    "description": "Command prompt (SPLINE Method)."
+  },
+  "promptFirstControlPoint": "Specify first control point",
+  "@promptFirstControlPoint": {
+    "description": "Command prompt (SPLINE by control points)."
+  },
+  "promptNextControlPoint": "Specify next control point",
+  "@promptNextControlPoint": {
+    "description": "Command prompt (SPLINE by control points)."
+  },
+  "promptStartTangent": "Specify start tangent (Enter for a natural end)",
+  "@promptStartTangent": {
+    "description": "Command prompt (SPLINE): direction at the start. Enter is the key."
+  },
+  "promptEndTangent": "Specify end tangent (Enter for a natural end)",
+  "@promptEndTangent": {
+    "description": "Command prompt (SPLINE): direction at the end. Enter is the key."
+  },
+  "promptDonutInner": "Specify inside diameter <{diameter}>",
+  "@promptDonutInner": {
+    "description": "Command prompt (DONUT). {diameter} is what Enter accepts.",
+    "placeholders": {
+      "diameter": {
+        "type": "String"
+      }
+    }
+  },
+  "promptDonutOuter": "Specify outside diameter <{diameter}>",
+  "@promptDonutOuter": {
+    "description": "Command prompt (DONUT). {diameter} is what Enter accepts.",
+    "placeholders": {
+      "diameter": {
+        "type": "String"
+      }
+    }
+  },
+  "promptDonutCenter": "Specify center of donut (Enter to finish)",
+  "@promptDonutCenter": {
+    "description": "Command prompt (DONUT). Enter is the key."
+  },
+  "noteListTotal": "Objects: {count}, total length {length}",
+  "@noteListTotal": {
+    "description": "LIST: how many objects were selected and the length of all together.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
   }
 }

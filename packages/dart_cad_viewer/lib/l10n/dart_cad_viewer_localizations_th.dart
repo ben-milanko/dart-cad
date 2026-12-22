@@ -1237,4 +1237,109 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'ล็อก';
+
+  @override
+  String get commandDonut => 'โดนัท';
+
+  @override
+  String get helpSpline => 'เส้นโค้งเรียบผ่านจุด';
+
+  @override
+  String get helpXline => 'เส้นก่อสร้างไม่มีปลาย';
+
+  @override
+  String get helpRay => 'เส้นที่เริ่มจากจุดและไม่สิ้นสุด';
+
+  @override
+  String get helpDonut => 'วงแหวนหรือแผ่นกลมทึบ';
+
+  @override
+  String get helpList => 'บอกเลเยอร์ ตำแหน่ง และขนาดของวัตถุ';
+
+  @override
+  String get helpId => 'บอกพิกัดของจุด';
+
+  @override
+  String get keywordHorizontal => 'แนวนอน';
+
+  @override
+  String get keywordVertical => 'แนวตั้ง';
+
+  @override
+  String get keywordBisect => 'แบ่งครึ่งมุม';
+
+  @override
+  String get keywordThrough => 'ผ่านจุด';
+
+  @override
+  String get keywordMethod => 'วิธี';
+
+  @override
+  String get keywordFitPoints => 'พอดี';
+
+  @override
+  String get keywordControl => 'ควบคุม';
+
+  @override
+  String get promptThroughPoint => 'ระบุจุดที่ผ่าน';
+
+  @override
+  String get promptXlineAngle => 'ใส่มุมของเส้น <0>';
+
+  @override
+  String get promptSelectLine => 'เลือกเส้นตรง';
+
+  @override
+  String get promptAngleVertex => 'ระบุจุดยอดมุม';
+
+  @override
+  String get promptAngleStart => 'ระบุจุดเริ่มมุม';
+
+  @override
+  String get promptAngleEnd => 'ระบุจุดสิ้นสุดมุม';
+
+  @override
+  String get promptOffsetOrThrough => 'ระบุระยะออฟเซ็ต <ผ่านจุด>';
+
+  @override
+  String get noteNotALine => 'วัตถุนั้นไม่ใช่เส้นตรง';
+
+  @override
+  String get promptSplineMethod => 'วาดผ่านจุดหรือวาดด้วยจุดควบคุม';
+
+  @override
+  String get promptFirstControlPoint => 'ระบุจุดควบคุมแรก';
+
+  @override
+  String get promptNextControlPoint => 'ระบุจุดควบคุมถัดไป';
+
+  @override
+  String get promptStartTangent =>
+      'ระบุเส้นสัมผัสเริ่มต้น (Enter เพื่อปลายตามธรรมชาติ)';
+
+  @override
+  String get promptEndTangent =>
+      'ระบุเส้นสัมผัสสิ้นสุด (Enter เพื่อปลายตามธรรมชาติ)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'ระบุเส้นผ่านศูนย์กลางใน <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'ระบุเส้นผ่านศูนย์กลางนอก <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'ระบุจุดศูนย์กลางของโดนัท (Enter เพื่อจบ)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'วัตถุ: $countString ความยาวรวม $length';
+  }
 }

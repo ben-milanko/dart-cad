@@ -1254,4 +1254,111 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'Kilitle';
+
+  @override
+  String get commandDonut => 'Halka';
+
+  @override
+  String get helpSpline => 'Noktalardan geçen düzgün eğri';
+
+  @override
+  String get helpXline => 'Uçları olmayan yapı çizgisi';
+
+  @override
+  String get helpRay => 'Bir noktadan başlayıp bitmeyen çizgi';
+
+  @override
+  String get helpDonut => 'Dolu halka veya disk';
+
+  @override
+  String get helpList => 'Nesnelerin katmanını, konumunu ve boyutunu göster';
+
+  @override
+  String get helpId => 'Bir noktanın koordinatlarını göster';
+
+  @override
+  String get keywordHorizontal => 'Yatay';
+
+  @override
+  String get keywordVertical => 'Dikey';
+
+  @override
+  String get keywordBisect => 'Açıortay';
+
+  @override
+  String get keywordThrough => 'Noktadan';
+
+  @override
+  String get keywordMethod => 'Yöntem';
+
+  @override
+  String get keywordFitPoints => 'Uydurma';
+
+  @override
+  String get keywordControl => 'Kontrol';
+
+  @override
+  String get promptThroughPoint => 'Geçiş noktasını belirtin';
+
+  @override
+  String get promptXlineAngle => 'Çizginin açısını girin <0>';
+
+  @override
+  String get promptSelectLine => 'Düz bir çizgi seçin';
+
+  @override
+  String get promptAngleVertex => 'Açının köşe noktasını belirtin';
+
+  @override
+  String get promptAngleStart => 'Açının başlangıç noktasını belirtin';
+
+  @override
+  String get promptAngleEnd => 'Açının bitiş noktasını belirtin';
+
+  @override
+  String get promptOffsetOrThrough => 'Öteleme mesafesini belirtin <Noktadan>';
+
+  @override
+  String get noteNotALine => 'Bu nesne düz bir çizgi değil';
+
+  @override
+  String get promptSplineMethod =>
+      'Uydurma noktalarından mı, kontrol noktalarıyla mı çizilsin?';
+
+  @override
+  String get promptFirstControlPoint => 'İlk kontrol noktasını belirtin';
+
+  @override
+  String get promptNextControlPoint => 'Sonraki kontrol noktasını belirtin';
+
+  @override
+  String get promptStartTangent =>
+      'Başlangıç teğetini belirtin (doğal uç için Enter)';
+
+  @override
+  String get promptEndTangent =>
+      'Bitiş teğetini belirtin (doğal uç için Enter)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'İç çapı belirtin <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Dış çapı belirtin <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Halkanın merkezini belirtin (bitirmek için Enter)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Nesneler: $countString, toplam uzunluk $length';
+  }
 }

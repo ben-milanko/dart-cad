@@ -1287,4 +1287,115 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'Verrouiller';
+
+  @override
+  String get commandDonut => 'Anneau';
+
+  @override
+  String get helpSpline => 'Courbe lisse passant par des points';
+
+  @override
+  String get helpXline => 'Droite de construction sans extrémités';
+
+  @override
+  String get helpRay => 'Ligne qui part d\'un point sans fin';
+
+  @override
+  String get helpDonut => 'Anneau ou disque plein';
+
+  @override
+  String get helpList =>
+      'Afficher le calque, la position et la taille d\'objets';
+
+  @override
+  String get helpId => 'Afficher les coordonnées d\'un point';
+
+  @override
+  String get keywordHorizontal => 'Horizontale';
+
+  @override
+  String get keywordVertical => 'Verticale';
+
+  @override
+  String get keywordBisect => 'Bissectrice';
+
+  @override
+  String get keywordThrough => 'Par un point';
+
+  @override
+  String get keywordMethod => 'Méthode';
+
+  @override
+  String get keywordFitPoints => 'Lissage';
+
+  @override
+  String get keywordControl => 'Contrôle';
+
+  @override
+  String get promptThroughPoint => 'Spécifiez le point de passage';
+
+  @override
+  String get promptXlineAngle => 'Entrez l\'angle de la ligne <0>';
+
+  @override
+  String get promptSelectLine => 'Choisissez une ligne droite';
+
+  @override
+  String get promptAngleVertex => 'Spécifiez le sommet de l\'angle';
+
+  @override
+  String get promptAngleStart => 'Spécifiez le point de départ de l\'angle';
+
+  @override
+  String get promptAngleEnd => 'Spécifiez l\'extrémité de l\'angle';
+
+  @override
+  String get promptOffsetOrThrough =>
+      'Spécifiez la distance de décalage <Par un point>';
+
+  @override
+  String get noteNotALine => 'Cet objet n\'est pas une ligne droite';
+
+  @override
+  String get promptSplineMethod =>
+      'Tracer par des points de lissage ou des sommets de contrôle ?';
+
+  @override
+  String get promptFirstControlPoint =>
+      'Spécifiez le premier sommet de contrôle';
+
+  @override
+  String get promptNextControlPoint =>
+      'Spécifiez le sommet de contrôle suivant';
+
+  @override
+  String get promptStartTangent =>
+      'Spécifiez la tangente de départ (Enter pour une fin naturelle)';
+
+  @override
+  String get promptEndTangent =>
+      'Spécifiez la tangente de fin (Enter pour une fin naturelle)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Spécifiez le diamètre intérieur <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Spécifiez le diamètre extérieur <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Spécifiez le centre de l\'anneau (Enter pour terminer)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objets : $countString, longueur totale $length';
+  }
 }
