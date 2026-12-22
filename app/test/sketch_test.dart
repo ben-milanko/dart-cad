@@ -516,6 +516,52 @@ void main() {
       await mouse.removePointer();
     });
 
+    testWidgets('trims a notch into a side', (t) async {
+      final m = _rectangle();
+      m.tool = SketchTool.rectangle;
+      m
+        ..tap(40, 45, 1)
+        ..tap(60, 75, 1);
+      m.tool = SketchTool.select;
+      await pump(t, m);
+      await t.tap(find.byTooltip('Trim'));
+      await t.pump();
+      expect(find.textContaining('to cut away'), findsOneWidget);
+      final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: at(t, 50, 50));
+      await mouse.moveTo(at(t, 50, 60));
+      await t.pump();
+      final view = find.byType(SketchView);
+      expect(
+        t.renderObject(
+          find.descendant(of: view, matching: find.byType(CustomPaint)),
+        ),
+        paints..something(
+          (method, args) =>
+              method == #drawPath &&
+              (args[1] as Paint).strokeWidth == 4 &&
+              (args[1] as Paint).color.toARGB32() ==
+                  Theme.of(t.element(view)).colorScheme.error.toARGB32(),
+        ),
+      );
+      // Beside everything it does nothing.
+      await t.tapAt(at(t, 20, 30));
+      expect(m.dirty, isTrue);
+      expect(m.sketch.curves, hasLength(8));
+      for (final (x, y) in [(50.0, 60.0), (40.0, 68.0), (60.0, 68.0)]) {
+        await t.tapAt(at(t, x, y));
+        await t.pump();
+      }
+      await t.tapAt(at(t, 50, 75));
+      await t.pump();
+      final loop = m.sketch.loops().single;
+      expect(loop.curves, hasLength(8));
+      expect(loopArea(loop.loop), closeTo(6000 - 300, 1e-6));
+      await mouse.removePointer();
+      m.undo();
+      expect(m.sketch.curves, hasLength(9));
+    });
+
     testWidgets('selects, constrains, drags and deletes', (t) async {
       final m = SketchModel(Sketch.empty)..tool = SketchTool.line;
       for (final (x, y) in [
