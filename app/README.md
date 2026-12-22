@@ -63,6 +63,10 @@ place a point or a grip puts the cursor just above the fingertip.
 Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 `@d<angle` (polar), or a bare distance along the cursor direction.
 
+- **DGN sheets:** what a sheet shows of the design model is one reference,
+  so clicking it selects the whole view. Double-click something in it to go
+  to that object in its own model and edit it there; every sheet showing it
+  follows.
 - **Selecting:** click objects to add them, Shift+click to remove. Drag
   left to right for a window (objects wholly inside) or right to left for
   a crossing (anything touched); what the box would select highlights as

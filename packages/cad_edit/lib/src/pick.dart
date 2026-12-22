@@ -78,8 +78,11 @@ class CadPickIndex {
         continue;
       }
       for (final p in _prims[i]) {
-        if (include != null && !p.isShown(include)) continue;
-        final d = _distance(p, x, y);
+        // A clipped reference is picked by what shows in its boundary, but
+        // a viewport isn't by the model seen through it.
+        if (p is CadClipGroup && _entities[i] is CadViewport) continue;
+        if (include != null && !_shown(p, include)) continue;
+        final d = _distance(p, x, y, bestD, include);
         if (d < bestD || (d == bestD && i > best)) {
           bestD = d;
           best = i;
@@ -120,7 +123,11 @@ class CadPickIndex {
     for (final i in _grid.query(r.$1, r.$2, r.$3, r.$4)) {
       final prims = [
         for (final p in _prims[i])
-          if (include == null || p.isShown(include)) p,
+          if (include == null ||
+              (_entities[i] is CadViewport
+                  ? p.isShown(include)
+                  : _shown(p, include)))
+            p,
       ];
       if (prims.isEmpty) continue;
       final b = CadBounds();
@@ -137,7 +144,8 @@ class CadPickIndex {
           b.minX <= r.$3 &&
           b.maxY >= r.$2 &&
           b.minY <= r.$4 &&
-          prims.any((p) => _touches(p, r.$1, r.$2, r.$3, r.$4))) {
+          _entities[i] is! CadViewport &&
+          prims.any((p) => _touches(p, r.$1, r.$2, r.$3, r.$4, include))) {
         hits.add(i);
       }
     }
@@ -267,7 +275,15 @@ bool _inRing(Float64List r, double x, double y) {
   return inside;
 }
 
-double _distance(CadPrimitive p, double x, double y) {
+/// Distance from (x, y) to [p]. Only what [include] accepts counts inside
+/// a clipped reference, and only within [limit].
+double _distance(
+  CadPrimitive p,
+  double x,
+  double y,
+  double limit,
+  bool Function(String layer)? include,
+) {
   switch (p) {
     case CadStroke(:final points, :final closed, :final arcs):
       if (arcs == null) return _polyDist(points, x, y, closed);
@@ -309,10 +325,66 @@ double _distance(CadPrimitive p, double x, double y) {
       final dx = math.max(0.0, math.max(b.minX - x, x - b.maxX));
       final dy = math.max(0.0, math.max(b.minY - y, y - b.maxY));
       return math.sqrt(dx * dx + dy * dy);
+    case CadClipGroup():
+      return _clippedDistance(p, x, y, limit, include);
     // Images are picked by their frame, which is a stroke of its own.
-    case CadRaster() || CadClipGroup():
+    case CadRaster():
       return double.infinity;
   }
+}
+
+/// Whether any of [p] is on layers [include] accepts. A clipped reference
+/// shows when anything in it does.
+bool _shown(CadPrimitive p, bool Function(String layer) include) =>
+    p is CadClipGroup
+    ? p.children.any((c) => _shown(c, include))
+    : p.isShown(include);
+
+/// Distance to what [g] shows at (x, y), or infinity when that is outside
+/// its boundary or further than [limit].
+double _clippedDistance(
+  CadClipGroup g,
+  double x,
+  double y,
+  double limit,
+  bool Function(String layer)? include,
+) {
+  var best = double.infinity;
+  if (!_inRing(g.clip, x, y)) return best;
+  for (final p in g.children) {
+    // A reference can hold a whole model, so look closely only at what is
+    // near.
+    final b = p.bounds, r = math.min(best, limit);
+    if (x < b.minX - r || x > b.maxX + r || y < b.minY - r || y > b.maxY + r) {
+      continue;
+    }
+    if (include != null && !_shown(p, include)) continue;
+    final d = _distance(p, x, y, r, include);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+/// Whether the rectangle touches what [g] shows. The boundary counts as
+/// its bounding box, which it nearly always is.
+bool _clippedTouches(
+  CadClipGroup g,
+  double x0,
+  double y0,
+  double x1,
+  double y1,
+  bool Function(String layer)? include,
+) {
+  final c = g.bounds;
+  final ax = math.max(x0, c.minX), ay = math.max(y0, c.minY);
+  final bx = math.min(x1, c.maxX), by = math.min(y1, c.maxY);
+  if (ax > bx || ay > by) return false;
+  return g.children.any((p) {
+    final b = p.bounds;
+    if (b.maxX < ax || b.minX > bx || b.maxY < ay || b.minY > by) return false;
+    return (include == null || _shown(p, include)) &&
+        _touches(p, ax, ay, bx, by, include);
+  });
 }
 
 bool _segHitsRect(
@@ -391,7 +463,14 @@ bool _arcHitsRect(CadArcSpan a, double x0, double y0, double x1, double y1) {
       a.intersectSegment(x0, y1, x0, y0).isNotEmpty;
 }
 
-bool _touches(CadPrimitive p, double x0, double y0, double x1, double y1) {
+bool _touches(
+  CadPrimitive p,
+  double x0,
+  double y0,
+  double x1,
+  double y1,
+  bool Function(String layer)? include,
+) {
   switch (p) {
     case CadStroke(:final points, :final closed, :final arcs):
       if (arcs == null) return _polyHitsRect(points, closed, x0, y0, x1, y1);
@@ -434,7 +513,9 @@ bool _touches(CadPrimitive p, double x0, double y0, double x1, double y1) {
     case CadTextRun():
       final b = p.bounds;
       return b.maxX >= x0 && b.minX <= x1 && b.maxY >= y0 && b.minY <= y1;
-    case CadRaster() || CadClipGroup():
+    case CadClipGroup():
+      return _clippedTouches(p, x0, y0, x1, y1, include);
+    case CadRaster():
       return false;
   }
 }

@@ -191,6 +191,38 @@ class CadViewController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// When [e] is a reference to a space of this drawing (a DGN sheet
+  /// showing its design model), goes to that space to edit it there: what
+  /// was at [screen] stays put at the same size, and is selected. False
+  /// when [e] is anything else.
+  bool openReference(CadEntity e, Offset screen) {
+    if (!editable || e is! CadInsert || e.scale.x == 0 || e.scale.y == 0) {
+      return false;
+    }
+    final block = drawing.block(e.block);
+    final source = drawing.block(block?.viewOf ?? e.block)?.entities;
+    if (block == null || source == null) return false;
+    final target = spaces
+        .where((s) => identical(_entitiesOf(s), source))
+        .firstOrNull;
+    if (target == null || target == _space) return false;
+    final d = toWorld(screen) - Offset(e.position.x, e.position.y);
+    final c = math.cos(e.rotation), s = math.sin(e.rotation);
+    final at = Offset(
+      (d.dx * c + d.dy * s) / e.scale.x + block.basePoint.x,
+      (d.dy * c - d.dx * s) / e.scale.y + block.basePoint.y,
+    );
+    final scale = _scale * e.scale.x.abs();
+    space = target;
+    _fitPending = false;
+    _scale = scale;
+    _center = at;
+    _center += at - toWorld(screen);
+    final hit = entityAt(at);
+    select([?hit]);
+    return true;
+  }
+
   /// Spaces the drawing offers: model plus every non-empty layout.
   List<CadSpace> get spaces => [
     const CadModelSpace(),
@@ -800,10 +832,13 @@ class CadViewController extends ChangeNotifier {
   }
 
   /// The entity list of the current space.
-  List<CadEntity> get entities => session.entitiesOf(switch (_space) {
-    CadModelSpace() => null,
-    CadLayoutSpace(:final layout) => layout,
-  });
+  List<CadEntity> get entities => _entitiesOf(_space);
+
+  List<CadEntity> _entitiesOf(CadSpace space) =>
+      session.entitiesOf(switch (space) {
+        CadModelSpace() => null,
+        CadLayoutSpace(:final layout) => layout,
+      });
 
   CadPickIndex? _pickIndex;
   CadPickIndex get _pick => _pickIndex ??= CadPickIndex(_displayList);

@@ -1193,6 +1193,62 @@ void main() {
     expect(refBlock.whereType<CadInsert>().single.block, '*Model_Sheet');
   });
 
+  test('a reference view shares the objects of its model', () {
+    final attachment = v8Element(
+      type: 100,
+      id: 3,
+      size: 0x170,
+      body: (w) => w.f64s(0xD8, [1, 0, 0, 0, 1, 0, 0, 0, 1]),
+    );
+    final dependency = v8Element(
+      type: 66,
+      size: 0x50,
+      body: (w) {
+        w.u32(0x3E, 77);
+        w.u32(0x46, 3);
+      },
+    );
+    final d = readDgn(
+      v8File(
+        nonModel: [
+          _level(1, name: 'Work'),
+          _level(5, name: 'Frames'),
+        ],
+        models: [
+          V8Model(
+            header: v8ModelHeader(name: 'Default'),
+            graphics: [
+              _line([0, 0], [1, 1]),
+              _points(6, _square, id: 77, level: 5),
+              // A cell with one part on the frame level.
+              _header(2, 2),
+              _line([0, 0], [5, 5], component: true),
+              _line([0, 0], [6, 6], component: true, level: 5),
+              // A chain that is shorter without that level.
+              _header(12, 2),
+              _line([0, 0], [1, 0], component: true),
+              _line([1, 0], [2, 0], component: true, level: 5),
+            ],
+          ),
+          V8Model(
+            header: v8ModelHeader(name: 'Sheet', sheet: true),
+            control: [attachment, dependency],
+          ),
+        ],
+      ),
+    );
+    final model = d.modelSpace;
+    final view = d.blocks['*Model_Default (reference)']!;
+    expect(view.viewOf, '*Model_Default');
+    expect(view.hiddenLayers, {'Frames'});
+    expect(d.block(view.viewOf!)!.entities, same(model));
+    expect(view.entities, hasLength(3));
+    expect(view.entities[0], same(model[0]));
+    expect(view.entities[1], same(model[2]));
+    expect((view.entities[2] as CadPolyline).vertices, hasLength(2));
+    expect((model.last as CadPolyline).vertices, hasLength(3));
+  });
+
   group('references to other files', () {
     Uint8List attachFile(String file, {String? model}) => v8Element(
       type: 100,

@@ -350,6 +350,7 @@ class DgnV8Reader {
     }
     final spaces = <_Model, List<CadEntity>>{};
     final referenced = <_Model, List<CadEntity>>{};
+    final hidden = <_Model, Set<String>>{};
     for (final m in models) {
       _scale = m.uorPerMaster;
       // Paper-like models (mm, cm) get plot-sized dashes; for models in
@@ -363,6 +364,7 @@ class DgnV8Reader {
         final record = <_Converted>[];
         final all = spaces[m] = _convertAll(m.graphics, record);
         _skipLevels = levels.cast<int>().toSet();
+        hidden[m] = {for (final id in _skipLevels) _levelName(id)};
         referenced[m] = _convertAllAgain(m.graphics, all, record);
         _skipLevels = const {};
       }
@@ -405,7 +407,12 @@ class DgnV8Reader {
             (i) => i.block.startsWith('*Model_'),
           ),
         );
-        _blocks[m.refBlockName] = CadBlock(m.refBlockName, entities: ref);
+        _blocks[m.refBlockName] = CadBlock(
+          m.refBlockName,
+          entities: ref,
+          viewOf: m.blockName,
+          hiddenLayers: hidden[m]!,
+        );
       }
     }
 
@@ -851,10 +858,24 @@ class DgnV8Reader {
     List<_Converted> record,
   ) {
     final out = <CadEntity>[];
+    final hidden = {for (final id in _skipLevels) _levelName(id)};
     for (var i = 0; i < els.length; i++) {
       final e = els[i];
       if (_onLevels(e, _skipLevels)) {
+        final start = out.length;
         _convertOne(e, out);
+        if (_splitsByLayer(e)) {
+          // Keep the first conversion's objects where only whole ones were
+          // skipped: an edit finds them in both lists by identity.
+          final r = record[i];
+          final kept = [
+            for (final x in first.getRange(r.start, r.end))
+              if (!hidden.contains(x.props.layer)) x,
+          ];
+          if (kept.length == out.length - start) {
+            out.replaceRange(start, out.length, kept);
+          }
+        }
         continue;
       }
       final r = record[i];
@@ -866,6 +887,14 @@ class DgnV8Reader {
     }
     return out;
   }
+
+  /// Whether skipping levels inside [e] leaves out whole objects, rather
+  /// than changing one made of several elements (a complex chain).
+  bool _splitsByLayer(_El e) => switch (e.type) {
+    _ when _skipLevels.contains(e.level) => true,
+    _T.cellHeader || _T.textNode => e.children.every(_splitsByLayer),
+    _ => !_onLevels(e, _skipLevels),
+  };
 
   /// Whether [e] or any element nested in it is on one of [levels].
   static bool _onLevels(_El e, Set<int> levels) {
