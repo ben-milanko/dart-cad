@@ -374,7 +374,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusSnapTooltip => 'Snap to grid (F9)';
 
   @override
-  String get statusPolarTooltip => 'Polar tracking, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Polar tracking, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Object snap (F3)';
@@ -1019,6 +1021,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Select a closed outline first.';
+
+  @override
+  String get statusTrack => 'TRACK';
+
+  @override
+  String get statusTrackTooltip => 'Object snap tracking (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Right-click for settings';
+  }
+
+  @override
+  String get viewportLeave => 'Back to the sheet';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1387,7 +1403,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get statusSnapTooltip => 'Snap to grid (F9)';
 
   @override
-  String get statusPolarTooltip => 'Polar tracking, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Polar tracking, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Object snap (F3)';
@@ -2032,6 +2050,20 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidNeedsOutline => 'Select a closed outline first.';
+
+  @override
+  String get statusTrack => 'TRACK';
+
+  @override
+  String get statusTrackTooltip => 'Object snap tracking (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Right-click for settings';
+  }
+
+  @override
+  String get viewportLeave => 'Back to the sheet';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2400,7 +2432,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get statusSnapTooltip => 'Snap to grid (F9)';
 
   @override
-  String get statusPolarTooltip => 'Polar tracking, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Polar tracking, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Object snap (F3)';
@@ -3045,4 +3079,18 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidNeedsOutline => 'Select a closed outline first.';
+
+  @override
+  String get statusTrack => 'TRACK';
+
+  @override
+  String get statusTrackTooltip => 'Object snap tracking (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Right-click for settings';
+  }
+
+  @override
+  String get viewportLeave => 'Back to the sheet';
 }

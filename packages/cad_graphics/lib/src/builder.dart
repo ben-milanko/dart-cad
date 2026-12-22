@@ -76,7 +76,8 @@ class CadDisplayListBuilder {
     this.maxDepth = 16,
     this.defaultLineweight = 0,
     this.hidden = const {},
-  });
+    List<String> frozenLayers = const [],
+  }) : _frozenHere = {for (final l in frozenLayers) l.toUpperCase()};
 
   final CadDrawing drawing;
 
@@ -90,6 +91,10 @@ class CadDisplayListBuilder {
   /// show them.
   final Set<CadEntity> hidden;
 
+  /// Layers left out, with everything in the blocks placed on them: those a
+  /// viewport freezes, when model space is built as seen through it.
+  final Set<String> _frozenHere;
+
   final _out = <CadPrimitive>[];
   final _layers = <String>{};
   final _expanding = <String>{};
@@ -99,12 +104,24 @@ class CadDisplayListBuilder {
       _build(drawing.modelSpace, unitsPerMm: drawing.modelUnitsPerMm);
 
   /// Builds the paper space of [layout], with model space drawn through
-  /// its viewports.
-  CadDisplayList buildLayout(CadLayout layout) => _build(
-    drawing.block(layout.block)?.entities ?? const [],
-    paper: true,
-    unitsPerMm: layout.unitsPerMm,
-  );
+  /// its viewports but for [except]. [model] is model space as [buildModel]
+  /// gives it, to save building it again.
+  CadDisplayList buildLayout(
+    CadLayout layout, {
+    CadViewport? except,
+    CadDisplayList? model,
+  }) {
+    if (model != null) {
+      _planModel = model.primitives;
+      _planModelLayers = model.layers.toSet();
+    }
+    return _build(
+      drawing.block(layout.block)?.entities ?? const [],
+      paper: true,
+      except: except,
+      unitsPerMm: layout.unitsPerMm,
+    );
+  }
 
   /// Builds what [block] holds, as if it were a space: at its own scale, with
   /// the tags of its attribute definitions.
@@ -123,11 +140,12 @@ class CadDisplayListBuilder {
   static const _root = _Ctx(CadMatrix.identity);
 
   /// Layers frozen in the viewport being drawn.
-  Set<String> _frozen = const {};
+  late Set<String> _frozen = _frozenHere;
 
   CadDisplayList _build(
     List<CadEntity> entities, {
     bool paper = false,
+    CadViewport? except,
     double? unitsPerMm,
     CadBounds? around,
   }) {
@@ -140,7 +158,10 @@ class CadDisplayListBuilder {
       if (e is CadViewport) {
         // The first viewport of a layout is the sheet itself.
         final out0 = _out.length;
-        if (paper && !firstViewport && !hidden.contains(e)) {
+        if (paper &&
+            !firstViewport &&
+            !identical(e, except) &&
+            !hidden.contains(e)) {
           _viewport(e);
           // Its border shows and plots as anything else on its layer.
           if (e.width > 0 && e.height > 0) _entity(_viewportFrame(e), _root);
@@ -233,7 +254,7 @@ class CadDisplayListBuilder {
       if (hidden.contains(e)) continue;
       _entity(e, ctx);
     }
-    _frozen = const {};
+    _frozen = _frozenHere;
     final children = _finished();
     _out
       ..clear()

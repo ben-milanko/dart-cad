@@ -375,7 +375,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get statusSnapTooltip => 'Snap à grade (F9)';
 
   @override
-  String get statusPolarTooltip => 'Rastreamento polar, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Rastreamento polar, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Snap ao objeto (F3)';
@@ -1022,4 +1024,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Selecione primeiro um contorno fechado.';
+
+  @override
+  String get statusTrack => 'RASTREIO';
+
+  @override
+  String get statusTrackTooltip => 'Rastreamento de snap ao objeto (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Clique com o botão direito para configurar';
+  }
+
+  @override
+  String get viewportLeave => 'Voltar à folha';
 }

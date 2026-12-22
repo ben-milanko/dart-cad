@@ -157,4 +157,91 @@ void main() {
     expect(v.viewCenter, v.center);
     expect(math.max(v.twist, 0), 0);
   });
+
+  test('sheet and model points are found from each other', () {
+    final shown = _shown(_view, 30, -12);
+    _same(modelToSheet(_view, 30, -12), shown);
+    _same(sheetToModel(_view, shown.$1, shown.$2), (30, -12));
+  });
+
+  test('panning and zooming keep the point under the pointer', () {
+    final at = _shown(_view, 3, 4);
+    final moved = panViewport(_view, 2, -1);
+    _same(modelToSheet(moved, 3, 4), (at.$1 + 2, at.$2 - 1));
+    final near = zoomViewport(_view, at.$1, at.$2, 4);
+    expect(near.scale, closeTo(_view.scale * 4, 1e-12));
+    _same(modelToSheet(near, 3, 4), at);
+    expect(zoomViewport(_view, 0, 0, double.nan), same(_view));
+  });
+
+  test('only plan views that are on can be worked in', () {
+    expect(isPlanViewport(_view), isTrue);
+    expect(isPlanViewport(copyViewport(_view, on: false)), isFalse);
+    const side = CadViewport(
+      CadEntityProps(),
+      center: CadVec3(0, 0),
+      width: 1,
+      height: 1,
+      viewCenter: CadVec3(0, 0),
+      viewHeight: 1,
+      viewDirection: CadVec3(1, 0, 0),
+    );
+    expect(isPlanViewport(side), isFalse);
+  });
+
+  group('adjusting a view', () {
+    late CadDrawing d;
+    late CadEditSession s;
+    late List<CadEntity> list;
+    setUp(() {
+      d = CadDrawing(modelSpace: [_view]);
+      s = CadEditSession(d);
+      list = d.modelSpace;
+    });
+    void pan(double x, {bool step = true}) => s.adjust(
+      list,
+      list.single,
+      panViewport(list.single as CadViewport, x, 0),
+      step: step,
+    );
+
+    test('a run of changes is one step', () {
+      pan(1);
+      pan(1);
+      final last = list.single;
+      expect(s.dirty, isTrue);
+      expect(s.undoLabel, 'View');
+      s.undo();
+      expect(list.single, same(_view));
+      expect(s.lastChange!.removed.single, same(last));
+      expect((s.canUndo, s.dirty), (false, false));
+      s.redo();
+      expect(list.single, same(last));
+
+      // Another edit between two runs keeps them apart.
+      s.change(list, add: [_view]);
+      s.adjust(list, last, _view);
+      s.undo();
+      expect(list.first, same(last));
+    });
+
+    test('without a step only the drawing changes', () {
+      pan(1, step: false);
+      expect((s.canUndo, s.dirty), (false, true));
+      s.markSaved();
+      expect(s.dirty, isFalse);
+    });
+
+    test('what is not in the list is left alone', () {
+      s.adjust(list, copyViewport(_view), _view);
+      expect(s.canUndo, isFalse);
+    });
+
+    test('undo has a limit', () {
+      final s = CadEditSession(d, maxUndo: 1)..change(list, add: [_view]);
+      s.adjust(list, list.first, copyViewport(_view));
+      s.undo();
+      expect(s.canUndo, isFalse);
+    });
+  });
 }

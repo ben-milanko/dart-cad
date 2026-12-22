@@ -374,7 +374,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statusSnapTooltip => 'Izgaraya kenetle (F9)';
 
   @override
-  String get statusPolarTooltip => 'Kutupsal izleme, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Kutupsal izleme, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Nesne kenetleme (F3)';
@@ -1020,4 +1022,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Önce kapalı bir kontur seçin.';
+
+  @override
+  String get statusTrack => 'NKİZLE';
+
+  @override
+  String get statusTrackTooltip => 'Nesne kenetleme izlemesi (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Ayarlar için sağ tıklayın';
+  }
+
+  @override
+  String get viewportLeave => 'Sayfaya dön';
 }

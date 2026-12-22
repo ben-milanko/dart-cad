@@ -90,7 +90,7 @@
   "statusOrtho": "ОРТО",
   "statusGridTooltip": "Відображення сітки (F7)",
   "statusSnapTooltip": "Прив’язка до сітки (F9)",
-  "statusPolarTooltip": "Полярне відстеження, 45° (F10)",
+  "statusPolarTooltip": "Полярне відстеження, {angle} (F10)",
   "statusOsnapTooltip": "Об’єктна прив’язка (F3)",
   "statusOrthoTooltip": "Режим «Орто» (F8)",
   "typeACommand": "Введіть команду",
@@ -282,5 +282,9 @@
   "solidSave": "Зберегти тіла…",
   "solidExportStep": "Експорт у STEP…",
   "solidExportStl": "Експорт у STL…",
-  "solidNeedsOutline": "Спочатку виберіть замкнений контур."
+  "solidNeedsOutline": "Спочатку виберіть замкнений контур.",
+  "statusTrack": "ВІДСТЕЖЕННЯ",
+  "statusTrackTooltip": "Відстеження об’єктної прив’язки (F11)",
+  "statusMenuTooltip": "{mode}. Клацніть правою кнопкою, щоб налаштувати",
+  "viewportLeave": "Повернутися на аркуш"
 }

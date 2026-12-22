@@ -366,7 +366,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statusSnapTooltip => 'グリッドにスナップ（F9）';
 
   @override
-  String get statusPolarTooltip => '極トラッキング、45°（F10）';
+  String statusPolarTooltip(String angle) {
+    return '極トラッキング、$angle（F10）';
+  }
 
   @override
   String get statusOsnapTooltip => 'オブジェクト スナップ（F3）';
@@ -1009,4 +1011,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => '先に閉じた輪郭を選択してください。';
+
+  @override
+  String get statusTrack => 'Oトラック';
+
+  @override
+  String get statusTrackTooltip => 'オブジェクト スナップ トラッキング（F11）';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode。右クリックで設定';
+  }
+
+  @override
+  String get viewportLeave => 'シートに戻る';
 }

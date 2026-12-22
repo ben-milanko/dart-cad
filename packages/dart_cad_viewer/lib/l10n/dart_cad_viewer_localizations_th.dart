@@ -1516,4 +1516,87 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => 'มิติรัศมีและเส้นผ่านศูนย์กลางทำต่อไม่ได้';
+
+  @override
+  String get commandPedit => 'แก้ไขโพลีไลน์';
+
+  @override
+  String get helpPedit => 'แก้ไขโพลีไลน์: ต่อ ความกว้าง จุดยอด เส้นโค้ง';
+
+  @override
+  String get keywordOpen => 'เปิด';
+
+  @override
+  String get keywordDecurve => 'ทำให้ตรง';
+
+  @override
+  String get keywordReverse => 'กลับทิศ';
+
+  @override
+  String get keywordAddVertex => 'เพิ่มจุดยอด';
+
+  @override
+  String get keywordRemoveVertex => 'ลบจุดยอด';
+
+  @override
+  String get keywordMultiple => 'หลายรายการ';
+
+  @override
+  String get promptPedit => 'เลือกโพลีไลน์ เส้น หรือส่วนโค้ง';
+
+  @override
+  String get promptPeditOption => 'เลือกสิ่งที่จะเปลี่ยน (Enter เพื่อจบ)';
+
+  @override
+  String get promptPeditWidth => 'ระบุความกว้างใหม่ของทุกส่วน';
+
+  @override
+  String get promptAddVertex =>
+      'คลิกโพลีไลน์ตรงที่จะเพิ่มจุดยอด (Enter เมื่อเสร็จ)';
+
+  @override
+  String get promptPlaceVertex => 'ระบุตำแหน่งของจุดยอดใหม่';
+
+  @override
+  String get promptRemoveVertex => 'คลิกจุดยอดที่จะลบ (Enter เมื่อเสร็จ)';
+
+  @override
+  String get notePeditUnsupported =>
+      'แก้ไขแบบนี้ได้เฉพาะโพลีไลน์ เส้น และส่วนโค้ง';
+
+  @override
+  String get notePeditNoCurve => 'เส้นโค้งต้องมีอย่างน้อยสามจุด';
+
+  @override
+  String get noteVertexNeeded => 'โพลีไลน์ต้องมีจุดยอดที่เหลืออยู่';
+
+  @override
+  String get osnapTangent => 'สัมผัส';
+
+  @override
+  String get osnapNone => 'ไม่มี';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'ไม่พบที่นี่: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'ค่า Z ถูกละเว้น';
+
+  @override
+  String get helpMspace => 'ทำงานกับโมเดลในวิวพอร์ตของเลย์เอาต์';
+
+  @override
+  String get helpPspace => 'กลับจากวิวพอร์ตไปที่เลย์เอาต์';
+
+  @override
+  String get noteNoViewport =>
+      'เลย์เอาต์นี้ไม่มีวิวพอร์ตให้ทำงาน วาดด้วย MVIEW';
+
+  @override
+  String get freezeInViewport => 'ตรึงในวิวพอร์ตนี้';
+
+  @override
+  String get thawInViewport => 'เลิกตรึงในวิวพอร์ตนี้';
 }

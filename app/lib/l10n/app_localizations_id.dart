@@ -373,7 +373,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get statusSnapTooltip => 'Snap ke grid (F9)';
 
   @override
-  String get statusPolarTooltip => 'Pelacakan polar, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Pelacakan polar, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Snap objek (F3)';
@@ -1018,4 +1020,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Pilih garis tepi tertutup terlebih dahulu.';
+
+  @override
+  String get statusTrack => 'LACAK';
+
+  @override
+  String get statusTrackTooltip => 'Pelacakan snap objek (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Klik kanan untuk pengaturan';
+  }
+
+  @override
+  String get viewportLeave => 'Kembali ke lembar';
 }
