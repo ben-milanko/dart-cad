@@ -515,6 +515,46 @@ class CadViewport extends CadEntity {
   static bool canBeBoundary(CadEntity e) =>
       e is CadPolyline || e is CadCircle || e is CadEllipse || e is CadSpline;
 
+  /// Whether a file that cuts this to [shape] can mean it. The window is the
+  /// box round its shape, but drawings converted from MicroStation name
+  /// shapes that are nowhere near it, which would hide all it shows.
+  bool canBeCutTo(CadEntity shape) {
+    if (!canBeBoundary(shape)) return false;
+    var minX = double.infinity, minY = double.infinity;
+    var maxX = double.negativeInfinity, maxY = double.negativeInfinity;
+    void add(CadVec3 p, [double r = 0]) {
+      if (p.x - r < minX) minX = p.x - r;
+      if (p.y - r < minY) minY = p.y - r;
+      if (p.x + r > maxX) maxX = p.x + r;
+      if (p.y + r > maxY) maxY = p.y + r;
+    }
+
+    switch (shape) {
+      // Seen from behind, their coordinates are mirrored.
+      case CadPolyline(:final normal, :final is3d) when !is3d && normal.z <= 0:
+      case CadCircle(:final normal) when normal.z <= 0:
+        return true;
+      case CadPolyline(:final vertices):
+        for (final v in vertices) {
+          add(CadVec3(v.x, v.y));
+        }
+      case CadCircle(:final center, :final radius):
+        add(center, radius);
+      case CadEllipse(:final center, :final majorAxis):
+        add(center, majorAxis.length);
+      case CadSpline(:final controlPoints, :final fitPoints):
+        controlPoints.forEach(add);
+        fitPoints.forEach(add);
+      default:
+    }
+    // Nothing to go by when it has no points.
+    return minX > maxX ||
+        minX <= center.x + width / 2 &&
+            maxX >= center.x - width / 2 &&
+            minY <= center.y + height / 2 &&
+            maxY >= center.y - height / 2;
+  }
+
   /// Paper-space centre and size of the window.
   final CadVec3 center;
   final double width, height;

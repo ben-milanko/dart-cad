@@ -505,7 +505,7 @@ class DwgDrawingBuilder {
       final shape = byHandle[shapes[v]];
       if (v is! CadViewport ||
           shape == null ||
-          !CadViewport.canBeBoundary(shape) ||
+          !v.canBeCutTo(shape) ||
           !used.add(shape)) {
         continue;
       }
