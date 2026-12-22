@@ -1,0 +1,157 @@
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+
+/// A triangle mesh. Triangles are counter-clockwise seen from outside.
+class TriMesh {
+  TriMesh(this.points, this.triangles, this.faces);
+
+  final List<CadVec3> points;
+
+  /// Three indexes into [points] for each triangle.
+  final List<int> triangles;
+
+  /// The face each triangle belongs to: a flat side, or one side of a bend.
+  final List<int> faces;
+
+  int get triangleCount => triangles.length ~/ 3;
+
+  /// The corners of triangle [i].
+  (CadVec3, CadVec3, CadVec3) triangle(int i) => (
+    points[triangles[i * 3]],
+    points[triangles[i * 3 + 1]],
+    points[triangles[i * 3 + 2]],
+  );
+
+  /// Outward unit normal of triangle [i], zero when it has no area.
+  CadVec3 normal(int i) {
+    final (a, b, c) = triangle(i);
+    return (b - a).cross(c - a).normalized();
+  }
+
+  /// Enclosed volume. Only meaningful when [isClosed].
+  double get volume {
+    var v = 0.0;
+    for (var i = 0; i < triangleCount; i++) {
+      final (a, b, c) = triangle(i);
+      v += a.dot(b.cross(c)) / 6;
+    }
+    return v;
+  }
+
+  double get area {
+    var s = 0.0;
+    for (var i = 0; i < triangleCount; i++) {
+      final (a, b, c) = triangle(i);
+      s += (b - a).cross(c - a).length / 2;
+    }
+    return s;
+  }
+
+  /// Opposite corners of the box around the mesh; both zero when empty.
+  (CadVec3, CadVec3) get bounds {
+    if (points.isEmpty) return (CadVec3.zero, CadVec3.zero);
+    var lo = points.first, hi = points.first;
+    for (final p in points) {
+      lo = CadVec3(
+        math.min(lo.x, p.x),
+        math.min(lo.y, p.y),
+        math.min(lo.z, p.z),
+      );
+      hi = CadVec3(
+        math.max(hi.x, p.x),
+        math.max(hi.y, p.y),
+        math.max(hi.z, p.z),
+      );
+    }
+    return (lo, hi);
+  }
+
+  /// Every edge with the triangles on it.
+  Map<(int, int), List<int>> _edges() {
+    final edges = <(int, int), List<int>>{};
+    for (var i = 0; i < triangles.length; i++) {
+      final a = triangles[i], b = triangles[i - i % 3 + (i + 1) % 3];
+      (edges[a < b ? (a, b) : (b, a)] ??= []).add(i ~/ 3);
+    }
+    return edges;
+  }
+
+  /// True when the surface has no holes: along every edge as many triangles
+  /// run one way as the other. A slicer needs this.
+  bool get isClosed {
+    final balance = <(int, int), int>{};
+    for (var i = 0; i < triangles.length; i++) {
+      final a = triangles[i], b = triangles[i - i % 3 + (i + 1) % 3];
+      final key = a < b ? (a, b) : (b, a);
+      balance[key] = (balance[key] ?? 0) + (a < b ? 1 : -1);
+    }
+    return triangles.isNotEmpty && balance.values.every((n) => n == 0);
+  }
+
+  /// Edges worth drawing, as pairs of [points] indexes: open ones, and
+  /// those where the surface turns by more than [angle] radians.
+  List<(int, int)> creases({double angle = math.pi / 9}) {
+    final limit = math.cos(angle);
+    return [
+      for (final MapEntry(:key, :value) in _edges().entries)
+        if (value.length != 2 || normal(value[0]).dot(normal(value[1])) < limit)
+          key,
+    ];
+  }
+}
+
+/// Collects triangles, merging points that coincide.
+class MeshBuilder {
+  MeshBuilder({this.weld = 1e-6});
+
+  /// Points closer than this are one.
+  final double weld;
+
+  final _points = <CadVec3>[];
+  final _triangles = <int>[];
+  final _faces = <int>[];
+  final _grid = <(int, int, int), List<int>>{};
+  int _face = -1;
+
+  /// Starts a new face; the triangles that follow belong to it.
+  int nextFace() => ++_face;
+
+  int point(CadVec3 p) {
+    // Cells are two weld distances wide, so any match is in this cell or
+    // the nearer neighbour on each axis.
+    int cell(double v) => (v / (2 * weld)).floor();
+    int near(double v) {
+      final f = v / (2 * weld);
+      return f - f.floor() < 0.5 ? -1 : 1;
+    }
+
+    final x = cell(p.x), y = cell(p.y), z = cell(p.z);
+    for (final i in [x, x + near(p.x)]) {
+      for (final j in [y, y + near(p.y)]) {
+        for (final k in [z, z + near(p.z)]) {
+          for (final q in _grid[(i, j, k)] ?? const <int>[]) {
+            if ((_points[q] - p).length <= weld) return q;
+          }
+        }
+      }
+    }
+    _points.add(p);
+    (_grid[(x, y, z)] ??= []).add(_points.length - 1);
+    return _points.length - 1;
+  }
+
+  void triangle(CadVec3 a, CadVec3 b, CadVec3 c) {
+    final i = point(a), j = point(b), k = point(c);
+    if (i == j || j == k || k == i) return;
+    _triangles.addAll([i, j, k]);
+    _faces.add(_face);
+  }
+
+  void quad(CadVec3 a, CadVec3 b, CadVec3 c, CadVec3 d) {
+    triangle(a, b, c);
+    triangle(a, c, d);
+  }
+
+  TriMesh build() => TriMesh(_points, _triangles, _faces);
+}
