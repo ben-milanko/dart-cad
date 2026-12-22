@@ -83,6 +83,7 @@ CadDefinitions unusedDefinitions(
         }
       case CadViewport():
         layers.addAll(e.frozenLayers.map((l) => l.toUpperCase()));
+        if (e.boundary case final shape?) use(shape);
       default:
     }
   };

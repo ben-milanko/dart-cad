@@ -14,6 +14,7 @@ export 'src/grid_axis.dart';
 export 'src/shx.dart';
 export 'src/snap.dart';
 export 'src/tessellate.dart' show bulgeSegment, arcPoints;
+export 'src/viewport_outline.dart';
 export 'src/text_codes.dart';
 export 'src/text_format.dart';
 export 'src/transform.dart';

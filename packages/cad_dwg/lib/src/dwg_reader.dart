@@ -254,7 +254,8 @@ class DwgDrawingBuilder {
       }
     }
 
-    final linking = decoder.hatchSources.isNotEmpty;
+    final linking =
+        decoder.hatchSources.isNotEmpty || decoder.viewportShapes.isNotEmpty;
     for (final b in _blocks.values) {
       var recs = contents[b.handle] ?? const <DwgEntityRecord>[];
       if (b.owned.isNotEmpty && !_inOwnedOrder(recs, b.owned)) {
@@ -285,7 +286,10 @@ class DwgDrawingBuilder {
           entities.addAll(made);
         });
       }
-      if (linking) _linkHatches(entities, decoder.hatchSources, byHandle);
+      if (linking) {
+        _linkHatches(entities, decoder.hatchSources, byHandle);
+        _cutViewports(entities, decoder.viewportShapes, byHandle);
+      }
       if (b.handle == modelHandle) {
         drawing.modelSpace.addAll(entities);
       } else {
@@ -414,6 +418,27 @@ class DwgDrawingBuilder {
         seed: h.seed,
       );
     }
+  }
+
+  /// Gives the viewports in [entities] the objects that [shapes] says they
+  /// are cut to.
+  static void _cutViewports(
+    List<CadEntity> entities,
+    Map<CadViewport, int> shapes,
+    Map<int, CadEntity> byHandle,
+  ) {
+    final used = Set<CadEntity>.identity();
+    for (final (i, v) in entities.indexed) {
+      final shape = byHandle[shapes[v]];
+      if (v is! CadViewport ||
+          shape == null ||
+          !CadViewport.canBeBoundary(shape) ||
+          !used.add(shape)) {
+        continue;
+      }
+      entities[i] = v.withBoundary(shape);
+    }
+    entities.removeWhere(used.contains);
   }
 
   /// Whether [recs] are exactly the [owned] handles in order, so sorting

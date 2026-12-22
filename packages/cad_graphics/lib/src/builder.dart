@@ -9,6 +9,7 @@ import 'display_list.dart';
 import 'hatch.dart';
 import 'shx.dart';
 import 'tessellate.dart';
+import 'viewport_outline.dart';
 import 'text_codes.dart';
 import 'text_format.dart';
 import 'transform.dart';
@@ -191,7 +192,8 @@ class CadDisplayListBuilder {
     );
   }
 
-  static CadPolyline _viewportFrame(CadViewport vp) {
+  static CadEntity _viewportFrame(CadViewport vp) {
+    if (vp.boundary case final shape?) return shape;
     final hw = vp.width / 2, hh = vp.height / 2;
     final cx = vp.center.x, cy = vp.center.y;
     return CadPolyline(
@@ -221,23 +223,10 @@ class CadDisplayListBuilder {
       // viewports, and every layout of a drawing views the same model).
       final model = _planModel ??= _buildPlanModel();
       if (model.isEmpty) return;
-      final hw = vp.width / 2, hh = vp.height / 2;
-      final cx = vp.center.x, cy = vp.center.y;
       _out.add(
-        CadClipGroup(
-          vp.props.layer,
-          Float64List.fromList([
-            cx - hw,
-            cy - hh,
-            cx + hw,
-            cy - hh,
-            cx + hw,
-            cy + hh,
-            cx - hw,
-            cy + hh,
-          ]),
-          [for (final p in model) _mapPrimitive(p, m)],
-        ),
+        CadClipGroup(vp.props.layer, viewportOutline(vp), [
+          for (final p in model) _mapPrimitive(p, m),
+        ]),
       );
       _layers.addAll(_planModelLayers);
       return;
@@ -266,24 +255,7 @@ class CadDisplayListBuilder {
       ..clear()
       ..addAll(savedMasks);
     if (children.isEmpty) return;
-    final hw = vp.width / 2, hh = vp.height / 2;
-    final cx = vp.center.x, cy = vp.center.y;
-    _out.add(
-      CadClipGroup(
-        vp.props.layer,
-        Float64List.fromList([
-          cx - hw,
-          cy - hh,
-          cx + hw,
-          cy - hh,
-          cx + hw,
-          cy + hh,
-          cx - hw,
-          cy + hh,
-        ]),
-        children,
-      ),
-    );
+    _out.add(CadClipGroup(vp.props.layer, viewportOutline(vp), children));
   }
 
   /// Draw model space once for all plan-view viewports (off only to

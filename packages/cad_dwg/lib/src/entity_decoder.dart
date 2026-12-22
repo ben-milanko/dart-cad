@@ -56,6 +56,9 @@ class DwgEntityDecoder {
   /// each of its loops.
   final hatchSources = Map<CadHatch, List<List<int>>>.identity();
 
+  /// For each viewport cut to a shape, the handle of the object with it.
+  final viewportShapes = Map<CadViewport, int>.identity();
+
   CadEntityProps _props(DwgEntityHeader h) => CadEntityProps(
     layer: b.layerName(h.layer),
     color: h.color,
@@ -621,7 +624,7 @@ class DwgEntityDecoder {
     final frozenLayers = [
       for (var i = 0; i < frozen; i++) b.layerName(o.readHandle()),
     ];
-    return CadViewport(
+    final viewport = CadViewport(
       p,
       center: center,
       width: width,
@@ -635,6 +638,9 @@ class DwgEntityDecoder {
       on: status & 0x20000 == 0,
       locked: status & 0x4000 != 0,
     );
+    // The handle of the object with the shape it is cut to comes next.
+    if (status & 0x10000 != 0) viewportShapes[viewport] = o.readHandle();
+    return viewport;
   }
 
   CadHatch _hatch(DwgObject o, CadEntityProps p) {
