@@ -320,6 +320,41 @@ void main() {
       expect(sheet, isNot(contains((76, '9'))));
       expect(after.layouts.single.unitsPerMm, 2);
     });
+
+    test('page setups through a new name and a copy, not other paper', () {
+      final d = readDxf(dxf(_drawing));
+      final old = d.layouts.single;
+      CadLayout layout(String name, String block, CadPageSetup? page) =>
+          CadLayout(
+            name,
+            block: block,
+            tabOrder: d.layouts.length + 1,
+            unitsPerMm: 2,
+            page: page,
+          );
+      d.layouts
+        ..clear()
+        ..add(layout('Renamed', old.block, old.page));
+      d.blocks['Copy'] = CadBlock('Copy');
+      d.layouts.add(layout('Copy', 'Copy', old.page));
+      final [_, renamed, copy] = records(d, 'LAYOUT');
+      for (final (r, name) in [(renamed, 'Renamed'), (copy, 'Copy')]) {
+        expect(r, containsAll([(1, name), (2, 'Plotter.pc3')]));
+      }
+
+      d.layouts
+        ..clear()
+        ..add(
+          layout(
+            'Sheet',
+            old.block,
+            const CadPageSetup(width: 210, height: 297),
+          ),
+        );
+      final sheet = records(d, 'LAYOUT').last;
+      expect(sheet, containsAll([(2, 'none_device'), (7, 'mono.ctb')]));
+      expect(sheet.firstWhere((t) => t.$1 == 44).$2, startsWith('210'));
+    });
   });
 
   test('an invalid linetype scale reads as 1', () {

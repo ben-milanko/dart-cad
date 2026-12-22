@@ -1823,12 +1823,15 @@ class _DxfReader {
         continue;
       }
       final isModel = block.toUpperCase() == '*MODEL_SPACE';
-      _data.plotSettings[isModel ? 'Model' : tail.s(1) ?? block] = keptPlotTags(
+      final plot = keptPlotTags(
         r.tags.takeWhile(
           (t) => t.code != 100 || t.value.trim() != 'AcDbLayout',
         ),
       );
-      if (isModel) continue;
+      if (isModel) {
+        _data.modelPlot = plot;
+        continue;
+      }
       // Plot scale: 142 paper units per 143 drawing units; 72 is the
       // paper unit (0 inches, 1 millimetres).
       final paperUnits = r.i(72, 1);
@@ -1847,23 +1850,28 @@ class _DxfReader {
               .where((n) => n.toUpperCase() == block.toUpperCase())
               .firstOrNull ??
           (blocks[block] = CadBlock(block)).name;
+      final page = _pageSetup(
+        _Rec(
+          r.type,
+          r.tags
+              .takeWhile((t) => t.code != 100 || t.value.trim() != 'AcDbLayout')
+              .toList(),
+          this,
+        ),
+      );
+      _data.layoutPlots.add((
+        block: key,
+        page: page,
+        unitsPerMm: perMm,
+        tags: plot,
+      ));
       layouts.add(
         CadLayout(
           tail.s(1) ?? block,
           block: key,
           tabOrder: tail.i(71),
           unitsPerMm: perMm,
-          page: _pageSetup(
-            _Rec(
-              r.type,
-              r.tags
-                  .takeWhile(
-                    (t) => t.code != 100 || t.value.trim() != 'AcDbLayout',
-                  )
-                  .toList(),
-              this,
-            ),
-          ),
+          page: page,
         ),
       );
     }
