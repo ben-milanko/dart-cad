@@ -892,22 +892,35 @@ CadPath? pathOf(CadEntity e) {
   return (i, part == 0 ? 0 : ((d - sums[i]) / part).clamp(0.0, 1.0));
 }
 
-/// The points that divide [e] into [parts] of equal length (AutoCAD's
+/// A place along an entity, and the direction the entity runs in there in
+/// plan, in radians.
+typedef CadMark = ({CadVec3 at, double angle});
+
+CadMark _markAt(CadPath path, double d, {bool backwards = false}) {
+  final h = path.length * 1e-5;
+  double within(double x) =>
+      path.closed ? x % path.length : x.clamp(0.0, path.length);
+  final run = path.at(within(d + h)) - path.at(within(d - h));
+  final way = backwards ? run * -1 : run;
+  return (at: path.at(d), angle: math.atan2(way.y, way.x));
+}
+
+/// The places that divide [e] into [parts] of equal length (AutoCAD's
 /// DIVIDE), or null when it has no length. The start of a closed entity
 /// is one of them; the ends of an open one are not.
-List<CadVec3>? divideEntity(CadEntity e, int parts) {
+List<CadMark>? divideEntity(CadEntity e, int parts) {
   final path = pathOf(e);
   if (path == null || parts < 2) return null;
   return [
     for (var i = path.closed ? 0 : 1; i < parts; i++)
-      path.at(path.length * i / parts),
+      _markAt(path, path.length * i / parts),
   ];
 }
 
-/// Points every [step] along [e] from the end nearest [pick] (AutoCAD's
-/// MEASURE), or from the start when it is closed. Null when it has no
-/// length.
-List<CadVec3>? measureEntity(CadEntity e, double step, (double, double) pick) {
+/// Places every [step] along [e] from the end nearest [pick] (AutoCAD's
+/// MEASURE), or from the start when it is closed, with the direction away
+/// from there. Null when it has no length.
+List<CadMark>? measureEntity(CadEntity e, double step, (double, double) pick) {
   final path = pathOf(e);
   if (path == null || step <= 0) return null;
   final fromEnd = !path.closed && _nearerEnd(path, pick);
@@ -916,7 +929,11 @@ List<CadVec3>? measureEntity(CadEntity e, double step, (double, double) pick) {
   final slack = path.length * 1e-9 * (path.closed ? 1 : -1);
   return [
     for (var i = 1; i * step <= path.length + slack; i++)
-      path.at(fromEnd ? path.length - i * step : i * step),
+      _markAt(
+        path,
+        fromEnd ? path.length - i * step : i * step,
+        backwards: fromEnd,
+      ),
   ];
 }
 
