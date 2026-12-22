@@ -71,7 +71,7 @@ class _ViewerPageState extends State<ViewerPage> {
   final _commandLine = GlobalKey<CommandLineState>();
 
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
-  List<CadEntity> _clipboard = const [];
+  CadClipboard? _clipboard;
 
   @override
   void initState() {
@@ -249,16 +249,18 @@ class _ViewerPageState extends State<ViewerPage> {
     final name = suggested ?? _dxfName;
     try {
       if (kIsWeb) {
+        final revision = c.session.revision;
         final bytes = encodeDxf(c.drawing);
         await XFile.fromData(
           bytes,
           mimeType: 'image/vnd.dxf',
           name: name,
         ).saveTo(name);
-        _saved(name, null);
+        _saved(c, revision, name, null);
         return;
       }
       if (!_desktop) {
+        final revision = c.session.revision;
         final bytes = encodeDxf(c.drawing);
         final box = context.findRenderObject() as RenderBox?;
         final result = await SharePlus.instance.share(
@@ -272,7 +274,9 @@ class _ViewerPageState extends State<ViewerPage> {
                 : box.localToGlobal(Offset.zero) & box.size,
           ),
         );
-        if (result.status == ShareResultStatus.success) _saved(name, null);
+        if (result.status == ShareResultStatus.success) {
+          _saved(c, revision, name, null);
+        }
         return;
       }
       final loc = await getSaveLocation(
@@ -310,9 +314,10 @@ class _ViewerPageState extends State<ViewerPage> {
       replacing = true;
     }
     try {
+      final revision = c.session.revision;
       await File(path).writeAsBytes(encodeDxf(c.drawing), flush: true);
-      if (replacing) _lossyPath = null;
-      _saved(baseName(path), path);
+      if (replacing && _controller == c) _lossyPath = null;
+      _saved(c, revision, baseName(path), path);
       widget.recents.add(path);
     } catch (e) {
       if (mounted) {
@@ -321,22 +326,23 @@ class _ViewerPageState extends State<ViewerPage> {
     }
   }
 
-  void _saved(String name, String? path) {
-    final c = _controller;
-    if (c == null) return;
-    c.session.markSaved();
-    setState(() {
-      _name = name;
-      _path = path ?? _path;
-    });
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_l.saved(name)),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+  /// [c]'s drawing was written as it stood at [revision]. Since then it may
+  /// have been edited, or another drawing opened.
+  void _saved(CadViewController c, int revision, String name, String? path) {
+    c.session.markSaved(revision);
+    if (!mounted) return;
+    if (_controller == c) {
+      setState(() {
+        _name = name;
+        _path = path ?? _path;
+      });
     }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_l.saved(name)),
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   void _undo() {
@@ -352,19 +358,20 @@ class _ViewerPageState extends State<ViewerPage> {
   void _copy() {
     final c = _controller;
     if (c == null || c.selection.isEmpty) return;
-    _clipboard = c.selection;
+    _clipboard = CadClipboard(c.drawing, c.selection);
   }
 
   /// Pastes the clipboard so its extents' lower-left corner lands at the
   /// cursor (or in place when the cursor isn't over the drawing).
   void _paste() {
     final c = _controller;
-    if (c == null || _clipboard.isEmpty) return;
+    final clip = _clipboard;
+    if (c == null || clip == null) return;
     final at = c.pointer.value?.world;
     var dx = 0.0, dy = 0.0;
     if (at != null) {
       var minX = double.infinity, minY = double.infinity;
-      for (final e in _clipboard) {
+      for (final e in clip.entities) {
         for (final g in gripsOf(e)) {
           if (g.x < minX) minX = g.x;
           if (g.y < minY) minY = g.y;
@@ -375,12 +382,7 @@ class _ViewerPageState extends State<ViewerPage> {
         dy = at.dy - minY;
       }
     }
-    final m = CadTransforms.move(dx, dy);
-    c.addEntities(
-      [for (final e in _clipboard) transformEntity(e, m)],
-      label: _l.undoPaste,
-      select: true,
-    );
+    c.paste(clip, CadTransforms.move(dx, dy), label: _l.undoPaste);
   }
 
   Future<void> _contextMenu(Offset global) async {

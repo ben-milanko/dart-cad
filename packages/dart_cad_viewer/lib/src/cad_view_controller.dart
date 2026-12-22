@@ -983,6 +983,24 @@ class CadViewController extends ChangeNotifier {
     if (select) this.select(es);
   }
 
+  /// Adds what [clip] holds to the current space, moved by [m], and selects
+  /// it. Blocks, layers and styles this drawing lacks come along.
+  void paste(CadClipboard clip, CadMatrix m, {String? label}) {
+    if (clip.entities.isEmpty) return;
+    final (es, define) = clip.pasteInto(drawing);
+    final out = [for (final e in es) transformEntity(e, m)];
+    session.change(
+      entities,
+      add: out,
+      define: define,
+      label: label ?? strings.undoAdd,
+    );
+    for (final e in out) {
+      _ensureLayer(e.props.layer);
+    }
+    select(out);
+  }
+
   /// Adds a dimension made of [geometry]: an anonymous `*D` block placed
   /// at the origin, as DWG files store dimensions.
   void addDimension(List<CadEntity> geometry) {
