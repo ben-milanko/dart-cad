@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -179,7 +180,7 @@ class CadViewController extends ChangeNotifier {
       }
     }
     _rebuild();
-    if (drawing.images.isNotEmpty) _decodeImages();
+    if (drawing.images.isNotEmpty) _decodeImages(drawing.images);
   }
 
   final CadDrawing drawing;
@@ -192,8 +193,20 @@ class CadViewController extends ChangeNotifier {
   };
   bool _disposed = false;
 
-  Future<void> _decodeImages() async {
-    await decodeCadImages(drawing.images, (file, image) {
+  /// Adds picture files, by lower-case name, for images added after this.
+  void addImages(Map<String, Uint8List> files) {
+    final added = {
+      for (final MapEntry(:key, :value) in files.entries)
+        if (!drawing.images.containsKey(key)) key: value,
+    };
+    if (added.isEmpty) return;
+    drawing.images.addAll(added);
+    _images.addAll({for (final file in added.keys) file: null});
+    _decodeImages(added);
+  }
+
+  Future<void> _decodeImages(Map<String, Uint8List> files) async {
+    await decodeCadImages(files, (file, image) {
       if (_disposed) {
         image?.dispose();
         return false;
