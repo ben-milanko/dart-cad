@@ -6,5 +6,6 @@ export 'src/cad_commands.dart';
 export 'src/cad_document.dart';
 export 'src/cad_l10n.dart';
 export 'src/cad_layer_list.dart';
+export 'src/cad_part_view.dart';
 export 'src/cad_view.dart';
 export 'src/cad_view_controller.dart';
