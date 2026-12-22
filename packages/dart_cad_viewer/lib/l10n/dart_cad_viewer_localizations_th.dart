@@ -1015,4 +1015,131 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => 'เลือกวัตถุที่จะเอาออกจากการเลือก';
+
+  @override
+  String get commandLengthen => 'ปรับความยาว';
+
+  @override
+  String get commandDivide => 'แบ่ง';
+
+  @override
+  String get commandMeasure => 'วัดระยะ';
+
+  @override
+  String get commandAlign => 'จัดแนว';
+
+  @override
+  String get helpLengthen => 'เปลี่ยนความยาวของเส้นตรง ส่วนโค้ง และโพลีไลน์';
+
+  @override
+  String get helpDivide => 'วางจุดระหว่างส่วนที่เท่ากันของวัตถุ';
+
+  @override
+  String get helpMeasure => 'วางจุดห่างเท่า ๆ กันตามวัตถุ';
+
+  @override
+  String get helpAlign => 'ย้ายและหมุนวัตถุให้ตรงกับจุด';
+
+  @override
+  String get keywordDelta => 'ส่วนต่าง';
+
+  @override
+  String get keywordDynamic => 'ไดนามิก';
+
+  @override
+  String get keywordPercent => 'เปอร์เซ็นต์';
+
+  @override
+  String get keywordTotal => 'ทั้งหมด';
+
+  @override
+  String get promptLengthenFirst =>
+      'เลือกวิธีเปลี่ยนความยาว หรือเลือกวัตถุเพื่อดูความยาว';
+
+  @override
+  String get promptLengthenSelect => 'เลือกวัตถุที่จะเปลี่ยน (Enter เพื่อจบ)';
+
+  @override
+  String get promptLengthenEnd => 'ระบุจุดปลายใหม่';
+
+  @override
+  String get promptLengthenDelta => 'ใส่ความยาวที่เปลี่ยน';
+
+  @override
+  String get promptLengthenDeltaAngle => 'ใส่มุมที่เปลี่ยน';
+
+  @override
+  String get promptLengthenPercent => 'ใส่เปอร์เซ็นต์ของความยาวปัจจุบัน';
+
+  @override
+  String get promptLengthenTotal => 'ใส่ความยาวทั้งหมด';
+
+  @override
+  String get promptLengthenTotalAngle => 'ใส่มุมทั้งหมด';
+
+  @override
+  String noteLength(String length) {
+    return 'ความยาว $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'ความยาว $length มุมของส่วนโค้ง $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'วัตถุมีความยาวเท่านั้นไม่ได้';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'ปรับความยาวได้เฉพาะเส้นตรง ส่วนโค้ง และโพลีไลน์เปิด';
+
+  @override
+  String get noteLengthenArcsOnly => 'ปรับความยาวด้วยมุมได้เฉพาะส่วนโค้ง';
+
+  @override
+  String get promptDivideSelect => 'เลือกวัตถุที่จะแบ่ง';
+
+  @override
+  String get promptDivideCount => 'ใส่จำนวนส่วน';
+
+  @override
+  String get promptMeasureSelect => 'เลือกวัตถุที่จะวัดระยะ';
+
+  @override
+  String get promptMeasureStep => 'ใส่ความยาวของแต่ละส่วน';
+
+  @override
+  String get noteDivideUnsupported => 'วางจุดตามวัตถุนั้นไม่ได้';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'จุดที่เพิ่ม: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'ระบุจุดต้นทางแรก';
+
+  @override
+  String get promptAlignTo1 => 'ระบุจุดปลายทางแรก';
+
+  @override
+  String get promptAlignFrom2 =>
+      'ระบุจุดต้นทางที่สอง (Enter เพื่อย้ายอย่างเดียว)';
+
+  @override
+  String get promptAlignTo2 => 'ระบุจุดปลายทางที่สอง';
+
+  @override
+  String get promptAlignFrom3 => 'ระบุจุดต้นทางที่สาม (Enter เพื่อทำต่อ)';
+
+  @override
+  String get promptAlignTo3 => 'ระบุจุดปลายทางที่สาม';
+
+  @override
+  String get promptAlignScale => 'ปรับขนาดวัตถุตามจุดจัดแนวหรือไม่ <ไม่>';
 }

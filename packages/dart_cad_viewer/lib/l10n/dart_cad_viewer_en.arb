@@ -1361,5 +1361,176 @@
   "promptRemoveObjects": "Select objects to remove from the selection",
   "@promptRemoveObjects": {
     "description": "Prompt while picking objects to take out of the selection (REMOVE)."
+  },
+  "commandLengthen": "Lengthen",
+  "@commandLengthen": {
+    "description": "Command name in Undo labels (LENGTHEN)."
+  },
+  "commandDivide": "Divide",
+  "@commandDivide": {
+    "description": "Command name in Undo labels (DIVIDE)."
+  },
+  "commandMeasure": "Measure",
+  "@commandMeasure": {
+    "description": "Command name in Undo labels (MEASURE: points at equal distances along an object)."
+  },
+  "commandAlign": "Align",
+  "@commandAlign": {
+    "description": "Command name in Undo labels (ALIGN)."
+  },
+  "helpLengthen": "Change the length of lines, arcs and polylines",
+  "@helpLengthen": {
+    "description": "Help for LENGTHEN."
+  },
+  "helpDivide": "Put points between equal parts of an object",
+  "@helpDivide": {
+    "description": "Help for DIVIDE."
+  },
+  "helpMeasure": "Put points at equal distances along an object",
+  "@helpMeasure": {
+    "description": "Help for MEASURE."
+  },
+  "helpAlign": "Move and turn objects to line up with points",
+  "@helpAlign": {
+    "description": "Help for ALIGN."
+  },
+  "keywordDelta": "Delta",
+  "@keywordDelta": {
+    "description": "LENGTHEN option: give how much longer or shorter."
+  },
+  "keywordDynamic": "Dynamic",
+  "@keywordDynamic": {
+    "description": "LENGTHEN option: move an end with the cursor."
+  },
+  "keywordPercent": "Percent",
+  "@keywordPercent": {
+    "description": "LENGTHEN option: give the new length as a percentage of the present one."
+  },
+  "keywordTotal": "Total",
+  "@keywordTotal": {
+    "description": "LENGTHEN option: give the whole new length."
+  },
+  "promptLengthenFirst": "Choose how to change the length, or select an object to see it",
+  "@promptLengthenFirst": {
+    "description": "Command prompt (LENGTHEN) before an option is chosen."
+  },
+  "promptLengthenSelect": "Select object to change (Enter to finish)",
+  "@promptLengthenSelect": {
+    "description": "Command prompt (LENGTHEN): click objects at the end to move."
+  },
+  "promptLengthenEnd": "Specify new endpoint",
+  "@promptLengthenEnd": {
+    "description": "Command prompt (LENGTHEN Dynamic)."
+  },
+  "promptLengthenDelta": "Enter change in length",
+  "@promptLengthenDelta": {
+    "description": "Command prompt (LENGTHEN Delta); negative makes it shorter."
+  },
+  "promptLengthenDeltaAngle": "Enter change in angle",
+  "@promptLengthenDeltaAngle": {
+    "description": "Command prompt (LENGTHEN Delta Angle), for arcs."
+  },
+  "promptLengthenPercent": "Enter percentage of present length",
+  "@promptLengthenPercent": {
+    "description": "Command prompt (LENGTHEN Percent)."
+  },
+  "promptLengthenTotal": "Enter total length",
+  "@promptLengthenTotal": {
+    "description": "Command prompt (LENGTHEN Total)."
+  },
+  "promptLengthenTotalAngle": "Enter total angle",
+  "@promptLengthenTotalAngle": {
+    "description": "Command prompt (LENGTHEN Total Angle), for arcs."
+  },
+  "noteLength": "Length {length}",
+  "@noteLength": {
+    "description": "Result of clicking an object in LENGTHEN. {length} carries its unit.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "noteArcLength": "Length {length}, included angle {angle}",
+  "@noteArcLength": {
+    "description": "Result of clicking an arc in LENGTHEN.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      },
+      "angle": {
+        "type": "String"
+      }
+    }
+  },
+  "noteLengthenFailed": "The object can't be made that length",
+  "@noteLengthenFailed": {
+    "description": "LENGTHEN: an arc would be a whole circle, or nothing would be left."
+  },
+  "noteLengthenUnsupported": "Only lines, arcs and open polylines can be lengthened",
+  "@noteLengthenUnsupported": {
+    "description": "LENGTHEN: the object clicked is closed or of another kind."
+  },
+  "noteLengthenArcsOnly": "Only arcs can be lengthened by angle",
+  "@noteLengthenArcsOnly": {
+    "description": "LENGTHEN with the Angle option: the object clicked is not an arc."
+  },
+  "promptDivideSelect": "Select object to divide",
+  "@promptDivideSelect": {
+    "description": "Command prompt (DIVIDE)."
+  },
+  "promptDivideCount": "Enter number of segments",
+  "@promptDivideCount": {
+    "description": "Command prompt (DIVIDE)."
+  },
+  "promptMeasureSelect": "Select object to measure",
+  "@promptMeasureSelect": {
+    "description": "Command prompt (MEASURE)."
+  },
+  "promptMeasureStep": "Enter length of segment",
+  "@promptMeasureStep": {
+    "description": "Command prompt (MEASURE): distance between the points."
+  },
+  "noteDivideUnsupported": "Points can't be placed along that object",
+  "@noteDivideUnsupported": {
+    "description": "DIVIDE and MEASURE: the object clicked has no length."
+  },
+  "notePointsAdded": "Points added: {count}",
+  "@notePointsAdded": {
+    "description": "DIVIDE and MEASURE: how many points were added.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "promptAlignFrom1": "Specify first source point",
+  "@promptAlignFrom1": {
+    "description": "Command prompt (ALIGN): a point on the objects."
+  },
+  "promptAlignTo1": "Specify first destination point",
+  "@promptAlignTo1": {
+    "description": "Command prompt (ALIGN): where that point goes."
+  },
+  "promptAlignFrom2": "Specify second source point (Enter to only move)",
+  "@promptAlignFrom2": {
+    "description": "Command prompt (ALIGN). Enter is the key."
+  },
+  "promptAlignTo2": "Specify second destination point",
+  "@promptAlignTo2": {
+    "description": "Command prompt (ALIGN)."
+  },
+  "promptAlignFrom3": "Specify third source point (Enter to continue)",
+  "@promptAlignFrom3": {
+    "description": "Command prompt (ALIGN). Enter is the key."
+  },
+  "promptAlignTo3": "Specify third destination point",
+  "@promptAlignTo3": {
+    "description": "Command prompt (ALIGN)."
+  },
+  "promptAlignScale": "Scale objects to the alignment points? <No>",
+  "@promptAlignScale": {
+    "description": "Command prompt (ALIGN): yes or no; No is what Enter accepts."
   }
 }
