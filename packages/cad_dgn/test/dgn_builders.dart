@@ -458,9 +458,12 @@ Uint8List v8StringLinkage(int subtype, String s, {bool utf16 = false}) {
 }
 
 /// A fill linkage (0x0041): the fill colour as a u32 at +8.
-Uint8List v8FillLinkage(int color) {
+/// [kind] 8 is a fill.
+Uint8List v8FillLinkage(int color, {int kind = 8}) {
   final p = Uint8List(8);
-  ByteData.sublistView(p).setUint32(4, color, Endian.little);
+  ByteData.sublistView(p)
+    ..setUint32(0, kind, Endian.little)
+    ..setUint32(4, color, Endian.little);
   return v8Linkage(0x0041, p);
 }
 

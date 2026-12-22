@@ -1094,34 +1094,26 @@ class _DxfWriter {
 
   void _spline(_Out o, CadSpline e, int owner, bool paper) {
     _head(o, 'SPLINE', e.props, owner, paper);
-    var degree = e.degree;
-    var knots = e.knots;
-    var ctrl = e.controlPoints;
     // A fit-point-only spline (as R2013+ DWGs store them) also gets the
     // control points of a curve through its fit points: readers such as
     // GDAL reject a SPLINE without them.
-    if (ctrl.isEmpty) {
-      if (interpolateSpline(e.fitPoints, degree) case (
-        final p,
-        final k,
-        final c,
-      )) {
-        degree = p;
-        knots = k;
-        ctrl = c;
-      }
-    }
-    final rational = e.weights.isNotEmpty && ctrl == e.controlPoints;
+    final curve = e.controlPoints.isEmpty ? splineThroughFitPoints(e) ?? e : e;
+    final CadSpline(:knots, controlPoints: ctrl) = curve;
+    final rational = e.weights.isNotEmpty && ctrl.isNotEmpty && curve == e;
     o
       ..raw(100, 'AcDbSpline')
       ..i(70, (e.closed ? 1 : 0) | (rational ? 4 : 0))
-      ..i(71, degree)
+      ..i(71, curve.degree)
       ..i(72, knots.length)
       ..i(73, ctrl.length)
       ..i(74, e.fitPoints.length)
       ..d(42, 1e-10)
       ..d(43, 1e-10);
-    if (e.fitPoints.isNotEmpty) o.d(44, 1e-10);
+    if (e.fitPoints.isNotEmpty) {
+      o.d(44, 1e-10);
+      if (e.startTangent case final t?) o.pt(12, t);
+      if (e.endTangent case final t?) o.pt(13, t);
+    }
     for (final k in knots) {
       o.d(40, k);
     }
