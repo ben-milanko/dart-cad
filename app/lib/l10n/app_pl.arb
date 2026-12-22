@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "Wstaw rozwinięcie do rysunku",
   "sheetExportFlat": "Eksportuj rozwinięcie (DXF)…",
   "sheetExportStl": "Eksportuj zagiętą część (STL)…",
-  "sheetPartFileType": "Części z blachy"
+  "sheetPartFileType": "Części z blachy",
+  "sheetBase": "Podstawa",
+  "sheetAddHem": "Dodaj zawinięcie",
+  "sheetStartMiter": "Ukos na początku",
+  "sheetEndMiter": "Ukos na końcu",
+  "sheetReliefWidth": "Szerokość podcięcia",
+  "sheetReliefDepth": "Głębokość podcięcia",
+  "sheetMeasure": "Długość od",
+  "sheetMeasureOutside": "Powierzchnie zewnętrzne",
+  "sheetMeasureTangent": "Koniec gięcia",
+  "sheetHoles": "Otwory",
+  "sheetHole": "Otwór {number}",
+  "sheetRoundHole": "Otwór okrągły",
+  "sheetRectangularHole": "Otwór prostokątny",
+  "sheetDeleteHole": "Usuń otwór",
+  "sheetWidth": "Szerokość"
 }

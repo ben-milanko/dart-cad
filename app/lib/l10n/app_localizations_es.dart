@@ -741,4 +741,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Piezas de chapa';
+
+  @override
+  String get sheetBase => 'Base';
+
+  @override
+  String get sheetAddHem => 'Añadir dobladillo';
+
+  @override
+  String get sheetStartMiter => 'Inglete inicial';
+
+  @override
+  String get sheetEndMiter => 'Inglete final';
+
+  @override
+  String get sheetReliefWidth => 'Ancho del desahogo';
+
+  @override
+  String get sheetReliefDepth => 'Profundidad del desahogo';
+
+  @override
+  String get sheetMeasure => 'Longitud desde';
+
+  @override
+  String get sheetMeasureOutside => 'Caras exteriores';
+
+  @override
+  String get sheetMeasureTangent => 'Fin del pliegue';
+
+  @override
+  String get sheetHoles => 'Agujeros';
+
+  @override
+  String sheetHole(int number) {
+    return 'Agujero $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Agujero redondo';
+
+  @override
+  String get sheetRectangularHole => 'Agujero rectangular';
+
+  @override
+  String get sheetDeleteHole => 'Eliminar agujero';
+
+  @override
+  String get sheetWidth => 'Ancho';
 }

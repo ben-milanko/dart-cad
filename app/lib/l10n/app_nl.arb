@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "Uitslag in tekening plaatsen",
   "sheetExportFlat": "Uitslag exporteren (DXF)…",
   "sheetExportStl": "Gebogen onderdeel exporteren (STL)…",
-  "sheetPartFileType": "Plaatwerkonderdelen"
+  "sheetPartFileType": "Plaatwerkonderdelen",
+  "sheetBase": "Basis",
+  "sheetAddHem": "Zoom toevoegen",
+  "sheetStartMiter": "Verstek begin",
+  "sheetEndMiter": "Verstek eind",
+  "sheetReliefWidth": "Breedte ontlasting",
+  "sheetReliefDepth": "Diepte ontlasting",
+  "sheetMeasure": "Lengte vanaf",
+  "sheetMeasureOutside": "Buitenvlakken",
+  "sheetMeasureTangent": "Einde buiging",
+  "sheetHoles": "Gaten",
+  "sheetHole": "Gat {number}",
+  "sheetRoundHole": "Rond gat",
+  "sheetRectangularHole": "Rechthoekig gat",
+  "sheetDeleteHole": "Gat verwijderen",
+  "sheetWidth": "Breedte"
 }

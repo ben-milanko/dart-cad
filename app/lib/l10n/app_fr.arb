@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "Placer le développé dans le dessin",
   "sheetExportFlat": "Exporter le développé (DXF)…",
   "sheetExportStl": "Exporter la pièce pliée (STL)…",
-  "sheetPartFileType": "Pièces de tôlerie"
+  "sheetPartFileType": "Pièces de tôlerie",
+  "sheetBase": "Base",
+  "sheetAddHem": "Ajouter un ourlet",
+  "sheetStartMiter": "Onglet au début",
+  "sheetEndMiter": "Onglet à la fin",
+  "sheetReliefWidth": "Largeur du grugeage",
+  "sheetReliefDepth": "Profondeur du grugeage",
+  "sheetMeasure": "Longueur depuis",
+  "sheetMeasureOutside": "Faces extérieures",
+  "sheetMeasureTangent": "Fin du pli",
+  "sheetHoles": "Trous",
+  "sheetHole": "Trou {number}",
+  "sheetRoundHole": "Trou rond",
+  "sheetRectangularHole": "Trou rectangulaire",
+  "sheetDeleteHole": "Supprimer le trou",
+  "sheetWidth": "Largeur"
 }

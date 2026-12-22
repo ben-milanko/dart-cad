@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "Abwicklung in Zeichnung einfügen",
   "sheetExportFlat": "Abwicklung exportieren (DXF)…",
   "sheetExportStl": "Gebogenes Teil exportieren (STL)…",
-  "sheetPartFileType": "Blechteile"
+  "sheetPartFileType": "Blechteile",
+  "sheetBase": "Grundplatte",
+  "sheetAddHem": "Umschlag hinzufügen",
+  "sheetStartMiter": "Gehrung am Anfang",
+  "sheetEndMiter": "Gehrung am Ende",
+  "sheetReliefWidth": "Freistellungsbreite",
+  "sheetReliefDepth": "Freistellungstiefe",
+  "sheetMeasure": "Länge ab",
+  "sheetMeasureOutside": "Außenflächen",
+  "sheetMeasureTangent": "Biegungsende",
+  "sheetHoles": "Löcher",
+  "sheetHole": "Loch {number}",
+  "sheetRoundHole": "Rundes Loch",
+  "sheetRectangularHole": "Rechteckiges Loch",
+  "sheetDeleteHole": "Loch löschen",
+  "sheetWidth": "Breite"
 }

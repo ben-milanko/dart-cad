@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "Açınımı çizime yerleştir",
   "sheetExportFlat": "Açınımı dışa aktar (DXF)…",
   "sheetExportStl": "Bükülmüş parçayı dışa aktar (STL)…",
-  "sheetPartFileType": "Sac metal parçalar"
+  "sheetPartFileType": "Sac metal parçalar",
+  "sheetBase": "Taban",
+  "sheetAddHem": "Kenar kıvrımı ekle",
+  "sheetStartMiter": "Başlangıç gönyesi",
+  "sheetEndMiter": "Bitiş gönyesi",
+  "sheetReliefWidth": "Boşaltma genişliği",
+  "sheetReliefDepth": "Boşaltma derinliği",
+  "sheetMeasure": "Uzunluk başlangıcı",
+  "sheetMeasureOutside": "Dış yüzeyler",
+  "sheetMeasureTangent": "Büküm sonu",
+  "sheetHoles": "Delikler",
+  "sheetHole": "Delik {number}",
+  "sheetRoundHole": "Yuvarlak delik",
+  "sheetRectangularHole": "Dikdörtgen delik",
+  "sheetDeleteHole": "Deliği sil",
+  "sheetWidth": "Genişlik"
 }

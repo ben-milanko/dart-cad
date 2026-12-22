@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "将展开图放入图形",
   "sheetExportFlat": "导出展开图 (DXF)…",
   "sheetExportStl": "导出折弯零件 (STL)…",
-  "sheetPartFileType": "钣金零件"
+  "sheetPartFileType": "钣金零件",
+  "sheetBase": "基板",
+  "sheetAddHem": "添加褶边",
+  "sheetStartMiter": "起点斜接角",
+  "sheetEndMiter": "终点斜接角",
+  "sheetReliefWidth": "止裂槽宽度",
+  "sheetReliefDepth": "止裂槽深度",
+  "sheetMeasure": "长度起点",
+  "sheetMeasureOutside": "外侧面",
+  "sheetMeasureTangent": "折弯末端",
+  "sheetHoles": "孔",
+  "sheetHole": "孔 {number}",
+  "sheetRoundHole": "圆孔",
+  "sheetRectangularHole": "矩形孔",
+  "sheetDeleteHole": "删除孔",
+  "sheetWidth": "宽度"
 }

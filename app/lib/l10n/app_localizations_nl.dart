@@ -742,4 +742,51 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Plaatwerkonderdelen';
+
+  @override
+  String get sheetBase => 'Basis';
+
+  @override
+  String get sheetAddHem => 'Zoom toevoegen';
+
+  @override
+  String get sheetStartMiter => 'Verstek begin';
+
+  @override
+  String get sheetEndMiter => 'Verstek eind';
+
+  @override
+  String get sheetReliefWidth => 'Breedte ontlasting';
+
+  @override
+  String get sheetReliefDepth => 'Diepte ontlasting';
+
+  @override
+  String get sheetMeasure => 'Lengte vanaf';
+
+  @override
+  String get sheetMeasureOutside => 'Buitenvlakken';
+
+  @override
+  String get sheetMeasureTangent => 'Einde buiging';
+
+  @override
+  String get sheetHoles => 'Gaten';
+
+  @override
+  String sheetHole(int number) {
+    return 'Gat $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Rond gat';
+
+  @override
+  String get sheetRectangularHole => 'Rechthoekig gat';
+
+  @override
+  String get sheetDeleteHole => 'Gat verwijderen';
+
+  @override
+  String get sheetWidth => 'Breedte';
 }

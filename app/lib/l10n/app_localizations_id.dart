@@ -739,4 +739,51 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Komponen pelat logam';
+
+  @override
+  String get sheetBase => 'Dasar';
+
+  @override
+  String get sheetAddHem => 'Tambah lipatan tepi';
+
+  @override
+  String get sheetStartMiter => 'Miter awal';
+
+  @override
+  String get sheetEndMiter => 'Miter akhir';
+
+  @override
+  String get sheetReliefWidth => 'Lebar relief';
+
+  @override
+  String get sheetReliefDepth => 'Kedalaman relief';
+
+  @override
+  String get sheetMeasure => 'Panjang dari';
+
+  @override
+  String get sheetMeasureOutside => 'Permukaan luar';
+
+  @override
+  String get sheetMeasureTangent => 'Akhir tekukan';
+
+  @override
+  String get sheetHoles => 'Lubang';
+
+  @override
+  String sheetHole(int number) {
+    return 'Lubang $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Lubang bundar';
+
+  @override
+  String get sheetRectangularHole => 'Lubang persegi panjang';
+
+  @override
+  String get sheetDeleteHole => 'Hapus lubang';
+
+  @override
+  String get sheetWidth => 'Lebar';
 }

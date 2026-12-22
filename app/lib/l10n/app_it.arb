@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "Inserisci sviluppo nel disegno",
   "sheetExportFlat": "Esporta sviluppo (DXF)…",
   "sheetExportStl": "Esporta parte piegata (STL)…",
-  "sheetPartFileType": "Parti in lamiera"
+  "sheetPartFileType": "Parti in lamiera",
+  "sheetBase": "Base",
+  "sheetAddHem": "Aggiungi orlo",
+  "sheetStartMiter": "Taglio obliquo iniziale",
+  "sheetEndMiter": "Taglio obliquo finale",
+  "sheetReliefWidth": "Larghezza scarico",
+  "sheetReliefDepth": "Profondità scarico",
+  "sheetMeasure": "Lunghezza da",
+  "sheetMeasureOutside": "Facce esterne",
+  "sheetMeasureTangent": "Fine della piega",
+  "sheetHoles": "Fori",
+  "sheetHole": "Foro {number}",
+  "sheetRoundHole": "Foro tondo",
+  "sheetRectangularHole": "Foro rettangolare",
+  "sheetDeleteHole": "Elimina foro",
+  "sheetWidth": "Larghezza"
 }

@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "도면에 전개도 배치",
   "sheetExportFlat": "전개도 내보내기(DXF)…",
   "sheetExportStl": "접힌 부품 내보내기(STL)…",
-  "sheetPartFileType": "판금 부품"
+  "sheetPartFileType": "판금 부품",
+  "sheetBase": "베이스",
+  "sheetAddHem": "헴 추가",
+  "sheetStartMiter": "시작 마이터",
+  "sheetEndMiter": "끝 마이터",
+  "sheetReliefWidth": "릴리프 너비",
+  "sheetReliefDepth": "릴리프 깊이",
+  "sheetMeasure": "길이 기준",
+  "sheetMeasureOutside": "바깥 면",
+  "sheetMeasureTangent": "굽힘 끝",
+  "sheetHoles": "구멍",
+  "sheetHole": "구멍 {number}",
+  "sheetRoundHole": "둥근 구멍",
+  "sheetRectangularHole": "직사각형 구멍",
+  "sheetDeleteHole": "구멍 삭제",
+  "sheetWidth": "너비"
 }

@@ -747,4 +747,51 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Części z blachy';
+
+  @override
+  String get sheetBase => 'Podstawa';
+
+  @override
+  String get sheetAddHem => 'Dodaj zawinięcie';
+
+  @override
+  String get sheetStartMiter => 'Ukos na początku';
+
+  @override
+  String get sheetEndMiter => 'Ukos na końcu';
+
+  @override
+  String get sheetReliefWidth => 'Szerokość podcięcia';
+
+  @override
+  String get sheetReliefDepth => 'Głębokość podcięcia';
+
+  @override
+  String get sheetMeasure => 'Długość od';
+
+  @override
+  String get sheetMeasureOutside => 'Powierzchnie zewnętrzne';
+
+  @override
+  String get sheetMeasureTangent => 'Koniec gięcia';
+
+  @override
+  String get sheetHoles => 'Otwory';
+
+  @override
+  String sheetHole(int number) {
+    return 'Otwór $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Otwór okrągły';
+
+  @override
+  String get sheetRectangularHole => 'Otwór prostokątny';
+
+  @override
+  String get sheetDeleteHole => 'Usuń otwór';
+
+  @override
+  String get sheetWidth => 'Szerokość';
 }

@@ -729,6 +729,53 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetPartFileType => '钣金零件';
+
+  @override
+  String get sheetBase => '基板';
+
+  @override
+  String get sheetAddHem => '添加褶边';
+
+  @override
+  String get sheetStartMiter => '起点斜接角';
+
+  @override
+  String get sheetEndMiter => '终点斜接角';
+
+  @override
+  String get sheetReliefWidth => '止裂槽宽度';
+
+  @override
+  String get sheetReliefDepth => '止裂槽深度';
+
+  @override
+  String get sheetMeasure => '长度起点';
+
+  @override
+  String get sheetMeasureOutside => '外侧面';
+
+  @override
+  String get sheetMeasureTangent => '折弯末端';
+
+  @override
+  String get sheetHoles => '孔';
+
+  @override
+  String sheetHole(int number) {
+    return '孔 $number';
+  }
+
+  @override
+  String get sheetRoundHole => '圆孔';
+
+  @override
+  String get sheetRectangularHole => '矩形孔';
+
+  @override
+  String get sheetDeleteHole => '删除孔';
+
+  @override
+  String get sheetWidth => '宽度';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1452,4 +1499,51 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetPartFileType => '鈑金零件';
+
+  @override
+  String get sheetBase => '基板';
+
+  @override
+  String get sheetAddHem => '新增摺邊';
+
+  @override
+  String get sheetStartMiter => '起點斜接角';
+
+  @override
+  String get sheetEndMiter => '終點斜接角';
+
+  @override
+  String get sheetReliefWidth => '離隙寬度';
+
+  @override
+  String get sheetReliefDepth => '離隙深度';
+
+  @override
+  String get sheetMeasure => '長度起點';
+
+  @override
+  String get sheetMeasureOutside => '外側面';
+
+  @override
+  String get sheetMeasureTangent => '折彎末端';
+
+  @override
+  String get sheetHoles => '孔';
+
+  @override
+  String sheetHole(int number) {
+    return '孔 $number';
+  }
+
+  @override
+  String get sheetRoundHole => '圓孔';
+
+  @override
+  String get sheetRectangularHole => '矩形孔';
+
+  @override
+  String get sheetDeleteHole => '刪除孔';
+
+  @override
+  String get sheetWidth => '寬度';
 }
