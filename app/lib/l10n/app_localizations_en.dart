@@ -760,6 +760,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Sheet metal parts';
+
+  @override
+  String get exportPdf => 'Export as PDF…';
+
+  @override
+  String get print => 'Print…';
+
+  @override
+  String get exportPdfTitle => 'Export as PDF';
+
+  @override
+  String get printTitle => 'Print';
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String get printPreview => 'Preview';
+
+  @override
+  String get pdfSheets => 'Sheets';
+
+  @override
+  String get pdfPaper => 'Paper size';
+
+  @override
+  String get pdfPaperFromDrawing => 'From the drawing';
+
+  @override
+  String get pdfPaperFit => 'The drawing is scaled to fit the paper.';
+
+  @override
+  String get pdfColors => 'Colors';
+
+  @override
+  String get pdfColorsDrawn => 'As drawn';
+
+  @override
+  String get pdfColorsGray => 'Grayscale';
+
+  @override
+  String get pdfColorsBlack => 'All black';
+
+  @override
+  String get pdfFileType => 'PDF document';
+
+  @override
+  String get preparingPdf => 'Preparing the PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'These characters could not be included and show as ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Images left out: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Could not print: $error';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1514,6 +1577,69 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetPartFileType => 'Sheet metal parts';
+
+  @override
+  String get exportPdf => 'Export as PDF…';
+
+  @override
+  String get print => 'Print…';
+
+  @override
+  String get exportPdfTitle => 'Export as PDF';
+
+  @override
+  String get printTitle => 'Print';
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String get printPreview => 'Preview';
+
+  @override
+  String get pdfSheets => 'Sheets';
+
+  @override
+  String get pdfPaper => 'Paper size';
+
+  @override
+  String get pdfPaperFromDrawing => 'From the drawing';
+
+  @override
+  String get pdfPaperFit => 'The drawing is scaled to fit the paper.';
+
+  @override
+  String get pdfColors => 'Colours';
+
+  @override
+  String get pdfColorsDrawn => 'As drawn';
+
+  @override
+  String get pdfColorsGray => 'Greyscale';
+
+  @override
+  String get pdfColorsBlack => 'All black';
+
+  @override
+  String get pdfFileType => 'PDF document';
+
+  @override
+  String get preparingPdf => 'Preparing the PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'These characters could not be included and show as ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Images left out: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Could not print: $error';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2268,4 +2394,67 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetPartFileType => 'Sheet metal parts';
+
+  @override
+  String get exportPdf => 'Export as PDF…';
+
+  @override
+  String get print => 'Print…';
+
+  @override
+  String get exportPdfTitle => 'Export as PDF';
+
+  @override
+  String get printTitle => 'Print';
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String get printPreview => 'Preview';
+
+  @override
+  String get pdfSheets => 'Sheets';
+
+  @override
+  String get pdfPaper => 'Paper size';
+
+  @override
+  String get pdfPaperFromDrawing => 'From the drawing';
+
+  @override
+  String get pdfPaperFit => 'The drawing is scaled to fit the paper.';
+
+  @override
+  String get pdfColors => 'Colours';
+
+  @override
+  String get pdfColorsDrawn => 'As drawn';
+
+  @override
+  String get pdfColorsGray => 'Greyscale';
+
+  @override
+  String get pdfColorsBlack => 'All black';
+
+  @override
+  String get pdfFileType => 'PDF document';
+
+  @override
+  String get preparingPdf => 'Preparing the PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'These characters could not be included and show as ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Images left out: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Could not print: $error';
+  }
 }

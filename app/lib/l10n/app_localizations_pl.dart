@@ -770,4 +770,67 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Części z blachy';
+
+  @override
+  String get exportPdf => 'Eksportuj jako PDF…';
+
+  @override
+  String get print => 'Drukuj…';
+
+  @override
+  String get exportPdfTitle => 'Eksportuj jako PDF';
+
+  @override
+  String get printTitle => 'Drukuj';
+
+  @override
+  String get exportButton => 'Eksportuj';
+
+  @override
+  String get printPreview => 'Podgląd';
+
+  @override
+  String get pdfSheets => 'Arkusze';
+
+  @override
+  String get pdfPaper => 'Rozmiar papieru';
+
+  @override
+  String get pdfPaperFromDrawing => 'Z rysunku';
+
+  @override
+  String get pdfPaperFit => 'Rysunek jest skalowany do rozmiaru papieru.';
+
+  @override
+  String get pdfColors => 'Kolory';
+
+  @override
+  String get pdfColorsDrawn => 'Jak na rysunku';
+
+  @override
+  String get pdfColorsGray => 'Skala szarości';
+
+  @override
+  String get pdfColorsBlack => 'Wszystko na czarno';
+
+  @override
+  String get pdfFileType => 'Dokument PDF';
+
+  @override
+  String get preparingPdf => 'Przygotowywanie pliku PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Tych znaków nie udało się umieścić i są widoczne jako ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Pominięte obrazy: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Nie można wydrukować: $error';
+  }
 }

@@ -755,4 +755,67 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Chi tiết kim loại tấm';
+
+  @override
+  String get exportPdf => 'Xuất thành PDF…';
+
+  @override
+  String get print => 'In…';
+
+  @override
+  String get exportPdfTitle => 'Xuất thành PDF';
+
+  @override
+  String get printTitle => 'In';
+
+  @override
+  String get exportButton => 'Xuất';
+
+  @override
+  String get printPreview => 'Xem trước';
+
+  @override
+  String get pdfSheets => 'Trang bản vẽ';
+
+  @override
+  String get pdfPaper => 'Khổ giấy';
+
+  @override
+  String get pdfPaperFromDrawing => 'Theo bản vẽ';
+
+  @override
+  String get pdfPaperFit => 'Bản vẽ được chỉnh tỷ lệ cho vừa khổ giấy.';
+
+  @override
+  String get pdfColors => 'Màu';
+
+  @override
+  String get pdfColorsDrawn => 'Như trong bản vẽ';
+
+  @override
+  String get pdfColorsGray => 'Thang độ xám';
+
+  @override
+  String get pdfColorsBlack => 'Toàn màu đen';
+
+  @override
+  String get pdfFileType => 'Tài liệu PDF';
+
+  @override
+  String get preparingPdf => 'Đang chuẩn bị PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Không thể đưa vào các ký tự này nên chúng hiện thành ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Hình ảnh bị bỏ qua: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Không thể in: $error';
+  }
 }
