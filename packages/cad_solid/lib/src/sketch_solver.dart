@@ -47,7 +47,33 @@ SketchSolution solveSketch(
 }) {
   final direct = _Solver(sketch, drag).run();
   if (direct.solved || drag.isNotEmpty) return direct;
-  // A large change can leave the way: go there in steps.
+  final stepped = _inSteps(sketch);
+  if (stepped != null) return stepped;
+  // Where things are in line, no small move may help though a sideways one
+  // would: a strut standing square between two walls can't get longer until
+  // it leans. Start a little off, and take steps that make things worse at
+  // first.
+  final random = math.Random(1);
+  double near(double v) => v + sketch.size * 1e-3 * (random.nextDouble() - 0.5);
+  final held = {
+    Sketch.origin,
+    ...sketch.frame,
+    for (final c in sketch.constraints)
+      if (c.rule == SketchRule.fixed) c.of[0],
+  };
+  final off = sketch.moved(
+    points: {
+      for (final p in sketch.points)
+        if (!held.contains(p.id)) p.id: (near(p.x), near(p.y)),
+    },
+  );
+  final leaning = _Solver(off, const {}, bold: true).run();
+  return leaning.solved ? leaning : direct;
+}
+
+/// Solves [sketch] by changing its sizes a little at a time from what they
+/// are, for changes so large that the way gets lost. Null when it fails.
+SketchSolution? _inSteps(Sketch sketch) {
   final sized = [
     for (final c in sketch.constraints)
       if (c.rule.isDimension && c.value != null)
@@ -55,17 +81,20 @@ SketchSolution solveSketch(
   ];
   var s = sketch;
   const steps = 12;
-  for (var i = 1; i <= steps; i++) {
+  for (var i = 1; i < steps; i++) {
     for (final d in sized) {
-      final v = i == steps ? d.to : d.from + (d.to - d.from) * i / steps;
-      if (v > 0 || i == steps) s = s.withValue(d.id, v);
+      final v = d.from + (d.to - d.from) * i / steps;
+      if (v > 0) s = s.withValue(d.id, v);
     }
     final next = _Solver(s, const {}).run();
-    if (!next.solved) return direct;
+    if (!next.solved) return null;
     s = next.sketch;
-    if (i == steps) return next;
   }
-  return direct;
+  for (final d in sized) {
+    s = s.withValue(d.id, d.to);
+  }
+  final last = _Solver(s, const {}).run();
+  return last.solved ? last : null;
 }
 
 /// A number with its rates of change by an equation's own unknowns.
@@ -121,7 +150,8 @@ class _Equation {
 }
 
 class _Solver {
-  _Solver(this.sketch, this.drag) {
+  _Solver(this.sketch, this.drag, {this.bold = false}) {
+    final frame = sketch.frame.toSet();
     for (final p in sketch.points) {
       _x[p.id] = _value.length;
       final to = drag[p.id];
@@ -130,7 +160,7 @@ class _Solver {
         ..add(to?.$2 ?? p.y);
       for (var i = 0; i < 2; i++) {
         _dragged.add(to != null);
-        _still.add(p.id == Sketch.origin);
+        _still.add(p.id == Sketch.origin || frame.contains(p.id));
       }
     }
     for (final c in sketch.curves) {
@@ -152,6 +182,9 @@ class _Solver {
 
   final Sketch sketch;
   final Map<int, (double, double)> drag;
+
+  /// Takes whole steps, up to half the sketch, even when the errors grow.
+  final bool bold;
 
   /// How far across the sketch is, which errors are measured against.
   late final double scale;
@@ -595,11 +628,18 @@ class _Solver {
       while (damping < 1e6) {
         final move = _leastStep(rows, error, weight, damping);
         if (move != null) {
+          if (bold) {
+            final far = move.fold(0.0, (m, v) => math.max(m, v.abs()));
+            final k = math.min(1, scale / 2 / far);
+            for (var j = 0; j < n; j++) {
+              move[j] *= k;
+            }
+          }
           for (var j = 0; j < n; j++) {
             _value[roots[j]] = before[j] - move[j];
           }
           final next = measure();
-          if (next < sum) {
+          if (next < sum || bold && next.isFinite) {
             better = true;
             break;
           }
