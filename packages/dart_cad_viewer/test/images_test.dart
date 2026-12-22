@@ -90,6 +90,20 @@ void main() {
   late Uint8List png;
   setUpAll(() async => png = await _png(20, 20));
 
+  test('can be added to an open drawing', () async {
+    final other = await _png(4, 4);
+    final c = CadViewController(CadDrawing(images: {'site.png': png}));
+    addTearDown(c.dispose);
+    c.addImages({'site.png': other, 'logo.png': other});
+    expect(c.drawing.images, {'site.png': png, 'logo.png': other});
+    while (c.images.values.contains(null)) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    expect(c.images['logo.png']!.width, 4);
+    c.addImages({'logo.png': png});
+    expect(c.images['logo.png'], isNotNull);
+  });
+
   test('are drawn upright, turned and mirrored', () async {
     final upright = _pixels(await _show(_image(), png));
     expect(await upright(20, 40), _red);

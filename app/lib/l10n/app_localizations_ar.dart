@@ -30,7 +30,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018 وDXF وDGN V7 وV8';
+  String get supportedFormats => 'DWG R13–2018 وDXF وDGN V7 وV8 وPDF';
 
   @override
   String get recentFiles => 'الأخيرة';
@@ -160,7 +160,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'ليس ملف DWG أو DXF أو DGN';
+  String get notADrawing => 'ليس ملف DWG أو DXF أو DGN أو PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -173,7 +173,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'أفلت ملف DWG أو DXF أو DGN لفتحه';
+  String get dropToOpen => 'أفلت ملف DWG أو DXF أو DGN أو PDF لفتحه';
 
   @override
   String get info => 'معلومات';
@@ -1270,6 +1270,108 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get styleShadedWithEdges => 'مظلل مع الحواف';
+
+  @override
+  String get importPdf => 'استيراد PDF…';
+
+  @override
+  String get importPdfAsDrawing => 'استيراد كرسم…';
+
+  @override
+  String get importPdfTitle => 'استيراد PDF';
+
+  @override
+  String get importButton => 'استيراد';
+
+  @override
+  String get importPdfPages => 'الصفحات';
+
+  @override
+  String importPdfThisPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'هذه الصفحة ($pageString)';
+  }
+
+  @override
+  String importPdfAllPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'كل الصفحات ($countString)';
+  }
+
+  @override
+  String get importPdfScale => 'المقياس';
+
+  @override
+  String get importPdfScaleHelp =>
+      'المقياس المطبوع على اللوحة، لتظهر الأطوال بحجمها الحقيقي.';
+
+  @override
+  String get importPdfScaleFound => 'موجود في ملف PDF.';
+
+  @override
+  String get importPdfInto => 'استيراد إلى';
+
+  @override
+  String get importPdfInclude => 'تضمين';
+
+  @override
+  String get importPdfText => 'النص';
+
+  @override
+  String get importPdfFills => 'المساحات المملوءة';
+
+  @override
+  String get importPdfPictures => 'الصور';
+
+  @override
+  String importPdfDone(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'استُورد $countString كائن من $name',
+      many: 'استُورد $countString كائنًا من $name',
+      few: 'استُوردت $countString كائنات من $name',
+      two: 'استُورد كائنان ($countString) من $name',
+      one: 'استُورد كائن واحد ($countString) من $name',
+      zero: 'لم يُستورد أي كائن من $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdfOnlyPictures =>
+      'هذا مسح ضوئي أو صورة، لذا لا يمكن تحرير خطوطه واحدًا واحدًا.';
+
+  @override
+  String importPdfLeftOut(String items) {
+    return 'لم يُضمَّن: $items';
+  }
+
+  @override
+  String importPdfNothing(String name) {
+    return 'لم يُعثر على شيء لاستيراده في $name';
+  }
+
+  @override
+  String pdfNeedsPassword(String name) {
+    return 'الملف $name محمي بكلمة مرور، لذا لا يمكن فتحه';
+  }
+
+  @override
+  String picturesNotSaved(String files) {
+    return 'هذه الصور من ملف PDF ليست في الملف: $files';
+  }
 
   @override
   String get sketch => 'رسم تخطيطي';

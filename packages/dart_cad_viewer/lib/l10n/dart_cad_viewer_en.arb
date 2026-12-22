@@ -2397,5 +2397,42 @@
   "promptRectSide": "Click on the side of the corner where the rectangle goes",
   "@promptRectSide": {
     "description": "Command prompt (RECTANG): the size is known, and a click tells which side of the first corner the rectangle lies on."
+  },
+  "keywordTwoTangents": "2 tangents, radius",
+  "@keywordTwoTangents": {
+    "description": "Command option (CIRCLE): a circle with a given radius that touches two objects. Typed as T."
+  },
+  "keywordThreeTangents": "3 tangents",
+  "@keywordThreeTangents": {
+    "description": "Command option (CIRCLE): the circle that touches three objects. Typed as 3T."
+  },
+  "promptTangentFirst": "Select first object the circle touches",
+  "@promptTangentFirst": {
+    "description": "Command prompt (CIRCLE, Ttr and 3T options)."
+  },
+  "promptTangentSecond": "Select second object the circle touches",
+  "@promptTangentSecond": {
+    "description": "Command prompt (CIRCLE, Ttr and 3T options)."
+  },
+  "promptTangentThird": "Select third object the circle touches",
+  "@promptTangentThird": {
+    "description": "Command prompt (CIRCLE, 3T option)."
+  },
+  "promptTangentRadius": "Specify radius of circle <{radius}>",
+  "@promptTangentRadius": {
+    "description": "Command prompt (CIRCLE, Ttr option). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      }
+    }
+  },
+  "noteTangentUnsupported": "A circle can touch lines, arcs, circles and 2D polylines.",
+  "@noteTangentUnsupported": {
+    "description": "Note when a circle is to touch an object of another kind."
+  },
+  "noteNoTangentCircle": "No such circle touches these objects.",
+  "@noteNoTangentCircle": {
+    "description": "Note when no circle touches all the picked objects."
   }
 }

@@ -1824,4 +1824,35 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get promptRectSide => 'Nhấp vào phía của góc nơi đặt hình chữ nhật';
+
+  @override
+  String get keywordTwoTangents => '2 tiếp tuyến, bán kính';
+
+  @override
+  String get keywordThreeTangents => '3 tiếp tuyến';
+
+  @override
+  String get promptTangentFirst =>
+      'Chọn đối tượng thứ nhất mà đường tròn tiếp xúc';
+
+  @override
+  String get promptTangentSecond =>
+      'Chọn đối tượng thứ hai mà đường tròn tiếp xúc';
+
+  @override
+  String get promptTangentThird =>
+      'Chọn đối tượng thứ ba mà đường tròn tiếp xúc';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Chỉ định bán kính đường tròn <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'Đường tròn có thể tiếp xúc với đường thẳng, cung, đường tròn và đa tuyến 2D.';
+
+  @override
+  String get noteNoTangentCircle =>
+      'Không có đường tròn nào như vậy tiếp xúc với các đối tượng này.';
 }

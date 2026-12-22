@@ -159,6 +159,54 @@ void main() {
     }
   });
 
+  test('a line breaks at a space, not after a slash', () {
+    for (final paragraphs in [
+      null,
+      parseMText('A B/C DD', resolveColor: (c) => 0),
+      parseMText(r'\W0.99;A \W1;B/C DD', resolveColor: (c) => 0),
+    ]) {
+      final run = CadTextRun(
+        'T',
+        0,
+        text: 'A B/C DD',
+        x: 0,
+        y: 0,
+        height: 70,
+        anchorY: CadTextAnchorY.top,
+        wrapWidth: 410,
+        paragraphs: paragraphs,
+      );
+      // Broken after the slash it would fit on two lines.
+      expect(_layout(run).height, 3 * 125);
+    }
+  });
+
+  test('text a hair wider than its box stays on one line', () {
+    for (final paragraphs in [
+      null,
+      parseMText('AA BB', resolveColor: (c) => 0),
+    ]) {
+      CadTextRun run(double width) => CadTextRun(
+        'T',
+        0,
+        text: 'AA BB',
+        x: 0,
+        y: 0,
+        height: 70,
+        anchorY: CadTextAnchorY.top,
+        wrapWidth: width,
+        paragraphs: paragraphs,
+      );
+      expect(_layout(run(499.9)).height, 125);
+      expect(_layout(run(490)).height, 2 * 125);
+    }
+  });
+
+  test('a slash and a diameter sign take the room of one letter', () {
+    expect(_layout(_run('A/B')).width, 300);
+    expect(_layout(_run('%%c5')).width, 200);
+  });
+
   test('list numbers hang left of their wrapped text', () async {
     final at = await _draw(_run(r'\C1;\pxi-4,l4;1^Iab cd', wrapWidth: 500));
     expect(at(50, 35), const Color(0xFFFF0000)); // the number

@@ -264,7 +264,8 @@ class _Layouter {
         w += atoms[j++].width;
       }
       // A word wider than the text box sticks out, as in AutoCAD.
-      if (x + w > limit + 1e-9 && lines.last.hasInk) {
+      // A box made to fit its text can come out a hair narrower than it.
+      if (x + w > limit * 1.002 + 1e-9 && lines.last.hasInk) {
         lines.add(_Line()..start = left);
         x = left;
         lines.last.end = x;

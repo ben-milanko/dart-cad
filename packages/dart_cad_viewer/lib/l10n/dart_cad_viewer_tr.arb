@@ -531,5 +531,13 @@
   "promptRectArea": "Dikdörtgenin alanını girin",
   "promptRectWidth": "Dikdörtgenin genişliğini belirtin",
   "promptRectHeight": "Dikdörtgenin yüksekliğini belirtin",
-  "promptRectSide": "Dikdörtgenin köşenin hangi tarafında olacağını tıklayın"
+  "promptRectSide": "Dikdörtgenin köşenin hangi tarafında olacağını tıklayın",
+  "keywordTwoTangents": "2 teğet, yarıçap",
+  "keywordThreeTangents": "3 teğet",
+  "promptTangentFirst": "Dairenin değdiği ilk nesneyi seçin",
+  "promptTangentSecond": "Dairenin değdiği ikinci nesneyi seçin",
+  "promptTangentThird": "Dairenin değdiği üçüncü nesneyi seçin",
+  "promptTangentRadius": "Dairenin yarıçapını belirtin <{radius}>",
+  "noteTangentUnsupported": "Daire çizgilere, yaylara, dairelere ve 2B çoklu çizgilere değebilir.",
+  "noteNoTangentCircle": "Bu nesnelere değen böyle bir daire yok."
 }

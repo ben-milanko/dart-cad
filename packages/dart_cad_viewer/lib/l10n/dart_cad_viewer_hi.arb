@@ -531,5 +531,13 @@
   "promptRectArea": "आयत का क्षेत्रफल दर्ज करें",
   "promptRectWidth": "आयत की चौड़ाई निर्दिष्ट करें",
   "promptRectHeight": "आयत की ऊँचाई निर्दिष्ट करें",
-  "promptRectSide": "कोने की उस ओर क्लिक करें जहाँ आयत बनाना है"
+  "promptRectSide": "कोने की उस ओर क्लिक करें जहाँ आयत बनाना है",
+  "keywordTwoTangents": "2 स्पर्श, त्रिज्या",
+  "keywordThreeTangents": "3 स्पर्श",
+  "promptTangentFirst": "पहला ऑब्जेक्ट चुनें जिसे वृत्त स्पर्श करे",
+  "promptTangentSecond": "दूसरा ऑब्जेक्ट चुनें जिसे वृत्त स्पर्श करे",
+  "promptTangentThird": "तीसरा ऑब्जेक्ट चुनें जिसे वृत्त स्पर्श करे",
+  "promptTangentRadius": "वृत्त की त्रिज्या निर्दिष्ट करें <{radius}>",
+  "noteTangentUnsupported": "वृत्त रेखाओं, चापों, वृत्तों और 2D पॉलीलाइनों को स्पर्श कर सकता है।",
+  "noteNoTangentCircle": "ऐसा कोई वृत्त इन ऑब्जेक्ट को स्पर्श नहीं करता।"
 }

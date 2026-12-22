@@ -186,6 +186,7 @@ void main() {
       expect(leader.arrowSize, 2);
       expect(note.text, r'WELD\PBOTH SIDES');
       expect(note.height, 2);
+      expect(leader.note, same(note));
       // As big as dimensions are, which follow the style it made.
       expect(c.dimStyle, isNull);
       expect(c.drawing.dimStyle('Standard')!.textHeight, 2);

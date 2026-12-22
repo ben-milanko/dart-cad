@@ -133,11 +133,14 @@ class StartView extends StatelessWidget {
                           for (final p in paths)
                             ListTile(
                               dense: true,
-                              leading: Icon(
-                                p.toLowerCase().endsWith('.dgn')
-                                    ? Icons.map_outlined
-                                    : Icons.description_outlined,
-                              ),
+                              leading: Icon(switch (p
+                                  .toLowerCase()
+                                  .split('.')
+                                  .last) {
+                                'dgn' => Icons.map_outlined,
+                                'pdf' => Icons.picture_as_pdf_outlined,
+                                _ => Icons.description_outlined,
+                              }),
                               title: Text(
                                 baseName(p),
                                 overflow: TextOverflow.ellipsis,

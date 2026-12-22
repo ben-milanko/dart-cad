@@ -101,6 +101,9 @@ void main() {
       'mmmmmmmmmmmm',
       'i',
     ]);
+    // A box made to fit its text can be a hair too narrow.
+    expect(lines(layout(run('aaa bbb', wrap: wrap * 0.9995))), ['aaa bbb']);
+    expect(lines(layout(run('aaa bbb', wrap: wrap * 0.99))), ['aaa', 'bbb']);
     // The run's own width factor makes room for more.
     expect(lines(layout(run('aaa bbb ccc', wrap: wrap, widthFactor: 0.5))), [
       'aaa bbb ccc',

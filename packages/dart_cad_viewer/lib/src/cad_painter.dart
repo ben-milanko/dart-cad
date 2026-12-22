@@ -242,6 +242,14 @@ class CadPictureRecorder {
                 (background == null || colorOverride != null)) {
               continue;
             }
+            final ppu = pixelsPerUnit;
+            if (p.isBand && ppu != null && p.thickness * ppu < 1) {
+              start(p, hairlineWidth);
+              for (final (i, r) in p.rings.indexed) {
+                addCadPath(batch!, r, true, p.arcs?[i], origin);
+              }
+              continue;
+            }
             flush();
             final path = Path()..fillType = PathFillType.evenOdd;
             for (var i = 0; i < p.rings.length; i++) {

@@ -21,5 +21,6 @@ export 'src/overkill.dart';
 export 'src/pick.dart';
 export 'src/purge.dart';
 export 'src/region.dart';
+export 'src/tangent_circle.dart';
 export 'src/viewport.dart';
 export 'src/xrefs.dart';
