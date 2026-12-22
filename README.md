@@ -45,8 +45,8 @@ it.
 | `cad_graphics` | Drawing to display list: block/cell expansion, ByLayer/ByBlock resolution, linetypes, curve tessellation, extents. Primitives remember the entity they came from. |
 | `cad_edit` | Editing: transforms for every entity type, grips, object snaps, picking and window/crossing selection, trim/extend/fillet/explode/array, xref attachment, and an undoable edit session. |
 | `cad_pdf` | Vector PDF export: a page per layout at its paper size and plot scale, with lineweights, colours, JPEG and PNG images, and searchable text. |
-| `cad_solid` | 3D parts: sheet metal (plates, flanges, reliefs, hems, holes) as a closed mesh and as a flat pattern with bend lines and a bend table, plus STL export. Not in the app yet. |
-| `dart_cad_viewer` | Flutter widgets: `CadView` (pan/zoom, selection, grips, object snaps, command previews, measuring, keyboard control) and `CadLayerList` (filter, solo), driven by a `CadViewController` that runs the AutoCAD-style commands. The only package that imports Flutter. |
+| `cad_solid` | 3D parts: sheet metal (plates, flanges, reliefs, hems, holes) as a closed mesh and as a flat pattern with bend lines and a bend table, plus STL export, and a software renderer for the 3D view. |
+| `dart_cad_viewer` | Flutter widgets: `CadView` (pan/zoom, selection, grips, object snaps, command previews, measuring, keyboard control) and `CadLayerList` (filter, solo), driven by a `CadViewController` that runs the AutoCAD-style commands, and `CadPartView` (3D view of a part: orbit, zoom, edge picking). The only package that imports Flutter. |
 
 The DartCAD app in `app/` puts these together for desktop, mobile and the
 web; see [app/README.md](app/README.md) for its controls.
