@@ -110,9 +110,20 @@ class EmbeddedFace extends PdfFace {
 
   @override
   double? advance(int rune) {
+    if (_needsShaping(rune)) return null;
     final glyph = font.glyphForRune(rune);
     return glyph == 0 ? null : font.advanceForGlyph(glyph) / 1000;
   }
+
+  /// Hebrew, Arabic, Indic, Tibetan, Burmese and Khmer letters run right to
+  /// left, join or change places. Set one after the other they would read as
+  /// something else, so they count as missing.
+  static bool _needsShaping(int r) =>
+      r >= 0x590 && r <= 0xDFF ||
+      r >= 0xF00 && r <= 0x109F ||
+      r >= 0x1780 && r <= 0x17FF ||
+      r >= 0xFB1D && r <= 0xFDFF ||
+      r >= 0xFE70 && r <= 0xFEFC;
 }
 
 /// What a drawing font turns into.
@@ -128,14 +139,20 @@ class FontChoice {
 
 /// The fonts of one PDF, shared by its pages.
 class PdfFontSet {
-  PdfFontSet({this.lookup, List<Uint8List> fallback = const []}) {
+  PdfFontSet({
+    this.lookup,
+    List<Uint8List> fallback = const [],
+    this.fontsFor,
+  }) {
     for (final bytes in fallback) {
       if (_embed(bytes) case final f?) _fallback.add(f);
     }
   }
 
   final CadPdfFontLookup? lookup;
+  final Iterable<Uint8List> Function(int rune)? fontsFor;
   final _fallback = <EmbeddedFace>[];
+  final _fallbackFor = <int, EmbeddedFace?>{};
   final _embedded = <EmbeddedFace>[];
   final _standard = <PdfStandardFont, BuiltInFace>{};
   final _choices = <(String, bool, bool), FontChoice>{};
@@ -149,6 +166,20 @@ class PdfFontSet {
   final missing = <int>{};
 
   bool get hasEmbedded => used.any((f) => f is EmbeddedFace);
+
+  /// A font with [rune], for when those of the text don't have it.
+  PdfFace? fallbackFor(int rune) => _fallbackFor.putIfAbsent(rune, () {
+    for (final f in _fallback) {
+      if (f.advance(rune) != null) return f;
+    }
+    for (final bytes in fontsFor?.call(rune) ?? const <Uint8List>[]) {
+      final f = _embed(bytes);
+      if (f == null || f.advance(rune) == null) continue;
+      if (!_fallback.contains(f)) _fallback.add(f);
+      return f;
+    }
+    return null;
+  });
 
   FontChoice choose(String font, {required bool bold, required bool italic}) =>
       _choices[(font, bold, italic)] ??= _choose(font, bold, italic);
@@ -175,7 +206,6 @@ class PdfFontSet {
         standard,
       ),
       _symbolFace,
-      ..._fallback,
     ], own == null && f.condensed ? CadFont.condensedWidth : 1);
   }
 
