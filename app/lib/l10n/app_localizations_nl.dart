@@ -913,4 +913,16 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Hoeken sluiten';
+
+  @override
+  String get propWidth => 'Breedte';
+
+  @override
+  String get propViewLocked => 'Weergave vergrendeld';
+
+  @override
+  String get propViewOn => 'Aan';
+
+  @override
+  String get propFrozenLayers => 'Bevroren lagen';
 }

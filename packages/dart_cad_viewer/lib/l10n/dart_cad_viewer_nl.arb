@@ -340,5 +340,8 @@
   "promptAlignTo2": "Geef tweede doelpunt op",
   "promptAlignFrom3": "Geef derde bronpunt op (Enter om door te gaan)",
   "promptAlignTo3": "Geef derde doelpunt op",
-  "promptAlignScale": "Objecten schalen naar de uitlijnpunten? <Nee>"
+  "promptAlignScale": "Objecten schalen naar de uitlijnpunten? <Nee>",
+  "helpMview": "Het model op een layout tonen, in een viewport",
+  "keywordFit": "Passend",
+  "noteViewportOnLayout": "Viewports horen op een layout. Open eerst een layout."
 }

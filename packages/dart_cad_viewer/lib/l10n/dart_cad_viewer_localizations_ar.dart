@@ -1149,4 +1149,14 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => 'تغيير حجم الكائنات وفق نقاط المحاذاة؟ <لا>';
+
+  @override
+  String get helpMview => 'عرض النموذج في تخطيط داخل إطار عرض';
+
+  @override
+  String get keywordFit => 'ملاءمة';
+
+  @override
+  String get noteViewportOnLayout =>
+      'توضع إطارات العرض على تخطيط. افتح تخطيطًا أولاً.';
 }

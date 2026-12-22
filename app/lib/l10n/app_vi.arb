@@ -247,5 +247,9 @@
   "sheetCornerCovers": "Che mép kia",
   "sheetCornerCovered": "Bị mép kia che",
   "sheetGap": "Khe hở",
-  "sheetCloseCorners": "Khép góc"
+  "sheetCloseCorners": "Khép góc",
+  "propWidth": "Chiều rộng",
+  "propViewLocked": "Khóa khung nhìn",
+  "propViewOn": "Bật",
+  "propFrozenLayers": "Lớp bị đóng băng"
 }

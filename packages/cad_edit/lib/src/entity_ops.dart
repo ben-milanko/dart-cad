@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 
+import 'viewport.dart';
+
 /// Transforms for the edit commands. All are similarity transforms in the
 /// XY plane (translation, rotation, uniform scale, mirror), which is what
 /// keeps circles circular and lets every entity type follow exactly.
@@ -272,18 +274,11 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
       return _dimension(e, m);
     case CadViewport():
       final s = _decompose(m).s;
-      return CadViewport(
-        p,
+      return copyViewport(
+        e,
         center: m.map(e.center),
         width: e.width * s,
         height: e.height * s,
-        viewCenter: e.viewCenter,
-        viewHeight: e.viewHeight,
-        viewTarget: e.viewTarget,
-        viewDirection: e.viewDirection,
-        twist: e.twist,
-        frozenLayers: e.frozenLayers,
-        on: e.on,
       );
     case CadHatch():
       final (mo, n) = _ocsMatrix(m, e.normal);
@@ -659,7 +654,7 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
   ),
   CadInsert() => _insert(e, p, e.attributes),
   CadDimension() => e.copyWith(props: p),
-  CadViewport() => _viewport(e, p, e.frozenLayers),
+  CadViewport() => copyViewport(e, props: p),
   CadHatch() => CadHatch(
     p,
     loops: e.loops,
@@ -715,21 +710,6 @@ CadInsert _insert(CadInsert e, CadEntityProps p, List<CadText> attributes) =>
 CadInsert withAttributes(CadInsert e, List<CadText> attributes) =>
     _insert(e, e.props, attributes);
 
-CadViewport _viewport(CadViewport e, CadEntityProps p, List<String> frozen) =>
-    CadViewport(
-      p,
-      center: e.center,
-      width: e.width,
-      height: e.height,
-      viewCenter: e.viewCenter,
-      viewHeight: e.viewHeight,
-      viewTarget: e.viewTarget,
-      viewDirection: e.viewDirection,
-      twist: e.twist,
-      frozenLayers: frozen,
-      on: e.on,
-    );
-
 /// Layers [e] itself has objects on: its own, and those of a block
 /// reference's attributes or a dimension's picture.
 Iterable<String> layersOf(CadEntity e) => [
@@ -771,9 +751,10 @@ CadEntity withLayerRenamed(CadEntity e, String from, String? to) {
     }
   }
   if (out is CadViewport && out.frozenLayers.any(named)) {
-    out = _viewport(out, out.props, [
-      for (final l in out.frozenLayers) ?(named(l) ? to : l),
-    ]);
+    out = copyViewport(
+      out,
+      frozenLayers: [for (final l in out.frozenLayers) ?(named(l) ? to : l)],
+    );
   }
   return out;
 }

@@ -340,5 +340,8 @@
   "promptAlignTo2": "Specify second destination point",
   "promptAlignFrom3": "Specify third source point (Enter to continue)",
   "promptAlignTo3": "Specify third destination point",
-  "promptAlignScale": "Scale objects to the alignment points? <No>"
+  "promptAlignScale": "Scale objects to the alignment points? <No>",
+  "helpMview": "Show the model on a layout, in a viewport",
+  "keywordFit": "Fit",
+  "noteViewportOnLayout": "Viewports go on a layout. Open a layout first."
 }

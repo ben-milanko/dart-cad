@@ -1166,4 +1166,14 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Масштабировать объекты по точкам выравнивания? <Нет>';
+
+  @override
+  String get helpMview => 'Показать модель на листе в видовом экране';
+
+  @override
+  String get keywordFit => 'Вписать';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Видовые экраны создаются на листе. Сначала откройте лист.';
 }

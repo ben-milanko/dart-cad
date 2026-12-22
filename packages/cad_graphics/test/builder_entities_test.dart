@@ -1101,8 +1101,13 @@ void main() {
         vp(viewCenter: const CadVec3(5, 0)),
       ], model);
       expect(dl.unitsPerMm, 1);
-      expect(dl.primitives, hasLength(2));
+      expect(dl.primitives, hasLength(3));
       final g = dl.primitives[1] as CadClipGroup;
+      // Its border goes round the window, on its own layer.
+      final border = dl.primitives[2] as CadStroke;
+      expect((border.layer, border.closed), ('VP', true));
+      expect(border.points.take(8), [45, 45, 55, 45, 55, 55, 45, 55]);
+      expect(border.source, same(g.source));
       expect(g.layer, 'VP');
       expect(g.bounds.minX, 45);
       expect(g.bounds.maxY, 55);
@@ -1112,7 +1117,7 @@ void main() {
       expect(g.children.first, isA<CadFill>());
     });
 
-    test('off, empty and degenerate viewports are skipped', () {
+    test('off, empty and degenerate viewports show only their border', () {
       final dl = layout([
         vp(),
         vp(on: false),
@@ -1120,7 +1125,8 @@ void main() {
         vp(viewHeight: 0),
         vp(frozen: ['red', '0']),
       ], model);
-      expect(dl.primitives, isEmpty);
+      expect(dl.primitives, hasLength(3), reason: 'none has no width');
+      expect(dl.primitives, everyElement(isA<CadStroke>()));
     });
 
     test('frozen layers are hidden only in their viewport', () {
@@ -1129,7 +1135,7 @@ void main() {
         vp(frozen: ['red']),
         vp(),
       ], model);
-      final groups = dl.primitives.cast<CadClipGroup>();
+      final groups = dl.primitives.whereType<CadClipGroup>();
       expect(groups.first.children.whereType<CadStroke>(), isEmpty);
       expect(groups.last.children.whereType<CadStroke>(), hasLength(1));
     });
@@ -1146,7 +1152,7 @@ void main() {
       expect(twisted.points[2], closeTo(50, 1e-9));
       expect(twisted.points[3], closeTo(49, 1e-9));
       // Looking along +Y at the XZ plane the line still runs along X.
-      final side = (dl.primitives[1] as CadClipGroup).children
+      final side = (dl.primitives[2] as CadClipGroup).children
           .whereType<CadStroke>()
           .single;
       expect((side.points[2] - side.points[0]).abs(), closeTo(1, 1e-9));
@@ -1183,7 +1189,7 @@ void main() {
           ),
         ],
       );
-      final g = dl.primitives.single as CadClipGroup;
+      final g = dl.primitives.first as CadClipGroup;
       expect((g.children.single as CadTextRun).text, 'SHOWN');
     });
   });
@@ -1265,7 +1271,7 @@ void main() {
 
       final d = frozen([insert('ICE', 'L'), line('B', 3)]);
       final dl = CadDisplayListBuilder(d).buildLayout(d.layouts.single);
-      final vp = dl.primitives.single as CadClipGroup;
+      final vp = dl.primitives.first as CadClipGroup;
       expect(vp.children, hasLength(3));
       expect(vp.children.where((p) => p.isShown(visible)).single.layer, 'B');
     });

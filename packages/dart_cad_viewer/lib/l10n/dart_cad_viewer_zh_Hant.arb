@@ -340,5 +340,8 @@
   "promptAlignTo2": "指定第二個目標點",
   "promptAlignFrom3": "指定第三個來源點（按 Enter 繼續）",
   "promptAlignTo3": "指定第三個目標點",
-  "promptAlignScale": "是否依對齊點縮放物件？<否>"
+  "promptAlignScale": "是否依對齊點縮放物件？<否>",
+  "helpMview": "在配置的視埠中顯示模型",
+  "keywordFit": "佈滿",
+  "noteViewportOnLayout": "視埠只能放在配置上。請先開啟一個配置。"
 }

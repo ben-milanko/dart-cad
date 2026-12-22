@@ -340,5 +340,8 @@
   "promptAlignTo2": "指定第二个目标点",
   "promptAlignFrom3": "指定第三个源点（按 Enter 继续）",
   "promptAlignTo3": "指定第三个目标点",
-  "promptAlignScale": "是否基于对齐点缩放对象？<否>"
+  "promptAlignScale": "是否基于对齐点缩放对象？<否>",
+  "helpMview": "在布局的视口中显示模型",
+  "keywordFit": "布满",
+  "noteViewportOnLayout": "视口只能放在布局上。请先打开一个布局。"
 }

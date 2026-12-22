@@ -340,5 +340,8 @@
   "promptAlignTo2": "Precise segundo punto de destino",
   "promptAlignFrom3": "Precise tercer punto de origen (Enter para continuar)",
   "promptAlignTo3": "Precise tercer punto de destino",
-  "promptAlignScale": "¿Escalar objetos según los puntos de alineación? <No>"
+  "promptAlignScale": "¿Escalar objetos según los puntos de alineación? <No>",
+  "helpMview": "Mostrar el modelo en una presentación, en una ventana gráfica",
+  "keywordFit": "Ajustar",
+  "noteViewportOnLayout": "Las ventanas gráficas van en una presentación. Abra primero una presentación."
 }

@@ -247,5 +247,9 @@
   "sheetCornerCovers": "상대를 덮음",
   "sheetCornerCovered": "상대에 덮임",
   "sheetGap": "간격",
-  "sheetCloseCorners": "코너 닫기"
+  "sheetCloseCorners": "코너 닫기",
+  "propWidth": "폭",
+  "propViewLocked": "뷰 잠금",
+  "propViewOn": "켜기",
+  "propFrozenLayers": "동결된 도면층"
 }

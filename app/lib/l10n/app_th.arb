@@ -247,5 +247,9 @@
   "sheetCornerCovers": "ทับอีกปีก",
   "sheetCornerCovered": "ถูกอีกปีกทับ",
   "sheetGap": "ช่องว่าง",
-  "sheetCloseCorners": "ปิดมุม"
+  "sheetCloseCorners": "ปิดมุม",
+  "propWidth": "ความกว้าง",
+  "propViewLocked": "ล็อกมุมมอง",
+  "propViewOn": "เปิด",
+  "propFrozenLayers": "เลเยอร์ที่ตรึง"
 }
