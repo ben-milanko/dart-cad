@@ -42,6 +42,10 @@ sealed class CadPrimitive {
   /// Where this is in space; null unless the list was built for a 3D view.
   CadSpatial? spatial;
 
+  /// The block reference this is part of, the innermost one, in a list built
+  /// for a 3D view.
+  CadPlace? place;
+
   /// Whether this shows when [include] says which layers do.
   bool isShown(bool Function(String layer) include) =>
       include(layer) && (frozenBy.isEmpty || frozenBy.every(include));
@@ -52,6 +56,37 @@ sealed class CadPrimitive {
   /// Everywhere this draws: like [bounds], but for the length of an endless
   /// line.
   CadBounds get reach => bounds;
+}
+
+/// One copy of a block where a reference puts it, itself perhaps inside
+/// another. Every one drawn has its own, also of the same [insert] when that
+/// is an array or in a block used twice.
+class CadPlace {
+  CadPlace(
+    this.insert,
+    this.matrix, {
+    this.parent,
+    this.row = 0,
+    this.column = 0,
+  });
+
+  final CadInsert insert;
+
+  /// Which copy this is when [insert] makes rows and columns of them.
+  final int row, column;
+
+  /// What [insert] is inside of; null in model space.
+  final CadPlace? parent;
+
+  /// From the coordinates of the block to those of the drawing.
+  final CadMatrix matrix;
+
+  /// The references down to this one, from the one in model space.
+  List<CadInsert> get path => [...?parent?.path, insert];
+
+  /// Whether this is [other] or inside of it.
+  bool isIn(CadPlace other) =>
+      identical(this, other) || (parent?.isIn(other) ?? false);
 }
 
 /// Where a primitive is in space, which its own coordinates leave out.
@@ -206,13 +241,42 @@ class CadClipGroup extends CadPrimitive {
 
 /// A filled area; rings use the even-odd rule.
 class CadFill extends CadPrimitive {
-  CadFill(super.layer, super.color, this.rings, {this.arcs});
+  CadFill(
+    super.layer,
+    super.color,
+    this.rings, {
+    this.arcs,
+    this.isBand = false,
+  });
 
   /// Each ring is interleaved x, y, implicitly closed.
   final List<Float64List> rings;
 
   /// The true curves in each of [rings] (see [CadStroke.arcs]).
   final List<List<CadArcSpan>?>? arcs;
+
+  /// Whether this is part of a line with a width of its own. Such a line is
+  /// never drawn thinner than one without.
+  final bool isBand;
+
+  /// The average distance across a band.
+  late final double thickness = () {
+    var area = 0.0, length = 0.0;
+    for (final (k, r) in rings.indexed) {
+      var twice = 0.0;
+      for (var i = 0; i + 1 < r.length; i += 2) {
+        final j = (i + 2) % r.length;
+        // From the first corner, to keep the precision of big coordinates.
+        final x0 = r[i] - r[0], y0 = r[i + 1] - r[1];
+        final x1 = r[j] - r[0], y1 = r[j + 1] - r[1];
+        twice += x0 * y1 - x1 * y0;
+        length += math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+      }
+      // The rings after the first are holes.
+      area += k == 0 ? twice.abs() : -twice.abs();
+    }
+    return length > 0 ? area.abs() / length : 0.0;
+  }();
 
   @override
   late final CadBounds bounds = () {
@@ -389,6 +453,7 @@ class CadTextRun extends CadPrimitive {
         )
         ..opacity = opacity
         ..frozenBy = frozenBy
+        ..place = place
         ..spatial = spatial;
 
   /// Length of [s] in characters of 0.7 text heights.

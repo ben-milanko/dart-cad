@@ -170,7 +170,7 @@ extension ProfiledPart on SheetMetalPart {
         down: next.turns[bend] < 0,
         flanges: beyond < 0 || beyond >= n
             ? _joined(f.flanges, const [])
-            : _joined(f.flanges, [fold(beyond, step, 2)]),
+            : _joined(f.flanges, [fold(beyond, step, _farEdge(f.outline))]),
       );
     }
 
@@ -311,6 +311,20 @@ extension ProfiledPart on SheetMetalPart {
 Map<int, SheetFlange> _driven(List<SheetFlange> list) => {
   for (final f in list) ...{?f.line: f, ..._driven(f.flanges)},
 };
+
+/// The edge furthest from the bend of a flange with this [outline], or with
+/// none of its own.
+int _farEdge(Loop? outline) {
+  if (outline == null) return 2;
+  final top = outline.fold(0.0, (y, v) => math.max(y, v.y));
+  for (var i = 0; i < outline.length; i++) {
+    final a = outline[i], b = outline[(i + 1) % outline.length];
+    if (a.bulge == 0 && top - a.y < 1e-6 && top - b.y < 1e-6) return i;
+  }
+  throw SheetMetalException(
+    'A flange has no straight edge left for the profile to go on from',
+  );
+}
 
 /// [old] with the flanges that come from the profile replaced by [next],
 /// each in the place it had.

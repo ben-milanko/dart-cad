@@ -255,6 +255,35 @@ void main() {
     );
   });
 
+  test('goes on from a flange with an outline of its own', () {
+    final (s, lines) = run([(0, 0), (100, 0), (100, 60), (120, 60)]);
+    SheetMetalPart shaped(Loop outline) =>
+        fold(s.remove({lines[2]}))
+            .updateFlange([0], (f) => f.copyWith(outline: outline))
+            .followProfile()
+            .withProfile(sketch: s);
+    final p = shaped(const [
+      CadPolylineVertex(0, 0),
+      CadPolylineVertex(200, 0),
+      CadPolylineVertex(200, 20),
+      CadPolylineVertex(150, 40),
+      CadPolylineVertex(150, 55),
+      CadPolylineVertex(0, 55),
+    ]);
+    final next = p.flangeAt([0]).flanges.single;
+    expect((next.line, next.edge), (lines[2], 4));
+    expect(p.flangeAt([0]).outline![4].y, closeTo(60 - 5 - 3, 1e-9));
+    near(size(p).sublist(1), [120, 200]);
+    expect(
+      () => shaped(const [
+        CadPolylineVertex(0, 0),
+        CadPolylineVertex(200, 0),
+        CadPolylineVertex(100, 55),
+      ]),
+      says('A flange has no straight edge'),
+    );
+  });
+
   test('says what is wrong with a profile', () {
     void bad(List<(double, double)> at, String why) =>
         expect(() => fold(run(at).$1), says(why));

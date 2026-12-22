@@ -531,5 +531,13 @@
   "promptRectArea": "Digitare l'area del rettangolo",
   "promptRectWidth": "Specificare la larghezza del rettangolo",
   "promptRectHeight": "Specificare l'altezza del rettangolo",
-  "promptRectSide": "Fare clic sul lato dell'angolo in cui va il rettangolo"
+  "promptRectSide": "Fare clic sul lato dell'angolo in cui va il rettangolo",
+  "keywordTwoTangents": "2 tangenti, raggio",
+  "keywordThreeTangents": "3 tangenti",
+  "promptTangentFirst": "Selezionare il primo oggetto toccato dal cerchio",
+  "promptTangentSecond": "Selezionare il secondo oggetto toccato dal cerchio",
+  "promptTangentThird": "Selezionare il terzo oggetto toccato dal cerchio",
+  "promptTangentRadius": "Specificare raggio del cerchio <{radius}>",
+  "noteTangentUnsupported": "Un cerchio può toccare linee, archi, cerchi e polilinee 2D.",
+  "noteNoTangentCircle": "Nessun cerchio di questo tipo tocca questi oggetti."
 }

@@ -31,7 +31,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 ve V8';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 ve V8, PDF';
 
   @override
   String get recentFiles => 'Son kullanılanlar';
@@ -157,7 +157,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'DWG, DXF veya DGN dosyası değil';
+  String get notADrawing => 'DWG, DXF, DGN veya PDF dosyası değil';
 
   @override
   String couldNotRead(String name, String error) {
@@ -170,7 +170,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'Açmak için bir DWG, DXF veya DGN dosyası bırakın';
+  String get dropToOpen =>
+      'Açmak için bir DWG, DXF, DGN veya PDF dosyası bırakın';
 
   @override
   String get info => 'Bilgi';
@@ -1256,6 +1257,104 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get styleShadedWithEdges => 'Kenarlı gölgeli';
+
+  @override
+  String get importPdf => 'PDF içe aktar…';
+
+  @override
+  String get importPdfAsDrawing => 'Çizim olarak içe aktar…';
+
+  @override
+  String get importPdfTitle => 'PDF içe aktar';
+
+  @override
+  String get importButton => 'İçe aktar';
+
+  @override
+  String get importPdfPages => 'Sayfalar';
+
+  @override
+  String importPdfThisPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'Bu sayfa ($pageString)';
+  }
+
+  @override
+  String importPdfAllPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString sayfanın tümü';
+  }
+
+  @override
+  String get importPdfScale => 'Ölçek';
+
+  @override
+  String get importPdfScaleHelp =>
+      'Paftada yazan ölçek; böylece uzunluklar gerçek boyutunda olur.';
+
+  @override
+  String get importPdfScaleFound => 'PDF içinde bulundu.';
+
+  @override
+  String get importPdfInto => 'Şuraya aktar';
+
+  @override
+  String get importPdfInclude => 'Dahil et';
+
+  @override
+  String get importPdfText => 'Metin';
+
+  @override
+  String get importPdfFills => 'Dolu alanlar';
+
+  @override
+  String get importPdfPictures => 'Resimler';
+
+  @override
+  String importPdfDone(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name dosyasından $countString nesne içe aktarıldı',
+      one: '$name dosyasından $countString nesne içe aktarıldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdfOnlyPictures =>
+      'Bu bir tarama veya resim, bu yüzden çizgileri tek tek düzenlenemez.';
+
+  @override
+  String importPdfLeftOut(String items) {
+    return 'Atlananlar: $items';
+  }
+
+  @override
+  String importPdfNothing(String name) {
+    return '$name içinde içe aktarılacak bir şey bulunamadı';
+  }
+
+  @override
+  String pdfNeedsPassword(String name) {
+    return '$name parola korumalı olduğu için açılamıyor';
+  }
+
+  @override
+  String picturesNotSaved(String files) {
+    return 'PDF\'deki şu resimler dosyada yok: $files';
+  }
 
   @override
   String get sketch => 'Eskiz';

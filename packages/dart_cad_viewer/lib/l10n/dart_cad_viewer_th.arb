@@ -531,5 +531,13 @@
   "promptRectArea": "ป้อนพื้นที่ของสี่เหลี่ยมผืนผ้า",
   "promptRectWidth": "ระบุความกว้างของสี่เหลี่ยมผืนผ้า",
   "promptRectHeight": "ระบุความสูงของสี่เหลี่ยมผืนผ้า",
-  "promptRectSide": "คลิกด้านของมุมที่จะวางสี่เหลี่ยมผืนผ้า"
+  "promptRectSide": "คลิกด้านของมุมที่จะวางสี่เหลี่ยมผืนผ้า",
+  "keywordTwoTangents": "สัมผัส 2 จุด รัศมี",
+  "keywordThreeTangents": "สัมผัส 3 จุด",
+  "promptTangentFirst": "เลือกวัตถุแรกที่วงกลมสัมผัส",
+  "promptTangentSecond": "เลือกวัตถุที่สองที่วงกลมสัมผัส",
+  "promptTangentThird": "เลือกวัตถุที่สามที่วงกลมสัมผัส",
+  "promptTangentRadius": "ระบุรัศมีวงกลม <{radius}>",
+  "noteTangentUnsupported": "วงกลมสัมผัสได้กับเส้นตรง ส่วนโค้ง วงกลม และโพลีไลน์ 2D",
+  "noteNoTangentCircle": "ไม่มีวงกลมแบบนั้นที่สัมผัสวัตถุเหล่านี้"
 }

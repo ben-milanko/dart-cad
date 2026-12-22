@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// Start screen hint on phones: the formats the app reads. Keep the format names.
   ///
   /// In en, this message translates to:
-  /// **'DWG R13–2018, DXF, DGN V7 and V8'**
+  /// **'DWG R13–2018, DXF, DGN V7 and V8, PDF'**
   String get supportedFormats;
 
   /// Heading of the recent files list.
@@ -347,7 +347,7 @@ abstract class AppLocalizations {
   /// Reason a file cannot be opened.
   ///
   /// In en, this message translates to:
-  /// **'Not a DWG, DXF or DGN file'**
+  /// **'Not a DWG, DXF, DGN or PDF file'**
   String get notADrawing;
 
   /// Error banner; error is a system message.
@@ -365,7 +365,7 @@ abstract class AppLocalizations {
   /// Shown while a file is dragged over the window.
   ///
   /// In en, this message translates to:
-  /// **'Drop a DWG, DXF or DGN file to open it'**
+  /// **'Drop a DWG, DXF, DGN or PDF file to open it'**
   String get dropToOpen;
 
   /// Button on the error banner: opens drawing info.
@@ -2275,6 +2275,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shaded with edges'**
   String get styleShadedWithEdges;
+
+  /// File menu item, and tooltip of a button on the page that shows a PDF: turns a PDF's pages into objects of a drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Import PDF…'**
+  String get importPdf;
+
+  /// Button on the page that shows a PDF: turns its pages into objects of a drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Import as drawing…'**
+  String get importPdfAsDrawing;
+
+  /// Title of the dialog that asks what to import from a PDF, and name of that change for Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Import PDF'**
+  String get importPdfTitle;
+
+  /// Button that imports from the PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importButton;
+
+  /// Label of the choice of pages to import from a PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get importPdfPages;
+
+  /// Choice of pages: only the one being looked at. page is its number.
+  ///
+  /// In en, this message translates to:
+  /// **'This page ({page})'**
+  String importPdfThisPage(int page);
+
+  /// Choice of pages to import. count is at least 2.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} pages'**
+  String importPdfAllPages(int count);
+
+  /// Label of the field for a PDF page's scale, a number after 1:.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale'**
+  String get importPdfScale;
+
+  /// Help under the scale field.
+  ///
+  /// In en, this message translates to:
+  /// **'The scale printed on the sheet, so that lengths come out at their real size.'**
+  String get importPdfScaleHelp;
+
+  /// Help under the scale field while it has the scale the PDF itself gives.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in the PDF.'**
+  String get importPdfScaleFound;
+
+  /// Label of the choice between a new drawing and the open one.
+  ///
+  /// In en, this message translates to:
+  /// **'Import into'**
+  String get importPdfInto;
+
+  /// Heading over what to import from a PDF: text, filled areas, pictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get importPdfInclude;
+
+  /// What to import from a PDF: its text.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get importPdfText;
+
+  /// What to import from a PDF: its filled areas.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled areas'**
+  String get importPdfFills;
+
+  /// What to import from a PDF: its pictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get importPdfPictures;
+
+  /// Message after importing from a PDF. name is its file name.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 object imported from {name}} other{{count} objects imported from {name}}}'**
+  String importPdfDone(int count, String name);
+
+  /// Added to the message after importing when the PDF had nothing but pictures.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a scan or a picture, so its lines can\'t be edited one by one.'**
+  String get importPdfOnlyPictures;
+
+  /// Added to the message after importing. items is a list of kinds of content with how many of each, in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out: {items}'**
+  String importPdfLeftOut(String items);
+
+  /// Message when a PDF's pages were empty. name is its file name.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to import was found in {name}'**
+  String importPdfNothing(String name);
+
+  /// Error message. name is a PDF's file name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is protected with a password, so it can\'t be opened'**
+  String pdfNeedsPassword(String name);
+
+  /// Added to the message after saving a drawing, when pictures imported from a PDF couldn't be written beside it. files is a list of file names.
+  ///
+  /// In en, this message translates to:
+  /// **'These pictures from the PDF aren\'t in the file: {files}'**
+  String picturesNotSaved(String files);
 
   /// Title of the page where a part's flat outline is drawn
   ///

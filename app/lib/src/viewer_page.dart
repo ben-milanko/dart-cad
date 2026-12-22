@@ -14,6 +14,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pdf_cos/pdf_cos.dart' show CosPasswordException;
 import 'package:pdf_document/pdf_document.dart' show PdfDocument;
 import 'package:share_plus/share_plus.dart';
 
@@ -25,6 +26,7 @@ import 'dim_style_dialog.dart';
 import 'info_dialog.dart';
 import 'layout_menu.dart';
 import 'pdf_export.dart';
+import 'pdf_page.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
 import 'scene_pane.dart';
@@ -85,6 +87,10 @@ class _ViewerPageState extends State<ViewerPage> {
   /// been told about writing over it.
   String? _dgnPath;
   String? _dgnWarned;
+
+  /// Files of pictures imported from PDFs, by lower-case name, which have to
+  /// be saved with the drawing.
+  final _newImages = <String>{};
   String? _error;
   String? _loading;
 
@@ -269,6 +275,7 @@ class _ViewerPageState extends State<ViewerPage> {
       _lossyPath = lossy ? path : null;
       _dgnPath = canEncodeDgn(d) ? path : null;
       _dgnWarned = null;
+      _newImages.clear();
       _part = null;
       _solids = null;
     });
@@ -308,6 +315,7 @@ class _ViewerPageState extends State<ViewerPage> {
             (SolidKind.intersection, ['INTERSECT', 'IN']),
           ])
             for (final n in names) n: () => _openSolids(kind),
+          for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
           for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
           // AutoCAD's names, old and new.
           for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
@@ -587,7 +595,14 @@ class _ViewerPageState extends State<ViewerPage> {
         final save = dgn ? _encodeDgn(c) : null;
         final bytes = save?.bytes ?? encodeDxf(c.drawing);
         if (await _handOver(bytes, name, 'image/vnd.$extension')) {
-          _saved(c, revision, name, null, dgn: save);
+          _saved(
+            c,
+            revision,
+            name,
+            null,
+            dgn: save,
+            lostImages: dgn ? const [] : await _saveNewImages(c, null),
+          );
         }
         return;
       }
@@ -769,7 +784,14 @@ class _ViewerPageState extends State<ViewerPage> {
           _lossyPath = null;
         }
       }
-      _saved(c, revision, name, path, dgn: save);
+      _saved(
+        c,
+        revision,
+        name,
+        path,
+        dgn: save,
+        lostImages: dgn ? const [] : await _saveNewImages(c, path),
+      );
       widget.recents.add(path);
     } catch (e) {
       if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
@@ -785,6 +807,7 @@ class _ViewerPageState extends State<ViewerPage> {
     String name,
     String? path, {
     DgnSave? dgn,
+    List<String> lostImages = const [],
   }) {
     if (dgn == null || dgn.unsaved.isEmpty) c.session.markSaved(revision);
     if (!mounted) return;
@@ -794,7 +817,12 @@ class _ViewerPageState extends State<ViewerPage> {
         _path = path ?? _path;
       });
     }
-    _tell([_l.saved(name), if (dgn != null) ..._dgnLosses(dgn)]);
+    _tell([
+      _l.saved(name),
+      if (dgn != null) ..._dgnLosses(dgn),
+      if (lostImages.isNotEmpty)
+        _l.picturesNotSaved(lostImages.take(5).join(', ')),
+    ]);
   }
 
   void _undo() {
@@ -965,7 +993,7 @@ class _ViewerPageState extends State<ViewerPage> {
   Future<void> _pick() async {
     if (!await _confirmDiscard()) return;
     if (!mounted) return;
-    const extensions = ['dwg', 'dxf', 'dgn'];
+    const extensions = ['dwg', 'dxf', 'dgn', 'pdf'];
     final group = XTypeGroup(
       label: _l.drawingsFileType,
       extensions: [
@@ -1016,6 +1044,10 @@ class _ViewerPageState extends State<ViewerPage> {
       _error = null;
     });
     try {
+      if (isPdf(bytes)) {
+        await _showPdf(name, bytes, path: path);
+        return;
+      }
       final drawing = await openCadDrawing(
         bytes,
         loadReference: await _fonts.loader(
@@ -1050,6 +1082,186 @@ class _ViewerPageState extends State<ViewerPage> {
     } finally {
       if (mounted) setState(() => _loading = null);
     }
+  }
+
+  /// Shows a PDF over the drawing, which stays open, and imports from it if
+  /// asked to: into that drawing first when [intoOpen].
+  Future<void> _showPdf(
+    String name,
+    Uint8List bytes, {
+    String? path,
+    bool intoOpen = false,
+  }) async {
+    final PdfDocument document;
+    try {
+      document = PdfDocument.open(bytes);
+      if (document.pageCount == 0) throw const FormatException('no pages');
+    } on CosPasswordException {
+      setState(() {
+        _loading = null;
+        _error = _l.pdfNeedsPassword(name);
+      });
+      return;
+    }
+    if (path != null) widget.recents.add(path);
+    final c = _controller;
+    // The spinner would go on behind the page.
+    setState(() => _loading = null);
+    final choices = await Navigator.of(context).push(
+      MaterialPageRoute<PdfImportChoices>(
+        builder: (context) => PdfPageView(
+          document: document,
+          bytes: bytes,
+          name: name,
+          id: path,
+          openDrawing: c != null && c.editable ? _name ?? _l.drawing : null,
+          intoOpen: intoOpen,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (choices != null) {
+      await _importPdf(name, bytes, choices);
+    } else {
+      _focusCanvas();
+    }
+  }
+
+  /// Adds what [choices] ask for of a PDF to the open drawing, right of all
+  /// it has, or to a new one.
+  Future<void> _importPdf(
+    String name,
+    Uint8List bytes,
+    PdfImportChoices choices,
+  ) async {
+    final open = choices.intoOpen ? _controller : null;
+    if (open == null && !await _confirmDiscard()) return;
+    if (!mounted) return;
+    final units = open?.drawing.units ?? CadUnits.millimeters;
+    final stem = baseNameWithoutExtension(name);
+    final plain = stem.replaceAll(
+      RegExp(r'[^\p{L}\p{N}_-]+', unicode: true),
+      '_',
+    );
+    var prefix = plain;
+    bool taken(String p) =>
+        open?.drawing.images.keys.any(
+          (k) => k.startsWith('${p.toLowerCase()}-'),
+        ) ??
+        false;
+    for (var i = 2; taken(prefix); i++) {
+      prefix = '$plain($i)';
+    }
+    setState(() {
+      _loading = name;
+      _error = null;
+    });
+    final CadDrawing read;
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      read = await readPdf(bytes, choices, units: units, prefix: prefix);
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotRead(name, '$e'));
+      return;
+    } finally {
+      if (mounted) setState(() => _loading = null);
+    }
+    if (!mounted || (open != null && _controller != open)) return;
+    final failed = read.diagnostics
+        .where((d) => d.level == CadDiagnosticLevel.error)
+        .length;
+    if (failed > 0) setState(() => _error = _l.partsUnreadable(failed));
+    final entities = read.modelSpace;
+    if (entities.isEmpty) {
+      _tell([_l.importPdfNothing(name)]);
+      return;
+    }
+    if (open == null) {
+      final d = CadDrawing(units: units, layers: {'0': const CadLayer('0')});
+      _setController(_controllerFor(d)..showLineweights = true, stem);
+    }
+    final c = _controller!;
+    final used = c.displayList.bounds;
+    c.addImages(read.images);
+    _newImages.addAll(read.images.keys);
+    c.paste(
+      CadClipboard(read, entities),
+      open == null || used.isEmpty
+          ? CadTransforms.move(0, 0)
+          : CadTransforms.move(used.maxX + used.width * 0.1, used.minY),
+      label: _l.importPdfTitle,
+    );
+    // Added ones stay selected, to move them where they belong.
+    if (open == null) c.clearSelection();
+    c.zoomExtents();
+    _focusCanvas();
+    _tell([
+      _l.importPdfDone(entities.length, name),
+      if (entities.every((e) => e is CadImage)) _l.importPdfOnlyPictures,
+      if (read.omitted.isNotEmpty) _l.importPdfLeftOut(_list(read.omitted)),
+    ]);
+  }
+
+  /// Picks a PDF to import from into the open drawing.
+  Future<void> _pickPdf() async {
+    final XFile? file;
+    final name = _l.pdfFileType;
+    try {
+      file = await openFile(
+        acceptedTypeGroups: [
+          XTypeGroup(
+            label: name,
+            extensions: const ['pdf', 'PDF'],
+            uniformTypeIdentifiers: const ['com.adobe.pdf'],
+          ),
+        ],
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotOpenPicker('$e'));
+      return;
+    }
+    if (file == null) return;
+    try {
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      setState(() => _error = null);
+      await _showPdf(
+        file.name,
+        bytes,
+        path: kIsWeb ? null : file.path,
+        intoOpen: true,
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotRead(file!.name, '$e'));
+    }
+  }
+
+  /// Writes the pictures imported from PDFs beside a DXF at [path], which
+  /// only names them. Returns the names of those that couldn't be.
+  Future<List<String>> _saveNewImages(CadViewController c, String? path) async {
+    if (_newImages.isEmpty) return const [];
+    final failed = <String>[];
+    final d = c.drawing;
+    for (final image in [
+      ...d.modelSpace,
+      for (final b in d.blocks.values) ...b.entities,
+    ].whereType<CadImage>()) {
+      final file = image.path, key = file.toLowerCase();
+      final bytes = d.images[key];
+      if (bytes == null || !_newImages.contains(key)) continue;
+      if (failed.contains(file)) continue;
+      if (path == null) {
+        failed.add(file);
+        continue;
+      }
+      try {
+        final beside = File('${File(path).parent.path}/$file');
+        if (!beside.existsSync()) await beside.writeAsBytes(bytes);
+      } on FileSystemException {
+        failed.add(file); // The macOS sandbox allows only the file chosen.
+      }
+    }
+    return failed;
   }
 
   /// Lets the user pick SHX fonts, for this drawing and later ones.
@@ -1364,14 +1576,16 @@ class _ViewerPageState extends State<ViewerPage> {
         onDragDone: (details) async {
           setState(() => _dragging = false);
           if (details.files.isEmpty) return;
-          if (!await _confirmDiscard() || !mounted) return;
           final f = details.files.first;
+          final path = kIsWeb ? null : f.path;
+          if (f.name.toLowerCase().endsWith('.pdf')) {
+            // Leaves the drawing open.
+            await _load(f.name, await f.readAsBytes(), path: path);
+            return;
+          }
+          if (!await _confirmDiscard() || !mounted) return;
           await _finishSave(f.path);
-          await _load(
-            f.name,
-            await f.readAsBytes(),
-            path: kIsWeb ? null : f.path,
-          );
+          await _load(f.name, await f.readAsBytes(), path: path);
         },
         child: body,
       );
@@ -1439,6 +1653,7 @@ class _ViewerPageState extends State<ViewerPage> {
             _FileMenu(
               onNew: _newDrawing,
               onOpen: _pick,
+              onImportPdf: _pickPdf,
               onSave: c == null ? null : _save,
               onSaveDgn: _savesDgn ? _saveAs : null,
               onSaveDxf: c == null ? null : () => _saveCopy('dxf'),
@@ -1640,6 +1855,7 @@ class _FileMenu extends StatelessWidget {
   const _FileMenu({
     required this.onNew,
     required this.onOpen,
+    required this.onImportPdf,
     required this.onAddFonts,
     this.onSave,
     this.onSaveDgn,
@@ -1649,7 +1865,7 @@ class _FileMenu extends StatelessWidget {
     this.onFind,
     this.language,
   });
-  final VoidCallback onNew, onOpen, onAddFonts;
+  final VoidCallback onNew, onOpen, onImportPdf, onAddFonts;
   final VoidCallback? onSave, onExportPdf, onPrint, onFind;
 
   /// Null for a drawing that didn't come from a DGN.
@@ -1690,6 +1906,11 @@ class _FileMenu extends StatelessWidget {
           ),
           onPressed: onOpen,
           child: Text(l.openFile),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+          onPressed: onImportPdf,
+          child: Text(l.importPdf),
         ),
         const Divider(height: 1),
         MenuItemButton(

@@ -266,7 +266,12 @@ class _Parts {
         return CadLinetypeRef.named(l.name);
       }
     }
-    final name = 'PDF_${drawing.linetypes.length + 1}';
+    // Named after its lengths, so that it can't be taken for another one in
+    // a drawing this goes into.
+    final name = [
+      'PDF',
+      for (final v in d) '${double.parse(v.toStringAsPrecision(4))}',
+    ].join('_');
     drawing.linetypes[name] = CadLinetype(name, pattern: pattern);
     return CadLinetypeRef.named(name);
   }

@@ -557,16 +557,28 @@ class _Builder {
     // The longest word is only known while none is broken up.
     painter.layout();
     if (width.isInfinite) return;
+    // A box made to fit its text can come out a hair narrower than it.
     painter.layout(
-      maxWidth: math.max(width, painter.minIntrinsicWidth.ceilToDouble()),
+      maxWidth: math.max(
+        width * 1.002,
+        painter.minIntrinsicWidth.ceilToDouble(),
+      ),
     );
   }
+
+  /// [text] as an outline font should draw it. Few have the diameter sign,
+  /// so like in other programs the letter Ø stands in for it. And a line
+  /// breaks at a space, not after a slash: a word joiner stops that.
+  static String _shown(String text) =>
+      text.replaceAll('\u2300', 'Ø').replaceAll(_slash, '/\u2060');
+
+  static final _slash = RegExp(r'/(?=\S)');
 
   CadTextLayout _plain() {
     common = _widthOf(CadTextFormat.plain);
     final wrap = maxWidth / common;
     final painter = _painter(
-      TextSpan(text: run.text, style: _style(CadTextFormat.plain)),
+      TextSpan(text: _shown(run.text), style: _style(CadTextFormat.plain)),
       align: _runAlign,
     );
     _wrap(painter, wrap);
@@ -744,7 +756,11 @@ class _Builder {
         case CadTextStack(:final upper, :final lower):
           final face = _strokeFace(format);
           _Box half(String s) => face == null
-              ? _Word(_painter(TextSpan(text: s, style: style))..layout(), 1, 0)
+              ? _Word(
+                  _painter(TextSpan(text: _shown(s), style: style))..layout(),
+                  1,
+                  0,
+                )
               : _stroked(face, s, format.copyWith(oblique: 0), style, 1);
           add(
             _Stack(
@@ -771,7 +787,9 @@ class _Builder {
               continue;
             }
             if (!boxed) {
-              if (bit.isNotEmpty) spans.add(TextSpan(text: bit, style: style));
+              if (bit.isNotEmpty) {
+                spans.add(TextSpan(text: _shown(bit), style: style));
+              }
               continue;
             }
             for (final m in _words.allMatches(bit)) {
@@ -788,7 +806,8 @@ class _Builder {
               }
               add(
                 _Word(
-                  _painter(TextSpan(text: word, style: style))..layout(),
+                  _painter(TextSpan(text: _shown(word), style: style))
+                    ..layout(),
                   scale,
                   format.oblique,
                 ),

@@ -307,7 +307,8 @@ class DwgDrawingBuilder {
     final linking =
         decoder.hatchSources.isNotEmpty ||
         decoder.viewportShapes.isNotEmpty ||
-        attached.isNotEmpty;
+        attached.isNotEmpty ||
+        leaderNotes.isNotEmpty;
     for (final b in _blocks.values) {
       var recs = contents[b.handle] ?? const <DwgEntityRecord>[];
       if (b.owned.isNotEmpty && !_inOwnedOrder(recs, b.owned)) {
@@ -349,6 +350,7 @@ class DwgDrawingBuilder {
         _linkHatches(entities, decoder.hatchSources, byHandle);
         _cutViewports(entities, decoder.viewportShapes, byHandle);
         _linkDimensions(entities, attached, byHandle);
+        _linkLeaders(entities, byHandle);
       }
       if (b.handle == modelHandle) {
         drawing.modelSpace.addAll(entities);
@@ -505,13 +507,23 @@ class DwgDrawingBuilder {
       final shape = byHandle[shapes[v]];
       if (v is! CadViewport ||
           shape == null ||
-          !CadViewport.canBeBoundary(shape) ||
+          !v.canBeCutTo(shape) ||
           !used.add(shape)) {
         continue;
       }
       entities[i] = v.withBoundary(shape);
     }
     entities.removeWhere(used.contains);
+  }
+
+  /// Gives the leaders in [entities] the notes that the file says they lead
+  /// to.
+  void _linkLeaders(List<CadEntity> entities, Map<int, CadEntity> byHandle) {
+    for (final (i, l) in entities.indexed) {
+      if (l is! CadLeader) continue;
+      final note = byHandle[leaderNotes[l]];
+      if (CadLeader.canBeNote(note)) entities[i] = l.withNote(note);
+    }
   }
 
   /// Attaches the dimensions in [entities] to the objects that [attached]
@@ -643,6 +655,9 @@ class DwgDrawingBuilder {
 
   /// The block each dimension is drawn from.
   final dimensionBlocks = Map<CadDimension, String>.identity();
+
+  /// The handles of the notes that leaders lead to.
+  final leaderNotes = Map<CadLeader, int>.identity();
 
   /// Whether masks show their outline (WIPEOUTFRAME).
   bool wipeoutFrames = true;

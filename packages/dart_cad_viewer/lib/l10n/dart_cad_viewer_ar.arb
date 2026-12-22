@@ -531,5 +531,13 @@
   "promptRectArea": "أدخل مساحة المستطيل",
   "promptRectWidth": "حدد عرض المستطيل",
   "promptRectHeight": "حدد ارتفاع المستطيل",
-  "promptRectSide": "انقر على جهة الركن التي يقع فيها المستطيل"
+  "promptRectSide": "انقر على جهة الركن التي يقع فيها المستطيل",
+  "keywordTwoTangents": "مماسان ونصف قطر",
+  "keywordThreeTangents": "3 مماسات",
+  "promptTangentFirst": "حدد الكائن الأول الذي تلامسه الدائرة",
+  "promptTangentSecond": "حدد الكائن الثاني الذي تلامسه الدائرة",
+  "promptTangentThird": "حدد الكائن الثالث الذي تلامسه الدائرة",
+  "promptTangentRadius": "حدد نصف قطر الدائرة <{radius}>",
+  "noteTangentUnsupported": "يمكن أن تلامس الدائرة الخطوط والأقواس والدوائر والخطوط المتعددة ثنائية الأبعاد.",
+  "noteNoTangentCircle": "لا توجد دائرة كهذه تلامس هذه الكائنات."
 }

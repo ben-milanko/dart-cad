@@ -66,6 +66,9 @@ Float64List? hatchSegments(
       ts.sort();
       for (var i = 0; i + 1 < ts.length; i += 2) {
         final t0 = ts[i], t1 = ts[i + 1];
+        // Between two outlines drawn on top of each other there is nothing,
+        // but rounding can leave a crumb that would show as a dot.
+        if (t1 - t0 < spacing.abs() * 1e-3) continue;
         if (period <= 1e-12) {
           _seg(out, px, py, dx, dy, t0, t1);
           continue;
