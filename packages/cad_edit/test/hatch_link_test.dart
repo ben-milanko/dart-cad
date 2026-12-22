@@ -253,6 +253,53 @@ void main() {
     expect(s.follows, isTrue);
   });
 
+  test('follows whatever point its file gives as inside', () {
+    // None, on a corner, in the island, and where the hatch used to be.
+    for (final seed in [
+      null,
+      CadVec3.zero,
+      const CadVec3(10, 10),
+      const CadVec3(900, 900),
+    ]) {
+      final box = rect(0, 0, 40, 20), island = circle(10, 10, 2);
+      final s = CadEditSession(
+        CadDrawing(
+          modelSpace: [
+            box,
+            island,
+            CadHatch(
+              _p,
+              loops: [hatchLoopOf(box)!, hatchLoopOf(island)!],
+              boundary: [box, island],
+              seed: seed,
+            ),
+          ],
+        ),
+      );
+      s.swap(box, rect(0, 0, 50, 20));
+      expect(s.area, closeTo(1000 - 4 * math.pi, 1e-6), reason: '$seed');
+      expect(s.follows, isTrue);
+      expect(pointInHatch(s.hatch), s.hatch.seed);
+    }
+  });
+
+  test('a hatch of nothing follows nothing', () {
+    final box = rect(0, 0, 40, 20);
+    for (final loops in [
+      <List<CadPolylineVertex>>[],
+      [
+        [const CadPolylineVertex(0, 0), const CadPolylineVertex(9, 0)],
+      ],
+    ]) {
+      final h = CadHatch(_p, loops: loops, boundary: [box]);
+      expect(pointInHatch(h), isNull);
+      final s = CadEditSession(CadDrawing(modelSpace: [box, h]));
+      s.swap(box, rect(0, 0, 50, 20));
+      expect(s.hatch.boundary, isEmpty);
+      expect(s.hatch.loops, loops);
+    }
+  });
+
   test('leaves alone a hatch that is not of what its boundary shows', () {
     final box = rect(0, 0, 40, 20);
     CadEditSession with_(CadVec3? seed) => CadEditSession(

@@ -39,37 +39,55 @@ class CadRegion {
       _inLoop(outer, x, y) && !holes.any((h) => _inLoop(h, x, y));
 
   /// A point well inside.
-  late final (double, double) interior = _interior();
+  late final (double, double) interior =
+      _widest(loops) ?? (outer.first.x, outer.first.y);
+}
 
-  (double, double) _interior() {
-    final b = CadBounds();
-    for (final v in outer) {
-      b.add(v.x, v.y);
-    }
-    final curves = [for (final l in loops) ..._loopCurves(l)];
-    var best = (outer.first.x, outer.first.y);
-    var widest = 0.0;
-    // Where a level line runs inside the longest. Several, as one can pass
-    // through a corner or along an edge.
-    for (final f in const [0.5, 0.41, 0.63, 0.27, 0.79, 0.13, 0.91]) {
-      final y = b.minY + b.height * f;
-      // Arcs can reach past the corners.
-      final reach = b.width + b.height;
-      final line = CadSegment(b.minX - reach, y, b.maxX + reach, y);
-      final xs = [
-        for (final c in curves)
-          for (final (x, _) in intersect(line, c)) x,
-      ]..sort();
-      for (var i = 1; i < xs.length; i++) {
-        final x = (xs[i - 1] + xs[i]) / 2;
-        if (xs[i] - xs[i - 1] > widest && contains(x, y)) {
-          widest = xs[i] - xs[i - 1];
-          best = (x, y);
-        }
+/// A point inside [h], away from its edges: its [CadHatch.seed] if that is
+/// inside, as programs leave ones on a corner or where the hatch used to be.
+/// Null if [h] covers nothing.
+CadVec3? pointInHatch(CadHatch h) {
+  if (h.seed case final s? when _inLoops(h.loops, s.x, s.y)) return s;
+  return switch (_widest(h.loops)) {
+    (final x, final y) => CadVec3(x, y),
+    null => null,
+  };
+}
+
+/// Whether a point is inside an odd number of [loops].
+bool _inLoops(List<List<CadPolylineVertex>> loops, double x, double y) =>
+    loops.where((l) => _inLoop(l, x, y)).length.isOdd;
+
+/// The middle of the widest place found between [loops].
+(double, double)? _widest(List<List<CadPolylineVertex>> loops) {
+  final b = CadBounds();
+  for (final v in loops.expand((l) => l)) {
+    b.add(v.x, v.y);
+  }
+  if (b.isEmpty) return null;
+  final curves = [for (final l in loops) ..._loopCurves(l)];
+  (double, double)? best;
+  var widest = 0.0;
+  // Where a level line runs inside the longest. Several, as one can pass
+  // through a corner or along an edge.
+  for (final f in const [0.5, 0.41, 0.63, 0.27, 0.79, 0.13, 0.91]) {
+    final y = b.minY + b.height * f;
+    // Arcs can reach past the corners.
+    final reach = b.width + b.height;
+    final line = CadSegment(b.minX - reach, y, b.maxX + reach, y);
+    final xs = [
+      for (final c in curves)
+        for (final (x, _) in intersect(line, c)) x,
+    ]..sort();
+    for (var i = 1; i < xs.length; i++) {
+      final x = (xs[i - 1] + xs[i]) / 2;
+      if (xs[i] - xs[i - 1] > widest && _inLoops(loops, x, y)) {
+        widest = xs[i] - xs[i - 1];
+        best = (x, y);
       }
     }
-    return best;
   }
+  return best;
 }
 
 /// A place where the boundary of an area is open.
