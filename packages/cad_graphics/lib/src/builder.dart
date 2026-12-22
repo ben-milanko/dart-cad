@@ -123,6 +123,11 @@ class CadDisplayListBuilder {
     );
   }
 
+  /// Builds what [block] holds, as if it were a space: at its own scale, with
+  /// the tags of its attribute definitions.
+  CadDisplayList buildBlock(CadBlock block) =>
+      _build(block.entities, unitsPerMm: drawing.modelUnitsPerMm);
+
   /// Builds just [entities] (previews of new or edited entities), resolved
   /// against the drawing's layers and blocks. Endless lines are drawn past
   /// [around], the extents of what they are shown with.
@@ -1309,6 +1314,10 @@ class CadDisplayListBuilder {
     final v = p.vertices;
     final z = p.elevation;
     final n = p.closed ? v.length : v.length - 1;
+    if (_donut(p) case final whole?) {
+      _fill(layer, color, whole, m);
+      return;
+    }
     final rings = <List<CadVec3>>[];
     for (var i = 0; i < n; i++) {
       final a = v[i], b = v[(i + 1) % v.length];
@@ -1331,6 +1340,46 @@ class CadDisplayListBuilder {
     for (final r in rings) {
       _fill(layer, color, [r], m);
     }
+  }
+
+  /// The outer and inner edge of two half circles of the same width, which
+  /// as separate bands would show the seams between them. Null for any
+  /// other polyline.
+  static List<List<CadVec3>>? _donut(CadPolyline p) {
+    final v = p.vertices;
+    if (!p.closed || v.length != 2) return null;
+    final [a, b] = v;
+    if ((a.bulge.abs() - 1).abs() > 1e-9 || (a.bulge - b.bulge).abs() > 1e-9) {
+      return null;
+    }
+    double or(double width) => width > 0 ? width : p.constantWidth;
+    final width = or(a.startWidth);
+    if ([
+      a.endWidth,
+      b.startWidth,
+      b.endWidth,
+    ].any((w) => (or(w) - width).abs() > 1e-9 * width)) {
+      return null;
+    }
+    final center = CadVec3((a.x + b.x) / 2, (a.y + b.y) / 2, p.elevation);
+    final out = CadVec3(b.x, b.y, p.elevation) - center;
+    final radius = out.length;
+    if (radius == 0) return null;
+    List<CadVec3> circle(double r) {
+      final from = center - out * (r / radius),
+          to = center + out * (r / radius);
+      return [
+        from,
+        ...bulgeSegment(from, to, 1, sagitta: width / 50),
+        ...bulgeSegment(to, from, 1, sagitta: width / 50),
+      ];
+    }
+
+    final inner = radius - width / 2;
+    return [
+      circle(radius + width / 2),
+      if (inner > 1e-9 * radius) circle(inner),
+    ];
   }
 
   /// Adds the outline of the straight or arc segment [pts] to [rings], [h0]

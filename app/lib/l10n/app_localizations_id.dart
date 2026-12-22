@@ -85,6 +85,15 @@ class AppLocalizationsId extends AppLocalizations {
       'Sebagian file ini tidak dapat dibaca dan akan hilang.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Perubahan yang tidak dapat disimpan sebagai DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Menyimpan sebagai DGN adalah fitur baru. Periksa file yang disimpan di MicroStation sebelum mengandalkannya.';
+
+  @override
   String get saveCopy => 'Simpan salinan…';
 
   @override
@@ -98,6 +107,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dxfFileType => 'Gambar DXF';
+
+  @override
+  String get dgnFileType => 'Gambar DGN';
 
   @override
   String get drawingsFileType => 'Gambar';
@@ -230,6 +242,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Simpan sebagai DXF…';
+
+  @override
+  String get saveAsDgn => 'Simpan sebagai DGN…';
 
   @override
   String get addShxFonts => 'Tambahkan font SHX…';
@@ -643,6 +658,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get editDefinition => 'Edit definisi atribut';
+
+  @override
+  String hintEditingBlock(String name) {
+    return 'Mengedit blok $name. Perubahan tampil di semua tempat ia dipakai.';
+  }
+
+  @override
+  String get closeBlock => 'Tutup blok';
 
   @override
   String get attributesNeedBlock => 'Pilih dulu blok yang memiliki atribut.';
@@ -1159,4 +1182,28 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Cetakan tekan atau kisi terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain.';
+
+  @override
+  String get paperPortrait => 'Potret';
+
+  @override
+  String get paperLandscape => 'Lanskap';
+
+  @override
+  String get solidUnion => 'Gabungan';
+
+  @override
+  String get solidSubtraction => 'Pengurangan';
+
+  @override
+  String get solidIntersection => 'Irisan';
+
+  @override
+  String get solidPickOther => 'Klik benda padat yang akan digabungkan.';
+
+  @override
+  String get solidPickTool => 'Klik benda padat yang akan dikurangkan.';
+
+  @override
+  String get solidSeparate => 'Pisahkan';
 }

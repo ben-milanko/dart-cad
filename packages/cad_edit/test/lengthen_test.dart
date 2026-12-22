@@ -42,9 +42,9 @@ void main() {
   group('divide and measure', () {
     test('a line, from the end picked', () {
       final l = _line(0, 0, 10, 0);
-      expect(divideEntity(l, 4)!.map((p) => p.x), [2.5, 5, 7.5]);
-      expect(measureEntity(l, 4, (1, 0))!.map((p) => p.x), [4, 8]);
-      expect(measureEntity(l, 4, (9, 0))!.map((p) => p.x), [6, 2]);
+      expect(divideEntity(l, 4)!.map((p) => p.at.x), [2.5, 5, 7.5]);
+      expect(measureEntity(l, 4, (1, 0))!.map((p) => p.at.x), [4, 8]);
+      expect(measureEntity(l, 4, (9, 0))!.map((p) => p.at.x), [6, 2]);
       // Nothing on the end itself.
       expect(measureEntity(l, 5, (0, 0)), hasLength(1));
       expect(divideEntity(l, 1), isNull);
@@ -55,11 +55,24 @@ void main() {
       const c = CadCircle(_p, center: CadVec3(5, 0, 2), radius: 5);
       final p = divideEntity(c, 4)!;
       expect(p, hasLength(4));
-      expect((p[0].x, p[0].y, p[0].z), (10, 0, 2));
-      expect(p[1].y, near(5));
+      expect((p[0].at.x, p[0].at.y, p[0].at.z), (10, 0, 2));
+      expect(p[1].at.y, near(5));
       expect(measureEntity(c, 5 * math.pi, (0, 0)), hasLength(2));
       final square = polygonAround(_p, 4, 0, 0, 1, 1);
       expect(divideEntity(square, 8), hasLength(8));
+    });
+
+    test('tell which way the object runs', () {
+      final up = _line(0, 0, 5, 5);
+      expect(divideEntity(up, 2)!.single.angle, near(math.pi / 4));
+      // Measured from the other end it runs the other way.
+      final back = measureEntity(up, 3, (5, 5))!.first.angle;
+      expect(back, near(-3 * math.pi / 4));
+      const c = CadCircle(_p, center: CadVec3(5, 0), radius: 5);
+      final angles = [for (final m in divideEntity(c, 4)!) m.angle];
+      expect(angles[0], near(math.pi / 2, 1e-6));
+      expect(angles[1].abs(), near(math.pi, 1e-6));
+      expect(angles[2], near(-math.pi / 2, 1e-6));
     });
 
     test('arcs both ways in a polyline', () {
@@ -72,21 +85,21 @@ void main() {
 
     test('ellipses, splines and 3D polylines', () {
       final e = divideEntity(_half, 2)!.single;
-      expect(e.x, near(0, 1e-6));
-      expect(e.y, near(5, 1e-6));
+      expect(e.at.x, near(0, 1e-6));
+      expect(e.at.y, near(5, 1e-6));
       const s = CadSpline(
         _p,
         degree: 3,
         fitPoints: [CadVec3(0, 0), CadVec3(10, 0)],
       );
-      expect(divideEntity(s, 2)!.single.x, near(5, 1e-6));
+      expect(divideEntity(s, 2)!.single.at.x, near(5, 1e-6));
       const d3 = CadPolyline(
         _p,
         is3d: true,
         vertices: [CadPolylineVertex(0, 0), CadPolylineVertex(3, 0, z: 4)],
       );
       expect(pathOf(d3)!.length, near(5));
-      expect(divideEntity(d3, 2)!.single.z, near(2));
+      expect(divideEntity(d3, 2)!.single.at.z, near(2));
     });
 
     test('what has no length has no path', () {

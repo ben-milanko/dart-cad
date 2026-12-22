@@ -142,8 +142,14 @@ class BitReader {
       return Uint8List.sublistView(bytes, start, start + n);
     }
     final out = Uint8List(n);
+    final shift = _pos & 7, from = _pos >> 3, src = bytes;
+    _pos += n * 8;
+    if (n == 0) return out;
+    var b = src[from];
     for (var i = 0; i < n; i++) {
-      out[i] = readRC();
+      final next = src[from + i + 1];
+      out[i] = (b << shift) | (next >> (8 - shift));
+      b = next;
     }
     return out;
   }

@@ -126,9 +126,83 @@ void main() {
     });
   });
 
+  group('revisionCloud', () {
+    CadPolyline box(bool turned) => CadPolyline(
+      p0,
+      vertices: [
+        for (final (x, y)
+            in turned
+                ? const [(0.0, 0.0), (0.0, 5.0), (20.0, 5.0), (20.0, 0.0)]
+                : const [(0.0, 0.0), (20.0, 0.0), (20.0, 5.0), (0.0, 5.0)])
+          CadPolylineVertex(x, y),
+      ],
+      closed: true,
+      elevation: 3,
+    );
+
+    test('is round on the outside, with its tips on the outline', () {
+      for (final turned in [false, true]) {
+        final c = revisionCloud(p0, box(turned), 5)!;
+        expect(c.closed, isTrue);
+        expect(c.elevation, 3);
+        expect(c.vertices, hasLength(10));
+        expect(c.vertices.every((v) => v.x % 5 < 1e-9), isTrue);
+        final e = entityExtent(c);
+        expect(e.$1, lessThan(-1));
+        expect(e.$2, greaterThan(21));
+      }
+    });
+
+    test('keeps corners however long the arcs are', () {
+      final c = revisionCloud(p0, box(false), 100)!;
+      expect(c.vertices, hasLength(4));
+    });
+
+    test('goes round a circle, and along an open line', () {
+      const circle = CadCircle(p0, center: CadVec3(0, 0), radius: 10);
+      expect(revisionCloud(p0, circle, 6.3)!.vertices, hasLength(10));
+      expect(revisionCloud(p0, circle, 900)!.vertices, hasLength(4));
+      const line = CadLine(p0, start: CadVec3(0, 0), end: CadVec3(10, 0));
+      final c = revisionCloud(p0, line, 5)!;
+      expect(c.closed, isFalse);
+      expect([for (final v in c.vertices) v.x], [0, 5, 10]);
+      final arcs = CadPolyline(
+        p0,
+        vertices: const [
+          CadPolylineVertex(0, 0, bulge: 1),
+          CadPolylineVertex(10, 0),
+        ],
+      );
+      expect(revisionCloud(p0, arcs, 5)!.vertices, hasLength(4));
+    });
+
+    test('not without a length or in 3D', () {
+      const point = CadPoint(p0, position: CadVec3(0, 0));
+      expect(revisionCloud(p0, point, 5), isNull);
+      expect(revisionCloud(p0, box(false), 0), isNull);
+      const tilted = CadPolyline(
+        p0,
+        vertices: [CadPolylineVertex(0, 0), CadPolylineVertex(9, 0, z: 4)],
+        is3d: true,
+      );
+      expect(revisionCloud(p0, tilted, 5), isNull);
+    });
+  });
+
   test('escaped MTEXT reads as typed', () {
     const typed = 'C:\\Projects\\{A}\nsecond';
     expect(escapeMText(typed), r'C:\\Projects\\\{A\}\Psecond');
     expect(plainMText(escapeMText(typed)), typed);
   });
+}
+
+/// Smallest and largest x of the arcs of [p].
+(double, double) entityExtent(CadPolyline p) {
+  final xs = [
+    for (final c in curvesOf(p))
+      if (c is CadArcCurve)
+        for (var i = 0; i <= 20; i++)
+          c.cx + c.r * math.cos(c.start + c.sweep * i / 20),
+  ];
+  return (xs.reduce(math.min), xs.reduce(math.max));
 }

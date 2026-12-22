@@ -175,6 +175,11 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'Blok: $name';
+  }
+
+  @override
   String get formatUnknown => 'Bilinmiyor';
 
   @override
@@ -309,6 +314,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get commandInsert => 'Blok ekle';
 
   @override
+  String get commandEditBlock => 'Bloğu düzenle';
+
+  @override
+  String get commandUpdateAttributes => 'Nitelikleri güncelle';
+
+  @override
   String get commandPoint => 'Nokta';
 
   @override
@@ -410,6 +421,16 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Bir blok ekle';
+
+  @override
+  String get helpBedit => 'Bir bloğu yerleştirildiği her yerde değiştir';
+
+  @override
+  String get helpBclose => 'Düzenlenen bloktan çık';
+
+  @override
+  String get helpAttsync =>
+      'Yerleştirilmiş bloklara bloklarının şimdiki niteliklerini ver';
 
   @override
   String get helpDimlinear => 'Yatay veya dikey ölçü';
@@ -587,6 +608,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Eklenecek bloğun adını girin';
+
+  @override
+  String get promptEditBlock => 'Düzenlenecek bloğun adını girin';
+
+  @override
+  String get promptSyncBlock => 'Başvuruları güncellenecek bloğun adını girin';
 
   @override
   String get promptInsertionPoint => 'Ekleme noktasını belirtin';
@@ -891,6 +918,21 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return '\"$name\" adlı bir blok yok.';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString blok başvurusu güncellendi.',
+      zero: 'Güncellenecek bir şey yok.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1588,4 +1630,126 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Stil';
+
+  @override
+  String get newLayout => 'Yeni yerleşim';
+
+  @override
+  String get copyLayout => 'Yerleşimi kopyala';
+
+  @override
+  String get renameLayout => 'Yerleşimi yeniden adlandır';
+
+  @override
+  String get deleteLayout => 'Yerleşimi sil';
+
+  @override
+  String get pageSetup => 'Sayfa yapısı';
+
+  @override
+  String get layoutMenu => 'Yerleşim seçenekleri';
+
+  @override
+  String get layoutNameTaken => 'Bu adda bir yerleşim var';
+
+  @override
+  String get layoutNameInvalid =>
+      'Ad 255 karakterden uzun olamaz ve şunları içeremez: < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Revizyon bulutu';
+
+  @override
+  String get commandOverkill => 'Yinelenenleri kaldır';
+
+  @override
+  String get commandPurge => 'Temizle';
+
+  @override
+  String get helpCloud => 'Bir değişikliğin çevresine revizyon bulutu';
+
+  @override
+  String get helpOverkill => 'Yinelenen ve çakışan nesneleri kaldır';
+
+  @override
+  String get helpPurge =>
+      'Hiçbir şeyin kullanmadığı blokları, katmanları ve stilleri kaldır';
+
+  @override
+  String get keywordArcLength => 'Yay uzunluğu';
+
+  @override
+  String get keywordRectangular => 'Dikdörtgen';
+
+  @override
+  String get keywordPolygonal => 'Çokgen';
+
+  @override
+  String get keywordBlocks => 'Bloklar';
+
+  @override
+  String get keywordLayers => 'Katmanlar';
+
+  @override
+  String get keywordLinetypes => 'Çizgi tipleri';
+
+  @override
+  String get keywordTextStyles => 'Yazı stilleri';
+
+  @override
+  String get keywordDimStyles => 'Ölçü stilleri';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Yay uzunluğunu belirtin <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Buluta dönüşecek nesneyi seçin';
+
+  @override
+  String get promptPurge => 'Neyin kaldırılacağını seçin (bitirmek için Enter)';
+
+  @override
+  String get noteCloudUnsupported => 'Bu nesne buluta dönüştürülemez';
+
+  @override
+  String get noteNoDuplicates => 'Yinelenen veya çakışan nesne bulunamadı';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Kaldırılan yinelenenler: $duplicatesString, başkalarıyla birleştirilenler: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Kaldırılacak kullanılmayan bir şey yok';
+
+  @override
+  String noteUnused(String list) {
+    return 'Kullanılmayan: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Kaldırılan: $list';
+  }
+
+  @override
+  String get promptBlocksAlong => 'Bloklar nesneye göre döndürülsün mü? <Evet>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Eklenen bloklar: $countString';
+  }
 }

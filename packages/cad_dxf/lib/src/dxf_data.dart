@@ -9,8 +9,20 @@ class DxfDrawingData {
   /// Header variables by name (`$PDMODE`), each a single number.
   final header = <String, DxfTag>{};
 
-  /// Plot settings by layout name (`Model` for model space).
-  final plotSettings = <String, List<DxfTag>>{};
+  /// Plot settings of model space.
+  List<DxfTag> modelPlot = const [];
+
+  /// Plot settings of the layouts, with what was read from them: they only
+  /// hold for a layout that still has that paper and scale.
+  final layoutPlots =
+      <
+        ({
+          String block,
+          CadPageSetup? page,
+          double? unitsPerMm,
+          List<DxfTag> tags,
+        })
+      >[];
 }
 
 /// A colour of a dimension style.

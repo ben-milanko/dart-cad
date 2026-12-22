@@ -83,6 +83,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get overwriteUnreadable => '此文件的部分内容无法读取，将会丢失。';
 
   @override
+  String dgnUnsaved(String items) {
+    return '无法保存为 DGN 的更改：$items';
+  }
+
+  @override
+  String get dgnCheckFile => '保存为 DGN 是新功能。在正式使用之前，请先在 MicroStation 中检查保存的文件。';
+
+  @override
   String get saveCopy => '保存副本…';
 
   @override
@@ -96,6 +104,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dxfFileType => 'DXF 图形';
+
+  @override
+  String get dgnFileType => 'DGN 图形';
 
   @override
   String get drawingsFileType => '图形';
@@ -226,6 +237,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get saveAsDxf => '另存为 DXF…';
+
+  @override
+  String get saveAsDgn => '另存为 DGN…';
 
   @override
   String get addShxFonts => '添加 SHX 字体…';
@@ -635,6 +649,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get editDefinition => '编辑属性定义';
+
+  @override
+  String hintEditingBlock(String name) {
+    return '正在编辑块 $name。更改会显示在所有放置处。';
+  }
+
+  @override
+  String get closeBlock => '关闭块';
 
   @override
   String get attributesNeedBlock => '请先选择带有属性的块。';
@@ -1147,6 +1169,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom => '冲压或百叶窗离边缘、折弯、孔或另一个特征太近。';
+
+  @override
+  String get paperPortrait => '纵向';
+
+  @override
+  String get paperLandscape => '横向';
+
+  @override
+  String get solidUnion => '并集';
+
+  @override
+  String get solidSubtraction => '差集';
+
+  @override
+  String get solidIntersection => '交集';
+
+  @override
+  String get solidPickOther => '单击要与之组合的实体。';
+
+  @override
+  String get solidPickTool => '单击要减去的实体。';
+
+  @override
+  String get solidSeparate => '分离';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1224,6 +1270,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get overwriteUnreadable => '此檔案的部分內容無法讀取，將會遺失。';
 
   @override
+  String dgnUnsaved(String items) {
+    return '無法儲存為 DGN 的變更：$items';
+  }
+
+  @override
+  String get dgnCheckFile => '儲存為 DGN 是新功能。正式使用前，請先在 MicroStation 中檢查儲存的檔案。';
+
+  @override
   String get saveCopy => '儲存副本…';
 
   @override
@@ -1237,6 +1291,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dxfFileType => 'DXF 圖面';
+
+  @override
+  String get dgnFileType => 'DGN 圖面';
 
   @override
   String get drawingsFileType => '圖面';
@@ -1367,6 +1424,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get saveAsDxf => '另存為 DXF…';
+
+  @override
+  String get saveAsDgn => '另存為 DGN…';
 
   @override
   String get addShxFonts => '新增 SHX 字型…';
@@ -1776,6 +1836,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get editDefinition => '編輯屬性定義';
+
+  @override
+  String hintEditingBlock(String name) {
+    return '正在編輯圖塊 $name。變更會顯示在所有放置處。';
+  }
+
+  @override
+  String get closeBlock => '關閉圖塊';
 
   @override
   String get attributesNeedBlock => '請先選取帶有屬性的圖塊。';
@@ -2288,4 +2356,28 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetProblemFormNoRoom => '沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。';
+
+  @override
+  String get paperPortrait => '直向';
+
+  @override
+  String get paperLandscape => '橫向';
+
+  @override
+  String get solidUnion => '聯集';
+
+  @override
+  String get solidSubtraction => '差集';
+
+  @override
+  String get solidIntersection => '交集';
+
+  @override
+  String get solidPickOther => '按一下要與之組合的實體。';
+
+  @override
+  String get solidPickTool => '按一下要減去的實體。';
+
+  @override
+  String get solidSeparate => '分離';
 }

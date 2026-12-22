@@ -84,6 +84,15 @@ class AppLocalizationsUk extends AppLocalizations {
       'Частини цього файлу не вдалося прочитати, їх буде втрачено.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Зміни, які не можна зберегти у DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Збереження у DGN — нова функція. Перевірте збережений файл у MicroStation, перш ніж покладатися на нього.';
+
+  @override
   String get saveCopy => 'Зберегти копію…';
 
   @override
@@ -97,6 +106,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dxfFileType => 'Креслення DXF';
+
+  @override
+  String get dgnFileType => 'Креслення DGN';
 
   @override
   String get drawingsFileType => 'Креслення';
@@ -235,6 +247,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Зберегти як DXF…';
+
+  @override
+  String get saveAsDgn => 'Зберегти як DGN…';
 
   @override
   String get addShxFonts => 'Додати шрифти SHX…';
@@ -660,6 +675,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get editDefinition => 'Редагувати визначення атрибута';
+
+  @override
+  String hintEditingBlock(String name) {
+    return 'Редагується блок $name. Зміни видно всюди, де його вставлено.';
+  }
+
+  @override
+  String get closeBlock => 'Закрити блок';
 
   @override
   String get attributesNeedBlock => 'Спочатку виберіть блок з атрибутами.';
@@ -1176,4 +1199,28 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента.';
+
+  @override
+  String get paperPortrait => 'Книжкова';
+
+  @override
+  String get paperLandscape => 'Альбомна';
+
+  @override
+  String get solidUnion => 'Об\'єднання';
+
+  @override
+  String get solidSubtraction => 'Віднімання';
+
+  @override
+  String get solidIntersection => 'Перетин';
+
+  @override
+  String get solidPickOther => 'Клацніть тіло, з яким потрібно поєднати.';
+
+  @override
+  String get solidPickTool => 'Клацніть тіло, яке потрібно відняти.';
+
+  @override
+  String get solidSeparate => 'Розділити';
 }

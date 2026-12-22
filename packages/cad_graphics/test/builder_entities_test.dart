@@ -331,6 +331,34 @@ void main() {
       // Wider than its radius it would cross itself: a fill per piece.
       expect(arc(30).length, greaterThan(2));
     });
+
+    test('a ring of two half circles is one fill without seams', () {
+      List<CadFill> ring(double width, [double end = 0]) => _model([
+        CadPolyline(
+          _p,
+          closed: true,
+          constantWidth: width,
+          vertices: [
+            CadPolylineVertex(-4, 1, bulge: 1, endWidth: end),
+            const CadPolylineVertex(6, 1, bulge: 1),
+          ],
+        ),
+      ]).cast<CadFill>();
+      void circle(List<double> r, double radius) {
+        for (var i = 0; i < r.length; i += 2) {
+          final x = r[i] - 1, y = r[i + 1] - 1;
+          expect(math.sqrt(x * x + y * y), closeTo(radius, 1e-3));
+        }
+      }
+
+      final [outer, inner] = ring(4).single.rings;
+      circle(outer, 7);
+      circle(inner, 3);
+      // As wide as it is round: a disc.
+      circle(ring(10).single.rings.single, 10);
+      // Tapered ones stay two bands.
+      expect(ring(4, 2), hasLength(2));
+    });
   });
 
   group('solids and faces', () {
@@ -1092,6 +1120,27 @@ void main() {
           .buildLayout(const CadLayout('X', block: 'NOPE'));
       expect(dl.primitives, isEmpty);
       expect(dl.unitsPerMm, isNull);
+    });
+
+    test('a block on its own shows the tags it asks for', () {
+      final block = CadBlock(
+        'B',
+        entities: [
+          ...model,
+          const CadAttributeDefinition(
+            _p,
+            tag: 'NO',
+            text: '7',
+            position: CadVec3(1, 1),
+            height: 1,
+          ),
+        ],
+      );
+      final b = CadDisplayListBuilder(_drawing([], blocks: {'B': block}));
+      final dl = b.buildBlock(block);
+      expect(dl.bounds.maxX, 10);
+      expect(dl.primitives.whereType<CadTextRun>().single.text, 'NO');
+      expect(b.buildModel().primitives, isEmpty);
     });
 
     test('the first viewport is the sheet; later ones show model space', () {

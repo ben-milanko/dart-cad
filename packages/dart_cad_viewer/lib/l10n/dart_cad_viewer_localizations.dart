@@ -437,6 +437,12 @@ abstract class DartCadViewerLocalizations {
   /// **'Model'**
   String get modelSpace;
 
+  /// Name of what the drawing area shows while the block {name} is being edited, where a layout's name goes otherwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Block: {name}'**
+  String blockSpace(String name);
+
   /// Drawing format when it is not known.
   ///
   /// In en, this message translates to:
@@ -701,6 +707,18 @@ abstract class DartCadViewerLocalizations {
   /// **'Insert block'**
   String get commandInsert;
 
+  /// Command display name (BEDIT): opens a block to change it; tool palette and context menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit block'**
+  String get commandEditBlock;
+
+  /// Command display name (ATTSYNC): gives placed blocks the attributes their block defines now; button and Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Update attributes'**
+  String get commandUpdateAttributes;
+
   /// Draw command display name.
   ///
   /// In en, this message translates to:
@@ -904,6 +922,24 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Insert a block'**
   String get helpInsert;
+
+  /// Help for BEDIT.
+  ///
+  /// In en, this message translates to:
+  /// **'Change a block everywhere it is placed'**
+  String get helpBedit;
+
+  /// Help for BCLOSE.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the block being edited'**
+  String get helpBclose;
+
+  /// Help for ATTSYNC.
+  ///
+  /// In en, this message translates to:
+  /// **'Give placed blocks the attributes their block has now'**
+  String get helpAttsync;
 
   /// Help for DIMLINEAR.
   ///
@@ -1234,6 +1270,18 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Enter the name of the block to insert'**
   String get promptInsertName;
+
+  /// Command prompt (BEDIT): type or tap the name of the block to open. May be followed by the last one in angle brackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name of the block to edit'**
+  String get promptEditBlock;
+
+  /// Command prompt (ATTSYNC): type or tap the name of the block whose placed copies get its current attributes.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name of the block whose placed copies to update'**
+  String get promptSyncBlock;
 
   /// Command prompt (INSERT): where the block goes. Followed by the options Scale and Rotate.
   ///
@@ -1708,6 +1756,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'There is no block \"{name}\".'**
   String noteNoSuchBlock(String name);
+
+  /// Command line message (ATTSYNC): how many placed blocks were updated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to update.} =1{1 placed block updated.} other{{count} placed blocks updated.}}'**
+  String noteAttributesUpdated(int count);
 
   /// Command line history line when a command starts; name is the English command name.
   ///
@@ -2962,6 +3016,204 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Style'**
   String get keywordStyle;
+
+  /// Button that adds a layout (a sheet of paper that shows the model), and the name of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'New layout'**
+  String get newLayout;
+
+  /// Layout menu: makes a copy of the layout with everything on it. Also the name of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Copy layout'**
+  String get copyLayout;
+
+  /// Layout menu, title of its dialog, and the name of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename layout'**
+  String get renameLayout;
+
+  /// Layout menu: removes the layout and what is drawn on it. Also the name of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete layout'**
+  String get deleteLayout;
+
+  /// Layout menu, title of its dialog (paper size and orientation), and the name of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Page setup'**
+  String get pageSetup;
+
+  /// Tooltip of the arrow on the tab of the open layout, which opens the layout menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout options'**
+  String get layoutMenu;
+
+  /// Error under the name field when renaming a layout.
+  ///
+  /// In en, this message translates to:
+  /// **'A layout with that name exists'**
+  String get layoutNameTaken;
+
+  /// Error under the name field when renaming a layout. Keep the listed characters as they are.
+  ///
+  /// In en, this message translates to:
+  /// **'A name can\'t be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `'**
+  String get layoutNameInvalid;
+
+  /// Command name in Undo labels (REVCLOUD: a cloud drawn round a change).
+  ///
+  /// In en, this message translates to:
+  /// **'Revision cloud'**
+  String get commandCloud;
+
+  /// Command name in Undo labels (OVERKILL).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove duplicates'**
+  String get commandOverkill;
+
+  /// Command name in Undo labels (PURGE).
+  ///
+  /// In en, this message translates to:
+  /// **'Purge'**
+  String get commandPurge;
+
+  /// Help for REVCLOUD.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision cloud round a change'**
+  String get helpCloud;
+
+  /// Help for OVERKILL.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove duplicate and overlapping objects'**
+  String get helpOverkill;
+
+  /// Help for PURGE.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove blocks, layers and styles that nothing uses'**
+  String get helpPurge;
+
+  /// REVCLOUD option: how long the arcs are.
+  ///
+  /// In en, this message translates to:
+  /// **'Arc length'**
+  String get keywordArcLength;
+
+  /// REVCLOUD option: round a rectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangular'**
+  String get keywordRectangular;
+
+  /// REVCLOUD option: round picked corners.
+  ///
+  /// In en, this message translates to:
+  /// **'Polygonal'**
+  String get keywordPolygonal;
+
+  /// PURGE option, also followed by a number: Blocks 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks'**
+  String get keywordBlocks;
+
+  /// PURGE option, also followed by a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get keywordLayers;
+
+  /// PURGE option, also followed by a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Linetypes'**
+  String get keywordLinetypes;
+
+  /// PURGE option, also followed by a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Text styles'**
+  String get keywordTextStyles;
+
+  /// PURGE option, also followed by a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimension styles'**
+  String get keywordDimStyles;
+
+  /// Command prompt (REVCLOUD Arc length). {length} is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify arc length <{length}>'**
+  String promptCloudArc(String length);
+
+  /// Command prompt (REVCLOUD Object): click what becomes a cloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the object to turn into a cloud'**
+  String get promptCloudObject;
+
+  /// Command prompt (PURGE): the options are shown beside it. Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to remove (Enter to finish)'**
+  String get promptPurge;
+
+  /// REVCLOUD: the object clicked can't become a cloud.
+  ///
+  /// In en, this message translates to:
+  /// **'That object can\'t be turned into a cloud'**
+  String get noteCloudUnsupported;
+
+  /// OVERKILL found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No duplicate or overlapping objects found'**
+  String get noteNoDuplicates;
+
+  /// OVERKILL: how many copies were removed, and how many lines and arcs became part of a longer one.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicates removed: {duplicates}, joined into others: {joined}'**
+  String noteOverkill(int duplicates, int joined);
+
+  /// PURGE found nothing to remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing unused to remove'**
+  String get noteNothingUnused;
+
+  /// PURGE: what nothing uses. {list} is like: Blocks 3, Layers 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused: {list}'**
+  String noteUnused(String list);
+
+  /// PURGE: what was removed. {list} is like: Blocks 3, Layers 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed: {list}'**
+  String notePurged(String list);
+
+  /// Command prompt (DIVIDE and MEASURE with blocks), a question with Yes and No. Yes is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the blocks to follow the object? <Yes>'**
+  String get promptBlocksAlong;
+
+  /// DIVIDE and MEASURE: how many blocks were put on the object.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks added: {count}'**
+  String noteBlocksAdded(int count);
 }
 
 class _DartCadViewerLocalizationsDelegate

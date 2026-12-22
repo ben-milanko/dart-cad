@@ -86,6 +86,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Teile dieser Datei konnten nicht gelesen werden und gehen verloren.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Änderungen, die nicht als DGN gespeichert werden können: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Das Speichern als DGN ist neu. Prüfen Sie die gespeicherte Datei in MicroStation, bevor Sie sich darauf verlassen.';
+
+  @override
   String get saveCopy => 'Kopie speichern…';
 
   @override
@@ -99,6 +108,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dxfFileType => 'DXF-Zeichnung';
+
+  @override
+  String get dgnFileType => 'DGN-Zeichnung';
 
   @override
   String get drawingsFileType => 'Zeichnungen';
@@ -231,6 +243,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Als DXF speichern…';
+
+  @override
+  String get saveAsDgn => 'Als DGN speichern…';
 
   @override
   String get addShxFonts => 'SHX-Schriften hinzufügen…';
@@ -646,6 +661,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get editDefinition => 'Attributdefinition bearbeiten';
+
+  @override
+  String hintEditingBlock(String name) {
+    return 'Block $name wird bearbeitet. Änderungen erscheinen überall, wo er eingefügt ist.';
+  }
+
+  @override
+  String get closeBlock => 'Block schließen';
 
   @override
   String get attributesNeedBlock =>
@@ -1166,4 +1189,30 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.';
+
+  @override
+  String get paperPortrait => 'Hochformat';
+
+  @override
+  String get paperLandscape => 'Querformat';
+
+  @override
+  String get solidUnion => 'Vereinigung';
+
+  @override
+  String get solidSubtraction => 'Differenz';
+
+  @override
+  String get solidIntersection => 'Schnittmenge';
+
+  @override
+  String get solidPickOther =>
+      'Klicken Sie auf den Volumenkörper, mit dem kombiniert wird.';
+
+  @override
+  String get solidPickTool =>
+      'Klicken Sie auf den Volumenkörper, der abgezogen wird.';
+
+  @override
+  String get solidSeparate => 'Trennen';
 }

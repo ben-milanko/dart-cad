@@ -807,4 +807,31 @@ void main() {
     expect(snap.find(0, 200, 1, include: visible), isNull);
     expect(snap.find(0, 300, 1, include: visible), isNotNull);
   });
+
+  test('edited and copied entities lead back to the original', () {
+    final line = CadLine(
+      const CadEntityProps(),
+      start: CadVec3.zero,
+      end: const CadVec3(1, 0),
+    );
+    final d = CadDrawing(
+      layers: {'0': const CadLayer('0')},
+      modelSpace: [line],
+    );
+    final session = CadEditSession(d);
+    final copy = session
+        .transform(
+          d.modelSpace,
+          [line],
+          CadMatrix.translation(5, 0),
+          copy: true,
+        )
+        .single;
+    expect(originalEntity(copy), same(line));
+    session.setProps(d.modelSpace, [line], (p) => p.copyWith(lineweight: 50));
+    expect(originalEntity(d.modelSpace.first), same(line));
+    session.renameLayer('0', 'A');
+    expect(originalEntity(d.modelSpace.first), same(line));
+    expect(originalEntity(d.modelSpace.last), same(line));
+  });
 }

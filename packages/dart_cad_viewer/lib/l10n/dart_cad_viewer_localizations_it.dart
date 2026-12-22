@@ -174,6 +174,11 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get modelSpace => 'Modello';
 
   @override
+  String blockSpace(String name) {
+    return 'Blocco: $name';
+  }
+
+  @override
   String get formatUnknown => 'Sconosciuto';
 
   @override
@@ -308,6 +313,12 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get commandInsert => 'Inserisci blocco';
 
   @override
+  String get commandEditBlock => 'Modifica blocco';
+
+  @override
+  String get commandUpdateAttributes => 'Aggiorna attributi';
+
+  @override
   String get commandPoint => 'Punto';
 
   @override
@@ -410,6 +421,16 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Inserire un blocco';
+
+  @override
+  String get helpBedit => 'Modificare un blocco ovunque sia inserito';
+
+  @override
+  String get helpBclose => 'Uscire dal blocco in modifica';
+
+  @override
+  String get helpAttsync =>
+      'Dare ai blocchi inseriti gli attributi attuali del loro blocco';
 
   @override
   String get helpDimlinear => 'Quota orizzontale o verticale';
@@ -594,6 +615,13 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Immettere il nome del blocco da inserire';
+
+  @override
+  String get promptEditBlock => 'Immettere il nome del blocco da modificare';
+
+  @override
+  String get promptSyncBlock =>
+      'Immettere il nome del blocco di cui aggiornare i riferimenti';
 
   @override
   String get promptInsertionPoint => 'Specificare il punto di inserimento';
@@ -910,6 +938,22 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'Non esiste alcun blocco \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString riferimenti di blocco aggiornati.',
+      one: '1 riferimento di blocco aggiornato.',
+      zero: 'Niente da aggiornare.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1622,4 +1666,127 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Stile';
+
+  @override
+  String get newLayout => 'Nuovo layout';
+
+  @override
+  String get copyLayout => 'Copia layout';
+
+  @override
+  String get renameLayout => 'Rinomina layout';
+
+  @override
+  String get deleteLayout => 'Elimina layout';
+
+  @override
+  String get pageSetup => 'Imposta pagina';
+
+  @override
+  String get layoutMenu => 'Opzioni layout';
+
+  @override
+  String get layoutNameTaken => 'Esiste già un layout con questo nome';
+
+  @override
+  String get layoutNameInvalid =>
+      'Un nome non può superare 255 caratteri né contenere < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Nuvola di revisione';
+
+  @override
+  String get commandOverkill => 'Rimuovi duplicati';
+
+  @override
+  String get commandPurge => 'Elimina';
+
+  @override
+  String get helpCloud => 'Nuvola di revisione attorno a una modifica';
+
+  @override
+  String get helpOverkill => 'Rimuovere oggetti duplicati e sovrapposti';
+
+  @override
+  String get helpPurge => 'Rimuovere blocchi, layer e stili non usati';
+
+  @override
+  String get keywordArcLength => 'Lunghezza arco';
+
+  @override
+  String get keywordRectangular => 'Rettangolare';
+
+  @override
+  String get keywordPolygonal => 'Poligonale';
+
+  @override
+  String get keywordBlocks => 'Blocchi';
+
+  @override
+  String get keywordLayers => 'Layer';
+
+  @override
+  String get keywordLinetypes => 'Tipi di linea';
+
+  @override
+  String get keywordTextStyles => 'Stili di testo';
+
+  @override
+  String get keywordDimStyles => 'Stili di quota';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Specificare lunghezza arco <$length>';
+  }
+
+  @override
+  String get promptCloudObject =>
+      'Selezionare l\'oggetto da trasformare in nuvola';
+
+  @override
+  String get promptPurge => 'Scegliere cosa rimuovere (Enter per finire)';
+
+  @override
+  String get noteCloudUnsupported =>
+      'Quell\'oggetto non può diventare una nuvola';
+
+  @override
+  String get noteNoDuplicates => 'Nessun oggetto duplicato o sovrapposto';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Duplicati rimossi: $duplicatesString, uniti ad altri: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Niente di inutilizzato da rimuovere';
+
+  @override
+  String noteUnused(String list) {
+    return 'Non usati: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Rimossi: $list';
+  }
+
+  @override
+  String get promptBlocksAlong => 'Allineare i blocchi all\'oggetto? <Sì>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Blocchi aggiunti: $countString';
+  }
 }
