@@ -4,6 +4,7 @@ import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 
 import 'entity_ops.dart';
+import 'viewport.dart';
 
 /// What dragging a grip does.
 enum CadGripKind {
@@ -134,7 +135,14 @@ List<CadGrip> gripsOf(CadEntity e) {
     case CadInsert(:final position, :final normal):
       return [_g(_wcs(normal, position), mv, 0)];
     case CadViewport(:final center):
-      return [_g(center, mv, 0)];
+      final b = viewportBounds(e);
+      return [
+        _g(center, mv, 0),
+        _g(CadVec3(b.minX, b.minY), s, 1),
+        _g(CadVec3(b.maxX, b.minY), s, 2),
+        _g(CadVec3(b.maxX, b.maxY), s, 3),
+        _g(CadVec3(b.minX, b.maxY), s, 4),
+      ];
     case CadHatch():
       return const [];
     case CadLeader(:final vertices):
@@ -282,6 +290,15 @@ CadEntity moveGrip(CadEntity e, CadGrip g, double x, double y) {
       final next = [...boundary];
       next[g.index] = CadVec3(x, y, boundary[g.index].z);
       return CadWipeout(p, boundary: next, frame: e.frame);
+    case CadViewport():
+      final b = viewportBounds(e);
+      final right = g.index == 2 || g.index == 3, top = g.index > 2;
+      return resizeViewport(
+        e,
+        CadBounds()
+          ..add(right ? b.minX : b.maxX, top ? b.minY : b.maxY)
+          ..add(x, y),
+      );
     default:
       return transformEntity(e, CadMatrix.translation(x - g.x, y - g.y));
   }
