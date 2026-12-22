@@ -486,13 +486,13 @@ void main() {
         final f = b.entity(DwgType.spline, 0x41);
         f.d.bl(2);
         if (v.isR2013Plus) {
+          f.d.bl(1 | 4);
           f.d.bl(1);
-          f.d.bl(0);
         }
         f.d.bl(3);
         f.d.bd(0.001);
         f.d.bd3(const CadVec3(1, 0));
-        f.d.bd3(const CadVec3(1, 0));
+        f.d.bd3(CadVec3.zero);
         f.d.bl(2);
         f.d.bd3(const CadVec3(0, 0));
         f.d.bd3(const CadVec3(5, 5));
@@ -506,6 +506,13 @@ void main() {
         expect(s[0].weights, [1, 2, 1]);
         expect(s[1].fitPoints.last, const CadVec3(5, 5));
         expect(s[1].controlPoints, isEmpty);
+        expect(s[1].startTangent, const CadVec3(1, 0));
+        expect(s[1].endTangent, isNull);
+        expect(s[1].closed, v.isR2013Plus);
+        expect(
+          s[1].spacing,
+          v.isR2013Plus ? CadSplineSpacing.squareRoot : CadSplineSpacing.chord,
+        );
       });
 
       test('hatches: polyline and edge loops, pattern lines', () {

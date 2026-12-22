@@ -246,7 +246,12 @@ CadEntity moveGrip(CadEntity e, CadGrip g, double x, double y) {
         knots: e.knots,
         controlPoints: fit ? e.controlPoints : pts,
         weights: e.weights,
-        fitPoints: fit ? pts : e.fitPoints,
+        // The curve no longer passes its fit points once a control point
+        // has moved.
+        fitPoints: fit ? pts : const [],
+        startTangent: fit ? e.startTangent : null,
+        endTangent: fit ? e.endTangent : null,
+        spacing: e.spacing,
         closed: e.closed,
       );
     case CadLeader(:final vertices):
