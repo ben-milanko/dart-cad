@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'acis.dart';
 import 'bit_reader.dart';
 import 'dwg_reader.dart';
 import 'leaders.dart';
@@ -263,7 +264,7 @@ class DwgEntityDecoder {
       if (block != null) b.dimensionBlocks[e] = block;
       return single(e);
     }
-    return _picture(o, h, p);
+    return _picture(o, h, p) ?? _edges(o, h, p);
   }
 
   /// An object of a type this reader doesn't know, by the picture stored
@@ -291,6 +292,39 @@ class DwgEntityDecoder {
       o.typeName,
       h,
       (_) => [CadInsert(p, block: block, position: CadVec3.zero)],
+    );
+  }
+
+  /// The edges of a solid, surface or region, as one object. Null when its
+  /// shape isn't in the file, or in a way this doesn't read.
+  DwgEntityRecord? _edges(DwgObject o, DwgEntityHeader h, CadEntityProps p) {
+    final sab = b.solids[o.handle];
+    if (sab == null) return null;
+    final edges = h.invisible
+        ? const <CadEntity>[]
+        : readAcisEdges(
+            sab,
+            const CadEntityProps(
+              color: CadColor.byBlock,
+              linetype: CadLinetypeRef.byBlock,
+              lineweight: CadLineweight.byBlock,
+              opacity: CadOpacity.byBlock,
+            ),
+          );
+    if (edges.isEmpty && !h.invisible) return null;
+    return DwgEntityRecord(
+      o.handle,
+      o.type,
+      o.typeName,
+      h,
+      (_) => [
+        if (edges.isNotEmpty)
+          CadInsert(
+            p,
+            block: b.addEdges(o.typeName, edges),
+            position: CadVec3.zero,
+          ),
+      ],
     );
   }
 
