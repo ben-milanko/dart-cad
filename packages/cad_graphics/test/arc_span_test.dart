@@ -310,10 +310,13 @@ void main() {
         constantWidth: 1,
       ),
     ]);
-    for (final p in prims) {
-      final r = (p as CadFill).rings.single;
-      final x = (r[0] + r[2] + r[4] + r[6]) / 4;
-      final y = (r[1] + r[3] + r[5] + r[7]) / 4;
+    // One band: out along one edge, back along the other.
+    final r = (prims.single as CadFill).rings.single;
+    final n = r.length ~/ 2;
+    for (var i = 0; i + 1 < n ~/ 2; i++) {
+      final corners = [i, i + 1, n - 2 - i, n - 1 - i];
+      final x = corners.fold(0.0, (t, k) => t + r[2 * k]) / 4;
+      final y = corners.fold(0.0, (t, k) => t + r[2 * k + 1]) / 4;
       expect(math.sqrt(x * x + y * y), closeTo(1000, 0.03));
     }
   });
