@@ -402,5 +402,11 @@
   "sketchPickFirst": "Select lines, circles or points to constrain them.",
   "sketchDimensions": "Dimensions",
   "sketchDefined": "Fully defined",
-  "sketchFree": "{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}"
+  "sketchFree": "{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}",
+  "pdfScaleFit": "Fit to the paper",
+  "pdfScaleHelp": "For the model. Layouts keep their own scale.",
+  "pdfCutOff": "The drawing is bigger than the paper at this scale, so its edges are cut off.",
+  "pdfArea": "Part of the model",
+  "pdfAreaAll": "Everything",
+  "pdfAreaView": "What the window shows"
 }

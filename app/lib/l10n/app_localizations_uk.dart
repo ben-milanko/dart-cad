@@ -1462,4 +1462,23 @@ class AppLocalizationsUk extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'Вписати в аркуш';
+
+  @override
+  String get pdfScaleHelp => 'Для моделі. Аркуші зберігають власний масштаб.';
+
+  @override
+  String get pdfCutOff =>
+      'У цьому масштабі креслення більше за аркуш, тому краї обрізано.';
+
+  @override
+  String get pdfArea => 'Частина моделі';
+
+  @override
+  String get pdfAreaAll => 'Усе';
+
+  @override
+  String get pdfAreaView => 'Видиме у вікні';
 }

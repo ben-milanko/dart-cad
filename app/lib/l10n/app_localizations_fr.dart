@@ -1451,4 +1451,24 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'Ajuster au papier';
+
+  @override
+  String get pdfScaleHelp =>
+      'Pour le modèle. Les présentations gardent leur propre échelle.';
+
+  @override
+  String get pdfCutOff =>
+      'À cette échelle, le dessin est plus grand que le papier : ses bords sont coupés.';
+
+  @override
+  String get pdfArea => 'Partie du modèle';
+
+  @override
+  String get pdfAreaAll => 'Tout';
+
+  @override
+  String get pdfAreaView => 'Ce que montre la fenêtre';
 }

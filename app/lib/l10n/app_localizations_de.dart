@@ -1455,4 +1455,24 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'An das Papier anpassen';
+
+  @override
+  String get pdfScaleHelp =>
+      'Für das Modell. Layouts behalten ihren eigenen Maßstab.';
+
+  @override
+  String get pdfCutOff =>
+      'Die Zeichnung ist in diesem Maßstab größer als das Papier, die Ränder sind daher abgeschnitten.';
+
+  @override
+  String get pdfArea => 'Teil des Modells';
+
+  @override
+  String get pdfAreaAll => 'Alles';
+
+  @override
+  String get pdfAreaView => 'Was das Fenster zeigt';
 }

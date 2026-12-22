@@ -1447,4 +1447,24 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'Adatta al foglio';
+
+  @override
+  String get pdfScaleHelp =>
+      'Per il modello. I layout mantengono la propria scala.';
+
+  @override
+  String get pdfCutOff =>
+      'A questa scala il disegno è più grande del foglio, quindi i bordi sono tagliati.';
+
+  @override
+  String get pdfArea => 'Parte del modello';
+
+  @override
+  String get pdfAreaAll => 'Tutto';
+
+  @override
+  String get pdfAreaView => 'Ciò che mostra la finestra';
 }

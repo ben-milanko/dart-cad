@@ -402,5 +402,11 @@
   "sketchPickFirst": "선, 원 또는 점을 선택하여 구속하세요.",
   "sketchDimensions": "치수",
   "sketchDefined": "완전히 정의됨",
-  "sketchFree": "{count, plural, other{정해지지 않은 크기 또는 위치 {count}개}}"
+  "sketchFree": "{count, plural, other{정해지지 않은 크기 또는 위치 {count}개}}",
+  "pdfScaleFit": "용지에 맞춤",
+  "pdfScaleHelp": "모형에 적용됩니다. 배치는 자체 축척을 유지합니다.",
+  "pdfCutOff": "이 축척에서는 도면이 용지보다 커서 가장자리가 잘립니다.",
+  "pdfArea": "모형 범위",
+  "pdfAreaAll": "전체",
+  "pdfAreaView": "창에 보이는 부분"
 }

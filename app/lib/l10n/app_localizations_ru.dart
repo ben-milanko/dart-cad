@@ -1460,4 +1460,23 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'Вписать в лист';
+
+  @override
+  String get pdfScaleHelp => 'Для модели. Листы сохраняют собственный масштаб.';
+
+  @override
+  String get pdfCutOff =>
+      'В этом масштабе чертёж больше листа, поэтому края обрезаны.';
+
+  @override
+  String get pdfArea => 'Часть модели';
+
+  @override
+  String get pdfAreaAll => 'Всё';
+
+  @override
+  String get pdfAreaView => 'Видимое в окне';
 }
