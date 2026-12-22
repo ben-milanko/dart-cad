@@ -1591,6 +1591,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close corners'**
   String get sheetCloseCorners;
+
+  /// Page title, heading and file type name: 3D solids.
+  ///
+  /// In en, this message translates to:
+  /// **'Solids'**
+  String get solids;
+
+  /// Heading over the buttons that add a solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get solidAdd;
+
+  /// A box-shaped solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Box'**
+  String get solidBox;
+
+  /// A wedge-shaped solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Wedge'**
+  String get solidWedge;
+
+  /// A cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder'**
+  String get solidCylinder;
+
+  /// A cone, or a cone cut off flat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cone'**
+  String get solidCone;
+
+  /// A sphere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sphere'**
+  String get solidSphere;
+
+  /// A ring-shaped solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Torus'**
+  String get solidTorus;
+
+  /// A solid made by moving an outline up.
+  ///
+  /// In en, this message translates to:
+  /// **'Extrusion'**
+  String get solidExtrusion;
+
+  /// A solid made by turning an outline about a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Revolution'**
+  String get solidRevolution;
+
+  /// Button: extrudes the outline selected in the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Extrude outline'**
+  String get solidExtrude;
+
+  /// Button: revolves the outline selected in the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Revolve outline'**
+  String get solidRevolve;
+
+  /// Hint shown when no outline was selected.
+  ///
+  /// In en, this message translates to:
+  /// **'To extrude or revolve, select closed outlines in the drawing first. A single line selected with them is the axis to revolve about.'**
+  String get solidOutlineHint;
+
+  /// Number field: radius of a cone at its top.
+  ///
+  /// In en, this message translates to:
+  /// **'Top radius'**
+  String get solidTopRadius;
+
+  /// Number field: radius of a torus's tube.
+  ///
+  /// In en, this message translates to:
+  /// **'Tube radius'**
+  String get solidTubeRadius;
+
+  /// Label of a solid's volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get solidVolume;
+
+  /// Tooltip of the button that removes the solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete solid'**
+  String get solidDelete;
+
+  /// Menu item: opens a saved file of solids.
+  ///
+  /// In en, this message translates to:
+  /// **'Open solids…'**
+  String get solidOpen;
+
+  /// Menu item: saves the solids to a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Save solids…'**
+  String get solidSave;
+
+  /// Menu item: exports the solids as a STEP file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export STEP…'**
+  String get solidExportStep;
+
+  /// Menu item: exports the solids as an STL file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export STL…'**
+  String get solidExportStl;
+
+  /// Message when Extrude or Revolve is started without a usable selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a closed outline first.'**
+  String get solidNeedsOutline;
 }
 
 class _AppLocalizationsDelegate

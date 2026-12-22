@@ -893,4 +893,71 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Tutup sudut';
+
+  @override
+  String get solids => 'Benda padat';
+
+  @override
+  String get solidAdd => 'Tambah';
+
+  @override
+  String get solidBox => 'Kotak';
+
+  @override
+  String get solidWedge => 'Baji';
+
+  @override
+  String get solidCylinder => 'Silinder';
+
+  @override
+  String get solidCone => 'Kerucut';
+
+  @override
+  String get solidSphere => 'Bola';
+
+  @override
+  String get solidTorus => 'Torus';
+
+  @override
+  String get solidExtrusion => 'Ekstrusi';
+
+  @override
+  String get solidRevolution => 'Revolusi';
+
+  @override
+  String get solidExtrude => 'Ekstrusi garis tepi';
+
+  @override
+  String get solidRevolve => 'Putar garis tepi';
+
+  @override
+  String get solidOutlineHint =>
+      'Untuk mengekstrusi atau memutar, pilih dahulu garis tepi tertutup di gambar. Satu garis yang ikut dipilih menjadi sumbunya.';
+
+  @override
+  String get solidTopRadius => 'Radius atas';
+
+  @override
+  String get solidTubeRadius => 'Radius tabung';
+
+  @override
+  String get solidVolume => 'Volume';
+
+  @override
+  String get solidDelete => 'Hapus benda padat';
+
+  @override
+  String get solidOpen => 'Buka benda padat…';
+
+  @override
+  String get solidSave => 'Simpan benda padat…';
+
+  @override
+  String get solidExportStep => 'Ekspor STEP…';
+
+  @override
+  String get solidExportStl => 'Ekspor STL…';
+
+  @override
+  String get solidNeedsOutline => 'Pilih garis tepi tertutup terlebih dahulu.';
 }

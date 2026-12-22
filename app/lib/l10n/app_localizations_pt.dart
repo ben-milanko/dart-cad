@@ -896,4 +896,71 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Fechar cantos';
+
+  @override
+  String get solids => 'Sólidos';
+
+  @override
+  String get solidAdd => 'Adicionar';
+
+  @override
+  String get solidBox => 'Caixa';
+
+  @override
+  String get solidWedge => 'Cunha';
+
+  @override
+  String get solidCylinder => 'Cilindro';
+
+  @override
+  String get solidCone => 'Cone';
+
+  @override
+  String get solidSphere => 'Esfera';
+
+  @override
+  String get solidTorus => 'Toro';
+
+  @override
+  String get solidExtrusion => 'Extrusão';
+
+  @override
+  String get solidRevolution => 'Revolução';
+
+  @override
+  String get solidExtrude => 'Extrudar contorno';
+
+  @override
+  String get solidRevolve => 'Revolucionar contorno';
+
+  @override
+  String get solidOutlineHint =>
+      'Para extrudar ou revolucionar, selecione primeiro contornos fechados no desenho. Uma linha avulsa selecionada com eles é o eixo.';
+
+  @override
+  String get solidTopRadius => 'Raio superior';
+
+  @override
+  String get solidTubeRadius => 'Raio do tubo';
+
+  @override
+  String get solidVolume => 'Volume';
+
+  @override
+  String get solidDelete => 'Excluir sólido';
+
+  @override
+  String get solidOpen => 'Abrir sólidos…';
+
+  @override
+  String get solidSave => 'Salvar sólidos…';
+
+  @override
+  String get solidExportStep => 'Exportar STEP…';
+
+  @override
+  String get solidExportStl => 'Exportar STL…';
+
+  @override
+  String get solidNeedsOutline => 'Selecione primeiro um contorno fechado.';
 }

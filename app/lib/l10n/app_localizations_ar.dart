@@ -909,4 +909,71 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'إغلاق الزوايا';
+
+  @override
+  String get solids => 'المجسمات';
+
+  @override
+  String get solidAdd => 'إضافة';
+
+  @override
+  String get solidBox => 'صندوق';
+
+  @override
+  String get solidWedge => 'إسفين';
+
+  @override
+  String get solidCylinder => 'أسطوانة';
+
+  @override
+  String get solidCone => 'مخروط';
+
+  @override
+  String get solidSphere => 'كرة';
+
+  @override
+  String get solidTorus => 'طارة';
+
+  @override
+  String get solidExtrusion => 'بثق';
+
+  @override
+  String get solidRevolution => 'دوران';
+
+  @override
+  String get solidExtrude => 'بثق المحيط';
+
+  @override
+  String get solidRevolve => 'تدوير المحيط';
+
+  @override
+  String get solidOutlineHint =>
+      'للبثق أو التدوير، حدد أولاً محيطات مغلقة في الرسم. الخط المنفرد المحدد معها هو محور الدوران.';
+
+  @override
+  String get solidTopRadius => 'نصف القطر العلوي';
+
+  @override
+  String get solidTubeRadius => 'نصف قطر الأنبوب';
+
+  @override
+  String get solidVolume => 'الحجم';
+
+  @override
+  String get solidDelete => 'حذف المجسم';
+
+  @override
+  String get solidOpen => 'فتح مجسمات…';
+
+  @override
+  String get solidSave => 'حفظ المجسمات…';
+
+  @override
+  String get solidExportStep => 'تصدير STEP…';
+
+  @override
+  String get solidExportStl => 'تصدير STL…';
+
+  @override
+  String get solidNeedsOutline => 'حدد أولاً محيطًا مغلقًا.';
 }

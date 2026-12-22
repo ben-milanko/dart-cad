@@ -898,4 +898,71 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Hoeken sluiten';
+
+  @override
+  String get solids => 'Solids';
+
+  @override
+  String get solidAdd => 'Toevoegen';
+
+  @override
+  String get solidBox => 'Blok';
+
+  @override
+  String get solidWedge => 'Wig';
+
+  @override
+  String get solidCylinder => 'Cilinder';
+
+  @override
+  String get solidCone => 'Kegel';
+
+  @override
+  String get solidSphere => 'Bol';
+
+  @override
+  String get solidTorus => 'Torus';
+
+  @override
+  String get solidExtrusion => 'Extrusie';
+
+  @override
+  String get solidRevolution => 'Omwenteling';
+
+  @override
+  String get solidExtrude => 'Omtrek extruderen';
+
+  @override
+  String get solidRevolve => 'Omtrek wentelen';
+
+  @override
+  String get solidOutlineHint =>
+      'Selecteer eerst gesloten omtrekken in de tekening om te extruderen of te wentelen. Een losse lijn die mee is geselecteerd, is de as.';
+
+  @override
+  String get solidTopRadius => 'Bovenradius';
+
+  @override
+  String get solidTubeRadius => 'Buisradius';
+
+  @override
+  String get solidVolume => 'Volume';
+
+  @override
+  String get solidDelete => 'Solid verwijderen';
+
+  @override
+  String get solidOpen => 'Solids openen…';
+
+  @override
+  String get solidSave => 'Solids opslaan…';
+
+  @override
+  String get solidExportStep => 'STEP exporteren…';
+
+  @override
+  String get solidExportStl => 'STL exporteren…';
+
+  @override
+  String get solidNeedsOutline => 'Selecteer eerst een gesloten omtrek.';
 }

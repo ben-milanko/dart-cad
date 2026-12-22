@@ -899,4 +899,71 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Ecken schließen';
+
+  @override
+  String get solids => 'Volumenkörper';
+
+  @override
+  String get solidAdd => 'Hinzufügen';
+
+  @override
+  String get solidBox => 'Quader';
+
+  @override
+  String get solidWedge => 'Keil';
+
+  @override
+  String get solidCylinder => 'Zylinder';
+
+  @override
+  String get solidCone => 'Kegel';
+
+  @override
+  String get solidSphere => 'Kugel';
+
+  @override
+  String get solidTorus => 'Torus';
+
+  @override
+  String get solidExtrusion => 'Extrusion';
+
+  @override
+  String get solidRevolution => 'Rotationskörper';
+
+  @override
+  String get solidExtrude => 'Kontur extrudieren';
+
+  @override
+  String get solidRevolve => 'Kontur rotieren';
+
+  @override
+  String get solidOutlineHint =>
+      'Zum Extrudieren oder Rotieren wählen Sie zuerst geschlossene Konturen in der Zeichnung. Eine einzelne mit ausgewählte Linie ist die Drehachse.';
+
+  @override
+  String get solidTopRadius => 'Oberer Radius';
+
+  @override
+  String get solidTubeRadius => 'Rohrradius';
+
+  @override
+  String get solidVolume => 'Volumen';
+
+  @override
+  String get solidDelete => 'Volumenkörper löschen';
+
+  @override
+  String get solidOpen => 'Volumenkörper öffnen…';
+
+  @override
+  String get solidSave => 'Volumenkörper speichern…';
+
+  @override
+  String get solidExportStep => 'STEP exportieren…';
+
+  @override
+  String get solidExportStl => 'STL exportieren…';
+
+  @override
+  String get solidNeedsOutline => 'Wählen Sie zuerst eine geschlossene Kontur.';
 }

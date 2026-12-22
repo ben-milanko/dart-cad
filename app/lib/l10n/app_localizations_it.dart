@@ -896,4 +896,71 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Chiudi angoli';
+
+  @override
+  String get solids => 'Solidi';
+
+  @override
+  String get solidAdd => 'Aggiungi';
+
+  @override
+  String get solidBox => 'Parallelepipedo';
+
+  @override
+  String get solidWedge => 'Cuneo';
+
+  @override
+  String get solidCylinder => 'Cilindro';
+
+  @override
+  String get solidCone => 'Cono';
+
+  @override
+  String get solidSphere => 'Sfera';
+
+  @override
+  String get solidTorus => 'Toro';
+
+  @override
+  String get solidExtrusion => 'Estrusione';
+
+  @override
+  String get solidRevolution => 'Rivoluzione';
+
+  @override
+  String get solidExtrude => 'Estrudi contorno';
+
+  @override
+  String get solidRevolve => 'Ruota contorno';
+
+  @override
+  String get solidOutlineHint =>
+      'Per estrudere o ruotare, selezionare prima dei contorni chiusi nel disegno. Una linea singola selezionata con essi è l\'asse di rotazione.';
+
+  @override
+  String get solidTopRadius => 'Raggio superiore';
+
+  @override
+  String get solidTubeRadius => 'Raggio del tubo';
+
+  @override
+  String get solidVolume => 'Volume';
+
+  @override
+  String get solidDelete => 'Elimina solido';
+
+  @override
+  String get solidOpen => 'Apri solidi…';
+
+  @override
+  String get solidSave => 'Salva solidi…';
+
+  @override
+  String get solidExportStep => 'Esporta STEP…';
+
+  @override
+  String get solidExportStl => 'Esporta STL…';
+
+  @override
+  String get solidNeedsOutline => 'Selezionare prima un contorno chiuso.';
 }
