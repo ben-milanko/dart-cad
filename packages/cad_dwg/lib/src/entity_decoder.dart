@@ -51,6 +51,10 @@ class DwgEntityDecoder {
 
   final DwgDrawingBuilder b;
 
+  /// The handles of the objects that each associative hatch follows, for
+  /// each of its loops.
+  final hatchSources = Map<CadHatch, List<List<int>>>.identity();
+
   CadEntityProps _props(DwgEntityHeader h) => CadEntityProps(
     layer: b.layerName(h.layer),
     color: h.color,
@@ -613,9 +617,10 @@ class DwgEntityDecoder {
     final normal = r.read3BD();
     final name = o.readTV();
     final solid = r.readBit();
-    r.readBit(); // associative
+    final associative = r.readBit();
     final numPaths = r.readBL();
     final loops = <List<CadPolylineVertex>>[];
+    final counts = <int>[];
     var pixelSize = false;
     for (var i = 0; i < numPaths; i++) {
       final flag = r.readBL();
@@ -635,7 +640,7 @@ class DwgEntityDecoder {
         }
         loops.add(loop);
       }
-      r.readBL(); // boundary object handle count
+      counts.add(r.readBL());
     }
     r.readBS(); // style
     r.readBS(); // pattern type
@@ -661,7 +666,10 @@ class DwgEntityDecoder {
       }
     }
     if (pixelSize) r.readBD();
-    return CadHatch(
+    final (sources, seed) = associative && normal.isUnitZ
+        ? _hatchLink(o, counts)
+        : (null, null);
+    final hatch = CadHatch(
       p,
       loops: loops,
       solid: solid,
@@ -669,7 +677,34 @@ class DwgEntityDecoder {
       patternLines: lines,
       elevation: z,
       normal: normal,
+      seed: seed,
     );
+    if (sources != null) hatchSources[hatch] = sources;
+    return hatch;
+  }
+
+  /// The end of a hatch: the points picked to make it, and in the handle
+  /// stream the objects around it, [counts] of them for each loop. Nothing
+  /// if that is damaged, as the hatch can be drawn without.
+  (List<List<int>>?, CadVec3?) _hatchLink(DwgObject o, List<int> counts) {
+    try {
+      CadVec3? seed;
+      final n = o.data.readBL();
+      // Often on a corner in real files, or where the hatch was before it
+      // was moved, so not to be relied on.
+      for (var i = 0; i < n; i++) {
+        final at = o.data.read2RD();
+        seed ??= at;
+      }
+      return (
+        [
+          for (final c in counts) [for (var i = 0; i < c; i++) o.readHandle()],
+        ],
+        seed,
+      );
+    } on DwgFormatException {
+      return (null, null);
+    }
   }
 
   /// An edge-defined hatch boundary, as one loop.
