@@ -1748,6 +1748,18 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
     return 'Blocks added: $countString';
   }
+
+  @override
+  String get promptLeaderStart => 'Specify what the arrow points at';
+
+  @override
+  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+
+  @override
+  String get promptLeaderText => 'Enter the note (Enter for none)';
+
+  @override
+  String get helpLeader => 'Arrow with a note';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3490,6 +3502,18 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
     return 'Blocks added: $countString';
   }
+
+  @override
+  String get promptLeaderStart => 'Specify what the arrow points at';
+
+  @override
+  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+
+  @override
+  String get promptLeaderText => 'Enter the note (Enter for none)';
+
+  @override
+  String get helpLeader => 'Arrow with a note';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5232,4 +5256,16 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
     return 'Blocks added: $countString';
   }
+
+  @override
+  String get promptLeaderStart => 'Specify what the arrow points at';
+
+  @override
+  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+
+  @override
+  String get promptLeaderText => 'Enter the note (Enter for none)';
+
+  @override
+  String get helpLeader => 'Arrow with a note';
 }
