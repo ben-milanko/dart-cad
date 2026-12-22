@@ -66,6 +66,8 @@
   "entityBlockReference": "블록 참조",
   "entityViewport": "뷰포트",
   "entityHatch": "해치",
+  "entityLeader": "지시선",
+  "entityImage": "이미지",
   "commandLine": "선",
   "commandPolyline": "폴리선",
   "commandCircle": "원",

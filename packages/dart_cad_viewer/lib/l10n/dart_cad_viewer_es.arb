@@ -66,6 +66,8 @@
   "entityBlockReference": "Referencia a bloque",
   "entityViewport": "Ventana gráfica",
   "entityHatch": "Sombreado",
+  "entityLeader": "Directriz",
+  "entityImage": "Imagen",
   "commandLine": "Línea",
   "commandPolyline": "Polilínea",
   "commandCircle": "Círculo",

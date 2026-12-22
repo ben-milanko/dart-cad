@@ -66,6 +66,8 @@
   "entityBlockReference": "Referência de bloco",
   "entityViewport": "Janela de visualização",
   "entityHatch": "Hachura",
+  "entityLeader": "Chamada",
+  "entityImage": "Imagem",
   "commandLine": "Linha",
   "commandPolyline": "Polilinha",
   "commandCircle": "Círculo",

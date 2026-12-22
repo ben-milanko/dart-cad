@@ -65,6 +65,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get discard => 'تجاهل';
 
   @override
+  String overwriteTitle(String name) {
+    return 'استبدال $name؟';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'سيُحذف من الملف: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'سيُحفظ بشكل مبسّط: $items';
+  }
+
+  @override
+  String get overwriteUnreadable => 'تعذّرت قراءة أجزاء من هذا الملف وستُفقد.';
+
+  @override
+  String get saveCopy => 'حفظ نسخة…';
+
+  @override
+  String get overwrite => 'استبدال';
+
+  @override
   String get untitled => 'بلا عنوان';
 
   @override

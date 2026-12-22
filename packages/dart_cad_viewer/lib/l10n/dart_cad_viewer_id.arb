@@ -66,6 +66,8 @@
   "entityBlockReference": "Referensi Blok",
   "entityViewport": "Viewport",
   "entityHatch": "Arsiran",
+  "entityLeader": "Garis penunjuk",
+  "entityImage": "Gambar",
   "commandLine": "Garis",
   "commandPolyline": "Polilini",
   "commandCircle": "Lingkaran",

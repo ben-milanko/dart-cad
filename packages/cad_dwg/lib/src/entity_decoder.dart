@@ -43,12 +43,6 @@ class _Vertex {
   final double bulge, startWidth, endWidth;
 }
 
-class _Attrib {
-  _Attrib(this.text, this.invisible);
-  final CadText text;
-  final bool invisible;
-}
-
 /// Decodes entity objects (spec 20.4) into [DwgEntityRecord]s.
 class DwgEntityDecoder {
   DwgEntityDecoder(this.b);
@@ -147,8 +141,7 @@ class DwgEntityDecoder {
         return single(_text(o, p));
       case DwgType.attrib:
         final t = _text(o, p);
-        final invisible = _attribTail(o);
-        return rec((_) => const [])..payload = _Attrib(t, invisible);
+        return rec((_) => const [])..payload = _attribute(t, o);
       case DwgType.mtext:
         return single(_mtext(o, p));
       case DwgType.lwpolyline:
@@ -326,18 +319,42 @@ class DwgEntityDecoder {
     );
   }
 
-  /// Reads the ATTRIB fields after the text; returns the invisible flag.
-  bool _attribTail(DwgObject o) {
+  /// Reads the ATTRIB fields after the text [t].
+  CadAttribute _attribute(CadText t, DwgObject o) {
+    final (tag, flags) = _attribTail(o);
+    return CadAttribute(
+      t.props,
+      tag: tag,
+      hidden: flags & 1 != 0,
+      constant: flags & 2 != 0,
+      verify: flags & 4 != 0,
+      preset: flags & 8 != 0,
+      text: t.text,
+      position: t.position,
+      alignPoint: t.alignPoint,
+      height: t.height,
+      rotation: t.rotation,
+      widthFactor: t.widthFactor,
+      oblique: t.oblique,
+      hAlign: t.hAlign,
+      vAlign: t.vAlign,
+      style: t.style,
+      normal: t.normal,
+    );
+  }
+
+  /// The tag and flags of an ATTRIB.
+  (String, int) _attribTail(DwgObject o) {
     final r = o.data;
     if (o.version.isR2010Plus) r.readRC();
     if (o.version.isR2018Plus) {
       final type = r.readRC();
       // Multi-line attributes embed an MTEXT; draw the single-line text only.
-      if (type == 2 || type == 4) return false;
+      if (type == 2 || type == 4) return ('', 0);
     }
-    o.readTV(); // tag
+    final tag = o.readTV();
     r.readBS();
-    return r.readRC() & 1 != 0;
+    return (tag, r.readRC());
   }
 
   CadMText _mtext(DwgObject o, CadEntityProps p) {
@@ -786,7 +803,7 @@ class DwgEntityDecoder {
           normal: normal,
           attributes: [
             for (final c in self.children)
-              if (c.payload case _Attrib a when !a.invisible) a.text,
+              if (c.payload case final CadAttribute a) a,
           ],
         ),
       ];

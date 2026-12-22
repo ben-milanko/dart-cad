@@ -66,6 +66,8 @@
   "entityBlockReference": "Odniesienie bloku",
   "entityViewport": "Rzutnia",
   "entityHatch": "Kreskowanie",
+  "entityLeader": "Linia odniesienia",
+  "entityImage": "Obraz",
   "commandLine": "Linia",
   "commandPolyline": "Polilinia",
   "commandCircle": "Okrąg",

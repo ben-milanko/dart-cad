@@ -66,6 +66,31 @@ class AppLocalizationsHi extends AppLocalizations {
   String get discard => 'छोड़ें';
 
   @override
+  String overwriteTitle(String name) {
+    return '$name को अधिलेखित करें?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'फ़ाइल से हटाया जाएगा: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'सरल रूप में सहेजा जाएगा: $items';
+  }
+
+  @override
+  String get overwriteUnreadable =>
+      'इस फ़ाइल के कुछ हिस्से पढ़े नहीं जा सके और वे खो जाएँगे।';
+
+  @override
+  String get saveCopy => 'प्रतिलिपि सहेजें…';
+
+  @override
+  String get overwrite => 'अधिलेखित करें';
+
+  @override
   String get untitled => 'शीर्षकहीन';
 
   @override

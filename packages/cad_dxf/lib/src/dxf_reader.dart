@@ -4,13 +4,16 @@ import 'dart:typed_data';
 import 'package:cad_model/cad_model.dart';
 
 import 'dxf_common.dart';
+import 'dxf_data.dart';
 import 'dxf_tags.dart';
 
 /// Reads an ASCII (R12 through 2018) or binary DXF file into a
 /// [CadDrawing].
 ///
 /// Lenient like the other readers: unknown sections, objects and entity
-/// types are skipped and summarised in [CadDrawing.diagnostics]; malformed
+/// types are skipped and summarised in [CadDrawing.diagnostics], and counted
+/// with everything else [writeDxf] can't put back in [CadDrawing.omitted]
+/// and [CadDrawing.simplified]; malformed
 /// lines and numbers are skipped or read as their defaults. Never throws
 /// on bad input.
 CadDrawing readDxf(Uint8List bytes) => _DxfReader(bytes).read();
@@ -23,6 +26,12 @@ class _Rec {
   final String type;
   final List<DxfTag> tags;
   final _DxfReader reader;
+
+  /// The embedded object (101) the tags were followed by.
+  List<DxfTag> embedded = const [];
+
+  /// Has xdata of an application other than AutoCAD itself.
+  bool foreignXdata = false;
 
   DxfTag? _first(int code) {
     for (final t in tags) {
@@ -127,7 +136,14 @@ class _DxfReader {
 
   final Uint8List bytes;
   final _diag = <CadDiagnostic>[];
-  final _skipped = <String, int>{};
+  final _undrawn = <String, int>{};
+  final _omitted = <String, int>{};
+  final _simplified = <String, int>{};
+  final _data = DxfDrawingData();
+  final _dimStyleRecs = <_Rec>[];
+  final _styleByHandle = <String, String>{};
+  final _imageDefs = <String, _Rec>{};
+  final _attdefs = <String, List<CadAttributeDefinition>>{};
   var _badNumbers = 0;
 
   final _header = <String, List<DxfTag>>{};
@@ -165,6 +181,11 @@ class _DxfReader {
   CadDrawing read() {
     final tags = tokenizeDxf(bytes, _diag);
     final recs = _split(tags);
+    // Images name their file through an object that comes after them.
+    for (final r in recs) {
+      if (r.type != 'IMAGEDEF') continue;
+      if (r.handle case final h?) _imageDefs[h] = r;
+    }
     var k = 0;
     var sawEof = false;
     while (k < recs.length) {
@@ -202,6 +223,9 @@ class _DxfReader {
           _readEntitySection(body);
         case 'OBJECTS':
           _layoutRecs.addAll(body.where((x) => x.type == 'LAYOUT'));
+          for (final x in body) {
+            if (_lostObjects.contains(x.type)) _omit(x.type);
+          }
       }
     }
     if (recs.isEmpty) {
@@ -230,16 +254,33 @@ class _DxfReader {
         e++;
       }
       final body = tags.sublist(k + 1, e);
-      recs.add(_Rec(type, type == 'SECTION' ? body : _clean(body), this));
+      recs.add(type == 'SECTION' ? _Rec(type, body, this) : _clean(type, body));
       k = e;
     }
     return recs;
   }
 
-  static List<DxfTag> _clean(List<DxfTag> tags) {
+  _Rec _clean(String type, List<DxfTag> tags) {
     final out = <DxfTag>[];
+    final r = _Rec(type, out, this);
     var depth = 0;
+    var xdata = false;
+    List<DxfTag>? embedded;
     for (final t in tags) {
+      if (t.code == 1001) {
+        xdata = true;
+        // AutoCAD's own (ACAD, AcadAnnotative, ...) holds nothing a user
+        // put there.
+        if (!t.value.trim().toUpperCase().startsWith('ACAD')) {
+          r.foreignXdata = true;
+        }
+      }
+      if (xdata) continue;
+      if (t.code == 101) embedded = r.embedded = [];
+      if (embedded != null) {
+        embedded.add(t);
+        continue;
+      }
       if (t.code == 102) {
         final v = t.value.trim();
         if (v.startsWith('{')) {
@@ -250,10 +291,9 @@ class _DxfReader {
         continue;
       }
       if (depth > 0) continue;
-      if (t.code == 1001 || t.code == 101) break;
       out.add(t);
     }
-    return out;
+    return r;
   }
 
   // --------------------------------------------------------------- header
@@ -266,6 +306,12 @@ class _DxfReader {
       } else {
         cur?.add(t);
       }
+    }
+    for (final MapEntry(key: name, value: code)
+        in keptHeaderVariables.entries) {
+      final v = _headerString(name, code);
+      if (v == null) continue;
+      if (normalizedTag(DxfTag(code, v)) case final t?) _data.header[name] = t;
     }
   }
 
@@ -291,6 +337,10 @@ class _DxfReader {
         case 'LTYPE':
           final name = r.s(2);
           if (name == null || name.isEmpty) continue;
+          // Shapes and text along the line.
+          if (r.tags.any((t) => t.code == 74 && toInt(t.value, 0) != 0)) {
+            _simplify('LTYPE');
+          }
           _linetypes[name] = CadLinetype(
             name,
             description: r.s(3) ?? '',
@@ -308,6 +358,11 @@ class _DxfReader {
             widthFactor: w == 0 ? 1 : w,
             oblique: r.d(50) * degToRad,
           );
+          if (r.handle case final h?) _styleByHandle[h] = name;
+        case 'DIMSTYLE':
+          _dimStyleRecs.add(r);
+        case 'VIEW' || 'UCS':
+          _omit(r.type);
         case 'BLOCK_RECORD':
           final h = r.handle, name = r.s(2);
           if (h != null && name != null) _recordNames[h] = name;
@@ -355,9 +410,16 @@ class _DxfReader {
       }
       if (k < recs.length && recs[k].type == 'ENDBLK') k++;
       final upper = name.toUpperCase();
-      final entities = _convertAll(body);
+      final entities = _convertAll(
+        body.where((x) => x.type != 'ATTDEF').toList(),
+      );
+      final attdefs = [
+        for (final x in body)
+          if (x.type == 'ATTDEF') _attdef(x),
+      ];
       if (upper == '*MODEL_SPACE' || upper == r'$MODEL_SPACE') {
         _model.addAll(entities);
+        if (attdefs.isNotEmpty) _omit('ATTDEF', attdefs.length);
         continue;
       }
       if (_blockDefs.any((b) => b.name.toUpperCase() == upper)) {
@@ -366,6 +428,12 @@ class _DxfReader {
         _blockDefs.add(_BlockDef(name, r.p(10), flags & 12 != 0, r.s(1) ?? ''));
       }
       (_contents[upper] ??= []).addAll(entities);
+      if (attdefs.isEmpty) continue;
+      if (upper.startsWith('*PAPER_SPACE')) {
+        _omit('ATTDEF', attdefs.length);
+      } else {
+        (_attdefs[upper] ??= []).addAll(attdefs);
+      }
     }
   }
 
@@ -415,7 +483,49 @@ class _DxfReader {
     for (final e in _group(recs)) ..._convert(e),
   ];
 
-  void _skip(String type) => _skipped[type] = (_skipped[type] ?? 0) + 1;
+  static void _count(Map<String, int> m, String type, [int n = 1]) =>
+      m[type] = (m[type] ?? 0) + n;
+
+  void _omit(String type, [int n = 1]) => _count(_omitted, type, n);
+  void _simplify(String type) => _count(_simplified, type);
+
+  void _skip(String type) {
+    _count(_undrawn, type);
+    _omit(type);
+  }
+
+  /// Objects behind something a user made or sees, and that the model
+  /// leaves out. Others (dictionaries, material and visual style tables)
+  /// are in every file, so listing them would only be noise.
+  static const _lostObjects = {
+    'GROUP',
+    'FIELD',
+    'SPATIAL_FILTER', // clipped block references
+    'SORTENTSTABLE', // draw order
+    'ACAD_EVALUATION_GRAPH', // dynamic blocks
+  };
+
+  /// True when [r] has properties its model entity lacks.
+  bool _losesDetail(_Rec r) {
+    if (r.d(39) != 0) return true; // thickness
+    bool on(int code, int bits) => r.i(code) & bits != 0;
+    return switch (r.type) {
+      'TEXT' => r.i(71) != 0, // drawn backwards or upside down
+      'MTEXT' =>
+        r.d(44, 1) != 1 || // line spacing
+            r.i(90) != 0 || // background fill
+            r.embedded.any((t) => t.code == 71 && toInt(t.value, 0) != 0),
+      'ATTRIB' || 'ATTDEF' => r.embedded.isNotEmpty, // several lines
+      'LWPOLYLINE' => on(70, 128), // linetype through the vertices
+      // Curve-fit, splined and meshed polylines become what they draw.
+      'POLYLINE' => on(70, 2 | 4 | 16 | 64 | 128),
+      // Associative, or a gradient.
+      'HATCH' => on(71, 1) || on(450, 1),
+      // The link to its note.
+      'LEADER' => (int.tryParse(r.raw(340)?.trim() ?? '', radix: 16) ?? 0) != 0,
+      _ => false,
+    };
+  }
 
   CadEntityProps _props(_Rec r) {
     CadColor color;
@@ -445,6 +555,18 @@ class _DxfReader {
   }
 
   List<CadEntity> _convert(_Ent ent) {
+    final r = ent.rec;
+    final out = _entities(ent);
+    if (out.isNotEmpty) {
+      for (final x in [r, ...ent.followers]) {
+        if (x.foreignXdata) _omit('XDATA');
+        if (_losesDetail(x)) _simplify(x.type);
+      }
+    }
+    return out;
+  }
+
+  List<CadEntity> _entities(_Ent ent) {
     final r = ent.rec;
     final p = _props(r);
     switch (r.type) {
@@ -524,12 +646,21 @@ class _DxfReader {
           _skip('DIMENSION (no block)');
           return const [];
         }
+        _simplify('DIMENSION');
         return [CadInsert(p, block: block, position: CadVec3.zero)];
       case 'VIEWPORT':
         return [_viewport(r, p)];
       case 'HATCH':
         return [_hatch(r, p)];
+      case 'LEADER':
+        _count(_undrawn, r.type);
+        return [_leader(r, p)];
+      case 'IMAGE':
+        _count(_undrawn, r.type);
+        return [_image(r, p)];
       case 'ATTDEF':
+        _omit(r.type); // outside a block, where nothing can use it
+        return const [];
       case 'SEQEND':
       case 'ENDBLK':
         return const [];
@@ -699,6 +830,66 @@ class _DxfReader {
     );
   }
 
+  CadAttribute _attribute(_Rec r) {
+    final t = _text(r, _props(r), attrib: true);
+    final flags = r.i(70);
+    return CadAttribute(
+      t.props,
+      tag: r.s(2) ?? '',
+      hidden: flags & 1 != 0,
+      constant: flags & 2 != 0,
+      verify: flags & 4 != 0,
+      preset: flags & 8 != 0,
+      text: t.text,
+      position: t.position,
+      alignPoint: t.alignPoint,
+      height: t.height,
+      rotation: t.rotation,
+      widthFactor: t.widthFactor,
+      oblique: t.oblique,
+      hAlign: t.hAlign,
+      vAlign: t.vAlign,
+      style: t.style,
+      normal: t.normal,
+    );
+  }
+
+  CadAttributeDefinition _attdef(_Rec r) {
+    if (r.foreignXdata) _omit('XDATA');
+    if (_losesDetail(r)) _simplify(r.type);
+    return CadAttributeDefinition(_attribute(r), prompt: r.s(3) ?? '');
+  }
+
+  CadLeader _leader(_Rec r, CadEntityProps p) => CadLeader(
+    p,
+    vertices: r.points(10),
+    arrow: r.i(71, 1) != 0,
+    splined: r.i(72) == 1,
+    style: r.s(3) ?? 'Standard',
+    normal: r.p(210, CadVec3.unitZ),
+    horizontal: r.p(211, const CadVec3(1, 0, 0)),
+  );
+
+  CadImage _image(_Rec r, CadEntityProps p) {
+    final def = _imageDefs[r.raw(340)?.trim().toUpperCase()];
+    if (def == null) _warn('an image has no file name');
+    return CadImage(
+      p,
+      path: def?.s(1) ?? '',
+      position: r.p(10),
+      u: r.p(11, const CadVec3(1, 0, 0)),
+      v: r.p(12, const CadVec3(0, 1, 0)),
+      pixelWidth: r.d(13),
+      pixelHeight: r.d(23),
+      clip: r.points(14),
+      clipped: r.i(280) != 0,
+      displayFlags: r.i(70, 7),
+      brightness: r.i(281, 50),
+      contrast: r.i(282, 50),
+      fade: r.i(283),
+    );
+  }
+
   CadMText _mtext(_Rec r, CadEntityProps p) {
     final b = StringBuffer();
     for (final t in r.tags) {
@@ -741,10 +932,7 @@ class _DxfReader {
       columnSpacing: r.d(44),
       rowSpacing: r.d(45),
       normal: r.p(210, CadVec3.unitZ),
-      attributes: [
-        for (final a in ent.followers)
-          if (a.i(70) & 1 == 0) _text(a, _props(a), attrib: true),
-      ],
+      attributes: [for (final a in ent.followers) _attribute(a)],
     );
   }
 
@@ -998,6 +1186,7 @@ class _DxfReader {
         entities: _contents[upper] ?? [],
         isXref: b.isXref,
         xrefPath: b.xrefPath,
+        attributeDefinitions: _attdefs[upper] ?? const [],
       );
     }
     // Paper space entities with no BLOCK definition (R12 files).
@@ -1009,6 +1198,19 @@ class _DxfReader {
       blocks[name] = CadBlock(name, entities: e.value);
     }
 
+    for (final r in _dimStyleRecs) {
+      final name = r.s(2);
+      if (name == null || name.isEmpty) continue;
+      final style = DxfDimStyle(name, keptDimStyleTags(r.tags));
+      String? ref(int code, Map<String, String> names) =>
+          names[r.raw(code)?.trim().toUpperCase()];
+      style.textStyle = ref(340, _styleByHandle);
+      for (var code = 341; code <= 344; code++) {
+        if (ref(code, _recordNames) case final b?) style.blocks[code] = b;
+      }
+      _data.dimStyles.add(style);
+    }
+
     final layouts = <CadLayout>[];
     for (final r in _layoutRecs) {
       final tail = _Rec(r.type, r.after('AcDbLayout'), this);
@@ -1017,7 +1219,13 @@ class _DxfReader {
         _warn('layout "${tail.s(1)}" has no block record');
         continue;
       }
-      if (block.toUpperCase() == '*MODEL_SPACE') continue;
+      final isModel = block.toUpperCase() == '*MODEL_SPACE';
+      _data.plotSettings[isModel ? 'Model' : tail.s(1) ?? block] = keptPlotTags(
+        r.tags.takeWhile(
+          (t) => t.code != 100 || t.value.trim() != 'AcDbLayout',
+        ),
+      );
+      if (isModel) continue;
       // Plot scale: 142 paper units per 143 drawing units; 72 is the
       // paper unit (0 inches, 1 millimetres).
       final paperUnits = r.i(72, 1);
@@ -1069,8 +1277,8 @@ class _DxfReader {
       );
     }
 
-    if (_skipped.isNotEmpty) {
-      final list = _skipped.entries.toList()
+    if (_undrawn.isNotEmpty) {
+      final list = _undrawn.entries.toList()
         ..sort((a, b) => b.value.compareTo(a.value));
       _diag.add(
         CadDiagnostic(
@@ -1084,6 +1292,7 @@ class _DxfReader {
       _warn('$_badNumbers unreadable numbers were read as defaults');
     }
 
+    final ltscale = toDouble(_headerString(r'$LTSCALE', 40) ?? '1', 1);
     return CadDrawing(
       format: CadFormat.dxf,
       version: _headerString(r'$ACADVER', 1) ?? '',
@@ -1098,6 +1307,10 @@ class _DxfReader {
           ? CadUnits.values[insunits]
           : CadUnits.unitless,
       initialLayout: initial,
+      linetypeScale: ltscale > 0 ? ltscale : 1,
+      omitted: _omitted,
+      simplified: _simplified,
+      formatData: _data,
     );
   }
 }

@@ -66,6 +66,8 @@
   "entityBlockReference": "Входження блоку",
   "entityViewport": "Видовий екран",
   "entityHatch": "Штрихування",
+  "entityLeader": "Виноска",
+  "entityImage": "Зображення",
   "commandLine": "Відрізок",
   "commandPolyline": "Полілінія",
   "commandCircle": "Коло",

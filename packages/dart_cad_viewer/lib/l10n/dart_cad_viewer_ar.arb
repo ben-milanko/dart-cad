@@ -66,6 +66,8 @@
   "entityBlockReference": "مرجع كتلة",
   "entityViewport": "إطار عرض",
   "entityHatch": "تهشير",
+  "entityLeader": "خط إشارة",
+  "entityImage": "صورة",
   "commandLine": "خط",
   "commandPolyline": "خط متعدد",
   "commandCircle": "دائرة",

@@ -66,6 +66,8 @@
   "entityBlockReference": "Riferimento di blocco",
   "entityViewport": "Finestra",
   "entityHatch": "Tratteggio",
+  "entityLeader": "Direttrice",
+  "entityImage": "Immagine",
   "commandLine": "Linea",
   "commandPolyline": "Polilinea",
   "commandCircle": "Cerchio",

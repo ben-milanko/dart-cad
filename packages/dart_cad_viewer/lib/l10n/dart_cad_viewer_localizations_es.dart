@@ -223,6 +223,12 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get entityHatch => 'Sombreado';
 
   @override
+  String get entityLeader => 'Directriz';
+
+  @override
+  String get entityImage => 'Imagen';
+
+  @override
   String get commandLine => 'Línea';
 
   @override

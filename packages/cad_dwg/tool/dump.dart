@@ -32,7 +32,7 @@ void main(List<String> args) {
       'p': v(i.position),
       's': v(i.scale),
       'r': i.rotation,
-      'attribs': [for (final a in i.attributes) a.text],
+      'attribs': [for (final a in i.shownAttributes) a.text],
     },
     CadPolyline p => {
       't': 'POLYLINE',

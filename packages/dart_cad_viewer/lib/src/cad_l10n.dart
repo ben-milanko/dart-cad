@@ -69,6 +69,8 @@ String entityTypeLabel(CadEntity e, DartCadViewerLocalizations s) =>
             : s.entityBlockReference,
       CadViewport() => s.entityViewport,
       CadHatch() => s.entityHatch,
+      CadLeader() => s.entityLeader,
+      CadImage() => s.entityImage,
     };
 
 /// Display name of a draw or modify command (tool palette, Undo labels);

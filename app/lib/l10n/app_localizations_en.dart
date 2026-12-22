@@ -66,6 +66,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discard => 'Discard';
 
   @override
+  String overwriteTitle(String name) {
+    return 'Overwrite $name?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'Will be removed from the file: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'Will be saved in a simpler form: $items';
+  }
+
+  @override
+  String get overwriteUnreadable =>
+      'Parts of this file could not be read and will be lost.';
+
+  @override
+  String get saveCopy => 'Save a copy…';
+
+  @override
+  String get overwrite => 'Overwrite';
+
+  @override
   String get untitled => 'Untitled';
 
   @override
@@ -626,6 +651,31 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get discard => 'Discard';
 
   @override
+  String overwriteTitle(String name) {
+    return 'Overwrite $name?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'Will be removed from the file: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'Will be saved in a simpler form: $items';
+  }
+
+  @override
+  String get overwriteUnreadable =>
+      'Parts of this file could not be read and will be lost.';
+
+  @override
+  String get saveCopy => 'Save a copy…';
+
+  @override
+  String get overwrite => 'Overwrite';
+
+  @override
   String get untitled => 'Untitled';
 
   @override
@@ -1184,6 +1234,31 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get discard => 'Discard';
+
+  @override
+  String overwriteTitle(String name) {
+    return 'Overwrite $name?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'Will be removed from the file: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'Will be saved in a simpler form: $items';
+  }
+
+  @override
+  String get overwriteUnreadable =>
+      'Parts of this file could not be read and will be lost.';
+
+  @override
+  String get saveCopy => 'Save a copy…';
+
+  @override
+  String get overwrite => 'Overwrite';
 
   @override
   String get untitled => 'Untitled';
