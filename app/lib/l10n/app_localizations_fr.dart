@@ -502,6 +502,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sectionGeometry => 'Géométrie';
 
   @override
+  String get sectionAttributes => 'Attributs';
+
+  @override
   String get propLayer => 'Calque';
 
   @override
@@ -597,6 +600,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get propScale => 'Echelle';
 
   @override
+  String get propScaleX => 'Echelle X';
+
+  @override
+  String get propScaleY => 'Echelle Y';
+
+  @override
   String get propAttribute => 'Attribut';
 
   @override
@@ -613,6 +622,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get editText => 'Modifier le texte';
+
+  @override
+  String get editAttributes => 'Modifier les attributs';
+
+  @override
+  String get attributesNeedBlock =>
+      'Sélectionnez d\'abord un bloc qui a des attributs.';
 
   @override
   String get cut => 'Couper';

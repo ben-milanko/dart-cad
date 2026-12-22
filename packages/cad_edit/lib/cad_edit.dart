@@ -2,6 +2,7 @@
 /// and an undoable edit session. Pure Dart.
 library;
 
+export 'src/blocks.dart';
 export 'src/clipboard.dart';
 export 'src/construct.dart';
 export 'src/dimension.dart';

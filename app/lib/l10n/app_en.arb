@@ -631,6 +631,10 @@
   "@sectionGeometry": {
     "description": "Properties section (AutoCAD Geometry)."
   },
+  "sectionAttributes": "Attributes",
+  "@sectionAttributes": {
+    "description": "Properties section listing the attribute values of a block."
+  },
   "propLayer": "Layer",
   "@propLayer": {
     "description": "Properties row; also its Undo label."
@@ -760,6 +764,14 @@
   "@propScale": {
     "description": "Properties row: block scale."
   },
+  "propScaleX": "Scale X",
+  "@propScaleX": {
+    "description": "Property row: a block's scale along its X axis."
+  },
+  "propScaleY": "Scale Y",
+  "@propScaleY": {
+    "description": "Property row: a block's scale along its Y axis."
+  },
   "propAttribute": "Attribute",
   "@propAttribute": {
     "description": "Properties row: a block attribute value."
@@ -783,6 +795,14 @@
   "editText": "Edit text",
   "@editText": {
     "description": "Dialog title and Undo label for editing text."
+  },
+  "editAttributes": "Edit attributes",
+  "@editAttributes": {
+    "description": "Title of the dialog that edits a block's attribute values, followed by a colon and the block's name; also the Undo label."
+  },
+  "attributesNeedBlock": "Select a block that has attributes first.",
+  "@attributesNeedBlock": {
+    "description": "Message when the ATTEDIT command runs and no block with attributes is selected."
   },
   "cut": "Cut",
   "@cut": {

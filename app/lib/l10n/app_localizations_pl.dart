@@ -511,6 +511,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sectionGeometry => 'Geometria';
 
   @override
+  String get sectionAttributes => 'Atrybuty';
+
+  @override
   String get propLayer => 'Warstwa';
 
   @override
@@ -606,6 +609,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get propScale => 'Skala';
 
   @override
+  String get propScaleX => 'Skala X';
+
+  @override
+  String get propScaleY => 'Skala Y';
+
+  @override
   String get propAttribute => 'Atrybut';
 
   @override
@@ -622,6 +631,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get editText => 'Edytuj tekst';
+
+  @override
+  String get editAttributes => 'Edytuj atrybuty';
+
+  @override
+  String get attributesNeedBlock => 'Najpierw zaznacz blok z atrybutami.';
 
   @override
   String get cut => 'Wytnij';
