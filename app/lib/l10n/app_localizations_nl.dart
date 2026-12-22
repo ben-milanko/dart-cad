@@ -503,6 +503,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sectionGeometry => 'Geometrie';
 
   @override
+  String get sectionAttributes => 'Attributen';
+
+  @override
   String get propLayer => 'Laag';
 
   @override
@@ -598,6 +601,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get propScale => 'Schaal';
 
   @override
+  String get propScaleX => 'Schaal X';
+
+  @override
+  String get propScaleY => 'Schaal Y';
+
+  @override
   String get propAttribute => 'Attribuut';
 
   @override
@@ -614,6 +623,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get editText => 'Tekst bewerken';
+
+  @override
+  String get editAttributes => 'Attributen bewerken';
+
+  @override
+  String get attributesNeedBlock => 'Selecteer eerst een blok met attributen.';
 
   @override
   String get cut => 'Knippen';

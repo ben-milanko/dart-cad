@@ -294,5 +294,13 @@
   "promptReferenceLength": "Geef referentielengte op <1>",
   "promptNewAngle": "Geef nieuwe hoek op",
   "promptNewLength": "Geef nieuwe lengte op",
-  "notePolylineWidth": "Huidige lijnbreedte is {width}"
+  "notePolylineWidth": "Huidige lijnbreedte is {width}",
+  "keywordAll": "Alles",
+  "keywordLast": "Laatste",
+  "keywordPrevious": "Vorige",
+  "keywordFence": "Hek",
+  "keywordBase": "Basis",
+  "keywordExit": "Afsluiten",
+  "promptStretchPoint": "Geef rekpunt op",
+  "promptRemoveObjects": "Selecteer objecten om uit de selectie te verwijderen"
 }

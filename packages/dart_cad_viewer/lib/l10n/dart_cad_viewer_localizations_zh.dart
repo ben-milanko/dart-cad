@@ -982,6 +982,30 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String notePolylineWidth(String width) {
     return '当前线宽为 $width';
   }
+
+  @override
+  String get keywordAll => '全部';
+
+  @override
+  String get keywordLast => '最后';
+
+  @override
+  String get keywordPrevious => '上一个';
+
+  @override
+  String get keywordFence => '栏选';
+
+  @override
+  String get keywordBase => '基点';
+
+  @override
+  String get keywordExit => '退出';
+
+  @override
+  String get promptStretchPoint => '指定拉伸点';
+
+  @override
+  String get promptRemoveObjects => '选择要从选择集中删除的对象';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1958,4 +1982,28 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String notePolylineWidth(String width) {
     return '目前的線寬為 $width';
   }
+
+  @override
+  String get keywordAll => '全部';
+
+  @override
+  String get keywordLast => '最後';
+
+  @override
+  String get keywordPrevious => '前次';
+
+  @override
+  String get keywordFence => '籬選';
+
+  @override
+  String get keywordBase => '基準點';
+
+  @override
+  String get keywordExit => '結束';
+
+  @override
+  String get promptStretchPoint => '指定拉伸點';
+
+  @override
+  String get promptRemoveObjects => '選取要從選集移除的物件';
 }

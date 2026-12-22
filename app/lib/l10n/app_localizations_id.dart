@@ -500,6 +500,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get sectionGeometry => 'Geometri';
 
   @override
+  String get sectionAttributes => 'Atribut';
+
+  @override
   String get propLayer => 'Lapisan';
 
   @override
@@ -595,6 +598,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get propScale => 'Skala';
 
   @override
+  String get propScaleX => 'Skala X';
+
+  @override
+  String get propScaleY => 'Skala Y';
+
+  @override
   String get propAttribute => 'Atribut';
 
   @override
@@ -611,6 +620,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get editText => 'Edit teks';
+
+  @override
+  String get editAttributes => 'Edit atribut';
+
+  @override
+  String get attributesNeedBlock => 'Pilih dulu blok yang memiliki atribut.';
 
   @override
   String get cut => 'Potong';

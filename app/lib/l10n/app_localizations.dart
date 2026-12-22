@@ -842,6 +842,12 @@ abstract class AppLocalizations {
   /// **'Geometry'**
   String get sectionGeometry;
 
+  /// Properties section listing the attribute values of a block.
+  ///
+  /// In en, this message translates to:
+  /// **'Attributes'**
+  String get sectionAttributes;
+
   /// Properties row; also its Undo label.
   ///
   /// In en, this message translates to:
@@ -1028,6 +1034,18 @@ abstract class AppLocalizations {
   /// **'Scale'**
   String get propScale;
 
+  /// Property row: a block's scale along its X axis.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale X'**
+  String get propScaleX;
+
+  /// Property row: a block's scale along its Y axis.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale Y'**
+  String get propScaleY;
+
   /// Properties row: a block attribute value.
   ///
   /// In en, this message translates to:
@@ -1063,6 +1081,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit text'**
   String get editText;
+
+  /// Title of the dialog that edits a block's attribute values, followed by a colon and the block's name; also the Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit attributes'**
+  String get editAttributes;
+
+  /// Message when the ATTEDIT command runs and no block with attributes is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a block that has attributes first.'**
+  String get attributesNeedBlock;
 
   /// Context menu item that moves the selection to the clipboard, and the Undo label for it.
   ///

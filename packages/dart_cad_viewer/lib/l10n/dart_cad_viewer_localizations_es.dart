@@ -1016,4 +1016,29 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String notePolylineWidth(String width) {
     return 'El grosor de línea actual es $width';
   }
+
+  @override
+  String get keywordAll => 'Todo';
+
+  @override
+  String get keywordLast => 'Último';
+
+  @override
+  String get keywordPrevious => 'Previo';
+
+  @override
+  String get keywordFence => 'Borde';
+
+  @override
+  String get keywordBase => 'Base';
+
+  @override
+  String get keywordExit => 'Salir';
+
+  @override
+  String get promptStretchPoint => 'Precise punto de estiramiento';
+
+  @override
+  String get promptRemoveObjects =>
+      'Designe objetos que quitar de la selección';
 }

@@ -273,7 +273,27 @@ class _ViewerPageState extends State<ViewerPage> {
             (SolidKind.revolution, ['REVOLVE', 'REV']),
           ])
             for (final n in names) n: () => _openSolids(kind),
+          // AutoCAD's names, old and new.
+          for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
+            name: _editAttributes,
         });
+
+  /// Edits the attributes of the selected block.
+  void _editAttributes() {
+    final c = _controller;
+    if (c == null) return;
+    final block = c.selection
+        .whereType<CadInsert>()
+        .where((e) => e.attributes.isNotEmpty)
+        .firstOrNull;
+    if (block == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(_l.attributesNeedBlock)));
+      return;
+    }
+    editAttributesDialog(context, c, block);
+  }
 
   /// Opens the sheet metal page on the selected outline, or on the part
   /// last worked on when nothing is selected.
@@ -960,7 +980,7 @@ class _ViewerPageState extends State<ViewerPage> {
                                                   false,
                                         onContextMenu: _contextMenu,
                                         onEntityDoubleTap: (e) =>
-                                            editTextDialog(context, c, e),
+                                            editEntityDialog(context, c, e),
                                       ),
                                     ),
                                     Positioned(
@@ -2022,7 +2042,7 @@ class _CommandPill extends StatelessWidget {
                 [?cmd.result, '${cmd.name}: ${cmd.prompt}'].join('\n'),
                 style: theme.textTheme.bodyMedium?.copyWith(color: on),
               ),
-              for (final k in cmd.keywords)
+              for (final k in cmd.options)
                 TextButton(
                   style: TextButton.styleFrom(foregroundColor: on),
                   onPressed: () => c.commandInput(k),

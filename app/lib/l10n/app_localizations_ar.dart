@@ -516,6 +516,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sectionGeometry => 'الهندسة';
 
   @override
+  String get sectionAttributes => 'السمات';
+
+  @override
   String get propLayer => 'الطبقة';
 
   @override
@@ -611,6 +614,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get propScale => 'المقياس';
 
   @override
+  String get propScaleX => 'المقياس X';
+
+  @override
+  String get propScaleY => 'المقياس Y';
+
+  @override
   String get propAttribute => 'السمة';
 
   @override
@@ -627,6 +636,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editText => 'تحرير النص';
+
+  @override
+  String get editAttributes => 'تحرير السمات';
+
+  @override
+  String get attributesNeedBlock => 'حدد أولاً كتلة تحتوي على سمات.';
 
   @override
   String get cut => 'قص';

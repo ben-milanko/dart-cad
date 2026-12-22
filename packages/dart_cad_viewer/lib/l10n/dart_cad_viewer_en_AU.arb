@@ -294,5 +294,13 @@
   "promptReferenceLength": "Specify reference length <1>",
   "promptNewAngle": "Specify new angle",
   "promptNewLength": "Specify new length",
-  "notePolylineWidth": "Current line width is {width}"
+  "notePolylineWidth": "Current line width is {width}",
+  "keywordAll": "All",
+  "keywordLast": "Last",
+  "keywordPrevious": "Previous",
+  "keywordFence": "Fence",
+  "keywordBase": "Base",
+  "keywordExit": "Exit",
+  "promptStretchPoint": "Specify stretch point",
+  "promptRemoveObjects": "Select objects to remove from the selection"
 }
