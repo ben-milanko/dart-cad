@@ -1785,4 +1785,24 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
     return 'Blocos adicionados: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Recortar janela de visualização';
+
+  @override
+  String get helpVpclip => 'Recortar uma janela de visualização em outra forma';
+
+  @override
+  String get promptViewport => 'Selecione uma janela de visualização';
+
+  @override
+  String get promptViewportShape =>
+      'Selecione um objeto fechado para a borda da janela de visualização';
+
+  @override
+  String get noteViewportShape =>
+      'Uma janela de visualização pode ser recortada por uma polilinha fechada, um círculo, uma elipse ou uma spline fechada que esteja plana na folha.';
+
+  @override
+  String get keywordDelete => 'Excluir';
 }

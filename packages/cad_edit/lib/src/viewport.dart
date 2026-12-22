@@ -1,6 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
+
+import 'affine.dart';
+import 'measure.dart';
 
 /// [v] with some fields replaced.
 CadViewport copyViewport(
@@ -15,6 +19,7 @@ CadViewport copyViewport(
   List<String>? frozenLayers,
   bool? on,
   bool? locked,
+  CadEntity? boundary,
 }) => CadViewport(
   props ?? v.props,
   center: center ?? v.center,
@@ -29,6 +34,7 @@ CadViewport copyViewport(
   on: on ?? v.on,
   locked: locked ?? v.locked,
   style: v.style,
+  boundary: boundary ?? v.boundary,
 );
 
 /// The window of [v] on its sheet.
@@ -36,11 +42,99 @@ CadBounds viewportBounds(CadViewport v) => CadBounds()
   ..add(v.center.x - v.width / 2, v.center.y - v.height / 2)
   ..add(v.center.x + v.width / 2, v.center.y + v.height / 2);
 
+/// Whether a viewport can be cut to [e]: it is closed, and lies flat on the
+/// sheet.
+bool canCutViewport(CadEntity e) =>
+    CadViewport.canBeBoundary(e) &&
+    areaOf(e) != null &&
+    switch (e) {
+      CadCircle(:final normal) || CadEllipse(:final normal) => _upright(normal),
+      CadPolyline(:final normal) => e.is3d || _upright(normal),
+      _ => true,
+    };
+
+bool _upright(CadVec3 normal) =>
+    normal.x.abs() + normal.y.abs() <= 1e-9 * normal.z.abs();
+
+/// [v] cut to [shape], a closed object on its sheet (see [canCutViewport]),
+/// or to a rectangle again for null. The model stays where it was on the
+/// sheet, at the same scale.
+CadViewport cutViewport(CadViewport v, CadEntity? shape) {
+  final cut = v.withBoundary(shape);
+  return shape == null ? cut : _fitWindow(cut, _bounds(viewportOutline(cut)));
+}
+
+/// The box round [shape], a closed object on a sheet.
+CadBounds outlineBounds(CadEntity shape) =>
+    viewportBounds(cutViewport(_nowhere, shape));
+
+const _nowhere = CadViewport(
+  CadEntityProps(),
+  center: CadVec3.zero,
+  width: 1,
+  height: 1,
+  viewCenter: CadVec3.zero,
+  viewHeight: 1,
+);
+
+CadBounds _bounds(List<double> ring) {
+  final b = CadBounds();
+  for (var i = 0; i + 1 < ring.length; i += 2) {
+    b.add(ring[i], ring[i + 1]);
+  }
+  return b;
+}
+
+/// Whether (x, y) on the sheet is in the window of [v], whatever its shape.
+bool viewportHolds(CadViewport v, double x, double y) {
+  if (v.boundary == null) {
+    return (x - v.center.x).abs() <= v.width / 2 &&
+        (y - v.center.y).abs() <= v.height / 2;
+  }
+  final r = viewportOutline(v);
+  var inside = false;
+  for (var i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    if (r[i + 1] > y != r[j + 1] > y &&
+        x < (r[j] - r[i]) * (y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
 /// [v] with its window changed to [to]. The model stays where it was on the
-/// sheet, at the same scale: a bigger window shows more of it. [v] itself
-/// when [to] has no size.
+/// sheet, at the same scale: a bigger window shows more of it. A window cut
+/// to a shape has that stretched. [v] itself when [to] has no size.
 CadViewport resizeViewport(CadViewport v, CadBounds to) {
   if (to.isEmpty || to.width <= 0 || to.height <= 0) return v;
+  final shape = v.boundary;
+  final from = viewportBounds(v);
+  if (shape == null || from.width <= 0 || from.height <= 0) {
+    return _fitWindow(v, to);
+  }
+  final m =
+      CadMatrix.translation(to.minX, to.minY) *
+      CadMatrix.scale(to.width / from.width, to.height / from.height, 1) *
+      CadMatrix.translation(-from.minX, -from.minY);
+  final parts = transformAffine(shape, m);
+  if (parts != null && parts.length == 1) return cutViewport(v, parts.single);
+  // Arcs in a polyline don't stay arcs, so it is made of short sides.
+  final ring = viewportOutline(v);
+  return cutViewport(
+    v,
+    CadPolyline(
+      shape.props,
+      vertices: [
+        for (var i = 0; i < ring.length; i += 2)
+          if (m.map(CadVec3(ring[i], ring[i + 1])) case final p)
+            CadPolylineVertex(p.x, p.y),
+      ],
+      closed: true,
+    ),
+  );
+}
+
+CadViewport _fitWindow(CadViewport v, CadBounds to) {
   final s = v.scale;
   final center = CadVec3(
     (to.minX + to.maxX) / 2,

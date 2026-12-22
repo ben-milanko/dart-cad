@@ -1198,4 +1198,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get solidSeparate => 'แยกออก';
+
+  @override
+  String get solidPickEdges => 'คลิกขอบในมุมมองก่อน';
+
+  @override
+  String get solidRestoreEdges => 'คืนค่าขอบ';
 }

@@ -11,6 +11,7 @@ import 'cad_view_controller.dart';
 
 part 'cad_commands_draw.dart';
 part 'cad_commands_edit.dart';
+part 'cad_commands_viewport.dart';
 
 CadVec3 _v(Offset p) => CadVec3(p.dx, p.dy);
 
@@ -195,6 +196,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'PU' || 'PURGE' || '-PURGE' => PurgeCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
+      'VPCLIP' => ViewportClipCommand(c),
       'SELECTSIMILAR' => SelectSimilarCommand(c),
       'ISOLATEOBJECTS' || 'ISOLATE' => HideCommand(c, isolate: true),
       'HIDEOBJECTS' => HideCommand(c),
@@ -239,6 +241,7 @@ const commandHelp = <(String, String, String)>[
   ('DIMBASELINE', 'DBA', 'Dimensions from the same start as the last one'),
   ('HATCH', 'H', 'Fill an area or closed objects'),
   ('MVIEW', 'MV', 'Show the model on a layout, in a viewport'),
+  ('VPCLIP', '', 'Cut a viewport to another shape'),
   ('STRETCH', 'S', 'Stretch the points inside a crossing window'),
   ('MATCHPROP', 'MA', 'Copy properties from one object to others'),
   ('PEDIT', 'PE', 'Edit a polyline: join, width, corners, curves'),
@@ -1033,87 +1036,6 @@ class RectangleCommand extends CadCommand {
   @override
   List<CadEntity> preview(Offset cursor) =>
       _a == null ? const [] : [_make(_a!, cursor)];
-
-  @override
-  String? readout(Offset cursor) => _boxReadout(c, _a, cursor);
-}
-
-/// MVIEW: a viewport by two corners, or as big as the paper lets it be. It
-/// shows all of the model, at a round scale.
-class ViewportCommand extends CadCommand {
-  ViewportCommand(super.c);
-
-  Offset? _a;
-
-  @override
-  String get name => 'MVIEW';
-
-  @override
-  String get prompt => _a == null ? s.promptFirstCorner : s.promptOtherCorner;
-
-  @override
-  List<String> get keywords =>
-      _a == null && c.paper != null ? const ['Fit'] : const [];
-
-  @override
-  Offset? get base => _a;
-
-  @override
-  void started() {
-    if (c.layout != null) return;
-    c.note(s.noteViewportOnLayout);
-    finish();
-  }
-
-  void _make(CadBounds window) {
-    final layout = c.layout;
-    if (layout == null || window.width <= 0 || window.height <= 0) return;
-    final model = CadDisplayListBuilder(c.drawing)
-        .buildModel()
-        .robustBounds(include: c.isLayerVisible);
-    c.addEntities(
-      [
-        viewportShowing(
-          c.newProps,
-          window,
-          model,
-          fullSize: fullSizeScale(c.drawing, layout),
-        ),
-      ],
-      label: s.entityViewport,
-      select: true,
-    );
-    finish();
-  }
-
-  @override
-  void point(Offset p) {
-    final a = _a;
-    if (a == null) {
-      _a = p;
-      return;
-    }
-    _make(
-      CadBounds()
-        ..add(a.dx, a.dy)
-        ..add(p.dx, p.dy),
-    );
-  }
-
-  @override
-  bool keyword(String k) {
-    final paper = c.paper;
-    if (k != 'F' || _a != null || paper == null) return false;
-    _make(paper.printable);
-    return true;
-  }
-
-  @override
-  bool value(double v) => false;
-
-  @override
-  List<CadEntity> preview(Offset cursor) =>
-      _a == null ? const [] : [_rectangle(c.newProps, _a!, cursor)];
 
   @override
   String? readout(Offset cursor) => _boxReadout(c, _a, cursor);

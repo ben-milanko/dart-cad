@@ -1218,4 +1218,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get solidSeparate => 'Rozdziel';
+
+  @override
+  String get solidPickEdges => 'Najpierw kliknij krawędzie w widoku.';
+
+  @override
+  String get solidRestoreEdges => 'Przywróć krawędzie';
 }

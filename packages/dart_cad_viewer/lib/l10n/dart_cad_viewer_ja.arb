@@ -512,5 +512,11 @@
   "noteUnused": "未使用: {list}",
   "notePurged": "削除: {list}",
   "promptBlocksAlong": "ブロックをオブジェクトに沿って回転しますか? <はい>",
-  "noteBlocksAdded": "追加したブロック: {count}"
+  "noteBlocksAdded": "追加したブロック: {count}",
+  "commandClipViewport": "ビューポートをクリップ",
+  "helpVpclip": "ビューポートを別の形に切り抜く",
+  "promptViewport": "ビューポートを選択",
+  "promptViewportShape": "ビューポートの縁にする閉じたオブジェクトを選択",
+  "noteViewportShape": "ビューポートは、シート上に平らに置かれた閉じたポリライン、円、楕円、閉じたスプラインの形に切り抜けます。",
+  "keywordDelete": "削除"
 }

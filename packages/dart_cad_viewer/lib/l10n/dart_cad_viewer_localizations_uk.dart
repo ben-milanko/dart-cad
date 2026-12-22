@@ -1759,4 +1759,24 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
     return 'Додано блоків: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Підрізати видовий екран';
+
+  @override
+  String get helpVpclip => 'Підрізати видовий екран за іншою формою';
+
+  @override
+  String get promptViewport => 'Виберіть видовий екран';
+
+  @override
+  String get promptViewportShape =>
+      'Виберіть замкнений об\'єкт для межі видового екрана';
+
+  @override
+  String get noteViewportShape =>
+      'Видовий екран можна підрізати за замкненою полілінією, колом, еліпсом або замкненим сплайном, що лежать у площині аркуша.';
+
+  @override
+  String get keywordDelete => 'Видалити';
 }

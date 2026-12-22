@@ -1210,4 +1210,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get solidSeparate => 'Separar';
+
+  @override
+  String get solidPickEdges => 'Clique primeiro nas arestas na vista.';
+
+  @override
+  String get solidRestoreEdges => 'Restaurar arestas';
 }

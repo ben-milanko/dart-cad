@@ -380,7 +380,7 @@ Solid revolve(
         final j = (i + 1) % n;
         final a = loop[i], b = loop[j];
         if (a.bulge == 0 && onAxis[i] && onAxis[j]) continue;
-        final (surface, reversed) = _turnedSurface(
+        final (surface, reversed) = turnedSurface(
           axes,
           radial((from + to) / 2),
           a,
@@ -428,45 +428,4 @@ Solid revolve(
       );
   }
   return Solid([SolidLump(SolidShell(faces))]);
-}
-
-/// The surface an outline segment sweeps, and whether its normal points into
-/// the solid. [middle] is the direction of the middle of the face.
-(Surface, bool) _turnedSurface(
-  Frame3 axes,
-  CadVec3 middle,
-  CadPolylineVertex a,
-  CadPolylineVertex b,
-) {
-  Frame3 at(double h) =>
-      Frame3(axes.at(0, 0, h), middle, axes.z.cross(middle), axes.z);
-  if (a.bulge != 0) {
-    final arc = OutlineArc(a, b);
-    final r = arc.radius, c = arc.center;
-    if (c.x.abs() < 1e-9 * r) {
-      return (SphereSurface(at(c.y), r), a.bulge < 0);
-    }
-    // The full circle may cross the axis as long as the arc stays clear of
-    // it, on the same side as its centre.
-    if (c.x < 0 || c.x < r * (1 + 1e-9) && math.min(a.x, b.x) <= 0) {
-      throw const SolidException(
-        'An arc that reaches the axis can only be turned when its centre is '
-        'on the axis.',
-      );
-    }
-    final m = arc.direction(0.5);
-    return (TorusSurface(at(c.y), c.x, r, math.atan2(m.y, m.x)), a.bulge < 0);
-  }
-  final dr = b.x - a.x, dh = b.y - a.y;
-  final near = 1e-10 * (dr.abs() + dh.abs());
-  if (dh.abs() <= near) {
-    // Outwards is down for an outline running away from the axis.
-    final f = at(a.y);
-    return (
-      PlaneSurface(dr > 0 ? Frame3(f.origin, f.x, f.y * -1, f.z * -1) : f),
-      false,
-    );
-  }
-  if (dr.abs() <= near) return (CylinderSurface(at(a.y), a.x), dh < 0);
-  return (ConeSurface(at(a.y), a.x, math.atan(dr / dh)), dh < 0);
 }

@@ -1777,4 +1777,24 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
     return 'Eingefügte Blöcke: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Ansichtsfenster zuschneiden';
+
+  @override
+  String get helpVpclip => 'Ansichtsfenster auf eine andere Form zuschneiden';
+
+  @override
+  String get promptViewport => 'Ansichtsfenster wählen';
+
+  @override
+  String get promptViewportShape =>
+      'Geschlossenes Objekt als Rand des Ansichtsfensters wählen';
+
+  @override
+  String get noteViewportShape =>
+      'Ein Ansichtsfenster lässt sich auf eine geschlossene Polylinie, einen Kreis, eine Ellipse oder einen geschlossenen Spline zuschneiden, die flach auf dem Blatt liegen.';
+
+  @override
+  String get keywordDelete => 'Löschen';
 }

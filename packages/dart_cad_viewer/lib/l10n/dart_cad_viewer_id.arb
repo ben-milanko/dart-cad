@@ -512,5 +512,11 @@
   "noteUnused": "Tidak dipakai: {list}",
   "notePurged": "Dihapus: {list}",
   "promptBlocksAlong": "Putar blok mengikuti objek? <Ya>",
-  "noteBlocksAdded": "Blok ditambahkan: {count}"
+  "noteBlocksAdded": "Blok ditambahkan: {count}",
+  "commandClipViewport": "Potong viewport",
+  "helpVpclip": "Potong viewport ke bentuk lain",
+  "promptViewport": "Pilih viewport",
+  "promptViewportShape": "Pilih objek tertutup sebagai tepi viewport",
+  "noteViewportShape": "Viewport dapat dipotong ke polyline tertutup, lingkaran, elips, atau spline tertutup yang rata pada lembar.",
+  "keywordDelete": "Hapus"
 }

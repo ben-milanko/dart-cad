@@ -340,5 +340,7 @@
   "solidIntersection": "Intersezione",
   "solidPickOther": "Fare clic sul solido con cui combinarlo.",
   "solidPickTool": "Fare clic sul solido da sottrarre.",
-  "solidSeparate": "Separa"
+  "solidSeparate": "Separa",
+  "solidPickEdges": "Fare prima clic sugli spigoli nella vista.",
+  "solidRestoreEdges": "Ripristina spigoli"
 }
