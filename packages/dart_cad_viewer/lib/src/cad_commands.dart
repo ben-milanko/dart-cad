@@ -9,6 +9,8 @@ import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_l10n.dart';
 import 'cad_view_controller.dart';
 
+part 'cad_commands_edit.dart';
+
 CadVec3 _v(Offset p) => CadVec3(p.dx, p.dy);
 
 /// An AutoCAD-style command: a sequence of prompts answered with picked
@@ -147,6 +149,10 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'J' || 'JOIN' => JoinCommand(c),
       'DLI' || 'DIMLINEAR' => DimensionCommand(c),
       'DAL' || 'DIMALIGNED' => DimensionCommand(c, aligned: true),
+      'LEN' || 'LENGTHEN' => LengthenCommand(c),
+      'DIV' || 'DIVIDE' => DivideCommand(c),
+      'ME' || 'MEASURE' => DivideCommand(c, measure: true),
+      'AL' || 'ALIGN' => AlignCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       _ => null,
     };
@@ -185,6 +191,10 @@ const commandHelp = <(String, String, String)>[
   ),
   ('CHAMFER', 'CHA', 'Bevel the corner between two lines'),
   ('BREAK', 'BR', 'Remove part of an object, or split it'),
+  ('LENGTHEN', 'LEN', 'Change the length of lines, arcs and polylines'),
+  ('DIVIDE', 'DIV', 'Put points between equal parts of an object'),
+  ('MEASURE', 'ME', 'Put points at equal distances along an object'),
+  ('ALIGN', 'AL', 'Move and turn objects to line up with points'),
   ('EXPLODE', 'X', 'Break blocks and polylines into their parts'),
   ('ARRAY', 'AR', 'Copy objects in rows and columns'),
   ('ARRAYPOLAR', 'AP', 'Copy objects around a center'),
