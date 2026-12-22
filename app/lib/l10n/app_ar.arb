@@ -342,5 +342,19 @@
   "solidPickTool": "انقر على المجسم المراد طرحه.",
   "solidSeparate": "فصل",
   "solidPickEdges": "انقر أولاً على الحواف في العرض.",
-  "solidRestoreEdges": "استعادة الحواف"
+  "solidRestoreEdges": "استعادة الحواف",
+  "view3d": "عرض ثلاثي الأبعاد",
+  "backToPlan": "العودة إلى المسقط",
+  "viewFrom": "النظر من",
+  "viewSouthwest": "أيزومتري جنوبي غربي",
+  "viewSoutheast": "أيزومتري جنوبي شرقي",
+  "viewNortheast": "أيزومتري شمالي شرقي",
+  "viewNorthwest": "أيزومتري شمالي غربي",
+  "viewBottom": "أسفل",
+  "viewBack": "خلف",
+  "viewLeft": "يسار",
+  "styleWireframe": "إطار سلكي",
+  "styleHidden": "خطوط مخفية",
+  "styleShaded": "مظلل",
+  "styleShadedWithEdges": "مظلل مع الحواف"
 }

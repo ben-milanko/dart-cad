@@ -849,9 +849,6 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       'Un raccordo con quel raggio non entra in quel punto.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER funziona con le linee.';
-
-  @override
   String get noteChamferFailed =>
       'Le linee sono parallele o troppo corte per quelle distanze.';
 
@@ -1809,4 +1806,62 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Elimina';
+
+  @override
+  String get promptLeaderStart => 'Specificare cosa indica la freccia';
+
+  @override
+  String get promptLeaderNext =>
+      'Specificare punto successivo (Invio per scrivere la nota)';
+
+  @override
+  String get promptLeaderText => 'Immettere la nota (Invio per nessuna)';
+
+  @override
+  String get helpLeader => 'Freccia con una nota';
+
+  @override
+  String get promptPolyline2d => 'Selezionare una polilinea 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Angoli modificati: $doneString, lasciati invariati: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER funziona con le linee e con due segmenti della stessa polilinea 2D.';
+
+  @override
+  String get keywordArea => 'Area';
+
+  @override
+  String get keywordDimensions => 'Dimensioni';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Specificare larghezza linea <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Digitare l\'area del rettangolo';
+
+  @override
+  String get promptRectWidth => 'Specificare la larghezza del rettangolo';
+
+  @override
+  String get promptRectHeight => 'Specificare l\'altezza del rettangolo';
+
+  @override
+  String get promptRectSide =>
+      'Fare clic sul lato dell\'angolo in cui va il rettangolo';
 }

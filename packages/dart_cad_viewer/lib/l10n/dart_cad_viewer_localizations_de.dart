@@ -837,9 +837,6 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
       'Eine Abrundung mit diesem Radius passt dort nicht.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER funktioniert mit Linien.';
-
-  @override
   String get noteChamferFailed =>
       'Linien sind parallel oder zu kurz für diese Abstände.';
 
@@ -1797,4 +1794,62 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Löschen';
+
+  @override
+  String get promptLeaderStart => 'Punkt angeben, auf den der Pfeil zeigt';
+
+  @override
+  String get promptLeaderNext =>
+      'Nächsten Punkt angeben (Enter, um die Notiz einzugeben)';
+
+  @override
+  String get promptLeaderText => 'Notiz eingeben (Enter für keine)';
+
+  @override
+  String get helpLeader => 'Pfeil mit einer Notiz';
+
+  @override
+  String get promptPolyline2d => '2D-Polylinie wählen';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Geänderte Ecken: $doneString, unverändert: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER funktioniert mit Linien und mit zwei Segmenten einer 2D-Polylinie.';
+
+  @override
+  String get keywordArea => 'Fläche';
+
+  @override
+  String get keywordDimensions => 'Abmessungen';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Linienbreite angeben <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Fläche des Rechtecks eingeben';
+
+  @override
+  String get promptRectWidth => 'Breite des Rechtecks angeben';
+
+  @override
+  String get promptRectHeight => 'Höhe des Rechtecks angeben';
+
+  @override
+  String get promptRectSide =>
+      'Auf die Seite der Ecke klicken, auf der das Rechteck liegen soll';
 }

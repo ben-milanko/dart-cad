@@ -833,9 +833,6 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'Bu yarıçapta bir yuvarlatma oraya sığmıyor.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER yalnızca çizgilerle çalışır.';
-
-  @override
   String get noteChamferFailed =>
       'Çizgiler paralel veya bu mesafeler için çok kısa.';
 
@@ -1772,4 +1769,62 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Sil';
+
+  @override
+  String get promptLeaderStart => 'Okun gösterdiği noktayı belirtin';
+
+  @override
+  String get promptLeaderNext =>
+      'Sonraki noktayı belirtin (notu yazmak için Enter)';
+
+  @override
+  String get promptLeaderText => 'Notu girin (not yoksa Enter)';
+
+  @override
+  String get helpLeader => 'Notlu ok';
+
+  @override
+  String get promptPolyline2d => 'Bir 2B çoklu çizgi seçin';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Değiştirilen köşe: $doneString, olduğu gibi bırakılan: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER çizgilerle ve aynı 2B çoklu çizginin iki parçasıyla çalışır.';
+
+  @override
+  String get keywordArea => 'Alan';
+
+  @override
+  String get keywordDimensions => 'Boyutlar';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Çizgi genişliğini belirtin <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Dikdörtgenin alanını girin';
+
+  @override
+  String get promptRectWidth => 'Dikdörtgenin genişliğini belirtin';
+
+  @override
+  String get promptRectHeight => 'Dikdörtgenin yüksekliğini belirtin';
+
+  @override
+  String get promptRectSide =>
+      'Dikdörtgenin köşenin hangi tarafında olacağını tıklayın';
 }

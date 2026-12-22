@@ -822,9 +822,6 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'มุมโค้งรัศมีนั้นใส่ตรงนั้นไม่ได้';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER ใช้ได้กับเส้นตรงเท่านั้น';
-
-  @override
   String get noteChamferFailed =>
       'เส้นขนานกันหรือสั้นเกินไปสำหรับระยะเหล่านั้น';
 
@@ -1742,4 +1739,60 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'ลบ';
+
+  @override
+  String get promptLeaderStart => 'ระบุจุดที่ลูกศรชี้';
+
+  @override
+  String get promptLeaderNext => 'ระบุจุดถัดไป (Enter เพื่อพิมพ์หมายเหตุ)';
+
+  @override
+  String get promptLeaderText => 'ป้อนหมายเหตุ (Enter หากไม่มี)';
+
+  @override
+  String get helpLeader => 'ลูกศรพร้อมหมายเหตุ';
+
+  @override
+  String get promptPolyline2d => 'เลือกโพลีไลน์ 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'มุมที่เปลี่ยน: $doneString คงเดิม: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER ใช้ได้กับเส้นตรง และกับสองส่วนของโพลีไลน์ 2D เส้นเดียวกัน';
+
+  @override
+  String get keywordArea => 'พื้นที่';
+
+  @override
+  String get keywordDimensions => 'ขนาด';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'ระบุความกว้างเส้น <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'ป้อนพื้นที่ของสี่เหลี่ยมผืนผ้า';
+
+  @override
+  String get promptRectWidth => 'ระบุความกว้างของสี่เหลี่ยมผืนผ้า';
+
+  @override
+  String get promptRectHeight => 'ระบุความสูงของสี่เหลี่ยมผืนผ้า';
+
+  @override
+  String get promptRectSide => 'คลิกด้านของมุมที่จะวางสี่เหลี่ยมผืนผ้า';
 }

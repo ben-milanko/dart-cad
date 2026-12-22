@@ -844,9 +844,6 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'Ahí no cabe un empalme con ese radio.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER funciona con líneas.';
-
-  @override
   String get noteChamferFailed =>
       'Las líneas son paralelas o demasiado cortas para esas distancias.';
 
@@ -1804,4 +1801,62 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Suprimir';
+
+  @override
+  String get promptLeaderStart => 'Precise a qué apunta la flecha';
+
+  @override
+  String get promptLeaderNext =>
+      'Precise punto siguiente (Intro para escribir la nota)';
+
+  @override
+  String get promptLeaderText => 'Escriba la nota (Intro para ninguna)';
+
+  @override
+  String get helpLeader => 'Flecha con una nota';
+
+  @override
+  String get promptPolyline2d => 'Designe una polilínea 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Esquinas modificadas: $doneString, sin cambios: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER funciona con líneas y con dos segmentos de una misma polilínea 2D.';
+
+  @override
+  String get keywordArea => 'Área';
+
+  @override
+  String get keywordDimensions => 'Dimensiones';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Precise grosor de línea <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Indique el área del rectángulo';
+
+  @override
+  String get promptRectWidth => 'Precise la anchura del rectángulo';
+
+  @override
+  String get promptRectHeight => 'Precise la altura del rectángulo';
+
+  @override
+  String get promptRectSide =>
+      'Haga clic en el lado de la esquina donde va el rectángulo';
 }

@@ -839,9 +839,6 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'Een afronding met die straal past daar niet.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER werkt op lijnen.';
-
-  @override
   String get noteChamferFailed =>
       'Lijnen zijn evenwijdig of te kort voor die afstanden.';
 
@@ -1797,4 +1794,62 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Verwijderen';
+
+  @override
+  String get promptLeaderStart => 'Geef op waar de pijl naar wijst';
+
+  @override
+  String get promptLeaderNext =>
+      'Geef volgend punt op (Enter om de notitie te typen)';
+
+  @override
+  String get promptLeaderText => 'Voer de notitie in (Enter voor geen)';
+
+  @override
+  String get helpLeader => 'Pijl met een notitie';
+
+  @override
+  String get promptPolyline2d => 'Selecteer een 2D-polylijn';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Gewijzigde hoeken: $doneString, ongewijzigd: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER werkt op lijnen en op twee segmenten van dezelfde 2D-polylijn.';
+
+  @override
+  String get keywordArea => 'Oppervlakte';
+
+  @override
+  String get keywordDimensions => 'Afmetingen';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Geef lijnbreedte op <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Voer oppervlakte van de rechthoek in';
+
+  @override
+  String get promptRectWidth => 'Geef breedte van de rechthoek op';
+
+  @override
+  String get promptRectHeight => 'Geef hoogte van de rechthoek op';
+
+  @override
+  String get promptRectSide =>
+      'Klik aan de kant van de hoek waar de rechthoek komt';
 }

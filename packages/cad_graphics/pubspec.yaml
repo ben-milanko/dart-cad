@@ -19,4 +19,5 @@ dev_dependencies:
   coverage: ^1.15.0
   cad_dgn: ^0.0.1
   cad_dwg: ^0.0.1
+  cad_dxf: ^0.0.1
   vm_service: ^15.4.0

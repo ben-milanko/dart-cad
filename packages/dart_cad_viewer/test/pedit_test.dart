@@ -58,6 +58,16 @@ CadPolyline _pl(CadViewController c, [int i = 0]) =>
     c.entities[i] as CadPolyline;
 
 void main() {
+  test('nothing stays selected for the next command', () {
+    final c = _ctl();
+    _type(c, ['PE']);
+    _click(c, 0, 20);
+    expect(c.selection, hasLength(1));
+    _type(c, ['']);
+    expect(c.command, isNull);
+    expect(c.selection, isEmpty);
+  });
+
   test('changes follow each other until Enter, and Undo steps back', () {
     final c = _ctl();
     _type(c, ['PE']);

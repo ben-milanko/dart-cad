@@ -1098,10 +1098,6 @@
   "@noteFilletFailed": {
     "description": "Command line message (FILLET)."
   },
-  "noteChamferLinesOnly": "CHAMFER works on lines.",
-  "@noteChamferLinesOnly": {
-    "description": "Command line message; CHAMFER is the command name and stays English."
-  },
   "noteChamferFailed": "Lines are parallel or too short for those distances.",
   "@noteChamferFailed": {
     "description": "Command line message (CHAMFER)."
@@ -2330,5 +2326,76 @@
   "keywordDelete": "Delete",
   "@keywordDelete": {
     "description": "Option of VPCLIP: takes the shape away, so the viewport is a rectangle again. Typed as D."
+  },
+  "promptLeaderStart": "Specify what the arrow points at",
+  "@promptLeaderStart": {
+    "description": "Prompt of LEADER for its first point."
+  },
+  "promptLeaderNext": "Specify next point (Enter to type the note)",
+  "@promptLeaderNext": {
+    "description": "Prompt of LEADER once it has a line."
+  },
+  "promptLeaderText": "Enter the note (Enter for none)",
+  "@promptLeaderText": {
+    "description": "Prompt of LEADER for the text at the end of its line."
+  },
+  "helpLeader": "Arrow with a note",
+  "@helpLeader": {
+    "description": "Help for LEADER."
+  },
+  "promptPolyline2d": "Select a 2D polyline",
+  "@promptPolyline2d": {
+    "description": "Command prompt (FILLET and CHAMFER, Polyline option), and the note when something else is picked."
+  },
+  "noteCornersCut": "Corners changed: {done}, left as they were: {left}",
+  "@noteCornersCut": {
+    "description": "FILLET and CHAMFER on a whole polyline: how many corners were changed, and how many could not be because the segments are too short.",
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "left": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteChamferUnsupported": "CHAMFER works on lines, and on two segments of one 2D polyline.",
+  "@noteChamferUnsupported": {
+    "description": "Note when CHAMFER is used on another kind of object. CHAMFER is the command's name."
+  },
+  "keywordArea": "Area",
+  "@keywordArea": {
+    "description": "Command option (RECTANG): give the area of the rectangle."
+  },
+  "keywordDimensions": "Dimensions",
+  "@keywordDimensions": {
+    "description": "Command option (RECTANG): give the width and height of the rectangle."
+  },
+  "promptLineWidth": "Specify line width <{width}>",
+  "@promptLineWidth": {
+    "description": "Command prompt (RECTANG): how wide the lines of the rectangle are drawn. The value in <> is what Enter keeps.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "promptRectArea": "Enter area of the rectangle",
+  "@promptRectArea": {
+    "description": "Command prompt (RECTANG, Area option), in square drawing units."
+  },
+  "promptRectWidth": "Specify width of the rectangle",
+  "@promptRectWidth": {
+    "description": "Command prompt (RECTANG): the size from left to right, not the line width."
+  },
+  "promptRectHeight": "Specify height of the rectangle",
+  "@promptRectHeight": {
+    "description": "Command prompt (RECTANG): the size from bottom to top."
+  },
+  "promptRectSide": "Click on the side of the corner where the rectangle goes",
+  "@promptRectSide": {
+    "description": "Command prompt (RECTANG): the size is known, and a click tells which side of the first corner the rectangle lies on."
   }
 }

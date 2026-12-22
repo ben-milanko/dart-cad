@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Объект не пересекает режущую кромку.",
   "noteFilletUnsupported": "FILLET работает с отрезками, дугами, кругами и 2D-полилиниями.",
   "noteFilletFailed": "Сопряжение с таким радиусом здесь не помещается.",
-  "noteChamferLinesOnly": "CHAMFER работает с отрезками.",
   "noteChamferFailed": "Отрезки параллельны или слишком коротки для этих длин.",
   "noteBreakUnsupported": "BREAK работает с отрезками, дугами, кругами, эллипсами и полилиниями.",
   "noteBreakFailed": "Между этими точками нечего разрывать.",
@@ -518,5 +517,19 @@
   "promptViewport": "Выберите видовой экран",
   "promptViewportShape": "Выберите замкнутый объект для границы видового экрана",
   "noteViewportShape": "Видовой экран можно подрезать по замкнутой полилинии, окружности, эллипсу или замкнутому сплайну, лежащим в плоскости листа.",
-  "keywordDelete": "Удалить"
+  "keywordDelete": "Удалить",
+  "promptLeaderStart": "Точка, на которую указывает стрелка",
+  "promptLeaderNext": "Следующая точка (Enter — ввести примечание)",
+  "promptLeaderText": "Введите примечание (Enter — без него)",
+  "helpLeader": "Стрелка с примечанием",
+  "promptPolyline2d": "Выберите 2D-полилинию",
+  "noteCornersCut": "Изменено углов: {done}, оставлено без изменений: {left}",
+  "noteChamferUnsupported": "CHAMFER работает с отрезками и с двумя сегментами одной 2D-полилинии.",
+  "keywordArea": "Площадь",
+  "keywordDimensions": "Размеры",
+  "promptLineWidth": "Ширина линии <{width}>",
+  "promptRectArea": "Введите площадь прямоугольника",
+  "promptRectWidth": "Ширина прямоугольника",
+  "promptRectHeight": "Высота прямоугольника",
+  "promptRectSide": "Щёлкните с той стороны от угла, где будет прямоугольник"
 }

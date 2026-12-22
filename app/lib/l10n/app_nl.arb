@@ -342,5 +342,19 @@
   "solidPickTool": "Klik op de solid die wordt weggesneden.",
   "solidSeparate": "Scheiden",
   "solidPickEdges": "Klik eerst op randen in de weergave.",
-  "solidRestoreEdges": "Randen herstellen"
+  "solidRestoreEdges": "Randen herstellen",
+  "view3d": "3D-weergave",
+  "backToPlan": "Terug naar plattegrond",
+  "viewFrom": "Bekijken vanaf",
+  "viewSouthwest": "Isometrisch zuidwest",
+  "viewSoutheast": "Isometrisch zuidoost",
+  "viewNortheast": "Isometrisch noordoost",
+  "viewNorthwest": "Isometrisch noordwest",
+  "viewBottom": "Onder",
+  "viewBack": "Achter",
+  "viewLeft": "Links",
+  "styleWireframe": "Draadmodel",
+  "styleHidden": "Verborgen lijnen",
+  "styleShaded": "Gearceerd",
+  "styleShadedWithEdges": "Gearceerd met randen"
 }

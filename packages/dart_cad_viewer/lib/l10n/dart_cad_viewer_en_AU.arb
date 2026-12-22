@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Object does not cross a cutting edge.",
   "noteFilletUnsupported": "FILLET works on lines, arcs, circles and 2D polylines.",
   "noteFilletFailed": "No fillet with that radius fits there.",
-  "noteChamferLinesOnly": "CHAMFER works on lines.",
   "noteChamferFailed": "Lines are parallel or too short for those distances.",
   "noteBreakUnsupported": "BREAK works on lines, arcs, circles, ellipses and polylines.",
   "noteBreakFailed": "Nothing to break between those points.",
@@ -518,5 +517,19 @@
   "promptViewport": "Select a viewport",
   "promptViewportShape": "Select a closed object for the edge of the viewport",
   "noteViewportShape": "A viewport can be cut to a closed polyline, circle, ellipse or spline that lies flat on the sheet.",
-  "keywordDelete": "Delete"
+  "keywordDelete": "Delete",
+  "promptLeaderStart": "Specify what the arrow points at",
+  "promptLeaderNext": "Specify next point (Enter to type the note)",
+  "promptLeaderText": "Enter the note (Enter for none)",
+  "helpLeader": "Arrow with a note",
+  "promptPolyline2d": "Select a 2D polyline",
+  "noteCornersCut": "Corners changed: {done}, left as they were: {left}",
+  "noteChamferUnsupported": "CHAMFER works on lines, and on two segments of one 2D polyline.",
+  "keywordArea": "Area",
+  "keywordDimensions": "Dimensions",
+  "promptLineWidth": "Specify line width <{width}>",
+  "promptRectArea": "Enter area of the rectangle",
+  "promptRectWidth": "Specify width of the rectangle",
+  "promptRectHeight": "Specify height of the rectangle",
+  "promptRectSide": "Click on the side of the corner where the rectangle goes"
 }
