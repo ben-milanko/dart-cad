@@ -403,5 +403,10 @@
   "sketchDimensions": "Cotas",
   "sketchDefined": "Totalmente definido",
   "sketchFree": "{count, plural, =1{Queda 1 tamaño o posición libre} other{Quedan {count} tamaños o posiciones libres}}",
-  "sketchHintTrim": "Haga clic en el tramo de una línea, un arco o un círculo que quiera recortar."
+  "sketchHintTrim": "Haga clic en el tramo de una línea, un arco o un círculo que quiera recortar.",
+  "sketchHintNew": "Dibuje un contorno cerrado para una placa, o la vista lateral abierta de una pieza para plegarla.",
+  "sheetProfile": "Perfil",
+  "sheetEditProfile": "Editar perfil",
+  "sheetProfileFlip": "Chapa al otro lado de la línea",
+  "sheetProfileDrives": "El perfil determina su longitud y su pliegue."
 }

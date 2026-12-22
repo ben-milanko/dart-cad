@@ -1455,4 +1455,20 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'Cliquez sur la partie d\'une ligne, d\'un arc ou d\'un cercle à supprimer.';
+
+  @override
+  String get sketchHintNew =>
+      'Dessinez un contour fermé pour une plaque, ou la vue de côté ouverte d\'une pièce à plier.';
+
+  @override
+  String get sheetProfile => 'Profil';
+
+  @override
+  String get sheetEditProfile => 'Modifier le profil';
+
+  @override
+  String get sheetProfileFlip => 'Tôle de l\'autre côté de la ligne';
+
+  @override
+  String get sheetProfileDrives => 'Le profil fixe sa longueur et son pli.';
 }

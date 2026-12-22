@@ -403,5 +403,10 @@
   "sketchDimensions": "Ölçüler",
   "sketchDefined": "Tamamen tanımlı",
   "sketchFree": "{count, plural, =1{1 boyut veya konum hâlâ serbest} other{{count} boyut veya konum hâlâ serbest}}",
-  "sketchHintTrim": "Bir çizginin, yayın veya çemberin kesilip atılacak parçasına tıklayın."
+  "sketchHintTrim": "Bir çizginin, yayın veya çemberin kesilip atılacak parçasına tıklayın.",
+  "sketchHintNew": "Levha için kapalı bir kontur ya da bükülecek parçanın açık yan görünüşünü çizin.",
+  "sheetProfile": "Profil",
+  "sheetEditProfile": "Profili düzenle",
+  "sheetProfileFlip": "Sac çizginin diğer tarafında",
+  "sheetProfileDrives": "Uzunluğunu ve bükümünü profil belirler."
 }

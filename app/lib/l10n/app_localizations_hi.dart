@@ -1453,4 +1453,20 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'रेखा, चाप या वृत्त के उस हिस्से पर क्लिक करें जिसे काटकर हटाना है।';
+
+  @override
+  String get sketchHintNew =>
+      'प्लेट के लिए बंद रूपरेखा बनाएँ, या मोड़कर पुर्ज़ा बनाने के लिए उसका खुला पार्श्व दृश्य।';
+
+  @override
+  String get sheetProfile => 'प्रोफ़ाइल';
+
+  @override
+  String get sheetEditProfile => 'प्रोफ़ाइल संपादित करें';
+
+  @override
+  String get sheetProfileFlip => 'शीट रेखा के दूसरी ओर';
+
+  @override
+  String get sheetProfileDrives => 'इसकी लंबाई और मोड़ प्रोफ़ाइल तय करती है।';
 }

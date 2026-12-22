@@ -403,5 +403,10 @@
   "sketchDimensions": "Bemaßungen",
   "sketchDefined": "Vollständig bestimmt",
   "sketchFree": "{count, plural, =1{Noch 1 Größe oder Position offen} other{Noch {count} Größen oder Positionen offen}}",
-  "sketchHintTrim": "Klicken Sie auf das Stück einer Linie, eines Bogens oder eines Kreises, das wegfallen soll."
+  "sketchHintTrim": "Klicken Sie auf das Stück einer Linie, eines Bogens oder eines Kreises, das wegfallen soll.",
+  "sketchHintNew": "Zeichnen Sie einen geschlossenen Umriss für eine Platte oder die offene Seitenansicht eines Teils, aus der es gebogen wird.",
+  "sheetProfile": "Profil",
+  "sheetEditProfile": "Profil bearbeiten",
+  "sheetProfileFlip": "Blech auf der anderen Seite der Linie",
+  "sheetProfileDrives": "Das Profil bestimmt Länge und Biegung."
 }

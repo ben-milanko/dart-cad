@@ -403,5 +403,10 @@
   "sketchDimensions": "치수",
   "sketchDefined": "완전히 정의됨",
   "sketchFree": "{count, plural, other{정해지지 않은 크기 또는 위치 {count}개}}",
-  "sketchHintTrim": "선, 호 또는 원에서 잘라낼 부분을 클릭하세요."
+  "sketchHintTrim": "선, 호 또는 원에서 잘라낼 부분을 클릭하세요.",
+  "sketchHintNew": "판을 만들 닫힌 윤곽선이나, 접어서 부품을 만들 열린 측면 모양을 그리세요.",
+  "sheetProfile": "프로파일",
+  "sheetEditProfile": "프로파일 편집",
+  "sheetProfileFlip": "판재를 선의 반대쪽에 배치",
+  "sheetProfileDrives": "길이와 굽힘은 프로파일이 정합니다."
 }

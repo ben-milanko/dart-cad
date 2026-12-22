@@ -1450,4 +1450,20 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'Bir çizginin, yayın veya çemberin kesilip atılacak parçasına tıklayın.';
+
+  @override
+  String get sketchHintNew =>
+      'Levha için kapalı bir kontur ya da bükülecek parçanın açık yan görünüşünü çizin.';
+
+  @override
+  String get sheetProfile => 'Profil';
+
+  @override
+  String get sheetEditProfile => 'Profili düzenle';
+
+  @override
+  String get sheetProfileFlip => 'Sac çizginin diğer tarafında';
+
+  @override
+  String get sheetProfileDrives => 'Uzunluğunu ve bükümünü profil belirler.';
 }

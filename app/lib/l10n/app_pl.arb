@@ -403,5 +403,10 @@
   "sketchDimensions": "Wymiary",
   "sketchDefined": "W pełni określony",
   "sketchFree": "{count, plural, =1{Pozostał 1 swobodny wymiar lub położenie} few{Pozostały {count} swobodne wymiary lub położenia} many{Pozostało {count} swobodnych wymiarów lub położeń} other{Pozostało {count} swobodnego wymiaru lub położenia}}",
-  "sketchHintTrim": "Kliknij fragment linii, łuku lub okręgu do odcięcia."
+  "sketchHintTrim": "Kliknij fragment linii, łuku lub okręgu do odcięcia.",
+  "sketchHintNew": "Narysuj zamknięty obrys płyty albo otwarty widok z boku części do zagięcia.",
+  "sheetProfile": "Profil",
+  "sheetEditProfile": "Edytuj profil",
+  "sheetProfileFlip": "Blacha po drugiej stronie linii",
+  "sheetProfileDrives": "Długość i gięcie określa profil."
 }

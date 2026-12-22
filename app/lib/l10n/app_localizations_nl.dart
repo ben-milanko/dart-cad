@@ -1453,4 +1453,21 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'Klik op het stuk van een lijn, boog of cirkel dat weg moet.';
+
+  @override
+  String get sketchHintNew =>
+      'Teken een gesloten omtrek voor een plaat, of het open zijaanzicht van een onderdeel om het uit te vouwen.';
+
+  @override
+  String get sheetProfile => 'Profiel';
+
+  @override
+  String get sheetEditProfile => 'Profiel bewerken';
+
+  @override
+  String get sheetProfileFlip => 'Plaat aan de andere kant van de lijn';
+
+  @override
+  String get sheetProfileDrives =>
+      'Het profiel bepaalt de lengte en de buiging.';
 }

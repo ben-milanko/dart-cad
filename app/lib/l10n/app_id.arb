@@ -403,5 +403,10 @@
   "sketchDimensions": "Dimensi",
   "sketchDefined": "Terdefinisi penuh",
   "sketchFree": "{count, plural, other{{count} ukuran atau posisi masih bebas}}",
-  "sketchHintTrim": "Klik bagian garis, busur, atau lingkaran yang akan dipotong."
+  "sketchHintTrim": "Klik bagian garis, busur, atau lingkaran yang akan dipotong.",
+  "sketchHintNew": "Gambar garis tepi tertutup untuk pelat, atau tampak samping terbuka dari part yang akan ditekuk.",
+  "sheetProfile": "Profil",
+  "sheetEditProfile": "Edit profil",
+  "sheetProfileFlip": "Pelat di sisi lain garis",
+  "sheetProfileDrives": "Profil menentukan panjang dan tekukannya."
 }

@@ -1426,4 +1426,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sketchHintTrim => '선, 호 또는 원에서 잘라낼 부분을 클릭하세요.';
+
+  @override
+  String get sketchHintNew => '판을 만들 닫힌 윤곽선이나, 접어서 부품을 만들 열린 측면 모양을 그리세요.';
+
+  @override
+  String get sheetProfile => '프로파일';
+
+  @override
+  String get sheetEditProfile => '프로파일 편집';
+
+  @override
+  String get sheetProfileFlip => '판재를 선의 반대쪽에 배치';
+
+  @override
+  String get sheetProfileDrives => '길이와 굽힘은 프로파일이 정합니다.';
 }
