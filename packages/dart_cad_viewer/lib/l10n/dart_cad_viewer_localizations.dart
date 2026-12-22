@@ -641,6 +641,12 @@ abstract class DartCadViewerLocalizations {
   /// **'Tolerance'**
   String get entityTolerance;
 
+  /// Object type name: the definition of a block attribute (AutoCAD ATTDEF).
+  ///
+  /// In en, this message translates to:
+  /// **'Attribute Definition'**
+  String get entityAttributeDefinition;
+
   /// Draw command display name (tool palette, Undo label).
   ///
   /// In en, this message translates to:
@@ -676,6 +682,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Text'**
   String get commandText;
+
+  /// Draw command display name (ATTDEF): defines a block attribute; also the Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Attribute'**
+  String get commandAttribute;
 
   /// Draw command display name.
   ///
@@ -862,6 +874,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Point'**
   String get helpPoint;
+
+  /// Help for ATTDEF.
+  ///
+  /// In en, this message translates to:
+  /// **'Text each reference of a block has its own value for'**
+  String get helpAttdef;
 
   /// Help for DIMLINEAR.
   ///
@@ -1156,6 +1174,24 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Enter text'**
   String get promptEnterText;
+
+  /// Command prompt (ATTDEF): type the short name of the attribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the attribute\'s tag (its name, without spaces)'**
+  String get promptAttributeTag;
+
+  /// Command prompt (ATTDEF): type the question shown when the block is inserted.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the question to ask when the block is inserted, or press Enter for none'**
+  String get promptAttributeQuestion;
+
+  /// Command prompt (ATTDEF): type the value the attribute has unless another is given.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the default value, or press Enter for none'**
+  String get promptAttributeDefault;
 
   /// Command prompt (MTEXT).
   ///

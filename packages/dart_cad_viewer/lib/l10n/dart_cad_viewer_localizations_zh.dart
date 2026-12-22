@@ -276,6 +276,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get entityTolerance => '公差';
 
   @override
+  String get entityAttributeDefinition => '属性定义';
+
+  @override
   String get commandLine => '直线';
 
   @override
@@ -292,6 +295,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get commandText => '文字';
+
+  @override
+  String get commandAttribute => '属性';
 
   @override
   String get commandPoint => '点';
@@ -385,6 +391,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => '点';
+
+  @override
+  String get helpAttdef => '在每个块参照中都有各自值的文字';
 
   @override
   String get helpDimlinear => '水平或垂直标注';
@@ -536,6 +545,15 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => '输入文字';
+
+  @override
+  String get promptAttributeTag => '输入属性标记（名称，不含空格）';
+
+  @override
+  String get promptAttributeQuestion => '输入插入块时的提问，无提问则按 Enter';
+
+  @override
+  String get promptAttributeDefault => '输入默认值，无默认值则按 Enter';
 
   @override
   String get promptMtextCorner => '指定对角点（或输入宽度）';
@@ -1276,6 +1294,9 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get entityTolerance => '公差';
 
   @override
+  String get entityAttributeDefinition => '屬性定義';
+
+  @override
   String get commandLine => '線';
 
   @override
@@ -1292,6 +1313,9 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get commandText => '文字';
+
+  @override
+  String get commandAttribute => '屬性';
 
   @override
   String get commandPoint => '點';
@@ -1385,6 +1409,9 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get helpPoint => '點';
+
+  @override
+  String get helpAttdef => '在每個圖塊參考中都有各自值的文字';
 
   @override
   String get helpDimlinear => '水平或垂直標註';
@@ -1536,6 +1563,15 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptEnterText => '輸入文字';
+
+  @override
+  String get promptAttributeTag => '輸入屬性標籤（名稱，不含空格）';
+
+  @override
+  String get promptAttributeQuestion => '輸入插入圖塊時的提問，無提問則按 Enter';
+
+  @override
+  String get promptAttributeDefault => '輸入預設值，無預設值則按 Enter';
 
   @override
   String get promptMtextCorner => '指定對角點（或輸入寬度）';

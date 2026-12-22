@@ -608,6 +608,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get propAttribute => 'Attribute';
 
   @override
+  String get propTag => 'Tag';
+
+  @override
+  String get propPrompt => 'Prompt';
+
+  @override
+  String get propDefault => 'Default';
+
+  @override
+  String get propInvisible => 'Invisible';
+
+  @override
+  String get propConstant => 'Constant';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -624,6 +639,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editAttributes => 'Edit attributes';
+
+  @override
+  String get editDefinition => 'Edit attribute definition';
 
   @override
   String get attributesNeedBlock => 'Select a block that has attributes first.';
@@ -1511,6 +1529,21 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get propAttribute => 'Attribute';
 
   @override
+  String get propTag => 'Tag';
+
+  @override
+  String get propPrompt => 'Prompt';
+
+  @override
+  String get propDefault => 'Default';
+
+  @override
+  String get propInvisible => 'Invisible';
+
+  @override
+  String get propConstant => 'Constant';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -1527,6 +1560,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get editAttributes => 'Edit attributes';
+
+  @override
+  String get editDefinition => 'Edit attribute definition';
 
   @override
   String get attributesNeedBlock => 'Select a block that has attributes first.';
@@ -2414,6 +2450,21 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get propAttribute => 'Attribute';
 
   @override
+  String get propTag => 'Tag';
+
+  @override
+  String get propPrompt => 'Prompt';
+
+  @override
+  String get propDefault => 'Default';
+
+  @override
+  String get propInvisible => 'Invisible';
+
+  @override
+  String get propConstant => 'Constant';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -2430,6 +2481,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get editAttributes => 'Edit attributes';
+
+  @override
+  String get editDefinition => 'Edit attribute definition';
 
   @override
   String get attributesNeedBlock => 'Select a block that has attributes first.';

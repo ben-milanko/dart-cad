@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get entityTolerance => 'Tolleranza';
 
   @override
+  String get entityAttributeDefinition => 'Definizione attributo';
+
+  @override
   String get commandLine => 'Linea';
 
   @override
@@ -294,6 +297,9 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Testo';
+
+  @override
+  String get commandAttribute => 'Attributo';
 
   @override
   String get commandPoint => 'Punto';
@@ -387,6 +393,10 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Punto';
+
+  @override
+  String get helpAttdef =>
+      'Testo con un valore proprio in ogni riferimento di un blocco';
 
   @override
   String get helpDimlinear => 'Quota orizzontale o verticale';
@@ -548,6 +558,18 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Immettere testo';
+
+  @override
+  String get promptAttributeTag =>
+      'Immettere l\'etichetta dell\'attributo (il nome, senza spazi)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Immettere la domanda da porre all\'inserimento del blocco, o premere Enter per nessuna';
+
+  @override
+  String get promptAttributeDefault =>
+      'Immettere il valore predefinito, o premere Enter per nessuno';
 
   @override
   String get promptMtextCorner =>

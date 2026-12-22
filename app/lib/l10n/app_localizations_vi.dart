@@ -602,6 +602,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get propAttribute => 'Thuộc tính khối';
 
   @override
+  String get propTag => 'Thẻ';
+
+  @override
+  String get propPrompt => 'Câu hỏi';
+
+  @override
+  String get propDefault => 'Mặc định';
+
+  @override
+  String get propInvisible => 'Ẩn';
+
+  @override
+  String get propConstant => 'Cố định';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -618,6 +633,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editAttributes => 'Sửa thuộc tính khối';
+
+  @override
+  String get editDefinition => 'Sửa định nghĩa thuộc tính khối';
 
   @override
   String get attributesNeedBlock => 'Hãy chọn trước một khối có thuộc tính.';
