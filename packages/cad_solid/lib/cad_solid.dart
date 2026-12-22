@@ -2,13 +2,17 @@
 /// triangle meshes, and STL and STEP export. Pure Dart.
 library;
 
+export 'src/assembly.dart';
 export 'src/bend_rule.dart';
 export 'src/blend.dart' show chamferEdges, filletEdges;
 export 'src/boolean.dart';
 export 'src/curve.dart';
 export 'src/flat_pattern.dart';
 export 'src/frame.dart';
+export 'src/mate.dart';
+export 'src/mate_solver.dart';
 export 'src/mesh.dart';
+export 'src/part_features.dart';
 export 'src/profile.dart';
 export 'src/render.dart';
 export 'src/sheet_form.dart';
