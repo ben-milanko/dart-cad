@@ -1144,6 +1144,40 @@ void main() {
       expect(messages(d), contains('Windows-1252'));
     });
 
+    Uint8List withCodePage(String page, List<int> name) => Uint8List.fromList([
+      ...latin1.encode(
+        '  0\nSECTION\n  2\nHEADER\n  9\n\$ACADVER\n  1\nAC1015\n'
+        '  9\n\$DWGCODEPAGE\n  3\n$page\n  0\nENDSEC\n'
+        '  0\nSECTION\n  2\nTABLES\n  0\nLAYER\n  2\n',
+      ),
+      ...name,
+      ...latin1.encode('\n  0\nENDSEC\n  0\nEOF\n'),
+    ]);
+
+    test('text in the declared code page', () {
+      for (final (page, bytes, name) in [
+        ('ANSI_1251', [0xD1, 0xF2, 0xE5, 0xED, 0xE0], 'Стена'),
+        ('dos866', [0x91, 0xE2, 0xA5, 0xAD, 0xA0], 'Стена'),
+        ('ANSI_1253', [0xD4, 0xEF, 0xDF, 0xF7, 0xEF, 0xF2], 'Τοίχος'),
+      ]) {
+        final d = readDxf(withCodePage(page, bytes));
+        expect(d.layers.keys.single, name, reason: page);
+        // Saving escapes what it can't write as ASCII, so nothing is lost.
+        expect(readDxf(encodeDxf(d)).layers.keys, contains(name));
+      }
+    });
+
+    test('UTF-8 wins over the declared code page', () {
+      final d = readDxf(withCodePage('ANSI_1251', utf8.encode('Стена')));
+      expect(d.layers.keys.single, 'Стена');
+    });
+
+    test('an unsupported code page is reported', () {
+      final d = readDxf(withCodePage('ANSI_932', [0x95, 0xC7]));
+      expect(d.layers.keys.single, '•Ç');
+      expect(messages(d), contains('code page ANSI_932 is not supported'));
+    });
+
     test('UTF-8 with BOM and CR-only line ends survive', () {
       final d = readDxf(
         Uint8List.fromList(
@@ -1230,6 +1264,60 @@ void main() {
       expect(l.end, const CadVec3(3, 4));
       expect(l.props.color, const CadIndexColor(3));
       expect(messages(d), contains('binary DXF'));
+    });
+
+    test('strings in the declared code page', () {
+      // Bytes D0 90 are both UTF-8 for one letter and two in Windows-1251.
+      Uint8List file(String version, List<List<int>> names) {
+        final b = BytesBuilder()
+          ..add(latin1.encode('AutoCAD Binary DXF\r\n\x1A\x00'));
+        void str(int c, List<int> v) => b
+          ..add([c, 0])
+          ..add(v)
+          ..addByte(0);
+        str(0, latin1.encode('SECTION'));
+        str(2, latin1.encode('HEADER'));
+        str(9, latin1.encode(r'$ACADVER'));
+        str(1, latin1.encode(version));
+        str(9, latin1.encode(r'$DWGCODEPAGE'));
+        str(3, latin1.encode('ANSI_1251'));
+        str(0, latin1.encode('ENDSEC'));
+        str(0, latin1.encode('SECTION'));
+        str(2, latin1.encode('TABLES'));
+        for (final n in names) {
+          str(0, latin1.encode('LAYER'));
+          str(2, n);
+        }
+        str(0, latin1.encode('ENDSEC'));
+        str(0, latin1.encode('EOF'));
+        return b.toBytes();
+      }
+
+      final d = readDxf(
+        file('AC1015', [
+          [0xD0, 0x90],
+          [0xD1, 0xF2],
+        ]),
+      );
+      expect(d.layers.keys, ['Рђ', 'Ст']);
+      expect(messages(d), contains('decoded as Windows-1251'));
+      expect(
+        readDxf(
+          file('AC1015', [
+            [0xD0, 0x90],
+          ]),
+        ).layers.keys,
+        ['А'],
+      );
+      expect(
+        readDxf(
+          file('AC1021', [
+            [0xD0, 0x90],
+            [0xD1, 0xF2],
+          ]),
+        ).layers.keys,
+        ['А', 'Ст'],
+      );
     });
 
     test('truncated binary DXF', () {
