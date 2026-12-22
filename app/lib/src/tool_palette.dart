@@ -46,7 +46,7 @@ const drawItems = [
   PaletteItem('DIMLINEAR', 'Dimension', 'DLI', glyph: CadGlyph.dimension),
   PaletteItem('HATCH', 'Hatch', 'H', icon: Icons.texture),
   PaletteItem('BLOCK', 'Block', 'B', icon: Icons.widgets_outlined),
-  PaletteItem('INSERT', 'Insert', 'I', icon: Icons.add_box_outlined),
+  PaletteItem('INSERT', 'Insert block', 'I', icon: Icons.add_box_outlined),
   PaletteItem('ATTDEF', 'Attribute', 'ATT', icon: Icons.label_outline),
 ];
 
