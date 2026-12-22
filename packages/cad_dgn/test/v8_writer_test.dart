@@ -665,6 +665,44 @@ void main() {
       expect(now[1].props.color, CadColor.byLayer);
     });
 
+    test('fills in the background, in any colour the drawing lists', () {
+      final colours = {
+        r'Dgn^NmA/$1': v8ExtendedColors(
+          '<ExtendedColors><Entry Color="(9,9,9)"/>'
+          '<Entry Color="(1,2,3)"/></ExtendedColors>',
+        ),
+      };
+      final d = readDgn(_file(const [], extra: colours));
+      for (final c in const [CadColor.background, CadTrueColor(0x010203)]) {
+        _entities(d).add(
+          CadHatch(
+            CadEntityProps(layer: 'Walls', color: c),
+            solid: true,
+            loops: [box(0, 0, 10)],
+          ),
+        );
+      }
+      expect(
+        _entities(_again(d)).whereType<CadHatch>().map((h) => h.props.color),
+        const [CadColor.background, CadTrueColor(0x010203)],
+      );
+    });
+
+    test('something new goes on top of what has a priority', () {
+      Uint8List line(int id, int priority) => v8Element(
+        type: 3,
+        id: id,
+        size: 0x88,
+        level: 64,
+        priority: priority,
+        body: (w) => w.f64s(0x68, [0, 0, id * 1000, 0]),
+      );
+      final d = readDgn(_file([line(1, 300), line(2, 100)]));
+      _entities(d)
+          .add(const CadLine(_p, start: CadVec3.zero, end: CadVec3(9, 0)));
+      expect(_entities(_again(d)).map((e) => (e as CadLine).end.x), [2000, 1000, 9]);
+    });
+
     test('fills with holes, and islands in them', () {
       final d = readDgn(_file(const []));
       _entities(d).add(

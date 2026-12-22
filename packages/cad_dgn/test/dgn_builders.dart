@@ -397,6 +397,7 @@ Uint8List v8Element({
   int style = 0,
   int weight = 0,
   int color = 0,
+  int priority = 0,
   bool is3d = false,
   void Function(V8Body b)? body,
   List<Uint8List> linkages = const [],
@@ -419,6 +420,7 @@ Uint8List v8Element({
   w.u32(12, level);
   w.u32(16, id);
   if (size >= 0x38) {
+    w.i32(36, priority);
     w.u16(40, props | (is3d ? 0x0800 : 0));
     w.i32(44, style);
     w.u32(48, weight);
@@ -469,6 +471,58 @@ Uint8List v8FillLinkage(int color, {int kind = 8}) {
     ..setUint32(0, kind, Endian.little)
     ..setUint32(4, color, Endian.little);
   return v8Linkage(0x0041, p);
+}
+
+/// How clear an element is, from 0 to 1.
+Uint8List v8TransparencyLinkage(double clear) {
+  final p = Uint8List(12);
+  ByteData.sublistView(p)
+    ..setUint32(0, 0x10009, Endian.little)
+    ..setFloat64(4, clear, Endian.little);
+  return v8Linkage(0x0041, p);
+}
+
+/// The levels a reference shows in view [view]: a slot each, 0 hidden, 1
+/// shown and 2 not in use.
+Uint8List v8LevelMask(List<int> slots, {int view = 0, int bits = 2}) {
+  final p = Uint8List(16 + (slots.length + 7) ~/ 8 * 2);
+  ByteData.sublistView(p)
+    ..setUint32(0, 0x20001, Endian.little)
+    ..setUint32(4, bits, Endian.little)
+    ..setUint32(8, slots.length, Endian.little)
+    ..setUint32(12, (slots.length + 7) ~/ 8, Endian.little);
+  for (final (i, v) in slots.indexed) {
+    p[16 + i ~/ 4] |= v << i % 4 * 2;
+  }
+  return v8Element(
+    type: 99,
+    size: 0x3C,
+    body: (w) => w.u16(0x26, view),
+    linkages: [v8Linkage(0x5710, p)],
+  );
+}
+
+/// The stream that lists colours outside the table, after another record.
+Uint8List v8ExtendedColors(String xml) {
+  Uint8List record(int kind, String s) {
+    final z = const ZLibEncoder().encodeBytes([
+      for (final u in s.codeUnits) ...[u & 0xFF, u >> 8],
+    ]);
+    final head = Uint8List(32);
+    ByteData.sublistView(head)
+      ..setUint16(10, kind, Endian.little)
+      ..setUint32(24, 3, Endian.little)
+      ..setUint32(28, s.length * 2, Endian.little);
+    return Uint8List.fromList([...head, ...z]);
+  }
+
+  return Uint8List.fromList([
+    ...Uint8List(16),
+    ...const ZLibEncoder().encodeBytes([
+      ...record(0x5709, '<Other/>'),
+      ...record(0x5709, xml),
+    ]),
+  ]);
 }
 
 /// A hatching linkage (0x7D28), measured in [matrix] and starting [from] an
