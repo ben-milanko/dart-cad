@@ -261,5 +261,13 @@
   "findNoMatches": "ไม่พบรายการที่ตรงกัน",
   "findPrevious": "รายการก่อนหน้า (Shift+Enter)",
   "findNext": "รายการถัดไป (Enter)",
-  "findClose": "ปิด (Esc)"
+  "findClose": "ปิด (Esc)",
+  "keywordAll": "ทั้งหมด",
+  "keywordLast": "ล่าสุด",
+  "keywordPrevious": "ก่อนหน้า",
+  "keywordFence": "เส้นรั้ว",
+  "keywordBase": "ฐาน",
+  "keywordExit": "ออก",
+  "promptStretchPoint": "ระบุจุดยืด",
+  "promptRemoveObjects": "เลือกวัตถุที่จะเอาออกจากการเลือก"
 }

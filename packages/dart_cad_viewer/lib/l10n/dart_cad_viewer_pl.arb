@@ -261,5 +261,13 @@
   "findNoMatches": "Brak wyników",
   "findPrevious": "Poprzedni wynik (Shift+Enter)",
   "findNext": "Następny wynik (Enter)",
-  "findClose": "Zamknij (Esc)"
+  "findClose": "Zamknij (Esc)",
+  "keywordAll": "Wszystko",
+  "keywordLast": "Ostatni",
+  "keywordPrevious": "Poprzedni",
+  "keywordFence": "Krawędź",
+  "keywordBase": "Baza",
+  "keywordExit": "Zakończ",
+  "promptStretchPoint": "Określ punkt rozciągania",
+  "promptRemoveObjects": "Wybierz obiekty do usunięcia z wyboru"
 }

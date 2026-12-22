@@ -261,5 +261,13 @@
   "findNoMatches": "Нет совпадений",
   "findPrevious": "Предыдущее совпадение (Shift+Enter)",
   "findNext": "Следующее совпадение (Enter)",
-  "findClose": "Закрыть (Esc)"
+  "findClose": "Закрыть (Esc)",
+  "keywordAll": "Все",
+  "keywordLast": "Последний",
+  "keywordPrevious": "Предыдущий",
+  "keywordFence": "Линия",
+  "keywordBase": "Базовая точка",
+  "keywordExit": "Выход",
+  "promptStretchPoint": "Точка растягивания",
+  "promptRemoveObjects": "Выберите объекты для исключения из набора"
 }

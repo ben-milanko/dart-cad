@@ -891,4 +891,28 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Fechar (Esc)';
+
+  @override
+  String get keywordAll => 'Tudo';
+
+  @override
+  String get keywordLast => 'Último';
+
+  @override
+  String get keywordPrevious => 'Anterior';
+
+  @override
+  String get keywordFence => 'Cerca';
+
+  @override
+  String get keywordBase => 'Base';
+
+  @override
+  String get keywordExit => 'Sair';
+
+  @override
+  String get promptStretchPoint => 'Especifique o ponto de esticamento';
+
+  @override
+  String get promptRemoveObjects => 'Selecione objetos a remover da seleção';
 }

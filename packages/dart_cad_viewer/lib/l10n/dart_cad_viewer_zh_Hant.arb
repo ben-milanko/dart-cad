@@ -261,5 +261,13 @@
   "findNoMatches": "沒有相符項目",
   "findPrevious": "上一個相符項目 (Shift+Enter)",
   "findNext": "下一個相符項目 (Enter)",
-  "findClose": "關閉 (Esc)"
+  "findClose": "關閉 (Esc)",
+  "keywordAll": "全部",
+  "keywordLast": "最後",
+  "keywordPrevious": "前次",
+  "keywordFence": "籬選",
+  "keywordBase": "基準點",
+  "keywordExit": "結束",
+  "promptStretchPoint": "指定拉伸點",
+  "promptRemoveObjects": "選取要從選集移除的物件"
 }

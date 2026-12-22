@@ -261,5 +261,13 @@
   "findNoMatches": "لا توجد نتائج",
   "findPrevious": "النتيجة السابقة (Shift+Enter)",
   "findNext": "النتيجة التالية (Enter)",
-  "findClose": "إغلاق (Esc)"
+  "findClose": "إغلاق (Esc)",
+  "keywordAll": "الكل",
+  "keywordLast": "الأخير",
+  "keywordPrevious": "السابق",
+  "keywordFence": "سياج",
+  "keywordBase": "أساس",
+  "keywordExit": "خروج",
+  "promptStretchPoint": "حدد نقطة المط",
+  "promptRemoveObjects": "حدد الكائنات المراد إزالتها من التحديد"
 }

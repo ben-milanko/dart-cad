@@ -261,5 +261,13 @@
   "findNoMatches": "Немає збігів",
   "findPrevious": "Попередній збіг (Shift+Enter)",
   "findNext": "Наступний збіг (Enter)",
-  "findClose": "Закрити (Esc)"
+  "findClose": "Закрити (Esc)",
+  "keywordAll": "Усі",
+  "keywordLast": "Останній",
+  "keywordPrevious": "Попередній",
+  "keywordFence": "Лінія",
+  "keywordBase": "Базова точка",
+  "keywordExit": "Вихід",
+  "promptStretchPoint": "Точка розтягування",
+  "promptRemoveObjects": "Виберіть об’єкти для вилучення з набору"
 }

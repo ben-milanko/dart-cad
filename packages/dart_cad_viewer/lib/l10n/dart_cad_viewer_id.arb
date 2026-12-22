@@ -261,5 +261,13 @@
   "findNoMatches": "Tidak ada hasil",
   "findPrevious": "Hasil sebelumnya (Shift+Enter)",
   "findNext": "Hasil berikutnya (Enter)",
-  "findClose": "Tutup (Esc)"
+  "findClose": "Tutup (Esc)",
+  "keywordAll": "Semua",
+  "keywordLast": "Terakhir",
+  "keywordPrevious": "Sebelumnya",
+  "keywordFence": "Pagar",
+  "keywordBase": "Dasar",
+  "keywordExit": "Keluar",
+  "promptStretchPoint": "Tentukan titik regang",
+  "promptRemoveObjects": "Pilih objek yang akan dikeluarkan dari pilihan"
 }

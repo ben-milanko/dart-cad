@@ -860,4 +860,28 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get findClose => '닫기 (Esc)';
+
+  @override
+  String get keywordAll => '모두';
+
+  @override
+  String get keywordLast => '최종';
+
+  @override
+  String get keywordPrevious => '이전';
+
+  @override
+  String get keywordFence => '울타리';
+
+  @override
+  String get keywordBase => '기준점';
+
+  @override
+  String get keywordExit => '종료';
+
+  @override
+  String get promptStretchPoint => '신축점 지정';
+
+  @override
+  String get promptRemoveObjects => '선택에서 제거할 객체 선택';
 }
