@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:flutter/painting.dart';
 
-import 'cad_view.dart' show CadView;
+import 'cad_text_layout.dart';
 
 /// Records a display list into a [ui.Picture] in a local, Y-down frame:
 /// `local = (wcs.x - origin.x, -(wcs.y - origin.y))`.
@@ -44,8 +44,8 @@ class CadPictureRecorder {
   /// Colour used for ACI 7.
   final Color foreground;
 
-  /// Font for all text; null uses the platform default. SHX and drawing
-  /// fonts aren't mapped yet.
+  /// Font for all text; null uses the drawing's fonts where the platform
+  /// has them or something like them (see [resolveCadFont]).
   final String? fontFamily;
 
   /// Draws lines at their lineweight when the display list knows its
@@ -69,11 +69,6 @@ class CadPictureRecorder {
     if (ppu != null && w * ppu < 1) return 0;
     return w;
   }
-
-  static const _layoutFontSize = 100.0;
-
-  /// Cap height as a fraction of font size for the fallback font.
-  static const _capHeight = 0.7;
 
   ui.Picture record() {
     final rec = ui.PictureRecorder();
@@ -218,21 +213,24 @@ class CadPictureRecorder {
     if (ppu != null) {
       // The picture is shown at up to twice ppu (see CadView's zoom
       // buckets).
-      final px = t.height * ppu;
-      final widest = px * 2 * devicePixelRatio * math.max(1.0, t.widthFactor);
+      final (tallest, broadest) = t.maxScale;
+      final px = t.height * ppu * tallest;
+      final widest =
+          t.height *
+          ppu *
+          2 *
+          devicePixelRatio *
+          math.max(tallest, broadest * t.widthFactor);
       if (px * 2 < minTextPixels || widest > maxGlyphDevicePixels) return;
     }
     // Lay out at a fixed size and scale, so tiny or huge drawing units
     // don't hit font-size limits.
-    final k = t.height / (_capHeight * _layoutFontSize);
-    final maxWidth = t.wrapWidth > 0 ? t.wrapWidth / k : double.infinity;
-    final painter = _layout(t, maxWidth);
-    final baseline = painter.computeDistanceToActualBaseline(
-      TextBaseline.alphabetic,
-    );
-    var sx = k * t.widthFactor;
-    if (t.fitWidth > 0 && painter.width > 0) sx = t.fitWidth / painter.width;
-    final w = painter.width;
+    final k = t.height / CadTextLayout.capHeight;
+    final layout = _layout(t, k);
+    final baseline = layout.baseline;
+    var sx = k * t.widthFactor * layout.widthFactor;
+    final w = layout.width;
+    if (t.fitWidth > 0 && w > 0) sx = t.fitWidth / w;
     final dx = switch (t.anchorX) {
       CadTextAnchorX.left => 0.0,
       CadTextAnchorX.center => -w / 2,
@@ -240,16 +238,13 @@ class CadPictureRecorder {
     };
     // Vertical anchors are relative to the first line for single-line text
     // and to the whole block for MTEXT.
-    final capTop = baseline - _capHeight * _layoutFontSize;
+    final block = t.wrapWidth > 0 || t.text.contains('\n');
     final dy = switch (t.anchorY) {
       CadTextAnchorY.baseline => -baseline,
-      CadTextAnchorY.bottom =>
-        t.wrapWidth > 0 || t.text.contains('\n') ? -painter.height : -baseline,
+      CadTextAnchorY.bottom => block ? -layout.height : -baseline,
       CadTextAnchorY.middle =>
-        t.wrapWidth > 0 || t.text.contains('\n')
-            ? -painter.height / 2
-            : -(capTop + baseline) / 2,
-      CadTextAnchorY.top => -capTop,
+        block ? -layout.height / 2 : -(layout.capTop + baseline) / 2,
+      CadTextAnchorY.top => -layout.capTop,
     };
     canvas.save();
     canvas.translate(t.x - origin.dx, -(t.y - origin.dy));
@@ -265,7 +260,7 @@ class CadPictureRecorder {
       );
     }
     canvas.scale(sx, k);
-    painter.paint(canvas, Offset(dx, dy));
+    layout.paint(canvas, Offset(dx, dy));
     canvas.restore();
   }
 
@@ -274,8 +269,7 @@ class CadPictureRecorder {
   /// sheets repeat the same strings (DGN often stores text a character
   /// at a time). Paragraphs are immutable once laid out, and a picture
   /// keeps what it drew alive, so evicting is safe.
-  static final _layouts =
-      <(String, int, String?, CadTextAnchorX, double), TextPainter>{};
+  static final _layouts = <Object, CadTextLayout>{};
   static const _maxLayouts = 50000;
 
   /// Number of cached text layouts (for tests).
@@ -283,42 +277,50 @@ class CadPictureRecorder {
 
   /// Drops every cached text layout.
   static void clearLayoutCache() {
-    for (final p in _layouts.values) {
-      p.dispose();
+    for (final l in _layouts.values) {
+      l.dispose();
     }
     _layouts.clear();
   }
 
-  TextPainter _layout(CadTextRun t, double maxWidth) {
+  CadTextLayout _layout(CadTextRun t, double k) {
     final color = _color(t.color);
-    final key = (t.text, color.toARGB32(), fontFamily, t.anchorX, maxWidth);
+    final paragraphs = t.paragraphs;
+    final maxWidth = t.wrapWidth > 0
+        ? t.wrapWidth / (k * t.widthFactor)
+        : double.infinity;
+    final Object key = (
+      t.text,
+      color.toARGB32(),
+      fontFamily ?? CadTextLayout.fontKey(t.font),
+      t.anchorX,
+      maxWidth,
+      paragraphs == null
+          ? null
+          // Colours inside the text depend on these too.
+          : (
+              CadTextParagraphsKey(paragraphs),
+              t.widthFactor,
+              foreground,
+              colorOverride,
+            ),
+    );
     final hit = _layouts.remove(key);
     if (hit != null) {
       _layouts[key] = hit; // most recently used last
       return hit;
     }
-    final painter = TextPainter(
-      text: TextSpan(
-        text: t.text,
-        style: TextStyle(
-          color: color,
-          fontFamily: fontFamily ?? CadView.defaultFontFamily,
-          fontSize: _layoutFontSize,
-          height: 1.25,
-        ),
-      ),
-      textAlign: switch (t.anchorX) {
-        CadTextAnchorX.left => TextAlign.left,
-        CadTextAnchorX.center => TextAlign.center,
-        CadTextAnchorX.right => TextAlign.right,
-      },
-      textDirection: TextDirection.ltr,
-    )..layout(maxWidth: maxWidth);
-    _layouts[key] = painter;
+    final layout = CadTextLayout(
+      t,
+      maxWidth: maxWidth,
+      fontFamily: fontFamily,
+      resolveColor: _color,
+    );
+    _layouts[key] = layout;
     if (_layouts.length > _maxLayouts) {
       final oldest = _layouts.keys.first;
       _layouts.remove(oldest)!.dispose();
     }
-    return painter;
+    return layout;
   }
 }
