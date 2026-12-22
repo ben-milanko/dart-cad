@@ -342,5 +342,19 @@
   "solidPickTool": "Haga clic en el sólido que se va a restar.",
   "solidSeparate": "Separar",
   "solidPickEdges": "Primero haga clic en aristas en la vista.",
-  "solidRestoreEdges": "Restaurar aristas"
+  "solidRestoreEdges": "Restaurar aristas",
+  "view3d": "Vista 3D",
+  "backToPlan": "Volver a la planta",
+  "viewFrom": "Ver desde",
+  "viewSouthwest": "Isométrico suroeste",
+  "viewSoutheast": "Isométrico sureste",
+  "viewNortheast": "Isométrico noreste",
+  "viewNorthwest": "Isométrico noroeste",
+  "viewBottom": "Inferior",
+  "viewBack": "Posterior",
+  "viewLeft": "Izquierda",
+  "styleWireframe": "Estructura alámbrica",
+  "styleHidden": "Líneas ocultas",
+  "styleShaded": "Sombreado",
+  "styleShadedWithEdges": "Sombreado con aristas"
 }

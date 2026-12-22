@@ -107,6 +107,39 @@ class CadMatrix {
     return math.sqrt((sx * sy).abs());
   }
 
+  double get determinant =>
+      a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+
+  /// Approximate uniform scale in space.
+  double get spatialScale => math.pow(determinant.abs(), 1 / 3).toDouble();
+
+  /// What undoes this. The [identity] when nothing does, because this
+  /// flattens everything.
+  CadMatrix inverted() {
+    final det = determinant;
+    if (det == 0 || !det.isFinite) return identity;
+    final k = 1 / det;
+    final ia = (e * i - f * h) * k, ib = (c * h - b * i) * k;
+    final ic = (b * f - c * e) * k, id = (f * g - d * i) * k;
+    final ie = (a * i - c * g) * k, jf = (c * d - a * f) * k;
+    final ig = (d * h - e * g) * k, ih = (b * g - a * h) * k;
+    final ii = (a * e - b * d) * k;
+    return CadMatrix(
+      ia,
+      ib,
+      ic,
+      -(ia * tx + ib * ty + ic * tz),
+      id,
+      ie,
+      jf,
+      -(id * tx + ie * ty + jf * tz),
+      ig,
+      ih,
+      ii,
+      -(ig * tx + ih * ty + ii * tz),
+    );
+  }
+
   /// True when the XY projection mirrors (negative determinant).
   bool get mirrors => a * e - b * d < 0;
 }

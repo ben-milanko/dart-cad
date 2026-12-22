@@ -1606,5 +1606,61 @@
   "solidRestoreEdges": "Restore edges",
   "@solidRestoreEdges": {
     "description": "Button: removes a fillet or chamfer, so that the solid has its original edges."
+  },
+  "view3d": "3D view",
+  "@view3d": {
+    "description": "3D menu: shows the drawing in 3D in place of the plan."
+  },
+  "backToPlan": "Back to plan",
+  "@backToPlan": {
+    "description": "Button over the 3D view, and 3D menu: shows the flat drawing again."
+  },
+  "viewFrom": "View from",
+  "@viewFrom": {
+    "description": "Button over the 3D view that opens a list of directions to look from."
+  },
+  "viewSouthwest": "Southwest isometric",
+  "@viewSouthwest": {
+    "description": "3D view directions: from the south-west corner above, all three sides alike."
+  },
+  "viewSoutheast": "Southeast isometric",
+  "@viewSoutheast": {
+    "description": "3D view directions: from the south-east corner above."
+  },
+  "viewNortheast": "Northeast isometric",
+  "@viewNortheast": {
+    "description": "3D view directions: from the north-east corner above."
+  },
+  "viewNorthwest": "Northwest isometric",
+  "@viewNorthwest": {
+    "description": "3D view directions: from the north-west corner above."
+  },
+  "viewBottom": "Bottom",
+  "@viewBottom": {
+    "description": "3D view directions: from below."
+  },
+  "viewBack": "Back",
+  "@viewBack": {
+    "description": "3D view directions: from behind."
+  },
+  "viewLeft": "Left",
+  "@viewLeft": {
+    "description": "3D view directions: from the left-hand side."
+  },
+  "styleWireframe": "Wireframe",
+  "@styleWireframe": {
+    "description": "3D view style: all edges, see-through."
+  },
+  "styleHidden": "Hidden line",
+  "@styleHidden": {
+    "description": "3D view style: only the edges that nothing covers."
+  },
+  "styleShaded": "Shaded",
+  "@styleShaded": {
+    "description": "3D view style: coloured faces without edges."
+  },
+  "styleShadedWithEdges": "Shaded with edges",
+  "@styleShadedWithEdges": {
+    "description": "3D view style: coloured faces with their edges."
   }
 }

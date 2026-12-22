@@ -1209,4 +1209,46 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidRestoreEdges => 'Khôi phục cạnh';
+
+  @override
+  String get view3d => 'Khung nhìn 3D';
+
+  @override
+  String get backToPlan => 'Về mặt bằng';
+
+  @override
+  String get viewFrom => 'Nhìn từ';
+
+  @override
+  String get viewSouthwest => 'Trục đo tây nam';
+
+  @override
+  String get viewSoutheast => 'Trục đo đông nam';
+
+  @override
+  String get viewNortheast => 'Trục đo đông bắc';
+
+  @override
+  String get viewNorthwest => 'Trục đo tây bắc';
+
+  @override
+  String get viewBottom => 'Dưới';
+
+  @override
+  String get viewBack => 'Sau';
+
+  @override
+  String get viewLeft => 'Trái';
+
+  @override
+  String get styleWireframe => 'Khung dây';
+
+  @override
+  String get styleHidden => 'Ẩn nét khuất';
+
+  @override
+  String get styleShaded => 'Tô bóng';
+
+  @override
+  String get styleShadedWithEdges => 'Tô bóng có cạnh';
 }

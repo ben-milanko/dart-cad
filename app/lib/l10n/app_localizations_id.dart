@@ -1212,4 +1212,46 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get solidRestoreEdges => 'Pulihkan tepi';
+
+  @override
+  String get view3d => 'Tampilan 3D';
+
+  @override
+  String get backToPlan => 'Kembali ke denah';
+
+  @override
+  String get viewFrom => 'Lihat dari';
+
+  @override
+  String get viewSouthwest => 'Isometrik barat daya';
+
+  @override
+  String get viewSoutheast => 'Isometrik tenggara';
+
+  @override
+  String get viewNortheast => 'Isometrik timur laut';
+
+  @override
+  String get viewNorthwest => 'Isometrik barat laut';
+
+  @override
+  String get viewBottom => 'Bawah';
+
+  @override
+  String get viewBack => 'Belakang';
+
+  @override
+  String get viewLeft => 'Kiri';
+
+  @override
+  String get styleWireframe => 'Rangka kawat';
+
+  @override
+  String get styleHidden => 'Garis tersembunyi';
+
+  @override
+  String get styleShaded => 'Berbayang';
+
+  @override
+  String get styleShadedWithEdges => 'Berbayang dengan tepi';
 }

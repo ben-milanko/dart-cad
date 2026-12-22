@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'bit_reader.dart';
 import 'dwg_file.dart';
 import 'header_vars.dart';
+import 'int64.dart';
 import 'limits.dart';
 import 'r2004.dart' show readClassesR18;
 
@@ -227,8 +228,7 @@ Uint8List rsData(
   return out;
 }
 
-int _u64(Uint8List b, int at) =>
-    ByteData.sublistView(b, at, at + 8).getUint64(0, Endian.little);
+int _u64(Uint8List b, int at) => ByteData.sublistView(b, at, at + 8).int64At(0);
 
 class _R21Page {
   _R21Page(this.offset, this.size);
@@ -280,11 +280,7 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
   var offset = 0;
   for (var p = 0; p + 16 <= pageMap.length; p += 16) {
     final size = _u64(pageMap, p);
-    final id = ByteData.sublistView(
-      pageMap,
-      p + 8,
-      p + 16,
-    ).getInt64(0, Endian.little);
+    final id = ByteData.sublistView(pageMap, p + 8, p + 16).int64At(0);
     pages[id.abs()] = _R21Page(offset, size);
     offset += size;
   }

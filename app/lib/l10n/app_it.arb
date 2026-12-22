@@ -342,5 +342,19 @@
   "solidPickTool": "Fare clic sul solido da sottrarre.",
   "solidSeparate": "Separa",
   "solidPickEdges": "Fare prima clic sugli spigoli nella vista.",
-  "solidRestoreEdges": "Ripristina spigoli"
+  "solidRestoreEdges": "Ripristina spigoli",
+  "view3d": "Vista 3D",
+  "backToPlan": "Torna alla pianta",
+  "viewFrom": "Vista da",
+  "viewSouthwest": "Isometrica sud-ovest",
+  "viewSoutheast": "Isometrica sud-est",
+  "viewNortheast": "Isometrica nord-est",
+  "viewNorthwest": "Isometrica nord-ovest",
+  "viewBottom": "Basso",
+  "viewBack": "Retro",
+  "viewLeft": "Sinistra",
+  "styleWireframe": "Wireframe",
+  "styleHidden": "Linee nascoste",
+  "styleShaded": "Ombreggiato",
+  "styleShadedWithEdges": "Ombreggiato con spigoli"
 }

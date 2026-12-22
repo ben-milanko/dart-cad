@@ -342,5 +342,19 @@
   "solidPickTool": "Click the solid to cut away.",
   "solidSeparate": "Separate",
   "solidPickEdges": "Click edges in the view first.",
-  "solidRestoreEdges": "Restore edges"
+  "solidRestoreEdges": "Restore edges",
+  "view3d": "3D view",
+  "backToPlan": "Back to plan",
+  "viewFrom": "View from",
+  "viewSouthwest": "Southwest isometric",
+  "viewSoutheast": "Southeast isometric",
+  "viewNortheast": "Northeast isometric",
+  "viewNorthwest": "Northwest isometric",
+  "viewBottom": "Bottom",
+  "viewBack": "Back",
+  "viewLeft": "Left",
+  "styleWireframe": "Wireframe",
+  "styleHidden": "Hidden line",
+  "styleShaded": "Shaded",
+  "styleShadedWithEdges": "Shaded with edges"
 }
