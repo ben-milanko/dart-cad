@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
+import 'complex.dart';
 import 'default_colors.dart';
 
 /// Thrown when a V7 file can't be read at all.
@@ -159,10 +160,8 @@ class DgnV7Reader {
             parts.add(elements[i++]);
           }
           final ent = _complex(e, parts);
-          if (ent != null) {
-            model.addAll(ent);
-            levels.add(e.level);
-          }
+          model.addAll(ent);
+          levels.add(e.level);
           continue;
       }
       final ents = _element(e);
@@ -375,58 +374,46 @@ class DgnV7Reader {
 
   /// A closed outline, plus a solid fill when the element has a fill
   /// linkage.
-  List<CadEntity> _closed(_Element e, CadEntityProps p, List<CadVec3> pts) {
-    final outline = _poly(p, pts, closed: true);
+  List<CadEntity> _closed(_Element e, CadEntityProps p, List<CadVec3> pts) => [
+    ?_fill(e, [
+      if (pts.length > 2)
+        for (final v in pts) CadPolylineVertex(v.x, v.y, z: v.z),
+    ]),
+    _poly(p, pts, closed: true),
+  ];
+
+  CadHatch? _fill(_Element e, List<CadPolylineVertex> loop) {
     final fill = e.fillColor;
-    if (fill == null || e.hBit) return [outline];
-    final z = pts.first.z;
-    return [
-      CadHatch(
-        _props(e, colorOverride: fill),
-        loops: [
-          [for (final v in pts) CadPolylineVertex(v.x, v.y)],
-        ],
-        solid: true,
-        elevation: z,
-      ),
-      outline,
-    ];
+    if (fill == null || loop.isEmpty || e.hBit) return null;
+    return CadHatch(
+      _props(e, colorOverride: fill),
+      loops: [loop],
+      solid: true,
+      elevation: loop.first.z,
+    );
   }
 
-  List<CadEntity>? _complex(_Element header, List<_Element> parts) {
-    final p = _props(header);
-    final pts = <CadVec3>[];
+  /// A complex chain or shape: its components are the edges of one path. A
+  /// closed component draws on its own unless it is the whole path.
+  List<CadEntity> _complex(_Element header, List<_Element> parts) {
+    final path = DgnPath();
     final other = <CadEntity>[];
     for (final part in parts) {
-      final ents = _element(part);
-      for (final ent in ents) {
-        switch (ent) {
-          case CadLine(:final start, :final end):
-            _append(pts, [start, end]);
-          case CadPolyline(:final vertices):
-            _append(pts, [for (final v in vertices) CadVec3(v.x, v.y, v.z)]);
-          case CadArc() || CadEllipse() || CadSpline():
-            other.add(ent);
-          default:
-            other.add(ent);
-        }
+      final edge = switch (part.type) {
+        DgnType.line ||
+        DgnType.lineString ||
+        DgnType.curve ||
+        DgnType.arc => true,
+        DgnType.shape || DgnType.ellipse => parts.length == 1,
+        _ => false,
+      };
+      for (final ent in _element(part)) {
+        if (!edge || !path.add(ent)) other.add(ent);
       }
     }
-    if (header.type == DgnType.complexShape &&
-        other.isEmpty &&
-        pts.length > 2) {
-      return _closed(header, p, pts);
-    }
-    return [if (pts.length > 1) _poly(p, pts), ...other];
-  }
-
-  static void _append(List<CadVec3> pts, List<CadVec3> more) {
-    if (more.isEmpty) return;
-    if (pts.isNotEmpty && pts.last == more.first) {
-      pts.addAll(more.skip(1));
-    } else {
-      pts.addAll(more);
-    }
+    final closed = header.type == DgnType.complexShape;
+    final fill = closed ? _fill(header, path.loop()) : null;
+    return [?fill, ...path.outline(_props(header), closed: closed), ...other];
   }
 
   static const _angleScale = 360000.0;
