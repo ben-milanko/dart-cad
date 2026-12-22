@@ -7,11 +7,7 @@ import 'support.dart';
 void main() {
   testWidgets('3D view opens, changes, and gives way to the plan', (t) async {
     final c = await newDrawing(t);
-    c.session.change(
-      c.entities,
-      add: [line(0, 0, 100, 50)],
-      label: 'x',
-    );
+    c.session.change(c.entities, add: [line(0, 0, 100, 50)], label: 'x');
     await settle(t);
     expect(c.runCommand('3dorbit'), isTrue);
     await settle(t);
