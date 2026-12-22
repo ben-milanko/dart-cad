@@ -18,13 +18,20 @@ the .shx files, all at once if you like. The app keeps its own copies (in a
 browser, until the page closes) and uses them for every drawing. Text whose
 SHX font is missing is drawn in a similar ordinary font.
 
-Save (Cmd/Ctrl+S) writes back over a DXF you opened, first listing anything
-in it that would be lost or simplified; anything else, and
-Save as DXF (Cmd/Ctrl+Shift+S), asks where: a save dialog on desktop, a
-download on the web, the share sheet on phones. A dot after the file name
-means there are unsaved changes, and closing the drawing, the window or the
-browser tab asks first, as does Back on Android. Swiping the app away on a
-phone can't ask.
+Save (Cmd/Ctrl+S) writes back over a DXF or DGN V8 file you opened, first
+listing anything that would be lost or simplified; anything else, and
+Save as DXF, asks where: a save dialog on desktop, a download on the web,
+the share sheet on phones. A dot after the file name means there are unsaved
+changes, and closing the drawing, the window or the browser tab asks first,
+as does Back on Android. Swiping the app away on a phone can't ask.
+
+A drawing opened from a DGN V8 file also has Save as DGN, which has the
+Cmd/Ctrl+Shift+S shortcut there. The saved file is the original with the
+edited objects changed in it, so everything DartCAD doesn't read stays.
+What can't be saved this way (new or changed sheets, references and block
+definitions, and the draw order) is listed, and the drawing keeps its dot.
+The files have not been checked in MicroStation yet, so the first time you
+save over a DGN the app says so.
 
 A save that is cut short doesn't cost you the file it was replacing: the new
 version is written beside it and then swapped in. Where only the file itself
