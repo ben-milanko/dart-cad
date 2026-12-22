@@ -110,6 +110,19 @@ void main() {
     });
   });
 
+  test('code page numbers', () {
+    String? name(int n) =>
+        DwgBuild(DwgVersion.r2000, codepage: n).toFile().codepageName;
+    expect(dwgCodePageNames, hasLength(46));
+    expect(name(0), isNull);
+    expect(name(-1), isNull);
+    expect(name(46), isNull);
+    expect(name(23), 'mac-roman');
+    expect(name(28), 'ANSI_1250');
+    expect(name(37), 'ANSI_874');
+    expect(name(44), 'ANSI_1258');
+  });
+
   group('R13-R15 container', () {
     for (final v in [DwgVersion.r13, DwgVersion.r14, DwgVersion.r2000]) {
       test('$v reads end to end', () {
@@ -126,6 +139,38 @@ void main() {
         expect(f.warnings, isEmpty);
       });
     }
+
+    test('8-bit text decodes with the header code page', () {
+      CadDrawing read(DwgVersion v, int codepage, List<int> name) {
+        final b = DwgBuild(v, codepage: codepage)..standardTables();
+        b.layer(0x60, String.fromCharCodes(name));
+        return readDwg(b.toR15Bytes());
+      }
+
+      const wall = [0xD1, 0xF2, 0xE5, 0xED, 0xE0];
+      for (final v in [DwgVersion.r13, DwgVersion.r14, DwgVersion.r2000]) {
+        final d = read(v, 29, wall);
+        expect(d.layers.keys, contains('Стена'), reason: '$v');
+        expect(d.diagnostics, isEmpty);
+      }
+      const v = DwgVersion.r2000;
+      expect(
+        read(v, 27, [0x91, 0xE2, 0xA5, 0xAD, 0xA0]).layers.keys,
+        contains('Стена'),
+      );
+      expect(read(v, 30, [0x80]).layers.keys, contains('€'));
+      // No page, and one outside the table: Windows-1252.
+      for (final n in [0, 99]) {
+        final d = read(v, n, [0x80]);
+        expect(d.layers.keys, contains('€'));
+        expect(d.diagnostics, isEmpty);
+      }
+      // Shift-JIS is multi-byte, so it is only reported.
+      expect(
+        read(v, 38, [0x95, 0xC7]).diagnostics.single.message,
+        contains('code page ANSI_932 is not supported'),
+      );
+    });
 
     test('missing sections', () {
       final b = sample(DwgVersion.r2000);

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
@@ -36,13 +35,21 @@ class DwgHandleRef {
 /// Bits are consumed most-significant first within each byte; multi-byte
 /// raw values are little-endian.
 class BitReader {
-  BitReader(this.bytes, {int bitPosition = 0, int? bitLimit})
-    : _pos = bitPosition,
-      _limit = bitLimit == null || bitLimit > bytes.length * 8
-          ? bytes.length * 8
-          : bitLimit;
+  BitReader(
+    this.bytes, {
+    int bitPosition = 0,
+    int? bitLimit,
+    CadCodePage? codePage,
+  }) : codePage = codePage ?? CadCodePage.windows1252,
+       _pos = bitPosition,
+       _limit = bitLimit == null || bitLimit > bytes.length * 8
+           ? bytes.length * 8
+           : bitLimit;
 
   final Uint8List bytes;
+
+  /// How [readT] decodes 8-bit text.
+  final CadCodePage codePage;
 
   /// First bit past the readable range. A limit from a corrupt size field
   /// can't reach past the bytes, so overruns raise [DwgFormatException]
@@ -293,7 +300,7 @@ class BitReader {
   String readT() {
     final len = readBS();
     if (len <= 0) return '';
-    return decodeAnsi(readBytes(len));
+    return decodeAnsi(readBytes(len), codePage);
   }
 
   /// TU: UTF-16LE text (R2007+).
@@ -317,14 +324,14 @@ class BitReader {
   int readColorIndex() => readBS();
 }
 
-/// Decodes 8-bit drawing text. Strips a trailing NUL. Code pages other than
-/// Windows-1252 are approximated as Latin-1; `\U+XXXX` escapes are expanded.
-String decodeAnsi(Uint8List raw) {
+/// Decodes 8-bit drawing text. Strips trailing NULs and expands `\U+XXXX`
+/// escapes.
+String decodeAnsi(Uint8List raw, CadCodePage codePage) {
   var end = raw.length;
   while (end > 0 && raw[end - 1] == 0) {
     end--;
   }
-  final s = latin1.decode(Uint8List.sublistView(raw, 0, end));
+  final s = codePage.decode(Uint8List.sublistView(raw, 0, end));
   return expandUnicodeEscapes(s);
 }
 

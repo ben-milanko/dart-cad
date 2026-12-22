@@ -82,6 +82,18 @@ class DwgDrawingBuilder {
     for (final w in file.warnings) {
       _diag.add(CadDiagnostic(CadDiagnosticLevel.warning, w));
     }
+    final codePage = file.codepageName;
+    if (!file.version.isR2007Plus &&
+        codePage != null &&
+        CadCodePage.named(codePage) == null) {
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.warning,
+          'code page $codePage is not supported; text outside ASCII is '
+          'decoded as Windows-1252',
+        ),
+      );
+    }
     final byType = <int, List<int>>{};
     // Handles in file order with their types (peeked once).
     final order = <int>[];
