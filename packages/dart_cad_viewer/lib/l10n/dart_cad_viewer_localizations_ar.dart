@@ -1565,4 +1565,7 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'إلغاء التجميد في إطار العرض هذا';
+
+  @override
+  String get keywordStyle => 'النمط';
 }

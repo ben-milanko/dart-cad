@@ -469,5 +469,6 @@
   "helpPspace": "Torna da una finestra al layout",
   "noteNoViewport": "Questo layout non ha finestre in cui lavorare. Disegnarne una con MVIEW.",
   "freezeInViewport": "Congela in questa finestra",
-  "thawInViewport": "Scongela in questa finestra"
+  "thawInViewport": "Scongela in questa finestra",
+  "keywordStyle": "Stile"
 }

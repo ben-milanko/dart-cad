@@ -2956,6 +2956,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Thaw in this viewport'**
   String get thawInViewport;
+
+  /// DIMLINEAR option: choose or edit the dimension style.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get keywordStyle;
 }
 
 class _DartCadViewerLocalizationsDelegate

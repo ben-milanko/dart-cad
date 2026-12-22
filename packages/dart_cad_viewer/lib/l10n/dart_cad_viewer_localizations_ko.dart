@@ -1537,4 +1537,7 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => '이 뷰포트에서 동결 해제';
+
+  @override
+  String get keywordStyle => '스타일';
 }

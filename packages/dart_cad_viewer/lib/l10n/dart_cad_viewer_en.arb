@@ -2092,5 +2092,9 @@
   "thawInViewport": "Thaw in this viewport",
   "@thawInViewport": {
     "description": "Layer menu while working in a viewport: shows a layer that was hidden in that viewport only."
+  },
+  "keywordStyle": "Style",
+  "@keywordStyle": {
+    "description": "DIMLINEAR option: choose or edit the dimension style."
   }
 }

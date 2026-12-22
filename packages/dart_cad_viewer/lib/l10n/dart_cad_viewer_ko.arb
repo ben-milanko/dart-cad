@@ -469,5 +469,6 @@
   "helpPspace": "뷰포트에서 배치로 돌아가기",
   "noteNoViewport": "이 배치에는 작업할 뷰포트가 없습니다. MVIEW로 그리십시오.",
   "freezeInViewport": "이 뷰포트에서 동결",
-  "thawInViewport": "이 뷰포트에서 동결 해제"
+  "thawInViewport": "이 뷰포트에서 동결 해제",
+  "keywordStyle": "스타일"
 }

@@ -290,6 +290,7 @@ String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
       'Continue' => s.keywordContinue,
       'Baseline' => s.keywordBaseline,
       'Select' => s.keywordSelect,
+      'Style' => s.keywordStyle,
       'Xdatum' => s.keywordXdatum,
       'Ydatum' => s.keywordYdatum,
       _ => keyword,

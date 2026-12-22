@@ -698,4 +698,17 @@ void main() {
     expect(picture(d.modelSpace[3]), isEmpty);
     expect(picture(d.block('Door')!.entities.single).single, isA<CadPoint>());
   });
+
+  test('what a style sets apart from another', () {
+    const base = CadDimStyle('A', {
+      CadDimVar.decimals: 2,
+      CadDimVar.scale: 1.0,
+    });
+    final own = base.withValues({CadDimVar.decimals: 0, CadDimVar.post: ' m'});
+    expect(own.differencesFrom(base), {
+      CadDimVar.decimals: 0,
+      CadDimVar.post: ' m',
+    });
+    expect(base.differencesFrom(base), isEmpty);
+  });
 }

@@ -1594,4 +1594,7 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Odmroź w tej rzutni';
+
+  @override
+  String get keywordStyle => 'Styl';
 }

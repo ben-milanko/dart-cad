@@ -1619,4 +1619,7 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Scongela in questa finestra';
+
+  @override
+  String get keywordStyle => 'Stile';
 }

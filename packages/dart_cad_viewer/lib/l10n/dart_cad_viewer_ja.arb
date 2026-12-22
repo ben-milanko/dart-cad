@@ -469,5 +469,6 @@
   "helpPspace": "ビューポートからレイアウトに戻る",
   "noteNoViewport": "このレイアウトには作業できるビューポートがありません。MVIEW で作成してください。",
   "freezeInViewport": "このビューポートでフリーズ",
-  "thawInViewport": "このビューポートでフリーズ解除"
+  "thawInViewport": "このビューポートでフリーズ解除",
+  "keywordStyle": "スタイル"
 }
