@@ -1355,4 +1355,95 @@ class AppLocalizationsTr extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'PDF\'deki şu resimler dosyada yok: $files';
   }
+
+  @override
+  String get sketch => 'Eskiz';
+
+  @override
+  String get sketchEdit => 'Eskizi düzenle';
+
+  @override
+  String get sketchFinish => 'Bitir';
+
+  @override
+  String get sketchConflict =>
+      'Bu, diğer kısıtlamalar ve ölçülerle birlikte sağlanamaz.';
+
+  @override
+  String get sketchNeedless => 'Eskiz bunu zaten sağlıyor, gerekli değil.';
+
+  @override
+  String get sketchHintSelect =>
+      'Kısıtlamak için çizgilere ve noktalara tıklayın veya onları sürükleyin. Shift seçime ekler.';
+
+  @override
+  String get sketchHintLine =>
+      'Her çizginin başladığı ve bittiği yere tıklayın. Esc bitirir.';
+
+  @override
+  String get sketchHintRectangle => 'Karşılıklı iki köşeye tıklayın.';
+
+  @override
+  String get sketchHintCircle =>
+      'Önce merkeze, sonra çember üzerinde bir noktaya tıklayın.';
+
+  @override
+  String get sketchHintArc =>
+      'Yayın iki ucuna, sonra üzerindeki bir noktaya tıklayın.';
+
+  @override
+  String get sketchHintFillet =>
+      'Yuvarlatmak için iki çizgi arasındaki köşeye tıklayın.';
+
+  @override
+  String get sketchHintDimension =>
+      'Bir çizgiye, çembere veya iki nesneye, sonra ölçünün yerine tıklayın.';
+
+  @override
+  String get sketchCoincident => 'Çakışık';
+
+  @override
+  String get sketchParallel => 'Paralel';
+
+  @override
+  String get sketchCollinear => 'Eşdoğrusal';
+
+  @override
+  String get sketchEqual => 'Eşit';
+
+  @override
+  String get sketchSymmetric => 'Simetrik';
+
+  @override
+  String get sketchConcentric => 'Eşmerkezli';
+
+  @override
+  String get sketchFixed => 'Sabit';
+
+  @override
+  String get sketchConstruction => 'Yardımcı çizgi';
+
+  @override
+  String get sketchConstraints => 'Kısıtlamalar';
+
+  @override
+  String get sketchPickFirst =>
+      'Kısıtlamak için çizgi, çember veya nokta seçin.';
+
+  @override
+  String get sketchDimensions => 'Ölçüler';
+
+  @override
+  String get sketchDefined => 'Tamamen tanımlı';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count boyut veya konum hâlâ serbest',
+      one: '1 boyut veya konum hâlâ serbest',
+    );
+    return '$_temp0';
+  }
 }

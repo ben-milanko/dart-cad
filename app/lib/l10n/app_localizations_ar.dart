@@ -1372,4 +1372,93 @@ class AppLocalizationsAr extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'هذه الصور من ملف PDF ليست في الملف: $files';
   }
+
+  @override
+  String get sketch => 'رسم تخطيطي';
+
+  @override
+  String get sketchEdit => 'تحرير الرسم التخطيطي';
+
+  @override
+  String get sketchFinish => 'إنهاء';
+
+  @override
+  String get sketchConflict => 'لا يمكن تحقيق ذلك مع القيود والأبعاد الأخرى.';
+
+  @override
+  String get sketchNeedless => 'الرسم التخطيطي يحقق ذلك بالفعل، فلا حاجة إليه.';
+
+  @override
+  String get sketchHintSelect =>
+      'انقر على الخطوط والنقاط لتقييدها، أو اسحبها. يضيف Shift إلى التحديد.';
+
+  @override
+  String get sketchHintLine => 'انقر حيث يبدأ كل خط وحيث ينتهي. Esc للإيقاف.';
+
+  @override
+  String get sketchHintRectangle => 'انقر على ركنين متقابلين.';
+
+  @override
+  String get sketchHintCircle => 'انقر على المركز، ثم على نقطة على الدائرة.';
+
+  @override
+  String get sketchHintArc => 'انقر على طرفي القوس، ثم على نقطة عليه.';
+
+  @override
+  String get sketchHintFillet => 'انقر على ركن بين خطين لتدويره.';
+
+  @override
+  String get sketchHintDimension =>
+      'انقر على خط أو دائرة أو عنصرين، ثم حيث يوضع البُعد.';
+
+  @override
+  String get sketchCoincident => 'متطابق';
+
+  @override
+  String get sketchParallel => 'متوازٍ';
+
+  @override
+  String get sketchCollinear => 'على استقامة واحدة';
+
+  @override
+  String get sketchEqual => 'متساوٍ';
+
+  @override
+  String get sketchSymmetric => 'متماثل';
+
+  @override
+  String get sketchConcentric => 'متحد المركز';
+
+  @override
+  String get sketchFixed => 'ثابت';
+
+  @override
+  String get sketchConstruction => 'خط إنشاء';
+
+  @override
+  String get sketchConstraints => 'القيود';
+
+  @override
+  String get sketchPickFirst => 'حدد خطوطًا أو دوائر أو نقاطًا لتقييدها.';
+
+  @override
+  String get sketchDimensions => 'الأبعاد';
+
+  @override
+  String get sketchDefined => 'محدد بالكامل';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count مقاس أو موضع غير محدد',
+      many: 'بقي $count مقاسًا أو موضعًا غير محدد',
+      few: 'بقيت $count مقاسات أو مواضع غير محددة',
+      two: 'بقي مقاسان أو موضعان غير محددين',
+      one: 'بقي مقاس أو موضع واحد غير محدد',
+      zero: 'لا مقاسات أو مواضع متبقية',
+    );
+    return '$_temp0';
+  }
 }

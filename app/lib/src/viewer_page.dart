@@ -33,6 +33,8 @@ import 'scene_pane.dart';
 import 'safe_save.dart';
 import 'sheet_metal_model.dart';
 import 'sheet_metal_page.dart';
+import 'sketch_model.dart';
+import 'sketch_page.dart';
 import 'solid_model.dart';
 import 'solids_page.dart';
 import 'shx_fonts.dart';
@@ -391,8 +393,10 @@ class _ViewerPageState extends State<ViewerPage> {
       ..showSnackBar(SnackBar(content: Text(text)));
     if (c.selection.isEmpty) {
       if (_part == null) {
-        needsOutline(_l.sheetNeedsOutline);
-        return;
+        // Nothing to start from: draw it.
+        final drawn = await _sketchPart(c.drawing.units);
+        if (drawn == null || !mounted || _controller != c) return;
+        _part = drawn;
       }
     } else {
       final SheetMetalModel? next;
@@ -427,6 +431,28 @@ class _ViewerPageState extends State<ViewerPage> {
     if (!mounted) return;
     setState(() {}); // the unsaved state may have changed
     _focusCanvas();
+  }
+
+  /// A new part from a sketch drawn from nothing, or null.
+  Future<SheetMetalModel?> _sketchPart(CadUnits units) async {
+    SheetMetalModel? made;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => SketchPage(
+          model: SketchModel(Sketch.empty, unitsPerMm: unitsPerMm(units))
+            ..tool = SketchTool.rectangle,
+          onFinish: (s) {
+            try {
+              made = SheetMetalModel.fromSketch(s, units);
+              return null;
+            } on SheetMetalException catch (e) {
+              return e.message;
+            }
+          },
+        ),
+      ),
+    );
+    return made;
   }
 
   /// Opens the page of solids, adding one of [kind] first if given, or

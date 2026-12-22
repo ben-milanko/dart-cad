@@ -1366,4 +1366,96 @@ class AppLocalizationsPl extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'Tych obrazów z PDF nie ma w pliku: $files';
   }
+
+  @override
+  String get sketch => 'Szkic';
+
+  @override
+  String get sketchEdit => 'Edytuj szkic';
+
+  @override
+  String get sketchFinish => 'Zakończ';
+
+  @override
+  String get sketchConflict =>
+      'Tego nie da się pogodzić z pozostałymi wiązaniami i wymiarami.';
+
+  @override
+  String get sketchNeedless =>
+      'Szkic już to zapewnia, więc nie jest to potrzebne.';
+
+  @override
+  String get sketchHintSelect =>
+      'Kliknij linie i punkty, aby nadać im wiązania, lub je przeciągnij. Shift dodaje do wyboru.';
+
+  @override
+  String get sketchHintLine =>
+      'Klikaj początek i koniec każdej linii. Esc kończy.';
+
+  @override
+  String get sketchHintRectangle => 'Kliknij dwa przeciwległe narożniki.';
+
+  @override
+  String get sketchHintCircle => 'Kliknij środek, a potem punkt na okręgu.';
+
+  @override
+  String get sketchHintArc => 'Kliknij oba końce łuku, a potem punkt na nim.';
+
+  @override
+  String get sketchHintFillet =>
+      'Kliknij narożnik między dwiema liniami, aby go zaokrąglić.';
+
+  @override
+  String get sketchHintDimension =>
+      'Kliknij linię, okrąg lub dwa obiekty, a potem miejsce wymiaru.';
+
+  @override
+  String get sketchCoincident => 'Zgodność';
+
+  @override
+  String get sketchParallel => 'Równoległość';
+
+  @override
+  String get sketchCollinear => 'Współliniowość';
+
+  @override
+  String get sketchEqual => 'Równość';
+
+  @override
+  String get sketchSymmetric => 'Symetria';
+
+  @override
+  String get sketchConcentric => 'Koncentryczność';
+
+  @override
+  String get sketchFixed => 'Utwierdzenie';
+
+  @override
+  String get sketchConstruction => 'Konstrukcyjna';
+
+  @override
+  String get sketchConstraints => 'Wiązania';
+
+  @override
+  String get sketchPickFirst =>
+      'Wybierz linie, okręgi lub punkty, aby nadać im wiązania.';
+
+  @override
+  String get sketchDimensions => 'Wymiary';
+
+  @override
+  String get sketchDefined => 'W pełni określony';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pozostało $count swobodnego wymiaru lub położenia',
+      many: 'Pozostało $count swobodnych wymiarów lub położeń',
+      few: 'Pozostały $count swobodne wymiary lub położenia',
+      one: 'Pozostał 1 swobodny wymiar lub położenie',
+    );
+    return '$_temp0';
+  }
 }

@@ -1339,4 +1339,86 @@ class AppLocalizationsJa extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'PDF のこれらの画像はファイルに含まれていません: $files';
   }
+
+  @override
+  String get sketch => 'スケッチ';
+
+  @override
+  String get sketchEdit => 'スケッチを編集';
+
+  @override
+  String get sketchFinish => '完了';
+
+  @override
+  String get sketchConflict => 'ほかの拘束や寸法と同時には成り立ちません。';
+
+  @override
+  String get sketchNeedless => 'スケッチですでに満たされているため不要です。';
+
+  @override
+  String get sketchHintSelect => '線や点をクリックして拘束するか、ドラッグして動かします。Shift で選択に追加します。';
+
+  @override
+  String get sketchHintLine => '各線の始点と終点をクリックします。Esc で終了します。';
+
+  @override
+  String get sketchHintRectangle => '向かい合う 2 つの角をクリックします。';
+
+  @override
+  String get sketchHintCircle => '中心をクリックし、次に円上の点をクリックします。';
+
+  @override
+  String get sketchHintArc => '円弧の両端をクリックし、次に円弧上の点をクリックします。';
+
+  @override
+  String get sketchHintFillet => '2 本の線の間の角をクリックして丸めます。';
+
+  @override
+  String get sketchHintDimension => '線、円、または 2 つの要素をクリックし、次に寸法の位置をクリックします。';
+
+  @override
+  String get sketchCoincident => '一致';
+
+  @override
+  String get sketchParallel => '平行';
+
+  @override
+  String get sketchCollinear => '同一直線上';
+
+  @override
+  String get sketchEqual => '等しい値';
+
+  @override
+  String get sketchSymmetric => '対称';
+
+  @override
+  String get sketchConcentric => '同心円';
+
+  @override
+  String get sketchFixed => '固定';
+
+  @override
+  String get sketchConstruction => '作図線';
+
+  @override
+  String get sketchConstraints => '拘束';
+
+  @override
+  String get sketchPickFirst => '線、円、点を選択して拘束します。';
+
+  @override
+  String get sketchDimensions => '寸法';
+
+  @override
+  String get sketchDefined => '完全に定義済み';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '未定のサイズまたは位置: $count',
+    );
+    return '$_temp0';
+  }
 }
