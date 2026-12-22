@@ -211,6 +211,7 @@ void main() {
       'ARRAYPOLAR', 'JOIN', 'EXPLODE', 'MATCHPROP', 'ERASE', 'ELLIPSE',
       'POLYGON', 'MTEXT', 'CHAMFER', 'BREAK', 'DIMRADIUS', 'DIMDIAMETER',
       'DIMANGULAR', 'DIMORDINATE', 'DIMCONTINUE', 'DIMBASELINE',
+      'LEADER',
     ]) {
       expect(commandLabel(name, de), isNot(name), reason: name);
     }

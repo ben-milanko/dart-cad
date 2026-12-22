@@ -833,9 +833,6 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
       'Спряження з таким радіусом тут не вміщується.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER працює з відрізками.';
-
-  @override
   String get noteChamferFailed =>
       'Відрізки паралельні або закороткі для цих довжин.';
 
@@ -1779,4 +1776,37 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Видалити';
+
+  @override
+  String get promptLeaderStart => 'Точка, на яку вказує стрілка';
+
+  @override
+  String get promptLeaderNext => 'Наступна точка (Enter — ввести примітку)';
+
+  @override
+  String get promptLeaderText => 'Введіть примітку (Enter — без неї)';
+
+  @override
+  String get helpLeader => 'Стрілка з приміткою';
+
+  @override
+  String get promptPolyline2d => 'Виберіть 2D-полілінію';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Змінено кутів: $doneString, залишено без змін: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER працює з відрізками та з двома сегментами однієї 2D-полілінії.';
 }

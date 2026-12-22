@@ -1420,6 +1420,146 @@ _cornerOf(
   );
 }
 
+/// A polyline with corners cut off: how many were, and how many were left
+/// because the segments at them are too short (or the cut is nothing).
+typedef CadCutCorners = ({CadPolyline polyline, int cut, int left});
+
+/// Rounds every corner between straight segments of [e] with [radius]
+/// (the Polyline option of AutoCAD's FILLET). Null when it has none.
+CadCutCorners? filletPolyline(CadPolyline e, double radius) =>
+    _cutCorners(e, (i, turn) {
+      final d = radius * math.tan(turn.abs() / 2);
+      return (d, d, math.tan(turn / 4));
+    });
+
+/// Cuts every corner between straight segments of [e] with an edge from
+/// [before] ahead of the corner to [after] past it (the Polyline option of
+/// AutoCAD's CHAMFER). Null when it has none.
+CadCutCorners? chamferPolyline(CadPolyline e, double before, double after) =>
+    _cutCorners(e, (i, turn) => (before, after, 0));
+
+/// Cuts the corner between the straight segments of [e] nearest [pickA]
+/// and [pickB], [distanceA] from it on the first and [distanceB] on the
+/// second. Null when they don't meet or are too short.
+CadPolyline? chamferPolylineCorner(
+  CadPolyline e,
+  (double, double) pickA,
+  (double, double) pickB,
+  double distanceA,
+  double distanceB,
+) {
+  final curves = curvesOf(e);
+  final n = curves.length;
+  if (n < 2) return null;
+  final i = _segmentAt(e, curves, pickA), j = _segmentAt(e, curves, pickB);
+  final bool aFirst;
+  if (j == i + 1 || (e.closed && i == n - 1 && j == 0)) {
+    aFirst = true;
+  } else if (i == j + 1 || (e.closed && j == n - 1 && i == 0)) {
+    aFirst = false;
+  } else {
+    return null;
+  }
+  final made = _cutCorners(
+    e,
+    (corner, _) => corner != (aFirst ? j : i)
+        ? null
+        : aFirst
+        ? (distanceA, distanceB, 0)
+        : (distanceB, distanceA, 0),
+  );
+  return made == null || made.cut == 0 ? null : made.polyline;
+}
+
+/// Cuts the corners of [e] between straight segments. [shape] gives, for
+/// the vertex and the angle the polyline turns there, how far before and
+/// after it the cut goes and the bulge between; null leaves the corner.
+CadCutCorners? _cutCorners(
+  CadPolyline e,
+  (double, double, double)? Function(int vertex, double turn) shape,
+) {
+  if (e.is3d) return null;
+  final v = e.vertices, curves = curvesOf(e);
+  final n = curves.length;
+  final lengths = [
+    for (final c in curves)
+      c is CadSegment ? _distance((c.x0, c.y0), (c.x1, c.y1)) : 0.0,
+  ];
+  // How much of each segment is left, and what is cut off its ends.
+  final room = [...lengths];
+  final cuts = <int, (double, double, double)>{};
+  var left = 0;
+  for (var i = e.closed ? 0 : 1; i < n; i++) {
+    final before = (i - 1 + n) % n;
+    final a = curves[before], b = curves[i];
+    if (a is! CadSegment || b is! CadSegment || before == i) continue;
+    if (lengths[before] == 0 || lengths[i] == 0) continue;
+    final ax = a.x1 - a.x0, ay = a.y1 - a.y0;
+    final bx = b.x1 - b.x0, by = b.y1 - b.y0;
+    final turn = math.atan2(ax * by - ay * bx, ax * bx + ay * by);
+    if (turn.abs() < 1e-9) continue;
+    final cut = shape(i, turn);
+    if (cut == null) continue;
+    // One that doubles back has no corner to cut.
+    if (cut.$1 + cut.$2 <= 0 ||
+        math.pi - turn.abs() < 1e-9 ||
+        cut.$1 > room[before] + 1e-9 ||
+        cut.$2 > room[i] + 1e-9) {
+      left++;
+      continue;
+    }
+    room[before] -= cut.$1;
+    room[i] -= cut.$2;
+    cuts[i] = cut;
+  }
+  if (cuts.isEmpty && left == 0) return null;
+
+  final vertices = <CadPolylineVertex>[];
+  for (var i = 0; i < n; i++) {
+    final cut = cuts[i], next = cuts[(i + 1) % n];
+    var from = 0.0;
+    if (cut != null) {
+      final before = (i - 1 + n) % n;
+      from = cut.$2 / lengths[i];
+      final a = _segmentVertex(
+        e,
+        curves,
+        before,
+        1 - cut.$1 / lengths[before],
+        to: 1,
+      );
+      final b = _segmentVertex(e, curves, i, from, to: 1);
+      vertices.add(
+        CadPolylineVertex(
+          a.x,
+          a.y,
+          bulge: cut.$3,
+          startWidth: a.startWidth,
+          endWidth: b.startWidth,
+        ),
+      );
+    }
+    final to = next == null || lengths[i] == 0 ? 1.0 : 1 - next.$1 / lengths[i];
+    if (lengths[i] == 0) {
+      vertices.add(v[i]);
+    } else {
+      vertices.addAll(_part(e, curves, i, from, to));
+    }
+  }
+  if (!e.closed) vertices.add(v.last);
+  return (
+    polyline: CadPolyline(
+      e.props,
+      vertices: vertices,
+      closed: e.closed,
+      elevation: e.elevation,
+      constantWidth: e.constantWidth,
+    ),
+    cut: cuts.length,
+    left: left,
+  );
+}
+
 /// Whether [filletEntities] works on [e].
 bool canFillet(CadEntity e) =>
     curvesOf(e).isNotEmpty && !(e is CadPolyline && e.is3d);
@@ -1658,7 +1798,13 @@ List<CadPolylineVertex> _part(
 
 /// [at] as the start of a fillet arc turning through [turn] radians.
 CadPolylineVertex _filletVertex(CadPolylineVertex at, double turn) =>
-    CadPolylineVertex(at.x, at.y, bulge: math.tan(turn / 4));
+    CadPolylineVertex(
+      at.x,
+      at.y,
+      bulge: math.tan(turn / 4),
+      startWidth: at.startWidth,
+      endWidth: at.startWidth,
+    );
 
 List<CadPolylineVertex> _reversedVertices(List<CadPolylineVertex> v) => [
   for (var i = v.length - 1; i >= 0; i--)
@@ -1708,7 +1854,7 @@ CadPolyline? _filletWithin(
         ...v.take(i),
         ..._part(e, curves, i, 0, ti),
         if (f.turn != 0)
-          _filletVertex(_segmentVertex(e, curves, i, ti), f.turn),
+          _filletVertex(_segmentVertex(e, curves, i, ti, to: 1), f.turn),
         ..._part(e, curves, j, tj, 1),
         ...v.skip(j + 1),
       ];
@@ -1721,7 +1867,7 @@ CadPolyline? _filletWithin(
         ...v.getRange(i + 1, j),
         ..._part(e, curves, j, 0, tj),
         if (f.turn != 0)
-          _filletVertex(_segmentVertex(e, curves, j, tj), -f.turn),
+          _filletVertex(_segmentVertex(e, curves, j, tj, to: 1), -f.turn),
       ];
     }
     return CadPolyline(

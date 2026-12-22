@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "物件未與切割邊相交。",
   "noteFilletUnsupported": "FILLET 適用於線、弧、圓和 2D 聚合線。",
   "noteFilletFailed": "該半徑的圓角在此處放不下。",
-  "noteChamferLinesOnly": "CHAMFER 僅適用於線。",
   "noteChamferFailed": "線是平行的，或對這些距離而言太短。",
   "noteBreakUnsupported": "BREAK 適用於線、弧、圓、橢圓和聚合線。",
   "noteBreakFailed": "這兩點之間沒有可切斷的部分。",
@@ -518,5 +517,12 @@
   "promptViewport": "選取視埠",
   "promptViewportShape": "選取封閉物件作為視埠邊界",
   "noteViewportShape": "視埠可以裁剪為平放在圖紙上的封閉聚合線、圓、橢圓或封閉雲形線。",
-  "keywordDelete": "刪除"
+  "keywordDelete": "刪除",
+  "promptLeaderStart": "指定箭頭所指的點",
+  "promptLeaderNext": "指定下一點（按 Enter 輸入註解）",
+  "promptLeaderText": "輸入註解（按 Enter 表示無）",
+  "helpLeader": "帶註解的箭頭",
+  "promptPolyline2d": "選取 2D 聚合線",
+  "noteCornersCut": "已變更的角：{done}，維持不變：{left}",
+  "noteChamferUnsupported": "CHAMFER 適用於線，以及同一條 2D 聚合線的兩個線段。"
 }

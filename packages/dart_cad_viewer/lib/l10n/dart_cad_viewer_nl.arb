@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Object kruist geen snijrand.",
   "noteFilletUnsupported": "FILLET werkt op lijnen, bogen, cirkels en 2D-polylijnen.",
   "noteFilletFailed": "Een afronding met die straal past daar niet.",
-  "noteChamferLinesOnly": "CHAMFER werkt op lijnen.",
   "noteChamferFailed": "Lijnen zijn evenwijdig of te kort voor die afstanden.",
   "noteBreakUnsupported": "BREAK werkt op lijnen, bogen, cirkels, ellipsen en polylijnen.",
   "noteBreakFailed": "Niets te breken tussen die punten.",
@@ -518,5 +517,12 @@
   "promptViewport": "Selecteer een viewport",
   "promptViewportShape": "Selecteer een gesloten object als rand van de viewport",
   "noteViewportShape": "Een viewport kan worden bijgesneden tot een gesloten polylijn, cirkel, ellips of gesloten spline die plat op het blad ligt.",
-  "keywordDelete": "Verwijderen"
+  "keywordDelete": "Verwijderen",
+  "promptLeaderStart": "Geef op waar de pijl naar wijst",
+  "promptLeaderNext": "Geef volgend punt op (Enter om de notitie te typen)",
+  "promptLeaderText": "Voer de notitie in (Enter voor geen)",
+  "helpLeader": "Pijl met een notitie",
+  "promptPolyline2d": "Selecteer een 2D-polylijn",
+  "noteCornersCut": "Gewijzigde hoeken: {done}, ongewijzigd: {left}",
+  "noteChamferUnsupported": "CHAMFER werkt op lijnen en op twee segmenten van dezelfde 2D-polylijn."
 }

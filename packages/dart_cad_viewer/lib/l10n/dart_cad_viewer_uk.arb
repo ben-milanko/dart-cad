@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Об’єкт не перетинає ріжучу кромку.",
   "noteFilletUnsupported": "FILLET працює з відрізками, дугами, колами та 2D-полілініями.",
   "noteFilletFailed": "Спряження з таким радіусом тут не вміщується.",
-  "noteChamferLinesOnly": "CHAMFER працює з відрізками.",
   "noteChamferFailed": "Відрізки паралельні або закороткі для цих довжин.",
   "noteBreakUnsupported": "BREAK працює з відрізками, дугами, колами, еліпсами та полілініями.",
   "noteBreakFailed": "Між цими точками немає чого розривати.",
@@ -518,5 +517,12 @@
   "promptViewport": "Виберіть видовий екран",
   "promptViewportShape": "Виберіть замкнений об'єкт для межі видового екрана",
   "noteViewportShape": "Видовий екран можна підрізати за замкненою полілінією, колом, еліпсом або замкненим сплайном, що лежать у площині аркуша.",
-  "keywordDelete": "Видалити"
+  "keywordDelete": "Видалити",
+  "promptLeaderStart": "Точка, на яку вказує стрілка",
+  "promptLeaderNext": "Наступна точка (Enter — ввести примітку)",
+  "promptLeaderText": "Введіть примітку (Enter — без неї)",
+  "helpLeader": "Стрілка з приміткою",
+  "promptPolyline2d": "Виберіть 2D-полілінію",
+  "noteCornersCut": "Змінено кутів: {done}, залишено без змін: {left}",
+  "noteChamferUnsupported": "CHAMFER працює з відрізками та з двома сегментами однієї 2D-полілінії."
 }
