@@ -310,5 +310,21 @@
   "dimTextAlong": "ตามแนวเส้น",
   "dimTextLevel": "แนวนอน",
   "dimLineGap": "ระยะห่างจากวัตถุ",
-  "dimLinePast": "ส่วนที่ยื่นเลยเส้น"
+  "dimLinePast": "ส่วนที่ยื่นเลยเส้น",
+  "sheetAddJog": "เพิ่มรอยพับขั้น",
+  "sheetJog": "รอยพับขั้น {number}",
+  "sheetJogKeeps": "ชิ้นงานคงขนาดเดิม",
+  "sheetJogAdds": "เพิ่มขนาดชิ้นงาน",
+  "sheetForms": "รอยปั๊มและบานเกล็ด",
+  "sheetRoundStamp": "รอยปั๊มกลม",
+  "sheetRectangularStamp": "รอยปั๊มสี่เหลี่ยม",
+  "sheetAddLouvre": "บานเกล็ด",
+  "sheetStamp": "รอยปั๊ม {number}",
+  "sheetLouvre": "บานเกล็ด {number}",
+  "sheetDepth": "ความลึก",
+  "sheetCornerRadius": "รัศมีมุม",
+  "sheetOpenBottom": "ก้นเปิด",
+  "sheetMakeStamp": "เปลี่ยนเป็นรอยปั๊ม",
+  "sheetDeleteForm": "ลบ",
+  "sheetProblemFormNoRoom": "รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป"
 }

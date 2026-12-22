@@ -325,6 +325,13 @@ class _Panel extends StatelessWidget {
                         },
                         child: Text(l.sheetAddHem),
                       ),
+                      OutlinedButton(
+                        onPressed: () {
+                          m.addJog(edge.path, edge.edge);
+                          view.selected = null;
+                        },
+                        child: Text(l.sheetAddJog),
+                      ),
                     ],
                   ),
           ),
@@ -355,8 +362,12 @@ class _Panel extends StatelessWidget {
                 end: 16,
               ),
               selected: _same(p, path),
-              title: Text(l.sheetFlange(i + 1)),
-              subtitle: Text('${deg(f.angle)} · ${number.format(f.length)}'),
+              title: Text(
+                f.jog == null ? l.sheetFlange(i + 1) : l.sheetJog(i + 1),
+              ),
+              subtitle: Text(
+                '${deg(f.angle)} · ${number.format(f.jog ?? f.length)}',
+              ),
               trailing: _same(p, path)
                   ? IconButton(
                       tooltip: l.sheetDeleteFlange,
@@ -390,6 +401,30 @@ class _Panel extends StatelessWidget {
           ),
           for (final (i, h) in m.holes.indexed)
             ..._hole(context, i, HoleSize.of(h), number, field),
+          header(l.sheetForms),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton(
+                  onPressed: () => m.addStamp(round: true),
+                  child: Text(l.sheetRoundStamp),
+                ),
+                OutlinedButton(
+                  onPressed: () => m.addStamp(round: false),
+                  child: Text(l.sheetRectangularStamp),
+                ),
+                OutlinedButton(
+                  onPressed: m.addLouvre,
+                  child: Text(l.sheetAddLouvre),
+                ),
+              ],
+            ),
+          ),
+          for (final (i, g) in m.forms.indexed)
+            ..._form(context, i, g, number, field, row),
           header(l.sheetFlatPattern),
           row(
             l.sheetFlatSize,
@@ -408,6 +443,7 @@ class _Panel extends StatelessWidget {
                 FlatPatternProblem.overlap => l.sheetProblemOverlap,
                 FlatPatternProblem.holeOutside => l.sheetProblemHoleOutside,
                 FlatPatternProblem.holeNearBend => l.sheetProblemHoleNearBend,
+                FlatPatternProblem.formNoRoom => l.sheetProblemFormNoRoom,
               }),
             ),
           if (flat.bends.isNotEmpty) ...[
@@ -512,6 +548,154 @@ class _Panel extends StatelessWidget {
             key: key,
           ),
         ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton(
+              onPressed: m.stampHole,
+              child: Text(l.sheetMakeStamp),
+            ),
+          ),
+        ),
+      ],
+    ];
+  }
+
+  /// A stamp or louvre in the list, with its numbers when it is selected.
+  List<Widget> _form(
+    BuildContext context,
+    int i,
+    SheetForm form,
+    NumberFormat format,
+    Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
+    Widget Function(String, Widget) row,
+  ) {
+    final l = appL10n(context);
+    final on = m.selectedForm == i;
+    final key = ('form', m.selected.join('.'), i);
+    Widget number(
+      String label,
+      double value,
+      SheetForm Function(double) apply,
+    ) => field(label, value, (v) => m.updateForm((_) => apply(v)), key: key);
+    const degree = math.pi / 180;
+    final size = switch (form) {
+      SheetStamp(:final outline) => HoleSize.of(outline),
+      SheetLouvre() => null,
+    };
+    final radius = form.radius ?? m.part.radius;
+    return [
+      ListTile(
+        key: ValueKey('form $i'),
+        dense: true,
+        selected: on,
+        title: Text(size == null ? l.sheetLouvre(i + 1) : l.sheetStamp(i + 1)),
+        subtitle: Text(switch (form) {
+          SheetLouvre(:final length, :final width) =>
+            '${format.format(length)} × ${format.format(width)}',
+          _ when size!.round => '⌀${format.format(size.width)}',
+          _ => '${format.format(size.width)} × ${format.format(size.height)}',
+        }),
+        trailing: on
+            ? IconButton(
+                tooltip: l.sheetDeleteForm,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: m.deleteForm,
+              )
+            : null,
+        onTap: () => m.selectedForm = i,
+      ),
+      if (on) ...[
+        ...switch (form) {
+          SheetStamp() => [
+            for (final (label, value, apply) in [
+              ('X', size!.x, (double v) => size.apply(form.outline, x: v)),
+              ('Y', size.y, (double v) => size.apply(form.outline, y: v)),
+              if (size.round)
+                (
+                  l.propDiameter,
+                  size.width,
+                  (double v) => size.apply(form.outline, width: v),
+                )
+              else if (size.resizable) ...[
+                (
+                  l.sheetWidth,
+                  size.width,
+                  (double v) => size.apply(form.outline, width: v),
+                ),
+                (
+                  l.propHeight,
+                  size.height,
+                  (double v) => size.apply(form.outline, height: v),
+                ),
+              ],
+            ])
+              number(label, value, (v) => form.copyWith(outline: apply(v))),
+            number(l.sheetDepth, form.depth, (v) => form.copyWith(depth: v)),
+            number(
+              l.propAngle,
+              form.angle / degree,
+              (v) => form.copyWith(angle: v * degree),
+            ),
+            number(l.sheetBendRadius, radius, (v) => form.copyWith(radius: v)),
+            if (!size.round)
+              number(
+                l.sheetCornerRadius,
+                form.cornerRadius,
+                (v) => form.copyWith(cornerRadius: v),
+              ),
+          ],
+          SheetLouvre() => [
+            number('X', form.x, (v) => form.copyWith(x: v)),
+            number('Y', form.y, (v) => form.copyWith(y: v)),
+            number(
+              l.propRotation,
+              form.rotation / degree,
+              (v) => form.copyWith(rotation: v * degree),
+            ),
+            number(l.propLength, form.length, (v) => form.copyWith(length: v)),
+            number(l.sheetWidth, form.width, (v) => form.copyWith(width: v)),
+            number(l.sheetDepth, form.depth, (v) => form.copyWith(depth: v)),
+            number(
+              l.propAngle,
+              form.angle / degree,
+              (v) => form.copyWith(angle: v * degree),
+            ),
+            number(l.sheetBendRadius, radius, (v) => form.copyWith(radius: v)),
+            number(
+              l.sheetCornerRadius,
+              form.cornerRadius,
+              (v) => form.copyWith(cornerRadius: v),
+            ),
+          ],
+        },
+        row(
+          l.sheetDirection,
+          DropdownButton<bool>(
+            isExpanded: true,
+            isDense: true,
+            underline: const SizedBox.shrink(),
+            value: form.down,
+            items: [
+              DropdownMenuItem(value: false, child: Text(l.sheetUp)),
+              DropdownMenuItem(value: true, child: Text(l.sheetDown)),
+            ],
+            onChanged: (v) => m.updateForm(
+              (_) => switch (form) {
+                SheetStamp() => form.copyWith(down: v),
+                SheetLouvre() => form.copyWith(down: v),
+              },
+            ),
+          ),
+        ),
+        if (form is SheetStamp)
+          SwitchListTile(
+            dense: true,
+            title: Text(l.sheetOpenBottom),
+            value: form.open,
+            onChanged: (v) => m.updateForm((_) => form.copyWith(open: v)),
+          ),
       ],
     ];
   }
@@ -589,12 +773,15 @@ class _Panel extends StatelessWidget {
           c.joint.style != CornerStyle.open,
     );
 
+    final jog = f.jog;
     return [
+      if (jog != null) number(l.propHeight, jog, (v) => f.copyWith(jog: v)),
       number(l.propLength, f.length, (v) => f.copyWith(length: v)),
-      choice(l.sheetMeasure, f.measure, {
-        FlangeLength.outside: l.sheetMeasureOutside,
-        FlangeLength.tangent: l.sheetMeasureTangent,
-      }, (v) => f.copyWith(measure: v)),
+      if (jog == null)
+        choice(l.sheetMeasure, f.measure, {
+          FlangeLength.outside: l.sheetMeasureOutside,
+          FlangeLength.tangent: l.sheetMeasureTangent,
+        }, (v) => f.copyWith(measure: v)),
       number(
         l.propAngle,
         f.angle * 180 / math.pi,
@@ -609,16 +796,28 @@ class _Panel extends StatelessWidget {
         false: l.sheetUp,
         true: l.sheetDown,
       }, (v) => f.copyWith(down: v)),
-      choice(l.propPosition, f.position, {
-        FlangePosition.bendOutside: l.sheetBendOutside,
-        FlangePosition.materialOutside: l.sheetMaterialOutside,
-        FlangePosition.materialInside: l.sheetMaterialInside,
-      }, (v) => f.copyWith(position: v)),
+      if (jog != null)
+        choice(
+          l.propPosition,
+          f.position == FlangePosition.bendOutside,
+          {false: l.sheetJogKeeps, true: l.sheetJogAdds},
+          (v) => f.copyWith(
+            position: v
+                ? FlangePosition.bendOutside
+                : FlangePosition.materialInside,
+          ),
+        )
+      else
+        choice(l.propPosition, f.position, {
+          FlangePosition.bendOutside: l.sheetBendOutside,
+          FlangePosition.materialOutside: l.sheetMaterialOutside,
+          FlangePosition.materialInside: l.sheetMaterialInside,
+        }, (v) => f.copyWith(position: v)),
       number(l.sheetStartInset, f.startInset, (v) => f.copyWith(startInset: v)),
       number(l.sheetEndInset, f.endInset, (v) => f.copyWith(endInset: v)),
       for (final c in corners)
         if (_same(c.second, path)) ...corner(c, first: false),
-      if (!closed(false))
+      if (jog == null && !closed(false))
         number(
           l.sheetStartMiter,
           f.startMiter * 180 / math.pi,
@@ -626,7 +825,7 @@ class _Panel extends StatelessWidget {
         ),
       for (final c in corners)
         if (_same(c.first, path)) ...corner(c, first: true),
-      if (!closed(true))
+      if (jog == null && !closed(true))
         number(
           l.sheetEndMiter,
           f.endMiter * 180 / math.pi,

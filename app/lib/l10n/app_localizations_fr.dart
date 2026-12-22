@@ -1109,4 +1109,59 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dimLinePast => 'Dépassement de la ligne';
+
+  @override
+  String get sheetAddJog => 'Ajouter un décalage';
+
+  @override
+  String sheetJog(int number) {
+    return 'Décalage $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'La pièce garde sa taille';
+
+  @override
+  String get sheetJogAdds => 'Agrandit la pièce';
+
+  @override
+  String get sheetForms => 'Emboutis et persiennes';
+
+  @override
+  String get sheetRoundStamp => 'Embouti rond';
+
+  @override
+  String get sheetRectangularStamp => 'Embouti rectangulaire';
+
+  @override
+  String get sheetAddLouvre => 'Persienne';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Embouti $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Persienne $number';
+  }
+
+  @override
+  String get sheetDepth => 'Profondeur';
+
+  @override
+  String get sheetCornerRadius => 'Rayon des coins';
+
+  @override
+  String get sheetOpenBottom => 'Fond ouvert';
+
+  @override
+  String get sheetMakeStamp => 'Transformer en embouti';
+
+  @override
+  String get sheetDeleteForm => 'Supprimer';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Un embouti ou une persienne est trop près d\'un bord, d\'un pli, d\'un trou ou d\'un autre.';
 }

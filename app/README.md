@@ -136,22 +136,30 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 
 ## Sheet metal
 
-Select a closed outline (closed shapes inside it become holes) and press the
-cube button in the toolbar, or type `SM`. The page that opens turns the
+Select a closed outline (closed shapes inside it become holes) and choose
+Sheet metal from the 3D button in the toolbar, or type `SM`. The page that opens turns the
 outline into a folded part:
 
 - Click an edge of the part, then Add flange. Each flange has its own length,
   angle, bend radius, direction, insets, miters and relief, and can carry more
   flanges. Add hem folds the edge back over the sheet instead.
+- Add jog steps the sheet up or down along the edge, so that the part beyond is
+  parallel to the rest. It keeps the overall size, taking the holes it lifts
+  with it, or adds to it. The part beyond can carry flanges of its own.
 - Close corners joins every pair of flanges that meet at a corner. Each corner
   can then be set to meet at the edges or to have one flange cover the other,
   with a gap; it follows when a flange changes.
 - Holes go in the piece selected in the list, the base or a flange, by the
   position of their middle and their size. In a flange, X runs along the bend
   and Y away from it.
+- Stamps press a round or rectangular dish into the selected piece, with sloped
+  walls and an open or closed bottom; Make it a stamp does so with a hole of
+  any shape. A louvre is a slot cut along one side and pressed out. The flat
+  pattern marks them on a layer of their own, FORMS, and doesn't allow for
+  the sheet stretching.
 - Thickness, bend radius and K-factor set how far each bend stretches. The
   flat size and the bend table follow every change, with a warning when the
-  flat pattern overlaps itself or a hole sits too close to a bend.
+  flat pattern overlaps itself or a hole, stamp or louvre sits too close to a bend.
 - The slider unfolds the part. Drag orbits it, and the 3D, Top, Front and
   Right buttons set the view.
 - The menu saves the part as a `.dcpart` file, puts the flat pattern in the
