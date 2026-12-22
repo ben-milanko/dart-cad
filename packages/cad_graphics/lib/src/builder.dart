@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cad_model/cad_model.dart';
 
 import 'arc_span.dart';
+import 'dimension_text.dart';
 import 'display_list.dart';
 import 'hatch.dart';
 import 'tessellate.dart';
@@ -294,6 +295,7 @@ class CadDisplayListBuilder {
           wrapWidth: p.wrapWidth * s,
           font: p.font,
           fitWidth: p.fitWidth * s,
+          maxWidth: p.maxWidth * s,
           paragraphs: p.paragraphs,
         );
       }(),
@@ -1271,9 +1273,11 @@ class CadDisplayListBuilder {
           linetype: linetype,
           depth: ctx.depth + 1,
         );
+        final out0 = _out.length;
         for (final e in block.entities) {
           _entity(e, child);
         }
+        if (isDimensionBlock(block.name)) fitDimensionText(_out, out0);
       }
     }
     _expanding.remove(key);
