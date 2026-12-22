@@ -9,6 +9,17 @@ const _twoPi = 2 * math.pi;
 int arcSegments(double sweep) =>
     (sweep.abs() / _twoPi * 72).ceil().clamp(2, 720);
 
+/// Segments that keep chords within [sagitta] of a curve of radius [r]:
+/// never coarser than [arcSegments], and at most [max].
+int fineArcSegments(double sweep, double r, double sagitta, {int max = 4000}) {
+  final n = arcSegments(sweep);
+  if (!(sagitta > 0) || !r.isFinite) return n;
+  // sagitta = r * (1 - cos(step / 2)), about r * step^2 / 8.
+  final fine = sweep.abs() * math.sqrt(r / (8 * sagitta));
+  if (fine <= n) return n;
+  return fine < max ? fine.ceil() : math.max(n, max);
+}
+
 /// Points on an arc in its own plane (z = [z]), from [a0] counter-clockwise
 /// to [a1]. A full circle when [a1] - [a0] is 2*pi.
 List<CadVec3> arcPoints(CadVec3 c, double r, double a0, double a1) {
@@ -60,13 +71,17 @@ List<CadVec3> ellipsePoints(
   return out;
 }
 
-/// Expands one polyline segment with [bulge] into points (excluding the
-/// start point, including the end point).
-List<CadVec3> bulgeSegment(CadVec3 p0, CadVec3 p1, double bulge) {
-  if (bulge.abs() < 1e-9) return [p1];
+/// The circle a polyline segment with [bulge] follows, its start angle and
+/// signed sweep; null when the segment is straight.
+({double cx, double cy, double r, double a0, double sweep})? bulgeArc(
+  CadVec3 p0,
+  CadVec3 p1,
+  double bulge,
+) {
+  if (bulge.abs() < 1e-9) return null;
   final dx = p1.x - p0.x, dy = p1.y - p0.y;
   final chord = math.sqrt(dx * dx + dy * dy);
-  if (chord < 1e-12) return [p1];
+  if (chord < 1e-12) return null;
   final theta = 4 * math.atan(bulge); // signed included angle
   final radius = chord / (2 * math.sin(theta.abs() / 2));
   // Centre is offset from the chord midpoint perpendicular to it.
@@ -76,7 +91,22 @@ List<CadVec3> bulgeSegment(CadVec3 p0, CadVec3 p1, double bulge) {
   final cx = mx - sign * h * dy / chord;
   final cy = my + sign * h * dx / chord;
   final a0 = math.atan2(p0.y - cy, p0.x - cx);
-  final n = arcSegments(theta);
+  return (cx: cx, cy: cy, r: radius, a0: a0, sweep: theta);
+}
+
+/// Expands one polyline segment with [bulge] into points (excluding the
+/// start point, including the end point). Chords stay within [sagitta] of
+/// the curve when it is given.
+List<CadVec3> bulgeSegment(
+  CadVec3 p0,
+  CadVec3 p1,
+  double bulge, {
+  double sagitta = 0,
+}) {
+  final arc = bulgeArc(p0, p1, bulge);
+  if (arc == null) return [p1];
+  final (:cx, :cy, r: radius, :a0, sweep: theta) = arc;
+  final n = fineArcSegments(theta, radius, sagitta);
   final out = List<CadVec3>.filled(n, p1);
   for (var i = 1; i <= n; i++) {
     final a = a0 + theta * i / n;

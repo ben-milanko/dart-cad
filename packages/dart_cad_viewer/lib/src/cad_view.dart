@@ -655,26 +655,22 @@ class _OverlayPainter extends CustomPainter {
     final c = controller;
     final path = Path();
     var budget = 20000;
-    void poly(Float64List xy, bool closed) {
+    void poly(Float64List xy, bool closed, List<CadArcSpan>? arcs) {
       if (xy.length < 2) return;
       final p0 = c.toScreen(Offset(xy[0], xy[1]));
-      path.moveTo(p0.dx, p0.dy);
       if (xy.length == 2) {
         path.addOval(Rect.fromCircle(center: p0, radius: 1.5));
       }
-      for (var i = 2; i + 1 < xy.length; i += 2) {
-        final p = c.toScreen(Offset(xy[i], xy[i + 1]));
-        path.lineTo(p.dx, p.dy);
-      }
-      if (closed) path.close();
+      final first = Offset(xy[0], xy[1]);
+      addCadPath(path, xy, closed, arcs, first, scale: c.scale, shift: p0);
       budget -= xy.length ~/ 2;
     }
 
     for (final p in prims) {
       if (budget <= 0) break;
       switch (p) {
-        case CadStroke(:final points, :final closed):
-          poly(points, closed);
+        case CadStroke(:final points, :final closed, :final arcs):
+          poly(points, closed, arcs);
         case CadSegments(:final points):
           for (var i = 0; i + 3 < points.length && budget > 0; i += 4) {
             final a = c.toScreen(Offset(points[i], points[i + 1]));
@@ -684,9 +680,9 @@ class _OverlayPainter extends CustomPainter {
               ..lineTo(z.dx, z.dy);
             budget--;
           }
-        case CadFill(:final rings):
-          for (final r in rings) {
-            poly(r, true);
+        case CadFill(:final rings, :final arcs):
+          for (var i = 0; i < rings.length; i++) {
+            poly(rings[i], true, arcs?[i]);
           }
         case CadTextRun():
           final b = p.bounds;

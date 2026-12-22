@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
+import 'arc_span.dart';
+
 /// A resolved, device-independent drawing primitive in WCS, projected onto
 /// the XY plane (plan view).
 sealed class CadPrimitive {
@@ -45,11 +47,16 @@ class CadStroke extends CadPrimitive {
     this.points, {
     this.closed = false,
     this.lineweight = 0,
+    this.arcs,
   });
 
   /// Interleaved x, y.
   final Float64List points;
   final bool closed;
+
+  /// The true curves some of [points] were taken from, in order; null when
+  /// it is all straight.
+  final List<CadArcSpan>? arcs;
 
   /// Hundredths of a millimetre; 0 is the thinnest line.
   final int lineweight;
@@ -59,6 +66,10 @@ class CadStroke extends CadPrimitive {
   @override
   late final CadBounds bounds = () {
     final b = CadBounds();
+    // Curves bulge out past their tessellated points.
+    for (final a in arcs ?? const <CadArcSpan>[]) {
+      a.addTo(b);
+    }
     for (var i = 0; i + 1 < points.length; i += 2) {
       b.add(points[i], points[i + 1]);
     }
@@ -107,10 +118,13 @@ class CadClipGroup extends CadPrimitive {
 
 /// A filled area; rings use the even-odd rule.
 class CadFill extends CadPrimitive {
-  CadFill(super.layer, super.color, this.rings);
+  CadFill(super.layer, super.color, this.rings, {this.arcs});
 
   /// Each ring is interleaved x, y, implicitly closed.
   final List<Float64List> rings;
+
+  /// The true curves in each of [rings] (see [CadStroke.arcs]).
+  final List<List<CadArcSpan>?>? arcs;
 
   @override
   late final CadBounds bounds = () {
