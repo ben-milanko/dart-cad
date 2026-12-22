@@ -44,12 +44,13 @@ List<CadEntity> transformEntities(Iterable<CadEntity> entities, CadMatrix m) {
 
 /// [to], which holds a version of each of [from], with its hatches and
 /// dimensions following objects in [to] where the ones in [from] followed
-/// objects in [from].
+/// objects in [from]. A leader without its note there leads to nothing.
 List<CadEntity> linkCopies(List<CadEntity> from, List<CadEntity> to) {
   if (!from.any(
     (e) =>
         e is CadHatch && e.boundary.isNotEmpty ||
-        e is CadDimension && e.links.isNotEmpty,
+        e is CadDimension && e.links.isNotEmpty ||
+        e is CadLeader && e.note != null,
   )) {
     return to;
   }
@@ -66,6 +67,11 @@ List<CadEntity> linkCopies(List<CadEntity> from, List<CadEntity> to) {
             : hatchWithBoundary(h, const [])
       else if (to[i] case final CadDimension d)
         relinkDimension(d, (e) => now[e])
+      else if ((from[i], to[i]) case (
+        CadLeader(:final note?),
+        final CadLeader l,
+      ))
+        l.withNote(now[note])
       else
         to[i],
   ];
