@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'boolean.dart';
 import 'frame.dart';
 import 'profile.dart';
 import 'solid.dart';
 import 'solid_build.dart';
+import 'solid_mesh.dart';
 
 /// A number that sets the size of a [SolidFeature].
 enum SolidSize { length, width, height, radius, topRadius, tube, angle }
@@ -23,10 +25,19 @@ enum SolidKind {
   extrusion({SolidSize.height}),
 
   /// An outline turned about a line in its plane.
-  revolution({SolidSize.angle});
+  revolution({SolidSize.angle}),
 
-  const SolidKind(this.sizes);
+  /// Other solids joined, the first one less the rest, and what all of them
+  /// have in common.
+  union({}, SolidOperation.union),
+  subtraction({}, SolidOperation.subtract),
+  intersection({}, SolidOperation.intersect);
+
+  const SolidKind(this.sizes, [this.operation]);
   final Set<SolidSize> sizes;
+
+  /// How [SolidFeature.parts] are combined, for a kind made from them.
+  final SolidOperation? operation;
 
   /// Whether it is made from an outline.
   bool get hasOutline => this == extrusion || this == revolution;
@@ -43,6 +54,7 @@ class SolidFeature {
     this.axis = (CadVec3.zero, const CadVec3(0, 1)),
     this.position = CadVec3.zero,
     this.rotation = CadVec3.zero,
+    this.parts = const [],
   });
 
   final SolidKind kind;
@@ -62,6 +74,11 @@ class SolidFeature {
 
   /// Turns about X, then Y, then Z, in radians, before it is moved.
   final CadVec3 rotation;
+
+  /// What a combination is made from, placed in its own coordinates.
+  final List<SolidFeature> parts;
+
+  static final _built = Expando<Solid>();
 
   Frame3 get frame {
     CadVec3 turn(CadVec3 v) {
@@ -85,8 +102,26 @@ class SolidFeature {
     return Frame3(position, x, z.cross(x), z);
   }
 
-  /// Throws a [SolidException] when it can't be made.
-  Solid build() {
+  /// The solid, which is kept: changing one part of a combination doesn't
+  /// make the others again. Throws a [SolidException] when it can't be made.
+  Solid build() => _built[this] ??= _build();
+
+  Solid _combined(SolidOperation operation) {
+    if (parts.length < 2) {
+      throw SolidException('Combining takes two solids or more');
+    }
+    final whole = parts
+        .map((p) => p.build())
+        .reduce((a, b) => combineSolids(a, b, operation));
+    if (whole.isEmpty) {
+      throw SolidException('Nothing would be left of the solids');
+    }
+    return position == CadVec3.zero && rotation == CadVec3.zero
+        ? whole
+        : whole.moved(frame);
+  }
+
+  Solid _build() {
     double size(SolidSize s) => sizes[s] ?? 0;
     return switch (kind) {
       SolidKind.box => boxSolid(
@@ -132,11 +167,45 @@ class SolidFeature {
         angle: size(SolidSize.angle),
         frame: frame,
       ),
+      SolidKind.union ||
+      SolidKind.subtraction ||
+      SolidKind.intersection => _combined(kind.operation!),
     };
   }
 
-  /// Its volume, calculated exactly rather than from a mesh. Only right for
-  /// one that [build] accepts.
+  /// [parts] with this combination's own place added to theirs, as they are
+  /// without it.
+  List<SolidFeature> separate() {
+    final own = frame;
+    return [
+      for (final p in parts)
+        () {
+          final f = own.moveFrame(p.frame);
+          return p.copyWith(
+            position: f.origin,
+            rotation: rotation == CadVec3.zero ? p.rotation : _turns(f),
+          );
+        }(),
+    ];
+  }
+
+  /// The turns about X, Y and Z that give the axes of [f].
+  static CadVec3 _turns(Frame3 f) {
+    final y = math.asin((-f.x.z).clamp(-1.0, 1.0));
+    if (f.x.z.abs() > 1 - 1e-12) {
+      // X points straight up or down: X and Z turn about the same line.
+      return CadVec3(0, y, math.atan2(-f.y.x, f.y.y));
+    }
+    return CadVec3(math.atan2(f.y.z, f.z.z), y, math.atan2(f.x.y, f.x.x));
+  }
+
+  /// Whether [volume] is calculated exactly, or measured on a fine mesh, a
+  /// few parts in 100,000 off, as it is for a combination.
+  bool get isVolumeExact => kind.operation == null;
+
+  static final _measured = Expando<Object>();
+
+  /// Its volume. Only right for one that [build] accepts.
   double get volume {
     double size(SolidSize s) => sizes[s] ?? 0;
     final l = size(SolidSize.length), w = size(SolidSize.width);
@@ -146,6 +215,16 @@ class SolidFeature {
     double net(double Function(Loop) of) =>
         holes.fold(of(outline).abs(), (sum, h) => sum - of(h).abs());
     switch (kind) {
+      case SolidKind.union || SolidKind.subtraction || SolidKind.intersection:
+        return (_measured[this] ??= () {
+              final solid = build();
+              return meshSolid(
+                solid,
+                tolerance: solid.bounds.diagonal / 10000,
+                angle: math.pi / 90,
+              ).volume;
+            }())
+            as double;
       case SolidKind.box:
         return l * w * h;
       case SolidKind.wedge:
@@ -179,6 +258,7 @@ class SolidFeature {
     Map<SolidSize, double>? sizes,
     CadVec3? position,
     CadVec3? rotation,
+    List<SolidFeature>? parts,
   }) => SolidFeature(
     kind: kind,
     sizes: sizes ?? this.sizes,
@@ -187,6 +267,7 @@ class SolidFeature {
     axis: axis,
     position: position ?? this.position,
     rotation: rotation ?? this.rotation,
+    parts: parts ?? this.parts,
   );
 
   /// Everything needed to rebuild it, for `jsonEncode`.
@@ -201,6 +282,7 @@ class SolidFeature {
       'axis': [axis.$1.x, axis.$1.y, axis.$2.x, axis.$2.y],
     'position': _toList(position),
     'rotation': _toList(rotation),
+    if (kind.operation != null) 'parts': [for (final p in parts) p.toJson()],
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -227,6 +309,10 @@ class SolidFeature {
         axis: (CadVec3(axis[0], axis[1]), CadVec3(axis[2], axis[3])),
         position: _fromList(m['position']),
         rotation: _fromList(m['rotation']),
+        parts: [
+          if (kind.operation != null)
+            for (final p in m['parts'] as List) SolidFeature.fromJson(p),
+        ],
       );
     } on TypeError {
       throw const FormatException('The solid is damaged');

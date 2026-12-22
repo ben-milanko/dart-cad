@@ -272,6 +272,9 @@ class _ViewerPageState extends State<ViewerPage> {
             (SolidKind.torus, ['TORUS', 'TOR']),
             (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
             (SolidKind.revolution, ['REVOLVE', 'REV']),
+            (SolidKind.union, ['UNION', 'UNI']),
+            (SolidKind.subtraction, ['SUBTRACT', 'SU']),
+            (SolidKind.intersection, ['INTERSECT', 'IN']),
           ])
             for (final n in names) n: () => _openSolids(kind),
           for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
@@ -350,7 +353,8 @@ class _ViewerPageState extends State<ViewerPage> {
     _focusCanvas();
   }
 
-  /// Opens the page of solids, adding one of [kind] first if given. The
+  /// Opens the page of solids, adding one of [kind] first if given, or
+  /// starting to combine the selected one. The
   /// outlines selected in the drawing can be extruded and revolved there.
   Future<void> _openSolids([SolidKind? kind]) async {
     final c = _controller;
@@ -370,6 +374,8 @@ class _ViewerPageState extends State<ViewerPage> {
         m.extrude(sketch!);
       case SolidKind.revolution:
         m.revolve(sketch!);
+      case SolidKind.union || SolidKind.subtraction || SolidKind.intersection:
+        m.pending = kind;
       default:
         m.add(kind);
     }
