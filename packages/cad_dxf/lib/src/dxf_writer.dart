@@ -5,6 +5,8 @@ import 'package:cad_model/cad_model.dart';
 
 import 'dxf_common.dart';
 import 'dxf_data.dart';
+import 'insert_clip.dart';
+import 'sheet_views.dart';
 import 'dxf_tags.dart';
 
 /// Writes [drawing] as an AutoCAD 2000 (AC1015) ASCII DXF.
@@ -19,7 +21,11 @@ import 'dxf_tags.dart';
 ///
 /// The file replaces whatever it was read from: check [CadDrawing.omitted]
 /// and [CadDrawing.simplified] before writing over the original.
-String writeDxf(CadDrawing drawing) => _DxfWriter(drawing).write();
+///
+/// What a layout shows of model space through a cropped reference (a DGN
+/// sheet) is written as a viewport.
+String writeDxf(CadDrawing drawing) =>
+    _DxfWriter(sheetViewsAsViewports(drawing)).write();
 
 /// [writeDxf] as bytes. The text is pure ASCII (non-ASCII characters are
 /// written as `\U+XXXX` escapes).
@@ -175,6 +181,10 @@ class _DxfWriter {
   final _dimStyles = _Names();
   final _dimStyleHandles = <String, int>{};
   final _images = <String, _ImageDef>{};
+
+  /// Clipped references: their extension dictionary's handle, their own,
+  /// and the boundary in block coordinates.
+  final _clips = <(int, int, List<CadVec3>)>[];
   late final DxfDrawingData _data = switch (d.formatData) {
     final DxfDrawingData x => x,
     _ => DxfDrawingData(),
@@ -315,6 +325,16 @@ class _DxfWriter {
           ..i(280, 0)
           ..i(281, isEntity);
       }
+    }
+    if (_clips.isNotEmpty) {
+      classes
+        ..raw(0, 'CLASS')
+        ..raw(1, 'SPATIAL_FILTER')
+        ..raw(2, 'AcDbSpatialFilter')
+        ..raw(3, 'ObjectDBX Classes')
+        ..i(90, 0)
+        ..i(280, 0)
+        ..i(281, 0);
     }
     section('CLASSES', classes);
     section('TABLES', tablesOut);
@@ -827,11 +847,25 @@ class _DxfWriter {
     }
   }
 
-  int _head(_Out o, String type, CadEntityProps p, int owner, bool paper) {
+  int _head(
+    _Out o,
+    String type,
+    CadEntityProps p,
+    int owner,
+    bool paper, {
+    int extension = 0,
+  }) {
     final handle = _alloc();
     o
       ..raw(0, type)
-      ..h(5, handle)
+      ..h(5, handle);
+    if (extension != 0) {
+      o
+        ..raw(102, '{ACAD_XDICTIONARY')
+        ..h(360, extension)
+        ..raw(102, '}');
+    }
+    o
       ..h(330, owner)
       ..raw(100, 'AcDbEntity');
     if (paper) o.i(67, 1);
@@ -1109,7 +1143,16 @@ class _DxfWriter {
   }
 
   void _insert(_Out o, CadInsert e, int owner, bool paper) {
-    final h = _head(o, 'INSERT', e.props, owner, paper);
+    var clipDict = 0;
+    if (e.clip.length >= 3 && e.scale.x != 0 && e.scale.y != 0) {
+      clipDict = _alloc();
+    }
+    final h = _head(o, 'INSERT', e.props, owner, paper, extension: clipDict);
+    if (clipDict != 0) {
+      final base = d.block(e.block)?.basePoint ?? CadVec3.zero;
+      final to = InsertClip(e.position, e.scale, e.rotation, base);
+      _clips.add((clipDict, h, [for (final p in e.clip) to.toBlock(p)]));
+    }
     final array = e.columns != 1 || e.rows != 1;
     o.raw(100, array ? 'AcDbMInsertBlock' : 'AcDbBlockReference');
     if (e.attributes.isNotEmpty) o.i(66, 1);
@@ -1358,7 +1401,12 @@ class _DxfWriter {
     int mlineStd,
     int modelLayout,
   ) {
-    void dict(int handle, int owner, Map<String, int> entries) {
+    void dict(
+      int handle,
+      int owner,
+      Map<String, int> entries, {
+      bool owns = false,
+    }) {
       o
         ..raw(0, 'DICTIONARY')
         ..h(5, handle);
@@ -1370,12 +1418,13 @@ class _DxfWriter {
       }
       o
         ..h(330, owner)
-        ..raw(100, 'AcDbDictionary')
-        ..i(281, 1);
+        ..raw(100, 'AcDbDictionary');
+      if (owns) o.i(280, 1);
+      o.i(281, 1);
       for (final e in entries.entries) {
         o
           ..str(3, e.key)
-          ..h(350, e.value);
+          ..h(owns ? 360 : 350, e.value);
       }
     }
 
@@ -1402,6 +1451,13 @@ class _DxfWriter {
       for (final e in _images.entries) {
         _imageDef(o, e.key, e.value, imageDict);
       }
+    }
+
+    for (final (handle, insert, boundary) in _clips) {
+      final filters = _alloc(), filter = _alloc();
+      dict(handle, insert, {'ACAD_FILTER': filters}, owns: true);
+      dict(filters, handle, {'SPATIAL': filter}, owns: true);
+      _spatialFilter(o, filter, filters, boundary);
     }
 
     _layout(o, modelLayout, layouts, 'Model', 0, _model.record, null);
@@ -1466,6 +1522,35 @@ class _DxfWriter {
         ..raw(100, 'AcDbRasterImageDefReactor')
         ..i(90, 2)
         ..h(330, image);
+    }
+  }
+
+  /// The boundary of a clipped block reference (AutoCAD's XCLIP), in block
+  /// coordinates, so both matrices are the identity.
+  void _spatialFilter(_Out o, int handle, int owner, List<CadVec3> boundary) {
+    o
+      ..raw(0, 'SPATIAL_FILTER')
+      ..h(5, handle)
+      ..raw(102, '{ACAD_REACTORS')
+      ..h(330, owner)
+      ..raw(102, '}')
+      ..h(330, owner)
+      ..raw(100, 'AcDbFilter')
+      ..raw(100, 'AcDbSpatialFilter')
+      ..i(70, boundary.length);
+    for (final p in boundary) {
+      o.pt2(10, p.x, p.y);
+    }
+    o
+      ..pt(210, CadVec3.unitZ)
+      ..pt(11, CadVec3.zero)
+      ..i(71, 1)
+      ..i(72, 0)
+      ..i(73, 0);
+    for (var m = 0; m < 2; m++) {
+      for (var i = 0; i < 12; i++) {
+        o.d(40, i % 5 == 0 ? 1 : 0);
+      }
     }
   }
 

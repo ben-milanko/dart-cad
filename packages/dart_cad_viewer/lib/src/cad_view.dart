@@ -328,6 +328,7 @@ class _CadViewState extends State<CadView> {
             widget.onEntityDoubleTap?.call(e);
             return;
           }
+          if (_c.openViewport(p)) return;
           if (_downKind == PointerDeviceKind.touch) _c.zoomExtents();
           return;
         }
