@@ -250,6 +250,9 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get commandPoint => 'Nokta';
 
   @override
+  String get commandPolygon => 'Çokgen';
+
+  @override
   String get commandDimension => 'Ölçü';
 
   @override
@@ -286,6 +289,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get commandFillet => 'Yuvarla';
 
   @override
+  String get commandChamfer => 'Pah';
+
+  @override
+  String get commandBreak => 'Kır';
+
+  @override
   String get commandArray => 'Dizi';
 
   @override
@@ -316,7 +325,16 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get helpRectang => 'İki köşeyle dikdörtgen';
 
   @override
+  String get helpEllipse => 'Eksenleriyle elips';
+
+  @override
+  String get helpPolygon => 'Merkez veya kenarla düzgün çokgen';
+
+  @override
   String get helpText => 'Tek satırlı metin';
+
+  @override
+  String get helpMtext => 'Bir kutu içinde kaydırılan çok satırlı metin';
 
   @override
   String get helpPoint => 'Nokta';
@@ -362,11 +380,17 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get helpTrim => 'Nesneleri kesişimlerinden buda';
 
   @override
-  String get helpExtend => 'Çizgileri en yakın sınıra uzat';
+  String get helpExtend => 'Çizgi, yay ve çoklu çizgileri en yakın sınıra uzat';
 
   @override
   String get helpFillet =>
-      'İki çizgi arasındaki köşeyi yuvarla veya keskinleştir';
+      'Çizgi, yay, daire veya çoklu çizgi parçaları arasındaki köşeyi yuvarla veya keskinleştir';
+
+  @override
+  String get helpChamfer => 'İki çizgi arasındaki köşeye pah kır';
+
+  @override
+  String get helpBreak => 'Nesnenin bir bölümünü kaldır veya nesneyi böl';
 
   @override
   String get helpExplode => 'Blokları ve çoklu çizgileri parçalarına ayır';
@@ -424,6 +448,36 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
       'Diğer köşeyi belirtin (veya @genişlik,yükseklik)';
 
   @override
+  String get promptEllipseAxisStart => 'Eksenin uç noktasını belirtin';
+
+  @override
+  String get promptEllipseAxisEnd => 'Eksenin diğer uç noktasını belirtin';
+
+  @override
+  String get promptEllipseCenter => 'Elipsin merkezini belirtin';
+
+  @override
+  String get promptEllipseOther => 'Diğer eksene olan mesafeyi belirtin';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Kenar sayısını girin <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Çokgenin merkezini belirtin';
+
+  @override
+  String get promptPolygonFit =>
+      'Dairenin içine mi, çevresine mi çizilsin? <İçine>';
+
+  @override
+  String get promptPolygonEdgeStart => 'Kenarın ilk uç noktasını belirtin';
+
+  @override
+  String get promptPolygonEdgeEnd => 'Kenarın ikinci uç noktasını belirtin';
+
+  @override
   String get promptPoint => 'Bir nokta belirtin';
 
   @override
@@ -439,6 +493,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Metni girin';
+
+  @override
+  String get promptMtextCorner => 'Karşı köşeyi belirtin (veya genişlik yazın)';
+
+  @override
+  String get promptMtextNext => 'Sonraki satırı girin (bitirmek için Enter)';
 
   @override
   String get promptSelectObjects => 'Nesneleri seçin';
@@ -498,11 +558,39 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'İlk çizgiyi seçin (yarıçap $radius)';
+    return 'İlk nesneyi seçin (yarıçap $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'İkinci çizgiyi seçin';
+  String get promptFilletSecond => 'İkinci nesneyi seçin';
+
+  @override
+  String get promptChamferSecond => 'İkinci çizgiyi seçin';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return 'İlk pah mesafesini belirtin <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'İkinci pah mesafesini belirtin <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'İlk çizgiyi seçin (mesafeler $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Kırılacak nesneyi seçin';
+
+  @override
+  String get promptBreakFirst => 'İlk kırma noktasını belirtin';
+
+  @override
+  String get promptBreakSecond =>
+      'İkinci kırma noktasını belirtin (@ boşluksuz böler)';
 
   @override
   String get promptArrayRows => 'Satır sayısını girin <1>';
@@ -569,6 +657,27 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get keywordRadius => 'Yarıçap';
 
   @override
+  String get keywordCenter => 'Merkez';
+
+  @override
+  String get keywordEdge => 'Kenar';
+
+  @override
+  String get keywordInscribed => 'İçine';
+
+  @override
+  String get keywordCircumscribed => 'Çevresine';
+
+  @override
+  String get keywordHeight => 'Yükseklik';
+
+  @override
+  String get keywordDistance => 'Mesafe';
+
+  @override
+  String get keywordFirst => 'İlk nokta';
+
+  @override
   String get keywordSolid => 'Dolu';
 
   @override
@@ -578,17 +687,35 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get keywordCross => 'Çapraz';
 
   @override
+  String get noteOffsetNothing =>
+      'Bu mesafede nesneden geriye bir şey kalmıyor.';
+
+  @override
   String get noteNoBoundary => 'Bu yönde sınır yok.';
 
   @override
   String get noteNoCuttingEdge => 'Nesne bir kesme kenarıyla kesişmiyor.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET yalnızca çizgilerle çalışır.';
+  String get noteFilletUnsupported =>
+      'FILLET çizgi, yay, daire ve 2B çoklu çizgilerle çalışır.';
 
   @override
-  String get noteFilletFailed =>
-      'Çizgiler paralel veya bu yarıçap için çok kısa.';
+  String get noteFilletFailed => 'Bu yarıçapta bir yuvarlatma oraya sığmıyor.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER yalnızca çizgilerle çalışır.';
+
+  @override
+  String get noteChamferFailed =>
+      'Çizgiler paralel veya bu mesafeler için çok kısa.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK çizgi, yay, daire, elips ve çoklu çizgilerle çalışır.';
+
+  @override
+  String get noteBreakFailed => 'Bu noktalar arasında kırılacak bir şey yok.';
 
   @override
   String get noteNothingExplodes => 'Seçimde patlatılabilecek nesne yok.';

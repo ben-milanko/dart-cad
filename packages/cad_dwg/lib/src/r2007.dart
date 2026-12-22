@@ -1,8 +1,10 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'bit_reader.dart';
 import 'dwg_file.dart';
 import 'header_vars.dart';
+import 'limits.dart';
 import 'r2004.dart' show readClassesR18;
 
 /// Literal copy layout for 1..32 bytes (spec 5.10.1): each entry is
@@ -55,15 +57,19 @@ final List<List<int>> _literalMaps = List.generate(33, (n) {
 });
 
 /// Decompresses the R2007 LZ77 variant (spec 5.10).
+///
+/// Throws [DwgFormatException] on damaged input, unless [onDamage] is
+/// given: then it is told why, and the rest of the output stays zero.
 Uint8List decompressR2007(
   Uint8List src,
   int outSize, {
   int start = 0,
   int? end,
+  void Function(String reason)? onDamage,
 }) {
   final dst = Uint8List(outSize);
   var ip = start;
-  final iend = end ?? src.length;
+  final iend = math.min(end ?? src.length, src.length);
   var op = 0;
 
   int byte() {
@@ -147,43 +153,52 @@ Uint8List decompressR2007(
     return (offset, length, opcode);
   }
 
-  var length = 0;
-  var opcode = src[ip];
-  if (opcode & 0xF0 == 0x20) {
-    // The opcode byte and two more are skipped; the next byte's low bits
-    // give the first literal length.
-    length = src[ip + 3] & 7;
-    ip += 4;
-  }
-  while (ip < iend) {
-    if (length == 0) length = literalLength(byte());
-    copyLiteral(length);
-    if (ip >= iend) break;
-
-    opcode = byte();
-    var (offset, count, next) = instruction(opcode);
-    opcode = next;
-    while (true) {
-      var from = op - offset;
-      if (from < 0 || op + count > dst.length) {
-        throw DwgFormatException(
-          'R2007 back-reference out of range (op $op offset $offset count $count ip $ip)',
-        );
-      }
-      for (var i = 0; i < count; i++) {
-        dst[op++] = dst[from++];
-      }
-      length = opcode & 7;
-      if (length != 0 || ip >= iend) break;
-      opcode = byte();
-      if (opcode >> 4 == 0) {
-        length = literalLength(opcode);
-        break;
-      }
-      if (opcode >> 4 == 15) opcode &= 15;
-      (offset, count, next) = instruction(opcode);
-      opcode = next;
+  void run() {
+    var length = 0;
+    var opcode = ip < iend ? src[ip] : 0;
+    if (opcode & 0xF0 == 0x20 && ip + 3 < iend) {
+      // The opcode byte and two more are skipped; the next byte's low bits
+      // give the first literal length.
+      length = src[ip + 3] & 7;
+      ip += 4;
     }
+    while (ip < iend) {
+      if (length == 0) length = literalLength(byte());
+      copyLiteral(length);
+      if (ip >= iend) break;
+
+      opcode = byte();
+      var (offset, count, next) = instruction(opcode);
+      opcode = next;
+      while (true) {
+        var from = op - offset;
+        if (from < 0 || op + count > dst.length) {
+          throw DwgFormatException(
+            'R2007 back-reference out of range (op $op offset $offset count $count ip $ip)',
+          );
+        }
+        for (var i = 0; i < count; i++) {
+          dst[op++] = dst[from++];
+        }
+        length = opcode & 7;
+        if (length != 0 || ip >= iend) break;
+        opcode = byte();
+        if (opcode >> 4 == 0) {
+          length = literalLength(opcode);
+          break;
+        }
+        if (opcode >> 4 == 15) opcode &= 15;
+        (offset, count, next) = instruction(opcode);
+        opcode = next;
+      }
+    }
+  }
+
+  try {
+    run();
+  } on DwgFormatException catch (e) {
+    if (onDamage == null) rethrow;
+    onDamage(e.message);
   }
   return dst;
 }
@@ -198,6 +213,10 @@ Uint8List rsData(
   int k, {
   bool interleaved = true,
 }) {
+  // A count from a damaged header: no page is larger than the file.
+  if (blocks < 0 || (blocks - 1) * k > src.length) {
+    throw DwgFormatException('page of $blocks blocks is larger than the file');
+  }
   final out = Uint8List(blocks * k);
   for (var b = 0; b < blocks; b++) {
     for (var i = 0; i < k; i++) {
@@ -281,7 +300,7 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
   );
   final sections = <String, _R21Section>{};
   var p = 0;
-  while (p + 0x40 <= sm.length) {
+  while (p >= 0 && p + 0x40 <= sm.length) {
     final size = _u64(sm, p);
     final maxSize = _u64(sm, p + 0x08);
     final nameLen = _u64(sm, p + 0x20);
@@ -314,25 +333,61 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
   Uint8List? section(String name) {
     final s = sections[name];
     if (s == null) return null;
-    final out = Uint8List(s.size);
+    final limit = maxUnpackedSize(bytes);
+    final damage = PageDamage(name, s.pages.length);
+    var extent = 0;
+    for (final (dataOffset, _, rawSize, _) in s.pages) {
+      if (dataOffset < 0 || dataOffset > limit) continue;
+      if (rawSize < 0 || rawSize > limit) continue;
+      extent = math.max(extent, dataOffset + rawSize);
+    }
+    final size = s.size < 0 ? limit : math.min(s.size, limit);
+    final out = Uint8List(math.min(size, extent));
     for (final (dataOffset, id, rawSize, compSize) in s.pages) {
       final page = pages[id];
-      if (page == null || dataOffset >= out.length) continue;
+      if (page == null ||
+          dataOffset < 0 ||
+          dataOffset >= out.length ||
+          rawSize < 0 ||
+          rawSize > limit) {
+        damage.add('page $id is not where the section map says');
+        continue;
+      }
       final aligned = (compSize + 7) & ~7;
       final blocks = (aligned + 250) ~/ 251;
-      final data = rsData(
-        bytes,
-        0x480 + page.offset,
-        blocks,
-        251,
-        interleaved: s.encoding == 4,
-      );
-      final Uint8List plain = compSize < rawSize
-          ? decompressR2007(data, rawSize, end: compSize)
-          : Uint8List.sublistView(data, 0, rawSize);
-      final n = (out.length - dataOffset).clamp(0, plain.length);
+      final at = 0x480 + page.offset;
+      if (at < 0 || at >= bytes.length) {
+        damage.add('page $id is not in the file');
+        continue;
+      }
+      final Uint8List plain;
+      try {
+        final data = rsData(
+          bytes,
+          at,
+          blocks,
+          251,
+          interleaved: s.encoding == 4,
+        );
+        plain = compSize < rawSize
+            ? decompressR2007(
+                data,
+                rawSize,
+                end: compSize,
+                onDamage: damage.add,
+              )
+            : Uint8List.sublistView(data, 0, rawSize);
+      } on DwgFormatException catch (e) {
+        damage.add(e.message);
+        continue;
+      }
+      final n = math.min(out.length - dataOffset, plain.length);
       out.setRange(dataOffset, dataOffset + n, plain);
     }
+    if (s.size != 0 && s.pages.isNotEmpty && out.every((b) => b == 0)) {
+      throw DwgFormatException('section $name has no readable pages');
+    }
+    damage.report(warnings);
     return out;
   }
 
@@ -342,6 +397,7 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
     throw DwgFormatException('R2007 objects or handles section missing');
   }
   final objectMap = readObjectMap(handles, 0, warnings: warnings);
+  if (objectMap.isEmpty) throw DwgFormatException('the object map is empty');
 
   final classes = <int, DwgClass>{};
   try {
@@ -349,6 +405,15 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
     if (cls != null) readClassesR18(cls, version, bytes[0x0B], classes);
   } on DwgFormatException catch (e) {
     warnings.add('classes section unreadable: ${e.message}');
+  } on RangeError catch (e) {
+    warnings.add('classes section unreadable: $e');
+  }
+
+  Uint8List? variables;
+  try {
+    variables = section('AcDb:Header');
+  } on DwgFormatException catch (e) {
+    warnings.add('header section unreadable: ${e.message}');
   }
 
   return DwgFile(
@@ -357,7 +422,7 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
     classes: classes,
     objectMap: objectMap,
     objectData: objects,
-    headerVars: headerVarsOf(section('AcDb:Header'), extraSizeWord: false),
+    headerVars: headerVarsOf(variables, extraSizeWord: false),
     warnings: warnings,
   );
 }
@@ -374,6 +439,9 @@ Uint8List _systemPage(
   final aligned = (compSize + 7) & ~7;
   final blocks = (aligned * (factor == 0 ? 1 : factor) + 238) ~/ 239;
   final data = rsData(bytes, at, blocks, 239);
+  if (rawSize < 0 || rawSize > maxUnpackedSize(bytes)) {
+    throw DwgFormatException('R2007 system page of $rawSize bytes');
+  }
   if (compSize >= rawSize) return Uint8List.sublistView(data, 0, rawSize);
   return decompressR2007(data, rawSize, end: compSize);
 }

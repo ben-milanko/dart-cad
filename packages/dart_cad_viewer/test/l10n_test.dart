@@ -205,7 +205,8 @@ void main() {
       'LINE', 'PLINE', 'CIRCLE', 'ARC', 'RECTANG', 'TEXT', 'POINT', //
       'DIMLINEAR', 'DIMALIGNED', 'HATCH', 'MOVE', 'COPY', 'ROTATE', 'SCALE',
       'MIRROR', 'OFFSET', 'STRETCH', 'TRIM', 'EXTEND', 'FILLET', 'ARRAY',
-      'ARRAYPOLAR', 'JOIN', 'EXPLODE', 'MATCHPROP', 'ERASE',
+      'ARRAYPOLAR', 'JOIN', 'EXPLODE', 'MATCHPROP', 'ERASE', 'ELLIPSE',
+      'POLYGON', 'MTEXT', 'CHAMFER', 'BREAK',
     ]) {
       expect(commandLabel(name, de), isNot(name), reason: name);
     }
@@ -213,9 +214,11 @@ void main() {
 
     for (final k in [
       'Close', 'Undo', 'Yes', 'No', 'Radius', 'Solid', 'Lines', 'Cross', //
+      'Center', 'Edge', 'Inscribed', 'Circumscribed', 'Height', 'Distance',
     ]) {
       expect(keywordLabel(k, cadEnglish), k);
     }
+    expect(keywordLabel('First', cadEnglish), 'First point');
     expect(keywordLabel('Other', de), 'Other');
     for (final p in CadHatchPattern.values) {
       expect(hatchPatternLabel(p, de), isNotEmpty);

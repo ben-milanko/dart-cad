@@ -506,82 +506,6 @@ void main() {
     c.enter();
   });
 
-  test('offsetEntity: arcs, inward circles, polylines and others', () {
-    const p = CadEntityProps();
-    expect(
-      offsetEntity(
-        CadLine(p, start: CadVec3.zero, end: CadVec3.zero),
-        1,
-        Offset.zero,
-      ),
-      isNull,
-    );
-    const circle = CadCircle(p, center: CadVec3.zero, radius: 2);
-    expect(offsetEntity(circle, 3, const Offset(1, 0)), isNull);
-    expect(
-      (offsetEntity(circle, 1, const Offset(1, 0))! as CadCircle).radius,
-      1,
-    );
-    const arc = CadArc(
-      p,
-      center: CadVec3.zero,
-      radius: 2,
-      startAngle: 0,
-      endAngle: 1,
-    );
-    expect((offsetEntity(arc, 1, const Offset(5, 0))! as CadArc).radius, 3);
-    expect(offsetEntity(arc, 5, const Offset(0.1, 0)), isNull);
-    final open = CadPolyline(
-      p,
-      vertices: const [
-        CadPolylineVertex(0, 0),
-        CadPolylineVertex(0, 0), // zero-length segment
-        CadPolylineVertex(10, 0),
-        CadPolylineVertex(10, 10),
-      ],
-    );
-    final o = offsetEntity(open, 1, const Offset(5, 5))! as CadPolyline;
-    expect(o.vertices.first.y, closeTo(1, 1e-9));
-    expect(o.vertices.last.x, closeTo(9, 1e-9));
-    final closed = CadPolyline(
-      p,
-      closed: true,
-      vertices: const [
-        CadPolylineVertex(0, 0),
-        CadPolylineVertex(10, 0),
-        CadPolylineVertex(10, 10),
-        CadPolylineVertex(0, 10),
-      ],
-    );
-    final oc = offsetEntity(closed, 1, const Offset(5, 5))! as CadPolyline;
-    expect(oc.closed, isTrue);
-    expect(oc.vertices.first.x, closeTo(1, 1e-9));
-    // Collinear neighbours meet at the segment end.
-    final straight = CadPolyline(
-      p,
-      vertices: const [
-        CadPolylineVertex(0, 0),
-        CadPolylineVertex(5, 0),
-        CadPolylineVertex(10, 0),
-      ],
-    );
-    expect(
-      (offsetEntity(straight, 1, const Offset(5, -5))! as CadPolyline)
-          .vertices[1]
-          .y,
-      closeTo(-1, 1e-9),
-    );
-    final dot = CadPolyline(
-      p,
-      vertices: const [CadPolylineVertex(1, 1), CadPolylineVertex(1, 1)],
-    );
-    expect(offsetEntity(dot, 1, Offset.zero), isNull);
-    expect(
-      offsetEntity(const CadPoint(p, position: CadVec3.zero), 1, Offset.zero),
-      isNull,
-    );
-  });
-
   test('parsePoint relative with no last point and junk', () {
     expect(parsePoint('@3,4', null), const Offset(3, 4));
     expect(parsePoint('a,b', null), isNull);
@@ -637,7 +561,38 @@ void main() {
     c.enter();
   });
 
-  test('FILLET: radius keyword, non-lines, same line, parallel', () {
+  test('TRIM opens a closed polyline, and undo closes it', () {
+    final c = _ctl(
+      CadDrawing(
+        units: CadUnits.millimeters,
+        modelSpace: [
+          const CadPolyline(
+            CadEntityProps(layer: 'A'),
+            vertices: [
+              CadPolylineVertex(0, 0),
+              CadPolylineVertex(10, 0),
+              CadPolylineVertex(10, 10),
+              CadPolylineVertex(0, 10),
+            ],
+            closed: true,
+          ),
+          _line(4, -5, 4, 5),
+          _line(6, -5, 6, 5),
+        ],
+      ),
+    );
+    c.zoomExtents();
+    c.runCommand('TRIM');
+    c.commandInput('5,0');
+    c.enter();
+    final open = c.entities.first as CadPolyline;
+    expect(open.closed, isFalse);
+    expect(open.vertices, hasLength(6));
+    c.undo();
+    expect((c.entities.first as CadPolyline).closed, isTrue);
+  });
+
+  test('FILLET: radius keyword, points, same line, parallel', () {
     final c = _ctl(
       CadDrawing(
         units: CadUnits.millimeters,
@@ -645,11 +600,7 @@ void main() {
           _line(0, 0, 10, 0),
           _line(0, 5, 10, 5),
           _line(20, -10, 20, 10),
-          const CadCircle(
-            CadEntityProps(layer: 'A'),
-            center: CadVec3(50, 50),
-            radius: 5,
-          ),
+          const CadPoint(CadEntityProps(layer: 'A'), position: CadVec3(50, 50)),
         ],
       ),
     );
@@ -665,19 +616,19 @@ void main() {
     cmd.point(Offset.zero); // ignored while asking
     expect(cmd.value(-1), isFalse);
     c.enter(); // keeps the radius
-    expect(cmd.prompt, startsWith('Select first line'));
+    expect(cmd.prompt, startsWith('Select first object'));
     c.commandInput('R');
     c.commandInput('2');
     expect(c.filletRadius, 2);
     c.commandInput('300,300'); // nothing
-    c.commandInput('55,50'); // a circle
+    c.commandInput('50,50'); // a point
     expect(c.history.last, contains('works on lines'));
     c.commandInput('5,0');
-    expect(cmd.prompt, 'Select second line');
+    expect(cmd.prompt, 'Select second object');
     expect(cmd.keyword('R'), isFalse);
     c.commandInput('5,0'); // same line
     c.commandInput('5,5'); // parallel
-    expect(c.history.last, contains('parallel'));
+    expect(c.history.last, contains('No fillet'));
     c.commandInput('20,0');
     expect(c.command, isNull);
     expect(c.entities.whereType<CadArc>(), hasLength(1));
@@ -685,6 +636,139 @@ void main() {
     c.runCommand('F');
     c.enter();
     expect(c.command, isNull);
+  });
+
+  CadViewController plan(List<CadEntity> es) =>
+      _ctl(CadDrawing(units: CadUnits.millimeters, modelSpace: es))
+        ..zoomExtents();
+
+  const square = CadPolyline(
+    CadEntityProps(),
+    vertices: [
+      CadPolylineVertex(0, 0),
+      CadPolylineVertex(10, 0),
+      CadPolylineVertex(10, 10),
+      CadPolylineVertex(0, 10),
+    ],
+    closed: true,
+  );
+
+  test('FILLET rounds a polyline corner, and undo squares it', () {
+    final c = plan([square])..filletRadius = 2;
+    c.runCommand('F');
+    c.commandInput('5,0');
+    c.commandInput('10,5');
+    expect(c.command, isNull);
+    final p = c.entities.single as CadPolyline;
+    expect(p.vertices, hasLength(5));
+    expect(p.vertices[1].bulge, closeTo(math.tan(math.pi / 8), 1e-9));
+    c.undo();
+    expect((c.entities.single as CadPolyline).vertices, hasLength(4));
+  });
+
+  test('FILLET joins a line to a polyline, and undo parts them', () {
+    final c = plan([
+      _line(12, 2, 12, 10),
+      const CadPolyline(
+        CadEntityProps(),
+        vertices: [
+          CadPolylineVertex(0, 10),
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(10, 0),
+        ],
+      ),
+    ])..filletRadius = 2;
+    c.runCommand('F');
+    c.commandInput('12,8');
+    c.commandInput('5,0');
+    expect((c.entities.single as CadPolyline).vertices, hasLength(5));
+    c.undo();
+    expect(c.entities, hasLength(2));
+  });
+
+  test('OFFSET: a polyline with an arc, in two parts, and to nothing', () {
+    final c = plan([
+      square,
+      const CadPolyline(
+        CadEntityProps(),
+        vertices: [
+          CadPolylineVertex(30, 0),
+          CadPolylineVertex(40, 0, bulge: 1),
+          CadPolylineVertex(40, 10),
+        ],
+      ),
+      // Two rooms with a gap between them too narrow to follow.
+      const CadPolyline(
+        CadEntityProps(),
+        vertices: [
+          CadPolylineVertex(60, 0),
+          CadPolylineVertex(70, 0),
+          CadPolylineVertex(70, 4.5),
+          CadPolylineVertex(80, 4.5),
+          CadPolylineVertex(80, 0),
+          CadPolylineVertex(90, 0),
+          CadPolylineVertex(90, 10),
+          CadPolylineVertex(80, 10),
+          CadPolylineVertex(80, 5.5),
+          CadPolylineVertex(70, 5.5),
+          CadPolylineVertex(70, 10),
+          CadPolylineVertex(60, 10),
+        ],
+        closed: true,
+      ),
+    ]);
+    c.runCommand('O');
+    c.commandInput('1');
+    c.commandInput('35,0');
+    c.commandInput('35,5');
+    expect(
+      (c.entities.last as CadPolyline).vertices[1].bulge,
+      closeTo(1, 1e-9),
+    );
+    c.commandInput('65,0');
+    expect(c.command!.preview(const Offset(65, 5)), hasLength(2));
+    c.commandInput('65,5');
+    expect(c.entities, hasLength(6));
+    c.undo(); // both parts at once
+    expect(c.entities, hasLength(4));
+    c.enter();
+
+    c.runCommand('O');
+    c.commandInput('8');
+    c.commandInput('5,0');
+    expect(c.command!.preview(const Offset(5, 4)), isEmpty);
+    c.commandInput('5,4');
+    expect(c.history.last, contains('Nothing is left'));
+    expect(c.entities, hasLength(4));
+    expect(c.command!.prompt, startsWith('Select object'));
+    c.cancel();
+  });
+
+  test('EXTEND a polyline and an arc', () {
+    final c = plan([
+      const CadPolyline(
+        CadEntityProps(),
+        vertices: [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(5, 5),
+          CadPolylineVertex(10, 5),
+        ],
+      ),
+      _line(20, -10, 20, 30),
+      const CadArc(
+        CadEntityProps(),
+        center: CadVec3(20, 20),
+        radius: 5,
+        startAngle: math.pi / 2 + 1,
+        endAngle: math.pi,
+      ),
+    ]);
+    c.runCommand('EX');
+    c.commandInput('9,5');
+    expect((c.entities[0] as CadPolyline).vertices.last.x, closeTo(20, 1e-9));
+    c.commandInput('15,20');
+    expect((c.entities[2] as CadArc).endAngle, closeTo(1.5 * math.pi, 1e-9));
+    c.enter();
   });
 
   test('EXPLODE notes what does not explode', () {

@@ -169,7 +169,7 @@ const _difSect = 0xFFFFFFFC;
 ///
 /// [difat] lists the FAT through a DIFAT sector as well as the header
 /// (the header's 109 slots repeat FAT sector 0); [miniSectorShift] lets a
-/// test write an unsupported mini sector size.
+/// test write a damaged mini sector size.
 Uint8List buildCfb(
   Map<String, Uint8List> streams, {
   bool difat = false,

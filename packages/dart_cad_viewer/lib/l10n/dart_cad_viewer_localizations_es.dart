@@ -250,6 +250,9 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get commandPoint => 'Punto';
 
   @override
+  String get commandPolygon => 'Polígono';
+
+  @override
   String get commandDimension => 'Cota';
 
   @override
@@ -286,6 +289,12 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get commandFillet => 'Empalme';
 
   @override
+  String get commandChamfer => 'Chaflán';
+
+  @override
+  String get commandBreak => 'Parte';
+
+  @override
   String get commandArray => 'Matriz';
 
   @override
@@ -316,7 +325,16 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get helpRectang => 'Rectángulo por dos esquinas';
 
   @override
+  String get helpEllipse => 'Elipse por sus ejes';
+
+  @override
+  String get helpPolygon => 'Polígono regular por centro o lado';
+
+  @override
   String get helpText => 'Texto de una línea';
+
+  @override
+  String get helpMtext => 'Texto de varias líneas ajustado a un recuadro';
 
   @override
   String get helpPoint => 'Punto';
@@ -362,11 +380,18 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get helpTrim => 'Recorta objetos en sus intersecciones';
 
   @override
-  String get helpExtend => 'Alarga líneas hasta el contorno más cercano';
+  String get helpExtend =>
+      'Alarga líneas, arcos y polilíneas hasta el contorno más cercano';
 
   @override
   String get helpFillet =>
-      'Redondea o cierra en ángulo vivo la esquina entre dos líneas';
+      'Redondea o cierra en ángulo vivo la esquina entre líneas, arcos, círculos o segmentos de polilínea';
+
+  @override
+  String get helpChamfer => 'Bisela la esquina entre dos líneas';
+
+  @override
+  String get helpBreak => 'Elimina parte de un objeto o lo divide';
 
   @override
   String get helpExplode => 'Descompone bloques y polilíneas en sus partes';
@@ -424,6 +449,36 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get promptOtherCorner => 'Precise esquina opuesta (o @anchura,altura)';
 
   @override
+  String get promptEllipseAxisStart => 'Precise punto final del eje';
+
+  @override
+  String get promptEllipseAxisEnd => 'Precise el otro punto final del eje';
+
+  @override
+  String get promptEllipseCenter => 'Precise centro de la elipse';
+
+  @override
+  String get promptEllipseOther => 'Precise distancia al otro eje';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Indique número de lados <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Precise centro del polígono';
+
+  @override
+  String get promptPolygonFit =>
+      '¿Inscrito en el círculo o circunscrito a él? <Inscrito>';
+
+  @override
+  String get promptPolygonEdgeStart => 'Precise primer punto final del lado';
+
+  @override
+  String get promptPolygonEdgeEnd => 'Precise segundo punto final del lado';
+
+  @override
   String get promptPoint => 'Precise un punto';
 
   @override
@@ -439,6 +494,14 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Escriba el texto';
+
+  @override
+  String get promptMtextCorner =>
+      'Precise esquina opuesta (o escriba una anchura)';
+
+  @override
+  String get promptMtextNext =>
+      'Escriba la línea siguiente (Enter para terminar)';
 
   @override
   String get promptSelectObjects => 'Designe objetos';
@@ -500,11 +563,39 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Designe primera línea (radio $radius)';
+    return 'Designe primer objeto (radio $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Designe segunda línea';
+  String get promptFilletSecond => 'Designe segundo objeto';
+
+  @override
+  String get promptChamferSecond => 'Designe segunda línea';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return 'Precise primera distancia de chaflán <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'Precise segunda distancia de chaflán <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'Designe primera línea (distancias $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Designe objeto que desea partir';
+
+  @override
+  String get promptBreakFirst => 'Precise primer punto de ruptura';
+
+  @override
+  String get promptBreakSecond =>
+      'Precise segundo punto de ruptura (@ divide sin hueco)';
 
   @override
   String get promptArrayRows => 'Indique número de filas <1>';
@@ -573,6 +664,27 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get keywordRadius => 'Radio';
 
   @override
+  String get keywordCenter => 'Centro';
+
+  @override
+  String get keywordEdge => 'Lado';
+
+  @override
+  String get keywordInscribed => 'Inscrito';
+
+  @override
+  String get keywordCircumscribed => 'Circunscrito';
+
+  @override
+  String get keywordHeight => 'Altura';
+
+  @override
+  String get keywordDistance => 'Distancia';
+
+  @override
+  String get keywordFirst => 'Primer punto';
+
+  @override
   String get keywordSolid => 'Sólido';
 
   @override
@@ -582,17 +694,34 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get keywordCross => 'Cruzado';
 
   @override
+  String get noteOffsetNothing => 'A esa distancia no queda nada del objeto.';
+
+  @override
   String get noteNoBoundary => 'No hay contorno en esa dirección.';
 
   @override
   String get noteNoCuttingEdge => 'El objeto no cruza ninguna arista de corte.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET funciona con líneas.';
+  String get noteFilletUnsupported =>
+      'FILLET funciona con líneas, arcos, círculos y polilíneas 2D.';
 
   @override
-  String get noteFilletFailed =>
-      'Las líneas son paralelas o demasiado cortas para ese radio.';
+  String get noteFilletFailed => 'Ahí no cabe un empalme con ese radio.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER funciona con líneas.';
+
+  @override
+  String get noteChamferFailed =>
+      'Las líneas son paralelas o demasiado cortas para esas distancias.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK funciona con líneas, arcos, círculos, elipses y polilíneas.';
+
+  @override
+  String get noteBreakFailed => 'No hay nada que partir entre esos puntos.';
 
   @override
   String get noteNothingExplodes =>

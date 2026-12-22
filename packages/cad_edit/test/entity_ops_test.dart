@@ -384,9 +384,15 @@ void main() {
       ],
     );
     final moved = transformEntity(ins, CadTransforms.move(5, 0)) as CadInsert;
-    final edited = copyText(moved.attributes.single, text: '13');
+    final edited = copyText(
+      moved.attributes.single,
+      text: '13',
+      widthFactor: 2,
+      oblique: 0.1,
+    );
     final a = edited as CadAttribute;
     expect((a.tag, a.text, a.position), ('COST', '13', const CadVec3(6, 0)));
+    expect((a.widthFactor, a.oblique), (2, 0.1));
     expect([a.hidden, a.constant, a.verify, a.preset], everyElement(isTrue));
   });
 

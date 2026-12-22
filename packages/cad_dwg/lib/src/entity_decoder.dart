@@ -397,6 +397,10 @@ class DwgEntityDecoder {
     final nBulges = flag & 16 != 0 ? r.readBL() : 0;
     final nIds = o.version.isR2010Plus && flag & 1024 != 0 ? r.readBL() : 0;
     final nWidths = flag & 32 != 0 ? r.readBL() : 0;
+    // Each vertex takes at least four bits.
+    if (n < 0 || n * 4 > r.bitsRemaining) {
+      throw DwgFormatException('polyline of $n vertices overruns its object');
+    }
     final xs = List<double>.filled(n, 0), ys = List<double>.filled(n, 0);
     for (var i = 0; i < n; i++) {
       if (o.version.isR13R14 || i == 0) {
@@ -631,9 +635,10 @@ class DwgEntityDecoder {
         a1 = -a1;
       }
       var sweep = ccw ? a1 - a0 : a0 - a1;
-      while (sweep <= 0) {
-        sweep += 2 * math.pi;
-      }
+      if (!sweep.isFinite) throw DwgFormatException('hatch arc angle');
+      // Not a loop: a damaged angle can be too large for one to end.
+      if (sweep <= 0) sweep %= 2 * math.pi;
+      if (sweep == 0) sweep = 2 * math.pi;
       if (sweep > 2 * math.pi) sweep = 2 * math.pi;
       final n = (sweep / (2 * math.pi) * 72).ceil().clamp(2, 720);
       final c = math.cos(rot), s = math.sin(rot);
