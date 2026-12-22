@@ -167,6 +167,13 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'AL' || 'ALIGN' => AlignCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
+      'SELECTSIMILAR' => SelectSimilarCommand(c),
+      'ISOLATEOBJECTS' || 'ISOLATE' => HideCommand(c, isolate: true),
+      'HIDEOBJECTS' => HideCommand(c),
+      'UNISOLATEOBJECTS' || 'UNISOLATE' => ShowHiddenCommand(c),
+      'LAYISO' => LayerIsolateCommand(c),
+      'LAYUNISO' => LayerRestoreCommand(c),
+      'LAYOFF' => LayerOffCommand(c),
       _ => null,
     };
 
@@ -220,6 +227,13 @@ const commandHelp = <(String, String, String)>[
   ('DIST', 'DI', 'Measure a distance'),
   ('AREA', 'AA', 'Measure an area and its perimeter'),
   ('FIND', '', 'Find text in the drawing'),
+  ('SELECTSIMILAR', '', 'Select objects like the ones picked'),
+  ('ISOLATEOBJECTS', 'ISOLATE', 'Hide everything but the objects picked'),
+  ('HIDEOBJECTS', '', 'Hide objects'),
+  ('UNISOLATEOBJECTS', 'UNISOLATE', 'Show hidden objects'),
+  ('LAYISO', '', 'Show only the layers of the objects picked'),
+  ('LAYUNISO', '', 'Bring back the layers LAYISO hid or locked'),
+  ('LAYOFF', '', 'Turn off the layers of the objects picked'),
 ];
 
 // --- drawing ---
@@ -2694,7 +2708,7 @@ class HatchCommand extends _SelectionCommand {
 
   @override
   void point(Offset p) {
-    final entities = c.entities;
+    final entities = c.shownEntities;
     if (_finderVersion != c.contentVersion) {
       _finder = CadRegionFinder(entities, c.drawing, include: c.isLayerVisible);
       _finderVersion = c.contentVersion;
@@ -2862,6 +2876,203 @@ class StretchCommand extends CadCommand {
       for (final e in _targets)
         ?stretchEntity(e, a.dx, a.dy, _b!.dx, _b!.dy, d.dx, d.dy),
     ];
+  }
+}
+
+// --- choosing what shows ---
+
+/// SELECTSIMILAR: objects of the same type as those picked, with the same
+/// layer and name, or whatever Settings says.
+class SelectSimilarCommand extends _SelectionCommand {
+  SelectSimilarCommand(super.c);
+
+  static const _properties = {
+    'Layer': CadSimilar.layer,
+    'Color': CadSimilar.color,
+    'lineType': CadSimilar.linetype,
+    'lineWeight': CadSimilar.lineweight,
+    'Name': CadSimilar.name,
+  };
+
+  bool _settings = false;
+
+  @override
+  String get name => 'SELECTSIMILAR';
+
+  @override
+  bool get selecting => super.selecting && !_settings;
+
+  @override
+  String get prompt => _settings
+      ? s.promptSimilarBy(
+          c.similarBy.isEmpty
+              ? '-'
+              : [
+                  for (final MapEntry(:key, :value) in _properties.entries)
+                    if (c.similarBy.contains(value)) keywordLabel(key, s),
+                ].join(', '),
+        )
+      : super.prompt;
+
+  @override
+  String get selectedPrompt => '';
+
+  @override
+  List<String> get keywords =>
+      _settings ? [..._properties.keys, 'eXit'] : const ['Settings'];
+
+  @override
+  bool keyword(String k) {
+    if (!_settings) return _settings = k == 'S';
+    if (k == 'X') {
+      _settings = false;
+      return true;
+    }
+    for (final MapEntry(:key, :value) in _properties.entries) {
+      if (keyFor(key) != k) continue;
+      c.similarBy = c.similarBy.contains(value)
+          ? ({...c.similarBy}..remove(value))
+          : {...c.similarBy, value};
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  void enter() {
+    if (_settings) {
+      _settings = false;
+    } else {
+      super.enter();
+    }
+  }
+
+  @override
+  void begin() {
+    c.selectSimilar(c.selection);
+    finish();
+  }
+}
+
+/// HIDEOBJECTS and ISOLATEOBJECTS.
+class HideCommand extends _SelectionCommand {
+  HideCommand(super.c, {this.isolate = false});
+
+  final bool isolate;
+
+  @override
+  String get name => isolate ? 'ISOLATEOBJECTS' : 'HIDEOBJECTS';
+
+  @override
+  String get selectedPrompt => '';
+
+  @override
+  void begin() {
+    final picked = c.selection;
+    isolate ? c.isolateObjects(picked) : c.hideObjects(picked);
+    c.clearSelection();
+    finish();
+  }
+}
+
+/// UNISOLATEOBJECTS.
+class ShowHiddenCommand extends CadCommand {
+  ShowHiddenCommand(super.c);
+
+  @override
+  String get name => 'UNISOLATEOBJECTS';
+
+  @override
+  String get prompt => '';
+
+  @override
+  void started() {
+    if (!c.showHiddenObjects()) c.note(s.noteNothingHidden);
+    finish();
+  }
+}
+
+/// LAYISO: turns off, or locks, every layer but those of the objects
+/// picked.
+class LayerIsolateCommand extends _SelectionCommand {
+  LayerIsolateCommand(super.c);
+
+  bool _settings = false;
+
+  @override
+  String get name => 'LAYISO';
+
+  @override
+  bool get selecting => super.selecting && !_settings;
+
+  @override
+  String get prompt => _settings ? s.promptLayisoOthers : super.prompt;
+
+  @override
+  String get selectedPrompt => '';
+
+  @override
+  List<String> get keywords =>
+      _settings ? const ['Off', 'Lock'] : const ['Settings'];
+
+  @override
+  bool keyword(String k) {
+    if (!_settings) return _settings = k == 'S';
+    c.isolateByLocking = k == 'L';
+    _settings = false;
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (_settings) {
+      _settings = false;
+    } else {
+      super.enter();
+    }
+  }
+
+  @override
+  void begin() {
+    final picked = c.selection;
+    c.clearSelection();
+    c.isolateLayers(picked);
+    finish();
+  }
+}
+
+/// LAYUNISO.
+class LayerRestoreCommand extends CadCommand {
+  LayerRestoreCommand(super.c);
+
+  @override
+  String get name => 'LAYUNISO';
+
+  @override
+  String get prompt => '';
+
+  @override
+  void started() {
+    if (!c.restoreIsolatedLayers()) c.note(s.noteNoIsolatedLayers);
+    finish();
+  }
+}
+
+/// LAYOFF.
+class LayerOffCommand extends _SelectionCommand {
+  LayerOffCommand(super.c);
+
+  @override
+  String get name => 'LAYOFF';
+
+  @override
+  String get selectedPrompt => '';
+
+  @override
+  void begin() {
+    final layers = {for (final e in c.selection) e.props.layer};
+    c.setLayersVisible(layers, false);
+    finish();
   }
 }
 

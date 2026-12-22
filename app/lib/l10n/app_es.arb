@@ -257,5 +257,6 @@
   "propWidth": "Anchura",
   "propViewLocked": "Vista bloqueada",
   "propViewOn": "Activada",
-  "propFrozenLayers": "Capas inutilizadas"
+  "propFrozenLayers": "Capas inutilizadas",
+  "statusHidden": "{count} ocultos"
 }

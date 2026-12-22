@@ -257,5 +257,6 @@
   "propWidth": "寬度",
   "propViewLocked": "視圖已鎖定",
   "propViewOn": "開",
-  "propFrozenLayers": "凍結的圖層"
+  "propFrozenLayers": "凍結的圖層",
+  "statusHidden": "已隱藏 {count} 個"
 }

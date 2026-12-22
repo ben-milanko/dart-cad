@@ -1188,6 +1188,71 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteViewportOnLayout =>
       'Viewports go on a layout. Open a layout first.';
+
+  @override
+  String get commandSelectSimilar => 'Select similar';
+
+  @override
+  String get commandIsolateObjects => 'Isolate objects';
+
+  @override
+  String get commandHideObjects => 'Hide objects';
+
+  @override
+  String get commandShowHidden => 'Show hidden objects';
+
+  @override
+  String get helpSelectSimilar => 'Select objects like the ones picked';
+
+  @override
+  String get helpIsolateObjects => 'Hide everything but the objects picked';
+
+  @override
+  String get helpLayiso => 'Show only the layers of the objects picked';
+
+  @override
+  String get helpLayuniso => 'Bring back the layers LAYISO hid or locked';
+
+  @override
+  String get helpLayoff => 'Turn off the layers of the objects picked';
+
+  @override
+  String get keywordSettings => 'Settings';
+
+  @override
+  String get keywordOff => 'Off';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Same type and: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Other layers';
+
+  @override
+  String get noteNothingHidden => 'No objects are hidden';
+
+  @override
+  String get noteNoIsolatedLayers => 'No layers to bring back';
+
+  @override
+  String get keywordLayer => 'Layer';
+
+  @override
+  String get keywordColor => 'Color';
+
+  @override
+  String get keywordLinetype => 'Linetype';
+
+  @override
+  String get keywordLineweight => 'Lineweight';
+
+  @override
+  String get keywordName => 'Name';
+
+  @override
+  String get keywordLock => 'Lock';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2370,6 +2435,71 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteViewportOnLayout =>
       'Viewports go on a layout. Open a layout first.';
+
+  @override
+  String get commandSelectSimilar => 'Select similar';
+
+  @override
+  String get commandIsolateObjects => 'Isolate objects';
+
+  @override
+  String get commandHideObjects => 'Hide objects';
+
+  @override
+  String get commandShowHidden => 'Show hidden objects';
+
+  @override
+  String get helpSelectSimilar => 'Select objects like the ones picked';
+
+  @override
+  String get helpIsolateObjects => 'Hide everything but the objects picked';
+
+  @override
+  String get helpLayiso => 'Show only the layers of the objects picked';
+
+  @override
+  String get helpLayuniso => 'Bring back the layers LAYISO hid or locked';
+
+  @override
+  String get helpLayoff => 'Turn off the layers of the objects picked';
+
+  @override
+  String get keywordSettings => 'Settings';
+
+  @override
+  String get keywordOff => 'Off';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Same type and: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Other layers';
+
+  @override
+  String get noteNothingHidden => 'No objects are hidden';
+
+  @override
+  String get noteNoIsolatedLayers => 'No layers to bring back';
+
+  @override
+  String get keywordLayer => 'Layer';
+
+  @override
+  String get keywordColor => 'Colour';
+
+  @override
+  String get keywordLinetype => 'Linetype';
+
+  @override
+  String get keywordLineweight => 'Lineweight';
+
+  @override
+  String get keywordName => 'Name';
+
+  @override
+  String get keywordLock => 'Lock';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3552,4 +3682,69 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteViewportOnLayout =>
       'Viewports go on a layout. Open a layout first.';
+
+  @override
+  String get commandSelectSimilar => 'Select similar';
+
+  @override
+  String get commandIsolateObjects => 'Isolate objects';
+
+  @override
+  String get commandHideObjects => 'Hide objects';
+
+  @override
+  String get commandShowHidden => 'Show hidden objects';
+
+  @override
+  String get helpSelectSimilar => 'Select objects like the ones picked';
+
+  @override
+  String get helpIsolateObjects => 'Hide everything but the objects picked';
+
+  @override
+  String get helpLayiso => 'Show only the layers of the objects picked';
+
+  @override
+  String get helpLayuniso => 'Bring back the layers LAYISO hid or locked';
+
+  @override
+  String get helpLayoff => 'Turn off the layers of the objects picked';
+
+  @override
+  String get keywordSettings => 'Settings';
+
+  @override
+  String get keywordOff => 'Off';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Same type and: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Other layers';
+
+  @override
+  String get noteNothingHidden => 'No objects are hidden';
+
+  @override
+  String get noteNoIsolatedLayers => 'No layers to bring back';
+
+  @override
+  String get keywordLayer => 'Layer';
+
+  @override
+  String get keywordColor => 'Colour';
+
+  @override
+  String get keywordLinetype => 'Linetype';
+
+  @override
+  String get keywordLineweight => 'Lineweight';
+
+  @override
+  String get keywordName => 'Name';
+
+  @override
+  String get keywordLock => 'Lock';
 }

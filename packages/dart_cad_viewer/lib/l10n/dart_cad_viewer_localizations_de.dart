@@ -1204,4 +1204,71 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteViewportOnLayout =>
       'Ansichtsfenster gehören auf ein Layout. Öffnen Sie zuerst ein Layout.';
+
+  @override
+  String get commandSelectSimilar => 'Ähnliche auswählen';
+
+  @override
+  String get commandIsolateObjects => 'Objekte isolieren';
+
+  @override
+  String get commandHideObjects => 'Objekte ausblenden';
+
+  @override
+  String get commandShowHidden => 'Ausgeblendete Objekte anzeigen';
+
+  @override
+  String get helpSelectSimilar => 'Objekte auswählen, die den gewählten ähneln';
+
+  @override
+  String get helpIsolateObjects =>
+      'Alles außer den gewählten Objekten ausblenden';
+
+  @override
+  String get helpLayiso => 'Nur die Layer der gewählten Objekte anzeigen';
+
+  @override
+  String get helpLayuniso =>
+      'Von LAYISO ausgeblendete oder gesperrte Layer zurückholen';
+
+  @override
+  String get helpLayoff => 'Layer der gewählten Objekte ausschalten';
+
+  @override
+  String get keywordSettings => 'Einstellungen';
+
+  @override
+  String get keywordOff => 'Aus';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Gleicher Typ und: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Andere Layer';
+
+  @override
+  String get noteNothingHidden => 'Keine Objekte ausgeblendet';
+
+  @override
+  String get noteNoIsolatedLayers => 'Keine Layer zurückzuholen';
+
+  @override
+  String get keywordLayer => 'Layer';
+
+  @override
+  String get keywordColor => 'Farbe';
+
+  @override
+  String get keywordLinetype => 'Linientyp';
+
+  @override
+  String get keywordLineweight => 'Linienstärke';
+
+  @override
+  String get keywordName => 'Name';
+
+  @override
+  String get keywordLock => 'Sperren';
 }

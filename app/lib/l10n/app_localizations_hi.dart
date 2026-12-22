@@ -943,4 +943,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get propFrozenLayers => 'फ़्रीज़ की गई लेयर';
+
+  @override
+  String statusHidden(int count) {
+    return '$count छिपे';
+  }
 }

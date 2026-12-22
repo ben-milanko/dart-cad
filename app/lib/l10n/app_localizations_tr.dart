@@ -940,4 +940,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get propFrozenLayers => 'Dondurulmuş katmanlar';
+
+  @override
+  String statusHidden(int count) {
+    return '$count gizli';
+  }
 }

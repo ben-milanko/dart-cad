@@ -257,5 +257,6 @@
   "propWidth": "Genişlik",
   "propViewLocked": "Görünüm kilitli",
   "propViewOn": "Açık",
-  "propFrozenLayers": "Dondurulmuş katmanlar"
+  "propFrozenLayers": "Dondurulmuş katmanlar",
+  "statusHidden": "{count} gizli"
 }

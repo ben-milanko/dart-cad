@@ -1157,6 +1157,71 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteViewportOnLayout => '视口只能放在布局上。请先打开一个布局。';
+
+  @override
+  String get commandSelectSimilar => '选择类似对象';
+
+  @override
+  String get commandIsolateObjects => '隔离对象';
+
+  @override
+  String get commandHideObjects => '隐藏对象';
+
+  @override
+  String get commandShowHidden => '显示隐藏的对象';
+
+  @override
+  String get helpSelectSimilar => '选择与所选对象类似的对象';
+
+  @override
+  String get helpIsolateObjects => '隐藏所选对象以外的所有对象';
+
+  @override
+  String get helpLayiso => '仅显示所选对象的图层';
+
+  @override
+  String get helpLayuniso => '恢复被 LAYISO 隐藏或锁定的图层';
+
+  @override
+  String get helpLayoff => '关闭所选对象的图层';
+
+  @override
+  String get keywordSettings => '设置';
+
+  @override
+  String get keywordOff => '关闭';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return '类型相同且：$properties';
+  }
+
+  @override
+  String get promptLayisoOthers => '其他图层';
+
+  @override
+  String get noteNothingHidden => '没有隐藏的对象';
+
+  @override
+  String get noteNoIsolatedLayers => '没有可恢复的图层';
+
+  @override
+  String get keywordLayer => '图层';
+
+  @override
+  String get keywordColor => '颜色';
+
+  @override
+  String get keywordLinetype => '线型';
+
+  @override
+  String get keywordLineweight => '线宽';
+
+  @override
+  String get keywordName => '名称';
+
+  @override
+  String get keywordLock => '锁定';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2308,4 +2373,69 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteViewportOnLayout => '視埠只能放在配置上。請先開啟一個配置。';
+
+  @override
+  String get commandSelectSimilar => '選取類似物件';
+
+  @override
+  String get commandIsolateObjects => '隔離物件';
+
+  @override
+  String get commandHideObjects => '隱藏物件';
+
+  @override
+  String get commandShowHidden => '顯示隱藏的物件';
+
+  @override
+  String get helpSelectSimilar => '選取與所選物件類似的物件';
+
+  @override
+  String get helpIsolateObjects => '隱藏所選物件以外的所有物件';
+
+  @override
+  String get helpLayiso => '僅顯示所選物件的圖層';
+
+  @override
+  String get helpLayuniso => '恢復被 LAYISO 隱藏或鎖定的圖層';
+
+  @override
+  String get helpLayoff => '關閉所選物件的圖層';
+
+  @override
+  String get keywordSettings => '設定';
+
+  @override
+  String get keywordOff => '關閉';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return '類型相同且：$properties';
+  }
+
+  @override
+  String get promptLayisoOthers => '其他圖層';
+
+  @override
+  String get noteNothingHidden => '沒有隱藏的物件';
+
+  @override
+  String get noteNoIsolatedLayers => '沒有可恢復的圖層';
+
+  @override
+  String get keywordLayer => '圖層';
+
+  @override
+  String get keywordColor => '顏色';
+
+  @override
+  String get keywordLinetype => '線型';
+
+  @override
+  String get keywordLineweight => '線粗';
+
+  @override
+  String get keywordName => '名稱';
+
+  @override
+  String get keywordLock => '鎖住';
 }

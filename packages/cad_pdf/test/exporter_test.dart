@@ -77,6 +77,15 @@ void main() {
       expect(picked.pages.map((p) => p.layout?.name), [null, '3']);
     });
 
+    test('leaves hidden objects out, also in viewports', () {
+      final gone = line(1, 2, 3, 4), kept = line(5, 6, 7, 8);
+      final d = CadDrawing(modelSpace: [gone, kept]);
+      final r = exportCadPdf(d, options: CadPdfOptions(hidden: {gone}));
+      expect('l\n'.allMatches(contentOf(r)), hasLength(1));
+      final all = exportCadPdf(d);
+      expect('l\n'.allMatches(contentOf(all)), hasLength(2));
+    });
+
     test('model space, on A3, when no layout has anything on it', () {
       final r = exportCadPdf(CadDrawing(modelSpace: [line(5, 5, 45, 25)]));
       expect(r.pages.single.layout, isNull);

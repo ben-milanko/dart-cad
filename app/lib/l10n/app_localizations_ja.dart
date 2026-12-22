@@ -929,4 +929,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get propFrozenLayers => 'フリーズされた画層';
+
+  @override
+  String statusHidden(int count) {
+    return '$count 個非表示';
+  }
 }
