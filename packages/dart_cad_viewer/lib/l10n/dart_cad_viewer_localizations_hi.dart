@@ -1759,4 +1759,24 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
     return 'जोड़े गए ब्लॉक: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'व्यूपोर्ट काटें';
+
+  @override
+  String get helpVpclip => 'व्यूपोर्ट को दूसरे आकार में काटें';
+
+  @override
+  String get promptViewport => 'एक व्यूपोर्ट चुनें';
+
+  @override
+  String get promptViewportShape =>
+      'व्यूपोर्ट के किनारे के लिए एक बंद ऑब्जेक्ट चुनें';
+
+  @override
+  String get noteViewportShape =>
+      'व्यूपोर्ट को शीट पर समतल पड़ी बंद पॉलीलाइन, वृत्त, दीर्घवृत्त या बंद स्प्लाइन के आकार में काटा जा सकता है।';
+
+  @override
+  String get keywordDelete => 'हटाएँ';
 }

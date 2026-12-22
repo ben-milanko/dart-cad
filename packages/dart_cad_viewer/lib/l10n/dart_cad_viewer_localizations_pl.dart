@@ -1766,4 +1766,24 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
     return 'Dodane bloki: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Przytnij rzutnię';
+
+  @override
+  String get helpVpclip => 'Przytnij rzutnię do innego kształtu';
+
+  @override
+  String get promptViewport => 'Wybierz rzutnię';
+
+  @override
+  String get promptViewportShape =>
+      'Wybierz zamknięty obiekt jako krawędź rzutni';
+
+  @override
+  String get noteViewportShape =>
+      'Rzutnię można przyciąć do zamkniętej polilinii, okręgu, elipsy lub zamkniętego splajnu leżącego płasko na arkuszu.';
+
+  @override
+  String get keywordDelete => 'Usuń';
 }
