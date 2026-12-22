@@ -633,6 +633,7 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
     elevation: e.elevation,
     normal: e.normal,
     boundary: e.boundary,
+    loopSources: e.loopSources,
     seed: e.seed,
   ),
   CadLeader() => CadLeader(
