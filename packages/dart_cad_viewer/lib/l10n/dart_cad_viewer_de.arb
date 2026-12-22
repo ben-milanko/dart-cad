@@ -524,5 +524,12 @@
   "helpLeader": "Pfeil mit einer Notiz",
   "promptPolyline2d": "2D-Polylinie wählen",
   "noteCornersCut": "Geänderte Ecken: {done}, unverändert: {left}",
-  "noteChamferUnsupported": "CHAMFER funktioniert mit Linien und mit zwei Segmenten einer 2D-Polylinie."
+  "noteChamferUnsupported": "CHAMFER funktioniert mit Linien und mit zwei Segmenten einer 2D-Polylinie.",
+  "keywordArea": "Fläche",
+  "keywordDimensions": "Abmessungen",
+  "promptLineWidth": "Linienbreite angeben <{width}>",
+  "promptRectArea": "Fläche des Rechtecks eingeben",
+  "promptRectWidth": "Breite des Rechtecks angeben",
+  "promptRectHeight": "Höhe des Rechtecks angeben",
+  "promptRectSide": "Auf die Seite der Ecke klicken, auf der das Rechteck liegen soll"
 }

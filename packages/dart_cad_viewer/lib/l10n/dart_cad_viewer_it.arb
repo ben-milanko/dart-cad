@@ -524,5 +524,12 @@
   "helpLeader": "Freccia con una nota",
   "promptPolyline2d": "Selezionare una polilinea 2D",
   "noteCornersCut": "Angoli modificati: {done}, lasciati invariati: {left}",
-  "noteChamferUnsupported": "CHAMFER funziona con le linee e con due segmenti della stessa polilinea 2D."
+  "noteChamferUnsupported": "CHAMFER funziona con le linee e con due segmenti della stessa polilinea 2D.",
+  "keywordArea": "Area",
+  "keywordDimensions": "Dimensioni",
+  "promptLineWidth": "Specificare larghezza linea <{width}>",
+  "promptRectArea": "Digitare l'area del rettangolo",
+  "promptRectWidth": "Specificare la larghezza del rettangolo",
+  "promptRectHeight": "Specificare l'altezza del rettangolo",
+  "promptRectSide": "Fare clic sul lato dell'angolo in cui va il rettangolo"
 }

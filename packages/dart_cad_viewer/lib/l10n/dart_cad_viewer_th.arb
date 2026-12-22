@@ -524,5 +524,12 @@
   "helpLeader": "ลูกศรพร้อมหมายเหตุ",
   "promptPolyline2d": "เลือกโพลีไลน์ 2D",
   "noteCornersCut": "มุมที่เปลี่ยน: {done} คงเดิม: {left}",
-  "noteChamferUnsupported": "CHAMFER ใช้ได้กับเส้นตรง และกับสองส่วนของโพลีไลน์ 2D เส้นเดียวกัน"
+  "noteChamferUnsupported": "CHAMFER ใช้ได้กับเส้นตรง และกับสองส่วนของโพลีไลน์ 2D เส้นเดียวกัน",
+  "keywordArea": "พื้นที่",
+  "keywordDimensions": "ขนาด",
+  "promptLineWidth": "ระบุความกว้างเส้น <{width}>",
+  "promptRectArea": "ป้อนพื้นที่ของสี่เหลี่ยมผืนผ้า",
+  "promptRectWidth": "ระบุความกว้างของสี่เหลี่ยมผืนผ้า",
+  "promptRectHeight": "ระบุความสูงของสี่เหลี่ยมผืนผ้า",
+  "promptRectSide": "คลิกด้านของมุมที่จะวางสี่เหลี่ยมผืนผ้า"
 }

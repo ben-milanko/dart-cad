@@ -524,5 +524,12 @@
   "helpLeader": "帶註解的箭頭",
   "promptPolyline2d": "選取 2D 聚合線",
   "noteCornersCut": "已變更的角：{done}，維持不變：{left}",
-  "noteChamferUnsupported": "CHAMFER 適用於線，以及同一條 2D 聚合線的兩個線段。"
+  "noteChamferUnsupported": "CHAMFER 適用於線，以及同一條 2D 聚合線的兩個線段。",
+  "keywordArea": "面積",
+  "keywordDimensions": "尺寸",
+  "promptLineWidth": "指定線條寬度 <{width}>",
+  "promptRectArea": "輸入矩形的面積",
+  "promptRectWidth": "指定矩形的寬度",
+  "promptRectHeight": "指定矩形的高度",
+  "promptRectSide": "在角點的一側按一下以放置矩形"
 }

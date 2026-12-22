@@ -3286,6 +3286,48 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'CHAMFER works on lines, and on two segments of one 2D polyline.'**
   String get noteChamferUnsupported;
+
+  /// Command option (RECTANG): give the area of the rectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get keywordArea;
+
+  /// Command option (RECTANG): give the width and height of the rectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions'**
+  String get keywordDimensions;
+
+  /// Command prompt (RECTANG): how wide the lines of the rectangle are drawn. The value in <> is what Enter keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify line width <{width}>'**
+  String promptLineWidth(String width);
+
+  /// Command prompt (RECTANG, Area option), in square drawing units.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter area of the rectangle'**
+  String get promptRectArea;
+
+  /// Command prompt (RECTANG): the size from left to right, not the line width.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify width of the rectangle'**
+  String get promptRectWidth;
+
+  /// Command prompt (RECTANG): the size from bottom to top.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify height of the rectangle'**
+  String get promptRectHeight;
+
+  /// Command prompt (RECTANG): the size is known, and a click tells which side of the first corner the rectangle lies on.
+  ///
+  /// In en, this message translates to:
+  /// **'Click on the side of the corner where the rectangle goes'**
+  String get promptRectSide;
 }
 
 class _DartCadViewerLocalizationsDelegate

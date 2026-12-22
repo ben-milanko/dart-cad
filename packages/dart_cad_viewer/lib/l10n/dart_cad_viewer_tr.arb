@@ -524,5 +524,12 @@
   "helpLeader": "Notlu ok",
   "promptPolyline2d": "Bir 2B çoklu çizgi seçin",
   "noteCornersCut": "Değiştirilen köşe: {done}, olduğu gibi bırakılan: {left}",
-  "noteChamferUnsupported": "CHAMFER çizgilerle ve aynı 2B çoklu çizginin iki parçasıyla çalışır."
+  "noteChamferUnsupported": "CHAMFER çizgilerle ve aynı 2B çoklu çizginin iki parçasıyla çalışır.",
+  "keywordArea": "Alan",
+  "keywordDimensions": "Boyutlar",
+  "promptLineWidth": "Çizgi genişliğini belirtin <{width}>",
+  "promptRectArea": "Dikdörtgenin alanını girin",
+  "promptRectWidth": "Dikdörtgenin genişliğini belirtin",
+  "promptRectHeight": "Dikdörtgenin yüksekliğini belirtin",
+  "promptRectSide": "Dikdörtgenin köşenin hangi tarafında olacağını tıklayın"
 }

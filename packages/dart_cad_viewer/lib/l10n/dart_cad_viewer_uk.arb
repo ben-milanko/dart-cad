@@ -524,5 +524,12 @@
   "helpLeader": "Стрілка з приміткою",
   "promptPolyline2d": "Виберіть 2D-полілінію",
   "noteCornersCut": "Змінено кутів: {done}, залишено без змін: {left}",
-  "noteChamferUnsupported": "CHAMFER працює з відрізками та з двома сегментами однієї 2D-полілінії."
+  "noteChamferUnsupported": "CHAMFER працює з відрізками та з двома сегментами однієї 2D-полілінії.",
+  "keywordArea": "Площа",
+  "keywordDimensions": "Розміри",
+  "promptLineWidth": "Ширина лінії <{width}>",
+  "promptRectArea": "Введіть площу прямокутника",
+  "promptRectWidth": "Ширина прямокутника",
+  "promptRectHeight": "Висота прямокутника",
+  "promptRectSide": "Клацніть з того боку від кута, де буде прямокутник"
 }

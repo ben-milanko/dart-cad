@@ -524,5 +524,12 @@
   "helpLeader": "Seta com uma nota",
   "promptPolyline2d": "Selecione uma polilinha 2D",
   "noteCornersCut": "Cantos alterados: {done}, sem alteração: {left}",
-  "noteChamferUnsupported": "CHAMFER funciona com linhas e com dois segmentos da mesma polilinha 2D."
+  "noteChamferUnsupported": "CHAMFER funciona com linhas e com dois segmentos da mesma polilinha 2D.",
+  "keywordArea": "Área",
+  "keywordDimensions": "Dimensões",
+  "promptLineWidth": "Especifique a largura da linha <{width}>",
+  "promptRectArea": "Digite a área do retângulo",
+  "promptRectWidth": "Especifique a largura do retângulo",
+  "promptRectHeight": "Especifique a altura do retângulo",
+  "promptRectSide": "Clique no lado do canto onde o retângulo deve ficar"
 }

@@ -1803,4 +1803,28 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER çizgilerle ve aynı 2B çoklu çizginin iki parçasıyla çalışır.';
+
+  @override
+  String get keywordArea => 'Alan';
+
+  @override
+  String get keywordDimensions => 'Boyutlar';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Çizgi genişliğini belirtin <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Dikdörtgenin alanını girin';
+
+  @override
+  String get promptRectWidth => 'Dikdörtgenin genişliğini belirtin';
+
+  @override
+  String get promptRectHeight => 'Dikdörtgenin yüksekliğini belirtin';
+
+  @override
+  String get promptRectSide =>
+      'Dikdörtgenin köşenin hangi tarafında olacağını tıklayın';
 }
