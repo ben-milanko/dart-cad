@@ -465,4 +465,61 @@ void main() {
       expect(at(500, 500), isNull);
     });
   });
+
+  test('blocks on a frozen layer are neither picked nor snapped to', () {
+    CadLine line(String layer, double y) => CadLine(
+      CadEntityProps(layer: layer),
+      start: CadVec3(0, y),
+      end: CadVec3(10, y),
+    );
+    CadInsert insert(
+      String layer,
+      String block,
+      double y, [
+      bool clip = false,
+    ]) => CadInsert(
+      CadEntityProps(layer: layer),
+      block: block,
+      position: CadVec3(0, y),
+      clip: clip
+          ? [CadVec3(-1, y - 1), CadVec3(11, y - 1), CadVec3(-1, y + 9)]
+          : const [],
+    );
+    final d = CadDrawing(
+      layers: {
+        'A': const CadLayer('A'),
+        'ICE': const CadLayer('ICE', frozen: true),
+      },
+      blocks: {
+        'L': CadBlock('L', entities: [line('A', 0)]),
+        'NEST': CadBlock(
+          'NEST',
+          entities: [insert('ICE', 'L', 5), line('A', 0)],
+        ),
+      },
+      modelSpace: [
+        insert('ICE', 'L', 0),
+        insert('A', 'NEST', 100),
+        insert('ICE', 'L', 200, true),
+        insert('A', 'L', 300, true),
+      ],
+    );
+    final index = CadPickIndex(CadDisplayListBuilder(d).buildModel());
+    final snap = CadOsnap(index);
+    bool visible(String l) => d.layer(l)?.visible ?? true;
+
+    expect(index.pick(5, 0, 1), same(d.modelSpace[0]));
+    expect(index.pick(5, 0, 1, include: visible), isNull);
+    expect(index.select(-1, -1, 11, 1, include: visible), isEmpty);
+    expect(snap.find(0, 0, 1), isNotNull);
+    expect(snap.find(0, 0, 1, include: visible), isNull);
+    // Nested: the shown line answers, the frozen one doesn't.
+    expect(index.pick(5, 100, 1, include: visible), same(d.modelSpace[1]));
+    expect(index.pick(5, 105, 1, include: visible), isNull);
+    expect(snap.find(0, 100, 1, include: visible), isNotNull);
+    expect(snap.find(0, 105, 1, include: visible), isNull);
+    // Clipped.
+    expect(snap.find(0, 200, 1, include: visible), isNull);
+    expect(snap.find(0, 300, 1, include: visible), isNotNull);
+  });
 }
