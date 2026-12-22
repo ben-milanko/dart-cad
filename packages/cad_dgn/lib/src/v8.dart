@@ -116,6 +116,7 @@ class _El {
   int u8(int at) => has(at, 1) ? b[p + at] : 0;
   int u16(int at) => has(at, 2) ? d.getUint16(p + at, Endian.little) : 0;
   int u32(int at) => has(at, 4) ? d.getUint32(p + at, Endian.little) : 0;
+  int i64(int at) => has(at, 8) ? u32(at) + i32(at + 4) * 0x100000000 : 0;
   int i32(int at) => has(at, 4) ? d.getInt32(p + at, Endian.little) : 0;
   double f64(int at) => has(at, 8) ? d.getFloat64(p + at, Endian.little) : 0;
 
@@ -920,11 +921,13 @@ class DgnV8Reader {
 
   static int _lineweight(int w) => dgnLineweight(w);
 
-  CadEntityProps _props(_El e) {
+  /// The style, weight and colour at [at] (an element's own, or those of a
+  /// pattern on it) with the element's level.
+  CadEntityProps _props(_El e, [int at = 44]) {
     _usedLevels.add(e.level);
-    final c = e.color;
-    final w = e.weight;
-    final s = e.style;
+    final s = e.i32(at);
+    final w = e.u32(at + 4);
+    final c = e.u32(at + 8);
     return CadEntityProps(
       layer: _levelName(e.level),
       color: c == 0xFFFFFFFF ? CadColor.byLayer : _rgb(c),
@@ -1034,8 +1037,7 @@ class DgnV8Reader {
               return el.center + a * math.cos(t) + b * math.sin(t);
             }(),
         ];
-        final fill = _fill(e, p, _loop(pts));
-        return [?fill, el];
+        return [..._fills(e, p, _loop(pts)), el];
       case _T.arc:
         return [_arc(e, p)];
       case _T.text:
@@ -1055,30 +1057,81 @@ class DgnV8Reader {
     return const [];
   }
 
-  /// A closed outline, plus a solid fill when the element has a fill
-  /// linkage (id 0x0041, colour in the byte at +8, as in V7).
+  /// A closed outline, on top of what fills it.
   List<CadEntity> _closed(_El e, CadEntityProps p, List<CadVec3> pts) {
     final outline = _poly(p, pts, closed: true);
-    final fill = _fill(e, p, _loop(pts));
-    return [?fill, outline];
+    return [..._fills(e, p, _loop(pts)), outline];
   }
 
-  /// A solid fill from a fill linkage (id 0x0041: a u32 at +4 then the
-  /// fill colour at +8, 0xFFFFFFFF meaning the element's own colour).
-  CadHatch? _fill(_El e, CadEntityProps p, List<CadPolylineVertex> loop) {
-    int? fill;
+  /// What fills a closed element: a solid fill from a fill linkage (id
+  /// 0x0041: a u32 at +4 then the fill colour at +8, 0xFFFFFFFF meaning the
+  /// element's own colour), then hatching from a pattern linkage.
+  List<CadHatch> _fills(_El e, CadEntityProps p, List<CadPolylineVertex> loop) {
+    if (loop.isEmpty || e.hole) return const [];
+    CadHatch? solid, pattern;
     for (final l in e.linkages) {
-      if (l.id == 0x0041) fill = e.u32(l.at + 8);
+      switch (l.id) {
+        case 0x0041:
+          final fill = e.u32(l.at + 8);
+          solid = CadHatch(
+            CadEntityProps(
+              layer: p.layer,
+              color: fill == 0xFFFFFFFF ? p.color : _rgb(fill),
+            ),
+            loops: [loop],
+            solid: true,
+            elevation: loop.first.z,
+          );
+        case 0x7D28:
+          pattern = _hatching(e, l.at, l.length, loop);
+          if (pattern == null) _skip('area pattern');
+      }
     }
-    if (fill == null || loop.isEmpty || e.hole) return null;
+    return [?solid, ?pattern];
+  }
+
+  /// Parallel lines across a closed 2D element, from its pattern linkage
+  /// (id 0x7D28), worked out from the samples and their plots:
+  ///
+  ///   0x04  u32  flags; bit 0x0400 is a repeated cell (its scale is at 0x08)
+  ///   0x08  f64  distance between lines, UORs
+  ///   0x10  f64  angle, radians
+  ///   0x18  i32  line style, then u32 weight and u32 colour, as in elements
+  ///   0x24  f64  2 x 2 matrix the angle is measured in
+  ///   0x44  f64  a point on a line: x and y from a shape's first point, but
+  ///              from the low corner of a complex shape's range
+  ///
+  /// Null for anything else: no sample has cross-hatching or a 3D pattern.
+  CadHatch? _hatching(_El e, int at, int length, List<CadPolylineVertex> loop) {
+    final spacing = e.f64(at + 0x08) / _scale;
+    if (e.is3d ||
+        length < 0x54 ||
+        e.u32(at + 4) & 0x0400 != 0 ||
+        !(spacing > 0 && spacing.isFinite)) {
+      return null;
+    }
+    final c = math.cos(e.f64(at + 0x10));
+    final s = math.sin(e.f64(at + 0x10));
+    final dir = CadVec3(
+      e.f64(at + 0x24) * c + e.f64(at + 0x2C) * s,
+      e.f64(at + 0x34) * c + e.f64(at + 0x3C) * s,
+      0,
+    ).normalized();
+    final first = loop.first;
+    final from = e.type == _T.complexShape
+        ? CadVec3(e.i64(56) / _scale, e.i64(64) / _scale, 0)
+        : CadVec3(first.x, first.y, 0);
     return CadHatch(
-      CadEntityProps(
-        layer: p.layer,
-        color: fill == 0xFFFFFFFF ? p.color : _rgb(fill),
-      ),
+      _props(e, at + 0x18),
       loops: [loop],
-      solid: true,
-      elevation: loop.first.z,
+      patternLines: [
+        CadHatchLine(
+          angle: math.atan2(dir.y, dir.x),
+          base: from + _pt(e, at + 0x44, false),
+          offset: CadVec3(-dir.y, dir.x, 0) * spacing,
+        ),
+      ],
+      elevation: first.z,
     );
   }
 
@@ -1093,8 +1146,8 @@ class DgnV8Reader {
   /// title block: a filled ring, then its two circles).
   List<CadEntity> _cell(_El cell) {
     final out = <CadEntity>[];
-    // Where the fill that holes are cut from is in [out].
-    int? solid;
+    // Where the fills that holes are cut from are in [out].
+    var from = 0, to = 0;
     for (final e in cell.children) {
       final ents = _convertAll([e]);
       final closed =
@@ -1102,16 +1155,20 @@ class DgnV8Reader {
           e.type == _T.complexShape ||
           e.type == _T.ellipse;
       if (!closed || !e.hole) {
-        solid = closed && ents.firstOrNull is CadHatch ? out.length : null;
-      } else if (solid != null) {
-        final fill = out[solid] as CadHatch;
+        from = to = out.length;
+        if (closed) to += ents.takeWhile((e) => e is CadHatch).length;
+      } else if (from < to) {
         final hole = (DgnPath()..addAll(ents)).loop();
-        out[solid] = CadHatch(
-          fill.props,
-          loops: [...fill.loops, if (hole.isNotEmpty) hole],
-          solid: true,
-          elevation: fill.elevation,
-        );
+        for (var i = from; i < to; i++) {
+          final fill = out[i] as CadHatch;
+          out[i] = CadHatch(
+            fill.props,
+            loops: [...fill.loops, if (hole.isNotEmpty) hole],
+            solid: fill.solid,
+            patternLines: fill.patternLines,
+            elevation: fill.elevation,
+          );
+        }
       }
       out.addAll(ents);
     }
@@ -1144,8 +1201,11 @@ class DgnV8Reader {
       }
     }
     final closed = header.type == _T.complexShape;
-    final fill = closed ? _fill(header, p, path.loop()) : null;
-    return [?fill, ...path.outline(p, closed: closed), ...other];
+    return [
+      if (closed) ..._fills(header, p, path.loop()),
+      ...path.outline(p, closed: closed),
+      ...other,
+    ];
   }
 
   /// A B-spline curve: a header (type 27) with its poles (21) and
