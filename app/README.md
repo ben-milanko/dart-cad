@@ -69,6 +69,10 @@ place a point or a grip puts the cursor just above the fingertip.
 Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 `@d<angle` (polar), or a bare distance along the cursor direction.
 
+- **DGN sheets:** what a sheet shows of the design model is one reference,
+  so clicking it selects the whole view. Double-click something in it to go
+  to that object in its own model and edit it there; every sheet showing it
+  follows.
 - **Selecting:** click objects to add them, Shift+click to remove. Drag
   left to right for a window (objects wholly inside) or right to left for
   a crossing (anything touched); what the box would select highlights as
@@ -82,8 +86,11 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   POLAR locks onto 45° rays from the last point. F7 shows the adaptive
   grid and F9 snaps to it.
 - **Layers:** + adds a layer and makes it current; each layer's menu makes
-  it current, locks it (still drawn and snapped, not selectable) or sets
-  its colour. The bottom-left tabs switch between model and layouts.
+  it current, locks it (still drawn and snapped, not selectable), freezes
+  it (hidden, with everything in the blocks placed on it), sets its
+  colour, renames it, or deletes it when nothing is on it. All of these,
+  and showing or hiding layers, can be undone and are saved with the
+  drawing. The bottom-left tabs switch between model and layouts.
 - **Properties:** the Properties tab edits layer, colour, linetype and
   lineweight of the selection, the geometry of a single object, and text
   contents. Double-click text to edit it. With nothing selected it sets

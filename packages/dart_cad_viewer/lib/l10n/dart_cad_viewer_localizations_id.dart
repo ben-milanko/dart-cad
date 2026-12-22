@@ -97,6 +97,41 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Buka kunci lapisan';
 
   @override
+  String get freezeLayer => 'Bekukan';
+
+  @override
+  String get thawLayer => 'Cairkan';
+
+  @override
+  String get renameLayer => 'Ganti nama';
+
+  @override
+  String get deleteLayer => 'Hapus';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Lapisan 0, lapisan aktif, dan lapisan yang digunakan tidak dapat dihapus';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Dibekukan: tersembunyi, beserta blok yang ditempatkan di atasnya';
+
+  @override
+  String get undoFreezeLayer => 'Bekukan lapisan';
+
+  @override
+  String get undoThawLayer => 'Cairkan lapisan';
+
+  @override
+  String get undoRenameLayer => 'Ganti nama lapisan';
+
+  @override
+  String get undoDeleteLayer => 'Hapus lapisan';
+
+  @override
+  String get undoLayerVisibility => 'Visibilitas lapisan';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override

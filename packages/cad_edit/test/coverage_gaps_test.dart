@@ -257,8 +257,17 @@ void main() {
       layers: const ['A'],
     );
     final es = [
-      for (var i = 0; i < 4; i++)
+      for (var i = 0; i < 3; i++)
         CadPoint(p0, position: CadVec3(i.toDouble(), 0)),
+      // The model seen through a viewport doesn't pick the viewport.
+      const CadViewport(
+        p0,
+        center: CadVec3(65, 65),
+        width: 10,
+        height: 10,
+        viewCenter: CadVec3.zero,
+        viewHeight: 10,
+      ),
     ];
     for (var i = 0; i < 4; i++) {
       display.primitives[i].source = es[i];

@@ -98,6 +98,41 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Mở khóa lớp';
 
   @override
+  String get freezeLayer => 'Đóng băng';
+
+  @override
+  String get thawLayer => 'Bỏ đóng băng';
+
+  @override
+  String get renameLayer => 'Đổi tên';
+
+  @override
+  String get deleteLayer => 'Xóa';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Không thể xóa lớp 0, lớp hiện hành và các lớp đang dùng';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Đã đóng băng: bị ẩn cùng các khối đặt trên lớp';
+
+  @override
+  String get undoFreezeLayer => 'Đóng băng lớp';
+
+  @override
+  String get undoThawLayer => 'Bỏ đóng băng lớp';
+
+  @override
+  String get undoRenameLayer => 'Đổi tên lớp';
+
+  @override
+  String get undoDeleteLayer => 'Xóa lớp';
+
+  @override
+  String get undoLayerVisibility => 'Hiển thị lớp';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override

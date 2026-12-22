@@ -406,6 +406,97 @@ void main() {
     expect(edits.single, same(d.modelSpace[0]));
   });
 
+  testWidgets('double-click in a reference edits its own space', (t) async {
+    final model = <CadEntity>[
+      _line(10, 10, 90, 10),
+      _line(0, 0, 100, 0, 'FRAME'),
+    ];
+    final ref = CadInsert(
+      const CadEntityProps(),
+      block: 'view',
+      position: const CadVec3(200, 100),
+      scale: const CadVec3(0.5, 0.5, 0.5),
+      rotation: math.pi / 2,
+      clip: const [
+        CadVec3(150, 100),
+        CadVec3(200, 100),
+        CadVec3(200, 150),
+        CadVec3(150, 150),
+      ],
+    );
+    final plain = CadInsert(
+      const CadEntityProps(),
+      block: 'B',
+      position: const CadVec3(150, 180),
+    );
+    final d = CadDrawing(
+      modelSpace: model,
+      initialLayout: 'Sheet',
+      layouts: [const CadLayout('Sheet', block: 'sheet')],
+      blocks: {
+        'model': CadBlock('model', entities: model),
+        'view': CadBlock(
+          'view',
+          entities: [model.first],
+          viewOf: 'model',
+          hiddenLayers: {'FRAME'},
+        ),
+        'B': CadBlock('B', entities: [_line(0, 0, 10, 0)]),
+        'sheet': CadBlock(
+          'sheet',
+          entities: [ref, plain, _line(150, 90, 200, 90)],
+        ),
+      },
+    );
+    final edits = <CadEntity>[];
+    final c = await _pump(t, d, doubleTapped: edits);
+    final sheet = c.space;
+    Future<void> doubleClick(Offset at) async {
+      for (var i = 0; i < 2; i++) {
+        final g = await t.startGesture(at, kind: PointerDeviceKind.mouse);
+        await g.up();
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      await t.pump(const Duration(milliseconds: 500));
+    }
+
+    // (40, 10) in the model, turned and halved.
+    const shown = Offset(195, 120);
+    final screen = c.toScreen(shown), scale = c.scale;
+    c.hover(screen);
+    await t.pump();
+    expect(c.pointer.value!.hover, same(ref));
+    await _click(t, _g(t, c, shown));
+    expect(c.selection.single, same(ref));
+
+    await doubleClick(_g(t, c, shown));
+    expect(c.space, const CadModelSpace());
+    expect(edits, isEmpty);
+    expect(c.selection.single, same(model.first));
+    expect(c.scale, closeTo(scale / 2, 1e-9));
+    expect(
+      (c.toScreen(const Offset(40, 10)) - screen).distance,
+      lessThan(1e-6),
+    );
+
+    // The sheet follows an edit made there.
+    c.transformSelection(CadTransforms.move(0, 10));
+    c.space = sheet;
+    c.zoomExtents();
+    await t.pump();
+    expect(c.entityAt(shown), isNull);
+    expect(c.entityAt(const Offset(190, 120)), same(ref));
+
+    // Any other block goes to the host.
+    await doubleClick(_g(t, c, const Offset(155, 180)));
+    expect(edits.single, same(plain));
+    expect(c.space, sheet);
+    expect(
+      CadViewController(d, editable: false).openReference(ref, screen),
+      isFalse,
+    );
+  });
+
   testWidgets('hover shows rollover and snap markers', (t) async {
     final c = await _pump(t, _drawing());
     c.hover(c.toScreen(const Offset(30, 0.1)));
