@@ -256,6 +256,7 @@ class CadTextRun extends CadPrimitive {
     this.wrapWidth = 0,
     this.font = '',
     this.fitWidth = 0,
+    this.maxWidth = 0,
     this.paragraphs,
   });
 
@@ -298,6 +299,34 @@ class CadTextRun extends CadPrimitive {
 
   /// For aligned/fit text: the baseline length the text must span.
   final double fitWidth;
+
+  /// Room for the text in drawing units; wider text is condensed to fit.
+  /// 0 for no limit.
+  final double maxWidth;
+
+  /// Narrowest that [maxWidth] makes text, relative to its own width.
+  static const minCondense = 0.5;
+
+  /// This text condensed to [width] where it is wider. [oneLine] stops it
+  /// wrapping, unless it has line breaks of its own.
+  CadTextRun limitedTo(double width, {bool oneLine = false}) => CadTextRun(
+    layer,
+    color,
+    text: text,
+    x: x,
+    y: y,
+    height: height,
+    rotation: rotation,
+    widthFactor: widthFactor,
+    oblique: oblique,
+    anchorX: anchorX,
+    anchorY: anchorY,
+    wrapWidth: oneLine && !text.contains('\n') ? 0 : wrapWidth,
+    font: font,
+    fitWidth: fitWidth,
+    maxWidth: width,
+    paragraphs: paragraphs,
+  )..frozenBy = frozenBy;
 
   /// Characters in the longest line and number of lines, both counted in
   /// characters of the run's own size.
@@ -344,9 +373,10 @@ class CadTextRun extends CadPrimitive {
     // (estimating both sides made long left-aligned notes push "zoom
     // extents" far past the sheet), then turns with the text.
     final (longest, lines) = _size();
-    final w = wrapWidth > 0
+    var w = wrapWidth > 0
         ? wrapWidth
         : (fitWidth > 0 ? fitWidth : longest * height * 0.7 * widthFactor);
+    if (maxWidth > 0) w = math.min(w, math.max(maxWidth, w * minCondense));
     final h = lines * height * 1.67;
     final (x0, x1) = switch (anchorX) {
       CadTextAnchorX.left => (0.0, w),

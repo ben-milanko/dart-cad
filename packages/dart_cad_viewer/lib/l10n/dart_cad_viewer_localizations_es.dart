@@ -98,6 +98,41 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Desbloquear capa';
 
   @override
+  String get freezeLayer => 'Inutilizar';
+
+  @override
+  String get thawLayer => 'Reutilizar';
+
+  @override
+  String get renameLayer => 'Cambiar nombre';
+
+  @override
+  String get deleteLayer => 'Suprimir';
+
+  @override
+  String get deleteLayerBlocked =>
+      'No se pueden suprimir la capa 0, la capa actual ni las capas en uso';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Inutilizada: oculta, junto con los bloques situados en ella';
+
+  @override
+  String get undoFreezeLayer => 'Inutilizar capa';
+
+  @override
+  String get undoThawLayer => 'Reutilizar capa';
+
+  @override
+  String get undoRenameLayer => 'Cambiar nombre de capa';
+
+  @override
+  String get undoDeleteLayer => 'Suprimir capa';
+
+  @override
+  String get undoLayerVisibility => 'Visibilidad de capas';
+
+  @override
   String get colorByLayer => 'PorCapa';
 
   @override

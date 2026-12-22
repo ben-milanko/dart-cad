@@ -97,6 +97,41 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Laag ontgrendelen';
 
   @override
+  String get freezeLayer => 'Bevriezen';
+
+  @override
+  String get thawLayer => 'Ontdooien';
+
+  @override
+  String get renameLayer => 'Hernoemen';
+
+  @override
+  String get deleteLayer => 'Verwijderen';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Laag 0, de huidige laag en lagen in gebruik kunnen niet worden verwijderd';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Bevroren: verborgen, met de blokken die erop geplaatst zijn';
+
+  @override
+  String get undoFreezeLayer => 'Laag bevriezen';
+
+  @override
+  String get undoThawLayer => 'Laag ontdooien';
+
+  @override
+  String get undoRenameLayer => 'Laag hernoemen';
+
+  @override
+  String get undoDeleteLayer => 'Laag verwijderen';
+
+  @override
+  String get undoLayerVisibility => 'Zichtbaarheid van lagen';
+
+  @override
   String get colorByLayer => 'DoorLaag';
 
   @override

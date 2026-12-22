@@ -97,6 +97,41 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Desbloquear camada';
 
   @override
+  String get freezeLayer => 'Congelar';
+
+  @override
+  String get thawLayer => 'Descongelar';
+
+  @override
+  String get renameLayer => 'Renomear';
+
+  @override
+  String get deleteLayer => 'Excluir';
+
+  @override
+  String get deleteLayerBlocked =>
+      'A camada 0, a camada atual e as camadas em uso não podem ser excluídas';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Congelada: oculta, com os blocos posicionados nela';
+
+  @override
+  String get undoFreezeLayer => 'Congelar camada';
+
+  @override
+  String get undoThawLayer => 'Descongelar camada';
+
+  @override
+  String get undoRenameLayer => 'Renomear camada';
+
+  @override
+  String get undoDeleteLayer => 'Excluir camada';
+
+  @override
+  String get undoLayerVisibility => 'Visibilidade das camadas';
+
+  @override
   String get colorByLayer => 'PorCamada';
 
   @override

@@ -12,6 +12,7 @@ workspace:
   - packages/cad_dgn
   - packages/cad_graphics
   - packages/cad_edit
+  - packages/cad_solid
   - packages/dart_cad_viewer
   - app
 

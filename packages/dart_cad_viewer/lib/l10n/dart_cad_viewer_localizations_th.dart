@@ -97,6 +97,40 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'ปลดล็อกเลเยอร์';
 
   @override
+  String get freezeLayer => 'ตรึง';
+
+  @override
+  String get thawLayer => 'เลิกตรึง';
+
+  @override
+  String get renameLayer => 'เปลี่ยนชื่อ';
+
+  @override
+  String get deleteLayer => 'ลบ';
+
+  @override
+  String get deleteLayerBlocked =>
+      'ลบเลเยอร์ 0 เลเยอร์ปัจจุบัน และเลเยอร์ที่ใช้งานอยู่ไม่ได้';
+
+  @override
+  String get frozenLayerTooltip => 'ตรึงอยู่: ซ่อนพร้อมบล็อกที่วางบนเลเยอร์นี้';
+
+  @override
+  String get undoFreezeLayer => 'ตรึงเลเยอร์';
+
+  @override
+  String get undoThawLayer => 'เลิกตรึงเลเยอร์';
+
+  @override
+  String get undoRenameLayer => 'เปลี่ยนชื่อเลเยอร์';
+
+  @override
+  String get undoDeleteLayer => 'ลบเลเยอร์';
+
+  @override
+  String get undoLayerVisibility => 'การมองเห็นเลเยอร์';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override
