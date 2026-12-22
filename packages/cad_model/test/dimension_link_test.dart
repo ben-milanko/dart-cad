@@ -154,6 +154,34 @@ void main() {
     expect(bigger.point, _near(16, 8));
   });
 
+  test('of a dimension read from a file', () {
+    CadDimension at(CadDimensionKind kind, List<CadVec3> points) =>
+        CadDimension(_p, kind: kind, points: points);
+    final d = at(CadDimensionKind.linear, const [
+      CadVec3(0, 20),
+      CadVec3(4, 0.001), // rounded
+      CadVec3(10, 0),
+    ]);
+    final on = d.attachedTo(const [box, line])!;
+    expect(on.links.first, isNull);
+    expect(on.links[1]!.object, same(box));
+    expect(on.links[1]!.at, CadLinkPoint.along);
+    expect(on.links[1]!.point, _near(4, 0));
+    expect(on.links.last, isNull);
+    expect(d.attachedTo(const []), isNull);
+
+    const circle = CadCircle(_p, center: CadVec3.zero, radius: 5);
+    final r = at(CadDimensionKind.radius, const [
+      CadVec3.zero,
+      CadVec3(3, 4),
+    ]).attachedTo(const [circle])!;
+    expect(
+      [for (final l in r.links) l!.at],
+      [CadLinkPoint.center, CadLinkPoint.along],
+    );
+    expect(at(CadDimensionKind.radius, const []).attachedTo([circle]), isNull);
+  });
+
   test('on what takes the place of the object', () {
     final end = CadDimensionLink.find(line, const CadVec3(10, 0))!;
     expect(

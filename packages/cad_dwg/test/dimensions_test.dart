@@ -198,6 +198,9 @@ extension on DwgBuild {
 const _a = CadVec3(1, 2, 0), _b = CadVec3(11, 2, 0), _c = CadVec3(11, 12, 0);
 const _d = CadVec3(1, 12, 0);
 
+ObjWriter _line(DwgVersion v, int handle) =>
+    ObjWriter(v, DwgType.line, handle, isEntity: true)..entity(const Ent());
+
 void main() {
   for (final v in DwgVersion.all) {
     group('${v.tag} dimensions', () {
@@ -374,6 +377,59 @@ void main() {
         }
         expect(d.block('*D1'), isNull);
       });
+    });
+  }
+
+  for (final v in DwgVersion.all.where((v) => v.isR2000Plus)) {
+    test('${v.tag} dimensions follow the objects they are attached to', () {
+      final b = DwgBuild(v)
+        ..classes.add(const ClassDef(500, 'DIMASSOC'))
+        ..standardTables()
+        ..blockHeader(H.dimBlock, '*D', anonymous: true)
+        ..add(_line(v, 0x51)..line(_a, _b))
+        ..add(_line(v, 0x52)..line(_b, _c));
+      for (final h in [0x40, 0x41, 0x42]) {
+        b.dimension(
+          DwgType.dimAligned,
+          h,
+          (d) => d
+            ..bd3(_a)
+            ..bd3(_c)
+            // Where its line goes, which is on both lines.
+            ..bd3(_b)
+            ..bd(0),
+          block: h == 0x40 ? H.dimBlock : 0x777,
+        );
+      }
+      b.add(
+        ObjWriter(v, DwgType.point, 0x50, isEntity: true)
+          ..entity(const Ent(entmode: 0, owner: H.dimBlock))
+          ..d.bd3(const CadVec3(7, 8)),
+      );
+      void attach(int handle, List<int> refs) {
+        final o = b.obj(500, handle)..object(owner: 1);
+        refs.forEach(o.ref);
+        b.add(o);
+      }
+
+      attach(0x60, [0x40, 0x51, 0x52]);
+      attach(0x61, [0x41, 0x999]); // to an object that is gone
+      attach(0x62, [0x51]); // to no dimension
+      final d = build(b);
+      expect(d.diagnostics, isEmpty);
+      final lines = d.modelSpace.whereType<CadLine>().toList();
+      final [on, off, never] = d.modelSpace.whereType<CadDimension>().toList();
+      expect(
+        [for (final l in on.links) l?.object],
+        [same(lines[0]), same(lines[1]), isNull],
+      );
+      expect(
+        [for (final l in on.links) l?.at],
+        [CadLinkPoint.start, CadLinkPoint.end, null],
+      );
+      expect((on.picture.single as CadPoint).position, const CadVec3(7, 8));
+      expect(off.links, isEmpty);
+      expect(never.links, isEmpty);
     });
   }
 
