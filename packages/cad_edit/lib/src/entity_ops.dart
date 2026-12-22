@@ -307,7 +307,7 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         ],
         elevation: mo.map(CadVec3(0, 0, z)).z,
         normal: n,
-        // No longer where its boundary is; see [linkHatches].
+        // No longer where its boundary is; see [linkCopies].
         seed: e.seed == null ? null : m.map(e.seed!),
       );
     case CadLeader():

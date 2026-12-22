@@ -183,11 +183,12 @@ class _DxfWriter {
   var _next = 0x30;
   int _alloc() => _next++;
 
-  /// In the list being written: handles set aside for hatches that follow
-  /// their boundary and the objects in it, which name each other.
+  /// In the list being written: handles set aside for hatches and dimensions
+  /// that follow objects, and for those objects, which name each other.
   final _linked = Map<CadEntity, int>.identity();
 
-  /// The hatches that follow an object, by handle.
+  /// What follows an object, by handle: hatches, and the links of
+  /// dimensions.
   final _followers = Map<CadEntity, List<int>>.identity();
 
   /// The entity [_head] writes next, until it has.
@@ -210,6 +211,12 @@ class _DxfWriter {
   /// Clipped references: their extension dictionary's handle, their own,
   /// and the boundary in block coordinates.
   final _clips = <(int, int, List<CadVec3>)>[];
+
+  /// Attached dimensions, with the handles of their extension dictionary, of
+  /// their link, their own, and those of the objects their points are on.
+  final _dimensionLinks =
+      <(CadDimension, int, int, int, List<(int, CadDimensionLink, int)>)>[];
+  final _dimensionDicts = Map<CadDimension, int>.identity();
 
   /// By what they look like: two drawings pasted together can have
   /// different styles of one name.
@@ -366,6 +373,16 @@ class _DxfWriter {
         ..raw(1, 'SPATIAL_FILTER')
         ..raw(2, 'AcDbSpatialFilter')
         ..raw(3, 'ObjectDBX Classes')
+        ..i(90, 0)
+        ..i(280, 0)
+        ..i(281, 0);
+    }
+    if (_dimensionLinks.isNotEmpty) {
+      classes
+        ..raw(0, 'CLASS')
+        ..raw(1, 'DIMASSOC')
+        ..raw(2, 'AcDbDimAssoc')
+        ..raw(3, 'AcDbDimAssoc')
         ..i(90, 0)
         ..i(280, 0)
         ..i(281, 0);
@@ -794,6 +811,11 @@ class _DxfWriter {
         o.str(6, _ltype(l.linetype));
         if (!l.plottable) o.i(290, 0);
         o.i(370, snapLineweight(l.lineweight));
+        if (l.opacity != CadOpacity.opaque) {
+          o
+            ..raw(1001, 'AcCmTransparency')
+            ..i(1071, _transparency(l.opacity));
+        }
       }
     });
 
@@ -824,11 +846,19 @@ class _DxfWriter {
 
     _table(o, 'VIEW', t['VIEW']!, 0, () {});
     _table(o, 'UCS', t['UCS']!, 0, () {});
-    _table(o, 'APPID', t['APPID']!, 1, () {
-      _record(o, 'APPID', 0x12, t['APPID']!, 'AcDbRegAppTableRecord');
-      o
-        ..raw(2, 'ACAD')
-        ..i(70, 0);
+    // Xdata is only allowed from applications listed here.
+    final apps = [
+      (0x12, 'ACAD'),
+      if (d.layers.values.any((l) => l.opacity != CadOpacity.opaque))
+        (_alloc(), 'AcCmTransparency'),
+    ];
+    _table(o, 'APPID', t['APPID']!, apps.length, () {
+      for (final (handle, name) in apps) {
+        _record(o, 'APPID', handle, t['APPID']!, 'AcDbRegAppTableRecord');
+        o
+          ..raw(2, name)
+          ..i(70, 0);
+      }
     });
     final ds = t['DIMSTYLE']!;
     final all = [_model, ..._paper, ..._userBlocks];
@@ -935,6 +965,7 @@ class _DxfWriter {
   void _linkHatches(List<CadEntity> entities) {
     _linked.clear();
     _followers.clear();
+    _dimensionDicts.clear();
     final here = Set<CadEntity>.identity()..addAll(entities);
     for (final h in here) {
       if (h is! CadHatch ||
@@ -949,6 +980,75 @@ class _DxfWriter {
         _linked[e] ??= _alloc();
         (_followers[e] ??= []).add(handle);
       }
+    }
+    for (final d in here) {
+      if (d is! CadDimension || d.links.length != d.points.length) continue;
+      final links = [
+        for (final (i, l) in d.links.indexed)
+          if (l != null && here.contains(l.object))
+            if (l.point case final p?
+                when (p - d.points[i]).length <= CadDimensionLink.tolerance(p))
+              (_linkIndex(d.kind, i), l, _linked[l.object] ??= _alloc()),
+      ]..sort((a, b) => a.$1.compareTo(b.$1));
+      if (links.isEmpty) continue;
+      final own = _linked[d] ??= _alloc();
+      final dict = _dimensionDicts[d] = _alloc(), link = _alloc();
+      _dimensionLinks.add((d, dict, link, own, links));
+      for (final e in {d, for (final (_, l, _) in links) l.object}) {
+        (_followers[e] ??= []).add(link);
+      }
+    }
+  }
+
+  /// The number a DIMASSOC has for point [i]: extension lines first, and the
+  /// point on a circle before its centre.
+  static int _linkIndex(CadDimensionKind kind, int i) => switch (kind) {
+    CadDimensionKind.angularPoints => (i + 2) % 3,
+    CadDimensionKind.radius => 1 - i,
+    _ => i,
+  };
+
+  /// The object that attaches [d] to [links]. The numbers for the parts of an
+  /// object aren't in Autodesk's reference; a polyline's segments count
+  /// from 1, as 0 is no marker.
+  void _dimensionLink(
+    _Out o,
+    CadDimension d,
+    int handle,
+    int dict,
+    int own,
+    List<(int, CadDimensionLink, int)> links,
+  ) {
+    o
+      ..raw(0, 'DIMASSOC')
+      ..h(5, handle)
+      ..raw(102, '{ACAD_REACTORS')
+      ..h(330, dict)
+      ..raw(102, '}')
+      ..h(330, dict)
+      ..raw(100, 'AcDbDimAssoc')
+      ..h(330, own)
+      ..i(90, links.fold(0, (bits, l) => bits | 1 << l.$1))
+      ..i(70, 0)
+      ..i(71, 0);
+    for (final (_, l, object) in links) {
+      final part = l.object is CadPolyline;
+      o
+        ..raw(1, 'AcDbOsnapPointRef')
+        ..i(72, switch (l.at) {
+          CadLinkPoint.start => 13,
+          CadLinkPoint.end => 1,
+          CadLinkPoint.middle => 2,
+          CadLinkPoint.center => 3,
+          CadLinkPoint.position => l.object is CadPoint ? 4 : 7,
+          CadLinkPoint.along => 10,
+        })
+        ..h(331, object)
+        ..i(73, part ? 2 : 0)
+        ..i(91, part ? l.segment + 1 : 0)
+        ..d(40, l.param)
+        ..pt(10, l.point!)
+        ..i(75, 0);
     }
   }
 
@@ -967,9 +1067,9 @@ class _DxfWriter {
     o
       ..raw(0, type)
       ..h(5, handle);
-    if (_followers[e] case final hatches?) {
+    if (_followers[e] case final followers?) {
       o.raw(102, '{ACAD_REACTORS');
-      for (final h in hatches) {
+      for (final h in followers) {
         o.h(330, h);
       }
       o.raw(102, '}');
@@ -1005,10 +1105,15 @@ class _DxfWriter {
     if (p.lineweight != CadLineweight.byLayer) {
       o.i(370, snapLineweight(p.lineweight));
     }
+    if (p.opacity != CadOpacity.byLayer) o.i(440, _transparency(p.opacity));
     if (p.linetypeScale != 1) o.d(48, p.linetypeScale);
     if (!p.visible) o.i(60, 1);
     return handle;
   }
+
+  static int _transparency(int opacity) => opacity == CadOpacity.byBlock
+      ? 0x01000000
+      : 0x02000000 | opacity.clamp(0, 255);
 
   void _normal(_Out o, CadVec3 n) {
     if (!n.isUnitZ) o.pt(210, n);
@@ -1427,7 +1532,14 @@ class _DxfWriter {
       CadDimensionKind.diameter => p[1],
       CadDimensionKind.radius || CadDimensionKind.ordinate => p[0],
     };
-    _head(o, 'DIMENSION', e.props, owner, paper);
+    _head(
+      o,
+      'DIMENSION',
+      e.props,
+      owner,
+      paper,
+      extension: _dimensionDicts[e] ?? 0,
+    );
     o
       ..raw(100, 'AcDbDimension')
       ..raw(2, _dimensionBlocks[e]!.name)
@@ -1886,6 +1998,11 @@ class _DxfWriter {
       dict(handle, insert, {'ACAD_FILTER': filters}, owns: true);
       dict(filters, handle, {'SPATIAL': filter}, owns: true);
       _spatialFilter(o, filter, filters, boundary);
+    }
+
+    for (final (d, handle, link, own, links) in _dimensionLinks) {
+      dict(handle, own, {'ACAD_DIMASSOC': link}, owns: true);
+      _dimensionLink(o, d, link, handle, own, links);
     }
 
     _layout(o, modelLayout, layouts, 'Model', 0, _model.record, null);

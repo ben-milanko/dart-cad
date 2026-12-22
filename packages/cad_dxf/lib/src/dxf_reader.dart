@@ -34,6 +34,9 @@ class _Rec {
   /// AutoCAD's own xdata (1001 ACAD), without that tag.
   List<DxfTag> acadXdata = const [];
 
+  /// The opacity of a layer, which has no group of its own but is xdata.
+  int layerOpacity = CadOpacity.opaque;
+
   /// Has xdata of an application other than AutoCAD itself.
   bool foreignXdata = false;
 
@@ -166,8 +169,11 @@ class _DxfReader {
   /// along each loop.
   final _hatchSources = Map<CadHatch, List<List<String>>>.identity();
 
+  /// What says which objects each dimension is attached to.
+  final _dimensionLinks = <_Rec>[];
+
   /// Handles by entity, kept only when there is a draw order to apply or a
-  /// hatch follows something.
+  /// hatch or dimension follows something.
   final _entityHandles = Map<CadEntity, String>.identity();
   var _badNumbers = 0;
 
@@ -219,6 +225,9 @@ class _DxfReader {
           _wipeoutFrames = r.i(70, 1) != 0;
         case 'SORTENTSTABLE':
           _drawOrders.add(r);
+        case 'DIMASSOC':
+          _dimensionLinks.add(_Rec(r.type, r.after('AcDbDimAssoc'), this));
+          _keepHandles = true;
         case 'HATCH' when r.i(71) & 1 != 0:
           _keepHandles = true;
       }
@@ -368,20 +377,26 @@ class _DxfReader {
     final r = _Rec(type, out, this);
     var depth = 0;
     var xdata = false;
+    var transparency = false;
     List<DxfTag>? embedded, acad;
     for (final t in tags) {
       if (t.code == 1001) {
         xdata = true;
         acad = t.value.trim().toUpperCase() == 'ACAD' ? r.acadXdata = [] : null;
         if (acad != null) continue;
+        transparency = t.value.trim().toUpperCase() == 'ACCMTRANSPARENCY';
         // AutoCAD's own (ACAD, AcadAnnotative, ...) holds nothing a user
         // put there.
-        if (!t.value.trim().toUpperCase().startsWith('ACAD')) {
+        if (!transparency && !t.value.trim().toUpperCase().startsWith('ACAD')) {
           r.foreignXdata = true;
         }
       }
       if (xdata) {
         acad?.add(t);
+        if (transparency && t.code == 1071) {
+          final own = _opacityFrom(toInt(t.value, 0));
+          if (own >= 0) r.layerOpacity = own;
+        }
         continue;
       }
       if (t.code == 101) embedded = r.embedded = [];
@@ -493,6 +508,7 @@ class _DxfReader {
       color: color,
       linetype: r.s(6) ?? 'Continuous',
       lineweight: r.i(370, CadLineweight.byDefault),
+      opacity: r.layerOpacity,
       on: aci >= 0,
       frozen: flags & 1 != 0,
       locked: flags & 4 != 0,
@@ -597,7 +613,6 @@ class _DxfReader {
     'GROUP',
     'FIELD',
     'ACAD_EVALUATION_GRAPH', // dynamic blocks
-    'DIMASSOC', // dimensions that follow what they measure
   };
 
   /// True when [r] has properties its model entity lacks.
@@ -622,6 +637,13 @@ class _DxfReader {
     };
   }
 
+  /// The [CadOpacity] in a stored transparency, whose top byte is its kind.
+  static int _opacityFrom(int v) => switch (v >> 24 & 0xFF) {
+    1 => CadOpacity.byBlock,
+    2 => v & 0xFF,
+    _ => CadOpacity.byLayer,
+  };
+
   CadEntityProps _props(_Rec r) {
     CadColor color;
     final aci = r.i(62, 256);
@@ -645,6 +667,7 @@ class _DxfReader {
       },
       linetypeScale: r.d(48, 1),
       lineweight: r.i(370, CadLineweight.byLayer),
+      opacity: _opacityFrom(r.i(440)),
       visible: r.i(60) != 1,
     );
   }
@@ -1673,6 +1696,60 @@ class _DxfReader {
     }
   }
 
+  /// Attaches dimensions to the objects that the file says they follow.
+  void _linkDimensions() {
+    if (_dimensionLinks.isEmpty) return;
+    final sources = <String, List<String>>{};
+    for (final r in _dimensionLinks) {
+      if (r.s(330) case final dimension?) {
+        sources[dimension.toUpperCase()] = [
+          for (final t in r.tags)
+            if (t.code == 331) t.value.trim().toUpperCase(),
+        ];
+      }
+    }
+    var linked = 0;
+    for (final list in [_model, ..._contents.values]) {
+      Map<String, CadEntity>? byHandle;
+      for (final (i, d) in list.indexed) {
+        if (d is! CadDimension) continue;
+        final from = sources[_entityHandles[d]?.toUpperCase()];
+        if (from == null) continue;
+        byHandle ??= {
+          for (final e in list) ?_entityHandles[e]?.toUpperCase(): e,
+        };
+        // Which point goes with which object shows from where they are. The
+        // numbers for the parts of an object aren't documented.
+        final objects = [for (final h in from) ?byHandle[h]];
+        final links = [
+          for (final p in d.points)
+            objects
+                    .map((e) => CadDimensionLink.find(e, p))
+                    .nonNulls
+                    .firstOrNull ??
+                objects
+                    .map((e) => CadDimensionLink.find(e, p, along: true))
+                    .nonNulls
+                    .firstOrNull,
+        ];
+        // Where the line goes is not measured.
+        if (d.kind != CadDimensionKind.radius &&
+            d.kind != CadDimensionKind.diameter) {
+          links.last = null;
+        }
+        if (links.every((l) => l == null)) continue;
+        linked++;
+        final next = list[i] = d.copyWith(links: links);
+        if (_dimensionBlocks.remove(d) case final block?) {
+          _dimensionBlocks[next] = block;
+        }
+      }
+    }
+    if (linked < _dimensionLinks.length) {
+      _omit('DIMASSOC', _dimensionLinks.length - linked);
+    }
+  }
+
   /// An edge-defined hatch boundary, as one loop.
   List<CadPolylineVertex> _edges(_Cursor c) {
     final out = CadHatchPath();
@@ -1795,6 +1872,7 @@ class _DxfReader {
       }
     }
     [_model, ..._contents.values].forEach(_linkHatches);
+    _linkDimensions();
     final blocks = <String, CadBlock>{};
     final defined = <String>{};
     for (final b in _blockDefs) {

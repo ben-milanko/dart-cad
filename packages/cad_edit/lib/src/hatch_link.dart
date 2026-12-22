@@ -1,6 +1,7 @@
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 
+import 'dimension_link.dart';
 import 'entity_ops.dart';
 import 'measure.dart';
 import 'region.dart';
@@ -29,10 +30,11 @@ CadHatch hatchWithBoundary(
 );
 
 /// [entities] with [m] applied to each. A hatch among them follows its
-/// boundary's copies if all of those are there too, and nothing otherwise.
+/// boundary's copies if all of those are there too, and nothing otherwise. A
+/// dimension is attached to the copies of its objects.
 List<CadEntity> transformEntities(Iterable<CadEntity> entities, CadMatrix m) {
   final from = entities.toList();
-  final to = linkHatches(from, [for (final e in from) transformEntity(e, m)]);
+  final to = linkCopies(from, [for (final e in from) transformEntity(e, m)]);
   // A copy knows what it is a copy of, so that it can be saved like it.
   for (final (i, e) in to.indexed) {
     recordReplacement(from[i], e);
@@ -40,10 +42,17 @@ List<CadEntity> transformEntities(Iterable<CadEntity> entities, CadMatrix m) {
   return to;
 }
 
-/// [to], which holds a version of each of [from], with its hatches following
-/// objects in [to] where the ones in [from] followed objects in [from].
-List<CadEntity> linkHatches(List<CadEntity> from, List<CadEntity> to) {
-  if (!from.any((e) => e is CadHatch && e.boundary.isNotEmpty)) return to;
+/// [to], which holds a version of each of [from], with its hatches and
+/// dimensions following objects in [to] where the ones in [from] followed
+/// objects in [from].
+List<CadEntity> linkCopies(List<CadEntity> from, List<CadEntity> to) {
+  if (!from.any(
+    (e) =>
+        e is CadHatch && e.boundary.isNotEmpty ||
+        e is CadDimension && e.links.isNotEmpty,
+  )) {
+    return to;
+  }
   final now = Map<CadEntity, CadEntity>.identity()
     ..addAll(Map.fromIterables(from, to));
   return [
@@ -55,6 +64,8 @@ List<CadEntity> linkHatches(List<CadEntity> from, List<CadEntity> to) {
                 for (final e in was.boundary) now[e]!,
               ], loopSources: was.loopSources)
             : hatchWithBoundary(h, const [])
+      else if (to[i] case final CadDimension d)
+        relinkDimension(d, (e) => now[e])
       else
         to[i],
   ];

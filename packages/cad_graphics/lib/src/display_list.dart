@@ -26,6 +26,9 @@ sealed class CadPrimitive {
   /// through a layout viewport.
   CadEntity? source;
 
+  /// How solid this is drawn, from 0 to [CadOpacity.opaque].
+  int opacity = CadOpacity.opaque;
+
   /// Drawn before everything else (solid fills), so lines stay on top.
   bool behind = false;
 
@@ -384,6 +387,7 @@ class CadTextRun extends CadPrimitive {
           maxWidth: width,
           paragraphs: paragraphs,
         )
+        ..opacity = opacity
         ..frozenBy = frozenBy
         ..spatial = spatial;
 

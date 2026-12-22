@@ -154,19 +154,15 @@ class CadSceneRenderer {
         final item = items[i];
         final p = item.primitive;
         if (p is! CadFill || p is CadSkin) continue;
-        final translucent =
+        final tint =
             p.color == foregroundTranslucent ||
             p.color > 0 && p.color & translucentBit != 0;
+        final alpha = ((tint ? 0.25 : 1) * p.opacity * 256).round();
+        final translucent = alpha < 256;
         if (translucent != through) continue;
         final (c0, c1) = item.corners;
         _project(c0, c1);
-        _area(
-          item,
-          i + 1,
-          _pack(color(i)),
-          translucent: translucent,
-          behind: p.behind,
-        );
+        _area(item, i + 1, _pack(color(i)), alpha: alpha, behind: p.behind);
       }
     }
     for (final i in shown) {
@@ -412,7 +408,7 @@ class CadSceneRenderer {
     CadSceneItem item,
     int id,
     int pixel, {
-    required bool translucent,
+    required int alpha,
     required bool behind,
   }) {
     final (r0, r1) = item.rings;
@@ -482,8 +478,8 @@ class CadSceneRenderer {
           final z = z0 + dzdx * x + dzdy * y;
           final i = y * w + x;
           if (z + slack < depth[i]) continue;
-          if (translucent) {
-            out[i] = _over(pixel, out[i]);
+          if (alpha < 256) {
+            out[i] = _over(pixel, out[i], alpha);
             if (ids[i] == 0) ids[i] = id;
           } else {
             depth[i] = z;
@@ -496,12 +492,17 @@ class CadSceneRenderer {
     }
   }
 
-  /// A quarter of the opaque [top] over [under].
-  static int _over(int top, int under) {
+  /// The opaque [top] over [under], at [alpha] of 256.
+  static int _over(int top, int under, int alpha) {
     const mask = 0x00FF00FF;
-    final low = (top & mask) + (under & mask) * 3;
-    final high = (top >>> 8 & mask) + (under >>> 8 & mask) * 3;
-    return low >>> 2 & mask | (high >>> 2 & mask) << 8;
+    final rest = 256 - alpha;
+    // In two goes, as 32 bits don't hold the products of both channels
+    // on the web.
+    int two(int a, int b) =>
+        ((a & 0xFF) * alpha + (b & 0xFF) * rest) >> 8 |
+        ((a >> 16) * alpha + (b >> 16) * rest) >> 8 << 16;
+    return two(top & mask, under & mask) |
+        two(top >>> 8 & mask, under >>> 8 & mask) << 8;
   }
 
   void _lines(int from, int to, int id, int pixel, {required bool hide}) {
