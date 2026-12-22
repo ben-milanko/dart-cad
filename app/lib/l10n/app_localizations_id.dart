@@ -643,6 +643,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get editDefinition => 'Edit definisi atribut';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Mengedit blok $name. Perubahan tampil di semua tempat ia dipakai.';
+  }
+
+  @override
+  String get closeBlock => 'Tutup blok';
+
+  @override
   String get attributesNeedBlock => 'Pilih dulu blok yang memiliki atribut.';
 
   @override

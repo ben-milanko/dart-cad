@@ -659,6 +659,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editDefinition => 'تحرير تعريف السمة';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'يجري تحرير الكتلة $name. تظهر التغييرات في كل مكان توجد فيه.';
+  }
+
+  @override
+  String get closeBlock => 'إغلاق الكتلة';
+
+  @override
   String get attributesNeedBlock => 'حدد أولاً كتلة تحتوي على سمات.';
 
   @override

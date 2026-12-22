@@ -636,6 +636,14 @@ class AppLocalizationsTh extends AppLocalizations {
   String get editDefinition => 'แก้ไขนิยามแอตทริบิวต์';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'กำลังแก้ไขบล็อก $name การเปลี่ยนแปลงจะแสดงในทุกที่ที่วางไว้';
+  }
+
+  @override
+  String get closeBlock => 'ปิดบล็อก';
+
+  @override
   String get attributesNeedBlock => 'เลือกบล็อกที่มีแอตทริบิวต์ก่อน';
 
   @override

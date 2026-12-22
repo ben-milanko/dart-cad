@@ -644,6 +644,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get editDefinition => 'Nitelik tanımını düzenle';
 
   @override
+  String hintEditingBlock(String name) {
+    return '$name bloğu düzenleniyor. Değişiklikler yerleştirildiği her yerde görünür.';
+  }
+
+  @override
+  String get closeBlock => 'Bloğu kapat';
+
+  @override
   String get attributesNeedBlock => 'Önce niteliği olan bir blok seçin.';
 
   @override

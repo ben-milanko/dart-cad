@@ -210,6 +210,15 @@
   "@modelSpace": {
     "description": "Name of model space (AutoCAD Model tab)."
   },
+  "blockSpace": "Block: {name}",
+  "@blockSpace": {
+    "description": "Name of what the drawing area shows while the block {name} is being edited, where a layout's name goes otherwise.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "formatUnknown": "Unknown",
   "@formatUnknown": {
     "description": "Drawing format when it is not known."
@@ -391,6 +400,14 @@
   "@commandInsert": {
     "description": "Draw command display name (INSERT): puts a block into the drawing; also the Undo label."
   },
+  "commandEditBlock": "Edit block",
+  "@commandEditBlock": {
+    "description": "Command display name (BEDIT): opens a block to change it; tool palette and context menu."
+  },
+  "commandUpdateAttributes": "Update attributes",
+  "@commandUpdateAttributes": {
+    "description": "Command display name (ATTSYNC): gives placed blocks the attributes their block defines now; button and Undo label."
+  },
   "commandPoint": "Point",
   "@commandPoint": {
     "description": "Draw command display name."
@@ -526,6 +543,18 @@
   "helpInsert": "Insert a block",
   "@helpInsert": {
     "description": "Help for INSERT."
+  },
+  "helpBedit": "Change a block everywhere it is placed",
+  "@helpBedit": {
+    "description": "Help for BEDIT."
+  },
+  "helpBclose": "Leave the block being edited",
+  "@helpBclose": {
+    "description": "Help for BCLOSE."
+  },
+  "helpAttsync": "Give placed blocks the attributes their block has now",
+  "@helpAttsync": {
+    "description": "Help for ATTSYNC."
   },
   "helpDimlinear": "Horizontal or vertical dimension",
   "@helpDimlinear": {
@@ -761,6 +790,14 @@
   "promptInsertName": "Enter the name of the block to insert",
   "@promptInsertName": {
     "description": "Command prompt (INSERT): type or tap the name of the block to insert. May be followed by the last one in angle brackets."
+  },
+  "promptEditBlock": "Enter the name of the block to edit",
+  "@promptEditBlock": {
+    "description": "Command prompt (BEDIT): type or tap the name of the block to open. May be followed by the last one in angle brackets."
+  },
+  "promptSyncBlock": "Enter the name of the block whose placed copies to update",
+  "@promptSyncBlock": {
+    "description": "Command prompt (ATTSYNC): type or tap the name of the block whose placed copies get its current attributes."
   },
   "promptInsertionPoint": "Specify insertion point",
   "@promptInsertionPoint": {
@@ -1152,6 +1189,16 @@
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "noteAttributesUpdated": "{count, plural, =0{Nothing to update.} =1{1 placed block updated.} other{{count} placed blocks updated.}}",
+  "@noteAttributesUpdated": {
+    "description": "Command line message (ATTSYNC): how many placed blocks were updated.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },

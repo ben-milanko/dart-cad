@@ -174,6 +174,11 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'Blok: $name';
+  }
+
+  @override
   String get formatUnknown => 'Onbekend';
 
   @override
@@ -308,6 +313,12 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get commandInsert => 'Blok invoegen';
 
   @override
+  String get commandEditBlock => 'Blok bewerken';
+
+  @override
+  String get commandUpdateAttributes => 'Attributen bijwerken';
+
+  @override
   String get commandPoint => 'Punt';
 
   @override
@@ -411,6 +422,16 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Een blok invoegen';
+
+  @override
+  String get helpBedit => 'Een blok wijzigen op elke plek waar het staat';
+
+  @override
+  String get helpBclose => 'Het blok dat wordt bewerkt verlaten';
+
+  @override
+  String get helpAttsync =>
+      'Geef geplaatste blokken de huidige attributen van hun blok';
 
   @override
   String get helpDimlinear => 'Horizontale of verticale maatvoering';
@@ -590,6 +611,14 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get promptInsertName =>
       'Geef de naam op van het blok dat u wilt invoegen';
+
+  @override
+  String get promptEditBlock =>
+      'Geef de naam op van het blok dat u wilt bewerken';
+
+  @override
+  String get promptSyncBlock =>
+      'Geef de naam op van het blok waarvan de referenties moeten worden bijgewerkt';
 
   @override
   String get promptInsertionPoint => 'Geef het invoegpunt op';
@@ -898,6 +927,22 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'Er is geen blok \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString blokreferenties bijgewerkt.',
+      one: '1 blokreferentie bijgewerkt.',
+      zero: 'Niets bij te werken.',
+    );
+    return '$_temp0';
   }
 
   @override

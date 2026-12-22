@@ -165,6 +165,8 @@
   "editText": "Metni düzenle",
   "editAttributes": "Nitelikleri düzenle",
   "editDefinition": "Nitelik tanımını düzenle",
+  "hintEditingBlock": "{name} bloğu düzenleniyor. Değişiklikler yerleştirildiği her yerde görünür.",
+  "closeBlock": "Bloğu kapat",
   "attributesNeedBlock": "Önce niteliği olan bir blok seçin.",
   "cut": "Kes",
   "sheetMetal": "Sac metal",

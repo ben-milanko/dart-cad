@@ -172,6 +172,11 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get modelSpace => 'モデル';
 
   @override
+  String blockSpace(String name) {
+    return 'ブロック: $name';
+  }
+
+  @override
   String get formatUnknown => '不明';
 
   @override
@@ -306,6 +311,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get commandInsert => 'ブロックを挿入';
 
   @override
+  String get commandEditBlock => 'ブロックを編集';
+
+  @override
+  String get commandUpdateAttributes => '属性を更新';
+
+  @override
   String get commandPoint => '点';
 
   @override
@@ -406,6 +417,15 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'ブロックを挿入';
+
+  @override
+  String get helpBedit => '配置されているすべての場所でブロックを変更';
+
+  @override
+  String get helpBclose => '編集中のブロックを閉じる';
+
+  @override
+  String get helpAttsync => '配置済みのブロックにブロックの現在の属性を反映';
 
   @override
   String get helpDimlinear => '水平または垂直の寸法';
@@ -577,6 +597,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => '挿入するブロックの名前を入力';
+
+  @override
+  String get promptEditBlock => '編集するブロックの名前を入力';
+
+  @override
+  String get promptSyncBlock => '参照を更新するブロックの名前を入力';
 
   @override
   String get promptInsertionPoint => '挿入点を指定';
@@ -866,6 +892,21 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'ブロック \"$name\" はありません。';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個のブロック参照を更新しました。',
+      zero: '更新するものはありません。',
+    );
+    return '$_temp0';
   }
 
   @override
