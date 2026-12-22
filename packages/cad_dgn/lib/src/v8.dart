@@ -1082,14 +1082,17 @@ class DgnV8Reader {
   }
 
   /// What fills a closed element: a solid fill from a fill linkage (id
-  /// 0x0041: a u32 at +4 then the fill colour at +8, 0xFFFFFFFF meaning the
+  /// 0x0041: 8 at +4 then the fill colour at +8, 0xFFFFFFFF meaning the
   /// element's own colour), then hatching from a pattern linkage.
+  ///
+  /// The same linkage with 0x10009 at +4 and 0.2 at +8 is something else:
+  /// only dashed elements have it, one an open line that plots unfilled.
   List<CadHatch> _fills(_El e, CadEntityProps p, List<CadPolylineVertex> loop) {
     if (loop.isEmpty || e.hole) return const [];
     CadHatch? solid, pattern;
     for (final l in e.linkages) {
       switch (l.id) {
-        case 0x0041:
+        case 0x0041 when e.u32(l.at + 4) == 8:
           final fill = e.u32(l.at + 8);
           solid = CadHatch(
             CadEntityProps(

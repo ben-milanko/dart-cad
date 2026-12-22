@@ -401,6 +401,13 @@ void main() {
     expect([for (final e in t) e.oblique], [0, 0, 0.25]);
   });
 
+  test('only one kind of fill linkage is a fill', () {
+    final d = _read([
+      _points(6, _square, linkages: [v8FillLinkage(4, kind: 0x10009)]),
+    ]);
+    expect(d.modelSpace.single, isA<CadPolyline>());
+  });
+
   group('hatching', () {
     CadHatch hatch(Uint8List shape) =>
         _read([shape]).modelSpace.whereType<CadHatch>().single;
