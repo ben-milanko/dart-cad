@@ -1503,4 +1503,60 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => 'Размеры радиуса и диаметра продолжить нельзя.';
+
+  @override
+  String get commandPedit => 'Редактировать полилинию';
+
+  @override
+  String get helpPedit =>
+      'Изменить полилинию: соединение, ширина, вершины, кривые';
+
+  @override
+  String get keywordOpen => 'Разомкнуть';
+
+  @override
+  String get keywordDecurve => 'Выпрямить';
+
+  @override
+  String get keywordReverse => 'Обратить';
+
+  @override
+  String get keywordAddVertex => 'Добавить вершину';
+
+  @override
+  String get keywordRemoveVertex => 'Удалить вершину';
+
+  @override
+  String get keywordMultiple => 'Несколько';
+
+  @override
+  String get promptPedit => 'Выберите полилинию, отрезок или дугу';
+
+  @override
+  String get promptPeditOption =>
+      'Выберите, что изменить (Enter для завершения)';
+
+  @override
+  String get promptPeditWidth => 'Новая ширина всех сегментов';
+
+  @override
+  String get promptAddVertex =>
+      'Щёлкните полилинию там, где нужна вершина (Enter, когда закончите)';
+
+  @override
+  String get promptPlaceVertex => 'Положение новой вершины';
+
+  @override
+  String get promptRemoveVertex =>
+      'Щёлкните вершину, чтобы удалить её (Enter, когда закончите)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Так можно изменять только полилинии, отрезки и дуги';
+
+  @override
+  String get notePeditNoCurve => 'Для кривой нужно не меньше трёх точек';
+
+  @override
+  String get noteVertexNeeded => 'Полилинии нужны оставшиеся вершины';
 }

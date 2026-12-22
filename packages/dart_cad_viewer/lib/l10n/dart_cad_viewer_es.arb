@@ -443,5 +443,22 @@
   "noteDimLine": "Designe una línea.",
   "noteDimParallel": "Esas líneas son paralelas, así que no forman ningún ángulo.",
   "noteDimNone": "Todavía no hay ninguna cota desde la que continuar.",
-  "noteDimContinue": "Las cotas de radio y diámetro no se pueden continuar."
+  "noteDimContinue": "Las cotas de radio y diámetro no se pueden continuar.",
+  "commandPedit": "Editar polilínea",
+  "helpPedit": "Editar una polilínea: unir, grosor, vértices, curvas",
+  "keywordOpen": "Abrir",
+  "keywordDecurve": "Enderezar",
+  "keywordReverse": "Invertir",
+  "keywordAddVertex": "Añadir vértice",
+  "keywordRemoveVertex": "Quitar vértice",
+  "keywordMultiple": "Múltiple",
+  "promptPedit": "Designe una polilínea, línea o arco",
+  "promptPeditOption": "Elija qué cambiar (Enter para terminar)",
+  "promptPeditWidth": "Precise nuevo grosor para todos los segmentos",
+  "promptAddVertex": "Haga clic en la polilínea donde añadir un vértice (Enter al acabar)",
+  "promptPlaceVertex": "Precise la posición del nuevo vértice",
+  "promptRemoveVertex": "Haga clic en el vértice que quiere quitar (Enter al acabar)",
+  "notePeditUnsupported": "Solo se pueden editar así polilíneas, líneas y arcos",
+  "notePeditNoCurve": "Una curva necesita al menos tres puntos",
+  "noteVertexNeeded": "La polilínea necesita los vértices que le quedan"
 }

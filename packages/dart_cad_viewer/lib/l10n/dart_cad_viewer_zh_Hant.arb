@@ -443,5 +443,22 @@
   "noteDimLine": "請選取線。",
   "noteDimParallel": "這些線平行，之間沒有角度。",
   "noteDimNone": "還沒有可以繼續的標註。",
-  "noteDimContinue": "半徑標註和直徑標註無法繼續。"
+  "noteDimContinue": "半徑標註和直徑標註無法繼續。",
+  "commandPedit": "編輯聚合線",
+  "helpPedit": "編輯聚合線：接合、寬度、頂點、曲線",
+  "keywordOpen": "打開",
+  "keywordDecurve": "拉直",
+  "keywordReverse": "反轉",
+  "keywordAddVertex": "加入頂點",
+  "keywordRemoveVertex": "移除頂點",
+  "keywordMultiple": "多條",
+  "promptPedit": "選取聚合線、直線或弧",
+  "promptPeditOption": "選擇要變更的內容（按 Enter 結束）",
+  "promptPeditWidth": "指定所有線段的新寬度",
+  "promptAddVertex": "在聚合線上按一下要加入頂點的位置（完成後按 Enter）",
+  "promptPlaceVertex": "指定新頂點的位置",
+  "promptRemoveVertex": "按一下要移除的頂點（完成後按 Enter）",
+  "notePeditUnsupported": "只有聚合線、直線和弧可以這樣編輯",
+  "notePeditNoCurve": "曲線至少需要三個點",
+  "noteVertexNeeded": "聚合線需要保留其餘頂點"
 }

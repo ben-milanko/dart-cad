@@ -2800,6 +2800,108 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Radius and diameter dimensions can\'t be continued.'**
   String get noteDimContinue;
+
+  /// Command name in Undo labels (PEDIT).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit polyline'**
+  String get commandPedit;
+
+  /// Help for PEDIT.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit a polyline: join, width, corners, curves'**
+  String get helpPedit;
+
+  /// PEDIT option: take away the segment that closes the polyline.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get keywordOpen;
+
+  /// PEDIT option: make all segments straight.
+  ///
+  /// In en, this message translates to:
+  /// **'Decurve'**
+  String get keywordDecurve;
+
+  /// PEDIT option: swap start and end.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse'**
+  String get keywordReverse;
+
+  /// PEDIT option.
+  ///
+  /// In en, this message translates to:
+  /// **'Add vertex'**
+  String get keywordAddVertex;
+
+  /// PEDIT option.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove vertex'**
+  String get keywordRemoveVertex;
+
+  /// PEDIT option: edit several polylines at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple'**
+  String get keywordMultiple;
+
+  /// Command prompt (PEDIT): click the object to edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a polyline, line or arc'**
+  String get promptPedit;
+
+  /// Command prompt (PEDIT): the options are shown beside it. Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to change (Enter to finish)'**
+  String get promptPeditOption;
+
+  /// Command prompt (PEDIT Width).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify new width for all segments'**
+  String get promptPeditWidth;
+
+  /// Command prompt (PEDIT Add vertex). Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the polyline where to add a vertex (Enter when done)'**
+  String get promptAddVertex;
+
+  /// Command prompt (PEDIT Add vertex), after the click on the polyline.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify location for the new vertex'**
+  String get promptPlaceVertex;
+
+  /// Command prompt (PEDIT Remove vertex). Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Click a vertex to remove (Enter when done)'**
+  String get promptRemoveVertex;
+
+  /// PEDIT: nothing selected can be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Only polylines, lines and arcs can be edited this way'**
+  String get notePeditUnsupported;
+
+  /// PEDIT Fit or Spline on a polyline with two points.
+  ///
+  /// In en, this message translates to:
+  /// **'A curve needs at least three points'**
+  String get notePeditNoCurve;
+
+  /// PEDIT Remove vertex: too few would be left.
+  ///
+  /// In en, this message translates to:
+  /// **'The polyline needs its remaining vertices'**
+  String get noteVertexNeeded;
 }
 
 class _DartCadViewerLocalizationsDelegate

@@ -443,5 +443,22 @@
   "noteDimLine": "Wskaż linię.",
   "noteDimParallel": "Te linie są równoległe, więc nie tworzą kąta.",
   "noteDimNone": "Nie ma jeszcze wymiaru do kontynuowania.",
-  "noteDimContinue": "Wymiarów promienia i średnicy nie można kontynuować."
+  "noteDimContinue": "Wymiarów promienia i średnicy nie można kontynuować.",
+  "commandPedit": "Edytuj polilinię",
+  "helpPedit": "Edytuj polilinię: łączenie, szerokość, wierzchołki, krzywe",
+  "keywordOpen": "Otwórz",
+  "keywordDecurve": "Wyprostuj",
+  "keywordReverse": "Odwróć",
+  "keywordAddVertex": "Dodaj wierzchołek",
+  "keywordRemoveVertex": "Usuń wierzchołek",
+  "keywordMultiple": "Wiele",
+  "promptPedit": "Wybierz polilinię, linię lub łuk",
+  "promptPeditOption": "Wybierz, co zmienić (Enter, aby zakończyć)",
+  "promptPeditWidth": "Określ nową szerokość wszystkich segmentów",
+  "promptAddVertex": "Kliknij polilinię w miejscu nowego wierzchołka (Enter, gdy gotowe)",
+  "promptPlaceVertex": "Określ położenie nowego wierzchołka",
+  "promptRemoveVertex": "Kliknij wierzchołek do usunięcia (Enter, gdy gotowe)",
+  "notePeditUnsupported": "Tak można edytować tylko polilinie, linie i łuki",
+  "notePeditNoCurve": "Krzywa wymaga co najmniej trzech punktów",
+  "noteVertexNeeded": "Polilinia potrzebuje pozostałych wierzchołków"
 }

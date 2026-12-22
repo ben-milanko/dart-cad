@@ -443,5 +443,22 @@
   "noteDimLine": "Selecione uma linha.",
   "noteDimParallel": "Essas linhas são paralelas, portanto não há ângulo entre elas.",
   "noteDimNone": "Ainda não há uma cota a partir da qual continuar.",
-  "noteDimContinue": "Cotas de raio e diâmetro não podem ser continuadas."
+  "noteDimContinue": "Cotas de raio e diâmetro não podem ser continuadas.",
+  "commandPedit": "Editar polilinha",
+  "helpPedit": "Editar uma polilinha: unir, largura, vértices, curvas",
+  "keywordOpen": "Abrir",
+  "keywordDecurve": "Endireitar",
+  "keywordReverse": "Inverter",
+  "keywordAddVertex": "Adicionar vértice",
+  "keywordRemoveVertex": "Remover vértice",
+  "keywordMultiple": "Múltiplo",
+  "promptPedit": "Selecione uma polilinha, linha ou arco",
+  "promptPeditOption": "Escolha o que alterar (Enter para concluir)",
+  "promptPeditWidth": "Especifique a nova largura para todos os segmentos",
+  "promptAddVertex": "Clique na polilinha onde adicionar um vértice (Enter ao terminar)",
+  "promptPlaceVertex": "Especifique a posição do novo vértice",
+  "promptRemoveVertex": "Clique em um vértice para remover (Enter ao terminar)",
+  "notePeditUnsupported": "Só polilinhas, linhas e arcos podem ser editados assim",
+  "notePeditNoCurve": "Uma curva precisa de pelo menos três pontos",
+  "noteVertexNeeded": "A polilinha precisa dos vértices restantes"
 }
