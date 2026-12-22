@@ -2902,6 +2902,30 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'The polyline needs its remaining vertices'**
   String get noteVertexNeeded;
+
+  /// Object snap: the point where a line from the last point touches a curve.
+  ///
+  /// In en, this message translates to:
+  /// **'Tangent'**
+  String get osnapTangent;
+
+  /// Option in the list of snaps for the next point: do not snap.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get osnapNone;
+
+  /// Said when the snap asked for is not at the place clicked. {snap} is its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found here: {snap}'**
+  String noteNoSnap(String snap);
+
+  /// Said after typing x,y,z: drawing is flat, so only x and y were used.
+  ///
+  /// In en, this message translates to:
+  /// **'The Z value was ignored'**
+  String get noteHeightIgnored;
 }
 
 class _DartCadViewerLocalizationsDelegate

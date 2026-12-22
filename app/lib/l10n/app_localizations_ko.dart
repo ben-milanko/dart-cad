@@ -366,7 +366,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get statusSnapTooltip => '그리드에 스냅 (F9)';
 
   @override
-  String get statusPolarTooltip => '극좌표 추적, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return '극좌표 추적, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => '객체 스냅 (F3)';
@@ -1001,4 +1003,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => '먼저 닫힌 윤곽을 선택하세요.';
+
+  @override
+  String get statusTrack => '추적';
+
+  @override
+  String get statusTrackTooltip => '객체 스냅 추적 (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. 설정하려면 마우스 오른쪽 버튼을 클릭하세요';
+  }
 }

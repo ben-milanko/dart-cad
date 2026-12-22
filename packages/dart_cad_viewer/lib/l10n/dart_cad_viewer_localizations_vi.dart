@@ -1553,4 +1553,18 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'Đa tuyến cần các đỉnh còn lại';
+
+  @override
+  String get osnapTangent => 'Tiếp tuyến';
+
+  @override
+  String get osnapNone => 'Không';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Không tìm thấy ở đây: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Giá trị Z đã bị bỏ qua';
 }

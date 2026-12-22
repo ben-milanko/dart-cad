@@ -1558,4 +1558,18 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'Полілінії потрібні решта вершин';
+
+  @override
+  String get osnapTangent => 'Дотична';
+
+  @override
+  String get osnapNone => 'Немає';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Тут не знайдено: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Значення Z не враховано';
 }

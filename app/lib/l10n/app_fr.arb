@@ -90,7 +90,7 @@
   "statusOrtho": "ORTHO",
   "statusGridTooltip": "Affichage de la grille (F7)",
   "statusSnapTooltip": "Accrochage à la grille (F9)",
-  "statusPolarTooltip": "Repérage polaire, 45° (F10)",
+  "statusPolarTooltip": "Repérage polaire, {angle} (F10)",
   "statusOsnapTooltip": "Accrochage aux objets (F3)",
   "statusOrthoTooltip": "Mode Ortho (F8)",
   "typeACommand": "Entrez une commande",
@@ -280,5 +280,8 @@
   "solidSave": "Enregistrer les solides…",
   "solidExportStep": "Exporter en STEP…",
   "solidExportStl": "Exporter en STL…",
-  "solidNeedsOutline": "Sélectionnez d'abord un contour fermé."
+  "solidNeedsOutline": "Sélectionnez d'abord un contour fermé.",
+  "statusTrack": "REPEROBJ",
+  "statusTrackTooltip": "Repérage d'accrochage aux objets (F11)",
+  "statusMenuTooltip": "{mode}. Clic droit pour les paramètres"
 }

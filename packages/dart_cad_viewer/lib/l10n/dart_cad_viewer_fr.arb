@@ -460,5 +460,9 @@
   "promptRemoveVertex": "Cliquez sur un sommet à supprimer (Enter pour finir)",
   "notePeditUnsupported": "Seuls les polylignes, lignes et arcs peuvent être modifiés ainsi",
   "notePeditNoCurve": "Une courbe demande au moins trois points",
-  "noteVertexNeeded": "La polyligne a besoin des sommets restants"
+  "noteVertexNeeded": "La polyligne a besoin des sommets restants",
+  "osnapTangent": "Tangente",
+  "osnapNone": "Aucun",
+  "noteNoSnap": "Introuvable ici : {snap}",
+  "noteHeightIgnored": "La valeur Z a été ignorée"
 }

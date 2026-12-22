@@ -460,5 +460,9 @@
   "promptRemoveVertex": "Klik titik sudut yang akan dihapus (Enter jika selesai)",
   "notePeditUnsupported": "Hanya polyline, garis, dan busur yang dapat diedit dengan cara ini",
   "notePeditNoCurve": "Kurva memerlukan sedikitnya tiga titik",
-  "noteVertexNeeded": "Polyline memerlukan titik sudut yang tersisa"
+  "noteVertexNeeded": "Polyline memerlukan titik sudut yang tersisa",
+  "osnapTangent": "Garis singgung",
+  "osnapNone": "Tidak ada",
+  "noteNoSnap": "Tidak ditemukan di sini: {snap}",
+  "noteHeightIgnored": "Nilai Z diabaikan"
 }

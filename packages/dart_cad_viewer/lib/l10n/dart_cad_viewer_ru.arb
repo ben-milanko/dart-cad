@@ -460,5 +460,9 @@
   "promptRemoveVertex": "Щёлкните вершину, чтобы удалить её (Enter, когда закончите)",
   "notePeditUnsupported": "Так можно изменять только полилинии, отрезки и дуги",
   "notePeditNoCurve": "Для кривой нужно не меньше трёх точек",
-  "noteVertexNeeded": "Полилинии нужны оставшиеся вершины"
+  "noteVertexNeeded": "Полилинии нужны оставшиеся вершины",
+  "osnapTangent": "Касательная",
+  "osnapNone": "Нет",
+  "noteNoSnap": "Здесь не найдено: {snap}",
+  "noteHeightIgnored": "Значение Z не учтено"
 }

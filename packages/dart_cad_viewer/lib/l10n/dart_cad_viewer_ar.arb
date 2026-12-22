@@ -460,5 +460,9 @@
   "promptRemoveVertex": "انقر على الرأس المراد إزالته (Enter عند الانتهاء)",
   "notePeditUnsupported": "يمكن تحرير الخطوط المتعددة والخطوط والأقواس فقط بهذه الطريقة",
   "notePeditNoCurve": "يحتاج المنحنى إلى ثلاث نقاط على الأقل",
-  "noteVertexNeeded": "يحتاج الخط المتعدد إلى رؤوسه المتبقية"
+  "noteVertexNeeded": "يحتاج الخط المتعدد إلى رؤوسه المتبقية",
+  "osnapTangent": "مماس",
+  "osnapNone": "بلا",
+  "noteNoSnap": "غير موجود هنا: {snap}",
+  "noteHeightIgnored": "تم تجاهل قيمة Z"
 }

@@ -51,6 +51,7 @@ class CadView extends StatefulWidget {
     this.onType,
     this.keyInterceptor,
     this.onContextMenu,
+    this.onSnapMenu,
     this.onEntityDoubleTap,
     this.focusNode,
   });
@@ -75,6 +76,10 @@ class CadView extends StatefulWidget {
 
   /// Right-click with no command running, at a global position.
   final ValueChanged<Offset>? onContextMenu;
+
+  /// Shift and right-click while a command waits for a point: the place to
+  /// offer a snap for it (see [CadViewController.snapOnce]).
+  final ValueChanged<Offset>? onSnapMenu;
 
   /// Double-click on an entity with the select tool (edit its text...).
   final ValueChanged<CadEntity>? onEntityDoubleTap;
@@ -280,6 +285,8 @@ class _CadViewState extends State<CadView> {
       _c.toggleGridSnap();
     } else if (k == LogicalKeyboardKey.f10 && down) {
       _c.togglePolar();
+    } else if (k == LogicalKeyboardKey.f11 && down) {
+      _c.toggleTrack();
     } else if ((k == LogicalKeyboardKey.enter ||
             k == LogicalKeyboardKey.numpadEnter ||
             k == LogicalKeyboardKey.space) &&
@@ -356,7 +363,9 @@ class _CadViewState extends State<CadView> {
 
   void _onSecondaryTap(TapUpDetails d) {
     if (!_c.editable) return;
-    if (_c.command != null) {
+    if (_shift && _c.takesPoint && widget.onSnapMenu != null) {
+      widget.onSnapMenu!(d.globalPosition);
+    } else if (_c.command != null) {
       _c.enter();
     } else if (widget.onContextMenu != null) {
       _c.undoFirstClick();
@@ -662,6 +671,7 @@ class _OverlayPainter extends CustomPainter {
 
     if (pointer != null) _snapMarker(canvas, pointer);
     if (pointer != null) _polar(canvas, size, pointer);
+    _tracks(canvas, size, pointer);
 
     if (c.tool == CadTool.measure) _measure(canvas, size, pointer, line);
 
@@ -1023,6 +1033,13 @@ class _OverlayPainter extends CustomPainter {
         );
         canvas.drawLine(p + const Offset(-r, 0), p + const Offset(0, 0), paint);
         canvas.drawLine(p + const Offset(0, 0), p + const Offset(0, r), paint);
+      case CadOsnapMode.tangent:
+        canvas.drawCircle(p, r * 0.8, paint);
+        canvas.drawLine(
+          p + const Offset(-r, -r * 0.8),
+          p + const Offset(r, -r * 0.8),
+          paint,
+        );
       case CadOsnapMode.nearest:
         canvas.drawPath(
           Path()
@@ -1055,24 +1072,70 @@ class _OverlayPainter extends CustomPainter {
     final c = controller;
     final p = c.toScreen(at);
     final dir = Offset(math.cos(a), -math.sin(a));
-    final far = size.longestSide * 2;
-    final from = p - dir * far, to = p + dir * far;
-    final paint = _stroke(const Color(0xFF2EE65C), 1);
-    final len = (to - from).distance;
-    final path = Path();
-    for (var t = 0.0; t < len; t += 6) {
-      final s0 = from + dir * t, s1 = from + dir * math.min(t + 2, len);
-      path
-        ..moveTo(s0.dx, s0.dy)
-        ..lineTo(s1.dx, s1.dy);
-    }
-    canvas.drawPath(path, paint);
+    _dotted(canvas, size, p, dir);
     final deg = (a * 180 / math.pi + 360) % 360;
     _pill(
       canvas,
       size,
       p + const Offset(12, -16),
-      c.strings.polarReadout(formatDecimal(deg, 0, c.strings.localeName)),
+      c.strings.polarReadout(
+        formatDecimal(
+          deg,
+          deg == deg.roundToDouble() ? 0 : 1,
+          c.strings.localeName,
+        ),
+      ),
+      const Color(0xFF2EE65C),
+      left: true,
+    );
+  }
+
+  /// A dotted line across the view through [p].
+  void _dotted(Canvas canvas, Size size, Offset p, Offset dir) {
+    final far = size.longestSide * 2;
+    final path = Path();
+    for (var t = -far; t < far; t += 6) {
+      final s0 = p + dir * t, s1 = p + dir * (t + 2);
+      path
+        ..moveTo(s0.dx, s0.dy)
+        ..lineTo(s1.dx, s1.dy);
+    }
+    canvas.drawPath(path, _stroke(const Color(0xFF2EE65C)));
+  }
+
+  /// Object snap tracking: a cross on every point tracked from, and the
+  /// lines the pointer is on.
+  void _tracks(Canvas canvas, Size size, CadPointer? pointer) {
+    final c = controller;
+    final paint = _stroke(const Color(0xFF2EE65C), 1.5);
+    for (final t in c.trackPoints) {
+      final p = c.toScreen(t);
+      canvas
+        ..drawLine(p - const Offset(4, 0), p + const Offset(4, 0), paint)
+        ..drawLine(p - const Offset(0, 4), p + const Offset(0, 4), paint);
+    }
+    if (pointer == null || pointer.tracks.isEmpty) return;
+    final at = c.toScreen(pointer.point);
+    for (final (:from, :direction) in pointer.tracks) {
+      final d = Offset(direction.dx, -direction.dy);
+      _dotted(canvas, size, c.toScreen(from), d);
+    }
+    if (pointer.tracks.length > 1 || pointer.polarAngle != null) {
+      canvas
+        ..drawLine(at - const Offset(5, 5), at + const Offset(5, 5), paint)
+        ..drawLine(at - const Offset(-5, 5), at + const Offset(-5, 5), paint);
+      return;
+    }
+    final (:from, :direction) = pointer.tracks.single;
+    final angle = switch (direction) {
+      Offset(:final dx) when dx != 0 => dx > 0 ? 0 : 180,
+      Offset(:final dy) => dy > 0 ? 90 : 270,
+    };
+    _pill(
+      canvas,
+      size,
+      at + const Offset(12, -16),
+      '${c.formatLength((pointer.point - from).distance)} < $angle°',
       const Color(0xFF2EE65C),
       left: true,
     );
@@ -1127,7 +1190,7 @@ class _OverlayPainter extends CustomPainter {
   void _tooltip(Canvas canvas, Size size, CadPointer pointer) {
     final c = controller;
     final cmd = c.command;
-    final prompt = cmd?.prompt ?? c.selectionPrompt;
+    final prompt = c.commandPrompt ?? c.selectionPrompt;
     if (prompt == null) return;
     final at = c.toScreen(pointer.world) + const Offset(18, 22);
     final read = cmd == null || cmd.selecting
