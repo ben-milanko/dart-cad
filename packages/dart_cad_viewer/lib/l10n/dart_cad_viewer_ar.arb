@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "الكائن لا يتقاطع مع حافة قطع.",
   "noteFilletUnsupported": "يعمل FILLET على الخطوط والأقواس والدوائر والخطوط المتعددة ثنائية الأبعاد.",
   "noteFilletFailed": "لا يمكن وضع تدوير بنصف القطر هذا هناك.",
-  "noteChamferLinesOnly": "يعمل CHAMFER على الخطوط فقط.",
   "noteChamferFailed": "الخطوط متوازية أو أقصر من أن تتسع لهاتين المسافتين.",
   "noteBreakUnsupported": "يعمل BREAK على الخطوط والأقواس والدوائر والقطوع الناقصة والخطوط المتعددة.",
   "noteBreakFailed": "لا يوجد ما يمكن قطعه بين هاتين النقطتين.",
@@ -512,5 +511,8 @@
   "noteUnused": "غير مستخدم: {list}",
   "notePurged": "أزيل: {list}",
   "promptBlocksAlong": "هل تُدار الكتل لتتبع الكائن؟ <نعم>",
-  "noteBlocksAdded": "الكتل المضافة: {count}"
+  "noteBlocksAdded": "الكتل المضافة: {count}",
+  "promptPolyline2d": "حدد خطًا متعددًا ثنائي الأبعاد",
+  "noteCornersCut": "الزوايا المعدّلة: {done}، المتروكة كما هي: {left}",
+  "noteChamferUnsupported": "يعمل CHAMFER على الخطوط وعلى مقطعين من خط متعدد واحد ثنائي الأبعاد."
 }

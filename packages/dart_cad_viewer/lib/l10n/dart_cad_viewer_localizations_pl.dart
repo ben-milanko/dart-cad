@@ -836,9 +836,6 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
       'Zaokrąglenie o tym promieniu nie mieści się w tym miejscu.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER działa na liniach.';
-
-  @override
   String get noteChamferFailed =>
       'Linie są równoległe lub za krótkie dla tych odległości.';
 
@@ -1766,4 +1763,25 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
     return 'Dodane bloki: $countString';
   }
+
+  @override
+  String get promptPolyline2d => 'Wybierz polilinię 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Zmienione narożniki: $doneString, bez zmian: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER działa na liniach i na dwóch segmentach jednej polilinii 2D.';
 }

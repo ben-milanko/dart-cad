@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "オブジェクトが切り取りエッジと交差していません。",
   "noteFilletUnsupported": "FILLET は線分、円弧、円、2D ポリラインに使用できます。",
   "noteFilletFailed": "その半径のフィレットはそこに収まりません。",
-  "noteChamferLinesOnly": "CHAMFER は線分にのみ使用できます。",
   "noteChamferFailed": "線分が平行か、その距離には短すぎます。",
   "noteBreakUnsupported": "BREAK は線分、円弧、円、楕円、ポリラインに使用できます。",
   "noteBreakFailed": "その 2 点間に削除できる部分がありません。",
@@ -512,5 +511,8 @@
   "noteUnused": "未使用: {list}",
   "notePurged": "削除: {list}",
   "promptBlocksAlong": "ブロックをオブジェクトに沿って回転しますか? <はい>",
-  "noteBlocksAdded": "追加したブロック: {count}"
+  "noteBlocksAdded": "追加したブロック: {count}",
+  "promptPolyline2d": "2D ポリラインを選択",
+  "noteCornersCut": "変更した角: {done}、そのままの角: {left}",
+  "noteChamferUnsupported": "CHAMFER は線分と、1 本の 2D ポリラインの 2 つのセグメントに使用できます。"
 }

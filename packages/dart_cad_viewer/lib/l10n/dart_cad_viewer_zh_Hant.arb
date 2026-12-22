@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "物件未與切割邊相交。",
   "noteFilletUnsupported": "FILLET 適用於線、弧、圓和 2D 聚合線。",
   "noteFilletFailed": "該半徑的圓角在此處放不下。",
-  "noteChamferLinesOnly": "CHAMFER 僅適用於線。",
   "noteChamferFailed": "線是平行的，或對這些距離而言太短。",
   "noteBreakUnsupported": "BREAK 適用於線、弧、圓、橢圓和聚合線。",
   "noteBreakFailed": "這兩點之間沒有可切斷的部分。",
@@ -512,5 +511,8 @@
   "noteUnused": "未使用：{list}",
   "notePurged": "已刪除：{list}",
   "promptBlocksAlong": "是否讓圖塊沿物件旋轉？<是>",
-  "noteBlocksAdded": "已加入圖塊：{count}"
+  "noteBlocksAdded": "已加入圖塊：{count}",
+  "promptPolyline2d": "選取 2D 聚合線",
+  "noteCornersCut": "已變更的角：{done}，維持不變：{left}",
+  "noteChamferUnsupported": "CHAMFER 適用於線，以及同一條 2D 聚合線的兩個線段。"
 }

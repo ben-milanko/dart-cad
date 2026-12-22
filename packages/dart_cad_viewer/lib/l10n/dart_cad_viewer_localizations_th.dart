@@ -822,9 +822,6 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'มุมโค้งรัศมีนั้นใส่ตรงนั้นไม่ได้';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER ใช้ได้กับเส้นตรงเท่านั้น';
-
-  @override
   String get noteChamferFailed =>
       'เส้นขนานกันหรือสั้นเกินไปสำหรับระยะเหล่านั้น';
 
@@ -1723,4 +1720,25 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
     return 'เพิ่มบล็อกแล้ว: $countString';
   }
+
+  @override
+  String get promptPolyline2d => 'เลือกโพลีไลน์ 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'มุมที่เปลี่ยน: $doneString คงเดิม: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER ใช้ได้กับเส้นตรง และกับสองส่วนของโพลีไลน์ 2D เส้นเดียวกัน';
 }

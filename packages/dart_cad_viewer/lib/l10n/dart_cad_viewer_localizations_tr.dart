@@ -833,9 +833,6 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'Bu yarıçapta bir yuvarlatma oraya sığmıyor.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER yalnızca çizgilerle çalışır.';
-
-  @override
   String get noteChamferFailed =>
       'Çizgiler paralel veya bu mesafeler için çok kısa.';
 
@@ -1752,4 +1749,25 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
     return 'Eklenen bloklar: $countString';
   }
+
+  @override
+  String get promptPolyline2d => 'Bir 2B çoklu çizgi seçin';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Değiştirilen köşe: $doneString, olduğu gibi bırakılan: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER çizgilerle ve aynı 2B çoklu çizginin iki parçasıyla çalışır.';
 }
