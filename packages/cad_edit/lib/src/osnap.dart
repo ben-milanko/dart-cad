@@ -272,6 +272,12 @@ class CadOsnap {
             }
           }
         }
+      case CadLeader(:final vertices):
+        for (final v in vertices) {
+          add(v, end);
+        }
+      case CadImage(:final position):
+        add(position, CadOsnapMode.insertion);
       case CadViewport() || CadHatch():
         break;
     }

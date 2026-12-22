@@ -223,6 +223,12 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get entityHatch => 'Штрихування';
 
   @override
+  String get entityLeader => 'Виноска';
+
+  @override
+  String get entityImage => 'Зображення';
+
+  @override
   String get commandLine => 'Відрізок';
 
   @override

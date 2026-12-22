@@ -375,13 +375,18 @@ void main() {
       expect(faces[2].corners[3], const CadVec3(1, 1, 0));
     });
 
-    test('inserts keep visible attributes; dimensions become inserts', () {
+    test('inserts keep their attributes; dimensions become inserts', () {
       final ins = d.modelSpace.whereType<CadInsert>().toList();
       expect(ins.first.block, 'B1');
       expect(ins.first.scale, const CadVec3(2, 1, 1));
       expect(ins.first.rotation, closeTo(math.pi / 2, 1e-12));
       expect(ins.first.columns, 1);
-      final a = ins.first.attributes.single;
+      final hidden = ins.first.attributes[1] as CadAttribute;
+      expect(hidden.text, 'invisible');
+      expect(hidden.tag, 'TAG2');
+      expect(hidden.hidden, isTrue);
+      final a = ins.first.shownAttributes.single as CadAttribute;
+      expect(a.tag, 'TAG');
       expect(a.text, 'visible\ntext');
       expect(a.hAlign, CadTextHAlign.middle);
       expect(a.vAlign, CadTextVAlign.top);

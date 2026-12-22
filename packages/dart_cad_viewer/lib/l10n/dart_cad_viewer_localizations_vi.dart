@@ -223,6 +223,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get entityHatch => 'Mặt cắt';
 
   @override
+  String get entityLeader => 'Đường dẫn chú thích';
+
+  @override
+  String get entityImage => 'Hình ảnh';
+
+  @override
   String get commandLine => 'Đường thẳng';
 
   @override

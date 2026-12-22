@@ -228,7 +228,7 @@ List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
           }
         }
       }
-      out.addAll(e.attributes);
+      out.addAll(e.shownAttributes);
       return out;
     case CadPolyline(:final vertices) when vertices.length >= 2:
       final out = <CadEntity>[];

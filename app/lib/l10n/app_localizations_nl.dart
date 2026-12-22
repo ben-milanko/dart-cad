@@ -66,6 +66,31 @@ class AppLocalizationsNl extends AppLocalizations {
   String get discard => 'Negeren';
 
   @override
+  String overwriteTitle(String name) {
+    return '$name overschrijven?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'Wordt uit het bestand verwijderd: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'Wordt vereenvoudigd opgeslagen: $items';
+  }
+
+  @override
+  String get overwriteUnreadable =>
+      'Delen van dit bestand konden niet worden gelezen en gaan verloren.';
+
+  @override
+  String get saveCopy => 'Kopie opslaan…';
+
+  @override
+  String get overwrite => 'Overschrijven';
+
+  @override
   String get untitled => 'Naamloos';
 
   @override
