@@ -156,18 +156,6 @@ void main() {
         ),
         isNull,
       );
-      expect(
-        explodeEntity(
-          const CadInsert(
-            p0,
-            block: 'B',
-            position: CadVec3.zero,
-            scale: CadVec3(1, 2, 1),
-          ),
-          d,
-        ),
-        isNull,
-      );
     });
 
     test('a polyline becomes lines and arcs', () {
@@ -188,6 +176,43 @@ void main() {
       expect(a.center.x, near(4));
       expect(a.center.y, near(2));
       expect(explodeEntity(line(0, 0, 1, 1), CadDrawing()), isNull);
+    });
+
+    test('a 3D polyline keeps its heights', () {
+      const pl = CadPolyline(
+        p0,
+        vertices: [
+          CadPolylineVertex(0, 0, z: 1),
+          CadPolylineVertex(4, 0, z: 5),
+          CadPolylineVertex(4, 4, z: 9),
+        ],
+        closed: true,
+        is3d: true,
+      );
+      final out = explodeEntity(pl, CadDrawing())!.cast<CadLine>();
+      expect(
+        [for (final l in out) (l.start.z, l.end.z)],
+        [(1.0, 5.0), (5.0, 9.0), (9.0, 1.0)],
+      );
+      expect(out.last.end, const CadVec3(0, 0, 1));
+    });
+
+    test('a polyline drawn in another plane stays in it', () {
+      const pl = CadPolyline(
+        p0,
+        vertices: [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(4, 0, bulge: 1),
+          CadPolylineVertex(4, 4),
+        ],
+        elevation: 2,
+        normal: CadVec3(1, 0, 0),
+      );
+      final out = explodeEntity(pl, CadDrawing())!;
+      // Its X axis is world Y, and its elevation is along world X.
+      expect((out[0] as CadLine).end, const CadVec3(2, 4, 0));
+      expect((out[1] as CadArc).normal, pl.normal);
+      expect((out[1] as CadArc).center.z, 2);
     });
   });
 
@@ -237,6 +262,170 @@ void main() {
       final left = trimEntity(a, cut, -1.5, 1)!.single as CadArc;
       expect(left.endAngle, near(math.pi / 2));
       expect(trimEntity(a, [const CadSegment(5, -5, 5, 5)], 1, 1), isNull);
+    });
+
+    double round(double v) => (v * 1e9).round() / 1e9;
+    List<List<(double, double)>> points(List<CadEntity> pieces) => [
+      for (final p in pieces.cast<CadPolyline>())
+        [for (final v in p.vertices) (round(v.x), round(v.y))],
+    ];
+    CadSegment vertical(double x) => CadSegment(x, -50, x, 50);
+
+    test('an open polyline', () {
+      const pl = CadPolyline(
+        CadEntityProps(layer: 'P'),
+        vertices: [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(10, 0),
+          CadPolylineVertex(10, 10),
+          CadPolylineVertex(20, 10),
+        ],
+        elevation: 3,
+      );
+      // The gap spans a corner.
+      final out = trimEntity(pl, [vertical(4), vertical(16)], 10, 5)!;
+      expect(points(out), [
+        [(0.0, 0.0), (4.0, 0.0)],
+        [(16.0, 10.0), (20.0, 10.0)],
+      ]);
+      final first = out.first as CadPolyline;
+      expect((first.props.layer, first.elevation), ('P', 3.0));
+      expect(first.closed, isFalse);
+      // Beyond the last cut, and before the first.
+      expect(points(trimEntity(pl, [vertical(4)], 19, 11)!), [
+        [(0.0, 0.0), (4.0, 0.0)],
+      ]);
+      expect(points(trimEntity(pl, [vertical(4)], 1, 1)!), [
+        [(4.0, 0.0), (10.0, 0.0), (10.0, 10.0), (20.0, 10.0)],
+      ]);
+      // An edge through a vertex cuts there once.
+      const corner = CadSegment(5, 5, 15, -5);
+      expect(points(trimEntity(pl, [corner], 5, 0)!), [
+        [(10.0, 0.0), (10.0, 10.0), (20.0, 10.0)],
+      ]);
+      // Touching an end cuts nothing off.
+      expect(trimEntity(pl, [vertical(0)], 5, 0), isNull);
+      expect(trimEntity(pl, [vertical(30)], 5, 0), isNull);
+    });
+
+    test('a closed polyline opens', () {
+      const rect = CadPolyline(
+        p0,
+        vertices: [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(10, 0),
+          CadPolylineVertex(10, 10),
+          CadPolylineVertex(0, 10),
+        ],
+        closed: true,
+      );
+      final cuts = [vertical(4), vertical(6)];
+      List<List<(double, double)>> trim(double x, double y) =>
+          points(trimEntity(rect, cuts, x, y)!);
+      // The gap is in one side: the rest runs on through the start.
+      expect(trim(5, 0), [
+        [
+          (6.0, 0.0),
+          (10.0, 0.0),
+          (10.0, 10.0),
+          (0.0, 10.0),
+          (0.0, 0.0),
+          (4.0, 0.0),
+        ],
+      ]);
+      // The gap holds the start, picked on either side of it.
+      final right = [(4.0, 0.0), (10.0, 0.0), (10.0, 10.0), (4.0, 10.0)];
+      expect(trim(0, 5), [right]);
+      expect(trim(1, 0), [right]);
+      // An edge through opposite corners, one of them the start.
+      expect(
+        points(trimEntity(rect, [const CadSegment(-1, -1, 11, 11)], 10, 5)!),
+        [
+          [(10.0, 10.0), (0.0, 10.0), (0.0, 0.0)],
+        ],
+      );
+      // One crossing doesn't bound a piece.
+      expect(trimEntity(rect, [const CadSegment(5, -5, 5, 5)], 5, 0), isNull);
+    });
+
+    test('polyline arcs, both ways round', () {
+      for (final bulge in [1.0, -1.0]) {
+        final pl = CadPolyline(
+          p0,
+          vertices: [
+            CadPolylineVertex(0, 0, bulge: bulge),
+            const CadPolylineVertex(4, 0),
+          ],
+        );
+        final out = trimEntity(pl, [vertical(2)], 0.5, -bulge)!;
+        final left = (out.single as CadPolyline).vertices;
+        // The second half: a quarter circle from the middle.
+        expect(left.first.x, near(2));
+        expect(left.first.y, near(-2 * bulge));
+        expect(left.first.bulge, near(bulge * math.tan(math.pi / 8)));
+        expect(left.last.x, 4);
+        final arc = curvesOf(out.single).single as CadArcCurve;
+        expect(arc.cx, near(2));
+        expect(arc.cy, near(0));
+        expect(arc.r, near(2));
+      }
+    });
+
+    test('polyline heights and widths carry over', () {
+      const path = CadPolyline(
+        p0,
+        vertices: [
+          CadPolylineVertex(0, 0, z: 10),
+          CadPolylineVertex(10, 0, z: 20),
+        ],
+        is3d: true,
+      );
+      final low = trimEntity(path, [vertical(3)], 9, 0)!.single as CadPolyline;
+      expect(low.is3d, isTrue);
+      expect(low.vertices.last.z, near(13));
+      const arrow = CadPolyline(
+        p0,
+        vertices: [
+          CadPolylineVertex(0, 0, startWidth: 1, endWidth: 5),
+          CadPolylineVertex(10, 0),
+        ],
+      );
+      final tip = trimEntity(arrow, [vertical(5)], 1, 0)!.single as CadPolyline;
+      expect(tip.vertices.first.startWidth, near(3));
+      expect(tip.vertices.first.endWidth, near(5));
+    });
+
+    test('polylines at map coordinates cut cleanly at a vertex', () {
+      const x = 334567.123, y = 6250123.456;
+      const pl = CadPolyline(
+        p0,
+        vertices: [
+          CadPolylineVertex(x, y),
+          CadPolylineVertex(x + 1.1, y + 0.7),
+          CadPolylineVertex(x + 2.3, y + 0.1),
+        ],
+      );
+      final edge = [
+        const CadSegment(x + 1.1 - 0.3, y + 0.7 - 1.7, x + 1.4, y + 2.4),
+      ];
+      final out = trimEntity(pl, edge, x + 0.2, y)!.single as CadPolyline;
+      expect(out.vertices, hasLength(2));
+      expect(out.vertices.first.x, x + 1.1);
+    });
+
+    test('a repeated vertex is harmless', () {
+      const pl = CadPolyline(
+        p0,
+        vertices: [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(5, 0, bulge: 1),
+          CadPolylineVertex(5, 0),
+          CadPolylineVertex(10, 0),
+        ],
+      );
+      expect(points(trimEntity(pl, [vertical(7)], 9, 0)!), [
+        [(0.0, 0.0), (5.0, 0.0), (5.0, 0.0), (7.0, 0.0)],
+      ]);
     });
   });
 

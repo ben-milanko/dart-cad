@@ -45,10 +45,11 @@ place a point or a grip puts the cursor just above the fingertip.
 | `PL` PLINE | `T` TEXT | `CO` COPY | `TR` TRIM |
 | `C` CIRCLE | `PO` POINT | `RO` ROTATE | `EX` EXTEND |
 | `A` ARC (3 points) | `DLI` DIMLINEAR | `SC` SCALE | `F` FILLET |
-| `H` HATCH | `DAL` DIMALIGNED | `MI` MIRROR | `AR` ARRAY, `ARRAYPOLAR` |
-| | | `E` ERASE | `X` EXPLODE |
-| | | `S` STRETCH | `MA` MATCHPROP |
-| | | `J` JOIN | |
+| `EL` ELLIPSE | `DAL` DIMALIGNED | `MI` MIRROR | `AR` ARRAY, `ARRAYPOLAR` |
+| `POL` POLYGON | `MT` MTEXT | `E` ERASE | `X` EXPLODE |
+| `H` HATCH | | `S` STRETCH | `MA` MATCHPROP |
+| | | `J` JOIN | `CHA` CHAMFER |
+| | | `BR` BREAK | |
 
 Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 `@d<angle` (polar), or a bare distance along the cursor direction.

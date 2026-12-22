@@ -486,9 +486,12 @@ class ClassDef {
 
 /// A set of encoded objects, assembled into containers.
 class DwgBuild {
-  DwgBuild(this.version);
+  DwgBuild(this.version, {this.codepage = 30});
 
   final DwgVersion version;
+
+  /// The header's code page number (30 is Windows-1252).
+  final int codepage;
   final objects = <int, Uint8List>{};
   final classes = <ClassDef>[];
 
@@ -516,7 +519,7 @@ class DwgBuild {
     final (data, map) = objectData();
     return DwgFile(
       version: version,
-      codepage: 30,
+      codepage: codepage,
       classes: {
         for (final c in classes)
           c.number: DwgClass(
@@ -559,7 +562,7 @@ class DwgBuild {
     final out = BytesBuilder();
     final head = Uint8List(0x80);
     head.setAll(0, version.tag.codeUnits);
-    head[0x13] = 30;
+    head[0x13] = codepage;
     out.add(head);
     final seekers = <(int, int, int)>[];
 

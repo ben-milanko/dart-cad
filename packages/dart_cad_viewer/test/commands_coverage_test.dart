@@ -637,6 +637,37 @@ void main() {
     c.enter();
   });
 
+  test('TRIM opens a closed polyline, and undo closes it', () {
+    final c = _ctl(
+      CadDrawing(
+        units: CadUnits.millimeters,
+        modelSpace: [
+          const CadPolyline(
+            CadEntityProps(layer: 'A'),
+            vertices: [
+              CadPolylineVertex(0, 0),
+              CadPolylineVertex(10, 0),
+              CadPolylineVertex(10, 10),
+              CadPolylineVertex(0, 10),
+            ],
+            closed: true,
+          ),
+          _line(4, -5, 4, 5),
+          _line(6, -5, 6, 5),
+        ],
+      ),
+    );
+    c.zoomExtents();
+    c.runCommand('TRIM');
+    c.commandInput('5,0');
+    c.enter();
+    final open = c.entities.first as CadPolyline;
+    expect(open.closed, isFalse);
+    expect(open.vertices, hasLength(6));
+    c.undo();
+    expect((c.entities.first as CadPolyline).closed, isTrue);
+  });
+
   test('FILLET: radius keyword, non-lines, same line, parallel', () {
     final c = _ctl(
       CadDrawing(

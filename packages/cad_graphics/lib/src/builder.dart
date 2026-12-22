@@ -8,11 +8,19 @@ import 'display_list.dart';
 import 'hatch.dart';
 import 'tessellate.dart';
 import 'text_codes.dart';
+import 'text_format.dart';
 import 'transform.dart';
 
 /// Inherited state while expanding block references.
 class _Ctx {
-  const _Ctx(this.m, this.layer, this.color, this.lineweight, this.depth);
+  const _Ctx(
+    this.m, {
+    this.layer,
+    this.color = foregroundColor,
+    this.lineweight = CadLineweight.byDefault,
+    this.linetype,
+    this.depth = 0,
+  });
 
   final CadMatrix m;
 
@@ -22,6 +30,9 @@ class _Ctx {
   /// Resolved colour ByBlock entities take on.
   final int color;
   final int lineweight;
+
+  /// Resolved linetype name ByBlock entities take on; null is continuous.
+  final String? linetype;
   final int depth;
 }
 
@@ -57,13 +68,7 @@ class CadDisplayListBuilder {
     double? unitsPerMm,
   }) => _build(entities, unitsPerMm: unitsPerMm);
 
-  static const _root = _Ctx(
-    CadMatrix.identity,
-    null,
-    foregroundColor,
-    CadLineweight.byDefault,
-    0,
-  );
+  static const _root = _Ctx(CadMatrix.identity);
 
   /// Layers frozen in the viewport being drawn.
   Set<String> _frozen = const {};
@@ -174,7 +179,7 @@ class CadDisplayListBuilder {
     _out.clear();
     _behind.clear();
     _frozen = {for (final l in vp.frozenLayers) l.toUpperCase()};
-    final ctx = _Ctx(m, null, foregroundColor, CadLineweight.byDefault, 0);
+    final ctx = _Ctx(m);
     for (final e in drawing.modelSpace) {
       _entity(e, ctx);
     }
@@ -222,15 +227,8 @@ class CadDisplayListBuilder {
     _out.clear();
     _behind.clear();
     _layers.clear();
-    final ctx = _Ctx(
-      CadMatrix.identity,
-      null,
-      foregroundColor,
-      CadLineweight.byDefault,
-      0,
-    );
     for (final e in drawing.modelSpace) {
-      _entity(e, ctx);
+      _entity(e, _root);
     }
     final model = [..._behind, ..._out];
     _planModelLayers = Set.of(_layers);
@@ -296,27 +294,30 @@ class CadDisplayListBuilder {
           wrapWidth: p.wrapWidth * s,
           font: p.font,
           fitWidth: p.fitWidth * s,
+          paragraphs: p.paragraphs,
         );
       }(),
       CadClipGroup() => CadClipGroup(p.layer, map(p.clip), [
         for (final c in p.children) _mapPrimitive(c, m),
       ]),
     };
-    return q..behind = p.behind;
+    return q
+      ..behind = p.behind
+      ..frozenBy = p.frozenBy;
   }
 
   String _layerOf(CadEntity e, _Ctx ctx) =>
       e.props.layer == '0' && ctx.layer != null ? ctx.layer! : e.props.layer;
 
-  int _colorOf(CadEntity e, String layer, _Ctx ctx) {
-    final c = e.props.color;
-    return switch (c) {
-      CadByBlock() => ctx.color,
-      CadByLayer() => _layerColor(layer),
-      CadIndexColor(:final index) => index == 7 ? foregroundColor : c.rgb,
-      CadTrueColor(:final rgb) => rgb,
-    };
-  }
+  int _colorOf(CadEntity e, String layer, _Ctx ctx) =>
+      _resolveColor(e.props.color, layer, ctx);
+
+  int _resolveColor(CadColor c, String layer, _Ctx ctx) => switch (c) {
+    CadByBlock() => ctx.color,
+    CadByLayer() => _layerColor(layer),
+    CadIndexColor(:final index) => index == 7 ? foregroundColor : c.rgb,
+    CadTrueColor(:final rgb) => rgb,
+  };
 
   int _layerColor(String layer) {
     final l = drawing.layer(layer);
@@ -343,13 +344,13 @@ class CadDisplayListBuilder {
     for (final l in drawing.linetypes.values) l.name.toUpperCase(): l,
   };
 
-  List<double>? _patternOf(CadEntity e, String layer) {
+  String? _linetypeOf(CadEntity e, String layer, _Ctx ctx) {
     final ref = e.props.linetype;
-    final name = ref.isByLayer
-        ? drawing.layer(layer)?.linetype
-        : ref.isByBlock
-        ? null
-        : ref.name;
+    if (ref.isByBlock) return ctx.linetype;
+    return ref.isByLayer ? drawing.layer(layer)?.linetype : ref.name;
+  }
+
+  List<double>? _patternOf(CadEntity e, String? name) {
     if (name == null) return null;
     final lt = drawing.linetypes[name] ?? _linetypesUpper[name.toUpperCase()];
     if (lt == null || lt.pattern.length < 2 || lt.patternLength <= 0) {
@@ -629,7 +630,8 @@ class CadDisplayListBuilder {
     final color = _colorOf(e, layer, ctx);
     final lw = _lineweightOf(e, layer, ctx);
     final m = ctx.m;
-    _pattern = e is CadInsert ? null : _patternOf(e, layer);
+    final lt = _linetypeOf(e, layer, ctx);
+    _pattern = e is CadInsert ? null : _patternOf(e, lt);
     switch (e) {
       case CadLine(:final start, :final end):
         _stroke(layer, color, lw, [start, end], m);
@@ -730,9 +732,14 @@ class CadDisplayListBuilder {
       case CadText():
         _text(e, layer, color, m);
       case CadMText():
-        _mtext(e, layer, color, m);
+        _mtext(e, layer, color, ctx);
       case CadInsert():
-        _insert(e, layer, color, lw, ctx);
+        final out0 = _out.length, behind0 = _behind.length;
+        _insert(e, layer, color, lw, lt, ctx);
+        if (drawing.layer(layer)?.frozen ?? false) {
+          _freeze(_out, out0, layer);
+          _freeze(_behind, behind0, layer);
+        }
       case CadHatch(
         :final loops,
         :final solid,
@@ -778,10 +785,21 @@ class CadDisplayListBuilder {
           xy[i + 1] = mm.mapY(segs[i], segs[i + 1], elevation);
         }
         _layers.add(layer);
-        _out.add(CadSegments(layer, color, xy));
+        _out.add(CadSegments(layer, color, xy, lineweight: lw < 0 ? 0 : lw));
       case CadViewport():
         // Viewports only draw in paper space (see _viewport).
         break;
+    }
+  }
+
+  /// Marks what an insert on the frozen [layer] drew: [prims] from [start].
+  void _freeze(List<CadPrimitive> prims, int start, String layer) {
+    for (var i = start; i < prims.length; i++) {
+      final p = prims[i];
+      // Listed even when nothing is drawn on it, so it can be shown again.
+      _layers.add(layer);
+      if (!p.frozenBy.contains(layer)) p.frozenBy = [...p.frozenBy, layer];
+      if (p is CadClipGroup) _freeze(p.children, 0, layer);
     }
   }
 
@@ -895,7 +913,8 @@ class CadDisplayListBuilder {
   }
 
   void _text(CadText t, String layer, int color, CadMatrix m) {
-    final text = plainText(t.text);
+    final spans = parseText(t.text);
+    final text = spans.map((s) => s.text).join();
     if (text.trim().isEmpty) return;
     final mm = m * CadMatrix.ocs(t.normal);
     final scale = mm.planarScale;
@@ -951,13 +970,29 @@ class CadDisplayListBuilder {
         anchorY: ay,
         fitWidth: fit,
         font: drawing.textStyles[t.style]?.font ?? '',
+        paragraphs: spans.every((s) => s.format == CadTextFormat.plain)
+            ? null
+            : [CadTextParagraph(spans)],
       ),
     );
   }
 
-  void _mtext(CadMText t, String layer, int color, CadMatrix m) {
-    final text = plainMText(t.text);
+  void _mtext(CadMText t, String layer, int color, _Ctx ctx) {
+    final style = drawing.textStyles[t.style];
+    var widthFactor = style?.widthFactor ?? 1;
+    if (widthFactor <= 0) widthFactor = 1;
+    final paragraphs = parseMText(
+      t.text,
+      height: t.height,
+      widthFactor: widthFactor,
+      // Slanted piece by piece: shearing the whole block would shift its
+      // lines against each other.
+      oblique: style?.oblique ?? 0,
+      resolveColor: (c) => _resolveColor(c, layer, ctx),
+    );
+    final text = paragraphs.map((p) => p.plain).join('\n');
     if (text.trim().isEmpty) return;
+    final m = ctx.m;
     final scale = m.planarScale;
     final p = m.map(t.position);
     final dir = m.mapVector(t.xAxis);
@@ -979,14 +1014,25 @@ class CadDisplayListBuilder {
           CadTextAnchorY.bottom,
         ][a ~/ 3],
         wrapWidth: t.width * scale,
-        font: drawing.textStyles[t.style]?.font ?? '',
+        widthFactor: widthFactor,
+        font: style?.font ?? '',
+        paragraphs: paragraphs.every((p) => p.isPlain) ? null : paragraphs,
       ),
     );
   }
 
-  void _insert(CadInsert ins, String layer, int color, int lw, _Ctx ctx) {
+  void _insert(
+    CadInsert ins,
+    String layer,
+    int color,
+    int lw,
+    String? linetype,
+    _Ctx ctx,
+  ) {
     for (final a in ins.attributes) {
-      _text(a, _layerOf(a, ctx), _colorOf(a, _layerOf(a, ctx), ctx), ctx.m);
+      final l = _layerOf(a, ctx);
+      if (_frozen.contains(l.toUpperCase())) continue;
+      _text(a, l, _colorOf(a, l, ctx), ctx.m);
     }
     if (ctx.depth >= maxDepth) return;
     final block = drawing.block(ins.block);
@@ -1020,7 +1066,14 @@ class CadDisplayListBuilder {
             CadMatrix.translation(c * ins.columnSpacing, r * ins.rowSpacing) *
             scale *
             base;
-        final child = _Ctx(m, layer, color, lw, ctx.depth + 1);
+        final child = _Ctx(
+          m,
+          layer: layer,
+          color: color,
+          lineweight: lw,
+          linetype: linetype,
+          depth: ctx.depth + 1,
+        );
         for (final e in block.entities) {
           _entity(e, child);
         }

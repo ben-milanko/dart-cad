@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 
+import 'affine.dart';
 import 'entity_ops.dart';
 import 'grips.dart';
 
@@ -70,7 +71,7 @@ List<CadCurve> curvesOf(CadEntity e) {
       for (var i = 0; i < (e.closed ? n : n - 1); i++) {
         final a = vertices[i], b = vertices[(i + 1) % n];
         final bulge = e.is3d ? 0.0 : a.bulge;
-        if (bulge == 0) {
+        if (bulge == 0 || (a.x == b.x && a.y == b.y)) {
           out.add(CadSegment(a.x, a.y, b.x, b.y));
         } else {
           out.add(_bulgeArc(a.x, a.y, b.x, b.y, bulge));
@@ -189,75 +190,137 @@ List<(double, double)> _circleCircle(CadArcCurve a, CadArcCurve b) {
 /// [e] broken into simpler entities: block references into their block's
 /// entities (placed, with layer 0 and ByBlock taking the reference's), and
 /// polylines into lines and arcs. Null when [e] doesn't explode.
+///
+/// An unevenly scaled reference turns its circles and arcs into ellipses.
 List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
   switch (e) {
     case CadInsert():
-      final block = drawing.block(e.block);
-      if (block == null) return null;
-      final sx = e.scale.x, sy = e.scale.y;
-      // Only similarity transforms keep circles as circles.
-      if ((sx.abs() - sy.abs()).abs() > 1e-9 * math.max(sx.abs(), 1)) {
-        return null;
+      final sx = e.scale.x.abs(), sy = e.scale.y.abs();
+      final content = _placeBlock(
+        e,
+        drawing,
+        CadMatrix.identity,
+        // Only similarity transforms keep circles as circles.
+        stretched: (sx - sy).abs() > 1e-9 * math.max(sx, 1),
+        open: {},
+      );
+      return content == null ? null : [...content, ...e.attributes];
+    case CadPolyline(:final vertices, is3d: true) when vertices.length >= 2:
+      final n = vertices.length;
+      CadVec3 at(int i) {
+        final v = vertices[i % n];
+        return CadVec3(v.x, v.y, v.z);
       }
-      final out = <CadEntity>[];
-      for (var row = 0; row < math.max(1, e.rows); row++) {
-        for (var col = 0; col < math.max(1, e.columns); col++) {
-          final m =
-              CadMatrix.ocs(e.normal) *
-              CadMatrix.translation(e.position.x, e.position.y, e.position.z) *
-              CadMatrix.rotationZ(e.rotation) *
-              CadMatrix.translation(col * e.columnSpacing, row * e.rowSpacing) *
-              CadMatrix.scale(sx, sy, e.scale.z) *
-              CadMatrix.translation(
-                -block.basePoint.x,
-                -block.basePoint.y,
-                -block.basePoint.z,
-              );
-          for (final child in block.entities) {
-            if (child is CadViewport) continue;
-            final p = child.props;
-            final props = p.copyWith(
-              layer: p.layer == '0' ? e.props.layer : p.layer,
-              color: p.color is CadByBlock ? e.props.color : p.color,
-              lineweight: p.lineweight == CadLineweight.byBlock
-                  ? e.props.lineweight
-                  : p.lineweight,
-              linetype: p.linetype.isByBlock ? e.props.linetype : p.linetype,
-            );
-            out.add(transformEntity(withProps(child, props), m));
-          }
-        }
-      }
-      out.addAll(e.attributes);
-      return out;
-    case CadPolyline(:final vertices) when vertices.length >= 2:
-      final out = <CadEntity>[];
-      for (final c in curvesOf(e)) {
-        switch (c) {
-          case CadSegment():
-            out.add(
-              CadLine(
-                e.props,
-                start: CadVec3(c.x0, c.y0, e.elevation),
-                end: CadVec3(c.x1, c.y1, e.elevation),
-              ),
-            );
-          case CadArcCurve():
-            out.add(
-              CadArc(
-                e.props,
-                center: CadVec3(c.cx, c.cy, e.elevation),
-                radius: c.r,
-                startAngle: c.start,
-                endAngle: _normAngle(c.start + c.sweep),
-              ),
-            );
-        }
-      }
-      return out.isEmpty ? null : out;
+
+      return [
+        for (var i = 0; i < (e.closed ? n : n - 1); i++)
+          CadLine(e.props, start: at(i), end: at(i + 1)),
+      ];
+    case CadPolyline(:final vertices, :final normal) when vertices.length >= 2:
+      final ocs = CadMatrix.ocs(normal);
+      return [
+        // The curves in the polyline's own plane.
+        for (final c in curvesOf(
+          CadPolyline(e.props, vertices: vertices, closed: e.closed),
+        ))
+          switch (c) {
+            CadSegment() => CadLine(
+              e.props,
+              start: ocs.map(CadVec3(c.x0, c.y0, e.elevation)),
+              end: ocs.map(CadVec3(c.x1, c.y1, e.elevation)),
+            ),
+            CadArcCurve() => CadArc(
+              e.props,
+              center: CadVec3(c.cx, c.cy, e.elevation),
+              radius: c.r,
+              startAngle: c.start,
+              endAngle: _normAngle(c.start + c.sweep),
+              normal: normal,
+            ),
+          },
+      ];
     default:
       return null;
   }
+}
+
+/// The content of [e]'s block where [e] shows it, with [outer] applied on
+/// top. Null when there is no block, or it is in [open] (the blocks being
+/// placed) and so contains itself.
+List<CadEntity>? _placeBlock(
+  CadInsert e,
+  CadDrawing drawing,
+  CadMatrix outer, {
+  required bool stretched,
+  required Set<CadBlock> open,
+}) {
+  final block = drawing.block(e.block);
+  if (block == null || !open.add(block)) return null;
+  CadEntity inherit(CadEntity child) {
+    final p = child.props;
+    return withProps(
+      child,
+      p.copyWith(
+        layer: p.layer == '0' ? e.props.layer : p.layer,
+        color: p.color is CadByBlock ? e.props.color : p.color,
+        lineweight: p.lineweight == CadLineweight.byBlock
+            ? e.props.lineweight
+            : p.lineweight,
+        linetype: p.linetype.isByBlock ? e.props.linetype : p.linetype,
+      ),
+    );
+  }
+
+  final out = <CadEntity>[];
+  for (var row = 0; row < math.max(1, e.rows); row++) {
+    for (var col = 0; col < math.max(1, e.columns); col++) {
+      final m =
+          outer *
+          CadMatrix.ocs(e.normal) *
+          CadMatrix.translation(e.position.x, e.position.y, e.position.z) *
+          CadMatrix.rotationZ(e.rotation) *
+          CadMatrix.translation(col * e.columnSpacing, row * e.rowSpacing) *
+          CadMatrix.scale(e.scale.x, e.scale.y, e.scale.z) *
+          CadMatrix.translation(
+            -block.basePoint.x,
+            -block.basePoint.y,
+            -block.basePoint.z,
+          );
+      for (final original in block.entities) {
+        if (original is CadViewport) continue;
+        final child = inherit(original);
+        if (!stretched) {
+          out.add(transformEntity(child, m));
+          continue;
+        }
+        final parts = transformAffine(child, m);
+        if (parts != null) {
+          out.addAll(parts);
+          continue;
+        }
+        // A nested reference that ends up sheared: place its content.
+        final nested = child as CadInsert;
+        final content = _placeBlock(
+          nested,
+          drawing,
+          m,
+          stretched: true,
+          open: open,
+        );
+        if (content == null) {
+          // Nothing to place, so keep the reference, unsheared.
+          out.add(transformEntity(nested, m));
+          continue;
+        }
+        out.addAll(content);
+        for (final a in nested.attributes) {
+          out.addAll(transformAffine(inherit(a), m)!);
+        }
+      }
+    }
+  }
+  open.remove(block);
+  return out;
 }
 
 // --- trim and extend ---
@@ -342,9 +405,196 @@ List<CadEntity>? trimEntity(
         endAngle: _normAngle(c.start + to),
       );
       return [if (lo > 0) piece(0, lo), if (hi < c.sweep) piece(hi, c.sweep)];
+    case CadPolyline(:final vertices, :final normal)
+        when vertices.length >= 2 && (normal.isUnitZ || e.is3d):
+      return _trimPolyline(e, edges, (px, py));
     default:
       return null;
   }
+}
+
+/// [trimEntity] for a polyline. Positions along it count segments: 2.5 is
+/// halfway along the third.
+List<CadEntity>? _trimPolyline(
+  CadPolyline e,
+  Iterable<CadCurve> edges,
+  (double, double) pick,
+) {
+  final curves = curvesOf(e);
+  final n = curves.length;
+  bool backwards(int i) => !e.is3d && e.vertices[i].bulge < 0;
+
+  final cuts = <double>{};
+  for (var i = 0; i < n; i++) {
+    final c = curves[i];
+    final a = e.vertices[i], b = e.vertices[(i + 1) % e.vertices.length];
+    for (final edge in edges) {
+      for (final p in intersect(c, edge, boundedA: false)) {
+        // A cut at a vertex may miss both its segments by a rounding
+        // error, so points that close count as the vertex.
+        final near = 1e-9 + 1e-12 * (p.$1.abs() + p.$2.abs());
+        if (_distance(p, (a.x, a.y)) <= near) {
+          cuts.add(i.toDouble());
+        } else if (_distance(p, (b.x, b.y)) <= near) {
+          cuts.add(i + 1.0);
+        } else {
+          final t = _along(c, p, backwards(i));
+          if (t > 0 && t < 1) cuts.add(i + t);
+        }
+      }
+    }
+  }
+  final picked = _nearestOnPolyline(e, curves, pick);
+
+  // The start of a closed polyline is also its end; the ends of an open
+  // one cut nothing off.
+  if (e.closed) {
+    if (cuts.remove(n.toDouble())) cuts.add(0);
+    if (cuts.length < 2) return null;
+  } else {
+    cuts.removeAll([0.0, n.toDouble()]);
+    if (cuts.isEmpty) return null;
+  }
+  double? before, after;
+  for (final x in cuts.toList()..sort()) {
+    if (x <= picked) before = x;
+    if (x > picked) after ??= x;
+  }
+
+  CadPolyline piece(double from, double to) =>
+      _polylinePiece(e, curves, from, to);
+  if (!e.closed) {
+    return [
+      if (before != null) piece(0, before),
+      if (after != null) piece(after, n.toDouble()),
+    ];
+  }
+  final first = cuts.reduce(math.min), last = cuts.reduce(math.max);
+  // What is left runs from after the gap, past the start, to before it.
+  return [
+    if (after == null)
+      piece(first, before!)
+    else if (before == null)
+      piece(after, last)
+    else
+      piece(after, before + n),
+  ];
+}
+
+double _distance((double, double) a, (double, double) b) =>
+    math.sqrt(math.pow(a.$1 - b.$1, 2) + math.pow(a.$2 - b.$2, 2));
+
+/// The position along [e] (whose [curves] these are) nearest [p].
+double _nearestOnPolyline(
+  CadPolyline e,
+  List<CadCurve> curves,
+  (double, double) p,
+) {
+  var at = 0.0, nearest = double.infinity;
+  for (var i = 0; i < curves.length; i++) {
+    final backwards = !e.is3d && e.vertices[i].bulge < 0;
+    final t = _along(curves[i], p, backwards);
+    for (final u in [if (t > 0 && t < 1) t, 0.0, 1.0]) {
+      final d = _distance(p, _pointAlong(curves[i], u, backwards));
+      if (d < nearest) {
+        nearest = d;
+        at = i + u;
+      }
+    }
+  }
+  return at;
+}
+
+/// The open polyline from position [from] to [to] of [e].
+CadPolyline _polylinePiece(
+  CadPolyline e,
+  List<CadCurve> curves,
+  double from,
+  double to,
+) => CadPolyline(
+  e.props,
+  vertices: _polylineBetween(e, curves, from, to),
+  is3d: e.is3d,
+  elevation: e.elevation,
+  constantWidth: e.constantWidth,
+  normal: e.normal,
+);
+
+/// How far along [c] the point [p] is (0 at the start, 1 at the end), and
+/// outside 0..1 when it is off the curve. [backwards] arcs run clockwise.
+double _along(CadCurve c, (double, double) p, bool backwards) {
+  switch (c) {
+    case CadSegment():
+      return _param(c, p);
+    case CadArcCurve():
+      final a = _normAngle(math.atan2(p.$2 - c.cy, p.$1 - c.cx) - c.start);
+      final t = a / c.sweep;
+      return backwards ? 1 - t : t;
+  }
+}
+
+/// The point [t] of the way along [c].
+(double, double) _pointAlong(CadCurve c, double t, bool backwards) {
+  switch (c) {
+    case CadSegment():
+      return (c.x0 + (c.x1 - c.x0) * t, c.y0 + (c.y1 - c.y0) * t);
+    case CadArcCurve():
+      final a = c.start + c.sweep * (backwards ? 1 - t : t);
+      return (c.cx + c.r * math.cos(a), c.cy + c.r * math.sin(a));
+  }
+}
+
+/// The vertices of [e] from position [from] to [to], which passes the
+/// segment count when it runs on through the start of a closed polyline.
+List<CadPolylineVertex> _polylineBetween(
+  CadPolyline e,
+  List<CadCurve> curves,
+  double from,
+  double to,
+) {
+  final v = e.vertices, n = curves.length;
+  final out = <CadPolylineVertex>[];
+  for (var i = from.floor(); i < to; i++) {
+    final s = i % n;
+    final a = v[s], b = v[(s + 1) % v.length];
+    final t0 = math.max(0.0, from - i), t1 = math.min(1.0, to - i);
+    CadPolylineVertex at(
+      double t, {
+      double bulge = 0,
+      double startWidth = 0,
+      double endWidth = 0,
+    }) {
+      final (x, y) = t == 0
+          ? (a.x, a.y)
+          : t == 1
+          ? (b.x, b.y)
+          : _pointAlong(curves[s], t, a.bulge < 0);
+      return CadPolylineVertex(
+        x,
+        y,
+        z: a.z + (b.z - a.z) * t,
+        bulge: bulge,
+        startWidth: startWidth,
+        endWidth: endWidth,
+      );
+    }
+
+    // A width of 0 stands for the constant width.
+    final w0 = a.startWidth > 0 ? a.startWidth : e.constantWidth;
+    final w1 = a.endWidth > 0 ? a.endWidth : e.constantWidth;
+    out.add(
+      t0 == 0 && t1 == 1
+          ? a
+          : at(
+              t0,
+              bulge: math.tan(math.atan(a.bulge) * (t1 - t0)),
+              startWidth: w0 + (w1 - w0) * t0,
+              endWidth: w0 + (w1 - w0) * t1,
+            ),
+    );
+    if (i + 1 >= to) out.add(at(t1));
+  }
+  return out;
 }
 
 /// Sorted angles (0..2π) where [c]'s circle meets [edges].
@@ -385,18 +635,192 @@ CadEntity? extendEntity(
       : CadLine(e.props, start: q, end: e.end);
 }
 
-// --- fillet ---
+// --- break ---
 
-/// Joins two lines with an arc of [radius] (or a sharp corner when 0),
-/// keeping the side of each line its pick point is on (AutoCAD's
-/// FILLET). Returns the new first line, second line and arc (null for a
-/// corner), or null when the lines are parallel or too short.
-(CadLine, CadLine, CadArc?)? filletLines(
+/// Whether [breakEntity] works on [e].
+bool canBreak(CadEntity e) =>
+    curvesOf(e).isNotEmpty ||
+    e is CadEllipse &&
+        e.normal.isUnitZ &&
+        e.ratio > 0 &&
+        e.majorAxis.length > 0;
+
+/// [e] with the part between the points of it nearest [p1] and [p2]
+/// removed (AutoCAD's BREAK). The same point twice splits it without a
+/// gap. Returns the remaining pieces, or null when [e] can't be broken
+/// there.
+///
+/// Circles and ellipses lose the part counter-clockwise from [p1] to
+/// [p2]. A closed polyline loses the shorter way round, since the
+/// direction it was drawn in doesn't show; broken at one point it opens
+/// there.
+List<CadEntity>? breakEntity(
+  CadEntity e,
+  (double, double) p1,
+  (double, double) p2,
+) {
+  const eps = 1e-9;
+  switch (e) {
+    case CadLine(:final start, :final end):
+      final s = CadSegment(start.x, start.y, end.x, end.y);
+      CadVec3 at(double t) => start + (end - start) * t;
+      return _breakOpen(
+        1,
+        _param(s, p1).clamp(0.0, 1.0),
+        _param(s, p2).clamp(0.0, 1.0),
+        (from, to) => CadLine(
+          e.props,
+          start: from == 0 ? start : at(from),
+          end: to == 1 ? end : at(to),
+        ),
+      );
+    case CadCircle(:final center, :final radius, :final normal)
+        when normal.isUnitZ:
+      double angle((double, double) p) =>
+          _normAngle(math.atan2(p.$2 - center.y, p.$1 - center.x));
+      final a1 = angle(p1), a2 = angle(p2);
+      final gap = _normAngle(a2 - a1);
+      if (gap < eps || gap > _tau - eps) return null;
+      return [
+        CadArc(
+          e.props,
+          center: center,
+          radius: radius,
+          startAngle: a2,
+          endAngle: a1,
+        ),
+      ];
+    case CadArc(:final center, :final radius, :final normal)
+        when normal.isUnitZ:
+      final sweep = _sweep(e.startAngle, e.endAngle);
+      double along((double, double) p) => _onSweep(
+        math.atan2(p.$2 - center.y, p.$1 - center.x) - e.startAngle,
+        sweep,
+      );
+      return _breakOpen(
+        sweep,
+        along(p1),
+        along(p2),
+        (from, to) => CadArc(
+          e.props,
+          center: center,
+          radius: radius,
+          startAngle: from == 0
+              ? e.startAngle
+              : _normAngle(e.startAngle + from),
+          endAngle: to == sweep ? e.endAngle : _normAngle(e.startAngle + to),
+        ),
+      );
+    case CadEllipse(:final center, :final majorAxis, :final ratio)
+        when canBreak(e):
+      final major = majorAxis.length;
+      final ux = majorAxis.x / major, uy = majorAxis.y / major;
+      double param((double, double) p) {
+        final dx = p.$1 - center.x, dy = p.$2 - center.y;
+        return math.atan2((dy * ux - dx * uy) / ratio, dx * ux + dy * uy);
+      }
+
+      CadEllipse piece(double from, double to) => CadEllipse(
+        e.props,
+        center: center,
+        majorAxis: majorAxis,
+        ratio: ratio,
+        startParam: from,
+        endParam: to,
+      );
+      final sweep = _sweep(e.startParam, e.endParam);
+      if (sweep > _tau - eps) {
+        final a1 = _normAngle(param(p1)), a2 = _normAngle(param(p2));
+        final gap = _normAngle(a2 - a1);
+        if (gap < eps || gap > _tau - eps) return null;
+        return [piece(a2, a1 > a2 ? a1 : a1 + _tau)];
+      }
+      return _breakOpen(
+        sweep,
+        _onSweep(param(p1) - e.startParam, sweep),
+        _onSweep(param(p2) - e.startParam, sweep),
+        (from, to) => piece(e.startParam + from, e.startParam + to),
+      );
+    case CadPolyline(:final vertices, :final normal)
+        when vertices.length >= 2 && (normal.isUnitZ || e.is3d):
+      final curves = curvesOf(e);
+      final n = curves.length.toDouble();
+      final a = _nearestOnPolyline(e, curves, p1);
+      final b = _nearestOnPolyline(e, curves, p2);
+      CadPolyline piece(double from, double to) =>
+          _polylinePiece(e, curves, from, to);
+      if (!e.closed) return _breakOpen(n, a, b, piece);
+      // The start of a closed polyline is also its end.
+      final lo = math.min(a % n, b % n), hi = math.max(a % n, b % n);
+      if (hi - lo < eps || hi - lo > n - eps) return [piece(lo, lo + n)];
+      final inside = _lengthBetween(curves, lo, hi);
+      return inside <= _lengthBetween(curves, 0, n) - inside
+          ? [piece(hi, lo + n)]
+          : [piece(lo, hi)];
+    default:
+      return null;
+  }
+}
+
+/// What is left of an open curve [length] long, in whatever unit its
+/// positions use, without the part between [a] and [b]. Null when that is
+/// all of it or none.
+List<CadEntity>? _breakOpen(
+  double length,
+  double a,
+  double b,
+  CadEntity Function(double from, double to) piece,
+) {
+  final eps = 1e-9 * length;
+  final lo = math.min(a, b), hi = math.max(a, b);
+  final before = lo > eps, after = hi < length - eps;
+  if (!before && !after) return null;
+  // Both points on the same end.
+  if (hi - lo <= eps && !(before && after)) return null;
+  return [if (before) piece(0, lo), if (after) piece(hi, length)];
+}
+
+/// [a] as a position on an arc of [sweep] radians, moved to the nearer
+/// end when it is off the arc.
+double _onSweep(double a, double sweep) {
+  final t = _normAngle(a);
+  if (t <= sweep) return t;
+  return t - sweep < _tau - t ? sweep : 0;
+}
+
+/// Length of [curves] between two positions along them.
+double _lengthBetween(List<CadCurve> curves, double from, double to) {
+  var sum = 0.0;
+  for (var i = 0; i < curves.length; i++) {
+    final part = math.min(to, i + 1.0) - math.max(from, i.toDouble());
+    if (part <= 0) continue;
+    sum +=
+        part *
+        switch (curves[i]) {
+          final CadSegment s => _distance((s.x0, s.y0), (s.x1, s.y1)),
+          final CadArcCurve c => c.r * c.sweep,
+        };
+  }
+  return sum;
+}
+
+// --- fillet and chamfer ---
+
+/// Where two lines cross, with the direction from there along the side
+/// of each that its pick point is on, and the end of each on that side.
+/// Null when the lines are parallel.
+({
+  (double, double) at,
+  (double, double) alongA,
+  (double, double) alongB,
+  CadVec3 farA,
+  CadVec3 farB,
+})?
+_cornerOf(
   CadLine a,
   (double, double) pickA,
   CadLine b,
   (double, double) pickB,
-  double radius,
 ) {
   final sa = CadSegment(a.start.x, a.start.y, a.end.x, a.end.y);
   final sb = CadSegment(b.start.x, b.start.y, b.end.x, b.end.y);
@@ -419,7 +843,58 @@ CadEntity? extendEntity(
     return ds >= de ? l.start : l.end;
   }
 
-  final fa = far(a, ua), fb = far(b, ub);
+  return (at: x, alongA: ua, alongB: ub, farA: far(a, ua), farB: far(b, ub));
+}
+
+/// Joins two lines with a straight edge that starts [distanceA] from
+/// their corner along [a] and ends [distanceB] along [b] (or a sharp
+/// corner when both are 0), keeping the side of each line its pick point
+/// is on (AutoCAD's CHAMFER). Returns the new first line, second line and
+/// edge (null for a corner), or null when the lines are parallel or too
+/// short.
+(CadLine, CadLine, CadLine?)? chamferLines(
+  CadLine a,
+  (double, double) pickA,
+  CadLine b,
+  (double, double) pickB,
+  double distanceA,
+  double distanceB,
+) {
+  final corner = _cornerOf(a, pickA, b, pickB);
+  if (corner == null) return null;
+  final (:at, :alongA, :alongB, :farA, :farB) = corner;
+  final sharp = distanceA <= 0 && distanceB <= 0;
+  // The point [d] from the corner, or null when none of the line is left.
+  CadVec3? cut(CadVec3 far, (double, double) u, double d) {
+    final length = (far.x - at.$1) * u.$1 + (far.y - at.$2) * u.$2;
+    if (length - d <= 1e-9) return null;
+    return CadVec3(at.$1 + u.$1 * d, at.$2 + u.$2 * d, far.z);
+  }
+
+  final ca = cut(farA, alongA, math.max(0, distanceA));
+  final cb = cut(farB, alongB, math.max(0, distanceB));
+  if (ca == null || cb == null) return null;
+  return (
+    CadLine(a.props, start: farA, end: ca),
+    CadLine(b.props, start: cb, end: farB),
+    sharp ? null : CadLine(a.props, start: ca, end: cb),
+  );
+}
+
+/// Joins two lines with an arc of [radius] (or a sharp corner when 0),
+/// keeping the side of each line its pick point is on (AutoCAD's
+/// FILLET). Returns the new first line, second line and arc (null for a
+/// corner), or null when the lines are parallel or too short.
+(CadLine, CadLine, CadArc?)? filletLines(
+  CadLine a,
+  (double, double) pickA,
+  CadLine b,
+  (double, double) pickB,
+  double radius,
+) {
+  final found = _cornerOf(a, pickA, b, pickB);
+  if (found == null) return null;
+  final (at: x, alongA: ua, alongB: ub, farA: fa, farB: fb) = found;
   if (radius <= 0) {
     final corner = CadVec3(x.$1, x.$2, fa.z);
     return (

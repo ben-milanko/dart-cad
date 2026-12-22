@@ -18,7 +18,9 @@ it.
 > the DartCAD app (`app/`). Not yet: pre-R13 DWG, most DGN dimension
 > kinds (wire-note arrows are drawn), multiline offset lines, point
 > symbols in custom line styles, per-view level masks on DGN references,
-> SHX fonts, DWG lineweights, leaders/tables/images.
+> the strokes of SHX fonts (a similar platform font stands in), DWG
+> lineweights, leaders/tables/images. MTEXT formatting (fonts, colours,
+> sizes, stacked fractions, indents and tabs) is drawn; columns are not.
 >
 > Editing: AutoCAD-style commands (draw, modify, trim/extend/fillet,
 > arrays), selection, grips, object snaps and undo, saved as AutoCAD 2000
@@ -61,7 +63,8 @@ link checker and artwork generator in `tool/site/`.
 5. ~~DWG 2004+ paged containers, including R2007's Reed-Solomon pages.~~
 6. ~~DGN V8 (OLE container, model and element streams, sheets and
    reference attachments).~~
-7. ~~Layout viewports, hatches, linetypes~~; xrefs, SHX/TTF text.
+7. ~~Layout viewports, hatches, linetypes~~; ~~TrueType fonts and MTEXT
+   formatting~~; xrefs, SHX text.
 8. ~~Trax integration: open DWG/DGN files from the file tile~~ (branch
    `feat/cad-viewer`, waiting on how Trax gets the packages).
 

@@ -182,6 +182,20 @@ void main() {
     );
     expect((await _pixel(hidden.record(), 32, 32)).a, 0);
 
+    // Nor does a visible layer in a block inserted on a hidden frozen one.
+    final frozen = CadPictureRecorder(
+      displayList: CadDisplayList(
+        [
+          CadFill('A', 0xFF0000, fill.rings)..frozenBy = const ['ICE'],
+        ],
+        layers: const ['A'],
+      ),
+      origin: Offset.zero,
+      isLayerVisible: (l) => l != 'ICE',
+      foreground: const Color(0xFFFFFFFF),
+    );
+    expect((await _pixel(frozen.record(), 32, 32)).a, 0);
+
     // A clip group cuts the fill to its window.
     final clipped = CadPictureRecorder(
       displayList: CadDisplayList(

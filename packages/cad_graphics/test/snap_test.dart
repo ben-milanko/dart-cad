@@ -24,6 +24,34 @@ void main() {
       expect(idx.nearest(15, 15, 1), isNull);
     });
 
+    test('finds the same vertices when one lies far away', () {
+      final random = math.Random(5);
+      final pts = [
+        for (var i = 0; i < 2000; i++)
+          (random.nextDouble() * 100, random.nextDouble() * 100),
+        (1e9, -1e9),
+      ];
+      final idx = CadSnapIndex(
+        CadDisplayList(
+          [
+            for (final (x, y) in pts) _line('A', [x, y]),
+          ],
+          layers: ['A'],
+        ),
+      );
+      for (var q = 0; q < 200; q++) {
+        final x = random.nextDouble() * 110 - 5;
+        final y = random.nextDouble() * 110 - 5;
+        double d((double, double) p) =>
+            math.sqrt(math.pow(p.$1 - x, 2) + math.pow(p.$2 - y, 2));
+        final want = pts.reduce((a, b) => d(b) < d(a) ? b : a);
+        final got = idx.nearest(x, y, 2);
+        expect(got == null ? null : (got.x, got.y), d(want) <= 2 ? want : null);
+      }
+      final far = idx.nearest(1e9, -1e9, 1)!;
+      expect((far.x, far.y), (1e9, -1e9));
+    });
+
     test('skips layers the filter rejects', () {
       final dl = CadDisplayList(
         [
