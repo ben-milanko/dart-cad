@@ -184,6 +184,16 @@ class _DxfWriter {
   var _next = 0x30;
   int _alloc() => _next++;
 
+  /// In the list being written: handles set aside for hatches that follow
+  /// their boundary and the objects in it, which name each other.
+  final _linked = Map<CadEntity, int>.identity();
+
+  /// The hatches that follow an object, by handle.
+  final _followers = Map<CadEntity, List<int>>.identity();
+
+  /// The entity [_head] writes next, until it has.
+  CadEntity? _writing;
+
   late final _layers = _Names(isXrefName: _isXrefName);
   late final _ltypes = _Names(isXrefName: _isXrefName);
   late final _styles = _Names(isXrefName: _isXrefName);
@@ -876,10 +886,31 @@ class _DxfWriter {
   // ------------------------------------------------------------- entities
 
   void _writeEntities(_Out o, List<CadEntity> entities, int owner, bool paper) {
+    _linkHatches(entities);
     var viewportId = 0;
     for (final e in entities) {
       if (e is CadViewport) viewportId++;
       _entity(o, e, owner, paper, viewportId);
+    }
+  }
+
+  void _linkHatches(List<CadEntity> entities) {
+    _linked.clear();
+    _followers.clear();
+    final here = Set<CadEntity>.identity()..addAll(entities);
+    for (final h in here) {
+      if (h is! CadHatch ||
+          h.boundary.isEmpty ||
+          h.loopSources.length != h.loops.length ||
+          !h.boundary.every(here.contains)) {
+        continue;
+      }
+      final handle = _linked[h] = _alloc();
+      for (final i in {...h.loopSources.expand((l) => l)}) {
+        final e = h.boundary[i];
+        _linked[e] ??= _alloc();
+        (_followers[e] ??= []).add(handle);
+      }
     }
   }
 
@@ -891,10 +922,20 @@ class _DxfWriter {
     bool paper, {
     int extension = 0,
   }) {
-    final handle = _alloc();
+    // What follows a POLYLINE or an INSERT comes here too, but isn't it.
+    final e = _writing;
+    _writing = null;
+    final handle = _linked[e] ?? _alloc();
     o
       ..raw(0, type)
       ..h(5, handle);
+    if (_followers[e] case final hatches?) {
+      o.raw(102, '{ACAD_REACTORS');
+      for (final h in hatches) {
+        o.h(330, h);
+      }
+      o.raw(102, '}');
+    }
     if (extension != 0) {
       o
         ..raw(102, '{ACAD_XDICTIONARY')
@@ -936,6 +977,7 @@ class _DxfWriter {
   }
 
   void _entity(_Out o, CadEntity e, int owner, bool paper, int viewportId) {
+    _writing = e;
     final p = e.props;
     switch (e) {
       case CadLine():
@@ -1582,6 +1624,7 @@ class _DxfWriter {
   }
 
   void _hatch(_Out o, CadHatch e, int owner, bool paper) {
+    final linked = _linked.containsKey(e);
     _head(o, 'HATCH', e.props, owner, paper);
     final name = e.pattern.isNotEmpty
         ? e.pattern
@@ -1594,7 +1637,7 @@ class _DxfWriter {
       ..pt(210, e.normal)
       ..str(2, name)
       ..i(70, e.solid ? 1 : 0)
-      ..i(71, 0)
+      ..i(71, linked ? 1 : 0)
       ..i(91, e.loops.length);
     for (var i = 0; i < e.loops.length; i++) {
       final loop = e.loops[i];
@@ -1608,7 +1651,11 @@ class _DxfWriter {
         o.pt2(10, v.x, v.y);
         if (bulges) o.d(42, v.bulge);
       }
-      o.i(97, 0);
+      final sources = linked ? e.loopSources[i] : const <int>[];
+      o.i(97, sources.length);
+      for (final s in sources) {
+        o.h(330, _linked[e.boundary[s]]!);
+      }
     }
     o
       ..i(75, 0)
@@ -1632,7 +1679,9 @@ class _DxfWriter {
         }
       }
     }
-    o.i(98, 0);
+    final seed = e.normal.isUnitZ ? e.seed : null;
+    o.i(98, seed == null ? 0 : 1);
+    if (seed != null) o.pt2(10, seed.x, seed.y);
   }
 
   // -------------------------------------------------------------- objects

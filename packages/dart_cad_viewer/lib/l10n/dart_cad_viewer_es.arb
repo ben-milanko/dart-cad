@@ -294,5 +294,13 @@
   "promptReferenceLength": "Precise longitud de referencia <1>",
   "promptNewAngle": "Precise ángulo nuevo",
   "promptNewLength": "Precise longitud nueva",
-  "notePolylineWidth": "El grosor de línea actual es {width}"
+  "notePolylineWidth": "El grosor de línea actual es {width}",
+  "keywordAll": "Todo",
+  "keywordLast": "Último",
+  "keywordPrevious": "Previo",
+  "keywordFence": "Borde",
+  "keywordBase": "Base",
+  "keywordExit": "Salir",
+  "promptStretchPoint": "Precise punto de estiramiento",
+  "promptRemoveObjects": "Designe objetos que quitar de la selección"
 }

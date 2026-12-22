@@ -155,9 +155,15 @@ class _DxfReader {
   final _blockBases = <String, CadVec3>{};
   final _mlineStyles = <String, CadMLineStyle>{};
   final _drawOrders = <_Rec>[];
+  var _keepHandles = false;
   var _wipeoutFrames = true;
 
-  /// Handles by entity, kept only when there is a draw order to apply.
+  /// For each hatch that follows its boundary, the handles of the objects
+  /// along each loop.
+  final _hatchSources = Map<CadHatch, List<List<String>>>.identity();
+
+  /// Handles by entity, kept only when there is a draw order to apply or a
+  /// hatch follows something.
   final _entityHandles = Map<CadEntity, String>.identity();
   final _attdefs = <String, List<CadAttributeDefinition>>{};
   var _badNumbers = 0;
@@ -210,6 +216,8 @@ class _DxfReader {
           _wipeoutFrames = r.i(70, 1) != 0;
         case 'SORTENTSTABLE':
           _drawOrders.add(r);
+        case 'HATCH' when r.i(71) & 1 != 0:
+          _keepHandles = true;
       }
     }
     _findClips(recs);
@@ -615,8 +623,8 @@ class _DxfReader {
       'LWPOLYLINE' => on(70, 128), // linetype through the vertices
       // Curve-fit, splined and meshed polylines become what they draw.
       'POLYLINE' => on(70, 2 | 4 | 16 | 64 | 128),
-      // Associative, or a gradient.
-      'HATCH' => on(71, 1) || on(450, 1),
+      // A gradient.
+      'HATCH' => on(450, 1),
       // The link to its note.
       'LEADER' => (int.tryParse(r.raw(340)?.trim() ?? '', radix: 16) ?? 0) != 0,
       _ => false,
@@ -659,7 +667,7 @@ class _DxfReader {
         if (_losesDetail(x)) _simplify(x.type);
       }
     }
-    if (_drawOrders.isNotEmpty) {
+    if (_keepHandles || _drawOrders.isNotEmpty) {
       if (r.handle case final h?) {
         for (final e in out) {
           _entityHandles[e] = h;
@@ -1504,6 +1512,7 @@ class _DxfReader {
     }
     normal = CadVec3(nx, ny, nz);
     final loops = <List<CadPolylineVertex>>[];
+    final sources = <List<String>>[];
     // Every path starts with a 92 and the style (75) follows the last, so
     // the stored counts, which can be wrong, aren't needed.
     while (c.skipTo(92, before: 75)) {
@@ -1522,11 +1531,13 @@ class _DxfReader {
       } else {
         loops.add(_edges(c));
       }
+      final along = <String>[];
       if (c.take(97) != null) {
         while (c.peek == 330) {
-          c.next();
+          along.add(c.next().value.trim().toUpperCase());
         }
       }
+      sources.add(along);
     }
     final lines = <CadHatchLine>[];
     double? angle, bx, by, ox, oy;
@@ -1546,10 +1557,15 @@ class _DxfReader {
       dashes = [];
     }
 
+    CadVec3? seed;
     var inLines = false;
     while (!c.done) {
       final t = c.next();
-      if (t.code == 98) break;
+      if (t.code == 98) {
+        final x = c.takeD(10), y = c.takeD(20);
+        if (x != null && y != null && normal.isUnitZ) seed = CadVec3(x, y);
+        break;
+      }
       if (t.code == 78) inLines = true;
       if (!inLines) continue;
       final v = toDouble(t.value, 0);
@@ -1570,7 +1586,7 @@ class _DxfReader {
       }
     }
     flush();
-    return CadHatch(
+    final hatch = CadHatch(
       p,
       loops: loops,
       solid: solid,
@@ -1578,7 +1594,45 @@ class _DxfReader {
       patternLines: solid ? const [] : lines,
       elevation: elevation,
       normal: normal,
+      seed: seed,
     );
+    if (r.i(71) & 1 != 0) _hatchSources[hatch] = sources;
+    return hatch;
+  }
+
+  /// Links the hatches in [entities] to the objects they follow. One whose
+  /// objects aren't all there becomes a plain hatch.
+  void _linkHatches(List<CadEntity> entities) {
+    if (_hatchSources.isEmpty) return;
+    final byHandle = {for (final e in entities) ?_entityHandles[e]: e};
+    for (var i = 0; i < entities.length; i++) {
+      final h = entities[i];
+      if (h is! CadHatch) continue;
+      final sources = _hatchSources[h];
+      if (sources == null) continue;
+      final handles = {for (final l in sources) ...l}.toList();
+      final boundary = [for (final s in handles) ?byHandle[s]];
+      if (handles.isEmpty ||
+          boundary.length < handles.length ||
+          h.seed == null) {
+        _simplify('HATCH');
+        continue;
+      }
+      entities[i] = CadHatch(
+        h.props,
+        loops: h.loops,
+        solid: h.solid,
+        pattern: h.pattern,
+        patternLines: h.patternLines,
+        elevation: h.elevation,
+        normal: h.normal,
+        boundary: boundary,
+        loopSources: [
+          for (final l in sources) [for (final s in l) handles.indexOf(s)],
+        ],
+        seed: h.seed,
+      );
+    }
   }
 
   /// An edge-defined hatch boundary, as one loop.
@@ -1693,6 +1747,7 @@ class _DxfReader {
       final entities = upper == '*MODEL_SPACE' ? _model : _contents[upper];
       if (entities != null) _sortByDrawOrder(entities, r);
     }
+    [_model, ..._contents.values].forEach(_linkHatches);
     final blocks = <String, CadBlock>{};
     final defined = <String>{};
     for (final b in _blockDefs) {

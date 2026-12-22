@@ -1906,6 +1906,54 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Current line width is {width}'**
   String notePolylineWidth(String width);
+
+  /// Option while selecting objects: select everything. Typed as ALL.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get keywordAll;
+
+  /// Option while selecting objects: the object drawn last.
+  ///
+  /// In en, this message translates to:
+  /// **'Last'**
+  String get keywordLast;
+
+  /// Option while selecting objects: what the last command worked on.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get keywordPrevious;
+
+  /// Option while selecting objects: draw a line, and select what it crosses.
+  ///
+  /// In en, this message translates to:
+  /// **'Fence'**
+  String get keywordFence;
+
+  /// Option while moving a grip: measure from another point.
+  ///
+  /// In en, this message translates to:
+  /// **'Base'**
+  String get keywordBase;
+
+  /// Option while moving a grip: finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get keywordExit;
+
+  /// Prompt while moving a grip of an object: where it goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify stretch point'**
+  String get promptStretchPoint;
+
+  /// Prompt while picking objects to take out of the selection (REMOVE).
+  ///
+  /// In en, this message translates to:
+  /// **'Select objects to remove from the selection'**
+  String get promptRemoveObjects;
 }
 
 class _DartCadViewerLocalizationsDelegate
