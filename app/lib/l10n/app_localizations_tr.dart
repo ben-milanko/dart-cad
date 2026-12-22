@@ -1355,4 +1355,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'PDF\'deki şu resimler dosyada yok: $files';
   }
+
+  @override
+  String get viewPerspective => 'Perspektif';
 }

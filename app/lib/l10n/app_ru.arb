@@ -377,5 +377,6 @@
   "importPdfLeftOut": "Пропущено: {items}",
   "importPdfNothing": "В {name} нечего импортировать",
   "pdfNeedsPassword": "{name} защищён паролем, поэтому его нельзя открыть",
-  "picturesNotSaved": "Этих изображений из PDF нет в файле: {files}"
+  "picturesNotSaved": "Этих изображений из PDF нет в файле: {files}",
+  "viewPerspective": "Перспектива"
 }

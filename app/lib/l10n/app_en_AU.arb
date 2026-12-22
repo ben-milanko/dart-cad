@@ -377,5 +377,6 @@
   "importPdfLeftOut": "Left out: {items}",
   "importPdfNothing": "Nothing to import was found in {name}",
   "pdfNeedsPassword": "{name} is protected with a password, so it can't be opened",
-  "picturesNotSaved": "These pictures from the PDF aren't in the file: {files}"
+  "picturesNotSaved": "These pictures from the PDF aren't in the file: {files}",
+  "viewPerspective": "Perspective"
 }

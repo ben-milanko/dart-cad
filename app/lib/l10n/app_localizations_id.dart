@@ -1352,4 +1352,7 @@ class AppLocalizationsId extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'Citra dari PDF ini tidak ada di file: $files';
   }
+
+  @override
+  String get viewPerspective => 'Perspektif';
 }

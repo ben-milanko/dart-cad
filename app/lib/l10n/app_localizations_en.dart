@@ -1353,6 +1353,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'These pictures from the PDF aren\'t in the file: $files';
   }
+
+  @override
+  String get viewPerspective => 'Perspective';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2700,6 +2703,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String picturesNotSaved(String files) {
     return 'These pictures from the PDF aren\'t in the file: $files';
   }
+
+  @override
+  String get viewPerspective => 'Perspective';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4047,4 +4053,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String picturesNotSaved(String files) {
     return 'These pictures from the PDF aren\'t in the file: $files';
   }
+
+  @override
+  String get viewPerspective => 'Perspective';
 }

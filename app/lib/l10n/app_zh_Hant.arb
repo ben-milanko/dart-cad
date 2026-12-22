@@ -377,5 +377,6 @@
   "importPdfLeftOut": "未包含：{items}",
   "importPdfNothing": "在 {name} 中找不到可匯入的內容",
   "pdfNeedsPassword": "{name} 受密碼保護，無法開啟",
-  "picturesNotSaved": "檔案中不含 PDF 的以下影像：{files}"
+  "picturesNotSaved": "檔案中不含 PDF 的以下影像：{files}",
+  "viewPerspective": "透視"
 }

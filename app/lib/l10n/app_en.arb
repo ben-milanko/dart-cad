@@ -1787,5 +1787,9 @@
         "type": "String"
       }
     }
+  },
+  "viewPerspective": "Perspective",
+  "@viewPerspective": {
+    "description": "3D view, on or off: what is further away looks smaller."
   }
 }

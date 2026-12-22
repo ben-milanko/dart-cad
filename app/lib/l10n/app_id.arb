@@ -377,5 +377,6 @@
   "importPdfLeftOut": "Tidak disertakan: {items}",
   "importPdfNothing": "Tidak ada yang bisa diimpor di {name}",
   "pdfNeedsPassword": "{name} dilindungi kata sandi sehingga tidak dapat dibuka",
-  "picturesNotSaved": "Citra dari PDF ini tidak ada di file: {files}"
+  "picturesNotSaved": "Citra dari PDF ini tidak ada di file: {files}",
+  "viewPerspective": "Perspektif"
 }

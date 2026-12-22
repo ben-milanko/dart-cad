@@ -1340,4 +1340,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'PDF의 다음 이미지는 파일에 없습니다: $files';
   }
+
+  @override
+  String get viewPerspective => '원근 투영';
 }
