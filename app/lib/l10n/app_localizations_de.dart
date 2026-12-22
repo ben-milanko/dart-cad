@@ -1166,4 +1166,24 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.';
+
+  @override
+  String get solidUnion => 'Vereinigung';
+
+  @override
+  String get solidSubtraction => 'Differenz';
+
+  @override
+  String get solidIntersection => 'Schnittmenge';
+
+  @override
+  String get solidPickOther =>
+      'Klicken Sie auf den Volumenkörper, mit dem kombiniert wird.';
+
+  @override
+  String get solidPickTool =>
+      'Klicken Sie auf den Volumenkörper, der abgezogen wird.';
+
+  @override
+  String get solidSeparate => 'Trennen';
 }

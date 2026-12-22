@@ -326,5 +326,11 @@
   "sheetOpenBottom": "底部開口",
   "sheetMakeStamp": "轉換為沖壓",
   "sheetDeleteForm": "刪除",
-  "sheetProblemFormNoRoom": "沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。"
+  "sheetProblemFormNoRoom": "沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。",
+  "solidUnion": "聯集",
+  "solidSubtraction": "差集",
+  "solidIntersection": "交集",
+  "solidPickOther": "按一下要與之組合的實體。",
+  "solidPickTool": "按一下要減去的實體。",
+  "solidSeparate": "分離"
 }

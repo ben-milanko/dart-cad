@@ -1164,4 +1164,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Un embouti ou une persienne est trop près d\'un bord, d\'un pli, d\'un trou ou d\'un autre.';
+
+  @override
+  String get solidUnion => 'Union';
+
+  @override
+  String get solidSubtraction => 'Soustraction';
+
+  @override
+  String get solidIntersection => 'Intersection';
+
+  @override
+  String get solidPickOther => 'Cliquez sur le solide à combiner.';
+
+  @override
+  String get solidPickTool => 'Cliquez sur le solide à retirer.';
+
+  @override
+  String get solidSeparate => 'Séparer';
 }

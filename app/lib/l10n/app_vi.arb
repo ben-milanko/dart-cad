@@ -326,5 +326,11 @@
   "sheetOpenBottom": "Đáy hở",
   "sheetMakeStamp": "Chuyển thành dập nổi",
   "sheetDeleteForm": "Xóa",
-  "sheetProblemFormNoRoom": "Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác."
+  "sheetProblemFormNoRoom": "Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác.",
+  "solidUnion": "Hợp",
+  "solidSubtraction": "Trừ",
+  "solidIntersection": "Giao",
+  "solidPickOther": "Nhấp vào khối cần kết hợp.",
+  "solidPickTool": "Nhấp vào khối cần trừ đi.",
+  "solidSeparate": "Tách rời"
 }

@@ -1162,4 +1162,22 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Un\'imbutitura o una feritoia è troppo vicina a un bordo, una piega, un foro o un\'altra.';
+
+  @override
+  String get solidUnion => 'Unione';
+
+  @override
+  String get solidSubtraction => 'Sottrazione';
+
+  @override
+  String get solidIntersection => 'Intersezione';
+
+  @override
+  String get solidPickOther => 'Fare clic sul solido con cui combinarlo.';
+
+  @override
+  String get solidPickTool => 'Fare clic sul solido da sottrarre.';
+
+  @override
+  String get solidSeparate => 'Separa';
 }

@@ -1164,4 +1164,22 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।';
+
+  @override
+  String get solidUnion => 'संघ';
+
+  @override
+  String get solidSubtraction => 'घटाव';
+
+  @override
+  String get solidIntersection => 'प्रतिच्छेदन';
+
+  @override
+  String get solidPickOther => 'जिस ठोस के साथ जोड़ना है उस पर क्लिक करें।';
+
+  @override
+  String get solidPickTool => 'जिस ठोस को काटकर हटाना है उस पर क्लिक करें।';
+
+  @override
+  String get solidSeparate => 'अलग करें';
 }

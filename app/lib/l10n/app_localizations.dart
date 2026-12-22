@@ -2095,6 +2095,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A stamp or louvre is too close to an edge, a bend, a hole or another one.'**
   String get sheetProblemFormNoRoom;
+
+  /// Two or more solids joined; names the result and the button.
+  ///
+  /// In en, this message translates to:
+  /// **'Union'**
+  String get solidUnion;
+
+  /// One solid with others cut out of it; names the result and the button.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtraction'**
+  String get solidSubtraction;
+
+  /// What solids have in common; names the result and the button.
+  ///
+  /// In en, this message translates to:
+  /// **'Intersection'**
+  String get solidIntersection;
+
+  /// Hint after Union or Intersection is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the solid to combine it with.'**
+  String get solidPickOther;
+
+  /// Hint after Subtraction is chosen: the picked solid is removed from the first.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the solid to cut away.'**
+  String get solidPickTool;
+
+  /// Button: takes a combined solid apart into the original ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate'**
+  String get solidSeparate;
 }
 
 class _AppLocalizationsDelegate

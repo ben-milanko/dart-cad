@@ -326,5 +326,11 @@
   "sheetOpenBottom": "Otwarte dno",
   "sheetMakeStamp": "Zamień na przetłoczenie",
   "sheetDeleteForm": "Usuń",
-  "sheetProblemFormNoRoom": "Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu."
+  "sheetProblemFormNoRoom": "Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.",
+  "solidUnion": "Suma",
+  "solidSubtraction": "Różnica",
+  "solidIntersection": "Część wspólna",
+  "solidPickOther": "Kliknij bryłę, z którą połączyć.",
+  "solidPickTool": "Kliknij bryłę do odjęcia.",
+  "solidSeparate": "Rozdziel"
 }

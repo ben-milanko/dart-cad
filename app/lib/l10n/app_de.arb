@@ -326,5 +326,11 @@
   "sheetOpenBottom": "Boden offen",
   "sheetMakeStamp": "In Prägung umwandeln",
   "sheetDeleteForm": "Löschen",
-  "sheetProblemFormNoRoom": "Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element."
+  "sheetProblemFormNoRoom": "Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.",
+  "solidUnion": "Vereinigung",
+  "solidSubtraction": "Differenz",
+  "solidIntersection": "Schnittmenge",
+  "solidPickOther": "Klicken Sie auf den Volumenkörper, mit dem kombiniert wird.",
+  "solidPickTool": "Klicken Sie auf den Volumenkörper, der abgezogen wird.",
+  "solidSeparate": "Trennen"
 }

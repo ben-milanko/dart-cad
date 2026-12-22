@@ -1150,4 +1150,22 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       '스탬프나 루버가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.';
+
+  @override
+  String get solidUnion => '합집합';
+
+  @override
+  String get solidSubtraction => '차집합';
+
+  @override
+  String get solidIntersection => '교집합';
+
+  @override
+  String get solidPickOther => '결합할 솔리드를 클릭하세요.';
+
+  @override
+  String get solidPickTool => '빼낼 솔리드를 클릭하세요.';
+
+  @override
+  String get solidSeparate => '분리';
 }

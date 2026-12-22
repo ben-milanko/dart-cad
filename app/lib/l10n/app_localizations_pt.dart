@@ -1163,4 +1163,22 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Um estampo ou uma veneziana está perto demais de uma borda, uma dobra, um furo ou outro.';
+
+  @override
+  String get solidUnion => 'União';
+
+  @override
+  String get solidSubtraction => 'Subtração';
+
+  @override
+  String get solidIntersection => 'Interseção';
+
+  @override
+  String get solidPickOther => 'Clique no sólido com o qual combinar.';
+
+  @override
+  String get solidPickTool => 'Clique no sólido a subtrair.';
+
+  @override
+  String get solidSeparate => 'Separar';
 }

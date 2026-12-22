@@ -326,5 +326,11 @@
   "sheetOpenBottom": "खुला तल",
   "sheetMakeStamp": "स्टैम्प बनाएँ",
   "sheetDeleteForm": "हटाएँ",
-  "sheetProblemFormNoRoom": "कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।"
+  "sheetProblemFormNoRoom": "कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।",
+  "solidUnion": "संघ",
+  "solidSubtraction": "घटाव",
+  "solidIntersection": "प्रतिच्छेदन",
+  "solidPickOther": "जिस ठोस के साथ जोड़ना है उस पर क्लिक करें।",
+  "solidPickTool": "जिस ठोस को काटकर हटाना है उस पर क्लिक करें।",
+  "solidSeparate": "अलग करें"
 }

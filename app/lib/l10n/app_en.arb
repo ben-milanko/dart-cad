@@ -1532,5 +1532,29 @@
   "sheetProblemFormNoRoom": "A stamp or louvre is too close to an edge, a bend, a hole or another one.",
   "@sheetProblemFormNoRoom": {
     "description": "Warning under the flat pattern."
+  },
+  "solidUnion": "Union",
+  "@solidUnion": {
+    "description": "Two or more solids joined; names the result and the button."
+  },
+  "solidSubtraction": "Subtraction",
+  "@solidSubtraction": {
+    "description": "One solid with others cut out of it; names the result and the button."
+  },
+  "solidIntersection": "Intersection",
+  "@solidIntersection": {
+    "description": "What solids have in common; names the result and the button."
+  },
+  "solidPickOther": "Click the solid to combine it with.",
+  "@solidPickOther": {
+    "description": "Hint after Union or Intersection is chosen."
+  },
+  "solidPickTool": "Click the solid to cut away.",
+  "@solidPickTool": {
+    "description": "Hint after Subtraction is chosen: the picked solid is removed from the first."
+  },
+  "solidSeparate": "Separate",
+  "@solidSeparate": {
+    "description": "Button: takes a combined solid apart into the original ones."
   }
 }
