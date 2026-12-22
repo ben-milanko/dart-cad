@@ -331,6 +331,34 @@ void main() {
       // Wider than its radius it would cross itself: a fill per piece.
       expect(arc(30).length, greaterThan(2));
     });
+
+    test('a ring of two half circles is one fill without seams', () {
+      List<CadFill> ring(double width, [double end = 0]) => _model([
+        CadPolyline(
+          _p,
+          closed: true,
+          constantWidth: width,
+          vertices: [
+            CadPolylineVertex(-4, 1, bulge: 1, endWidth: end),
+            const CadPolylineVertex(6, 1, bulge: 1),
+          ],
+        ),
+      ]).cast<CadFill>();
+      void circle(List<double> r, double radius) {
+        for (var i = 0; i < r.length; i += 2) {
+          final x = r[i] - 1, y = r[i + 1] - 1;
+          expect(math.sqrt(x * x + y * y), closeTo(radius, 1e-3));
+        }
+      }
+
+      final [outer, inner] = ring(4).single.rings;
+      circle(outer, 7);
+      circle(inner, 3);
+      // As wide as it is round: a disc.
+      circle(ring(10).single.rings.single, 10);
+      // Tapered ones stay two bands.
+      expect(ring(4, 2), hasLength(2));
+    });
   });
 
   group('solids and faces', () {
