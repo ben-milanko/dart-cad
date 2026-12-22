@@ -35,6 +35,173 @@ void _same((double, double) a, (double, double) b) {
 }
 
 void main() {
+  group('cut to a shape', () {
+    const p = CadEntityProps(layer: 'Cut');
+    CadPolyline poly(List<(double, double)> ps, {double bulge = 0}) =>
+        CadPolyline(
+          p,
+          vertices: [
+            for (final (x, y) in ps) CadPolylineVertex(x, y, bulge: bulge),
+          ],
+          closed: true,
+        );
+    final triangle = poly([(40, 30), (80, 30), (40, 50)]);
+    final cut = cutViewport(_view, triangle);
+
+    void box(CadViewport v, double x0, double y0, double x1, double y1) {
+      final b = viewportBounds(v);
+      for (final (is_, want) in [
+        (b.minX, x0),
+        (b.minY, y0),
+        (b.maxX, x1),
+        (b.maxY, y1),
+      ]) {
+        expect(is_, closeTo(want, 1e-6));
+      }
+    }
+
+    test('the window is the box round it, and the model stays put', () {
+      box(cut, 40, 30, 80, 50);
+      expect(cut.boundary, same(triangle));
+      expect(cut.scale, closeTo(_view.scale, 1e-12));
+      _same(_shown(cut, 3, 4), _shown(_view, 3, 4));
+      expect(viewportHolds(cut, 45, 35), isTrue);
+      expect(viewportHolds(cut, 78, 48), isFalse, reason: 'in the box only');
+      final back = cutViewport(cut, null);
+      expect(back.boundary, isNull);
+      box(back, 40, 30, 80, 50);
+      expect(viewportHolds(back, 78, 48), isTrue);
+      expect(copyViewport(cut, on: false).boundary, same(triangle));
+    });
+
+    test('its corners are snapped to, and a rectangle holds its sides', () {
+      final sheet = CadBlock(
+        '*Paper_Space',
+        entities: [sheetViewport(_box(0, 0, 100, 100)), cut],
+      );
+      const layout = CadLayout('Sheet', block: '*Paper_Space');
+      final list = CadDisplayListBuilder(
+        CadDrawing(blocks: {sheet.name: sheet}, layouts: const [layout]),
+      ).buildLayout(layout);
+      final hit = CadOsnap(CadPickIndex(list)).find(79.5, 30, 1)!;
+      expect((hit.x, hit.y, hit.mode), (80, 30, CadOsnapMode.endpoint));
+      expect(hit.entity, same(cut));
+
+      expect(viewportHolds(_view, 60, 45), isTrue);
+      expect(viewportHolds(_view, 61, 45), isFalse);
+    });
+
+    test('only by what is closed and flat', () {
+      CadCircle circle(CadVec3 normal) =>
+          CadCircle(p, center: CadVec3.zero, radius: 1, normal: normal);
+      expect(canCutViewport(triangle), isTrue);
+      expect(canCutViewport(circle(CadVec3.unitZ)), isTrue);
+      expect(canCutViewport(circle(const CadVec3(0, 0, -1))), isTrue);
+      expect(canCutViewport(circle(const CadVec3(0, 1, 1))), isFalse);
+      expect(canCutViewport(poly([(0, 0), (1, 1)])), isFalse);
+      expect(
+        canCutViewport(
+          const CadLine(p, start: CadVec3.zero, end: CadVec3(1, 1)),
+        ),
+        isFalse,
+      );
+      expect(
+        canCutViewport(
+          const CadSpline(
+            p,
+            degree: 1,
+            knots: [0, 0, 1, 2, 3, 3],
+            controlPoints: [
+              CadVec3(0, 0),
+              CadVec3(4, 0),
+              CadVec3(0, 3),
+              CadVec3(0, 0),
+            ],
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('the shape moves, turns and scales with it', () {
+      final moved =
+          transformEntity(cut, CadTransforms.move(5, 1)) as CadViewport;
+      box(moved, 45, 31, 85, 51);
+      final turned = transformEntity(
+        cut,
+        CadTransforms.rotate(40, 30, math.pi / 2),
+      ) as CadViewport;
+      box(turned, 20, 30, 40, 70);
+      expect(turned.scale, closeTo(cut.scale, 1e-12));
+      final half =
+          transformEntity(cut, CadTransforms.scale(40, 30, 0.5)) as CadViewport;
+      box(half, 40, 30, 60, 40);
+      expect(half.viewHeight, closeTo(cut.viewHeight, 1e-9));
+    });
+
+    test('resizing stretches it', () {
+      final wide = resizeViewport(cut, _box(0, 0, 80, 20));
+      box(wide, 0, 0, 80, 20);
+      final vs = (wide.boundary as CadPolyline).vertices;
+      expect([for (final v in vs) (v.x, v.y)], [(0, 0), (80, 0), (0, 20)]);
+      _same(_shown(wide, 3, 4), _shown(_view, 3, 4));
+      // A circle becomes an ellipse, and one drawn as a polyline short sides.
+      const circle = CadCircle(p, center: CadVec3(5, 5), radius: 5);
+      final round = resizeViewport(
+        cutViewport(_view, circle),
+        _box(0, 0, 20, 10),
+      );
+      expect(round.boundary, isA<CadEllipse>());
+      box(round, 0, 0, 20, 10);
+      final arcs = resizeViewport(
+        cutViewport(_view, poly([(0, 5), (10, 5)], bulge: 1)),
+        _box(0, 0, 20, 10),
+      );
+      box(arcs, 0, 0, 20, 10);
+      expect(arcs.boundary!.props.layer, 'Cut');
+      expect(areaOf(arcs.boundary!)!.area, closeTo(math.pi * 50, 0.1));
+    });
+
+    test('its grips are those of the shape', () {
+      final grips = gripsOf(cut);
+      expect(grips.first.kind, CadGripKind.move);
+      final corner = grips.firstWhere((g) => g.x == 80 && g.y == 30);
+      final next = moveGrip(cut, corner, 100, 30) as CadViewport;
+      box(next, 40, 30, 100, 50);
+      _same(_shown(next, 3, 4), _shown(_view, 3, 4));
+      expect(
+        moveGrip(cut, corner, 40, 40),
+        same(cut),
+        reason: 'nothing left of it',
+      );
+      box(moveGrip(cut, grips.first, 61, 40) as CadViewport, 41, 30, 81, 50);
+    });
+
+    test('its layer counts as one of the viewport\'s', () {
+      expect(layersOf(cut), ['VP', 'Cut']);
+      final other = withProps(cut, const CadEntityProps(layer: 'X'));
+      expect(layersOf(other), ['X', 'X']);
+      expect(layersOf(withLayerRenamed(cut, 'cut', 'New')), ['VP', 'New']);
+      expect(layersOf(withLayerRenamed(cut, 'vp', 'New')), ['New', 'Cut']);
+      expect(withLayerRenamed(cut, 'B', 'New'), same(cut));
+
+      final d = CadDrawing(
+        layers: {
+          for (final n in ['0', 'A', 'VP', 'Cut', 'Unused']) n: CadLayer(n),
+        },
+        blocks: {
+          '*Paper_Space': CadBlock('*Paper_Space', entities: [cut]),
+        },
+        layouts: const [CadLayout('Sheet', block: '*Paper_Space')],
+      );
+      final (_, define) = CadClipboard(d, [cut]).pasteInto(CadDrawing());
+      expect(
+        define.layers.map((l) => l.name),
+        containsAll(<String>['VP', 'Cut']),
+      );
+    });
+  });
+
   test('copying keeps what is not replaced', () {
     final v = copyViewport(_view, on: false, twist: 1);
     expect((v.on, v.twist, v.locked), (false, 1.0, true));

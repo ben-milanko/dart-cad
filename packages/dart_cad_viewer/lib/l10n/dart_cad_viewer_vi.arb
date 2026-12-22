@@ -512,5 +512,11 @@
   "noteUnused": "Không dùng: {list}",
   "notePurged": "Đã xóa: {list}",
   "promptBlocksAlong": "Xoay các khối theo đối tượng? <Có>",
-  "noteBlocksAdded": "Số khối đã thêm: {count}"
+  "noteBlocksAdded": "Số khối đã thêm: {count}",
+  "commandClipViewport": "Cắt khung nhìn",
+  "helpVpclip": "Cắt khung nhìn theo hình khác",
+  "promptViewport": "Chọn một khung nhìn",
+  "promptViewportShape": "Chọn một đối tượng khép kín làm cạnh khung nhìn",
+  "noteViewportShape": "Khung nhìn có thể được cắt theo đa tuyến khép kín, đường tròn, elip hoặc spline khép kín nằm phẳng trên trang giấy.",
+  "keywordDelete": "Xóa"
 }

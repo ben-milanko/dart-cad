@@ -374,8 +374,7 @@ class CadViewController extends ChangeNotifier {
   }
 
   static bool _windowHolds(CadViewport v, Offset p) =>
-      (p.dx - v.center.x).abs() <= v.width / 2 &&
-      (p.dy - v.center.y).abs() <= v.height / 2;
+      viewportHolds(v, p.dx, p.dy);
 
   /// Whether [screen] is in the viewport being worked in.
   bool isInActiveViewport(Offset screen) {
@@ -1136,6 +1135,17 @@ class CadViewController extends ChangeNotifier {
       _sheetToScreen(Offset(b.minX, b.maxY)),
       _sheetToScreen(Offset(b.maxX, b.minY)),
     );
+  }
+
+  /// The edge of [activeViewport] on the screen, when it is cut to a shape.
+  List<Offset>? get activeViewportShape {
+    final v = _inside;
+    if (v == null || v.boundary == null) return null;
+    final ring = viewportOutline(v);
+    return [
+      for (var i = 0; i < ring.length; i += 2)
+        _sheetToScreen(Offset(ring[i], ring[i + 1])),
+    ];
   }
 
   Size get viewportSize => _viewport;
@@ -2628,12 +2638,14 @@ class CadViewController extends ChangeNotifier {
     ];
   }
 
-  /// Adds [es] to the current space (selecting them when [select]).
+  /// Adds [es] to the current space (selecting them when [select]), in
+  /// place of [remove].
   void addEntities(
     List<CadEntity> es, {
     String? label,
     bool select = false,
     CadDefinitions define = const CadDefinitions(),
+    List<CadEntity> remove = const [],
   }) {
     if (es.isEmpty) return;
     for (final e in es) {
@@ -2642,6 +2654,7 @@ class CadViewController extends ChangeNotifier {
     session.change(
       entities,
       add: _withSheet(es),
+      remove: remove,
       define: define,
       label: label ?? strings.undoAdd,
     );
@@ -2888,7 +2901,11 @@ class CadViewController extends ChangeNotifier {
   /// Starts [cmd], replacing any command in progress.
   void startCommand(CadCommand cmd) {
     // Viewports go on the sheet.
-    if (cmd is ViewportCommand) leaveViewport();
+    if (cmd is ViewportCommand || cmd is ViewportClipCommand) {
+      final v = _inside;
+      leaveViewport();
+      if (v != null && cmd is ViewportClipCommand) select([v]);
+    }
     _cancelCommand();
     if (_tool != CadTool.select) {
       _tool = CadTool.select;

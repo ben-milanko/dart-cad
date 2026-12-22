@@ -172,6 +172,9 @@ class _DxfReader {
   /// What says which objects each dimension is attached to.
   final _dimensionLinks = <_Rec>[];
 
+  /// For each viewport cut to a shape, the handle of the object with it.
+  final _viewportShapes = Map<CadEntity, String>.identity();
+
   /// Handles by entity, kept only when there is a draw order to apply or a
   /// hatch or dimension follows something.
   final _entityHandles = Map<CadEntity, String>.identity();
@@ -229,6 +232,7 @@ class _DxfReader {
           _dimensionLinks.add(_Rec(r.type, r.after('AcDbDimAssoc'), this));
           _keepHandles = true;
         case 'HATCH' when r.i(71) & 1 != 0:
+        case 'VIEWPORT' when r.i(90) & 0x10000 != 0:
           _keepHandles = true;
       }
     }
@@ -1528,7 +1532,7 @@ class _DxfReader {
     final hasView = r.has(45);
     var dir = r.p(16, CadVec3.unitZ);
     if (dir.length == 0) dir = CadVec3.unitZ;
-    return CadViewport(
+    final viewport = CadViewport(
       p,
       center: center,
       width: r.d(40),
@@ -1546,6 +1550,31 @@ class _DxfReader {
       on: r.i(90) & 0x20000 == 0,
       locked: r.i(90) & 0x4000 != 0,
     );
+    // Cut to the shape of another object.
+    if (r.i(90) & 0x10000 != 0) {
+      if (r.raw(340)?.trim().toUpperCase() case final shape?) {
+        _viewportShapes[viewport] = shape;
+      }
+    }
+    return viewport;
+  }
+
+  /// Gives the viewports in [entities] the objects they are cut to.
+  void _cutViewports(List<CadEntity> entities) {
+    if (_viewportShapes.isEmpty) return;
+    final byHandle = {for (final e in entities) ?_entityHandles[e]: e};
+    final used = Set<CadEntity>.identity();
+    for (final (i, v) in entities.indexed) {
+      if (v is! CadViewport) continue;
+      final shape = byHandle[_viewportShapes[v]];
+      if (shape == null ||
+          !CadViewport.canBeBoundary(shape) ||
+          !used.add(shape)) {
+        continue;
+      }
+      entities[i] = v.withBoundary(shape);
+    }
+    entities.removeWhere(used.contains);
   }
 
   CadHatch _hatch(_Rec r, CadEntityProps p) {
@@ -1873,6 +1902,7 @@ class _DxfReader {
     }
     [_model, ..._contents.values].forEach(_linkHatches);
     _linkDimensions();
+    _contents.values.forEach(_cutViewports);
     final blocks = <String, CadBlock>{};
     final defined = <String>{};
     for (final b in _blockDefs) {

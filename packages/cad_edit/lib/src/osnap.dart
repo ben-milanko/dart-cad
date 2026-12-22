@@ -324,7 +324,9 @@ class CadOsnap {
         }
       case CadTolerance(:final position):
         add(position, CadOsnapMode.insertion);
-      case CadViewport() || CadHatch():
+      case CadViewport(:final boundary):
+        if (boundary != null) out.addAll(_candidates(boundary));
+      case CadHatch():
         break;
     }
     return out;
