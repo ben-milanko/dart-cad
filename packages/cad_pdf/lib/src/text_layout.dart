@@ -456,6 +456,10 @@ class _Layouter {
         }
       }
       if (has == null) {
+        has = fonts.fallbackFor(r);
+        advance = has?.advance(r);
+      }
+      if (has == null) {
         fonts.missing.add(r);
         r = 0x3F;
         has = font.faces.firstWhere((c) => c.advance(r) != null);

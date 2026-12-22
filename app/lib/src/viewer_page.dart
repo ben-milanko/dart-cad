@@ -4,12 +4,15 @@ import 'dart:ui' show AppExitResponse;
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_pdf/cad_pdf.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dart_pdf_printing/dart_pdf_printing.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pdf_document/pdf_document.dart' show PdfDocument;
 import 'package:share_plus/share_plus.dart';
 
 import '../l10n/app_l10n.dart';
@@ -17,6 +20,7 @@ import '../l10n/app_localizations.dart';
 import 'app_language.dart';
 import 'command_line.dart';
 import 'info_dialog.dart';
+import 'pdf_export.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
 import 'safe_save.dart';
@@ -66,6 +70,9 @@ class _ViewerPageState extends State<ViewerPage> {
   String? _lossyPath;
   String? _error;
   String? _loading;
+
+  /// A PDF is being made.
+  bool _makingPdf = false;
   bool _showLayers = true;
   bool _dragging = false;
 
@@ -258,10 +265,11 @@ class _ViewerPageState extends State<ViewerPage> {
         TargetPlatform.linux,
       }.contains(defaultTargetPlatform);
 
-  String get _dxfName {
+  /// The drawing's name with another [extension].
+  String _nameAs(String extension) {
     final n = _name ?? _l.untitled;
     final dot = n.lastIndexOf('.');
-    return '${dot > 0 ? n.substring(0, dot) : n}.dxf';
+    return '${dot > 0 ? n.substring(0, dot) : n}.$extension';
   }
 
   /// Saves over the open file when it is a DXF on disk, else asks where.
@@ -285,35 +293,11 @@ class _ViewerPageState extends State<ViewerPage> {
   Future<void> _saveAs([String? suggested]) async {
     final c = _controller;
     if (c == null) return;
-    final name = suggested ?? _dxfName;
+    final name = suggested ?? _nameAs('dxf');
     try {
-      if (kIsWeb) {
-        final revision = c.session.revision;
-        final bytes = encodeDxf(c.drawing);
-        await XFile.fromData(
-          bytes,
-          mimeType: 'image/vnd.dxf',
-          name: name,
-        ).saveTo(name);
-        _saved(c, revision, name, null);
-        return;
-      }
       if (!_desktop) {
         final revision = c.session.revision;
-        final bytes = encodeDxf(c.drawing);
-        final box = context.findRenderObject() as RenderBox?;
-        final result = await SharePlus.instance.share(
-          ShareParams(
-            files: [
-              XFile.fromData(bytes, mimeType: 'image/vnd.dxf', name: name),
-            ],
-            fileNameOverrides: [name],
-            sharePositionOrigin: box == null
-                ? null
-                : box.localToGlobal(Offset.zero) & box.size,
-          ),
-        );
-        if (result.status == ShareResultStatus.success) {
+        if (await _handOver(encodeDxf(c.drawing), name, 'image/vnd.dxf')) {
           _saved(c, revision, name, null);
         }
         return;
@@ -332,6 +316,124 @@ class _ViewerPageState extends State<ViewerPage> {
       if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
     }
   }
+
+  /// Downloads a file (web) or opens the share sheet with it (phones).
+  /// False when that was dismissed.
+  Future<bool> _handOver(Uint8List bytes, String name, String mimeType) async {
+    final file = XFile.fromData(bytes, mimeType: mimeType, name: name);
+    if (kIsWeb) {
+      await file.saveTo(name);
+      return true;
+    }
+    final box = context.findRenderObject() as RenderBox?;
+    final result = await SharePlus.instance.share(
+      ShareParams(
+        files: [file],
+        fileNameOverrides: [name],
+        sharePositionOrigin: box == null
+            ? null
+            : box.localToGlobal(Offset.zero) & box.size,
+      ),
+    );
+    return result.status == ShareResultStatus.success;
+  }
+
+  /// Asks for sheets and paper, then where to, and writes a PDF.
+  Future<void> _exportPdf() async {
+    final c = _controller;
+    if (c == null || _makingPdf) return;
+    final choices = await askPdfChoices(context, c);
+    if (choices == null || !mounted) return;
+    var name = _nameAs('pdf');
+    try {
+      String? path;
+      if (_desktop) {
+        final loc = await getSaveLocation(
+          suggestedName: name,
+          acceptedTypeGroups: [
+            XTypeGroup(label: _l.pdfFileType, extensions: const ['pdf']),
+          ],
+        );
+        if (loc == null || !mounted) return;
+        path = loc.path;
+        if (!path.toLowerCase().endsWith('.pdf')) path = '$path.pdf';
+        name = baseName(path);
+      }
+      final pdf = await _makePdf(c, choices);
+      if (pdf == null) return;
+      if (path != null) {
+        await _saver.write(path, pdf.bytes);
+      } else if (!await _handOver(pdf.bytes, name, 'application/pdf')) {
+        return;
+      }
+      if (mounted) _tell([_l.saved(name), ..._leftOut(pdf)]);
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
+    }
+  }
+
+  /// Asks for sheets and paper, then shows a preview to print from.
+  Future<void> _print() async {
+    final c = _controller;
+    if (c == null || _makingPdf) return;
+    final choices = await askPdfChoices(context, c, printing: true);
+    if (choices == null || !mounted) return;
+    try {
+      final space = c.space;
+      final pdf = await _makePdf(c, choices);
+      if (pdf == null || !mounted) return;
+      final notes = _leftOut(pdf);
+      // Stays until it is dismissed, so it is there after the preview.
+      if (notes.isNotEmpty) setState(() => _error = notes.join('\n'));
+      final page = choices.spaces.indexOf(space);
+      await printPdfWithPreview(
+        context,
+        document: PdfDocument.open(pdf.bytes),
+        title: _nameAs('pdf'),
+        currentPage: page < 0 ? 0 : page,
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotPrint('$e'));
+    }
+  }
+
+  /// Null when the page went away meanwhile.
+  Future<CadPdfResult?> _makePdf(
+    CadViewController c,
+    PdfChoices choices,
+  ) async {
+    setState(() => _makingPdf = true);
+    try {
+      // The progress shows before the drawing is copied to the other thread.
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return null;
+      return await makePdf(
+        c,
+        choices,
+        title: _nameAs('pdf'),
+        language: Localizations.localeOf(context).toLanguageTag(),
+      );
+    } finally {
+      if (mounted) setState(() => _makingPdf = false);
+    }
+  }
+
+  /// What the reader of [pdf] won't see as it is in the drawing.
+  List<String> _leftOut(CadPdfResult pdf) => [
+    if (pdf.missingCharacters.isNotEmpty)
+      _l.pdfMissingCharacters(pdf.missingCharacters.take(20).join(' ')),
+    if (pdf.missingImages.any((f) => f.isNotEmpty))
+      _l.pdfMissingImages(
+        pdf.missingImages.where((f) => f.isNotEmpty).take(5).join(', '),
+      ),
+  ];
+
+  void _tell(List<String> lines) => ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(lines.join('\n')),
+      duration: Duration(seconds: lines.length > 1 ? 10 : 2),
+    ),
+  );
 
   Future<void> _writeTo(String path) async {
     final c = _controller;
@@ -763,7 +865,7 @@ class _ViewerPageState extends State<ViewerPage> {
               ),
             ),
           ),
-        if (_loading != null)
+        if (_loading != null || _makingPdf)
           Positioned.fill(
             child: ColoredBox(
               color: theme.colorScheme.surface.withValues(alpha: 0.7),
@@ -773,7 +875,10 @@ class _ViewerPageState extends State<ViewerPage> {
                   children: [
                     const CircularProgressIndicator(),
                     const SizedBox(height: 16),
-                    Text(l.opening(_loading!), textAlign: TextAlign.center),
+                    Text(
+                      _loading != null ? l.opening(_loading!) : l.preparingPdf,
+                      textAlign: TextAlign.center,
+                    ),
                   ],
                 ),
               ),
@@ -828,6 +933,8 @@ class _ViewerPageState extends State<ViewerPage> {
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyO, meta: true): _pick,
         const SingleActivator(LogicalKeyboardKey.keyO, control: true): _pick,
+        const SingleActivator(LogicalKeyboardKey.keyP, meta: true): _print,
+        const SingleActivator(LogicalKeyboardKey.keyP, control: true): _print,
         const SingleActivator(LogicalKeyboardKey.keyI, meta: true): _info,
         const SingleActivator(LogicalKeyboardKey.keyI, control: true): _info,
         const SingleActivator(LogicalKeyboardKey.keyL, meta: true): () =>
@@ -882,6 +989,8 @@ class _ViewerPageState extends State<ViewerPage> {
               onOpen: _pick,
               onSave: c == null ? null : _save,
               onSaveAs: c == null ? null : _saveAs,
+              onExportPdf: c == null ? null : _exportPdf,
+              onPrint: c == null ? null : _print,
               language: widget.language,
             ),
             const SizedBox(width: 8),
@@ -1027,10 +1136,12 @@ class _FileMenu extends StatelessWidget {
     required this.onOpen,
     this.onSave,
     this.onSaveAs,
+    this.onExportPdf,
+    this.onPrint,
     this.language,
   });
   final VoidCallback onNew, onOpen;
-  final VoidCallback? onSave, onSaveAs;
+  final VoidCallback? onSave, onSaveAs, onExportPdf, onPrint;
   final AppLanguage? language;
 
   @override
@@ -1081,6 +1192,21 @@ class _FileMenu extends StatelessWidget {
           ),
           onPressed: onSaveAs,
           child: Text(l.saveAsDxf),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+          onPressed: onExportPdf,
+          child: Text(l.exportPdf),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.print_outlined, size: 18),
+          shortcut: SingleActivator(
+            LogicalKeyboardKey.keyP,
+            meta: mac,
+            control: !mac,
+          ),
+          onPressed: onPrint,
+          child: Text(l.print),
         ),
         if (lang != null) ...[
           const Divider(height: 1),

@@ -457,6 +457,35 @@ void main() {
       expect(fontsOf(r), {'S0': 'Type1', 'E0': 'Type0'});
     });
 
+    test('other fonts are asked for a character that none has', () {
+      final asked = <int>[];
+      final wrong = boxFont('x'.runes.toList());
+      final right = boxFont('図面'.runes.toList());
+      final r = exportCadPdf(
+        sheet([text('図A面図Ł')]),
+        options: CadPdfOptions(
+          fontsFor: (rune) sync* {
+            asked.add(rune);
+            yield Uint8List(3);
+            yield wrong;
+            yield right;
+          },
+        ),
+      );
+      expect(asked, '図Ł'.runes);
+      expect(r.missingCharacters, {'Ł'});
+      expect('/E1 '.allMatches(contentOf(r)), hasLength(3));
+      expect(fontsOf(r).values, unorderedEquals(['Type1', 'Type0']));
+    });
+
+    test('letters that need shaping are never set one by one', () {
+      final r = exportCadPdf(
+        sheet([text('שלם')]),
+        options: CadPdfOptions(fallbackFonts: [boxFont('שלם'.runes.toList())]),
+      );
+      expect(r.missingCharacters, {'ש', 'ל', 'ם'});
+    });
+
     test('the drawing font is used when it can be found', () {
       final asked = <(String, bool, bool)>[];
       final font = boxFont('A'.runes.toList());
