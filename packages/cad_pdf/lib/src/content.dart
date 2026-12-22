@@ -55,7 +55,8 @@ class PdfContent {
   void point(double x, double y, String operator) {
     number(x);
     number(y);
-    op(operator);
+    // The first points of a curve have none.
+    if (operator.isNotEmpty) op(operator);
   }
 
   /// A literal string of single-byte codes, and the operator showing it.

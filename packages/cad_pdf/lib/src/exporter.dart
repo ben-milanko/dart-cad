@@ -350,7 +350,7 @@ class _PageWriter {
           _color(p.color, stroke: true);
           _width(_weight(p.lineweight));
           _path('S');
-          _polyline(p.points, close: p.closed);
+          _outline(p.points, p.arcs, close: p.closed);
         case CadSegments():
           _color(p.color, stroke: true);
           _width(_weight(p.lineweight));
@@ -394,6 +394,44 @@ class _PageWriter {
     _faint = faint;
   }
 
+  /// Adds a line through [xy] that follows its true curves, [arcs].
+  void _outline(Float64List xy, List<CadArcSpan>? arcs, {required bool close}) {
+    if (arcs == null) return _polyline(xy, close: close);
+    void to(double x, double y, String operator) {
+      _out.point(_x(x), _y(y), operator);
+      _pendingPoints++;
+    }
+
+    to(xy[0], xy[1], 'm');
+    visitCadPieces(
+      xy,
+      false,
+      arcs,
+      line: (_, _, x, y) {
+        if (x.isFinite && y.isFinite) to(x, y, 'l');
+      },
+      arc: (a) {
+        // A cubic for each eighth of a turn is within 5 millionths of the
+        // radius.
+        final n = math.max(1, (a.sweep.abs() / (math.pi / 4) - 1e-9).ceil());
+        final step = a.sweep / n;
+        final reach = 4 / 3 * math.tan(step / 4);
+        for (var i = 0; i < n; i++) {
+          final t = a.t0 + step * i, e = t + step;
+          // The tangent at an angle is the point a quarter turn on.
+          double x(double at, double by) =>
+              a.xAt(at) + (a.xAt(at + math.pi / 2) - a.cx) * by;
+          double y(double at, double by) =>
+              a.yAt(at) + (a.yAt(at + math.pi / 2) - a.cy) * by;
+          to(x(t, reach), y(t, reach), '');
+          to(x(e, -reach), y(e, -reach), '');
+          to(a.xAt(e), a.yAt(e), 'c');
+        }
+      },
+    );
+    if (close) _out.op('h');
+  }
+
   /// Adds a line through [xy], leaving out points that round to the one
   /// before.
   void _polyline(Float64List xy, {bool close = false}) {
@@ -428,15 +466,17 @@ class _PageWriter {
   void _fill(CadFill p) {
     // Wide polylines are a quad per segment. As one path, readers don't
     // show the seams between them; all have to wind the same way.
-    if (p.rings.length == 1 && _open(p.rings.single).length <= 8) {
+    if (p.arcs == null &&
+        p.rings.length == 1 &&
+        _open(p.rings.single).length <= 8) {
       final ring = p.rings.single;
       _path('f');
       _polyline(_area(ring) < 0 ? _reversed(ring) : ring, close: true);
       return;
     }
     _flush();
-    for (final r in p.rings) {
-      _polyline(r, close: true);
+    for (final (i, r) in p.rings.indexed) {
+      _outline(r, p.arcs?[i], close: true);
     }
     _pending = 'f*';
     _flush();

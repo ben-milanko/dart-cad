@@ -136,6 +136,29 @@ void main() {
       expect(c, contains('0 0 m\n10 0 l\n10 10 l\nh\nS'));
     });
 
+    test('circles, bulges and curved hatches are true curves', () {
+      const circle = CadCircle(plain, center: CadVec3(50, 50), radius: 10);
+      final c = draw([circle]);
+      expect(c, contains('60 50 m\n60 52.652 58.946 55.196 57.071 57.071 c\n'));
+      expect(' c\n'.allMatches(c), hasLength(8));
+      expect(c, isNot(contains(' l\n')));
+      const vertices = [
+        CadPolylineVertex(10, 10, bulge: 1),
+        CadPolylineVertex(30, 10),
+        CadPolylineVertex(30, 40),
+      ];
+      final p = draw([
+        const CadPolyline(plain, vertices: vertices, closed: true),
+      ]);
+      expect(' c\n'.allMatches(p), hasLength(4));
+      expect(p, contains(' 30 10 c\n30 40 l\n10 10 l\nh\nS'));
+      final h = draw([
+        const CadHatch(plain, solid: true, loops: [vertices]),
+      ]);
+      expect(' c\n'.allMatches(h), hasLength(4));
+      expect(h, contains('h\nf*'));
+    });
+
     test('dashes', () {
       final d = CadDrawing(
         linetypes: {
