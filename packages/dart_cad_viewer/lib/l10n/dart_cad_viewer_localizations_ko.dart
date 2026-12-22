@@ -1702,4 +1702,23 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
     return '추가한 블록: $countString';
   }
+
+  @override
+  String get commandClipViewport => '뷰포트 자르기';
+
+  @override
+  String get helpVpclip => '뷰포트를 다른 모양으로 자르기';
+
+  @override
+  String get promptViewport => '뷰포트 선택';
+
+  @override
+  String get promptViewportShape => '뷰포트 가장자리로 쓸 닫힌 객체 선택';
+
+  @override
+  String get noteViewportShape =>
+      '뷰포트는 시트에 평평하게 놓인 닫힌 폴리선, 원, 타원 또는 닫힌 스플라인 모양으로 자를 수 있습니다.';
+
+  @override
+  String get keywordDelete => '삭제';
 }

@@ -284,6 +284,19 @@ CadDrawing richDrawing() {
       viewHeight: 10,
       on: false,
     ),
+    const CadViewport(
+      CadEntityProps(layer: 'Viewports'),
+      center: CadVec3(300, 200),
+      width: 60,
+      height: 60,
+      viewCenter: CadVec3(0, 0),
+      viewHeight: 30,
+      boundary: CadCircle(
+        CadEntityProps(layer: 'Title', lineweight: 50),
+        center: CadVec3(300, 200),
+        radius: 30,
+      ),
+    ),
     const CadLine(
       CadEntityProps(),
       start: CadVec3(0, 0),

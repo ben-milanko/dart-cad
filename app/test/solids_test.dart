@@ -77,7 +77,7 @@ void main() {
       final m = SolidModel(units: CadUnits.inches);
       expect(m.dirty, isFalse);
       SolidKind.values
-          .where((k) => !k.hasOutline && k.operation == null)
+          .where((k) => !k.hasOutline && !k.hasParts)
           .forEach(m.add);
       expect(m.error, isNull);
       expect(m.solids, hasLength(6));
@@ -359,6 +359,88 @@ void main() {
     await t.tapAt(corner + view.toScreen(const CadVec3(30, 20, 40)));
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text('Click the solid to combine it with.'), findsNothing);
+  });
+
+  testWidgets('fillet and chamfer edges picked in the view', (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 1600));
+    c.runCommand('BOX');
+    await _leave(t);
+    final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
+    final corner = t.getTopLeft(find.byType(CadPartView));
+    Future<void> pick(CadVec3 p) async {
+      await t.tapAt(corner + view.toScreen(p));
+      await t.pump(const Duration(milliseconds: 400));
+    }
+
+    bool on(String button) => t
+        .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, button))
+        .enabled;
+    expect(view.lines, hasLength(12));
+    expect(on('Fillet'), isFalse);
+    expect(find.text('Click edges in the view first.'), findsOneWidget);
+    await pick(const CadVec3(30, 0, 40));
+    expect(on('Fillet'), isTrue);
+    expect(find.text('Click edges in the view first.'), findsNothing);
+    await t.tap(find.text('Fillet'));
+    await settle(t);
+    expect(find.text('Fillet 1'), findsOneWidget);
+    expect(find.text('Box 2'), findsOneWidget);
+    expect(view.picked, isEmpty);
+    await _enter(t, 'Radius', '10');
+    expect(view.mesh.volume, closeTo(96000 - 100 * 60 * (1 - 0.7854), 20));
+
+    // Too large: refused, and nothing is lost.
+    await _enter(t, 'Radius', '50');
+    expect(find.textContaining("That can't be made"), findsOneWidget);
+    expect(view.mesh.volume, closeTo(94712, 20));
+
+    // The edge moves with the box.
+    await t.tap(find.text('Box 2'));
+    await settle(t);
+    expect(view.lines, isEmpty);
+    expect(find.text('Click edges in the view first.'), findsNothing);
+    await _enter(t, 'Height', '20');
+    expect(view.mesh.volume, closeTo(48000 - 1288, 20));
+
+    await t.tap(find.text('Fillet 1'));
+    await settle(t);
+    await t.tap(find.text('Restore edges'));
+    await settle(t);
+    expect(find.text('Box 1'), findsOneWidget);
+    await t.tap(find.text('Box 1'));
+    await settle(t);
+    await pick(const CadVec3(30, 0, 20));
+    await t.tap(find.text('Chamfer'));
+    await settle(t);
+    await _enter(t, 'Distance', '10');
+    expect(view.mesh.volume, closeTo(45000, 1e-6));
+  });
+
+  test('what is under a fillet stays one solid', () {
+    final m = SolidModel()
+      ..add(SolidKind.box)
+      ..add(SolidKind.box)
+      ..add(SolidKind.cylinder);
+    m.blend(SolidKind.fillet, {}); // nothing picked
+    expect(m.solids, hasLength(3));
+    // Only the rims, not the seams down the side.
+    expect(m.edges, hasLength(4));
+    expect(m.edges.every((e) => m.lineOf(e).length > 5), isTrue);
+    m
+      ..selected = [0]
+      ..pending = SolidKind.union
+      ..combineWith(1);
+    expect(m.error, isNull);
+    m.blend(SolidKind.chamfer, {0});
+    expect(m.solids.first.kind, SolidKind.chamfer);
+    expect(m.canSeparate, isTrue);
+    m.selected = [0, 0];
+    expect(m.canSeparate, isFalse);
+    m.separate();
+    expect(m.solids.first.kind, SolidKind.chamfer);
+    m.deleteSelected();
+    expect(m.solids.single.kind, SolidKind.cylinder);
+    expect((m..selected = null).canSeparate, isFalse);
   });
 
   group('files', () {

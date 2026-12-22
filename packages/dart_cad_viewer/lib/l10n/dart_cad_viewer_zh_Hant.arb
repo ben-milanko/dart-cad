@@ -512,5 +512,11 @@
   "noteUnused": "未使用：{list}",
   "notePurged": "已刪除：{list}",
   "promptBlocksAlong": "是否讓圖塊沿物件旋轉？<是>",
-  "noteBlocksAdded": "已加入圖塊：{count}"
+  "noteBlocksAdded": "已加入圖塊：{count}",
+  "commandClipViewport": "裁剪視埠",
+  "helpVpclip": "將視埠裁剪為其他形狀",
+  "promptViewport": "選取視埠",
+  "promptViewportShape": "選取封閉物件作為視埠邊界",
+  "noteViewportShape": "視埠可以裁剪為平放在圖紙上的封閉聚合線、圓、橢圓或封閉雲形線。",
+  "keywordDelete": "刪除"
 }

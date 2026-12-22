@@ -1197,4 +1197,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get solidSeparate => '분리';
+
+  @override
+  String get solidPickEdges => '먼저 뷰에서 모서리를 클릭하세요.';
+
+  @override
+  String get solidRestoreEdges => '모서리 복원';
 }

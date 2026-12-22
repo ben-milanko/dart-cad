@@ -204,6 +204,50 @@ void main() {
         expect(pl.normal, const CadVec3(0, 0, -1));
       });
 
+      test('viewports cut to an object', () {
+        if (!v.isR2000Plus) return;
+        final b = DwgBuild(v)..standardTables();
+        const paper = Ent(entmode: 1);
+        void view(int handle, int shape) => b.add(
+          b.entity(DwgType.viewport, handle, paper)
+            ..d.bd3(const CadVec3(100, 100))
+            ..d.bd(50)
+            ..d.bd(50)
+            ..vpTail(v, status: 0x10000, shape: shape),
+        );
+        void circle(int handle, double radius) => b.add(
+          b.entity(DwgType.circle, handle, paper)
+            ..d.bd3(const CadVec3(100, 100))
+            ..d.bd(radius)
+            ..bt(0)
+            ..be(CadVec3.unitZ),
+        );
+        circle(0x60, 25);
+        view(0x61, 0x60);
+        // One object can't be the edge of two, nor can one that isn't there
+        // or encloses nothing.
+        view(0x62, 0x60);
+        view(0x63, 0x70);
+        b.add(
+          b.entity(DwgType.point, 0x64, paper)
+            ..d.bd3(CadVec3.zero)
+            ..bt(0)
+            ..be(CadVec3.unitZ)
+            ..d.bd(0),
+        );
+        view(0x65, 0x64);
+        final d = build(b);
+        expect(d.diagnostics, isEmpty, reason: messages(d).join('\n'));
+        final es = d.blocks['*Paper_Space']!.entities;
+        expect(es.whereType<CadCircle>(), isEmpty);
+        expect(es.whereType<CadPoint>(), hasLength(1));
+        final views = es.whereType<CadViewport>().toList();
+        expect(
+          [for (final v in views) (v.boundary as CadCircle?)?.radius],
+          [25, null, null, null],
+        );
+      });
+
       test('inserts, attributes, minsert arrays and block contents', () {
         final b = DwgBuild(v)
           ..standardTables()
@@ -827,13 +871,25 @@ void main() {
     test('colours, lineweight, invisibility, reactors, xdictionary', () {
       for (final v in DwgVersion.all) {
         final b = DwgBuild(v)..standardTables();
+        if (v.isR2004Plus) {
+          b.classes.add(const ClassDef(500, 'DBCOLOR'));
+          b.add(
+            b.obj(500, 0x88)
+              ..object(owner: 1)
+              ..d.bs(0)
+              ..d.bl(0xC2123456)
+              ..d.rc(3)
+              ..tv('Name')
+              ..tv('Book'),
+          );
+        }
         b.add(
           b.entity(
             DwgType.point,
             0x40,
             Ent(
               color: v.isR2004Plus ? 0 : 1,
-              rgb: v.isR2004Plus ? 0xC2123456 : null,
+              rgb: v.isR2004Plus ? 0xC2000000 : null,
               colorBook: v.isR2004Plus ? 0x88 : null,
               transparency: v.isR2004Plus ? 0x02000080 : null,
               reactors: const [0x90, 0x91],
@@ -860,7 +916,36 @@ void main() {
         expect(p.visible, isFalse);
         expect(p.linetypeScale, 2.5);
         if (v.isR2000Plus) expect(p.lineweight, 35);
+        expect(p.opacity, v.isR2004Plus ? 0x80 : CadOpacity.byLayer);
       }
+    });
+
+    test('a colour book that is missing leaves the colour ByLayer', () {
+      final b = DwgBuild(DwgVersion.r2018)..standardTables();
+      b.add(
+        b.entity(DwgType.point, 0x40, const Ent(color: 0, colorBook: 0x88))
+          ..d.bd3(CadVec3.zero),
+      );
+      expect(build(b).modelSpace.single.props.color, CadColor.byLayer);
+    });
+
+    test('opacity', () {
+      expect(opacityFrom(0), CadOpacity.byLayer);
+      expect(opacityFrom(0x01000000), CadOpacity.byBlock);
+      expect(opacityFrom(0x02000026), 0x26);
+    });
+
+    test('opacity of a layer', () {
+      final b = DwgBuild(DwgVersion.r2018)..standardTables();
+      b
+        ..layer(0x60, 'Faint', eed: [71, 0x40, 0, 0, 2])
+        // Other data of the same size.
+        ..layer(0x61, 'Number', eed: [71, 0x40, 0, 0, 0])
+        ..layer(0x62, 'Other', eed: [70, 1, 0, 70, 1]);
+      final d = build(b);
+      expect(d.layers['Faint']!.opacity, 0x40);
+      expect(d.layers['Number']!.opacity, CadOpacity.opaque);
+      expect(d.layers['Other']!.opacity, CadOpacity.opaque);
     });
 
     test('colour methods', () {
@@ -923,6 +1008,108 @@ void main() {
         // No linetype record: the default name stays.
         expect(d.layers['Off']!.linetype, 'Continuous');
       }
+    });
+  });
+
+  group('viewports of a sheet', () {
+    const visualStyle = 501, sortEnts = 500;
+    DwgBuild sheet(DwgVersion v, List<int> styles, {List<int>? order}) {
+      final b = DwgBuild(v)..standardTables();
+      b.classes.addAll(const [
+        ClassDef(sortEnts, 'SORTENTSTABLE'),
+        ClassDef(visualStyle, 'VISUALSTYLE'),
+      ]);
+      for (final (i, handle) in styles.indexed) {
+        b.add(
+          b.entity(DwgType.viewport, 0x40 + i, const Ent(entmode: 1))
+            ..d.bd3(const CadVec3(100, 100))
+            ..d.bd(50.0 + i)
+            ..d.bd(40)
+            ..vpTail(v, visualStyle: handle),
+        );
+      }
+      if (order != null) {
+        final o = b.obj(sortEnts, 0x60)..object();
+        o.d.bl(order.length);
+        for (var i = 0; i < order.length; i++) {
+          o.d.handle(0, 0x40 + i);
+        }
+        o.ref(H.paper);
+        order.forEach(o.ref);
+        b.add(o);
+      }
+      return b;
+    }
+
+    List<CadViewport> read(DwgBuild b) => [
+      ...build(b).blocks['*Paper_Space']!.entities.whereType<CadViewport>(),
+    ];
+
+    for (final v in [DwgVersion.r2007, DwgVersion.r2018]) {
+      test('$v: a shaded one can be cut to a shape', () {
+        final b = sheet(v, []);
+        b
+          ..add(
+            b.entity(DwgType.circle, 0x50, const Ent(entmode: 1))
+              ..d.bd3(const CadVec3(100, 100))
+              ..d.bd(20)
+              ..bt(0)
+              ..be(CadVec3.unitZ),
+          )
+          ..add(
+            b.entity(DwgType.viewport, 0x51, const Ent(entmode: 1))
+              ..d.bd3(const CadVec3(100, 100))
+              ..d.bd(40)
+              ..d.bd(40)
+              ..vpTail(v, status: 0x10000, shape: 0x50, visualStyle: 0x70),
+          )
+          ..add(
+            b.obj(visualStyle, 0x70)
+              ..object()
+              ..tv('Style')
+              ..d.bl(0),
+          );
+        final view = read(b).single;
+        expect((view.boundary! as CadCircle).radius, 20);
+        expect(view.style, CadViewStyle.shaded);
+      });
+
+      test('$v: say how they show parts', () {
+        const types = [0, 1, 4, 6, 26, 27];
+        final b = sheet(v, [
+          for (var i = 0; i < types.length; i++) 0x70 + i,
+          0, // none
+          H.walls, // not a style
+          0x99, // not there
+        ]);
+        for (final (i, type) in types.indexed) {
+          b.add(
+            b.obj(visualStyle, 0x70 + i)
+              ..object()
+              ..tv('Style')
+              ..d.bl(type),
+          );
+        }
+        expect(
+          [for (final v in read(b)) v.style],
+          [
+            CadViewStyle.shaded,
+            CadViewStyle.shadedWithEdges,
+            CadViewStyle.wireframe,
+            CadViewStyle.hidden,
+            CadViewStyle.shadedWithEdges,
+            CadViewStyle.shaded,
+            CadViewStyle.wireframe,
+            CadViewStyle.wireframe,
+            CadViewStyle.wireframe,
+          ],
+        );
+      });
+    }
+
+    test('the one of the sheet itself stays first in any draw order', () {
+      final b = sheet(DwgVersion.r2000, [0, 0, 0], order: [0x42, 0x41, 0x40]);
+      expect([for (final v in read(b)) v.width], [50, 52, 51]);
     });
   });
 
@@ -1172,7 +1359,12 @@ void main() {
 }
 
 extension on ObjWriter {
-  void vpTail(DwgVersion v) {
+  void vpTail(
+    DwgVersion v, {
+    int status = 0x24000,
+    int? shape,
+    int? visualStyle,
+  }) {
     if (!v.isR2000Plus) return;
     d.bd3(const CadVec3(1, 1));
     d.bd3(const CadVec3(0, 0, 0));
@@ -1189,7 +1381,16 @@ extension on ObjWriter {
     d.bs(100);
     if (v.isR2007Plus) d.bs(0);
     d.bl(1);
-    d.bl(0x24000); // off and locked
+    d.bl(status); // off and locked, unless given
     ref(H.walls);
+    if (visualStyle == null) {
+      if (shape != null) ref(shape);
+      return;
+    }
+    ref(shape ?? 0);
+    for (var i = 0; i < 3; i++) {
+      ref(0); // coordinate systems and background
+    }
+    ref(visualStyle);
   }
 }

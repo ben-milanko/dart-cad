@@ -1752,4 +1752,24 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
     return 'Eklenen bloklar: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Görünüm penceresini kırp';
+
+  @override
+  String get helpVpclip => 'Bir görünüm penceresini başka bir şekle kırp';
+
+  @override
+  String get promptViewport => 'Bir görünüm penceresi seçin';
+
+  @override
+  String get promptViewportShape =>
+      'Görünüm penceresinin kenarı için kapalı bir nesne seçin';
+
+  @override
+  String get noteViewportShape =>
+      'Bir görünüm penceresi, paftada düz duran kapalı bir çoklu çizgiye, daireye, elipse veya kapalı bir eğriye göre kırpılabilir.';
+
+  @override
+  String get keywordDelete => 'Sil';
 }

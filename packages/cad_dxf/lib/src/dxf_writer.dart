@@ -223,6 +223,9 @@ class _DxfWriter {
   final _mlineStyles = <String, _MLineStyleOut>{};
   final _mlineNames = _Names();
   bool? _wipeoutFrames;
+
+  /// Whether any image shows its edge.
+  bool _imageFrames = false;
   late final DxfDrawingData _data = switch (d.formatData) {
     final DxfDrawingData x => x,
     _ => DxfDrawingData(),
@@ -352,6 +355,7 @@ class _DxfWriter {
         ('IMAGE', 'AcDbRasterImage', 'ISM', 127, 1),
         ('IMAGEDEF', 'AcDbRasterImageDef', 'ISM', 0, 0),
         ('IMAGEDEF_REACTOR', 'AcDbRasterImageDefReactor', 'ISM', 1, 0),
+        ('RASTERVARIABLES', 'AcDbRasterVariables', 'ISM', 0, 0),
       ],
       if (_wipeoutFrames != null) ...const [
         ('WIPEOUT', 'AcDbWipeout', 'WipeOut', 127, 1),
@@ -403,6 +407,7 @@ class _DxfWriter {
       for (final e in list) {
         yield e;
         if (e is CadDimension) yield* all(e.picture);
+        if (e case CadViewport(:final boundary?)) yield boundary;
       }
     }
 
@@ -811,6 +816,11 @@ class _DxfWriter {
         o.str(6, _ltype(l.linetype));
         if (!l.plottable) o.i(290, 0);
         o.i(370, snapLineweight(l.lineweight));
+        if (l.opacity != CadOpacity.opaque) {
+          o
+            ..raw(1001, 'AcCmTransparency')
+            ..i(1071, _transparency(l.opacity));
+        }
       }
     });
 
@@ -841,11 +851,19 @@ class _DxfWriter {
 
     _table(o, 'VIEW', t['VIEW']!, 0, () {});
     _table(o, 'UCS', t['UCS']!, 0, () {});
-    _table(o, 'APPID', t['APPID']!, 1, () {
-      _record(o, 'APPID', 0x12, t['APPID']!, 'AcDbRegAppTableRecord');
-      o
-        ..raw(2, 'ACAD')
-        ..i(70, 0);
+    // Xdata is only allowed from applications listed here.
+    final apps = [
+      (0x12, 'ACAD'),
+      if (d.layers.values.any((l) => l.opacity != CadOpacity.opaque))
+        (_alloc(), 'AcCmTransparency'),
+    ];
+    _table(o, 'APPID', t['APPID']!, apps.length, () {
+      for (final (handle, name) in apps) {
+        _record(o, 'APPID', handle, t['APPID']!, 'AcDbRegAppTableRecord');
+        o
+          ..raw(2, name)
+          ..i(70, 0);
+      }
     });
     final ds = t['DIMSTYLE']!;
     final all = [_model, ..._paper, ..._userBlocks];
@@ -943,6 +961,9 @@ class _DxfWriter {
     for (final e in entities) {
       if (e is CadViewport) viewportId++;
       _entity(o, e, owner, paper, viewportId);
+      if (e case CadViewport(:final boundary?)) {
+        _entity(o, boundary, owner, paper, viewportId);
+      }
     }
   }
 
@@ -983,6 +1004,14 @@ class _DxfWriter {
       _dimensionLinks.add((d, dict, link, own, links));
       for (final e in {d, for (final (_, l, _) in links) l.object}) {
         (_followers[e] ??= []).add(link);
+      }
+    }
+    // A viewport and the shape it is cut to name each other as well.
+    for (final v in here) {
+      if (v case CadViewport(:final boundary?)) {
+        final handle = _linked[v] ??= _alloc();
+        _linked[boundary] = _alloc();
+        _followers[boundary] = [handle];
       }
     }
   }
@@ -1092,10 +1121,15 @@ class _DxfWriter {
     if (p.lineweight != CadLineweight.byLayer) {
       o.i(370, snapLineweight(p.lineweight));
     }
+    if (p.opacity != CadOpacity.byLayer) o.i(440, _transparency(p.opacity));
     if (p.linetypeScale != 1) o.d(48, p.linetypeScale);
     if (!p.visible) o.i(60, 1);
     return handle;
   }
+
+  static int _transparency(int opacity) => opacity == CadOpacity.byBlock
+      ? 0x01000000
+      : 0x02000000 | opacity.clamp(0, 255);
 
   void _normal(_Out o, CadVec3 n) {
     if (!n.isUnitZ) o.pt(210, n);
@@ -1777,6 +1811,7 @@ class _DxfWriter {
 
   void _image(_Out o, CadImage e, int owner, bool paper) {
     final h = _head(o, 'IMAGE', e.props, owner, paper);
+    _imageFrames = _imageFrames || e.frame;
     final def = _images[e.path] ??= _ImageDef(_alloc(), e);
     final reactor = _alloc();
     def.users.add((h, reactor));
@@ -1834,8 +1869,16 @@ class _DxfWriter {
     for (final l in e.frozenLayers) {
       o.h(331, _layerHandles[_layers[l]]!);
     }
+    final shape = _linked[e.boundary];
+    o.i(
+      90,
+      32800 |
+          (e.on ? 0 : 0x20000) |
+          (e.locked ? 0x4000 : 0) |
+          (shape != null ? 0x10000 : 0),
+    );
+    if (shape != null) o.h(340, shape);
     o
-      ..i(90, 32800 | (e.on ? 0 : 0x20000) | (e.locked ? 0x4000 : 0))
       ..raw(1, '')
       ..i(281, 0)
       ..i(71, 1)
@@ -1946,12 +1989,14 @@ class _DxfWriter {
     }
 
     final imageDict = _images.isEmpty ? 0 : _alloc();
+    final imageVars = _images.isEmpty ? 0 : _alloc();
     final frames = _wipeoutFrames == null ? 0 : _alloc();
     if (!_mlineNames._used.contains('STANDARD')) {
       _mlineStyle(const CadMLineStyle('Standard'));
     }
     dict(root, 0, {
       if (imageDict != 0) 'ACAD_IMAGE_DICT': imageDict,
+      if (imageVars != 0) 'ACAD_IMAGE_VARS': imageVars,
       'ACAD_GROUP': groups,
       'ACAD_LAYOUT': layouts,
       'ACAD_MLINESTYLE': mlines,
@@ -1973,6 +2018,18 @@ class _DxfWriter {
       for (final e in _images.entries) {
         _imageDef(o, e.key, e.value, imageDict);
       }
+      o
+        ..raw(0, 'RASTERVARIABLES')
+        ..h(5, imageVars)
+        ..raw(102, '{ACAD_REACTORS')
+        ..h(330, root)
+        ..raw(102, '}')
+        ..h(330, root)
+        ..raw(100, 'AcDbRasterVariables')
+        ..i(90, 0)
+        ..i(70, _imageFrames ? 1 : 0)
+        ..i(71, 1)
+        ..i(72, 0);
     }
 
     for (final (handle, insert, boundary) in _clips) {

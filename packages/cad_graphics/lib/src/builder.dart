@@ -7,8 +7,10 @@ import 'arc_span.dart';
 import 'dimension_text.dart';
 import 'display_list.dart';
 import 'hatch.dart';
+import 'shade.dart';
 import 'shx.dart';
 import 'tessellate.dart';
+import 'viewport_outline.dart';
 import 'text_codes.dart';
 import 'text_format.dart';
 import 'transform.dart';
@@ -21,6 +23,7 @@ class _Ctx {
     this.color = foregroundColor,
     this.lineweight = CadLineweight.byDefault,
     this.linetype,
+    this.opacity = CadOpacity.opaque,
     this.depth = 0,
   });
 
@@ -35,6 +38,9 @@ class _Ctx {
 
   /// Resolved linetype name ByBlock entities take on; null is continuous.
   final String? linetype;
+
+  /// Resolved opacity ByBlock entities take on.
+  final int opacity;
   final int depth;
 }
 
@@ -60,7 +66,7 @@ CadMatrix viewportMatrix(CadViewport vp) {
   return CadMatrix.translation(vp.center.x, vp.center.y) *
       CadMatrix.scale(s, s, s) *
       CadMatrix.translation(-vp.viewCenter.x, -vp.viewCenter.y) *
-      CadMatrix.rotationZ(-vp.twist) *
+      CadMatrix.rotationZ(vp.twist) *
       toView *
       CadMatrix.translation(
         -vp.viewTarget.x,
@@ -191,7 +197,8 @@ class CadDisplayListBuilder {
     );
   }
 
-  static CadPolyline _viewportFrame(CadViewport vp) {
+  static CadEntity _viewportFrame(CadViewport vp) {
+    if (vp.boundary case final shape?) return shape;
     final hw = vp.width / 2, hh = vp.height / 2;
     final cx = vp.center.x, cy = vp.center.y;
     return CadPolyline(
@@ -215,31 +222,20 @@ class CadDisplayListBuilder {
     final m = viewportMatrix(vp);
     if (planViewportCache &&
         vp.viewDirection.isUnitZ &&
-        vp.frozenLayers.isEmpty) {
+        vp.frozenLayers.isEmpty &&
+        !_hasSurfaces(vp)) {
       // A plan view: model space drawn once, then mapped by the 2D view
       // transform (sheets often show the same model through many
       // viewports, and every layout of a drawing views the same model).
       final model = _planModel ??= _buildPlanModel();
-      if (model.isEmpty) return;
-      final hw = vp.width / 2, hh = vp.height / 2;
-      final cx = vp.center.x, cy = vp.center.y;
-      _out.add(
-        CadClipGroup(
-          vp.props.layer,
-          Float64List.fromList([
-            cx - hw,
-            cy - hh,
-            cx + hw,
-            cy - hh,
-            cx + hw,
-            cy + hh,
-            cx - hw,
-            cy + hh,
-          ]),
-          [for (final p in model) _mapPrimitive(p, m)],
-        ),
-      );
+      final window = _windowInPlan(vp);
+      final children = [
+        for (final p in model)
+          if (_meets(p, window)) _mapPrimitive(p, m),
+      ];
       _layers.addAll(_planModelLayers);
+      if (children.isEmpty) return;
+      _out.add(CadClipGroup(vp.props.layer, viewportOutline(vp), children));
       return;
     }
     final saved = List.of(_out);
@@ -249,13 +245,21 @@ class CadDisplayListBuilder {
     _behind.clear();
     _masks.clear();
     _frozen = {for (final l in vp.frozenLayers) l.toUpperCase()};
+    final shader = _hasSurfaces(vp) ? CadShader(vp.style) : null;
+    _shader = shader;
     final ctx = _Ctx(m);
     for (final e in drawing.modelSpace) {
       if (hidden.contains(e)) continue;
       _entity(e, ctx);
     }
+    _shader = null;
     _frozen = _frozenHere;
-    final children = _finished();
+    // Notes and flat drawing stay readable on top of the parts.
+    final window = _around(vp.center, vp.width, vp.height);
+    final children = [
+      for (final p in [...?shader?.build(), ..._finished()])
+        if (_meets(p, window)) p,
+    ];
     _out
       ..clear()
       ..addAll(saved);
@@ -266,25 +270,53 @@ class CadDisplayListBuilder {
       ..clear()
       ..addAll(savedMasks);
     if (children.isEmpty) return;
-    final hw = vp.width / 2, hh = vp.height / 2;
-    final cx = vp.center.x, cy = vp.center.y;
-    _out.add(
-      CadClipGroup(
-        vp.props.layer,
-        Float64List.fromList([
-          cx - hw,
-          cy - hh,
-          cx + hw,
-          cy - hh,
-          cx + hw,
-          cy + hh,
-          cx - hw,
-          cy + hh,
-        ]),
-        children,
-      ),
+    _out.add(CadClipGroup(vp.props.layer, viewportOutline(vp), children));
+  }
+
+  /// The box of this size round [c] and half as much again on every side: how
+  /// far text reaches is only an estimate.
+  static CadBounds _around(CadVec3 c, double width, double height) =>
+      CadBounds()
+        ..add(c.x - width, c.y - height)
+        ..add(c.x + width, c.y + height);
+
+  /// What the plan view [vp] can show of model space.
+  static CadBounds _windowInPlan(CadViewport vp) {
+    final c = math.cos(vp.twist), s = math.sin(vp.twist);
+    final v = vp.viewCenter, w = vp.width / vp.scale, h = vp.viewHeight;
+    return _around(
+      vp.viewTarget + CadVec3(v.x * c + v.y * s, v.y * c - v.x * s),
+      w * c.abs() + h * s.abs(),
+      w * s.abs() + h * c.abs(),
     );
   }
+
+  /// Whether [p] can show in [window]. Sheets often look at one corner of a
+  /// large model, and the rest would only cost time.
+  static bool _meets(CadPrimitive p, CadBounds window) {
+    final b = p.reach;
+    return b.minX <= window.maxX &&
+        b.maxX >= window.minX &&
+        b.minY <= window.maxY &&
+        b.maxY >= window.minY;
+  }
+
+  bool _hasSurfaces(CadViewport vp) =>
+      vp.style != CadViewStyle.wireframe && _surfacesExist;
+
+  late final bool _surfacesExist = drawing.blocks.values.any(
+    (b) => b.hasSurfaces,
+  );
+
+  /// Takes the parts of the viewport being drawn, when it covers what is
+  /// behind them.
+  CadShader? _shader;
+
+  /// Whether what is being drawn is the edges of a part for [_shader].
+  bool _partEdges = false;
+
+  /// Frozen layers of the block references being drawn.
+  final _frozenInserts = <String>[];
 
   /// Draw model space once for all plan-view viewports (off only to
   /// compare against the direct path in tests).
@@ -415,6 +447,7 @@ class CadDisplayListBuilder {
     };
     return q
       ..behind = p.behind
+      ..opacity = p.opacity
       ..frozenBy = p.frozenBy;
   }
 
@@ -438,6 +471,14 @@ class CadDisplayListBuilder {
     if (c is CadIndexColor && c.index == 7) return foregroundColor;
     return c.rgb ?? foregroundColor;
   }
+
+  int _opacityOf(CadEntity e, String layer, _Ctx ctx) =>
+      switch (e.props.opacity) {
+        CadOpacity.byBlock => ctx.opacity,
+        CadOpacity.byLayer =>
+          drawing.layer(layer)?.opacity ?? CadOpacity.opaque,
+        final own => own,
+      };
 
   int _lineweightOf(CadEntity e, String layer, _Ctx ctx) {
     final lw = _ownLineweight(e, layer, ctx);
@@ -492,6 +533,19 @@ class CadDisplayListBuilder {
     bool closed = false,
     List<CadArcSpan>? arcs,
   }) {
+    if (_partEdges) {
+      final at = [for (final p in pts) m.map(p)];
+      if (closed && at.isNotEmpty) at.add(at.first);
+      _layers.add(layer);
+      _shader!.addEdge(
+        layer,
+        color,
+        lw < 0 ? 0 : lw,
+        at,
+        frozenBy: List.of(_frozenInserts),
+      );
+      return;
+    }
     final list = pts is List<CadVec3> ? pts : pts.toList();
     if (list.isEmpty) return;
     final xy = Float64List(list.length * 2);
@@ -724,6 +778,9 @@ class CadDisplayListBuilder {
           o.minY < b.maxY;
     });
     (masked ? _out : _behind).add(p);
+    // What comes over a mask covers what came before it too, so a fill
+    // drawn later on top of it has to follow it.
+    if (masked) _masks.add(p);
   }
 
   /// Endless lines waiting for a length, which until then are strokes from
@@ -881,6 +938,22 @@ class CadDisplayListBuilder {
     if (!e.props.visible) return;
     final layer = _layerOf(e, ctx);
     if (_frozen.isNotEmpty && _frozen.contains(layer.toUpperCase())) return;
+    final opacity = _opacityOf(e, layer, ctx);
+    if (opacity == CadOpacity.opaque || e is CadInsert || e is CadDimension) {
+      return _shape(e, layer, ctx);
+    }
+    final out0 = _out.length, behind0 = _behind.length;
+    _shape(e, layer, ctx);
+    for (var i = out0; i < _out.length; i++) {
+      // A mask hides what is under it all the same.
+      if (_out[i].color != backgroundColor) _out[i].opacity = opacity;
+    }
+    for (var i = behind0; i < _behind.length; i++) {
+      _behind[i].opacity = opacity;
+    }
+  }
+
+  void _shape(CadEntity e, String layer, _Ctx ctx) {
     final color = _colorOf(e, layer, ctx);
     final lw = _lineweightOf(e, layer, ctx);
     final m = ctx.m;
@@ -995,8 +1068,11 @@ class CadDisplayListBuilder {
         _mtext(e, layer, color, lw, ctx);
       case CadInsert():
         final out0 = _out.length, behind0 = _behind.length;
+        final frozen = drawing.layer(layer)?.frozen ?? false;
+        if (frozen) _frozenInserts.add(layer);
         _insert(e, layer, color, lw, lt, ctx);
-        if (drawing.layer(layer)?.frozen ?? false) {
+        if (frozen) {
+          _frozenInserts.removeLast();
           _freeze(_out, out0, layer);
           _freeze(_behind, behind0, layer);
         }
@@ -1169,7 +1245,7 @@ class CadDisplayListBuilder {
     );
     final outline = [for (final c in corners) at(c.x, c.y)];
     _pattern = null;
-    _stroke(layer, color, lw, outline, ctx.m, closed: true);
+    if (e.frame) _stroke(layer, color, lw, outline, ctx.m, closed: true);
     // Hidden images keep their frame.
     if (e.displayFlags & 1 == 0) return;
     final origin = ctx.m.map(e.position);
@@ -1599,6 +1675,7 @@ class CadDisplayListBuilder {
       color: color,
       lineweight: lw,
       linetype: linetype,
+      opacity: _opacityOf(e, layer, ctx),
       depth: ctx.depth + 1,
     );
     final out0 = _out.length;
@@ -1606,6 +1683,21 @@ class CadDisplayListBuilder {
       _entity(part, child);
     }
     fitDimensionText(_out, out0);
+  }
+
+  void _surface(CadSurface s, _Ctx ctx) {
+    final layer = s.props.layer == '0' && ctx.layer != null
+        ? ctx.layer!
+        : s.props.layer;
+    if (_frozen.contains(layer.toUpperCase())) return;
+    _layers.add(layer);
+    _shader!.addSurface(
+      layer,
+      _resolveColor(s.props.color, layer, ctx),
+      [for (final p in s.points) ctx.m.map(p)],
+      s.faces,
+      frozenBy: List.of(_frozenInserts),
+    );
   }
 
   /// What the block of [ins] draws.
@@ -1636,7 +1728,11 @@ class CadDisplayListBuilder {
         CadMatrix.rotationZ(ins.rotation);
     final clipped = ins.clip.length >= 3;
     List<CadPrimitive>? saved, savedBehind;
+    final shader = _shader;
     if (clipped) {
+      // A clipped part stays a wireframe: the parts are drawn together, and
+      // this one has a group of its own.
+      _shader = null;
       saved = List.of(_out);
       savedBehind = List.of(_behind);
       _out.clear();
@@ -1655,17 +1751,26 @@ class CadDisplayListBuilder {
           color: color,
           lineweight: lw,
           linetype: linetype,
+          opacity: _opacityOf(ins, layer, ctx),
           depth: ctx.depth + 1,
         );
         final out0 = _out.length;
+        if (block.hasSurfaces && _shader != null) {
+          for (final s in block.surfaces) {
+            _surface(s, child);
+          }
+          _partEdges = true;
+        }
         for (final e in block.entities) {
           _entity(e, child);
         }
+        _partEdges = false;
         if (isDimensionBlock(block.name)) fitDimensionText(_out, out0);
       }
     }
     _expanding.remove(key);
     if (clipped) {
+      _shader = shader;
       final children = _finished();
       _out
         ..clear()

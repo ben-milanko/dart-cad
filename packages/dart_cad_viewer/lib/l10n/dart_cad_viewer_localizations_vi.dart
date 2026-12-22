@@ -1750,4 +1750,24 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
     return 'Số khối đã thêm: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Cắt khung nhìn';
+
+  @override
+  String get helpVpclip => 'Cắt khung nhìn theo hình khác';
+
+  @override
+  String get promptViewport => 'Chọn một khung nhìn';
+
+  @override
+  String get promptViewportShape =>
+      'Chọn một đối tượng khép kín làm cạnh khung nhìn';
+
+  @override
+  String get noteViewportShape =>
+      'Khung nhìn có thể được cắt theo đa tuyến khép kín, đường tròn, elip hoặc spline khép kín nằm phẳng trên trang giấy.';
+
+  @override
+  String get keywordDelete => 'Xóa';
 }

@@ -147,6 +147,7 @@ class CadClipboard {
           isOverlay: block.isOverlay,
           xrefPath: block.xrefPath,
           fromXref: block.fromXref,
+          readSurfaces: block.readSurfaces,
         ),
       );
       return as;
@@ -184,6 +185,8 @@ class CadClipboard {
           }
         case CadTolerance():
           style(e.textStyle);
+        case CadViewport(:final boundary?):
+          props(boundary.props);
         default:
       }
       return e;

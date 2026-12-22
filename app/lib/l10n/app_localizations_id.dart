@@ -1206,4 +1206,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get solidSeparate => 'Pisahkan';
+
+  @override
+  String get solidPickEdges => 'Klik tepi pada tampilan terlebih dahulu.';
+
+  @override
+  String get solidRestoreEdges => 'Pulihkan tepi';
 }

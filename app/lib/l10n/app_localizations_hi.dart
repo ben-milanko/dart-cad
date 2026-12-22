@@ -1211,4 +1211,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidSeparate => 'अलग करें';
+
+  @override
+  String get solidPickEdges => 'पहले दृश्य में किनारों पर क्लिक करें।';
+
+  @override
+  String get solidRestoreEdges => 'किनारे पुनर्स्थापित करें';
 }

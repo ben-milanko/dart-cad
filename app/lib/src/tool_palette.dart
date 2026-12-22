@@ -54,6 +54,7 @@ const drawItems = [
 /// Commands for layouts only.
 const layoutItems = [
   PaletteItem('MVIEW', 'Viewport', 'MV', icon: Icons.picture_in_picture_alt),
+  PaletteItem('VPCLIP', 'Clip viewport', 'VPCLIP', icon: Icons.crop),
 ];
 
 const modifyItems = [

@@ -512,5 +512,11 @@
   "noteUnused": "Unbenutzt: {list}",
   "notePurged": "Entfernt: {list}",
   "promptBlocksAlong": "Blöcke am Objekt ausrichten? <Ja>",
-  "noteBlocksAdded": "Eingefügte Blöcke: {count}"
+  "noteBlocksAdded": "Eingefügte Blöcke: {count}",
+  "commandClipViewport": "Ansichtsfenster zuschneiden",
+  "helpVpclip": "Ansichtsfenster auf eine andere Form zuschneiden",
+  "promptViewport": "Ansichtsfenster wählen",
+  "promptViewportShape": "Geschlossenes Objekt als Rand des Ansichtsfensters wählen",
+  "noteViewportShape": "Ein Ansichtsfenster lässt sich auf eine geschlossene Polylinie, einen Kreis, eine Ellipse oder einen geschlossenen Spline zuschneiden, die flach auf dem Blatt liegen.",
+  "keywordDelete": "Löschen"
 }

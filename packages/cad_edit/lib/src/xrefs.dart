@@ -167,6 +167,7 @@ class _Attach {
         color: l.color,
         linetype: linetype(l.linetype),
         lineweight: l.lineweight,
+        opacity: l.opacity,
         on: l.on,
         frozen: l.frozen,
         locked: l.locked,
@@ -187,6 +188,7 @@ class _Attach {
         isXref: b.isXref,
         xrefPath: b.xrefPath,
         fromXref: true,
+        readSurfaces: b.readSurfaces,
       );
       // Replaces the empty block some files keep under this name.
       if (host.block(name) case final old?) host.blocks.remove(old.name);
