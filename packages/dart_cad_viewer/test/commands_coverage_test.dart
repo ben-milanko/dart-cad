@@ -355,10 +355,13 @@ void main() {
     expect(cmd.selecting, isTrue);
     expect(cmd.prompt, 'Select objects');
     expect(cmd.base, isNull);
-    // Points typed while selecting aren't points, and other command
-    // names don't interrupt.
-    expect(c.commandInput('1,1'), isFalse);
+    // Points typed while selecting are where to pick, here the corner of a
+    // window, and other command names don't interrupt.
+    expect(c.commandInput('5,5'), isTrue);
+    expect(cmd.prompt, contains('corner'));
     expect(c.commandInput('LINE'), isFalse);
+    c.enter(); // drops the window
+    expect(cmd.prompt, 'Select objects');
     c.enter(); // nothing selected: ends
     expect(c.command, isNull);
 
