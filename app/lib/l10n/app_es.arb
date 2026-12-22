@@ -165,6 +165,8 @@
   "editText": "Editar texto",
   "editAttributes": "Editar atributos",
   "editDefinition": "Editar definición de atributo",
+  "hintEditingBlock": "Editando el bloque {name}. Los cambios se ven en todos los lugares donde aparece.",
+  "closeBlock": "Cerrar bloque",
   "attributesNeedBlock": "Seleccione primero un bloque que tenga atributos.",
   "cut": "Cortar",
   "sheetMetal": "Chapa metálica",
@@ -326,5 +328,7 @@
   "sheetOpenBottom": "Fondo abierto",
   "sheetMakeStamp": "Convertir en embutido",
   "sheetDeleteForm": "Eliminar",
-  "sheetProblemFormNoRoom": "Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro."
+  "sheetProblemFormNoRoom": "Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro.",
+  "paperPortrait": "Vertical",
+  "paperLandscape": "Horizontal"
 }

@@ -116,26 +116,55 @@ CadInsert insertOf(
   double scale = 1,
   double rotation = 0,
   Map<CadAttributeDefinition, String> values = const {},
-}) {
-  final m =
-      CadMatrix.translation(position.x, position.y, position.z) *
-      CadMatrix.rotationZ(rotation) *
-      CadMatrix.scale(scale, scale, scale) *
-      CadMatrix.translation(
-        -block.basePoint.x,
-        -block.basePoint.y,
-        -block.basePoint.z,
-      );
-  return CadInsert(
+}) => _withValues(
+  CadInsert(
     props,
     block: block.name,
     position: position,
     scale: CadVec3(scale, scale, scale),
     rotation: rotation,
-    attributes: [
-      for (final d in block.attributeDefinitions)
-        if (!d.constant)
-          transformAffine(d.value(values[d]), m)!.single as CadText,
-    ],
-  );
+  ),
+  block,
+  (d) => values[d],
+);
+
+/// [e], a reference of [block], with the attributes its block defines: each
+/// in its place, with what [value] gives or the default.
+CadInsert _withValues(
+  CadInsert e,
+  CadBlock block,
+  String? Function(CadAttributeDefinition) value,
+) {
+  final p = e.position, b = block.basePoint;
+  final m =
+      CadMatrix.ocs(e.normal) *
+      CadMatrix.translation(p.x, p.y, p.z) *
+      CadMatrix.rotationZ(e.rotation) *
+      CadMatrix.scale(e.scale.x, e.scale.y, e.scale.z) *
+      CadMatrix.translation(-b.x, -b.y, -b.z);
+  return withAttributes(e, [
+    for (final d in block.attributeDefinitions)
+      if (!d.constant) transformAffine(d.value(value(d)), m)!.single as CadText,
+  ]);
+}
+
+/// The references of [block] in [entities], each with the version of it that
+/// has the attributes the block defines now. Values stay with their tag;
+/// ones the block no longer asks for go.
+Map<CadInsert, CadInsert> syncAttributes(
+  CadBlock block,
+  Iterable<CadEntity> entities,
+) {
+  final key = block.name.toUpperCase();
+  final out = Map<CadInsert, CadInsert>.identity();
+  for (final e in entities) {
+    if (e is! CadInsert || e.block.toUpperCase() != key) continue;
+    if (e.attributes.isEmpty && block.attributeDefinitions.isEmpty) continue;
+    final values = {
+      for (final a in e.attributes)
+        if (a is CadAttribute) a.tag.toUpperCase(): a.text,
+    };
+    out[e] = _withValues(e, block, (d) => values[d.tag.toUpperCase()]);
+  }
+  return out;
 }

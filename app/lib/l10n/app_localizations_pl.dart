@@ -656,6 +656,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get editDefinition => 'Edytuj definicję atrybutu';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Edytujesz blok $name. Zmiany widać wszędzie, gdzie jest wstawiony.';
+  }
+
+  @override
+  String get closeBlock => 'Zamknij blok';
+
+  @override
   String get attributesNeedBlock => 'Najpierw zaznacz blok z atrybutami.';
 
   @override
@@ -1171,4 +1179,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.';
+
+  @override
+  String get paperPortrait => 'Pionowa';
+
+  @override
+  String get paperLandscape => 'Pozioma';
 }

@@ -165,6 +165,8 @@
   "editText": "编辑文字",
   "editAttributes": "编辑属性",
   "editDefinition": "编辑属性定义",
+  "hintEditingBlock": "正在编辑块 {name}。更改会显示在所有放置处。",
+  "closeBlock": "关闭块",
   "attributesNeedBlock": "请先选择带有属性的块。",
   "cut": "剪切",
   "sheetMetal": "钣金",
@@ -326,5 +328,7 @@
   "sheetOpenBottom": "底部开口",
   "sheetMakeStamp": "转换为冲压",
   "sheetDeleteForm": "删除",
-  "sheetProblemFormNoRoom": "冲压或百叶窗离边缘、折弯、孔或另一个特征太近。"
+  "sheetProblemFormNoRoom": "冲压或百叶窗离边缘、折弯、孔或另一个特征太近。",
+  "paperPortrait": "纵向",
+  "paperLandscape": "横向"
 }

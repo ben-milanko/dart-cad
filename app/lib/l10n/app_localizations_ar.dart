@@ -661,6 +661,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editDefinition => 'تحرير تعريف السمة';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'يجري تحرير الكتلة $name. تظهر التغييرات في كل مكان توجد فيه.';
+  }
+
+  @override
+  String get closeBlock => 'إغلاق الكتلة';
+
+  @override
   String get attributesNeedBlock => 'حدد أولاً كتلة تحتوي على سمات.';
 
   @override
@@ -1175,4 +1183,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'يوجد كبس أو فتحة تهوية قريبة جدًا من حافة أو ثنية أو ثقب أو شكل آخر.';
+
+  @override
+  String get paperPortrait => 'عمودي';
+
+  @override
+  String get paperLandscape => 'أفقي';
 }

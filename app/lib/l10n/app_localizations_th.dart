@@ -638,6 +638,14 @@ class AppLocalizationsTh extends AppLocalizations {
   String get editDefinition => 'แก้ไขนิยามแอตทริบิวต์';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'กำลังแก้ไขบล็อก $name การเปลี่ยนแปลงจะแสดงในทุกที่ที่วางไว้';
+  }
+
+  @override
+  String get closeBlock => 'ปิดบล็อก';
+
+  @override
   String get attributesNeedBlock => 'เลือกบล็อกที่มีแอตทริบิวต์ก่อน';
 
   @override
@@ -1151,4 +1159,10 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป';
+
+  @override
+  String get paperPortrait => 'แนวตั้ง';
+
+  @override
+  String get paperLandscape => 'แนวนอน';
 }

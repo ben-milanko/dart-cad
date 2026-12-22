@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'modify.dart';
+
 /// An ellipse round [center] with one axis ending at [axisEnd] and
 /// [otherLength] from the centre to the end of the other axis, which may
 /// be the longer one. Null when either is 0.
@@ -139,5 +141,69 @@ CadSpline? splineByControlPoints(
       for (var i = 0; i < n + degree + 1; i++)
         (i - degree).clamp(0, spans).toDouble(),
     ],
+  );
+}
+
+/// The cloud drawn round changes to a drawing (AutoCAD's REVCLOUD): arcs
+/// about [arcLength] long from tip to tip, following [outline] with their
+/// round sides out. Corners of a polyline stay tips. An open outline gets
+/// them on its right. Null for a 3D polyline and an entity without a length.
+CadPolyline? revisionCloud(
+  CadEntityProps props,
+  CadEntity outline,
+  double arcLength,
+) {
+  final path = pathOf(outline);
+  if (path == null ||
+      arcLength <= 0 ||
+      outline is CadPolyline && outline.is3d) {
+    return null;
+  }
+  // Distances along the outline of the corners between which arcs fit.
+  final corners = <double>[0];
+  if (outline is CadPolyline) {
+    for (final c in curvesOf(outline)) {
+      final length = switch (c) {
+        CadSegment(:final x0, :final y0, :final x1, :final y1) => math.sqrt(
+          math.pow(x1 - x0, 2) + math.pow(y1 - y0, 2),
+        ),
+        CadArcCurve(:final r, :final sweep) => r * sweep,
+      };
+      if (length > 0) corners.add(corners.last + length);
+    }
+  } else {
+    corners.add(path.length);
+  }
+  final tips = <CadVec3>[];
+  for (var i = 0; i + 1 < corners.length; i++) {
+    final from = corners[i], length = corners[i + 1] - from;
+    // A closed curve without corners needs a few to stay round.
+    final least = path.closed && corners.length < 4 ? 4 : 1;
+    final n = math.max(least, (length / arcLength).round());
+    for (var k = 0; k < n; k++) {
+      tips.add(path.at(from + length * k / n));
+    }
+  }
+  if (!path.closed) tips.add(path.at(path.length));
+  var area = 0.0;
+  for (var i = 0; i < tips.length; i++) {
+    final a = tips[i] - tips[0], b = tips[(i + 1) % tips.length] - tips[0];
+    area += a.x * b.y - a.y * b.x;
+  }
+  // Arcs of 110 degrees, like AutoCAD's. Counter-clockwise ones are round
+  // on the right, which is outside when the outline runs that way too.
+  final bulge = math.tan(110 * math.pi / 180 / 4);
+  return CadPolyline(
+    props,
+    vertices: [
+      for (final p in tips)
+        CadPolylineVertex(
+          p.x,
+          p.y,
+          bulge: path.closed && area < 0 ? -bulge : bulge,
+        ),
+    ],
+    closed: path.closed,
+    elevation: tips.first.z,
   );
 }

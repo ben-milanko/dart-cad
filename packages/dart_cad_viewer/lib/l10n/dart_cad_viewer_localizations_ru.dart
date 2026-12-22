@@ -174,6 +174,11 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get modelSpace => 'Модель';
 
   @override
+  String blockSpace(String name) {
+    return 'Блок: $name';
+  }
+
+  @override
   String get formatUnknown => 'Неизвестно';
 
   @override
@@ -308,6 +313,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get commandInsert => 'Вставить блок';
 
   @override
+  String get commandEditBlock => 'Редактировать блок';
+
+  @override
+  String get commandUpdateAttributes => 'Обновить атрибуты';
+
+  @override
   String get commandPoint => 'Точка';
 
   @override
@@ -409,6 +420,15 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Вставить блок';
+
+  @override
+  String get helpBedit => 'Изменить блок везде, где он вставлен';
+
+  @override
+  String get helpBclose => 'Выйти из редактируемого блока';
+
+  @override
+  String get helpAttsync => 'Дать вставленным блокам текущие атрибуты их блока';
 
   @override
   String get helpDimlinear => 'Горизонтальный или вертикальный размер';
@@ -586,6 +606,13 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Введите имя вставляемого блока';
+
+  @override
+  String get promptEditBlock => 'Введите имя редактируемого блока';
+
+  @override
+  String get promptSyncBlock =>
+      'Введите имя блока, вхождения которого нужно обновить';
 
   @override
   String get promptInsertionPoint => 'Укажите точку вставки';
@@ -895,6 +922,24 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'Блока \"$name\" нет.';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Обновлено $countString вхождения блока.',
+      many: 'Обновлено $countString вхождений блока.',
+      few: 'Обновлено $countString вхождения блока.',
+      one: 'Обновлено $countString вхождение блока.',
+      zero: 'Обновлять нечего.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1592,4 +1637,114 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Стиль';
+
+  @override
+  String get newLayout => 'Новый лист';
+
+  @override
+  String get copyLayout => 'Копировать лист';
+
+  @override
+  String get renameLayout => 'Переименовать лист';
+
+  @override
+  String get deleteLayout => 'Удалить лист';
+
+  @override
+  String get pageSetup => 'Параметры страницы';
+
+  @override
+  String get layoutMenu => 'Параметры листа';
+
+  @override
+  String get layoutNameTaken => 'Лист с таким именем уже есть';
+
+  @override
+  String get layoutNameInvalid =>
+      'Имя не может быть длиннее 255 символов и содержать < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Облако пометки';
+
+  @override
+  String get commandOverkill => 'Удалить дубликаты';
+
+  @override
+  String get commandPurge => 'Очистить';
+
+  @override
+  String get helpCloud => 'Облако пометки вокруг изменения';
+
+  @override
+  String get helpOverkill => 'Удалить повторяющиеся и перекрывающиеся объекты';
+
+  @override
+  String get helpPurge => 'Удалить неиспользуемые блоки, слои и стили';
+
+  @override
+  String get keywordArcLength => 'Длина дуги';
+
+  @override
+  String get keywordRectangular => 'Прямоугольное';
+
+  @override
+  String get keywordPolygonal => 'Многоугольное';
+
+  @override
+  String get keywordBlocks => 'Блоки';
+
+  @override
+  String get keywordLayers => 'Слои';
+
+  @override
+  String get keywordLinetypes => 'Типы линий';
+
+  @override
+  String get keywordTextStyles => 'Текстовые стили';
+
+  @override
+  String get keywordDimStyles => 'Размерные стили';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Длина дуги <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Выберите объект, который станет облаком';
+
+  @override
+  String get promptPurge => 'Выберите, что удалить (Enter для завершения)';
+
+  @override
+  String get noteCloudUnsupported => 'Этот объект нельзя превратить в облако';
+
+  @override
+  String get noteNoDuplicates =>
+      'Повторяющихся или перекрывающихся объектов нет';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Удалено дубликатов: $duplicatesString, объединено с другими: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Нет ничего неиспользуемого';
+
+  @override
+  String noteUnused(String list) {
+    return 'Не используется: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Удалено: $list';
+  }
 }

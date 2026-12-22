@@ -165,6 +165,8 @@
   "editText": "Sửa văn bản",
   "editAttributes": "Sửa thuộc tính khối",
   "editDefinition": "Sửa định nghĩa thuộc tính khối",
+  "hintEditingBlock": "Đang sửa khối {name}. Thay đổi hiện ở mọi nơi khối được đặt.",
+  "closeBlock": "Đóng khối",
   "attributesNeedBlock": "Hãy chọn trước một khối có thuộc tính.",
   "cut": "Cắt",
   "sheetMetal": "Kim loại tấm",
@@ -326,5 +328,7 @@
   "sheetOpenBottom": "Đáy hở",
   "sheetMakeStamp": "Chuyển thành dập nổi",
   "sheetDeleteForm": "Xóa",
-  "sheetProblemFormNoRoom": "Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác."
+  "sheetProblemFormNoRoom": "Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác.",
+  "paperPortrait": "Dọc",
+  "paperLandscape": "Ngang"
 }

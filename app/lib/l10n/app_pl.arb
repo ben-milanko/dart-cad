@@ -165,6 +165,8 @@
   "editText": "Edytuj tekst",
   "editAttributes": "Edytuj atrybuty",
   "editDefinition": "Edytuj definicję atrybutu",
+  "hintEditingBlock": "Edytujesz blok {name}. Zmiany widać wszędzie, gdzie jest wstawiony.",
+  "closeBlock": "Zamknij blok",
   "attributesNeedBlock": "Najpierw zaznacz blok z atrybutami.",
   "cut": "Wytnij",
   "sheetMetal": "Arkusz blachy",
@@ -326,5 +328,7 @@
   "sheetOpenBottom": "Otwarte dno",
   "sheetMakeStamp": "Zamień na przetłoczenie",
   "sheetDeleteForm": "Usuń",
-  "sheetProblemFormNoRoom": "Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu."
+  "sheetProblemFormNoRoom": "Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.",
+  "paperPortrait": "Pionowa",
+  "paperLandscape": "Pozioma"
 }

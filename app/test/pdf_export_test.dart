@@ -126,6 +126,21 @@ void main() {
     expect(find.text('Export as PDF'), findsNothing);
   });
 
+  testWidgets('while editing a block, the model is chosen', (t) async {
+    final c = await open(t, _sample());
+    c.drawing.blocks['DOOR'] = CadBlock('DOOR');
+    c.editBlock('DOOR');
+    await settle(t);
+    await menu(t, 'Export as PDF…');
+    bool? checked(String name) => t
+        .widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, name))
+        .value;
+    expect(checked('Model'), isTrue);
+    expect(checked('Sheet 1'), isFalse);
+    await t.tap(find.text('Cancel'));
+    await settle(t);
+  });
+
   testWidgets('a phone shares the PDF, and says what is missing', (t) async {
     await open(t, _sample(note: 'שלם'));
     controllerOf(t).space = controllerOf(t).spaces[1];

@@ -165,6 +165,8 @@
   "editText": "Edit text",
   "editAttributes": "Edit attributes",
   "editDefinition": "Edit attribute definition",
+  "hintEditingBlock": "Editing block {name}. Changes show everywhere it is placed.",
+  "closeBlock": "Close block",
   "attributesNeedBlock": "Select a block that has attributes first.",
   "cut": "Cut",
   "sheetMetal": "Sheet metal",
@@ -326,5 +328,7 @@
   "sheetOpenBottom": "Open bottom",
   "sheetMakeStamp": "Make it a stamp",
   "sheetDeleteForm": "Delete",
-  "sheetProblemFormNoRoom": "A stamp or louvre is too close to an edge, a bend, a hole or another one."
+  "sheetProblemFormNoRoom": "A stamp or louvre is too close to an edge, a bend, a hole or another one.",
+  "paperPortrait": "Portrait",
+  "paperLandscape": "Landscape"
 }

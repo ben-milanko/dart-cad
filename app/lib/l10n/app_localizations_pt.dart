@@ -647,6 +647,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get editDefinition => 'Editar definição de atributo';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Editando o bloco $name. As alterações aparecem em todos os lugares onde ele está.';
+  }
+
+  @override
+  String get closeBlock => 'Fechar bloco';
+
+  @override
   String get attributesNeedBlock =>
       'Selecione primeiro um bloco que tenha atributos.';
 
@@ -1163,4 +1171,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Um estampo ou uma veneziana está perto demais de uma borda, uma dobra, um furo ou outro.';
+
+  @override
+  String get paperPortrait => 'Retrato';
+
+  @override
+  String get paperLandscape => 'Paisagem';
 }

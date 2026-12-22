@@ -640,3 +640,125 @@ class PeditCommand extends CadCommand {
     }
   }
 }
+
+/// OVERKILL: takes away copies of objects in the same place, and makes one
+/// of lines and arcs that lie on each other.
+class OverkillCommand extends _SelectionCommand {
+  OverkillCommand(super.c);
+
+  @override
+  String get name => 'OVERKILL';
+
+  @override
+  String get selectedPrompt => '';
+
+  @override
+  void begin() {
+    final selected = Set<CadEntity>.identity()..addAll(c.selection);
+    final found = overkill(c.entities.where(selected.contains).toList());
+    if (found.remove.isEmpty) {
+      c.note(s.noteNoDuplicates);
+    } else {
+      c.clearSelection();
+      c.session.change(
+        c.entities,
+        replace: found.replace,
+        remove: found.remove,
+        label: s.commandOverkill,
+      );
+      c.note(s.noteOverkill(found.duplicates, found.merged));
+    }
+    finish();
+  }
+}
+
+/// PURGE: takes away definitions that nothing uses.
+class PurgeCommand extends CadCommand {
+  PurgeCommand(super.c);
+
+  static const _kinds = {
+    'Blocks': CadDefinitionKind.blocks,
+    'LAyers': CadDefinitionKind.layers,
+    'LInetypes': CadDefinitionKind.linetypes,
+    'TextStyles': CadDefinitionKind.textStyles,
+    'DimStyles': CadDefinitionKind.dimStyles,
+  };
+
+  /// How many of each kind can go when everything unused does.
+  Map<String, int> _unused = const {};
+  late CadDefinitions _all;
+
+  @override
+  String get name => 'PURGE';
+
+  @override
+  String get prompt => s.promptPurge;
+
+  @override
+  List<String> get keywords => ['All', ..._unused.keys];
+
+  CadDefinitions _find(Set<CadDefinitionKind> kinds) => unusedDefinitions(
+    c.drawing,
+    currentLayer: c.currentLayer,
+    currentDimStyle: c.dimStyle?.name,
+    kinds: kinds,
+  );
+
+  static Map<String, int> _count(CadDefinitions d) {
+    final counts = {
+      'Blocks': d.blocks.length,
+      'LAyers': d.layers.length,
+      'LInetypes': d.linetypes.length,
+      'TextStyles': d.textStyles.length,
+      'DimStyles': d.dimStyles.length,
+    };
+    return counts..removeWhere((_, n) => n == 0);
+  }
+
+  String _tell(CadDefinitions d) => [
+    for (final MapEntry(:key, :value) in _count(d).entries)
+      '${keywordLabel(key, s)} $value',
+  ].join(', ');
+
+  /// Looks at what is left, and ends when that is nothing.
+  void _look() {
+    _all = _find({..._kinds.values});
+    _unused = _count(_all);
+    if (_unused.isEmpty) finish();
+  }
+
+  @override
+  void started() {
+    _look();
+    c.note(_unused.isEmpty ? s.noteNothingUnused : s.noteUnused(_tell(_all)));
+  }
+
+  void _remove(CadDefinitions d) {
+    if (_count(d).isEmpty) {
+      // Something unused of another kind still uses them.
+      c.note(s.noteNothingUnused);
+      return;
+    }
+    c.session.removeDefinitions(d, label: s.commandPurge);
+    c.note(s.notePurged(_tell(d)));
+    _look();
+  }
+
+  @override
+  bool keyword(String k) {
+    if (k == 'A') {
+      _remove(_all);
+      return true;
+    }
+    for (final MapEntry(:key, :value) in _kinds.entries) {
+      if (_unused.containsKey(key) && keyFor(key) == k) {
+        _remove(_find({value}));
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @override
+  void point(Offset p) {}
+}

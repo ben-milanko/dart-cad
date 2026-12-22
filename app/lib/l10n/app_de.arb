@@ -165,6 +165,8 @@
   "editText": "Text bearbeiten",
   "editAttributes": "Attribute bearbeiten",
   "editDefinition": "Attributdefinition bearbeiten",
+  "hintEditingBlock": "Block {name} wird bearbeitet. Änderungen erscheinen überall, wo er eingefügt ist.",
+  "closeBlock": "Block schließen",
   "attributesNeedBlock": "Wählen Sie zuerst einen Block mit Attributen aus.",
   "cut": "Ausschneiden",
   "sheetMetal": "Blechteil",
@@ -326,5 +328,7 @@
   "sheetOpenBottom": "Boden offen",
   "sheetMakeStamp": "In Prägung umwandeln",
   "sheetDeleteForm": "Löschen",
-  "sheetProblemFormNoRoom": "Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element."
+  "sheetProblemFormNoRoom": "Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.",
+  "paperPortrait": "Hochformat",
+  "paperLandscape": "Querformat"
 }

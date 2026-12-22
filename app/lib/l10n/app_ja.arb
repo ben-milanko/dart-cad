@@ -165,6 +165,8 @@
   "editText": "文字を編集",
   "editAttributes": "属性を編集",
   "editDefinition": "属性定義を編集",
+  "hintEditingBlock": "ブロック {name} を編集中。変更は配置されているすべての場所に反映されます。",
+  "closeBlock": "ブロックを閉じる",
   "attributesNeedBlock": "先に属性のあるブロックを選択してください。",
   "cut": "切り取り",
   "sheetMetal": "板金",
@@ -326,5 +328,7 @@
   "sheetOpenBottom": "底を開ける",
   "sheetMakeStamp": "エンボスに変換",
   "sheetDeleteForm": "削除",
-  "sheetProblemFormNoRoom": "エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。"
+  "sheetProblemFormNoRoom": "エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。",
+  "paperPortrait": "縦",
+  "paperLandscape": "横"
 }

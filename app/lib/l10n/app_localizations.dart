@@ -1124,6 +1124,18 @@ abstract class AppLocalizations {
   /// **'Edit attribute definition'**
   String get editDefinition;
 
+  /// Shown over the drawing while a block is being edited, before a button that closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing block {name}. Changes show everywhere it is placed.'**
+  String hintEditingBlock(String name);
+
+  /// Button that ends editing a block and goes back to the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Close block'**
+  String get closeBlock;
+
   /// Message when the ATTEDIT command runs and no block with attributes is selected.
   ///
   /// In en, this message translates to:
@@ -2095,6 +2107,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A stamp or louvre is too close to an edge, a bend, a hole or another one.'**
   String get sheetProblemFormNoRoom;
+
+  /// Page setup of a layout: the paper stands upright.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait'**
+  String get paperPortrait;
+
+  /// Page setup of a layout: the paper lies on its side.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get paperLandscape;
 }
 
 class _AppLocalizationsDelegate

@@ -829,6 +829,19 @@
   "@editDefinition": {
     "description": "Title of the dialog that edits the tag, prompt and default of a block attribute; also the Undo label."
   },
+  "hintEditingBlock": "Editing block {name}. Changes show everywhere it is placed.",
+  "@hintEditingBlock": {
+    "description": "Shown over the drawing while a block is being edited, before a button that closes it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "closeBlock": "Close block",
+  "@closeBlock": {
+    "description": "Button that ends editing a block and goes back to the drawing."
+  },
   "attributesNeedBlock": "Select a block that has attributes first.",
   "@attributesNeedBlock": {
     "description": "Message when the ATTEDIT command runs and no block with attributes is selected."
@@ -1532,5 +1545,13 @@
   "sheetProblemFormNoRoom": "A stamp or louvre is too close to an edge, a bend, a hole or another one.",
   "@sheetProblemFormNoRoom": {
     "description": "Warning under the flat pattern."
+  },
+  "paperPortrait": "Portrait",
+  "@paperPortrait": {
+    "description": "Page setup of a layout: the paper stands upright."
+  },
+  "paperLandscape": "Landscape",
+  "@paperLandscape": {
+    "description": "Page setup of a layout: the paper lies on its side."
   }
 }

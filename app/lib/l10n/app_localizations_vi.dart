@@ -640,6 +640,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get editDefinition => 'Sửa định nghĩa thuộc tính khối';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Đang sửa khối $name. Thay đổi hiện ở mọi nơi khối được đặt.';
+  }
+
+  @override
+  String get closeBlock => 'Đóng khối';
+
+  @override
   String get attributesNeedBlock => 'Hãy chọn trước một khối có thuộc tính.';
 
   @override
@@ -1155,4 +1163,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác.';
+
+  @override
+  String get paperPortrait => 'Dọc';
+
+  @override
+  String get paperLandscape => 'Ngang';
 }
