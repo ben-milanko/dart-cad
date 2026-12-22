@@ -926,4 +926,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Tutup sudut';
+
+  @override
+  String get propWidth => 'Lebar';
+
+  @override
+  String get propViewLocked => 'Tampilan terkunci';
+
+  @override
+  String get propViewOn => 'Aktif';
+
+  @override
+  String get propFrozenLayers => 'Lapisan beku';
 }

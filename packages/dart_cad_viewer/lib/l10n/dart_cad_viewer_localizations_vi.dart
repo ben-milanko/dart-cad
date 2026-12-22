@@ -1225,4 +1225,14 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Đổi tỷ lệ đối tượng theo các điểm căn chỉnh? <Không>';
+
+  @override
+  String get helpMview => 'Hiển thị mô hình trên layout, trong khung nhìn';
+
+  @override
+  String get keywordFit => 'Vừa khít';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Khung nhìn nằm trên layout. Hãy mở một layout trước.';
 }

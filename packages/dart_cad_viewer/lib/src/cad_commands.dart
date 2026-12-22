@@ -168,6 +168,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'ME' || 'MEASURE' => DivideCommand(c, measure: true),
       'AL' || 'ALIGN' => AlignCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
+      'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
       _ => null,
     };
 
@@ -190,6 +191,7 @@ const commandHelp = <(String, String, String)>[
   ('DIMLINEAR', 'DLI', 'Horizontal or vertical dimension'),
   ('DIMALIGNED', 'DAL', 'Dimension aligned to two points'),
   ('HATCH', 'H', 'Fill an area or closed objects'),
+  ('MVIEW', 'MV', 'Show the model on a layout, in a viewport'),
   ('STRETCH', 'S', 'Stretch the points inside a crossing window'),
   ('MATCHPROP', 'MA', 'Copy properties from one object to others'),
   ('JOIN', 'J', 'Join connected lines, arcs and polylines'),
@@ -920,6 +922,23 @@ class ArcCommand extends CadCommand {
   }
 }
 
+CadPolyline _rectangle(CadEntityProps props, Offset a, Offset b) => CadPolyline(
+  props,
+  vertices: [
+    CadPolylineVertex(a.dx, a.dy),
+    CadPolylineVertex(b.dx, a.dy),
+    CadPolylineVertex(b.dx, b.dy),
+    CadPolylineVertex(a.dx, b.dy),
+  ],
+  closed: true,
+);
+
+/// Width and height of the box from [a] to [cursor].
+String? _boxReadout(CadViewController c, Offset? a, Offset cursor) => a == null
+    ? null
+    : '${c.formatLength((cursor.dx - a.dx).abs())} × '
+          '${c.formatLength((cursor.dy - a.dy).abs())}';
+
 class RectangleCommand extends CadCommand {
   RectangleCommand(super.c);
 
@@ -934,16 +953,7 @@ class RectangleCommand extends CadCommand {
   @override
   Offset? get base => _a;
 
-  CadPolyline _make(Offset a, Offset b) => CadPolyline(
-    c.newProps,
-    vertices: [
-      CadPolylineVertex(a.dx, a.dy),
-      CadPolylineVertex(b.dx, a.dy),
-      CadPolylineVertex(b.dx, b.dy),
-      CadPolylineVertex(a.dx, b.dy),
-    ],
-    closed: true,
-  );
+  CadPolyline _make(Offset a, Offset b) => _rectangle(c.newProps, a, b);
 
   @override
   void point(Offset p) {
@@ -964,12 +974,88 @@ class RectangleCommand extends CadCommand {
       _a == null ? const [] : [_make(_a!, cursor)];
 
   @override
-  String? readout(Offset cursor) {
-    final a = _a;
-    if (a == null) return null;
-    return '${c.formatLength((cursor.dx - a.dx).abs())} × '
-        '${c.formatLength((cursor.dy - a.dy).abs())}';
+  String? readout(Offset cursor) => _boxReadout(c, _a, cursor);
+}
+
+/// MVIEW: a viewport by two corners, or as big as the paper lets it be. It
+/// shows all of the model, at a round scale.
+class ViewportCommand extends CadCommand {
+  ViewportCommand(super.c);
+
+  Offset? _a;
+
+  @override
+  String get name => 'MVIEW';
+
+  @override
+  String get prompt => _a == null ? s.promptFirstCorner : s.promptOtherCorner;
+
+  @override
+  List<String> get keywords =>
+      _a == null && c.paper != null ? const ['Fit'] : const [];
+
+  @override
+  Offset? get base => _a;
+
+  @override
+  void started() {
+    if (c.layout != null) return;
+    c.note(s.noteViewportOnLayout);
+    finish();
   }
+
+  void _make(CadBounds window) {
+    final layout = c.layout;
+    if (layout == null || window.width <= 0 || window.height <= 0) return;
+    final model = CadDisplayListBuilder(c.drawing)
+        .buildModel()
+        .robustBounds(include: c.isLayerVisible);
+    c.addEntities(
+      [
+        viewportShowing(
+          c.newProps,
+          window,
+          model,
+          fullSize: fullSizeScale(c.drawing, layout),
+        ),
+      ],
+      label: s.entityViewport,
+      select: true,
+    );
+    finish();
+  }
+
+  @override
+  void point(Offset p) {
+    final a = _a;
+    if (a == null) {
+      _a = p;
+      return;
+    }
+    _make(
+      CadBounds()
+        ..add(a.dx, a.dy)
+        ..add(p.dx, p.dy),
+    );
+  }
+
+  @override
+  bool keyword(String k) {
+    final paper = c.paper;
+    if (k != 'F' || _a != null || paper == null) return false;
+    _make(paper.printable);
+    return true;
+  }
+
+  @override
+  bool value(double v) => false;
+
+  @override
+  List<CadEntity> preview(Offset cursor) =>
+      _a == null ? const [] : [_rectangle(c.newProps, _a!, cursor)];
+
+  @override
+  String? readout(Offset cursor) => _boxReadout(c, _a, cursor);
 }
 
 /// ELLIPSE by the ends of one axis, or its centre and one end, and the

@@ -487,6 +487,7 @@ class CadViewport extends CadEntity {
     this.twist = 0,
     this.frozenLayers = const [],
     this.on = true,
+    this.locked = false,
   });
 
   /// Paper-space centre and size of the window.
@@ -508,6 +509,9 @@ class CadViewport extends CadEntity {
   /// Layers frozen in this viewport only.
   final List<String> frozenLayers;
   final bool on;
+
+  /// Zooming and panning inside it leaves its view alone.
+  final bool locked;
 
   /// Paper units per model unit.
   double get scale => viewHeight == 0 ? 1 : height / viewHeight;

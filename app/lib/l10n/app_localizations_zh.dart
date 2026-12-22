@@ -916,6 +916,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => '闭合角';
+
+  @override
+  String get propWidth => '宽度';
+
+  @override
+  String get propViewLocked => '视图已锁定';
+
+  @override
+  String get propViewOn => '开';
+
+  @override
+  String get propFrozenLayers => '冻结的图层';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1826,4 +1838,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetCloseCorners => '閉合角';
+
+  @override
+  String get propWidth => '寬度';
+
+  @override
+  String get propViewLocked => '視圖已鎖定';
+
+  @override
+  String get propViewOn => '開';
+
+  @override
+  String get propFrozenLayers => '凍結的圖層';
 }

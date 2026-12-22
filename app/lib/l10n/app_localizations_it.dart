@@ -929,4 +929,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Chiudi angoli';
+
+  @override
+  String get propWidth => 'Larghezza';
+
+  @override
+  String get propViewLocked => 'Vista bloccata';
+
+  @override
+  String get propViewOn => 'Attiva';
+
+  @override
+  String get propFrozenLayers => 'Layer congelati';
 }

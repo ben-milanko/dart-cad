@@ -38,6 +38,37 @@ class _Ctx {
   final int depth;
 }
 
+/// Where [vp] draws model space on its sheet.
+CadMatrix viewportMatrix(CadViewport vp) {
+  final s = vp.scale;
+  final ocs = CadMatrix.ocs(vp.viewDirection);
+  // Inverse of the OCS rotation is its transpose.
+  final toView = CadMatrix(
+    ocs.a,
+    ocs.d,
+    ocs.g,
+    0,
+    ocs.b,
+    ocs.e,
+    ocs.h,
+    0,
+    ocs.c,
+    ocs.f,
+    ocs.i,
+    0,
+  );
+  return CadMatrix.translation(vp.center.x, vp.center.y) *
+      CadMatrix.scale(s, s, s) *
+      CadMatrix.translation(-vp.viewCenter.x, -vp.viewCenter.y) *
+      CadMatrix.rotationZ(-vp.twist) *
+      toView *
+      CadMatrix.translation(
+        -vp.viewTarget.x,
+        -vp.viewTarget.y,
+        -vp.viewTarget.z,
+      );
+}
+
 /// Builds a [CadDisplayList] for model space or one layout of a drawing.
 class CadDisplayListBuilder {
   CadDisplayListBuilder(
@@ -99,7 +130,11 @@ class CadDisplayListBuilder {
       if (e is CadViewport) {
         // The first viewport of a layout is the sheet itself.
         final out0 = _out.length;
-        if (paper && !firstViewport) _viewport(e);
+        if (paper && !firstViewport) {
+          _viewport(e);
+          // Its border shows and plots as anything else on its layer.
+          if (e.width > 0 && e.height > 0) _entity(_viewportFrame(e), _root);
+        }
         firstViewport = false;
         for (var i = out0; i < _out.length; i++) {
           _out[i].source = e;
@@ -124,40 +159,28 @@ class CadDisplayListBuilder {
     );
   }
 
+  static CadPolyline _viewportFrame(CadViewport vp) {
+    final hw = vp.width / 2, hh = vp.height / 2;
+    final cx = vp.center.x, cy = vp.center.y;
+    return CadPolyline(
+      vp.props,
+      vertices: [
+        CadPolylineVertex(cx - hw, cy - hh),
+        CadPolylineVertex(cx + hw, cy - hh),
+        CadPolylineVertex(cx + hw, cy + hh),
+        CadPolylineVertex(cx - hw, cy + hh),
+      ],
+      closed: true,
+    );
+  }
+
   /// Draws model space into [vp]: model -> view (target, direction,
   /// twist) -> paper (centre and scale), clipped to the window.
   void _viewport(CadViewport vp) {
     if (!vp.on || vp.width <= 0 || vp.height <= 0 || vp.viewHeight <= 0) {
       return;
     }
-    final s = vp.scale;
-    final ocs = CadMatrix.ocs(vp.viewDirection);
-    // Inverse of the OCS rotation is its transpose.
-    final toView = CadMatrix(
-      ocs.a,
-      ocs.d,
-      ocs.g,
-      0,
-      ocs.b,
-      ocs.e,
-      ocs.h,
-      0,
-      ocs.c,
-      ocs.f,
-      ocs.i,
-      0,
-    );
-    final m =
-        CadMatrix.translation(vp.center.x, vp.center.y) *
-        CadMatrix.scale(s, s, s) *
-        CadMatrix.translation(-vp.viewCenter.x, -vp.viewCenter.y) *
-        CadMatrix.rotationZ(-vp.twist) *
-        toView *
-        CadMatrix.translation(
-          -vp.viewTarget.x,
-          -vp.viewTarget.y,
-          -vp.viewTarget.z,
-        );
+    final m = viewportMatrix(vp);
     if (planViewportCache &&
         vp.viewDirection.isUnitZ &&
         vp.frozenLayers.isEmpty) {

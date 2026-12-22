@@ -253,5 +253,9 @@
   "sheetCornerCovers": "相手を覆う",
   "sheetCornerCovered": "相手に覆われる",
   "sheetGap": "すき間",
-  "sheetCloseCorners": "コーナーを閉じる"
+  "sheetCloseCorners": "コーナーを閉じる",
+  "propWidth": "幅",
+  "propViewLocked": "ビューをロック",
+  "propViewOn": "オン",
+  "propFrozenLayers": "フリーズされた画層"
 }

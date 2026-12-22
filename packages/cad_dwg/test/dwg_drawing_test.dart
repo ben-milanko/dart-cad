@@ -189,6 +189,7 @@ void main() {
           expect(vp.viewHeight, 25);
           expect(vp.viewCenter, const CadVec3(7, 8));
           expect(vp.frozenLayers, ['Walls']);
+          expect((vp.on, vp.locked), (false, true));
         } else {
           expect(vp.viewHeight, 40);
         }
@@ -1188,7 +1189,7 @@ extension on ObjWriter {
     d.bs(100);
     if (v.isR2007Plus) d.bs(0);
     d.bl(1);
-    d.bl(0);
+    d.bl(0x24000); // off and locked
     ref(H.walls);
   }
 }

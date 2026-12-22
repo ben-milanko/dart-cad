@@ -541,14 +541,6 @@ void main() {
         const CadText(p0, text: 't', position: CadVec3(1, 1), height: 1),
         const CadMText(p0, text: 't', position: CadVec3(1, 1), height: 1),
         const CadInsert(p0, block: 'B', position: CadVec3(1, 1)),
-        const CadViewport(
-          p0,
-          center: CadVec3(1, 1),
-          width: 1,
-          height: 1,
-          viewCenter: CadVec3.zero,
-          viewHeight: 1,
-        ),
       ];
       for (final e in others) {
         final g = gripsOf(e).single;

@@ -364,8 +364,10 @@ void main() {
       // Each window shows one line: 1:10.
       expect('15 50 m\n25 50 l\nS\nQ\n'.allMatches(c), hasLength(1));
       expect('60 45 m\n60 55 l\nS\nQ\n'.allMatches(c), hasLength(1));
-      // Q puts the colour back too, so it is set in each and after.
-      expect('0 0 0 RG'.allMatches(c), hasLength(3));
+      // Q puts the colour back too, so it is set again after the first.
+      expect('0 0 0 RG'.allMatches(c), hasLength(2));
+      // The border of the first, which plots with its layer.
+      expect(c, contains('10 40 m\n30 40 l\n30 60 l\n10 60 l\n'));
     });
   });
 

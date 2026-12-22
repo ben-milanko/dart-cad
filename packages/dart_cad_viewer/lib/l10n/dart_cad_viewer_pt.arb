@@ -358,5 +358,8 @@
   "promptAlignTo2": "Especifique o segundo ponto de destino",
   "promptAlignFrom3": "Especifique o terceiro ponto de origem (Enter para continuar)",
   "promptAlignTo3": "Especifique o terceiro ponto de destino",
-  "promptAlignScale": "Dimensionar os objetos pelos pontos de alinhamento? <Não>"
+  "promptAlignScale": "Dimensionar os objetos pelos pontos de alinhamento? <Não>",
+  "helpMview": "Mostrar o modelo em um layout, em uma janela de visualização",
+  "keywordFit": "Ajustar",
+  "noteViewportOnLayout": "As janelas de visualização ficam em um layout. Abra um layout primeiro."
 }

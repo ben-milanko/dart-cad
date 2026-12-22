@@ -50,6 +50,11 @@ const drawItems = [
   PaletteItem('ATTDEF', 'Attribute', 'ATT', icon: Icons.label_outline),
 ];
 
+/// Commands for layouts only.
+const layoutItems = [
+  PaletteItem('MVIEW', 'Viewport', 'MV', icon: Icons.picture_in_picture_alt),
+];
+
 const modifyItems = [
   PaletteItem('MOVE', 'Move', 'M', icon: Icons.open_with),
   PaletteItem('COPY', 'Copy', 'CO', icon: Icons.copy_all_outlined),
@@ -128,6 +133,8 @@ class ToolPalette extends StatelessWidget {
             children: [
               _Label(appL10n(context).paletteDraw, theme),
               for (final it in drawItems) button(it),
+              if (c.layout != null)
+                for (final it in layoutItems) button(it),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 6),
                 child: SizedBox(width: 28, child: Divider(height: 1)),
@@ -211,7 +218,10 @@ Future<void> showCommandSheet(BuildContext context, CadViewController c) =>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                grid(appL10n(context).paletteDraw, drawItems),
+                grid(appL10n(context).paletteDraw, [
+                  ...drawItems,
+                  if (c.layout != null) ...layoutItems,
+                ]),
                 grid(appL10n(context).paletteModify, modifyItems),
                 const SizedBox(height: 8),
               ],

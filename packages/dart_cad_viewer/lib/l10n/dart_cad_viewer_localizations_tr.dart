@@ -1222,4 +1222,14 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Nesneler hizalama noktalarına göre ölçeklensin mi? <Hayır>';
+
+  @override
+  String get helpMview => 'Modeli bir yerleşimde, görünüm penceresinde göster';
+
+  @override
+  String get keywordFit => 'Sığdır';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Görünüm pencereleri bir yerleşime konur. Önce bir yerleşim açın.';
 }

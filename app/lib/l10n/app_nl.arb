@@ -253,5 +253,9 @@
   "sheetCornerCovers": "Bedekt de andere",
   "sheetCornerCovered": "Bedekt door de andere",
   "sheetGap": "Spleet",
-  "sheetCloseCorners": "Hoeken sluiten"
+  "sheetCloseCorners": "Hoeken sluiten",
+  "propWidth": "Breedte",
+  "propViewLocked": "Weergave vergrendeld",
+  "propViewOn": "Aan",
+  "propFrozenLayers": "Bevroren lagen"
 }

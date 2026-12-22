@@ -928,4 +928,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Köşeleri kapat';
+
+  @override
+  String get propWidth => 'Genişlik';
+
+  @override
+  String get propViewLocked => 'Görünüm kilitli';
+
+  @override
+  String get propViewOn => 'Açık';
+
+  @override
+  String get propFrozenLayers => 'Dondurulmuş katmanlar';
 }

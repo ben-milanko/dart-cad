@@ -1242,4 +1242,15 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Dimensionar os objetos pelos pontos de alinhamento? <Não>';
+
+  @override
+  String get helpMview =>
+      'Mostrar o modelo em um layout, em uma janela de visualização';
+
+  @override
+  String get keywordFit => 'Ajustar';
+
+  @override
+  String get noteViewportOnLayout =>
+      'As janelas de visualização ficam em um layout. Abra um layout primeiro.';
 }

@@ -1253,4 +1253,15 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Mettre les objets à l\'échelle des points d\'alignement ? <Non>';
+
+  @override
+  String get helpMview =>
+      'Afficher le modèle sur une présentation, dans une fenêtre';
+
+  @override
+  String get keywordFit => 'Ajuster';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Les fenêtres se placent sur une présentation. Ouvrez d’abord une présentation.';
 }

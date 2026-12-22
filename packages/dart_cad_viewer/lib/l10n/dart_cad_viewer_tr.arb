@@ -358,5 +358,8 @@
   "promptAlignTo2": "İkinci hedef noktayı belirtin",
   "promptAlignFrom3": "Üçüncü kaynak noktayı belirtin (devam etmek için Enter)",
   "promptAlignTo3": "Üçüncü hedef noktayı belirtin",
-  "promptAlignScale": "Nesneler hizalama noktalarına göre ölçeklensin mi? <Hayır>"
+  "promptAlignScale": "Nesneler hizalama noktalarına göre ölçeklensin mi? <Hayır>",
+  "helpMview": "Modeli bir yerleşimde, görünüm penceresinde göster",
+  "keywordFit": "Sığdır",
+  "noteViewportOnLayout": "Görünüm pencereleri bir yerleşime konur. Önce bir yerleşim açın."
 }
