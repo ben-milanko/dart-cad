@@ -182,7 +182,8 @@ void main() {
       ),
     ]);
     expect(d.modelSpace[0].props.color, const CadTrueColor(0xABCDEF));
-    expect(d.modelSpace[1].props.color, const CadTrueColor(0x010203));
+    // The last one is the background, however the table has it.
+    expect(d.modelSpace[1].props.color, CadColor.background);
   });
 
   test('line strings, point strings and degenerate cases', () {
