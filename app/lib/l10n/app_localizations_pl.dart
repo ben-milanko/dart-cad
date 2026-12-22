@@ -1021,4 +1021,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Najpierw wybierz zamknięty kontur.';
+
+  @override
+  String get viewportLeave => 'Wróć do arkusza';
 }

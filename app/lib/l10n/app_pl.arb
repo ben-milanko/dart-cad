@@ -280,5 +280,6 @@
   "solidSave": "Zapisz bryły…",
   "solidExportStep": "Eksportuj STEP…",
   "solidExportStl": "Eksportuj STL…",
-  "solidNeedsOutline": "Najpierw wybierz zamknięty kontur."
+  "solidNeedsOutline": "Najpierw wybierz zamknięty kontur.",
+  "viewportLeave": "Wróć do arkusza"
 }

@@ -1001,4 +1001,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => '먼저 닫힌 윤곽을 선택하세요.';
+
+  @override
+  String get viewportLeave => '시트로 돌아가기';
 }

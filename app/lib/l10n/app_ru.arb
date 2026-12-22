@@ -280,5 +280,6 @@
   "solidSave": "Сохранить тела…",
   "solidExportStep": "Экспорт в STEP…",
   "solidExportStl": "Экспорт в STL…",
-  "solidNeedsOutline": "Сначала выберите замкнутый контур."
+  "solidNeedsOutline": "Сначала выберите замкнутый контур.",
+  "viewportLeave": "Вернуться на лист"
 }

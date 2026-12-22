@@ -1468,4 +1468,20 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Dimensi jari-jari dan diameter tidak dapat dilanjutkan.';
+
+  @override
+  String get helpMspace => 'Kerjakan model di dalam viewport pada layout';
+
+  @override
+  String get helpPspace => 'Kembali dari viewport ke layout';
+
+  @override
+  String get noteNoViewport =>
+      'Layout ini tidak memiliki viewport untuk bekerja. Gambar dengan MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Bekukan di viewport ini';
+
+  @override
+  String get thawInViewport => 'Cairkan di viewport ini';
 }

@@ -431,5 +431,10 @@
   "noteDimLine": "Bir çizgi seçin.",
   "noteDimParallel": "Bu çizgiler paralel, aralarında açı yok.",
   "noteDimNone": "Henüz devam edilecek bir ölçü yok.",
-  "noteDimContinue": "Yarıçap ve çap ölçülerinden devam edilemez."
+  "noteDimContinue": "Yarıçap ve çap ölçülerinden devam edilemez.",
+  "helpMspace": "Yerleşimin bir görünüm penceresinde model üzerinde çalış",
+  "helpPspace": "Görünüm penceresinden yerleşime dön",
+  "noteNoViewport": "Bu yerleşimde çalışılacak görünüm penceresi yok. MVIEW ile bir tane çizin.",
+  "freezeInViewport": "Bu görünüm penceresinde dondur",
+  "thawInViewport": "Bu görünüm penceresinde çöz"
 }

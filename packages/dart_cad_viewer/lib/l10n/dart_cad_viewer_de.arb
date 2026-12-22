@@ -431,5 +431,10 @@
   "noteDimLine": "Eine Linie wählen.",
   "noteDimParallel": "Diese Linien sind parallel, daher gibt es keinen Winkel zwischen ihnen.",
   "noteDimNone": "Es gibt noch keine Bemaßung, die fortgesetzt werden kann.",
-  "noteDimContinue": "Radius- und Durchmesserbemaßungen können nicht fortgesetzt werden."
+  "noteDimContinue": "Radius- und Durchmesserbemaßungen können nicht fortgesetzt werden.",
+  "helpMspace": "Im Modell in einem Ansichtsfenster des Layouts arbeiten",
+  "helpPspace": "Vom Ansichtsfenster zum Layout zurückkehren",
+  "noteNoViewport": "Dieses Layout hat kein Ansichtsfenster zum Arbeiten. Zeichnen Sie eines mit MVIEW.",
+  "freezeInViewport": "In diesem Ansichtsfenster frieren",
+  "thawInViewport": "In diesem Ansichtsfenster tauen"
 }

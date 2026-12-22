@@ -1458,4 +1458,20 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Không thể nối tiếp kích thước bán kính và đường kính.';
+
+  @override
+  String get helpMspace => 'Làm việc với mô hình trong khung nhìn của layout';
+
+  @override
+  String get helpPspace => 'Quay lại layout từ khung nhìn';
+
+  @override
+  String get noteNoViewport =>
+      'Layout này không có khung nhìn để làm việc. Hãy vẽ một khung bằng MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Đóng băng trong khung nhìn này';
+
+  @override
+  String get thawInViewport => 'Bỏ đóng băng trong khung nhìn này';
 }

@@ -1415,6 +1415,21 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => '半径标注和直径标注无法继续。';
+
+  @override
+  String get helpMspace => '在布局的视口中编辑模型';
+
+  @override
+  String get helpPspace => '从视口返回布局';
+
+  @override
+  String get noteNoViewport => '此布局没有可编辑的视口。请用 MVIEW 绘制一个。';
+
+  @override
+  String get freezeInViewport => '在此视口中冻结';
+
+  @override
+  String get thawInViewport => '在此视口中解冻';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2824,4 +2839,19 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteDimContinue => '半徑標註和直徑標註無法繼續。';
+
+  @override
+  String get helpMspace => '在配置的視埠中編輯模型';
+
+  @override
+  String get helpPspace => '從視埠返回配置';
+
+  @override
+  String get noteNoViewport => '此配置沒有可編輯的視埠。請用 MVIEW 繪製一個。';
+
+  @override
+  String get freezeInViewport => '在此視埠中凍結';
+
+  @override
+  String get thawInViewport => '在此視埠中解凍';
 }

@@ -1001,4 +1001,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => '先に閉じた輪郭を選択してください。';
+
+  @override
+  String get viewportLeave => 'シートに戻る';
 }

@@ -280,5 +280,6 @@
   "solidSave": "حفظ المجسمات…",
   "solidExportStep": "تصدير STEP…",
   "solidExportStl": "تصدير STL…",
-  "solidNeedsOutline": "حدد أولاً محيطًا مغلقًا."
+  "solidNeedsOutline": "حدد أولاً محيطًا مغلقًا.",
+  "viewportLeave": "العودة إلى الورقة"
 }

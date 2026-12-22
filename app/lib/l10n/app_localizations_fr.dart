@@ -1015,4 +1015,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Sélectionnez d\'abord un contour fermé.';
+
+  @override
+  String get viewportLeave => 'Revenir à la feuille';
 }

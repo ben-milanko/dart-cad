@@ -1010,4 +1010,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Pilih garis tepi tertutup terlebih dahulu.';
+
+  @override
+  String get viewportLeave => 'Kembali ke lembar';
 }

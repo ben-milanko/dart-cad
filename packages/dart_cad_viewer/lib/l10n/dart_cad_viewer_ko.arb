@@ -431,5 +431,10 @@
   "noteDimLine": "선을 선택하세요.",
   "noteDimParallel": "두 선이 평행하여 사이에 각도가 없습니다.",
   "noteDimNone": "이어 갈 치수가 아직 없습니다.",
-  "noteDimContinue": "반지름 치수와 지름 치수는 이어 갈 수 없습니다."
+  "noteDimContinue": "반지름 치수와 지름 치수는 이어 갈 수 없습니다.",
+  "helpMspace": "배치의 뷰포트 안에서 모형 작업",
+  "helpPspace": "뷰포트에서 배치로 돌아가기",
+  "noteNoViewport": "이 배치에는 작업할 뷰포트가 없습니다. MVIEW로 그리십시오.",
+  "freezeInViewport": "이 뷰포트에서 동결",
+  "thawInViewport": "이 뷰포트에서 동결 해제"
 }

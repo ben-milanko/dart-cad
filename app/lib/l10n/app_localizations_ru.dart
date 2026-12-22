@@ -1024,4 +1024,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Сначала выберите замкнутый контур.';
+
+  @override
+  String get viewportLeave => 'Вернуться на лист';
 }

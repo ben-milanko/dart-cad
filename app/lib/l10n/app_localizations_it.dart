@@ -1013,4 +1013,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Selezionare prima un contorno chiuso.';
+
+  @override
+  String get viewportLeave => 'Torna al foglio';
 }

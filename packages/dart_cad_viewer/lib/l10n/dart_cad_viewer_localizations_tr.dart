@@ -1454,4 +1454,21 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => 'Yarıçap ve çap ölçülerinden devam edilemez.';
+
+  @override
+  String get helpMspace =>
+      'Yerleşimin bir görünüm penceresinde model üzerinde çalış';
+
+  @override
+  String get helpPspace => 'Görünüm penceresinden yerleşime dön';
+
+  @override
+  String get noteNoViewport =>
+      'Bu yerleşimde çalışılacak görünüm penceresi yok. MVIEW ile bir tane çizin.';
+
+  @override
+  String get freezeInViewport => 'Bu görünüm penceresinde dondur';
+
+  @override
+  String get thawInViewport => 'Bu görünüm penceresinde çöz';
 }

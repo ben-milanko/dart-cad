@@ -280,5 +280,6 @@
   "solidSave": "솔리드 저장…",
   "solidExportStep": "STEP 내보내기…",
   "solidExportStl": "STL 내보내기…",
-  "solidNeedsOutline": "먼저 닫힌 윤곽을 선택하세요."
+  "solidNeedsOutline": "먼저 닫힌 윤곽을 선택하세요.",
+  "viewportLeave": "시트로 돌아가기"
 }

@@ -431,5 +431,10 @@
   "noteDimLine": "線分を選択してください。",
   "noteDimParallel": "これらの線分は平行なので、角度がありません。",
   "noteDimNone": "続けられる寸法がまだありません。",
-  "noteDimContinue": "半径寸法と直径寸法は続けられません。"
+  "noteDimContinue": "半径寸法と直径寸法は続けられません。",
+  "helpMspace": "レイアウトのビューポート内でモデルを編集",
+  "helpPspace": "ビューポートからレイアウトに戻る",
+  "noteNoViewport": "このレイアウトには作業できるビューポートがありません。MVIEW で作成してください。",
+  "freezeInViewport": "このビューポートでフリーズ",
+  "thawInViewport": "このビューポートでフリーズ解除"
 }
