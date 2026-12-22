@@ -1023,4 +1023,7 @@ class AppLocalizationsId extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. Klik kanan untuk pengaturan';
   }
+
+  @override
+  String get viewportLeave => 'Kembali ke lembar';
 }

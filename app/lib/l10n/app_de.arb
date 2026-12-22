@@ -283,5 +283,6 @@
   "solidNeedsOutline": "Wählen Sie zuerst eine geschlossene Kontur.",
   "statusTrack": "OTRACK",
   "statusTrackTooltip": "Objektfangspur (F11)",
-  "statusMenuTooltip": "{mode}. Rechtsklick für Einstellungen"
+  "statusMenuTooltip": "{mode}. Rechtsklick für Einstellungen",
+  "viewportLeave": "Zurück zum Blatt"
 }

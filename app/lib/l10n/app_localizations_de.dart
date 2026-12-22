@@ -1030,4 +1030,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. Rechtsklick für Einstellungen';
   }
+
+  @override
+  String get viewportLeave => 'Zurück zum Blatt';
 }

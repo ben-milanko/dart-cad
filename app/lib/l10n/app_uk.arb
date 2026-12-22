@@ -283,5 +283,6 @@
   "solidNeedsOutline": "Спочатку виберіть замкнений контур.",
   "statusTrack": "ВІДСТЕЖЕННЯ",
   "statusTrackTooltip": "Відстеження об’єктної прив’язки (F11)",
-  "statusMenuTooltip": "{mode}. Клацніть правою кнопкою, щоб налаштувати"
+  "statusMenuTooltip": "{mode}. Клацніть правою кнопкою, щоб налаштувати",
+  "viewportLeave": "Повернутися на аркуш"
 }

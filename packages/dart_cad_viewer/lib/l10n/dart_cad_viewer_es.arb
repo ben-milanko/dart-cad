@@ -464,5 +464,10 @@
   "osnapTangent": "Tangente",
   "osnapNone": "Ninguno",
   "noteNoSnap": "No se encuentra aquí: {snap}",
-  "noteHeightIgnored": "Se ha ignorado el valor Z"
+  "noteHeightIgnored": "Se ha ignorado el valor Z",
+  "helpMspace": "Trabajar en el modelo dentro de una ventana gráfica de la presentación",
+  "helpPspace": "Volver de una ventana gráfica a la presentación",
+  "noteNoViewport": "Esta presentación no tiene ninguna ventana gráfica en la que trabajar. Dibuje una con MVIEW.",
+  "freezeInViewport": "Inutilizar en esta ventana gráfica",
+  "thawInViewport": "Reutilizar en esta ventana gráfica"
 }

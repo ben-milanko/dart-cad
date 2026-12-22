@@ -283,5 +283,6 @@
   "solidNeedsOutline": "पहले एक बंद रूपरेखा चुनें।",
   "statusTrack": "ट्रैक",
   "statusTrackTooltip": "ऑब्जेक्ट स्नैप ट्रैकिंग (F11)",
-  "statusMenuTooltip": "{mode}। सेटिंग के लिए राइट-क्लिक करें"
+  "statusMenuTooltip": "{mode}। सेटिंग के लिए राइट-क्लिक करें",
+  "viewportLeave": "शीट पर वापस जाएँ"
 }

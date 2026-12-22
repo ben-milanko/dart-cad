@@ -464,5 +464,10 @@
   "osnapTangent": "Tangente",
   "osnapNone": "Aucun",
   "noteNoSnap": "Introuvable ici : {snap}",
-  "noteHeightIgnored": "La valeur Z a été ignorée"
+  "noteHeightIgnored": "La valeur Z a été ignorée",
+  "helpMspace": "Travailler sur le modèle dans une fenêtre de la présentation",
+  "helpPspace": "Revenir d’une fenêtre à la présentation",
+  "noteNoViewport": "Cette présentation n’a pas de fenêtre où travailler. Dessinez-en une avec MVIEW.",
+  "freezeInViewport": "Geler dans cette fenêtre",
+  "thawInViewport": "Libérer dans cette fenêtre"
 }

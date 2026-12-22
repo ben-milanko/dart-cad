@@ -1014,4 +1014,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. 설정하려면 마우스 오른쪽 버튼을 클릭하세요';
   }
+
+  @override
+  String get viewportLeave => '시트로 돌아가기';
 }

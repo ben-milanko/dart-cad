@@ -1039,4 +1039,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. انقر بالزر الأيمن للإعدادات';
   }
+
+  @override
+  String get viewportLeave => 'العودة إلى الورقة';
 }

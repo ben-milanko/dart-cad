@@ -854,4 +854,56 @@ void main() {
     await newDrawing(t, size: const Size(760, 700));
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('the status bar shows the viewport being worked in', (t) async {
+    final c = await newDrawing(t);
+    c.addEntities([line(0, 0, 100, 50)]);
+    const sheet = CadLayout('S', block: 'S', unitsPerMm: 1);
+    c.drawing.blocks['S'] = CadBlock('S', entities: []);
+    c.drawing.layouts.add(sheet);
+    c.drawing.invalidateIndexes();
+    c.space = const CadLayoutSpace(sheet);
+    c
+      ..runCommand('MV')
+      ..commandInput('0,0')
+      ..commandInput('200,100');
+    await settle(t);
+    expect(find.byTooltip('Back to the sheet'), findsNothing);
+    c.runCommand('MS');
+    c.activeViewportScale = 1;
+    await settle(t);
+
+    final bar = find.byTooltip('View locked');
+    await t.tap(find.text('1:1'));
+    await settle(t);
+    await t.tap(find.text('1:2').last);
+    await settle(t);
+    expect(c.activeViewportScale, closeTo(0.5, 1e-12));
+    await t.tap(bar);
+    await settle(t);
+    expect(c.activeViewportLocked, isTrue);
+
+    await t.tap(find.text('Layers'));
+    await settle(t);
+    Future<void> menu(String item) async {
+      await t.tap(
+        find.descendant(
+          of: find.byType(CadLayerList),
+          matching: find.byIcon(Icons.more_vert),
+        ),
+      );
+      await settle(t);
+      await t.tap(find.text(item));
+      await settle(t);
+    }
+
+    await menu('Freeze in this viewport');
+    expect(c.isFrozenInViewport('0'), isTrue);
+    await menu('Thaw in this viewport');
+    expect(c.isFrozenInViewport('0'), isFalse);
+
+    await t.tap(find.byTooltip('Back to the sheet'));
+    await settle(t);
+    expect(c.activeViewport, isNull);
+  });
 }

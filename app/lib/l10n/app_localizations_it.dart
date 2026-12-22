@@ -1026,4 +1026,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. Clic destro per le impostazioni';
   }
+
+  @override
+  String get viewportLeave => 'Torna al foglio';
 }

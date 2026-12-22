@@ -815,6 +815,18 @@ class _ColorDropdown extends StatelessWidget {
   }
 }
 
+/// Menu items for the usual plot scales, the current one ticked.
+List<Widget> plotScaleItems(double scale, ValueChanged<double> onPick) => [
+  for (final s in plotScales)
+    MenuItemButton(
+      trailingIcon: (s - scale).abs() <= 1e-9 * s
+          ? const Icon(Icons.check, size: 18)
+          : null,
+      onPressed: () => onPick(s),
+      child: Text(formatPlotScale(s)),
+    ),
+];
+
 /// The scale of a viewport: typed as `1:50`, or picked from the usual ones.
 class _PlotScaleField extends StatelessWidget {
   const _PlotScaleField({
@@ -844,16 +856,7 @@ class _PlotScaleField extends StatelessWidget {
           ),
         ),
         MenuAnchor(
-          menuChildren: [
-            for (final s in plotScales)
-              MenuItemButton(
-                trailingIcon: (s - scale).abs() <= 1e-9 * s
-                    ? const Icon(Icons.check, size: 18)
-                    : null,
-                onPressed: () => onSubmit(s),
-                child: Text(formatPlotScale(s)),
-              ),
-          ],
+          menuChildren: plotScaleItems(scale, onSubmit),
           builder: (context, menu, _) => IconButton(
             visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.arrow_drop_down),

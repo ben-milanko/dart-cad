@@ -283,5 +283,6 @@
   "solidNeedsOutline": "Pilih garis tepi tertutup terlebih dahulu.",
   "statusTrack": "LACAK",
   "statusTrackTooltip": "Pelacakan snap objek (F11)",
-  "statusMenuTooltip": "{mode}. Klik kanan untuk pengaturan"
+  "statusMenuTooltip": "{mode}. Klik kanan untuk pengaturan",
+  "viewportLeave": "Kembali ke lembar"
 }

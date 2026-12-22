@@ -1014,4 +1014,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode。右クリックで設定';
   }
+
+  @override
+  String get viewportLeave => 'シートに戻る';
 }

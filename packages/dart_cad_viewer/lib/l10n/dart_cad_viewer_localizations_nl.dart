@@ -1589,4 +1589,20 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get noteHeightIgnored => 'De Z-waarde is genegeerd';
+
+  @override
+  String get helpMspace => 'In een viewport van de layout aan het model werken';
+
+  @override
+  String get helpPspace => 'Van een viewport terug naar de layout';
+
+  @override
+  String get noteNoViewport =>
+      'Deze layout heeft geen viewport om in te werken. Teken er een met MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Bevriezen in deze viewport';
+
+  @override
+  String get thawInViewport => 'Ontdooien in deze viewport';
 }

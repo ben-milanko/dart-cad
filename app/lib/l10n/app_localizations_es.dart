@@ -1027,4 +1027,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. Clic derecho para configurar';
   }
+
+  @override
+  String get viewportLeave => 'Volver a la hoja';
 }

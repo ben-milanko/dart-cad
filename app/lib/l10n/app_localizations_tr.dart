@@ -1025,4 +1025,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. Ayarlar için sağ tıklayın';
   }
+
+  @override
+  String get viewportLeave => 'Sayfaya dön';
 }

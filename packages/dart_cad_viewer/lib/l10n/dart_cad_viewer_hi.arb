@@ -464,5 +464,10 @@
   "osnapTangent": "स्पर्शरेखा",
   "osnapNone": "कोई नहीं",
   "noteNoSnap": "यहाँ नहीं मिला: {snap}",
-  "noteHeightIgnored": "Z मान को अनदेखा किया गया"
+  "noteHeightIgnored": "Z मान को अनदेखा किया गया",
+  "helpMspace": "लेआउट के व्यूपोर्ट में मॉडल पर काम करें",
+  "helpPspace": "व्यूपोर्ट से लेआउट पर वापस जाएँ",
+  "noteNoViewport": "इस लेआउट में काम करने के लिए कोई व्यूपोर्ट नहीं है। MVIEW से एक बनाएँ।",
+  "freezeInViewport": "इस व्यूपोर्ट में फ़्रीज़ करें",
+  "thawInViewport": "इस व्यूपोर्ट में अनफ़्रीज़ करें"
 }
