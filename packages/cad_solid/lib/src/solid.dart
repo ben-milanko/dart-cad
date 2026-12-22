@@ -385,8 +385,8 @@ class SolidLump {
   Iterable<SolidShell> get shells => [outer, ...voids];
 }
 
-/// A solid body with exact faces: planes, cylinders, cones, spheres and
-/// tori. It can be in several separate lumps, and has none when empty.
+/// A solid body with exact faces: planes, cylinders, cones, spheres, tori
+/// and the straight-lined sides of lofts. It can be in several separate lumps, and has none when empty.
 class Solid {
   Solid(this.lumps);
 
