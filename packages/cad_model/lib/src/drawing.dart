@@ -73,6 +73,7 @@ class CadBlock {
     List<CadEntity>? entities,
     this.isXref = false,
     this.xrefPath = '',
+    this.attributeDefinitions = const [],
   }) : entities = entities ?? [];
 
   final String name;
@@ -80,6 +81,9 @@ class CadBlock {
   final List<CadEntity> entities;
   final bool isXref;
   final String xrefPath;
+
+  /// The attributes new references of this block should have.
+  final List<CadAttributeDefinition> attributeDefinitions;
 
   bool get isAnonymous => name.startsWith('*');
 }
@@ -142,7 +146,13 @@ class CadDrawing {
     this.units = CadUnits.unitless,
     this.initialLayout,
     this.modelUnitsPerMm,
-  }) : layers = layers ?? {},
+    this.linetypeScale = 1,
+    Map<String, int>? omitted,
+    Map<String, int>? simplified,
+    this.formatData,
+  }) : omitted = omitted ?? {},
+       simplified = simplified ?? {},
+       layers = layers ?? {},
        linetypes = linetypes ?? {},
        textStyles = textStyles ?? {},
        blocks = blocks ?? {},
@@ -173,6 +183,23 @@ class CadDrawing {
   /// Model-space units per plotted millimetre, or null when unknown (see
   /// [CadLayout.unitsPerMm]).
   final double? modelUnitsPerMm;
+
+  /// Scale of every linetype pattern in the drawing, on top of each
+  /// entity's own [CadEntityProps.linetypeScale].
+  final double linetypeScale;
+
+  /// What the file holds and this model doesn't, as counts by the format's
+  /// own type names. Saving over the file would remove it. Only the DXF
+  /// reader fills this and [simplified], as DXF is the format we write.
+  final Map<String, int> omitted;
+
+  /// What this model holds in a plainer form than the file does (a
+  /// dimension as a block, say), counted like [omitted].
+  final Map<String, int> simplified;
+
+  /// Data only the reader's own format understands, kept so that its
+  /// writer can put it back. Opaque to everything else.
+  final Object? formatData;
 
   // Upper-case indexes, rebuilt when the maps change size (editing can
   // add layers and blocks).

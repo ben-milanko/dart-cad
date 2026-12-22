@@ -65,6 +65,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get discard => '破棄';
 
   @override
+  String overwriteTitle(String name) {
+    return '$name を上書きしますか?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'ファイルから削除されるもの: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return '簡略化して保存されるもの: $items';
+  }
+
+  @override
+  String get overwriteUnreadable => 'このファイルには読み取れない部分があり、その部分は失われます。';
+
+  @override
+  String get saveCopy => 'コピーを保存…';
+
+  @override
+  String get overwrite => '上書き';
+
+  @override
   String get untitled => '無題';
 
   @override

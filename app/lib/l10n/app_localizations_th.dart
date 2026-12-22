@@ -65,6 +65,30 @@ class AppLocalizationsTh extends AppLocalizations {
   String get discard => 'ละทิ้ง';
 
   @override
+  String overwriteTitle(String name) {
+    return 'เขียนทับ $name?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'จะถูกลบออกจากไฟล์: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'จะถูกบันทึกในรูปแบบที่เรียบง่ายลง: $items';
+  }
+
+  @override
+  String get overwriteUnreadable => 'บางส่วนของไฟล์นี้อ่านไม่ได้และจะสูญหาย';
+
+  @override
+  String get saveCopy => 'บันทึกสำเนา…';
+
+  @override
+  String get overwrite => 'เขียนทับ';
+
+  @override
   String get untitled => 'ไม่มีชื่อ';
 
   @override
