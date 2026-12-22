@@ -19,6 +19,7 @@ import 'command_line.dart';
 import 'info_dialog.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
+import 'safe_save.dart';
 import 'sibling_files.dart';
 import 'text_prompt.dart';
 import 'start_view.dart';
@@ -70,6 +71,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Side panel tab: 0 properties, 1 layers.
   int _panelTab = 0;
+  final _saver = SafeSaver();
   final _canvasFocus = FocusNode(debugLabel: 'drawing');
   final _commandLine = GlobalKey<CommandLineState>();
 
@@ -352,7 +354,7 @@ class _ViewerPageState extends State<ViewerPage> {
     }
     try {
       final revision = c.session.revision;
-      await File(path).writeAsBytes(encodeDxf(c.drawing), flush: true);
+      await _saver.write(path, encodeDxf(c.drawing));
       if (replacing && _controller == c) _lossyPath = null;
       _saved(c, revision, baseName(path), path);
       widget.recents.add(path);
@@ -498,6 +500,7 @@ class _ViewerPageState extends State<ViewerPage> {
       return;
     }
     if (file == null) return;
+    await _finishSave(file.path);
     await _load(
       file.name,
       await file.readAsBytes(),
@@ -505,8 +508,14 @@ class _ViewerPageState extends State<ViewerPage> {
     );
   }
 
+  /// Before [path] is read: completes a save of it that was cut short.
+  Future<void> _finishSave(String path) async {
+    if (_desktop) await _saver.finishInterrupted(path);
+  }
+
   Future<void> _openPath(String path) async {
     try {
+      await _finishSave(path);
       final bytes = await File(path).readAsBytes();
       await _load(baseName(path), bytes, path: path);
     } catch (e) {
@@ -804,6 +813,7 @@ class _ViewerPageState extends State<ViewerPage> {
           if (details.files.isEmpty) return;
           if (!await _confirmDiscard() || !mounted) return;
           final f = details.files.first;
+          await _finishSave(f.path);
           await _load(
             f.name,
             await f.readAsBytes(),

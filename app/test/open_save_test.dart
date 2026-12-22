@@ -6,6 +6,7 @@ import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/recent_files.dart';
+import 'package:dartcad/src/safe_save.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,6 +118,22 @@ void main() {
     await waitFor(t, find.text('Saved plan.dxf'));
     expect(find.text('plan.dxf'), findsOneWidget);
     expect(readDxf(File(path).readAsBytesSync()).modelSpace, hasLength(3));
+    await t.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('opening a DXF finishes a save that was cut short', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    final whole = encodeDxf(_sample());
+    final path = write('plan.dxf', whole.sublist(0, whole.length ~/ 2));
+    await t.runAsync(
+      () =>
+          SafeSaver(supportDirectory: () async => dir)
+              .keep(File(path).resolveSymbolicLinksSync(), whole),
+    );
+    final c = await open(t, path);
+    expect(c.entities, hasLength(2));
+    expect(File(path).readAsBytesSync(), whole);
     await t.pumpWidget(const SizedBox());
     debugDefaultTargetPlatformOverride = null;
   });

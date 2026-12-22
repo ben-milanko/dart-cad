@@ -23,6 +23,8 @@ dependencies:
   # generated AppLocalizations bundle.
   intl: ^0.20.2
   material_ui: ^1.11.0
+  # The app's own folder, for saves that can't be swapped in.
+  path_provider: ^2.1.6
   shared_preferences: ^2.5.6
   share_plus: ^13.3.1
   # The browser's leave-page prompt for unsaved edits.
