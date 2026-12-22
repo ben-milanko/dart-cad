@@ -1801,4 +1801,27 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER dùng cho đường thẳng và cho hai đoạn của cùng một đa tuyến 2D.';
+
+  @override
+  String get keywordArea => 'Diện tích';
+
+  @override
+  String get keywordDimensions => 'Kích thước';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Chỉ định độ rộng nét <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Nhập diện tích hình chữ nhật';
+
+  @override
+  String get promptRectWidth => 'Chỉ định chiều rộng hình chữ nhật';
+
+  @override
+  String get promptRectHeight => 'Chỉ định chiều cao hình chữ nhật';
+
+  @override
+  String get promptRectSide => 'Nhấp vào phía của góc nơi đặt hình chữ nhật';
 }

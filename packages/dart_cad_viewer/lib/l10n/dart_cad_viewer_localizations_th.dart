@@ -1772,4 +1772,27 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER ใช้ได้กับเส้นตรง และกับสองส่วนของโพลีไลน์ 2D เส้นเดียวกัน';
+
+  @override
+  String get keywordArea => 'พื้นที่';
+
+  @override
+  String get keywordDimensions => 'ขนาด';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'ระบุความกว้างเส้น <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'ป้อนพื้นที่ของสี่เหลี่ยมผืนผ้า';
+
+  @override
+  String get promptRectWidth => 'ระบุความกว้างของสี่เหลี่ยมผืนผ้า';
+
+  @override
+  String get promptRectHeight => 'ระบุความสูงของสี่เหลี่ยมผืนผ้า';
+
+  @override
+  String get promptRectSide => 'คลิกด้านของมุมที่จะวางสี่เหลี่ยมผืนผ้า';
 }

@@ -1751,4 +1751,27 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER は線分と、1 本の 2D ポリラインの 2 つのセグメントに使用できます。';
+
+  @override
+  String get keywordArea => '面積';
+
+  @override
+  String get keywordDimensions => '寸法';
+
+  @override
+  String promptLineWidth(String width) {
+    return '線の幅を指定 <$width>';
+  }
+
+  @override
+  String get promptRectArea => '長方形の面積を入力';
+
+  @override
+  String get promptRectWidth => '長方形の幅を指定';
+
+  @override
+  String get promptRectHeight => '長方形の高さを指定';
+
+  @override
+  String get promptRectSide => 'コーナーから見て長方形を置く側をクリック';
 }
