@@ -223,6 +223,12 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get entityHatch => 'Hachures';
 
   @override
+  String get entityLeader => 'Ligne de repère';
+
+  @override
+  String get entityImage => 'Image';
+
+  @override
   String get commandLine => 'Ligne';
 
   @override

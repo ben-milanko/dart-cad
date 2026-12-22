@@ -270,8 +270,14 @@ void main() {
         expect(i0.position, const CadVec3(10, 20, 0));
         expect(i0.rotation, 0.5);
         expect(i0.scale, const CadVec3(2, 3, 4));
-        expect(i0.attributes.map((t) => t.text), ['VAL']);
-        final a = i0.attributes.single;
+        expect(i0.shownAttributes.map((t) => t.text), ['VAL']);
+        final hidden = i0.attributes[1] as CadAttribute;
+        expect(
+          (hidden.text, hidden.tag, hidden.hidden),
+          ('HIDDEN', 'TAG', true),
+        );
+        final a = i0.attributes.first as CadAttribute;
+        expect((a.tag, a.hidden), ('TAG', false));
         // R2000+ flags 0xFF: no elevation, rotation or width stored.
         expect(a.position.z, v.isR13R14 ? 0.5 : 0);
         expect(a.rotation, v.isR13R14 ? 0.3 : 0);

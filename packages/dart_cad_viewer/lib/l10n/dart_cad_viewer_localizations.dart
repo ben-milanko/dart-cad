@@ -536,6 +536,18 @@ abstract class DartCadViewerLocalizations {
   /// **'Hatch'**
   String get entityHatch;
 
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Leader'**
+  String get entityLeader;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get entityImage;
+
   /// Draw command display name (tool palette, Undo label).
   ///
   /// In en, this message translates to:

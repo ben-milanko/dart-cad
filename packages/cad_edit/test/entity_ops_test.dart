@@ -332,6 +332,112 @@ void main() {
     expect(m.viewHeight, 10);
   });
 
+  test('a mirrored block array keeps its rows on the mirrored side', () {
+    const ins = CadInsert(
+      p0,
+      block: 'B',
+      position: CadVec3(1, 2),
+      rotation: 0.3,
+      columns: 2,
+      rows: 3,
+      columnSpacing: 5,
+      rowSpacing: 4,
+    );
+    final d = CadDrawing(
+      blocks: {
+        'B': CadBlock(
+          'B',
+          entities: [const CadPoint(p0, position: CadVec3(1, 0.5))],
+        ),
+      },
+    );
+    List<CadVec3> points(CadInsert i) => [
+      for (final e in explodeEntity(i, d)!) (e as CadPoint).position,
+    ];
+    final m = CadTransforms.mirror(0, 0, 3, 1);
+    final mirrored = points(transformEntity(ins, m) as CadInsert);
+    final expected = points(ins).map(m.map).toList();
+    expect(mirrored, hasLength(6));
+    for (var i = 0; i < 6; i++) {
+      expect(mirrored[i].x, closeTo(expected[i].x, 1e-9));
+      expect(mirrored[i].y, closeTo(expected[i].y, 1e-9));
+    }
+  });
+
+  test('attributes keep their tag and flags when moved or restyled', () {
+    const ins = CadInsert(
+      p0,
+      block: 'B',
+      position: CadVec3.zero,
+      attributes: [
+        CadAttribute(
+          p0,
+          tag: 'COST',
+          text: '12',
+          position: CadVec3(1, 0),
+          height: 1,
+          hidden: true,
+          constant: true,
+          verify: true,
+          preset: true,
+        ),
+      ],
+    );
+    final moved = transformEntity(ins, CadTransforms.move(5, 0)) as CadInsert;
+    final edited = copyText(moved.attributes.single, text: '13');
+    final a = edited as CadAttribute;
+    expect((a.tag, a.text, a.position), ('COST', '13', const CadVec3(6, 0)));
+    expect([a.hidden, a.constant, a.verify, a.preset], everyElement(isTrue));
+  });
+
+  test('leaders and images transform, restyle and grip', () {
+    const leader = CadLeader(
+      p0,
+      vertices: [CadVec3(0, 0), CadVec3(2, 1)],
+      arrow: false,
+      splined: true,
+      style: 'S',
+    );
+    final m = CadTransforms.rotate(0, 0, math.pi / 2);
+    final l = transformEntity(leader, m) as CadLeader;
+    expect(l.vertices.last.x, closeTo(-1, 1e-12));
+    expect(l.vertices.last.y, closeTo(2, 1e-12));
+    expect(l.horizontal.y, closeTo(1, 1e-12));
+    expect(entityTypeName(l), 'Leader');
+    const red = CadEntityProps(layer: 'R');
+    final l2 = withProps(leader, red) as CadLeader;
+    expect(
+      (l2.props.layer, l2.arrow, l2.splined, l2.style),
+      ('R', false, true, 'S'),
+    );
+    final l3 = moveGrip(leader, gripsOf(leader).last, 7, 8) as CadLeader;
+    expect(l3.vertices, const [CadVec3(0, 0), CadVec3(7, 8)]);
+
+    const image = CadImage(
+      p0,
+      path: 'a.png',
+      position: CadVec3(1, 0),
+      u: CadVec3(0.5, 0),
+      v: CadVec3(0, 0.5),
+      pixelWidth: 10,
+      pixelHeight: 20,
+      clip: [CadVec3(0, 0), CadVec3(5, 5)],
+      clipped: true,
+      fade: 10,
+    );
+    final i = transformEntity(image, CadTransforms.scale(0, 0, 2)) as CadImage;
+    expect(
+      (i.position, i.u, i.v),
+      const (CadVec3(2, 0), CadVec3(1, 0), CadVec3(0, 1)),
+    );
+    expect((i.path, i.clip.length, i.clipped, i.fade), ('a.png', 2, true, 10));
+    expect(entityTypeName(i), 'Image');
+    final i2 = withProps(image, red) as CadImage;
+    expect((i2.props.layer, i2.position), ('R', const CadVec3(1, 0)));
+    final i3 = moveGrip(image, gripsOf(image).single, 3, 3) as CadImage;
+    expect(i3.position, const CadVec3(3, 3));
+  });
+
   test('type names', () {
     expect(
       entityTypeName(

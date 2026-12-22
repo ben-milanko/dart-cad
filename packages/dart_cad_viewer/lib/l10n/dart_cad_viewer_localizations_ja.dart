@@ -222,6 +222,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get entityHatch => 'ハッチング';
 
   @override
+  String get entityLeader => '引出線';
+
+  @override
+  String get entityImage => 'イメージ';
+
+  @override
   String get commandLine => '線分';
 
   @override
