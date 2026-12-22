@@ -6,6 +6,7 @@ import 'package:cad_model/cad_model.dart';
 import 'arc_span.dart';
 import 'shx.dart';
 import 'text_format.dart';
+import 'transform.dart';
 
 /// A resolved, device-independent drawing primitive in WCS, projected onto
 /// the XY plane (plan view).
@@ -35,6 +36,9 @@ sealed class CadPrimitive {
   /// show a frozen layer without rebuilding.
   List<String> frozenBy = const [];
 
+  /// Where this is in space; null unless the list was built for a 3D view.
+  CadSpatial? spatial;
+
   /// Whether this shows when [include] says which layers do.
   bool isShown(bool Function(String layer) include) =>
       include(layer) && (frozenBy.isEmpty || frozenBy.every(include));
@@ -45,6 +49,37 @@ sealed class CadPrimitive {
   /// Everywhere this draws: like [bounds], but for the length of an endless
   /// line.
   CadBounds get reach => bounds;
+}
+
+/// Where a primitive is in space, which its own coordinates leave out.
+class CadSpatial {
+  const CadSpatial({this.lines = const [], this.plane, this.ofPart = false});
+
+  /// Interleaved x, y, z for a [CadStroke], for the pairs of a
+  /// [CadSegments], or for each ring of a [CadFill]. For an endless line,
+  /// where it starts and a point further on, then one the other way if it
+  /// runs both ways.
+  final List<Float64List> lines;
+
+  /// For a [CadTextRun], what puts its own coordinates in space: it is
+  /// written on the XY plane of this.
+  final CadMatrix? plane;
+
+  /// Whether this is an edge of a part whose faces are drawn too.
+  final bool ofPart;
+}
+
+/// The faces of a part, for a 3D view. Nothing in plan: its edges are drawn
+/// there.
+class CadSkin extends CadFill {
+  CadSkin(String layer, int color, this.points, this.faces)
+    : super(layer, color, const []);
+
+  /// In space.
+  final List<CadVec3> points;
+
+  /// Corners of each face, as indexes into [points]. Convex.
+  final List<List<int>> faces;
 }
 
 /// Sentinel colour for ACI 7 ("white on dark, black on light").
@@ -327,27 +362,30 @@ class CadTextRun extends CadPrimitive {
 
   /// This text condensed to [width] where it is wider. [oneLine] stops it
   /// wrapping, unless it has line breaks of its own.
-  CadTextRun limitedTo(double width, {bool oneLine = false}) => CadTextRun(
-    layer,
-    color,
-    text: text,
-    x: x,
-    y: y,
-    height: height,
-    rotation: rotation,
-    widthFactor: widthFactor,
-    oblique: oblique,
-    anchorX: anchorX,
-    anchorY: anchorY,
-    wrapWidth: oneLine && !text.contains('\n') ? 0 : wrapWidth,
-    font: font,
-    bigFont: bigFont,
-    strokeFonts: strokeFonts,
-    lineweight: lineweight,
-    fitWidth: fitWidth,
-    maxWidth: width,
-    paragraphs: paragraphs,
-  )..frozenBy = frozenBy;
+  CadTextRun limitedTo(double width, {bool oneLine = false}) =>
+      CadTextRun(
+          layer,
+          color,
+          text: text,
+          x: x,
+          y: y,
+          height: height,
+          rotation: rotation,
+          widthFactor: widthFactor,
+          oblique: oblique,
+          anchorX: anchorX,
+          anchorY: anchorY,
+          wrapWidth: oneLine && !text.contains('\n') ? 0 : wrapWidth,
+          font: font,
+          bigFont: bigFont,
+          strokeFonts: strokeFonts,
+          lineweight: lineweight,
+          fitWidth: fitWidth,
+          maxWidth: width,
+          paragraphs: paragraphs,
+        )
+        ..frozenBy = frozenBy
+        ..spatial = spatial;
 
   /// Length of [s] in characters of 0.7 text heights.
   double _chars(String s, CadTextFormat format) => switch (strokeFace(format)) {
