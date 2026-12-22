@@ -131,6 +131,29 @@ bool loopContains(Loop loop, double x, double y) {
   return inside;
 }
 
+/// True when the straight-sided loop [inner] reaches outside [outer].
+/// Touching from the inside doesn't count.
+bool loopReachesOutside(Loop inner, Loop outer) {
+  bool onEdge(CadPolylineVertex v) {
+    for (var i = 0; i < outer.length; i++) {
+      final a = outer[i], b = outer[(i + 1) % outer.length];
+      final dx = b.x - a.x, dy = b.y - a.y;
+      final l = dx * dx + dy * dy;
+      final t = l == 0
+          ? 0.0
+          : (((v.x - a.x) * dx + (v.y - a.y) * dy) / l).clamp(0.0, 1.0);
+      final ex = a.x + t * dx - v.x, ey = a.y + t * dy - v.y;
+      if (ex * ex + ey * ey < 1e-14) return true;
+    }
+    return false;
+  }
+
+  // Every corner is looked at, as a loop can leave through corners that lie
+  // exactly on the edge, where no two segments cross.
+  return loopsCross(inner, outer) ||
+      inner.any((v) => !loopContains(outer, v.x, v.y) && !onEdge(v));
+}
+
 /// True when two segments of the straight-sided loops [a] and [b] cross.
 /// With one argument, whether [a] crosses itself. Touching doesn't count.
 bool loopsCross(Loop a, [Loop? b]) {

@@ -596,4 +596,214 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cut => 'काटें';
+
+  @override
+  String get sheetMetal => 'शीट मेटल';
+
+  @override
+  String get sheetNeedsOutline =>
+      'पहले एक बंद रूपरेखा चुनें। उसके अंदर की बंद आकृतियाँ छेद बन जाती हैं।';
+
+  @override
+  String get sheetPart => 'पुर्ज़ा';
+
+  @override
+  String get sheetThickness => 'मोटाई';
+
+  @override
+  String get sheetBendRadius => 'मोड़ त्रिज्या';
+
+  @override
+  String get sheetKFactor => 'K-फ़ैक्टर';
+
+  @override
+  String get sheetFlanges => 'फ़्लैंज';
+
+  @override
+  String get sheetPickEdge =>
+      'फ़्लैंज जोड़ने के लिए पुर्ज़े के किसी किनारे पर क्लिक करें।';
+
+  @override
+  String get sheetAddFlange => 'फ़्लैंज जोड़ें';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'फ़्लैंज $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'फ़्लैंज हटाएँ';
+
+  @override
+  String get sheetDirection => 'दिशा';
+
+  @override
+  String get sheetUp => 'ऊपर';
+
+  @override
+  String get sheetDown => 'नीचे';
+
+  @override
+  String get sheetBendOutside => 'मोड़ बाहर';
+
+  @override
+  String get sheetMaterialOutside => 'सामग्री बाहर';
+
+  @override
+  String get sheetMaterialInside => 'सामग्री अंदर';
+
+  @override
+  String get sheetStartInset => 'आरंभ इनसेट';
+
+  @override
+  String get sheetEndInset => 'अंत इनसेट';
+
+  @override
+  String get sheetRelief => 'मोड़ रिलीफ़';
+
+  @override
+  String get sheetReliefNone => 'कोई नहीं';
+
+  @override
+  String get sheetReliefRectangular => 'आयताकार';
+
+  @override
+  String get sheetReliefRound => 'गोल';
+
+  @override
+  String get sheetUnbend => 'मोड़ खोलें';
+
+  @override
+  String get sheetFlat => 'सपाट';
+
+  @override
+  String get sheetFolded => 'मुड़ा हुआ';
+
+  @override
+  String get sheetFlatPattern => 'सपाट पैटर्न';
+
+  @override
+  String get sheetFlatSize => 'आकार';
+
+  @override
+  String get sheetBendTable => 'मोड़ तालिका';
+
+  @override
+  String get sheetAllowance => 'मोड़ छूट';
+
+  @override
+  String get sheetDeduction => 'मोड़ कटौती';
+
+  @override
+  String get sheetProblemOverlap =>
+      'सपाट पैटर्न में फ़्लैंज एक-दूसरे पर आते हैं।';
+
+  @override
+  String get sheetProblemHoleOutside => 'एक छेद किनारे से बाहर जाता है।';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'एक छेद मोड़ के इतना पास है कि विकृत हो जाएगा।';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'यह नहीं बनाया जा सकता: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'शीर्ष';
+
+  @override
+  String get sheetViewFront => 'सामने';
+
+  @override
+  String get sheetViewRight => 'दायाँ';
+
+  @override
+  String get sheetOpenPart => 'पुर्ज़ा खोलें…';
+
+  @override
+  String get sheetSavePart => 'पुर्ज़ा सहेजें…';
+
+  @override
+  String get sheetPlaceFlat => 'सपाट पैटर्न ड्रॉइंग में रखें';
+
+  @override
+  String get sheetExportFlat => 'सपाट पैटर्न निर्यात करें (DXF)…';
+
+  @override
+  String get sheetExportStl => 'मुड़ा पुर्ज़ा निर्यात करें (STL)…';
+
+  @override
+  String get sheetPartFileType => 'शीट मेटल पुर्ज़े';
+
+  @override
+  String get exportPdf => 'PDF के रूप में निर्यात करें…';
+
+  @override
+  String get print => 'प्रिंट करें…';
+
+  @override
+  String get exportPdfTitle => 'PDF के रूप में निर्यात करें';
+
+  @override
+  String get printTitle => 'प्रिंट करें';
+
+  @override
+  String get exportButton => 'निर्यात करें';
+
+  @override
+  String get printPreview => 'पूर्वावलोकन';
+
+  @override
+  String get pdfSheets => 'शीट';
+
+  @override
+  String get pdfPaper => 'काग़ज़ का आकार';
+
+  @override
+  String get pdfPaperFromDrawing => 'ड्रॉइंग के अनुसार';
+
+  @override
+  String get pdfPaperFit => 'ड्रॉइंग को काग़ज़ के आकार में फ़िट किया जाता है।';
+
+  @override
+  String get pdfColors => 'रंग';
+
+  @override
+  String get pdfColorsDrawn => 'जैसा ड्रॉइंग में है';
+
+  @override
+  String get pdfColorsGray => 'ग्रेस्केल';
+
+  @override
+  String get pdfColorsBlack => 'सब काला';
+
+  @override
+  String get pdfFileType => 'PDF दस्तावेज़';
+
+  @override
+  String get preparingPdf => 'PDF तैयार हो रहा है…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'ये वर्ण शामिल नहीं किए जा सके और ? के रूप में दिखते हैं: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'छोड़ी गई छवियाँ: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'प्रिंट नहीं हो सका: $error';
+  }
 }

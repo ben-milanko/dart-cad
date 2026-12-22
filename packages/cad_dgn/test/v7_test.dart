@@ -254,7 +254,7 @@ void main() {
     expect(m.length, 8);
   });
 
-  test('curves: splines through the interior points', () {
+  test('curves: exact, with the slopes worked out from the points around', () {
     final pts = [for (var i = 0; i < 7; i++) (i * 1000, (i % 2) * 1000)];
     final d = _read([
       _lineString(pts, type: 11),
@@ -263,10 +263,36 @@ void main() {
     ]);
     final s = d.modelSpace[0] as CadSpline;
     expect(s.degree, 3);
-    expect(s.fitPoints.length, 3);
-    expect(s.fitPoints.first, const CadVec3(2, 0, 0));
+    // The first and last two points are not drawn: two pieces remain.
+    expect(s.controlPoints.length, 7);
+    expect(s.knots.length, 11);
+    expect(s.controlPoints.first, const CadVec3(2, 0, 0));
+    expect(s.controlPoints[3], const CadVec3(3, 1, 0));
+    expect(s.controlPoints.last, const CadVec3(4, 0, 0));
+    // A zigzag is level at every point and moves steadily along x.
+    expect(s.controlPoints[1].x, closeTo(2 + 1 / 3, 1e-9));
+    expect(s.controlPoints[1].y, closeTo(0, 1e-9));
     expect(d.modelSpace[1], isA<CadPolyline>());
     expect(d.modelSpace.length, 2);
+  });
+
+  test('curves: a repeated point makes no piece', () {
+    final d = _read([
+      _lineString([
+        (0, 0),
+        (1000, 0),
+        (2000, 0),
+        (2000, 0),
+        (3000, 0),
+        (3000, 1000),
+        (3000, 2000),
+        (3000, 3000),
+      ], type: 11),
+    ]);
+    final s = d.modelSpace.single as CadSpline;
+    expect(s.controlPoints.length, 7);
+    expect(s.controlPoints.last, const CadVec3(3, 1, 0));
+    expect(s.controlPoints[1].y, closeTo(0, 1e-9));
   });
 
   test('2D ellipses and arcs', () {

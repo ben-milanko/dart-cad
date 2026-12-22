@@ -59,13 +59,25 @@ class CadPickIndex {
     return b;
   }
 
+  /// Whether anything [e] drew is on layers [include] accepts.
+  bool shows(CadEntity e, bool Function(String layer) include) {
+    final i = _index[e];
+    return i != null && _prims[i].any((p) => _drawnOn(i, p, include));
+  }
+
+  /// A viewport shows by its own layer, not by the model seen through it.
+  bool _drawnOn(int i, CadPrimitive p, bool Function(String layer) include) =>
+      _entities[i] is CadViewport ? p.isShown(include) : _shown(p, include);
+
   /// The entity nearest (x, y) within [tolerance] whose primitives are on
-  /// layers [include] accepts. Ties go to the one drawn last (on top).
+  /// layers [include] accepts, of those [where] accepts. Ties go to the one
+  /// drawn last (on top).
   CadEntity? pick(
     double x,
     double y,
     double tolerance, {
     bool Function(String layer)? include,
+    bool Function(CadEntity e)? where,
   }) {
     var best = -1;
     var bestD = tolerance;
@@ -82,6 +94,7 @@ class CadPickIndex {
           y > b.maxY + tolerance) {
         continue;
       }
+      if (where != null && !where(_entities[i])) continue;
       for (final p in _prims[i]) {
         // A clipped reference is picked by what shows in its boundary, but
         // a viewport isn't by the model seen through it.
@@ -108,8 +121,9 @@ class CadPickIndex {
   }
 
   /// Entities in the rectangle. A window selects those wholly inside it;
-  /// a [crossing] selection also takes those it touches. Results are in
-  /// draw order.
+  /// a [crossing] selection also takes those it touches. Only primitives on
+  /// layers [include] accepts count, and only entities [where] accepts.
+  /// Results are in draw order.
   List<CadEntity> select(
     double x0,
     double y0,
@@ -117,6 +131,7 @@ class CadPickIndex {
     double y1, {
     bool crossing = false,
     bool Function(String layer)? include,
+    bool Function(CadEntity e)? where,
   }) {
     final r = (
       math.min(x0, x1),
@@ -126,13 +141,10 @@ class CadPickIndex {
     );
     final hits = <int>[];
     for (final i in _grid.query(r.$1, r.$2, r.$3, r.$4)) {
+      if (where != null && !where(_entities[i])) continue;
       final prims = [
         for (final p in _prims[i])
-          if (include == null ||
-              (_entities[i] is CadViewport
-                  ? p.isShown(include)
-                  : _shown(p, include)))
-            p,
+          if (include == null || _drawnOn(i, p, include)) p,
       ];
       if (prims.isEmpty) continue;
       final b = CadBounds();

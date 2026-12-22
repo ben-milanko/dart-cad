@@ -335,9 +335,103 @@ void main() {
     expect(m[4], isA<CadPolyline>());
     expect(m[5], isA<CadPolyline>());
     final spline = m[6] as CadSpline;
-    expect(spline.fitPoints.length, 3);
+    expect(spline.controlPoints.length, 7);
     expect(m[7], isA<CadPolyline>());
     expect(m.length, 8);
+  });
+
+  group('hatching', () {
+    CadHatch hatch(Uint8List shape) =>
+        _read([shape]).modelSpace.whereType<CadHatch>().single;
+
+    test('runs across a shape from its first point, in its own colour', () {
+      final h = hatch(
+        _points(
+          6,
+          [
+            [1, 1],
+            [5, 1],
+            [5, 5],
+            [1, 5],
+          ],
+          linkages: [
+            v8HatchLinkage(0.5, math.pi / 4, from: [2, 0]),
+          ],
+        ),
+      );
+      expect(h.solid, isFalse);
+      expect(h.loops.single.length, 4);
+      expect(h.props.color, const CadTrueColor(0xFFFF00));
+      final line = h.patternLines.single;
+      expect(line.angle, closeTo(math.pi / 4, 1e-9));
+      expect(line.base, const CadVec3(3, 1, 0));
+      expect(line.offset.length, closeTo(0.5, 1e-9));
+      expect(line.offset.x, closeTo(-line.offset.y, 1e-9));
+    });
+
+    test('turns with the element', () {
+      final h = hatch(
+        _points(
+          6,
+          _square,
+          linkages: [
+            v8HatchLinkage(1, 3 * math.pi / 4, matrix: [0, -1, 1, 0]),
+          ],
+        ),
+      );
+      final angle = h.patternLines.single.angle;
+      expect(math.tan(angle), closeTo(1, 1e-9));
+    });
+
+    test('starts from the low corner of a complex shape', () {
+      final d = _read([
+        v8Element(
+          type: 14,
+          size: 0x70,
+          header: true,
+          body: (w) {
+            w.u32(0x68, 3);
+            w.i64(56, -2);
+            w.i64(64, 3);
+          },
+          linkages: [
+            v8HatchLinkage(1, 0, from: [1, 1]),
+          ],
+        ),
+        _line([0, 3], [2, 3], component: true),
+        _line([2, 3], [-2, 5], component: true),
+        _line([-2, 5], [0, 3], component: true),
+      ]);
+      final h = d.modelSpace.first as CadHatch;
+      expect(h.patternLines.single.base, const CadVec3(-1, 4, 0));
+      expect((d.modelSpace.last as CadPolyline).closed, isTrue);
+    });
+
+    test('keeps a fill, and both lose the holes in a cell', () {
+      final d = _read([
+        _header(2, 2),
+        _points(
+          6,
+          _square,
+          component: true,
+          linkages: [v8FillLinkage(4), v8HatchLinkage(1, 0)],
+        ),
+        _points(6, _square, component: true, props: 0x8000),
+      ]);
+      final hatches = d.modelSpace.whereType<CadHatch>().toList();
+      expect([for (final h in hatches) h.solid], [true, false]);
+      expect([for (final h in hatches) h.loops.length], [2, 2]);
+      expect(hatches.last.patternLines, hasLength(1));
+    });
+
+    test('is reported when it is a repeated cell or has no spacing', () {
+      final d = _read([
+        _points(6, _square, linkages: [v8HatchLinkage(1, 0, flags: 0x1F83)]),
+        _points(6, _square, linkages: [v8HatchLinkage(0, 0)]),
+      ]);
+      expect(d.modelSpace, everyElement(isA<CadPolyline>()));
+      expect(d.diagnostics.join(), contains('area pattern'));
+    });
   });
 
   test('ellipses and arcs, 2D and 3D', () {

@@ -595,4 +595,214 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cut => 'Couper';
+
+  @override
+  String get sheetMetal => 'Tôlerie';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Sélectionnez d\'abord un contour fermé. Les formes fermées à l\'intérieur deviennent des trous.';
+
+  @override
+  String get sheetPart => 'Pièce';
+
+  @override
+  String get sheetThickness => 'Épaisseur';
+
+  @override
+  String get sheetBendRadius => 'Rayon de pliage';
+
+  @override
+  String get sheetKFactor => 'Facteur K';
+
+  @override
+  String get sheetFlanges => 'Plis tombés';
+
+  @override
+  String get sheetPickEdge =>
+      'Cliquez sur une arête de la pièce pour ajouter un pli tombé.';
+
+  @override
+  String get sheetAddFlange => 'Ajouter un pli tombé';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Pli tombé $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Supprimer le pli tombé';
+
+  @override
+  String get sheetDirection => 'Direction';
+
+  @override
+  String get sheetUp => 'Haut';
+
+  @override
+  String get sheetDown => 'Bas';
+
+  @override
+  String get sheetBendOutside => 'Pli à l\'extérieur';
+
+  @override
+  String get sheetMaterialOutside => 'Matière à l\'extérieur';
+
+  @override
+  String get sheetMaterialInside => 'Matière à l\'intérieur';
+
+  @override
+  String get sheetStartInset => 'Retrait au début';
+
+  @override
+  String get sheetEndInset => 'Retrait à la fin';
+
+  @override
+  String get sheetRelief => 'Grugeage';
+
+  @override
+  String get sheetReliefNone => 'Aucun';
+
+  @override
+  String get sheetReliefRectangular => 'Rectangulaire';
+
+  @override
+  String get sheetReliefRound => 'Arrondi';
+
+  @override
+  String get sheetUnbend => 'Déplier';
+
+  @override
+  String get sheetFlat => 'À plat';
+
+  @override
+  String get sheetFolded => 'Plié';
+
+  @override
+  String get sheetFlatPattern => 'Développé';
+
+  @override
+  String get sheetFlatSize => 'Taille';
+
+  @override
+  String get sheetBendTable => 'Table de pliage';
+
+  @override
+  String get sheetAllowance => 'Surlongueur';
+
+  @override
+  String get sheetDeduction => 'Perte au pli';
+
+  @override
+  String get sheetProblemOverlap =>
+      'Des plis se chevauchent dans le développé.';
+
+  @override
+  String get sheetProblemHoleOutside => 'Un trou dépasse le bord.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Un trou est assez proche d\'un pli pour se déformer.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'Réalisation impossible : $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Dessus';
+
+  @override
+  String get sheetViewFront => 'Face';
+
+  @override
+  String get sheetViewRight => 'Droite';
+
+  @override
+  String get sheetOpenPart => 'Ouvrir une pièce…';
+
+  @override
+  String get sheetSavePart => 'Enregistrer la pièce…';
+
+  @override
+  String get sheetPlaceFlat => 'Placer le développé dans le dessin';
+
+  @override
+  String get sheetExportFlat => 'Exporter le développé (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Exporter la pièce pliée (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Pièces de tôlerie';
+
+  @override
+  String get exportPdf => 'Exporter en PDF…';
+
+  @override
+  String get print => 'Imprimer…';
+
+  @override
+  String get exportPdfTitle => 'Exporter en PDF';
+
+  @override
+  String get printTitle => 'Imprimer';
+
+  @override
+  String get exportButton => 'Exporter';
+
+  @override
+  String get printPreview => 'Aperçu';
+
+  @override
+  String get pdfSheets => 'Feuilles';
+
+  @override
+  String get pdfPaper => 'Format de papier';
+
+  @override
+  String get pdfPaperFromDrawing => 'Celui du dessin';
+
+  @override
+  String get pdfPaperFit => 'Le dessin est mis à l’échelle du papier.';
+
+  @override
+  String get pdfColors => 'Couleurs';
+
+  @override
+  String get pdfColorsDrawn => 'Comme dans le dessin';
+
+  @override
+  String get pdfColorsGray => 'Niveaux de gris';
+
+  @override
+  String get pdfColorsBlack => 'Tout en noir';
+
+  @override
+  String get pdfFileType => 'Document PDF';
+
+  @override
+  String get preparingPdf => 'Préparation du PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Ces caractères n’ont pas pu être inclus et apparaissent sous la forme ? : $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Images omises : $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Impression impossible : $error';
+  }
 }

@@ -365,6 +365,11 @@ class V8Body {
   void u16(int at, int v) => d.setUint16(at, v, Endian.little);
   void u32(int at, int v) => d.setUint32(at, v, Endian.little);
   void i32(int at, int v) => d.setInt32(at, v, Endian.little);
+  void i64(int at, int v) {
+    u32(at, v & 0xFFFFFFFF);
+    i32(at + 4, (v / 0x100000000).floor());
+  }
+
   void f64(int at, double v) => d.setFloat64(at, v, Endian.little);
   void f64s(int at, List<double> vs) {
     for (var i = 0; i < vs.length; i++) {
@@ -457,6 +462,28 @@ Uint8List v8FillLinkage(int color) {
   final p = Uint8List(8);
   ByteData.sublistView(p).setUint32(4, color, Endian.little);
   return v8Linkage(0x0041, p);
+}
+
+/// A hatching linkage (0x7D28), measured in [matrix] and starting [from] an
+/// element's first point or low corner, in UORs.
+Uint8List v8HatchLinkage(
+  double spacing,
+  double angle, {
+  int flags = 0x81B83,
+  List<double> matrix = const [1, 0, 0, 1],
+  List<double> from = const [0, 0],
+}) {
+  final p = Uint8List(92);
+  final d = ByteData.sublistView(p);
+  d.setUint32(0, flags, Endian.little);
+  d.setFloat64(4, spacing, Endian.little);
+  d.setFloat64(12, angle, Endian.little);
+  d.setUint32(24, 2, Endian.little); // weight
+  d.setUint32(28, 4, Endian.little); // colour
+  for (final (i, v) in [...matrix, ...from].indexed) {
+    d.setFloat64(32 + 8 * i, v, Endian.little);
+  }
+  return v8Linkage(0x7D28, p);
 }
 
 /// A line style scale linkage (0x79F9): flags at +4, scale at +8.
