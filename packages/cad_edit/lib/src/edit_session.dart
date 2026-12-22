@@ -490,6 +490,54 @@ class CadEditSession {
     return out;
   }
 
+  /// Makes [next] the drawing's layouts, as one step. [add] are the blocks
+  /// of new ones; the block of a layout that is gone goes with it.
+  void changeLayouts(
+    List<CadLayout> next, {
+    Iterable<CadBlock> add = const [],
+    String label = 'Layout',
+  }) {
+    lastFollowed = const {};
+    final before = [...drawing.layouts], after = [...next];
+    final opens = drawing.initialLayout;
+    final first = before.where((l) => l.name == opens).firstOrNull;
+    final opensAfter = first == null
+        ? opens
+        : after.where((l) => l.block == first.block).firstOrNull?.name;
+    final kept = {for (final l in after) l.block};
+    final gone = [
+      for (final l in before)
+        if (!kept.contains(l.block)) ?drawing.block(l.block),
+    ];
+    final added = [...add];
+    void set(
+      List<CadLayout> layouts,
+      String? initial,
+      List<CadBlock> out,
+      List<CadBlock> into,
+    ) {
+      drawing.layouts
+        ..clear()
+        ..addAll(layouts);
+      drawing.initialLayout = initial;
+      for (final b in out) {
+        drawing.blocks.remove(b.name);
+      }
+      for (final b in into) {
+        drawing.blocks[b.name] = b;
+      }
+      drawing.invalidateIndexes();
+    }
+
+    _push(
+      _Step(
+        label,
+        () => set(after, opensAfter, gone, added),
+        () => set(before, opens, added, gone),
+      ),
+    );
+  }
+
   /// Adds or replaces a layer definition.
   void putLayer(CadLayer layer, {String label = 'Layer'}) =>
       putLayers([layer], label: label);

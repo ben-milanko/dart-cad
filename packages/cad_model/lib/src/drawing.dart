@@ -255,7 +255,7 @@ class CadDrawing {
   /// Name of the layout a viewer should open first, or null for model
   /// space (a DGN whose sheets reference its design model opens on the
   /// first sheet, as that is what gets plotted).
-  final String? initialLayout;
+  String? initialLayout;
 
   /// Model-space units per plotted millimetre, or null when unknown (see
   /// [CadLayout.unitsPerMm]).

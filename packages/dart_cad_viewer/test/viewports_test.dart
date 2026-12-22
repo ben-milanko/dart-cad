@@ -498,6 +498,87 @@ void main() {
     });
   });
 
+  group('layouts', () {
+    List<String> names(CadViewController c) => [
+      for (final l in c.drawing.layouts) l.name,
+    ];
+
+    test('a new one shows the model, and undo goes back to it', () {
+      final c = _ctl(_drawing())..space = const CadModelSpace();
+      c.newLayout();
+      expect(c.layout!.name, 'Layout1');
+      expect(c.spaces.last, c.space);
+      expect(_viewports(c), hasLength(2));
+      expect(c.displayList.primitives, isNotEmpty);
+      expect(c.paper!.sheet.width, 420);
+      expect(c.session.undoLabel, 'New layout');
+      // All of the sheet is in view.
+      c.attachViewport(const Size(400, 300));
+      expect(c.toScreen(const Offset(410, 287)).dx, lessThan(400));
+      c.runCommand('MS');
+      c.undo();
+      expect(c.space, const CadModelSpace());
+      expect(c.activeViewport, isNull);
+      expect(names(c), ['Sheet']);
+      c.redo();
+      expect(names(c), ['Sheet', 'Layout1']);
+      expect(c.space, const CadModelSpace());
+    });
+
+    test('a copy is its own', () {
+      final c = _ctl(_drawing());
+      c.copyOfLayout(c.layout!);
+      expect(c.layout!.name, 'Sheet (2)');
+      c.select(c.entities);
+      c.eraseSelection();
+      expect(c.entities, isEmpty);
+      expect(c.spaces, hasLength(3), reason: 'the one shown stays');
+      expect(c.drawing.blocks['*Paper_Space']!.entities, hasLength(1));
+      c.space = const CadModelSpace();
+      expect(c.spaces, hasLength(2));
+    });
+
+    test('renaming and paper keep it open', () {
+      final c = _ctl(_drawing());
+      expect(c.renameLayout(c.layout!, 'model'), isFalse);
+      expect(c.renameLayout(c.layout!, 'Sheet'), isTrue);
+      expect(c.session.canUndo, isFalse);
+      expect(c.renameLayout(c.layout!, ' Ground '), isTrue);
+      expect((c.layout!.name, c.space.toString()), ('Ground', 'Ground'));
+      c.setPaper(c.layout!, 210, 297);
+      expect(c.paper!.sheet.width, 210);
+      expect(c.paper!.printable.minX, 0);
+      c
+        ..undo()
+        ..undo();
+      expect((c.layout!.name, c.paper!.sheet.width), ('Sheet', 420));
+
+      // Paper gives a sheet that had no scale one.
+      final d = CadDrawing(
+        blocks: {
+          'S': CadBlock('S', entities: [_line(0, 0, 9, 9)]),
+        },
+        layouts: [const CadLayout('S', block: 'S')],
+        initialLayout: 'S',
+      );
+      final bare = _ctl(d)..setPaper(d.layouts.single, 420, 297);
+      expect(bare.paper!.sheet.minX, -10);
+    });
+
+    test('deleting the one shown goes to the model', () {
+      final c = _ctl(_drawing());
+      c.select(c.entities);
+      c.deleteLayout(c.layout!);
+      expect(c.space, const CadModelSpace());
+      expect(c.selection, isEmpty);
+      expect(c.entities, hasLength(2));
+      expect(names(c), isEmpty);
+      c.undo();
+      expect(names(c), ['Sheet']);
+      expect(c.spaces, hasLength(2));
+    });
+  });
+
   testWidgets('paper is drawn on a desk, with the part that prints', (t) async {
     const key = ValueKey('view');
     final c = CadViewController(_drawing(), darkBackground: false);
