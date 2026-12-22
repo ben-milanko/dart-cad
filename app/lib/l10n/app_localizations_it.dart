@@ -1447,4 +1447,74 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'Adatta al foglio';
+
+  @override
+  String get pdfScaleHelp =>
+      'Per il modello. I layout mantengono la propria scala.';
+
+  @override
+  String get pdfCutOff =>
+      'A questa scala il disegno è più grande del foglio, quindi i bordi sono tagliati.';
+
+  @override
+  String get pdfArea => 'Parte del modello';
+
+  @override
+  String get pdfAreaAll => 'Tutto';
+
+  @override
+  String get pdfAreaView => 'Ciò che mostra la finestra';
+
+  @override
+  String get workshopDrawing => 'Disegno d\'officina';
+
+  @override
+  String get workshopDrawingMenu => 'Crea disegno d\'officina…';
+
+  @override
+  String get workshopTitle => 'Titolo';
+
+  @override
+  String get workshopNumber => 'Numero disegno';
+
+  @override
+  String get workshopRevision => 'Revisione';
+
+  @override
+  String get workshopMaterial => 'Materiale';
+
+  @override
+  String get workshopFinish => 'Finitura';
+
+  @override
+  String get workshopDrawnBy => 'Disegnato da';
+
+  @override
+  String get workshopDate => 'Data';
+
+  @override
+  String get workshopHidden => 'Linee nascoste';
+
+  @override
+  String get workshopTangent => 'Linee di inizio piega';
+
+  @override
+  String get workshopSection => 'Vista in sezione';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Sezione $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isometrica';
+
+  @override
+  String get workshopBend => 'Piega';
+
+  @override
+  String get workshopSheet => 'Foglio';
 }

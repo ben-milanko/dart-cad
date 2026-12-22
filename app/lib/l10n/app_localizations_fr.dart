@@ -1451,4 +1451,74 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'Ajuster au papier';
+
+  @override
+  String get pdfScaleHelp =>
+      'Pour le modèle. Les présentations gardent leur propre échelle.';
+
+  @override
+  String get pdfCutOff =>
+      'À cette échelle, le dessin est plus grand que le papier : ses bords sont coupés.';
+
+  @override
+  String get pdfArea => 'Partie du modèle';
+
+  @override
+  String get pdfAreaAll => 'Tout';
+
+  @override
+  String get pdfAreaView => 'Ce que montre la fenêtre';
+
+  @override
+  String get workshopDrawing => 'Dessin d\'atelier';
+
+  @override
+  String get workshopDrawingMenu => 'Créer un dessin d\'atelier…';
+
+  @override
+  String get workshopTitle => 'Titre';
+
+  @override
+  String get workshopNumber => 'Numéro de dessin';
+
+  @override
+  String get workshopRevision => 'Révision';
+
+  @override
+  String get workshopMaterial => 'Matière';
+
+  @override
+  String get workshopFinish => 'Finition';
+
+  @override
+  String get workshopDrawnBy => 'Dessiné par';
+
+  @override
+  String get workshopDate => 'Date';
+
+  @override
+  String get workshopHidden => 'Lignes cachées';
+
+  @override
+  String get workshopTangent => 'Lignes de début de pli';
+
+  @override
+  String get workshopSection => 'Vue en coupe';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Coupe $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isométrique';
+
+  @override
+  String get workshopBend => 'Pli';
+
+  @override
+  String get workshopSheet => 'Feuille';
 }
