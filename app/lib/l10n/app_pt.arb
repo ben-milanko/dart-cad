@@ -334,5 +334,11 @@
   "sheetDeleteForm": "Excluir",
   "sheetProblemFormNoRoom": "Um estampo ou uma veneziana está perto demais de uma borda, uma dobra, um furo ou outro.",
   "paperPortrait": "Retrato",
-  "paperLandscape": "Paisagem"
+  "paperLandscape": "Paisagem",
+  "solidUnion": "União",
+  "solidSubtraction": "Subtração",
+  "solidIntersection": "Interseção",
+  "solidPickOther": "Clique no sólido com o qual combinar.",
+  "solidPickTool": "Clique no sólido a subtrair.",
+  "solidSeparate": "Separar"
 }

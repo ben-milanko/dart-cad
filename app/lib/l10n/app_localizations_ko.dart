@@ -1179,4 +1179,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get paperLandscape => '가로';
+
+  @override
+  String get solidUnion => '합집합';
+
+  @override
+  String get solidSubtraction => '차집합';
+
+  @override
+  String get solidIntersection => '교집합';
+
+  @override
+  String get solidPickOther => '결합할 솔리드를 클릭하세요.';
+
+  @override
+  String get solidPickTool => '빼낼 솔리드를 클릭하세요.';
+
+  @override
+  String get solidSeparate => '분리';
 }

@@ -1202,4 +1202,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Альбомная';
+
+  @override
+  String get solidUnion => 'Объединение';
+
+  @override
+  String get solidSubtraction => 'Вычитание';
+
+  @override
+  String get solidIntersection => 'Пересечение';
+
+  @override
+  String get solidPickOther => 'Щёлкните тело, с которым нужно объединить.';
+
+  @override
+  String get solidPickTool => 'Щёлкните тело, которое нужно вычесть.';
+
+  @override
+  String get solidSeparate => 'Разделить';
 }

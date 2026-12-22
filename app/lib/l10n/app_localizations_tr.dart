@@ -1190,4 +1190,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Yatay';
+
+  @override
+  String get solidUnion => 'Birleşim';
+
+  @override
+  String get solidSubtraction => 'Çıkarma';
+
+  @override
+  String get solidIntersection => 'Kesişim';
+
+  @override
+  String get solidPickOther => 'Birleştirilecek katıya tıklayın.';
+
+  @override
+  String get solidPickTool => 'Çıkarılacak katıya tıklayın.';
+
+  @override
+  String get solidSeparate => 'Ayır';
 }

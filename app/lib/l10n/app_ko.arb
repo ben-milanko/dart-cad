@@ -334,5 +334,11 @@
   "sheetDeleteForm": "삭제",
   "sheetProblemFormNoRoom": "스탬프나 루버가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.",
   "paperPortrait": "세로",
-  "paperLandscape": "가로"
+  "paperLandscape": "가로",
+  "solidUnion": "합집합",
+  "solidSubtraction": "차집합",
+  "solidIntersection": "교집합",
+  "solidPickOther": "결합할 솔리드를 클릭하세요.",
+  "solidPickTool": "빼낼 솔리드를 클릭하세요.",
+  "solidSeparate": "분리"
 }

@@ -1204,4 +1204,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paperLandscape => 'أفقي';
+
+  @override
+  String get solidUnion => 'اتحاد';
+
+  @override
+  String get solidSubtraction => 'طرح';
+
+  @override
+  String get solidIntersection => 'تقاطع';
+
+  @override
+  String get solidPickOther => 'انقر على المجسم المراد دمجه.';
+
+  @override
+  String get solidPickTool => 'انقر على المجسم المراد طرحه.';
+
+  @override
+  String get solidSeparate => 'فصل';
 }

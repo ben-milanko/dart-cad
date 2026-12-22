@@ -1205,4 +1205,22 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Альбомна';
+
+  @override
+  String get solidUnion => 'Об\'єднання';
+
+  @override
+  String get solidSubtraction => 'Віднімання';
+
+  @override
+  String get solidIntersection => 'Перетин';
+
+  @override
+  String get solidPickOther => 'Клацніть тіло, з яким потрібно поєднати.';
+
+  @override
+  String get solidPickTool => 'Клацніть тіло, яке потрібно відняти.';
+
+  @override
+  String get solidSeparate => 'Розділити';
 }
