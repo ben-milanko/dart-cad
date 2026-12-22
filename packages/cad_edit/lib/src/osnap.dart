@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
@@ -51,8 +50,8 @@ typedef _Cand = (double, double, CadOsnapMode, CadPrimitive?);
 ///
 /// Exact points come from entity geometry (line ends, arc centres, ...);
 /// block references snap to the ends and midpoints of what they draw;
-/// intersections, perpendiculars and nearest points work on the drawn
-/// (tessellated) geometry.
+/// intersections, perpendiculars and nearest points work on what is drawn,
+/// with true curves rather than their tessellated points.
 class CadOsnap {
   CadOsnap(this.pick);
 
@@ -98,13 +97,13 @@ class CadOsnap {
     }
     if (best != null) return best;
 
-    // Segments of the drawn geometry under the cursor.
-    final segs = <(double, double, double, double, CadEntity)>[];
+    // Pieces of the drawn geometry under the cursor.
+    final segs = <_Piece>[];
     for (final e in near) {
       for (final p in pick.primitivesOf(e)) {
         if (include != null && !p.isShown(include)) continue;
         if (p is CadStroke) {
-          _segmentsNear(p.points, p.closed, x, y, radius, e, segs);
+          _piecesNear(p, x, y, radius, e, segs);
         }
       }
     }
@@ -114,19 +113,9 @@ class CadOsnap {
           final a = segs[i], b = segs[j];
           // Same entity: adjacent pieces of one curve meet at every
           // tessellation vertex.
-          if (identical(a.$5, b.$5)) continue;
-          final hit = _intersect(
-            a.$1,
-            a.$2,
-            a.$3,
-            a.$4,
-            b.$1,
-            b.$2,
-            b.$3,
-            b.$4,
-          );
-          if (hit != null) {
-            consider(hit.$1, hit.$2, CadOsnapMode.intersection, a.$5);
+          if (identical(a.entity, b.entity)) continue;
+          for (final hit in _crossings(a, b)) {
+            consider(hit.$1, hit.$2, CadOsnapMode.intersection, a.entity);
           }
         }
       }
@@ -134,15 +123,32 @@ class CadOsnap {
     }
     if (from != null && modes.contains(CadOsnapMode.perpendicular)) {
       for (final s in segs) {
-        final q = _foot(from.$1, from.$2, s.$1, s.$2, s.$3, s.$4, clamp: false);
-        consider(q.$1, q.$2, CadOsnapMode.perpendicular, s.$5);
+        final arc = s.arc;
+        for (final q
+            in arc == null
+                ? [
+                    _foot(
+                      from.$1,
+                      from.$2,
+                      s.ax,
+                      s.ay,
+                      s.bx,
+                      s.by,
+                      clamp: false,
+                    ),
+                  ]
+                : arc.feet(from.$1, from.$2).map(arc.at)) {
+          consider(q.$1, q.$2, CadOsnapMode.perpendicular, s.entity);
+        }
       }
       if (best != null) return best;
     }
     if (modes.contains(CadOsnapMode.nearest)) {
       for (final s in segs) {
-        final q = _foot(x, y, s.$1, s.$2, s.$3, s.$4, clamp: true);
-        consider(q.$1, q.$2, CadOsnapMode.nearest, s.$5);
+        final q =
+            s.arc?.nearest(x, y) ??
+            _foot(x, y, s.ax, s.ay, s.bx, s.by, clamp: true);
+        consider(q.$1, q.$2, CadOsnapMode.nearest, s.entity);
       }
     }
     return best;
@@ -271,7 +277,19 @@ class CadOsnap {
           }
           // Straight runs (not tessellated curves) also give corners and
           // midpoints.
-          if (n <= 8) {
+          final arcs = p.arcs;
+          if (arcs != null) {
+            for (final a in arcs) {
+              if (a.isFull) continue;
+              final (ax, ay) = a.at(a.t0);
+              final (bx, by) = a.at(a.t0 + a.sweep);
+              final (mx, my) = a.at(a.t0 + a.sweep / 2);
+              out
+                ..add((ax, ay, end, p))
+                ..add((bx, by, end, p))
+                ..add((mx, my, mid, p));
+            }
+          } else if (n <= 8) {
             final segs = p.closed ? n : n - 1;
             for (var i = 0; i < segs; i++) {
               final j = (i + 1) % n;
@@ -298,32 +316,59 @@ class CadOsnap {
   }
 }
 
-void _segmentsNear(
-  Float64List pts,
-  bool closed,
+/// A straight segment, or the whole of a curve when [arc] is set.
+class _Piece {
+  const _Piece(this.entity, this.ax, this.ay, this.bx, this.by) : arc = null;
+  const _Piece.curve(this.entity, CadArcSpan this.arc)
+    : ax = 0,
+      ay = 0,
+      bx = 0,
+      by = 0;
+  final CadEntity entity;
+  final double ax, ay, bx, by;
+  final CadArcSpan? arc;
+}
+
+void _piecesNear(
+  CadStroke p,
   double x,
   double y,
   double r,
   CadEntity e,
-  List<(double, double, double, double, CadEntity)> out,
+  List<_Piece> out,
 ) {
-  final n = pts.length ~/ 2;
-  final segs = closed ? n : n - 1;
-  for (var i = 0; i < segs; i++) {
-    final j = (i + 1) % n;
-    final ax = pts[i * 2], ay = pts[i * 2 + 1];
-    final bx = pts[j * 2], by = pts[j * 2 + 1];
-    if (math.min(ax, bx) > x + r ||
-        math.max(ax, bx) < x - r ||
-        math.min(ay, by) > y + r ||
-        math.max(ay, by) < y - r) {
-      continue;
-    }
-    final f = _foot(x, y, ax, ay, bx, by, clamp: true);
-    if ((f.$1 - x) * (f.$1 - x) + (f.$2 - y) * (f.$2 - y) <= r * r) {
-      out.add((ax, ay, bx, by, e));
-    }
+  visitCadPieces(
+    p.points,
+    p.closed,
+    p.arcs,
+    line: (ax, ay, bx, by) {
+      if (math.min(ax, bx) > x + r ||
+          math.max(ax, bx) < x - r ||
+          math.min(ay, by) > y + r ||
+          math.max(ay, by) < y - r) {
+        return;
+      }
+      final f = _foot(x, y, ax, ay, bx, by, clamp: true);
+      if ((f.$1 - x) * (f.$1 - x) + (f.$2 - y) * (f.$2 - y) <= r * r) {
+        out.add(_Piece(e, ax, ay, bx, by));
+      }
+    },
+    arc: (a) {
+      if (a.distanceTo(x, y) <= r) out.add(_Piece.curve(e, a));
+    },
+  );
+}
+
+List<(double, double)> _crossings(_Piece a, _Piece b) {
+  final p = a.arc, q = b.arc;
+  if (p != null) {
+    return q != null
+        ? p.intersectArc(q)
+        : p.intersectSegment(b.ax, b.ay, b.bx, b.by);
   }
+  if (q != null) return q.intersectSegment(a.ax, a.ay, a.bx, a.by);
+  final hit = _intersect(a.ax, a.ay, a.bx, a.by, b.ax, b.ay, b.bx, b.by);
+  return hit == null ? const [] : [hit];
 }
 
 (double, double) _foot(

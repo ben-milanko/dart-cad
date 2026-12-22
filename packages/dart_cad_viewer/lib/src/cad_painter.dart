@@ -7,6 +7,55 @@ import 'package:flutter/painting.dart';
 
 import 'cad_text_layout.dart';
 
+/// Adds a polyline to [path] at `(wcs - origin) * scale + shift`, Y down.
+///
+/// [arcs] go in as conics, which are exact and which the GPU splits for the
+/// size they are shown at, so a curve stays smooth however far in the
+/// picture is zoomed, and a small one costs fewer verbs than its points.
+void addCadPath(
+  Path path,
+  Float64List xy,
+  bool closed,
+  List<CadArcSpan>? arcs,
+  Offset origin, {
+  double scale = 1,
+  Offset shift = Offset.zero,
+}) {
+  final ox = origin.dx, oy = origin.dy, sx = shift.dx, sy = shift.dy;
+  path.moveTo((xy[0] - ox) * scale + sx, (oy - xy[1]) * scale + sy);
+  var i = 2;
+  void linesTo(int end) {
+    for (; i + 1 < end; i += 2) {
+      path.lineTo((xy[i] - ox) * scale + sx, (oy - xy[i + 1]) * scale + sy);
+    }
+  }
+
+  for (final a in arcs ?? const <CadArcSpan>[]) {
+    linesTo((a.first + 1) * 2);
+    // At most an eighth of a turn each.
+    final n = math.max(1, (a.sweep.abs() / (math.pi / 4) - 1e-9).ceil());
+    final half = a.sweep / n / 2;
+    final w = math.cos(half);
+    final cx = a.cx - ox, cy = oy - a.cy;
+    for (var k = 0; k < n; k++) {
+      // The control point is where the end tangents meet.
+      final t = a.t0 + half * (2 * k + 1), e = a.t0 + half * (2 * k + 2);
+      final ct = math.cos(t) / w, st = math.sin(t) / w;
+      final ce = math.cos(e), se = math.sin(e);
+      path.conicTo(
+        (cx + a.ux * ct + a.vx * st) * scale + sx,
+        (cy - a.uy * ct - a.vy * st) * scale + sy,
+        (cx + a.ux * ce + a.vx * se) * scale + sx,
+        (cy - a.uy * ce - a.vy * se) * scale + sy,
+        w,
+      );
+    }
+    i = (a.first + a.count + 1) * 2;
+  }
+  linesTo(xy.length);
+  if (closed) path.close();
+}
+
 /// Records a display list into a [ui.Picture] in a local, Y-down frame:
 /// `local = (wcs.x - origin.x, -(wcs.y - origin.y))`.
 ///
@@ -144,12 +193,7 @@ class CadPictureRecorder {
               continue;
             }
             start(p.color, _width(p.lineweight));
-            final xy = p.points;
-            batch!.moveTo(xy[0] - origin.dx, -(xy[1] - origin.dy));
-            for (var i = 2; i + 1 < xy.length; i += 2) {
-              batch!.lineTo(xy[i] - origin.dx, -(xy[i + 1] - origin.dy));
-            }
-            if (p.closed) batch!.close();
+            addCadPath(batch!, p.points, p.closed, p.arcs, origin);
           case CadSegments():
             start(p.color, _width(p.lineweight));
             final xy = p.points;
@@ -160,12 +204,8 @@ class CadPictureRecorder {
           case CadFill():
             flush();
             final path = Path()..fillType = PathFillType.evenOdd;
-            for (final r in p.rings) {
-              path.moveTo(r[0] - origin.dx, -(r[1] - origin.dy));
-              for (var i = 2; i + 1 < r.length; i += 2) {
-                path.lineTo(r[i] - origin.dx, -(r[i + 1] - origin.dy));
-              }
-              path.close();
+            for (var i = 0; i < p.rings.length; i++) {
+              addCadPath(path, p.rings[i], true, p.arcs?[i], origin);
             }
             canvas.drawPath(path, fill..color = _color(p.color));
           case CadTextRun():
