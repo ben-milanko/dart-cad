@@ -2614,6 +2614,20 @@ class CadViewController extends ChangeNotifier {
     return [sheetViewport(sheet), ...es];
   }
 
+  /// The visible objects of the current space that reach any of [points], in
+  /// draw order.
+  List<CadEntity> objectsAt(Iterable<CadVec3> points) {
+    final found = Set<CadEntity>.identity();
+    for (final p in points) {
+      final r = CadDimensionLink.tolerance(p);
+      found.addAll(_pick.near(p.x - r, p.y - r, p.x + r, p.y + r));
+    }
+    return [
+      for (final e in entities)
+        if (found.contains(e) && isLayerVisible(e.props.layer)) e,
+    ];
+  }
+
   /// Adds [es] to the current space (selecting them when [select]).
   void addEntities(
     List<CadEntity> es, {
