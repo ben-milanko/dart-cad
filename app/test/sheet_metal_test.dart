@@ -8,6 +8,7 @@ import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/app_language.dart';
+import 'package:dartcad/src/parts.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/sheet_metal_model.dart';
 import 'package:dartcad/src/sheet_metal_page.dart';
@@ -421,7 +422,7 @@ void main() {
     expect(view.selected, isNull);
     expect(find.text('Flange 1'), findsOneWidget);
     expect(find.text('Bend table'), findsOneWidget);
-    expect(find.text('180.52 × 100.00'), findsOneWidget);
+    expect(find.text('180.40 × 100.00'), findsOneWidget);
 
     Future<void> enter(String label, String value) async {
       final field = find.descendant(
@@ -519,11 +520,14 @@ void main() {
     expect(c.drawing.layer('BEND_DOWN')!.linetype, 'DASHED');
     expect(c.drawing.linetypes, contains('DASHED'));
     expect(c.drawing.layer('HOLES'), isNotNull);
-    c.undo();
+    c
+      ..undo() // the part, which came after it
+      ..undo();
     expect(c.drawing.layer('BEND_DOWN'), isNull);
+    expect(partsOf(c.drawing), isEmpty);
 
-    // With nothing selected the same part comes back; another outline asks
-    // first, as this one was never saved.
+    // With nothing selected the same part comes back, and leaving puts it in
+    // the drawing.
     c.clearSelection();
     c.runCommand('SM');
     await settle(t);
@@ -535,17 +539,95 @@ void main() {
     expect(find.text('Flange 1'), findsNothing);
     await t.pageBack();
     await leave(t);
-    c.select(c.entities);
+    final insert = c.selection.single as CadInsert;
+    expect(insert.position.x, greaterThan(160));
+    expect(partsOf(c.drawing).single.$2.sheetMetal!.flanges, isEmpty);
+
+    // Another outline starts another part.
+    c.select([c.entities.whereType<CadPolyline>().single]);
     c.runCommand('SM');
     await settle(t);
-    await t.tap(find.text('Cancel'));
+    await t.pageBack();
+    await leave(t);
+    expect(partsOf(c.drawing), hasLength(2));
+    expect(partsOf(c.drawing).map((p) => p.$1.name), ['PART1', 'PART2']);
+  });
+
+  testWidgets('a part in the drawing is changed where it stands', (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 2400));
+    final part = PartSource.sheetMetal(
+      SheetMetalPart(outline: rectangleLoop(0, 0, 100, 60), thickness: 2),
+    );
+    keepPart(c, part, label: 'Part');
+    final first = c.selection.single as CadInsert;
+    expect(first.position, CadVec3.zero);
+    c.addEntities([
+      const CadInsert(_props, block: 'PART1', position: CadVec3(0, 200)),
+    ]);
+    keepPart(c, part, label: 'Part'); // as it was: not a step
+    expect(c.session.undoLabel, isNot('Part'));
+
+    // Through a file and back.
+    final d = readDxf(encodeDxf(c.drawing));
+    expect(partIn(d, d.modelSpace)!.encode(), part.encode());
+    expect(partIn(d, const []), isNull);
+
+    c
+      ..clearSelection()
+      ..select([first]);
+    c.runCommand('SM');
+    await settle(t);
+    final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
+    view.selected = view.edges[1];
+    await settle(t);
+    await t.tap(find.text('Add flange'));
+    await settle(t);
+    await t.pageBack();
+    await leave(t);
+    expect(c.entities.whereType<CadInsert>(), hasLength(2));
+    final (block, now) = partsOf(c.drawing).single;
+    expect(block.name, 'PART1');
+    expect(now.id, part.id);
+    expect(now.sheetMetal!.flanges, hasLength(1));
+
+    // Undone in the drawing, so undone on the page as well.
+    c.undo();
+    expect(partsOf(c.drawing).single.$2.encode(), part.encode());
+    c.clearSelection();
+    c.runCommand('SM');
+    await settle(t);
+    expect(find.text('Flange 1'), findsNothing);
+    await t.pageBack();
+    await leave(t);
+
+    // One that can't be made says why.
+    c.session.redefine([
+      CadBlock('PART1', source: part.copyWith(data: {}).encode()),
+    ]);
+    c.select([first]);
+    c.runCommand('SM');
     await settle(t);
     expect(find.byType(SheetMetalPage), findsNothing);
+    expect(find.textContaining("can't be made"), findsOneWidget);
+    // One of a kind that isn't edited here is no part to this page.
+    c.session.redefine([
+      CadBlock(
+        'PART1',
+        source: const PartSource(id: 'a', kind: 'view', data: {}).encode(),
+      ),
+    ]);
+    c.select([first]);
     c.runCommand('SM');
     await settle(t);
-    await t.tap(find.text('Discard'));
-    await settle(t);
-    expect(find.byType(SheetMetalPage), findsOneWidget);
+    expect(find.byType(SheetMetalPage), findsNothing);
+    keepPart(
+      c,
+      const PartSource(id: 'b', kind: 'view', data: {}),
+      label: 'Part',
+    );
+    expect(partsOf(c.drawing), hasLength(1));
+    expect(keepsParts(c.drawing), isTrue);
+    expect(keepsParts(CadDrawing(format: CadFormat.dgnV8)), isFalse);
   });
 
   testWidgets('stretches a flange with a shape of its own', (t) async {

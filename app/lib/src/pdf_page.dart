@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart' show unitsPerMm;
 import 'package:cad_pdf/cad_pdf.dart';
 import 'package:dart_pdf_editor/dart_pdf_editor.dart'
     show PdfReader, PdfReaderFeatures, PdfViewerController;
@@ -11,7 +12,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdf_document/pdf_document.dart';
 
 import '../l10n/app_l10n.dart';
-import 'outlines.dart';
 
 /// Whether [bytes] are a PDF. Some have a few bytes before the header.
 bool isPdf(Uint8List bytes) {

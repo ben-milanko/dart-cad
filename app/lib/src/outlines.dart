@@ -2,17 +2,6 @@ import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 
-/// Drawing units in a millimetre; drawings without units count as mm.
-double unitsPerMm(CadUnits units) => switch (units) {
-  CadUnits.inches => 1 / 25.4,
-  CadUnits.feet => 1 / 304.8,
-  CadUnits.miles => 1 / 1609344,
-  CadUnits.centimeters => 0.1,
-  CadUnits.meters => 0.001,
-  CadUnits.kilometers => 1e-6,
-  CadUnits.unitless || CadUnits.millimeters => 1,
-};
-
 /// A closed outline and the holes in it.
 typedef Outline = ({Loop outline, List<Loop> holes});
 
