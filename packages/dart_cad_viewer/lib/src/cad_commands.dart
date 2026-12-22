@@ -2508,7 +2508,7 @@ class HatchCommand extends _SelectionCommand {
 
   @override
   void enter() {
-    if (_object && c.selection.isNotEmpty) begin();
+    if (_object && c.selection.isNotEmpty) _begin();
     finish();
   }
 
@@ -2528,9 +2528,8 @@ class HatchCommand extends _SelectionCommand {
         : finder.gapsAround(p.dx, p.dy, share: 0.01);
     _result = null;
     if (region != null) {
-      final around = finder.entitiesOf(region);
       c.addEntities([
-        _fill(region, [for (final i in around) entities[i]], _v(p)),
+        _fill(finder, region, entities, _v(p)),
       ], label: s.commandHatch);
       // The hatch bounds nothing, so it needn't be looked at again.
       _finderVersion = c.contentVersion;
@@ -2550,16 +2549,24 @@ class HatchCommand extends _SelectionCommand {
     }
   }
 
-  CadHatch _fill(CadRegion r, List<CadEntity> boundary, CadVec3 seed) =>
-      hatchFor(
-        c.newProps,
-        r.outer,
-        c.hatchPattern,
-        c.textHeight,
-        holes: r.holes,
-        boundary: boundary,
-        seed: seed,
-      );
+  CadHatch _fill(
+    CadRegionFinder finder,
+    CadRegion r,
+    List<CadEntity> entities,
+    CadVec3 seed,
+  ) {
+    final link = finder.linkOf(r, entities);
+    return hatchFor(
+      c.newProps,
+      r.outer,
+      c.hatchPattern,
+      c.textHeight,
+      holes: r.holes,
+      boundary: link.boundary,
+      loopSources: link.loopSources,
+      seed: seed,
+    );
+  }
 
   @override
   void begin() {
@@ -2567,9 +2574,7 @@ class HatchCommand extends _SelectionCommand {
     final finder = CadRegionFinder(es, c.drawing);
     final made = [
       for (final r in finder.filled())
-        _fill(r, [
-          for (final i in finder.entitiesOf(r)) es[i],
-        ], CadVec3(r.interior.$1, r.interior.$2)),
+        _fill(finder, r, es, CadVec3(r.interior.$1, r.interior.$2)),
     ];
     if (made.isEmpty) {
       c.note(s.noteHatchNeedsClosed);

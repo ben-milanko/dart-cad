@@ -23,7 +23,8 @@ class CadRegion {
   /// The way round each shape inside.
   final List<List<CadPolylineVertex>> holes;
 
-  final List<_Run> _outerRuns, _holeRuns;
+  final List<_Run> _outerRuns;
+  final List<List<_Run>> _holeRuns;
 
   /// [outer] and [holes], as the loops of a hatch.
   List<List<CadPolylineVertex>> get loops => [outer, ...holes];
@@ -221,10 +222,40 @@ class CadRegionFinder {
 
   /// The edges around [r], or only those around the outside.
   Set<CadRegionEdge> edgesOf(CadRegion r, {bool outerOnly = false}) => {
-    for (final run in [...r._outerRuns, if (!outerOnly) ...r._holeRuns])
+    for (final run in [
+      ...r._outerRuns,
+      if (!outerOnly) ...r._holeRuns.expand((h) => h),
+    ])
       if (_edges[run.edge].entity case final e when e >= 0)
         (entity: e, part: _edges[run.edge].part, side: run.forward ? 1 : -1),
   };
+
+  /// The link from a hatch of [r] to the objects around it, among the
+  /// [entities] this looks at: a [CadHatch.boundary] and its
+  /// [CadHatch.loopSources]. The first [keep] are in it even if they aren't
+  /// around the area.
+  ({List<CadEntity> boundary, List<List<int>> loopSources}) linkOf(
+    CadRegion r,
+    List<CadEntity?> entities, {
+    int keep = 0,
+  }) {
+    final used = entitiesOf(r);
+    final boundary = <CadEntity>[];
+    final at = <int, int>{};
+    for (var i = 0; i < entities.length; i++) {
+      final e = entities[i];
+      if (e == null || i >= keep && !used.contains(i)) continue;
+      at[i] = boundary.length;
+      boundary.add(e);
+    }
+    return (
+      boundary: boundary,
+      loopSources: [
+        for (final runs in [r._outerRuns, ...r._holeRuns])
+          {for (final run in runs) ?at[_edges[run.edge].entity]}.toList(),
+      ],
+    );
+  }
 
   /// Where the boundary around (x, y) is open, when closing a few gaps that
   /// are small for its size would close it in: each less than [share] of the
@@ -686,7 +717,7 @@ class CadRegionFinder {
       outer.points,
       [for (final h in holes) h.points],
       outer.runs,
-      [for (final h in holes) ...h.runs],
+      [for (final h in holes) h.runs],
     );
     return r.area > 0 ? r : null;
   }
