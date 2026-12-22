@@ -1763,4 +1763,24 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
     return 'Blok ditambahkan: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Potong viewport';
+
+  @override
+  String get helpVpclip => 'Potong viewport ke bentuk lain';
+
+  @override
+  String get promptViewport => 'Pilih viewport';
+
+  @override
+  String get promptViewportShape =>
+      'Pilih objek tertutup sebagai tepi viewport';
+
+  @override
+  String get noteViewportShape =>
+      'Viewport dapat dipotong ke polyline tertutup, lingkaran, elips, atau spline tertutup yang rata pada lembar.';
+
+  @override
+  String get keywordDelete => 'Hapus';
 }
