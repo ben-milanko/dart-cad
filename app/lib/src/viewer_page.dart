@@ -314,6 +314,8 @@ class _ViewerPageState extends State<ViewerPage> {
           ])
             for (final n in names) n: () => _openSolids(kind),
           for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
+          for (final n in ['PLOT', 'PRINT']) n: _print,
+          for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
           for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
           // AutoCAD's names, old and new.
           for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
@@ -706,6 +708,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// What the reader of [pdf] won't see as it is in the drawing.
   List<String> _leftOut(CadPdfResult pdf) => [
+    if (pdf.pages.any((p) => p.cutOff)) _l.pdfCutOff,
     if (pdf.missingCharacters.isNotEmpty)
       _l.pdfMissingCharacters(pdf.missingCharacters.take(20).join(' ')),
     if (pdf.missingImages.any((f) => f.isNotEmpty))

@@ -59,7 +59,9 @@ pictures it is without.
 
 Export as PDF and Print (Cmd/Ctrl+P), in the file menu, ask which sheets to
 include, the paper and the colours. Sheets come out at the paper size and
-scale they are set up for, and hidden layers stay out. Print then shows a
+scale they are set up for, and hidden layers stay out. The model fits the paper
+or comes out at the scale you give, all of it or only what the window shows.
+`PLOT` and `EXPORTPDF` do the same from the command line. Print then shows a
 preview with the printer's own options.
 
 Text uses the drawing's fonts when the device has them, and other fonts of the
