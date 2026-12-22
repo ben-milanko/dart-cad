@@ -53,8 +53,8 @@ class CadTextLayout {
 
   static const fontSize = 100.0;
 
-  /// Cap height at [fontSize], from the usual proportions of sans fonts.
-  static const capHeight = 0.7 * fontSize;
+  /// Cap height at [fontSize].
+  static const capHeight = cadCapHeight * fontSize;
 
   final List<_Part> _parts;
   final double width, height;

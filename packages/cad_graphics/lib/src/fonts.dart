@@ -26,6 +26,11 @@ class CadFont {
   static const condensedWidth = 0.82;
 }
 
+/// Height of capitals relative to the font size, by which text heights are
+/// scaled. It is Arial's, the usual drawing font, and Helvetica's within
+/// half a percent; text drawn by it is as wide as in the plots.
+const cadCapHeight = 0.716;
+
 const _sans = ['Helvetica', 'Liberation Sans', 'Arimo'];
 const _serif = ['Times', 'Liberation Serif', 'Tinos', 'Noto Serif', 'serif'];
 const _mono = ['Courier', 'Liberation Mono', 'Cousine', 'monospace'];
