@@ -13,6 +13,23 @@ enum FlatPatternProblem {
   /// A cut-out is closer to a bend than its radius plus twice the
   /// thickness, so bending will distort it.
   holeNearBend,
+
+  /// A stamp or louvre runs into an edge, a bend, a cut-out or another one.
+  formNoRoom,
+}
+
+/// Where a stamp or louvre goes on the flat pattern.
+class FlatForm {
+  const FlatForm({
+    required this.outline,
+    required this.depth,
+    required this.down,
+  });
+
+  /// Counter-clockwise.
+  final Loop outline;
+  final double depth;
+  final bool down;
 }
 
 /// One bend of a flat pattern.
@@ -57,6 +74,7 @@ class FlatPattern {
     required this.outline,
     required this.holes,
     required this.bends,
+    this.forms = const [],
     required this.thickness,
     this.problems = const [],
   });
@@ -65,6 +83,7 @@ class FlatPattern {
   static const holeLayer = 'HOLES';
   static const bendUpLayer = 'BEND_UP';
   static const bendDownLayer = 'BEND_DOWN';
+  static const formLayer = 'FORMS';
 
   /// Counter-clockwise.
   final Loop outline;
@@ -74,6 +93,9 @@ class FlatPattern {
 
   /// The bend table, in the order the outline meets them.
   final List<FlatBend> bends;
+
+  /// Pressed after cutting. They don't change the area.
+  final List<FlatForm> forms;
   final double thickness;
 
   /// Empty when the blank can be cut and bent.
@@ -83,7 +105,7 @@ class FlatPattern {
   double get area =>
       holes.fold(loopArea(outline), (sum, h) => sum - loopArea(h).abs());
 
-  /// The cuts and bend lines as drawing entities. Cuts are closed
+  /// The cuts, bend lines and forms as drawing entities. Cuts are closed
   /// polylines, as cutting software expects.
   List<CadEntity> entities() => [
     CadPolyline(
@@ -103,6 +125,12 @@ class FlatPattern {
         start: b.start,
         end: b.end,
       ),
+    for (final f in forms)
+      CadPolyline(
+        const CadEntityProps(layer: formLayer),
+        vertices: f.outline,
+        closed: true,
+      ),
   ];
 
   /// The layers [entities] uses, with bends dashed.
@@ -111,6 +139,7 @@ class FlatPattern {
     CadLayer(holeLayer),
     CadLayer(bendUpLayer, color: CadIndexColor(3), linetype: 'DASHED'),
     CadLayer(bendDownLayer, color: CadIndexColor(1), linetype: 'DASHED'),
+    CadLayer(formLayer, color: CadIndexColor(5)),
   ];
 
   /// The linetype of the bend layers, with dashes 6 mm long in a drawing

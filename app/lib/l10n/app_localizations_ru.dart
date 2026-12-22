@@ -1133,4 +1133,59 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dimLinePast => 'Выход за размерную линию';
+
+  @override
+  String get sheetAddJog => 'Добавить подсечку';
+
+  @override
+  String sheetJog(int number) {
+    return 'Подсечка $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'Размер детали сохраняется';
+
+  @override
+  String get sheetJogAdds => 'Увеличивает деталь';
+
+  @override
+  String get sheetForms => 'Штамповки и жалюзи';
+
+  @override
+  String get sheetRoundStamp => 'Круглая штамповка';
+
+  @override
+  String get sheetRectangularStamp => 'Прямоугольная штамповка';
+
+  @override
+  String get sheetAddLouvre => 'Жалюзи';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Штамповка $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Жалюзи $number';
+  }
+
+  @override
+  String get sheetDepth => 'Глубина';
+
+  @override
+  String get sheetCornerRadius => 'Радиус углов';
+
+  @override
+  String get sheetOpenBottom => 'Открытое дно';
+
+  @override
+  String get sheetMakeStamp => 'Превратить в штамповку';
+
+  @override
+  String get sheetDeleteForm => 'Удалить';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Штамповка или жалюзи слишком близко к краю, сгибу, отверстию или другому элементу.';
 }

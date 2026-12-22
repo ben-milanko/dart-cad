@@ -314,5 +314,21 @@
   "dimTextAlong": "Sepanjang garis",
   "dimTextLevel": "Mendatar",
   "dimLineGap": "Jarak dari objek",
-  "dimLinePast": "Perpanjangan melewati garis"
+  "dimLinePast": "Perpanjangan melewati garis",
+  "sheetAddJog": "Tambah undakan",
+  "sheetJog": "Undakan {number}",
+  "sheetJogKeeps": "Ukuran bagian tetap",
+  "sheetJogAdds": "Menambah ukuran bagian",
+  "sheetForms": "Cetakan tekan dan kisi",
+  "sheetRoundStamp": "Cetakan tekan bulat",
+  "sheetRectangularStamp": "Cetakan tekan persegi panjang",
+  "sheetAddLouvre": "Kisi",
+  "sheetStamp": "Cetakan tekan {number}",
+  "sheetLouvre": "Kisi {number}",
+  "sheetDepth": "Kedalaman",
+  "sheetCornerRadius": "Radius sudut",
+  "sheetOpenBottom": "Dasar terbuka",
+  "sheetMakeStamp": "Jadikan cetakan tekan",
+  "sheetDeleteForm": "Hapus",
+  "sheetProblemFormNoRoom": "Cetakan tekan atau kisi terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain."
 }
