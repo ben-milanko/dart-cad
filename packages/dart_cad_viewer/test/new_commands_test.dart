@@ -243,7 +243,7 @@ void main() {
       ]);
       c.runCommand('CHAMFER');
       c.tapAt(c.toScreen(const Offset(60, 30)));
-      expect(c.history.last, 'CHAMFER works on lines.');
+      expect(c.history.last, startsWith('CHAMFER works on lines'));
       _type(c, ['']);
       expect(c.command, isNull);
     });

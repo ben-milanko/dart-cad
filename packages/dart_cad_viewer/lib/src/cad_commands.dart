@@ -2512,40 +2512,122 @@ class TrimCommand extends CadCommand {
   }
 }
 
-/// FILLET between two lines, arcs, circles or polyline segments, with a
-/// radius (0 makes a sharp corner).
-class FilletCommand extends CadCommand {
-  FilletCommand(super.c);
-
+/// What FILLET and CHAMFER share: they change one corner, or with Multiple
+/// one after another until Enter, or every corner of a polyline.
+mixin _CornerCommand on CadCommand {
   CadEntity? _first;
   Offset? _firstAt;
+  bool _polyline = false, _multiple = false;
+
+  /// How many times something was changed, for Undo.
+  int _made = 0;
+
+  /// Whether a radius or distance is being typed.
+  bool get _asking;
+
+  /// The option that asks for it.
+  String get _setting;
+
+  String get _objectPrompt;
+
+  @override
+  String get prompt => _polyline ? s.promptPolyline2d : _objectPrompt;
+
+  @override
+  List<String> get keywords => _first != null || _asking || _polyline
+      ? const []
+      : [
+          if (_made > 0) 'Undo',
+          'Polyline',
+          _setting,
+          if (!_multiple) 'Multiple',
+        ];
+
+  @override
+  bool get picksObjects => !_asking;
+
+  void _ask();
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    switch (k) {
+      case 'P':
+        _polyline = true;
+      case 'M':
+        _multiple = true;
+      case 'U':
+        // Keeps the command, which controller.undo() would cancel.
+        c.session.undo();
+        _made--;
+      default:
+        _ask();
+    }
+    return true;
+  }
+
+  /// [e] with all its corners changed; null when it has none.
+  CadCutCorners? _cutAll(CadPolyline e);
+
+  /// Applies a change, and starts on the next corner or finishes.
+  void _apply(CadFillet r) {
+    c.clearSelection();
+    c.session.change(
+      c.entities,
+      label: commandLabel(name, s),
+      replace: r.replace,
+      remove: r.remove,
+      add: r.add,
+    );
+    _made++;
+    _first = null;
+    _polyline = false;
+    if (!_multiple) finish();
+  }
+
+  /// Changes every corner of the polyline at [p].
+  void _pickPolyline(Offset p) {
+    final e = c.entityAt(p);
+    if (e == null) return;
+    final made = e is CadPolyline ? _cutAll(e) : null;
+    if (made == null) {
+      c.note(s.promptPolyline2d);
+      return;
+    }
+    c.note(s.noteCornersCut(made.cut, made.left));
+    if (made.cut == 0) return;
+    _apply((replace: {e: made.polyline}, remove: const [], add: const []));
+  }
+}
+
+/// FILLET between two lines, arcs, circles or polyline segments, with a
+/// radius (0 makes a sharp corner).
+class FilletCommand extends CadCommand with _CornerCommand {
+  FilletCommand(super.c);
+
   bool _askRadius = false;
 
   @override
   String get name => 'FILLET';
 
   @override
-  String get prompt => _askRadius
+  bool get _asking => _askRadius;
+
+  @override
+  String get _setting => 'Radius';
+
+  @override
+  void _ask() => _askRadius = true;
+
+  @override
+  CadCutCorners? _cutAll(CadPolyline e) => filletPolyline(e, c.filletRadius);
+
+  @override
+  String get _objectPrompt => _askRadius
       ? s.promptFilletRadius(c.formatLength(c.filletRadius))
       : _first == null
       ? s.promptFilletFirst(c.formatLength(c.filletRadius))
       : s.promptFilletSecond;
-
-  @override
-  List<String> get keywords =>
-      _first == null && !_askRadius ? const ['Radius'] : const [];
-
-  @override
-  bool get picksObjects => !_askRadius;
-
-  @override
-  bool keyword(String k) {
-    if (k == 'R' && _first == null) {
-      _askRadius = true;
-      return true;
-    }
-    return false;
-  }
 
   @override
   bool value(double v) {
@@ -2567,6 +2649,7 @@ class FilletCommand extends CadCommand {
   @override
   void point(Offset p) {
     if (_askRadius) return;
+    if (_polyline) return _pickPolyline(p);
     final e = c.entityAt(p);
     if (e == null) return;
     if (!canFillet(e)) {
@@ -2593,34 +2676,36 @@ class FilletCommand extends CadCommand {
       c.note(s.noteFilletFailed);
       return;
     }
-    c.clearSelection();
-    c.session.change(
-      c.entities,
-      label: s.commandFillet,
-      replace: r.replace,
-      remove: r.remove,
-      add: r.add,
-    );
-    finish();
+    _apply(r);
   }
 }
 
 /// CHAMFER between two lines, with a distance along each (0 and 0 make a
 /// sharp corner).
-class ChamferCommand extends CadCommand {
+class ChamferCommand extends CadCommand with _CornerCommand {
   ChamferCommand(super.c);
 
-  CadLine? _first;
-  Offset? _firstAt;
-
   /// Which distance is being asked for (1 or 2), or 0.
-  int _asking = 0;
+  int _distance = 0;
 
   @override
   String get name => 'CHAMFER';
 
   @override
-  String get prompt => switch (_asking) {
+  bool get _asking => _distance != 0;
+
+  @override
+  String get _setting => 'Distance';
+
+  @override
+  void _ask() => _distance = 1;
+
+  @override
+  CadCutCorners? _cutAll(CadPolyline e) =>
+      chamferPolyline(e, c.chamferDistances.$1, c.chamferDistances.$2);
+
+  @override
+  String get _objectPrompt => switch (_distance) {
     1 => s.promptChamferDistance1(c.formatLength(c.chamferDistances.$1)),
     2 => s.promptChamferDistance2(c.formatLength(c.chamferDistances.$2)),
     _ =>
@@ -2633,48 +2718,36 @@ class ChamferCommand extends CadCommand {
   };
 
   @override
-  List<String> get keywords =>
-      _first == null && _asking == 0 ? const ['Distance'] : const [];
-
-  @override
-  bool get picksObjects => _asking == 0;
-
-  @override
-  bool keyword(String k) {
-    if (k != 'D' || keywords.isEmpty) return false;
-    _asking = 1;
-    return true;
-  }
-
-  @override
   bool value(double v) {
-    if (_asking == 0 || v < 0) return false;
-    if (_asking == 1) {
+    if (_distance == 0 || v < 0) return false;
+    if (_distance == 1) {
       // The second distance defaults to the first.
       c.chamferDistances = (v, v);
-      _asking = 2;
+      _distance = 2;
     } else {
       c.chamferDistances = (c.chamferDistances.$1, v);
-      _asking = 0;
+      _distance = 0;
     }
     return true;
   }
 
   @override
   void enter() {
-    if (_asking == 0) {
+    if (_distance == 0) {
       finish();
     } else {
-      _asking = _asking == 1 ? 2 : 0;
+      _distance = _distance == 1 ? 2 : 0;
     }
   }
 
   @override
   void point(Offset p) {
-    if (_asking != 0) return;
+    if (_distance != 0) return;
+    if (_polyline) return _pickPolyline(p);
     final e = c.entityAt(p);
-    if (e is! CadLine) {
-      if (e != null) c.note(s.noteChamferLinesOnly);
+    if (e == null) return;
+    if (e is! CadLine && (e is! CadPolyline || e.is3d)) {
+      c.note(s.noteChamferUnsupported);
       return;
     }
     final first = _first;
@@ -2684,29 +2757,30 @@ class ChamferCommand extends CadCommand {
       c.select([e]);
       return;
     }
-    if (identical(first, e)) return;
-    final (d1, d2) = c.chamferDistances;
-    final r = chamferLines(
-      first,
-      (_firstAt!.dx, _firstAt!.dy),
-      e,
-      (p.dx, p.dy),
-      d1,
-      d2,
-    );
+    if (identical(first, e) && e is CadLine) return;
+    final r = _chamfer(first, e, p);
     if (r == null) {
       c.note(s.noteChamferFailed);
       return;
     }
-    final (a, b, edge) = r;
-    c.clearSelection();
-    c.session.change(
-      c.entities,
-      label: s.commandChamfer,
-      replace: {first: a, e: b},
-      add: [?edge],
-    );
-    finish();
+    _apply(r);
+  }
+
+  /// Two lines, or two segments of one polyline.
+  CadFillet? _chamfer(CadEntity first, CadEntity e, Offset p) {
+    final (d1, d2) = c.chamferDistances;
+    final at = (_firstAt!.dx, _firstAt!.dy), to = (p.dx, p.dy);
+    if (first is CadLine && e is CadLine) {
+      final r = chamferLines(first, at, e, to, d1, d2);
+      if (r == null) return null;
+      final (a, b, edge) = r;
+      return (replace: {first: a, e: b}, remove: const [], add: [?edge]);
+    }
+    if (e is! CadPolyline || !identical(first, e)) return null;
+    final made = chamferPolylineCorner(e, at, to, d1, d2);
+    return made == null
+        ? null
+        : (replace: {e: made}, remove: const [], add: const []);
   }
 }
 
