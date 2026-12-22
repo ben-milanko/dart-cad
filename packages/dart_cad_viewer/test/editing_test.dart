@@ -510,7 +510,7 @@ void main() {
       viewCenter: const CadVec3(-10, 30),
       viewTarget: const CadVec3(0, 10),
       viewHeight: 100,
-      twist: -math.pi / 2,
+      twist: math.pi / 2,
       on: on,
     );
     final d = CadDrawing(
@@ -761,7 +761,7 @@ void modifyCommandTests() {
     );
     final c = await _pump(t, d);
     c.runCommand('F');
-    expect(c.command!.keywords, ['Radius']);
+    expect(c.command!.keywords, ['Polyline', 'Radius', 'Multiple']);
     c.commandInput('R');
     c.commandInput('5');
     expect(c.filletRadius, 5);

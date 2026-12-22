@@ -340,5 +340,7 @@
   "solidIntersection": "交差",
   "solidPickOther": "組み合わせるソリッドをクリックしてください。",
   "solidPickTool": "取り除くソリッドをクリックしてください。",
-  "solidSeparate": "分離"
+  "solidSeparate": "分離",
+  "solidPickEdges": "先にビューでエッジをクリックしてください。",
+  "solidRestoreEdges": "エッジを元に戻す"
 }

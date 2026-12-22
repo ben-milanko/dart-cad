@@ -406,6 +406,26 @@ class Solid {
       for (final u in f.uses) u.edge,
   };
 
+  /// Edges where one face runs smoothly into the next, such as between the
+  /// two halves of a cylinder's side.
+  late final Set<SolidEdge> seams = () {
+    final around = <SolidEdge, List<SolidFace>>{};
+    for (final f in faces) {
+      for (final u in f.uses) {
+        (around[u.edge] ??= []).add(f);
+      }
+    }
+    bool smooth(SolidEdge e, SolidFace a, SolidFace b) {
+      final p = e.middle;
+      return a.normal(p).dot(b.normal(p)) > 1 - 1e-6;
+    }
+
+    return {
+      for (final MapEntry(key: e, value: beside) in around.entries)
+        if (beside.length == 2 && smooth(e, beside[0], beside[1])) e,
+    };
+  }();
+
   late final Set<SolidVertex> vertices = {
     for (final e in edges) ...[e.start, e.end],
   };

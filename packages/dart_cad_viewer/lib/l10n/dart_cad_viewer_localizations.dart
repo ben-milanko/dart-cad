@@ -1667,12 +1667,6 @@ abstract class DartCadViewerLocalizations {
   /// **'No fillet with that radius fits there.'**
   String get noteFilletFailed;
 
-  /// Command line message; CHAMFER is the command name and stays English.
-  ///
-  /// In en, this message translates to:
-  /// **'CHAMFER works on lines.'**
-  String get noteChamferLinesOnly;
-
   /// Command line message (CHAMFER).
   ///
   /// In en, this message translates to:
@@ -3214,6 +3208,84 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Blocks added: {count}'**
   String noteBlocksAdded(int count);
+
+  /// Name of the VPCLIP command, which cuts a viewport to a shape other than a rectangle, and of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Clip viewport'**
+  String get commandClipViewport;
+
+  /// Command help: VPCLIP.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut a viewport to another shape'**
+  String get helpVpclip;
+
+  /// VPCLIP: click the viewport to cut.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a viewport'**
+  String get promptViewport;
+
+  /// VPCLIP and MVIEW: click the object whose shape the viewport takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a closed object for the edge of the viewport'**
+  String get promptViewportShape;
+
+  /// Command history when the object picked in VPCLIP or MVIEW can't be the edge of a viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'A viewport can be cut to a closed polyline, circle, ellipse or spline that lies flat on the sheet.'**
+  String get noteViewportShape;
+
+  /// Option of VPCLIP: takes the shape away, so the viewport is a rectangle again. Typed as D.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get keywordDelete;
+
+  /// Prompt of LEADER for its first point.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify what the arrow points at'**
+  String get promptLeaderStart;
+
+  /// Prompt of LEADER once it has a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify next point (Enter to type the note)'**
+  String get promptLeaderNext;
+
+  /// Prompt of LEADER for the text at the end of its line.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the note (Enter for none)'**
+  String get promptLeaderText;
+
+  /// Help for LEADER.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow with a note'**
+  String get helpLeader;
+
+  /// Command prompt (FILLET and CHAMFER, Polyline option), and the note when something else is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a 2D polyline'**
+  String get promptPolyline2d;
+
+  /// FILLET and CHAMFER on a whole polyline: how many corners were changed, and how many could not be because the segments are too short.
+  ///
+  /// In en, this message translates to:
+  /// **'Corners changed: {done}, left as they were: {left}'**
+  String noteCornersCut(int done, int left);
+
+  /// Note when CHAMFER is used on another kind of object. CHAMFER is the command's name.
+  ///
+  /// In en, this message translates to:
+  /// **'CHAMFER works on lines, and on two segments of one 2D polyline.'**
+  String get noteChamferUnsupported;
 }
 
 class _DartCadViewerLocalizationsDelegate

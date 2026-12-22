@@ -340,5 +340,7 @@
   "solidIntersection": "Intersection",
   "solidPickOther": "Click the solid to combine it with.",
   "solidPickTool": "Click the solid to cut away.",
-  "solidSeparate": "Separate"
+  "solidSeparate": "Separate",
+  "solidPickEdges": "Click edges in the view first.",
+  "solidRestoreEdges": "Restore edges"
 }

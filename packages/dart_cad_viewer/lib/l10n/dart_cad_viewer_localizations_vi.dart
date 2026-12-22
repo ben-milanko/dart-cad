@@ -832,9 +832,6 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'Không thể bo tròn với bán kính đó tại đây.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER chỉ dùng cho đường thẳng.';
-
-  @override
   String get noteChamferFailed =>
       'Các đường song song hoặc quá ngắn so với các khoảng cách đó.';
 
@@ -1750,4 +1747,58 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
     return 'Số khối đã thêm: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Cắt khung nhìn';
+
+  @override
+  String get helpVpclip => 'Cắt khung nhìn theo hình khác';
+
+  @override
+  String get promptViewport => 'Chọn một khung nhìn';
+
+  @override
+  String get promptViewportShape =>
+      'Chọn một đối tượng khép kín làm cạnh khung nhìn';
+
+  @override
+  String get noteViewportShape =>
+      'Khung nhìn có thể được cắt theo đa tuyến khép kín, đường tròn, elip hoặc spline khép kín nằm phẳng trên trang giấy.';
+
+  @override
+  String get keywordDelete => 'Xóa';
+
+  @override
+  String get promptLeaderStart => 'Chỉ định điểm mũi tên chỉ vào';
+
+  @override
+  String get promptLeaderNext =>
+      'Chỉ định điểm tiếp theo (Enter để nhập ghi chú)';
+
+  @override
+  String get promptLeaderText => 'Nhập ghi chú (Enter nếu không có)';
+
+  @override
+  String get helpLeader => 'Mũi tên kèm ghi chú';
+
+  @override
+  String get promptPolyline2d => 'Chọn một đa tuyến 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Số góc đã đổi: $doneString, giữ nguyên: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER dùng cho đường thẳng và cho hai đoạn của cùng một đa tuyến 2D.';
 }

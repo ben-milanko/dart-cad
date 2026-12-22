@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "객체가 절단 모서리와 교차하지 않습니다.",
   "noteFilletUnsupported": "FILLET은 선, 호, 원, 2D 폴리선에 사용할 수 있습니다.",
   "noteFilletFailed": "그 반지름의 모깎기는 그곳에 맞지 않습니다.",
-  "noteChamferLinesOnly": "CHAMFER는 선에만 사용할 수 있습니다.",
   "noteChamferFailed": "선이 평행하거나 해당 거리에 비해 너무 짧습니다.",
   "noteBreakUnsupported": "BREAK는 선, 호, 원, 타원, 폴리선에 사용할 수 있습니다.",
   "noteBreakFailed": "해당 점 사이에 끊을 부분이 없습니다.",
@@ -512,5 +511,18 @@
   "noteUnused": "미사용: {list}",
   "notePurged": "제거됨: {list}",
   "promptBlocksAlong": "블록을 객체를 따라 회전할까요? <예>",
-  "noteBlocksAdded": "추가한 블록: {count}"
+  "noteBlocksAdded": "추가한 블록: {count}",
+  "commandClipViewport": "뷰포트 자르기",
+  "helpVpclip": "뷰포트를 다른 모양으로 자르기",
+  "promptViewport": "뷰포트 선택",
+  "promptViewportShape": "뷰포트 가장자리로 쓸 닫힌 객체 선택",
+  "noteViewportShape": "뷰포트는 시트에 평평하게 놓인 닫힌 폴리선, 원, 타원 또는 닫힌 스플라인 모양으로 자를 수 있습니다.",
+  "keywordDelete": "삭제",
+  "promptLeaderStart": "화살표가 가리킬 점 지정",
+  "promptLeaderNext": "다음 점 지정 (Enter: 주석 입력)",
+  "promptLeaderText": "주석 입력 (없으면 Enter)",
+  "helpLeader": "주석이 있는 화살표",
+  "promptPolyline2d": "2D 폴리선 선택",
+  "noteCornersCut": "변경된 모서리: {done}, 그대로 둔 모서리: {left}",
+  "noteChamferUnsupported": "CHAMFER는 선과 한 2D 폴리선의 두 세그먼트에 사용할 수 있습니다."
 }

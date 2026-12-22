@@ -12,6 +12,7 @@ export 'src/entity_ops.dart';
 export 'src/grips.dart';
 export 'src/hatch_link.dart';
 export 'src/layouts.dart';
+export 'src/leader.dart';
 export 'src/measure.dart';
 export 'src/modify.dart';
 export 'src/offset.dart';

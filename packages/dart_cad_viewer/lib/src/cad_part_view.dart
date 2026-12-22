@@ -37,6 +37,32 @@ class CadPartController extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<List<CadVec3>> _lines = const [];
+  final _picked = <int>{};
+
+  /// Lines on the part, straight or as a row of points, of which several
+  /// can be picked: each click adds one or takes it off again. Setting them
+  /// clears [picked].
+  List<List<CadVec3>> get lines => _lines;
+  set lines(List<List<CadVec3>> lines) {
+    _lines = lines;
+    _picked.clear();
+    notifyListeners();
+  }
+
+  /// Which of [lines] are picked.
+  Set<int> get picked => Set.unmodifiable(_picked);
+
+  void _toggle(int line) {
+    if (!_picked.remove(line)) _picked.add(line);
+    notifyListeners();
+  }
+
+  void clearPicked() {
+    _picked.clear();
+    notifyListeners();
+  }
+
   SheetEdge? _selected;
   SheetEdge? get selected => _selected;
   set selected(SheetEdge? e) {
@@ -94,24 +120,57 @@ class CadPartController extends ChangeNotifier {
   /// The edge drawn nearest [at], within [reach] pixels. Of edges about as
   /// near, the one closest to the viewer.
   SheetEdge? edgeAt(Offset at, {double reach = 12}) {
-    SheetEdge? best;
+    final i = _nearest(
+      [
+        for (final e in _edges) [e.start, e.end],
+      ],
+      at,
+      reach,
+    );
+    return i == null ? null : _edges[i];
+  }
+
+  /// The number of the one of [lines] drawn nearest [at], likewise, leaving
+  /// out what is behind the part.
+  int? lineAt(Offset at, {double reach = 12}) =>
+      _nearest(_lines, at, reach, visible: true);
+
+  int? _nearest(
+    List<List<CadVec3>> lines,
+    Offset at,
+    double reach, {
+    bool visible = false,
+  }) {
+    int? best;
     var bestScore = double.infinity;
-    for (final e in _edges) {
-      final a = _camera.project(e.start, _size.width, _size.height);
-      final b = _camera.project(e.end, _size.width, _size.height);
-      final dx = b.x - a.x, dy = b.y - a.y;
-      final l = dx * dx + dy * dy;
-      final t = l == 0
-          ? 0.0
-          : (((at.dx - a.x) * dx + (at.dy - a.y) * dy) / l).clamp(0.0, 1.0);
-      final d = (Offset(a.x + dx * t, a.y + dy * t) - at).distance;
-      if (d > reach) continue;
-      final z = (a.z + (b.z - a.z) * t) * _camera.scale;
-      // A pixel nearer the pointer is worth 50 nearer the viewer.
-      final score = d - z / 50;
-      if (score < bestScore) {
+    for (final (i, line) in lines.indexed) {
+      for (var k = 1; k < line.length; k++) {
+        final a = _camera.project(line[k - 1], _size.width, _size.height);
+        final b = _camera.project(line[k], _size.width, _size.height);
+        final dx = b.x - a.x, dy = b.y - a.y;
+        final l = dx * dx + dy * dy;
+        final t = l == 0
+            ? 0.0
+            : (((at.dx - a.x) * dx + (at.dy - a.y) * dy) / l).clamp(0.0, 1.0);
+        final p = Offset(a.x + dx * t, a.y + dy * t);
+        final d = (p - at).distance;
+        if (d > reach) continue;
+        final depth = a.z + (b.z - a.z) * t;
+        // A pixel nearer the pointer is worth 50 nearer the viewer.
+        final score = d - depth * _camera.scale / 50;
+        if (score >= bestScore) continue;
+        if (visible) {
+          final hit = _renderer.hitAt(
+            _camera,
+            p.dx,
+            p.dy,
+            _size.width,
+            _size.height,
+          );
+          if (hit != null && hit.z > depth + 2 / _camera.scale) continue;
+        }
         bestScore = score;
-        best = e;
+        best = i;
       }
     }
     return best;
@@ -149,7 +208,7 @@ class CadPartView extends StatefulWidget {
   final bool autofocus;
 
   /// Called with where a click was, after it has picked an edge or cleared
-  /// the selection.
+  /// the selection. Not called for one that picked a line.
   final ValueChanged<Offset>? onTap;
 
   @override
@@ -169,6 +228,7 @@ class _CadPartViewState extends State<CadPartView> {
   bool _moving = false;
 
   SheetEdge? _hover;
+  int? _hoverLine;
   Offset _lastFocal = Offset.zero;
   double _lastScale = 1;
   int _buttons = 0;
@@ -188,6 +248,7 @@ class _CadPartViewState extends State<CadPartView> {
       old.controller.removeListener(_changed);
       _c.addListener(_changed);
       _hover = null;
+      _hoverLine = null;
     }
   }
 
@@ -306,14 +367,20 @@ class _CadPartViewState extends State<CadPartView> {
       _c.fit();
     } else if (k == LogicalKeyboardKey.escape && _c.selected != null) {
       _c.selected = null;
+    } else if (k == LogicalKeyboardKey.escape && _c.picked.isNotEmpty) {
+      _c.clearPicked();
     } else {
       return KeyEventResult.ignored;
     }
     return KeyEventResult.handled;
   }
 
-  void _setHover(SheetEdge? e) {
-    if (e != _hover) setState(() => _hover = e);
+  void _setHover(SheetEdge? e, [int? line]) {
+    if (e == _hover && line == _hoverLine) return;
+    setState(() {
+      _hover = e;
+      _hoverLine = line;
+    });
   }
 
   @override
@@ -332,7 +399,10 @@ class _CadPartViewState extends State<CadPartView> {
           onKeyEvent: _key,
           child: Builder(
             builder: (context) => MouseRegion(
-              onHover: (e) => _setHover(_c.edgeAt(e.localPosition)),
+              onHover: (e) => _setHover(
+                _c.edgeAt(e.localPosition),
+                _c.lineAt(e.localPosition),
+              ),
               onExit: (_) => _setHover(null),
               child: Listener(
                 onPointerDown: (e) {
@@ -343,10 +413,15 @@ class _CadPartViewState extends State<CadPartView> {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTapUp: (d) {
-                    _c.selected = _c.edgeAt(
-                      d.localPosition,
-                      reach: d.kind == PointerDeviceKind.touch ? 24 : 12,
-                    );
+                    final reach = d.kind == PointerDeviceKind.touch
+                        ? 24.0
+                        : 12.0;
+                    final line = _c.lineAt(d.localPosition, reach: reach);
+                    if (line != null) {
+                      _c._toggle(line);
+                      return;
+                    }
+                    _c.selected = _c.edgeAt(d.localPosition, reach: reach);
                     widget.onTap?.call(d.localPosition);
                   },
                   onDoubleTap: _c.fit,
@@ -375,8 +450,16 @@ class _CadPartViewState extends State<CadPartView> {
                           image: _image,
                           background: widget.background,
                           accent: widget.accentColor,
-                          hover: _line(hover),
-                          selected: _line(_c.selected),
+                          hover: [
+                            ?_line(hover),
+                            if (_hoverLine case final i?
+                                when i < _c.lines.length)
+                              _points(_c.lines[i]),
+                          ],
+                          selected: [
+                            ?_line(_c.selected),
+                            for (final i in _c.picked) _points(_c.lines[i]),
+                          ],
                         ),
                       ),
                     ),
@@ -390,8 +473,12 @@ class _CadPartViewState extends State<CadPartView> {
     );
   }
 
-  (Offset, Offset)? _line(SheetEdge? e) =>
-      e == null ? null : (_c.toScreen(e.start), _c.toScreen(e.end));
+  List<Offset>? _line(SheetEdge? e) =>
+      e == null ? null : _points([e.start, e.end]);
+
+  List<Offset> _points(List<CadVec3> line) => [
+    for (final p in line) _c.toScreen(p),
+  ];
 }
 
 class _PartPainter extends CustomPainter {
@@ -405,7 +492,7 @@ class _PartPainter extends CustomPainter {
 
   final ui.Image? image;
   final Color background, accent;
-  final (Offset, Offset)? hover, selected;
+  final List<List<Offset>> hover, selected;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -419,20 +506,22 @@ class _PartPainter extends CustomPainter {
         Paint()..filterQuality = FilterQuality.medium,
       );
     }
-    void line((Offset, Offset)? l, double width, double alpha) {
-      if (l == null) return;
-      canvas.drawLine(
-        l.$1,
-        l.$2,
-        Paint()
-          ..color = accent.withValues(alpha: alpha)
-          ..strokeWidth = width
-          ..strokeCap = StrokeCap.round,
-      );
+    void draw(List<List<Offset>> lines, double width, double alpha) {
+      for (final l in lines) {
+        canvas.drawPath(
+          Path()..addPolygon(l, false),
+          Paint()
+            ..color = accent.withValues(alpha: alpha)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width
+            ..strokeJoin = StrokeJoin.round
+            ..strokeCap = StrokeCap.round,
+        );
+      }
     }
 
-    line(hover, 4, 0.5);
-    line(selected, 5, 1);
+    draw(hover, 4, 0.5);
+    draw(selected, 5, 1);
   }
 
   @override
@@ -440,6 +529,9 @@ class _PartPainter extends CustomPainter {
       old.image != image ||
       old.background != background ||
       old.accent != accent ||
-      old.hover != hover ||
-      old.selected != selected;
+      !_same(old.hover, hover) ||
+      !_same(old.selected, selected);
+
+  static bool _same(List<List<Offset>> a, List<List<Offset>> b) =>
+      a.length == b.length && a.indexed.every((e) => listEquals(e.$2, b[e.$1]));
 }

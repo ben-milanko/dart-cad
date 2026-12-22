@@ -831,9 +831,6 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
       'Сопряжение с таким радиусом здесь не помещается.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER работает с отрезками.';
-
-  @override
   String get noteChamferFailed =>
       'Отрезки параллельны или слишком коротки для этих длин.';
 
@@ -1759,4 +1756,57 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
     return 'Добавлено блоков: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Подрезать видовой экран';
+
+  @override
+  String get helpVpclip => 'Подрезать видовой экран по другой форме';
+
+  @override
+  String get promptViewport => 'Выберите видовой экран';
+
+  @override
+  String get promptViewportShape =>
+      'Выберите замкнутый объект для границы видового экрана';
+
+  @override
+  String get noteViewportShape =>
+      'Видовой экран можно подрезать по замкнутой полилинии, окружности, эллипсу или замкнутому сплайну, лежащим в плоскости листа.';
+
+  @override
+  String get keywordDelete => 'Удалить';
+
+  @override
+  String get promptLeaderStart => 'Точка, на которую указывает стрелка';
+
+  @override
+  String get promptLeaderNext => 'Следующая точка (Enter — ввести примечание)';
+
+  @override
+  String get promptLeaderText => 'Введите примечание (Enter — без него)';
+
+  @override
+  String get helpLeader => 'Стрелка с примечанием';
+
+  @override
+  String get promptPolyline2d => 'Выберите 2D-полилинию';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Изменено углов: $doneString, оставлено без изменений: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER работает с отрезками и с двумя сегментами одной 2D-полилинии.';
 }

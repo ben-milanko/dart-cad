@@ -89,6 +89,51 @@ class SolidModel extends ChangeNotifier {
     );
   }();
 
+  /// The edges of the selected solid that can be rounded or cut off: not
+  /// those within a round face. None for part of another solid, as the view
+  /// shows only the whole.
+  List<SolidEdge> get edges {
+    final on = _selected;
+    if (on == null || on.length != 1 || _pending != null) return const [];
+    final solid = _solids[on.single].build();
+    return [
+      for (final e in solid.edges)
+        if (!solid.seams.contains(e)) e,
+    ];
+  }
+
+  /// [e] as a row of points to draw.
+  List<CadVec3> lineOf(SolidEdge e) => [
+    e.at(0),
+    for (final t in edgeStops(e, tolerance: 0.02 * unitsPerMm(units)))
+      e.curve.at(t),
+    e.at(1),
+  ];
+
+  /// Rounds the [edges] numbered [picked], or cuts them off when [kind] says
+  /// so, by 2 mm to start with.
+  void blend(SolidKind kind, Set<int> picked) {
+    final path = _selected, all = edges;
+    if (path == null || picked.isEmpty) return;
+    final part = _solids[path.single];
+    final solid = part.build();
+    _change(
+      () => _replace(
+        _solids,
+        path,
+        (_) => [
+          SolidFeature(
+            kind: kind,
+            sizes: {for (final s in kind.sizes) s: 2 * unitsPerMm(units)},
+            parts: [part],
+            edges: [for (final i in picked) EdgeMark.of(solid, all[i])],
+          ),
+        ],
+      ),
+      path,
+    );
+  }
+
   /// All the solids, one after another.
   TriMesh get mesh => TriMesh.joined(_solids.map(meshOf));
 
@@ -188,7 +233,7 @@ class SolidModel extends ChangeNotifier {
               SolidSize.width || SolidSize.height => 40 * mm,
               SolidSize.radius => 20 * mm,
               SolidSize.topRadius => 0,
-              SolidSize.tube => 5 * mm,
+              SolidSize.tube || SolidSize.distance => 5 * mm,
               SolidSize.angle => 2 * math.pi,
             },
         },
@@ -285,23 +330,44 @@ class SolidModel extends ChangeNotifier {
     );
   }
 
-  /// Takes the selected combination apart again.
+  /// Whether the selected solid can be taken apart: not where only one can
+  /// take its place.
+  bool get canSeparate {
+    final path = _selected;
+    if (path == null) return false;
+    final s = _at(path);
+    return s.kind.hasParts &&
+        (s.kind.isBlend ||
+            path.length == 1 ||
+            !_at(path.sublist(0, path.length - 1)).kind.isBlend);
+  }
+
+  SolidFeature _at(List<int> path) =>
+      path.skip(1).fold(_solids[path.first], (s, i) => s.parts[i]);
+
+  /// Takes the selected combination apart again, or gives a solid its edges
+  /// back.
   void separate() {
     final path = _selected;
-    if (path == null) return;
+    if (path == null || !canSeparate) return;
     _change(() => _replace(_solids, path, (s) => s.separate()), null);
   }
 
   /// Deletes the selected solid. A combination with one part left becomes
-  /// that part.
+  /// that part, and what rounds or cuts its edges goes with it.
   void deleteSelected() {
-    final path = _selected;
+    var path = _selected;
     if (path == null) return;
+    while (path!.length > 1 &&
+        _at(path.sublist(0, path.length - 1)).kind.isBlend) {
+      path = path.sublist(0, path.length - 1);
+    }
+    final gone = path;
     _change(() {
-      if (path.length == 1) return _replace(_solids, path, (_) => const []);
-      return _replace(_solids, path.sublist(0, path.length - 1), (whole) {
+      if (gone.length == 1) return _replace(_solids, gone, (_) => const []);
+      return _replace(_solids, gone.sublist(0, gone.length - 1), (whole) {
         final left = whole.copyWith(
-          parts: [...whole.parts]..removeAt(path.last),
+          parts: [...whole.parts]..removeAt(gone.last),
         );
         return left.parts.length > 1 ? [left] : left.separate();
       });

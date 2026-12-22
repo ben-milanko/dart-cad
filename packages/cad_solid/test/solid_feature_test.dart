@@ -13,6 +13,7 @@ const _sizes = {
   SolidSize.topRadius: 4.0,
   SolidSize.tube: 2.0,
   SolidSize.angle: math.pi,
+  SolidSize.distance: 1.0,
 };
 
 SolidFeature feature(SolidKind kind) => SolidFeature(
@@ -105,7 +106,7 @@ void main() {
   });
 
   test('saves and loads', () {
-    for (final kind in SolidKind.values.where((k) => k.operation == null)) {
+    for (final kind in SolidKind.values.where((k) => !k.hasParts)) {
       final f = feature(kind).copyWith(
         position: const CadVec3(1, 2, 3),
         rotation: const CadVec3(0.1, 0.2, 0.3),
@@ -172,6 +173,111 @@ void main() {
     expect(pixel(const CadVec3(10, 10))[0], greaterThan(100));
     expect(pixel(const CadVec3(60, 10))[0], 0);
     expect(pixel(const CadVec3(60, 10))[2], greaterThan(100));
+  });
+
+  group('fillets and chamfers', () {
+    SolidFeature block(double length) => SolidFeature(
+      kind: SolidKind.box,
+      sizes: {
+        SolidSize.length: length,
+        SolidSize.width: 20,
+        SolidSize.height: 10,
+      },
+    );
+    SolidEdge upright(Solid s) => s.edges.firstWhere(
+      (e) => (e.middle - CadVec3(s.bounds.hi.x, 20, 5)).length < 1e-9,
+    );
+    SolidFeature blend(SolidKind kind, SolidFeature part, double size) =>
+        SolidFeature(
+          kind: kind,
+          sizes: {for (final s in kind.sizes) s: size},
+          parts: [part],
+          edges: [EdgeMark.of(part.build(), upright(part.build()))],
+        );
+
+    test('take the corner off, also after the part has changed', () {
+      const lost = 4 * (1 - math.pi / 4) * 10;
+      final round = blend(SolidKind.fillet, block(30), 2);
+      expect(round.volume, closeTo(6000 - lost, 0.5));
+      final cut = blend(SolidKind.chamfer, block(30), 2);
+      expect(cut.volume, closeTo(6000 - 20, 1e-6));
+      final longer = cut.copyWith(parts: [block(50)]);
+      expect(longer.volume, closeTo(10000 - 20, 1e-6));
+      expect(longer.build().bounds.hi.x, closeTo(50, 1e-9));
+      final moved = cut.copyWith(position: const CadVec3(0, 0, 7));
+      expect(moved.build().bounds.lo.z, closeTo(7, 1e-9));
+      final back = SolidFeature.fromJson(
+        jsonDecode(jsonEncode(moved.toJson())),
+      );
+      expect(back.volume, closeTo(5980, 1e-6));
+      expect(back.copyWith(parts: [block(50)]).volume, closeTo(9980, 1e-6));
+    });
+
+    test('stay on their edge when another takes its place', () {
+      final s = block(30).build();
+      final top = s.edges.firstWhere(
+        (e) => (e.middle - const CadVec3(15, 0, 10)).length < 1e-9,
+      );
+      final cut = SolidFeature(
+        kind: SolidKind.chamfer,
+        sizes: const {SolidSize.distance: 2},
+        parts: [block(30)],
+        edges: [EdgeMark.of(s, top)],
+      );
+      final up = cut.copyWith(
+        parts: [block(30).copyWith(position: const CadVec3(0, 0, 10))],
+      );
+      final made = up.build();
+      expect(
+        made.edges.any(
+          (e) => (e.middle - const CadVec3(15, 0, 18)).length < 1e-6,
+        ),
+        isTrue,
+      );
+    });
+
+    test('find their edge by place when others were added', () {
+      final cut = blend(SolidKind.chamfer, block(30), 2);
+      final s = block(30).build();
+      final far = s.edges.firstWhere(
+        (e) => (e.middle - const CadVec3(0, 0, 5)).length < 1e-9,
+      );
+      final other = SolidFeature(
+        kind: SolidKind.fillet,
+        sizes: const {SolidSize.radius: 1},
+        parts: [block(30)],
+        edges: [EdgeMark.of(s, far)],
+      );
+      expect(
+        cut.copyWith(parts: [other]).volume,
+        closeTo(6000 - 20 - (1 - math.pi / 4) * 10, 0.3),
+      );
+    });
+
+    test('say so when the edge is gone', () {
+      final cut = blend(SolidKind.chamfer, block(30), 2);
+      const ball = SolidFeature(
+        kind: SolidKind.sphere,
+        sizes: {SolidSize.radius: 5},
+      );
+      expect(
+        cut.copyWith(parts: [ball]).build,
+        throwsA(
+          isA<SolidException>().having(
+            (e) => e.message,
+            'message',
+            contains('no longer there'),
+          ),
+        ),
+      );
+    });
+
+    test('seams are the edges within round faces', () {
+      expect(block(30).build().seams, isEmpty);
+      final s = cylinderSolid(5, 20);
+      expect(s.seams, hasLength(2));
+      expect(s.seams.every((e) => e.curve is LineCurve), isTrue);
+    });
   });
 
   group('combinations', () {

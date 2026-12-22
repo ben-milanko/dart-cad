@@ -839,9 +839,6 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'Een afronding met die straal past daar niet.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER werkt op lijnen.';
-
-  @override
   String get noteChamferFailed =>
       'Lijnen zijn evenwijdig of te kort voor die afstanden.';
 
@@ -1777,4 +1774,58 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
     return 'Blokken toegevoegd: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Viewport bijsnijden';
+
+  @override
+  String get helpVpclip => 'Een viewport in een andere vorm bijsnijden';
+
+  @override
+  String get promptViewport => 'Selecteer een viewport';
+
+  @override
+  String get promptViewportShape =>
+      'Selecteer een gesloten object als rand van de viewport';
+
+  @override
+  String get noteViewportShape =>
+      'Een viewport kan worden bijgesneden tot een gesloten polylijn, cirkel, ellips of gesloten spline die plat op het blad ligt.';
+
+  @override
+  String get keywordDelete => 'Verwijderen';
+
+  @override
+  String get promptLeaderStart => 'Geef op waar de pijl naar wijst';
+
+  @override
+  String get promptLeaderNext =>
+      'Geef volgend punt op (Enter om de notitie te typen)';
+
+  @override
+  String get promptLeaderText => 'Voer de notitie in (Enter voor geen)';
+
+  @override
+  String get helpLeader => 'Pijl met een notitie';
+
+  @override
+  String get promptPolyline2d => 'Selecteer een 2D-polylijn';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Gewijzigde hoeken: $doneString, ongewijzigd: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER werkt op lijnen en op twee segmenten van dezelfde 2D-polylijn.';
 }

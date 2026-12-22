@@ -1,8 +1,11 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:test/test.dart';
+
+import 'fixtures.dart';
 
 CadDrawing roundTrip(CadDrawing d) => readDxf(encodeDxf(d));
 
@@ -20,6 +23,42 @@ List<String> groups(String dxf, String type, int code) {
 }
 
 void main() {
+  test('a viewport and the shape it is cut to name each other', () {
+    final lines = writeDxf(richDrawing()).split('\n');
+    final pairs = [
+      for (var i = 0; i + 1 < lines.length; i += 2)
+        (lines[i].trim(), lines[i + 1]),
+    ];
+    final at = pairs.indexWhere(
+      (p) =>
+          p.$1 == '340' &&
+          p.$2 != '0' &&
+          pairs.contains(('5', p.$2)) &&
+          pairs[pairs.indexOf(('5', p.$2)) - 1] == ('0', 'CIRCLE'),
+    );
+    expect(at, greaterThan(0));
+    expect(int.parse(pairs[at - 1].$2) & 0x10000, 0x10000);
+    final handle = pairs.sublist(0, at).lastWhere((p) => p.$1 == '5').$2;
+    final circle = pairs.indexOf(('5', pairs[at].$2));
+    expect(pairs[circle + 1], ('102', '{ACAD_REACTORS'));
+    expect(pairs[circle + 2], ('330', handle));
+
+    // Without the object, or the flag that says to use it, it is a rectangle.
+    CadViewport view(String dxf) =>
+        readDxf(utf8.encode(dxf)).blocks['*Paper_Space']!.entities
+            .whereType<CadViewport>()
+            .last;
+    final dxf = writeDxf(richDrawing());
+    expect(view(dxf).boundary, isA<CadCircle>());
+    final named = '340\n${pairs[at].$2}\n';
+    expect(view(dxf.replaceFirst(named, '340\nFFFFF\n')).boundary, isNull);
+    expect(
+      view(dxf.replaceFirst('${pairs[at - 1].$2}\n$named', '32800\n$named'))
+          .boundary,
+      isNull,
+    );
+  });
+
   test('an empty drawing still has everything AutoCAD needs', () {
     final text = writeDxf(CadDrawing());
     for (final name in [

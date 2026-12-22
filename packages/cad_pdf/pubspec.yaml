@@ -1,6 +1,7 @@
 name: cad_pdf
 description: >-
-  Exports cad_model drawings and layouts as vector PDF, to paper size and scale. Pure Dart.
+  Exports cad_model drawings and layouts as vector PDF, to paper size and
+  scale, and turns PDF pages into drawings. Pure Dart.
 version: 0.0.1
 repository: https://github.com/ben-milanko/dart-cad/tree/main/packages/cad_pdf
 issue_tracker: https://github.com/ben-milanko/dart-cad/issues
@@ -16,6 +17,7 @@ dependencies:
   cad_model: ^0.0.1
   pdf_cos: ^16.6.0
   pdf_document: ^16.6.0
+  pdf_graphics: ^16.6.0
 
 dev_dependencies:
   cad_dgn: ^0.0.1

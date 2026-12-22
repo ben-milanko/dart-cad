@@ -844,9 +844,6 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'Uma concordância com esse raio não cabe ali.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER funciona com linhas.';
-
-  @override
   String get noteChamferFailed =>
       'As linhas são paralelas ou curtas demais para essas distâncias.';
 
@@ -1785,4 +1782,58 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
     return 'Blocos adicionados: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Recortar janela de visualização';
+
+  @override
+  String get helpVpclip => 'Recortar uma janela de visualização em outra forma';
+
+  @override
+  String get promptViewport => 'Selecione uma janela de visualização';
+
+  @override
+  String get promptViewportShape =>
+      'Selecione um objeto fechado para a borda da janela de visualização';
+
+  @override
+  String get noteViewportShape =>
+      'Uma janela de visualização pode ser recortada por uma polilinha fechada, um círculo, uma elipse ou uma spline fechada que esteja plana na folha.';
+
+  @override
+  String get keywordDelete => 'Excluir';
+
+  @override
+  String get promptLeaderStart => 'Especifique para onde a seta aponta';
+
+  @override
+  String get promptLeaderNext =>
+      'Especifique o próximo ponto (Enter para escrever a nota)';
+
+  @override
+  String get promptLeaderText => 'Digite a nota (Enter para nenhuma)';
+
+  @override
+  String get helpLeader => 'Seta com uma nota';
+
+  @override
+  String get promptPolyline2d => 'Selecione uma polilinha 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Cantos alterados: $doneString, sem alteração: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER funciona com linhas e com dois segmentos da mesma polilinha 2D.';
 }

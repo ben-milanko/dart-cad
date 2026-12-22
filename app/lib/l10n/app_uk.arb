@@ -340,5 +340,7 @@
   "solidIntersection": "Перетин",
   "solidPickOther": "Клацніть тіло, з яким потрібно поєднати.",
   "solidPickTool": "Клацніть тіло, яке потрібно відняти.",
-  "solidSeparate": "Розділити"
+  "solidSeparate": "Розділити",
+  "solidPickEdges": "Спочатку клацніть ребра на вигляді.",
+  "solidRestoreEdges": "Відновити ребра"
 }

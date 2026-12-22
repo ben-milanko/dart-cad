@@ -14,6 +14,7 @@ class CadLayer {
     this.color = const CadIndexColor(7),
     this.linetype = 'Continuous',
     this.lineweight = CadLineweight.byDefault,
+    this.opacity = CadOpacity.opaque,
     this.on = true,
     this.frozen = false,
     this.locked = false,
@@ -27,6 +28,9 @@ class CadLayer {
   final CadColor color;
   final String linetype;
   final int lineweight;
+
+  /// From 0 to [CadOpacity.opaque]; never ByLayer/ByBlock.
+  final int opacity;
   final bool on;
   final bool frozen;
   final bool locked;
@@ -52,6 +56,7 @@ class CadLayer {
     color: color ?? this.color,
     linetype: linetype,
     lineweight: lineweight,
+    opacity: opacity,
     on: on ?? this.on,
     frozen: frozen ?? this.frozen,
     locked: locked ?? this.locked,
@@ -106,6 +111,17 @@ class CadTextStyle {
   final bool fromXref;
 }
 
+/// Part of the skin of a solid, as flat faces.
+class CadSurface {
+  const CadSurface(this.props, {required this.points, required this.faces});
+
+  final CadEntityProps props;
+  final List<CadVec3> points;
+
+  /// Corners of each face, as indexes into [points]. Convex.
+  final List<List<int>> faces;
+}
+
 class CadBlock {
   CadBlock(
     this.name, {
@@ -117,11 +133,25 @@ class CadBlock {
     this.fromXref = false,
     this.viewOf,
     this.hiddenLayers = const {},
+    this.readSurfaces,
   }) : entities = entities ?? [];
 
   final String name;
   final CadVec3 basePoint;
   final List<CadEntity> entities;
+
+  /// Reads [surfaces], when this is a solid. A copy of this block for
+  /// elsewhere takes it along.
+  final List<CadSurface> Function()? readSurfaces;
+
+  /// Whether this has [surfaces], without reading them.
+  bool get hasSurfaces => readSurfaces != null;
+
+  /// The skin of the solid whose edges are the [entities], for views that
+  /// don't see through it. Empty for anything else. Read when first asked
+  /// for: it can be many times the size of the rest of the drawing, and few
+  /// views need it.
+  late final List<CadSurface> surfaces = readSurfaces?.call() ?? const [];
 
   /// Whether this stands for another drawing, the file at [xrefPath]. Its
   /// [entities] are that drawing's when a host loaded it, else empty; they

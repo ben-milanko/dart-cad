@@ -1211,4 +1211,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidSeparate => 'Scheiden';
+
+  @override
+  String get solidPickEdges => 'Klik eerst op randen in de weergave.';
+
+  @override
+  String get solidRestoreEdges => 'Randen herstellen';
 }

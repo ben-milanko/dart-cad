@@ -837,9 +837,6 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
       'Eine Abrundung mit diesem Radius passt dort nicht.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER funktioniert mit Linien.';
-
-  @override
   String get noteChamferFailed =>
       'Linien sind parallel oder zu kurz für diese Abstände.';
 
@@ -1777,4 +1774,58 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
     return 'Eingefügte Blöcke: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Ansichtsfenster zuschneiden';
+
+  @override
+  String get helpVpclip => 'Ansichtsfenster auf eine andere Form zuschneiden';
+
+  @override
+  String get promptViewport => 'Ansichtsfenster wählen';
+
+  @override
+  String get promptViewportShape =>
+      'Geschlossenes Objekt als Rand des Ansichtsfensters wählen';
+
+  @override
+  String get noteViewportShape =>
+      'Ein Ansichtsfenster lässt sich auf eine geschlossene Polylinie, einen Kreis, eine Ellipse oder einen geschlossenen Spline zuschneiden, die flach auf dem Blatt liegen.';
+
+  @override
+  String get keywordDelete => 'Löschen';
+
+  @override
+  String get promptLeaderStart => 'Punkt angeben, auf den der Pfeil zeigt';
+
+  @override
+  String get promptLeaderNext =>
+      'Nächsten Punkt angeben (Enter, um die Notiz einzugeben)';
+
+  @override
+  String get promptLeaderText => 'Notiz eingeben (Enter für keine)';
+
+  @override
+  String get helpLeader => 'Pfeil mit einer Notiz';
+
+  @override
+  String get promptPolyline2d => '2D-Polylinie wählen';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Geänderte Ecken: $doneString, unverändert: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER funktioniert mit Linien und mit zwei Segmenten einer 2D-Polylinie.';
 }
