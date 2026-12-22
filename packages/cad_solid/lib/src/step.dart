@@ -244,6 +244,26 @@ END-ISO-10303-21;
           "TOROIDAL_SURFACE('',${_placement(f.origin, f.z, back)},"
           '${_number(radius * scale)},${_number(tube * scale)})',
         );
+      case LoftSurface(:final height, :final low, :final high):
+        // The same straight lines as a rational surface has.
+        String pole(CadVec3 a, CadVec3 b) =>
+            '(${_point(f.at(a.x, a.y))},${_point(f.at(b.x, b.y, height))})';
+        final poles = [
+          pole(low.a, high.a),
+          pole(low.pole, high.pole),
+          pole(low.b, high.b),
+        ];
+        final w = '(${_number(low.weight)},${_number(high.weight)})';
+        return _add(
+          '( BOUNDED_SURFACE() '
+          "B_SPLINE_SURFACE(2,1,(${poles.join(',')}),.UNSPECIFIED.,"
+          '.F.,.F.,.F.) '
+          'B_SPLINE_SURFACE_WITH_KNOTS((3,3),(2,2),(0.,1.),(0.,1.),'
+          '.UNSPECIFIED.) '
+          'GEOMETRIC_REPRESENTATION_ITEM() '
+          'RATIONAL_B_SPLINE_SURFACE(((1.,1.),$w,(1.,1.))) '
+          "REPRESENTATION_ITEM('') SURFACE() )",
+        );
     }
   }
 
