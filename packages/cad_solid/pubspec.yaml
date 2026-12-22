@@ -1,6 +1,6 @@
 name: cad_solid
 description: >-
-  3D parts for cad_model drawings: sheet metal with bends and flat patterns, meshes and STL export. Pure Dart.
+  3D parts for cad_model drawings: sheet metal with bends and flat patterns, exact solids, meshes, STL and STEP export. Pure Dart.
 version: 0.0.1
 repository: https://github.com/ben-milanko/dart-cad/tree/main/packages/cad_solid
 issue_tracker: https://github.com/ben-milanko/dart-cad/issues
