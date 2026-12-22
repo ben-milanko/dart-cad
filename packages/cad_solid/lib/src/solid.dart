@@ -606,7 +606,12 @@ List<double>? lineHits(
     to,
     1e-11 * far,
   );
-  if (roots == null || roots.any((r) => r.touching)) return null;
+  // Starting on the surface is no touch: whether that is on a face is up to
+  // the caller.
+  if (roots == null ||
+      roots.any((r) => r.touching && r.at - from > 1e-9 * far)) {
+    return null;
+  }
   return [for (final r in roots) r.at];
 }
 
