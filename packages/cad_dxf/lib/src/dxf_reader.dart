@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -169,6 +170,9 @@ class _DxfReader {
   /// along each loop.
   final _hatchSources = Map<CadHatch, List<List<String>>>.identity();
 
+  /// The handles of the notes that leaders lead to.
+  final _leaderNotes = Map<CadLeader, int>.identity();
+
   /// What says which objects each dimension is attached to.
   final _dimensionLinks = <_Rec>[];
 
@@ -233,6 +237,8 @@ class _DxfReader {
         case 'DIMASSOC':
           _dimensionLinks.add(_Rec(r.type, r.after('AcDbDimAssoc'), this));
           _keepHandles = true;
+        case 'LEADER' when _noteOf(r) != 0:
+          _keepHandles = true;
         case 'HATCH' when r.i(71) & 1 != 0:
         case 'VIEWPORT' when r.i(90) & 0x10000 != 0:
           _keepHandles = true;
@@ -276,6 +282,7 @@ class _DxfReader {
           _readEntitySection(body);
         case 'OBJECTS':
           _layoutRecs.addAll(body.where((x) => x.type == 'LAYOUT'));
+          _readSources(body);
           for (final x in body) {
             if (_lostObjects.contains(x.type)) _omit(x.type);
           }
@@ -291,6 +298,44 @@ class _DxfReader {
     }
     return _build();
   }
+
+  /// Finds the [CadBlock.source] of each block: an XRECORD in the extension
+  /// dictionary of its record.
+  void _readSources(List<_Rec> recs) {
+    final keys = <String, String>{}, owners = <String, String>{};
+    for (final r in recs) {
+      if (r.type != 'DICTIONARY') continue;
+      String? key;
+      for (final t in r.tags) {
+        if (t.code == 3) {
+          key = t.value.trim().toUpperCase();
+        } else if ((t.code == 350 || t.code == 360) && key == blockSourceKey) {
+          keys[t.value.trim().toUpperCase()] = r.handle ?? '';
+        }
+      }
+      if ((r.handle, r.owner) case (final h?, final o?)) owners[h] = o;
+    }
+    if (keys.isEmpty) return;
+    for (final r in recs) {
+      if (r.type != 'XRECORD') continue;
+      final block = _recordNames[owners[keys[r.handle]]];
+      if (block == null) continue;
+      try {
+        _sources[block.toUpperCase()] = utf8.decode(
+          base64.decode(
+            [
+              for (final t in r.tags)
+                if (t.code == 1) t.value.trim(),
+            ].join(),
+          ),
+        );
+      } on FormatException {
+        _warn('the design kept with block "$block" is damaged');
+      }
+    }
+  }
+
+  final _sources = <String, String>{};
 
   /// Finds the boundary of each clipped reference: a SPATIAL_FILTER, owned
   /// by the ACAD_FILTER dictionary in the reference's extension dictionary.
@@ -637,8 +682,6 @@ class _DxfReader {
       'POLYLINE' => on(70, 2 | 4 | 16 | 64 | 128),
       // A gradient.
       'HATCH' => on(450, 1),
-      // The link to its note.
-      'LEADER' => (int.tryParse(r.raw(340)?.trim() ?? '', radix: 16) ?? 0) != 0,
       _ => false,
     };
   }
@@ -1144,10 +1187,12 @@ class _DxfReader {
     final splined = r.i(72) == 1;
     var vertices = r.points(10);
     final width = r.d(41);
-    if (r.i(73, 3) == 0 &&
+    final underlined =
+        r.i(73, 3) == 0 &&
         !splined &&
         width > 0 &&
-        style.flag(CadDimVar.textAbove)) {
+        style.flag(CadDimVar.textAbove);
+    if (underlined) {
       vertices = CadLeader.underNote(
         vertices,
         horizontal,
@@ -1157,7 +1202,7 @@ class _DxfReader {
         backwards: r.i(74) == 1,
       );
     }
-    return CadLeader(
+    final leader = CadLeader(
       CadMultiLeader.colored(p, style.color(CadDimVar.lineColor)),
       vertices: vertices,
       arrow: r.i(71, 1) != 0,
@@ -1167,7 +1212,35 @@ class _DxfReader {
       horizontal: horizontal,
       arrowSize: style.arrowSize * style.scale,
       arrowBlock: style.string(CadDimVar.leaderBlock),
+      underlined: underlined && r.points(10).length > 1,
     );
+    if (_noteOf(r) case final note when note != 0) _leaderNotes[leader] = note;
+    return leader;
+  }
+
+  static int _noteOf(_Rec r) =>
+      int.tryParse(r.raw(340)?.trim() ?? '', radix: 16) ?? 0;
+
+  /// Gives the leaders in [entities] the notes that the file says they lead
+  /// to.
+  void _linkLeaders(List<CadEntity> entities) {
+    if (_leaderNotes.isEmpty) return;
+    final byHandle = {
+      for (final e in entities)
+        if (CadLeader.canBeNote(e))
+          if (_entityHandles[e] case final h?) int.tryParse(h, radix: 16): e,
+    };
+    for (final (i, l) in entities.indexed) {
+      if (l is! CadLeader) continue;
+      final handle = _leaderNotes[l];
+      if (handle == null) continue;
+      final note = byHandle[handle];
+      if (note == null) {
+        _simplify('LEADER');
+      } else {
+        entities[i] = l.withNote(note);
+      }
+    }
   }
 
   /// Dimension style overrides (`DSTYLE { 1070 code, value ... }`) by code.
@@ -1570,9 +1643,7 @@ class _DxfReader {
     for (final (i, v) in entities.indexed) {
       if (v is! CadViewport) continue;
       final shape = byHandle[_viewportShapes[v]];
-      if (shape == null ||
-          !CadViewport.canBeBoundary(shape) ||
-          !used.add(shape)) {
+      if (shape == null || !v.canBeCutTo(shape) || !used.add(shape)) {
         continue;
       }
       entities[i] = v.withBoundary(shape);
@@ -1887,6 +1958,7 @@ class _DxfReader {
     }
     [_model, ..._contents.values].forEach(_linkHatches);
     _linkDimensions();
+    [_model, ..._contents.values].forEach(_linkLeaders);
     _contents.values.forEach(_cutViewports);
     final blocks = <String, CadBlock>{};
     final defined = <String>{};
@@ -1900,6 +1972,7 @@ class _DxfReader {
         isXref: b.flags & 12 != 0,
         isOverlay: b.flags & 8 != 0,
         xrefPath: b.xrefPath,
+        source: _sources[upper],
       );
     }
     // Paper space entities with no BLOCK definition (R12 files).

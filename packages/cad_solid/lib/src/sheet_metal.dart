@@ -8,6 +8,7 @@ import 'frame.dart';
 import 'mesh.dart';
 import 'profile.dart';
 import 'sheet_form.dart';
+import 'sketch.dart';
 import 'triangulate.dart';
 
 /// A sheet metal part that can't be made as described. [message] says why,
@@ -181,6 +182,7 @@ class SheetFlange {
     this.jog,
     this.outline,
     this.holes = const [],
+    this.sketch,
     this.forms = const [],
     this.flanges = const [],
   });
@@ -245,6 +247,17 @@ class SheetFlange {
   /// Cut-outs, in the flat piece's coordinates.
   final List<Loop> holes;
 
+  /// More cut-outs, held by constraints: every outline it closes. Its frame
+  /// is the flat piece; see [SheetMetalPart.withSketch].
+  final Sketch? sketch;
+
+  /// [holes] and those of the [sketch].
+  List<Loop> get cutouts => [
+    ...holes,
+    if (sketch case final s?)
+      for (final l in s.loops()) l.loop,
+  ];
+
   /// Stamps and louvres, likewise.
   final List<SheetForm> forms;
 
@@ -277,6 +290,7 @@ class SheetFlange {
     'jog': ?jog,
     if (outline case final o?) 'outline': loopToJson(o),
     'holes': [for (final h in holes) loopToJson(h)],
+    'sketch': ?sketch?.toJson(),
     if (forms.isNotEmpty) 'forms': [for (final f in forms) f.toJson()],
     'flanges': [for (final f in flanges) f.toJson()],
   };
@@ -319,6 +333,7 @@ class SheetFlange {
         final o => loopFromJson(o),
       },
       holes: [for (final h in m['holes'] as List) loopFromJson(h)],
+      sketch: _sketch(m['sketch']),
       forms: _forms(m['forms']),
       flanges: [for (final f in m['flanges'] as List) _from(f)],
     );
@@ -365,6 +380,7 @@ class SheetFlange {
     double? jog,
     Loop? outline,
     List<Loop>? holes,
+    Sketch? sketch,
     List<SheetForm>? forms,
     List<SheetFlange>? flanges,
   }) => SheetFlange(
@@ -388,6 +404,7 @@ class SheetFlange {
     jog: jog ?? this.jog,
     outline: outline ?? this.outline,
     holes: holes ?? this.holes,
+    sketch: sketch ?? this.sketch,
     forms: forms ?? this.forms,
     flanges: flanges ?? this.flanges,
   );
@@ -427,6 +444,7 @@ class SheetMetalPart {
     double? radius,
     this.rule = const KFactorRule(),
     this.holes = const [],
+    this.sketch,
     this.forms = const [],
     this.flanges = const [],
   }) : outline = _outline(outline),
@@ -444,8 +462,19 @@ class SheetMetalPart {
   final double radius;
   final BendRule rule;
 
-  /// Cut-outs in the base.
+  /// Cut-outs in the base, beside those of the [sketch].
   final List<Loop> holes;
+
+  /// What the [outline] comes from, with the cut-outs drawn inside it. Set
+  /// it with [withSketch], which keeps the two together.
+  final Sketch? sketch;
+
+  /// [holes] and those of the [sketch].
+  List<Loop> get cutouts => [
+    ...holes,
+    if (sketch case final s?)
+      for (final l in s.loops().skip(1)) l.loop,
+  ];
 
   /// Stamps and louvres in the base.
   final List<SheetForm> forms;
@@ -475,6 +504,7 @@ class SheetMetalPart {
     double? radius,
     BendRule? rule,
     List<Loop>? holes,
+    Sketch? sketch,
     List<SheetForm>? forms,
     List<SheetFlange>? flanges,
   }) => SheetMetalPart(
@@ -483,6 +513,7 @@ class SheetMetalPart {
     radius: radius ?? this.radius,
     rule: rule ?? this.rule,
     holes: holes ?? this.holes,
+    sketch: sketch ?? this.sketch,
     forms: forms ?? this.forms,
     flanges: flanges ?? this.flanges,
   );
@@ -564,11 +595,20 @@ class SheetMetalPart {
     final forms = parent.isEmpty ? part.forms : part.flangeAt(parent).forms;
     final (goHoles, stayHoles) = _split(holes, moves);
     final (goForms, stayForms) = _split(forms, (f) => moves(f.footprint));
+    // A sketch only draws on its own piece: cut-outs that leave it become
+    // plain holes.
+    var drawn = parent.isEmpty ? part.sketch : part.flangeAt(parent).sketch;
+    for (final l in [...?drawn?.loops().skip(parent.isEmpty ? 1 : 0)]) {
+      if (!moves(l.loop)) continue;
+      goHoles.add(l.loop);
+      drawn = drawn!.remove(l.curves.toSet());
+    }
     final kept = parent.isEmpty
-        ? part.copyWith(holes: stayHoles, forms: stayForms)
+        ? part.copyWith(holes: stayHoles, forms: stayForms, sketch: drawn)
         : part.updateFlange(
             parent,
-            (f) => f.copyWith(holes: stayHoles, forms: stayForms),
+            (f) =>
+                f.copyWith(holes: stayHoles, forms: stayForms, sketch: drawn),
           );
     return kept.updateFlange(
       [...parent, web.index!],
@@ -613,6 +653,111 @@ class SheetMetalPart {
       piece = bend.beyond;
     }
     return loop;
+  }
+
+  /// The sketch to edit for the piece at [path]: its own, or a new one. A
+  /// new one for the base has its outline and round it the holes there are;
+  /// one for a flange has the flat piece as its frame, and its holes.
+  Sketch sketchAt(List<int> path) {
+    if (path.isEmpty) return sketch ?? Sketch.fromLoops([outline, ...holes]);
+    final f = flangeAt(path);
+    return (f.sketch ?? Sketch.fromLoops(f.holes)).withFrame(outlineAt(path));
+  }
+
+  /// The part with [sketch] shaping the piece at [path]: the base's outline
+  /// and cut-outs, or a flange's cut-outs. It takes the place of the holes
+  /// that [sketchAt] put in a new one. Flanges stay on the lines they grow
+  /// from, and sketches on them follow. Throws a [SheetMetalException] when
+  /// that can't be.
+  SheetMetalPart withSketch(Sketch sketch, {List<int> path = const []}) {
+    final solved = sketch.solve();
+    if (!solved.solved) {
+      throw SheetMetalException('The sizes in the sketch can\'t all be met');
+    }
+    sketch = solved.sketch;
+    final List<SketchLoop> loops;
+    try {
+      loops = sketch.loops();
+    } on SketchException catch (e) {
+      throw SheetMetalException(e.message);
+    }
+    final flat = [for (final l in loops) flattenLoop(l.loop)];
+    for (var i = path.isEmpty ? 1 : 0; i < flat.length; i++) {
+      for (var j = i + 1; j < flat.length; j++) {
+        final v = flat[j].first;
+        if (loopContains(flat[i], v.x, v.y) || loopsCross(flat[i], flat[j])) {
+          throw SheetMetalException('Two holes overlap');
+        }
+      }
+      if (path.isEmpty && loopReachesOutside(flat[i], flat[0])) {
+        throw SheetMetalException('The sketch has more than one outline');
+      }
+    }
+    if (path.isNotEmpty) {
+      return updateFlange(
+        path,
+        (f) => f.copyWith(
+          sketch: sketch,
+          holes: f.sketch == null ? const [] : f.holes,
+        ),
+      ).followSketches();
+    }
+    if (loops.isEmpty) {
+      throw SheetMetalException('The sketch has no closed outline');
+    }
+    final before = sketchAt(path).loops().first.curves;
+    final after = loops.first.curves;
+    return copyWith(
+      outline: loops.first.loop,
+      sketch: sketch,
+      holes: this.sketch == null ? const [] : holes,
+      flanges: [
+        for (final f in flanges)
+          switch (after.indexOf(before[f.edge])) {
+            -1 => throw SheetMetalException(
+              'A flange grows from a line that was removed; delete the '
+              'flange first',
+            ),
+            final i => f.copyWith(edge: i),
+          },
+      ],
+    ).followSketches();
+  }
+
+  /// The part with every flange's sketch solved again where the flat piece
+  /// it is drawn on has changed. To be called after changing sizes.
+  SheetMetalPart followSketches() {
+    var part = this;
+    void visit(List<SheetFlange> list, List<int> path) {
+      for (final (i, f) in list.indexed) {
+        final at = [...path, i];
+        if (f.sketch case final old?) {
+          final loop = part.outlineAt(at);
+          final same =
+              old.frame.length == loop.length &&
+              loop.indexed.every((e) {
+                final p = old.point(old.frame[e.$1]);
+                return p.x == e.$2.x && p.y == e.$2.y;
+              });
+          if (!same) {
+            final solved = old.withFrame(loop).solve();
+            if (!solved.solved) {
+              throw SheetMetalException(
+                'The sizes in a flange\'s sketch can\'t all be met',
+              );
+            }
+            part = part.updateFlange(
+              at,
+              (f) => f.copyWith(sketch: solved.sketch),
+            );
+          }
+        }
+        visit(f.flanges, at);
+      }
+    }
+
+    visit(flanges, const []);
+    return part;
   }
 
   /// The corners that can be closed, in every piece.
@@ -712,6 +857,7 @@ class SheetMetalPart {
     'rule': rule.toJson(),
     'outline': loopToJson(outline),
     'holes': [for (final h in holes) loopToJson(h)],
+    'sketch': ?sketch?.toJson(),
     if (forms.isNotEmpty) 'forms': [for (final f in forms) f.toJson()],
     'flanges': [for (final f in flanges) f.toJson()],
   };
@@ -730,6 +876,7 @@ class SheetMetalPart {
         radius: _number(m['radius']),
         rule: BendRule.fromJson(m['rule']),
         holes: [for (final h in m['holes'] as List) loopFromJson(h)],
+        sketch: _sketch(m['sketch']),
         forms: _forms(m['forms']),
         flanges: [for (final f in m['flanges'] as List) SheetFlange._from(f)],
       );
@@ -742,8 +889,14 @@ class SheetMetalPart {
 
   // --- solving ---
 
-  _Piece _solve() =>
-      _piece(outline, holes, forms, flanges, attached: false, name: 'the base');
+  _Piece _solve() => _piece(
+    outline,
+    cutouts,
+    forms,
+    flanges,
+    attached: false,
+    name: 'the base',
+  );
 
   /// Works out where [flanges] leave the outline, trimming edges and
   /// cutting reliefs.
@@ -1224,7 +1377,7 @@ class SheetMetalPart {
         : _flangeOutline(own, left, right);
     return _piece(
       b.outline,
-      jog ? const [] : f.holes,
+      jog ? const [] : f.cutouts,
       jog ? const [] : f.forms,
       jog
           ? [
@@ -1238,7 +1391,7 @@ class SheetMetalPart {
                 allowance: f.allowance,
                 unbent: f.unbent,
                 outline: f.outline,
-                holes: f.holes,
+                holes: f.cutouts,
                 forms: f.forms,
                 flanges: f.flanges,
               ),
@@ -1284,6 +1437,40 @@ class SheetMetalPart {
   }
 
   // --- folded ---
+
+  /// The folded part as flat pieces and the bends between them, starting
+  /// with the base.
+  FoldedPiece folded() {
+    FoldedPiece visit(_Piece piece, Frame3 f) => FoldedPiece(
+      frame: f,
+      outline: [for (final s in piece.path) s.vertex],
+      holes: piece.holes,
+      forms: piece.forms,
+      attached: piece.attached,
+      bends: {
+        for (final (i, s) in piece.path.indexed)
+          if (s.bend case final b?)
+            i: () {
+              final next = piece.path[(i + 1) % piece.path.length];
+              final curve = _curve(b, f, s.vertex, next.vertex, 1);
+              return FoldedBend(
+                from: curve.from,
+                width: b.width,
+                angle: curve.flat ? 0 : b.flange.angle,
+                radius: b.radius,
+                allowance: b.allowance,
+                down: b.flange.down,
+                square: [0.0, 0.5, 1.0].every(
+                  (turn) => b.pastStart(turn) == 0 && b.pastEnd(turn) == 0,
+                ),
+                beyond: visit(b.child, curve.end),
+              );
+            }(),
+      },
+    );
+
+    return visit(_solve(), Frame3.world);
+  }
 
   void _meshPiece(
     MeshBuilder b,
@@ -1657,11 +1844,82 @@ class SheetMetalPart {
   }
 }
 
+/// A sketch that is part of a sheet metal part, which has to close.
+Sketch? _sketch(Object? json) {
+  if (json == null) return null;
+  final s = Sketch.fromJson(json);
+  try {
+    s.loops();
+  } on SketchException {
+    throw const FormatException('The sketch is damaged');
+  }
+  return s;
+}
+
 List<SheetForm> _forms(Object? json) => [
   for (final f in json as List? ?? const []) SheetForm.fromJson(f),
 ];
 
 double _number(Object? v) => (v as num).toDouble();
+
+/// A flat piece of a folded part, with its edges trimmed and its reliefs
+/// cut.
+class FoldedPiece {
+  const FoldedPiece({
+    required this.frame,
+    required this.outline,
+    required this.holes,
+    required this.forms,
+    required this.attached,
+    required this.bends,
+  });
+
+  /// Where its underside is.
+  final Frame3 frame;
+
+  /// Counter-clockwise, and the holes clockwise.
+  final Loop outline;
+  final List<Loop> holes;
+  final List<SheetForm> forms;
+
+  /// Whether the first side of the outline is the end of a bend.
+  final bool attached;
+
+  /// The bends that start at sides of the outline, by number.
+  final Map<int, FoldedBend> bends;
+}
+
+/// A bend of a folded part.
+class FoldedBend {
+  const FoldedBend({
+    required this.from,
+    required this.width,
+    required this.angle,
+    required this.radius,
+    required this.allowance,
+    required this.down,
+    required this.square,
+    required this.beyond,
+  });
+
+  /// Starts at the end of the side it is on, with X back along it and Y
+  /// outwards.
+  final Frame3 from;
+  final double width;
+
+  /// Radians; 0 when it is shown flat, and is [allowance] long.
+  final double angle;
+
+  /// Inside radius.
+  final double radius;
+  final double allowance;
+  final bool down;
+
+  /// Whether both ends are. If not (see [BendEnd]), [width] is only that of
+  /// the side it is on, and the bend differs from it on the way round.
+  final bool square;
+  final FoldedPiece beyond;
+}
 
 /// A flat piece with its edges trimmed and its reliefs cut.
 class _Piece {

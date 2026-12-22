@@ -1342,5 +1342,88 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get sketch => '스케치';
+
+  @override
+  String get sketchEdit => '스케치 편집';
+
+  @override
+  String get sketchFinish => '완료';
+
+  @override
+  String get sketchConflict => '다른 구속조건 및 치수와 함께 성립할 수 없습니다.';
+
+  @override
+  String get sketchNeedless => '스케치에서 이미 만족하므로 필요하지 않습니다.';
+
+  @override
+  String get sketchHintSelect =>
+      '선과 점을 클릭하여 구속하거나 끌어서 옮기세요. Shift를 누르면 선택에 추가됩니다.';
+
+  @override
+  String get sketchHintLine => '각 선의 시작점과 끝점을 클릭하세요. Esc를 누르면 끝납니다.';
+
+  @override
+  String get sketchHintRectangle => '마주 보는 두 모서리를 클릭하세요.';
+
+  @override
+  String get sketchHintCircle => '중심을 클릭한 다음 원 위의 점을 클릭하세요.';
+
+  @override
+  String get sketchHintArc => '호의 양 끝을 클릭한 다음 호 위의 점을 클릭하세요.';
+
+  @override
+  String get sketchHintFillet => '두 선 사이의 모서리를 클릭하여 둥글게 하세요.';
+
+  @override
+  String get sketchHintDimension => '선, 원 또는 두 객체를 클릭한 다음 치수 위치를 클릭하세요.';
+
+  @override
+  String get sketchCoincident => '일치';
+
+  @override
+  String get sketchParallel => '평행';
+
+  @override
+  String get sketchCollinear => '동일선상';
+
+  @override
+  String get sketchEqual => '같음';
+
+  @override
+  String get sketchSymmetric => '대칭';
+
+  @override
+  String get sketchConcentric => '동심';
+
+  @override
+  String get sketchFixed => '고정';
+
+  @override
+  String get sketchConstruction => '보조선';
+
+  @override
+  String get sketchConstraints => '구속조건';
+
+  @override
+  String get sketchPickFirst => '선, 원 또는 점을 선택하여 구속하세요.';
+
+  @override
+  String get sketchDimensions => '치수';
+
+  @override
+  String get sketchDefined => '완전히 정의됨';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '정해지지 않은 크기 또는 위치 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get viewPerspective => '원근 투영';
 }

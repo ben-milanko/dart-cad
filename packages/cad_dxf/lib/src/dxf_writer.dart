@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
@@ -138,19 +139,26 @@ class _BlockOut {
     : base = CadVec3.zero,
       xref = false,
       overlay = false,
-      xrefPath = '';
+      xrefPath = '',
+      source = null;
   _BlockOut.of(this.name, CadBlock b)
     : entities = b.isXref ? const [] : b.entities,
       base = b.basePoint,
       xref = b.isXref,
       overlay = b.isOverlay,
-      xrefPath = b.xrefPath;
+      xrefPath = b.xrefPath,
+      source = b.source;
 
   final String name;
   final List<CadEntity> entities;
   final CadVec3 base;
   final bool xref, overlay;
   final String xrefPath;
+
+  /// See [CadBlock.source], and the handle of the dictionary that holds it.
+  final String? source;
+  int sourceDict = 0;
+
   int record = 0, begin = 0, end = 0, layout = 0;
   bool paper = false;
 }
@@ -717,10 +725,24 @@ class _DxfWriter {
     o.raw(0, 'ENDTAB');
   }
 
-  void _record(_Out o, String type, int handle, int owner, String subclass) {
+  void _record(
+    _Out o,
+    String type,
+    int handle,
+    int owner,
+    String subclass, {
+    int dictionary = 0,
+  }) {
     o
       ..raw(0, type)
-      ..h(type == 'DIMSTYLE' ? 105 : 5, handle)
+      ..h(type == 'DIMSTYLE' ? 105 : 5, handle);
+    if (dictionary != 0) {
+      o
+        ..raw(102, '{ACAD_XDICTIONARY')
+        ..h(360, dictionary)
+        ..raw(102, '}');
+    }
+    o
       ..h(330, owner)
       ..raw(100, 'AcDbSymbolTableRecord')
       ..raw(100, subclass);
@@ -910,7 +932,15 @@ class _DxfWriter {
     final br = t['BLOCK_RECORD']!;
     _table(o, 'BLOCK_RECORD', br, all.length, () {
       for (final b in all) {
-        _record(o, 'BLOCK_RECORD', b.record, br, 'AcDbBlockTableRecord');
+        if (b.source != null) b.sourceDict = _alloc();
+        _record(
+          o,
+          'BLOCK_RECORD',
+          b.record,
+          br,
+          'AcDbBlockTableRecord',
+          dictionary: b.sourceDict,
+        );
         o.str(2, b.name);
         if (b.layout != 0) o.h(340, b.layout);
       }
@@ -988,6 +1018,12 @@ class _DxfWriter {
         _linked[e] ??= _alloc();
         (_followers[e] ??= []).add(handle);
       }
+    }
+    for (final l in here) {
+      if (l is! CadLeader || !here.contains(l.note)) continue;
+      final note = l.note!;
+      _linked[note] ??= _alloc();
+      (_followers[note] ??= []).add(_linked[l] = _alloc());
     }
     for (final d in here) {
       if (d is! CadDimension || d.links.length != d.points.length) continue;
@@ -1448,44 +1484,79 @@ class _DxfWriter {
   }
 
   void _leader(_Out o, CadLeader e, int owner, bool paper) {
+    final note = e.note, linked = _linked[note];
+    final kind = linked == null
+        ? 3
+        : switch (note) {
+            CadMText() => 0,
+            CadTolerance() => 1,
+            CadInsert() => 2,
+            _ => 3,
+          };
+    final style = _dimStyle(e.style);
+    // The line under a note isn't saved: its length comes from the text's.
+    final under = kind == 0 && e.underlined && style.flag(CadDimVar.textAbove);
+    final vertices = under
+        ? e.vertices.sublist(0, e.vertices.length - 1)
+        : e.vertices;
+    var backwards = false;
+    var width = 0.0;
+    if (kind != 3 && e.vertices.length > 1) {
+      final last = e.vertices.last - e.vertices[e.vertices.length - 2];
+      backwards = last.dot(e.horizontal) < 0;
+      if (under) {
+        // An arrowhead of another size is written with a scale of 1.
+        final scale = _ownArrow(e, style) ? 1 : style.scale;
+        width = last.length - style.number(CadDimVar.gap) * scale;
+      }
+    }
     _head(o, 'LEADER', e.props, owner, paper);
     o
       ..raw(100, 'AcDbLeader')
       ..str(3, _dimStyles[e.style])
       ..i(71, e.arrow ? 1 : 0)
       ..i(72, e.splined ? 1 : 0)
-      ..i(73, 3) // no annotation attached
-      ..i(74, 0)
-      ..i(75, 0)
-      ..d(40, 0)
-      ..d(41, 0)
-      ..i(76, e.vertices.length);
-    for (final v in e.vertices) {
+      ..i(73, kind)
+      // The reference has these the wrong way round; see the reader.
+      ..i(74, backwards ? 1 : 0)
+      ..i(75, under ? 1 : 0)
+      ..d(40, note is CadMText && kind == 0 ? note.height : 0)
+      ..d(41, width)
+      ..i(76, vertices.length);
+    for (final v in vertices) {
       o.pt(10, v);
     }
+    if (kind != 3) o.h(340, linked!);
     o
       ..pt(210, e.normal)
       ..pt(211, e.horizontal)
       ..pt(212, CadVec3.zero)
       ..pt(213, CadVec3.zero);
-    _arrowOverrides(o, e);
+    _arrowOverrides(o, e, beside: kind == 0 && !under);
   }
 
   /// The style written under [name].
   CadDimStyle _dimStyle(String name) =>
       _dimStyleDefs[name.toUpperCase()] ?? CadDimStyle(name);
 
+  /// Whether the arrowhead of [e] isn't as big as [style] has it.
+  static bool _ownArrow(CadLeader e, CadDimStyle style) {
+    final size = style.arrowSize * style.scale;
+    return (e.arrowSize - size).abs() > 1e-9 * size.abs();
+  }
+
   /// Gives [e] its arrowhead where the dimension style has another one
   /// (leaders from multileaders or from other formats).
-  void _arrowOverrides(_Out o, CadLeader e) {
+  /// With [beside], its note has no line under it whatever the style says.
+  void _arrowOverrides(_Out o, CadLeader e, {required bool beside}) {
     final style = _dimStyle(e.style);
-    final size = style.arrowSize * style.scale;
     _overrides(o, style, {
-      if ((e.arrowSize - size).abs() > 1e-9 * size.abs()) ...{
+      if (_ownArrow(e, style)) ...{
         CadDimVar.scale: 1.0,
         CadDimVar.arrowSize: e.arrowSize,
       },
       CadDimVar.leaderBlock: e.arrowBlock,
+      if (beside && style.flag(CadDimVar.textAbove)) CadDimVar.textAbove: 0,
     });
   }
 
@@ -2042,6 +2113,23 @@ class _DxfWriter {
     for (final (d, handle, link, own, links) in _dimensionLinks) {
       dict(handle, own, {'ACAD_DIMASSOC': link}, owns: true);
       _dimensionLink(o, d, link, handle, own, links);
+    }
+    for (final b in _userBlocks) {
+      final source = b.source;
+      if (source == null) continue;
+      final record = _alloc();
+      dict(b.sourceDict, b.record, {blockSourceKey: record}, owns: true);
+      o
+        ..raw(0, 'XRECORD')
+        ..h(5, record)
+        ..h(330, b.sourceDict)
+        ..raw(100, 'AcDbXrecord')
+        ..i(280, 1);
+      // As base 64, so that no program changes its spaces or letters.
+      final text = base64.encode(utf8.encode(source));
+      for (var i = 0; i < text.length; i += 240) {
+        o.raw(1, text.substring(i, math.min(i + 240, text.length)));
+      }
     }
 
     _layout(o, modelLayout, layouts, 'Model', 0, _model.record, null);

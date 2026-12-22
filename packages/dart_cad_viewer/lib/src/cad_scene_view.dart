@@ -176,6 +176,8 @@ class CadSceneController extends ChangeNotifier {
     final box = scene.box(_shows);
     final at = drawing.center;
     _fitted = true;
+    // This takes the place of the plan, but isn't laid out yet.
+    if (_size.isEmpty) _size = drawing.viewportSize;
     camera = OrbitCamera.top.copyWith(
       scale: drawing.scale,
       target: CadVec3(

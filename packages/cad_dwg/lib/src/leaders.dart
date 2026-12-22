@@ -241,7 +241,7 @@ CadLeader readLeader(DwgDrawingBuilder b, DwgObject o, CadEntityProps p) {
       style.flag(CadDimVar.textAbove) &&
       width > 0 &&
       !splined;
-  return CadLeader(
+  final leader = CadLeader(
     CadMultiLeader.colored(p, style.color(CadDimVar.lineColor)),
     vertices: underlined
         ? CadLeader.underNote(
@@ -258,7 +258,10 @@ CadLeader readLeader(DwgDrawingBuilder b, DwgObject o, CadEntityProps p) {
     horizontal: xAxis,
     arrowSize: style.arrowSize * scale,
     arrowBlock: style.string(CadDimVar.leaderBlock),
+    underlined: underlined && points.length > 1,
   );
+  if (annotation < 3 && note != 0) b.leaderNotes[leader] = note;
+  return leader;
 }
 
 /// The model's name for an arrowhead block handle.

@@ -237,16 +237,30 @@ class PanelRow extends StatelessWidget {
 
 /// A number to edit. Give it a key that changes with what it belongs to.
 class PanelNumber extends StatelessWidget {
-  const PanelNumber(this.label, this.value, this.onSubmit, {super.key});
+  const PanelNumber(
+    this.label,
+    this.value,
+    this.onSubmit, {
+    super.key,
+    this.autofocus = false,
+  });
 
   final String label;
   final double value;
   final ValueChanged<double> onSubmit;
 
+  /// See [NumberField.autofocus].
+  final bool autofocus;
+
   @override
   Widget build(BuildContext context) => PanelRow(
     label,
-    NumberField(label: label, value: value, onSubmit: onSubmit),
+    NumberField(
+      label: label,
+      value: value,
+      onSubmit: onSubmit,
+      autofocus: autofocus,
+    ),
   );
 }
 
@@ -257,11 +271,15 @@ class NumberField extends StatefulWidget {
     required this.label,
     required this.value,
     required this.onSubmit,
+    this.autofocus = false,
   });
 
   final String label;
   final double value;
   final ValueChanged<double> onSubmit;
+
+  /// Takes the focus when it appears, with the number selected.
+  final bool autofocus;
 
   @override
   State<NumberField> createState() => _NumberFieldState();
@@ -284,6 +302,17 @@ class _NumberFieldState extends State<NumberField> {
     _focus.addListener(() {
       if (!_focus.hasFocus) _commit();
     });
+    if (widget.autofocus) {
+      _text.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _text.text.length,
+      );
+      // Clicking the canvas asks for the focus too, and later than a plain
+      // autofocus.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
+    }
   }
 
   @override

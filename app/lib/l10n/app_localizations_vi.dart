@@ -1350,5 +1350,93 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get sketch => 'Phác thảo';
+
+  @override
+  String get sketchEdit => 'Sửa phác thảo';
+
+  @override
+  String get sketchFinish => 'Hoàn tất';
+
+  @override
+  String get sketchConflict =>
+      'Điều đó không thể đúng cùng với các ràng buộc và kích thước khác.';
+
+  @override
+  String get sketchNeedless =>
+      'Phác thảo đã đảm bảo điều đó nên không cần thêm.';
+
+  @override
+  String get sketchHintSelect =>
+      'Nhấp vào đường và điểm để ràng buộc, hoặc kéo chúng. Shift để chọn thêm.';
+
+  @override
+  String get sketchHintLine =>
+      'Nhấp vào điểm đầu và điểm cuối của mỗi đường. Esc để dừng.';
+
+  @override
+  String get sketchHintRectangle => 'Nhấp vào hai góc đối diện.';
+
+  @override
+  String get sketchHintCircle => 'Nhấp vào tâm, rồi một điểm trên đường tròn.';
+
+  @override
+  String get sketchHintArc => 'Nhấp vào hai đầu cung, rồi một điểm trên cung.';
+
+  @override
+  String get sketchHintFillet => 'Nhấp vào góc giữa hai đường để bo tròn.';
+
+  @override
+  String get sketchHintDimension =>
+      'Nhấp vào một đường, một đường tròn hoặc hai đối tượng, rồi vị trí đặt kích thước.';
+
+  @override
+  String get sketchCoincident => 'Trùng nhau';
+
+  @override
+  String get sketchParallel => 'Song song';
+
+  @override
+  String get sketchCollinear => 'Thẳng hàng';
+
+  @override
+  String get sketchEqual => 'Bằng nhau';
+
+  @override
+  String get sketchSymmetric => 'Đối xứng';
+
+  @override
+  String get sketchConcentric => 'Đồng tâm';
+
+  @override
+  String get sketchFixed => 'Cố định';
+
+  @override
+  String get sketchConstruction => 'Đường dựng';
+
+  @override
+  String get sketchConstraints => 'Ràng buộc';
+
+  @override
+  String get sketchPickFirst =>
+      'Chọn đường, đường tròn hoặc điểm để ràng buộc.';
+
+  @override
+  String get sketchDimensions => 'Kích thước';
+
+  @override
+  String get sketchDefined => 'Đã xác định đầy đủ';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $count kích thước hoặc vị trí tự do',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get viewPerspective => 'Phối cảnh';
 }

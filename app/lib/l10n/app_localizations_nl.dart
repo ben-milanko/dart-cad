@@ -1359,5 +1359,97 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get sketch => 'Schets';
+
+  @override
+  String get sketchEdit => 'Schets bewerken';
+
+  @override
+  String get sketchFinish => 'Voltooien';
+
+  @override
+  String get sketchConflict =>
+      'Dat gaat niet samen met de andere beperkingen en maten.';
+
+  @override
+  String get sketchNeedless =>
+      'De schets legt dat al vast, dus het is niet nodig.';
+
+  @override
+  String get sketchHintSelect =>
+      'Klik op lijnen en punten om ze te beperken, of sleep ze. Shift voegt toe aan de selectie.';
+
+  @override
+  String get sketchHintLine =>
+      'Klik waar elke lijn begint en eindigt. Esc stopt.';
+
+  @override
+  String get sketchHintRectangle => 'Klik op twee tegenoverliggende hoeken.';
+
+  @override
+  String get sketchHintCircle =>
+      'Klik op het middelpunt en dan op een punt van de cirkel.';
+
+  @override
+  String get sketchHintArc =>
+      'Klik op beide uiteinden van de boog en dan op een punt erop.';
+
+  @override
+  String get sketchHintFillet =>
+      'Klik op een hoek tussen twee lijnen om die af te ronden.';
+
+  @override
+  String get sketchHintDimension =>
+      'Klik op een lijn, een cirkel of twee objecten en dan waar de maat komt.';
+
+  @override
+  String get sketchCoincident => 'Samenvallend';
+
+  @override
+  String get sketchParallel => 'Evenwijdig';
+
+  @override
+  String get sketchCollinear => 'Collineair';
+
+  @override
+  String get sketchEqual => 'Gelijk';
+
+  @override
+  String get sketchSymmetric => 'Symmetrisch';
+
+  @override
+  String get sketchConcentric => 'Concentrisch';
+
+  @override
+  String get sketchFixed => 'Vast';
+
+  @override
+  String get sketchConstruction => 'Constructie';
+
+  @override
+  String get sketchConstraints => 'Beperkingen';
+
+  @override
+  String get sketchPickFirst =>
+      'Selecteer lijnen, cirkels of punten om ze te beperken.';
+
+  @override
+  String get sketchDimensions => 'Maten';
+
+  @override
+  String get sketchDefined => 'Volledig bepaald';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nog $count maten of posities open',
+      one: 'Nog 1 maat of positie open',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get viewPerspective => 'Perspectief';
 }

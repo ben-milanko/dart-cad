@@ -1354,5 +1354,95 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get sketch => 'Sketsa';
+
+  @override
+  String get sketchEdit => 'Edit sketsa';
+
+  @override
+  String get sketchFinish => 'Selesai';
+
+  @override
+  String get sketchConflict =>
+      'Itu tidak bisa berlaku bersama batasan dan dimensi lainnya.';
+
+  @override
+  String get sketchNeedless =>
+      'Sketsa sudah memenuhinya, jadi tidak diperlukan.';
+
+  @override
+  String get sketchHintSelect =>
+      'Klik garis dan titik untuk memberi batasan, atau seret. Shift menambah pilihan.';
+
+  @override
+  String get sketchHintLine =>
+      'Klik awal dan akhir setiap garis. Esc untuk berhenti.';
+
+  @override
+  String get sketchHintRectangle => 'Klik dua sudut yang berseberangan.';
+
+  @override
+  String get sketchHintCircle => 'Klik pusat, lalu satu titik pada lingkaran.';
+
+  @override
+  String get sketchHintArc =>
+      'Klik kedua ujung busur, lalu satu titik padanya.';
+
+  @override
+  String get sketchHintFillet =>
+      'Klik sudut di antara dua garis untuk membulatkannya.';
+
+  @override
+  String get sketchHintDimension =>
+      'Klik garis, lingkaran, atau dua objek, lalu tempat dimensinya.';
+
+  @override
+  String get sketchCoincident => 'Berimpit';
+
+  @override
+  String get sketchParallel => 'Sejajar';
+
+  @override
+  String get sketchCollinear => 'Segaris';
+
+  @override
+  String get sketchEqual => 'Sama';
+
+  @override
+  String get sketchSymmetric => 'Simetris';
+
+  @override
+  String get sketchConcentric => 'Konsentris';
+
+  @override
+  String get sketchFixed => 'Tetap';
+
+  @override
+  String get sketchConstruction => 'Konstruksi';
+
+  @override
+  String get sketchConstraints => 'Batasan';
+
+  @override
+  String get sketchPickFirst =>
+      'Pilih garis, lingkaran, atau titik untuk memberi batasan.';
+
+  @override
+  String get sketchDimensions => 'Dimensi';
+
+  @override
+  String get sketchDefined => 'Terdefinisi penuh';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ukuran atau posisi masih bebas',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get viewPerspective => 'Perspektif';
 }

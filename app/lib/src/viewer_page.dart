@@ -25,6 +25,7 @@ import 'command_line.dart';
 import 'dim_style_dialog.dart';
 import 'info_dialog.dart';
 import 'layout_menu.dart';
+import 'parts.dart';
 import 'pdf_export.dart';
 import 'pdf_page.dart';
 import 'properties_panel.dart';
@@ -33,6 +34,8 @@ import 'scene_pane.dart';
 import 'safe_save.dart';
 import 'sheet_metal_model.dart';
 import 'sheet_metal_page.dart';
+import 'sketch_model.dart';
+import 'sketch_page.dart';
 import 'solid_model.dart';
 import 'solids_page.dart';
 import 'shx_fonts.dart';
@@ -436,18 +439,62 @@ class _ViewerPageState extends State<ViewerPage> {
     editAttributesDialog(context, c, block);
   }
 
-  /// Opens the sheet metal page on the selected outline, or on the part
-  /// last worked on when nothing is selected.
+  /// Works on [part] of the drawing, going on with the model there is when
+  /// that is the same.
+  void _useSheetMetal(PartSource part) {
+    if (_part?.source.encode() != part.encode()) {
+      _part = SheetMetalModel.from(part);
+    }
+  }
+
+  void _useSolids(PartSource part) {
+    if (_solids?.source.encode() != part.encode()) {
+      _solids = SolidModel.from(part);
+    }
+  }
+
+  /// Opens the page for the selected part, if there is one.
+  Future<bool> _openPart(CadViewController c) async {
+    final part = partIn(c.drawing, c.selection);
+    if (part == null) return false;
+    try {
+      if (part.kind == PartSource.sheetMetalKind) {
+        _useSheetMetal(part);
+        c.clearSelection();
+        await _showSheetMetal(c);
+      } else if (part.kind == PartSource.solidsKind) {
+        _useSolids(part);
+        await _showSolids(c, null);
+      } else {
+        return false;
+      }
+    } catch (e) {
+      if (!mounted) return true;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(_l.sheetCantMake('$e'))));
+    }
+    return true;
+  }
+
+  /// Opens the sheet metal page on the selected part or outline, or on the
+  /// part last worked on when nothing is selected.
   Future<void> _sheetMetal() async {
     final c = _controller;
-    if (c == null) return;
+    if (c == null || await _openPart(c) || !mounted) return;
     void needsOutline(String text) => ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
     if (c.selection.isEmpty) {
       if (_part == null) {
-        needsOutline(_l.sheetNeedsOutline);
-        return;
+        // Nothing to start from: draw it.
+        final drawn = await _sketchPart(c.drawing.units);
+        if (drawn == null || !mounted || _controller != c) return;
+        _part = drawn;
+      }
+      // Undo or another edit may have changed it in the drawing.
+      if (partWithId(c.drawing, _part!.source.id) case final now?) {
+        _useSheetMetal(now);
       }
     } else {
       final SheetMetalModel? next;
@@ -469,6 +516,10 @@ class _ViewerPageState extends State<ViewerPage> {
       // So that coming back without selecting anything resumes this part.
       c.clearSelection();
     }
+    await _showSheetMetal(c);
+  }
+
+  Future<void> _showSheetMetal(CadViewController c) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SheetMetalPage(
@@ -479,23 +530,60 @@ class _ViewerPageState extends State<ViewerPage> {
         ),
       ),
     );
-    if (!mounted) return;
+    if (!mounted || _controller != c) return;
+    if (_part case final m? when keepsParts(c.drawing)) {
+      keepPart(c, m.source, label: _l.sheetMetal);
+      m.markSaved(m.part);
+    }
     setState(() {}); // the unsaved state may have changed
     _focusCanvas();
   }
 
-  /// Opens the page of solids, adding one of [kind] first if given, or
-  /// starting to combine the selected one. The
-  /// outlines selected in the drawing can be extruded and revolved there.
+  /// A new part from a sketch drawn from nothing, or null.
+  Future<SheetMetalModel?> _sketchPart(CadUnits units) async {
+    SheetMetalModel? made;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => SketchPage(
+          model: SketchModel(Sketch.empty, unitsPerMm: unitsPerMm(units))
+            ..tool = SketchTool.rectangle,
+          onFinish: (s) {
+            try {
+              made = SheetMetalModel.fromSketch(s, units);
+              return null;
+            } on SheetMetalException catch (e) {
+              return e.message;
+            }
+          },
+        ),
+      ),
+    );
+    return made;
+  }
+
+  /// Opens the page of solids, or the one for the selected part. Adds a
+  /// solid of [kind] first if given, or starts to combine the selected one.
+  /// The outlines selected in the drawing can be extruded and revolved
+  /// there.
   Future<void> _openSolids([SolidKind? kind]) async {
     final c = _controller;
     if (c == null) return;
+    if (kind == null && await _openPart(c) || !mounted) return;
     final sketch = SolidSketch.from(c.selection);
     if (sketch == null && (kind?.hasOutline ?? false)) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(_l.solidNeedsOutline)));
       return;
+    }
+    if (partIn(c.drawing, c.selection) case final part?
+        when part.kind == PartSource.solidsKind) {
+      _useSolids(part);
+    } else if (partWithId(c.drawing, _solids?.source.id) case final now?) {
+      _useSolids(now);
+    } else if (keepsParts(c.drawing) && _solids?.dirty == false) {
+      // Deleted from the drawing.
+      _solids = null;
     }
     final m = _solids ??= SolidModel(units: c.drawing.units);
     switch (kind) {
@@ -510,17 +598,28 @@ class _ViewerPageState extends State<ViewerPage> {
       default:
         m.add(kind);
     }
+    await _showSolids(c, sketch);
+  }
+
+  Future<void> _showSolids(CadViewController c, SolidSketch? sketch) async {
+    c.clearSelection();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => SolidsPage(
-          model: m,
+          model: _solids!,
           name: baseNameWithoutExtension(_name ?? _l.untitled),
           sketch: sketch,
           onOpen: (m) => _solids = m,
         ),
       ),
     );
-    if (!mounted) return;
+    if (!mounted || _controller != c) return;
+    if (_solids case final m? when keepsParts(c.drawing)) {
+      if (m.solids.isNotEmpty || partWithId(c.drawing, m.source.id) != null) {
+        keepPart(c, m.source, label: _l.solids);
+        m.markSaved(m.solids);
+      }
+    }
     setState(() {}); // the unsaved state may have changed
     _focusCanvas();
   }
