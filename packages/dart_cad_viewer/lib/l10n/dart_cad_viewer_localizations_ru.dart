@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get commandAttribute => 'Атрибут';
 
   @override
+  String get commandBlock => 'Блок';
+
+  @override
+  String get commandInsert => 'Вставить блок';
+
+  @override
   String get commandPoint => 'Точка';
 
   @override
@@ -396,6 +402,13 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => 'Текст со своим значением в каждом вхождении блока';
+
+  @override
+  String get helpBlock =>
+      'Создать блок из объектов, чтобы вставлять его многократно';
+
+  @override
+  String get helpInsert => 'Вставить блок';
 
   @override
   String get helpDimlinear => 'Горизонтальный или вертикальный размер';
@@ -562,6 +575,20 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Введите значение по умолчанию или нажмите Enter, если его нет';
+
+  @override
+  String get promptBlockName => 'Введите имя блока';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Блок \"$name\" уже существует. Заменить его везде? <Нет>';
+  }
+
+  @override
+  String get promptInsertName => 'Введите имя вставляемого блока';
+
+  @override
+  String get promptInsertionPoint => 'Укажите точку вставки';
 
   @override
   String get promptMtextCorner => 'Противоположный угол (или введите ширину)';
@@ -851,6 +878,23 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
       one: '$countString объект соединён в полилинию.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Это имя нельзя дать блоку.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Блок \"$name\" не может содержать сам себя.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'В этом чертеже нет блоков. Создайте блок командой BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Блока \"$name\" нет.';
   }
 
   @override

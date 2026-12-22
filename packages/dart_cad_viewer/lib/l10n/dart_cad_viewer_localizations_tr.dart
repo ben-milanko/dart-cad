@@ -303,6 +303,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get commandAttribute => 'Nitelik';
 
   @override
+  String get commandBlock => 'Blok';
+
+  @override
+  String get commandInsert => 'Blok ekle';
+
+  @override
   String get commandPoint => 'Nokta';
 
   @override
@@ -397,6 +403,13 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => 'Her blok başvurusunda kendi değeri olan metin';
+
+  @override
+  String get helpBlock =>
+      'Nesnelerden tekrar tekrar eklenebilen bir blok oluştur';
+
+  @override
+  String get helpInsert => 'Bir blok ekle';
 
   @override
   String get helpDimlinear => 'Yatay veya dikey ölçü';
@@ -563,6 +576,20 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Varsayılan değeri girin ya da yoksa Enter\'a basın';
+
+  @override
+  String get promptBlockName => 'Blok için bir ad girin';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return '\"$name\" bloğu zaten var. Her yerde değiştirilsin mi? <Hayır>';
+  }
+
+  @override
+  String get promptInsertName => 'Eklenecek bloğun adını girin';
+
+  @override
+  String get promptInsertionPoint => 'Ekleme noktasını belirtin';
 
   @override
   String get promptMtextCorner => 'Karşı köşeyi belirtin (veya genişlik yazın)';
@@ -847,6 +874,23 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
       one: '1 nesne bir çoklu çizgide birleştirildi.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Bu, bir blok adı olamaz.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return '\"$name\" bloğu kendisini içeremez.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Bu çizimde blok yok. BLOCK ile bir tane oluşturun.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '\"$name\" adlı bir blok yok.';
   }
 
   @override
