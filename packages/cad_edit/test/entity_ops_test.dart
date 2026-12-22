@@ -470,4 +470,31 @@ void main() {
       ]),
     );
   });
+
+  test('splines keep their tangents until a control point moves', () {
+    const s = CadSpline(
+      p0,
+      degree: 3,
+      fitPoints: [CadVec3(0, 0), CadVec3(2, 3), CadVec3(5, 1)],
+      startTangent: CadVec3(0, 1),
+      endTangent: CadVec3(1, 0),
+      spacing: CadSplineSpacing.uniform,
+    );
+    final t = transformEntity(
+      s,
+      CadTransforms.rotate(0, 0, math.pi / 2),
+    ) as CadSpline;
+    expect(t.startTangent!.x, closeTo(-1, 1e-9));
+    expect(t.endTangent!.y, closeTo(1, 1e-9));
+    expect(t.spacing, CadSplineSpacing.uniform);
+    final g = moveGrip(s, gripsOf(s)[1], 3, 3) as CadSpline;
+    expect(g.fitPoints[1], const CadVec3(3, 3));
+    expect(g.startTangent, s.startTangent);
+
+    final c = splineThroughFitPoints(s)!;
+    final moved = moveGrip(c, gripsOf(c)[1], 3, 3) as CadSpline;
+    expect(moved.controlPoints[1], const CadVec3(3, 3));
+    expect(moved.fitPoints, isEmpty);
+    expect(moved.startTangent, isNull);
+  });
 }
