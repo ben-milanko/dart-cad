@@ -7,3 +7,4 @@ export 'src/drawing.dart';
 export 'src/entities.dart';
 export 'src/format.dart';
 export 'src/geometry.dart';
+export 'src/multileader.dart';

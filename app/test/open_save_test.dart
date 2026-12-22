@@ -6,6 +6,7 @@ import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/recent_files.dart';
+import 'package:dartcad/src/safe_save.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -121,6 +122,22 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  testWidgets('opening a DXF finishes a save that was cut short', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    final whole = encodeDxf(_sample());
+    final path = write('plan.dxf', whole.sublist(0, whole.length ~/ 2));
+    await t.runAsync(
+      () =>
+          SafeSaver(supportDirectory: () async => dir)
+              .keep(File(path).resolveSymbolicLinksSync(), whole),
+    );
+    final c = await open(t, path);
+    expect(c.entities, hasLength(2));
+    expect(File(path).readAsBytesSync(), whole);
+    await t.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   group('Save over a DXF holding more than can be written', () {
     // A dimension and a multileader next to one line.
     String lossy() {
@@ -201,6 +218,100 @@ void main() {
       await t.pumpWidget(const SizedBox());
       debugDefaultTargetPlatformOverride = null;
     });
+  });
+
+  Future<void> press(WidgetTester t, LogicalKeyboardKey key) async {
+    await t.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await t.sendKeyEvent(key);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await t.pump();
+  }
+
+  group('while a save is still writing', () {
+    testWidgets('an edit stays unsaved', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final path = write('plan.dxf', encodeDxf(_sample()));
+      final c = await open(t, path);
+      c.addEntities([line(5, 5, 6, 6)]);
+      await press(t, LogicalKeyboardKey.keyS);
+      // File IO only finishes in real async, so the write is pending here.
+      c.addEntities([line(7, 7, 8, 8)]);
+      await waitFor(t, find.text('Saved plan.dxf'));
+      expect(readDxf(File(path).readAsBytesSync()).modelSpace, hasLength(3));
+      expect(c.session.dirty, isTrue);
+      expect(find.text('plan.dxf •'), findsOneWidget);
+
+      // Undoing it leaves what was written.
+      c.undo();
+      expect(c.session.dirty, isFalse);
+      await t.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('a drawing opened meanwhile keeps its own name', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final path = write('plan.dxf', encodeDxf(_sample()));
+      final old = await open(t, path);
+      await press(t, LogicalKeyboardKey.keyS);
+      await t.tap(find.byTooltip('File'));
+      await settle(t);
+      await t.tap(find.text('New drawing'));
+      await settle(t);
+      final c = controllerOf(t);
+      expect(c, isNot(same(old)));
+      c.addEntities([line(5, 5, 6, 6)]);
+      await waitFor(t, find.text('Saved plan.dxf'));
+      expect(c.session.dirty, isTrue);
+      expect(find.text('Untitled •'), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+  });
+
+  testWidgets('a block pasted into another drawing keeps its content', (
+    t,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    final source = CadDrawing(
+      layers: {
+        '0': const CadLayer('0'),
+        'Doors': const CadLayer('Doors', color: CadIndexColor(1)),
+      },
+      modelSpace: [
+        const CadInsert(
+          CadEntityProps(),
+          block: 'Door',
+          position: CadVec3(10, 10),
+        ),
+      ],
+      blocks: {
+        'Door': CadBlock('Door', entities: [line(0, 0, 9, 0, 'Doors')]),
+      },
+    );
+    final from = await open(t, write('from.dxf', encodeDxf(source)));
+    from.selectAll();
+    await press(t, LogicalKeyboardKey.keyC);
+    await t.tap(find.byTooltip('File'));
+    await settle(t);
+    await t.tap(find.text('New drawing'));
+    await settle(t);
+    final c = controllerOf(t);
+    expect(c, isNot(same(from)));
+    await press(t, LogicalKeyboardKey.keyV);
+    expect(c.entities, hasLength(1));
+    expect(c.drawing.block('Door')?.entities, hasLength(1));
+    expect(c.selection, hasLength(1));
+    expect(c.displayList.primitives, isNotEmpty);
+
+    final target = '${dir.path}/to.dxf';
+    mock(_fileSelector, (_) => target);
+    await press(t, LogicalKeyboardKey.keyS);
+    await waitFor(t, find.text('Saved to.dxf'));
+    final saved = readDxf(File(target).readAsBytesSync());
+    expect(saved.block('Door')?.entities, hasLength(1));
+    expect(saved.layer('Doors')?.color, const CadIndexColor(1));
+    await t.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('after Save as, Save writes to the same file', (t) async {
@@ -383,6 +494,83 @@ void main() {
     write('OTHER.DGN', other);
     await open(t, path);
     expect(find.text('host.dgn'), findsOneWidget);
+  });
+
+  testWidgets('a DXF opens with its xrefs, and saves without them', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    final path = write(
+      'host.dxf',
+      encodeDxf(
+        CadDrawing(
+          modelSpace: [
+            const CadInsert(
+              CadEntityProps(),
+              block: 'SITE',
+              position: CadVec3.zero,
+            ),
+          ],
+          blocks: {
+            'SITE': CadBlock(
+              'SITE',
+              isXref: true,
+              xrefPath: r'C:\elsewhere\site.dxf',
+            ),
+          },
+        ),
+      ),
+    );
+    write('Site.DXF', encodeDxf(_sample()));
+    final c = await open(t, path);
+    expect(c.drawing.block('SITE')!.entities, hasLength(2));
+    expect(c.layers, contains('SITE|Walls'));
+
+    c.addEntities([line(0, 0, 5, 5)]);
+    await t.pump();
+    await t.tap(find.byTooltip('File'));
+    await settle(t);
+    await t.tap(find.text('Save'));
+    await waitFor(t, find.text('Saved host.dxf'));
+    final saved = readDxf(File(path).readAsBytesSync());
+    expect(saved.modelSpace, hasLength(2));
+    expect(saved.block('SITE')!.entities, isEmpty);
+    expect(saved.layers.keys, isNot(contains('SITE|Walls')));
+    await t.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a DXF opens with the pictures beside it', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    CadImage image(String file) => CadImage(
+      const CadEntityProps(),
+      path: 'C:\\scans\\$file',
+      position: CadVec3.zero,
+      u: const CadVec3(1, 0),
+      v: const CadVec3(0, 1),
+      pixelWidth: 1,
+      pixelHeight: 1,
+    );
+    final path = write(
+      'photo.dxf',
+      encodeDxf(CadDrawing(modelSpace: [image('site.png'), image('no.png')])),
+    );
+    // One transparent pixel.
+    write(
+      'Site.PNG',
+      base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk'
+        'YPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+      ),
+    );
+    final c = await open(t, path);
+    expect(c.drawing.images.keys, ['site.png']);
+    for (var i = 0; i < 200 && c.images['site.png'] == null; i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+    }
+    expect(c.images['site.png']!.width, 1);
+    await t.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('a reader exception is reported', (t) async {

@@ -490,7 +490,12 @@ class CadLeader extends CadEntity {
     this.style = 'Standard',
     this.normal = CadVec3.unitZ,
     this.horizontal = const CadVec3(1, 0, 0),
+    this.arrowSize = defaultArrowSize,
+    this.arrowBlock = '',
   });
+
+  /// Arrowhead length where nothing gives one (AutoCAD's own default).
+  static const defaultArrowSize = 0.18;
 
   /// WCS, arrowhead first.
   final List<CadVec3> vertices;
@@ -499,12 +504,46 @@ class CadLeader extends CadEntity {
   /// A spline through [vertices] instead of straight segments.
   final bool splined;
 
-  /// Dimension style name, which sizes the arrowhead.
+  /// Dimension style name.
   final String style;
   final CadVec3 normal;
 
   /// WCS direction of the landing next to the note.
   final CadVec3 horizontal;
+
+  /// Length of the arrowhead in drawing units, with the style, its scale
+  /// and any override applied.
+  final double arrowSize;
+
+  /// Block drawn as the arrowhead, one unit long and pointing along +X with
+  /// its tip at the origin. Empty is the usual filled triangle.
+  final String arrowBlock;
+
+  /// [vertices] with the line AutoCAD continues underneath a note that sits
+  /// above it, [length] long. Files don't store its end as a vertex. It
+  /// runs along [horizontal], away from where the leader comes from;
+  /// [backwards] decides when the leader arrives at a right angle.
+  static List<CadVec3> underNote(
+    List<CadVec3> vertices,
+    CadVec3 horizontal,
+    double length, {
+    bool backwards = false,
+  }) {
+    if (vertices.length < 2 || length <= 0) return vertices;
+    final end = vertices.last;
+    final along = horizontal.normalized();
+    final came = (end - vertices[vertices.length - 2]).normalized().dot(along);
+    final back = came.abs() < 1e-6 ? backwards : came < 0;
+    return [...vertices, end + along * (back ? -length : length)];
+  }
+
+  /// Whether the arrowhead draws: like AutoCAD, not when the first segment
+  /// is too short to carry it.
+  bool get drawsArrow =>
+      arrow &&
+      arrowSize > 0 &&
+      vertices.length > 1 &&
+      (vertices[1] - vertices[0]).length > arrowSize * 2;
 }
 
 /// A raster image placed in the drawing. The pixels stay in their own file.
@@ -527,6 +566,9 @@ class CadImage extends CadEntity {
 
   /// The image file as the drawing names it.
   final String path;
+
+  /// [path] without its folder, whichever slash it uses.
+  String get fileName => path.split(RegExp(r'[/\\]')).last.trim();
 
   /// WCS position of the lower-left corner.
   final CadVec3 position;
