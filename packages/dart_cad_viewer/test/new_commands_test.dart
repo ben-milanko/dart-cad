@@ -150,6 +150,65 @@ void main() {
     });
   });
 
+  group('LEADER', () {
+    test('an arrow, a corner, and a note of two lines', () {
+      final c = _ctl();
+      final before = c.entities.length;
+      c.textHeight = 2;
+      _type(c, ['LE']);
+      final cmd = c.command!;
+      expect(cmd.prompt, 'Specify what the arrow points at');
+      expect(cmd.keywords, isEmpty);
+      expect(cmd.keyword('U'), isFalse);
+      expect(cmd.preview(Offset.zero), isEmpty);
+      _type(c, ['0,0']);
+      expect(cmd.prompt, 'Specify next point');
+      expect(cmd.preview(Offset.zero), isEmpty);
+      expect(cmd.preview(const Offset(5, 9)).single, isA<CadLeader>());
+      _type(c, ['99,99', 'U', '10,20']);
+      expect(cmd.prompt, startsWith('Specify next point (Enter'));
+      expect(cmd.base, const Offset(10, 20));
+      expect(cmd.keyword('X'), isFalse);
+      _type(c, ['']);
+      expect(cmd.prompt, 'Enter the note (Enter for none)');
+      expect(cmd.acceptsText, isTrue);
+      expect(cmd.base, isNull);
+      expect((cmd.preview(Offset.zero).last as CadMText).text, 'MText');
+      cmd.point(Offset.zero); // The line is done.
+      _type(c, ['WELD']);
+      expect(cmd.prompt, 'Enter next line (Enter to finish)');
+      _type(c, ['BOTH SIDES', '']);
+      expect(c.command, isNull);
+      final [leader as CadLeader, note as CadMText] = c.entities.sublist(
+        before,
+      );
+      expect(leader.vertices, hasLength(3));
+      expect(leader.arrowSize, 2);
+      expect(note.text, r'WELD\PBOTH SIDES');
+      expect(note.height, 2);
+      // As big as dimensions are, which follow the style it made.
+      expect(c.dimStyle, isNull);
+      expect(c.drawing.dimStyle('Standard')!.textHeight, 2);
+      c.undo();
+      expect(c.entities, hasLength(before));
+      expect(c.drawing.dimStyles, isEmpty);
+    });
+
+    test('curved, without a note, and given up', () {
+      final c = _ctl();
+      final before = c.entities.length;
+      _type(c, ['MLEADER', '0,0', 'S']);
+      expect(c.command!.keywords, ['Lines', 'Undo']);
+      _type(c, ['L', 'S', '10,20', '12,40', '', '']);
+      final leader = c.entities.last as CadLeader;
+      expect(leader.splined, isTrue);
+      expect(c.entities, hasLength(before + 1));
+      _type(c, ['LEADER', '0,0', '']);
+      expect(c.command, isNull);
+      expect(c.entities, hasLength(before + 1));
+    });
+  });
+
   group('MTEXT', () {
     test('a box, then lines until an empty one', () {
       final c = _ctl();
@@ -243,7 +302,7 @@ void main() {
       ]);
       c.runCommand('CHAMFER');
       c.tapAt(c.toScreen(const Offset(60, 30)));
-      expect(c.history.last, 'CHAMFER works on lines.');
+      expect(c.history.last, startsWith('CHAMFER works on lines'));
       _type(c, ['']);
       expect(c.command, isNull);
     });

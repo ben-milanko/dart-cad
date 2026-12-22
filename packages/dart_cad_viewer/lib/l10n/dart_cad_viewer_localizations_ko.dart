@@ -813,9 +813,6 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get noteFilletFailed => '그 반지름의 모깎기는 그곳에 맞지 않습니다.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER는 선에만 사용할 수 있습니다.';
-
-  @override
   String get noteChamferFailed => '선이 평행하거나 해당 거리에 비해 너무 짧습니다.';
 
   @override
@@ -1721,4 +1718,37 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => '삭제';
+
+  @override
+  String get promptLeaderStart => '화살표가 가리킬 점 지정';
+
+  @override
+  String get promptLeaderNext => '다음 점 지정 (Enter: 주석 입력)';
+
+  @override
+  String get promptLeaderText => '주석 입력 (없으면 Enter)';
+
+  @override
+  String get helpLeader => '주석이 있는 화살표';
+
+  @override
+  String get promptPolyline2d => '2D 폴리선 선택';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return '변경된 모서리: $doneString, 그대로 둔 모서리: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER는 선과 한 2D 폴리선의 두 세그먼트에 사용할 수 있습니다.';
 }

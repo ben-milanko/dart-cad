@@ -684,7 +684,11 @@ class PeditCommand extends CadCommand {
   @override
   void enter() {
     switch (_ask) {
-      case _PeditAsk.pick || _PeditAsk.option:
+      case _PeditAsk.pick:
+        finish();
+      case _PeditAsk.option:
+        // Or the next command would work on it unasked.
+        c.clearSelection();
         finish();
       case _PeditAsk.several:
         c.selection.isEmpty ? finish() : _edit([...c.selection]);
