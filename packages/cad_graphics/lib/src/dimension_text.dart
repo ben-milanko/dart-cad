@@ -15,22 +15,23 @@ final _maxSlope = math.tan(math.pi / 6);
 /// the break its dimension line leaves for them.
 ///
 /// The program that wrote the file sized that break for its own font. The
-/// font drawn here can be wider, and would run into the line.
+/// font drawn here can be wider, and would run into the line. Text with a
+/// line on one side only, at the end of a tail, has no such break: programs
+/// draw it over the tail when it is too wide.
 void fitDimensionText(List<CadPrimitive> prims, int start) {
   for (var i = start; i < prims.length; i++) {
     final t = prims[i];
     if (t is! CadTextRun || t.fitWidth > 0) continue;
-    if (_room(t, prims, start) case (final room, final broken)?) {
+    if (_room(t, prims, start) case final room?) {
       // In a break the text was one line; a wider font must not wrap it.
-      prims[i] = t.limitedTo(room, oneLine: broken);
+      prims[i] = t.limitedTo(room, oneLine: true);
     }
   }
 }
 
-/// Width between the lines on either side of [t], less a margin, and
-/// whether there is a line on both sides. Null when no line leads up to it
-/// or one runs through it.
-(double, bool)? _room(CadTextRun t, List<CadPrimitive> prims, int start) {
+/// Width between the lines on either side of [t], less a margin. Null when
+/// there isn't one on both sides, or one runs through it.
+double? _room(CadTextRun t, List<CadPrimitive> prims, int start) {
   final c = math.cos(t.rotation), s = math.sin(t.rotation);
   final h = t.height;
   final tall = h * (1 + 1.67 * '\n'.allMatches(t.text).length);
@@ -84,7 +85,7 @@ void fitDimensionText(List<CadPrimitive> prims, int start) {
       default:
     }
   }
-  if (through) return null;
+  if (through || !before.isFinite || !after.isFinite) return null;
   // Half the usual smallest text offset (DIMGAP) of a quarter text height,
   // so text in a font of the right width is left alone.
   final margin = h * 0.125;
@@ -93,6 +94,5 @@ void fitDimensionText(List<CadPrimitive> prims, int start) {
     CadTextAnchorX.center => 2 * (math.min(before, after) - margin),
     CadTextAnchorX.right => before - margin,
   };
-  if (!room.isFinite || room <= 0) return null;
-  return (room, before.isFinite && after.isFinite);
+  return room > 0 ? room : null;
 }

@@ -200,7 +200,8 @@ class CadDisplayListBuilder {
     final hw = vp.width / 2, hh = vp.height / 2;
     final cx = vp.center.x, cy = vp.center.y;
     return CadPolyline(
-      vp.props,
+      // nanoCAD plots it as the thinnest line, whatever its layer says.
+      vp.props.copyWith(lineweight: 0),
       vertices: [
         CadPolylineVertex(cx - hw, cy - hh),
         CadPolylineVertex(cx + hw, cy - hh),

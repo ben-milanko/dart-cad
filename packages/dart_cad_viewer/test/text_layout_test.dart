@@ -125,6 +125,40 @@ void main() {
     expect(at(50, 285), const Color(0xFFFF0000));
   });
 
+  test('a word wider than the box sticks out instead of breaking', () async {
+    // Five glyphs of 100 in a box of 300.
+    for (final formatted in [true, false]) {
+      for (final (anchor, left) in [
+        (CadTextAnchorX.left, 500),
+        (CadTextAnchorX.center, 250),
+        (CadTextAnchorX.right, 0),
+      ]) {
+        final run = CadTextRun(
+          'T',
+          0,
+          text: 'AAAAA BB',
+          x: 500,
+          y: 0,
+          height: 70,
+          anchorX: anchor,
+          anchorY: CadTextAnchorY.top,
+          wrapWidth: 300,
+          paragraphs: formatted
+              ? parseMText('AAAAA BB', resolveColor: (c) => 0)
+              : null,
+        );
+        final l = _layout(run);
+        expect(l.width, 300);
+        expect(l.height, 2 * 125, reason: 'two lines');
+        final at = await _draw(run);
+        final reason = '$anchor $formatted';
+        expect(at(left + 15, 30).a, 1, reason: reason);
+        expect(at(left + 485, 30).a, 1, reason: reason);
+        if (left > 0) expect(at(left - 5, 30).a, 0, reason: reason);
+      }
+    }
+  });
+
   test('list numbers hang left of their wrapped text', () async {
     final at = await _draw(_run(r'\C1;\pxi-4,l4;1^Iab cd', wrapWidth: 500));
     expect(at(50, 35), const Color(0xFFFF0000)); // the number
