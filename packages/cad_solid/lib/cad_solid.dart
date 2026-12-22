@@ -3,6 +3,7 @@
 library;
 
 export 'src/bend_rule.dart';
+export 'src/boolean.dart';
 export 'src/curve.dart';
 export 'src/flat_pattern.dart';
 export 'src/frame.dart';
