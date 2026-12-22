@@ -1357,6 +1357,15 @@ class CadViewController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Shows [center] in the middle, at [scale] pixels per drawing unit.
+  void lookAt(Offset center, double scale) {
+    if (_inside != null) return;
+    _fitPending = false;
+    _center = center;
+    _scale = scale.clamp(1e-12, 1e12);
+    notifyListeners();
+  }
+
   /// Zooms by [factor] keeping the point under [focus] fixed.
   void zoomAt(Offset focus, double factor) {
     final before = _toSheet(focus);

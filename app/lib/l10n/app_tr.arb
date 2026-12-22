@@ -377,5 +377,6 @@
   "importPdfLeftOut": "Atlananlar: {items}",
   "importPdfNothing": "{name} içinde içe aktarılacak bir şey bulunamadı",
   "pdfNeedsPassword": "{name} parola korumalı olduğu için açılamıyor",
-  "picturesNotSaved": "PDF'deki şu resimler dosyada yok: {files}"
+  "picturesNotSaved": "PDF'deki şu resimler dosyada yok: {files}",
+  "viewPerspective": "Perspektif"
 }

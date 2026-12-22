@@ -1348,4 +1348,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'Các hình ảnh này từ PDF không có trong tệp: $files';
   }
+
+  @override
+  String get viewPerspective => 'Phối cảnh';
 }

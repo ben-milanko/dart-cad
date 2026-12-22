@@ -1368,4 +1368,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'Этих изображений из PDF нет в файле: $files';
   }
+
+  @override
+  String get viewPerspective => 'Перспектива';
 }

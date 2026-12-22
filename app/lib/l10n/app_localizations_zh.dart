@@ -1336,6 +1336,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String picturesNotSaved(String files) {
     return '文件中不含 PDF 的以下图像：$files';
   }
+
+  @override
+  String get viewPerspective => '透视';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2666,4 +2669,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String picturesNotSaved(String files) {
     return '檔案中不含 PDF 的以下影像：$files';
   }
+
+  @override
+  String get viewPerspective => '透視';
 }

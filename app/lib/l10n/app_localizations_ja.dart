@@ -1339,4 +1339,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'PDF のこれらの画像はファイルに含まれていません: $files';
   }
+
+  @override
+  String get viewPerspective => '透視投影';
 }

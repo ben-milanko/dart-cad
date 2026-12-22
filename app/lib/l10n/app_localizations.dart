@@ -2401,6 +2401,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These pictures from the PDF aren\'t in the file: {files}'**
   String picturesNotSaved(String files);
+
+  /// 3D view, on or off: what is further away looks smaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Perspective'**
+  String get viewPerspective;
 }
 
 class _AppLocalizationsDelegate

@@ -377,5 +377,6 @@
   "importPdfLeftOut": "ไม่ได้นำเข้า: {items}",
   "importPdfNothing": "ไม่พบสิ่งที่จะนำเข้าใน {name}",
   "pdfNeedsPassword": "{name} มีรหัสผ่านป้องกัน จึงเปิดไม่ได้",
-  "picturesNotSaved": "รูปภาพจาก PDF เหล่านี้ไม่ได้อยู่ในไฟล์: {files}"
+  "picturesNotSaved": "รูปภาพจาก PDF เหล่านี้ไม่ได้อยู่ในไฟล์: {files}",
+  "viewPerspective": "เพอร์สเปกทีฟ"
 }

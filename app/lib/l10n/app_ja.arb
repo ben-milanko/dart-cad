@@ -377,5 +377,6 @@
   "importPdfLeftOut": "含まれなかったもの: {items}",
   "importPdfNothing": "{name} に読み込めるものはありませんでした",
   "pdfNeedsPassword": "{name} はパスワードで保護されているため開けません",
-  "picturesNotSaved": "PDF のこれらの画像はファイルに含まれていません: {files}"
+  "picturesNotSaved": "PDF のこれらの画像はファイルに含まれていません: {files}",
+  "viewPerspective": "透視投影"
 }

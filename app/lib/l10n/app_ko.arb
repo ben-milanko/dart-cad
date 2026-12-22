@@ -377,5 +377,6 @@
   "importPdfLeftOut": "제외됨: {items}",
   "importPdfNothing": "{name}에서 가져올 내용을 찾지 못했습니다",
   "pdfNeedsPassword": "{name} 파일은 암호로 보호되어 열 수 없습니다",
-  "picturesNotSaved": "PDF의 다음 이미지는 파일에 없습니다: {files}"
+  "picturesNotSaved": "PDF의 다음 이미지는 파일에 없습니다: {files}",
+  "viewPerspective": "원근 투영"
 }

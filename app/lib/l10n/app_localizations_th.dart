@@ -1343,4 +1343,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'รูปภาพจาก PDF เหล่านี้ไม่ได้อยู่ในไฟล์: $files';
   }
+
+  @override
+  String get viewPerspective => 'เพอร์สเปกทีฟ';
 }

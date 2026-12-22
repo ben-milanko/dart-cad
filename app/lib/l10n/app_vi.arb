@@ -377,5 +377,6 @@
   "importPdfLeftOut": "Bị bỏ qua: {items}",
   "importPdfNothing": "Không tìm thấy gì để nhập trong {name}",
   "pdfNeedsPassword": "{name} được bảo vệ bằng mật khẩu nên không thể mở",
-  "picturesNotSaved": "Các hình ảnh này từ PDF không có trong tệp: {files}"
+  "picturesNotSaved": "Các hình ảnh này từ PDF không có trong tệp: {files}",
+  "viewPerspective": "Phối cảnh"
 }
