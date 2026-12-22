@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get commandAttribute => 'Atribut';
 
   @override
+  String get commandBlock => 'Blok';
+
+  @override
+  String get commandInsert => 'Sisipkan blok';
+
+  @override
   String get commandPoint => 'Titik';
 
   @override
@@ -397,6 +403,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Teks yang nilainya berbeda di setiap referensi blok';
+
+  @override
+  String get helpBlock => 'Buat blok dari objek untuk disisipkan berulang kali';
+
+  @override
+  String get helpInsert => 'Sisipkan blok';
 
   @override
   String get helpDimlinear => 'Dimensi horizontal atau vertikal';
@@ -564,6 +576,20 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Masukkan nilai default, atau tekan Enter jika tidak ada';
+
+  @override
+  String get promptBlockName => 'Masukkan nama untuk blok';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Blok \"$name\" sudah ada. Ganti di semua tempat? <Tidak>';
+  }
+
+  @override
+  String get promptInsertName => 'Masukkan nama blok yang akan disisipkan';
+
+  @override
+  String get promptInsertionPoint => 'Tentukan titik penyisipan';
 
   @override
   String get promptMtextCorner => 'Tentukan sudut seberang (atau ketik lebar)';
@@ -853,6 +879,23 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
       one: '1 objek digabung menjadi polilini.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Nama itu tidak bisa dipakai untuk blok.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Blok \"$name\" tidak dapat memuat dirinya sendiri.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Gambar ini tidak memiliki blok. Buat dengan BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Tidak ada blok \"$name\".';
   }
 
   @override

@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get commandAttribute => 'Attributo';
 
   @override
+  String get commandBlock => 'Blocco';
+
+  @override
+  String get commandInsert => 'Inserisci blocco';
+
+  @override
   String get commandPoint => 'Punto';
 
   @override
@@ -397,6 +403,13 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Testo con un valore proprio in ogni riferimento di un blocco';
+
+  @override
+  String get helpBlock =>
+      'Creare un blocco da oggetti, da inserire quante volte si vuole';
+
+  @override
+  String get helpInsert => 'Inserire un blocco';
 
   @override
   String get helpDimlinear => 'Quota orizzontale o verticale';
@@ -570,6 +583,20 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Immettere il valore predefinito, o premere Enter per nessuno';
+
+  @override
+  String get promptBlockName => 'Immettere un nome per il blocco';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Il blocco \"$name\" esiste già. Sostituirlo ovunque? <No>';
+  }
+
+  @override
+  String get promptInsertName => 'Immettere il nome del blocco da inserire';
+
+  @override
+  String get promptInsertionPoint => 'Specificare il punto di inserimento';
 
   @override
   String get promptMtextCorner =>
@@ -866,6 +893,23 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       one: '1 oggetto unito in una polilinea.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Questo nome non può essere usato per un blocco.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Il blocco \"$name\" non può contenere se stesso.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Questo disegno non ha blocchi. Crearne uno con BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Non esiste alcun blocco \"$name\".';
   }
 
   @override

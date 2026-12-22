@@ -383,6 +383,14 @@
   "@commandAttribute": {
     "description": "Draw command display name (ATTDEF): defines a block attribute; also the Undo label."
   },
+  "commandBlock": "Block",
+  "@commandBlock": {
+    "description": "Draw command display name (BLOCK): makes a block of objects; also the Undo label."
+  },
+  "commandInsert": "Insert block",
+  "@commandInsert": {
+    "description": "Draw command display name (INSERT): puts a block into the drawing; also the Undo label."
+  },
   "commandPoint": "Point",
   "@commandPoint": {
     "description": "Draw command display name."
@@ -510,6 +518,14 @@
   "helpAttdef": "Text each reference of a block has its own value for",
   "@helpAttdef": {
     "description": "Help for ATTDEF."
+  },
+  "helpBlock": "Make a block of objects, to insert again and again",
+  "@helpBlock": {
+    "description": "Help for BLOCK."
+  },
+  "helpInsert": "Insert a block",
+  "@helpInsert": {
+    "description": "Help for INSERT."
   },
   "helpDimlinear": "Horizontal or vertical dimension",
   "@helpDimlinear": {
@@ -728,6 +744,27 @@
   "promptAttributeDefault": "Enter the default value, or press Enter for none",
   "@promptAttributeDefault": {
     "description": "Command prompt (ATTDEF): type the value the attribute has unless another is given."
+  },
+  "promptBlockName": "Enter a name for the block",
+  "@promptBlockName": {
+    "description": "Command prompt (BLOCK): type the new block's name."
+  },
+  "promptRedefineBlock": "Block \"{name}\" already exists. Replace it everywhere? <No>",
+  "@promptRedefineBlock": {
+    "description": "Command prompt (BLOCK) when a block of that name exists; No is the default. Followed by the options Yes and No.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "promptInsertName": "Enter the name of the block to insert",
+  "@promptInsertName": {
+    "description": "Command prompt (INSERT): type or tap the name of the block to insert. May be followed by the last one in angle brackets."
+  },
+  "promptInsertionPoint": "Specify insertion point",
+  "@promptInsertionPoint": {
+    "description": "Command prompt (INSERT): where the block goes. Followed by the options Scale and Rotate."
   },
   "promptMtextCorner": "Specify opposite corner (or type a width)",
   "@promptMtextCorner": {
@@ -1089,6 +1126,32 @@
       "count": {
         "type": "int",
         "format": "decimalPattern"
+      }
+    }
+  },
+  "noteBlockName": "That can't be a block's name.",
+  "@noteBlockName": {
+    "description": "Command line message (BLOCK): the typed name can't be used."
+  },
+  "noteBlockInItself": "Block \"{name}\" can't contain itself.",
+  "@noteBlockInItself": {
+    "description": "Command line message (BLOCK, INSERT): the objects or the block to insert already show the block being defined.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNoBlocks": "This drawing has no blocks. Make one with BLOCK.",
+  "@noteNoBlocks": {
+    "description": "Command line message (INSERT): the drawing has nothing to insert."
+  },
+  "noteNoSuchBlock": "There is no block \"{name}\".",
+  "@noteNoSuchBlock": {
+    "description": "Command line message (INSERT): no block has the typed name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },

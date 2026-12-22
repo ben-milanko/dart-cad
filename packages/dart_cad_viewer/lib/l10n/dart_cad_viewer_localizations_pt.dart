@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get commandAttribute => 'Atributo';
 
   @override
+  String get commandBlock => 'Bloco';
+
+  @override
+  String get commandInsert => 'Inserir bloco';
+
+  @override
   String get commandPoint => 'Ponto';
 
   @override
@@ -397,6 +403,13 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Texto com um valor próprio em cada referência de um bloco';
+
+  @override
+  String get helpBlock =>
+      'Criar um bloco com objetos, para inserir quantas vezes quiser';
+
+  @override
+  String get helpInsert => 'Inserir um bloco';
 
   @override
   String get helpDimlinear => 'Cota horizontal ou vertical';
@@ -569,6 +582,20 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Digite o valor padrão, ou pressione Enter para nenhum';
+
+  @override
+  String get promptBlockName => 'Digite um nome para o bloco';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'O bloco \"$name\" já existe. Substituí-lo em todo o desenho? <Não>';
+  }
+
+  @override
+  String get promptInsertName => 'Digite o nome do bloco a inserir';
+
+  @override
+  String get promptInsertionPoint => 'Especifique o ponto de inserção';
 
   @override
   String get promptMtextCorner =>
@@ -860,6 +887,22 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
       one: '1 objeto unido em uma polilinha.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Esse nome não pode ser usado para um bloco.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'O bloco \"$name\" não pode conter a si mesmo.';
+  }
+
+  @override
+  String get noteNoBlocks => 'Este desenho não tem blocos. Crie um com BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Não há um bloco \"$name\".';
   }
 
   @override
