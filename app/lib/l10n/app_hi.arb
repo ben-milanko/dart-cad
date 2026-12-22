@@ -234,5 +234,13 @@
   "sheetRoundHole": "गोल छेद",
   "sheetRectangularHole": "आयताकार छेद",
   "sheetDeleteHole": "छेद हटाएँ",
-  "sheetWidth": "चौड़ाई"
+  "sheetWidth": "चौड़ाई",
+  "sheetStartCorner": "आरंभ कोना",
+  "sheetEndCorner": "अंत कोना",
+  "sheetCornerOpen": "खुला",
+  "sheetCornerMeet": "किनारे मिलते हैं",
+  "sheetCornerCovers": "दूसरे को ढकता है",
+  "sheetCornerCovered": "दूसरे से ढका",
+  "sheetGap": "अंतराल",
+  "sheetCloseCorners": "कोने बंद करें"
 }

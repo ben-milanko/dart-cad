@@ -872,4 +872,28 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetWidth => 'Larghezza';
+
+  @override
+  String get sheetStartCorner => 'Angolo iniziale';
+
+  @override
+  String get sheetEndCorner => 'Angolo finale';
+
+  @override
+  String get sheetCornerOpen => 'Aperto';
+
+  @override
+  String get sheetCornerMeet => 'Bordi a contatto';
+
+  @override
+  String get sheetCornerCovers => 'Copre l\'altra';
+
+  @override
+  String get sheetCornerCovered => 'Coperta dall\'altra';
+
+  @override
+  String get sheetGap => 'Gioco';
+
+  @override
+  String get sheetCloseCorners => 'Chiudi angoli';
 }
