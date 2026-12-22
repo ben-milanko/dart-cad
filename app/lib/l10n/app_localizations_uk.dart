@@ -1462,4 +1462,73 @@ class AppLocalizationsUk extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'Вписати в аркуш';
+
+  @override
+  String get pdfScaleHelp => 'Для моделі. Аркуші зберігають власний масштаб.';
+
+  @override
+  String get pdfCutOff =>
+      'У цьому масштабі креслення більше за аркуш, тому краї обрізано.';
+
+  @override
+  String get pdfArea => 'Частина моделі';
+
+  @override
+  String get pdfAreaAll => 'Усе';
+
+  @override
+  String get pdfAreaView => 'Видиме у вікні';
+
+  @override
+  String get workshopDrawing => 'Робоче креслення';
+
+  @override
+  String get workshopDrawingMenu => 'Створити робоче креслення…';
+
+  @override
+  String get workshopTitle => 'Назва';
+
+  @override
+  String get workshopNumber => 'Номер креслення';
+
+  @override
+  String get workshopRevision => 'Редакція';
+
+  @override
+  String get workshopMaterial => 'Матеріал';
+
+  @override
+  String get workshopFinish => 'Покриття';
+
+  @override
+  String get workshopDrawnBy => 'Накреслив';
+
+  @override
+  String get workshopDate => 'Дата';
+
+  @override
+  String get workshopHidden => 'Невидимі лінії';
+
+  @override
+  String get workshopTangent => 'Лінії початку згинів';
+
+  @override
+  String get workshopSection => 'Вигляд у розрізі';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Розріз $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Ізометрія';
+
+  @override
+  String get workshopBend => 'Згин';
+
+  @override
+  String get workshopSheet => 'Аркуш';
 }

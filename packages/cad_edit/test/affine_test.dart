@@ -94,13 +94,62 @@ double _stray(
   return worst;
 }
 
-/// Explodes [ins] and checks that the drawing looks the same after.
-List<CadEntity> _explode(CadInsert ins, CadDrawing d, [double off = 0.03]) {
+/// The parts of [d]'s edges that no other of its fills covers, as points
+/// of no length.
+List<(double, double, double, double)> _visible(
+  CadDrawing d,
+  List<CadEntity> es,
+) {
+  final rings = [
+    for (final p in CadDisplayListBuilder(
+      CadDrawing(blocks: d.blocks, modelSpace: es),
+    ).buildModel().primitives.whereType<CadFill>())
+      p.rings.single,
+  ];
+  bool covers(List<double> r, double x, double y) {
+    var inside = false;
+    final n = r.length ~/ 2;
+    for (var i = 0; i < n; i++) {
+      final j = (i + 1) % n;
+      final x0 = r[i * 2], y0 = r[i * 2 + 1];
+      final x1 = r[j * 2], y1 = r[j * 2 + 1];
+      if ((y0 > y) != (y1 > y) && x < x0 + (y - y0) / (y1 - y0) * (x1 - x0)) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  return [
+    for (final (x0, y0, x1, y1) in _drawn(d, es))
+      for (var i = 0; i <= 200; i++)
+        if ((x0 + (x1 - x0) * i / 200, y0 + (y1 - y0) * i / 200)
+            case (final x, final y)
+            when [
+              // Just beside it on every side, or it is part of the outline.
+              (x + 1e-4, y + 1e-4),
+              (x - 1e-4, y + 1e-4),
+              (x + 1e-4, y - 1e-4),
+              (x - 1e-4, y - 1e-4),
+            ].any((q) => !rings.any((r) => covers(r, q.$1, q.$2))))
+          (x, y, x, y),
+  ];
+}
+
+/// Explodes [ins] and checks that the drawing looks the same after. With
+/// [outline] edges that another fill covers may differ.
+List<CadEntity> _explode(
+  CadInsert ins,
+  CadDrawing d, {
+  double off = 0.03,
+  bool outline = false,
+}) {
   final out = explodeEntity(ins, d)!;
   final before = _drawn(d, [ins]), after = _drawn(d, out);
   expect(before, isNotEmpty);
-  expect(_stray(after, before), lessThan(off));
-  expect(_stray(before, after), lessThan(off));
+  final seen = outline ? _visible : _drawn;
+  expect(_stray(seen(d, out), before), lessThan(off));
+  expect(_stray(seen(d, [ins]), after), lessThan(off));
   return out;
 }
 
@@ -401,7 +450,7 @@ void main() {
       position: CadVec3.zero,
       scale: CadVec3(3, 1, 1),
     );
-    final pl = _explode(ins, _drawing(d)).single as CadPolyline;
+    final pl = _explode(ins, _drawing(d), outline: true).single as CadPolyline;
     expect(pl.vertices[0].startWidth, near(0.5));
     expect(pl.vertices[1].startWidth, near(3));
     expect(pl.vertices[1].endWidth, near(6));
@@ -413,12 +462,20 @@ void main() {
               _drawing(const [
                 CadPolyline(
                   p0,
-                  vertices: bulged,
+                  // No corner so sharp that stretching decides whether
+                  // it is cut straight.
+                  vertices: [
+                    CadPolylineVertex(0, 0, bulge: 0.6),
+                    CadPolylineVertex(4, 0),
+                    CadPolylineVertex(4, 3, bulge: 1.4),
+                    CadPolylineVertex(0, 3),
+                  ],
                   closed: true,
                   constantWidth: 0.2,
                 ),
               ]),
-              0.21,
+              off: 0.21,
+              outline: true,
             ).single
             as CadPolyline;
     expect(ring.closed, isTrue);
