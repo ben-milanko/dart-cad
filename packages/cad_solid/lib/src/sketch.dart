@@ -204,7 +204,14 @@ class SketchLoop {
 /// Points, curves and constraints share one run of ids, and an id is never
 /// given to anything else, so that a part can keep to a curve by its id.
 class Sketch {
-  const Sketch._(this._points, this._curves, this._constraints, this.nextId);
+  const Sketch._(
+    this._points,
+    this._curves,
+    this._constraints,
+    this.nextId, [
+    this.frame = const [],
+    this.frameLines = const [],
+  ]);
 
   /// Only the origin.
   static const empty = Sketch._({origin: SketchPoint(origin, 0, 0)}, {}, {}, 1);
@@ -336,6 +343,11 @@ class Sketch {
   /// The id the next thing added gets.
   final int nextId;
 
+  /// Corners and sides of what the sketch is drawn on, from [withFrame]:
+  /// construction to measure from, which only [withFrame] moves. Side n runs
+  /// from corner n to the next.
+  final List<int> frame, frameLines;
+
   Iterable<SketchPoint> get points => _points.values;
   Iterable<SketchCurve> get curves => _curves.values;
   Iterable<SketchConstraint> get constraints => _constraints.values;
@@ -365,12 +377,52 @@ class Sketch {
     Map<int, SketchCurve>? curves,
     Map<int, SketchConstraint>? constraints,
     int? nextId,
+    List<int>? frame,
+    List<int>? frameLines,
   }) => Sketch._(
     points ?? _points,
     curves ?? _curves,
     constraints ?? _constraints,
     nextId ?? this.nextId,
+    frame ?? this.frame,
+    frameLines ?? this.frameLines,
   );
+
+  /// Puts the [frame] on the corners of [loop]. Its corners and sides keep
+  /// their ids, so that dimensions from them follow once it is solved; what
+  /// hangs on corners that are gone goes too. Curved sides become straight.
+  Sketch withFrame(Loop loop) {
+    final n = loop.length;
+    var s = remove({...frame.skip(n), ...frameLines.skip(n)}, evenFrame: true);
+    final corners = frame.take(n).toList(), sides = frameLines.take(n).toList();
+    while (corners.length < n) {
+      final int p;
+      (s, p) = s.addPoint(0, 0);
+      corners.add(p);
+    }
+    while (sides.length < n) {
+      sides.add(s.nextId);
+      s = s._with(nextId: s.nextId + 1);
+    }
+    return s
+        ._with(
+          curves: {
+            ...s._curves,
+            for (var i = 0; i < n; i++)
+              sides[i]: SketchLine(
+                sides[i],
+                corners[i],
+                corners[(i + 1) % n],
+                construction: true,
+              ),
+          },
+          frame: corners,
+          frameLines: sides,
+        )
+        .moved(
+          points: {for (final (i, v) in loop.indexed) corners[i]: (v.x, v.y)},
+        );
+  }
 
   /// Each `add` returns the new sketch and the id of what was added.
   (Sketch, int) addPoint(double x, double y) => (
@@ -638,12 +690,13 @@ class Sketch {
   /// Without [ids]: points, curves or constraints. Curves lose their place
   /// without their points, and constraints without what they are about;
   /// points that only held removed curves go too.
-  Sketch remove(Set<int> ids) {
+  /// The origin and the [frame] stay.
+  Sketch remove(Set<int> ids, {bool evenFrame = false}) {
+    final keep = {origin, if (!evenFrame) ...frame};
+    ids = ids.difference({...keep, if (!evenFrame) ...frameLines});
     final curves = {
       for (final c in _curves.values)
-        if (!ids.contains(c.id) &&
-            !c.points.any((p) => p != origin && ids.contains(p)))
-          c.id: c,
+        if (!ids.contains(c.id) && !c.points.any(ids.contains)) c.id: c,
     };
     final kept = {for (final c in curves.values) ...c.points};
     final lost = {
@@ -652,7 +705,7 @@ class Sketch {
     };
     final points = {
       for (final p in _points.values)
-        if (p.id == origin ||
+        if (keep.contains(p.id) ||
             !ids.contains(p.id) &&
                 (kept.contains(p.id) || !lost.contains(p.id)))
           p.id: p,
@@ -927,6 +980,7 @@ class Sketch {
           if (c.label case (final x, final y)) 'label': [x, y],
         },
     ],
+    if (frame.isNotEmpty) ...{'frame': frame, 'frameLines': frameLines},
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -972,7 +1026,22 @@ class Sketch {
         }
         curves[id] = curve;
       }
-      var s = Sketch._(points, curves, const {}, last + 1);
+      List<int> ids(String name, bool Function(Object?) exists) {
+        final list = (m[name] as List? ?? const []).cast<int>().toList();
+        if (!list.every(exists)) {
+          throw const FormatException('The sketch is damaged');
+        }
+        return list;
+      }
+
+      var s = Sketch._(
+        points,
+        curves,
+        const {},
+        last + 1,
+        ids('frame', points.containsKey),
+        ids('frameLines', curves.containsKey),
+      );
       for (final c in (m['constraints'] as List).cast<Map<String, Object?>>()) {
         final id = c['id'] as int;
         final rule = SketchRule.values.byName(c['rule'] as String);
