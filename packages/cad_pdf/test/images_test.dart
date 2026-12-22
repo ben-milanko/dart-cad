@@ -132,7 +132,7 @@ void main() {
       files: {'a.jpg': jpeg},
       options: const CadPdfOptions(colors: CadPdfColors.grayscale),
     );
-    expect(contentOf(r), contains('q\n/G0 gs 1 g\n10 30 m\n'));
+    expect(contentOf(r), contains('q\n/G255 gs 1 g\n10 30 m\n'));
     expect(contentOf(r), contains('h\nW f\n/L0 gs\n'));
     final state = resources(r, 'ExtGState')['L0'] as CosDictionary;
     expect((state['BM'] as CosName).value, 'Luminosity');

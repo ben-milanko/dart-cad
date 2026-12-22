@@ -827,13 +827,25 @@ void main() {
     test('colours, lineweight, invisibility, reactors, xdictionary', () {
       for (final v in DwgVersion.all) {
         final b = DwgBuild(v)..standardTables();
+        if (v.isR2004Plus) {
+          b.classes.add(const ClassDef(500, 'DBCOLOR'));
+          b.add(
+            b.obj(500, 0x88)
+              ..object(owner: 1)
+              ..d.bs(0)
+              ..d.bl(0xC2123456)
+              ..d.rc(3)
+              ..tv('Name')
+              ..tv('Book'),
+          );
+        }
         b.add(
           b.entity(
             DwgType.point,
             0x40,
             Ent(
               color: v.isR2004Plus ? 0 : 1,
-              rgb: v.isR2004Plus ? 0xC2123456 : null,
+              rgb: v.isR2004Plus ? 0xC2000000 : null,
               colorBook: v.isR2004Plus ? 0x88 : null,
               transparency: v.isR2004Plus ? 0x02000080 : null,
               reactors: const [0x90, 0x91],
@@ -860,7 +872,36 @@ void main() {
         expect(p.visible, isFalse);
         expect(p.linetypeScale, 2.5);
         if (v.isR2000Plus) expect(p.lineweight, 35);
+        expect(p.opacity, v.isR2004Plus ? 0x80 : CadOpacity.byLayer);
       }
+    });
+
+    test('a colour book that is missing leaves the colour ByLayer', () {
+      final b = DwgBuild(DwgVersion.r2018)..standardTables();
+      b.add(
+        b.entity(DwgType.point, 0x40, const Ent(color: 0, colorBook: 0x88))
+          ..d.bd3(CadVec3.zero),
+      );
+      expect(build(b).modelSpace.single.props.color, CadColor.byLayer);
+    });
+
+    test('opacity', () {
+      expect(opacityFrom(0), CadOpacity.byLayer);
+      expect(opacityFrom(0x01000000), CadOpacity.byBlock);
+      expect(opacityFrom(0x02000026), 0x26);
+    });
+
+    test('opacity of a layer', () {
+      final b = DwgBuild(DwgVersion.r2018)..standardTables();
+      b
+        ..layer(0x60, 'Faint', eed: [71, 0x40, 0, 0, 2])
+        // Other data of the same size.
+        ..layer(0x61, 'Number', eed: [71, 0x40, 0, 0, 0])
+        ..layer(0x62, 'Other', eed: [70, 1, 0, 70, 1]);
+      final d = build(b);
+      expect(d.layers['Faint']!.opacity, 0x40);
+      expect(d.layers['Number']!.opacity, CadOpacity.opaque);
+      expect(d.layers['Other']!.opacity, CadOpacity.opaque);
     });
 
     test('colour methods', () {

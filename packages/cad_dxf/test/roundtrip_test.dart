@@ -39,6 +39,32 @@ void main() {
     }
   });
 
+  test('opacity round-trips on objects and layers', () {
+    final d = CadDrawing(
+      format: CadFormat.dxf,
+      layers: {
+        '0': const CadLayer('0'),
+        'Faint': const CadLayer('Faint', opacity: 64),
+      },
+      blocks: {},
+      modelSpace: [
+        for (final o in [CadOpacity.byLayer, CadOpacity.byBlock, 0, 38, 255])
+          CadPoint(CadEntityProps(opacity: o), position: CadVec3.zero),
+      ],
+    );
+    final r = readDxf(encodeDxf(d));
+    expect(r.diagnostics, isEmpty, reason: r.diagnostics.join('\n'));
+    expect(r.modelSpace.map((e) => e.props.opacity), [
+      CadOpacity.byLayer,
+      CadOpacity.byBlock,
+      0,
+      38,
+      255,
+    ]);
+    expect(r.layers['Faint']!.opacity, 64);
+    expect(r.layers['0']!.opacity, CadOpacity.opaque);
+  });
+
   test('units, initial layout and layouts round-trip', () {
     expect(back.units, CadUnits.millimeters);
     expect(back.initialLayout, 'Sheet A');

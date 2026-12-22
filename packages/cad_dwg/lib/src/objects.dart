@@ -214,6 +214,19 @@ class DwgObject {
     return const {};
   }
 
+  /// The opacity of a layer, which is stored as extended data that holds a
+  /// single number and no name of what it is.
+  int get layerOpacity {
+    for (final (start, length) in _eed) {
+      if (length != 40) continue;
+      final r = BitReader(data.bytes, bitPosition: start);
+      if (r.readRC() != 71) continue;
+      final v = r.readRL();
+      if (v & 0xFFFFFF00 == 0x02000000) return v & 0xFF;
+    }
+    return CadOpacity.opaque;
+  }
+
   bool get isEntity => _isEntity;
   bool _isEntity = false;
 
@@ -264,6 +277,10 @@ class DwgEntityHeader {
   CadColor color = CadColor.byLayer;
   double ltypeScale = 1;
   int lineweight = CadLineweight.byLayer;
+  int opacity = CadOpacity.byLayer;
+
+  /// The colour-book colour (DBCOLOR) that stands in for [color], 0 for none.
+  int bookColor = 0;
   bool invisible = false;
 }
 
@@ -447,9 +464,11 @@ class DwgObjectReader {
     if (version.isR2004Plus) {
       final cn = r.readBS();
       int? rgb;
-      if (cn & 0x8000 != 0) rgb = r.readBL();
-      if (cn & 0x4000 != 0) colorBookHandle = true;
-      if (cn & 0x2000 != 0) r.readBL();
+      colorBookHandle = cn & 0x4000 != 0;
+      // The spec has the RGB value follow whenever 0x8000 is set, but real
+      // files leave it out when the colour is in a colour book.
+      if (cn & 0x8000 != 0 && !colorBookHandle) rgb = r.readBL();
+      if (cn & 0x2000 != 0) h.opacity = opacityFrom(r.readBL());
       h.color = colorFrom(cn & 0x1FF, rgb);
     } else {
       h.color = colorFrom(r.readBS().toSigned(16), null);
@@ -489,7 +508,7 @@ class DwgObjectReader {
       o.readHandle();
       o.readHandle();
     }
-    if (colorBookHandle) o.readHandle();
+    if (colorBookHandle) h.bookColor = o.readHandle();
     if (version.isR2000Plus) {
       h.layer = o.readHandle();
       if (h.ltypeFlags == 3) h.ltype = o.readHandle();
@@ -502,6 +521,13 @@ class DwgObjectReader {
     return h;
   }
 }
+
+/// The [CadOpacity] in a stored transparency, whose top byte is its kind.
+int opacityFrom(int v) => switch (v >> 24 & 0xFF) {
+  1 => CadOpacity.byBlock,
+  2 => v & 0xFF,
+  _ => CadOpacity.byLayer,
+};
 
 /// Reads extended data (spec chapter 28) as `DSTYLE { code value ... }`,
 /// or returns null when it is something else.

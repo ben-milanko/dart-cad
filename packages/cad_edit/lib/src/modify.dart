@@ -282,6 +282,7 @@ CadEntity _inherit(CadEntity child, CadEntityProps from) {
       lineweight: p.lineweight == CadLineweight.byBlock
           ? from.lineweight
           : p.lineweight,
+      opacity: p.opacity == CadOpacity.byBlock ? from.opacity : p.opacity,
       linetype: p.linetype.isByBlock ? from.linetype : p.linetype,
     ),
   );

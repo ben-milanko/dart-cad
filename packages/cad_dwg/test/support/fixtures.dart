@@ -33,8 +33,15 @@ extension Tables on DwgBuild {
     int? rgb,
     int colorNameFlags = 0,
     int ltype = H.continuous,
+    List<int>? eed,
   }) {
-    final o = obj(DwgType.layer, handle)..object(owner: 2);
+    final o = ObjWriter(
+      version,
+      DwgType.layer,
+      handle,
+      isEntity: false,
+      eedBytes: eed,
+    )..object(owner: 2);
     o.tableName(name);
     if (version.isR13R14) {
       o.d.bit(flags & 1 != 0); // frozen
