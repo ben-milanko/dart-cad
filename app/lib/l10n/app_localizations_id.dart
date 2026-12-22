@@ -1188,4 +1188,22 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Lanskap';
+
+  @override
+  String get solidUnion => 'Gabungan';
+
+  @override
+  String get solidSubtraction => 'Pengurangan';
+
+  @override
+  String get solidIntersection => 'Irisan';
+
+  @override
+  String get solidPickOther => 'Klik benda padat yang akan digabungkan.';
+
+  @override
+  String get solidPickTool => 'Klik benda padat yang akan dikurangkan.';
+
+  @override
+  String get solidSeparate => 'Pisahkan';
 }

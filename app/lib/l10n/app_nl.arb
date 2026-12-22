@@ -334,5 +334,11 @@
   "sheetDeleteForm": "Verwijderen",
   "sheetProblemFormNoRoom": "Een persvorm of ventilatiesleuf zit te dicht bij een rand, een zetting, een gat of een andere.",
   "paperPortrait": "Staand",
-  "paperLandscape": "Liggend"
+  "paperLandscape": "Liggend",
+  "solidUnion": "Vereniging",
+  "solidSubtraction": "Aftrekking",
+  "solidIntersection": "Doorsnede",
+  "solidPickOther": "Klik op de solid om mee te combineren.",
+  "solidPickTool": "Klik op de solid die wordt weggesneden.",
+  "solidSeparate": "Scheiden"
 }

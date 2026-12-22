@@ -1200,4 +1200,22 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Pozioma';
+
+  @override
+  String get solidUnion => 'Suma';
+
+  @override
+  String get solidSubtraction => 'Różnica';
+
+  @override
+  String get solidIntersection => 'Część wspólna';
+
+  @override
+  String get solidPickOther => 'Kliknij bryłę, z którą połączyć.';
+
+  @override
+  String get solidPickTool => 'Kliknij bryłę do odjęcia.';
+
+  @override
+  String get solidSeparate => 'Rozdziel';
 }

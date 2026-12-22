@@ -1193,4 +1193,22 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Liggend';
+
+  @override
+  String get solidUnion => 'Vereniging';
+
+  @override
+  String get solidSubtraction => 'Aftrekking';
+
+  @override
+  String get solidIntersection => 'Doorsnede';
+
+  @override
+  String get solidPickOther => 'Klik op de solid om mee te combineren.';
+
+  @override
+  String get solidPickTool => 'Klik op de solid die wordt weggesneden.';
+
+  @override
+  String get solidSeparate => 'Scheiden';
 }

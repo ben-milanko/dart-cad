@@ -1180,4 +1180,22 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get paperLandscape => 'แนวนอน';
+
+  @override
+  String get solidUnion => 'รวม';
+
+  @override
+  String get solidSubtraction => 'ลบออก';
+
+  @override
+  String get solidIntersection => 'ส่วนร่วม';
+
+  @override
+  String get solidPickOther => 'คลิกทรงตันที่ต้องการนำมารวม';
+
+  @override
+  String get solidPickTool => 'คลิกทรงตันที่ต้องการตัดออก';
+
+  @override
+  String get solidSeparate => 'แยกออก';
 }

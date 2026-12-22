@@ -36,7 +36,7 @@ void main() {
       // Half a turn of a section whose middle is 10 from the axis.
       SolidKind.revolution: (60 - pi) * 10 * pi,
     };
-    for (final kind in SolidKind.values) {
+    for (final kind in volumes.keys) {
       final mesh = meshSolid(feature(kind).build(), tolerance: 1e-3);
       expect(mesh.isClosed, isTrue, reason: '$kind');
       final v = volumes[kind]!;
@@ -105,7 +105,7 @@ void main() {
   });
 
   test('saves and loads', () {
-    for (final kind in SolidKind.values) {
+    for (final kind in SolidKind.values.where((k) => k.operation == null)) {
       final f = feature(kind).copyWith(
         position: const CadVec3(1, 2, 3),
         rotation: const CadVec3(0.1, 0.2, 0.3),
@@ -172,5 +172,85 @@ void main() {
     expect(pixel(const CadVec3(10, 10))[0], greaterThan(100));
     expect(pixel(const CadVec3(60, 10))[0], 0);
     expect(pixel(const CadVec3(60, 10))[2], greaterThan(100));
+  });
+
+  group('combinations', () {
+    SolidFeature box(double x, {double size = 10}) => SolidFeature(
+      kind: SolidKind.box,
+      sizes: {
+        SolidSize.length: size,
+        SolidSize.width: size,
+        SolidSize.height: size,
+      },
+      position: CadVec3(x, 0),
+    );
+    SolidFeature of(SolidKind kind, List<SolidFeature> parts) =>
+        SolidFeature(kind: kind, sizes: const {}, parts: parts);
+
+    test('join, cut and keep what is common', () {
+      final parts = [box(0), box(4), box(8)];
+      expect(of(SolidKind.union, parts).volume, closeTo(1800, 1e-6));
+      expect(of(SolidKind.subtraction, parts).volume, closeTo(400, 1e-6));
+      expect(of(SolidKind.intersection, parts).volume, closeTo(200, 1e-6));
+      expect(of(SolidKind.union, parts).isVolumeExact, isFalse);
+      expect(box(0).isVolumeExact, isTrue);
+      final drilled = of(SolidKind.subtraction, [
+        box(0),
+        const SolidFeature(
+          kind: SolidKind.cylinder,
+          sizes: {SolidSize.radius: 3, SolidSize.height: 20},
+          position: CadVec3(5, 5, -5),
+        ),
+      ]);
+      const exact = 1000 - 90 * math.pi;
+      expect(drilled.volume, closeTo(exact, exact * 1e-4));
+      expect(drilled.volume, drilled.volume);
+    });
+
+    test('refuse to vanish', () {
+      Matcher no(String words) => throwsA(
+        isA<SolidException>().having(
+          (e) => e.message,
+          'message',
+          contains(words),
+        ),
+      );
+      expect(of(SolidKind.union, [box(0)]).build, no('two solids'));
+      expect(
+        of(SolidKind.subtraction, [box(0), box(-1, size: 12)]).build,
+        no('Nothing would be left'),
+      );
+      expect(
+        of(SolidKind.intersection, [box(0), box(50)]).build,
+        no('Nothing would be left'),
+      );
+    });
+
+    test('move as one, and come apart where they are', () {
+      for (final rotation in const [
+        CadVec3.zero,
+        CadVec3(0.4, -1.1, 2.5),
+        CadVec3(0, math.pi / 2, 0.7),
+        CadVec3(0.3, -math.pi / 2),
+      ]) {
+        final whole = of(SolidKind.union, [
+          box(0),
+          of(SolidKind.subtraction, [
+            box(4),
+            box(8),
+          ]).copyWith(rotation: const CadVec3(0, 0, 0.5)),
+        ]).copyWith(position: const CadVec3(100, 20, 3), rotation: rotation);
+        final parts = whole.separate();
+        final apart = of(SolidKind.union, parts);
+        final (a, b) = (whole.build().bounds, apart.build().bounds);
+        expect((a.lo - b.lo).length, lessThan(1e-6), reason: '$rotation');
+        expect((a.hi - b.hi).length, lessThan(1e-6), reason: '$rotation');
+        final back = SolidFeature.fromJson(
+          jsonDecode(jsonEncode(whole.toJson())),
+        );
+        expect(back.build().bounds.hi, a.hi);
+        expect(back.parts.last.parts, hasLength(2));
+      }
+    });
   });
 }

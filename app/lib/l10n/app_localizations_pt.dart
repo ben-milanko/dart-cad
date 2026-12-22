@@ -1192,4 +1192,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Paisagem';
+
+  @override
+  String get solidUnion => 'União';
+
+  @override
+  String get solidSubtraction => 'Subtração';
+
+  @override
+  String get solidIntersection => 'Interseção';
+
+  @override
+  String get solidPickOther => 'Clique no sólido com o qual combinar.';
+
+  @override
+  String get solidPickTool => 'Clique no sólido a subtrair.';
+
+  @override
+  String get solidSeparate => 'Separar';
 }
