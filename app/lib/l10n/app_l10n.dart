@@ -15,10 +15,9 @@ AppLocalizations appL10n(BuildContext context) =>
 /// Every delegate the app registers.
 ///
 /// Written out instead of spreading gen-l10n's
-/// `AppLocalizations.localizationsDelegates`: that generated list carries
-/// the legacy `flutter_localizations` delegates, while this is a
-/// material_ui app, whose Material, Cupertino and widgets strings come
-/// from material_ui's [GlobalMaterialLocalizations.delegates].
+/// `AppLocalizations.localizationsDelegates`, which has no delegate for the
+/// viewer's strings. Material, Cupertino and widgets strings come from
+/// material_ui's [GlobalMaterialLocalizations.delegates].
 const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates = [
   AppLocalizations.delegate,
   DartCadViewerLocalizations.delegate,
