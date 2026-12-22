@@ -14,6 +14,9 @@ import 'dxf_tags.dart';
 /// are sanitised, and layers, linetypes, text styles and blocks that
 /// entities reference but the drawing lacks are added with defaults.
 ///
+/// Referenced drawings (xrefs) stay references: what was loaded from them
+/// is not written.
+///
 /// The file replaces whatever it was read from: check [CadDrawing.omitted]
 /// and [CadDrawing.simplified] before writing over the original.
 String writeDxf(CadDrawing drawing) => _DxfWriter(drawing).write();
@@ -69,9 +72,13 @@ class _ImageDef {
 /// Assigns table names that AutoCAD accepts: invalid characters become
 /// `_` and names that collide case-insensitively get a numeric suffix.
 class _Names {
-  _Names({this.allowStar = false});
+  _Names({this.allowStar = false, this.isXrefName});
 
   final bool allowStar;
+
+  /// Whether a name containing `|` belongs to an xref (`SITE|WALLS`), the
+  /// one place AutoCAD allows that character.
+  final bool Function(String)? isXrefName;
   final _map = <String, String>{};
   final _used = <String>{};
   final order = <String>[];
@@ -87,9 +94,11 @@ class _Names {
     var name = fixed ?? original;
     if (fixed == null) {
       final star = allowStar && name.startsWith('*');
+      final bar = isXrefName?.call(name) ?? false ? name.indexOf('|') : -1;
       name =
           (star ? '*' : '') +
           name.substring(star ? 1 : 0).replaceAll(_invalid, '_');
+      if (bar > 0) name = name.replaceRange(bar, bar + 1, '|');
       name = name.trim();
       if (name.isEmpty || name == '*') name = '${name}UNNAMED';
     }
@@ -114,19 +123,21 @@ class _BlockOut {
   _BlockOut(this.name, this.entities)
     : base = CadVec3.zero,
       xref = false,
+      overlay = false,
       xrefPath = '',
       attdefs = const [];
   _BlockOut.of(this.name, CadBlock b)
-    : entities = b.entities,
+    : entities = b.isXref ? const [] : b.entities,
       base = b.basePoint,
       xref = b.isXref,
+      overlay = b.isOverlay,
       xrefPath = b.xrefPath,
       attdefs = b.attributeDefinitions;
 
   final String name;
   final List<CadEntity> entities;
   final CadVec3 base;
-  final bool xref;
+  final bool xref, overlay;
   final String xrefPath;
   final List<CadAttributeDefinition> attdefs;
   int record = 0, begin = 0, end = 0, layout = 0;
@@ -157,9 +168,9 @@ class _DxfWriter {
   var _next = 0x30;
   int _alloc() => _next++;
 
-  final _layers = _Names();
-  final _ltypes = _Names();
-  final _styles = _Names();
+  late final _layers = _Names(isXrefName: _isXrefName);
+  late final _ltypes = _Names(isXrefName: _isXrefName);
+  late final _styles = _Names(isXrefName: _isXrefName);
   final _blocks = _Names(allowStar: true);
   final _dimStyles = _Names();
   final _dimStyleHandles = <String, int>{};
@@ -319,16 +330,34 @@ class _DxfWriter {
   Iterable<CadEntity> _allEntities() sync* {
     yield* d.modelSpace;
     for (final b in d.blocks.values) {
-      yield* b.entities;
+      if (!b.isXref && !b.fromXref) yield* b.entities;
     }
   }
+
+  /// The xref block a `block|name` name belongs to.
+  CadBlock? _xrefOf(String name) {
+    final bar = name.indexOf('|');
+    final b = bar > 0 ? d.block(name.substring(0, bar)) : null;
+    return b != null && b.isXref ? b : null;
+  }
+
+  bool _isXrefName(String name) => _xrefOf(name)?.fromXref == false;
+
+  /// Whether a table entry was only loaded from a referenced drawing. What
+  /// the file itself says about an xref's layers is kept, as AutoCAD does.
+  bool _loaded(String name, bool fromXref) =>
+      fromXref || (_xrefOf(name)?.fromXref ?? false);
+
+  /// Table record flags: 16 depends on an xref, 32 and that was found.
+  static int _xrefFlags(String name) => name.contains('|') ? 48 : 0;
 
   void _collectNames() {
     _ltypes
       ..add('ByBlock', fixed: 'ByBlock')
       ..add('ByLayer', fixed: 'ByLayer')
       ..add('Continuous', fixed: 'Continuous');
-    for (final n in d.linetypes.keys) {
+    for (final MapEntry(key: n, value: l) in d.linetypes.entries) {
+      if (_loaded(n, l.fromXref)) continue;
       final u = n.toUpperCase();
       if (u == 'BYBLOCK' || u == 'BYLAYER' || u == 'CONTINUOUS') {
         _ltypes.alias(n, _canonLtype(u));
@@ -337,15 +366,23 @@ class _DxfWriter {
       }
     }
     _layers.add('0', fixed: '0');
-    d.layers.keys.forEach(_layers.add);
+    for (final MapEntry(key: n, value: l) in d.layers.entries) {
+      if (!_loaded(n, l.fromXref)) _layers.add(n);
+    }
     _styles.add('Standard', fixed: 'Standard');
-    d.textStyles.keys.forEach(_styles.add);
-    for (final l in d.layers.values) {
-      _ltype(l.linetype);
+    for (final MapEntry(key: n, value: s) in d.textStyles.entries) {
+      if (!_loaded(n, s.fromXref)) _styles.add(n);
+    }
+
+    // Names are case-insensitive: an object on `walls` is on `Walls`.
+    void layer(String name) {
+      final def = d.layer(name)?.name;
+      if (def != null && _layers.has(def)) _layers.alias(name, _layers[def]);
+      _layers[name];
     }
 
     void props(CadEntityProps p) {
-      _layers[p.layer];
+      layer(p.layer);
       if (p.linetype.name case final n?) _ltype(n);
     }
 
@@ -356,6 +393,7 @@ class _DxfWriter {
       if (s.textStyle case final t?) _styles[t];
     }
     for (final b in d.blocks.values) {
+      if (b.fromXref) continue;
       for (final a in b.attributeDefinitions) {
         props(a.attribute.props);
         _styles[a.attribute.style];
@@ -373,11 +411,15 @@ class _DxfWriter {
             _styles[a.style];
           }
         case CadViewport():
-          e.frozenLayers.forEach(_layers.add);
+          e.frozenLayers.forEach(layer);
         case CadLeader():
           _addDimStyle(e.style);
         default:
       }
+    }
+    // After the entities, which can use a layer that isn't the file's own.
+    for (final n in _layers.order) {
+      if (d.layers[n] case final l?) _ltype(l.linetype);
     }
   }
 
@@ -444,6 +486,7 @@ class _DxfWriter {
       );
     }
     for (final b in d.blocks.values) {
+      if (b.fromXref) continue;
       final upper = b.name.toUpperCase();
       // Layout blocks were written above; a paper space block no layout
       // claims can't be written (AutoCAD requires a LAYOUT for each).
@@ -605,7 +648,7 @@ class _DxfWriter {
         );
         o
           ..str(2, name)
-          ..i(70, 0)
+          ..i(70, _xrefFlags(name))
           ..str(
             3,
             def?.description ?? (name == 'Continuous' ? 'Solid line' : ''),
@@ -629,7 +672,7 @@ class _DxfWriter {
         _record(o, 'LAYER', _layerHandles[name]!, la, 'AcDbLayerTableRecord');
         o
           ..str(2, name)
-          ..i(70, (l.frozen ? 1 : 0) | (l.locked ? 4 : 0));
+          ..i(70, (l.frozen ? 1 : 0) | (l.locked ? 4 : 0) | _xrefFlags(name));
         final (aci, rgb) = switch (l.color) {
           CadIndexColor(:final index) when index > 0 && index < 256 => (
             index,
@@ -660,7 +703,7 @@ class _DxfWriter {
         );
         o
           ..str(2, name)
-          ..i(70, 0)
+          ..i(70, _xrefFlags(name))
           ..d(40, s?.height ?? 0)
           ..d(41, s?.widthFactor ?? 1)
           ..d(50, (s?.oblique ?? 0) * radToDeg)
@@ -754,7 +797,8 @@ class _DxfWriter {
         70,
         (anonymous ? 1 : 0) |
             (b.attdefs.any((a) => !a.attribute.constant) ? 2 : 0) |
-            (b.xref ? 4 : 0),
+            (b.xref ? 4 : 0) |
+            (b.overlay ? 8 : 0),
       )
       ..pt(10, b.base)
       ..str(3, b.name)
@@ -1131,6 +1175,50 @@ class _DxfWriter {
       ..pt(211, e.horizontal)
       ..pt(212, CadVec3.zero)
       ..pt(213, CadVec3.zero);
+    _arrowOverrides(o, e);
+  }
+
+  late final _dimStyleByName = {
+    for (final s in _data.dimStyles) s.name.toUpperCase(): s,
+  };
+
+  /// Gives [e] its arrowhead where the dimension style has another one
+  /// (leaders from multileaders or from other formats).
+  void _arrowOverrides(_Out o, CadLeader e) {
+    final style = _dimStyleByName[e.style.toUpperCase()];
+    double value(int code, double def) => double.parse(
+      style?.values.where((t) => t.code == code).firstOrNull?.value ?? '$def',
+    );
+    final (size, block) = leaderArrow(
+      scale: value(40, 1),
+      size: value(41, CadLeader.defaultArrowSize),
+      block: style?.blocks[341],
+    );
+    final sized = (e.arrowSize - size).abs() > 1e-9 * size.abs();
+    final blocked = e.arrowBlock.toUpperCase() != block.toUpperCase();
+    if (!sized && !blocked) return;
+    o
+      ..raw(1001, 'ACAD')
+      ..raw(1000, 'DSTYLE')
+      ..raw(1002, '{');
+    if (sized) {
+      o
+        ..i(1070, 40)
+        ..d(1040, 1)
+        ..i(1070, 41)
+        ..d(1040, e.arrowSize);
+    }
+    if (blocked) {
+      final target = _blockName(e.arrowBlock);
+      final record = [
+        ..._paper,
+        ..._userBlocks,
+      ].where((b) => b.name == target).firstOrNull;
+      o
+        ..i(1070, 341)
+        ..h(1005, record?.record ?? 0);
+    }
+    o.raw(1002, '}');
   }
 
   void _image(_Out o, CadImage e, int owner, bool paper) {

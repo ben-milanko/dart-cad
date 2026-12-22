@@ -5,6 +5,8 @@ import 'package:cad_model/cad_model.dart';
 import 'bit_reader.dart';
 import 'dwg_file.dart';
 import 'entity_decoder.dart';
+import 'header_vars.dart';
+import 'leaders.dart';
 import 'objects.dart';
 import 'r2004.dart';
 import 'r2007.dart';
@@ -56,6 +58,7 @@ class _BlockInfo {
   final String name;
   CadVec3 base = CadVec3.zero;
   bool isXref = false;
+  bool isOverlay = false;
   String xrefPath = '';
   List<int> owned = const [];
 }
@@ -106,9 +109,12 @@ class DwgDrawingBuilder {
       orderTypes.add(type);
     }
 
+    final vars = _readHeader();
     final drawing = CadDrawing(
       format: CadFormat.dwg,
       version: file.version.tag,
+      units: _unitsOf(vars.insUnits ?? 0),
+      linetypeScale: vars.ltScale,
     );
 
     for (final h in byType[DwgType.layer] ?? const <int>[]) {
@@ -191,6 +197,7 @@ class DwgDrawingBuilder {
           basePoint: b.base,
           entities: entities,
           isXref: b.isXref,
+          isOverlay: b.isOverlay,
           xrefPath: b.xrefPath,
         );
       }
@@ -238,6 +245,32 @@ class DwgDrawingBuilder {
     return drawing;
   }
 
+  DwgHeaderVars _readHeader() {
+    final bytes = file.headerVars;
+    if (bytes == null) return DwgHeaderVars();
+    final vars = readHeaderVars(bytes, file.version);
+    if (vars.problem case final p?) {
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.warning,
+          'header variables unreadable, so the units are unknown: $p',
+        ),
+      );
+    }
+    return vars;
+  }
+
+  CadUnits _unitsOf(int insUnits) {
+    if (insUnits < CadUnits.values.length) return CadUnits.values[insUnits];
+    _diag.add(
+      CadDiagnostic(
+        CadDiagnosticLevel.info,
+        'INSUNITS $insUnits has no model equivalent; read as unitless',
+      ),
+    );
+    return CadUnits.unitless;
+  }
+
   /// Whether [recs] are exactly the [owned] handles in order, so sorting
   /// them by their rank in [owned] would leave them as they are.
   static bool _inOwnedOrder(List<DwgEntityRecord> recs, List<int> owned) {
@@ -276,6 +309,73 @@ class DwgDrawingBuilder {
   String? ltypeName(int handle) => ltypeNames[handle];
   String styleName(int handle) => styleNames[handle] ?? 'Standard';
   String? blockName(int handle) => _blocks[handle]?.name;
+  CadVec3 blockBase(int handle) => _blocks[handle]?.base ?? CadVec3.zero;
+
+  CadLinetypeRef linetypeRef(int handle) => switch (ltypeNames[handle]) {
+    null => CadLinetypeRef.byBlock,
+    final n => switch (n.toUpperCase()) {
+      'BYLAYER' => CadLinetypeRef.byLayer,
+      'BYBLOCK' => CadLinetypeRef.byBlock,
+      _ => CadLinetypeRef.named(n),
+    },
+  };
+
+  final _dimStyles = <int, (String, DwgDimStyle)>{};
+
+  (String, DwgDimStyle) _dimStyleAt(int handle) =>
+      _dimStyles.putIfAbsent(handle, () {
+        var name = 'Standard';
+        var style = const DwgDimStyle();
+        _guard('DIMSTYLE', () {
+          final o = open(handle)?.$1;
+          if (o == null || o.type != DwgType.dimStyle) return;
+          name = tableName(o);
+          style = readDimStyle(o);
+        }, handle);
+        return (name, style);
+      });
+
+  /// Dimension styles are read when a leader first uses them.
+  DwgDimStyle dimStyle(int handle) => _dimStyleAt(handle).$2;
+  String dimStyleName(int handle) => _dimStyleAt(handle).$1;
+
+  final _imagePaths = <int, String>{};
+
+  /// The file an IMAGEDEF names, empty if there is none.
+  String imagePath(int handle) => _imagePaths.putIfAbsent(handle, () {
+    var path = '';
+    _guard('IMAGEDEF', () {
+      final o = open(handle)?.$1;
+      if (o == null || o.type != DwgType.imageDef) return;
+      o.data.readBL(); // class version
+      o.data.read2RD(); // size
+      path = o.readTV();
+    }, handle);
+    return path;
+  });
+
+  /// How wide the text of the MTEXT at [handle] came out, 0 if unknown.
+  double mtextWidth(int handle) {
+    var width = 0.0;
+    _guard('MTEXT', () {
+      final o = open(handle)?.$1;
+      if (o == null || o.type != DwgType.mtext) return;
+      width = DwgEntityDecoder(this).mtextExtents(o);
+    }, handle);
+    return width;
+  }
+
+  /// The attribute definition at [handle], for values stored apart from
+  /// any ATTRIB.
+  CadAttribute? attributeDefinition(int handle) {
+    CadAttribute? out;
+    _guard(
+      'ATTDEF',
+      () => out = DwgEntityDecoder(this).attributeDefinition(handle),
+      handle,
+    );
+    return out;
+  }
 
   (DwgObject, DwgEntityHeader?)? open(int handle) => reader.open(handle);
 
@@ -283,7 +383,7 @@ class DwgDrawingBuilder {
   ///
   /// R2007+ files store only two flag bits here (no xref-index BS), which
   /// real files confirm: the following fields only line up that way.
-  String _tableName(DwgObject o) {
+  String tableName(DwgObject o) {
     final name = o.readTV();
     o.data.readBit();
     if (!o.version.isR2007Plus) o.data.readBS();
@@ -294,7 +394,7 @@ class DwgDrawingBuilder {
   void _readLayer(int handle, CadDrawing drawing) {
     final (o, _) = open(handle)!;
     final r = o.data;
-    final name = _tableName(o);
+    final name = tableName(o);
     var frozen = false, on = true, locked = false, plot = true;
     var lw = CadLineweight.byDefault;
     if (o.version.isR13R14) {
@@ -337,7 +437,7 @@ class DwgDrawingBuilder {
   void _readLtype(int handle, CadDrawing drawing) {
     final (o, _) = open(handle)!;
     final r = o.data;
-    final name = _tableName(o);
+    final name = tableName(o);
     final desc = o.readTV();
     r.readBD(); // pattern length
     r.readRC(); // alignment
@@ -379,7 +479,7 @@ class DwgDrawingBuilder {
   void _readStyle(int handle, CadDrawing drawing) {
     final (o, _) = open(handle)!;
     final r = o.data;
-    final name = _tableName(o);
+    final name = tableName(o);
     r.readBit(); // vertical
     r.readBit(); // shape file
     final height = r.readBD();
@@ -405,7 +505,7 @@ class DwgDrawingBuilder {
   void _readBlockHeader(int handle) {
     final (o, _) = open(handle)!;
     final r = o.data;
-    var name = _tableName(o);
+    var name = tableName(o);
     final anonymous = r.readBit();
     r.readBit(); // has attdefs
     final isXref = r.readBit();
@@ -430,6 +530,7 @@ class DwgDrawingBuilder {
     final info = _BlockInfo(o.handle, name)
       ..base = base
       ..isXref = isXref || overlaid
+      ..isOverlay = overlaid
       ..xrefPath = xrefPath;
     _blocks[o.handle] = info;
     o.readHandle(); // NULL
@@ -445,19 +546,20 @@ class DwgDrawingBuilder {
     o.readTV(); // page setup name
     o.readTV(); // printer / config
     r.readBS();
-    for (var i = 0; i < 6; i++) {
-      r.readBD();
+    for (var i = 0; i < 4; i++) {
+      r.readBD(); // margins
     }
+    final width = r.readBD(), height = r.readBD();
     o.readTV(); // paper size
     r.read2BD();
-    r.readBS();
+    final paperUnits = r.readBS(); // 0 inches, 1 millimetres, 2 pixels
     r.readBS();
     r.readBS();
     r.read2BD();
     r.read2BD();
     if (!o.version.isR2004Plus) r.readT(); // plot view name
-    r.readBD();
-    r.readBD();
+    // Plot scale: this many paper units per this many drawing units.
+    final paper = r.readBD(), drawn = r.readBD();
     o.readTV(); // style sheet
     r.readBS();
     r.readBD();
@@ -473,6 +575,19 @@ class DwgDrawingBuilder {
     if (o.version.isR2007Plus) o.readHandle(); // visual style
     final block = blockName(o.readHandle());
     if (block == null || block.toUpperCase() == '*MODEL_SPACE') return;
-    out.add(CadLayout(name, block: block, tabOrder: tab));
+    // A sheet nobody has opened yet has no paper size, and its scale is
+    // just a default: 1:1 in inches, even in real metric drawings.
+    final setUp = width > 0 && height > 0;
+    final perMm = setUp && (paperUnits == 0 || paperUnits == 1)
+        ? drawn / paper / (paperUnits == 0 ? 25.4 : 1)
+        : 0.0;
+    out.add(
+      CadLayout(
+        name,
+        block: block,
+        tabOrder: tab,
+        unitsPerMm: perMm > 0 && perMm.isFinite ? perMm : null,
+      ),
+    );
   }
 }

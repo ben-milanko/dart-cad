@@ -327,6 +327,9 @@ double _distance(
       return math.sqrt(dx * dx + dy * dy);
     case CadClipGroup():
       return _clippedDistance(p, x, y, limit, include);
+    // Images are picked by their frame, which is a stroke of its own.
+    case CadRaster():
+      return double.infinity;
   }
 }
 
@@ -512,5 +515,7 @@ bool _touches(
       return b.maxX >= x0 && b.minX <= x1 && b.maxY >= y0 && b.minY <= y1;
     case CadClipGroup():
       return _clippedTouches(p, x0, y0, x1, y1, include);
+    case CadRaster():
+      return false;
   }
 }

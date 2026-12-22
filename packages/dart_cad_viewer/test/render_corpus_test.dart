@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart' show CadBounds;
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dart_cad_viewer/src/cad_images.dart';
 import 'package:dart_cad_viewer/src/cad_painter.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
@@ -35,7 +36,18 @@ void main() {
       final outDir = Directory('../../corpus/_renders')
         ..createSync(recursive: true);
       for (final path in spec!.split(',')) {
-        final drawing = parseCadDrawing(File(path).readAsBytesSync());
+        final drawing = parseCadDrawing(
+          File(path).readAsBytesSync(),
+          loadReference: (name) {
+            final file = File('${File(path).parent.path}/$name');
+            return file.existsSync() ? file.readAsBytesSync() : null;
+          },
+        );
+        final images = <String, ui.Image?>{};
+        await decodeCadImages(drawing.images, (file, image) {
+          if (image != null) images[file] = image;
+          return true;
+        });
         final b = CadDisplayListBuilder(drawing);
         final spaces = <String, CadDisplayList>{'model': b.buildModel()};
         for (final l in drawing.layouts) {
@@ -48,6 +60,7 @@ void main() {
             1600,
             1200,
             (layer) => drawing.layer(layer)?.visible ?? true,
+            images,
           );
           final name = path.split('/').last.replaceAll('.', '_');
           File('${outDir.path}/${name}_${e.key}.png').writeAsBytesSync(png);
@@ -64,6 +77,7 @@ Future<Uint8List> _render(
   int w,
   int h,
   bool Function(String layer) isLayerVisible,
+  Map<String, ui.Image?> images,
 ) async {
   final crop = Platform.environment['CROP']
       ?.split(',')
@@ -94,6 +108,7 @@ Future<Uint8List> _render(
     foreground: _light ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
     fontFamily: 'CadRender',
     pixelsPerUnit: scale,
+    images: images,
   ).record();
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec);
