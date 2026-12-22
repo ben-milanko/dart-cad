@@ -303,6 +303,12 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get commandAttribute => 'Атрибут';
 
   @override
+  String get commandBlock => 'Блок';
+
+  @override
+  String get commandInsert => 'Вставити блок';
+
+  @override
   String get commandPoint => 'Точка';
 
   @override
@@ -398,6 +404,13 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Текст, який має власне значення в кожному входженні блоку';
+
+  @override
+  String get helpBlock =>
+      'Створити блок з об\'єктів, щоб вставляти його багаторазово';
+
+  @override
+  String get helpInsert => 'Вставити блок';
 
   @override
   String get helpDimlinear => 'Горизонтальний або вертикальний розмір';
@@ -563,6 +576,20 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Введіть типове значення або натисніть Enter, якщо його немає';
+
+  @override
+  String get promptBlockName => 'Введіть ім\'я блоку';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Блок \"$name\" уже існує. Замінити його всюди? <Ні>';
+  }
+
+  @override
+  String get promptInsertName => 'Введіть ім\'я блоку, який потрібно вставити';
+
+  @override
+  String get promptInsertionPoint => 'Укажіть точку вставлення';
 
   @override
   String get promptMtextCorner => 'Протилежний кут (або введіть ширину)';
@@ -852,6 +879,23 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
       one: '$countString об’єкт з’єднано в полілінію.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Це ім\'я не можна дати блоку.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Блок \"$name\" не може містити сам себе.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'У цьому кресленні немає блоків. Створіть блок командою BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Блоку \"$name\" немає.';
   }
 
   @override

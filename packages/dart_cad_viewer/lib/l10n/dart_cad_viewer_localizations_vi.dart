@@ -303,6 +303,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get commandAttribute => 'Thuộc tính khối';
 
   @override
+  String get commandBlock => 'Khối';
+
+  @override
+  String get commandInsert => 'Chèn khối';
+
+  @override
   String get commandPoint => 'Điểm';
 
   @override
@@ -397,6 +403,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => 'Văn bản có giá trị riêng trong mỗi tham chiếu khối';
+
+  @override
+  String get helpBlock => 'Tạo khối từ các đối tượng để chèn nhiều lần';
+
+  @override
+  String get helpInsert => 'Chèn một khối';
 
   @override
   String get helpDimlinear => 'Kích thước ngang hoặc đứng';
@@ -564,6 +576,20 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Nhập giá trị mặc định, hoặc nhấn Enter nếu không có';
+
+  @override
+  String get promptBlockName => 'Nhập tên cho khối';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Khối \"$name\" đã tồn tại. Thay thế ở mọi nơi? <Không>';
+  }
+
+  @override
+  String get promptInsertName => 'Nhập tên khối cần chèn';
+
+  @override
+  String get promptInsertionPoint => 'Chỉ định điểm chèn';
 
   @override
   String get promptMtextCorner =>
@@ -847,6 +873,22 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
       other: 'Đã nối $countString đối tượng thành một đa tuyến.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Không thể dùng tên đó cho khối.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Khối \"$name\" không thể chứa chính nó.';
+  }
+
+  @override
+  String get noteNoBlocks => 'Bản vẽ này không có khối. Tạo khối bằng BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Không có khối \"$name\".';
   }
 
   @override

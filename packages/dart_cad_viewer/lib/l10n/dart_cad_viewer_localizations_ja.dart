@@ -300,6 +300,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get commandAttribute => '属性';
 
   @override
+  String get commandBlock => 'ブロック';
+
+  @override
+  String get commandInsert => 'ブロックを挿入';
+
+  @override
   String get commandPoint => '点';
 
   @override
@@ -394,6 +400,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => 'ブロック参照ごとに異なる値を持つ文字';
+
+  @override
+  String get helpBlock => 'オブジェクトから繰り返し挿入できるブロックを作成';
+
+  @override
+  String get helpInsert => 'ブロックを挿入';
 
   @override
   String get helpDimlinear => '水平または垂直の寸法';
@@ -554,6 +566,20 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptAttributeDefault => '既定値を入力、なしの場合は Enter';
+
+  @override
+  String get promptBlockName => 'ブロックの名前を入力';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'ブロック \"$name\" は既に存在します。すべて置き換えますか? <いいえ>';
+  }
+
+  @override
+  String get promptInsertName => '挿入するブロックの名前を入力';
+
+  @override
+  String get promptInsertionPoint => '挿入点を指定';
 
   @override
   String get promptMtextCorner => 'もう一方のコーナーを指定（または幅を入力）';
@@ -824,6 +850,22 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
       other: '$countString 個のオブジェクトを 1 つのポリラインに結合しました。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'ブロック名として使用できません。';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'ブロック \"$name\" にそれ自身を含めることはできません。';
+  }
+
+  @override
+  String get noteNoBlocks => 'この図面にはブロックがありません。BLOCK で作成してください。';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'ブロック \"$name\" はありません。';
   }
 
   @override

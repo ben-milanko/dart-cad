@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get commandAttribute => 'Attribute';
 
   @override
+  String get commandBlock => 'Block';
+
+  @override
+  String get commandInsert => 'Insert block';
+
+  @override
   String get commandPoint => 'Point';
 
   @override
@@ -397,6 +403,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Text each reference of a block has its own value for';
+
+  @override
+  String get helpBlock => 'Make a block of objects, to insert again and again';
+
+  @override
+  String get helpInsert => 'Insert a block';
 
   @override
   String get helpDimlinear => 'Horizontal or vertical dimension';
@@ -563,6 +575,20 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Enter the default value, or press Enter for none';
+
+  @override
+  String get promptBlockName => 'Enter a name for the block';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Block \"$name\" already exists. Replace it everywhere? <No>';
+  }
+
+  @override
+  String get promptInsertName => 'Enter the name of the block to insert';
+
+  @override
+  String get promptInsertionPoint => 'Specify insertion point';
 
   @override
   String get promptMtextCorner => 'Specify opposite corner (or type a width)';
@@ -845,6 +871,22 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
       one: '1 object joined into a polyline.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'That can\'t be a block\'s name.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Block \"$name\" can\'t contain itself.';
+  }
+
+  @override
+  String get noteNoBlocks => 'This drawing has no blocks. Make one with BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'There is no block \"$name\".';
   }
 
   @override
@@ -1474,6 +1516,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get commandAttribute => 'Attribute';
 
   @override
+  String get commandBlock => 'Block';
+
+  @override
+  String get commandInsert => 'Insert block';
+
+  @override
   String get commandPoint => 'Point';
 
   @override
@@ -1569,6 +1617,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get helpAttdef =>
       'Text each reference of a block has its own value for';
+
+  @override
+  String get helpBlock => 'Make a block of objects, to insert again and again';
+
+  @override
+  String get helpInsert => 'Insert a block';
 
   @override
   String get helpDimlinear => 'Horizontal or vertical dimension';
@@ -1735,6 +1789,20 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get promptAttributeDefault =>
       'Enter the default value, or press Enter for none';
+
+  @override
+  String get promptBlockName => 'Enter a name for the block';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Block \"$name\" already exists. Replace it everywhere? <No>';
+  }
+
+  @override
+  String get promptInsertName => 'Enter the name of the block to insert';
+
+  @override
+  String get promptInsertionPoint => 'Specify insertion point';
 
   @override
   String get promptMtextCorner => 'Specify opposite corner (or type a width)';
@@ -2017,6 +2085,22 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
       one: '1 object joined into a polyline.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'That can\'t be a block\'s name.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Block \"$name\" can\'t contain itself.';
+  }
+
+  @override
+  String get noteNoBlocks => 'This drawing has no blocks. Make one with BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'There is no block \"$name\".';
   }
 
   @override
@@ -2646,6 +2730,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get commandAttribute => 'Attribute';
 
   @override
+  String get commandBlock => 'Block';
+
+  @override
+  String get commandInsert => 'Insert block';
+
+  @override
   String get commandPoint => 'Point';
 
   @override
@@ -2741,6 +2831,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get helpAttdef =>
       'Text each reference of a block has its own value for';
+
+  @override
+  String get helpBlock => 'Make a block of objects, to insert again and again';
+
+  @override
+  String get helpInsert => 'Insert a block';
 
   @override
   String get helpDimlinear => 'Horizontal or vertical dimension';
@@ -2907,6 +3003,20 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get promptAttributeDefault =>
       'Enter the default value, or press Enter for none';
+
+  @override
+  String get promptBlockName => 'Enter a name for the block';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Block \"$name\" already exists. Replace it everywhere? <No>';
+  }
+
+  @override
+  String get promptInsertName => 'Enter the name of the block to insert';
+
+  @override
+  String get promptInsertionPoint => 'Specify insertion point';
 
   @override
   String get promptMtextCorner => 'Specify opposite corner (or type a width)';
@@ -3189,6 +3299,22 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
       one: '1 object joined into a polyline.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'That can\'t be a block\'s name.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Block \"$name\" can\'t contain itself.';
+  }
+
+  @override
+  String get noteNoBlocks => 'This drawing has no blocks. Make one with BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'There is no block \"$name\".';
   }
 
   @override

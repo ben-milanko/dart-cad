@@ -300,6 +300,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get commandAttribute => '속성';
 
   @override
+  String get commandBlock => '블록';
+
+  @override
+  String get commandInsert => '블록 삽입';
+
+  @override
   String get commandPoint => '점';
 
   @override
@@ -394,6 +400,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => '블록 참조마다 고유한 값을 갖는 문자';
+
+  @override
+  String get helpBlock => '객체로 블록을 만들어 반복해서 삽입';
+
+  @override
+  String get helpInsert => '블록 삽입';
 
   @override
   String get helpDimlinear => '수평 또는 수직 치수';
@@ -554,6 +566,20 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptAttributeDefault => '기본값을 입력하거나, 없으면 Enter';
+
+  @override
+  String get promptBlockName => '블록 이름 입력';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return '\"$name\" 블록이 이미 있습니다. 모두 바꾸시겠습니까? <아니요>';
+  }
+
+  @override
+  String get promptInsertName => '삽입할 블록의 이름 입력';
+
+  @override
+  String get promptInsertionPoint => '삽입점 지정';
 
   @override
   String get promptMtextCorner => '반대 구석 지정 (또는 폭 입력)';
@@ -824,6 +850,22 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
       other: '객체 $countString개를 폴리선으로 결합했습니다.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => '블록 이름으로 사용할 수 없습니다.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return '\"$name\" 블록은 자기 자신을 포함할 수 없습니다.';
+  }
+
+  @override
+  String get noteNoBlocks => '이 도면에는 블록이 없습니다. BLOCK으로 만드세요.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '\"$name\" 블록이 없습니다.';
   }
 
   @override
