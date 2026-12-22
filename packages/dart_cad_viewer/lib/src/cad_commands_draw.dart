@@ -265,7 +265,7 @@ class SplineCommand extends CadCommand {
 
   @override
   List<String> get keywords => switch (_ask) {
-    _SplineAsk.method => const ['Fit', 'Control'],
+    _SplineAsk.method => const ['FitPoints', 'Control'],
     _SplineAsk.points when _pts.isEmpty => const ['Method'],
     _SplineAsk.points => [
       if (_pts.length > 2) 'Close',

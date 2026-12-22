@@ -608,6 +608,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get propAttribute => 'Nitelik';
 
   @override
+  String get propTag => 'Etiket';
+
+  @override
+  String get propPrompt => 'Soru';
+
+  @override
+  String get propDefault => 'Varsayılan';
+
+  @override
+  String get propInvisible => 'Görünmez';
+
+  @override
+  String get propConstant => 'Sabit';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -624,6 +639,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get editAttributes => 'Nitelikleri düzenle';
+
+  @override
+  String get editDefinition => 'Nitelik tanımını düzenle';
 
   @override
   String get attributesNeedBlock => 'Önce niteliği olan bir blok seçin.';
@@ -910,4 +928,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Köşeleri kapat';
+
+  @override
+  String get propWidth => 'Genişlik';
+
+  @override
+  String get propViewLocked => 'Görünüm kilitli';
+
+  @override
+  String get propViewOn => 'Açık';
+
+  @override
+  String get propFrozenLayers => 'Dondurulmuş katmanlar';
 }

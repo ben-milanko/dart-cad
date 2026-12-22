@@ -478,10 +478,7 @@ class CadEditSession {
   /// Upper-case names of the layers that have objects on them, in any
   /// space or block.
   Set<String> layersInUse() {
-    final names = <String>{
-      for (final b in drawing.blocks.values)
-        for (final a in b.attributeDefinitions) a.attribute.props.layer,
-    };
+    final names = <String>{};
     for (final list in _lists) {
       for (final e in list) {
         names.addAll(layersOf(e));
@@ -534,24 +531,6 @@ class CadEditSession {
         swaps.add((list, i, list[i], n));
       }
     }
-    final blocks = <String, (CadBlock, CadBlock)>{};
-    if (next != null) {
-      for (final MapEntry(:key, value: b) in drawing.blocks.entries) {
-        var changed = false;
-        final definitions = [
-          for (final d in b.attributeDefinitions)
-            if (withLayerRenamed(d.attribute, old.name, next.name)
-                case final CadAttribute a when !identical(a, d.attribute))
-              () {
-                changed = true;
-                return CadAttributeDefinition(a, prompt: d.prompt);
-              }()
-            else
-              d,
-        ];
-        if (changed) blocks[key] = (b, b.withAttributeDefinitions(definitions));
-      }
-    }
     // Where the definition is, to keep the table's order.
     final at = drawing.layers.keys.toList().indexOf(old.name);
     void table(CadLayer? out, CadLayer? into) {
@@ -578,17 +557,11 @@ class CadEditSession {
           for (final (list, i, _, n) in swaps) {
             list[i] = n;
           }
-          for (final MapEntry(:key, :value) in blocks.entries) {
-            drawing.blocks[key] = value.$2;
-          }
           table(old, next);
         },
         () {
           for (final (list, i, e, _) in swaps) {
             list[i] = e;
-          }
-          for (final MapEntry(:key, :value) in blocks.entries) {
-            drawing.blocks[key] = value.$1;
           }
           table(next, at < 0 ? null : old);
         },

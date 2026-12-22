@@ -189,6 +189,7 @@ void main() {
           expect(vp.viewHeight, 25);
           expect(vp.viewCenter, const CadVec3(7, 8));
           expect(vp.frozenLayers, ['Walls']);
+          expect((vp.on, vp.locked), (false, true));
         } else {
           expect(vp.viewHeight, 40);
         }
@@ -248,7 +249,12 @@ void main() {
         b.add(b.entity(DwgType.insert, 0x47)..insert(scaleCode: 3));
         // INSERT of an unknown block draws nothing.
         b.add(b.entity(DwgType.insert, 0x48)..insert(block: 0x777));
-        for (final t in [DwgType.block, DwgType.endblk, DwgType.attdef]) {
+        b.add(
+          b.entity(DwgType.attdef, 0x53, const Ent(entmode: 0, owner: H.blockB))
+            ..text('DEFAULT')
+            ..attdefTail('Which?'),
+        );
+        for (final t in [DwgType.block, DwgType.endblk]) {
           b.add(b.entity(t, 0x50 + t, const Ent(entmode: 0, owner: H.blockB)));
         }
         final d = build(b);
@@ -263,7 +269,10 @@ void main() {
         expect(d.blocks['XR']!.isOverlay, isFalse);
         expect(d.blocks['OV']!.isXref, isTrue);
         expect(d.blocks['OV']!.isOverlay, isTrue);
-        expect(d.blocks['B']!.entities.single, isA<CadCircle>());
+        final [circle, definition] = d.blocks['B']!.entities;
+        expect(circle, isA<CadCircle>());
+        final def = definition as CadAttributeDefinition;
+        expect((def.tag, def.text, def.prompt), ('TAG', 'DEFAULT', 'Which?'));
 
         final inserts = d.modelSpace.whereType<CadInsert>().toList();
         expect(inserts, hasLength(4));
@@ -1180,7 +1189,7 @@ extension on ObjWriter {
     d.bs(100);
     if (v.isR2007Plus) d.bs(0);
     d.bl(1);
-    d.bl(0);
+    d.bl(0x24000); // off and locked
     ref(H.walls);
   }
 }

@@ -1528,7 +1528,7 @@ class DgnV8Reader {
   }
 
   /// A linear dimension, or a chain of them, measuring between successive
-  /// [points].
+  /// [points]: one [CadDimension] each, all with their own witness lines.
   ///
   /// Checked against the plots of three drawings: 0x78 the scale from
   /// drawing to measured lengths; 0x98 and 0xA0 the text's width and
@@ -1566,14 +1566,28 @@ class DgnV8Reader {
       for (final v in points)
         v + away * (offset - (v - points.first).dot(away)),
     ];
-    final out = <CadEntity>[];
-    for (final (i, v) in points.indexed) {
+    CadLine witness(int i, CadEntityProps p) {
+      final v = points[i];
       final distance = (onLine[i] - v).dot(away);
       final dir = away * (distance < 0 ? -1.0 : 1.0);
-      out.add(
-        CadLine(p, start: v + dir * gap, end: onLine[i] + dir * overshoot),
-      );
+      return CadLine(p, start: v + dir * gap, end: onLine[i] + dir * overshoot);
     }
+
+    final out = <CadEntity>[];
+    // Layer 0 and ByBlock are those of the dimension.
+    final part = CadEntityProps(
+      linetypeScale: p.linetypeScale,
+      color: CadColor.byBlock,
+      linetype: CadLinetypeRef.byBlock,
+      lineweight: CadLineweight.byBlock,
+    );
+    final style = _dimensionStyle(e, points.length, {
+      CadDimVar.arrowSize: size(0xE8),
+      CadDimVar.extensionOffset: gap,
+      CadDimVar.extensionPast: overshoot,
+      CadDimVar.gap: margin,
+      CadDimVar.textHeight: textHeight,
+    }, textHeight == 0 ? 1 : textWidth / textHeight);
 
     // Text reads left to right, or bottom to top.
     var angle = math.atan2(along.y, along.x);
@@ -1585,15 +1599,23 @@ class DgnV8Reader {
       final a = onLine[i - 1], b = onLine[i];
       final measured = (b - a).dot(along);
       final length = measured.abs();
-      if (length == 0) continue;
+      if (length == 0) {
+        // Nothing to measure, so only what shows.
+        out.addAll([witness(i - 1, p), witness(i, p)]);
+        continue;
+      }
       final dir = along * measured.sign;
       final record = 0x130 + i * 48;
-      final label = _dimensionLabel(
-        e,
-        points.length,
-        e.u16(record + 0x28),
-        length,
+      final dimension = CadDimension(
+        p,
+        kind: CadDimensionKind.linear,
+        points: [points[i - 1], points[i], b],
+        angle: math.atan2(along.y, along.x),
+        text: _dimensionText(e, points.length, e.u16(record + 0x28)),
+        style: style,
       );
+      final label = dimension.label ?? '';
+      final picture = <CadEntity>[witness(i - 1, part), witness(i, part)];
 
       // Arrowheads go outside when the element says so, or when they and
       // the text don't fit. Digits in the plots are 0.74 of the text width.
@@ -1601,24 +1623,29 @@ class DgnV8Reader {
       final fits = length >= 2 * outside + label.length * textWidth * 0.74;
       final inside = !forced && fits;
       final reach = inside ? CadVec3.zero : dir * outside;
-      out
-        ..add(CadLine(p, start: a - reach, end: b + reach))
+      picture
+        ..add(CadLine(part, start: a - reach, end: b + reach))
         ..addAll([
-          ?_arrowhead(e, p, a, inside ? dir : dir * -1),
-          ?_arrowhead(e, p, b, inside ? dir * -1 : dir),
+          ?_arrowhead(e, part, a, inside ? dir : dir * -1),
+          ?_arrowhead(e, part, b, inside ? dir * -1 : dir),
         ]);
-      if (label.isEmpty || textHeight == 0 || textWidth == 0) continue;
 
       // Above the middle of the line, unless bit 0x80 of the flags is
       // clear: then the text was moved, and starts a margin past the
       // stored distance from the first point.
       final centred = e.u8(record + 0x2A) & 0x80 != 0;
       final moved = e.f64(record + 0x18) / _scale + margin;
-      if (!centred && !moved.isFinite) continue;
+      if (label.isEmpty ||
+          textHeight == 0 ||
+          textWidth == 0 ||
+          (!centred && !moved.isFinite)) {
+        out.add(dimension.copyWith(picture: picture));
+        continue;
+      }
       final at = (centred ? (a + b) * 0.5 : a + along * moved) + up * margin;
-      out.add(
+      picture.add(
         CadText(
-          p,
+          part,
           text: label,
           position: at,
           alignPoint: at,
@@ -1632,31 +1659,68 @@ class DgnV8Reader {
               : CadTextHAlign.left,
         ),
       );
+      final half = label.length * textWidth * 0.74 / 2;
+      out.add(
+        dimension.copyWith(
+          picture: picture,
+          textMoved: !centred,
+          textPosition:
+              at + up * (textHeight / 2) + along * (centred ? 0 : half),
+        ),
+      );
     }
     return out;
   }
 
-  /// The label of a measured [length]: the measurement, or the text typed
-  /// in its place, where `*` stands for the measurement.
+  /// The style of a linear dimension of [n] points with the [sizes] it
+  /// stores, for drawing it again after an edit. [textWidth] is relative to
+  /// the text's height.
+  CadDimStyle _dimensionStyle(
+    _El e,
+    int n,
+    Map<int, Object> sizes,
+    double textWidth,
+  ) {
+    final width = textWidth.clamp(0.05, 20.0);
+    final text = 'DGN dimension ${width.toStringAsFixed(3)}';
+    _textStyles[text] ??= CadTextStyle(text, widthFactor: width);
+    final scale = e.f64(0x78);
+    // 0x11 at 0x2C past the points is on every sample, all labelled in
+    // whole units. Other formats aren't known: keep two decimals.
+    final whole = e.u32(0x130 + n * 48 + 0x2C) == 0x11;
+    return CadDimStyle('DGN', {
+      ...sizes,
+      CadDimVar.textStyle: text,
+      if (scale.isFinite && scale > 0) CadDimVar.lengthFactor: scale,
+      CadDimVar.decimals: whole ? 0 : 2,
+      CadDimVar.zeros: 8,
+      // Text above the line and along it, always between the witness lines
+      // with the line under it. Moved, it has no leader.
+      CadDimVar.textAbove: 1,
+      CadDimVar.levelInside: 0,
+      CadDimVar.levelOutside: 0,
+      CadDimVar.textInside: 1,
+      CadDimVar.lineInside: 1,
+      CadDimVar.textMove: 2,
+    });
+  }
+
+  /// What was typed in place of a measurement, with `<>` where the element
+  /// has `*` for it; empty for the measurement, a space for no text.
   ///
   /// A typed text is at 0x60 past the [n] point records. Only elements with
   /// one were seen (index 0), so others are left out rather than guessed.
-  String _dimensionLabel(_El e, int n, int textIndex, double length) {
-    final tail = 0x130 + n * 48;
+  String _dimensionText(_El e, int n, int textIndex) {
     final scale = e.f64(0x78);
-    var value = '';
-    if (scale.isFinite && scale > 0) {
-      // 0x11 at 0x2C past the points is on every sample, all labelled in
-      // whole units. Other formats aren't known: keep two decimals.
-      final v = length * scale;
-      value = e.u32(tail + 0x2C) == 0x11
-          ? v.toStringAsFixed(0)
-          : v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
-    }
-    if (textIndex == 0xFFFF) return value;
-    if (textIndex != 0) return '';
-    final at = tail + 0x60;
-    return e._string(at, e.linkageStart - at).trim().replaceAll('*', value);
+    final measures = scale.isFinite && scale > 0;
+    if (textIndex == 0xFFFF) return measures ? '' : ' ';
+    if (textIndex != 0) return ' ';
+    final at = 0x130 + n * 48 + 0x60;
+    final typed = e
+        ._string(at, e.linkageStart - at)
+        .trim()
+        .replaceAll('*', measures ? '<>' : '');
+    return typed.isEmpty ? ' ' : typed;
   }
 
   /// A multiline, drawn as its work line (the offset lines of its profile

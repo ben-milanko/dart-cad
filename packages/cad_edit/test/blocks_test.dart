@@ -104,4 +104,69 @@ void main() {
     expect(f.attributes.last.text, 'plain');
     expect(f.block, 'DOOR');
   });
+
+  group('attribute definitions', () {
+    const definition = CadAttributeDefinition(
+      _p,
+      tag: 'NO',
+      text: '1',
+      prompt: 'Number?',
+      position: CadVec3(1, 0),
+      height: 2,
+      verify: true,
+    );
+
+    test('stay definitions when moved, copied or given properties', () {
+      final moved = transformEntity(definition, CadTransforms.move(5, 5));
+      final d = moved as CadAttributeDefinition;
+      expect(d.position, _at(6, 5));
+      expect((d.tag, d.text, d.prompt, d.verify), ('NO', '1', 'Number?', true));
+      final onLayer = withProps(d, const CadEntityProps(layer: 'Tags'));
+      expect((onLayer as CadAttributeDefinition).props.layer, 'Tags');
+      expect(entityTypeName(d), 'Attribute Definition');
+    });
+
+    test('copyDefinition replaces what it is given', () {
+      final d = copyDefinition(
+        definition,
+        tag: 'ID',
+        prompt: 'Which?',
+        hidden: true,
+        constant: true,
+      );
+      expect(
+        (d.tag, d.prompt, d.hidden, d.constant),
+        ('ID', 'Which?', true, true),
+      );
+      expect((d.text, d.height, d.verify), ('1', 2, true));
+      expect(copyDefinition(definition).prompt, 'Number?');
+    });
+
+    test('exploding keeps values, not definitions', () {
+      final d = CadDrawing(
+        blocks: {
+          'B': CadBlock(
+            'B',
+            entities: [
+              definition,
+              copyDefinition(definition, tag: 'MAKER', constant: true),
+              copyDefinition(definition, constant: true, hidden: true),
+            ],
+          ),
+        },
+      );
+      final parts = explodeEntity(
+        CadInsert(
+          _p,
+          block: 'B',
+          position: const CadVec3(10, 0),
+          attributes: [definition.value('12')],
+        ),
+        d,
+      )!.cast<CadAttribute>();
+      expect(parts.map((a) => (a.tag, a.text)), [('MAKER', '1'), ('NO', '12')]);
+      expect(parts.first, isNot(isA<CadAttributeDefinition>()));
+      expect(parts.first.position, _at(11, 0));
+    });
+  });
 }

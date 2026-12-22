@@ -279,6 +279,9 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get entityTolerance => 'Tolerans';
 
   @override
+  String get entityAttributeDefinition => 'Nitelik tanımı';
+
+  @override
   String get commandLine => 'Çizgi';
 
   @override
@@ -295,6 +298,9 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Metin';
+
+  @override
+  String get commandAttribute => 'Nitelik';
 
   @override
   String get commandPoint => 'Nokta';
@@ -388,6 +394,9 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Nokta';
+
+  @override
+  String get helpAttdef => 'Her blok başvurusunda kendi değeri olan metin';
 
   @override
   String get helpDimlinear => 'Yatay veya dikey ölçü';
@@ -543,6 +552,17 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Metni girin';
+
+  @override
+  String get promptAttributeTag => 'Niteliğin etiketini girin (boşluksuz adı)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Blok eklenirken sorulacak soruyu girin ya da soru yoksa Enter\'a basın';
+
+  @override
+  String get promptAttributeDefault =>
+      'Varsayılan değeri girin ya da yoksa Enter\'a basın';
 
   @override
   String get promptMtextCorner => 'Karşı köşeyi belirtin (veya genişlik yazın)';
@@ -1160,6 +1180,16 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
       'Nesneler hizalama noktalarına göre ölçeklensin mi? <Hayır>';
 
   @override
+  String get helpMview => 'Modeli bir yerleşimde, görünüm penceresinde göster';
+
+  @override
+  String get keywordFit => 'Sığdır';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Görünüm pencereleri bir yerleşime konur. Önce bir yerleşim açın.';
+
+  @override
   String get commandDonut => 'Halka';
 
   @override
@@ -1196,7 +1226,7 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get keywordMethod => 'Yöntem';
 
   @override
-  String get keywordFit => 'Uydurma';
+  String get keywordFitPoints => 'Uydurma';
 
   @override
   String get keywordControl => 'Kontrol';

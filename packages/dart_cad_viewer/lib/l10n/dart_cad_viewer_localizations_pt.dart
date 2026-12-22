@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get entityTolerance => 'Tolerância';
 
   @override
+  String get entityAttributeDefinition => 'Definição de atributo';
+
+  @override
   String get commandLine => 'Linha';
 
   @override
@@ -294,6 +297,9 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Texto';
+
+  @override
+  String get commandAttribute => 'Atributo';
 
   @override
   String get commandPoint => 'Ponto';
@@ -387,6 +393,10 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Ponto';
+
+  @override
+  String get helpAttdef =>
+      'Texto com um valor próprio em cada referência de um bloco';
 
   @override
   String get helpDimlinear => 'Cota horizontal ou vertical';
@@ -547,6 +557,18 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Digite o texto';
+
+  @override
+  String get promptAttributeTag =>
+      'Digite a etiqueta do atributo (o nome, sem espaços)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Digite a pergunta a fazer ao inserir o bloco, ou pressione Enter para nenhuma';
+
+  @override
+  String get promptAttributeDefault =>
+      'Digite o valor padrão, ou pressione Enter para nenhum';
 
   @override
   String get promptMtextCorner =>
@@ -1179,6 +1201,17 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
       'Dimensionar os objetos pelos pontos de alinhamento? <Não>';
 
   @override
+  String get helpMview =>
+      'Mostrar o modelo em um layout, em uma janela de visualização';
+
+  @override
+  String get keywordFit => 'Ajustar';
+
+  @override
+  String get noteViewportOnLayout =>
+      'As janelas de visualização ficam em um layout. Abra um layout primeiro.';
+
+  @override
   String get commandDonut => 'Anel';
 
   @override
@@ -1215,7 +1248,7 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get keywordMethod => 'Método';
 
   @override
-  String get keywordFit => 'Ajuste';
+  String get keywordFitPoints => 'Ajuste';
 
   @override
   String get keywordControl => 'Controle';

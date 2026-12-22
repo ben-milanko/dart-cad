@@ -351,6 +351,10 @@
   "@entityTolerance": {
     "description": "Object type name: a geometric tolerance frame."
   },
+  "entityAttributeDefinition": "Attribute Definition",
+  "@entityAttributeDefinition": {
+    "description": "Object type name: the definition of a block attribute (AutoCAD ATTDEF)."
+  },
   "commandLine": "Line",
   "@commandLine": {
     "description": "Draw command display name (tool palette, Undo label)."
@@ -374,6 +378,10 @@
   "commandText": "Text",
   "@commandText": {
     "description": "Draw command display name; also the placeholder text previewed at the cursor."
+  },
+  "commandAttribute": "Attribute",
+  "@commandAttribute": {
+    "description": "Draw command display name (ATTDEF): defines a block attribute; also the Undo label."
   },
   "commandPoint": "Point",
   "@commandPoint": {
@@ -498,6 +506,10 @@
   "helpPoint": "Point",
   "@helpPoint": {
     "description": "Help for POINT."
+  },
+  "helpAttdef": "Text each reference of a block has its own value for",
+  "@helpAttdef": {
+    "description": "Help for ATTDEF."
   },
   "helpDimlinear": "Horizontal or vertical dimension",
   "@helpDimlinear": {
@@ -704,6 +716,18 @@
   "promptEnterText": "Enter text",
   "@promptEnterText": {
     "description": "Command prompt (TEXT): type the text."
+  },
+  "promptAttributeTag": "Enter the attribute's tag (its name, without spaces)",
+  "@promptAttributeTag": {
+    "description": "Command prompt (ATTDEF): type the short name of the attribute."
+  },
+  "promptAttributeQuestion": "Enter the question to ask when the block is inserted, or press Enter for none",
+  "@promptAttributeQuestion": {
+    "description": "Command prompt (ATTDEF): type the question shown when the block is inserted."
+  },
+  "promptAttributeDefault": "Enter the default value, or press Enter for none",
+  "@promptAttributeDefault": {
+    "description": "Command prompt (ATTDEF): type the value the attribute has unless another is given."
   },
   "promptMtextCorner": "Specify opposite corner (or type a width)",
   "@promptMtextCorner": {
@@ -1533,6 +1557,18 @@
   "@promptAlignScale": {
     "description": "Command prompt (ALIGN): yes or no; No is what Enter accepts."
   },
+  "helpMview": "Show the model on a layout, in a viewport",
+  "@helpMview": {
+    "description": "Command help: MVIEW."
+  },
+  "keywordFit": "Fit",
+  "@keywordFit": {
+    "description": "Option of MVIEW: a viewport as big as the printable part of the paper. Typed as F."
+  },
+  "noteViewportOnLayout": "Viewports go on a layout. Open a layout first.",
+  "@noteViewportOnLayout": {
+    "description": "Command history when MVIEW is started in model space."
+  },
   "commandDonut": "Donut",
   "@commandDonut": {
     "description": "Command name in Undo labels (DONUT: a filled ring)."
@@ -1581,8 +1617,8 @@
   "@keywordMethod": {
     "description": "SPLINE option: choose between fit and control points."
   },
-  "keywordFit": "Fit",
-  "@keywordFit": {
+  "keywordFitPoints": "Fit",
+  "@keywordFitPoints": {
     "description": "SPLINE Method option: the curve passes through the points."
   },
   "keywordControl": "Control",

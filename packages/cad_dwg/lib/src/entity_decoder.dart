@@ -237,8 +237,9 @@ class DwgEntityDecoder {
       case DwgType.seqend:
       case DwgType.block:
       case DwgType.endblk:
-      case DwgType.attdef:
         return rec((_) => const []);
+      case DwgType.attdef:
+        return single(_definition(_text(o, p), o));
     }
     if (DwgType.isDimension(o.type)) {
       // The anonymous *D block holds the rendered dimension in WCS.
@@ -359,6 +360,15 @@ class DwgEntityDecoder {
     final (o, h) = b.open(handle) ?? (null, null);
     if (o == null || h == null || o.type != DwgType.attdef) return null;
     return _attribute(_text(o, _props(h)), o);
+  }
+
+  CadAttributeDefinition _definition(CadText t, DwgObject o) {
+    final a = _attribute(t, o);
+    // Definitions of several lines embed an MTEXT before the prompt.
+    if (a.tag.isEmpty) return CadAttributeDefinition.of(a);
+    if (o.version.isR2007Plus) o.data.readBit(); // locked in place
+    if (o.version.isR2010Plus) o.data.readRC();
+    return CadAttributeDefinition.of(a, prompt: o.readTV());
   }
 
   /// Reads the ATTRIB fields after the text [t].
@@ -559,7 +569,8 @@ class DwgEntityDecoder {
     final height = r.readBD();
     var target = CadVec3.zero, direction = CadVec3.unitZ, viewCenter = center;
     var twist = 0.0, viewHeight = height;
-    var frozen = 0;
+    // As in DXF group 90: 0x4000 is a locked view, 0x20000 switched off.
+    var frozen = 0, status = 0;
     if (o.version.isR2000Plus) {
       target = r.read3BD();
       direction = r.read3BD();
@@ -576,7 +587,7 @@ class DwgEntityDecoder {
       r.readBS(); // circle zoom
       if (o.version.isR2007Plus) r.readBS();
       frozen = r.readBL();
-      r.readBL(); // status flags
+      status = r.readBL();
     }
     final frozenLayers = [
       for (var i = 0; i < frozen; i++) b.layerName(o.readHandle()),
@@ -592,6 +603,8 @@ class DwgEntityDecoder {
       viewDirection: direction.length == 0 ? CadVec3.unitZ : direction,
       twist: twist,
       frozenLayers: frozenLayers,
+      on: status & 0x20000 == 0,
+      locked: status & 0x4000 != 0,
     );
   }
 
