@@ -360,9 +360,15 @@ class _ViewerPageState extends State<ViewerPage> {
   Future<void> _pick() async {
     if (!await _confirmDiscard()) return;
     if (!mounted) return;
+    const extensions = ['dwg', 'dxf', 'dgn'];
     final group = XTypeGroup(
       label: _l.drawingsFileType,
-      extensions: const ['dwg', 'dgn'],
+      extensions: [
+        ...extensions,
+        // GTK matches the case too, and CAD files are often PLAN.DWG.
+        if (defaultTargetPlatform == TargetPlatform.linux)
+          for (final e in extensions) e.toUpperCase(),
+      ],
       uniformTypeIdentifiers: const ['public.data'],
     );
     final XFile? file;
