@@ -30,7 +30,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 và V8';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 và V8, PDF';
 
   @override
   String get recentFiles => 'Gần đây';
@@ -154,7 +154,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Không phải tệp DWG, DXF hoặc DGN';
+  String get notADrawing => 'Không phải tệp DWG, DXF, DGN hoặc PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -167,7 +167,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'Thả tệp DWG, DXF hoặc DGN để mở';
+  String get dropToOpen => 'Thả tệp DWG, DXF, DGN hoặc PDF để mở';
 
   @override
   String get info => 'Thông tin';
@@ -1251,4 +1251,101 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get styleShadedWithEdges => 'Tô bóng có cạnh';
+
+  @override
+  String get importPdf => 'Nhập PDF…';
+
+  @override
+  String get importPdfAsDrawing => 'Nhập thành bản vẽ…';
+
+  @override
+  String get importPdfTitle => 'Nhập PDF';
+
+  @override
+  String get importButton => 'Nhập';
+
+  @override
+  String get importPdfPages => 'Trang';
+
+  @override
+  String importPdfThisPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'Trang này ($pageString)';
+  }
+
+  @override
+  String importPdfAllPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Tất cả $countString trang';
+  }
+
+  @override
+  String get importPdfScale => 'Tỷ lệ';
+
+  @override
+  String get importPdfScaleHelp =>
+      'Tỷ lệ ghi trên tờ bản vẽ, để chiều dài đúng kích thước thật.';
+
+  @override
+  String get importPdfScaleFound => 'Tìm thấy trong PDF.';
+
+  @override
+  String get importPdfInto => 'Nhập vào';
+
+  @override
+  String get importPdfInclude => 'Bao gồm';
+
+  @override
+  String get importPdfText => 'Văn bản';
+
+  @override
+  String get importPdfFills => 'Vùng tô';
+
+  @override
+  String get importPdfPictures => 'Hình ảnh';
+
+  @override
+  String importPdfDone(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã nhập $countString đối tượng từ $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdfOnlyPictures =>
+      'Đây là bản quét hoặc hình ảnh nên không thể chỉnh sửa từng đường.';
+
+  @override
+  String importPdfLeftOut(String items) {
+    return 'Bị bỏ qua: $items';
+  }
+
+  @override
+  String importPdfNothing(String name) {
+    return 'Không tìm thấy gì để nhập trong $name';
+  }
+
+  @override
+  String pdfNeedsPassword(String name) {
+    return '$name được bảo vệ bằng mật khẩu nên không thể mở';
+  }
+
+  @override
+  String picturesNotSaved(String files) {
+    return 'Các hình ảnh này từ PDF không có trong tệp: $files';
+  }
 }
