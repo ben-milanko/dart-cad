@@ -394,7 +394,7 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get helpDimaligned => 'दो बिंदुओं के संरेखित डाइमेंशन';
 
   @override
-  String get helpHatch => 'बंद पॉलीलाइन और वृत्त भरें';
+  String get helpHatch => 'किसी क्षेत्र या बंद ऑब्जेक्ट को भरें';
 
   @override
   String get helpStretch => 'क्रॉसिंग विंडो के अंदर के बिंदु खींचें';
@@ -676,6 +676,11 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get promptDimLocation => 'डाइमेंशन लाइन का स्थान निर्दिष्ट करें';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'हैच करने के लिए क्षेत्र के अंदर क्लिक करें ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'बंद सीमाएँ चुनें, हैच के लिए Enter ($pattern)';
   }
@@ -789,7 +794,24 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'हैच करने के लिए बंद पॉलीलाइन या वृत्त चुनें।';
+      'चुने गए ऑब्जेक्ट किसी बंद क्षेत्र को नहीं घेरते।';
+
+  @override
+  String get noteHatchNoArea => 'उस बिंदु के चारों ओर कोई बंद क्षेत्र नहीं है।';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'बाउंड्री में गैप: $countString। सबसे चौड़ा $size, $point पर।',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => 'चयन में कुछ भी सिरे से सिरा नहीं जुड़ता।';

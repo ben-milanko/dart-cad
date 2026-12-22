@@ -396,7 +396,7 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get helpDimaligned => 'İki noktaya hizalı ölçü';
 
   @override
-  String get helpHatch => 'Kapalı çoklu çizgileri ve daireleri doldur';
+  String get helpHatch => 'Bir alanı veya kapalı nesneleri doldur';
 
   @override
   String get helpStretch => 'Kesişen penceredeki noktaları esnet';
@@ -674,6 +674,11 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Ölçü çizgisinin konumunu belirtin';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Taranacak alanın içine tıklayın ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Kapalı sınırları seçin, taramak için Enter ($pattern)';
   }
@@ -787,7 +792,24 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Taramak için kapalı çoklu çizgiler veya daireler seçin.';
+      'Seçilen nesneler kapalı bir alanı çevrelemiyor.';
+
+  @override
+  String get noteHatchNoArea => 'O noktanın çevresinde kapalı alan yok.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sınırda $countString boşluk var, en genişi $size, konumu $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => 'Seçimde uç uca bağlanan nesne yok.';

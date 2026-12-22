@@ -68,6 +68,10 @@ abstract class CadCommand {
   /// object snap, and the pick box shows.
   bool get picksObjects => false;
 
+  /// True when the next click only has to land inside an area: where it is
+  /// counts, so no object snap, ortho or grid moves it.
+  bool get picksInside => false;
+
   bool _done = false;
 
   /// Finished or cancelled; the controller drops it.
@@ -173,7 +177,7 @@ const commandHelp = <(String, String, String)>[
   ('POINT', 'PO', 'Point'),
   ('DIMLINEAR', 'DLI', 'Horizontal or vertical dimension'),
   ('DIMALIGNED', 'DAL', 'Dimension aligned to two points'),
-  ('HATCH', 'H', 'Fill closed polylines and circles'),
+  ('HATCH', 'H', 'Fill an area or closed objects'),
   ('STRETCH', 'S', 'Stretch the points inside a crossing window'),
   ('MATCHPROP', 'MA', 'Copy properties from one object to others'),
   ('JOIN', 'J', 'Join connected lines, arcs and polylines'),
@@ -2433,32 +2437,62 @@ class DimensionCommand extends CadCommand {
   String? readout(Offset cursor) => null;
 }
 
-/// HATCH: fills the selected closed polylines and circles with the
-/// current pattern (Solid, Lines or Cross; typed at any point).
+/// HATCH: click inside an area to fill it with the current pattern (Solid,
+/// Lines or Cross; typed at any point), leaving out the shapes in it, and
+/// again for another; Enter ends. With the Object option, or when something
+/// is selected already, it fills the selected objects instead.
 class HatchCommand extends _SelectionCommand {
-  // Always asks (keeping any current selection), so the pattern can be
-  // chosen first; Enter hatches.
-  HatchCommand(super.c) {
-    _selecting = true;
-  }
+  HatchCommand(super.c);
+
+  /// Filling objects. It always asks, so the pattern can be chosen first.
+  late bool _object = c.selection.isNotEmpty;
+
+  /// Kept from one click to the next, as long as the drawing is the same.
+  CadRegionFinder? _finder;
+  int? _finderVersion;
+
+  String? _result;
+  List<CadGap> _gaps = const [];
 
   @override
   String get name => 'HATCH';
 
   @override
-  String get prompt => _selecting
-      ? c.selectionPrompt ??
-            s.promptHatchSelect(hatchPatternLabel(c.hatchPattern, s))
-      : selectedPrompt;
+  bool get selecting => _object;
+
+  @override
+  bool get picksInside => !_object;
+
+  @override
+  String get prompt {
+    final pattern = hatchPatternLabel(c.hatchPattern, s);
+    return _object
+        ? c.selectionPrompt ?? s.promptHatchSelect(pattern)
+        : s.promptHatchPick(pattern);
+  }
 
   @override
   String get selectedPrompt => '';
 
   @override
-  List<String> get keywords => const ['Solid', 'Lines', 'Cross'];
+  String? get result => _result;
+
+  @override
+  List<String> get keywords => [
+    'Solid',
+    'Lines',
+    'Cross',
+    if (!_object) 'Object',
+  ];
 
   @override
   bool keyword(String k) {
+    if (k == 'O' && !_object) {
+      _object = true;
+      _result = null;
+      _gaps = const [];
+      return true;
+    }
     c.hatchPattern = switch (k) {
       'S' => CadHatchPattern.solid,
       'L' => CadHatchPattern.lines,
@@ -2468,21 +2502,103 @@ class HatchCommand extends _SelectionCommand {
     return const {'S', 'L', 'C'}.contains(k);
   }
 
+  // Waits for Enter even when objects are selected.
+  @override
+  void started() {}
+
+  @override
+  void enter() {
+    if (_object && c.selection.isNotEmpty) _begin();
+    finish();
+  }
+
+  @override
+  void point(Offset p) {
+    final entities = c.entities;
+    if (_finderVersion != c.contentVersion) {
+      _finder = CadRegionFinder(entities, c.drawing, include: c.isLayerVisible);
+      _finderVersion = c.contentVersion;
+    }
+    final finder = _finder!;
+    final region = finder.at(p.dx, p.dy);
+    // A gap much smaller than the area was likely meant to be closed, when
+    // the click fills something larger around it.
+    _gaps = region == null
+        ? finder.gapsAround(p.dx, p.dy)
+        : finder.gapsAround(p.dx, p.dy, share: 0.01);
+    _result = null;
+    if (region != null) {
+      final around = finder.entitiesOf(region);
+      c.addEntities([
+        _fill(region, [for (final i in around) entities[i]], _v(p)),
+      ], label: s.commandHatch);
+      // The hatch bounds nothing, so it needn't be looked at again.
+      _finderVersion = c.contentVersion;
+    }
+    if (_gaps.isNotEmpty) {
+      final g = _gaps.first;
+      c.note(
+        _result = s.noteHatchGap(
+          _gaps.length,
+          c.formatMeasurement(g.length),
+          '${c.formatCoordinate((g.x0 + g.x1) / 2)}, '
+          '${c.formatCoordinate((g.y0 + g.y1) / 2)}',
+        ),
+      );
+    } else if (region == null) {
+      c.note(_result = s.noteHatchNoArea);
+    }
+  }
+
+  CadHatch _fill(CadRegion r, List<CadEntity> boundary, CadVec3 seed) =>
+      hatchFor(
+        c.newProps,
+        r.outer,
+        c.hatchPattern,
+        c.textHeight,
+        holes: r.holes,
+        boundary: boundary,
+        seed: seed,
+      );
+
   @override
   void begin() {
-    final made = <CadEntity>[];
-    for (final e in c.selection) {
-      final loop = hatchLoopOf(e);
-      if (loop == null) continue;
-      made.add(hatchFor(c.newProps, loop, c.hatchPattern, c.textHeight));
-    }
+    final es = c.selection;
+    final finder = CadRegionFinder(es, c.drawing);
+    final made = [
+      for (final r in finder.filled())
+        _fill(r, [
+          for (final i in finder.entitiesOf(r)) es[i],
+        ], CadVec3(r.interior.$1, r.interior.$2)),
+    ];
     if (made.isEmpty) {
       c.note(s.noteHatchNeedsClosed);
     } else {
       c.clearSelection();
       c.addEntities(made, label: s.commandHatch);
     }
-    finish();
+  }
+
+  /// Rings and bridges the gaps found.
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    final px = 1 / math.max(c.scale, 1e-12);
+    return [
+      for (final g in _gaps) ...[
+        CadLine(
+          c.newProps,
+          start: CadVec3(g.x0, g.y0),
+          end: CadVec3(g.x1, g.y1),
+        ),
+        // Three close together make one that is easy to see.
+        for (final r in const [10, 11, 12])
+          CadCircle(
+            c.newProps,
+            center: CadVec3((g.x0 + g.x1) / 2, (g.y0 + g.y1) / 2),
+            radius: g.length / 2 + r * px,
+          ),
+      ],
+    ];
   }
 }
 

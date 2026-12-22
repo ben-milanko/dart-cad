@@ -396,7 +396,7 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Розмір, паралельний двом точкам';
 
   @override
-  String get helpHatch => 'Заливка замкнених поліліній і кіл';
+  String get helpHatch => 'Заповнити область або замкнені об’єкти';
 
   @override
   String get helpStretch => 'Розтягнути точки всередині січної рамки';
@@ -671,6 +671,11 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Положення розмірної лінії';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Клацніть усередині області для штрихування ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Виберіть замкнені контури, Enter — штрихувати ($pattern)';
   }
@@ -788,7 +793,25 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Виберіть замкнені полілінії або кола для штрихування.';
+      'Вибрані об’єкти не обмежують замкнену область.';
+
+  @override
+  String get noteHatchNoArea => 'Навколо цієї точки немає замкненої області.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Розривів у контурі: $countString. Найширший: $size у точці $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => 'У наборі немає об’єктів, з’єднаних кінцями.';

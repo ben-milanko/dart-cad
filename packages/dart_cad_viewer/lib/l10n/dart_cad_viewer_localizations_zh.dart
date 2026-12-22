@@ -393,7 +393,7 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get helpDimaligned => '与两点对齐的标注';
 
   @override
-  String get helpHatch => '填充闭合多段线和圆';
+  String get helpHatch => '填充区域或闭合对象';
 
   @override
   String get helpStretch => '拉伸窗交窗口内的点';
@@ -661,6 +661,11 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get promptDimLocation => '指定尺寸线位置';
 
   @override
+  String promptHatchPick(String pattern) {
+    return '在要填充的区域内单击 ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return '选择闭合边界，按 Enter 填充（$pattern）';
   }
@@ -767,7 +772,24 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   }
 
   @override
-  String get noteHatchNeedsClosed => '请选择要填充的闭合多段线或圆。';
+  String get noteHatchNeedsClosed => '所选对象未围成闭合区域。';
+
+  @override
+  String get noteHatchNoArea => '该点周围没有闭合区域。';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '边界有 $countString 处缺口，最宽 $size，位于 $point。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => '选择集中没有首尾相连的对象。';
@@ -1371,7 +1393,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get helpDimaligned => '對齊兩點的標註';
 
   @override
-  String get helpHatch => '填滿封閉的聚合線和圓';
+  String get helpHatch => '填滿區域或封閉物件';
 
   @override
   String get helpStretch => '拉伸框選窗內的點';
@@ -1639,6 +1661,11 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get promptDimLocation => '指定標註線位置';
 
   @override
+  String promptHatchPick(String pattern) {
+    return '在要填滿的區域內按一下 ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return '選取封閉邊界，按 Enter 填充（$pattern）';
   }
@@ -1745,7 +1772,24 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   }
 
   @override
-  String get noteHatchNeedsClosed => '請選取要填充的封閉聚合線或圓。';
+  String get noteHatchNeedsClosed => '所選物件未圍成封閉區域。';
+
+  @override
+  String get noteHatchNoArea => '該點周圍沒有封閉區域。';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '邊界有 $countString 處缺口，最寬 $size，位於 $point。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => '選集中沒有首尾相連的物件。';

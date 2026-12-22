@@ -860,4 +860,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetWidth => '幅';
+
+  @override
+  String get sheetStartCorner => '始点のコーナー';
+
+  @override
+  String get sheetEndCorner => '終点のコーナー';
+
+  @override
+  String get sheetCornerOpen => '開く';
+
+  @override
+  String get sheetCornerMeet => '端を突き合わせる';
+
+  @override
+  String get sheetCornerCovers => '相手を覆う';
+
+  @override
+  String get sheetCornerCovered => '相手に覆われる';
+
+  @override
+  String get sheetGap => 'すき間';
+
+  @override
+  String get sheetCloseCorners => 'コーナーを閉じる';
 }

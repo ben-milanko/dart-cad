@@ -397,7 +397,7 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Cote alignée sur deux points';
 
   @override
-  String get helpHatch => 'Remplit les polylignes fermées et les cercles';
+  String get helpHatch => 'Remplir une zone ou des objets fermés';
 
   @override
   String get helpStretch =>
@@ -686,6 +686,11 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       'Spécifiez l\'emplacement de la ligne de cote';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Cliquez dans une zone à hachurer ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Choisissez des contours fermés, Enter pour hachurer ($pattern)';
   }
@@ -802,7 +807,26 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Choisissez des polylignes fermées ou des cercles à hachurer.';
+      'Les objets sélectionnés n’entourent pas de zone fermée.';
+
+  @override
+  String get noteHatchNoArea => 'Aucune zone fermée autour de ce point.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Le contour a $countString ouvertures, la plus large de $size en $point.',
+      one: 'Le contour a une ouverture de $size en $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins =>

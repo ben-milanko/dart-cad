@@ -395,7 +395,7 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Wymiar wyrównany do dwóch punktów';
 
   @override
-  String get helpHatch => 'Wypełnij zamknięte polilinie i okręgi';
+  String get helpHatch => 'Wypełnij obszar lub zamknięte obiekty';
 
   @override
   String get helpStretch => 'Rozciągnij punkty wewnątrz okna przecinającego';
@@ -673,6 +673,11 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Określ położenie linii wymiarowej';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Kliknij wewnątrz obszaru do kreskowania ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Wybierz zamknięte obwiednie, Enter, aby kreskować ($pattern)';
   }
@@ -790,7 +795,25 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Wybierz zamknięte polilinie lub okręgi do kreskowania.';
+      'Wybrane obiekty nie otaczają zamkniętego obszaru.';
+
+  @override
+  String get noteHatchNoArea => 'Brak zamkniętego obszaru wokół tego punktu.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Przerwy w obwiedni: $countString. Najszersza: $size w punkcie $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => 'Nic w wyborze nie łączy się końcami.';

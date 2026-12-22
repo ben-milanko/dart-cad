@@ -396,7 +396,7 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Kích thước thẳng hàng theo hai điểm';
 
   @override
-  String get helpHatch => 'Tô đa tuyến kín và đường tròn';
+  String get helpHatch => 'Tô một vùng hoặc các đối tượng kín';
 
   @override
   String get helpStretch => 'Kéo giãn các điểm trong cửa sổ cắt';
@@ -673,6 +673,11 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Chỉ định vị trí đường kích thước';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Nhấp vào bên trong vùng cần tô mặt cắt ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Chọn biên kín, Enter để tô ($pattern)';
   }
@@ -786,7 +791,24 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Chọn đa tuyến kín hoặc đường tròn để tô mặt cắt.';
+      'Các đối tượng đã chọn không bao quanh vùng kín nào.';
+
+  @override
+  String get noteHatchNoArea => 'Không có vùng kín quanh điểm đó.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đường biên có $countString khe hở, rộng nhất $size tại $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins =>

@@ -234,5 +234,13 @@
   "sheetRoundHole": "Lỗ tròn",
   "sheetRectangularHole": "Lỗ chữ nhật",
   "sheetDeleteHole": "Xóa lỗ",
-  "sheetWidth": "Chiều rộng"
+  "sheetWidth": "Chiều rộng",
+  "sheetStartCorner": "Góc đầu",
+  "sheetEndCorner": "Góc cuối",
+  "sheetCornerOpen": "Mở",
+  "sheetCornerMeet": "Các cạnh gặp nhau",
+  "sheetCornerCovers": "Che mép kia",
+  "sheetCornerCovered": "Bị mép kia che",
+  "sheetGap": "Khe hở",
+  "sheetCloseCorners": "Khép góc"
 }

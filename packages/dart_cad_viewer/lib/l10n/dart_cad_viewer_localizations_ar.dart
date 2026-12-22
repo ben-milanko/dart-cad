@@ -395,7 +395,7 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get helpDimaligned => 'بُعد موازٍ لنقطتين';
 
   @override
-  String get helpHatch => 'ملء الخطوط المتعددة المغلقة والدوائر';
+  String get helpHatch => 'تعبئة مساحة أو كائنات مغلقة';
 
   @override
   String get helpStretch => 'مط النقاط داخل نافذة التقاطع';
@@ -664,6 +664,11 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get promptDimLocation => 'حدد موضع خط البُعد';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'انقر داخل مساحة لتهشيرها ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'حدد حدودًا مغلقة، ثم Enter للتهشير ($pattern)';
   }
@@ -779,8 +784,24 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   }
 
   @override
-  String get noteHatchNeedsClosed =>
-      'حدد خطوطًا متعددة مغلقة أو دوائر لتهشيرها.';
+  String get noteHatchNeedsClosed => 'الكائنات المحددة لا تحيط بمساحة مغلقة.';
+
+  @override
+  String get noteHatchNoArea => 'لا توجد مساحة مغلقة حول هذه النقطة.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الفجوات في الحدود: $countString. أوسعها $size عند $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => 'لا شيء في التحديد متصل طرفًا بطرف.';
