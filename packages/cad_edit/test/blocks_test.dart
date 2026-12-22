@@ -1,0 +1,107 @@
+import 'dart:math' as math;
+
+import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_model/cad_model.dart';
+import 'package:test/test.dart';
+
+const _p = CadEntityProps();
+
+const _tag = CadAttribute(
+  _p,
+  tag: 'NO',
+  text: '7',
+  position: CadVec3(12, 5),
+  height: 1,
+);
+
+const _door = CadInsert(
+  _p,
+  block: 'DOOR',
+  position: CadVec3(10, 5),
+  columns: 2,
+  columnSpacing: 30,
+  attributes: [
+    _tag,
+    CadText(_p, text: 'plain', position: CadVec3(10, 6), height: 1),
+  ],
+  clip: [CadVec3(10, 5), CadVec3(12, 5), CadVec3(12, 7)],
+);
+
+Matcher _at(double x, double y) => isA<CadVec3>()
+    .having((p) => p.x, 'x', closeTo(x, 1e-9))
+    .having((p) => p.y, 'y', closeTo(y, 1e-9));
+
+void main() {
+  group('placeInsert', () {
+    test('moves the attributes and clip along', () {
+      final e = placeInsert(_door, x: 100, y: 50);
+      expect(e.position, _at(100, 50));
+      expect(e.attributes.first.position, _at(102, 50));
+      expect(e.clip.last, _at(102, 52));
+      expect(e.columnSpacing, 30);
+    });
+
+    test('turns about the insertion point', () {
+      final e = placeInsert(_door, rotation: math.pi / 2);
+      expect(e.position, _at(10, 5));
+      expect(e.rotation, math.pi / 2);
+      expect(e.attributes.first.position, _at(10, 7));
+      expect(e.attributes.first.rotation, closeTo(math.pi / 2, 1e-9));
+    });
+
+    test('scales along the axes of a turned block', () {
+      final turned = placeInsert(_door, rotation: math.pi / 2);
+      final e = placeInsert(turned, scaleX: 3);
+      expect(e.scale, const CadVec3(3, 1, 1));
+      expect(e.attributes.first.position, _at(10, 11));
+      expect(e.attributes.first.height, closeTo(1, 1e-9));
+      expect(e.attributes.first.widthFactor, closeTo(3, 1e-9));
+      expect(placeInsert(e, scaleX: 1).attributes.first.position, _at(10, 7));
+      expect(placeInsert(turned, scaleY: 2).attributes[1].position, _at(8, 5));
+    });
+
+    test('a negative scale mirrors and keeps the text readable', () {
+      final e = placeInsert(_door, scaleX: -1);
+      expect(e.scale.x, -1);
+      final a = e.attributes.first;
+      expect(a.hAlign, CadTextHAlign.right);
+      expect(a.alignPoint, _at(8, 5));
+      expect(a.rotation, closeTo(0, 1e-9));
+    });
+
+    test('ignores a zero scale, and gives one to a flat block', () {
+      expect(placeInsert(_door, scaleX: 0, scaleY: 0).scale, _door.scale);
+      const flat = CadInsert(
+        _p,
+        block: 'B',
+        position: CadVec3.zero,
+        scale: CadVec3(0, 0, 1),
+      );
+      expect(
+        placeInsert(flat, scaleX: 2, scaleY: 2).scale,
+        const CadVec3(2, 2, 1),
+      );
+    });
+
+    test('leaves blocks outside the drawing plane alone', () {
+      const e = CadInsert(
+        _p,
+        block: 'B',
+        position: CadVec3.zero,
+        normal: CadVec3(1, 0, 0),
+      );
+      expect(placeInsert(e, x: 5), same(e));
+    });
+  });
+
+  test('withAttributeValues replaces by position', () {
+    final e = withAttributeValues(_door, [null, 'other']);
+    expect(e.attributes.first, same(_tag));
+    expect(e.attributes.last.text, 'other');
+    final f = withAttributeValues(_door, ['8']);
+    final a = f.attributes.first as CadAttribute;
+    expect((a.tag, a.text), ('NO', '8'));
+    expect(f.attributes.last.text, 'plain');
+    expect(f.block, 'DOOR');
+  });
+}

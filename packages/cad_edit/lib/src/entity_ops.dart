@@ -268,6 +268,8 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         normal: n,
         clip: [for (final c in e.clip) mo.map(c)],
       );
+    case CadDimension():
+      return _dimension(e, m);
     case CadViewport():
       final s = _decompose(m).s;
       return CadViewport(
@@ -396,6 +398,39 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         gap: e.gap * s,
       );
   }
+}
+
+/// Moved, a dimension keeps its picture. Turned, scaled or mirrored it is
+/// drawn again: what it measures may have changed, while the size of its
+/// text and arrowheads comes from its style.
+CadDimension _dimension(CadDimension e, CadMatrix m) {
+  final position = e.textPosition;
+  final moved = e.copyWith(
+    points: [for (final q in e.points) m.map(q)],
+    textPosition: position == null ? null : m.map(position),
+  );
+  List<CadEntity> picture() => [
+    for (final part in e.picture) transformEntity(part, m),
+  ];
+  if (m.a == 1 && m.e == 1 && m.b == 0 && m.c == 0 && m.d == 0 && m.f == 0) {
+    return moved.copyWith(picture: picture());
+  }
+  final (mo, n) = _ocsMatrix(m, e.normal);
+  double turned(double a) =>
+      _angleOf(mo.mapVector(CadVec3(math.cos(a), math.sin(a))));
+  final mirror = _decompose(mo).mirror;
+  final placed = moved.copyWith(
+    angle: turned(e.angle),
+    oblique: e.oblique == 0 ? 0 : turned(e.oblique),
+    // Level text stays readable in a mirrored drawing.
+    horizontal: mirror
+        ? _readable(turned(e.horizontal), e.horizontal).$1
+        : turned(e.horizontal),
+    textRotation: mirror ? -e.textRotation : e.textRotation,
+    leaderLength: e.leaderLength * _decompose(mo).s,
+    normal: n,
+  );
+  return placed.redrawn() ?? placed.copyWith(picture: picture());
 }
 
 /// [e] with some fields replaced.
@@ -623,6 +658,7 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
     normal: e.normal,
   ),
   CadInsert() => _insert(e, p, e.attributes),
+  CadDimension() => e.copyWith(props: p),
   CadViewport() => _viewport(e, p, e.frozenLayers),
   CadHatch() => CadHatch(
     p,
@@ -675,6 +711,10 @@ CadInsert _insert(CadInsert e, CadEntityProps p, List<CadText> attributes) =>
       clip: e.clip,
     );
 
+/// [e] with other attributes.
+CadInsert withAttributes(CadInsert e, List<CadText> attributes) =>
+    _insert(e, e.props, attributes);
+
 CadViewport _viewport(CadViewport e, CadEntityProps p, List<String> frozen) =>
     CadViewport(
       p,
@@ -691,11 +731,13 @@ CadViewport _viewport(CadViewport e, CadEntityProps p, List<String> frozen) =>
     );
 
 /// Layers [e] itself has objects on: its own, and those of a block
-/// reference's attributes.
+/// reference's attributes or a dimension's picture.
 Iterable<String> layersOf(CadEntity e) => [
   e.props.layer,
   if (e is CadInsert)
     for (final a in e.attributes) a.props.layer,
+  if (e is CadDimension)
+    for (final part in e.picture) ...layersOf(part),
 ];
 
 /// [e] with every mention of the layer [from] (in any case) changed to
@@ -718,6 +760,15 @@ CadEntity withLayerRenamed(CadEntity e, String from, String? to) {
             ? copyText(a, props: a.props.copyWith(layer: to))
             : a,
     ]);
+  }
+  if (out is CadDimension && to != null) {
+    final before = out.picture;
+    final picture = [
+      for (final part in before) withLayerRenamed(part, from, to),
+    ];
+    if (picture.indexed.any((x) => !identical(x.$2, before[x.$1]))) {
+      out = out.copyWith(picture: picture);
+    }
   }
   if (out is CadViewport && out.frozenLayers.any(named)) {
     out = _viewport(out, out.props, [
@@ -770,6 +821,7 @@ String entityTypeName(CadEntity e) => switch (e) {
     block.startsWith('*D') || block.startsWith('*d')
         ? 'Dimension'
         : 'Block Reference',
+  CadDimension() => 'Dimension',
   CadViewport() => 'Viewport',
   CadHatch() => 'Hatch',
   CadLeader() => 'Leader',

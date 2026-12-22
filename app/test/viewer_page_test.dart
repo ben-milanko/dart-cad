@@ -705,6 +705,61 @@ void main() {
     await settle(t);
     expect(c.entities.whereType<CadText>().single.text, 'World');
   });
+
+  testWidgets('ATTEDIT and a double-click edit block attributes', (t) async {
+    final c = await newDrawing(t);
+    Future<void> run(String command) async {
+      c.runCommand(command);
+      await settle(t);
+    }
+
+    await run('ATTEDIT');
+    expect(find.textContaining('Select a block'), findsOneWidget);
+
+    c.drawing.blocks['DOOR'] = CadBlock(
+      'DOOR',
+      entities: [line(0, 0, 100, 0), line(100, 0, 100, 80)],
+    );
+    c.addEntities([
+      const CadInsert(
+        CadEntityProps(),
+        block: 'DOOR',
+        position: CadVec3.zero,
+        attributes: [
+          CadAttribute(
+            CadEntityProps(),
+            tag: 'NO',
+            text: '12',
+            position: CadVec3(20, 20),
+            height: 10,
+          ),
+        ],
+      ),
+    ], select: true);
+    c.zoomExtents();
+    await settle(t);
+    String value() => (c.entities.single as CadInsert).attributes.single.text;
+
+    await run('ATE');
+    await t.enterText(find.widgetWithText(TextField, 'NO').last, '14');
+    await t.tap(find.text('OK'));
+    await settle(t);
+    expect(value(), '14');
+
+    final at = onCanvas(t, c, const Offset(50, 0));
+    for (var i = 0; i < 2; i++) {
+      final g = await t.startGesture(at, kind: PointerDeviceKind.mouse);
+      await g.up();
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    await settle(t);
+    expect(find.text('Edit attributes: DOOR'), findsOneWidget);
+    await t.enterText(find.widgetWithText(TextField, 'NO').last, '15');
+    await t.tap(find.text('OK'));
+    await settle(t);
+    expect(value(), '15');
+  });
+
   testWidgets('status bar fits a 760 px window with the side panel open', (
     t,
   ) async {

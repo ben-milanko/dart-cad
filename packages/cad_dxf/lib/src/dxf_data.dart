@@ -8,33 +8,10 @@ import 'dxf_tags.dart';
 class DxfDrawingData {
   /// Header variables by name (`$PDMODE`), each a single number.
   final header = <String, DxfTag>{};
-  final dimStyles = <DxfDimStyle>[];
 
   /// Plot settings by layout name (`Model` for model space).
   final plotSettings = <String, List<DxfTag>>{};
 }
-
-/// A dimension style: its plain values, and the names behind its handles.
-class DxfDimStyle {
-  DxfDimStyle(this.name, this.values);
-  final String name;
-  final List<DxfTag> values;
-
-  /// Text style (group 340).
-  String? textStyle;
-
-  /// Arrowhead blocks by group code (341 to 344).
-  final blocks = <int, String>{};
-}
-
-/// Size and block name of a leader's arrowhead from its dimension style's
-/// DIMSCALE, DIMASZ and DIMLDRBLK. A scale of 0 (fit to the layout) is
-/// taken as 1.
-(double, String) leaderArrow({
-  required double scale,
-  required double size,
-  String? block,
-}) => (size * (scale == 0 ? 1 : scale), block ?? '');
 
 /// A colour of a dimension style.
 CadColor dimColor(double aci) => switch (aci.toInt()) {
@@ -42,6 +19,63 @@ CadColor dimColor(double aci) => switch (aci.toInt()) {
   final i when i >= 1 && i <= 255 => CadIndexColor(i),
   _ => CadColor.byLayer,
 };
+
+/// [c] as a colour number of a dimension style.
+int dimColorIndex(CadColor c) => switch (c) {
+  CadByBlock() => 0,
+  CadByLayer() => 256,
+  CadIndexColor(:final index) => index,
+  CadTrueColor(:final rgb) => nearestAci(rgb),
+};
+
+bool _dimColorCode(int c) => c >= 176 && c <= 178;
+
+/// The values of a dimension style, or a dimension's overrides of it, from
+/// [tags]. Those naming other records by handle are left to the caller.
+Map<int, Object> dimValues(Iterable<DxfTag> tags) {
+  final out = <int, Object>{};
+  int? units;
+  for (final t in tags) {
+    if (t.code == 270) units = int.tryParse(t.value.trim());
+    if (!_dimStyleCode(t.code)) continue;
+    if (t.code < 10) {
+      out[t.code] = unescapeDxfString(t.value);
+      continue;
+    }
+    final n = double.tryParse(t.value.trim());
+    if (n == null || !n.isFinite) continue;
+    out[t.code] = _dimColorCode(t.code)
+        ? dimColor(n)
+        : dimRealCode(t.code)
+        ? n
+        : n.toInt();
+  }
+  // Before R2000 one number held the unit and how fractions stack.
+  if (units != null && !out.containsKey(CadDimVar.lengthUnit)) {
+    out[CadDimVar.lengthUnit] = switch (units) {
+      6 => 4,
+      7 => 5,
+      8 => 6,
+      _ => units,
+    };
+  }
+  return out;
+}
+
+/// Whether [code] of a dimension style holds a real number.
+bool dimRealCode(int code) => code <= 59 || (code >= 140 && code <= 149);
+
+/// The tags for [values], again without the ones naming other records.
+List<DxfTag> dimTags(Map<int, Object> values) => [
+  for (final MapEntry(key: code, :value) in values.entries)
+    if (_dimStyleCode(code))
+      DxfTag(code, switch (value) {
+        final CadColor c => '${dimColorIndex(c)}',
+        final num n when dimRealCode(code) => formatDxfDouble(n.toDouble()),
+        final num n => '${n.toInt()}',
+        _ => escapeDxfString('$value'),
+      }),
+];
 
 /// Header variables carried over: single numbers that R2000 has, change
 /// how the drawing looks or measures, and refer to nothing else.
@@ -87,8 +121,6 @@ bool _plotCode(int c) =>
     (c >= 140 && c <= 143) ||
     (c >= 147 && c <= 149);
 
-List<DxfTag> keptDimStyleTags(Iterable<DxfTag> tags) =>
-    _kept(tags, _dimStyleCode);
 List<DxfTag> keptPlotTags(Iterable<DxfTag> tags) => _kept(tags, _plotCode);
 
 List<DxfTag> _kept(Iterable<DxfTag> tags, bool Function(int) known) => [

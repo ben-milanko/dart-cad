@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'color.dart';
 import 'entities.dart';
 import 'geometry.dart';
+import 'text_width.dart';
 
 /// What a tolerance frame looks like, as plain entities.
 extension CadToleranceParts on CadTolerance {
@@ -68,7 +69,7 @@ extension CadToleranceParts on CadTolerance {
         );
       }
       if (strokes.letter case final l?) {
-        final w = _width(l) * h * 0.7;
+        final w = approximateTextWidth(l) * h * 0.7;
         letters(l, u - w / 2, v, w, h * 0.7);
       }
     }
@@ -178,23 +179,7 @@ class _Piece {
   final bool symbol;
 
   /// Relative to the text height.
-  double get width => symbol ? 1.4 : _width(text);
-}
-
-/// About how wide [s] comes out in a plain sans-serif, relative to its
-/// height. The text is fitted to this, so it only has to look natural.
-double _width(String s) {
-  var w = 0.0;
-  for (final c in s.split('')) {
-    w += switch (c) {
-      '.' || ',' || ' ' || ':' || "'" || 'I' || 'i' || 'l' || '|' => 0.4,
-      '-' || '(' || ')' || '/' || '°' => 0.5,
-      'M' || 'W' || 'm' => 1.15,
-      _ when c.toUpperCase() == c && c.toLowerCase() != c => 0.95,
-      _ => 0.78,
-    };
-  }
-  return w;
+  double get width => symbol ? 1.4 : approximateTextWidth(text);
 }
 
 /// How a letter of the gdt font is drawn, in text heights from its middle:

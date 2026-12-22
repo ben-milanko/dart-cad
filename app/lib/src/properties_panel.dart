@@ -445,21 +445,71 @@ class PropertiesPanel extends StatelessWidget {
           ro(l.propHeight, c.formatMeasurement(e.height)),
           ro(l.propPosition, '${f(e.position.x)}, ${f(e.position.y)}'),
         ]);
-      case CadInsert():
+      case CadInsert(:final position, :final scale):
+        // A dimension's block sits at the origin, and one turned out of the
+        // drawing plane has coordinates of its own.
+        final placeable = e.normal.isUnitZ && !e.block.startsWith('*');
         out.addAll([
           ro(l.propName, e.block),
-          ro(l.propPosition, '${f(e.position.x)}, ${f(e.position.y)}'),
-          ro(
-            l.propScale,
-            '${e.scale.x.toStringAsPrecision(4)}, ${e.scale.y.toStringAsPrecision(4)}',
-          ),
-          ro(l.propRotation, c.formatAngle(deg(e.rotation), 2)),
-          if (e.attributes.isNotEmpty)
-            for (final a in e.attributes)
-              ro(
-                a is CadAttribute && a.tag.isNotEmpty ? a.tag : l.propAttribute,
-                a.text,
+          if (placeable) ...[
+            num(l.propPointX, position.x, (v) => placeInsert(e, x: v)),
+            num(l.propPointY, position.y, (v) => placeInsert(e, y: v)),
+            num(l.propScaleX, scale.x, (v) => placeInsert(e, scaleX: v)),
+            num(l.propScaleY, scale.y, (v) => placeInsert(e, scaleY: v)),
+            num(
+              l.propRotation,
+              deg(e.rotation),
+              (v) => placeInsert(e, rotation: v * math.pi / 180),
+            ),
+          ] else ...[
+            ro(l.propPosition, '${f(position.x)}, ${f(position.y)}'),
+            ro(
+              l.propScale,
+              '${scale.x.toStringAsPrecision(4)}, ${scale.y.toStringAsPrecision(4)}',
+            ),
+            ro(l.propRotation, c.formatAngle(deg(e.rotation), 2)),
+          ],
+          if (e.attributes.isNotEmpty) _Section(l.sectionAttributes, theme),
+          for (final (i, a) in e.attributes.indexed)
+            if (_isConstant(a))
+              ro(_attributeName(a, l), a.text)
+            else
+              _Row(
+                _attributeName(a, l),
+                _TextField(
+                  value: a.text,
+                  onSubmit: (v) => c.replaceEntity(
+                    e,
+                    withAttributeValues(e, [
+                      for (var k = 0; k < i; k++) null,
+                      v,
+                    ]),
+                    label: l.editAttributes,
+                  ),
+                ),
               ),
+        ]);
+      case CadDimension():
+        out.addAll([
+          _Row(
+            l.propContents,
+            _TextField(
+              // What was typed over the measurement, or the measurement.
+              value: e.text.isEmpty ? '<>' : e.text,
+              onSubmit: (v) {
+                final next = e
+                    .copyWith(text: v.trim() == '<>' ? '' : v)
+                    .redrawn();
+                if (next != null) c.replaceEntity(e, next, label: l.editText);
+              },
+            ),
+          ),
+          if (e.measurement case final m?)
+            ro(
+              e.isAngular ? l.propAngle : l.propLength,
+              e.isAngular ? c.formatAngle(deg(m), 2) : c.formatMeasurement(m),
+            ),
+          ro(l.propStyle, e.style.name),
         ]);
       case CadPoint(:final position):
         out.addAll([
@@ -784,6 +834,131 @@ class _TextFieldState extends State<_TextField> {
       if (v != widget.value) widget.onSubmit(v);
     },
   );
+}
+
+bool _isConstant(CadText a) => a is CadAttribute && a.constant;
+
+String _attributeName(CadText a, AppLocalizations l) =>
+    a is CadAttribute && a.tag.isNotEmpty ? a.tag : l.propAttribute;
+
+/// Double-click on [e]: edits a text's contents or a block's attributes.
+Future<void> editEntityDialog(
+  BuildContext context,
+  CadViewController c,
+  CadEntity e,
+) => e is CadInsert
+    ? editAttributesDialog(context, c, e)
+    : editTextDialog(context, c, e);
+
+/// Edits the attribute values of [e], all in one step. Nothing happens
+/// when it has none.
+Future<void> editAttributesDialog(
+  BuildContext context,
+  CadViewController c,
+  CadInsert e,
+) async {
+  if (e.attributes.isEmpty) return;
+  final label = appL10n(context).editAttributes;
+  final values = await showDialog<List<String>>(
+    context: context,
+    builder: (context) => _AttributesDialog(
+      insert: e,
+      prompts: {
+        for (final d
+            in c.drawing.block(e.block)?.attributeDefinitions ??
+                const <CadAttributeDefinition>[])
+          d.attribute.tag.toUpperCase(): d.prompt,
+      },
+    ),
+  );
+  if (values == null) return;
+  final changed = [
+    for (final (i, a) in e.attributes.indexed) values[i] != a.text,
+  ].contains(true);
+  if (changed) {
+    c.replaceEntity(e, withAttributeValues(e, values), label: label);
+  }
+}
+
+/// A field for each attribute of a block; pops the values in their order.
+class _AttributesDialog extends StatefulWidget {
+  const _AttributesDialog({required this.insert, required this.prompts});
+
+  final CadInsert insert;
+
+  /// What the block asks for each attribute, by upper-case tag.
+  final Map<String, String> prompts;
+
+  @override
+  State<_AttributesDialog> createState() => _AttributesDialogState();
+}
+
+class _AttributesDialogState extends State<_AttributesDialog> {
+  late final _fields = [
+    for (final a in widget.insert.attributes)
+      TextEditingController(text: a.text),
+  ];
+
+  @override
+  void dispose() {
+    for (final f in _fields) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  void _accept() => Navigator.pop(context, [for (final f in _fields) f.text]);
+
+  @override
+  Widget build(BuildContext context) {
+    final l = appL10n(context);
+    final attributes = widget.insert.attributes;
+    final first = attributes.indexWhere((a) => !_isConstant(a));
+    final last = attributes.lastIndexWhere((a) => !_isConstant(a));
+    return AlertDialog(
+      title: Text('${l.editAttributes}: ${widget.insert.block}'),
+      content: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (i, a) in attributes.indexed)
+                TextField(
+                  controller: _fields[i],
+                  autofocus: i == first,
+                  enabled: !_isConstant(a),
+                  textInputAction: i == last
+                      ? TextInputAction.done
+                      : TextInputAction.next,
+                  decoration: InputDecoration(
+                    labelText: _attributeName(a, l),
+                    helperText: switch (a) {
+                      CadAttribute(:final tag) => _prompt(tag),
+                      _ => null,
+                    },
+                  ),
+                  onSubmitted: i == last ? (_) => _accept() : null,
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        FilledButton(onPressed: _accept, child: Text(l.ok)),
+      ],
+    );
+  }
+
+  /// The block's question, unless it only repeats the tag.
+  String? _prompt(String tag) {
+    final p = widget.prompts[tag.toUpperCase()] ?? '';
+    return p.isEmpty || p.toUpperCase() == tag.toUpperCase() ? null : p;
+  }
 }
 
 /// Edits a text entity's contents in a dialog (double-click on text).
