@@ -85,6 +85,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Alcune parti di questo file non sono state lette e andranno perse.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Modifiche che non possono essere salvate in DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Il salvataggio in DGN è una novità. Controlla il file salvato in MicroStation prima di farvi affidamento.';
+
+  @override
   String get saveCopy => 'Salva una copia…';
 
   @override
@@ -98,6 +107,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dxfFileType => 'Disegno DXF';
+
+  @override
+  String get dgnFileType => 'Disegno DGN';
 
   @override
   String get drawingsFileType => 'Disegni';
@@ -230,6 +242,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Salva come DXF…';
+
+  @override
+  String get saveAsDgn => 'Salva come DGN…';
 
   @override
   String get addShxFonts => 'Aggiungi font SHX…';

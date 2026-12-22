@@ -86,6 +86,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Teile dieser Datei konnten nicht gelesen werden und gehen verloren.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Änderungen, die nicht als DGN gespeichert werden können: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Das Speichern als DGN ist neu. Prüfen Sie die gespeicherte Datei in MicroStation, bevor Sie sich darauf verlassen.';
+
+  @override
   String get saveCopy => 'Kopie speichern…';
 
   @override
@@ -99,6 +108,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dxfFileType => 'DXF-Zeichnung';
+
+  @override
+  String get dgnFileType => 'DGN-Zeichnung';
 
   @override
   String get drawingsFileType => 'Zeichnungen';
@@ -231,6 +243,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Als DXF speichern…';
+
+  @override
+  String get saveAsDgn => 'Als DGN speichern…';
 
   @override
   String get addShxFonts => 'SHX-Schriften hinzufügen…';
