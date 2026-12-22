@@ -160,6 +160,12 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'J' || 'JOIN' => JoinCommand(c),
       'DLI' || 'DIMLINEAR' => DimensionCommand(c),
       'DAL' || 'DIMALIGNED' => DimensionCommand(c, aligned: true),
+      'DRA' || 'DIMRADIUS' => RadialDimensionCommand(c),
+      'DDI' || 'DIMDIAMETER' => RadialDimensionCommand(c, diameter: true),
+      'DAN' || 'DIMANGULAR' => AngularDimensionCommand(c),
+      'DOR' || 'DIMORDINATE' => OrdinateDimensionCommand(c),
+      'DCO' || 'DIMCONTINUE' => NextDimensionCommand(c),
+      'DBA' || 'DIMBASELINE' => NextDimensionCommand(c, baseline: true),
       'LEN' || 'LENGTHEN' => LengthenCommand(c),
       'DIV' || 'DIVIDE' => DivideCommand(c),
       'ME' || 'MEASURE' => DivideCommand(c, measure: true),
@@ -183,6 +189,12 @@ const commandHelp = <(String, String, String)>[
   ('POINT', 'PO', 'Point'),
   ('DIMLINEAR', 'DLI', 'Horizontal or vertical dimension'),
   ('DIMALIGNED', 'DAL', 'Dimension aligned to two points'),
+  ('DIMRADIUS', 'DRA', 'Radius of a circle or arc'),
+  ('DIMDIAMETER', 'DDI', 'Diameter of a circle or arc'),
+  ('DIMANGULAR', 'DAN', 'Angle between lines, of an arc or at a vertex'),
+  ('DIMORDINATE', 'DOR', 'X or Y coordinate of a point'),
+  ('DIMCONTINUE', 'DCO', 'Dimensions in a row from the last one'),
+  ('DIMBASELINE', 'DBA', 'Dimensions from the same start as the last one'),
   ('HATCH', 'H', 'Fill an area or closed objects'),
   ('STRETCH', 'S', 'Stretch the points inside a crossing window'),
   ('MATCHPROP', 'MA', 'Copy properties from one object to others'),
@@ -2381,6 +2393,10 @@ class PolarArrayCommand extends _SelectionCommand {
   }
 }
 
+/// The style new dimensions start from.
+CadDimStyle _dimStyle(CadViewController c) =>
+    c.drawing.dimStyle('Standard') ?? const CadDimStyle('Standard');
+
 /// DIMLINEAR and DIMALIGNED: two extension line origins, then where the
 /// dimension line goes. A linear dimension is horizontal or vertical
 /// depending on which side of the points the line is placed.
@@ -2392,6 +2408,30 @@ class DimensionCommand extends CadCommand {
 
   @override
   String get name => aligned ? 'DIMALIGNED' : 'DIMLINEAR';
+
+  /// The other kinds of dimension, as AutoCAD's DIM offers them. Angular
+  /// comes before the other word that starts with A.
+  static const _others = {
+    'Angular': 'DIMANGULAR',
+    'aliGned': 'DIMALIGNED',
+    'Radius': 'DIMRADIUS',
+    'Diameter': 'DIMDIAMETER',
+    'Ordinate': 'DIMORDINATE',
+    'Continue': 'DIMCONTINUE',
+    'Baseline': 'DIMBASELINE',
+  };
+
+  @override
+  List<String> get keywords =>
+      _p1 == null && !aligned ? _others.keys.toList() : const [];
+
+  @override
+  bool keyword(String k) {
+    for (final e in _others.entries) {
+      if (keyFor(e.key) == k) return c.runCommand(e.value);
+    }
+    return false;
+  }
 
   @override
   String get prompt => _p1 == null
@@ -2421,7 +2461,7 @@ class DimensionCommand extends CadCommand {
     at: _v(at),
     direction: _direction(at),
     textHeight: c.textHeight,
-    style: c.drawing.dimStyle('Standard') ?? const CadDimStyle('Standard'),
+    style: _dimStyle(c),
   );
 
   @override
@@ -2446,6 +2486,345 @@ class DimensionCommand extends CadCommand {
     }
     return [?_dimension(cursor)];
   }
+
+  @override
+  String? readout(Offset cursor) => null;
+}
+
+/// A dimension command whose last pick places a dimension: [dimension]
+/// gives it for the cursor there.
+abstract class _PlacedDimensionCommand extends CadCommand {
+  _PlacedDimensionCommand(super.c);
+
+  /// Whether everything but the place is known.
+  bool get placing;
+
+  CadDimension? dimension(Offset at);
+
+  /// Adds the dimension at [p] and ends.
+  void place(Offset p) {
+    final e = dimension(p);
+    if (e == null) return;
+    c.addEntities([e], label: s.commandDimension);
+    finish();
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) =>
+      placing ? [?dimension(cursor)] : const [];
+
+  @override
+  String? readout(Offset cursor) => null;
+}
+
+/// DIMRADIUS and DIMDIAMETER: a circle, arc or polyline arc, then where the
+/// text goes.
+class RadialDimensionCommand extends _PlacedDimensionCommand {
+  RadialDimensionCommand(super.c, {this.diameter = false});
+
+  final bool diameter;
+  CadArcCurve? _arc;
+
+  @override
+  String get name => diameter ? 'DIMDIAMETER' : 'DIMRADIUS';
+
+  @override
+  String get prompt => _arc == null ? s.promptDimArc : s.promptDimLocation;
+
+  @override
+  bool get picksObjects => _arc == null;
+
+  @override
+  bool get placing => _arc != null;
+
+  @override
+  CadDimension? dimension(Offset at) => newRadialDimension(
+    c.newProps,
+    center: CadVec3(_arc!.cx, _arc!.cy),
+    radius: _arc!.r,
+    at: _v(at),
+    diameter: diameter,
+    textHeight: c.textHeight,
+    style: _dimStyle(c),
+  );
+
+  @override
+  void point(Offset p) {
+    if (_arc != null) return place(p);
+    final e = c.visibleEntityAt(p);
+    if (e == null) return;
+    switch (curveAt(e, (p.dx, p.dy))) {
+      case final CadArcCurve arc:
+        _arc = arc;
+      case _:
+        c.note(s.noteDimArc);
+    }
+  }
+}
+
+/// DIMANGULAR: two lines, an arc, or a circle and a second point on it;
+/// Enter instead takes a vertex and a point on each side. Then where the
+/// arc of the dimension goes.
+class AngularDimensionCommand extends _PlacedDimensionCommand {
+  AngularDimensionCommand(super.c);
+
+  /// The first line picked.
+  CadSegment? _line;
+
+  /// Giving points: the vertex, then one on each side.
+  bool _byPoints = false;
+  List<CadVec3> _sides = const [];
+
+  @override
+  String get name => 'DIMANGULAR';
+
+  @override
+  String get prompt => placing
+      ? s.promptDimArcLocation
+      : _byPoints
+      ? switch (_sides.length) {
+          0 => s.promptDimVertex,
+          1 => s.promptDimAngleFirst,
+          _ => s.promptDimAngleSecond,
+        }
+      : _line == null
+      ? s.promptDimAngle
+      : s.promptDimSecondLine;
+
+  @override
+  bool get picksObjects => !_byPoints && !placing;
+
+  @override
+  Offset? get base => _byPoints && !placing && _sides.isNotEmpty
+      ? Offset(_sides.first.x, _sides.first.y)
+      : null;
+
+  @override
+  bool get placing => _sides.length >= 3;
+
+  @override
+  CadDimension? dimension(Offset at) => newAngularDimension(
+    c.newProps,
+    sides: _sides,
+    at: _v(at),
+    textHeight: c.textHeight,
+    style: _dimStyle(c),
+  );
+
+  @override
+  void enter() {
+    if (_line == null && !_byPoints && !placing) {
+      _byPoints = true;
+    } else {
+      finish();
+    }
+  }
+
+  @override
+  void point(Offset p) {
+    if (placing) return place(p);
+    if (_byPoints) {
+      if (_sides.isEmpty || _v(p) != _sides.first) _sides = [..._sides, _v(p)];
+      return;
+    }
+    final e = c.visibleEntityAt(p);
+    if (e == null) return;
+    final first = _line;
+    switch (curveAt(e, (p.dx, p.dy))) {
+      case final CadArcCurve arc when first == null:
+        final center = CadVec3(arc.cx, arc.cy);
+        CadVec3 on(double a) =>
+            center + CadVec3(math.cos(a), math.sin(a)) * arc.r;
+        if (arc.full) {
+          // From where it was picked to a second point.
+          _byPoints = true;
+          _sides = [center, on((p - Offset(arc.cx, arc.cy)).direction)];
+        } else {
+          _sides = [center, on(arc.start), on(arc.start + arc.sweep)];
+        }
+      case final CadSegment line:
+        if (first == null) {
+          _line = line;
+          return;
+        }
+        final sides = [
+          for (final l in [first, line]) ...[
+            CadVec3(l.x0, l.y0),
+            CadVec3(l.x1, l.y1),
+          ],
+        ];
+        final u = sides[1] - sides[0], v = sides[3] - sides[2];
+        if ((u.x * v.y - u.y * v.x).abs() <= 1e-9 * u.length * v.length) {
+          c.note(s.noteDimParallel);
+        } else {
+          _sides = sides;
+        }
+      case _:
+        c.note(first == null ? s.noteDimAngle : s.noteDimLine);
+    }
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) => placing || base == null
+      ? super.preview(cursor)
+      : [
+          for (final q in [..._sides.skip(1), _v(cursor)])
+            CadLine(c.newProps, start: _sides.first, end: q),
+        ];
+}
+
+/// DIMORDINATE: a point, then the end of the leader, which going up or down
+/// gives the point's X and sideways its Y, unless an option says which.
+class OrdinateDimensionCommand extends _PlacedDimensionCommand {
+  OrdinateDimensionCommand(super.c);
+
+  Offset? _feature;
+  bool? _alongX;
+
+  @override
+  String get name => 'DIMORDINATE';
+
+  @override
+  String get prompt =>
+      _feature == null ? s.promptDimFeature : s.promptDimLeaderEnd;
+
+  @override
+  List<String> get keywords =>
+      _feature == null ? const [] : const ['Xdatum', 'Ydatum'];
+
+  @override
+  Offset? get base => _feature;
+
+  @override
+  bool get placing => _feature != null;
+
+  @override
+  CadDimension? dimension(Offset at) => at == _feature
+      ? null
+      : newOrdinateDimension(
+          c.newProps,
+          datum: CadVec3.zero,
+          feature: _v(_feature!),
+          end: _v(at),
+          alongX: _alongX,
+          textHeight: c.textHeight,
+          style: _dimStyle(c),
+        );
+
+  @override
+  bool keyword(String k) {
+    if (_feature == null) return false;
+    _alongX = k == 'X';
+    return true;
+  }
+
+  @override
+  void point(Offset p) {
+    if (_feature == null) {
+      _feature = p;
+    } else {
+      place(p);
+    }
+  }
+}
+
+/// DIMCONTINUE and DIMBASELINE: more dimensions from the last one in the
+/// space, or from one that is picked, until Enter.
+class NextDimensionCommand extends CadCommand {
+  NextDimensionCommand(super.c, {this.baseline = false});
+
+  final bool baseline;
+
+  /// What to go on from, and whether from its first extension line; the
+  /// ones before it are there for Undo.
+  final _from = <(CadDimension, bool)>[];
+  bool _selecting = false;
+
+  @override
+  String get name => baseline ? 'DIMBASELINE' : 'DIMCONTINUE';
+
+  @override
+  void started() {
+    final picked = c.selection.length == 1 ? c.selection : const <CadEntity>[];
+    final last = [...c.entities, ...picked].reversed
+        .whereType<CadDimension>()
+        .where(canContinueDimension)
+        .firstOrNull;
+    if (last == null) {
+      c.note(s.noteDimNone);
+      finish();
+    } else {
+      _from.add((last, false));
+    }
+  }
+
+  @override
+  String get prompt => _selecting ? s.promptDimSelect : s.promptDimSecond;
+
+  @override
+  List<String> get keywords =>
+      _selecting ? const [] : ['Select', if (_from.length > 1) 'Undo'];
+
+  @override
+  bool get picksObjects => _selecting;
+
+  @override
+  bool keyword(String k) {
+    if (k == 'S') {
+      _selecting = true;
+      return true;
+    }
+    // As in LINE, controller.undo() would cancel the command.
+    c.session.undo();
+    _from.removeLast();
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (_selecting) {
+      _selecting = false;
+    } else {
+      finish();
+    }
+  }
+
+  CadDimension? _next(Offset p) {
+    final (from, first) = _from.last;
+    return nextDimension(
+      from,
+      _v(p),
+      baseline: baseline,
+      fromFirst: first,
+      props: c.newProps,
+    );
+  }
+
+  @override
+  void point(Offset p) {
+    if (_selecting) {
+      final e = c.visibleEntityAt(p);
+      if (e == null) return;
+      if (e is! CadDimension || !canContinueDimension(e)) {
+        c.note(s.noteDimContinue);
+        return;
+      }
+      // The end nearer the pick; a baseline is the one that stays.
+      _from
+        ..clear()
+        ..add((e, nearFirstExtension(e, _v(p)) != baseline));
+      _selecting = false;
+      return;
+    }
+    final e = _next(p);
+    if (e == null) return;
+    c.addEntities([e], label: s.commandDimension);
+    _from.add((e, false));
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) =>
+      _selecting || _from.isEmpty ? const [] : [?_next(cursor)];
 
   @override
   String? readout(Offset cursor) => null;
