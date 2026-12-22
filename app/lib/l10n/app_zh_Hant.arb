@@ -234,5 +234,13 @@
   "sheetRoundHole": "圓孔",
   "sheetRectangularHole": "矩形孔",
   "sheetDeleteHole": "刪除孔",
-  "sheetWidth": "寬度"
+  "sheetWidth": "寬度",
+  "sheetStartCorner": "起點角",
+  "sheetEndCorner": "終點角",
+  "sheetCornerOpen": "開放",
+  "sheetCornerMeet": "邊緣相接",
+  "sheetCornerCovers": "蓋住另一個",
+  "sheetCornerCovered": "被另一個蓋住",
+  "sheetGap": "間隙",
+  "sheetCloseCorners": "閉合角"
 }

@@ -72,11 +72,51 @@ class BendRelief {
   final double? depth;
 }
 
+enum CornerStyle {
+  /// Each flange stops where its bend does.
+  open,
+
+  /// Both reach the corner, their inside faces meeting.
+  meet,
+
+  /// The flange that comes first round the outline covers the end of the
+  /// second.
+  firstOver,
+  secondOver,
+}
+
+/// How two flanges on neighbouring edges meet at the corner between them.
+class CornerJoint {
+  const CornerJoint({this.style = CornerStyle.open, this.gap = 0});
+
+  final CornerStyle style;
+
+  /// Space left between the two flanges, for welding or for the tools.
+  final double gap;
+}
+
+/// A corner where two flanges could be closed: both reach it, bend the same
+/// way, and it isn't an inside corner.
+class SheetCorner {
+  const SheetCorner({
+    required this.first,
+    required this.second,
+    required this.joint,
+  });
+
+  /// Paths of the flanges before and after the corner, going round the
+  /// piece counter-clockwise. The first one's [SheetFlange.endCorner] holds
+  /// [joint].
+  final List<int> first, second;
+  final CornerJoint joint;
+}
+
 /// A bend along an edge and the flat piece beyond it.
 ///
 /// The flat piece has its own coordinates: X along the bend from its start,
 /// Y away from the bend. Its edges are numbered 0 (the bend), 1, 2 (the far
-/// edge) and 3, so more flanges can grow from 1 to 3.
+/// edge) and 3, so more flanges can grow from 1 to 3. At a closed corner
+/// the piece is wider than its bend, and X can be negative.
 class SheetFlange {
   const SheetFlange({
     required this.edge,
@@ -90,6 +130,7 @@ class SheetFlange {
     this.measure = FlangeLength.outside,
     this.startMiter = 0,
     this.endMiter = 0,
+    this.endCorner = const CornerJoint(),
     this.relief = const BendRelief(),
     this.allowance,
     this.unbent = false,
@@ -120,6 +161,12 @@ class SheetFlange {
   /// Angles, radians, that narrow the flange towards its far edge. "Start"
   /// is the side nearer the start of the parent's edge.
   final double startMiter, endMiter;
+
+  /// How it meets the flange after it, at the end of its edge. Has no
+  /// effect where there is none (see [SheetMetalPart.corners]). A closed
+  /// corner sets the angle of both flanges' sides there, in place of their
+  /// miters.
+  final CornerJoint endCorner;
   final BendRelief relief;
 
   /// This bend's flat length, overriding the part's [BendRule].
@@ -146,6 +193,8 @@ class SheetFlange {
     'measure': measure.name,
     'startMiter': startMiter,
     'endMiter': endMiter,
+    if (endCorner.style != CornerStyle.open)
+      'endCorner': {'style': endCorner.style.name, 'gap': endCorner.gap},
     'relief': {
       'shape': relief.shape.name,
       'width': ?relief.width,
@@ -173,6 +222,13 @@ class SheetFlange {
       measure: FlangeLength.values.byName(m['measure'] as String),
       startMiter: _number(m['startMiter']),
       endMiter: _number(m['endMiter']),
+      endCorner: switch (m['endCorner']) {
+        null => const CornerJoint(),
+        final c => CornerJoint(
+          style: CornerStyle.values.byName((c as Map)['style'] as String),
+          gap: _number(c['gap']),
+        ),
+      },
       relief: BendRelief(
         shape: ReliefShape.values.byName(r['shape'] as String),
         width: maybe(r['width']),
@@ -197,6 +253,7 @@ class SheetFlange {
     FlangeLength? measure,
     double? startMiter,
     double? endMiter,
+    CornerJoint? endCorner,
     BendRelief? relief,
     double? allowance,
     bool? unbent,
@@ -214,6 +271,7 @@ class SheetFlange {
     measure: measure ?? this.measure,
     startMiter: startMiter ?? this.startMiter,
     endMiter: endMiter ?? this.endMiter,
+    endCorner: endCorner ?? this.endCorner,
     relief: relief ?? this.relief,
     allowance: allowance ?? this.allowance,
     unbent: unbent ?? this.unbent,
@@ -359,6 +417,32 @@ class SheetMetalPart {
     return loop;
   }
 
+  /// The corners that can be closed, in every piece.
+  List<SheetCorner> get corners {
+    final out = <SheetCorner>[];
+    void visit(_Piece piece, List<int> path) {
+      for (final (a, b) in piece.corners) {
+        out.add(
+          SheetCorner(
+            first: [...path, a.index],
+            second: [...path, b.index],
+            joint: a.flange.endCorner,
+          ),
+        );
+      }
+      for (final s in piece.path) {
+        if (s.bend case final b?) visit(b.child, [...path, b.index]);
+      }
+    }
+
+    visit(_solve(), const []);
+    return out;
+  }
+
+  /// Sets how the flange at [first] meets the one after it.
+  SheetMetalPart joinCorner(List<int> first, CornerJoint joint) =>
+      updateFlange(first, (f) => f.copyWith(endCorner: joint));
+
   static List<SheetFlange> _update(
     List<SheetFlange> list,
     List<int> path,
@@ -458,6 +542,7 @@ class SheetMetalPart {
     required bool attached,
     required String name,
     double ownRadius = 0,
+    double ownWidth = 0,
   }) {
     final n = loop.length;
     final byEdge = <int, List<_Bend>>{};
@@ -527,9 +612,34 @@ class SheetMetalPart {
       corners[i] = [c];
     }
 
+    // Flanges that meet at the corner after edge i.
+    final meeting = <(_Bend, _Bend)>[];
+    for (var i = attached ? 1 : 0; i < n; i++) {
+      final j = (i + 1) % n;
+      final a = byEdge[i]?.last, b = byEdge[j]?.first;
+      if (a == null || b == null) continue;
+      if (a.flange.endInset > 1e-9 || b.flange.startInset > 1e-9) continue;
+      final p = edges[i], q = edges[j];
+      if (_closeCorner(
+        a,
+        b,
+        sin: p.ux * q.uy - p.uy * q.ux,
+        cos: p.ux * q.ux + p.uy * q.uy,
+      )) {
+        meeting.add((a, b));
+      }
+    }
+
     final path = <_Step>[];
     for (var i = 0; i < n; i++) {
       final e = edges[i];
+      if (attached && i == 0) {
+        // The piece can be wider than its bend, which comes first.
+        path
+          ..add(_Step(0, 0))
+          ..add(_Step(ownWidth, 0));
+        continue;
+      }
       for (final c in corners[i]) {
         path.add(_Step(c.x, c.y));
       }
@@ -550,6 +660,7 @@ class SheetMetalPart {
         name: 'edge $i of $name',
       );
     }
+    if (attached) path.add(_Step(corners[0].last.x, corners[0].last.y));
     _dropRepeats(path);
     final outline = [for (final s in path) s.vertex];
     if (loopArea(outline) <= 0 || loopsCross(flattenLoop(outline))) {
@@ -564,7 +675,107 @@ class SheetMetalPart {
       ],
       attached: attached,
       ownRadius: ownRadius,
+      corners: meeting,
     );
+  }
+
+  /// Widens or narrows [a] and [b], which meet at a corner that turns by an
+  /// angle of [sin] and [cos], as the joint between them asks. Returns
+  /// whether they are flanges that can be closed.
+  bool _closeCorner(
+    _Bend a,
+    _Bend b, {
+    required double sin,
+    required double cos,
+  }) {
+    final t = thickness;
+    final (sa, sb) = (math.sin(a.flange.angle), math.sin(b.flange.angle));
+    final (ca, cb) = (math.cos(a.flange.angle), math.cos(b.flange.angle));
+    if (sin < 1e-3 ||
+        sa < 1e-3 ||
+        sb < 1e-3 ||
+        a.flange.down != b.flange.down) {
+      return false;
+    }
+    final joint = a.flange.endCorner;
+    if (joint.style == CornerStyle.open) return true;
+    if (!(joint.gap >= 0) || !joint.gap.isFinite) {
+      throw SheetMetalException('The gap at a corner can\'t be negative');
+    }
+
+    // A face of a flange, inside or outside, at the end of its bend: how
+    // far out from the bend's start it is, and how high above the inside
+    // face of the parent. Beyond it the face climbs at the flange's angle.
+    (double, double) face(_Bend f, double s, double c, bool outside) {
+      final r = f.radius + (outside ? t : 0);
+      return (r * s, f.radius - r * c);
+    }
+
+    // How far past the corner a flange can go before the given one of its
+    // faces meets a face of the other: at the end of its bend, and the
+    // increase for each unit up the flange. Out and up from the parent's
+    // edges, both faces are straight lines, and the distances from two
+    // edges at an angle give the position along either.
+    (double, double) reach(
+      (double, double) own,
+      double s,
+      double c,
+      (double, double) other,
+      double so,
+      double co,
+    ) {
+      final out = other.$1 + (own.$2 - other.$2) * co / so;
+      return ((out - own.$1 * cos) / sin, (s * co / so - c * cos) / sin);
+    }
+
+    // Where a flange stops to stay the gap clear of the other's inside
+    // face: the nearer of what its own two faces allow.
+    _Side clear(
+      (double, double) Function(bool outside) own,
+      double s,
+      double c,
+      (double, double) other,
+      double so,
+      double co,
+    ) {
+      final (x, slope) = reach(own(false), s, c, other, so, co);
+      final (y, _) = reach(own(true), s, c, other, so, co);
+      return _Side(math.min(x, y) - joint.gap / sin, slope);
+    }
+
+    // Where a flange's inside face meets the other's outside face.
+    _Side cover(
+      (double, double) own,
+      double s,
+      double c,
+      (double, double) other,
+      double so,
+      double co,
+    ) {
+      final (x, slope) = reach(own, s, c, other, so, co);
+      return _Side(x, slope);
+    }
+
+    (double, double) faceA(bool outside) => face(a, sa, ca, outside);
+    (double, double) faceB(bool outside) => face(b, sb, cb, outside);
+    switch (joint.style) {
+      case CornerStyle.open:
+        break;
+      case CornerStyle.meet:
+        // Half the gap each, across the corner.
+        final back = joint.gap / math.sqrt(2 * (1 + cos));
+        final (x, sx) = reach(faceA(false), sa, ca, faceB(false), sb, cb);
+        final (y, sy) = reach(faceB(false), sb, cb, faceA(false), sa, ca);
+        a.endSide = _Side(x - back, sx);
+        b.startSide = _Side(y - back, sy);
+      case CornerStyle.firstOver:
+        a.endSide = cover(faceA(false), sa, ca, faceB(true), sb, cb);
+        b.startSide = clear(faceB, sb, cb, faceA(false), sa, ca);
+      case CornerStyle.secondOver:
+        a.endSide = clear(faceA, sa, ca, faceB(false), sb, cb);
+        b.startSide = cover(faceB(false), sb, cb, faceA(true), sa, ca);
+    }
+    return true;
   }
 
   /// Adds edge [e]'s flanges and reliefs to [path], after its start corner.
@@ -665,10 +876,17 @@ class SheetMetalPart {
           }
         }
       }
-      add(start, b.shift);
+      // A bend that would run into its neighbour stops short of the corner,
+      // leaving a strip too small to need a relief.
+      final first = start + (b.startSide?.short ?? 0);
+      final last = end - (b.endSide?.short ?? 0);
+      if (last - first < 1e-6) {
+        throw SheetMetalException('No room for the flange on $name');
+      }
+      add(first, b.shift);
       path.last.bend = b;
-      b.width = end - start;
-      add(end, b.shift);
+      b.width = last - first;
+      add(last, b.shift);
       u = end;
       v = b.shift;
       previous = b;
@@ -737,13 +955,15 @@ class SheetMetalPart {
     final f = b.flange;
     final w = b.width, h = b.flat;
     // X runs against the parent's edge, so the flange's start is at x = w.
-    final x1 = w - h * math.tan(f.startMiter), x0 = h * math.tan(f.endMiter);
+    final start = b.startSide ?? _Side(0, -math.tan(f.startMiter));
+    final end = b.endSide ?? _Side(0, -math.tan(f.endMiter));
+    final x1 = w + start.at(h), x0 = -end.at(h);
     if (x1 - x0 < 1e-6) {
       throw SheetMetalException('The miters leave no far edge on the flange');
     }
     b.outline = [
-      const CadPolylineVertex(0, 0),
-      CadPolylineVertex(w, 0),
+      CadPolylineVertex(-end.at(0), 0),
+      CadPolylineVertex(w + start.at(0), 0),
       CadPolylineVertex(x1, h),
       CadPolylineVertex(x0, h),
     ];
@@ -753,6 +973,7 @@ class SheetMetalPart {
       f.flanges,
       attached: true,
       ownRadius: b.radius,
+      ownWidth: w,
       name: 'the flange on $on',
     );
   }
@@ -1046,6 +1267,7 @@ class _Piece {
     this.holes, {
     required this.attached,
     required this.ownRadius,
+    required this.corners,
   });
 
   final List<_Step> path;
@@ -1057,6 +1279,22 @@ class _Piece {
   /// radius [ownRadius].
   final bool attached;
   final double ownRadius;
+
+  /// Flanges on it that meet and can be closed.
+  final List<(_Bend, _Bend)> corners;
+}
+
+/// The side of a flange at a closed corner: how far past its bend it goes,
+/// at the bend and for each unit further up.
+class _Side {
+  _Side(this.near, this.slope);
+  final double near, slope;
+
+  /// How much sooner the bend itself has to stop.
+  double get short => math.max(0.0, -near);
+
+  /// How far past the bend, wherever that stops, it is at [y] up the flange.
+  double at(double y) => near + short + slope * y;
 }
 
 /// A vertex of a piece's outline and the segment that leaves it.
@@ -1094,6 +1332,9 @@ class _Bend {
   /// Length of the flat piece beyond the bend.
   final double flat;
   double width = 0;
+
+  /// Set at closed corners; the flange's miter decides elsewhere.
+  _Side? startSide, endSide;
 
   /// The flat piece beyond, before and after its own flanges trim it.
   late Loop outline;

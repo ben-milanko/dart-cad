@@ -865,4 +865,28 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetWidth => 'Chiều rộng';
+
+  @override
+  String get sheetStartCorner => 'Góc đầu';
+
+  @override
+  String get sheetEndCorner => 'Góc cuối';
+
+  @override
+  String get sheetCornerOpen => 'Mở';
+
+  @override
+  String get sheetCornerMeet => 'Các cạnh gặp nhau';
+
+  @override
+  String get sheetCornerCovers => 'Che mép kia';
+
+  @override
+  String get sheetCornerCovered => 'Bị mép kia che';
+
+  @override
+  String get sheetGap => 'Khe hở';
+
+  @override
+  String get sheetCloseCorners => 'Khép góc';
 }

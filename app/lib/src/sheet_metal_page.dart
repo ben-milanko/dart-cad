@@ -413,6 +413,7 @@ class _Panel extends StatelessWidget {
     final path = m.selected;
     final flanges = m.flanges;
     final flat = m.flat;
+    final corners = part.corners;
     final number = NumberFormat.decimalPatternDigits(
       locale: l.localeName,
       decimalDigits: m.units == CadUnits.inches ? 4 : 2,
@@ -505,6 +506,17 @@ class _Panel extends StatelessWidget {
                     ],
                   ),
           ),
+          if (corners.any((c) => c.joint.style == CornerStyle.open))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton(
+                  onPressed: m.closeCorners,
+                  child: Text(l.sheetCloseCorners),
+                ),
+              ),
+            ),
           if (flanges.isNotEmpty)
             ListTile(
               dense: true,
@@ -532,7 +544,7 @@ class _Panel extends StatelessWidget {
                   : null,
               onTap: () => m.selected = p,
             ),
-            if (_same(p, path)) ..._flange(context, field, row),
+            if (_same(p, path)) ..._flange(context, corners, field, row),
           ],
           header(l.sheetHoles),
           Padding(
@@ -684,6 +696,7 @@ class _Panel extends StatelessWidget {
 
   List<Widget> _flange(
     BuildContext context,
+    List<SheetCorner> corners,
     Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
     Widget Function(String, Widget) row,
   ) {
@@ -697,11 +710,11 @@ class _Panel extends StatelessWidget {
       SheetFlange Function(double) apply,
     ) =>
         field(label, value, (v) => m.updateSelected((_) => apply(v)), key: key);
-    Widget choice<T>(
+    Widget pick<T>(
       String label,
       T value,
       Map<T, String> options,
-      SheetFlange Function(T) apply,
+      ValueChanged<T> set,
     ) => row(
       label,
       DropdownButton<T>(
@@ -717,9 +730,41 @@ class _Panel extends StatelessWidget {
             ),
         ],
         onChanged: (v) {
-          if (v != null) m.updateSelected((_) => apply(v));
+          if (v != null) set(v);
         },
       ),
+    );
+    Widget choice<T>(
+      String label,
+      T value,
+      Map<T, String> options,
+      SheetFlange Function(T) apply,
+    ) => pick(label, value, options, (v) => m.updateSelected((_) => apply(v)));
+
+    // How this flange meets its neighbor, where it is the [first] or the
+    // second of the two.
+    List<Widget> corner(SheetCorner c, {required bool first}) => [
+      pick(first ? l.sheetEndCorner : l.sheetStartCorner, c.joint.style, {
+        CornerStyle.open: l.sheetCornerOpen,
+        CornerStyle.meet: l.sheetCornerMeet,
+        (first ? CornerStyle.firstOver : CornerStyle.secondOver):
+            l.sheetCornerCovers,
+        (first ? CornerStyle.secondOver : CornerStyle.firstOver):
+            l.sheetCornerCovered,
+      }, (v) => m.joinCorner(c, CornerJoint(style: v, gap: c.joint.gap))),
+      if (c.joint.style != CornerStyle.open)
+        field(
+          l.sheetGap,
+          c.joint.gap,
+          (v) => m.joinCorner(c, CornerJoint(style: c.joint.style, gap: v)),
+          key: '$key $first',
+        ),
+    ];
+    // A closed corner sets the angle of the side in place of the miter.
+    bool closed(bool first) => corners.any(
+      (c) =>
+          _same(first ? c.first : c.second, path) &&
+          c.joint.style != CornerStyle.open,
     );
 
     return [
@@ -749,16 +794,22 @@ class _Panel extends StatelessWidget {
       }, (v) => f.copyWith(position: v)),
       number(l.sheetStartInset, f.startInset, (v) => f.copyWith(startInset: v)),
       number(l.sheetEndInset, f.endInset, (v) => f.copyWith(endInset: v)),
-      number(
-        l.sheetStartMiter,
-        f.startMiter * 180 / math.pi,
-        (v) => f.copyWith(startMiter: _miter(v)),
-      ),
-      number(
-        l.sheetEndMiter,
-        f.endMiter * 180 / math.pi,
-        (v) => f.copyWith(endMiter: _miter(v)),
-      ),
+      for (final c in corners)
+        if (_same(c.second, path)) ...corner(c, first: false),
+      if (!closed(false))
+        number(
+          l.sheetStartMiter,
+          f.startMiter * 180 / math.pi,
+          (v) => f.copyWith(startMiter: _miter(v)),
+        ),
+      for (final c in corners)
+        if (_same(c.first, path)) ...corner(c, first: true),
+      if (!closed(true))
+        number(
+          l.sheetEndMiter,
+          f.endMiter * 180 / math.pi,
+          (v) => f.copyWith(endMiter: _miter(v)),
+        ),
       choice(
         l.sheetRelief,
         f.relief.shape,
