@@ -128,12 +128,16 @@ DwgFile readR15Container(Uint8List bytes, DwgVersion version) {
   r.bitPosition = 0x13 * 8;
   final codepage = r.readRS();
   final count = r.readRL();
+  final locators = <(int, int)>[];
   final seekers = <int, (int, int)>{};
-  for (var i = 0; i < count; i++) {
+  // R13-R2000 files have at most six locators; any other count is damage,
+  // and the first of each number is then the real one.
+  for (var i = 0; i < (count > 0 && count <= 32 ? count : 6); i++) {
     final no = r.readRC();
     final seeker = r.readRL();
     final size = r.readRL();
-    seekers[no] = (seeker, size);
+    locators.add((seeker, size));
+    seekers.putIfAbsent(no, () => (seeker, size));
   }
 
   final classes = <int, DwgClass>{};
@@ -148,22 +152,28 @@ DwgFile readR15Container(Uint8List bytes, DwgVersion version) {
       _readClassesR15(bytes, cr.bitPosition, size, classes);
     } on DwgFormatException catch (e) {
       warnings.add('classes section unreadable: ${e.message}');
+    } on RangeError catch (e) {
+      warnings.add('classes section unreadable: $e');
     }
   } else {
     warnings.add('no classes section locator');
   }
 
-  final mapLoc = seekers[2];
+  // Locators are stored in number order, so a damaged number still leaves
+  // the object map third.
+  final mapLoc = seekers[2] ?? locators.elementAtOrNull(2);
   if (mapLoc == null) {
     throw DwgFormatException('no object map section locator');
   }
+  if (mapLoc.$1 < 0) throw DwgFormatException('object map outside the file');
   final objectMap = readObjectMap(bytes, mapLoc.$1, warnings: warnings);
+  if (objectMap.isEmpty) throw DwgFormatException('the object map is empty');
 
   Uint8List? headerVars;
   final hdrLoc = seekers[0];
   if (hdrLoc != null) {
     final start = hdrLoc.$1 + _headerSentinelLen;
-    if (start + 4 <= bytes.length) {
+    if (start >= 0 && start + 4 <= bytes.length) {
       final size = ByteData.sublistView(
         bytes,
         start,

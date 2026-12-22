@@ -1,10 +1,15 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'bit_reader.dart';
 import 'dwg_file.dart';
+import 'limits.dart';
 
 /// Decompresses the R2004 LZ77 variant (spec 4.7) from [src] into [dst]
 /// starting at [dstOffset]. Returns the number of bytes written.
+///
+/// Throws [DwgFormatException] on damaged input, unless [onDamage] is
+/// given: then it is told why, and what was written so far stands.
 int decompressR2004(
   Uint8List src,
   Uint8List dst, {
@@ -12,14 +17,24 @@ int decompressR2004(
   int? srcEnd,
   int dstOffset = 0,
   int? dstEnd,
-}) => _R2004Decoder(
-  src,
-  srcOffset,
-  srcEnd ?? src.length,
-  dst,
-  dstOffset,
-  dstEnd ?? dst.length,
-).run();
+  void Function(String reason)? onDamage,
+}) {
+  final decoder = _R2004Decoder(
+    src,
+    srcOffset,
+    math.min(srcEnd ?? src.length, src.length),
+    dst,
+    dstOffset,
+    dstEnd ?? dst.length,
+  );
+  try {
+    decoder.run();
+  } on DwgFormatException catch (e) {
+    if (onDamage == null) rethrow;
+    onDamage(e.message);
+  }
+  return decoder.op - dstOffset;
+}
 
 /// State of one [decompressR2004] call. A class rather than closures over
 /// local variables so the input and output positions stay in fields the
@@ -85,7 +100,7 @@ class _R2004Decoder {
     return total + b;
   }
 
-  int run() {
+  void run() {
     literal(literalLength());
     while (ip < iend) {
       final op1 = byte();
@@ -132,7 +147,6 @@ class _R2004Decoder {
       if (lit == 0) lit = literalLength();
       literal(lit);
     }
-    return op - dstStart;
   }
 }
 
@@ -182,8 +196,14 @@ class R2004Sections {
     for (var i = 0; i < 0x6C; i++) {
       hdr[i] = bytes[0x80 + i] ^ r2004HeaderMagic[i];
     }
+    const expected = 'AcFssFcAJMB';
     final id = String.fromCharCodes(hdr.sublist(0, 11));
-    if (id != 'AcFssFcAJMB') {
+    var wrong = 0;
+    for (var i = 0; i < expected.length; i++) {
+      if (id.codeUnitAt(i) != expected.codeUnitAt(i)) wrong++;
+    }
+    // A stray damaged byte here does no harm: nothing else depends on it.
+    if (wrong > 2) {
       throw DwgFormatException('bad R2004 file header id "$id"');
     }
     final h = ByteData.sublistView(hdr);
@@ -248,7 +268,8 @@ class R2004Sections {
     return R2004Sections._(bytes, pageAddress, sections);
   }
 
-  /// Reads a system page (spec 4.3) and returns its decompressed data.
+  /// Reads a system page (spec 4.3) and returns its decompressed data, up
+  /// to the first damage.
   static Uint8List _readSystemPage(Uint8List bytes, int addr) {
     final d = ByteData.sublistView(bytes, addr, addr + 0x14);
     final decompSize = d.getUint32(4, Endian.little);
@@ -256,56 +277,95 @@ class R2004Sections {
     final type = d.getUint32(12, Endian.little);
     final start = addr + 0x14;
     if (type != 2) {
-      return Uint8List.sublistView(bytes, start, start + decompSize);
+      return Uint8List.sublistView(
+        bytes,
+        start,
+        math.min(start + decompSize, bytes.length),
+      );
     }
-    final out = Uint8List(decompSize);
-    decompressR2004(bytes, out, srcOffset: start, srcEnd: start + compSize);
-    return out;
+    final out = Uint8List(math.min(decompSize, maxUnpackedSize(bytes)));
+    final n = decompressR2004(
+      bytes,
+      out,
+      srcOffset: start,
+      srcEnd: start + compSize,
+      onDamage: (_) {},
+    );
+    return Uint8List.sublistView(out, 0, n);
   }
 
   /// Assembles the logical section [name], or null if absent.
-  Uint8List? section(String name) {
+  ///
+  /// Pages are compressed separately, so a damaged one costs only its own
+  /// data: the rest of it reads as zeros and [warnings] says so. Throws
+  /// [DwgFormatException] when no page can be read.
+  Uint8List? section(String name, {List<String>? warnings}) {
     final info = _sections[name];
     if (info == null) return null;
     if (info.encrypted == 1) {
       throw DwgFormatException('section $name is encrypted');
     }
-    final out = Uint8List(info.size);
+    final limit = maxUnpackedSize(bytes);
+    final size = info.size < 0 ? limit : math.min(info.size, limit);
+    // Every section that matters here uses 0x7400-byte pages.
+    final pageSize = info.maxPageSize > 0 && info.maxPageSize <= limit
+        ? info.maxPageSize
+        : 0x7400;
+    final damage = PageDamage(name, info.pages.length);
+    final pages = <(int, int, int)>[]; // (address, compressed size, start)
+    var extent = 0;
     for (final (number, compSize, startOffset) in info.pages) {
       final addr = _pageAddress[number];
-      if (addr == null || startOffset >= out.length) continue;
-      final hdr = ByteData(32);
-      final mask = 0x4164536B ^ addr;
-      for (var j = 0; j < 8; j++) {
-        hdr.setUint32(
-          j * 4,
-          ByteData.sublistView(
-                bytes,
-                addr + j * 4,
-                addr + j * 4 + 4,
-              ).getUint32(0, Endian.little) ^
-              (mask & 0xFFFFFFFF),
-          Endian.little,
-        );
+      if (addr == null || addr < 0 || addr + 32 > bytes.length) {
+        damage.add('page $number is not in the file');
+      } else if (startOffset < 0 || startOffset >= size) {
+        damage.add('page $number starts past the end of the section');
+      } else {
+        pages.add((addr, compSize, startOffset));
+        extent = math.max(extent, startOffset + pageSize);
       }
-      final dataSize = hdr.getUint32(8, Endian.little);
+    }
+    if (pages.isEmpty && info.pages.isNotEmpty) {
+      throw DwgFormatException('section $name has no readable pages');
+    }
+    final out = Uint8List(math.min(size, extent));
+    // Pages decompress to a full pageSize even when the section ends
+    // sooner, so decompress into scratch and copy what fits.
+    final page = info.compressed ? Uint8List(pageSize) : null;
+    var total = 0;
+    for (final (addr, compSize, startOffset) in pages) {
+      final mask = (0x4164536B ^ addr) & 0xFFFFFFFF;
+      final dataSize =
+          ByteData.sublistView(
+            bytes,
+            addr + 8,
+            addr + 12,
+          ).getUint32(0, Endian.little) ^
+          mask;
       final src = addr + 32;
-      final n = (out.length - startOffset).clamp(0, info.maxPageSize);
-      if (info.compressed) {
-        // Pages decompress to a full maxPageSize even when the section ends
-        // sooner, so decompress into scratch and copy what fits.
-        final page = Uint8List(info.maxPageSize);
-        decompressR2004(
+      final room = math.min(out.length - startOffset, pageSize);
+      final int n;
+      if (page != null) {
+        final written = decompressR2004(
           bytes,
           page,
           srcOffset: src,
           srcEnd: src + (dataSize == 0 ? compSize : dataSize),
+          onDamage: damage.add,
         );
+        n = math.min(room, written);
         out.setRange(startOffset, startOffset + n, page);
       } else {
+        n = math.min(room, bytes.length - src);
+        if (n < room) damage.add('the file ends inside a page');
         out.setRange(startOffset, startOffset + n, bytes, src);
       }
+      total += n;
     }
+    if (total == 0 && out.isNotEmpty) {
+      throw DwgFormatException('section $name has no readable pages');
+    }
+    damage.report(warnings);
     return out;
   }
 }
@@ -317,22 +377,34 @@ DwgFile readR2004Container(Uint8List bytes, DwgVersion version) {
   final maint = bytes[0x0B];
   final codepage = bytes[0x13] | (bytes[0x14] << 8);
 
-  final objects = secs.section('AcDb:AcDbObjects');
+  final objects = secs.section('AcDb:AcDbObjects', warnings: warnings);
   if (objects == null) throw DwgFormatException('no AcDb:AcDbObjects');
-  final handles = secs.section('AcDb:Handles');
+  final handles = secs.section('AcDb:Handles', warnings: warnings);
   if (handles == null) throw DwgFormatException('no AcDb:Handles');
   final objectMap = readObjectMap(handles, 0, warnings: warnings);
+  if (objectMap.isEmpty) throw DwgFormatException('the object map is empty');
 
   final classes = <int, DwgClass>{};
   try {
-    final cls = secs.section('AcDb:Classes');
+    final cls = secs.section('AcDb:Classes', warnings: warnings);
     if (cls != null) readClassesR18(cls, version, maint, classes);
   } on DwgFormatException catch (e) {
     warnings.add('classes section unreadable: ${e.message}');
+  } on RangeError catch (e) {
+    warnings.add('classes section unreadable: $e');
+  }
+
+  Uint8List? headerSection() {
+    try {
+      return secs.section('AcDb:Header', warnings: warnings);
+    } on DwgFormatException catch (e) {
+      warnings.add('header section unreadable: ${e.message}');
+      return null;
+    }
   }
 
   Uint8List? headerVars;
-  final hv = secs.section('AcDb:Header');
+  final hv = headerSection();
   if (hv != null && hv.length > 20) {
     var off = 16;
     final size = ByteData.sublistView(hv).getUint32(off, Endian.little);
