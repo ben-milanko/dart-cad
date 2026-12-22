@@ -4,6 +4,7 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -25,10 +26,16 @@ String _kindName(AppLocalizations l, SolidKind kind) => switch (kind) {
   SolidKind.torus => l.solidTorus,
   SolidKind.extrusion => l.solidExtrusion,
   SolidKind.revolution => l.solidRevolution,
+  SolidKind.union => l.solidUnion,
+  SolidKind.subtraction => l.solidSubtraction,
+  SolidKind.intersection => l.solidIntersection,
 };
 
-String _solidName(AppLocalizations l, SolidModel m, int i) =>
-    '${_kindName(l, m.solids[i].kind)} ${i + 1}';
+/// The kind of solid number [solid] and its place in the whole list.
+String _solidName(AppLocalizations l, SolidModel m, int solid) {
+  final i = m.rows.indexWhere((r) => listEquals(r.$1, [solid]));
+  return '${_kindName(l, m.solids[solid].kind)} ${i + 1}';
+}
 
 /// Makes solids from basic shapes and from a drawing's outlines: the 3D
 /// view beside their sizes and places.
@@ -60,6 +67,8 @@ class _SolidsPageState extends State<SolidsPage> {
   late SolidModel _m = widget.model;
   late CadPartController _view = CadPartController(_m.mesh);
   List<SolidFeature>? _shown;
+
+  /// Number of the solid shown as selected.
   int? _shownSelected;
 
   /// A file problem, as opposed to the model's own refusals.
@@ -98,7 +107,7 @@ class _SolidsPageState extends State<SolidsPage> {
       _colour();
       // A new one may be out of view.
       if (more) _view.fit();
-    } else if (_m.selected != _shownSelected) {
+    } else if (_m.selected?.first != _shownSelected) {
       _colour();
     }
     setState(() {});
@@ -106,7 +115,7 @@ class _SolidsPageState extends State<SolidsPage> {
 
   /// Shows the selected solid in another colour.
   void _colour() {
-    final on = _shownSelected = _m.selected;
+    final on = _shownSelected = _m.selected?.first;
     if (on == null) {
       _view.faceColor = null;
       return;
@@ -121,7 +130,14 @@ class _SolidsPageState extends State<SolidsPage> {
 
   void _tapped(Offset at) {
     final face = _view.faceAt(at);
-    _m.selected = face == null ? null : _m.solidAt(face);
+    final solid = face == null ? null : _m.solidAt(face);
+    if (_m.pending == null) {
+      _m.selected = solid == null ? null : [solid];
+    } else if (solid == null) {
+      _m.pending = null;
+    } else {
+      _m.combineWith(solid);
+    }
   }
 
   Future<void> _export(
@@ -277,7 +293,7 @@ class _Panel extends StatelessWidget {
               runSpacing: 8,
               children: [
                 for (final kind in SolidKind.values)
-                  if (!kind.hasOutline)
+                  if (!kind.hasOutline && kind.operation == null)
                     OutlinedButton(
                       onPressed: () => m.add(kind),
                       child: Text(_kindName(l, kind)),
@@ -306,31 +322,73 @@ class _Panel extends StatelessWidget {
               ),
             ),
           if (m.solids.isNotEmpty) PanelHeader(l.solids),
-          for (final (i, s) in m.solids.indexed) ...[
+          for (final (i, (path, s)) in m.rows.indexed) ...[
             ListTile(
               key: ValueKey('solid $i'),
               dense: true,
-              selected: i == m.selected,
-              title: Text(_solidName(l, m, i)),
-              trailing: i == m.selected
+              contentPadding: EdgeInsetsDirectional.only(
+                start: 16.0 * path.length,
+                end: 16,
+              ),
+              selected: listEquals(path, m.selected),
+              title: Text('${_kindName(l, s.kind)} ${i + 1}'),
+              trailing: listEquals(path, m.selected)
                   ? IconButton(
                       tooltip: l.solidDelete,
                       icon: const Icon(Icons.delete_outline),
                       onPressed: m.deleteSelected,
                     )
                   : null,
-              onTap: () => m.selected = i,
+              onTap: () => m.pending != null && path.length == 1
+                  ? m.combineWith(path.single)
+                  : m.selected = path,
             ),
-            if (i == m.selected) ..._solid(l, i, s, number),
+            if (listEquals(path, m.selected)) ...[
+              if (path.length == 1 && m.solids.length > 1 ||
+                  s.kind.operation != null)
+                _combine(l, theme, path, s),
+              ..._solid(l, path, s, number),
+            ],
           ],
         ],
       ),
     );
   }
 
+  /// Buttons to combine [s] with another solid, or to take it apart.
+  Widget _combine(
+    AppLocalizations l,
+    ThemeData theme,
+    List<int> path,
+    SolidFeature s,
+  ) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+    child: Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        if (path.length == 1 && m.solids.length > 1)
+          for (final kind in SolidKind.values)
+            if (kind.operation != null)
+              ChoiceChip(
+                label: Text(_kindName(l, kind)),
+                selected: m.pending == kind,
+                onSelected: (on) => m.pending = on ? kind : null,
+              ),
+        if (s.kind.operation != null)
+          OutlinedButton(onPressed: m.separate, child: Text(l.solidSeparate)),
+        if (m.pending case final kind?)
+          Text(
+            kind == SolidKind.subtraction ? l.solidPickTool : l.solidPickOther,
+            style: theme.textTheme.bodySmall,
+          ),
+      ],
+    ),
+  );
+
   List<Widget> _solid(
     AppLocalizations l,
-    int i,
+    List<int> path,
     SolidFeature s,
     NumberFormat number,
   ) {
@@ -342,7 +400,7 @@ class _Panel extends StatelessWidget {
       label,
       value,
       (v) => m.update((_) => apply(v)),
-      key: ValueKey((label, i, s.kind)),
+      key: ValueKey((label, path.join('.'), s.kind)),
     );
     const degree = math.pi / 180;
     final p = s.position, r = s.rotation;
@@ -385,7 +443,15 @@ class _Panel extends StatelessWidget {
         r.z / degree,
         (v) => s.copyWith(rotation: CadVec3(r.x, r.y, v * degree)),
       ),
-      PanelRow(l.solidVolume, Text(number.format(s.volume))),
+      PanelRow(
+        l.solidVolume,
+        Text(
+          s.isVolumeExact
+              ? number.format(s.volume)
+              // As many digits as are right.
+              : '≈ ${NumberFormat('#,##0.####', l.localeName).format(double.parse(s.volume.toStringAsPrecision(4)))}',
+        ),
+      ),
     ];
   }
 }

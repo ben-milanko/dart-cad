@@ -28,8 +28,9 @@ it.
 >
 > Editing: AutoCAD-style commands (draw, modify, trim/extend/fillet,
 > arrays), selection, grips, object snaps and undo, saved as AutoCAD 2000
-> DXF. DWG and DGN files open for editing and save as DXF; writing DWG
-> and DGN is not done.
+> DXF. DGN V8 files also save as DGN V8: the original file with the edited
+> objects changed in it (not checked in MicroStation yet). DWG and DGN V7
+> files open for editing and save as DXF; writing those is not done.
 >
 > Languages: the viewer and the app are translated into 21 languages
 > plus English (Arabic right to left), with a Language picker in the
@@ -46,7 +47,7 @@ it.
 | `cad_graphics` | Drawing to display list: block/cell expansion, ByLayer/ByBlock resolution, linetypes, curve tessellation, extents. Primitives remember the entity they came from. |
 | `cad_edit` | Editing: transforms for every entity type, grips, object snaps, picking and window/crossing selection, trim/extend/fillet/explode/array, xref attachment, and an undoable edit session. |
 | `cad_pdf` | Vector PDF export: a page per layout at its paper size and plot scale, with lineweights, colours, JPEG and PNG images, and searchable text. |
-| `cad_solid` | 3D parts: sheet metal (plates, flanges, reliefs, hems, jogs, stamps, louvres, holes) as a closed mesh and as a flat pattern with bend lines and a bend table, plus STL export, and a software renderer for the 3D view. Also exact solids: box, cylinder, cone, sphere, torus, wedge, extrude (straight or tapered), revolve, union, subtract, intersect, fillet and chamfer (those last five not in the app yet), with STEP export. |
+| `cad_solid` | 3D parts: sheet metal (plates, flanges, reliefs, hems, jogs, stamps, louvres, holes) as a closed mesh and as a flat pattern with bend lines and a bend table, plus STL export, and a software renderer for the 3D view. Also exact solids: box, cylinder, cone, sphere, torus, wedge, extrude (straight or tapered), revolve, union, subtract, intersect, fillet and chamfer (tapers and those last two not in the app yet), with STEP export. |
 | `dart_cad_viewer` | Flutter widgets: `CadView` (pan/zoom, selection, grips, object snaps, command previews, measuring, keyboard control) and `CadLayerList` (filter, solo), driven by a `CadViewController` that runs the AutoCAD-style commands, and `CadPartView` (3D view of a part: orbit, zoom, edge and face picking). The only package that imports Flutter. |
 
 The DartCAD app in `app/` puts these together for desktop, mobile and the

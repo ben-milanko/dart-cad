@@ -2,14 +2,17 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart'
-    show InputMemoryStream, OutputMemoryStream, ZLibDecoder;
+    show InputMemoryStream, OutputMemoryStream, ZLibDecoder, ZLibEncoder;
 import 'package:cad_model/cad_model.dart';
 
 import 'cfb.dart';
+import 'cfb_writer.dart';
 import 'complex.dart';
 import 'curve.dart';
 import 'default_colors.dart';
 import 'v7.dart' show DgnFormatException;
+
+part 'v8_writer.dart';
 
 // MicroStation V8 design files, reverse engineered from sample files.
 //
@@ -23,7 +26,7 @@ import 'v7.dart' show DgnFormatException;
 // folder `Dgn-Md/#nnnnnn` with a header stream `Dgn~Mh`, control elements
 // in `Dgn^C/$n` and graphic elements in `Dgn^G/$n`. Element streams are a
 // 16-byte header (u32 element count, ...) followed by zlib data; the
-// inflated data starts with a u32 and then holds elements back to back.
+// inflated data holds elements back to back, each after a u32 of 0.
 //
 // Element layout (byte offsets from the element start, little-endian):
 //
@@ -83,6 +86,9 @@ class _El {
   final int p;
   final int len;
   final children = <_El>[];
+
+  /// Path of the stream it is in.
+  String? stream;
 
   int get _w0 => d.getUint32(p, Endian.little);
   int get type => _w0 & 0xFF;
@@ -221,6 +227,9 @@ class _Model {
   final double masterPerMm;
   final graphics = <_El>[];
   final control = <_El>[];
+
+  /// Its storage in the file, when it is one of the file's own.
+  String folder = '';
   String get blockName => blockNameOverride ?? '*Model_$name';
 
   /// Block name of a model read from a referenced file.
@@ -282,6 +291,12 @@ class DgnV8Reader {
   }
 
   late List<_Model> _models;
+
+  /// Everything outside the models.
+  late List<_El> _tables;
+
+  /// The element each entity came from, noted when saving.
+  Map<CadEntity, _El>? _origin;
   final _diag = <CadDiagnostic>[];
   final _skipped = <String, int>{};
   late final CfbFile _cfb;
@@ -318,8 +333,8 @@ class DgnV8Reader {
       throw DgnFormatException(e.message);
     }
 
-    final nonModel = _elementsOf('Dgn^Nm');
-    _readTables(nonModel);
+    _tables = _elementsOf('Dgn^Nm');
+    _readTables(_tables);
 
     final models = _models = _readModels();
     if (models.isEmpty) throw DgnFormatException('no models');
@@ -497,6 +512,23 @@ class DgnV8Reader {
                   .toList()
                 ..sort())
               .firstOrNull,
+      formatData: _depth > 0 || _origin != null
+          ? null
+          : DgnV8Data(
+              bytes,
+              _references,
+              {
+                for (final m in models)
+                  m.blockName: List.of(spaces[m]!, growable: false),
+                for (final name in _sharedDefs.keys)
+                  _sharedBlockName(name): List.of(
+                    _blocks[_sharedBlockName(name)]!.entities,
+                    growable: false,
+                  ),
+              },
+              Map.of(layers),
+              List.of(layouts, growable: false),
+            ),
     );
   }
 
@@ -504,9 +536,10 @@ class DgnV8Reader {
 
   /// Inflates an element stream (16-byte header then zlib), or a stream
   /// that is zlib from the start.
-  Uint8List _inflate(Uint8List raw) {
-    int? start;
-    if (raw.length > 18 && raw[16] == 0x78) {
+  Uint8List _inflate(Uint8List raw, [int? start]) {
+    if (start != null) {
+      // Known.
+    } else if (raw.length > 18 && raw[16] == 0x78) {
       start = 16;
     } else if (raw.length > 2 && raw[0] == 0x78) {
       start = 0;
@@ -554,7 +587,11 @@ class DgnV8Reader {
     final flat = <_El>[];
     for (final s in _numbered(folder)) {
       final data = _inflate(_cfb.read(s));
+      final first = flat.length;
       _split(data, 4, flat);
+      for (var i = first; i < flat.length; i++) {
+        flat[i].stream = s.path;
+      }
     }
     return _tree(flat);
   }
@@ -563,11 +600,10 @@ class DgnV8Reader {
     final d = ByteData.sublistView(data);
     var p = start;
     while (p + 12 <= data.length) {
-      final len = d.getUint32(p + 4, Endian.little) * 2 + 4;
-      if (len < 12) break;
-      // The last element of a stream can end 4 bytes short.
+      final len = d.getUint32(p + 4, Endian.little) * 2;
+      if (len < 8) break;
       out.add(_El(data, d, p, math.min(len, data.length - p)));
-      p += len;
+      p += len + 4;
     }
   }
 
@@ -623,7 +659,8 @@ class DgnV8Reader {
           isSheet = h.stringLinkage(0x35) != null;
         }
       }
-      final model = _Model(i, name, uorPerMaster, isSheet, masterPerMm);
+      final model = _Model(i, name, uorPerMaster, isSheet, masterPerMm)
+        ..folder = folder;
       model.graphics.addAll(_elementsOf('$folder/Dgn^G'));
       model.control.addAll(_elementsOf('$folder/Dgn^C'));
       models.add(model);
@@ -642,6 +679,7 @@ class DgnV8Reader {
               m.isSheet,
               m.masterPerMm,
             )
+            ..folder = m.folder
             ..graphics.addAll(m.graphics)
             ..control.addAll(m.control),
     ];
@@ -812,6 +850,14 @@ class DgnV8Reader {
   /// Names made up for elements on levels missing from the level table.
   final _unknownLevelNames = <int, String>{};
 
+  /// Gives level [id] another name, or makes it known.
+  void _renameLevel(int id, String name) {
+    final l = _levels[id];
+    _levels[id] = l == null
+        ? _Level(id, name, 0, 0, 0, true)
+        : _Level(id, name, l.colour, l.weight, l.style, l.on);
+  }
+
   static const _standardStyleNames = [
     'DGN_STYLE_1',
     'DGN_STYLE_2',
@@ -872,7 +918,16 @@ class DgnV8Reader {
 
   void _convertOne(_El e, List<CadEntity> out) {
     try {
-      out.addAll(_convert(e));
+      final made = _convert(e);
+      if (_origin case final origin?) {
+        // A complex element is one object, whatever it is made of.
+        final whole = e.type == _T.complexChain || e.type == _T.complexShape;
+        for (final x in made) {
+          if (whole) origin[x] = e;
+          origin.putIfAbsent(x, () => e);
+        }
+      }
+      out.addAll(made);
     } catch (err) {
       _diag.add(
         CadDiagnostic(
@@ -1202,6 +1257,7 @@ class DgnV8Reader {
             patternLines: fill.patternLines,
             elevation: fill.elevation,
           );
+          if (_origin?[fill] case final from?) _origin![out[i]] = from;
         }
       }
       out.addAll(ents);
@@ -1323,7 +1379,7 @@ class DgnV8Reader {
   /// stored w, x, y, z (identity is 1, 0, 0, 0 in GDAL's test file). It
   /// holds the inverse rotation, from design to element axes: only then do
   /// the arcs in the samples' title block logos meet the lines next to them.
-  (CadVec3, CadVec3, CadVec3) _quat(_El e, int at) {
+  static (CadVec3, CadVec3, CadVec3) _quat(_El e, int at) {
     final w = e.f64(at), x = -e.f64(at + 8), y = -e.f64(at + 16);
     final z = -e.f64(at + 24);
     final ax = CadVec3(
