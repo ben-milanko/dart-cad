@@ -97,6 +97,39 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get undoUnlockLayer => '도면층 잠금 해제';
 
   @override
+  String get freezeLayer => '동결';
+
+  @override
+  String get thawLayer => '동결 해제';
+
+  @override
+  String get renameLayer => '이름 바꾸기';
+
+  @override
+  String get deleteLayer => '삭제';
+
+  @override
+  String get deleteLayerBlocked => '도면층 0, 현재 도면층 및 사용 중인 도면층은 삭제할 수 없습니다';
+
+  @override
+  String get frozenLayerTooltip => '동결됨: 배치된 블록과 함께 숨겨짐';
+
+  @override
+  String get undoFreezeLayer => '도면층 동결';
+
+  @override
+  String get undoThawLayer => '도면층 동결 해제';
+
+  @override
+  String get undoRenameLayer => '도면층 이름 바꾸기';
+
+  @override
+  String get undoDeleteLayer => '도면층 삭제';
+
+  @override
+  String get undoLayerVisibility => '도면층 가시성';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override

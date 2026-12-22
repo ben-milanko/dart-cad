@@ -11,4 +11,5 @@ export 'src/geometry.dart';
 export 'src/hatch_path.dart';
 export 'src/mline.dart';
 export 'src/multileader.dart';
+export 'src/spline.dart' show splinePoints;
 export 'src/tolerance.dart';

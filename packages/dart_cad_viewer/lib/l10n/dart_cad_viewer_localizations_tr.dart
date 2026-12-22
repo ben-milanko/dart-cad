@@ -98,6 +98,41 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Katman kilidini aç';
 
   @override
+  String get freezeLayer => 'Dondur';
+
+  @override
+  String get thawLayer => 'Çöz';
+
+  @override
+  String get renameLayer => 'Yeniden adlandır';
+
+  @override
+  String get deleteLayer => 'Sil';
+
+  @override
+  String get deleteLayerBlocked =>
+      '0 katmanı, geçerli katman ve kullanılan katmanlar silinemez';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Donduruldu: üzerine yerleştirilen bloklarla birlikte gizli';
+
+  @override
+  String get undoFreezeLayer => 'Katmanı dondur';
+
+  @override
+  String get undoThawLayer => 'Katmanı çöz';
+
+  @override
+  String get undoRenameLayer => 'Katmanı yeniden adlandır';
+
+  @override
+  String get undoDeleteLayer => 'Katmanı sil';
+
+  @override
+  String get undoLayerVisibility => 'Katman görünürlüğü';
+
+  @override
   String get colorByLayer => 'KatmanaGöre';
 
   @override

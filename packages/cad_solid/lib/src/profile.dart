@@ -1,0 +1,162 @@
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+
+/// A closed outline: straight and arc segments, the last joining the first.
+/// Arcs are bulges, as in [CadPolyline].
+typedef Loop = List<CadPolylineVertex>;
+
+/// The closed outline [e] draws, or null when it isn't a flat closed curve
+/// in a plane parallel to XY. Handles closed polylines and circles.
+Loop? loopFromEntity(CadEntity e) {
+  switch (e) {
+    case CadCircle(:final center, :final radius, :final normal)
+        when normal.isUnitZ && radius > 0:
+      return circleLoop(center.x, center.y, radius);
+    case CadPolyline(:final vertices, :final normal, :final is3d)
+        when !is3d && normal.isUnitZ:
+      final first = vertices.firstOrNull;
+      if (first == null) return null;
+      final last = vertices.last;
+      final joined =
+          vertices.length > 1 && first.x == last.x && first.y == last.y;
+      if (!e.closed && !joined) return null;
+      final loop = cleanLoop(vertices);
+      return loop.length < 2 || loopArea(loop).abs() < 1e-12 ? null : loop;
+    default:
+      return null;
+  }
+}
+
+/// A circle as two half-turn arcs, counter-clockwise.
+Loop circleLoop(double x, double y, double radius) => [
+  CadPolylineVertex(x - radius, y, bulge: 1),
+  CadPolylineVertex(x + radius, y, bulge: 1),
+];
+
+/// An axis-aligned rectangle, counter-clockwise from its lower-left corner.
+Loop rectangleLoop(double x, double y, double width, double height) => [
+  CadPolylineVertex(x, y),
+  CadPolylineVertex(x + width, y),
+  CadPolylineVertex(x + width, y + height),
+  CadPolylineVertex(x, y + height),
+];
+
+/// [loop] without repeated points, including a last one on top of the first.
+Loop cleanLoop(Loop loop) {
+  bool same(CadPolylineVertex a, CadPolylineVertex b) =>
+      (a.x - b.x).abs() < 1e-9 && (a.y - b.y).abs() < 1e-9;
+  final out = <CadPolylineVertex>[];
+  for (final v in loop) {
+    // The later of two equal points has the bulge of the segment that goes
+    // somewhere.
+    if (out.isNotEmpty && same(out.last, v)) out.removeLast();
+    out.add(CadPolylineVertex(v.x, v.y, bulge: v.bulge));
+  }
+  if (out.length > 1 && same(out.first, out.last)) out.removeLast();
+  return out;
+}
+
+/// [loop] traversed the other way.
+Loop reverseLoop(Loop loop) => [
+  for (var i = loop.length - 1; i >= 0; i--)
+    CadPolylineVertex(
+      loop[i].x,
+      loop[i].y,
+      bulge: -loop[(i - 1 + loop.length) % loop.length].bulge,
+    ),
+];
+
+/// Signed area, arcs included: positive when counter-clockwise.
+double loopArea(Loop loop) {
+  var area = 0.0;
+  for (var i = 0; i < loop.length; i++) {
+    final a = loop[i], b = loop[(i + 1) % loop.length];
+    area += (a.x * b.y - b.x * a.y) / 2;
+    if (a.bulge != 0) {
+      final sweep = 4 * math.atan(a.bulge);
+      final chord = math.sqrt(math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2));
+      final radius = chord / (2 * math.sin(sweep / 2));
+      area += radius * radius / 2 * (sweep - math.sin(sweep));
+    }
+  }
+  return area;
+}
+
+/// [loop] as straight segments within [tolerance] of its arcs, which also
+/// turn at most 10 degrees a step so that they look round. Points are
+/// plain vertices; the original ones are kept exactly.
+Loop flattenLoop(Loop loop, {double tolerance = 0.05}) {
+  final out = <CadPolylineVertex>[];
+  for (var i = 0; i < loop.length; i++) {
+    final a = loop[i], b = loop[(i + 1) % loop.length];
+    out.add(CadPolylineVertex(a.x, a.y));
+    if (a.bulge == 0) continue;
+    final sweep = 4 * math.atan(a.bulge);
+    final dx = b.x - a.x, dy = b.y - a.y;
+    // Centre: from the chord's middle along its left normal.
+    final k = (1 - a.bulge * a.bulge) / (4 * a.bulge);
+    final cx = (a.x + b.x) / 2 - dy * k, cy = (a.y + b.y) / 2 + dx * k;
+    final rx = a.x - cx, ry = a.y - cy;
+    final n = arcSteps(math.sqrt(rx * rx + ry * ry), sweep, tolerance);
+    for (var j = 1; j < n; j++) {
+      final t = sweep * j / n;
+      final c = math.cos(t), s = math.sin(t);
+      out.add(CadPolylineVertex(cx + rx * c - ry * s, cy + rx * s + ry * c));
+    }
+  }
+  return out;
+}
+
+/// Straight steps that draw an arc of [sweep] radians within [tolerance],
+/// at most 10 degrees each.
+int arcSteps(double radius, double sweep, double tolerance) {
+  var step = math.pi / 18;
+  if (radius > tolerance) {
+    step = math.min(step, 2 * math.acos(1 - tolerance / radius));
+  }
+  return math.max(1, (sweep.abs() / step - 1e-9).ceil());
+}
+
+/// True when ([x], [y]) is inside the straight-sided [loop].
+bool loopContains(Loop loop, double x, double y) {
+  var inside = false;
+  for (var i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+    final a = loop[i], b = loop[j];
+    if ((a.y > y) != (b.y > y) &&
+        x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/// True when two segments of the straight-sided loops [a] and [b] cross.
+/// With one argument, whether [a] crosses itself. Touching doesn't count.
+bool loopsCross(Loop a, [Loop? b]) {
+  double side(CadPolylineVertex p, CadPolylineVertex q, CadPolylineVertex r) {
+    final l = math.sqrt(math.pow(q.x - p.x, 2) + math.pow(q.y - p.y, 2));
+    if (l == 0) return 0;
+    final d = ((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)) / l;
+    return d.abs() < 1e-7 ? 0 : d;
+  }
+
+  final other = b ?? a;
+  for (var i = 0; i < a.length; i++) {
+    final p = a[i], q = a[(i + 1) % a.length];
+    for (var j = b == null ? i + 1 : 0; j < other.length; j++) {
+      final r = other[j], s = other[(j + 1) % other.length];
+      if (math.max(p.x, q.x) < math.min(r.x, s.x) ||
+          math.max(r.x, s.x) < math.min(p.x, q.x) ||
+          math.max(p.y, q.y) < math.min(r.y, s.y) ||
+          math.max(r.y, s.y) < math.min(p.y, q.y)) {
+        continue;
+      }
+      if (side(p, q, r) * side(p, q, s) < 0 &&
+          side(r, s, p) * side(r, s, q) < 0) {
+        return true;
+      }
+    }
+  }
+  return false;
+}

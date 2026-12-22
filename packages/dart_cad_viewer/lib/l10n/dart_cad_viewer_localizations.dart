@@ -287,6 +287,72 @@ abstract class DartCadViewerLocalizations {
   /// **'Unlock layer'**
   String get undoUnlockLayer;
 
+  /// Layer menu item: freeze the layer (hide it and the blocks placed on it). Use the localized AutoCAD term.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeze'**
+  String get freezeLayer;
+
+  /// Layer menu item: undo freezing the layer. Use the localized AutoCAD term.
+  ///
+  /// In en, this message translates to:
+  /// **'Thaw'**
+  String get thawLayer;
+
+  /// Layer menu item, and the confirm button of the rename dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameLayer;
+
+  /// Layer menu item: remove a layer that has nothing on it.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteLayer;
+
+  /// Tooltip on the Delete layer menu item when it is unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer 0, the current layer and layers in use can\'t be deleted'**
+  String get deleteLayerBlocked;
+
+  /// Tooltip on the frozen-layer marker.
+  ///
+  /// In en, this message translates to:
+  /// **'Frozen: hidden, with the blocks placed on it'**
+  String get frozenLayerTooltip;
+
+  /// Undo label: a layer was frozen.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeze layer'**
+  String get undoFreezeLayer;
+
+  /// Undo label: a layer was thawed.
+  ///
+  /// In en, this message translates to:
+  /// **'Thaw layer'**
+  String get undoThawLayer;
+
+  /// Dialog title for renaming a layer; also the Undo label for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename layer'**
+  String get undoRenameLayer;
+
+  /// Undo label: a layer was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete layer'**
+  String get undoDeleteLayer;
+
+  /// Undo label: layers were shown or hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer visibility'**
+  String get undoLayerVisibility;
+
   /// AutoCAD color/linetype/lineweight value: follow the layer. Use the localized AutoCAD term.
   ///
   /// In en, this message translates to:

@@ -31,6 +31,21 @@ CadDrawing _read(
   List<Uint8List> nonModel = const [],
 }) => readDgn(_file(graphics, nonModel: nonModel));
 
+/// Signed area inside a loop, arcs included.
+double _area(List<CadPolylineVertex> loop) {
+  var sum = 0.0;
+  for (var i = 0; i < loop.length; i++) {
+    final a = loop[i], b = loop[(i + 1) % loop.length];
+    sum += (a.x * b.y - b.x * a.y) / 2;
+    final t = 4 * math.atan(a.bulge);
+    if (t == 0) continue;
+    final dx = b.x - a.x, dy = b.y - a.y;
+    final r2 = (dx * dx + dy * dy) / (4 * math.pow(math.sin(t / 2), 2));
+    sum += r2 * (t - math.sin(t)) / 2;
+  }
+  return sum;
+}
+
 Uint8List _line(
   List<double> a,
   List<double> b, {
@@ -603,6 +618,165 @@ void main() {
     expect(m.length, 7);
   });
 
+  group('complex shapes with curved edges', () {
+    Uint8List arc(
+      List<double> centre,
+      double start,
+      double sweep, {
+      double rx = 1,
+      double ry = 1,
+      int color = 0,
+    }) => v8Element(
+      type: 16,
+      size: 0xA0,
+      component: true,
+      color: color,
+      body: (w) => w.f64s(0x68, [start, sweep, rx, ry, 0, ...centre]),
+    );
+
+    test('are filled, with arcs kept exact', () {
+      // A slot: the second arc is stored clockwise from its far end.
+      final d = _read([
+        _header(14, 4, linkages: [v8FillLinkage(1)]),
+        _line([0, 0], [4, 0], component: true),
+        arc([4, 1], -math.pi / 2, math.pi),
+        _line([4, 2], [0, 2], component: true),
+        arc([0, 1], math.pi * 1.5, -math.pi),
+      ]);
+      final m = d.modelSpace;
+      expect(m.map((e) => e.runtimeType), [
+        CadHatch,
+        CadPolyline,
+        CadEllipse,
+        CadPolyline,
+        CadEllipse,
+      ]);
+      final loop = (m[0] as CadHatch).loops.single;
+      expect(loop.length, 6);
+      expect(_area(loop), closeTo(8 + math.pi, 1e-9));
+      // Straight edges on either side of a curve aren't joined.
+      for (final e in m.whereType<CadPolyline>()) {
+        expect(e.vertices.length, 2);
+        expect(e.closed, isFalse);
+      }
+    });
+
+    test('two arcs make a circle; elliptical arcs become chords', () {
+      final d = _read([
+        _header(14, 2, linkages: [v8FillLinkage(1)]),
+        arc([0, 0], 0, math.pi),
+        arc([0, 0], math.pi, math.pi),
+        _header(14, 2, linkages: [v8FillLinkage(1)]),
+        arc([0, 0], 0, math.pi, rx: 2),
+        _line([-2, 0], [2, 0], component: true),
+        // The first arc runs away from the next edge, so it is turned.
+        _header(14, 2, linkages: [v8FillLinkage(1)]),
+        arc([0, 0], 0, math.pi),
+        _line([1, 0], [-1, 0], component: true),
+      ]);
+      final fills = d.modelSpace.whereType<CadHatch>().toList();
+      expect(_area(fills[0].loops.single).abs(), closeTo(math.pi, 1e-9));
+      expect(_area(fills[1].loops.single), closeTo(math.pi, 0.01));
+      expect(_area(fills[2].loops.single), closeTo(-math.pi / 2, 1e-9));
+    });
+
+    test('B-spline and point curve edges are filled', () {
+      final d = _read([
+        _header(14, 2, linkages: [v8FillLinkage(1)]),
+        _points(11, [
+          [-1, 0],
+          [-1, 0],
+          [0, 0],
+          [1, 1],
+          [2, 0],
+          [3, 0],
+          [3, 0],
+        ], component: true),
+        _line([2, 0], [0, 0], component: true),
+      ]);
+      final m = d.modelSpace;
+      expect(m[0], isA<CadHatch>());
+      expect(_area((m[0] as CadHatch).loops.single), lessThan(-0.9));
+      expect(m[1], isA<CadSpline>());
+      expect(m[2], isA<CadPolyline>());
+    });
+
+    test('closed components draw on their own', () {
+      // Two filled squares and a nested complex shape inside one shape.
+      final far = [
+        for (final p in _square) [p[0] + 30, p[1]],
+      ];
+      final d = _read([
+        _header(14, 5),
+        _points(6, _square, component: true, linkages: [v8FillLinkage(2)]),
+        _points(6, far, component: true, linkages: [v8FillLinkage(2)]),
+        _header(14, 2, component: true, linkages: [v8FillLinkage(2)]),
+        arc([20, 0], 0, math.pi),
+        _line([19, 0], [21, 0], component: true),
+        _line([0, -5], [9, -5], component: true),
+        _line([9, -5], [9, -9], component: true),
+      ]);
+      final m = d.modelSpace;
+      expect(m.whereType<CadHatch>().length, 3);
+      // Its own edges stay apart from the letters: no line spans them.
+      expect((m[0] as CadPolyline).vertices.map((v) => v.y), [-5, -5, -9]);
+      for (final e in m.whereType<CadPolyline>()) {
+        final xs = e.vertices.map((v) => v.x);
+        expect(xs.reduce(math.max) - xs.reduce(math.min), lessThan(11));
+      }
+      // A single closed component is the whole path.
+      final one = _read([
+        _header(14, 1, linkages: [v8FillLinkage(1)]),
+        _points(6, _square, component: true),
+      ]).modelSpace;
+      expect(one.map((e) => e.runtimeType), [CadHatch, CadPolyline]);
+    });
+
+    test('unfilled shapes stay outlines', () {
+      final d = _read([
+        _header(14, 2),
+        arc([0, 0], 0, math.pi),
+        _line([-1, 0], [1, 0], component: true),
+      ]);
+      expect(d.modelSpace.whereType<CadHatch>(), isEmpty);
+    });
+
+    test('grouped holes are cut out of the fill', () {
+      final outer = [
+        for (final p in _square) [p[0] * 2 - 5, p[1] * 2 - 5],
+      ];
+      Uint8List solid({bool fill = true}) => _points(
+        6,
+        outer,
+        component: true,
+        linkages: [if (fill) v8FillLinkage(1)],
+      );
+      final hole = _points(6, _square, component: true, props: 0x8000);
+      final round = v8Element(
+        type: 15,
+        size: 0x90,
+        component: true,
+        props: 0x8000,
+        body: (w) => w.f64s(0x68, [1, 1, 0, 5, 5]),
+      );
+      final m = _read([_header(2, 3), solid(), hole, round]).modelSpace;
+      final loops = (m[0] as CadHatch).loops;
+      expect(loops.length, 3);
+      expect(_area(loops[2]), closeTo(math.pi, 1e-9));
+      expect(m.length, 4);
+      // Without a fill, or with anything else in the cell, nothing is cut.
+      final bare = _read([_header(2, 2), solid(fill: false), hole]);
+      expect(bare.modelSpace.whereType<CadHatch>(), isEmpty);
+      final mixed = _read([
+        _header(2, 3),
+        solid(),
+        hole,
+        _line([0, 0], [1, 1], component: true),
+      ]);
+      expect((mixed.modelSpace[0] as CadHatch).loops.length, 1);
+    });
+  });
+
   test('B-spline curves', () {
     Uint8List curve({
       required int order,
@@ -1017,6 +1191,62 @@ void main() {
     // The design model itself still shows its frame.
     expect(d.modelSpace.whereType<CadPolyline>(), hasLength(2));
     expect(refBlock.whereType<CadInsert>().single.block, '*Model_Sheet');
+  });
+
+  test('a reference view shares the objects of its model', () {
+    final attachment = v8Element(
+      type: 100,
+      id: 3,
+      size: 0x170,
+      body: (w) => w.f64s(0xD8, [1, 0, 0, 0, 1, 0, 0, 0, 1]),
+    );
+    final dependency = v8Element(
+      type: 66,
+      size: 0x50,
+      body: (w) {
+        w.u32(0x3E, 77);
+        w.u32(0x46, 3);
+      },
+    );
+    final d = readDgn(
+      v8File(
+        nonModel: [
+          _level(1, name: 'Work'),
+          _level(5, name: 'Frames'),
+        ],
+        models: [
+          V8Model(
+            header: v8ModelHeader(name: 'Default'),
+            graphics: [
+              _line([0, 0], [1, 1]),
+              _points(6, _square, id: 77, level: 5),
+              // A cell with one part on the frame level.
+              _header(2, 2),
+              _line([0, 0], [5, 5], component: true),
+              _line([0, 0], [6, 6], component: true, level: 5),
+              // A chain that is shorter without that level.
+              _header(12, 2),
+              _line([0, 0], [1, 0], component: true),
+              _line([1, 0], [2, 0], component: true, level: 5),
+            ],
+          ),
+          V8Model(
+            header: v8ModelHeader(name: 'Sheet', sheet: true),
+            control: [attachment, dependency],
+          ),
+        ],
+      ),
+    );
+    final model = d.modelSpace;
+    final view = d.blocks['*Model_Default (reference)']!;
+    expect(view.viewOf, '*Model_Default');
+    expect(view.hiddenLayers, {'Frames'});
+    expect(d.block(view.viewOf!)!.entities, same(model));
+    expect(view.entities, hasLength(3));
+    expect(view.entities[0], same(model[0]));
+    expect(view.entities[1], same(model[2]));
+    expect((view.entities[2] as CadPolyline).vertices, hasLength(2));
+    expect((model.last as CadPolyline).vertices, hasLength(3));
   });
 
   group('references to other files', () {

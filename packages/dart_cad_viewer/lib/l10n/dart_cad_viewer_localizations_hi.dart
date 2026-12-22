@@ -97,6 +97,40 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'लेयर अनलॉक';
 
   @override
+  String get freezeLayer => 'फ़्रीज़ करें';
+
+  @override
+  String get thawLayer => 'अनफ़्रीज़ करें';
+
+  @override
+  String get renameLayer => 'नाम बदलें';
+
+  @override
+  String get deleteLayer => 'हटाएँ';
+
+  @override
+  String get deleteLayerBlocked =>
+      'लेयर 0, वर्तमान लेयर और उपयोग में आने वाली लेयर हटाई नहीं जा सकतीं';
+
+  @override
+  String get frozenLayerTooltip => 'फ़्रीज़: इस पर रखे ब्लॉक सहित छिपी हुई';
+
+  @override
+  String get undoFreezeLayer => 'लेयर फ़्रीज़';
+
+  @override
+  String get undoThawLayer => 'लेयर अनफ़्रीज़';
+
+  @override
+  String get undoRenameLayer => 'लेयर का नाम बदलें';
+
+  @override
+  String get undoDeleteLayer => 'लेयर हटाएँ';
+
+  @override
+  String get undoLayerVisibility => 'लेयर दृश्यता';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override
