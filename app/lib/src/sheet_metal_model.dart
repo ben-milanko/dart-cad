@@ -288,6 +288,21 @@ class SheetMetalModel extends ChangeNotifier {
     ),
   );
 
+  /// Closes every corner that is still open, leaving 0.2 mm.
+  void closeCorners() => change((p) {
+    for (final c in p.corners) {
+      if (c.joint.style != CornerStyle.open) continue;
+      p = p.joinCorner(
+        c.first,
+        CornerJoint(style: CornerStyle.meet, gap: 0.2 * unitsPerMm(units)),
+      );
+    }
+    return p;
+  });
+
+  void joinCorner(SheetCorner corner, CornerJoint joint) =>
+      change((p) => p.joinCorner(corner.first, joint));
+
   void _setHoles(SheetMetalPart Function(SheetMetalPart) change, int? select) {
     if (this.change(change)) selectedHole = select;
   }

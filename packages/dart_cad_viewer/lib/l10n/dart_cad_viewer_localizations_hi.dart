@@ -394,7 +394,7 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get helpDimaligned => 'दो बिंदुओं के संरेखित डाइमेंशन';
 
   @override
-  String get helpHatch => 'बंद पॉलीलाइन और वृत्त भरें';
+  String get helpHatch => 'किसी क्षेत्र या बंद ऑब्जेक्ट को भरें';
 
   @override
   String get helpStretch => 'क्रॉसिंग विंडो के अंदर के बिंदु खींचें';
@@ -676,6 +676,11 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get promptDimLocation => 'डाइमेंशन लाइन का स्थान निर्दिष्ट करें';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'हैच करने के लिए क्षेत्र के अंदर क्लिक करें ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'बंद सीमाएँ चुनें, हैच के लिए Enter ($pattern)';
   }
@@ -789,7 +794,24 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'हैच करने के लिए बंद पॉलीलाइन या वृत्त चुनें।';
+      'चुने गए ऑब्जेक्ट किसी बंद क्षेत्र को नहीं घेरते।';
+
+  @override
+  String get noteHatchNoArea => 'उस बिंदु के चारों ओर कोई बंद क्षेत्र नहीं है।';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'बाउंड्री में गैप: $countString। सबसे चौड़ा $size, $point पर।',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => 'चयन में कुछ भी सिरे से सिरा नहीं जुड़ता।';
@@ -884,4 +906,130 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'बंद करें (Esc)';
+
+  @override
+  String get keywordAngle => 'कोण';
+
+  @override
+  String get keywordDiameter => 'व्यास';
+
+  @override
+  String get keywordDirection => 'दिशा';
+
+  @override
+  String get keywordHalfwidth => 'आधी चौड़ाई';
+
+  @override
+  String get keywordLength => 'लंबाई';
+
+  @override
+  String get keywordPoints => 'बिंदु';
+
+  @override
+  String get keywordReference => 'संदर्भ';
+
+  @override
+  String get keywordSecond => 'दूसरा बिंदु';
+
+  @override
+  String get keywordWidth => 'चौड़ाई';
+
+  @override
+  String get promptCircleFirst => 'वृत्त पर पहला बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptCircleSecond => 'वृत्त पर दूसरा बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptCircleThird => 'वृत्त पर तीसरा बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDiameter =>
+      'व्यास निर्दिष्ट करें (मान टाइप करें या बिंदु चुनें)';
+
+  @override
+  String get promptDiameterFirst => 'व्यास का पहला अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDiameterSecond =>
+      'व्यास का दूसरा अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'आरंभिक चौड़ाई निर्दिष्ट करें <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'अंतिम चौड़ाई निर्दिष्ट करें <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'आरंभिक आधी चौड़ाई निर्दिष्ट करें <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'अंतिम आधी चौड़ाई निर्दिष्ट करें <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'खंड की लंबाई निर्दिष्ट करें';
+
+  @override
+  String get promptArcAngle => 'चाप का कोण निर्दिष्ट करें';
+
+  @override
+  String get promptArcRadius => 'चाप की त्रिज्या निर्दिष्ट करें';
+
+  @override
+  String get promptArcDirection => 'चाप की आरंभिक दिशा निर्दिष्ट करें';
+
+  @override
+  String get promptChordLength => 'जीवा की लंबाई निर्दिष्ट करें';
+
+  @override
+  String get promptChordDirection => 'जीवा की दिशा निर्दिष्ट करें';
+
+  @override
+  String get promptReferenceAngle => 'संदर्भ कोण निर्दिष्ट करें <0>';
+
+  @override
+  String get promptReferenceLength => 'संदर्भ लंबाई निर्दिष्ट करें <1>';
+
+  @override
+  String get promptNewAngle => 'नया कोण निर्दिष्ट करें';
+
+  @override
+  String get promptNewLength => 'नई लंबाई निर्दिष्ट करें';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'वर्तमान रेखा चौड़ाई $width है';
+  }
+
+  @override
+  String get keywordAll => 'सभी';
+
+  @override
+  String get keywordLast => 'अंतिम';
+
+  @override
+  String get keywordPrevious => 'पिछला';
+
+  @override
+  String get keywordFence => 'फ़ेंस';
+
+  @override
+  String get keywordBase => 'आधार';
+
+  @override
+  String get keywordExit => 'बाहर निकलें';
+
+  @override
+  String get promptStretchPoint => 'स्ट्रेच बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptRemoveObjects => 'चयन से हटाने के लिए ऑब्जेक्ट चुनें';
 }

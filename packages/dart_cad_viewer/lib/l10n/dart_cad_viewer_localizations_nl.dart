@@ -396,7 +396,7 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Maatvoering uitgelijnd op twee punten';
 
   @override
-  String get helpHatch => 'Gesloten polylijnen en cirkels vullen';
+  String get helpHatch => 'Een gebied of gesloten objecten vullen';
 
   @override
   String get helpStretch => 'De punten in een kruisend venster rekken';
@@ -675,6 +675,11 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Geef positie van maatlijn op';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Klik in een gebied om te arceren ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Selecteer gesloten grenzen, Enter om te arceren ($pattern)';
   }
@@ -789,7 +794,26 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Selecteer gesloten polylijnen of cirkels om te arceren.';
+      'De geselecteerde objecten omsluiten geen gesloten gebied.';
+
+  @override
+  String get noteHatchNoArea => 'Geen gesloten gebied rond dat punt.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'De grens heeft $countString openingen, de breedste $size bij $point.',
+      one: 'De grens heeft een opening van $size bij $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => 'Niets in de selectie sluit eind op eind aan.';
@@ -884,4 +908,130 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Sluiten (Esc)';
+
+  @override
+  String get keywordAngle => 'Hoek';
+
+  @override
+  String get keywordDiameter => 'Diameter';
+
+  @override
+  String get keywordDirection => 'Richting';
+
+  @override
+  String get keywordHalfwidth => 'Halve breedte';
+
+  @override
+  String get keywordLength => 'Lengte';
+
+  @override
+  String get keywordPoints => 'Punten';
+
+  @override
+  String get keywordReference => 'Referentie';
+
+  @override
+  String get keywordSecond => 'Tweede punt';
+
+  @override
+  String get keywordWidth => 'Breedte';
+
+  @override
+  String get promptCircleFirst => 'Geef eerste punt op cirkel op';
+
+  @override
+  String get promptCircleSecond => 'Geef tweede punt op cirkel op';
+
+  @override
+  String get promptCircleThird => 'Geef derde punt op cirkel op';
+
+  @override
+  String get promptDiameter =>
+      'Geef diameter op (typ een waarde of kies een punt)';
+
+  @override
+  String get promptDiameterFirst => 'Geef eerste eindpunt van diameter op';
+
+  @override
+  String get promptDiameterSecond => 'Geef tweede eindpunt van diameter op';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Geef beginbreedte op <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Geef eindbreedte op <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Geef halve beginbreedte op <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Geef halve eindbreedte op <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Geef lengte van segment op';
+
+  @override
+  String get promptArcAngle => 'Geef ingesloten hoek op';
+
+  @override
+  String get promptArcRadius => 'Geef straal van boog op';
+
+  @override
+  String get promptArcDirection => 'Geef beginrichting van boog op';
+
+  @override
+  String get promptChordLength => 'Geef lengte van koorde op';
+
+  @override
+  String get promptChordDirection => 'Geef richting van koorde op';
+
+  @override
+  String get promptReferenceAngle => 'Geef referentiehoek op <0>';
+
+  @override
+  String get promptReferenceLength => 'Geef referentielengte op <1>';
+
+  @override
+  String get promptNewAngle => 'Geef nieuwe hoek op';
+
+  @override
+  String get promptNewLength => 'Geef nieuwe lengte op';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Huidige lijnbreedte is $width';
+  }
+
+  @override
+  String get keywordAll => 'Alles';
+
+  @override
+  String get keywordLast => 'Laatste';
+
+  @override
+  String get keywordPrevious => 'Vorige';
+
+  @override
+  String get keywordFence => 'Hek';
+
+  @override
+  String get keywordBase => 'Basis';
+
+  @override
+  String get keywordExit => 'Afsluiten';
+
+  @override
+  String get promptStretchPoint => 'Geef rekpunt op';
+
+  @override
+  String get promptRemoveObjects =>
+      'Selecteer objecten om uit de selectie te verwijderen';
 }

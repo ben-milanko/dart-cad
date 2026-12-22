@@ -889,4 +889,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetWidth => 'चौड़ाई';
+
+  @override
+  String get sheetStartCorner => 'आरंभ कोना';
+
+  @override
+  String get sheetEndCorner => 'अंत कोना';
+
+  @override
+  String get sheetCornerOpen => 'खुला';
+
+  @override
+  String get sheetCornerMeet => 'किनारे मिलते हैं';
+
+  @override
+  String get sheetCornerCovers => 'दूसरे को ढकता है';
+
+  @override
+  String get sheetCornerCovered => 'दूसरे से ढका';
+
+  @override
+  String get sheetGap => 'अंतराल';
+
+  @override
+  String get sheetCloseCorners => 'कोने बंद करें';
 }

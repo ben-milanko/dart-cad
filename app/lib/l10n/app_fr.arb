@@ -239,5 +239,13 @@
   "sheetRoundHole": "Trou rond",
   "sheetRectangularHole": "Trou rectangulaire",
   "sheetDeleteHole": "Supprimer le trou",
-  "sheetWidth": "Largeur"
+  "sheetWidth": "Largeur",
+  "sheetStartCorner": "Coin au début",
+  "sheetEndCorner": "Coin à la fin",
+  "sheetCornerOpen": "Ouvert",
+  "sheetCornerMeet": "Bords jointifs",
+  "sheetCornerCovers": "Recouvre l'autre",
+  "sheetCornerCovered": "Recouvert par l'autre",
+  "sheetGap": "Jeu",
+  "sheetCloseCorners": "Fermer les coins"
 }

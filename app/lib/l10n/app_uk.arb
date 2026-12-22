@@ -239,5 +239,13 @@
   "sheetRoundHole": "Круглий отвір",
   "sheetRectangularHole": "Прямокутний отвір",
   "sheetDeleteHole": "Видалити отвір",
-  "sheetWidth": "Ширина"
+  "sheetWidth": "Ширина",
+  "sheetStartCorner": "Кут на початку",
+  "sheetEndCorner": "Кут у кінці",
+  "sheetCornerOpen": "Відкритий",
+  "sheetCornerMeet": "Кромки сходяться",
+  "sheetCornerCovers": "Перекриває інший",
+  "sheetCornerCovered": "Перекритий іншим",
+  "sheetGap": "Зазор",
+  "sheetCloseCorners": "Замкнути кути"
 }

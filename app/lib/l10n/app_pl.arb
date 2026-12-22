@@ -239,5 +239,13 @@
   "sheetRoundHole": "Otwór okrągły",
   "sheetRectangularHole": "Otwór prostokątny",
   "sheetDeleteHole": "Usuń otwór",
-  "sheetWidth": "Szerokość"
+  "sheetWidth": "Szerokość",
+  "sheetStartCorner": "Narożnik początkowy",
+  "sheetEndCorner": "Narożnik końcowy",
+  "sheetCornerOpen": "Otwarty",
+  "sheetCornerMeet": "Krawędzie stykają się",
+  "sheetCornerCovers": "Zakrywa drugie",
+  "sheetCornerCovered": "Zakryte przez drugie",
+  "sheetGap": "Szczelina",
+  "sheetCloseCorners": "Zamknij narożniki"
 }

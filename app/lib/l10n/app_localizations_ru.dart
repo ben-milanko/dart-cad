@@ -898,4 +898,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetWidth => 'Ширина';
+
+  @override
+  String get sheetStartCorner => 'Угол в начале';
+
+  @override
+  String get sheetEndCorner => 'Угол в конце';
+
+  @override
+  String get sheetCornerOpen => 'Открытый';
+
+  @override
+  String get sheetCornerMeet => 'Кромки сходятся';
+
+  @override
+  String get sheetCornerCovers => 'Перекрывает другой';
+
+  @override
+  String get sheetCornerCovered => 'Перекрыт другим';
+
+  @override
+  String get sheetGap => 'Зазор';
+
+  @override
+  String get sheetCloseCorners => 'Замкнуть углы';
 }

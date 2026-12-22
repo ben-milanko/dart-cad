@@ -239,5 +239,13 @@
   "sheetRoundHole": "Agujero redondo",
   "sheetRectangularHole": "Agujero rectangular",
   "sheetDeleteHole": "Eliminar agujero",
-  "sheetWidth": "Ancho"
+  "sheetWidth": "Ancho",
+  "sheetStartCorner": "Esquina inicial",
+  "sheetEndCorner": "Esquina final",
+  "sheetCornerOpen": "Abierta",
+  "sheetCornerMeet": "Bordes unidos",
+  "sheetCornerCovers": "Cubre la otra",
+  "sheetCornerCovered": "Cubierta por la otra",
+  "sheetGap": "Separación",
+  "sheetCloseCorners": "Cerrar esquinas"
 }

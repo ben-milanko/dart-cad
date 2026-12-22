@@ -374,6 +374,73 @@ void main() {
     expect(find.byType(SheetMetalPage), findsOneWidget);
   });
 
+  testWidgets('closes corners between flanges', (t) async {
+    setWindow(t, const Size(1280, 1400));
+    final m = _model();
+    for (var i = 0; i < 3; i++) {
+      m.addFlange(const [], i);
+    }
+    m.selected = const [1];
+    await t.pumpWidget(
+      MaterialApp(
+        home: SheetMetalPage(
+          model: m,
+          name: 'tray',
+          onOpen: (_) {},
+          onPlace: (_) {},
+        ),
+      ),
+    );
+    await settle(t);
+    expect(find.text('Start corner'), findsOneWidget);
+    expect(find.text('End corner'), findsOneWidget);
+    expect(find.text('Start miter'), findsOneWidget);
+    await t.tap(find.text('Close corners'));
+    await settle(t);
+    expect(find.text('Close corners'), findsNothing);
+    expect(find.text('Start miter'), findsNothing);
+    expect(find.text('Gap'), findsNWidgets(2));
+    expect(m.part.corners.map((c) => c.joint.style), [
+      CornerStyle.meet,
+      CornerStyle.meet,
+    ]);
+
+    // The flange is the second at its start and the first at its end.
+    Future<void> choose(int i, String to) async {
+      await t.tap(find.text('Edges meet').at(i));
+      await settle(t);
+      await t.tap(find.text(to).last);
+      await settle(t);
+    }
+
+    await choose(0, 'Covers the other');
+    expect(m.part.corners.first.joint.style, CornerStyle.secondOver);
+    await choose(0, 'Covers the other');
+    expect(m.part.corners.last.joint.style, CornerStyle.firstOver);
+    expect(m.part.corners.last.joint.gap, 0.2);
+    await t.enterText(
+      find
+          .descendant(
+            of: find.ancestor(
+              of: find.text('Gap').last,
+              matching: find.byType(Row),
+            ),
+            matching: find.byType(TextField),
+          )
+          .first,
+      '0.5',
+    );
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(m.part.corners.last.joint.gap, 0.5);
+    m.undo();
+    m.undo();
+    m.undo();
+    m.undo();
+    await settle(t);
+    expect(find.text('Close corners'), findsOneWidget);
+  });
+
   testWidgets('warns about what the flat pattern gets wrong', (t) async {
     setWindow(t, const Size(1280, 1400));
     // An L whose two inner edges both get a flange, a hole beside one of

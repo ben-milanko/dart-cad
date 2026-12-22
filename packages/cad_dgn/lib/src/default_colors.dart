@@ -292,10 +292,17 @@ final dgnStandardLinetypes = <String, CadLinetype>{
     'DGN_STYLE_${i + 1}': CadLinetype('DGN_STYLE_${i + 1}', pattern: pattern),
 };
 
+/// Plotted widths of the first DGN line weights, in hundredths of a
+/// millimetre. A file has only the weight's number: its width is a plotter
+/// setting. These are from 13 of the 15 V8 samples with plots, matched by
+/// shape. The other two use 8, 17, 34, 42 and 12, 25, 35, 50.
+const _lineweights = [17, 38, 51, 64];
+
 /// A DGN line weight (0-31) as a lineweight in hundredths of a millimetre.
-///
-/// The PDF plots of the V8 samples draw weight w at (w + 1) * 0.24 pt,
-/// (w + 1) * 0.0847 mm: a sheet frame of weight 3 at 0.96 pt and its
-/// border of weight 1 at 0.48 pt. Weight 0 stays a hairline.
+/// Above the measured ones each is a pen step (0.127 mm) wider, a guess.
 /// Values outside MicroStation's 0-31 range are treated as 0.
-int dgnLineweight(int w) => w <= 0 || w > 31 ? 0 : ((w + 1) * 8.4667).round();
+int dgnLineweight(int w) {
+  if (w < 0 || w > 31) return _lineweights.first;
+  if (w < _lineweights.length) return _lineweights[w];
+  return _lineweights.last + ((w + 1 - _lineweights.length) * 12.7).round();
+}

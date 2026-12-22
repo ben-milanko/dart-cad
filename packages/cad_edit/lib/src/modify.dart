@@ -6,6 +6,7 @@ import 'package:cad_model/cad_model.dart';
 import 'affine.dart';
 import 'entity_ops.dart';
 import 'grips.dart';
+import 'hatch_link.dart';
 
 const _tau = 2 * math.pi;
 
@@ -77,7 +78,7 @@ List<CadCurve> curvesOf(CadEntity e) {
         if (bulge == 0 || (a.x == b.x && a.y == b.y)) {
           out.add(CadSegment(a.x, a.y, b.x, b.y));
         } else {
-          out.add(_bulgeArc(a.x, a.y, b.x, b.y, bulge));
+          out.add(bulgeArc(a.x, a.y, b.x, b.y, bulge));
         }
       }
       return out;
@@ -87,7 +88,7 @@ List<CadCurve> curvesOf(CadEntity e) {
 }
 
 /// The arc a polyline bulge describes, counter-clockwise.
-CadArcCurve _bulgeArc(double x0, double y0, double x1, double y1, double b) {
+CadArcCurve bulgeArc(double x0, double y0, double x1, double y1, double b) {
   final dx = x1 - x0, dy = y1 - y0;
   final chord = math.sqrt(dx * dx + dy * dy);
   // The centre sits off the chord midpoint along its left normal by
@@ -1496,8 +1497,7 @@ List<CadEntity> rectangularArray(
   for (var r = 0; r < rows; r++)
     for (var c = 0; c < columns; c++)
       if (r != 0 || c != 0)
-        for (final e in es)
-          transformEntity(e, CadMatrix.translation(c * dx, r * dy)),
+        ...transformEntities(es, CadMatrix.translation(c * dx, r * dy)),
 ];
 
 /// [count] copies of [es] spaced evenly round (cx, cy) over [fill]
@@ -1513,13 +1513,12 @@ List<CadEntity> polarArray(
   final step = count <= 1 ? 0.0 : fill / (full ? count : count - 1);
   return [
     for (var i = 1; i < count; i++)
-      for (final e in es)
-        transformEntity(
-          e,
-          CadMatrix.translation(cx, cy) *
-              CadMatrix.rotationZ(step * i) *
-              CadMatrix.translation(-cx, -cy),
-        ),
+      ...transformEntities(
+        es,
+        CadMatrix.translation(cx, cy) *
+            CadMatrix.rotationZ(step * i) *
+            CadMatrix.translation(-cx, -cy),
+      ),
   ];
 }
 
@@ -1543,39 +1542,42 @@ List<CadPolylineVertex>? hatchLoopOf(CadEntity e) => switch (e) {
   _ => null,
 };
 
-/// A hatch filling [loop] with [pattern]; [spacing] is the distance
-/// between pattern lines.
+/// A hatch filling [loop], less [holes], with [pattern]; [spacing] is the
+/// distance between pattern lines. It follows [boundary] (see
+/// [CadRegionFinder.linkOf]), with [seed] a point inside.
 CadHatch hatchFor(
   CadEntityProps props,
   List<CadPolylineVertex> loop,
   CadHatchPattern pattern,
-  double spacing,
-) {
+  double spacing, {
+  List<List<CadPolylineVertex>> holes = const [],
+  List<CadEntity> boundary = const [],
+  List<List<int>> loopSources = const [],
+  CadVec3? seed,
+}) {
   CadHatchLine family(double angle) => CadHatchLine(
     angle: angle,
     base: CadVec3.zero,
     offset: CadVec3(-math.sin(angle) * spacing, math.cos(angle) * spacing),
   );
-  return switch (pattern) {
-    CadHatchPattern.solid => CadHatch(
-      props,
-      loops: [loop],
-      solid: true,
-      pattern: 'SOLID',
-    ),
-    CadHatchPattern.lines => CadHatch(
-      props,
-      loops: [loop],
-      pattern: 'ANSI31',
-      patternLines: [family(math.pi / 4)],
-    ),
-    CadHatchPattern.cross => CadHatch(
-      props,
-      loops: [loop],
-      pattern: 'ANSI37',
-      patternLines: [family(math.pi / 4), family(3 * math.pi / 4)],
-    ),
-  };
+  return CadHatch(
+    props,
+    loops: [loop, ...holes],
+    solid: pattern == CadHatchPattern.solid,
+    pattern: switch (pattern) {
+      CadHatchPattern.solid => 'SOLID',
+      CadHatchPattern.lines => 'ANSI31',
+      CadHatchPattern.cross => 'ANSI37',
+    },
+    patternLines: switch (pattern) {
+      CadHatchPattern.solid => const [],
+      CadHatchPattern.lines => [family(math.pi / 4)],
+      CadHatchPattern.cross => [family(math.pi / 4), family(3 * math.pi / 4)],
+    },
+    boundary: boundary,
+    loopSources: loopSources,
+    seed: seed,
+  );
 }
 
 // --- stretch ---

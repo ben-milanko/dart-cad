@@ -395,7 +395,7 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Wymiar wyrównany do dwóch punktów';
 
   @override
-  String get helpHatch => 'Wypełnij zamknięte polilinie i okręgi';
+  String get helpHatch => 'Wypełnij obszar lub zamknięte obiekty';
 
   @override
   String get helpStretch => 'Rozciągnij punkty wewnątrz okna przecinającego';
@@ -673,6 +673,11 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Określ położenie linii wymiarowej';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Kliknij wewnątrz obszaru do kreskowania ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Wybierz zamknięte obwiednie, Enter, aby kreskować ($pattern)';
   }
@@ -790,7 +795,25 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Wybierz zamknięte polilinie lub okręgi do kreskowania.';
+      'Wybrane obiekty nie otaczają zamkniętego obszaru.';
+
+  @override
+  String get noteHatchNoArea => 'Brak zamkniętego obszaru wokół tego punktu.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Przerwy w obwiedni: $countString. Najszersza: $size w punkcie $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => 'Nic w wyborze nie łączy się końcami.';
@@ -887,4 +910,129 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Zamknij (Esc)';
+
+  @override
+  String get keywordAngle => 'Kąt';
+
+  @override
+  String get keywordDiameter => 'Średnica';
+
+  @override
+  String get keywordDirection => 'Kierunek';
+
+  @override
+  String get keywordHalfwidth => 'Półszerokość';
+
+  @override
+  String get keywordLength => 'Długość';
+
+  @override
+  String get keywordPoints => 'Punkty';
+
+  @override
+  String get keywordReference => 'Odniesienie';
+
+  @override
+  String get keywordSecond => 'Drugi punkt';
+
+  @override
+  String get keywordWidth => 'Szerokość';
+
+  @override
+  String get promptCircleFirst => 'Określ pierwszy punkt na okręgu';
+
+  @override
+  String get promptCircleSecond => 'Określ drugi punkt na okręgu';
+
+  @override
+  String get promptCircleThird => 'Określ trzeci punkt na okręgu';
+
+  @override
+  String get promptDiameter =>
+      'Określ średnicę (wpisz wartość lub wskaż punkt)';
+
+  @override
+  String get promptDiameterFirst => 'Określ pierwszy koniec średnicy';
+
+  @override
+  String get promptDiameterSecond => 'Określ drugi koniec średnicy';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Określ szerokość początkową <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Określ szerokość końcową <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Określ półszerokość początkową <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Określ półszerokość końcową <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Określ długość segmentu';
+
+  @override
+  String get promptArcAngle => 'Określ kąt rozwarcia';
+
+  @override
+  String get promptArcRadius => 'Określ promień łuku';
+
+  @override
+  String get promptArcDirection => 'Określ kierunek początkowy łuku';
+
+  @override
+  String get promptChordLength => 'Określ długość cięciwy';
+
+  @override
+  String get promptChordDirection => 'Określ kierunek cięciwy';
+
+  @override
+  String get promptReferenceAngle => 'Określ kąt odniesienia <0>';
+
+  @override
+  String get promptReferenceLength => 'Określ długość odniesienia <1>';
+
+  @override
+  String get promptNewAngle => 'Określ nowy kąt';
+
+  @override
+  String get promptNewLength => 'Określ nową długość';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Bieżąca szerokość linii: $width';
+  }
+
+  @override
+  String get keywordAll => 'Wszystko';
+
+  @override
+  String get keywordLast => 'Ostatni';
+
+  @override
+  String get keywordPrevious => 'Poprzedni';
+
+  @override
+  String get keywordFence => 'Krawędź';
+
+  @override
+  String get keywordBase => 'Baza';
+
+  @override
+  String get keywordExit => 'Zakończ';
+
+  @override
+  String get promptStretchPoint => 'Określ punkt rozciągania';
+
+  @override
+  String get promptRemoveObjects => 'Wybierz obiekty do usunięcia z wyboru';
 }

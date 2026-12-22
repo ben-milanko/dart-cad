@@ -239,5 +239,13 @@
   "sheetRoundHole": "ثقب دائري",
   "sheetRectangularHole": "ثقب مستطيل",
   "sheetDeleteHole": "حذف الثقب",
-  "sheetWidth": "العرض"
+  "sheetWidth": "العرض",
+  "sheetStartCorner": "زاوية البداية",
+  "sheetEndCorner": "زاوية النهاية",
+  "sheetCornerOpen": "مفتوحة",
+  "sheetCornerMeet": "تلتقي الحواف",
+  "sheetCornerCovers": "تغطي الأخرى",
+  "sheetCornerCovered": "تغطيها الأخرى",
+  "sheetGap": "الفجوة",
+  "sheetCloseCorners": "إغلاق الزوايا"
 }

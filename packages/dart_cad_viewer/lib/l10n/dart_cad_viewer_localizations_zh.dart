@@ -393,7 +393,7 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get helpDimaligned => '与两点对齐的标注';
 
   @override
-  String get helpHatch => '填充闭合多段线和圆';
+  String get helpHatch => '填充区域或闭合对象';
 
   @override
   String get helpStretch => '拉伸窗交窗口内的点';
@@ -661,6 +661,11 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get promptDimLocation => '指定尺寸线位置';
 
   @override
+  String promptHatchPick(String pattern) {
+    return '在要填充的区域内单击 ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return '选择闭合边界，按 Enter 填充（$pattern）';
   }
@@ -767,7 +772,24 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   }
 
   @override
-  String get noteHatchNeedsClosed => '请选择要填充的闭合多段线或圆。';
+  String get noteHatchNeedsClosed => '所选对象未围成闭合区域。';
+
+  @override
+  String get noteHatchNoArea => '该点周围没有闭合区域。';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '边界有 $countString 处缺口，最宽 $size，位于 $point。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => '选择集中没有首尾相连的对象。';
@@ -860,6 +882,130 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get findClose => '关闭 (Esc)';
+
+  @override
+  String get keywordAngle => '角度';
+
+  @override
+  String get keywordDiameter => '直径';
+
+  @override
+  String get keywordDirection => '方向';
+
+  @override
+  String get keywordHalfwidth => '半宽';
+
+  @override
+  String get keywordLength => '长度';
+
+  @override
+  String get keywordPoints => '点';
+
+  @override
+  String get keywordReference => '参照';
+
+  @override
+  String get keywordSecond => '第二点';
+
+  @override
+  String get keywordWidth => '宽度';
+
+  @override
+  String get promptCircleFirst => '指定圆上的第一个点';
+
+  @override
+  String get promptCircleSecond => '指定圆上的第二个点';
+
+  @override
+  String get promptCircleThird => '指定圆上的第三个点';
+
+  @override
+  String get promptDiameter => '指定直径（输入值或拾取点）';
+
+  @override
+  String get promptDiameterFirst => '指定直径的第一个端点';
+
+  @override
+  String get promptDiameterSecond => '指定直径的第二个端点';
+
+  @override
+  String promptWidthStart(String width) {
+    return '指定起点宽度 <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return '指定端点宽度 <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return '指定起点半宽 <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return '指定端点半宽 <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => '指定线段长度';
+
+  @override
+  String get promptArcAngle => '指定夹角';
+
+  @override
+  String get promptArcRadius => '指定圆弧的半径';
+
+  @override
+  String get promptArcDirection => '指定圆弧的起点方向';
+
+  @override
+  String get promptChordLength => '指定弦长';
+
+  @override
+  String get promptChordDirection => '指定弦方向';
+
+  @override
+  String get promptReferenceAngle => '指定参照角 <0>';
+
+  @override
+  String get promptReferenceLength => '指定参照长度 <1>';
+
+  @override
+  String get promptNewAngle => '指定新角度';
+
+  @override
+  String get promptNewLength => '指定新长度';
+
+  @override
+  String notePolylineWidth(String width) {
+    return '当前线宽为 $width';
+  }
+
+  @override
+  String get keywordAll => '全部';
+
+  @override
+  String get keywordLast => '最后';
+
+  @override
+  String get keywordPrevious => '上一个';
+
+  @override
+  String get keywordFence => '栏选';
+
+  @override
+  String get keywordBase => '基点';
+
+  @override
+  String get keywordExit => '退出';
+
+  @override
+  String get promptStretchPoint => '指定拉伸点';
+
+  @override
+  String get promptRemoveObjects => '选择要从选择集中删除的对象';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1247,7 +1393,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get helpDimaligned => '對齊兩點的標註';
 
   @override
-  String get helpHatch => '填滿封閉的聚合線和圓';
+  String get helpHatch => '填滿區域或封閉物件';
 
   @override
   String get helpStretch => '拉伸框選窗內的點';
@@ -1515,6 +1661,11 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get promptDimLocation => '指定標註線位置';
 
   @override
+  String promptHatchPick(String pattern) {
+    return '在要填滿的區域內按一下 ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return '選取封閉邊界，按 Enter 填充（$pattern）';
   }
@@ -1621,7 +1772,24 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   }
 
   @override
-  String get noteHatchNeedsClosed => '請選取要填充的封閉聚合線或圓。';
+  String get noteHatchNeedsClosed => '所選物件未圍成封閉區域。';
+
+  @override
+  String get noteHatchNoArea => '該點周圍沒有封閉區域。';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '邊界有 $countString 處缺口，最寬 $size，位於 $point。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => '選集中沒有首尾相連的物件。';
@@ -1714,4 +1882,128 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get findClose => '關閉 (Esc)';
+
+  @override
+  String get keywordAngle => '角度';
+
+  @override
+  String get keywordDiameter => '直徑';
+
+  @override
+  String get keywordDirection => '方向';
+
+  @override
+  String get keywordHalfwidth => '半寬';
+
+  @override
+  String get keywordLength => '長度';
+
+  @override
+  String get keywordPoints => '點';
+
+  @override
+  String get keywordReference => '參考';
+
+  @override
+  String get keywordSecond => '第二點';
+
+  @override
+  String get keywordWidth => '寬度';
+
+  @override
+  String get promptCircleFirst => '指定圓上的第一點';
+
+  @override
+  String get promptCircleSecond => '指定圓上的第二點';
+
+  @override
+  String get promptCircleThird => '指定圓上的第三點';
+
+  @override
+  String get promptDiameter => '指定直徑（輸入值或點選一點）';
+
+  @override
+  String get promptDiameterFirst => '指定直徑的第一個端點';
+
+  @override
+  String get promptDiameterSecond => '指定直徑的第二個端點';
+
+  @override
+  String promptWidthStart(String width) {
+    return '指定起始寬度 <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return '指定結束寬度 <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return '指定起始半寬 <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return '指定結束半寬 <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => '指定線段長度';
+
+  @override
+  String get promptArcAngle => '指定夾角';
+
+  @override
+  String get promptArcRadius => '指定弧的半徑';
+
+  @override
+  String get promptArcDirection => '指定弧的起始方向';
+
+  @override
+  String get promptChordLength => '指定弦長';
+
+  @override
+  String get promptChordDirection => '指定弦方向';
+
+  @override
+  String get promptReferenceAngle => '指定參考角度 <0>';
+
+  @override
+  String get promptReferenceLength => '指定參考長度 <1>';
+
+  @override
+  String get promptNewAngle => '指定新角度';
+
+  @override
+  String get promptNewLength => '指定新長度';
+
+  @override
+  String notePolylineWidth(String width) {
+    return '目前的線寬為 $width';
+  }
+
+  @override
+  String get keywordAll => '全部';
+
+  @override
+  String get keywordLast => '最後';
+
+  @override
+  String get keywordPrevious => '前次';
+
+  @override
+  String get keywordFence => '籬選';
+
+  @override
+  String get keywordBase => '基準點';
+
+  @override
+  String get keywordExit => '結束';
+
+  @override
+  String get promptStretchPoint => '指定拉伸點';
+
+  @override
+  String get promptRemoveObjects => '選取要從選集移除的物件';
 }

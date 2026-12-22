@@ -151,61 +151,85 @@ class CommandLineState extends State<CommandLine> {
                   ),
                 SizedBox(
                   height: 32,
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.chevron_right,
-                        size: 18,
-                        color: theme.colorScheme.primary,
-                      ),
-                      Expanded(
-                        child: Focus(
-                          onKeyEvent: _onKey,
-                          child: TextField(
-                            controller: _text,
-                            focusNode: focus,
-                            style: mono?.copyWith(
-                              color: theme.colorScheme.onSurface,
-                            ),
-                            decoration: InputDecoration(
-                              isDense: true,
-                              border: InputBorder.none,
-                              hintText: prompt,
-                              hintStyle: mono,
-                              prefixText: cmd == null || _text.text.isEmpty
-                                  ? null
-                                  : '${cmd.prompt}: ',
-                              prefixStyle: mono,
-                            ),
-                            onSubmitted: (v) => _submit(v),
-                          ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => Row(
+                      children: [
+                        Icon(
+                          Icons.chevron_right,
+                          size: 18,
+                          color: theme.colorScheme.primary,
                         ),
-                      ),
-                      if (cmd != null)
-                        for (final k in cmd.keywords)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(start: 4),
-                            child: ActionChip(
-                              visualDensity: VisualDensity.compact,
-                              label: Text(keywordLabel(k, strings)),
-                              onPressed: () => _submit(k),
-                            ),
-                          ),
-                      for (final (name, alias, _) in sugg)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 4),
-                          child: Tooltip(
-                            message: commandDescription(name, strings),
-                            child: ActionChip(
-                              visualDensity: VisualDensity.compact,
-                              label: Text(
-                                alias.isEmpty ? name : '$name ($alias)',
+                        Expanded(
+                          child: Focus(
+                            onKeyEvent: _onKey,
+                            child: TextField(
+                              controller: _text,
+                              focusNode: focus,
+                              style: mono?.copyWith(
+                                color: theme.colorScheme.onSurface,
                               ),
-                              onPressed: () => _submit(name),
+                              decoration: InputDecoration(
+                                isDense: true,
+                                border: InputBorder.none,
+                                hintText: prompt,
+                                hintStyle: mono,
+                                prefixText: cmd == null || _text.text.isEmpty
+                                    ? null
+                                    : '${cmd.prompt}: ',
+                                prefixStyle: mono,
+                              ),
+                              onSubmitted: (v) => _submit(v),
                             ),
                           ),
                         ),
-                    ],
+                        // Options scroll rather than leave no room to type.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: constraints.maxWidth * 0.65,
+                          ),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                if (cmd != null)
+                                  for (final k in cmd.options)
+                                    Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        start: 4,
+                                      ),
+                                      child: ActionChip(
+                                        visualDensity: VisualDensity.compact,
+                                        label: Text(keywordLabel(k, strings)),
+                                        onPressed: () => _submit(k),
+                                      ),
+                                    ),
+                                for (final (name, alias, _) in sugg)
+                                  Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                      start: 4,
+                                    ),
+                                    child: Tooltip(
+                                      message: commandDescription(
+                                        name,
+                                        strings,
+                                      ),
+                                      child: ActionChip(
+                                        visualDensity: VisualDensity.compact,
+                                        label: Text(
+                                          alias.isEmpty
+                                              ? name
+                                              : '$name ($alias)',
+                                        ),
+                                        onPressed: () => _submit(name),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
