@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "วัตถุไม่ได้ตัดผ่านขอบตัด",
   "noteFilletUnsupported": "FILLET ใช้ได้กับเส้นตรง ส่วนโค้ง วงกลม และโพลีไลน์ 2D",
   "noteFilletFailed": "มุมโค้งรัศมีนั้นใส่ตรงนั้นไม่ได้",
-  "noteChamferLinesOnly": "CHAMFER ใช้ได้กับเส้นตรงเท่านั้น",
   "noteChamferFailed": "เส้นขนานกันหรือสั้นเกินไปสำหรับระยะเหล่านั้น",
   "noteBreakUnsupported": "BREAK ใช้ได้กับเส้นตรง ส่วนโค้ง วงกลม วงรี และโพลีไลน์",
   "noteBreakFailed": "ไม่มีสิ่งที่จะตัดระหว่างจุดเหล่านั้น",
@@ -512,5 +511,18 @@
   "noteUnused": "ไม่ได้ใช้: {list}",
   "notePurged": "ลบแล้ว: {list}",
   "promptBlocksAlong": "หมุนบล็อกตามแนววัตถุหรือไม่ <ใช่>",
-  "noteBlocksAdded": "เพิ่มบล็อกแล้ว: {count}"
+  "noteBlocksAdded": "เพิ่มบล็อกแล้ว: {count}",
+  "commandClipViewport": "ตัดวิวพอร์ต",
+  "helpVpclip": "ตัดวิวพอร์ตเป็นรูปทรงอื่น",
+  "promptViewport": "เลือกวิวพอร์ต",
+  "promptViewportShape": "เลือกวัตถุปิดเพื่อใช้เป็นขอบวิวพอร์ต",
+  "noteViewportShape": "ตัดวิวพอร์ตได้ตามโพลีไลน์ปิด วงกลม วงรี หรือสไปลน์ปิดที่วางราบบนแผ่นงาน",
+  "keywordDelete": "ลบ",
+  "promptLeaderStart": "ระบุจุดที่ลูกศรชี้",
+  "promptLeaderNext": "ระบุจุดถัดไป (Enter เพื่อพิมพ์หมายเหตุ)",
+  "promptLeaderText": "ป้อนหมายเหตุ (Enter หากไม่มี)",
+  "helpLeader": "ลูกศรพร้อมหมายเหตุ",
+  "promptPolyline2d": "เลือกโพลีไลน์ 2D",
+  "noteCornersCut": "มุมที่เปลี่ยน: {done} คงเดิม: {left}",
+  "noteChamferUnsupported": "CHAMFER ใช้ได้กับเส้นตรง และกับสองส่วนของโพลีไลน์ 2D เส้นเดียวกัน"
 }

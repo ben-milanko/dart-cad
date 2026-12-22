@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Objekt kreuzt keine Schnittkante.",
   "noteFilletUnsupported": "FILLET funktioniert mit Linien, Bögen, Kreisen und 2D-Polylinien.",
   "noteFilletFailed": "Eine Abrundung mit diesem Radius passt dort nicht.",
-  "noteChamferLinesOnly": "CHAMFER funktioniert mit Linien.",
   "noteChamferFailed": "Linien sind parallel oder zu kurz für diese Abstände.",
   "noteBreakUnsupported": "BREAK funktioniert mit Linien, Bögen, Kreisen, Ellipsen und Polylinien.",
   "noteBreakFailed": "Zwischen diesen Punkten gibt es nichts zu brechen.",
@@ -512,5 +511,18 @@
   "noteUnused": "Unbenutzt: {list}",
   "notePurged": "Entfernt: {list}",
   "promptBlocksAlong": "Blöcke am Objekt ausrichten? <Ja>",
-  "noteBlocksAdded": "Eingefügte Blöcke: {count}"
+  "noteBlocksAdded": "Eingefügte Blöcke: {count}",
+  "commandClipViewport": "Ansichtsfenster zuschneiden",
+  "helpVpclip": "Ansichtsfenster auf eine andere Form zuschneiden",
+  "promptViewport": "Ansichtsfenster wählen",
+  "promptViewportShape": "Geschlossenes Objekt als Rand des Ansichtsfensters wählen",
+  "noteViewportShape": "Ein Ansichtsfenster lässt sich auf eine geschlossene Polylinie, einen Kreis, eine Ellipse oder einen geschlossenen Spline zuschneiden, die flach auf dem Blatt liegen.",
+  "keywordDelete": "Löschen",
+  "promptLeaderStart": "Punkt angeben, auf den der Pfeil zeigt",
+  "promptLeaderNext": "Nächsten Punkt angeben (Enter, um die Notiz einzugeben)",
+  "promptLeaderText": "Notiz eingeben (Enter für keine)",
+  "helpLeader": "Pfeil mit einer Notiz",
+  "promptPolyline2d": "2D-Polylinie wählen",
+  "noteCornersCut": "Geänderte Ecken: {done}, unverändert: {left}",
+  "noteChamferUnsupported": "CHAMFER funktioniert mit Linien und mit zwei Segmenten einer 2D-Polylinie."
 }

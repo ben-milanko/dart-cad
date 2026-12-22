@@ -63,6 +63,12 @@ void main() {
       );
     });
 
+    test('fills over a fill over a mask stay over it', () {
+      final under = _hatch(2, 2, 30, 30), over = _hatch(12, 12, 20, 20);
+      final list = _model([mask, under, over]).primitives;
+      expect(list.last.source, over);
+    });
+
     test('hide fills before them, not fills after them', () {
       final before = _hatch(1, 1, 9, 9), after = _hatch(2, 2, 3, 3);
       final away = _hatch(20, 20, 30, 30);

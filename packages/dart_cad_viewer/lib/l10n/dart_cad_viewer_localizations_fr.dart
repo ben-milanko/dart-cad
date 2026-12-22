@@ -850,9 +850,6 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       'Aucun raccord de ce rayon ne tient à cet endroit.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER s\'applique aux lignes.';
-
-  @override
   String get noteChamferFailed =>
       'Les lignes sont parallèles ou trop courtes pour ces distances.';
 
@@ -1797,4 +1794,58 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
     return 'Blocs ajoutés : $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Délimiter la fenêtre';
+
+  @override
+  String get helpVpclip => 'Donner une autre forme à une fenêtre';
+
+  @override
+  String get promptViewport => 'Sélectionnez une fenêtre';
+
+  @override
+  String get promptViewportShape =>
+      'Sélectionnez un objet fermé comme contour de la fenêtre';
+
+  @override
+  String get noteViewportShape =>
+      'Une fenêtre peut prendre la forme d\'une polyligne fermée, d\'un cercle, d\'une ellipse ou d\'une spline fermée à plat sur la feuille.';
+
+  @override
+  String get keywordDelete => 'Supprimer';
+
+  @override
+  String get promptLeaderStart => 'Spécifiez ce que la flèche désigne';
+
+  @override
+  String get promptLeaderNext =>
+      'Spécifiez le point suivant (Entrée pour saisir la note)';
+
+  @override
+  String get promptLeaderText => 'Saisissez la note (Entrée pour aucune)';
+
+  @override
+  String get helpLeader => 'Flèche avec une note';
+
+  @override
+  String get promptPolyline2d => 'Choisissez une polyligne 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Coins modifiés : $doneString, laissés tels quels : $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER s\'applique aux lignes et à deux segments d\'une même polyligne 2D.';
 }

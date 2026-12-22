@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:cad_graphics/cad_graphics.dart';
+import 'package:cad_model/cad_model.dart' show CadOpacity;
 import 'package:flutter/painting.dart';
 
 import 'cad_text_layout.dart';
@@ -149,6 +150,7 @@ class CadPictureRecorder {
     // Batch consecutive strokes of one colour and width into one path.
     Path? batch;
     int? batchColor;
+    var batchOpacity = CadOpacity.opaque;
     var batchWidth = 0.0;
     var batchPaint = foreground;
     void flush() {
@@ -164,12 +166,16 @@ class CadPictureRecorder {
       }
     }
 
-    void start(int color, double width) {
-      if (batchColor != color || batchWidth != width) {
+    void start(CadPrimitive p, double width) {
+      final color = p.color;
+      if (batchColor != color ||
+          batchOpacity != p.opacity ||
+          batchWidth != width) {
         flush();
         batch = Path();
         batchColor = color;
-        batchPaint = _color(color);
+        batchOpacity = p.opacity;
+        batchPaint = _color(color, p.opacity);
         batchWidth = width;
       }
     }
@@ -216,15 +222,15 @@ class CadPictureRecorder {
                 ui.PointMode.points,
                 points,
                 stroke
-                  ..color = _color(p.color)
+                  ..color = _color(p.color, p.opacity)
                   ..strokeWidth = _width(p.lineweight),
               );
               continue;
             }
-            start(p.color, _width(p.lineweight));
+            start(p, _width(p.lineweight));
             addCadPath(batch!, p.points, p.closed, p.arcs, origin);
           case CadSegments():
-            start(p.color, _width(p.lineweight));
+            start(p, _width(p.lineweight));
             final xy = p.points;
             for (var i = 0; i + 3 < xy.length; i += 4) {
               batch!.moveTo(xy[i] - origin.dx, -(xy[i + 1] - origin.dy));
@@ -241,7 +247,7 @@ class CadPictureRecorder {
             for (var i = 0; i < p.rings.length; i++) {
               addCadPath(path, p.rings[i], true, p.arcs?[i], origin);
             }
-            canvas.drawPath(path, fill..color = _color(p.color));
+            canvas.drawPath(path, fill..color = _color(p.color, p.opacity));
           case CadTextRun():
             text(p);
           case CadRaster():
@@ -274,7 +280,12 @@ class CadPictureRecorder {
     final (ux, uy) = p.up;
     final paint = Paint()
       ..filterQuality = FilterQuality.medium
-      ..color = Color.fromRGBO(0, 0, 0, 1 - p.fade.clamp(0, 100) / 100);
+      ..color = Color.fromRGBO(
+        0,
+        0,
+        0,
+        (1 - p.fade.clamp(0, 100) / 100) * p.opacity / CadOpacity.opaque,
+      );
     if (p.brightness != 50 || p.contrast != 50) {
       // 50 is as the file has it, 0 and 100 are black and white, or flat
       // grey and twice the contrast. AutoCAD's exact curve isn't published.
@@ -304,7 +315,14 @@ class CadPictureRecorder {
 
   Offset _pt(double x, double y) => Offset(x - origin.dx, -(y - origin.dy));
 
-  Color _color(int c) {
+  Color _color(int c, [int opacity = CadOpacity.opaque]) {
+    final color = _solid(c);
+    // Highlights stay as clear as they are for anything else.
+    if (opacity >= CadOpacity.opaque || colorOverride != null) return color;
+    return color.withValues(alpha: color.a * opacity / CadOpacity.opaque);
+  }
+
+  Color _solid(int c) {
     if (colorOverride case final o?) {
       return c & translucentBit != 0 || c == foregroundTranslucent
           ? o.withAlpha(0x40)
@@ -468,7 +486,7 @@ class CadPictureRecorder {
   }
 
   CadTextLayout _layout(CadTextRun t, double k) {
-    final color = _color(t.color);
+    final color = _color(t.color, t.opacity);
     final paragraphs = t.paragraphs;
     final maxWidth = t.wrapWidth > 0
         ? t.wrapWidth / (k * t.widthFactor)
@@ -490,6 +508,7 @@ class CadPictureRecorder {
               t.widthFactor,
               foreground,
               colorOverride,
+              t.opacity,
             ),
     );
     final hit = _layouts.remove(key);
@@ -501,7 +520,7 @@ class CadPictureRecorder {
       t,
       maxWidth: maxWidth,
       fontFamily: fontFamily,
-      resolveColor: _color,
+      resolveColor: (c) => _color(c, t.opacity),
     );
     _layouts[key] = layout;
     if (_layouts.length > _maxLayouts) {

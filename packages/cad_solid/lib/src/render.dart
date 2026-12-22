@@ -357,8 +357,17 @@ class MeshRenderer {
     double y,
     double width,
     double height,
+  ) => hitAt(camera, x, y, width, height)?.face;
+
+  /// Likewise, with how near it is there: Z as [OrbitCamera.project] gives.
+  ({int face, double z})? hitAt(
+    OrbitCamera camera,
+    double x,
+    double y,
+    double width,
+    double height,
   ) {
-    int? face;
+    ({int face, double z})? hit;
     var near = double.negativeInfinity;
     final view = [
       for (final p in mesh.points) camera.project(p, width, height),
@@ -375,10 +384,10 @@ class MeshRenderer {
       final z = a.z * u + b.z * v + c.z * w;
       if (z > near) {
         near = z;
-        face = mesh.faces[i ~/ 3];
+        hit = (face: mesh.faces[i ~/ 3], z: z);
       }
     }
-    return face;
+    return hit;
   }
 
   static double _min3(double a, double b, double c) =>

@@ -16,6 +16,7 @@ void expectProps(CadEntityProps a, CadEntityProps b) {
   expect(a.linetype.toString(), b.linetype.toString());
   expect(a.linetypeScale, b.linetypeScale);
   expect(a.lineweight, b.lineweight);
+  expect(a.opacity, b.opacity);
   expect(a.visible, b.visible);
 }
 
@@ -140,6 +141,8 @@ void expectEntity(CadEntity a, CadEntity b) {
       expect(a.twist, angle(b.twist));
       expect(a.frozenLayers, b.frozenLayers);
       expect(a.on, b.on);
+      expect(a.boundary == null, b.boundary == null);
+      if (b.boundary case final shape?) expectEntity(a.boundary!, shape);
     case (CadHatch a, CadHatch b):
       expect(a.loops.length, b.loops.length);
       for (var i = 0; i < a.loops.length; i++) {

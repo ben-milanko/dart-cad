@@ -821,9 +821,6 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'لا يمكن وضع تدوير بنصف القطر هذا هناك.';
 
   @override
-  String get noteChamferLinesOnly => 'يعمل CHAMFER على الخطوط فقط.';
-
-  @override
   String get noteChamferFailed =>
       'الخطوط متوازية أو أقصر من أن تتسع لهاتين المسافتين.';
 
@@ -1735,4 +1732,56 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
     return 'الكتل المضافة: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'قص إطار العرض';
+
+  @override
+  String get helpVpclip => 'قص إطار العرض إلى شكل آخر';
+
+  @override
+  String get promptViewport => 'حدد إطار عرض';
+
+  @override
+  String get promptViewportShape => 'حدد كائنًا مغلقًا ليكون حافة إطار العرض';
+
+  @override
+  String get noteViewportShape =>
+      'يمكن قص إطار العرض إلى خط متعدد مغلق أو دائرة أو قطع ناقص أو منحنى مغلق يقع مسطحًا على الورقة.';
+
+  @override
+  String get keywordDelete => 'حذف';
+
+  @override
+  String get promptLeaderStart => 'حدد ما يشير إليه السهم';
+
+  @override
+  String get promptLeaderNext => 'حدد النقطة التالية (Enter لكتابة الملاحظة)';
+
+  @override
+  String get promptLeaderText => 'أدخل الملاحظة (Enter لعدم الإضافة)';
+
+  @override
+  String get helpLeader => 'سهم مع ملاحظة';
+
+  @override
+  String get promptPolyline2d => 'حدد خطًا متعددًا ثنائي الأبعاد';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'الزوايا المعدّلة: $doneString، المتروكة كما هي: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'يعمل CHAMFER على الخطوط وعلى مقطعين من خط متعدد واحد ثنائي الأبعاد.';
 }

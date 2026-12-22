@@ -341,6 +341,7 @@ void main() {
       expect(d.dimStyle('site')!.textHeight, 4);
       expect(shown(d.modelSpace[0]), '10.26');
       expect(height(d.modelSpace[0]), 4);
+      expect(originalEntity(d.modelSpace[0]), same(originalEntity(before[0])));
       // Its own setting stays.
       expect(shown(d.modelSpace[1]), '10.26 mm');
       expect(d.modelSpace[2], same(other));

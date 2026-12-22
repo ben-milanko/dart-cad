@@ -835,9 +835,6 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
       'Fillet dengan jari-jari itu tidak muat di sana.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER hanya berlaku untuk garis.';
-
-  @override
   String get noteChamferFailed =>
       'Garis sejajar atau terlalu pendek untuk jarak itu.';
 
@@ -1763,4 +1760,58 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
     return 'Blok ditambahkan: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Potong viewport';
+
+  @override
+  String get helpVpclip => 'Potong viewport ke bentuk lain';
+
+  @override
+  String get promptViewport => 'Pilih viewport';
+
+  @override
+  String get promptViewportShape =>
+      'Pilih objek tertutup sebagai tepi viewport';
+
+  @override
+  String get noteViewportShape =>
+      'Viewport dapat dipotong ke polyline tertutup, lingkaran, elips, atau spline tertutup yang rata pada lembar.';
+
+  @override
+  String get keywordDelete => 'Hapus';
+
+  @override
+  String get promptLeaderStart => 'Tentukan yang ditunjuk panah';
+
+  @override
+  String get promptLeaderNext =>
+      'Tentukan titik berikutnya (Enter untuk mengetik catatan)';
+
+  @override
+  String get promptLeaderText => 'Masukkan catatan (Enter untuk tanpa catatan)';
+
+  @override
+  String get helpLeader => 'Panah dengan catatan';
+
+  @override
+  String get promptPolyline2d => 'Pilih polilini 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Sudut diubah: $doneString, dibiarkan: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER berlaku untuk garis dan untuk dua segmen dari satu polilini 2D.';
 }

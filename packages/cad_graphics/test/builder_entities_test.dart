@@ -77,6 +77,67 @@ void main() {
       expect((prims.first as CadStroke).length, 1);
     });
 
+    test('opacity, own and by layer and block', () {
+      const point = CadPoint(
+        CadEntityProps(opacity: CadOpacity.byBlock),
+        position: CadVec3.zero,
+      );
+      final d = _drawing(
+        [
+          const CadPoint(CadEntityProps(opacity: 38), position: CadVec3.zero),
+          const CadPoint(CadEntityProps(layer: 'F'), position: CadVec3.zero),
+          const CadPoint(CadEntityProps(), position: CadVec3.zero),
+          point, // nothing around it
+          const CadInsert(
+            CadEntityProps(opacity: 100),
+            block: 'B',
+            position: CadVec3.zero,
+          ),
+          const CadSolid(
+            CadEntityProps(opacity: 38),
+            corners: [
+              CadVec3.zero,
+              CadVec3(1, 0),
+              CadVec3(1, 1),
+              CadVec3(1, 1),
+            ],
+          ),
+          const CadWipeout(
+            CadEntityProps(opacity: 38),
+            boundary: [CadVec3.zero, CadVec3(1, 0), CadVec3(1, 1)],
+            frame: false,
+          ),
+        ],
+        layers: {
+          '0': const CadLayer('0'),
+          'F': const CadLayer('F', opacity: 64),
+        },
+        blocks: {
+          'B': CadBlock(
+            'B',
+            entities: [
+              point,
+              const CadPoint(CadEntityProps(), position: CadVec3.zero),
+            ],
+          ),
+        },
+      );
+      final list = CadDisplayListBuilder(d).buildModel().primitives;
+      int of(int i) =>
+          list.firstWhere((p) => identical(p.source, d.modelSpace[i])).opacity;
+      expect(
+        [for (var i = 0; i < 7; i++) of(i)],
+        [38, 64, 255, 255, 100, 38, 255],
+      );
+      expect(
+        [
+          for (final p in list)
+            if (identical(p.source, d.modelSpace[4])) p.opacity,
+        ],
+        [100, 255],
+      );
+    });
+
     test('logical lineweights', () {
       final prims = _model([
         const CadLine(
@@ -1073,7 +1134,7 @@ void main() {
       CadVec3 viewCenter = CadVec3.zero,
       CadVec3 viewTarget = CadVec3.zero,
     }) => CadViewport(
-      const CadEntityProps(layer: 'VP'),
+      const CadEntityProps(layer: 'VP', lineweight: 60),
       center: const CadVec3(50, 50),
       width: width,
       height: height,
@@ -1155,6 +1216,7 @@ void main() {
       // Its border goes round the window, on its own layer.
       final border = dl.primitives[2] as CadStroke;
       expect((border.layer, border.closed), ('VP', true));
+      expect(border.lineweight, 0);
       expect(border.points.take(8), [45, 45, 55, 45, 55, 55, 45, 55]);
       expect(border.source, same(g.source));
       expect(g.layer, 'VP');
@@ -1199,7 +1261,8 @@ void main() {
           .whereType<CadStroke>()
           .single;
       expect(twisted.points[2], closeTo(50, 1e-9));
-      expect(twisted.points[3], closeTo(49, 1e-9));
+      // Counter-clockwise, as nanoCAD plots it.
+      expect(twisted.points[3], closeTo(51, 1e-9));
       // Looking along +Y at the XZ plane the line still runs along X.
       final side = (dl.primitives[2] as CadClipGroup).children
           .whereType<CadStroke>()

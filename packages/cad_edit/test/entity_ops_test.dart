@@ -432,6 +432,7 @@ void main() {
       clip: [CadVec3(0, 0), CadVec3(5, 5)],
       clipped: true,
       fade: 10,
+      frame: false,
     );
     final l4 = transformEntity(leader, CadTransforms.scale(0, 0, 3));
     expect((l4 as CadLeader).arrowSize, closeTo(6, 1e-12));
@@ -445,6 +446,7 @@ void main() {
       const (CadVec3(2, 0), CadVec3(1, 0), CadVec3(0, 1)),
     );
     expect((i.path, i.clip.length, i.clipped, i.fade), ('a.png', 2, true, 10));
+    expect(i.frame, isFalse);
     expect(entityTypeName(i), 'Image');
     final i2 = withProps(image, red) as CadImage;
     expect((i2.props.layer, i2.position), ('R', const CadVec3(1, 0)));

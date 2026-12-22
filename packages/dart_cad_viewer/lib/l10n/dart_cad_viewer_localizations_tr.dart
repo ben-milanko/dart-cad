@@ -833,9 +833,6 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'Bu yarıçapta bir yuvarlatma oraya sığmıyor.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER yalnızca çizgilerle çalışır.';
-
-  @override
   String get noteChamferFailed =>
       'Çizgiler paralel veya bu mesafeler için çok kısa.';
 
@@ -1752,4 +1749,58 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
     return 'Eklenen bloklar: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Görünüm penceresini kırp';
+
+  @override
+  String get helpVpclip => 'Bir görünüm penceresini başka bir şekle kırp';
+
+  @override
+  String get promptViewport => 'Bir görünüm penceresi seçin';
+
+  @override
+  String get promptViewportShape =>
+      'Görünüm penceresinin kenarı için kapalı bir nesne seçin';
+
+  @override
+  String get noteViewportShape =>
+      'Bir görünüm penceresi, paftada düz duran kapalı bir çoklu çizgiye, daireye, elipse veya kapalı bir eğriye göre kırpılabilir.';
+
+  @override
+  String get keywordDelete => 'Sil';
+
+  @override
+  String get promptLeaderStart => 'Okun gösterdiği noktayı belirtin';
+
+  @override
+  String get promptLeaderNext =>
+      'Sonraki noktayı belirtin (notu yazmak için Enter)';
+
+  @override
+  String get promptLeaderText => 'Notu girin (not yoksa Enter)';
+
+  @override
+  String get helpLeader => 'Notlu ok';
+
+  @override
+  String get promptPolyline2d => 'Bir 2B çoklu çizgi seçin';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Değiştirilen köşe: $doneString, olduğu gibi bırakılan: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER çizgilerle ve aynı 2B çoklu çizginin iki parçasıyla çalışır.';
 }

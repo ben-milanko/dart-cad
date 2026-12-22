@@ -340,5 +340,7 @@
   "solidIntersection": "Schnittmenge",
   "solidPickOther": "Klicken Sie auf den Volumenkörper, mit dem kombiniert wird.",
   "solidPickTool": "Klicken Sie auf den Volumenkörper, der abgezogen wird.",
-  "solidSeparate": "Trennen"
+  "solidSeparate": "Trennen",
+  "solidPickEdges": "Klicken Sie zuerst auf Kanten in der Ansicht.",
+  "solidRestoreEdges": "Kanten wiederherstellen"
 }

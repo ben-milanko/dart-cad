@@ -25,6 +25,9 @@ sealed class CadPrimitive {
   /// through a layout viewport.
   CadEntity? source;
 
+  /// How solid this is drawn, from 0 to [CadOpacity.opaque].
+  int opacity = CadOpacity.opaque;
+
   /// Drawn before everything else (solid fills), so lines stay on top.
   bool behind = false;
 
@@ -327,27 +330,30 @@ class CadTextRun extends CadPrimitive {
 
   /// This text condensed to [width] where it is wider. [oneLine] stops it
   /// wrapping, unless it has line breaks of its own.
-  CadTextRun limitedTo(double width, {bool oneLine = false}) => CadTextRun(
-    layer,
-    color,
-    text: text,
-    x: x,
-    y: y,
-    height: height,
-    rotation: rotation,
-    widthFactor: widthFactor,
-    oblique: oblique,
-    anchorX: anchorX,
-    anchorY: anchorY,
-    wrapWidth: oneLine && !text.contains('\n') ? 0 : wrapWidth,
-    font: font,
-    bigFont: bigFont,
-    strokeFonts: strokeFonts,
-    lineweight: lineweight,
-    fitWidth: fitWidth,
-    maxWidth: width,
-    paragraphs: paragraphs,
-  )..frozenBy = frozenBy;
+  CadTextRun limitedTo(double width, {bool oneLine = false}) =>
+      CadTextRun(
+          layer,
+          color,
+          text: text,
+          x: x,
+          y: y,
+          height: height,
+          rotation: rotation,
+          widthFactor: widthFactor,
+          oblique: oblique,
+          anchorX: anchorX,
+          anchorY: anchorY,
+          wrapWidth: oneLine && !text.contains('\n') ? 0 : wrapWidth,
+          font: font,
+          bigFont: bigFont,
+          strokeFonts: strokeFonts,
+          lineweight: lineweight,
+          fitWidth: fitWidth,
+          maxWidth: width,
+          paragraphs: paragraphs,
+        )
+        ..opacity = opacity
+        ..frozenBy = frozenBy;
 
   /// Length of [s] in characters of 0.7 text heights.
   double _chars(String s, CadTextFormat format) => switch (strokeFace(format)) {

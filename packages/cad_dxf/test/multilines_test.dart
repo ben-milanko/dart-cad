@@ -134,6 +134,17 @@ void main() {
     expect(writeDxf(d), isNot(contains('nan')));
   });
 
+  test('whether images show frames belongs to the drawing', () {
+    for (final (code, frame) in [(0, false), (1, true), (2, true)]) {
+      final d = _read(
+        '0 IMAGE\n10 1\n20 2\n13 4\n23 4\n340 FF',
+        objects: '0 RASTERVARIABLES\n70 $code',
+      );
+      expect((d.modelSpace.single as CadImage).frame, frame);
+      expect((_resave(d).modelSpace.single as CadImage).frame, frame);
+    }
+  });
+
   group('wipeouts', () {
     const mask = '''
 0 WIPEOUT
@@ -396,6 +407,33 @@ $entries''';
       expect(order(d), [3, 2, 1]);
       expect(order(_resave(d)), [3, 2, 1]);
       expect(d.omitted, isEmpty);
+    });
+
+    test('keeps the viewport of the sheet itself first', () {
+      const paper = '''
+0 VIEWPORT
+5 21
+67 1
+40 1
+0 VIEWPORT
+5 22
+67 1
+40 2
+0 POINT
+5 23
+67 1''';
+      final d = _read(
+        paper,
+        tables: '''
+0 BLOCK_RECORD
+5 1F
+2 *Paper_Space''',
+        objects: table('331 21\n5 23\n331 22\n5 21\n331 23\n5 22'),
+      );
+      final [a, b, c] = d.block('*Paper_Space')!.entities;
+      expect((a as CadViewport).width, 1);
+      expect((b as CadViewport).width, 2);
+      expect(c, isA<CadPoint>());
     });
 
     test('of a block that is not there changes nothing', () {
