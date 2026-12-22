@@ -1,4 +1,5 @@
-/// Vector PDF export of drawings and layouts, to paper size and scale.
+/// Vector PDF export of drawings and layouts, to paper size and scale, and
+/// import of PDF pages as drawings.
 library;
 
 export 'src/exporter.dart'
@@ -11,4 +12,5 @@ export 'src/font_library.dart'
         extractFontFace,
         readFontFaces;
 export 'src/fonts.dart' show CadPdfFontLookup;
+export 'src/importer.dart' show PdfImportOptions, importPdf, pdfPageScale;
 export 'src/page_layout.dart' show CadPaper;
