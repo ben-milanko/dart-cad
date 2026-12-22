@@ -10,9 +10,13 @@ enum CadGlyph {
   circle,
   arc,
   rectangle,
+  ellipse,
+  polygon,
   text,
   point,
   offset,
+  chamfer,
+  breakLine,
   dimension,
 }
 
@@ -81,6 +85,20 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawRect(Rect.fromPoints(p(0.14, 0.26), p(0.86, 0.74)), line);
         node(p(0.14, 0.74));
         node(p(0.86, 0.26));
+      case CadGlyph.ellipse:
+        canvas.drawOval(Rect.fromPoints(p(0.1, 0.26), p(0.9, 0.74)), line);
+        node(p(0.1, 0.5));
+        node(p(0.9, 0.5));
+      case CadGlyph.polygon:
+        final pts = [
+          for (var i = 0; i < 6; i++)
+            p(
+              0.5 + 0.4 * math.cos(i * math.pi / 3),
+              0.5 + 0.4 * math.sin(i * math.pi / 3),
+            ),
+        ];
+        canvas.drawPath(Path()..addPolygon(pts, true), line);
+        node(p(0.5, 0.5));
       case CadGlyph.text:
         final tp = TextPainter(
           text: TextSpan(
@@ -122,6 +140,21 @@ class _GlyphPainter extends CustomPainter {
           );
         }
         canvas.drawLine(p(0.38, 0.4), p(0.62, 0.4), line..strokeWidth = s / 16);
+      case CadGlyph.chamfer:
+        final pts = [
+          p(0.16, 0.86),
+          p(0.16, 0.48),
+          p(0.52, 0.16),
+          p(0.86, 0.16),
+        ];
+        canvas.drawPath(Path()..addPolygon(pts, false), line);
+        node(pts[1]);
+        node(pts[2]);
+      case CadGlyph.breakLine:
+        canvas.drawLine(p(0.1, 0.5), p(0.34, 0.5), line);
+        canvas.drawLine(p(0.66, 0.5), p(0.9, 0.5), line);
+        node(p(0.34, 0.5));
+        node(p(0.66, 0.5));
       case CadGlyph.offset:
         canvas.drawArc(
           Rect.fromCircle(center: p(0.85, 0.85), radius: s * 0.62),

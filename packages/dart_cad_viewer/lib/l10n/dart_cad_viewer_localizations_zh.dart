@@ -243,6 +243,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get commandPoint => '点';
 
   @override
+  String get commandPolygon => '多边形';
+
+  @override
   String get commandDimension => '标注';
 
   @override
@@ -279,6 +282,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get commandFillet => '圆角';
 
   @override
+  String get commandChamfer => '倒角';
+
+  @override
+  String get commandBreak => '打断';
+
+  @override
   String get commandArray => '阵列';
 
   @override
@@ -309,7 +318,16 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get helpRectang => '按两个角点画矩形';
 
   @override
+  String get helpEllipse => '通过轴绘制椭圆';
+
+  @override
+  String get helpPolygon => '通过中心或边绘制正多边形';
+
+  @override
   String get helpText => '单行文字';
+
+  @override
+  String get helpMtext => '在框内自动换行的多行文字';
 
   @override
   String get helpPoint => '点';
@@ -358,6 +376,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get helpFillet => '将两条直线之间的角倒圆或修成直角';
+
+  @override
+  String get helpChamfer => '将两条直线之间的角倒成斜角';
+
+  @override
+  String get helpBreak => '删除对象的一部分或将其分割';
 
   @override
   String get helpExplode => '将块和多段线分解为组成部分';
@@ -414,6 +438,35 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get promptOtherCorner => '指定另一个角点（或 @宽度,高度）';
 
   @override
+  String get promptEllipseAxisStart => '指定轴的端点';
+
+  @override
+  String get promptEllipseAxisEnd => '指定轴的另一个端点';
+
+  @override
+  String get promptEllipseCenter => '指定椭圆的中心';
+
+  @override
+  String get promptEllipseOther => '指定到另一条轴的距离';
+
+  @override
+  String promptPolygonSides(String count) {
+    return '输入边数 <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => '指定多边形的中心';
+
+  @override
+  String get promptPolygonFit => '内接于圆还是外切于圆？<内接于圆>';
+
+  @override
+  String get promptPolygonEdgeStart => '指定边的第一个端点';
+
+  @override
+  String get promptPolygonEdgeEnd => '指定边的第二个端点';
+
+  @override
   String get promptPoint => '指定点';
 
   @override
@@ -429,6 +482,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => '输入文字';
+
+  @override
+  String get promptMtextCorner => '指定对角点（或输入宽度）';
+
+  @override
+  String get promptMtextNext => '输入下一行（按 Enter 结束）';
 
   @override
   String get promptSelectObjects => '选择对象';
@@ -489,6 +548,30 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptFilletSecond => '选择第二条直线';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return '指定第一个倒角距离 <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return '指定第二个倒角距离 <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return '选择第一条直线（距离 $first、$second）';
+  }
+
+  @override
+  String get promptBreakSelect => '选择要打断的对象';
+
+  @override
+  String get promptBreakFirst => '指定第一个打断点';
+
+  @override
+  String get promptBreakSecond => '指定第二个打断点（@ 表示无间隙分割）';
 
   @override
   String get promptArrayRows => '输入行数 <1>';
@@ -553,6 +636,27 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get keywordRadius => '半径';
 
   @override
+  String get keywordCenter => '中心';
+
+  @override
+  String get keywordEdge => '边';
+
+  @override
+  String get keywordInscribed => '内接于圆';
+
+  @override
+  String get keywordCircumscribed => '外切于圆';
+
+  @override
+  String get keywordHeight => '高度';
+
+  @override
+  String get keywordDistance => '距离';
+
+  @override
+  String get keywordFirst => '第一点';
+
+  @override
   String get keywordSolid => '实体';
 
   @override
@@ -572,6 +676,18 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteFilletFailed => '直线平行，或对该半径而言太短。';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER 只适用于直线。';
+
+  @override
+  String get noteChamferFailed => '直线平行，或对这些距离而言太短。';
+
+  @override
+  String get noteBreakUnsupported => 'BREAK 适用于直线、圆弧、圆、椭圆和多段线。';
+
+  @override
+  String get noteBreakFailed => '这两点之间没有可打断的部分。';
 
   @override
   String get noteNothingExplodes => '选择集中没有可分解的对象。';
@@ -881,6 +997,9 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get commandPoint => '點';
 
   @override
+  String get commandPolygon => '多邊形';
+
+  @override
   String get commandDimension => '標註';
 
   @override
@@ -917,6 +1036,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get commandFillet => '圓角';
 
   @override
+  String get commandChamfer => '倒角';
+
+  @override
+  String get commandBreak => '切斷';
+
+  @override
   String get commandArray => '陣列';
 
   @override
@@ -947,7 +1072,16 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get helpRectang => '以兩個角點畫矩形';
 
   @override
+  String get helpEllipse => '透過軸繪製橢圓';
+
+  @override
+  String get helpPolygon => '透過中心或邊繪製正多邊形';
+
+  @override
   String get helpText => '單行文字';
+
+  @override
+  String get helpMtext => '在框內自動換行的多行文字';
 
   @override
   String get helpPoint => '點';
@@ -996,6 +1130,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get helpFillet => '將兩條線之間的角變為圓角或直角';
+
+  @override
+  String get helpChamfer => '將兩條線之間的角變為斜角';
+
+  @override
+  String get helpBreak => '移除物件的一部分或將其分割';
 
   @override
   String get helpExplode => '將圖塊和聚合線分解成組成部分';
@@ -1052,6 +1192,35 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get promptOtherCorner => '指定另一角點（或 @寬度,高度）';
 
   @override
+  String get promptEllipseAxisStart => '指定軸的端點';
+
+  @override
+  String get promptEllipseAxisEnd => '指定軸的另一端點';
+
+  @override
+  String get promptEllipseCenter => '指定橢圓的中心';
+
+  @override
+  String get promptEllipseOther => '指定到另一軸的距離';
+
+  @override
+  String promptPolygonSides(String count) {
+    return '輸入邊數 <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => '指定多邊形的中心';
+
+  @override
+  String get promptPolygonFit => '內接於圓還是外切於圓？<內接於圓>';
+
+  @override
+  String get promptPolygonEdgeStart => '指定邊的第一個端點';
+
+  @override
+  String get promptPolygonEdgeEnd => '指定邊的第二個端點';
+
+  @override
   String get promptPoint => '指定點';
 
   @override
@@ -1067,6 +1236,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptEnterText => '輸入文字';
+
+  @override
+  String get promptMtextCorner => '指定對角點（或輸入寬度）';
+
+  @override
+  String get promptMtextNext => '輸入下一行（按 Enter 結束）';
 
   @override
   String get promptSelectObjects => '選取物件';
@@ -1127,6 +1302,30 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptFilletSecond => '選取第二條線';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return '指定第一個倒角距離 <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return '指定第二個倒角距離 <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return '選取第一條線（距離 $first、$second）';
+  }
+
+  @override
+  String get promptBreakSelect => '選取要切斷的物件';
+
+  @override
+  String get promptBreakFirst => '指定第一個切斷點';
+
+  @override
+  String get promptBreakSecond => '指定第二個切斷點（@ 表示無間隙分割）';
 
   @override
   String get promptArrayRows => '輸入列數 <1>';
@@ -1191,6 +1390,27 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get keywordRadius => '半徑';
 
   @override
+  String get keywordCenter => '中心';
+
+  @override
+  String get keywordEdge => '邊';
+
+  @override
+  String get keywordInscribed => '內接於圓';
+
+  @override
+  String get keywordCircumscribed => '外切於圓';
+
+  @override
+  String get keywordHeight => '高度';
+
+  @override
+  String get keywordDistance => '距離';
+
+  @override
+  String get keywordFirst => '第一點';
+
+  @override
   String get keywordSolid => '實體';
 
   @override
@@ -1210,6 +1430,18 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteFilletFailed => '線是平行的，或對該半徑而言太短。';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER 僅適用於線。';
+
+  @override
+  String get noteChamferFailed => '線是平行的，或對這些距離而言太短。';
+
+  @override
+  String get noteBreakUnsupported => 'BREAK 適用於線、弧、圓、橢圓和聚合線。';
+
+  @override
+  String get noteBreakFailed => '這兩點之間沒有可切斷的部分。';
 
   @override
   String get noteNothingExplodes => '選集中沒有可分解的物件。';

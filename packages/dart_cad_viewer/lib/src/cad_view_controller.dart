@@ -878,6 +878,13 @@ class CadViewController extends ChangeNotifier {
   /// Radius FILLET uses (0 for a sharp corner).
   double filletRadius = 0;
 
+  /// Distances CHAMFER uses along the first and second line (0 and 0 for
+  /// a sharp corner).
+  (double, double) chamferDistances = (0, 0);
+
+  /// Number of sides the last POLYGON had.
+  int polygonSides = 4;
+
   /// Pattern HATCH uses.
   CadHatchPattern hatchPattern = CadHatchPattern.solid;
 
