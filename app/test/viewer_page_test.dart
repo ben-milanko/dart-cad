@@ -1,6 +1,7 @@
 import 'dart:ui' show AppExitResponse;
 
 import 'package:cad_dxf/cad_dxf.dart';
+import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/src/command_line.dart';
@@ -377,6 +378,83 @@ void main() {
     expect(focused(), isTrue);
   });
 
+  testWidgets('snaps and the polar step are chosen from the status bar', (
+    t,
+  ) async {
+    final c = await newDrawing(t);
+    Future<void> choose(String toggle, String item) async {
+      await t.ensureVisible(find.text(toggle));
+      await t.tap(find.text(toggle), buttons: kSecondaryButton);
+      await settle(t);
+      await t.ensureVisible(find.text(item));
+      await settle(t);
+      await t.tap(find.text(item));
+      await settle(t);
+    }
+
+    await choose('OSNAP', 'Tangent');
+    expect(c.osnapModes, contains(CadOsnapMode.tangent));
+    await choose('OSNAP', 'Tangent');
+    expect(c.osnapModes, isNot(contains(CadOsnapMode.tangent)));
+    await choose('POLAR', '22.5°');
+    expect(c.polarStep, closeTo(22.5, 1e-9));
+    await t.longPress(find.text('POLAR'));
+    await settle(t);
+    await t.tap(find.text('30°'));
+    await settle(t);
+    expect(c.polarStep, closeTo(30, 1e-9));
+    await t.tap(find.text('TRACK'));
+    expect(c.trackOn, isFalse);
+  });
+
+  testWidgets('Shift and right-click choose a snap for one point', (t) async {
+    final c = await newDrawing(t);
+    c.runCommand('LINE');
+    await settle(t);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await click(
+      t,
+      onCanvas(t, c, const Offset(50, 25)),
+      buttons: kSecondaryButton,
+    );
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await settle(t);
+    await t.tap(find.text('Midpoint'));
+    await settle(t);
+    expect(c.commandPrompt, endsWith('(Midpoint)'));
+    expect(find.textContaining('(Midpoint)'), findsOneWidget);
+  });
+
+  testWidgets('hiding from the context menu', (t) async {
+    final c = await newDrawing(t);
+    c.addEntities([line(0, 0, 100, 0), line(0, 0, 0, 50)], label: 'Two');
+    c.select([c.entities.first]);
+    await settle(t);
+    final at = onCanvas(t, c, const Offset(50, 25));
+
+    await click(t, at, buttons: kSecondaryButton);
+    await settle(t);
+    expect(find.text('Select similar'), findsOneWidget);
+    expect(find.text('Show hidden objects'), findsNothing);
+    await t.tap(find.text('Isolate objects'));
+    await settle(t);
+    expect(c.hiddenCount, 1);
+
+    await click(t, at, buttons: kSecondaryButton);
+    await settle(t);
+    expect(find.text('Undo Hide objects'), findsOneWidget);
+    await t.tap(find.text('Show hidden objects'));
+    await settle(t);
+    expect(c.hiddenCount, 0);
+
+    c.hideObjects([c.entities.first]);
+    await settle(t);
+    await t.tap(find.text('1 hidden'));
+    await settle(t);
+    expect(c.hiddenCount, 0);
+    expect(find.text('1 hidden'), findsNothing);
+  });
+
   testWidgets('context menu without and with a selection', (t) async {
     final c = await newDrawing(t);
     c.addEntities([line(0, 0, 100, 0), line(0, 0, 0, 50)], label: 'Two');
@@ -660,6 +738,16 @@ void main() {
       c.cancel();
       await t.pump();
     }
+
+    // Viewports are only for layouts.
+    expect(find.byTooltip('Viewport (MV)'), findsNothing);
+    c.drawing.blocks['S'] = CadBlock('S', entities: [line(0, 0, 9, 9)]);
+    const sheet = CadLayout('S', block: 'S');
+    c.drawing.layouts.add(sheet);
+    c.space = const CadLayoutSpace(sheet);
+    await t.pump();
+    await t.tap(find.byTooltip('Viewport (MV)'));
+    expect(c.command?.name, 'MVIEW');
   });
 
   testWidgets('medium width hides the zoom in/out buttons', (t) async {

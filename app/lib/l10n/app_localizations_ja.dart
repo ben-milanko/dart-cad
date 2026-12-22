@@ -366,7 +366,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statusSnapTooltip => 'グリッドにスナップ（F9）';
 
   @override
-  String get statusPolarTooltip => '極トラッキング、45°（F10）';
+  String statusPolarTooltip(String angle) {
+    return '極トラッキング、$angle（F10）';
+  }
 
   @override
   String get statusOsnapTooltip => 'オブジェクト スナップ（F3）';
@@ -600,6 +602,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get propAttribute => '属性';
 
   @override
+  String get propTag => '名称';
+
+  @override
+  String get propPrompt => 'プロンプト';
+
+  @override
+  String get propDefault => '既定値';
+
+  @override
+  String get propInvisible => '非表示';
+
+  @override
+  String get propConstant => '一定';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -616,6 +633,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get editAttributes => '属性を編集';
+
+  @override
+  String get editDefinition => '属性定義を編集';
 
   @override
   String get attributesNeedBlock => '先に属性のあるブロックを選択してください。';
@@ -899,4 +919,99 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'コーナーを閉じる';
+
+  @override
+  String get propWidth => '幅';
+
+  @override
+  String get propViewLocked => 'ビューをロック';
+
+  @override
+  String get propViewOn => 'オン';
+
+  @override
+  String get propFrozenLayers => 'フリーズされた画層';
+
+  @override
+  String statusHidden(int count) {
+    return '$count 個非表示';
+  }
+
+  @override
+  String get solids => 'ソリッド';
+
+  @override
+  String get solidAdd => '追加';
+
+  @override
+  String get solidBox => '直方体';
+
+  @override
+  String get solidWedge => 'くさび';
+
+  @override
+  String get solidCylinder => '円柱';
+
+  @override
+  String get solidCone => '円錐';
+
+  @override
+  String get solidSphere => '球';
+
+  @override
+  String get solidTorus => 'トーラス';
+
+  @override
+  String get solidExtrusion => '押し出し';
+
+  @override
+  String get solidRevolution => '回転体';
+
+  @override
+  String get solidExtrude => '輪郭を押し出す';
+
+  @override
+  String get solidRevolve => '輪郭を回転';
+
+  @override
+  String get solidOutlineHint =>
+      '押し出しや回転をするには、先に図面で閉じた輪郭を選択してください。一緒に選択した 1 本の線が回転軸になります。';
+
+  @override
+  String get solidTopRadius => '上部の半径';
+
+  @override
+  String get solidTubeRadius => 'チューブの半径';
+
+  @override
+  String get solidVolume => '体積';
+
+  @override
+  String get solidDelete => 'ソリッドを削除';
+
+  @override
+  String get solidOpen => 'ソリッドを開く…';
+
+  @override
+  String get solidSave => 'ソリッドを保存…';
+
+  @override
+  String get solidExportStep => 'STEP を書き出し…';
+
+  @override
+  String get solidExportStl => 'STL を書き出し…';
+
+  @override
+  String get solidNeedsOutline => '先に閉じた輪郭を選択してください。';
+
+  @override
+  String get statusTrack => 'Oトラック';
+
+  @override
+  String get statusTrackTooltip => 'オブジェクト スナップ トラッキング（F11）';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode。右クリックで設定';
+  }
 }

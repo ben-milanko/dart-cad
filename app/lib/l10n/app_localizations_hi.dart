@@ -376,7 +376,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get statusSnapTooltip => 'ग्रिड पर स्नैप (F9)';
 
   @override
-  String get statusPolarTooltip => 'पोलर ट्रैकिंग, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'पोलर ट्रैकिंग, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'ऑब्जेक्ट स्नैप (F3)';
@@ -610,6 +612,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get propAttribute => 'एट्रिब्यूट';
 
   @override
+  String get propTag => 'टैग';
+
+  @override
+  String get propPrompt => 'प्रश्न';
+
+  @override
+  String get propDefault => 'डिफ़ॉल्ट मान';
+
+  @override
+  String get propInvisible => 'अदृश्य';
+
+  @override
+  String get propConstant => 'स्थिर';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -626,6 +643,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get editAttributes => 'एट्रिब्यूट संपादित करें';
+
+  @override
+  String get editDefinition => 'एट्रिब्यूट परिभाषा संपादित करें';
 
   @override
   String get attributesNeedBlock => 'पहले एट्रिब्यूट वाला कोई ब्लॉक चुनें।';
@@ -913,4 +933,99 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'कोने बंद करें';
+
+  @override
+  String get propWidth => 'चौड़ाई';
+
+  @override
+  String get propViewLocked => 'दृश्य लॉक';
+
+  @override
+  String get propViewOn => 'चालू';
+
+  @override
+  String get propFrozenLayers => 'फ़्रीज़ की गई लेयर';
+
+  @override
+  String statusHidden(int count) {
+    return '$count छिपे';
+  }
+
+  @override
+  String get solids => 'ठोस';
+
+  @override
+  String get solidAdd => 'जोड़ें';
+
+  @override
+  String get solidBox => 'बॉक्स';
+
+  @override
+  String get solidWedge => 'वेज';
+
+  @override
+  String get solidCylinder => 'बेलन';
+
+  @override
+  String get solidCone => 'शंकु';
+
+  @override
+  String get solidSphere => 'गोला';
+
+  @override
+  String get solidTorus => 'टोरस';
+
+  @override
+  String get solidExtrusion => 'एक्सट्रूज़न';
+
+  @override
+  String get solidRevolution => 'परिक्रमण';
+
+  @override
+  String get solidExtrude => 'रूपरेखा एक्सट्रूड करें';
+
+  @override
+  String get solidRevolve => 'रूपरेखा घुमाएँ';
+
+  @override
+  String get solidOutlineHint =>
+      'एक्सट्रूड करने या घुमाने के लिए पहले ड्रॉइंग में बंद रूपरेखाएँ चुनें। उनके साथ चुनी गई एक अकेली रेखा घूमने की धुरी है।';
+
+  @override
+  String get solidTopRadius => 'ऊपरी त्रिज्या';
+
+  @override
+  String get solidTubeRadius => 'नली त्रिज्या';
+
+  @override
+  String get solidVolume => 'आयतन';
+
+  @override
+  String get solidDelete => 'ठोस हटाएँ';
+
+  @override
+  String get solidOpen => 'ठोस खोलें…';
+
+  @override
+  String get solidSave => 'ठोस सहेजें…';
+
+  @override
+  String get solidExportStep => 'STEP निर्यात करें…';
+
+  @override
+  String get solidExportStl => 'STL निर्यात करें…';
+
+  @override
+  String get solidNeedsOutline => 'पहले एक बंद रूपरेखा चुनें।';
+
+  @override
+  String get statusTrack => 'ट्रैक';
+
+  @override
+  String get statusTrackTooltip => 'ऑब्जेक्ट स्नैप ट्रैकिंग (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode। सेटिंग के लिए राइट-क्लिक करें';
+  }
 }

@@ -276,6 +276,9 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get entityTolerance => '幾何公差';
 
   @override
+  String get entityAttributeDefinition => '属性定義';
+
+  @override
   String get commandLine => '線分';
 
   @override
@@ -292,6 +295,15 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get commandText => '文字';
+
+  @override
+  String get commandAttribute => '属性';
+
+  @override
+  String get commandBlock => 'ブロック';
+
+  @override
+  String get commandInsert => 'ブロックを挿入';
 
   @override
   String get commandPoint => '点';
@@ -385,6 +397,15 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => '点';
+
+  @override
+  String get helpAttdef => 'ブロック参照ごとに異なる値を持つ文字';
+
+  @override
+  String get helpBlock => 'オブジェクトから繰り返し挿入できるブロックを作成';
+
+  @override
+  String get helpInsert => 'ブロックを挿入';
 
   @override
   String get helpDimlinear => '水平または垂直の寸法';
@@ -536,6 +557,29 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => '文字を入力';
+
+  @override
+  String get promptAttributeTag => '属性の名称を入力 (スペースなし)';
+
+  @override
+  String get promptAttributeQuestion => 'ブロック挿入時に表示する質問を入力、なしの場合は Enter';
+
+  @override
+  String get promptAttributeDefault => '既定値を入力、なしの場合は Enter';
+
+  @override
+  String get promptBlockName => 'ブロックの名前を入力';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'ブロック \"$name\" は既に存在します。すべて置き換えますか? <いいえ>';
+  }
+
+  @override
+  String get promptInsertName => '挿入するブロックの名前を入力';
+
+  @override
+  String get promptInsertionPoint => '挿入点を指定';
 
   @override
   String get promptMtextCorner => 'もう一方のコーナーを指定（または幅を入力）';
@@ -806,6 +850,22 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
       other: '$countString 個のオブジェクトを 1 つのポリラインに結合しました。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'ブロック名として使用できません。';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'ブロック \"$name\" にそれ自身を含めることはできません。';
+  }
+
+  @override
+  String get noteNoBlocks => 'この図面にはブロックがありません。BLOCK で作成してください。';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'ブロック \"$name\" はありません。';
   }
 
   @override
@@ -1130,4 +1190,336 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => '位置合わせ点に基づいて尺度を変更しますか? <いいえ>';
+
+  @override
+  String get helpMview => 'レイアウト上のビューポートにモデルを表示';
+
+  @override
+  String get keywordFit => 'フィット';
+
+  @override
+  String get noteViewportOnLayout => 'ビューポートはレイアウト上に作成します。先にレイアウトを開いてください。';
+
+  @override
+  String get commandSelectSimilar => '類似オブジェクトを選択';
+
+  @override
+  String get commandIsolateObjects => 'オブジェクトを選択表示';
+
+  @override
+  String get commandHideObjects => 'オブジェクトを非表示';
+
+  @override
+  String get commandShowHidden => '非表示オブジェクトを表示';
+
+  @override
+  String get helpSelectSimilar => '選択したものに似たオブジェクトを選択';
+
+  @override
+  String get helpIsolateObjects => '選択したオブジェクト以外を非表示';
+
+  @override
+  String get helpLayiso => '選択したオブジェクトの画層だけを表示';
+
+  @override
+  String get helpLayuniso => 'LAYISO で非表示またはロックした画層を元に戻す';
+
+  @override
+  String get helpLayoff => '選択したオブジェクトの画層を非表示';
+
+  @override
+  String get keywordSettings => '設定';
+
+  @override
+  String get keywordOff => 'オフ';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return '同じ種類かつ: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => '他の画層';
+
+  @override
+  String get noteNothingHidden => '非表示のオブジェクトはありません';
+
+  @override
+  String get noteNoIsolatedLayers => '元に戻す画層はありません';
+
+  @override
+  String get keywordLayer => '画層';
+
+  @override
+  String get keywordColor => '色';
+
+  @override
+  String get keywordLinetype => '線種';
+
+  @override
+  String get keywordLineweight => '線の太さ';
+
+  @override
+  String get keywordName => '名前';
+
+  @override
+  String get keywordLock => 'ロック';
+
+  @override
+  String get commandDonut => 'ドーナツ';
+
+  @override
+  String get helpSpline => '点を通る滑らかな曲線';
+
+  @override
+  String get helpXline => '端のない構築線';
+
+  @override
+  String get helpRay => '点から始まり終わりのない線';
+
+  @override
+  String get helpDonut => '塗り潰したリングまたは円';
+
+  @override
+  String get helpList => 'オブジェクトの画層、位置、大きさを表示';
+
+  @override
+  String get helpId => '点の座標を表示';
+
+  @override
+  String get keywordHorizontal => '水平';
+
+  @override
+  String get keywordVertical => '垂直';
+
+  @override
+  String get keywordBisect => '二等分';
+
+  @override
+  String get keywordThrough => '通過点';
+
+  @override
+  String get keywordMethod => '方法';
+
+  @override
+  String get keywordFitPoints => 'フィット';
+
+  @override
+  String get keywordControl => '制御点';
+
+  @override
+  String get promptThroughPoint => '通過点を指定';
+
+  @override
+  String get promptXlineAngle => '線の角度を入力 <0>';
+
+  @override
+  String get promptSelectLine => '直線を選択';
+
+  @override
+  String get promptAngleVertex => '角の頂点を指定';
+
+  @override
+  String get promptAngleStart => '角の始点を指定';
+
+  @override
+  String get promptAngleEnd => '角の終点を指定';
+
+  @override
+  String get promptOffsetOrThrough => 'オフセット距離を指定 <通過点>';
+
+  @override
+  String get noteNotALine => 'そのオブジェクトは直線ではありません';
+
+  @override
+  String get promptSplineMethod => 'フィット点を通しますか、制御点で描きますか?';
+
+  @override
+  String get promptFirstControlPoint => '最初の制御点を指定';
+
+  @override
+  String get promptNextControlPoint => '次の制御点を指定';
+
+  @override
+  String get promptStartTangent => '始点の接線を指定（Enter で自然な端）';
+
+  @override
+  String get promptEndTangent => '終点の接線を指定（Enter で自然な端）';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return '内側の直径を指定 <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return '外側の直径を指定 <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'ドーナツの中心を指定（Enter で終了）';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'オブジェクト: $countString、全長 $length';
+  }
+
+  @override
+  String get helpDimradius => '円または円弧の半径';
+
+  @override
+  String get helpDimdiameter => '円または円弧の直径';
+
+  @override
+  String get helpDimangular => '線分間、円弧、または頂点の角度';
+
+  @override
+  String get helpDimordinate => '点の X 座標または Y 座標';
+
+  @override
+  String get helpDimcontinue => '直前の寸法に続く直列寸法';
+
+  @override
+  String get helpDimbaseline => '直前の寸法と同じ起点からの並列寸法';
+
+  @override
+  String get keywordAligned => '平行';
+
+  @override
+  String get keywordAngular => '角度寸法';
+
+  @override
+  String get keywordOrdinate => '座標';
+
+  @override
+  String get keywordContinue => '直列';
+
+  @override
+  String get keywordBaseline => '並列';
+
+  @override
+  String get keywordSelect => '選択';
+
+  @override
+  String get keywordXdatum => 'X 座標';
+
+  @override
+  String get keywordYdatum => 'Y 座標';
+
+  @override
+  String get promptDimArc => '円弧または円を選択';
+
+  @override
+  String get promptDimAngle => '円弧、円、または線分を選択（Enter で頂点を指定）';
+
+  @override
+  String get promptDimSecondLine => '2 本目の線分を選択';
+
+  @override
+  String get promptDimVertex => '角度の頂点を指定';
+
+  @override
+  String get promptDimAngleFirst => '角度の 1 番目の端点を指定';
+
+  @override
+  String get promptDimAngleSecond => '角度の 2 番目の端点を指定';
+
+  @override
+  String get promptDimArcLocation => '円弧寸法線の位置を指定';
+
+  @override
+  String get promptDimFeature => '測定する点を指定';
+
+  @override
+  String get promptDimLeaderEnd => '引出線の端点を指定';
+
+  @override
+  String get promptDimSelect => '続ける寸法を、使う側の端の近くで選択';
+
+  @override
+  String get noteDimArc => '円弧または円を選択してください。';
+
+  @override
+  String get noteDimAngle => '円弧、円、または線分を選択してください。';
+
+  @override
+  String get noteDimLine => '線分を選択してください。';
+
+  @override
+  String get noteDimParallel => 'これらの線分は平行なので、角度がありません。';
+
+  @override
+  String get noteDimNone => '続けられる寸法がまだありません。';
+
+  @override
+  String get noteDimContinue => '半径寸法と直径寸法は続けられません。';
+
+  @override
+  String get commandPedit => 'ポリラインを編集';
+
+  @override
+  String get helpPedit => 'ポリラインを編集: 結合、幅、頂点、曲線';
+
+  @override
+  String get keywordOpen => '開く';
+
+  @override
+  String get keywordDecurve => '直線化';
+
+  @override
+  String get keywordReverse => '反転';
+
+  @override
+  String get keywordAddVertex => '頂点を追加';
+
+  @override
+  String get keywordRemoveVertex => '頂点を削除';
+
+  @override
+  String get keywordMultiple => '複数';
+
+  @override
+  String get promptPedit => 'ポリライン、線分、または円弧を選択';
+
+  @override
+  String get promptPeditOption => '変更内容を選択（Enter で終了）';
+
+  @override
+  String get promptPeditWidth => '全セグメントの新しい幅を指定';
+
+  @override
+  String get promptAddVertex => '頂点を追加する位置でポリラインをクリック（完了したら Enter）';
+
+  @override
+  String get promptPlaceVertex => '新しい頂点の位置を指定';
+
+  @override
+  String get promptRemoveVertex => '削除する頂点をクリック（完了したら Enter）';
+
+  @override
+  String get notePeditUnsupported => 'この方法で編集できるのはポリライン、線分、円弧だけです';
+
+  @override
+  String get notePeditNoCurve => '曲線には 3 点以上必要です';
+
+  @override
+  String get noteVertexNeeded => 'ポリラインには残りの頂点が必要です';
+
+  @override
+  String get osnapTangent => '接線';
+
+  @override
+  String get osnapNone => 'なし';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'ここには見つかりません: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z 値は無視されました';
 }

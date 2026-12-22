@@ -376,7 +376,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get statusSnapTooltip => 'Snappen op raster (F9)';
 
   @override
-  String get statusPolarTooltip => 'Polaire tracking, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Polaire tracking, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Objectsnap (F3)';
@@ -610,6 +612,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get propAttribute => 'Attribuut';
 
   @override
+  String get propTag => 'Tag';
+
+  @override
+  String get propPrompt => 'Vraag';
+
+  @override
+  String get propDefault => 'Standaard';
+
+  @override
+  String get propInvisible => 'Onzichtbaar';
+
+  @override
+  String get propConstant => 'Constant';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -626,6 +643,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get editAttributes => 'Attributen bewerken';
+
+  @override
+  String get editDefinition => 'Attribuutdefinitie bewerken';
 
   @override
   String get attributesNeedBlock => 'Selecteer eerst een blok met attributen.';
@@ -913,4 +933,99 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Hoeken sluiten';
+
+  @override
+  String get propWidth => 'Breedte';
+
+  @override
+  String get propViewLocked => 'Weergave vergrendeld';
+
+  @override
+  String get propViewOn => 'Aan';
+
+  @override
+  String get propFrozenLayers => 'Bevroren lagen';
+
+  @override
+  String statusHidden(int count) {
+    return '$count verborgen';
+  }
+
+  @override
+  String get solids => 'Solids';
+
+  @override
+  String get solidAdd => 'Toevoegen';
+
+  @override
+  String get solidBox => 'Blok';
+
+  @override
+  String get solidWedge => 'Wig';
+
+  @override
+  String get solidCylinder => 'Cilinder';
+
+  @override
+  String get solidCone => 'Kegel';
+
+  @override
+  String get solidSphere => 'Bol';
+
+  @override
+  String get solidTorus => 'Torus';
+
+  @override
+  String get solidExtrusion => 'Extrusie';
+
+  @override
+  String get solidRevolution => 'Omwenteling';
+
+  @override
+  String get solidExtrude => 'Omtrek extruderen';
+
+  @override
+  String get solidRevolve => 'Omtrek wentelen';
+
+  @override
+  String get solidOutlineHint =>
+      'Selecteer eerst gesloten omtrekken in de tekening om te extruderen of te wentelen. Een losse lijn die mee is geselecteerd, is de as.';
+
+  @override
+  String get solidTopRadius => 'Bovenradius';
+
+  @override
+  String get solidTubeRadius => 'Buisradius';
+
+  @override
+  String get solidVolume => 'Volume';
+
+  @override
+  String get solidDelete => 'Solid verwijderen';
+
+  @override
+  String get solidOpen => 'Solids openen…';
+
+  @override
+  String get solidSave => 'Solids opslaan…';
+
+  @override
+  String get solidExportStep => 'STEP exporteren…';
+
+  @override
+  String get solidExportStl => 'STL exporteren…';
+
+  @override
+  String get solidNeedsOutline => 'Selecteer eerst een gesloten omtrek.';
+
+  @override
+  String get statusTrack => 'OTRACK';
+
+  @override
+  String get statusTrackTooltip => 'Objectsnaptracking (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Klik met rechts voor instellingen';
+  }
 }

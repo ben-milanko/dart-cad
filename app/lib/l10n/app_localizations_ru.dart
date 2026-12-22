@@ -387,7 +387,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusSnapTooltip => 'Привязка к сетке (F9)';
 
   @override
-  String get statusPolarTooltip => 'Полярное отслеживание, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Полярное отслеживание, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Объектная привязка (F3)';
@@ -621,6 +623,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get propAttribute => 'Атрибут';
 
   @override
+  String get propTag => 'Тег';
+
+  @override
+  String get propPrompt => 'Подсказка';
+
+  @override
+  String get propDefault => 'По умолчанию';
+
+  @override
+  String get propInvisible => 'Скрытый';
+
+  @override
+  String get propConstant => 'Постоянный';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -637,6 +654,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get editAttributes => 'Редактировать атрибуты';
+
+  @override
+  String get editDefinition => 'Редактировать определение атрибута';
 
   @override
   String get attributesNeedBlock => 'Сначала выберите блок с атрибутами.';
@@ -922,4 +942,99 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Замкнуть углы';
+
+  @override
+  String get propWidth => 'Ширина';
+
+  @override
+  String get propViewLocked => 'Вид заблокирован';
+
+  @override
+  String get propViewOn => 'Включён';
+
+  @override
+  String get propFrozenLayers => 'Замороженные слои';
+
+  @override
+  String statusHidden(int count) {
+    return 'Скрыто: $count';
+  }
+
+  @override
+  String get solids => 'Твердотельные объекты';
+
+  @override
+  String get solidAdd => 'Добавить';
+
+  @override
+  String get solidBox => 'Параллелепипед';
+
+  @override
+  String get solidWedge => 'Клин';
+
+  @override
+  String get solidCylinder => 'Цилиндр';
+
+  @override
+  String get solidCone => 'Конус';
+
+  @override
+  String get solidSphere => 'Шар';
+
+  @override
+  String get solidTorus => 'Тор';
+
+  @override
+  String get solidExtrusion => 'Выдавливание';
+
+  @override
+  String get solidRevolution => 'Тело вращения';
+
+  @override
+  String get solidExtrude => 'Выдавить контур';
+
+  @override
+  String get solidRevolve => 'Вращать контур';
+
+  @override
+  String get solidOutlineHint =>
+      'Чтобы выдавить или вращать, сначала выберите замкнутые контуры в чертеже. Отдельная линия, выбранная вместе с ними, служит осью.';
+
+  @override
+  String get solidTopRadius => 'Верхний радиус';
+
+  @override
+  String get solidTubeRadius => 'Радиус трубки';
+
+  @override
+  String get solidVolume => 'Объём';
+
+  @override
+  String get solidDelete => 'Удалить тело';
+
+  @override
+  String get solidOpen => 'Открыть тела…';
+
+  @override
+  String get solidSave => 'Сохранить тела…';
+
+  @override
+  String get solidExportStep => 'Экспорт в STEP…';
+
+  @override
+  String get solidExportStl => 'Экспорт в STL…';
+
+  @override
+  String get solidNeedsOutline => 'Сначала выберите замкнутый контур.';
+
+  @override
+  String get statusTrack => 'ОТС-ОБЪЕКТ';
+
+  @override
+  String get statusTrackTooltip => 'Объектное отслеживание (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Щёлкните правой кнопкой для настройки';
+  }
 }

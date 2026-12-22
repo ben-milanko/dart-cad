@@ -276,6 +276,9 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get entityTolerance => '공차';
 
   @override
+  String get entityAttributeDefinition => '속성 정의';
+
+  @override
   String get commandLine => '선';
 
   @override
@@ -292,6 +295,15 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get commandText => '문자';
+
+  @override
+  String get commandAttribute => '속성';
+
+  @override
+  String get commandBlock => '블록';
+
+  @override
+  String get commandInsert => '블록 삽입';
 
   @override
   String get commandPoint => '점';
@@ -385,6 +397,15 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => '점';
+
+  @override
+  String get helpAttdef => '블록 참조마다 고유한 값을 갖는 문자';
+
+  @override
+  String get helpBlock => '객체로 블록을 만들어 반복해서 삽입';
+
+  @override
+  String get helpInsert => '블록 삽입';
 
   @override
   String get helpDimlinear => '수평 또는 수직 치수';
@@ -536,6 +557,29 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => '문자 입력';
+
+  @override
+  String get promptAttributeTag => '속성 태그 입력(공백 없는 이름)';
+
+  @override
+  String get promptAttributeQuestion => '블록을 삽입할 때 물을 질문을 입력하거나, 없으면 Enter';
+
+  @override
+  String get promptAttributeDefault => '기본값을 입력하거나, 없으면 Enter';
+
+  @override
+  String get promptBlockName => '블록 이름 입력';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return '\"$name\" 블록이 이미 있습니다. 모두 바꾸시겠습니까? <아니요>';
+  }
+
+  @override
+  String get promptInsertName => '삽입할 블록의 이름 입력';
+
+  @override
+  String get promptInsertionPoint => '삽입점 지정';
 
   @override
   String get promptMtextCorner => '반대 구석 지정 (또는 폭 입력)';
@@ -806,6 +850,22 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
       other: '객체 $countString개를 폴리선으로 결합했습니다.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => '블록 이름으로 사용할 수 없습니다.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return '\"$name\" 블록은 자기 자신을 포함할 수 없습니다.';
+  }
+
+  @override
+  String get noteNoBlocks => '이 도면에는 블록이 없습니다. BLOCK으로 만드세요.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '\"$name\" 블록이 없습니다.';
   }
 
   @override
@@ -1130,4 +1190,336 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => '정렬점을 기준으로 객체의 축척을 조정합니까? <아니요>';
+
+  @override
+  String get helpMview => '배치의 뷰포트에 모형 표시';
+
+  @override
+  String get keywordFit => '맞춤';
+
+  @override
+  String get noteViewportOnLayout => '뷰포트는 배치에 만듭니다. 먼저 배치를 여십시오.';
+
+  @override
+  String get commandSelectSimilar => '유사 항목 선택';
+
+  @override
+  String get commandIsolateObjects => '객체 분리';
+
+  @override
+  String get commandHideObjects => '객체 숨기기';
+
+  @override
+  String get commandShowHidden => '숨긴 객체 표시';
+
+  @override
+  String get helpSelectSimilar => '선택한 것과 유사한 객체 선택';
+
+  @override
+  String get helpIsolateObjects => '선택한 객체만 남기고 모두 숨기기';
+
+  @override
+  String get helpLayiso => '선택한 객체의 도면층만 표시';
+
+  @override
+  String get helpLayuniso => 'LAYISO로 숨기거나 잠근 도면층 되돌리기';
+
+  @override
+  String get helpLayoff => '선택한 객체의 도면층 끄기';
+
+  @override
+  String get keywordSettings => '설정';
+
+  @override
+  String get keywordOff => '끄기';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return '같은 유형 및: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => '다른 도면층';
+
+  @override
+  String get noteNothingHidden => '숨긴 객체가 없습니다';
+
+  @override
+  String get noteNoIsolatedLayers => '되돌릴 도면층이 없습니다';
+
+  @override
+  String get keywordLayer => '도면층';
+
+  @override
+  String get keywordColor => '색상';
+
+  @override
+  String get keywordLinetype => '선종류';
+
+  @override
+  String get keywordLineweight => '선가중치';
+
+  @override
+  String get keywordName => '이름';
+
+  @override
+  String get keywordLock => '잠금';
+
+  @override
+  String get commandDonut => '도넛';
+
+  @override
+  String get helpSpline => '점을 지나는 부드러운 곡선';
+
+  @override
+  String get helpXline => '끝이 없는 구성선';
+
+  @override
+  String get helpRay => '한 점에서 시작해 끝나지 않는 선';
+
+  @override
+  String get helpDonut => '채워진 고리 또는 원판';
+
+  @override
+  String get helpList => '객체의 도면층, 위치, 크기 표시';
+
+  @override
+  String get helpId => '점의 좌표 표시';
+
+  @override
+  String get keywordHorizontal => '수평';
+
+  @override
+  String get keywordVertical => '수직';
+
+  @override
+  String get keywordBisect => '이등분';
+
+  @override
+  String get keywordThrough => '통과점';
+
+  @override
+  String get keywordMethod => '방법';
+
+  @override
+  String get keywordFitPoints => '맞춤';
+
+  @override
+  String get keywordControl => '조정';
+
+  @override
+  String get promptThroughPoint => '통과점 지정';
+
+  @override
+  String get promptXlineAngle => '선의 각도 입력 <0>';
+
+  @override
+  String get promptSelectLine => '직선 선택';
+
+  @override
+  String get promptAngleVertex => '각도의 정점 지정';
+
+  @override
+  String get promptAngleStart => '각도의 시작점 지정';
+
+  @override
+  String get promptAngleEnd => '각도의 끝점 지정';
+
+  @override
+  String get promptOffsetOrThrough => '간격띄우기 거리 지정 <통과점>';
+
+  @override
+  String get noteNotALine => '그 객체는 직선이 아닙니다';
+
+  @override
+  String get promptSplineMethod => '맞춤점을 지나게 그릴까요, 조정점으로 그릴까요?';
+
+  @override
+  String get promptFirstControlPoint => '첫 번째 조정점 지정';
+
+  @override
+  String get promptNextControlPoint => '다음 조정점 지정';
+
+  @override
+  String get promptStartTangent => '시작 접선 지정 (자연스러운 끝은 Enter)';
+
+  @override
+  String get promptEndTangent => '끝 접선 지정 (자연스러운 끝은 Enter)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return '내부 지름 지정 <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return '외부 지름 지정 <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => '도넛의 중심 지정 (Enter로 종료)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '객체: $countString, 전체 길이 $length';
+  }
+
+  @override
+  String get helpDimradius => '원 또는 호의 반지름';
+
+  @override
+  String get helpDimdiameter => '원 또는 호의 지름';
+
+  @override
+  String get helpDimangular => '선 사이, 호 또는 정점의 각도';
+
+  @override
+  String get helpDimordinate => '점의 X 또는 Y 좌표';
+
+  @override
+  String get helpDimcontinue => '마지막 치수에서 이어지는 연속 치수';
+
+  @override
+  String get helpDimbaseline => '마지막 치수와 같은 원점의 치수';
+
+  @override
+  String get keywordAligned => '정렬';
+
+  @override
+  String get keywordAngular => '각도 치수';
+
+  @override
+  String get keywordOrdinate => '세로좌표';
+
+  @override
+  String get keywordContinue => '연속';
+
+  @override
+  String get keywordBaseline => '기준선';
+
+  @override
+  String get keywordSelect => '선택';
+
+  @override
+  String get keywordXdatum => 'X 좌표';
+
+  @override
+  String get keywordYdatum => 'Y 좌표';
+
+  @override
+  String get promptDimArc => '호 또는 원 선택';
+
+  @override
+  String get promptDimAngle => '호, 원 또는 선 선택 (정점을 지정하려면 Enter)';
+
+  @override
+  String get promptDimSecondLine => '두 번째 선 선택';
+
+  @override
+  String get promptDimVertex => '각도 정점 지정';
+
+  @override
+  String get promptDimAngleFirst => '첫 번째 각도 끝점 지정';
+
+  @override
+  String get promptDimAngleSecond => '두 번째 각도 끝점 지정';
+
+  @override
+  String get promptDimArcLocation => '치수 호의 위치 지정';
+
+  @override
+  String get promptDimFeature => '측정할 점 지정';
+
+  @override
+  String get promptDimLeaderEnd => '지시선 끝점 지정';
+
+  @override
+  String get promptDimSelect => '이어 갈 치수를 사용할 끝 가까이에서 선택';
+
+  @override
+  String get noteDimArc => '호 또는 원을 선택하세요.';
+
+  @override
+  String get noteDimAngle => '호, 원 또는 선을 선택하세요.';
+
+  @override
+  String get noteDimLine => '선을 선택하세요.';
+
+  @override
+  String get noteDimParallel => '두 선이 평행하여 사이에 각도가 없습니다.';
+
+  @override
+  String get noteDimNone => '이어 갈 치수가 아직 없습니다.';
+
+  @override
+  String get noteDimContinue => '반지름 치수와 지름 치수는 이어 갈 수 없습니다.';
+
+  @override
+  String get commandPedit => '폴리선 편집';
+
+  @override
+  String get helpPedit => '폴리선 편집: 결합, 폭, 정점, 곡선';
+
+  @override
+  String get keywordOpen => '열기';
+
+  @override
+  String get keywordDecurve => '직선화';
+
+  @override
+  String get keywordReverse => '반전';
+
+  @override
+  String get keywordAddVertex => '정점 추가';
+
+  @override
+  String get keywordRemoveVertex => '정점 제거';
+
+  @override
+  String get keywordMultiple => '여러 개';
+
+  @override
+  String get promptPedit => '폴리선, 선 또는 호 선택';
+
+  @override
+  String get promptPeditOption => '변경할 내용 선택 (Enter로 종료)';
+
+  @override
+  String get promptPeditWidth => '모든 세그먼트의 새 폭 지정';
+
+  @override
+  String get promptAddVertex => '정점을 추가할 위치에서 폴리선 클릭 (완료되면 Enter)';
+
+  @override
+  String get promptPlaceVertex => '새 정점의 위치 지정';
+
+  @override
+  String get promptRemoveVertex => '제거할 정점 클릭 (완료되면 Enter)';
+
+  @override
+  String get notePeditUnsupported => '폴리선, 선, 호만 이렇게 편집할 수 있습니다';
+
+  @override
+  String get notePeditNoCurve => '곡선에는 점이 세 개 이상 필요합니다';
+
+  @override
+  String get noteVertexNeeded => '폴리선에는 남은 정점이 필요합니다';
+
+  @override
+  String get osnapTangent => '접점';
+
+  @override
+  String get osnapNone => '없음';
+
+  @override
+  String noteNoSnap(String snap) {
+    return '여기에서 찾을 수 없음: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z 값이 무시되었습니다';
 }

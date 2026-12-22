@@ -191,7 +191,7 @@ void main() {
     await waitFor(t, find.textContaining('no printer'));
   });
 
-  test('hidden layers stay out', () async {
+  test('hidden layers and objects stay out', () async {
     final c = CadViewController(_sample());
     addTearDown(c.dispose);
     Future<String> text() async {
@@ -207,6 +207,13 @@ void main() {
     expect(await text(), contains('(Plan) Tj'));
     c.setLayerVisible('Notes', false);
     expect(await text(), isNot(contains('(Plan) Tj')));
+    c.setLayerVisible('Notes', true);
+    c.space = c.spaces[1];
+    c.hideObjects(c.entities.whereType<CadText>());
+    expect(c.hiddenCount, 1);
+    expect(await text(), isNot(contains('(Plan) Tj')));
+    c.showHiddenObjects();
+    expect(await text(), contains('(Plan) Tj'));
   });
 
   test('device fonts skip what cannot be read', () {

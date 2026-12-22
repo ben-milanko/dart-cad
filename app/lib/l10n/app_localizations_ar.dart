@@ -389,7 +389,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusSnapTooltip => 'الالتقاط بالشبكة (F9)';
 
   @override
-  String get statusPolarTooltip => 'التتبع القطبي، 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'التتبع القطبي، $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'الالتقاط بالكائن (F3)';
@@ -623,6 +625,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get propAttribute => 'السمة';
 
   @override
+  String get propTag => 'العلامة';
+
+  @override
+  String get propPrompt => 'السؤال';
+
+  @override
+  String get propDefault => 'القيمة الافتراضية';
+
+  @override
+  String get propInvisible => 'غير مرئية';
+
+  @override
+  String get propConstant => 'ثابتة';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -639,6 +656,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editAttributes => 'تحرير السمات';
+
+  @override
+  String get editDefinition => 'تحرير تعريف السمة';
 
   @override
   String get attributesNeedBlock => 'حدد أولاً كتلة تحتوي على سمات.';
@@ -924,4 +944,99 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'إغلاق الزوايا';
+
+  @override
+  String get propWidth => 'العرض';
+
+  @override
+  String get propViewLocked => 'العرض مقفل';
+
+  @override
+  String get propViewOn => 'تشغيل';
+
+  @override
+  String get propFrozenLayers => 'الطبقات المجمدة';
+
+  @override
+  String statusHidden(int count) {
+    return '$count مخفي';
+  }
+
+  @override
+  String get solids => 'المجسمات';
+
+  @override
+  String get solidAdd => 'إضافة';
+
+  @override
+  String get solidBox => 'صندوق';
+
+  @override
+  String get solidWedge => 'إسفين';
+
+  @override
+  String get solidCylinder => 'أسطوانة';
+
+  @override
+  String get solidCone => 'مخروط';
+
+  @override
+  String get solidSphere => 'كرة';
+
+  @override
+  String get solidTorus => 'طارة';
+
+  @override
+  String get solidExtrusion => 'بثق';
+
+  @override
+  String get solidRevolution => 'دوران';
+
+  @override
+  String get solidExtrude => 'بثق المحيط';
+
+  @override
+  String get solidRevolve => 'تدوير المحيط';
+
+  @override
+  String get solidOutlineHint =>
+      'للبثق أو التدوير، حدد أولاً محيطات مغلقة في الرسم. الخط المنفرد المحدد معها هو محور الدوران.';
+
+  @override
+  String get solidTopRadius => 'نصف القطر العلوي';
+
+  @override
+  String get solidTubeRadius => 'نصف قطر الأنبوب';
+
+  @override
+  String get solidVolume => 'الحجم';
+
+  @override
+  String get solidDelete => 'حذف المجسم';
+
+  @override
+  String get solidOpen => 'فتح مجسمات…';
+
+  @override
+  String get solidSave => 'حفظ المجسمات…';
+
+  @override
+  String get solidExportStep => 'تصدير STEP…';
+
+  @override
+  String get solidExportStl => 'تصدير STL…';
+
+  @override
+  String get solidNeedsOutline => 'حدد أولاً محيطًا مغلقًا.';
+
+  @override
+  String get statusTrack => 'تتبع';
+
+  @override
+  String get statusTrackTooltip => 'تتبع الالتقاط بالكائن (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. انقر بالزر الأيمن للإعدادات';
+  }
 }

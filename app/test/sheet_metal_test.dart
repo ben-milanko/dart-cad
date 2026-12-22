@@ -212,7 +212,9 @@ void main() {
     await settle(t);
     expect(find.textContaining('Select a closed outline'), findsOneWidget);
     c.addEntities([line(0, 0, 10, 0)], select: true);
-    await t.tap(find.byTooltip('Sheet metal (SM)'));
+    await t.tap(find.byTooltip('3D'));
+    await settle(t);
+    await t.tap(find.text('Sheet metal (SM)'));
     await settle(t);
     expect(find.byType(SheetMetalPage), findsNothing);
     c.eraseSelection();

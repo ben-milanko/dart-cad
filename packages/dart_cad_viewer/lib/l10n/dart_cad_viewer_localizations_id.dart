@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get entityTolerance => 'Toleransi';
 
   @override
+  String get entityAttributeDefinition => 'Definisi Atribut';
+
+  @override
   String get commandLine => 'Garis';
 
   @override
@@ -294,6 +297,15 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Teks';
+
+  @override
+  String get commandAttribute => 'Atribut';
+
+  @override
+  String get commandBlock => 'Blok';
+
+  @override
+  String get commandInsert => 'Sisipkan blok';
 
   @override
   String get commandPoint => 'Titik';
@@ -387,6 +399,16 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Titik';
+
+  @override
+  String get helpAttdef =>
+      'Teks yang nilainya berbeda di setiap referensi blok';
+
+  @override
+  String get helpBlock => 'Buat blok dari objek untuk disisipkan berulang kali';
+
+  @override
+  String get helpInsert => 'Sisipkan blok';
 
   @override
   String get helpDimlinear => 'Dimensi horizontal atau vertikal';
@@ -542,6 +564,32 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Masukkan teks';
+
+  @override
+  String get promptAttributeTag =>
+      'Masukkan tag atribut (namanya, tanpa spasi)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Masukkan pertanyaan saat blok disisipkan, atau tekan Enter jika tidak ada';
+
+  @override
+  String get promptAttributeDefault =>
+      'Masukkan nilai default, atau tekan Enter jika tidak ada';
+
+  @override
+  String get promptBlockName => 'Masukkan nama untuk blok';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Blok \"$name\" sudah ada. Ganti di semua tempat? <Tidak>';
+  }
+
+  @override
+  String get promptInsertName => 'Masukkan nama blok yang akan disisipkan';
+
+  @override
+  String get promptInsertionPoint => 'Tentukan titik penyisipan';
 
   @override
   String get promptMtextCorner => 'Tentukan sudut seberang (atau ketik lebar)';
@@ -831,6 +879,23 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
       one: '1 objek digabung menjadi polilini.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Nama itu tidak bisa dipakai untuk blok.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Blok \"$name\" tidak dapat memuat dirinya sendiri.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Gambar ini tidak memiliki blok. Buat dengan BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Tidak ada blok \"$name\".';
   }
 
   @override
@@ -1167,4 +1232,352 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Skalakan objek ke titik penyejajaran? <Tidak>';
+
+  @override
+  String get helpMview => 'Tampilkan model pada layout, dalam viewport';
+
+  @override
+  String get keywordFit => 'Paskan';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Viewport ditempatkan pada layout. Buka layout terlebih dahulu.';
+
+  @override
+  String get commandSelectSimilar => 'Pilih yang serupa';
+
+  @override
+  String get commandIsolateObjects => 'Isolasi objek';
+
+  @override
+  String get commandHideObjects => 'Sembunyikan objek';
+
+  @override
+  String get commandShowHidden => 'Tampilkan objek tersembunyi';
+
+  @override
+  String get helpSelectSimilar => 'Pilih objek yang serupa dengan yang dipilih';
+
+  @override
+  String get helpIsolateObjects =>
+      'Sembunyikan semua kecuali objek yang dipilih';
+
+  @override
+  String get helpLayiso => 'Tampilkan hanya layer objek yang dipilih';
+
+  @override
+  String get helpLayuniso =>
+      'Kembalikan layer yang disembunyikan atau dikunci LAYISO';
+
+  @override
+  String get helpLayoff => 'Matikan layer objek yang dipilih';
+
+  @override
+  String get keywordSettings => 'Pengaturan';
+
+  @override
+  String get keywordOff => 'Mati';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Jenis sama dan: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Layer lain';
+
+  @override
+  String get noteNothingHidden => 'Tidak ada objek tersembunyi';
+
+  @override
+  String get noteNoIsolatedLayers => 'Tidak ada layer untuk dikembalikan';
+
+  @override
+  String get keywordLayer => 'Lapisan';
+
+  @override
+  String get keywordColor => 'Warna';
+
+  @override
+  String get keywordLinetype => 'Jenis garis';
+
+  @override
+  String get keywordLineweight => 'Ketebalan garis';
+
+  @override
+  String get keywordName => 'Nama';
+
+  @override
+  String get keywordLock => 'Kunci';
+
+  @override
+  String get commandDonut => 'Donat';
+
+  @override
+  String get helpSpline => 'Kurva mulus melalui titik';
+
+  @override
+  String get helpXline => 'Garis konstruksi tanpa ujung';
+
+  @override
+  String get helpRay => 'Garis yang mulai di satu titik dan tidak berakhir';
+
+  @override
+  String get helpDonut => 'Cincin atau cakram terisi';
+
+  @override
+  String get helpList => 'Tampilkan layer, posisi, dan ukuran objek';
+
+  @override
+  String get helpId => 'Tampilkan koordinat titik';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertikal';
+
+  @override
+  String get keywordBisect => 'Garis bagi';
+
+  @override
+  String get keywordThrough => 'Lewat titik';
+
+  @override
+  String get keywordMethod => 'Metode';
+
+  @override
+  String get keywordFitPoints => 'Pas';
+
+  @override
+  String get keywordControl => 'Kontrol';
+
+  @override
+  String get promptThroughPoint => 'Tentukan titik yang dilewati';
+
+  @override
+  String get promptXlineAngle => 'Masukkan sudut garis <0>';
+
+  @override
+  String get promptSelectLine => 'Pilih garis lurus';
+
+  @override
+  String get promptAngleVertex => 'Tentukan titik sudut';
+
+  @override
+  String get promptAngleStart => 'Tentukan titik awal sudut';
+
+  @override
+  String get promptAngleEnd => 'Tentukan titik akhir sudut';
+
+  @override
+  String get promptOffsetOrThrough => 'Tentukan jarak offset <Lewat titik>';
+
+  @override
+  String get noteNotALine => 'Objek itu bukan garis lurus';
+
+  @override
+  String get promptSplineMethod =>
+      'Gambar melalui titik pas atau dengan titik kontrol?';
+
+  @override
+  String get promptFirstControlPoint => 'Tentukan titik kontrol pertama';
+
+  @override
+  String get promptNextControlPoint => 'Tentukan titik kontrol berikutnya';
+
+  @override
+  String get promptStartTangent =>
+      'Tentukan garis singgung awal (Enter untuk ujung alami)';
+
+  @override
+  String get promptEndTangent =>
+      'Tentukan garis singgung akhir (Enter untuk ujung alami)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Tentukan diameter dalam <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Tentukan diameter luar <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Tentukan pusat donat (Enter untuk selesai)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objek: $countString, panjang total $length';
+  }
+
+  @override
+  String get helpDimradius => 'Jari-jari lingkaran atau busur';
+
+  @override
+  String get helpDimdiameter => 'Diameter lingkaran atau busur';
+
+  @override
+  String get helpDimangular =>
+      'Sudut antara garis, busur, atau pada titik sudut';
+
+  @override
+  String get helpDimordinate => 'Koordinat X atau Y sebuah titik';
+
+  @override
+  String get helpDimcontinue => 'Dimensi berderet dari yang terakhir';
+
+  @override
+  String get helpDimbaseline =>
+      'Dimensi dengan pangkal yang sama dengan yang terakhir';
+
+  @override
+  String get keywordAligned => 'Sejajar';
+
+  @override
+  String get keywordAngular => 'Sudut';
+
+  @override
+  String get keywordOrdinate => 'Ordinat';
+
+  @override
+  String get keywordContinue => 'Lanjutkan';
+
+  @override
+  String get keywordBaseline => 'Garis dasar';
+
+  @override
+  String get keywordSelect => 'Pilih';
+
+  @override
+  String get keywordXdatum => 'Koordinat X';
+
+  @override
+  String get keywordYdatum => 'Koordinat Y';
+
+  @override
+  String get promptDimArc => 'Pilih busur atau lingkaran';
+
+  @override
+  String get promptDimAngle =>
+      'Pilih busur, lingkaran, atau garis (Enter untuk menentukan titik sudut)';
+
+  @override
+  String get promptDimSecondLine => 'Pilih garis kedua';
+
+  @override
+  String get promptDimVertex => 'Tentukan titik sudut';
+
+  @override
+  String get promptDimAngleFirst => 'Tentukan ujung sudut pertama';
+
+  @override
+  String get promptDimAngleSecond => 'Tentukan ujung sudut kedua';
+
+  @override
+  String get promptDimArcLocation => 'Tentukan letak busur dimensi';
+
+  @override
+  String get promptDimFeature => 'Tentukan titik yang akan diukur';
+
+  @override
+  String get promptDimLeaderEnd => 'Tentukan ujung garis penunjuk';
+
+  @override
+  String get promptDimSelect =>
+      'Pilih dimensi yang akan dilanjutkan, dekat ujung yang dipakai';
+
+  @override
+  String get noteDimArc => 'Pilih busur atau lingkaran.';
+
+  @override
+  String get noteDimAngle => 'Pilih busur, lingkaran, atau garis.';
+
+  @override
+  String get noteDimLine => 'Pilih garis.';
+
+  @override
+  String get noteDimParallel =>
+      'Garis-garis itu sejajar, jadi tidak ada sudut di antaranya.';
+
+  @override
+  String get noteDimNone => 'Belum ada dimensi yang dapat dilanjutkan.';
+
+  @override
+  String get noteDimContinue =>
+      'Dimensi jari-jari dan diameter tidak dapat dilanjutkan.';
+
+  @override
+  String get commandPedit => 'Edit polyline';
+
+  @override
+  String get helpPedit => 'Edit polyline: gabung, lebar, titik sudut, kurva';
+
+  @override
+  String get keywordOpen => 'Buka';
+
+  @override
+  String get keywordDecurve => 'Luruskan';
+
+  @override
+  String get keywordReverse => 'Balik';
+
+  @override
+  String get keywordAddVertex => 'Tambah titik sudut';
+
+  @override
+  String get keywordRemoveVertex => 'Hapus titik sudut';
+
+  @override
+  String get keywordMultiple => 'Beberapa';
+
+  @override
+  String get promptPedit => 'Pilih polyline, garis, atau busur';
+
+  @override
+  String get promptPeditOption =>
+      'Pilih yang akan diubah (Enter untuk selesai)';
+
+  @override
+  String get promptPeditWidth => 'Tentukan lebar baru untuk semua segmen';
+
+  @override
+  String get promptAddVertex =>
+      'Klik polyline di tempat titik sudut baru (Enter jika selesai)';
+
+  @override
+  String get promptPlaceVertex => 'Tentukan lokasi titik sudut baru';
+
+  @override
+  String get promptRemoveVertex =>
+      'Klik titik sudut yang akan dihapus (Enter jika selesai)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Hanya polyline, garis, dan busur yang dapat diedit dengan cara ini';
+
+  @override
+  String get notePeditNoCurve => 'Kurva memerlukan sedikitnya tiga titik';
+
+  @override
+  String get noteVertexNeeded => 'Polyline memerlukan titik sudut yang tersisa';
+
+  @override
+  String get osnapTangent => 'Garis singgung';
+
+  @override
+  String get osnapNone => 'Tidak ada';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Tidak ditemukan di sini: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Nilai Z diabaikan';
 }

@@ -373,7 +373,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get statusSnapTooltip => 'Snap ke grid (F9)';
 
   @override
-  String get statusPolarTooltip => 'Pelacakan polar, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Pelacakan polar, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Snap objek (F3)';
@@ -607,6 +609,21 @@ class AppLocalizationsId extends AppLocalizations {
   String get propAttribute => 'Atribut';
 
   @override
+  String get propTag => 'Tag';
+
+  @override
+  String get propPrompt => 'Pertanyaan';
+
+  @override
+  String get propDefault => 'Default';
+
+  @override
+  String get propInvisible => 'Tak terlihat';
+
+  @override
+  String get propConstant => 'Konstan';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -623,6 +640,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get editAttributes => 'Edit atribut';
+
+  @override
+  String get editDefinition => 'Edit definisi atribut';
 
   @override
   String get attributesNeedBlock => 'Pilih dulu blok yang memiliki atribut.';
@@ -908,4 +928,99 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Tutup sudut';
+
+  @override
+  String get propWidth => 'Lebar';
+
+  @override
+  String get propViewLocked => 'Tampilan terkunci';
+
+  @override
+  String get propViewOn => 'Aktif';
+
+  @override
+  String get propFrozenLayers => 'Lapisan beku';
+
+  @override
+  String statusHidden(int count) {
+    return '$count tersembunyi';
+  }
+
+  @override
+  String get solids => 'Benda padat';
+
+  @override
+  String get solidAdd => 'Tambah';
+
+  @override
+  String get solidBox => 'Kotak';
+
+  @override
+  String get solidWedge => 'Baji';
+
+  @override
+  String get solidCylinder => 'Silinder';
+
+  @override
+  String get solidCone => 'Kerucut';
+
+  @override
+  String get solidSphere => 'Bola';
+
+  @override
+  String get solidTorus => 'Torus';
+
+  @override
+  String get solidExtrusion => 'Ekstrusi';
+
+  @override
+  String get solidRevolution => 'Revolusi';
+
+  @override
+  String get solidExtrude => 'Ekstrusi garis tepi';
+
+  @override
+  String get solidRevolve => 'Putar garis tepi';
+
+  @override
+  String get solidOutlineHint =>
+      'Untuk mengekstrusi atau memutar, pilih dahulu garis tepi tertutup di gambar. Satu garis yang ikut dipilih menjadi sumbunya.';
+
+  @override
+  String get solidTopRadius => 'Radius atas';
+
+  @override
+  String get solidTubeRadius => 'Radius tabung';
+
+  @override
+  String get solidVolume => 'Volume';
+
+  @override
+  String get solidDelete => 'Hapus benda padat';
+
+  @override
+  String get solidOpen => 'Buka benda padat…';
+
+  @override
+  String get solidSave => 'Simpan benda padat…';
+
+  @override
+  String get solidExportStep => 'Ekspor STEP…';
+
+  @override
+  String get solidExportStl => 'Ekspor STL…';
+
+  @override
+  String get solidNeedsOutline => 'Pilih garis tepi tertutup terlebih dahulu.';
+
+  @override
+  String get statusTrack => 'LACAK';
+
+  @override
+  String get statusTrackTooltip => 'Pelacakan snap objek (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Klik kanan untuk pengaturan';
+  }
 }

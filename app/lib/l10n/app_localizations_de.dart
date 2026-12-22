@@ -376,7 +376,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get statusSnapTooltip => 'Rasterfang (F9)';
 
   @override
-  String get statusPolarTooltip => 'Polare Spur, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Polare Spur, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Objektfang (F3)';
@@ -610,6 +612,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get propAttribute => 'Attribut';
 
   @override
+  String get propTag => 'Bezeichnung';
+
+  @override
+  String get propPrompt => 'Eingabeaufforderung';
+
+  @override
+  String get propDefault => 'Vorgabe';
+
+  @override
+  String get propInvisible => 'Unsichtbar';
+
+  @override
+  String get propConstant => 'Konstant';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -626,6 +643,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get editAttributes => 'Attribute bearbeiten';
+
+  @override
+  String get editDefinition => 'Attributdefinition bearbeiten';
 
   @override
   String get attributesNeedBlock =>
@@ -915,4 +935,99 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Ecken schließen';
+
+  @override
+  String get propWidth => 'Breite';
+
+  @override
+  String get propViewLocked => 'Ansicht gesperrt';
+
+  @override
+  String get propViewOn => 'Ein';
+
+  @override
+  String get propFrozenLayers => 'Gefrorene Layer';
+
+  @override
+  String statusHidden(int count) {
+    return '$count ausgeblendet';
+  }
+
+  @override
+  String get solids => 'Volumenkörper';
+
+  @override
+  String get solidAdd => 'Hinzufügen';
+
+  @override
+  String get solidBox => 'Quader';
+
+  @override
+  String get solidWedge => 'Keil';
+
+  @override
+  String get solidCylinder => 'Zylinder';
+
+  @override
+  String get solidCone => 'Kegel';
+
+  @override
+  String get solidSphere => 'Kugel';
+
+  @override
+  String get solidTorus => 'Torus';
+
+  @override
+  String get solidExtrusion => 'Extrusion';
+
+  @override
+  String get solidRevolution => 'Rotationskörper';
+
+  @override
+  String get solidExtrude => 'Kontur extrudieren';
+
+  @override
+  String get solidRevolve => 'Kontur rotieren';
+
+  @override
+  String get solidOutlineHint =>
+      'Zum Extrudieren oder Rotieren wählen Sie zuerst geschlossene Konturen in der Zeichnung. Eine einzelne mit ausgewählte Linie ist die Drehachse.';
+
+  @override
+  String get solidTopRadius => 'Oberer Radius';
+
+  @override
+  String get solidTubeRadius => 'Rohrradius';
+
+  @override
+  String get solidVolume => 'Volumen';
+
+  @override
+  String get solidDelete => 'Volumenkörper löschen';
+
+  @override
+  String get solidOpen => 'Volumenkörper öffnen…';
+
+  @override
+  String get solidSave => 'Volumenkörper speichern…';
+
+  @override
+  String get solidExportStep => 'STEP exportieren…';
+
+  @override
+  String get solidExportStl => 'STL exportieren…';
+
+  @override
+  String get solidNeedsOutline => 'Wählen Sie zuerst eine geschlossene Kontur.';
+
+  @override
+  String get statusTrack => 'OTRACK';
+
+  @override
+  String get statusTrackTooltip => 'Objektfangspur (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Rechtsklick für Einstellungen';
+  }
 }

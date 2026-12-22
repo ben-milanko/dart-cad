@@ -384,7 +384,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get statusSnapTooltip => 'Skok siatki (F9)';
 
   @override
-  String get statusPolarTooltip => 'Śledzenie biegunowe, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Śledzenie biegunowe, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Lokalizacja względem obiektów (F3)';
@@ -618,6 +620,21 @@ class AppLocalizationsPl extends AppLocalizations {
   String get propAttribute => 'Atrybut';
 
   @override
+  String get propTag => 'Etykieta';
+
+  @override
+  String get propPrompt => 'Pytanie';
+
+  @override
+  String get propDefault => 'Domyślnie';
+
+  @override
+  String get propInvisible => 'Niewidoczny';
+
+  @override
+  String get propConstant => 'Stały';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -634,6 +651,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get editAttributes => 'Edytuj atrybuty';
+
+  @override
+  String get editDefinition => 'Edytuj definicję atrybutu';
 
   @override
   String get attributesNeedBlock => 'Najpierw zaznacz blok z atrybutami.';
@@ -919,4 +939,100 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Zamknij narożniki';
+
+  @override
+  String get propWidth => 'Szerokość';
+
+  @override
+  String get propViewLocked => 'Widok zablokowany';
+
+  @override
+  String get propViewOn => 'Włączona';
+
+  @override
+  String get propFrozenLayers => 'Zamrożone warstwy';
+
+  @override
+  String statusHidden(int count) {
+    return 'Ukryte: $count';
+  }
+
+  @override
+  String get solids => 'Bryły';
+
+  @override
+  String get solidAdd => 'Dodaj';
+
+  @override
+  String get solidBox => 'Prostopadłościan';
+
+  @override
+  String get solidWedge => 'Klin';
+
+  @override
+  String get solidCylinder => 'Walec';
+
+  @override
+  String get solidCone => 'Stożek';
+
+  @override
+  String get solidSphere => 'Kula';
+
+  @override
+  String get solidTorus => 'Torus';
+
+  @override
+  String get solidExtrusion => 'Wyciągnięcie';
+
+  @override
+  String get solidRevolution => 'Bryła obrotowa';
+
+  @override
+  String get solidExtrude => 'Wyciągnij kontur';
+
+  @override
+  String get solidRevolve => 'Obróć kontur';
+
+  @override
+  String get solidOutlineHint =>
+      'Aby wyciągnąć lub obrócić, najpierw wybierz zamknięte kontury na rysunku. Pojedyncza linia wybrana razem z nimi jest osią obrotu.';
+
+  @override
+  String get solidTopRadius => 'Promień górny';
+
+  @override
+  String get solidTubeRadius => 'Promień rury';
+
+  @override
+  String get solidVolume => 'Objętość';
+
+  @override
+  String get solidDelete => 'Usuń bryłę';
+
+  @override
+  String get solidOpen => 'Otwórz bryły…';
+
+  @override
+  String get solidSave => 'Zapisz bryły…';
+
+  @override
+  String get solidExportStep => 'Eksportuj STEP…';
+
+  @override
+  String get solidExportStl => 'Eksportuj STL…';
+
+  @override
+  String get solidNeedsOutline => 'Najpierw wybierz zamknięty kontur.';
+
+  @override
+  String get statusTrack => 'ŚLEDZENIE';
+
+  @override
+  String get statusTrackTooltip =>
+      'Śledzenie lokalizacji względem obiektów (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Kliknij prawym przyciskiem, aby otworzyć ustawienia';
+  }
 }

@@ -374,7 +374,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statusSnapTooltip => 'Izgaraya kenetle (F9)';
 
   @override
-  String get statusPolarTooltip => 'Kutupsal izleme, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Kutupsal izleme, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Nesne kenetleme (F3)';
@@ -608,6 +610,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get propAttribute => 'Nitelik';
 
   @override
+  String get propTag => 'Etiket';
+
+  @override
+  String get propPrompt => 'Soru';
+
+  @override
+  String get propDefault => 'Varsayılan';
+
+  @override
+  String get propInvisible => 'Görünmez';
+
+  @override
+  String get propConstant => 'Sabit';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -624,6 +641,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get editAttributes => 'Nitelikleri düzenle';
+
+  @override
+  String get editDefinition => 'Nitelik tanımını düzenle';
 
   @override
   String get attributesNeedBlock => 'Önce niteliği olan bir blok seçin.';
@@ -910,4 +930,99 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Köşeleri kapat';
+
+  @override
+  String get propWidth => 'Genişlik';
+
+  @override
+  String get propViewLocked => 'Görünüm kilitli';
+
+  @override
+  String get propViewOn => 'Açık';
+
+  @override
+  String get propFrozenLayers => 'Dondurulmuş katmanlar';
+
+  @override
+  String statusHidden(int count) {
+    return '$count gizli';
+  }
+
+  @override
+  String get solids => 'Katılar';
+
+  @override
+  String get solidAdd => 'Ekle';
+
+  @override
+  String get solidBox => 'Kutu';
+
+  @override
+  String get solidWedge => 'Kama';
+
+  @override
+  String get solidCylinder => 'Silindir';
+
+  @override
+  String get solidCone => 'Koni';
+
+  @override
+  String get solidSphere => 'Küre';
+
+  @override
+  String get solidTorus => 'Simit';
+
+  @override
+  String get solidExtrusion => 'Ekstrüzyon';
+
+  @override
+  String get solidRevolution => 'Döndürme';
+
+  @override
+  String get solidExtrude => 'Konturu ekstrüde et';
+
+  @override
+  String get solidRevolve => 'Konturu döndür';
+
+  @override
+  String get solidOutlineHint =>
+      'Ekstrüde etmek veya döndürmek için önce çizimde kapalı konturlar seçin. Onlarla birlikte seçilen tek bir çizgi dönme eksenidir.';
+
+  @override
+  String get solidTopRadius => 'Üst yarıçap';
+
+  @override
+  String get solidTubeRadius => 'Boru yarıçapı';
+
+  @override
+  String get solidVolume => 'Hacim';
+
+  @override
+  String get solidDelete => 'Katıyı sil';
+
+  @override
+  String get solidOpen => 'Katıları aç…';
+
+  @override
+  String get solidSave => 'Katıları kaydet…';
+
+  @override
+  String get solidExportStep => 'STEP dışa aktar…';
+
+  @override
+  String get solidExportStl => 'STL dışa aktar…';
+
+  @override
+  String get solidNeedsOutline => 'Önce kapalı bir kontur seçin.';
+
+  @override
+  String get statusTrack => 'NKİZLE';
+
+  @override
+  String get statusTrackTooltip => 'Nesne kenetleme izlemesi (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Ayarlar için sağ tıklayın';
+  }
 }

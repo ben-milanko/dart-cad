@@ -366,7 +366,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get statusSnapTooltip => '그리드에 스냅 (F9)';
 
   @override
-  String get statusPolarTooltip => '극좌표 추적, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return '극좌표 추적, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => '객체 스냅 (F3)';
@@ -600,6 +602,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get propAttribute => '속성';
 
   @override
+  String get propTag => '태그';
+
+  @override
+  String get propPrompt => '프롬프트';
+
+  @override
+  String get propDefault => '기본값';
+
+  @override
+  String get propInvisible => '숨김';
+
+  @override
+  String get propConstant => '상수';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -616,6 +633,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get editAttributes => '속성 편집';
+
+  @override
+  String get editDefinition => '속성 정의 편집';
 
   @override
   String get attributesNeedBlock => '먼저 속성이 있는 블록을 선택하세요.';
@@ -899,4 +919,99 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => '코너 닫기';
+
+  @override
+  String get propWidth => '폭';
+
+  @override
+  String get propViewLocked => '뷰 잠금';
+
+  @override
+  String get propViewOn => '켜기';
+
+  @override
+  String get propFrozenLayers => '동결된 도면층';
+
+  @override
+  String statusHidden(int count) {
+    return '$count개 숨김';
+  }
+
+  @override
+  String get solids => '솔리드';
+
+  @override
+  String get solidAdd => '추가';
+
+  @override
+  String get solidBox => '상자';
+
+  @override
+  String get solidWedge => '쐐기';
+
+  @override
+  String get solidCylinder => '원기둥';
+
+  @override
+  String get solidCone => '원뿔';
+
+  @override
+  String get solidSphere => '구';
+
+  @override
+  String get solidTorus => '토러스';
+
+  @override
+  String get solidExtrusion => '돌출';
+
+  @override
+  String get solidRevolution => '회전체';
+
+  @override
+  String get solidExtrude => '윤곽 돌출';
+
+  @override
+  String get solidRevolve => '윤곽 회전';
+
+  @override
+  String get solidOutlineHint =>
+      '돌출하거나 회전하려면 먼저 도면에서 닫힌 윤곽을 선택하세요. 함께 선택한 선 하나가 회전축이 됩니다.';
+
+  @override
+  String get solidTopRadius => '윗면 반지름';
+
+  @override
+  String get solidTubeRadius => '튜브 반지름';
+
+  @override
+  String get solidVolume => '부피';
+
+  @override
+  String get solidDelete => '솔리드 삭제';
+
+  @override
+  String get solidOpen => '솔리드 열기…';
+
+  @override
+  String get solidSave => '솔리드 저장…';
+
+  @override
+  String get solidExportStep => 'STEP 내보내기…';
+
+  @override
+  String get solidExportStl => 'STL 내보내기…';
+
+  @override
+  String get solidNeedsOutline => '먼저 닫힌 윤곽을 선택하세요.';
+
+  @override
+  String get statusTrack => '추적';
+
+  @override
+  String get statusTrackTooltip => '객체 스냅 추적 (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. 설정하려면 마우스 오른쪽 버튼을 클릭하세요';
+  }
 }

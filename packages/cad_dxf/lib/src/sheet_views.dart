@@ -29,21 +29,27 @@ CadDrawing sheetViewsAsViewports(CadDrawing d) {
   var turned = false;
   for (final l in d.layouts) {
     final sheet = d.block(l.block);
-    // The first viewport of a layout is the sheet itself, so one that has
-    // some already comes from a format that knows viewports.
-    if (sheet == null || sheet.entities.any((e) => e is CadViewport)) continue;
+    if (sheet == null) continue;
     final entities = [
       for (final e in sheet.entities)
         (e is CadInsert ? _viewport(e, views[e.block.toUpperCase()]) : null) ??
             e,
     ];
     final windows = entities.whereType<CadViewport>();
-    if (windows.isEmpty) continue;
+    // The first viewport of a layout is the sheet itself. One that has some
+    // already keeps that, ahead of the ones that were references.
+    final own = sheet.entities.whereType<CadViewport>();
+    if (windows.length == own.length) continue;
+    final itself = own.firstOrNull ?? _sheetItself(windows);
     turned = true;
     blocks[sheet.name] = CadBlock(
       sheet.name,
       basePoint: sheet.basePoint,
-      entities: [_sheetItself(windows), ...entities],
+      entities: [
+        itself,
+        for (final e in entities)
+          if (!identical(e, itself)) e,
+      ],
     );
   }
   if (!turned) return d;
