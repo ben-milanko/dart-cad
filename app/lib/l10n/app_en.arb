@@ -478,8 +478,13 @@
   "@statusSnapTooltip": {
     "description": "Status bar tooltip; F9 is the key."
   },
-  "statusPolarTooltip": "Polar tracking, 45° (F10)",
+  "statusPolarTooltip": "Polar tracking, {angle} (F10)",
   "@statusPolarTooltip": {
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    },
     "description": "Status bar tooltip; F10 is the key."
   },
   "statusOsnapTooltip": "Object snap (F3)",
@@ -1336,5 +1341,26 @@
   "solidNeedsOutline": "Select a closed outline first.",
   "@solidNeedsOutline": {
     "description": "Message when Extrude or Revolve is started without a usable selection."
+  },
+  "statusTrack": "TRACK",
+  "@statusTrack": {
+    "description": "Status bar toggle for object snap tracking; short, like OSNAP."
+  },
+  "statusTrackTooltip": "Object snap tracking (F11)",
+  "@statusTrackTooltip": {
+    "description": "Tooltip of the object snap tracking toggle."
+  },
+  "statusMenuTooltip": "{mode}. Right-click for settings",
+  "@statusMenuTooltip": {
+    "description": "Tooltip of a status bar toggle that has a menu. {mode} is what it toggles.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "viewportLeave": "Back to the sheet",
+  "@viewportLeave": {
+    "description": "Status bar: tooltip of the button that stops working in a viewport and goes back to the layout round it."
   }
 }

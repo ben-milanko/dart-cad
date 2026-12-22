@@ -276,7 +276,8 @@ class _ViewerPageState extends State<ViewerPage> {
           // AutoCAD's names, old and new.
           for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
             name: _editAttributes,
-        });
+        })
+        ..copyAidsFrom(_controller);
 
   /// Edits the attributes of the selected block.
   void _editAttributes() {
@@ -705,6 +706,23 @@ class _ViewerPageState extends State<ViewerPage> {
     c.paste(clip, CadTransforms.move(dx, dy), label: _l.undoPaste);
   }
 
+  /// Offers a snap for the next point only.
+  Future<void> _snapMenu(Offset global) async {
+    final c = _controller;
+    if (c == null) return;
+    final s = cadL10n(context);
+    final pick = await _menuAt<({CadOsnapMode? mode})>(context, global, [
+      for (final m in [...CadOsnapMode.values, null])
+        PopupMenuItem(
+          value: (mode: m),
+          height: 32,
+          child: Text(m == null ? s.osnapNone : osnapLabel(m, s)),
+        ),
+    ]);
+    if (pick != null && c.takesPoint) c.snapOnce(pick.mode);
+    _focusCanvas();
+  }
+
   Future<void> _contextMenu(Offset global) async {
     final c = _controller;
     if (c == null) return;
@@ -1011,6 +1029,7 @@ class _ViewerPageState extends State<ViewerPage> {
                                                       ?.handleKey(e) ??
                                                   false,
                                         onContextMenu: _contextMenu,
+                                        onSnapMenu: _snapMenu,
                                         onEntityDoubleTap: (e) =>
                                             editEntityDialog(context, c, e),
                                       ),
@@ -1821,7 +1840,7 @@ class _ToolHint extends StatelessWidget {
       builder: (context, _) {
         final m = c.measurement;
         final cmd = c.command;
-        if (showCommand && cmd != null) {
+        if (showCommand && cmd != null && c.tool != CadTool.zoomWindow) {
           return _CommandPill(controller: c);
         }
         final block = c.editedBlock;
@@ -1967,6 +1986,7 @@ class _StatusBar extends StatelessWidget {
                 child: Row(
                   children: [
                     _SpaceTabs(controller: c),
+                    if (c.activeViewport != null) _ViewportBar(controller: c),
                     Flexible(
                       child: Text(
                         '${units.isEmpty ? '' : '$units · '}'
@@ -2025,15 +2045,47 @@ class _StatusBar extends StatelessWidget {
                       ),
                       _Toggle(
                         label: l.statusPolar,
-                        tooltip: l.statusPolarTooltip,
+                        tooltip: l.statusMenuTooltip(
+                          l.statusPolarTooltip(_degrees(context, c.polarStep)),
+                        ),
                         on: c.polarOn,
                         onTap: c.togglePolar,
+                        onMenu: (at) async {
+                          final pick = await _menuAt<double>(context, at, [
+                            for (final a in _polarSteps)
+                              CheckedPopupMenuItem(
+                                value: a,
+                                checked: (a - c.polarStep).abs() < 1e-9,
+                                child: Text(_degrees(context, a)),
+                              ),
+                          ]);
+                          if (pick != null) c.setPolarStep(pick);
+                        },
                       ),
                       _Toggle(
                         label: l.statusOsnap,
-                        tooltip: l.statusOsnapTooltip,
+                        tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
                         on: c.osnapOn,
                         onTap: c.toggleOsnap,
+                        onMenu: (at) async {
+                          final s = cadL10n(context);
+                          final m = await _menuAt<CadOsnapMode>(context, at, [
+                            for (final m in CadOsnapMode.values)
+                              CheckedPopupMenuItem(
+                                value: m,
+                                checked: c.osnapModes.contains(m),
+                                child: Text(osnapLabel(m, s)),
+                              ),
+                          ]);
+                          if (m == null) return;
+                          c.setOsnapMode(m, !c.osnapModes.contains(m));
+                        },
+                      ),
+                      _Toggle(
+                        label: l.statusTrack,
+                        tooltip: l.statusTrackTooltip,
+                        on: c.trackOn,
+                        onTap: c.toggleTrack,
                       ),
                       _Toggle(
                         label: l.statusOrtho,
@@ -2053,6 +2105,23 @@ class _StatusBar extends StatelessWidget {
   }
 }
 
+/// The angles polar tracking can go by, as in AutoCAD.
+const _polarSteps = [90.0, 45.0, 30.0, 22.5, 18.0, 15.0, 10.0, 5.0];
+
+String _degrees(BuildContext context, double a) =>
+    '${formatDecimal(a, a == a.roundToDouble() ? 0 : 1, cadL10n(context).localeName)}°';
+
+/// A menu with its corner at [global].
+Future<T?> _menuAt<T>(
+  BuildContext context,
+  Offset global,
+  List<PopupMenuEntry<T>> items,
+) => showMenu<T>(
+  context: context,
+  position: RelativeRect.fromLTRB(global.dx, global.dy, global.dx, global.dy),
+  items: items,
+);
+
 /// A status-bar mode toggle (OSNAP, ORTHO).
 class _Toggle extends StatelessWidget {
   const _Toggle({
@@ -2060,10 +2129,14 @@ class _Toggle extends StatelessWidget {
     required this.tooltip,
     required this.on,
     required this.onTap,
+    this.onMenu,
   });
   final String label, tooltip;
   final bool on;
   final VoidCallback onTap;
+
+  /// Right-click or long press, for the mode's settings.
+  final ValueChanged<Offset>? onMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -2072,6 +2145,15 @@ class _Toggle extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
+        onSecondaryTapUp: onMenu == null
+            ? null
+            : (d) => onMenu!(d.globalPosition),
+        onLongPress: onMenu == null
+            ? null
+            : () {
+                final box = context.findRenderObject()! as RenderBox;
+                onMenu!(box.localToGlobal(Offset.zero));
+              },
         borderRadius: BorderRadius.circular(4),
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
@@ -2106,7 +2188,7 @@ class _CommandPill extends StatelessWidget {
     final c = controller;
     final v = await promptText(
       context,
-      title: c.command?.prompt ?? '',
+      title: c.commandPrompt ?? '',
       hint: appL10n(context).valueHint,
     );
     if (v != null) c.commandInput(v);
@@ -2132,7 +2214,7 @@ class _CommandPill extends StatelessWidget {
             spacing: 4,
             children: [
               Text(
-                [?cmd.result, '${cmd.name}: ${cmd.prompt}'].join('\n'),
+                [?cmd.result, '${cmd.name}: ${c.commandPrompt}'].join('\n'),
                 style: theme.textTheme.bodyMedium?.copyWith(color: on),
               ),
               for (final k in cmd.options)
@@ -2226,6 +2308,80 @@ class _SpaceTabs extends StatelessWidget {
             const SizedBox(width: 10),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The viewport being worked in: its scale, its lock and the way back to the
+/// sheet.
+class _ViewportBar extends StatelessWidget {
+  const _ViewportBar({required this.controller});
+  final CadViewController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final l = appL10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final scale = c.activeViewportScale!, locked = c.activeViewportLocked;
+    Widget button(IconData icon, String tooltip, VoidCallback onPressed) =>
+        IconButton(
+          style: IconButton.styleFrom(
+            minimumSize: const Size(24, 24),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          iconSize: 15,
+          color: scheme.onSecondaryContainer,
+          icon: Icon(icon),
+          tooltip: tooltip,
+          onPressed: onPressed,
+        );
+    return Container(
+      margin: const EdgeInsetsDirectional.only(end: 12),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MenuAnchor(
+            menuChildren: plotScaleItems(
+              scale,
+              (v) => c.activeViewportScale = v,
+            ),
+            builder: (context, menu, _) => Tooltip(
+              message: l.propScale,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(4),
+                onTap: locked
+                    ? null
+                    : () => menu.isOpen ? menu.close() : menu.open(),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  child: Text(
+                    formatPlotScale(scale),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: scheme.onSecondaryContainer,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          button(
+            locked ? Icons.lock_outline : Icons.lock_open,
+            l.propViewLocked,
+            () => c.activeViewportLocked = !locked,
+          ),
+          button(Icons.close, l.viewportLeave, c.leaveViewport),
+        ],
       ),
     );
   }

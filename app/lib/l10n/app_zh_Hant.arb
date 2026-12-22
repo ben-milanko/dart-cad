@@ -90,7 +90,7 @@
   "statusOrtho": "正交",
   "statusGridTooltip": "顯示格線（F7）",
   "statusSnapTooltip": "鎖點至格線（F9）",
-  "statusPolarTooltip": "極座標追蹤，45°（F10）",
+  "statusPolarTooltip": "極座標追蹤，{angle}（F10）",
   "statusOsnapTooltip": "物件鎖點（F3）",
   "statusOrthoTooltip": "正交模式（F8）",
   "typeACommand": "輸入指令",
@@ -282,5 +282,9 @@
   "solidSave": "儲存實體…",
   "solidExportStep": "匯出 STEP…",
   "solidExportStl": "匯出 STL…",
-  "solidNeedsOutline": "請先選取一個封閉輪廓。"
+  "solidNeedsOutline": "請先選取一個封閉輪廓。",
+  "statusTrack": "物件追蹤",
+  "statusTrackTooltip": "物件鎖點追蹤（F11）",
+  "statusMenuTooltip": "{mode}。按一下右鍵可進行設定",
+  "viewportLeave": "返回圖紙"
 }

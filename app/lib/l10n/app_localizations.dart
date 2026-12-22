@@ -677,8 +677,8 @@ abstract class AppLocalizations {
   /// Status bar tooltip; F10 is the key.
   ///
   /// In en, this message translates to:
-  /// **'Polar tracking, 45° (F10)'**
-  String get statusPolarTooltip;
+  /// **'Polar tracking, {angle} (F10)'**
+  String statusPolarTooltip(String angle);
 
   /// Status bar tooltip; F3 is the key.
   ///
@@ -1831,6 +1831,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a closed outline first.'**
   String get solidNeedsOutline;
+
+  /// Status bar toggle for object snap tracking; short, like OSNAP.
+  ///
+  /// In en, this message translates to:
+  /// **'TRACK'**
+  String get statusTrack;
+
+  /// Tooltip of the object snap tracking toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Object snap tracking (F11)'**
+  String get statusTrackTooltip;
+
+  /// Tooltip of a status bar toggle that has a menu. {mode} is what it toggles.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode}. Right-click for settings'**
+  String statusMenuTooltip(String mode);
+
+  /// Status bar: tooltip of the button that stops working in a viewport and goes back to the layout round it.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the sheet'**
+  String get viewportLeave;
 }
 
 class _AppLocalizationsDelegate

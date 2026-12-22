@@ -1540,6 +1540,89 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Radius and diameter dimensions can\'t be continued.';
+
+  @override
+  String get commandPedit => 'Edit polyline';
+
+  @override
+  String get helpPedit => 'Edit a polyline: join, width, corners, curves';
+
+  @override
+  String get keywordOpen => 'Open';
+
+  @override
+  String get keywordDecurve => 'Decurve';
+
+  @override
+  String get keywordReverse => 'Reverse';
+
+  @override
+  String get keywordAddVertex => 'Add vertex';
+
+  @override
+  String get keywordRemoveVertex => 'Remove vertex';
+
+  @override
+  String get keywordMultiple => 'Multiple';
+
+  @override
+  String get promptPedit => 'Select a polyline, line or arc';
+
+  @override
+  String get promptPeditOption => 'Choose what to change (Enter to finish)';
+
+  @override
+  String get promptPeditWidth => 'Specify new width for all segments';
+
+  @override
+  String get promptAddVertex =>
+      'Click the polyline where to add a vertex (Enter when done)';
+
+  @override
+  String get promptPlaceVertex => 'Specify location for the new vertex';
+
+  @override
+  String get promptRemoveVertex => 'Click a vertex to remove (Enter when done)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Only polylines, lines and arcs can be edited this way';
+
+  @override
+  String get notePeditNoCurve => 'A curve needs at least three points';
+
+  @override
+  String get noteVertexNeeded => 'The polyline needs its remaining vertices';
+
+  @override
+  String get osnapTangent => 'Tangent';
+
+  @override
+  String get osnapNone => 'None';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Not found here: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'The Z value was ignored';
+
+  @override
+  String get helpMspace => 'Work on the model in a viewport of the layout';
+
+  @override
+  String get helpPspace => 'Go back from a viewport to the layout';
+
+  @override
+  String get noteNoViewport =>
+      'This layout has no viewport to work in. Draw one with MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Freeze in this viewport';
+
+  @override
+  String get thawInViewport => 'Thaw in this viewport';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3074,6 +3157,89 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteDimContinue =>
       'Radius and diameter dimensions can\'t be continued.';
+
+  @override
+  String get commandPedit => 'Edit polyline';
+
+  @override
+  String get helpPedit => 'Edit a polyline: join, width, corners, curves';
+
+  @override
+  String get keywordOpen => 'Open';
+
+  @override
+  String get keywordDecurve => 'Decurve';
+
+  @override
+  String get keywordReverse => 'Reverse';
+
+  @override
+  String get keywordAddVertex => 'Add vertex';
+
+  @override
+  String get keywordRemoveVertex => 'Remove vertex';
+
+  @override
+  String get keywordMultiple => 'Multiple';
+
+  @override
+  String get promptPedit => 'Select a polyline, line or arc';
+
+  @override
+  String get promptPeditOption => 'Choose what to change (Enter to finish)';
+
+  @override
+  String get promptPeditWidth => 'Specify new width for all segments';
+
+  @override
+  String get promptAddVertex =>
+      'Click the polyline where to add a vertex (Enter when done)';
+
+  @override
+  String get promptPlaceVertex => 'Specify location for the new vertex';
+
+  @override
+  String get promptRemoveVertex => 'Click a vertex to remove (Enter when done)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Only polylines, lines and arcs can be edited this way';
+
+  @override
+  String get notePeditNoCurve => 'A curve needs at least three points';
+
+  @override
+  String get noteVertexNeeded => 'The polyline needs its remaining vertices';
+
+  @override
+  String get osnapTangent => 'Tangent';
+
+  @override
+  String get osnapNone => 'None';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Not found here: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'The Z value was ignored';
+
+  @override
+  String get helpMspace => 'Work on the model in a viewport of the layout';
+
+  @override
+  String get helpPspace => 'Go back from a viewport to the layout';
+
+  @override
+  String get noteNoViewport =>
+      'This layout has no viewport to work in. Draw one with MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Freeze in this viewport';
+
+  @override
+  String get thawInViewport => 'Thaw in this viewport';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4608,4 +4774,87 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteDimContinue =>
       'Radius and diameter dimensions can\'t be continued.';
+
+  @override
+  String get commandPedit => 'Edit polyline';
+
+  @override
+  String get helpPedit => 'Edit a polyline: join, width, corners, curves';
+
+  @override
+  String get keywordOpen => 'Open';
+
+  @override
+  String get keywordDecurve => 'Decurve';
+
+  @override
+  String get keywordReverse => 'Reverse';
+
+  @override
+  String get keywordAddVertex => 'Add vertex';
+
+  @override
+  String get keywordRemoveVertex => 'Remove vertex';
+
+  @override
+  String get keywordMultiple => 'Multiple';
+
+  @override
+  String get promptPedit => 'Select a polyline, line or arc';
+
+  @override
+  String get promptPeditOption => 'Choose what to change (Enter to finish)';
+
+  @override
+  String get promptPeditWidth => 'Specify new width for all segments';
+
+  @override
+  String get promptAddVertex =>
+      'Click the polyline where to add a vertex (Enter when done)';
+
+  @override
+  String get promptPlaceVertex => 'Specify location for the new vertex';
+
+  @override
+  String get promptRemoveVertex => 'Click a vertex to remove (Enter when done)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Only polylines, lines and arcs can be edited this way';
+
+  @override
+  String get notePeditNoCurve => 'A curve needs at least three points';
+
+  @override
+  String get noteVertexNeeded => 'The polyline needs its remaining vertices';
+
+  @override
+  String get osnapTangent => 'Tangent';
+
+  @override
+  String get osnapNone => 'None';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Not found here: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'The Z value was ignored';
+
+  @override
+  String get helpMspace => 'Work on the model in a viewport of the layout';
+
+  @override
+  String get helpPspace => 'Go back from a viewport to the layout';
+
+  @override
+  String get noteNoViewport =>
+      'This layout has no viewport to work in. Draw one with MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Freeze in this viewport';
+
+  @override
+  String get thawInViewport => 'Thaw in this viewport';
 }

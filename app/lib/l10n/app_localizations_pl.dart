@@ -384,7 +384,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get statusSnapTooltip => 'Skok siatki (F9)';
 
   @override
-  String get statusPolarTooltip => 'Śledzenie biegunowe, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Śledzenie biegunowe, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Lokalizacja względem obiektów (F3)';
@@ -1029,4 +1031,19 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Najpierw wybierz zamknięty kontur.';
+
+  @override
+  String get statusTrack => 'ŚLEDZENIE';
+
+  @override
+  String get statusTrackTooltip =>
+      'Śledzenie lokalizacji względem obiektów (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Kliknij prawym przyciskiem, aby otworzyć ustawienia';
+  }
+
+  @override
+  String get viewportLeave => 'Wróć do arkusza';
 }

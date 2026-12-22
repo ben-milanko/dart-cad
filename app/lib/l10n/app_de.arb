@@ -90,7 +90,7 @@
   "statusOrtho": "ORTHO",
   "statusGridTooltip": "Rasteranzeige (F7)",
   "statusSnapTooltip": "Rasterfang (F9)",
-  "statusPolarTooltip": "Polare Spur, 45° (F10)",
+  "statusPolarTooltip": "Polare Spur, {angle} (F10)",
   "statusOsnapTooltip": "Objektfang (F3)",
   "statusOrthoTooltip": "Ortho-Modus (F8)",
   "typeACommand": "Befehl eingeben",
@@ -282,5 +282,9 @@
   "solidSave": "Volumenkörper speichern…",
   "solidExportStep": "STEP exportieren…",
   "solidExportStl": "STL exportieren…",
-  "solidNeedsOutline": "Wählen Sie zuerst eine geschlossene Kontur."
+  "solidNeedsOutline": "Wählen Sie zuerst eine geschlossene Kontur.",
+  "statusTrack": "OTRACK",
+  "statusTrackTooltip": "Objektfangspur (F11)",
+  "statusMenuTooltip": "{mode}. Rechtsklick für Einstellungen",
+  "viewportLeave": "Zurück zum Blatt"
 }

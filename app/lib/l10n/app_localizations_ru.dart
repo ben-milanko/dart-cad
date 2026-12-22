@@ -387,7 +387,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusSnapTooltip => 'Привязка к сетке (F9)';
 
   @override
-  String get statusPolarTooltip => 'Полярное отслеживание, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Полярное отслеживание, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Объектная привязка (F3)';
@@ -1032,4 +1034,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Сначала выберите замкнутый контур.';
+
+  @override
+  String get statusTrack => 'ОТС-ОБЪЕКТ';
+
+  @override
+  String get statusTrackTooltip => 'Объектное отслеживание (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Щёлкните правой кнопкой для настройки';
+  }
+
+  @override
+  String get viewportLeave => 'Вернуться на лист';
 }

@@ -366,7 +366,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statusSnapTooltip => '捕捉到栅格（F9）';
 
   @override
-  String get statusPolarTooltip => '极轴追踪，45°（F10）';
+  String statusPolarTooltip(String angle) {
+    return '极轴追踪，$angle（F10）';
+  }
 
   @override
   String get statusOsnapTooltip => '对象捕捉（F3）';
@@ -1007,6 +1009,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => '请先选择一个闭合轮廓。';
+
+  @override
+  String get statusTrack => '对象追踪';
+
+  @override
+  String get statusTrackTooltip => '对象捕捉追踪（F11）';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode。右键单击可进行设置';
+  }
+
+  @override
+  String get viewportLeave => '返回图纸';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1367,7 +1383,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get statusSnapTooltip => '鎖點至格線（F9）';
 
   @override
-  String get statusPolarTooltip => '極座標追蹤，45°（F10）';
+  String statusPolarTooltip(String angle) {
+    return '極座標追蹤，$angle（F10）';
+  }
 
   @override
   String get statusOsnapTooltip => '物件鎖點（F3）';
@@ -2008,4 +2026,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidNeedsOutline => '請先選取一個封閉輪廓。';
+
+  @override
+  String get statusTrack => '物件追蹤';
+
+  @override
+  String get statusTrackTooltip => '物件鎖點追蹤（F11）';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode。按一下右鍵可進行設定';
+  }
+
+  @override
+  String get viewportLeave => '返回圖紙';
 }

@@ -90,7 +90,7 @@
   "statusOrtho": "ОРТО",
   "statusGridTooltip": "Отображение сетки (F7)",
   "statusSnapTooltip": "Привязка к сетке (F9)",
-  "statusPolarTooltip": "Полярное отслеживание, 45° (F10)",
+  "statusPolarTooltip": "Полярное отслеживание, {angle} (F10)",
   "statusOsnapTooltip": "Объектная привязка (F3)",
   "statusOrthoTooltip": "Режим «Орто» (F8)",
   "typeACommand": "Введите команду",
@@ -282,5 +282,9 @@
   "solidSave": "Сохранить тела…",
   "solidExportStep": "Экспорт в STEP…",
   "solidExportStl": "Экспорт в STL…",
-  "solidNeedsOutline": "Сначала выберите замкнутый контур."
+  "solidNeedsOutline": "Сначала выберите замкнутый контур.",
+  "statusTrack": "ОТС-ОБЪЕКТ",
+  "statusTrackTooltip": "Объектное отслеживание (F11)",
+  "statusMenuTooltip": "{mode}. Щёлкните правой кнопкой для настройки",
+  "viewportLeave": "Вернуться на лист"
 }

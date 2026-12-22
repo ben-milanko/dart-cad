@@ -368,7 +368,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statusSnapTooltip => 'Bắt điểm lưới (F9)';
 
   @override
-  String get statusPolarTooltip => 'Truy bắt cực, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Truy bắt cực, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Bắt điểm đối tượng (F3)';
@@ -1014,4 +1016,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Trước tiên hãy chọn một đường bao kín.';
+
+  @override
+  String get statusTrack => 'TRACK';
+
+  @override
+  String get statusTrackTooltip => 'Truy bắt theo điểm bắt đối tượng (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Nhấp chuột phải để cài đặt';
+  }
+
+  @override
+  String get viewportLeave => 'Quay lại tờ giấy';
 }

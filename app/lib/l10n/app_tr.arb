@@ -90,7 +90,7 @@
   "statusOrtho": "ORTO",
   "statusGridTooltip": "Izgara gösterimi (F7)",
   "statusSnapTooltip": "Izgaraya kenetle (F9)",
-  "statusPolarTooltip": "Kutupsal izleme, 45° (F10)",
+  "statusPolarTooltip": "Kutupsal izleme, {angle} (F10)",
   "statusOsnapTooltip": "Nesne kenetleme (F3)",
   "statusOrthoTooltip": "Orto modu (F8)",
   "typeACommand": "Bir komut yazın",
@@ -282,5 +282,9 @@
   "solidSave": "Katıları kaydet…",
   "solidExportStep": "STEP dışa aktar…",
   "solidExportStl": "STL dışa aktar…",
-  "solidNeedsOutline": "Önce kapalı bir kontur seçin."
+  "solidNeedsOutline": "Önce kapalı bir kontur seçin.",
+  "statusTrack": "NKİZLE",
+  "statusTrackTooltip": "Nesne kenetleme izlemesi (F11)",
+  "statusMenuTooltip": "{mode}. Ayarlar için sağ tıklayın",
+  "viewportLeave": "Sayfaya dön"
 }

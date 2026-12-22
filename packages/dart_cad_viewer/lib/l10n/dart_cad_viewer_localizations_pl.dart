@@ -1554,4 +1554,90 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Wymiarów promienia i średnicy nie można kontynuować.';
+
+  @override
+  String get commandPedit => 'Edytuj polilinię';
+
+  @override
+  String get helpPedit =>
+      'Edytuj polilinię: łączenie, szerokość, wierzchołki, krzywe';
+
+  @override
+  String get keywordOpen => 'Otwórz';
+
+  @override
+  String get keywordDecurve => 'Wyprostuj';
+
+  @override
+  String get keywordReverse => 'Odwróć';
+
+  @override
+  String get keywordAddVertex => 'Dodaj wierzchołek';
+
+  @override
+  String get keywordRemoveVertex => 'Usuń wierzchołek';
+
+  @override
+  String get keywordMultiple => 'Wiele';
+
+  @override
+  String get promptPedit => 'Wybierz polilinię, linię lub łuk';
+
+  @override
+  String get promptPeditOption => 'Wybierz, co zmienić (Enter, aby zakończyć)';
+
+  @override
+  String get promptPeditWidth => 'Określ nową szerokość wszystkich segmentów';
+
+  @override
+  String get promptAddVertex =>
+      'Kliknij polilinię w miejscu nowego wierzchołka (Enter, gdy gotowe)';
+
+  @override
+  String get promptPlaceVertex => 'Określ położenie nowego wierzchołka';
+
+  @override
+  String get promptRemoveVertex =>
+      'Kliknij wierzchołek do usunięcia (Enter, gdy gotowe)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Tak można edytować tylko polilinie, linie i łuki';
+
+  @override
+  String get notePeditNoCurve => 'Krzywa wymaga co najmniej trzech punktów';
+
+  @override
+  String get noteVertexNeeded =>
+      'Polilinia potrzebuje pozostałych wierzchołków';
+
+  @override
+  String get osnapTangent => 'Styczny';
+
+  @override
+  String get osnapNone => 'Brak';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Nie znaleziono tutaj: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Wartość Z została zignorowana';
+
+  @override
+  String get helpMspace => 'Pracuj na modelu w rzutni układu';
+
+  @override
+  String get helpPspace => 'Wróć z rzutni do układu';
+
+  @override
+  String get noteNoViewport =>
+      'Ten układ nie ma rzutni, w której można pracować. Narysuj ją poleceniem MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Zamroź w tej rzutni';
+
+  @override
+  String get thawInViewport => 'Odmroź w tej rzutni';
 }

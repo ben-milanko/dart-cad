@@ -1540,4 +1540,91 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => 'Yarıçap ve çap ölçülerinden devam edilemez.';
+
+  @override
+  String get commandPedit => 'Çoklu çizgiyi düzenle';
+
+  @override
+  String get helpPedit =>
+      'Çoklu çizgiyi düzenle: birleştirme, genişlik, köşeler, eğriler';
+
+  @override
+  String get keywordOpen => 'Aç';
+
+  @override
+  String get keywordDecurve => 'Düzleştir';
+
+  @override
+  String get keywordReverse => 'Ters çevir';
+
+  @override
+  String get keywordAddVertex => 'Köşe ekle';
+
+  @override
+  String get keywordRemoveVertex => 'Köşe kaldır';
+
+  @override
+  String get keywordMultiple => 'Birden çok';
+
+  @override
+  String get promptPedit => 'Bir çoklu çizgi, çizgi veya yay seçin';
+
+  @override
+  String get promptPeditOption =>
+      'Neyin değişeceğini seçin (bitirmek için Enter)';
+
+  @override
+  String get promptPeditWidth => 'Tüm parçalar için yeni genişliği belirtin';
+
+  @override
+  String get promptAddVertex =>
+      'Köşe eklenecek yerde çoklu çizgiye tıklayın (bitince Enter)';
+
+  @override
+  String get promptPlaceVertex => 'Yeni köşenin yerini belirtin';
+
+  @override
+  String get promptRemoveVertex =>
+      'Kaldırılacak köşeye tıklayın (bitince Enter)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Yalnızca çoklu çizgiler, çizgiler ve yaylar böyle düzenlenebilir';
+
+  @override
+  String get notePeditNoCurve => 'Bir eğri için en az üç nokta gerekir';
+
+  @override
+  String get noteVertexNeeded => 'Çoklu çizginin kalan köşelerine ihtiyacı var';
+
+  @override
+  String get osnapTangent => 'Teğet';
+
+  @override
+  String get osnapNone => 'Yok';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Burada bulunamadı: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z değeri yok sayıldı';
+
+  @override
+  String get helpMspace =>
+      'Yerleşimin bir görünüm penceresinde model üzerinde çalış';
+
+  @override
+  String get helpPspace => 'Görünüm penceresinden yerleşime dön';
+
+  @override
+  String get noteNoViewport =>
+      'Bu yerleşimde çalışılacak görünüm penceresi yok. MVIEW ile bir tane çizin.';
+
+  @override
+  String get freezeInViewport => 'Bu görünüm penceresinde dondur';
+
+  @override
+  String get thawInViewport => 'Bu görünüm penceresinde çöz';
 }

@@ -1549,4 +1549,89 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Розміри радіуса й діаметра продовжити не можна.';
+
+  @override
+  String get commandPedit => 'Редагувати полілінію';
+
+  @override
+  String get helpPedit =>
+      'Змінити полілінію: з\'єднання, ширина, вершини, криві';
+
+  @override
+  String get keywordOpen => 'Розімкнути';
+
+  @override
+  String get keywordDecurve => 'Випрямити';
+
+  @override
+  String get keywordReverse => 'Обернути';
+
+  @override
+  String get keywordAddVertex => 'Додати вершину';
+
+  @override
+  String get keywordRemoveVertex => 'Видалити вершину';
+
+  @override
+  String get keywordMultiple => 'Кілька';
+
+  @override
+  String get promptPedit => 'Виберіть полілінію, відрізок або дугу';
+
+  @override
+  String get promptPeditOption => 'Виберіть, що змінити (Enter для завершення)';
+
+  @override
+  String get promptPeditWidth => 'Нова ширина всіх сегментів';
+
+  @override
+  String get promptAddVertex =>
+      'Клацніть полілінію там, де потрібна вершина (Enter, коли закінчите)';
+
+  @override
+  String get promptPlaceVertex => 'Розташування нової вершини';
+
+  @override
+  String get promptRemoveVertex =>
+      'Клацніть вершину, щоб видалити її (Enter, коли закінчите)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Так можна змінювати лише полілінії, відрізки й дуги';
+
+  @override
+  String get notePeditNoCurve => 'Для кривої потрібно щонайменше три точки';
+
+  @override
+  String get noteVertexNeeded => 'Полілінії потрібні решта вершин';
+
+  @override
+  String get osnapTangent => 'Дотична';
+
+  @override
+  String get osnapNone => 'Немає';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Тут не знайдено: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Значення Z не враховано';
+
+  @override
+  String get helpMspace => 'Працювати з моделлю у видовому екрані аркуша';
+
+  @override
+  String get helpPspace => 'Повернутися з видового екрана на аркуш';
+
+  @override
+  String get noteNoViewport =>
+      'На цьому аркуші немає видового екрана для роботи. Створіть його командою MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Заморозити в цьому видовому екрані';
+
+  @override
+  String get thawInViewport => 'Розморозити в цьому видовому екрані';
 }

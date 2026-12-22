@@ -375,7 +375,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statusSnapTooltip => 'Accrochage à la grille (F9)';
 
   @override
-  String get statusPolarTooltip => 'Repérage polaire, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Repérage polaire, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Accrochage aux objets (F3)';
@@ -1023,4 +1025,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Sélectionnez d\'abord un contour fermé.';
+
+  @override
+  String get statusTrack => 'REPEROBJ';
+
+  @override
+  String get statusTrackTooltip => 'Repérage d\'accrochage aux objets (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Clic droit pour les paramètres';
+  }
+
+  @override
+  String get viewportLeave => 'Revenir à la feuille';
 }

@@ -148,6 +148,19 @@ class CadArcSpan {
     return _roots((t) => _slope(t, x, y));
   }
 
+  /// Parameters of the points where a line from (x, y) touches the curve.
+  List<double> tangents(double x, double y) {
+    // Touching survives the way to the frame where this is the unit circle.
+    final (qx, qy) = _unit(x, y);
+    final d = math.sqrt(qx * qx + qy * qy);
+    if (d <= 1) return const [];
+    final t = math.atan2(qy, qx), a = math.acos(1 / d);
+    return [
+      for (final p in [t - a, t + a])
+        if (contains(p)) p,
+    ];
+  }
+
   /// Zeros of [f] along the arc, found by sign changes.
   List<double> _roots(double Function(double t) f) {
     final n = math.max(8, (sweep.abs() / _twoPi * 64).ceil());

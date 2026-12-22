@@ -376,7 +376,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get statusSnapTooltip => 'Rasterfang (F9)';
 
   @override
-  String get statusPolarTooltip => 'Polare Spur, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Polare Spur, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Objektfang (F3)';
@@ -1025,4 +1027,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Wählen Sie zuerst eine geschlossene Kontur.';
+
+  @override
+  String get statusTrack => 'OTRACK';
+
+  @override
+  String get statusTrackTooltip => 'Objektfangspur (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Rechtsklick für Einstellungen';
+  }
+
+  @override
+  String get viewportLeave => 'Zurück zum Blatt';
 }
