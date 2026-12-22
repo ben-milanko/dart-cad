@@ -97,6 +97,41 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Разблокировка слоя';
 
   @override
+  String get freezeLayer => 'Заморозить';
+
+  @override
+  String get thawLayer => 'Разморозить';
+
+  @override
+  String get renameLayer => 'Переименовать';
+
+  @override
+  String get deleteLayer => 'Удалить';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Слой 0, текущий слой и используемые слои нельзя удалить';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Заморожен: скрыт вместе с размещёнными на нём блоками';
+
+  @override
+  String get undoFreezeLayer => 'Замораживание слоя';
+
+  @override
+  String get undoThawLayer => 'Размораживание слоя';
+
+  @override
+  String get undoRenameLayer => 'Переименование слоя';
+
+  @override
+  String get undoDeleteLayer => 'Удаление слоя';
+
+  @override
+  String get undoLayerVisibility => 'Видимость слоёв';
+
+  @override
   String get colorByLayer => 'ПОСЛОЮ';
 
   @override
