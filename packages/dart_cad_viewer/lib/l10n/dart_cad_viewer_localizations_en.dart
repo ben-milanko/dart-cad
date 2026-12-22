@@ -829,9 +829,6 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'No fillet with that radius fits there.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER works on lines.';
-
-  @override
   String get noteChamferFailed =>
       'Lines are parallel or too short for those distances.';
 
@@ -1768,6 +1765,63 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Delete';
+
+  @override
+  String get promptLeaderStart => 'Specify what the arrow points at';
+
+  @override
+  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+
+  @override
+  String get promptLeaderText => 'Enter the note (Enter for none)';
+
+  @override
+  String get helpLeader => 'Arrow with a note';
+
+  @override
+  String get promptPolyline2d => 'Select a 2D polyline';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Corners changed: $doneString, left as they were: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER works on lines, and on two segments of one 2D polyline.';
+
+  @override
+  String get keywordArea => 'Area';
+
+  @override
+  String get keywordDimensions => 'Dimensions';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Specify line width <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Enter area of the rectangle';
+
+  @override
+  String get promptRectWidth => 'Specify width of the rectangle';
+
+  @override
+  String get promptRectHeight => 'Specify height of the rectangle';
+
+  @override
+  String get promptRectSide =>
+      'Click on the side of the corner where the rectangle goes';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2591,9 +2645,6 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get noteFilletFailed => 'No fillet with that radius fits there.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER works on lines.';
-
-  @override
   String get noteChamferFailed =>
       'Lines are parallel or too short for those distances.';
 
@@ -3530,6 +3581,63 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordDelete => 'Delete';
+
+  @override
+  String get promptLeaderStart => 'Specify what the arrow points at';
+
+  @override
+  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+
+  @override
+  String get promptLeaderText => 'Enter the note (Enter for none)';
+
+  @override
+  String get helpLeader => 'Arrow with a note';
+
+  @override
+  String get promptPolyline2d => 'Select a 2D polyline';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Corners changed: $doneString, left as they were: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER works on lines, and on two segments of one 2D polyline.';
+
+  @override
+  String get keywordArea => 'Area';
+
+  @override
+  String get keywordDimensions => 'Dimensions';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Specify line width <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Enter area of the rectangle';
+
+  @override
+  String get promptRectWidth => 'Specify width of the rectangle';
+
+  @override
+  String get promptRectHeight => 'Specify height of the rectangle';
+
+  @override
+  String get promptRectSide =>
+      'Click on the side of the corner where the rectangle goes';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4353,9 +4461,6 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get noteFilletFailed => 'No fillet with that radius fits there.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER works on lines.';
-
-  @override
   String get noteChamferFailed =>
       'Lines are parallel or too short for those distances.';
 
@@ -5292,4 +5397,61 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordDelete => 'Delete';
+
+  @override
+  String get promptLeaderStart => 'Specify what the arrow points at';
+
+  @override
+  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+
+  @override
+  String get promptLeaderText => 'Enter the note (Enter for none)';
+
+  @override
+  String get helpLeader => 'Arrow with a note';
+
+  @override
+  String get promptPolyline2d => 'Select a 2D polyline';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Corners changed: $doneString, left as they were: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER works on lines, and on two segments of one 2D polyline.';
+
+  @override
+  String get keywordArea => 'Area';
+
+  @override
+  String get keywordDimensions => 'Dimensions';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Specify line width <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Enter area of the rectangle';
+
+  @override
+  String get promptRectWidth => 'Specify width of the rectangle';
+
+  @override
+  String get promptRectHeight => 'Specify height of the rectangle';
+
+  @override
+  String get promptRectSide =>
+      'Click on the side of the corner where the rectangle goes';
 }

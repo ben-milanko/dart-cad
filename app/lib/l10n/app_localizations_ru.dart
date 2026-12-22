@@ -1228,6 +1228,48 @@ class AppLocalizationsRu extends AppLocalizations {
   String get solidRestoreEdges => 'Восстановить рёбра';
 
   @override
+  String get view3d => '3D-вид';
+
+  @override
+  String get backToPlan => 'Вернуться к плану';
+
+  @override
+  String get viewFrom => 'Вид с';
+
+  @override
+  String get viewSouthwest => 'ЮЗ изометрия';
+
+  @override
+  String get viewSoutheast => 'ЮВ изометрия';
+
+  @override
+  String get viewNortheast => 'СВ изометрия';
+
+  @override
+  String get viewNorthwest => 'СЗ изометрия';
+
+  @override
+  String get viewBottom => 'Снизу';
+
+  @override
+  String get viewBack => 'Сзади';
+
+  @override
+  String get viewLeft => 'Слева';
+
+  @override
+  String get styleWireframe => 'Каркас';
+
+  @override
+  String get styleHidden => 'Скрытые линии';
+
+  @override
+  String get styleShaded => 'Тонированный';
+
+  @override
+  String get styleShadedWithEdges => 'Тонированный с кромками';
+
+  @override
   String get sketch => 'Sketch';
 
   @override

@@ -342,5 +342,19 @@
   "solidPickTool": "빼낼 솔리드를 클릭하세요.",
   "solidSeparate": "분리",
   "solidPickEdges": "먼저 뷰에서 모서리를 클릭하세요.",
-  "solidRestoreEdges": "모서리 복원"
+  "solidRestoreEdges": "모서리 복원",
+  "view3d": "3D 뷰",
+  "backToPlan": "평면도로 돌아가기",
+  "viewFrom": "보는 방향",
+  "viewSouthwest": "남서 등각투영",
+  "viewSoutheast": "남동 등각투영",
+  "viewNortheast": "북동 등각투영",
+  "viewNorthwest": "북서 등각투영",
+  "viewBottom": "맨 아래",
+  "viewBack": "뒤",
+  "viewLeft": "왼쪽",
+  "styleWireframe": "와이어프레임",
+  "styleHidden": "숨은선",
+  "styleShaded": "음영처리",
+  "styleShadedWithEdges": "모서리 포함 음영처리"
 }

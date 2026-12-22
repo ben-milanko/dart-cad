@@ -180,6 +180,12 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'DOR' || 'DIMORDINATE' => OrdinateDimensionCommand(c),
       'DCO' || 'DIMCONTINUE' => NextDimensionCommand(c),
       'DBA' || 'DIMBASELINE' => NextDimensionCommand(c, baseline: true),
+      'LE' ||
+      'LEAD' ||
+      'LEADER' ||
+      'QLEADER' ||
+      'MLD' ||
+      'MLEADER' => LeaderCommand(c),
       'LEN' || 'LENGTHEN' => LengthenCommand(c),
       'DIV' || 'DIVIDE' => DivideCommand(c),
       'ME' || 'MEASURE' => DivideCommand(c, measure: true),
@@ -239,6 +245,7 @@ const commandHelp = <(String, String, String)>[
   ('DIMORDINATE', 'DOR', 'X or Y coordinate of a point'),
   ('DIMCONTINUE', 'DCO', 'Dimensions in a row from the last one'),
   ('DIMBASELINE', 'DBA', 'Dimensions from the same start as the last one'),
+  ('LEADER', 'LE', 'Arrow with a note'),
   ('HATCH', 'H', 'Fill an area or closed objects'),
   ('MVIEW', 'MV', 'Show the model on a layout, in a viewport'),
   ('VPCLIP', '', 'Cut a viewport to another shape'),
@@ -1003,42 +1010,262 @@ String? _boxReadout(CadViewController c, Offset? a, Offset cursor) => a == null
     : '${c.formatLength((cursor.dx - a.dx).abs())} × '
           '${c.formatLength((cursor.dy - a.dy).abs())}';
 
+/// What RECTANG is waiting for.
+enum _RectAsk {
+  corner,
+  fillet,
+  chamferFirst,
+  chamferSecond,
+  lineWidth,
+  other,
+  rotation,
+  area,
+  areaWidth,
+  width,
+  height,
+
+  /// Which of the four ways a rectangle of known size goes.
+  side,
+}
+
 class RectangleCommand extends CadCommand {
   RectangleCommand(super.c);
 
+  var _ask = _RectAsk.corner;
   Offset? _a;
+
+  /// Counter-clockwise from the x axis, in radians.
+  double _rotation = 0;
+  double _area = 0, _width = 0, _height = 0;
 
   @override
   String get name => 'RECTANG';
 
   @override
-  String get prompt => _a == null ? s.promptFirstCorner : s.promptOtherCorner;
+  String get prompt => switch (_ask) {
+    _RectAsk.corner => s.promptFirstCorner,
+    _RectAsk.fillet => s.promptFilletRadius(
+      c.formatLength(c.rectangleCorners.fillet),
+    ),
+    _RectAsk.chamferFirst => s.promptChamferDistance1(
+      c.formatLength(c.rectangleCorners.chamfer.$1),
+    ),
+    _RectAsk.chamferSecond => s.promptChamferDistance2(
+      c.formatLength(c.rectangleCorners.chamfer.$2),
+    ),
+    _RectAsk.lineWidth => s.promptLineWidth(
+      c.formatLength(c.rectangleLineWidth),
+    ),
+    _RectAsk.other => s.promptOtherCorner,
+    _RectAsk.rotation => s.promptRotationAngle,
+    _RectAsk.area => s.promptRectArea,
+    _RectAsk.areaWidth || _RectAsk.width => s.promptRectWidth,
+    _RectAsk.height => s.promptRectHeight,
+    _RectAsk.side => s.promptRectSide,
+  };
 
   @override
-  Offset? get base => _a;
+  List<String> get keywords => switch (_ask) {
+    _RectAsk.corner => const ['Chamfer', 'Fillet', 'Width'],
+    _RectAsk.other => const ['Area', 'Dimensions', 'Rotate'],
+    _ => const [],
+  };
 
-  CadPolyline _make(Offset a, Offset b) => _rectangle(c.newProps, a, b);
+  @override
+  Offset? get base => switch (_ask) {
+    _RectAsk.other || _RectAsk.rotation || _RectAsk.side => _a,
+    _ => null,
+  };
+
+  @override
+  void started() {
+    // The corners and width set last time are used again, so say so.
+    final (:fillet, :chamfer) = c.rectangleCorners;
+    final set = [
+      if (fillet > 0) '${s.commandFillet} ${c.formatLength(fillet)}',
+      if (chamfer.$1 > 0 || chamfer.$2 > 0)
+        '${s.commandChamfer} ${c.formatLength(chamfer.$1)}, '
+            '${c.formatLength(chamfer.$2)}',
+      if (c.rectangleLineWidth > 0)
+        '${s.keywordWidth} ${c.formatLength(c.rectangleLineWidth)}',
+    ];
+    if (set.isNotEmpty) c.note(set.join('  '));
+  }
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    _ask = switch (k) {
+      'C' => _RectAsk.chamferFirst,
+      'F' => _RectAsk.fillet,
+      'W' => _RectAsk.lineWidth,
+      'A' => _RectAsk.area,
+      'D' => _RectAsk.width,
+      _ => _RectAsk.rotation,
+    };
+    return true;
+  }
+
+  /// [p] from the first corner, along the sides of the rectangle.
+  Offset _local(Offset p) => _turned(p - _a!, -_rotation);
+
+  static Offset _turned(Offset d, double angle) {
+    final cos = math.cos(angle), sin = math.sin(angle);
+    return Offset(d.dx * cos - d.dy * sin, d.dx * sin + d.dy * cos);
+  }
+
+  /// Whether the corners that are set fit a rectangle of this size;
+  /// otherwise they stay sharp, as in AutoCAD.
+  bool _cornersFit(double width, double height) {
+    final (:fillet, :chamfer) = c.rectangleCorners;
+    final need = fillet > 0 ? 2 * fillet : chamfer.$1 + chamfer.$2;
+    return need > 0 && need <= math.min(width.abs(), height.abs()) + 1e-9;
+  }
+
+  /// The rectangle that reaches [d] along its sides; null when it is flat.
+  CadPolyline? _make(Offset d) {
+    if (d.dx.abs() < 1e-12 || d.dy.abs() < 1e-12) return null;
+    final corners = [
+      Offset.zero,
+      Offset(d.dx, 0),
+      d,
+      Offset(0, d.dy),
+    ].map((o) => _a! + _turned(o, _rotation));
+    final sharp = CadPolyline(
+      c.newProps,
+      vertices: [for (final o in corners) CadPolylineVertex(o.dx, o.dy)],
+      closed: true,
+      constantWidth: c.rectangleLineWidth,
+    );
+    if (!_cornersFit(d.dx, d.dy)) return sharp;
+    final (:fillet, :chamfer) = c.rectangleCorners;
+    final made = fillet > 0
+        ? filletPolyline(sharp, fillet)
+        : chamferPolyline(sharp, chamfer.$1, chamfer.$2);
+    return made!.polyline;
+  }
+
+  /// Where a rectangle of known size reaches when it goes towards [p].
+  Offset _towards(Offset p) {
+    final d = _local(p);
+    return Offset(d.dx < 0 ? -_width : _width, d.dy < 0 ? -_height : _height);
+  }
+
+  void _add(CadPolyline? made) {
+    if (made == null) return;
+    c.addEntities([made], label: s.commandRectangle);
+    finish();
+  }
 
   @override
   void point(Offset p) {
-    final a = _a;
-    if (a == null) {
-      _a = p;
-    } else if (p.dx != a.dx && p.dy != a.dy) {
-      c.addEntities([_make(a, p)], label: s.commandRectangle);
-      finish();
+    switch (_ask) {
+      case _RectAsk.corner:
+        _a = p;
+        _ask = _RectAsk.other;
+      case _RectAsk.other:
+        _add(_make(_local(p)));
+      case _RectAsk.rotation when p != _a:
+        final d = p - _a!;
+        _rotation = math.atan2(d.dy, d.dx);
+        _ask = _RectAsk.other;
+      case _RectAsk.side:
+        _add(_make(_towards(p)));
+      default:
+    }
+  }
+
+  /// The height that makes [_area] with [_width], less what the corners
+  /// take away.
+  double _heightForArea() {
+    final (:fillet, :chamfer) = c.rectangleCorners;
+    final lost = fillet > 0
+        ? (4 - math.pi) * fillet * fillet
+        : 2 * chamfer.$1 * chamfer.$2;
+    final height = (_area + lost) / _width;
+    return _cornersFit(_width, height) ? height : _area / _width;
+  }
+
+  @override
+  bool value(double v) {
+    switch (_ask) {
+      case _RectAsk.corner:
+        return super.value(v);
+      case _RectAsk.other || _RectAsk.side:
+        return false;
+      case _RectAsk.rotation:
+        _rotation = v * math.pi / 180;
+        _ask = _RectAsk.other;
+        return true;
+      case _RectAsk.fillet ||
+              _RectAsk.chamferFirst ||
+              _RectAsk.chamferSecond ||
+              _RectAsk.lineWidth
+          when v < 0:
+        return false;
+      case _RectAsk.fillet:
+        c.rectangleCorners = (fillet: v, chamfer: (0, 0));
+        _ask = _RectAsk.corner;
+      case _RectAsk.chamferFirst:
+        // The second distance defaults to the first.
+        c.rectangleCorners = (fillet: 0, chamfer: (v, v));
+        _ask = _RectAsk.chamferSecond;
+      case _RectAsk.chamferSecond:
+        final first = c.rectangleCorners.chamfer.$1;
+        c.rectangleCorners = (fillet: 0, chamfer: (first, v));
+        _ask = _RectAsk.corner;
+      case _RectAsk.lineWidth:
+        c.rectangleLineWidth = v;
+        _ask = _RectAsk.corner;
+      case _ when v <= 0:
+        return false;
+      case _RectAsk.area:
+        _area = v;
+        _ask = _RectAsk.areaWidth;
+      case _RectAsk.areaWidth:
+        _width = v;
+        _height = _heightForArea();
+        _ask = _RectAsk.side;
+      case _RectAsk.width:
+        _width = v;
+        _ask = _RectAsk.height;
+      case _RectAsk.height:
+        _height = v;
+        _ask = _RectAsk.side;
+    }
+    return true;
+  }
+
+  @override
+  void enter() {
+    switch (_ask) {
+      case _RectAsk.corner || _RectAsk.other:
+        finish();
+      case _RectAsk.chamferFirst:
+        _ask = _RectAsk.chamferSecond;
+      case _RectAsk.fillet || _RectAsk.chamferSecond || _RectAsk.lineWidth:
+        _ask = _RectAsk.corner;
+      case _RectAsk.side:
+        _add(_make(Offset(_width, _height)));
+      default:
+        _ask = _RectAsk.other;
     }
   }
 
   @override
-  bool value(double v) => _a == null && super.value(v);
+  List<CadEntity> preview(Offset cursor) => switch (_ask) {
+    _RectAsk.other => [?_make(_local(cursor))],
+    _RectAsk.side => [?_make(_towards(cursor))],
+    _RectAsk.rotation => [CadLine(c.newProps, start: _v(_a!), end: _v(cursor))],
+    _ => const [],
+  };
 
   @override
-  List<CadEntity> preview(Offset cursor) =>
-      _a == null ? const [] : [_make(_a!, cursor)];
-
-  @override
-  String? readout(Offset cursor) => _boxReadout(c, _a, cursor);
+  String? readout(Offset cursor) => switch (_ask) {
+    _RectAsk.other => _boxReadout(c, Offset.zero, _local(cursor)),
+    _RectAsk.side => _boxReadout(c, Offset.zero, Offset(_width, _height)),
+    _ => super.readout(cursor),
+  };
 }
 
 /// ELLIPSE by the ends of one axis, or its centre and one end, and the
@@ -2434,40 +2661,122 @@ class TrimCommand extends CadCommand {
   }
 }
 
-/// FILLET between two lines, arcs, circles or polyline segments, with a
-/// radius (0 makes a sharp corner).
-class FilletCommand extends CadCommand {
-  FilletCommand(super.c);
-
+/// What FILLET and CHAMFER share: they change one corner, or with Multiple
+/// one after another until Enter, or every corner of a polyline.
+mixin _CornerCommand on CadCommand {
   CadEntity? _first;
   Offset? _firstAt;
+  bool _polyline = false, _multiple = false;
+
+  /// How many times something was changed, for Undo.
+  int _made = 0;
+
+  /// Whether a radius or distance is being typed.
+  bool get _asking;
+
+  /// The option that asks for it.
+  String get _setting;
+
+  String get _objectPrompt;
+
+  @override
+  String get prompt => _polyline ? s.promptPolyline2d : _objectPrompt;
+
+  @override
+  List<String> get keywords => _first != null || _asking || _polyline
+      ? const []
+      : [
+          if (_made > 0) 'Undo',
+          'Polyline',
+          _setting,
+          if (!_multiple) 'Multiple',
+        ];
+
+  @override
+  bool get picksObjects => !_asking;
+
+  void _ask();
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    switch (k) {
+      case 'P':
+        _polyline = true;
+      case 'M':
+        _multiple = true;
+      case 'U':
+        // Keeps the command, which controller.undo() would cancel.
+        c.session.undo();
+        _made--;
+      default:
+        _ask();
+    }
+    return true;
+  }
+
+  /// [e] with all its corners changed; null when it has none.
+  CadCutCorners? _cutAll(CadPolyline e);
+
+  /// Applies a change, and starts on the next corner or finishes.
+  void _apply(CadFillet r) {
+    c.clearSelection();
+    c.session.change(
+      c.entities,
+      label: commandLabel(name, s),
+      replace: r.replace,
+      remove: r.remove,
+      add: r.add,
+    );
+    _made++;
+    _first = null;
+    _polyline = false;
+    if (!_multiple) finish();
+  }
+
+  /// Changes every corner of the polyline at [p].
+  void _pickPolyline(Offset p) {
+    final e = c.entityAt(p);
+    if (e == null) return;
+    final made = e is CadPolyline ? _cutAll(e) : null;
+    if (made == null) {
+      c.note(s.promptPolyline2d);
+      return;
+    }
+    c.note(s.noteCornersCut(made.cut, made.left));
+    if (made.cut == 0) return;
+    _apply((replace: {e: made.polyline}, remove: const [], add: const []));
+  }
+}
+
+/// FILLET between two lines, arcs, circles or polyline segments, with a
+/// radius (0 makes a sharp corner).
+class FilletCommand extends CadCommand with _CornerCommand {
+  FilletCommand(super.c);
+
   bool _askRadius = false;
 
   @override
   String get name => 'FILLET';
 
   @override
-  String get prompt => _askRadius
+  bool get _asking => _askRadius;
+
+  @override
+  String get _setting => 'Radius';
+
+  @override
+  void _ask() => _askRadius = true;
+
+  @override
+  CadCutCorners? _cutAll(CadPolyline e) => filletPolyline(e, c.filletRadius);
+
+  @override
+  String get _objectPrompt => _askRadius
       ? s.promptFilletRadius(c.formatLength(c.filletRadius))
       : _first == null
       ? s.promptFilletFirst(c.formatLength(c.filletRadius))
       : s.promptFilletSecond;
-
-  @override
-  List<String> get keywords =>
-      _first == null && !_askRadius ? const ['Radius'] : const [];
-
-  @override
-  bool get picksObjects => !_askRadius;
-
-  @override
-  bool keyword(String k) {
-    if (k == 'R' && _first == null) {
-      _askRadius = true;
-      return true;
-    }
-    return false;
-  }
 
   @override
   bool value(double v) {
@@ -2489,6 +2798,7 @@ class FilletCommand extends CadCommand {
   @override
   void point(Offset p) {
     if (_askRadius) return;
+    if (_polyline) return _pickPolyline(p);
     final e = c.entityAt(p);
     if (e == null) return;
     if (!canFillet(e)) {
@@ -2515,34 +2825,36 @@ class FilletCommand extends CadCommand {
       c.note(s.noteFilletFailed);
       return;
     }
-    c.clearSelection();
-    c.session.change(
-      c.entities,
-      label: s.commandFillet,
-      replace: r.replace,
-      remove: r.remove,
-      add: r.add,
-    );
-    finish();
+    _apply(r);
   }
 }
 
 /// CHAMFER between two lines, with a distance along each (0 and 0 make a
 /// sharp corner).
-class ChamferCommand extends CadCommand {
+class ChamferCommand extends CadCommand with _CornerCommand {
   ChamferCommand(super.c);
 
-  CadLine? _first;
-  Offset? _firstAt;
-
   /// Which distance is being asked for (1 or 2), or 0.
-  int _asking = 0;
+  int _distance = 0;
 
   @override
   String get name => 'CHAMFER';
 
   @override
-  String get prompt => switch (_asking) {
+  bool get _asking => _distance != 0;
+
+  @override
+  String get _setting => 'Distance';
+
+  @override
+  void _ask() => _distance = 1;
+
+  @override
+  CadCutCorners? _cutAll(CadPolyline e) =>
+      chamferPolyline(e, c.chamferDistances.$1, c.chamferDistances.$2);
+
+  @override
+  String get _objectPrompt => switch (_distance) {
     1 => s.promptChamferDistance1(c.formatLength(c.chamferDistances.$1)),
     2 => s.promptChamferDistance2(c.formatLength(c.chamferDistances.$2)),
     _ =>
@@ -2555,48 +2867,36 @@ class ChamferCommand extends CadCommand {
   };
 
   @override
-  List<String> get keywords =>
-      _first == null && _asking == 0 ? const ['Distance'] : const [];
-
-  @override
-  bool get picksObjects => _asking == 0;
-
-  @override
-  bool keyword(String k) {
-    if (k != 'D' || keywords.isEmpty) return false;
-    _asking = 1;
-    return true;
-  }
-
-  @override
   bool value(double v) {
-    if (_asking == 0 || v < 0) return false;
-    if (_asking == 1) {
+    if (_distance == 0 || v < 0) return false;
+    if (_distance == 1) {
       // The second distance defaults to the first.
       c.chamferDistances = (v, v);
-      _asking = 2;
+      _distance = 2;
     } else {
       c.chamferDistances = (c.chamferDistances.$1, v);
-      _asking = 0;
+      _distance = 0;
     }
     return true;
   }
 
   @override
   void enter() {
-    if (_asking == 0) {
+    if (_distance == 0) {
       finish();
     } else {
-      _asking = _asking == 1 ? 2 : 0;
+      _distance = _distance == 1 ? 2 : 0;
     }
   }
 
   @override
   void point(Offset p) {
-    if (_asking != 0) return;
+    if (_distance != 0) return;
+    if (_polyline) return _pickPolyline(p);
     final e = c.entityAt(p);
-    if (e is! CadLine) {
-      if (e != null) c.note(s.noteChamferLinesOnly);
+    if (e == null) return;
+    if (e is! CadLine && (e is! CadPolyline || e.is3d)) {
+      c.note(s.noteChamferUnsupported);
       return;
     }
     final first = _first;
@@ -2606,29 +2906,30 @@ class ChamferCommand extends CadCommand {
       c.select([e]);
       return;
     }
-    if (identical(first, e)) return;
-    final (d1, d2) = c.chamferDistances;
-    final r = chamferLines(
-      first,
-      (_firstAt!.dx, _firstAt!.dy),
-      e,
-      (p.dx, p.dy),
-      d1,
-      d2,
-    );
+    if (identical(first, e) && e is CadLine) return;
+    final r = _chamfer(first, e, p);
     if (r == null) {
       c.note(s.noteChamferFailed);
       return;
     }
-    final (a, b, edge) = r;
-    c.clearSelection();
-    c.session.change(
-      c.entities,
-      label: s.commandChamfer,
-      replace: {first: a, e: b},
-      add: [?edge],
-    );
-    finish();
+    _apply(r);
+  }
+
+  /// Two lines, or two segments of one polyline.
+  CadFillet? _chamfer(CadEntity first, CadEntity e, Offset p) {
+    final (d1, d2) = c.chamferDistances;
+    final at = (_firstAt!.dx, _firstAt!.dy), to = (p.dx, p.dy);
+    if (first is CadLine && e is CadLine) {
+      final r = chamferLines(first, at, e, to, d1, d2);
+      if (r == null) return null;
+      final (a, b, edge) = r;
+      return (replace: {first: a, e: b}, remove: const [], add: [?edge]);
+    }
+    if (e is! CadPolyline || !identical(first, e)) return null;
+    final made = chamferPolylineCorner(e, at, to, d1, d2);
+    return made == null
+        ? null
+        : (replace: {e: made}, remove: const [], add: const []);
   }
 }
 
@@ -2877,6 +3178,12 @@ class _DimLook {
   final CadDimStyle style;
   final double? textHeight;
 
+  /// The style with the sizes that dimensions get from it.
+  CadDimStyle get sized => switch (textHeight) {
+    final h? => sizedDimStyle(style, h),
+    null => style,
+  };
+
   /// Adds [e], attached to what it measures, and its style when the drawing
   /// has none of that name.
   void add(CadViewController c, CadDimension e) => c.addEntities(
@@ -2983,6 +3290,105 @@ class DimensionCommand extends CadCommand {
 
   @override
   String? readout(Offset cursor) => null;
+}
+
+/// LEADER: the point an arrow is at, corners of its line, then the lines of
+/// a note beside its end.
+class LeaderCommand extends CadCommand {
+  LeaderCommand(super.c);
+
+  late final _style = _DimLook(c).sized;
+  final _pts = <Offset>[];
+  final _lines = <String>[];
+  bool _splined = false, _writing = false;
+
+  @override
+  String get name => 'LEADER';
+
+  @override
+  String get prompt => _pts.isEmpty
+      ? s.promptLeaderStart
+      : !_writing
+      ? _pts.length == 1
+            ? s.promptNextPoint
+            : s.promptLeaderNext
+      : _lines.isEmpty
+      ? s.promptLeaderText
+      : s.promptMtextNext;
+
+  @override
+  Offset? get base => _writing ? null : _pts.lastOrNull;
+
+  @override
+  bool get acceptsText => _writing;
+
+  @override
+  List<String> get keywords => _pts.isEmpty || _writing
+      ? const []
+      : [_splined ? 'Lines' : 'Spline', 'Undo'];
+
+  @override
+  bool keyword(String k) {
+    if (keywords.isEmpty) return false;
+    switch (k) {
+      case 'S' || 'L':
+        _splined = k == 'S';
+      case 'U':
+        _pts.removeLast();
+      default:
+        return false;
+    }
+    return true;
+  }
+
+  @override
+  void point(Offset p) {
+    if (!_writing && p != _pts.lastOrNull) _pts.add(p);
+  }
+
+  @override
+  void enter() {
+    if (_pts.length < 2) {
+      finish();
+    } else {
+      _writing = true;
+    }
+  }
+
+  @override
+  void text(String t) {
+    if (t.isNotEmpty) {
+      _lines.add(t);
+      return;
+    }
+    final style = _style;
+    c.addEntities(
+      _make(_pts, _lines),
+      label: s.entityLeader,
+      define: CadDefinitions(
+        dimStyles: [if (c.drawing.dimStyle(style.name) == null) style],
+      ),
+    );
+    finish();
+  }
+
+  List<CadEntity> _make(List<Offset> points, List<String> lines) {
+    final made = newLeader(
+      c.newProps,
+      points: [for (final p in points) _v(p)],
+      style: _style,
+      note: escapeMText(lines.join('\n')),
+      splined: _splined,
+    );
+    return [?made?.leader, ?made?.note];
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) => _pts.isEmpty
+      ? const []
+      : _writing
+      ? _make(_pts, _lines.isEmpty ? [s.entityMText] : _lines)
+      : _make([..._pts, cursor], const []);
 }
 
 /// A dimension command whose last pick places a dimension: [dimension]

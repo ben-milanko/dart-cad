@@ -166,9 +166,10 @@ void main() {
     expect(one.wrapWidth, 0);
     final two = _run([..._broken(40, 60), _label(r'a\Pb', width: 18)]);
     expect(two.wrapWidth, 18);
-    // A note at the end of a leader may wrap.
+    // A note at the end of a leader may wrap, and is as wide as it is.
     final note = _run([_line(0, 20, 49, 20), _label('a b', width: 18)]);
     expect(note.wrapWidth, 18);
+    expect(note.maxWidth, 0);
   });
 
   test('a dashed or closed dimension line counts', () {

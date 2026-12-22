@@ -82,6 +82,7 @@ class CadDisplayListBuilder {
     this.maxDepth = 16,
     this.defaultLineweight = 0,
     this.hidden = const {},
+    this.spatial = false,
     List<String> frozenLayers = const [],
   }) : _frozenHere = {for (final l in frozenLayers) l.toUpperCase()};
 
@@ -96,6 +97,10 @@ class CadDisplayListBuilder {
   /// Entities of model space or a layout to leave out, also where viewports
   /// show them.
   final Set<CadEntity> hidden;
+
+  /// Whether to say where everything is in space ([CadPrimitive.spatial]),
+  /// and to give the faces of parts ([CadSkin]), for a 3D view.
+  final bool spatial;
 
   /// Layers left out, with everything in the blocks placed on them: those a
   /// viewport freezes, when model space is built as seen through it.
@@ -202,7 +207,8 @@ class CadDisplayListBuilder {
     final hw = vp.width / 2, hh = vp.height / 2;
     final cx = vp.center.x, cy = vp.center.y;
     return CadPolyline(
-      vp.props,
+      // nanoCAD plots it as the thinnest line, whatever its layer says.
+      vp.props.copyWith(lineweight: 0),
       vertices: [
         CadPolylineVertex(cx - hw, cy - hh),
         CadPolylineVertex(cx + hw, cy - hh),
@@ -548,6 +554,10 @@ class CadDisplayListBuilder {
     }
     final list = pts is List<CadVec3> ? pts : pts.toList();
     if (list.isEmpty) return;
+    if (spatial) {
+      _strokeInSpace(layer, color, lw, list, m, closed);
+      return;
+    }
     final xy = Float64List(list.length * 2);
     for (var i = 0; i < list.length; i++) {
       final p = list[i];
@@ -582,6 +592,44 @@ class CadDisplayListBuilder {
       ),
     );
   }
+
+  void _strokeInSpace(
+    String layer,
+    int color,
+    int lw,
+    List<CadVec3> pts,
+    CadMatrix m,
+    bool closed,
+  ) {
+    var xyz = Float64List(pts.length * 3);
+    for (var i = 0; i < pts.length; i++) {
+      final p = m.map(pts[i]);
+      xyz[i * 3] = p.x;
+      xyz[i * 3 + 1] = p.y;
+      xyz[i * 3 + 2] = p.z;
+    }
+    _layers.add(layer);
+    final pattern = _pattern;
+    final dashes = pattern == null || pts.length < 2
+        ? null
+        : _dash(xyz, closed, pattern, m.spatialScale, of: 3);
+    if (dashes != null) xyz = dashes;
+    final xy = Float64List(xyz.length ~/ 3 * 2);
+    for (var i = 0, k = 0; i < xy.length; i += 2, k += 3) {
+      xy[i] = xyz[k];
+      xy[i + 1] = xyz[k + 1];
+    }
+    final width = lw < 0 ? 0 : lw;
+    _out.add(
+      (dashes != null
+            ? CadSegments(layer, color, xy, lineweight: width)
+            : CadStroke(layer, color, xy, closed: closed, lineweight: width))
+        ..spatial = CadSpatial(lines: [xyz], ofPart: _ofPart),
+    );
+  }
+
+  /// Whether what is being drawn is the edges of a part, in space.
+  bool _ofPart = false;
 
   /// [xy] with more points on its [arcs] where they are too large for the
   /// dash [pattern]: dashes are straight, so they have to start and end on
@@ -704,27 +752,32 @@ class CadDisplayListBuilder {
     return out;
   }
 
-  /// Splits a polyline into dash segments (interleaved x0, y0, x1, y1).
+  /// Splits a polyline into dash segments (interleaved x0, y0, x1, y1, or
+  /// with z when [of] is 3 numbers a point).
   /// Positive pattern entries are dashes, negative gaps and zero dots.
   /// Returns null when the pattern is too fine to be worth drawing.
   static Float64List? _dash(
     Float64List xy,
     bool closed,
     List<double> pattern,
-    double scale,
-  ) {
+    double scale, {
+    int of = 2,
+  }) {
     final pat = [for (final d in pattern) d * scale];
     final period = pat.fold(0.0, (s, d) => s + d.abs());
     if (period <= 0) return null;
-    final n = xy.length ~/ 2;
-    var total = 0.0;
+    final n = xy.length ~/ of;
     final segs = closed ? n : n - 1;
+    double length(int i) {
+      final a = i * of, b = (i + 1) % n * of;
+      final dx = xy[b] - xy[a], dy = xy[b + 1] - xy[a + 1];
+      final dz = of == 3 ? xy[b + 2] - xy[a + 2] : 0.0;
+      return math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    var total = 0.0;
     for (var i = 0; i < segs; i++) {
-      final j = (i + 1) % n;
-      total += math.sqrt(
-        math.pow(xy[j * 2] - xy[i * 2], 2) +
-            math.pow(xy[j * 2 + 1] - xy[i * 2 + 1], 2),
-      );
+      total += length(i);
     }
     if (total / period * pat.length > maxDashes) return null;
     // Dots get a small visible length.
@@ -734,18 +787,28 @@ class CadDisplayListBuilder {
     var left = pat[0].abs(); // length left in the current pattern entry
     if (pat[0] == 0) left = dot;
     for (var i = 0; i < segs; i++) {
-      final j = (i + 1) % n;
-      var x0 = xy[i * 2], y0 = xy[i * 2 + 1];
-      final x1 = xy[j * 2], y1 = xy[j * 2 + 1];
-      var len = math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+      final a = i * of, b = (i + 1) % n * of;
+      var x0 = xy[a], y0 = xy[a + 1], z0 = of == 3 ? xy[a + 2] : 0.0;
+      var len = length(i);
       if (len == 0) continue;
-      final ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+      final ux = (xy[b] - x0) / len, uy = (xy[b + 1] - y0) / len;
+      final uz = of == 3 ? (xy[b + 2] - z0) / len : 0.0;
       while (len > 0) {
         final step = math.min(left, len);
-        final nx = x0 + ux * step, ny = y0 + uy * step;
-        if (pat[k] >= 0) out.addAll([x0, y0, nx, ny]);
+        final nx = x0 + ux * step, ny = y0 + uy * step, nz = z0 + uz * step;
+        if (pat[k] >= 0) {
+          out
+            ..add(x0)
+            ..add(y0);
+          if (of == 3) out.add(z0);
+          out
+            ..add(nx)
+            ..add(ny);
+          if (of == 3) out.add(nz);
+        }
         x0 = nx;
         y0 = ny;
+        z0 = nz;
         len -= step;
         left -= step;
         if (left <= 1e-12) {
@@ -868,6 +931,31 @@ class CadDisplayListBuilder {
   }
 
   void _ray(CadRay e, String layer, int color, int lw, CadMatrix m) {
+    if (spatial) {
+      // A 3D view gives it its length: see [CadStroke.endlessFrom].
+      final from = m.map(e.start), to = m.map(e.start + e.direction);
+      final ends = [from, to, if (e.bothWays) from * 2 - to];
+      _layers.add(layer);
+      _out.add(
+        CadStroke(
+            layer,
+            color,
+            Float64List.fromList([
+              for (final p in ends) ...[p.x, p.y],
+            ]),
+            lineweight: lw < 0 ? 0 : lw,
+            endlessFrom: (from.x, from.y),
+          )
+          ..spatial = CadSpatial(
+            lines: [
+              Float64List.fromList([
+                for (final p in ends) ...[p.x, p.y, p.z],
+              ]),
+            ],
+          ),
+      );
+      return;
+    }
     final from = m.map(e.start), to = m.mapVector(e.direction);
     // Seen end on, it is a point.
     final flat = math.sqrt(to.x * to.x + to.y * to.y) <= 1e-9 * to.length;
@@ -896,10 +984,24 @@ class CadDisplayListBuilder {
 
   void _wipeout(CadWipeout e, String layer, int color, int lw, CadMatrix m) {
     if (e.boundary.length < 3) return;
-    final mask = _out.length;
-    _fill(layer, backgroundColor, [e.boundary], m);
-    _masks.addAll(_out.skip(mask));
+    // Seen from an angle there is no "before" and "after" for it to hide.
+    if (!spatial) {
+      final mask = _out.length;
+      _fill(layer, backgroundColor, [e.boundary], m);
+      _masks.addAll(_out.skip(mask));
+    }
     if (e.frame) _stroke(layer, color, lw, e.boundary, m, closed: true);
+  }
+
+  static Float64List _inSpace(List<CadVec3> pts, CadMatrix m) {
+    final out = Float64List(pts.length * 3);
+    for (var i = 0; i < pts.length; i++) {
+      final p = m.map(pts[i]);
+      out[i * 3] = p.x;
+      out[i * 3 + 1] = p.y;
+      out[i * 3 + 2] = p.z;
+    }
+    return out;
   }
 
   void _fill(
@@ -931,6 +1033,14 @@ class CadDisplayListBuilder {
       out,
       arcs: outArcs.any((a) => a != null) ? outArcs : null,
     );
+    if (spatial) {
+      fill.spatial = CadSpatial(
+        lines: [
+          for (final ring in rings)
+            if (ring.length >= 3) _inSpace(ring, m),
+        ],
+      );
+    }
     _toBack ? _addBehind(fill) : _out.add(fill);
   }
 
@@ -1048,12 +1158,29 @@ class CadDisplayListBuilder {
             : [c[0], c[1], c[3], c[2]];
         _fill(layer, color, [ring], m * CadMatrix.ocs(normal));
       case CadFace(:final corners, :final hiddenEdges):
+        if (spatial) {
+          _layers.add(layer);
+          _ofPart = true;
+          _out.add(
+            CadSkin(
+              layer,
+              color,
+              [for (final c in corners) m.map(c)],
+              // Its corners needn't be in one plane.
+              const [
+                [0, 1, 2],
+                [0, 2, 3],
+              ],
+            ),
+          );
+        }
         for (var i = 0; i < 4; i++) {
           if (hiddenEdges & (1 << i) != 0) continue;
           final a = corners[i], b = corners[(i + 1) % 4];
           if (a == b) continue;
           _stroke(layer, color, lw, [a, b], m);
         }
+        if (spatial) _ofPart = false;
       case CadSpline():
         _stroke(layer, color, lw, splinePoints(e), m, closed: e.closed);
       case CadAttributeDefinition():
@@ -1128,7 +1255,23 @@ class CadDisplayListBuilder {
           xy[i + 1] = mm.mapY(segs[i], segs[i + 1], elevation);
         }
         _layers.add(layer);
-        _out.add(CadSegments(layer, color, xy, lineweight: lw < 0 ? 0 : lw));
+        final lines = CadSegments(
+          layer,
+          color,
+          xy,
+          lineweight: lw < 0 ? 0 : lw,
+        );
+        if (spatial) {
+          lines.spatial = CadSpatial(
+            lines: [
+              _inSpace([
+                for (var i = 0; i + 1 < segs.length; i += 2)
+                  CadVec3(segs[i], segs[i + 1], elevation),
+              ], mm),
+            ],
+          );
+        }
+        _out.add(lines);
       case CadViewport():
         // Viewports only draw in paper space (see _viewport).
         break;
@@ -1247,7 +1390,7 @@ class CadDisplayListBuilder {
     _pattern = null;
     if (e.frame) _stroke(layer, color, lw, outline, ctx.m, closed: true);
     // Hidden images keep their frame.
-    if (e.displayFlags & 1 == 0) return;
+    if (e.displayFlags & 1 == 0 || spatial) return;
     final origin = ctx.m.map(e.position);
     final across = ctx.m.mapVector(e.u * w), up = ctx.m.mapVector(e.v * h);
     // Beneath the linework, which is usually traced over it.
@@ -1519,6 +1662,19 @@ class CadDisplayListBuilder {
     return math.atan2(dir.y, dir.x);
   }
 
+  /// For text at [at] on the XY plane of [m]: what takes it to the
+  /// coordinates of the plane it is written on, and those to space.
+  static (CadMatrix, CadMatrix) _written(CadMatrix m, CadVec3 at) {
+    final n = m
+        .mapVector(const CadVec3(1, 0))
+        .cross(m.mapVector(const CadVec3(0, 1)))
+        .normalized();
+    final turn = CadMatrix.ocs(n.length == 0 ? CadVec3.unitZ : n);
+    final up = n * m.map(at).dot(n);
+    final plane = CadMatrix.translation(up.x, up.y, up.z) * turn;
+    return (plane.inverted() * m, plane);
+  }
+
   /// Draws [t], or [content] in its place.
   void _text(
     CadText t,
@@ -1531,7 +1687,9 @@ class CadDisplayListBuilder {
     final spans = parseText(content ?? t.text);
     final text = spans.map((s) => s.text).join();
     if (text.trim().isEmpty) return;
-    final mm = m * CadMatrix.ocs(t.normal);
+    var mm = m * CadMatrix.ocs(t.normal);
+    CadMatrix? plane;
+    if (spatial) (mm, plane) = _written(mm, t.alignPoint ?? t.position);
     final scale = mm.planarScale;
     var anchor = t.position;
     var rotation = t.rotation;
@@ -1592,7 +1750,7 @@ class CadDisplayListBuilder {
         paragraphs: spans.every((s) => s.format == CadTextFormat.plain)
             ? null
             : [CadTextParagraph(spans)],
-      ),
+      )..spatial = plane == null ? null : CadSpatial(plane: plane),
     );
   }
 
@@ -1611,8 +1769,17 @@ class CadDisplayListBuilder {
     );
     final text = paragraphs.map((p) => p.plain).join('\n');
     if (text.trim().isEmpty) return;
-    final m = ctx.m;
-    final scale = m.planarScale;
+    var m = ctx.m;
+    CadMatrix? plane;
+    if (spatial) {
+      // Into the plane it is written on and back, to measure along that.
+      final own = CadMatrix.ocs(t.normal);
+      (m, plane) = _written(m * own, own.inverted().map(t.position));
+      m = m * own.inverted();
+    }
+    final scale = spatial
+        ? (m * CadMatrix.ocs(t.normal)).planarScale
+        : m.planarScale;
     final p = m.map(t.position);
     final dir = m.mapVector(t.xAxis);
     final a = t.attachment - 1;
@@ -1639,7 +1806,7 @@ class CadDisplayListBuilder {
         strokeFonts: CadStrokeFonts.of(drawing),
         lineweight: math.max(0, lw),
         paragraphs: paragraphs.every((p) => p.isPlain) ? null : paragraphs,
-      ),
+      )..spatial = plane == null ? null : CadSpatial(plane: plane),
     );
   }
 
@@ -1754,8 +1921,19 @@ class CadDisplayListBuilder {
           opacity: _opacityOf(ins, layer, ctx),
           depth: ctx.depth + 1,
         );
-        final out0 = _out.length;
-        if (block.hasSurfaces && _shader != null) {
+        final out0 = _out.length, ofPart = _ofPart;
+        if (spatial && block.hasSurfaces) {
+          for (final s in block.surfaces) {
+            final l = s.props.layer == '0' ? layer : s.props.layer;
+            _layers.add(l);
+            _out.add(
+              CadSkin(l, _resolveColor(s.props.color, l, child), [
+                for (final p in s.points) m.map(p),
+              ], s.faces),
+            );
+          }
+          _ofPart = true;
+        } else if (block.hasSurfaces && _shader != null) {
           for (final s in block.surfaces) {
             _surface(s, child);
           }
@@ -1765,6 +1943,7 @@ class CadDisplayListBuilder {
           _entity(e, child);
         }
         _partEdges = false;
+        _ofPart = ofPart;
         if (isDimensionBlock(block.name)) fitDimensionText(_out, out0);
       }
     }

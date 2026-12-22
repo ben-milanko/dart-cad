@@ -813,9 +813,6 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'その半径のフィレットはそこに収まりません。';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER は線分にのみ使用できます。';
-
-  @override
   String get noteChamferFailed => '線分が平行か、その距離には短すぎます。';
 
   @override
@@ -1721,4 +1718,60 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => '削除';
+
+  @override
+  String get promptLeaderStart => '矢印が指す点を指定';
+
+  @override
+  String get promptLeaderNext => '次の点を指定 (Enter で注記を入力)';
+
+  @override
+  String get promptLeaderText => '注記を入力 (なしの場合は Enter)';
+
+  @override
+  String get helpLeader => '注記付きの矢印';
+
+  @override
+  String get promptPolyline2d => '2D ポリラインを選択';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return '変更した角: $doneString、そのままの角: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER は線分と、1 本の 2D ポリラインの 2 つのセグメントに使用できます。';
+
+  @override
+  String get keywordArea => '面積';
+
+  @override
+  String get keywordDimensions => '寸法';
+
+  @override
+  String promptLineWidth(String width) {
+    return '線の幅を指定 <$width>';
+  }
+
+  @override
+  String get promptRectArea => '長方形の面積を入力';
+
+  @override
+  String get promptRectWidth => '長方形の幅を指定';
+
+  @override
+  String get promptRectHeight => '長方形の高さを指定';
+
+  @override
+  String get promptRectSide => 'コーナーから見て長方形を置く側をクリック';
 }

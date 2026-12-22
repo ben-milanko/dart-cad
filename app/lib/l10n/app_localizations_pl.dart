@@ -1226,6 +1226,48 @@ class AppLocalizationsPl extends AppLocalizations {
   String get solidRestoreEdges => 'Przywróć krawędzie';
 
   @override
+  String get view3d => 'Widok 3D';
+
+  @override
+  String get backToPlan => 'Wróć do rzutu';
+
+  @override
+  String get viewFrom => 'Widok z';
+
+  @override
+  String get viewSouthwest => 'Izometria płd.-zach.';
+
+  @override
+  String get viewSoutheast => 'Izometria płd.-wsch.';
+
+  @override
+  String get viewNortheast => 'Izometria płn.-wsch.';
+
+  @override
+  String get viewNorthwest => 'Izometria płn.-zach.';
+
+  @override
+  String get viewBottom => 'Dół';
+
+  @override
+  String get viewBack => 'Tył';
+
+  @override
+  String get viewLeft => 'Lewa';
+
+  @override
+  String get styleWireframe => 'Model krawędziowy';
+
+  @override
+  String get styleHidden => 'Linie ukryte';
+
+  @override
+  String get styleShaded => 'Cieniowany';
+
+  @override
+  String get styleShadedWithEdges => 'Cieniowany z krawędziami';
+
+  @override
   String get sketch => 'Sketch';
 
   @override

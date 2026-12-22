@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "El objeto no cruza ninguna arista de corte.",
   "noteFilletUnsupported": "FILLET funciona con líneas, arcos, círculos y polilíneas 2D.",
   "noteFilletFailed": "Ahí no cabe un empalme con ese radio.",
-  "noteChamferLinesOnly": "CHAMFER funciona con líneas.",
   "noteChamferFailed": "Las líneas son paralelas o demasiado cortas para esas distancias.",
   "noteBreakUnsupported": "BREAK funciona con líneas, arcos, círculos, elipses y polilíneas.",
   "noteBreakFailed": "No hay nada que partir entre esos puntos.",
@@ -518,5 +517,19 @@
   "promptViewport": "Seleccione una ventana gráfica",
   "promptViewportShape": "Seleccione un objeto cerrado como borde de la ventana gráfica",
   "noteViewportShape": "Una ventana gráfica se puede recortar con una polilínea cerrada, un círculo, una elipse o una spline cerrada que esté plana sobre la hoja.",
-  "keywordDelete": "Suprimir"
+  "keywordDelete": "Suprimir",
+  "promptLeaderStart": "Precise a qué apunta la flecha",
+  "promptLeaderNext": "Precise punto siguiente (Intro para escribir la nota)",
+  "promptLeaderText": "Escriba la nota (Intro para ninguna)",
+  "helpLeader": "Flecha con una nota",
+  "promptPolyline2d": "Designe una polilínea 2D",
+  "noteCornersCut": "Esquinas modificadas: {done}, sin cambios: {left}",
+  "noteChamferUnsupported": "CHAMFER funciona con líneas y con dos segmentos de una misma polilínea 2D.",
+  "keywordArea": "Área",
+  "keywordDimensions": "Dimensiones",
+  "promptLineWidth": "Precise grosor de línea <{width}>",
+  "promptRectArea": "Indique el área del rectángulo",
+  "promptRectWidth": "Precise la anchura del rectángulo",
+  "promptRectHeight": "Precise la altura del rectángulo",
+  "promptRectSide": "Haga clic en el lado de la esquina donde va el rectángulo"
 }

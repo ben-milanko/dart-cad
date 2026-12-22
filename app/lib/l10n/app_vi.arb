@@ -342,5 +342,19 @@
   "solidPickTool": "Nhấp vào khối cần trừ đi.",
   "solidSeparate": "Tách rời",
   "solidPickEdges": "Trước tiên hãy nhấp vào các cạnh trong khung nhìn.",
-  "solidRestoreEdges": "Khôi phục cạnh"
+  "solidRestoreEdges": "Khôi phục cạnh",
+  "view3d": "Khung nhìn 3D",
+  "backToPlan": "Về mặt bằng",
+  "viewFrom": "Nhìn từ",
+  "viewSouthwest": "Trục đo tây nam",
+  "viewSoutheast": "Trục đo đông nam",
+  "viewNortheast": "Trục đo đông bắc",
+  "viewNorthwest": "Trục đo tây bắc",
+  "viewBottom": "Dưới",
+  "viewBack": "Sau",
+  "viewLeft": "Trái",
+  "styleWireframe": "Khung dây",
+  "styleHidden": "Ẩn nét khuất",
+  "styleShaded": "Tô bóng",
+  "styleShadedWithEdges": "Tô bóng có cạnh"
 }

@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Nesne bir kesme kenarıyla kesişmiyor.",
   "noteFilletUnsupported": "FILLET çizgi, yay, daire ve 2B çoklu çizgilerle çalışır.",
   "noteFilletFailed": "Bu yarıçapta bir yuvarlatma oraya sığmıyor.",
-  "noteChamferLinesOnly": "CHAMFER yalnızca çizgilerle çalışır.",
   "noteChamferFailed": "Çizgiler paralel veya bu mesafeler için çok kısa.",
   "noteBreakUnsupported": "BREAK çizgi, yay, daire, elips ve çoklu çizgilerle çalışır.",
   "noteBreakFailed": "Bu noktalar arasında kırılacak bir şey yok.",
@@ -518,5 +517,19 @@
   "promptViewport": "Bir görünüm penceresi seçin",
   "promptViewportShape": "Görünüm penceresinin kenarı için kapalı bir nesne seçin",
   "noteViewportShape": "Bir görünüm penceresi, paftada düz duran kapalı bir çoklu çizgiye, daireye, elipse veya kapalı bir eğriye göre kırpılabilir.",
-  "keywordDelete": "Sil"
+  "keywordDelete": "Sil",
+  "promptLeaderStart": "Okun gösterdiği noktayı belirtin",
+  "promptLeaderNext": "Sonraki noktayı belirtin (notu yazmak için Enter)",
+  "promptLeaderText": "Notu girin (not yoksa Enter)",
+  "helpLeader": "Notlu ok",
+  "promptPolyline2d": "Bir 2B çoklu çizgi seçin",
+  "noteCornersCut": "Değiştirilen köşe: {done}, olduğu gibi bırakılan: {left}",
+  "noteChamferUnsupported": "CHAMFER çizgilerle ve aynı 2B çoklu çizginin iki parçasıyla çalışır.",
+  "keywordArea": "Alan",
+  "keywordDimensions": "Boyutlar",
+  "promptLineWidth": "Çizgi genişliğini belirtin <{width}>",
+  "promptRectArea": "Dikdörtgenin alanını girin",
+  "promptRectWidth": "Dikdörtgenin genişliğini belirtin",
+  "promptRectHeight": "Dikdörtgenin yüksekliğini belirtin",
+  "promptRectSide": "Dikdörtgenin köşenin hangi tarafında olacağını tıklayın"
 }

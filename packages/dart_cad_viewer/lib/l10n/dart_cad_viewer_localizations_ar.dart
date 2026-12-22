@@ -821,9 +821,6 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'لا يمكن وضع تدوير بنصف القطر هذا هناك.';
 
   @override
-  String get noteChamferLinesOnly => 'يعمل CHAMFER على الخطوط فقط.';
-
-  @override
   String get noteChamferFailed =>
       'الخطوط متوازية أو أقصر من أن تتسع لهاتين المسافتين.';
 
@@ -1754,4 +1751,60 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'حذف';
+
+  @override
+  String get promptLeaderStart => 'حدد ما يشير إليه السهم';
+
+  @override
+  String get promptLeaderNext => 'حدد النقطة التالية (Enter لكتابة الملاحظة)';
+
+  @override
+  String get promptLeaderText => 'أدخل الملاحظة (Enter لعدم الإضافة)';
+
+  @override
+  String get helpLeader => 'سهم مع ملاحظة';
+
+  @override
+  String get promptPolyline2d => 'حدد خطًا متعددًا ثنائي الأبعاد';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'الزوايا المعدّلة: $doneString، المتروكة كما هي: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'يعمل CHAMFER على الخطوط وعلى مقطعين من خط متعدد واحد ثنائي الأبعاد.';
+
+  @override
+  String get keywordArea => 'المساحة';
+
+  @override
+  String get keywordDimensions => 'الأبعاد';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'حدد عرض الخط <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'أدخل مساحة المستطيل';
+
+  @override
+  String get promptRectWidth => 'حدد عرض المستطيل';
+
+  @override
+  String get promptRectHeight => 'حدد ارتفاع المستطيل';
+
+  @override
+  String get promptRectSide => 'انقر على جهة الركن التي يقع فيها المستطيل';
 }

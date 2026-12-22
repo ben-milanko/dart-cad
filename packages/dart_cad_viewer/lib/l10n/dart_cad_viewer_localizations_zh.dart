@@ -813,9 +813,6 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get noteFilletFailed => '该半径的圆角在此处放不下。';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER 只适用于直线。';
-
-  @override
   String get noteChamferFailed => '直线平行，或对这些距离而言太短。';
 
   @override
@@ -1720,6 +1717,61 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => '删除';
+
+  @override
+  String get promptLeaderStart => '指定箭头所指的点';
+
+  @override
+  String get promptLeaderNext => '指定下一点（按 Enter 输入注释）';
+
+  @override
+  String get promptLeaderText => '输入注释（按 Enter 表示无）';
+
+  @override
+  String get helpLeader => '带注释的箭头';
+
+  @override
+  String get promptPolyline2d => '选择二维多段线';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return '已更改的角：$doneString，保持不变：$leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported => 'CHAMFER 适用于直线，以及同一条二维多段线的两个线段。';
+
+  @override
+  String get keywordArea => '面积';
+
+  @override
+  String get keywordDimensions => '尺寸';
+
+  @override
+  String promptLineWidth(String width) {
+    return '指定线宽度 <$width>';
+  }
+
+  @override
+  String get promptRectArea => '输入矩形的面积';
+
+  @override
+  String get promptRectWidth => '指定矩形的宽度';
+
+  @override
+  String get promptRectHeight => '指定矩形的高度';
+
+  @override
+  String get promptRectSide => '在角点的一侧单击以放置矩形';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2525,9 +2577,6 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteFilletFailed => '該半徑的圓角在此處放不下。';
-
-  @override
-  String get noteChamferLinesOnly => 'CHAMFER 僅適用於線。';
 
   @override
   String get noteChamferFailed => '線是平行的，或對這些距離而言太短。';
@@ -3434,4 +3483,59 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordDelete => '刪除';
+
+  @override
+  String get promptLeaderStart => '指定箭頭所指的點';
+
+  @override
+  String get promptLeaderNext => '指定下一點（按 Enter 輸入註解）';
+
+  @override
+  String get promptLeaderText => '輸入註解（按 Enter 表示無）';
+
+  @override
+  String get helpLeader => '帶註解的箭頭';
+
+  @override
+  String get promptPolyline2d => '選取 2D 聚合線';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return '已變更的角：$doneString，維持不變：$leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported => 'CHAMFER 適用於線，以及同一條 2D 聚合線的兩個線段。';
+
+  @override
+  String get keywordArea => '面積';
+
+  @override
+  String get keywordDimensions => '尺寸';
+
+  @override
+  String promptLineWidth(String width) {
+    return '指定線條寬度 <$width>';
+  }
+
+  @override
+  String get promptRectArea => '輸入矩形的面積';
+
+  @override
+  String get promptRectWidth => '指定矩形的寬度';
+
+  @override
+  String get promptRectHeight => '指定矩形的高度';
+
+  @override
+  String get promptRectSide => '在角點的一側按一下以放置矩形';
 }

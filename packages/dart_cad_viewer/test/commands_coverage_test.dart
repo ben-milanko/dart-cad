@@ -627,7 +627,7 @@ void main() {
     c.zoomExtents();
     c.runCommand('F');
     final cmd = c.command as FilletCommand;
-    expect(cmd.keywords, ['Radius']);
+    expect(cmd.keywords, ['Polyline', 'Radius', 'Multiple']);
     expect(cmd.value(1), isFalse); // not asking
     c.commandInput('R');
     expect(cmd.prompt, startsWith('Specify fillet radius'));

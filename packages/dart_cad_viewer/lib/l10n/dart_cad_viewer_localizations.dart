@@ -1667,12 +1667,6 @@ abstract class DartCadViewerLocalizations {
   /// **'No fillet with that radius fits there.'**
   String get noteFilletFailed;
 
-  /// Command line message; CHAMFER is the command name and stays English.
-  ///
-  /// In en, this message translates to:
-  /// **'CHAMFER works on lines.'**
-  String get noteChamferLinesOnly;
-
   /// Command line message (CHAMFER).
   ///
   /// In en, this message translates to:
@@ -3250,6 +3244,90 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get keywordDelete;
+
+  /// Prompt of LEADER for its first point.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify what the arrow points at'**
+  String get promptLeaderStart;
+
+  /// Prompt of LEADER once it has a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify next point (Enter to type the note)'**
+  String get promptLeaderNext;
+
+  /// Prompt of LEADER for the text at the end of its line.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the note (Enter for none)'**
+  String get promptLeaderText;
+
+  /// Help for LEADER.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow with a note'**
+  String get helpLeader;
+
+  /// Command prompt (FILLET and CHAMFER, Polyline option), and the note when something else is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a 2D polyline'**
+  String get promptPolyline2d;
+
+  /// FILLET and CHAMFER on a whole polyline: how many corners were changed, and how many could not be because the segments are too short.
+  ///
+  /// In en, this message translates to:
+  /// **'Corners changed: {done}, left as they were: {left}'**
+  String noteCornersCut(int done, int left);
+
+  /// Note when CHAMFER is used on another kind of object. CHAMFER is the command's name.
+  ///
+  /// In en, this message translates to:
+  /// **'CHAMFER works on lines, and on two segments of one 2D polyline.'**
+  String get noteChamferUnsupported;
+
+  /// Command option (RECTANG): give the area of the rectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get keywordArea;
+
+  /// Command option (RECTANG): give the width and height of the rectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions'**
+  String get keywordDimensions;
+
+  /// Command prompt (RECTANG): how wide the lines of the rectangle are drawn. The value in <> is what Enter keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify line width <{width}>'**
+  String promptLineWidth(String width);
+
+  /// Command prompt (RECTANG, Area option), in square drawing units.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter area of the rectangle'**
+  String get promptRectArea;
+
+  /// Command prompt (RECTANG): the size from left to right, not the line width.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify width of the rectangle'**
+  String get promptRectWidth;
+
+  /// Command prompt (RECTANG): the size from bottom to top.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify height of the rectangle'**
+  String get promptRectHeight;
+
+  /// Command prompt (RECTANG): the size is known, and a click tells which side of the first corner the rectangle lies on.
+  ///
+  /// In en, this message translates to:
+  /// **'Click on the side of the corner where the rectangle goes'**
+  String get promptRectSide;
 }
 
 class _DartCadViewerLocalizationsDelegate

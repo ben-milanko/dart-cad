@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Objek tidak memotong tepi pemotong.",
   "noteFilletUnsupported": "FILLET berlaku untuk garis, busur, lingkaran, dan polilini 2D.",
   "noteFilletFailed": "Fillet dengan jari-jari itu tidak muat di sana.",
-  "noteChamferLinesOnly": "CHAMFER hanya berlaku untuk garis.",
   "noteChamferFailed": "Garis sejajar atau terlalu pendek untuk jarak itu.",
   "noteBreakUnsupported": "BREAK berlaku untuk garis, busur, lingkaran, elips, dan polyline.",
   "noteBreakFailed": "Tidak ada yang dapat diputus di antara titik-titik itu.",
@@ -518,5 +517,19 @@
   "promptViewport": "Pilih viewport",
   "promptViewportShape": "Pilih objek tertutup sebagai tepi viewport",
   "noteViewportShape": "Viewport dapat dipotong ke polyline tertutup, lingkaran, elips, atau spline tertutup yang rata pada lembar.",
-  "keywordDelete": "Hapus"
+  "keywordDelete": "Hapus",
+  "promptLeaderStart": "Tentukan yang ditunjuk panah",
+  "promptLeaderNext": "Tentukan titik berikutnya (Enter untuk mengetik catatan)",
+  "promptLeaderText": "Masukkan catatan (Enter untuk tanpa catatan)",
+  "helpLeader": "Panah dengan catatan",
+  "promptPolyline2d": "Pilih polilini 2D",
+  "noteCornersCut": "Sudut diubah: {done}, dibiarkan: {left}",
+  "noteChamferUnsupported": "CHAMFER berlaku untuk garis dan untuk dua segmen dari satu polilini 2D.",
+  "keywordArea": "Luas",
+  "keywordDimensions": "Dimensi",
+  "promptLineWidth": "Tentukan lebar garis <{width}>",
+  "promptRectArea": "Masukkan luas persegi panjang",
+  "promptRectWidth": "Tentukan lebar persegi panjang",
+  "promptRectHeight": "Tentukan tinggi persegi panjang",
+  "promptRectSide": "Klik di sisi sudut tempat persegi panjang diletakkan"
 }

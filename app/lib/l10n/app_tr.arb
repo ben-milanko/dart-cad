@@ -342,5 +342,19 @@
   "solidPickTool": "Çıkarılacak katıya tıklayın.",
   "solidSeparate": "Ayır",
   "solidPickEdges": "Önce görünümde kenarlara tıklayın.",
-  "solidRestoreEdges": "Kenarları geri yükle"
+  "solidRestoreEdges": "Kenarları geri yükle",
+  "view3d": "3B görünüm",
+  "backToPlan": "Plana dön",
+  "viewFrom": "Bakış yönü",
+  "viewSouthwest": "Güneybatı izometrik",
+  "viewSoutheast": "Güneydoğu izometrik",
+  "viewNortheast": "Kuzeydoğu izometrik",
+  "viewNorthwest": "Kuzeybatı izometrik",
+  "viewBottom": "Alt",
+  "viewBack": "Arka",
+  "viewLeft": "Sol",
+  "styleWireframe": "Tel kafes",
+  "styleHidden": "Gizli çizgi",
+  "styleShaded": "Gölgeli",
+  "styleShadedWithEdges": "Kenarlı gölgeli"
 }

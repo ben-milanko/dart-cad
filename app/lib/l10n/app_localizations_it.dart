@@ -1217,6 +1217,48 @@ class AppLocalizationsIt extends AppLocalizations {
   String get solidRestoreEdges => 'Ripristina spigoli';
 
   @override
+  String get view3d => 'Vista 3D';
+
+  @override
+  String get backToPlan => 'Torna alla pianta';
+
+  @override
+  String get viewFrom => 'Vista da';
+
+  @override
+  String get viewSouthwest => 'Isometrica sud-ovest';
+
+  @override
+  String get viewSoutheast => 'Isometrica sud-est';
+
+  @override
+  String get viewNortheast => 'Isometrica nord-est';
+
+  @override
+  String get viewNorthwest => 'Isometrica nord-ovest';
+
+  @override
+  String get viewBottom => 'Basso';
+
+  @override
+  String get viewBack => 'Retro';
+
+  @override
+  String get viewLeft => 'Sinistra';
+
+  @override
+  String get styleWireframe => 'Wireframe';
+
+  @override
+  String get styleHidden => 'Linee nascoste';
+
+  @override
+  String get styleShaded => 'Ombreggiato';
+
+  @override
+  String get styleShadedWithEdges => 'Ombreggiato con spigoli';
+
+  @override
   String get sketch => 'Sketch';
 
   @override

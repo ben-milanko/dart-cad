@@ -1204,6 +1204,48 @@ class AppLocalizationsJa extends AppLocalizations {
   String get solidRestoreEdges => 'エッジを元に戻す';
 
   @override
+  String get view3d => '3D ビュー';
+
+  @override
+  String get backToPlan => '平面図に戻る';
+
+  @override
+  String get viewFrom => '視点';
+
+  @override
+  String get viewSouthwest => '南西等角図';
+
+  @override
+  String get viewSoutheast => '南東等角図';
+
+  @override
+  String get viewNortheast => '北東等角図';
+
+  @override
+  String get viewNorthwest => '北西等角図';
+
+  @override
+  String get viewBottom => '底面';
+
+  @override
+  String get viewBack => '背面';
+
+  @override
+  String get viewLeft => '左側面';
+
+  @override
+  String get styleWireframe => 'ワイヤフレーム';
+
+  @override
+  String get styleHidden => '隠線';
+
+  @override
+  String get styleShaded => 'シェーディング';
+
+  @override
+  String get styleShadedWithEdges => 'シェーディングとエッジ';
+
+  @override
   String get sketch => 'Sketch';
 
   @override

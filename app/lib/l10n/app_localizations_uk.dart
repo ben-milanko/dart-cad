@@ -1231,6 +1231,48 @@ class AppLocalizationsUk extends AppLocalizations {
   String get solidRestoreEdges => 'Відновити ребра';
 
   @override
+  String get view3d => '3D-вигляд';
+
+  @override
+  String get backToPlan => 'Повернутися до плану';
+
+  @override
+  String get viewFrom => 'Вигляд з';
+
+  @override
+  String get viewSouthwest => 'ПдЗх ізометрія';
+
+  @override
+  String get viewSoutheast => 'ПдСх ізометрія';
+
+  @override
+  String get viewNortheast => 'ПнСх ізометрія';
+
+  @override
+  String get viewNorthwest => 'ПнЗх ізометрія';
+
+  @override
+  String get viewBottom => 'Знизу';
+
+  @override
+  String get viewBack => 'Ззаду';
+
+  @override
+  String get viewLeft => 'Зліва';
+
+  @override
+  String get styleWireframe => 'Каркас';
+
+  @override
+  String get styleHidden => 'Приховані лінії';
+
+  @override
+  String get styleShaded => 'Тонований';
+
+  @override
+  String get styleShadedWithEdges => 'Тонований із ребрами';
+
+  @override
   String get sketch => 'Sketch';
 
   @override

@@ -1219,6 +1219,48 @@ class AppLocalizationsFr extends AppLocalizations {
   String get solidRestoreEdges => 'Rétablir les arêtes';
 
   @override
+  String get view3d => 'Vue 3D';
+
+  @override
+  String get backToPlan => 'Retour au plan';
+
+  @override
+  String get viewFrom => 'Vue depuis';
+
+  @override
+  String get viewSouthwest => 'Isométrique sud-ouest';
+
+  @override
+  String get viewSoutheast => 'Isométrique sud-est';
+
+  @override
+  String get viewNortheast => 'Isométrique nord-est';
+
+  @override
+  String get viewNorthwest => 'Isométrique nord-ouest';
+
+  @override
+  String get viewBottom => 'Dessous';
+
+  @override
+  String get viewBack => 'Arrière';
+
+  @override
+  String get viewLeft => 'Gauche';
+
+  @override
+  String get styleWireframe => 'Filaire';
+
+  @override
+  String get styleHidden => 'Lignes cachées';
+
+  @override
+  String get styleShaded => 'Ombré';
+
+  @override
+  String get styleShadedWithEdges => 'Ombré avec arêtes';
+
+  @override
   String get sketch => 'Sketch';
 
   @override
