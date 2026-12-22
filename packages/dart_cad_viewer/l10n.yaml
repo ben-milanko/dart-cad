@@ -8,10 +8,9 @@ output-class: DartCadViewerLocalizations
 # fetch on web), which reads as "the language picker did nothing". Synchronous
 # loading keeps a locale switch instant. See doc/i18n.md.
 use-deferred-loading: false
-# Flutter 3.50 deprecates flutter_localizations' GlobalMaterialLocalizations /
-# GlobalCupertinoLocalizations (moved to material_ui / cupertino_ui), but
-# gen-l10n still emits them in `localizationsDelegates`. The generated code is
-# the tool's to migrate, so silence the info rather than hand-edit the output.
+# The deprecated_member_use ignore is for Flutter 3.50.0 and 3.50.1, whose
+# gen-l10n emits flutter_localizations' deprecated delegates. From 3.50.2 it
+# emits material_ui's, so the ignore can go once 3.50.2 is the minimum.
 # Generated lookups are excluded from coverage; test/l10n_test.dart walks
 # every locale instead.
 header: "// coverage:ignore-file\n// ignore_for_file: deprecated_member_use"

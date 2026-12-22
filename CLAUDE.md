@@ -1,7 +1,7 @@
 # dart-cad - pure-Dart DWG/DGN reader & Flutter viewer
 
 Monorepo using **pub workspaces** (root `pubspec.yaml` lists members under
-`packages/`). Flutter is managed with **fvm** (see `.fvmrc`, currently 3.50.0); use
+`packages/`). Flutter is managed with **fvm** (see `.fvmrc`, currently 3.50.4); use
 `fvm flutter` / `fvm dart`.
 
 ## Commands
