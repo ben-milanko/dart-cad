@@ -512,5 +512,11 @@
   "noteUnused": "Inutilisés : {list}",
   "notePurged": "Supprimés : {list}",
   "promptBlocksAlong": "Aligner les blocs sur l'objet ? <Oui>",
-  "noteBlocksAdded": "Blocs ajoutés : {count}"
+  "noteBlocksAdded": "Blocs ajoutés : {count}",
+  "commandClipViewport": "Délimiter la fenêtre",
+  "helpVpclip": "Donner une autre forme à une fenêtre",
+  "promptViewport": "Sélectionnez une fenêtre",
+  "promptViewportShape": "Sélectionnez un objet fermé comme contour de la fenêtre",
+  "noteViewportShape": "Une fenêtre peut prendre la forme d'une polyligne fermée, d'un cercle, d'une ellipse ou d'une spline fermée à plat sur la feuille.",
+  "keywordDelete": "Supprimer"
 }

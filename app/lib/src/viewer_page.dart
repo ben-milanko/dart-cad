@@ -287,7 +287,9 @@ class _ViewerPageState extends State<ViewerPage> {
         )
         ..hostCommands.addAll({
           for (final n in ['SHEETMETAL', 'SM']) n: _sheetMetal,
-          for (final n in ['SOLIDS', '3D']) n: _openSolids,
+          // The edges are picked on the page.
+          for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
+            n: _openSolids,
           for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
           'PLAN': _closeScene,
           for (final (kind, names) in [

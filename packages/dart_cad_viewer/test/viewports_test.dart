@@ -71,7 +71,7 @@ void main() {
     final c = _ctl(_drawing());
     c.runCommand('MV');
     expect(c.command!.prompt, 'Specify first corner');
-    expect(c.command!.keywords, ['Fit']);
+    expect(c.command!.keywords, ['Fit', 'Object', 'Polygonal']);
     c.commandInput('10,10');
     expect(c.command!.keywords, isEmpty);
     expect(c.command!.preview(const Offset(20, 20)), hasLength(1));
@@ -100,10 +100,203 @@ void main() {
     expect(_viewports(c), isEmpty);
   });
 
+  group('cut to another shape', () {
+    const round = CadCircle(
+      CadEntityProps(layer: 'Round'),
+      center: CadVec3(200, 150),
+      radius: 50,
+    );
+    CadViewport box() => const CadViewport(
+      CadEntityProps(layer: 'VP'),
+      center: CadVec3(200, 150),
+      width: 120,
+      height: 120,
+      viewCenter: CadVec3(4500, 2500),
+      viewHeight: 12000,
+    );
+
+    test('MVIEW takes a closed object', () {
+      final c = _ctl(_drawing(sheet: [round, _line(300, 0, 300, 50)]));
+      c.runCommand('MVIEW');
+      expect(c.command!.keywords, ['Fit', 'Object', 'Polygonal']);
+      c.commandInput('O');
+      expect(c.command!.keywords, ['Fit', 'Polygonal']);
+      expect(c.command!.picksObjects, isTrue);
+      expect(c.command!.preview(Offset.zero), isEmpty);
+      c.commandInput('0,280'); // Nothing there.
+      c.commandInput('300,25');
+      expect(c.history.last, contains('closed polyline'));
+      c.commandInput('250,150');
+      expect(c.command, isNull);
+      final v = _viewports(c).last;
+      expect(v.boundary, same(round));
+      expect(v.center.x, closeTo(200, 1e-9));
+      expect(v.width, closeTo(100, 1e-9));
+      expect(v.props.layer, 'Round');
+      expect(c.entities.whereType<CadCircle>(), isEmpty);
+      expect(c.selection, [v]);
+      c.undo();
+      expect(c.entities, contains(same(round)));
+      expect(_viewports(c), isEmpty);
+    });
+
+    test('MVIEW draws one corner by corner', () {
+      final c = _ctl(_drawing());
+      c.runCommand('MVIEW');
+      c.commandInput('P');
+      expect(c.command!.prompt, contains('first point'));
+      c.commandInput('100,100');
+      c.commandInput('100,100');
+      expect(c.command!.keywords, ['Undo']);
+      expect(c.command!.preview(const Offset(100, 100)), hasLength(1));
+      c.commandInput('200,100');
+      c.commandInput('300,100');
+      expect(c.command!.keywords, ['Close', 'Undo']);
+      c.commandInput('U');
+      c.commandInput('150,200');
+      expect(c.command!.prompt, contains('next point'));
+      final shown = c.command!.preview(const Offset(100, 150)).single;
+      expect((shown as CadPolyline).vertices, hasLength(4));
+      expect(c.command!.readout(const Offset(100, 150)), isNotNull);
+      c.commandInput('C');
+      final v = _viewports(c).last;
+      expect((v.boundary as CadPolyline).vertices, hasLength(3));
+      expect((v.width, v.height), (100.0, 100.0));
+
+      // Enter closes too, but not round nothing.
+      final n = c.entities.length;
+      for (final third in ['300,100', null]) {
+        c.runCommand('MVIEW');
+        c.commandInput('P');
+        c.commandInput('100,100');
+        c.commandInput('200,100');
+        if (third != null) c.commandInput(third);
+        c.commandInput('');
+        expect(c.command, isNull);
+        expect(c.entities, hasLength(n));
+      }
+    });
+
+    test('VPCLIP cuts one, cuts it again and takes the shape away', () {
+      final c = _ctl(_drawing(sheet: [box(), box(), round]));
+      c.runCommand('VPCLIP');
+      expect(c.command!.prompt, 'Select a viewport');
+      expect(c.command!.keywords, isEmpty);
+      c.commandInput('0,280'); // Not in one.
+      expect(c.command!.prompt, 'Select a viewport');
+      c.commandInput('150,100'); // Anywhere in it.
+      expect(c.command!.prompt, contains('closed object'));
+      expect(c.command!.keywords, ['Polygonal']);
+      c.commandInput('250,150');
+      var v = _viewports(c).last;
+      expect(v.width, closeTo(100, 1e-9));
+      expect(v.scale, box().scale);
+      expect(v.boundary!.props.layer, 'VP');
+      expect(c.entities.whereType<CadCircle>(), isEmpty);
+      expect(c.selection, [v]);
+
+      // The one selected, or being worked in.
+      c.enterViewport(v);
+      c.runCommand('VPCLIP');
+      expect(c.activeViewport, isNull);
+      expect(c.command!.keywords, ['Polygonal', 'Delete']);
+      c.commandInput('P');
+      expect(c.command!.keywords, ['Object', 'Delete']);
+      for (final p in ['160,110', '240,110', '200,190']) {
+        c.commandInput(p);
+      }
+      expect(c.command!.keywords, ['Close', 'Undo']);
+      c.commandInput('');
+      v = _viewports(c).last;
+      expect(v.boundary, isA<CadPolyline>());
+      expect(v.width, 80);
+
+      c.runCommand('VPCLIP');
+      c.commandInput('D');
+      expect(_viewports(c).last.boundary, isNull);
+      expect(_viewports(c).last.width, 80);
+      c.undo();
+      expect(_viewports(c).last.boundary, isA<CadPolyline>());
+
+      c.space = const CadModelSpace();
+      c.runCommand('VPCLIP');
+      expect(c.command, isNull);
+      expect(c.history.last, contains('layout'));
+    });
+
+    testWidgets('the model shows and is worked on in the shape only', (
+      t,
+    ) async {
+      // A model that is one solid block of colour.
+      final v = cutViewport(box(), round);
+      final c = _ctl(
+        CadDrawing(
+          modelSpace: const [
+            CadSolid(
+              CadEntityProps(color: CadTrueColor(0xFF0000)),
+              corners: [
+                CadVec3(-9e4, -9e4),
+                CadVec3(9e4, -9e4),
+                CadVec3(-9e4, 9e4),
+                CadVec3(9e4, 9e4),
+              ],
+            ),
+          ],
+          blocks: {
+            '*Paper_Space': CadBlock('*Paper_Space', entities: [box(), v]),
+          },
+          layouts: const [
+            CadLayout('Sheet', block: '*Paper_Space', unitsPerMm: 1),
+          ],
+          initialLayout: 'Sheet',
+        ),
+      );
+      addTearDown(c.dispose);
+      const key = ValueKey('v');
+      Future<int> red(Offset at) async {
+        await t.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: RepaintBoundary(
+              key: key,
+              child: CadView(controller: c),
+            ),
+          ),
+        );
+        await t.pump();
+        final shape = t.renderObject<RenderRepaintBoundary>(find.byKey(key));
+        final image = (await t.runAsync(() => shape.toImage()))!;
+        final data = (await t.runAsync(
+          () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+        ))!;
+        final i = at.dy.round() * image.width + at.dx.round();
+        final rgba = data.getUint32(i * 4);
+        return (rgba >> 24) - (rgba >> 16 & 255);
+      }
+
+      await red(Offset.zero);
+      c.zoomExtents();
+      final middle = c.toScreen(const Offset(200, 150));
+      // In the box round the circle, but not in the circle.
+      final corner = c.toScreen(const Offset(242, 192));
+      expect(await red(middle), greaterThan(200));
+      expect(await red(corner), lessThan(20));
+      expect(c.activeViewportShape, isNull);
+      expect(c.viewportAt(corner), isNull);
+      c.enterViewport(c.viewportAt(middle)!);
+      expect(c.activeViewportShape, hasLength(greaterThan(100)));
+      expect(c.isInActiveViewport(corner), isFalse);
+      expect(await red(middle), greaterThan(200));
+      expect(await red(corner), lessThan(20));
+      c.zoomAt(middle, 1.5);
+      expect(await red(corner), lessThan(20));
+    });
+  });
+
   test('MVIEW without paper, and in model space', () {
     final c = _ctl(_drawing(page: null));
     c.runCommand('MVIEW');
-    expect(c.command!.keywords, isEmpty);
+    expect(c.command!.keywords, ['Object', 'Polygonal']);
     expect(c.command!.keyword('F'), isFalse);
     c.commandInput('0,50');
     c.commandInput('300,250');

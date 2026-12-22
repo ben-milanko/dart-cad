@@ -1200,6 +1200,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get solidSeparate => 'แยกออก';
 
   @override
+  String get solidPickEdges => 'คลิกขอบในมุมมองก่อน';
+
+  @override
+  String get solidRestoreEdges => 'คืนค่าขอบ';
+
+  @override
   String get view3d => 'มุมมอง 3 มิติ';
 
   @override

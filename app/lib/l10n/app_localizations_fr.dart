@@ -1213,6 +1213,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get solidSeparate => 'Séparer';
 
   @override
+  String get solidPickEdges => 'Cliquez d\'abord sur des arêtes dans la vue.';
+
+  @override
+  String get solidRestoreEdges => 'Rétablir les arêtes';
+
+  @override
   String get view3d => 'Vue 3D';
 
   @override

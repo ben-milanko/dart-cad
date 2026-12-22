@@ -512,5 +512,11 @@
   "noteUnused": "未使用：{list}",
   "notePurged": "已删除：{list}",
   "promptBlocksAlong": "是否使块沿对象旋转？<是>",
-  "noteBlocksAdded": "已添加块：{count}"
+  "noteBlocksAdded": "已添加块：{count}",
+  "commandClipViewport": "裁剪视口",
+  "helpVpclip": "将视口裁剪为其他形状",
+  "promptViewport": "选择视口",
+  "promptViewportShape": "选择闭合对象作为视口边界",
+  "noteViewportShape": "视口可以裁剪为平放在图纸上的闭合多段线、圆、椭圆或闭合样条曲线。",
+  "keywordDelete": "删除"
 }

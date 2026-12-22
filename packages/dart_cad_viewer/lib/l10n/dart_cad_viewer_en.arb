@@ -2306,5 +2306,29 @@
         "format": "decimalPattern"
       }
     }
+  },
+  "commandClipViewport": "Clip viewport",
+  "@commandClipViewport": {
+    "description": "Name of the VPCLIP command, which cuts a viewport to a shape other than a rectangle, and of that edit after \"Undo\"."
+  },
+  "helpVpclip": "Cut a viewport to another shape",
+  "@helpVpclip": {
+    "description": "Command help: VPCLIP."
+  },
+  "promptViewport": "Select a viewport",
+  "@promptViewport": {
+    "description": "VPCLIP: click the viewport to cut."
+  },
+  "promptViewportShape": "Select a closed object for the edge of the viewport",
+  "@promptViewportShape": {
+    "description": "VPCLIP and MVIEW: click the object whose shape the viewport takes."
+  },
+  "noteViewportShape": "A viewport can be cut to a closed polyline, circle, ellipse or spline that lies flat on the sheet.",
+  "@noteViewportShape": {
+    "description": "Command history when the object picked in VPCLIP or MVIEW can't be the edge of a viewport."
+  },
+  "keywordDelete": "Delete",
+  "@keywordDelete": {
+    "description": "Option of VPCLIP: takes the shape away, so the viewport is a rectangle again. Typed as D."
   }
 }

@@ -1195,6 +1195,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get solidSeparate => '分离';
 
   @override
+  String get solidPickEdges => '请先在视图中单击边。';
+
+  @override
+  String get solidRestoreEdges => '恢复边';
+
+  @override
   String get view3d => '三维视图';
 
   @override
@@ -2422,6 +2428,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidSeparate => '分離';
+
+  @override
+  String get solidPickEdges => '請先在視圖中按一下邊。';
+
+  @override
+  String get solidRestoreEdges => '還原邊';
 
   @override
   String get view3d => '3D 視圖';

@@ -204,6 +204,50 @@ void main() {
         expect(pl.normal, const CadVec3(0, 0, -1));
       });
 
+      test('viewports cut to an object', () {
+        if (!v.isR2000Plus) return;
+        final b = DwgBuild(v)..standardTables();
+        const paper = Ent(entmode: 1);
+        void view(int handle, int shape) => b.add(
+          b.entity(DwgType.viewport, handle, paper)
+            ..d.bd3(const CadVec3(100, 100))
+            ..d.bd(50)
+            ..d.bd(50)
+            ..vpTail(v, status: 0x10000, shape: shape),
+        );
+        void circle(int handle, double radius) => b.add(
+          b.entity(DwgType.circle, handle, paper)
+            ..d.bd3(const CadVec3(100, 100))
+            ..d.bd(radius)
+            ..bt(0)
+            ..be(CadVec3.unitZ),
+        );
+        circle(0x60, 25);
+        view(0x61, 0x60);
+        // One object can't be the edge of two, nor can one that isn't there
+        // or encloses nothing.
+        view(0x62, 0x60);
+        view(0x63, 0x70);
+        b.add(
+          b.entity(DwgType.point, 0x64, paper)
+            ..d.bd3(CadVec3.zero)
+            ..bt(0)
+            ..be(CadVec3.unitZ)
+            ..d.bd(0),
+        );
+        view(0x65, 0x64);
+        final d = build(b);
+        expect(d.diagnostics, isEmpty, reason: messages(d).join('\n'));
+        final es = d.blocks['*Paper_Space']!.entities;
+        expect(es.whereType<CadCircle>(), isEmpty);
+        expect(es.whereType<CadPoint>(), hasLength(1));
+        final views = es.whereType<CadViewport>().toList();
+        expect(
+          [for (final v in views) (v.boundary as CadCircle?)?.radius],
+          [25, null, null, null],
+        );
+      });
+
       test('inserts, attributes, minsert arrays and block contents', () {
         final b = DwgBuild(v)
           ..standardTables()
@@ -1002,6 +1046,34 @@ void main() {
     ];
 
     for (final v in [DwgVersion.r2007, DwgVersion.r2018]) {
+      test('$v: a shaded one can be cut to a shape', () {
+        final b = sheet(v, []);
+        b
+          ..add(
+            b.entity(DwgType.circle, 0x50, const Ent(entmode: 1))
+              ..d.bd3(const CadVec3(100, 100))
+              ..d.bd(20)
+              ..bt(0)
+              ..be(CadVec3.unitZ),
+          )
+          ..add(
+            b.entity(DwgType.viewport, 0x51, const Ent(entmode: 1))
+              ..d.bd3(const CadVec3(100, 100))
+              ..d.bd(40)
+              ..d.bd(40)
+              ..vpTail(v, status: 0x10000, shape: 0x50, visualStyle: 0x70),
+          )
+          ..add(
+            b.obj(visualStyle, 0x70)
+              ..object()
+              ..tv('Style')
+              ..d.bl(0),
+          );
+        final view = read(b).single;
+        expect((view.boundary! as CadCircle).radius, 20);
+        expect(view.style, CadViewStyle.shaded);
+      });
+
       test('$v: say how they show parts', () {
         const types = [0, 1, 4, 6, 26, 27];
         final b = sheet(v, [
@@ -1287,7 +1359,12 @@ void main() {
 }
 
 extension on ObjWriter {
-  void vpTail(DwgVersion v, {int? visualStyle}) {
+  void vpTail(
+    DwgVersion v, {
+    int status = 0x24000,
+    int? shape,
+    int? visualStyle,
+  }) {
     if (!v.isR2000Plus) return;
     d.bd3(const CadVec3(1, 1));
     d.bd3(const CadVec3(0, 0, 0));
@@ -1304,11 +1381,15 @@ extension on ObjWriter {
     d.bs(100);
     if (v.isR2007Plus) d.bs(0);
     d.bl(1);
-    d.bl(0x24000); // off and locked
+    d.bl(status); // off and locked, unless given
     ref(H.walls);
-    if (visualStyle == null) return;
-    for (var i = 0; i < 4; i++) {
-      ref(0); // clip boundary, coordinate systems and background
+    if (visualStyle == null) {
+      if (shape != null) ref(shape);
+      return;
+    }
+    ref(shape ?? 0);
+    for (var i = 0; i < 3; i++) {
+      ref(0); // coordinate systems and background
     }
     ref(visualStyle);
   }

@@ -1204,6 +1204,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get solidSeparate => 'Tách rời';
 
   @override
+  String get solidPickEdges =>
+      'Trước tiên hãy nhấp vào các cạnh trong khung nhìn.';
+
+  @override
+  String get solidRestoreEdges => 'Khôi phục cạnh';
+
+  @override
   String get view3d => 'Khung nhìn 3D';
 
   @override

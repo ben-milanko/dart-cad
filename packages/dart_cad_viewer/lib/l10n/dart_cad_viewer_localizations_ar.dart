@@ -1735,4 +1735,23 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
     return 'الكتل المضافة: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'قص إطار العرض';
+
+  @override
+  String get helpVpclip => 'قص إطار العرض إلى شكل آخر';
+
+  @override
+  String get promptViewport => 'حدد إطار عرض';
+
+  @override
+  String get promptViewportShape => 'حدد كائنًا مغلقًا ليكون حافة إطار العرض';
+
+  @override
+  String get noteViewportShape =>
+      'يمكن قص إطار العرض إلى خط متعدد مغلق أو دائرة أو قطع ناقص أو منحنى مغلق يقع مسطحًا على الورقة.';
+
+  @override
+  String get keywordDelete => 'حذف';
 }

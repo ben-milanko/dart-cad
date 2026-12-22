@@ -157,6 +157,15 @@ List<CadGrip> gripsOf(CadEntity e) {
       return const [];
     case CadInsert(:final position, :final normal):
       return [_g(_wcs(normal, position), mv, 0)];
+    // Those of the shape it is cut to, so that its corners can be moved.
+    // They come after the one in the middle.
+    case CadViewport(:final center, :final boundary?):
+      return [
+        _g(center, mv, 0),
+        for (final g in gripsOf(boundary))
+          if (g.kind != CadGripKind.move)
+            CadGrip(g.x, g.y, g.kind, g.index + 1),
+      ];
     case CadViewport(:final center):
       final b = viewportBounds(e);
       return [
@@ -315,6 +324,15 @@ CadEntity moveGrip(CadEntity e, CadGrip g, double x, double y) {
       final next = [...boundary];
       next[g.index] = CadVec3(x, y, boundary[g.index].z);
       return CadWipeout(p, boundary: next, frame: e.frame);
+    case CadViewport(:final boundary?):
+      final next = moveGrip(
+        boundary,
+        CadGrip(g.x, g.y, g.kind, g.index - 1),
+        x,
+        y,
+      );
+      // Its last corners can be dragged on top of each other.
+      return canCutViewport(next) ? cutViewport(e, next) : e;
     case CadViewport():
       final b = viewportBounds(e);
       final right = g.index == 2 || g.index == 3, top = g.index > 2;

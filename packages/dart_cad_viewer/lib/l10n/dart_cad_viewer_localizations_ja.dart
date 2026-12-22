@@ -1702,4 +1702,23 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
     return '追加したブロック: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'ビューポートをクリップ';
+
+  @override
+  String get helpVpclip => 'ビューポートを別の形に切り抜く';
+
+  @override
+  String get promptViewport => 'ビューポートを選択';
+
+  @override
+  String get promptViewportShape => 'ビューポートの縁にする閉じたオブジェクトを選択';
+
+  @override
+  String get noteViewportShape =>
+      'ビューポートは、シート上に平らに置かれた閉じたポリライン、円、楕円、閉じたスプラインの形に切り抜けます。';
+
+  @override
+  String get keywordDelete => '削除';
 }

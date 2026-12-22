@@ -1211,6 +1211,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get solidSeparate => 'Separa';
 
   @override
+  String get solidPickEdges => 'Fare prima clic sugli spigoli nella vista.';
+
+  @override
+  String get solidRestoreEdges => 'Ripristina spigoli';
+
+  @override
   String get view3d => 'Vista 3D';
 
   @override

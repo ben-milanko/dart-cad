@@ -1599,6 +1599,14 @@
   "@solidSeparate": {
     "description": "Button: takes a combined solid apart into the original ones."
   },
+  "solidPickEdges": "Click edges in the view first.",
+  "@solidPickEdges": {
+    "description": "Hint beside the Fillet and Chamfer buttons, which stay off until an edge is picked in the 3D view."
+  },
+  "solidRestoreEdges": "Restore edges",
+  "@solidRestoreEdges": {
+    "description": "Button: removes a fillet or chamfer, so that the solid has its original edges."
+  },
   "view3d": "3D view",
   "@view3d": {
     "description": "3D menu: shows the drawing in 3D in place of the plan."

@@ -1209,6 +1209,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get solidSeparate => 'Separate';
 
   @override
+  String get solidPickEdges => 'Click edges in the view first.';
+
+  @override
+  String get solidRestoreEdges => 'Restore edges';
+
+  @override
   String get view3d => '3D view';
 
   @override
@@ -2452,6 +2458,12 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get solidSeparate => 'Separate';
 
   @override
+  String get solidPickEdges => 'Click edges in the view first.';
+
+  @override
+  String get solidRestoreEdges => 'Restore edges';
+
+  @override
   String get view3d => '3D view';
 
   @override
@@ -3693,6 +3705,12 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidSeparate => 'Separate';
+
+  @override
+  String get solidPickEdges => 'Click edges in the view first.';
+
+  @override
+  String get solidRestoreEdges => 'Restore edges';
 
   @override
   String get view3d => '3D view';

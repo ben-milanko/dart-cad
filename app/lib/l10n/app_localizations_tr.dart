@@ -1210,6 +1210,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get solidSeparate => 'Ayır';
 
   @override
+  String get solidPickEdges => 'Önce görünümde kenarlara tıklayın.';
+
+  @override
+  String get solidRestoreEdges => 'Kenarları geri yükle';
+
+  @override
   String get view3d => '3B görünüm';
 
   @override

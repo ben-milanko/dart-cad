@@ -1222,6 +1222,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get solidSeparate => 'Разделить';
 
   @override
+  String get solidPickEdges => 'Сначала щёлкните рёбра на виде.';
+
+  @override
+  String get solidRestoreEdges => 'Восстановить рёбра';
+
+  @override
   String get view3d => '3D-вид';
 
   @override
