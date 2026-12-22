@@ -97,6 +97,41 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Sblocca layer';
 
   @override
+  String get freezeLayer => 'Congela';
+
+  @override
+  String get thawLayer => 'Scongela';
+
+  @override
+  String get renameLayer => 'Rinomina';
+
+  @override
+  String get deleteLayer => 'Elimina';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Il layer 0, il layer corrente e i layer in uso non possono essere eliminati';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Congelato: nascosto, insieme ai blocchi posizionati su di esso';
+
+  @override
+  String get undoFreezeLayer => 'Congela layer';
+
+  @override
+  String get undoThawLayer => 'Scongela layer';
+
+  @override
+  String get undoRenameLayer => 'Rinomina layer';
+
+  @override
+  String get undoDeleteLayer => 'Elimina layer';
+
+  @override
+  String get undoLayerVisibility => 'Visibilità layer';
+
+  @override
   String get colorByLayer => 'DALAYER';
 
   @override

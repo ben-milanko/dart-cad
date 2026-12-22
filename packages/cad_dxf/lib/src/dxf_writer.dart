@@ -374,8 +374,15 @@ class _DxfWriter {
       if (!_loaded(n, s.fromXref)) _styles.add(n);
     }
 
+    // Names are case-insensitive: an object on `walls` is on `Walls`.
+    void layer(String name) {
+      final def = d.layer(name)?.name;
+      if (def != null && _layers.has(def)) _layers.alias(name, _layers[def]);
+      _layers[name];
+    }
+
     void props(CadEntityProps p) {
-      _layers[p.layer];
+      layer(p.layer);
       if (p.linetype.name case final n?) _ltype(n);
     }
 
@@ -404,7 +411,7 @@ class _DxfWriter {
             _styles[a.style];
           }
         case CadViewport():
-          e.frozenLayers.forEach(_layers.add);
+          e.frozenLayers.forEach(layer);
         case CadLeader():
           _addDimStyle(e.style);
         default:
