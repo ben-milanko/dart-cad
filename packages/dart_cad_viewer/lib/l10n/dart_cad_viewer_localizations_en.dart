@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get commandAttribute => 'Attribute';
 
   @override
+  String get commandBlock => 'Block';
+
+  @override
+  String get commandInsert => 'Insert block';
+
+  @override
   String get commandPoint => 'Point';
 
   @override
@@ -397,6 +403,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Text each reference of a block has its own value for';
+
+  @override
+  String get helpBlock => 'Make a block of objects, to insert again and again';
+
+  @override
+  String get helpInsert => 'Insert a block';
 
   @override
   String get helpDimlinear => 'Horizontal or vertical dimension';
@@ -563,6 +575,20 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Enter the default value, or press Enter for none';
+
+  @override
+  String get promptBlockName => 'Enter a name for the block';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Block \"$name\" already exists. Replace it everywhere? <No>';
+  }
+
+  @override
+  String get promptInsertName => 'Enter the name of the block to insert';
+
+  @override
+  String get promptInsertionPoint => 'Specify insertion point';
 
   @override
   String get promptMtextCorner => 'Specify opposite corner (or type a width)';
@@ -845,6 +871,22 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
       one: '1 object joined into a polyline.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'That can\'t be a block\'s name.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Block \"$name\" can\'t contain itself.';
+  }
+
+  @override
+  String get noteNoBlocks => 'This drawing has no blocks. Make one with BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'There is no block \"$name\".';
   }
 
   @override
@@ -1454,6 +1496,92 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Radius and diameter dimensions can\'t be continued.';
+
+  @override
+  String get commandPedit => 'Edit polyline';
+
+  @override
+  String get helpPedit => 'Edit a polyline: join, width, corners, curves';
+
+  @override
+  String get keywordOpen => 'Open';
+
+  @override
+  String get keywordDecurve => 'Decurve';
+
+  @override
+  String get keywordReverse => 'Reverse';
+
+  @override
+  String get keywordAddVertex => 'Add vertex';
+
+  @override
+  String get keywordRemoveVertex => 'Remove vertex';
+
+  @override
+  String get keywordMultiple => 'Multiple';
+
+  @override
+  String get promptPedit => 'Select a polyline, line or arc';
+
+  @override
+  String get promptPeditOption => 'Choose what to change (Enter to finish)';
+
+  @override
+  String get promptPeditWidth => 'Specify new width for all segments';
+
+  @override
+  String get promptAddVertex =>
+      'Click the polyline where to add a vertex (Enter when done)';
+
+  @override
+  String get promptPlaceVertex => 'Specify location for the new vertex';
+
+  @override
+  String get promptRemoveVertex => 'Click a vertex to remove (Enter when done)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Only polylines, lines and arcs can be edited this way';
+
+  @override
+  String get notePeditNoCurve => 'A curve needs at least three points';
+
+  @override
+  String get noteVertexNeeded => 'The polyline needs its remaining vertices';
+
+  @override
+  String get osnapTangent => 'Tangent';
+
+  @override
+  String get osnapNone => 'None';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Not found here: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'The Z value was ignored';
+
+  @override
+  String get helpMspace => 'Work on the model in a viewport of the layout';
+
+  @override
+  String get helpPspace => 'Go back from a viewport to the layout';
+
+  @override
+  String get noteNoViewport =>
+      'This layout has no viewport to work in. Draw one with MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Freeze in this viewport';
+
+  @override
+  String get thawInViewport => 'Thaw in this viewport';
+
+  @override
+  String get keywordStyle => 'Style';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1750,6 +1878,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get commandAttribute => 'Attribute';
 
   @override
+  String get commandBlock => 'Block';
+
+  @override
+  String get commandInsert => 'Insert block';
+
+  @override
   String get commandPoint => 'Point';
 
   @override
@@ -1845,6 +1979,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get helpAttdef =>
       'Text each reference of a block has its own value for';
+
+  @override
+  String get helpBlock => 'Make a block of objects, to insert again and again';
+
+  @override
+  String get helpInsert => 'Insert a block';
 
   @override
   String get helpDimlinear => 'Horizontal or vertical dimension';
@@ -2011,6 +2151,20 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get promptAttributeDefault =>
       'Enter the default value, or press Enter for none';
+
+  @override
+  String get promptBlockName => 'Enter a name for the block';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Block \"$name\" already exists. Replace it everywhere? <No>';
+  }
+
+  @override
+  String get promptInsertName => 'Enter the name of the block to insert';
+
+  @override
+  String get promptInsertionPoint => 'Specify insertion point';
 
   @override
   String get promptMtextCorner => 'Specify opposite corner (or type a width)';
@@ -2293,6 +2447,22 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
       one: '1 object joined into a polyline.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'That can\'t be a block\'s name.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Block \"$name\" can\'t contain itself.';
+  }
+
+  @override
+  String get noteNoBlocks => 'This drawing has no blocks. Make one with BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'There is no block \"$name\".';
   }
 
   @override
@@ -2902,6 +3072,92 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteDimContinue =>
       'Radius and diameter dimensions can\'t be continued.';
+
+  @override
+  String get commandPedit => 'Edit polyline';
+
+  @override
+  String get helpPedit => 'Edit a polyline: join, width, corners, curves';
+
+  @override
+  String get keywordOpen => 'Open';
+
+  @override
+  String get keywordDecurve => 'Decurve';
+
+  @override
+  String get keywordReverse => 'Reverse';
+
+  @override
+  String get keywordAddVertex => 'Add vertex';
+
+  @override
+  String get keywordRemoveVertex => 'Remove vertex';
+
+  @override
+  String get keywordMultiple => 'Multiple';
+
+  @override
+  String get promptPedit => 'Select a polyline, line or arc';
+
+  @override
+  String get promptPeditOption => 'Choose what to change (Enter to finish)';
+
+  @override
+  String get promptPeditWidth => 'Specify new width for all segments';
+
+  @override
+  String get promptAddVertex =>
+      'Click the polyline where to add a vertex (Enter when done)';
+
+  @override
+  String get promptPlaceVertex => 'Specify location for the new vertex';
+
+  @override
+  String get promptRemoveVertex => 'Click a vertex to remove (Enter when done)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Only polylines, lines and arcs can be edited this way';
+
+  @override
+  String get notePeditNoCurve => 'A curve needs at least three points';
+
+  @override
+  String get noteVertexNeeded => 'The polyline needs its remaining vertices';
+
+  @override
+  String get osnapTangent => 'Tangent';
+
+  @override
+  String get osnapNone => 'None';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Not found here: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'The Z value was ignored';
+
+  @override
+  String get helpMspace => 'Work on the model in a viewport of the layout';
+
+  @override
+  String get helpPspace => 'Go back from a viewport to the layout';
+
+  @override
+  String get noteNoViewport =>
+      'This layout has no viewport to work in. Draw one with MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Freeze in this viewport';
+
+  @override
+  String get thawInViewport => 'Thaw in this viewport';
+
+  @override
+  String get keywordStyle => 'Style';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3198,6 +3454,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get commandAttribute => 'Attribute';
 
   @override
+  String get commandBlock => 'Block';
+
+  @override
+  String get commandInsert => 'Insert block';
+
+  @override
   String get commandPoint => 'Point';
 
   @override
@@ -3293,6 +3555,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get helpAttdef =>
       'Text each reference of a block has its own value for';
+
+  @override
+  String get helpBlock => 'Make a block of objects, to insert again and again';
+
+  @override
+  String get helpInsert => 'Insert a block';
 
   @override
   String get helpDimlinear => 'Horizontal or vertical dimension';
@@ -3459,6 +3727,20 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get promptAttributeDefault =>
       'Enter the default value, or press Enter for none';
+
+  @override
+  String get promptBlockName => 'Enter a name for the block';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Block \"$name\" already exists. Replace it everywhere? <No>';
+  }
+
+  @override
+  String get promptInsertName => 'Enter the name of the block to insert';
+
+  @override
+  String get promptInsertionPoint => 'Specify insertion point';
 
   @override
   String get promptMtextCorner => 'Specify opposite corner (or type a width)';
@@ -3741,6 +4023,22 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
       one: '1 object joined into a polyline.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'That can\'t be a block\'s name.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Block \"$name\" can\'t contain itself.';
+  }
+
+  @override
+  String get noteNoBlocks => 'This drawing has no blocks. Make one with BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'There is no block \"$name\".';
   }
 
   @override
@@ -4350,4 +4648,90 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteDimContinue =>
       'Radius and diameter dimensions can\'t be continued.';
+
+  @override
+  String get commandPedit => 'Edit polyline';
+
+  @override
+  String get helpPedit => 'Edit a polyline: join, width, corners, curves';
+
+  @override
+  String get keywordOpen => 'Open';
+
+  @override
+  String get keywordDecurve => 'Decurve';
+
+  @override
+  String get keywordReverse => 'Reverse';
+
+  @override
+  String get keywordAddVertex => 'Add vertex';
+
+  @override
+  String get keywordRemoveVertex => 'Remove vertex';
+
+  @override
+  String get keywordMultiple => 'Multiple';
+
+  @override
+  String get promptPedit => 'Select a polyline, line or arc';
+
+  @override
+  String get promptPeditOption => 'Choose what to change (Enter to finish)';
+
+  @override
+  String get promptPeditWidth => 'Specify new width for all segments';
+
+  @override
+  String get promptAddVertex =>
+      'Click the polyline where to add a vertex (Enter when done)';
+
+  @override
+  String get promptPlaceVertex => 'Specify location for the new vertex';
+
+  @override
+  String get promptRemoveVertex => 'Click a vertex to remove (Enter when done)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Only polylines, lines and arcs can be edited this way';
+
+  @override
+  String get notePeditNoCurve => 'A curve needs at least three points';
+
+  @override
+  String get noteVertexNeeded => 'The polyline needs its remaining vertices';
+
+  @override
+  String get osnapTangent => 'Tangent';
+
+  @override
+  String get osnapNone => 'None';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Not found here: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'The Z value was ignored';
+
+  @override
+  String get helpMspace => 'Work on the model in a viewport of the layout';
+
+  @override
+  String get helpPspace => 'Go back from a viewport to the layout';
+
+  @override
+  String get noteNoViewport =>
+      'This layout has no viewport to work in. Draw one with MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Freeze in this viewport';
+
+  @override
+  String get thawInViewport => 'Thaw in this viewport';
+
+  @override
+  String get keywordStyle => 'Style';
 }

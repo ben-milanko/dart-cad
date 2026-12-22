@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get commandAttribute => 'Atribut';
 
   @override
+  String get commandBlock => 'Blok';
+
+  @override
+  String get commandInsert => 'Sisipkan blok';
+
+  @override
   String get commandPoint => 'Titik';
 
   @override
@@ -397,6 +403,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Teks yang nilainya berbeda di setiap referensi blok';
+
+  @override
+  String get helpBlock => 'Buat blok dari objek untuk disisipkan berulang kali';
+
+  @override
+  String get helpInsert => 'Sisipkan blok';
 
   @override
   String get helpDimlinear => 'Dimensi horizontal atau vertikal';
@@ -564,6 +576,20 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Masukkan nilai default, atau tekan Enter jika tidak ada';
+
+  @override
+  String get promptBlockName => 'Masukkan nama untuk blok';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Blok \"$name\" sudah ada. Ganti di semua tempat? <Tidak>';
+  }
+
+  @override
+  String get promptInsertName => 'Masukkan nama blok yang akan disisipkan';
+
+  @override
+  String get promptInsertionPoint => 'Tentukan titik penyisipan';
 
   @override
   String get promptMtextCorner => 'Tentukan sudut seberang (atau ketik lebar)';
@@ -853,6 +879,23 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
       one: '1 objek digabung menjadi polilini.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Nama itu tidak bisa dipakai untuk blok.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Blok \"$name\" tidak dapat memuat dirinya sendiri.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Gambar ini tidak memiliki blok. Buat dengan BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Tidak ada blok \"$name\".';
   }
 
   @override
@@ -1468,4 +1511,92 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Dimensi jari-jari dan diameter tidak dapat dilanjutkan.';
+
+  @override
+  String get commandPedit => 'Edit polyline';
+
+  @override
+  String get helpPedit => 'Edit polyline: gabung, lebar, titik sudut, kurva';
+
+  @override
+  String get keywordOpen => 'Buka';
+
+  @override
+  String get keywordDecurve => 'Luruskan';
+
+  @override
+  String get keywordReverse => 'Balik';
+
+  @override
+  String get keywordAddVertex => 'Tambah titik sudut';
+
+  @override
+  String get keywordRemoveVertex => 'Hapus titik sudut';
+
+  @override
+  String get keywordMultiple => 'Beberapa';
+
+  @override
+  String get promptPedit => 'Pilih polyline, garis, atau busur';
+
+  @override
+  String get promptPeditOption =>
+      'Pilih yang akan diubah (Enter untuk selesai)';
+
+  @override
+  String get promptPeditWidth => 'Tentukan lebar baru untuk semua segmen';
+
+  @override
+  String get promptAddVertex =>
+      'Klik polyline di tempat titik sudut baru (Enter jika selesai)';
+
+  @override
+  String get promptPlaceVertex => 'Tentukan lokasi titik sudut baru';
+
+  @override
+  String get promptRemoveVertex =>
+      'Klik titik sudut yang akan dihapus (Enter jika selesai)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Hanya polyline, garis, dan busur yang dapat diedit dengan cara ini';
+
+  @override
+  String get notePeditNoCurve => 'Kurva memerlukan sedikitnya tiga titik';
+
+  @override
+  String get noteVertexNeeded => 'Polyline memerlukan titik sudut yang tersisa';
+
+  @override
+  String get osnapTangent => 'Garis singgung';
+
+  @override
+  String get osnapNone => 'Tidak ada';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Tidak ditemukan di sini: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Nilai Z diabaikan';
+
+  @override
+  String get helpMspace => 'Kerjakan model di dalam viewport pada layout';
+
+  @override
+  String get helpPspace => 'Kembali dari viewport ke layout';
+
+  @override
+  String get noteNoViewport =>
+      'Layout ini tidak memiliki viewport untuk bekerja. Gambar dengan MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Bekukan di viewport ini';
+
+  @override
+  String get thawInViewport => 'Cairkan di viewport ini';
+
+  @override
+  String get keywordStyle => 'Gaya';
 }

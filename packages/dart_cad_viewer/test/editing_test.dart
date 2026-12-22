@@ -500,7 +500,7 @@ void main() {
     );
   });
 
-  testWidgets('double-click in a viewport goes to the model', (t) async {
+  testWidgets('double-click in a viewport works on the model in it', (t) async {
     final hit = _line(10, 10, 90, 10);
     CadViewport view(double x, {bool on = true}) => CadViewport(
       const CadEntityProps(),
@@ -544,14 +544,31 @@ void main() {
       await g.up();
       await t.pump(const Duration(milliseconds: 50));
     }
-    expect(c.space, const CadModelSpace());
+    expect(c.layout!.name, 'S');
+    expect(c.entities, same(d.modelSpace));
+    expect(c.sheetScale, scale);
     expect(c.scale, closeTo(scale / 2, 1e-9));
-    expect(c.selection.single, same(hit));
+    expect(c.rotation, closeTo(math.pi / 2, 1e-12));
+    expect(c.entityAt(c.toWorld(screen)), same(hit));
     expect(
       (c.toScreen(const Offset(40, 10)) - screen).distance,
       lessThan(1e-6),
     );
-    expect(c.openViewport(screen), isFalse, reason: 'already in the model');
+    expect(c.openViewport(screen), isFalse, reason: 'already in it');
+
+    // Again beside it goes back to the sheet.
+    for (var i = 0; i < 2; i++) {
+      final g = await t.startGesture(
+        t.getTopLeft(find.byType(CadView)) +
+            c.activeViewportRect!.topLeft -
+            const Offset(20, 20),
+        kind: PointerDeviceKind.mouse,
+      );
+      await g.up();
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    expect(c.activeViewport, isNull);
+    expect(c.toScreen(shown), screen);
   });
 
   testWidgets('hover shows rollover and snap markers', (t) async {
@@ -995,6 +1012,72 @@ void dimensionKindTests() {
       .whereType<CadMText>()
       .single
       .text;
+
+  testWidgets('new dimensions follow the current style', (t) async {
+    final c = await start(t);
+    void across(double y) => type(c, ['DLI', '0,$y', '10.26,$y', '5,${y + 5}']);
+    double height() => (c.entities.last as CadDimension).picture
+        .whereType<CadMText>()
+        .single
+        .height;
+
+    // Without one, sized to the text height, which becomes Standard.
+    c.textHeight = 3;
+    expect(c.dimStyle, isNull);
+    across(0);
+    expect(height(), 3);
+    expect(c.drawing.dimStyle('Standard')!.textHeight, 3);
+    expect(c.dimStyle!.name, 'Standard');
+    c.undo();
+    expect(c.drawing.dimStyles, isEmpty);
+    c.redo();
+
+    // A chosen one counts from the next command.
+    c.setDimStyles([
+      const CadDimStyle('Site', {
+        CadDimVar.textHeight: 1.5,
+        CadDimVar.decimals: 0,
+      }),
+    ]);
+    expect(c.dimStyle!.name, 'Standard');
+    c.useDimStyle('site');
+    across(20);
+    expect((shown(c), height()), ('10', 1.5));
+
+    // Editing it redraws them, and a selected one stays selected.
+    c.select([c.entities.last]);
+    c.setDimStyles([
+      c.dimStyle!.withValues({CadDimVar.decimals: 1}),
+    ]);
+    expect(shown(c), '10.3');
+    expect(c.selection.single, same(c.entities.last));
+    c.undo();
+    expect(shown(c), '10');
+  });
+
+  testWidgets('a drawing\'s Standard is sized to the text', (t) async {
+    final c = await start(t);
+    c.drawing.dimStyles['Standard'] = const CadDimStyle('Standard');
+    c.textHeight = 3;
+    type(c, ['DLI', '0,0', '10,0', '5,5']);
+    expect((c.entities.last as CadDimension).style.textHeight, 3);
+    expect(c.dimStyle, isNull);
+    expect(c.drawing.dimStyle('Standard')!.values, isEmpty);
+    c.useDimStyle('Standard');
+    type(c, ['DLI', '0,0', '10,0', '5,5']);
+    expect((c.entities.last as CadDimension).style.textHeight, 0.18);
+  });
+
+  testWidgets('DIMLINEAR offers the styles where the app has them', (t) async {
+    final c = await start(t);
+    c.runCommand('DLI');
+    expect(c.command!.keywords, isNot(contains('Style')));
+    var opened = 0;
+    c.hostCommands['DIMSTYLE'] = () => opened++;
+    expect(c.command!.keywords, contains('Style'));
+    c.commandInput('S');
+    expect(opened, 1);
+  });
 
   testWidgets('DIMRADIUS and DIMDIAMETER', (t) async {
     final c = await start(t, [

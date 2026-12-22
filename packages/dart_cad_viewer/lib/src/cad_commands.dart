@@ -88,8 +88,14 @@ abstract class CadCommand {
   void started() {}
 
   /// A bare number. Commands waiting for a point from [base] treat it as
-  /// a distance along the cursor direction (direct distance entry).
+  /// a distance along the cursor direction (direct distance entry), or from
+  /// the point the cursor is tracking from.
   bool value(double v) {
+    final tracks = c.pointer.value?.tracks ?? const [];
+    if (tracks.length == 1 && c.pointer.value?.polarAngle == null) {
+      point(tracks.single.from + tracks.single.direction * v);
+      return true;
+    }
     final b = base;
     final cur = c.cursorWorld;
     if (b == null || cur == null) return false;
@@ -136,6 +142,8 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'A' || 'ARC' => ArcCommand(c),
       'REC' || 'RECTANG' || 'RECTANGLE' => RectangleCommand(c),
       'T' || 'DT' || 'TEXT' || 'DTEXT' => TextCommand(c),
+      'B' || 'BLOCK' || 'BMAKE' => BlockCommand(c),
+      'I' || 'INSERT' || 'DDINSERT' => InsertCommand(c),
       'ATT' || 'ATTDEF' => AttributeDefinitionCommand(c),
       'EL' || 'ELLIPSE' => EllipseCommand(c),
       'POL' || 'POLYGON' => PolygonCommand(c),
@@ -171,6 +179,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'LEN' || 'LENGTHEN' => LengthenCommand(c),
       'DIV' || 'DIVIDE' => DivideCommand(c),
       'ME' || 'MEASURE' => DivideCommand(c, measure: true),
+      'PE' || 'PEDIT' => PeditCommand(c),
       'AL' || 'ALIGN' => AlignCommand(c),
       'XL' || 'XLINE' => XlineCommand(c),
       'RAY' => XlineCommand(c, ray: true),
@@ -207,6 +216,8 @@ const commandHelp = <(String, String, String)>[
   ('XLINE', 'XL', 'Construction line without ends'),
   ('RAY', '', 'Line that starts at a point and never ends'),
   ('DONUT', 'DO', 'Filled ring or disc'),
+  ('BLOCK', 'B', 'Make a block of objects, to insert again and again'),
+  ('INSERT', 'I', 'Insert a block'),
   ('ATTDEF', 'ATT', 'Text each reference of a block has its own value for'),
   ('DIMLINEAR', 'DLI', 'Horizontal or vertical dimension'),
   ('DIMALIGNED', 'DAL', 'Dimension aligned to two points'),
@@ -220,6 +231,7 @@ const commandHelp = <(String, String, String)>[
   ('MVIEW', 'MV', 'Show the model on a layout, in a viewport'),
   ('STRETCH', 'S', 'Stretch the points inside a crossing window'),
   ('MATCHPROP', 'MA', 'Copy properties from one object to others'),
+  ('PEDIT', 'PE', 'Edit a polyline: join, width, corners, curves'),
   ('JOIN', 'J', 'Join connected lines, arcs and polylines'),
   ('MOVE', 'M', 'Move objects'),
   ('COPY', 'CO', 'Copy objects'),
@@ -251,6 +263,8 @@ const commandHelp = <(String, String, String)>[
   ('AREA', 'AA', 'Measure an area and its perimeter'),
   ('LIST', 'LI', 'Tell the layer, position and size of objects'),
   ('ID', '', 'Tell the coordinates of a point'),
+  ('MSPACE', 'MS', 'Work on the model in a viewport of the layout'),
+  ('PSPACE', 'PS', 'Go back from a viewport to the layout'),
   ('FIND', '', 'Find text in the drawing'),
   ('SELECTSIMILAR', '', 'Select objects like the ones picked'),
   ('ISOLATEOBJECTS', 'ISOLATE', 'Hide everything but the objects picked'),
@@ -571,7 +585,7 @@ class PolylineCommand extends CadCommand {
 
   @override
   bool value(double v) {
-    if (_pts.isEmpty) return false;
+    if (_pts.isEmpty) return super.value(v);
     return switch (_ask) {
       _PlineAsk.next ||
       _PlineAsk.arcCenter ||
@@ -1002,7 +1016,7 @@ class RectangleCommand extends CadCommand {
   }
 
   @override
-  bool value(double v) => false;
+  bool value(double v) => _a == null && super.value(v);
 
   @override
   List<CadEntity> preview(Offset cursor) =>
@@ -1476,6 +1490,216 @@ class AttributeDefinitionCommand extends TextCommand {
   @override
   List<CadEntity> preview(Offset cursor) =>
       _described ? [_definition(_at ?? cursor)] : const [];
+}
+
+/// BLOCK: makes a block of the selection, which a reference of it replaces.
+class BlockCommand extends _SelectionCommand {
+  BlockCommand(super.c);
+
+  String? _blockName;
+
+  /// A block has the name that was typed, and it isn't settled whether to
+  /// replace it.
+  bool _asking = false;
+
+  @override
+  String get name => 'BLOCK';
+
+  @override
+  String get selectedPrompt => _blockName == null
+      ? s.promptBlockName
+      : _asking
+      ? s.promptRedefineBlock(_blockName!)
+      : s.promptBasePoint;
+
+  @override
+  bool get acceptsText => !selecting && _blockName == null;
+
+  @override
+  List<String> get keywords => _asking ? const ['Yes', 'No'] : const [];
+
+  @override
+  void text(String t) {
+    if (t.trim().isEmpty) return finish();
+    final name = blockNameOf(t);
+    if (name == null) return c.note(s.noteBlockName);
+    final old = c.drawing.block(name);
+    if (showsBlock(c.drawing, c.selection, name)) {
+      return c.note(s.noteBlockInItself(name));
+    }
+    // What another file or a sheet shows isn't this drawing's to replace.
+    if (old != null && !insertableBlocks(c.drawing).contains(old)) {
+      return c.note(s.noteBlockName);
+    }
+    _blockName = old?.name ?? name;
+    _asking = old != null;
+  }
+
+  @override
+  bool keyword(String k) {
+    if (!_asking || (k != 'Y' && k != 'N')) return false;
+    _asking = false;
+    if (k == 'N') _blockName = null;
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (_asking) {
+      keyword('N');
+    } else {
+      super.enter();
+    }
+  }
+
+  @override
+  void point(Offset p) {
+    if (_blockName == null || _asking) return;
+    c.makeBlock(_blockName!, _v(p));
+    finish();
+  }
+}
+
+/// INSERT: a block's name, where it goes, and a value for each of its
+/// attributes.
+class InsertCommand extends CadCommand {
+  InsertCommand(super.c);
+
+  late final List<CadBlock> _blocks = insertableBlocks(c.drawing);
+  CadBlock? _block;
+  double _scale = 1, _rotation = 0;
+
+  /// The option whose value is being typed: S or R.
+  String? _typing;
+
+  Offset? _at;
+
+  /// The attributes still to ask for, and the answers.
+  final _questions = <CadAttributeDefinition>[];
+  final _values = <CadAttributeDefinition, String>{};
+
+  @override
+  String get name => 'INSERT';
+
+  /// The block Enter inserts.
+  CadBlock? get _last {
+    final last = c.lastInserted?.toUpperCase();
+    return _blocks.where((b) => b.name.toUpperCase() == last).firstOrNull;
+  }
+
+  static String _withDefault(String prompt, String? value) =>
+      value == null || value.isEmpty ? prompt : '$prompt <$value>';
+
+  static String _number(double v) =>
+      v.toStringAsFixed(4).replaceFirst(RegExp(r'\.?0+$'), '');
+
+  @override
+  String get prompt {
+    // Said here, as phones don't show the history.
+    if (_blocks.isEmpty) return s.noteNoBlocks;
+    if (_block == null) return _withDefault(s.promptInsertName, _last?.name);
+    if (_typing == 'S') {
+      return _withDefault(s.promptScaleFactor, _number(_scale));
+    }
+    if (_typing == 'R') {
+      return _withDefault(
+        s.promptRotationAngle,
+        _number(_rotation * 180 / math.pi),
+      );
+    }
+    if (_at == null) return s.promptInsertionPoint;
+    final q = _questions.first;
+    return _withDefault(q.prompt.isEmpty ? q.tag : q.prompt, q.text);
+  }
+
+  @override
+  bool get acceptsText => _block == null || _at != null;
+
+  /// How many blocks to offer; any other can be typed.
+  static const _offered = 30;
+
+  @override
+  List<String> get options => _block == null
+      ? [
+          for (final b in {?_last, ..._blocks}.take(_offered)) b.name,
+        ]
+      : super.options;
+
+  @override
+  List<String> get keywords => _block == null || _at != null || _typing != null
+      ? const []
+      : const ['Scale', 'Rotate'];
+
+  @override
+  bool keyword(String k) {
+    if (keywords.isEmpty || (k != 'S' && k != 'R')) return false;
+    _typing = k;
+    return true;
+  }
+
+  @override
+  void text(String t) {
+    if (_block == null) {
+      final n = t.trim();
+      if (n.isEmpty && _last == null) return finish();
+      _block = n.isEmpty
+          ? _last
+          : _blocks
+                .where((b) => b.name.toUpperCase() == n.toUpperCase())
+                .firstOrNull;
+      if (_block == null) c.note(s.noteNoSuchBlock(n));
+      return;
+    }
+    final q = _questions.removeAt(0);
+    if (t.isNotEmpty) _values[q] = t;
+    if (_questions.isEmpty) _place();
+  }
+
+  @override
+  bool value(double v) {
+    switch (_typing) {
+      case 'S' when v > 0:
+        _scale = v;
+      case 'R':
+        _rotation = v * math.pi / 180;
+      default:
+        return false;
+    }
+    _typing = null;
+    return true;
+  }
+
+  @override
+  void enter() => _typing == null ? finish() : _typing = null;
+
+  @override
+  void point(Offset p) {
+    if (_block == null || _at != null || _typing != null) return;
+    _at = p;
+    _questions.addAll(
+      _block!.attributeDefinitions.where((d) => !d.constant && !d.preset),
+    );
+    if (_questions.isEmpty) _place();
+  }
+
+  CadInsert _insert(Offset at) => insertOf(
+    _block!,
+    c.newProps,
+    position: _v(at),
+    scale: _scale,
+    rotation: _rotation,
+    values: _values,
+  );
+
+  void _place() {
+    c.lastInserted = _block!.name;
+    c.addEntities([_insert(_at!)], label: s.commandInsert);
+    finish();
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) =>
+      _block == null ? const [] : [_insert(_at ?? cursor)];
 }
 
 class MTextCommand extends CadCommand {
@@ -2092,7 +2316,7 @@ class OffsetCommand extends CadCommand {
   String? readout(Offset cursor) => null;
 }
 
-/// Parses typed coordinates: `x,y`, `@dx,dy`, `d<angle` and `@d<angle`
+/// Parses typed coordinates: `x,y`, `x,y,z` (the height isn't used), `@dx,dy`, `d<angle` and `@d<angle`
 /// (angles in degrees). Relative forms are relative to [last], and `@`
 /// alone is [last] itself. Returns null for anything else.
 Offset? parsePoint(String s, Offset? last) {
@@ -2102,7 +2326,8 @@ Offset? parsePoint(String s, Offset? last) {
   final body = rel ? t.substring(1) : t;
   Offset? p;
   final comma = body.split(',');
-  if (comma.length == 2) {
+  if (comma.length == 2 ||
+      comma.length == 3 && double.tryParse(comma[2]) != null) {
     final x = double.tryParse(comma[0]), y = double.tryParse(comma[1]);
     if (x != null && y != null) p = Offset(x, y);
   }
@@ -2586,9 +2811,29 @@ class PolarArrayCommand extends _SelectionCommand {
   }
 }
 
-/// The style new dimensions start from.
-CadDimStyle _dimStyle(CadViewController c) =>
-    c.drawing.dimStyle('Standard') ?? const CadDimStyle('Standard');
+/// How a command's dimensions look, settled when it starts: the current
+/// style, or one sized to suit the current text height.
+class _DimLook {
+  _DimLook(CadViewController c) : this._(c, c.dimStyle);
+
+  _DimLook._(CadViewController c, CadDimStyle? current)
+    : style = current ?? c.drawing.dimStyle('Standard') ?? _standard,
+      textHeight = current == null ? c.textHeight : null;
+
+  static const _standard = CadDimStyle('Standard');
+
+  final CadDimStyle style;
+  final double? textHeight;
+
+  /// Adds [e], and its style when the drawing has none of that name.
+  void add(CadViewController c, CadDimension e) => c.addEntities(
+    [e],
+    label: c.strings.commandDimension,
+    define: CadDefinitions(
+      dimStyles: [if (c.drawing.dimStyle(e.style.name) == null) e.style],
+    ),
+  );
+}
 
 /// DIMLINEAR and DIMALIGNED: two extension line origins, then where the
 /// dimension line goes. A linear dimension is horizontal or vertical
@@ -2597,6 +2842,7 @@ class DimensionCommand extends CadCommand {
   DimensionCommand(super.c, {this.aligned = false});
 
   final bool aligned;
+  late final _look = _DimLook(c);
   Offset? _p1, _p2;
 
   @override
@@ -2615,11 +2861,13 @@ class DimensionCommand extends CadCommand {
   };
 
   @override
-  List<String> get keywords =>
-      _p1 == null && !aligned ? _others.keys.toList() : const [];
+  List<String> get keywords => _p1 == null && !aligned
+      ? [..._others.keys, if (c.hostCommands.containsKey('DIMSTYLE')) 'Style']
+      : const [];
 
   @override
   bool keyword(String k) {
+    if (k == 'S') return c.runCommand('DIMSTYLE');
     for (final e in _others.entries) {
       if (keyFor(e.key) == k) return c.runCommand(e.value);
     }
@@ -2653,8 +2901,8 @@ class DimensionCommand extends CadCommand {
     p2: _v(_p2!),
     at: _v(at),
     direction: _direction(at),
-    textHeight: c.textHeight,
-    style: _dimStyle(c),
+    textHeight: _look.textHeight,
+    style: _look.style,
   );
 
   @override
@@ -2665,7 +2913,7 @@ class DimensionCommand extends CadCommand {
       if (p != _p1) _p2 = p;
     } else {
       if (_dimension(p) case final e?) {
-        c.addEntities([e], label: s.commandDimension);
+        _look.add(c, e);
       }
       finish();
     }
@@ -2689,6 +2937,8 @@ class DimensionCommand extends CadCommand {
 abstract class _PlacedDimensionCommand extends CadCommand {
   _PlacedDimensionCommand(super.c);
 
+  late final _look = _DimLook(c);
+
   /// Whether everything but the place is known.
   bool get placing;
 
@@ -2698,7 +2948,7 @@ abstract class _PlacedDimensionCommand extends CadCommand {
   void place(Offset p) {
     final e = dimension(p);
     if (e == null) return;
-    c.addEntities([e], label: s.commandDimension);
+    _look.add(c, e);
     finish();
   }
 
@@ -2737,8 +2987,8 @@ class RadialDimensionCommand extends _PlacedDimensionCommand {
     radius: _arc!.r,
     at: _v(at),
     diameter: diameter,
-    textHeight: c.textHeight,
-    style: _dimStyle(c),
+    textHeight: _look.textHeight,
+    style: _look.style,
   );
 
   @override
@@ -2800,8 +3050,8 @@ class AngularDimensionCommand extends _PlacedDimensionCommand {
     c.newProps,
     sides: _sides,
     at: _v(at),
-    textHeight: c.textHeight,
-    style: _dimStyle(c),
+    textHeight: _look.textHeight,
+    style: _look.style,
   );
 
   @override
@@ -2900,8 +3150,8 @@ class OrdinateDimensionCommand extends _PlacedDimensionCommand {
           feature: _v(_feature!),
           end: _v(at),
           alongX: _alongX,
-          textHeight: c.textHeight,
-          style: _dimStyle(c),
+          textHeight: _look.textHeight,
+          style: _look.style,
         );
 
   @override

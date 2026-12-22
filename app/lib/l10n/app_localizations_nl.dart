@@ -376,7 +376,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get statusSnapTooltip => 'Snappen op raster (F9)';
 
   @override
-  String get statusPolarTooltip => 'Polaire tracking, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Polaire tracking, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Objectsnap (F3)';
@@ -1015,4 +1017,96 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Selecteer eerst een gesloten omtrek.';
+
+  @override
+  String get statusTrack => 'OTRACK';
+
+  @override
+  String get statusTrackTooltip => 'Objectsnaptracking (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Klik met rechts voor instellingen';
+  }
+
+  @override
+  String get viewportLeave => 'Terug naar het blad';
+
+  @override
+  String get dimStyles => 'Maatstijlen';
+
+  @override
+  String get dimStyle => 'Maatstijl';
+
+  @override
+  String get dimStyleAuto => 'Automatisch';
+
+  @override
+  String get dimStyleNew => 'Nieuwe stijl';
+
+  @override
+  String get dimStyleTaken => 'Er is al een stijl met die naam.';
+
+  @override
+  String get dimStyleEdit => 'Maatstijlen bewerken';
+
+  @override
+  String get dimTextHeight => 'Teksthoogte';
+
+  @override
+  String get dimArrowSize => 'Pijlgrootte';
+
+  @override
+  String get dimDecimals => 'Decimalen';
+
+  @override
+  String get dimTrailingZeros => 'Nullen aan het eind tonen';
+
+  @override
+  String get dimScale => 'Algemene schaal';
+
+  @override
+  String get dimFactor => 'Meetfactor';
+
+  @override
+  String get dimPrefix => 'Voorvoegsel';
+
+  @override
+  String get dimSuffix => 'Achtervoegsel';
+
+  @override
+  String get dimArrowheads => 'Pijlpunten';
+
+  @override
+  String get dimArrow => 'Pijl';
+
+  @override
+  String get dimTick => 'Schuin streepje';
+
+  @override
+  String get dimTextPlace => 'Tekstpositie';
+
+  @override
+  String get dimTextAbove => 'Boven de lijn';
+
+  @override
+  String get dimTextInLine => 'In de lijn';
+
+  @override
+  String get dimTextBelow => 'Onder de lijn';
+
+  @override
+  String get dimTextTurn => 'Tekstrichting';
+
+  @override
+  String get dimTextAlong => 'Langs de lijn';
+
+  @override
+  String get dimTextLevel => 'Horizontaal';
+
+  @override
+  String get dimLineGap => 'Afstand tot object';
+
+  @override
+  String get dimLinePast => 'Verlenging voorbij lijn';
 }

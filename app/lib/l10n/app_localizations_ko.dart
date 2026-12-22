@@ -366,7 +366,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get statusSnapTooltip => '그리드에 스냅 (F9)';
 
   @override
-  String get statusPolarTooltip => '극좌표 추적, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return '극좌표 추적, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => '객체 스냅 (F3)';
@@ -1001,4 +1003,96 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => '먼저 닫힌 윤곽을 선택하세요.';
+
+  @override
+  String get statusTrack => '추적';
+
+  @override
+  String get statusTrackTooltip => '객체 스냅 추적 (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. 설정하려면 마우스 오른쪽 버튼을 클릭하세요';
+  }
+
+  @override
+  String get viewportLeave => '시트로 돌아가기';
+
+  @override
+  String get dimStyles => '치수 스타일';
+
+  @override
+  String get dimStyle => '치수 스타일';
+
+  @override
+  String get dimStyleAuto => '자동';
+
+  @override
+  String get dimStyleNew => '새 스타일';
+
+  @override
+  String get dimStyleTaken => '같은 이름의 스타일이 이미 있습니다.';
+
+  @override
+  String get dimStyleEdit => '치수 스타일 편집';
+
+  @override
+  String get dimTextHeight => '문자 높이';
+
+  @override
+  String get dimArrowSize => '화살표 크기';
+
+  @override
+  String get dimDecimals => '소수 자릿수';
+
+  @override
+  String get dimTrailingZeros => '뒤에 오는 0 표시';
+
+  @override
+  String get dimScale => '전체 축척';
+
+  @override
+  String get dimFactor => '측정 배율';
+
+  @override
+  String get dimPrefix => '접두사';
+
+  @override
+  String get dimSuffix => '접미사';
+
+  @override
+  String get dimArrowheads => '화살촉';
+
+  @override
+  String get dimArrow => '화살표';
+
+  @override
+  String get dimTick => '사선';
+
+  @override
+  String get dimTextPlace => '문자 위치';
+
+  @override
+  String get dimTextAbove => '선 위';
+
+  @override
+  String get dimTextInLine => '선 안';
+
+  @override
+  String get dimTextBelow => '선 아래';
+
+  @override
+  String get dimTextTurn => '문자 방향';
+
+  @override
+  String get dimTextAlong => '선을 따라';
+
+  @override
+  String get dimTextLevel => '수평';
+
+  @override
+  String get dimLineGap => '객체와의 간격';
+
+  @override
+  String get dimLinePast => '치수선 너머 연장';
 }

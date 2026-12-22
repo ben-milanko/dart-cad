@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get commandAttribute => 'Атрибут';
 
   @override
+  String get commandBlock => 'Блок';
+
+  @override
+  String get commandInsert => 'Вставить блок';
+
+  @override
   String get commandPoint => 'Точка';
 
   @override
@@ -396,6 +402,13 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => 'Текст со своим значением в каждом вхождении блока';
+
+  @override
+  String get helpBlock =>
+      'Создать блок из объектов, чтобы вставлять его многократно';
+
+  @override
+  String get helpInsert => 'Вставить блок';
 
   @override
   String get helpDimlinear => 'Горизонтальный или вертикальный размер';
@@ -562,6 +575,20 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Введите значение по умолчанию или нажмите Enter, если его нет';
+
+  @override
+  String get promptBlockName => 'Введите имя блока';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Блок \"$name\" уже существует. Заменить его везде? <Нет>';
+  }
+
+  @override
+  String get promptInsertName => 'Введите имя вставляемого блока';
+
+  @override
+  String get promptInsertionPoint => 'Укажите точку вставки';
 
   @override
   String get promptMtextCorner => 'Противоположный угол (или введите ширину)';
@@ -851,6 +878,23 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
       one: '$countString объект соединён в полилинию.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Это имя нельзя дать блоку.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Блок \"$name\" не может содержать сам себя.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'В этом чертеже нет блоков. Создайте блок командой BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Блока \"$name\" нет.';
   }
 
   @override
@@ -1459,4 +1503,93 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => 'Размеры радиуса и диаметра продолжить нельзя.';
+
+  @override
+  String get commandPedit => 'Редактировать полилинию';
+
+  @override
+  String get helpPedit =>
+      'Изменить полилинию: соединение, ширина, вершины, кривые';
+
+  @override
+  String get keywordOpen => 'Разомкнуть';
+
+  @override
+  String get keywordDecurve => 'Выпрямить';
+
+  @override
+  String get keywordReverse => 'Обратить';
+
+  @override
+  String get keywordAddVertex => 'Добавить вершину';
+
+  @override
+  String get keywordRemoveVertex => 'Удалить вершину';
+
+  @override
+  String get keywordMultiple => 'Несколько';
+
+  @override
+  String get promptPedit => 'Выберите полилинию, отрезок или дугу';
+
+  @override
+  String get promptPeditOption =>
+      'Выберите, что изменить (Enter для завершения)';
+
+  @override
+  String get promptPeditWidth => 'Новая ширина всех сегментов';
+
+  @override
+  String get promptAddVertex =>
+      'Щёлкните полилинию там, где нужна вершина (Enter, когда закончите)';
+
+  @override
+  String get promptPlaceVertex => 'Положение новой вершины';
+
+  @override
+  String get promptRemoveVertex =>
+      'Щёлкните вершину, чтобы удалить её (Enter, когда закончите)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Так можно изменять только полилинии, отрезки и дуги';
+
+  @override
+  String get notePeditNoCurve => 'Для кривой нужно не меньше трёх точек';
+
+  @override
+  String get noteVertexNeeded => 'Полилинии нужны оставшиеся вершины';
+
+  @override
+  String get osnapTangent => 'Касательная';
+
+  @override
+  String get osnapNone => 'Нет';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Здесь не найдено: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Значение Z не учтено';
+
+  @override
+  String get helpMspace => 'Работать с моделью в видовом экране листа';
+
+  @override
+  String get helpPspace => 'Вернуться из видового экрана на лист';
+
+  @override
+  String get noteNoViewport =>
+      'На этом листе нет видового экрана для работы. Создайте его командой MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Заморозить в этом видовом экране';
+
+  @override
+  String get thawInViewport => 'Разморозить в этом видовом экране';
+
+  @override
+  String get keywordStyle => 'Стиль';
 }

@@ -376,7 +376,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get statusSnapTooltip => 'ग्रिड पर स्नैप (F9)';
 
   @override
-  String get statusPolarTooltip => 'पोलर ट्रैकिंग, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'पोलर ट्रैकिंग, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'ऑब्जेक्ट स्नैप (F3)';
@@ -1015,4 +1017,96 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'पहले एक बंद रूपरेखा चुनें।';
+
+  @override
+  String get statusTrack => 'ट्रैक';
+
+  @override
+  String get statusTrackTooltip => 'ऑब्जेक्ट स्नैप ट्रैकिंग (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode। सेटिंग के लिए राइट-क्लिक करें';
+  }
+
+  @override
+  String get viewportLeave => 'शीट पर वापस जाएँ';
+
+  @override
+  String get dimStyles => 'डाइमेंशन शैलियाँ';
+
+  @override
+  String get dimStyle => 'डाइमेंशन शैली';
+
+  @override
+  String get dimStyleAuto => 'स्वचालित';
+
+  @override
+  String get dimStyleNew => 'नई शैली';
+
+  @override
+  String get dimStyleTaken => 'इस नाम की शैली पहले से मौजूद है।';
+
+  @override
+  String get dimStyleEdit => 'डाइमेंशन शैलियाँ संपादित करें';
+
+  @override
+  String get dimTextHeight => 'टेक्स्ट की ऊँचाई';
+
+  @override
+  String get dimArrowSize => 'तीर का आकार';
+
+  @override
+  String get dimDecimals => 'दशमलव स्थान';
+
+  @override
+  String get dimTrailingZeros => 'अंत के शून्य दिखाएँ';
+
+  @override
+  String get dimScale => 'कुल स्केल';
+
+  @override
+  String get dimFactor => 'माप गुणक';
+
+  @override
+  String get dimPrefix => 'उपसर्ग';
+
+  @override
+  String get dimSuffix => 'प्रत्यय';
+
+  @override
+  String get dimArrowheads => 'तीर के सिरे';
+
+  @override
+  String get dimArrow => 'तीर';
+
+  @override
+  String get dimTick => 'तिरछी रेखा';
+
+  @override
+  String get dimTextPlace => 'टेक्स्ट की स्थिति';
+
+  @override
+  String get dimTextAbove => 'रेखा के ऊपर';
+
+  @override
+  String get dimTextInLine => 'रेखा में';
+
+  @override
+  String get dimTextBelow => 'रेखा के नीचे';
+
+  @override
+  String get dimTextTurn => 'टेक्स्ट की दिशा';
+
+  @override
+  String get dimTextAlong => 'रेखा के साथ';
+
+  @override
+  String get dimTextLevel => 'क्षैतिज';
+
+  @override
+  String get dimLineGap => 'ऑब्जेक्ट से दूरी';
+
+  @override
+  String get dimLinePast => 'रेखा के आगे विस्तार';
 }

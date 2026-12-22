@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get commandAttribute => 'Attribut';
 
   @override
+  String get commandBlock => 'Block';
+
+  @override
+  String get commandInsert => 'Block einfügen';
+
+  @override
   String get commandPoint => 'Punkt';
 
   @override
@@ -397,6 +403,13 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Text, für den jede Blockreferenz einen eigenen Wert hat';
+
+  @override
+  String get helpBlock =>
+      'Objekte zu einem Block zusammenfassen, der beliebig oft eingefügt werden kann';
+
+  @override
+  String get helpInsert => 'Einen Block einfügen';
 
   @override
   String get helpDimlinear => 'Horizontale oder vertikale Bemaßung';
@@ -564,6 +577,20 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Vorgabewert eingeben oder Enter für keinen';
+
+  @override
+  String get promptBlockName => 'Namen für den Block eingeben';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Block \"$name\" ist bereits vorhanden. Überall ersetzen? <Nein>';
+  }
+
+  @override
+  String get promptInsertName => 'Namen des einzufügenden Blocks eingeben';
+
+  @override
+  String get promptInsertionPoint => 'Einfügepunkt angeben';
 
   @override
   String get promptMtextCorner =>
@@ -855,6 +882,23 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
       one: '1 Objekt zu einer Polylinie verbunden.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Dies ist als Blockname nicht möglich.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Block \"$name\" kann sich nicht selbst enthalten.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Diese Zeichnung enthält keine Blöcke. Mit BLOCK einen erstellen.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Es gibt keinen Block \"$name\".';
   }
 
   @override
@@ -1475,4 +1519,94 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Radius- und Durchmesserbemaßungen können nicht fortgesetzt werden.';
+
+  @override
+  String get commandPedit => 'Polylinie bearbeiten';
+
+  @override
+  String get helpPedit =>
+      'Polylinie bearbeiten: verbinden, Breite, Ecken, Kurven';
+
+  @override
+  String get keywordOpen => 'Öffnen';
+
+  @override
+  String get keywordDecurve => 'Begradigen';
+
+  @override
+  String get keywordReverse => 'Umkehren';
+
+  @override
+  String get keywordAddVertex => 'Scheitelpunkt hinzufügen';
+
+  @override
+  String get keywordRemoveVertex => 'Scheitelpunkt entfernen';
+
+  @override
+  String get keywordMultiple => 'Mehrere';
+
+  @override
+  String get promptPedit => 'Polylinie, Linie oder Bogen wählen';
+
+  @override
+  String get promptPeditOption => 'Änderung wählen (Enter zum Beenden)';
+
+  @override
+  String get promptPeditWidth => 'Neue Breite für alle Segmente angeben';
+
+  @override
+  String get promptAddVertex =>
+      'Auf die Polylinie klicken, um einen Scheitelpunkt hinzuzufügen (Enter, wenn fertig)';
+
+  @override
+  String get promptPlaceVertex => 'Position des neuen Scheitelpunkts angeben';
+
+  @override
+  String get promptRemoveVertex =>
+      'Auf einen Scheitelpunkt klicken, um ihn zu entfernen (Enter, wenn fertig)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Nur Polylinien, Linien und Bögen können so bearbeitet werden';
+
+  @override
+  String get notePeditNoCurve => 'Eine Kurve braucht mindestens drei Punkte';
+
+  @override
+  String get noteVertexNeeded =>
+      'Die Polylinie braucht ihre übrigen Scheitelpunkte';
+
+  @override
+  String get osnapTangent => 'Tangente';
+
+  @override
+  String get osnapNone => 'Keiner';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Hier nicht gefunden: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Der Z-Wert wurde ignoriert';
+
+  @override
+  String get helpMspace =>
+      'Im Modell in einem Ansichtsfenster des Layouts arbeiten';
+
+  @override
+  String get helpPspace => 'Vom Ansichtsfenster zum Layout zurückkehren';
+
+  @override
+  String get noteNoViewport =>
+      'Dieses Layout hat kein Ansichtsfenster zum Arbeiten. Zeichnen Sie eines mit MVIEW.';
+
+  @override
+  String get freezeInViewport => 'In diesem Ansichtsfenster frieren';
+
+  @override
+  String get thawInViewport => 'In diesem Ansichtsfenster tauen';
+
+  @override
+  String get keywordStyle => 'Stil';
 }

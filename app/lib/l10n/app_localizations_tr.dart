@@ -374,7 +374,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statusSnapTooltip => 'Izgaraya kenetle (F9)';
 
   @override
-  String get statusPolarTooltip => 'Kutupsal izleme, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Kutupsal izleme, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Nesne kenetleme (F3)';
@@ -1012,4 +1014,96 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Önce kapalı bir kontur seçin.';
+
+  @override
+  String get statusTrack => 'NKİZLE';
+
+  @override
+  String get statusTrackTooltip => 'Nesne kenetleme izlemesi (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Ayarlar için sağ tıklayın';
+  }
+
+  @override
+  String get viewportLeave => 'Sayfaya dön';
+
+  @override
+  String get dimStyles => 'Ölçü stilleri';
+
+  @override
+  String get dimStyle => 'Ölçü stili';
+
+  @override
+  String get dimStyleAuto => 'Otomatik';
+
+  @override
+  String get dimStyleNew => 'Yeni stil';
+
+  @override
+  String get dimStyleTaken => 'Bu adda bir stil zaten var.';
+
+  @override
+  String get dimStyleEdit => 'Ölçü stillerini düzenle';
+
+  @override
+  String get dimTextHeight => 'Metin yüksekliği';
+
+  @override
+  String get dimArrowSize => 'Ok boyutu';
+
+  @override
+  String get dimDecimals => 'Ondalık basamak';
+
+  @override
+  String get dimTrailingZeros => 'Sondaki sıfırları göster';
+
+  @override
+  String get dimScale => 'Genel ölçek';
+
+  @override
+  String get dimFactor => 'Ölçüm çarpanı';
+
+  @override
+  String get dimPrefix => 'Ön ek';
+
+  @override
+  String get dimSuffix => 'Son ek';
+
+  @override
+  String get dimArrowheads => 'Ok uçları';
+
+  @override
+  String get dimArrow => 'Ok';
+
+  @override
+  String get dimTick => 'Eğik çizgi';
+
+  @override
+  String get dimTextPlace => 'Metin konumu';
+
+  @override
+  String get dimTextAbove => 'Çizginin üstünde';
+
+  @override
+  String get dimTextInLine => 'Çizginin içinde';
+
+  @override
+  String get dimTextBelow => 'Çizginin altında';
+
+  @override
+  String get dimTextTurn => 'Metin yönü';
+
+  @override
+  String get dimTextAlong => 'Çizgi boyunca';
+
+  @override
+  String get dimTextLevel => 'Yatay';
+
+  @override
+  String get dimLineGap => 'Nesneden uzaklık';
+
+  @override
+  String get dimLinePast => 'Çizgiyi aşan uzantı';
 }

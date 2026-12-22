@@ -1,6 +1,7 @@
 import 'dart:ui' show AppExitResponse;
 
 import 'package:cad_dxf/cad_dxf.dart';
+import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/src/command_line.dart';
@@ -375,6 +376,53 @@ void main() {
     await t.testTextInput.receiveAction(TextInputAction.done);
     await settle(t);
     expect(focused(), isTrue);
+  });
+
+  testWidgets('snaps and the polar step are chosen from the status bar', (
+    t,
+  ) async {
+    final c = await newDrawing(t);
+    Future<void> choose(String toggle, String item) async {
+      await t.ensureVisible(find.text(toggle));
+      await t.tap(find.text(toggle), buttons: kSecondaryButton);
+      await settle(t);
+      await t.ensureVisible(find.text(item));
+      await settle(t);
+      await t.tap(find.text(item));
+      await settle(t);
+    }
+
+    await choose('OSNAP', 'Tangent');
+    expect(c.osnapModes, contains(CadOsnapMode.tangent));
+    await choose('OSNAP', 'Tangent');
+    expect(c.osnapModes, isNot(contains(CadOsnapMode.tangent)));
+    await choose('POLAR', '22.5°');
+    expect(c.polarStep, closeTo(22.5, 1e-9));
+    await t.longPress(find.text('POLAR'));
+    await settle(t);
+    await t.tap(find.text('30°'));
+    await settle(t);
+    expect(c.polarStep, closeTo(30, 1e-9));
+    await t.tap(find.text('TRACK'));
+    expect(c.trackOn, isFalse);
+  });
+
+  testWidgets('Shift and right-click choose a snap for one point', (t) async {
+    final c = await newDrawing(t);
+    c.runCommand('LINE');
+    await settle(t);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await click(
+      t,
+      onCanvas(t, c, const Offset(50, 25)),
+      buttons: kSecondaryButton,
+    );
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await settle(t);
+    await t.tap(find.text('Midpoint'));
+    await settle(t);
+    expect(c.commandPrompt, endsWith('(Midpoint)'));
+    expect(find.textContaining('(Midpoint)'), findsOneWidget);
   });
 
   testWidgets('hiding from the context menu', (t) async {
@@ -805,5 +853,57 @@ void main() {
   ) async {
     await newDrawing(t, size: const Size(760, 700));
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the status bar shows the viewport being worked in', (t) async {
+    final c = await newDrawing(t);
+    c.addEntities([line(0, 0, 100, 50)]);
+    const sheet = CadLayout('S', block: 'S', unitsPerMm: 1);
+    c.drawing.blocks['S'] = CadBlock('S', entities: []);
+    c.drawing.layouts.add(sheet);
+    c.drawing.invalidateIndexes();
+    c.space = const CadLayoutSpace(sheet);
+    c
+      ..runCommand('MV')
+      ..commandInput('0,0')
+      ..commandInput('200,100');
+    await settle(t);
+    expect(find.byTooltip('Back to the sheet'), findsNothing);
+    c.runCommand('MS');
+    c.activeViewportScale = 1;
+    await settle(t);
+
+    final bar = find.byTooltip('View locked');
+    await t.tap(find.text('1:1'));
+    await settle(t);
+    await t.tap(find.text('1:2').last);
+    await settle(t);
+    expect(c.activeViewportScale, closeTo(0.5, 1e-12));
+    await t.tap(bar);
+    await settle(t);
+    expect(c.activeViewportLocked, isTrue);
+
+    await t.tap(find.text('Layers'));
+    await settle(t);
+    Future<void> menu(String item) async {
+      await t.tap(
+        find.descendant(
+          of: find.byType(CadLayerList),
+          matching: find.byIcon(Icons.more_vert),
+        ),
+      );
+      await settle(t);
+      await t.tap(find.text(item));
+      await settle(t);
+    }
+
+    await menu('Freeze in this viewport');
+    expect(c.isFrozenInViewport('0'), isTrue);
+    await menu('Thaw in this viewport');
+    expect(c.isFrozenInViewport('0'), isFalse);
+
+    await t.tap(find.byTooltip('Back to the sheet'));
+    await settle(t);
+    expect(c.activeViewport, isNull);
   });
 }

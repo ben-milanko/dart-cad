@@ -4,6 +4,7 @@ import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 
 import 'affine.dart';
+import 'construct.dart';
 import 'entity_ops.dart';
 import 'grips.dart';
 import 'hatch_link.dart';
@@ -2098,4 +2099,243 @@ _Chain _reversed(_Chain c) {
     ),
     used,
   );
+}
+
+// --- polyline editing ---
+
+/// [e] as a polyline: itself, or a line or arc turned into one. Null for
+/// anything else, and for a polyline that isn't seen in plan.
+CadPolyline? asPolyline(CadEntity e) {
+  if (e is CadPolyline) return e.is3d || e.normal.isUnitZ ? e : null;
+  final chain = e is CadLine || e is CadArc ? _chainOf(e) : null;
+  if (chain == null) return null;
+  final (z0, z1) = switch (e) {
+    CadLine(:final start, :final end) => (start.z, end.z),
+    CadArc(:final center) => (center.z, center.z),
+    _ => (0.0, 0.0),
+  };
+  final flat = z0 == z1;
+  return CadPolyline(
+    e.props,
+    vertices: [
+      for (final (i, (x, y, b)) in chain.indexed)
+        CadPolylineVertex(x, y, z: flat ? 0 : [z0, z1][i], bulge: b),
+    ],
+    is3d: !flat,
+    elevation: flat ? z0 : 0,
+  );
+}
+
+CadPolyline _withVertices(
+  CadPolyline e,
+  List<CadPolylineVertex> vertices, {
+  bool? closed,
+  double? width,
+}) => CadPolyline(
+  e.props,
+  vertices: vertices,
+  closed: closed ?? e.closed,
+  is3d: e.is3d,
+  elevation: e.elevation,
+  constantWidth: width ?? e.constantWidth,
+  normal: e.normal,
+);
+
+/// [e] with its last point joined to its first, or not.
+CadPolyline polylineClosed(CadPolyline e, bool closed) =>
+    _withVertices(e, e.vertices, closed: closed);
+
+/// [e] with the same [width] all along.
+CadPolyline polylineWidened(CadPolyline e, double width) => _withVertices(e, [
+  for (final v in e.vertices)
+    CadPolylineVertex(v.x, v.y, z: v.z, bulge: v.bulge),
+], width: width);
+
+/// [e] drawn the other way round, from the same start when it is closed.
+CadPolyline polylineReversed(CadPolyline e) {
+  final v = e.vertices, n = v.length;
+  if (n < 2) return e;
+  return _withVertices(e, [
+    for (var i = 0; i < n; i++)
+      () {
+        // An open one starts at its end.
+        final at = v[e.closed ? (n - i) % n : n - 1 - i];
+        // The segment that arrived at this vertex now leaves it.
+        final s = v[(e.closed ? 2 * n - i - 1 : 2 * n - i - 2) % n];
+        final last = !e.closed && i == n - 1;
+        return CadPolylineVertex(
+          at.x,
+          at.y,
+          z: at.z,
+          bulge: last || s.bulge == 0 ? 0 : -s.bulge,
+          startWidth: last ? 0 : s.endWidth,
+          endWidth: last ? 0 : s.startWidth,
+        );
+      }(),
+  ]);
+}
+
+/// [e] with straight segments between its vertices.
+CadPolyline polylineStraightened(CadPolyline e) => _withVertices(e, [
+  for (final v in e.vertices)
+    CadPolylineVertex(
+      v.x,
+      v.y,
+      z: v.z,
+      startWidth: v.startWidth,
+      endWidth: v.endWidth,
+    ),
+]);
+
+/// [e] with a new vertex where it passes nearest to [p], which leaves its
+/// shape as it is, and the index of that vertex. Null at an end or at a
+/// vertex there already.
+(CadPolyline, int)? polylineWithVertex(CadPolyline e, (double, double) p) {
+  if (e.vertices.length < 2) return null;
+  final curves = curvesOf(e);
+  final at = _nearestOnPolyline(e, curves, p);
+  final s = at.floor(), t = at - s;
+  if (s >= curves.length || t < 1e-6 || t > 1 - 1e-6) return null;
+  return (
+    _withVertices(e, [
+      ...e.vertices.take(s),
+      _segmentVertex(e, curves, s, 0, to: t),
+      _segmentVertex(e, curves, s, t, to: 1),
+      ...e.vertices.skip(s + 1),
+    ]),
+    s + 1,
+  );
+}
+
+/// [e] with vertex [i] at ([x], [y]).
+CadPolyline polylineWithVertexAt(CadPolyline e, int i, double x, double y) {
+  final v = e.vertices[i];
+  return _withVertices(
+    e,
+    [...e.vertices]
+      ..[i] = CadPolylineVertex(
+        x,
+        y,
+        z: v.z,
+        bulge: v.bulge,
+        startWidth: v.startWidth,
+        endWidth: v.endWidth,
+      ),
+  );
+}
+
+/// [e] without its vertex nearest to [p], straight between the ones beside
+/// it. Null when that would leave fewer than two, or three when closed.
+CadPolyline? polylineWithoutVertex(CadPolyline e, (double, double) p) {
+  final v = e.vertices, n = v.length;
+  if (n <= (e.closed ? 3 : 2)) return null;
+  var i = 0;
+  for (var k = 1; k < n; k++) {
+    if (_distance((v[k].x, v[k].y), p) < _distance((v[i].x, v[i].y), p)) i = k;
+  }
+  final gone = v[i], before = (i - 1) % n;
+  return _withVertices(e, [
+    for (var k = 0; k < n; k++)
+      if (k == before && (i > 0 || e.closed))
+        CadPolylineVertex(
+          v[k].x,
+          v[k].y,
+          z: v[k].z,
+          startWidth: v[k].startWidth,
+          endWidth: gone.endWidth,
+        )
+      else if (k != i)
+        v[k],
+  ]);
+}
+
+/// The smooth curve of arcs through the vertices of [e] (AutoCAD's PEDIT
+/// Fit): two between each pair, meeting the next ones without a corner.
+/// Null for a 3D polyline or one of fewer than three points.
+CadPolyline? polylineFitted(CadPolyline e) {
+  if (e.is3d) return null;
+  final v = <CadPolylineVertex>[];
+  for (final p in e.vertices) {
+    if (v.isEmpty || p.x != v.last.x || p.y != v.last.y) v.add(p);
+  }
+  if (e.closed &&
+      v.length > 1 &&
+      v.first.x == v.last.x &&
+      v.first.y == v.last.y) {
+    v.removeLast();
+  }
+  final n = v.length;
+  if (n < 3) return null;
+  (double, double) chord(int i) {
+    final a = v[i % n], b = v[(i + 1) % n];
+    return (b.x - a.x, b.y - a.y);
+  }
+
+  // Leaves the start and reaches the end of an open curve on the circle
+  // through there that the neighbour's direction gives.
+  double mirrored(double tangent, (double, double) c) =>
+      2 * math.atan2(c.$2, c.$1) - tangent;
+  final tangents = List.filled(n, 0.0);
+  for (var i = 0; i < n; i++) {
+    if (!e.closed && (i == 0 || i == n - 1)) continue;
+    // The tangent of the circle through this vertex and the two beside it.
+    final (ax, ay) = chord(i - 1 + n);
+    final (bx, by) = chord(i);
+    final la = ax * ax + ay * ay, lb = bx * bx + by * by;
+    final x = ax / la + bx / lb, y = ay / la + by / lb;
+    tangents[i] = x.abs() + y.abs() < 1e-12 * (1 / la + 1 / lb)
+        ? math.atan2(ax, -ay) // straight back: turn round
+        : math.atan2(y, x);
+  }
+  if (!e.closed) {
+    tangents[0] = mirrored(tangents[1], chord(0));
+    tangents[n - 1] = mirrored(tangents[n - 2], chord(n - 2));
+  }
+  final out = <CadPolylineVertex>[];
+  for (var i = 0; i < (e.closed ? n : n - 1); i++) {
+    final a = v[i], b = v[(i + 1) % n];
+    final ta = tangents[i], tb = tangents[(i + 1) % n];
+    final (dx, dy) = chord(i);
+    final ux = math.cos(ta) + math.cos(tb), uy = math.sin(ta) + math.sin(tb);
+    final along = dx * ux + dy * uy, square = dx * dx + dy * dy;
+    // How far the corners of the two arcs are from the ends: the positive
+    // root of 2(1 - cos)·d² + 2·along·d - square, in the form that also
+    // works for parallel tangents.
+    final k = 2 * (1 - math.cos(ta - tb));
+    final root = along + math.sqrt(math.max(0, along * along + k * square));
+    final d = root.abs() < 1e-12 * math.sqrt(square) ? 0.0 : square / root;
+    final mx = (a.x + b.x + d * (math.cos(ta) - math.cos(tb))) / 2;
+    final my = (a.y + b.y + d * (math.sin(ta) - math.sin(tb))) / 2;
+    double bulge(double turn) {
+      final t = _normAngle(turn + math.pi) - math.pi;
+      return t.abs() < 1e-9 ? 0 : math.tan(t / 2);
+    }
+
+    final first = bulge(math.atan2(my - a.y, mx - a.x) - ta);
+    final second = bulge(tb - math.atan2(b.y - my, b.x - mx));
+    out.add(CadPolylineVertex(a.x, a.y, bulge: first));
+    // One straight segment needs no vertex in the middle.
+    if (first != 0 || second != 0) {
+      out.add(CadPolylineVertex(mx, my, bulge: second));
+    }
+  }
+  if (!e.closed) out.add(CadPolylineVertex(v.last.x, v.last.y));
+  return _withVertices(e, out);
+}
+
+/// The smooth curve drawn towards the vertices of [e] (AutoCAD's PEDIT
+/// Spline, a cubic B-spline), as a polyline of short segments. Null with
+/// fewer than three points.
+CadPolyline? polylineSplined(CadPolyline e) {
+  if (e.vertices.length < 3) return null;
+  final points = splinePoints(
+    splineByControlPoints(e.props, [
+      for (final v in e.vertices) CadVec3(v.x, v.y, v.z),
+    ], closed: e.closed)!,
+  );
+  return _withVertices(e, [
+    // A closed one ends where it starts.
+    for (final p in points.take(points.length - (e.closed ? 1 : 0)))
+      CadPolylineVertex(p.x, p.y, z: p.z),
+  ]);
 }

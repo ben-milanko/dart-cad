@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String get commandAttribute => 'Attributo';
 
   @override
+  String get commandBlock => 'Blocco';
+
+  @override
+  String get commandInsert => 'Inserisci blocco';
+
+  @override
   String get commandPoint => 'Punto';
 
   @override
@@ -397,6 +403,13 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Testo con un valore proprio in ogni riferimento di un blocco';
+
+  @override
+  String get helpBlock =>
+      'Creare un blocco da oggetti, da inserire quante volte si vuole';
+
+  @override
+  String get helpInsert => 'Inserire un blocco';
 
   @override
   String get helpDimlinear => 'Quota orizzontale o verticale';
@@ -570,6 +583,20 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Immettere il valore predefinito, o premere Enter per nessuno';
+
+  @override
+  String get promptBlockName => 'Immettere un nome per il blocco';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Il blocco \"$name\" esiste già. Sostituirlo ovunque? <No>';
+  }
+
+  @override
+  String get promptInsertName => 'Immettere il nome del blocco da inserire';
+
+  @override
+  String get promptInsertionPoint => 'Specificare il punto di inserimento';
 
   @override
   String get promptMtextCorner =>
@@ -866,6 +893,23 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       one: '1 oggetto unito in una polilinea.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Questo nome non può essere usato per un blocco.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Il blocco \"$name\" non può contenere se stesso.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Questo disegno non ha blocchi. Crearne uno con BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Non esiste alcun blocco \"$name\".';
   }
 
   @override
@@ -1488,4 +1532,94 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Le quote di raggio e diametro non possono essere continuate.';
+
+  @override
+  String get commandPedit => 'Modifica polilinea';
+
+  @override
+  String get helpPedit =>
+      'Modificare una polilinea: unire, larghezza, vertici, curve';
+
+  @override
+  String get keywordOpen => 'Apri';
+
+  @override
+  String get keywordDecurve => 'Raddrizza';
+
+  @override
+  String get keywordReverse => 'Inverti';
+
+  @override
+  String get keywordAddVertex => 'Aggiungi vertice';
+
+  @override
+  String get keywordRemoveVertex => 'Rimuovi vertice';
+
+  @override
+  String get keywordMultiple => 'Multiplo';
+
+  @override
+  String get promptPedit => 'Selezionare una polilinea, linea o arco';
+
+  @override
+  String get promptPeditOption =>
+      'Scegliere cosa modificare (Enter per finire)';
+
+  @override
+  String get promptPeditWidth =>
+      'Specificare nuova larghezza per tutti i segmenti';
+
+  @override
+  String get promptAddVertex =>
+      'Fare clic sulla polilinea dove aggiungere un vertice (Enter per finire)';
+
+  @override
+  String get promptPlaceVertex => 'Specificare posizione del nuovo vertice';
+
+  @override
+  String get promptRemoveVertex =>
+      'Fare clic su un vertice da rimuovere (Enter per finire)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Solo polilinee, linee e archi si possono modificare così';
+
+  @override
+  String get notePeditNoCurve => 'Una curva richiede almeno tre punti';
+
+  @override
+  String get noteVertexNeeded => 'La polilinea ha bisogno dei vertici rimasti';
+
+  @override
+  String get osnapTangent => 'Tangente';
+
+  @override
+  String get osnapNone => 'Nessuno';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Non trovato qui: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Il valore Z è stato ignorato';
+
+  @override
+  String get helpMspace => 'Lavora sul modello in una finestra del layout';
+
+  @override
+  String get helpPspace => 'Torna da una finestra al layout';
+
+  @override
+  String get noteNoViewport =>
+      'Questo layout non ha finestre in cui lavorare. Disegnarne una con MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Congela in questa finestra';
+
+  @override
+  String get thawInViewport => 'Scongela in questa finestra';
+
+  @override
+  String get keywordStyle => 'Stile';
 }

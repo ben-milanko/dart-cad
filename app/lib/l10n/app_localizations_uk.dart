@@ -390,7 +390,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get statusSnapTooltip => 'Прив’язка до сітки (F9)';
 
   @override
-  String get statusPolarTooltip => 'Полярне відстеження, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Полярне відстеження, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Об’єктна прив’язка (F3)';
@@ -1027,4 +1029,96 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Спочатку виберіть замкнений контур.';
+
+  @override
+  String get statusTrack => 'ВІДСТЕЖЕННЯ';
+
+  @override
+  String get statusTrackTooltip => 'Відстеження об’єктної прив’язки (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Клацніть правою кнопкою, щоб налаштувати';
+  }
+
+  @override
+  String get viewportLeave => 'Повернутися на аркуш';
+
+  @override
+  String get dimStyles => 'Розмірні стилі';
+
+  @override
+  String get dimStyle => 'Розмірний стиль';
+
+  @override
+  String get dimStyleAuto => 'Автоматично';
+
+  @override
+  String get dimStyleNew => 'Новий стиль';
+
+  @override
+  String get dimStyleTaken => 'Стиль із такою назвою вже є.';
+
+  @override
+  String get dimStyleEdit => 'Змінити розмірні стилі';
+
+  @override
+  String get dimTextHeight => 'Висота тексту';
+
+  @override
+  String get dimArrowSize => 'Розмір стрілки';
+
+  @override
+  String get dimDecimals => 'Знаків після коми';
+
+  @override
+  String get dimTrailingZeros => 'Показувати кінцеві нулі';
+
+  @override
+  String get dimScale => 'Загальний масштаб';
+
+  @override
+  String get dimFactor => 'Множник вимірювань';
+
+  @override
+  String get dimPrefix => 'Префікс';
+
+  @override
+  String get dimSuffix => 'Суфікс';
+
+  @override
+  String get dimArrowheads => 'Стрілки';
+
+  @override
+  String get dimArrow => 'Стрілка';
+
+  @override
+  String get dimTick => 'Засічка';
+
+  @override
+  String get dimTextPlace => 'Положення тексту';
+
+  @override
+  String get dimTextAbove => 'Над лінією';
+
+  @override
+  String get dimTextInLine => 'У розриві лінії';
+
+  @override
+  String get dimTextBelow => 'Під лінією';
+
+  @override
+  String get dimTextTurn => 'Напрямок тексту';
+
+  @override
+  String get dimTextAlong => 'Уздовж лінії';
+
+  @override
+  String get dimTextLevel => 'Горизонтально';
+
+  @override
+  String get dimLineGap => 'Відступ від об’єкта';
+
+  @override
+  String get dimLinePast => 'Вихід за розмірну лінію';
 }
