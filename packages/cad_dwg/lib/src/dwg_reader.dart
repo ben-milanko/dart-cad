@@ -278,6 +278,10 @@ class DwgDrawingBuilder {
       }
     }
     drawing.diagnostics.addAll(_diag);
+    for (final style in _dimStyles.values) {
+      drawing.dimStyles.putIfAbsent(style.name, () => style);
+    }
+    attachDimensionPictures(drawing, dimensionBlocks);
     return drawing;
   }
 
@@ -356,24 +360,42 @@ class DwgDrawingBuilder {
     },
   };
 
-  final _dimStyles = <int, (String, DwgDimStyle)>{};
+  final _dimStyles = <int, CadDimStyle>{};
 
-  (String, DwgDimStyle) _dimStyleAt(int handle) =>
-      _dimStyles.putIfAbsent(handle, () {
-        var name = 'Standard';
-        var style = const DwgDimStyle();
-        _guard('DIMSTYLE', () {
-          final o = open(handle)?.$1;
-          if (o == null || o.type != DwgType.dimStyle) return;
-          name = tableName(o);
-          style = readDimStyle(o);
-        }, handle);
-        return (name, style);
-      });
+  /// Dimension styles are read when something first uses them.
+  CadDimStyle dimStyle(int handle) => _dimStyles.putIfAbsent(handle, () {
+    var style = const CadDimStyle('Standard');
+    _guard('DIMSTYLE', () {
+      final o = open(handle)?.$1;
+      if (o == null || o.type != DwgType.dimStyle) return;
+      style = CadDimStyle(tableName(o));
+      style = style.withValues(_named(readDimStyle(o)));
+    }, handle);
+    return style;
+  });
 
-  /// Dimension styles are read when a leader first uses them.
-  DwgDimStyle dimStyle(int handle) => _dimStyleAt(handle).$2;
-  String dimStyleName(int handle) => _dimStyleAt(handle).$1;
+  /// The dimension style at [handle] with the overrides of [o].
+  CadDimStyle ownDimStyle(DwgObject o, int handle) =>
+      dimStyle(handle).withValues(_named({...o.dimOverrides}));
+
+  /// [values] of a dimension style with the names of the text style and
+  /// blocks they give by handle, and colours for their numbers.
+  Map<int, Object> _named(Map<int, Object> values) => {
+    for (final MapEntry(key: code, :value) in values.entries)
+      code: switch (value) {
+        final num n when code == CadDimVar.textStyle => styleName(n.toInt()),
+        final num n
+            when code >= CadDimVar.leaderBlock && code <= CadDimVar.block2 =>
+          arrowName(this, n.toInt()),
+        final num n
+            when code >= CadDimVar.lineColor && code <= CadDimVar.textColor =>
+          colorFrom(n.toInt(), null),
+        _ => value,
+      },
+  };
+
+  /// The block each dimension is drawn from.
+  final dimensionBlocks = Map<CadDimension, String>.identity();
 
   /// Whether masks show their outline (WIPEOUTFRAME).
   bool wipeoutFrames = true;

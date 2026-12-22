@@ -1,4 +1,5 @@
 import 'color.dart';
+import 'dim_style.dart';
 import 'geometry.dart';
 
 /// Linetype reference on an entity: by layer, by block, or a named type.
@@ -363,8 +364,7 @@ class CadMText extends CadEntity {
   final CadVec3 normal;
 }
 
-/// A block reference. DWG dimensions also become inserts of their
-/// anonymous `*D` blocks, since that block is what AutoCAD displays.
+/// A block reference.
 class CadInsert extends CadEntity {
   const CadInsert(
     super.props, {
@@ -819,4 +819,141 @@ class CadTolerance extends CadEntity {
 
   /// ByBlock is the colour of the entity.
   final CadColor lineColor, textColor;
+}
+
+/// What a [CadDimension] measures, and so what its points are.
+enum CadDimensionKind {
+  /// The distance between two points along [CadDimension.angle]: first
+  /// origin, second origin, a point on the dimension line.
+  linear,
+
+  /// The distance between two points, with the points of [linear].
+  aligned,
+
+  /// The angle between two lines: start and end of the first, start and end
+  /// of the second, a point on the dimension arc.
+  angularLines,
+
+  /// The two ends of the diameter.
+  diameter,
+
+  /// The centre, and a point on the curve.
+  radius,
+
+  /// The angle at a vertex: the vertex, a point on each side, a point on
+  /// the dimension arc.
+  angularPoints,
+
+  /// How far a point is from a datum along one axis: the datum, the point,
+  /// the end of its leader.
+  ordinate;
+
+  /// How many points a dimension of this kind has.
+  int get pointCount => switch (this) {
+    diameter || radius => 2,
+    linear || aligned || ordinate => 3,
+    angularPoints => 4,
+    angularLines => 5,
+  };
+}
+
+/// A dimension: what it measures, and how that is drawn.
+///
+/// [picture] is what shows. A file brings its own, which stays as it is
+/// until the dimension is edited; `redrawn` makes a new one from the rest.
+class CadDimension extends CadEntity {
+  const CadDimension(
+    super.props, {
+    required this.kind,
+    required this.points,
+    this.angle = 0,
+    this.oblique = 0,
+    this.text = '',
+    this.textPosition,
+    this.textMoved = false,
+    this.textRotation = 0,
+    this.horizontal = 0,
+    this.alongX = false,
+    this.leaderLength = 0,
+    this.style = const CadDimStyle('Standard'),
+    this.normal = CadVec3.unitZ,
+    this.picture = const [],
+  });
+
+  final CadDimensionKind kind;
+
+  /// WCS, as many as [CadDimensionKind.pointCount] says.
+  final List<CadVec3> points;
+
+  /// Radians, in the OCS of [normal]: the measured direction of a linear
+  /// dimension, whatever the order of its points.
+  final double angle;
+
+  /// Direction of slanted extension lines in the OCS, radians; 0 for ones
+  /// at a right angle to the dimension line.
+  final double oblique;
+
+  /// What was typed in place of the measurement, where `<>` stands for it.
+  /// Empty is the measurement alone, a single space no text at all.
+  final String text;
+
+  /// WCS middle of the text; null when the file doesn't say.
+  final CadVec3? textPosition;
+
+  /// Whether someone put the text at [textPosition], instead of it being
+  /// where the style places it.
+  final bool textMoved;
+
+  /// Turn of the text from where the style has it, radians.
+  final double textRotation;
+
+  /// What counts as horizontal, radians in the OCS: for text the style
+  /// keeps level, and the X axis of an ordinate dimension.
+  final double horizontal;
+
+  /// Whether an ordinate dimension measures along X rather than Y.
+  final bool alongX;
+
+  /// Length of the leader of a radius or diameter dimension.
+  final double leaderLength;
+
+  /// The dimension style with this dimension's own overrides applied.
+  final CadDimStyle style;
+  final CadVec3 normal;
+
+  /// The lines, arrowheads and text that show, in WCS. Layer 0 and ByBlock
+  /// in them mean those of this dimension, as in a block.
+  final List<CadEntity> picture;
+
+  CadDimension copyWith({
+    CadEntityProps? props,
+    List<CadVec3>? points,
+    double? angle,
+    double? oblique,
+    String? text,
+    CadVec3? textPosition,
+    bool? textMoved,
+    double? textRotation,
+    double? horizontal,
+    double? leaderLength,
+    CadDimStyle? style,
+    CadVec3? normal,
+    List<CadEntity>? picture,
+  }) => CadDimension(
+    props ?? this.props,
+    kind: kind,
+    points: points ?? this.points,
+    angle: angle ?? this.angle,
+    oblique: oblique ?? this.oblique,
+    text: text ?? this.text,
+    textPosition: textPosition ?? this.textPosition,
+    textMoved: textMoved ?? this.textMoved,
+    textRotation: textRotation ?? this.textRotation,
+    horizontal: horizontal ?? this.horizontal,
+    alongX: alongX,
+    leaderLength: leaderLength ?? this.leaderLength,
+    style: style ?? this.style,
+    normal: normal ?? this.normal,
+    picture: picture ?? this.picture,
+  );
 }

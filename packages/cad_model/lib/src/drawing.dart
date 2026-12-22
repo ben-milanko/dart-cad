@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'code_page.dart';
 import 'color.dart';
+import 'dim_style.dart';
 import 'entities.dart';
 import 'format.dart';
 import 'geometry.dart';
@@ -221,6 +222,7 @@ class CadDrawing {
     Map<String, CadLayer>? layers,
     Map<String, CadLinetype>? linetypes,
     Map<String, CadTextStyle>? textStyles,
+    Map<String, CadDimStyle>? dimStyles,
     Map<String, CadBlock>? blocks,
     List<CadEntity>? modelSpace,
     List<CadLayout>? layouts,
@@ -241,6 +243,7 @@ class CadDrawing {
        layers = layers ?? {},
        linetypes = linetypes ?? {},
        textStyles = textStyles ?? {},
+       dimStyles = dimStyles ?? {},
        blocks = blocks ?? {},
        modelSpace = modelSpace ?? [],
        layouts = layouts ?? [],
@@ -255,6 +258,9 @@ class CadDrawing {
   final Map<String, CadLayer> layers;
   final Map<String, CadLinetype> linetypes;
   final Map<String, CadTextStyle> textStyles;
+
+  /// The dimension styles, by name.
+  final Map<String, CadDimStyle> dimStyles;
   final Map<String, CadBlock> blocks;
   final List<CadEntity> modelSpace;
   final List<CadLayout> layouts;
@@ -293,13 +299,23 @@ class CadDrawing {
   /// reader fills this and [simplified], as DXF is the format we write.
   final Map<String, int> omitted;
 
-  /// What this model holds in a plainer form than the file does (a
-  /// dimension as a block, say), counted like [omitted].
+  /// What this model holds in a plainer form than the file does (a table
+  /// as a block, say), counted like [omitted].
   final Map<String, int> simplified;
 
   /// Data only the reader's own format understands, kept so that its
   /// writer can put it back. Opaque to everything else.
   final Object? formatData;
+
+  /// Case-insensitive dimension style lookup.
+  CadDimStyle? dimStyle(String name) {
+    if (dimStyles[name] case final s?) return s;
+    final upper = name.toUpperCase();
+    for (final s in dimStyles.values) {
+      if (s.name.toUpperCase() == upper) return s;
+    }
+    return null;
+  }
 
   // Upper-case indexes, rebuilt when the maps change size (editing can
   // add layers and blocks).
