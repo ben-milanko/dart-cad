@@ -1860,7 +1860,16 @@ class _DxfReader {
       final owner = _Rec(r.type, r.after('AcDbSortentsTable'), this).owner;
       final upper = _recordNames[owner ?? '']?.toUpperCase();
       final entities = upper == '*MODEL_SPACE' ? _model : _contents[upper];
-      if (entities != null) _sortByDrawOrder(entities, r);
+      if (entities == null) continue;
+      // The first viewport of a layout is the sheet itself, whatever was
+      // drawn or put behind since. It shows nothing.
+      final sheet = entities.whereType<CadViewport>().firstOrNull;
+      _sortByDrawOrder(entities, r);
+      if (sheet != null) {
+        entities
+          ..removeWhere((e) => identical(e, sheet))
+          ..insert(0, sheet);
+      }
     }
     [_model, ..._contents.values].forEach(_linkHatches);
     _linkDimensions();

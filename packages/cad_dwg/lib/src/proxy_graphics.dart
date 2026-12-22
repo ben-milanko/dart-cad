@@ -20,6 +20,31 @@ List<CadEntity> readProxyGraphics(
   required CadCodePage codePage,
 }) => (_ProxyReader(bytes, linetype, textStyle, codePage)..run()).entities;
 
+/// The skin of the solid in a picture that [readProxyGraphics] reads the edges
+/// of: its faces, which aren't among those entities.
+List<CadSurface> readProxySurfaces(Uint8List bytes) {
+  final reader = _ProxyReader(
+    bytes,
+    (_) => CadLinetypeRef.byBlock,
+    (_, _) => '',
+    CadCodePage.windows1252,
+    wantSurfaces: true,
+  )..run();
+  return reader.surfaces;
+}
+
+/// Whether a picture holds what [readProxySurfaces] reads.
+bool hasProxySurfaces(Uint8List bytes) {
+  final data = ByteData.sublistView(bytes);
+  for (var at = 8; at + 8 <= bytes.length;) {
+    if (data.getUint32(at + 4, Endian.little) == 9) return true;
+    final size = data.getUint32(at, Endian.little);
+    if (size < 8) break;
+    at += size;
+  }
+  return false;
+}
+
 /// An affine map: where the origin and the three axes go.
 class _Map {
   const _Map(this.o, this.x, this.y, this.z);
@@ -42,8 +67,13 @@ class _Map {
 }
 
 class _ProxyReader {
-  _ProxyReader(this.bytes, this.linetypeAt, this.styleOf, this.codePage)
-    : data = ByteData.sublistView(bytes);
+  _ProxyReader(
+    this.bytes,
+    this.linetypeAt,
+    this.styleOf,
+    this.codePage, {
+    this.wantSurfaces = false,
+  }) : data = ByteData.sublistView(bytes);
 
   final Uint8List bytes;
   final ByteData data;
@@ -52,6 +82,10 @@ class _ProxyReader {
   final CadCodePage codePage;
 
   final entities = <CadEntity>[];
+
+  /// Whether to read just the [surfaces].
+  final bool wantSurfaces;
+  final surfaces = <CadSurface>[];
 
   /// Shells that aren't filled, wanted only if no lines draw their edges:
   /// where each is, and the state it is drawn in. They are most of the
@@ -98,7 +132,7 @@ class _ProxyReader {
     }
     // Solids list their faces and then their edges. Without the edges, those
     // of the faces do.
-    if (_hasLines) return;
+    if (_hasLines && !wantSurfaces) return;
     for (final (start, end, map, props) in _shells) {
       _pos = start;
       _end = end;
@@ -144,6 +178,8 @@ class _ProxyReader {
   }
 
   void _call(int call) {
+    // Of what draws, only the shells.
+    if (wantSurfaces && (call < 14 && call != 9 || call >= 36)) return;
     switch (call) {
       case 2: // circle
         final c = _vec(), r = _double(), n = _vec();
@@ -386,15 +422,26 @@ class _ProxyReader {
     final list = [for (var i = 0; i < n; i++) _int()];
     // Each face is a count and that many points; a negative count is a hole
     // in the face before it.
-    final faces = <List<CadVec3>>[];
+    final corners = <List<int>>[];
     var edges = 0;
     for (var i = 0; i < n;) {
       final k = list[i].abs();
       if (k == 0 || i + 1 + k > n) break;
-      faces.add([for (var j = 1; j <= k; j++) p[list[i + j]]]);
+      final face = list.sublist(i + 1, i + 1 + k);
+      for (final c in face) {
+        RangeError.checkValidIndex(c, p);
+      }
+      if (!wantSurfaces || list[i] > 0) corners.add(face);
       edges += k;
       i += 1 + k;
     }
+    if (wantSurfaces) {
+      surfaces.add(CadSurface(props, points: p, faces: corners));
+      return;
+    }
+    final faces = [
+      for (final f in corners) [for (final i in f) p[i]],
+    ];
     if (filled) {
       faces.forEach(_polygon);
       return;

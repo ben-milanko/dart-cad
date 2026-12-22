@@ -147,6 +147,7 @@ class CadClipboard {
           isOverlay: block.isOverlay,
           xrefPath: block.xrefPath,
           fromXref: block.fromXref,
+          readSurfaces: block.readSurfaces,
         ),
       );
       return as;

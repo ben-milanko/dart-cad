@@ -9,6 +9,7 @@ import 'header_vars.dart';
 import 'leaders.dart';
 import 'multilines.dart';
 import 'objects.dart';
+import 'proxy_graphics.dart';
 import 'r2004.dart';
 import 'r2007.dart';
 
@@ -83,17 +84,25 @@ class DwgDrawingBuilder {
   final _anonCounter = <String, int>{};
 
   /// Blocks made of the pictures stored with objects, by name.
-  final _pictures = <String, List<CadEntity>>{};
+  final _pictures = <String, (List<CadEntity>, Uint8List?)>{};
+
+  // Apart, to hold on to nothing but the picture.
+  static List<CadSurface> Function() _surfacesOf(Uint8List picture) =>
+      () => readProxySurfaces(picture);
   final _pictured = <String, int>{};
   final _pictureStyles = <String, CadTextStyle>{};
 
   /// Keeps what the picture of an object of type [typeName] draws as a
   /// block, and returns its name.
-  String addPicture(String typeName, List<CadEntity> entities) {
+  String addPicture(
+    String typeName,
+    List<CadEntity> entities,
+    Uint8List bytes,
+  ) {
     _pictured[typeName] = (_pictured[typeName] ?? 0) + 1;
     final name = _uniqueName('*U');
     _usedBlockNames.add(name);
-    _pictures[name] = entities;
+    _pictures[name] = (entities, hasProxySurfaces(bytes) ? bytes : null);
     return name;
   }
 
@@ -274,7 +283,14 @@ class DwgDrawingBuilder {
           final c = x.$1.compareTo(y.$1);
           return c != 0 ? c : x.$2.compareTo(y.$2);
         });
-        recs = [for (final k in keyed) k.$3];
+        // The first viewport of a layout is the sheet itself, whatever was
+        // drawn or put behind since. It shows nothing.
+        final sheet = recs.where((r) => r.type == DwgType.viewport).firstOrNull;
+        recs = [
+          ?sheet,
+          for (final (_, _, r) in keyed)
+            if (r != sheet) r,
+        ];
       }
       final entities = <CadEntity>[];
       final byHandle = <int, CadEntity>{};
@@ -300,8 +316,13 @@ class DwgDrawingBuilder {
       }
     }
 
-    for (final MapEntry(key: name, value: entities) in _pictures.entries) {
-      drawing.blocks[name] = CadBlock(name, entities: entities);
+    for (final MapEntry(key: name, value: (entities, bytes))
+        in _pictures.entries) {
+      drawing.blocks[name] = CadBlock(
+        name,
+        entities: entities,
+        readSurfaces: bytes == null ? null : _surfacesOf(bytes),
+      );
     }
 
     final layouts = <CadLayout>[];
@@ -464,6 +485,25 @@ class DwgDrawingBuilder {
       _ => CadLinetypeRef.named(n),
     },
   };
+
+  /// How the visual style at [handle] shows parts.
+  CadViewStyle viewStyle(int handle) {
+    var style = CadViewStyle.wireframe;
+    if (handle == 0) return style;
+    _guard('VISUALSTYLE', () {
+      final o = open(handle)?.$1;
+      if (o == null || o.typeName != 'VISUALSTYLE') return;
+      o.readTV(); // description
+      // As in DXF group 70. The others are wireframes, or custom ones.
+      style = switch (o.data.readBL()) {
+        0 || 2 || 7 || 8 || 27 => CadViewStyle.shaded,
+        1 || 3 || 9 || 23 || 26 => CadViewStyle.shadedWithEdges,
+        6 || 24 => CadViewStyle.hidden,
+        _ => CadViewStyle.wireframe,
+      };
+    }, handle);
+    return style;
+  }
 
   final _dimStyles = <int, CadDimStyle>{};
 

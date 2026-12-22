@@ -1260,7 +1260,8 @@ void main() {
           .whereType<CadStroke>()
           .single;
       expect(twisted.points[2], closeTo(50, 1e-9));
-      expect(twisted.points[3], closeTo(49, 1e-9));
+      // Counter-clockwise, as nanoCAD plots it.
+      expect(twisted.points[3], closeTo(51, 1e-9));
       // Looking along +Y at the XZ plane the line still runs along X.
       final side = (dl.primitives[2] as CadClipGroup).children
           .whereType<CadStroke>()
