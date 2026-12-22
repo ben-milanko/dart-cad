@@ -230,6 +230,26 @@ class AppLocalizationsVi extends AppLocalizations {
   String get saveAsDxf => 'Lưu dưới dạng DXF…';
 
   @override
+  String get addShxFonts => 'Thêm phông chữ SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã thêm $countString phông chữ SHX',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Không có tệp nào là phông chữ SHX';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

@@ -236,6 +236,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveAsDxf => 'حفظ بتنسيق DXF…';
 
   @override
+  String get addShxFonts => 'إضافة خطوط SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمت إضافة $countString خط SHX',
+      many: 'تمت إضافة $countString خط SHX',
+      few: 'تمت إضافة $countString خطوط SHX',
+      two: 'تمت إضافة خطي SHX',
+      one: 'تمت إضافة خط SHX واحد',
+      zero: 'لم تتم إضافة أي خط SHX',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'لا يوجد خط SHX بين هذه الملفات';
+
+  @override
   String get language => 'اللغة';
 
   @override

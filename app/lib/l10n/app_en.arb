@@ -322,6 +322,24 @@
   "@saveAsDxf": {
     "description": "File menu item."
   },
+  "addShxFonts": "Add SHX fonts…",
+  "@addShxFonts": {
+    "description": "File menu item: picks AutoCAD font files (.shx) to draw text with."
+  },
+  "shxFontsAdded": "{count, plural, =1{1 SHX font added} other{{count} SHX fonts added}}",
+  "@shxFontsAdded": {
+    "description": "Brief message after adding font files.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noShxFonts": "None of those files is an SHX font",
+  "@noShxFonts": {
+    "description": "Brief message when none of the files picked can be used."
+  },
   "language": "Language",
   "@language": {
     "description": "File menu submenu: the app language."

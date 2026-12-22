@@ -145,12 +145,13 @@ class CadPictureRecorder {
     Path? batch;
     int? batchColor;
     var batchWidth = 0.0;
+    var batchPaint = foreground;
     void flush() {
       if (batch != null) {
         canvas.drawPath(
           batch!,
           stroke
-            ..color = _color(batchColor!)
+            ..color = batchPaint
             ..strokeWidth = batchWidth,
         );
         batch = null;
@@ -163,9 +164,23 @@ class CadPictureRecorder {
         flush();
         batch = Path();
         batchColor = color;
+        batchPaint = _color(color);
         batchWidth = width;
       }
     }
+
+    void text(CadTextRun t) => _drawText(canvas, t, flush, (ink, matrix) {
+      final width = _width(t.lineweight);
+      if (batch == null || batchPaint != ink.color || batchWidth != width) {
+        flush();
+        batch = Path();
+        batchPaint = ink.color;
+        batchWidth = width;
+      }
+      // Not a colour that [start] would add to.
+      batchColor = null;
+      batch!.addPath(ink.path, Offset.zero, matrix4: matrix);
+    });
 
     final points = <Offset>[];
     void draw(List<CadPrimitive> primitives) {
@@ -223,14 +238,13 @@ class CadPictureRecorder {
             }
             canvas.drawPath(path, fill..color = _color(p.color));
           case CadTextRun():
-            flush();
-            _drawText(canvas, p);
+            text(p);
           case CadRaster():
             // Highlights and previews show the frame alone.
             if (colorOverride != null) continue;
             flush();
             if (!images.containsKey(p.file)) {
-              if (p.name case final name?) _drawText(canvas, name);
+              if (p.name case final name?) text(name);
             } else if (images[p.file] case final image?) {
               _drawImage(canvas, p, image);
             }
@@ -311,9 +325,17 @@ class CadPictureRecorder {
   /// this big fills most of a phone screen per letter.
   static const maxGlyphDevicePixels = 1024.0;
 
-  void _drawText(Canvas canvas, CadTextRun t) {
+  /// Draws [t], after [flush] when anything goes straight on the canvas.
+  /// Its lines in SHX fonts go to [ink], with a matrix to the picture.
+  void _drawText(
+    Canvas canvas,
+    CadTextRun t,
+    void Function() flush,
+    void Function(CadTextInk ink, Float64List matrix) ink,
+  ) {
     if (t.height <= 0 || !t.height.isFinite) return;
     final ppu = pixelsPerUnit;
+    var glyphs = true;
     if (ppu != null) {
       // The picture is shown at up to twice ppu (see CadView's zoom
       // buckets).
@@ -325,29 +347,36 @@ class CadPictureRecorder {
           2 *
           devicePixelRatio *
           math.max(tallest, broadest * t.widthFactor);
-      if (px * 2 < minTextPixels || widest > maxGlyphDevicePixels) return;
+      glyphs = widest <= maxGlyphDevicePixels;
+      if (px * 2 < minTextPixels || !glyphs && t.strokeFonts == null) return;
     }
     // Lay out at a fixed size and scale, so tiny or huge drawing units
     // don't hit font-size limits.
     final k = t.height / CadTextLayout.capHeight;
     final layout = _layout(t, k);
     final (sx, dx, dy) = _place(t, layout, k);
-    canvas.save();
-    canvas.translate(t.x - origin.dx, -(t.y - origin.dy));
-    canvas.rotate(-t.rotation);
-    if (t.oblique != 0) {
-      canvas.transform(
-        Float64List.fromList([
-          1, 0, 0, 0, //
-          -math.tan(t.oblique), 1, 0, 0,
-          0, 0, 1, 0,
-          0, 0, 0, 1,
-        ]),
-      );
+    final c = math.cos(t.rotation), s = math.sin(t.rotation);
+    final slant = math.tan(t.oblique);
+    // Scaled, slanted, turned, then moved to its place.
+    final ux = c * sx, uy = -s * sx;
+    final vx = (s - c * slant) * k, vy = (c + s * slant) * k;
+    final matrix = Float64List.fromList([
+      ux, uy, 0, 0, //
+      vx, vy, 0, 0,
+      0, 0, 1, 0,
+      t.x - origin.dx + ux * dx + vx * dy,
+      -(t.y - origin.dy) + uy * dx + vy * dy, 0, 1,
+    ]);
+    if (glyphs && layout.hasGlyphs) {
+      flush();
+      canvas.save();
+      canvas.transform(matrix);
+      layout.paint(canvas, Offset.zero);
+      canvas.restore();
     }
-    canvas.scale(sx, k);
-    layout.paint(canvas, Offset(dx, dy));
-    canvas.restore();
+    for (final i in layout.ink) {
+      ink(i, matrix);
+    }
   }
 
   /// Horizontal scale and top-left corner of [layout], which holds [t] at
@@ -443,6 +472,7 @@ class CadPictureRecorder {
       t.text,
       color.toARGB32(),
       fontFamily ?? CadTextLayout.fontKey(t.font),
+      fontFamily == null ? t.strokeFace(CadTextFormat.plain) : null,
       t.anchorX,
       maxWidth,
       paragraphs == null
@@ -450,6 +480,8 @@ class CadPictureRecorder {
           // Colours inside the text depend on these too.
           : (
               CadTextParagraphsKey(paragraphs),
+              t.strokeFonts,
+              t.bigFont,
               t.widthFactor,
               foreground,
               colorOverride,

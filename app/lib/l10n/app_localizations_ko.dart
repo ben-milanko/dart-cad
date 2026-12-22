@@ -228,6 +228,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveAsDxf => 'DXF로 저장…';
 
   @override
+  String get addShxFonts => 'SHX 글꼴 추가…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'SHX 글꼴 $countString개를 추가했습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => '선택한 파일 중 SHX 글꼴이 없습니다';
+
+  @override
   String get language => '언어';
 
   @override

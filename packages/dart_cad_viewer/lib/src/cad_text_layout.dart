@@ -57,6 +57,17 @@ class CadTextLayout {
   static const capHeight = 0.7 * fontSize;
 
   final List<_Part> _parts;
+
+  /// Lines of the text in SHX fonts, which [paint] leaves to the caller: at
+  /// this layout's scale their width would be squeezed with the text.
+  late final List<CadTextInk> ink = () {
+    final out = <CadTextInk>[];
+    for (final p in _parts) {
+      p.addInk(out);
+    }
+    return out;
+  }();
+
   final double width, height;
 
   /// First baseline, and the top of the capitals above it.
@@ -64,6 +75,11 @@ class CadTextLayout {
 
   /// Width factor all the text shares, left for the caller to apply.
   final double widthFactor;
+
+  /// Whether [paint] draws anything.
+  late final bool hasGlyphs = _parts.any(
+    (p) => p.boxes.isEmpty || p.boxes.any((b) => b.hasGlyphs) || p.hasText,
+  );
 
   void paint(Canvas canvas, Offset offset) {
     for (final p in _parts) {
@@ -124,6 +140,11 @@ class _Part {
   Offset offset;
   final List<_Box> boxes;
 
+  /// Whether there are characters outside [boxes].
+  bool get hasText => painter.plainText.runes.any(
+    (r) => r != 0xFFFC && String.fromCharCode(r).trim().isNotEmpty,
+  );
+
   void paint(Canvas canvas, Offset origin) {
     final at = origin + offset;
     painter.paint(canvas, at);
@@ -135,12 +156,28 @@ class _Part {
     }
   }
 
+  void addInk(List<CadTextInk> out) {
+    if (boxes.isEmpty) return;
+    final places = painter.inlinePlaceholderBoxes!;
+    for (var i = 0; i < boxes.length; i++) {
+      boxes[i].addInk(out, offset + Offset(places[i].left, places[i].top));
+    }
+  }
+
   void dispose() {
     painter.dispose();
     for (final b in boxes) {
       b.dispose();
     }
   }
+}
+
+/// Lines of one colour, for drawing with a pen.
+class CadTextInk {
+  CadTextInk(this.color);
+
+  final Color color;
+  final path = Path();
 }
 
 /// Something in a line that a [TextStyle] can't express.
@@ -151,7 +188,13 @@ abstract class _Box {
   double get ascent;
   double get descent;
 
+  /// Whether [paint] draws anything.
+  bool get hasGlyphs => true;
+
   void paint(Canvas canvas, Offset topLeft) {}
+
+  /// Adds the lines [paint] leaves out.
+  void addInk(List<CadTextInk> out, Offset topLeft) {}
 
   void dispose() {}
 }
@@ -160,6 +203,8 @@ abstract class _Box {
 class _Gap extends _Box {
   _Gap(this.width);
 
+  @override
+  bool get hasGlyphs => false;
   @override
   final double width;
   @override
@@ -204,6 +249,98 @@ class _Word extends _Box {
   void dispose() => painter.dispose();
 }
 
+/// Characters of an SHX font.
+class _Strokes extends _Box {
+  _Strokes(this.piece, this.format, this.color, this.scaleX, this._share)
+    : cap = CadTextLayout.capHeight * format.heightScale,
+      _slant = math.tan(format.oblique);
+
+  final CadStrokePiece piece;
+  final CadTextFormat format;
+  final Color color;
+  final double cap, scaleX, _slant;
+
+  /// The part of the line's height above the baseline.
+  final double _share;
+
+  @override
+  late final double width = piece.width(format.tracking) * cap * scaleX;
+
+  @override
+  bool get hasGlyphs => false;
+
+  double get _size => CadTextLayout.fontSize * format.heightScale;
+
+  // A line as high as ordinary text makes it.
+  @override
+  double get ascent => _size * 1.25 * _share;
+  @override
+  double get descent => _size * 1.25 * (1 - _share);
+
+  @override
+  void addInk(List<CadTextInk> out, Offset topLeft) {
+    if (out.isEmpty || out.last.color != color) out.add(CadTextInk(color));
+    final path = out.last.path;
+    final left = topLeft.dx, base = topLeft.dy + ascent;
+    piece.draw(tracking: format.tracking, (xy) {
+      for (var i = 0; i + 1 < xy.length; i += 2) {
+        final x = left + (xy[i] * scaleX + xy[i + 1] * _slant) * cap;
+        final y = base - xy[i + 1] * cap;
+        i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+      }
+    });
+    void rule(double up) {
+      path
+        ..moveTo(left, base - up * _size)
+        ..lineTo(left + width, base - up * _size);
+    }
+
+    if (format.underline) rule(-0.13);
+    if (format.overline) rule(0.85);
+    if (format.strike) rule(0.28);
+  }
+}
+
+/// Boxes side by side that no line breaks apart.
+class _Row extends _Box {
+  _Row(this.boxes);
+
+  final List<_Box> boxes;
+
+  @override
+  double get width => boxes.fold(0, (w, b) => w + b.width);
+  @override
+  double get ascent => boxes.fold(0, (a, b) => math.max(a, b.ascent));
+  @override
+  double get descent => boxes.fold(0, (d, b) => math.max(d, b.descent));
+
+  @override
+  bool get hasGlyphs => boxes.any((b) => b.hasGlyphs);
+
+  void _each(Offset topLeft, void Function(_Box box, Offset at) visit) {
+    var x = 0.0;
+    for (final b in boxes) {
+      visit(b, topLeft + Offset(x, ascent - b.ascent));
+      x += b.width;
+    }
+  }
+
+  @override
+  void paint(Canvas canvas, Offset topLeft) =>
+      _each(topLeft, (b, at) => b.paint(canvas, at));
+
+  @override
+  void addInk(List<CadTextInk> out, Offset topLeft) =>
+      _each(topLeft, (b, at) => b.addInk(out, at));
+
+  @override
+  void dispose() {
+    for (final b in boxes) {
+      b.dispose();
+    }
+  }
+}
+
 /// Stacked text.
 class _Stack extends _Box {
   _Stack(this.stack, this.upper, this.lower, double lineCap, Color color)
@@ -232,7 +369,7 @@ class _Stack extends _Box {
   }
 
   final CadTextStack stack;
-  final TextPainter upper, lower;
+  final _Box upper, lower;
   final double cap;
   final Paint _paint;
 
@@ -261,17 +398,9 @@ class _Stack extends _Box {
   @override
   void paint(Canvas canvas, Offset topLeft) {
     final base = topLeft.dy + ascent;
-    final left = topLeft.dx + _pad, inner = width - _pad * 2;
-    void half(TextPainter p, double x, double y) => p.paint(
-      canvas,
-      Offset(
-        x,
-        base + y - p.computeDistanceToActualBaseline(TextBaseline.alphabetic),
-      ),
-    );
+    final left = topLeft.dx + _pad;
+    _halves(topLeft, (b, at) => b.paint(canvas, at));
     if (_diagonal) {
-      half(upper, left, _upperBase);
-      half(lower, left + upper.width + _slash, _lowerBase);
       canvas.drawLine(
         Offset(left + upper.width, base + _lowerBase),
         Offset(left + upper.width + _slash, base + _upperBase - cap),
@@ -279,12 +408,6 @@ class _Stack extends _Box {
       );
       return;
     }
-    // Tolerances line up on the left, fractions are centred.
-    double x(TextPainter p) => stack.kind == CadStackKind.fraction
-        ? left + (inner - p.width) / 2
-        : left;
-    half(upper, x(upper), _upperBase);
-    half(lower, x(lower), _lowerBase);
     if (stack.kind == CadStackKind.fraction) {
       final y = base + (_upperBase + _lowerBase - cap) / 2;
       canvas.drawLine(
@@ -294,6 +417,28 @@ class _Stack extends _Box {
       );
     }
   }
+
+  void _halves(Offset topLeft, void Function(_Box half, Offset at) visit) {
+    final base = topLeft.dy + ascent;
+    final left = topLeft.dx + _pad, inner = width - _pad * 2;
+    void half(_Box b, double x, double y) =>
+        visit(b, Offset(x, base + y - b.ascent));
+    if (_diagonal) {
+      half(upper, left, _upperBase);
+      half(lower, left + upper.width + _slash, _lowerBase);
+      return;
+    }
+    // Tolerances line up on the left, fractions are centred.
+    double x(_Box b) => stack.kind == CadStackKind.fraction
+        ? left + (inner - b.width) / 2
+        : left;
+    half(upper, x(upper), _upperBase);
+    half(lower, x(lower), _lowerBase);
+  }
+
+  @override
+  void addInk(List<CadTextInk> out, Offset topLeft) =>
+      _halves(topLeft, (b, at) => b.addInk(out, at));
 
   @override
   void dispose() {
@@ -314,6 +459,31 @@ class _Builder {
 
   /// Width factor shared by all the pieces.
   double common = 1;
+
+  CadStrokeFace? _strokeFace(CadTextFormat f) =>
+      fontFamily == null ? run.strokeFace(f) : null;
+
+  /// [text] in [face], or where that lacks a character in the platform's
+  /// font. [scale] is the width factor on top of the shared one.
+  _Box _stroked(
+    CadStrokeFace face,
+    String text,
+    CadTextFormat f,
+    TextStyle style,
+    double scale,
+  ) {
+    final boxes = [
+      for (final p in face.split(text))
+        p.isStroked
+            ? _Strokes(p, f, style.color!, scale, _metricsOf(style).$2)
+            : _Word(
+                _painter(TextSpan(text: p.text, style: style))..layout(),
+                scale,
+                f.oblique,
+              ),
+    ];
+    return boxes.length == 1 ? boxes.single : _Row(boxes);
+  }
 
   CadFont _fontOf(CadTextFormat f) => CadTextLayout._font(f.font ?? run.font);
 
@@ -373,7 +543,12 @@ class _Builder {
 
   CadTextLayout build() {
     final paragraphs = run.paragraphs;
-    return paragraphs == null ? _plain() : _formatted(paragraphs);
+    if (paragraphs != null) return _formatted(paragraphs);
+    if (_strokeFace(CadTextFormat.plain) == null) return _plain();
+    return _formatted([
+      for (final line in run.text.split('\n'))
+        CadTextParagraph([CadTextSpan(line)]),
+    ]);
   }
 
   CadTextLayout _plain() {
@@ -548,8 +723,10 @@ class _Builder {
       final style = _style(format);
       switch (piece) {
         case CadTextStack(:final upper, :final lower):
-          TextPainter half(String s) =>
-              _painter(TextSpan(text: s, style: style))..layout();
+          final face = _strokeFace(format);
+          _Box half(String s) => face == null
+              ? _Word(_painter(TextSpan(text: s, style: style))..layout(), 1, 0)
+              : _stroked(face, s, format.copyWith(oblique: 0), style, 1);
           add(
             _Stack(
               piece,
@@ -562,12 +739,17 @@ class _Builder {
         case CadTextSpan(:final text):
           lineScale = format.heightScale;
           final scale = _widthOf(format) / common;
+          final face = _strokeFace(format);
           final boxed = scale != 1 || format.oblique != 0;
           for (final (i, bit) in text.split('\t').indexed) {
             if (i > 0) {
               final probe = _measure(spans, boxes, align);
               final at = x + probe;
               add(_Gap(_nextStop(at, f, unit) - at));
+            }
+            if (face != null) {
+              _strokedWords(bit, face, format, style, scale, add, spans);
+              continue;
             }
             if (!boxed) {
               if (bit.isNotEmpty) spans.add(TextSpan(text: bit, style: style));
@@ -599,6 +781,79 @@ class _Builder {
     final painter = _assemble(spans, boxes, align)..layout();
     return _Part(painter, Offset.zero, boxes);
   }
+
+  /// Adds [text] so that lines can break where they would in other text.
+  void _strokedWords(
+    String text,
+    CadStrokeFace face,
+    CadTextFormat format,
+    TextStyle style,
+    double scale,
+    void Function(_Box) add,
+    List<InlineSpan> spans,
+  ) {
+    // Lines through or under the text have to run on under its spaces.
+    final ruled = format.underline || format.overline || format.strike;
+    final cap = CadTextLayout.capHeight * format.heightScale * scale;
+    for (final m in (ruled ? _ruledWords : _words).allMatches(text)) {
+      final word = m[0]!;
+      if (!ruled && word.trim().isEmpty) {
+        // A space of the ordinary font, in the size that makes it as wide,
+        // on a line as high as the rest. (Letter spacing would do, but the
+        // engine puts half of it before the first box of the line.)
+        final width = face.widthOf(word) * format.tracking * cap;
+        final size = math.max(1.0, width / word.length / _metricsOf(style).$1);
+        spans.add(
+          TextSpan(
+            text: word,
+            style: style.copyWith(
+              fontSize: size,
+              height: 1.25 * style.fontSize! / size,
+              letterSpacing: 0,
+            ),
+          ),
+        );
+        continue;
+      }
+      // Chinese and Japanese break between any two characters.
+      for (final part in _wide.allMatches(word)) {
+        add(_stroked(face, part[0]!, format, style, scale));
+      }
+    }
+  }
+
+  static final _metrics = <String?, (double, double)>{};
+
+  /// Of [style]'s font: the width of a space at size 1, and the part of a
+  /// line's height that is above the baseline.
+  static (double space, double ascent) _metricsOf(TextStyle style) =>
+      _metrics[style.fontFamily] ??= () {
+        TextPainter lay(String text) => _painter(
+          TextSpan(
+            text: text,
+            style: TextStyle(
+              fontFamily: style.fontFamily,
+              fontFamilyFallback: style.fontFamilyFallback,
+              fontSize: CadTextLayout.fontSize,
+              height: 1.25,
+            ),
+          ),
+        )..layout();
+        final apart = lay('n n'), together = lay('nn');
+        final space = (apart.width - together.width) / CadTextLayout.fontSize;
+        final ascent =
+            apart.computeDistanceToActualBaseline(TextBaseline.alphabetic) /
+            apart.height;
+        apart.dispose();
+        together.dispose();
+        return (math.max(0.05, space), ascent);
+      }();
+
+  static final _ruledWords = RegExp(r'\S+\s*|\s+');
+  static final _wide = RegExp(
+    r'[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFF60]'
+    r'|[^\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFF60]+',
+  );
 
   static double _measure(
     List<InlineSpan> spans,
