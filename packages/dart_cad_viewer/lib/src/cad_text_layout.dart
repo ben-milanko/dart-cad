@@ -551,18 +551,37 @@ class _Builder {
     ]);
   }
 
+  /// Wraps [painter] at [width], but never inside a word: like in AutoCAD,
+  /// one that is wider sticks out.
+  static void _wrap(TextPainter painter, double width) {
+    // The longest word is only known while none is broken up.
+    painter.layout();
+    if (width.isInfinite) return;
+    painter.layout(
+      maxWidth: math.max(width, painter.minIntrinsicWidth.ceilToDouble()),
+    );
+  }
+
   CadTextLayout _plain() {
     common = _widthOf(CadTextFormat.plain);
+    final wrap = maxWidth / common;
     final painter = _painter(
       TextSpan(text: run.text, style: _style(CadTextFormat.plain)),
       align: _runAlign,
-    )..layout(maxWidth: maxWidth / common);
+    );
+    _wrap(painter, wrap);
+    final width = math.min(painter.width, wrap);
+    final share = switch (_runAlign) {
+      TextAlign.center => 0.5,
+      TextAlign.right => 1.0,
+      _ => 0.0,
+    };
     final baseline = painter.computeDistanceToActualBaseline(
       TextBaseline.alphabetic,
     );
     return CadTextLayout._(
-      [_Part(painter, Offset.zero, const [])],
-      width: painter.width,
+      [_Part(painter, Offset((width - painter.width) * share, 0), const [])],
+      width: width,
       height: painter.height,
       baseline: baseline,
       capTop: baseline - CadTextLayout.capHeight,
@@ -615,7 +634,7 @@ class _Builder {
       }
       final part = _paragraph(pieces, align, first - left, x, f, unit);
       final room = math.max(CadTextLayout.capHeight, wrap - x - f.right * unit);
-      part.painter.layout(maxWidth: room);
+      _wrap(part.painter, room);
       double base(_Part p) =>
           p.painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
       var line = base(part);
@@ -640,7 +659,7 @@ class _Builder {
         for (final p in [?label, part]) p.offset.dy + p.painter.height,
       ].reduce(math.max);
     }
-    if (wrap.isFinite) width = math.max(width, wrap);
+    if (wrap.isFinite) width = wrap;
     // Each paragraph was laid out as wide as its text; put it where it
     // belongs in the full width.
     for (final (start, end, share) in spares) {
