@@ -1149,4 +1149,107 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => 'تغيير حجم الكائنات وفق نقاط المحاذاة؟ <لا>';
+
+  @override
+  String get commandDonut => 'حلقة';
+
+  @override
+  String get helpSpline => 'منحنى ناعم عبر نقاط';
+
+  @override
+  String get helpXline => 'خط إنشاء بلا نهايات';
+
+  @override
+  String get helpRay => 'خط يبدأ من نقطة ولا ينتهي';
+
+  @override
+  String get helpDonut => 'حلقة أو قرص معبأ';
+
+  @override
+  String get helpList => 'عرض طبقة الكائنات وموضعها وحجمها';
+
+  @override
+  String get helpId => 'عرض إحداثيات نقطة';
+
+  @override
+  String get keywordHorizontal => 'أفقي';
+
+  @override
+  String get keywordVertical => 'رأسي';
+
+  @override
+  String get keywordBisect => 'منصف';
+
+  @override
+  String get keywordThrough => 'عبر نقطة';
+
+  @override
+  String get keywordMethod => 'الطريقة';
+
+  @override
+  String get keywordFit => 'ملاءمة';
+
+  @override
+  String get keywordControl => 'تحكم';
+
+  @override
+  String get promptThroughPoint => 'حدد نقطة المرور';
+
+  @override
+  String get promptXlineAngle => 'أدخل زاوية الخط <0>';
+
+  @override
+  String get promptSelectLine => 'حدد خطًا مستقيمًا';
+
+  @override
+  String get promptAngleVertex => 'حدد رأس الزاوية';
+
+  @override
+  String get promptAngleStart => 'حدد نقطة بداية الزاوية';
+
+  @override
+  String get promptAngleEnd => 'حدد نقطة نهاية الزاوية';
+
+  @override
+  String get promptOffsetOrThrough => 'حدد مسافة الإزاحة <عبر نقطة>';
+
+  @override
+  String get noteNotALine => 'هذا الكائن ليس خطًا مستقيمًا';
+
+  @override
+  String get promptSplineMethod => 'الرسم عبر نقاط الملاءمة أم بنقاط التحكم؟';
+
+  @override
+  String get promptFirstControlPoint => 'حدد نقطة التحكم الأولى';
+
+  @override
+  String get promptNextControlPoint => 'حدد نقطة التحكم التالية';
+
+  @override
+  String get promptStartTangent => 'حدد مماس البداية (Enter لنهاية طبيعية)';
+
+  @override
+  String get promptEndTangent => 'حدد مماس النهاية (Enter لنهاية طبيعية)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'حدد القطر الداخلي <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'حدد القطر الخارجي <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'حدد مركز الحلقة (Enter للإنهاء)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'الكائنات: $countString، الطول الإجمالي $length';
+  }
 }

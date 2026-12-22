@@ -2182,6 +2182,192 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Scale objects to the alignment points? <No>'**
   String get promptAlignScale;
+
+  /// Command name in Undo labels (DONUT: a filled ring).
+  ///
+  /// In en, this message translates to:
+  /// **'Donut'**
+  String get commandDonut;
+
+  /// Help for SPLINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth curve through points'**
+  String get helpSpline;
+
+  /// Help for XLINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Construction line without ends'**
+  String get helpXline;
+
+  /// Help for RAY.
+  ///
+  /// In en, this message translates to:
+  /// **'Line that starts at a point and never ends'**
+  String get helpRay;
+
+  /// Help for DONUT.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled ring or disc'**
+  String get helpDonut;
+
+  /// Help for LIST.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the layer, position and size of objects'**
+  String get helpList;
+
+  /// Help for ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the coordinates of a point'**
+  String get helpId;
+
+  /// XLINE option: level lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal'**
+  String get keywordHorizontal;
+
+  /// XLINE option: upright lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical'**
+  String get keywordVertical;
+
+  /// XLINE option: a line that halves an angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bisect'**
+  String get keywordBisect;
+
+  /// XLINE Offset option: go through a point instead of keeping a distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Through'**
+  String get keywordThrough;
+
+  /// SPLINE option: choose between fit and control points.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get keywordMethod;
+
+  /// SPLINE Method option: the curve passes through the points.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get keywordFit;
+
+  /// SPLINE Method option: control points pull the curve.
+  ///
+  /// In en, this message translates to:
+  /// **'Control'**
+  String get keywordControl;
+
+  /// Command prompt (XLINE, RAY).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify through point'**
+  String get promptThroughPoint;
+
+  /// Command prompt (XLINE Angle). 0 is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter angle of line <0>'**
+  String get promptXlineAngle;
+
+  /// Command prompt (XLINE Offset, and Angle Reference): click a straight line.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a straight line'**
+  String get promptSelectLine;
+
+  /// Command prompt (XLINE Bisect): the corner of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle vertex point'**
+  String get promptAngleVertex;
+
+  /// Command prompt (XLINE Bisect): a point on the first side of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle start point'**
+  String get promptAngleStart;
+
+  /// Command prompt (XLINE Bisect): a point on the second side of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle end point'**
+  String get promptAngleEnd;
+
+  /// Command prompt (XLINE Offset). Through is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify offset distance <Through>'**
+  String get promptOffsetOrThrough;
+
+  /// XLINE: the object clicked is not a straight line.
+  ///
+  /// In en, this message translates to:
+  /// **'That object isn\'t a straight line'**
+  String get noteNotALine;
+
+  /// Command prompt (SPLINE Method).
+  ///
+  /// In en, this message translates to:
+  /// **'Draw through fit points or by control points?'**
+  String get promptSplineMethod;
+
+  /// Command prompt (SPLINE by control points).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first control point'**
+  String get promptFirstControlPoint;
+
+  /// Command prompt (SPLINE by control points).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify next control point'**
+  String get promptNextControlPoint;
+
+  /// Command prompt (SPLINE): direction at the start. Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify start tangent (Enter for a natural end)'**
+  String get promptStartTangent;
+
+  /// Command prompt (SPLINE): direction at the end. Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify end tangent (Enter for a natural end)'**
+  String get promptEndTangent;
+
+  /// Command prompt (DONUT). {diameter} is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify inside diameter <{diameter}>'**
+  String promptDonutInner(String diameter);
+
+  /// Command prompt (DONUT). {diameter} is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify outside diameter <{diameter}>'**
+  String promptDonutOuter(String diameter);
+
+  /// Command prompt (DONUT). Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify center of donut (Enter to finish)'**
+  String get promptDonutCenter;
+
+  /// LIST: how many objects were selected and the length of all together.
+  ///
+  /// In en, this message translates to:
+  /// **'Objects: {count}, total length {length}'**
+  String noteListTotal(int count, String length);
 }
 
 class _DartCadViewerLocalizationsDelegate

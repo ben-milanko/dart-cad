@@ -1171,4 +1171,111 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Objekte anhand der Ausrichtepunkte skalieren? <Nein>';
+
+  @override
+  String get commandDonut => 'Ring';
+
+  @override
+  String get helpSpline => 'Glatte Kurve durch Punkte';
+
+  @override
+  String get helpXline => 'Konstruktionslinie ohne Enden';
+
+  @override
+  String get helpRay => 'Linie, die an einem Punkt beginnt und nie endet';
+
+  @override
+  String get helpDonut => 'Gefüllter Ring oder gefüllte Scheibe';
+
+  @override
+  String get helpList => 'Layer, Position und Größe von Objekten anzeigen';
+
+  @override
+  String get helpId => 'Koordinaten eines Punkts anzeigen';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertikal';
+
+  @override
+  String get keywordBisect => 'Winkelhalbierende';
+
+  @override
+  String get keywordThrough => 'Durch Punkt';
+
+  @override
+  String get keywordMethod => 'Methode';
+
+  @override
+  String get keywordFit => 'Anpassen';
+
+  @override
+  String get keywordControl => 'Kontrollpunkte';
+
+  @override
+  String get promptThroughPoint => 'Durch Punkt angeben';
+
+  @override
+  String get promptXlineAngle => 'Winkel der Linie eingeben <0>';
+
+  @override
+  String get promptSelectLine => 'Gerade Linie wählen';
+
+  @override
+  String get promptAngleVertex => 'Scheitelpunkt des Winkels angeben';
+
+  @override
+  String get promptAngleStart => 'Startpunkt des Winkels angeben';
+
+  @override
+  String get promptAngleEnd => 'Endpunkt des Winkels angeben';
+
+  @override
+  String get promptOffsetOrThrough => 'Abstand angeben <Durch Punkt>';
+
+  @override
+  String get noteNotALine => 'Dieses Objekt ist keine gerade Linie';
+
+  @override
+  String get promptSplineMethod =>
+      'Durch Anpassungspunkte oder mit Kontrollpunkten zeichnen?';
+
+  @override
+  String get promptFirstControlPoint => 'Ersten Kontrollpunkt angeben';
+
+  @override
+  String get promptNextControlPoint => 'Nächsten Kontrollpunkt angeben';
+
+  @override
+  String get promptStartTangent =>
+      'Starttangente angeben (Enter für natürliches Ende)';
+
+  @override
+  String get promptEndTangent =>
+      'Endtangente angeben (Enter für natürliches Ende)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Innendurchmesser angeben <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Außendurchmesser angeben <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Zentrum des Rings angeben (Enter zum Beenden)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objekte: $countString, Gesamtlänge $length';
+  }
 }

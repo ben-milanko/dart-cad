@@ -1167,4 +1167,110 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Skalakan objek ke titik penyejajaran? <Tidak>';
+
+  @override
+  String get commandDonut => 'Donat';
+
+  @override
+  String get helpSpline => 'Kurva mulus melalui titik';
+
+  @override
+  String get helpXline => 'Garis konstruksi tanpa ujung';
+
+  @override
+  String get helpRay => 'Garis yang mulai di satu titik dan tidak berakhir';
+
+  @override
+  String get helpDonut => 'Cincin atau cakram terisi';
+
+  @override
+  String get helpList => 'Tampilkan layer, posisi, dan ukuran objek';
+
+  @override
+  String get helpId => 'Tampilkan koordinat titik';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertikal';
+
+  @override
+  String get keywordBisect => 'Garis bagi';
+
+  @override
+  String get keywordThrough => 'Lewat titik';
+
+  @override
+  String get keywordMethod => 'Metode';
+
+  @override
+  String get keywordFit => 'Pas';
+
+  @override
+  String get keywordControl => 'Kontrol';
+
+  @override
+  String get promptThroughPoint => 'Tentukan titik yang dilewati';
+
+  @override
+  String get promptXlineAngle => 'Masukkan sudut garis <0>';
+
+  @override
+  String get promptSelectLine => 'Pilih garis lurus';
+
+  @override
+  String get promptAngleVertex => 'Tentukan titik sudut';
+
+  @override
+  String get promptAngleStart => 'Tentukan titik awal sudut';
+
+  @override
+  String get promptAngleEnd => 'Tentukan titik akhir sudut';
+
+  @override
+  String get promptOffsetOrThrough => 'Tentukan jarak offset <Lewat titik>';
+
+  @override
+  String get noteNotALine => 'Objek itu bukan garis lurus';
+
+  @override
+  String get promptSplineMethod =>
+      'Gambar melalui titik pas atau dengan titik kontrol?';
+
+  @override
+  String get promptFirstControlPoint => 'Tentukan titik kontrol pertama';
+
+  @override
+  String get promptNextControlPoint => 'Tentukan titik kontrol berikutnya';
+
+  @override
+  String get promptStartTangent =>
+      'Tentukan garis singgung awal (Enter untuk ujung alami)';
+
+  @override
+  String get promptEndTangent =>
+      'Tentukan garis singgung akhir (Enter untuk ujung alami)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Tentukan diameter dalam <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Tentukan diameter luar <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Tentukan pusat donat (Enter untuk selesai)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objek: $countString, panjang total $length';
+  }
 }
