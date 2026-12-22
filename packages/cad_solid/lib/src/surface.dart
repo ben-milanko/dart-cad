@@ -241,3 +241,178 @@ class TorusSurface extends RevolvedSurface {
   TorusSurface moved(Frame3 m) =>
       TorusSurface(m.moveFrame(frame), radius, tube, midTube);
 }
+
+/// A straight side or an arc of up to a third of a turn, from [a] to [b] in
+/// the XY plane, with the bulge of a polyline.
+///
+/// It is walked at the pace of a rational curve, from 0 to 1, and carries on
+/// straight beyond both ends.
+class LoftSide {
+  LoftSide(this.a, this.b, this.bulge)
+    : weight = (1 - bulge * bulge) / (1 + bulge * bulge) {
+    final k = bulge / (1 - bulge * bulge);
+    pole = CadVec3(
+      (a.x + b.x) / 2 + (b.y - a.y) * k,
+      (a.y + b.y) / 2 - (b.x - a.x) * k,
+    );
+  }
+
+  final CadVec3 a, b;
+  final double bulge;
+
+  /// Where the tangents at the ends meet, and how strongly the curve is
+  /// drawn there.
+  late final CadVec3 pole;
+  final double weight;
+
+  /// The point, first and second derivative at [u].
+  (CadVec3, CadVec3, CadVec3) at(double u) {
+    final t = u.clamp(0.0, 1.0), s = 1 - t;
+    final m = pole - a, e = b - a;
+    // From a, which keeps the rounding small.
+    final n = m * (2 * t * s * weight) + e * (t * t);
+    final n1 = m * (2 * (s - t) * weight) + e * (2 * t);
+    final n2 = m * (-4 * weight) + e * 2;
+    final d = s * s + 2 * t * s * weight + t * t;
+    final d1 = 2 * (s - t) * weight + 2 * (t - s);
+    final d2 = 4 - 4 * weight;
+    final p = n * (1 / d), v = (n1 - p * d1) * (1 / d);
+    if (t != u) return (a + p + v * (u - t), v, CadVec3.zero);
+    return (a + p, v, (n2 - v * (2 * d1) - p * d2) * (1 / d));
+  }
+}
+
+/// The straight lines that join a side at the frame's origin, [low], to one
+/// [height] further along its Z axis, [high]: a twisted plane, a slanted
+/// cone, or what lies between a line and an arc.
+///
+/// Above and below, the surface soon turns straight up and down.
+class LoftSurface extends Surface {
+  LoftSurface(super.frame, this.height, this.low, this.high);
+
+  final double height;
+  final LoftSide low, high;
+
+  /// The section that counts at a fraction [t] of the height, and how fast
+  /// that changes. The lines may cross not far beyond their ends, so they
+  /// are bent away from there.
+  static (double, double) _level(double t) {
+    const room = 0.05;
+    final over = t - t.clamp(0.0, 1.0);
+    if (over == 0) return (t, 1);
+    final k = math.exp(-over.abs() / room);
+    return (t - over + over.sign * room * (1 - k), k);
+  }
+
+  /// The curve at a fraction [t] of the height, as [LoftSide.at].
+  (CadVec3, CadVec3, CadVec3) section(double u, double t) {
+    final k = _level(t).$1;
+    final (p, v, a) = low.at(u);
+    final (q, w, b) = high.at(u);
+    return (p + (q - p) * k, v + (w - v) * k, a + (b - a) * k);
+  }
+
+  static const _pieces = 8;
+
+  /// Points and directions of both sides in even steps.
+  late final _steps = [
+    for (var i = 0; i <= _pieces; i++)
+      (low.at(i / _pieces), high.at(i / _pieces)),
+  ];
+
+  /// The place on the section at [t] nearest to [q].
+  double _foot(CadVec3 q, double t) {
+    final level = _level(t).$1;
+    // Uphill or downhill after each step, and how fast that changes on a
+    // straight line.
+    (double, double) coarse(int i) {
+      final ((p0, v0, _), (p1, v1, _)) = _steps[i];
+      final x = p0.x + (p1.x - p0.x) * level - q.x;
+      final y = p0.y + (p1.y - p0.y) * level - q.y;
+      final u = v0.x + (v1.x - v0.x) * level;
+      final v = v0.y + (v1.y - v0.y) * level;
+      return (x * u + y * v, u * u + v * v);
+    }
+
+    var (f, g) = coarse(0);
+    if (low.bulge == 0 && high.bulge == 0) return -f / g;
+    var best = 0.0, least = double.infinity;
+    void offer(double u) {
+      final d = section(u, t).$1 - q;
+      if (d.dot(d) < least) {
+        least = d.dot(d);
+        best = u;
+      }
+    }
+
+    const n = _pieces;
+    if (f > 0) offer(-f / g);
+    for (var i = 0; i < n; i++) {
+      final (f1, g1) = coarse(i + 1);
+      if (f <= 0 && f1 >= 0) {
+        var lo = i / n, hi = (i + 1) / n;
+        var u = f1 == f ? lo : lo - f * (hi - lo) / (f1 - f);
+        for (var k = 0; k < 60; k++) {
+          final (p, v, a) = section(u, t);
+          final h = (p - q).dot(v), dh = v.dot(v) + (p - q).dot(a);
+          if (h < 0) {
+            lo = u;
+          } else {
+            hi = u;
+          }
+          var next = dh > 0 ? u - h / dh : lo;
+          if (next <= lo || next >= hi) next = (lo + hi) / 2;
+          final done = (next - u).abs() < 1e-15 || hi - lo < 1e-15;
+          u = next;
+          if (done) break;
+        }
+        offer(u);
+      }
+      (f, g) = (f1, g1);
+    }
+    if (f < 0) offer(1 - f / g);
+    return best;
+  }
+
+  /// Unit normal, in the frame, at [u] on the section at [t].
+  CadVec3 _normal(double u, double t) {
+    final v = section(u, t).$2;
+    final lean = (high.at(u).$1 - low.at(u).$1) * _level(t).$2;
+    return CadVec3(
+      v.y * height,
+      -v.x * height,
+      v.x * lean.y - v.y * lean.x,
+    ).normalized();
+  }
+
+  @override
+  double distance(CadVec3 p) {
+    final l = frame.local(p), t = l.z / height, q = CadVec3(l.x, l.y);
+    final u = _foot(q, t);
+    return (q - section(u, t).$1).dot(_normal(u, t));
+  }
+
+  @override
+  CadVec3 normal(CadVec3 p) {
+    final l = frame.local(p), t = l.z / height;
+    return frame.moveVector(_normal(_foot(CadVec3(l.x, l.y), t), t));
+  }
+
+  double get _width => (low.b - low.a).length + (high.b - high.a).length;
+
+  @override
+  CadVec3 toChart(CadVec3 p) {
+    final l = frame.local(p);
+    return CadVec3(_foot(CadVec3(l.x, l.y), l.z / height) * _width / 2, l.z);
+  }
+
+  @override
+  CadVec3 fromChart(CadVec3 q) {
+    final p = section(2 * q.x / _width, q.y / height).$1;
+    return frame.at(p.x, p.y, q.y);
+  }
+
+  @override
+  LoftSurface moved(Frame3 m) =>
+      LoftSurface(m.moveFrame(frame), height, low, high);
+}

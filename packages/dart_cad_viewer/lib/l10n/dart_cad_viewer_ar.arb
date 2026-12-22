@@ -524,5 +524,12 @@
   "helpLeader": "سهم مع ملاحظة",
   "promptPolyline2d": "حدد خطًا متعددًا ثنائي الأبعاد",
   "noteCornersCut": "الزوايا المعدّلة: {done}، المتروكة كما هي: {left}",
-  "noteChamferUnsupported": "يعمل CHAMFER على الخطوط وعلى مقطعين من خط متعدد واحد ثنائي الأبعاد."
+  "noteChamferUnsupported": "يعمل CHAMFER على الخطوط وعلى مقطعين من خط متعدد واحد ثنائي الأبعاد.",
+  "keywordArea": "المساحة",
+  "keywordDimensions": "الأبعاد",
+  "promptLineWidth": "حدد عرض الخط <{width}>",
+  "promptRectArea": "أدخل مساحة المستطيل",
+  "promptRectWidth": "حدد عرض المستطيل",
+  "promptRectHeight": "حدد ارتفاع المستطيل",
+  "promptRectSide": "انقر على جهة الركن التي يقع فيها المستطيل"
 }

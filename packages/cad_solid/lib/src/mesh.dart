@@ -104,8 +104,9 @@ class TriMesh {
     return (lo, hi);
   }
 
-  /// Every edge with the triangles on it.
-  Map<(int, int), List<int>> _edges() {
+  /// Every edge, as a pair of [points] indexes with the lower first, with
+  /// the triangles on it.
+  Map<(int, int), List<int>> edgeTriangles() {
     final edges = <(int, int), List<int>>{};
     for (var i = 0; i < triangles.length; i++) {
       final a = triangles[i], b = triangles[i - i % 3 + (i + 1) % 3];
@@ -134,7 +135,7 @@ class TriMesh {
         !(smoothFaces && faces[a] == faces[b]) &&
         normal(a).dot(normal(b)) < limit;
     return [
-      for (final MapEntry(:key, :value) in _edges().entries)
+      for (final MapEntry(:key, :value) in edgeTriangles().entries)
         if (!seams.contains(key) &&
             (value.length != 2 || sharp(value[0], value[1])))
           key,

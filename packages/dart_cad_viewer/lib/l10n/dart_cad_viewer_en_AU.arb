@@ -524,5 +524,12 @@
   "helpLeader": "Arrow with a note",
   "promptPolyline2d": "Select a 2D polyline",
   "noteCornersCut": "Corners changed: {done}, left as they were: {left}",
-  "noteChamferUnsupported": "CHAMFER works on lines, and on two segments of one 2D polyline."
+  "noteChamferUnsupported": "CHAMFER works on lines, and on two segments of one 2D polyline.",
+  "keywordArea": "Area",
+  "keywordDimensions": "Dimensions",
+  "promptLineWidth": "Specify line width <{width}>",
+  "promptRectArea": "Enter area of the rectangle",
+  "promptRectWidth": "Specify width of the rectangle",
+  "promptRectHeight": "Specify height of the rectangle",
+  "promptRectSide": "Click on the side of the corner where the rectangle goes"
 }
