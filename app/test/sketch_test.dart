@@ -620,6 +620,32 @@ void main() {
       m.tool = SketchTool.line;
       await t.pump();
       expect(find.textContaining('The outline is open'), findsNothing);
+      // A finger adds with each tap, and clears beside everything.
+      m
+        ..tap(0, 0, 1)
+        ..tap(40, 0, 1)
+        ..tap(40, 30, 1)
+        ..tool = SketchTool.select;
+      await t.tap(find.byTooltip('Zoom extents'));
+      await t.pump();
+      await t.tapAt(at(t, 20, 0));
+      await t.tapAt(at(t, 40, 15));
+      await t.pump();
+      expect(m.selected, hasLength(2));
+      await t.tapAt(at(t, 10, 25));
+      await t.pump();
+      expect(m.selected, isEmpty);
+      // Two fingers spread to zoom in.
+      final apart = at(t, 40, 0) - at(t, 0, 0);
+      final one = await t.startGesture(at(t, 10, 20));
+      final two = await t.startGesture(at(t, 30, 20));
+      await one.moveBy(const Offset(-60, 0));
+      await two.moveBy(const Offset(60, 0));
+      await one.moveBy(const Offset(-20, 0));
+      await t.pump();
+      await one.up();
+      await two.up();
+      expect((at(t, 40, 0) - at(t, 0, 0)).dx, greaterThan(apart.dx * 1.2));
       // The wheel zooms about the pointer.
       final view = t.state<SketchViewState>(find.byType(SketchView));
       final still = view.toScreen(20, 10);
@@ -680,8 +706,26 @@ void main() {
         ..tap(30, 12.5, 1)
         ..toggleConstruction();
       size(40, 8, [(20, 0), (48, 20)]);
+      final angle = _last(m);
       m.tool = SketchTool.select;
       m.select(sides[0]);
+      final shot = Platform.environment['SHOT'];
+      if (shot != null) {
+        final fonts =
+            '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/'
+            'material_fonts';
+        for (final (family, file) in [
+          ('Roboto', 'Roboto-Regular.ttf'),
+          ('MaterialIcons', 'MaterialIcons-Regular.otf'),
+        ]) {
+          final bytes = File('$fonts/$file').readAsBytesSync();
+          await t.runAsync(
+            (FontLoader(
+              family,
+            )..addFont(Future.value(ByteData.sublistView(bytes)))).load,
+          );
+        }
+      }
       final key = GlobalKey();
       t.view
         ..physicalSize = const Size(1200, 800)
@@ -717,16 +761,45 @@ void main() {
       }
       await mouse.removePointer();
       m.tool = SketchTool.select;
-      m.select(sides[0]);
+      // A dimension's text selects it and can be moved.
+      await t.tapAt(at(t, 40, 8), kind: PointerDeviceKind.mouse);
+      await t.pumpAndSettle();
+      expect(m.selected, {angle.id});
+      await t.enterText(find.byType(TextField).last, '25');
+      await t.testTextInput.receiveAction(TextInputAction.done);
       await t.pump();
-      if (Platform.environment['SHOT'] case final path?) {
+      expect(
+        m.sketch.constraint(angle.id).value,
+        closeTo(25 * math.pi / 180, 1e-9),
+      );
+      await t.dragFrom(
+        at(t, 40, 8),
+        at(t, 45, 10) - at(t, 40, 8),
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pump();
+      expect(m.sketch.constraint(angle.id).label!.$1, closeTo(45, 0.1));
+      await t.tap(find.byTooltip('Delete').last);
+      await t.pump();
+      expect(m.sketch.hasConstraint(angle.id), isFalse);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyZ);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.control);
+      m.select(sides[0]);
+      await t.tap(find.byTooltip('Zoom extents'));
+      await t.pump();
+      // Every mark there is.
+      for (final rule in SketchRule.values) {
+        expect(sketchGlyph(rule), isNotEmpty);
+      }
+      if (shot != null) {
         await t.runAsync(() async {
           final image =
               await (key.currentContext!.findRenderObject()!
                       as RenderRepaintBoundary)
-                  .toImage();
+                  .toImage(pixelRatio: 2);
           final png = await image.toByteData(format: ui.ImageByteFormat.png);
-          File(path).writeAsBytesSync(png!.buffer.asUint8List());
+          File(shot).writeAsBytesSync(png!.buffer.asUint8List());
         });
       }
     });

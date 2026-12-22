@@ -17,10 +17,10 @@ String sketchGlyph(SketchRule rule) => switch (rule) {
   SketchRule.collinear => '―',
   SketchRule.tangent => '○',
   SketchRule.equal => '=',
-  SketchRule.symmetric => '⋈',
+  SketchRule.symmetric => '↔',
   SketchRule.concentric => '◎',
   SketchRule.midpoint => '△',
-  SketchRule.fixed => '⚓',
+  SketchRule.fixed => '×',
   _ => '•',
 };
 
@@ -187,6 +187,7 @@ class SketchViewState extends State<SketchView> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final font = Theme.of(context).textTheme.bodyMedium?.fontFamily;
     return LayoutBuilder(
       builder: (context, box) {
         if (_size != box.biggest) {
@@ -252,7 +253,7 @@ class SketchViewState extends State<SketchView> {
                       listenable: _m,
                       builder: (context, _) => CustomPaint(
                         size: Size.infinite,
-                        painter: _SketchPainter(this, scheme, _hover),
+                        painter: _SketchPainter(this, scheme, _hover, font),
                       ),
                     ),
                   ),
@@ -417,11 +418,12 @@ class DimensionShape {
 }
 
 class _SketchPainter extends CustomPainter {
-  _SketchPainter(this.view, this.scheme, this.hover);
+  _SketchPainter(this.view, this.scheme, this.hover, this.font);
 
   final SketchViewState view;
   final ColorScheme scheme;
   final Offset? hover;
+  final String? font;
 
   Color get _accent => const Color(0xFFFF9800);
 
@@ -441,7 +443,7 @@ class _SketchPainter extends CustomPainter {
     final p = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(color: color, fontSize: size),
+        style: TextStyle(color: color, fontSize: size, fontFamily: font),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
