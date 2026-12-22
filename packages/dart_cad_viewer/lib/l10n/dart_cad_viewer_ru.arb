@@ -531,5 +531,13 @@
   "promptRectArea": "Введите площадь прямоугольника",
   "promptRectWidth": "Ширина прямоугольника",
   "promptRectHeight": "Высота прямоугольника",
-  "promptRectSide": "Щёлкните с той стороны от угла, где будет прямоугольник"
+  "promptRectSide": "Щёлкните с той стороны от угла, где будет прямоугольник",
+  "keywordTwoTangents": "2 касания, радиус",
+  "keywordThreeTangents": "3 касания",
+  "promptTangentFirst": "Выберите первый объект, которого касается круг",
+  "promptTangentSecond": "Выберите второй объект, которого касается круг",
+  "promptTangentThird": "Выберите третий объект, которого касается круг",
+  "promptTangentRadius": "Радиус круга <{radius}>",
+  "noteTangentUnsupported": "Круг может касаться отрезков, дуг, кругов и 2D-полилиний.",
+  "noteNoTangentCircle": "Нет такого круга, который касается этих объектов."
 }

@@ -531,5 +531,13 @@
   "promptRectArea": "Podaj pole prostokąta",
   "promptRectWidth": "Określ szerokość prostokąta",
   "promptRectHeight": "Określ wysokość prostokąta",
-  "promptRectSide": "Kliknij po tej stronie narożnika, po której ma leżeć prostokąt"
+  "promptRectSide": "Kliknij po tej stronie narożnika, po której ma leżeć prostokąt",
+  "keywordTwoTangents": "2 styczne, promień",
+  "keywordThreeTangents": "3 styczne",
+  "promptTangentFirst": "Wybierz pierwszy obiekt styczny do okręgu",
+  "promptTangentSecond": "Wybierz drugi obiekt styczny do okręgu",
+  "promptTangentThird": "Wybierz trzeci obiekt styczny do okręgu",
+  "promptTangentRadius": "Określ promień okręgu <{radius}>",
+  "noteTangentUnsupported": "Okrąg może być styczny do linii, łuków, okręgów i polilinii 2D.",
+  "noteNoTangentCircle": "Żaden taki okrąg nie jest styczny do tych obiektów."
 }

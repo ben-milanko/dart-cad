@@ -1852,4 +1852,33 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get promptRectSide =>
       'Klik aan de kant van de hoek waar de rechthoek komt';
+
+  @override
+  String get keywordTwoTangents => '2 raaklijnen, straal';
+
+  @override
+  String get keywordThreeTangents => '3 raaklijnen';
+
+  @override
+  String get promptTangentFirst =>
+      'Selecteer eerste object dat de cirkel raakt';
+
+  @override
+  String get promptTangentSecond =>
+      'Selecteer tweede object dat de cirkel raakt';
+
+  @override
+  String get promptTangentThird => 'Selecteer derde object dat de cirkel raakt';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Geef straal van cirkel op <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'Een cirkel kan lijnen, bogen, cirkels en 2D-polylijnen raken.';
+
+  @override
+  String get noteNoTangentCircle => 'Zo\'n cirkel raakt deze objecten niet.';
 }
