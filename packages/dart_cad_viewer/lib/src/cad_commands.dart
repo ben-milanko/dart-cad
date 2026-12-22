@@ -1919,8 +1919,7 @@ class StretchCommand extends CadCommand {
   @override
   bool get picksObjects => _b == null;
 
-  List<CadEntity> get _targets =>
-      c.pickIndex.select(_a!.dx, _a!.dy, _b!.dx, _b!.dy, crossing: true);
+  List<CadEntity> get _targets => c.entitiesInBox(_a!, _b!, crossing: true);
 
   @override
   void point(Offset p) {
