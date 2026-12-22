@@ -4,8 +4,10 @@ import 'package:cad_model/cad_model.dart';
 
 import 'curve.dart';
 import 'frame.dart';
+import 'outline.dart';
 import 'profile.dart';
 import 'solid.dart';
+import 'solid_taper.dart';
 import 'surface.dart';
 
 /// A box with a corner at the [frame]'s origin and its sides along the axes.
@@ -115,22 +117,39 @@ void _positive(Map<String, double> sizes) {
 /// The solid swept by moving [outer], less its [holes], [height] along the
 /// [frame]'s Z axis. A negative height goes the other way.
 ///
-/// Outlines are in the frame's XY plane and can run either way round.
-/// Throws a [SolidException] when they cross themselves or each other.
+/// Outlines are in the frame's XY plane and can run either way round. With
+/// a [taper], in radians, the sides lean inwards by that angle as they go,
+/// and outwards for a negative one; holes get wider as the outside gets
+/// narrower.
+///
+/// Throws a [SolidException] when outlines cross themselves or each other,
+/// or would on the way to the far end.
 Solid extrude(
   Loop outer,
   double height, {
   List<Loop> holes = const [],
+  double taper = 0,
   Frame3 frame = Frame3.world,
 }) {
   if (height == 0 || !height.isFinite) {
     throw const SolidException('The height must not be zero.');
   }
-  final loops = _checked(outer, holes);
+  final loops = checkedOutlines(outer, holes);
   final base = height > 0
       ? frame
       : Frame3(frame.at(0, 0, height), frame.x, frame.y, frame.z);
   final h = height.abs();
+  if (taper != 0) {
+    // Going down, the frame is at the far end.
+    return height > 0
+        ? taperedSolid(loops, h, taper, frame)
+        : taperedSolid(
+            [for (final l in loops) mirroredLoop(l)],
+            h,
+            taper,
+            Frame3(frame.origin, frame.x, frame.y * -1, frame.z * -1),
+          );
+  }
   final sides = <SolidFace>[];
   final bottoms = <EdgeLoop>[], tops = <EdgeLoop>[];
   for (final loop in loops) {
@@ -152,7 +171,7 @@ Solid extrude(
           Frame3(low[i].point, d, base.z, d.cross(base.z)),
         );
       } else {
-        final arc = _Arc(a, b);
+        final arc = OutlineArc(a, b);
         final x = base.moveVector(arc.direction(0));
         final y = base.moveVector(
           CadVec3(-arc.direction(0).y, arc.direction(0).x) * arc.sweep.sign,
@@ -240,7 +259,7 @@ Solid revolve(
   final full = angle.abs() >= 2 * math.pi - 1e-9;
   final turn = full ? 2 * math.pi : angle.abs();
 
-  final flat = _checked(outer, holes);
+  final flat = checkedOutlines(outer, holes);
   var reach = 0.0, low = 0.0, high = 0.0;
   // Arcs can reach across the axis between corners that don't.
   for (final v in flattenLoop(flat.first, tolerance: double.infinity)) {
@@ -319,7 +338,7 @@ Solid revolve(
                   ? outlines.first[i]
                   : SolidEdge.line(a, b);
             }
-            final arc = _Arc(loop[i], loop[j]);
+            final arc = OutlineArc(loop[i], loop[j]);
             final d = arc.direction(0);
             final e = CadVec3(-d.y, d.x) * arc.sweep.sign;
             return SolidEdge(
@@ -422,7 +441,7 @@ Solid revolve(
   Frame3 at(double h) =>
       Frame3(axes.at(0, 0, h), middle, axes.z.cross(middle), axes.z);
   if (a.bulge != 0) {
-    final arc = _Arc(a, b);
+    final arc = OutlineArc(a, b);
     final r = arc.radius, c = arc.center;
     if (c.x.abs() < 1e-9 * r) {
       return (SphereSurface(at(c.y), r), a.bulge < 0);
@@ -451,101 +470,3 @@ Solid revolve(
   if (dr.abs() <= near) return (CylinderSurface(at(a.y), a.x), dh < 0);
   return (ConeSurface(at(a.y), a.x, math.atan(dr / dh)), dh < 0);
 }
-
-/// The arc from one outline point to the next.
-class _Arc {
-  _Arc(CadPolylineVertex a, CadPolylineVertex b)
-    : sweep = 4 * math.atan(a.bulge) {
-    final dx = b.x - a.x, dy = b.y - a.y;
-    final k = (1 - a.bulge * a.bulge) / (4 * a.bulge);
-    center = CadVec3((a.x + b.x) / 2 - dy * k, (a.y + b.y) / 2 + dx * k);
-    final r = CadVec3(a.x, a.y) - center;
-    radius = r.length;
-    _start = math.atan2(r.y, r.x);
-  }
-
-  /// Radians, positive counter-clockwise.
-  final double sweep;
-  late final CadVec3 center;
-  late final double radius, _start;
-
-  /// Unit vector from the centre to a [fraction] of the way along.
-  CadVec3 direction(double fraction) {
-    final t = _start + sweep * fraction;
-    return CadVec3(math.cos(t), math.sin(t));
-  }
-}
-
-/// The outlines cleaned, checked and oriented: [outer] counter-clockwise,
-/// [holes] clockwise, no arc over half a turn.
-List<Loop> _checked(Loop outer, List<Loop> holes) {
-  final loops = <Loop>[];
-  var extent = 0.0;
-  for (final (i, raw) in [outer, ...holes].indexed) {
-    if (raw.any((v) => !v.x.isFinite || !v.y.isFinite || !v.bulge.isFinite)) {
-      throw const SolidException('An outline has a point that is no number.');
-    }
-    var loop = cleanLoop(raw);
-    final area = loop.length < 2 ? 0.0 : loopArea(loop);
-    var size = 0.0;
-    for (final v in loop) {
-      final d = CadVec3(v.x - loop[0].x, v.y - loop[0].y).length;
-      size = math.max(size, d);
-    }
-    if (area.abs() <= 1e-9 * size * size) {
-      throw const SolidException('An outline encloses no area.');
-    }
-    extent = math.max(extent, size);
-    if ((area > 0) != (i == 0)) loop = reverseLoop(loop);
-    loops.add(_halfTurns(loop));
-  }
-  final flat = [
-    for (final l in loops) flattenLoop(l, tolerance: 1e-5 * extent),
-  ];
-  for (var i = 0; i < flat.length; i++) {
-    if (loopsCross(flat[i])) {
-      throw const SolidException('An outline crosses itself.');
-    }
-    for (var j = i + 1; j < flat.length; j++) {
-      if (loopsCross(flat[i], flat[j])) {
-        throw const SolidException('Two outlines cross.');
-      }
-      final p = _within(flat[j]);
-      if (i == 0 && !loopContains(flat[0], p.x, p.y)) {
-        throw const SolidException('A hole is outside the outline.');
-      }
-      final q = _within(flat[i]);
-      if (i > 0 &&
-          (loopContains(flat[i], p.x, p.y) ||
-              loopContains(flat[j], q.x, q.y))) {
-        throw const SolidException('A hole is inside another hole.');
-      }
-    }
-  }
-  return loops;
-}
-
-/// A point just inside a straight-sided loop, next to its first side.
-CadVec3 _within(Loop loop) {
-  final a = loop[0], b = loop[1];
-  final dx = b.x - a.x, dy = b.y - a.y;
-  final s = loopArea(loop) > 0 ? 1e-5 : -1e-5;
-  return CadVec3((a.x + b.x) / 2 - dy * s, (a.y + b.y) / 2 + dx * s);
-}
-
-/// [loop] with arcs over half a turn cut in two.
-Loop _halfTurns(Loop loop) => [
-  for (var i = 0; i < loop.length; i++)
-    if (loop[i].bulge.abs() <= 1 + 1e-12)
-      loop[i]
-    else
-      ...() {
-        final arc = _Arc(loop[i], loop[(i + 1) % loop.length]);
-        final m = arc.center + arc.direction(0.5) * arc.radius;
-        final half = math.tan(arc.sweep / 8);
-        return [
-          CadPolylineVertex(loop[i].x, loop[i].y, bulge: half),
-          CadPolylineVertex(m.x, m.y, bulge: half),
-        ];
-      }(),
-];
