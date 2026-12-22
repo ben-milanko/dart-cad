@@ -398,7 +398,8 @@ class ObjWriter {
       if (e.colorBook != null) cn |= 0x4000;
       if (e.transparency != null) cn |= 0x2000;
       d.bs(cn);
-      if (e.rgb != null) d.bl(e.rgb!);
+      // Not written beside a colour book, as real files have it.
+      if (e.rgb != null && e.colorBook == null) d.bl(e.rgb!);
       if (e.transparency != null) d.bl(e.transparency!);
     } else {
       d.bs(e.color);
