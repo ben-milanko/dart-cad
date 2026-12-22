@@ -531,5 +531,13 @@
   "promptRectArea": "Masukkan luas persegi panjang",
   "promptRectWidth": "Tentukan lebar persegi panjang",
   "promptRectHeight": "Tentukan tinggi persegi panjang",
-  "promptRectSide": "Klik di sisi sudut tempat persegi panjang diletakkan"
+  "promptRectSide": "Klik di sisi sudut tempat persegi panjang diletakkan",
+  "keywordTwoTangents": "2 singgung, jari-jari",
+  "keywordThreeTangents": "3 singgung",
+  "promptTangentFirst": "Pilih objek pertama yang disinggung lingkaran",
+  "promptTangentSecond": "Pilih objek kedua yang disinggung lingkaran",
+  "promptTangentThird": "Pilih objek ketiga yang disinggung lingkaran",
+  "promptTangentRadius": "Tentukan jari-jari lingkaran <{radius}>",
+  "noteTangentUnsupported": "Lingkaran dapat menyinggung garis, busur, lingkaran, dan polilini 2D.",
+  "noteNoTangentCircle": "Tidak ada lingkaran seperti itu yang menyinggung objek ini."
 }

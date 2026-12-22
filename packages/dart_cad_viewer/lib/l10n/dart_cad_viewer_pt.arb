@@ -531,5 +531,13 @@
   "promptRectArea": "Digite a área do retângulo",
   "promptRectWidth": "Especifique a largura do retângulo",
   "promptRectHeight": "Especifique a altura do retângulo",
-  "promptRectSide": "Clique no lado do canto onde o retângulo deve ficar"
+  "promptRectSide": "Clique no lado do canto onde o retângulo deve ficar",
+  "keywordTwoTangents": "2 tangentes, raio",
+  "keywordThreeTangents": "3 tangentes",
+  "promptTangentFirst": "Selecione o primeiro objeto que o círculo toca",
+  "promptTangentSecond": "Selecione o segundo objeto que o círculo toca",
+  "promptTangentThird": "Selecione o terceiro objeto que o círculo toca",
+  "promptTangentRadius": "Especifique o raio do círculo <{radius}>",
+  "noteTangentUnsupported": "Um círculo pode tocar linhas, arcos, círculos e polilinhas 2D.",
+  "noteNoTangentCircle": "Nenhum círculo assim toca esses objetos."
 }

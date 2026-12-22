@@ -531,5 +531,13 @@
   "promptRectArea": "長方形の面積を入力",
   "promptRectWidth": "長方形の幅を指定",
   "promptRectHeight": "長方形の高さを指定",
-  "promptRectSide": "コーナーから見て長方形を置く側をクリック"
+  "promptRectSide": "コーナーから見て長方形を置く側をクリック",
+  "keywordTwoTangents": "2 接線、半径",
+  "keywordThreeTangents": "3 接線",
+  "promptTangentFirst": "円が接する 1 つ目のオブジェクトを選択",
+  "promptTangentSecond": "円が接する 2 つ目のオブジェクトを選択",
+  "promptTangentThird": "円が接する 3 つ目のオブジェクトを選択",
+  "promptTangentRadius": "円の半径を指定 <{radius}>",
+  "noteTangentUnsupported": "円は線分、円弧、円、2D ポリラインに接することができます。",
+  "noteNoTangentCircle": "これらのオブジェクトに接する円はありません。"
 }

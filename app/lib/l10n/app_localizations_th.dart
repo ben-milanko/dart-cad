@@ -30,7 +30,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 และ V8';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 และ V8, PDF';
 
   @override
   String get recentFiles => 'ล่าสุด';
@@ -152,7 +152,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'ไม่ใช่ไฟล์ DWG, DXF หรือ DGN';
+  String get notADrawing => 'ไม่ใช่ไฟล์ DWG, DXF, DGN หรือ PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -165,7 +165,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'วางไฟล์ DWG, DXF หรือ DGN เพื่อเปิด';
+  String get dropToOpen => 'วางไฟล์ DWG, DXF, DGN หรือ PDF เพื่อเปิด';
 
   @override
   String get info => 'ข้อมูล';
@@ -1246,4 +1246,101 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get styleShadedWithEdges => 'แรเงาพร้อมขอบ';
+
+  @override
+  String get importPdf => 'นำเข้า PDF…';
+
+  @override
+  String get importPdfAsDrawing => 'นำเข้าเป็นแบบ…';
+
+  @override
+  String get importPdfTitle => 'นำเข้า PDF';
+
+  @override
+  String get importButton => 'นำเข้า';
+
+  @override
+  String get importPdfPages => 'หน้า';
+
+  @override
+  String importPdfThisPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'หน้านี้ ($pageString)';
+  }
+
+  @override
+  String importPdfAllPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ทั้งหมด $countString หน้า';
+  }
+
+  @override
+  String get importPdfScale => 'มาตราส่วน';
+
+  @override
+  String get importPdfScaleHelp =>
+      'มาตราส่วนที่พิมพ์อยู่บนแผ่นแบบ เพื่อให้ความยาวเท่าขนาดจริง';
+
+  @override
+  String get importPdfScaleFound => 'พบใน PDF';
+
+  @override
+  String get importPdfInto => 'นำเข้าไปยัง';
+
+  @override
+  String get importPdfInclude => 'รวม';
+
+  @override
+  String get importPdfText => 'ข้อความ';
+
+  @override
+  String get importPdfFills => 'พื้นที่ระบาย';
+
+  @override
+  String get importPdfPictures => 'รูปภาพ';
+
+  @override
+  String importPdfDone(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'นำเข้า $countString วัตถุจาก $name แล้ว',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdfOnlyPictures =>
+      'นี่คือภาพสแกนหรือรูปภาพ จึงแก้ไขเส้นทีละเส้นไม่ได้';
+
+  @override
+  String importPdfLeftOut(String items) {
+    return 'ไม่ได้นำเข้า: $items';
+  }
+
+  @override
+  String importPdfNothing(String name) {
+    return 'ไม่พบสิ่งที่จะนำเข้าใน $name';
+  }
+
+  @override
+  String pdfNeedsPassword(String name) {
+    return '$name มีรหัสผ่านป้องกัน จึงเปิดไม่ได้';
+  }
+
+  @override
+  String picturesNotSaved(String files) {
+    return 'รูปภาพจาก PDF เหล่านี้ไม่ได้อยู่ในไฟล์: $files';
+  }
 }

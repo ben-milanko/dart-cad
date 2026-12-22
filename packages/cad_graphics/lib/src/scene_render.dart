@@ -24,9 +24,86 @@ class CadSceneColors {
   final int selected;
 }
 
+/// Something to point out on top of a scene, in the coordinates of the
+/// drawing: a face about to be chosen, an axis, where two parts clash.
+class CadSceneMark {
+  const CadSceneMark({
+    this.triangles = const [],
+    this.lines = const [],
+    required this.color,
+    this.opacity = 0.4,
+    this.lineWidth = 2,
+    this.through = false,
+  });
+
+  /// Three corners each.
+  final List<CadVec3> triangles;
+
+  /// Two ends each.
+  final List<CadVec3> lines;
+
+  /// 0xRRGGBB.
+  final int color;
+
+  /// Of the [triangles], up to 1.
+  final double opacity;
+
+  /// How many times as wide as other lines.
+  final int lineWidth;
+
+  /// Whether it shows through what is in front of it.
+  final bool through;
+}
+
+/// What [CadSceneImage.pick] found.
+class CadSceneHit {
+  const CadSceneHit({
+    required this.item,
+    required this.point,
+    this.normal,
+    this.face,
+    this.triangle,
+    this.line,
+  });
+
+  final CadSceneItem item;
+
+  /// Where, in the coordinates of the drawing: on the face, or on the line
+  /// nearest to where was asked.
+  final CadVec3 point;
+
+  /// Which way the face faces, of its two sides the one that shows. A unit
+  /// vector; null for a line.
+  final CadVec3? normal;
+
+  /// The index of the triangle in [CadScene.faces], in threes; null for a
+  /// line or a filled area.
+  final int? face;
+
+  /// The corners of that triangle.
+  final (CadVec3, CadVec3, CadVec3)? triangle;
+
+  /// The ends of the line; null for a face.
+  final (CadVec3, CadVec3)? line;
+
+  /// The block reference it is part of; null in model space itself.
+  CadPlace? get place => item.place;
+}
+
 /// A finished picture from [CadSceneRenderer].
 class CadSceneImage {
-  CadSceneImage._(this.width, this.height, this.pixels, this._depth, this._ids);
+  CadSceneImage._(
+    this.width,
+    this.height,
+    this.pixels,
+    this._depth,
+    this._ids,
+    this._scene,
+    this._view,
+  );
+
+  final CadScene _scene;
+  final CadMatrix _view;
 
   final int width, height;
 
@@ -45,20 +122,147 @@ class CadSceneImage {
 
   /// The index of the item seen nearest to a pixel, at most [reach] pixels
   /// away, or null.
-  int? itemAt(double x, double y, {double reach = 0}) {
+  int? itemAt(double x, double y, {double reach = 0}) =>
+      _nearest(x, y, reach, false)?.$1;
+
+  /// What is seen nearest to a pixel, at most [reach] pixels away: the
+  /// triangle of a part there, or the line. With [lines], a line within
+  /// reach goes before the face it is on.
+  CadSceneHit? pick(
+    double x,
+    double y, {
+    double reach = 0,
+    bool lines = false,
+  }) {
+    final near =
+        (lines ? _nearest(x, y, reach, true) : null) ??
+        _nearest(x, y, reach, false);
+    if (near == null) return null;
+    final (index, px, py) = near;
+    final item = _scene.items[index];
+    final moved = item.moved ?? CadMatrix.identity;
+    final m = _view * moved;
+    final o = _scene.origin;
+    CadVec3 world(CadVec3 p) => moved.map(p) + o;
+    CadVec3 corner(Float64List from, int i) =>
+        CadVec3(from[i * 3], from[i * 3 + 1], from[i * 3 + 2]);
+
+    if (item.primitive is CadFill) {
+      final cx = px + 0.5, cy = py + 0.5;
+      final f = _scene.faces, c = _scene.corners;
+      int? best;
+      var bestZ = double.negativeInfinity;
+      late CadVec3 at;
+      final (f0, f1) = item.faces;
+      for (var t = f0; t < f1; t++) {
+        final p = corner(c, f[t * 3]), q = corner(c, f[t * 3 + 1]);
+        final r = corner(c, f[t * 3 + 2]);
+        final a = m.map(p), b = m.map(q), d = m.map(r);
+        final area = (b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x);
+        if (area.abs() < 1e-9) continue;
+        final v = ((cx - a.x) * (d.y - a.y) - (cy - a.y) * (d.x - a.x)) / area;
+        final w = ((b.x - a.x) * (cy - a.y) - (b.y - a.y) * (cx - a.x)) / area;
+        const slack = -1e-6;
+        if (v < slack || w < slack || 1 - v - w < slack) continue;
+        final z = a.z + (b.z - a.z) * v + (d.z - a.z) * w;
+        if (z <= bestZ) continue;
+        bestZ = z;
+        best = t;
+        at = p + (q - p) * v + (r - p) * w;
+      }
+      if (best != null) {
+        final p = corner(c, f[best * 3]), q = corner(c, f[best * 3 + 1]);
+        final r = corner(c, f[best * 3 + 2]);
+        final (a, b, d) = (world(p), world(q), world(r));
+        return CadSceneHit(
+          item: item,
+          point: world(at),
+          normal: _towards((b - a).cross(d - a)),
+          face: best,
+          triangle: (a, b, d),
+        );
+      }
+      // A filled area: where its plane is behind the pixel.
+      final (r0, r1) = item.rings;
+      if (r0 == r1) return null;
+      final from = _scene.rings[r0 * 2], to = _scene.rings[r0 * 2 + 1];
+      var n = CadVec3.zero;
+      final first = m.map(corner(c, from));
+      for (var i = from + 1; i + 1 < to; i++) {
+        n += (m.map(corner(c, i)) - first).cross(
+          m.map(corner(c, i + 1)) - first,
+        );
+      }
+      if (n.z == 0) return null;
+      final z = first.z - ((cx - first.x) * n.x + (cy - first.y) * n.y) / n.z;
+      final back = _view.inverted();
+      final p = back.map(CadVec3(cx, cy, z));
+      final k = back.mapVector(n.cross(const CadVec3(1, 0)));
+      final l = back.mapVector(n.cross(const CadVec3(0, 1)));
+      return CadSceneHit(
+        item: item,
+        point: p + o,
+        normal: _towards(k.cross(l)),
+      );
+    }
+
+    // The line through the pixel that is in front of the others, and on it
+    // the point nearest to what was asked.
+    final (l0, l1) = item.lines;
+    final all = _scene.lines;
+    (CadVec3, CadVec3)? best;
+    var bestAway = double.infinity, bestZ = double.negativeInfinity;
+    for (var i = l0; i < l1; i++) {
+      final p = corner(all, i * 2), q = corner(all, i * 2 + 1);
+      final a = m.map(p), d = m.map(q) - a;
+      final t = _along(a, d, px + 0.5, py + 0.5);
+      final dx = a.x + d.x * t - px - 0.5, dy = a.y + d.y * t - py - 0.5;
+      // Every line nearer than this can be the one drawn there.
+      final away = math.max(3.0, dx * dx + dy * dy);
+      final z = a.z + d.z * t;
+      if (away > bestAway || away == bestAway && z <= bestZ) continue;
+      bestAway = away;
+      bestZ = z;
+      best = (p, q);
+    }
+    if (best == null) return null;
+    final (p, q) = best;
+    final a = m.map(p);
+    final t = _along(a, m.map(q) - a, x, y);
+    return CadSceneHit(
+      item: item,
+      point: world(p + (q - p) * t),
+      line: (world(p), world(q)),
+    );
+  }
+
+  /// How far along [d] from [a], up to 1, it is nearest to a pixel.
+  static double _along(CadVec3 a, CadVec3 d, double x, double y) {
+    final l = d.x * d.x + d.y * d.y;
+    if (l < 1e-12) return 0;
+    return math.min(1, math.max(0, ((x - a.x) * d.x + (y - a.y) * d.y) / l));
+  }
+
+  /// [n] as a unit vector, turned to the viewer.
+  CadVec3 _towards(CadVec3 n) =>
+      n.normalized() * (_view.mapVector(n).z < 0 ? -1 : 1);
+
+  /// The item nearest to a pixel, and at which one it is.
+  (int, int, int)? _nearest(double x, double y, double reach, bool lines) {
     final r = reach.ceil();
-    int? best;
+    (int, int, int)? best;
     var bestAway = double.infinity;
     final cx = x.floor(), cy = y.floor();
     for (var j = math.max(0, cy - r); j <= math.min(height - 1, cy + r); j++) {
       for (var i = math.max(0, cx - r); i <= math.min(width - 1, cx + r); i++) {
         final id = _ids[j * width + i];
         if (id == 0) continue;
+        if (lines && _scene.items[id - 1].primitive is CadFill) continue;
         final dx = i - cx, dy = j - cy;
         final away = (dx * dx + dy * dy).toDouble();
         if (away < bestAway && away <= r * r) {
           bestAway = away;
-          best = id - 1;
+          best = (id - 1, i, j);
         }
       }
     }
@@ -78,7 +282,7 @@ class CadSceneRenderer {
 
   Float32List _depth = Float32List(0);
   Int32List _ids = Int32List(0);
-  late final _view = Float64List(scene.corners.length);
+  late Float64List _view = Float64List(scene.corners.length);
 
   late Uint32List _out;
   late CadMatrix _m;
@@ -91,7 +295,9 @@ class CadSceneRenderer {
   /// viewer.
   ///
   /// [visible] and [selected] say so for each item of the scene; null means
-  /// all of them, and none. Lines are [lineWidth] pixels wide.
+  /// all of them, and none. [tints] gives some a colour other than their
+  /// own, 0xRRGGBB, or -1. Lines are [lineWidth] pixels wide. [marks] go on
+  /// top, and can't be picked.
   CadSceneImage render(
     CadMatrix view,
     int width,
@@ -100,7 +306,9 @@ class CadSceneRenderer {
     CadSceneColors colors = const CadSceneColors(),
     Uint8List? visible,
     Uint8List? selected,
+    Int32List? tints,
     int lineWidth = 1,
+    List<CadSceneMark> marks = const [],
   }) {
     final n = width * height;
     if (_depth.length != n) {
@@ -111,7 +319,7 @@ class CadSceneRenderer {
     }
     _depth.fillRange(0, n, double.negativeInfinity);
     _out = Uint32List(n);
-    _m = view;
+    _m = _fixed = view;
     _w = width;
     _h = height;
     _line = lineWidth;
@@ -124,6 +332,7 @@ class CadSceneRenderer {
     bool isSelected(int i) => selected != null && selected[i] != 0;
     int color(int i, {bool lit = false}) {
       if (isSelected(i)) return colors.selected;
+      if (tints != null && tints[i] >= 0) return tints[i];
       final c = items[i].primitive.color;
       // The foreground is white on a dark screen and black on paper, and
       // neither shades: a light grey does for both.
@@ -134,12 +343,18 @@ class CadSceneRenderer {
     final faces = style != CadViewStyle.wireframe;
     final lit =
         style == CadViewStyle.shaded || style == CadViewStyle.shadedWithEdges;
+    final glass = <int>[];
     for (final i in shown) {
       final item = items[i];
       final (c0, c1) = item.corners;
       if (c0 == c1) continue;
       if (item.primitive is CadSkin) {
         if (!faces) continue;
+        if (lit && item.primitive.opacity < CadOpacity.opaque) {
+          glass.add(i);
+          continue;
+        }
+        _look(item);
         _project(c0, c1);
         if (lit) {
           _shaded(item, i + 1, color(i, lit: true));
@@ -162,10 +377,12 @@ class CadSceneRenderer {
         final translucent = alpha < 256;
         if (translucent != through) continue;
         final (c0, c1) = item.corners;
+        _look(item);
         _project(c0, c1);
         _area(item, i + 1, _pack(color(i)), alpha: alpha, behind: p.behind);
       }
     }
+    if (glass.isNotEmpty) _seeThrough(glass, (i) => color(i, lit: true));
     for (final i in shown) {
       final item = items[i];
       final (l0, l1) = item.lines;
@@ -178,7 +395,12 @@ class CadSceneRenderer {
       if (item.ofPart && lit && !isSelected(i)) {
         c = _darker(color(i, lit: true));
       }
-      _lines(l0, l1, i + 1, _pack(c), hide: faces);
+      _look(item);
+      _lines(scene.lines, l0, l1, i + 1, _pack(c), hide: faces);
+    }
+    _m = view;
+    for (final mark in marks) {
+      _mark(mark, hide: faces);
     }
     return CadSceneImage._(
       width,
@@ -186,7 +408,90 @@ class CadSceneRenderer {
       _out.buffer.asUint8List(),
       _depth,
       _ids,
+      scene,
+      view,
     );
+  }
+
+  late CadMatrix _fixed;
+
+  /// Looks at [item] from here on, which may have been moved.
+  void _look(CadSceneItem item) =>
+      _m = item.moved == null ? _fixed : _fixed * item.moved!;
+
+  void _mark(CadSceneMark mark, {required bool hide}) {
+    final o = scene.origin;
+    Float64List flat(List<CadVec3> all) => Float64List.fromList([
+      for (final p in all) ...[p.x - o.x, p.y - o.y, p.z - o.z],
+    ]);
+    final pixel = _pack(mark.color);
+    if (mark.triangles.length >= 3) {
+      final corners = _view;
+      final v = _view = flat(mark.triangles);
+      for (var i = 0; i + 2 < v.length; i += 3) {
+        final p = _m.map(CadVec3(v[i], v[i + 1], v[i + 2]));
+        v[i] = p.x;
+        v[i + 1] = p.y;
+        v[i + 2] = p.z;
+      }
+      for (var i = 0; i + 8 < v.length; i += 9) {
+        _triangle(
+          i,
+          i + 3,
+          i + 6,
+          0,
+          pixel,
+          alpha: math.min(255, (mark.opacity * 256).round()),
+          // It lies on a face, more often than not.
+          lift: mark.through ? double.infinity : 0.5,
+        );
+      }
+      _view = corners;
+    }
+    if (mark.lines.length >= 2) {
+      final line = _line;
+      _line *= mark.lineWidth;
+      _lines(
+        flat(mark.lines),
+        0,
+        mark.lines.length ~/ 2,
+        0,
+        pixel,
+        hide: hide && !mark.through,
+      );
+      _line = line;
+    }
+  }
+
+  /// Draws the see-through skins [glass], those at the back first.
+  void _seeThrough(List<int> glass, int Function(int item) color) {
+    final f = scene.faces, v = _view;
+    final all = <(double, int, int)>[];
+    for (final i in glass) {
+      final item = scene.items[i];
+      _look(item);
+      _project(item.corners.$1, item.corners.$2);
+      final (f0, f1) = item.faces;
+      for (var t = f0; t < f1; t++) {
+        final z =
+            v[f[t * 3] * 3 + 2] +
+            v[f[t * 3 + 1] * 3 + 2] +
+            v[f[t * 3 + 2] * 3 + 2];
+        all.add((z, i, t));
+      }
+    }
+    all.sort((a, b) => a.$1.compareTo(b.$1));
+    for (final (_, i, t) in all) {
+      final item = scene.items[i];
+      _look(item);
+      _shaded(
+        item,
+        i + 1,
+        color(i),
+        only: t,
+        alpha: item.primitive.opacity * 256 ~/ CadOpacity.opaque,
+      );
+    }
   }
 
   /// Half the size of [big], each pixel the average of four, for smooth
@@ -219,6 +524,7 @@ class CadSceneRenderer {
   }
 
   bool _onPicture(CadSceneItem i) {
+    _look(i);
     // An endless line has no box.
     if (i.isEmpty) return i.lines.$1 != i.lines.$2;
     final c = (i.low + i.high) * 0.5, r = (i.high - i.low) * 0.5;
@@ -255,8 +561,16 @@ class CadSceneRenderer {
     }
   }
 
-  void _shaded(CadSceneItem item, int id, int color) {
-    final (f0, f1) = item.faces;
+  /// Draws the faces of [item], or [only] that one.
+  void _shaded(
+    CadSceneItem item,
+    int id,
+    int color, {
+    int? only,
+    int alpha = 256,
+  }) {
+    var (f0, f1) = item.faces;
+    if (only != null) (f0, f1) = (only, only + 1);
     final f = scene.faces, n = scene.normals, m = _m;
     final size = math.sqrt(m.a * m.a + m.b * m.b + m.c * m.c);
     // Rows of the turn from the scene to right, up and towards the viewer.
@@ -287,7 +601,14 @@ class CadSceneRenderer {
             (b * s).round() << 16 |
             (g * s).round() << 8 |
             (r * s).round();
-        _triangle(f[i] * 3, f[i + 1] * 3, f[i + 2] * 3, id, pixel);
+        _triangle(
+          f[i] * 3,
+          f[i + 1] * 3,
+          f[i + 2] * 3,
+          id,
+          pixel,
+          alpha: alpha,
+        );
       } else {
         _triangle(
           f[i] * 3,
@@ -296,6 +617,7 @@ class CadSceneRenderer {
           id,
           0xFF000000 | b << 16 | g << 8 | r,
           light: true,
+          alpha: alpha,
           sa: s0,
           sb: s1,
           sc: s2,
@@ -310,7 +632,9 @@ class CadSceneRenderer {
       math.min(24.0, math.max(dzdx.abs(), dzdy.abs())) * _line + 0.25;
 
   /// Fills the triangle at [a], [b] and [c] in [_view] with [pixel], or with
-  /// its colour times the [light] at each corner.
+  /// its colour times the [light] at each corner. With an [alpha] below 256
+  /// it covers nothing behind it, and shows itself when no more than [lift]
+  /// behind something.
   void _triangle(
     int a,
     int b,
@@ -321,6 +645,8 @@ class CadSceneRenderer {
     double sa = 1,
     double sb = 1,
     double sc = 1,
+    int alpha = 256,
+    double lift = 0,
   }) {
     final v = _view;
     // From top to bottom.
@@ -371,6 +697,21 @@ class CadSceneRenderer {
       final dx = x0 + 0.5 - ax, dy = py - ay;
       var z = z0 + dzdx * dx + dzdy * dy;
       final row = y * w;
+      if (alpha < 256) {
+        var s = sa + dsdx * dx + dsdy * dy;
+        for (var i = row + x0; i < row + x1; i++, z += dzdx, s += dsdx) {
+          if (z + lift < depth[i]) continue;
+          final l = light ? math.min(1.0, math.max(0.0, s)) : 1.0;
+          final own =
+              0xFF000000 |
+              (blue * l).toInt() << 16 |
+              (green * l).toInt() << 8 |
+              (red * l).toInt();
+          out[i] = _over(own, out[i], alpha);
+          if (ids[i] == 0) ids[i] = id;
+        }
+        continue;
+      }
       if (!light) {
         for (var i = row + x0; i < row + x1; i++, z += dzdx) {
           if (z > depth[i]) {
@@ -506,8 +847,16 @@ class CadSceneRenderer {
         two(top >>> 8 & mask, under >>> 8 & mask) << 8;
   }
 
-  void _lines(int from, int to, int id, int pixel, {required bool hide}) {
-    final l = scene.lines, m = _m;
+  /// Draws lines [from] to [to] of [l]. Those with no [id] can't be picked.
+  void _lines(
+    Float64List l,
+    int from,
+    int to,
+    int id,
+    int pixel, {
+    required bool hide,
+  }) {
+    final m = _m;
     final depth = _depth, out = _out, ids = _ids, w = _w, h = _h;
     final wide = _line;
     final shift = (wide - 1) / 2;
@@ -550,7 +899,7 @@ class CadSceneRenderer {
             final at = j * w + i;
             if (hide && z < depth[at]) continue;
             out[at] = pixel;
-            ids[at] = id;
+            if (id != 0) ids[at] = id;
           }
         }
       }

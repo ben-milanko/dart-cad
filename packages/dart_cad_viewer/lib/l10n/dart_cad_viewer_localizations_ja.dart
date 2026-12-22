@@ -1774,4 +1774,30 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptRectSide => 'コーナーから見て長方形を置く側をクリック';
+
+  @override
+  String get keywordTwoTangents => '2 接線、半径';
+
+  @override
+  String get keywordThreeTangents => '3 接線';
+
+  @override
+  String get promptTangentFirst => '円が接する 1 つ目のオブジェクトを選択';
+
+  @override
+  String get promptTangentSecond => '円が接する 2 つ目のオブジェクトを選択';
+
+  @override
+  String get promptTangentThird => '円が接する 3 つ目のオブジェクトを選択';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return '円の半径を指定 <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported => '円は線分、円弧、円、2D ポリラインに接することができます。';
+
+  @override
+  String get noteNoTangentCircle => 'これらのオブジェクトに接する円はありません。';
 }
