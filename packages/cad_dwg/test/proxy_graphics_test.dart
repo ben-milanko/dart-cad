@@ -350,6 +350,40 @@ void main() {
     });
   });
 
+  test('the faces of a solid are read apart from its edges', () {
+    final p = _Picture()
+      ..call(22, [3])
+      ..call(6, [
+        2,
+        [_x, _y],
+      ])
+      ..call(9, _square)
+      ..call(9, [
+        3,
+        [_x, _y, _z],
+        8,
+        [3, 0, 1, 2, -3, 0, 1, 2],
+      ])
+      ..call(9, [
+        1,
+        [_x],
+        4,
+        [3, 0, 7, 9],
+      ])
+      ..line(_x, _y);
+    expect(hasProxySurfaces(p.bytes), isTrue);
+    final [square, holed] = readProxySurfaces(p.bytes);
+    expect(square.points[2], const CadVec3(2, 0, 2));
+    expect(square.faces, [
+      [0, 1, 2],
+      [0, 2, 3],
+    ]);
+    expect(square.props.layer, '0');
+    expect(holed.faces, hasLength(1), reason: 'holes are no faces');
+    expect(hasProxySurfaces((_Picture()..line(_x, _y)).bytes), isFalse);
+    expect(hasProxySurfaces((_Picture()..raw(6, 4)).bytes), isFalse);
+  });
+
   test('a mesh shows its grid', () {
     final p = _Picture()
       ..call(8, [
@@ -453,6 +487,25 @@ void main() {
         final notes = d.diagnostics.join('\n');
         expect(notes, contains('pictures stored with them: MCSPART x2'));
         expect(notes, contains('not drawn yet: MCSPART x2'));
+      });
+
+      test('solids keep their faces', () {
+        final solid = _Picture()
+          ..call(9, _square)
+          ..line(_x, _y);
+        final d = build([
+          (solid, const Ent()),
+          (_Picture()..line(_x, _y), const Ent()),
+        ]);
+        final [a, b] = [
+          for (final i in d.modelSpace.whereType<CadInsert>())
+            d.block(i.block)!,
+        ];
+        expect((a.hasSurfaces, b.hasSurfaces), (true, false));
+        expect(a.entities, hasLength(1));
+        expect(a.surfaces.single.faces, hasLength(2));
+        expect(a.surfaces, same(a.surfaces));
+        expect(b.surfaces, isEmpty);
       });
 
       test('text finds or makes a style with its font', () {

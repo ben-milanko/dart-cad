@@ -100,7 +100,7 @@ void main() {
         p.x * math.sin(a) + p.y * math.cos(a),
       );
       _expectPoints(
-        [v.center + (turned(at, -v.twist) - v.viewCenter) * v.scale],
+        [v.center + (turned(at, v.twist) - v.viewCenter) * v.scale],
         [position + turned(at - base, turn) * 0.5],
       );
       // Model space once, not again as blocks nothing uses.

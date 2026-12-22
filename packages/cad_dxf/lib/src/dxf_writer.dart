@@ -811,6 +811,11 @@ class _DxfWriter {
         o.str(6, _ltype(l.linetype));
         if (!l.plottable) o.i(290, 0);
         o.i(370, snapLineweight(l.lineweight));
+        if (l.opacity != CadOpacity.opaque) {
+          o
+            ..raw(1001, 'AcCmTransparency')
+            ..i(1071, _transparency(l.opacity));
+        }
       }
     });
 
@@ -841,11 +846,19 @@ class _DxfWriter {
 
     _table(o, 'VIEW', t['VIEW']!, 0, () {});
     _table(o, 'UCS', t['UCS']!, 0, () {});
-    _table(o, 'APPID', t['APPID']!, 1, () {
-      _record(o, 'APPID', 0x12, t['APPID']!, 'AcDbRegAppTableRecord');
-      o
-        ..raw(2, 'ACAD')
-        ..i(70, 0);
+    // Xdata is only allowed from applications listed here.
+    final apps = [
+      (0x12, 'ACAD'),
+      if (d.layers.values.any((l) => l.opacity != CadOpacity.opaque))
+        (_alloc(), 'AcCmTransparency'),
+    ];
+    _table(o, 'APPID', t['APPID']!, apps.length, () {
+      for (final (handle, name) in apps) {
+        _record(o, 'APPID', handle, t['APPID']!, 'AcDbRegAppTableRecord');
+        o
+          ..raw(2, name)
+          ..i(70, 0);
+      }
     });
     final ds = t['DIMSTYLE']!;
     final all = [_model, ..._paper, ..._userBlocks];
@@ -1092,10 +1105,15 @@ class _DxfWriter {
     if (p.lineweight != CadLineweight.byLayer) {
       o.i(370, snapLineweight(p.lineweight));
     }
+    if (p.opacity != CadOpacity.byLayer) o.i(440, _transparency(p.opacity));
     if (p.linetypeScale != 1) o.d(48, p.linetypeScale);
     if (!p.visible) o.i(60, 1);
     return handle;
   }
+
+  static int _transparency(int opacity) => opacity == CadOpacity.byBlock
+      ? 0x01000000
+      : 0x02000000 | opacity.clamp(0, 255);
 
   void _normal(_Out o, CadVec3 n) {
     if (!n.isUnitZ) o.pt(210, n);

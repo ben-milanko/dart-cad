@@ -34,6 +34,9 @@ class _Rec {
   /// AutoCAD's own xdata (1001 ACAD), without that tag.
   List<DxfTag> acadXdata = const [];
 
+  /// The opacity of a layer, which has no group of its own but is xdata.
+  int layerOpacity = CadOpacity.opaque;
+
   /// Has xdata of an application other than AutoCAD itself.
   bool foreignXdata = false;
 
@@ -374,20 +377,26 @@ class _DxfReader {
     final r = _Rec(type, out, this);
     var depth = 0;
     var xdata = false;
+    var transparency = false;
     List<DxfTag>? embedded, acad;
     for (final t in tags) {
       if (t.code == 1001) {
         xdata = true;
         acad = t.value.trim().toUpperCase() == 'ACAD' ? r.acadXdata = [] : null;
         if (acad != null) continue;
+        transparency = t.value.trim().toUpperCase() == 'ACCMTRANSPARENCY';
         // AutoCAD's own (ACAD, AcadAnnotative, ...) holds nothing a user
         // put there.
-        if (!t.value.trim().toUpperCase().startsWith('ACAD')) {
+        if (!transparency && !t.value.trim().toUpperCase().startsWith('ACAD')) {
           r.foreignXdata = true;
         }
       }
       if (xdata) {
         acad?.add(t);
+        if (transparency && t.code == 1071) {
+          final own = _opacityFrom(toInt(t.value, 0));
+          if (own >= 0) r.layerOpacity = own;
+        }
         continue;
       }
       if (t.code == 101) embedded = r.embedded = [];
@@ -499,6 +508,7 @@ class _DxfReader {
       color: color,
       linetype: r.s(6) ?? 'Continuous',
       lineweight: r.i(370, CadLineweight.byDefault),
+      opacity: r.layerOpacity,
       on: aci >= 0,
       frozen: flags & 1 != 0,
       locked: flags & 4 != 0,
@@ -627,6 +637,13 @@ class _DxfReader {
     };
   }
 
+  /// The [CadOpacity] in a stored transparency, whose top byte is its kind.
+  static int _opacityFrom(int v) => switch (v >> 24 & 0xFF) {
+    1 => CadOpacity.byBlock,
+    2 => v & 0xFF,
+    _ => CadOpacity.byLayer,
+  };
+
   CadEntityProps _props(_Rec r) {
     CadColor color;
     final aci = r.i(62, 256);
@@ -650,6 +667,7 @@ class _DxfReader {
       },
       linetypeScale: r.d(48, 1),
       lineweight: r.i(370, CadLineweight.byLayer),
+      opacity: _opacityFrom(r.i(440)),
       visible: r.i(60) != 1,
     );
   }
@@ -1842,7 +1860,16 @@ class _DxfReader {
       final owner = _Rec(r.type, r.after('AcDbSortentsTable'), this).owner;
       final upper = _recordNames[owner ?? '']?.toUpperCase();
       final entities = upper == '*MODEL_SPACE' ? _model : _contents[upper];
-      if (entities != null) _sortByDrawOrder(entities, r);
+      if (entities == null) continue;
+      // The first viewport of a layout is the sheet itself, whatever was
+      // drawn or put behind since. It shows nothing.
+      final sheet = entities.whereType<CadViewport>().firstOrNull;
+      _sortByDrawOrder(entities, r);
+      if (sheet != null) {
+        entities
+          ..removeWhere((e) => identical(e, sheet))
+          ..insert(0, sheet);
+      }
     }
     [_model, ..._contents.values].forEach(_linkHatches);
     _linkDimensions();

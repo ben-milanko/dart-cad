@@ -363,6 +363,24 @@ void main() {
       expect(hl.dashes, isEmpty);
     });
 
+    test('the skin of a solid is read when it is asked for, once', () {
+      var reads = 0;
+      final block = CadBlock(
+        'PART',
+        readSurfaces: () {
+          reads++;
+          return const [CadSurface(p, points: [], faces: [])];
+        },
+      );
+      expect(block.hasSurfaces, isTrue);
+      expect(reads, 0);
+      expect(block.surfaces, hasLength(1));
+      expect(block.surfaces, hasLength(1));
+      expect(reads, 1);
+      expect(CadBlock('FLAT').hasSurfaces, isFalse);
+      expect(CadBlock('FLAT').surfaces, isEmpty);
+    });
+
     test('viewport scale', () {
       const vp = CadViewport(
         p,
@@ -376,6 +394,7 @@ void main() {
       expect(vp.on, isTrue);
       expect(vp.frozenLayers, isEmpty);
       expect(vp.twist, 0);
+      expect(vp.style, CadViewStyle.wireframe);
       const flat = CadViewport(
         p,
         center: CadVec3.zero,

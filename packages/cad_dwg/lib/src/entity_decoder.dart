@@ -58,7 +58,7 @@ class DwgEntityDecoder {
 
   CadEntityProps _props(DwgEntityHeader h) => CadEntityProps(
     layer: b.layerName(h.layer),
-    color: h.color,
+    color: h.bookColor == 0 ? h.color : b.bookColor(h.bookColor),
     linetype: switch (h.ltypeFlags) {
       0 => CadLinetypeRef.byLayer,
       1 => CadLinetypeRef.byBlock,
@@ -70,6 +70,7 @@ class DwgEntityDecoder {
     },
     linetypeScale: h.ltypeScale,
     lineweight: h.lineweight,
+    opacity: h.opacity,
     visible: !h.invisible,
   );
 
@@ -280,7 +281,7 @@ class DwgEntityDecoder {
       codePage: b.file.textCodePage,
     );
     if (drawn.isEmpty) return null;
-    final block = b.addPicture(o.typeName, drawn);
+    final block = b.addPicture(o.typeName, drawn, bytes);
     return DwgEntityRecord(
       o.handle,
       o.type,
@@ -621,6 +622,14 @@ class DwgEntityDecoder {
     final frozenLayers = [
       for (var i = 0; i < frozen; i++) b.layerName(o.readHandle()),
     ];
+    var style = CadViewStyle.wireframe;
+    if (o.version.isR2007Plus && o.handles.bitsRemaining >= 5 * 8) {
+      o.readHandle(); // clip boundary
+      o.readHandle(); // named and base coordinate systems
+      o.readHandle();
+      o.readHandle(); // background
+      style = b.viewStyle(o.readHandle());
+    }
     return CadViewport(
       p,
       center: center,
@@ -634,6 +643,7 @@ class DwgEntityDecoder {
       frozenLayers: frozenLayers,
       on: status & 0x20000 == 0,
       locked: status & 0x4000 != 0,
+      style: style,
     );
   }
 
