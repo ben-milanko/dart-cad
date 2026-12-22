@@ -462,23 +462,21 @@ class DwgDrawingBuilder {
     final r = o.data;
     o.readTV(); // page setup name
     o.readTV(); // printer / config
-    r.readBS();
-    for (var i = 0; i < 4; i++) {
-      r.readBD(); // margins
-    }
+    final flags = r.readBS();
+    // Left, bottom, right, top.
+    final margins = [for (var i = 0; i < 4; i++) r.readBD()];
     final width = r.readBD(), height = r.readBD();
     o.readTV(); // paper size
-    r.read2BD();
+    final offset = r.read2BD();
     final paperUnits = r.readBS(); // 0 inches, 1 millimetres, 2 pixels
-    r.readBS();
-    r.readBS();
-    r.read2BD();
-    r.read2BD();
+    final rotation = r.readBS();
+    final plotType = r.readBS();
+    final window0 = r.read2BD(), window1 = r.read2BD();
     if (!o.version.isR2004Plus) r.readT(); // plot view name
     // Plot scale: this many paper units per this many drawing units.
     final paper = r.readBD(), drawn = r.readBD();
     o.readTV(); // style sheet
-    r.readBS();
+    final standardScale = r.readBS();
     r.readBD();
     r.read2BD();
     if (o.version.isR2004Plus) {
@@ -504,6 +502,21 @@ class DwgDrawingBuilder {
         block: block,
         tabOrder: tab,
         unitsPerMm: perMm > 0 && perMm.isFinite ? perMm : null,
+        page: CadPageSetup.fromPlotSettings(
+          paperWidth: width,
+          paperHeight: height,
+          margins: margins,
+          offsetX: offset.x,
+          offsetY: offset.y,
+          rotation: rotation,
+          flags: flags,
+          plotType: plotType,
+          standardScale: standardScale,
+          windowX0: window0.x,
+          windowY0: window0.y,
+          windowX1: window1.x,
+          windowY1: window1.y,
+        ),
       ),
     );
   }

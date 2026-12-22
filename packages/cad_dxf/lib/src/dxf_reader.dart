@@ -1170,6 +1170,28 @@ class _DxfReader {
     }
   }
 
+  /// The paper of a layout, from its plot settings.
+  static CadPageSetup? _pageSetup(_Rec r) {
+    // Paper without a name is what our writer puts down when it doesn't
+    // know the sheet's size.
+    if (r.raw(2) == 'none_device' && r.raw(4)?.trim() == '') return null;
+    return CadPageSetup.fromPlotSettings(
+      paperWidth: r.d(44),
+      paperHeight: r.d(45),
+      margins: [for (var code = 40; code <= 43; code++) r.d(code)],
+      offsetX: r.d(46),
+      offsetY: r.d(47),
+      rotation: r.i(73),
+      flags: r.i(70),
+      plotType: r.i(74, 5),
+      standardScale: r.i(75, 16),
+      windowX0: r.d(48),
+      windowY0: r.d(49),
+      windowX1: r.d(140),
+      windowY1: r.d(141),
+    );
+  }
+
   // ---------------------------------------------------------------- build
 
   CadDrawing _build() {
@@ -1248,6 +1270,17 @@ class _DxfReader {
           block: key,
           tabOrder: tail.i(71),
           unitsPerMm: perMm,
+          page: _pageSetup(
+            _Rec(
+              r.type,
+              r.tags
+                  .takeWhile(
+                    (t) => t.code != 100 || t.value.trim() != 'AcDbLayout',
+                  )
+                  .toList(),
+              this,
+            ),
+          ),
         ),
       );
     }
