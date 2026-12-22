@@ -374,8 +374,8 @@ void main() {
         w.f64(0x78, 2);
         w.f64(0x80, 1);
         if (is3d) {
-          // 90 degrees about z: w = cos 45, z = sin 45.
-          w.f64s(0x88, [math.sqrt1_2, 0, 0, math.sqrt1_2]);
+          // 90 degrees about z, stored as the inverse rotation.
+          w.f64s(0x88, [math.sqrt1_2, 0, 0, -math.sqrt1_2]);
           w.f64s(0xA8, [0, 0, 7]);
         } else {
           w.f64(0x88, 0);
@@ -435,8 +435,9 @@ void main() {
         '',
         is3d: true,
         origin: [1, 2, 3],
-        // 90 degrees about x: the text normal points along -y.
-        quat: [math.sqrt1_2, math.sqrt1_2, 0, 0],
+        // 90 degrees about x, stored as the inverse rotation: the text
+        // normal points along -y.
+        quat: [math.sqrt1_2, -math.sqrt1_2, 0, 0],
         raw: [0xFF, 0xFE, 1, 0, ...'Tilted'.codeUnits, 0],
       ),
       _text('', is3d: true, raw: [...'Flat3d'.codeUnits, 0]),
@@ -763,6 +764,27 @@ void main() {
       expect(d.modelSpace.whereType<CadHatch>(), isEmpty);
     });
 
+    test('3D arcs turned about z meet the lines next to them', () {
+      // A letter c whose arc is drawn on axes turned a quarter turn.
+      final d = _read([
+        _header(14, 2, linkages: [v8FillLinkage(1)]),
+        v8Element(
+          type: 16,
+          size: 0xC0,
+          component: true,
+          is3d: true,
+          body: (w) {
+            // Three quarters of a turn from the element's own x axis.
+            w.f64s(0x68, [0, math.pi * 1.5, 1, 1]);
+            w.f64s(0x88, [math.sqrt1_2, 0, 0, -math.sqrt1_2]);
+          },
+        ),
+        _line([1, 0, 0], [0, 1, 0], component: true),
+      ]);
+      final loop = (d.modelSpace[0] as CadHatch).loops.single;
+      expect(_area(loop), closeTo(math.pi * 0.75 + 0.5, 1e-9));
+    });
+
     test('grouped holes are cut out of the fill', () {
       final outer = [
         for (final p in _square) [p[0] * 2 - 5, p[1] * 2 - 5],
@@ -786,16 +808,14 @@ void main() {
       expect(loops.length, 3);
       expect(_area(loops[2]), closeTo(math.pi, 1e-9));
       expect(m.length, 4);
-      // Without a fill, or with anything else in the cell, nothing is cut.
+      // Without a fill there is nothing to cut.
       final bare = _read([_header(2, 2), solid(fill: false), hole]);
       expect(bare.modelSpace.whereType<CadHatch>(), isEmpty);
-      final mixed = _read([
-        _header(2, 3),
-        solid(),
-        hole,
-        _line([0, 0], [1, 1], component: true),
-      ]);
-      expect((mixed.modelSpace[0] as CadHatch).loops.length, 1);
+      // Separate outlines can follow, but a hole after them is only drawn.
+      final edge = _line([0, 0], [1, 1], component: true);
+      final mixed = _read([_header(2, 4), solid(), hole, edge, hole]);
+      expect((mixed.modelSpace[0] as CadHatch).loops.length, 2);
+      expect(mixed.modelSpace.length, 5);
     });
   });
 
