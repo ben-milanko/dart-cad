@@ -23,13 +23,16 @@ to us or to any third party.
 When you save, DartCAD writes a DXF file only where you choose: back over
 the DXF you opened, to a location you pick in a save dialog, to your
 browser's downloads (web), or to the app or destination you pick in the
-system share sheet (phones and tablets).
+system share sheet (phones and tablets). While it writes over an existing
+file, the desktop app keeps a temporary copy of the new version on your
+device, next to that file or in the app's own folder, so that an interrupted
+save can't cost you the drawing. The copy is removed once the save finishes.
 
-When a DGN drawing refers to other drawings (reference attachments), the
-desktop app looks for those files in the same folder as the drawing you
-opened and reads them the same way, locally. Nothing else on your device is
-read. If the operating system does not allow access to that folder, the
-drawing opens without its references.
+When a drawing refers to other files (DWG and DXF xrefs, DGN reference
+attachments, images), the desktop app looks for those files in the same
+folder as the drawing you opened and reads them the same way, locally.
+Nothing else on your device is read. If the operating system does not allow
+access to that folder, the drawing opens without its references.
 
 ## Device permissions
 

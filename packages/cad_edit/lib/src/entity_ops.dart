@@ -311,6 +311,8 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         style: e.style,
         normal: m.mapVector(e.normal).normalized(),
         horizontal: m.mapVector(e.horizontal).normalized(),
+        arrowSize: e.arrowSize * m.planarScale,
+        arrowBlock: e.arrowBlock,
       );
     case CadImage():
       return _image(
@@ -400,6 +402,7 @@ CadText _rebuild(
   required CadVec3 normal,
   double? widthFactor,
   double? oblique,
+  String? style,
 }) => t is CadAttribute
     ? CadAttribute(
         props,
@@ -417,7 +420,7 @@ CadText _rebuild(
         oblique: oblique ?? t.oblique,
         hAlign: hAlign,
         vAlign: t.vAlign,
-        style: t.style,
+        style: style ?? t.style,
         normal: normal,
       )
     : CadText(
@@ -431,7 +434,7 @@ CadText _rebuild(
         oblique: oblique ?? t.oblique,
         hAlign: hAlign,
         vAlign: t.vAlign,
-        style: t.style,
+        style: style ?? t.style,
         normal: normal,
       );
 
@@ -538,6 +541,8 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
     style: e.style,
     normal: e.normal,
     horizontal: e.horizontal,
+    arrowSize: e.arrowSize,
+    arrowBlock: e.arrowBlock,
   ),
   CadImage() => _image(e, p),
 };
@@ -552,6 +557,7 @@ CadText copyText(
   double? rotation,
   double? widthFactor,
   double? oblique,
+  String? style,
 }) => _rebuild(
   t,
   props ?? t.props,
@@ -564,6 +570,7 @@ CadText copyText(
   normal: t.normal,
   widthFactor: widthFactor,
   oblique: oblique,
+  style: style,
 );
 
 /// A short type name for property panels ("Line", "Polyline", ...).

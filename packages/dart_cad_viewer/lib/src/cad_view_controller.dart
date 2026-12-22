@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_commands.dart';
+import 'cad_images.dart';
 import 'cad_l10n.dart';
 
 /// Which space of the drawing is shown.
@@ -135,9 +137,41 @@ class CadViewController extends ChangeNotifier {
       }
     }
     _rebuild();
+    if (drawing.images.isNotEmpty) _decodeImages();
   }
 
   final CadDrawing drawing;
+
+  /// The drawing's pictures by file; null while one is being decoded. A
+  /// file that can't be decoded isn't listed.
+  Map<String, ui.Image?> get images => _images;
+  late final Map<String, ui.Image?> _images = {
+    for (final file in drawing.images.keys) file: null,
+  };
+  bool _disposed = false;
+
+  Future<void> _decodeImages() async {
+    await decodeCadImages(drawing.images, (file, image) {
+      if (_disposed) {
+        image?.dispose();
+        return false;
+      }
+      if (image == null) {
+        _images.remove(file);
+        drawing.diagnostics.add(
+          CadDiagnostic(
+            CadDiagnosticLevel.info,
+            'image $file not drawn: not a picture this device can read',
+          ),
+        );
+      } else {
+        _images[file] = image;
+      }
+      _contentVersion++;
+      notifyListeners();
+      return true;
+    });
+  }
 
   /// Language of command prompts, the command history and Undo labels:
   /// English until a [CadView] sets the ambient locale's strings (it does
@@ -312,7 +346,11 @@ class CadViewController extends ChangeNotifier {
   /// Short unit label for lengths in the current space ('mm', 'm', 'ft'),
   /// or '' when the drawing doesn't say.
   String get unitLabel => switch (_space) {
-    CadLayoutSpace(:final layout) => layout.unitsPerMm == 1 ? 'mm' : '',
+    CadLayoutSpace(:final layout) => switch (layout.unitsPerMm) {
+      1 => 'mm',
+      final u? when (u * 25.4 - 1).abs() < 1e-9 => 'in',
+      _ => '',
+    },
     CadModelSpace() => switch (drawing.units) {
       CadUnits.unitless => '',
       CadUnits.inches => 'in',
@@ -983,6 +1021,24 @@ class CadViewController extends ChangeNotifier {
     if (select) this.select(es);
   }
 
+  /// Adds what [clip] holds to the current space, moved by [m], and selects
+  /// it. Blocks, layers and styles this drawing lacks come along.
+  void paste(CadClipboard clip, CadMatrix m, {String? label}) {
+    if (clip.entities.isEmpty) return;
+    final (es, define) = clip.pasteInto(drawing);
+    final out = [for (final e in es) transformEntity(e, m)];
+    session.change(
+      entities,
+      add: out,
+      define: define,
+      label: label ?? strings.undoAdd,
+    );
+    for (final e in out) {
+      _ensureLayer(e.props.layer);
+    }
+    select(out);
+  }
+
   /// Adds a dimension made of [geometry]: an anonymous `*D` block placed
   /// at the origin, as DWG files store dimensions.
   void addDimension(List<CadEntity> geometry) {
@@ -1294,6 +1350,10 @@ class CadViewController extends ChangeNotifier {
   @override
   void dispose() {
     session.onChange = null;
+    _disposed = true;
+    for (final image in _images.values) {
+      image?.dispose();
+    }
     pointer.dispose();
     super.dispose();
   }

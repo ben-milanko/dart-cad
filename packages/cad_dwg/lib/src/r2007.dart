@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'bit_reader.dart';
 import 'dwg_file.dart';
+import 'header_vars.dart';
 import 'limits.dart';
 import 'r2004.dart' show readClassesR18;
 
@@ -408,13 +409,22 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
     warnings.add('classes section unreadable: $e');
   }
 
+  Uint8List? headerSection() {
+    try {
+      return section('AcDb:Header');
+    } on DwgFormatException catch (e) {
+      warnings.add('header section unreadable: ${e.message}');
+      return null;
+    }
+  }
+
   return DwgFile(
     version: version,
     codepage: bytes[0x13] | (bytes[0x14] << 8),
     classes: classes,
     objectMap: objectMap,
     objectData: objects,
-    headerVars: null,
+    headerVars: headerVarsOf(headerSection(), extraSizeWord: false),
     warnings: warnings,
   );
 }
