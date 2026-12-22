@@ -377,5 +377,21 @@
   "importPdfLeftOut": "Weggelassen: {items}",
   "importPdfNothing": "In {name} wurde nichts zum Importieren gefunden",
   "pdfNeedsPassword": "{name} ist mit einem Kennwort geschützt und kann nicht geöffnet werden",
-  "picturesNotSaved": "Diese Bilder aus der PDF-Datei sind nicht in der Datei: {files}"
+  "picturesNotSaved": "Diese Bilder aus der PDF-Datei sind nicht in der Datei: {files}",
+  "workshopDrawing": "Werkstattzeichnung",
+  "workshopDrawingMenu": "Werkstattzeichnung erstellen…",
+  "workshopTitle": "Titel",
+  "workshopNumber": "Zeichnungsnummer",
+  "workshopRevision": "Revision",
+  "workshopMaterial": "Werkstoff",
+  "workshopFinish": "Oberfläche",
+  "workshopDrawnBy": "Gezeichnet von",
+  "workshopDate": "Datum",
+  "workshopHidden": "Verdeckte Linien",
+  "workshopTangent": "Linien am Biegebeginn",
+  "workshopSection": "Schnittansicht",
+  "workshopSectionName": "Schnitt {letters}",
+  "workshopIsometric": "Isometrisch",
+  "workshopBend": "Biegung",
+  "workshopSheet": "Blatt"
 }

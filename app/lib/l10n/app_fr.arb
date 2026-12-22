@@ -377,5 +377,21 @@
   "importPdfLeftOut": "Omis : {items}",
   "importPdfNothing": "Rien à importer dans {name}",
   "pdfNeedsPassword": "{name} est protégé par un mot de passe et ne peut pas être ouvert",
-  "picturesNotSaved": "Ces images du PDF ne sont pas dans le fichier : {files}"
+  "picturesNotSaved": "Ces images du PDF ne sont pas dans le fichier : {files}",
+  "workshopDrawing": "Dessin d'atelier",
+  "workshopDrawingMenu": "Créer un dessin d'atelier…",
+  "workshopTitle": "Titre",
+  "workshopNumber": "Numéro de dessin",
+  "workshopRevision": "Révision",
+  "workshopMaterial": "Matière",
+  "workshopFinish": "Finition",
+  "workshopDrawnBy": "Dessiné par",
+  "workshopDate": "Date",
+  "workshopHidden": "Lignes cachées",
+  "workshopTangent": "Lignes de début de pli",
+  "workshopSection": "Vue en coupe",
+  "workshopSectionName": "Coupe {letters}",
+  "workshopIsometric": "Isométrique",
+  "workshopBend": "Pli",
+  "workshopSheet": "Feuille"
 }

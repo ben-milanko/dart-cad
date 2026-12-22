@@ -377,5 +377,21 @@
   "importPdfLeftOut": "Left out: {items}",
   "importPdfNothing": "Nothing to import was found in {name}",
   "pdfNeedsPassword": "{name} is protected with a password, so it can't be opened",
-  "picturesNotSaved": "These pictures from the PDF aren't in the file: {files}"
+  "picturesNotSaved": "These pictures from the PDF aren't in the file: {files}",
+  "workshopDrawing": "Workshop drawing",
+  "workshopDrawingMenu": "Make workshop drawing…",
+  "workshopTitle": "Title",
+  "workshopNumber": "Drawing number",
+  "workshopRevision": "Revision",
+  "workshopMaterial": "Material",
+  "workshopFinish": "Finish",
+  "workshopDrawnBy": "Drawn by",
+  "workshopDate": "Date",
+  "workshopHidden": "Hidden lines",
+  "workshopTangent": "Lines where bends start",
+  "workshopSection": "Section view",
+  "workshopSectionName": "Section {letters}",
+  "workshopIsometric": "Isometric",
+  "workshopBend": "Bend",
+  "workshopSheet": "Sheet"
 }

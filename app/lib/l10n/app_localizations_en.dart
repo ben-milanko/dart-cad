@@ -1353,6 +1353,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'These pictures from the PDF aren\'t in the file: $files';
   }
+
+  @override
+  String get workshopDrawing => 'Workshop drawing';
+
+  @override
+  String get workshopDrawingMenu => 'Make workshop drawing…';
+
+  @override
+  String get workshopTitle => 'Title';
+
+  @override
+  String get workshopNumber => 'Drawing number';
+
+  @override
+  String get workshopRevision => 'Revision';
+
+  @override
+  String get workshopMaterial => 'Material';
+
+  @override
+  String get workshopFinish => 'Finish';
+
+  @override
+  String get workshopDrawnBy => 'Drawn by';
+
+  @override
+  String get workshopDate => 'Date';
+
+  @override
+  String get workshopHidden => 'Hidden lines';
+
+  @override
+  String get workshopTangent => 'Lines where bends start';
+
+  @override
+  String get workshopSection => 'Section view';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Section $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isometric';
+
+  @override
+  String get workshopBend => 'Bend';
+
+  @override
+  String get workshopSheet => 'Sheet';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2700,6 +2750,56 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String picturesNotSaved(String files) {
     return 'These pictures from the PDF aren\'t in the file: $files';
   }
+
+  @override
+  String get workshopDrawing => 'Workshop drawing';
+
+  @override
+  String get workshopDrawingMenu => 'Make workshop drawing…';
+
+  @override
+  String get workshopTitle => 'Title';
+
+  @override
+  String get workshopNumber => 'Drawing number';
+
+  @override
+  String get workshopRevision => 'Revision';
+
+  @override
+  String get workshopMaterial => 'Material';
+
+  @override
+  String get workshopFinish => 'Finish';
+
+  @override
+  String get workshopDrawnBy => 'Drawn by';
+
+  @override
+  String get workshopDate => 'Date';
+
+  @override
+  String get workshopHidden => 'Hidden lines';
+
+  @override
+  String get workshopTangent => 'Lines where bends start';
+
+  @override
+  String get workshopSection => 'Section view';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Section $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isometric';
+
+  @override
+  String get workshopBend => 'Bend';
+
+  @override
+  String get workshopSheet => 'Sheet';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4047,4 +4147,54 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String picturesNotSaved(String files) {
     return 'These pictures from the PDF aren\'t in the file: $files';
   }
+
+  @override
+  String get workshopDrawing => 'Workshop drawing';
+
+  @override
+  String get workshopDrawingMenu => 'Make workshop drawing…';
+
+  @override
+  String get workshopTitle => 'Title';
+
+  @override
+  String get workshopNumber => 'Drawing number';
+
+  @override
+  String get workshopRevision => 'Revision';
+
+  @override
+  String get workshopMaterial => 'Material';
+
+  @override
+  String get workshopFinish => 'Finish';
+
+  @override
+  String get workshopDrawnBy => 'Drawn by';
+
+  @override
+  String get workshopDate => 'Date';
+
+  @override
+  String get workshopHidden => 'Hidden lines';
+
+  @override
+  String get workshopTangent => 'Lines where bends start';
+
+  @override
+  String get workshopSection => 'Section view';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Section $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isometric';
+
+  @override
+  String get workshopBend => 'Bend';
+
+  @override
+  String get workshopSheet => 'Sheet';
 }

@@ -377,5 +377,21 @@
   "importPdfLeftOut": "Omitido: {items}",
   "importPdfNothing": "Nada para importar foi encontrado em {name}",
   "pdfNeedsPassword": "{name} está protegido por senha e não pode ser aberto",
-  "picturesNotSaved": "Estas imagens do PDF não estão no arquivo: {files}"
+  "picturesNotSaved": "Estas imagens do PDF não estão no arquivo: {files}",
+  "workshopDrawing": "Desenho de fabricação",
+  "workshopDrawingMenu": "Criar desenho de fabricação…",
+  "workshopTitle": "Título",
+  "workshopNumber": "Número do desenho",
+  "workshopRevision": "Revisão",
+  "workshopMaterial": "Material",
+  "workshopFinish": "Acabamento",
+  "workshopDrawnBy": "Desenhado por",
+  "workshopDate": "Data",
+  "workshopHidden": "Linhas ocultas",
+  "workshopTangent": "Linhas de início de dobra",
+  "workshopSection": "Vista em corte",
+  "workshopSectionName": "Corte {letters}",
+  "workshopIsometric": "Isométrica",
+  "workshopBend": "Dobra",
+  "workshopSheet": "Folha"
 }

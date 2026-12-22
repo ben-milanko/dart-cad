@@ -377,5 +377,21 @@
   "importPdfLeftOut": "Weggelaten: {items}",
   "importPdfNothing": "Niets om te importeren gevonden in {name}",
   "pdfNeedsPassword": "{name} is met een wachtwoord beveiligd en kan niet worden geopend",
-  "picturesNotSaved": "Deze afbeeldingen uit de PDF zitten niet in het bestand: {files}"
+  "picturesNotSaved": "Deze afbeeldingen uit de PDF zitten niet in het bestand: {files}",
+  "workshopDrawing": "Werkplaatstekening",
+  "workshopDrawingMenu": "Werkplaatstekening maken…",
+  "workshopTitle": "Titel",
+  "workshopNumber": "Tekeningnummer",
+  "workshopRevision": "Revisie",
+  "workshopMaterial": "Materiaal",
+  "workshopFinish": "Afwerking",
+  "workshopDrawnBy": "Getekend door",
+  "workshopDate": "Datum",
+  "workshopHidden": "Verborgen lijnen",
+  "workshopTangent": "Lijnen waar zettingen beginnen",
+  "workshopSection": "Doorsnedeaanzicht",
+  "workshopSectionName": "Doorsnede {letters}",
+  "workshopIsometric": "Isometrisch",
+  "workshopBend": "Zetting",
+  "workshopSheet": "Blad"
 }

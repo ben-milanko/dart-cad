@@ -1368,4 +1368,54 @@ class AppLocalizationsRu extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'Этих изображений из PDF нет в файле: $files';
   }
+
+  @override
+  String get workshopDrawing => 'Рабочий чертёж';
+
+  @override
+  String get workshopDrawingMenu => 'Создать рабочий чертёж…';
+
+  @override
+  String get workshopTitle => 'Наименование';
+
+  @override
+  String get workshopNumber => 'Номер чертежа';
+
+  @override
+  String get workshopRevision => 'Редакция';
+
+  @override
+  String get workshopMaterial => 'Материал';
+
+  @override
+  String get workshopFinish => 'Покрытие';
+
+  @override
+  String get workshopDrawnBy => 'Чертил';
+
+  @override
+  String get workshopDate => 'Дата';
+
+  @override
+  String get workshopHidden => 'Невидимые линии';
+
+  @override
+  String get workshopTangent => 'Линии начала сгибов';
+
+  @override
+  String get workshopSection => 'Вид в разрезе';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Разрез $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Изометрия';
+
+  @override
+  String get workshopBend => 'Сгиб';
+
+  @override
+  String get workshopSheet => 'Лист';
 }

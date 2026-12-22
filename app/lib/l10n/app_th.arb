@@ -377,5 +377,21 @@
   "importPdfLeftOut": "ไม่ได้นำเข้า: {items}",
   "importPdfNothing": "ไม่พบสิ่งที่จะนำเข้าใน {name}",
   "pdfNeedsPassword": "{name} มีรหัสผ่านป้องกัน จึงเปิดไม่ได้",
-  "picturesNotSaved": "รูปภาพจาก PDF เหล่านี้ไม่ได้อยู่ในไฟล์: {files}"
+  "picturesNotSaved": "รูปภาพจาก PDF เหล่านี้ไม่ได้อยู่ในไฟล์: {files}",
+  "workshopDrawing": "แบบสั่งผลิต",
+  "workshopDrawingMenu": "สร้างแบบสั่งผลิต…",
+  "workshopTitle": "ชื่อแบบ",
+  "workshopNumber": "หมายเลขแบบ",
+  "workshopRevision": "ฉบับแก้ไข",
+  "workshopMaterial": "วัสดุ",
+  "workshopFinish": "ผิวสำเร็จ",
+  "workshopDrawnBy": "เขียนโดย",
+  "workshopDate": "วันที่",
+  "workshopHidden": "เส้นประ (ส่วนที่ถูกบัง)",
+  "workshopTangent": "เส้นเริ่มรอยพับ",
+  "workshopSection": "มุมมองภาพตัด",
+  "workshopSectionName": "ภาพตัด {letters}",
+  "workshopIsometric": "ไอโซเมตริก",
+  "workshopBend": "รอยพับ",
+  "workshopSheet": "แผ่น"
 }

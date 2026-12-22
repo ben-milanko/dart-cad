@@ -377,5 +377,21 @@
   "importPdfLeftOut": "لم يُضمَّن: {items}",
   "importPdfNothing": "لم يُعثر على شيء لاستيراده في {name}",
   "pdfNeedsPassword": "الملف {name} محمي بكلمة مرور، لذا لا يمكن فتحه",
-  "picturesNotSaved": "هذه الصور من ملف PDF ليست في الملف: {files}"
+  "picturesNotSaved": "هذه الصور من ملف PDF ليست في الملف: {files}",
+  "workshopDrawing": "رسم الورشة",
+  "workshopDrawingMenu": "إنشاء رسم الورشة…",
+  "workshopTitle": "العنوان",
+  "workshopNumber": "رقم الرسم",
+  "workshopRevision": "المراجعة",
+  "workshopMaterial": "المادة",
+  "workshopFinish": "التشطيب",
+  "workshopDrawnBy": "رسمه",
+  "workshopDate": "التاريخ",
+  "workshopHidden": "الخطوط المخفية",
+  "workshopTangent": "خطوط بداية الثنيات",
+  "workshopSection": "مسقط القطاع",
+  "workshopSectionName": "قطاع {letters}",
+  "workshopIsometric": "أيزومتري",
+  "workshopBend": "الثنية",
+  "workshopSheet": "اللوحة"
 }

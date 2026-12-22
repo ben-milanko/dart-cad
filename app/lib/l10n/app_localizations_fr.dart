@@ -1359,4 +1359,54 @@ class AppLocalizationsFr extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'Ces images du PDF ne sont pas dans le fichier : $files';
   }
+
+  @override
+  String get workshopDrawing => 'Dessin d\'atelier';
+
+  @override
+  String get workshopDrawingMenu => 'Créer un dessin d\'atelier…';
+
+  @override
+  String get workshopTitle => 'Titre';
+
+  @override
+  String get workshopNumber => 'Numéro de dessin';
+
+  @override
+  String get workshopRevision => 'Révision';
+
+  @override
+  String get workshopMaterial => 'Matière';
+
+  @override
+  String get workshopFinish => 'Finition';
+
+  @override
+  String get workshopDrawnBy => 'Dessiné par';
+
+  @override
+  String get workshopDate => 'Date';
+
+  @override
+  String get workshopHidden => 'Lignes cachées';
+
+  @override
+  String get workshopTangent => 'Lignes de début de pli';
+
+  @override
+  String get workshopSection => 'Vue en coupe';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Coupe $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isométrique';
+
+  @override
+  String get workshopBend => 'Pli';
+
+  @override
+  String get workshopSheet => 'Feuille';
 }

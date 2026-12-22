@@ -1357,4 +1357,54 @@ class AppLocalizationsHi extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'PDF की ये छवियाँ फ़ाइल में नहीं हैं: $files';
   }
+
+  @override
+  String get workshopDrawing => 'वर्कशॉप ड्रॉइंग';
+
+  @override
+  String get workshopDrawingMenu => 'वर्कशॉप ड्रॉइंग बनाएँ…';
+
+  @override
+  String get workshopTitle => 'शीर्षक';
+
+  @override
+  String get workshopNumber => 'ड्रॉइंग संख्या';
+
+  @override
+  String get workshopRevision => 'संशोधन';
+
+  @override
+  String get workshopMaterial => 'सामग्री';
+
+  @override
+  String get workshopFinish => 'फ़िनिश';
+
+  @override
+  String get workshopDrawnBy => 'ड्रॉइंग बनाने वाला';
+
+  @override
+  String get workshopDate => 'दिनांक';
+
+  @override
+  String get workshopHidden => 'छिपी रेखाएँ';
+
+  @override
+  String get workshopTangent => 'मोड़ शुरू होने की रेखाएँ';
+
+  @override
+  String get workshopSection => 'अनुभाग दृश्य';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'अनुभाग $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'आइसोमेट्रिक';
+
+  @override
+  String get workshopBend => 'मोड़';
+
+  @override
+  String get workshopSheet => 'शीट';
 }
