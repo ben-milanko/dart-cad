@@ -17,6 +17,7 @@ export 'src/solid.dart';
 export 'src/solid_build.dart';
 export 'src/solid_feature.dart';
 export 'src/solid_mesh.dart';
+export 'src/solid_sweep.dart';
 export 'src/step.dart';
 export 'src/stl.dart';
 export 'src/surface.dart';
