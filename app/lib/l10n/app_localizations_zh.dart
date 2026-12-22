@@ -492,6 +492,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sectionGeometry => '几何图形';
 
   @override
+  String get sectionAttributes => '属性';
+
+  @override
   String get propLayer => '图层';
 
   @override
@@ -587,6 +590,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get propScale => '比例';
 
   @override
+  String get propScaleX => 'X 比例';
+
+  @override
+  String get propScaleY => 'Y 比例';
+
+  @override
   String get propAttribute => '属性';
 
   @override
@@ -603,6 +612,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get editText => '编辑文字';
+
+  @override
+  String get editAttributes => '编辑属性';
+
+  @override
+  String get attributesNeedBlock => '请先选择带有属性的块。';
 
   @override
   String get cut => '剪切';
@@ -1345,6 +1360,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sectionGeometry => '幾何圖形';
 
   @override
+  String get sectionAttributes => '屬性';
+
+  @override
   String get propLayer => '圖層';
 
   @override
@@ -1440,6 +1458,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get propScale => '比例';
 
   @override
+  String get propScaleX => 'X 比例';
+
+  @override
+  String get propScaleY => 'Y 比例';
+
+  @override
   String get propAttribute => '屬性';
 
   @override
@@ -1456,6 +1480,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get editText => '編輯文字';
+
+  @override
+  String get editAttributes => '編輯屬性';
+
+  @override
+  String get attributesNeedBlock => '請先選取帶有屬性的圖塊。';
 
   @override
   String get cut => '剪下';

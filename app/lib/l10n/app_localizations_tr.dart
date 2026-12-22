@@ -501,6 +501,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sectionGeometry => 'Geometri';
 
   @override
+  String get sectionAttributes => 'Nitelikler';
+
+  @override
   String get propLayer => 'Katman';
 
   @override
@@ -596,6 +599,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get propScale => 'Ölçek';
 
   @override
+  String get propScaleX => 'Ölçek X';
+
+  @override
+  String get propScaleY => 'Ölçek Y';
+
+  @override
   String get propAttribute => 'Nitelik';
 
   @override
@@ -612,6 +621,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get editText => 'Metni düzenle';
+
+  @override
+  String get editAttributes => 'Nitelikleri düzenle';
+
+  @override
+  String get attributesNeedBlock => 'Önce niteliği olan bir blok seçin.';
 
   @override
   String get cut => 'Kes';
