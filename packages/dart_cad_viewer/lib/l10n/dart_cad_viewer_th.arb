@@ -512,5 +512,11 @@
   "noteUnused": "ไม่ได้ใช้: {list}",
   "notePurged": "ลบแล้ว: {list}",
   "promptBlocksAlong": "หมุนบล็อกตามแนววัตถุหรือไม่ <ใช่>",
-  "noteBlocksAdded": "เพิ่มบล็อกแล้ว: {count}"
+  "noteBlocksAdded": "เพิ่มบล็อกแล้ว: {count}",
+  "commandClipViewport": "ตัดวิวพอร์ต",
+  "helpVpclip": "ตัดวิวพอร์ตเป็นรูปทรงอื่น",
+  "promptViewport": "เลือกวิวพอร์ต",
+  "promptViewportShape": "เลือกวัตถุปิดเพื่อใช้เป็นขอบวิวพอร์ต",
+  "noteViewportShape": "ตัดวิวพอร์ตได้ตามโพลีไลน์ปิด วงกลม วงรี หรือสไปลน์ปิดที่วางราบบนแผ่นงาน",
+  "keywordDelete": "ลบ"
 }
