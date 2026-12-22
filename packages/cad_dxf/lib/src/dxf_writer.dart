@@ -386,6 +386,7 @@ class _DxfWriter {
       for (final e in list) {
         yield e;
         if (e is CadDimension) yield* all(e.picture);
+        if (e case CadViewport(:final boundary?)) yield boundary;
       }
     }
 
@@ -926,6 +927,9 @@ class _DxfWriter {
     for (final e in entities) {
       if (e is CadViewport) viewportId++;
       _entity(o, e, owner, paper, viewportId);
+      if (e case CadViewport(:final boundary?)) {
+        _entity(o, boundary, owner, paper, viewportId);
+      }
     }
   }
 
@@ -948,6 +952,14 @@ class _DxfWriter {
         final e = h.boundary[i];
         _linked[e] ??= _alloc();
         (_followers[e] ??= []).add(handle);
+      }
+    }
+    // A viewport and the shape it is cut to name each other as well.
+    for (final v in here) {
+      if (v case CadViewport(:final boundary?)) {
+        final handle = _linked[v] = _alloc();
+        _linked[boundary] = _alloc();
+        _followers[boundary] = [handle];
       }
     }
   }
@@ -1740,8 +1752,16 @@ class _DxfWriter {
     for (final l in e.frozenLayers) {
       o.h(331, _layerHandles[_layers[l]]!);
     }
+    final shape = _linked[e.boundary];
+    o.i(
+      90,
+      32800 |
+          (e.on ? 0 : 0x20000) |
+          (e.locked ? 0x4000 : 0) |
+          (shape != null ? 0x10000 : 0),
+    );
+    if (shape != null) o.h(340, shape);
     o
-      ..i(90, 32800 | (e.on ? 0 : 0x20000) | (e.locked ? 0x4000 : 0))
       ..raw(1, '')
       ..i(281, 0)
       ..i(71, 1)

@@ -184,6 +184,8 @@ class CadClipboard {
           }
         case CadTolerance():
           style(e.textStyle);
+        case CadViewport(:final boundary?):
+          props(boundary.props);
         default:
       }
       return e;

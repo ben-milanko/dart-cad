@@ -274,12 +274,17 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
       return _dimension(e, m);
     case CadViewport():
       final s = _decompose(m).s;
-      return copyViewport(
+      final moved = copyViewport(
         e,
         center: m.map(e.center),
         width: e.width * s,
         height: e.height * s,
       );
+      final shape = e.boundary;
+      // Turned, a shape takes another box.
+      return shape == null
+          ? moved
+          : cutViewport(moved, transformEntity(shape, m));
     case CadHatch():
       final (mo, n) = _ocsMatrix(m, e.normal);
       final d = _decompose(mo);
@@ -687,7 +692,12 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
   ),
   CadInsert() => _insert(e, p, e.attributes),
   CadDimension() => e.copyWith(props: p),
-  CadViewport() => copyViewport(e, props: p),
+  // One object to look at, so its shape goes with it.
+  CadViewport(:final boundary) => copyViewport(
+    e,
+    props: p,
+    boundary: boundary == null ? null : withProps(boundary, p),
+  ),
   CadHatch() => CadHatch(
     p,
     loops: e.loops,
@@ -744,13 +754,14 @@ CadInsert withAttributes(CadInsert e, List<CadText> attributes) =>
     _insert(e, e.props, attributes);
 
 /// Layers [e] itself has objects on: its own, and those of a block
-/// reference's attributes or a dimension's picture.
+/// reference's attributes, a dimension's picture or a viewport's boundary.
 Iterable<String> layersOf(CadEntity e) => [
   e.props.layer,
   if (e is CadInsert)
     for (final a in e.attributes) a.props.layer,
   if (e is CadDimension)
     for (final part in e.picture) ...layersOf(part),
+  if (e case CadViewport(:final boundary?)) boundary.props.layer,
 ];
 
 /// [e] with every mention of the layer [from] (in any case) changed to
@@ -762,7 +773,16 @@ CadEntity withLayerRenamed(CadEntity e, String from, String? to) {
   bool named(String layer) => layer == from || layer.toUpperCase() == key;
   var out = e;
   if (to != null && named(e.props.layer)) {
-    out = withProps(e, e.props.copyWith(layer: to));
+    final props = e.props.copyWith(layer: to);
+    out = e is CadViewport
+        ? copyViewport(e, props: props)
+        : withProps(e, props);
+  }
+  if (out case CadViewport(:final boundary?)) {
+    final renamed = withLayerRenamed(boundary, from, to);
+    if (!identical(renamed, boundary)) {
+      out = copyViewport(out, boundary: renamed);
+    }
   }
   if (out is CadInsert &&
       to != null &&

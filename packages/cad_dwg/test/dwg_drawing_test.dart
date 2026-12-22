@@ -204,6 +204,50 @@ void main() {
         expect(pl.normal, const CadVec3(0, 0, -1));
       });
 
+      test('viewports cut to an object', () {
+        if (!v.isR2000Plus) return;
+        final b = DwgBuild(v)..standardTables();
+        const paper = Ent(entmode: 1);
+        void view(int handle, int shape) => b.add(
+          b.entity(DwgType.viewport, handle, paper)
+            ..d.bd3(const CadVec3(100, 100))
+            ..d.bd(50)
+            ..d.bd(50)
+            ..vpTail(v, status: 0x10000, shape: shape),
+        );
+        void circle(int handle, double radius) => b.add(
+          b.entity(DwgType.circle, handle, paper)
+            ..d.bd3(const CadVec3(100, 100))
+            ..d.bd(radius)
+            ..bt(0)
+            ..be(CadVec3.unitZ),
+        );
+        circle(0x60, 25);
+        view(0x61, 0x60);
+        // One object can't be the edge of two, nor can one that isn't there
+        // or encloses nothing.
+        view(0x62, 0x60);
+        view(0x63, 0x70);
+        b.add(
+          b.entity(DwgType.point, 0x64, paper)
+            ..d.bd3(CadVec3.zero)
+            ..bt(0)
+            ..be(CadVec3.unitZ)
+            ..d.bd(0),
+        );
+        view(0x65, 0x64);
+        final d = build(b);
+        expect(d.diagnostics, isEmpty, reason: messages(d).join('\n'));
+        final es = d.blocks['*Paper_Space']!.entities;
+        expect(es.whereType<CadCircle>(), isEmpty);
+        expect(es.whereType<CadPoint>(), hasLength(1));
+        final views = es.whereType<CadViewport>().toList();
+        expect(
+          [for (final v in views) (v.boundary as CadCircle?)?.radius],
+          [25, null, null, null],
+        );
+      });
+
       test('inserts, attributes, minsert arrays and block contents', () {
         final b = DwgBuild(v)
           ..standardTables()
@@ -1172,7 +1216,7 @@ void main() {
 }
 
 extension on ObjWriter {
-  void vpTail(DwgVersion v) {
+  void vpTail(DwgVersion v, {int status = 0x24000, int? shape}) {
     if (!v.isR2000Plus) return;
     d.bd3(const CadVec3(1, 1));
     d.bd3(const CadVec3(0, 0, 0));
@@ -1189,7 +1233,8 @@ extension on ObjWriter {
     d.bs(100);
     if (v.isR2007Plus) d.bs(0);
     d.bl(1);
-    d.bl(0x24000); // off and locked
+    d.bl(status); // off and locked, unless given
     ref(H.walls);
+    if (shape != null) ref(shape);
   }
 }
