@@ -44,6 +44,7 @@ class CadDisplayListBuilder {
     this.drawing, {
     this.maxDepth = 16,
     this.defaultLineweight = 0,
+    this.hidden = const {},
   });
 
   final CadDrawing drawing;
@@ -53,6 +54,10 @@ class CadDisplayListBuilder {
 
   /// What the "Default" lineweight draws as, in hundredths of a millimetre.
   final int defaultLineweight;
+
+  /// Entities of model space or a layout to leave out, also where viewports
+  /// show them.
+  final Set<CadEntity> hidden;
 
   final _out = <CadPrimitive>[];
   final _layers = <String>{};
@@ -99,13 +104,14 @@ class CadDisplayListBuilder {
       if (e is CadViewport) {
         // The first viewport of a layout is the sheet itself.
         final out0 = _out.length;
-        if (paper && !firstViewport) _viewport(e);
+        if (paper && !firstViewport && !hidden.contains(e)) _viewport(e);
         firstViewport = false;
         for (var i = out0; i < _out.length; i++) {
           _out[i].source = e;
         }
         continue;
       }
+      if (hidden.contains(e)) continue;
       final out0 = _out.length, behind0 = _behind.length;
       _entity(e, _root);
       for (var i = out0; i < _out.length; i++) {
@@ -196,6 +202,7 @@ class CadDisplayListBuilder {
     _frozen = {for (final l in vp.frozenLayers) l.toUpperCase()};
     final ctx = _Ctx(m);
     for (final e in drawing.modelSpace) {
+      if (hidden.contains(e)) continue;
       _entity(e, ctx);
     }
     _frozen = const {};
@@ -248,6 +255,7 @@ class CadDisplayListBuilder {
     _masks.clear();
     _layers.clear();
     for (final e in drawing.modelSpace) {
+      if (hidden.contains(e)) continue;
       _entity(e, _root);
     }
     final model = _finished();

@@ -656,10 +656,17 @@ class _ViewerPageState extends State<ViewerPage> {
     final has = c.selection.isNotEmpty;
     final last = c.lastCommand;
     final l = _l;
-    final undoLabel = c.session.undoLabel;
+    final undoLabel = c.undoLabel;
     // Paste goes where the menu was opened, not where its item was clicked.
     final canvas = _canvasFocus.context?.findRenderObject() as RenderBox?;
     final at = canvas == null ? null : c.toWorld(canvas.globalToLocal(global));
+    // Only a mouse opens this, so its rows can be low, for more to fit.
+    PopupMenuItem<String> item({
+      required String value,
+      required Widget child,
+      bool enabled = true,
+    }) =>
+        PopupMenuItem(value: value, enabled: enabled, height: 32, child: child);
     final pick = await showMenu<String>(
       context: context,
       position: RelativeRect.fromLTRB(
@@ -669,17 +676,26 @@ class _ViewerPageState extends State<ViewerPage> {
         global.dy,
       ),
       items: [
-        if (last != null)
-          PopupMenuItem(value: last, child: Text(l.repeatCommand(last))),
-        PopupMenuItem(
+        if (last != null) item(value: last, child: Text(l.repeatCommand(last))),
+        item(
           value: 'U',
-          enabled: c.session.canUndo,
+          enabled: c.canUndo,
           child: Text(undoLabel == null ? l.undo : l.undoNamed(undoLabel)),
         ),
         if (has) ...[
           const PopupMenuDivider(),
+          for (final command in const [
+            'SELECTSIMILAR',
+            'ISOLATEOBJECTS',
+            'HIDEOBJECTS',
+          ])
+            item(
+              value: command,
+              child: Text(commandLabel(command, cadL10n(context))),
+            ),
+          const PopupMenuDivider(),
           for (final it in modifyItems.where((it) => it.inContextMenu))
-            PopupMenuItem(
+            item(
               value: it.command,
               child: Row(
                 children: [
@@ -690,15 +706,20 @@ class _ViewerPageState extends State<ViewerPage> {
               ),
             ),
           const PopupMenuDivider(),
-          PopupMenuItem(value: '_cut', child: Text(l.cut)),
+          item(value: '_cut', child: Text(l.cut)),
           if (_clipboard != null)
-            PopupMenuItem(value: '_paste', child: Text(l.undoPaste)),
-          PopupMenuItem(value: '_deselect', child: Text(l.deselectAll)),
+            item(value: '_paste', child: Text(l.undoPaste)),
+          item(value: '_deselect', child: Text(l.deselectAll)),
         ] else ...[
           if (_clipboard != null)
-            PopupMenuItem(value: '_paste', child: Text(l.undoPaste)),
-          PopupMenuItem(value: '_all', child: Text(l.selectAll)),
+            item(value: '_paste', child: Text(l.undoPaste)),
+          item(value: '_all', child: Text(l.selectAll)),
         ],
+        if (c.hiddenCount > 0)
+          item(
+            value: 'UNISOLATEOBJECTS',
+            child: Text(cadL10n(context).commandShowHidden),
+          ),
       ],
     );
     if (pick == null) return;
@@ -1333,9 +1354,11 @@ class _UndoRedo extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: s.canUndo ? l.undoNamed(s.undoLabel ?? '') : l.undo,
+            tooltip: controller.canUndo
+                ? l.undoNamed(controller.undoLabel ?? '')
+                : l.undo,
             icon: const Icon(Icons.undo),
-            onPressed: s.canUndo ? onUndo : null,
+            onPressed: controller.canUndo ? onUndo : null,
           ),
           IconButton(
             tooltip: s.canRedo ? l.redoNamed(s.redoLabel ?? '') : l.redo,
@@ -1821,6 +1844,13 @@ class _StatusBar extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    if (c.hiddenCount > 0)
+                      _Toggle(
+                        label: l.statusHidden(c.hiddenCount),
+                        tooltip: cadL10n(context).commandShowHidden,
+                        on: true,
+                        onTap: () => c.runCommand('UNISOLATEOBJECTS'),
+                      ),
                   ],
                 ),
               ),

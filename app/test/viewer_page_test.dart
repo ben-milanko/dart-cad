@@ -377,6 +377,36 @@ void main() {
     expect(focused(), isTrue);
   });
 
+  testWidgets('hiding from the context menu', (t) async {
+    final c = await newDrawing(t);
+    c.addEntities([line(0, 0, 100, 0), line(0, 0, 0, 50)], label: 'Two');
+    c.select([c.entities.first]);
+    await settle(t);
+    final at = onCanvas(t, c, const Offset(50, 25));
+
+    await click(t, at, buttons: kSecondaryButton);
+    await settle(t);
+    expect(find.text('Select similar'), findsOneWidget);
+    expect(find.text('Show hidden objects'), findsNothing);
+    await t.tap(find.text('Isolate objects'));
+    await settle(t);
+    expect(c.hiddenCount, 1);
+
+    await click(t, at, buttons: kSecondaryButton);
+    await settle(t);
+    expect(find.text('Undo Hide objects'), findsOneWidget);
+    await t.tap(find.text('Show hidden objects'));
+    await settle(t);
+    expect(c.hiddenCount, 0);
+
+    c.hideObjects([c.entities.first]);
+    await settle(t);
+    await t.tap(find.text('1 hidden'));
+    await settle(t);
+    expect(c.hiddenCount, 0);
+    expect(find.text('1 hidden'), findsNothing);
+  });
+
   testWidgets('context menu without and with a selection', (t) async {
     final c = await newDrawing(t);
     c.addEntities([line(0, 0, 100, 0), line(0, 0, 0, 50)], label: 'Two');

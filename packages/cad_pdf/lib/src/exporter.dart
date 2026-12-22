@@ -31,6 +31,7 @@ class CadPdfOptions {
     this.defaultLineweight = 25,
     this.minLineweight = 5,
     this.isLayerVisible,
+    this.hidden = const {},
     this.fontLookup,
     this.fallbackFonts = const [],
     this.fontsFor,
@@ -57,6 +58,9 @@ class CadPdfOptions {
   /// Which layers show; null is as the drawing says. Layers that don't plot
   /// never do.
   final bool Function(String layer)? isLayerVisible;
+
+  /// Objects of the sheets to leave out.
+  final Set<CadEntity> hidden;
 
   /// Finds the drawing's fonts, for embedding. Without it (and for what it
   /// doesn't find) text is in the fonts every PDF reader has, which cover
@@ -123,6 +127,7 @@ CadPdfResult exportCadPdf(
   final graphics = CadDisplayListBuilder(
     drawing,
     defaultLineweight: options.defaultLineweight,
+    hidden: options.hidden,
   );
   bool plots(String layer) {
     final l = drawing.layer(layer);
