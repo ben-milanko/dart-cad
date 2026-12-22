@@ -512,5 +512,9 @@
   "noteUnused": "Nieużywane: {list}",
   "notePurged": "Usunięte: {list}",
   "promptBlocksAlong": "Obrócić bloki zgodnie z obiektem? <Tak>",
-  "noteBlocksAdded": "Dodane bloki: {count}"
+  "noteBlocksAdded": "Dodane bloki: {count}",
+  "promptLeaderStart": "Określ, na co wskazuje strzałka",
+  "promptLeaderNext": "Określ następny punkt (Enter, aby wpisać notatkę)",
+  "promptLeaderText": "Wpisz notatkę (Enter, aby pominąć)",
+  "helpLeader": "Strzałka z notatką"
 }

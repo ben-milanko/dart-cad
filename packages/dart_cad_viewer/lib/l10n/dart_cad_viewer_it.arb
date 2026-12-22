@@ -512,5 +512,9 @@
   "noteUnused": "Non usati: {list}",
   "notePurged": "Rimossi: {list}",
   "promptBlocksAlong": "Allineare i blocchi all'oggetto? <Sì>",
-  "noteBlocksAdded": "Blocchi aggiunti: {count}"
+  "noteBlocksAdded": "Blocchi aggiunti: {count}",
+  "promptLeaderStart": "Specificare cosa indica la freccia",
+  "promptLeaderNext": "Specificare punto successivo (Invio per scrivere la nota)",
+  "promptLeaderText": "Immettere la nota (Invio per nessuna)",
+  "helpLeader": "Freccia con una nota"
 }

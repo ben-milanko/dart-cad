@@ -512,5 +512,9 @@
   "noteUnused": "अप्रयुक्त: {list}",
   "notePurged": "हटाए गए: {list}",
   "promptBlocksAlong": "ब्लॉक को ऑब्जेक्ट के अनुसार घुमाएँ? <हाँ>",
-  "noteBlocksAdded": "जोड़े गए ब्लॉक: {count}"
+  "noteBlocksAdded": "जोड़े गए ब्लॉक: {count}",
+  "promptLeaderStart": "तीर किस ओर इशारा करे, निर्दिष्ट करें",
+  "promptLeaderNext": "अगला बिंदु निर्दिष्ट करें (नोट लिखने के लिए Enter)",
+  "promptLeaderText": "नोट दर्ज करें (कोई नहीं के लिए Enter)",
+  "helpLeader": "नोट के साथ तीर"
 }

@@ -512,5 +512,9 @@
   "noteUnused": "未使用: {list}",
   "notePurged": "削除: {list}",
   "promptBlocksAlong": "ブロックをオブジェクトに沿って回転しますか? <はい>",
-  "noteBlocksAdded": "追加したブロック: {count}"
+  "noteBlocksAdded": "追加したブロック: {count}",
+  "promptLeaderStart": "矢印が指す点を指定",
+  "promptLeaderNext": "次の点を指定 (Enter で注記を入力)",
+  "promptLeaderText": "注記を入力 (なしの場合は Enter)",
+  "helpLeader": "注記付きの矢印"
 }

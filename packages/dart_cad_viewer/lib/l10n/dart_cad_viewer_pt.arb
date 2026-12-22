@@ -512,5 +512,9 @@
   "noteUnused": "Sem uso: {list}",
   "notePurged": "Removidos: {list}",
   "promptBlocksAlong": "Girar os blocos para acompanhar o objeto? <Sim>",
-  "noteBlocksAdded": "Blocos adicionados: {count}"
+  "noteBlocksAdded": "Blocos adicionados: {count}",
+  "promptLeaderStart": "Especifique para onde a seta aponta",
+  "promptLeaderNext": "Especifique o próximo ponto (Enter para escrever a nota)",
+  "promptLeaderText": "Digite a nota (Enter para nenhuma)",
+  "helpLeader": "Seta com uma nota"
 }

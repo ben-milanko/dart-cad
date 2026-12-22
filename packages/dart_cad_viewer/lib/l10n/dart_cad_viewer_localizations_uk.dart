@@ -1761,14 +1761,14 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   }
 
   @override
-  String get promptLeaderStart => 'Specify what the arrow points at';
+  String get promptLeaderStart => 'Точка, на яку вказує стрілка';
 
   @override
-  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+  String get promptLeaderNext => 'Наступна точка (Enter — ввести примітку)';
 
   @override
-  String get promptLeaderText => 'Enter the note (Enter for none)';
+  String get promptLeaderText => 'Введіть примітку (Enter — без неї)';
 
   @override
-  String get helpLeader => 'Arrow with a note';
+  String get helpLeader => 'Стрілка з приміткою';
 }

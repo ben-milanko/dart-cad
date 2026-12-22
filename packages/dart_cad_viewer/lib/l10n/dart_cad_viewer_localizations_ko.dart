@@ -1704,14 +1704,14 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   }
 
   @override
-  String get promptLeaderStart => 'Specify what the arrow points at';
+  String get promptLeaderStart => '화살표가 가리킬 점 지정';
 
   @override
-  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+  String get promptLeaderNext => '다음 점 지정 (Enter: 주석 입력)';
 
   @override
-  String get promptLeaderText => 'Enter the note (Enter for none)';
+  String get promptLeaderText => '주석 입력 (없으면 Enter)';
 
   @override
-  String get helpLeader => 'Arrow with a note';
+  String get helpLeader => '주석이 있는 화살표';
 }

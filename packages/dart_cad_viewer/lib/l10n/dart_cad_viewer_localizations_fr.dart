@@ -1799,14 +1799,15 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   }
 
   @override
-  String get promptLeaderStart => 'Specify what the arrow points at';
+  String get promptLeaderStart => 'Spécifiez ce que la flèche désigne';
 
   @override
-  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+  String get promptLeaderNext =>
+      'Spécifiez le point suivant (Entrée pour saisir la note)';
 
   @override
-  String get promptLeaderText => 'Enter the note (Enter for none)';
+  String get promptLeaderText => 'Saisissez la note (Entrée pour aucune)';
 
   @override
-  String get helpLeader => 'Arrow with a note';
+  String get helpLeader => 'Flèche avec une note';
 }

@@ -512,5 +512,9 @@
   "noteUnused": "Не використовується: {list}",
   "notePurged": "Видалено: {list}",
   "promptBlocksAlong": "Повернути блоки вздовж об'єкта? <Так>",
-  "noteBlocksAdded": "Додано блоків: {count}"
+  "noteBlocksAdded": "Додано блоків: {count}",
+  "promptLeaderStart": "Точка, на яку вказує стрілка",
+  "promptLeaderNext": "Наступна точка (Enter — ввести примітку)",
+  "promptLeaderText": "Введіть примітку (Enter — без неї)",
+  "helpLeader": "Стрілка з приміткою"
 }

@@ -1704,16 +1704,16 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   }
 
   @override
-  String get promptLeaderStart => 'Specify what the arrow points at';
+  String get promptLeaderStart => '指定箭头所指的点';
 
   @override
-  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+  String get promptLeaderNext => '指定下一点（按 Enter 输入注释）';
 
   @override
-  String get promptLeaderText => 'Enter the note (Enter for none)';
+  String get promptLeaderText => '输入注释（按 Enter 表示无）';
 
   @override
-  String get helpLeader => 'Arrow with a note';
+  String get helpLeader => '带注释的箭头';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3410,4 +3410,16 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
     return '已加入圖塊：$countString';
   }
+
+  @override
+  String get promptLeaderStart => '指定箭頭所指的點';
+
+  @override
+  String get promptLeaderNext => '指定下一點（按 Enter 輸入註解）';
+
+  @override
+  String get promptLeaderText => '輸入註解（按 Enter 表示無）';
+
+  @override
+  String get helpLeader => '帶註解的箭頭';
 }

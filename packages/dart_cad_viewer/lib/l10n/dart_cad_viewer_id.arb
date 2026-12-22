@@ -512,5 +512,9 @@
   "noteUnused": "Tidak dipakai: {list}",
   "notePurged": "Dihapus: {list}",
   "promptBlocksAlong": "Putar blok mengikuti objek? <Ya>",
-  "noteBlocksAdded": "Blok ditambahkan: {count}"
+  "noteBlocksAdded": "Blok ditambahkan: {count}",
+  "promptLeaderStart": "Tentukan yang ditunjuk panah",
+  "promptLeaderNext": "Tentukan titik berikutnya (Enter untuk mengetik catatan)",
+  "promptLeaderText": "Masukkan catatan (Enter untuk tanpa catatan)",
+  "helpLeader": "Panah dengan catatan"
 }
