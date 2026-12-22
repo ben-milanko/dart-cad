@@ -288,6 +288,14 @@ extension Bodies on ObjWriter {
     d.rc(invisible ? 1 : 0);
   }
 
+  /// ATTDEF fields after the text.
+  void attdefTail(String prompt) {
+    attribTail();
+    if (version.isR2007Plus) d.bit(false);
+    if (version.isR2010Plus) d.rc(0);
+    tv(prompt);
+  }
+
   void insert({
     CadVec3 pos = const CadVec3(10, 20, 0),
     CadVec3 scale = const CadVec3(1, 1, 1),

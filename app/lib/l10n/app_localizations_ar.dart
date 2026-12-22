@@ -623,6 +623,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get propAttribute => 'السمة';
 
   @override
+  String get propTag => 'العلامة';
+
+  @override
+  String get propPrompt => 'السؤال';
+
+  @override
+  String get propDefault => 'القيمة الافتراضية';
+
+  @override
+  String get propInvisible => 'غير مرئية';
+
+  @override
+  String get propConstant => 'ثابتة';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -639,6 +654,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editAttributes => 'تحرير السمات';
+
+  @override
+  String get editDefinition => 'تحرير تعريف السمة';
 
   @override
   String get attributesNeedBlock => 'حدد أولاً كتلة تحتوي على سمات.';
@@ -924,4 +942,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'إغلاق الزوايا';
+
+  @override
+  String get propWidth => 'العرض';
+
+  @override
+  String get propViewLocked => 'العرض مقفل';
+
+  @override
+  String get propViewOn => 'تشغيل';
+
+  @override
+  String get propFrozenLayers => 'الطبقات المجمدة';
 }

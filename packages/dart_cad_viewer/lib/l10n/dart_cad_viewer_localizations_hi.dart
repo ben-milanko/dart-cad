@@ -277,6 +277,9 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get entityTolerance => 'सहनशीलता';
 
   @override
+  String get entityAttributeDefinition => 'एट्रिब्यूट परिभाषा';
+
+  @override
   String get commandLine => 'रेखा';
 
   @override
@@ -293,6 +296,9 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'टेक्स्ट';
+
+  @override
+  String get commandAttribute => 'एट्रिब्यूट';
 
   @override
   String get commandPoint => 'बिंदु';
@@ -386,6 +392,10 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'बिंदु';
+
+  @override
+  String get helpAttdef =>
+      'टेक्स्ट जिसका मान ब्लॉक के हर रेफ़रेंस में अलग होता है';
 
   @override
   String get helpDimlinear => 'क्षैतिज या ऊर्ध्वाधर डाइमेंशन';
@@ -542,6 +552,18 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'टेक्स्ट दर्ज करें';
+
+  @override
+  String get promptAttributeTag =>
+      'एट्रिब्यूट का टैग दर्ज करें (नाम, बिना स्पेस के)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'ब्लॉक डालते समय पूछा जाने वाला प्रश्न दर्ज करें, या बिना प्रश्न के लिए Enter दबाएँ';
+
+  @override
+  String get promptAttributeDefault =>
+      'डिफ़ॉल्ट मान दर्ज करें, या बिना मान के लिए Enter दबाएँ';
 
   @override
   String get promptMtextCorner =>
@@ -1163,4 +1185,14 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'संरेखण बिंदुओं के अनुसार ऑब्जेक्ट स्केल करें? <नहीं>';
+
+  @override
+  String get helpMview => 'लेआउट पर व्यूपोर्ट में मॉडल दिखाएँ';
+
+  @override
+  String get keywordFit => 'फ़िट';
+
+  @override
+  String get noteViewportOnLayout =>
+      'व्यूपोर्ट लेआउट पर बनते हैं। पहले कोई लेआउट खोलें।';
 }

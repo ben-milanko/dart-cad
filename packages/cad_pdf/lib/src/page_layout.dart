@@ -81,7 +81,14 @@ PagePlacement placeOnPage({
       page.width <= maxPageMm &&
       page.height <= maxPageMm &&
       (own != null || page.area != CadPlotArea.layout)) {
-    return _fromSetup(page, content, own);
+    final at = page.place(content, own)!;
+    return PagePlacement(
+      width: page.width,
+      height: page.height,
+      unitsPerMm: at.unitsPerMm,
+      x0: at.x,
+      y0: at.y,
+    );
   }
 
   if (paper == null && (asked ?? own) != null) {
@@ -98,36 +105,6 @@ PagePlacement placeOnPage({
 
   final sheet = (paper ?? CadPaper.a3).turnedFor(content.width, content.height);
   return _centered(content, sheet, asked ?? _fit(content, sheet));
-}
-
-PagePlacement _fromSetup(CadPageSetup page, CadBounds content, double? own) {
-  final left = page.left + page.offsetX, bottom = page.bottom + page.offsetY;
-  if (page.area == CadPlotArea.layout) {
-    return PagePlacement(
-      width: page.width,
-      height: page.height,
-      unitsPerMm: own!,
-      x0: -left * own,
-      y0: -bottom * own,
-    );
-  }
-  final area = page.window ?? content;
-  final roomX = math.max(1.0, page.width - page.left - page.right);
-  final roomY = math.max(1.0, page.height - page.bottom - page.top);
-  final u = own == null || page.scaleToFit
-      ? _ratio(area.width, area.height, roomX, roomY)
-      : own;
-  final x = page.centered ? page.left + (roomX - area.width / u) / 2 : left;
-  final y = page.centered
-      ? page.bottom + (roomY - area.height / u) / 2
-      : bottom;
-  return PagePlacement(
-    width: page.width,
-    height: page.height,
-    unitsPerMm: u,
-    x0: area.minX - x * u,
-    y0: area.minY - y * u,
-  );
 }
 
 /// The standard sheet [w] by [h] mm was drawn for: one it matches, or the

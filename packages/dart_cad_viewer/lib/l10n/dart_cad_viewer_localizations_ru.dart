@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get entityTolerance => 'Допуск';
 
   @override
+  String get entityAttributeDefinition => 'Определение атрибута';
+
+  @override
   String get commandLine => 'Отрезок';
 
   @override
@@ -294,6 +297,9 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Текст';
+
+  @override
+  String get commandAttribute => 'Атрибут';
 
   @override
   String get commandPoint => 'Точка';
@@ -387,6 +393,9 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Точка';
+
+  @override
+  String get helpAttdef => 'Текст со своим значением в каждом вхождении блока';
 
   @override
   String get helpDimlinear => 'Горизонтальный или вертикальный размер';
@@ -542,6 +551,17 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Введите текст';
+
+  @override
+  String get promptAttributeTag => 'Введите тег атрибута (имя без пробелов)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Введите вопрос, который задаётся при вставке блока, или нажмите Enter, если он не нужен';
+
+  @override
+  String get promptAttributeDefault =>
+      'Введите значение по умолчанию или нажмите Enter, если его нет';
 
   @override
   String get promptMtextCorner => 'Противоположный угол (или введите ширину)';
@@ -1166,4 +1186,14 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Масштабировать объекты по точкам выравнивания? <Нет>';
+
+  @override
+  String get helpMview => 'Показать модель на листе в видовом экране';
+
+  @override
+  String get keywordFit => 'Вписать';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Видовые экраны создаются на листе. Сначала откройте лист.';
 }

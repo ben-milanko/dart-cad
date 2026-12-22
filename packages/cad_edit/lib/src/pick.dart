@@ -11,7 +11,8 @@ class CadPickIndex {
   CadPickIndex(CadDisplayList list) {
     for (final p in list.primitives) {
       final s = p.source;
-      if (s == null) continue;
+      // A viewport is picked by its border, not by the model seen in it.
+      if (s == null || s is CadViewport && p is CadClipGroup) continue;
       final i = _index[s] ??= () {
         _entities.add(s);
         _prims.add([]);
@@ -37,7 +38,8 @@ class CadPickIndex {
 
   int get length => _entities.length;
 
-  /// The primitives [e] drew (empty when it drew nothing).
+  /// The primitives [e] drew (empty when it drew nothing). A viewport drew
+  /// its border: the model in it isn't its own.
   List<CadPrimitive> primitivesOf(CadEntity e) {
     final i = _index[e];
     return i == null ? const [] : _prims[i];
@@ -62,12 +64,8 @@ class CadPickIndex {
   /// Whether anything [e] drew is on layers [include] accepts.
   bool shows(CadEntity e, bool Function(String layer) include) {
     final i = _index[e];
-    return i != null && _prims[i].any((p) => _drawnOn(i, p, include));
+    return i != null && _prims[i].any((p) => _shown(p, include));
   }
-
-  /// A viewport shows by its own layer, not by the model seen through it.
-  bool _drawnOn(int i, CadPrimitive p, bool Function(String layer) include) =>
-      _entities[i] is CadViewport ? p.isShown(include) : _shown(p, include);
 
   /// The entity nearest (x, y) within [tolerance] whose primitives are on
   /// layers [include] accepts, of those [where] accepts. Ties go to the one
@@ -96,9 +94,6 @@ class CadPickIndex {
       }
       if (where != null && !where(_entities[i])) continue;
       for (final p in _prims[i]) {
-        // A clipped reference is picked by what shows in its boundary, but
-        // a viewport isn't by the model seen through it.
-        if (p is CadClipGroup && _entities[i] is CadViewport) continue;
         if (include != null && !_shown(p, include)) continue;
         final d = _distance(p, x, y, bestD, include);
         if (d < bestD || (d == bestD && i > best)) {
@@ -144,7 +139,7 @@ class CadPickIndex {
       if (where != null && !where(_entities[i])) continue;
       final prims = [
         for (final p in _prims[i])
-          if (include == null || _drawnOn(i, p, include)) p,
+          if (include == null || _shown(p, include)) p,
       ];
       if (prims.isEmpty) continue;
       final b = CadBounds();
@@ -161,7 +156,6 @@ class CadPickIndex {
           b.minX <= r.$3 &&
           b.maxY >= r.$2 &&
           b.minY <= r.$4 &&
-          _entities[i] is! CadViewport &&
           prims.any((p) => _touches(p, r.$1, r.$2, r.$3, r.$4, include))) {
         hits.add(i);
       }
@@ -224,8 +218,7 @@ class CadPickIndex {
     );
   }
 
-  /// Entities near [path] whose primitives pass [test]. A viewport isn't
-  /// one: it is selected by a window round it.
+  /// Entities near [path] whose primitives pass [test].
   List<CadEntity> _along(
     List<(double, double)> path,
     bool Function(String layer)? include,
@@ -240,10 +233,10 @@ class CadPickIndex {
     final hits = <int>[];
     for (final i in _grid.query(box.minX, box.minY, box.maxX, box.maxY)) {
       final e = _entities[i];
-      if (e is CadViewport || where != null && !where(e)) continue;
+      if (where != null && !where(e)) continue;
       final shown = [
         for (final p in _prims[i])
-          if (include == null || _drawnOn(i, p, include)) p,
+          if (include == null || _shown(p, include)) p,
       ];
       if (shown.isNotEmpty && test(shown)) hits.add(i);
     }

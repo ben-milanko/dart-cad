@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get entityTolerance => 'Tolerance';
 
   @override
+  String get entityAttributeDefinition => 'Attribute Definition';
+
+  @override
   String get commandLine => 'Line';
 
   @override
@@ -294,6 +297,9 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Text';
+
+  @override
+  String get commandAttribute => 'Attribute';
 
   @override
   String get commandPoint => 'Point';
@@ -387,6 +393,10 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Point';
+
+  @override
+  String get helpAttdef =>
+      'Text each reference of a block has its own value for';
 
   @override
   String get helpDimlinear => 'Horizontal or vertical dimension';
@@ -541,6 +551,18 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Enter text';
+
+  @override
+  String get promptAttributeTag =>
+      'Enter the attribute\'s tag (its name, without spaces)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Enter the question to ask when the block is inserted, or press Enter for none';
+
+  @override
+  String get promptAttributeDefault =>
+      'Enter the default value, or press Enter for none';
 
   @override
   String get promptMtextCorner => 'Specify opposite corner (or type a width)';
@@ -1156,6 +1178,16 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => 'Scale objects to the alignment points? <No>';
+
+  @override
+  String get helpMview => 'Show the model on a layout, in a viewport';
+
+  @override
+  String get keywordFit => 'Fit';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Viewports go on a layout. Open a layout first.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1428,6 +1460,9 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get entityTolerance => 'Tolerance';
 
   @override
+  String get entityAttributeDefinition => 'Attribute Definition';
+
+  @override
   String get commandLine => 'Line';
 
   @override
@@ -1444,6 +1479,9 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get commandText => 'Text';
+
+  @override
+  String get commandAttribute => 'Attribute';
 
   @override
   String get commandPoint => 'Point';
@@ -1537,6 +1575,10 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get helpPoint => 'Point';
+
+  @override
+  String get helpAttdef =>
+      'Text each reference of a block has its own value for';
 
   @override
   String get helpDimlinear => 'Horizontal or vertical dimension';
@@ -1691,6 +1733,18 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptEnterText => 'Enter text';
+
+  @override
+  String get promptAttributeTag =>
+      'Enter the attribute\'s tag (its name, without spaces)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Enter the question to ask when the block is inserted, or press Enter for none';
+
+  @override
+  String get promptAttributeDefault =>
+      'Enter the default value, or press Enter for none';
 
   @override
   String get promptMtextCorner => 'Specify opposite corner (or type a width)';
@@ -2306,6 +2360,16 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptAlignScale => 'Scale objects to the alignment points? <No>';
+
+  @override
+  String get helpMview => 'Show the model on a layout, in a viewport';
+
+  @override
+  String get keywordFit => 'Fit';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Viewports go on a layout. Open a layout first.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2578,6 +2642,9 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get entityTolerance => 'Tolerance';
 
   @override
+  String get entityAttributeDefinition => 'Attribute Definition';
+
+  @override
   String get commandLine => 'Line';
 
   @override
@@ -2594,6 +2661,9 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get commandText => 'Text';
+
+  @override
+  String get commandAttribute => 'Attribute';
 
   @override
   String get commandPoint => 'Point';
@@ -2687,6 +2757,10 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get helpPoint => 'Point';
+
+  @override
+  String get helpAttdef =>
+      'Text each reference of a block has its own value for';
 
   @override
   String get helpDimlinear => 'Horizontal or vertical dimension';
@@ -2841,6 +2915,18 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptEnterText => 'Enter text';
+
+  @override
+  String get promptAttributeTag =>
+      'Enter the attribute\'s tag (its name, without spaces)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Enter the question to ask when the block is inserted, or press Enter for none';
+
+  @override
+  String get promptAttributeDefault =>
+      'Enter the default value, or press Enter for none';
 
   @override
   String get promptMtextCorner => 'Specify opposite corner (or type a width)';
@@ -3456,4 +3542,14 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptAlignScale => 'Scale objects to the alignment points? <No>';
+
+  @override
+  String get helpMview => 'Show the model on a layout, in a viewport';
+
+  @override
+  String get keywordFit => 'Fit';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Viewports go on a layout. Open a layout first.';
 }

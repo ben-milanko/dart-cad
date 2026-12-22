@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get entityTolerance => 'Tolerancja';
 
   @override
+  String get entityAttributeDefinition => 'Definicja atrybutu';
+
+  @override
   String get commandLine => 'Linia';
 
   @override
@@ -294,6 +297,9 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Tekst';
+
+  @override
+  String get commandAttribute => 'Atrybut';
 
   @override
   String get commandPoint => 'Punkt';
@@ -387,6 +393,10 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Punkt';
+
+  @override
+  String get helpAttdef =>
+      'Tekst, dla którego każde odniesienie do bloku ma własną wartość';
 
   @override
   String get helpDimlinear => 'Wymiar poziomy lub pionowy';
@@ -542,6 +552,17 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Wpisz tekst';
+
+  @override
+  String get promptAttributeTag => 'Podaj etykietę atrybutu (nazwę bez spacji)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Podaj pytanie zadawane przy wstawianiu bloku lub naciśnij Enter, aby je pominąć';
+
+  @override
+  String get promptAttributeDefault =>
+      'Podaj wartość domyślną lub naciśnij Enter, aby ją pominąć';
 
   @override
   String get promptMtextCorner =>
@@ -1166,4 +1187,14 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Skalować obiekty do punktów dopasowania? <Nie>';
+
+  @override
+  String get helpMview => 'Pokaż model na układzie, w rzutni';
+
+  @override
+  String get keywordFit => 'Dopasuj';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Rzutnie umieszcza się na układzie. Najpierw otwórz układ.';
 }
