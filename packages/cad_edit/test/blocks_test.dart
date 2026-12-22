@@ -170,6 +170,107 @@ void main() {
     });
   });
 
+  group('syncAttributes', () {
+    CadAttributeDefinition define(
+      String tag,
+      double x, {
+      String text = '',
+      bool constant = false,
+    }) => CadAttributeDefinition(
+      _p,
+      tag: tag,
+      text: text,
+      position: CadVec3(x, 1),
+      height: 1,
+      constant: constant,
+    );
+    CadInsert ref({
+      String block = 'door',
+      CadVec3 normal = CadVec3.unitZ,
+      List<CadText> attributes = const [],
+    }) => CadInsert(
+      _p,
+      block: block,
+      position: const CadVec3(10, 20),
+      scale: const CadVec3(2, 3, 1),
+      rotation: math.pi / 2,
+      normal: normal,
+      attributes: attributes,
+    );
+    CadAttribute value(String tag, String text) => CadAttribute(
+      _p,
+      tag: tag,
+      text: text,
+      position: CadVec3.zero,
+      height: 1,
+    );
+
+    test('keeps values by tag, adds what is new and drops the rest', () {
+      final block = CadBlock(
+        'Door',
+        basePoint: const CadVec3(1, 0),
+        entities: [
+          define('SIZE', 1, text: '900'),
+          define('NO', 3),
+          define('KIND', 5, text: 'door', constant: true),
+        ],
+      );
+      final e = ref(attributes: [value('no', '12'), value('OLD', 'x')]);
+      final out = syncAttributes(block, [e, ref(block: 'Window'), _tag]);
+      expect(out.keys.single, same(e));
+      final n = out.values.single;
+      expect(
+        (n.position, n.scale, n.rotation),
+        (e.position, e.scale, e.rotation),
+      );
+      expect(
+        [for (final a in n.attributes.cast<CadAttribute>()) (a.tag, a.text)],
+        [('SIZE', '900'), ('NO', '12')],
+      );
+      expect(n.attributes.first.position, _at(7, 20));
+      expect(n.attributes.last.position, _at(7, 24));
+    });
+
+    test('follows a reference that faces the other way', () {
+      final block = CadBlock('Door', entities: [define('NO', 3)]);
+      final n = syncAttributes(block, [
+        ref(normal: const CadVec3(0, 0, -1)),
+      ]).values.single;
+      expect(n.attributes.single.position, _at(-7, 26));
+    });
+
+    test('leaves references alone when there is nothing to do', () {
+      expect(syncAttributes(CadBlock('Door'), [ref()]), isEmpty);
+      final plain = syncAttributes(CadBlock('Door'), [
+        ref(attributes: [value('NO', '1')]),
+      ]);
+      expect(plain.values.single.attributes, isEmpty);
+    });
+  });
+
+  test('replaceEverywhere reaches blocks and is one step', () {
+    const other = CadLine(_p, start: CadVec3.zero, end: CadVec3(1, 0));
+    final inner = CadInsert(_p, block: 'DOOR', position: const CadVec3(1, 1));
+    final wall = CadBlock('WALL', entities: [other, inner]);
+    final d = CadDrawing(blocks: {'WALL': wall}, modelSpace: [_door, other]);
+    final s = CadEditSession(d);
+    expect(s.allEntities, unorderedEquals([_door, other, other, inner]));
+    s.replaceEverywhere({_tag: _tag});
+    expect(s.canUndo, isFalse);
+
+    final a = withAttributes(_door, const []),
+        b = withAttributes(inner, [_tag]);
+    s.replaceEverywhere({_door: a, inner: b}, label: 'Sync');
+    expect(s.undoLabel, 'Sync');
+    expect(d.modelSpace, [same(a), same(other)]);
+    expect(wall.entities, [same(other), same(b)]);
+    s.undo();
+    expect(d.modelSpace.first, same(_door));
+    expect(wall.entities.last, same(inner));
+    s.redo();
+    expect(wall.entities.last, same(b));
+  });
+
   test('blockNameOf takes what files can hold', () {
     expect(blockNameOf('  Door 900 '), 'Door 900');
     for (final bad in ['', ' ', '*D1', 'A|B', 'a/b', r'a\b', 'x' * 256]) {

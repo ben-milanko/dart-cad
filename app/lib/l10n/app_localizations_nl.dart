@@ -648,6 +648,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get editDefinition => 'Attribuutdefinitie bewerken';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Blok $name wordt bewerkt. Wijzigingen zijn overal te zien waar het staat.';
+  }
+
+  @override
+  String get closeBlock => 'Blok sluiten';
+
+  @override
   String get attributesNeedBlock => 'Selecteer eerst een blok met attributen.';
 
   @override
@@ -1109,4 +1117,65 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dimLinePast => 'Verlenging voorbij lijn';
+
+  @override
+  String get sheetAddJog => 'Verspringing toevoegen';
+
+  @override
+  String sheetJog(int number) {
+    return 'Verspringing $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'Onderdeel behoudt zijn maat';
+
+  @override
+  String get sheetJogAdds => 'Komt bij het onderdeel';
+
+  @override
+  String get sheetForms => 'Persvormen en ventilatiesleuven';
+
+  @override
+  String get sheetRoundStamp => 'Ronde persvorm';
+
+  @override
+  String get sheetRectangularStamp => 'Rechthoekige persvorm';
+
+  @override
+  String get sheetAddLouvre => 'Ventilatiesleuf';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Persvorm $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Ventilatiesleuf $number';
+  }
+
+  @override
+  String get sheetDepth => 'Diepte';
+
+  @override
+  String get sheetCornerRadius => 'Hoekradius';
+
+  @override
+  String get sheetOpenBottom => 'Open bodem';
+
+  @override
+  String get sheetMakeStamp => 'Persvorm van maken';
+
+  @override
+  String get sheetDeleteForm => 'Verwijderen';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Een persvorm of ventilatiesleuf zit te dicht bij een rand, een zetting, een gat of een andere.';
+
+  @override
+  String get paperPortrait => 'Staand';
+
+  @override
+  String get paperLandscape => 'Liggend';
 }

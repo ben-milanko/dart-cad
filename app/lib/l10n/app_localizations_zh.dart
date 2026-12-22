@@ -637,6 +637,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editDefinition => '编辑属性定义';
 
   @override
+  String hintEditingBlock(String name) {
+    return '正在编辑块 $name。更改会显示在所有放置处。';
+  }
+
+  @override
+  String get closeBlock => '关闭块';
+
+  @override
   String get attributesNeedBlock => '请先选择带有属性的块。';
 
   @override
@@ -1093,6 +1101,66 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dimLinePast => '超出尺寸线';
+
+  @override
+  String get sheetAddJog => '添加折弯台阶';
+
+  @override
+  String sheetJog(int number) {
+    return '台阶 $number';
+  }
+
+  @override
+  String get sheetJogKeeps => '零件保持尺寸';
+
+  @override
+  String get sheetJogAdds => '增加零件尺寸';
+
+  @override
+  String get sheetForms => '冲压与百叶窗';
+
+  @override
+  String get sheetRoundStamp => '圆形冲压';
+
+  @override
+  String get sheetRectangularStamp => '矩形冲压';
+
+  @override
+  String get sheetAddLouvre => '百叶窗';
+
+  @override
+  String sheetStamp(int number) {
+    return '冲压 $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return '百叶窗 $number';
+  }
+
+  @override
+  String get sheetDepth => '深度';
+
+  @override
+  String get sheetCornerRadius => '圆角半径';
+
+  @override
+  String get sheetOpenBottom => '底部开口';
+
+  @override
+  String get sheetMakeStamp => '转换为冲压';
+
+  @override
+  String get sheetDeleteForm => '删除';
+
+  @override
+  String get sheetProblemFormNoRoom => '冲压或百叶窗离边缘、折弯、孔或另一个特征太近。';
+
+  @override
+  String get paperPortrait => '纵向';
+
+  @override
+  String get paperLandscape => '横向';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1724,6 +1792,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get editDefinition => '編輯屬性定義';
 
   @override
+  String hintEditingBlock(String name) {
+    return '正在編輯圖塊 $name。變更會顯示在所有放置處。';
+  }
+
+  @override
+  String get closeBlock => '關閉圖塊';
+
+  @override
   String get attributesNeedBlock => '請先選取帶有屬性的圖塊。';
 
   @override
@@ -2180,4 +2256,64 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dimLinePast => '超出尺寸線';
+
+  @override
+  String get sheetAddJog => '新增段差';
+
+  @override
+  String sheetJog(int number) {
+    return '段差 $number';
+  }
+
+  @override
+  String get sheetJogKeeps => '零件保持尺寸';
+
+  @override
+  String get sheetJogAdds => '增加零件尺寸';
+
+  @override
+  String get sheetForms => '沖壓與百葉窗';
+
+  @override
+  String get sheetRoundStamp => '圓形沖壓';
+
+  @override
+  String get sheetRectangularStamp => '矩形沖壓';
+
+  @override
+  String get sheetAddLouvre => '百葉窗';
+
+  @override
+  String sheetStamp(int number) {
+    return '沖壓 $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return '百葉窗 $number';
+  }
+
+  @override
+  String get sheetDepth => '深度';
+
+  @override
+  String get sheetCornerRadius => '圓角半徑';
+
+  @override
+  String get sheetOpenBottom => '底部開口';
+
+  @override
+  String get sheetMakeStamp => '轉換為沖壓';
+
+  @override
+  String get sheetDeleteForm => '刪除';
+
+  @override
+  String get sheetProblemFormNoRoom => '沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。';
+
+  @override
+  String get paperPortrait => '直向';
+
+  @override
+  String get paperLandscape => '橫向';
 }

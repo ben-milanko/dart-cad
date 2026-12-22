@@ -174,6 +174,11 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'Block: $name';
+  }
+
+  @override
   String get formatUnknown => 'Unknown';
 
   @override
@@ -308,6 +313,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get commandInsert => 'Insert block';
 
   @override
+  String get commandEditBlock => 'Edit block';
+
+  @override
+  String get commandUpdateAttributes => 'Update attributes';
+
+  @override
   String get commandPoint => 'Point';
 
   @override
@@ -409,6 +420,16 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Insert a block';
+
+  @override
+  String get helpBedit => 'Change a block everywhere it is placed';
+
+  @override
+  String get helpBclose => 'Leave the block being edited';
+
+  @override
+  String get helpAttsync =>
+      'Give placed blocks the attributes their block has now';
 
   @override
   String get helpDimlinear => 'Horizontal or vertical dimension';
@@ -586,6 +607,13 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Enter the name of the block to insert';
+
+  @override
+  String get promptEditBlock => 'Enter the name of the block to edit';
+
+  @override
+  String get promptSyncBlock =>
+      'Enter the name of the block whose placed copies to update';
 
   @override
   String get promptInsertionPoint => 'Specify insertion point';
@@ -887,6 +915,22 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'There is no block \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString placed blocks updated.',
+      one: '1 placed block updated.',
+      zero: 'Nothing to update.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1582,6 +1626,116 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Style';
+
+  @override
+  String get newLayout => 'New layout';
+
+  @override
+  String get copyLayout => 'Copy layout';
+
+  @override
+  String get renameLayout => 'Rename layout';
+
+  @override
+  String get deleteLayout => 'Delete layout';
+
+  @override
+  String get pageSetup => 'Page setup';
+
+  @override
+  String get layoutMenu => 'Layout options';
+
+  @override
+  String get layoutNameTaken => 'A layout with that name exists';
+
+  @override
+  String get layoutNameInvalid =>
+      'A name can\'t be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Revision cloud';
+
+  @override
+  String get commandOverkill => 'Remove duplicates';
+
+  @override
+  String get commandPurge => 'Purge';
+
+  @override
+  String get helpCloud => 'Revision cloud round a change';
+
+  @override
+  String get helpOverkill => 'Remove duplicate and overlapping objects';
+
+  @override
+  String get helpPurge => 'Remove blocks, layers and styles that nothing uses';
+
+  @override
+  String get keywordArcLength => 'Arc length';
+
+  @override
+  String get keywordRectangular => 'Rectangular';
+
+  @override
+  String get keywordPolygonal => 'Polygonal';
+
+  @override
+  String get keywordBlocks => 'Blocks';
+
+  @override
+  String get keywordLayers => 'Layers';
+
+  @override
+  String get keywordLinetypes => 'Linetypes';
+
+  @override
+  String get keywordTextStyles => 'Text styles';
+
+  @override
+  String get keywordDimStyles => 'Dimension styles';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Specify arc length <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Select the object to turn into a cloud';
+
+  @override
+  String get promptPurge => 'Choose what to remove (Enter to finish)';
+
+  @override
+  String get noteCloudUnsupported =>
+      'That object can\'t be turned into a cloud';
+
+  @override
+  String get noteNoDuplicates => 'No duplicate or overlapping objects found';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Duplicates removed: $duplicatesString, joined into others: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Nothing unused to remove';
+
+  @override
+  String noteUnused(String list) {
+    return 'Unused: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Removed: $list';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1750,6 +1904,11 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'Block: $name';
+  }
+
+  @override
   String get formatUnknown => 'Unknown';
 
   @override
@@ -1884,6 +2043,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get commandInsert => 'Insert block';
 
   @override
+  String get commandEditBlock => 'Edit block';
+
+  @override
+  String get commandUpdateAttributes => 'Update attributes';
+
+  @override
   String get commandPoint => 'Point';
 
   @override
@@ -1985,6 +2150,16 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get helpInsert => 'Insert a block';
+
+  @override
+  String get helpBedit => 'Change a block everywhere it is placed';
+
+  @override
+  String get helpBclose => 'Leave the block being edited';
+
+  @override
+  String get helpAttsync =>
+      'Give placed blocks the attributes their block has now';
 
   @override
   String get helpDimlinear => 'Horizontal or vertical dimension';
@@ -2162,6 +2337,13 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptInsertName => 'Enter the name of the block to insert';
+
+  @override
+  String get promptEditBlock => 'Enter the name of the block to edit';
+
+  @override
+  String get promptSyncBlock =>
+      'Enter the name of the block whose placed copies to update';
 
   @override
   String get promptInsertionPoint => 'Specify insertion point';
@@ -2463,6 +2645,22 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String noteNoSuchBlock(String name) {
     return 'There is no block \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString placed blocks updated.',
+      one: '1 placed block updated.',
+      zero: 'Nothing to update.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3158,6 +3356,116 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordStyle => 'Style';
+
+  @override
+  String get newLayout => 'New layout';
+
+  @override
+  String get copyLayout => 'Copy layout';
+
+  @override
+  String get renameLayout => 'Rename layout';
+
+  @override
+  String get deleteLayout => 'Delete layout';
+
+  @override
+  String get pageSetup => 'Page setup';
+
+  @override
+  String get layoutMenu => 'Layout options';
+
+  @override
+  String get layoutNameTaken => 'A layout with that name exists';
+
+  @override
+  String get layoutNameInvalid =>
+      'A name can\'t be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Revision cloud';
+
+  @override
+  String get commandOverkill => 'Remove duplicates';
+
+  @override
+  String get commandPurge => 'Purge';
+
+  @override
+  String get helpCloud => 'Revision cloud round a change';
+
+  @override
+  String get helpOverkill => 'Remove duplicate and overlapping objects';
+
+  @override
+  String get helpPurge => 'Remove blocks, layers and styles that nothing uses';
+
+  @override
+  String get keywordArcLength => 'Arc length';
+
+  @override
+  String get keywordRectangular => 'Rectangular';
+
+  @override
+  String get keywordPolygonal => 'Polygonal';
+
+  @override
+  String get keywordBlocks => 'Blocks';
+
+  @override
+  String get keywordLayers => 'Layers';
+
+  @override
+  String get keywordLinetypes => 'Linetypes';
+
+  @override
+  String get keywordTextStyles => 'Text styles';
+
+  @override
+  String get keywordDimStyles => 'Dimension styles';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Specify arc length <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Select the object to turn into a cloud';
+
+  @override
+  String get promptPurge => 'Choose what to remove (Enter to finish)';
+
+  @override
+  String get noteCloudUnsupported =>
+      'That object can\'t be turned into a cloud';
+
+  @override
+  String get noteNoDuplicates => 'No duplicate or overlapping objects found';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Duplicates removed: $duplicatesString, joined into others: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Nothing unused to remove';
+
+  @override
+  String noteUnused(String list) {
+    return 'Unused: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Removed: $list';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3326,6 +3634,11 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'Block: $name';
+  }
+
+  @override
   String get formatUnknown => 'Unknown';
 
   @override
@@ -3460,6 +3773,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get commandInsert => 'Insert block';
 
   @override
+  String get commandEditBlock => 'Edit block';
+
+  @override
+  String get commandUpdateAttributes => 'Update attributes';
+
+  @override
   String get commandPoint => 'Point';
 
   @override
@@ -3561,6 +3880,16 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get helpInsert => 'Insert a block';
+
+  @override
+  String get helpBedit => 'Change a block everywhere it is placed';
+
+  @override
+  String get helpBclose => 'Leave the block being edited';
+
+  @override
+  String get helpAttsync =>
+      'Give placed blocks the attributes their block has now';
 
   @override
   String get helpDimlinear => 'Horizontal or vertical dimension';
@@ -3738,6 +4067,13 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptInsertName => 'Enter the name of the block to insert';
+
+  @override
+  String get promptEditBlock => 'Enter the name of the block to edit';
+
+  @override
+  String get promptSyncBlock =>
+      'Enter the name of the block whose placed copies to update';
 
   @override
   String get promptInsertionPoint => 'Specify insertion point';
@@ -4039,6 +4375,22 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String noteNoSuchBlock(String name) {
     return 'There is no block \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString placed blocks updated.',
+      one: '1 placed block updated.',
+      zero: 'Nothing to update.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4734,4 +5086,114 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordStyle => 'Style';
+
+  @override
+  String get newLayout => 'New layout';
+
+  @override
+  String get copyLayout => 'Copy layout';
+
+  @override
+  String get renameLayout => 'Rename layout';
+
+  @override
+  String get deleteLayout => 'Delete layout';
+
+  @override
+  String get pageSetup => 'Page setup';
+
+  @override
+  String get layoutMenu => 'Layout options';
+
+  @override
+  String get layoutNameTaken => 'A layout with that name exists';
+
+  @override
+  String get layoutNameInvalid =>
+      'A name can\'t be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Revision cloud';
+
+  @override
+  String get commandOverkill => 'Remove duplicates';
+
+  @override
+  String get commandPurge => 'Purge';
+
+  @override
+  String get helpCloud => 'Revision cloud round a change';
+
+  @override
+  String get helpOverkill => 'Remove duplicate and overlapping objects';
+
+  @override
+  String get helpPurge => 'Remove blocks, layers and styles that nothing uses';
+
+  @override
+  String get keywordArcLength => 'Arc length';
+
+  @override
+  String get keywordRectangular => 'Rectangular';
+
+  @override
+  String get keywordPolygonal => 'Polygonal';
+
+  @override
+  String get keywordBlocks => 'Blocks';
+
+  @override
+  String get keywordLayers => 'Layers';
+
+  @override
+  String get keywordLinetypes => 'Linetypes';
+
+  @override
+  String get keywordTextStyles => 'Text styles';
+
+  @override
+  String get keywordDimStyles => 'Dimension styles';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Specify arc length <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Select the object to turn into a cloud';
+
+  @override
+  String get promptPurge => 'Choose what to remove (Enter to finish)';
+
+  @override
+  String get noteCloudUnsupported =>
+      'That object can\'t be turned into a cloud';
+
+  @override
+  String get noteNoDuplicates => 'No duplicate or overlapping objects found';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Duplicates removed: $duplicatesString, joined into others: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Nothing unused to remove';
+
+  @override
+  String noteUnused(String list) {
+    return 'Unused: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Removed: $list';
+  }
 }

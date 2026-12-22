@@ -656,6 +656,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get editDefinition => 'Edytuj definicję atrybutu';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Edytujesz blok $name. Zmiany widać wszędzie, gdzie jest wstawiony.';
+  }
+
+  @override
+  String get closeBlock => 'Zamknij blok';
+
+  @override
   String get attributesNeedBlock => 'Najpierw zaznacz blok z atrybutami.';
 
   @override
@@ -1116,4 +1124,65 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get dimLinePast => 'Przedłużenie poza linię';
+
+  @override
+  String get sheetAddJog => 'Dodaj przesadzenie';
+
+  @override
+  String sheetJog(int number) {
+    return 'Przesadzenie $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'Część zachowuje rozmiar';
+
+  @override
+  String get sheetJogAdds => 'Powiększa część';
+
+  @override
+  String get sheetForms => 'Przetłoczenia i żaluzje';
+
+  @override
+  String get sheetRoundStamp => 'Okrągłe przetłoczenie';
+
+  @override
+  String get sheetRectangularStamp => 'Prostokątne przetłoczenie';
+
+  @override
+  String get sheetAddLouvre => 'Żaluzja';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Przetłoczenie $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Żaluzja $number';
+  }
+
+  @override
+  String get sheetDepth => 'Głębokość';
+
+  @override
+  String get sheetCornerRadius => 'Promień narożników';
+
+  @override
+  String get sheetOpenBottom => 'Otwarte dno';
+
+  @override
+  String get sheetMakeStamp => 'Zamień na przetłoczenie';
+
+  @override
+  String get sheetDeleteForm => 'Usuń';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.';
+
+  @override
+  String get paperPortrait => 'Pionowa';
+
+  @override
+  String get paperLandscape => 'Pozioma';
 }

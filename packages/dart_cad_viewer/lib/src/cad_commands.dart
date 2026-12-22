@@ -144,6 +144,9 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'T' || 'DT' || 'TEXT' || 'DTEXT' => TextCommand(c),
       'B' || 'BLOCK' || 'BMAKE' => BlockCommand(c),
       'I' || 'INSERT' || 'DDINSERT' => InsertCommand(c),
+      'BE' || 'BEDIT' => BlockEditCommand(c),
+      'BC' || 'BCLOSE' => BlockCloseCommand(c),
+      'ATTSYNC' => AttributeSyncCommand(c),
       'ATT' || 'ATTDEF' => AttributeDefinitionCommand(c),
       'EL' || 'ELLIPSE' => EllipseCommand(c),
       'POL' || 'POLYGON' => PolygonCommand(c),
@@ -187,6 +190,9 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'DO' || 'DONUT' => DonutCommand(c),
       'LI' || 'LS' || 'LIST' => ListCommand(c),
       'ID' => IdCommand(c),
+      'REVC' || 'REVCLOUD' => CloudCommand(c),
+      'OV' || 'OVERKILL' => OverkillCommand(c),
+      'PU' || 'PURGE' || '-PURGE' => PurgeCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
       'SELECTSIMILAR' => SelectSimilarCommand(c),
@@ -218,6 +224,10 @@ const commandHelp = <(String, String, String)>[
   ('DONUT', 'DO', 'Filled ring or disc'),
   ('BLOCK', 'B', 'Make a block of objects, to insert again and again'),
   ('INSERT', 'I', 'Insert a block'),
+  ('BEDIT', 'BE', 'Change a block everywhere it is placed'),
+  ('BCLOSE', 'BC', 'Leave the block being edited'),
+  ('ATTSYNC', '', 'Give placed blocks the attributes their block has now'),
+  ('REVCLOUD', 'REVC', 'Revision cloud round a change'),
   ('ATTDEF', 'ATT', 'Text each reference of a block has its own value for'),
   ('DIMLINEAR', 'DLI', 'Horizontal or vertical dimension'),
   ('DIMALIGNED', 'DAL', 'Dimension aligned to two points'),
@@ -261,6 +271,8 @@ const commandHelp = <(String, String, String)>[
   ('ZOOM', 'Z', 'Zoom extents or window'),
   ('DIST', 'DI', 'Measure a distance'),
   ('AREA', 'AA', 'Measure an area and its perimeter'),
+  ('OVERKILL', 'OV', 'Remove duplicate and overlapping objects'),
+  ('PURGE', 'PU', 'Remove blocks, layers and styles that nothing uses'),
   ('LIST', 'LI', 'Tell the layer, position and size of objects'),
   ('ID', '', 'Tell the coordinates of a point'),
   ('MSPACE', 'MS', 'Work on the model in a viewport of the layout'),
@@ -1524,7 +1536,8 @@ class BlockCommand extends _SelectionCommand {
     final name = blockNameOf(t);
     if (name == null) return c.note(s.noteBlockName);
     final old = c.drawing.block(name);
-    if (showsBlock(c.drawing, c.selection, name)) {
+    if (showsBlock(c.drawing, c.selection, name) ||
+        c.space == CadBlockSpace(name)) {
       return c.note(s.noteBlockInItself(name));
     }
     // What another file or a sheet shows isn't this drawing's to replace.
@@ -1560,13 +1573,143 @@ class BlockCommand extends _SelectionCommand {
   }
 }
 
+/// A command that starts with the name of a block.
+abstract class _NamedBlockCommand extends CadCommand {
+  _NamedBlockCommand(super.c);
+
+  late final List<CadBlock> _blocks = choices();
+  CadBlock? _block;
+
+  /// The blocks it can be used on.
+  List<CadBlock> choices() => insertableBlocks(c.drawing);
+
+  String get namePrompt;
+
+  /// Called when [_block] is known.
+  void chosen() {}
+
+  /// The block Enter takes.
+  CadBlock? get _last {
+    final last = c.lastInserted?.toUpperCase();
+    return _blocks.where((b) => b.name.toUpperCase() == last).firstOrNull;
+  }
+
+  static String _withDefault(String prompt, String? value) =>
+      value == null || value.isEmpty ? prompt : '$prompt <$value>';
+
+  // The lack of blocks is said here, as phones don't show the history.
+  @override
+  String get prompt =>
+      _blocks.isEmpty ? s.noteNoBlocks : _withDefault(namePrompt, _last?.name);
+
+  @override
+  bool get acceptsText => _block == null;
+
+  /// How many blocks to offer; any other can be typed.
+  static const _offered = 30;
+
+  @override
+  List<String> get options => _block == null
+      ? [
+          for (final b in {?_last, ..._blocks}.take(_offered)) b.name,
+        ]
+      : super.options;
+
+  @override
+  void text(String t) {
+    final n = t.trim();
+    if (n.isEmpty && _last == null) return finish();
+    _block = n.isEmpty
+        ? _last
+        : _blocks
+              .where((b) => b.name.toUpperCase() == n.toUpperCase())
+              .firstOrNull;
+    if (_block == null) {
+      c.note(s.noteNoSuchBlock(n));
+    } else {
+      chosen();
+    }
+  }
+
+  /// Goes ahead with the block of the selected reference, if there is one.
+  void _takeSelected() {
+    final names = {
+      for (final e in c.selection)
+        if (e is CadInsert) e.block.toUpperCase(),
+    };
+    if (names.length != 1) return;
+    _block = _blocks
+        .where((b) => b.name.toUpperCase() == names.single)
+        .firstOrNull;
+    if (_block != null) chosen();
+  }
+}
+
+/// BEDIT: opens a block, the selected one or by name, to change it.
+class BlockEditCommand extends _NamedBlockCommand {
+  BlockEditCommand(super.c);
+
+  @override
+  String get name => 'BEDIT';
+
+  @override
+  String get namePrompt => s.promptEditBlock;
+
+  @override
+  void started() => _takeSelected();
+
+  @override
+  void chosen() {
+    finish();
+    c.editBlock(_block!.name);
+  }
+}
+
+/// BCLOSE: leaves the block being edited.
+class BlockCloseCommand extends CadCommand {
+  BlockCloseCommand(super.c);
+
+  @override
+  String get name => 'BCLOSE';
+
+  @override
+  String get prompt => '';
+
+  @override
+  void started() {
+    finish();
+    c.closeBlock();
+  }
+}
+
+/// ATTSYNC: gives the references of a block the attributes it defines now.
+class AttributeSyncCommand extends _NamedBlockCommand {
+  AttributeSyncCommand(super.c);
+
+  @override
+  String get name => 'ATTSYNC';
+
+  @override
+  String get namePrompt => s.promptSyncBlock;
+
+  @override
+  void started() {
+    _block = c.editedBlock;
+    _block == null ? _takeSelected() : chosen();
+  }
+
+  @override
+  void chosen() {
+    finish();
+    c.note(s.noteAttributesUpdated(c.updateAttributes(_block!)));
+  }
+}
+
 /// INSERT: a block's name, where it goes, and a value for each of its
 /// attributes.
-class InsertCommand extends CadCommand {
+class InsertCommand extends _NamedBlockCommand {
   InsertCommand(super.c);
 
-  late final List<CadBlock> _blocks = insertableBlocks(c.drawing);
-  CadBlock? _block;
   double _scale = 1, _rotation = 0;
 
   /// The option whose value is being typed: S or R.
@@ -1581,49 +1724,46 @@ class InsertCommand extends CadCommand {
   @override
   String get name => 'INSERT';
 
-  /// The block Enter inserts.
-  CadBlock? get _last {
-    final last = c.lastInserted?.toUpperCase();
-    return _blocks.where((b) => b.name.toUpperCase() == last).firstOrNull;
-  }
+  @override
+  String get namePrompt => s.promptInsertName;
 
-  static String _withDefault(String prompt, String? value) =>
-      value == null || value.isEmpty ? prompt : '$prompt <$value>';
+  @override
+  List<CadBlock> choices() => [
+    for (final b in super.choices())
+      if (!c.wouldNest([
+        CadInsert(c.newProps, block: b.name, position: CadVec3.zero),
+      ]))
+        b,
+  ];
 
   static String _number(double v) =>
       v.toStringAsFixed(4).replaceFirst(RegExp(r'\.?0+$'), '');
 
   @override
   String get prompt {
-    // Said here, as phones don't show the history.
-    if (_blocks.isEmpty) return s.noteNoBlocks;
-    if (_block == null) return _withDefault(s.promptInsertName, _last?.name);
+    if (_block == null) return super.prompt;
     if (_typing == 'S') {
-      return _withDefault(s.promptScaleFactor, _number(_scale));
+      return _NamedBlockCommand._withDefault(
+        s.promptScaleFactor,
+        _number(_scale),
+      );
     }
     if (_typing == 'R') {
-      return _withDefault(
+      return _NamedBlockCommand._withDefault(
         s.promptRotationAngle,
         _number(_rotation * 180 / math.pi),
       );
     }
     if (_at == null) return s.promptInsertionPoint;
     final q = _questions.first;
-    return _withDefault(q.prompt.isEmpty ? q.tag : q.prompt, q.text);
+    return _NamedBlockCommand._withDefault(
+      q.prompt.isEmpty ? q.tag : q.prompt,
+      q.text,
+    );
   }
 
   @override
   bool get acceptsText => _block == null || _at != null;
-
-  /// How many blocks to offer; any other can be typed.
-  static const _offered = 30;
-
-  @override
-  List<String> get options => _block == null
-      ? [
-          for (final b in {?_last, ..._blocks}.take(_offered)) b.name,
-        ]
-      : super.options;
 
   @override
   List<String> get keywords => _block == null || _at != null || _typing != null
@@ -1639,17 +1779,7 @@ class InsertCommand extends CadCommand {
 
   @override
   void text(String t) {
-    if (_block == null) {
-      final n = t.trim();
-      if (n.isEmpty && _last == null) return finish();
-      _block = n.isEmpty
-          ? _last
-          : _blocks
-                .where((b) => b.name.toUpperCase() == n.toUpperCase())
-                .firstOrNull;
-      if (_block == null) c.note(s.noteNoSuchBlock(n));
-      return;
-    }
+    if (_block == null) return super.text(t);
     final q = _questions.removeAt(0);
     if (t.isNotEmpty) _values[q] = t;
     if (_questions.isEmpty) _place();

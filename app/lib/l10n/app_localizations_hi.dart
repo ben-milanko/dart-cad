@@ -648,6 +648,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get editDefinition => 'एट्रिब्यूट परिभाषा संपादित करें';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'ब्लॉक $name संपादित किया जा रहा है। बदलाव हर उस जगह दिखते हैं जहाँ वह रखा गया है।';
+  }
+
+  @override
+  String get closeBlock => 'ब्लॉक बंद करें';
+
+  @override
   String get attributesNeedBlock => 'पहले एट्रिब्यूट वाला कोई ब्लॉक चुनें।';
 
   @override
@@ -1109,4 +1117,65 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dimLinePast => 'रेखा के आगे विस्तार';
+
+  @override
+  String get sheetAddJog => 'जॉग जोड़ें';
+
+  @override
+  String sheetJog(int number) {
+    return 'जॉग $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'पार्ट का आकार वही रहता है';
+
+  @override
+  String get sheetJogAdds => 'पार्ट में जुड़ता है';
+
+  @override
+  String get sheetForms => 'स्टैम्प और लूवर';
+
+  @override
+  String get sheetRoundStamp => 'गोल स्टैम्प';
+
+  @override
+  String get sheetRectangularStamp => 'आयताकार स्टैम्प';
+
+  @override
+  String get sheetAddLouvre => 'लूवर';
+
+  @override
+  String sheetStamp(int number) {
+    return 'स्टैम्प $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'लूवर $number';
+  }
+
+  @override
+  String get sheetDepth => 'गहराई';
+
+  @override
+  String get sheetCornerRadius => 'कोने की त्रिज्या';
+
+  @override
+  String get sheetOpenBottom => 'खुला तल';
+
+  @override
+  String get sheetMakeStamp => 'स्टैम्प बनाएँ';
+
+  @override
+  String get sheetDeleteForm => 'हटाएँ';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।';
+
+  @override
+  String get paperPortrait => 'पोर्ट्रेट';
+
+  @override
+  String get paperLandscape => 'लैंडस्केप';
 }

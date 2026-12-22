@@ -646,6 +646,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get editDefinition => 'Modifica definizione attributo';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Modifica del blocco $name. Le modifiche appaiono ovunque sia inserito.';
+  }
+
+  @override
+  String get closeBlock => 'Chiudi blocco';
+
+  @override
   String get attributesNeedBlock => 'Seleziona prima un blocco con attributi.';
 
   @override
@@ -1107,4 +1115,65 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dimLinePast => 'Estensione oltre la linea';
+
+  @override
+  String get sheetAddJog => 'Aggiungi scalino';
+
+  @override
+  String sheetJog(int number) {
+    return 'Scalino $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'Il pezzo mantiene le dimensioni';
+
+  @override
+  String get sheetJogAdds => 'Si aggiunge al pezzo';
+
+  @override
+  String get sheetForms => 'Imbutiture e feritoie';
+
+  @override
+  String get sheetRoundStamp => 'Imbutitura tonda';
+
+  @override
+  String get sheetRectangularStamp => 'Imbutitura rettangolare';
+
+  @override
+  String get sheetAddLouvre => 'Feritoia';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Imbutitura $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Feritoia $number';
+  }
+
+  @override
+  String get sheetDepth => 'Profondità';
+
+  @override
+  String get sheetCornerRadius => 'Raggio angoli';
+
+  @override
+  String get sheetOpenBottom => 'Fondo aperto';
+
+  @override
+  String get sheetMakeStamp => 'Trasforma in imbutitura';
+
+  @override
+  String get sheetDeleteForm => 'Elimina';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Un\'imbutitura o una feritoia è troppo vicina a un bordo, una piega, un foro o un\'altra.';
+
+  @override
+  String get paperPortrait => 'Verticale';
+
+  @override
+  String get paperLandscape => 'Orizzontale';
 }

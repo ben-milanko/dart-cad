@@ -640,6 +640,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get editDefinition => 'Sửa định nghĩa thuộc tính khối';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Đang sửa khối $name. Thay đổi hiện ở mọi nơi khối được đặt.';
+  }
+
+  @override
+  String get closeBlock => 'Đóng khối';
+
+  @override
   String get attributesNeedBlock => 'Hãy chọn trước một khối có thuộc tính.';
 
   @override
@@ -1100,4 +1108,65 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dimLinePast => 'Phần vượt quá đường';
+
+  @override
+  String get sheetAddJog => 'Thêm bậc gấp';
+
+  @override
+  String sheetJog(int number) {
+    return 'Bậc gấp $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'Chi tiết giữ nguyên kích thước';
+
+  @override
+  String get sheetJogAdds => 'Cộng thêm vào chi tiết';
+
+  @override
+  String get sheetForms => 'Dập nổi và khe chớp';
+
+  @override
+  String get sheetRoundStamp => 'Dập tròn';
+
+  @override
+  String get sheetRectangularStamp => 'Dập chữ nhật';
+
+  @override
+  String get sheetAddLouvre => 'Khe chớp';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Dập $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Khe chớp $number';
+  }
+
+  @override
+  String get sheetDepth => 'Độ sâu';
+
+  @override
+  String get sheetCornerRadius => 'Bán kính góc';
+
+  @override
+  String get sheetOpenBottom => 'Đáy hở';
+
+  @override
+  String get sheetMakeStamp => 'Chuyển thành dập nổi';
+
+  @override
+  String get sheetDeleteForm => 'Xóa';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác.';
+
+  @override
+  String get paperPortrait => 'Dọc';
+
+  @override
+  String get paperLandscape => 'Ngang';
 }

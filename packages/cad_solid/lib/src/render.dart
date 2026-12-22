@@ -132,7 +132,8 @@ class MeshRenderer {
   MeshRenderer(this.mesh) {
     // Each corner is shaded with the average direction of the surface
     // around it, leaving out triangles across a sharp edge. Curved faces
-    // look round and flat ones flat.
+    // look round and flat ones flat. A flat face keeps its own direction up
+    // to its edges, and a curved one that runs into it takes that over.
     final around = List.generate(mesh.points.length, (_) => <int>[]);
     final weighted = <CadVec3>[];
     final unit = <CadVec3>[];
@@ -145,14 +146,26 @@ class MeshRenderer {
         around[mesh.triangles[i * 3 + k]].add(i);
       }
     }
+    final first = <int, CadVec3>{};
+    final curved = <int>{};
+    for (final (i, face) in mesh.faces.indexed) {
+      final n = first[face] ??= unit[i];
+      if (n.dot(unit[i]) < 1 - 1e-9) curved.add(face);
+    }
     final limit = math.cos(math.pi / 9);
     for (var i = 0; i < mesh.triangles.length; i++) {
       final own = unit[i ~/ 3];
-      var sum = CadVec3.zero;
-      for (final t in around[mesh.triangles[i]]) {
-        if (unit[t].dot(own) >= limit) sum = sum + weighted[t];
+      if (!curved.contains(mesh.faces[i ~/ 3])) {
+        _normals.add(own);
+        continue;
       }
-      _normals.add(sum.normalized());
+      var sum = CadVec3.zero, flat = CadVec3.zero;
+      for (final t in around[mesh.triangles[i]]) {
+        if (unit[t].dot(own) < limit) continue;
+        sum = sum + weighted[t];
+        if (!curved.contains(mesh.faces[t])) flat = flat + weighted[t];
+      }
+      _normals.add((flat.length > 0 ? flat : sum).normalized());
     }
     _creases = mesh.creases();
   }

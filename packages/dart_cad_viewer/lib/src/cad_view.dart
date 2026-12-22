@@ -709,6 +709,14 @@ class _OverlayPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     final pointer = c.pointer.value;
 
+    if (c.editedBlock case final block?) {
+      // Where the block's insertion point is.
+      final p = c.toScreen(Offset(block.basePoint.x, block.basePoint.y));
+      canvas
+        ..drawCircle(p, 5, line)
+        ..drawLine(p - const Offset(12, 0), p + const Offset(12, 0), line)
+        ..drawLine(p - const Offset(0, 12), p + const Offset(0, 12), line);
+    }
     // The drawing stops at the viewport it is seen in.
     canvas.save();
     if (c.activeViewportRect case final window?) canvas.clipRect(window);

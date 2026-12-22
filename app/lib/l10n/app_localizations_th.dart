@@ -638,6 +638,14 @@ class AppLocalizationsTh extends AppLocalizations {
   String get editDefinition => 'แก้ไขนิยามแอตทริบิวต์';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'กำลังแก้ไขบล็อก $name การเปลี่ยนแปลงจะแสดงในทุกที่ที่วางไว้';
+  }
+
+  @override
+  String get closeBlock => 'ปิดบล็อก';
+
+  @override
   String get attributesNeedBlock => 'เลือกบล็อกที่มีแอตทริบิวต์ก่อน';
 
   @override
@@ -1096,4 +1104,65 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get dimLinePast => 'ส่วนที่ยื่นเลยเส้น';
+
+  @override
+  String get sheetAddJog => 'เพิ่มรอยพับขั้น';
+
+  @override
+  String sheetJog(int number) {
+    return 'รอยพับขั้น $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'ชิ้นงานคงขนาดเดิม';
+
+  @override
+  String get sheetJogAdds => 'เพิ่มขนาดชิ้นงาน';
+
+  @override
+  String get sheetForms => 'รอยปั๊มและบานเกล็ด';
+
+  @override
+  String get sheetRoundStamp => 'รอยปั๊มกลม';
+
+  @override
+  String get sheetRectangularStamp => 'รอยปั๊มสี่เหลี่ยม';
+
+  @override
+  String get sheetAddLouvre => 'บานเกล็ด';
+
+  @override
+  String sheetStamp(int number) {
+    return 'รอยปั๊ม $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'บานเกล็ด $number';
+  }
+
+  @override
+  String get sheetDepth => 'ความลึก';
+
+  @override
+  String get sheetCornerRadius => 'รัศมีมุม';
+
+  @override
+  String get sheetOpenBottom => 'ก้นเปิด';
+
+  @override
+  String get sheetMakeStamp => 'เปลี่ยนเป็นรอยปั๊ม';
+
+  @override
+  String get sheetDeleteForm => 'ลบ';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป';
+
+  @override
+  String get paperPortrait => 'แนวตั้ง';
+
+  @override
+  String get paperLandscape => 'แนวนอน';
 }
