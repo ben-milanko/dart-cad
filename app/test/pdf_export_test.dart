@@ -48,8 +48,8 @@ CadDrawing _sample({String note = 'Plan'}) => CadDrawing(
 
 void main() {
   late Directory dir;
-  final messenger = TestWidgetsFlutterBinding.ensureInitialized()
-      .defaultBinaryMessenger;
+  final messenger =
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
   setUp(() {
     dir = Directory.systemTemp.createTempSync('dartcad_pdf');
     messenger.setMockMethodCallHandler(_pathProvider, (_) async => dir.path);
