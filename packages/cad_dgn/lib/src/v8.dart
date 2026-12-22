@@ -1930,7 +1930,9 @@ class DgnV8Reader {
       // by a dependency record (type 66) in this model's control
       // elements: 0x46 holds the attachment's id, 0x3E the shape's.
       // Checked on a key plan whose two attachments of the design model
-      // are each cut to one sheet frame.
+      // are each cut to one sheet frame. A boundary that was changed
+      // leaves its old record behind, so the last one counts: drawing
+      // them all puts one frame's content on top of another's.
       for (final dep in host.control) {
         if (dep.type != 66 || dep.u32(0x46) != e.id) continue;
         final shape = _find(target.graphics, dep.u32(0x3E));
@@ -1939,6 +1941,7 @@ class DgnV8Reader {
         _scale = target.uorPerMaster;
         final pts = _points(shape, 0x68, 0x70);
         _scale = saved;
+        clip.clear();
         for (final q in pts) {
           clip.add(
             position +
