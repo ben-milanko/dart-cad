@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "展開図を図面に配置",
   "sheetExportFlat": "展開図を書き出し (DXF)…",
   "sheetExportStl": "曲げた部品を書き出し (STL)…",
-  "sheetPartFileType": "板金部品"
+  "sheetPartFileType": "板金部品",
+  "sheetBase": "ベース",
+  "sheetAddHem": "ヘムを追加",
+  "sheetStartMiter": "始点の留め角",
+  "sheetEndMiter": "終点の留め角",
+  "sheetReliefWidth": "逃げの幅",
+  "sheetReliefDepth": "逃げの深さ",
+  "sheetMeasure": "長さの基準",
+  "sheetMeasureOutside": "外側の面",
+  "sheetMeasureTangent": "曲げの終わり",
+  "sheetHoles": "穴",
+  "sheetHole": "穴 {number}",
+  "sheetRoundHole": "丸穴",
+  "sheetRectangularHole": "角穴",
+  "sheetDeleteHole": "穴を削除",
+  "sheetWidth": "幅"
 }

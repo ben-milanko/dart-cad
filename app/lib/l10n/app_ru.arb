@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "Вставить развёртку в чертёж",
   "sheetExportFlat": "Экспорт развёртки (DXF)…",
   "sheetExportStl": "Экспорт согнутой детали (STL)…",
-  "sheetPartFileType": "Детали из листового металла"
+  "sheetPartFileType": "Детали из листового металла",
+  "sheetBase": "Основание",
+  "sheetAddHem": "Добавить подгибку",
+  "sheetStartMiter": "Скос в начале",
+  "sheetEndMiter": "Скос в конце",
+  "sheetReliefWidth": "Ширина освобождения",
+  "sheetReliefDepth": "Глубина освобождения",
+  "sheetMeasure": "Длина от",
+  "sheetMeasureOutside": "Наружные грани",
+  "sheetMeasureTangent": "Конец сгиба",
+  "sheetHoles": "Отверстия",
+  "sheetHole": "Отверстие {number}",
+  "sheetRoundHole": "Круглое отверстие",
+  "sheetRectangularHole": "Прямоугольное отверстие",
+  "sheetDeleteHole": "Удалить отверстие",
+  "sheetWidth": "Ширина"
 }

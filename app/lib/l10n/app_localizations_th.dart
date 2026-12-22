@@ -731,4 +731,51 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'ชิ้นงานโลหะแผ่น';
+
+  @override
+  String get sheetBase => 'ฐาน';
+
+  @override
+  String get sheetAddHem => 'เพิ่มพับขอบ';
+
+  @override
+  String get sheetStartMiter => 'มุมตัดต้น';
+
+  @override
+  String get sheetEndMiter => 'มุมตัดท้าย';
+
+  @override
+  String get sheetReliefWidth => 'ความกว้างร่องคลาย';
+
+  @override
+  String get sheetReliefDepth => 'ความลึกร่องคลาย';
+
+  @override
+  String get sheetMeasure => 'วัดความยาวจาก';
+
+  @override
+  String get sheetMeasureOutside => 'ผิวด้านนอก';
+
+  @override
+  String get sheetMeasureTangent => 'ปลายรอยพับ';
+
+  @override
+  String get sheetHoles => 'รู';
+
+  @override
+  String sheetHole(int number) {
+    return 'รู $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'รูกลม';
+
+  @override
+  String get sheetRectangularHole => 'รูสี่เหลี่ยม';
+
+  @override
+  String get sheetDeleteHole => 'ลบรู';
+
+  @override
+  String get sheetWidth => 'ความกว้าง';
 }

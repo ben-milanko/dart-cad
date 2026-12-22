@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "Вставити розгортку в креслення",
   "sheetExportFlat": "Експорт розгортки (DXF)…",
   "sheetExportStl": "Експорт зігнутої деталі (STL)…",
-  "sheetPartFileType": "Деталі з листового металу"
+  "sheetPartFileType": "Деталі з листового металу",
+  "sheetBase": "Основа",
+  "sheetAddHem": "Додати підгин",
+  "sheetStartMiter": "Скіс на початку",
+  "sheetEndMiter": "Скіс у кінці",
+  "sheetReliefWidth": "Ширина розвантаження",
+  "sheetReliefDepth": "Глибина розвантаження",
+  "sheetMeasure": "Довжина від",
+  "sheetMeasureOutside": "Зовнішні грані",
+  "sheetMeasureTangent": "Кінець згину",
+  "sheetHoles": "Отвори",
+  "sheetHole": "Отвір {number}",
+  "sheetRoundHole": "Круглий отвір",
+  "sheetRectangularHole": "Прямокутний отвір",
+  "sheetDeleteHole": "Видалити отвір",
+  "sheetWidth": "Ширина"
 }

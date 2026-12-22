@@ -741,4 +741,51 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Peças de chapa';
+
+  @override
+  String get sheetBase => 'Base';
+
+  @override
+  String get sheetAddHem => 'Adicionar bainha';
+
+  @override
+  String get sheetStartMiter => 'Meia-esquadria inicial';
+
+  @override
+  String get sheetEndMiter => 'Meia-esquadria final';
+
+  @override
+  String get sheetReliefWidth => 'Largura do alívio';
+
+  @override
+  String get sheetReliefDepth => 'Profundidade do alívio';
+
+  @override
+  String get sheetMeasure => 'Comprimento a partir de';
+
+  @override
+  String get sheetMeasureOutside => 'Faces externas';
+
+  @override
+  String get sheetMeasureTangent => 'Fim da dobra';
+
+  @override
+  String get sheetHoles => 'Furos';
+
+  @override
+  String sheetHole(int number) {
+    return 'Furo $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Furo redondo';
+
+  @override
+  String get sheetRectangularHole => 'Furo retangular';
+
+  @override
+  String get sheetDeleteHole => 'Excluir furo';
+
+  @override
+  String get sheetWidth => 'Largura';
 }

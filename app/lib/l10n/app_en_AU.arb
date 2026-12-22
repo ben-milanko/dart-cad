@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "Place flat pattern in drawing",
   "sheetExportFlat": "Export flat pattern (DXF)…",
   "sheetExportStl": "Export folded part (STL)…",
-  "sheetPartFileType": "Sheet metal parts"
+  "sheetPartFileType": "Sheet metal parts",
+  "sheetBase": "Base",
+  "sheetAddHem": "Add hem",
+  "sheetStartMiter": "Start mitre",
+  "sheetEndMiter": "End mitre",
+  "sheetReliefWidth": "Relief width",
+  "sheetReliefDepth": "Relief depth",
+  "sheetMeasure": "Length from",
+  "sheetMeasureOutside": "Outside faces",
+  "sheetMeasureTangent": "End of bend",
+  "sheetHoles": "Holes",
+  "sheetHole": "Hole {number}",
+  "sheetRoundHole": "Round hole",
+  "sheetRectangularHole": "Rectangular hole",
+  "sheetDeleteHole": "Delete hole",
+  "sheetWidth": "Width"
 }

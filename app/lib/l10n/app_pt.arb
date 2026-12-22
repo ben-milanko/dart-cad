@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "Inserir planificação no desenho",
   "sheetExportFlat": "Exportar planificação (DXF)…",
   "sheetExportStl": "Exportar peça dobrada (STL)…",
-  "sheetPartFileType": "Peças de chapa"
+  "sheetPartFileType": "Peças de chapa",
+  "sheetBase": "Base",
+  "sheetAddHem": "Adicionar bainha",
+  "sheetStartMiter": "Meia-esquadria inicial",
+  "sheetEndMiter": "Meia-esquadria final",
+  "sheetReliefWidth": "Largura do alívio",
+  "sheetReliefDepth": "Profundidade do alívio",
+  "sheetMeasure": "Comprimento a partir de",
+  "sheetMeasureOutside": "Faces externas",
+  "sheetMeasureTangent": "Fim da dobra",
+  "sheetHoles": "Furos",
+  "sheetHole": "Furo {number}",
+  "sheetRoundHole": "Furo redondo",
+  "sheetRectangularHole": "Furo retangular",
+  "sheetDeleteHole": "Excluir furo",
+  "sheetWidth": "Largura"
 }

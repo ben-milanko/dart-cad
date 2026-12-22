@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "وضع المخطط المفرود في الرسم",
   "sheetExportFlat": "تصدير المخطط المفرود (DXF)…",
   "sheetExportStl": "تصدير القطعة المثنية (STL)…",
-  "sheetPartFileType": "قطع الصفائح المعدنية"
+  "sheetPartFileType": "قطع الصفائح المعدنية",
+  "sheetBase": "القاعدة",
+  "sheetAddHem": "إضافة طية حافة",
+  "sheetStartMiter": "شطف البداية",
+  "sheetEndMiter": "شطف النهاية",
+  "sheetReliefWidth": "عرض التحرير",
+  "sheetReliefDepth": "عمق التحرير",
+  "sheetMeasure": "الطول من",
+  "sheetMeasureOutside": "الأوجه الخارجية",
+  "sheetMeasureTangent": "نهاية الثني",
+  "sheetHoles": "الثقوب",
+  "sheetHole": "ثقب {number}",
+  "sheetRoundHole": "ثقب دائري",
+  "sheetRectangularHole": "ثقب مستطيل",
+  "sheetDeleteHole": "حذف الثقب",
+  "sheetWidth": "العرض"
 }

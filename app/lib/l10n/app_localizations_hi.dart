@@ -743,4 +743,51 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'शीट मेटल पुर्ज़े';
+
+  @override
+  String get sheetBase => 'आधार';
+
+  @override
+  String get sheetAddHem => 'हेम जोड़ें';
+
+  @override
+  String get sheetStartMiter => 'आरंभ माइटर';
+
+  @override
+  String get sheetEndMiter => 'अंत माइटर';
+
+  @override
+  String get sheetReliefWidth => 'रिलीफ़ चौड़ाई';
+
+  @override
+  String get sheetReliefDepth => 'रिलीफ़ गहराई';
+
+  @override
+  String get sheetMeasure => 'लंबाई कहाँ से';
+
+  @override
+  String get sheetMeasureOutside => 'बाहरी सतहें';
+
+  @override
+  String get sheetMeasureTangent => 'मोड़ का अंत';
+
+  @override
+  String get sheetHoles => 'छेद';
+
+  @override
+  String sheetHole(int number) {
+    return 'छेद $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'गोल छेद';
+
+  @override
+  String get sheetRectangularHole => 'आयताकार छेद';
+
+  @override
+  String get sheetDeleteHole => 'छेद हटाएँ';
+
+  @override
+  String get sheetWidth => 'चौड़ाई';
 }

@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "วางแบบแผ่คลี่ในแบบวาด",
   "sheetExportFlat": "ส่งออกแบบแผ่คลี่ (DXF)…",
   "sheetExportStl": "ส่งออกชิ้นงานที่พับแล้ว (STL)…",
-  "sheetPartFileType": "ชิ้นงานโลหะแผ่น"
+  "sheetPartFileType": "ชิ้นงานโลหะแผ่น",
+  "sheetBase": "ฐาน",
+  "sheetAddHem": "เพิ่มพับขอบ",
+  "sheetStartMiter": "มุมตัดต้น",
+  "sheetEndMiter": "มุมตัดท้าย",
+  "sheetReliefWidth": "ความกว้างร่องคลาย",
+  "sheetReliefDepth": "ความลึกร่องคลาย",
+  "sheetMeasure": "วัดความยาวจาก",
+  "sheetMeasureOutside": "ผิวด้านนอก",
+  "sheetMeasureTangent": "ปลายรอยพับ",
+  "sheetHoles": "รู",
+  "sheetHole": "รู {number}",
+  "sheetRoundHole": "รูกลม",
+  "sheetRectangularHole": "รูสี่เหลี่ยม",
+  "sheetDeleteHole": "ลบรู",
+  "sheetWidth": "ความกว้าง"
 }

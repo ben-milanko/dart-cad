@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "Tempatkan pola bentangan di gambar",
   "sheetExportFlat": "Ekspor pola bentangan (DXF)…",
   "sheetExportStl": "Ekspor komponen terlipat (STL)…",
-  "sheetPartFileType": "Komponen pelat logam"
+  "sheetPartFileType": "Komponen pelat logam",
+  "sheetBase": "Dasar",
+  "sheetAddHem": "Tambah lipatan tepi",
+  "sheetStartMiter": "Miter awal",
+  "sheetEndMiter": "Miter akhir",
+  "sheetReliefWidth": "Lebar relief",
+  "sheetReliefDepth": "Kedalaman relief",
+  "sheetMeasure": "Panjang dari",
+  "sheetMeasureOutside": "Permukaan luar",
+  "sheetMeasureTangent": "Akhir tekukan",
+  "sheetHoles": "Lubang",
+  "sheetHole": "Lubang {number}",
+  "sheetRoundHole": "Lubang bundar",
+  "sheetRectangularHole": "Lubang persegi panjang",
+  "sheetDeleteHole": "Hapus lubang",
+  "sheetWidth": "Lebar"
 }

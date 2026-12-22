@@ -197,5 +197,20 @@
   "sheetPlaceFlat": "Insertar desarrollo en el dibujo",
   "sheetExportFlat": "Exportar desarrollo (DXF)…",
   "sheetExportStl": "Exportar pieza plegada (STL)…",
-  "sheetPartFileType": "Piezas de chapa"
+  "sheetPartFileType": "Piezas de chapa",
+  "sheetBase": "Base",
+  "sheetAddHem": "Añadir dobladillo",
+  "sheetStartMiter": "Inglete inicial",
+  "sheetEndMiter": "Inglete final",
+  "sheetReliefWidth": "Ancho del desahogo",
+  "sheetReliefDepth": "Profundidad del desahogo",
+  "sheetMeasure": "Longitud desde",
+  "sheetMeasureOutside": "Caras exteriores",
+  "sheetMeasureTangent": "Fin del pliegue",
+  "sheetHoles": "Agujeros",
+  "sheetHole": "Agujero {number}",
+  "sheetRoundHole": "Agujero redondo",
+  "sheetRectangularHole": "Agujero rectangular",
+  "sheetDeleteHole": "Eliminar agujero",
+  "sheetWidth": "Ancho"
 }
