@@ -3,6 +3,8 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'assembly_model.dart';
+import 'assembly_panel.dart';
 
 /// Model space in 3D, in place of the plan, with what it is seen from and
 /// how over its top.
@@ -11,6 +13,8 @@ class ScenePane extends StatelessWidget {
     super.key,
     required this.scene,
     required this.onClose,
+    required this.assembly,
+    required this.onAssembly,
     this.focusNode,
     this.keyInterceptor,
   });
@@ -19,6 +23,12 @@ class ScenePane extends StatelessWidget {
 
   /// Back to the plan.
   final VoidCallback onClose;
+
+  /// For the panel beside the view; null while it is closed.
+  final AssemblyModel? assembly;
+
+  /// Opens or closes that.
+  final VoidCallback onAssembly;
   final FocusNode? focusNode;
 
   /// See [CadSceneView.keyInterceptor].
@@ -52,7 +62,7 @@ class ScenePane extends StatelessWidget {
       CadViewStyle.shadedWithEdges => l.styleShadedWithEdges,
     };
 
-    return Stack(
+    final view = Stack(
       children: [
         Positioned.fill(
           child: CadSceneView(
@@ -112,6 +122,11 @@ class ScenePane extends StatelessWidget {
                     onPressed: () => then(scene.fit),
                   ),
                   TextButton.icon(
+                    icon: const Icon(Icons.handyman_outlined, size: 18),
+                    label: Text(l.assembly),
+                    onPressed: onAssembly,
+                  ),
+                  TextButton.icon(
                     icon: const Icon(Icons.close, size: 18),
                     label: Text(l.backToPlan),
                     onPressed: onClose,
@@ -122,6 +137,30 @@ class ScenePane extends StatelessWidget {
           ),
         ),
       ],
+    );
+    final assembly = this.assembly;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth >= 640;
+        return Flex(
+          direction: wide ? Axis.horizontal : Axis.vertical,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: view),
+            if (assembly != null) ...[
+              if (wide)
+                const VerticalDivider(width: 1)
+              else
+                const Divider(height: 1),
+              SizedBox(
+                width: wide ? 320 : null,
+                height: wide ? null : box.maxHeight / 2,
+                child: AssemblyPanel(model: assembly, onClose: onAssembly),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

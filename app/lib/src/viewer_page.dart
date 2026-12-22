@@ -20,6 +20,7 @@ import 'package:share_plus/share_plus.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'app_language.dart';
+import 'assembly_model.dart';
 import 'command_line.dart';
 import 'dim_style_dialog.dart';
 import 'info_dialog.dart';
@@ -124,6 +125,7 @@ class _ViewerPageState extends State<ViewerPage> {
   void dispose() {
     _lifecycle.dispose();
     _removeUnloadGuard();
+    _assembly?.dispose();
     _scene?.dispose();
     _controller?.dispose();
     _canvasFocus.dispose();
@@ -292,6 +294,12 @@ class _ViewerPageState extends State<ViewerPage> {
             n: _openSolids,
           for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
           'PLAN': _closeScene,
+          for (final n in ['ASSEMBLY', '3DALIGN', '3DAL'])
+            n: () => _openAssembly(AssemblyMode.fit),
+          for (final n in ['3DMOVE', '3M'])
+            n: () => _openAssembly(AssemblyMode.drag),
+          for (final n in ['INTERFERE', 'INF'])
+            n: () => _openAssembly().checkClashes(),
           for (final (kind, names) in [
             (SolidKind.box, ['BOX']),
             (SolidKind.wedge, ['WEDGE', 'WE']),
@@ -328,9 +336,33 @@ class _ViewerPageState extends State<ViewerPage> {
     _focusCanvas();
   }
 
+  /// For putting parts together, while the panel for that is open.
+  AssemblyModel? _assembly;
+
+  AssemblyModel _openAssembly([AssemblyMode? mode]) {
+    _openScene();
+    final m = _assembly ??= AssemblyModel(_scene!, (
+      move: _l.assemblyMove,
+      turn: _l.assemblyTurned,
+      copy: _l.assemblyCopy,
+      fit: _l.assemblyFit,
+    ));
+    if (mode != null) m.mode = mode;
+    setState(() {});
+    return m;
+  }
+
+  void _closeAssembly() {
+    final m = _assembly;
+    if (m == null) return;
+    setState(() => _assembly = null);
+    WidgetsBinding.instance.addPostFrameCallback((_) => m.dispose());
+  }
+
   void _closeScene() {
     final scene = _scene;
     if (scene == null) return;
+    _closeAssembly();
     scene.drawing.removeListener(_leaveScene);
     setState(() => _scene = null);
     // Its view lets go of it first.
@@ -1137,6 +1169,10 @@ class _ViewerPageState extends State<ViewerPage> {
                                         child: ScenePane(
                                           scene: scene,
                                           onClose: _closeScene,
+                                          assembly: _assembly,
+                                          onAssembly: () => _assembly == null
+                                              ? _openAssembly()
+                                              : _closeAssembly(),
                                           focusNode: _canvasFocus,
                                           keyInterceptor: compact
                                               ? null
