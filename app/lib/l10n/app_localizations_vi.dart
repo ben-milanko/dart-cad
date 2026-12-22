@@ -84,6 +84,15 @@ class AppLocalizationsVi extends AppLocalizations {
       'Một số phần của tệp này không đọc được và sẽ bị mất.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Các thay đổi không thể lưu dưới dạng DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Lưu dưới dạng DGN là tính năng mới. Hãy kiểm tra tệp đã lưu trong MicroStation trước khi sử dụng chính thức.';
+
+  @override
   String get saveCopy => 'Lưu bản sao…';
 
   @override
@@ -97,6 +106,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dxfFileType => 'Bản vẽ DXF';
+
+  @override
+  String get dgnFileType => 'Bản vẽ DGN';
 
   @override
   String get drawingsFileType => 'Bản vẽ';
@@ -228,6 +240,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Lưu dưới dạng DXF…';
+
+  @override
+  String get saveAsDgn => 'Lưu dưới dạng DGN…';
 
   @override
   String get addShxFonts => 'Thêm phông chữ SHX…';

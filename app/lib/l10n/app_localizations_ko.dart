@@ -83,6 +83,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get overwriteUnreadable => '이 파일의 일부를 읽을 수 없었으며 해당 부분은 손실됩니다.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'DGN으로 저장할 수 없는 변경 사항: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'DGN 저장은 새로운 기능입니다. 저장한 파일을 사용하기 전에 MicroStation에서 확인하세요.';
+
+  @override
   String get saveCopy => '사본 저장…';
 
   @override
@@ -96,6 +105,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dxfFileType => 'DXF 도면';
+
+  @override
+  String get dgnFileType => 'DGN 도면';
 
   @override
   String get drawingsFileType => '도면';
@@ -226,6 +238,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'DXF로 저장…';
+
+  @override
+  String get saveAsDgn => 'DGN으로 저장…';
 
   @override
   String get addShxFonts => 'SHX 글꼴 추가…';
