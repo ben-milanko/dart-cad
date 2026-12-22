@@ -222,6 +222,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get entityHatch => '图案填充';
 
   @override
+  String get entityLeader => '引线';
+
+  @override
+  String get entityImage => '图像';
+
+  @override
   String get commandLine => '直线';
 
   @override
@@ -372,10 +378,10 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get helpTrim => '在交点处修剪对象';
 
   @override
-  String get helpExtend => '将直线延伸到最近的边界';
+  String get helpExtend => '将直线、圆弧和多段线延伸到最近的边界';
 
   @override
-  String get helpFillet => '将两条直线之间的角倒圆或修成直角';
+  String get helpFillet => '将直线、圆弧、圆或多段线线段之间的角倒圆或修成尖角';
 
   @override
   String get helpChamfer => '将两条直线之间的角倒成斜角';
@@ -543,11 +549,14 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return '选择第一条直线（半径 $radius）';
+    return '选择第一个对象（半径 $radius）';
   }
 
   @override
-  String get promptFilletSecond => '选择第二条直线';
+  String get promptFilletSecond => '选择第二个对象';
+
+  @override
+  String get promptChamferSecond => '选择第二条直线';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -666,16 +675,19 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get keywordCross => '交叉';
 
   @override
+  String get noteOffsetNothing => '偏移该距离后对象已不存在。';
+
+  @override
   String get noteNoBoundary => '该方向上没有边界。';
 
   @override
   String get noteNoCuttingEdge => '对象未与剪切边相交。';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET 只适用于直线。';
+  String get noteFilletUnsupported => 'FILLET 适用于直线、圆弧、圆和二维多段线。';
 
   @override
-  String get noteFilletFailed => '直线平行，或对该半径而言太短。';
+  String get noteFilletFailed => '该半径的圆角在此处放不下。';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER 只适用于直线。';
@@ -976,6 +988,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get entityHatch => '填充線';
 
   @override
+  String get entityLeader => '引線';
+
+  @override
+  String get entityImage => '影像';
+
+  @override
   String get commandLine => '線';
 
   @override
@@ -1126,10 +1144,10 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get helpTrim => '在交點處修剪物件';
 
   @override
-  String get helpExtend => '將線延伸到最近的邊界';
+  String get helpExtend => '將線、弧和聚合線延伸到最近的邊界';
 
   @override
-  String get helpFillet => '將兩條線之間的角變為圓角或直角';
+  String get helpFillet => '將線、弧、圓或聚合線線段之間的角變為圓角或尖角';
 
   @override
   String get helpChamfer => '將兩條線之間的角變為斜角';
@@ -1297,11 +1315,14 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String promptFilletFirst(String radius) {
-    return '選取第一條線（半徑 $radius）';
+    return '選取第一個物件（半徑 $radius）';
   }
 
   @override
-  String get promptFilletSecond => '選取第二條線';
+  String get promptFilletSecond => '選取第二個物件';
+
+  @override
+  String get promptChamferSecond => '選取第二條線';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -1420,16 +1441,19 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get keywordCross => '交叉';
 
   @override
+  String get noteOffsetNothing => '偏移該距離後物件已不存在。';
+
+  @override
   String get noteNoBoundary => '該方向沒有邊界。';
 
   @override
   String get noteNoCuttingEdge => '物件未與切割邊相交。';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET 僅適用於線。';
+  String get noteFilletUnsupported => 'FILLET 適用於線、弧、圓和 2D 聚合線。';
 
   @override
-  String get noteFilletFailed => '線是平行的，或對該半徑而言太短。';
+  String get noteFilletFailed => '該半徑的圓角在此處放不下。';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER 僅適用於線。';

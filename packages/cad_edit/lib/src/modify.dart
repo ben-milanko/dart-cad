@@ -40,8 +40,11 @@ class CadArcCurve extends CadCurve {
   bool get full => sweep >= _tau - 1e-12;
 
   /// Whether angle [a] lies on the arc.
-  bool contains(double a, [double eps = 1e-9]) =>
-      full || _normAngle(a - start) <= sweep + eps;
+  bool contains(double a, [double eps = 1e-9]) {
+    // The start itself can come out a rounding error short of a full turn.
+    final t = _normAngle(a - start);
+    return full || t <= sweep + eps || t >= _tau - eps;
+  }
 }
 
 /// The curves of [e] usable as cutting or boundary edges: lines, arcs,
@@ -189,7 +192,8 @@ List<(double, double)> _circleCircle(CadArcCurve a, CadArcCurve b) {
 
 /// [e] broken into simpler entities: block references into their block's
 /// entities (placed, with layer 0 and ByBlock taking the reference's), and
-/// polylines into lines and arcs. Null when [e] doesn't explode.
+/// polylines into lines and arcs. Null when [e] doesn't explode, as with
+/// a referenced drawing (its contents belong to another file).
 ///
 /// An unevenly scaled reference turns its circles and arcs into ellipses.
 List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
@@ -204,7 +208,7 @@ List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
         stretched: (sx - sy).abs() > 1e-9 * math.max(sx, 1),
         open: {},
       );
-      return content == null ? null : [...content, ...e.attributes];
+      return content == null ? null : [...content, ...e.shownAttributes];
     case CadPolyline(:final vertices, is3d: true) when vertices.length >= 2:
       final n = vertices.length;
       CadVec3 at(int i) {
@@ -245,8 +249,8 @@ List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
 }
 
 /// The content of [e]'s block where [e] shows it, with [outer] applied on
-/// top. Null when there is no block, or it is in [open] (the blocks being
-/// placed) and so contains itself.
+/// top. Null when there is no block, it is a referenced drawing, or it is in
+/// [open] (the blocks being placed) and so contains itself.
 List<CadEntity>? _placeBlock(
   CadInsert e,
   CadDrawing drawing,
@@ -255,7 +259,7 @@ List<CadEntity>? _placeBlock(
   required Set<CadBlock> open,
 }) {
   final block = drawing.block(e.block);
-  if (block == null || !open.add(block)) return null;
+  if (block == null || block.isXref || !open.add(block)) return null;
   CadEntity inherit(CadEntity child) {
     final p = child.props;
     return withProps(
@@ -313,7 +317,7 @@ List<CadEntity>? _placeBlock(
           continue;
         }
         out.addAll(content);
-        for (final a in nested.attributes) {
+        for (final a in nested.shownAttributes) {
           out.addAll(transformAffine(inherit(a), m)!);
         }
       }
@@ -552,49 +556,47 @@ List<CadPolylineVertex> _polylineBetween(
   double from,
   double to,
 ) {
-  final v = e.vertices, n = curves.length;
+  final n = curves.length;
   final out = <CadPolylineVertex>[];
   for (var i = from.floor(); i < to; i++) {
     final s = i % n;
-    final a = v[s], b = v[(s + 1) % v.length];
     final t0 = math.max(0.0, from - i), t1 = math.min(1.0, to - i);
-    CadPolylineVertex at(
-      double t, {
-      double bulge = 0,
-      double startWidth = 0,
-      double endWidth = 0,
-    }) {
-      final (x, y) = t == 0
-          ? (a.x, a.y)
-          : t == 1
-          ? (b.x, b.y)
-          : _pointAlong(curves[s], t, a.bulge < 0);
-      return CadPolylineVertex(
-        x,
-        y,
-        z: a.z + (b.z - a.z) * t,
-        bulge: bulge,
-        startWidth: startWidth,
-        endWidth: endWidth,
-      );
-    }
-
-    // A width of 0 stands for the constant width.
-    final w0 = a.startWidth > 0 ? a.startWidth : e.constantWidth;
-    final w1 = a.endWidth > 0 ? a.endWidth : e.constantWidth;
-    out.add(
-      t0 == 0 && t1 == 1
-          ? a
-          : at(
-              t0,
-              bulge: math.tan(math.atan(a.bulge) * (t1 - t0)),
-              startWidth: w0 + (w1 - w0) * t0,
-              endWidth: w0 + (w1 - w0) * t1,
-            ),
-    );
-    if (i + 1 >= to) out.add(at(t1));
+    out.add(_segmentVertex(e, curves, s, t0, to: t1));
+    if (i + 1 >= to) out.add(_segmentVertex(e, curves, s, t1));
   }
   return out;
+}
+
+/// The vertex [t] of the way along segment [s] of [e], or past its ends.
+/// With [to] it starts what the segment becomes from there to [to];
+/// without, it only ends one.
+CadPolylineVertex _segmentVertex(
+  CadPolyline e,
+  List<CadCurve> curves,
+  int s,
+  double t, {
+  double? to,
+}) {
+  final v = e.vertices;
+  final a = v[s], b = v[(s + 1) % v.length];
+  if (t == 0 && to == 1) return a;
+  final (x, y) = t == 0
+      ? (a.x, a.y)
+      : t == 1
+      ? (b.x, b.y)
+      : _pointAlong(curves[s], t, a.bulge < 0);
+  // A width of 0 stands for the constant width.
+  final w0 = a.startWidth > 0 ? a.startWidth : e.constantWidth;
+  final w1 = a.endWidth > 0 ? a.endWidth : e.constantWidth;
+  double width(double at) => math.max(0, w0 + (w1 - w0) * at);
+  return CadPolylineVertex(
+    x,
+    y,
+    z: a.z + (b.z - a.z) * t,
+    bulge: to == null ? 0 : math.tan(math.atan(a.bulge) * (to - t)),
+    startWidth: to == null ? 0 : width(t),
+    endWidth: to == null ? 0 : width(to),
+  );
 }
 
 /// Sorted angles (0..2π) where [c]'s circle meets [edges].
@@ -609,30 +611,122 @@ List<double> _cutAngles(CadArcCurve c, Iterable<CadCurve> edges) {
   return out;
 }
 
-/// [e] (a line) lengthened at the end nearest (px, py) to the nearest
-/// boundary in [edges] (AutoCAD's EXTEND), or null when nothing is hit.
+/// [e] (a line, arc or open polyline) lengthened at the end nearest
+/// (px, py) to the first boundary in [edges] it reaches (AutoCAD's
+/// EXTEND), or null when nothing is hit. Arcs, and polylines ending in
+/// one, carry on round their circle.
 CadEntity? extendEntity(
   CadEntity e,
   Iterable<CadCurve> edges,
   double px,
   double py,
 ) {
-  if (e is! CadLine) return null;
-  final s = CadSegment(e.start.x, e.start.y, e.end.x, e.end.y);
-  final atEnd = _param(s, (px, py)) >= 0.5;
+  switch (e) {
+    case CadLine(:final start, :final end):
+      final s = CadSegment(start.x, start.y, end.x, end.y);
+      final atEnd = _param(s, (px, py)) >= 0.5;
+      final t = _reach(s, edges, atEnd: atEnd);
+      if (t == null) return null;
+      final q = start + (end - start) * t;
+      return atEnd
+          ? CadLine(e.props, start: start, end: q)
+          : CadLine(e.props, start: q, end: end);
+    case CadArc(:final center, :final radius, :final normal)
+        when normal.isUnitZ:
+      final c = curvesOf(e).single as CadArcCurve;
+      final picked = _onSweep(
+        math.atan2(py - center.y, px - center.x) - c.start,
+        c.sweep,
+      );
+      final atEnd = picked >= c.sweep / 2;
+      final t = _reach(c, edges, atEnd: atEnd);
+      if (t == null) return null;
+      final angle = _normAngle(c.start + c.sweep * t);
+      return CadArc(
+        e.props,
+        center: center,
+        radius: radius,
+        startAngle: atEnd ? e.startAngle : angle,
+        endAngle: atEnd ? angle : e.endAngle,
+      );
+    case CadPolyline(:final vertices, :final normal, closed: false)
+        when vertices.length >= 2 && (normal.isUnitZ || e.is3d):
+      final curves = curvesOf(e);
+      final n = curves.length;
+      final picked = _nearestOnPolyline(e, curves, (px, py));
+      final atEnd =
+          _lengthBetween(curves, 0, picked) >=
+          _lengthBetween(curves, picked, n.toDouble());
+      final s = atEnd ? n - 1 : 0;
+      final t = _reach(
+        curves[s],
+        edges,
+        atEnd: atEnd,
+        backwards: !e.is3d && vertices[s].bulge < 0,
+      );
+      if (t == null) return null;
+      return CadPolyline(
+        e.props,
+        vertices: [
+          if (atEnd) ...[
+            ...vertices.take(n - 1),
+            _segmentVertex(e, curves, s, 0, to: t),
+            _segmentVertex(e, curves, s, t),
+          ] else ...[
+            _segmentVertex(e, curves, s, t, to: 1),
+            ...vertices.skip(1),
+          ],
+        ],
+        is3d: e.is3d,
+        elevation: e.elevation,
+        constantWidth: e.constantWidth,
+        normal: normal,
+      );
+    default:
+      return null;
+  }
+}
+
+/// Where [c], carried on past its end (or its start), first meets one of
+/// [edges]: more than 1 (or less than 0). Null when nothing is in the way.
+double? _reach(
+  CadCurve c,
+  Iterable<CadCurve> edges, {
+  required bool atEnd,
+  bool backwards = false,
+}) {
   double? best;
   for (final edge in edges) {
-    for (final p in intersect(s, edge, boundedA: false)) {
-      final t = _param(s, p);
-      if (atEnd && t > 1 + 1e-9 && (best == null || t < best)) best = t;
-      if (!atEnd && t < -1e-9 && (best == null || t > best)) best = t;
+    for (final p in intersect(c, edge, boundedA: false)) {
+      final t = _alongPast(c, p, backwards, atEnd: atEnd);
+      final past = atEnd ? t - 1 : -t;
+      // An arc that gets back to its own other end has gone all the way.
+      if (past <= 1e-9 || past >= _room(c) - 1e-9) continue;
+      if (best == null || past < (atEnd ? best - 1 : -best)) best = t;
     }
   }
-  if (best == null) return null;
-  final q = e.start + (e.end - e.start) * best;
-  return atEnd
-      ? CadLine(e.props, start: e.start, end: q)
-      : CadLine(e.props, start: q, end: e.end);
+  return best;
+}
+
+/// How far [c] can go on past an end before it runs into its other one,
+/// as a multiple of its length.
+double _room(CadCurve c) => switch (c) {
+  CadSegment() => double.infinity,
+  CadArcCurve(:final sweep) => _tau / sweep - 1,
+};
+
+/// [_along], with a point off an arc counted as past its end, or as before
+/// its start, as [atEnd] says.
+double _alongPast(
+  CadCurve c,
+  (double, double) p,
+  bool backwards, {
+  required bool atEnd,
+}) {
+  final t = _along(c, p, backwards);
+  if (c is CadSegment) return t;
+  if (atEnd) return t < 0 ? t + 1 + _room(c) : t;
+  return t > 1 ? t - 1 - _room(c) : t;
 }
 
 // --- break ---
@@ -932,6 +1026,453 @@ _cornerOf(
       endAngle: _normAngle(ccw ? a1 : a0),
     ),
   );
+}
+
+/// Whether [filletEntities] works on [e].
+bool canFillet(CadEntity e) =>
+    curvesOf(e).isNotEmpty && !(e is CadPolyline && e.is3d);
+
+/// What a fillet changes: entities to replace, to remove and to add.
+typedef CadFillet = ({
+  Map<CadEntity, CadEntity> replace,
+  List<CadEntity> remove,
+  List<CadEntity> add,
+});
+
+/// Joins [a] and [b] with an arc of [radius] that is tangent to both (or a
+/// sharp corner when 0), choosing among the places it fits by the pick
+/// points (AutoCAD's FILLET). Null when it fits nowhere.
+///
+/// Lines and arcs are trimmed or extended to the arc; circles stay whole.
+/// An open polyline picked on its first or last segment is joined with the
+/// other object into one polyline. The same polyline twice rounds the
+/// corner between the two segments picked, in place of a segment between
+/// them if there is one; the first and last segments of an open one close
+/// it.
+CadFillet? filletEntities(
+  CadEntity a,
+  (double, double) pickA,
+  CadEntity b,
+  (double, double) pickB,
+  double radius,
+) {
+  if (!canFillet(a) || !canFillet(b)) return null;
+  if (a is CadLine && b is CadLine && !identical(a, b)) {
+    final r = filletLines(a, pickA, b, pickB, radius);
+    if (r == null) return null;
+    return (replace: {a: r.$1, b: r.$2}, remove: const [], add: [?r.$3]);
+  }
+  if (identical(a, b)) {
+    if (a is! CadPolyline) return null;
+    final made = _filletWithin(a, pickA, pickB, radius);
+    return made == null
+        ? null
+        : (replace: {a: made}, remove: const [], add: const []);
+  }
+
+  final sideA = _FilletSide(a, pickA), sideB = _FilletSide(b, pickB);
+  final merges = sideA.polyline != null || sideB.polyline != null;
+  final round = a is CadCircle || b is CadCircle;
+  for (final f in _fillets(
+    sideA.curve,
+    pickA,
+    sideB.curve,
+    pickB,
+    radius,
+    orNothing: merges && !round,
+  )) {
+    if (!sideA.canCut(f.a) || !sideB.canCut(f.b)) continue;
+    final arc = f.arc;
+    if (!merges || round) {
+      return (
+        replace: {
+          if (a is! CadCircle) a: sideA.trimmed(f.a),
+          if (b is! CadCircle) b: sideB.trimmed(f.b),
+        },
+        remove: const [],
+        add: [
+          if (arc != null)
+            CadArc(
+              a.props,
+              center: CadVec3(arc.cx, arc.cy, sideA.elevation),
+              radius: arc.r,
+              startAngle: arc.start,
+              endAngle: _normAngle(arc.start + arc.sweep),
+            ),
+        ],
+      );
+    }
+    // A polyline has a single elevation.
+    if ((sideA.elevation - sideB.elevation).abs() > 1e-9) return null;
+    final (host, guest) = a is CadPolyline ? (a, b) : (b as CadPolyline, a);
+    final runA = sideA.run(f.a), runB = _reversedVertices(sideB.run(f.b));
+    return (
+      replace: {
+        host: CadPolyline(
+          host.props,
+          vertices: [
+            ...runA.take(runA.length - 1),
+            if (f.turn != 0) _filletVertex(runA.last, f.turn),
+            ...runB,
+          ],
+          elevation: host.elevation,
+          constantWidth: host.constantWidth,
+        ),
+      },
+      remove: [guest],
+      add: const [],
+    );
+  }
+  return null;
+}
+
+/// Where a fillet cuts a curve, and whether the part from the curve's
+/// start (counter-clockwise for arcs) to there stays or the rest does.
+typedef _Cut = ({(double, double) at, bool keepsStart});
+
+/// A way to fillet two curves: where it cuts each, the arc between (null
+/// for a sharp corner), and the angle that turns from the first to the
+/// second, negative when clockwise.
+typedef _Fit = ({_Cut a, _Cut b, CadArcCurve? arc, double turn});
+
+/// One of the two objects of a fillet that joins different objects.
+class _FilletSide {
+  _FilletSide(this.entity, (double, double) pick) {
+    final curves = curvesOf(entity);
+    index = curves.length == 1
+        ? 0
+        : _segmentAt(entity as CadPolyline, curves, pick);
+    curve = curves[index];
+  }
+
+  final CadEntity entity;
+
+  /// The segment picked, and its curve.
+  late final int index;
+  late final CadCurve curve;
+
+  CadPolyline? get polyline =>
+      entity is CadPolyline ? entity as CadPolyline : null;
+
+  double get elevation => switch (entity) {
+    CadLine(:final start) => start.z,
+    CadArc(:final center) => center.z,
+    CadCircle(:final center) => center.z,
+    CadPolyline(:final elevation) => elevation,
+    _ => 0,
+  };
+
+  /// Whether [cut] takes nothing off but the end of the segment picked.
+  bool canCut(_Cut cut) {
+    final p = polyline;
+    if (p == null) return true;
+    if (p.closed) return false;
+    return _forwards(p, index, cut)
+        ? index == p.vertices.length - 2
+        : index == 0;
+  }
+
+  /// What is left of the entity (not a circle).
+  CadEntity trimmed(_Cut cut) {
+    final (x, y) = cut.at;
+    switch (entity) {
+      case final CadLine e:
+        return cut.keepsStart
+            ? CadLine(e.props, start: e.start, end: CadVec3(x, y, e.start.z))
+            : CadLine(e.props, start: CadVec3(x, y, e.end.z), end: e.end);
+      case final CadArc e:
+        final angle = _normAngle(math.atan2(y - e.center.y, x - e.center.x));
+        return CadArc(
+          e.props,
+          center: e.center,
+          radius: e.radius,
+          startAngle: cut.keepsStart ? e.startAngle : angle,
+          endAngle: cut.keepsStart ? angle : e.endAngle,
+        );
+      default:
+        final p = polyline!;
+        final vertices = run(cut);
+        return CadPolyline(
+          p.props,
+          vertices: _forwards(p, index, cut)
+              ? vertices
+              : _reversedVertices(vertices),
+          elevation: p.elevation,
+          constantWidth: p.constantWidth,
+        );
+    }
+  }
+
+  /// What is left as polyline vertices, ending at the cut.
+  List<CadPolylineVertex> run(_Cut cut) {
+    final p =
+        polyline ??
+        CadPolyline(
+          entity.props,
+          vertices: [
+            for (final (x, y, b) in _chainOf(entity)!)
+              CadPolylineVertex(x, y, bulge: b),
+          ],
+        );
+    final curves = curvesOf(p);
+    final t = _cutPosition(p, curves, index, cut);
+    if (_forwards(p, index, cut)) {
+      return [
+        ...p.vertices.take(index),
+        ..._part(p, curves, index, 0, t),
+        _segmentVertex(p, curves, index, t),
+      ];
+    }
+    return _reversedVertices([
+      ..._part(p, curves, index, t, 1),
+      ...p.vertices.skip(index + 1),
+    ]);
+  }
+}
+
+/// The segment of [e] nearest [p].
+int _segmentAt(CadPolyline e, List<CadCurve> curves, (double, double) p) =>
+    _nearestOnPolyline(e, curves, p).floor().clamp(0, curves.length - 1);
+
+/// Whether what [cut] keeps of segment [i] of [e] is its beginning, in the
+/// polyline's own direction.
+bool _forwards(CadPolyline e, int i, _Cut cut) =>
+    cut.keepsStart == (e.vertices[i].bulge >= 0);
+
+/// The position of [cut] along segment [i] of [e], past the end it is on
+/// when the segment is extended.
+double _cutPosition(CadPolyline e, List<CadCurve> curves, int i, _Cut cut) {
+  final atEnd = _forwards(e, i, cut);
+  final t = _alongPast(
+    curves[i],
+    cut.at,
+    e.vertices[i].bulge < 0,
+    atEnd: atEnd,
+  );
+  // The very end of an arc can come out as a full turn away.
+  return (atEnd ? t : 1 - t) > _room(curves[i]) + 1 - 1e-9
+      ? (atEnd ? 0 : 1)
+      : t;
+}
+
+/// Segment [i] of [e] from [t0] to [t1], unless that is nothing.
+List<CadPolylineVertex> _part(
+  CadPolyline e,
+  List<CadCurve> curves,
+  int i,
+  double t0,
+  double t1,
+) => [if (t1 - t0 > 1e-9) _segmentVertex(e, curves, i, t0, to: t1)];
+
+/// [at] as the start of a fillet arc turning through [turn] radians.
+CadPolylineVertex _filletVertex(CadPolylineVertex at, double turn) =>
+    CadPolylineVertex(at.x, at.y, bulge: math.tan(turn / 4));
+
+List<CadPolylineVertex> _reversedVertices(List<CadPolylineVertex> v) => [
+  for (var i = v.length - 1; i >= 0; i--)
+    CadPolylineVertex(
+      v[i].x,
+      v[i].y,
+      bulge: i > 0 ? -v[i - 1].bulge : 0,
+      startWidth: i > 0 ? v[i - 1].endWidth : 0,
+      endWidth: i > 0 ? v[i - 1].startWidth : 0,
+    ),
+];
+
+/// [e] with the corner between the segments nearest [pickA] and [pickB]
+/// filleted.
+CadPolyline? _filletWithin(
+  CadPolyline e,
+  (double, double) pickA,
+  (double, double) pickB,
+  double radius,
+) {
+  final curves = curvesOf(e);
+  final n = curves.length;
+  var i = _segmentAt(e, curves, pickA), j = _segmentAt(e, curves, pickB);
+  if (i == j) return null;
+  if (i > j) {
+    (i, j) = (j, i);
+    (pickA, pickB) = (pickB, pickA);
+  }
+  for (final f in _fillets(
+    curves[i],
+    pickA,
+    curves[j],
+    pickB,
+    radius,
+    orNothing: true,
+  )) {
+    final keepsI = _forwards(e, i, f.a), keepsJ = _forwards(e, j, f.b);
+    if (keepsI == keepsJ) continue;
+    final ti = _cutPosition(e, curves, i, f.a);
+    final tj = _cutPosition(e, curves, j, f.b);
+    final v = e.vertices;
+    final List<CadPolylineVertex> vertices;
+    if (keepsI) {
+      // The corner is between them.
+      if (j - i > 2) continue;
+      vertices = [
+        ...v.take(i),
+        ..._part(e, curves, i, 0, ti),
+        if (f.turn != 0)
+          _filletVertex(_segmentVertex(e, curves, i, ti), f.turn),
+        ..._part(e, curves, j, tj, 1),
+        ...v.skip(j + 1),
+      ];
+    } else {
+      // It is where the polyline starts and ends.
+      final between = n - 1 - j + i;
+      if (e.closed ? between > 1 : between > 0 || n < 3) continue;
+      vertices = [
+        ..._part(e, curves, i, ti, 1),
+        ...v.getRange(i + 1, j),
+        ..._part(e, curves, j, 0, tj),
+        if (f.turn != 0)
+          _filletVertex(_segmentVertex(e, curves, j, tj), -f.turn),
+      ];
+    }
+    return CadPolyline(
+      e.props,
+      vertices: vertices,
+      closed: e.closed || !keepsI,
+      elevation: e.elevation,
+      constantWidth: e.constantWidth,
+    );
+  }
+  return null;
+}
+
+/// The ways to fillet [a] and [b] with [radius] that leave something of
+/// each, best first: those that keep what was picked, then those nearest
+/// the picks. With [orNothing] a fillet may use a curve up exactly.
+List<_Fit> _fillets(
+  CadCurve a,
+  (double, double) pickA,
+  CadCurve b,
+  (double, double) pickB,
+  double radius, {
+  required bool orNothing,
+}) {
+  final found = <(int, double, _Fit)>[];
+  void add(_Fit f) {
+    if (!_leaves(a, f.a, orNothing) || !_leaves(b, f.b, orNothing)) return;
+    final lost =
+        (_keepsPick(a, f.a, pickA) ? 0 : 1) +
+        (_keepsPick(b, f.b, pickB) ? 0 : 1);
+    final far = _distance(f.a.at, pickA) + _distance(f.b.at, pickB);
+    found.add((lost, far, f));
+  }
+
+  if (radius <= 0) {
+    // A circle has no end to bring to the corner.
+    if (_isCircle(a) || _isCircle(b)) return const [];
+    for (final p in intersect(a, b, boundedA: false, boundedB: false)) {
+      for (final keepsA in [true, false]) {
+        for (final keepsB in [true, false]) {
+          final cutA = (at: p, keepsStart: keepsA);
+          final cutB = (at: p, keepsStart: keepsB);
+          add((a: cutA, b: cutB, arc: null, turn: 0));
+        }
+      }
+    }
+  } else {
+    for (final pa in _parallels(a, radius)) {
+      for (final pb in _parallels(b, radius)) {
+        for (final c in intersect(pa, pb, boundedA: false, boundedB: false)) {
+          final ta = _touch(a, c), tb = _touch(b, c);
+          final a0 = math.atan2(ta.$2 - c.$2, ta.$1 - c.$1);
+          final a1 = math.atan2(tb.$2 - c.$2, tb.$1 - c.$1);
+          var turn = _normAngle(a1 - a0);
+          if (turn > math.pi) turn -= _tau;
+          if (turn.abs() < 1e-9) continue;
+          // What stays of each runs smoothly into the arc.
+          bool keepsStart(CadCurve curve, double angle, double way) {
+            final (x, y) = _headingAt(curve, _touch(curve, c));
+            return (y * math.cos(angle) - x * math.sin(angle)) * way > 0;
+          }
+
+          add((
+            a: (at: ta, keepsStart: keepsStart(a, a0, turn)),
+            b: (at: tb, keepsStart: keepsStart(b, a1, -turn)),
+            arc: CadArcCurve(
+              c.$1,
+              c.$2,
+              radius,
+              _normAngle(turn > 0 ? a0 : a1),
+              turn.abs(),
+            ),
+            turn: turn,
+          ));
+        }
+      }
+    }
+  }
+  found.sort((x, y) {
+    final lost = x.$1.compareTo(y.$1);
+    return lost != 0 ? lost : x.$2.compareTo(y.$2);
+  });
+  return [for (final (_, _, f) in found) f];
+}
+
+bool _isCircle(CadCurve c) => c is CadArcCurve && c.full;
+
+/// Where the centre of an arc of radius [r] touching [c] can be.
+List<CadCurve> _parallels(CadCurve c, double r) {
+  switch (c) {
+    case CadSegment(:final x0, :final y0, :final x1, :final y1):
+      final l = _distance((x0, y0), (x1, y1));
+      if (l == 0) return const [];
+      final nx = -(y1 - y0) / l * r, ny = (x1 - x0) / l * r;
+      return [
+        CadSegment(x0 + nx, y0 + ny, x1 + nx, y1 + ny),
+        CadSegment(x0 - nx, y0 - ny, x1 - nx, y1 - ny),
+      ];
+    case CadArcCurve(:final cx, :final cy, r: final rc):
+      return [
+        CadArcCurve(cx, cy, rc + r, 0, _tau),
+        if (rc - r > 1e-9 * rc) CadArcCurve(cx, cy, rc - r, 0, _tau),
+      ];
+  }
+}
+
+/// The point of [c]'s line or circle nearest [p].
+(double, double) _touch(CadCurve c, (double, double) p) {
+  switch (c) {
+    case CadSegment():
+      return _pointAlong(c, _param(c, p), false);
+    case CadArcCurve(:final cx, :final cy, :final r):
+      final d = _distance(p, (cx, cy));
+      return (cx + (p.$1 - cx) / d * r, cy + (p.$2 - cy) / d * r);
+  }
+}
+
+/// The direction [c] runs in at [p], from its start to its end.
+(double, double) _headingAt(CadCurve c, (double, double) p) => switch (c) {
+  CadSegment() => (c.x1 - c.x0, c.y1 - c.y0),
+  CadArcCurve() => (c.cy - p.$2, p.$1 - c.cx),
+};
+
+/// The position of [cut] along [c], past whichever end is nearer when it
+/// is off an arc.
+double _cutAlong(CadCurve c, _Cut cut) {
+  final t = _along(c, cut.at, false);
+  return t > 1 + _room(c) / 2 && c is CadArcCurve ? t - 1 - _room(c) : t;
+}
+
+/// Whether [cut] leaves some of [c] (or, with [orNothing], just none).
+bool _leaves(CadCurve c, _Cut cut, bool orNothing) {
+  if (_isCircle(c)) return true;
+  final t = _cutAlong(c, cut);
+  return (cut.keepsStart ? t : 1 - t) > (orNothing ? -1e-9 : 1e-9);
+}
+
+/// Whether the point [pick] is on what [cut] leaves of [c].
+bool _keepsPick(CadCurve c, _Cut cut, (double, double) pick) {
+  if (_isCircle(c)) return true;
+  final t = _cutAlong(c, cut);
+  final p = _cutAlong(c, (at: pick, keepsStart: cut.keepsStart));
+  return cut.keepsStart ? p <= t : p >= t;
 }
 
 // --- array ---

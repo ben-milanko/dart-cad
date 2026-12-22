@@ -222,6 +222,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get entityHatch => 'हैच';
 
   @override
+  String get entityLeader => 'लीडर';
+
+  @override
+  String get entityImage => 'छवि';
+
+  @override
   String get commandLine => 'रेखा';
 
   @override
@@ -372,10 +378,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get helpTrim => 'ऑब्जेक्ट को प्रतिच्छेदन पर ट्रिम करें';
 
   @override
-  String get helpExtend => 'रेखाओं को निकटतम सीमा तक बढ़ाएँ';
+  String get helpExtend =>
+      'रेखाओं, चापों और पॉलीलाइनों को निकटतम सीमा तक बढ़ाएँ';
 
   @override
-  String get helpFillet => 'दो रेखाओं के बीच का कोना गोल या समकोण करें';
+  String get helpFillet =>
+      'रेखाओं, चापों, वृत्तों या पॉलीलाइन खंडों के बीच का कोना गोल या नुकीला करें';
 
   @override
   String get helpChamfer => 'दो रेखाओं के बीच का कोना तिरछा काटें';
@@ -552,11 +560,14 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'पहली रेखा चुनें (त्रिज्या $radius)';
+    return 'पहला ऑब्जेक्ट चुनें (त्रिज्या $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'दूसरी रेखा चुनें';
+  String get promptFilletSecond => 'दूसरा ऑब्जेक्ट चुनें';
+
+  @override
+  String get promptChamferSecond => 'दूसरी रेखा चुनें';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -679,17 +690,20 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get keywordCross => 'क्रॉस';
 
   @override
+  String get noteOffsetNothing => 'उस दूरी पर ऑब्जेक्ट का कुछ भी नहीं बचता।';
+
+  @override
   String get noteNoBoundary => 'उस दिशा में कोई सीमा नहीं है।';
 
   @override
   String get noteNoCuttingEdge => 'ऑब्जेक्ट किसी कटिंग एज को नहीं काटता।';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET केवल रेखाओं पर काम करता है।';
+  String get noteFilletUnsupported =>
+      'FILLET रेखाओं, चापों, वृत्तों और 2D पॉलीलाइनों पर काम करता है।';
 
   @override
-  String get noteFilletFailed =>
-      'रेखाएँ समानांतर हैं या उस त्रिज्या के लिए बहुत छोटी हैं।';
+  String get noteFilletFailed => 'उस त्रिज्या का फ़िलेट वहाँ नहीं बैठता।';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER केवल रेखाओं पर काम करता है।';

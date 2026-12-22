@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
+import 'arc_span.dart';
 import 'dimension_text.dart';
 import 'display_list.dart';
 import 'hatch.dart';
@@ -256,6 +257,9 @@ class CadDisplayListBuilder {
       return out;
     }
 
+    List<CadArcSpan>? mapArcs(List<CadArcSpan>? arcs) =>
+        arcs == null ? null : [for (final a in arcs) a.mapped(m)];
+
     final CadPrimitive q = switch (p) {
       CadStroke() => CadStroke(
         p.layer,
@@ -263,6 +267,7 @@ class CadDisplayListBuilder {
         map(p.points),
         closed: p.closed,
         lineweight: p.lineweight,
+        arcs: mapArcs(p.arcs),
       ),
       CadSegments() => CadSegments(
         p.layer,
@@ -270,7 +275,9 @@ class CadDisplayListBuilder {
         map(p.points),
         lineweight: p.lineweight,
       ),
-      CadFill() => CadFill(p.layer, p.color, [for (final r in p.rings) map(r)]),
+      CadFill() => CadFill(p.layer, p.color, [
+        for (final r in p.rings) map(r),
+      ], arcs: p.arcs == null ? null : [for (final a in p.arcs!) mapArcs(a)]),
       CadTextRun() => () {
         final s = m.planarScale;
         return CadTextRun(
@@ -290,6 +297,28 @@ class CadDisplayListBuilder {
           fitWidth: p.fitWidth * s,
           maxWidth: p.maxWidth * s,
           paragraphs: p.paragraphs,
+        );
+      }(),
+      CadRaster() => () {
+        final at = map(Float64List.fromList([p.x, p.y]));
+        (double, double) turn((double, double) v) =>
+            (m.a * v.$1 + m.b * v.$2, m.d * v.$1 + m.e * v.$2);
+        return CadRaster(
+          p.layer,
+          p.color,
+          file: p.file,
+          x: at[0],
+          y: at[1],
+          across: turn(p.across),
+          up: turn(p.up),
+          outline: map(p.outline),
+          name: switch (p.name) {
+            final n? => _mapPrimitive(n, m) as CadTextRun,
+            null => null,
+          },
+          brightness: p.brightness,
+          contrast: p.contrast,
+          fade: p.fade,
         );
       }(),
       CadClipGroup() => CadClipGroup(p.layer, map(p.clip), [
@@ -332,7 +361,8 @@ class CadDisplayListBuilder {
   }
 
   /// Dash pattern of the entity being drawn (linetype pattern times its
-  /// linetype scale, in the entity's coordinates), or null for solid.
+  /// linetype scale and the drawing's, in the entity's coordinates), or null
+  /// for solid.
   List<double>? _pattern;
 
   late final Map<String, CadLinetype> _linetypesUpper = {
@@ -351,7 +381,8 @@ class CadDisplayListBuilder {
     if (lt == null || lt.pattern.length < 2 || lt.patternLength <= 0) {
       return null;
     }
-    final scale = e.props.linetypeScale > 0 ? e.props.linetypeScale : 1.0;
+    final own = e.props.linetypeScale, all = drawing.linetypeScale;
+    final scale = (own > 0 ? own : 1.0) * (all > 0 ? all : 1.0);
     return [for (final d in lt.pattern) d * scale];
   }
 
@@ -366,6 +397,7 @@ class CadDisplayListBuilder {
     Iterable<CadVec3> pts,
     CadMatrix m, {
     bool closed = false,
+    List<CadArcSpan>? arcs,
   }) {
     final list = pts is List<CadVec3> ? pts : pts.toList();
     if (list.isEmpty) return;
@@ -379,7 +411,12 @@ class CadDisplayListBuilder {
     final width = lw < 0 ? 0 : lw;
     final pattern = _pattern;
     if (pattern != null && list.length > 1) {
-      final dashes = _dash(xy, closed, pattern, m.planarScale);
+      final dashes = _dash(
+        arcs == null ? xy : _refine(xy, arcs, pattern, m.planarScale),
+        closed,
+        pattern,
+        m.planarScale,
+      );
       if (dashes != null) {
         if (dashes.isNotEmpty) {
           _out.add(CadSegments(layer, color, dashes, lineweight: width));
@@ -387,7 +424,137 @@ class CadDisplayListBuilder {
         return;
       }
     }
-    _out.add(CadStroke(layer, color, xy, closed: closed, lineweight: width));
+    _out.add(
+      CadStroke(
+        layer,
+        color,
+        xy,
+        closed: closed,
+        lineweight: width,
+        arcs: arcs,
+      ),
+    );
+  }
+
+  /// [xy] with more points on its [arcs] where they are too large for the
+  /// dash [pattern]: dashes are straight, so they have to start and end on
+  /// the curve to follow it.
+  static Float64List _refine(
+    Float64List xy,
+    List<CadArcSpan> arcs,
+    List<double> pattern,
+    double scale,
+  ) {
+    final longest = pattern.fold(0.0, (m, d) => math.max(m, d.abs())) * scale;
+    final counts = [
+      for (final a in arcs)
+        fineArcSegments(
+          a.sweep,
+          math.sqrt(
+            math.max(a.ux * a.ux + a.uy * a.uy, a.vx * a.vx + a.vy * a.vy),
+          ),
+          longest / 2000,
+          max: maxDashes,
+        ),
+    ];
+    var extra = 0;
+    for (var i = 0; i < arcs.length; i++) {
+      extra += math.max(0, counts[i] - arcs[i].count);
+    }
+    if (extra == 0) return xy;
+    final out = Float64List(xy.length + extra * 2);
+    var from = 0, to = 0;
+    for (var i = 0; i < arcs.length; i++) {
+      final a = arcs[i], n = counts[i];
+      if (n <= a.count) continue;
+      // Up to and including the arc's first point.
+      final head = (a.first + 1) * 2 - from;
+      out.setRange(to, to + head, xy, from);
+      to += head;
+      for (var k = 1; k < n; k++) {
+        final t = a.t0 + a.sweep * k / n;
+        out[to++] = a.xAt(t);
+        out[to++] = a.yAt(t);
+      }
+      from = (a.first + a.count) * 2;
+    }
+    out.setRange(to, out.length, xy, from);
+    return out;
+  }
+
+  /// The curve through `arcPoints(c, r, a0, a1)`, as a one-element list.
+  static List<CadArcSpan>? _circleArc(
+    CadVec3 c,
+    double r,
+    double a0,
+    double a1,
+    int points,
+    CadMatrix m,
+  ) {
+    final span = CadArcSpan.project(
+      m,
+      first: 0,
+      count: points - 1,
+      c: c,
+      u: CadVec3(r, 0),
+      v: CadVec3(0, r),
+      t0: a0,
+      sweep: _sweep(a0, a1),
+    );
+    return span == null ? null : [span];
+  }
+
+  /// Counter-clockwise from [a0] to [a1], at most a full turn.
+  static double _sweep(double a0, double a1) {
+    var sweep = a1 - a0;
+    while (sweep <= 0) {
+      sweep += 2 * math.pi;
+    }
+    return math.min(sweep, 2 * math.pi);
+  }
+
+  /// The curves of [v]'s bulges, as [_polylinePoints] numbers the points
+  /// without a sagitta; null when it is all straight.
+  static List<CadArcSpan>? _bulgeArcs(
+    List<CadPolylineVertex> v,
+    bool closed,
+    double z,
+    CadMatrix m,
+  ) {
+    List<CadArcSpan>? out;
+    var at = 0;
+    final n = closed ? v.length : v.length - 1;
+    for (var i = 0; i < n; i++) {
+      final a = v[i];
+      final arc = a.bulge == 0
+          ? null
+          : () {
+              final b = v[(i + 1) % v.length];
+              return bulgeArc(
+                CadVec3(a.x, a.y, z),
+                CadVec3(b.x, b.y, z),
+                a.bulge,
+              );
+            }();
+      if (arc == null) {
+        at++;
+        continue;
+      }
+      final count = arcSegments(arc.sweep);
+      final span = CadArcSpan.project(
+        m,
+        first: at,
+        count: count,
+        c: CadVec3(arc.cx, arc.cy, z),
+        u: CadVec3(arc.r, 0),
+        v: CadVec3(0, arc.r),
+        t0: arc.a0,
+        sweep: arc.sweep,
+      );
+      if (span != null) (out ??= []).add(span);
+      at += count;
+    }
+    return out;
   }
 
   /// Splits a polyline into dash segments (interleaved x0, y0, x1, y1).
@@ -449,10 +616,19 @@ class CadDisplayListBuilder {
   final _behind = <CadPrimitive>[];
   bool _toBack = false;
 
-  void _fill(String layer, int color, List<List<CadVec3>> rings, CadMatrix m) {
+  void _fill(
+    String layer,
+    int color,
+    List<List<CadVec3>> rings,
+    CadMatrix m, {
+    List<List<CadArcSpan>?>? arcs,
+  }) {
     final out = <Float64List>[];
-    for (final ring in rings) {
+    final outArcs = <List<CadArcSpan>?>[];
+    for (var r = 0; r < rings.length; r++) {
+      final ring = rings[r];
       if (ring.length < 3) continue;
+      outArcs.add(arcs?[r]);
       final xy = Float64List(ring.length * 2);
       for (var i = 0; i < ring.length; i++) {
         final p = ring[i];
@@ -463,7 +639,14 @@ class CadDisplayListBuilder {
     }
     if (out.isEmpty) return;
     _layers.add(layer);
-    (_toBack ? _behind : _out).add(CadFill(layer, color, out));
+    (_toBack ? _behind : _out).add(
+      CadFill(
+        layer,
+        color,
+        out,
+        arcs: outArcs.any((a) => a != null) ? outArcs : null,
+      ),
+    );
   }
 
   void _entity(CadEntity e, _Ctx ctx) {
@@ -481,13 +664,16 @@ class CadDisplayListBuilder {
       case CadPoint(:final position):
         _stroke(layer, color, lw, [position], m);
       case CadCircle(:final center, :final radius, :final normal):
+        final pts = arcPoints(center, radius, 0, 2 * math.pi);
+        final mm = m * CadMatrix.ocs(normal);
         _stroke(
           layer,
           color,
           lw,
-          arcPoints(center, radius, 0, 2 * math.pi),
-          m * CadMatrix.ocs(normal),
+          pts,
+          mm,
           closed: true,
+          arcs: _circleArc(center, radius, 0, 2 * math.pi, pts.length, mm),
         );
       case CadArc(
         :final center,
@@ -496,12 +682,22 @@ class CadDisplayListBuilder {
         :final endAngle,
         :final normal,
       ):
+        final pts = arcPoints(center, radius, startAngle, endAngle);
+        final mm = m * CadMatrix.ocs(normal);
         _stroke(
           layer,
           color,
           lw,
-          arcPoints(center, radius, startAngle, endAngle),
-          m * CadMatrix.ocs(normal),
+          pts,
+          mm,
+          arcs: _circleArc(
+            center,
+            radius,
+            startAngle,
+            endAngle,
+            pts.length,
+            mm,
+          ),
         );
       case CadEllipse(
         :final center,
@@ -514,20 +710,33 @@ class CadDisplayListBuilder {
         final full =
             (endParam - startParam - 2 * math.pi).abs() < 1e-9 ||
             (endParam - startParam).abs() < 1e-12;
+        final end = full ? startParam + 2 * math.pi : endParam;
+        final pts = ellipsePoints(
+          center,
+          majorAxis,
+          ratio,
+          startParam,
+          end,
+          normal,
+        );
+        final span = CadArcSpan.project(
+          m,
+          first: 0,
+          count: pts.length - 1,
+          c: center,
+          u: majorAxis,
+          v: normal.normalized().cross(majorAxis) * ratio,
+          t0: startParam,
+          sweep: _sweep(startParam, end),
+        );
         _stroke(
           layer,
           color,
           lw,
-          ellipsePoints(
-            center,
-            majorAxis,
-            ratio,
-            startParam,
-            full ? startParam + 2 * math.pi : endParam,
-            normal,
-          ),
+          pts,
           m,
           closed: full,
+          arcs: span == null ? null : [span],
         );
       case CadPolyline():
         _polyline(e, layer, color, lw, m);
@@ -568,15 +777,32 @@ class CadDisplayListBuilder {
           for (final loop in loops) _polylinePoints(loop, true, elevation),
         ];
         final mm = m * CadMatrix.ocs(normal);
+        void fill(int color) => _fill(
+          layer,
+          color,
+          rings,
+          mm,
+          arcs: [
+            for (final loop in loops) _bulgeArcs(loop, true, elevation, mm),
+          ],
+        );
         if (solid || patternLines.isEmpty) {
           _toBack = true;
-          _fill(layer, solid ? color : _translucent(color), rings, mm);
+          fill(solid ? color : _translucent(color));
           _toBack = false;
           return;
         }
-        final segs = hatchSegments(rings, patternLines);
+        // Pattern lines should stop at a large curve, not at its chord.
+        final spacing = patternLines.fold(
+          double.infinity,
+          (s, l) => math.min(s, l.offset.length),
+        );
+        final segs = hatchSegments([
+          for (final loop in loops)
+            _polylinePoints(loop, true, elevation, sagitta: spacing / 20),
+        ], patternLines);
         if (segs == null) {
-          _fill(layer, _translucent(color), rings, mm);
+          fill(_translucent(color));
           return;
         }
         final xy = Float64List(segs.length);
@@ -589,7 +815,180 @@ class CadDisplayListBuilder {
       case CadViewport():
         // Viewports only draw in paper space (see _viewport).
         break;
+      case CadLeader():
+        _leader(e, layer, color, lw, lt, ctx);
+      case CadImage():
+        _image(e, layer, color, lw, ctx);
     }
+  }
+
+  void _leader(
+    CadLeader e,
+    String layer,
+    int color,
+    int lw,
+    String? linetype,
+    _Ctx ctx,
+  ) {
+    var pts = e.vertices;
+    if (pts.length < 2) return;
+    final block = e.drawsArrow ? drawing.block(e.arrowBlock) : null;
+    if (e.splined && pts.length > 2) {
+      pts = splinePoints(CadSpline(e.props, degree: 3, fitPoints: pts));
+    }
+    if (block != null && !_arrowsOnLine.contains(block.name.toUpperCase())) {
+      pts = _shortened(pts, e.arrowSize);
+    }
+    _stroke(layer, color, lw, pts, ctx.m);
+    if (!e.drawsArrow || e.arrowBlock.toUpperCase() == '_NONE') return;
+
+    // From the tip back along the line, and across it in the leader's plane.
+    final tip = e.vertices.first;
+    final back = (_along(e, e.arrowSize) - tip).normalized();
+    if (block == null) {
+      final across = e.normal.cross(back).normalized() * (e.arrowSize / 6);
+      final base = tip + back * e.arrowSize;
+      _fill(layer, color, [
+        [tip, base + across, base - across],
+      ], ctx.m);
+      return;
+    }
+    final dir = wcsToOcs(e.normal, back);
+    final s = e.arrowSize;
+    _insert(
+      CadInsert(
+        e.props,
+        block: block.name,
+        position: wcsToOcs(e.normal, tip),
+        scale: CadVec3(s, s, s),
+        rotation: math.atan2(-dir.y, -dir.x),
+        normal: e.normal,
+      ),
+      layer,
+      color,
+      lw,
+      linetype,
+      ctx,
+    );
+  }
+
+  /// Arrowhead blocks that sit on the end of the line, which then isn't cut
+  /// back to make room for them.
+  static const _arrowsOnLine = {
+    '_ARCHTICK',
+    '_OBLIQUE',
+    '_DOTSMALL',
+    '_SMALL',
+    '_INTEGRAL',
+    '_NONE',
+  };
+
+  /// The point where the arrowhead of [e] ends, which on a curve isn't on
+  /// the way to the next vertex.
+  CadVec3 _along(CadLeader e, double length) => e.splined
+      ? _shortened(
+          splinePoints(CadSpline(e.props, degree: 3, fitPoints: e.vertices)),
+          length,
+        ).first
+      : e.vertices[1];
+
+  /// [pts] without its first [length].
+  static List<CadVec3> _shortened(List<CadVec3> pts, double length) {
+    var left = length;
+    for (var i = 1; i < pts.length; i++) {
+      final d = pts[i] - pts[i - 1];
+      final l = d.length;
+      if (l > left) return [pts[i - 1] + d * (left / l), ...pts.skip(i)];
+      left -= l;
+    }
+    return pts;
+  }
+
+  /// The outline of an image with its file name inside, as AutoCAD shows
+  /// one whose file it can't find. The pixels are not in the drawing.
+  void _image(CadImage e, String layer, int color, int lw, _Ctx ctx) {
+    CadVec3 at(double x, double y) => e.position + e.u * x + e.v * y;
+    final w = e.pixelWidth, h = e.pixelHeight;
+    // Clip boundaries count from the centre of the corner pixel.
+    final clip = [
+      if (e.clipped && e.displayFlags & 4 != 0)
+        for (final p in e.clip) CadVec3(p.x + 0.5, p.y + 0.5),
+    ];
+    final corners = switch (clip.length) {
+      0 || 1 => [CadVec3.zero, CadVec3(w, 0), CadVec3(w, h), CadVec3(0, h)],
+      2 => [
+        clip[0],
+        CadVec3(clip[1].x, clip[0].y),
+        clip[1],
+        CadVec3(clip[0].x, clip[1].y),
+      ],
+      _ => clip,
+    };
+    final outline = [for (final c in corners) at(c.x, c.y)];
+    _pattern = null;
+    _stroke(layer, color, lw, outline, ctx.m, closed: true);
+    // Hidden images keep their frame.
+    if (e.displayFlags & 1 == 0) return;
+    final origin = ctx.m.map(e.position);
+    final across = ctx.m.mapVector(e.u * w), up = ctx.m.mapVector(e.v * h);
+    // Beneath the linework, which is usually traced over it.
+    _behind.add(
+      CadRaster(
+        layer,
+        color,
+        file: e.fileName.toLowerCase(),
+        x: origin.x,
+        y: origin.y,
+        across: (across.x, across.y),
+        up: (up.x, up.y),
+        outline: Float64List.fromList([
+          for (final p in outline) ...[
+            ctx.m.mapX(p.x, p.y, p.z),
+            ctx.m.mapY(p.x, p.y, p.z),
+          ],
+        ]),
+        name: _imageName(e, layer, color, corners, ctx),
+        brightness: e.brightness,
+        contrast: e.contrast,
+        fade: e.fade,
+      ),
+    );
+  }
+
+  /// The file name across the middle of [corners] (in pixels).
+  CadTextRun? _imageName(
+    CadImage e,
+    String layer,
+    int color,
+    List<CadVec3> corners,
+    _Ctx ctx,
+  ) {
+    final name = e.fileName;
+    if (name.isEmpty) return null;
+    final box = CadBounds();
+    for (final c in corners) {
+      box.add(c.x, c.y);
+    }
+    // Small enough for the name to fit across.
+    final height = math.min(box.height / 8, box.width / name.length);
+    if (!(height > 0)) return null;
+    final p = ctx.m.map(
+      e.position +
+          e.u * ((box.minX + box.maxX) / 2) +
+          e.v * ((box.minY + box.maxY) / 2),
+    );
+    final dir = ctx.m.mapVector(e.u), up = ctx.m.mapVector(e.v);
+    return CadTextRun(
+      layer,
+      color,
+      text: name,
+      x: p.x,
+      y: p.y,
+      height: height * math.sqrt(up.x * up.x + up.y * up.y),
+      rotation: math.atan2(dir.y, dir.x),
+      anchorX: CadTextAnchorX.center,
+      anchorY: CadTextAnchorY.middle,
+    );
   }
 
   /// Marks what an insert on the frozen [layer] drew: [prims] from [start].
@@ -611,8 +1010,9 @@ class CadDisplayListBuilder {
   List<CadVec3> _polylinePoints(
     List<CadPolylineVertex> v,
     bool closed,
-    double z,
-  ) {
+    double z, {
+    double sagitta = 0,
+  }) {
     final pts = <CadVec3>[];
     if (v.isEmpty) return pts;
     pts.add(CadVec3(v[0].x, v[0].y, z));
@@ -620,7 +1020,12 @@ class CadDisplayListBuilder {
     for (var i = 0; i < n; i++) {
       final a = v[i], b = v[(i + 1) % v.length];
       pts.addAll(
-        bulgeSegment(CadVec3(a.x, a.y, z), CadVec3(b.x, b.y, z), a.bulge),
+        bulgeSegment(
+          CadVec3(a.x, a.y, z),
+          CadVec3(b.x, b.y, z),
+          a.bulge,
+          sagitta: sagitta,
+        ),
       );
     }
     return pts;
@@ -654,6 +1059,7 @@ class CadDisplayListBuilder {
       _polylinePoints(p.vertices, p.closed, p.elevation),
       mm,
       closed: p.closed,
+      arcs: _bulgeArcs(p.vertices, p.closed, p.elevation, mm),
     );
   }
 
@@ -669,7 +1075,13 @@ class CadDisplayListBuilder {
       final w1 = a.endWidth > 0 ? a.endWidth : p.constantWidth;
       final pts = [
         CadVec3(a.x, a.y, z),
-        ...bulgeSegment(CadVec3(a.x, a.y, z), CadVec3(b.x, b.y, z), a.bulge),
+        ...bulgeSegment(
+          CadVec3(a.x, a.y, z),
+          CadVec3(b.x, b.y, z),
+          a.bulge,
+          // A thin band around a large curve shows its corners.
+          sagitta: math.max(w0, w1) / 50,
+        ),
       ];
       for (var k = 0; k + 1 < pts.length; k++) {
         final t0 = k / (pts.length - 1), t1 = (k + 1) / (pts.length - 1);
@@ -816,14 +1228,14 @@ class CadDisplayListBuilder {
     String? linetype,
     _Ctx ctx,
   ) {
-    for (final a in ins.attributes) {
+    for (final a in ins.shownAttributes) {
       final l = _layerOf(a, ctx);
       if (_frozen.contains(l.toUpperCase())) continue;
       _text(a, l, _colorOf(a, l, ctx), ctx.m);
     }
     if (ctx.depth >= maxDepth) return;
     final block = drawing.block(ins.block);
-    if (block == null || block.isXref) return;
+    if (block == null) return;
     final key = block.name.toUpperCase();
     if (_expanding.contains(key)) return;
     _expanding.add(key);

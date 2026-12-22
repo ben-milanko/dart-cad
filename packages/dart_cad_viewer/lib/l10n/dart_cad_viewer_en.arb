@@ -279,6 +279,14 @@
   "@entityHatch": {
     "description": "Object type name."
   },
+  "entityLeader": "Leader",
+  "@entityLeader": {
+    "description": "Object type name."
+  },
+  "entityImage": "Image",
+  "@entityImage": {
+    "description": "Object type name."
+  },
   "commandLine": "Line",
   "@commandLine": {
     "description": "Draw command display name (tool palette, Undo label)."
@@ -479,11 +487,11 @@
   "@helpTrim": {
     "description": "Help for TRIM."
   },
-  "helpExtend": "Extend lines to the nearest boundary",
+  "helpExtend": "Extend lines, arcs and polylines to the nearest boundary",
   "@helpExtend": {
     "description": "Help for EXTEND."
   },
-  "helpFillet": "Round or square the corner between two lines",
+  "helpFillet": "Round or square the corner between lines, arcs, circles or polyline segments",
   "@helpFillet": {
     "description": "Help for FILLET."
   },
@@ -715,7 +723,7 @@
       }
     }
   },
-  "promptFilletFirst": "Select first line (radius {radius})",
+  "promptFilletFirst": "Select first object (radius {radius})",
   "@promptFilletFirst": {
     "description": "Command prompt (FILLET).",
     "placeholders": {
@@ -724,9 +732,13 @@
       }
     }
   },
-  "promptFilletSecond": "Select second line",
+  "promptFilletSecond": "Select second object",
   "@promptFilletSecond": {
     "description": "Command prompt (FILLET)."
+  },
+  "promptChamferSecond": "Select second line",
+  "@promptChamferSecond": {
+    "description": "Command prompt (CHAMFER)."
   },
   "promptChamferDistance1": "Specify first chamfer distance <{distance}>",
   "@promptChamferDistance1": {
@@ -895,6 +907,10 @@
   "@keywordCross": {
     "description": "Hatch pattern option (HATCH): cross-hatching."
   },
+  "noteOffsetNothing": "Nothing is left of the object at that distance.",
+  "@noteOffsetNothing": {
+    "description": "Command line message (OFFSET): the distance is more than the shape has room for."
+  },
   "noteNoBoundary": "No boundary in that direction.",
   "@noteNoBoundary": {
     "description": "Command line message (EXTEND)."
@@ -903,11 +919,11 @@
   "@noteNoCuttingEdge": {
     "description": "Command line message (TRIM)."
   },
-  "noteFilletLinesOnly": "FILLET works on lines.",
-  "@noteFilletLinesOnly": {
+  "noteFilletUnsupported": "FILLET works on lines, arcs, circles and 2D polylines.",
+  "@noteFilletUnsupported": {
     "description": "Command line message; FILLET is the command name and stays English."
   },
-  "noteFilletFailed": "Lines are parallel or too short for that radius.",
+  "noteFilletFailed": "No fillet with that radius fits there.",
   "@noteFilletFailed": {
     "description": "Command line message (FILLET)."
   },

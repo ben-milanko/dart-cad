@@ -557,13 +557,36 @@ void main() {
           ),
           const CadInsert(_p, block: 'XR', position: CadVec3.zero),
         ],
-        blocks: {'XR': CadBlock('XR', isXref: true, entities: square.entities)},
+        blocks: {'XR': CadBlock('XR', isXref: true)},
       );
       final t = prims.single as CadTextRun;
       expect(t, _closeXY(1, 2));
       // Attributes keep their own layer (they are not block content).
       expect(t.layer, '0');
       expect(t.color, foregroundColor);
+    });
+
+    test('hidden attributes draw nothing', () {
+      const hidden = CadEntityProps(visible: false);
+      final prims = _model([
+        const CadInsert(
+          _p,
+          block: 'MISSING',
+          position: CadVec3.zero,
+          attributes: [
+            CadText(hidden, text: 'A', position: CadVec3.zero, height: 1),
+            CadAttribute(
+              _p,
+              tag: 'T',
+              text: 'B',
+              position: CadVec3.zero,
+              height: 1,
+              hidden: true,
+            ),
+          ],
+        ),
+      ]);
+      expect(prims, isEmpty);
     });
 
     test('maxDepth stops deep nesting', () {
@@ -840,6 +863,32 @@ void main() {
       ], linetypes: lts);
       expect((prims[0] as CadSegments).points.length ~/ 4, 2);
       expect((prims[1] as CadSegments).points.length ~/ 4, 5);
+    });
+
+    test('the drawing scales every pattern, on top of the entity', () {
+      int dashes(double all, double own) {
+        final d = CadDrawing(
+          linetypes: lts,
+          linetypeScale: all,
+          modelSpace: [
+            CadLine(
+              CadEntityProps(
+                linetype: const CadLinetypeRef.named('DASHED'),
+                linetypeScale: own,
+              ),
+              start: CadVec3.zero,
+              end: const CadVec3(100, 0),
+            ),
+          ],
+        );
+        final p = CadDisplayListBuilder(d).buildModel().primitives.single;
+        return (p as CadSegments).points.length ~/ 4;
+      }
+
+      expect(dashes(1, 1), 50);
+      expect(dashes(5, 1), 10);
+      expect(dashes(5, 2), 5);
+      expect(dashes(0, 1), 50, reason: '0 means 1');
     });
 
     test('dots, closed shapes and zero-length segments', () {

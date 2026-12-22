@@ -460,7 +460,11 @@ class PropertiesPanel extends StatelessWidget {
           ),
           ro(l.propRotation, c.formatAngle(deg(e.rotation), 2)),
           if (e.attributes.isNotEmpty)
-            for (final a in e.attributes) ro(l.propAttribute, a.text),
+            for (final a in e.attributes)
+              ro(
+                a is CadAttribute && a.tag.isNotEmpty ? a.tag : l.propAttribute,
+                a.text,
+              ),
         ]);
       case CadPoint(:final position):
         out.addAll([

@@ -1,4 +1,5 @@
-import 'dart:io' show Directory, File;
+import 'dart:io' show File, FileSystemEntity, FileSystemException;
+import 'dart:ui' show AppExitResponse;
 
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
@@ -18,13 +19,18 @@ import 'command_line.dart';
 import 'info_dialog.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
+import 'safe_save.dart';
+import 'sibling_files.dart';
 import 'text_prompt.dart';
 import 'start_view.dart';
 import 'tool_palette.dart';
+import 'unload_guard.dart';
 
 /// Below this width the layer panel becomes a drawer and the tools move to
 /// a bottom bar.
 const _compactWidth = 720.0;
+
+enum _OverwriteChoice { cancel, copy, overwrite }
 
 class ViewerPage extends StatefulWidget {
   const ViewerPage({
@@ -54,6 +60,10 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Where the open drawing lives on disk (desktop/mobile), if anywhere.
   String? _path;
+
+  /// The opened DXF, while it still holds more than the drawing read from
+  /// it, so that writing over it would lose something.
+  String? _lossyPath;
   String? _error;
   String? _loading;
   bool _showLayers = true;
@@ -61,15 +71,22 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Side panel tab: 0 properties, 1 layers.
   int _panelTab = 0;
+  final _saver = SafeSaver();
   final _canvasFocus = FocusNode(debugLabel: 'drawing');
   final _commandLine = GlobalKey<CommandLineState>();
 
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
-  List<CadEntity> _clipboard = const [];
+  CadClipboard? _clipboard;
+
+  late final AppLifecycleListener _lifecycle;
+  late final void Function() _removeUnloadGuard;
+  bool _confirming = false;
 
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
+    _removeUnloadGuard = guardUnload(() => _unsaved);
     final f = widget.startupFile;
     if (f != null && f.isNotEmpty && !kIsWeb) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openPath(f));
@@ -78,15 +95,43 @@ class _ViewerPageState extends State<ViewerPage> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _removeUnloadGuard();
     _controller?.dispose();
     _canvasFocus.dispose();
     super.dispose();
   }
 
-  /// Asks before dropping unsaved edits. True to go ahead.
+  bool get _unsaved => _controller?.session.dirty ?? false;
+
+  /// Desktop: the window is closing or the app is quitting.
+  Future<AppExitResponse> _exitRequested() async =>
+      await _confirmDiscard() ? AppExitResponse.exit : AppExitResponse.cancel;
+
+  /// Android: the back button or gesture, held back by unsaved edits.
+  Future<void> _backBlocked() async {
+    final scaffold = _scaffold.currentState;
+    if (scaffold != null && scaffold.isEndDrawerOpen) {
+      scaffold.closeEndDrawer();
+      return;
+    }
+    if (await _confirmDiscard()) await SystemNavigator.pop();
+  }
+
+  /// Asks before dropping unsaved edits. True to go ahead. False when
+  /// already asking: closing the window again doesn't stack dialogs.
   Future<bool> _confirmDiscard() async {
-    final c = _controller;
-    if (c == null || !c.session.dirty) return true;
+    if (!_unsaved) return true;
+    if (_confirming) return false;
+    _confirming = true;
+    try {
+      return await _askDiscard();
+    } finally {
+      _confirming = false;
+    }
+  }
+
+  Future<bool> _askDiscard() async {
     final name = _name;
     final ok = await showDialog<bool>(
       context: context,
@@ -113,12 +158,68 @@ class _ViewerPageState extends State<ViewerPage> {
     return ok ?? false;
   }
 
+  /// Lists what writing over the opened file would lose, and asks. True to
+  /// go ahead; [_OverwriteChoice.copy] leaves the original alone.
+  Future<_OverwriteChoice> _confirmOverwrite(CadDrawing d, String name) async {
+    String list(Map<String, int> counts) =>
+        [for (final e in counts.entries) '${e.key} ×${e.value}'].join(', ');
+    final choice = await showDialog<_OverwriteChoice>(
+      context: context,
+      builder: (context) {
+        final l = appL10n(context);
+        final lines = [
+          if (d.omitted.isNotEmpty) l.overwriteOmitted(list(d.omitted)),
+          if (d.simplified.isNotEmpty)
+            l.overwriteSimplified(list(d.simplified)),
+          if (_damaged(d)) l.overwriteUnreadable,
+        ];
+        return AlertDialog(
+          title: Text(l.overwriteTitle(name)),
+          content: SingleChildScrollView(child: Text(lines.join('\n\n'))),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, _OverwriteChoice.cancel),
+              child: Text(l.cancel),
+            ),
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(context, _OverwriteChoice.overwrite),
+              child: Text(l.overwrite),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, _OverwriteChoice.copy),
+              child: Text(l.saveCopy),
+            ),
+          ],
+        );
+      },
+    );
+    return choice ?? _OverwriteChoice.cancel;
+  }
+
+  static bool _damaged(CadDrawing d) =>
+      d.diagnostics.any((x) => x.level != CadDiagnosticLevel.info);
+
+  static bool _sameFile(String a, String b) {
+    if (a == b) return true;
+    try {
+      return FileSystemEntity.identicalSync(a, b);
+    } on FileSystemException {
+      return false; // one of them doesn't exist
+    }
+  }
+
   void _setController(CadViewController next, String name, {String? path}) {
     final old = _controller;
+    final d = next.drawing;
+    final lossy =
+        d.format == CadFormat.dxf &&
+        (d.omitted.isNotEmpty || d.simplified.isNotEmpty || _damaged(d));
     setState(() {
       _controller = next;
       _name = name;
       _path = path;
+      _lossyPath = lossy ? path : null;
     });
     old?.dispose();
     WidgetsBinding.instance.addPostFrameCallback(
@@ -179,23 +280,26 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   /// Saves a copy as DXF (AutoCAD 2000), choosing where: a save dialog on
-  /// desktop, a download on the web, the share sheet on phones.
-  Future<void> _saveAs() async {
+  /// desktop, a download on the web, the share sheet on phones. [name] is
+  /// the suggested file name.
+  Future<void> _saveAs([String? suggested]) async {
     final c = _controller;
     if (c == null) return;
-    final name = _dxfName;
+    final name = suggested ?? _dxfName;
     try {
       if (kIsWeb) {
+        final revision = c.session.revision;
         final bytes = encodeDxf(c.drawing);
         await XFile.fromData(
           bytes,
           mimeType: 'image/vnd.dxf',
           name: name,
         ).saveTo(name);
-        _saved(name, null);
+        _saved(c, revision, name, null);
         return;
       }
       if (!_desktop) {
+        final revision = c.session.revision;
         final bytes = encodeDxf(c.drawing);
         final box = context.findRenderObject() as RenderBox?;
         final result = await SharePlus.instance.share(
@@ -209,7 +313,9 @@ class _ViewerPageState extends State<ViewerPage> {
                 : box.localToGlobal(Offset.zero) & box.size,
           ),
         );
-        if (result.status == ShareResultStatus.success) _saved(name, null);
+        if (result.status == ShareResultStatus.success) {
+          _saved(c, revision, name, null);
+        }
         return;
       }
       final loc = await getSaveLocation(
@@ -230,9 +336,27 @@ class _ViewerPageState extends State<ViewerPage> {
   Future<void> _writeTo(String path) async {
     final c = _controller;
     if (c == null) return;
+    final lossy = _lossyPath;
+    var replacing = false;
+    if (lossy != null && _sameFile(path, lossy)) {
+      final name = baseName(path);
+      switch (await _confirmOverwrite(c.drawing, name)) {
+        case _OverwriteChoice.cancel:
+          return;
+        case _OverwriteChoice.copy:
+          final dot = name.lastIndexOf('.');
+          if (mounted) await _saveAs('${name.substring(0, dot)}-2.dxf');
+          return;
+        case _OverwriteChoice.overwrite:
+          if (!mounted || _controller != c) return;
+      }
+      replacing = true;
+    }
     try {
-      await File(path).writeAsBytes(encodeDxf(c.drawing), flush: true);
-      _saved(baseName(path), path);
+      final revision = c.session.revision;
+      await _saver.write(path, encodeDxf(c.drawing));
+      if (replacing && _controller == c) _lossyPath = null;
+      _saved(c, revision, baseName(path), path);
       widget.recents.add(path);
     } catch (e) {
       if (mounted) {
@@ -241,22 +365,23 @@ class _ViewerPageState extends State<ViewerPage> {
     }
   }
 
-  void _saved(String name, String? path) {
-    final c = _controller;
-    if (c == null) return;
-    c.session.markSaved();
-    setState(() {
-      _name = name;
-      _path = path ?? _path;
-    });
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_l.saved(name)),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+  /// [c]'s drawing was written as it stood at [revision]. Since then it may
+  /// have been edited, or another drawing opened.
+  void _saved(CadViewController c, int revision, String name, String? path) {
+    c.session.markSaved(revision);
+    if (!mounted) return;
+    if (_controller == c) {
+      setState(() {
+        _name = name;
+        _path = path ?? _path;
+      });
     }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_l.saved(name)),
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   void _undo() {
@@ -272,19 +397,20 @@ class _ViewerPageState extends State<ViewerPage> {
   void _copy() {
     final c = _controller;
     if (c == null || c.selection.isEmpty) return;
-    _clipboard = c.selection;
+    _clipboard = CadClipboard(c.drawing, c.selection);
   }
 
   /// Pastes the clipboard so its extents' lower-left corner lands at the
   /// cursor (or in place when the cursor isn't over the drawing).
   void _paste() {
     final c = _controller;
-    if (c == null || _clipboard.isEmpty) return;
+    final clip = _clipboard;
+    if (c == null || clip == null) return;
     final at = c.pointer.value?.world;
     var dx = 0.0, dy = 0.0;
     if (at != null) {
       var minX = double.infinity, minY = double.infinity;
-      for (final e in _clipboard) {
+      for (final e in clip.entities) {
         for (final g in gripsOf(e)) {
           if (g.x < minX) minX = g.x;
           if (g.y < minY) minY = g.y;
@@ -295,12 +421,7 @@ class _ViewerPageState extends State<ViewerPage> {
         dy = at.dy - minY;
       }
     }
-    final m = CadTransforms.move(dx, dy);
-    c.addEntities(
-      [for (final e in _clipboard) transformEntity(e, m)],
-      label: _l.undoPaste,
-      select: true,
-    );
+    c.paste(clip, CadTransforms.move(dx, dy), label: _l.undoPaste);
   }
 
   Future<void> _contextMenu(Offset global) async {
@@ -379,6 +500,7 @@ class _ViewerPageState extends State<ViewerPage> {
       return;
     }
     if (file == null) return;
+    await _finishSave(file.path);
     await _load(
       file.name,
       await file.readAsBytes(),
@@ -386,8 +508,14 @@ class _ViewerPageState extends State<ViewerPage> {
     );
   }
 
+  /// Before [path] is read: completes a save of it that was cut short.
+  Future<void> _finishSave(String path) async {
+    if (_desktop) await _saver.finishInterrupted(path);
+  }
+
   Future<void> _openPath(String path) async {
     try {
+      await _finishSave(path);
       final bytes = await File(path).readAsBytes();
       await _load(baseName(path), bytes, path: path);
     } catch (e) {
@@ -398,28 +526,6 @@ class _ViewerPageState extends State<ViewerPage> {
     }
   }
 
-  /// Reads the files [bytes] references from the folder of [path] (desktop
-  /// only; matched case-insensitively, as DGN references often are).
-  Map<String, Uint8List> _siblings(Uint8List bytes, String? path) {
-    final wanted = cadReferencedFiles(bytes);
-    if (path == null || kIsWeb || wanted.isEmpty) return const {};
-    final dir = File(path).parent;
-    final found = <String, Uint8List>{};
-    try {
-      final files = {
-        for (final f in Directory(dir.path).listSync().whereType<File>())
-          f.uri.pathSegments.last.toLowerCase(): f,
-      };
-      for (final name in wanted) {
-        final f = files[name.toLowerCase()];
-        if (f != null) found[name] = f.readAsBytesSync();
-      }
-    } catch (_) {
-      // Unreadable folder (e.g. sandboxed): open without references.
-    }
-    return found;
-  }
-
   Future<void> _load(String name, Uint8List bytes, {String? path}) async {
     setState(() {
       _loading = name;
@@ -428,7 +534,7 @@ class _ViewerPageState extends State<ViewerPage> {
     try {
       final drawing = await openCadDrawing(
         bytes,
-        references: _siblings(bytes, path),
+        loadReference: path == null || kIsWeb ? null : siblingReader(path),
       );
       if (!mounted) return;
       final old = _controller;
@@ -705,7 +811,9 @@ class _ViewerPageState extends State<ViewerPage> {
         onDragDone: (details) async {
           setState(() => _dragging = false);
           if (details.files.isEmpty) return;
+          if (!await _confirmDiscard() || !mounted) return;
           final f = details.files.first;
+          await _finishSave(f.path);
           await _load(
             f.name,
             await f.readAsBytes(),
@@ -716,7 +824,7 @@ class _ViewerPageState extends State<ViewerPage> {
       );
     }
 
-    return CallbackShortcuts(
+    final page = CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyO, meta: true): _pick,
         const SingleActivator(LogicalKeyboardKey.keyO, control: true): _pick,
@@ -790,6 +898,18 @@ class _ViewerPageState extends State<ViewerPage> {
             : null,
         body: body,
       ),
+    );
+    return ListenableBuilder(
+      listenable: Listenable.merge([c]),
+      builder: (context, child) => PopScope<Object?>(
+        // On the web, back leaves the page and [guardUnload] asks.
+        canPop: kIsWeb || !_unsaved,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _backBlocked();
+        },
+        child: child!,
+      ),
+      child: page,
     );
   }
 

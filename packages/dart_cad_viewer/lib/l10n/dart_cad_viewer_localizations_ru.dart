@@ -222,6 +222,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get entityHatch => 'Штриховка';
 
   @override
+  String get entityLeader => 'Выноска';
+
+  @override
+  String get entityImage => 'Изображение';
+
+  @override
   String get commandLine => 'Отрезок';
 
   @override
@@ -372,10 +378,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get helpTrim => 'Обрезка объектов по пересечениям';
 
   @override
-  String get helpExtend => 'Удлинение отрезков до ближайшей границы';
+  String get helpExtend =>
+      'Удлинение отрезков, дуг и полилиний до ближайшей границы';
 
   @override
-  String get helpFillet => 'Скруглить или срезать угол между двумя отрезками';
+  String get helpFillet =>
+      'Скруглить или заострить угол между отрезками, дугами, кругами или сегментами полилинии';
 
   @override
   String get helpChamfer => 'Снять фаску на углу между двумя отрезками';
@@ -548,11 +556,14 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Выберите первый отрезок (радиус $radius)';
+    return 'Выберите первый объект (радиус $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Выберите второй отрезок';
+  String get promptFilletSecond => 'Выберите второй объект';
+
+  @override
+  String get promptChamferSecond => 'Выберите второй отрезок';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -673,17 +684,22 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get keywordCross => 'Сетка';
 
   @override
+  String get noteOffsetNothing =>
+      'На таком расстоянии от объекта ничего не остаётся.';
+
+  @override
   String get noteNoBoundary => 'В этом направлении нет границы.';
 
   @override
   String get noteNoCuttingEdge => 'Объект не пересекает режущую кромку.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET работает с отрезками.';
+  String get noteFilletUnsupported =>
+      'FILLET работает с отрезками, дугами, кругами и 2D-полилиниями.';
 
   @override
   String get noteFilletFailed =>
-      'Отрезки параллельны или слишком коротки для этого радиуса.';
+      'Сопряжение с таким радиусом здесь не помещается.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER работает с отрезками.';

@@ -54,11 +54,19 @@ abstract final class DwgType {
   static const layer = 0x33;
   static const styleControl = 0x34;
   static const style = 0x35;
+  static const dimStyle = 0x45;
   static const ltypeControl = 0x38;
   static const ltype = 0x39;
   static const lwpolyline = 0x4D;
   static const hatch = 0x4E;
   static const layout = 0x52;
+
+  // Codes of our own for types that only exist as classes, whose numbers
+  // differ from file to file.
+  static const multileader = -1;
+  static const table = -2;
+  static const image = -3;
+  static const imageDef = -4;
 
   static bool isDimension(int t) => t >= dimOrdinate && t <= dimDiameter;
 
@@ -163,6 +171,28 @@ class DwgObject {
   final BitReader? _strings;
   final DwgVersion version;
 
+  /// Where the extended data starts and how long it is, in bits.
+  List<(int, int)> _eed = const [];
+
+  /// Dimension style overrides in AutoCAD's extended data (`DSTYLE`), by
+  /// DXF group code; handles as their value.
+  Map<int, num> get dimOverrides {
+    for (final (start, length) in _eed) {
+      final r = BitReader(
+        data.bytes,
+        bitPosition: start,
+        bitLimit: start + length,
+      );
+      try {
+        final out = _dimOverrides(r, version);
+        if (out != null) return out;
+      } on DwgFormatException {
+        continue;
+      }
+    }
+    return const {};
+  }
+
   bool get isEntity => _isEntity;
   bool _isEntity = false;
 
@@ -235,6 +265,10 @@ class DwgObjectReader {
       'LWPOLYLINE' => DwgType.lwpolyline,
       'HATCH' => DwgType.hatch,
       'LAYOUT' => DwgType.layout,
+      'MULTILEADER' || 'MLEADER' => DwgType.multileader,
+      'ACAD_TABLE' => DwgType.table,
+      'IMAGE' => DwgType.image,
+      'IMAGEDEF' => DwgType.imageDef,
       _ => type,
     };
   }
@@ -299,11 +333,13 @@ class DwgObjectReader {
       endBit = start + r.readRL();
     }
     final ownHandle = r.readHandle().value;
+    List<(int, int)>? eed;
     // EED: repeated (size, app handle, bytes) until size 0.
     while (true) {
       final eedSize = r.readBS();
       if (eedSize <= 0) break;
       r.readHandle();
+      (eed ??= []).add((r.bitPosition, eedSize * 8));
       r.bitPosition += eedSize * 8;
     }
     final entity = isEntityType(type);
@@ -314,6 +350,8 @@ class DwgObjectReader {
       }
     }
     if (version.isR13R14) endBit = start + r.readRL();
+    // A damaged size must not let counts run on into later objects.
+    if (endBit > limit) endBit = limit;
 
     BitReader? strings;
     if (version.isR2007Plus) strings = _stringStream(bytes, start, endBit);
@@ -328,6 +366,7 @@ class DwgObjectReader {
       strings,
       version,
     ).._isEntity = entity;
+    if (eed != null) obj._eed = eed;
     r.bitLimit = endBit;
     if (!entity) {
       final numReactors = r.readBL();
@@ -435,4 +474,54 @@ class DwgObjectReader {
     }
     return h;
   }
+}
+
+/// Reads extended data (spec chapter 28) as `DSTYLE { code value ... }`,
+/// or returns null when it is something else.
+Map<int, num>? _dimOverrides(BitReader r, DwgVersion version) {
+  final name = StringBuffer();
+  if (r.readRC() != 0) return null;
+  if (version.isR2007Plus) {
+    for (var n = r.readRS(); n > 0; n--) {
+      name.writeCharCode(r.readRS() & 0xFFFF);
+    }
+  } else {
+    final n = r.readRC();
+    r.readRS(); // code page
+    name.write(String.fromCharCodes(r.readBytes(n)));
+  }
+  if (name.toString().toUpperCase() != 'DSTYLE') return null;
+  final out = <int, num>{};
+  int? code;
+  while (r.bitsRemaining >= 16) {
+    final num value;
+    switch (r.readRC()) {
+      case 2: // a brace
+        r.readRC();
+        continue;
+      case 70:
+        final v = r.readRS().toSigned(16);
+        if (code == null) {
+          code = v;
+          continue;
+        }
+        value = v;
+      case 40:
+        value = r.readRD();
+      case 71:
+        value = r.readRL().toSigned(32);
+      case 5:
+        // Most significant byte first, unlike the numbers.
+        var h = 0;
+        for (final b in r.readBytes(8)) {
+          h = h * 256 + b;
+        }
+        value = h;
+      default: // strings: prefixes and the like, none of which we use
+        return out;
+    }
+    if (code != null) out[code] = value;
+    code = null;
+  }
+  return out;
 }

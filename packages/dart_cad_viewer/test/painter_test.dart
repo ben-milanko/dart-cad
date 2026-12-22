@@ -1,8 +1,10 @@
+import 'dart:math' as math;
 // CadPictureRecorder over every primitive kind and text option.
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:cad_graphics/cad_graphics.dart';
+import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/src/cad_painter.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -259,5 +261,48 @@ void main() {
     ).record();
     final c = await _pixel(p, 32, 32);
     expect(c.a, closeTo(0x40 / 255, 0.02));
+  });
+
+  test('a large circle is drawn on the true curve at any zoom', () async {
+    // Halfway between two tessellated points, where a chord is 0.95 off.
+    const a = 2.5 * math.pi / 180;
+    final x = 1000 * math.cos(a), y = 1000 * math.sin(a);
+    const circle = CadCircle(
+      CadEntityProps(),
+      center: CadVec3.zero,
+      radius: 1000,
+    );
+    final list = CadDisplayListBuilder(CadDrawing(modelSpace: [circle]))
+        .buildModel();
+    final pic = CadPictureRecorder(
+      displayList: list,
+      origin: Offset.zero,
+      isLayerVisible: (_) => true,
+      foreground: const Color(0xFFFFFFFF),
+    ).record();
+    for (final zoom in [100.0, 5000.0]) {
+      final rec = ui.PictureRecorder();
+      Canvas(rec)
+        ..translate(50, 50)
+        ..scale(zoom)
+        ..translate(-x, y)
+        ..drawPicture(pic);
+      final image = await rec.endRecording().toImage(100, 100);
+      final px = (await image.toByteData())!;
+      for (final row in [10, 50, 90]) {
+        final wy = y - (row + 0.5 - 50) / zoom;
+        final at = (math.sqrt(1e6 - wy * wy) - x) * zoom + 50;
+        final lit = [
+          for (var i = 0; i < 100; i++)
+            if (px.getUint8((row * 100 + i) * 4 + 3) > 100) i + 0.5,
+        ];
+        expect(lit, isNotEmpty, reason: 'zoom $zoom row $row');
+        for (final l in lit) {
+          expect(l, closeTo(at, 1.5), reason: 'zoom $zoom row $row');
+        }
+      }
+      image.dispose();
+    }
+    pic.dispose();
   });
 }

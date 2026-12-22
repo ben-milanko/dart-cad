@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
+import 'arc_span.dart';
 import 'text_format.dart';
 
 /// A resolved, device-independent drawing primitive in WCS, projected onto
@@ -58,11 +59,16 @@ class CadStroke extends CadPrimitive {
     this.points, {
     this.closed = false,
     this.lineweight = 0,
+    this.arcs,
   });
 
   /// Interleaved x, y.
   final Float64List points;
   final bool closed;
+
+  /// The true curves some of [points] were taken from, in order; null when
+  /// it is all straight.
+  final List<CadArcSpan>? arcs;
 
   /// Hundredths of a millimetre; 0 is the thinnest line.
   final int lineweight;
@@ -72,6 +78,10 @@ class CadStroke extends CadPrimitive {
   @override
   late final CadBounds bounds = () {
     final b = CadBounds();
+    // Curves bulge out past their tessellated points.
+    for (final a in arcs ?? const <CadArcSpan>[]) {
+      a.addTo(b);
+    }
     for (var i = 0; i + 1 < points.length; i += 2) {
       b.add(points[i], points[i + 1]);
     }
@@ -120,10 +130,13 @@ class CadClipGroup extends CadPrimitive {
 
 /// A filled area; rings use the even-odd rule.
 class CadFill extends CadPrimitive {
-  CadFill(super.layer, super.color, this.rings);
+  CadFill(super.layer, super.color, this.rings, {this.arcs});
 
   /// Each ring is interleaved x, y, implicitly closed.
   final List<Float64List> rings;
+
+  /// The true curves in each of [rings] (see [CadStroke.arcs]).
+  final List<List<CadArcSpan>?>? arcs;
 
   @override
   late final CadBounds bounds = () {
@@ -132,6 +145,53 @@ class CadFill extends CadPrimitive {
       for (var i = 0; i + 1 < r.length; i += 2) {
         b.add(r[i], r[i + 1]);
       }
+    }
+    return b;
+  }();
+}
+
+/// A raster image. The pixels aren't here: a viewer looks [file] up in
+/// [CadDrawing.images], and draws [name] in their place without them.
+class CadRaster extends CadPrimitive {
+  CadRaster(
+    super.layer,
+    super.color, {
+    required this.file,
+    required this.x,
+    required this.y,
+    required this.across,
+    required this.up,
+    required this.outline,
+    this.name,
+    this.brightness = 50,
+    this.contrast = 50,
+    this.fade = 0,
+  });
+
+  /// Key into [CadDrawing.images].
+  final String file;
+
+  /// Lower-left corner of the whole image, WCS.
+  final double x, y;
+
+  /// Along the whole of its bottom edge, and up the whole of its left one.
+  final (double, double) across, up;
+
+  /// The part to show, interleaved x, y, implicitly closed.
+  final Float64List outline;
+
+  /// The file's name written across the outline; null when it has none or
+  /// there is no room.
+  final CadTextRun? name;
+
+  /// 0 to 100, as in [CadImage].
+  final int brightness, contrast, fade;
+
+  @override
+  late final CadBounds bounds = () {
+    final b = CadBounds();
+    for (var i = 0; i + 1 < outline.length; i += 2) {
+      b.add(outline[i], outline[i + 1]);
     }
     return b;
   }();

@@ -254,7 +254,7 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         columns: e.columns,
         rows: e.rows,
         columnSpacing: e.columnSpacing * d.s,
-        rowSpacing: e.rowSpacing * d.s,
+        rowSpacing: e.rowSpacing * (d.mirror ? -d.s : d.s),
         attributes: [for (final a in e.attributes) _text(a, m)],
         normal: n,
         clip: [for (final c in e.clip) mo.map(c)],
@@ -302,8 +302,50 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         elevation: mo.map(CadVec3(0, 0, z)).z,
         normal: n,
       );
+    case CadLeader():
+      return CadLeader(
+        p,
+        vertices: [for (final v in e.vertices) m.map(v)],
+        arrow: e.arrow,
+        splined: e.splined,
+        style: e.style,
+        normal: m.mapVector(e.normal).normalized(),
+        horizontal: m.mapVector(e.horizontal).normalized(),
+        arrowSize: e.arrowSize * m.planarScale,
+        arrowBlock: e.arrowBlock,
+      );
+    case CadImage():
+      return _image(
+        e,
+        p,
+        position: m.map(e.position),
+        u: m.mapVector(e.u),
+        v: m.mapVector(e.v),
+      );
   }
 }
+
+CadImage _image(
+  CadImage e,
+  CadEntityProps p, {
+  CadVec3? position,
+  CadVec3? u,
+  CadVec3? v,
+}) => CadImage(
+  p,
+  path: e.path,
+  position: position ?? e.position,
+  u: u ?? e.u,
+  v: v ?? e.v,
+  pixelWidth: e.pixelWidth,
+  pixelHeight: e.pixelHeight,
+  clip: e.clip,
+  clipped: e.clipped,
+  displayFlags: e.displayFlags,
+  brightness: e.brightness,
+  contrast: e.contrast,
+  fade: e.fade,
+);
 
 CadText _text(CadText t, CadMatrix m) {
   final (mo, n) = _ocsMatrix(m, t.normal);
@@ -334,21 +376,67 @@ CadText _text(CadText t, CadMatrix m) {
       }
     }
   }
-  return CadText(
+  return _rebuild(
+    t,
     t.props,
     text: t.text,
     position: position,
     alignPoint: align,
     height: t.height * d.s,
     rotation: rotation,
-    widthFactor: t.widthFactor,
-    oblique: t.oblique,
     hAlign: h,
-    vAlign: t.vAlign,
-    style: t.style,
     normal: n,
   );
 }
+
+/// [t] with new placement; an attribute stays one.
+CadText _rebuild(
+  CadText t,
+  CadEntityProps props, {
+  required String text,
+  required CadVec3 position,
+  required CadVec3? alignPoint,
+  required double height,
+  required double rotation,
+  required CadTextHAlign hAlign,
+  required CadVec3 normal,
+  double? widthFactor,
+  double? oblique,
+  String? style,
+}) => t is CadAttribute
+    ? CadAttribute(
+        props,
+        tag: t.tag,
+        hidden: t.hidden,
+        constant: t.constant,
+        verify: t.verify,
+        preset: t.preset,
+        text: text,
+        position: position,
+        alignPoint: alignPoint,
+        height: height,
+        rotation: rotation,
+        widthFactor: widthFactor ?? t.widthFactor,
+        oblique: oblique ?? t.oblique,
+        hAlign: hAlign,
+        vAlign: t.vAlign,
+        style: style ?? t.style,
+        normal: normal,
+      )
+    : CadText(
+        props,
+        text: text,
+        position: position,
+        alignPoint: alignPoint,
+        height: height,
+        rotation: rotation,
+        widthFactor: widthFactor ?? t.widthFactor,
+        oblique: oblique ?? t.oblique,
+        hAlign: hAlign,
+        vAlign: t.vAlign,
+        style: style ?? t.style,
+        normal: normal,
+      );
 
 /// [e] with its common properties replaced.
 CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
@@ -445,28 +533,44 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
     elevation: e.elevation,
     normal: e.normal,
   ),
+  CadLeader() => CadLeader(
+    p,
+    vertices: e.vertices,
+    arrow: e.arrow,
+    splined: e.splined,
+    style: e.style,
+    normal: e.normal,
+    horizontal: e.horizontal,
+    arrowSize: e.arrowSize,
+    arrowBlock: e.arrowBlock,
+  ),
+  CadImage() => _image(e, p),
 };
 
-/// [t] with some fields replaced.
+/// [t] with some fields replaced. An attribute stays one, with its tag and
+/// flags.
 CadText copyText(
   CadText t, {
   CadEntityProps? props,
   String? text,
   double? height,
   double? rotation,
-}) => CadText(
+  double? widthFactor,
+  double? oblique,
+  String? style,
+}) => _rebuild(
+  t,
   props ?? t.props,
   text: text ?? t.text,
   position: t.position,
   alignPoint: t.alignPoint,
   height: height ?? t.height,
   rotation: rotation ?? t.rotation,
-  widthFactor: t.widthFactor,
-  oblique: t.oblique,
   hAlign: t.hAlign,
-  vAlign: t.vAlign,
-  style: t.style,
   normal: t.normal,
+  widthFactor: widthFactor,
+  oblique: oblique,
+  style: style,
 );
 
 /// A short type name for property panels ("Line", "Polyline", ...).
@@ -488,4 +592,6 @@ String entityTypeName(CadEntity e) => switch (e) {
         : 'Block Reference',
   CadViewport() => 'Viewport',
   CadHatch() => 'Hatch',
+  CadLeader() => 'Leader',
+  CadImage() => 'Image',
 };

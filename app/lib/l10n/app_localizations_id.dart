@@ -66,6 +66,31 @@ class AppLocalizationsId extends AppLocalizations {
   String get discard => 'Buang';
 
   @override
+  String overwriteTitle(String name) {
+    return 'Timpa $name?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'Akan dihapus dari file: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'Akan disimpan dalam bentuk sederhana: $items';
+  }
+
+  @override
+  String get overwriteUnreadable =>
+      'Sebagian file ini tidak dapat dibaca dan akan hilang.';
+
+  @override
+  String get saveCopy => 'Simpan salinan…';
+
+  @override
+  String get overwrite => 'Timpa';
+
+  @override
   String get untitled => 'Tanpa judul';
 
   @override

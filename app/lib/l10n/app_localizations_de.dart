@@ -67,6 +67,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get discard => 'Verwerfen';
 
   @override
+  String overwriteTitle(String name) {
+    return '$name überschreiben?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'Wird aus der Datei entfernt: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'Wird vereinfacht gespeichert: $items';
+  }
+
+  @override
+  String get overwriteUnreadable =>
+      'Teile dieser Datei konnten nicht gelesen werden und gehen verloren.';
+
+  @override
+  String get saveCopy => 'Kopie speichern…';
+
+  @override
+  String get overwrite => 'Überschreiben';
+
+  @override
   String get untitled => 'Unbenannt';
 
   @override

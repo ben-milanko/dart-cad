@@ -375,13 +375,18 @@ void main() {
       expect(faces[2].corners[3], const CadVec3(1, 1, 0));
     });
 
-    test('inserts keep visible attributes; dimensions become inserts', () {
+    test('inserts keep their attributes; dimensions become inserts', () {
       final ins = d.modelSpace.whereType<CadInsert>().toList();
       expect(ins.first.block, 'B1');
       expect(ins.first.scale, const CadVec3(2, 1, 1));
       expect(ins.first.rotation, closeTo(math.pi / 2, 1e-12));
       expect(ins.first.columns, 1);
-      final a = ins.first.attributes.single;
+      final hidden = ins.first.attributes[1] as CadAttribute;
+      expect(hidden.text, 'invisible');
+      expect(hidden.tag, 'TAG2');
+      expect(hidden.hidden, isTrue);
+      final a = ins.first.shownAttributes.single as CadAttribute;
+      expect(a.tag, 'TAG');
       expect(a.text, 'visible\ntext');
       expect(a.hAlign, CadTextHAlign.middle);
       expect(a.vAlign, CadTextVAlign.top);
@@ -418,7 +423,6 @@ void main() {
     test('unsupported entities are summarised', () {
       final text = messages(d);
       expect(text, contains('entity types not drawn yet: MLINE x2'));
-      expect(text, contains('LEADER x1'));
       expect(text, contains('DIMENSION (no block) x1'));
     });
   });
@@ -732,6 +736,43 @@ void main() {
       expect(i.columnSpacing, 5);
       expect(i.rowSpacing, 6);
       expect(i.normal, const CadVec3(0, 0, -1));
+    });
+
+    test('a sheet with no paper size has no plot scale', () {
+      double? perMm(String size) => readDxf(
+        dxf('''
+0 SECTION
+2 BLOCKS
+0 BLOCK
+2 *Paper_Space
+0 ENDBLK
+0 ENDSEC
+0 SECTION
+2 TABLES
+0 TABLE
+2 BLOCK_RECORD
+0 BLOCK_RECORD
+5 1B
+2 *Paper_Space
+0 ENDTAB
+0 ENDSEC
+0 SECTION
+2 OBJECTS
+0 LAYOUT
+100 AcDbPlotSettings
+$size
+72 0
+142 1
+143 1
+100 AcDbLayout
+1 Sheet
+330 1B
+0 ENDSEC
+0 EOF
+'''),
+      ).layouts.single.unitsPerMm;
+      expect(perMm('44 0\n45 0'), isNull);
+      expect(perMm('44 297\n45 210'), closeTo(1 / 25.4, 1e-15));
     });
 
     test('layouts from LAYOUT objects, sorted, with plot scale', () {
