@@ -234,5 +234,13 @@
   "sheetRoundHole": "Lubang bundar",
   "sheetRectangularHole": "Lubang persegi panjang",
   "sheetDeleteHole": "Hapus lubang",
-  "sheetWidth": "Lebar"
+  "sheetWidth": "Lebar",
+  "sheetStartCorner": "Sudut awal",
+  "sheetEndCorner": "Sudut akhir",
+  "sheetCornerOpen": "Terbuka",
+  "sheetCornerMeet": "Tepi bertemu",
+  "sheetCornerCovers": "Menutupi yang lain",
+  "sheetCornerCovered": "Ditutupi yang lain",
+  "sheetGap": "Celah",
+  "sheetCloseCorners": "Tutup sudut"
 }

@@ -870,6 +870,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetWidth => 'Width';
+
+  @override
+  String get sheetStartCorner => 'Start corner';
+
+  @override
+  String get sheetEndCorner => 'End corner';
+
+  @override
+  String get sheetCornerOpen => 'Open';
+
+  @override
+  String get sheetCornerMeet => 'Edges meet';
+
+  @override
+  String get sheetCornerCovers => 'Covers the other';
+
+  @override
+  String get sheetCornerCovered => 'Covered by the other';
+
+  @override
+  String get sheetGap => 'Gap';
+
+  @override
+  String get sheetCloseCorners => 'Close corners';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1734,6 +1758,30 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetWidth => 'Width';
+
+  @override
+  String get sheetStartCorner => 'Start corner';
+
+  @override
+  String get sheetEndCorner => 'End corner';
+
+  @override
+  String get sheetCornerOpen => 'Open';
+
+  @override
+  String get sheetCornerMeet => 'Edges meet';
+
+  @override
+  String get sheetCornerCovers => 'Covers the other';
+
+  @override
+  String get sheetCornerCovered => 'Covered by the other';
+
+  @override
+  String get sheetGap => 'Gap';
+
+  @override
+  String get sheetCloseCorners => 'Close corners';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2598,4 +2646,28 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetWidth => 'Width';
+
+  @override
+  String get sheetStartCorner => 'Start corner';
+
+  @override
+  String get sheetEndCorner => 'End corner';
+
+  @override
+  String get sheetCornerOpen => 'Open';
+
+  @override
+  String get sheetCornerMeet => 'Edges meet';
+
+  @override
+  String get sheetCornerCovers => 'Covers the other';
+
+  @override
+  String get sheetCornerCovered => 'Covered by the other';
+
+  @override
+  String get sheetGap => 'Gap';
+
+  @override
+  String get sheetCloseCorners => 'Close corners';
 }

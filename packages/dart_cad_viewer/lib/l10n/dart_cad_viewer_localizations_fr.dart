@@ -922,4 +922,107 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Fermer (Esc)';
+
+  @override
+  String get keywordAngle => 'Angle';
+
+  @override
+  String get keywordDiameter => 'Diamètre';
+
+  @override
+  String get keywordDirection => 'Direction';
+
+  @override
+  String get keywordHalfwidth => 'Demi-largeur';
+
+  @override
+  String get keywordLength => 'Longueur';
+
+  @override
+  String get keywordPoints => 'Points';
+
+  @override
+  String get keywordReference => 'Référence';
+
+  @override
+  String get keywordSecond => 'Deuxième point';
+
+  @override
+  String get keywordWidth => 'Largeur';
+
+  @override
+  String get promptCircleFirst => 'Spécifiez le premier point du cercle';
+
+  @override
+  String get promptCircleSecond => 'Spécifiez le deuxième point du cercle';
+
+  @override
+  String get promptCircleThird => 'Spécifiez le troisième point du cercle';
+
+  @override
+  String get promptDiameter =>
+      'Spécifiez le diamètre (saisissez une valeur ou choisissez un point)';
+
+  @override
+  String get promptDiameterFirst =>
+      'Spécifiez la première extrémité du diamètre';
+
+  @override
+  String get promptDiameterSecond =>
+      'Spécifiez la deuxième extrémité du diamètre';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Spécifiez la largeur de départ <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Spécifiez la largeur de fin <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Spécifiez la demi-largeur de départ <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Spécifiez la demi-largeur de fin <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Spécifiez la longueur du segment';
+
+  @override
+  String get promptArcAngle => 'Spécifiez l\'angle inscrit';
+
+  @override
+  String get promptArcRadius => 'Spécifiez le rayon de l\'arc';
+
+  @override
+  String get promptArcDirection => 'Spécifiez la direction de départ de l\'arc';
+
+  @override
+  String get promptChordLength => 'Spécifiez la longueur de la corde';
+
+  @override
+  String get promptChordDirection => 'Spécifiez la direction de la corde';
+
+  @override
+  String get promptReferenceAngle => 'Spécifiez l\'angle de référence <0>';
+
+  @override
+  String get promptReferenceLength => 'Spécifiez la longueur de référence <1>';
+
+  @override
+  String get promptNewAngle => 'Spécifiez le nouvel angle';
+
+  @override
+  String get promptNewLength => 'Spécifiez la nouvelle longueur';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'La largeur de ligne courante est $width';
+  }
 }

@@ -185,9 +185,9 @@ void main() {
     final c = _ctl();
     final n = c.entities.length;
     _type(c, 'PL 0,0 50,0');
-    expect(c.commandInput('A'), isFalse);
+    expect(c.commandInput('Q'), isFalse);
     expect(c.command, isA<PolylineCommand>());
-    expect(c.history.last, contains('A'));
+    expect(c.history.last, contains('Q'));
     _type(c, '50,50');
     c.enter();
     expect(c.entities, hasLength(n + 1));
