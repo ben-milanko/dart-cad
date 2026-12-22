@@ -938,4 +938,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get propFrozenLayers => 'Lapisan beku';
+
+  @override
+  String statusHidden(int count) {
+    return '$count tersembunyi';
+  }
 }

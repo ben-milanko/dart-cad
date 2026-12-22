@@ -257,5 +257,6 @@
   "propWidth": "Largeur",
   "propViewLocked": "Vue verrouillée",
   "propViewOn": "Activée",
-  "propFrozenLayers": "Calques gelés"
+  "propFrozenLayers": "Calques gelés",
+  "statusHidden": "{count} masqué(s)"
 }

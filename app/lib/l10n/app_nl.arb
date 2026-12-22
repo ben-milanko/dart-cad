@@ -257,5 +257,6 @@
   "propWidth": "Breedte",
   "propViewLocked": "Weergave vergrendeld",
   "propViewOn": "Aan",
-  "propFrozenLayers": "Bevroren lagen"
+  "propFrozenLayers": "Bevroren lagen",
+  "statusHidden": "{count} verborgen"
 }

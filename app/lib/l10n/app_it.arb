@@ -257,5 +257,6 @@
   "propWidth": "Larghezza",
   "propViewLocked": "Vista bloccata",
   "propViewOn": "Attiva",
-  "propFrozenLayers": "Layer congelati"
+  "propFrozenLayers": "Layer congelati",
+  "statusHidden": "{count} nascosti"
 }

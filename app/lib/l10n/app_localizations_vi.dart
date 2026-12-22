@@ -934,4 +934,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get propFrozenLayers => 'Lớp bị đóng băng';
+
+  @override
+  String statusHidden(int count) {
+    return '$count bị ẩn';
+  }
 }

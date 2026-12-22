@@ -257,5 +257,6 @@
   "propWidth": "幅",
   "propViewLocked": "ビューをロック",
   "propViewOn": "オン",
-  "propFrozenLayers": "フリーズされた画層"
+  "propFrozenLayers": "フリーズされた画層",
+  "statusHidden": "{count} 個非表示"
 }

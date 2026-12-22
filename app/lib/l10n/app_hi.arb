@@ -257,5 +257,6 @@
   "propWidth": "चौड़ाई",
   "propViewLocked": "दृश्य लॉक",
   "propViewOn": "चालू",
-  "propFrozenLayers": "फ़्रीज़ की गई लेयर"
+  "propFrozenLayers": "फ़्रीज़ की गई लेयर",
+  "statusHidden": "{count} छिपे"
 }

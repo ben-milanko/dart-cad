@@ -257,5 +257,6 @@
   "propWidth": "폭",
   "propViewLocked": "뷰 잠금",
   "propViewOn": "켜기",
-  "propFrozenLayers": "동결된 도면층"
+  "propFrozenLayers": "동결된 도면층",
+  "statusHidden": "{count}개 숨김"
 }

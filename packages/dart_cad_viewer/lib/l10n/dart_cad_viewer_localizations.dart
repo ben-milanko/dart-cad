@@ -2236,6 +2236,132 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Viewports go on a layout. Open a layout first.'**
   String get noteViewportOnLayout;
+
+  /// Command and menu item: select every object like the ones selected (SELECTSIMILAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Select similar'**
+  String get commandSelectSimilar;
+
+  /// Command and menu item: hide everything but the selected objects (ISOLATEOBJECTS).
+  ///
+  /// In en, this message translates to:
+  /// **'Isolate objects'**
+  String get commandIsolateObjects;
+
+  /// Command and menu item: hide the selected objects (HIDEOBJECTS).
+  ///
+  /// In en, this message translates to:
+  /// **'Hide objects'**
+  String get commandHideObjects;
+
+  /// Command and menu item: show the objects hidden one by one (UNISOLATEOBJECTS).
+  ///
+  /// In en, this message translates to:
+  /// **'Show hidden objects'**
+  String get commandShowHidden;
+
+  /// What SELECTSIMILAR does.
+  ///
+  /// In en, this message translates to:
+  /// **'Select objects like the ones picked'**
+  String get helpSelectSimilar;
+
+  /// What ISOLATEOBJECTS does.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide everything but the objects picked'**
+  String get helpIsolateObjects;
+
+  /// What LAYISO does.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only the layers of the objects picked'**
+  String get helpLayiso;
+
+  /// What LAYUNISO does. LAYISO is a command name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back the layers LAYISO hid or locked'**
+  String get helpLayuniso;
+
+  /// What LAYOFF does.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the layers of the objects picked'**
+  String get helpLayoff;
+
+  /// Option: change how the command works.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get keywordSettings;
+
+  /// Option of LAYISO: turn the other layers off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get keywordOff;
+
+  /// Prompt of SELECTSIMILAR settings: objects must be of the same type and share these properties (a list, or - for none).
+  ///
+  /// In en, this message translates to:
+  /// **'Same type and: {properties}'**
+  String promptSimilarBy(String properties);
+
+  /// Prompt of LAYISO settings: whether other layers are turned off or locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Other layers'**
+  String get promptLayisoOthers;
+
+  /// Said when there is nothing to show again.
+  ///
+  /// In en, this message translates to:
+  /// **'No objects are hidden'**
+  String get noteNothingHidden;
+
+  /// Said by LAYUNISO when LAYISO changed no layers.
+  ///
+  /// In en, this message translates to:
+  /// **'No layers to bring back'**
+  String get noteNoIsolatedLayers;
+
+  /// Option of SELECTSIMILAR: compare layers.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer'**
+  String get keywordLayer;
+
+  /// Option of SELECTSIMILAR: compare colors.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get keywordColor;
+
+  /// Option of SELECTSIMILAR: compare linetypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Linetype'**
+  String get keywordLinetype;
+
+  /// Option of SELECTSIMILAR: compare lineweights.
+  ///
+  /// In en, this message translates to:
+  /// **'Lineweight'**
+  String get keywordLineweight;
+
+  /// Option of SELECTSIMILAR: compare names of blocks and images.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get keywordName;
+
+  /// Option of LAYISO: lock the other layers.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get keywordLock;
 }
 
 class _DartCadViewerLocalizationsDelegate

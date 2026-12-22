@@ -1179,4 +1179,69 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get noteViewportOnLayout =>
       'توضع إطارات العرض على تخطيط. افتح تخطيطًا أولاً.';
+
+  @override
+  String get commandSelectSimilar => 'تحديد المتشابه';
+
+  @override
+  String get commandIsolateObjects => 'عزل الكائنات';
+
+  @override
+  String get commandHideObjects => 'إخفاء الكائنات';
+
+  @override
+  String get commandShowHidden => 'إظهار الكائنات المخفية';
+
+  @override
+  String get helpSelectSimilar => 'تحديد كائنات مشابهة للمحددة';
+
+  @override
+  String get helpIsolateObjects => 'إخفاء كل شيء عدا الكائنات المحددة';
+
+  @override
+  String get helpLayiso => 'إظهار طبقات الكائنات المحددة فقط';
+
+  @override
+  String get helpLayuniso => 'استعادة الطبقات التي أخفاها LAYISO أو قفلها';
+
+  @override
+  String get helpLayoff => 'إيقاف طبقات الكائنات المحددة';
+
+  @override
+  String get keywordSettings => 'الإعدادات';
+
+  @override
+  String get keywordOff => 'إيقاف';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'النوع نفسه و: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'الطبقات الأخرى';
+
+  @override
+  String get noteNothingHidden => 'لا توجد كائنات مخفية';
+
+  @override
+  String get noteNoIsolatedLayers => 'لا توجد طبقات لاستعادتها';
+
+  @override
+  String get keywordLayer => 'الطبقة';
+
+  @override
+  String get keywordColor => 'اللون';
+
+  @override
+  String get keywordLinetype => 'نوع الخط';
+
+  @override
+  String get keywordLineweight => 'سماكة الخط';
+
+  @override
+  String get keywordName => 'الاسم';
+
+  @override
+  String get keywordLock => 'قفل';
 }

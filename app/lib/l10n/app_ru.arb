@@ -257,5 +257,6 @@
   "propWidth": "Ширина",
   "propViewLocked": "Вид заблокирован",
   "propViewOn": "Включён",
-  "propFrozenLayers": "Замороженные слои"
+  "propFrozenLayers": "Замороженные слои",
+  "statusHidden": "Скрыто: {count}"
 }

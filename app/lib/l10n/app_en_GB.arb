@@ -257,5 +257,6 @@
   "propWidth": "Width",
   "propViewLocked": "View locked",
   "propViewOn": "On",
-  "propFrozenLayers": "Frozen layers"
+  "propFrozenLayers": "Frozen layers",
+  "statusHidden": "{count} hidden"
 }

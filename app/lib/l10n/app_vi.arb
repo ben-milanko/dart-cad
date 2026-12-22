@@ -257,5 +257,6 @@
   "propWidth": "Chiều rộng",
   "propViewLocked": "Khóa khung nhìn",
   "propViewOn": "Bật",
-  "propFrozenLayers": "Lớp bị đóng băng"
+  "propFrozenLayers": "Lớp bị đóng băng",
+  "statusHidden": "{count} bị ẩn"
 }

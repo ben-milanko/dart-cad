@@ -257,5 +257,6 @@
   "propWidth": "Lebar",
   "propViewLocked": "Tampilan terkunci",
   "propViewOn": "Aktif",
-  "propFrozenLayers": "Lapisan beku"
+  "propFrozenLayers": "Lapisan beku",
+  "statusHidden": "{count} tersembunyi"
 }
