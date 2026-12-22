@@ -469,5 +469,6 @@
   "helpPspace": "Van een viewport terug naar de layout",
   "noteNoViewport": "Deze layout heeft geen viewport om in te werken. Teken er een met MVIEW.",
   "freezeInViewport": "Bevriezen in deze viewport",
-  "thawInViewport": "Ontdooien in deze viewport"
+  "thawInViewport": "Ontdooien in deze viewport",
+  "keywordStyle": "Stijl"
 }

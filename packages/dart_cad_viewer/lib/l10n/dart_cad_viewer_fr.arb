@@ -469,5 +469,6 @@
   "helpPspace": "Revenir d’une fenêtre à la présentation",
   "noteNoViewport": "Cette présentation n’a pas de fenêtre où travailler. Dessinez-en une avec MVIEW.",
   "freezeInViewport": "Geler dans cette fenêtre",
-  "thawInViewport": "Libérer dans cette fenêtre"
+  "thawInViewport": "Libérer dans cette fenêtre",
+  "keywordStyle": "Style"
 }

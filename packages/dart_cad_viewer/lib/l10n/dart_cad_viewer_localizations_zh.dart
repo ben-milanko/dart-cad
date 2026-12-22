@@ -1537,6 +1537,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => '在此视口中解冻';
+
+  @override
+  String get keywordStyle => '样式';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3068,4 +3071,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get thawInViewport => '在此視埠中解凍';
+
+  @override
+  String get keywordStyle => '型式';
 }

@@ -1596,4 +1596,7 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Cairkan di viewport ini';
+
+  @override
+  String get keywordStyle => 'Gaya';
 }

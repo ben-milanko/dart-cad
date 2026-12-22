@@ -208,7 +208,7 @@ void main() {
       bad('crosses the axis', [v(0, 0, bulge: 1), v(0, 2, bulge: 0.5)]);
       bad('two different', rectangleLoop(1, 0, 2, 2), to: CadVec3.zero);
       bad('angle', rectangleLoop(1, 0, 2, 2), angle: 0);
-      bad('full circle', [v(1, 0, bulge: 0.1), v(1, 9)]);
+      bad('reaches the axis', [v(1, 0, bulge: 0.1), v(1, 9)]);
     });
   });
 

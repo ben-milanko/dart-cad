@@ -1590,4 +1590,7 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'इस व्यूपोर्ट में अनफ़्रीज़ करें';
+
+  @override
+  String get keywordStyle => 'शैली';
 }

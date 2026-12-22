@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'dim_style_dialog.dart';
 import 'text_prompt.dart';
 
 /// AutoCAD's Properties palette: common properties of the selection
@@ -41,6 +42,7 @@ class PropertiesPanel extends StatelessWidget {
                 onChanged: (l) => c.currentLayer = l,
               ),
             ),
+            if (c.editable) _Row(l.dimStyle, DimStyleRow(controller: c)),
             if (c.editable)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -83,6 +85,11 @@ class PropertiesPanel extends StatelessWidget {
               ),
             _Section(l.sectionGeneral, theme),
             ..._general(c, sel, l, s),
+            if (sel.every((e) => e is CadDimension))
+              _Row(
+                l.dimStyle,
+                DimStyleRow(controller: c, dimensions: sel.cast()),
+              ),
             if (sel.length == 1) ..._geometry(c, sel.single, theme, l),
           ]);
         }
@@ -554,7 +561,6 @@ class PropertiesPanel extends StatelessWidget {
               e.isAngular ? l.propAngle : l.propLength,
               e.isAngular ? c.formatAngle(deg(m), 2) : c.formatMeasurement(m),
             ),
-          ro(l.propStyle, e.style.name),
         ]);
       case CadViewport(:final center):
         final layout = c.layout;

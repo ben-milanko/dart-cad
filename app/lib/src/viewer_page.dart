@@ -20,6 +20,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'app_language.dart';
 import 'command_line.dart';
+import 'dim_style_dialog.dart';
 import 'info_dialog.dart';
 import 'pdf_export.dart';
 import 'properties_panel.dart';
@@ -273,11 +274,16 @@ class _ViewerPageState extends State<ViewerPage> {
             (SolidKind.revolution, ['REVOLVE', 'REV']),
           ])
             for (final n in names) n: () => _openSolids(kind),
+          for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
           // AutoCAD's names, old and new.
           for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
             name: _editAttributes,
         })
         ..copyAidsFrom(_controller);
+
+  void _editDimStyles() {
+    if (_controller case final c?) editDimStylesDialog(context, c);
+  }
 
   /// Edits the attributes of the selected block.
   void _editAttributes() {
