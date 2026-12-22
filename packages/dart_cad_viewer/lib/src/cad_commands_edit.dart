@@ -171,16 +171,83 @@ class DivideCommand extends CadCommand {
   final bool measure;
   (CadEntity, Offset)? _source;
 
+  /// Inserts this block instead of points, turned along the object when
+  /// [_along], once that is answered.
+  CadBlock? _block;
+  bool _naming = false;
+  bool? _along;
+
   @override
   String get name => measure ? 'MEASURE' : 'DIVIDE';
+
+  /// What can be inserted here: a block being edited can't have itself
+  /// inside.
+  late final List<CadBlock> _blocks = [
+    for (final b in insertableBlocks(c.drawing))
+      if (!c.wouldNest([
+        CadInsert(c.newProps, block: b.name, position: CadVec3.zero),
+      ]))
+        b,
+  ];
+
+  bool get _askingAlong => _block != null && _along == null;
 
   @override
   String get prompt => _source == null
       ? (measure ? s.promptMeasureSelect : s.promptDivideSelect)
+      : _naming
+      ? s.promptInsertName
+      : _askingAlong
+      ? s.promptBlocksAlong
       : (measure ? s.promptMeasureStep : s.promptDivideCount);
 
   @override
+  List<String> get keywords => _source == null || _naming
+      ? const []
+      : _askingAlong
+      ? const ['Yes', 'No']
+      : [if (_block == null) 'Block'];
+
+  @override
+  List<String> get options =>
+      _naming ? [for (final b in _blocks.take(30)) b.name] : super.options;
+
+  @override
+  bool get acceptsText => _naming;
+
+  @override
   bool get picksObjects => _source == null;
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    if (k != 'B') {
+      _along = k == 'Y';
+    } else if (_blocks.isEmpty) {
+      c.note(s.noteNoBlocks);
+    } else {
+      _naming = true;
+    }
+    return true;
+  }
+
+  @override
+  void text(String t) {
+    final n = t.trim();
+    if (n.isNotEmpty) {
+      _block = _blocks
+          .where((b) => b.name.toUpperCase() == n.toUpperCase())
+          .firstOrNull;
+      if (_block == null) {
+        c.note(s.noteNoSuchBlock(n));
+        return;
+      }
+    }
+    _naming = false;
+  }
+
+  @override
+  void enter() => _askingAlong ? _along = true : finish();
 
   @override
   void point(Offset p) {
@@ -198,24 +265,40 @@ class DivideCommand extends CadCommand {
   @override
   bool value(double v) {
     final source = _source;
-    if (source == null) return false;
+    if (source == null || _naming || _askingAlong) return false;
     final (e, at) = source;
-    final List<CadVec3>? points;
+    final List<CadMark>? marks;
     if (measure) {
       if (v <= 0 || pathOf(e)!.length / v > maxPoints) return false;
-      points = measureEntity(e, v, (at.dx, at.dy));
+      marks = measureEntity(e, v, (at.dx, at.dy));
     } else {
       if (v < 2 || v > maxPoints) return false;
-      points = divideEntity(e, v.round());
+      marks = divideEntity(e, v.round());
     }
+    final block = _block;
     // Points are small, so they stay selected to show where they are.
     c.clearSelection();
     c.addEntities(
-      [for (final p in points!) CadPoint(c.newProps, position: p)],
+      [
+        for (final m in marks!)
+          block == null
+              ? CadPoint(c.newProps, position: m.at)
+              : insertOf(
+                  block,
+                  c.newProps,
+                  position: m.at,
+                  rotation: _along! ? m.angle : 0,
+                ),
+      ],
       label: commandLabel(name, s),
       select: true,
     );
-    c.note(s.notePointsAdded(points.length));
+    if (block != null) c.lastInserted = block.name;
+    c.note(
+      block == null
+          ? s.notePointsAdded(marks.length)
+          : s.noteBlocksAdded(marks.length),
+    );
     finish();
     return true;
   }

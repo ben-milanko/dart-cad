@@ -510,5 +510,7 @@
   "noteOverkill": "ลบรายการซ้ำ: {duplicates} รวมเข้ากับวัตถุอื่น: {joined}",
   "noteNothingUnused": "ไม่มีสิ่งที่ไม่ได้ใช้ให้ลบ",
   "noteUnused": "ไม่ได้ใช้: {list}",
-  "notePurged": "ลบแล้ว: {list}"
+  "notePurged": "ลบแล้ว: {list}",
+  "promptBlocksAlong": "หมุนบล็อกตามแนววัตถุหรือไม่ <ใช่>",
+  "noteBlocksAdded": "เพิ่มบล็อกแล้ว: {count}"
 }

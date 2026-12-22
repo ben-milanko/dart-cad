@@ -1747,4 +1747,16 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return 'Удалено: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'Повернуть блоки вдоль объекта? <Да>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Добавлено блоков: $countString';
+  }
 }

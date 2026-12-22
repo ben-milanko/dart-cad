@@ -232,6 +232,7 @@ String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
     switch (keyword) {
       'Close' => s.keywordClose,
       'Undo' => s.keywordUndo,
+      'Block' => s.commandBlock,
       'Yes' => s.keywordYes,
       'No' => s.keywordNo,
       'Radius' => s.keywordRadius,

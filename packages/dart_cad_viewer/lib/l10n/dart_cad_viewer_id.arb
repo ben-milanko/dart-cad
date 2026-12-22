@@ -510,5 +510,7 @@
   "noteOverkill": "Duplikat dihapus: {duplicates}, digabung ke objek lain: {joined}",
   "noteNothingUnused": "Tidak ada yang tidak terpakai",
   "noteUnused": "Tidak dipakai: {list}",
-  "notePurged": "Dihapus: {list}"
+  "notePurged": "Dihapus: {list}",
+  "promptBlocksAlong": "Putar blok mengikuti objek? <Ya>",
+  "noteBlocksAdded": "Blok ditambahkan: {count}"
 }

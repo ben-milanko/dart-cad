@@ -510,5 +510,7 @@
   "noteOverkill": "已刪除重複項：{duplicates}，已合併到其他物件：{joined}",
   "noteNothingUnused": "沒有可刪除的未使用項目",
   "noteUnused": "未使用：{list}",
-  "notePurged": "已刪除：{list}"
+  "notePurged": "已刪除：{list}",
+  "promptBlocksAlong": "是否讓圖塊沿物件旋轉？<是>",
+  "noteBlocksAdded": "已加入圖塊：{count}"
 }

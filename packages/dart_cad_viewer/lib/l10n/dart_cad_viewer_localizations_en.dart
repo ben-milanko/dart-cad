@@ -1736,6 +1736,18 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return 'Removed: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'Turn the blocks to follow the object? <Yes>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Blocks added: $countString';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3466,6 +3478,18 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String notePurged(String list) {
     return 'Removed: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'Turn the blocks to follow the object? <Yes>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Blocks added: $countString';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5195,5 +5219,17 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String notePurged(String list) {
     return 'Removed: $list';
+  }
+
+  @override
+  String get promptBlocksAlong => 'Turn the blocks to follow the object? <Yes>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Blocks added: $countString';
   }
 }

@@ -137,6 +137,67 @@ void main() {
     expect(c.command!.prompt, 'Select object to divide');
   });
 
+  test('DIVIDE and MEASURE can put blocks, along the object or not', () {
+    final c = _ctl();
+    _type(c, ['DIV']);
+    _click(c, 90, 0);
+    _type(c, ['B']);
+    expect(c.history.last, startsWith('This drawing has no blocks'));
+    _type(c, ['']);
+    expect(c.command, isNull);
+
+    c.drawing.blocks['Tree'] = CadBlock('Tree');
+    c.drawing.invalidateIndexes();
+    _type(c, ['DIV']);
+    _click(c, 20, 70); // the circle
+    _type(c, ['B']);
+    expect(c.command!.options, ['Tree']);
+    _type(c, ['bush']);
+    expect(c.history.last, 'There is no block "bush".');
+    _type(c, ['tree']);
+    expect(c.commandInput('4'), isFalse); // along it or not?
+    _type(c, ['', '4']);
+    expect(c.command, isNull);
+    expect(c.history.last, 'Blocks added: 4');
+    final round = c.selection.cast<CadInsert>().toList();
+    expect(round.map((i) => i.block).toSet(), {'Tree'});
+    expect(round.first.position.x, closeTo(30, 1e-9));
+    expect(round.first.rotation, closeTo(math.pi / 2, 1e-6));
+    expect(c.lastInserted, 'Tree');
+
+    _type(c, ['ME']);
+    _click(c, 70, 50); // the arc
+    _type(c, ['B', '']); // back to points
+    _type(c, ['B', 'Tree', 'N', '10']);
+    expect(c.selection, hasLength(3));
+    expect(c.selection.every((e) => (e as CadInsert).rotation == 0), isTrue);
+  });
+
+  test('a block being edited does not get itself', () {
+    final c = _ctl();
+    c.drawing.blocks.addAll({
+      'Tree': CadBlock(
+        'Tree',
+        entities: [
+          const CadLine(
+            CadEntityProps(),
+            start: CadVec3(0, 0),
+            end: CadVec3(100, 0),
+          ),
+        ],
+      ),
+      'Leaf': CadBlock('Leaf'),
+    });
+    c.drawing.invalidateIndexes();
+    c.space = const CadBlockSpace('Tree');
+    _type(c, ['DIV']);
+    _click(c, 40, 0);
+    _type(c, ['B']);
+    expect(c.command!.options, ['Leaf']);
+    _type(c, ['Tree']);
+    expect(c.history.last, 'There is no block "Tree".');
+  });
+
   group('ALIGN', () {
     CadViewController start() {
       final c = _ctl();

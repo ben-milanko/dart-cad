@@ -510,5 +510,7 @@
   "noteOverkill": "削除した重複: {duplicates}、他に結合: {joined}",
   "noteNothingUnused": "未使用のものはありません",
   "noteUnused": "未使用: {list}",
-  "notePurged": "削除: {list}"
+  "notePurged": "削除: {list}",
+  "promptBlocksAlong": "ブロックをオブジェクトに沿って回転しますか? <はい>",
+  "noteBlocksAdded": "追加したブロック: {count}"
 }

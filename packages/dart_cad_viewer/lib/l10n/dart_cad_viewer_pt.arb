@@ -510,5 +510,7 @@
   "noteOverkill": "Duplicados removidos: {duplicates}, unidos a outros: {joined}",
   "noteNothingUnused": "Nada sem uso para remover",
   "noteUnused": "Sem uso: {list}",
-  "notePurged": "Removidos: {list}"
+  "notePurged": "Removidos: {list}",
+  "promptBlocksAlong": "Girar os blocos para acompanhar o objeto? <Sim>",
+  "noteBlocksAdded": "Blocos adicionados: {count}"
 }
