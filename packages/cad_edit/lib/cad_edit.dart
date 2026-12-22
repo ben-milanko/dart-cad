@@ -15,4 +15,5 @@ export 'src/offset.dart';
 export 'src/osnap.dart';
 export 'src/pick.dart';
 export 'src/region.dart';
+export 'src/viewport.dart';
 export 'src/xrefs.dart';

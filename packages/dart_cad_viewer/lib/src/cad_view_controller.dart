@@ -286,6 +286,36 @@ class CadViewController extends ChangeNotifier {
       if ((drawing.block(l.block)?.entities.length ?? 0) > 0) CadLayoutSpace(l),
   ];
 
+  /// The layout shown, or null in model space.
+  CadLayout? get layout => switch (_space) {
+    CadLayoutSpace(:final layout) => layout,
+    CadModelSpace() => null,
+  };
+
+  /// The sheet of paper the current layout is plotted on, in its units, and
+  /// the part of it a plotter can print on. Null in model space, and when the
+  /// drawing doesn't say.
+  ({CadBounds sheet, CadBounds printable})? get paper {
+    if (_paperOf == _displayList) return _paper;
+    _paperOf = _displayList;
+    final page = layout?.page;
+    final at = page?.place(_displayList.bounds, layout?.unitsPerMm);
+    if (page == null || at == null) return _paper = null;
+    final u = at.unitsPerMm;
+    final x1 = at.x + page.width * u, y1 = at.y + page.height * u;
+    return _paper = (
+      sheet: CadBounds()
+        ..add(at.x, at.y)
+        ..add(x1, y1),
+      printable: CadBounds()
+        ..add(at.x + page.left * u, at.y + page.bottom * u)
+        ..add(x1 - page.right * u, y1 - page.top * u),
+    );
+  }
+
+  CadDisplayList? _paperOf;
+  ({CadBounds sheet, CadBounds printable})? _paper;
+
   late CadDisplayList _displayList;
   CadDisplayList get displayList => _displayList;
 
@@ -608,7 +638,9 @@ class CadViewController extends ChangeNotifier {
   }
 
   CadBounds _visibleBounds() {
-    final b = _displayList.robustBounds(include: isLayerVisible);
+    final b = CadBounds()
+      ..addBounds(_displayList.robustBounds(include: isLayerVisible));
+    if (paper case final paper?) b.addBounds(paper.sheet);
     // Everything hidden: fit what there is rather than nothing.
     return b.isEmpty ? _displayList.robustBounds() : b;
   }
@@ -1558,13 +1590,37 @@ class CadViewController extends ChangeNotifier {
     }
   }
 
+  /// [es] as they go into the current space: the first viewport of a layout
+  /// is taken for the sheet itself, so one is put in before any other.
+  List<CadEntity> _withSheet(List<CadEntity> es) {
+    if (layout == null ||
+        !es.any((e) => e is CadViewport) ||
+        entities.any((e) => e is CadViewport)) {
+      return es;
+    }
+    final sheet = CadBounds();
+    if (paper case final paper?) {
+      sheet.addBounds(paper.sheet);
+    } else {
+      sheet.addBounds(_displayList.bounds);
+      for (final v in es.whereType<CadViewport>()) {
+        sheet.addBounds(viewportBounds(v));
+      }
+    }
+    return [sheetViewport(sheet), ...es];
+  }
+
   /// Adds [es] to the current space (selecting them when [select]).
   void addEntities(List<CadEntity> es, {String? label, bool select = false}) {
     if (es.isEmpty) return;
     for (final e in es) {
       _ensureLayer(e.props.layer);
     }
-    session.change(entities, add: es, label: label ?? strings.undoAdd);
+    session.change(
+      entities,
+      add: _withSheet(es),
+      label: label ?? strings.undoAdd,
+    );
     if (select) this.select(es);
   }
 
@@ -1576,7 +1632,7 @@ class CadViewController extends ChangeNotifier {
     final out = transformEntities(es, m);
     session.change(
       entities,
-      add: out,
+      add: _withSheet(out),
       define: define,
       label: label ?? strings.undoAdd,
     );

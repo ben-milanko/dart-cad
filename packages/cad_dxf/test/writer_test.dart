@@ -310,6 +310,7 @@ void main() {
                 viewCenter: CadVec3.zero,
                 viewHeight: 1,
                 frozenLayers: ['Not In Table'],
+                locked: true,
               ),
             ],
           ),
@@ -318,6 +319,7 @@ void main() {
     );
     final vp = back.blocks['*Paper_Space']!.entities.single as CadViewport;
     expect(vp.frozenLayers, ['Not In Table']);
+    expect((vp.on, vp.locked), (true, true));
     expect(back.layers.keys, contains('Not In Table'));
   });
 

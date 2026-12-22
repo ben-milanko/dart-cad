@@ -660,6 +660,16 @@ void main() {
       c.cancel();
       await t.pump();
     }
+
+    // Viewports are only for layouts.
+    expect(find.byTooltip('Viewport (MV)'), findsNothing);
+    c.drawing.blocks['S'] = CadBlock('S', entities: [line(0, 0, 9, 9)]);
+    const sheet = CadLayout('S', block: 'S');
+    c.drawing.layouts.add(sheet);
+    c.space = const CadLayoutSpace(sheet);
+    await t.pump();
+    await t.tap(find.byTooltip('Viewport (MV)'));
+    expect(c.command?.name, 'MVIEW');
   });
 
   testWidgets('medium width hides the zoom in/out buttons', (t) async {
