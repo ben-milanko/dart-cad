@@ -13,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import 'export_file.dart';
 import 'part_widgets.dart';
 import 'solid_model.dart';
+import 'workshop_drawing.dart';
 
 /// Extension of a saved set of solids.
 const solidsExtension = 'dcsolid';
@@ -50,6 +51,7 @@ class SolidsPage extends StatefulWidget {
     required this.model,
     required this.name,
     required this.onOpen,
+    required this.onDraw,
     this.sketch,
   });
 
@@ -60,6 +62,9 @@ class SolidsPage extends StatefulWidget {
 
   /// Shows other solids instead, read from a file.
   final ValueChanged<SolidModel> onOpen;
+
+  /// Puts a workshop drawing of the solids on a new layout.
+  final void Function(WorkshopPart, WorkshopOptions) onDraw;
 
   /// What was selected in the drawing, if it can be extruded.
   final SolidSketch? sketch;
@@ -252,6 +257,13 @@ class _SolidsPageState extends State<SolidsPage> {
     }
   }
 
+  Future<void> _draw() async {
+    final options = await askWorkshopDrawing(context, name: widget.name);
+    if (options == null || !mounted) return;
+    widget.onDraw(WorkshopPart(_m.mesh, _m.units), options);
+    Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = _l;
@@ -269,6 +281,11 @@ class _SolidsPageState extends State<SolidsPage> {
         PartMenuItem(Icons.folder_open, l.solidOpen, _open),
         PartMenuItem(Icons.save_outlined, l.solidSave, any ? _save : null),
         const Divider(height: 1),
+        PartMenuItem(
+          Icons.architecture,
+          l.workshopDrawingMenu,
+          any ? _draw : null,
+        ),
         PartMenuItem(
           Icons.view_in_ar,
           l.solidExportStep,
