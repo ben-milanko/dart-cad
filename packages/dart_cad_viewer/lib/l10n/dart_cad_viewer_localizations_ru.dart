@@ -243,6 +243,9 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get commandPoint => 'Точка';
 
   @override
+  String get commandPolygon => 'Многоугольник';
+
+  @override
   String get commandDimension => 'Размер';
 
   @override
@@ -279,6 +282,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get commandFillet => 'Сопряжение';
 
   @override
+  String get commandChamfer => 'Фаска';
+
+  @override
+  String get commandBreak => 'Разрыв';
+
+  @override
   String get commandArray => 'Массив';
 
   @override
@@ -309,7 +318,16 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get helpRectang => 'Прямоугольник по двум углам';
 
   @override
+  String get helpEllipse => 'Эллипс по осям';
+
+  @override
+  String get helpPolygon => 'Правильный многоугольник по центру или стороне';
+
+  @override
   String get helpText => 'Однострочный текст';
+
+  @override
+  String get helpMtext => 'Многострочный текст с переносом в рамке';
 
   @override
   String get helpPoint => 'Точка';
@@ -358,6 +376,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get helpFillet => 'Скруглить или срезать угол между двумя отрезками';
+
+  @override
+  String get helpChamfer => 'Снять фаску на углу между двумя отрезками';
+
+  @override
+  String get helpBreak => 'Удалить часть объекта или разделить его';
 
   @override
   String get helpExplode => 'Расчленение блоков и полилиний на части';
@@ -415,6 +439,36 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get promptOtherCorner => 'Второй угол (или @ширина,высота)';
 
   @override
+  String get promptEllipseAxisStart => 'Конечная точка оси';
+
+  @override
+  String get promptEllipseAxisEnd => 'Вторая конечная точка оси';
+
+  @override
+  String get promptEllipseCenter => 'Центр эллипса';
+
+  @override
+  String get promptEllipseOther => 'Расстояние до другой оси';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Число сторон <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Центр многоугольника';
+
+  @override
+  String get promptPolygonFit =>
+      'Вписанный в круг или описанный вокруг него? <Вписанный>';
+
+  @override
+  String get promptPolygonEdgeStart => 'Первая конечная точка стороны';
+
+  @override
+  String get promptPolygonEdgeEnd => 'Вторая конечная точка стороны';
+
+  @override
   String get promptPoint => 'Укажите точку';
 
   @override
@@ -430,6 +484,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Введите текст';
+
+  @override
+  String get promptMtextCorner => 'Противоположный угол (или введите ширину)';
+
+  @override
+  String get promptMtextNext => 'Введите следующую строку (Enter — завершить)';
 
   @override
   String get promptSelectObjects => 'Выберите объекты';
@@ -495,6 +555,31 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get promptFilletSecond => 'Выберите второй отрезок';
 
   @override
+  String promptChamferDistance1(String distance) {
+    return 'Первая длина фаски <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'Вторая длина фаски <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'Выберите первый отрезок (длины $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Выберите объект для разрыва';
+
+  @override
+  String get promptBreakFirst => 'Первая точка разрыва';
+
+  @override
+  String get promptBreakSecond =>
+      'Вторая точка разрыва (@ — разделить без зазора)';
+
+  @override
   String get promptArrayRows => 'Число строк <1>';
 
   @override
@@ -558,6 +643,27 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get keywordRadius => 'Радиус';
 
   @override
+  String get keywordCenter => 'Центр';
+
+  @override
+  String get keywordEdge => 'Сторона';
+
+  @override
+  String get keywordInscribed => 'Вписанный';
+
+  @override
+  String get keywordCircumscribed => 'Описанный';
+
+  @override
+  String get keywordHeight => 'Высота';
+
+  @override
+  String get keywordDistance => 'Длина';
+
+  @override
+  String get keywordFirst => 'Первая точка';
+
+  @override
   String get keywordSolid => 'Сплошная';
 
   @override
@@ -578,6 +684,20 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get noteFilletFailed =>
       'Отрезки параллельны или слишком коротки для этого радиуса.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER работает с отрезками.';
+
+  @override
+  String get noteChamferFailed =>
+      'Отрезки параллельны или слишком коротки для этих длин.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK работает с отрезками, дугами, кругами, эллипсами и полилиниями.';
+
+  @override
+  String get noteBreakFailed => 'Между этими точками нечего разрывать.';
 
   @override
   String get noteNothingExplodes =>

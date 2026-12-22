@@ -105,6 +105,9 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'A' || 'ARC' => ArcCommand(c),
       'REC' || 'RECTANG' || 'RECTANGLE' => RectangleCommand(c),
       'T' || 'DT' || 'TEXT' || 'DTEXT' => TextCommand(c),
+      'EL' || 'ELLIPSE' => EllipseCommand(c),
+      'POL' || 'POLYGON' => PolygonCommand(c),
+      'MT' || 'MTEXT' => MTextCommand(c),
       'PO' || 'POINT' => PointCommand(c),
       'M' || 'MOVE' => MoveCommand(c),
       'CO' || 'CP' || 'COPY' => MoveCommand(c, copy: true),
@@ -116,6 +119,8 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'TR' || 'TRIM' => TrimCommand(c),
       'EX' || 'EXTEND' => TrimCommand(c, extend: true),
       'F' || 'FILLET' => FilletCommand(c),
+      'CHA' || 'CHAMFER' => ChamferCommand(c),
+      'BR' || 'BREAK' => BreakCommand(c),
       'X' || 'EXPLODE' => ExplodeCommand(c),
       'AR' || 'ARRAY' || 'ARRAYRECT' => ArrayCommand(c),
       'ARRAYPOLAR' || 'AP' => PolarArrayCommand(c),
@@ -136,7 +141,10 @@ const commandHelp = <(String, String, String)>[
   ('CIRCLE', 'C', 'Circle by center and radius'),
   ('ARC', 'A', 'Arc through three points'),
   ('RECTANG', 'REC', 'Rectangle by two corners'),
+  ('ELLIPSE', 'EL', 'Ellipse by its axes'),
+  ('POLYGON', 'POL', 'Regular polygon by center or edge'),
   ('TEXT', 'T', 'Single-line text'),
+  ('MTEXT', 'MT', 'Text on several lines, wrapped in a box'),
   ('POINT', 'PO', 'Point'),
   ('DIMLINEAR', 'DLI', 'Horizontal or vertical dimension'),
   ('DIMALIGNED', 'DAL', 'Dimension aligned to two points'),
@@ -153,6 +161,8 @@ const commandHelp = <(String, String, String)>[
   ('TRIM', 'TR', 'Trim objects at their intersections'),
   ('EXTEND', 'EX', 'Extend lines to the nearest boundary'),
   ('FILLET', 'F', 'Round or square the corner between two lines'),
+  ('CHAMFER', 'CHA', 'Bevel the corner between two lines'),
+  ('BREAK', 'BR', 'Remove part of an object, or split it'),
   ('EXPLODE', 'X', 'Break blocks and polylines into their parts'),
   ('ARRAY', 'AR', 'Copy objects in rows and columns'),
   ('ARRAYPOLAR', 'AP', 'Copy objects around a center'),
@@ -466,6 +476,193 @@ class RectangleCommand extends CadCommand {
   }
 }
 
+/// ELLIPSE by the ends of one axis, or its centre and one end, and the
+/// distance from the centre to the other axis.
+class EllipseCommand extends CadCommand {
+  EllipseCommand(super.c);
+
+  bool _byCenter = false;
+  Offset? _first, _center, _axisEnd;
+
+  @override
+  String get name => 'ELLIPSE';
+
+  @override
+  String get prompt => _axisEnd != null
+      ? s.promptEllipseOther
+      : _first == null
+      ? (_byCenter ? s.promptEllipseCenter : s.promptEllipseAxisStart)
+      : (_byCenter ? s.promptEllipseAxisStart : s.promptEllipseAxisEnd);
+
+  @override
+  List<String> get keywords =>
+      _first == null && !_byCenter ? const ['Center'] : const [];
+
+  @override
+  Offset? get base => _center ?? _first;
+
+  @override
+  bool keyword(String k) {
+    if (k != 'C' || _first != null) return false;
+    return _byCenter = true;
+  }
+
+  @override
+  void point(Offset p) {
+    final first = _first;
+    if (first == null) {
+      _first = p;
+    } else if (_axisEnd == null) {
+      if (p == first) return;
+      _center = _byCenter ? first : (first + p) / 2;
+      _axisEnd = p;
+    } else {
+      _make((p - _center!).distance);
+    }
+  }
+
+  @override
+  bool value(double v) {
+    if (_axisEnd == null) return super.value(v);
+    if (v <= 0) return false;
+    _make(v);
+    return true;
+  }
+
+  CadEllipse? _ellipse(double other) =>
+      ellipseFrom(c.newProps, _v(_center!), _v(_axisEnd!), other);
+
+  void _make(double other) {
+    final e = _ellipse(other);
+    if (e == null) return;
+    c.addEntities([e], label: s.entityEllipse);
+    finish();
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    final from = base;
+    if (from == null) return const [];
+    return [
+      if (_axisEnd != null) ?_ellipse((cursor - from).distance),
+      CadLine(c.newProps, start: _v(from), end: _v(cursor)),
+    ];
+  }
+}
+
+/// POLYGON: a number of sides, then a centre and radius (inside or
+/// around the circle) or one edge.
+class PolygonCommand extends CadCommand {
+  PolygonCommand(super.c);
+
+  static const maxSides = 1024;
+
+  int? _sides;
+  bool _byEdge = false;
+  bool? _circumscribed;
+  Offset? _at;
+
+  @override
+  String get name => 'POLYGON';
+
+  @override
+  String get prompt => _sides == null
+      ? s.promptPolygonSides('${c.polygonSides}')
+      : _byEdge
+      ? (_at == null ? s.promptPolygonEdgeStart : s.promptPolygonEdgeEnd)
+      : _at == null
+      ? s.promptPolygonCenter
+      : _circumscribed == null
+      ? s.promptPolygonFit
+      : s.promptRadius;
+
+  @override
+  List<String> get keywords => _sides == null || _byEdge
+      ? const []
+      : _at == null
+      ? const ['Edge']
+      : _circumscribed == null
+      ? const ['Inscribed', 'Circumscribed']
+      : const [];
+
+  bool get _wantsRadius => !_byEdge && _circumscribed != null;
+
+  @override
+  Offset? get base => _byEdge || _wantsRadius ? _at : null;
+
+  @override
+  bool keyword(String k) {
+    if (_sides == null || _byEdge) return false;
+    if (_at == null) {
+      if (k != 'E') return false;
+      return _byEdge = true;
+    }
+    if (_circumscribed != null || (k != 'I' && k != 'C')) return false;
+    _circumscribed = k == 'C';
+    return true;
+  }
+
+  @override
+  bool value(double v) {
+    if (_sides == null) {
+      final n = v.round();
+      if (n < 3 || n > maxSides) return false;
+      _sides = c.polygonSides = n;
+      return true;
+    }
+    if (!_wantsRadius) return super.value(v);
+    if (v <= 0) return false;
+    // A typed radius stands the polygon on a level side.
+    final a = -math.pi / 2 + (_circumscribed! ? 0 : math.pi / _sides!);
+    point(_at! + Offset(math.cos(a), math.sin(a)) * v);
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (_sides == null) {
+      _sides = c.polygonSides;
+    } else if (!_byEdge && _at != null && _circumscribed == null) {
+      _circumscribed = false;
+    } else {
+      finish();
+    }
+  }
+
+  CadPolyline? _polygon(Offset p) {
+    final at = _at!;
+    if (p == at) return null;
+    return _byEdge
+        ? polygonOnEdge(c.newProps, _sides!, at.dx, at.dy, p.dx, p.dy)
+        : polygonAround(
+            c.newProps,
+            _sides!,
+            at.dx,
+            at.dy,
+            p.dx,
+            p.dy,
+            circumscribed: _circumscribed!,
+          );
+  }
+
+  @override
+  void point(Offset p) {
+    if (_sides == null) return;
+    if (_at == null) {
+      _at = p;
+    } else if (_byEdge || _wantsRadius) {
+      final made = _polygon(p);
+      if (made == null) return;
+      c.addEntities([made], label: s.commandPolygon);
+      finish();
+    }
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) =>
+      base == null ? const [] : [?_polygon(cursor)];
+}
+
 class PointCommand extends CadCommand {
   PointCommand(super.c);
 
@@ -582,6 +779,144 @@ class TextCommand extends CadCommand {
       ),
     ];
   }
+}
+
+/// MTEXT: a box for the text to wrap in, then its lines. Enter on an
+/// empty line places it.
+class MTextCommand extends CadCommand {
+  MTextCommand(super.c);
+
+  Offset? _corner;
+  bool _askHeight = false;
+  (Offset, double)? _box;
+  final _lines = <String>[];
+
+  @override
+  String get name => 'MTEXT';
+
+  @override
+  String get prompt => _askHeight
+      ? s.promptTextHeight(c.formatLength(c.textHeight))
+      : _corner == null
+      ? s.promptFirstCorner
+      : _box == null
+      ? s.promptMtextCorner
+      : _lines.isEmpty
+      ? s.promptEnterText
+      : s.promptMtextNext;
+
+  @override
+  List<String> get keywords => _corner != null && _box == null && !_askHeight
+      ? const ['Height']
+      : const [];
+
+  @override
+  Offset? get base => _box == null ? _corner : null;
+
+  @override
+  bool get acceptsText => _box != null;
+
+  @override
+  bool keyword(String k) {
+    if (k != 'H' || keywords.isEmpty) return false;
+    return _askHeight = true;
+  }
+
+  /// The top left of the box and its width.
+  (Offset, double) _boxTo(Offset p) {
+    final a = _corner!;
+    return (
+      Offset(math.min(a.dx, p.dx), math.max(a.dy, p.dy)),
+      (p.dx - a.dx).abs(),
+    );
+  }
+
+  @override
+  void point(Offset p) {
+    final a = _corner;
+    if (a == null) {
+      _corner = p;
+    } else if (_askHeight) {
+      final h = (p - a).distance;
+      if (h > 0) value(h);
+    } else if (_box == null && p.dx != a.dx) {
+      _box = _boxTo(p);
+    }
+  }
+
+  @override
+  bool value(double v) {
+    final a = _corner;
+    if (a == null) return false;
+    if (_askHeight) {
+      if (v <= 0) return false;
+      c.textHeight = v;
+      _askHeight = false;
+      return true;
+    }
+    // A width to wrap at; 0 doesn't wrap.
+    if (v < 0) return false;
+    _box = (a, v);
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (_askHeight) {
+      _askHeight = false;
+    } else {
+      finish();
+    }
+  }
+
+  @override
+  void text(String t) {
+    if (t.isNotEmpty) {
+      _lines.add(t);
+      return;
+    }
+    if (_lines.isNotEmpty) {
+      c.addEntities([_make(_box!, _lines)], label: s.entityMText);
+    }
+    finish();
+  }
+
+  CadMText _make((Offset, double) box, List<String> lines) => CadMText(
+    c.newProps,
+    text: escapeMText(lines.join('\n')),
+    position: _v(box.$1),
+    height: c.textHeight,
+    width: box.$2,
+  );
+
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    final a = _corner;
+    if (a == null) return const [];
+    final box = _box;
+    if (box != null) {
+      return [
+        _make(box, _lines.isEmpty ? [s.entityMText] : _lines),
+      ];
+    }
+    if (_askHeight) return const [];
+    return [
+      CadPolyline(
+        c.newProps,
+        vertices: [
+          CadPolylineVertex(a.dx, a.dy),
+          CadPolylineVertex(cursor.dx, a.dy),
+          CadPolylineVertex(cursor.dx, cursor.dy),
+          CadPolylineVertex(a.dx, cursor.dy),
+        ],
+        closed: true,
+      ),
+      _make(_boxTo(cursor), [s.entityMText]),
+    ];
+  }
+
+  @override
+  String? readout(Offset cursor) => _askHeight ? super.readout(cursor) : null;
 }
 
 // --- modifying ---
@@ -1043,10 +1378,11 @@ CadPolyline? _offsetPolyline(CadPolyline p, double d, Offset side) {
 }
 
 /// Parses typed coordinates: `x,y`, `@dx,dy`, `d<angle` and `@d<angle`
-/// (angles in degrees). Relative forms are relative to [last]. Returns
-/// null for anything else.
+/// (angles in degrees). Relative forms are relative to [last], and `@`
+/// alone is [last] itself. Returns null for anything else.
 Offset? parsePoint(String s, Offset? last) {
   final t = s.replaceAll(' ', '');
+  if (t == '@') return last;
   final rel = t.startsWith('@');
   final body = rel ? t.substring(1) : t;
   Offset? p;
@@ -1194,6 +1530,185 @@ class FilletCommand extends CadCommand {
     );
     finish();
   }
+}
+
+/// CHAMFER between two lines, with a distance along each (0 and 0 make a
+/// sharp corner).
+class ChamferCommand extends CadCommand {
+  ChamferCommand(super.c);
+
+  CadLine? _first;
+  Offset? _firstAt;
+
+  /// Which distance is being asked for (1 or 2), or 0.
+  int _asking = 0;
+
+  @override
+  String get name => 'CHAMFER';
+
+  @override
+  String get prompt => switch (_asking) {
+    1 => s.promptChamferDistance1(c.formatLength(c.chamferDistances.$1)),
+    2 => s.promptChamferDistance2(c.formatLength(c.chamferDistances.$2)),
+    _ =>
+      _first == null
+          ? s.promptChamferFirst(
+              c.formatLength(c.chamferDistances.$1),
+              c.formatLength(c.chamferDistances.$2),
+            )
+          : s.promptFilletSecond,
+  };
+
+  @override
+  List<String> get keywords =>
+      _first == null && _asking == 0 ? const ['Distance'] : const [];
+
+  @override
+  bool get picksObjects => _asking == 0;
+
+  @override
+  bool keyword(String k) {
+    if (k != 'D' || keywords.isEmpty) return false;
+    _asking = 1;
+    return true;
+  }
+
+  @override
+  bool value(double v) {
+    if (_asking == 0 || v < 0) return false;
+    if (_asking == 1) {
+      // The second distance defaults to the first.
+      c.chamferDistances = (v, v);
+      _asking = 2;
+    } else {
+      c.chamferDistances = (c.chamferDistances.$1, v);
+      _asking = 0;
+    }
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (_asking == 0) {
+      finish();
+    } else {
+      _asking = _asking == 1 ? 2 : 0;
+    }
+  }
+
+  @override
+  void point(Offset p) {
+    if (_asking != 0) return;
+    final e = c.entityAt(p);
+    if (e is! CadLine) {
+      if (e != null) c.note(s.noteChamferLinesOnly);
+      return;
+    }
+    final first = _first;
+    if (first == null) {
+      _first = e;
+      _firstAt = p;
+      c.select([e]);
+      return;
+    }
+    if (identical(first, e)) return;
+    final (d1, d2) = c.chamferDistances;
+    final r = chamferLines(
+      first,
+      (_firstAt!.dx, _firstAt!.dy),
+      e,
+      (p.dx, p.dy),
+      d1,
+      d2,
+    );
+    if (r == null) {
+      c.note(s.noteChamferFailed);
+      return;
+    }
+    final (a, b, edge) = r;
+    c.clearSelection();
+    c.session.change(
+      c.entities,
+      label: s.commandChamfer,
+      replace: {first: a, e: b},
+      add: [?edge],
+    );
+    finish();
+  }
+}
+
+/// BREAK: takes out the part of an object between two points. The pick is
+/// the first point unless First gives another; the same point twice
+/// splits the object there.
+class BreakCommand extends CadCommand {
+  BreakCommand(super.c);
+
+  CadEntity? _source;
+  Offset? _from;
+
+  @override
+  String get name => 'BREAK';
+
+  @override
+  String get prompt => _source == null
+      ? s.promptBreakSelect
+      : _from == null
+      ? s.promptBreakFirst
+      : s.promptBreakSecond;
+
+  @override
+  List<String> get keywords =>
+      _source != null && _from != null ? const ['First'] : const [];
+
+  @override
+  bool get picksObjects => _source == null;
+
+  @override
+  Offset? get base => _from;
+
+  @override
+  bool keyword(String k) {
+    if (k != 'F' || keywords.isEmpty) return false;
+    _from = null;
+    return true;
+  }
+
+  List<CadEntity>? _pieces(Offset to) =>
+      breakEntity(_source!, (_from!.dx, _from!.dy), (to.dx, to.dy));
+
+  @override
+  void point(Offset p) {
+    final src = _source;
+    if (src == null) {
+      final e = c.entityAt(p);
+      if (e == null) return;
+      if (!canBreak(e)) {
+        c.note(s.noteBreakUnsupported);
+        return;
+      }
+      _source = e;
+      _from = p;
+      c.select([e]);
+    } else if (_from == null) {
+      _from = p;
+    } else {
+      final pieces = _pieces(p);
+      if (pieces == null) {
+        c.note(s.noteBreakFailed);
+        return;
+      }
+      c.clearSelection();
+      c.replaceWithPieces(src, pieces, label: s.commandBreak);
+      finish();
+    }
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) =>
+      _source == null || _from == null ? const [] : _pieces(cursor) ?? const [];
+
+  @override
+  String? readout(Offset cursor) => null;
 }
 
 class ExplodeCommand extends _SelectionCommand {

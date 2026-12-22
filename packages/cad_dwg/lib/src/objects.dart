@@ -275,7 +275,11 @@ class DwgObjectReader {
     final offset = file.objectMap[handle];
     if (offset == null) return null;
     final bytes = file.objectData;
-    final r = BitReader(bytes, bitPosition: offset * 8);
+    final r = BitReader(
+      bytes,
+      bitPosition: offset * 8,
+      codePage: file.textCodePage,
+    );
     final size = r.readMS();
     var handleBits = 0;
     // R2010+ puts the handle-stream size first; the object size counts

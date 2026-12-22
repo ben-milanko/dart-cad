@@ -91,6 +91,50 @@ void main() {
       expect(ms.first.props.layer, 'L');
     });
 
+    test('large mixed steps match editing one entity at a time', () {
+      final random = math.Random(7);
+      for (var round = 0; round < 40; round++) {
+        final size = random.nextInt(60), extra = random.nextInt(5);
+        final list = <CadEntity>[
+          for (var i = 0; i < size; i++) line(i * 1.0, 0, 1, 1),
+        ];
+        final before = [...list];
+        final remove = <CadEntity>[], add = <CadEntity>[];
+        final replace = Map<CadEntity, CadEntity>.identity();
+        final want = <CadEntity>[];
+        for (final e in before) {
+          switch (random.nextInt(3)) {
+            case 0:
+              remove.add(e);
+            case 1:
+              want.add(replace[e] = line(0, 0, 2, 2));
+            default:
+              want.add(e);
+          }
+        }
+        for (var i = 0; i < extra; i++) {
+          add.add(line(3, 3, 4, 4));
+        }
+        want.addAll(add);
+        final session = CadEditSession(CadDrawing(modelSpace: list));
+        final space = session.entitiesOf(null);
+        session.change(space, remove: remove, replace: replace, add: add);
+        void check(List<CadEntity> expected) {
+          expect(space, hasLength(expected.length));
+          for (var i = 0; i < expected.length; i++) {
+            expect(space[i], same(expected[i]));
+          }
+        }
+
+        check(want);
+        if (!session.canUndo) continue;
+        session.undo();
+        check(before);
+        session.redo();
+        check(want);
+      }
+    });
+
     test('no-op changes are not recorded', () {
       s.change(ms);
       expect(s.canUndo, isFalse);
@@ -105,6 +149,32 @@ void main() {
       expect(s.dirty, isTrue);
       s.redo();
       expect(s.dirty, isFalse);
+    });
+
+    test('an edit after undoing past the save is dirty', () {
+      s.change(ms, remove: [a]);
+      s.markSaved();
+      s.undo();
+      s.change(ms, remove: [b]);
+      expect(s.dirty, isTrue);
+      // The saved state is gone from the history, so nothing gets back to it.
+      s.undo();
+      expect(s.dirty, isTrue);
+      s.redo();
+      expect(s.dirty, isTrue);
+      s.markSaved();
+      expect(s.dirty, isFalse);
+    });
+
+    test('dirty survives the undo limit', () {
+      final s = CadEditSession(d, maxUndo: 1);
+      s.change(ms, remove: [a]);
+      s.markSaved();
+      s.change(ms, remove: [b]);
+      s.change(ms, remove: [c]);
+      s.undo();
+      expect(s.canUndo, isFalse);
+      expect(s.dirty, isTrue);
     });
 
     test('putLayer is undoable and lookups see it', () {
@@ -215,6 +285,32 @@ void main() {
       final b = pick.boundsOfAll([l1, l2]);
       expect(b.height, 5);
       expect(pick.near(-1, -1, 1, 1), contains(l1));
+    });
+
+    test('one entity far away changes nothing for the rest', () {
+      final near = [
+        for (var i = 0; i < 900; i++)
+          line(i % 30 * 10, i ~/ 30 * 10, i % 30 * 10 + 8, i ~/ 30 * 10 + 5),
+        line(-50, 142, 350, 142), // crosses the lot
+      ];
+      final stray = line(1e8, 1e8, 1e8 + 1, 1e8);
+      CadPickIndex index(List<CadEntity> es) => CadPickIndex(
+        CadDisplayListBuilder(CadDrawing(modelSpace: es)).buildModel(),
+      );
+      final plain = index(near), strayed = index([...near, stray]);
+      final random = math.Random(11);
+      for (var i = 0; i < 300; i++) {
+        final x = random.nextDouble() * 320 - 10;
+        final y = random.nextDouble() * 320 - 10;
+        expect(strayed.pick(x, y, 2), same(plain.pick(x, y, 2)));
+        final w = random.nextDouble() * 60, h = random.nextDouble() * 60;
+        expect(
+          strayed.select(x, y, x + w, y + h, crossing: true),
+          plain.select(x, y, x + w, y + h, crossing: true),
+        );
+      }
+      expect(strayed.pick(1e8 + 0.5, 1e8, 2), same(stray));
+      expect(strayed.select(-1e3, -1e3, 1e9, 1e9), hasLength(902));
     });
 
     test('many entities use the grid', () {
@@ -464,5 +560,62 @@ void main() {
       expect(at(2.6, 0.3, modes: {}), isNull);
       expect(at(500, 500), isNull);
     });
+  });
+
+  test('blocks on a frozen layer are neither picked nor snapped to', () {
+    CadLine line(String layer, double y) => CadLine(
+      CadEntityProps(layer: layer),
+      start: CadVec3(0, y),
+      end: CadVec3(10, y),
+    );
+    CadInsert insert(
+      String layer,
+      String block,
+      double y, [
+      bool clip = false,
+    ]) => CadInsert(
+      CadEntityProps(layer: layer),
+      block: block,
+      position: CadVec3(0, y),
+      clip: clip
+          ? [CadVec3(-1, y - 1), CadVec3(11, y - 1), CadVec3(-1, y + 9)]
+          : const [],
+    );
+    final d = CadDrawing(
+      layers: {
+        'A': const CadLayer('A'),
+        'ICE': const CadLayer('ICE', frozen: true),
+      },
+      blocks: {
+        'L': CadBlock('L', entities: [line('A', 0)]),
+        'NEST': CadBlock(
+          'NEST',
+          entities: [insert('ICE', 'L', 5), line('A', 0)],
+        ),
+      },
+      modelSpace: [
+        insert('ICE', 'L', 0),
+        insert('A', 'NEST', 100),
+        insert('ICE', 'L', 200, true),
+        insert('A', 'L', 300, true),
+      ],
+    );
+    final index = CadPickIndex(CadDisplayListBuilder(d).buildModel());
+    final snap = CadOsnap(index);
+    bool visible(String l) => d.layer(l)?.visible ?? true;
+
+    expect(index.pick(5, 0, 1), same(d.modelSpace[0]));
+    expect(index.pick(5, 0, 1, include: visible), isNull);
+    expect(index.select(-1, -1, 11, 1, include: visible), isEmpty);
+    expect(snap.find(0, 0, 1), isNotNull);
+    expect(snap.find(0, 0, 1, include: visible), isNull);
+    // Nested: the shown line answers, the frozen one doesn't.
+    expect(index.pick(5, 100, 1, include: visible), same(d.modelSpace[1]));
+    expect(index.pick(5, 105, 1, include: visible), isNull);
+    expect(snap.find(0, 100, 1, include: visible), isNotNull);
+    expect(snap.find(0, 105, 1, include: visible), isNull);
+    // Clipped.
+    expect(snap.find(0, 200, 1, include: visible), isNull);
+    expect(snap.find(0, 300, 1, include: visible), isNotNull);
   });
 }
