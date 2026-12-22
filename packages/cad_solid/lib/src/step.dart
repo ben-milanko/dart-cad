@@ -232,6 +232,13 @@ END-ISO-10303-21;
           "SPHERICAL_SURFACE('',${_placement(f.origin, f.z, back)},"
           '${_number(radius * scale)})',
         );
+      case TorusSurface(:final radius, :final tube) when tube >= radius:
+        // The outer skin of a ring without a hole.
+        return _add(
+          "DEGENERATE_TOROIDAL_SURFACE('',"
+          '${_placement(f.origin, f.z, back)},'
+          '${_number(radius * scale)},${_number(tube * scale)},.T.)',
+        );
       case TorusSurface(:final radius, :final tube):
         return _add(
           "TOROIDAL_SURFACE('',${_placement(f.origin, f.z, back)},"
