@@ -1006,6 +1006,130 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => '选择要从选择集中删除的对象';
+
+  @override
+  String get commandLengthen => '拉长';
+
+  @override
+  String get commandDivide => '定数等分';
+
+  @override
+  String get commandMeasure => '定距等分';
+
+  @override
+  String get commandAlign => '对齐';
+
+  @override
+  String get helpLengthen => '更改直线、圆弧和多段线的长度';
+
+  @override
+  String get helpDivide => '在对象的等分处放置点';
+
+  @override
+  String get helpMeasure => '沿对象按相等距离放置点';
+
+  @override
+  String get helpAlign => '移动和旋转对象使其与点对齐';
+
+  @override
+  String get keywordDelta => '增量';
+
+  @override
+  String get keywordDynamic => '动态';
+
+  @override
+  String get keywordPercent => '百分比';
+
+  @override
+  String get keywordTotal => '总计';
+
+  @override
+  String get promptLengthenFirst => '选择更改长度的方式，或选择对象查看长度';
+
+  @override
+  String get promptLengthenSelect => '选择要修改的对象（按 Enter 结束）';
+
+  @override
+  String get promptLengthenEnd => '指定新端点';
+
+  @override
+  String get promptLengthenDelta => '输入长度增量';
+
+  @override
+  String get promptLengthenDeltaAngle => '输入角度增量';
+
+  @override
+  String get promptLengthenPercent => '输入当前长度的百分比';
+
+  @override
+  String get promptLengthenTotal => '输入总长度';
+
+  @override
+  String get promptLengthenTotalAngle => '输入总角度';
+
+  @override
+  String noteLength(String length) {
+    return '长度 $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return '长度 $length，夹角 $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => '对象无法达到该长度';
+
+  @override
+  String get noteLengthenUnsupported => '只能拉长直线、圆弧和开放的多段线';
+
+  @override
+  String get noteLengthenArcsOnly => '只有圆弧可以按角度拉长';
+
+  @override
+  String get promptDivideSelect => '选择要定数等分的对象';
+
+  @override
+  String get promptDivideCount => '输入线段数目';
+
+  @override
+  String get promptMeasureSelect => '选择要定距等分的对象';
+
+  @override
+  String get promptMeasureStep => '输入线段长度';
+
+  @override
+  String get noteDivideUnsupported => '无法沿该对象放置点';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '已添加点：$countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => '指定第一个源点';
+
+  @override
+  String get promptAlignTo1 => '指定第一个目标点';
+
+  @override
+  String get promptAlignFrom2 => '指定第二个源点（按 Enter 仅移动）';
+
+  @override
+  String get promptAlignTo2 => '指定第二个目标点';
+
+  @override
+  String get promptAlignFrom3 => '指定第三个源点（按 Enter 继续）';
+
+  @override
+  String get promptAlignTo3 => '指定第三个目标点';
+
+  @override
+  String get promptAlignScale => '是否基于对齐点缩放对象？<否>';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2006,4 +2130,128 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptRemoveObjects => '選取要從選集移除的物件';
+
+  @override
+  String get commandLengthen => '調整長度';
+
+  @override
+  String get commandDivide => '等分';
+
+  @override
+  String get commandMeasure => '等距';
+
+  @override
+  String get commandAlign => '對齊';
+
+  @override
+  String get helpLengthen => '變更線、弧和聚合線的長度';
+
+  @override
+  String get helpDivide => '在物件的等分處放置點';
+
+  @override
+  String get helpMeasure => '沿物件以相等距離放置點';
+
+  @override
+  String get helpAlign => '移動並旋轉物件使其與點對齊';
+
+  @override
+  String get keywordDelta => '差值';
+
+  @override
+  String get keywordDynamic => '動態';
+
+  @override
+  String get keywordPercent => '百分比';
+
+  @override
+  String get keywordTotal => '總計';
+
+  @override
+  String get promptLengthenFirst => '選擇變更長度的方式，或選取物件查看長度';
+
+  @override
+  String get promptLengthenSelect => '選取要變更的物件（按 Enter 結束）';
+
+  @override
+  String get promptLengthenEnd => '指定新端點';
+
+  @override
+  String get promptLengthenDelta => '輸入長度差值';
+
+  @override
+  String get promptLengthenDeltaAngle => '輸入角度差值';
+
+  @override
+  String get promptLengthenPercent => '輸入目前長度的百分比';
+
+  @override
+  String get promptLengthenTotal => '輸入總長度';
+
+  @override
+  String get promptLengthenTotalAngle => '輸入總角度';
+
+  @override
+  String noteLength(String length) {
+    return '長度 $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return '長度 $length，夾角 $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => '物件無法達到該長度';
+
+  @override
+  String get noteLengthenUnsupported => '只能調整線、弧和開放聚合線的長度';
+
+  @override
+  String get noteLengthenArcsOnly => '只有弧可以依角度調整長度';
+
+  @override
+  String get promptDivideSelect => '選取要等分的物件';
+
+  @override
+  String get promptDivideCount => '輸入分段數目';
+
+  @override
+  String get promptMeasureSelect => '選取要等距的物件';
+
+  @override
+  String get promptMeasureStep => '輸入分段長度';
+
+  @override
+  String get noteDivideUnsupported => '無法沿該物件放置點';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '已加入的點：$countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => '指定第一個來源點';
+
+  @override
+  String get promptAlignTo1 => '指定第一個目標點';
+
+  @override
+  String get promptAlignFrom2 => '指定第二個來源點（按 Enter 僅移動）';
+
+  @override
+  String get promptAlignTo2 => '指定第二個目標點';
+
+  @override
+  String get promptAlignFrom3 => '指定第三個來源點（按 Enter 繼續）';
+
+  @override
+  String get promptAlignTo3 => '指定第三個目標點';
+
+  @override
+  String get promptAlignScale => '是否依對齊點縮放物件？<否>';
 }

@@ -745,6 +745,346 @@ double _alongPast(
   return t > 1 ? t - 1 - _room(c) : t;
 }
 
+// --- lengthen, divide and measure ---
+
+/// A way along an entity: its [length], whether it ends where it starts,
+/// and the point a distance from the start.
+typedef CadPath = ({double length, bool closed, CadVec3 Function(double) at});
+
+/// Distances along a curve given by a parameter, from chords short enough
+/// to be off by less than a millionth.
+class _ChordTable {
+  _ChordTable(this._eval, this._from, double to, [int steps = 2880])
+    : _step = (to - _from) / steps {
+    var last = _eval(_from);
+    for (var i = 1; i <= steps; i++) {
+      final p = _eval(_from + _step * i);
+      _sums.add(_sums.last + (p - last).length);
+      last = p;
+    }
+  }
+
+  final CadVec3 Function(double) _eval;
+  final double _from, _step;
+  final _sums = [0.0];
+
+  double get length => _sums.last;
+
+  /// The parameter [distance] from the start.
+  double at(double distance) {
+    var lo = 0, hi = _sums.length - 1;
+    while (hi - lo > 1) {
+      final mid = (lo + hi) ~/ 2;
+      _sums[mid] <= distance ? lo = mid : hi = mid;
+    }
+    final part = _sums[hi] - _sums[lo];
+    final t = part == 0 ? 0.0 : (distance - _sums[lo]) / part;
+    return _from + _step * (lo + t.clamp(0.0, 1.0));
+  }
+}
+
+CadVec3 Function(double) _ellipseEval(CadEllipse e) {
+  final minor = e.normal.cross(e.majorAxis) * e.ratio;
+  return (t) => e.center + e.majorAxis * math.cos(t) + minor * math.sin(t);
+}
+
+CadPath? _pathThrough(List<CadVec3> points, {bool closed = false}) {
+  final pts = [...points, if (closed && points.first != points.last) points[0]];
+  if (pts.length < 2) return null;
+  final table = _ChordTable(
+    (t) {
+      final i = t.floor().clamp(0, pts.length - 2);
+      return pts[i] + (pts[i + 1] - pts[i]) * (t - i);
+    },
+    0,
+    pts.length - 1.0,
+    pts.length - 1,
+  );
+  return (
+    length: table.length,
+    closed: pts.first == pts.last,
+    at: (d) => table._eval(table.at(d)),
+  );
+}
+
+/// The way along [e], or null for an entity that has none.
+CadPath? pathOf(CadEntity e) {
+  final path = switch (e) {
+    CadLine(:final start, :final end) => (
+      length: (end - start).length,
+      closed: false,
+      at: (double d) => start + (end - start) * (d / (end - start).length),
+    ),
+    CadCircle() || CadArc() when curvesOf(e).isNotEmpty => () {
+      final c = curvesOf(e).single as CadArcCurve;
+      final z = e is CadArc ? e.center.z : (e as CadCircle).center.z;
+      return (
+        length: c.r * c.sweep,
+        closed: e is CadCircle,
+        at: (double d) {
+          final (x, y) = _pointAlong(c, d / (c.r * c.sweep), false);
+          return CadVec3(x, y, z);
+        },
+      );
+    }(),
+    CadEllipse() when e.ratio > 0 => () {
+      final sweep = _sweep(e.startParam, e.endParam);
+      final eval = _ellipseEval(e);
+      final table = _ChordTable(eval, e.startParam, e.startParam + sweep);
+      return (
+        length: table.length,
+        closed: sweep > _tau - 1e-9,
+        at: (double d) => eval(table.at(d)),
+      );
+    }(),
+    CadPolyline(:final vertices) when vertices.length < 2 => null,
+    CadPolyline(is3d: true, :final vertices) => _pathThrough([
+      for (final v in vertices) CadVec3(v.x, v.y, v.z),
+    ], closed: e.closed),
+    CadPolyline(:final vertices) when e.normal.isUnitZ => () {
+      final curves = curvesOf(e);
+      final sums = [0.0];
+      for (var i = 0; i < curves.length; i++) {
+        sums.add(sums.last + _lengthBetween([curves[i]], 0, 1));
+      }
+      return (
+        length: sums.last,
+        closed: e.closed,
+        at: (double d) {
+          final (i, t) = _segmentAtDistance(sums, d);
+          final (x, y) = _pointAlong(curves[i], t, vertices[i].bulge < 0);
+          return CadVec3(x, y, e.elevation);
+        },
+      );
+    }(),
+    CadSpline() => _pathThrough(splinePoints(e), closed: e.closed),
+    _ => null,
+  };
+  return path == null || path.length <= 0 ? null : path;
+}
+
+/// The segment [d] along falls in and how far along that it is, given the
+/// distances [sums] at which segments start and end.
+(int, double) _segmentAtDistance(List<double> sums, double d) {
+  var i = 0;
+  while (i < sums.length - 2 && d >= sums[i + 1]) {
+    i++;
+  }
+  final part = sums[i + 1] - sums[i];
+  return (i, part == 0 ? 0 : ((d - sums[i]) / part).clamp(0.0, 1.0));
+}
+
+/// The points that divide [e] into [parts] of equal length (AutoCAD's
+/// DIVIDE), or null when it has no length. The start of a closed entity
+/// is one of them; the ends of an open one are not.
+List<CadVec3>? divideEntity(CadEntity e, int parts) {
+  final path = pathOf(e);
+  if (path == null || parts < 2) return null;
+  return [
+    for (var i = path.closed ? 0 : 1; i < parts; i++)
+      path.at(path.length * i / parts),
+  ];
+}
+
+/// Points every [step] along [e] from the end nearest [pick] (AutoCAD's
+/// MEASURE), or from the start when it is closed. Null when it has no
+/// length.
+List<CadVec3>? measureEntity(CadEntity e, double step, (double, double) pick) {
+  final path = pathOf(e);
+  if (path == null || step <= 0) return null;
+  final fromEnd = !path.closed && _nearerEnd(path, pick);
+  // One that lands on the end marks nothing there; on a closed entity it
+  // marks the start.
+  final slack = path.length * 1e-9 * (path.closed ? 1 : -1);
+  return [
+    for (var i = 1; i * step <= path.length + slack; i++)
+      path.at(fromEnd ? path.length - i * step : i * step),
+  ];
+}
+
+/// Whether [pick] is nearer the end of [path] than its start, going along
+/// it.
+bool _nearerEnd(CadPath path, (double, double) pick) {
+  var best = double.infinity, at = 0.0;
+  const steps = 512;
+  for (var i = 0; i <= steps; i++) {
+    final d = path.length * i / steps, p = path.at(d);
+    final away = _distance((p.x, p.y), pick);
+    if (away < best) (best, at) = (away, d);
+  }
+  return at >= path.length / 2;
+}
+
+/// The length [lengthenEntity] works from: null for a closed entity and
+/// one it doesn't work on.
+double? lengthToChange(CadEntity e) => switch (e) {
+  CadLine() || CadArc() || CadEllipse() || CadPolyline(is3d: false) => () {
+    final path = pathOf(e);
+    return path == null || path.closed ? null : path.length;
+  }(),
+  _ => null,
+};
+
+/// [e] (a line, arc, elliptical arc or open polyline) made [length] long
+/// by moving the end nearest [pick] along it (AutoCAD's LENGTHEN). Arcs
+/// carry on round their circle, and polylines as their last segment does.
+/// Null when [e] can't be that long.
+CadEntity? lengthenEntity(CadEntity e, (double, double) pick, double length) {
+  final now = lengthToChange(e);
+  if (now == null || length <= now * 1e-9) return null;
+  final atEnd = _nearerEnd(pathOf(e)!, pick);
+  switch (e) {
+    case CadLine(:final start, :final end):
+      final along = (end - start) * (length / now);
+      return CadLine(
+        e.props,
+        start: atEnd ? start : end - along,
+        end: atEnd ? start + along : end,
+      );
+    case CadArc(:final center, :final radius):
+      final sweep = length / radius;
+      if (sweep >= _tau - 1e-9) return null;
+      return CadArc(
+        e.props,
+        center: center,
+        radius: radius,
+        startAngle: atEnd ? e.startAngle : _normAngle(e.endAngle - sweep),
+        endAngle: atEnd ? _normAngle(e.startAngle + sweep) : e.endAngle,
+      );
+    case CadEllipse():
+      final from = e.startParam;
+      final to = from + _sweep(from, e.endParam);
+      final eval = _ellipseEval(e);
+      final table = atEnd
+          ? _ChordTable(eval, from, from + _tau)
+          : _ChordTable(eval, to, to - _tau);
+      if (length >= table.length * (1 - 1e-9)) return null;
+      final moved = table.at(length);
+      return CadEllipse(
+        e.props,
+        center: e.center,
+        majorAxis: e.majorAxis,
+        ratio: e.ratio,
+        startParam: atEnd ? from : moved,
+        endParam: atEnd ? moved : to,
+        normal: e.normal,
+      );
+    case CadPolyline(:final vertices):
+      final curves = curvesOf(e);
+      final n = curves.length;
+      final sums = [0.0];
+      for (var i = 0; i < n; i++) {
+        sums.add(sums.last + _lengthBetween([curves[i]], 0, 1));
+      }
+      if (length <= now) {
+        final (i, t) = _segmentAtDistance(sums, atEnd ? length : now - length);
+        return atEnd
+            ? _polylinePiece(e, curves, 0, i + t)
+            : _polylinePiece(e, curves, i + t, n.toDouble());
+      }
+      final s = atEnd ? n - 1 : 0;
+      final part = sums[s + 1] - sums[s];
+      final more = (length - now) / part;
+      if (part == 0 || more >= _room(curves[s]) - 1e-9) return null;
+      return CadPolyline(
+        e.props,
+        vertices: [
+          if (atEnd) ...[
+            ...vertices.take(n - 1),
+            _segmentVertex(e, curves, s, 0, to: 1 + more),
+            _segmentVertex(e, curves, s, 1 + more),
+          ] else ...[
+            _segmentVertex(e, curves, s, -more, to: 1),
+            ...vertices.skip(1),
+          ],
+        ],
+        elevation: e.elevation,
+        constantWidth: e.constantWidth,
+        normal: e.normal,
+      );
+    default:
+      return null;
+  }
+}
+
+/// The length that brings the end of [e] nearest [pick] beside [to], for
+/// [lengthenEntity]. Null when that leaves nothing of it.
+double? lengthReaching(
+  CadEntity e,
+  (double, double) pick,
+  (double, double) to,
+) {
+  final now = lengthToChange(e);
+  if (now == null) return null;
+  final atEnd = _nearerEnd(pathOf(e)!, pick);
+  if (e is CadEllipse) {
+    // Where the line from the centre meets the ellipse.
+    final axis = e.majorAxis;
+    final minor = e.normal.cross(axis) * e.ratio;
+    final d = CadVec3(to.$1 - e.center.x, to.$2 - e.center.y);
+    final t = math.atan2(
+      d.dot(minor) / minor.dot(minor),
+      d.dot(axis) / axis.dot(axis),
+    );
+    final sweep = atEnd
+        ? _normAngle(t - e.startParam)
+        : _normAngle(e.endParam - t);
+    final from = atEnd ? e.startParam : e.endParam;
+    final table = _ChordTable(
+      _ellipseEval(e),
+      from,
+      from + (atEnd ? sweep : -sweep),
+    );
+    return table.length > 0 ? table.length : null;
+  }
+  final curves = curvesOf(e);
+  final i = atEnd ? curves.length - 1 : 0;
+  final c = curves[i];
+  final part = e is CadLine ? now : _lengthBetween([c], 0, 1);
+  final backwards = e is CadPolyline && e.vertices[i].bulge < 0;
+  var t = _along(c, to, backwards);
+  if (!atEnd) t = 1 - t;
+  // Going back past the start of an arc is going on past its end.
+  if (c is CadArcCurve && t < 0) t += _tau / c.sweep;
+  final length = now + (t - 1) * part;
+  return t > 1e-9 ? length : null;
+}
+
+/// The move that takes the points [from] to the points [to], one, two or
+/// three pairs (AutoCAD's ALIGN, seen from above): the first pair moves,
+/// the second turns, and with [scale] also scales. A third that would have
+/// to turn things over mirrors them. Null when a pair gives no direction.
+CadMatrix? alignment(
+  List<(double, double)> from,
+  List<(double, double)> to, {
+  bool scale = false,
+}) {
+  final (fx, fy) = from.first;
+  final (tx, ty) = to.first;
+  final move = CadTransforms.move(tx - fx, ty - fy);
+  if (from.length < 2) return move;
+  final a = (from[1].$1 - fx, from[1].$2 - fy);
+  final b = (to[1].$1 - tx, to[1].$2 - ty);
+  final la = _distance(a, (0, 0)), lb = _distance(b, (0, 0));
+  if (la == 0 || lb == 0) return null;
+  var m =
+      CadTransforms.rotate(
+        tx,
+        ty,
+        math.atan2(b.$2, b.$1) - math.atan2(a.$2, a.$1),
+      ) *
+      move;
+  if (scale) m = CadTransforms.scale(tx, ty, lb / la) * m;
+  if (from.length > 2) {
+    double side((double, double) u, (double, double) p, (double, double) o) =>
+        u.$1 * (p.$2 - o.$2) - u.$2 * (p.$1 - o.$1);
+    if (side(a, from[2], from[0]) * side(b, to[2], to[0]) < 0) {
+      m = CadTransforms.mirror(tx, ty, to[1].$1, to[1].$2) * m;
+    }
+  }
+  return m;
+}
+
 // --- break ---
 
 /// Whether [breakEntity] works on [e].
