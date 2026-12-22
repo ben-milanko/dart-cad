@@ -377,5 +377,11 @@
   "importPdfLeftOut": "未包含：{items}",
   "importPdfNothing": "在 {name} 中找不到可匯入的內容",
   "pdfNeedsPassword": "{name} 受密碼保護，無法開啟",
-  "picturesNotSaved": "檔案中不含 PDF 的以下影像：{files}"
+  "picturesNotSaved": "檔案中不含 PDF 的以下影像：{files}",
+  "pdfScaleFit": "佈滿圖紙",
+  "pdfScaleHelp": "用於模型。配置保留各自的比例。",
+  "pdfCutOff": "依此比例圖面大於圖紙，因此邊緣被裁掉。",
+  "pdfArea": "模型範圍",
+  "pdfAreaAll": "全部",
+  "pdfAreaView": "視窗顯示的部分"
 }

@@ -377,5 +377,11 @@
   "importPdfLeftOut": "Pominięto: {items}",
   "importPdfNothing": "W {name} nie znaleziono nic do zaimportowania",
   "pdfNeedsPassword": "Plik {name} jest chroniony hasłem i nie można go otworzyć",
-  "picturesNotSaved": "Tych obrazów z PDF nie ma w pliku: {files}"
+  "picturesNotSaved": "Tych obrazów z PDF nie ma w pliku: {files}",
+  "pdfScaleFit": "Dopasuj do papieru",
+  "pdfScaleHelp": "Dotyczy modelu. Arkusze zachowują własną skalę.",
+  "pdfCutOff": "W tej skali rysunek jest większy niż papier, więc jego brzegi są obcięte.",
+  "pdfArea": "Część modelu",
+  "pdfAreaAll": "Wszystko",
+  "pdfAreaView": "To, co widać w oknie"
 }

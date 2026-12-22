@@ -1368,4 +1368,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'Этих изображений из PDF нет в файле: $files';
   }
+
+  @override
+  String get pdfScaleFit => 'Вписать в лист';
+
+  @override
+  String get pdfScaleHelp => 'Для модели. Листы сохраняют собственный масштаб.';
+
+  @override
+  String get pdfCutOff =>
+      'В этом масштабе чертёж больше листа, поэтому края обрезаны.';
+
+  @override
+  String get pdfArea => 'Часть модели';
+
+  @override
+  String get pdfAreaAll => 'Всё';
+
+  @override
+  String get pdfAreaView => 'Видимое в окне';
 }

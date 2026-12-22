@@ -1357,4 +1357,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'Estas imágenes del PDF no están en el archivo: $files';
   }
+
+  @override
+  String get pdfScaleFit => 'Ajustar al papel';
+
+  @override
+  String get pdfScaleHelp =>
+      'Para el modelo. Las presentaciones conservan su propia escala.';
+
+  @override
+  String get pdfCutOff =>
+      'A esta escala el dibujo es más grande que el papel, así que los bordes quedan cortados.';
+
+  @override
+  String get pdfArea => 'Parte del modelo';
+
+  @override
+  String get pdfAreaAll => 'Todo';
+
+  @override
+  String get pdfAreaView => 'Lo que muestra la ventana';
 }

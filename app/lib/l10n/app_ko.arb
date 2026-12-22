@@ -377,5 +377,11 @@
   "importPdfLeftOut": "제외됨: {items}",
   "importPdfNothing": "{name}에서 가져올 내용을 찾지 못했습니다",
   "pdfNeedsPassword": "{name} 파일은 암호로 보호되어 열 수 없습니다",
-  "picturesNotSaved": "PDF의 다음 이미지는 파일에 없습니다: {files}"
+  "picturesNotSaved": "PDF의 다음 이미지는 파일에 없습니다: {files}",
+  "pdfScaleFit": "용지에 맞춤",
+  "pdfScaleHelp": "모형에 적용됩니다. 배치는 자체 축척을 유지합니다.",
+  "pdfCutOff": "이 축척에서는 도면이 용지보다 커서 가장자리가 잘립니다.",
+  "pdfArea": "모형 범위",
+  "pdfAreaAll": "전체",
+  "pdfAreaView": "창에 보이는 부분"
 }

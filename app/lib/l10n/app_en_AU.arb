@@ -377,5 +377,11 @@
   "importPdfLeftOut": "Left out: {items}",
   "importPdfNothing": "Nothing to import was found in {name}",
   "pdfNeedsPassword": "{name} is protected with a password, so it can't be opened",
-  "picturesNotSaved": "These pictures from the PDF aren't in the file: {files}"
+  "picturesNotSaved": "These pictures from the PDF aren't in the file: {files}",
+  "pdfScaleFit": "Fit to the paper",
+  "pdfScaleHelp": "For the model. Layouts keep their own scale.",
+  "pdfCutOff": "The drawing is bigger than the paper at this scale, so its edges are cut off.",
+  "pdfArea": "Part of the model",
+  "pdfAreaAll": "Everything",
+  "pdfAreaView": "What the window shows"
 }

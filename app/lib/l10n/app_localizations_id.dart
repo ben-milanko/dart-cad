@@ -1352,4 +1352,24 @@ class AppLocalizationsId extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'Citra dari PDF ini tidak ada di file: $files';
   }
+
+  @override
+  String get pdfScaleFit => 'Paskan ke kertas';
+
+  @override
+  String get pdfScaleHelp =>
+      'Untuk model. Layout tetap memakai skalanya sendiri.';
+
+  @override
+  String get pdfCutOff =>
+      'Pada skala ini gambar lebih besar dari kertas, jadi tepinya terpotong.';
+
+  @override
+  String get pdfArea => 'Bagian model';
+
+  @override
+  String get pdfAreaAll => 'Semuanya';
+
+  @override
+  String get pdfAreaView => 'Yang tampak di jendela';
 }
