@@ -234,5 +234,13 @@
   "sheetRoundHole": "Rundes Loch",
   "sheetRectangularHole": "Rechteckiges Loch",
   "sheetDeleteHole": "Loch löschen",
-  "sheetWidth": "Breite"
+  "sheetWidth": "Breite",
+  "sheetStartCorner": "Ecke am Anfang",
+  "sheetEndCorner": "Ecke am Ende",
+  "sheetCornerOpen": "Offen",
+  "sheetCornerMeet": "Kanten treffen sich",
+  "sheetCornerCovers": "Überdeckt die andere",
+  "sheetCornerCovered": "Von der anderen überdeckt",
+  "sheetGap": "Spalt",
+  "sheetCloseCorners": "Ecken schließen"
 }

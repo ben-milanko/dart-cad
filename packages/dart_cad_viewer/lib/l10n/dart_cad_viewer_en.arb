@@ -1184,5 +1184,182 @@
   "findClose": "Close (Esc)",
   "@findClose": {
     "description": "Find bar button tooltip."
+  },
+  "keywordAngle": "Angle",
+  "@keywordAngle": {
+    "description": "PLINE option: give the included angle of an arc."
+  },
+  "keywordDiameter": "Diameter",
+  "@keywordDiameter": {
+    "description": "CIRCLE option: give the diameter instead of the radius."
+  },
+  "keywordDirection": "Direction",
+  "@keywordDirection": {
+    "description": "PLINE option: give the direction an arc starts in."
+  },
+  "keywordHalfwidth": "Halfwidth",
+  "@keywordHalfwidth": {
+    "description": "PLINE option: give the width of a segment from its middle to its edge."
+  },
+  "keywordLength": "Length",
+  "@keywordLength": {
+    "description": "PLINE option: a segment of a given length straight ahead, or the chord length of an arc."
+  },
+  "keywordPoints": "Points",
+  "@keywordPoints": {
+    "description": "ROTATE and SCALE option: pick two points that give the new angle or length."
+  },
+  "keywordReference": "Reference",
+  "@keywordReference": {
+    "description": "ROTATE and SCALE option: give a present angle or length and what it is to become."
+  },
+  "keywordSecond": "Second point",
+  "@keywordSecond": {
+    "description": "PLINE option: give a point the arc passes through, then its end."
+  },
+  "keywordWidth": "Width",
+  "@keywordWidth": {
+    "description": "PLINE option: give the width of a segment."
+  },
+  "promptCircleFirst": "Specify first point on circle",
+  "@promptCircleFirst": {
+    "description": "Command prompt (CIRCLE through three points)."
+  },
+  "promptCircleSecond": "Specify second point on circle",
+  "@promptCircleSecond": {
+    "description": "Command prompt (CIRCLE through three points)."
+  },
+  "promptCircleThird": "Specify third point on circle",
+  "@promptCircleThird": {
+    "description": "Command prompt (CIRCLE through three points)."
+  },
+  "promptDiameter": "Specify diameter (type a value or pick a point)",
+  "@promptDiameter": {
+    "description": "Command prompt (CIRCLE, after its Diameter option)."
+  },
+  "promptDiameterFirst": "Specify first endpoint of diameter",
+  "@promptDiameterFirst": {
+    "description": "Command prompt (CIRCLE by the two ends of a diameter)."
+  },
+  "promptDiameterSecond": "Specify second endpoint of diameter",
+  "@promptDiameterSecond": {
+    "description": "Command prompt (CIRCLE by the two ends of a diameter)."
+  },
+  "promptWidthStart": "Specify starting width <{width}>",
+  "@promptWidthStart": {
+    "description": "Command prompt (PLINE Width). {width} is what Enter accepts.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "promptWidthEnd": "Specify ending width <{width}>",
+  "@promptWidthEnd": {
+    "description": "Command prompt (PLINE Width). {width} is what Enter accepts.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHalfwidthStart": "Specify starting half-width <{width}>",
+  "@promptHalfwidthStart": {
+    "description": "Command prompt (PLINE Halfwidth). {width} is what Enter accepts.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "promptHalfwidthEnd": "Specify ending half-width <{width}>",
+  "@promptHalfwidthEnd": {
+    "description": "Command prompt (PLINE Halfwidth). {width} is what Enter accepts.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "promptSegmentLength": "Specify length of segment",
+  "@promptSegmentLength": {
+    "description": "Command prompt (PLINE Length)."
+  },
+  "promptArcAngle": "Specify included angle",
+  "@promptArcAngle": {
+    "description": "Command prompt (PLINE arc): the angle the arc turns through."
+  },
+  "promptArcRadius": "Specify radius of arc",
+  "@promptArcRadius": {
+    "description": "Command prompt (PLINE arc)."
+  },
+  "promptArcDirection": "Specify start direction of arc",
+  "@promptArcDirection": {
+    "description": "Command prompt (PLINE arc): the tangent direction at its start."
+  },
+  "promptChordLength": "Specify length of chord",
+  "@promptChordLength": {
+    "description": "Command prompt (PLINE arc): straight distance between the ends of the arc."
+  },
+  "promptChordDirection": "Specify direction of chord",
+  "@promptChordDirection": {
+    "description": "Command prompt (PLINE arc): direction of the straight line between the ends of the arc."
+  },
+  "promptReferenceAngle": "Specify reference angle <0>",
+  "@promptReferenceAngle": {
+    "description": "Command prompt (ROTATE Reference). 0 is what Enter accepts."
+  },
+  "promptReferenceLength": "Specify reference length <1>",
+  "@promptReferenceLength": {
+    "description": "Command prompt (SCALE Reference). 1 is what Enter accepts."
+  },
+  "promptNewAngle": "Specify new angle",
+  "@promptNewAngle": {
+    "description": "Command prompt (ROTATE Reference): what the reference angle becomes."
+  },
+  "promptNewLength": "Specify new length",
+  "@promptNewLength": {
+    "description": "Command prompt (SCALE Reference): what the reference length becomes."
+  },
+  "notePolylineWidth": "Current line width is {width}",
+  "@notePolylineWidth": {
+    "description": "Command history when PLINE starts with a width set earlier.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "keywordAll": "All",
+  "@keywordAll": {
+    "description": "Option while selecting objects: select everything. Typed as ALL."
+  },
+  "keywordLast": "Last",
+  "@keywordLast": {
+    "description": "Option while selecting objects: the object drawn last."
+  },
+  "keywordPrevious": "Previous",
+  "@keywordPrevious": {
+    "description": "Option while selecting objects: what the last command worked on."
+  },
+  "keywordFence": "Fence",
+  "@keywordFence": {
+    "description": "Option while selecting objects: draw a line, and select what it crosses."
+  },
+  "keywordBase": "Base",
+  "@keywordBase": {
+    "description": "Option while moving a grip: measure from another point."
+  },
+  "keywordExit": "Exit",
+  "@keywordExit": {
+    "description": "Option while moving a grip: finish."
+  },
+  "promptStretchPoint": "Specify stretch point",
+  "@promptStretchPoint": {
+    "description": "Prompt while moving a grip of an object: where it goes."
+  },
+  "promptRemoveObjects": "Select objects to remove from the selection",
+  "@promptRemoveObjects": {
+    "description": "Prompt while picking objects to take out of the selection (REMOVE)."
   }
 }

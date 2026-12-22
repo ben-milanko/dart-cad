@@ -244,6 +244,33 @@ void main() {
     expect(at(305, 0)!.mode, CadOsnapMode.endpoint);
   });
 
+  test('a picture is fenced by its frame', () {
+    final display = CadDisplayList(
+      [
+        CadRaster(
+          'A',
+          0,
+          file: 'f',
+          x: 0,
+          y: 0,
+          across: (10, 0),
+          up: (0, 10),
+          outline: _xy([0, 0, 10, 0, 10, 10, 0, 10]),
+        ),
+        CadStroke('A', 0, _xy([0, 0, 10, 0, 10, 10, 0, 10]), closed: true),
+      ],
+      layers: const ['A'],
+    );
+    const e = CadPoint(p0, position: CadVec3.zero);
+    for (final p in display.primitives) {
+      p.source = e;
+    }
+    final pick = CadPickIndex(display);
+    expect(pick.selectFence([(2, 2), (4, 4)]), isEmpty);
+    expect(pick.selectFence([(2, 2), (4, 14)]), [e]);
+    expect(pick.selectPolygon([(-1, -1), (30, -1), (-1, 30)]), [e]);
+  });
+
   test('picking and box selection of segments, points and text', () {
     final display = CadDisplayList(
       [
@@ -283,6 +310,22 @@ void main() {
     expect(pick.select(19, 19, 21, 21, crossing: true), [es[1]]);
     expect(pick.select(39, 39, 40.5, 40.5, crossing: true), [es[2]]);
     expect(pick.select(64, 64, 66, 66, crossing: true), isEmpty);
+    // Fences and polygons.
+    expect(pick.selectFence([(5, 4), (5, 6)]), [es[0]]);
+    expect(pick.selectFence([(5, 1), (5, 4)]), isEmpty);
+    expect(pick.selectFence([(64, 66), (66, 64)]), isEmpty);
+    expect(pick.selectPolygon([(-1, -1), (11, -1), (11, 6), (-1, 6)]), [es[0]]);
+    // A notch leaves the second segment out.
+    expect(
+      pick.selectPolygon([(-1, -1), (11, -1), (11, 9), (5, 2), (-1, 9)]),
+      isEmpty,
+    );
+    expect(
+      pick.selectPolygon([(-1, -1), (11, -1), (11, 2), (-1, 6), (-1, -1)]),
+      isEmpty,
+    );
+    expect(pick.selectPolygon([(19, 19), (21, 19), (20, 22)]), [es[1]]);
+
     // A box touching no segment of the segments.
     expect(pick.select(4, 1, 6, 2, crossing: true), isEmpty);
   });

@@ -882,4 +882,128 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get findClose => '閉じる (Esc)';
+
+  @override
+  String get keywordAngle => '角度';
+
+  @override
+  String get keywordDiameter => '直径';
+
+  @override
+  String get keywordDirection => '方向';
+
+  @override
+  String get keywordHalfwidth => '半幅';
+
+  @override
+  String get keywordLength => '長さ';
+
+  @override
+  String get keywordPoints => '2 点';
+
+  @override
+  String get keywordReference => '参照';
+
+  @override
+  String get keywordSecond => '2 点目';
+
+  @override
+  String get keywordWidth => '幅';
+
+  @override
+  String get promptCircleFirst => '円周上の 1 点目を指定';
+
+  @override
+  String get promptCircleSecond => '円周上の 2 点目を指定';
+
+  @override
+  String get promptCircleThird => '円周上の 3 点目を指定';
+
+  @override
+  String get promptDiameter => '直径を指定（値を入力するか点を指示）';
+
+  @override
+  String get promptDiameterFirst => '直径の一端を指定';
+
+  @override
+  String get promptDiameterSecond => '直径の他端を指定';
+
+  @override
+  String promptWidthStart(String width) {
+    return '始点の幅を指定 <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return '終点の幅を指定 <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return '始点の半幅を指定 <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return '終点の半幅を指定 <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => '線分の長さを指定';
+
+  @override
+  String get promptArcAngle => '中心角を指定';
+
+  @override
+  String get promptArcRadius => '円弧の半径を指定';
+
+  @override
+  String get promptArcDirection => '円弧の始点の方向を指定';
+
+  @override
+  String get promptChordLength => '弦の長さを指定';
+
+  @override
+  String get promptChordDirection => '弦の方向を指定';
+
+  @override
+  String get promptReferenceAngle => '参照する角度を指定 <0>';
+
+  @override
+  String get promptReferenceLength => '参照する長さを指定 <1>';
+
+  @override
+  String get promptNewAngle => '新しい角度を指定';
+
+  @override
+  String get promptNewLength => '新しい長さを指定';
+
+  @override
+  String notePolylineWidth(String width) {
+    return '現在の線幅は $width です';
+  }
+
+  @override
+  String get keywordAll => 'すべて';
+
+  @override
+  String get keywordLast => '最後';
+
+  @override
+  String get keywordPrevious => '直前';
+
+  @override
+  String get keywordFence => 'フェンス';
+
+  @override
+  String get keywordBase => '基点';
+
+  @override
+  String get keywordExit => '終了';
+
+  @override
+  String get promptStretchPoint => 'ストレッチ点を指定';
+
+  @override
+  String get promptRemoveObjects => '選択から除外するオブジェクトを選択';
 }

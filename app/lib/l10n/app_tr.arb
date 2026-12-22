@@ -234,5 +234,13 @@
   "sheetRoundHole": "Yuvarlak delik",
   "sheetRectangularHole": "Dikdörtgen delik",
   "sheetDeleteHole": "Deliği sil",
-  "sheetWidth": "Genişlik"
+  "sheetWidth": "Genişlik",
+  "sheetStartCorner": "Başlangıç köşesi",
+  "sheetEndCorner": "Bitiş köşesi",
+  "sheetCornerOpen": "Açık",
+  "sheetCornerMeet": "Kenarlar birleşir",
+  "sheetCornerCovers": "Diğerini örter",
+  "sheetCornerCovered": "Diğeri örter",
+  "sheetGap": "Boşluk",
+  "sheetCloseCorners": "Köşeleri kapat"
 }

@@ -234,5 +234,13 @@
   "sheetRoundHole": "รูกลม",
   "sheetRectangularHole": "รูสี่เหลี่ยม",
   "sheetDeleteHole": "ลบรู",
-  "sheetWidth": "ความกว้าง"
+  "sheetWidth": "ความกว้าง",
+  "sheetStartCorner": "มุมต้น",
+  "sheetEndCorner": "มุมท้าย",
+  "sheetCornerOpen": "เปิด",
+  "sheetCornerMeet": "ขอบชนกัน",
+  "sheetCornerCovers": "ทับอีกปีก",
+  "sheetCornerCovered": "ถูกอีกปีกทับ",
+  "sheetGap": "ช่องว่าง",
+  "sheetCloseCorners": "ปิดมุม"
 }
