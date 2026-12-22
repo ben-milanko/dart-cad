@@ -1011,6 +1011,30 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   }
 
   @override
+  String get keywordAll => 'Все';
+
+  @override
+  String get keywordLast => 'Последний';
+
+  @override
+  String get keywordPrevious => 'Предыдущий';
+
+  @override
+  String get keywordFence => 'Линия';
+
+  @override
+  String get keywordBase => 'Базовая точка';
+
+  @override
+  String get keywordExit => 'Выход';
+
+  @override
+  String get promptStretchPoint => 'Точка растягивания';
+
+  @override
+  String get promptRemoveObjects => 'Выберите объекты для исключения из набора';
+
+  @override
   String get commandLengthen => 'Увеличить';
 
   @override

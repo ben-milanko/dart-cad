@@ -1883,8 +1883,8 @@ List<CadPolylineVertex>? hatchLoopOf(CadEntity e) => switch (e) {
 };
 
 /// A hatch filling [loop], less [holes], with [pattern]; [spacing] is the
-/// distance between pattern lines. It follows [boundary], with [seed] a
-/// point inside.
+/// distance between pattern lines. It follows [boundary] (see
+/// [CadRegionFinder.linkOf]), with [seed] a point inside.
 CadHatch hatchFor(
   CadEntityProps props,
   List<CadPolylineVertex> loop,
@@ -1892,6 +1892,7 @@ CadHatch hatchFor(
   double spacing, {
   List<List<CadPolylineVertex>> holes = const [],
   List<CadEntity> boundary = const [],
+  List<List<int>> loopSources = const [],
   CadVec3? seed,
 }) {
   CadHatchLine family(double angle) => CadHatchLine(
@@ -1914,6 +1915,7 @@ CadHatch hatchFor(
       CadHatchPattern.cross => [family(math.pi / 4), family(3 * math.pi / 4)],
     },
     boundary: boundary,
+    loopSources: loopSources,
     seed: seed,
   );
 }

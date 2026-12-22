@@ -1003,6 +1003,31 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   }
 
   @override
+  String get keywordAll => 'All';
+
+  @override
+  String get keywordLast => 'Last';
+
+  @override
+  String get keywordPrevious => 'Previous';
+
+  @override
+  String get keywordFence => 'Fence';
+
+  @override
+  String get keywordBase => 'Base';
+
+  @override
+  String get keywordExit => 'Exit';
+
+  @override
+  String get promptStretchPoint => 'Specify stretch point';
+
+  @override
+  String get promptRemoveObjects =>
+      'Select objects to remove from the selection';
+
+  @override
   String get commandLengthen => 'Lengthen';
 
   @override
@@ -2128,6 +2153,31 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   }
 
   @override
+  String get keywordAll => 'All';
+
+  @override
+  String get keywordLast => 'Last';
+
+  @override
+  String get keywordPrevious => 'Previous';
+
+  @override
+  String get keywordFence => 'Fence';
+
+  @override
+  String get keywordBase => 'Base';
+
+  @override
+  String get keywordExit => 'Exit';
+
+  @override
+  String get promptStretchPoint => 'Specify stretch point';
+
+  @override
+  String get promptRemoveObjects =>
+      'Select objects to remove from the selection';
+
+  @override
   String get commandLengthen => 'Lengthen';
 
   @override
@@ -3251,6 +3301,31 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String notePolylineWidth(String width) {
     return 'Current line width is $width';
   }
+
+  @override
+  String get keywordAll => 'All';
+
+  @override
+  String get keywordLast => 'Last';
+
+  @override
+  String get keywordPrevious => 'Previous';
+
+  @override
+  String get keywordFence => 'Fence';
+
+  @override
+  String get keywordBase => 'Base';
+
+  @override
+  String get keywordExit => 'Exit';
+
+  @override
+  String get promptStretchPoint => 'Specify stretch point';
+
+  @override
+  String get promptRemoveObjects =>
+      'Select objects to remove from the selection';
 
   @override
   String get commandLengthen => 'Lengthen';

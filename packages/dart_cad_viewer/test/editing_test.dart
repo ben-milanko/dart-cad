@@ -111,10 +111,12 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     expect(c.selection, isEmpty);
 
-    // Clicking empty space clears too.
+    // Tapping empty space clears too, where there is no Escape key.
     await _click(t, _g(t, c, const Offset(30, 0.2)));
-    await _click(t, _g(t, c, const Offset(20, 40)));
+    await t.tapAt(_g(t, c, const Offset(20, 40)));
+    await t.pump(const Duration(milliseconds: 500));
     expect(c.selection, isEmpty);
+    expect(c.placingSelection, isFalse);
   });
 
   testWidgets('window and crossing selection by mouse drag', (t) async {

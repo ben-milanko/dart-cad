@@ -37,14 +37,20 @@ abstract class CadCommand {
   /// cursor and with the prompt on phones; the history has it too.
   String? get result => null;
 
-  /// Options the prompt offers, by their English names (typed by
-  /// [keyFor], any longer start of the name or in full); [keywordLabel]
-  /// gives what to show.
+  /// The command's own options, by their English names (typed by [keyFor],
+  /// any longer start of the name or in full); [keywordLabel] gives what to
+  /// show.
   List<String> get keywords => const [];
 
   /// The least to type for the option [name], which [keyword] is called
-  /// with: its first letter, unless another option needs that.
-  String keyFor(String name) => name[0].toUpperCase();
+  /// with: its capital letters, unless another option needs those.
+  String keyFor(String name) => keywordKey(name);
+
+  /// Everything the prompt offers now: [keywords], and while [selecting]
+  /// the ways to select.
+  List<String> get options => selecting
+      ? [if (!c.placingSelection) ...keywords, ...c.selectionOptions]
+      : keywords;
 
   /// Point rubber bands and ortho measure from, and typed relative
   /// coordinates are relative to.
@@ -92,6 +98,7 @@ abstract class CadCommand {
     return true;
   }
 
+  /// Picks an option by its capital letters (see [keywordKey]).
   bool keyword(String k) => false;
 
   void text(String t) {}
@@ -114,6 +121,10 @@ abstract class CadCommand {
     return '${c.formatLength(d.distance)} < ${a.toStringAsFixed(1)}°';
   }
 }
+
+/// What to type for option [keyword]: its capital letters (`eXit` is X,
+/// `WPolygon` is WP).
+String keywordKey(String keyword) => RegExp('[A-Z]+').firstMatch(keyword)![0]!;
 
 /// Looks up a command by name or alias (AutoCAD's defaults).
 CadCommand? commandFor(String name, CadViewController c) =>
@@ -1413,14 +1424,20 @@ abstract class _SelectionCommand extends CadCommand {
   String get selectedPrompt;
 
   @override
-  String get prompt => _selecting ? s.promptSelectObjects : selectedPrompt;
+  String get prompt =>
+      _selecting ? c.selectionPrompt ?? s.promptSelectObjects : selectedPrompt;
 
   /// Called once the selection is settled.
   void begin() {}
 
+  void _begin() {
+    c.rememberSelection();
+    begin();
+  }
+
   @override
   void started() {
-    if (!_selecting) begin();
+    if (!_selecting) _begin();
   }
 
   @override
@@ -1430,7 +1447,7 @@ abstract class _SelectionCommand extends CadCommand {
         finish();
       } else {
         _selecting = false;
-        begin();
+        _begin();
       }
     } else {
       finish();
@@ -2459,7 +2476,9 @@ class HatchCommand extends _SelectionCommand {
   @override
   String get prompt {
     final pattern = hatchPatternLabel(c.hatchPattern, s);
-    return _object ? s.promptHatchSelect(pattern) : s.promptHatchPick(pattern);
+    return _object
+        ? c.selectionPrompt ?? s.promptHatchSelect(pattern)
+        : s.promptHatchPick(pattern);
   }
 
   @override
@@ -2499,7 +2518,7 @@ class HatchCommand extends _SelectionCommand {
 
   @override
   void enter() {
-    if (_object && c.selection.isNotEmpty) begin();
+    if (_object && c.selection.isNotEmpty) _begin();
     finish();
   }
 
@@ -2519,9 +2538,8 @@ class HatchCommand extends _SelectionCommand {
         : finder.gapsAround(p.dx, p.dy, share: 0.01);
     _result = null;
     if (region != null) {
-      final around = finder.entitiesOf(region);
       c.addEntities([
-        _fill(region, [for (final i in around) entities[i]], _v(p)),
+        _fill(finder, region, entities, _v(p)),
       ], label: s.commandHatch);
       // The hatch bounds nothing, so it needn't be looked at again.
       _finderVersion = c.contentVersion;
@@ -2541,16 +2559,24 @@ class HatchCommand extends _SelectionCommand {
     }
   }
 
-  CadHatch _fill(CadRegion r, List<CadEntity> boundary, CadVec3 seed) =>
-      hatchFor(
-        c.newProps,
-        r.outer,
-        c.hatchPattern,
-        c.textHeight,
-        holes: r.holes,
-        boundary: boundary,
-        seed: seed,
-      );
+  CadHatch _fill(
+    CadRegionFinder finder,
+    CadRegion r,
+    List<CadEntity> entities,
+    CadVec3 seed,
+  ) {
+    final link = finder.linkOf(r, entities);
+    return hatchFor(
+      c.newProps,
+      r.outer,
+      c.hatchPattern,
+      c.textHeight,
+      holes: r.holes,
+      boundary: link.boundary,
+      loopSources: link.loopSources,
+      seed: seed,
+    );
+  }
 
   @override
   void begin() {
@@ -2558,9 +2584,7 @@ class HatchCommand extends _SelectionCommand {
     final finder = CadRegionFinder(es, c.drawing);
     final made = [
       for (final r in finder.filled())
-        _fill(r, [
-          for (final i in finder.entitiesOf(r)) es[i],
-        ], CadVec3(r.interior.$1, r.interior.$2)),
+        _fill(finder, r, es, CadVec3(r.interior.$1, r.interior.$2)),
     ];
     if (made.isEmpty) {
       c.note(s.noteHatchNeedsClosed);
@@ -2628,6 +2652,7 @@ class StretchCommand extends CadCommand {
     } else if (_b == null) {
       _b = p;
       c.select(_targets);
+      c.rememberSelection();
     } else if (_from == null) {
       _from = p;
     } else {
@@ -2667,6 +2692,122 @@ class StretchCommand extends CadCommand {
       for (final e in _targets)
         ?stretchEntity(e, a.dx, a.dy, _b!.dx, _b!.dy, d.dx, d.dy),
     ];
+  }
+}
+
+/// Editing by a grip that was clicked: the next point is where it goes.
+/// Base measures from another point, and Copy leaves the object and adds
+/// changed copies until Enter.
+class GripCommand extends CadCommand {
+  GripCommand(super.c, this.entity, this.grip) : _base = Offset(grip.x, grip.y);
+
+  final CadEntity entity;
+  final CadGrip grip;
+
+  Offset _base;
+  bool _askBase = false;
+  bool _copy = false;
+  int _copies = 0;
+
+  /// Whether nothing has been done with the grip yet.
+  bool get untouched => !_askBase && !_copy && _base == _at;
+
+  Offset get _at => Offset(grip.x, grip.y);
+
+  @override
+  String get name => 'GRIP_STRETCH';
+
+  @override
+  String get prompt => _askBase ? s.promptBasePoint : s.promptStretchPoint;
+
+  @override
+  List<String> get keywords => _askBase
+      ? const []
+      : ['Base', if (!_copy) 'Copy', if (_copies > 0) 'Undo', 'eXit'];
+
+  @override
+  Offset? get base => _askBase ? null : _base;
+
+  CadEntity _moved(Offset p) {
+    final to = _at + (p - _base);
+    return moveGrip(entity, grip, to.dx, to.dy);
+  }
+
+  void _apply(CadEntity e) {
+    if (_copy) {
+      c.addEntities([e], label: s.commandCopy);
+      _copies++;
+    } else {
+      c.replaceEntity(entity, e, label: s.undoGripEdit);
+      finish();
+    }
+  }
+
+  @override
+  void point(Offset p) {
+    if (_askBase) {
+      _base = p;
+      _askBase = false;
+    } else if (p != _base) {
+      _apply(_moved(p));
+    } else if (!_copy) {
+      finish();
+    }
+  }
+
+  /// The centre of the circle or arc whose radius the grip changes.
+  Offset? get _center {
+    if (grip.kind != CadGripKind.radius) return null;
+    final g = gripsOf(entity).first;
+    return Offset(g.x, g.y);
+  }
+
+  /// A number is the new radius where the grip changes one, else how far to
+  /// go towards the cursor.
+  @override
+  bool value(double v) {
+    final center = _center;
+    if (_askBase || center == null) return super.value(v);
+    final d = _at - center;
+    if (v <= 0 || d.distance == 0) return false;
+    final to = center + d / d.distance * v;
+    _apply(moveGrip(entity, grip, to.dx, to.dy));
+    return true;
+  }
+
+  @override
+  bool keyword(String k) {
+    if (_askBase) return false;
+    switch (k) {
+      case 'B':
+        _askBase = true;
+      case 'C':
+        _copy = true;
+      case 'U' when _copies > 0:
+        // Keeps the command, which controller.undo() would cancel.
+        c.session.undo();
+        _copies--;
+      case 'X':
+        finish();
+      default:
+        return false;
+    }
+    return true;
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) => _askBase
+      ? const []
+      : [
+          _moved(cursor),
+          CadLine(c.newProps, start: _v(_base), end: _v(cursor)),
+        ];
+
+  @override
+  String? readout(Offset cursor) {
+    final center = _center;
+    if (_askBase || center == null) return super.readout(cursor);
+    return 'R ${c.formatLength((_at + (cursor - _base) - center).distance)}';
   }
 }
 
