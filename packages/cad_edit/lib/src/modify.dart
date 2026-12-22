@@ -87,6 +87,15 @@ List<CadCurve> curvesOf(CadEntity e) {
   }
 }
 
+/// The one of [curvesOf] that [p] is nearest to; null when [e] has none.
+CadCurve? curveAt(CadEntity e, (double, double) p) {
+  final curves = curvesOf(e);
+  if (curves.isEmpty) return null;
+  if (e is! CadPolyline) return curves.single;
+  final at = _nearestOnPolyline(e, curves, p).floor();
+  return curves[math.min(at, curves.length - 1)];
+}
+
 /// The arc a polyline bulge describes, counter-clockwise.
 CadArcCurve bulgeArc(double x0, double y0, double x1, double y1, double b) {
   final dx = x1 - x0, dy = y1 - y0;

@@ -83,6 +83,31 @@ double loopArea(Loop loop) {
   return area;
 }
 
+/// The first moments of [loop]'s area about the Y and X axes, arcs
+/// included: its centre times [loopArea].
+(double, double) loopMoments(Loop loop) {
+  var mx = 0.0, my = 0.0;
+  for (var i = 0; i < loop.length; i++) {
+    final a = loop[i], b = loop[(i + 1) % loop.length];
+    final cross = (a.x * b.y - b.x * a.y) / 6;
+    mx += (a.x + b.x) * cross;
+    my += (a.y + b.y) * cross;
+    if (a.bulge.abs() > 1e-9) {
+      // What the arc adds beside its chord: centred on the arc's centre,
+      // less chord^3 / 12 towards it.
+      final sweep = 4 * math.atan(a.bulge);
+      final dx = b.x - a.x, dy = b.y - a.y;
+      final chord2 = dx * dx + dy * dy;
+      final radius = math.sqrt(chord2) / (2 * math.sin(sweep / 2));
+      final area = radius * radius / 2 * (sweep - math.sin(sweep));
+      final k = (1 - a.bulge * a.bulge) / (4 * a.bulge);
+      mx += area * ((a.x + b.x) / 2 - dy * k) + dy * chord2 / 12;
+      my += area * ((a.y + b.y) / 2 + dx * k) - dx * chord2 / 12;
+    }
+  }
+  return (mx, my);
+}
+
 /// [loop] as straight segments within [tolerance] of its arcs, which also
 /// turn at most 10 degrees a step so that they look round. Points are
 /// plain vertices; the original ones are kept exactly.
@@ -183,3 +208,19 @@ bool loopsCross(Loop a, [Loop? b]) {
   }
   return false;
 }
+
+/// [loop] as numbers for `jsonEncode`: X, Y and, for an arc, its bulge.
+List<List<double>> loopToJson(Loop loop) => [
+  for (final v in loop) [v.x, v.y, if (v.bulge != 0) v.bulge],
+];
+
+/// Reads what [loopToJson] wrote. Throws a [TypeError] or an
+/// [ArgumentError] for anything else.
+Loop loopFromJson(Object? json) => [
+  for (final v in (json as List).cast<List<Object?>>())
+    CadPolylineVertex(
+      (v[0] as num).toDouble(),
+      (v[1] as num).toDouble(),
+      bulge: v.length > 2 ? (v[2] as num).toDouble() : 0,
+    ),
+];

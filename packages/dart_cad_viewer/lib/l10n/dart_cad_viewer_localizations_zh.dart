@@ -1222,6 +1222,199 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => '锁定';
+
+  @override
+  String get commandDonut => '圆环';
+
+  @override
+  String get helpSpline => '通过点的平滑曲线';
+
+  @override
+  String get helpXline => '没有端点的构造线';
+
+  @override
+  String get helpRay => '从一点开始且没有终点的线';
+
+  @override
+  String get helpDonut => '填充的圆环或圆盘';
+
+  @override
+  String get helpList => '显示对象的图层、位置和大小';
+
+  @override
+  String get helpId => '显示点的坐标';
+
+  @override
+  String get keywordHorizontal => '水平';
+
+  @override
+  String get keywordVertical => '垂直';
+
+  @override
+  String get keywordBisect => '二等分';
+
+  @override
+  String get keywordThrough => '通过';
+
+  @override
+  String get keywordMethod => '方法';
+
+  @override
+  String get keywordFitPoints => '拟合';
+
+  @override
+  String get keywordControl => '控制点';
+
+  @override
+  String get promptThroughPoint => '指定通过点';
+
+  @override
+  String get promptXlineAngle => '输入直线的角度 <0>';
+
+  @override
+  String get promptSelectLine => '选择一条直线';
+
+  @override
+  String get promptAngleVertex => '指定角的顶点';
+
+  @override
+  String get promptAngleStart => '指定角的起点';
+
+  @override
+  String get promptAngleEnd => '指定角的端点';
+
+  @override
+  String get promptOffsetOrThrough => '指定偏移距离 <通过>';
+
+  @override
+  String get noteNotALine => '该对象不是直线';
+
+  @override
+  String get promptSplineMethod => '通过拟合点绘制还是用控制点绘制？';
+
+  @override
+  String get promptFirstControlPoint => '指定第一个控制点';
+
+  @override
+  String get promptNextControlPoint => '指定下一个控制点';
+
+  @override
+  String get promptStartTangent => '指定起点切向（按 Enter 使用自然端点）';
+
+  @override
+  String get promptEndTangent => '指定端点切向（按 Enter 使用自然端点）';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return '指定圆环的内径 <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return '指定圆环的外径 <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => '指定圆环的中心点（按 Enter 结束）';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '对象：$countString，总长度 $length';
+  }
+
+  @override
+  String get helpDimradius => '圆或圆弧的半径';
+
+  @override
+  String get helpDimdiameter => '圆或圆弧的直径';
+
+  @override
+  String get helpDimangular => '直线之间、圆弧或顶点处的角度';
+
+  @override
+  String get helpDimordinate => '点的 X 或 Y 坐标';
+
+  @override
+  String get helpDimcontinue => '从上一个标注开始的连续标注';
+
+  @override
+  String get helpDimbaseline => '与上一个标注同起点的标注';
+
+  @override
+  String get keywordAligned => '对齐';
+
+  @override
+  String get keywordAngular => '角度标注';
+
+  @override
+  String get keywordOrdinate => '坐标';
+
+  @override
+  String get keywordContinue => '连续';
+
+  @override
+  String get keywordBaseline => '基线';
+
+  @override
+  String get keywordSelect => '选择';
+
+  @override
+  String get keywordXdatum => 'X 坐标';
+
+  @override
+  String get keywordYdatum => 'Y 坐标';
+
+  @override
+  String get promptDimArc => '选择圆弧或圆';
+
+  @override
+  String get promptDimAngle => '选择圆弧、圆或直线（按 Enter 指定顶点）';
+
+  @override
+  String get promptDimSecondLine => '选择第二条直线';
+
+  @override
+  String get promptDimVertex => '指定角的顶点';
+
+  @override
+  String get promptDimAngleFirst => '指定角的第一个端点';
+
+  @override
+  String get promptDimAngleSecond => '指定角的第二个端点';
+
+  @override
+  String get promptDimArcLocation => '指定标注弧线位置';
+
+  @override
+  String get promptDimFeature => '指定要测量的点';
+
+  @override
+  String get promptDimLeaderEnd => '指定引线端点';
+
+  @override
+  String get promptDimSelect => '在要使用的一端附近选择要继续的标注';
+
+  @override
+  String get noteDimArc => '请选择圆弧或圆。';
+
+  @override
+  String get noteDimAngle => '请选择圆弧、圆或直线。';
+
+  @override
+  String get noteDimLine => '请选择直线。';
+
+  @override
+  String get noteDimParallel => '这些直线平行，之间没有角度。';
+
+  @override
+  String get noteDimNone => '还没有可以继续的标注。';
+
+  @override
+  String get noteDimContinue => '半径标注和直径标注无法继续。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2438,4 +2631,197 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordLock => '鎖住';
+
+  @override
+  String get commandDonut => '環';
+
+  @override
+  String get helpSpline => '通過點的平滑曲線';
+
+  @override
+  String get helpXline => '沒有端點的建構線';
+
+  @override
+  String get helpRay => '從一點開始且沒有終點的線';
+
+  @override
+  String get helpDonut => '填滿的環或圓盤';
+
+  @override
+  String get helpList => '顯示物件的圖層、位置和大小';
+
+  @override
+  String get helpId => '顯示點的座標';
+
+  @override
+  String get keywordHorizontal => '水平';
+
+  @override
+  String get keywordVertical => '垂直';
+
+  @override
+  String get keywordBisect => '二等分';
+
+  @override
+  String get keywordThrough => '通過';
+
+  @override
+  String get keywordMethod => '方法';
+
+  @override
+  String get keywordFitPoints => '擬合';
+
+  @override
+  String get keywordControl => '控制點';
+
+  @override
+  String get promptThroughPoint => '指定通過點';
+
+  @override
+  String get promptXlineAngle => '輸入線的角度 <0>';
+
+  @override
+  String get promptSelectLine => '選取一條直線';
+
+  @override
+  String get promptAngleVertex => '指定角的頂點';
+
+  @override
+  String get promptAngleStart => '指定角的起點';
+
+  @override
+  String get promptAngleEnd => '指定角的端點';
+
+  @override
+  String get promptOffsetOrThrough => '指定偏移距離 <通過>';
+
+  @override
+  String get noteNotALine => '該物件不是直線';
+
+  @override
+  String get promptSplineMethod => '通過擬合點繪製還是以控制點繪製？';
+
+  @override
+  String get promptFirstControlPoint => '指定第一個控制點';
+
+  @override
+  String get promptNextControlPoint => '指定下一個控制點';
+
+  @override
+  String get promptStartTangent => '指定起點切向（按 Enter 使用自然端點）';
+
+  @override
+  String get promptEndTangent => '指定端點切向（按 Enter 使用自然端點）';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return '指定環的內徑 <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return '指定環的外徑 <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => '指定環的中心點（按 Enter 結束）';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '物件：$countString，總長度 $length';
+  }
+
+  @override
+  String get helpDimradius => '圓或弧的半徑';
+
+  @override
+  String get helpDimdiameter => '圓或弧的直徑';
+
+  @override
+  String get helpDimangular => '線之間、弧或頂點處的角度';
+
+  @override
+  String get helpDimordinate => '點的 X 或 Y 座標';
+
+  @override
+  String get helpDimcontinue => '從上一個標註開始的連續標註';
+
+  @override
+  String get helpDimbaseline => '與上一個標註同起點的標註';
+
+  @override
+  String get keywordAligned => '對齊';
+
+  @override
+  String get keywordAngular => '角度標註';
+
+  @override
+  String get keywordOrdinate => '座標';
+
+  @override
+  String get keywordContinue => '連續';
+
+  @override
+  String get keywordBaseline => '基線';
+
+  @override
+  String get keywordSelect => '選取';
+
+  @override
+  String get keywordXdatum => 'X 座標';
+
+  @override
+  String get keywordYdatum => 'Y 座標';
+
+  @override
+  String get promptDimArc => '選取弧或圓';
+
+  @override
+  String get promptDimAngle => '選取弧、圓或線（按 Enter 指定頂點）';
+
+  @override
+  String get promptDimSecondLine => '選取第二條線';
+
+  @override
+  String get promptDimVertex => '指定角的頂點';
+
+  @override
+  String get promptDimAngleFirst => '指定角的第一個端點';
+
+  @override
+  String get promptDimAngleSecond => '指定角的第二個端點';
+
+  @override
+  String get promptDimArcLocation => '指定標註弧線位置';
+
+  @override
+  String get promptDimFeature => '指定要測量的點';
+
+  @override
+  String get promptDimLeaderEnd => '指定引線端點';
+
+  @override
+  String get promptDimSelect => '在要使用的一端附近選取要繼續的標註';
+
+  @override
+  String get noteDimArc => '請選取弧或圓。';
+
+  @override
+  String get noteDimAngle => '請選取弧、圓或線。';
+
+  @override
+  String get noteDimLine => '請選取線。';
+
+  @override
+  String get noteDimParallel => '這些線平行，之間沒有角度。';
+
+  @override
+  String get noteDimNone => '還沒有可以繼續的標註。';
+
+  @override
+  String get noteDimContinue => '半徑標註和直徑標註無法繼續。';
 }

@@ -1271,4 +1271,208 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'Sperren';
+
+  @override
+  String get commandDonut => 'Ring';
+
+  @override
+  String get helpSpline => 'Glatte Kurve durch Punkte';
+
+  @override
+  String get helpXline => 'Konstruktionslinie ohne Enden';
+
+  @override
+  String get helpRay => 'Linie, die an einem Punkt beginnt und nie endet';
+
+  @override
+  String get helpDonut => 'Gefüllter Ring oder gefüllte Scheibe';
+
+  @override
+  String get helpList => 'Layer, Position und Größe von Objekten anzeigen';
+
+  @override
+  String get helpId => 'Koordinaten eines Punkts anzeigen';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertikal';
+
+  @override
+  String get keywordBisect => 'Winkelhalbierende';
+
+  @override
+  String get keywordThrough => 'Durch Punkt';
+
+  @override
+  String get keywordMethod => 'Methode';
+
+  @override
+  String get keywordFitPoints => 'Anpassen';
+
+  @override
+  String get keywordControl => 'Kontrollpunkte';
+
+  @override
+  String get promptThroughPoint => 'Durch Punkt angeben';
+
+  @override
+  String get promptXlineAngle => 'Winkel der Linie eingeben <0>';
+
+  @override
+  String get promptSelectLine => 'Gerade Linie wählen';
+
+  @override
+  String get promptAngleVertex => 'Scheitelpunkt des Winkels angeben';
+
+  @override
+  String get promptAngleStart => 'Startpunkt des Winkels angeben';
+
+  @override
+  String get promptAngleEnd => 'Endpunkt des Winkels angeben';
+
+  @override
+  String get promptOffsetOrThrough => 'Abstand angeben <Durch Punkt>';
+
+  @override
+  String get noteNotALine => 'Dieses Objekt ist keine gerade Linie';
+
+  @override
+  String get promptSplineMethod =>
+      'Durch Anpassungspunkte oder mit Kontrollpunkten zeichnen?';
+
+  @override
+  String get promptFirstControlPoint => 'Ersten Kontrollpunkt angeben';
+
+  @override
+  String get promptNextControlPoint => 'Nächsten Kontrollpunkt angeben';
+
+  @override
+  String get promptStartTangent =>
+      'Starttangente angeben (Enter für natürliches Ende)';
+
+  @override
+  String get promptEndTangent =>
+      'Endtangente angeben (Enter für natürliches Ende)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Innendurchmesser angeben <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Außendurchmesser angeben <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Zentrum des Rings angeben (Enter zum Beenden)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objekte: $countString, Gesamtlänge $length';
+  }
+
+  @override
+  String get helpDimradius => 'Radius eines Kreises oder Bogens';
+
+  @override
+  String get helpDimdiameter => 'Durchmesser eines Kreises oder Bogens';
+
+  @override
+  String get helpDimangular =>
+      'Winkel zwischen Linien, eines Bogens oder an einem Scheitelpunkt';
+
+  @override
+  String get helpDimordinate => 'X- oder Y-Koordinate eines Punkts';
+
+  @override
+  String get helpDimcontinue => 'Bemaßungen in Reihe ab der letzten';
+
+  @override
+  String get helpDimbaseline =>
+      'Bemaßungen mit demselben Ursprung wie die letzte';
+
+  @override
+  String get keywordAligned => 'Ausgerichtet';
+
+  @override
+  String get keywordAngular => 'Winkelbemaßung';
+
+  @override
+  String get keywordOrdinate => 'Koordinate';
+
+  @override
+  String get keywordContinue => 'Weiter';
+
+  @override
+  String get keywordBaseline => 'Basislinie';
+
+  @override
+  String get keywordSelect => 'Wählen';
+
+  @override
+  String get keywordXdatum => 'X-Koordinate';
+
+  @override
+  String get keywordYdatum => 'Y-Koordinate';
+
+  @override
+  String get promptDimArc => 'Bogen oder Kreis wählen';
+
+  @override
+  String get promptDimAngle =>
+      'Bogen, Kreis oder Linie wählen (Eingabetaste für Scheitelpunkt)';
+
+  @override
+  String get promptDimSecondLine => 'Zweite Linie wählen';
+
+  @override
+  String get promptDimVertex => 'Scheitelpunkt des Winkels angeben';
+
+  @override
+  String get promptDimAngleFirst => 'Ersten Winkelendpunkt angeben';
+
+  @override
+  String get promptDimAngleSecond => 'Zweiten Winkelendpunkt angeben';
+
+  @override
+  String get promptDimArcLocation => 'Position des Maßbogens angeben';
+
+  @override
+  String get promptDimFeature => 'Zu bemaßenden Punkt angeben';
+
+  @override
+  String get promptDimLeaderEnd => 'Endpunkt der Führungslinie angeben';
+
+  @override
+  String get promptDimSelect =>
+      'Bemaßung zum Fortsetzen nahe dem gewünschten Ende wählen';
+
+  @override
+  String get noteDimArc => 'Einen Bogen oder Kreis wählen.';
+
+  @override
+  String get noteDimAngle => 'Einen Bogen, einen Kreis oder eine Linie wählen.';
+
+  @override
+  String get noteDimLine => 'Eine Linie wählen.';
+
+  @override
+  String get noteDimParallel =>
+      'Diese Linien sind parallel, daher gibt es keinen Winkel zwischen ihnen.';
+
+  @override
+  String get noteDimNone =>
+      'Es gibt noch keine Bemaßung, die fortgesetzt werden kann.';
+
+  @override
+  String get noteDimContinue =>
+      'Radius- und Durchmesserbemaßungen können nicht fortgesetzt werden.';
 }

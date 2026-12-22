@@ -2362,6 +2362,372 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Lock'**
   String get keywordLock;
+
+  /// Command name in Undo labels (DONUT: a filled ring).
+  ///
+  /// In en, this message translates to:
+  /// **'Donut'**
+  String get commandDonut;
+
+  /// Help for SPLINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth curve through points'**
+  String get helpSpline;
+
+  /// Help for XLINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Construction line without ends'**
+  String get helpXline;
+
+  /// Help for RAY.
+  ///
+  /// In en, this message translates to:
+  /// **'Line that starts at a point and never ends'**
+  String get helpRay;
+
+  /// Help for DONUT.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled ring or disc'**
+  String get helpDonut;
+
+  /// Help for LIST.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the layer, position and size of objects'**
+  String get helpList;
+
+  /// Help for ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the coordinates of a point'**
+  String get helpId;
+
+  /// XLINE option: level lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal'**
+  String get keywordHorizontal;
+
+  /// XLINE option: upright lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical'**
+  String get keywordVertical;
+
+  /// XLINE option: a line that halves an angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bisect'**
+  String get keywordBisect;
+
+  /// XLINE Offset option: go through a point instead of keeping a distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Through'**
+  String get keywordThrough;
+
+  /// SPLINE option: choose between fit and control points.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get keywordMethod;
+
+  /// SPLINE Method option: the curve passes through the points.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get keywordFitPoints;
+
+  /// SPLINE Method option: control points pull the curve.
+  ///
+  /// In en, this message translates to:
+  /// **'Control'**
+  String get keywordControl;
+
+  /// Command prompt (XLINE, RAY).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify through point'**
+  String get promptThroughPoint;
+
+  /// Command prompt (XLINE Angle). 0 is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter angle of line <0>'**
+  String get promptXlineAngle;
+
+  /// Command prompt (XLINE Offset, and Angle Reference): click a straight line.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a straight line'**
+  String get promptSelectLine;
+
+  /// Command prompt (XLINE Bisect): the corner of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle vertex point'**
+  String get promptAngleVertex;
+
+  /// Command prompt (XLINE Bisect): a point on the first side of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle start point'**
+  String get promptAngleStart;
+
+  /// Command prompt (XLINE Bisect): a point on the second side of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle end point'**
+  String get promptAngleEnd;
+
+  /// Command prompt (XLINE Offset). Through is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify offset distance <Through>'**
+  String get promptOffsetOrThrough;
+
+  /// XLINE: the object clicked is not a straight line.
+  ///
+  /// In en, this message translates to:
+  /// **'That object isn\'t a straight line'**
+  String get noteNotALine;
+
+  /// Command prompt (SPLINE Method).
+  ///
+  /// In en, this message translates to:
+  /// **'Draw through fit points or by control points?'**
+  String get promptSplineMethod;
+
+  /// Command prompt (SPLINE by control points).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first control point'**
+  String get promptFirstControlPoint;
+
+  /// Command prompt (SPLINE by control points).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify next control point'**
+  String get promptNextControlPoint;
+
+  /// Command prompt (SPLINE): direction at the start. Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify start tangent (Enter for a natural end)'**
+  String get promptStartTangent;
+
+  /// Command prompt (SPLINE): direction at the end. Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify end tangent (Enter for a natural end)'**
+  String get promptEndTangent;
+
+  /// Command prompt (DONUT). {diameter} is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify inside diameter <{diameter}>'**
+  String promptDonutInner(String diameter);
+
+  /// Command prompt (DONUT). {diameter} is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify outside diameter <{diameter}>'**
+  String promptDonutOuter(String diameter);
+
+  /// Command prompt (DONUT). Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify center of donut (Enter to finish)'**
+  String get promptDonutCenter;
+
+  /// LIST: how many objects were selected and the length of all together.
+  ///
+  /// In en, this message translates to:
+  /// **'Objects: {count}, total length {length}'**
+  String noteListTotal(int count, String length);
+
+  /// Help for DIMRADIUS.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius of a circle or arc'**
+  String get helpDimradius;
+
+  /// Help for DIMDIAMETER.
+  ///
+  /// In en, this message translates to:
+  /// **'Diameter of a circle or arc'**
+  String get helpDimdiameter;
+
+  /// Help for DIMANGULAR.
+  ///
+  /// In en, this message translates to:
+  /// **'Angle between lines, of an arc or at a vertex'**
+  String get helpDimangular;
+
+  /// Help for DIMORDINATE (coordinates measured from the drawing's origin).
+  ///
+  /// In en, this message translates to:
+  /// **'X or Y coordinate of a point'**
+  String get helpDimordinate;
+
+  /// Help for DIMCONTINUE.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions in a row from the last one'**
+  String get helpDimcontinue;
+
+  /// Help for DIMBASELINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions from the same start as the last one'**
+  String get helpDimbaseline;
+
+  /// DIMLINEAR option: a dimension parallel to its two points.
+  ///
+  /// In en, this message translates to:
+  /// **'Aligned'**
+  String get keywordAligned;
+
+  /// DIMLINEAR option: a dimension of an angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Angular'**
+  String get keywordAngular;
+
+  /// DIMLINEAR option: a dimension of the X or Y coordinate of a point.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordinate'**
+  String get keywordOrdinate;
+
+  /// DIMLINEAR option: carry on from the last dimension, end to end.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get keywordContinue;
+
+  /// DIMLINEAR option: dimensions that share one start and are stacked outwards.
+  ///
+  /// In en, this message translates to:
+  /// **'Baseline'**
+  String get keywordBaseline;
+
+  /// DIMCONTINUE option: pick the dimension to go on from.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get keywordSelect;
+
+  /// DIMORDINATE option: measure the X coordinate.
+  ///
+  /// In en, this message translates to:
+  /// **'X coordinate'**
+  String get keywordXdatum;
+
+  /// DIMORDINATE option: measure the Y coordinate.
+  ///
+  /// In en, this message translates to:
+  /// **'Y coordinate'**
+  String get keywordYdatum;
+
+  /// Command prompt (DIMRADIUS, DIMDIAMETER).
+  ///
+  /// In en, this message translates to:
+  /// **'Select arc or circle'**
+  String get promptDimArc;
+
+  /// Command prompt (DIMANGULAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Select arc, circle or line (Enter to give a vertex)'**
+  String get promptDimAngle;
+
+  /// Command prompt (DIMANGULAR), after a first line was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select second line'**
+  String get promptDimSecondLine;
+
+  /// Command prompt (DIMANGULAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle vertex'**
+  String get promptDimVertex;
+
+  /// Command prompt (DIMANGULAR): a point on the first side of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first angle endpoint'**
+  String get promptDimAngleFirst;
+
+  /// Command prompt (DIMANGULAR): a point on the second side of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second angle endpoint'**
+  String get promptDimAngleSecond;
+
+  /// Command prompt (DIMANGULAR): where the curved dimension line goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify dimension arc location'**
+  String get promptDimArcLocation;
+
+  /// Command prompt (DIMORDINATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify the point to measure'**
+  String get promptDimFeature;
+
+  /// Command prompt (DIMORDINATE): where the line from the point to its text ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify leader endpoint'**
+  String get promptDimLeaderEnd;
+
+  /// Command prompt (DIMCONTINUE, DIMBASELINE), after the Select option.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the dimension to go on from, near the end to use'**
+  String get promptDimSelect;
+
+  /// Command line note (DIMRADIUS, DIMDIAMETER) when something else was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an arc or a circle.'**
+  String get noteDimArc;
+
+  /// Command line note (DIMANGULAR) when something else was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an arc, a circle or a line.'**
+  String get noteDimAngle;
+
+  /// Command line note (DIMANGULAR) when the second object picked isn't a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a line.'**
+  String get noteDimLine;
+
+  /// Command line note (DIMANGULAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Those lines are parallel, so there is no angle between them.'**
+  String get noteDimParallel;
+
+  /// Command line note (DIMCONTINUE, DIMBASELINE).
+  ///
+  /// In en, this message translates to:
+  /// **'There is no dimension to go on from yet.'**
+  String get noteDimNone;
+
+  /// Command line note (DIMCONTINUE, DIMBASELINE) when such a dimension was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius and diameter dimensions can\'t be continued.'**
+  String get noteDimContinue;
 }
 
 class _DartCadViewerLocalizationsDelegate

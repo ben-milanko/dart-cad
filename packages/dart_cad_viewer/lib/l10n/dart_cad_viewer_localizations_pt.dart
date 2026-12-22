@@ -1277,4 +1277,212 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'Bloquear';
+
+  @override
+  String get commandDonut => 'Anel';
+
+  @override
+  String get helpSpline => 'Curva suave por pontos';
+
+  @override
+  String get helpXline => 'Linha de construção sem extremidades';
+
+  @override
+  String get helpRay => 'Linha que começa em um ponto e não termina';
+
+  @override
+  String get helpDonut => 'Anel ou disco preenchido';
+
+  @override
+  String get helpList => 'Mostrar camada, posição e tamanho de objetos';
+
+  @override
+  String get helpId => 'Mostrar as coordenadas de um ponto';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertical';
+
+  @override
+  String get keywordBisect => 'Bissetriz';
+
+  @override
+  String get keywordThrough => 'Por ponto';
+
+  @override
+  String get keywordMethod => 'Método';
+
+  @override
+  String get keywordFitPoints => 'Ajuste';
+
+  @override
+  String get keywordControl => 'Controle';
+
+  @override
+  String get promptThroughPoint => 'Especifique o ponto de passagem';
+
+  @override
+  String get promptXlineAngle => 'Digite o ângulo da linha <0>';
+
+  @override
+  String get promptSelectLine => 'Selecione uma linha reta';
+
+  @override
+  String get promptAngleVertex => 'Especifique o vértice do ângulo';
+
+  @override
+  String get promptAngleStart => 'Especifique o ponto inicial do ângulo';
+
+  @override
+  String get promptAngleEnd => 'Especifique o ponto final do ângulo';
+
+  @override
+  String get promptOffsetOrThrough =>
+      'Especifique a distância de deslocamento <Por ponto>';
+
+  @override
+  String get noteNotALine => 'Esse objeto não é uma linha reta';
+
+  @override
+  String get promptSplineMethod =>
+      'Desenhar por pontos de ajuste ou por vértices de controle?';
+
+  @override
+  String get promptFirstControlPoint =>
+      'Especifique o primeiro vértice de controle';
+
+  @override
+  String get promptNextControlPoint =>
+      'Especifique o próximo vértice de controle';
+
+  @override
+  String get promptStartTangent =>
+      'Especifique a tangente inicial (Enter para um final natural)';
+
+  @override
+  String get promptEndTangent =>
+      'Especifique a tangente final (Enter para um final natural)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Especifique o diâmetro interno <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Especifique o diâmetro externo <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Especifique o centro do anel (Enter para concluir)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objetos: $countString, comprimento total $length';
+  }
+
+  @override
+  String get helpDimradius => 'Raio de um círculo ou arco';
+
+  @override
+  String get helpDimdiameter => 'Diâmetro de um círculo ou arco';
+
+  @override
+  String get helpDimangular =>
+      'Ângulo entre linhas, de um arco ou em um vértice';
+
+  @override
+  String get helpDimordinate => 'Coordenada X ou Y de um ponto';
+
+  @override
+  String get helpDimcontinue => 'Cotas em sequência a partir da última';
+
+  @override
+  String get helpDimbaseline => 'Cotas com a mesma origem da última';
+
+  @override
+  String get keywordAligned => 'Alinhada';
+
+  @override
+  String get keywordAngular => 'Angular';
+
+  @override
+  String get keywordOrdinate => 'Coordenada';
+
+  @override
+  String get keywordContinue => 'Contínua';
+
+  @override
+  String get keywordBaseline => 'Linha de base';
+
+  @override
+  String get keywordSelect => 'Selecionar';
+
+  @override
+  String get keywordXdatum => 'Coordenada X';
+
+  @override
+  String get keywordYdatum => 'Coordenada Y';
+
+  @override
+  String get promptDimArc => 'Selecione arco ou círculo';
+
+  @override
+  String get promptDimAngle =>
+      'Selecione arco, círculo ou linha (Enter para indicar um vértice)';
+
+  @override
+  String get promptDimSecondLine => 'Selecione a segunda linha';
+
+  @override
+  String get promptDimVertex => 'Especifique o vértice do ângulo';
+
+  @override
+  String get promptDimAngleFirst =>
+      'Especifique a primeira extremidade do ângulo';
+
+  @override
+  String get promptDimAngleSecond =>
+      'Especifique a segunda extremidade do ângulo';
+
+  @override
+  String get promptDimArcLocation => 'Especifique a posição do arco de cota';
+
+  @override
+  String get promptDimFeature => 'Especifique o ponto a cotar';
+
+  @override
+  String get promptDimLeaderEnd =>
+      'Especifique a extremidade da linha de chamada';
+
+  @override
+  String get promptDimSelect =>
+      'Selecione a cota a continuar, perto da extremidade a usar';
+
+  @override
+  String get noteDimArc => 'Selecione um arco ou um círculo.';
+
+  @override
+  String get noteDimAngle => 'Selecione um arco, um círculo ou uma linha.';
+
+  @override
+  String get noteDimLine => 'Selecione uma linha.';
+
+  @override
+  String get noteDimParallel =>
+      'Essas linhas são paralelas, portanto não há ângulo entre elas.';
+
+  @override
+  String get noteDimNone => 'Ainda não há uma cota a partir da qual continuar.';
+
+  @override
+  String get noteDimContinue =>
+      'Cotas de raio e diâmetro não podem ser continuadas.';
 }
