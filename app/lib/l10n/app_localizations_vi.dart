@@ -586,4 +586,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editText => 'Sửa văn bản';
+
+  @override
+  String get cut => 'Cắt';
 }

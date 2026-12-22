@@ -591,4 +591,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get editText => 'Edit teks';
+
+  @override
+  String get cut => 'Potong';
 }

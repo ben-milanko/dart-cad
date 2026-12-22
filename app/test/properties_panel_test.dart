@@ -268,7 +268,7 @@ void main() {
     c.select([_first<CadPolyline>(c)]);
     await t.pump();
     expect(find.text('Area'), findsOneWidget);
-    expect(find.text('50.000'), findsOneWidget);
+    expect(find.textContaining('50.00 mm²'), findsOneWidget);
     await _submit(t, 'Global width', '-2');
     expect(_first<CadPolyline>(c).constantWidth, 2);
   });

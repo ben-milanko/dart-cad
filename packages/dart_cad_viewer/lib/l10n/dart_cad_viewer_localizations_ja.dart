@@ -772,4 +772,44 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'グリップ編集';
+
+  @override
+  String get promptAreaObject => '閉じたオブジェクトを選択';
+
+  @override
+  String get keywordObject => 'オブジェクト';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return '面積 $area、周長 $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return '合計面積 $area';
+  }
+
+  @override
+  String get noteAreaNotClosed => 'このオブジェクトは閉じていないため、面積がありません。';
+
+  @override
+  String get helpArea => '面積と周長を計測';
+
+  @override
+  String get helpFind => '図面内の文字を検索';
+
+  @override
+  String get findHint => '文字を検索';
+
+  @override
+  String get findNoMatches => '一致なし';
+
+  @override
+  String get findPrevious => '前の一致 (Shift+Enter)';
+
+  @override
+  String get findNext => '次の一致 (Enter)';
+
+  @override
+  String get findClose => '閉じる (Esc)';
 }

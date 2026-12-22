@@ -790,4 +790,45 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Sửa bằng grip';
+
+  @override
+  String get promptAreaObject => 'Chọn một đối tượng khép kín';
+
+  @override
+  String get keywordObject => 'Đối tượng';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Diện tích $area, chu vi $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Tổng diện tích $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'Đối tượng này không khép kín nên không có diện tích.';
+
+  @override
+  String get helpArea => 'Đo diện tích và chu vi';
+
+  @override
+  String get helpFind => 'Tìm văn bản trong bản vẽ';
+
+  @override
+  String get findHint => 'Tìm văn bản';
+
+  @override
+  String get findNoMatches => 'Không có kết quả';
+
+  @override
+  String get findPrevious => 'Kết quả trước (Shift+Enter)';
+
+  @override
+  String get findNext => 'Kết quả tiếp theo (Enter)';
+
+  @override
+  String get findClose => 'Đóng (Esc)';
 }

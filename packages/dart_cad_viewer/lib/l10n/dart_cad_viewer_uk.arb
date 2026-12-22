@@ -233,5 +233,17 @@
   "undoEdit": "Редагування",
   "undoAdd": "Додавання",
   "undoProperties": "Властивості",
-  "undoGripEdit": "Редагування ручками"
+  "undoGripEdit": "Редагування ручками",
+  "promptAreaObject": "Виберіть замкнений об’єкт",
+  "keywordObject": "Об’єкт",
+  "noteArea": "Площа {area}, периметр {perimeter}",
+  "noteAreaTotal": "Загальна площа {area}",
+  "noteAreaNotClosed": "Цей об’єкт не замкнений, тому не має площі.",
+  "helpArea": "Виміряти площу й периметр",
+  "helpFind": "Знайти текст у кресленні",
+  "findHint": "Знайти текст",
+  "findNoMatches": "Немає збігів",
+  "findPrevious": "Попередній збіг (Shift+Enter)",
+  "findNext": "Наступний збіг (Enter)",
+  "findClose": "Закрити (Esc)"
 }

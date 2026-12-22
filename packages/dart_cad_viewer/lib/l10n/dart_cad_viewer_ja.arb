@@ -233,5 +233,17 @@
   "undoEdit": "編集",
   "undoAdd": "追加",
   "undoProperties": "プロパティ",
-  "undoGripEdit": "グリップ編集"
+  "undoGripEdit": "グリップ編集",
+  "promptAreaObject": "閉じたオブジェクトを選択",
+  "keywordObject": "オブジェクト",
+  "noteArea": "面積 {area}、周長 {perimeter}",
+  "noteAreaTotal": "合計面積 {area}",
+  "noteAreaNotClosed": "このオブジェクトは閉じていないため、面積がありません。",
+  "helpArea": "面積と周長を計測",
+  "helpFind": "図面内の文字を検索",
+  "findHint": "文字を検索",
+  "findNoMatches": "一致なし",
+  "findPrevious": "前の一致 (Shift+Enter)",
+  "findNext": "次の一致 (Enter)",
+  "findClose": "閉じる (Esc)"
 }

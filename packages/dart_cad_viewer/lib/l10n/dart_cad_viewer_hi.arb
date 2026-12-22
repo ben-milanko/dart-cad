@@ -233,5 +233,17 @@
   "undoEdit": "संपादन",
   "undoAdd": "जोड़ें",
   "undoProperties": "गुण",
-  "undoGripEdit": "ग्रिप संपादन"
+  "undoGripEdit": "ग्रिप संपादन",
+  "promptAreaObject": "बंद ऑब्जेक्ट चुनें",
+  "keywordObject": "ऑब्जेक्ट",
+  "noteArea": "क्षेत्रफल {area}, परिमाप {perimeter}",
+  "noteAreaTotal": "कुल क्षेत्रफल {area}",
+  "noteAreaNotClosed": "यह ऑब्जेक्ट बंद नहीं है, इसलिए इसका क्षेत्रफल नहीं है।",
+  "helpArea": "क्षेत्रफल और परिमाप मापें",
+  "helpFind": "ड्रॉइंग में टेक्स्ट खोजें",
+  "findHint": "टेक्स्ट खोजें",
+  "findNoMatches": "कोई मिलान नहीं",
+  "findPrevious": "पिछला मिलान (Shift+Enter)",
+  "findNext": "अगला मिलान (Enter)",
+  "findClose": "बंद करें (Esc)"
 }

@@ -151,5 +151,6 @@
   "propPointY": "Y",
   "propExtentsMin": "الحد الأدنى للامتداد",
   "propExtentsMax": "الحد الأقصى للامتداد",
-  "editText": "تحرير النص"
+  "editText": "تحرير النص",
+  "cut": "قص"
 }

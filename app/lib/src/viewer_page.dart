@@ -400,13 +400,22 @@ class _ViewerPageState extends State<ViewerPage> {
     _clipboard = CadClipboard(c.drawing, c.selection);
   }
 
+  void _cut() {
+    final clip = _controller?.cut(label: _l.cut);
+    if (clip != null) _clipboard = clip;
+  }
+
+  void _find() {
+    _controller?.openFind();
+  }
+
   /// Pastes the clipboard so its extents' lower-left corner lands at the
   /// cursor (or in place when the cursor isn't over the drawing).
-  void _paste() {
+  void _paste({Offset? at}) {
     final c = _controller;
     final clip = _clipboard;
     if (c == null || clip == null) return;
-    final at = c.pointer.value?.world;
+    at ??= c.pointer.value?.world;
     var dx = 0.0, dy = 0.0;
     if (at != null) {
       var minX = double.infinity, minY = double.infinity;
@@ -431,6 +440,9 @@ class _ViewerPageState extends State<ViewerPage> {
     final last = c.lastCommand;
     final l = _l;
     final undoLabel = c.session.undoLabel;
+    // Paste goes where the menu was opened, not where its item was clicked.
+    final canvas = _canvasFocus.context?.findRenderObject() as RenderBox?;
+    final at = canvas == null ? null : c.toWorld(canvas.globalToLocal(global));
     final pick = await showMenu<String>(
       context: context,
       position: RelativeRect.fromLTRB(
@@ -461,13 +473,23 @@ class _ViewerPageState extends State<ViewerPage> {
               ),
             ),
           const PopupMenuDivider(),
+          PopupMenuItem(value: '_cut', child: Text(l.cut)),
+          if (_clipboard != null)
+            PopupMenuItem(value: '_paste', child: Text(l.undoPaste)),
           PopupMenuItem(value: '_deselect', child: Text(l.deselectAll)),
-        ] else
+        ] else ...[
+          if (_clipboard != null)
+            PopupMenuItem(value: '_paste', child: Text(l.undoPaste)),
           PopupMenuItem(value: '_all', child: Text(l.selectAll)),
+        ],
       ],
     );
     if (pick == null) return;
     switch (pick) {
+      case '_cut':
+        _cut();
+      case '_paste':
+        _paste(at: at);
       case '_deselect':
         c.clearSelection();
       case '_all':
@@ -652,9 +674,17 @@ class _ViewerPageState extends State<ViewerPage> {
                                       top: 12,
                                       left: 12,
                                       right: 12,
-                                      child: _ToolHint(
-                                        controller: c,
-                                        showCommand: compact,
+                                      child: Column(
+                                        children: [
+                                          _FindBar(
+                                            controller: c,
+                                            onClosed: _focusCanvas,
+                                          ),
+                                          _ToolHint(
+                                            controller: c,
+                                            showCommand: compact,
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
@@ -846,19 +876,23 @@ class _ViewerPageState extends State<ViewerPage> {
         const SingleActivator(LogicalKeyboardKey.keyN, meta: true): _newDrawing,
         const SingleActivator(LogicalKeyboardKey.keyN, control: true):
             _newDrawing,
-        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): _undo,
-        const SingleActivator(LogicalKeyboardKey.keyZ, control: true): _undo,
-        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true):
+        const _DrawingKey(LogicalKeyboardKey.keyZ, meta: true): _undo,
+        const _DrawingKey(LogicalKeyboardKey.keyZ, control: true): _undo,
+        const _DrawingKey(LogicalKeyboardKey.keyZ, meta: true, shift: true):
             _redo,
-        const SingleActivator(LogicalKeyboardKey.keyY, control: true): _redo,
-        const SingleActivator(LogicalKeyboardKey.keyA, meta: true): () =>
+        const _DrawingKey(LogicalKeyboardKey.keyY, control: true): _redo,
+        const _DrawingKey(LogicalKeyboardKey.keyA, meta: true): () =>
             _controller?.selectAll(),
-        const SingleActivator(LogicalKeyboardKey.keyA, control: true): () =>
+        const _DrawingKey(LogicalKeyboardKey.keyA, control: true): () =>
             _controller?.selectAll(),
-        const SingleActivator(LogicalKeyboardKey.keyC, meta: true): _copy,
-        const SingleActivator(LogicalKeyboardKey.keyC, control: true): _copy,
-        const SingleActivator(LogicalKeyboardKey.keyV, meta: true): _paste,
-        const SingleActivator(LogicalKeyboardKey.keyV, control: true): _paste,
+        const _DrawingKey(LogicalKeyboardKey.keyC, meta: true): _copy,
+        const _DrawingKey(LogicalKeyboardKey.keyC, control: true): _copy,
+        const _DrawingKey(LogicalKeyboardKey.keyX, meta: true): _cut,
+        const _DrawingKey(LogicalKeyboardKey.keyX, control: true): _cut,
+        const SingleActivator(LogicalKeyboardKey.keyF, meta: true): _find,
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true): _find,
+        const _DrawingKey(LogicalKeyboardKey.keyV, meta: true): _paste,
+        const _DrawingKey(LogicalKeyboardKey.keyV, control: true): _paste,
       },
       child: Scaffold(
         key: _scaffold,
@@ -882,6 +916,7 @@ class _ViewerPageState extends State<ViewerPage> {
               onOpen: _pick,
               onSave: c == null ? null : _save,
               onSaveAs: c == null ? null : _saveAs,
+              onFind: c == null ? null : _find,
               language: widget.language,
             ),
             const SizedBox(width: 8),
@@ -933,6 +968,12 @@ class _ViewerPageState extends State<ViewerPage> {
       icon: const Icon(Icons.fit_screen),
       onPressed: c.zoomExtents,
     ),
+    if (roomy)
+      IconButton(
+        tooltip: cadL10n(context).findHint,
+        icon: const Icon(Icons.find_in_page_outlined),
+        onPressed: _find,
+      ),
     _DisplayMenu(controller: c),
     _InfoButton(controller: c, onPressed: _info),
     IconButton(
@@ -948,6 +989,20 @@ class _ViewerPageState extends State<ViewerPage> {
     _InfoButton(controller: c, onPressed: _info),
     _DisplayMenu(controller: c),
   ];
+}
+
+/// A shortcut for the drawing that text fields have too (Cut, Undo...).
+/// While one has focus the key is left to it: Ctrl+X in the Properties
+/// palette cuts the text there, not the selected objects.
+class _DrawingKey extends SingleActivator {
+  const _DrawingKey(super.trigger, {super.meta, super.control, super.shift});
+
+  @override
+  bool accepts(KeyEvent event, HardwareKeyboard state) =>
+      super.accepts(event, state) &&
+      FocusManager.instance.primaryFocus?.context
+              ?.findAncestorStateOfType<EditableTextState>() ==
+          null;
 }
 
 class _Title extends StatelessWidget {
@@ -1020,17 +1075,18 @@ class _UndoRedo extends StatelessWidget {
   }
 }
 
-/// New, open (and save, where available).
+/// New, open, save (where available) and find.
 class _FileMenu extends StatelessWidget {
   const _FileMenu({
     required this.onNew,
     required this.onOpen,
     this.onSave,
     this.onSaveAs,
+    this.onFind,
     this.language,
   });
   final VoidCallback onNew, onOpen;
-  final VoidCallback? onSave, onSaveAs;
+  final VoidCallback? onSave, onSaveAs, onFind;
   final AppLanguage? language;
 
   @override
@@ -1081,6 +1137,17 @@ class _FileMenu extends StatelessWidget {
           ),
           onPressed: onSaveAs,
           child: Text(l.saveAsDxf),
+        ),
+        const Divider(height: 1),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.find_in_page_outlined, size: 18),
+          shortcut: SingleActivator(
+            LogicalKeyboardKey.keyF,
+            meta: mac,
+            control: !mac,
+          ),
+          onPressed: onFind,
+          child: Text(cadL10n(context).findHint),
         ),
         if (lang != null) ...[
           const Divider(height: 1),
@@ -1311,6 +1378,28 @@ class _CompactToolbar extends StatelessWidget {
   }
 }
 
+/// The find bar, while finding.
+class _FindBar extends StatelessWidget {
+  const _FindBar({required this.controller, required this.onClosed});
+  final CadViewController controller;
+  final VoidCallback onClosed;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: controller,
+    builder: (context, _) => controller.finding
+        ? Align(
+            alignment: AlignmentDirectional.topEnd,
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 420),
+              margin: const EdgeInsets.only(bottom: 8),
+              child: CadFindBar(controller: controller, onClosed: onClosed),
+            ),
+          )
+        : const SizedBox.shrink(),
+  );
+}
+
 /// What the current tool wants next, and the measurement result.
 class _ToolHint extends StatelessWidget {
   const _ToolHint({required this.controller, this.showCommand = false});
@@ -1370,6 +1459,15 @@ class _ToolHint extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (c.tool == CadTool.measure && c.editable)
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.onInverseSurface,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onPressed: () => c.runCommand('AREA'),
+                      child: Text(l.propArea),
+                    ),
                   IconButton(
                     tooltip: l.doneEsc,
                     iconSize: 18,
@@ -1577,7 +1675,7 @@ class _CommandPill extends StatelessWidget {
             spacing: 4,
             children: [
               Text(
-                '${cmd.name}: ${cmd.prompt}',
+                [?cmd.result, '${cmd.name}: ${cmd.prompt}'].join('\n'),
                 style: theme.textTheme.bodyMedium?.copyWith(color: on),
               ),
               for (final k in cmd.keywords)

@@ -605,4 +605,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get editText => 'Редагувати текст';
+
+  @override
+  String get cut => 'Вирізати';
 }
