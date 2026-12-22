@@ -548,6 +548,53 @@ void main() {
     expect(find.byType(SheetMetalPage), findsOneWidget);
   });
 
+  testWidgets('stretches a flange with a shape of its own', (t) async {
+    final m = _model()
+      ..change(
+        (p) => p.addFlange(
+          SheetFlange(
+            edge: 1,
+            length: 30,
+            measure: FlangeLength.tangent,
+            outline: [
+              const CadPolylineVertex(0, 0),
+              const CadPolylineVertex(100, 0),
+              const CadPolylineVertex(100, 20),
+              const CadPolylineVertex(90, 30),
+              const CadPolylineVertex(0, 30),
+            ],
+          ),
+        ),
+      )
+      ..selected = const [0];
+    setWindow(t, const Size(1280, 1800));
+    await t.pumpWidget(
+      MaterialApp(
+        home: SheetMetalPage(
+          model: m,
+          name: 'part',
+          onOpen: (_) {},
+          onPlace: (_) {},
+        ),
+      ),
+    );
+    await settle(t);
+    expect(find.text('Start miter'), findsNothing);
+    expect(find.text('Length from'), findsNothing);
+    final row = find.ancestor(
+      of: find.text('Length').first,
+      matching: find.byType(Row),
+    );
+    await t.enterText(
+      find.descendant(of: row, matching: find.byType(TextField)).first,
+      '45',
+    );
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(m.part.flanges.single.length, 45);
+    expect(m.part.outlineAt(const [0])[2].y, 35);
+  });
+
   testWidgets('closes corners between flanges', (t) async {
     setWindow(t, const Size(1280, 1400));
     final m = _model();
