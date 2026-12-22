@@ -18,6 +18,7 @@ const _view = CadViewport(
   viewHeight: 100,
   viewTarget: CadVec3(1, 2),
   twist: 0.3,
+  style: CadViewStyle.hidden,
   frozenLayers: ['A'],
   locked: true,
 );
@@ -37,6 +38,7 @@ void main() {
   test('copying keeps what is not replaced', () {
     final v = copyViewport(_view, on: false, twist: 1);
     expect((v.on, v.twist, v.locked), (false, 1.0, true));
+    expect(v.style, CadViewStyle.hidden);
     expect(
       (v.width, v.viewHeight, v.viewTarget),
       (20.0, 100.0, _view.viewTarget),

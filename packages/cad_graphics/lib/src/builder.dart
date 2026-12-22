@@ -222,7 +222,13 @@ class CadDisplayListBuilder {
       // transform (sheets often show the same model through many
       // viewports, and every layout of a drawing views the same model).
       final model = _planModel ??= _buildPlanModel();
-      if (model.isEmpty) return;
+      final window = _windowInPlan(vp);
+      final children = [
+        for (final p in model)
+          if (_meets(p, window)) _mapPrimitive(p, m),
+      ];
+      _layers.addAll(_planModelLayers);
+      if (children.isEmpty) return;
       final hw = vp.width / 2, hh = vp.height / 2;
       final cx = vp.center.x, cy = vp.center.y;
       _out.add(
@@ -238,10 +244,9 @@ class CadDisplayListBuilder {
             cx - hw,
             cy + hh,
           ]),
-          [for (final p in model) _mapPrimitive(p, m)],
+          children,
         ),
       );
-      _layers.addAll(_planModelLayers);
       return;
     }
     final saved = List.of(_out);
@@ -261,7 +266,11 @@ class CadDisplayListBuilder {
     _shader = null;
     _frozen = _frozenHere;
     // Notes and flat drawing stay readable on top of the parts.
-    final children = [...?shader?.build(), ..._finished()];
+    final window = _around(vp.center, vp.width, vp.height);
+    final children = [
+      for (final p in [...?shader?.build(), ..._finished()])
+        if (_meets(p, window)) p,
+    ];
     _out
       ..clear()
       ..addAll(saved);
@@ -290,6 +299,34 @@ class CadDisplayListBuilder {
         children,
       ),
     );
+  }
+
+  /// The box of this size round [c] and half as much again on every side: how
+  /// far text reaches is only an estimate.
+  static CadBounds _around(CadVec3 c, double width, double height) =>
+      CadBounds()
+        ..add(c.x - width, c.y - height)
+        ..add(c.x + width, c.y + height);
+
+  /// What the plan view [vp] can show of model space.
+  static CadBounds _windowInPlan(CadViewport vp) {
+    final c = math.cos(vp.twist), s = math.sin(vp.twist);
+    final v = vp.viewCenter, w = vp.width / vp.scale, h = vp.viewHeight;
+    return _around(
+      vp.viewTarget + CadVec3(v.x * c + v.y * s, v.y * c - v.x * s),
+      w * c.abs() + h * s.abs(),
+      w * s.abs() + h * c.abs(),
+    );
+  }
+
+  /// Whether [p] can show in [window]. Sheets often look at one corner of a
+  /// large model, and the rest would only cost time.
+  static bool _meets(CadPrimitive p, CadBounds window) {
+    final b = p.reach;
+    return b.minX <= window.maxX &&
+        b.maxX >= window.minX &&
+        b.minY <= window.maxY &&
+        b.maxY >= window.minY;
   }
 
   bool _hasSurfaces(CadViewport vp) =>

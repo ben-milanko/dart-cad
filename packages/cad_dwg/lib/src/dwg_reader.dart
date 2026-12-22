@@ -283,7 +283,14 @@ class DwgDrawingBuilder {
           final c = x.$1.compareTo(y.$1);
           return c != 0 ? c : x.$2.compareTo(y.$2);
         });
-        recs = [for (final k in keyed) k.$3];
+        // The first viewport of a layout is the sheet itself, whatever was
+        // drawn or put behind since. It shows nothing.
+        final sheet = recs.where((r) => r.type == DwgType.viewport).firstOrNull;
+        recs = [
+          ?sheet,
+          for (final (_, _, r) in keyed)
+            if (r != sheet) r,
+        ];
       }
       final entities = <CadEntity>[];
       final byHandle = <int, CadEntity>{};
