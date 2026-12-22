@@ -6,6 +6,7 @@ import 'package:archive/archive.dart'
 import 'package:cad_model/cad_model.dart';
 
 import 'cfb.dart';
+import 'complex.dart';
 import 'default_colors.dart';
 import 'v7.dart' show DgnFormatException;
 
@@ -99,6 +100,9 @@ class _El {
   /// 2 is construction geometry, which plots leave out (a box drawn
   /// around a sheet's location label in the samples).
   bool get construction => props & 0x000F == 2;
+
+  /// Property bit 0x8000 (the H bit, as in V7): a closed element is a hole.
+  bool get hole => props & 0x8000 != 0;
   int get style => i32(44);
   int get weight => u32(48);
   int get color => u32(52);
@@ -943,6 +947,7 @@ class DgnV8Reader {
     }
     switch (e.type) {
       case _T.cellHeader:
+        return _groupedHole(e) ?? _convertAll(e.children);
       case _T.textNode:
         // Components are stored in design coordinates.
         return _convertAll(e.children);
@@ -998,7 +1003,7 @@ class DgnV8Reader {
               return el.center + a * math.cos(t) + b * math.sin(t);
             }(),
         ];
-        final fill = _fill(e, p, pts);
+        final fill = _fill(e, p, _loop(pts));
         return [?fill, el];
       case _T.arc:
         return [_arc(e, p)];
@@ -1023,58 +1028,95 @@ class DgnV8Reader {
   /// linkage (id 0x0041, colour in the byte at +8, as in V7).
   List<CadEntity> _closed(_El e, CadEntityProps p, List<CadVec3> pts) {
     final outline = _poly(p, pts, closed: true);
-    final fill = _fill(e, p, pts);
+    final fill = _fill(e, p, _loop(pts));
     return [?fill, outline];
   }
 
   /// A solid fill from a fill linkage (id 0x0041: a u32 at +4 then the
   /// fill colour at +8, 0xFFFFFFFF meaning the element's own colour).
-  CadHatch? _fill(_El e, CadEntityProps p, List<CadVec3> pts) {
+  CadHatch? _fill(_El e, CadEntityProps p, List<CadPolylineVertex> loop) {
     int? fill;
     for (final l in e.linkages) {
       if (l.id == 0x0041) fill = e.u32(l.at + 8);
     }
-    if (fill == null || pts.length < 3 || e.props & 0x8000 != 0) return null;
+    if (fill == null || loop.isEmpty || e.hole) return null;
     return CadHatch(
       CadEntityProps(
         layer: p.layer,
         color: fill == 0xFFFFFFFF ? p.color : _rgb(fill),
       ),
-      loops: [
-        [for (final v in pts) CadPolylineVertex(v.x, v.y)],
-      ],
+      loops: [loop],
       solid: true,
-      elevation: pts.first.z,
+      elevation: loop.first.z,
     );
   }
 
+  /// A fill boundary; empty for fewer than three points.
+  static List<CadPolylineVertex> _loop(List<CadVec3> pts) => pts.length < 3
+      ? const []
+      : [for (final v in pts) CadPolylineVertex(v.x, v.y, z: v.z)];
+
+  /// A grouped hole: a cell of one closed element followed only by closed
+  /// elements marked as holes, which are cut out of its fill (as in V7).
+  /// Null for any other cell.
+  List<CadEntity>? _groupedHole(_El cell) {
+    bool closed(_El e) =>
+        e.type == _T.shape || e.type == _T.complexShape || e.type == _T.ellipse;
+    final parts = cell.children;
+    if (parts.length < 2 || !closed(parts.first) || parts.first.hole) {
+      return null;
+    }
+    if (!parts.skip(1).every((e) => closed(e) && e.hole)) return null;
+    final solid = _convertAll([parts.first]);
+    final holes = [
+      for (final e in parts.skip(1)) _convertAll([e]),
+    ];
+    final out = [...solid, for (final h in holes) ...h];
+    final fill = solid.firstOrNull;
+    if (fill is! CadHatch) return out;
+    out[0] = CadHatch(
+      fill.props,
+      loops: [
+        ...fill.loops,
+        for (final h in holes)
+          if ((DgnPath()..addAll(h)).loop() case final loop
+              when loop.isNotEmpty)
+            loop,
+      ],
+      solid: true,
+      elevation: fill.elevation,
+    );
+    return out;
+  }
+
+  /// A complex chain or shape: its components are the edges of one path.
+  ///
+  /// A component that is closed or isn't an edge at all (a letter inside a
+  /// logo) draws on its own: joining it to the path would run stray lines
+  /// from one component to the next.
   List<CadEntity> _complex(_El header) {
     final p = _props(header);
-    final pts = <CadVec3>[];
+    final path = DgnPath();
     final other = <CadEntity>[];
-    void append(List<CadVec3> more) {
-      if (more.isEmpty) return;
-      if (pts.isNotEmpty && pts.last == more.first) {
-        pts.addAll(more.skip(1));
-      } else {
-        pts.addAll(more);
+    final only = header.children.length == 1;
+    for (final child in header.children) {
+      final edge = switch (child.type) {
+        _T.line ||
+        _T.lineString ||
+        _T.curve ||
+        _T.arc ||
+        _T.bsplineCurve ||
+        _T.complexChain => true,
+        _T.shape || _T.ellipse => only,
+        _ => false,
+      };
+      for (final ent in _convertAll([child])) {
+        if (!edge || !path.add(ent)) other.add(ent);
       }
     }
-
-    for (final ent in _convertAll(header.children)) {
-      switch (ent) {
-        case CadLine(:final start, :final end):
-          append([start, end]);
-        case CadPolyline(:final vertices):
-          append([for (final v in vertices) CadVec3(v.x, v.y, v.z)]);
-        default:
-          other.add(ent);
-      }
-    }
-    if (header.type == _T.complexShape && other.isEmpty && pts.length > 2) {
-      return _closed(header, p, pts);
-    }
-    return [if (pts.length > 1) _poly(p, pts), ...other];
+    final closed = header.type == _T.complexShape;
+    final fill = closed ? _fill(header, p, path.loop()) : null;
+    return [?fill, ...path.outline(p, closed: closed), ...other];
   }
 
   /// A B-spline curve: a header (type 27) with its poles (21) and
