@@ -233,6 +233,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveAsDxf => 'DXF के रूप में सहेजें…';
 
   @override
+  String get addShxFonts => 'SHX फ़ॉन्ट जोड़ें…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX फ़ॉन्ट जोड़े गए',
+      one: '$countString SHX फ़ॉन्ट जोड़ा गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'इनमें से कोई भी फ़ाइल SHX फ़ॉन्ट नहीं है';
+
+  @override
   String get language => 'भाषा';
 
   @override

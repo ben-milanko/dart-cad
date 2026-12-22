@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:cad_graphics/cad_graphics.dart';
 
@@ -16,6 +17,7 @@ class PlacedText {
     required this.slant,
     required this.spacing,
     required this.color,
+    this.isHidden = false,
   });
 
   final PdfFace face;
@@ -35,6 +37,20 @@ class PlacedText {
 
   /// As in `CadPrimitive.color`.
   final int color;
+
+  /// Not drawn, but there to be found and copied: the characters of
+  /// [PlacedStrokes].
+  final bool isHidden;
+}
+
+/// Characters drawn with lines.
+class PlacedStrokes {
+  PlacedStrokes(this.lines, this.x, this.y, this.color);
+
+  /// Interleaved x, y, from the start of the baseline.
+  final List<Float64List> lines;
+  double x, y;
+  final int color;
 }
 
 /// A straight line drawn with the text (underlines, fraction bars).
@@ -50,12 +66,13 @@ class PlacedRule {
 /// up, with the run's anchor at the origin and its width factor, slant and
 /// rotation left to apply.
 class TextLayout {
-  TextLayout._(this.texts, this.rules, this.width);
+  TextLayout._(this.texts, this.strokes, this.rules, this.width);
 
   factory TextLayout(CadTextRun run, PdfFontSet fonts) =>
       _Layouter(run, fonts).build();
 
   final List<PlacedText> texts;
+  final List<PlacedStrokes> strokes;
   final List<PlacedRule> rules;
 
   /// Of the widest line, or of the wrapping width.
@@ -73,6 +90,7 @@ class _Atom {
   _Atom(
     this.width, {
     this.texts = const [],
+    this.strokes = const [],
     this.rules = const [],
     this.above = 0,
     this.below = 0,
@@ -86,6 +104,7 @@ class _Atom {
 
   /// Placed from the atom's own start, on the baseline.
   final List<PlacedText> texts;
+  final List<PlacedStrokes> strokes;
   final List<PlacedRule> rules;
   final double above, below;
   final bool isSpace, isTab;
@@ -109,6 +128,12 @@ class _Line {
   bool get hasInk => atoms.any((a) => !a.isSpace && !a.isTab);
 }
 
+typedef _Shaped = ({
+  List<PlacedText> texts,
+  List<PlacedStrokes> strokes,
+  double width,
+});
+
 class _Layouter {
   _Layouter(this.run, this.fonts);
 
@@ -116,6 +141,7 @@ class _Layouter {
   final PdfFontSet fonts;
 
   final texts = <PlacedText>[];
+  final strokes = <PlacedStrokes>[];
   final rules = <PlacedRule>[];
 
   double get _widthFactor => run.widthFactor > 0 ? run.widthFactor : 1;
@@ -181,6 +207,11 @@ class _Layouter {
         ..x += dx
         ..y += dy;
     }
+    for (final s in strokes) {
+      s
+        ..x += dx
+        ..y += dy;
+    }
     for (final r in rules) {
       r
         ..x0 += dx
@@ -188,7 +219,7 @@ class _Layouter {
         ..y0 += dy
         ..y1 += dy;
     }
-    return TextLayout._(texts, rules, width);
+    return TextLayout._(texts, strokes, rules, width);
   }
 
   /// Breaks a paragraph into lines, left-aligned.
@@ -286,6 +317,13 @@ class _Layouter {
       for (final t in a.texts) {
         texts.add(
           t
+            ..x += x
+            ..y += y,
+        );
+      }
+      for (final s in a.strokes) {
+        strokes.add(
+          s
             ..x += x
             ..y += y,
         );
@@ -394,11 +432,12 @@ class _Layouter {
     bool isSpace = false,
     bool breakBefore = false,
   }) {
-    final (texts, width) = _shape(text, f);
+    final (:texts, :strokes, :width) = _shape(text, f);
     return _Atom(
       width,
       // A space only takes up room.
       texts: isSpace ? const [] : texts,
+      strokes: strokes,
       above: _ascent * f.heightScale,
       below: _descent * f.heightScale,
       isSpace: isSpace,
@@ -407,17 +446,75 @@ class _Layouter {
     );
   }
 
+  /// [text] from the origin, in lines when it is in an SHX font.
+  _Shaped _shape(String text, CadTextFormat f) {
+    final face = run.strokeFace(f);
+    if (face == null) {
+      final (texts, width) = _type(text, f);
+      return (texts: texts, strokes: const [], width: width);
+    }
+    final texts = <PlacedText>[];
+    final strokes = <PlacedStrokes>[];
+    final slant = math.tan(f.oblique);
+    var x = 0.0;
+    for (final piece in face.split(text)) {
+      final (type, typeWidth) = _type(
+        piece.text,
+        f,
+        fitTo: piece.isStroked
+            ? piece.width(f.tracking) * f.heightScale * f.widthFactor
+            : null,
+      );
+      for (final t in type) {
+        texts.add(t..x += x);
+      }
+      if (piece.isStroked) {
+        final lines = <Float64List>[];
+        piece.draw(tracking: f.tracking, (xy) {
+          for (var i = 0; i + 1 < xy.length; i += 2) {
+            xy[i] = (xy[i] * f.widthFactor + xy[i + 1] * slant) * f.heightScale;
+            xy[i + 1] *= f.heightScale;
+          }
+          lines.add(xy);
+        });
+        strokes.add(PlacedStrokes(lines, x, 0, _colorOf(f)));
+      }
+      x += typeWidth;
+    }
+    return (texts: texts, strokes: strokes, width: x);
+  }
+
   /// [text] from the origin, split where a character needs another font.
-  (List<PlacedText>, double) _shape(String text, CadTextFormat f) {
+  /// With [fitTo] it is hidden and that wide, to lie behind lines.
+  (List<PlacedText>, double) _type(
+    String text,
+    CadTextFormat f, {
+    double? fitTo,
+  }) {
     final font = fonts.choose(
       f.font ?? run.font,
       bold: f.bold,
       italic: f.italic,
     );
     final size = _em * f.heightScale;
-    final scaleX = f.widthFactor * font.widthFactor;
+    var scaleX = f.widthFactor * font.widthFactor;
     // Tracking scales the advance, which averages about 0.6 em.
     final spacing = (f.tracking - 1) * 0.6 * size;
+    if (fitTo != null) {
+      if (fitTo <= 0) return (const [], math.max(0, fitTo));
+      var own = 0.0;
+      for (final r in text.runes) {
+        final advance = font.faces
+            .map((c) => c.advance(_isSpace(r) ? 0x20 : r))
+            .nonNulls
+            .firstOrNull;
+        // Not found by searching, then, but it is drawn all the same.
+        if (advance == null) return (const [], fitTo);
+        own += advance * size + spacing;
+      }
+      if (own <= 0) return (const [], fitTo);
+      scaleX = fitTo / own;
+    }
     final out = <PlacedText>[];
     final part = StringBuffer();
     PdfFace? face;
@@ -437,6 +534,7 @@ class _Layouter {
           slant: math.tan(f.oblique),
           spacing: spacing,
           color: _colorOf(f),
+          isHidden: fitTo != null,
         ),
       );
       part.clear();
@@ -484,8 +582,8 @@ class _Layouter {
     final cap = s.format.heightScale;
     final pad = cap * 0.12;
     final diagonal = s.kind == CadStackKind.diagonal;
-    final (upper, upperWidth) = _shape(s.upper, s.format);
-    final (lower, lowerWidth) = _shape(s.lower, s.format);
+    final upper = _shape(s.upper, s.format), upperWidth = upper.width;
+    final lower = _shape(s.lower, s.format), lowerWidth = lower.width;
     final gap = cap * (s.kind == CadStackKind.fraction ? 0.5 : 0.3);
     var lowerY = 0.0, upperY = diagonal ? cap * 0.6 : cap + gap;
     final shift = switch (s.align) {
@@ -502,9 +600,14 @@ class _Layouter {
     final color = _colorOf(s.format);
     // Tolerances line up on the left, fractions are centred.
     final centered = s.kind == CadStackKind.fraction;
-    void move(List<PlacedText> half, double x, double y) {
-      for (final t in half) {
+    void move(_Shaped half, double x, double y) {
+      for (final t in half.texts) {
         t
+          ..x += x
+          ..y += y;
+      }
+      for (final s in half.strokes) {
+        s
           ..x += x
           ..y += y;
       }
@@ -524,7 +627,8 @@ class _Layouter {
     final width = inner + pad * 2;
     return _Atom(
       width,
-      texts: [...upper, ...lower],
+      texts: [...upper.texts, ...lower.texts],
+      strokes: [...upper.strokes, ...lower.strokes],
       rules: [
         if (diagonal)
           PlacedRule(

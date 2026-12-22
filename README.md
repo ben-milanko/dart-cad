@@ -18,7 +18,7 @@ it.
 > the DartCAD app (`app/`). Not yet: pre-R13 DWG, most DGN dimension
 > kinds (wire-note arrows are drawn), multiline offset lines, point
 > symbols in custom line styles, per-view level masks on DGN references,
-> the strokes of SHX fonts (a similar platform font stands in),
+> SHX fonts the user doesn't have (a similar platform font stands in),
 > images in formats the platform can't decode, mostly TIFF (their outline
 > and file name are drawn), frames around multileader text.
 > Leaders, multileaders, tables, multilines, tolerances, construction
@@ -70,7 +70,7 @@ link checker and artwork generator in `tool/site/`.
 6. ~~DGN V8 (OLE container, model and element streams, sheets and
    reference attachments).~~
 7. ~~Layout viewports, hatches, linetypes~~; ~~TrueType fonts and MTEXT
-   formatting; xrefs~~; SHX text.
+   formatting; xrefs; SHX text~~.
 8. ~~Trax integration: open DWG/DGN files from the file tile~~ (branch
    `feat/cad-viewer`, waiting on how Trax gets the packages).
 

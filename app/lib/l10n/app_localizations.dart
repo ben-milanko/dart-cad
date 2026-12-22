@@ -482,6 +482,24 @@ abstract class AppLocalizations {
   /// **'Save as DXF…'**
   String get saveAsDxf;
 
+  /// File menu item: picks AutoCAD font files (.shx) to draw text with.
+  ///
+  /// In en, this message translates to:
+  /// **'Add SHX fonts…'**
+  String get addShxFonts;
+
+  /// Brief message after adding font files.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 SHX font added} other{{count} SHX fonts added}}'**
+  String shxFontsAdded(int count);
+
+  /// Brief message when none of the files picked can be used.
+  ///
+  /// In en, this message translates to:
+  /// **'None of those files is an SHX font'**
+  String get noShxFonts;
+
   /// File menu submenu: the app language.
   ///
   /// In en, this message translates to:
