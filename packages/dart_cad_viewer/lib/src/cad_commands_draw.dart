@@ -549,3 +549,160 @@ class ListCommand extends _SelectionCommand {
     finish();
   }
 }
+
+enum _CloudBy { rectangle, polygon, object }
+
+/// REVCLOUD: a cloud round a rectangle, round picked corners, or in the
+/// place of an object.
+class CloudCommand extends CadCommand {
+  CloudCommand(super.c);
+
+  var _by = _CloudBy.rectangle;
+  final _pts = <Offset>[];
+  bool _askingArc = false;
+
+  /// Until one is given: some forty arcs from the top of the view to the
+  /// bottom.
+  double get _arc {
+    if (c.cloudArcLength case final set?) return set;
+    final view =
+        c.toWorld(Offset.zero) - c.toWorld(Offset(0, c.viewportSize.height));
+    final about = view.distance / 40;
+    if (about <= 0) return 1;
+    final unit = math.pow(10, (math.log(about) / math.ln10).floor());
+    return (about / unit).round() * unit.toDouble();
+  }
+
+  @override
+  String get name => 'REVCLOUD';
+
+  @override
+  String get prompt => _askingArc
+      ? s.promptCloudArc(c.formatLength(_arc))
+      : switch (_by) {
+          _CloudBy.rectangle =>
+            _pts.isEmpty ? s.promptFirstCorner : s.promptOtherCorner,
+          _CloudBy.polygon =>
+            _pts.isEmpty ? s.promptFirstPoint : s.promptNextPoint,
+          _CloudBy.object => s.promptCloudObject,
+        };
+
+  @override
+  List<String> get keywords => _askingArc
+      ? const []
+      : _pts.isEmpty
+      ? [
+          'ArcLength',
+          if (_by != _CloudBy.object) 'Object',
+          if (_by != _CloudBy.rectangle) 'Rectangular',
+          if (_by != _CloudBy.polygon) 'Polygonal',
+        ]
+      : [if (_by == _CloudBy.polygon) 'Undo'];
+
+  @override
+  bool get picksObjects => _by == _CloudBy.object && !_askingArc;
+
+  @override
+  Offset? get base => _askingArc ? null : _pts.lastOrNull;
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    switch (k) {
+      case 'A':
+        _askingArc = true;
+      case 'O':
+        _by = _CloudBy.object;
+      case 'R':
+        _by = _CloudBy.rectangle;
+      case 'P':
+        _by = _CloudBy.polygon;
+      case 'U':
+        _pts.removeLast();
+    }
+    return true;
+  }
+
+  @override
+  bool value(double v) {
+    if (!_askingArc) {
+      return _by == _CloudBy.polygon && super.value(v);
+    }
+    if (v <= 0) return false;
+    c.cloudArcLength = v;
+    _askingArc = false;
+    return true;
+  }
+
+  CadPolyline? _round(List<Offset> corners) => corners.length < 3
+      ? null
+      : revisionCloud(
+          c.newProps,
+          CadPolyline(
+            c.newProps,
+            vertices: [for (final p in corners) CadPolylineVertex(p.dx, p.dy)],
+            closed: true,
+          ),
+          _arc,
+        );
+
+  CadPolyline? _box(Offset a, Offset b) => a.dx == b.dx || a.dy == b.dy
+      ? null
+      : _round([a, Offset(b.dx, a.dy), b, Offset(a.dx, b.dy)]);
+
+  void _add(CadPolyline? cloud) {
+    if (cloud == null) return;
+    c.addEntities([cloud], label: s.commandCloud);
+    finish();
+  }
+
+  @override
+  void point(Offset p) {
+    if (_askingArc) return;
+    switch (_by) {
+      case _CloudBy.rectangle:
+        _pts.isEmpty ? _pts.add(p) : _add(_box(_pts.first, p));
+      case _CloudBy.polygon:
+        if (p != _pts.lastOrNull) _pts.add(p);
+      case _CloudBy.object:
+        final e = c.entityAt(p);
+        if (e == null) return;
+        final cloud = revisionCloud(e.props, e, _arc);
+        if (cloud == null) {
+          c.note(s.noteCloudUnsupported);
+        } else {
+          c.replaceEntity(e, cloud, label: s.commandCloud);
+          finish();
+        }
+    }
+  }
+
+  @override
+  void enter() {
+    if (_askingArc) {
+      _askingArc = false;
+      return;
+    }
+    if (_by == _CloudBy.polygon) _add(_round(_pts));
+    finish();
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    if (_askingArc) return const [];
+    switch (_by) {
+      case _CloudBy.rectangle:
+        return [if (_pts.isNotEmpty) ?_box(_pts.first, cursor)];
+      case _CloudBy.polygon:
+        final corners = [..._pts, if (cursor != _pts.lastOrNull) cursor];
+        return [
+          ?_round(corners),
+          if (corners.length == 2)
+            CadLine(c.newProps, start: _v(corners[0]), end: _v(corners[1])),
+        ];
+      case _CloudBy.object:
+        final e = c.entityAt(cursor);
+        return [if (e != null) ?revisionCloud(e.props, e, _arc)];
+    }
+  }
+}

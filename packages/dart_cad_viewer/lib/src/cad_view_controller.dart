@@ -2314,6 +2314,9 @@ class CadViewController extends ChangeNotifier {
   /// Inner and outer diameter of the last DONUT.
   (double, double) donutDiameters = (0.5, 1);
 
+  /// Length of the arcs of the last REVCLOUD, null before the first.
+  double? cloudArcLength;
+
   /// SPLINE takes control points, not points the curve passes through.
   bool splineByControls = false;
 
