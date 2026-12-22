@@ -340,5 +340,7 @@
   "solidIntersection": "Giao",
   "solidPickOther": "Nhấp vào khối cần kết hợp.",
   "solidPickTool": "Nhấp vào khối cần trừ đi.",
-  "solidSeparate": "Tách rời"
+  "solidSeparate": "Tách rời",
+  "solidPickEdges": "Trước tiên hãy nhấp vào các cạnh trong khung nhìn.",
+  "solidRestoreEdges": "Khôi phục cạnh"
 }

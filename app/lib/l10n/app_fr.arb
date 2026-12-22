@@ -340,5 +340,7 @@
   "solidIntersection": "Intersection",
   "solidPickOther": "Cliquez sur le solide à combiner.",
   "solidPickTool": "Cliquez sur le solide à retirer.",
-  "solidSeparate": "Séparer"
+  "solidSeparate": "Séparer",
+  "solidPickEdges": "Cliquez d'abord sur des arêtes dans la vue.",
+  "solidRestoreEdges": "Rétablir les arêtes"
 }

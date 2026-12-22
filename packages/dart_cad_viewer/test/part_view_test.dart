@@ -17,19 +17,20 @@ final part = SheetMetalPart(
 CadPartController controller() =>
     CadPartController(part.mesh(), edges: part.edges());
 
-Widget host(CadPartController c) => Directionality(
-  textDirection: TextDirection.ltr,
-  child: MediaQuery(
-    data: const MediaQueryData(),
-    child: Center(
-      child: SizedBox(
-        width: 400,
-        height: 300,
-        child: CadPartView(controller: c),
+Widget host(CadPartController c, {ValueChanged<Offset>? onTap}) =>
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: MediaQuery(
+        data: const MediaQueryData(),
+        child: Center(
+          child: SizedBox(
+            width: 400,
+            height: 300,
+            child: CadPartView(controller: c, onTap: onTap),
+          ),
+        ),
       ),
-    ),
-  ),
-);
+    );
 
 /// Pumps the view, letting the engine decode the picture.
 Future<void> show(WidgetTester tester, CadPartController c) async {
@@ -78,6 +79,46 @@ void main() {
     await tester.pump(kDoubleTapTimeout);
     expect(c.selected, isNull, reason: 'no edges to pick');
     await mouse.moveTo(Offset.zero);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('several lines are picked and dropped again', (tester) async {
+    final solid = meshSolid(boxSolid(100, 60, 40));
+    final c = CadPartController(solid)
+      ..lines = const [
+        [CadVec3(0, 0, 40), CadVec3(100, 0, 40)],
+        [CadVec3(100, 0, 40), CadVec3(100, 30, 40), CadVec3(100, 60, 40)],
+        // Behind the box, seen from the front.
+        [CadVec3(0, 60, 20), CadVec3(100, 60, 20)],
+      ];
+    var taps = 0;
+    await tester.runAsync(() async {
+      await tester.pumpWidget(host(c, onTap: (_) => taps++));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
+    Future<void> tap(CadVec3 p) async {
+      await tester.tapAt(at(tester, c.toScreen(p)));
+      await tester.pump(kDoubleTapTimeout);
+    }
+
+    await tap(const CadVec3(50, 0, 40));
+    await tap(const CadVec3(100, 45, 40));
+    expect(c.picked, {0, 1});
+    await tap(const CadVec3(50, 0, 40));
+    expect(c.picked, {1});
+    expect(taps, 0);
+    c.fit(OrbitCamera.front);
+    await tap(const CadVec3(50, 0, 20));
+    expect(c.picked, {1});
+    expect(taps, 1);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: at(tester, const Offset(1, 1)));
+    await mouse.moveTo(at(tester, c.toScreen(const CadVec3(50, 0, 40))));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(c.picked, isEmpty);
+    c.lines = const [];
     await tester.pump(const Duration(seconds: 1));
   });
 

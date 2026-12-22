@@ -340,5 +340,7 @@
   "solidIntersection": "交集",
   "solidPickOther": "单击要与之组合的实体。",
   "solidPickTool": "单击要减去的实体。",
-  "solidSeparate": "分离"
+  "solidSeparate": "分离",
+  "solidPickEdges": "请先在视图中单击边。",
+  "solidRestoreEdges": "恢复边"
 }
