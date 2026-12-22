@@ -136,6 +136,15 @@ void main() {
     expect(x('', CadTextAnchorX.center), closeTo(-w / 2, 0.4));
   });
 
+  test('a word wider than the box sticks out evenly', () {
+    final w = helvetica('mmmm');
+    double x(CadTextAnchorX a) =>
+        layout(mtext('mmmm', wrap: 10, x: a)).texts.single.x;
+    expect(x(CadTextAnchorX.left), 0);
+    expect(x(CadTextAnchorX.center), closeTo(-w / 2, 1e-9));
+    expect(x(CadTextAnchorX.right), closeTo(-w, 1e-9));
+  });
+
   test('justified lines fill the width, except the last', () {
     final l = layout(mtext(r'\pqj;aa bb cc dd', wrap: 60));
     final first = l.texts.where((t) => t.y == l.texts.first.y).toList();

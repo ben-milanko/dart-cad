@@ -286,7 +286,8 @@ class _Layouter {
   }
 
   void _place(_Line line, CadParagraphFormat f, double right, double y) {
-    final spare = math.max(0.0, right - line.end);
+    // Below 0 for a word that sticks out: on both sides when centred.
+    final spare = right - line.end;
     var shift = 0.0, stretch = 0.0, from = 0;
     final align =
         f.align ??
@@ -310,7 +311,7 @@ class _Layouter {
           for (var i = from; i < last; i++)
             if (line.atoms[i].isSpace) i,
         ].length;
-        if (!line.isLast && gaps > 0) stretch = spare / gaps;
+        if (!line.isLast && gaps > 0 && spare > 0) stretch = spare / gaps;
     }
     for (final (i, a) in line.atoms.indexed) {
       final x = line.starts[i] + shift;
