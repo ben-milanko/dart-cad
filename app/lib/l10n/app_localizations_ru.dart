@@ -1173,4 +1173,22 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Штамповка или жалюзи слишком близко к краю, сгибу, отверстию или другому элементу.';
+
+  @override
+  String get solidUnion => 'Объединение';
+
+  @override
+  String get solidSubtraction => 'Вычитание';
+
+  @override
+  String get solidIntersection => 'Пересечение';
+
+  @override
+  String get solidPickOther => 'Щёлкните тело, с которым нужно объединить.';
+
+  @override
+  String get solidPickTool => 'Щёлкните тело, которое нужно вычесть.';
+
+  @override
+  String get solidSeparate => 'Разделить';
 }

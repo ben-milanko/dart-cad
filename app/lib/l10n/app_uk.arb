@@ -326,5 +326,11 @@
   "sheetOpenBottom": "Відкрите дно",
   "sheetMakeStamp": "Перетворити на штампування",
   "sheetDeleteForm": "Видалити",
-  "sheetProblemFormNoRoom": "Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента."
+  "sheetProblemFormNoRoom": "Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента.",
+  "solidUnion": "Об'єднання",
+  "solidSubtraction": "Віднімання",
+  "solidIntersection": "Перетин",
+  "solidPickOther": "Клацніть тіло, з яким потрібно поєднати.",
+  "solidPickTool": "Клацніть тіло, яке потрібно відняти.",
+  "solidSeparate": "Розділити"
 }

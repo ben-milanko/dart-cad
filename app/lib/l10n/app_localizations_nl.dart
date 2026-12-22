@@ -1164,4 +1164,22 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Een persvorm of ventilatiesleuf zit te dicht bij een rand, een zetting, een gat of een andere.';
+
+  @override
+  String get solidUnion => 'Vereniging';
+
+  @override
+  String get solidSubtraction => 'Aftrekking';
+
+  @override
+  String get solidIntersection => 'Doorsnede';
+
+  @override
+  String get solidPickOther => 'Klik op de solid om mee te combineren.';
+
+  @override
+  String get solidPickTool => 'Klik op de solid die wordt weggesneden.';
+
+  @override
+  String get solidSeparate => 'Scheiden';
 }

@@ -1163,4 +1163,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro.';
+
+  @override
+  String get solidUnion => 'Unión';
+
+  @override
+  String get solidSubtraction => 'Diferencia';
+
+  @override
+  String get solidIntersection => 'Intersección';
+
+  @override
+  String get solidPickOther => 'Haga clic en el sólido con el que combinarlo.';
+
+  @override
+  String get solidPickTool => 'Haga clic en el sólido que se va a restar.';
+
+  @override
+  String get solidSeparate => 'Separar';
 }

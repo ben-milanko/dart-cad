@@ -1147,6 +1147,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom => '冲压或百叶窗离边缘、折弯、孔或另一个特征太近。';
+
+  @override
+  String get solidUnion => '并集';
+
+  @override
+  String get solidSubtraction => '差集';
+
+  @override
+  String get solidIntersection => '交集';
+
+  @override
+  String get solidPickOther => '单击要与之组合的实体。';
+
+  @override
+  String get solidPickTool => '单击要减去的实体。';
+
+  @override
+  String get solidSeparate => '分离';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2288,4 +2306,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetProblemFormNoRoom => '沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。';
+
+  @override
+  String get solidUnion => '聯集';
+
+  @override
+  String get solidSubtraction => '差集';
+
+  @override
+  String get solidIntersection => '交集';
+
+  @override
+  String get solidPickOther => '按一下要與之組合的實體。';
+
+  @override
+  String get solidPickTool => '按一下要減去的實體。';
+
+  @override
+  String get solidSeparate => '分離';
 }

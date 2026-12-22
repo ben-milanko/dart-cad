@@ -326,5 +326,11 @@
   "sheetOpenBottom": "底を開ける",
   "sheetMakeStamp": "エンボスに変換",
   "sheetDeleteForm": "削除",
-  "sheetProblemFormNoRoom": "エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。"
+  "sheetProblemFormNoRoom": "エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。",
+  "solidUnion": "和",
+  "solidSubtraction": "差",
+  "solidIntersection": "交差",
+  "solidPickOther": "組み合わせるソリッドをクリックしてください。",
+  "solidPickTool": "取り除くソリッドをクリックしてください。",
+  "solidSeparate": "分離"
 }
