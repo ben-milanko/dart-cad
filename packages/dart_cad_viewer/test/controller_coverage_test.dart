@@ -106,6 +106,18 @@ void main() {
     expect(c.formatLength(12.5), '12.50');
   });
 
+  test('a layout plotted at one inch to the unit measures in inches', () {
+    final d = _withLayouts();
+    d.layouts[0] = const CadLayout(
+      'Sheet',
+      block: '*Paper_Space',
+      unitsPerMm: 1 / 25.4,
+    );
+    final c = _ctl(d);
+    c.space = c.spaces[1];
+    expect(c.unitLabel, 'in');
+  });
+
   test('unit labels and number formatting', () {
     final d = CadDrawing(modelSpace: [_line(0, 0, 1, 1)]);
     final c = _ctl(d);
