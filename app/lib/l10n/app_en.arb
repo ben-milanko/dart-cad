@@ -960,5 +960,96 @@
   "sheetPartFileType": "Sheet metal parts",
   "@sheetPartFileType": {
     "description": "File type name in open and save dialogs."
+  },
+  "exportPdf": "Export as PDF…",
+  "@exportPdf": {
+    "description": "File menu item."
+  },
+  "print": "Print…",
+  "@print": {
+    "description": "File menu item."
+  },
+  "exportPdfTitle": "Export as PDF",
+  "@exportPdfTitle": {
+    "description": "Title of the dialog that asks what goes in the PDF."
+  },
+  "printTitle": "Print",
+  "@printTitle": {
+    "description": "Title of the dialog that asks what to print."
+  },
+  "exportButton": "Export",
+  "@exportButton": {
+    "description": "Button that makes the PDF."
+  },
+  "printPreview": "Preview",
+  "@printPreview": {
+    "description": "Button that opens the print preview."
+  },
+  "pdfSheets": "Sheets",
+  "@pdfSheets": {
+    "description": "Heading above the list of model space and layouts to export or print."
+  },
+  "pdfPaper": "Paper size",
+  "@pdfPaper": {
+    "description": "Label of the paper size list."
+  },
+  "pdfPaperFromDrawing": "From the drawing",
+  "@pdfPaperFromDrawing": {
+    "description": "First choice in the paper size list: each layout's own paper and scale."
+  },
+  "pdfPaperFit": "The drawing is scaled to fit the paper.",
+  "@pdfPaperFit": {
+    "description": "Note under the paper size when one is chosen."
+  },
+  "pdfColors": "Colors",
+  "@pdfColors": {
+    "description": "Label of the list of ways to color an export."
+  },
+  "pdfColorsDrawn": "As drawn",
+  "@pdfColorsDrawn": {
+    "description": "Choice in the colors list: keep the drawing's colors."
+  },
+  "pdfColorsGray": "Grayscale",
+  "@pdfColorsGray": {
+    "description": "Choice in the colors list."
+  },
+  "pdfColorsBlack": "All black",
+  "@pdfColorsBlack": {
+    "description": "Choice in the colors list: every line black."
+  },
+  "pdfFileType": "PDF document",
+  "@pdfFileType": {
+    "description": "File type label in the save dialog."
+  },
+  "preparingPdf": "Preparing the PDF…",
+  "@preparingPdf": {
+    "description": "Progress message while a PDF is made for exporting or printing."
+  },
+  "pdfMissingCharacters": "These characters could not be included and show as ?: {characters}",
+  "@pdfMissingCharacters": {
+    "description": "Message after making a PDF. characters is a list of single characters.",
+    "placeholders": {
+      "characters": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfMissingImages": "Images left out: {files}",
+  "@pdfMissingImages": {
+    "description": "Message after making a PDF. files is a list of file names.",
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotPrint": "Could not print: {error}",
+  "@couldNotPrint": {
+    "description": "Error banner; error is a system message.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -33,6 +33,7 @@ class CadPdfOptions {
     this.isLayerVisible,
     this.fontLookup,
     this.fallbackFonts = const [],
+    this.fontsFor,
     this.title,
   });
 
@@ -64,6 +65,10 @@ class CadPdfOptions {
 
   /// Font files to take characters from that the other fonts don't have.
   final List<Uint8List> fallbackFonts;
+
+  /// Font files that may have a character none of the fonts above has, best
+  /// first. Called once for each such character.
+  final Iterable<Uint8List> Function(int rune)? fontsFor;
 
   /// Document title.
   final String? title;
@@ -143,6 +148,7 @@ CadPdfResult exportCadPdf(
   final fonts = PdfFontSet(
     lookup: options.fontLookup,
     fallback: options.fallbackFonts,
+    fontsFor: options.fontsFor,
   );
   final images = PdfImageSet(drawing.images, pdf.add);
   final pages = <CadPdfPage>[];
