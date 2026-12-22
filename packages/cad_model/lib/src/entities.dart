@@ -32,6 +32,14 @@ abstract final class CadLineweight {
   static const byDefault = -3;
 }
 
+/// How solid something is drawn, from 0 (invisible) to [opaque], or one of
+/// the logical values.
+abstract final class CadOpacity {
+  static const byLayer = -1;
+  static const byBlock = -2;
+  static const opaque = 255;
+}
+
 /// Properties every entity carries.
 class CadEntityProps {
   const CadEntityProps({
@@ -40,6 +48,7 @@ class CadEntityProps {
     this.linetype = CadLinetypeRef.byLayer,
     this.linetypeScale = 1,
     this.lineweight = CadLineweight.byLayer,
+    this.opacity = CadOpacity.byLayer,
     this.visible = true,
   });
 
@@ -49,6 +58,9 @@ class CadEntityProps {
   final CadLinetypeRef linetype;
   final double linetypeScale;
   final int lineweight;
+
+  /// See [CadOpacity].
+  final int opacity;
   final bool visible;
 
   CadEntityProps copyWith({
@@ -57,6 +69,7 @@ class CadEntityProps {
     CadLinetypeRef? linetype,
     double? linetypeScale,
     int? lineweight,
+    int? opacity,
     bool? visible,
   }) => CadEntityProps(
     layer: layer ?? this.layer,
@@ -64,6 +77,7 @@ class CadEntityProps {
     linetype: linetype ?? this.linetype,
     linetypeScale: linetypeScale ?? this.linetypeScale,
     lineweight: lineweight ?? this.lineweight,
+    opacity: opacity ?? this.opacity,
     visible: visible ?? this.visible,
   );
 }

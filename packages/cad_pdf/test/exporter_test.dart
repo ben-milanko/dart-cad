@@ -290,6 +290,19 @@ void main() {
       expect(c, contains('20 0 m\n30 0 l\n30 10 l\n20 10 l\nh\n'));
     });
 
+    test('objects are as solid as their opacity', () {
+      final c = draw([
+        const CadLine(
+          CadEntityProps(opacity: 51),
+          start: CadVec3.zero,
+          end: CadVec3(9, 9),
+        ),
+        line(0, 0, 9, 9),
+      ]);
+      expect(c.indexOf('/G51 gs'), lessThan(c.indexOf('S\n')));
+      expect(c.indexOf('/G255 gs'), greaterThan(c.indexOf('S\n')));
+    });
+
     test('masks are white, whatever the colours', () {
       const square = [
         CadVec3(10, 10),
@@ -303,7 +316,7 @@ void main() {
           const CadWipeout(plain, boundary: square, frame: false),
         ], options: CadPdfOptions(colors: colors));
         expect(s, contains('1 1 1 rg'));
-        expect(s, isNot(contains('/G1 gs')));
+        expect(s, isNot(contains('/G64 gs')));
         expect(s.indexOf('1 1 1 rg'), greaterThan(s.indexOf('S')));
       }
     });
@@ -349,8 +362,8 @@ void main() {
         ),
         line(0, 0, 9, 9),
       ]);
-      expect(c.indexOf('/G1 gs'), lessThan(c.indexOf('f\n')));
-      expect(c.indexOf('/G0 gs'), greaterThan(c.indexOf('f\n')));
+      expect(c.indexOf('/G64 gs'), lessThan(c.indexOf('f\n')));
+      expect(c.indexOf('/G255 gs'), greaterThan(c.indexOf('f\n')));
     });
   });
 
