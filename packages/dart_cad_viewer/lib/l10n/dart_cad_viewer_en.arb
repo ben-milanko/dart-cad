@@ -1144,7 +1144,7 @@
   },
   "noteNoBlocks": "This drawing has no blocks. Make one with BLOCK.",
   "@noteNoBlocks": {
-    "description": "Command line message (INSERT): the drawing has nothing to insert."
+    "description": "Command prompt (INSERT) when the drawing has nothing to insert."
   },
   "noteNoSuchBlock": "There is no block \"{name}\".",
   "@noteNoSuchBlock": {
