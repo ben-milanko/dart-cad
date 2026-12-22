@@ -310,5 +310,21 @@
   "dimTextAlong": "線に沿う",
   "dimTextLevel": "水平",
   "dimLineGap": "図形との間隔",
-  "dimLinePast": "寸法線からの延長"
+  "dimLinePast": "寸法線からの延長",
+  "sheetAddJog": "段曲げを追加",
+  "sheetJog": "段曲げ {number}",
+  "sheetJogKeeps": "部品の寸法を保つ",
+  "sheetJogAdds": "部品に追加する",
+  "sheetForms": "エンボスとルーバー",
+  "sheetRoundStamp": "円形エンボス",
+  "sheetRectangularStamp": "長方形エンボス",
+  "sheetAddLouvre": "ルーバー",
+  "sheetStamp": "エンボス {number}",
+  "sheetLouvre": "ルーバー {number}",
+  "sheetDepth": "深さ",
+  "sheetCornerRadius": "角の半径",
+  "sheetOpenBottom": "底を開ける",
+  "sheetMakeStamp": "エンボスに変換",
+  "sheetDeleteForm": "削除",
+  "sheetProblemFormNoRoom": "エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。"
 }

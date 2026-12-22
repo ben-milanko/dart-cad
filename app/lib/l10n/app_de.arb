@@ -310,5 +310,21 @@
   "dimTextAlong": "Entlang der Linie",
   "dimTextLevel": "Waagerecht",
   "dimLineGap": "Abstand vom Objekt",
-  "dimLinePast": "Überstand der Hilfslinien"
+  "dimLinePast": "Überstand der Hilfslinien",
+  "sheetAddJog": "Absatz hinzufügen",
+  "sheetJog": "Absatz {number}",
+  "sheetJogKeeps": "Teil behält seine Größe",
+  "sheetJogAdds": "Vergrößert das Teil",
+  "sheetForms": "Prägungen und Lüftungsschlitze",
+  "sheetRoundStamp": "Runde Prägung",
+  "sheetRectangularStamp": "Rechteckige Prägung",
+  "sheetAddLouvre": "Lüftungsschlitz",
+  "sheetStamp": "Prägung {number}",
+  "sheetLouvre": "Lüftungsschlitz {number}",
+  "sheetDepth": "Tiefe",
+  "sheetCornerRadius": "Eckenradius",
+  "sheetOpenBottom": "Boden offen",
+  "sheetMakeStamp": "In Prägung umwandeln",
+  "sheetDeleteForm": "Löschen",
+  "sheetProblemFormNoRoom": "Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element."
 }
