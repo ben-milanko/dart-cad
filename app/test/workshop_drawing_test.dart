@@ -5,8 +5,11 @@ import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/l10n/app_l10n.dart';
+import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/src/sheet_metal_page.dart';
 import 'package:dartcad/src/solids_page.dart';
+import 'package:dartcad/src/workshop_drawing.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -191,4 +194,51 @@ void main() {
     );
     expect(c.entities.whereType<CadDimension>(), isNotEmpty);
   });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('$locale lays out on a small phone', (t) async {
+      setWindow(t, const Size(320, 568));
+      final c = CadViewController(
+        CadDrawing(
+          units: CadUnits.millimeters,
+          layers: {'0': const CadLayer('0')},
+        ),
+      );
+      addTearDown(c.dispose);
+      await t.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: appSupportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                final options = await askWorkshopDrawing(context, name: 'x');
+                if (!context.mounted) return;
+                addWorkshopDrawing(
+                  context,
+                  c,
+                  WorkshopPart(
+                    meshSolid(boxSolid(40, 30, 20)),
+                    CadUnits.millimeters,
+                  ),
+                  options!,
+                );
+              },
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.text('go'));
+      await settle(t);
+      await t.tap(find.byType(FilledButton));
+      await settle(t);
+      final names = _texts(c);
+      expect(names, isNot(contains('')));
+      if (locale.languageCode == 'tr') {
+        expect(names, contains('\u0130ZOMETR\u0130K'));
+      }
+    });
+  }
 }
