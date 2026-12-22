@@ -13,6 +13,38 @@ sealed class BendRule {
     required double radius,
     required double thickness,
   });
+
+  Map<String, Object?> toJson() => switch (this) {
+    KFactorRule(:final k) => {'type': 'k', 'k': k},
+    Din6935Rule() => {'type': 'din6935'},
+    BendTableRule(:final rows, :final otherwise) => {
+      'type': 'table',
+      'rows': [
+        for (final r in rows) [r.thickness, r.radius, r.angle, r.deduction],
+      ],
+      'otherwise': otherwise.toJson(),
+    },
+  };
+
+  /// Reads what [toJson] wrote.
+  static BendRule fromJson(Object? json) {
+    final m = json as Map<String, Object?>;
+    double number(Object? v) => (v as num).toDouble();
+    return switch (m['type']) {
+      'k' => KFactorRule(number(m['k'])),
+      'din6935' => const Din6935Rule(),
+      'table' => BendTableRule([
+        for (final r in (m['rows'] as List).cast<List<Object?>>())
+          BendTableRow(
+            thickness: number(r[0]),
+            radius: number(r[1]),
+            angle: number(r[2]),
+            deduction: number(r[3]),
+          ),
+      ], otherwise: fromJson(m['otherwise'])),
+      _ => throw const FormatException('An unknown bend rule'),
+    };
+  }
 }
 
 /// The neutral line lies at a fixed fraction of the thickness from the
