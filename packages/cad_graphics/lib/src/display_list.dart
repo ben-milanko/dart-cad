@@ -24,6 +24,17 @@ sealed class CadPrimitive {
   /// Drawn before everything else (solid fills), so lines stay on top.
   bool behind = false;
 
+  /// Layers of the block references around this that are frozen in the
+  /// drawing. Freezing an insert's layer hides everything in the block,
+  /// whatever layer it is on; turning that layer off hides only what is on
+  /// it. Kept here rather than dropped while building, so the viewer can
+  /// show a frozen layer without rebuilding.
+  List<String> frozenBy = const [];
+
+  /// Whether this shows when [include] says which layers do.
+  bool isShown(bool Function(String layer) include) =>
+      include(layer) && (frozenBy.isEmpty || frozenBy.every(include));
+
   CadBounds get bounds;
 }
 
@@ -230,7 +241,7 @@ class CadDisplayList {
     if (include == null) return bounds;
     final b = CadBounds();
     for (final p in primitives) {
-      if (include(p.layer)) b.addBounds(p.bounds);
+      if (p.isShown(include)) b.addBounds(p.bounds);
     }
     return b;
   }
@@ -259,7 +270,7 @@ class CadDisplayList {
         ? primitives
         : [
             for (final p in primitives)
-              if (include(p.layer)) p,
+              if (p.isShown(include)) p,
           ];
     if (candidates.length < 50) return boundsWhere(include);
     final xs = <double>[], ys = <double>[];

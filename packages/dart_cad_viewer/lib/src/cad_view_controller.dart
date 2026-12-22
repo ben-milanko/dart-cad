@@ -817,7 +817,7 @@ class CadViewController extends ChangeNotifier {
   void selectAll() => select([
     for (final e in entities)
       if (_pick.boundsOf(e) != null &&
-          _pick.primitivesOf(e).any((p) => _selectable(p.layer)))
+          _pick.primitivesOf(e).any((p) => p.isShown(_selectable)))
         e,
   ]);
 

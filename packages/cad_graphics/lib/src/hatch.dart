@@ -32,7 +32,6 @@ Float64List? hatchSegments(
     final nx = -dy, ny = dx;
     final spacing = line.offset.x * nx + line.offset.y * ny;
     if (spacing.abs() < 1e-12) continue;
-    final shift = line.offset.x * dx + line.offset.y * dy;
     var lo = double.infinity, hi = double.negativeInfinity;
     for (var i = 0; i < edges.length; i += 2) {
       final v = edges[i] * nx + edges[i + 1] * ny;
@@ -71,9 +70,8 @@ Float64List? hatchSegments(
           _seg(out, px, py, dx, dy, t0, t1);
           continue;
         }
-        // Dash phase runs from the family's own origin, shifted per line.
-        final origin = k * shift;
-        var t = origin + ((t0 - origin) / period).floor() * period;
+        // Dashes start at (px, py), which already has the row's shift.
+        var t = (t0 / period).floor() * period;
         while (t < t1) {
           for (final d in dashes) {
             final len = d.abs();

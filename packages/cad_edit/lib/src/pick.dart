@@ -78,7 +78,7 @@ class CadPickIndex {
         continue;
       }
       for (final p in _prims[i]) {
-        if (include != null && !include(p.layer)) continue;
+        if (include != null && !p.isShown(include)) continue;
         final d = _distance(p, x, y);
         if (d < bestD || (d == bestD && i > best)) {
           bestD = d;
@@ -120,7 +120,7 @@ class CadPickIndex {
     for (final i in _grid.query(r.$1, r.$2, r.$3, r.$4)) {
       final prims = [
         for (final p in _prims[i])
-          if (include == null || include(p.layer)) p,
+          if (include == null || p.isShown(include)) p,
       ];
       if (prims.isEmpty) continue;
       final b = CadBounds();

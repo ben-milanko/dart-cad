@@ -44,7 +44,8 @@ class CadOsnapHit {
   String toString() => 'CadOsnapHit($x, $y, ${mode.name})';
 }
 
-typedef _Cand = (double, double, CadOsnapMode);
+/// The primitive is the one a point inside a block reference came from.
+typedef _Cand = (double, double, CadOsnapMode, CadPrimitive?);
 
 /// Object snaps over the top-level entities of a display list.
 ///
@@ -71,7 +72,11 @@ class CadOsnap {
     if (modes.isEmpty) return null;
     final near = [
       for (final e in pick.near(x - radius, y - radius, x + radius, y + radius))
-        if (include == null || include(e.props.layer) || e is CadInsert) e,
+        if (include == null ||
+            (e is CadInsert
+                ? pick.primitivesOf(e).any((p) => _shows(p, include))
+                : include(e.props.layer)))
+          e,
     ];
     if (near.isEmpty) return null;
     CadOsnapHit? best;
@@ -86,7 +91,8 @@ class CadOsnap {
     }
 
     for (final e in near) {
-      for (final (cx, cy, m) in _cache[e] ??= _candidates(e)) {
+      for (final (cx, cy, m, p) in _cache[e] ??= _candidates(e)) {
+        if (p != null && include != null && !p.isShown(include)) continue;
         consider(cx, cy, m, e);
       }
     }
@@ -96,7 +102,7 @@ class CadOsnap {
     final segs = <(double, double, double, double, CadEntity)>[];
     for (final e in near) {
       for (final p in pick.primitivesOf(e)) {
-        if (include != null && !include(p.layer)) continue;
+        if (include != null && !p.isShown(include)) continue;
         if (p is CadStroke) {
           _segmentsNear(p.points, p.closed, x, y, radius, e, segs);
         }
@@ -142,11 +148,17 @@ class CadOsnap {
     return best;
   }
 
+  /// A clipped block shows when anything in it does.
+  static bool _shows(CadPrimitive p, bool Function(String layer) include) =>
+      p is CadClipGroup
+      ? p.children.any((c) => _shows(c, include))
+      : p.isShown(include);
+
   List<_Cand> _candidates(CadEntity e) {
     const end = CadOsnapMode.endpoint, mid = CadOsnapMode.midpoint;
     const cen = CadOsnapMode.center, quad = CadOsnapMode.quadrant;
     final out = <_Cand>[];
-    void add(CadVec3 p, CadOsnapMode m) => out.add((p.x, p.y, m));
+    void add(CadVec3 p, CadOsnapMode m) => out.add((p.x, p.y, m, null));
     CadVec3 w(CadVec3 normal, CadVec3 p) =>
         normal.isUnitZ ? p : CadMatrix.ocs(normal).map(p);
     switch (e) {
@@ -253,9 +265,9 @@ class CadOsnap {
           final pts = p.points;
           final n = pts.length ~/ 2;
           if (n == 0) continue;
-          out.add((pts[0], pts[1], end));
+          out.add((pts[0], pts[1], end, p));
           if (n > 1 && !p.closed) {
-            out.add((pts[n * 2 - 2], pts[n * 2 - 1], end));
+            out.add((pts[n * 2 - 2], pts[n * 2 - 1], end, p));
           }
           // Straight runs (not tessellated curves) also give corners and
           // midpoints.
@@ -263,11 +275,12 @@ class CadOsnap {
             final segs = p.closed ? n : n - 1;
             for (var i = 0; i < segs; i++) {
               final j = (i + 1) % n;
-              out.add((pts[j * 2], pts[j * 2 + 1], end));
+              out.add((pts[j * 2], pts[j * 2 + 1], end, p));
               out.add((
                 (pts[i * 2] + pts[j * 2]) / 2,
                 (pts[i * 2 + 1] + pts[j * 2 + 1]) / 2,
                 mid,
+                p,
               ));
             }
           }
