@@ -250,6 +250,9 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get commandPoint => 'نقطة';
 
   @override
+  String get commandPolygon => 'مضلع';
+
+  @override
   String get commandDimension => 'بُعد';
 
   @override
@@ -286,6 +289,12 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get commandFillet => 'تدوير الزاوية';
 
   @override
+  String get commandChamfer => 'شطف الزاوية';
+
+  @override
+  String get commandBreak => 'قطع';
+
+  @override
   String get commandArray => 'مصفوفة';
 
   @override
@@ -316,7 +325,16 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get helpRectang => 'مستطيل بركنين';
 
   @override
+  String get helpEllipse => 'قطع ناقص بمحوريه';
+
+  @override
+  String get helpPolygon => 'مضلع منتظم بالمركز أو الضلع';
+
+  @override
   String get helpText => 'نص بسطر واحد';
+
+  @override
+  String get helpMtext => 'نص بعدة أسطر يلتف داخل مربع';
 
   @override
   String get helpPoint => 'نقطة';
@@ -361,10 +379,17 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get helpTrim => 'قص الكائنات عند تقاطعاتها';
 
   @override
-  String get helpExtend => 'تمديد الخطوط إلى أقرب حد';
+  String get helpExtend => 'تمديد الخطوط والأقواس والخطوط المتعددة إلى أقرب حد';
 
   @override
-  String get helpFillet => 'تدوير الزاوية بين خطين أو جعلها قائمة';
+  String get helpFillet =>
+      'تدوير الزاوية بين الخطوط أو الأقواس أو الدوائر أو مقاطع الخطوط المتعددة أو جعلها حادة';
+
+  @override
+  String get helpChamfer => 'شطف الزاوية بين خطين';
+
+  @override
+  String get helpBreak => 'إزالة جزء من كائن أو تقسيمه';
 
   @override
   String get helpExplode => 'تفكيك الكتل والخطوط المتعددة إلى أجزائها';
@@ -421,6 +446,35 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get promptOtherCorner => 'حدد الركن الآخر (أو @العرض,الارتفاع)';
 
   @override
+  String get promptEllipseAxisStart => 'حدد نقطة نهاية المحور';
+
+  @override
+  String get promptEllipseAxisEnd => 'حدد نقطة النهاية الأخرى للمحور';
+
+  @override
+  String get promptEllipseCenter => 'حدد مركز القطع الناقص';
+
+  @override
+  String get promptEllipseOther => 'حدد المسافة إلى المحور الآخر';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'أدخل عدد الأضلاع <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'حدد مركز المضلع';
+
+  @override
+  String get promptPolygonFit => 'داخل الدائرة أم حولها؟ <داخل الدائرة>';
+
+  @override
+  String get promptPolygonEdgeStart => 'حدد نقطة النهاية الأولى للضلع';
+
+  @override
+  String get promptPolygonEdgeEnd => 'حدد نقطة النهاية الثانية للضلع';
+
+  @override
   String get promptPoint => 'حدد نقطة';
 
   @override
@@ -436,6 +490,12 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'أدخل النص';
+
+  @override
+  String get promptMtextCorner => 'حدد الركن المقابل (أو اكتب عرضًا)';
+
+  @override
+  String get promptMtextNext => 'أدخل السطر التالي (Enter للإنهاء)';
 
   @override
   String get promptSelectObjects => 'حدد الكائنات';
@@ -491,11 +551,38 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'حدد الخط الأول (نصف القطر $radius)';
+    return 'حدد الكائن الأول (نصف القطر $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'حدد الخط الثاني';
+  String get promptFilletSecond => 'حدد الكائن الثاني';
+
+  @override
+  String get promptChamferSecond => 'حدد الخط الثاني';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return 'حدد مسافة الشطف الأولى <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'حدد مسافة الشطف الثانية <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'حدد الخط الأول (المسافتان $first، $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'حدد الكائن المراد قطعه';
+
+  @override
+  String get promptBreakFirst => 'حدد نقطة القطع الأولى';
+
+  @override
+  String get promptBreakSecond => 'حدد نقطة القطع الثانية (@ للتقسيم دون فجوة)';
 
   @override
   String get promptArrayRows => 'أدخل عدد الصفوف <1>';
@@ -561,6 +648,27 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get keywordRadius => 'نصف القطر';
 
   @override
+  String get keywordCenter => 'المركز';
+
+  @override
+  String get keywordEdge => 'الضلع';
+
+  @override
+  String get keywordInscribed => 'داخل الدائرة';
+
+  @override
+  String get keywordCircumscribed => 'حول الدائرة';
+
+  @override
+  String get keywordHeight => 'الارتفاع';
+
+  @override
+  String get keywordDistance => 'المسافة';
+
+  @override
+  String get keywordFirst => 'النقطة الأولى';
+
+  @override
   String get keywordSolid => 'مصمت';
 
   @override
@@ -570,17 +678,34 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get keywordCross => 'متقاطع';
 
   @override
+  String get noteOffsetNothing => 'لا يتبقى شيء من الكائن عند هذه المسافة.';
+
+  @override
   String get noteNoBoundary => 'لا يوجد حد في ذلك الاتجاه.';
 
   @override
   String get noteNoCuttingEdge => 'الكائن لا يتقاطع مع حافة قطع.';
 
   @override
-  String get noteFilletLinesOnly => 'يعمل FILLET على الخطوط فقط.';
+  String get noteFilletUnsupported =>
+      'يعمل FILLET على الخطوط والأقواس والدوائر والخطوط المتعددة ثنائية الأبعاد.';
 
   @override
-  String get noteFilletFailed =>
-      'الخطوط متوازية أو أقصر من أن تتسع لنصف القطر هذا.';
+  String get noteFilletFailed => 'لا يمكن وضع تدوير بنصف القطر هذا هناك.';
+
+  @override
+  String get noteChamferLinesOnly => 'يعمل CHAMFER على الخطوط فقط.';
+
+  @override
+  String get noteChamferFailed =>
+      'الخطوط متوازية أو أقصر من أن تتسع لهاتين المسافتين.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'يعمل BREAK على الخطوط والأقواس والدوائر والقطوع الناقصة والخطوط المتعددة.';
+
+  @override
+  String get noteBreakFailed => 'لا يوجد ما يمكن قطعه بين هاتين النقطتين.';
 
   @override
   String get noteNothingExplodes => 'لا شيء في التحديد قابل للتفجير.';

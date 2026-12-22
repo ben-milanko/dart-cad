@@ -31,16 +31,49 @@ List<DxfTag> tokenizeDxf(Uint8List bytes, List<CadDiagnostic> diag) {
     diag.add(const CadDiagnostic(CadDiagnosticLevel.info, 'binary DXF'));
     return _tokenizeBinary(bytes, diag);
   }
-  final (text, utf8) = decodeDxfText(bytes);
-  if (!utf8) {
-    diag.add(
-      const CadDiagnostic(
-        CadDiagnosticLevel.info,
-        'text is not UTF-8; decoded as Windows-1252',
-      ),
-    );
+  var text = decodeUtf8(bytes);
+  if (text == null || _isDoubleByteText(bytes, [text])) {
+    text = _codePageOf(bytes, diag).decode(bytes);
   }
   return _tokenizeAscii(text, diag);
+}
+
+/// Whether text that is valid UTF-8 is really in the double-byte code page
+/// the file declares.
+///
+/// Common characters in those pages (GBK `C7 BD`) are also valid two-byte
+/// UTF-8, so a file with little text can pass for it. Real UTF-8 in these
+/// languages has three-byte characters, and only R2007+ files should be
+/// UTF-8 at all.
+bool _isDoubleByteText(Uint8List bytes, Iterable<String> utf8) {
+  var twoByte = false;
+  for (final s in utf8) {
+    for (var i = 0; i < s.length; i++) {
+      final c = s.codeUnitAt(i);
+      if (c >= 0x800) return false;
+      if (c >= 0x80) twoByte = true;
+    }
+  }
+  return twoByte &&
+      !isR2007Dxf(bytes) &&
+      (CadCodePage.named(declaredCodePage(bytes) ?? '')?.isDoubleByte ?? false);
+}
+
+/// The code page for a file whose text is not UTF-8, reported to [diag].
+CadCodePage _codePageOf(Uint8List bytes, List<CadDiagnostic> diag) {
+  final name = declaredCodePage(bytes);
+  final page = name == null ? null : CadCodePage.named(name);
+  final used = page ?? CadCodePage.windows1252;
+  final unsupported = name != null && page == null;
+  diag.add(
+    CadDiagnostic(
+      unsupported ? CadDiagnosticLevel.warning : CadDiagnosticLevel.info,
+      unsupported
+          ? 'code page $name is not supported; text decoded as ${used.name}'
+          : 'text is not UTF-8; decoded as ${used.name}',
+    ),
+  );
+  return used;
 }
 
 List<DxfTag> _tokenizeAscii(String text, List<CadDiagnostic> diag) {
@@ -131,15 +164,18 @@ List<DxfTag> _tokenizeBinary(Uint8List bytes, List<CadDiagnostic> diag) {
   // R13+ starts with a 16-bit 0 code; R12 with a one-byte one.
   final wide = p + 1 < bytes.length && bytes[p] == 0 && bytes[p + 1] == 0;
   final tags = <DxfTag>[];
-  final strings = <int>[];
+  // Strings outside ASCII, by tag index: they decode once all are known.
+  final pending = <int, Uint8List>{};
   String cstr() {
-    strings.clear();
+    final start = p;
+    var ascii = true;
     while (bytes[p] != 0) {
-      strings.add(bytes[p++]);
+      if (bytes[p++] >= 0x80) ascii = false;
     }
-    p++;
-    final raw = Uint8List.fromList(strings);
-    return decodeDxfText(raw).$1;
+    final raw = Uint8List.sublistView(bytes, start, p++);
+    if (ascii) return String.fromCharCodes(raw);
+    pending[tags.length] = raw;
+    return '';
   }
 
   try {
@@ -196,7 +232,29 @@ List<DxfTag> _tokenizeBinary(Uint8List bytes, List<CadDiagnostic> diag) {
       ),
     );
   }
+  _decodePending(tags, pending, bytes, diag);
   return tags;
+}
+
+/// Fills in the [pending] strings of a binary DXF.
+void _decodePending(
+  List<DxfTag> tags,
+  Map<int, Uint8List> pending,
+  Uint8List bytes,
+  List<CadDiagnostic> diag,
+) {
+  final decoded = pending.map((i, raw) => MapEntry(i, decodeUtf8(raw)));
+  if (decoded.containsValue(null) ||
+      _isDoubleByteText(bytes, decoded.values.nonNulls)) {
+    final page = _codePageOf(bytes, diag);
+    // A short code page string can pass for UTF-8, so before R2007 one
+    // string that isn't UTF-8 settles it for all of them.
+    final utf8File = isR2007Dxf(bytes);
+    pending.forEach((i, raw) {
+      if (!utf8File || decoded[i] == null) decoded[i] = page.decode(raw);
+    });
+  }
+  decoded.forEach((i, s) => tags[i] = DxfTag(tags[i].code, s!));
 }
 
 /// Encodes [tags] as binary DXF (R13+ layout). Used by tests to build

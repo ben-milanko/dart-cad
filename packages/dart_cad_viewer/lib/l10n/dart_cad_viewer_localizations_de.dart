@@ -249,6 +249,9 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get commandPoint => 'Punkt';
 
   @override
+  String get commandPolygon => 'Polygon';
+
+  @override
   String get commandDimension => 'Bemaßung';
 
   @override
@@ -285,6 +288,12 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get commandFillet => 'Abrunden';
 
   @override
+  String get commandChamfer => 'Fasen';
+
+  @override
+  String get commandBreak => 'Bruch';
+
+  @override
   String get commandArray => 'Reihe';
 
   @override
@@ -315,7 +324,16 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get helpRectang => 'Rechteck über zwei Ecken';
 
   @override
+  String get helpEllipse => 'Ellipse über ihre Achsen';
+
+  @override
+  String get helpPolygon => 'Regelmäßiges Polygon über Zentrum oder Seite';
+
+  @override
   String get helpText => 'Einzeiliger Text';
+
+  @override
+  String get helpMtext => 'Mehrzeiliger Text, in einem Feld umbrochen';
 
   @override
   String get helpPoint => 'Punkt';
@@ -361,11 +379,18 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get helpTrim => 'Objekte an Schnittpunkten stutzen';
 
   @override
-  String get helpExtend => 'Linien bis zur nächsten Grenze dehnen';
+  String get helpExtend =>
+      'Linien, Bögen und Polylinien bis zur nächsten Grenze dehnen';
 
   @override
   String get helpFillet =>
-      'Ecke zwischen zwei Linien runden oder scharf schließen';
+      'Ecke zwischen Linien, Bögen, Kreisen oder Polyliniensegmenten runden oder scharf schließen';
+
+  @override
+  String get helpChamfer => 'Ecke zwischen zwei Linien abschrägen';
+
+  @override
+  String get helpBreak => 'Teil eines Objekts entfernen oder es teilen';
 
   @override
   String get helpExplode => 'Blöcke und Polylinien in Einzelteile zerlegen';
@@ -422,6 +447,36 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get promptOtherCorner => 'Andere Ecke angeben (oder @Breite,Höhe)';
 
   @override
+  String get promptEllipseAxisStart => 'Achsenendpunkt angeben';
+
+  @override
+  String get promptEllipseAxisEnd => 'Anderen Achsenendpunkt angeben';
+
+  @override
+  String get promptEllipseCenter => 'Zentrum der Ellipse angeben';
+
+  @override
+  String get promptEllipseOther => 'Abstand zur anderen Achse angeben';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Anzahl der Seiten eingeben <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Zentrum des Polygons angeben';
+
+  @override
+  String get promptPolygonFit =>
+      'Dem Kreis einbeschrieben oder umbeschrieben? <Einbeschrieben>';
+
+  @override
+  String get promptPolygonEdgeStart => 'Ersten Endpunkt der Seite angeben';
+
+  @override
+  String get promptPolygonEdgeEnd => 'Zweiten Endpunkt der Seite angeben';
+
+  @override
   String get promptPoint => 'Punkt angeben';
 
   @override
@@ -437,6 +492,13 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Text eingeben';
+
+  @override
+  String get promptMtextCorner =>
+      'Gegenüberliegende Ecke angeben (oder Breite eingeben)';
+
+  @override
+  String get promptMtextNext => 'Nächste Zeile eingeben (Enter zum Beenden)';
 
   @override
   String get promptSelectObjects => 'Objekte wählen';
@@ -497,11 +559,39 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Erste Linie wählen (Radius $radius)';
+    return 'Erstes Objekt wählen (Radius $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Zweite Linie wählen';
+  String get promptFilletSecond => 'Zweites Objekt wählen';
+
+  @override
+  String get promptChamferSecond => 'Zweite Linie wählen';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return 'Ersten Fasenabstand angeben <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'Zweiten Fasenabstand angeben <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'Erste Linie wählen (Abstände $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Zu brechendes Objekt wählen';
+
+  @override
+  String get promptBreakFirst => 'Ersten Bruchpunkt angeben';
+
+  @override
+  String get promptBreakSecond =>
+      'Zweiten Bruchpunkt angeben (@ teilt ohne Lücke)';
 
   @override
   String get promptArrayRows => 'Anzahl der Zeilen eingeben <1>';
@@ -567,6 +657,27 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get keywordRadius => 'Radius';
 
   @override
+  String get keywordCenter => 'Zentrum';
+
+  @override
+  String get keywordEdge => 'Seite';
+
+  @override
+  String get keywordInscribed => 'Einbeschrieben';
+
+  @override
+  String get keywordCircumscribed => 'Umbeschrieben';
+
+  @override
+  String get keywordHeight => 'Höhe';
+
+  @override
+  String get keywordDistance => 'Abstand';
+
+  @override
+  String get keywordFirst => 'Erster Punkt';
+
+  @override
   String get keywordSolid => 'Voll';
 
   @override
@@ -576,17 +687,37 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get keywordCross => 'Kreuz';
 
   @override
+  String get noteOffsetNothing =>
+      'Bei diesem Abstand bleibt vom Objekt nichts übrig.';
+
+  @override
   String get noteNoBoundary => 'Keine Grenze in dieser Richtung.';
 
   @override
   String get noteNoCuttingEdge => 'Objekt kreuzt keine Schnittkante.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET funktioniert mit Linien.';
+  String get noteFilletUnsupported =>
+      'FILLET funktioniert mit Linien, Bögen, Kreisen und 2D-Polylinien.';
 
   @override
   String get noteFilletFailed =>
-      'Linien sind parallel oder zu kurz für diesen Radius.';
+      'Eine Abrundung mit diesem Radius passt dort nicht.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER funktioniert mit Linien.';
+
+  @override
+  String get noteChamferFailed =>
+      'Linien sind parallel oder zu kurz für diese Abstände.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK funktioniert mit Linien, Bögen, Kreisen, Ellipsen und Polylinien.';
+
+  @override
+  String get noteBreakFailed =>
+      'Zwischen diesen Punkten gibt es nichts zu brechen.';
 
   @override
   String get noteNothingExplodes =>

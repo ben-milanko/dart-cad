@@ -168,12 +168,14 @@ class _DxfReader {
 
   int toInt(String v, int def) {
     final t = v.trim();
-    final r = int.tryParse(t) ?? double.tryParse(t)?.toInt();
-    if (r == null) {
+    final r = int.tryParse(t);
+    if (r != null) return r;
+    final d = double.tryParse(t);
+    if (d == null || !d.isFinite) {
       _badNumbers++;
       return def;
     }
-    return r;
+    return d.toInt();
   }
 
   CadDrawing read() {
@@ -789,7 +791,8 @@ class _DxfReader {
     int n,
   ) {
     final pts = [for (final v in verts) v.p(10)];
-    if (m <= 0 || n <= 0 || pts.length < m * n) return const [];
+    if (m <= 0 || n <= 0 || m > pts.length || n > pts.length) return const [];
+    if (pts.length < m * n) return const [];
     CadPolylineVertex vx(CadVec3 q) => CadPolylineVertex(q.x, q.y, z: q.z);
     return [
       for (var i = 0; i < m; i++)
@@ -923,8 +926,9 @@ class _DxfReader {
       position: r.p(10),
       scale: CadVec3(r.d(41, 1), r.d(42, 1), r.d(43, 1)),
       rotation: r.d(50) * degToRad,
-      columns: cols < 1 ? 1 : cols,
-      rows: rows < 1 ? 1 : rows,
+      // 16-bit in AutoCAD; more is damage and would take forever to draw.
+      columns: cols.clamp(1, 32767),
+      rows: rows.clamp(1, 32767),
       columnSpacing: r.d(44),
       rowSpacing: r.d(45),
       normal: r.p(210, CadVec3.unitZ),
@@ -962,7 +966,6 @@ class _DxfReader {
     var elevation = 0.0, solid = false, name = '';
     var normal = CadVec3.unitZ;
     var nx = 0.0, ny = 0.0, nz = 1.0;
-    var paths = 0;
     while (!c.done) {
       final t = c.next();
       switch (t.code) {
@@ -979,14 +982,13 @@ class _DxfReader {
         case 70:
           solid = toInt(t.value, 0) & 1 != 0;
       }
-      if (t.code == 91) {
-        paths = toInt(t.value, 0);
-        break;
-      }
+      if (t.code == 91) break;
     }
     normal = CadVec3(nx, ny, nz);
     final loops = <List<CadPolylineVertex>>[];
-    for (var k = 0; k < paths && !c.done; k++) {
+    // Every path starts with a 92 and the style (75) follows the last, so
+    // the stored counts, which can be wrong, aren't needed.
+    while (c.skipTo(92, before: 75)) {
       final flag = c.take(92) ?? 0;
       if (flag & 2 != 0) {
         c.take(72);
@@ -1157,9 +1159,9 @@ class _DxfReader {
       a1 = -a1;
     }
     var sweep = ccw ? a1 - a0 : a0 - a1;
-    while (sweep <= 0) {
-      sweep += 2 * math.pi;
-    }
+    // Not a loop: a damaged angle can be too large for one to end.
+    if (sweep <= 0) sweep %= 2 * math.pi;
+    if (sweep == 0 || sweep.isNaN) sweep = 2 * math.pi;
     if (sweep > 2 * math.pi) sweep = 2 * math.pi;
     final n = (sweep / (2 * math.pi) * 72).ceil().clamp(2, 720);
     final cr = math.cos(rot), sr = math.sin(rot);
@@ -1359,6 +1361,16 @@ class _Cursor {
   bool get done => _k >= tags.length;
   int? get peek => done ? null : tags[_k].code;
   DxfTag next() => tags[_k++];
+
+  /// Moves to the next tag with [code]; false if [before] or the end comes
+  /// first.
+  bool skipTo(int code, {required int before}) {
+    while (!done && peek != before) {
+      if (peek == code) return true;
+      _k++;
+    }
+    return false;
+  }
 
   /// The next tag's integer value if it has [code].
   int? take(int code) {

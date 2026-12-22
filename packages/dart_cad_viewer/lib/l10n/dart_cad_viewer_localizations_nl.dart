@@ -249,6 +249,9 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get commandPoint => 'Punt';
 
   @override
+  String get commandPolygon => 'Polygoon';
+
+  @override
   String get commandDimension => 'Maatvoering';
 
   @override
@@ -285,6 +288,12 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get commandFillet => 'Afronden';
 
   @override
+  String get commandChamfer => 'Afschuinen';
+
+  @override
+  String get commandBreak => 'Breken';
+
+  @override
   String get commandArray => 'Reeks';
 
   @override
@@ -315,7 +324,17 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get helpRectang => 'Rechthoek met twee hoeken';
 
   @override
+  String get helpEllipse => 'Ellips via de assen';
+
+  @override
+  String get helpPolygon => 'Regelmatige polygoon via middelpunt of zijde';
+
+  @override
   String get helpText => 'Tekst op één regel';
+
+  @override
+  String get helpMtext =>
+      'Tekst op meerdere regels, afgebroken binnen een kader';
 
   @override
   String get helpPoint => 'Punt';
@@ -361,10 +380,18 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get helpTrim => 'Objecten bijsnijden op hun snijpunten';
 
   @override
-  String get helpExtend => 'Lijnen verlengen tot de dichtstbijzijnde grens';
+  String get helpExtend =>
+      'Lijnen, bogen en polylijnen verlengen tot de dichtstbijzijnde grens';
 
   @override
-  String get helpFillet => 'De hoek tussen twee lijnen afronden of haaks maken';
+  String get helpFillet =>
+      'De hoek tussen lijnen, bogen, cirkels of polylijnsegmenten afronden of haaks maken';
+
+  @override
+  String get helpChamfer => 'De hoek tussen twee lijnen afschuinen';
+
+  @override
+  String get helpBreak => 'Een deel van een object verwijderen of het splitsen';
 
   @override
   String get helpExplode => 'Blokken en polylijnen opsplitsen in hun delen';
@@ -421,6 +448,36 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get promptOtherCorner => 'Geef andere hoek op (of @breedte,hoogte)';
 
   @override
+  String get promptEllipseAxisStart => 'Geef eindpunt van as op';
+
+  @override
+  String get promptEllipseAxisEnd => 'Geef ander eindpunt van as op';
+
+  @override
+  String get promptEllipseCenter => 'Geef middelpunt van ellips op';
+
+  @override
+  String get promptEllipseOther => 'Geef afstand tot andere as op';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Voer aantal zijden in <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Geef middelpunt van polygoon op';
+
+  @override
+  String get promptPolygonFit =>
+      'Ingeschreven in de cirkel of omgeschreven? <Ingeschreven>';
+
+  @override
+  String get promptPolygonEdgeStart => 'Geef eerste eindpunt van zijde op';
+
+  @override
+  String get promptPolygonEdgeEnd => 'Geef tweede eindpunt van zijde op';
+
+  @override
   String get promptPoint => 'Geef een punt op';
 
   @override
@@ -436,6 +493,14 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Voer tekst in';
+
+  @override
+  String get promptMtextCorner =>
+      'Geef tegenoverliggende hoek op (of typ een breedte)';
+
+  @override
+  String get promptMtextNext =>
+      'Voer volgende regel in (Enter om te voltooien)';
 
   @override
   String get promptSelectObjects => 'Selecteer objecten';
@@ -495,11 +560,39 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Selecteer eerste lijn (straal $radius)';
+    return 'Selecteer eerste object (straal $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Selecteer tweede lijn';
+  String get promptFilletSecond => 'Selecteer tweede object';
+
+  @override
+  String get promptChamferSecond => 'Selecteer tweede lijn';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return 'Geef eerste afschuinafstand op <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'Geef tweede afschuinafstand op <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'Selecteer eerste lijn (afstanden $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Selecteer object om te breken';
+
+  @override
+  String get promptBreakFirst => 'Geef eerste breekpunt op';
+
+  @override
+  String get promptBreakSecond =>
+      'Geef tweede breekpunt op (@ splitst zonder opening)';
 
   @override
   String get promptArrayRows => 'Voer aantal rijen in <1>';
@@ -565,6 +658,27 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get keywordRadius => 'Straal';
 
   @override
+  String get keywordCenter => 'Middelpunt';
+
+  @override
+  String get keywordEdge => 'Zijde';
+
+  @override
+  String get keywordInscribed => 'Ingeschreven';
+
+  @override
+  String get keywordCircumscribed => 'Omgeschreven';
+
+  @override
+  String get keywordHeight => 'Hoogte';
+
+  @override
+  String get keywordDistance => 'Afstand';
+
+  @override
+  String get keywordFirst => 'Eerste punt';
+
+  @override
   String get keywordSolid => 'Massief';
 
   @override
@@ -574,17 +688,35 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get keywordCross => 'Kruis';
 
   @override
+  String get noteOffsetNothing =>
+      'Op die afstand blijft er niets van het object over.';
+
+  @override
   String get noteNoBoundary => 'Geen grens in die richting.';
 
   @override
   String get noteNoCuttingEdge => 'Object kruist geen snijrand.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET werkt op lijnen.';
+  String get noteFilletUnsupported =>
+      'FILLET werkt op lijnen, bogen, cirkels en 2D-polylijnen.';
 
   @override
-  String get noteFilletFailed =>
-      'Lijnen zijn evenwijdig of te kort voor die straal.';
+  String get noteFilletFailed => 'Een afronding met die straal past daar niet.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER werkt op lijnen.';
+
+  @override
+  String get noteChamferFailed =>
+      'Lijnen zijn evenwijdig of te kort voor die afstanden.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK werkt op lijnen, bogen, cirkels, ellipsen en polylijnen.';
+
+  @override
+  String get noteBreakFailed => 'Niets te breken tussen die punten.';
 
   @override
   String get noteNothingExplodes =>

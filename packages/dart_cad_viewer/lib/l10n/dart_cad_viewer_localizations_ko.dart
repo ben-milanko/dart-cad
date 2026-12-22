@@ -249,6 +249,9 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get commandPoint => '점';
 
   @override
+  String get commandPolygon => '폴리곤';
+
+  @override
   String get commandDimension => '치수';
 
   @override
@@ -285,6 +288,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get commandFillet => '모깎기';
 
   @override
+  String get commandChamfer => '모따기';
+
+  @override
+  String get commandBreak => '끊기';
+
+  @override
   String get commandArray => '배열';
 
   @override
@@ -315,7 +324,16 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get helpRectang => '두 구석으로 직사각형 그리기';
 
   @override
+  String get helpEllipse => '축을 지정하여 타원 그리기';
+
+  @override
+  String get helpPolygon => '중심 또는 모서리로 정다각형 그리기';
+
+  @override
   String get helpText => '단일 행 문자';
+
+  @override
+  String get helpMtext => '상자 안에서 줄바꿈되는 여러 줄 문자';
 
   @override
   String get helpPoint => '점';
@@ -360,10 +378,16 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get helpTrim => '교차점에서 객체 자르기';
 
   @override
-  String get helpExtend => '가장 가까운 경계까지 선 연장';
+  String get helpExtend => '가장 가까운 경계까지 선, 호, 폴리선 연장';
 
   @override
-  String get helpFillet => '두 선 사이의 모서리를 둥글게 또는 직각으로';
+  String get helpFillet => '선, 호, 원 또는 폴리선 세그먼트 사이의 모서리를 둥글게 또는 직각으로';
+
+  @override
+  String get helpChamfer => '두 선 사이의 모서리를 비스듬히 자르기';
+
+  @override
+  String get helpBreak => '객체의 일부를 제거하거나 분할';
 
   @override
   String get helpExplode => '블록과 폴리선을 구성 요소로 분해';
@@ -420,6 +444,35 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get promptOtherCorner => '다른 구석 지정 (또는 @폭,높이)';
 
   @override
+  String get promptEllipseAxisStart => '축의 끝점 지정';
+
+  @override
+  String get promptEllipseAxisEnd => '축의 다른 끝점 지정';
+
+  @override
+  String get promptEllipseCenter => '타원의 중심 지정';
+
+  @override
+  String get promptEllipseOther => '다른 축까지의 거리 지정';
+
+  @override
+  String promptPolygonSides(String count) {
+    return '면의 수 입력 <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => '폴리곤의 중심 지정';
+
+  @override
+  String get promptPolygonFit => '원에 내접 또는 외접? <내접>';
+
+  @override
+  String get promptPolygonEdgeStart => '모서리의 첫 번째 끝점 지정';
+
+  @override
+  String get promptPolygonEdgeEnd => '모서리의 두 번째 끝점 지정';
+
+  @override
   String get promptPoint => '점 지정';
 
   @override
@@ -435,6 +488,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => '문자 입력';
+
+  @override
+  String get promptMtextCorner => '반대 구석 지정 (또는 폭 입력)';
+
+  @override
+  String get promptMtextNext => '다음 행 입력 (Enter로 종료)';
 
   @override
   String get promptSelectObjects => '객체 선택';
@@ -490,11 +549,38 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return '첫 번째 선 선택 (반지름 $radius)';
+    return '첫 번째 객체 선택 (반지름 $radius)';
   }
 
   @override
-  String get promptFilletSecond => '두 번째 선 선택';
+  String get promptFilletSecond => '두 번째 객체 선택';
+
+  @override
+  String get promptChamferSecond => '두 번째 선 선택';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return '첫 번째 모따기 거리 지정 <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return '두 번째 모따기 거리 지정 <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return '첫 번째 선 선택 (거리 $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => '끊을 객체 선택';
+
+  @override
+  String get promptBreakFirst => '첫 번째 끊기점 지정';
+
+  @override
+  String get promptBreakSecond => '두 번째 끊기점 지정 (@: 간격 없이 분할)';
 
   @override
   String get promptArrayRows => '행 수 입력 <1>';
@@ -559,6 +645,27 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get keywordRadius => '반지름';
 
   @override
+  String get keywordCenter => '중심';
+
+  @override
+  String get keywordEdge => '모서리';
+
+  @override
+  String get keywordInscribed => '내접';
+
+  @override
+  String get keywordCircumscribed => '외접';
+
+  @override
+  String get keywordHeight => '높이';
+
+  @override
+  String get keywordDistance => '거리';
+
+  @override
+  String get keywordFirst => '첫 번째 점';
+
+  @override
   String get keywordSolid => '솔리드';
 
   @override
@@ -568,16 +675,31 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get keywordCross => '교차';
 
   @override
+  String get noteOffsetNothing => '그 거리에서는 객체가 남지 않습니다.';
+
+  @override
   String get noteNoBoundary => '그 방향에 경계가 없습니다.';
 
   @override
   String get noteNoCuttingEdge => '객체가 절단 모서리와 교차하지 않습니다.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET은 선에만 사용할 수 있습니다.';
+  String get noteFilletUnsupported => 'FILLET은 선, 호, 원, 2D 폴리선에 사용할 수 있습니다.';
 
   @override
-  String get noteFilletFailed => '선이 평행하거나 해당 반지름에 비해 너무 짧습니다.';
+  String get noteFilletFailed => '그 반지름의 모깎기는 그곳에 맞지 않습니다.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER는 선에만 사용할 수 있습니다.';
+
+  @override
+  String get noteChamferFailed => '선이 평행하거나 해당 거리에 비해 너무 짧습니다.';
+
+  @override
+  String get noteBreakUnsupported => 'BREAK는 선, 호, 원, 타원, 폴리선에 사용할 수 있습니다.';
+
+  @override
+  String get noteBreakFailed => '해당 점 사이에 끊을 부분이 없습니다.';
 
   @override
   String get noteNothingExplodes => '선택 항목 중 분해할 수 있는 객체가 없습니다.';

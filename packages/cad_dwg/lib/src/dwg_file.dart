@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:cad_model/cad_model.dart';
+
 import 'bit_reader.dart';
 
 /// DWG release, from the `ACxxxx` tag. Comparisons use the numeric code.
@@ -60,6 +62,19 @@ class DwgClass {
   final bool isEntity;
 }
 
+/// Names of the DWG header's code page numbers, as ODA's `OdCodePageId`
+/// lists them. 0 is undefined.
+const dwgCodePageNames = [
+  'undefined', 'ascii', 'iso8859-1', 'iso8859-2', 'iso8859-3', //
+  'iso8859-4', 'iso8859-5', 'iso8859-6', 'iso8859-7', 'iso8859-8',
+  'iso8859-9', 'dos437', 'dos850', 'dos852', 'dos855', 'dos857', 'dos860',
+  'dos861', 'dos863', 'dos864', 'dos865', 'dos869', 'dos932', 'mac-roman',
+  'big5', 'ksc5601', 'johab', 'dos866', 'ANSI_1250', 'ANSI_1251',
+  'ANSI_1252', 'gb2312', 'ANSI_1253', 'ANSI_1254', 'ANSI_1255', 'ANSI_1256',
+  'ANSI_1257', 'ANSI_874', 'ANSI_932', 'ANSI_936', 'ANSI_949', 'ANSI_950',
+  'ANSI_1361', 'ANSI_1200', 'ANSI_1258', 'UTF-8',
+];
+
 /// The container layer of a DWG: where each object lives, independent of
 /// how the file organises its sections (R15 flat file vs R2004+ pages).
 class DwgFile {
@@ -74,7 +89,19 @@ class DwgFile {
   }) : warnings = warnings ?? [];
 
   final DwgVersion version;
+
+  /// The code page number from the file header (see [dwgCodePageNames]).
   final int codepage;
+
+  /// How 8-bit text decodes: Windows-1252 when the header names no page or
+  /// one [CadCodePage] lacks.
+  late final CadCodePage textCodePage =
+      CadCodePage.named(codepageName ?? '') ?? CadCodePage.windows1252;
+
+  /// AutoCAD's name for [codepage], or null when the header names none.
+  String? get codepageName => codepage > 0 && codepage < dwgCodePageNames.length
+      ? dwgCodePageNames[codepage]
+      : null;
 
   /// Keyed by class number (500+).
   final Map<int, DwgClass> classes;
@@ -101,12 +128,16 @@ DwgFile readR15Container(Uint8List bytes, DwgVersion version) {
   r.bitPosition = 0x13 * 8;
   final codepage = r.readRS();
   final count = r.readRL();
+  final locators = <(int, int)>[];
   final seekers = <int, (int, int)>{};
-  for (var i = 0; i < count; i++) {
+  // R13-R2000 files have at most six locators; any other count is damage,
+  // and the first of each number is then the real one.
+  for (var i = 0; i < (count > 0 && count <= 32 ? count : 6); i++) {
     final no = r.readRC();
     final seeker = r.readRL();
     final size = r.readRL();
-    seekers[no] = (seeker, size);
+    locators.add((seeker, size));
+    seekers.putIfAbsent(no, () => (seeker, size));
   }
 
   final classes = <int, DwgClass>{};
@@ -121,22 +152,28 @@ DwgFile readR15Container(Uint8List bytes, DwgVersion version) {
       _readClassesR15(bytes, cr.bitPosition, size, classes);
     } on DwgFormatException catch (e) {
       warnings.add('classes section unreadable: ${e.message}');
+    } on RangeError catch (e) {
+      warnings.add('classes section unreadable: $e');
     }
   } else {
     warnings.add('no classes section locator');
   }
 
-  final mapLoc = seekers[2];
+  // Locators are stored in number order, so a damaged number still leaves
+  // the object map third.
+  final mapLoc = seekers[2] ?? locators.elementAtOrNull(2);
   if (mapLoc == null) {
     throw DwgFormatException('no object map section locator');
   }
+  if (mapLoc.$1 < 0) throw DwgFormatException('object map outside the file');
   final objectMap = readObjectMap(bytes, mapLoc.$1, warnings: warnings);
+  if (objectMap.isEmpty) throw DwgFormatException('the object map is empty');
 
   Uint8List? headerVars;
   final hdrLoc = seekers[0];
   if (hdrLoc != null) {
     final start = hdrLoc.$1 + _headerSentinelLen;
-    if (start + 4 <= bytes.length) {
+    if (start >= 0 && start + 4 <= bytes.length) {
       final size = ByteData.sublistView(
         bytes,
         start,

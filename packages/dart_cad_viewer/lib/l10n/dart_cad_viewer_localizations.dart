@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'dart_cad_viewer_localizations_ar.dart';
@@ -100,8 +100,7 @@ abstract class DartCadViewerLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -109,9 +108,7 @@ abstract class DartCadViewerLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -593,6 +590,12 @@ abstract class DartCadViewerLocalizations {
   /// Draw command display name.
   ///
   /// In en, this message translates to:
+  /// **'Polygon'**
+  String get commandPolygon;
+
+  /// Draw command display name.
+  ///
+  /// In en, this message translates to:
   /// **'Dimension'**
   String get commandDimension;
 
@@ -665,6 +668,18 @@ abstract class DartCadViewerLocalizations {
   /// Modify command display name.
   ///
   /// In en, this message translates to:
+  /// **'Chamfer'**
+  String get commandChamfer;
+
+  /// Modify command display name (cuts a gap in an object).
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get commandBreak;
+
+  /// Modify command display name.
+  ///
+  /// In en, this message translates to:
   /// **'Array'**
   String get commandArray;
 
@@ -722,11 +737,29 @@ abstract class DartCadViewerLocalizations {
   /// **'Rectangle by two corners'**
   String get helpRectang;
 
+  /// Help for ELLIPSE.
+  ///
+  /// In en, this message translates to:
+  /// **'Ellipse by its axes'**
+  String get helpEllipse;
+
+  /// Help for POLYGON.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular polygon by center or edge'**
+  String get helpPolygon;
+
   /// Help for TEXT.
   ///
   /// In en, this message translates to:
   /// **'Single-line text'**
   String get helpText;
+
+  /// Help for MTEXT.
+  ///
+  /// In en, this message translates to:
+  /// **'Text on several lines, wrapped in a box'**
+  String get helpMtext;
 
   /// Help for POINT.
   ///
@@ -815,14 +848,26 @@ abstract class DartCadViewerLocalizations {
   /// Help for EXTEND.
   ///
   /// In en, this message translates to:
-  /// **'Extend lines to the nearest boundary'**
+  /// **'Extend lines, arcs and polylines to the nearest boundary'**
   String get helpExtend;
 
   /// Help for FILLET.
   ///
   /// In en, this message translates to:
-  /// **'Round or square the corner between two lines'**
+  /// **'Round or square the corner between lines, arcs, circles or polyline segments'**
   String get helpFillet;
+
+  /// Help for CHAMFER.
+  ///
+  /// In en, this message translates to:
+  /// **'Bevel the corner between two lines'**
+  String get helpChamfer;
+
+  /// Help for BREAK.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove part of an object, or split it'**
+  String get helpBreak;
 
   /// Help for EXPLODE.
   ///
@@ -932,6 +977,60 @@ abstract class DartCadViewerLocalizations {
   /// **'Specify other corner (or @width,height)'**
   String get promptOtherCorner;
 
+  /// Command prompt (ELLIPSE): an end of the first axis.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify endpoint of axis'**
+  String get promptEllipseAxisStart;
+
+  /// Command prompt (ELLIPSE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify other endpoint of axis'**
+  String get promptEllipseAxisEnd;
+
+  /// Command prompt (ELLIPSE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify center of ellipse'**
+  String get promptEllipseCenter;
+
+  /// Command prompt (ELLIPSE): from the center to the end of the second axis.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify distance to other axis'**
+  String get promptEllipseOther;
+
+  /// Command prompt (POLYGON); count is the default.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter number of sides <{count}>'**
+  String promptPolygonSides(String count);
+
+  /// Command prompt (POLYGON).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify center of polygon'**
+  String get promptPolygonCenter;
+
+  /// Command prompt (POLYGON): whether the corners lie on the circle, or its sides touch it. Use the same words as keywordInscribed and keywordCircumscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Inscribed in circle or circumscribed about it? <Inscribed>'**
+  String get promptPolygonFit;
+
+  /// Command prompt (POLYGON).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first endpoint of edge'**
+  String get promptPolygonEdgeStart;
+
+  /// Command prompt (POLYGON).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second endpoint of edge'**
+  String get promptPolygonEdgeEnd;
+
   /// Command prompt (POINT).
   ///
   /// In en, this message translates to:
@@ -961,6 +1060,18 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Enter text'**
   String get promptEnterText;
+
+  /// Command prompt (MTEXT).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify opposite corner (or type a width)'**
+  String get promptMtextCorner;
+
+  /// Command prompt (MTEXT).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter next line (Enter to finish)'**
+  String get promptMtextNext;
 
   /// Command prompt (modify commands).
   ///
@@ -1061,14 +1172,56 @@ abstract class DartCadViewerLocalizations {
   /// Command prompt (FILLET).
   ///
   /// In en, this message translates to:
-  /// **'Select first line (radius {radius})'**
+  /// **'Select first object (radius {radius})'**
   String promptFilletFirst(String radius);
 
   /// Command prompt (FILLET).
   ///
   /// In en, this message translates to:
-  /// **'Select second line'**
+  /// **'Select second object'**
   String get promptFilletSecond;
+
+  /// Command prompt (CHAMFER).
+  ///
+  /// In en, this message translates to:
+  /// **'Select second line'**
+  String get promptChamferSecond;
+
+  /// Command prompt (CHAMFER).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first chamfer distance <{distance}>'**
+  String promptChamferDistance1(String distance);
+
+  /// Command prompt (CHAMFER).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second chamfer distance <{distance}>'**
+  String promptChamferDistance2(String distance);
+
+  /// Command prompt (CHAMFER).
+  ///
+  /// In en, this message translates to:
+  /// **'Select first line (distances {first}, {second})'**
+  String promptChamferFirst(String first, String second);
+
+  /// Command prompt (BREAK).
+  ///
+  /// In en, this message translates to:
+  /// **'Select object to break'**
+  String get promptBreakSelect;
+
+  /// Command prompt (BREAK).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first break point'**
+  String get promptBreakFirst;
+
+  /// Command prompt (BREAK); @ is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second break point (@ splits without a gap)'**
+  String get promptBreakSecond;
 
   /// Command prompt (ARRAY).
   ///
@@ -1190,6 +1343,48 @@ abstract class DartCadViewerLocalizations {
   /// **'Radius'**
   String get keywordRadius;
 
+  /// Command option (ELLIPSE).
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get keywordCenter;
+
+  /// Command option (POLYGON): draw from one side.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge'**
+  String get keywordEdge;
+
+  /// Command option (POLYGON): inside the circle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inscribed'**
+  String get keywordInscribed;
+
+  /// Command option (POLYGON): around the circle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circumscribed'**
+  String get keywordCircumscribed;
+
+  /// Command option (MTEXT): text height.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get keywordHeight;
+
+  /// Command option (CHAMFER).
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get keywordDistance;
+
+  /// Command option (BREAK): choose the first break point again.
+  ///
+  /// In en, this message translates to:
+  /// **'First point'**
+  String get keywordFirst;
+
   /// Hatch pattern option (HATCH).
   ///
   /// In en, this message translates to:
@@ -1208,6 +1403,12 @@ abstract class DartCadViewerLocalizations {
   /// **'Cross'**
   String get keywordCross;
 
+  /// Command line message (OFFSET): the distance is more than the shape has room for.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is left of the object at that distance.'**
+  String get noteOffsetNothing;
+
   /// Command line message (EXTEND).
   ///
   /// In en, this message translates to:
@@ -1223,14 +1424,38 @@ abstract class DartCadViewerLocalizations {
   /// Command line message; FILLET is the command name and stays English.
   ///
   /// In en, this message translates to:
-  /// **'FILLET works on lines.'**
-  String get noteFilletLinesOnly;
+  /// **'FILLET works on lines, arcs, circles and 2D polylines.'**
+  String get noteFilletUnsupported;
 
   /// Command line message (FILLET).
   ///
   /// In en, this message translates to:
-  /// **'Lines are parallel or too short for that radius.'**
+  /// **'No fillet with that radius fits there.'**
   String get noteFilletFailed;
+
+  /// Command line message; CHAMFER is the command name and stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'CHAMFER works on lines.'**
+  String get noteChamferLinesOnly;
+
+  /// Command line message (CHAMFER).
+  ///
+  /// In en, this message translates to:
+  /// **'Lines are parallel or too short for those distances.'**
+  String get noteChamferFailed;
+
+  /// Command line message; BREAK is the command name and stays English.
+  ///
+  /// In en, this message translates to:
+  /// **'BREAK works on lines, arcs, circles, ellipses and polylines.'**
+  String get noteBreakUnsupported;
+
+  /// Command line message (BREAK).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to break between those points.'**
+  String get noteBreakFailed;
 
   /// Command line message (EXPLODE).
   ///

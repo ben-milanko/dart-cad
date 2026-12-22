@@ -76,7 +76,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(CadIcon), findsNWidgets(9));
+    expect(find.byType(CadIcon), findsNWidgets(13));
   });
 
   testWidgets('drawing info lists facts and every message level', (t) async {

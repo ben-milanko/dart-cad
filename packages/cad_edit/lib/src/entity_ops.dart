@@ -398,6 +398,8 @@ CadText _rebuild(
   required double rotation,
   required CadTextHAlign hAlign,
   required CadVec3 normal,
+  double? widthFactor,
+  double? oblique,
 }) => t is CadAttribute
     ? CadAttribute(
         props,
@@ -411,8 +413,8 @@ CadText _rebuild(
         alignPoint: alignPoint,
         height: height,
         rotation: rotation,
-        widthFactor: t.widthFactor,
-        oblique: t.oblique,
+        widthFactor: widthFactor ?? t.widthFactor,
+        oblique: oblique ?? t.oblique,
         hAlign: hAlign,
         vAlign: t.vAlign,
         style: t.style,
@@ -425,8 +427,8 @@ CadText _rebuild(
         alignPoint: alignPoint,
         height: height,
         rotation: rotation,
-        widthFactor: t.widthFactor,
-        oblique: t.oblique,
+        widthFactor: widthFactor ?? t.widthFactor,
+        oblique: oblique ?? t.oblique,
         hAlign: hAlign,
         vAlign: t.vAlign,
         style: t.style,
@@ -540,13 +542,16 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
   CadImage() => _image(e, p),
 };
 
-/// [t] with some fields replaced.
+/// [t] with some fields replaced. An attribute stays one, with its tag and
+/// flags.
 CadText copyText(
   CadText t, {
   CadEntityProps? props,
   String? text,
   double? height,
   double? rotation,
+  double? widthFactor,
+  double? oblique,
 }) => _rebuild(
   t,
   props ?? t.props,
@@ -557,6 +562,8 @@ CadText copyText(
   rotation: rotation ?? t.rotation,
   hAlign: t.hAlign,
   normal: t.normal,
+  widthFactor: widthFactor,
+  oblique: oblique,
 );
 
 /// A short type name for property panels ("Line", "Polyline", ...).

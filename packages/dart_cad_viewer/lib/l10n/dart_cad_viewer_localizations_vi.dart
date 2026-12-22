@@ -250,6 +250,9 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get commandPoint => 'Điểm';
 
   @override
+  String get commandPolygon => 'Đa giác';
+
+  @override
   String get commandDimension => 'Kích thước';
 
   @override
@@ -286,6 +289,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get commandFillet => 'Bo góc';
 
   @override
+  String get commandChamfer => 'Vát góc';
+
+  @override
+  String get commandBreak => 'Ngắt';
+
+  @override
   String get commandArray => 'Mảng';
 
   @override
@@ -316,7 +325,16 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get helpRectang => 'Hình chữ nhật theo hai góc';
 
   @override
+  String get helpEllipse => 'Elip theo các trục';
+
+  @override
+  String get helpPolygon => 'Đa giác đều theo tâm hoặc cạnh';
+
+  @override
   String get helpText => 'Văn bản một dòng';
+
+  @override
+  String get helpMtext => 'Văn bản nhiều dòng, xuống dòng trong khung';
 
   @override
   String get helpPoint => 'Điểm';
@@ -362,10 +380,18 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get helpTrim => 'Cắt đối tượng tại giao điểm';
 
   @override
-  String get helpExtend => 'Kéo dài đường thẳng tới biên gần nhất';
+  String get helpExtend =>
+      'Kéo dài đường thẳng, cung và đa tuyến tới biên gần nhất';
 
   @override
-  String get helpFillet => 'Bo tròn hoặc vát vuông góc giữa hai đường thẳng';
+  String get helpFillet =>
+      'Bo tròn hoặc làm nhọn góc giữa các đường thẳng, cung, đường tròn hoặc đoạn đa tuyến';
+
+  @override
+  String get helpChamfer => 'Vát góc giữa hai đường thẳng';
+
+  @override
+  String get helpBreak => 'Xóa một phần đối tượng hoặc tách đôi';
 
   @override
   String get helpExplode => 'Phá khối và đa tuyến thành các phần';
@@ -422,6 +448,36 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get promptOtherCorner => 'Chỉ định góc còn lại (hoặc @rộng,cao)';
 
   @override
+  String get promptEllipseAxisStart => 'Chỉ định điểm cuối của trục';
+
+  @override
+  String get promptEllipseAxisEnd => 'Chỉ định điểm cuối còn lại của trục';
+
+  @override
+  String get promptEllipseCenter => 'Chỉ định tâm elip';
+
+  @override
+  String get promptEllipseOther => 'Chỉ định khoảng cách đến trục còn lại';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Nhập số cạnh <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Chỉ định tâm đa giác';
+
+  @override
+  String get promptPolygonFit =>
+      'Nội tiếp hay ngoại tiếp đường tròn? <Nội tiếp>';
+
+  @override
+  String get promptPolygonEdgeStart => 'Chỉ định điểm cuối thứ nhất của cạnh';
+
+  @override
+  String get promptPolygonEdgeEnd => 'Chỉ định điểm cuối thứ hai của cạnh';
+
+  @override
   String get promptPoint => 'Chỉ định một điểm';
 
   @override
@@ -437,6 +493,13 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Nhập văn bản';
+
+  @override
+  String get promptMtextCorner =>
+      'Chỉ định góc đối diện (hoặc nhập chiều rộng)';
+
+  @override
+  String get promptMtextNext => 'Nhập dòng tiếp theo (Enter để kết thúc)';
 
   @override
   String get promptSelectObjects => 'Chọn đối tượng';
@@ -495,11 +558,39 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Chọn đường thẳng thứ nhất (bán kính $radius)';
+    return 'Chọn đối tượng thứ nhất (bán kính $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Chọn đường thẳng thứ hai';
+  String get promptFilletSecond => 'Chọn đối tượng thứ hai';
+
+  @override
+  String get promptChamferSecond => 'Chọn đường thẳng thứ hai';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return 'Chỉ định khoảng cách vát thứ nhất <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'Chỉ định khoảng cách vát thứ hai <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'Chọn đường thẳng thứ nhất (khoảng cách $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Chọn đối tượng để ngắt';
+
+  @override
+  String get promptBreakFirst => 'Chỉ định điểm ngắt thứ nhất';
+
+  @override
+  String get promptBreakSecond =>
+      'Chỉ định điểm ngắt thứ hai (@ tách không để khe hở)';
 
   @override
   String get promptArrayRows => 'Nhập số hàng <1>';
@@ -565,6 +656,27 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get keywordRadius => 'Bán kính';
 
   @override
+  String get keywordCenter => 'Tâm';
+
+  @override
+  String get keywordEdge => 'Cạnh';
+
+  @override
+  String get keywordInscribed => 'Nội tiếp';
+
+  @override
+  String get keywordCircumscribed => 'Ngoại tiếp';
+
+  @override
+  String get keywordHeight => 'Chiều cao';
+
+  @override
+  String get keywordDistance => 'Khoảng cách';
+
+  @override
+  String get keywordFirst => 'Điểm thứ nhất';
+
+  @override
   String get keywordSolid => 'Đặc';
 
   @override
@@ -574,17 +686,35 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get keywordCross => 'Lưới chéo';
 
   @override
+  String get noteOffsetNothing =>
+      'Không còn gì của đối tượng ở khoảng cách đó.';
+
+  @override
   String get noteNoBoundary => 'Không có biên theo hướng đó.';
 
   @override
   String get noteNoCuttingEdge => 'Đối tượng không cắt qua cạnh cắt nào.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET chỉ dùng cho đường thẳng.';
+  String get noteFilletUnsupported =>
+      'FILLET dùng cho đường thẳng, cung, đường tròn và đa tuyến 2D.';
 
   @override
-  String get noteFilletFailed =>
-      'Các đường song song hoặc quá ngắn so với bán kính đó.';
+  String get noteFilletFailed => 'Không thể bo tròn với bán kính đó tại đây.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER chỉ dùng cho đường thẳng.';
+
+  @override
+  String get noteChamferFailed =>
+      'Các đường song song hoặc quá ngắn so với các khoảng cách đó.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK dùng cho đường thẳng, cung, đường tròn, elip và đa tuyến.';
+
+  @override
+  String get noteBreakFailed => 'Không có gì để ngắt giữa hai điểm đó.';
 
   @override
   String get noteNothingExplodes =>

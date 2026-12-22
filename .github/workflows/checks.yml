@@ -1,0 +1,84 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run. Runs on main all finish.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Format, analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # Third-party action, so pinned to a commit (v2.24.0).
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          channel: stable
+          flutter-version-file: .fvmrc
+          cache: true
+
+      - name: Resolve packages
+        id: deps
+        run: flutter pub get --enforce-lockfile
+
+      # Every check below runs even when an earlier one failed, so one run
+      # reports every problem.
+      - name: Formatting
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: dart format --output=none --set-exit-if-changed packages app tool
+
+      - name: Analyzer
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: flutter analyze
+
+      - name: Translations
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          status=0
+          dart run tool/check_arb_coverage.dart || status=1
+          dart run tool/sync_english_locales.dart || status=1
+          exit $status
+
+      - name: Store listings and website
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          status=0
+          python3 tool/check_store_metadata.py || status=1
+          python3 tool/site/seo.py || status=1
+          exit $status
+
+      # Tests that need corpus/ or the external oracles skip themselves.
+      - name: Dart package tests
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          status=0
+          for package in cad_model cad_dwg cad_dgn cad_dxf cad_graphics cad_edit cad_pdf; do
+            echo "::group::$package"
+            (cd "packages/$package" && dart test -r failures-only) || {
+              status=1
+              echo "::error::Tests failed in packages/$package"
+            }
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Viewer tests
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: packages/dart_cad_viewer
+        run: flutter test -r failures-only
+
+      - name: App tests
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: app
+        run: flutter test -r failures-only

@@ -249,6 +249,9 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get commandPoint => '点';
 
   @override
+  String get commandPolygon => 'ポリゴン';
+
+  @override
   String get commandDimension => '寸法';
 
   @override
@@ -285,6 +288,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get commandFillet => 'フィレット';
 
   @override
+  String get commandChamfer => '面取り';
+
+  @override
+  String get commandBreak => '部分削除';
+
+  @override
   String get commandArray => '配列複写';
 
   @override
@@ -315,7 +324,16 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get helpRectang => '2 つのコーナーで長方形を作図';
 
   @override
+  String get helpEllipse => '軸を指定して楕円を作成';
+
+  @override
+  String get helpPolygon => '中心またはエッジを指定して正多角形を作成';
+
+  @override
   String get helpText => '1 行文字';
+
+  @override
+  String get helpMtext => '枠内で折り返す複数行の文字';
 
   @override
   String get helpPoint => '点';
@@ -360,10 +378,16 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get helpTrim => '交点でオブジェクトをトリム';
 
   @override
-  String get helpExtend => '最も近い境界まで線分を延長';
+  String get helpExtend => '最も近い境界まで線分、円弧、ポリラインを延長';
 
   @override
-  String get helpFillet => '2 本の線分の角を丸めるか直角にする';
+  String get helpFillet => '線分、円弧、円、ポリライン セグメントの角を丸めるか直角にする';
+
+  @override
+  String get helpChamfer => '2 本の線分の角を面取りする';
+
+  @override
+  String get helpBreak => 'オブジェクトの一部を削除または分割';
 
   @override
   String get helpExplode => 'ブロックやポリラインを構成要素に分解';
@@ -420,6 +444,35 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get promptOtherCorner => 'もう一方のコーナーを指定（または @幅,高さ）';
 
   @override
+  String get promptEllipseAxisStart => '軸の端点を指定';
+
+  @override
+  String get promptEllipseAxisEnd => '軸のもう一方の端点を指定';
+
+  @override
+  String get promptEllipseCenter => '楕円の中心を指定';
+
+  @override
+  String get promptEllipseOther => 'もう一方の軸の距離を指定';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'エッジの数を入力 <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'ポリゴンの中心を指定';
+
+  @override
+  String get promptPolygonFit => '円に内接または外接？ <内接>';
+
+  @override
+  String get promptPolygonEdgeStart => 'エッジの 1 点目を指定';
+
+  @override
+  String get promptPolygonEdgeEnd => 'エッジの 2 点目を指定';
+
+  @override
   String get promptPoint => '点を指定';
 
   @override
@@ -435,6 +488,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => '文字を入力';
+
+  @override
+  String get promptMtextCorner => 'もう一方のコーナーを指定（または幅を入力）';
+
+  @override
+  String get promptMtextNext => '次の行を入力（Enter で終了）';
 
   @override
   String get promptSelectObjects => 'オブジェクトを選択';
@@ -490,11 +549,38 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return '1 本目の線分を選択（半径 $radius）';
+    return '1 つ目のオブジェクトを選択（半径 $radius）';
   }
 
   @override
-  String get promptFilletSecond => '2 本目の線分を選択';
+  String get promptFilletSecond => '2 つ目のオブジェクトを選択';
+
+  @override
+  String get promptChamferSecond => '2 本目の線分を選択';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return '1 本目の面取り距離を指定 <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return '2 本目の面取り距離を指定 <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return '1 本目の線分を選択（距離 $first、$second）';
+  }
+
+  @override
+  String get promptBreakSelect => '部分削除するオブジェクトを選択';
+
+  @override
+  String get promptBreakFirst => '部分削除する 1 点目を指定';
+
+  @override
+  String get promptBreakSecond => '部分削除する 2 点目を指定（@ で隙間なく分割）';
 
   @override
   String get promptArrayRows => '行の数を入力 <1>';
@@ -559,6 +645,27 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get keywordRadius => '半径';
 
   @override
+  String get keywordCenter => '中心';
+
+  @override
+  String get keywordEdge => 'エッジ';
+
+  @override
+  String get keywordInscribed => '内接';
+
+  @override
+  String get keywordCircumscribed => '外接';
+
+  @override
+  String get keywordHeight => '高さ';
+
+  @override
+  String get keywordDistance => '距離';
+
+  @override
+  String get keywordFirst => '1 点目';
+
+  @override
   String get keywordSolid => '塗り潰し';
 
   @override
@@ -568,16 +675,31 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get keywordCross => 'クロス';
 
   @override
+  String get noteOffsetNothing => 'その距離ではオブジェクトが残りません。';
+
+  @override
   String get noteNoBoundary => 'その方向に境界がありません。';
 
   @override
   String get noteNoCuttingEdge => 'オブジェクトが切り取りエッジと交差していません。';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET は線分にのみ使用できます。';
+  String get noteFilletUnsupported => 'FILLET は線分、円弧、円、2D ポリラインに使用できます。';
 
   @override
-  String get noteFilletFailed => '線分が平行か、その半径には短すぎます。';
+  String get noteFilletFailed => 'その半径のフィレットはそこに収まりません。';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER は線分にのみ使用できます。';
+
+  @override
+  String get noteChamferFailed => '線分が平行か、その距離には短すぎます。';
+
+  @override
+  String get noteBreakUnsupported => 'BREAK は線分、円弧、円、楕円、ポリラインに使用できます。';
+
+  @override
+  String get noteBreakFailed => 'その 2 点間に削除できる部分がありません。';
 
   @override
   String get noteNothingExplodes => '選択セットに分解できるオブジェクトがありません。';
