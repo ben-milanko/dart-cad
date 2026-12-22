@@ -143,7 +143,7 @@ class CommandLineState extends State<CommandLine> {
               : hist.sublist(hist.length - 2);
           final prompt = cmd == null
               ? appL10n(context).typeACommand
-              : '${cmd.name}  ${cmd.prompt}';
+              : '${cmd.name}  ${_c.commandPrompt}';
           final strings = cadL10n(context);
           final sugg = _suggestions(_text.text);
           return Padding(
@@ -212,7 +212,7 @@ class CommandLineState extends State<CommandLine> {
                                 hintStyle: mono,
                                 prefixText: cmd == null || _text.text.isEmpty
                                     ? null
-                                    : '${cmd.prompt}: ',
+                                    : '${_c.commandPrompt}: ',
                                 prefixStyle: mono,
                               ),
                               onSubmitted: (v) => _submit(v),
