@@ -134,6 +134,7 @@ class CadBlock {
     this.viewOf,
     this.hiddenLayers = const {},
     this.readSurfaces,
+    this.source,
   }) : entities = entities ?? [];
 
   final String name;
@@ -178,6 +179,11 @@ class CadBlock {
 
   /// Layers left out of a view (see [viewOf]).
   final Set<String> hiddenLayers;
+
+  /// The design the [entities] were made from, in the words of whoever made
+  /// them; nothing here reads it. Change that and make the entities again
+  /// rather than change them. DXF files keep it.
+  final String? source;
 
   bool get isAnonymous => name.startsWith('*');
 }

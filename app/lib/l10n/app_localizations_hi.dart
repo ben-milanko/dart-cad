@@ -1451,6 +1451,75 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get pdfScaleFit => 'काग़ज़ के अनुसार फ़िट करें';
+
+  @override
+  String get pdfScaleHelp => 'मॉडल के लिए। लेआउट अपना स्केल रखते हैं।';
+
+  @override
+  String get pdfCutOff =>
+      'इस स्केल पर ड्रॉइंग काग़ज़ से बड़ी है, इसलिए किनारे कट गए हैं।';
+
+  @override
+  String get pdfArea => 'मॉडल का भाग';
+
+  @override
+  String get pdfAreaAll => 'सब कुछ';
+
+  @override
+  String get pdfAreaView => 'जो विंडो में दिख रहा है';
+
+  @override
+  String get workshopDrawing => 'वर्कशॉप ड्रॉइंग';
+
+  @override
+  String get workshopDrawingMenu => 'वर्कशॉप ड्रॉइंग बनाएँ…';
+
+  @override
+  String get workshopTitle => 'शीर्षक';
+
+  @override
+  String get workshopNumber => 'ड्रॉइंग संख्या';
+
+  @override
+  String get workshopRevision => 'संशोधन';
+
+  @override
+  String get workshopMaterial => 'सामग्री';
+
+  @override
+  String get workshopFinish => 'फ़िनिश';
+
+  @override
+  String get workshopDrawnBy => 'ड्रॉइंग बनाने वाला';
+
+  @override
+  String get workshopDate => 'दिनांक';
+
+  @override
+  String get workshopHidden => 'छिपी रेखाएँ';
+
+  @override
+  String get workshopTangent => 'मोड़ शुरू होने की रेखाएँ';
+
+  @override
+  String get workshopSection => 'अनुभाग दृश्य';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'अनुभाग $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'आइसोमेट्रिक';
+
+  @override
+  String get workshopBend => 'मोड़';
+
+  @override
+  String get workshopSheet => 'शीट';
+
+  @override
   String get sketchHintTrim =>
       'रेखा, चाप या वृत्त के उस हिस्से पर क्लिक करें जिसे काटकर हटाना है।';
 

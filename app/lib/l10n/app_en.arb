@@ -1893,6 +1893,99 @@
       }
     }
   },
+  "pdfScaleFit": "Fit to the paper",
+  "@pdfScaleFit": {
+    "description": "Choice of scale when exporting a PDF or printing: whatever makes the drawing fill the paper."
+  },
+  "pdfScaleHelp": "For the model. Layouts keep their own scale.",
+  "@pdfScaleHelp": {
+    "description": "Help under the scale field when exporting a PDF or printing."
+  },
+  "pdfCutOff": "The drawing is bigger than the paper at this scale, so its edges are cut off.",
+  "@pdfCutOff": {
+    "description": "Message after exporting a PDF or before printing."
+  },
+  "pdfArea": "Part of the model",
+  "@pdfArea": {
+    "description": "Label of the choice of how much of the model to export as PDF or print."
+  },
+  "pdfAreaAll": "Everything",
+  "@pdfAreaAll": {
+    "description": "Choice of how much of the model to export or print."
+  },
+  "pdfAreaView": "What the window shows",
+  "@pdfAreaView": {
+    "description": "Choice of how much of the model to export or print: only the part visible on the screen now."
+  },
+  "workshopDrawing": "Workshop drawing",
+  "@workshopDrawing": {
+    "description": "Title of the dialog that makes a workshop drawing (a sheet with views, sizes and bend table) of a 3D part, and the name of that step in Undo."
+  },
+  "workshopDrawingMenu": "Make workshop drawing…",
+  "@workshopDrawingMenu": {
+    "description": "File menu of the sheet metal and solids pages: opens the workshop drawing dialog."
+  },
+  "workshopTitle": "Title",
+  "@workshopTitle": {
+    "description": "Workshop drawing dialog, and a cell of the title block: what the part is called."
+  },
+  "workshopNumber": "Drawing number",
+  "@workshopNumber": {
+    "description": "Workshop drawing dialog and title block."
+  },
+  "workshopRevision": "Revision",
+  "@workshopRevision": {
+    "description": "Workshop drawing dialog and title block: the issue of the drawing, such as A."
+  },
+  "workshopMaterial": "Material",
+  "@workshopMaterial": {
+    "description": "Workshop drawing dialog and title block: what the part is made of."
+  },
+  "workshopFinish": "Finish",
+  "@workshopFinish": {
+    "description": "Workshop drawing dialog and title block: surface finish, such as powder coat."
+  },
+  "workshopDrawnBy": "Drawn by",
+  "@workshopDrawnBy": {
+    "description": "Workshop drawing dialog and title block: who made the drawing."
+  },
+  "workshopDate": "Date",
+  "@workshopDate": {
+    "description": "Workshop drawing dialog and title block."
+  },
+  "workshopHidden": "Hidden lines",
+  "@workshopHidden": {
+    "description": "Workshop drawing dialog: check box to draw edges behind the part, dashed."
+  },
+  "workshopTangent": "Lines where bends start",
+  "@workshopTangent": {
+    "description": "Workshop drawing dialog: check box to draw thin lines where flat sheet runs into a bend."
+  },
+  "workshopSection": "Section view",
+  "@workshopSection": {
+    "description": "Workshop drawing dialog: check box to add a view of the part cut in half."
+  },
+  "workshopSectionName": "Section {letters}",
+  "@workshopSectionName": {
+    "description": "Name under a section view on the drawing, shown in capitals. letters is A-A.",
+    "placeholders": {
+      "letters": {
+        "type": "String"
+      }
+    }
+  },
+  "workshopIsometric": "Isometric",
+  "@workshopIsometric": {
+    "description": "Name under the isometric view on the drawing, shown in capitals."
+  },
+  "workshopBend": "Bend",
+  "@workshopBend": {
+    "description": "Column of the bend table on the drawing: the number of the bend, such as B1. Keep it short."
+  },
+  "workshopSheet": "Sheet",
+  "@workshopSheet": {
+    "description": "Title block: which sheet of how many, such as 1 / 1."
+  },
   "sketchHintTrim": "Click the piece of a line, arc or circle to cut away.",
   "@sketchHintTrim": {
     "description": "Hint while trimming curves in a sketch"

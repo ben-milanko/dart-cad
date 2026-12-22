@@ -867,6 +867,7 @@ void main() {
           name: 'part',
           onOpen: (_) {},
           onPlace: (_) {},
+          onDraw: (_, _) {},
         ),
       ),
     );
@@ -914,6 +915,7 @@ void main() {
           name: 'part',
           onOpen: (_) {},
           onPlace: (_) {},
+          onDraw: (_, _) {},
         ),
       ),
     );

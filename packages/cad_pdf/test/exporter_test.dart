@@ -94,6 +94,48 @@ void main() {
       expect(contentOf(r), contains('28.346 137.48 m\n1162.205 704.409 l'));
     });
 
+    test('model space at a scale, and part of it', () {
+      final d = CadDrawing(
+        modelSpace: [line(0, 0, 10000, 0), line(0, 0, 0, 5000)],
+        blocks: {
+          'P': CadBlock('P', entities: [line(0, 0, 100, 100)]),
+        },
+        layouts: const [CadLayout('1', block: 'P', unitsPerMm: 1)],
+      );
+      CadPdfPage model(CadPdfOptions options) {
+        final r = exportCadPdf(
+          d,
+          sheets: [null, d.layouts.single],
+          options: options,
+        );
+        // Layouts keep their own.
+        expect(r.pages.last.cutOff, isFalse);
+        return r.pages.first;
+      }
+
+      final fits = model(
+        const CadPdfOptions(paper: CadPaper.a4, modelUnitsPerMm: 50),
+      );
+      expect((fits.unitsPerMm, fits.cutOff), (50, false));
+      final cut = model(
+        const CadPdfOptions(paper: CadPaper.a4, modelUnitsPerMm: 20),
+      );
+      expect((cut.unitsPerMm, cut.cutOff), (20, true));
+      final area = CadBounds()
+        ..add(0, 0)
+        ..add(2000, 1000);
+      final part = CadPdfOptions(
+        paper: CadPaper.a4,
+        modelUnitsPerMm: 20,
+        modelArea: area,
+      );
+      expect(model(part).cutOff, isFalse);
+      expect(
+        contentOf(exportCadPdf(d, sheets: [null], options: part)),
+        contains(RegExp(r'283\.465 141\.732 re W n')),
+      );
+    });
+
     test('an empty drawing is a blank page', () {
       expect(contentOf(exportCadPdf(CadDrawing())), '1 J 1 j\n');
     });
