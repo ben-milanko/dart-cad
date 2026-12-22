@@ -1651,6 +1651,91 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get layoutNameInvalid =>
       'A name can\'t be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Revision cloud';
+
+  @override
+  String get commandOverkill => 'Remove duplicates';
+
+  @override
+  String get commandPurge => 'Purge';
+
+  @override
+  String get helpCloud => 'Revision cloud round a change';
+
+  @override
+  String get helpOverkill => 'Remove duplicate and overlapping objects';
+
+  @override
+  String get helpPurge => 'Remove blocks, layers and styles that nothing uses';
+
+  @override
+  String get keywordArcLength => 'Arc length';
+
+  @override
+  String get keywordRectangular => 'Rectangular';
+
+  @override
+  String get keywordPolygonal => 'Polygonal';
+
+  @override
+  String get keywordBlocks => 'Blocks';
+
+  @override
+  String get keywordLayers => 'Layers';
+
+  @override
+  String get keywordLinetypes => 'Linetypes';
+
+  @override
+  String get keywordTextStyles => 'Text styles';
+
+  @override
+  String get keywordDimStyles => 'Dimension styles';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Specify arc length <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Select the object to turn into a cloud';
+
+  @override
+  String get promptPurge => 'Choose what to remove (Enter to finish)';
+
+  @override
+  String get noteCloudUnsupported =>
+      'That object can\'t be turned into a cloud';
+
+  @override
+  String get noteNoDuplicates => 'No duplicate or overlapping objects found';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Duplicates removed: $duplicatesString, joined into others: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Nothing unused to remove';
+
+  @override
+  String noteUnused(String list) {
+    return 'Unused: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Removed: $list';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3296,6 +3381,91 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get layoutNameInvalid =>
       'A name can\'t be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Revision cloud';
+
+  @override
+  String get commandOverkill => 'Remove duplicates';
+
+  @override
+  String get commandPurge => 'Purge';
+
+  @override
+  String get helpCloud => 'Revision cloud round a change';
+
+  @override
+  String get helpOverkill => 'Remove duplicate and overlapping objects';
+
+  @override
+  String get helpPurge => 'Remove blocks, layers and styles that nothing uses';
+
+  @override
+  String get keywordArcLength => 'Arc length';
+
+  @override
+  String get keywordRectangular => 'Rectangular';
+
+  @override
+  String get keywordPolygonal => 'Polygonal';
+
+  @override
+  String get keywordBlocks => 'Blocks';
+
+  @override
+  String get keywordLayers => 'Layers';
+
+  @override
+  String get keywordLinetypes => 'Linetypes';
+
+  @override
+  String get keywordTextStyles => 'Text styles';
+
+  @override
+  String get keywordDimStyles => 'Dimension styles';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Specify arc length <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Select the object to turn into a cloud';
+
+  @override
+  String get promptPurge => 'Choose what to remove (Enter to finish)';
+
+  @override
+  String get noteCloudUnsupported =>
+      'That object can\'t be turned into a cloud';
+
+  @override
+  String get noteNoDuplicates => 'No duplicate or overlapping objects found';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Duplicates removed: $duplicatesString, joined into others: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Nothing unused to remove';
+
+  @override
+  String noteUnused(String list) {
+    return 'Unused: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Removed: $list';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4941,4 +5111,89 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get layoutNameInvalid =>
       'A name can\'t be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Revision cloud';
+
+  @override
+  String get commandOverkill => 'Remove duplicates';
+
+  @override
+  String get commandPurge => 'Purge';
+
+  @override
+  String get helpCloud => 'Revision cloud round a change';
+
+  @override
+  String get helpOverkill => 'Remove duplicate and overlapping objects';
+
+  @override
+  String get helpPurge => 'Remove blocks, layers and styles that nothing uses';
+
+  @override
+  String get keywordArcLength => 'Arc length';
+
+  @override
+  String get keywordRectangular => 'Rectangular';
+
+  @override
+  String get keywordPolygonal => 'Polygonal';
+
+  @override
+  String get keywordBlocks => 'Blocks';
+
+  @override
+  String get keywordLayers => 'Layers';
+
+  @override
+  String get keywordLinetypes => 'Linetypes';
+
+  @override
+  String get keywordTextStyles => 'Text styles';
+
+  @override
+  String get keywordDimStyles => 'Dimension styles';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Specify arc length <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Select the object to turn into a cloud';
+
+  @override
+  String get promptPurge => 'Choose what to remove (Enter to finish)';
+
+  @override
+  String get noteCloudUnsupported =>
+      'That object can\'t be turned into a cloud';
+
+  @override
+  String get noteNoDuplicates => 'No duplicate or overlapping objects found';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Duplicates removed: $duplicatesString, joined into others: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Nothing unused to remove';
+
+  @override
+  String noteUnused(String list) {
+    return 'Unused: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Removed: $list';
+  }
 }

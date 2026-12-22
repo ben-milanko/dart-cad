@@ -3064,6 +3064,144 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'A name can\'t be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `'**
   String get layoutNameInvalid;
+
+  /// Command name in Undo labels (REVCLOUD: a cloud drawn round a change).
+  ///
+  /// In en, this message translates to:
+  /// **'Revision cloud'**
+  String get commandCloud;
+
+  /// Command name in Undo labels (OVERKILL).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove duplicates'**
+  String get commandOverkill;
+
+  /// Command name in Undo labels (PURGE).
+  ///
+  /// In en, this message translates to:
+  /// **'Purge'**
+  String get commandPurge;
+
+  /// Help for REVCLOUD.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision cloud round a change'**
+  String get helpCloud;
+
+  /// Help for OVERKILL.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove duplicate and overlapping objects'**
+  String get helpOverkill;
+
+  /// Help for PURGE.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove blocks, layers and styles that nothing uses'**
+  String get helpPurge;
+
+  /// REVCLOUD option: how long the arcs are.
+  ///
+  /// In en, this message translates to:
+  /// **'Arc length'**
+  String get keywordArcLength;
+
+  /// REVCLOUD option: round a rectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangular'**
+  String get keywordRectangular;
+
+  /// REVCLOUD option: round picked corners.
+  ///
+  /// In en, this message translates to:
+  /// **'Polygonal'**
+  String get keywordPolygonal;
+
+  /// PURGE option, also followed by a number: Blocks 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks'**
+  String get keywordBlocks;
+
+  /// PURGE option, also followed by a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get keywordLayers;
+
+  /// PURGE option, also followed by a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Linetypes'**
+  String get keywordLinetypes;
+
+  /// PURGE option, also followed by a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Text styles'**
+  String get keywordTextStyles;
+
+  /// PURGE option, also followed by a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimension styles'**
+  String get keywordDimStyles;
+
+  /// Command prompt (REVCLOUD Arc length). {length} is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify arc length <{length}>'**
+  String promptCloudArc(String length);
+
+  /// Command prompt (REVCLOUD Object): click what becomes a cloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the object to turn into a cloud'**
+  String get promptCloudObject;
+
+  /// Command prompt (PURGE): the options are shown beside it. Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to remove (Enter to finish)'**
+  String get promptPurge;
+
+  /// REVCLOUD: the object clicked can't become a cloud.
+  ///
+  /// In en, this message translates to:
+  /// **'That object can\'t be turned into a cloud'**
+  String get noteCloudUnsupported;
+
+  /// OVERKILL found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No duplicate or overlapping objects found'**
+  String get noteNoDuplicates;
+
+  /// OVERKILL: how many copies were removed, and how many lines and arcs became part of a longer one.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicates removed: {duplicates}, joined into others: {joined}'**
+  String noteOverkill(int duplicates, int joined);
+
+  /// PURGE found nothing to remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing unused to remove'**
+  String get noteNothingUnused;
+
+  /// PURGE: what nothing uses. {list} is like: Blocks 3, Layers 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused: {list}'**
+  String noteUnused(String list);
+
+  /// PURGE: what was removed. {list} is like: Blocks 3, Layers 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed: {list}'**
+  String notePurged(String list);
 }
 
 class _DartCadViewerLocalizationsDelegate

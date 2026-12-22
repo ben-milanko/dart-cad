@@ -1639,4 +1639,88 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get layoutNameInvalid =>
       'لا يمكن أن يزيد الاسم على 255 حرفًا أو أن يحتوي على أي من < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'سحابة مراجعة';
+
+  @override
+  String get commandOverkill => 'إزالة المكرر';
+
+  @override
+  String get commandPurge => 'تنظيف';
+
+  @override
+  String get helpCloud => 'سحابة مراجعة حول تغيير';
+
+  @override
+  String get helpOverkill => 'إزالة الكائنات المكررة والمتراكبة';
+
+  @override
+  String get helpPurge => 'إزالة الكتل والطبقات والأنماط غير المستخدمة';
+
+  @override
+  String get keywordArcLength => 'طول القوس';
+
+  @override
+  String get keywordRectangular => 'مستطيل';
+
+  @override
+  String get keywordPolygonal => 'مضلع';
+
+  @override
+  String get keywordBlocks => 'الكتل';
+
+  @override
+  String get keywordLayers => 'الطبقات';
+
+  @override
+  String get keywordLinetypes => 'أنواع الخطوط';
+
+  @override
+  String get keywordTextStyles => 'أنماط النص';
+
+  @override
+  String get keywordDimStyles => 'أنماط الأبعاد';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'حدد طول القوس <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'حدد الكائن المراد تحويله إلى سحابة';
+
+  @override
+  String get promptPurge => 'اختر ما تريد إزالته (Enter للإنهاء)';
+
+  @override
+  String get noteCloudUnsupported => 'لا يمكن تحويل هذا الكائن إلى سحابة';
+
+  @override
+  String get noteNoDuplicates => 'لا توجد كائنات مكررة أو متراكبة';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'المكررات المزالة: $duplicatesString، المدمجة في غيرها: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'لا يوجد شيء غير مستخدم لإزالته';
+
+  @override
+  String noteUnused(String list) {
+    return 'غير مستخدم: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'أزيل: $list';
+  }
 }

@@ -711,6 +711,42 @@ class CadEditSession {
     );
   }
 
+  /// Takes definitions nothing uses out of the drawing (see
+  /// [unusedDefinitions]).
+  void removeDefinitions(CadDefinitions unused, {String label = 'Purge'}) {
+    lastFollowed = const {};
+    // Keeps the whole table, so that undo puts everything back in order.
+    void Function(bool all) table<T>(Map<String, T> table, List<T> unused) {
+      final before = {...table}, gone = unused.toSet();
+      return (all) {
+        table
+          ..clear()
+          ..addEntries(
+            before.entries.where((e) => all || !gone.contains(e.value)),
+          );
+      };
+    }
+
+    final tables = [
+      table(drawing.blocks, unused.blocks),
+      table(drawing.layers, unused.layers),
+      table(drawing.linetypes, unused.linetypes),
+      table(drawing.textStyles, unused.textStyles),
+      table(drawing.dimStyles, unused.dimStyles),
+    ];
+    void put(bool all) {
+      for (final set in tables) {
+        set(all);
+      }
+      drawing.invalidateIndexes();
+    }
+
+    const change = CadLayerChange();
+    _push(
+      _Step.layers(label, () => put(false), () => put(true), change, change),
+    );
+  }
+
   void _changeLayer(CadLayer old, CadLayer? next, String label) {
     lastFollowed = const {};
     final forward = Map<CadEntity, CadEntity>.identity();

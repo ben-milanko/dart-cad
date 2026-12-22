@@ -1653,4 +1653,89 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get layoutNameInvalid =>
       'Tên không được dài quá 255 ký tự hoặc chứa < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Mây hiệu chỉnh';
+
+  @override
+  String get commandOverkill => 'Xóa trùng lặp';
+
+  @override
+  String get commandPurge => 'Dọn dẹp';
+
+  @override
+  String get helpCloud => 'Mây hiệu chỉnh quanh một thay đổi';
+
+  @override
+  String get helpOverkill => 'Xóa các đối tượng trùng lặp và chồng lên nhau';
+
+  @override
+  String get helpPurge => 'Xóa các khối, lớp và kiểu không được dùng';
+
+  @override
+  String get keywordArcLength => 'Chiều dài cung';
+
+  @override
+  String get keywordRectangular => 'Hình chữ nhật';
+
+  @override
+  String get keywordPolygonal => 'Đa giác';
+
+  @override
+  String get keywordBlocks => 'Khối';
+
+  @override
+  String get keywordLayers => 'Lớp';
+
+  @override
+  String get keywordLinetypes => 'Kiểu đường';
+
+  @override
+  String get keywordTextStyles => 'Kiểu chữ';
+
+  @override
+  String get keywordDimStyles => 'Kiểu kích thước';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Chỉ định chiều dài cung <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Chọn đối tượng để biến thành mây';
+
+  @override
+  String get promptPurge => 'Chọn nội dung cần xóa (Enter để kết thúc)';
+
+  @override
+  String get noteCloudUnsupported => 'Không thể biến đối tượng đó thành mây';
+
+  @override
+  String get noteNoDuplicates =>
+      'Không tìm thấy đối tượng trùng lặp hoặc chồng nhau';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Đã xóa bản trùng: $duplicatesString, đã nối vào đối tượng khác: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Không có gì không dùng để xóa';
+
+  @override
+  String noteUnused(String list) {
+    return 'Không dùng: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Đã xóa: $list';
+  }
 }
