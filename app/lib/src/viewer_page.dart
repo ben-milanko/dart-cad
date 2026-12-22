@@ -4,6 +4,7 @@ import 'dart:ui' show AppExitResponse;
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
@@ -20,6 +21,8 @@ import 'info_dialog.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
 import 'safe_save.dart';
+import 'sheet_metal_model.dart';
+import 'sheet_metal_page.dart';
 import 'sibling_files.dart';
 import 'text_prompt.dart';
 import 'start_view.dart';
@@ -78,6 +81,9 @@ class _ViewerPageState extends State<ViewerPage> {
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
   CadClipboard? _clipboard;
 
+  /// The sheet metal part last worked on, to come back to.
+  SheetMetalModel? _part;
+
   late final AppLifecycleListener _lifecycle;
   late final void Function() _removeUnloadGuard;
   bool _confirming = false;
@@ -102,7 +108,8 @@ class _ViewerPageState extends State<ViewerPage> {
     super.dispose();
   }
 
-  bool get _unsaved => _controller?.session.dirty ?? false;
+  bool get _unsaved =>
+      (_controller?.session.dirty ?? false) || (_part?.dirty ?? false);
 
   /// Desktop: the window is closing or the app is quitting.
   Future<AppExitResponse> _exitRequested() async =>
@@ -120,8 +127,8 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Asks before dropping unsaved edits. True to go ahead. False when
   /// already asking: closing the window again doesn't stack dialogs.
-  Future<bool> _confirmDiscard() async {
-    if (!_unsaved) return true;
+  Future<bool> _confirmDiscard({bool always = false}) async {
+    if (!_unsaved && !always) return true;
     if (_confirming) return false;
     _confirming = true;
     try {
@@ -220,6 +227,7 @@ class _ViewerPageState extends State<ViewerPage> {
       _name = name;
       _path = path;
       _lossyPath = lossy ? path : null;
+      _part = null;
     });
     old?.dispose();
     WidgetsBinding.instance.addPostFrameCallback(
@@ -234,7 +242,90 @@ class _ViewerPageState extends State<ViewerPage> {
     d,
     darkBackground: _controller?.darkBackground ?? true,
     strings: cadL10n(context),
-  );
+  )..hostCommands.addAll({'SHEETMETAL': _sheetMetal, 'SM': _sheetMetal});
+
+  /// Opens the sheet metal page on the selected outline, or on the part
+  /// last worked on when nothing is selected.
+  Future<void> _sheetMetal() async {
+    final c = _controller;
+    if (c == null) return;
+    void needsOutline(String text) => ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+    if (c.selection.isEmpty) {
+      if (_part == null) {
+        needsOutline(_l.sheetNeedsOutline);
+        return;
+      }
+    } else {
+      final SheetMetalModel? next;
+      try {
+        next = SheetMetalModel.fromEntities(c.selection, c.drawing.units);
+      } on SheetMetalException catch (e) {
+        needsOutline(_l.sheetCantMake(e.message));
+        return;
+      }
+      if (next == null) {
+        needsOutline(_l.sheetNeedsOutline);
+        return;
+      }
+      if (_part?.dirty ?? false) {
+        if (!await _confirmDiscard(always: true)) return;
+        if (!mounted || _controller != c) return;
+      }
+      _part = next;
+      // So that coming back without selecting anything resumes this part.
+      c.clearSelection();
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => SheetMetalPage(
+          model: _part!,
+          name: baseNameWithoutExtension(_name ?? _l.untitled),
+          onOpen: (m) => _part = m,
+          onPlace: (flat) => _placeFlat(c, flat),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {}); // the unsaved state may have changed
+    _focusCanvas();
+  }
+
+  /// Adds [flat] to the right of everything in the drawing, selected.
+  void _placeFlat(CadViewController c, FlatPattern flat) {
+    final d = c.drawing;
+    final used = c.displayList.bounds;
+    final size = CadBounds();
+    for (final v in flattenLoop(flat.outline)) {
+      size.add(v.x, v.y);
+    }
+    final m = used.isEmpty
+        ? CadTransforms.move(-size.minX, -size.minY)
+        : CadTransforms.move(
+            used.maxX + size.width * 0.1 - size.minX,
+            used.minY - size.minY,
+          );
+    final out = [for (final e in flat.entities()) transformEntity(e, m)];
+    final layers = {for (final e in out) e.props.layer};
+    c.session.change(
+      c.entities,
+      add: out,
+      define: CadDefinitions(
+        layers: [
+          for (final l in FlatPattern.layers)
+            if (layers.contains(l.name) && d.layer(l.name) == null) l,
+        ],
+        linetypes: [
+          if (!d.linetypes.keys.any((n) => n.toUpperCase() == 'DASHED'))
+            FlatPattern.dashed(unitsPerMm(d.units)),
+        ],
+      ),
+      label: _l.sheetPlaceFlat,
+    );
+    c.select(out);
+    c.zoomExtents();
+  }
 
   /// Starts an empty drawing (millimetres, layer 0).
   Future<void> _newDrawing() async {
@@ -259,9 +350,7 @@ class _ViewerPageState extends State<ViewerPage> {
       }.contains(defaultTargetPlatform);
 
   String get _dxfName {
-    final n = _name ?? _l.untitled;
-    final dot = n.lastIndexOf('.');
-    return '${dot > 0 ? n.substring(0, dot) : n}.dxf';
+    return '${baseNameWithoutExtension(_name ?? _l.untitled)}.dxf';
   }
 
   /// Saves over the open file when it is a DXF on disk, else asks where.
@@ -595,6 +684,7 @@ class _ViewerPageState extends State<ViewerPage> {
       _controller = null;
       _name = null;
       _error = null;
+      _part = null;
     });
     old?.dispose();
   }
@@ -948,6 +1038,12 @@ class _ViewerPageState extends State<ViewerPage> {
     );
   }
 
+  Widget _sheetMetalButton() => IconButton(
+    tooltip: '${_l.sheetMetal} (SM)',
+    icon: const Icon(Icons.view_in_ar),
+    onPressed: _sheetMetal,
+  );
+
   List<Widget> _wideActions(CadViewController c, {required bool roomy}) => [
     _ToolSelector(controller: c),
     const SizedBox(width: 8),
@@ -974,6 +1070,7 @@ class _ViewerPageState extends State<ViewerPage> {
         icon: const Icon(Icons.find_in_page_outlined),
         onPressed: _find,
       ),
+    if (c.editable) _sheetMetalButton(),
     _DisplayMenu(controller: c),
     _InfoButton(controller: c, onPressed: _info),
     IconButton(
@@ -986,6 +1083,7 @@ class _ViewerPageState extends State<ViewerPage> {
   ];
 
   List<Widget> _compactActions(CadViewController c) => [
+    if (c.editable) _sheetMetalButton(),
     _InfoButton(controller: c, onPressed: _info),
     _DisplayMenu(controller: c),
   ];

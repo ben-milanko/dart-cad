@@ -1508,6 +1508,10 @@ class CadViewController extends ChangeNotifier {
     _settle();
   }
 
+  /// Commands the host app adds, by upper-case name or alias, for what it
+  /// shows outside the drawing (a dialog or a page of its own).
+  final Map<String, void Function()> hostCommands = {};
+
   /// Runs a typed command name or alias. Returns false when unknown.
   bool runCommand(String name) {
     final n = name.trim().toUpperCase();
@@ -1546,6 +1550,15 @@ class CadViewController extends ChangeNotifier {
         return true;
     }
     if (!editable) return false;
+    final host = hostCommands[n];
+    if (host != null) {
+      _cancelCommand();
+      _log(strings.historyCommand(n));
+      lastCommand = n;
+      host();
+      notifyListeners();
+      return true;
+    }
     final cmd = commandFor(n, this);
     if (cmd == null) {
       _log(strings.historyUnknownCommand(n));
