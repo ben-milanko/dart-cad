@@ -416,3 +416,70 @@ class LoftSurface extends Surface {
   LoftSurface moved(Frame3 m) =>
       LoftSurface(m.moveFrame(frame), height, low, high);
 }
+
+/// The end of a bend that isn't square to it: a straight line through the
+/// sheet, square to the [frame]'s Z axis and pointing away from it, that
+/// climbs along the axis as it goes round.
+///
+/// It is made for one bend, from [inner] to [outer] and as far as half of
+/// [angle] on both sides of the X axis.
+class BendEndSurface extends Surface {
+  const BendEndSurface(
+    super.frame, {
+    required this.inner,
+    required this.outer,
+    required this.angle,
+    required this.flare,
+    required this.miter,
+  });
+
+  final double inner, outer, angle;
+
+  /// How much it climbs for each radian, and how much more by the sine of
+  /// what is turned since the start of the bend.
+  final double flare, miter;
+
+  /// How far up it is at [turn] from X, and how fast that changes. 0 where
+  /// the bend starts.
+  (double, double) climb(double turn) {
+    final a = turn + angle / 2;
+    return (flare * a + miter * math.sin(a), flare + miter * math.cos(a));
+  }
+
+  @override
+  double distance(CadVec3 p) {
+    final l = frame.local(p);
+    final (z, k) = climb(math.atan2(l.y, l.x));
+    final r2 = l.x * l.x + l.y * l.y, s = r2 + k * k;
+    return s == 0 ? l.z - z : (l.z - z) * math.sqrt(r2 / s);
+  }
+
+  @override
+  CadVec3 normal(CadVec3 p) {
+    final l = frame.local(p), r = math.sqrt(l.x * l.x + l.y * l.y);
+    if (r == 0) return frame.z;
+    final k = climb(math.atan2(l.y, l.x)).$2 / r;
+    return frame.moveVector(CadVec3(k * l.y, -k * l.x, r).normalized());
+  }
+
+  // Seen along the axis.
+  @override
+  CadVec3 toChart(CadVec3 p) {
+    final l = frame.local(p);
+    return CadVec3(l.x, l.y);
+  }
+
+  @override
+  CadVec3 fromChart(CadVec3 q) =>
+      frame.at(q.x, q.y, climb(math.atan2(q.y, q.x)).$1);
+
+  @override
+  BendEndSurface moved(Frame3 m) => BendEndSurface(
+    m.moveFrame(frame),
+    inner: inner,
+    outer: outer,
+    angle: angle,
+    flare: flare,
+    miter: miter,
+  );
+}
