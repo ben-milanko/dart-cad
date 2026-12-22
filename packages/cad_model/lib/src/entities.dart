@@ -578,8 +578,30 @@ class CadImage extends CadEntity {
   final double pixelWidth, pixelHeight;
 
   /// Clip boundary in pixels: two opposite corners of a rectangle, or a
-  /// polygon. Applied only when [clipped].
+  /// polygon. Applied only when [clipped]. It counts from the middle of the
+  /// top left pixel, down as well as across.
   final List<CadVec3> clip;
+
+  /// The corners [clip] stands for, in pixels right and up from the lower
+  /// left corner of an image [width] by [height]; all of it without a clip.
+  static List<CadVec3> clipCorners(
+    List<CadVec3> clip,
+    double width,
+    double height,
+  ) {
+    final c = [for (final p in clip) CadVec3(p.x + 0.5, height - p.y - 0.5)];
+    return switch (c.length) {
+      0 || 1 => [
+        CadVec3.zero,
+        CadVec3(width, 0),
+        CadVec3(width, height),
+        CadVec3(0, height),
+      ],
+      2 => [c[0], CadVec3(c[1].x, c[0].y), c[1], CadVec3(c[0].x, c[1].y)],
+      _ => c,
+    };
+  }
+
   final bool clipped;
 
   /// Bits: 1 show, 2 show when not aligned with the screen, 4 use the clip
@@ -588,4 +610,189 @@ class CadImage extends CadEntity {
 
   /// 0 to 100.
   final int brightness, contrast, fade;
+}
+
+/// A line without an end: a construction line (XLINE) runs both ways from
+/// [start], a RAY only along [direction].
+class CadRay extends CadEntity {
+  const CadRay(
+    super.props, {
+    required this.start,
+    required this.direction,
+    this.bothWays = false,
+  });
+
+  /// WCS.
+  final CadVec3 start, direction;
+  final bool bothWays;
+}
+
+/// An area blanked out in the background colour, hiding what was drawn
+/// before it.
+class CadWipeout extends CadEntity {
+  const CadWipeout(super.props, {required this.boundary, this.frame = true});
+
+  /// The boundary as DWG and DXF store it, like the clip boundary of an
+  /// image [width] by [height] pixels: see [CadImage.clip].
+  static List<CadVec3> imageBoundary({
+    required CadVec3 position,
+    required CadVec3 u,
+    required CadVec3 v,
+    required double width,
+    required double height,
+    required List<CadVec3> clip,
+  }) {
+    // Polygons are stored with their first corner again at the end.
+    final open = clip.length > 3 && clip.first == clip.last
+        ? clip.sublist(0, clip.length - 1)
+        : clip;
+    return [
+      for (final c in CadImage.clipCorners(open, width, height))
+        position + u * c.x + v * c.y,
+    ];
+  }
+
+  /// WCS corners, implicitly closed.
+  final List<CadVec3> boundary;
+
+  /// Whether the outline shows (one setting for the whole drawing in
+  /// AutoCAD: WIPEOUTFRAME).
+  final bool frame;
+}
+
+/// One of the parallel lines of a [CadMLineStyle].
+class CadMLineElement {
+  const CadMLineElement({
+    this.offset = 0,
+    this.color = CadColor.byLayer,
+    this.linetype = CadLinetypeRef.byLayer,
+  });
+
+  /// From the middle of the style, for a scale of 1.
+  final double offset;
+  final CadColor color;
+  final CadLinetypeRef linetype;
+}
+
+/// The look of a multiline.
+class CadMLineStyle {
+  const CadMLineStyle(
+    this.name, {
+    this.description = '',
+    this.flags = 0,
+    this.fillColor = CadColor.byLayer,
+    this.startAngle = 1.5707963267948966,
+    this.endAngle = 1.5707963267948966,
+    this.elements = const [
+      CadMLineElement(offset: 0.5),
+      CadMLineElement(offset: -0.5),
+    ],
+  });
+
+  /// Bits of [flags].
+  static const filled = 1, joints = 2;
+  static const startLine = 16, startInnerArcs = 32, startArc = 64;
+  static const endLine = 256, endInnerArcs = 512, endArc = 1024;
+
+  final String name;
+  final String description;
+  final int flags;
+  final CadColor fillColor;
+
+  /// Radians between the caps and the lines.
+  final double startAngle, endAngle;
+  final List<CadMLineElement> elements;
+
+  CadMLineStyle copyWith({String? name, List<CadMLineElement>? elements}) =>
+      CadMLineStyle(
+        name ?? this.name,
+        description: description,
+        flags: flags,
+        fillColor: fillColor,
+        startAngle: startAngle,
+        endAngle: endAngle,
+        elements: elements ?? this.elements,
+      );
+}
+
+/// A corner of a multiline, with where its lines pass.
+class CadMLineVertex {
+  const CadMLineVertex(
+    this.point, {
+    required this.direction,
+    required this.miter,
+    required this.params,
+  });
+
+  /// WCS.
+  final CadVec3 point;
+
+  /// WCS unit vectors along the segment that starts here, and across the
+  /// lines where they turn.
+  final CadVec3 direction, miter;
+
+  /// For each element of the style: how far along [miter] it passes, then
+  /// how far along [direction] from there it starts, stops, starts again
+  /// and so on (it is cut where other lines cross).
+  final List<List<double>> params;
+}
+
+/// Several parallel lines along one path (MLINE).
+class CadMLine extends CadEntity {
+  const CadMLine(
+    super.props, {
+    required this.style,
+    required this.vertices,
+    this.scale = 1,
+    this.justification = 0,
+    this.closed = false,
+    this.startCap = true,
+    this.endCap = true,
+    this.normal = CadVec3.unitZ,
+  });
+
+  final CadMLineStyle style;
+  final List<CadMLineVertex> vertices;
+  final double scale;
+
+  /// 0 the path is the top line, 1 the middle, 2 the bottom line.
+  final int justification;
+  final bool closed;
+
+  /// Whether the ends get the caps of the style.
+  final bool startCap, endCap;
+  final CadVec3 normal;
+}
+
+/// A geometric tolerance: a feature control frame (TOLERANCE).
+class CadTolerance extends CadEntity {
+  const CadTolerance(
+    super.props, {
+    required this.text,
+    required this.position,
+    this.xAxis = const CadVec3(1, 0, 0),
+    this.normal = CadVec3.unitZ,
+    this.style = 'Standard',
+    this.textHeight = 0.18,
+    this.gap = 0.09,
+    this.textStyle = 'Standard',
+    this.lineColor = CadColor.byBlock,
+    this.textColor = CadColor.byBlock,
+  });
+
+  /// AutoCAD's own notation: rows on lines of their own, boxes separated
+  /// by `%%v`, symbols as letters of the `gdt` font (`{\Fgdt;j}`).
+  final String text;
+
+  /// WCS, the middle of the left edge of the first row.
+  final CadVec3 position;
+  final CadVec3 xAxis, normal;
+
+  /// Dimension style name. What it says is applied below.
+  final String style;
+  final double textHeight, gap;
+  final String textStyle;
+
+  /// ByBlock is the colour of the entity.
+  final CadColor lineColor, textColor;
 }

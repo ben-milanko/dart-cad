@@ -264,6 +264,21 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get entityImage => 'Зображення';
 
   @override
+  String get entityWipeout => 'Маскування';
+
+  @override
+  String get entityMultiline => 'Мультилінія';
+
+  @override
+  String get entityConstructionLine => 'Допоміжна пряма';
+
+  @override
+  String get entityRay => 'Промінь';
+
+  @override
+  String get entityTolerance => 'Допуск';
+
+  @override
   String get commandLine => 'Відрізок';
 
   @override

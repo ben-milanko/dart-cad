@@ -280,6 +280,37 @@ void main() {
       expect(c, contains('20 0 m\n30 0 l\n30 10 l\n20 10 l\nh\n'));
     });
 
+    test('masks are white, whatever the colours', () {
+      const square = [
+        CadVec3(10, 10),
+        CadVec3(20, 10),
+        CadVec3(20, 20),
+        CadVec3(10, 20),
+      ];
+      for (final colors in CadPdfColors.values) {
+        final s = draw([
+          line(0, 15, 30, 15),
+          const CadWipeout(plain, boundary: square, frame: false),
+        ], options: CadPdfOptions(colors: colors));
+        expect(s, contains('1 1 1 rg'));
+        expect(s, isNot(contains('/G1 gs')));
+        expect(s.indexOf('1 1 1 rg'), greaterThan(s.indexOf('S')));
+      }
+    });
+
+    test('endless lines cross the page from wherever they start', () {
+      const ray = CadRay(
+        plain,
+        start: CadVec3(-50, 40),
+        direction: CadVec3(1, 0),
+      );
+      final s = draw([line(10, 10, 20, 20), ray]);
+      expect(s, contains('-50 40 m'));
+      // Alone, there is still a page.
+      final alone = exportCadPdf(CadDrawing(modelSpace: [ray]));
+      expect(alone.pages, hasLength(1));
+    });
+
     test('holes use the even-odd rule', () {
       List<CadPolylineVertex> square(double a, double b) => [
         CadPolylineVertex(a, a),

@@ -141,6 +141,15 @@ List<CadGrip> gripsOf(CadEntity e) {
       return [for (var i = 0; i < vertices.length; i++) _g(vertices[i], s, i)];
     case CadImage(:final position):
       return [_g(position, mv, 0)];
+    case CadRay(:final start, :final direction):
+      return [_g(start, mv, 0), _g(start + direction, s, 1)];
+    case CadWipeout(:final boundary):
+      return [for (var i = 0; i < boundary.length; i++) _g(boundary[i], s, i)];
+    case CadMLine(:final vertices):
+      // Moving one corner would mean working out the lines again.
+      return [if (vertices.isNotEmpty) _g(vertices.first.point, mv, 0)];
+    case CadTolerance(:final position):
+      return [_g(position, mv, 0)];
   }
 }
 
@@ -254,6 +263,20 @@ CadEntity moveGrip(CadEntity e, CadGrip g, double x, double y) {
         arrowSize: e.arrowSize,
         arrowBlock: e.arrowBlock,
       );
+    case CadRay(:final start, :final direction):
+      final to = CadVec3(x - start.x, y - start.y, direction.z);
+      return to.length == 0
+          ? e
+          : CadRay(
+              p,
+              start: start,
+              direction: to.normalized(),
+              bothWays: e.bothWays,
+            );
+    case CadWipeout(:final boundary):
+      final next = [...boundary];
+      next[g.index] = CadVec3(x, y, boundary[g.index].z);
+      return CadWipeout(p, boundary: next, frame: e.frame);
     default:
       return transformEntity(e, CadMatrix.translation(x - g.x, y - g.y));
   }

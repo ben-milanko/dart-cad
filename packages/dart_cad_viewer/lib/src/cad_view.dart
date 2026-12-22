@@ -169,6 +169,9 @@ class _CadViewState extends State<CadView> {
 
   void _changed() => setState(() {});
 
+  Color get _background =>
+      _c.darkBackground ? const Color(0xFF1E2127) : const Color(0xFFFFFFFF);
+
   ui.Picture _ensurePicture() {
     // Recorded per power-of-two zoom step: weighted lines never drop below
     // a pixel, and text too small or too large to draw is left out.
@@ -188,6 +191,7 @@ class _CadViewState extends State<CadView> {
         foreground: _c.darkBackground
             ? const Color(0xFFFFFFFF)
             : const Color(0xFF000000),
+        background: _background,
         showLineweights: _c.showLineweights,
         pixelsPerUnit: zoom == null ? null : math.pow(2, zoom).toDouble(),
         images: _c.images,
@@ -531,9 +535,7 @@ class _CadViewState extends State<CadView> {
                           origin: _origin,
                           center: _c.center,
                           scale: _c.scale,
-                          background: _c.darkBackground
-                              ? const Color(0xFF1E2127)
-                              : const Color(0xFFFFFFFF),
+                          background: _background,
                         ),
                       ),
                     ),
@@ -803,7 +805,8 @@ class _OverlayPainter extends CustomPainter {
 
   void _previewEntities(Canvas canvas, Size size, List<CadEntity> es) {
     final c = controller;
-    final list = CadDisplayListBuilder(c.drawing).buildEntities(es);
+    final list = CadDisplayListBuilder(c.drawing)
+        .buildEntities(es, around: c.displayList.bounds);
     final pic = CadPictureRecorder(
       displayList: list,
       origin: origin,
