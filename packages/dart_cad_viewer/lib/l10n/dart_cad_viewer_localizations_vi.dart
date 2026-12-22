@@ -1162,4 +1162,98 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Đổi tỷ lệ đối tượng theo các điểm căn chỉnh? <Không>';
+
+  @override
+  String get helpDimradius => 'Bán kính của đường tròn hoặc cung';
+
+  @override
+  String get helpDimdiameter => 'Đường kính của đường tròn hoặc cung';
+
+  @override
+  String get helpDimangular =>
+      'Góc giữa các đường thẳng, của cung hoặc tại đỉnh';
+
+  @override
+  String get helpDimordinate => 'Tọa độ X hoặc Y của một điểm';
+
+  @override
+  String get helpDimcontinue => 'Các kích thước nối tiếp từ kích thước cuối';
+
+  @override
+  String get helpDimbaseline => 'Các kích thước cùng gốc với kích thước cuối';
+
+  @override
+  String get keywordAligned => 'Thẳng hàng';
+
+  @override
+  String get keywordAngular => 'Góc';
+
+  @override
+  String get keywordOrdinate => 'Tọa độ';
+
+  @override
+  String get keywordContinue => 'Nối tiếp';
+
+  @override
+  String get keywordBaseline => 'Đường chuẩn';
+
+  @override
+  String get keywordSelect => 'Chọn';
+
+  @override
+  String get keywordXdatum => 'Tọa độ X';
+
+  @override
+  String get keywordYdatum => 'Tọa độ Y';
+
+  @override
+  String get promptDimArc => 'Chọn cung hoặc đường tròn';
+
+  @override
+  String get promptDimAngle =>
+      'Chọn cung, đường tròn hoặc đường thẳng (Enter để chỉ định đỉnh)';
+
+  @override
+  String get promptDimSecondLine => 'Chọn đường thẳng thứ hai';
+
+  @override
+  String get promptDimVertex => 'Chỉ định đỉnh của góc';
+
+  @override
+  String get promptDimAngleFirst => 'Chỉ định điểm cuối thứ nhất của góc';
+
+  @override
+  String get promptDimAngleSecond => 'Chỉ định điểm cuối thứ hai của góc';
+
+  @override
+  String get promptDimArcLocation => 'Chỉ định vị trí cung kích thước';
+
+  @override
+  String get promptDimFeature => 'Chỉ định điểm cần đo';
+
+  @override
+  String get promptDimLeaderEnd => 'Chỉ định điểm cuối của đường dẫn';
+
+  @override
+  String get promptDimSelect => 'Chọn kích thước để nối tiếp, gần đầu cần dùng';
+
+  @override
+  String get noteDimArc => 'Hãy chọn một cung hoặc đường tròn.';
+
+  @override
+  String get noteDimAngle => 'Hãy chọn một cung, đường tròn hoặc đường thẳng.';
+
+  @override
+  String get noteDimLine => 'Hãy chọn một đường thẳng.';
+
+  @override
+  String get noteDimParallel =>
+      'Các đường thẳng đó song song nên không có góc giữa chúng.';
+
+  @override
+  String get noteDimNone => 'Chưa có kích thước nào để nối tiếp.';
+
+  @override
+  String get noteDimContinue =>
+      'Không thể nối tiếp kích thước bán kính và đường kính.';
 }

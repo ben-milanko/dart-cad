@@ -1187,4 +1187,103 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Mettre les objets à l\'échelle des points d\'alignement ? <Non>';
+
+  @override
+  String get helpDimradius => 'Rayon d\'un cercle ou d\'un arc';
+
+  @override
+  String get helpDimdiameter => 'Diamètre d\'un cercle ou d\'un arc';
+
+  @override
+  String get helpDimangular =>
+      'Angle entre des lignes, d\'un arc ou à un sommet';
+
+  @override
+  String get helpDimordinate => 'Coordonnée X ou Y d\'un point';
+
+  @override
+  String get helpDimcontinue => 'Cotes à la suite de la dernière';
+
+  @override
+  String get helpDimbaseline => 'Cotes de même origine que la dernière';
+
+  @override
+  String get keywordAligned => 'Alignée';
+
+  @override
+  String get keywordAngular => 'Angulaire';
+
+  @override
+  String get keywordOrdinate => 'Ordonnée';
+
+  @override
+  String get keywordContinue => 'Continue';
+
+  @override
+  String get keywordBaseline => 'Ligne de base';
+
+  @override
+  String get keywordSelect => 'Sélectionner';
+
+  @override
+  String get keywordXdatum => 'Coordonnée X';
+
+  @override
+  String get keywordYdatum => 'Coordonnée Y';
+
+  @override
+  String get promptDimArc => 'Sélectionnez un arc ou un cercle';
+
+  @override
+  String get promptDimAngle =>
+      'Sélectionnez un arc, un cercle ou une ligne (Entrée pour indiquer un sommet)';
+
+  @override
+  String get promptDimSecondLine => 'Sélectionnez la deuxième ligne';
+
+  @override
+  String get promptDimVertex => 'Spécifiez le sommet de l\'angle';
+
+  @override
+  String get promptDimAngleFirst =>
+      'Spécifiez la première extrémité de l\'angle';
+
+  @override
+  String get promptDimAngleSecond =>
+      'Spécifiez la deuxième extrémité de l\'angle';
+
+  @override
+  String get promptDimArcLocation =>
+      'Spécifiez l\'emplacement de l\'arc de cote';
+
+  @override
+  String get promptDimFeature => 'Spécifiez le point à coter';
+
+  @override
+  String get promptDimLeaderEnd =>
+      'Spécifiez l\'extrémité de la ligne de repère';
+
+  @override
+  String get promptDimSelect =>
+      'Sélectionnez la cote à poursuivre, près de l\'extrémité à utiliser';
+
+  @override
+  String get noteDimArc => 'Choisissez un arc ou un cercle.';
+
+  @override
+  String get noteDimAngle => 'Choisissez un arc, un cercle ou une ligne.';
+
+  @override
+  String get noteDimLine => 'Choisissez une ligne.';
+
+  @override
+  String get noteDimParallel =>
+      'Ces lignes sont parallèles : il n\'y a pas d\'angle entre elles.';
+
+  @override
+  String get noteDimNone => 'Il n\'y a pas encore de cote à poursuivre.';
+
+  @override
+  String get noteDimContinue =>
+      'Les cotes de rayon et de diamètre ne peuvent pas être poursuivies.';
 }

@@ -1163,4 +1163,98 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'संरेखण बिंदुओं के अनुसार ऑब्जेक्ट स्केल करें? <नहीं>';
+
+  @override
+  String get helpDimradius => 'वृत्त या चाप की त्रिज्या';
+
+  @override
+  String get helpDimdiameter => 'वृत्त या चाप का व्यास';
+
+  @override
+  String get helpDimangular => 'रेखाओं के बीच, चाप का या शीर्ष पर कोण';
+
+  @override
+  String get helpDimordinate => 'बिंदु का X या Y निर्देशांक';
+
+  @override
+  String get helpDimcontinue => 'पिछले डाइमेंशन से आगे क्रम में डाइमेंशन';
+
+  @override
+  String get helpDimbaseline => 'पिछले डाइमेंशन के समान आरंभ से डाइमेंशन';
+
+  @override
+  String get keywordAligned => 'संरेखित';
+
+  @override
+  String get keywordAngular => 'कोणीय';
+
+  @override
+  String get keywordOrdinate => 'निर्देशांक';
+
+  @override
+  String get keywordContinue => 'जारी रखें';
+
+  @override
+  String get keywordBaseline => 'आधार रेखा';
+
+  @override
+  String get keywordSelect => 'चुनें';
+
+  @override
+  String get keywordXdatum => 'X निर्देशांक';
+
+  @override
+  String get keywordYdatum => 'Y निर्देशांक';
+
+  @override
+  String get promptDimArc => 'चाप या वृत्त चुनें';
+
+  @override
+  String get promptDimAngle =>
+      'चाप, वृत्त या रेखा चुनें (शीर्ष देने के लिए Enter)';
+
+  @override
+  String get promptDimSecondLine => 'दूसरी रेखा चुनें';
+
+  @override
+  String get promptDimVertex => 'कोण का शीर्ष निर्दिष्ट करें';
+
+  @override
+  String get promptDimAngleFirst => 'कोण का पहला अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDimAngleSecond => 'कोण का दूसरा अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDimArcLocation => 'डाइमेंशन चाप का स्थान निर्दिष्ट करें';
+
+  @override
+  String get promptDimFeature => 'मापने का बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDimLeaderEnd => 'लीडर का अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDimSelect =>
+      'जिस डाइमेंशन से आगे बढ़ना है उसे उपयोग वाले सिरे के पास चुनें';
+
+  @override
+  String get noteDimArc => 'कोई चाप या वृत्त चुनें।';
+
+  @override
+  String get noteDimAngle => 'कोई चाप, वृत्त या रेखा चुनें।';
+
+  @override
+  String get noteDimLine => 'कोई रेखा चुनें।';
+
+  @override
+  String get noteDimParallel =>
+      'ये रेखाएँ समानांतर हैं, इसलिए इनके बीच कोई कोण नहीं है।';
+
+  @override
+  String get noteDimNone => 'आगे बढ़ने के लिए अभी कोई डाइमेंशन नहीं है।';
+
+  @override
+  String get noteDimContinue =>
+      'त्रिज्या और व्यास के डाइमेंशन जारी नहीं रखे जा सकते।';
 }
