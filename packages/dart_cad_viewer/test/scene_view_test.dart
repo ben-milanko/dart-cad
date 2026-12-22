@@ -1,0 +1,165 @@
+import 'package:cad_model/cad_model.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _p = CadEntityProps();
+
+CadFace _plate(double z, {CadEntityProps props = _p}) => CadFace(
+  props,
+  corners: [
+    CadVec3(0, 0, z),
+    CadVec3(100, 0, z),
+    CadVec3(100, 100, z),
+    CadVec3(0, 100, z),
+  ],
+);
+
+final low = _plate(0),
+    high = _plate(50, props: const CadEntityProps(layer: 'H'));
+const note = CadText(_p, text: 'NOTE', position: CadVec3(150, 0), height: 20);
+
+CadSceneController scene() => CadSceneController(
+  CadViewController(
+    CadDrawing(
+      layers: {'H': const CadLayer('H')},
+      modelSpace: [low, high, note],
+    ),
+  ),
+);
+
+Widget host(CadSceneController c) => Directionality(
+  textDirection: TextDirection.ltr,
+  child: MediaQuery(
+    data: const MediaQueryData(),
+    child: Center(
+      child: SizedBox(
+        width: 400,
+        height: 300,
+        child: CadSceneView(controller: c),
+      ),
+    ),
+  ),
+);
+
+/// Pumps the view, letting the engine decode the pictures, until it rests.
+Future<void> show(WidgetTester t, CadSceneController c) async {
+  for (var i = 0; i < 4; i++) {
+    await t.runAsync(() async {
+      await t.pumpWidget(host(c));
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+    });
+    await t.pump(const Duration(milliseconds: 200));
+  }
+}
+
+Offset center(WidgetTester t) => t.getCenter(find.byType(CadSceneView));
+
+void main() {
+  testWidgets('selects what is nearest, and sees layers', (t) async {
+    final c = scene();
+    c.fit(CadSceneController.top);
+    await show(t, c);
+    c.fit(CadSceneController.top);
+    await show(t, c);
+    final plate = center(t) - const Offset(80, 0);
+    await t.tapAt(plate);
+    expect(c.drawing.selection, [high]);
+    c.drawing.setLayerVisible('H', false);
+    await show(t, c);
+    await t.tapAt(plate);
+    expect(c.drawing.selection, [low]);
+
+    // The note, though it isn't in the picture, and with Shift both.
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    for (var x = 20.0; x < 180; x += 10) {
+      await t.tapAt(center(t) + Offset(x, 60));
+      if (c.drawing.selection.length > 1) break;
+    }
+    expect(c.drawing.selection, [low, note]);
+    await t.tapAt(plate);
+    expect(c.drawing.selection, [note]);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await show(t, c);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(c.drawing.selection, isEmpty);
+  });
+
+  testWidgets('turns about what is under the pointer', (t) async {
+    final c = scene()..style = CadViewStyle.shaded;
+    await show(t, c);
+    final before = c.camera;
+    CadVec3 on(CadVec3 p) => c.camera.project(p, 400, 300);
+    // The middle of the upper plate.
+    const middle = CadVec3(50, 50, 50);
+    final at = on(middle);
+    final start = t.getTopLeft(find.byType(CadSceneView));
+    final g = await t.startGesture(start + Offset(at.x, at.y));
+    await g.moveBy(const Offset(40, 0));
+    await g.moveBy(const Offset(40, 20));
+    await g.up();
+    expect(c.camera.yaw, isNot(before.yaw));
+    expect((on(middle) - at).length, lessThan(1.5));
+
+    final turned = c.camera;
+    final m = await t.startGesture(center(t), buttons: kMiddleMouseButton);
+    await m.moveBy(const Offset(40, 0));
+    await m.moveBy(const Offset(40, 0));
+    await m.up();
+    expect(c.camera.yaw, turned.yaw);
+    expect(c.camera.target, isNot(turned.target));
+    await show(t, c);
+  });
+
+  testWidgets('keys and the wheel', (t) async {
+    final c = scene();
+    await show(t, c);
+    final fitted = c.camera.scale;
+    for (final (key, check) in [
+      (LogicalKeyboardKey.arrowLeft, () => c.camera.yaw),
+      (LogicalKeyboardKey.arrowRight, () => c.camera.yaw),
+      (LogicalKeyboardKey.arrowUp, () => c.camera.pitch),
+      (LogicalKeyboardKey.arrowDown, () => c.camera.pitch),
+      (LogicalKeyboardKey.equal, () => c.camera.scale),
+      (LogicalKeyboardKey.minus, () => c.camera.scale),
+      (LogicalKeyboardKey.equal, () => c.camera.scale),
+    ]) {
+      final was = check();
+      await t.sendKeyEvent(key);
+      expect(check(), isNot(was), reason: '$key');
+    }
+    await t.sendKeyEvent(LogicalKeyboardKey.home);
+    expect(c.camera.scale, closeTo(fitted, 1e-9));
+    await t.sendEventToBinding(
+      PointerScrollEvent(
+        position: center(t),
+        scrollDelta: const Offset(0, -100),
+      ),
+    );
+    expect(c.camera.scale, greaterThan(fitted));
+    await t.sendKeyEvent(LogicalKeyboardKey.keyQ);
+
+    c.drawing.select([low]);
+    await t.sendKeyEvent(LogicalKeyboardKey.delete);
+    expect(c.drawing.drawing.modelSpace, [high, note]);
+    await show(t, c);
+    expect(c.scene.items.map((i) => i.source).toSet(), {high, note});
+  });
+
+  testWidgets('every style draws, on either background', (t) async {
+    final c = scene();
+    for (final s in CadViewStyle.values) {
+      c.style = s;
+      c.drawing.darkBackground = !c.drawing.darkBackground;
+      await show(t, c);
+      expect(t.takeException(), isNull);
+    }
+    // And with nothing in it at all.
+    final empty = CadSceneController(CadViewController(CadDrawing()));
+    await show(t, empty);
+    expect(empty.scene.items, isEmpty);
+    empty.dispose();
+  });
+}
