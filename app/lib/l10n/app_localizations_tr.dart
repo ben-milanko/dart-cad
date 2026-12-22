@@ -1355,4 +1355,54 @@ class AppLocalizationsTr extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'PDF\'deki şu resimler dosyada yok: $files';
   }
+
+  @override
+  String get workshopDrawing => 'İmalat resmi';
+
+  @override
+  String get workshopDrawingMenu => 'İmalat resmi oluştur…';
+
+  @override
+  String get workshopTitle => 'Başlık';
+
+  @override
+  String get workshopNumber => 'Resim numarası';
+
+  @override
+  String get workshopRevision => 'Revizyon';
+
+  @override
+  String get workshopMaterial => 'Malzeme';
+
+  @override
+  String get workshopFinish => 'Yüzey işlemi';
+
+  @override
+  String get workshopDrawnBy => 'Çizen';
+
+  @override
+  String get workshopDate => 'Tarih';
+
+  @override
+  String get workshopHidden => 'Gizli çizgiler';
+
+  @override
+  String get workshopTangent => 'Büküm başlangıç çizgileri';
+
+  @override
+  String get workshopSection => 'Kesit görünüşü';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Kesit $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'İzometrik';
+
+  @override
+  String get workshopBend => 'Büküm';
+
+  @override
+  String get workshopSheet => 'Sayfa';
 }

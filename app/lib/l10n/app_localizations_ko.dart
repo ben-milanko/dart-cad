@@ -1340,4 +1340,54 @@ class AppLocalizationsKo extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'PDF의 다음 이미지는 파일에 없습니다: $files';
   }
+
+  @override
+  String get workshopDrawing => '제작 도면';
+
+  @override
+  String get workshopDrawingMenu => '제작 도면 만들기…';
+
+  @override
+  String get workshopTitle => '제목';
+
+  @override
+  String get workshopNumber => '도면 번호';
+
+  @override
+  String get workshopRevision => '개정';
+
+  @override
+  String get workshopMaterial => '재질';
+
+  @override
+  String get workshopFinish => '표면 처리';
+
+  @override
+  String get workshopDrawnBy => '작성자';
+
+  @override
+  String get workshopDate => '날짜';
+
+  @override
+  String get workshopHidden => '숨은선';
+
+  @override
+  String get workshopTangent => '절곡 시작선';
+
+  @override
+  String get workshopSection => '단면도';
+
+  @override
+  String workshopSectionName(String letters) {
+    return '단면 $letters';
+  }
+
+  @override
+  String get workshopIsometric => '등각도';
+
+  @override
+  String get workshopBend => '절곡';
+
+  @override
+  String get workshopSheet => '시트';
 }

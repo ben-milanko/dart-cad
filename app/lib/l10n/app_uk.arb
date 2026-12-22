@@ -377,5 +377,21 @@
   "importPdfLeftOut": "Пропущено: {items}",
   "importPdfNothing": "У {name} немає чого імпортувати",
   "pdfNeedsPassword": "{name} захищено паролем, тому його не можна відкрити",
-  "picturesNotSaved": "Цих зображень із PDF немає у файлі: {files}"
+  "picturesNotSaved": "Цих зображень із PDF немає у файлі: {files}",
+  "workshopDrawing": "Робоче креслення",
+  "workshopDrawingMenu": "Створити робоче креслення…",
+  "workshopTitle": "Назва",
+  "workshopNumber": "Номер креслення",
+  "workshopRevision": "Редакція",
+  "workshopMaterial": "Матеріал",
+  "workshopFinish": "Покриття",
+  "workshopDrawnBy": "Накреслив",
+  "workshopDate": "Дата",
+  "workshopHidden": "Невидимі лінії",
+  "workshopTangent": "Лінії початку згинів",
+  "workshopSection": "Вигляд у розрізі",
+  "workshopSectionName": "Розріз {letters}",
+  "workshopIsometric": "Ізометрія",
+  "workshopBend": "Згин",
+  "workshopSheet": "Аркуш"
 }

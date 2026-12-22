@@ -377,5 +377,21 @@
   "importPdfLeftOut": "छोड़ा गया: {items}",
   "importPdfNothing": "{name} में आयात करने के लिए कुछ नहीं मिला",
   "pdfNeedsPassword": "{name} पासवर्ड से सुरक्षित है, इसलिए इसे खोला नहीं जा सकता",
-  "picturesNotSaved": "PDF की ये छवियाँ फ़ाइल में नहीं हैं: {files}"
+  "picturesNotSaved": "PDF की ये छवियाँ फ़ाइल में नहीं हैं: {files}",
+  "workshopDrawing": "वर्कशॉप ड्रॉइंग",
+  "workshopDrawingMenu": "वर्कशॉप ड्रॉइंग बनाएँ…",
+  "workshopTitle": "शीर्षक",
+  "workshopNumber": "ड्रॉइंग संख्या",
+  "workshopRevision": "संशोधन",
+  "workshopMaterial": "सामग्री",
+  "workshopFinish": "फ़िनिश",
+  "workshopDrawnBy": "ड्रॉइंग बनाने वाला",
+  "workshopDate": "दिनांक",
+  "workshopHidden": "छिपी रेखाएँ",
+  "workshopTangent": "मोड़ शुरू होने की रेखाएँ",
+  "workshopSection": "अनुभाग दृश्य",
+  "workshopSectionName": "अनुभाग {letters}",
+  "workshopIsometric": "आइसोमेट्रिक",
+  "workshopBend": "मोड़",
+  "workshopSheet": "शीट"
 }

@@ -377,5 +377,21 @@
   "importPdfLeftOut": "Пропущено: {items}",
   "importPdfNothing": "В {name} нечего импортировать",
   "pdfNeedsPassword": "{name} защищён паролем, поэтому его нельзя открыть",
-  "picturesNotSaved": "Этих изображений из PDF нет в файле: {files}"
+  "picturesNotSaved": "Этих изображений из PDF нет в файле: {files}",
+  "workshopDrawing": "Рабочий чертёж",
+  "workshopDrawingMenu": "Создать рабочий чертёж…",
+  "workshopTitle": "Наименование",
+  "workshopNumber": "Номер чертежа",
+  "workshopRevision": "Редакция",
+  "workshopMaterial": "Материал",
+  "workshopFinish": "Покрытие",
+  "workshopDrawnBy": "Чертил",
+  "workshopDate": "Дата",
+  "workshopHidden": "Невидимые линии",
+  "workshopTangent": "Линии начала сгибов",
+  "workshopSection": "Вид в разрезе",
+  "workshopSectionName": "Разрез {letters}",
+  "workshopIsometric": "Изометрия",
+  "workshopBend": "Сгиб",
+  "workshopSheet": "Лист"
 }

@@ -377,5 +377,21 @@
   "importPdfLeftOut": "Pominięto: {items}",
   "importPdfNothing": "W {name} nie znaleziono nic do zaimportowania",
   "pdfNeedsPassword": "Plik {name} jest chroniony hasłem i nie można go otworzyć",
-  "picturesNotSaved": "Tych obrazów z PDF nie ma w pliku: {files}"
+  "picturesNotSaved": "Tych obrazów z PDF nie ma w pliku: {files}",
+  "workshopDrawing": "Rysunek warsztatowy",
+  "workshopDrawingMenu": "Utwórz rysunek warsztatowy…",
+  "workshopTitle": "Tytuł",
+  "workshopNumber": "Numer rysunku",
+  "workshopRevision": "Rewizja",
+  "workshopMaterial": "Materiał",
+  "workshopFinish": "Wykończenie",
+  "workshopDrawnBy": "Rysował",
+  "workshopDate": "Data",
+  "workshopHidden": "Linie niewidoczne",
+  "workshopTangent": "Linie początku gięcia",
+  "workshopSection": "Widok przekroju",
+  "workshopSectionName": "Przekrój {letters}",
+  "workshopIsometric": "Izometria",
+  "workshopBend": "Gięcie",
+  "workshopSheet": "Arkusz"
 }

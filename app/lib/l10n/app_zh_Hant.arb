@@ -377,5 +377,21 @@
   "importPdfLeftOut": "未包含：{items}",
   "importPdfNothing": "在 {name} 中找不到可匯入的內容",
   "pdfNeedsPassword": "{name} 受密碼保護，無法開啟",
-  "picturesNotSaved": "檔案中不含 PDF 的以下影像：{files}"
+  "picturesNotSaved": "檔案中不含 PDF 的以下影像：{files}",
+  "workshopDrawing": "加工圖",
+  "workshopDrawingMenu": "建立加工圖…",
+  "workshopTitle": "標題",
+  "workshopNumber": "圖號",
+  "workshopRevision": "版次",
+  "workshopMaterial": "材料",
+  "workshopFinish": "表面處理",
+  "workshopDrawnBy": "繪圖者",
+  "workshopDate": "日期",
+  "workshopHidden": "隱藏線",
+  "workshopTangent": "折彎起始線",
+  "workshopSection": "剖視圖",
+  "workshopSectionName": "剖面 {letters}",
+  "workshopIsometric": "等角視圖",
+  "workshopBend": "折彎",
+  "workshopSheet": "圖紙"
 }

@@ -377,5 +377,21 @@
   "importPdfLeftOut": "含まれなかったもの: {items}",
   "importPdfNothing": "{name} に読み込めるものはありませんでした",
   "pdfNeedsPassword": "{name} はパスワードで保護されているため開けません",
-  "picturesNotSaved": "PDF のこれらの画像はファイルに含まれていません: {files}"
+  "picturesNotSaved": "PDF のこれらの画像はファイルに含まれていません: {files}",
+  "workshopDrawing": "製作図",
+  "workshopDrawingMenu": "製作図を作成…",
+  "workshopTitle": "図名",
+  "workshopNumber": "図番",
+  "workshopRevision": "改訂",
+  "workshopMaterial": "材質",
+  "workshopFinish": "表面処理",
+  "workshopDrawnBy": "製図者",
+  "workshopDate": "日付",
+  "workshopHidden": "隠れ線",
+  "workshopTangent": "曲げ開始線",
+  "workshopSection": "断面図を追加",
+  "workshopSectionName": "断面 {letters}",
+  "workshopIsometric": "等角図",
+  "workshopBend": "曲げ",
+  "workshopSheet": "シート"
 }
