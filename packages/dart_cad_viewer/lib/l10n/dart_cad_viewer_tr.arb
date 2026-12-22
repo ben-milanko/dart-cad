@@ -512,5 +512,9 @@
   "noteUnused": "Kullanılmayan: {list}",
   "notePurged": "Kaldırılan: {list}",
   "promptBlocksAlong": "Bloklar nesneye göre döndürülsün mü? <Evet>",
-  "noteBlocksAdded": "Eklenen bloklar: {count}"
+  "noteBlocksAdded": "Eklenen bloklar: {count}",
+  "promptLeaderStart": "Okun gösterdiği noktayı belirtin",
+  "promptLeaderNext": "Sonraki noktayı belirtin (notu yazmak için Enter)",
+  "promptLeaderText": "Notu girin (not yoksa Enter)",
+  "helpLeader": "Notlu ok"
 }

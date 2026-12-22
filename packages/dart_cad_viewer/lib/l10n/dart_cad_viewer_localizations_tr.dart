@@ -1754,14 +1754,15 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   }
 
   @override
-  String get promptLeaderStart => 'Specify what the arrow points at';
+  String get promptLeaderStart => 'Okun gösterdiği noktayı belirtin';
 
   @override
-  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+  String get promptLeaderNext =>
+      'Sonraki noktayı belirtin (notu yazmak için Enter)';
 
   @override
-  String get promptLeaderText => 'Enter the note (Enter for none)';
+  String get promptLeaderText => 'Notu girin (not yoksa Enter)';
 
   @override
-  String get helpLeader => 'Arrow with a note';
+  String get helpLeader => 'Notlu ok';
 }

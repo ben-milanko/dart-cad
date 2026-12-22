@@ -1768,14 +1768,15 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   }
 
   @override
-  String get promptLeaderStart => 'Specify what the arrow points at';
+  String get promptLeaderStart => 'Określ, na co wskazuje strzałka';
 
   @override
-  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+  String get promptLeaderNext =>
+      'Określ następny punkt (Enter, aby wpisać notatkę)';
 
   @override
-  String get promptLeaderText => 'Enter the note (Enter for none)';
+  String get promptLeaderText => 'Wpisz notatkę (Enter, aby pominąć)';
 
   @override
-  String get helpLeader => 'Arrow with a note';
+  String get helpLeader => 'Strzałka z notatką';
 }

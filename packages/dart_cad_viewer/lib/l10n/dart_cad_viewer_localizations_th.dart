@@ -1725,14 +1725,14 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   }
 
   @override
-  String get promptLeaderStart => 'Specify what the arrow points at';
+  String get promptLeaderStart => 'ระบุจุดที่ลูกศรชี้';
 
   @override
-  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+  String get promptLeaderNext => 'ระบุจุดถัดไป (Enter เพื่อพิมพ์หมายเหตุ)';
 
   @override
-  String get promptLeaderText => 'Enter the note (Enter for none)';
+  String get promptLeaderText => 'ป้อนหมายเหตุ (Enter หากไม่มี)';
 
   @override
-  String get helpLeader => 'Arrow with a note';
+  String get helpLeader => 'ลูกศรพร้อมหมายเหตุ';
 }

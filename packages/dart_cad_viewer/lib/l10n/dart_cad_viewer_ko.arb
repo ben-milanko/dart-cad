@@ -512,5 +512,9 @@
   "noteUnused": "미사용: {list}",
   "notePurged": "제거됨: {list}",
   "promptBlocksAlong": "블록을 객체를 따라 회전할까요? <예>",
-  "noteBlocksAdded": "추가한 블록: {count}"
+  "noteBlocksAdded": "추가한 블록: {count}",
+  "promptLeaderStart": "화살표가 가리킬 점 지정",
+  "promptLeaderNext": "다음 점 지정 (Enter: 주석 입력)",
+  "promptLeaderText": "주석 입력 (없으면 Enter)",
+  "helpLeader": "주석이 있는 화살표"
 }

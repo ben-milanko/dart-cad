@@ -512,5 +512,9 @@
   "noteUnused": "غير مستخدم: {list}",
   "notePurged": "أزيل: {list}",
   "promptBlocksAlong": "هل تُدار الكتل لتتبع الكائن؟ <نعم>",
-  "noteBlocksAdded": "الكتل المضافة: {count}"
+  "noteBlocksAdded": "الكتل المضافة: {count}",
+  "promptLeaderStart": "حدد ما يشير إليه السهم",
+  "promptLeaderNext": "حدد النقطة التالية (Enter لكتابة الملاحظة)",
+  "promptLeaderText": "أدخل الملاحظة (Enter لعدم الإضافة)",
+  "helpLeader": "سهم مع ملاحظة"
 }

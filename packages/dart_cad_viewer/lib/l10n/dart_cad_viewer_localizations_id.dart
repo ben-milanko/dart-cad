@@ -1765,14 +1765,15 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   }
 
   @override
-  String get promptLeaderStart => 'Specify what the arrow points at';
+  String get promptLeaderStart => 'Tentukan yang ditunjuk panah';
 
   @override
-  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+  String get promptLeaderNext =>
+      'Tentukan titik berikutnya (Enter untuk mengetik catatan)';
 
   @override
-  String get promptLeaderText => 'Enter the note (Enter for none)';
+  String get promptLeaderText => 'Masukkan catatan (Enter untuk tanpa catatan)';
 
   @override
-  String get helpLeader => 'Arrow with a note';
+  String get helpLeader => 'Panah dengan catatan';
 }

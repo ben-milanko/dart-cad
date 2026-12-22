@@ -512,5 +512,9 @@
   "noteUnused": "未使用：{list}",
   "notePurged": "已删除：{list}",
   "promptBlocksAlong": "是否使块沿对象旋转？<是>",
-  "noteBlocksAdded": "已添加块：{count}"
+  "noteBlocksAdded": "已添加块：{count}",
+  "promptLeaderStart": "指定箭头所指的点",
+  "promptLeaderNext": "指定下一点（按 Enter 输入注释）",
+  "promptLeaderText": "输入注释（按 Enter 表示无）",
+  "helpLeader": "带注释的箭头"
 }

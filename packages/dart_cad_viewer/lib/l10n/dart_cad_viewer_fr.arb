@@ -512,5 +512,9 @@
   "noteUnused": "Inutilisés : {list}",
   "notePurged": "Supprimés : {list}",
   "promptBlocksAlong": "Aligner les blocs sur l'objet ? <Oui>",
-  "noteBlocksAdded": "Blocs ajoutés : {count}"
+  "noteBlocksAdded": "Blocs ajoutés : {count}",
+  "promptLeaderStart": "Spécifiez ce que la flèche désigne",
+  "promptLeaderNext": "Spécifiez le point suivant (Entrée pour saisir la note)",
+  "promptLeaderText": "Saisissez la note (Entrée pour aucune)",
+  "helpLeader": "Flèche avec une note"
 }

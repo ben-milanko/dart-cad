@@ -1737,14 +1737,14 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   }
 
   @override
-  String get promptLeaderStart => 'Specify what the arrow points at';
+  String get promptLeaderStart => 'حدد ما يشير إليه السهم';
 
   @override
-  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+  String get promptLeaderNext => 'حدد النقطة التالية (Enter لكتابة الملاحظة)';
 
   @override
-  String get promptLeaderText => 'Enter the note (Enter for none)';
+  String get promptLeaderText => 'أدخل الملاحظة (Enter لعدم الإضافة)';
 
   @override
-  String get helpLeader => 'Arrow with a note';
+  String get helpLeader => 'سهم مع ملاحظة';
 }

@@ -512,5 +512,9 @@
   "noteUnused": "Не используется: {list}",
   "notePurged": "Удалено: {list}",
   "promptBlocksAlong": "Повернуть блоки вдоль объекта? <Да>",
-  "noteBlocksAdded": "Добавлено блоков: {count}"
+  "noteBlocksAdded": "Добавлено блоков: {count}",
+  "promptLeaderStart": "Точка, на которую указывает стрелка",
+  "promptLeaderNext": "Следующая точка (Enter — ввести примечание)",
+  "promptLeaderText": "Введите примечание (Enter — без него)",
+  "helpLeader": "Стрелка с примечанием"
 }

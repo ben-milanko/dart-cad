@@ -512,5 +512,9 @@
   "noteUnused": "Ongebruikt: {list}",
   "notePurged": "Verwijderd: {list}",
   "promptBlocksAlong": "Blokken met het object meedraaien? <Ja>",
-  "noteBlocksAdded": "Blokken toegevoegd: {count}"
+  "noteBlocksAdded": "Blokken toegevoegd: {count}",
+  "promptLeaderStart": "Geef op waar de pijl naar wijst",
+  "promptLeaderNext": "Geef volgend punt op (Enter om de notitie te typen)",
+  "promptLeaderText": "Voer de notitie in (Enter voor geen)",
+  "helpLeader": "Pijl met een notitie"
 }

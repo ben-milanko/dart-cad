@@ -1704,14 +1704,14 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   }
 
   @override
-  String get promptLeaderStart => 'Specify what the arrow points at';
+  String get promptLeaderStart => '矢印が指す点を指定';
 
   @override
-  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+  String get promptLeaderNext => '次の点を指定 (Enter で注記を入力)';
 
   @override
-  String get promptLeaderText => 'Enter the note (Enter for none)';
+  String get promptLeaderText => '注記を入力 (なしの場合は Enter)';
 
   @override
-  String get helpLeader => 'Arrow with a note';
+  String get helpLeader => '注記付きの矢印';
 }

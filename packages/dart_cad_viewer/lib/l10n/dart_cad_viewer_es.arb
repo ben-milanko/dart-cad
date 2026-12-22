@@ -512,5 +512,9 @@
   "noteUnused": "Sin usar: {list}",
   "notePurged": "Quitado: {list}",
   "promptBlocksAlong": "¿Girar los bloques siguiendo el objeto? <Sí>",
-  "noteBlocksAdded": "Bloques añadidos: {count}"
+  "noteBlocksAdded": "Bloques añadidos: {count}",
+  "promptLeaderStart": "Precise a qué apunta la flecha",
+  "promptLeaderNext": "Precise punto siguiente (Intro para escribir la nota)",
+  "promptLeaderText": "Escriba la nota (Intro para ninguna)",
+  "helpLeader": "Flecha con una nota"
 }

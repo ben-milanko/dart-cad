@@ -1779,14 +1779,15 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   }
 
   @override
-  String get promptLeaderStart => 'Specify what the arrow points at';
+  String get promptLeaderStart => 'Geef op waar de pijl naar wijst';
 
   @override
-  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+  String get promptLeaderNext =>
+      'Geef volgend punt op (Enter om de notitie te typen)';
 
   @override
-  String get promptLeaderText => 'Enter the note (Enter for none)';
+  String get promptLeaderText => 'Voer de notitie in (Enter voor geen)';
 
   @override
-  String get helpLeader => 'Arrow with a note';
+  String get helpLeader => 'Pijl met een notitie';
 }

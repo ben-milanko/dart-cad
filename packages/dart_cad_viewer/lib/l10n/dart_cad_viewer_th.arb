@@ -512,5 +512,9 @@
   "noteUnused": "ไม่ได้ใช้: {list}",
   "notePurged": "ลบแล้ว: {list}",
   "promptBlocksAlong": "หมุนบล็อกตามแนววัตถุหรือไม่ <ใช่>",
-  "noteBlocksAdded": "เพิ่มบล็อกแล้ว: {count}"
+  "noteBlocksAdded": "เพิ่มบล็อกแล้ว: {count}",
+  "promptLeaderStart": "ระบุจุดที่ลูกศรชี้",
+  "promptLeaderNext": "ระบุจุดถัดไป (Enter เพื่อพิมพ์หมายเหตุ)",
+  "promptLeaderText": "ป้อนหมายเหตุ (Enter หากไม่มี)",
+  "helpLeader": "ลูกศรพร้อมหมายเหตุ"
 }

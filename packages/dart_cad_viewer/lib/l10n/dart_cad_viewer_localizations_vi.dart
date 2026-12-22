@@ -1752,14 +1752,15 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   }
 
   @override
-  String get promptLeaderStart => 'Specify what the arrow points at';
+  String get promptLeaderStart => 'Chỉ định điểm mũi tên chỉ vào';
 
   @override
-  String get promptLeaderNext => 'Specify next point (Enter to type the note)';
+  String get promptLeaderNext =>
+      'Chỉ định điểm tiếp theo (Enter để nhập ghi chú)';
 
   @override
-  String get promptLeaderText => 'Enter the note (Enter for none)';
+  String get promptLeaderText => 'Nhập ghi chú (Enter nếu không có)';
 
   @override
-  String get helpLeader => 'Arrow with a note';
+  String get helpLeader => 'Mũi tên kèm ghi chú';
 }
