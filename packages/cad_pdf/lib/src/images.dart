@@ -58,13 +58,13 @@ class PdfImageSet {
     });
   }
 
-  /// Name of the graphics state that fades a picture by [fade] percent and,
-  /// for [gray], takes only its lightness.
-  String stateOf(int fade, {required bool gray}) {
+  /// Name of the graphics state that fades a picture of [opacity] (out of 255)
+  /// by [fade] percent and, for [gray], takes only its lightness.
+  String stateOf(int fade, int opacity, {required bool gray}) {
     fade = fade.clamp(0, 100);
-    final name = '${gray ? 'L' : 'F'}$fade';
+    final name = '${gray ? 'L' : 'F'}$fade${opacity < 255 ? 'A$opacity' : ''}';
     states[name] ??= CosDictionary({
-      'ca': CosReal(1 - fade / 100),
+      'ca': CosReal((1 - fade / 100) * opacity / 255),
       'BM': CosName(gray ? 'Luminosity' : 'Normal'),
     });
     return name;

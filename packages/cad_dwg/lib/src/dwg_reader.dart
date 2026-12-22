@@ -537,6 +537,18 @@ class DwgDrawingBuilder {
     return style;
   });
 
+  final _bookColors = <int, CadColor>{};
+
+  /// The colour-book colour (a DBCOLOR object) at [handle].
+  CadColor bookColor(int handle) => _bookColors.putIfAbsent(handle, () {
+    CadColor color = CadColor.byLayer;
+    _guard('DBCOLOR', () {
+      final o = open(handle)?.$1;
+      if (o != null && o.typeName == 'DBCOLOR') color = o.readCmc();
+    }, handle);
+    return color;
+  });
+
   final _imagePaths = <int, String>{};
 
   /// The file an IMAGEDEF names, empty if there is none.
@@ -622,6 +634,7 @@ class DwgDrawingBuilder {
           : const CadIndexColor(7),
       linetype: ltypeNames[lt] ?? 'Continuous',
       lineweight: lw,
+      opacity: o.layerOpacity,
       on: on,
       frozen: frozen,
       locked: locked,
@@ -665,6 +678,7 @@ class DwgDrawingBuilder {
           color: l.color,
           linetype: name,
           lineweight: l.lineweight,
+          opacity: l.opacity,
           on: l.on,
           frozen: l.frozen,
           locked: l.locked,

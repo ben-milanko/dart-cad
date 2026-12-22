@@ -189,6 +189,28 @@ void main() {
     expect(CadPictureRecorder.cachedLayouts, 50000);
   }, timeout: const Timeout(Duration(minutes: 5)));
 
+  test('opacity thins fills, lines and text, but not highlights', () async {
+    CadFill fill(int opacity) => CadFill('A', 0xFF0000, [
+      _xy([1, -63, 63, -63, 63, 1, 1, 1]),
+    ])..opacity = opacity;
+    CadStroke stroke(int opacity) =>
+        CadStroke('A', 0xFF0000, _xy([0, -32, 64, -32]), lineweight: 1000)
+          ..opacity = opacity;
+    Future<int> alpha(CadPrimitive p, {Color? override}) async =>
+        ((await _pixel(_record([p], override: override), 32, 32)).a * 255)
+            .round();
+    for (final p in [fill(51), stroke(51)]) {
+      expect(await alpha(p), closeTo(51, 1));
+      expect(await alpha(p, override: const Color(0xFF00FFFF)), 255);
+    }
+    // One batch must not take over the next one's opacity.
+    final both = _record([stroke(0), stroke(255)]);
+    expect((await _pixel(both, 32, 32)).a, 1);
+    final faint = _text('a')..opacity = 51;
+    _record([faint, _text('a')]).dispose();
+    expect(CadPictureRecorder.cachedLayouts, 2);
+  });
+
   test('fills and colours land in the picture', () async {
     final fill = CadFill('A', 0xFF0000, [
       _xy([1, -63, 63, -63, 63, 1, 1, 1]),
