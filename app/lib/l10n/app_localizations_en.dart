@@ -646,6 +646,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editDefinition => 'Edit attribute definition';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Editing block $name. Changes show everywhere it is placed.';
+  }
+
+  @override
+  String get closeBlock => 'Close block';
+
+  @override
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
@@ -1160,6 +1168,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'A stamp or louvre is too close to an edge, a bend, a hole or another one.';
+
+  @override
+  String get paperPortrait => 'Portrait';
+
+  @override
+  String get paperLandscape => 'Landscape';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1800,6 +1814,14 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get editDefinition => 'Edit attribute definition';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Editing block $name. Changes show everywhere it is placed.';
+  }
+
+  @override
+  String get closeBlock => 'Close block';
+
+  @override
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
@@ -2314,6 +2336,12 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   @override
   String get sheetProblemFormNoRoom =>
       'A stamp or louvre is too close to an edge, a bend, a hole or another one.';
+
+  @override
+  String get paperPortrait => 'Portrait';
+
+  @override
+  String get paperLandscape => 'Landscape';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2954,6 +2982,14 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get editDefinition => 'Edit attribute definition';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Editing block $name. Changes show everywhere it is placed.';
+  }
+
+  @override
+  String get closeBlock => 'Close block';
+
+  @override
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
@@ -3468,4 +3504,10 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   @override
   String get sheetProblemFormNoRoom =>
       'A stamp or louvre is too close to an edge, a bend, a hole or another one.';
+
+  @override
+  String get paperPortrait => 'Portrait';
+
+  @override
+  String get paperLandscape => 'Landscape';
 }

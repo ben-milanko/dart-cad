@@ -638,6 +638,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editDefinition => '属性定義を編集';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'ブロック $name を編集中。変更は配置されているすべての場所に反映されます。';
+  }
+
+  @override
+  String get closeBlock => 'ブロックを閉じる';
+
+  @override
   String get attributesNeedBlock => '先に属性のあるブロックを選択してください。';
 
   @override
@@ -1149,4 +1157,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom => 'エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。';
+
+  @override
+  String get paperPortrait => '縦';
+
+  @override
+  String get paperLandscape => '横';
 }

@@ -165,6 +165,8 @@
   "editText": "टेक्स्ट संपादित करें",
   "editAttributes": "एट्रिब्यूट संपादित करें",
   "editDefinition": "एट्रिब्यूट परिभाषा संपादित करें",
+  "hintEditingBlock": "ब्लॉक {name} संपादित किया जा रहा है। बदलाव हर उस जगह दिखते हैं जहाँ वह रखा गया है।",
+  "closeBlock": "ब्लॉक बंद करें",
   "attributesNeedBlock": "पहले एट्रिब्यूट वाला कोई ब्लॉक चुनें।",
   "cut": "काटें",
   "sheetMetal": "शीट मेटल",
@@ -326,5 +328,7 @@
   "sheetOpenBottom": "खुला तल",
   "sheetMakeStamp": "स्टैम्प बनाएँ",
   "sheetDeleteForm": "हटाएँ",
-  "sheetProblemFormNoRoom": "कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।"
+  "sheetProblemFormNoRoom": "कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।",
+  "paperPortrait": "पोर्ट्रेट",
+  "paperLandscape": "लैंडस्केप"
 }

@@ -165,6 +165,8 @@
   "editText": "Metni düzenle",
   "editAttributes": "Nitelikleri düzenle",
   "editDefinition": "Nitelik tanımını düzenle",
+  "hintEditingBlock": "{name} bloğu düzenleniyor. Değişiklikler yerleştirildiği her yerde görünür.",
+  "closeBlock": "Bloğu kapat",
   "attributesNeedBlock": "Önce niteliği olan bir blok seçin.",
   "cut": "Kes",
   "sheetMetal": "Sac metal",
@@ -326,5 +328,7 @@
   "sheetOpenBottom": "Açık taban",
   "sheetMakeStamp": "Kabartmaya dönüştür",
   "sheetDeleteForm": "Sil",
-  "sheetProblemFormNoRoom": "Bir kabartma veya panjur kenara, büküme, deliğe ya da başka bir şekle çok yakın."
+  "sheetProblemFormNoRoom": "Bir kabartma veya panjur kenara, büküme, deliğe ya da başka bir şekle çok yakın.",
+  "paperPortrait": "Dikey",
+  "paperLandscape": "Yatay"
 }

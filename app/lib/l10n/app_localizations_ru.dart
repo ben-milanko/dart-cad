@@ -659,6 +659,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editDefinition => 'Редактировать определение атрибута';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Редактируется блок $name. Изменения видны везде, где он вставлен.';
+  }
+
+  @override
+  String get closeBlock => 'Закрыть блок';
+
+  @override
   String get attributesNeedBlock => 'Сначала выберите блок с атрибутами.';
 
   @override
@@ -1173,4 +1181,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Штамповка или жалюзи слишком близко к краю, сгибу, отверстию или другому элементу.';
+
+  @override
+  String get paperPortrait => 'Книжная';
+
+  @override
+  String get paperLandscape => 'Альбомная';
 }

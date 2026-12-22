@@ -638,6 +638,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get editDefinition => '속성 정의 편집';
 
   @override
+  String hintEditingBlock(String name) {
+    return '$name 블록 편집 중. 변경 내용은 배치된 모든 곳에 표시됩니다.';
+  }
+
+  @override
+  String get closeBlock => '블록 닫기';
+
+  @override
   String get attributesNeedBlock => '먼저 속성이 있는 블록을 선택하세요.';
 
   @override
@@ -1150,4 +1158,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       '스탬프나 루버가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.';
+
+  @override
+  String get paperPortrait => '세로';
+
+  @override
+  String get paperLandscape => '가로';
 }

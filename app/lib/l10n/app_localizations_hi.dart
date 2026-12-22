@@ -648,6 +648,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get editDefinition => 'एट्रिब्यूट परिभाषा संपादित करें';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'ब्लॉक $name संपादित किया जा रहा है। बदलाव हर उस जगह दिखते हैं जहाँ वह रखा गया है।';
+  }
+
+  @override
+  String get closeBlock => 'ब्लॉक बंद करें';
+
+  @override
   String get attributesNeedBlock => 'पहले एट्रिब्यूट वाला कोई ब्लॉक चुनें।';
 
   @override
@@ -1164,4 +1172,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।';
+
+  @override
+  String get paperPortrait => 'पोर्ट्रेट';
+
+  @override
+  String get paperLandscape => 'लैंडस्केप';
 }

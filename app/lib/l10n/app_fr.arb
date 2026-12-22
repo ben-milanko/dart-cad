@@ -165,6 +165,8 @@
   "editText": "Modifier le texte",
   "editAttributes": "Modifier les attributs",
   "editDefinition": "Modifier la définition d'attribut",
+  "hintEditingBlock": "Modification du bloc {name}. Les changements apparaissent partout où il est placé.",
+  "closeBlock": "Fermer le bloc",
   "attributesNeedBlock": "Sélectionnez d'abord un bloc qui a des attributs.",
   "cut": "Couper",
   "sheetMetal": "Tôlerie",
@@ -326,5 +328,7 @@
   "sheetOpenBottom": "Fond ouvert",
   "sheetMakeStamp": "Transformer en embouti",
   "sheetDeleteForm": "Supprimer",
-  "sheetProblemFormNoRoom": "Un embouti ou une persienne est trop près d'un bord, d'un pli, d'un trou ou d'un autre."
+  "sheetProblemFormNoRoom": "Un embouti ou une persienne est trop près d'un bord, d'un pli, d'un trou ou d'un autre.",
+  "paperPortrait": "Portrait",
+  "paperLandscape": "Paysage"
 }

@@ -172,6 +172,11 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get modelSpace => 'モデル';
 
   @override
+  String blockSpace(String name) {
+    return 'ブロック: $name';
+  }
+
+  @override
   String get formatUnknown => '不明';
 
   @override
@@ -306,6 +311,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get commandInsert => 'ブロックを挿入';
 
   @override
+  String get commandEditBlock => 'ブロックを編集';
+
+  @override
+  String get commandUpdateAttributes => '属性を更新';
+
+  @override
   String get commandPoint => '点';
 
   @override
@@ -406,6 +417,15 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'ブロックを挿入';
+
+  @override
+  String get helpBedit => '配置されているすべての場所でブロックを変更';
+
+  @override
+  String get helpBclose => '編集中のブロックを閉じる';
+
+  @override
+  String get helpAttsync => '配置済みのブロックにブロックの現在の属性を反映';
 
   @override
   String get helpDimlinear => '水平または垂直の寸法';
@@ -577,6 +597,12 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => '挿入するブロックの名前を入力';
+
+  @override
+  String get promptEditBlock => '編集するブロックの名前を入力';
+
+  @override
+  String get promptSyncBlock => '参照を更新するブロックの名前を入力';
 
   @override
   String get promptInsertionPoint => '挿入点を指定';
@@ -866,6 +892,21 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'ブロック \"$name\" はありません。';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個のブロック参照を更新しました。',
+      zero: '更新するものはありません。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1540,4 +1581,113 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'スタイル';
+
+  @override
+  String get newLayout => '新規レイアウト';
+
+  @override
+  String get copyLayout => 'レイアウトをコピー';
+
+  @override
+  String get renameLayout => 'レイアウト名を変更';
+
+  @override
+  String get deleteLayout => 'レイアウトを削除';
+
+  @override
+  String get pageSetup => 'ページ設定';
+
+  @override
+  String get layoutMenu => 'レイアウトのオプション';
+
+  @override
+  String get layoutNameTaken => '同じ名前のレイアウトがあります';
+
+  @override
+  String get layoutNameInvalid =>
+      '名前は 255 文字以内で、次の文字は使えません: < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => '雲マーク';
+
+  @override
+  String get commandOverkill => '重複を削除';
+
+  @override
+  String get commandPurge => '名前削除';
+
+  @override
+  String get helpCloud => '変更箇所を囲む雲マーク';
+
+  @override
+  String get helpOverkill => '重複や重なりのあるオブジェクトを削除';
+
+  @override
+  String get helpPurge => '使われていないブロック、画層、スタイルを削除';
+
+  @override
+  String get keywordArcLength => '円弧の長さ';
+
+  @override
+  String get keywordRectangular => '矩形';
+
+  @override
+  String get keywordPolygonal => 'ポリゴン';
+
+  @override
+  String get keywordBlocks => 'ブロック';
+
+  @override
+  String get keywordLayers => '画層';
+
+  @override
+  String get keywordLinetypes => '線種';
+
+  @override
+  String get keywordTextStyles => '文字スタイル';
+
+  @override
+  String get keywordDimStyles => '寸法スタイル';
+
+  @override
+  String promptCloudArc(String length) {
+    return '円弧の長さを指定 <$length>';
+  }
+
+  @override
+  String get promptCloudObject => '雲マークにするオブジェクトを選択';
+
+  @override
+  String get promptPurge => '削除するものを選択（Enter で終了）';
+
+  @override
+  String get noteCloudUnsupported => 'そのオブジェクトは雲マークにできません';
+
+  @override
+  String get noteNoDuplicates => '重複や重なりのあるオブジェクトはありません';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return '削除した重複: $duplicatesString、他に結合: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => '未使用のものはありません';
+
+  @override
+  String noteUnused(String list) {
+    return '未使用: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return '削除: $list';
+  }
 }

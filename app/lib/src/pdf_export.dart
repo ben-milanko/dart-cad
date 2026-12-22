@@ -52,6 +52,8 @@ Future<CadPdfResult> makePdf(
         switch (s) {
           CadModelSpace() => null,
           CadLayoutSpace(:final layout) => layout,
+          // Never offered: it is part of the others.
+          CadBlockSpace() => null,
         },
     ],
     hidden: {
@@ -125,10 +127,10 @@ class _PdfDialog extends StatefulWidget {
 }
 
 class _PdfDialogState extends State<_PdfDialog> {
-  /// The model alone while looking at it, else every layout.
-  late final Set<CadSpace> _chosen = widget.current is CadModelSpace
-      ? {widget.current}
-      : {...widget.spaces.whereType<CadLayoutSpace>()};
+  /// Every layout while looking at one, else the model alone.
+  late final Set<CadSpace> _chosen = widget.current is CadLayoutSpace
+      ? {...widget.spaces.whereType<CadLayoutSpace>()}
+      : {const CadModelSpace()};
   String? _paper;
   CadPdfColors _colors = CadPdfColors.color;
 

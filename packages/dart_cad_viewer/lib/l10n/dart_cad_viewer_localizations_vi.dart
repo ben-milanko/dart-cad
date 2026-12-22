@@ -175,6 +175,11 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'Khối: $name';
+  }
+
+  @override
   String get formatUnknown => 'Không rõ';
 
   @override
@@ -309,6 +314,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get commandInsert => 'Chèn khối';
 
   @override
+  String get commandEditBlock => 'Sửa khối';
+
+  @override
+  String get commandUpdateAttributes => 'Cập nhật thuộc tính khối';
+
+  @override
   String get commandPoint => 'Điểm';
 
   @override
@@ -409,6 +420,16 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Chèn một khối';
+
+  @override
+  String get helpBedit => 'Thay đổi khối ở mọi nơi nó được đặt';
+
+  @override
+  String get helpBclose => 'Rời khỏi khối đang sửa';
+
+  @override
+  String get helpAttsync =>
+      'Gán cho các khối đã đặt những thuộc tính hiện tại của khối gốc';
 
   @override
   String get helpDimlinear => 'Kích thước ngang hoặc đứng';
@@ -587,6 +608,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Nhập tên khối cần chèn';
+
+  @override
+  String get promptEditBlock => 'Nhập tên khối cần sửa';
+
+  @override
+  String get promptSyncBlock => 'Nhập tên khối có các tham chiếu cần cập nhật';
 
   @override
   String get promptInsertionPoint => 'Chỉ định điểm chèn';
@@ -889,6 +916,21 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'Không có khối \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã cập nhật $countString tham chiếu khối.',
+      zero: 'Không có gì để cập nhật.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1586,4 +1628,114 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Kiểu';
+
+  @override
+  String get newLayout => 'Layout mới';
+
+  @override
+  String get copyLayout => 'Sao chép layout';
+
+  @override
+  String get renameLayout => 'Đổi tên layout';
+
+  @override
+  String get deleteLayout => 'Xóa layout';
+
+  @override
+  String get pageSetup => 'Thiết lập trang';
+
+  @override
+  String get layoutMenu => 'Tùy chọn layout';
+
+  @override
+  String get layoutNameTaken => 'Đã có layout mang tên đó';
+
+  @override
+  String get layoutNameInvalid =>
+      'Tên không được dài quá 255 ký tự hoặc chứa < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Mây hiệu chỉnh';
+
+  @override
+  String get commandOverkill => 'Xóa trùng lặp';
+
+  @override
+  String get commandPurge => 'Dọn dẹp';
+
+  @override
+  String get helpCloud => 'Mây hiệu chỉnh quanh một thay đổi';
+
+  @override
+  String get helpOverkill => 'Xóa các đối tượng trùng lặp và chồng lên nhau';
+
+  @override
+  String get helpPurge => 'Xóa các khối, lớp và kiểu không được dùng';
+
+  @override
+  String get keywordArcLength => 'Chiều dài cung';
+
+  @override
+  String get keywordRectangular => 'Hình chữ nhật';
+
+  @override
+  String get keywordPolygonal => 'Đa giác';
+
+  @override
+  String get keywordBlocks => 'Khối';
+
+  @override
+  String get keywordLayers => 'Lớp';
+
+  @override
+  String get keywordLinetypes => 'Kiểu đường';
+
+  @override
+  String get keywordTextStyles => 'Kiểu chữ';
+
+  @override
+  String get keywordDimStyles => 'Kiểu kích thước';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Chỉ định chiều dài cung <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Chọn đối tượng để biến thành mây';
+
+  @override
+  String get promptPurge => 'Chọn nội dung cần xóa (Enter để kết thúc)';
+
+  @override
+  String get noteCloudUnsupported => 'Không thể biến đối tượng đó thành mây';
+
+  @override
+  String get noteNoDuplicates =>
+      'Không tìm thấy đối tượng trùng lặp hoặc chồng nhau';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Đã xóa bản trùng: $duplicatesString, đã nối vào đối tượng khác: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Không có gì không dùng để xóa';
+
+  @override
+  String noteUnused(String list) {
+    return 'Không dùng: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Đã xóa: $list';
+  }
 }

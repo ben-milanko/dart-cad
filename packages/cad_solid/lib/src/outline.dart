@@ -1,0 +1,104 @@
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+
+import 'profile.dart';
+import 'solid.dart';
+
+/// The arc from one outline point to the next.
+class OutlineArc {
+  OutlineArc(CadPolylineVertex a, CadPolylineVertex b)
+    : sweep = 4 * math.atan(a.bulge) {
+    final dx = b.x - a.x, dy = b.y - a.y;
+    final k = (1 - a.bulge * a.bulge) / (4 * a.bulge);
+    center = CadVec3((a.x + b.x) / 2 - dy * k, (a.y + b.y) / 2 + dx * k);
+    final r = CadVec3(a.x, a.y) - center;
+    radius = r.length;
+    _start = math.atan2(r.y, r.x);
+  }
+
+  /// Radians, positive counter-clockwise.
+  final double sweep;
+  late final CadVec3 center;
+  late final double radius, _start;
+
+  /// Unit vector from the centre to a [fraction] of the way along.
+  CadVec3 direction(double fraction) {
+    final t = _start + sweep * fraction;
+    return CadVec3(math.cos(t), math.sin(t));
+  }
+}
+
+/// The outlines cleaned, checked and oriented: [outer] counter-clockwise,
+/// [holes] clockwise, no arc over half a turn.
+List<Loop> checkedOutlines(Loop outer, List<Loop> holes) {
+  final loops = <Loop>[];
+  var extent = 0.0;
+  for (final (i, raw) in [outer, ...holes].indexed) {
+    if (raw.any((v) => !v.x.isFinite || !v.y.isFinite || !v.bulge.isFinite)) {
+      throw const SolidException('An outline has a point that is no number.');
+    }
+    var loop = cleanLoop(raw);
+    final area = loop.length < 2 ? 0.0 : loopArea(loop);
+    var size = 0.0;
+    for (final v in loop) {
+      final d = CadVec3(v.x - loop[0].x, v.y - loop[0].y).length;
+      size = math.max(size, d);
+    }
+    if (area.abs() <= 1e-9 * size * size) {
+      throw const SolidException('An outline encloses no area.');
+    }
+    extent = math.max(extent, size);
+    if ((area > 0) != (i == 0)) loop = reverseLoop(loop);
+    loops.add(_halfTurns(loop));
+  }
+  final flat = [
+    for (final l in loops) flattenLoop(l, tolerance: 1e-5 * extent),
+  ];
+  for (var i = 0; i < flat.length; i++) {
+    if (loopsCross(flat[i])) {
+      throw const SolidException('An outline crosses itself.');
+    }
+    for (var j = i + 1; j < flat.length; j++) {
+      if (loopsCross(flat[i], flat[j])) {
+        throw const SolidException('Two outlines cross.');
+      }
+      final p = _within(flat[j]);
+      if (i == 0 && !loopContains(flat[0], p.x, p.y)) {
+        throw const SolidException('A hole is outside the outline.');
+      }
+      final q = _within(flat[i]);
+      if (i > 0 &&
+          (loopContains(flat[i], p.x, p.y) ||
+              loopContains(flat[j], q.x, q.y))) {
+        throw const SolidException('A hole is inside another hole.');
+      }
+    }
+  }
+  return loops;
+}
+
+/// A point just inside a straight-sided loop, next to its first side.
+CadVec3 _within(Loop loop) {
+  final a = loop[0], b = loop[1];
+  final dx = b.x - a.x, dy = b.y - a.y;
+  final s = loopArea(loop) > 0 ? 1e-5 : -1e-5;
+  return CadVec3((a.x + b.x) / 2 - dy * s, (a.y + b.y) / 2 + dx * s);
+}
+
+/// [loop] with arcs over half a turn cut in two.
+Loop _halfTurns(Loop loop) => [
+  for (var i = 0; i < loop.length; i++)
+    if (loop[i].bulge.abs() <= 1 + 1e-12)
+      loop[i]
+    else
+      ...() {
+        final arc = OutlineArc(loop[i], loop[(i + 1) % loop.length]);
+        final m = arc.center + arc.direction(0.5) * arc.radius;
+        final half = math.tan(arc.sweep / 8);
+        return [
+          CadPolylineVertex(loop[i].x, loop[i].y, bulge: half),
+          CadPolylineVertex(m.x, m.y, bulge: half),
+        ];
+      }(),
+];

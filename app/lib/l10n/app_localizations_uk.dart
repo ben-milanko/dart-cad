@@ -662,6 +662,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get editDefinition => 'Редагувати визначення атрибута';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Редагується блок $name. Зміни видно всюди, де його вставлено.';
+  }
+
+  @override
+  String get closeBlock => 'Закрити блок';
+
+  @override
   String get attributesNeedBlock => 'Спочатку виберіть блок з атрибутами.';
 
   @override
@@ -1176,4 +1184,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента.';
+
+  @override
+  String get paperPortrait => 'Книжкова';
+
+  @override
+  String get paperLandscape => 'Альбомна';
 }

@@ -165,6 +165,8 @@
   "editText": "แก้ไขข้อความ",
   "editAttributes": "แก้ไขแอตทริบิวต์",
   "editDefinition": "แก้ไขนิยามแอตทริบิวต์",
+  "hintEditingBlock": "กำลังแก้ไขบล็อก {name} การเปลี่ยนแปลงจะแสดงในทุกที่ที่วางไว้",
+  "closeBlock": "ปิดบล็อก",
   "attributesNeedBlock": "เลือกบล็อกที่มีแอตทริบิวต์ก่อน",
   "cut": "ตัด",
   "sheetMetal": "งานโลหะแผ่น",
@@ -326,5 +328,7 @@
   "sheetOpenBottom": "ก้นเปิด",
   "sheetMakeStamp": "เปลี่ยนเป็นรอยปั๊ม",
   "sheetDeleteForm": "ลบ",
-  "sheetProblemFormNoRoom": "รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป"
+  "sheetProblemFormNoRoom": "รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป",
+  "paperPortrait": "แนวตั้ง",
+  "paperLandscape": "แนวนอน"
 }

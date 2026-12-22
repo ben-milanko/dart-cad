@@ -165,6 +165,8 @@
   "editText": "編輯文字",
   "editAttributes": "編輯屬性",
   "editDefinition": "編輯屬性定義",
+  "hintEditingBlock": "正在編輯圖塊 {name}。變更會顯示在所有放置處。",
+  "closeBlock": "關閉圖塊",
   "attributesNeedBlock": "請先選取帶有屬性的圖塊。",
   "cut": "剪下",
   "sheetMetal": "鈑金",
@@ -326,5 +328,7 @@
   "sheetOpenBottom": "底部開口",
   "sheetMakeStamp": "轉換為沖壓",
   "sheetDeleteForm": "刪除",
-  "sheetProblemFormNoRoom": "沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。"
+  "sheetProblemFormNoRoom": "沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。",
+  "paperPortrait": "直向",
+  "paperLandscape": "橫向"
 }

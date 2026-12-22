@@ -645,6 +645,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get editDefinition => 'Edit definisi atribut';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Mengedit blok $name. Perubahan tampil di semua tempat ia dipakai.';
+  }
+
+  @override
+  String get closeBlock => 'Tutup blok';
+
+  @override
   String get attributesNeedBlock => 'Pilih dulu blok yang memiliki atribut.';
 
   @override
@@ -1159,4 +1167,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Cetakan tekan atau kisi terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain.';
+
+  @override
+  String get paperPortrait => 'Potret';
+
+  @override
+  String get paperLandscape => 'Lanskap';
 }
