@@ -30,6 +30,9 @@ class _Rec {
   /// The embedded object (101) the tags were followed by.
   List<DxfTag> embedded = const [];
 
+  /// AutoCAD's own xdata (1001 ACAD), without that tag.
+  List<DxfTag> acadXdata = const [];
+
   /// Has xdata of an application other than AutoCAD itself.
   bool foreignXdata = false;
 
@@ -142,6 +145,8 @@ class _DxfReader {
   final _data = DxfDrawingData();
   final _dimStyleRecs = <_Rec>[];
   final _styleByHandle = <String, String>{};
+  final _ltypeByHandle = <String, String>{};
+  final _attdefByHandle = <String, CadAttribute>{};
   final _imageDefs = <String, _Rec>{};
   final _attdefs = <String, List<CadAttributeDefinition>>{};
   var _badNumbers = 0;
@@ -265,17 +270,22 @@ class _DxfReader {
     final r = _Rec(type, out, this);
     var depth = 0;
     var xdata = false;
-    List<DxfTag>? embedded;
+    List<DxfTag>? embedded, acad;
     for (final t in tags) {
       if (t.code == 1001) {
         xdata = true;
+        acad = t.value.trim().toUpperCase() == 'ACAD' ? r.acadXdata = [] : null;
+        if (acad != null) continue;
         // AutoCAD's own (ACAD, AcadAnnotative, ...) holds nothing a user
         // put there.
         if (!t.value.trim().toUpperCase().startsWith('ACAD')) {
           r.foreignXdata = true;
         }
       }
-      if (xdata) continue;
+      if (xdata) {
+        acad?.add(t);
+        continue;
+      }
       if (t.code == 101) embedded = r.embedded = [];
       if (embedded != null) {
         embedded.add(t);
@@ -341,6 +351,7 @@ class _DxfReader {
           if (r.tags.any((t) => t.code == 74 && toInt(t.value, 0) != 0)) {
             _simplify('LTYPE');
           }
+          if (r.handle case final h?) _ltypeByHandle[h] = name;
           _linetypes[name] = CadLinetype(
             name,
             description: r.s(3) ?? '',
@@ -653,10 +664,42 @@ class _DxfReader {
       case 'HATCH':
         return [_hatch(r, p)];
       case 'LEADER':
-        _count(_undrawn, r.type);
         return [_leader(r, p)];
+      case 'MULTILEADER' || 'MLEADER':
+        final out = _multiLeader(r, p).toEntities();
+        // Saved as the leaders and the note it looks like.
+        if (out.isEmpty) {
+          _skip('MULTILEADER');
+        } else {
+          _simplify('MULTILEADER');
+        }
+        return out;
+      case 'ACAD_TABLE':
+        // Drawn, like a dimension, from an anonymous block (*T).
+        final block = r.s(2);
+        if (block == null || block.isEmpty) {
+          _skip('ACAD_TABLE (no block)');
+          return const [];
+        }
+        _simplify(r.type);
+        final along = r.p(11, const CadVec3(1, 0, 0)).normalized();
+        final normal = r.p(210, CadVec3.unitZ);
+        // The rotation is only given as a direction. The block may have been
+        // drawn with it already, which its text shows.
+        final turned = (_contents[block.toUpperCase()] ?? const []).any(
+          (e) => e is CadMText && e.xAxis.normalized().dot(along) > 0.999,
+        );
+        final dir = turned ? const CadVec3(1, 0) : wcsToOcs(normal, along);
+        return [
+          CadInsert(
+            p,
+            block: block,
+            position: r.p(10),
+            rotation: math.atan2(dir.y, dir.x),
+            normal: normal,
+          ),
+        ];
       case 'IMAGE':
-        _count(_undrawn, r.type);
         return [_image(r, p)];
       case 'ATTDEF':
         _omit(r.type); // outside a block, where nothing can use it
@@ -857,18 +900,202 @@ class _DxfReader {
   CadAttributeDefinition _attdef(_Rec r) {
     if (r.foreignXdata) _omit('XDATA');
     if (_losesDetail(r)) _simplify(r.type);
-    return CadAttributeDefinition(_attribute(r), prompt: r.s(3) ?? '');
+    final a = _attribute(r);
+    if (r.handle case final h?) _attdefByHandle[h] = a;
+    return CadAttributeDefinition(a, prompt: r.s(3) ?? '');
   }
 
-  CadLeader _leader(_Rec r, CadEntityProps p) => CadLeader(
-    p,
-    vertices: r.points(10),
-    arrow: r.i(71, 1) != 0,
-    splined: r.i(72) == 1,
-    style: r.s(3) ?? 'Standard',
-    normal: r.p(210, CadVec3.unitZ),
-    horizontal: r.p(211, const CadVec3(1, 0, 0)),
-  );
+  CadLeader _leader(_Rec r, CadEntityProps p) {
+    final name = r.s(3) ?? 'Standard';
+    final overrides = _dimOverrides(r.acadXdata);
+    final upper = name.toUpperCase();
+    final style = _dimStyleRecs
+        .where((s) => s.s(2)?.toUpperCase() == upper)
+        .firstOrNull;
+    double value(int code, double def) {
+      final o = overrides[code];
+      return o != null ? toDouble(o, def) : style?.d(code, def) ?? def;
+    }
+
+    final (arrowSize, arrowBlock) = leaderArrow(
+      scale: value(40, 1),
+      size: value(41, CadLeader.defaultArrowSize),
+      block:
+          _recordNames[(overrides[341] ?? style?.raw(341))
+              ?.trim()
+              .toUpperCase()],
+    );
+    final horizontal = r.p(211, const CadVec3(1, 0, 0));
+    final splined = r.i(72) == 1;
+    var vertices = r.points(10);
+    final width = r.d(41);
+    if (r.i(73, 3) == 0 && !splined && width > 0 && value(77, 0) != 0) {
+      final scale = value(40, 1);
+      vertices = CadLeader.underNote(
+        vertices,
+        horizontal,
+        width + value(147, 0.09) * (scale == 0 ? 1 : scale),
+        // The reference says 1 is the same direction; AutoCAD means the
+        // opposite.
+        backwards: r.i(74) == 1,
+      );
+    }
+    final aci = value(176, 0).toInt();
+    return CadLeader(
+      CadMultiLeader.colored(p, switch (aci) {
+        0 => CadColor.byBlock,
+        >= 1 && <= 255 => CadIndexColor(aci),
+        _ => CadColor.byLayer,
+      }),
+      vertices: vertices,
+      arrow: r.i(71, 1) != 0,
+      splined: splined,
+      style: name,
+      normal: r.p(210, CadVec3.unitZ),
+      horizontal: horizontal,
+      arrowSize: arrowSize,
+      arrowBlock: arrowBlock,
+    );
+  }
+
+  /// Dimension style overrides (`DSTYLE { 1070 code, value ... }`) by code.
+  static Map<int, String> _dimOverrides(List<DxfTag> xdata) {
+    final out = <int, String>{};
+    var k = xdata.indexWhere(
+      (t) => t.code == 1000 && t.value.trim().toUpperCase() == 'DSTYLE',
+    );
+    if (k < 0) return out;
+    for (k += 2; k + 1 < xdata.length; k += 2) {
+      final code = int.tryParse(xdata[k].value.trim());
+      if (xdata[k].code != 1070 || code == null) break;
+      out[code] = xdata[k + 1].value;
+    }
+    return out;
+  }
+
+  /// Colours of a multileader are stored as one 32-bit number, whose high
+  /// byte is the kind.
+  CadColor _packedColor(DxfTag t) {
+    final v = toInt(t.value, -0x3F000000) & 0xFFFFFFFF;
+    return switch (v >> 24) {
+      0xC0 => CadColor.byLayer,
+      0xC2 => CadTrueColor(v & 0xFFFFFF),
+      0xC3 when v & 0xFF != 0 => CadIndexColor(v & 0xFF),
+      _ => CadColor.byBlock,
+    };
+  }
+
+  CadMultiLeader _multiLeader(_Rec r, CadEntityProps p) {
+    // CONTEXT_DATA{ ... LEADER{ ... LEADER_LINE{ ... } } } nests records
+    // that reuse each other's group codes, so split it by level.
+    final own = <DxfTag>[], context = <DxfTag>[];
+    final branches = <(List<DxfTag>, List<List<DxfTag>>)>[];
+    final open = <List<DxfTag>>[own];
+    for (final t in r.tags) {
+      final v = t.value.trim();
+      if (t.code == 300 && v == 'CONTEXT_DATA{') {
+        open.add(context);
+      } else if (t.code == 302 && v == 'LEADER{') {
+        branches.add((<DxfTag>[], <List<DxfTag>>[]));
+        open.add(branches.last.$1);
+      } else if (t.code == 304 && v == 'LEADER_LINE{' && branches.isNotEmpty) {
+        branches.last.$2.add([]);
+        open.add(branches.last.$2.last);
+      } else if ((t.code == 301 || t.code == 303 || t.code == 305) &&
+          v == '}') {
+        if (open.length > 1) open.removeLast();
+      } else {
+        open.last.add(t);
+      }
+    }
+    _Rec rec(List<DxfTag> tags) => _Rec(r.type, tags, this);
+    final e = rec(own), c = rec(context);
+    CadColor color(_Rec x, int code) => switch (x._first(code)) {
+      null => CadColor.byBlock,
+      final t => _packedColor(t),
+    };
+    String? named(_Rec x, int code, Map<String, String> names) =>
+        names[x.raw(code)?.trim().toUpperCase()];
+
+    CadEntity? content;
+    if (c.i(290) != 0) {
+      content = CadMText(
+        CadMultiLeader.colored(p, color(c, 90)),
+        text: c.s(304) ?? '',
+        position: c.p(12),
+        height: c.d(41),
+        xAxis: c.p(13, const CadVec3(1, 0, 0)),
+        width: c.d(43) * c.d(40, 1),
+        attachment: c.i(171, 1).clamp(1, 3),
+        style: named(c, 340, _styleByHandle) ?? 'Standard',
+        normal: c.p(11, CadVec3.unitZ),
+      );
+    } else if (c.i(296) != 0) {
+      if (named(c, 341, _recordNames) case final block?) {
+        final values = <(CadAttribute, String)>[];
+        CadAttribute? def;
+        for (final t in own) {
+          if (t.code == 330) {
+            def = _attdefByHandle[t.value.trim().toUpperCase()];
+          } else if (t.code == 302 && def != null) {
+            values.add((def, unescapeDxfString(t.value)));
+            def = null;
+          }
+        }
+        final upper = block.toUpperCase();
+        content = multiLeaderBlock(
+          CadMultiLeader.colored(p, color(c, 93)),
+          block: block,
+          blockBase:
+              _blockDefs
+                  .where((b) => b.name.toUpperCase() == upper)
+                  .firstOrNull
+                  ?.base ??
+              CadVec3.zero,
+          position: c.p(15),
+          scale: c.p(16, const CadVec3(1, 1, 1)),
+          rotation: c.d(46),
+          normal: c.p(14, CadVec3.unitZ),
+          values: values,
+        );
+      }
+    }
+    final type = e.i(170, 1);
+    final linetype = named(e, 341, _ltypeByHandle);
+    return CadMultiLeader(
+      p,
+      branches: [
+        for (final (tags, lines) in branches)
+          () {
+            final b = rec(tags);
+            return CadMultiLeaderBranch(
+              end: b.p(10),
+              direction: b.p(11, const CadVec3(1, 0, 0)),
+              landing: b.d(40),
+              vertical: b.i(271) == 1,
+              lines: [
+                for (final l in lines.map(rec))
+                  // Bit 2: the line has a colour of its own.
+                  (l.points(10), l.i(93) & 2 != 0 ? color(l, 92) : null),
+              ],
+            );
+          }(),
+      ],
+      visibleLines: type != 0,
+      splined: type == 2,
+      landings: e.i(291, 1) != 0,
+      lineColor: color(e, 91),
+      linetype: switch (linetype?.toUpperCase()) {
+        null || 'BYBLOCK' => CadLinetypeRef.byBlock,
+        'BYLAYER' => CadLinetypeRef.byLayer,
+        _ => CadLinetypeRef.named(linetype!),
+      },
+      lineweight: e.i(171, CadLineweight.byBlock),
+      arrowSize: c.d(140, CadLeader.defaultArrowSize),
+      arrowBlock: named(e, 342, _recordNames) ?? '',
+      content: content,
+    );
+  }
 
   CadImage _image(_Rec r, CadEntityProps p) {
     final def = _imageDefs[r.raw(340)?.trim().toUpperCase()];

@@ -1168,6 +1168,50 @@ class _DxfWriter {
       ..pt(211, e.horizontal)
       ..pt(212, CadVec3.zero)
       ..pt(213, CadVec3.zero);
+    _arrowOverrides(o, e);
+  }
+
+  late final _dimStyleByName = {
+    for (final s in _data.dimStyles) s.name.toUpperCase(): s,
+  };
+
+  /// Gives [e] its arrowhead where the dimension style has another one
+  /// (leaders from multileaders or from other formats).
+  void _arrowOverrides(_Out o, CadLeader e) {
+    final style = _dimStyleByName[e.style.toUpperCase()];
+    double value(int code, double def) => double.parse(
+      style?.values.where((t) => t.code == code).firstOrNull?.value ?? '$def',
+    );
+    final (size, block) = leaderArrow(
+      scale: value(40, 1),
+      size: value(41, CadLeader.defaultArrowSize),
+      block: style?.blocks[341],
+    );
+    final sized = (e.arrowSize - size).abs() > 1e-9 * size.abs();
+    final blocked = e.arrowBlock.toUpperCase() != block.toUpperCase();
+    if (!sized && !blocked) return;
+    o
+      ..raw(1001, 'ACAD')
+      ..raw(1000, 'DSTYLE')
+      ..raw(1002, '{');
+    if (sized) {
+      o
+        ..i(1070, 40)
+        ..d(1040, 1)
+        ..i(1070, 41)
+        ..d(1040, e.arrowSize);
+    }
+    if (blocked) {
+      final target = _blockName(e.arrowBlock);
+      final record = [
+        ..._paper,
+        ..._userBlocks,
+      ].where((b) => b.name == target).firstOrNull;
+      o
+        ..i(1070, 341)
+        ..h(1005, record?.record ?? 0);
+    }
+    o.raw(1002, '}');
   }
 
   void _image(_Out o, CadImage e, int owner, bool paper) {

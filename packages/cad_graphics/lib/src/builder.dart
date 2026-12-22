@@ -791,10 +791,151 @@ class CadDisplayListBuilder {
       case CadViewport():
         // Viewports only draw in paper space (see _viewport).
         break;
-      case CadLeader() || CadImage():
-        // Kept for saving; not drawn yet.
-        break;
+      case CadLeader():
+        _leader(e, layer, color, lw, lt, ctx);
+      case CadImage():
+        _image(e, layer, color, lw, ctx);
     }
+  }
+
+  void _leader(
+    CadLeader e,
+    String layer,
+    int color,
+    int lw,
+    String? linetype,
+    _Ctx ctx,
+  ) {
+    var pts = e.vertices;
+    if (pts.length < 2) return;
+    final block = e.drawsArrow ? drawing.block(e.arrowBlock) : null;
+    if (e.splined && pts.length > 2) {
+      pts = splinePoints(CadSpline(e.props, degree: 3, fitPoints: pts));
+    }
+    if (block != null && !_arrowsOnLine.contains(block.name.toUpperCase())) {
+      pts = _shortened(pts, e.arrowSize);
+    }
+    _stroke(layer, color, lw, pts, ctx.m);
+    if (!e.drawsArrow || e.arrowBlock.toUpperCase() == '_NONE') return;
+
+    // From the tip back along the line, and across it in the leader's plane.
+    final tip = e.vertices.first;
+    final back = (_along(e, e.arrowSize) - tip).normalized();
+    if (block == null) {
+      final across = e.normal.cross(back).normalized() * (e.arrowSize / 6);
+      final base = tip + back * e.arrowSize;
+      _fill(layer, color, [
+        [tip, base + across, base - across],
+      ], ctx.m);
+      return;
+    }
+    final dir = wcsToOcs(e.normal, back);
+    final s = e.arrowSize;
+    _insert(
+      CadInsert(
+        e.props,
+        block: block.name,
+        position: wcsToOcs(e.normal, tip),
+        scale: CadVec3(s, s, s),
+        rotation: math.atan2(-dir.y, -dir.x),
+        normal: e.normal,
+      ),
+      layer,
+      color,
+      lw,
+      linetype,
+      ctx,
+    );
+  }
+
+  /// Arrowhead blocks that sit on the end of the line, which then isn't cut
+  /// back to make room for them.
+  static const _arrowsOnLine = {
+    '_ARCHTICK',
+    '_OBLIQUE',
+    '_DOTSMALL',
+    '_SMALL',
+    '_INTEGRAL',
+    '_NONE',
+  };
+
+  /// The point where the arrowhead of [e] ends, which on a curve isn't on
+  /// the way to the next vertex.
+  CadVec3 _along(CadLeader e, double length) => e.splined
+      ? _shortened(
+          splinePoints(CadSpline(e.props, degree: 3, fitPoints: e.vertices)),
+          length,
+        ).first
+      : e.vertices[1];
+
+  /// [pts] without its first [length].
+  static List<CadVec3> _shortened(List<CadVec3> pts, double length) {
+    var left = length;
+    for (var i = 1; i < pts.length; i++) {
+      final d = pts[i] - pts[i - 1];
+      final l = d.length;
+      if (l > left) return [pts[i - 1] + d * (left / l), ...pts.skip(i)];
+      left -= l;
+    }
+    return pts;
+  }
+
+  /// The outline of an image with its file name inside, as AutoCAD shows
+  /// one whose file it can't find. The pixels are not in the drawing.
+  void _image(CadImage e, String layer, int color, int lw, _Ctx ctx) {
+    CadVec3 at(double x, double y) => e.position + e.u * x + e.v * y;
+    final w = e.pixelWidth, h = e.pixelHeight;
+    // Clip boundaries count from the centre of the corner pixel.
+    final clip = [
+      if (e.clipped && e.displayFlags & 4 != 0)
+        for (final p in e.clip) CadVec3(p.x + 0.5, p.y + 0.5),
+    ];
+    final corners = switch (clip.length) {
+      0 || 1 => [CadVec3.zero, CadVec3(w, 0), CadVec3(w, h), CadVec3(0, h)],
+      2 => [
+        clip[0],
+        CadVec3(clip[1].x, clip[0].y),
+        clip[1],
+        CadVec3(clip[0].x, clip[1].y),
+      ],
+      _ => clip,
+    };
+    _pattern = null;
+    _stroke(
+      layer,
+      color,
+      lw,
+      [for (final c in corners) at(c.x, c.y)],
+      ctx.m,
+      closed: true,
+    );
+    final name = e.path.split(RegExp(r'[/\\]')).last;
+    if (name.isEmpty) return;
+    final box = CadBounds();
+    for (final c in corners) {
+      box.add(c.x, c.y);
+    }
+    // Small enough for the name to fit across.
+    final height = math.min(box.height / 8, box.width / name.length);
+    if (!(height > 0)) return;
+    final p = ctx.m.map(
+      at((box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2),
+    );
+    final dir = ctx.m.mapVector(e.u), up = ctx.m.mapVector(e.v);
+    _layers.add(layer);
+    _out.add(
+      CadTextRun(
+        layer,
+        color,
+        text: name,
+        x: p.x,
+        y: p.y,
+        height: height * math.sqrt(up.x * up.x + up.y * up.y),
+        rotation: math.atan2(dir.y, dir.x),
+        anchorX: CadTextAnchorX.center,
+        anchorY: CadTextAnchorY.middle,
+      ),
+    );
   }
 
   /// Marks what an insert on the frozen [layer] drew: [prims] from [start].
