@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -281,6 +282,7 @@ class _DxfReader {
           _readEntitySection(body);
         case 'OBJECTS':
           _layoutRecs.addAll(body.where((x) => x.type == 'LAYOUT'));
+          _readSources(body);
           for (final x in body) {
             if (_lostObjects.contains(x.type)) _omit(x.type);
           }
@@ -296,6 +298,44 @@ class _DxfReader {
     }
     return _build();
   }
+
+  /// Finds the [CadBlock.source] of each block: an XRECORD in the extension
+  /// dictionary of its record.
+  void _readSources(List<_Rec> recs) {
+    final keys = <String, String>{}, owners = <String, String>{};
+    for (final r in recs) {
+      if (r.type != 'DICTIONARY') continue;
+      String? key;
+      for (final t in r.tags) {
+        if (t.code == 3) {
+          key = t.value.trim().toUpperCase();
+        } else if ((t.code == 350 || t.code == 360) && key == blockSourceKey) {
+          keys[t.value.trim().toUpperCase()] = r.handle ?? '';
+        }
+      }
+      if ((r.handle, r.owner) case (final h?, final o?)) owners[h] = o;
+    }
+    if (keys.isEmpty) return;
+    for (final r in recs) {
+      if (r.type != 'XRECORD') continue;
+      final block = _recordNames[owners[keys[r.handle]]];
+      if (block == null) continue;
+      try {
+        _sources[block.toUpperCase()] = utf8.decode(
+          base64.decode(
+            [
+              for (final t in r.tags)
+                if (t.code == 1) t.value.trim(),
+            ].join(),
+          ),
+        );
+      } on FormatException {
+        _warn('the design kept with block "$block" is damaged');
+      }
+    }
+  }
+
+  final _sources = <String, String>{};
 
   /// Finds the boundary of each clipped reference: a SPATIAL_FILTER, owned
   /// by the ACAD_FILTER dictionary in the reference's extension dictionary.
@@ -1932,6 +1972,7 @@ class _DxfReader {
         isXref: b.flags & 12 != 0,
         isOverlay: b.flags & 8 != 0,
         xrefPath: b.xrefPath,
+        source: _sources[upper],
       );
     }
     // Paper space entities with no BLOCK definition (R12 files).
