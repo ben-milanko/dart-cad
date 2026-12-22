@@ -473,6 +473,10 @@ class CadInsert extends CadEntity {
   final List<CadVec3> clip;
 }
 
+/// How a viewport shows parts: see-through, as just the edges that nothing
+/// covers, or with their faces coloured in.
+enum CadViewStyle { wireframe, hidden, shaded, shadedWithEdges }
+
 /// A paper-space window onto model space.
 class CadViewport extends CadEntity {
   const CadViewport(
@@ -488,6 +492,7 @@ class CadViewport extends CadEntity {
     this.frozenLayers = const [],
     this.on = true,
     this.locked = false,
+    this.style = CadViewStyle.wireframe,
   });
 
   /// Paper-space centre and size of the window.
@@ -503,7 +508,7 @@ class CadViewport extends CadEntity {
   final CadVec3 viewTarget;
   final CadVec3 viewDirection;
 
-  /// Radians.
+  /// How far the model is turned counter-clockwise on the sheet, in radians.
   final double twist;
 
   /// Layers frozen in this viewport only.
@@ -512,6 +517,7 @@ class CadViewport extends CadEntity {
 
   /// Zooming and panning inside it leaves its view alone.
   final bool locked;
+  final CadViewStyle style;
 
   /// Paper units per model unit.
   double get scale => viewHeight == 0 ? 1 : height / viewHeight;

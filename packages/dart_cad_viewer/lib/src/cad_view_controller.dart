@@ -1121,7 +1121,7 @@ class CadViewController extends ChangeNotifier {
 
   /// How far the drawing is turned on the screen, counter-clockwise: only
   /// in a viewport whose view is twisted.
-  double get rotation => -(_inside?.twist ?? 0);
+  double get rotation => _inside?.twist ?? 0;
 
   /// [center] and [scale] of the sheet round [activeViewport].
   Offset get sheetCenter => _center;
