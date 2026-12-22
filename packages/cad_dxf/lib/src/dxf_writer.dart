@@ -159,6 +159,7 @@ class _LayoutOut {
     this.block,
     this.tabOrder,
     this.unitsPerMm,
+    this.page,
   );
 
   /// Output name, and the drawing's own.
@@ -166,6 +167,7 @@ class _LayoutOut {
   final _BlockOut block;
   int tabOrder;
   final double? unitsPerMm;
+  final CadPageSetup? page;
   int handle = 0;
 }
 
@@ -515,6 +517,7 @@ class _DxfWriter {
           b,
           keepTabs ? l.tabOrder : i + 1,
           l.unitsPerMm,
+          l.page,
         ),
       );
     }
@@ -1742,7 +1745,7 @@ class _DxfWriter {
         o.raw(t.code, t.value);
       }
     } else {
-      _defaultPlotSettings(o, isModel, ok ? perMm : 1);
+      _defaultPlotSettings(o, isModel, ok ? perMm : 1, l?.page);
     }
     o
       ..raw(100, 'AcDbLayout')
@@ -1762,30 +1765,54 @@ class _DxfWriter {
       ..h(330, record);
   }
 
-  void _defaultPlotSettings(_Out o, bool isModel, double perMm) {
+  /// Plot settings for [page], turned the way it is read; an unnamed A3
+  /// sheet when that isn't known.
+  void _defaultPlotSettings(
+    _Out o,
+    bool isModel,
+    double perMm,
+    CadPageSetup? page,
+  ) {
+    final p = page ?? const CadPageSetup(width: 420, height: 297);
+    final w = p.width.toStringAsFixed(2), h = p.height.toStringAsFixed(2);
+    final window = p.window;
+    // 688: standard scale, plot styles, print lineweights, viewports first.
+    // A window or extents plot at "standard scale 0" would be scaled to fit.
+    var flags = isModel ? 1712 : 688;
+    if (p.area != CadPlotArea.layout && !p.scaleToFit) flags &= ~16;
+    if (p.centered) flags |= 4;
     o
       ..raw(1, '')
       ..raw(2, 'none_device')
-      ..raw(4, '')
+      ..raw(4, page == null ? '' : 'User_(${w}_x_${h}_MM)')
       ..raw(6, '')
-      ..d(40, 0)
-      ..d(41, 0)
-      ..d(42, 0)
-      ..d(43, 0)
-      ..d(44, 420)
-      ..d(45, 297)
-      ..d(46, 0)
-      ..d(47, 0)
-      ..d(48, 0)
-      ..d(49, 0)
-      ..d(140, 0)
-      ..d(141, 0)
+      ..d(40, p.left)
+      ..d(41, p.bottom)
+      ..d(42, p.right)
+      ..d(43, p.top)
+      ..d(44, p.width)
+      ..d(45, p.height)
+      ..d(46, p.offsetX)
+      ..d(47, p.offsetY)
+      ..d(48, window?.minX ?? 0)
+      ..d(49, window?.minY ?? 0)
+      ..d(140, window?.maxX ?? 0)
+      ..d(141, window?.maxY ?? 0)
       ..d(142, 1)
       ..d(143, perMm)
-      ..i(70, isModel ? 1712 : 688)
+      ..i(70, flags)
       ..i(72, 1)
       ..i(73, 0)
-      ..i(74, isModel ? 0 : 5)
+      ..i(
+        74,
+        isModel
+            ? 0
+            : switch (p.area) {
+                CadPlotArea.layout => 5,
+                CadPlotArea.window => 4,
+                CadPlotArea.extents => 1,
+              },
+      )
       ..raw(7, '')
       ..i(75, 0)
       ..d(147, 1 / perMm)
