@@ -75,13 +75,10 @@ class SolidModel extends ChangeNotifier {
   List<SolidFeature> _solids = const [];
   List<SolidFeature> get solids => _solids;
 
-  final _built = Expando<Solid>();
   final _meshes = Expando<TriMesh>();
 
-  Solid solidOf(SolidFeature f) => _built[f] ??= f.build();
-
   TriMesh meshOf(SolidFeature f) => _meshes[f] ??= () {
-    final solid = solidOf(f);
+    final solid = f.build();
     // Fine enough for its size, so that large solids don't take forever.
     return meshSolid(
       solid,
@@ -105,14 +102,43 @@ class SolidModel extends ChangeNotifier {
   String? get error => _error;
   String? _error;
 
-  int? _selected;
+  List<int>? _selected;
 
-  /// Index of the solid being edited.
-  int? get selected => _selected;
-  set selected(int? i) {
-    _selected = i;
+  /// Path of the solid being edited: its index in [solids], then for part
+  /// of a combination its index in that, and so on.
+  List<int>? get selected => _selected;
+  set selected(List<int>? path) {
+    _selected = path;
+    _pending = null;
     _error = null;
     notifyListeners();
+  }
+
+  SolidKind? _pending;
+
+  /// The combination waiting for a second solid, see [combineWith].
+  SolidKind? get pending => _pending;
+
+  /// Starts combining the selected solid.
+  set pending(SolidKind? kind) {
+    _pending = _selected?.length == 1 && _solids.length > 1 ? kind : null;
+    _error = null;
+    notifyListeners();
+  }
+
+  /// Every solid with its path, combinations before their parts.
+  List<(List<int>, SolidFeature)> get rows {
+    final out = <(List<int>, SolidFeature)>[];
+    void visit(List<SolidFeature> list, List<int> path) {
+      for (final (i, s) in list.indexed) {
+        final p = [...path, i];
+        out.add((p, s));
+        visit(s.parts, p);
+      }
+    }
+
+    visit(_solids, const []);
+    return out;
   }
 
   final _undo = <List<SolidFeature>>[];
@@ -132,7 +158,8 @@ class SolidModel extends ChangeNotifier {
 
   /// Shows [solids], or keeps what there is and sets [error] when one can't
   /// be made. [make] may throw a [SolidException] too.
-  void _change(List<SolidFeature> Function() make, int? select) {
+  void _change(List<SolidFeature> Function() make, List<int>? select) {
+    _pending = null;
     try {
       final next = make();
       next.forEach(meshOf);
@@ -204,22 +231,81 @@ class SolidModel extends ChangeNotifier {
       ..._solids,
       for (final f in added) f.copyWith(position: f.position + by),
     ];
-  }, _solids.length + added.length - 1);
+  }, [_solids.length + added.length - 1]);
 
   /// Applies [change] to the selected solid.
   void update(SolidFeature Function(SolidFeature) change) {
-    final i = _selected;
-    if (i == null) return;
+    final path = _selected;
+    if (path == null) return;
+    _change(() => _replace(_solids, path, (s) => [change(s)]), path);
+  }
+
+  static List<SolidFeature> _replace(
+    List<SolidFeature> list,
+    List<int> path,
+    List<SolidFeature> Function(SolidFeature) by,
+  ) => [
+    for (final (i, s) in list.indexed)
+      if (i != path.first)
+        s
+      else if (path.length == 1)
+        ...by(s)
+      else
+        s.copyWith(parts: _replace(s.parts, path.sublist(1), by)),
+  ];
+
+  /// Combines the selected solid with number [other], as [pending] says.
+  /// Cancels when that is the same one.
+  void combineWith(int other) {
+    final kind = _pending, on = _selected?.single;
+    if (kind == null || on == null || on == other) {
+      pending = null;
+      return;
+    }
+    final first = _solids[on];
+    // Cutting several holes makes one list of them, not a nest.
+    final add =
+        first.kind == kind &&
+        first.position == CadVec3.zero &&
+        first.rotation == CadVec3.zero;
+    final whole = SolidFeature(
+      kind: kind,
+      sizes: const {},
+      parts: [
+        ...add ? first.parts : [first],
+        _solids[other],
+      ],
+    );
     _change(
-      () => [for (final (j, s) in _solids.indexed) j == i ? change(s) : s],
-      i,
+      () => [
+        for (final (i, s) in _solids.indexed)
+          if (i == on) whole else if (i != other) s,
+      ],
+      [other < on ? on - 1 : on],
     );
   }
 
+  /// Takes the selected combination apart again.
+  void separate() {
+    final path = _selected;
+    if (path == null) return;
+    _change(() => _replace(_solids, path, (s) => s.separate()), null);
+  }
+
+  /// Deletes the selected solid. A combination with one part left becomes
+  /// that part.
   void deleteSelected() {
-    final i = _selected;
-    if (i == null) return;
-    _change(() => [..._solids]..removeAt(i), null);
+    final path = _selected;
+    if (path == null) return;
+    _change(() {
+      if (path.length == 1) return _replace(_solids, path, (_) => const []);
+      return _replace(_solids, path.sublist(0, path.length - 1), (whole) {
+        final left = whole.copyWith(
+          parts: [...whole.parts]..removeAt(path.last),
+        );
+        return left.parts.length > 1 ? [left] : left.separate();
+      });
+    }, null);
   }
 
   void undo() => _step(_undo, _redo);
@@ -231,6 +317,7 @@ class SolidModel extends ChangeNotifier {
     _solids = from.removeLast();
     // It may not exist in that state, or be another one.
     _selected = null;
+    _pending = null;
     _error = null;
     _saved = false;
     notifyListeners();
@@ -239,8 +326,7 @@ class SolidModel extends ChangeNotifier {
   /// The solids with exact faces for another CAD program, in mm.
   Uint8List encodeStepFile(String Function(int index) nameOf) => utf8.encode(
     encodeStep([
-      for (final (i, s) in _solids.indexed)
-        (name: nameOf(i), solid: solidOf(s)),
+      for (final (i, s) in _solids.indexed) (name: nameOf(i), solid: s.build()),
     ], scale: 1 / unitsPerMm(units)),
   );
 

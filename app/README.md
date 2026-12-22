@@ -132,7 +132,11 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   rotation, or to delete it. The panel shows its volume.
 - Save the solids as a `.dcsolid` file, or export STEP (exact faces, for
   other CAD programs) or STL (triangles, for 3D printing), in millimetres.
-- Solids are not stored in the drawing, and can't be joined or cut yet.
+- With a solid selected, choose Union, Subtraction or Intersection, then click
+  the other solid; or type `UNION` (`UNI`), `SUBTRACT` (`SU`) or `INTERSECT`
+  (`IN`). The originals stay in the list under the result, where their sizes
+  can still be changed, and Separate takes them apart again.
+- Solids are not stored in the drawing.
 
 ## Sheet metal
 
