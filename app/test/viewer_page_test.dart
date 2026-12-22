@@ -1,8 +1,12 @@
+import 'dart:ui' show AppExitResponse;
+
+import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/src/command_line.dart';
 import 'package:dartcad/src/properties_panel.dart';
 import 'package:dartcad/src/tool_palette.dart';
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -299,6 +303,122 @@ void main() {
     await t.tap(find.byTooltip('Close drawing'));
     await settle(t);
     expect(find.byType(CadView), findsNothing);
+  });
+
+  testWidgets('quitting asks before discarding changes', (t) async {
+    final c = await newDrawing(t);
+    Future<AppExitResponse> quit() => t.binding.handleRequestAppExit();
+    expect(await quit(), AppExitResponse.exit);
+
+    c.addEntities([line(0, 0, 10, 0)]);
+    await settle(t);
+    var answer = quit();
+    await settle(t);
+    expect(find.text('Discard changes?'), findsOneWidget);
+    // Closing the window again keeps the one dialog.
+    expect(await quit(), AppExitResponse.cancel);
+    await settle(t);
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await settle(t);
+    expect(await answer, AppExitResponse.cancel);
+    expect(controllerOf(t).entities, hasLength(1));
+
+    answer = quit();
+    await settle(t);
+    await t.tap(find.text('Discard'));
+    await settle(t);
+    expect(await answer, AppExitResponse.exit);
+
+    c.undo();
+    await settle(t);
+    expect(await quit(), AppExitResponse.exit);
+  });
+
+  testWidgets('the Android back button asks before discarding changes', (
+    t,
+  ) async {
+    var exits = 0;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemNavigator.pop') exits++;
+        return null;
+      },
+    );
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    Future<void> back() async {
+      await t.binding.handlePopRoute();
+      await settle(t);
+    }
+
+    final c = await newDrawing(t, size: const Size(400, 800));
+    await back();
+    expect(exits, 1);
+    expect(find.text('Discard changes?'), findsNothing);
+
+    c.addEntities([line(0, 0, 10, 0)]);
+    await settle(t);
+    // An open drawer closes first.
+    t.state<ScaffoldState>(find.byType(Scaffold)).openEndDrawer();
+    await settle(t);
+    expect(find.byType(Drawer), findsOneWidget);
+    await back();
+    expect(find.byType(Drawer), findsNothing);
+    expect(find.text('Discard changes?'), findsNothing);
+
+    await back();
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await back(); // Back dismisses the question.
+    expect(find.text('Discard changes?'), findsNothing);
+    expect(exits, 1);
+
+    await back();
+    await t.tap(find.text('Discard'));
+    await settle(t);
+    expect(exits, 2);
+  });
+
+  testWidgets('dropping a file asks before discarding changes', (t) async {
+    final c = await newDrawing(t);
+    c.addEntities([line(0, 0, 10, 0)]);
+    await settle(t);
+    final other = CadDrawing(
+      layers: {'0': const CadLayer('0')},
+      modelSpace: [line(0, 0, 1, 1), line(1, 1, 2, 2)],
+    );
+    Future<void> drop() async {
+      t.widget<DropTarget>(find.byType(DropTarget)).onDragDone!(
+        DropDoneDetails(
+          files: [
+            DropItemFile.fromData(
+              encodeDxf(other),
+              name: 'other.dxf',
+              path: 'other.dxf',
+            ),
+          ],
+          localPosition: Offset.zero,
+          globalPosition: Offset.zero,
+        ),
+      );
+      await settle(t);
+      expect(find.text('Discard changes?'), findsOneWidget);
+    }
+
+    await drop();
+    await t.tap(find.text('Cancel'));
+    await settle(t);
+    expect(controllerOf(t), same(c));
+
+    await drop();
+    await t.tap(find.text('Discard'));
+    await waitUntil(t, () => controllerOf(t) != c);
+    expect(controllerOf(t).entities, hasLength(2));
   });
 
   testWidgets('file menu: new over a dirty drawing, save errors', (t) async {
