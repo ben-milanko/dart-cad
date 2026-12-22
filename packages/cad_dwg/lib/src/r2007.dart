@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'bit_reader.dart';
 import 'dwg_file.dart';
+import 'header_vars.dart';
 import 'r2004.dart' show readClassesR18;
 
 /// Literal copy layout for 1..32 bytes (spec 5.10.1): each entry is
@@ -356,7 +357,7 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
     classes: classes,
     objectMap: objectMap,
     objectData: objects,
-    headerVars: null,
+    headerVars: headerVarsOf(section('AcDb:Header'), extraSizeWord: false),
     warnings: warnings,
   );
 }

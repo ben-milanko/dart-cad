@@ -875,6 +875,32 @@ void main() {
       expect((prims[1] as CadSegments).points.length ~/ 4, 5);
     });
 
+    test('the drawing scales every pattern, on top of the entity', () {
+      int dashes(double all, double own) {
+        final d = CadDrawing(
+          linetypes: lts,
+          linetypeScale: all,
+          modelSpace: [
+            CadLine(
+              CadEntityProps(
+                linetype: const CadLinetypeRef.named('DASHED'),
+                linetypeScale: own,
+              ),
+              start: CadVec3.zero,
+              end: const CadVec3(100, 0),
+            ),
+          ],
+        );
+        final p = CadDisplayListBuilder(d).buildModel().primitives.single;
+        return (p as CadSegments).points.length ~/ 4;
+      }
+
+      expect(dashes(1, 1), 50);
+      expect(dashes(5, 1), 10);
+      expect(dashes(5, 2), 5);
+      expect(dashes(0, 1), 50, reason: '0 means 1');
+    });
+
     test('dots, closed shapes and zero-length segments', () {
       final prims = _model([
         const CadPolyline(
