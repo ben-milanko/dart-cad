@@ -531,5 +531,13 @@
   "promptRectArea": "Voer oppervlakte van de rechthoek in",
   "promptRectWidth": "Geef breedte van de rechthoek op",
   "promptRectHeight": "Geef hoogte van de rechthoek op",
-  "promptRectSide": "Klik aan de kant van de hoek waar de rechthoek komt"
+  "promptRectSide": "Klik aan de kant van de hoek waar de rechthoek komt",
+  "keywordTwoTangents": "2 raaklijnen, straal",
+  "keywordThreeTangents": "3 raaklijnen",
+  "promptTangentFirst": "Selecteer eerste object dat de cirkel raakt",
+  "promptTangentSecond": "Selecteer tweede object dat de cirkel raakt",
+  "promptTangentThird": "Selecteer derde object dat de cirkel raakt",
+  "promptTangentRadius": "Geef straal van cirkel op <{radius}>",
+  "noteTangentUnsupported": "Een cirkel kan lijnen, bogen, cirkels en 2D-polylijnen raken.",
+  "noteNoTangentCircle": "Zo'n cirkel raakt deze objecten niet."
 }

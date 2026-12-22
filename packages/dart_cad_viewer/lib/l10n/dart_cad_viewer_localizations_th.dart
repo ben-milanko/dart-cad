@@ -1795,4 +1795,31 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get promptRectSide => 'คลิกด้านของมุมที่จะวางสี่เหลี่ยมผืนผ้า';
+
+  @override
+  String get keywordTwoTangents => 'สัมผัส 2 จุด รัศมี';
+
+  @override
+  String get keywordThreeTangents => 'สัมผัส 3 จุด';
+
+  @override
+  String get promptTangentFirst => 'เลือกวัตถุแรกที่วงกลมสัมผัส';
+
+  @override
+  String get promptTangentSecond => 'เลือกวัตถุที่สองที่วงกลมสัมผัส';
+
+  @override
+  String get promptTangentThird => 'เลือกวัตถุที่สามที่วงกลมสัมผัส';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'ระบุรัศมีวงกลม <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'วงกลมสัมผัสได้กับเส้นตรง ส่วนโค้ง วงกลม และโพลีไลน์ 2D';
+
+  @override
+  String get noteNoTangentCircle => 'ไม่มีวงกลมแบบนั้นที่สัมผัสวัตถุเหล่านี้';
 }

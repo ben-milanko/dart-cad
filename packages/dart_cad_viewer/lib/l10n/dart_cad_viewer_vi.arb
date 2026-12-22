@@ -531,5 +531,13 @@
   "promptRectArea": "Nhập diện tích hình chữ nhật",
   "promptRectWidth": "Chỉ định chiều rộng hình chữ nhật",
   "promptRectHeight": "Chỉ định chiều cao hình chữ nhật",
-  "promptRectSide": "Nhấp vào phía của góc nơi đặt hình chữ nhật"
+  "promptRectSide": "Nhấp vào phía của góc nơi đặt hình chữ nhật",
+  "keywordTwoTangents": "2 tiếp tuyến, bán kính",
+  "keywordThreeTangents": "3 tiếp tuyến",
+  "promptTangentFirst": "Chọn đối tượng thứ nhất mà đường tròn tiếp xúc",
+  "promptTangentSecond": "Chọn đối tượng thứ hai mà đường tròn tiếp xúc",
+  "promptTangentThird": "Chọn đối tượng thứ ba mà đường tròn tiếp xúc",
+  "promptTangentRadius": "Chỉ định bán kính đường tròn <{radius}>",
+  "noteTangentUnsupported": "Đường tròn có thể tiếp xúc với đường thẳng, cung, đường tròn và đa tuyến 2D.",
+  "noteNoTangentCircle": "Không có đường tròn nào như vậy tiếp xúc với các đối tượng này."
 }
