@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:cad_model/cad_model.dart';
+
 import 'bit_reader.dart';
 
 /// DWG release, from the `ACxxxx` tag. Comparisons use the numeric code.
@@ -60,6 +62,19 @@ class DwgClass {
   final bool isEntity;
 }
 
+/// Names of the DWG header's code page numbers, as ODA's `OdCodePageId`
+/// lists them. 0 is undefined.
+const dwgCodePageNames = [
+  'undefined', 'ascii', 'iso8859-1', 'iso8859-2', 'iso8859-3', //
+  'iso8859-4', 'iso8859-5', 'iso8859-6', 'iso8859-7', 'iso8859-8',
+  'iso8859-9', 'dos437', 'dos850', 'dos852', 'dos855', 'dos857', 'dos860',
+  'dos861', 'dos863', 'dos864', 'dos865', 'dos869', 'dos932', 'mac-roman',
+  'big5', 'ksc5601', 'johab', 'dos866', 'ANSI_1250', 'ANSI_1251',
+  'ANSI_1252', 'gb2312', 'ANSI_1253', 'ANSI_1254', 'ANSI_1255', 'ANSI_1256',
+  'ANSI_1257', 'ANSI_874', 'ANSI_932', 'ANSI_936', 'ANSI_949', 'ANSI_950',
+  'ANSI_1361', 'ANSI_1200', 'ANSI_1258', 'UTF-8',
+];
+
 /// The container layer of a DWG: where each object lives, independent of
 /// how the file organises its sections (R15 flat file vs R2004+ pages).
 class DwgFile {
@@ -74,7 +89,19 @@ class DwgFile {
   }) : warnings = warnings ?? [];
 
   final DwgVersion version;
+
+  /// The code page number from the file header (see [dwgCodePageNames]).
   final int codepage;
+
+  /// How 8-bit text decodes: Windows-1252 when the header names no page or
+  /// one [CadCodePage] lacks.
+  late final CadCodePage textCodePage =
+      CadCodePage.named(codepageName ?? '') ?? CadCodePage.windows1252;
+
+  /// AutoCAD's name for [codepage], or null when the header names none.
+  String? get codepageName => codepage > 0 && codepage < dwgCodePageNames.length
+      ? dwgCodePageNames[codepage]
+      : null;
 
   /// Keyed by class number (500+).
   final Map<int, DwgClass> classes;

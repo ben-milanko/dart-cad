@@ -88,31 +88,33 @@ String caretSafe(String s) {
   return b.toString();
 }
 
-/// Windows-1252 code points for bytes 0x80-0x9F (the rest is Latin-1).
-const _cp1252High = [
-  0x20AC, 0x81, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, //
-  0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x8D, 0x017D, 0x8F,
-  0x90, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
-  0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x9D, 0x017E, 0x0178,
-];
-
-/// Decodes Windows-1252 bytes.
-String decodeCp1252(Uint8List bytes) {
-  final codes = Uint16List(bytes.length);
-  for (var i = 0; i < bytes.length; i++) {
-    final c = bytes[i];
-    codes[i] = c >= 0x80 && c < 0xA0 ? _cp1252High[c - 0x80] : c;
-  }
-  return String.fromCharCodes(codes);
+/// The value of `$DWGCODEPAGE` in [bytes] (text or binary DXF), or null.
+///
+/// Searches the raw bytes, since the text can't be decoded before the page
+/// is known.
+String? declaredCodePage(Uint8List bytes) {
+  // The variable is one of the first in the header; the limit only bounds
+  // the search in files without it.
+  final head = latin1.decode(
+    Uint8List.sublistView(bytes, 0, math.min(bytes.length, 1 << 20)),
+  );
+  return _codePageVariable.firstMatch(head)?[1];
 }
 
-/// Decodes a text DXF: UTF-8 when it is valid UTF-8 (always so for R2007+
-/// files), otherwise Windows-1252, the usual `$DWGCODEPAGE`.
-(String, bool) decodeDxfText(Uint8List bytes) {
+// The value follows a group code 3: a line of its own in a text file, one
+// or two bytes in a binary one.
+final _codePageVariable = RegExp(
+  r'\$DWGCODEPAGE(?:[ \t]*\r?\n[ \t]*3[ \t]*\r?\n[ \t]*|\x00\x03\x00?)'
+  r'([A-Za-z0-9_-]+)',
+);
+
+/// [bytes] as UTF-8 (always so for R2007+ files), or null when they aren't
+/// valid UTF-8.
+String? decodeUtf8(Uint8List bytes) {
   try {
-    return (const Utf8Decoder().convert(bytes), true);
+    return const Utf8Decoder().convert(bytes);
   } on FormatException {
-    return (decodeCp1252(bytes), false);
+    return null;
   }
 }
 
