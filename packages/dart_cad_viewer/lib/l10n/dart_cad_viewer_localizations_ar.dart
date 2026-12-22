@@ -1807,4 +1807,31 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get promptRectSide => 'انقر على جهة الركن التي يقع فيها المستطيل';
+
+  @override
+  String get keywordTwoTangents => 'مماسان ونصف قطر';
+
+  @override
+  String get keywordThreeTangents => '3 مماسات';
+
+  @override
+  String get promptTangentFirst => 'حدد الكائن الأول الذي تلامسه الدائرة';
+
+  @override
+  String get promptTangentSecond => 'حدد الكائن الثاني الذي تلامسه الدائرة';
+
+  @override
+  String get promptTangentThird => 'حدد الكائن الثالث الذي تلامسه الدائرة';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'حدد نصف قطر الدائرة <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'يمكن أن تلامس الدائرة الخطوط والأقواس والدوائر والخطوط المتعددة ثنائية الأبعاد.';
+
+  @override
+  String get noteNoTangentCircle => 'لا توجد دائرة كهذه تلامس هذه الكائنات.';
 }

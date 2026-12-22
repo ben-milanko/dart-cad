@@ -390,8 +390,11 @@ void main() {
   });
 
   for (final (platform, extensions) in [
-    (TargetPlatform.windows, ['dwg', 'dxf', 'dgn']),
-    (TargetPlatform.linux, ['dwg', 'dxf', 'dgn', 'DWG', 'DXF', 'DGN']),
+    (TargetPlatform.windows, ['dwg', 'dxf', 'dgn', 'pdf']),
+    (
+      TargetPlatform.linux,
+      ['dwg', 'dxf', 'dgn', 'pdf', 'DWG', 'DXF', 'DGN', 'PDF'],
+    ),
   ]) {
     testWidgets('the picker offers every format on ${platform.name}', (
       t,
@@ -456,7 +459,7 @@ void main() {
     await t.pumpWidget(
       DartCadApp(recents: RecentFiles.memory(), startupFile: path),
     );
-    await waitFor(t, find.textContaining('Not a DWG, DXF or DGN file'));
+    await waitFor(t, find.textContaining('Not a DWG, DXF, DGN or PDF file'));
     expect(find.textContaining('notes.txt:'), findsOneWidget);
   });
 
@@ -744,10 +747,16 @@ void main() {
       setWindow(t, const Size(1400, 900));
       await t.pumpWidget(DartCadApp(recents: RecentFiles.memory()));
       await send(t, 'entered', [300.0, 300.0]);
-      expect(find.text('Drop a DWG, DXF or DGN file to open it'), findsOne);
+      expect(
+        find.text('Drop a DWG, DXF, DGN or PDF file to open it'),
+        findsOne,
+      );
       await send(t, 'updated', [310.0, 310.0]);
       await send(t, 'exited', null);
-      expect(find.text('Drop a DWG, DXF or DGN file to open it'), findsNothing);
+      expect(
+        find.text('Drop a DWG, DXF, DGN or PDF file to open it'),
+        findsNothing,
+      );
 
       // A drop with no files does nothing.
       await send(t, 'entered', [300.0, 300.0]);

@@ -1827,4 +1827,31 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get promptRectSide =>
       'Dikdörtgenin köşenin hangi tarafında olacağını tıklayın';
+
+  @override
+  String get keywordTwoTangents => '2 teğet, yarıçap';
+
+  @override
+  String get keywordThreeTangents => '3 teğet';
+
+  @override
+  String get promptTangentFirst => 'Dairenin değdiği ilk nesneyi seçin';
+
+  @override
+  String get promptTangentSecond => 'Dairenin değdiği ikinci nesneyi seçin';
+
+  @override
+  String get promptTangentThird => 'Dairenin değdiği üçüncü nesneyi seçin';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Dairenin yarıçapını belirtin <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'Daire çizgilere, yaylara, dairelere ve 2B çoklu çizgilere değebilir.';
+
+  @override
+  String get noteNoTangentCircle => 'Bu nesnelere değen böyle bir daire yok.';
 }

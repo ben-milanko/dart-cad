@@ -25,9 +25,18 @@ class _Ctx {
     this.linetype,
     this.opacity = CadOpacity.opaque,
     this.depth = 0,
+    this.place,
+    this.skins,
   });
 
   final CadMatrix m;
+
+  /// The block reference this is the content of, for a 3D view.
+  final CadPlace? place;
+
+  /// The faces drawn one by one in this block so far, by layer, colour and
+  /// opacity: together they are the skin of a part, which can be smooth.
+  final Map<(String, int, int), CadSkin>? skins;
 
   /// Layer that layer-"0" entities inside the block take on.
   final String? layer;
@@ -482,8 +491,8 @@ class CadDisplayListBuilder {
     return c.rgb ?? foregroundColor;
   }
 
-  int _opacityOf(CadEntity e, String layer, _Ctx ctx) =>
-      switch (e.props.opacity) {
+  int _opacityOf(CadEntityProps p, String layer, _Ctx ctx) =>
+      switch (p.opacity) {
         CadOpacity.byBlock => ctx.opacity,
         CadOpacity.byLayer =>
           drawing.layer(layer)?.opacity ?? CadOpacity.opaque,
@@ -1054,7 +1063,7 @@ class CadDisplayListBuilder {
     if (!e.props.visible) return;
     final layer = _layerOf(e, ctx);
     if (_frozen.isNotEmpty && _frozen.contains(layer.toUpperCase())) return;
-    final opacity = _opacityOf(e, layer, ctx);
+    final opacity = _opacityOf(e.props, layer, ctx);
     if (opacity == CadOpacity.opaque || e is CadInsert || e is CadDimension) {
       return _shape(e, layer, ctx);
     }
@@ -1167,18 +1176,18 @@ class CadDisplayListBuilder {
         if (spatial) {
           _layers.add(layer);
           _ofPart = true;
-          _out.add(
-            CadSkin(
-              layer,
-              color,
-              [for (final c in corners) m.map(c)],
-              // Its corners needn't be in one plane.
-              const [
-                [0, 1, 2],
-                [0, 2, 3],
-              ],
-            ),
-          );
+          final key = (layer, color, _opacityOf(e.props, layer, ctx));
+          var skin = ctx.skins?[key];
+          if (skin == null) {
+            _out.add(skin = CadSkin(layer, color, [], []));
+            ctx.skins?[key] = skin;
+          }
+          final n = skin.points.length;
+          skin.points.addAll([for (final c in corners) m.map(c)]);
+          // Its corners needn't be in one plane.
+          skin.faces
+            ..add([n, n + 1, n + 2])
+            ..add([n, n + 2, n + 3]);
         }
         for (var i = 0; i < 4; i++) {
           if (hiddenEdges & (1 << i) != 0) continue;
@@ -1824,12 +1833,16 @@ class CadDisplayListBuilder {
     String? linetype,
     _Ctx ctx,
   ) {
-    _content(ins, layer, color, lw, linetype, ctx);
+    final place = _content(ins, layer, color, lw, linetype, ctx);
+    final out0 = _out.length;
     // On top, as the block may hold a mask for them to be read against.
     for (final a in ins.shownAttributes) {
       final l = _layerOf(a, ctx);
       if (_frozen.contains(l.toUpperCase())) continue;
       _text(a, l, _colorOf(a, l, ctx), _lineweightOf(a, l, ctx), ctx.m);
+    }
+    for (var i = out0; i < _out.length; i++) {
+      _out[i].place = place;
     }
   }
 
@@ -1848,8 +1861,9 @@ class CadDisplayListBuilder {
       color: color,
       lineweight: lw,
       linetype: linetype,
-      opacity: _opacityOf(e, layer, ctx),
+      opacity: _opacityOf(e.props, layer, ctx),
       depth: ctx.depth + 1,
+      place: ctx.place,
     );
     final out0 = _out.length;
     for (final part in e.picture) {
@@ -1873,8 +1887,9 @@ class CadDisplayListBuilder {
     );
   }
 
-  /// What the block of [ins] draws.
-  void _content(
+  /// What the block of [ins] draws. Gives the place of the first copy, for a
+  /// 3D view.
+  CadPlace? _content(
     CadInsert ins,
     String layer,
     int color,
@@ -1882,11 +1897,12 @@ class CadDisplayListBuilder {
     String? linetype,
     _Ctx ctx,
   ) {
-    if (ctx.depth >= maxDepth) return;
+    if (ctx.depth >= maxDepth) return null;
     final block = drawing.block(ins.block);
-    if (block == null) return;
+    if (block == null) return null;
     final key = block.name.toUpperCase();
-    if (_expanding.contains(key)) return;
+    if (_expanding.contains(key)) return null;
+    CadPlace? first;
     _expanding.add(key);
     final base = CadMatrix.translation(
       -block.basePoint.x,
@@ -1924,10 +1940,16 @@ class CadDisplayListBuilder {
           color: color,
           lineweight: lw,
           linetype: linetype,
-          opacity: _opacityOf(ins, layer, ctx),
+          opacity: _opacityOf(ins.props, layer, ctx),
           depth: ctx.depth + 1,
+          place: spatial
+              ? CadPlace(ins, m, parent: ctx.place, row: r, column: c)
+              : null,
+          skins: spatial ? {} : null,
         );
-        final out0 = _out.length, ofPart = _ofPart;
+        first ??= child.place;
+        final out0 = _out.length, behind0 = _behind.length;
+        final ofPart = _ofPart;
         if (spatial && block.hasSurfaces) {
           for (final s in block.surfaces) {
             final l = s.props.layer == '0' ? layer : s.props.layer;
@@ -1935,7 +1957,7 @@ class CadDisplayListBuilder {
             _out.add(
               CadSkin(l, _resolveColor(s.props.color, l, child), [
                 for (final p in s.points) m.map(p),
-              ], s.faces),
+              ], s.faces)..opacity = _opacityOf(s.props, l, child),
             );
           }
           _ofPart = true;
@@ -1951,6 +1973,15 @@ class CadDisplayListBuilder {
         _partEdges = false;
         _ofPart = ofPart;
         if (isDimensionBlock(block.name)) fitDimensionText(_out, out0);
+        // What nested references draw has its own by now.
+        if (spatial) {
+          for (var i = out0; i < _out.length; i++) {
+            _out[i].place ??= child.place;
+          }
+          for (var i = behind0; i < _behind.length; i++) {
+            _behind[i].place ??= child.place;
+          }
+        }
       }
     }
     _expanding.remove(key);
@@ -1963,7 +1994,7 @@ class CadDisplayListBuilder {
       _behind
         ..clear()
         ..addAll(savedBehind!);
-      if (children.isEmpty) return;
+      if (children.isEmpty) return first;
       _out.add(
         CadClipGroup(
           layer,
@@ -1977,5 +2008,6 @@ class CadDisplayListBuilder {
         ),
       );
     }
+    return first;
   }
 }
