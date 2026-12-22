@@ -1678,4 +1678,91 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get layoutNameInvalid =>
       'Een naam mag niet langer zijn dan 255 tekens en geen van deze tekens bevatten: < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Revisiewolk';
+
+  @override
+  String get commandOverkill => 'Duplicaten verwijderen';
+
+  @override
+  String get commandPurge => 'Opschonen';
+
+  @override
+  String get helpCloud => 'Revisiewolk rond een wijziging';
+
+  @override
+  String get helpOverkill => 'Dubbele en overlappende objecten verwijderen';
+
+  @override
+  String get helpPurge =>
+      'Blokken, lagen en stijlen verwijderen die nergens worden gebruikt';
+
+  @override
+  String get keywordArcLength => 'Booglengte';
+
+  @override
+  String get keywordRectangular => 'Rechthoekig';
+
+  @override
+  String get keywordPolygonal => 'Veelhoekig';
+
+  @override
+  String get keywordBlocks => 'Blokken';
+
+  @override
+  String get keywordLayers => 'Lagen';
+
+  @override
+  String get keywordLinetypes => 'Lijntypen';
+
+  @override
+  String get keywordTextStyles => 'Tekststijlen';
+
+  @override
+  String get keywordDimStyles => 'Maatstijlen';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Geef booglengte op <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Selecteer het object dat een wolk wordt';
+
+  @override
+  String get promptPurge =>
+      'Kies wat u wilt verwijderen (Enter om te voltooien)';
+
+  @override
+  String get noteCloudUnsupported => 'Dat object kan geen wolk worden';
+
+  @override
+  String get noteNoDuplicates =>
+      'Geen dubbele of overlappende objecten gevonden';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Duplicaten verwijderd: $duplicatesString, samengevoegd met andere: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Niets ongebruikts om te verwijderen';
+
+  @override
+  String noteUnused(String list) {
+    return 'Ongebruikt: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Verwijderd: $list';
+  }
 }

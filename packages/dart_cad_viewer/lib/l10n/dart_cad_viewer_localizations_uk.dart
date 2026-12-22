@@ -1662,4 +1662,89 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get layoutNameInvalid =>
       'Назва не може бути довшою за 255 символів і містити < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Хмара позначки';
+
+  @override
+  String get commandOverkill => 'Видалити дублікати';
+
+  @override
+  String get commandPurge => 'Очистити';
+
+  @override
+  String get helpCloud => 'Хмара позначки навколо зміни';
+
+  @override
+  String get helpOverkill => 'Видалити повторювані й накладені об\'єкти';
+
+  @override
+  String get helpPurge => 'Видалити невикористані блоки, шари та стилі';
+
+  @override
+  String get keywordArcLength => 'Довжина дуги';
+
+  @override
+  String get keywordRectangular => 'Прямокутна';
+
+  @override
+  String get keywordPolygonal => 'Багатокутна';
+
+  @override
+  String get keywordBlocks => 'Блоки';
+
+  @override
+  String get keywordLayers => 'Шари';
+
+  @override
+  String get keywordLinetypes => 'Типи ліній';
+
+  @override
+  String get keywordTextStyles => 'Текстові стилі';
+
+  @override
+  String get keywordDimStyles => 'Розмірні стилі';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Довжина дуги <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Виберіть об\'єкт, який стане хмарою';
+
+  @override
+  String get promptPurge => 'Виберіть, що видалити (Enter для завершення)';
+
+  @override
+  String get noteCloudUnsupported =>
+      'Цей об\'єкт не можна перетворити на хмару';
+
+  @override
+  String get noteNoDuplicates => 'Повторюваних або накладених об\'єктів немає';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Видалено дублікатів: $duplicatesString, об\'єднано з іншими: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Немає нічого невикористаного';
+
+  @override
+  String noteUnused(String list) {
+    return 'Не використовується: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Видалено: $list';
+  }
 }

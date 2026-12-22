@@ -1686,4 +1686,89 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get layoutNameInvalid =>
       'Un nombre no puede tener más de 255 caracteres ni contener < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Nube de revisión';
+
+  @override
+  String get commandOverkill => 'Quitar duplicados';
+
+  @override
+  String get commandPurge => 'Limpiar';
+
+  @override
+  String get helpCloud => 'Nube de revisión alrededor de un cambio';
+
+  @override
+  String get helpOverkill => 'Quitar objetos duplicados y superpuestos';
+
+  @override
+  String get helpPurge => 'Quitar bloques, capas y estilos que nada usa';
+
+  @override
+  String get keywordArcLength => 'Longitud de arco';
+
+  @override
+  String get keywordRectangular => 'Rectangular';
+
+  @override
+  String get keywordPolygonal => 'Poligonal';
+
+  @override
+  String get keywordBlocks => 'Bloques';
+
+  @override
+  String get keywordLayers => 'Capas';
+
+  @override
+  String get keywordLinetypes => 'Tipos de línea';
+
+  @override
+  String get keywordTextStyles => 'Estilos de texto';
+
+  @override
+  String get keywordDimStyles => 'Estilos de cota';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Precise longitud de arco <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Designe el objeto que se convertirá en nube';
+
+  @override
+  String get promptPurge => 'Elija qué quitar (Enter para terminar)';
+
+  @override
+  String get noteCloudUnsupported => 'Ese objeto no se puede convertir en nube';
+
+  @override
+  String get noteNoDuplicates =>
+      'No se han encontrado objetos duplicados ni superpuestos';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Duplicados quitados: $duplicatesString, unidos a otros: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'No hay nada sin usar que quitar';
+
+  @override
+  String noteUnused(String list) {
+    return 'Sin usar: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Quitado: $list';
+  }
 }

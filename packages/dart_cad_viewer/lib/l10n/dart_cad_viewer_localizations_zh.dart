@@ -1606,6 +1606,90 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   @override
   String get layoutNameInvalid =>
       '名称不能超过 255 个字符，也不能包含 < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => '修订云线';
+
+  @override
+  String get commandOverkill => '删除重复对象';
+
+  @override
+  String get commandPurge => '清理';
+
+  @override
+  String get helpCloud => '围绕更改处绘制修订云线';
+
+  @override
+  String get helpOverkill => '删除重复和重叠的对象';
+
+  @override
+  String get helpPurge => '删除未使用的块、图层和样式';
+
+  @override
+  String get keywordArcLength => '弧长';
+
+  @override
+  String get keywordRectangular => '矩形';
+
+  @override
+  String get keywordPolygonal => '多边形';
+
+  @override
+  String get keywordBlocks => '块';
+
+  @override
+  String get keywordLayers => '图层';
+
+  @override
+  String get keywordLinetypes => '线型';
+
+  @override
+  String get keywordTextStyles => '文字样式';
+
+  @override
+  String get keywordDimStyles => '标注样式';
+
+  @override
+  String promptCloudArc(String length) {
+    return '指定弧长 <$length>';
+  }
+
+  @override
+  String get promptCloudObject => '选择要转换为云线的对象';
+
+  @override
+  String get promptPurge => '选择要删除的内容（按 Enter 结束）';
+
+  @override
+  String get noteCloudUnsupported => '该对象无法转换为云线';
+
+  @override
+  String get noteNoDuplicates => '未找到重复或重叠的对象';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return '已删除重复项：$duplicatesString，已合并到其他对象：$joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => '没有可删除的未使用项';
+
+  @override
+  String noteUnused(String list) {
+    return '未使用：$list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return '已删除：$list';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3206,4 +3290,88 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   @override
   String get layoutNameInvalid =>
       '名稱不能超過 255 個字元，也不能包含 < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => '修訂雲形';
+
+  @override
+  String get commandOverkill => '刪除重複物件';
+
+  @override
+  String get commandPurge => '清除';
+
+  @override
+  String get helpCloud => '圍繞變更處繪製修訂雲形';
+
+  @override
+  String get helpOverkill => '刪除重複和重疊的物件';
+
+  @override
+  String get helpPurge => '刪除未使用的圖塊、圖層和型式';
+
+  @override
+  String get keywordArcLength => '弧長';
+
+  @override
+  String get keywordRectangular => '矩形';
+
+  @override
+  String get keywordPolygonal => '多邊形';
+
+  @override
+  String get keywordBlocks => '圖塊';
+
+  @override
+  String get keywordLayers => '圖層';
+
+  @override
+  String get keywordLinetypes => '線型';
+
+  @override
+  String get keywordTextStyles => '文字型式';
+
+  @override
+  String get keywordDimStyles => '標註型式';
+
+  @override
+  String promptCloudArc(String length) {
+    return '指定弧長 <$length>';
+  }
+
+  @override
+  String get promptCloudObject => '選取要轉換為雲形的物件';
+
+  @override
+  String get promptPurge => '選擇要刪除的內容（按 Enter 結束）';
+
+  @override
+  String get noteCloudUnsupported => '該物件無法轉換為雲形';
+
+  @override
+  String get noteNoDuplicates => '找不到重複或重疊的物件';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return '已刪除重複項：$duplicatesString，已合併到其他物件：$joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => '沒有可刪除的未使用項目';
+
+  @override
+  String noteUnused(String list) {
+    return '未使用：$list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return '已刪除：$list';
+  }
 }

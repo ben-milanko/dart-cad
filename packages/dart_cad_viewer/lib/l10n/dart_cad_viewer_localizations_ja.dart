@@ -1606,4 +1606,88 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   @override
   String get layoutNameInvalid =>
       '名前は 255 文字以内で、次の文字は使えません: < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => '雲マーク';
+
+  @override
+  String get commandOverkill => '重複を削除';
+
+  @override
+  String get commandPurge => '名前削除';
+
+  @override
+  String get helpCloud => '変更箇所を囲む雲マーク';
+
+  @override
+  String get helpOverkill => '重複や重なりのあるオブジェクトを削除';
+
+  @override
+  String get helpPurge => '使われていないブロック、画層、スタイルを削除';
+
+  @override
+  String get keywordArcLength => '円弧の長さ';
+
+  @override
+  String get keywordRectangular => '矩形';
+
+  @override
+  String get keywordPolygonal => 'ポリゴン';
+
+  @override
+  String get keywordBlocks => 'ブロック';
+
+  @override
+  String get keywordLayers => '画層';
+
+  @override
+  String get keywordLinetypes => '線種';
+
+  @override
+  String get keywordTextStyles => '文字スタイル';
+
+  @override
+  String get keywordDimStyles => '寸法スタイル';
+
+  @override
+  String promptCloudArc(String length) {
+    return '円弧の長さを指定 <$length>';
+  }
+
+  @override
+  String get promptCloudObject => '雲マークにするオブジェクトを選択';
+
+  @override
+  String get promptPurge => '削除するものを選択（Enter で終了）';
+
+  @override
+  String get noteCloudUnsupported => 'そのオブジェクトは雲マークにできません';
+
+  @override
+  String get noteNoDuplicates => '重複や重なりのあるオブジェクトはありません';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return '削除した重複: $duplicatesString、他に結合: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => '未使用のものはありません';
+
+  @override
+  String noteUnused(String list) {
+    return '未使用: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return '削除: $list';
+  }
 }

@@ -2175,5 +2175,122 @@
   "layoutNameInvalid": "A name can't be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `",
   "@layoutNameInvalid": {
     "description": "Error under the name field when renaming a layout. Keep the listed characters as they are."
+  },
+  "commandCloud": "Revision cloud",
+  "@commandCloud": {
+    "description": "Command name in Undo labels (REVCLOUD: a cloud drawn round a change)."
+  },
+  "commandOverkill": "Remove duplicates",
+  "@commandOverkill": {
+    "description": "Command name in Undo labels (OVERKILL)."
+  },
+  "commandPurge": "Purge",
+  "@commandPurge": {
+    "description": "Command name in Undo labels (PURGE)."
+  },
+  "helpCloud": "Revision cloud round a change",
+  "@helpCloud": {
+    "description": "Help for REVCLOUD."
+  },
+  "helpOverkill": "Remove duplicate and overlapping objects",
+  "@helpOverkill": {
+    "description": "Help for OVERKILL."
+  },
+  "helpPurge": "Remove blocks, layers and styles that nothing uses",
+  "@helpPurge": {
+    "description": "Help for PURGE."
+  },
+  "keywordArcLength": "Arc length",
+  "@keywordArcLength": {
+    "description": "REVCLOUD option: how long the arcs are."
+  },
+  "keywordRectangular": "Rectangular",
+  "@keywordRectangular": {
+    "description": "REVCLOUD option: round a rectangle."
+  },
+  "keywordPolygonal": "Polygonal",
+  "@keywordPolygonal": {
+    "description": "REVCLOUD option: round picked corners."
+  },
+  "keywordBlocks": "Blocks",
+  "@keywordBlocks": {
+    "description": "PURGE option, also followed by a number: Blocks 3."
+  },
+  "keywordLayers": "Layers",
+  "@keywordLayers": {
+    "description": "PURGE option, also followed by a number."
+  },
+  "keywordLinetypes": "Linetypes",
+  "@keywordLinetypes": {
+    "description": "PURGE option, also followed by a number."
+  },
+  "keywordTextStyles": "Text styles",
+  "@keywordTextStyles": {
+    "description": "PURGE option, also followed by a number."
+  },
+  "keywordDimStyles": "Dimension styles",
+  "@keywordDimStyles": {
+    "description": "PURGE option, also followed by a number."
+  },
+  "promptCloudArc": "Specify arc length <{length}>",
+  "@promptCloudArc": {
+    "description": "Command prompt (REVCLOUD Arc length). {length} is what Enter accepts.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "promptCloudObject": "Select the object to turn into a cloud",
+  "@promptCloudObject": {
+    "description": "Command prompt (REVCLOUD Object): click what becomes a cloud."
+  },
+  "promptPurge": "Choose what to remove (Enter to finish)",
+  "@promptPurge": {
+    "description": "Command prompt (PURGE): the options are shown beside it. Enter is the key."
+  },
+  "noteCloudUnsupported": "That object can't be turned into a cloud",
+  "@noteCloudUnsupported": {
+    "description": "REVCLOUD: the object clicked can't become a cloud."
+  },
+  "noteNoDuplicates": "No duplicate or overlapping objects found",
+  "@noteNoDuplicates": {
+    "description": "OVERKILL found nothing."
+  },
+  "noteOverkill": "Duplicates removed: {duplicates}, joined into others: {joined}",
+  "@noteOverkill": {
+    "description": "OVERKILL: how many copies were removed, and how many lines and arcs became part of a longer one.",
+    "placeholders": {
+      "duplicates": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "joined": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteNothingUnused": "Nothing unused to remove",
+  "@noteNothingUnused": {
+    "description": "PURGE found nothing to remove."
+  },
+  "noteUnused": "Unused: {list}",
+  "@noteUnused": {
+    "description": "PURGE: what nothing uses. {list} is like: Blocks 3, Layers 2.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "notePurged": "Removed: {list}",
+  "@notePurged": {
+    "description": "PURGE: what was removed. {list} is like: Blocks 3, Layers 2.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
   }
 }
