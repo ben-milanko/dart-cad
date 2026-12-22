@@ -288,6 +288,9 @@ class DgnV8Reader {
 
   List<int> _colors = defaultDgnColors;
   final _levels = <int, _Level>{};
+
+  /// Whether the first table in the file with a level has it on.
+  final _levelShown = <int, bool>{};
   final _usedLevels = <int>{};
   final _blocks = <String, CadBlock>{};
   final _sharedDefs = <String, _El>{};
@@ -670,9 +673,18 @@ class DgnV8Reader {
   // --- tables ---
 
   void _readTables(List<_El> nonModel) {
+    // A file can hold more level tables than its own, for references with
+    // their own settings and often written before it. The header (type 96)
+    // has the attachment's id at 0x28, 0 for the drawing's own table.
+    final others = <_El>[];
+    var own = true;
     for (final e in nonModel) {
+      if (e.type == 96 && e.level == 1) own = e.u32(0x28) == 0;
       if (e.type == _T.colorTable && e.level == 1) _readColorTable(e);
-      if (e.type == _T.tableEntry && e.level == 1) _readLevel(e);
+      if (e.type == _T.tableEntry && e.level == 1) {
+        _levelShown.putIfAbsent(e.u32(0x20), () => e.u16(0x2A) & 0x60 == 0x60);
+        own ? _readLevel(e) : others.add(e);
+      }
       if (e.type == _T.tableEntry && e.level == 2) _readFont(e);
       if (e.type == _T.tableEntry && e.level == 7) {
         // Line style names: the style id elements use at 0x5C, a UTF-16
@@ -694,6 +706,7 @@ class DgnV8Reader {
         _sharedDefsById[e.id] = name;
       }
     }
+    others.forEach(_readLevel);
   }
 
   void _readColorTable(_El e) {
@@ -711,21 +724,23 @@ class DgnV8Reader {
 
   void _readLevel(_El e) {
     final id = e.u32(0x20);
-    // Files can hold further copies of the level table (from attached
-    // level libraries) after their own; the first entry for an id wins.
     if (_levels.containsKey(id)) return;
     final name = e.name();
     // Symbology in the same order as an element's: style at 0x40, weight
-    // at 0x44, colour at 0x48 (0x5C is the level code). Bits 0x20 and
+    // at 0x44, colour at 0x48 (0x5C is the level code).
+    //
+    // Bits 0x20 and
     // 0x40 of the flags at 0x2A are both set on displayed levels; the
-    // levels the plots leave out have one of them clear.
+    // levels the plots leave out have one of them clear. For that the first table in the file
+    // counts, whosever it is: the drawing's own can have such a level on
+    // while an older reference's has it off, as the plots do.
     _levels[id] = _Level(
       id,
       name.isEmpty ? 'Level $id' : name,
       e.u32(0x48),
       e.u32(0x44),
       e.i32(0x40),
-      e.u16(0x2A) & 0x60 == 0x60,
+      _levelShown[id]!,
     );
   }
 
