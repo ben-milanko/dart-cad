@@ -463,9 +463,10 @@ class DwgDrawingBuilder {
     o.readTV(); // page setup name
     o.readTV(); // printer / config
     r.readBS();
-    for (var i = 0; i < 6; i++) {
-      r.readBD();
+    for (var i = 0; i < 4; i++) {
+      r.readBD(); // margins
     }
+    final width = r.readBD(), height = r.readBD();
     o.readTV(); // paper size
     r.read2BD();
     final paperUnits = r.readBS(); // 0 inches, 1 millimetres, 2 pixels
@@ -491,7 +492,10 @@ class DwgDrawingBuilder {
     if (o.version.isR2007Plus) o.readHandle(); // visual style
     final block = blockName(o.readHandle());
     if (block == null || block.toUpperCase() == '*MODEL_SPACE') return;
-    final perMm = paperUnits == 0 || paperUnits == 1
+    // A sheet nobody has opened yet has no paper size, and its scale is
+    // just a default: 1:1 in inches, even in real metric drawings.
+    final setUp = width > 0 && height > 0;
+    final perMm = setUp && (paperUnits == 0 || paperUnits == 1)
         ? drawn / paper / (paperUnits == 0 ? 25.4 : 1)
         : 0.0;
     out.add(

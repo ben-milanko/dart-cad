@@ -1229,7 +1229,10 @@ class _DxfReader {
       final paperUnits = r.i(72, 1);
       final num = r.d(142), den = r.d(143);
       double? perMm;
-      if (num > 0 && den > 0 && (paperUnits == 0 || paperUnits == 1)) {
+      // A sheet nobody has opened yet has paper of size 0 (44 by 45), and
+      // its scale is just a default: 1:1 in inches, even in metric files.
+      final setUp = r.d(44, 1) > 0 && r.d(45, 1) > 0;
+      if (setUp && num > 0 && den > 0 && (paperUnits == 0 || paperUnits == 1)) {
         perMm = den / num / (paperUnits == 0 ? 25.4 : 1);
       }
       // The record and BLOCK may differ in case; a layout whose block was

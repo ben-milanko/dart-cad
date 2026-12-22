@@ -739,6 +739,43 @@ void main() {
       expect(i.normal, const CadVec3(0, 0, -1));
     });
 
+    test('a sheet with no paper size has no plot scale', () {
+      double? perMm(String size) => readDxf(
+        dxf('''
+0 SECTION
+2 BLOCKS
+0 BLOCK
+2 *Paper_Space
+0 ENDBLK
+0 ENDSEC
+0 SECTION
+2 TABLES
+0 TABLE
+2 BLOCK_RECORD
+0 BLOCK_RECORD
+5 1B
+2 *Paper_Space
+0 ENDTAB
+0 ENDSEC
+0 SECTION
+2 OBJECTS
+0 LAYOUT
+100 AcDbPlotSettings
+$size
+72 0
+142 1
+143 1
+100 AcDbLayout
+1 Sheet
+330 1B
+0 ENDSEC
+0 EOF
+'''),
+      ).layouts.single.unitsPerMm;
+      expect(perMm('44 0\n45 0'), isNull);
+      expect(perMm('44 297\n45 210'), closeTo(1 / 25.4, 1e-15));
+    });
+
     test('layouts from LAYOUT objects, sorted, with plot scale', () {
       expect(d.layouts.map((l) => l.name), ['Back', 'Front']);
       expect(d.layouts.map((l) => l.block), ['*Paper_Space0', '*Paper_Space']);
