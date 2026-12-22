@@ -8,6 +8,7 @@ export 'src/blend.dart' show chamferEdges, filletEdges;
 export 'src/boolean.dart';
 export 'src/curve.dart';
 export 'src/flat_pattern.dart';
+export 'src/fold_profile.dart';
 export 'src/frame.dart';
 export 'src/mate.dart';
 export 'src/mate_solver.dart';
