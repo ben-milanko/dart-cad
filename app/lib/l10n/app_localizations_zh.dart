@@ -1199,6 +1199,97 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidRestoreEdges => '恢复边';
+
+  @override
+  String get sketch => 'Sketch';
+
+  @override
+  String get sketchEdit => 'Edit sketch';
+
+  @override
+  String get sketchFinish => 'Finish';
+
+  @override
+  String get sketchConflict =>
+      'That can\'t hold together with the other constraints and dimensions.';
+
+  @override
+  String get sketchNeedless =>
+      'The sketch already does that, so it isn\'t needed.';
+
+  @override
+  String get sketchHintSelect =>
+      'Click lines and points to constrain them, or drag them. Shift adds to the selection.';
+
+  @override
+  String get sketchHintLine =>
+      'Click where each line starts and ends. Esc stops.';
+
+  @override
+  String get sketchHintRectangle => 'Click two opposite corners.';
+
+  @override
+  String get sketchHintCircle =>
+      'Click the center, then a point on the circle.';
+
+  @override
+  String get sketchHintArc => 'Click both ends of the arc, then a point on it.';
+
+  @override
+  String get sketchHintFillet =>
+      'Click a corner between two lines to round it.';
+
+  @override
+  String get sketchHintDimension =>
+      'Click a line, a circle, or two things, then where the dimension goes.';
+
+  @override
+  String get sketchCoincident => 'Coincident';
+
+  @override
+  String get sketchParallel => 'Parallel';
+
+  @override
+  String get sketchCollinear => 'Collinear';
+
+  @override
+  String get sketchEqual => 'Equal';
+
+  @override
+  String get sketchSymmetric => 'Symmetric';
+
+  @override
+  String get sketchConcentric => 'Concentric';
+
+  @override
+  String get sketchFixed => 'Fixed';
+
+  @override
+  String get sketchConstruction => 'Construction';
+
+  @override
+  String get sketchConstraints => 'Constraints';
+
+  @override
+  String get sketchPickFirst =>
+      'Select lines, circles or points to constrain them.';
+
+  @override
+  String get sketchDimensions => 'Dimensions';
+
+  @override
+  String get sketchDefined => 'Fully defined';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sizes or positions still open',
+      one: '1 size or position still open',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

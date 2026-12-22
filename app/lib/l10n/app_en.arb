@@ -1606,5 +1606,110 @@
   "solidRestoreEdges": "Restore edges",
   "@solidRestoreEdges": {
     "description": "Button: removes a fillet or chamfer, so that the solid has its original edges."
+  },
+  "sketch": "Sketch",
+  "@sketch": {
+    "description": "Title of the page where a part's flat outline is drawn"
+  },
+  "sketchEdit": "Edit sketch",
+  "@sketchEdit": {
+    "description": "Button in the sheet metal panel that opens the sketch of the selected piece"
+  },
+  "sketchFinish": "Finish",
+  "@sketchFinish": {
+    "description": "Button that closes the sketch and updates the part"
+  },
+  "sketchConflict": "That can't hold together with the other constraints and dimensions.",
+  "@sketchConflict": {
+    "description": "Message when a constraint or size is refused in a sketch"
+  },
+  "sketchNeedless": "The sketch already does that, so it isn't needed.",
+  "@sketchNeedless": {
+    "description": "Message when a constraint or dimension in a sketch would add nothing"
+  },
+  "sketchHintSelect": "Click lines and points to constrain them, or drag them. Shift adds to the selection.",
+  "@sketchHintSelect": {
+    "description": "Hint at the bottom of a sketch while selecting"
+  },
+  "sketchHintLine": "Click where each line starts and ends. Esc stops.",
+  "@sketchHintLine": {
+    "description": "Hint while drawing lines in a sketch"
+  },
+  "sketchHintRectangle": "Click two opposite corners.",
+  "@sketchHintRectangle": {
+    "description": "Hint while drawing a rectangle in a sketch"
+  },
+  "sketchHintCircle": "Click the center, then a point on the circle.",
+  "@sketchHintCircle": {
+    "description": "Hint while drawing a circle in a sketch"
+  },
+  "sketchHintArc": "Click both ends of the arc, then a point on it.",
+  "@sketchHintArc": {
+    "description": "Hint while drawing an arc in a sketch"
+  },
+  "sketchHintFillet": "Click a corner between two lines to round it.",
+  "@sketchHintFillet": {
+    "description": "Hint while rounding corners in a sketch"
+  },
+  "sketchHintDimension": "Click a line, a circle, or two things, then where the dimension goes.",
+  "@sketchHintDimension": {
+    "description": "Hint while adding dimensions to a sketch"
+  },
+  "sketchCoincident": "Coincident",
+  "@sketchCoincident": {
+    "description": "Constraint in a sketch: two points in one place, or a point on a line or circle"
+  },
+  "sketchParallel": "Parallel",
+  "@sketchParallel": {
+    "description": "Constraint in a sketch: two lines run the same way"
+  },
+  "sketchCollinear": "Collinear",
+  "@sketchCollinear": {
+    "description": "Constraint in a sketch: two lines lie on one line"
+  },
+  "sketchEqual": "Equal",
+  "@sketchEqual": {
+    "description": "Constraint in a sketch: two lines of one length or two circles of one radius"
+  },
+  "sketchSymmetric": "Symmetric",
+  "@sketchSymmetric": {
+    "description": "Constraint in a sketch: two points mirrored in a line"
+  },
+  "sketchConcentric": "Concentric",
+  "@sketchConcentric": {
+    "description": "Constraint in a sketch: two circles or arcs with one center"
+  },
+  "sketchFixed": "Fixed",
+  "@sketchFixed": {
+    "description": "Constraint in a sketch: a point that can't move"
+  },
+  "sketchConstruction": "Construction",
+  "@sketchConstruction": {
+    "description": "Switch in a sketch: the selected lines only help to place others and are not cut"
+  },
+  "sketchConstraints": "Constraints",
+  "@sketchConstraints": {
+    "description": "Heading of the constraints in a sketch"
+  },
+  "sketchPickFirst": "Select lines, circles or points to constrain them.",
+  "@sketchPickFirst": {
+    "description": "Under the constraints heading when nothing is selected in a sketch"
+  },
+  "sketchDimensions": "Dimensions",
+  "@sketchDimensions": {
+    "description": "Heading of the list of sizes in a sketch"
+  },
+  "sketchDefined": "Fully defined",
+  "@sketchDefined": {
+    "description": "Status of a sketch in which nothing can move any more"
+  },
+  "sketchFree": "{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}",
+  "@sketchFree": {
+    "description": "Status of a sketch: how many more dimensions or constraints it takes to pin everything down",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
