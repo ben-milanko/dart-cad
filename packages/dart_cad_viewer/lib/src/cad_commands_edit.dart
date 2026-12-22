@@ -319,3 +319,324 @@ class AlignCommand extends _SelectionCommand {
       ),
   ];
 }
+
+enum _PeditAsk { pick, several, option, join, width, add, place, remove }
+
+/// PEDIT: changes polylines, and lines and arcs, which become polylines.
+/// Options follow each other until Enter; with Multiple they change all
+/// the selected ones.
+class PeditCommand extends CadCommand {
+  PeditCommand(super.c);
+
+  var _ask = _PeditAsk.pick;
+
+  /// The objects being edited, each with what Fit or Spline was made from,
+  /// which Decurve goes back to.
+  var _items = <(CadEntity, CadPolyline?)>[];
+
+  /// [_items] before each change.
+  final _before = <List<(CadEntity, CadPolyline?)>>[];
+
+  /// The object getting a vertex, how it looks with it and which it is.
+  (int, CadPolyline, int)? _adding;
+
+  @override
+  String get name => 'PEDIT';
+
+  @override
+  bool get selecting => _ask == _PeditAsk.several || _ask == _PeditAsk.join;
+
+  @override
+  bool get picksObjects =>
+      _ask == _PeditAsk.pick ||
+      _ask == _PeditAsk.add ||
+      _ask == _PeditAsk.remove;
+
+  @override
+  String get prompt => switch (_ask) {
+    _PeditAsk.pick => s.promptPedit,
+    _PeditAsk.several ||
+    _PeditAsk.join => c.selectionPrompt ?? s.promptSelectObjects,
+    _PeditAsk.option => s.promptPeditOption,
+    _PeditAsk.width => s.promptPeditWidth,
+    _PeditAsk.add => s.promptAddVertex,
+    _PeditAsk.place => s.promptPlaceVertex,
+    _PeditAsk.remove => s.promptRemoveVertex,
+  };
+
+  @override
+  List<String> get keywords => switch (_ask) {
+    _PeditAsk.pick => const ['Multiple'],
+    _PeditAsk.option => [
+      if (_polylines.any((p) => !p.closed)) 'Close',
+      if (_polylines.any((p) => p.closed)) 'Open',
+      'Join',
+      'Width',
+      'AddVertex',
+      'RemoveVertex',
+      'FitPoints',
+      'Spline',
+      'Decurve',
+      'Reverse',
+      if (_before.isNotEmpty) 'Undo',
+    ],
+    _ => const [],
+  };
+
+  @override
+  String keyFor(String name) =>
+      name == 'RemoveVertex' ? 'REM' : super.keyFor(name);
+
+  Iterable<CadPolyline> get _polylines => _items.map((i) => asPolyline(i.$1)!);
+
+  /// Edits the polylines, lines and arcs of [es].
+  void _edit(Iterable<CadEntity> es) {
+    _items = [
+      for (final e in es)
+        if (asPolyline(e) != null) (e, null),
+    ];
+    if (_items.isEmpty) {
+      c.note(s.notePeditUnsupported);
+      return;
+    }
+    _ask = _PeditAsk.option;
+    c.select(_items.map((i) => i.$1));
+  }
+
+  @override
+  void started() {
+    if (c.selection.any((e) => asPolyline(e) != null)) _edit(c.selection);
+  }
+
+  /// Makes [next] of [_items]; [removed] are objects joined to one.
+  void _apply(
+    List<(CadEntity, CadPolyline?)> next, {
+    List<CadEntity> removed = const [],
+  }) {
+    final changed = Map<CadEntity, CadEntity>.identity();
+    for (var i = 0; i < next.length; i++) {
+      if (!identical(next[i].$1, _items[i].$1)) {
+        changed[_items[i].$1] = next[i].$1;
+      }
+    }
+    if (changed.isEmpty) return;
+    c.clearSelection();
+    c.session.change(
+      c.entities,
+      replace: changed,
+      remove: removed,
+      label: s.commandPedit,
+    );
+    _before.add(_items);
+    _items = next;
+    c.select(_items.map((i) => i.$1));
+  }
+
+  /// Changes every polyline, and with [keep] also what its curve was made
+  /// from, which is forgotten otherwise.
+  void _all(CadPolyline Function(CadPolyline p) change, {bool keep = false}) =>
+      _apply([
+        for (final (e, frame) in _items)
+          (
+            change(asPolyline(e)!),
+            keep && frame != null ? change(frame) : null,
+          ),
+      ]);
+
+  void _curve(CadPolyline? Function(CadPolyline p) curve) {
+    final next = [
+      for (final (e, frame) in _items)
+        () {
+          final from = frame ?? asPolyline(e)!;
+          final made = curve(from);
+          return made == null ? (e, frame) : (made, from);
+        }(),
+    ];
+    if (!next.any((i) => i.$2 != null)) c.note(s.notePeditNoCurve);
+    _apply(next);
+  }
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    switch (k) {
+      case 'M':
+        c.clearSelection();
+        _ask = _PeditAsk.several;
+      case 'C' || 'O':
+        _all((p) => polylineClosed(p, k == 'C'), keep: true);
+      case 'J' when _items.length > 1:
+        _join(const []);
+      case 'J':
+        c.clearSelection();
+        _ask = _PeditAsk.join;
+      case 'W':
+        _ask = _PeditAsk.width;
+      case 'A':
+        _ask = _PeditAsk.add;
+      case 'REM':
+        _ask = _PeditAsk.remove;
+      case 'F':
+        _curve(polylineFitted);
+      case 'S':
+        _curve(polylineSplined);
+      case 'D':
+        _apply([
+          for (final (e, frame) in _items)
+            (polylineStraightened(frame ?? asPolyline(e)!), null),
+        ]);
+      case 'R':
+        _all(polylineReversed, keep: true);
+      case 'U':
+        c.session.undo();
+        _items = _before.removeLast();
+        c.select(_items.map((i) => i.$1));
+    }
+    return true;
+  }
+
+  @override
+  bool value(double v) {
+    if (_ask != _PeditAsk.width) return super.value(v);
+    if (v < 0) return false;
+    _all((p) => polylineWidened(p, v), keep: true);
+    _ask = _PeditAsk.option;
+    return true;
+  }
+
+  /// Joins what meets end to end among the edited objects and [others].
+  void _join(List<CadEntity> others) {
+    var left = [
+      ..._items.map((i) => i.$1),
+      for (final e in others)
+        if (!_items.any((i) => identical(i.$1, e))) e,
+    ];
+    final next = <(CadEntity, CadPolyline?)>[];
+    final kept = <(CadEntity, CadPolyline?)>[];
+    final removed = <CadEntity>[];
+    for (final item in _items) {
+      if (!left.any((e) => identical(e, item.$1))) continue;
+      final (made, used) =
+          joinEntities([
+            item.$1,
+            ...left.where((e) => !identical(e, item.$1)),
+          ]) ??
+          (null, [item.$1]);
+      left = [
+        for (final e in left)
+          if (!used.any((u) => identical(u, e))) e,
+      ];
+      removed.addAll(used.skip(1));
+      kept.add(item);
+      next.add(
+        made == null
+            ? item
+            // The joined parts take the width of the first.
+            : (
+                switch (item.$1) {
+                  CadPolyline(:final constantWidth) when constantWidth > 0 =>
+                    polylineWidened(made, constantWidth),
+                  _ => made,
+                },
+                null,
+              ),
+      );
+    }
+    if (removed.isEmpty) {
+      c.note(s.noteNothingJoins);
+      return;
+    }
+    final before = _items;
+    _items = kept;
+    _apply(next, removed: removed);
+    _before.last = before;
+    c.note(s.noteJoined(removed.length + 1));
+  }
+
+  /// Which of the edited objects is nearest to [p].
+  int _nearest(Offset p) {
+    final hit = c.entityAt(p);
+    final i = _items.indexWhere((item) => identical(item.$1, hit));
+    return i < 0 && _items.length == 1 ? 0 : i;
+  }
+
+  void _replace(int i, CadPolyline next) =>
+      _apply([..._items]..[i] = (next, null));
+
+  @override
+  void point(Offset p) {
+    switch (_ask) {
+      case _PeditAsk.pick:
+        final e = c.entityAt(p);
+        if (e != null) _edit([e]);
+      case _PeditAsk.add:
+        final i = _nearest(p);
+        if (i < 0) return;
+        final made = polylineWithVertex(asPolyline(_items[i].$1)!, (
+          p.dx,
+          p.dy,
+        ));
+        if (made == null) return;
+        _adding = (i, made.$1, made.$2);
+        _ask = _PeditAsk.place;
+      case _PeditAsk.place:
+        final (i, e, at) = _adding!;
+        _replace(i, polylineWithVertexAt(e, at, p.dx, p.dy));
+        _ask = _PeditAsk.add;
+      case _PeditAsk.remove:
+        final i = _nearest(p);
+        if (i < 0) return;
+        final made = polylineWithoutVertex(asPolyline(_items[i].$1)!, (
+          p.dx,
+          p.dy,
+        ));
+        made == null ? c.note(s.noteVertexNeeded) : _replace(i, made);
+      case _PeditAsk.several ||
+          _PeditAsk.join ||
+          _PeditAsk.option ||
+          _PeditAsk.width:
+    }
+  }
+
+  @override
+  void enter() {
+    switch (_ask) {
+      case _PeditAsk.pick || _PeditAsk.option:
+        finish();
+      case _PeditAsk.several:
+        c.selection.isEmpty ? finish() : _edit([...c.selection]);
+      case _PeditAsk.join:
+        final others = [...c.selection];
+        _ask = _PeditAsk.option;
+        if (others.isNotEmpty) _join(others);
+        c.select(_items.map((i) => i.$1));
+      case _PeditAsk.place:
+        // Stays where it was clicked.
+        final (i, e, _) = _adding!;
+        _replace(i, e);
+        _ask = _PeditAsk.add;
+      case _PeditAsk.width || _PeditAsk.add || _PeditAsk.remove:
+        _ask = _PeditAsk.option;
+    }
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    switch (_ask) {
+      case _PeditAsk.place:
+        final (_, e, at) = _adding!;
+        return [polylineWithVertexAt(e, at, cursor.dx, cursor.dy)];
+      case _PeditAsk.remove:
+        final i = _nearest(cursor);
+        return [
+          if (i >= 0)
+            ?polylineWithoutVertex(asPolyline(_items[i].$1)!, (
+              cursor.dx,
+              cursor.dy,
+            )),
+        ];
+      default:
+        return const [];
+    }
+  }
+}
