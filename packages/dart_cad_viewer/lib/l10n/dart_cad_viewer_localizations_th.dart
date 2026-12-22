@@ -1711,4 +1711,16 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return 'ลบแล้ว: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'หมุนบล็อกตามแนววัตถุหรือไม่ <ใช่>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'เพิ่มบล็อกแล้ว: $countString';
+  }
 }

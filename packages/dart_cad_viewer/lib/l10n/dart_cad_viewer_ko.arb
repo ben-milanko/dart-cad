@@ -510,5 +510,7 @@
   "noteOverkill": "제거한 중복: {duplicates}, 다른 객체에 결합: {joined}",
   "noteNothingUnused": "제거할 미사용 항목이 없습니다",
   "noteUnused": "미사용: {list}",
-  "notePurged": "제거됨: {list}"
+  "notePurged": "제거됨: {list}",
+  "promptBlocksAlong": "블록을 객체를 따라 회전할까요? <예>",
+  "noteBlocksAdded": "추가한 블록: {count}"
 }

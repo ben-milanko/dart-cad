@@ -1765,4 +1765,16 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return 'Entfernt: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'Blöcke am Objekt ausrichten? <Ja>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Eingefügte Blöcke: $countString';
+  }
 }

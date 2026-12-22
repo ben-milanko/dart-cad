@@ -3202,6 +3202,18 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Removed: {list}'**
   String notePurged(String list);
+
+  /// Command prompt (DIVIDE and MEASURE with blocks), a question with Yes and No. Yes is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the blocks to follow the object? <Yes>'**
+  String get promptBlocksAlong;
+
+  /// DIVIDE and MEASURE: how many blocks were put on the object.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks added: {count}'**
+  String noteBlocksAdded(int count);
 }
 
 class _DartCadViewerLocalizationsDelegate

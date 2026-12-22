@@ -1751,4 +1751,16 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return 'Dihapus: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'Putar blok mengikuti objek? <Ya>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Blok ditambahkan: $countString';
+  }
 }
