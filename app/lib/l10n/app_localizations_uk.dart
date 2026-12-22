@@ -839,4 +839,51 @@ class AppLocalizationsUk extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'Не вдалося надрукувати: $error';
   }
+
+  @override
+  String get sheetBase => 'Основа';
+
+  @override
+  String get sheetAddHem => 'Додати підгин';
+
+  @override
+  String get sheetStartMiter => 'Скіс на початку';
+
+  @override
+  String get sheetEndMiter => 'Скіс у кінці';
+
+  @override
+  String get sheetReliefWidth => 'Ширина розвантаження';
+
+  @override
+  String get sheetReliefDepth => 'Глибина розвантаження';
+
+  @override
+  String get sheetMeasure => 'Довжина від';
+
+  @override
+  String get sheetMeasureOutside => 'Зовнішні грані';
+
+  @override
+  String get sheetMeasureTangent => 'Кінець згину';
+
+  @override
+  String get sheetHoles => 'Отвори';
+
+  @override
+  String sheetHole(int number) {
+    return 'Отвір $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Круглий отвір';
+
+  @override
+  String get sheetRectangularHole => 'Прямокутний отвір';
+
+  @override
+  String get sheetDeleteHole => 'Видалити отвір';
+
+  @override
+  String get sheetWidth => 'Ширина';
 }

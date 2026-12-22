@@ -219,5 +219,20 @@
   "preparingPdf": "Підготовка PDF…",
   "pdfMissingCharacters": "Ці символи не вдалося включити, замість них стоїть ?: {characters}",
   "pdfMissingImages": "Пропущені зображення: {files}",
-  "couldNotPrint": "Не вдалося надрукувати: {error}"
+  "couldNotPrint": "Не вдалося надрукувати: {error}",
+  "sheetBase": "Основа",
+  "sheetAddHem": "Додати підгин",
+  "sheetStartMiter": "Скіс на початку",
+  "sheetEndMiter": "Скіс у кінці",
+  "sheetReliefWidth": "Ширина розвантаження",
+  "sheetReliefDepth": "Глибина розвантаження",
+  "sheetMeasure": "Довжина від",
+  "sheetMeasureOutside": "Зовнішні грані",
+  "sheetMeasureTangent": "Кінець згину",
+  "sheetHoles": "Отвори",
+  "sheetHole": "Отвір {number}",
+  "sheetRoundHole": "Круглий отвір",
+  "sheetRectangularHole": "Прямокутний отвір",
+  "sheetDeleteHole": "Видалити отвір",
+  "sheetWidth": "Ширина"
 }

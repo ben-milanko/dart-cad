@@ -219,5 +219,20 @@
   "preparingPdf": "Preparazione del PDF…",
   "pdfMissingCharacters": "Non è stato possibile includere questi caratteri, che appaiono come ?: {characters}",
   "pdfMissingImages": "Immagini omesse: {files}",
-  "couldNotPrint": "Impossibile stampare: {error}"
+  "couldNotPrint": "Impossibile stampare: {error}",
+  "sheetBase": "Base",
+  "sheetAddHem": "Aggiungi orlo",
+  "sheetStartMiter": "Taglio obliquo iniziale",
+  "sheetEndMiter": "Taglio obliquo finale",
+  "sheetReliefWidth": "Larghezza scarico",
+  "sheetReliefDepth": "Profondità scarico",
+  "sheetMeasure": "Lunghezza da",
+  "sheetMeasureOutside": "Facce esterne",
+  "sheetMeasureTangent": "Fine della piega",
+  "sheetHoles": "Fori",
+  "sheetHole": "Foro {number}",
+  "sheetRoundHole": "Foro tondo",
+  "sheetRectangularHole": "Foro rettangolare",
+  "sheetDeleteHole": "Elimina foro",
+  "sheetWidth": "Larghezza"
 }

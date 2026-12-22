@@ -219,5 +219,20 @@
   "preparingPdf": "Preparing the PDF…",
   "pdfMissingCharacters": "These characters could not be included and show as ?: {characters}",
   "pdfMissingImages": "Images left out: {files}",
-  "couldNotPrint": "Could not print: {error}"
+  "couldNotPrint": "Could not print: {error}",
+  "sheetBase": "Base",
+  "sheetAddHem": "Add hem",
+  "sheetStartMiter": "Start mitre",
+  "sheetEndMiter": "End mitre",
+  "sheetReliefWidth": "Relief width",
+  "sheetReliefDepth": "Relief depth",
+  "sheetMeasure": "Length from",
+  "sheetMeasureOutside": "Outside faces",
+  "sheetMeasureTangent": "End of bend",
+  "sheetHoles": "Holes",
+  "sheetHole": "Hole {number}",
+  "sheetRoundHole": "Round hole",
+  "sheetRectangularHole": "Rectangular hole",
+  "sheetDeleteHole": "Delete hole",
+  "sheetWidth": "Width"
 }

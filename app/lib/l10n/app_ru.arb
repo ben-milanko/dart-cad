@@ -219,5 +219,20 @@
   "preparingPdf": "Подготовка PDF…",
   "pdfMissingCharacters": "Эти символы не удалось включить, вместо них стоит ?: {characters}",
   "pdfMissingImages": "Пропущенные изображения: {files}",
-  "couldNotPrint": "Не удалось напечатать: {error}"
+  "couldNotPrint": "Не удалось напечатать: {error}",
+  "sheetBase": "Основание",
+  "sheetAddHem": "Добавить подгибку",
+  "sheetStartMiter": "Скос в начале",
+  "sheetEndMiter": "Скос в конце",
+  "sheetReliefWidth": "Ширина освобождения",
+  "sheetReliefDepth": "Глубина освобождения",
+  "sheetMeasure": "Длина от",
+  "sheetMeasureOutside": "Наружные грани",
+  "sheetMeasureTangent": "Конец сгиба",
+  "sheetHoles": "Отверстия",
+  "sheetHole": "Отверстие {number}",
+  "sheetRoundHole": "Круглое отверстие",
+  "sheetRectangularHole": "Прямоугольное отверстие",
+  "sheetDeleteHole": "Удалить отверстие",
+  "sheetWidth": "Ширина"
 }

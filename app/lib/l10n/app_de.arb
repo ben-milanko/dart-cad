@@ -219,5 +219,20 @@
   "preparingPdf": "PDF wird vorbereitet…",
   "pdfMissingCharacters": "Diese Zeichen konnten nicht übernommen werden und erscheinen als ?: {characters}",
   "pdfMissingImages": "Nicht enthaltene Bilder: {files}",
-  "couldNotPrint": "Drucken nicht möglich: {error}"
+  "couldNotPrint": "Drucken nicht möglich: {error}",
+  "sheetBase": "Grundplatte",
+  "sheetAddHem": "Umschlag hinzufügen",
+  "sheetStartMiter": "Gehrung am Anfang",
+  "sheetEndMiter": "Gehrung am Ende",
+  "sheetReliefWidth": "Freistellungsbreite",
+  "sheetReliefDepth": "Freistellungstiefe",
+  "sheetMeasure": "Länge ab",
+  "sheetMeasureOutside": "Außenflächen",
+  "sheetMeasureTangent": "Biegungsende",
+  "sheetHoles": "Löcher",
+  "sheetHole": "Loch {number}",
+  "sheetRoundHole": "Rundes Loch",
+  "sheetRectangularHole": "Rechteckiges Loch",
+  "sheetDeleteHole": "Loch löschen",
+  "sheetWidth": "Breite"
 }

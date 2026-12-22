@@ -219,5 +219,20 @@
   "preparingPdf": "Menyiapkan PDF…",
   "pdfMissingCharacters": "Karakter ini tidak dapat disertakan dan tampil sebagai ?: {characters}",
   "pdfMissingImages": "Citra yang tidak disertakan: {files}",
-  "couldNotPrint": "Tidak dapat mencetak: {error}"
+  "couldNotPrint": "Tidak dapat mencetak: {error}",
+  "sheetBase": "Dasar",
+  "sheetAddHem": "Tambah lipatan tepi",
+  "sheetStartMiter": "Miter awal",
+  "sheetEndMiter": "Miter akhir",
+  "sheetReliefWidth": "Lebar relief",
+  "sheetReliefDepth": "Kedalaman relief",
+  "sheetMeasure": "Panjang dari",
+  "sheetMeasureOutside": "Permukaan luar",
+  "sheetMeasureTangent": "Akhir tekukan",
+  "sheetHoles": "Lubang",
+  "sheetHole": "Lubang {number}",
+  "sheetRoundHole": "Lubang bundar",
+  "sheetRectangularHole": "Lubang persegi panjang",
+  "sheetDeleteHole": "Hapus lubang",
+  "sheetWidth": "Lebar"
 }

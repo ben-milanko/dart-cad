@@ -130,8 +130,84 @@ void main() {
     });
   });
 
+  group('holes and hems', () {
+    test('holes in the base and in a flange', () {
+      final m = _model();
+      m.addHole(round: true);
+      expect(m.selectedHole, 0);
+      var h = HoleSize.of(m.holes.single);
+      expect((h.x, h.y, h.width, h.round), (80, 50, 10, true));
+      m.updateHole(x: 30, width: 20);
+      h = HoleSize.of(m.holes.single);
+      expect((h.x, h.y, h.width, h.height), (30, 50, 20, 20));
+      m.updateHole(width: 0);
+      expect(m.error, contains('larger than zero'));
+
+      m.addFlange(const [], 1);
+      expect(m.selectedHole, isNull);
+      expect(m.holes, isEmpty);
+      m.addHole(round: false);
+      m.updateHole(y: 9, width: 30, height: 4);
+      h = HoleSize.of(m.holes.single);
+      expect(h.x, closeTo(50, 1e-9));
+      expect((h.y, h.width, h.height), (9, 30, 4));
+      expect(h.round, isFalse);
+      expect(m.part.holes, hasLength(1));
+      expect(m.flat.holes, hasLength(2));
+      m.undo();
+      expect(m.selectedHole, isNull);
+      m.updateHole(x: 1);
+      m.deleteHole();
+      expect(m.part.flangeAt([0]).holes, hasLength(1));
+      m.selected = const [0];
+      m.selectedHole = 0;
+      m.deleteHole();
+      expect(m.holes, isEmpty);
+    });
+
+    test('a drawn hole with arcs moves but keeps its shape', () {
+      final slot = [
+        const CadPolylineVertex(20, 20),
+        const CadPolylineVertex(40, 20, bulge: 1),
+        const CadPolylineVertex(40, 30),
+        const CadPolylineVertex(20, 30, bulge: 1),
+      ];
+      final m = SheetMetalModel.fromEntities([
+        _plate(),
+        CadPolyline(_props, closed: true, vertices: slot),
+      ], CadUnits.millimeters)!;
+      m.selectedHole = 0;
+      final h = HoleSize.of(m.holes.single);
+      expect(h.resizable, isFalse);
+      m.updateHole(x: h.x + 5);
+      expect(m.holes.single.first.x, closeTo(25, 1e-9));
+      expect(m.holes.single[1].bulge, 1);
+    });
+
+    test('a hem lies back over the sheet with a gap', () {
+      final m = _model();
+      m.addHem(const [], 1);
+      expect(m.error, isNull);
+      expect(m.selected, [0]);
+      final z = m.mesh().points.map((p) => p.z).reduce((a, b) => a > b ? a : b);
+      // Two thicknesses and a gap of one.
+      expect(z, closeTo(6, 1e-6));
+    });
+
+    test('a hole over the rim still draws and is warned about', () {
+      final m = _model();
+      m.addHole(round: true);
+      for (final (x, y) in [(0.0, 50.0), (160.0, 100.0), (400.0, 0.0)]) {
+        m.updateHole(x: x, y: y);
+        expect(m.error, isNull);
+        expect(m.flat.problems, contains(FlatPatternProblem.holeOutside));
+        m.mesh();
+      }
+    });
+  });
+
   testWidgets('from outline to flat pattern in the drawing', (t) async {
-    final c = await newDrawing(t);
+    final c = await newDrawing(t, size: const Size(1400, 2400));
     c.runCommand('SM');
     await settle(t);
     expect(find.textContaining('Select a closed outline'), findsOneWidget);
@@ -204,10 +280,40 @@ void main() {
       await settle(t);
     }
 
+    await choose('Outside faces', 'End of bend');
+    await enter('Start miter', '95');
+    expect(find.textContaining('less than 90'), findsOneWidget);
+    await enter('Start miter', '20');
+    await enter('End miter', '10');
+    await enter('Relief width', '5');
+    await enter('Relief depth', '6');
     await choose('Up', 'Down');
     await choose('Bend outside', 'Material inside');
     await choose('Rectangular', 'Rounded');
     await t.tap(find.byType(Switch));
+    await settle(t);
+    await t.ensureVisible(find.text('Round hole'));
+    await t.tap(find.text('Round hole'));
+    await settle(t);
+    await enter('X', '40');
+    await enter('Y', '14');
+    await enter('Diameter', '6');
+    await t.tap(find.text('Rectangular hole'));
+    await settle(t);
+    await enter('Width', '12');
+    await enter('Height', '5');
+    expect(find.text('12.00 × 5.00'), findsOneWidget);
+    await t.tap(find.byTooltip('Delete hole'));
+    await settle(t);
+    expect(find.text('Hole 2'), findsNothing);
+    await t.tap(find.text('Hole 1'));
+    await settle(t);
+    expect(find.text('Diameter'), findsOneWidget);
+    await t.ensureVisible(find.text('Base'));
+    await t.tap(find.text('Base'));
+    await settle(t);
+    expect(find.text('Hole 1'), findsNothing);
+    await t.tap(find.text('Flange 1'));
     await settle(t);
     // Picking an edge that has a flange selects the flange.
     await t.tap(find.byTooltip('Undo'));
@@ -230,14 +336,15 @@ void main() {
     await t.tap(find.text('Place flat pattern in drawing'));
     await leave(t);
     expect(find.byType(SheetMetalPage), findsNothing);
-    expect(c.selection, hasLength(2));
-    final placed = c.selection.whereType<CadPolyline>().single;
+    expect(c.selection, hasLength(3));
+    final placed = c.selection.whereType<CadPolyline>().first;
     expect(
       placed.vertices.map((v) => v.x).reduce((a, b) => a < b ? a : b),
       greaterThan(160),
     );
     expect(c.drawing.layer('BEND_DOWN')!.linetype, 'DASHED');
     expect(c.drawing.linetypes, contains('DASHED'));
+    expect(c.drawing.layer('HOLES'), isNotNull);
     c.undo();
     expect(c.drawing.layer('BEND_DOWN'), isNull);
 
@@ -470,7 +577,7 @@ void main() {
       await t.dragUntilVisible(
         find.text(l.sheetBendTable),
         find.byType(ListView),
-        const Offset(0, -100),
+        const Offset(0, -200),
       );
       await t.tap(find.byTooltip(l.fileMenu).last);
       await settle(t);

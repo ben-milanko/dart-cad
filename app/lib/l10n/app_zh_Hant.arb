@@ -219,5 +219,20 @@
   "preparingPdf": "正在準備 PDF…",
   "pdfMissingCharacters": "以下字元無法包含，顯示為 ?：{characters}",
   "pdfMissingImages": "未包含的影像：{files}",
-  "couldNotPrint": "無法列印：{error}"
+  "couldNotPrint": "無法列印：{error}",
+  "sheetBase": "基板",
+  "sheetAddHem": "新增摺邊",
+  "sheetStartMiter": "起點斜接角",
+  "sheetEndMiter": "終點斜接角",
+  "sheetReliefWidth": "離隙寬度",
+  "sheetReliefDepth": "離隙深度",
+  "sheetMeasure": "長度起點",
+  "sheetMeasureOutside": "外側面",
+  "sheetMeasureTangent": "折彎末端",
+  "sheetHoles": "孔",
+  "sheetHole": "孔 {number}",
+  "sheetRoundHole": "圓孔",
+  "sheetRectangularHole": "矩形孔",
+  "sheetDeleteHole": "刪除孔",
+  "sheetWidth": "寬度"
 }
