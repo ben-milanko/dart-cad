@@ -750,4 +750,67 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Детали из листового металла';
+
+  @override
+  String get exportPdf => 'Экспорт в PDF…';
+
+  @override
+  String get print => 'Печать…';
+
+  @override
+  String get exportPdfTitle => 'Экспорт в PDF';
+
+  @override
+  String get printTitle => 'Печать';
+
+  @override
+  String get exportButton => 'Экспорт';
+
+  @override
+  String get printPreview => 'Просмотр';
+
+  @override
+  String get pdfSheets => 'Листы';
+
+  @override
+  String get pdfPaper => 'Формат бумаги';
+
+  @override
+  String get pdfPaperFromDrawing => 'Из чертежа';
+
+  @override
+  String get pdfPaperFit => 'Чертёж масштабируется по размеру бумаги.';
+
+  @override
+  String get pdfColors => 'Цвета';
+
+  @override
+  String get pdfColorsDrawn => 'Как на чертеже';
+
+  @override
+  String get pdfColorsGray => 'Оттенки серого';
+
+  @override
+  String get pdfColorsBlack => 'Всё чёрным';
+
+  @override
+  String get pdfFileType => 'Документ PDF';
+
+  @override
+  String get preparingPdf => 'Подготовка PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Эти символы не удалось включить, вместо них стоит ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Пропущенные изображения: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Не удалось напечатать: $error';
+  }
 }
