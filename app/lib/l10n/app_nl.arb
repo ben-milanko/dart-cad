@@ -424,5 +424,6 @@
   "workshopSectionName": "Doorsnede {letters}",
   "workshopIsometric": "Isometrisch",
   "workshopBend": "Zetting",
-  "workshopSheet": "Blad"
+  "workshopSheet": "Blad",
+  "sketchHintTrim": "Klik op het stuk van een lijn, boog of cirkel dat weg moet."
 }

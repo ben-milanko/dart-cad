@@ -4,6 +4,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'bend_rule.dart';
 import 'flat_pattern.dart';
+import 'fold_profile.dart';
 import 'frame.dart';
 import 'mesh.dart';
 import 'profile.dart';
@@ -185,6 +186,7 @@ class SheetFlange {
     this.sketch,
     this.forms = const [],
     this.flanges = const [],
+    this.line,
   });
 
   /// The parent's edge it grows from: edge n runs from vertex n to the next.
@@ -264,6 +266,10 @@ class SheetFlange {
   /// Further flanges on edges 1 to 3.
   final List<SheetFlange> flanges;
 
+  /// The line of the part's [SheetMetalPart.profile] that it comes from,
+  /// which then sets its length and its bend.
+  final int? line;
+
   Map<String, Object?> toJson() => {
     'edge': edge,
     'length': length,
@@ -293,6 +299,7 @@ class SheetFlange {
     'sketch': ?sketch?.toJson(),
     if (forms.isNotEmpty) 'forms': [for (final f in forms) f.toJson()],
     'flanges': [for (final f in flanges) f.toJson()],
+    'line': ?line,
   };
 
   static SheetFlange _from(Object? json) {
@@ -336,8 +343,42 @@ class SheetFlange {
       sketch: _sketch(m['sketch']),
       forms: _forms(m['forms']),
       flanges: [for (final f in m['flanges'] as List) _from(f)],
+      line: m['line'] as int?,
     );
   }
+
+  /// This flange as its [line] in the profile has it. The bend gets the
+  /// part's own radius when [radius] is null.
+  SheetFlange shaped({
+    required double length,
+    required double angle,
+    required double? radius,
+    required bool down,
+    required List<SheetFlange> flanges,
+  }) => SheetFlange(
+    edge: edge,
+    length: length,
+    angle: angle,
+    radius: radius,
+    down: down,
+    startInset: startInset,
+    endInset: endInset,
+    measure: FlangeLength.tangent,
+    startMiter: startMiter,
+    endMiter: endMiter,
+    bendStart: bendStart,
+    bendEnd: bendEnd,
+    endCorner: endCorner,
+    relief: relief,
+    allowance: allowance,
+    unbent: unbent,
+    outline: withLength(length).outline,
+    holes: holes,
+    sketch: sketch,
+    forms: forms,
+    flanges: flanges,
+    line: line,
+  );
 
   /// This flange made [length] long. One with an [outline] is stretched: the
   /// half of it further from the bend moves.
@@ -407,6 +448,7 @@ class SheetFlange {
     sketch: sketch ?? this.sketch,
     forms: forms ?? this.forms,
     flanges: flanges ?? this.flanges,
+    line: line,
   );
 }
 
@@ -447,6 +489,7 @@ class SheetMetalPart {
     this.sketch,
     this.forms = const [],
     this.flanges = const [],
+    this.profile,
   }) : outline = _outline(outline),
        radius = radius ?? thickness {
     if (!(thickness > 0) || !thickness.isFinite) {
@@ -480,6 +523,10 @@ class SheetMetalPart {
   final List<SheetForm> forms;
   final List<SheetFlange> flanges;
 
+  /// The open sketch that the base and some of the flanges are folded from,
+  /// if they are. Change it with [ProfiledPart.withProfile].
+  final FoldProfile? profile;
+
   static Loop _outline(Loop loop) {
     final clean = cleanLoop(loop);
     final area = clean.length < 2 ? 0.0 : loopArea(clean);
@@ -507,6 +554,7 @@ class SheetMetalPart {
     Sketch? sketch,
     List<SheetForm>? forms,
     List<SheetFlange>? flanges,
+    FoldProfile? profile,
   }) => SheetMetalPart(
     outline: outline ?? this.outline,
     thickness: thickness ?? this.thickness,
@@ -516,6 +564,7 @@ class SheetMetalPart {
     sketch: sketch ?? this.sketch,
     forms: forms ?? this.forms,
     flanges: flanges ?? this.flanges,
+    profile: profile ?? this.profile,
   );
 
   /// The flange at [path], which can't be empty.
@@ -860,6 +909,7 @@ class SheetMetalPart {
     'sketch': ?sketch?.toJson(),
     if (forms.isNotEmpty) 'forms': [for (final f in forms) f.toJson()],
     'flanges': [for (final f in flanges) f.toJson()],
+    'profile': ?profile?.toJson(),
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -879,6 +929,10 @@ class SheetMetalPart {
         sketch: _sketch(m['sketch']),
         forms: _forms(m['forms']),
         flanges: [for (final f in m['flanges'] as List) SheetFlange._from(f)],
+        profile: switch (m['profile']) {
+          null => null,
+          final p => FoldProfile.fromJson(p),
+        },
       );
     } on TypeError {
       throw const FormatException('The sheet metal part is damaged');

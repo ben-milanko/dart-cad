@@ -661,6 +661,9 @@ class Sketch {
   Sketch setConstruction(int id, bool on) =>
       _with(curves: {..._curves, id: curve(id).withConstruction(on)});
 
+  /// With [c] in place of the curve that has its id.
+  Sketch withCurve(SketchCurve c) => _with(curves: {..._curves, c.id: c});
+
   /// Puts points and radii elsewhere, whatever the constraints say.
   Sketch moved({
     Map<int, (double, double)> points = const {},
@@ -861,6 +864,65 @@ class Sketch {
     return math.max(math.max(b.width, b.height), 2 * r);
   }
 
+  /// Whether what is drawn is one open run of lines and arcs, as [chain]
+  /// gives it, rather than outlines.
+  bool get isChain {
+    try {
+      chain();
+      return true;
+    } on SketchException {
+      return false;
+    }
+  }
+
+  /// The lines and arcs of a sketch that is one open run of them, from one
+  /// end to the other, and whether each is passed from its first end to its
+  /// last. Which end comes first is not settled. Throws a [SketchException]
+  /// when it is anything else.
+  List<(SketchCurve, bool)> chain() {
+    final joint = _joints();
+    final at = <int, List<SketchCurve>>{};
+    var count = 0;
+    for (final c in _curves.values) {
+      if (c.construction) continue;
+      count++;
+      if (c is SketchCircle) {
+        throw SketchException('A circle can\'t be part of a profile');
+      }
+      for (final e in c.ends) {
+        (at[joint[e]!] ??= []).add(c);
+      }
+    }
+    for (final MapEntry(key: p, value: curves) in at.entries) {
+      if (curves.length > 2) throw SketchException(_crowded(p));
+    }
+    final ends = [
+      for (final MapEntry(key: p, value: curves) in at.entries)
+        if (curves.length == 1) p,
+    ];
+    if (ends.isEmpty) {
+      throw SketchException('The profile has no open end');
+    }
+    final out = <(SketchCurve, bool)>[];
+    var from = ends.first;
+    SketchCurve? last;
+    while (true) {
+      final c = at[from]!.where((c) => c.id != last?.id).firstOrNull;
+      if (c == null) break;
+      final forward = joint[c.ends[0]] == from;
+      out.add((c, forward));
+      from = joint[c.ends[forward ? 1 : 0]]!;
+      last = c;
+    }
+    if (out.length < count) {
+      throw SketchException('The profile is in more than one piece');
+    }
+    return out;
+  }
+
+  String _where(int p) => '${_short(point(p).x)}, ${_short(point(p).y)}';
+  String _crowded(int p) => 'More than two lines meet at ${_where(p)}';
+
   /// The closed outlines, the largest first. Throws a [SketchException] when
   /// curves that aren't construction don't close, or more than two meet.
   List<SketchLoop> loops() {
@@ -880,12 +942,8 @@ class Sketch {
     }
     for (final MapEntry(key: p, value: curves) in at.entries) {
       if (curves.length == 2) continue;
-      final v = point(p);
-      final where = '${_short(v.x)}, ${_short(v.y)}';
       throw SketchException(
-        curves.length < 2
-            ? 'The outline is open at $where'
-            : 'More than two lines meet at $where',
+        curves.length < 2 ? 'The outline is open at ${_where(p)}' : _crowded(p),
       );
     }
     final done = <int>{};

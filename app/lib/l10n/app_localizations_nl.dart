@@ -1519,4 +1519,8 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get workshopSheet => 'Blad';
+
+  @override
+  String get sketchHintTrim =>
+      'Klik op het stuk van een lijn, boog of cirkel dat weg moet.';
 }

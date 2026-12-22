@@ -479,6 +479,7 @@ class _SketchPainter extends CustomPainter {
 
     int? near;
     SketchSnap? snap;
+    var cut = const <(double, double)>[];
     if (hover case final h?) {
       final (x, y) = view.toSketch(h);
       final reach = view._reach(null);
@@ -486,6 +487,9 @@ class _SketchPainter extends CustomPainter {
           m.tool == SketchTool.dimension ||
           m.tool == SketchTool.fillet) {
         near = m.hit(x, y, reach);
+      } else if (m.tool == SketchTool.trim) {
+        final id = m.trimAt(x, y, reach);
+        if (id != null) cut = s.trimPath(id, x, y);
       } else {
         snap = m.snap(x, y, reach);
       }
@@ -532,6 +536,17 @@ class _SketchPainter extends CustomPainter {
           }
       }
       canvas.drawPath(c.construction ? _dashed(path, size) : path, paint);
+    }
+    if (cut.isNotEmpty) {
+      canvas.drawPath(
+        Path()
+          ..addPolygon([for (final (x, y) in cut) view.toScreen(x, y)], false),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 4
+          ..color = scheme.error,
+      );
     }
     for (final p in s.points) {
       final marked = about.contains(p.id) || near == p.id;

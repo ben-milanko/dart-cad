@@ -1531,4 +1531,8 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get workshopSheet => 'Аркуш';
+
+  @override
+  String get sketchHintTrim =>
+      'Клацніть частину лінії, дуги або кола, яку треба відрізати.';
 }

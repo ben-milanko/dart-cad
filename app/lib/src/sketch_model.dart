@@ -5,7 +5,16 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:flutter/foundation.dart';
 
 /// What a click in a sketch does.
-enum SketchTool { select, line, rectangle, circle, arc, fillet, dimension }
+enum SketchTool {
+  select,
+  line,
+  rectangle,
+  circle,
+  arc,
+  fillet,
+  trim,
+  dimension,
+}
 
 /// Why a constraint was turned down.
 enum SketchRefusal {
@@ -178,6 +187,12 @@ class SketchModel extends ChangeNotifier {
     return best;
   }
 
+  /// The curve that a click at [x], [y] would trim.
+  int? trimAt(double x, double y, double reach) {
+    final id = _nearestCurve(x, y, reach)?.$1;
+    return _sketch.frameLines.contains(id) ? null : id;
+  }
+
   /// The place on [c] nearest to [x], [y].
   static (double, double) nearestOn(
     Sketch s,
@@ -259,6 +274,12 @@ class SketchModel extends ChangeNotifier {
         _tapDimension(x, y, reach);
       case SketchTool.fillet:
         _fillet(_nearestPoint(x, y, reach));
+      case SketchTool.trim:
+        if (trimAt(x, y, reach) case final id?) {
+          _apply(_sketch.trim(id, x, y));
+        } else {
+          notifyListeners();
+        }
       default:
         pending.add(snap(x, y, reach));
         _draw();
