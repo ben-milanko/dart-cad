@@ -1814,4 +1814,28 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER berlaku untuk garis dan untuk dua segmen dari satu polilini 2D.';
+
+  @override
+  String get keywordArea => 'Luas';
+
+  @override
+  String get keywordDimensions => 'Dimensi';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Tentukan lebar garis <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Masukkan luas persegi panjang';
+
+  @override
+  String get promptRectWidth => 'Tentukan lebar persegi panjang';
+
+  @override
+  String get promptRectHeight => 'Tentukan tinggi persegi panjang';
+
+  @override
+  String get promptRectSide =>
+      'Klik di sisi sudut tempat persegi panjang diletakkan';
 }

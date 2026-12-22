@@ -1828,4 +1828,28 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER werkt op lijnen en op twee segmenten van dezelfde 2D-polylijn.';
+
+  @override
+  String get keywordArea => 'Oppervlakte';
+
+  @override
+  String get keywordDimensions => 'Afmetingen';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Geef lijnbreedte op <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Voer oppervlakte van de rechthoek in';
+
+  @override
+  String get promptRectWidth => 'Geef breedte van de rechthoek op';
+
+  @override
+  String get promptRectHeight => 'Geef hoogte van de rechthoek op';
+
+  @override
+  String get promptRectSide =>
+      'Klik aan de kant van de hoek waar de rechthoek komt';
 }

@@ -524,5 +524,12 @@
   "helpLeader": "Strzałka z notatką",
   "promptPolyline2d": "Wybierz polilinię 2D",
   "noteCornersCut": "Zmienione narożniki: {done}, bez zmian: {left}",
-  "noteChamferUnsupported": "CHAMFER działa na liniach i na dwóch segmentach jednej polilinii 2D."
+  "noteChamferUnsupported": "CHAMFER działa na liniach i na dwóch segmentach jednej polilinii 2D.",
+  "keywordArea": "Pole",
+  "keywordDimensions": "Wymiary",
+  "promptLineWidth": "Określ szerokość linii <{width}>",
+  "promptRectArea": "Podaj pole prostokąta",
+  "promptRectWidth": "Określ szerokość prostokąta",
+  "promptRectHeight": "Określ wysokość prostokąta",
+  "promptRectSide": "Kliknij po tej stronie narożnika, po której ma leżeć prostokąt"
 }

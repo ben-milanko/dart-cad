@@ -524,5 +524,12 @@
   "helpLeader": "नोट के साथ तीर",
   "promptPolyline2d": "एक 2D पॉलीलाइन चुनें",
   "noteCornersCut": "बदले गए कोने: {done}, जैसे थे वैसे छोड़े गए: {left}",
-  "noteChamferUnsupported": "CHAMFER रेखाओं पर और एक ही 2D पॉलीलाइन के दो खंडों पर काम करता है।"
+  "noteChamferUnsupported": "CHAMFER रेखाओं पर और एक ही 2D पॉलीलाइन के दो खंडों पर काम करता है।",
+  "keywordArea": "क्षेत्रफल",
+  "keywordDimensions": "आयाम",
+  "promptLineWidth": "रेखा की चौड़ाई निर्दिष्ट करें <{width}>",
+  "promptRectArea": "आयत का क्षेत्रफल दर्ज करें",
+  "promptRectWidth": "आयत की चौड़ाई निर्दिष्ट करें",
+  "promptRectHeight": "आयत की ऊँचाई निर्दिष्ट करें",
+  "promptRectSide": "कोने की उस ओर क्लिक करें जहाँ आयत बनाना है"
 }

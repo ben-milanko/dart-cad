@@ -524,5 +524,12 @@
   "helpLeader": "Flèche avec une note",
   "promptPolyline2d": "Choisissez une polyligne 2D",
   "noteCornersCut": "Coins modifiés : {done}, laissés tels quels : {left}",
-  "noteChamferUnsupported": "CHAMFER s'applique aux lignes et à deux segments d'une même polyligne 2D."
+  "noteChamferUnsupported": "CHAMFER s'applique aux lignes et à deux segments d'une même polyligne 2D.",
+  "keywordArea": "Aire",
+  "keywordDimensions": "Dimensions",
+  "promptLineWidth": "Spécifiez la largeur de ligne <{width}>",
+  "promptRectArea": "Entrez l'aire du rectangle",
+  "promptRectWidth": "Spécifiez la largeur du rectangle",
+  "promptRectHeight": "Spécifiez la hauteur du rectangle",
+  "promptRectSide": "Cliquez du côté du coin où placer le rectangle"
 }
