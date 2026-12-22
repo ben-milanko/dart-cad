@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Obiekt nie przecina krawędzi tnącej.",
   "noteFilletUnsupported": "FILLET działa na liniach, łukach, okręgach i poliliniach 2D.",
   "noteFilletFailed": "Zaokrąglenie o tym promieniu nie mieści się w tym miejscu.",
-  "noteChamferLinesOnly": "CHAMFER działa na liniach.",
   "noteChamferFailed": "Linie są równoległe lub za krótkie dla tych odległości.",
   "noteBreakUnsupported": "BREAK działa na liniach, łukach, okręgach, elipsach i poliliniach.",
   "noteBreakFailed": "Między tymi punktami nie ma czego przerwać.",
@@ -522,5 +521,8 @@
   "promptLeaderStart": "Określ, na co wskazuje strzałka",
   "promptLeaderNext": "Określ następny punkt (Enter, aby wpisać notatkę)",
   "promptLeaderText": "Wpisz notatkę (Enter, aby pominąć)",
-  "helpLeader": "Strzałka z notatką"
+  "helpLeader": "Strzałka z notatką",
+  "promptPolyline2d": "Wybierz polilinię 2D",
+  "noteCornersCut": "Zmienione narożniki: {done}, bez zmian: {left}",
+  "noteChamferUnsupported": "CHAMFER działa na liniach i na dwóch segmentach jednej polilinii 2D."
 }

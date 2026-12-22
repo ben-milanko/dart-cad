@@ -832,9 +832,6 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'Không thể bo tròn với bán kính đó tại đây.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER chỉ dùng cho đường thẳng.';
-
-  @override
   String get noteChamferFailed =>
       'Các đường song song hoặc quá ngắn so với các khoảng cách đó.';
 
@@ -1783,4 +1780,25 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get helpLeader => 'Mũi tên kèm ghi chú';
+
+  @override
+  String get promptPolyline2d => 'Chọn một đa tuyến 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Số góc đã đổi: $doneString, giữ nguyên: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER dùng cho đường thẳng và cho hai đoạn của cùng một đa tuyến 2D.';
 }

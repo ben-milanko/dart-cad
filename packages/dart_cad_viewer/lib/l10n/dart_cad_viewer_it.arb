@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "L'oggetto non interseca alcun bordo di taglio.",
   "noteFilletUnsupported": "FILLET funziona con linee, archi, cerchi e polilinee 2D.",
   "noteFilletFailed": "Un raccordo con quel raggio non entra in quel punto.",
-  "noteChamferLinesOnly": "CHAMFER funziona con le linee.",
   "noteChamferFailed": "Le linee sono parallele o troppo corte per quelle distanze.",
   "noteBreakUnsupported": "BREAK funziona con linee, archi, cerchi, ellissi e polilinee.",
   "noteBreakFailed": "Niente da spezzare tra quei punti.",
@@ -522,5 +521,8 @@
   "promptLeaderStart": "Specificare cosa indica la freccia",
   "promptLeaderNext": "Specificare punto successivo (Invio per scrivere la nota)",
   "promptLeaderText": "Immettere la nota (Invio per nessuna)",
-  "helpLeader": "Freccia con una nota"
+  "helpLeader": "Freccia con una nota",
+  "promptPolyline2d": "Selezionare una polilinea 2D",
+  "noteCornersCut": "Angoli modificati: {done}, lasciati invariati: {left}",
+  "noteChamferUnsupported": "CHAMFER funziona con le linee e con due segmenti della stessa polilinea 2D."
 }

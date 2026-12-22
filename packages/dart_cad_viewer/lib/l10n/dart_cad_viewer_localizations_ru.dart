@@ -831,9 +831,6 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
       'Сопряжение с таким радиусом здесь не помещается.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER работает с отрезками.';
-
-  @override
   String get noteChamferFailed =>
       'Отрезки параллельны или слишком коротки для этих длин.';
 
@@ -1791,4 +1788,25 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get helpLeader => 'Стрелка с примечанием';
+
+  @override
+  String get promptPolyline2d => 'Выберите 2D-полилинию';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Изменено углов: $doneString, оставлено без изменений: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER работает с отрезками и с двумя сегментами одной 2D-полилинии.';
 }

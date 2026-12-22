@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "O objeto não cruza nenhuma aresta de corte.",
   "noteFilletUnsupported": "FILLET funciona com linhas, arcos, círculos e polilinhas 2D.",
   "noteFilletFailed": "Uma concordância com esse raio não cabe ali.",
-  "noteChamferLinesOnly": "CHAMFER funciona com linhas.",
   "noteChamferFailed": "As linhas são paralelas ou curtas demais para essas distâncias.",
   "noteBreakUnsupported": "BREAK funciona com linhas, arcos, círculos, elipses e polilinhas.",
   "noteBreakFailed": "Nada a quebrar entre esses pontos.",
@@ -522,5 +521,8 @@
   "promptLeaderStart": "Especifique para onde a seta aponta",
   "promptLeaderNext": "Especifique o próximo ponto (Enter para escrever a nota)",
   "promptLeaderText": "Digite a nota (Enter para nenhuma)",
-  "helpLeader": "Seta com uma nota"
+  "helpLeader": "Seta com uma nota",
+  "promptPolyline2d": "Selecione uma polilinha 2D",
+  "noteCornersCut": "Cantos alterados: {done}, sem alteração: {left}",
+  "noteChamferUnsupported": "CHAMFER funciona com linhas e com dois segmentos da mesma polilinha 2D."
 }

@@ -844,9 +844,6 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'Uma concordância com esse raio não cabe ali.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER funciona com linhas.';
-
-  @override
   String get noteChamferFailed =>
       'As linhas são paralelas ou curtas demais para essas distâncias.';
 
@@ -1818,4 +1815,25 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get helpLeader => 'Seta com uma nota';
+
+  @override
+  String get promptPolyline2d => 'Selecione uma polilinha 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Cantos alterados: $doneString, sem alteração: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER funciona com linhas e com dois segmentos da mesma polilinha 2D.';
 }
