@@ -1061,21 +1061,56 @@ void main() {
         arc([0, 1], math.pi * 1.5, -math.pi),
       ]);
       final m = d.modelSpace;
-      expect(m.map((e) => e.runtimeType), [
-        CadHatch,
-        CadPolyline,
-        CadEllipse,
-        CadPolyline,
-        CadEllipse,
-      ]);
+      expect(m.map((e) => e.runtimeType), [CadHatch, CadPolyline]);
       final loop = (m[0] as CadHatch).loops.single;
       expect(loop.length, 6);
       expect(_area(loop), closeTo(8 + math.pi, 1e-9));
-      // Straight edges on either side of a curve aren't joined.
-      for (final e in m.whereType<CadPolyline>()) {
-        expect(e.vertices.length, 2);
-        expect(e.closed, isFalse);
-      }
+      final outline = m[1] as CadPolyline;
+      expect(outline.closed, isTrue);
+      expect(outline.vertices.map((v) => v.bulge), [
+        0,
+        closeTo(1, 1e-9),
+        0,
+        closeTo(1, 1e-9),
+      ]);
+      expect(_area(outline.vertices), closeTo(8 + math.pi, 1e-9));
+    });
+
+    test('an outline stays in pieces where one polyline would not do', () {
+      List<Type> types(List<Uint8List> parts) => [
+        for (final e in _read([_header(12, parts.length), ...parts]).modelSpace)
+          e.runtimeType,
+      ];
+      final edge = _line([0, 0], [4, 0], component: true);
+      // An elliptical arc, an arc of another colour, and one apart.
+      expect(
+        types([
+          edge,
+          arc([5, 0], math.pi, math.pi, ry: 2),
+        ]),
+        [CadPolyline, CadEllipse],
+      );
+      expect(
+        types([
+          edge,
+          arc([5, 0], math.pi, math.pi, color: 3),
+        ]),
+        [CadPolyline, CadEllipse],
+      );
+      expect(
+        types([
+          edge,
+          arc([9, 0], math.pi, math.pi),
+        ]),
+        [CadPolyline, CadEllipse],
+      );
+      // Nearly a whole turn takes more than one bulge.
+      final d = _read([
+        _header(12, 2),
+        edge,
+        arc([5, 0], math.pi, math.pi * 1.75),
+      ]);
+      expect((d.modelSpace.single as CadPolyline).vertices, hasLength(6));
     });
 
     test('two arcs make a circle; elliptical arcs become chords', () {

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:cad_dgn/src/cfb.dart';
+import 'package:cad_dgn/src/cfb_writer.dart';
 import 'package:test/test.dart';
 
 import 'dgn_builders.dart';
@@ -78,5 +79,59 @@ void main() {
     final data = f.read(f.entry('big')!);
     expect(data.length, lessThan(big.length));
     expect(data.sublist(0, 100), big.sublist(0, 100));
+  });
+
+  group('rewriting', () {
+    void same(CfbFile a, CfbFile b, Map<String, Uint8List> changed) {
+      for (final e in a.entries.where((e) => e.isStream)) {
+        expect(
+          b.read(b.entry(e.path)!),
+          changed[e.path] ?? a.read(e),
+          reason: e.path,
+        );
+      }
+    }
+
+    test('swaps small streams for large ones and back', () {
+      final a = CfbFile.open(
+        buildCfb({
+          'A/small': _bytes(100, 1),
+          'A/large': _bytes(5000, 2),
+          'B/none': Uint8List(0),
+          'kept': _bytes(4097, 3),
+        }),
+      );
+      final changed = {
+        'A/small': _bytes(9000, 4),
+        'A/large': _bytes(65, 5),
+        'B/none': _bytes(1, 6),
+      };
+      final out = rewriteCfb(a, changed);
+      expect(out.length % 512, 0);
+      final b = CfbFile.open(out);
+      expect(b.entries.map((e) => e.path), a.entries.map((e) => e.path));
+      same(a, b, changed);
+      same(b, CfbFile.open(rewriteCfb(b, const {})), const {});
+    });
+
+    test('a file past what its header can list', () {
+      final a = CfbFile.open(buildCfb({'big': _bytes(10, 1)}));
+      final big = {'big': _bytes(8 << 20, 2)};
+      same(a, CfbFile.open(rewriteCfb(a, big)), big);
+    });
+
+    test('a new stream needs an empty storage', () {
+      final a = CfbFile.open(
+        buildCfb({'full/x': _bytes(9, 1)}, storages: ['empty']),
+      );
+      final b = CfbFile.open(rewriteCfb(a, {'empty/y': _bytes(70, 2)}));
+      expect(b.read(b.entry('empty/y')!), _bytes(70, 2));
+      for (final path in ['full/y', 'nowhere/y']) {
+        expect(
+          () => rewriteCfb(a, {path: _bytes(1, 1)}),
+          throwsA(isA<CfbFormatException>()),
+        );
+      }
+    });
   });
 }

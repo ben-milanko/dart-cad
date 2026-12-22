@@ -215,6 +215,7 @@ class CadEditSession {
     lastFollowed = followed;
     final own = _plan(list, replace: replace, remove: remove, add: add);
     if (own == null) return;
+    replace.forEach(recordReplacement);
     final plans = [own, ..._viewPlans(list, replace, remove, add)];
     final out = [for (final (_, e) in own.removed) e];
     final into = [for (final (_, e) in own.inserted) e];
@@ -528,6 +529,7 @@ class CadEditSession {
         final n = forward[list[i]];
         if (n == null) continue;
         backward[n] = list[i];
+        recordReplacement(list[i], n);
         swaps.add((list, i, list[i], n));
       }
     }
