@@ -54,7 +54,7 @@ MeshCut cutMesh(TriMesh mesh, Frame3 plane) {
     final t = [for (var k = 0; k < 3; k++) mesh.triangles[i * 3 + k]];
     final face = mesh.faces[i];
     if (t.every((v) => heights[v] <= 0)) {
-      if (t.any((v) => heights[v] < 0) || mesh.normal(i).dot(plane.z) > 0) {
+      if (t.any((v) => heights[v] < 0) || mesh.normals[i].dot(plane.z) > 0) {
         add(t[0], t[1], t[2], face);
       }
       continue;

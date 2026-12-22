@@ -1,0 +1,186 @@
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+
+import 'flat_pattern.dart';
+import 'frame.dart';
+import 'mesh.dart';
+import 'projection.dart';
+
+/// How a part is shown in one view of a workshop drawing. The picture is
+/// made from this and the part, again whenever the part changes.
+class DrawingView {
+  const DrawingView(
+    this.direction, {
+    this.hidden = true,
+    this.tangent = true,
+    this.section = false,
+    this.depth,
+    this.hatch = 3,
+  });
+
+  final ViewDirection direction;
+
+  /// Whether lines behind something show, and those where a bend starts.
+  final bool hidden, tangent;
+
+  /// Whether what is nearest the viewer is cut away, [depth] into the part.
+  final bool section;
+
+  /// Null for halfway.
+  final double? depth;
+
+  /// Distance between the lines that hatch a section.
+  final double hatch;
+
+  static const visibleLayer = 'VISIBLE';
+  static const tangentLayer = 'TANGENT';
+  static const hiddenLayer = 'HIDDEN';
+  static const hatchLayer = 'HATCH';
+
+  /// The layers of a view: thick outlines, thin lines for the rest.
+  static const layers = [
+    CadLayer(visibleLayer, lineweight: 50),
+    CadLayer(tangentLayer, lineweight: 18),
+    CadLayer(hiddenLayer, linetype: 'HIDDEN', lineweight: 18),
+    CadLayer(hatchLayer, color: CadIndexColor(8), lineweight: 13),
+  ];
+
+  /// The linetype of hidden lines, with dashes 3 mm long on a sheet that has
+  /// [unitsPerMm] units to the millimetre.
+  static CadLinetype dashes([double unitsPerMm = 1]) => CadLinetype(
+    'HIDDEN',
+    description: '_ _ _ _',
+    pattern: [3 * unitsPerMm, -1.5 * unitsPerMm],
+  );
+
+  /// Where the part is cut, with Z towards what is taken away. Null for a
+  /// view that isn't a section.
+  Frame3? plane(TriMesh mesh) {
+    if (!section || mesh.points.isEmpty) return null;
+    final f = direction.frame;
+    var near = double.negativeInfinity, far = double.infinity;
+    for (final p in mesh.points) {
+      final z = p.dot(f.z);
+      near = math.max(near, z);
+      far = math.min(far, z);
+    }
+    final at = near - (depth ?? (near - far) / 2);
+    return Frame3(f.z * at, f.x, f.y, f.z);
+  }
+
+  /// Draws [mesh] this way, at its own size and with the part's origin at
+  /// the view's, so that views beside each other stay in line.
+  List<CadEntity> draw(TriMesh mesh) {
+    final v = projectPart(mesh, direction.frame, section: plane(mesh));
+    return [
+      for (final r in v.regions)
+        CadHatch(
+          const CadEntityProps(layer: hatchLayer),
+          loops: [r.outer, ...r.holes],
+          pattern: 'ANSI31',
+          patternLines: [
+            CadHatchLine(
+              angle: math.pi / 4,
+              base: CadVec3.zero,
+              offset: CadVec3(-hatch * math.sqrt1_2, hatch * math.sqrt1_2),
+            ),
+          ],
+        ),
+      for (final (kind, layer, shown) in [
+        (ViewLine.hidden, hiddenLayer, hidden),
+        (ViewLine.tangent, tangentLayer, tangent),
+        (ViewLine.visible, visibleLayer, true),
+      ])
+        if (shown)
+          for (final e in v.lines[kind] ?? const <CadEntity>[])
+            _onLayer(e, layer),
+    ];
+  }
+
+  Map<String, Object?> toJson() => {
+    'direction': direction.name,
+    'hidden': hidden,
+    'tangent': tangent,
+    if (section) 'section': true,
+    'depth': ?depth,
+    'hatch': hatch,
+  };
+
+  /// Reads what [toJson] wrote. Throws a [FormatException] for anything
+  /// else.
+  factory DrawingView.fromJson(Object? json) {
+    if (json
+        case {
+          'direction': final String direction,
+          'hidden': final bool hidden,
+          'tangent': final bool tangent,
+          'hatch': final num hatch,
+        }
+        when hatch > 0) {
+      final way = ViewDirection.values.asNameMap()[direction];
+      final depth = json['depth'];
+      if (way != null && depth is num?) {
+        return DrawingView(
+          way,
+          hidden: hidden,
+          tangent: tangent,
+          section: json['section'] == true,
+          depth: depth?.toDouble(),
+          hatch: hatch.toDouble(),
+        );
+      }
+    }
+    throw const FormatException('Not a view this app knows');
+  }
+}
+
+CadEntity _onLayer(CadEntity e, String layer) {
+  final p = CadEntityProps(layer: layer);
+  return switch (e) {
+    CadLine() => CadLine(p, start: e.start, end: e.end),
+    CadCircle() => CadCircle(p, center: e.center, radius: e.radius),
+    CadArc() => CadArc(
+      p,
+      center: e.center,
+      radius: e.radius,
+      startAngle: e.startAngle,
+      endAngle: e.endAngle,
+    ),
+    CadEllipse() => CadEllipse(
+      p,
+      center: e.center,
+      majorAxis: e.majorAxis,
+      ratio: e.ratio,
+      startParam: e.startParam,
+      endParam: e.endParam,
+    ),
+    CadPolyline() => CadPolyline(p, vertices: e.vertices, closed: e.closed),
+    _ => e,
+  };
+}
+
+/// The flat pattern as a view: its cuts and bend lines, each bend with the
+/// number it has in the bend table, in letters [text] high.
+List<CadEntity> drawFlatPattern(FlatPattern flat, {required double text}) => [
+  ...flat.entities(),
+  for (final (i, b) in flat.bends.indexed)
+    () {
+      final d = (b.end - b.start).normalized();
+      // Read from below or from the right.
+      final turn = d.x < -1e-9 || (d.x < 1e-9 && d.y < 0) ? d * -1.0 : d;
+      final mid = (b.start + b.end) * 0.5;
+      final at = mid + CadVec3(-turn.y, turn.x) * (text * 0.4);
+      return CadText(
+        CadEntityProps(
+          layer: b.down ? FlatPattern.bendDownLayer : FlatPattern.bendUpLayer,
+        ),
+        text: 'B${i + 1}',
+        position: at,
+        alignPoint: at,
+        height: text,
+        rotation: math.atan2(turn.y, turn.x),
+        hAlign: CadTextHAlign.center,
+      );
+    }(),
+];
