@@ -460,5 +460,6 @@
   "promptRemoveVertex": "Kaldırılacak köşeye tıklayın (bitince Enter)",
   "notePeditUnsupported": "Yalnızca çoklu çizgiler, çizgiler ve yaylar böyle düzenlenebilir",
   "notePeditNoCurve": "Bir eğri için en az üç nokta gerekir",
-  "noteVertexNeeded": "Çoklu çizginin kalan köşelerine ihtiyacı var"
+  "noteVertexNeeded": "Çoklu çizginin kalan köşelerine ihtiyacı var",
+  "keywordStyle": "Stil"
 }

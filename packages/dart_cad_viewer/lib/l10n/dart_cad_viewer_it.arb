@@ -460,5 +460,6 @@
   "promptRemoveVertex": "Fare clic su un vertice da rimuovere (Enter per finire)",
   "notePeditUnsupported": "Solo polilinee, linee e archi si possono modificare così",
   "notePeditNoCurve": "Una curva richiede almeno tre punti",
-  "noteVertexNeeded": "La polilinea ha bisogno dei vertici rimasti"
+  "noteVertexNeeded": "La polilinea ha bisogno dei vertici rimasti",
+  "keywordStyle": "Stile"
 }

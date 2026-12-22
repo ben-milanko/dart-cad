@@ -1566,5 +1566,5 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
       'Polilinia potrzebuje pozostałych wierzchołków';
 
   @override
-  String get keywordStyle => 'Style';
+  String get keywordStyle => 'Styl';
 }

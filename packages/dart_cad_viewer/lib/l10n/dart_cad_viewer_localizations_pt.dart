@@ -1586,5 +1586,5 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get noteVertexNeeded => 'A polilinha precisa dos vértices restantes';
 
   @override
-  String get keywordStyle => 'Style';
+  String get keywordStyle => 'Estilo';
 }

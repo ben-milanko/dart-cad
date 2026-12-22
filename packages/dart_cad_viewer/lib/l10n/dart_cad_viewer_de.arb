@@ -460,5 +460,6 @@
   "promptRemoveVertex": "Auf einen Scheitelpunkt klicken, um ihn zu entfernen (Enter, wenn fertig)",
   "notePeditUnsupported": "Nur Polylinien, Linien und Bögen können so bearbeitet werden",
   "notePeditNoCurve": "Eine Kurve braucht mindestens drei Punkte",
-  "noteVertexNeeded": "Die Polylinie braucht ihre übrigen Scheitelpunkte"
+  "noteVertexNeeded": "Die Polylinie braucht ihre übrigen Scheitelpunkte",
+  "keywordStyle": "Stil"
 }

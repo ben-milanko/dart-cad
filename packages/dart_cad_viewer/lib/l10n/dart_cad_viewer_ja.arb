@@ -460,5 +460,6 @@
   "promptRemoveVertex": "削除する頂点をクリック（完了したら Enter）",
   "notePeditUnsupported": "この方法で編集できるのはポリライン、線分、円弧だけです",
   "notePeditNoCurve": "曲線には 3 点以上必要です",
-  "noteVertexNeeded": "ポリラインには残りの頂点が必要です"
+  "noteVertexNeeded": "ポリラインには残りの頂点が必要です",
+  "keywordStyle": "スタイル"
 }

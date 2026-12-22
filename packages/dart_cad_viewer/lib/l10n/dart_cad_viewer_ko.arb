@@ -460,5 +460,6 @@
   "promptRemoveVertex": "제거할 정점 클릭 (완료되면 Enter)",
   "notePeditUnsupported": "폴리선, 선, 호만 이렇게 편집할 수 있습니다",
   "notePeditNoCurve": "곡선에는 점이 세 개 이상 필요합니다",
-  "noteVertexNeeded": "폴리선에는 남은 정점이 필요합니다"
+  "noteVertexNeeded": "폴리선에는 남은 정점이 필요합니다",
+  "keywordStyle": "스타일"
 }

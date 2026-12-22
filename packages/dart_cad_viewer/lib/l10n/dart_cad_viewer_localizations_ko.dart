@@ -1510,5 +1510,5 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get noteVertexNeeded => '폴리선에는 남은 정점이 필요합니다';
 
   @override
-  String get keywordStyle => 'Style';
+  String get keywordStyle => '스타일';
 }

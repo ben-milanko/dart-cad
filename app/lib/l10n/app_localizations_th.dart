@@ -1004,80 +1004,80 @@ class AppLocalizationsTh extends AppLocalizations {
   String get solidNeedsOutline => 'เลือกเส้นรอบรูปปิดก่อน';
 
   @override
-  String get dimStyles => 'Dimension styles';
+  String get dimStyles => 'สไตล์มิติ';
 
   @override
-  String get dimStyle => 'Dimension style';
+  String get dimStyle => 'สไตล์มิติ';
 
   @override
-  String get dimStyleAuto => 'Automatic';
+  String get dimStyleAuto => 'อัตโนมัติ';
 
   @override
-  String get dimStyleNew => 'New style';
+  String get dimStyleNew => 'สไตล์ใหม่';
 
   @override
-  String get dimStyleTaken => 'There is already a style with that name.';
+  String get dimStyleTaken => 'มีสไตล์ชื่อนี้อยู่แล้ว';
 
   @override
-  String get dimStyleEdit => 'Edit dimension styles';
+  String get dimStyleEdit => 'แก้ไขสไตล์มิติ';
 
   @override
-  String get dimTextHeight => 'Text height';
+  String get dimTextHeight => 'ความสูงข้อความ';
 
   @override
-  String get dimArrowSize => 'Arrow size';
+  String get dimArrowSize => 'ขนาดลูกศร';
 
   @override
-  String get dimDecimals => 'Decimals';
+  String get dimDecimals => 'ตำแหน่งทศนิยม';
 
   @override
-  String get dimTrailingZeros => 'Show trailing zeros';
+  String get dimTrailingZeros => 'แสดงเลขศูนย์ต่อท้าย';
 
   @override
-  String get dimScale => 'Overall scale';
+  String get dimScale => 'มาตราส่วนโดยรวม';
 
   @override
-  String get dimFactor => 'Measurement factor';
+  String get dimFactor => 'ตัวคูณการวัด';
 
   @override
-  String get dimPrefix => 'Prefix';
+  String get dimPrefix => 'คำนำหน้า';
 
   @override
-  String get dimSuffix => 'Suffix';
+  String get dimSuffix => 'คำต่อท้าย';
 
   @override
-  String get dimArrowheads => 'Arrowheads';
+  String get dimArrowheads => 'หัวลูกศร';
 
   @override
-  String get dimArrow => 'Arrow';
+  String get dimArrow => 'ลูกศร';
 
   @override
-  String get dimTick => 'Tick';
+  String get dimTick => 'ขีดเฉียง';
 
   @override
-  String get dimTextPlace => 'Text position';
+  String get dimTextPlace => 'ตำแหน่งข้อความ';
 
   @override
-  String get dimTextAbove => 'Above the line';
+  String get dimTextAbove => 'เหนือเส้น';
 
   @override
-  String get dimTextInLine => 'In the line';
+  String get dimTextInLine => 'ในเส้น';
 
   @override
-  String get dimTextBelow => 'Below the line';
+  String get dimTextBelow => 'ใต้เส้น';
 
   @override
-  String get dimTextTurn => 'Text direction';
+  String get dimTextTurn => 'ทิศทางข้อความ';
 
   @override
-  String get dimTextAlong => 'Along the line';
+  String get dimTextAlong => 'ตามแนวเส้น';
 
   @override
-  String get dimTextLevel => 'Level';
+  String get dimTextLevel => 'แนวนอน';
 
   @override
-  String get dimLineGap => 'Gap from object';
+  String get dimLineGap => 'ระยะห่างจากวัตถุ';
 
   @override
-  String get dimLinePast => 'Extension past line';
+  String get dimLinePast => 'ส่วนที่ยื่นเลยเส้น';
 }

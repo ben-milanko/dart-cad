@@ -1584,5 +1584,5 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
       'La polilínea necesita los vértices que le quedan';
 
   @override
-  String get keywordStyle => 'Style';
+  String get keywordStyle => 'Estilo';
 }

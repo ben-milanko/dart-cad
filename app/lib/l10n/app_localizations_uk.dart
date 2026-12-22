@@ -1029,80 +1029,80 @@ class AppLocalizationsUk extends AppLocalizations {
   String get solidNeedsOutline => 'Спочатку виберіть замкнений контур.';
 
   @override
-  String get dimStyles => 'Dimension styles';
+  String get dimStyles => 'Розмірні стилі';
 
   @override
-  String get dimStyle => 'Dimension style';
+  String get dimStyle => 'Розмірний стиль';
 
   @override
-  String get dimStyleAuto => 'Automatic';
+  String get dimStyleAuto => 'Автоматично';
 
   @override
-  String get dimStyleNew => 'New style';
+  String get dimStyleNew => 'Новий стиль';
 
   @override
-  String get dimStyleTaken => 'There is already a style with that name.';
+  String get dimStyleTaken => 'Стиль із такою назвою вже є.';
 
   @override
-  String get dimStyleEdit => 'Edit dimension styles';
+  String get dimStyleEdit => 'Змінити розмірні стилі';
 
   @override
-  String get dimTextHeight => 'Text height';
+  String get dimTextHeight => 'Висота тексту';
 
   @override
-  String get dimArrowSize => 'Arrow size';
+  String get dimArrowSize => 'Розмір стрілки';
 
   @override
-  String get dimDecimals => 'Decimals';
+  String get dimDecimals => 'Знаків після коми';
 
   @override
-  String get dimTrailingZeros => 'Show trailing zeros';
+  String get dimTrailingZeros => 'Показувати кінцеві нулі';
 
   @override
-  String get dimScale => 'Overall scale';
+  String get dimScale => 'Загальний масштаб';
 
   @override
-  String get dimFactor => 'Measurement factor';
+  String get dimFactor => 'Множник вимірювань';
 
   @override
-  String get dimPrefix => 'Prefix';
+  String get dimPrefix => 'Префікс';
 
   @override
-  String get dimSuffix => 'Suffix';
+  String get dimSuffix => 'Суфікс';
 
   @override
-  String get dimArrowheads => 'Arrowheads';
+  String get dimArrowheads => 'Стрілки';
 
   @override
-  String get dimArrow => 'Arrow';
+  String get dimArrow => 'Стрілка';
 
   @override
-  String get dimTick => 'Tick';
+  String get dimTick => 'Засічка';
 
   @override
-  String get dimTextPlace => 'Text position';
+  String get dimTextPlace => 'Положення тексту';
 
   @override
-  String get dimTextAbove => 'Above the line';
+  String get dimTextAbove => 'Над лінією';
 
   @override
-  String get dimTextInLine => 'In the line';
+  String get dimTextInLine => 'У розриві лінії';
 
   @override
-  String get dimTextBelow => 'Below the line';
+  String get dimTextBelow => 'Під лінією';
 
   @override
-  String get dimTextTurn => 'Text direction';
+  String get dimTextTurn => 'Напрямок тексту';
 
   @override
-  String get dimTextAlong => 'Along the line';
+  String get dimTextAlong => 'Уздовж лінії';
 
   @override
-  String get dimTextLevel => 'Level';
+  String get dimTextLevel => 'Горизонтально';
 
   @override
-  String get dimLineGap => 'Gap from object';
+  String get dimLineGap => 'Відступ від об’єкта';
 
   @override
-  String get dimLinePast => 'Extension past line';
+  String get dimLinePast => 'Вихід за розмірну лінію';
 }

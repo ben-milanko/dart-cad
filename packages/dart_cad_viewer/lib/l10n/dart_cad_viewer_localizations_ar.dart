@@ -1537,5 +1537,5 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get noteVertexNeeded => 'يحتاج الخط المتعدد إلى رؤوسه المتبقية';
 
   @override
-  String get keywordStyle => 'Style';
+  String get keywordStyle => 'النمط';
 }

@@ -1568,5 +1568,5 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get noteVertexNeeded => 'Polyline memerlukan titik sudut yang tersisa';
 
   @override
-  String get keywordStyle => 'Style';
+  String get keywordStyle => 'Gaya';
 }

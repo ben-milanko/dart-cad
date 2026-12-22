@@ -460,5 +460,6 @@
   "promptRemoveVertex": "Bấm vào đỉnh cần xóa (Enter khi xong)",
   "notePeditUnsupported": "Chỉ có thể sửa đa tuyến, đường thẳng và cung theo cách này",
   "notePeditNoCurve": "Đường cong cần ít nhất ba điểm",
-  "noteVertexNeeded": "Đa tuyến cần các đỉnh còn lại"
+  "noteVertexNeeded": "Đa tuyến cần các đỉnh còn lại",
+  "keywordStyle": "Kiểu"
 }

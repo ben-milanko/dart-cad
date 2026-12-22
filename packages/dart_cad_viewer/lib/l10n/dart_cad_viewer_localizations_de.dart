@@ -1577,5 +1577,5 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
       'Die Polylinie braucht ihre übrigen Scheitelpunkte';
 
   @override
-  String get keywordStyle => 'Style';
+  String get keywordStyle => 'Stil';
 }

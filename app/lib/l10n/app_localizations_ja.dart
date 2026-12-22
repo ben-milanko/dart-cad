@@ -1003,80 +1003,80 @@ class AppLocalizationsJa extends AppLocalizations {
   String get solidNeedsOutline => '先に閉じた輪郭を選択してください。';
 
   @override
-  String get dimStyles => 'Dimension styles';
+  String get dimStyles => '寸法スタイル';
 
   @override
-  String get dimStyle => 'Dimension style';
+  String get dimStyle => '寸法スタイル';
 
   @override
-  String get dimStyleAuto => 'Automatic';
+  String get dimStyleAuto => '自動';
 
   @override
-  String get dimStyleNew => 'New style';
+  String get dimStyleNew => '新しいスタイル';
 
   @override
-  String get dimStyleTaken => 'There is already a style with that name.';
+  String get dimStyleTaken => 'その名前のスタイルは既にあります。';
 
   @override
-  String get dimStyleEdit => 'Edit dimension styles';
+  String get dimStyleEdit => '寸法スタイルを編集';
 
   @override
-  String get dimTextHeight => 'Text height';
+  String get dimTextHeight => '文字の高さ';
 
   @override
-  String get dimArrowSize => 'Arrow size';
+  String get dimArrowSize => '矢印のサイズ';
 
   @override
-  String get dimDecimals => 'Decimals';
+  String get dimDecimals => '小数点以下の桁数';
 
   @override
-  String get dimTrailingZeros => 'Show trailing zeros';
+  String get dimTrailingZeros => '末尾のゼロを表示';
 
   @override
-  String get dimScale => 'Overall scale';
+  String get dimScale => '全体の尺度';
 
   @override
-  String get dimFactor => 'Measurement factor';
+  String get dimFactor => '計測値の係数';
 
   @override
-  String get dimPrefix => 'Prefix';
+  String get dimPrefix => '接頭辞';
 
   @override
-  String get dimSuffix => 'Suffix';
+  String get dimSuffix => '接尾辞';
 
   @override
-  String get dimArrowheads => 'Arrowheads';
+  String get dimArrowheads => '矢印の種類';
 
   @override
-  String get dimArrow => 'Arrow';
+  String get dimArrow => '矢印';
 
   @override
-  String get dimTick => 'Tick';
+  String get dimTick => '斜線';
 
   @override
-  String get dimTextPlace => 'Text position';
+  String get dimTextPlace => '文字の位置';
 
   @override
-  String get dimTextAbove => 'Above the line';
+  String get dimTextAbove => '線の上';
 
   @override
-  String get dimTextInLine => 'In the line';
+  String get dimTextInLine => '線の中';
 
   @override
-  String get dimTextBelow => 'Below the line';
+  String get dimTextBelow => '線の下';
 
   @override
-  String get dimTextTurn => 'Text direction';
+  String get dimTextTurn => '文字の向き';
 
   @override
-  String get dimTextAlong => 'Along the line';
+  String get dimTextAlong => '線に沿う';
 
   @override
-  String get dimTextLevel => 'Level';
+  String get dimTextLevel => '水平';
 
   @override
-  String get dimLineGap => 'Gap from object';
+  String get dimLineGap => '図形との間隔';
 
   @override
-  String get dimLinePast => 'Extension past line';
+  String get dimLinePast => '寸法線からの延長';
 }
