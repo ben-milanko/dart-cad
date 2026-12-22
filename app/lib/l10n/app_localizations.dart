@@ -677,8 +677,8 @@ abstract class AppLocalizations {
   /// Status bar tooltip; F10 is the key.
   ///
   /// In en, this message translates to:
-  /// **'Polar tracking, 45° (F10)'**
-  String get statusPolarTooltip;
+  /// **'Polar tracking, {angle} (F10)'**
+  String statusPolarTooltip(String angle);
 
   /// Status bar tooltip; F3 is the key.
   ///
@@ -1052,6 +1052,36 @@ abstract class AppLocalizations {
   /// **'Attribute'**
   String get propAttribute;
 
+  /// Property row and dialog field: the name of a block attribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get propTag;
+
+  /// Property row and dialog field: the question asked for a block attribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt'**
+  String get propPrompt;
+
+  /// Property row and dialog field: the value a block attribute has unless another is given.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get propDefault;
+
+  /// Property row with a switch: the block attribute is kept as data but not drawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Invisible'**
+  String get propInvisible;
+
+  /// Property row with a switch: the block attribute has the same value in every reference of the block.
+  ///
+  /// In en, this message translates to:
+  /// **'Constant'**
+  String get propConstant;
+
   /// Properties row: X coordinate of a point object. Usually kept as X.
   ///
   /// In en, this message translates to:
@@ -1087,6 +1117,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit attributes'**
   String get editAttributes;
+
+  /// Title of the dialog that edits the tag, prompt and default of a block attribute; also the Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit attribute definition'**
+  String get editDefinition;
 
   /// Message when the ATTEDIT command runs and no block with attributes is selected.
   ///
@@ -1621,6 +1657,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close corners'**
   String get sheetCloseCorners;
+
+  /// Properties palette: width of a viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get propWidth;
+
+  /// Properties palette: switch that keeps zooming and panning in a viewport from changing what it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'View locked'**
+  String get propViewLocked;
+
+  /// Properties palette: switch for whether a viewport shows the model.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get propViewOn;
+
+  /// Properties palette: names of the layers a viewport hides.
+  ///
+  /// In en, this message translates to:
+  /// **'Frozen layers'**
+  String get propFrozenLayers;
+
+  /// Status bar: how many objects are hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hidden'**
+  String statusHidden(int count);
+
+  /// Page title, heading and file type name: 3D solids.
+  ///
+  /// In en, this message translates to:
+  /// **'Solids'**
+  String get solids;
+
+  /// Heading over the buttons that add a solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get solidAdd;
+
+  /// A box-shaped solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Box'**
+  String get solidBox;
+
+  /// A wedge-shaped solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Wedge'**
+  String get solidWedge;
+
+  /// A cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder'**
+  String get solidCylinder;
+
+  /// A cone, or a cone cut off flat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cone'**
+  String get solidCone;
+
+  /// A sphere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sphere'**
+  String get solidSphere;
+
+  /// A ring-shaped solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Torus'**
+  String get solidTorus;
+
+  /// A solid made by moving an outline up.
+  ///
+  /// In en, this message translates to:
+  /// **'Extrusion'**
+  String get solidExtrusion;
+
+  /// A solid made by turning an outline about a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Revolution'**
+  String get solidRevolution;
+
+  /// Button: extrudes the outline selected in the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Extrude outline'**
+  String get solidExtrude;
+
+  /// Button: revolves the outline selected in the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Revolve outline'**
+  String get solidRevolve;
+
+  /// Hint shown when no outline was selected.
+  ///
+  /// In en, this message translates to:
+  /// **'To extrude or revolve, select closed outlines in the drawing first. A single line selected with them is the axis to revolve about.'**
+  String get solidOutlineHint;
+
+  /// Number field: radius of a cone at its top.
+  ///
+  /// In en, this message translates to:
+  /// **'Top radius'**
+  String get solidTopRadius;
+
+  /// Number field: radius of a torus's tube.
+  ///
+  /// In en, this message translates to:
+  /// **'Tube radius'**
+  String get solidTubeRadius;
+
+  /// Label of a solid's volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get solidVolume;
+
+  /// Tooltip of the button that removes the solid.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete solid'**
+  String get solidDelete;
+
+  /// Menu item: opens a saved file of solids.
+  ///
+  /// In en, this message translates to:
+  /// **'Open solids…'**
+  String get solidOpen;
+
+  /// Menu item: saves the solids to a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Save solids…'**
+  String get solidSave;
+
+  /// Menu item: exports the solids as a STEP file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export STEP…'**
+  String get solidExportStep;
+
+  /// Menu item: exports the solids as an STL file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export STL…'**
+  String get solidExportStl;
+
+  /// Message when Extrude or Revolve is started without a usable selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a closed outline first.'**
+  String get solidNeedsOutline;
+
+  /// Status bar toggle for object snap tracking; short, like OSNAP.
+  ///
+  /// In en, this message translates to:
+  /// **'TRACK'**
+  String get statusTrack;
+
+  /// Tooltip of the object snap tracking toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Object snap tracking (F11)'**
+  String get statusTrackTooltip;
+
+  /// Tooltip of a status bar toggle that has a menu. {mode} is what it toggles.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode}. Right-click for settings'**
+  String statusMenuTooltip(String mode);
 }
 
 class _AppLocalizationsDelegate

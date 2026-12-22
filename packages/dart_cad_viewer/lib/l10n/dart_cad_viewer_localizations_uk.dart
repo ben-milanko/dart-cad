@@ -279,6 +279,9 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get entityTolerance => 'Допуск';
 
   @override
+  String get entityAttributeDefinition => 'Визначення атрибута';
+
+  @override
   String get commandLine => 'Відрізок';
 
   @override
@@ -295,6 +298,15 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Текст';
+
+  @override
+  String get commandAttribute => 'Атрибут';
+
+  @override
+  String get commandBlock => 'Блок';
+
+  @override
+  String get commandInsert => 'Вставити блок';
 
   @override
   String get commandPoint => 'Точка';
@@ -388,6 +400,17 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Точка';
+
+  @override
+  String get helpAttdef =>
+      'Текст, який має власне значення в кожному входженні блоку';
+
+  @override
+  String get helpBlock =>
+      'Створити блок з об\'єктів, щоб вставляти його багаторазово';
+
+  @override
+  String get helpInsert => 'Вставити блок';
 
   @override
   String get helpDimlinear => 'Горизонтальний або вертикальний розмір';
@@ -542,6 +565,31 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Введіть текст';
+
+  @override
+  String get promptAttributeTag => 'Введіть тег атрибута (ім\'я без пробілів)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Введіть запитання, яке ставиться під час вставлення блоку, або натисніть Enter, якщо воно не потрібне';
+
+  @override
+  String get promptAttributeDefault =>
+      'Введіть типове значення або натисніть Enter, якщо його немає';
+
+  @override
+  String get promptBlockName => 'Введіть ім\'я блоку';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Блок \"$name\" уже існує. Замінити його всюди? <Ні>';
+  }
+
+  @override
+  String get promptInsertName => 'Введіть ім\'я блоку, який потрібно вставити';
+
+  @override
+  String get promptInsertionPoint => 'Укажіть точку вставлення';
 
   @override
   String get promptMtextCorner => 'Протилежний кут (або введіть ширину)';
@@ -831,6 +879,23 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
       one: '$countString об’єкт з’єднано в полілінію.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Це ім\'я не можна дати блоку.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Блок \"$name\" не може містити сам себе.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'У цьому кресленні немає блоків. Створіть блок командою BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Блоку \"$name\" немає.';
   }
 
   @override
@@ -1164,4 +1229,347 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Масштабувати об\'єкти за точками вирівнювання? <Ні>';
+
+  @override
+  String get helpMview => 'Показати модель на аркуші у видовому екрані';
+
+  @override
+  String get keywordFit => 'Вписати';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Видові екрани створюються на аркуші. Спочатку відкрийте аркуш.';
+
+  @override
+  String get commandSelectSimilar => 'Вибрати подібні';
+
+  @override
+  String get commandIsolateObjects => 'Ізолювати об’єкти';
+
+  @override
+  String get commandHideObjects => 'Приховати об’єкти';
+
+  @override
+  String get commandShowHidden => 'Показати приховані об’єкти';
+
+  @override
+  String get helpSelectSimilar => 'Вибрати об’єкти, подібні до вказаних';
+
+  @override
+  String get helpIsolateObjects => 'Приховати все, крім указаних об’єктів';
+
+  @override
+  String get helpLayiso => 'Показати лише шари вказаних об’єктів';
+
+  @override
+  String get helpLayuniso => 'Повернути шари, приховані або заблоковані LAYISO';
+
+  @override
+  String get helpLayoff => 'Вимкнути шари вказаних об’єктів';
+
+  @override
+  String get keywordSettings => 'Налаштування';
+
+  @override
+  String get keywordOff => 'Вимкнути';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Той самий тип і: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Інші шари';
+
+  @override
+  String get noteNothingHidden => 'Прихованих об’єктів немає';
+
+  @override
+  String get noteNoIsolatedLayers => 'Немає шарів для повернення';
+
+  @override
+  String get keywordLayer => 'Шар';
+
+  @override
+  String get keywordColor => 'Колір';
+
+  @override
+  String get keywordLinetype => 'Тип ліній';
+
+  @override
+  String get keywordLineweight => 'Вага ліній';
+
+  @override
+  String get keywordName => 'Ім’я';
+
+  @override
+  String get keywordLock => 'Заблокувати';
+
+  @override
+  String get commandDonut => 'Кільце';
+
+  @override
+  String get helpSpline => 'Гладка крива через точки';
+
+  @override
+  String get helpXline => 'Допоміжна пряма без кінців';
+
+  @override
+  String get helpRay => 'Лінія від точки без кінця';
+
+  @override
+  String get helpDonut => 'Зафарбоване кільце або круг';
+
+  @override
+  String get helpList => 'Показати шар, розташування й розмір об\'єктів';
+
+  @override
+  String get helpId => 'Показати координати точки';
+
+  @override
+  String get keywordHorizontal => 'Горизонтальна';
+
+  @override
+  String get keywordVertical => 'Вертикальна';
+
+  @override
+  String get keywordBisect => 'Бісектриса';
+
+  @override
+  String get keywordThrough => 'Через точку';
+
+  @override
+  String get keywordMethod => 'Метод';
+
+  @override
+  String get keywordFitPoints => 'Визначальні';
+
+  @override
+  String get keywordControl => 'Керувальні';
+
+  @override
+  String get promptThroughPoint => 'Точка, через яку проходить лінія';
+
+  @override
+  String get promptXlineAngle => 'Кут прямої <0>';
+
+  @override
+  String get promptSelectLine => 'Виберіть пряму лінію';
+
+  @override
+  String get promptAngleVertex => 'Вершина кута';
+
+  @override
+  String get promptAngleStart => 'Початкова точка кута';
+
+  @override
+  String get promptAngleEnd => 'Кінцева точка кута';
+
+  @override
+  String get promptOffsetOrThrough => 'Відстань зміщення <Через точку>';
+
+  @override
+  String get noteNotALine => 'Цей об\'єкт не пряма лінія';
+
+  @override
+  String get promptSplineMethod =>
+      'Будувати через визначальні точки чи за керувальними вершинами?';
+
+  @override
+  String get promptFirstControlPoint => 'Перша керувальна вершина';
+
+  @override
+  String get promptNextControlPoint => 'Наступна керувальна вершина';
+
+  @override
+  String get promptStartTangent =>
+      'Дотична на початку (Enter: природний кінець)';
+
+  @override
+  String get promptEndTangent => 'Дотична в кінці (Enter: природний кінець)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Внутрішній діаметр <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Зовнішній діаметр <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Центр кільця (Enter для завершення)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Об\'єктів: $countString, загальна довжина $length';
+  }
+
+  @override
+  String get helpDimradius => 'Радіус кола або дуги';
+
+  @override
+  String get helpDimdiameter => 'Діаметр кола або дуги';
+
+  @override
+  String get helpDimangular => 'Кут між відрізками, дуги або при вершині';
+
+  @override
+  String get helpDimordinate => 'Координата X або Y точки';
+
+  @override
+  String get helpDimcontinue => 'Розмірний ланцюг від останнього розміру';
+
+  @override
+  String get helpDimbaseline =>
+      'Розміри від того самого початку, що й останній';
+
+  @override
+  String get keywordAligned => 'Паралельний';
+
+  @override
+  String get keywordAngular => 'Кутовий';
+
+  @override
+  String get keywordOrdinate => 'Ординатний';
+
+  @override
+  String get keywordContinue => 'Продовжити';
+
+  @override
+  String get keywordBaseline => 'Базовий';
+
+  @override
+  String get keywordSelect => 'Вибрати';
+
+  @override
+  String get keywordXdatum => 'Координата X';
+
+  @override
+  String get keywordYdatum => 'Координата Y';
+
+  @override
+  String get promptDimArc => 'Виберіть дугу або коло';
+
+  @override
+  String get promptDimAngle =>
+      'Виберіть дугу, коло або відрізок (Enter, щоб указати вершину)';
+
+  @override
+  String get promptDimSecondLine => 'Виберіть другий відрізок';
+
+  @override
+  String get promptDimVertex => 'Вершина кута';
+
+  @override
+  String get promptDimAngleFirst => 'Перша кінцева точка кута';
+
+  @override
+  String get promptDimAngleSecond => 'Друга кінцева точка кута';
+
+  @override
+  String get promptDimArcLocation => 'Положення розмірної дуги';
+
+  @override
+  String get promptDimFeature => 'Укажіть вимірювану точку';
+
+  @override
+  String get promptDimLeaderEnd => 'Кінцева точка виноски';
+
+  @override
+  String get promptDimSelect =>
+      'Виберіть розмір для продовження біля потрібного кінця';
+
+  @override
+  String get noteDimArc => 'Виберіть дугу або коло.';
+
+  @override
+  String get noteDimAngle => 'Виберіть дугу, коло або відрізок.';
+
+  @override
+  String get noteDimLine => 'Виберіть відрізок.';
+
+  @override
+  String get noteDimParallel => 'Ці відрізки паралельні, кута між ними немає.';
+
+  @override
+  String get noteDimNone => 'Поки що немає розміру, який можна продовжити.';
+
+  @override
+  String get noteDimContinue =>
+      'Розміри радіуса й діаметра продовжити не можна.';
+
+  @override
+  String get commandPedit => 'Редагувати полілінію';
+
+  @override
+  String get helpPedit =>
+      'Змінити полілінію: з\'єднання, ширина, вершини, криві';
+
+  @override
+  String get keywordOpen => 'Розімкнути';
+
+  @override
+  String get keywordDecurve => 'Випрямити';
+
+  @override
+  String get keywordReverse => 'Обернути';
+
+  @override
+  String get keywordAddVertex => 'Додати вершину';
+
+  @override
+  String get keywordRemoveVertex => 'Видалити вершину';
+
+  @override
+  String get keywordMultiple => 'Кілька';
+
+  @override
+  String get promptPedit => 'Виберіть полілінію, відрізок або дугу';
+
+  @override
+  String get promptPeditOption => 'Виберіть, що змінити (Enter для завершення)';
+
+  @override
+  String get promptPeditWidth => 'Нова ширина всіх сегментів';
+
+  @override
+  String get promptAddVertex =>
+      'Клацніть полілінію там, де потрібна вершина (Enter, коли закінчите)';
+
+  @override
+  String get promptPlaceVertex => 'Розташування нової вершини';
+
+  @override
+  String get promptRemoveVertex =>
+      'Клацніть вершину, щоб видалити її (Enter, коли закінчите)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Так можна змінювати лише полілінії, відрізки й дуги';
+
+  @override
+  String get notePeditNoCurve => 'Для кривої потрібно щонайменше три точки';
+
+  @override
+  String get noteVertexNeeded => 'Полілінії потрібні решта вершин';
+
+  @override
+  String get osnapTangent => 'Дотична';
+
+  @override
+  String get osnapNone => 'Немає';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Тут не знайдено: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Значення Z не враховано';
 }

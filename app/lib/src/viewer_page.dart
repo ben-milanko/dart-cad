@@ -27,6 +27,8 @@ import 'recent_files.dart';
 import 'safe_save.dart';
 import 'sheet_metal_model.dart';
 import 'sheet_metal_page.dart';
+import 'solid_model.dart';
+import 'solids_page.dart';
 import 'shx_fonts.dart';
 import 'sibling_files.dart';
 import 'text_prompt.dart';
@@ -90,8 +92,9 @@ class _ViewerPageState extends State<ViewerPage> {
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
   CadClipboard? _clipboard;
 
-  /// The sheet metal part last worked on, to come back to.
+  /// The sheet metal part and the solids last worked on, to come back to.
   SheetMetalModel? _part;
+  SolidModel? _solids;
 
   late final AppLifecycleListener _lifecycle;
   late final void Function() _removeUnloadGuard;
@@ -118,7 +121,9 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   bool get _unsaved =>
-      (_controller?.session.dirty ?? false) || (_part?.dirty ?? false);
+      (_controller?.session.dirty ?? false) ||
+      (_part?.dirty ?? false) ||
+      (_solids?.dirty ?? false);
 
   /// Desktop: the window is closing or the app is quitting.
   Future<AppExitResponse> _exitRequested() async =>
@@ -237,6 +242,7 @@ class _ViewerPageState extends State<ViewerPage> {
       _path = path;
       _lossyPath = lossy ? path : null;
       _part = null;
+      _solids = null;
     });
     old?.dispose();
     WidgetsBinding.instance.addPostFrameCallback(
@@ -254,12 +260,24 @@ class _ViewerPageState extends State<ViewerPage> {
           strings: cadL10n(context),
         )
         ..hostCommands.addAll({
-          'SHEETMETAL': _sheetMetal,
-          'SM': _sheetMetal,
+          for (final n in ['SHEETMETAL', 'SM']) n: _sheetMetal,
+          for (final n in ['SOLIDS', '3D']) n: _openSolids,
+          for (final (kind, names) in [
+            (SolidKind.box, ['BOX']),
+            (SolidKind.wedge, ['WEDGE', 'WE']),
+            (SolidKind.cylinder, ['CYLINDER', 'CYL']),
+            (SolidKind.cone, ['CONE']),
+            (SolidKind.sphere, ['SPHERE']),
+            (SolidKind.torus, ['TORUS', 'TOR']),
+            (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
+            (SolidKind.revolution, ['REVOLVE', 'REV']),
+          ])
+            for (final n in names) n: () => _openSolids(kind),
           // AutoCAD's names, old and new.
           for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
             name: _editAttributes,
-        });
+        })
+        ..copyAidsFrom(_controller);
 
   /// Edits the attributes of the selected block.
   void _editAttributes() {
@@ -318,6 +336,44 @@ class _ViewerPageState extends State<ViewerPage> {
           name: baseNameWithoutExtension(_name ?? _l.untitled),
           onOpen: (m) => _part = m,
           onPlace: (flat) => _placeFlat(c, flat),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {}); // the unsaved state may have changed
+    _focusCanvas();
+  }
+
+  /// Opens the page of solids, adding one of [kind] first if given. The
+  /// outlines selected in the drawing can be extruded and revolved there.
+  Future<void> _openSolids([SolidKind? kind]) async {
+    final c = _controller;
+    if (c == null) return;
+    final sketch = SolidSketch.from(c.selection);
+    if (sketch == null && (kind?.hasOutline ?? false)) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(_l.solidNeedsOutline)));
+      return;
+    }
+    final m = _solids ??= SolidModel(units: c.drawing.units);
+    switch (kind) {
+      case null:
+        break;
+      case SolidKind.extrusion:
+        m.extrude(sketch!);
+      case SolidKind.revolution:
+        m.revolve(sketch!);
+      default:
+        m.add(kind);
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => SolidsPage(
+          model: m,
+          name: baseNameWithoutExtension(_name ?? _l.untitled),
+          sketch: sketch,
+          onOpen: (m) => _solids = m,
         ),
       ),
     );
@@ -650,16 +706,40 @@ class _ViewerPageState extends State<ViewerPage> {
     c.paste(clip, CadTransforms.move(dx, dy), label: _l.undoPaste);
   }
 
+  /// Offers a snap for the next point only.
+  Future<void> _snapMenu(Offset global) async {
+    final c = _controller;
+    if (c == null) return;
+    final s = cadL10n(context);
+    final pick = await _menuAt<({CadOsnapMode? mode})>(context, global, [
+      for (final m in [...CadOsnapMode.values, null])
+        PopupMenuItem(
+          value: (mode: m),
+          height: 32,
+          child: Text(m == null ? s.osnapNone : osnapLabel(m, s)),
+        ),
+    ]);
+    if (pick != null && c.takesPoint) c.snapOnce(pick.mode);
+    _focusCanvas();
+  }
+
   Future<void> _contextMenu(Offset global) async {
     final c = _controller;
     if (c == null) return;
     final has = c.selection.isNotEmpty;
     final last = c.lastCommand;
     final l = _l;
-    final undoLabel = c.session.undoLabel;
+    final undoLabel = c.undoLabel;
     // Paste goes where the menu was opened, not where its item was clicked.
     final canvas = _canvasFocus.context?.findRenderObject() as RenderBox?;
     final at = canvas == null ? null : c.toWorld(canvas.globalToLocal(global));
+    // Only a mouse opens this, so its rows can be low, for more to fit.
+    PopupMenuItem<String> item({
+      required String value,
+      required Widget child,
+      bool enabled = true,
+    }) =>
+        PopupMenuItem(value: value, enabled: enabled, height: 32, child: child);
     final pick = await showMenu<String>(
       context: context,
       position: RelativeRect.fromLTRB(
@@ -669,17 +749,26 @@ class _ViewerPageState extends State<ViewerPage> {
         global.dy,
       ),
       items: [
-        if (last != null)
-          PopupMenuItem(value: last, child: Text(l.repeatCommand(last))),
-        PopupMenuItem(
+        if (last != null) item(value: last, child: Text(l.repeatCommand(last))),
+        item(
           value: 'U',
-          enabled: c.session.canUndo,
+          enabled: c.canUndo,
           child: Text(undoLabel == null ? l.undo : l.undoNamed(undoLabel)),
         ),
         if (has) ...[
           const PopupMenuDivider(),
+          for (final command in const [
+            'SELECTSIMILAR',
+            'ISOLATEOBJECTS',
+            'HIDEOBJECTS',
+          ])
+            item(
+              value: command,
+              child: Text(commandLabel(command, cadL10n(context))),
+            ),
+          const PopupMenuDivider(),
           for (final it in modifyItems.where((it) => it.inContextMenu))
-            PopupMenuItem(
+            item(
               value: it.command,
               child: Row(
                 children: [
@@ -690,15 +779,20 @@ class _ViewerPageState extends State<ViewerPage> {
               ),
             ),
           const PopupMenuDivider(),
-          PopupMenuItem(value: '_cut', child: Text(l.cut)),
+          item(value: '_cut', child: Text(l.cut)),
           if (_clipboard != null)
-            PopupMenuItem(value: '_paste', child: Text(l.undoPaste)),
-          PopupMenuItem(value: '_deselect', child: Text(l.deselectAll)),
+            item(value: '_paste', child: Text(l.undoPaste)),
+          item(value: '_deselect', child: Text(l.deselectAll)),
         ] else ...[
           if (_clipboard != null)
-            PopupMenuItem(value: '_paste', child: Text(l.undoPaste)),
-          PopupMenuItem(value: '_all', child: Text(l.selectAll)),
+            item(value: '_paste', child: Text(l.undoPaste)),
+          item(value: '_all', child: Text(l.selectAll)),
         ],
+        if (c.hiddenCount > 0)
+          item(
+            value: 'UNISOLATEOBJECTS',
+            child: Text(cadL10n(context).commandShowHidden),
+          ),
       ],
     );
     if (pick == null) return;
@@ -852,6 +946,7 @@ class _ViewerPageState extends State<ViewerPage> {
       _name = null;
       _error = null;
       _part = null;
+      _solids = null;
     });
     old?.dispose();
   }
@@ -923,6 +1018,7 @@ class _ViewerPageState extends State<ViewerPage> {
                                                       ?.handleKey(e) ??
                                                   false,
                                         onContextMenu: _contextMenu,
+                                        onSnapMenu: _snapMenu,
                                         onEntityDoubleTap: (e) =>
                                             editEntityDialog(context, c, e),
                                       ),
@@ -1213,10 +1309,24 @@ class _ViewerPageState extends State<ViewerPage> {
     );
   }
 
-  Widget _sheetMetalButton() => IconButton(
-    tooltip: '${_l.sheetMetal} (SM)',
-    icon: const Icon(Icons.view_in_ar),
-    onPressed: _sheetMetal,
+  Widget _threeDButton() => MenuAnchor(
+    menuChildren: [
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.view_in_ar, size: 18),
+        onPressed: _openSolids,
+        child: Text('${_l.solids} (3D)'),
+      ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.layers_outlined, size: 18),
+        onPressed: _sheetMetal,
+        child: Text('${_l.sheetMetal} (SM)'),
+      ),
+    ],
+    builder: (context, menu, _) => IconButton(
+      tooltip: '3D',
+      icon: const Icon(Icons.view_in_ar),
+      onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+    ),
   );
 
   List<Widget> _wideActions(CadViewController c, {required bool roomy}) => [
@@ -1245,7 +1355,7 @@ class _ViewerPageState extends State<ViewerPage> {
         icon: const Icon(Icons.find_in_page_outlined),
         onPressed: _find,
       ),
-    if (c.editable) _sheetMetalButton(),
+    if (c.editable) _threeDButton(),
     _DisplayMenu(controller: c),
     _InfoButton(controller: c, onPressed: _info),
     IconButton(
@@ -1258,7 +1368,7 @@ class _ViewerPageState extends State<ViewerPage> {
   ];
 
   List<Widget> _compactActions(CadViewController c) => [
-    if (c.editable) _sheetMetalButton(),
+    if (c.editable) _threeDButton(),
     _InfoButton(controller: c, onPressed: _info),
     _DisplayMenu(controller: c),
   ];
@@ -1333,9 +1443,11 @@ class _UndoRedo extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: s.canUndo ? l.undoNamed(s.undoLabel ?? '') : l.undo,
+            tooltip: controller.canUndo
+                ? l.undoNamed(controller.undoLabel ?? '')
+                : l.undo,
             icon: const Icon(Icons.undo),
-            onPressed: s.canUndo ? onUndo : null,
+            onPressed: controller.canUndo ? onUndo : null,
           ),
           IconButton(
             tooltip: s.canRedo ? l.redoNamed(s.redoLabel ?? '') : l.redo,
@@ -1717,7 +1829,7 @@ class _ToolHint extends StatelessWidget {
       builder: (context, _) {
         final m = c.measurement;
         final cmd = c.command;
-        if (showCommand && cmd != null) {
+        if (showCommand && cmd != null && c.tool != CadTool.zoomWindow) {
           return _CommandPill(controller: c);
         }
         final String? text = switch (c.tool) {
@@ -1821,6 +1933,13 @@ class _StatusBar extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    if (c.hiddenCount > 0)
+                      _Toggle(
+                        label: l.statusHidden(c.hiddenCount),
+                        tooltip: cadL10n(context).commandShowHidden,
+                        on: true,
+                        onTap: () => c.runCommand('UNISOLATEOBJECTS'),
+                      ),
                   ],
                 ),
               ),
@@ -1862,15 +1981,47 @@ class _StatusBar extends StatelessWidget {
                       ),
                       _Toggle(
                         label: l.statusPolar,
-                        tooltip: l.statusPolarTooltip,
+                        tooltip: l.statusMenuTooltip(
+                          l.statusPolarTooltip(_degrees(context, c.polarStep)),
+                        ),
                         on: c.polarOn,
                         onTap: c.togglePolar,
+                        onMenu: (at) async {
+                          final pick = await _menuAt<double>(context, at, [
+                            for (final a in _polarSteps)
+                              CheckedPopupMenuItem(
+                                value: a,
+                                checked: (a - c.polarStep).abs() < 1e-9,
+                                child: Text(_degrees(context, a)),
+                              ),
+                          ]);
+                          if (pick != null) c.setPolarStep(pick);
+                        },
                       ),
                       _Toggle(
                         label: l.statusOsnap,
-                        tooltip: l.statusOsnapTooltip,
+                        tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
                         on: c.osnapOn,
                         onTap: c.toggleOsnap,
+                        onMenu: (at) async {
+                          final s = cadL10n(context);
+                          final m = await _menuAt<CadOsnapMode>(context, at, [
+                            for (final m in CadOsnapMode.values)
+                              CheckedPopupMenuItem(
+                                value: m,
+                                checked: c.osnapModes.contains(m),
+                                child: Text(osnapLabel(m, s)),
+                              ),
+                          ]);
+                          if (m == null) return;
+                          c.setOsnapMode(m, !c.osnapModes.contains(m));
+                        },
+                      ),
+                      _Toggle(
+                        label: l.statusTrack,
+                        tooltip: l.statusTrackTooltip,
+                        on: c.trackOn,
+                        onTap: c.toggleTrack,
                       ),
                       _Toggle(
                         label: l.statusOrtho,
@@ -1890,6 +2041,23 @@ class _StatusBar extends StatelessWidget {
   }
 }
 
+/// The angles polar tracking can go by, as in AutoCAD.
+const _polarSteps = [90.0, 45.0, 30.0, 22.5, 18.0, 15.0, 10.0, 5.0];
+
+String _degrees(BuildContext context, double a) =>
+    '${formatDecimal(a, a == a.roundToDouble() ? 0 : 1, cadL10n(context).localeName)}°';
+
+/// A menu with its corner at [global].
+Future<T?> _menuAt<T>(
+  BuildContext context,
+  Offset global,
+  List<PopupMenuEntry<T>> items,
+) => showMenu<T>(
+  context: context,
+  position: RelativeRect.fromLTRB(global.dx, global.dy, global.dx, global.dy),
+  items: items,
+);
+
 /// A status-bar mode toggle (OSNAP, ORTHO).
 class _Toggle extends StatelessWidget {
   const _Toggle({
@@ -1897,10 +2065,14 @@ class _Toggle extends StatelessWidget {
     required this.tooltip,
     required this.on,
     required this.onTap,
+    this.onMenu,
   });
   final String label, tooltip;
   final bool on;
   final VoidCallback onTap;
+
+  /// Right-click or long press, for the mode's settings.
+  final ValueChanged<Offset>? onMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -1909,6 +2081,15 @@ class _Toggle extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
+        onSecondaryTapUp: onMenu == null
+            ? null
+            : (d) => onMenu!(d.globalPosition),
+        onLongPress: onMenu == null
+            ? null
+            : () {
+                final box = context.findRenderObject()! as RenderBox;
+                onMenu!(box.localToGlobal(Offset.zero));
+              },
         borderRadius: BorderRadius.circular(4),
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
@@ -1943,7 +2124,7 @@ class _CommandPill extends StatelessWidget {
     final c = controller;
     final v = await promptText(
       context,
-      title: c.command?.prompt ?? '',
+      title: c.commandPrompt ?? '',
       hint: appL10n(context).valueHint,
     );
     if (v != null) c.commandInput(v);
@@ -1969,7 +2150,7 @@ class _CommandPill extends StatelessWidget {
             spacing: 4,
             children: [
               Text(
-                [?cmd.result, '${cmd.name}: ${cmd.prompt}'].join('\n'),
+                [?cmd.result, '${cmd.name}: ${c.commandPrompt}'].join('\n'),
                 style: theme.textTheme.bodyMedium?.copyWith(color: on),
               ),
               for (final k in cmd.options)

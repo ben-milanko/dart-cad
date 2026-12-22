@@ -120,6 +120,20 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   and paste** Cmd/Ctrl+X, C and V (pastes at the cursor). While a text
   field has focus these keys edit its text instead.
 
+## Solids
+
+- Type `BOX`, `WEDGE`, `CYLINDER` (`CYL`), `CONE`, `SPHERE` or `TORUS`, or
+  open Solids from the 3D button (`3D`). Each new solid is placed beside the
+  others.
+- Select closed outlines and type `EXTRUDE` (`EXT`) or `REVOLVE` (`REV`).
+  Outlines inside another are holes. A single line selected with them is the
+  axis to revolve about; without one it is the outlines' left side.
+- Click a solid in the view or in the list to change its sizes, position and
+  rotation, or to delete it. The panel shows its volume.
+- Save the solids as a `.dcsolid` file, or export STEP (exact faces, for
+  other CAD programs) or STL (triangles, for 3D printing), in millimetres.
+- Solids are not stored in the drawing, and can't be joined or cut yet.
+
 ## Sheet metal
 
 Select a closed outline (closed shapes inside it become holes) and press the

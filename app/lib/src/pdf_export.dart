@@ -35,8 +35,8 @@ const pdfPapers = {
 };
 
 /// Makes the PDF, off the UI thread where the platform allows it. Layers
-/// show as they do in [c]. Fonts come from [fontFolders], and [language] is
-/// the UI's.
+/// and hidden objects are as they are in [c]. Fonts come from [fontFolders],
+/// and [language] is the UI's.
 Future<CadPdfResult> makePdf(
   CadViewController c,
   PdfChoices choices, {
@@ -58,6 +58,7 @@ Future<CadPdfResult> makePdf(
       for (final name in {...c.layers, for (final l in d.layers.values) l.name})
         if (!c.isLayerVisible(name)) name.toUpperCase(),
     },
+    hiddenObjects: c.hiddenObjects,
     paper: choices.paper,
     colors: choices.colors,
     title: title,
@@ -70,6 +71,7 @@ typedef _Job = ({
   CadDrawing drawing,
   List<CadLayout?> sheets,
   Set<String> hidden,
+  Set<CadEntity> hiddenObjects,
   CadPaper? paper,
   CadPdfColors colors,
   String title,
@@ -89,6 +91,7 @@ CadPdfResult _make(_Job job) {
       paper: job.paper,
       colors: job.colors,
       title: job.title,
+      hidden: job.hiddenObjects,
       isLayerVisible: (layer) => !job.hidden.contains(layer.toUpperCase()),
       fontLookup: fonts?.find,
       fontsFor: fonts?.fontsFor,

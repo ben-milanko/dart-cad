@@ -77,6 +77,15 @@ void main() {
       expect(picked.pages.map((p) => p.layout?.name), [null, '3']);
     });
 
+    test('leaves hidden objects out, also in viewports', () {
+      final gone = line(1, 2, 3, 4), kept = line(5, 6, 7, 8);
+      final d = CadDrawing(modelSpace: [gone, kept]);
+      final r = exportCadPdf(d, options: CadPdfOptions(hidden: {gone}));
+      expect('l\n'.allMatches(contentOf(r)), hasLength(1));
+      final all = exportCadPdf(d);
+      expect('l\n'.allMatches(contentOf(all)), hasLength(2));
+    });
+
     test('model space, on A3, when no layout has anything on it', () {
       final r = exportCadPdf(CadDrawing(modelSpace: [line(5, 5, 45, 25)]));
       expect(r.pages.single.layout, isNull);
@@ -364,8 +373,10 @@ void main() {
       // Each window shows one line: 1:10.
       expect('15 50 m\n25 50 l\nS\nQ\n'.allMatches(c), hasLength(1));
       expect('60 45 m\n60 55 l\nS\nQ\n'.allMatches(c), hasLength(1));
-      // Q puts the colour back too, so it is set in each and after.
-      expect('0 0 0 RG'.allMatches(c), hasLength(3));
+      // Q puts the colour back too, so it is set again after the first.
+      expect('0 0 0 RG'.allMatches(c), hasLength(2));
+      // The border of the first, which plots with its layer.
+      expect(c, contains('10 40 m\n30 40 l\n30 60 l\n10 60 l\n'));
     });
   });
 

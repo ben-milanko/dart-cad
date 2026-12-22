@@ -478,8 +478,13 @@
   "@statusSnapTooltip": {
     "description": "Status bar tooltip; F9 is the key."
   },
-  "statusPolarTooltip": "Polar tracking, 45° (F10)",
+  "statusPolarTooltip": "Polar tracking, {angle} (F10)",
   "@statusPolarTooltip": {
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      }
+    },
     "description": "Status bar tooltip; F10 is the key."
   },
   "statusOsnapTooltip": "Object snap (F3)",
@@ -776,6 +781,26 @@
   "@propAttribute": {
     "description": "Properties row: a block attribute value."
   },
+  "propTag": "Tag",
+  "@propTag": {
+    "description": "Property row and dialog field: the name of a block attribute."
+  },
+  "propPrompt": "Prompt",
+  "@propPrompt": {
+    "description": "Property row and dialog field: the question asked for a block attribute."
+  },
+  "propDefault": "Default",
+  "@propDefault": {
+    "description": "Property row and dialog field: the value a block attribute has unless another is given."
+  },
+  "propInvisible": "Invisible",
+  "@propInvisible": {
+    "description": "Property row with a switch: the block attribute is kept as data but not drawn."
+  },
+  "propConstant": "Constant",
+  "@propConstant": {
+    "description": "Property row with a switch: the block attribute has the same value in every reference of the block."
+  },
   "propPointX": "X",
   "@propPointX": {
     "description": "Properties row: X coordinate of a point object. Usually kept as X."
@@ -799,6 +824,10 @@
   "editAttributes": "Edit attributes",
   "@editAttributes": {
     "description": "Title of the dialog that edits a block's attribute values, followed by a colon and the block's name; also the Undo label."
+  },
+  "editDefinition": "Edit attribute definition",
+  "@editDefinition": {
+    "description": "Title of the dialog that edits the tag, prompt and default of a block attribute; also the Undo label."
   },
   "attributesNeedBlock": "Select a block that has attributes first.",
   "@attributesNeedBlock": {
@@ -1186,5 +1215,135 @@
   "sheetCloseCorners": "Close corners",
   "@sheetCloseCorners": {
     "description": "Button: closes every open corner between two flanges."
+  },
+  "propWidth": "Width",
+  "@propWidth": {
+    "description": "Properties palette: width of a viewport."
+  },
+  "propViewLocked": "View locked",
+  "@propViewLocked": {
+    "description": "Properties palette: switch that keeps zooming and panning in a viewport from changing what it shows."
+  },
+  "propViewOn": "On",
+  "@propViewOn": {
+    "description": "Properties palette: switch for whether a viewport shows the model."
+  },
+  "propFrozenLayers": "Frozen layers",
+  "@propFrozenLayers": {
+    "description": "Properties palette: names of the layers a viewport hides."
+  },
+  "statusHidden": "{count} hidden",
+  "@statusHidden": {
+    "description": "Status bar: how many objects are hidden.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "solids": "Solids",
+  "@solids": {
+    "description": "Page title, heading and file type name: 3D solids."
+  },
+  "solidAdd": "Add",
+  "@solidAdd": {
+    "description": "Heading over the buttons that add a solid."
+  },
+  "solidBox": "Box",
+  "@solidBox": {
+    "description": "A box-shaped solid."
+  },
+  "solidWedge": "Wedge",
+  "@solidWedge": {
+    "description": "A wedge-shaped solid."
+  },
+  "solidCylinder": "Cylinder",
+  "@solidCylinder": {
+    "description": "A cylinder."
+  },
+  "solidCone": "Cone",
+  "@solidCone": {
+    "description": "A cone, or a cone cut off flat."
+  },
+  "solidSphere": "Sphere",
+  "@solidSphere": {
+    "description": "A sphere."
+  },
+  "solidTorus": "Torus",
+  "@solidTorus": {
+    "description": "A ring-shaped solid."
+  },
+  "solidExtrusion": "Extrusion",
+  "@solidExtrusion": {
+    "description": "A solid made by moving an outline up."
+  },
+  "solidRevolution": "Revolution",
+  "@solidRevolution": {
+    "description": "A solid made by turning an outline about a line."
+  },
+  "solidExtrude": "Extrude outline",
+  "@solidExtrude": {
+    "description": "Button: extrudes the outline selected in the drawing."
+  },
+  "solidRevolve": "Revolve outline",
+  "@solidRevolve": {
+    "description": "Button: revolves the outline selected in the drawing."
+  },
+  "solidOutlineHint": "To extrude or revolve, select closed outlines in the drawing first. A single line selected with them is the axis to revolve about.",
+  "@solidOutlineHint": {
+    "description": "Hint shown when no outline was selected."
+  },
+  "solidTopRadius": "Top radius",
+  "@solidTopRadius": {
+    "description": "Number field: radius of a cone at its top."
+  },
+  "solidTubeRadius": "Tube radius",
+  "@solidTubeRadius": {
+    "description": "Number field: radius of a torus's tube."
+  },
+  "solidVolume": "Volume",
+  "@solidVolume": {
+    "description": "Label of a solid's volume."
+  },
+  "solidDelete": "Delete solid",
+  "@solidDelete": {
+    "description": "Tooltip of the button that removes the solid."
+  },
+  "solidOpen": "Open solids…",
+  "@solidOpen": {
+    "description": "Menu item: opens a saved file of solids."
+  },
+  "solidSave": "Save solids…",
+  "@solidSave": {
+    "description": "Menu item: saves the solids to a file."
+  },
+  "solidExportStep": "Export STEP…",
+  "@solidExportStep": {
+    "description": "Menu item: exports the solids as a STEP file."
+  },
+  "solidExportStl": "Export STL…",
+  "@solidExportStl": {
+    "description": "Menu item: exports the solids as an STL file."
+  },
+  "solidNeedsOutline": "Select a closed outline first.",
+  "@solidNeedsOutline": {
+    "description": "Message when Extrude or Revolve is started without a usable selection."
+  },
+  "statusTrack": "TRACK",
+  "@statusTrack": {
+    "description": "Status bar toggle for object snap tracking; short, like OSNAP."
+  },
+  "statusTrackTooltip": "Object snap tracking (F11)",
+  "@statusTrackTooltip": {
+    "description": "Tooltip of the object snap tracking toggle."
+  },
+  "statusMenuTooltip": "{mode}. Right-click for settings",
+  "@statusMenuTooltip": {
+    "description": "Tooltip of a status bar toggle that has a menu. {mode} is what it toggles.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
   }
 }

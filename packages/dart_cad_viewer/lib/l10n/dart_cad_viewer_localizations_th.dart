@@ -277,6 +277,9 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get entityTolerance => 'พิกัดความเผื่อ';
 
   @override
+  String get entityAttributeDefinition => 'นิยามแอตทริบิวต์';
+
+  @override
   String get commandLine => 'เส้นตรง';
 
   @override
@@ -293,6 +296,15 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'ข้อความ';
+
+  @override
+  String get commandAttribute => 'แอตทริบิวต์';
+
+  @override
+  String get commandBlock => 'บล็อก';
+
+  @override
+  String get commandInsert => 'แทรกบล็อก';
 
   @override
   String get commandPoint => 'จุด';
@@ -386,6 +398,15 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'จุด';
+
+  @override
+  String get helpAttdef => 'ข้อความที่การอ้างอิงบล็อกแต่ละตัวมีค่าของตัวเอง';
+
+  @override
+  String get helpBlock => 'สร้างบล็อกจากวัตถุเพื่อแทรกซ้ำได้หลายครั้ง';
+
+  @override
+  String get helpInsert => 'แทรกบล็อก';
 
   @override
   String get helpDimlinear => 'มิติแนวนอนหรือแนวตั้ง';
@@ -539,6 +560,31 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'ป้อนข้อความ';
+
+  @override
+  String get promptAttributeTag =>
+      'ป้อนแท็กของแอตทริบิวต์ (ชื่อ ไม่มีช่องว่าง)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'ป้อนคำถามที่จะถามเมื่อแทรกบล็อก หรือกด Enter หากไม่มี';
+
+  @override
+  String get promptAttributeDefault => 'ป้อนค่าเริ่มต้น หรือกด Enter หากไม่มี';
+
+  @override
+  String get promptBlockName => 'ป้อนชื่อสำหรับบล็อก';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'มีบล็อก \"$name\" อยู่แล้ว แทนที่ทุกแห่งหรือไม่ <ไม่>';
+  }
+
+  @override
+  String get promptInsertName => 'ป้อนชื่อบล็อกที่จะแทรก';
+
+  @override
+  String get promptInsertionPoint => 'ระบุจุดแทรก';
 
   @override
   String get promptMtextCorner => 'ระบุมุมตรงข้าม (หรือพิมพ์ความกว้าง)';
@@ -815,6 +861,22 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
       other: 'เชื่อมวัตถุ $countString ชิ้นเป็นโพลีไลน์แล้ว',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'ใช้ชื่อนี้เป็นชื่อบล็อกไม่ได้';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'บล็อก \"$name\" ไม่สามารถมีตัวเองอยู่ภายในได้';
+  }
+
+  @override
+  String get noteNoBlocks => 'แบบเขียนนี้ไม่มีบล็อก สร้างด้วยคำสั่ง BLOCK';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'ไม่มีบล็อก \"$name\"';
   }
 
   @override
@@ -1142,4 +1204,342 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => 'ปรับขนาดวัตถุตามจุดจัดแนวหรือไม่ <ไม่>';
+
+  @override
+  String get helpMview => 'แสดงโมเดลบนเลย์เอาต์ในวิวพอร์ต';
+
+  @override
+  String get keywordFit => 'พอดี';
+
+  @override
+  String get noteViewportOnLayout =>
+      'วิวพอร์ตต้องอยู่บนเลย์เอาต์ เปิดเลย์เอาต์ก่อน';
+
+  @override
+  String get commandSelectSimilar => 'เลือกวัตถุที่คล้ายกัน';
+
+  @override
+  String get commandIsolateObjects => 'แยกแสดงวัตถุ';
+
+  @override
+  String get commandHideObjects => 'ซ่อนวัตถุ';
+
+  @override
+  String get commandShowHidden => 'แสดงวัตถุที่ซ่อน';
+
+  @override
+  String get helpSelectSimilar => 'เลือกวัตถุที่คล้ายกับที่เลือกไว้';
+
+  @override
+  String get helpIsolateObjects => 'ซ่อนทุกอย่างยกเว้นวัตถุที่เลือก';
+
+  @override
+  String get helpLayiso => 'แสดงเฉพาะเลเยอร์ของวัตถุที่เลือก';
+
+  @override
+  String get helpLayuniso => 'นำเลเยอร์ที่ LAYISO ซ่อนหรือล็อกกลับมา';
+
+  @override
+  String get helpLayoff => 'ปิดเลเยอร์ของวัตถุที่เลือก';
+
+  @override
+  String get keywordSettings => 'การตั้งค่า';
+
+  @override
+  String get keywordOff => 'ปิด';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'ชนิดเดียวกันและ: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'เลเยอร์อื่น';
+
+  @override
+  String get noteNothingHidden => 'ไม่มีวัตถุที่ซ่อนอยู่';
+
+  @override
+  String get noteNoIsolatedLayers => 'ไม่มีเลเยอร์ให้นำกลับมา';
+
+  @override
+  String get keywordLayer => 'เลเยอร์';
+
+  @override
+  String get keywordColor => 'สี';
+
+  @override
+  String get keywordLinetype => 'ชนิดเส้น';
+
+  @override
+  String get keywordLineweight => 'ความหนาเส้น';
+
+  @override
+  String get keywordName => 'ชื่อ';
+
+  @override
+  String get keywordLock => 'ล็อก';
+
+  @override
+  String get commandDonut => 'โดนัท';
+
+  @override
+  String get helpSpline => 'เส้นโค้งเรียบผ่านจุด';
+
+  @override
+  String get helpXline => 'เส้นก่อสร้างไม่มีปลาย';
+
+  @override
+  String get helpRay => 'เส้นที่เริ่มจากจุดและไม่สิ้นสุด';
+
+  @override
+  String get helpDonut => 'วงแหวนหรือแผ่นกลมทึบ';
+
+  @override
+  String get helpList => 'บอกเลเยอร์ ตำแหน่ง และขนาดของวัตถุ';
+
+  @override
+  String get helpId => 'บอกพิกัดของจุด';
+
+  @override
+  String get keywordHorizontal => 'แนวนอน';
+
+  @override
+  String get keywordVertical => 'แนวตั้ง';
+
+  @override
+  String get keywordBisect => 'แบ่งครึ่งมุม';
+
+  @override
+  String get keywordThrough => 'ผ่านจุด';
+
+  @override
+  String get keywordMethod => 'วิธี';
+
+  @override
+  String get keywordFitPoints => 'พอดี';
+
+  @override
+  String get keywordControl => 'ควบคุม';
+
+  @override
+  String get promptThroughPoint => 'ระบุจุดที่ผ่าน';
+
+  @override
+  String get promptXlineAngle => 'ใส่มุมของเส้น <0>';
+
+  @override
+  String get promptSelectLine => 'เลือกเส้นตรง';
+
+  @override
+  String get promptAngleVertex => 'ระบุจุดยอดมุม';
+
+  @override
+  String get promptAngleStart => 'ระบุจุดเริ่มมุม';
+
+  @override
+  String get promptAngleEnd => 'ระบุจุดสิ้นสุดมุม';
+
+  @override
+  String get promptOffsetOrThrough => 'ระบุระยะออฟเซ็ต <ผ่านจุด>';
+
+  @override
+  String get noteNotALine => 'วัตถุนั้นไม่ใช่เส้นตรง';
+
+  @override
+  String get promptSplineMethod => 'วาดผ่านจุดหรือวาดด้วยจุดควบคุม';
+
+  @override
+  String get promptFirstControlPoint => 'ระบุจุดควบคุมแรก';
+
+  @override
+  String get promptNextControlPoint => 'ระบุจุดควบคุมถัดไป';
+
+  @override
+  String get promptStartTangent =>
+      'ระบุเส้นสัมผัสเริ่มต้น (Enter เพื่อปลายตามธรรมชาติ)';
+
+  @override
+  String get promptEndTangent =>
+      'ระบุเส้นสัมผัสสิ้นสุด (Enter เพื่อปลายตามธรรมชาติ)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'ระบุเส้นผ่านศูนย์กลางใน <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'ระบุเส้นผ่านศูนย์กลางนอก <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'ระบุจุดศูนย์กลางของโดนัท (Enter เพื่อจบ)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'วัตถุ: $countString ความยาวรวม $length';
+  }
+
+  @override
+  String get helpDimradius => 'รัศมีของวงกลมหรือส่วนโค้ง';
+
+  @override
+  String get helpDimdiameter => 'เส้นผ่านศูนย์กลางของวงกลมหรือส่วนโค้ง';
+
+  @override
+  String get helpDimangular => 'มุมระหว่างเส้น ของส่วนโค้ง หรือที่จุดยอด';
+
+  @override
+  String get helpDimordinate => 'พิกัด X หรือ Y ของจุด';
+
+  @override
+  String get helpDimcontinue => 'มิติที่เรียงต่อจากมิติล่าสุด';
+
+  @override
+  String get helpDimbaseline => 'มิติที่เริ่มจากจุดเดียวกับมิติล่าสุด';
+
+  @override
+  String get keywordAligned => 'ขนานแนว';
+
+  @override
+  String get keywordAngular => 'มิติมุม';
+
+  @override
+  String get keywordOrdinate => 'พิกัด';
+
+  @override
+  String get keywordContinue => 'ต่อเนื่อง';
+
+  @override
+  String get keywordBaseline => 'เส้นฐาน';
+
+  @override
+  String get keywordSelect => 'เลือก';
+
+  @override
+  String get keywordXdatum => 'พิกัด X';
+
+  @override
+  String get keywordYdatum => 'พิกัด Y';
+
+  @override
+  String get promptDimArc => 'เลือกส่วนโค้งหรือวงกลม';
+
+  @override
+  String get promptDimAngle =>
+      'เลือกส่วนโค้ง วงกลม หรือเส้น (กด Enter เพื่อระบุจุดยอด)';
+
+  @override
+  String get promptDimSecondLine => 'เลือกเส้นที่สอง';
+
+  @override
+  String get promptDimVertex => 'ระบุจุดยอดของมุม';
+
+  @override
+  String get promptDimAngleFirst => 'ระบุจุดปลายแรกของมุม';
+
+  @override
+  String get promptDimAngleSecond => 'ระบุจุดปลายที่สองของมุม';
+
+  @override
+  String get promptDimArcLocation => 'ระบุตำแหน่งส่วนโค้งมิติ';
+
+  @override
+  String get promptDimFeature => 'ระบุจุดที่จะวัด';
+
+  @override
+  String get promptDimLeaderEnd => 'ระบุจุดปลายเส้นชี้';
+
+  @override
+  String get promptDimSelect => 'เลือกมิติที่จะทำต่อ ใกล้ปลายที่จะใช้';
+
+  @override
+  String get noteDimArc => 'เลือกส่วนโค้งหรือวงกลม';
+
+  @override
+  String get noteDimAngle => 'เลือกส่วนโค้ง วงกลม หรือเส้น';
+
+  @override
+  String get noteDimLine => 'เลือกเส้น';
+
+  @override
+  String get noteDimParallel => 'เส้นเหล่านั้นขนานกัน จึงไม่มีมุมระหว่างกัน';
+
+  @override
+  String get noteDimNone => 'ยังไม่มีมิติให้ทำต่อ';
+
+  @override
+  String get noteDimContinue => 'มิติรัศมีและเส้นผ่านศูนย์กลางทำต่อไม่ได้';
+
+  @override
+  String get commandPedit => 'แก้ไขโพลีไลน์';
+
+  @override
+  String get helpPedit => 'แก้ไขโพลีไลน์: ต่อ ความกว้าง จุดยอด เส้นโค้ง';
+
+  @override
+  String get keywordOpen => 'เปิด';
+
+  @override
+  String get keywordDecurve => 'ทำให้ตรง';
+
+  @override
+  String get keywordReverse => 'กลับทิศ';
+
+  @override
+  String get keywordAddVertex => 'เพิ่มจุดยอด';
+
+  @override
+  String get keywordRemoveVertex => 'ลบจุดยอด';
+
+  @override
+  String get keywordMultiple => 'หลายรายการ';
+
+  @override
+  String get promptPedit => 'เลือกโพลีไลน์ เส้น หรือส่วนโค้ง';
+
+  @override
+  String get promptPeditOption => 'เลือกสิ่งที่จะเปลี่ยน (Enter เพื่อจบ)';
+
+  @override
+  String get promptPeditWidth => 'ระบุความกว้างใหม่ของทุกส่วน';
+
+  @override
+  String get promptAddVertex =>
+      'คลิกโพลีไลน์ตรงที่จะเพิ่มจุดยอด (Enter เมื่อเสร็จ)';
+
+  @override
+  String get promptPlaceVertex => 'ระบุตำแหน่งของจุดยอดใหม่';
+
+  @override
+  String get promptRemoveVertex => 'คลิกจุดยอดที่จะลบ (Enter เมื่อเสร็จ)';
+
+  @override
+  String get notePeditUnsupported =>
+      'แก้ไขแบบนี้ได้เฉพาะโพลีไลน์ เส้น และส่วนโค้ง';
+
+  @override
+  String get notePeditNoCurve => 'เส้นโค้งต้องมีอย่างน้อยสามจุด';
+
+  @override
+  String get noteVertexNeeded => 'โพลีไลน์ต้องมีจุดยอดที่เหลืออยู่';
+
+  @override
+  String get osnapTangent => 'สัมผัส';
+
+  @override
+  String get osnapNone => 'ไม่มี';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'ไม่พบที่นี่: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'ค่า Z ถูกละเว้น';
 }

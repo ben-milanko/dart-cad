@@ -174,12 +174,15 @@ void main() {
       });
     }
 
-    test('stay references when not cropped, empty, or beside viewports', () {
+    test('stay references when not cropped or empty', () {
       for (final clip in [<CadVec3>[], _box(0, 0, 5, 0)]) {
         final back = _resave(_sheet([ref(clip: clip)]));
         expect(_paper(back).whereType<CadViewport>(), isEmpty);
         expect(_paper(back).whereType<CadInsert>(), hasLength(1));
       }
+    });
+
+    test('join the viewports a sheet has, after its own', () {
       final back = _resave(
         _sheet(
           [ref(clip: box)],
@@ -195,8 +198,10 @@ void main() {
           ],
         ),
       );
-      expect(_paper(back).whereType<CadViewport>(), hasLength(1));
-      expect(_paper(back).whereType<CadInsert>(), hasLength(1));
+      final [sheet, window] = _paper(back).whereType<CadViewport>().toList();
+      expect((sheet.width, sheet.viewHeight), (1.0, 1.0));
+      expect(window.width, greaterThan(1));
+      expect(_paper(back).whereType<CadInsert>(), isEmpty);
     });
 
     test('a layout without a block is left alone', () {

@@ -145,4 +145,36 @@ void main() {
     expect(crossing(3500, 0, 0.01).single, isA<CadPolyline>());
     expect(crossing(5000 + cx, -cy, 0.01).single, isA<CadPolyline>());
   });
+
+  test('tangent touches a curve, from a point outside it', () {
+    final pick = _pick([circle, _line(900, 0, 900, 100)]);
+    const t = CadOsnapMode.tangent;
+    final x = 1000 * math.cos(math.pi / 3), y = 1000 * math.sin(math.pi / 3);
+    final h = _at(pick, x, y, t, from: (2000, 0))!;
+    expect(h.x, closeTo(x, 1e-9));
+    expect(h.y, closeTo(y, 1e-9));
+    expect(h.mode, t);
+    expect(_at(pick, x, y, t), isNull);
+    expect(_at(pick, x, y, t, from: (0, 10)), isNull);
+    expect(_at(pick, 900, 50, t, from: (2000, 0)), isNull);
+  });
+
+  test('a snap asked for by name is found from anywhere on the object', () {
+    const dot = CadPoint(_p, position: CadVec3(50, 0.005));
+    final pick = _pick([circle, _line(0, 0, 100, 0), dot]);
+    CadOsnapHit? find(double x, double y, CadOsnapMode m) =>
+        CadOsnap(pick)
+            .find(x, y, 0.01, modes: {m}, from: (30, 500), anywhere: true);
+    final end = find(70, 0, CadOsnapMode.endpoint)!;
+    expect((end.x, end.y), (100, 0));
+    final center = find(cx, cy, CadOsnapMode.center)!;
+    expect((center.x, center.y), (0, 0));
+    final foot = find(80, 0, CadOsnapMode.perpendicular)!;
+    expect((foot.x, foot.y), (30, 0));
+    // Only of what is under the pointer.
+    expect(find(500, 500, CadOsnapMode.center), isNull);
+    expect(find(50, 0, CadOsnapMode.node)!.y, 0.005);
+    expect(find(50, 0.012, CadOsnapMode.node), isNotNull);
+    expect(find(50, 0.02, CadOsnapMode.node), isNull);
+  });
 }

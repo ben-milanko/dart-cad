@@ -368,7 +368,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statusSnapTooltip => 'Bắt điểm lưới (F9)';
 
   @override
-  String get statusPolarTooltip => 'Truy bắt cực, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Truy bắt cực, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Bắt điểm đối tượng (F3)';
@@ -602,6 +604,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get propAttribute => 'Thuộc tính khối';
 
   @override
+  String get propTag => 'Thẻ';
+
+  @override
+  String get propPrompt => 'Câu hỏi';
+
+  @override
+  String get propDefault => 'Mặc định';
+
+  @override
+  String get propInvisible => 'Ẩn';
+
+  @override
+  String get propConstant => 'Cố định';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -618,6 +635,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editAttributes => 'Sửa thuộc tính khối';
+
+  @override
+  String get editDefinition => 'Sửa định nghĩa thuộc tính khối';
 
   @override
   String get attributesNeedBlock => 'Hãy chọn trước một khối có thuộc tính.';
@@ -904,4 +924,99 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Khép góc';
+
+  @override
+  String get propWidth => 'Chiều rộng';
+
+  @override
+  String get propViewLocked => 'Khóa khung nhìn';
+
+  @override
+  String get propViewOn => 'Bật';
+
+  @override
+  String get propFrozenLayers => 'Lớp bị đóng băng';
+
+  @override
+  String statusHidden(int count) {
+    return '$count bị ẩn';
+  }
+
+  @override
+  String get solids => 'Khối đặc';
+
+  @override
+  String get solidAdd => 'Thêm';
+
+  @override
+  String get solidBox => 'Hộp';
+
+  @override
+  String get solidWedge => 'Nêm';
+
+  @override
+  String get solidCylinder => 'Hình trụ';
+
+  @override
+  String get solidCone => 'Hình nón';
+
+  @override
+  String get solidSphere => 'Hình cầu';
+
+  @override
+  String get solidTorus => 'Hình xuyến';
+
+  @override
+  String get solidExtrusion => 'Khối đùn';
+
+  @override
+  String get solidRevolution => 'Khối xoay';
+
+  @override
+  String get solidExtrude => 'Đùn đường bao';
+
+  @override
+  String get solidRevolve => 'Xoay đường bao';
+
+  @override
+  String get solidOutlineHint =>
+      'Để đùn hoặc xoay, trước tiên hãy chọn các đường bao kín trong bản vẽ. Một đoạn thẳng riêng được chọn cùng sẽ là trục xoay.';
+
+  @override
+  String get solidTopRadius => 'Bán kính trên';
+
+  @override
+  String get solidTubeRadius => 'Bán kính ống';
+
+  @override
+  String get solidVolume => 'Thể tích';
+
+  @override
+  String get solidDelete => 'Xóa khối';
+
+  @override
+  String get solidOpen => 'Mở khối đặc…';
+
+  @override
+  String get solidSave => 'Lưu khối đặc…';
+
+  @override
+  String get solidExportStep => 'Xuất STEP…';
+
+  @override
+  String get solidExportStl => 'Xuất STL…';
+
+  @override
+  String get solidNeedsOutline => 'Trước tiên hãy chọn một đường bao kín.';
+
+  @override
+  String get statusTrack => 'TRACK';
+
+  @override
+  String get statusTrackTooltip => 'Truy bắt theo điểm bắt đối tượng (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Nhấp chuột phải để cài đặt';
+  }
 }

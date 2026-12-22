@@ -276,6 +276,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get entityTolerance => '公差';
 
   @override
+  String get entityAttributeDefinition => '属性定义';
+
+  @override
   String get commandLine => '直线';
 
   @override
@@ -292,6 +295,15 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get commandText => '文字';
+
+  @override
+  String get commandAttribute => '属性';
+
+  @override
+  String get commandBlock => '块';
+
+  @override
+  String get commandInsert => '插入块';
 
   @override
   String get commandPoint => '点';
@@ -385,6 +397,15 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => '点';
+
+  @override
+  String get helpAttdef => '在每个块参照中都有各自值的文字';
+
+  @override
+  String get helpBlock => '将对象制作成可反复插入的块';
+
+  @override
+  String get helpInsert => '插入块';
 
   @override
   String get helpDimlinear => '水平或垂直标注';
@@ -536,6 +557,29 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => '输入文字';
+
+  @override
+  String get promptAttributeTag => '输入属性标记（名称，不含空格）';
+
+  @override
+  String get promptAttributeQuestion => '输入插入块时的提问，无提问则按 Enter';
+
+  @override
+  String get promptAttributeDefault => '输入默认值，无默认值则按 Enter';
+
+  @override
+  String get promptBlockName => '输入块的名称';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return '块“$name”已存在。是否全部替换？<否>';
+  }
+
+  @override
+  String get promptInsertName => '输入要插入的块的名称';
+
+  @override
+  String get promptInsertionPoint => '指定插入点';
 
   @override
   String get promptMtextCorner => '指定对角点（或输入宽度）';
@@ -806,6 +850,22 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
       other: '已将 $countString 个对象合并为一条多段线。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => '该名称不能用作块名。';
+
+  @override
+  String noteBlockInItself(String name) {
+    return '块“$name”不能包含自身。';
+  }
+
+  @override
+  String get noteNoBlocks => '此图形中没有块。请用 BLOCK 创建。';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '没有名为“$name”的块。';
   }
 
   @override
@@ -1130,6 +1190,338 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => '是否基于对齐点缩放对象？<否>';
+
+  @override
+  String get helpMview => '在布局的视口中显示模型';
+
+  @override
+  String get keywordFit => '布满';
+
+  @override
+  String get noteViewportOnLayout => '视口只能放在布局上。请先打开一个布局。';
+
+  @override
+  String get commandSelectSimilar => '选择类似对象';
+
+  @override
+  String get commandIsolateObjects => '隔离对象';
+
+  @override
+  String get commandHideObjects => '隐藏对象';
+
+  @override
+  String get commandShowHidden => '显示隐藏的对象';
+
+  @override
+  String get helpSelectSimilar => '选择与所选对象类似的对象';
+
+  @override
+  String get helpIsolateObjects => '隐藏所选对象以外的所有对象';
+
+  @override
+  String get helpLayiso => '仅显示所选对象的图层';
+
+  @override
+  String get helpLayuniso => '恢复被 LAYISO 隐藏或锁定的图层';
+
+  @override
+  String get helpLayoff => '关闭所选对象的图层';
+
+  @override
+  String get keywordSettings => '设置';
+
+  @override
+  String get keywordOff => '关闭';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return '类型相同且：$properties';
+  }
+
+  @override
+  String get promptLayisoOthers => '其他图层';
+
+  @override
+  String get noteNothingHidden => '没有隐藏的对象';
+
+  @override
+  String get noteNoIsolatedLayers => '没有可恢复的图层';
+
+  @override
+  String get keywordLayer => '图层';
+
+  @override
+  String get keywordColor => '颜色';
+
+  @override
+  String get keywordLinetype => '线型';
+
+  @override
+  String get keywordLineweight => '线宽';
+
+  @override
+  String get keywordName => '名称';
+
+  @override
+  String get keywordLock => '锁定';
+
+  @override
+  String get commandDonut => '圆环';
+
+  @override
+  String get helpSpline => '通过点的平滑曲线';
+
+  @override
+  String get helpXline => '没有端点的构造线';
+
+  @override
+  String get helpRay => '从一点开始且没有终点的线';
+
+  @override
+  String get helpDonut => '填充的圆环或圆盘';
+
+  @override
+  String get helpList => '显示对象的图层、位置和大小';
+
+  @override
+  String get helpId => '显示点的坐标';
+
+  @override
+  String get keywordHorizontal => '水平';
+
+  @override
+  String get keywordVertical => '垂直';
+
+  @override
+  String get keywordBisect => '二等分';
+
+  @override
+  String get keywordThrough => '通过';
+
+  @override
+  String get keywordMethod => '方法';
+
+  @override
+  String get keywordFitPoints => '拟合';
+
+  @override
+  String get keywordControl => '控制点';
+
+  @override
+  String get promptThroughPoint => '指定通过点';
+
+  @override
+  String get promptXlineAngle => '输入直线的角度 <0>';
+
+  @override
+  String get promptSelectLine => '选择一条直线';
+
+  @override
+  String get promptAngleVertex => '指定角的顶点';
+
+  @override
+  String get promptAngleStart => '指定角的起点';
+
+  @override
+  String get promptAngleEnd => '指定角的端点';
+
+  @override
+  String get promptOffsetOrThrough => '指定偏移距离 <通过>';
+
+  @override
+  String get noteNotALine => '该对象不是直线';
+
+  @override
+  String get promptSplineMethod => '通过拟合点绘制还是用控制点绘制？';
+
+  @override
+  String get promptFirstControlPoint => '指定第一个控制点';
+
+  @override
+  String get promptNextControlPoint => '指定下一个控制点';
+
+  @override
+  String get promptStartTangent => '指定起点切向（按 Enter 使用自然端点）';
+
+  @override
+  String get promptEndTangent => '指定端点切向（按 Enter 使用自然端点）';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return '指定圆环的内径 <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return '指定圆环的外径 <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => '指定圆环的中心点（按 Enter 结束）';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '对象：$countString，总长度 $length';
+  }
+
+  @override
+  String get helpDimradius => '圆或圆弧的半径';
+
+  @override
+  String get helpDimdiameter => '圆或圆弧的直径';
+
+  @override
+  String get helpDimangular => '直线之间、圆弧或顶点处的角度';
+
+  @override
+  String get helpDimordinate => '点的 X 或 Y 坐标';
+
+  @override
+  String get helpDimcontinue => '从上一个标注开始的连续标注';
+
+  @override
+  String get helpDimbaseline => '与上一个标注同起点的标注';
+
+  @override
+  String get keywordAligned => '对齐';
+
+  @override
+  String get keywordAngular => '角度标注';
+
+  @override
+  String get keywordOrdinate => '坐标';
+
+  @override
+  String get keywordContinue => '连续';
+
+  @override
+  String get keywordBaseline => '基线';
+
+  @override
+  String get keywordSelect => '选择';
+
+  @override
+  String get keywordXdatum => 'X 坐标';
+
+  @override
+  String get keywordYdatum => 'Y 坐标';
+
+  @override
+  String get promptDimArc => '选择圆弧或圆';
+
+  @override
+  String get promptDimAngle => '选择圆弧、圆或直线（按 Enter 指定顶点）';
+
+  @override
+  String get promptDimSecondLine => '选择第二条直线';
+
+  @override
+  String get promptDimVertex => '指定角的顶点';
+
+  @override
+  String get promptDimAngleFirst => '指定角的第一个端点';
+
+  @override
+  String get promptDimAngleSecond => '指定角的第二个端点';
+
+  @override
+  String get promptDimArcLocation => '指定标注弧线位置';
+
+  @override
+  String get promptDimFeature => '指定要测量的点';
+
+  @override
+  String get promptDimLeaderEnd => '指定引线端点';
+
+  @override
+  String get promptDimSelect => '在要使用的一端附近选择要继续的标注';
+
+  @override
+  String get noteDimArc => '请选择圆弧或圆。';
+
+  @override
+  String get noteDimAngle => '请选择圆弧、圆或直线。';
+
+  @override
+  String get noteDimLine => '请选择直线。';
+
+  @override
+  String get noteDimParallel => '这些直线平行，之间没有角度。';
+
+  @override
+  String get noteDimNone => '还没有可以继续的标注。';
+
+  @override
+  String get noteDimContinue => '半径标注和直径标注无法继续。';
+
+  @override
+  String get commandPedit => '编辑多段线';
+
+  @override
+  String get helpPedit => '编辑多段线：合并、宽度、顶点、曲线';
+
+  @override
+  String get keywordOpen => '打开';
+
+  @override
+  String get keywordDecurve => '拉直';
+
+  @override
+  String get keywordReverse => '反转';
+
+  @override
+  String get keywordAddVertex => '添加顶点';
+
+  @override
+  String get keywordRemoveVertex => '删除顶点';
+
+  @override
+  String get keywordMultiple => '多条';
+
+  @override
+  String get promptPedit => '选择多段线、直线或圆弧';
+
+  @override
+  String get promptPeditOption => '选择要更改的内容（按 Enter 结束）';
+
+  @override
+  String get promptPeditWidth => '指定所有线段的新宽度';
+
+  @override
+  String get promptAddVertex => '在多段线上单击要添加顶点的位置（完成后按 Enter）';
+
+  @override
+  String get promptPlaceVertex => '指定新顶点的位置';
+
+  @override
+  String get promptRemoveVertex => '单击要删除的顶点（完成后按 Enter）';
+
+  @override
+  String get notePeditUnsupported => '只有多段线、直线和圆弧可以这样编辑';
+
+  @override
+  String get notePeditNoCurve => '曲线至少需要三个点';
+
+  @override
+  String get noteVertexNeeded => '多段线需要保留其余顶点';
+
+  @override
+  String get osnapTangent => '切点';
+
+  @override
+  String get osnapNone => '无';
+
+  @override
+  String noteNoSnap(String snap) {
+    return '此处未找到：$snap';
+  }
+
+  @override
+  String get noteHeightIgnored => '已忽略 Z 值';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1400,6 +1792,9 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get entityTolerance => '公差';
 
   @override
+  String get entityAttributeDefinition => '屬性定義';
+
+  @override
   String get commandLine => '線';
 
   @override
@@ -1416,6 +1811,15 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get commandText => '文字';
+
+  @override
+  String get commandAttribute => '屬性';
+
+  @override
+  String get commandBlock => '圖塊';
+
+  @override
+  String get commandInsert => '插入圖塊';
 
   @override
   String get commandPoint => '點';
@@ -1509,6 +1913,15 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get helpPoint => '點';
+
+  @override
+  String get helpAttdef => '在每個圖塊參考中都有各自值的文字';
+
+  @override
+  String get helpBlock => '將物件製作成可重複插入的圖塊';
+
+  @override
+  String get helpInsert => '插入圖塊';
 
   @override
   String get helpDimlinear => '水平或垂直標註';
@@ -1660,6 +2073,29 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptEnterText => '輸入文字';
+
+  @override
+  String get promptAttributeTag => '輸入屬性標籤（名稱，不含空格）';
+
+  @override
+  String get promptAttributeQuestion => '輸入插入圖塊時的提問，無提問則按 Enter';
+
+  @override
+  String get promptAttributeDefault => '輸入預設值，無預設值則按 Enter';
+
+  @override
+  String get promptBlockName => '輸入圖塊的名稱';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return '圖塊「$name」已存在。是否全部取代？<否>';
+  }
+
+  @override
+  String get promptInsertName => '輸入要插入的圖塊名稱';
+
+  @override
+  String get promptInsertionPoint => '指定插入點';
 
   @override
   String get promptMtextCorner => '指定對角點（或輸入寬度）';
@@ -1930,6 +2366,22 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
       other: '已將 $countString 個物件接合為一條聚合線。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => '該名稱不能用作圖塊名稱。';
+
+  @override
+  String noteBlockInItself(String name) {
+    return '圖塊「$name」不能包含自身。';
+  }
+
+  @override
+  String get noteNoBlocks => '此圖面中沒有圖塊。請用 BLOCK 建立。';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '沒有名為「$name」的圖塊。';
   }
 
   @override
@@ -2254,4 +2706,336 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptAlignScale => '是否依對齊點縮放物件？<否>';
+
+  @override
+  String get helpMview => '在配置的視埠中顯示模型';
+
+  @override
+  String get keywordFit => '佈滿';
+
+  @override
+  String get noteViewportOnLayout => '視埠只能放在配置上。請先開啟一個配置。';
+
+  @override
+  String get commandSelectSimilar => '選取類似物件';
+
+  @override
+  String get commandIsolateObjects => '隔離物件';
+
+  @override
+  String get commandHideObjects => '隱藏物件';
+
+  @override
+  String get commandShowHidden => '顯示隱藏的物件';
+
+  @override
+  String get helpSelectSimilar => '選取與所選物件類似的物件';
+
+  @override
+  String get helpIsolateObjects => '隱藏所選物件以外的所有物件';
+
+  @override
+  String get helpLayiso => '僅顯示所選物件的圖層';
+
+  @override
+  String get helpLayuniso => '恢復被 LAYISO 隱藏或鎖定的圖層';
+
+  @override
+  String get helpLayoff => '關閉所選物件的圖層';
+
+  @override
+  String get keywordSettings => '設定';
+
+  @override
+  String get keywordOff => '關閉';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return '類型相同且：$properties';
+  }
+
+  @override
+  String get promptLayisoOthers => '其他圖層';
+
+  @override
+  String get noteNothingHidden => '沒有隱藏的物件';
+
+  @override
+  String get noteNoIsolatedLayers => '沒有可恢復的圖層';
+
+  @override
+  String get keywordLayer => '圖層';
+
+  @override
+  String get keywordColor => '顏色';
+
+  @override
+  String get keywordLinetype => '線型';
+
+  @override
+  String get keywordLineweight => '線粗';
+
+  @override
+  String get keywordName => '名稱';
+
+  @override
+  String get keywordLock => '鎖住';
+
+  @override
+  String get commandDonut => '環';
+
+  @override
+  String get helpSpline => '通過點的平滑曲線';
+
+  @override
+  String get helpXline => '沒有端點的建構線';
+
+  @override
+  String get helpRay => '從一點開始且沒有終點的線';
+
+  @override
+  String get helpDonut => '填滿的環或圓盤';
+
+  @override
+  String get helpList => '顯示物件的圖層、位置和大小';
+
+  @override
+  String get helpId => '顯示點的座標';
+
+  @override
+  String get keywordHorizontal => '水平';
+
+  @override
+  String get keywordVertical => '垂直';
+
+  @override
+  String get keywordBisect => '二等分';
+
+  @override
+  String get keywordThrough => '通過';
+
+  @override
+  String get keywordMethod => '方法';
+
+  @override
+  String get keywordFitPoints => '擬合';
+
+  @override
+  String get keywordControl => '控制點';
+
+  @override
+  String get promptThroughPoint => '指定通過點';
+
+  @override
+  String get promptXlineAngle => '輸入線的角度 <0>';
+
+  @override
+  String get promptSelectLine => '選取一條直線';
+
+  @override
+  String get promptAngleVertex => '指定角的頂點';
+
+  @override
+  String get promptAngleStart => '指定角的起點';
+
+  @override
+  String get promptAngleEnd => '指定角的端點';
+
+  @override
+  String get promptOffsetOrThrough => '指定偏移距離 <通過>';
+
+  @override
+  String get noteNotALine => '該物件不是直線';
+
+  @override
+  String get promptSplineMethod => '通過擬合點繪製還是以控制點繪製？';
+
+  @override
+  String get promptFirstControlPoint => '指定第一個控制點';
+
+  @override
+  String get promptNextControlPoint => '指定下一個控制點';
+
+  @override
+  String get promptStartTangent => '指定起點切向（按 Enter 使用自然端點）';
+
+  @override
+  String get promptEndTangent => '指定端點切向（按 Enter 使用自然端點）';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return '指定環的內徑 <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return '指定環的外徑 <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => '指定環的中心點（按 Enter 結束）';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '物件：$countString，總長度 $length';
+  }
+
+  @override
+  String get helpDimradius => '圓或弧的半徑';
+
+  @override
+  String get helpDimdiameter => '圓或弧的直徑';
+
+  @override
+  String get helpDimangular => '線之間、弧或頂點處的角度';
+
+  @override
+  String get helpDimordinate => '點的 X 或 Y 座標';
+
+  @override
+  String get helpDimcontinue => '從上一個標註開始的連續標註';
+
+  @override
+  String get helpDimbaseline => '與上一個標註同起點的標註';
+
+  @override
+  String get keywordAligned => '對齊';
+
+  @override
+  String get keywordAngular => '角度標註';
+
+  @override
+  String get keywordOrdinate => '座標';
+
+  @override
+  String get keywordContinue => '連續';
+
+  @override
+  String get keywordBaseline => '基線';
+
+  @override
+  String get keywordSelect => '選取';
+
+  @override
+  String get keywordXdatum => 'X 座標';
+
+  @override
+  String get keywordYdatum => 'Y 座標';
+
+  @override
+  String get promptDimArc => '選取弧或圓';
+
+  @override
+  String get promptDimAngle => '選取弧、圓或線（按 Enter 指定頂點）';
+
+  @override
+  String get promptDimSecondLine => '選取第二條線';
+
+  @override
+  String get promptDimVertex => '指定角的頂點';
+
+  @override
+  String get promptDimAngleFirst => '指定角的第一個端點';
+
+  @override
+  String get promptDimAngleSecond => '指定角的第二個端點';
+
+  @override
+  String get promptDimArcLocation => '指定標註弧線位置';
+
+  @override
+  String get promptDimFeature => '指定要測量的點';
+
+  @override
+  String get promptDimLeaderEnd => '指定引線端點';
+
+  @override
+  String get promptDimSelect => '在要使用的一端附近選取要繼續的標註';
+
+  @override
+  String get noteDimArc => '請選取弧或圓。';
+
+  @override
+  String get noteDimAngle => '請選取弧、圓或線。';
+
+  @override
+  String get noteDimLine => '請選取線。';
+
+  @override
+  String get noteDimParallel => '這些線平行，之間沒有角度。';
+
+  @override
+  String get noteDimNone => '還沒有可以繼續的標註。';
+
+  @override
+  String get noteDimContinue => '半徑標註和直徑標註無法繼續。';
+
+  @override
+  String get commandPedit => '編輯聚合線';
+
+  @override
+  String get helpPedit => '編輯聚合線：接合、寬度、頂點、曲線';
+
+  @override
+  String get keywordOpen => '打開';
+
+  @override
+  String get keywordDecurve => '拉直';
+
+  @override
+  String get keywordReverse => '反轉';
+
+  @override
+  String get keywordAddVertex => '加入頂點';
+
+  @override
+  String get keywordRemoveVertex => '移除頂點';
+
+  @override
+  String get keywordMultiple => '多條';
+
+  @override
+  String get promptPedit => '選取聚合線、直線或弧';
+
+  @override
+  String get promptPeditOption => '選擇要變更的內容（按 Enter 結束）';
+
+  @override
+  String get promptPeditWidth => '指定所有線段的新寬度';
+
+  @override
+  String get promptAddVertex => '在聚合線上按一下要加入頂點的位置（完成後按 Enter）';
+
+  @override
+  String get promptPlaceVertex => '指定新頂點的位置';
+
+  @override
+  String get promptRemoveVertex => '按一下要移除的頂點（完成後按 Enter）';
+
+  @override
+  String get notePeditUnsupported => '只有聚合線、直線和弧可以這樣編輯';
+
+  @override
+  String get notePeditNoCurve => '曲線至少需要三個點';
+
+  @override
+  String get noteVertexNeeded => '聚合線需要保留其餘頂點';
+
+  @override
+  String get osnapTangent => '切點';
+
+  @override
+  String get osnapNone => '無';
+
+  @override
+  String noteNoSnap(String snap) {
+    return '此處找不到：$snap';
+  }
+
+  @override
+  String get noteHeightIgnored => '已忽略 Z 值';
 }

@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String get entityTolerance => 'Tolerância';
 
   @override
+  String get entityAttributeDefinition => 'Definição de atributo';
+
+  @override
   String get commandLine => 'Linha';
 
   @override
@@ -294,6 +297,15 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Texto';
+
+  @override
+  String get commandAttribute => 'Atributo';
+
+  @override
+  String get commandBlock => 'Bloco';
+
+  @override
+  String get commandInsert => 'Inserir bloco';
 
   @override
   String get commandPoint => 'Ponto';
@@ -387,6 +399,17 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Ponto';
+
+  @override
+  String get helpAttdef =>
+      'Texto com um valor próprio em cada referência de um bloco';
+
+  @override
+  String get helpBlock =>
+      'Criar um bloco com objetos, para inserir quantas vezes quiser';
+
+  @override
+  String get helpInsert => 'Inserir um bloco';
 
   @override
   String get helpDimlinear => 'Cota horizontal ou vertical';
@@ -547,6 +570,32 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Digite o texto';
+
+  @override
+  String get promptAttributeTag =>
+      'Digite a etiqueta do atributo (o nome, sem espaços)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Digite a pergunta a fazer ao inserir o bloco, ou pressione Enter para nenhuma';
+
+  @override
+  String get promptAttributeDefault =>
+      'Digite o valor padrão, ou pressione Enter para nenhum';
+
+  @override
+  String get promptBlockName => 'Digite um nome para o bloco';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'O bloco \"$name\" já existe. Substituí-lo em todo o desenho? <Não>';
+  }
+
+  @override
+  String get promptInsertName => 'Digite o nome do bloco a inserir';
+
+  @override
+  String get promptInsertionPoint => 'Especifique o ponto de inserção';
 
   @override
   String get promptMtextCorner =>
@@ -838,6 +887,22 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
       one: '1 objeto unido em uma polilinha.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Esse nome não pode ser usado para um bloco.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'O bloco \"$name\" não pode conter a si mesmo.';
+  }
+
+  @override
+  String get noteNoBlocks => 'Este desenho não tem blocos. Crie um com BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Não há um bloco \"$name\".';
   }
 
   @override
@@ -1177,4 +1242,360 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Dimensionar os objetos pelos pontos de alinhamento? <Não>';
+
+  @override
+  String get helpMview =>
+      'Mostrar o modelo em um layout, em uma janela de visualização';
+
+  @override
+  String get keywordFit => 'Ajustar';
+
+  @override
+  String get noteViewportOnLayout =>
+      'As janelas de visualização ficam em um layout. Abra um layout primeiro.';
+
+  @override
+  String get commandSelectSimilar => 'Selecionar semelhantes';
+
+  @override
+  String get commandIsolateObjects => 'Isolar objetos';
+
+  @override
+  String get commandHideObjects => 'Ocultar objetos';
+
+  @override
+  String get commandShowHidden => 'Mostrar objetos ocultos';
+
+  @override
+  String get helpSelectSimilar =>
+      'Selecionar objetos semelhantes aos escolhidos';
+
+  @override
+  String get helpIsolateObjects => 'Ocultar tudo menos os objetos escolhidos';
+
+  @override
+  String get helpLayiso => 'Mostrar apenas as camadas dos objetos escolhidos';
+
+  @override
+  String get helpLayuniso =>
+      'Recuperar as camadas que o LAYISO ocultou ou bloqueou';
+
+  @override
+  String get helpLayoff => 'Desativar as camadas dos objetos escolhidos';
+
+  @override
+  String get keywordSettings => 'Configurações';
+
+  @override
+  String get keywordOff => 'Desativar';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Mesmo tipo e: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Outras camadas';
+
+  @override
+  String get noteNothingHidden => 'Nenhum objeto oculto';
+
+  @override
+  String get noteNoIsolatedLayers => 'Nenhuma camada a recuperar';
+
+  @override
+  String get keywordLayer => 'Camada';
+
+  @override
+  String get keywordColor => 'Cor';
+
+  @override
+  String get keywordLinetype => 'Tipo de linha';
+
+  @override
+  String get keywordLineweight => 'Espessura de linha';
+
+  @override
+  String get keywordName => 'Nome';
+
+  @override
+  String get keywordLock => 'Bloquear';
+
+  @override
+  String get commandDonut => 'Anel';
+
+  @override
+  String get helpSpline => 'Curva suave por pontos';
+
+  @override
+  String get helpXline => 'Linha de construção sem extremidades';
+
+  @override
+  String get helpRay => 'Linha que começa em um ponto e não termina';
+
+  @override
+  String get helpDonut => 'Anel ou disco preenchido';
+
+  @override
+  String get helpList => 'Mostrar camada, posição e tamanho de objetos';
+
+  @override
+  String get helpId => 'Mostrar as coordenadas de um ponto';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertical';
+
+  @override
+  String get keywordBisect => 'Bissetriz';
+
+  @override
+  String get keywordThrough => 'Por ponto';
+
+  @override
+  String get keywordMethod => 'Método';
+
+  @override
+  String get keywordFitPoints => 'Ajuste';
+
+  @override
+  String get keywordControl => 'Controle';
+
+  @override
+  String get promptThroughPoint => 'Especifique o ponto de passagem';
+
+  @override
+  String get promptXlineAngle => 'Digite o ângulo da linha <0>';
+
+  @override
+  String get promptSelectLine => 'Selecione uma linha reta';
+
+  @override
+  String get promptAngleVertex => 'Especifique o vértice do ângulo';
+
+  @override
+  String get promptAngleStart => 'Especifique o ponto inicial do ângulo';
+
+  @override
+  String get promptAngleEnd => 'Especifique o ponto final do ângulo';
+
+  @override
+  String get promptOffsetOrThrough =>
+      'Especifique a distância de deslocamento <Por ponto>';
+
+  @override
+  String get noteNotALine => 'Esse objeto não é uma linha reta';
+
+  @override
+  String get promptSplineMethod =>
+      'Desenhar por pontos de ajuste ou por vértices de controle?';
+
+  @override
+  String get promptFirstControlPoint =>
+      'Especifique o primeiro vértice de controle';
+
+  @override
+  String get promptNextControlPoint =>
+      'Especifique o próximo vértice de controle';
+
+  @override
+  String get promptStartTangent =>
+      'Especifique a tangente inicial (Enter para um final natural)';
+
+  @override
+  String get promptEndTangent =>
+      'Especifique a tangente final (Enter para um final natural)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Especifique o diâmetro interno <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Especifique o diâmetro externo <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Especifique o centro do anel (Enter para concluir)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objetos: $countString, comprimento total $length';
+  }
+
+  @override
+  String get helpDimradius => 'Raio de um círculo ou arco';
+
+  @override
+  String get helpDimdiameter => 'Diâmetro de um círculo ou arco';
+
+  @override
+  String get helpDimangular =>
+      'Ângulo entre linhas, de um arco ou em um vértice';
+
+  @override
+  String get helpDimordinate => 'Coordenada X ou Y de um ponto';
+
+  @override
+  String get helpDimcontinue => 'Cotas em sequência a partir da última';
+
+  @override
+  String get helpDimbaseline => 'Cotas com a mesma origem da última';
+
+  @override
+  String get keywordAligned => 'Alinhada';
+
+  @override
+  String get keywordAngular => 'Angular';
+
+  @override
+  String get keywordOrdinate => 'Coordenada';
+
+  @override
+  String get keywordContinue => 'Contínua';
+
+  @override
+  String get keywordBaseline => 'Linha de base';
+
+  @override
+  String get keywordSelect => 'Selecionar';
+
+  @override
+  String get keywordXdatum => 'Coordenada X';
+
+  @override
+  String get keywordYdatum => 'Coordenada Y';
+
+  @override
+  String get promptDimArc => 'Selecione arco ou círculo';
+
+  @override
+  String get promptDimAngle =>
+      'Selecione arco, círculo ou linha (Enter para indicar um vértice)';
+
+  @override
+  String get promptDimSecondLine => 'Selecione a segunda linha';
+
+  @override
+  String get promptDimVertex => 'Especifique o vértice do ângulo';
+
+  @override
+  String get promptDimAngleFirst =>
+      'Especifique a primeira extremidade do ângulo';
+
+  @override
+  String get promptDimAngleSecond =>
+      'Especifique a segunda extremidade do ângulo';
+
+  @override
+  String get promptDimArcLocation => 'Especifique a posição do arco de cota';
+
+  @override
+  String get promptDimFeature => 'Especifique o ponto a cotar';
+
+  @override
+  String get promptDimLeaderEnd =>
+      'Especifique a extremidade da linha de chamada';
+
+  @override
+  String get promptDimSelect =>
+      'Selecione a cota a continuar, perto da extremidade a usar';
+
+  @override
+  String get noteDimArc => 'Selecione um arco ou um círculo.';
+
+  @override
+  String get noteDimAngle => 'Selecione um arco, um círculo ou uma linha.';
+
+  @override
+  String get noteDimLine => 'Selecione uma linha.';
+
+  @override
+  String get noteDimParallel =>
+      'Essas linhas são paralelas, portanto não há ângulo entre elas.';
+
+  @override
+  String get noteDimNone => 'Ainda não há uma cota a partir da qual continuar.';
+
+  @override
+  String get noteDimContinue =>
+      'Cotas de raio e diâmetro não podem ser continuadas.';
+
+  @override
+  String get commandPedit => 'Editar polilinha';
+
+  @override
+  String get helpPedit =>
+      'Editar uma polilinha: unir, largura, vértices, curvas';
+
+  @override
+  String get keywordOpen => 'Abrir';
+
+  @override
+  String get keywordDecurve => 'Endireitar';
+
+  @override
+  String get keywordReverse => 'Inverter';
+
+  @override
+  String get keywordAddVertex => 'Adicionar vértice';
+
+  @override
+  String get keywordRemoveVertex => 'Remover vértice';
+
+  @override
+  String get keywordMultiple => 'Múltiplo';
+
+  @override
+  String get promptPedit => 'Selecione uma polilinha, linha ou arco';
+
+  @override
+  String get promptPeditOption => 'Escolha o que alterar (Enter para concluir)';
+
+  @override
+  String get promptPeditWidth =>
+      'Especifique a nova largura para todos os segmentos';
+
+  @override
+  String get promptAddVertex =>
+      'Clique na polilinha onde adicionar um vértice (Enter ao terminar)';
+
+  @override
+  String get promptPlaceVertex => 'Especifique a posição do novo vértice';
+
+  @override
+  String get promptRemoveVertex =>
+      'Clique em um vértice para remover (Enter ao terminar)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Só polilinhas, linhas e arcos podem ser editados assim';
+
+  @override
+  String get notePeditNoCurve => 'Uma curva precisa de pelo menos três pontos';
+
+  @override
+  String get noteVertexNeeded => 'A polilinha precisa dos vértices restantes';
+
+  @override
+  String get osnapTangent => 'Tangente';
+
+  @override
+  String get osnapNone => 'Nenhum';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Não encontrado aqui: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'O valor Z foi ignorado';
 }

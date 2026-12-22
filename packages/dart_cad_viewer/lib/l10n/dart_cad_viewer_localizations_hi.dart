@@ -277,6 +277,9 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get entityTolerance => 'सहनशीलता';
 
   @override
+  String get entityAttributeDefinition => 'एट्रिब्यूट परिभाषा';
+
+  @override
   String get commandLine => 'रेखा';
 
   @override
@@ -293,6 +296,15 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'टेक्स्ट';
+
+  @override
+  String get commandAttribute => 'एट्रिब्यूट';
+
+  @override
+  String get commandBlock => 'ब्लॉक';
+
+  @override
+  String get commandInsert => 'ब्लॉक डालें';
 
   @override
   String get commandPoint => 'बिंदु';
@@ -386,6 +398,16 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'बिंदु';
+
+  @override
+  String get helpAttdef =>
+      'टेक्स्ट जिसका मान ब्लॉक के हर रेफ़रेंस में अलग होता है';
+
+  @override
+  String get helpBlock => 'ऑब्जेक्ट से ब्लॉक बनाएँ, जिसे बार-बार डाला जा सके';
+
+  @override
+  String get helpInsert => 'ब्लॉक डालें';
 
   @override
   String get helpDimlinear => 'क्षैतिज या ऊर्ध्वाधर डाइमेंशन';
@@ -542,6 +564,32 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'टेक्स्ट दर्ज करें';
+
+  @override
+  String get promptAttributeTag =>
+      'एट्रिब्यूट का टैग दर्ज करें (नाम, बिना स्पेस के)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'ब्लॉक डालते समय पूछा जाने वाला प्रश्न दर्ज करें, या बिना प्रश्न के लिए Enter दबाएँ';
+
+  @override
+  String get promptAttributeDefault =>
+      'डिफ़ॉल्ट मान दर्ज करें, या बिना मान के लिए Enter दबाएँ';
+
+  @override
+  String get promptBlockName => 'ब्लॉक के लिए नाम दर्ज करें';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'ब्लॉक \"$name\" पहले से मौजूद है। इसे हर जगह बदलें? <नहीं>';
+  }
+
+  @override
+  String get promptInsertName => 'डाले जाने वाले ब्लॉक का नाम दर्ज करें';
+
+  @override
+  String get promptInsertionPoint => 'इन्सर्शन पॉइंट निर्दिष्ट करें';
 
   @override
   String get promptMtextCorner =>
@@ -829,6 +877,23 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
       one: '$countString ऑब्जेक्ट को पॉलीलाइन में जोड़ा गया।',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'यह ब्लॉक का नाम नहीं हो सकता।';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'ब्लॉक \"$name\" स्वयं को शामिल नहीं कर सकता।';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'इस ड्रॉइंग में कोई ब्लॉक नहीं है। BLOCK से एक बनाएँ।';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return '\"$name\" नाम का कोई ब्लॉक नहीं है।';
   }
 
   @override
@@ -1163,4 +1228,350 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'संरेखण बिंदुओं के अनुसार ऑब्जेक्ट स्केल करें? <नहीं>';
+
+  @override
+  String get helpMview => 'लेआउट पर व्यूपोर्ट में मॉडल दिखाएँ';
+
+  @override
+  String get keywordFit => 'फ़िट';
+
+  @override
+  String get noteViewportOnLayout =>
+      'व्यूपोर्ट लेआउट पर बनते हैं। पहले कोई लेआउट खोलें।';
+
+  @override
+  String get commandSelectSimilar => 'समान चुनें';
+
+  @override
+  String get commandIsolateObjects => 'ऑब्जेक्ट अलग दिखाएँ';
+
+  @override
+  String get commandHideObjects => 'ऑब्जेक्ट छिपाएँ';
+
+  @override
+  String get commandShowHidden => 'छिपे ऑब्जेक्ट दिखाएँ';
+
+  @override
+  String get helpSelectSimilar => 'चुने गए ऑब्जेक्ट जैसे ऑब्जेक्ट चुनें';
+
+  @override
+  String get helpIsolateObjects => 'चुने गए ऑब्जेक्ट को छोड़कर सब छिपाएँ';
+
+  @override
+  String get helpLayiso => 'केवल चुने गए ऑब्जेक्ट की लेयर दिखाएँ';
+
+  @override
+  String get helpLayuniso => 'LAYISO द्वारा छिपाई या लॉक की गई लेयर वापस लाएँ';
+
+  @override
+  String get helpLayoff => 'चुने गए ऑब्जेक्ट की लेयर बंद करें';
+
+  @override
+  String get keywordSettings => 'सेटिंग';
+
+  @override
+  String get keywordOff => 'बंद';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'समान प्रकार और: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'अन्य लेयर';
+
+  @override
+  String get noteNothingHidden => 'कोई ऑब्जेक्ट छिपा नहीं है';
+
+  @override
+  String get noteNoIsolatedLayers => 'वापस लाने के लिए कोई लेयर नहीं';
+
+  @override
+  String get keywordLayer => 'लेयर';
+
+  @override
+  String get keywordColor => 'रंग';
+
+  @override
+  String get keywordLinetype => 'लाइनटाइप';
+
+  @override
+  String get keywordLineweight => 'लाइनवेट';
+
+  @override
+  String get keywordName => 'नाम';
+
+  @override
+  String get keywordLock => 'लॉक करें';
+
+  @override
+  String get commandDonut => 'डोनट';
+
+  @override
+  String get helpSpline => 'बिंदुओं से होकर चिकना वक्र';
+
+  @override
+  String get helpXline => 'बिना सिरों वाली निर्माण रेखा';
+
+  @override
+  String get helpRay => 'एक बिंदु से शुरू होकर कभी न खत्म होने वाली रेखा';
+
+  @override
+  String get helpDonut => 'भरा हुआ छल्ला या डिस्क';
+
+  @override
+  String get helpList => 'ऑब्जेक्ट की लेयर, स्थिति और आकार बताएँ';
+
+  @override
+  String get helpId => 'बिंदु के निर्देशांक बताएँ';
+
+  @override
+  String get keywordHorizontal => 'क्षैतिज';
+
+  @override
+  String get keywordVertical => 'ऊर्ध्वाधर';
+
+  @override
+  String get keywordBisect => 'समद्विभाजक';
+
+  @override
+  String get keywordThrough => 'बिंदु से होकर';
+
+  @override
+  String get keywordMethod => 'विधि';
+
+  @override
+  String get keywordFitPoints => 'फ़िट';
+
+  @override
+  String get keywordControl => 'नियंत्रण';
+
+  @override
+  String get promptThroughPoint => 'जिस बिंदु से गुज़रना है उसे निर्दिष्ट करें';
+
+  @override
+  String get promptXlineAngle => 'रेखा का कोण दर्ज करें <0>';
+
+  @override
+  String get promptSelectLine => 'एक सीधी रेखा चुनें';
+
+  @override
+  String get promptAngleVertex => 'कोण का शीर्ष बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptAngleStart => 'कोण का आरंभ बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptAngleEnd => 'कोण का अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptOffsetOrThrough =>
+      'ऑफ़सेट दूरी निर्दिष्ट करें <बिंदु से होकर>';
+
+  @override
+  String get noteNotALine => 'वह ऑब्जेक्ट सीधी रेखा नहीं है';
+
+  @override
+  String get promptSplineMethod =>
+      'फ़िट बिंदुओं से होकर बनाएँ या नियंत्रण बिंदुओं से?';
+
+  @override
+  String get promptFirstControlPoint => 'पहला नियंत्रण बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptNextControlPoint => 'अगला नियंत्रण बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptStartTangent =>
+      'आरंभिक स्पर्शरेखा निर्दिष्ट करें (स्वाभाविक सिरे के लिए Enter)';
+
+  @override
+  String get promptEndTangent =>
+      'अंतिम स्पर्शरेखा निर्दिष्ट करें (स्वाभाविक सिरे के लिए Enter)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'भीतरी व्यास निर्दिष्ट करें <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'बाहरी व्यास निर्दिष्ट करें <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'डोनट का केंद्र निर्दिष्ट करें (समाप्त करने के लिए Enter)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ऑब्जेक्ट: $countString, कुल लंबाई $length';
+  }
+
+  @override
+  String get helpDimradius => 'वृत्त या चाप की त्रिज्या';
+
+  @override
+  String get helpDimdiameter => 'वृत्त या चाप का व्यास';
+
+  @override
+  String get helpDimangular => 'रेखाओं के बीच, चाप का या शीर्ष पर कोण';
+
+  @override
+  String get helpDimordinate => 'बिंदु का X या Y निर्देशांक';
+
+  @override
+  String get helpDimcontinue => 'पिछले डाइमेंशन से आगे क्रम में डाइमेंशन';
+
+  @override
+  String get helpDimbaseline => 'पिछले डाइमेंशन के समान आरंभ से डाइमेंशन';
+
+  @override
+  String get keywordAligned => 'संरेखित';
+
+  @override
+  String get keywordAngular => 'कोणीय';
+
+  @override
+  String get keywordOrdinate => 'निर्देशांक';
+
+  @override
+  String get keywordContinue => 'जारी रखें';
+
+  @override
+  String get keywordBaseline => 'आधार रेखा';
+
+  @override
+  String get keywordSelect => 'चुनें';
+
+  @override
+  String get keywordXdatum => 'X निर्देशांक';
+
+  @override
+  String get keywordYdatum => 'Y निर्देशांक';
+
+  @override
+  String get promptDimArc => 'चाप या वृत्त चुनें';
+
+  @override
+  String get promptDimAngle =>
+      'चाप, वृत्त या रेखा चुनें (शीर्ष देने के लिए Enter)';
+
+  @override
+  String get promptDimSecondLine => 'दूसरी रेखा चुनें';
+
+  @override
+  String get promptDimVertex => 'कोण का शीर्ष निर्दिष्ट करें';
+
+  @override
+  String get promptDimAngleFirst => 'कोण का पहला अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDimAngleSecond => 'कोण का दूसरा अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDimArcLocation => 'डाइमेंशन चाप का स्थान निर्दिष्ट करें';
+
+  @override
+  String get promptDimFeature => 'मापने का बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDimLeaderEnd => 'लीडर का अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDimSelect =>
+      'जिस डाइमेंशन से आगे बढ़ना है उसे उपयोग वाले सिरे के पास चुनें';
+
+  @override
+  String get noteDimArc => 'कोई चाप या वृत्त चुनें।';
+
+  @override
+  String get noteDimAngle => 'कोई चाप, वृत्त या रेखा चुनें।';
+
+  @override
+  String get noteDimLine => 'कोई रेखा चुनें।';
+
+  @override
+  String get noteDimParallel =>
+      'ये रेखाएँ समानांतर हैं, इसलिए इनके बीच कोई कोण नहीं है।';
+
+  @override
+  String get noteDimNone => 'आगे बढ़ने के लिए अभी कोई डाइमेंशन नहीं है।';
+
+  @override
+  String get noteDimContinue =>
+      'त्रिज्या और व्यास के डाइमेंशन जारी नहीं रखे जा सकते।';
+
+  @override
+  String get commandPedit => 'पॉलीलाइन संपादित करें';
+
+  @override
+  String get helpPedit => 'पॉलीलाइन संपादित करें: जोड़ना, चौड़ाई, शीर्ष, वक्र';
+
+  @override
+  String get keywordOpen => 'खोलें';
+
+  @override
+  String get keywordDecurve => 'सीधा करें';
+
+  @override
+  String get keywordReverse => 'उलटें';
+
+  @override
+  String get keywordAddVertex => 'शीर्ष जोड़ें';
+
+  @override
+  String get keywordRemoveVertex => 'शीर्ष हटाएँ';
+
+  @override
+  String get keywordMultiple => 'एकाधिक';
+
+  @override
+  String get promptPedit => 'एक पॉलीलाइन, रेखा या चाप चुनें';
+
+  @override
+  String get promptPeditOption =>
+      'क्या बदलना है चुनें (समाप्त करने के लिए Enter)';
+
+  @override
+  String get promptPeditWidth => 'सभी खंडों के लिए नई चौड़ाई निर्दिष्ट करें';
+
+  @override
+  String get promptAddVertex =>
+      'जहाँ शीर्ष जोड़ना है वहाँ पॉलीलाइन पर क्लिक करें (पूरा होने पर Enter)';
+
+  @override
+  String get promptPlaceVertex => 'नए शीर्ष का स्थान निर्दिष्ट करें';
+
+  @override
+  String get promptRemoveVertex =>
+      'हटाने के लिए शीर्ष पर क्लिक करें (पूरा होने पर Enter)';
+
+  @override
+  String get notePeditUnsupported =>
+      'केवल पॉलीलाइन, रेखाएँ और चाप इस तरह संपादित हो सकते हैं';
+
+  @override
+  String get notePeditNoCurve => 'वक्र के लिए कम से कम तीन बिंदु चाहिए';
+
+  @override
+  String get noteVertexNeeded => 'पॉलीलाइन को बचे हुए शीर्ष चाहिए';
+
+  @override
+  String get osnapTangent => 'स्पर्शरेखा';
+
+  @override
+  String get osnapNone => 'कोई नहीं';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'यहाँ नहीं मिला: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z मान को अनदेखा किया गया';
 }

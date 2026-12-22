@@ -366,7 +366,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get statusSnapTooltip => 'สแนปกริด (F9)';
 
   @override
-  String get statusPolarTooltip => 'การติดตามแบบโพลาร์, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'การติดตามแบบโพลาร์, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'สแนปวัตถุ (F3)';
@@ -600,6 +602,21 @@ class AppLocalizationsTh extends AppLocalizations {
   String get propAttribute => 'แอตทริบิวต์';
 
   @override
+  String get propTag => 'แท็ก';
+
+  @override
+  String get propPrompt => 'คำถาม';
+
+  @override
+  String get propDefault => 'ค่าเริ่มต้น';
+
+  @override
+  String get propInvisible => 'มองไม่เห็น';
+
+  @override
+  String get propConstant => 'คงที่';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -616,6 +633,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get editAttributes => 'แก้ไขแอตทริบิวต์';
+
+  @override
+  String get editDefinition => 'แก้ไขนิยามแอตทริบิวต์';
 
   @override
   String get attributesNeedBlock => 'เลือกบล็อกที่มีแอตทริบิวต์ก่อน';
@@ -900,4 +920,99 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'ปิดมุม';
+
+  @override
+  String get propWidth => 'ความกว้าง';
+
+  @override
+  String get propViewLocked => 'ล็อกมุมมอง';
+
+  @override
+  String get propViewOn => 'เปิด';
+
+  @override
+  String get propFrozenLayers => 'เลเยอร์ที่ตรึง';
+
+  @override
+  String statusHidden(int count) {
+    return 'ซ่อน $count';
+  }
+
+  @override
+  String get solids => 'ทรงตัน';
+
+  @override
+  String get solidAdd => 'เพิ่ม';
+
+  @override
+  String get solidBox => 'กล่อง';
+
+  @override
+  String get solidWedge => 'ลิ่ม';
+
+  @override
+  String get solidCylinder => 'ทรงกระบอก';
+
+  @override
+  String get solidCone => 'กรวย';
+
+  @override
+  String get solidSphere => 'ทรงกลม';
+
+  @override
+  String get solidTorus => 'ห่วงยาง';
+
+  @override
+  String get solidExtrusion => 'รูปดันยืด';
+
+  @override
+  String get solidRevolution => 'รูปหมุน';
+
+  @override
+  String get solidExtrude => 'ดันยืดเส้นรอบรูป';
+
+  @override
+  String get solidRevolve => 'หมุนเส้นรอบรูป';
+
+  @override
+  String get solidOutlineHint =>
+      'หากต้องการดันยืดหรือหมุน ให้เลือกเส้นรอบรูปปิดในแบบวาดก่อน เส้นเดี่ยวที่เลือกไว้ด้วยกันคือแกนหมุน';
+
+  @override
+  String get solidTopRadius => 'รัศมีด้านบน';
+
+  @override
+  String get solidTubeRadius => 'รัศมีท่อ';
+
+  @override
+  String get solidVolume => 'ปริมาตร';
+
+  @override
+  String get solidDelete => 'ลบทรงตัน';
+
+  @override
+  String get solidOpen => 'เปิดทรงตัน…';
+
+  @override
+  String get solidSave => 'บันทึกทรงตัน…';
+
+  @override
+  String get solidExportStep => 'ส่งออก STEP…';
+
+  @override
+  String get solidExportStl => 'ส่งออก STL…';
+
+  @override
+  String get solidNeedsOutline => 'เลือกเส้นรอบรูปปิดก่อน';
+
+  @override
+  String get statusTrack => 'TRACK';
+
+  @override
+  String get statusTrackTooltip => 'การติดตามสแนปวัตถุ (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode คลิกขวาเพื่อตั้งค่า';
+  }
 }

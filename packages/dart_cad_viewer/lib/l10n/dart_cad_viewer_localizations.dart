@@ -641,6 +641,12 @@ abstract class DartCadViewerLocalizations {
   /// **'Tolerance'**
   String get entityTolerance;
 
+  /// Object type name: the definition of a block attribute (AutoCAD ATTDEF).
+  ///
+  /// In en, this message translates to:
+  /// **'Attribute Definition'**
+  String get entityAttributeDefinition;
+
   /// Draw command display name (tool palette, Undo label).
   ///
   /// In en, this message translates to:
@@ -676,6 +682,24 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Text'**
   String get commandText;
+
+  /// Draw command display name (ATTDEF): defines a block attribute; also the Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Attribute'**
+  String get commandAttribute;
+
+  /// Draw command display name (BLOCK): makes a block of objects; also the Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get commandBlock;
+
+  /// Draw command display name (INSERT): puts a block into the drawing; also the Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert block'**
+  String get commandInsert;
 
   /// Draw command display name.
   ///
@@ -862,6 +886,24 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Point'**
   String get helpPoint;
+
+  /// Help for ATTDEF.
+  ///
+  /// In en, this message translates to:
+  /// **'Text each reference of a block has its own value for'**
+  String get helpAttdef;
+
+  /// Help for BLOCK.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a block of objects, to insert again and again'**
+  String get helpBlock;
+
+  /// Help for INSERT.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert a block'**
+  String get helpInsert;
 
   /// Help for DIMLINEAR.
   ///
@@ -1156,6 +1198,48 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Enter text'**
   String get promptEnterText;
+
+  /// Command prompt (ATTDEF): type the short name of the attribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the attribute\'s tag (its name, without spaces)'**
+  String get promptAttributeTag;
+
+  /// Command prompt (ATTDEF): type the question shown when the block is inserted.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the question to ask when the block is inserted, or press Enter for none'**
+  String get promptAttributeQuestion;
+
+  /// Command prompt (ATTDEF): type the value the attribute has unless another is given.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the default value, or press Enter for none'**
+  String get promptAttributeDefault;
+
+  /// Command prompt (BLOCK): type the new block's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for the block'**
+  String get promptBlockName;
+
+  /// Command prompt (BLOCK) when a block of that name exists; No is the default. Followed by the options Yes and No.
+  ///
+  /// In en, this message translates to:
+  /// **'Block \"{name}\" already exists. Replace it everywhere? <No>'**
+  String promptRedefineBlock(String name);
+
+  /// Command prompt (INSERT): type or tap the name of the block to insert. May be followed by the last one in angle brackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name of the block to insert'**
+  String get promptInsertName;
+
+  /// Command prompt (INSERT): where the block goes. Followed by the options Scale and Rotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify insertion point'**
+  String get promptInsertionPoint;
 
   /// Command prompt (MTEXT).
   ///
@@ -1600,6 +1684,30 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 object joined into a polyline.} other{{count} objects joined into a polyline.}}'**
   String noteJoined(int count);
+
+  /// Command line message (BLOCK): the typed name can't be used.
+  ///
+  /// In en, this message translates to:
+  /// **'That can\'t be a block\'s name.'**
+  String get noteBlockName;
+
+  /// Command line message (BLOCK, INSERT): the objects or the block to insert already show the block being defined.
+  ///
+  /// In en, this message translates to:
+  /// **'Block \"{name}\" can\'t contain itself.'**
+  String noteBlockInItself(String name);
+
+  /// Command prompt (INSERT) when the drawing has nothing to insert.
+  ///
+  /// In en, this message translates to:
+  /// **'This drawing has no blocks. Make one with BLOCK.'**
+  String get noteNoBlocks;
+
+  /// Command line message (INSERT): no block has the typed name.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no block \"{name}\".'**
+  String noteNoSuchBlock(String name);
 
   /// Command line history line when a command starts; name is the English command name.
   ///
@@ -2182,6 +2290,642 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Scale objects to the alignment points? <No>'**
   String get promptAlignScale;
+
+  /// Command help: MVIEW.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the model on a layout, in a viewport'**
+  String get helpMview;
+
+  /// Option of MVIEW: a viewport as big as the printable part of the paper. Typed as F.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get keywordFit;
+
+  /// Command history when MVIEW is started in model space.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewports go on a layout. Open a layout first.'**
+  String get noteViewportOnLayout;
+
+  /// Command and menu item: select every object like the ones selected (SELECTSIMILAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Select similar'**
+  String get commandSelectSimilar;
+
+  /// Command and menu item: hide everything but the selected objects (ISOLATEOBJECTS).
+  ///
+  /// In en, this message translates to:
+  /// **'Isolate objects'**
+  String get commandIsolateObjects;
+
+  /// Command and menu item: hide the selected objects (HIDEOBJECTS).
+  ///
+  /// In en, this message translates to:
+  /// **'Hide objects'**
+  String get commandHideObjects;
+
+  /// Command and menu item: show the objects hidden one by one (UNISOLATEOBJECTS).
+  ///
+  /// In en, this message translates to:
+  /// **'Show hidden objects'**
+  String get commandShowHidden;
+
+  /// What SELECTSIMILAR does.
+  ///
+  /// In en, this message translates to:
+  /// **'Select objects like the ones picked'**
+  String get helpSelectSimilar;
+
+  /// What ISOLATEOBJECTS does.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide everything but the objects picked'**
+  String get helpIsolateObjects;
+
+  /// What LAYISO does.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only the layers of the objects picked'**
+  String get helpLayiso;
+
+  /// What LAYUNISO does. LAYISO is a command name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back the layers LAYISO hid or locked'**
+  String get helpLayuniso;
+
+  /// What LAYOFF does.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the layers of the objects picked'**
+  String get helpLayoff;
+
+  /// Option: change how the command works.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get keywordSettings;
+
+  /// Option of LAYISO: turn the other layers off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get keywordOff;
+
+  /// Prompt of SELECTSIMILAR settings: objects must be of the same type and share these properties (a list, or - for none).
+  ///
+  /// In en, this message translates to:
+  /// **'Same type and: {properties}'**
+  String promptSimilarBy(String properties);
+
+  /// Prompt of LAYISO settings: whether other layers are turned off or locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Other layers'**
+  String get promptLayisoOthers;
+
+  /// Said when there is nothing to show again.
+  ///
+  /// In en, this message translates to:
+  /// **'No objects are hidden'**
+  String get noteNothingHidden;
+
+  /// Said by LAYUNISO when LAYISO changed no layers.
+  ///
+  /// In en, this message translates to:
+  /// **'No layers to bring back'**
+  String get noteNoIsolatedLayers;
+
+  /// Option of SELECTSIMILAR: compare layers.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer'**
+  String get keywordLayer;
+
+  /// Option of SELECTSIMILAR: compare colors.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get keywordColor;
+
+  /// Option of SELECTSIMILAR: compare linetypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Linetype'**
+  String get keywordLinetype;
+
+  /// Option of SELECTSIMILAR: compare lineweights.
+  ///
+  /// In en, this message translates to:
+  /// **'Lineweight'**
+  String get keywordLineweight;
+
+  /// Option of SELECTSIMILAR: compare names of blocks and images.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get keywordName;
+
+  /// Option of LAYISO: lock the other layers.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get keywordLock;
+
+  /// Command name in Undo labels (DONUT: a filled ring).
+  ///
+  /// In en, this message translates to:
+  /// **'Donut'**
+  String get commandDonut;
+
+  /// Help for SPLINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth curve through points'**
+  String get helpSpline;
+
+  /// Help for XLINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Construction line without ends'**
+  String get helpXline;
+
+  /// Help for RAY.
+  ///
+  /// In en, this message translates to:
+  /// **'Line that starts at a point and never ends'**
+  String get helpRay;
+
+  /// Help for DONUT.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled ring or disc'**
+  String get helpDonut;
+
+  /// Help for LIST.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the layer, position and size of objects'**
+  String get helpList;
+
+  /// Help for ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the coordinates of a point'**
+  String get helpId;
+
+  /// XLINE option: level lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal'**
+  String get keywordHorizontal;
+
+  /// XLINE option: upright lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical'**
+  String get keywordVertical;
+
+  /// XLINE option: a line that halves an angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bisect'**
+  String get keywordBisect;
+
+  /// XLINE Offset option: go through a point instead of keeping a distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Through'**
+  String get keywordThrough;
+
+  /// SPLINE option: choose between fit and control points.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get keywordMethod;
+
+  /// SPLINE Method option: the curve passes through the points.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get keywordFitPoints;
+
+  /// SPLINE Method option: control points pull the curve.
+  ///
+  /// In en, this message translates to:
+  /// **'Control'**
+  String get keywordControl;
+
+  /// Command prompt (XLINE, RAY).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify through point'**
+  String get promptThroughPoint;
+
+  /// Command prompt (XLINE Angle). 0 is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter angle of line <0>'**
+  String get promptXlineAngle;
+
+  /// Command prompt (XLINE Offset, and Angle Reference): click a straight line.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a straight line'**
+  String get promptSelectLine;
+
+  /// Command prompt (XLINE Bisect): the corner of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle vertex point'**
+  String get promptAngleVertex;
+
+  /// Command prompt (XLINE Bisect): a point on the first side of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle start point'**
+  String get promptAngleStart;
+
+  /// Command prompt (XLINE Bisect): a point on the second side of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle end point'**
+  String get promptAngleEnd;
+
+  /// Command prompt (XLINE Offset). Through is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify offset distance <Through>'**
+  String get promptOffsetOrThrough;
+
+  /// XLINE: the object clicked is not a straight line.
+  ///
+  /// In en, this message translates to:
+  /// **'That object isn\'t a straight line'**
+  String get noteNotALine;
+
+  /// Command prompt (SPLINE Method).
+  ///
+  /// In en, this message translates to:
+  /// **'Draw through fit points or by control points?'**
+  String get promptSplineMethod;
+
+  /// Command prompt (SPLINE by control points).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first control point'**
+  String get promptFirstControlPoint;
+
+  /// Command prompt (SPLINE by control points).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify next control point'**
+  String get promptNextControlPoint;
+
+  /// Command prompt (SPLINE): direction at the start. Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify start tangent (Enter for a natural end)'**
+  String get promptStartTangent;
+
+  /// Command prompt (SPLINE): direction at the end. Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify end tangent (Enter for a natural end)'**
+  String get promptEndTangent;
+
+  /// Command prompt (DONUT). {diameter} is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify inside diameter <{diameter}>'**
+  String promptDonutInner(String diameter);
+
+  /// Command prompt (DONUT). {diameter} is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify outside diameter <{diameter}>'**
+  String promptDonutOuter(String diameter);
+
+  /// Command prompt (DONUT). Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify center of donut (Enter to finish)'**
+  String get promptDonutCenter;
+
+  /// LIST: how many objects were selected and the length of all together.
+  ///
+  /// In en, this message translates to:
+  /// **'Objects: {count}, total length {length}'**
+  String noteListTotal(int count, String length);
+
+  /// Help for DIMRADIUS.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius of a circle or arc'**
+  String get helpDimradius;
+
+  /// Help for DIMDIAMETER.
+  ///
+  /// In en, this message translates to:
+  /// **'Diameter of a circle or arc'**
+  String get helpDimdiameter;
+
+  /// Help for DIMANGULAR.
+  ///
+  /// In en, this message translates to:
+  /// **'Angle between lines, of an arc or at a vertex'**
+  String get helpDimangular;
+
+  /// Help for DIMORDINATE (coordinates measured from the drawing's origin).
+  ///
+  /// In en, this message translates to:
+  /// **'X or Y coordinate of a point'**
+  String get helpDimordinate;
+
+  /// Help for DIMCONTINUE.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions in a row from the last one'**
+  String get helpDimcontinue;
+
+  /// Help for DIMBASELINE.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions from the same start as the last one'**
+  String get helpDimbaseline;
+
+  /// DIMLINEAR option: a dimension parallel to its two points.
+  ///
+  /// In en, this message translates to:
+  /// **'Aligned'**
+  String get keywordAligned;
+
+  /// DIMLINEAR option: a dimension of an angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Angular'**
+  String get keywordAngular;
+
+  /// DIMLINEAR option: a dimension of the X or Y coordinate of a point.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordinate'**
+  String get keywordOrdinate;
+
+  /// DIMLINEAR option: carry on from the last dimension, end to end.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get keywordContinue;
+
+  /// DIMLINEAR option: dimensions that share one start and are stacked outwards.
+  ///
+  /// In en, this message translates to:
+  /// **'Baseline'**
+  String get keywordBaseline;
+
+  /// DIMCONTINUE option: pick the dimension to go on from.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get keywordSelect;
+
+  /// DIMORDINATE option: measure the X coordinate.
+  ///
+  /// In en, this message translates to:
+  /// **'X coordinate'**
+  String get keywordXdatum;
+
+  /// DIMORDINATE option: measure the Y coordinate.
+  ///
+  /// In en, this message translates to:
+  /// **'Y coordinate'**
+  String get keywordYdatum;
+
+  /// Command prompt (DIMRADIUS, DIMDIAMETER).
+  ///
+  /// In en, this message translates to:
+  /// **'Select arc or circle'**
+  String get promptDimArc;
+
+  /// Command prompt (DIMANGULAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Select arc, circle or line (Enter to give a vertex)'**
+  String get promptDimAngle;
+
+  /// Command prompt (DIMANGULAR), after a first line was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select second line'**
+  String get promptDimSecondLine;
+
+  /// Command prompt (DIMANGULAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify angle vertex'**
+  String get promptDimVertex;
+
+  /// Command prompt (DIMANGULAR): a point on the first side of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first angle endpoint'**
+  String get promptDimAngleFirst;
+
+  /// Command prompt (DIMANGULAR): a point on the second side of the angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second angle endpoint'**
+  String get promptDimAngleSecond;
+
+  /// Command prompt (DIMANGULAR): where the curved dimension line goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify dimension arc location'**
+  String get promptDimArcLocation;
+
+  /// Command prompt (DIMORDINATE).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify the point to measure'**
+  String get promptDimFeature;
+
+  /// Command prompt (DIMORDINATE): where the line from the point to its text ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify leader endpoint'**
+  String get promptDimLeaderEnd;
+
+  /// Command prompt (DIMCONTINUE, DIMBASELINE), after the Select option.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the dimension to go on from, near the end to use'**
+  String get promptDimSelect;
+
+  /// Command line note (DIMRADIUS, DIMDIAMETER) when something else was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an arc or a circle.'**
+  String get noteDimArc;
+
+  /// Command line note (DIMANGULAR) when something else was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an arc, a circle or a line.'**
+  String get noteDimAngle;
+
+  /// Command line note (DIMANGULAR) when the second object picked isn't a line.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a line.'**
+  String get noteDimLine;
+
+  /// Command line note (DIMANGULAR).
+  ///
+  /// In en, this message translates to:
+  /// **'Those lines are parallel, so there is no angle between them.'**
+  String get noteDimParallel;
+
+  /// Command line note (DIMCONTINUE, DIMBASELINE).
+  ///
+  /// In en, this message translates to:
+  /// **'There is no dimension to go on from yet.'**
+  String get noteDimNone;
+
+  /// Command line note (DIMCONTINUE, DIMBASELINE) when such a dimension was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius and diameter dimensions can\'t be continued.'**
+  String get noteDimContinue;
+
+  /// Command name in Undo labels (PEDIT).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit polyline'**
+  String get commandPedit;
+
+  /// Help for PEDIT.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit a polyline: join, width, corners, curves'**
+  String get helpPedit;
+
+  /// PEDIT option: take away the segment that closes the polyline.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get keywordOpen;
+
+  /// PEDIT option: make all segments straight.
+  ///
+  /// In en, this message translates to:
+  /// **'Decurve'**
+  String get keywordDecurve;
+
+  /// PEDIT option: swap start and end.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse'**
+  String get keywordReverse;
+
+  /// PEDIT option.
+  ///
+  /// In en, this message translates to:
+  /// **'Add vertex'**
+  String get keywordAddVertex;
+
+  /// PEDIT option.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove vertex'**
+  String get keywordRemoveVertex;
+
+  /// PEDIT option: edit several polylines at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple'**
+  String get keywordMultiple;
+
+  /// Command prompt (PEDIT): click the object to edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a polyline, line or arc'**
+  String get promptPedit;
+
+  /// Command prompt (PEDIT): the options are shown beside it. Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to change (Enter to finish)'**
+  String get promptPeditOption;
+
+  /// Command prompt (PEDIT Width).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify new width for all segments'**
+  String get promptPeditWidth;
+
+  /// Command prompt (PEDIT Add vertex). Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the polyline where to add a vertex (Enter when done)'**
+  String get promptAddVertex;
+
+  /// Command prompt (PEDIT Add vertex), after the click on the polyline.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify location for the new vertex'**
+  String get promptPlaceVertex;
+
+  /// Command prompt (PEDIT Remove vertex). Enter is the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Click a vertex to remove (Enter when done)'**
+  String get promptRemoveVertex;
+
+  /// PEDIT: nothing selected can be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Only polylines, lines and arcs can be edited this way'**
+  String get notePeditUnsupported;
+
+  /// PEDIT Fit or Spline on a polyline with two points.
+  ///
+  /// In en, this message translates to:
+  /// **'A curve needs at least three points'**
+  String get notePeditNoCurve;
+
+  /// PEDIT Remove vertex: too few would be left.
+  ///
+  /// In en, this message translates to:
+  /// **'The polyline needs its remaining vertices'**
+  String get noteVertexNeeded;
+
+  /// Object snap: the point where a line from the last point touches a curve.
+  ///
+  /// In en, this message translates to:
+  /// **'Tangent'**
+  String get osnapTangent;
+
+  /// Option in the list of snaps for the next point: do not snap.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get osnapNone;
+
+  /// Said when the snap asked for is not at the place clicked. {snap} is its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found here: {snap}'**
+  String noteNoSnap(String snap);
+
+  /// Said after typing x,y,z: drawing is flat, so only x and y were used.
+  ///
+  /// In en, this message translates to:
+  /// **'The Z value was ignored'**
+  String get noteHeightIgnored;
 }
 
 class _DartCadViewerLocalizationsDelegate

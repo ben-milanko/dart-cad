@@ -374,7 +374,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get statusSnapTooltip => 'Snap alla griglia (F9)';
 
   @override
-  String get statusPolarTooltip => 'Puntamento polare, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Puntamento polare, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Snap ad oggetto (F3)';
@@ -608,6 +610,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get propAttribute => 'Attributo';
 
   @override
+  String get propTag => 'Etichetta';
+
+  @override
+  String get propPrompt => 'Richiesta';
+
+  @override
+  String get propDefault => 'Predefinito';
+
+  @override
+  String get propInvisible => 'Invisibile';
+
+  @override
+  String get propConstant => 'Costante';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -624,6 +641,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get editAttributes => 'Modifica attributi';
+
+  @override
+  String get editDefinition => 'Modifica definizione attributo';
 
   @override
   String get attributesNeedBlock => 'Seleziona prima un blocco con attributi.';
@@ -911,4 +931,99 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Chiudi angoli';
+
+  @override
+  String get propWidth => 'Larghezza';
+
+  @override
+  String get propViewLocked => 'Vista bloccata';
+
+  @override
+  String get propViewOn => 'Attiva';
+
+  @override
+  String get propFrozenLayers => 'Layer congelati';
+
+  @override
+  String statusHidden(int count) {
+    return '$count nascosti';
+  }
+
+  @override
+  String get solids => 'Solidi';
+
+  @override
+  String get solidAdd => 'Aggiungi';
+
+  @override
+  String get solidBox => 'Parallelepipedo';
+
+  @override
+  String get solidWedge => 'Cuneo';
+
+  @override
+  String get solidCylinder => 'Cilindro';
+
+  @override
+  String get solidCone => 'Cono';
+
+  @override
+  String get solidSphere => 'Sfera';
+
+  @override
+  String get solidTorus => 'Toro';
+
+  @override
+  String get solidExtrusion => 'Estrusione';
+
+  @override
+  String get solidRevolution => 'Rivoluzione';
+
+  @override
+  String get solidExtrude => 'Estrudi contorno';
+
+  @override
+  String get solidRevolve => 'Ruota contorno';
+
+  @override
+  String get solidOutlineHint =>
+      'Per estrudere o ruotare, selezionare prima dei contorni chiusi nel disegno. Una linea singola selezionata con essi è l\'asse di rotazione.';
+
+  @override
+  String get solidTopRadius => 'Raggio superiore';
+
+  @override
+  String get solidTubeRadius => 'Raggio del tubo';
+
+  @override
+  String get solidVolume => 'Volume';
+
+  @override
+  String get solidDelete => 'Elimina solido';
+
+  @override
+  String get solidOpen => 'Apri solidi…';
+
+  @override
+  String get solidSave => 'Salva solidi…';
+
+  @override
+  String get solidExportStep => 'Esporta STEP…';
+
+  @override
+  String get solidExportStl => 'Esporta STL…';
+
+  @override
+  String get solidNeedsOutline => 'Selezionare prima un contorno chiuso.';
+
+  @override
+  String get statusTrack => 'OPUNTAM';
+
+  @override
+  String get statusTrackTooltip => 'Puntamento snap ad oggetto (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Clic destro per le impostazioni';
+  }
 }

@@ -1,0 +1,391 @@
+import 'dart:math' as math;
+
+import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:file_selector/file_selector.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_l10n.dart';
+import '../l10n/app_localizations.dart';
+import 'export_file.dart';
+import 'part_widgets.dart';
+import 'solid_model.dart';
+
+/// Extension of a saved set of solids.
+const solidsExtension = 'dcsolid';
+
+String _kindName(AppLocalizations l, SolidKind kind) => switch (kind) {
+  SolidKind.box => l.solidBox,
+  SolidKind.wedge => l.solidWedge,
+  SolidKind.cylinder => l.solidCylinder,
+  SolidKind.cone => l.solidCone,
+  SolidKind.sphere => l.solidSphere,
+  SolidKind.torus => l.solidTorus,
+  SolidKind.extrusion => l.solidExtrusion,
+  SolidKind.revolution => l.solidRevolution,
+};
+
+String _solidName(AppLocalizations l, SolidModel m, int i) =>
+    '${_kindName(l, m.solids[i].kind)} ${i + 1}';
+
+/// Makes solids from basic shapes and from a drawing's outlines: the 3D
+/// view beside their sizes and places.
+class SolidsPage extends StatefulWidget {
+  const SolidsPage({
+    super.key,
+    required this.model,
+    required this.name,
+    required this.onOpen,
+    this.sketch,
+  });
+
+  final SolidModel model;
+
+  /// Suggested file name, without an extension.
+  final String name;
+
+  /// Shows other solids instead, read from a file.
+  final ValueChanged<SolidModel> onOpen;
+
+  /// What was selected in the drawing, if it can be extruded.
+  final SolidSketch? sketch;
+
+  @override
+  State<SolidsPage> createState() => _SolidsPageState();
+}
+
+class _SolidsPageState extends State<SolidsPage> {
+  late SolidModel _m = widget.model;
+  late CadPartController _view = CadPartController(_m.mesh);
+  List<SolidFeature>? _shown;
+  int? _shownSelected;
+
+  /// A file problem, as opposed to the model's own refusals.
+  String? _problem;
+
+  AppLocalizations get _l => appL10n(context);
+
+  @override
+  void initState() {
+    super.initState();
+    _attach();
+  }
+
+  void _attach() {
+    _shown = _m.solids;
+    _colour();
+    _m.addListener(_changed);
+  }
+
+  void _detach() {
+    _m.removeListener(_changed);
+    _view.dispose();
+  }
+
+  @override
+  void dispose() {
+    _detach();
+    super.dispose();
+  }
+
+  void _changed() {
+    if (!identical(_m.solids, _shown)) {
+      final more = _m.solids.length > _shown!.length;
+      _shown = _m.solids;
+      _view.show(_m.mesh);
+      _colour();
+      // A new one may be out of view.
+      if (more) _view.fit();
+    } else if (_m.selected != _shownSelected) {
+      _colour();
+    }
+    setState(() {});
+  }
+
+  /// Shows the selected solid in another colour.
+  void _colour() {
+    final on = _shownSelected = _m.selected;
+    if (on == null) {
+      _view.faceColor = null;
+      return;
+    }
+    final m = _m;
+    final first = m.solids
+        .take(on)
+        .fold(0, (n, s) => n + m.meshOf(s).faceCount);
+    final end = first + m.meshOf(m.solids[on]).faceCount;
+    _view.faceColor = (f) => f >= first && f < end ? 0xffb74d : null;
+  }
+
+  void _tapped(Offset at) {
+    final face = _view.faceAt(at);
+    _m.selected = face == null ? null : _m.solidAt(face);
+  }
+
+  Future<void> _export(
+    Future<String?> Function() save, {
+    bool all = false,
+  }) async {
+    final saving = _m.solids;
+    setState(() => _problem = null);
+    try {
+      final name = await save();
+      if (name == null) return;
+      if (all) _m.markSaved(saving);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_l.saved(name)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() => _problem = _l.couldNotSave(widget.name, '$e'));
+      }
+    }
+  }
+
+  Future<void> _save() => _export(
+    () => exportFile(
+      context,
+      _m.encode(),
+      name: '${widget.name}.$solidsExtension',
+      label: _l.solids,
+      mimeType: 'application/json',
+    ),
+    all: true,
+  );
+
+  Future<void> _exportStep() => _export(
+    () => exportFile(
+      context,
+      _m.encodeStepFile((i) => _solidName(_l, _m, i)),
+      name: '${widget.name}.step',
+      label: 'STEP',
+      mimeType: 'model/step',
+    ),
+  );
+
+  Future<void> _exportStl() => _export(
+    () => exportFile(
+      context,
+      _m.encodeStlFile(),
+      name: '${widget.name}.stl',
+      label: 'STL',
+      mimeType: 'model/stl',
+    ),
+  );
+
+  Future<void> _open() async {
+    if (_m.dirty && !await askDiscard(context) || !mounted) return;
+    setState(() => _problem = null);
+    XFile? file;
+    try {
+      file = await openFile(
+        acceptedTypeGroups: [
+          XTypeGroup(
+            label: _l.solids,
+            extensions: const [solidsExtension],
+            uniformTypeIdentifiers: const ['public.data'],
+          ),
+        ],
+      );
+      if (file == null) return;
+      final next = SolidModel.decode(await file.readAsBytes());
+      if (!mounted) return;
+      _detach();
+      setState(() {
+        _m = next;
+        _view = CadPartController(_m.mesh);
+        _attach();
+      });
+      widget.onOpen(next);
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => _problem = _l.couldNotRead(
+            file?.name ?? _l.solids,
+            e is FormatException ? e.message : '$e',
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = _l;
+    final error = _m.error;
+    final any = _m.solids.isNotEmpty;
+    return PartScaffold(
+      title: l.solids,
+      view: _view,
+      message: _problem ?? (error == null ? null : l.sheetCantMake(error)),
+      onUndo: _m.canUndo ? _m.undo : null,
+      onRedo: _m.canRedo ? _m.redo : null,
+      onSave: _save,
+      onTap: _tapped,
+      menu: [
+        PartMenuItem(Icons.folder_open, l.solidOpen, _open),
+        PartMenuItem(Icons.save_outlined, l.solidSave, any ? _save : null),
+        const Divider(height: 1),
+        PartMenuItem(
+          Icons.view_in_ar,
+          l.solidExportStep,
+          any ? _exportStep : null,
+        ),
+        PartMenuItem(
+          Icons.change_history,
+          l.solidExportStl,
+          any ? _exportStl : null,
+        ),
+      ],
+      panel: _Panel(_m, widget.sketch),
+    );
+  }
+}
+
+/// The solids' numbers.
+class _Panel extends StatelessWidget {
+  const _Panel(this.m, this.sketch);
+
+  final SolidModel m;
+  final SolidSketch? sketch;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = appL10n(context);
+    final theme = Theme.of(context);
+    final sketch = this.sketch;
+    final number = NumberFormat.decimalPatternDigits(
+      locale: l.localeName,
+      decimalDigits: m.units == CadUnits.inches ? 4 : 2,
+    );
+    return Material(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          PanelHeader(l.solidAdd),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final kind in SolidKind.values)
+                  if (!kind.hasOutline)
+                    OutlinedButton(
+                      onPressed: () => m.add(kind),
+                      child: Text(_kindName(l, kind)),
+                    ),
+                if (sketch != null) ...[
+                  FilledButton(
+                    onPressed: () => m.extrude(sketch),
+                    child: Text(l.solidExtrude),
+                  ),
+                  FilledButton(
+                    onPressed: () => m.revolve(sketch),
+                    child: Text(l.solidRevolve),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (sketch == null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                l.solidOutlineHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          if (m.solids.isNotEmpty) PanelHeader(l.solids),
+          for (final (i, s) in m.solids.indexed) ...[
+            ListTile(
+              key: ValueKey('solid $i'),
+              dense: true,
+              selected: i == m.selected,
+              title: Text(_solidName(l, m, i)),
+              trailing: i == m.selected
+                  ? IconButton(
+                      tooltip: l.solidDelete,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: m.deleteSelected,
+                    )
+                  : null,
+              onTap: () => m.selected = i,
+            ),
+            if (i == m.selected) ..._solid(l, i, s, number),
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _solid(
+    AppLocalizations l,
+    int i,
+    SolidFeature s,
+    NumberFormat number,
+  ) {
+    Widget field(
+      String label,
+      double value,
+      SolidFeature Function(double) apply,
+    ) => PanelNumber(
+      label,
+      value,
+      (v) => m.update((_) => apply(v)),
+      key: ValueKey((label, i, s.kind)),
+    );
+    const degree = math.pi / 180;
+    final p = s.position, r = s.rotation;
+    return [
+      for (final size in SolidSize.values)
+        if (s.sizes[size] case final v?)
+          field(
+            switch (size) {
+              SolidSize.length => l.propLength,
+              SolidSize.width => l.sheetWidth,
+              SolidSize.height => l.propHeight,
+              SolidSize.radius => l.propRadius,
+              SolidSize.topRadius => l.solidTopRadius,
+              SolidSize.tube => l.solidTubeRadius,
+              SolidSize.angle => l.propAngle,
+            },
+            size == SolidSize.angle ? v / degree : v,
+            (v) => s.copyWith(
+              sizes: {
+                ...s.sizes,
+                size: size == SolidSize.angle ? v * degree : v,
+              },
+            ),
+          ),
+      field('X', p.x, (v) => s.copyWith(position: CadVec3(v, p.y, p.z))),
+      field('Y', p.y, (v) => s.copyWith(position: CadVec3(p.x, v, p.z))),
+      field('Z', p.z, (v) => s.copyWith(position: CadVec3(p.x, p.y, v))),
+      field(
+        '${l.propRotation} X',
+        r.x / degree,
+        (v) => s.copyWith(rotation: CadVec3(v * degree, r.y, r.z)),
+      ),
+      field(
+        '${l.propRotation} Y',
+        r.y / degree,
+        (v) => s.copyWith(rotation: CadVec3(r.x, v * degree, r.z)),
+      ),
+      field(
+        '${l.propRotation} Z',
+        r.z / degree,
+        (v) => s.copyWith(rotation: CadVec3(r.x, r.y, v * degree)),
+      ),
+      PanelRow(l.solidVolume, Text(number.format(s.volume))),
+    ];
+  }
+}

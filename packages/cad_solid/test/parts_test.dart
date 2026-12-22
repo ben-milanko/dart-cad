@@ -166,6 +166,12 @@ void main() {
       expect(box.volume, closeTo(1000, 1e-9));
       expect(box.area, closeTo(2 * (200 + 50 + 100), 1e-9));
       expect(box.creases(), hasLength(12));
+      // A cone has its round edge only, with nothing drawn at the tip.
+      final cone = meshSolid(coneSolid(20, 40), tolerance: 0.02);
+      for (final (a, b) in cone.creases()) {
+        expect(cone.points[a].z, 0);
+        expect(cone.points[b].z, 0);
+      }
       expect(box.faces.toSet(), hasLength(3));
     });
 

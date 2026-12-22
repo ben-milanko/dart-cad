@@ -279,6 +279,9 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get entityTolerance => 'Dung sai';
 
   @override
+  String get entityAttributeDefinition => 'Định nghĩa thuộc tính khối';
+
+  @override
   String get commandLine => 'Đường thẳng';
 
   @override
@@ -295,6 +298,15 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Văn bản';
+
+  @override
+  String get commandAttribute => 'Thuộc tính khối';
+
+  @override
+  String get commandBlock => 'Khối';
+
+  @override
+  String get commandInsert => 'Chèn khối';
 
   @override
   String get commandPoint => 'Điểm';
@@ -388,6 +400,15 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Điểm';
+
+  @override
+  String get helpAttdef => 'Văn bản có giá trị riêng trong mỗi tham chiếu khối';
+
+  @override
+  String get helpBlock => 'Tạo khối từ các đối tượng để chèn nhiều lần';
+
+  @override
+  String get helpInsert => 'Chèn một khối';
 
   @override
   String get helpDimlinear => 'Kích thước ngang hoặc đứng';
@@ -543,6 +564,32 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Nhập văn bản';
+
+  @override
+  String get promptAttributeTag =>
+      'Nhập thẻ của thuộc tính (tên, không có dấu cách)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Nhập câu hỏi khi chèn khối, hoặc nhấn Enter nếu không có';
+
+  @override
+  String get promptAttributeDefault =>
+      'Nhập giá trị mặc định, hoặc nhấn Enter nếu không có';
+
+  @override
+  String get promptBlockName => 'Nhập tên cho khối';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Khối \"$name\" đã tồn tại. Thay thế ở mọi nơi? <Không>';
+  }
+
+  @override
+  String get promptInsertName => 'Nhập tên khối cần chèn';
+
+  @override
+  String get promptInsertionPoint => 'Chỉ định điểm chèn';
 
   @override
   String get promptMtextCorner =>
@@ -826,6 +873,22 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
       other: 'Đã nối $countString đối tượng thành một đa tuyến.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Không thể dùng tên đó cho khối.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Khối \"$name\" không thể chứa chính nó.';
+  }
+
+  @override
+  String get noteNoBlocks => 'Bản vẽ này không có khối. Tạo khối bằng BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Không có khối \"$name\".';
   }
 
   @override
@@ -1162,4 +1225,346 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Đổi tỷ lệ đối tượng theo các điểm căn chỉnh? <Không>';
+
+  @override
+  String get helpMview => 'Hiển thị mô hình trên layout, trong khung nhìn';
+
+  @override
+  String get keywordFit => 'Vừa khít';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Khung nhìn nằm trên layout. Hãy mở một layout trước.';
+
+  @override
+  String get commandSelectSimilar => 'Chọn đối tượng tương tự';
+
+  @override
+  String get commandIsolateObjects => 'Cô lập đối tượng';
+
+  @override
+  String get commandHideObjects => 'Ẩn đối tượng';
+
+  @override
+  String get commandShowHidden => 'Hiện đối tượng bị ẩn';
+
+  @override
+  String get helpSelectSimilar => 'Chọn các đối tượng giống đối tượng đã chọn';
+
+  @override
+  String get helpIsolateObjects => 'Ẩn mọi thứ trừ các đối tượng đã chọn';
+
+  @override
+  String get helpLayiso => 'Chỉ hiện lớp của các đối tượng đã chọn';
+
+  @override
+  String get helpLayuniso => 'Khôi phục các lớp LAYISO đã ẩn hoặc khóa';
+
+  @override
+  String get helpLayoff => 'Tắt lớp của các đối tượng đã chọn';
+
+  @override
+  String get keywordSettings => 'Cài đặt';
+
+  @override
+  String get keywordOff => 'Tắt';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Cùng loại và: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Các lớp khác';
+
+  @override
+  String get noteNothingHidden => 'Không có đối tượng nào bị ẩn';
+
+  @override
+  String get noteNoIsolatedLayers => 'Không có lớp nào để khôi phục';
+
+  @override
+  String get keywordLayer => 'Lớp';
+
+  @override
+  String get keywordColor => 'Màu';
+
+  @override
+  String get keywordLinetype => 'Kiểu đường';
+
+  @override
+  String get keywordLineweight => 'Độ dày nét';
+
+  @override
+  String get keywordName => 'Tên';
+
+  @override
+  String get keywordLock => 'Khóa';
+
+  @override
+  String get commandDonut => 'Vành khuyên';
+
+  @override
+  String get helpSpline => 'Đường cong trơn qua các điểm';
+
+  @override
+  String get helpXline => 'Đường dựng hình không có đầu mút';
+
+  @override
+  String get helpRay => 'Đường bắt đầu từ một điểm và không kết thúc';
+
+  @override
+  String get helpDonut => 'Vành hoặc đĩa tô kín';
+
+  @override
+  String get helpList => 'Hiện lớp, vị trí và kích thước của đối tượng';
+
+  @override
+  String get helpId => 'Hiện tọa độ của một điểm';
+
+  @override
+  String get keywordHorizontal => 'Ngang';
+
+  @override
+  String get keywordVertical => 'Dọc';
+
+  @override
+  String get keywordBisect => 'Phân giác';
+
+  @override
+  String get keywordThrough => 'Qua điểm';
+
+  @override
+  String get keywordMethod => 'Phương pháp';
+
+  @override
+  String get keywordFitPoints => 'Khớp điểm';
+
+  @override
+  String get keywordControl => 'Điều khiển';
+
+  @override
+  String get promptThroughPoint => 'Chỉ định điểm đi qua';
+
+  @override
+  String get promptXlineAngle => 'Nhập góc của đường <0>';
+
+  @override
+  String get promptSelectLine => 'Chọn một đường thẳng';
+
+  @override
+  String get promptAngleVertex => 'Chỉ định đỉnh góc';
+
+  @override
+  String get promptAngleStart => 'Chỉ định điểm đầu của góc';
+
+  @override
+  String get promptAngleEnd => 'Chỉ định điểm cuối của góc';
+
+  @override
+  String get promptOffsetOrThrough => 'Chỉ định khoảng cách offset <Qua điểm>';
+
+  @override
+  String get noteNotALine => 'Đối tượng đó không phải đường thẳng';
+
+  @override
+  String get promptSplineMethod => 'Vẽ qua điểm khớp hay bằng điểm điều khiển?';
+
+  @override
+  String get promptFirstControlPoint => 'Chỉ định điểm điều khiển đầu tiên';
+
+  @override
+  String get promptNextControlPoint => 'Chỉ định điểm điều khiển tiếp theo';
+
+  @override
+  String get promptStartTangent =>
+      'Chỉ định tiếp tuyến đầu (Enter để kết thúc tự nhiên)';
+
+  @override
+  String get promptEndTangent =>
+      'Chỉ định tiếp tuyến cuối (Enter để kết thúc tự nhiên)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Chỉ định đường kính trong <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Chỉ định đường kính ngoài <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Chỉ định tâm vành khuyên (Enter để kết thúc)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Đối tượng: $countString, tổng chiều dài $length';
+  }
+
+  @override
+  String get helpDimradius => 'Bán kính của đường tròn hoặc cung';
+
+  @override
+  String get helpDimdiameter => 'Đường kính của đường tròn hoặc cung';
+
+  @override
+  String get helpDimangular =>
+      'Góc giữa các đường thẳng, của cung hoặc tại đỉnh';
+
+  @override
+  String get helpDimordinate => 'Tọa độ X hoặc Y của một điểm';
+
+  @override
+  String get helpDimcontinue => 'Các kích thước nối tiếp từ kích thước cuối';
+
+  @override
+  String get helpDimbaseline => 'Các kích thước cùng gốc với kích thước cuối';
+
+  @override
+  String get keywordAligned => 'Thẳng hàng';
+
+  @override
+  String get keywordAngular => 'Góc';
+
+  @override
+  String get keywordOrdinate => 'Tọa độ';
+
+  @override
+  String get keywordContinue => 'Nối tiếp';
+
+  @override
+  String get keywordBaseline => 'Đường chuẩn';
+
+  @override
+  String get keywordSelect => 'Chọn';
+
+  @override
+  String get keywordXdatum => 'Tọa độ X';
+
+  @override
+  String get keywordYdatum => 'Tọa độ Y';
+
+  @override
+  String get promptDimArc => 'Chọn cung hoặc đường tròn';
+
+  @override
+  String get promptDimAngle =>
+      'Chọn cung, đường tròn hoặc đường thẳng (Enter để chỉ định đỉnh)';
+
+  @override
+  String get promptDimSecondLine => 'Chọn đường thẳng thứ hai';
+
+  @override
+  String get promptDimVertex => 'Chỉ định đỉnh của góc';
+
+  @override
+  String get promptDimAngleFirst => 'Chỉ định điểm cuối thứ nhất của góc';
+
+  @override
+  String get promptDimAngleSecond => 'Chỉ định điểm cuối thứ hai của góc';
+
+  @override
+  String get promptDimArcLocation => 'Chỉ định vị trí cung kích thước';
+
+  @override
+  String get promptDimFeature => 'Chỉ định điểm cần đo';
+
+  @override
+  String get promptDimLeaderEnd => 'Chỉ định điểm cuối của đường dẫn';
+
+  @override
+  String get promptDimSelect => 'Chọn kích thước để nối tiếp, gần đầu cần dùng';
+
+  @override
+  String get noteDimArc => 'Hãy chọn một cung hoặc đường tròn.';
+
+  @override
+  String get noteDimAngle => 'Hãy chọn một cung, đường tròn hoặc đường thẳng.';
+
+  @override
+  String get noteDimLine => 'Hãy chọn một đường thẳng.';
+
+  @override
+  String get noteDimParallel =>
+      'Các đường thẳng đó song song nên không có góc giữa chúng.';
+
+  @override
+  String get noteDimNone => 'Chưa có kích thước nào để nối tiếp.';
+
+  @override
+  String get noteDimContinue =>
+      'Không thể nối tiếp kích thước bán kính và đường kính.';
+
+  @override
+  String get commandPedit => 'Sửa đa tuyến';
+
+  @override
+  String get helpPedit => 'Sửa đa tuyến: nối, độ rộng, đỉnh, đường cong';
+
+  @override
+  String get keywordOpen => 'Mở';
+
+  @override
+  String get keywordDecurve => 'Làm thẳng';
+
+  @override
+  String get keywordReverse => 'Đảo chiều';
+
+  @override
+  String get keywordAddVertex => 'Thêm đỉnh';
+
+  @override
+  String get keywordRemoveVertex => 'Xóa đỉnh';
+
+  @override
+  String get keywordMultiple => 'Nhiều';
+
+  @override
+  String get promptPedit => 'Chọn một đa tuyến, đường thẳng hoặc cung';
+
+  @override
+  String get promptPeditOption => 'Chọn nội dung cần đổi (Enter để kết thúc)';
+
+  @override
+  String get promptPeditWidth => 'Chỉ định độ rộng mới cho mọi đoạn';
+
+  @override
+  String get promptAddVertex =>
+      'Bấm vào đa tuyến tại chỗ cần thêm đỉnh (Enter khi xong)';
+
+  @override
+  String get promptPlaceVertex => 'Chỉ định vị trí của đỉnh mới';
+
+  @override
+  String get promptRemoveVertex => 'Bấm vào đỉnh cần xóa (Enter khi xong)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Chỉ có thể sửa đa tuyến, đường thẳng và cung theo cách này';
+
+  @override
+  String get notePeditNoCurve => 'Đường cong cần ít nhất ba điểm';
+
+  @override
+  String get noteVertexNeeded => 'Đa tuyến cần các đỉnh còn lại';
+
+  @override
+  String get osnapTangent => 'Tiếp tuyến';
+
+  @override
+  String get osnapNone => 'Không';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Không tìm thấy ở đây: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Giá trị Z đã bị bỏ qua';
 }

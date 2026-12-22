@@ -348,11 +348,36 @@ void main() {
       layouts: const [layout],
     );
     final group =
-        CadDisplayListBuilder(d).buildLayout(layout).primitives.single
+        CadDisplayListBuilder(d).buildLayout(layout).primitives.first
             as CadClipGroup;
     final circle = group.children.whereType<CadStroke>().single.arcs!.single;
     expect((circle.cx, circle.cy, circle.ux), (100, 100, 50));
     final fill = group.children.whereType<CadFill>().single;
     expect(fill.arcs!.single!.single.ux.abs(), closeTo(5, 1e-9));
+  });
+
+  test('tangents from a point', () {
+    CadArcSpan arc(double sweep, [double vy = 1]) => CadArcSpan(
+      first: 0,
+      count: 1,
+      cx: 0,
+      cy: 0,
+      ux: 1,
+      uy: 0,
+      vx: 0,
+      vy: vy,
+      t0: 0,
+      sweep: sweep,
+    );
+    final full = arc(2 * math.pi).tangents(2, 0);
+    expect(full, hasLength(2));
+    expect(full.last, closeTo(math.pi / 3, 1e-12));
+    expect(arc(math.pi).tangents(2, 0), hasLength(1));
+    expect(arc(2 * math.pi).tangents(0.5, 0), isEmpty);
+    // An ellipse: the line touches where the slope matches.
+    final e = arc(2 * math.pi, 3);
+    final (x, y) = e.at(e.tangents(2, 0).last);
+    expect(x * 2, closeTo(1, 1e-12));
+    expect(x * x + y * y / 9, closeTo(1, 1e-12));
   });
 }

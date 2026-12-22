@@ -351,6 +351,10 @@
   "@entityTolerance": {
     "description": "Object type name: a geometric tolerance frame."
   },
+  "entityAttributeDefinition": "Attribute Definition",
+  "@entityAttributeDefinition": {
+    "description": "Object type name: the definition of a block attribute (AutoCAD ATTDEF)."
+  },
   "commandLine": "Line",
   "@commandLine": {
     "description": "Draw command display name (tool palette, Undo label)."
@@ -374,6 +378,18 @@
   "commandText": "Text",
   "@commandText": {
     "description": "Draw command display name; also the placeholder text previewed at the cursor."
+  },
+  "commandAttribute": "Attribute",
+  "@commandAttribute": {
+    "description": "Draw command display name (ATTDEF): defines a block attribute; also the Undo label."
+  },
+  "commandBlock": "Block",
+  "@commandBlock": {
+    "description": "Draw command display name (BLOCK): makes a block of objects; also the Undo label."
+  },
+  "commandInsert": "Insert block",
+  "@commandInsert": {
+    "description": "Draw command display name (INSERT): puts a block into the drawing; also the Undo label."
   },
   "commandPoint": "Point",
   "@commandPoint": {
@@ -498,6 +514,18 @@
   "helpPoint": "Point",
   "@helpPoint": {
     "description": "Help for POINT."
+  },
+  "helpAttdef": "Text each reference of a block has its own value for",
+  "@helpAttdef": {
+    "description": "Help for ATTDEF."
+  },
+  "helpBlock": "Make a block of objects, to insert again and again",
+  "@helpBlock": {
+    "description": "Help for BLOCK."
+  },
+  "helpInsert": "Insert a block",
+  "@helpInsert": {
+    "description": "Help for INSERT."
   },
   "helpDimlinear": "Horizontal or vertical dimension",
   "@helpDimlinear": {
@@ -704,6 +732,39 @@
   "promptEnterText": "Enter text",
   "@promptEnterText": {
     "description": "Command prompt (TEXT): type the text."
+  },
+  "promptAttributeTag": "Enter the attribute's tag (its name, without spaces)",
+  "@promptAttributeTag": {
+    "description": "Command prompt (ATTDEF): type the short name of the attribute."
+  },
+  "promptAttributeQuestion": "Enter the question to ask when the block is inserted, or press Enter for none",
+  "@promptAttributeQuestion": {
+    "description": "Command prompt (ATTDEF): type the question shown when the block is inserted."
+  },
+  "promptAttributeDefault": "Enter the default value, or press Enter for none",
+  "@promptAttributeDefault": {
+    "description": "Command prompt (ATTDEF): type the value the attribute has unless another is given."
+  },
+  "promptBlockName": "Enter a name for the block",
+  "@promptBlockName": {
+    "description": "Command prompt (BLOCK): type the new block's name."
+  },
+  "promptRedefineBlock": "Block \"{name}\" already exists. Replace it everywhere? <No>",
+  "@promptRedefineBlock": {
+    "description": "Command prompt (BLOCK) when a block of that name exists; No is the default. Followed by the options Yes and No.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "promptInsertName": "Enter the name of the block to insert",
+  "@promptInsertName": {
+    "description": "Command prompt (INSERT): type or tap the name of the block to insert. May be followed by the last one in angle brackets."
+  },
+  "promptInsertionPoint": "Specify insertion point",
+  "@promptInsertionPoint": {
+    "description": "Command prompt (INSERT): where the block goes. Followed by the options Scale and Rotate."
   },
   "promptMtextCorner": "Specify opposite corner (or type a width)",
   "@promptMtextCorner": {
@@ -1065,6 +1126,32 @@
       "count": {
         "type": "int",
         "format": "decimalPattern"
+      }
+    }
+  },
+  "noteBlockName": "That can't be a block's name.",
+  "@noteBlockName": {
+    "description": "Command line message (BLOCK): the typed name can't be used."
+  },
+  "noteBlockInItself": "Block \"{name}\" can't contain itself.",
+  "@noteBlockInItself": {
+    "description": "Command line message (BLOCK, INSERT): the objects or the block to insert already show the block being defined.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNoBlocks": "This drawing has no blocks. Make one with BLOCK.",
+  "@noteNoBlocks": {
+    "description": "Command prompt (INSERT) when the drawing has nothing to insert."
+  },
+  "noteNoSuchBlock": "There is no block \"{name}\".",
+  "@noteNoSuchBlock": {
+    "description": "Command line message (INSERT): no block has the typed name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },
@@ -1532,5 +1619,458 @@
   "promptAlignScale": "Scale objects to the alignment points? <No>",
   "@promptAlignScale": {
     "description": "Command prompt (ALIGN): yes or no; No is what Enter accepts."
+  },
+  "helpMview": "Show the model on a layout, in a viewport",
+  "@helpMview": {
+    "description": "Command help: MVIEW."
+  },
+  "keywordFit": "Fit",
+  "@keywordFit": {
+    "description": "Option of MVIEW: a viewport as big as the printable part of the paper. Typed as F."
+  },
+  "noteViewportOnLayout": "Viewports go on a layout. Open a layout first.",
+  "@noteViewportOnLayout": {
+    "description": "Command history when MVIEW is started in model space."
+  },
+  "commandSelectSimilar": "Select similar",
+  "@commandSelectSimilar": {
+    "description": "Command and menu item: select every object like the ones selected (SELECTSIMILAR)."
+  },
+  "commandIsolateObjects": "Isolate objects",
+  "@commandIsolateObjects": {
+    "description": "Command and menu item: hide everything but the selected objects (ISOLATEOBJECTS)."
+  },
+  "commandHideObjects": "Hide objects",
+  "@commandHideObjects": {
+    "description": "Command and menu item: hide the selected objects (HIDEOBJECTS)."
+  },
+  "commandShowHidden": "Show hidden objects",
+  "@commandShowHidden": {
+    "description": "Command and menu item: show the objects hidden one by one (UNISOLATEOBJECTS)."
+  },
+  "helpSelectSimilar": "Select objects like the ones picked",
+  "@helpSelectSimilar": {
+    "description": "What SELECTSIMILAR does."
+  },
+  "helpIsolateObjects": "Hide everything but the objects picked",
+  "@helpIsolateObjects": {
+    "description": "What ISOLATEOBJECTS does."
+  },
+  "helpLayiso": "Show only the layers of the objects picked",
+  "@helpLayiso": {
+    "description": "What LAYISO does."
+  },
+  "helpLayuniso": "Bring back the layers LAYISO hid or locked",
+  "@helpLayuniso": {
+    "description": "What LAYUNISO does. LAYISO is a command name."
+  },
+  "helpLayoff": "Turn off the layers of the objects picked",
+  "@helpLayoff": {
+    "description": "What LAYOFF does."
+  },
+  "keywordSettings": "Settings",
+  "@keywordSettings": {
+    "description": "Option: change how the command works."
+  },
+  "keywordOff": "Off",
+  "@keywordOff": {
+    "description": "Option of LAYISO: turn the other layers off."
+  },
+  "promptSimilarBy": "Same type and: {properties}",
+  "@promptSimilarBy": {
+    "description": "Prompt of SELECTSIMILAR settings: objects must be of the same type and share these properties (a list, or - for none).",
+    "placeholders": {
+      "properties": {
+        "type": "String"
+      }
+    }
+  },
+  "promptLayisoOthers": "Other layers",
+  "@promptLayisoOthers": {
+    "description": "Prompt of LAYISO settings: whether other layers are turned off or locked."
+  },
+  "noteNothingHidden": "No objects are hidden",
+  "@noteNothingHidden": {
+    "description": "Said when there is nothing to show again."
+  },
+  "noteNoIsolatedLayers": "No layers to bring back",
+  "@noteNoIsolatedLayers": {
+    "description": "Said by LAYUNISO when LAYISO changed no layers."
+  },
+  "keywordLayer": "Layer",
+  "@keywordLayer": {
+    "description": "Option of SELECTSIMILAR: compare layers."
+  },
+  "keywordColor": "Color",
+  "@keywordColor": {
+    "description": "Option of SELECTSIMILAR: compare colors."
+  },
+  "keywordLinetype": "Linetype",
+  "@keywordLinetype": {
+    "description": "Option of SELECTSIMILAR: compare linetypes."
+  },
+  "keywordLineweight": "Lineweight",
+  "@keywordLineweight": {
+    "description": "Option of SELECTSIMILAR: compare lineweights."
+  },
+  "keywordName": "Name",
+  "@keywordName": {
+    "description": "Option of SELECTSIMILAR: compare names of blocks and images."
+  },
+  "keywordLock": "Lock",
+  "@keywordLock": {
+    "description": "Option of LAYISO: lock the other layers."
+  },
+  "commandDonut": "Donut",
+  "@commandDonut": {
+    "description": "Command name in Undo labels (DONUT: a filled ring)."
+  },
+  "helpSpline": "Smooth curve through points",
+  "@helpSpline": {
+    "description": "Help for SPLINE."
+  },
+  "helpXline": "Construction line without ends",
+  "@helpXline": {
+    "description": "Help for XLINE."
+  },
+  "helpRay": "Line that starts at a point and never ends",
+  "@helpRay": {
+    "description": "Help for RAY."
+  },
+  "helpDonut": "Filled ring or disc",
+  "@helpDonut": {
+    "description": "Help for DONUT."
+  },
+  "helpList": "Tell the layer, position and size of objects",
+  "@helpList": {
+    "description": "Help for LIST."
+  },
+  "helpId": "Tell the coordinates of a point",
+  "@helpId": {
+    "description": "Help for ID."
+  },
+  "keywordHorizontal": "Horizontal",
+  "@keywordHorizontal": {
+    "description": "XLINE option: level lines."
+  },
+  "keywordVertical": "Vertical",
+  "@keywordVertical": {
+    "description": "XLINE option: upright lines."
+  },
+  "keywordBisect": "Bisect",
+  "@keywordBisect": {
+    "description": "XLINE option: a line that halves an angle."
+  },
+  "keywordThrough": "Through",
+  "@keywordThrough": {
+    "description": "XLINE Offset option: go through a point instead of keeping a distance."
+  },
+  "keywordMethod": "Method",
+  "@keywordMethod": {
+    "description": "SPLINE option: choose between fit and control points."
+  },
+  "keywordFitPoints": "Fit",
+  "@keywordFitPoints": {
+    "description": "SPLINE Method option: the curve passes through the points."
+  },
+  "keywordControl": "Control",
+  "@keywordControl": {
+    "description": "SPLINE Method option: control points pull the curve."
+  },
+  "promptThroughPoint": "Specify through point",
+  "@promptThroughPoint": {
+    "description": "Command prompt (XLINE, RAY)."
+  },
+  "promptXlineAngle": "Enter angle of line <0>",
+  "@promptXlineAngle": {
+    "description": "Command prompt (XLINE Angle). 0 is what Enter accepts."
+  },
+  "promptSelectLine": "Select a straight line",
+  "@promptSelectLine": {
+    "description": "Command prompt (XLINE Offset, and Angle Reference): click a straight line."
+  },
+  "promptAngleVertex": "Specify angle vertex point",
+  "@promptAngleVertex": {
+    "description": "Command prompt (XLINE Bisect): the corner of the angle."
+  },
+  "promptAngleStart": "Specify angle start point",
+  "@promptAngleStart": {
+    "description": "Command prompt (XLINE Bisect): a point on the first side of the angle."
+  },
+  "promptAngleEnd": "Specify angle end point",
+  "@promptAngleEnd": {
+    "description": "Command prompt (XLINE Bisect): a point on the second side of the angle."
+  },
+  "promptOffsetOrThrough": "Specify offset distance <Through>",
+  "@promptOffsetOrThrough": {
+    "description": "Command prompt (XLINE Offset). Through is what Enter accepts."
+  },
+  "noteNotALine": "That object isn't a straight line",
+  "@noteNotALine": {
+    "description": "XLINE: the object clicked is not a straight line."
+  },
+  "promptSplineMethod": "Draw through fit points or by control points?",
+  "@promptSplineMethod": {
+    "description": "Command prompt (SPLINE Method)."
+  },
+  "promptFirstControlPoint": "Specify first control point",
+  "@promptFirstControlPoint": {
+    "description": "Command prompt (SPLINE by control points)."
+  },
+  "promptNextControlPoint": "Specify next control point",
+  "@promptNextControlPoint": {
+    "description": "Command prompt (SPLINE by control points)."
+  },
+  "promptStartTangent": "Specify start tangent (Enter for a natural end)",
+  "@promptStartTangent": {
+    "description": "Command prompt (SPLINE): direction at the start. Enter is the key."
+  },
+  "promptEndTangent": "Specify end tangent (Enter for a natural end)",
+  "@promptEndTangent": {
+    "description": "Command prompt (SPLINE): direction at the end. Enter is the key."
+  },
+  "promptDonutInner": "Specify inside diameter <{diameter}>",
+  "@promptDonutInner": {
+    "description": "Command prompt (DONUT). {diameter} is what Enter accepts.",
+    "placeholders": {
+      "diameter": {
+        "type": "String"
+      }
+    }
+  },
+  "promptDonutOuter": "Specify outside diameter <{diameter}>",
+  "@promptDonutOuter": {
+    "description": "Command prompt (DONUT). {diameter} is what Enter accepts.",
+    "placeholders": {
+      "diameter": {
+        "type": "String"
+      }
+    }
+  },
+  "promptDonutCenter": "Specify center of donut (Enter to finish)",
+  "@promptDonutCenter": {
+    "description": "Command prompt (DONUT). Enter is the key."
+  },
+  "noteListTotal": "Objects: {count}, total length {length}",
+  "@noteListTotal": {
+    "description": "LIST: how many objects were selected and the length of all together.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "helpDimradius": "Radius of a circle or arc",
+  "@helpDimradius": {
+    "description": "Help for DIMRADIUS."
+  },
+  "helpDimdiameter": "Diameter of a circle or arc",
+  "@helpDimdiameter": {
+    "description": "Help for DIMDIAMETER."
+  },
+  "helpDimangular": "Angle between lines, of an arc or at a vertex",
+  "@helpDimangular": {
+    "description": "Help for DIMANGULAR."
+  },
+  "helpDimordinate": "X or Y coordinate of a point",
+  "@helpDimordinate": {
+    "description": "Help for DIMORDINATE (coordinates measured from the drawing's origin)."
+  },
+  "helpDimcontinue": "Dimensions in a row from the last one",
+  "@helpDimcontinue": {
+    "description": "Help for DIMCONTINUE."
+  },
+  "helpDimbaseline": "Dimensions from the same start as the last one",
+  "@helpDimbaseline": {
+    "description": "Help for DIMBASELINE."
+  },
+  "keywordAligned": "Aligned",
+  "@keywordAligned": {
+    "description": "DIMLINEAR option: a dimension parallel to its two points."
+  },
+  "keywordAngular": "Angular",
+  "@keywordAngular": {
+    "description": "DIMLINEAR option: a dimension of an angle."
+  },
+  "keywordOrdinate": "Ordinate",
+  "@keywordOrdinate": {
+    "description": "DIMLINEAR option: a dimension of the X or Y coordinate of a point."
+  },
+  "keywordContinue": "Continue",
+  "@keywordContinue": {
+    "description": "DIMLINEAR option: carry on from the last dimension, end to end."
+  },
+  "keywordBaseline": "Baseline",
+  "@keywordBaseline": {
+    "description": "DIMLINEAR option: dimensions that share one start and are stacked outwards."
+  },
+  "keywordSelect": "Select",
+  "@keywordSelect": {
+    "description": "DIMCONTINUE option: pick the dimension to go on from."
+  },
+  "keywordXdatum": "X coordinate",
+  "@keywordXdatum": {
+    "description": "DIMORDINATE option: measure the X coordinate."
+  },
+  "keywordYdatum": "Y coordinate",
+  "@keywordYdatum": {
+    "description": "DIMORDINATE option: measure the Y coordinate."
+  },
+  "promptDimArc": "Select arc or circle",
+  "@promptDimArc": {
+    "description": "Command prompt (DIMRADIUS, DIMDIAMETER)."
+  },
+  "promptDimAngle": "Select arc, circle or line (Enter to give a vertex)",
+  "@promptDimAngle": {
+    "description": "Command prompt (DIMANGULAR)."
+  },
+  "promptDimSecondLine": "Select second line",
+  "@promptDimSecondLine": {
+    "description": "Command prompt (DIMANGULAR), after a first line was picked."
+  },
+  "promptDimVertex": "Specify angle vertex",
+  "@promptDimVertex": {
+    "description": "Command prompt (DIMANGULAR)."
+  },
+  "promptDimAngleFirst": "Specify first angle endpoint",
+  "@promptDimAngleFirst": {
+    "description": "Command prompt (DIMANGULAR): a point on the first side of the angle."
+  },
+  "promptDimAngleSecond": "Specify second angle endpoint",
+  "@promptDimAngleSecond": {
+    "description": "Command prompt (DIMANGULAR): a point on the second side of the angle."
+  },
+  "promptDimArcLocation": "Specify dimension arc location",
+  "@promptDimArcLocation": {
+    "description": "Command prompt (DIMANGULAR): where the curved dimension line goes."
+  },
+  "promptDimFeature": "Specify the point to measure",
+  "@promptDimFeature": {
+    "description": "Command prompt (DIMORDINATE)."
+  },
+  "promptDimLeaderEnd": "Specify leader endpoint",
+  "@promptDimLeaderEnd": {
+    "description": "Command prompt (DIMORDINATE): where the line from the point to its text ends."
+  },
+  "promptDimSelect": "Select the dimension to go on from, near the end to use",
+  "@promptDimSelect": {
+    "description": "Command prompt (DIMCONTINUE, DIMBASELINE), after the Select option."
+  },
+  "noteDimArc": "Pick an arc or a circle.",
+  "@noteDimArc": {
+    "description": "Command line note (DIMRADIUS, DIMDIAMETER) when something else was picked."
+  },
+  "noteDimAngle": "Pick an arc, a circle or a line.",
+  "@noteDimAngle": {
+    "description": "Command line note (DIMANGULAR) when something else was picked."
+  },
+  "noteDimLine": "Pick a line.",
+  "@noteDimLine": {
+    "description": "Command line note (DIMANGULAR) when the second object picked isn't a line."
+  },
+  "noteDimParallel": "Those lines are parallel, so there is no angle between them.",
+  "@noteDimParallel": {
+    "description": "Command line note (DIMANGULAR)."
+  },
+  "noteDimNone": "There is no dimension to go on from yet.",
+  "@noteDimNone": {
+    "description": "Command line note (DIMCONTINUE, DIMBASELINE)."
+  },
+  "noteDimContinue": "Radius and diameter dimensions can't be continued.",
+  "@noteDimContinue": {
+    "description": "Command line note (DIMCONTINUE, DIMBASELINE) when such a dimension was picked."
+  },
+  "commandPedit": "Edit polyline",
+  "@commandPedit": {
+    "description": "Command name in Undo labels (PEDIT)."
+  },
+  "helpPedit": "Edit a polyline: join, width, corners, curves",
+  "@helpPedit": {
+    "description": "Help for PEDIT."
+  },
+  "keywordOpen": "Open",
+  "@keywordOpen": {
+    "description": "PEDIT option: take away the segment that closes the polyline."
+  },
+  "keywordDecurve": "Decurve",
+  "@keywordDecurve": {
+    "description": "PEDIT option: make all segments straight."
+  },
+  "keywordReverse": "Reverse",
+  "@keywordReverse": {
+    "description": "PEDIT option: swap start and end."
+  },
+  "keywordAddVertex": "Add vertex",
+  "@keywordAddVertex": {
+    "description": "PEDIT option."
+  },
+  "keywordRemoveVertex": "Remove vertex",
+  "@keywordRemoveVertex": {
+    "description": "PEDIT option."
+  },
+  "keywordMultiple": "Multiple",
+  "@keywordMultiple": {
+    "description": "PEDIT option: edit several polylines at once."
+  },
+  "promptPedit": "Select a polyline, line or arc",
+  "@promptPedit": {
+    "description": "Command prompt (PEDIT): click the object to edit."
+  },
+  "promptPeditOption": "Choose what to change (Enter to finish)",
+  "@promptPeditOption": {
+    "description": "Command prompt (PEDIT): the options are shown beside it. Enter is the key."
+  },
+  "promptPeditWidth": "Specify new width for all segments",
+  "@promptPeditWidth": {
+    "description": "Command prompt (PEDIT Width)."
+  },
+  "promptAddVertex": "Click the polyline where to add a vertex (Enter when done)",
+  "@promptAddVertex": {
+    "description": "Command prompt (PEDIT Add vertex). Enter is the key."
+  },
+  "promptPlaceVertex": "Specify location for the new vertex",
+  "@promptPlaceVertex": {
+    "description": "Command prompt (PEDIT Add vertex), after the click on the polyline."
+  },
+  "promptRemoveVertex": "Click a vertex to remove (Enter when done)",
+  "@promptRemoveVertex": {
+    "description": "Command prompt (PEDIT Remove vertex). Enter is the key."
+  },
+  "notePeditUnsupported": "Only polylines, lines and arcs can be edited this way",
+  "@notePeditUnsupported": {
+    "description": "PEDIT: nothing selected can be edited."
+  },
+  "notePeditNoCurve": "A curve needs at least three points",
+  "@notePeditNoCurve": {
+    "description": "PEDIT Fit or Spline on a polyline with two points."
+  },
+  "noteVertexNeeded": "The polyline needs its remaining vertices",
+  "@noteVertexNeeded": {
+    "description": "PEDIT Remove vertex: too few would be left."
+  },
+  "osnapTangent": "Tangent",
+  "@osnapTangent": {
+    "description": "Object snap: the point where a line from the last point touches a curve."
+  },
+  "osnapNone": "None",
+  "@osnapNone": {
+    "description": "Option in the list of snaps for the next point: do not snap."
+  },
+  "noteNoSnap": "Not found here: {snap}",
+  "@noteNoSnap": {
+    "description": "Said when the snap asked for is not at the place clicked. {snap} is its name.",
+    "placeholders": {
+      "snap": {
+        "type": "String"
+      }
+    }
+  },
+  "noteHeightIgnored": "The Z value was ignored",
+  "@noteHeightIgnored": {
+    "description": "Said after typing x,y,z: drawing is flat, so only x and y were used."
   }
 }

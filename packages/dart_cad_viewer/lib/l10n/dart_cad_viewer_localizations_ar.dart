@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get entityTolerance => 'تفاوت';
 
   @override
+  String get entityAttributeDefinition => 'تعريف سمة';
+
+  @override
   String get commandLine => 'خط';
 
   @override
@@ -294,6 +297,15 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'نص';
+
+  @override
+  String get commandAttribute => 'سمة';
+
+  @override
+  String get commandBlock => 'كتلة';
+
+  @override
+  String get commandInsert => 'إدراج كتلة';
 
   @override
   String get commandPoint => 'نقطة';
@@ -387,6 +399,15 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'نقطة';
+
+  @override
+  String get helpAttdef => 'نص تحمل كل نسخة من الكتلة قيمة خاصة بها له';
+
+  @override
+  String get helpBlock => 'إنشاء كتلة من الكائنات لإدراجها مرارًا';
+
+  @override
+  String get helpInsert => 'إدراج كتلة';
 
   @override
   String get helpDimlinear => 'بُعد أفقي أو رأسي';
@@ -539,6 +560,31 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'أدخل النص';
+
+  @override
+  String get promptAttributeTag => 'أدخل علامة السمة (اسمها بدون مسافات)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'أدخل السؤال الذي يُطرح عند إدراج الكتلة، أو اضغط Enter لتركه فارغًا';
+
+  @override
+  String get promptAttributeDefault =>
+      'أدخل القيمة الافتراضية، أو اضغط Enter لتركها فارغة';
+
+  @override
+  String get promptBlockName => 'أدخل اسمًا للكتلة';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'الكتلة \"$name\" موجودة بالفعل. هل تريد استبدالها في كل مكان؟ <لا>';
+  }
+
+  @override
+  String get promptInsertName => 'أدخل اسم الكتلة المراد إدراجها';
+
+  @override
+  String get promptInsertionPoint => 'حدد نقطة الإدراج';
 
   @override
   String get promptMtextCorner => 'حدد الركن المقابل (أو اكتب عرضًا)';
@@ -823,6 +869,23 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
       zero: 'لم يُضمّ أي كائن.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'لا يمكن استخدام هذا كاسم كتلة.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'لا يمكن أن تحتوي الكتلة \"$name\" على نفسها.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'لا توجد كتل في هذا الرسم. أنشئ واحدة باستخدام BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'لا توجد كتلة باسم \"$name\".';
   }
 
   @override
@@ -1149,4 +1212,341 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => 'تغيير حجم الكائنات وفق نقاط المحاذاة؟ <لا>';
+
+  @override
+  String get helpMview => 'عرض النموذج في تخطيط داخل إطار عرض';
+
+  @override
+  String get keywordFit => 'ملاءمة';
+
+  @override
+  String get noteViewportOnLayout =>
+      'توضع إطارات العرض على تخطيط. افتح تخطيطًا أولاً.';
+
+  @override
+  String get commandSelectSimilar => 'تحديد المتشابه';
+
+  @override
+  String get commandIsolateObjects => 'عزل الكائنات';
+
+  @override
+  String get commandHideObjects => 'إخفاء الكائنات';
+
+  @override
+  String get commandShowHidden => 'إظهار الكائنات المخفية';
+
+  @override
+  String get helpSelectSimilar => 'تحديد كائنات مشابهة للمحددة';
+
+  @override
+  String get helpIsolateObjects => 'إخفاء كل شيء عدا الكائنات المحددة';
+
+  @override
+  String get helpLayiso => 'إظهار طبقات الكائنات المحددة فقط';
+
+  @override
+  String get helpLayuniso => 'استعادة الطبقات التي أخفاها LAYISO أو قفلها';
+
+  @override
+  String get helpLayoff => 'إيقاف طبقات الكائنات المحددة';
+
+  @override
+  String get keywordSettings => 'الإعدادات';
+
+  @override
+  String get keywordOff => 'إيقاف';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'النوع نفسه و: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'الطبقات الأخرى';
+
+  @override
+  String get noteNothingHidden => 'لا توجد كائنات مخفية';
+
+  @override
+  String get noteNoIsolatedLayers => 'لا توجد طبقات لاستعادتها';
+
+  @override
+  String get keywordLayer => 'الطبقة';
+
+  @override
+  String get keywordColor => 'اللون';
+
+  @override
+  String get keywordLinetype => 'نوع الخط';
+
+  @override
+  String get keywordLineweight => 'سماكة الخط';
+
+  @override
+  String get keywordName => 'الاسم';
+
+  @override
+  String get keywordLock => 'قفل';
+
+  @override
+  String get commandDonut => 'حلقة';
+
+  @override
+  String get helpSpline => 'منحنى ناعم عبر نقاط';
+
+  @override
+  String get helpXline => 'خط إنشاء بلا نهايات';
+
+  @override
+  String get helpRay => 'خط يبدأ من نقطة ولا ينتهي';
+
+  @override
+  String get helpDonut => 'حلقة أو قرص معبأ';
+
+  @override
+  String get helpList => 'عرض طبقة الكائنات وموضعها وحجمها';
+
+  @override
+  String get helpId => 'عرض إحداثيات نقطة';
+
+  @override
+  String get keywordHorizontal => 'أفقي';
+
+  @override
+  String get keywordVertical => 'رأسي';
+
+  @override
+  String get keywordBisect => 'منصف';
+
+  @override
+  String get keywordThrough => 'عبر نقطة';
+
+  @override
+  String get keywordMethod => 'الطريقة';
+
+  @override
+  String get keywordFitPoints => 'ملاءمة';
+
+  @override
+  String get keywordControl => 'تحكم';
+
+  @override
+  String get promptThroughPoint => 'حدد نقطة المرور';
+
+  @override
+  String get promptXlineAngle => 'أدخل زاوية الخط <0>';
+
+  @override
+  String get promptSelectLine => 'حدد خطًا مستقيمًا';
+
+  @override
+  String get promptAngleVertex => 'حدد رأس الزاوية';
+
+  @override
+  String get promptAngleStart => 'حدد نقطة بداية الزاوية';
+
+  @override
+  String get promptAngleEnd => 'حدد نقطة نهاية الزاوية';
+
+  @override
+  String get promptOffsetOrThrough => 'حدد مسافة الإزاحة <عبر نقطة>';
+
+  @override
+  String get noteNotALine => 'هذا الكائن ليس خطًا مستقيمًا';
+
+  @override
+  String get promptSplineMethod => 'الرسم عبر نقاط الملاءمة أم بنقاط التحكم؟';
+
+  @override
+  String get promptFirstControlPoint => 'حدد نقطة التحكم الأولى';
+
+  @override
+  String get promptNextControlPoint => 'حدد نقطة التحكم التالية';
+
+  @override
+  String get promptStartTangent => 'حدد مماس البداية (Enter لنهاية طبيعية)';
+
+  @override
+  String get promptEndTangent => 'حدد مماس النهاية (Enter لنهاية طبيعية)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'حدد القطر الداخلي <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'حدد القطر الخارجي <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'حدد مركز الحلقة (Enter للإنهاء)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'الكائنات: $countString، الطول الإجمالي $length';
+  }
+
+  @override
+  String get helpDimradius => 'نصف قطر دائرة أو قوس';
+
+  @override
+  String get helpDimdiameter => 'قطر دائرة أو قوس';
+
+  @override
+  String get helpDimangular => 'الزاوية بين خطين أو لقوس أو عند رأس';
+
+  @override
+  String get helpDimordinate => 'الإحداثي X أو Y لنقطة';
+
+  @override
+  String get helpDimcontinue => 'أبعاد متتالية من آخر بُعد';
+
+  @override
+  String get helpDimbaseline => 'أبعاد من بداية آخر بُعد نفسها';
+
+  @override
+  String get keywordAligned => 'موازٍ';
+
+  @override
+  String get keywordAngular => 'زاوي';
+
+  @override
+  String get keywordOrdinate => 'إحداثي';
+
+  @override
+  String get keywordContinue => 'متابعة';
+
+  @override
+  String get keywordBaseline => 'خط الأساس';
+
+  @override
+  String get keywordSelect => 'تحديد';
+
+  @override
+  String get keywordXdatum => 'الإحداثي X';
+
+  @override
+  String get keywordYdatum => 'الإحداثي Y';
+
+  @override
+  String get promptDimArc => 'حدد قوسًا أو دائرة';
+
+  @override
+  String get promptDimAngle => 'حدد قوسًا أو دائرة أو خطًا (Enter لتحديد رأس)';
+
+  @override
+  String get promptDimSecondLine => 'حدد الخط الثاني';
+
+  @override
+  String get promptDimVertex => 'حدد رأس الزاوية';
+
+  @override
+  String get promptDimAngleFirst => 'حدد نقطة نهاية الزاوية الأولى';
+
+  @override
+  String get promptDimAngleSecond => 'حدد نقطة نهاية الزاوية الثانية';
+
+  @override
+  String get promptDimArcLocation => 'حدد موضع قوس البُعد';
+
+  @override
+  String get promptDimFeature => 'حدد النقطة المراد قياسها';
+
+  @override
+  String get promptDimLeaderEnd => 'حدد نقطة نهاية خط الإشارة';
+
+  @override
+  String get promptDimSelect =>
+      'حدد البُعد المراد المتابعة منه قرب الطرف المطلوب';
+
+  @override
+  String get noteDimArc => 'اختر قوسًا أو دائرة.';
+
+  @override
+  String get noteDimAngle => 'اختر قوسًا أو دائرة أو خطًا.';
+
+  @override
+  String get noteDimLine => 'اختر خطًا.';
+
+  @override
+  String get noteDimParallel => 'هذان الخطان متوازيان، فلا توجد زاوية بينهما.';
+
+  @override
+  String get noteDimNone => 'لا يوجد بُعد للمتابعة منه بعد.';
+
+  @override
+  String get noteDimContinue => 'لا يمكن المتابعة من أبعاد نصف القطر والقطر.';
+
+  @override
+  String get commandPedit => 'تحرير الخط المتعدد';
+
+  @override
+  String get helpPedit => 'تحرير خط متعدد: الوصل والعرض والرؤوس والمنحنيات';
+
+  @override
+  String get keywordOpen => 'فتح';
+
+  @override
+  String get keywordDecurve => 'تقويم';
+
+  @override
+  String get keywordReverse => 'عكس';
+
+  @override
+  String get keywordAddVertex => 'إضافة رأس';
+
+  @override
+  String get keywordRemoveVertex => 'إزالة رأس';
+
+  @override
+  String get keywordMultiple => 'متعدد';
+
+  @override
+  String get promptPedit => 'حدد خطًا متعددًا أو خطًا أو قوسًا';
+
+  @override
+  String get promptPeditOption => 'اختر ما تريد تغييره (Enter للإنهاء)';
+
+  @override
+  String get promptPeditWidth => 'حدد العرض الجديد لكل المقاطع';
+
+  @override
+  String get promptAddVertex =>
+      'انقر على الخط المتعدد حيث تريد إضافة رأس (Enter عند الانتهاء)';
+
+  @override
+  String get promptPlaceVertex => 'حدد موقع الرأس الجديد';
+
+  @override
+  String get promptRemoveVertex =>
+      'انقر على الرأس المراد إزالته (Enter عند الانتهاء)';
+
+  @override
+  String get notePeditUnsupported =>
+      'يمكن تحرير الخطوط المتعددة والخطوط والأقواس فقط بهذه الطريقة';
+
+  @override
+  String get notePeditNoCurve => 'يحتاج المنحنى إلى ثلاث نقاط على الأقل';
+
+  @override
+  String get noteVertexNeeded => 'يحتاج الخط المتعدد إلى رؤوسه المتبقية';
+
+  @override
+  String get osnapTangent => 'مماس';
+
+  @override
+  String get osnapNone => 'بلا';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'غير موجود هنا: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'تم تجاهل قيمة Z';
 }

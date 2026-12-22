@@ -406,10 +406,10 @@ void main() {
       blocks: {
         'DOOR': CadBlock(
           'DOOR',
-          entities: [line(0, 0, 1, 1)],
-          attributeDefinitions: [
-            CadAttributeDefinition(tag('NO', ''), prompt: 'Door number?'),
-            CadAttributeDefinition(tag('MAKER', ''), prompt: 'maker'),
+          entities: [
+            line(0, 0, 1, 1),
+            CadAttributeDefinition.of(tag('NO', ''), prompt: 'Door number?'),
+            CadAttributeDefinition.of(tag('MAKER', ''), prompt: 'maker'),
           ],
         ),
       },
@@ -493,6 +493,54 @@ void main() {
     });
   });
 
+  testWidgets('an attribute definition', (t) async {
+    final c = await _pump(
+      t,
+      drawing: CadDrawing(
+        modelSpace: [
+          const CadAttributeDefinition(
+            _p,
+            tag: 'NO',
+            text: '1',
+            prompt: 'Number?',
+            position: CadVec3.zero,
+            height: 1,
+          ),
+        ],
+      ),
+    );
+    CadAttributeDefinition now() => _first<CadAttributeDefinition>(c);
+    c.select(c.entities);
+    await t.pump();
+    expect(find.text('Attribute Definition'), findsOneWidget);
+    await _submit(t, 'Tag', 'door no');
+    await _submit(t, 'Prompt', 'Which?');
+    await _submit(t, 'Default', '2');
+    expect((now().tag, now().prompt, now().text), ('DOOR_NO', 'Which?', '2'));
+    // It has to be called something.
+    await _submit(t, 'Tag', ' ');
+    expect(now().tag, 'DOOR_NO');
+    await t.tap(find.byType(Switch).first);
+    await t.pump();
+    await t.tap(find.byType(Switch).last);
+    await t.pump();
+    expect((now().hidden, now().constant), (true, true));
+
+    final ctx = t.element(find.byType(PropertiesPanel));
+    for (final button in ['Cancel', 'OK']) {
+      final done = editEntityDialog(ctx, c, now());
+      await t.pumpAndSettle();
+      expect(find.text('Edit attribute definition'), findsOneWidget);
+      await t.enterText(find.widgetWithText(TextField, 'Tag').last, 'id');
+      await t.enterText(find.widgetWithText(TextField, 'Prompt').last, '');
+      await t.tap(find.text(button));
+      await t.pumpAndSettle();
+      await done;
+      expect(now().tag, button == 'OK' ? 'ID' : 'DOOR_NO');
+    }
+    expect((now().prompt, now().text, now().hidden), ('', '2', true));
+  });
+
   testWidgets('editTextDialog edits text and mtext, ignores others', (t) async {
     final c = await _pump(t);
     final ctx = t.element(find.byType(PropertiesPanel));
@@ -521,5 +569,63 @@ void main() {
     await t.pumpAndSettle();
     await done;
     expect(c.session.undoLabel, label);
+  });
+
+  testWidgets('a viewport: scale, lock, switch and size', (t) async {
+    const v = CadViewport(
+      _p,
+      center: CadVec3(100, 50),
+      width: 200,
+      height: 100,
+      viewCenter: CadVec3.zero,
+      viewHeight: 5,
+      frozenLayers: ['A', 'b'],
+    );
+    final c = await _pump(
+      t,
+      drawing: CadDrawing(
+        units: CadUnits.meters,
+        blocks: {
+          'S': CadBlock('S', entities: [v, v, line(0, 0, 9, 0)]),
+        },
+        layouts: [const CadLayout('S', block: 'S', unitsPerMm: 1)],
+        initialLayout: 'S',
+      ),
+    );
+    CadViewport now() => c.entities[1] as CadViewport;
+    c.select([now()]);
+    await t.pump();
+    expect(find.text('A, b'), findsOneWidget);
+    // 20 mm of paper to a metre.
+    expect(find.text('1:50'), findsOneWidget);
+    await _submit(t, 'Scale', '1/100');
+    expect(now().scale, closeTo(10, 1e-9));
+    expect(c.session.undoLabel, 'Scale');
+    await _submit(t, 'Scale', 'big');
+    expect(now().scale, closeTo(10, 1e-9));
+    await t.tap(find.byTooltip('Scale'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('1:20'));
+    await t.pumpAndSettle();
+    expect(now().scale, closeTo(50, 1e-9));
+
+    await _submit(t, 'Center X', '110');
+    await _submit(t, 'Center Y', '60');
+    expect(now().center, const CadVec3(110, 60));
+    // The top left corner stays, and so does the scale.
+    await _submit(t, 'Width', '100');
+    await _submit(t, 'Height', '50');
+    expect((now().width, now().height), (100.0, 50.0));
+    expect(now().center, const CadVec3(60, 85));
+    expect(now().scale, closeTo(50, 1e-9));
+
+    await t.tap(find.byType(Switch).last);
+    await t.pump();
+    expect(now().on, isFalse);
+    await t.tap(find.byType(Switch).first);
+    await t.pump();
+    expect(now().locked, isTrue);
+    expect(find.byTooltip('Scale'), findsNothing, reason: 'locked');
+    expect(find.text('1:20'), findsOneWidget);
   });
 }

@@ -366,7 +366,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statusSnapTooltip => '捕捉到栅格（F9）';
 
   @override
-  String get statusPolarTooltip => '极轴追踪，45°（F10）';
+  String statusPolarTooltip(String angle) {
+    return '极轴追踪，$angle（F10）';
+  }
 
   @override
   String get statusOsnapTooltip => '对象捕捉（F3）';
@@ -599,6 +601,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get propAttribute => '属性';
 
   @override
+  String get propTag => '标记';
+
+  @override
+  String get propPrompt => '提示';
+
+  @override
+  String get propDefault => '默认值';
+
+  @override
+  String get propInvisible => '不可见';
+
+  @override
+  String get propConstant => '固定';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -615,6 +632,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get editAttributes => '编辑属性';
+
+  @override
+  String get editDefinition => '编辑属性定义';
 
   @override
   String get attributesNeedBlock => '请先选择带有属性的块。';
@@ -898,6 +918,100 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => '闭合角';
+
+  @override
+  String get propWidth => '宽度';
+
+  @override
+  String get propViewLocked => '视图已锁定';
+
+  @override
+  String get propViewOn => '开';
+
+  @override
+  String get propFrozenLayers => '冻结的图层';
+
+  @override
+  String statusHidden(int count) {
+    return '已隐藏 $count 个';
+  }
+
+  @override
+  String get solids => '实体';
+
+  @override
+  String get solidAdd => '添加';
+
+  @override
+  String get solidBox => '长方体';
+
+  @override
+  String get solidWedge => '楔体';
+
+  @override
+  String get solidCylinder => '圆柱体';
+
+  @override
+  String get solidCone => '圆锥体';
+
+  @override
+  String get solidSphere => '球体';
+
+  @override
+  String get solidTorus => '圆环体';
+
+  @override
+  String get solidExtrusion => '拉伸体';
+
+  @override
+  String get solidRevolution => '旋转体';
+
+  @override
+  String get solidExtrude => '拉伸轮廓';
+
+  @override
+  String get solidRevolve => '旋转轮廓';
+
+  @override
+  String get solidOutlineHint => '要拉伸或旋转，请先在图形中选择闭合轮廓。一同选择的单条直线为旋转轴。';
+
+  @override
+  String get solidTopRadius => '顶面半径';
+
+  @override
+  String get solidTubeRadius => '管半径';
+
+  @override
+  String get solidVolume => '体积';
+
+  @override
+  String get solidDelete => '删除实体';
+
+  @override
+  String get solidOpen => '打开实体…';
+
+  @override
+  String get solidSave => '保存实体…';
+
+  @override
+  String get solidExportStep => '导出 STEP…';
+
+  @override
+  String get solidExportStl => '导出 STL…';
+
+  @override
+  String get solidNeedsOutline => '请先选择一个闭合轮廓。';
+
+  @override
+  String get statusTrack => '对象追踪';
+
+  @override
+  String get statusTrackTooltip => '对象捕捉追踪（F11）';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode。右键单击可进行设置';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1258,7 +1372,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get statusSnapTooltip => '鎖點至格線（F9）';
 
   @override
-  String get statusPolarTooltip => '極座標追蹤，45°（F10）';
+  String statusPolarTooltip(String angle) {
+    return '極座標追蹤，$angle（F10）';
+  }
 
   @override
   String get statusOsnapTooltip => '物件鎖點（F3）';
@@ -1491,6 +1607,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get propAttribute => '屬性';
 
   @override
+  String get propTag => '標籤';
+
+  @override
+  String get propPrompt => '提示';
+
+  @override
+  String get propDefault => '預設值';
+
+  @override
+  String get propInvisible => '不可見';
+
+  @override
+  String get propConstant => '固定';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -1507,6 +1638,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get editAttributes => '編輯屬性';
+
+  @override
+  String get editDefinition => '編輯屬性定義';
 
   @override
   String get attributesNeedBlock => '請先選取帶有屬性的圖塊。';
@@ -1790,4 +1924,98 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetCloseCorners => '閉合角';
+
+  @override
+  String get propWidth => '寬度';
+
+  @override
+  String get propViewLocked => '視圖已鎖定';
+
+  @override
+  String get propViewOn => '開';
+
+  @override
+  String get propFrozenLayers => '凍結的圖層';
+
+  @override
+  String statusHidden(int count) {
+    return '已隱藏 $count 個';
+  }
+
+  @override
+  String get solids => '實體';
+
+  @override
+  String get solidAdd => '新增';
+
+  @override
+  String get solidBox => '方塊';
+
+  @override
+  String get solidWedge => '楔形體';
+
+  @override
+  String get solidCylinder => '圓柱體';
+
+  @override
+  String get solidCone => '圓錐體';
+
+  @override
+  String get solidSphere => '球體';
+
+  @override
+  String get solidTorus => '圓環體';
+
+  @override
+  String get solidExtrusion => '擠出體';
+
+  @override
+  String get solidRevolution => '迴轉體';
+
+  @override
+  String get solidExtrude => '擠出輪廓';
+
+  @override
+  String get solidRevolve => '迴轉輪廓';
+
+  @override
+  String get solidOutlineHint => '若要擠出或迴轉，請先在圖面中選取封閉輪廓。一併選取的單一直線為迴轉軸。';
+
+  @override
+  String get solidTopRadius => '頂面半徑';
+
+  @override
+  String get solidTubeRadius => '管半徑';
+
+  @override
+  String get solidVolume => '體積';
+
+  @override
+  String get solidDelete => '刪除實體';
+
+  @override
+  String get solidOpen => '開啟實體…';
+
+  @override
+  String get solidSave => '儲存實體…';
+
+  @override
+  String get solidExportStep => '匯出 STEP…';
+
+  @override
+  String get solidExportStl => '匯出 STL…';
+
+  @override
+  String get solidNeedsOutline => '請先選取一個封閉輪廓。';
+
+  @override
+  String get statusTrack => '物件追蹤';
+
+  @override
+  String get statusTrackTooltip => '物件鎖點追蹤（F11）';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode。按一下右鍵可進行設定';
+  }
 }
