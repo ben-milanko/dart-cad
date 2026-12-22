@@ -205,8 +205,12 @@ class CadViewController extends ChangeNotifier {
   CadSpace _space = const CadModelSpace();
   CadSpace get space => _space;
   set space(CadSpace value) {
-    if (value == _space) return;
+    if (value == _space) {
+      leaveViewport();
+      return;
+    }
     _space = value;
+    _inside = null;
     _cancelCommand();
     _selection = [];
     _rebuild();
@@ -235,39 +239,168 @@ class CadViewController extends ChangeNotifier {
       (d.dx * c + d.dy * s) / e.scale.x + block.basePoint.x,
       (d.dy * c - d.dx * s) / e.scale.y + block.basePoint.y,
     );
-    _goTo(target, at, screen, _scale * e.scale.x.abs());
+    _goTo(target, at, screen, scale * e.scale.x.abs());
     return true;
   }
 
-  /// Like [openReference], for model space seen through a layout viewport
-  /// at [screen]. False when there is none, or it isn't a plan view.
+  // --- working in a viewport ---
+
+  CadViewport? _inside;
+
+  /// The viewport whose model is being worked on from the layout: points,
+  /// picks and new objects are then in model space, seen through it.
+  CadViewport? get activeViewport => _inside;
+
+  /// Whether what is edited is on the sheet itself.
+  bool get _onSheet => layout != null && _inside == null;
+
+  List<CadEntity> get _sheetEntities => _entitiesOf(_space);
+
+  /// The viewports of the current layout that can be worked in. The first
+  /// one is the sheet itself.
+  Iterable<CadViewport> get _openable => layout == null
+      ? const []
+      : _sheetEntities
+            .whereType<CadViewport>()
+            .skip(1)
+            .where((v) => isPlanViewport(v) && !_hidden.contains(v));
+
+  /// The viewport shown at [screen] that can be worked in, topmost first.
+  CadViewport? viewportAt(Offset screen) {
+    final p = _toSheet(screen);
+    return _openable.where((v) => _windowHolds(v, p)).lastOrNull;
+  }
+
+  static bool _windowHolds(CadViewport v, Offset p) =>
+      (p.dx - v.center.x).abs() <= v.width / 2 &&
+      (p.dy - v.center.y).abs() <= v.height / 2;
+
+  /// Whether [screen] is in the viewport being worked in.
+  bool isInActiveViewport(Offset screen) {
+    final v = _inside;
+    return v != null && _windowHolds(v, _toSheet(screen));
+  }
+
+  /// Goes to work on the model in the viewport at [screen], without leaving
+  /// the layout. False when there is none, or it isn't a plan view.
   bool openViewport(Offset screen) {
-    if (!editable || _space is! CadLayoutSpace) return false;
-    final w = toWorld(screen);
-    // The first viewport of a layout is the sheet itself.
-    final v = entities
-        .whereType<CadViewport>()
-        .skip(1)
-        .where(
-          (v) =>
-              v.on &&
-              v.viewHeight > 0 &&
-              v.viewDirection.isUnitZ &&
-              (w.dx - v.center.x).abs() <= v.width / 2 &&
-              (w.dy - v.center.y).abs() <= v.height / 2,
-        )
-        .lastOrNull;
-    if (v == null) return false;
-    final x = (w.dx - v.center.x) / v.scale + v.viewCenter.x;
-    final y = (w.dy - v.center.y) / v.scale + v.viewCenter.y;
-    final c = math.cos(v.twist), s = math.sin(v.twist);
-    _goTo(
-      const CadModelSpace(),
-      Offset(x * c - y * s + v.viewTarget.x, x * s + y * c + v.viewTarget.y),
-      screen,
-      _scale * v.scale,
-    );
+    final v = viewportAt(screen);
+    if (!editable || v == null || identical(v, _inside)) return false;
+    enterViewport(v);
     return true;
+  }
+
+  /// See [openViewport].
+  void enterViewport(CadViewport v) => _switchTo(v);
+
+  /// Goes back to working on the sheet.
+  void leaveViewport() {
+    if (_inside != null) _switchTo(null);
+  }
+
+  void _switchTo(CadViewport? v) {
+    _cancelCommand();
+    _gripDrag = null;
+    _selection = [];
+    _inside = v;
+    _rebuild();
+    notifyListeners();
+  }
+
+  /// Scale of the viewport being worked in, as a fraction of true size.
+  double? get activeViewportScale {
+    final v = _inside, l = layout;
+    return v == null || l == null ? null : v.scale / fullSizeScale(drawing, l);
+  }
+
+  set activeViewportScale(double? scale) {
+    final v = _inside, l = layout;
+    if (v == null || l == null || scale == null || v.locked) return;
+    _replaceInside(
+      scaleViewport(v, scale * fullSizeScale(drawing, l)),
+      strings.entityViewport,
+    );
+  }
+
+  /// Whether zooming and panning in the viewport moves the sheet instead of
+  /// changing what the viewport shows.
+  bool get activeViewportLocked => _inside?.locked ?? false;
+
+  set activeViewportLocked(bool locked) {
+    final v = _inside;
+    if (v == null || v.locked == locked) return;
+    _replaceInside(copyViewport(v, locked: locked), strings.entityViewport);
+  }
+
+  /// Whether the viewport being worked in hides [layer], which others show.
+  bool isFrozenInViewport(String layer) =>
+      _inside?.frozenLayers.any(
+        (l) => l.toUpperCase() == layer.toUpperCase(),
+      ) ??
+      false;
+
+  void setFrozenInViewport(String layer, bool frozen) {
+    final v = _inside;
+    if (v == null || isFrozenInViewport(layer) == frozen) return;
+    _replaceInside(
+      copyViewport(
+        v,
+        frozenLayers: [
+          for (final l in v.frozenLayers)
+            if (l.toUpperCase() != layer.toUpperCase()) l,
+          if (frozen) layer,
+        ],
+      ),
+      frozen ? strings.undoFreezeLayer : strings.undoThawLayer,
+    );
+  }
+
+  void _replaceInside(CadViewport next, String label) =>
+      session.change(_sheetEntities, replace: {_inside!: next}, label: label);
+
+  /// Shows something else in the viewport: zooming and panning in it.
+  void _look(CadViewport next) {
+    if (identical(next, _inside)) return;
+    session.adjust(
+      _sheetEntities,
+      _inside!,
+      next,
+      label: strings.entityViewport,
+      step: _command == null && _gripDrag == null,
+      // Undoing hidden objects goes by the edit they were hidden after.
+      merge: !_hidLast,
+    );
+  }
+
+  /// Keeps hold of the viewport being worked in through an edit that
+  /// replaced it, and leaves it when it is gone. True when there is nothing
+  /// more to redraw than its view.
+  bool _followInside() {
+    final v = _inside;
+    if (v == null) return false;
+    if (session.lastLayerChange case final layers?) {
+      _inside = layers.replaced[v] as CadViewport? ?? v;
+      return false;
+    }
+    final change = session.lastChange;
+    if (_sheetEntities.any((e) => identical(e, v))) return false;
+    CadEntity? next;
+    if (change != null && change.added.length == change.removed.length) {
+      final i = change.removed.indexWhere((e) => identical(e, v));
+      if (i >= 0) next = change.added[i];
+    }
+    if (next is! CadViewport || !isPlanViewport(next)) {
+      _inside = null;
+      _selection = [];
+      _gripDrag = null;
+      _measureFrom = null;
+      _measurement = null;
+      _cancelCommand();
+      return false;
+    }
+    _inside = next;
+    return change!.added.length == 1 &&
+        identical(next.frozenLayers, v.frozenLayers);
   }
 
   /// Shows [target] with its point [at] under [screen], and selects what is
@@ -299,10 +432,13 @@ class CadViewController extends ChangeNotifier {
   /// the part of it a plotter can print on. Null in model space, and when the
   /// drawing doesn't say.
   ({CadBounds sheet, CadBounds printable})? get paper {
-    if (_paperOf == _displayList) return _paper;
-    _paperOf = _displayList;
+    final shown = sheetList;
+    if (_paperOf == shown) return _paper;
+    _paperOf = shown;
     final page = layout?.page;
-    final at = page?.place(_displayList.bounds, layout?.unitsPerMm);
+    final content = CadBounds()..addBounds(shown.bounds);
+    if (_inside case final v?) content.addBounds(viewportBounds(v));
+    final at = page?.place(content, layout?.unitsPerMm);
     if (page == null || at == null) return _paper = null;
     final u = at.unitsPerMm;
     final x1 = at.x + page.width * u, y1 = at.y + page.height * u;
@@ -319,8 +455,15 @@ class CadViewController extends ChangeNotifier {
   CadDisplayList? _paperOf;
   ({CadBounds sheet, CadBounds printable})? _paper;
 
+  /// What is being edited: the current space, or the model as seen in
+  /// [activeViewport].
   late CadDisplayList _displayList;
   CadDisplayList get displayList => _displayList;
+
+  /// The sheet round [activeViewport], without that viewport; the same as
+  /// [displayList] when working in none.
+  CadDisplayList get sheetList => _sheetList ?? _displayList;
+  CadDisplayList? _sheetList;
 
   /// Visibility by layer name as objects spell it, looked up for every
   /// primitive. When editing, a cache of the drawing's layers; otherwise
@@ -580,11 +723,20 @@ class CadViewController extends ChangeNotifier {
   }
 
   void _rebuildList() {
-    final b = CadDisplayListBuilder(drawing, hidden: _hidden);
+    final inside = _inside;
+    final b = CadDisplayListBuilder(
+      drawing,
+      hidden: _hidden,
+      frozenLayers: inside?.frozenLayers ?? const [],
+    );
     _displayList = switch (_space) {
-      CadModelSpace() => b.buildModel(),
-      CadLayoutSpace(:final layout) => b.buildLayout(layout),
+      CadLayoutSpace(:final layout) when inside == null => b.buildLayout(
+        layout,
+      ),
+      _ => b.buildModel(),
     };
+    _sheetList = null;
+    if (inside != null) _rebuildSheet();
     _listChanged();
   }
 
@@ -595,6 +747,15 @@ class CadViewController extends ChangeNotifier {
     _hiddenHere = null;
     _selectionVersion++;
     _contentVersion++;
+  }
+
+  void _rebuildSheet() {
+    final v = _inside!;
+    _sheetList = CadDisplayListBuilder(drawing, hidden: _hidden).buildLayout(
+      layout!,
+      except: v,
+      model: v.frozenLayers.isEmpty ? _displayList : null,
+    );
   }
 
   // --- hiding objects ---
@@ -681,12 +842,13 @@ class CadViewController extends ChangeNotifier {
   /// Short unit label for lengths in the current space ('mm', 'm', 'ft'),
   /// or '' when the drawing doesn't say.
   String get unitLabel => switch (_space) {
-    CadLayoutSpace(:final layout) => switch (layout.unitsPerMm) {
-      1 => 'mm',
-      final u? when (u * 25.4 - 1).abs() < 1e-9 => 'in',
-      _ => '',
-    },
-    CadModelSpace() => switch (drawing.units) {
+    CadLayoutSpace(:final layout) when _inside == null =>
+      switch (layout.unitsPerMm) {
+        1 => 'mm',
+        final u? when (u * 25.4 - 1).abs() < 1e-9 => 'in',
+        _ => '',
+      },
+    _ => switch (drawing.units) {
       CadUnits.unitless => '',
       CadUnits.inches => 'in',
       CadUnits.feet => 'ft',
@@ -729,7 +891,7 @@ class CadViewController extends ChangeNotifier {
 
     final u = unitLabel;
     if (u.isEmpty) return number(v);
-    final (String, double)? big = _space is! CadModelSpace
+    final (String, double)? big = _onSheet
         ? null
         : switch (drawing.units) {
             CadUnits.millimeters => ('m', 1e6),
@@ -748,9 +910,9 @@ class CadViewController extends ChangeNotifier {
 
   /// A coordinate rounded to what one screen pixel resolves.
   String formatCoordinate(double v) {
-    final digits = _scale <= 0
+    final digits = scale <= 0
         ? 2
-        : (math.log(_scale) / math.ln10).ceil().clamp(0, 6);
+        : (math.log(scale) / math.ln10).ceil().clamp(0, 6);
     return v.toStringAsFixed(digits);
   }
 
@@ -761,11 +923,30 @@ class CadViewController extends ChangeNotifier {
   Size _viewport = Size.zero;
   bool _fitPending = true;
 
-  /// WCS point shown at the middle of the view.
-  Offset get center => _center;
+  /// Point shown at the middle of the view.
+  Offset get center => _inside == null ? _center : _fromSheet(_center);
 
   /// Screen pixels per drawing unit.
-  double get scale => _scale;
+  double get scale => _scale * (_inside?.scale ?? 1);
+
+  /// How far the drawing is turned on the screen, counter-clockwise: only
+  /// in a viewport whose view is twisted.
+  double get rotation => -(_inside?.twist ?? 0);
+
+  /// [center] and [scale] of the sheet round [activeViewport].
+  Offset get sheetCenter => _center;
+  double get sheetScale => _scale;
+
+  /// The window of [activeViewport] on the screen.
+  Rect? get activeViewportRect {
+    final v = _inside;
+    if (v == null) return null;
+    final b = viewportBounds(v);
+    return Rect.fromPoints(
+      _sheetToScreen(Offset(b.minX, b.maxY)),
+      _sheetToScreen(Offset(b.maxX, b.minY)),
+    );
+  }
 
   Size get viewportSize => _viewport;
 
@@ -782,29 +963,77 @@ class CadViewController extends ChangeNotifier {
   CadBounds _visibleBounds() {
     final b = CadBounds()
       ..addBounds(_displayList.robustBounds(include: isLayerVisible));
-    if (paper case final paper?) b.addBounds(paper.sheet);
+    if (_onSheet) {
+      if (paper case final paper?) b.addBounds(paper.sheet);
+    }
     // Everything hidden: fit what there is rather than nothing.
     return b.isEmpty ? _displayList.robustBounds() : b;
   }
 
   /// Zooms to show the whole drawing's visible layers (ignoring far
-  /// outliers).
+  /// outliers). In a viewport the model is fitted to it, unless its view is
+  /// locked.
   void zoomExtents() {
-    _fitNow(_visibleBounds());
+    final v = _inside;
+    if (v == null || v.locked) {
+      _fitNow(_sheetBounds());
+    } else {
+      final b = CadBounds();
+      final model = _visibleBounds();
+      if (!model.isEmpty) {
+        for (final x in [model.minX, model.maxX]) {
+          for (final y in [model.minY, model.maxY]) {
+            final (sx, sy) = modelToSheet(v, x, y);
+            b.add(sx, sy);
+          }
+        }
+        _fitInside(v, b, 0.92);
+      }
+    }
     notifyListeners();
   }
 
-  /// Zooms in (factor > 1) or out about the middle of the view.
-  void zoomBy(double factor) =>
-      zoomAt(Offset(_viewport.width / 2, _viewport.height / 2), factor);
+  CadBounds _sheetBounds() {
+    final v = _inside;
+    if (v == null) return _visibleBounds();
+    final b = CadBounds()
+      ..addBounds(sheetList.robustBounds(include: isLayerVisible))
+      ..addBounds(viewportBounds(v));
+    if (paper case final paper?) b.addBounds(paper.sheet);
+    return b;
+  }
+
+  /// Makes what [v] shows in the box [b] of the sheet fill its window.
+  void _fitInside(CadViewport v, CadBounds b, double margin) {
+    final by = math.min(
+      v.width / math.max(b.width, 1e-9 * v.width),
+      v.height / math.max(b.height, 1e-9 * v.height),
+    );
+    final x = (b.minX + b.maxX) / 2, y = (b.minY + b.maxY) / 2;
+    final centred = panViewport(v, v.center.x - x, v.center.y - y);
+    _look(scaleViewport(centred, v.scale * by * margin));
+  }
+
+  /// Zooms in (factor > 1) or out about the middle of the view, or of the
+  /// viewport being worked in.
+  void zoomBy(double factor) => zoomAt(
+    activeViewportRect?.center ??
+        Offset(_viewport.width / 2, _viewport.height / 2),
+    factor,
+  );
 
   /// Zooms so the screen rectangle [rect] fills the view.
   void zoomToRect(Rect rect) {
     if (rect.width < 4 || rect.height < 4 || _viewport.isEmpty) return;
-    final a = toWorld(rect.topLeft), b = toWorld(rect.bottomRight);
+    final a = _toSheet(rect.topLeft), b = _toSheet(rect.bottomRight);
     final box = CadBounds()
       ..add(a.dx, a.dy)
       ..add(b.dx, b.dy);
+    final v = _inside;
+    if (v != null && !v.locked) {
+      _fitInside(v, box, 1);
+      return;
+    }
     _center = Offset((box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2);
     _scale = math.min(
       _viewport.width / box.width,
@@ -824,27 +1053,62 @@ class CadViewController extends ChangeNotifier {
     _scale = math.min(_viewport.width / w, _viewport.height / h) * 0.92;
   }
 
-  Offset toScreen(Offset wcs) => Offset(
-    (wcs.dx - _center.dx) * _scale + _viewport.width / 2,
-    -(wcs.dy - _center.dy) * _scale + _viewport.height / 2,
+  Offset _sheetToScreen(Offset p) => Offset(
+    (p.dx - _center.dx) * _scale + _viewport.width / 2,
+    -(p.dy - _center.dy) * _scale + _viewport.height / 2,
   );
 
-  Offset toWorld(Offset screen) => Offset(
+  Offset _toSheet(Offset screen) => Offset(
     (screen.dx - _viewport.width / 2) / _scale + _center.dx,
     -(screen.dy - _viewport.height / 2) / _scale + _center.dy,
   );
 
-  /// Pans by a screen-space delta.
-  void panBy(Offset delta) {
-    _center -= Offset(delta.dx / _scale, -delta.dy / _scale);
+  Offset _fromSheet(Offset p) {
+    final (x, y) = sheetToModel(_inside!, p.dx, p.dy);
+    return Offset(x, y);
+  }
+
+  Offset toScreen(Offset wcs) {
+    final v = _inside;
+    if (v == null) return _sheetToScreen(wcs);
+    final (x, y) = modelToSheet(v, wcs.dx, wcs.dy);
+    return _sheetToScreen(Offset(x, y));
+  }
+
+  Offset toWorld(Offset screen) =>
+      _inside == null ? _toSheet(screen) : _fromSheet(_toSheet(screen));
+
+  /// The viewport whose view a gesture at [at] changes, rather than that of
+  /// the whole sheet. With no [at] it is the one being worked in.
+  CadViewport? _viewAt(Offset? at) {
+    final v = _inside;
+    return v == null || v.locked || at != null && !isInActiveViewport(at)
+        ? null
+        : v;
+  }
+
+  /// Pans by a screen-space delta. [at] is where the drag began: inside the
+  /// viewport being worked in it moves what that shows.
+  void panBy(Offset delta, {Offset? at}) {
+    final dx = delta.dx / _scale, dy = -delta.dy / _scale;
+    if (_viewAt(at) case final v?) {
+      _look(panViewport(v, dx, dy));
+      return;
+    }
+    _center -= Offset(dx, dy);
     notifyListeners();
   }
 
-  /// Zooms by [factor] keeping the WCS point under [focus] fixed.
+  /// Zooms by [factor] keeping the point under [focus] fixed.
   void zoomAt(Offset focus, double factor) {
-    final before = toWorld(focus);
+    final before = _toSheet(focus);
+    if (_viewAt(focus) case final v?) {
+      final to = (v.scale * factor).clamp(1e-12, 1e12);
+      _look(zoomViewport(v, before.dx, before.dy, to / v.scale));
+      return;
+    }
     _scale = (_scale * factor).clamp(1e-12, 1e12);
-    final after = toWorld(focus);
+    final after = _toSheet(focus);
     _center += before - after;
     notifyListeners();
   }
@@ -928,13 +1192,22 @@ class CadViewController extends ChangeNotifier {
   /// small to read or too big for the view.
   void _reveal(CadBounds b, double height) {
     if (b.isEmpty || _viewport.isEmpty || !(height > 0)) return;
-    _center = Offset((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
     final fits = math.min(
       _viewport.width / math.max(b.width, 1e-9),
       _viewport.height / math.max(b.height, 1e-9),
     );
-    if (height * _scale < 9 || _scale > fits) {
-      _scale = math.min(18 / height, fits * 0.8);
+    var at = Offset((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+    if (_inside case var v?) {
+      var (x, y) = modelToSheet(v, at.dx, at.dy);
+      if (!_windowHolds(v, Offset(x, y)) && !v.locked) {
+        _look(v = panViewport(v, v.center.x - x, v.center.y - y));
+        (x, y) = (v.center.x, v.center.y);
+      }
+      at = Offset(x, y);
+    }
+    _center = at;
+    if (height * scale < 9 || scale > fits) {
+      _scale *= math.min(18 / height, fits * 0.8) / scale;
     }
   }
 
@@ -1011,7 +1284,7 @@ class CadViewController extends ChangeNotifier {
           final ray = (a / step).round() * step;
           final dir = Offset(math.cos(ray), math.sin(ray));
           final along = d.dx * dir.dx + d.dy * dir.dy;
-          final off = (d - dir * along).distance * _scale;
+          final off = (d - dir * along).distance * scale;
           if (along > 0 && off <= 8) {
             ortho = base + dir * along;
             polar = ray;
@@ -1044,8 +1317,8 @@ class CadViewController extends ChangeNotifier {
   }
 
   (Offset?, CadOsnapMode?) _snapAt(Offset world) {
-    if (_scale <= 0) return (null, null);
-    final r = snapRadius / _scale;
+    if (scale <= 0) return (null, null);
+    final r = snapRadius / scale;
     if (osnapOn) {
       final base = _basePoint;
       final hit = _osnap.find(
@@ -1110,6 +1383,8 @@ class CadViewController extends ChangeNotifier {
       notifyListeners();
     } else if (_selection.isNotEmpty) {
       clearSelection();
+    } else if (_tool == defaultTool && _inside != null) {
+      leaveViewport();
     } else {
       tool = defaultTool;
     }
@@ -1124,6 +1399,7 @@ class CadViewController extends ChangeNotifier {
   void _edited() {
     if (editable) _layerVisible.clear();
     _usedLayers = null;
+    final sameLists = _followInside();
     final layerChange = session.lastLayerChange;
     // What takes the place of a hidden object is hidden too. The old ones
     // stay in the set, for undo.
@@ -1158,7 +1434,7 @@ class CadViewController extends ChangeNotifier {
       }
     }
     final change = session.lastChange;
-    if (change == null || !_spliceList(change)) _rebuildList();
+    if (!sameLists && (change == null || !_spliceList(change))) _rebuildList();
     // A selected hatch may have followed its boundary.
     final followed = session.lastFollowed;
     if (followed.isNotEmpty) {
@@ -1210,11 +1486,16 @@ class CadViewController extends ChangeNotifier {
             old.primitives.any((p) => p.color == backgroundColor)) {
       return false;
     }
-    final fresh = CadDisplayListBuilder(drawing, hidden: _hidden).buildEntities(
-      change.added,
-      unitsPerMm: old.unitsPerMm,
-      around: old.bounds,
-    );
+    final fresh =
+        CadDisplayListBuilder(
+          drawing,
+          hidden: _hidden,
+          frozenLayers: _inside?.frozenLayers ?? const [],
+        ).buildEntities(
+          change.added,
+          unitsPerMm: old.unitsPerMm,
+          around: old.bounds,
+        );
     final groups = Map<CadEntity, List<CadPrimitive>>.identity();
     for (final p in [...old.primitives, ...fresh.primitives]) {
       final s = p.source;
@@ -1239,12 +1520,16 @@ class CadViewController extends ChangeNotifier {
       layers: layers,
       unitsPerMm: old.unitsPerMm,
     );
+    // Other viewports show the model too.
+    if (_inside != null && _openable.length > 1) _rebuildSheet();
     _listChanged();
     return true;
   }
 
-  /// The entity list of the current space.
-  List<CadEntity> get entities => _entitiesOf(_space);
+  /// The entity list being edited: the current space's, or model space
+  /// while working in a viewport.
+  List<CadEntity> get entities =>
+      _inside == null ? _entitiesOf(_space) : drawing.modelSpace;
 
   List<CadEntity> _entitiesOf(CadSpace space) =>
       session.entitiesOf(switch (space) {
@@ -1312,8 +1597,8 @@ class CadViewController extends ChangeNotifier {
   /// Grid spacing in drawing units: a round 1, 2 or 5 step at least
   /// 12 pixels apart at the current zoom (AutoCAD's adaptive grid).
   double get gridSpacing {
-    if (_scale <= 0) return 1;
-    final min = 12 / _scale;
+    if (scale <= 0) return 1;
+    final min = 12 / scale;
     final p = math.pow(10, (math.log(min) / math.ln10).floor()).toDouble();
     for (final m in const [1, 2, 5, 10]) {
       if (m * p >= min) return m * p;
@@ -1337,15 +1622,21 @@ class CadViewController extends ChangeNotifier {
   CadEntity? visibleEntityAt(Offset world) => _entityAt(world, null);
 
   CadEntity? _entityAt(Offset world, bool Function(CadEntity e)? where) =>
-      _scale <= 0
+      scale <= 0 || _inside != null && !_isShownInside(world)
       ? null
       : _pick.pick(
           world.dx,
           world.dy,
-          pickRadius / _scale,
+          pickRadius / scale,
           include: isLayerVisible,
           where: where,
         );
+
+  bool _isShownInside(Offset world) {
+    final v = _inside!;
+    final (x, y) = modelToSheet(v, world.dx, world.dy);
+    return _windowHolds(v, Offset(x, y));
+  }
 
   /// What a window ([crossing]: or crossing) between two drawing points
   /// selects.
@@ -1461,10 +1752,12 @@ class CadViewController extends ChangeNotifier {
 
   /// Whether selecting between corners [a] and [b] takes what it touches,
   /// or only what is wholly inside.
-  bool selectsCrossing(Offset a, Offset b) => switch (_picking) {
+  bool selectsCrossing(Offset a, Offset b) => _crossingFrom(_turned(a), b);
+
+  bool _crossingFrom(Offset a, Offset b) => switch (_picking) {
     _Pick.window || _Pick.windowPolygon => false,
     _Pick.crossing || _Pick.crossingPolygon || _Pick.fence => true,
-    _Pick.auto || _Pick.box => b.dx < a.dx,
+    _Pick.auto || _Pick.box => _turned(b).dx < a.dx,
   };
 
   /// What the window, fence or polygon being placed selects with [next] as
@@ -1473,11 +1766,35 @@ class CadViewController extends ChangeNotifier {
     if (_pickPath.isEmpty) return const [];
     return _picking.isPath
         ? _onPath([..._pickPath, next])
-        : _inWindow(_pickPath.single, next);
+        : inWindow(_pickPath.single, next);
   }
 
-  List<CadEntity> _inWindow(Offset a, Offset b) =>
-      entitiesInBox(a, b, crossing: selectsCrossing(a, b));
+  /// What the upright window on the screen between [a] and [b] selects.
+  List<CadEntity> inWindow(Offset a, Offset b) {
+    final crossing = selectsCrossing(a, b);
+    if (rotation == 0) return entitiesInBox(a, b, crossing: crossing);
+    final p = _turned(a), q = _turned(b);
+    return _pick.selectPolygon(
+      [
+        for (final c in [p, Offset(q.dx, p.dy), q, Offset(p.dx, q.dy)])
+          () {
+            final w = _turned(c, -1);
+            return (w.dx, w.dy);
+          }(),
+      ],
+      crossing: crossing,
+      include: isLayerVisible,
+      where: _unlocked,
+    );
+  }
+
+  /// [p] turned as the drawing is on the screen ([by] -1: back again).
+  Offset _turned(Offset p, [int by = 1]) {
+    final a = rotation * by;
+    if (a == 0) return p;
+    final c = math.cos(a), s = math.sin(a);
+    return Offset(p.dx * c - p.dy * s, p.dx * s + p.dy * c);
+  }
 
   List<CadEntity> _onPath(List<Offset> path) {
     final pts = [for (final p in path) (p.dx, p.dy)];
@@ -1515,7 +1832,7 @@ class CadViewController extends ChangeNotifier {
 
   void _selectAtWorld(Offset p, bool remove) {
     if (placingWindow) {
-      _pickUp(_inWindow(_pickPath.single, p), remove);
+      _pickUp(inWindow(_pickPath.single, p), remove);
       return;
     }
     if (_picking == _Pick.auto) {
@@ -1532,7 +1849,7 @@ class CadViewController extends ChangeNotifier {
   /// Window (dragged left to right: wholly inside) or crossing (right to
   /// left: touching) selection between two screen points.
   void selectBox(Offset from, Offset to, {bool remove = false}) =>
-      _pickUp(_inWindow(toWorld(from), toWorld(to)), remove);
+      _pickUp(inWindow(toWorld(from), toWorld(to)), remove);
 
   /// Takes back what the first click of a double-click on nothing, or on a
   /// grip, began. False when a command is running.
@@ -1672,7 +1989,7 @@ class CadViewController extends ChangeNotifier {
   /// Height for new text: the last used, else a round number suited to
   /// the view.
   double get textHeight => _textHeight ??= _niceLength(
-    _viewport.height / math.max(_scale, 1e-12) / 40,
+    _viewport.height / math.max(scale, 1e-12) / 40,
   );
   set textHeight(double v) => _textHeight = v;
   double? _textHeight;
@@ -1787,7 +2104,7 @@ class CadViewController extends ChangeNotifier {
   /// [es] as they go into the current space: the first viewport of a layout
   /// is taken for the sheet itself, so one is put in before any other.
   List<CadEntity> _withSheet(List<CadEntity> es) {
-    if (layout == null ||
+    if (!_onSheet ||
         !es.any((e) => e is CadViewport) ||
         entities.any((e) => e is CadViewport)) {
       return es;
@@ -1961,7 +2278,9 @@ class CadViewController extends ChangeNotifier {
   /// Starts dragging the grip at [screen]; false when there is none.
   bool beginGripDrag(Offset screen) {
     final g = gripAt(screen);
-    if (g == null) return false;
+    if (g == null || _inside != null && !isInActiveViewport(screen)) {
+      return false;
+    }
     _gripDrag = g;
     notifyListeners();
     return true;
@@ -2022,6 +2341,8 @@ class CadViewController extends ChangeNotifier {
 
   /// Starts [cmd], replacing any command in progress.
   void startCommand(CadCommand cmd) {
+    // Viewports go on the sheet.
+    if (cmd is ViewportCommand) leaveViewport();
     _cancelCommand();
     if (_tool != CadTool.select) {
       _tool = CadTool.select;
@@ -2068,6 +2389,22 @@ class CadViewController extends ChangeNotifier {
         _cancelCommand();
         tool = CadTool.measure;
         lastCommand = n;
+        return true;
+      case 'MS' || 'MSPACE' when editable:
+        _cancelCommand();
+        _log(strings.historyCommand('MSPACE'));
+        lastCommand = n;
+        final v = _openable.lastOrNull;
+        if (_inside == null && v != null) enterViewport(v);
+        if (_inside == null) _log(strings.noteNoViewport);
+        notifyListeners();
+        return true;
+      case 'PS' || 'PSPACE' when editable:
+        _cancelCommand();
+        _log(strings.historyCommand('PSPACE'));
+        lastCommand = n;
+        leaveViewport();
+        notifyListeners();
         return true;
       case 'FIND':
         _cancelCommand();
@@ -2186,6 +2523,14 @@ class CadViewController extends ChangeNotifier {
   /// there is no Escape key to do it.
   void tapAt(Offset screen, {bool shift = false, bool touch = false}) {
     final cmd = _command;
+    if (_inside != null &&
+        cmd == null &&
+        !placingSelection &&
+        !isInActiveViewport(screen)) {
+      // As in AutoCAD, a click goes from one viewport to another.
+      openViewport(screen);
+      return;
+    }
     if (cmd != null && !cmd.selecting) {
       cmd.point(
         cmd.picksObjects || cmd.picksInside

@@ -251,6 +251,8 @@ const commandHelp = <(String, String, String)>[
   ('AREA', 'AA', 'Measure an area and its perimeter'),
   ('LIST', 'LI', 'Tell the layer, position and size of objects'),
   ('ID', '', 'Tell the coordinates of a point'),
+  ('MSPACE', 'MS', 'Work on the model in a viewport of the layout'),
+  ('PSPACE', 'PS', 'Go back from a viewport to the layout'),
   ('FIND', '', 'Find text in the drawing'),
   ('SELECTSIMILAR', '', 'Select objects like the ones picked'),
   ('ISOLATEOBJECTS', 'ISOLATE', 'Hide everything but the objects picked'),

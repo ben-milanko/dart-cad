@@ -1904,6 +1904,7 @@ class _StatusBar extends StatelessWidget {
                 child: Row(
                   children: [
                     _SpaceTabs(controller: c),
+                    if (c.activeViewport != null) _ViewportBar(controller: c),
                     Flexible(
                       child: Text(
                         '${units.isEmpty ? '' : '$units · '}'
@@ -2163,6 +2164,80 @@ class _SpaceTabs extends StatelessWidget {
             const SizedBox(width: 10),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The viewport being worked in: its scale, its lock and the way back to the
+/// sheet.
+class _ViewportBar extends StatelessWidget {
+  const _ViewportBar({required this.controller});
+  final CadViewController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final l = appL10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final scale = c.activeViewportScale!, locked = c.activeViewportLocked;
+    Widget button(IconData icon, String tooltip, VoidCallback onPressed) =>
+        IconButton(
+          style: IconButton.styleFrom(
+            minimumSize: const Size(24, 24),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          iconSize: 15,
+          color: scheme.onSecondaryContainer,
+          icon: Icon(icon),
+          tooltip: tooltip,
+          onPressed: onPressed,
+        );
+    return Container(
+      margin: const EdgeInsetsDirectional.only(end: 12),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MenuAnchor(
+            menuChildren: plotScaleItems(
+              scale,
+              (v) => c.activeViewportScale = v,
+            ),
+            builder: (context, menu, _) => Tooltip(
+              message: l.propScale,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(4),
+                onTap: locked
+                    ? null
+                    : () => menu.isOpen ? menu.close() : menu.open(),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  child: Text(
+                    formatPlotScale(scale),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: scheme.onSecondaryContainer,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          button(
+            locked ? Icons.lock_outline : Icons.lock_open,
+            l.propViewLocked,
+            () => c.activeViewportLocked = !locked,
+          ),
+          button(Icons.close, l.viewportLeave, c.leaveViewport),
+        ],
       ),
     );
   }

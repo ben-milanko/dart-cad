@@ -29,6 +29,9 @@ class _Step {
 
   /// [CadEditSession.revision] on either side of the step.
   late final int before, after;
+
+  /// For a step [CadEditSession.adjust] made: the entity it started from.
+  CadEntity? adjusted;
 }
 
 /// What a step takes out of [list] and puts into it, with positions as
@@ -112,12 +115,69 @@ class CadEditSession {
 
   /// True when the drawing differs from the last [markSaved]; undoing or
   /// redoing back to that state clears it.
-  bool get dirty => _revision != _savedRevision;
+  bool get dirty => _revision != _savedRevision || _adjusted;
+
+  /// Changed by [adjust] without a step since the last save.
+  bool _adjusted = false;
 
   /// Records that [revision] was saved: the one the written bytes came
   /// from, as edits can happen while they are being written. Defaults to
   /// the current one.
-  void markSaved([int? revision]) => _savedRevision = revision ?? _revision;
+  void markSaved([int? revision]) {
+    _savedRevision = revision ?? _revision;
+    _adjusted = false;
+  }
+
+  /// Puts [next] in the place of [old], for changes that come many a second
+  /// (the view of a viewport being zoomed). A run of them is one step to
+  /// undo, unless [merge] is false. With [step] false there is none, so that a command that is
+  /// running can still take back its own last one.
+  void adjust(
+    List<CadEntity> list,
+    CadEntity old,
+    CadEntity next, {
+    String label = 'View',
+    bool step = true,
+    bool merge = true,
+  }) {
+    final at = list.indexWhere((e) => identical(e, old));
+    if (at < 0) return;
+    lastFollowed = const {};
+    lastLayerChange = null;
+    lastChange = CadEditChange(list, [old], [next]);
+    list[at] = next;
+    if (!step) {
+      _adjusted = true;
+      onChange?.call();
+      return;
+    }
+    var from = old, before = _revision;
+    if (_undo.lastOrNull case final last?
+        when merge &&
+            _redo.isEmpty &&
+            last.adjusted != null &&
+            identical(last.forward!.list, list) &&
+            identical(last.forward!.added.single, old)) {
+      from = last.adjusted!;
+      before = last.before;
+      _undo.removeLast();
+    }
+    _undo.add(
+      _Step(
+          label,
+          () => list[at] = next,
+          () => list[at] = from,
+          CadEditChange(list, [from], [next]),
+          CadEditChange(list, [next], [from]),
+        )
+        ..adjusted = from
+        ..before = before
+        ..after = _revision = ++_lastRevision,
+    );
+    if (_undo.length > maxUndo) _undo.removeAt(0);
+    _redo.clear();
+    onChange?.call();
+  }
 
   void _push(_Step s) {
     lastChange = s.forward;

@@ -1,4 +1,5 @@
 // Layouts: the paper's edge, viewport borders and MVIEW.
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:cad_edit/cad_edit.dart';
@@ -156,6 +157,300 @@ void main() {
     other.paste(clip, CadTransforms.move(5, 5));
     expect(_viewports(other), hasLength(2));
     expect(other.selection.single, same(_viewports(other).last));
+  });
+
+  group('working in a viewport', () {
+    CadViewport view(
+      double x, {
+      bool locked = false,
+      double twist = 0,
+      List<String> frozen = const [],
+    }) => CadViewport(
+      const CadEntityProps(),
+      center: CadVec3(x, 100),
+      width: 100,
+      height: 100,
+      viewCenter: const CadVec3(0, 0),
+      viewTarget: const CadVec3(4000, 2000),
+      viewHeight: 10000,
+      twist: twist,
+      locked: locked,
+      frozenLayers: frozen,
+    );
+    CadViewController inside(CadViewport v, [CadViewport? other]) {
+      final c = _ctl(
+        _drawing(
+          sheet: [
+            const CadViewport(
+              CadEntityProps(),
+              center: CadVec3(200, 140),
+              width: 420,
+              height: 297,
+              viewCenter: CadVec3(200, 140),
+              viewHeight: 297,
+            ),
+            v,
+            ?other,
+          ],
+        ),
+      );
+      c.enterViewport(v);
+      return c;
+    }
+
+    List<CadEntity> sheet(CadViewController c) =>
+        c.drawing.blocks['*Paper_Space']!.entities;
+
+    test('points, new objects and picks are the model\'s', () {
+      final c = inside(view(100));
+      // The middle of the viewport is the point it looks at.
+      final mid = c.activeViewportRect!.center;
+      final at = c.toWorld(mid);
+      expect(at.dx, closeTo(4000, 1e-6));
+      expect(at.dy, closeTo(2000, 1e-6));
+      expect((c.toScreen(at) - mid).distance, lessThan(1e-6));
+      expect(c.scale, closeTo(c.sheetScale / 100, 1e-12));
+      expect(c.unitLabel, 'mm');
+      expect(c.paper!.sheet.width, 420);
+
+      c.osnapOn = false;
+      c.runCommand('L');
+      c.tapAt(mid);
+      c.commandInput('@1000,0');
+      c.enter();
+      final made = c.drawing.modelSpace.last as CadLine;
+      expect(made.end.x - made.start.x, closeTo(1000, 1e-6));
+      expect(made.start.x, closeTo(4000, 1e-6));
+      expect(c.entityAt(const Offset(4500, 2000)), same(made));
+      expect(c.entityAt(const Offset(9000, 4000)), isNotNull);
+      // Outside its window nothing is picked.
+      expect(c.entityAt(const Offset(9000, 2500)), isNotNull);
+      expect(c.entityAt(const Offset(9000.0, 7100)), isNull);
+      c.undo();
+      expect(c.activeViewport, isNotNull);
+      expect(c.drawing.modelSpace, hasLength(2));
+    });
+
+    test('zooming and panning change the view, as one step', () {
+      final v = view(100), c = inside(v);
+      final mid = c.activeViewportRect!.center;
+      final sheetScale = c.sheetScale, version = c.contentVersion;
+      final before = c.toWorld(mid + const Offset(10, 5));
+      c.zoomAt(mid + const Offset(10, 5), 2);
+      expect(c.activeViewport!.scale, closeTo(0.02, 1e-12));
+      expect(
+        (c.toWorld(mid + const Offset(10, 5)) - before).distance,
+        lessThan(1e-6),
+      );
+      c.panBy(const Offset(7, 0), at: mid);
+      expect(
+        (c.toWorld(mid + const Offset(17, 5)) - before).distance,
+        lessThan(1e-6),
+      );
+      expect(c.sheetScale, sheetScale);
+      expect(c.contentVersion, version, reason: 'nothing to build again');
+      expect(sheet(c)[2], same(c.activeViewport));
+      c.undo();
+      expect(c.activeViewport, same(v));
+      expect(c.session.canUndo, isFalse);
+      c.redo();
+      expect(c.activeViewport!.scale, closeTo(0.02, 1e-12));
+
+      // Beside it, the sheet moves.
+      final now = c.activeViewport;
+      c.zoomAt(const Offset(1, 1), 1.5);
+      c.panBy(const Offset(5, 5), at: const Offset(1, 1));
+      expect(c.sheetScale, closeTo(sheetScale * 1.5, 1e-9));
+      expect(c.activeViewport, same(now));
+    });
+
+    test('a command goes on through a zoom, and can be taken back', () {
+      final c = inside(view(100))..osnapOn = false;
+      c.runCommand('L');
+      c.commandInput('0,0');
+      c.commandInput('100,0');
+      c.zoomBy(2);
+      c.commandInput('U');
+      expect(c.command, isNotNull);
+      expect(c.drawing.modelSpace, hasLength(2));
+      expect(c.activeViewport!.scale, closeTo(0.02, 1e-12));
+    });
+
+    test('a locked view stays, and the sheet moves instead', () {
+      final v = view(100, locked: true), c = inside(v);
+      final sheetScale = c.sheetScale;
+      expect(c.activeViewportLocked, isTrue);
+      c.zoomBy(2);
+      expect(c.sheetScale, closeTo(sheetScale * 2, 1e-9));
+      c.activeViewportScale = 1;
+      expect(c.activeViewport, same(v));
+      c.zoomExtents();
+      expect(c.sheetScale, closeTo(sheetScale, 1e-6));
+      c.activeViewportLocked = false;
+      c.activeViewportScale = 1 / 200;
+      expect(c.activeViewportScale, closeTo(1 / 200, 1e-12));
+    });
+
+    test('zoom extents and window fit the viewport', () {
+      final c = inside(view(100, twist: 0.4));
+      c.zoomExtents();
+      final window = c.activeViewportRect!.inflate(1e-6);
+      for (final p in const [Offset(0, 0), Offset(9000, 5000)]) {
+        expect(window.contains(c.toScreen(p)), isTrue);
+      }
+      final rect = Rect.fromCenter(
+        center: window.center,
+        width: 20,
+        height: 10,
+      );
+      final corner = c.toWorld(rect.topLeft);
+      c.zoomToRect(rect);
+      expect(c.toScreen(corner).dx, closeTo(window.left, 1e-3));
+    });
+
+    test('a window in a turned view selects what it is drawn round', () {
+      final c = inside(view(100, twist: math.pi / 4));
+      final across = c.drawing.modelSpace.first, up = c.drawing.modelSpace.last;
+      Rect round(CadEntity e) {
+        final l = e as CadLine;
+        return Rect.fromPoints(
+          c.toScreen(Offset(l.start.x, l.start.y)),
+          c.toScreen(Offset(l.end.x, l.end.y)),
+        ).inflate(2);
+      }
+
+      c.selectBox(round(up).topLeft, round(up).bottomRight);
+      expect(c.selection, [same(up)]);
+      c.clearSelection();
+      c.selectBox(round(across).topLeft, round(across).bottomRight);
+      expect(c.selection, [same(across)]);
+      c.clearSelection();
+      final r = round(across);
+      c.selectBox(r.center + const Offset(3, 3), r.center - const Offset(3, 3));
+      expect(c.selection, [same(across)], reason: 'crossing');
+    });
+
+    test('layers can be frozen in it alone', () {
+      final v = view(100), c = inside(v, view(250));
+      c.setFrozenInViewport('0', true);
+      expect(c.isFrozenInViewport('0'), isTrue);
+      expect(c.displayList.primitives, isEmpty);
+      expect(c.sheetList.primitives, isNotEmpty);
+      c.addEntities([_line(0, 0, 1, 1)]);
+      expect(c.displayList.primitives, isEmpty);
+      c.setFrozenInViewport('0', false);
+      expect(c.displayList.primitives, hasLength(3));
+      expect(c.isLayerFrozen('0'), isFalse);
+      c.leaveViewport();
+      expect(c.isFrozenInViewport('0'), isFalse);
+    });
+
+    test('renaming a layer it freezes keeps it', () {
+      final v = view(100, frozen: ['Walls']);
+      final c = inside(v);
+      c.addLayer('Walls');
+      c.renameLayer('Walls', 'Masonry');
+      expect(c.activeViewport!.frozenLayers, ['Masonry']);
+      expect(sheet(c).any((e) => identical(e, c.activeViewport)), isTrue);
+    });
+
+    test('clicks and commands go in, across and out', () {
+      final a = view(60), b = view(250);
+      final c = inside(a, b);
+      final other = c.toScreen(c.toWorld(c.activeViewportRect!.center));
+      c.tapAt(const Offset(2, 2));
+      expect(c.activeViewport, same(a));
+      c.leaveViewport();
+      final atB = c.toScreen(const Offset(250, 100));
+      c.enterViewport(a);
+      c.tapAt(atB);
+      expect(c.activeViewport, same(b));
+      expect(c.isInActiveViewport(other), isFalse);
+      c.cancel();
+      expect(c.activeViewport, isNull);
+
+      c.runCommand('MS');
+      expect(c.activeViewport, same(b));
+      c.runCommand('PS');
+      expect(c.activeViewport, isNull);
+      c.runCommand('MSPACE');
+      c.space = c.space;
+      expect(c.activeViewport, isNull, reason: 'its tab again');
+      c.runCommand('MSPACE');
+      c.runCommand('MVIEW');
+      expect(c.activeViewport, isNull, reason: 'viewports go on the sheet');
+      c.cancel();
+      c.space = const CadModelSpace();
+      c.runCommand('MSPACE');
+      expect(c.history.last, contains('no viewport'));
+    });
+
+    test('it is left when undo takes the viewport away', () {
+      final c = _ctl(_drawing());
+      c.runCommand('MV');
+      c.commandInput('F');
+      c.runCommand('MS');
+      expect(c.activeViewport, isNotNull);
+      c.undo();
+      expect(c.activeViewport, isNull);
+      expect(c.entities, hasLength(1));
+      expect(c.sheetList, same(c.displayList));
+    });
+
+    testWidgets('it is drawn in its window, the sheet round it', (t) async {
+      final v = view(100, twist: 0.2), c = inside(v, view(250));
+      // Heavy lines, which must stay as heavy while they are edited.
+      c.addEntities([
+        const CadLine(
+          CadEntityProps(layer: '0', lineweight: 200),
+          start: CadVec3(1000, 1000),
+          end: CadVec3(7000, 3000),
+        ),
+      ]);
+      addTearDown(c.dispose);
+      const key = ValueKey('v');
+      Future<List<int>> shot() async {
+        await t.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Center(
+              child: SizedBox(
+                width: 400,
+                height: 300,
+                child: RepaintBoundary(
+                  key: key,
+                  child: CadView(controller: c),
+                ),
+              ),
+            ),
+          ),
+        );
+        await t.pump();
+        final box = t.renderObject<RenderRepaintBoundary>(find.byKey(key));
+        final image = (await t.runAsync(() => box.toImage()))!;
+        final data = (await t.runAsync(
+          () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+        ))!;
+        return [for (var i = 0; i < 120000; i++) data.getUint32(i * 4) >> 8];
+      }
+
+      final at = c.activeViewportRect!.deflate(4);
+      final edited = await shot();
+      c.leaveViewport();
+      final whole = await shot();
+      // The same picture either way, but for the heavy border.
+      var ink = 0, different = 0;
+      for (var y = 0; y < 300; y++) {
+        for (var x = 0; x < 400; x++) {
+          final i = y * 400 + x;
+          if (!at.contains(Offset(x + 0.5, y + 0.5))) continue;
+          if (whole[i] != whole[(at.top.ceil()) * 400 + at.left.ceil()]) ink++;
+          if (((whole[i] & 255) - (edited[i] & 255)).abs() > 60) different++;
+        }
+      }
+      expect(ink, greaterThan(50));
+      expect(different, lessThan(ink ~/ 10));
+    });
   });
 
   testWidgets('paper is drawn on a desk, with the part that prints', (t) async {
