@@ -6,6 +6,8 @@ import 'cad_view_controller.dart';
 
 /// Layers used by the current space: visibility checkboxes, a filter
 /// field, show all/none, and solo (long-press a row, or its solo button).
+/// When editing, each layer's menu also makes it current, locks, freezes,
+/// recolours, renames and deletes it.
 class CadLayerList extends StatefulWidget {
   const CadLayerList({super.key, required this.controller});
 
@@ -142,24 +144,56 @@ class _CadLayerListState extends State<CadLayerList> {
 Future<void> _newLayer(BuildContext context, CadViewController c) =>
     showDialog<void>(
       context: context,
-      builder: (context) => _NewLayerDialog(controller: c),
+      builder: (context) {
+        final s = cadL10n(context);
+        return _LayerNameDialog(
+          title: s.newLayer,
+          action: s.create,
+          name: _nextName(c),
+          onSubmit: c.addLayer,
+        );
+      },
     );
 
-/// Owns its text controller, so it outlives the closing animation.
-class _NewLayerDialog extends StatefulWidget {
-  const _NewLayerDialog({required this.controller});
-  final CadViewController controller;
+Future<void> _renameLayer(
+  BuildContext context,
+  CadViewController c,
+  String name,
+) => showDialog<void>(
+  context: context,
+  builder: (context) {
+    final s = cadL10n(context);
+    return _LayerNameDialog(
+      title: s.undoRenameLayer,
+      action: s.renameLayer,
+      name: name,
+      onSubmit: (to) => c.renameLayer(name, to),
+    );
+  },
+);
+
+/// Asks for a layer name. Owns its text controller, so it outlives the
+/// closing animation.
+class _LayerNameDialog extends StatefulWidget {
+  const _LayerNameDialog({
+    required this.title,
+    required this.action,
+    required this.name,
+    required this.onSubmit,
+  });
+  final String title, action, name;
+
+  /// False when the name is empty or taken.
+  final bool Function(String name) onSubmit;
 
   @override
-  State<_NewLayerDialog> createState() => _NewLayerDialogState();
+  State<_LayerNameDialog> createState() => _LayerNameDialogState();
 }
 
-class _NewLayerDialogState extends State<_NewLayerDialog> {
-  late final _text = TextEditingController(text: _nextName(widget.controller))
-    ..selection = TextSelection(
-      baseOffset: 0,
-      extentOffset: _nextName(widget.controller).length,
-    );
+class _LayerNameDialogState extends State<_LayerNameDialog> {
+  late final _text = TextEditingController(
+    text: widget.name,
+  )..selection = TextSelection(baseOffset: 0, extentOffset: widget.name.length);
   String? _error;
 
   @override
@@ -169,7 +203,7 @@ class _NewLayerDialogState extends State<_NewLayerDialog> {
   }
 
   void _submit() {
-    if (widget.controller.addLayer(_text.text)) {
+    if (widget.onSubmit(_text.text)) {
       Navigator.pop(context);
     } else {
       final s = cadL10n(context);
@@ -185,7 +219,7 @@ class _NewLayerDialogState extends State<_NewLayerDialog> {
   Widget build(BuildContext context) {
     final s = cadL10n(context);
     return AlertDialog(
-      title: Text(s.newLayer),
+      title: Text(widget.title),
       content: TextField(
         controller: _text,
         autofocus: true,
@@ -200,7 +234,7 @@ class _NewLayerDialogState extends State<_NewLayerDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(s.cancel),
         ),
-        FilledButton(onPressed: _submit, child: Text(s.create)),
+        FilledButton(onPressed: _submit, child: Text(widget.action)),
       ],
     );
   }
@@ -240,6 +274,7 @@ class _LayerRowState extends State<_LayerRow> {
     final current =
         c.editable && c.currentLayer.toUpperCase() == name.toUpperCase();
     final locked = c.isLayerLocked(name);
+    final frozen = c.isLayerFrozen(name);
     final s = cadL10n(context);
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
@@ -305,6 +340,18 @@ class _LayerRowState extends State<_LayerRow> {
                     ),
                   ),
                 ),
+              if (frozen)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 4),
+                  child: Tooltip(
+                    message: s.frozenLayerTooltip,
+                    child: Icon(
+                      Icons.ac_unit,
+                      size: 16,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
               Opacity(
                 opacity: _hover ? 1 : 0,
                 child: IconButton(
@@ -332,6 +379,16 @@ class _LayerRowState extends State<_LayerRow> {
                       ),
                       onPressed: () => c.setLayerLocked(name, !locked),
                       child: Text(locked ? s.unlockLayer : s.lockLayer),
+                    ),
+                    MenuItemButton(
+                      leadingIcon: Icon(
+                        frozen ? Icons.wb_sunny_outlined : Icons.ac_unit,
+                        size: 18,
+                      ),
+                      onPressed: current && !frozen
+                          ? null
+                          : () => c.setLayerFrozen(name, !frozen),
+                      child: Text(frozen ? s.thawLayer : s.freezeLayer),
                     ),
                     SubmenuButton(
                       leadingIcon: const Icon(Icons.palette_outlined, size: 18),
@@ -365,6 +422,14 @@ class _LayerRowState extends State<_LayerRow> {
                       onPressed: () => c.soloLayer(name),
                       child: Text(s.showOnlyThisLayer),
                     ),
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.edit_outlined, size: 18),
+                      onPressed: c.canRenameLayer(name)
+                          ? () => _renameLayer(context, c, name)
+                          : null,
+                      child: Text(s.renameLayer),
+                    ),
+                    _DeleteLayerItem(controller: c, name: name),
                   ],
                   builder: (context, menu, _) => IconButton(
                     tooltip: s.layerOptions,
@@ -378,6 +443,26 @@ class _LayerRowState extends State<_LayerRow> {
         ),
       ),
     );
+  }
+}
+
+/// A widget of its own so that looking for objects on the layer waits
+/// until the menu opens.
+class _DeleteLayerItem extends StatelessWidget {
+  const _DeleteLayerItem({required this.controller, required this.name});
+  final CadViewController controller;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = cadL10n(context);
+    final can = controller.canDeleteLayer(name);
+    final item = MenuItemButton(
+      leadingIcon: const Icon(Icons.delete_outline, size: 18),
+      onPressed: can ? () => controller.deleteLayer(name) : null,
+      child: Text(s.deleteLayer),
+    );
+    return can ? item : Tooltip(message: s.deleteLayerBlocked, child: item);
   }
 }
 

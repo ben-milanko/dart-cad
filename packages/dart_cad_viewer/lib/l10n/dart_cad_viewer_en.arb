@@ -110,6 +110,50 @@
   "@undoUnlockLayer": {
     "description": "Undo label: a layer was unlocked."
   },
+  "freezeLayer": "Freeze",
+  "@freezeLayer": {
+    "description": "Layer menu item: freeze the layer (hide it and the blocks placed on it). Use the localized AutoCAD term."
+  },
+  "thawLayer": "Thaw",
+  "@thawLayer": {
+    "description": "Layer menu item: undo freezing the layer. Use the localized AutoCAD term."
+  },
+  "renameLayer": "Rename",
+  "@renameLayer": {
+    "description": "Layer menu item, and the confirm button of the rename dialog."
+  },
+  "deleteLayer": "Delete",
+  "@deleteLayer": {
+    "description": "Layer menu item: remove a layer that has nothing on it."
+  },
+  "deleteLayerBlocked": "Layer 0, the current layer and layers in use can't be deleted",
+  "@deleteLayerBlocked": {
+    "description": "Tooltip on the Delete layer menu item when it is unavailable."
+  },
+  "frozenLayerTooltip": "Frozen: hidden, with the blocks placed on it",
+  "@frozenLayerTooltip": {
+    "description": "Tooltip on the frozen-layer marker."
+  },
+  "undoFreezeLayer": "Freeze layer",
+  "@undoFreezeLayer": {
+    "description": "Undo label: a layer was frozen."
+  },
+  "undoThawLayer": "Thaw layer",
+  "@undoThawLayer": {
+    "description": "Undo label: a layer was thawed."
+  },
+  "undoRenameLayer": "Rename layer",
+  "@undoRenameLayer": {
+    "description": "Dialog title for renaming a layer; also the Undo label for it."
+  },
+  "undoDeleteLayer": "Delete layer",
+  "@undoDeleteLayer": {
+    "description": "Undo label: a layer was deleted."
+  },
+  "undoLayerVisibility": "Layer visibility",
+  "@undoLayerVisibility": {
+    "description": "Undo label: layers were shown or hidden."
+  },
   "colorByLayer": "ByLayer",
   "@colorByLayer": {
     "description": "AutoCAD color/linetype/lineweight value: follow the layer. Use the localized AutoCAD term."
