@@ -89,9 +89,12 @@ void expectEntity(CadEntity a, CadEntity b) {
     case (CadSpline a, CadSpline b) when b.controlPoints.isEmpty:
       // Fit-point-only splines gain the control points of a curve
       // through their fit points.
-      expect(a.degree, b.degree.clamp(1, b.fitPoints.length - 1));
-      expect(a.controlPoints, hasLength(b.fitPoints.length));
-      expect(a.controlPoints.first, b.fitPoints.first);
+      final curve = splineThroughFitPoints(b)!;
+      expect(a.degree, curve.degree);
+      expect(a.knots, curve.knots);
+      expect(a.controlPoints, curve.controlPoints);
+      expect(a.startTangent, b.startTangent);
+      expect(a.endTangent, b.endTangent);
       expect(a.fitPoints, b.fitPoints);
       expect(a.closed, b.closed);
     case (CadSpline a, CadSpline b):
