@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart' show unitsPerMm;
 import 'package:cad_pdf/cad_pdf.dart';
 import 'package:cad_solid/cad_solid.dart' show unitsPerMm;
 import 'package:dart_pdf_editor/dart_pdf_editor.dart'

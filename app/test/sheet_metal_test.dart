@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
@@ -29,6 +30,31 @@ CadPolyline _plate({double x = 0, double y = 0}) =>
 
 SheetMetalModel _model() =>
     SheetMetalModel.fromEntities([_plate()], CadUnits.millimeters)!;
+
+/// The faces of [part] as another program's solid has them, flat or round
+/// ones by themselves, moved to [at].
+List<CadSurface> _solid(SheetMetalPart part, Frame3 at) {
+  final mesh = part.mesh(tolerance: 0.05);
+  final faces = <Object, List<List<int>>>{};
+  final last = <int, CadVec3>{};
+  for (var i = 0; i < mesh.triangleCount; i++) {
+    final t = mesh.triangles.sublist(i * 3, i * 3 + 3);
+    final [a, b, c] = [for (final k in t) mesh.points[k]];
+    final n = (b - a).cross(c - a).normalized();
+    final face = mesh.faces[i];
+    // The walls round a flat piece are one face there.
+    final turns = (last[face] ?? n).dot(n) < 0.5;
+    final key = turns || faces[(face, null)] == null && last[face] != null
+        ? (face, '${n.x.round()} ${n.y.round()} ${n.z.round()}')
+        : (face, null);
+    (faces[key] ??= []).add(t);
+    last[face] ??= n;
+  }
+  final points = [for (final p in mesh.points) at.movePoint(p)];
+  return [
+    for (final f in faces.values) CadSurface(_props, points: points, faces: f),
+  ];
+}
 
 /// A page takes longer to slide away than [settle] waits.
 Future<void> leave(WidgetTester t) async {
@@ -652,6 +678,109 @@ void main() {
     expect(partsOf(c.drawing), hasLength(1));
     expect(keepsParts(c.drawing), isTrue);
     expect(keepsParts(CadDrawing(format: CadFormat.dgnV8)), isFalse);
+  });
+
+  testWidgets("another program's solid is changed where it stands", (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 2400));
+    final part = SheetMetalPart(
+      outline: rectangleLoop(0, 0, 100, 60),
+      thickness: 2,
+      flanges: const [SheetFlange(edge: 1, length: 20, angle: math.pi / 2)],
+    );
+    // Standing up and away from the block's origin.
+    final at = frameAt(
+      const CadVec3(1000, 500, 30),
+      const CadVec3(0, -1, 0),
+      const CadVec3(1, 0, 0),
+    );
+    final solid = CadBlock(
+      '*U1',
+      entities: [line(0, 0, 1, 0, 'STEEL')],
+      readSurfaces: () => _solid(part, at),
+    );
+    final lump = CadBlock(
+      '*U2',
+      readSurfaces: () => [
+        const CadSurface(
+          _props,
+          points: [CadVec3.zero, CadVec3(1, 0), CadVec3(0, 1)],
+          faces: [
+            [0, 1, 2],
+          ],
+        ),
+      ],
+    );
+    const layer = CadEntityProps(layer: 'BRACKETS');
+    const insert = CadInsert(
+      layer,
+      block: '*U1',
+      position: CadVec3(5, 6, 7),
+      rotation: 1,
+    );
+    const other = CadInsert(_props, block: '*U2', position: CadVec3.zero);
+    c.session.redefine([solid, lump]);
+    c.addEntities([insert, other]);
+
+    // What isn't sheet metal says why.
+    c.select([other]);
+    c.runCommand('SM');
+    await settle(t);
+    expect(find.byType(SheetMetalPage), findsNothing);
+    expect(find.textContaining('gaps between its faces'), findsOneWidget);
+
+    // Looking at it changes nothing.
+    c.addEntities([line(0, 0, 1, 0)]);
+    final before = c.session.undoLabel;
+    c.select([insert]);
+    c.runCommand('SM');
+    await settle(t);
+    expect(find.text('Flange 1'), findsOneWidget);
+    await t.pageBack();
+    await leave(t);
+    expect(c.session.undoLabel, before);
+    expect(c.selection, [insert]);
+    expect(c.drawing.block('*U1'), same(solid));
+
+    Future<void> removeFlange() async {
+      await t.tap(find.text('Flange 1'));
+      await settle(t);
+      await t.tap(find.byTooltip('Delete flange'));
+      await settle(t);
+      await t.pageBack();
+      await leave(t);
+    }
+
+    c.runCommand('SM');
+    await settle(t);
+    await removeFlange();
+    final now = c.drawing.block('*U1')!;
+    expect(c.entities.whereType<CadInsert>(), [insert, other]);
+    expect(now.hasSurfaces, isFalse);
+    expect(now.entities, everyElement(isA<CadFace>()));
+    expect(now.entities.first.props.layer, 'STEEL');
+    final made = partsOf(c.drawing).single.$2;
+    expect(made.sheetMetal!.flanges, isEmpty);
+    // The plate is where the solid's was.
+    final edges = CadBounds();
+    for (final f in now.entities.cast<CadFace>()) {
+      for (final p in f.corners) {
+        edges.add(p.y, p.z);
+      }
+    }
+    expect(edges.minX, closeTo(498, 0.01));
+    expect(edges.maxX, closeTo(500, 0.01));
+    expect(edges.height, closeTo(60, 0.01));
+
+    // One step to undo, after which the page has the solid's shape again.
+    c.undo();
+    expect(c.session.undoLabel, before);
+    expect(c.drawing.block('*U1'), same(solid));
+    c.clearSelection();
+    c.runCommand('SM');
+    await settle(t);
+    await removeFlange();
+    expect(c.drawing.block('*U1')!.source, isNotNull);
+    expect(partsOf(c.drawing), hasLength(1));
   });
 
   testWidgets('stretches a flange with a shape of its own', (t) async {
