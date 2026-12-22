@@ -860,4 +860,104 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get findClose => '닫기 (Esc)';
+
+  @override
+  String get keywordAngle => '각도';
+
+  @override
+  String get keywordDiameter => '지름';
+
+  @override
+  String get keywordDirection => '방향';
+
+  @override
+  String get keywordHalfwidth => '반폭';
+
+  @override
+  String get keywordLength => '길이';
+
+  @override
+  String get keywordPoints => '점';
+
+  @override
+  String get keywordReference => '참조';
+
+  @override
+  String get keywordSecond => '두 번째 점';
+
+  @override
+  String get keywordWidth => '폭';
+
+  @override
+  String get promptCircleFirst => '원의 첫 번째 점 지정';
+
+  @override
+  String get promptCircleSecond => '원의 두 번째 점 지정';
+
+  @override
+  String get promptCircleThird => '원의 세 번째 점 지정';
+
+  @override
+  String get promptDiameter => '지름 지정 (값 입력 또는 점 선택)';
+
+  @override
+  String get promptDiameterFirst => '지름의 첫 번째 끝점 지정';
+
+  @override
+  String get promptDiameterSecond => '지름의 두 번째 끝점 지정';
+
+  @override
+  String promptWidthStart(String width) {
+    return '시작 폭 지정 <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return '끝 폭 지정 <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return '시작 반폭 지정 <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return '끝 반폭 지정 <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => '세그먼트 길이 지정';
+
+  @override
+  String get promptArcAngle => '사이각 지정';
+
+  @override
+  String get promptArcRadius => '호의 반지름 지정';
+
+  @override
+  String get promptArcDirection => '호의 시작 방향 지정';
+
+  @override
+  String get promptChordLength => '현의 길이 지정';
+
+  @override
+  String get promptChordDirection => '현의 방향 지정';
+
+  @override
+  String get promptReferenceAngle => '참조 각도 지정 <0>';
+
+  @override
+  String get promptReferenceLength => '참조 길이 지정 <1>';
+
+  @override
+  String get promptNewAngle => '새 각도 지정';
+
+  @override
+  String get promptNewLength => '새 길이 지정';
+
+  @override
+  String notePolylineWidth(String width) {
+    return '현재 선 폭: $width';
+  }
 }

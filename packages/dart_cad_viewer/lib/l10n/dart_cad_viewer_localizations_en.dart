@@ -877,6 +877,107 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Close (Esc)';
+
+  @override
+  String get keywordAngle => 'Angle';
+
+  @override
+  String get keywordDiameter => 'Diameter';
+
+  @override
+  String get keywordDirection => 'Direction';
+
+  @override
+  String get keywordHalfwidth => 'Halfwidth';
+
+  @override
+  String get keywordLength => 'Length';
+
+  @override
+  String get keywordPoints => 'Points';
+
+  @override
+  String get keywordReference => 'Reference';
+
+  @override
+  String get keywordSecond => 'Second point';
+
+  @override
+  String get keywordWidth => 'Width';
+
+  @override
+  String get promptCircleFirst => 'Specify first point on circle';
+
+  @override
+  String get promptCircleSecond => 'Specify second point on circle';
+
+  @override
+  String get promptCircleThird => 'Specify third point on circle';
+
+  @override
+  String get promptDiameter =>
+      'Specify diameter (type a value or pick a point)';
+
+  @override
+  String get promptDiameterFirst => 'Specify first endpoint of diameter';
+
+  @override
+  String get promptDiameterSecond => 'Specify second endpoint of diameter';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Specify starting width <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Specify ending width <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Specify starting half-width <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Specify ending half-width <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Specify length of segment';
+
+  @override
+  String get promptArcAngle => 'Specify included angle';
+
+  @override
+  String get promptArcRadius => 'Specify radius of arc';
+
+  @override
+  String get promptArcDirection => 'Specify start direction of arc';
+
+  @override
+  String get promptChordLength => 'Specify length of chord';
+
+  @override
+  String get promptChordDirection => 'Specify direction of chord';
+
+  @override
+  String get promptReferenceAngle => 'Specify reference angle <0>';
+
+  @override
+  String get promptReferenceLength => 'Specify reference length <1>';
+
+  @override
+  String get promptNewAngle => 'Specify new angle';
+
+  @override
+  String get promptNewLength => 'Specify new length';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Current line width is $width';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1748,6 +1849,107 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get findClose => 'Close (Esc)';
+
+  @override
+  String get keywordAngle => 'Angle';
+
+  @override
+  String get keywordDiameter => 'Diameter';
+
+  @override
+  String get keywordDirection => 'Direction';
+
+  @override
+  String get keywordHalfwidth => 'Halfwidth';
+
+  @override
+  String get keywordLength => 'Length';
+
+  @override
+  String get keywordPoints => 'Points';
+
+  @override
+  String get keywordReference => 'Reference';
+
+  @override
+  String get keywordSecond => 'Second point';
+
+  @override
+  String get keywordWidth => 'Width';
+
+  @override
+  String get promptCircleFirst => 'Specify first point on circle';
+
+  @override
+  String get promptCircleSecond => 'Specify second point on circle';
+
+  @override
+  String get promptCircleThird => 'Specify third point on circle';
+
+  @override
+  String get promptDiameter =>
+      'Specify diameter (type a value or pick a point)';
+
+  @override
+  String get promptDiameterFirst => 'Specify first endpoint of diameter';
+
+  @override
+  String get promptDiameterSecond => 'Specify second endpoint of diameter';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Specify starting width <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Specify ending width <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Specify starting half-width <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Specify ending half-width <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Specify length of segment';
+
+  @override
+  String get promptArcAngle => 'Specify included angle';
+
+  @override
+  String get promptArcRadius => 'Specify radius of arc';
+
+  @override
+  String get promptArcDirection => 'Specify start direction of arc';
+
+  @override
+  String get promptChordLength => 'Specify length of chord';
+
+  @override
+  String get promptChordDirection => 'Specify direction of chord';
+
+  @override
+  String get promptReferenceAngle => 'Specify reference angle <0>';
+
+  @override
+  String get promptReferenceLength => 'Specify reference length <1>';
+
+  @override
+  String get promptNewAngle => 'Specify new angle';
+
+  @override
+  String get promptNewLength => 'Specify new length';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Current line width is $width';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2619,4 +2821,105 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get findClose => 'Close (Esc)';
+
+  @override
+  String get keywordAngle => 'Angle';
+
+  @override
+  String get keywordDiameter => 'Diameter';
+
+  @override
+  String get keywordDirection => 'Direction';
+
+  @override
+  String get keywordHalfwidth => 'Halfwidth';
+
+  @override
+  String get keywordLength => 'Length';
+
+  @override
+  String get keywordPoints => 'Points';
+
+  @override
+  String get keywordReference => 'Reference';
+
+  @override
+  String get keywordSecond => 'Second point';
+
+  @override
+  String get keywordWidth => 'Width';
+
+  @override
+  String get promptCircleFirst => 'Specify first point on circle';
+
+  @override
+  String get promptCircleSecond => 'Specify second point on circle';
+
+  @override
+  String get promptCircleThird => 'Specify third point on circle';
+
+  @override
+  String get promptDiameter =>
+      'Specify diameter (type a value or pick a point)';
+
+  @override
+  String get promptDiameterFirst => 'Specify first endpoint of diameter';
+
+  @override
+  String get promptDiameterSecond => 'Specify second endpoint of diameter';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Specify starting width <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Specify ending width <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Specify starting half-width <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Specify ending half-width <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Specify length of segment';
+
+  @override
+  String get promptArcAngle => 'Specify included angle';
+
+  @override
+  String get promptArcRadius => 'Specify radius of arc';
+
+  @override
+  String get promptArcDirection => 'Specify start direction of arc';
+
+  @override
+  String get promptChordLength => 'Specify length of chord';
+
+  @override
+  String get promptChordDirection => 'Specify direction of chord';
+
+  @override
+  String get promptReferenceAngle => 'Specify reference angle <0>';
+
+  @override
+  String get promptReferenceLength => 'Specify reference length <1>';
+
+  @override
+  String get promptNewAngle => 'Specify new angle';
+
+  @override
+  String get promptNewLength => 'Specify new length';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Current line width is $width';
+  }
 }

@@ -885,4 +885,105 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Закрыть (Esc)';
+
+  @override
+  String get keywordAngle => 'Угол';
+
+  @override
+  String get keywordDiameter => 'Диаметр';
+
+  @override
+  String get keywordDirection => 'Направление';
+
+  @override
+  String get keywordHalfwidth => 'Полуширина';
+
+  @override
+  String get keywordLength => 'Длина';
+
+  @override
+  String get keywordPoints => 'Точки';
+
+  @override
+  String get keywordReference => 'Опорный';
+
+  @override
+  String get keywordSecond => 'Вторая точка';
+
+  @override
+  String get keywordWidth => 'Ширина';
+
+  @override
+  String get promptCircleFirst => 'Первая точка круга';
+
+  @override
+  String get promptCircleSecond => 'Вторая точка круга';
+
+  @override
+  String get promptCircleThird => 'Третья точка круга';
+
+  @override
+  String get promptDiameter =>
+      'Диаметр круга (введите значение или укажите точку)';
+
+  @override
+  String get promptDiameterFirst => 'Первая конечная точка диаметра';
+
+  @override
+  String get promptDiameterSecond => 'Вторая конечная точка диаметра';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Начальная ширина <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Конечная ширина <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Начальная полуширина <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Конечная полуширина <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Длина сегмента';
+
+  @override
+  String get promptArcAngle => 'Центральный угол';
+
+  @override
+  String get promptArcRadius => 'Радиус дуги';
+
+  @override
+  String get promptArcDirection => 'Начальное направление дуги';
+
+  @override
+  String get promptChordLength => 'Длина хорды';
+
+  @override
+  String get promptChordDirection => 'Направление хорды';
+
+  @override
+  String get promptReferenceAngle => 'Опорный угол <0>';
+
+  @override
+  String get promptReferenceLength => 'Опорная длина <1>';
+
+  @override
+  String get promptNewAngle => 'Новый угол';
+
+  @override
+  String get promptNewLength => 'Новая длина';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Текущая ширина линии: $width';
+  }
 }
