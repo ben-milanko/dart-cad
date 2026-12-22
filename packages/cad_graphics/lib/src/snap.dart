@@ -84,7 +84,7 @@ class CadSnapIndex {
           _add(x, y, p, clip);
         case CadClipGroup(:final children):
           _collect(children, p.bounds);
-        case CadSegments() || CadFill():
+        case CadSegments() || CadFill() || CadRaster():
           break;
       }
     }

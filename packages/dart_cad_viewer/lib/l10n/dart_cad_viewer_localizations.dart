@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'dart_cad_viewer_localizations_ar.dart';
@@ -100,8 +100,7 @@ abstract class DartCadViewerLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -109,9 +108,7 @@ abstract class DartCadViewerLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -536,6 +533,18 @@ abstract class DartCadViewerLocalizations {
   /// **'Hatch'**
   String get entityHatch;
 
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Leader'**
+  String get entityLeader;
+
+  /// Object type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get entityImage;
+
   /// Draw command display name (tool palette, Undo label).
   ///
   /// In en, this message translates to:
@@ -839,13 +848,13 @@ abstract class DartCadViewerLocalizations {
   /// Help for EXTEND.
   ///
   /// In en, this message translates to:
-  /// **'Extend lines to the nearest boundary'**
+  /// **'Extend lines, arcs and polylines to the nearest boundary'**
   String get helpExtend;
 
   /// Help for FILLET.
   ///
   /// In en, this message translates to:
-  /// **'Round or square the corner between two lines'**
+  /// **'Round or square the corner between lines, arcs, circles or polyline segments'**
   String get helpFillet;
 
   /// Help for CHAMFER.
@@ -1163,14 +1172,20 @@ abstract class DartCadViewerLocalizations {
   /// Command prompt (FILLET).
   ///
   /// In en, this message translates to:
-  /// **'Select first line (radius {radius})'**
+  /// **'Select first object (radius {radius})'**
   String promptFilletFirst(String radius);
 
   /// Command prompt (FILLET).
   ///
   /// In en, this message translates to:
-  /// **'Select second line'**
+  /// **'Select second object'**
   String get promptFilletSecond;
+
+  /// Command prompt (CHAMFER).
+  ///
+  /// In en, this message translates to:
+  /// **'Select second line'**
+  String get promptChamferSecond;
 
   /// Command prompt (CHAMFER).
   ///
@@ -1388,6 +1403,12 @@ abstract class DartCadViewerLocalizations {
   /// **'Cross'**
   String get keywordCross;
 
+  /// Command line message (OFFSET): the distance is more than the shape has room for.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is left of the object at that distance.'**
+  String get noteOffsetNothing;
+
   /// Command line message (EXTEND).
   ///
   /// In en, this message translates to:
@@ -1403,13 +1424,13 @@ abstract class DartCadViewerLocalizations {
   /// Command line message; FILLET is the command name and stays English.
   ///
   /// In en, this message translates to:
-  /// **'FILLET works on lines.'**
-  String get noteFilletLinesOnly;
+  /// **'FILLET works on lines, arcs, circles and 2D polylines.'**
+  String get noteFilletUnsupported;
 
   /// Command line message (FILLET).
   ///
   /// In en, this message translates to:
-  /// **'Lines are parallel or too short for that radius.'**
+  /// **'No fillet with that radius fits there.'**
   String get noteFilletFailed;
 
   /// Command line message; CHAMFER is the command name and stays English.

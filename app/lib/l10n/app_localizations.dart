@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -97,8 +97,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -106,9 +105,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -232,6 +229,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get discard;
+
+  /// Title of the warning shown before Save replaces a file that holds more than the app can write; name is the file name.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite {name}?'**
+  String overwriteTitle(String name);
+
+  /// In the overwrite warning: what the file will no longer have. items is a list of DXF type names with counts, such as MULTILEADER ×3.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be removed from the file: {items}'**
+  String overwriteOmitted(String items);
+
+  /// In the overwrite warning: what stays in the file as plainer objects. items is a list of DXF type names with counts, such as DIMENSION ×4.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be saved in a simpler form: {items}'**
+  String overwriteSimplified(String items);
+
+  /// In the overwrite warning, when the file is damaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts of this file could not be read and will be lost.'**
+  String get overwriteUnreadable;
+
+  /// Button in the overwrite warning: save under another name, leaving the original alone.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy…'**
+  String get saveCopy;
+
+  /// Button in the overwrite warning: replace the file anyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite'**
+  String get overwrite;
 
   /// Name of a new drawing before it is saved; also used for the suggested file name.
   ///

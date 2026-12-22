@@ -269,8 +269,18 @@ bool _inRing(Float64List r, double x, double y) {
 
 double _distance(CadPrimitive p, double x, double y) {
   switch (p) {
-    case CadStroke(:final points, :final closed):
-      return _polyDist(points, x, y, closed);
+    case CadStroke(:final points, :final closed, :final arcs):
+      if (arcs == null) return _polyDist(points, x, y, closed);
+      var best = double.infinity;
+      visitCadPieces(
+        points,
+        closed,
+        arcs,
+        line: (ax, ay, bx, by) =>
+            best = math.min(best, _segDist(x, y, ax, ay, bx, by)),
+        arc: (a) => best = math.min(best, a.distanceTo(x, y)),
+      );
+      return best;
     case CadSegments(:final points):
       var best = double.infinity;
       for (var i = 0; i + 3 < points.length; i += 4) {
@@ -299,7 +309,8 @@ double _distance(CadPrimitive p, double x, double y) {
       final dx = math.max(0.0, math.max(b.minX - x, x - b.maxX));
       final dy = math.max(0.0, math.max(b.minY - y, y - b.maxY));
       return math.sqrt(dx * dx + dy * dy);
-    case CadClipGroup():
+    // Images are picked by their frame, which is a stroke of its own.
+    case CadRaster() || CadClipGroup():
       return double.infinity;
   }
 }
@@ -370,10 +381,30 @@ bool _polyHitsRect(
   return false;
 }
 
+bool _arcHitsRect(CadArcSpan a, double x0, double y0, double x1, double y1) {
+  // Inside from one end, or through a side.
+  final (x, y) = a.at(a.t0);
+  return x >= x0 && x <= x1 && y >= y0 && y <= y1 ||
+      a.intersectSegment(x0, y0, x1, y0).isNotEmpty ||
+      a.intersectSegment(x1, y0, x1, y1).isNotEmpty ||
+      a.intersectSegment(x1, y1, x0, y1).isNotEmpty ||
+      a.intersectSegment(x0, y1, x0, y0).isNotEmpty;
+}
+
 bool _touches(CadPrimitive p, double x0, double y0, double x1, double y1) {
   switch (p) {
-    case CadStroke(:final points, :final closed):
-      return _polyHitsRect(points, closed, x0, y0, x1, y1);
+    case CadStroke(:final points, :final closed, :final arcs):
+      if (arcs == null) return _polyHitsRect(points, closed, x0, y0, x1, y1);
+      var hit = false;
+      visitCadPieces(
+        points,
+        closed,
+        arcs,
+        line: (ax, ay, bx, by) =>
+            hit = hit || _segHitsRect(ax, ay, bx, by, x0, y0, x1, y1),
+        arc: (a) => hit = hit || _arcHitsRect(a, x0, y0, x1, y1),
+      );
+      return hit;
     case CadSegments(:final points):
       for (var i = 0; i + 3 < points.length; i += 4) {
         if (_segHitsRect(
@@ -403,7 +434,7 @@ bool _touches(CadPrimitive p, double x0, double y0, double x1, double y1) {
     case CadTextRun():
       final b = p.bounds;
       return b.maxX >= x0 && b.minX <= x1 && b.maxY >= y0 && b.minY <= y1;
-    case CadClipGroup():
+    case CadRaster() || CadClipGroup():
       return false;
   }
 }

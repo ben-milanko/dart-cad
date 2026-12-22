@@ -65,6 +65,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get discard => 'Bỏ';
 
   @override
+  String overwriteTitle(String name) {
+    return 'Ghi đè $name?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'Sẽ bị xóa khỏi tệp: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'Sẽ được lưu ở dạng đơn giản hóa: $items';
+  }
+
+  @override
+  String get overwriteUnreadable =>
+      'Một số phần của tệp này không đọc được và sẽ bị mất.';
+
+  @override
+  String get saveCopy => 'Lưu bản sao…';
+
+  @override
+  String get overwrite => 'Ghi đè';
+
+  @override
   String get untitled => 'Chưa đặt tên';
 
   @override

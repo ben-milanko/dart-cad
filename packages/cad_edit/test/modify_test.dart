@@ -133,7 +133,17 @@ void main() {
         rotation: math.pi / 2,
         columns: 2,
         columnSpacing: 5,
-        attributes: [CadText(p0, text: 'A', position: CadVec3.zero, height: 1)],
+        attributes: [
+          CadText(p0, text: 'A', position: CadVec3.zero, height: 1),
+          CadAttribute(
+            p0,
+            tag: 'SECRET',
+            text: 'B',
+            position: CadVec3.zero,
+            height: 1,
+            hidden: true,
+          ),
+        ],
       );
       final out = explodeEntity(ins, d)!;
       expect(out, hasLength(5));

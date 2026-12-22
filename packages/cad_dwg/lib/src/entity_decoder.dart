@@ -4,6 +4,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'bit_reader.dart';
 import 'dwg_reader.dart';
+import 'leaders.dart';
 import 'objects.dart';
 
 /// A decoded entity waiting for its children (vertices, attributes) before
@@ -41,12 +42,6 @@ class _Vertex {
   final int flags;
   final CadVec3 point;
   final double bulge, startWidth, endWidth;
-}
-
-class _Attrib {
-  _Attrib(this.text, this.invisible);
-  final CadText text;
-  final bool invisible;
 }
 
 /// Decodes entity objects (spec 20.4) into [DwgEntityRecord]s.
@@ -147,8 +142,7 @@ class DwgEntityDecoder {
         return single(_text(o, p));
       case DwgType.attrib:
         final t = _text(o, p);
-        final invisible = _attribTail(o);
-        return rec((_) => const [])..payload = _Attrib(t, invisible);
+        return rec((_) => const [])..payload = _attribute(t, o);
       case DwgType.mtext:
         return single(_mtext(o, p));
       case DwgType.lwpolyline:
@@ -161,7 +155,17 @@ class DwgEntityDecoder {
         return single(_viewport(o, p));
       case DwgType.insert:
       case DwgType.minsert:
+      // A table is a reference to the anonymous block (*T) that holds what
+      // it looks like, with its cells as data after the INSERT fields.
+      case DwgType.table:
         return _insert(o, h, p);
+      case DwgType.leader:
+        return single(readLeader(b, o, p));
+      case DwgType.multileader:
+        final leader = readMultiLeader(b, o, p);
+        return rec((_) => leader.toEntities());
+      case DwgType.image:
+        return single(readImage(b, o, p));
       case DwgType.vertex2d:
         final flags = o.data.readRC();
         final pt = o.data.read3BD();
@@ -326,18 +330,49 @@ class DwgEntityDecoder {
     );
   }
 
-  /// Reads the ATTRIB fields after the text; returns the invisible flag.
-  bool _attribTail(DwgObject o) {
+  /// The ATTDEF at [handle] as the attribute it makes, or null.
+  CadAttribute? attributeDefinition(int handle) {
+    final (o, h) = b.open(handle) ?? (null, null);
+    if (o == null || h == null || o.type != DwgType.attdef) return null;
+    return _attribute(_text(o, _props(h)), o);
+  }
+
+  /// Reads the ATTRIB fields after the text [t].
+  CadAttribute _attribute(CadText t, DwgObject o) {
+    final (tag, flags) = _attribTail(o);
+    return CadAttribute(
+      t.props,
+      tag: tag,
+      hidden: flags & 1 != 0,
+      constant: flags & 2 != 0,
+      verify: flags & 4 != 0,
+      preset: flags & 8 != 0,
+      text: t.text,
+      position: t.position,
+      alignPoint: t.alignPoint,
+      height: t.height,
+      rotation: t.rotation,
+      widthFactor: t.widthFactor,
+      oblique: t.oblique,
+      hAlign: t.hAlign,
+      vAlign: t.vAlign,
+      style: t.style,
+      normal: t.normal,
+    );
+  }
+
+  /// The tag and flags of an ATTRIB.
+  (String, int) _attribTail(DwgObject o) {
     final r = o.data;
     if (o.version.isR2010Plus) r.readRC();
     if (o.version.isR2018Plus) {
       final type = r.readRC();
       // Multi-line attributes embed an MTEXT; draw the single-line text only.
-      if (type == 2 || type == 4) return false;
+      if (type == 2 || type == 4) return ('', 0);
     }
-    o.readTV(); // tag
+    final tag = o.readTV();
     r.readBS();
-    return r.readRC() & 1 != 0;
+    return (tag, r.readRC());
   }
 
   CadMText _mtext(DwgObject o, CadEntityProps p) {
@@ -367,6 +402,21 @@ class DwgEntityDecoder {
     );
   }
 
+  /// The width of an MTEXT's text, which is stored after its layout.
+  double mtextExtents(DwgObject o) {
+    final r = o.data;
+    r.read3BD();
+    r.read3BD();
+    r.read3BD();
+    r.readBD();
+    if (o.version.isR2007Plus) r.readBD();
+    r.readBD();
+    r.readBS();
+    r.readBS();
+    r.readBD(); // height
+    return r.readBD();
+  }
+
   CadPolyline _lwpolyline(DwgObject o, CadEntityProps p) {
     final r = o.data;
     final flag = r.readBS();
@@ -380,6 +430,10 @@ class DwgEntityDecoder {
     final nBulges = flag & 16 != 0 ? r.readBL() : 0;
     final nIds = o.version.isR2010Plus && flag & 1024 != 0 ? r.readBL() : 0;
     final nWidths = flag & 32 != 0 ? r.readBL() : 0;
+    // Each vertex takes at least four bits.
+    if (n < 0 || n * 4 > r.bitsRemaining) {
+      throw DwgFormatException('polyline of $n vertices overruns its object');
+    }
     final xs = List<double>.filled(n, 0), ys = List<double>.filled(n, 0);
     for (var i = 0; i < n; i++) {
       if (o.version.isR13R14 || i == 0) {
@@ -614,9 +668,10 @@ class DwgEntityDecoder {
         a1 = -a1;
       }
       var sweep = ccw ? a1 - a0 : a0 - a1;
-      while (sweep <= 0) {
-        sweep += 2 * math.pi;
-      }
+      if (!sweep.isFinite) throw DwgFormatException('hatch arc angle');
+      // Not a loop: a damaged angle can be too large for one to end.
+      if (sweep <= 0) sweep %= 2 * math.pi;
+      if (sweep == 0) sweep = 2 * math.pi;
       if (sweep > 2 * math.pi) sweep = 2 * math.pi;
       final n = (sweep / (2 * math.pi) * 72).ceil().clamp(2, 720);
       final c = math.cos(rot), s = math.sin(rot);
@@ -781,7 +836,7 @@ class DwgEntityDecoder {
           normal: normal,
           attributes: [
             for (final c in self.children)
-              if (c.payload case _Attrib a when !a.invisible) a.text,
+              if (c.payload case final CadAttribute a) a,
           ],
         ),
       ];
