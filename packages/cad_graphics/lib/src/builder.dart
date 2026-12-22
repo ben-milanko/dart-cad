@@ -10,6 +10,7 @@ import 'hatch.dart';
 import 'shade.dart';
 import 'shx.dart';
 import 'tessellate.dart';
+import 'viewport_outline.dart';
 import 'text_codes.dart';
 import 'text_format.dart';
 import 'transform.dart';
@@ -196,7 +197,8 @@ class CadDisplayListBuilder {
     );
   }
 
-  static CadPolyline _viewportFrame(CadViewport vp) {
+  static CadEntity _viewportFrame(CadViewport vp) {
+    if (vp.boundary case final shape?) return shape;
     final hw = vp.width / 2, hh = vp.height / 2;
     final cx = vp.center.x, cy = vp.center.y;
     return CadPolyline(
@@ -233,24 +235,7 @@ class CadDisplayListBuilder {
       ];
       _layers.addAll(_planModelLayers);
       if (children.isEmpty) return;
-      final hw = vp.width / 2, hh = vp.height / 2;
-      final cx = vp.center.x, cy = vp.center.y;
-      _out.add(
-        CadClipGroup(
-          vp.props.layer,
-          Float64List.fromList([
-            cx - hw,
-            cy - hh,
-            cx + hw,
-            cy - hh,
-            cx + hw,
-            cy + hh,
-            cx - hw,
-            cy + hh,
-          ]),
-          children,
-        ),
-      );
+      _out.add(CadClipGroup(vp.props.layer, viewportOutline(vp), children));
       return;
     }
     final saved = List.of(_out);
@@ -285,24 +270,7 @@ class CadDisplayListBuilder {
       ..clear()
       ..addAll(savedMasks);
     if (children.isEmpty) return;
-    final hw = vp.width / 2, hh = vp.height / 2;
-    final cx = vp.center.x, cy = vp.center.y;
-    _out.add(
-      CadClipGroup(
-        vp.props.layer,
-        Float64List.fromList([
-          cx - hw,
-          cy - hh,
-          cx + hw,
-          cy - hh,
-          cx + hw,
-          cy + hh,
-          cx - hw,
-          cy + hh,
-        ]),
-        children,
-      ),
-    );
+    _out.add(CadClipGroup(vp.props.layer, viewportOutline(vp), children));
   }
 
   /// The box of this size round [c] and half as much again on every side: how
@@ -810,6 +778,9 @@ class CadDisplayListBuilder {
           o.minY < b.maxY;
     });
     (masked ? _out : _behind).add(p);
+    // What comes over a mask covers what came before it too, so a fill
+    // drawn later on top of it has to follow it.
+    if (masked) _masks.add(p);
   }
 
   /// Endless lines waiting for a length, which until then are strokes from
@@ -1274,7 +1245,7 @@ class CadDisplayListBuilder {
     );
     final outline = [for (final c in corners) at(c.x, c.y)];
     _pattern = null;
-    _stroke(layer, color, lw, outline, ctx.m, closed: true);
+    if (e.frame) _stroke(layer, color, lw, outline, ctx.m, closed: true);
     // Hidden images keep their frame.
     if (e.displayFlags & 1 == 0) return;
     final origin = ctx.m.map(e.position);

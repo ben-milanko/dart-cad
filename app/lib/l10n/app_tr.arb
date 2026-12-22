@@ -340,5 +340,7 @@
   "solidIntersection": "Kesişim",
   "solidPickOther": "Birleştirilecek katıya tıklayın.",
   "solidPickTool": "Çıkarılacak katıya tıklayın.",
-  "solidSeparate": "Ayır"
+  "solidSeparate": "Ayır",
+  "solidPickEdges": "Önce görünümde kenarlara tıklayın.",
+  "solidRestoreEdges": "Kenarları geri yükle"
 }

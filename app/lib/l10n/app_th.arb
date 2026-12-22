@@ -340,5 +340,7 @@
   "solidIntersection": "ส่วนร่วม",
   "solidPickOther": "คลิกทรงตันที่ต้องการนำมารวม",
   "solidPickTool": "คลิกทรงตันที่ต้องการตัดออก",
-  "solidSeparate": "แยกออก"
+  "solidSeparate": "แยกออก",
+  "solidPickEdges": "คลิกขอบในมุมมองก่อน",
+  "solidRestoreEdges": "คืนค่าขอบ"
 }

@@ -340,5 +340,7 @@
   "solidIntersection": "Irisan",
   "solidPickOther": "Klik benda padat yang akan digabungkan.",
   "solidPickTool": "Klik benda padat yang akan dikurangkan.",
-  "solidSeparate": "Pisahkan"
+  "solidSeparate": "Pisahkan",
+  "solidPickEdges": "Klik tepi pada tampilan terlebih dahulu.",
+  "solidRestoreEdges": "Pulihkan tepi"
 }

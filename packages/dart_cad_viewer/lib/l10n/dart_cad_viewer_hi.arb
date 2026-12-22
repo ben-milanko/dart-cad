@@ -512,5 +512,11 @@
   "noteUnused": "अप्रयुक्त: {list}",
   "notePurged": "हटाए गए: {list}",
   "promptBlocksAlong": "ब्लॉक को ऑब्जेक्ट के अनुसार घुमाएँ? <हाँ>",
-  "noteBlocksAdded": "जोड़े गए ब्लॉक: {count}"
+  "noteBlocksAdded": "जोड़े गए ब्लॉक: {count}",
+  "commandClipViewport": "व्यूपोर्ट काटें",
+  "helpVpclip": "व्यूपोर्ट को दूसरे आकार में काटें",
+  "promptViewport": "एक व्यूपोर्ट चुनें",
+  "promptViewportShape": "व्यूपोर्ट के किनारे के लिए एक बंद ऑब्जेक्ट चुनें",
+  "noteViewportShape": "व्यूपोर्ट को शीट पर समतल पड़ी बंद पॉलीलाइन, वृत्त, दीर्घवृत्त या बंद स्प्लाइन के आकार में काटा जा सकता है।",
+  "keywordDelete": "हटाएँ"
 }

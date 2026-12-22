@@ -512,5 +512,11 @@
   "noteUnused": "غير مستخدم: {list}",
   "notePurged": "أزيل: {list}",
   "promptBlocksAlong": "هل تُدار الكتل لتتبع الكائن؟ <نعم>",
-  "noteBlocksAdded": "الكتل المضافة: {count}"
+  "noteBlocksAdded": "الكتل المضافة: {count}",
+  "commandClipViewport": "قص إطار العرض",
+  "helpVpclip": "قص إطار العرض إلى شكل آخر",
+  "promptViewport": "حدد إطار عرض",
+  "promptViewportShape": "حدد كائنًا مغلقًا ليكون حافة إطار العرض",
+  "noteViewportShape": "يمكن قص إطار العرض إلى خط متعدد مغلق أو دائرة أو قطع ناقص أو منحنى مغلق يقع مسطحًا على الورقة.",
+  "keywordDelete": "حذف"
 }

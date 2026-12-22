@@ -1723,4 +1723,23 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
     return 'เพิ่มบล็อกแล้ว: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'ตัดวิวพอร์ต';
+
+  @override
+  String get helpVpclip => 'ตัดวิวพอร์ตเป็นรูปทรงอื่น';
+
+  @override
+  String get promptViewport => 'เลือกวิวพอร์ต';
+
+  @override
+  String get promptViewportShape => 'เลือกวัตถุปิดเพื่อใช้เป็นขอบวิวพอร์ต';
+
+  @override
+  String get noteViewportShape =>
+      'ตัดวิวพอร์ตได้ตามโพลีไลน์ปิด วงกลม วงรี หรือสไปลน์ปิดที่วางราบบนแผ่นงาน';
+
+  @override
+  String get keywordDelete => 'ลบ';
 }

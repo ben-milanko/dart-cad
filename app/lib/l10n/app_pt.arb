@@ -340,5 +340,7 @@
   "solidIntersection": "Interseção",
   "solidPickOther": "Clique no sólido com o qual combinar.",
   "solidPickTool": "Clique no sólido a subtrair.",
-  "solidSeparate": "Separar"
+  "solidSeparate": "Separar",
+  "solidPickEdges": "Clique primeiro nas arestas na vista.",
+  "solidRestoreEdges": "Restaurar arestas"
 }
