@@ -247,5 +247,6 @@
   "sheetCornerCovers": "蓋住另一個",
   "sheetCornerCovered": "被另一個蓋住",
   "sheetGap": "間隙",
-  "sheetCloseCorners": "閉合角"
+  "sheetCloseCorners": "閉合角",
+  "statusHidden": "已隱藏 {count} 個"
 }

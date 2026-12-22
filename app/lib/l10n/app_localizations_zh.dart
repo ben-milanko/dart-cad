@@ -898,6 +898,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => '闭合角';
+
+  @override
+  String statusHidden(int count) {
+    return '已隐藏 $count 个';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1790,4 +1795,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetCloseCorners => '閉合角';
+
+  @override
+  String statusHidden(int count) {
+    return '已隱藏 $count 個';
+  }
 }

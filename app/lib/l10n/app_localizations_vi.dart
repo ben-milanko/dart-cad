@@ -904,4 +904,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Khép góc';
+
+  @override
+  String statusHidden(int count) {
+    return '$count bị ẩn';
+  }
 }

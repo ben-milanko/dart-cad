@@ -1187,4 +1187,71 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Mettre les objets à l\'échelle des points d\'alignement ? <Non>';
+
+  @override
+  String get commandSelectSimilar => 'Sélectionner les objets similaires';
+
+  @override
+  String get commandIsolateObjects => 'Isoler les objets';
+
+  @override
+  String get commandHideObjects => 'Masquer les objets';
+
+  @override
+  String get commandShowHidden => 'Afficher les objets masqués';
+
+  @override
+  String get helpSelectSimilar =>
+      'Sélectionner les objets semblables à ceux choisis';
+
+  @override
+  String get helpIsolateObjects => 'Tout masquer sauf les objets choisis';
+
+  @override
+  String get helpLayiso => 'Afficher uniquement les calques des objets choisis';
+
+  @override
+  String get helpLayuniso =>
+      'Rétablir les calques masqués ou verrouillés par LAYISO';
+
+  @override
+  String get helpLayoff => 'Désactiver les calques des objets choisis';
+
+  @override
+  String get keywordSettings => 'Paramètres';
+
+  @override
+  String get keywordOff => 'Désactiver';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Même type et : $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Autres calques';
+
+  @override
+  String get noteNothingHidden => 'Aucun objet masqué';
+
+  @override
+  String get noteNoIsolatedLayers => 'Aucun calque à rétablir';
+
+  @override
+  String get keywordLayer => 'Calque';
+
+  @override
+  String get keywordColor => 'Couleur';
+
+  @override
+  String get keywordLinetype => 'Type de ligne';
+
+  @override
+  String get keywordLineweight => 'Epaisseur de ligne';
+
+  @override
+  String get keywordName => 'Nom';
+
+  @override
+  String get keywordLock => 'Verrouiller';
 }

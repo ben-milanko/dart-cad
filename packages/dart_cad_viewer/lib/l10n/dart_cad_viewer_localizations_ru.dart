@@ -1166,4 +1166,69 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Масштабировать объекты по точкам выравнивания? <Нет>';
+
+  @override
+  String get commandSelectSimilar => 'Выбрать подобные';
+
+  @override
+  String get commandIsolateObjects => 'Изолировать объекты';
+
+  @override
+  String get commandHideObjects => 'Скрыть объекты';
+
+  @override
+  String get commandShowHidden => 'Показать скрытые объекты';
+
+  @override
+  String get helpSelectSimilar => 'Выбрать объекты, подобные указанным';
+
+  @override
+  String get helpIsolateObjects => 'Скрыть всё, кроме указанных объектов';
+
+  @override
+  String get helpLayiso => 'Показать только слои указанных объектов';
+
+  @override
+  String get helpLayuniso => 'Вернуть слои, скрытые или заблокированные LAYISO';
+
+  @override
+  String get helpLayoff => 'Отключить слои указанных объектов';
+
+  @override
+  String get keywordSettings => 'Настройки';
+
+  @override
+  String get keywordOff => 'Отключить';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Тот же тип и: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Другие слои';
+
+  @override
+  String get noteNothingHidden => 'Скрытых объектов нет';
+
+  @override
+  String get noteNoIsolatedLayers => 'Нет слоёв для возврата';
+
+  @override
+  String get keywordLayer => 'Слой';
+
+  @override
+  String get keywordColor => 'Цвет';
+
+  @override
+  String get keywordLinetype => 'Тип линий';
+
+  @override
+  String get keywordLineweight => 'Вес линий';
+
+  @override
+  String get keywordName => 'Имя';
+
+  @override
+  String get keywordLock => 'Блокировать';
 }

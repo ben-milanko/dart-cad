@@ -247,5 +247,6 @@
   "sheetCornerCovers": "Che mép kia",
   "sheetCornerCovered": "Bị mép kia che",
   "sheetGap": "Khe hở",
-  "sheetCloseCorners": "Khép góc"
+  "sheetCloseCorners": "Khép góc",
+  "statusHidden": "{count} bị ẩn"
 }

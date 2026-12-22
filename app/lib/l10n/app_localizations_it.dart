@@ -911,4 +911,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Chiudi angoli';
+
+  @override
+  String statusHidden(int count) {
+    return '$count nascosti';
+  }
 }

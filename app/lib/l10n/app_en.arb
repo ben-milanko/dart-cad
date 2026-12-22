@@ -1186,5 +1186,14 @@
   "sheetCloseCorners": "Close corners",
   "@sheetCloseCorners": {
     "description": "Button: closes every open corner between two flanges."
+  },
+  "statusHidden": "{count} hidden",
+  "@statusHidden": {
+    "description": "Status bar: how many objects are hidden.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

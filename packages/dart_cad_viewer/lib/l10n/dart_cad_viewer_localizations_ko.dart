@@ -1130,4 +1130,69 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => '정렬점을 기준으로 객체의 축척을 조정합니까? <아니요>';
+
+  @override
+  String get commandSelectSimilar => '유사 항목 선택';
+
+  @override
+  String get commandIsolateObjects => '객체 분리';
+
+  @override
+  String get commandHideObjects => '객체 숨기기';
+
+  @override
+  String get commandShowHidden => '숨긴 객체 표시';
+
+  @override
+  String get helpSelectSimilar => '선택한 것과 유사한 객체 선택';
+
+  @override
+  String get helpIsolateObjects => '선택한 객체만 남기고 모두 숨기기';
+
+  @override
+  String get helpLayiso => '선택한 객체의 도면층만 표시';
+
+  @override
+  String get helpLayuniso => 'LAYISO로 숨기거나 잠근 도면층 되돌리기';
+
+  @override
+  String get helpLayoff => '선택한 객체의 도면층 끄기';
+
+  @override
+  String get keywordSettings => '설정';
+
+  @override
+  String get keywordOff => '끄기';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return '같은 유형 및: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => '다른 도면층';
+
+  @override
+  String get noteNothingHidden => '숨긴 객체가 없습니다';
+
+  @override
+  String get noteNoIsolatedLayers => '되돌릴 도면층이 없습니다';
+
+  @override
+  String get keywordLayer => '도면층';
+
+  @override
+  String get keywordColor => '색상';
+
+  @override
+  String get keywordLinetype => '선종류';
+
+  @override
+  String get keywordLineweight => '선가중치';
+
+  @override
+  String get keywordName => '이름';
+
+  @override
+  String get keywordLock => '잠금';
 }

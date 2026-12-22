@@ -900,4 +900,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'ปิดมุม';
+
+  @override
+  String statusHidden(int count) {
+    return 'ซ่อน $count';
+  }
 }

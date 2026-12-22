@@ -247,5 +247,6 @@
   "sheetCornerCovers": "Überdeckt die andere",
   "sheetCornerCovered": "Von der anderen überdeckt",
   "sheetGap": "Spalt",
-  "sheetCloseCorners": "Ecken schließen"
+  "sheetCloseCorners": "Ecken schließen",
+  "statusHidden": "{count} ausgeblendet"
 }

@@ -1167,4 +1167,71 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Skalakan objek ke titik penyejajaran? <Tidak>';
+
+  @override
+  String get commandSelectSimilar => 'Pilih yang serupa';
+
+  @override
+  String get commandIsolateObjects => 'Isolasi objek';
+
+  @override
+  String get commandHideObjects => 'Sembunyikan objek';
+
+  @override
+  String get commandShowHidden => 'Tampilkan objek tersembunyi';
+
+  @override
+  String get helpSelectSimilar => 'Pilih objek yang serupa dengan yang dipilih';
+
+  @override
+  String get helpIsolateObjects =>
+      'Sembunyikan semua kecuali objek yang dipilih';
+
+  @override
+  String get helpLayiso => 'Tampilkan hanya layer objek yang dipilih';
+
+  @override
+  String get helpLayuniso =>
+      'Kembalikan layer yang disembunyikan atau dikunci LAYISO';
+
+  @override
+  String get helpLayoff => 'Matikan layer objek yang dipilih';
+
+  @override
+  String get keywordSettings => 'Pengaturan';
+
+  @override
+  String get keywordOff => 'Mati';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Jenis sama dan: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Layer lain';
+
+  @override
+  String get noteNothingHidden => 'Tidak ada objek tersembunyi';
+
+  @override
+  String get noteNoIsolatedLayers => 'Tidak ada layer untuk dikembalikan';
+
+  @override
+  String get keywordLayer => 'Lapisan';
+
+  @override
+  String get keywordColor => 'Warna';
+
+  @override
+  String get keywordLinetype => 'Jenis garis';
+
+  @override
+  String get keywordLineweight => 'Ketebalan garis';
+
+  @override
+  String get keywordName => 'Nama';
+
+  @override
+  String get keywordLock => 'Kunci';
 }

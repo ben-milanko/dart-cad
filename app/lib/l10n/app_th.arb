@@ -247,5 +247,6 @@
   "sheetCornerCovers": "ทับอีกปีก",
   "sheetCornerCovered": "ถูกอีกปีกทับ",
   "sheetGap": "ช่องว่าง",
-  "sheetCloseCorners": "ปิดมุม"
+  "sheetCloseCorners": "ปิดมุม",
+  "statusHidden": "ซ่อน {count}"
 }

@@ -919,4 +919,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Zamknij narożniki';
+
+  @override
+  String statusHidden(int count) {
+    return 'Ukryte: $count';
+  }
 }

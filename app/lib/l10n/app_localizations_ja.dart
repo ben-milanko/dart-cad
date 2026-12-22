@@ -899,4 +899,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'コーナーを閉じる';
+
+  @override
+  String statusHidden(int count) {
+    return '$count 個非表示';
+  }
 }

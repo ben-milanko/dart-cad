@@ -1184,4 +1184,69 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Scalare gli oggetti in base ai punti di allineamento? <No>';
+
+  @override
+  String get commandSelectSimilar => 'Seleziona simili';
+
+  @override
+  String get commandIsolateObjects => 'Isola oggetti';
+
+  @override
+  String get commandHideObjects => 'Nascondi oggetti';
+
+  @override
+  String get commandShowHidden => 'Mostra oggetti nascosti';
+
+  @override
+  String get helpSelectSimilar => 'Seleziona oggetti simili a quelli scelti';
+
+  @override
+  String get helpIsolateObjects => 'Nasconde tutto tranne gli oggetti scelti';
+
+  @override
+  String get helpLayiso => 'Mostra solo i layer degli oggetti scelti';
+
+  @override
+  String get helpLayuniso => 'Ripristina i layer nascosti o bloccati da LAYISO';
+
+  @override
+  String get helpLayoff => 'Disattiva i layer degli oggetti scelti';
+
+  @override
+  String get keywordSettings => 'Impostazioni';
+
+  @override
+  String get keywordOff => 'Disattiva';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Stesso tipo e: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Altri layer';
+
+  @override
+  String get noteNothingHidden => 'Nessun oggetto nascosto';
+
+  @override
+  String get noteNoIsolatedLayers => 'Nessun layer da ripristinare';
+
+  @override
+  String get keywordLayer => 'Layer';
+
+  @override
+  String get keywordColor => 'Colore';
+
+  @override
+  String get keywordLinetype => 'Tipo di linea';
+
+  @override
+  String get keywordLineweight => 'Spessore di linea';
+
+  @override
+  String get keywordName => 'Nome';
+
+  @override
+  String get keywordLock => 'Blocca';
 }

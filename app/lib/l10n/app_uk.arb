@@ -247,5 +247,6 @@
   "sheetCornerCovers": "Перекриває інший",
   "sheetCornerCovered": "Перекритий іншим",
   "sheetGap": "Зазор",
-  "sheetCloseCorners": "Замкнути кути"
+  "sheetCloseCorners": "Замкнути кути",
+  "statusHidden": "Приховано: {count}"
 }

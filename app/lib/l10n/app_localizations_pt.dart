@@ -912,4 +912,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Fechar cantos';
+
+  @override
+  String statusHidden(int count) {
+    return '$count ocultos';
+  }
 }
