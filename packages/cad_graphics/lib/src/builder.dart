@@ -1566,11 +1566,100 @@ class CadDisplayListBuilder {
       ];
       _band(pts, w0 / 2, w1 / 2, a.bulge, rings);
     }
+    _joints(p, rings);
     // Each band is its own fill so overlapping joints don't cancel out
     // under the even-odd rule.
     for (final r in rings) {
       _fill(layer, color, [r], m, isBand: true);
     }
+  }
+
+  /// Adds what is missing on the outside of the corners of the wide [p],
+  /// whose bands end square: up to where their edges meet, or straight
+  /// across a corner where that is far off. Smooth joints get a
+  /// patch over the seam.
+  static void _joints(CadPolyline p, List<List<CadVec3>> rings) {
+    final v = p.vertices, n = p.closed ? v.length : v.length - 1;
+    // How each segment leaves its start and reaches its end, and half its
+    // width there.
+    final segments =
+        <
+          ({
+            CadVec3 from,
+            CadVec3 to,
+            double length,
+            CadVec3 out,
+            CadVec3 into,
+            double h0,
+            double h1,
+          })
+        >[];
+    for (var i = 0; i < n; i++) {
+      final a = v[i], b = v[(i + 1) % v.length];
+      final from = CadVec3(a.x, a.y, p.elevation);
+      final to = CadVec3(b.x, b.y, p.elevation);
+      final chord = to - from, length = chord.length;
+      if (length < 1e-12) continue;
+      // An arc sets off half its angle to the right of its chord when it
+      // turns left, and arrives as much to the left.
+      final d = chord * (1 / length), half = 2 * math.atan(a.bulge);
+      segments.add((
+        from: from,
+        to: to,
+        length: length,
+        out: _turned(d, -half),
+        into: _turned(d, half),
+        h0: (a.startWidth > 0 ? a.startWidth : p.constantWidth) / 2,
+        h1: (a.endWidth > 0 ? a.endWidth : p.constantWidth) / 2,
+      ));
+    }
+    for (var i = p.closed ? 0 : 1; i < segments.length; i++) {
+      final a = segments[(i - 1 + segments.length) % segments.length];
+      final b = segments[i];
+      final h0 = a.h1, h1 = b.h0;
+      final d0 = a.into, d1 = b.out;
+      final turn = math.atan2(
+        d0.x * d1.y - d0.y * d1.x,
+        d0.x * d1.x + d0.y * d1.y,
+      );
+      if (h0 <= 0 || h1 <= 0) continue;
+      final at = b.from;
+      // The outside is on the right of a left turn.
+      final side = turn > 0 ? -1.0 : 1.0;
+      final n0 = CadVec3(-d0.y * side, d0.x * side);
+      final n1 = CadVec3(-d1.y * side, d1.x * side);
+      // It starts and ends inside the bands, so that no seam shows.
+      final start = at - d0 * (math.min(h0, a.length) / 2);
+      final end = at + d1 * (math.min(h1, b.length) / 2);
+      if (turn.abs() < 1e-3) {
+        // Nothing is missing, but the bands would show where they meet.
+        final n = n0 * math.min(h0, h1);
+        rings.add([start, at + n, end, at - n]);
+        continue;
+      }
+      // How far past the corner the edges meet, along the first segment and
+      // back along the second. With two widths that can be before it.
+      final sin = math.sin(turn).abs(), cos = math.cos(turn);
+      final past = (h1 - h0 * cos) / sin, back = (h0 - h1 * cos) / sin;
+      final limit = _mitreLimit * math.max(h0, h1);
+      final mitre =
+          past >= 0 && back >= 0 && past * past + h0 * h0 <= limit * limit;
+      rings.add([
+        start,
+        at + n0 * h0,
+        if (mitre) at + n0 * h0 + d0 * past,
+        at + n1 * h1,
+        end,
+      ]);
+    }
+  }
+
+  /// How many times half the width a corner may stick out.
+  static const _mitreLimit = 4;
+
+  static CadVec3 _turned(CadVec3 d, double angle) {
+    final cos = math.cos(angle), sin = math.sin(angle);
+    return CadVec3(d.x * cos - d.y * sin, d.x * sin + d.y * cos);
   }
 
   /// The outer and inner edge of two half circles of the same width, which

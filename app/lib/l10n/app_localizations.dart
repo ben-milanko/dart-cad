@@ -2551,6 +2551,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}'**
   String sketchFree(int count);
+
+  /// Choice of scale when exporting a PDF or printing: whatever makes the drawing fill the paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to the paper'**
+  String get pdfScaleFit;
+
+  /// Help under the scale field when exporting a PDF or printing.
+  ///
+  /// In en, this message translates to:
+  /// **'For the model. Layouts keep their own scale.'**
+  String get pdfScaleHelp;
+
+  /// Message after exporting a PDF or before printing.
+  ///
+  /// In en, this message translates to:
+  /// **'The drawing is bigger than the paper at this scale, so its edges are cut off.'**
+  String get pdfCutOff;
+
+  /// Label of the choice of how much of the model to export as PDF or print.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the model'**
+  String get pdfArea;
+
+  /// Choice of how much of the model to export or print.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get pdfAreaAll;
+
+  /// Choice of how much of the model to export or print: only the part visible on the screen now.
+  ///
+  /// In en, this message translates to:
+  /// **'What the window shows'**
+  String get pdfAreaView;
+
+  /// Title of the dialog that makes a workshop drawing (a sheet with views, sizes and bend table) of a 3D part, and the name of that step in Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop drawing'**
+  String get workshopDrawing;
+
+  /// File menu of the sheet metal and solids pages: opens the workshop drawing dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Make workshop drawing…'**
+  String get workshopDrawingMenu;
+
+  /// Workshop drawing dialog, and a cell of the title block: what the part is called.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get workshopTitle;
+
+  /// Workshop drawing dialog and title block.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing number'**
+  String get workshopNumber;
+
+  /// Workshop drawing dialog and title block: the issue of the drawing, such as A.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision'**
+  String get workshopRevision;
+
+  /// Workshop drawing dialog and title block: what the part is made of.
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get workshopMaterial;
+
+  /// Workshop drawing dialog and title block: surface finish, such as powder coat.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get workshopFinish;
+
+  /// Workshop drawing dialog and title block: who made the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawn by'**
+  String get workshopDrawnBy;
+
+  /// Workshop drawing dialog and title block.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get workshopDate;
+
+  /// Workshop drawing dialog: check box to draw edges behind the part, dashed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden lines'**
+  String get workshopHidden;
+
+  /// Workshop drawing dialog: check box to draw thin lines where flat sheet runs into a bend.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines where bends start'**
+  String get workshopTangent;
+
+  /// Workshop drawing dialog: check box to add a view of the part cut in half.
+  ///
+  /// In en, this message translates to:
+  /// **'Section view'**
+  String get workshopSection;
+
+  /// Name under a section view on the drawing, shown in capitals. letters is A-A.
+  ///
+  /// In en, this message translates to:
+  /// **'Section {letters}'**
+  String workshopSectionName(String letters);
+
+  /// Name under the isometric view on the drawing, shown in capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Isometric'**
+  String get workshopIsometric;
+
+  /// Column of the bend table on the drawing: the number of the bend, such as B1. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend'**
+  String get workshopBend;
+
+  /// Title block: which sheet of how many, such as 1 / 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet'**
+  String get workshopSheet;
 }
 
 class _AppLocalizationsDelegate
