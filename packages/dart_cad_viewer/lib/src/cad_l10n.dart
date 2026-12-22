@@ -178,6 +178,18 @@ String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
       'Lines' => s.keywordLines,
       'Cross' => s.keywordCross,
       'Object' => s.keywordObject,
+      'Arc' => s.commandArc,
+      'Line' => s.commandLine,
+      'Copy' => s.commandCopy,
+      'Angle' => s.keywordAngle,
+      'Diameter' => s.keywordDiameter,
+      'Direction' => s.keywordDirection,
+      'Halfwidth' => s.keywordHalfwidth,
+      'Length' => s.keywordLength,
+      'Points' => s.keywordPoints,
+      'Reference' => s.keywordReference,
+      'Second' => s.keywordSecond,
+      'Width' => s.keywordWidth,
       _ => keyword,
     };
 
