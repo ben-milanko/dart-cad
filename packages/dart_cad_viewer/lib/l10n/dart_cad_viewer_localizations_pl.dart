@@ -1786,4 +1786,17 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Usuń';
+
+  @override
+  String get promptLeaderStart => 'Określ, na co wskazuje strzałka';
+
+  @override
+  String get promptLeaderNext =>
+      'Określ następny punkt (Enter, aby wpisać notatkę)';
+
+  @override
+  String get promptLeaderText => 'Wpisz notatkę (Enter, aby pominąć)';
+
+  @override
+  String get helpLeader => 'Strzałka z notatką';
 }

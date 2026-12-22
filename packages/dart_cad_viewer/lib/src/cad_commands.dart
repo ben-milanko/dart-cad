@@ -180,6 +180,12 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'DOR' || 'DIMORDINATE' => OrdinateDimensionCommand(c),
       'DCO' || 'DIMCONTINUE' => NextDimensionCommand(c),
       'DBA' || 'DIMBASELINE' => NextDimensionCommand(c, baseline: true),
+      'LE' ||
+      'LEAD' ||
+      'LEADER' ||
+      'QLEADER' ||
+      'MLD' ||
+      'MLEADER' => LeaderCommand(c),
       'LEN' || 'LENGTHEN' => LengthenCommand(c),
       'DIV' || 'DIVIDE' => DivideCommand(c),
       'ME' || 'MEASURE' => DivideCommand(c, measure: true),
@@ -239,6 +245,7 @@ const commandHelp = <(String, String, String)>[
   ('DIMORDINATE', 'DOR', 'X or Y coordinate of a point'),
   ('DIMCONTINUE', 'DCO', 'Dimensions in a row from the last one'),
   ('DIMBASELINE', 'DBA', 'Dimensions from the same start as the last one'),
+  ('LEADER', 'LE', 'Arrow with a note'),
   ('HATCH', 'H', 'Fill an area or closed objects'),
   ('MVIEW', 'MV', 'Show the model on a layout, in a viewport'),
   ('VPCLIP', '', 'Cut a viewport to another shape'),
@@ -2877,6 +2884,12 @@ class _DimLook {
   final CadDimStyle style;
   final double? textHeight;
 
+  /// The style with the sizes that dimensions get from it.
+  CadDimStyle get sized => switch (textHeight) {
+    final h? => sizedDimStyle(style, h),
+    null => style,
+  };
+
   /// Adds [e], attached to what it measures, and its style when the drawing
   /// has none of that name.
   void add(CadViewController c, CadDimension e) => c.addEntities(
@@ -2983,6 +2996,105 @@ class DimensionCommand extends CadCommand {
 
   @override
   String? readout(Offset cursor) => null;
+}
+
+/// LEADER: the point an arrow is at, corners of its line, then the lines of
+/// a note beside its end.
+class LeaderCommand extends CadCommand {
+  LeaderCommand(super.c);
+
+  late final _style = _DimLook(c).sized;
+  final _pts = <Offset>[];
+  final _lines = <String>[];
+  bool _splined = false, _writing = false;
+
+  @override
+  String get name => 'LEADER';
+
+  @override
+  String get prompt => _pts.isEmpty
+      ? s.promptLeaderStart
+      : !_writing
+      ? _pts.length == 1
+            ? s.promptNextPoint
+            : s.promptLeaderNext
+      : _lines.isEmpty
+      ? s.promptLeaderText
+      : s.promptMtextNext;
+
+  @override
+  Offset? get base => _writing ? null : _pts.lastOrNull;
+
+  @override
+  bool get acceptsText => _writing;
+
+  @override
+  List<String> get keywords => _pts.isEmpty || _writing
+      ? const []
+      : [_splined ? 'Lines' : 'Spline', 'Undo'];
+
+  @override
+  bool keyword(String k) {
+    if (keywords.isEmpty) return false;
+    switch (k) {
+      case 'S' || 'L':
+        _splined = k == 'S';
+      case 'U':
+        _pts.removeLast();
+      default:
+        return false;
+    }
+    return true;
+  }
+
+  @override
+  void point(Offset p) {
+    if (!_writing && p != _pts.lastOrNull) _pts.add(p);
+  }
+
+  @override
+  void enter() {
+    if (_pts.length < 2) {
+      finish();
+    } else {
+      _writing = true;
+    }
+  }
+
+  @override
+  void text(String t) {
+    if (t.isNotEmpty) {
+      _lines.add(t);
+      return;
+    }
+    final style = _style;
+    c.addEntities(
+      _make(_pts, _lines),
+      label: s.entityLeader,
+      define: CadDefinitions(
+        dimStyles: [if (c.drawing.dimStyle(style.name) == null) style],
+      ),
+    );
+    finish();
+  }
+
+  List<CadEntity> _make(List<Offset> points, List<String> lines) {
+    final made = newLeader(
+      c.newProps,
+      points: [for (final p in points) _v(p)],
+      style: _style,
+      note: escapeMText(lines.join('\n')),
+      splined: _splined,
+    );
+    return [?made?.leader, ?made?.note];
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) => _pts.isEmpty
+      ? const []
+      : _writing
+      ? _make(_pts, _lines.isEmpty ? [s.entityMText] : _lines)
+      : _make([..._pts, cursor], const []);
 }
 
 /// A dimension command whose last pick places a dimension: [dimension]

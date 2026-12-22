@@ -1721,4 +1721,16 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => '삭제';
+
+  @override
+  String get promptLeaderStart => '화살표가 가리킬 점 지정';
+
+  @override
+  String get promptLeaderNext => '다음 점 지정 (Enter: 주석 입력)';
+
+  @override
+  String get promptLeaderText => '주석 입력 (없으면 Enter)';
+
+  @override
+  String get helpLeader => '주석이 있는 화살표';
 }

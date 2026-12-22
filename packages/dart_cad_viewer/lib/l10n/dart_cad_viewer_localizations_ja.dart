@@ -1721,4 +1721,16 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => '削除';
+
+  @override
+  String get promptLeaderStart => '矢印が指す点を指定';
+
+  @override
+  String get promptLeaderNext => '次の点を指定 (Enter で注記を入力)';
+
+  @override
+  String get promptLeaderText => '注記を入力 (なしの場合は Enter)';
+
+  @override
+  String get helpLeader => '注記付きの矢印';
 }

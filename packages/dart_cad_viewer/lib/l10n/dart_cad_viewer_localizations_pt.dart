@@ -1805,4 +1805,17 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Excluir';
+
+  @override
+  String get promptLeaderStart => 'Especifique para onde a seta aponta';
+
+  @override
+  String get promptLeaderNext =>
+      'Especifique o próximo ponto (Enter para escrever a nota)';
+
+  @override
+  String get promptLeaderText => 'Digite a nota (Enter para nenhuma)';
+
+  @override
+  String get helpLeader => 'Seta com uma nota';
 }

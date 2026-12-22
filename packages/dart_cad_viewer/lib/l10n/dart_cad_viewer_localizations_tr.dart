@@ -1772,4 +1772,17 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Sil';
+
+  @override
+  String get promptLeaderStart => 'Okun gösterdiği noktayı belirtin';
+
+  @override
+  String get promptLeaderNext =>
+      'Sonraki noktayı belirtin (notu yazmak için Enter)';
+
+  @override
+  String get promptLeaderText => 'Notu girin (not yoksa Enter)';
+
+  @override
+  String get helpLeader => 'Notlu ok';
 }

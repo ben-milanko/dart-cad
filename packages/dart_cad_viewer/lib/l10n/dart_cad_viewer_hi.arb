@@ -518,5 +518,9 @@
   "promptViewport": "एक व्यूपोर्ट चुनें",
   "promptViewportShape": "व्यूपोर्ट के किनारे के लिए एक बंद ऑब्जेक्ट चुनें",
   "noteViewportShape": "व्यूपोर्ट को शीट पर समतल पड़ी बंद पॉलीलाइन, वृत्त, दीर्घवृत्त या बंद स्प्लाइन के आकार में काटा जा सकता है।",
-  "keywordDelete": "हटाएँ"
+  "keywordDelete": "हटाएँ",
+  "promptLeaderStart": "तीर किस ओर इशारा करे, निर्दिष्ट करें",
+  "promptLeaderNext": "अगला बिंदु निर्दिष्ट करें (नोट लिखने के लिए Enter)",
+  "promptLeaderText": "नोट दर्ज करें (कोई नहीं के लिए Enter)",
+  "helpLeader": "नोट के साथ तीर"
 }

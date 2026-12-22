@@ -1783,4 +1783,17 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Hapus';
+
+  @override
+  String get promptLeaderStart => 'Tentukan yang ditunjuk panah';
+
+  @override
+  String get promptLeaderNext =>
+      'Tentukan titik berikutnya (Enter untuk mengetik catatan)';
+
+  @override
+  String get promptLeaderText => 'Masukkan catatan (Enter untuk tanpa catatan)';
+
+  @override
+  String get helpLeader => 'Panah dengan catatan';
 }

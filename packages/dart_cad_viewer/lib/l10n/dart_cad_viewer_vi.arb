@@ -518,5 +518,9 @@
   "promptViewport": "Chọn một khung nhìn",
   "promptViewportShape": "Chọn một đối tượng khép kín làm cạnh khung nhìn",
   "noteViewportShape": "Khung nhìn có thể được cắt theo đa tuyến khép kín, đường tròn, elip hoặc spline khép kín nằm phẳng trên trang giấy.",
-  "keywordDelete": "Xóa"
+  "keywordDelete": "Xóa",
+  "promptLeaderStart": "Chỉ định điểm mũi tên chỉ vào",
+  "promptLeaderNext": "Chỉ định điểm tiếp theo (Enter để nhập ghi chú)",
+  "promptLeaderText": "Nhập ghi chú (Enter nếu không có)",
+  "helpLeader": "Mũi tên kèm ghi chú"
 }

@@ -1817,4 +1817,17 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Supprimer';
+
+  @override
+  String get promptLeaderStart => 'Spécifiez ce que la flèche désigne';
+
+  @override
+  String get promptLeaderNext =>
+      'Spécifiez le point suivant (Entrée pour saisir la note)';
+
+  @override
+  String get promptLeaderText => 'Saisissez la note (Entrée pour aucune)';
+
+  @override
+  String get helpLeader => 'Flèche avec une note';
 }

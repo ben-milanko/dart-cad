@@ -518,5 +518,9 @@
   "promptViewport": "Ansichtsfenster wählen",
   "promptViewportShape": "Geschlossenes Objekt als Rand des Ansichtsfensters wählen",
   "noteViewportShape": "Ein Ansichtsfenster lässt sich auf eine geschlossene Polylinie, einen Kreis, eine Ellipse oder einen geschlossenen Spline zuschneiden, die flach auf dem Blatt liegen.",
-  "keywordDelete": "Löschen"
+  "keywordDelete": "Löschen",
+  "promptLeaderStart": "Punkt angeben, auf den der Pfeil zeigt",
+  "promptLeaderNext": "Nächsten Punkt angeben (Enter, um die Notiz einzugeben)",
+  "promptLeaderText": "Notiz eingeben (Enter für keine)",
+  "helpLeader": "Pfeil mit einer Notiz"
 }

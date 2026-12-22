@@ -518,5 +518,9 @@
   "promptViewport": "Selecteer een viewport",
   "promptViewportShape": "Selecteer een gesloten object als rand van de viewport",
   "noteViewportShape": "Een viewport kan worden bijgesneden tot een gesloten polylijn, cirkel, ellips of gesloten spline die plat op het blad ligt.",
-  "keywordDelete": "Verwijderen"
+  "keywordDelete": "Verwijderen",
+  "promptLeaderStart": "Geef op waar de pijl naar wijst",
+  "promptLeaderNext": "Geef volgend punt op (Enter om de notitie te typen)",
+  "promptLeaderText": "Voer de notitie in (Enter voor geen)",
+  "helpLeader": "Pijl met een notitie"
 }

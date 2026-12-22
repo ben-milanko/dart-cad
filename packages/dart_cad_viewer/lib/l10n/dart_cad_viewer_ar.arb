@@ -518,5 +518,9 @@
   "promptViewport": "حدد إطار عرض",
   "promptViewportShape": "حدد كائنًا مغلقًا ليكون حافة إطار العرض",
   "noteViewportShape": "يمكن قص إطار العرض إلى خط متعدد مغلق أو دائرة أو قطع ناقص أو منحنى مغلق يقع مسطحًا على الورقة.",
-  "keywordDelete": "حذف"
+  "keywordDelete": "حذف",
+  "promptLeaderStart": "حدد ما يشير إليه السهم",
+  "promptLeaderNext": "حدد النقطة التالية (Enter لكتابة الملاحظة)",
+  "promptLeaderText": "أدخل الملاحظة (Enter لعدم الإضافة)",
+  "helpLeader": "سهم مع ملاحظة"
 }

@@ -2330,5 +2330,21 @@
   "keywordDelete": "Delete",
   "@keywordDelete": {
     "description": "Option of VPCLIP: takes the shape away, so the viewport is a rectangle again. Typed as D."
+  },
+  "promptLeaderStart": "Specify what the arrow points at",
+  "@promptLeaderStart": {
+    "description": "Prompt of LEADER for its first point."
+  },
+  "promptLeaderNext": "Specify next point (Enter to type the note)",
+  "@promptLeaderNext": {
+    "description": "Prompt of LEADER once it has a line."
+  },
+  "promptLeaderText": "Enter the note (Enter for none)",
+  "@promptLeaderText": {
+    "description": "Prompt of LEADER for the text at the end of its line."
+  },
+  "helpLeader": "Arrow with a note",
+  "@helpLeader": {
+    "description": "Help for LEADER."
   }
 }

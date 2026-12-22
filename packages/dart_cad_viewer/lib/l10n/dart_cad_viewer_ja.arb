@@ -518,5 +518,9 @@
   "promptViewport": "ビューポートを選択",
   "promptViewportShape": "ビューポートの縁にする閉じたオブジェクトを選択",
   "noteViewportShape": "ビューポートは、シート上に平らに置かれた閉じたポリライン、円、楕円、閉じたスプラインの形に切り抜けます。",
-  "keywordDelete": "削除"
+  "keywordDelete": "削除",
+  "promptLeaderStart": "矢印が指す点を指定",
+  "promptLeaderNext": "次の点を指定 (Enter で注記を入力)",
+  "promptLeaderText": "注記を入力 (なしの場合は Enter)",
+  "helpLeader": "注記付きの矢印"
 }

@@ -1742,4 +1742,16 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'ลบ';
+
+  @override
+  String get promptLeaderStart => 'ระบุจุดที่ลูกศรชี้';
+
+  @override
+  String get promptLeaderNext => 'ระบุจุดถัดไป (Enter เพื่อพิมพ์หมายเหตุ)';
+
+  @override
+  String get promptLeaderText => 'ป้อนหมายเหตุ (Enter หากไม่มี)';
+
+  @override
+  String get helpLeader => 'ลูกศรพร้อมหมายเหตุ';
 }

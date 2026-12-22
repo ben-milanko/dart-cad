@@ -1797,4 +1797,17 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'Verwijderen';
+
+  @override
+  String get promptLeaderStart => 'Geef op waar de pijl naar wijst';
+
+  @override
+  String get promptLeaderNext =>
+      'Geef volgend punt op (Enter om de notitie te typen)';
+
+  @override
+  String get promptLeaderText => 'Voer de notitie in (Enter voor geen)';
+
+  @override
+  String get helpLeader => 'Pijl met een notitie';
 }

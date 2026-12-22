@@ -518,5 +518,9 @@
   "promptViewport": "เลือกวิวพอร์ต",
   "promptViewportShape": "เลือกวัตถุปิดเพื่อใช้เป็นขอบวิวพอร์ต",
   "noteViewportShape": "ตัดวิวพอร์ตได้ตามโพลีไลน์ปิด วงกลม วงรี หรือสไปลน์ปิดที่วางราบบนแผ่นงาน",
-  "keywordDelete": "ลบ"
+  "keywordDelete": "ลบ",
+  "promptLeaderStart": "ระบุจุดที่ลูกศรชี้",
+  "promptLeaderNext": "ระบุจุดถัดไป (Enter เพื่อพิมพ์หมายเหตุ)",
+  "promptLeaderText": "ป้อนหมายเหตุ (Enter หากไม่มี)",
+  "helpLeader": "ลูกศรพร้อมหมายเหตุ"
 }
