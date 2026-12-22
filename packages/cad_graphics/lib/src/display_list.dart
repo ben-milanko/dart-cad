@@ -42,6 +42,10 @@ sealed class CadPrimitive {
   /// Where this is in space; null unless the list was built for a 3D view.
   CadSpatial? spatial;
 
+  /// The block reference this is part of, the innermost one, in a list built
+  /// for a 3D view.
+  CadPlace? place;
+
   /// Whether this shows when [include] says which layers do.
   bool isShown(bool Function(String layer) include) =>
       include(layer) && (frozenBy.isEmpty || frozenBy.every(include));
@@ -52,6 +56,37 @@ sealed class CadPrimitive {
   /// Everywhere this draws: like [bounds], but for the length of an endless
   /// line.
   CadBounds get reach => bounds;
+}
+
+/// One copy of a block where a reference puts it, itself perhaps inside
+/// another. Every one drawn has its own, also of the same [insert] when that
+/// is an array or in a block used twice.
+class CadPlace {
+  CadPlace(
+    this.insert,
+    this.matrix, {
+    this.parent,
+    this.row = 0,
+    this.column = 0,
+  });
+
+  final CadInsert insert;
+
+  /// Which copy this is when [insert] makes rows and columns of them.
+  final int row, column;
+
+  /// What [insert] is inside of; null in model space.
+  final CadPlace? parent;
+
+  /// From the coordinates of the block to those of the drawing.
+  final CadMatrix matrix;
+
+  /// The references down to this one, from the one in model space.
+  List<CadInsert> get path => [...?parent?.path, insert];
+
+  /// Whether this is [other] or inside of it.
+  bool isIn(CadPlace other) =>
+      identical(this, other) || (parent?.isIn(other) ?? false);
 }
 
 /// Where a primitive is in space, which its own coordinates leave out.
@@ -418,6 +453,7 @@ class CadTextRun extends CadPrimitive {
         )
         ..opacity = opacity
         ..frozenBy = frozenBy
+        ..place = place
         ..spatial = spatial;
 
   /// Length of [s] in characters of 0.7 text heights.

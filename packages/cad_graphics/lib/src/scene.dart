@@ -5,6 +5,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'builder.dart';
 import 'display_list.dart';
+import 'transform.dart';
 
 /// What a [CadScene] holds of one primitive of the drawing.
 class CadSceneItem {
@@ -17,6 +18,15 @@ class CadSceneItem {
 
   /// The top-level entity this was drawn from.
   CadEntity? get source => primitive.source;
+
+  /// The block reference it is part of, the innermost one; null for what is
+  /// in model space itself.
+  CadPlace? get place => primitive.place;
+
+  /// Where it is shown instead, from and to coordinates relative to
+  /// [CadScene.origin]; null where it was drawn. See [CadScene.move].
+  CadMatrix? get moved => _moved;
+  CadMatrix? _moved;
 
   int _corner0 = 0, _corner1 = 0, _face0 = 0, _face1 = 0;
   int _line0 = 0, _line1 = 0, _ring0 = 0, _ring1 = 0;
@@ -36,6 +46,19 @@ class CadSceneItem {
   (int, int) get rings => (_ring0, _ring1);
 
   bool get isEmpty => _minX > _maxX;
+
+  /// [low] and [high] of where it is shown, [moved] or not.
+  (CadVec3, CadVec3) get box {
+    final m = _moved;
+    if (m == null || isEmpty) return (low, high);
+    final c = m.map((low + high) * 0.5), h = (high - low) * 0.5;
+    final r = CadVec3(
+      m.a.abs() * h.x + m.b.abs() * h.y + m.c.abs() * h.z,
+      m.d.abs() * h.x + m.e.abs() * h.y + m.f.abs() * h.z,
+      m.g.abs() * h.x + m.h.abs() * h.y + m.i.abs() * h.z,
+    );
+    return (c - r, c + r);
+  }
 
   void _grow(double x, double y, double z) {
     if (x < _minX) _minX = x;
@@ -95,6 +118,34 @@ class CadScene {
   /// Where in [corners] each ring of the filled areas starts and ends.
   late final Int32List rings;
 
+  /// Goes up with every [move].
+  int get moves => _moves;
+  int _moves = 0;
+
+  /// Everything drawn from the top-level entity [source].
+  Iterable<CadSceneItem> itemsOf(CadEntity source) =>
+      items.where((i) => identical(i.source, source));
+
+  /// Everything in the block reference [place], nested ones included.
+  Iterable<CadSceneItem> itemsIn(CadPlace place) =>
+      items.where((i) => i.place?.isIn(place) ?? false);
+
+  /// Shows [items] moved, turned or both by [by], in the coordinates of the
+  /// drawing, from where they were drawn; back there when null. The drawing
+  /// stays as it is, so this is for following a pointer or a solver: it
+  /// costs nothing to gather.
+  void move(Iterable<CadSceneItem> items, CadMatrix? by) {
+    final m = by == null
+        ? null
+        : CadMatrix.translation(-origin.x, -origin.y, -origin.z) *
+              by *
+              CadMatrix.translation(origin.x, origin.y, origin.z);
+    for (final i in items) {
+      i._moved = m;
+    }
+    _moves++;
+  }
+
   int get faceCount => faces.length ~/ 3;
   int get lineCount => lines.length ~/ 6;
 
@@ -109,9 +160,10 @@ class CadScene {
     (CadVec3, CadVec3) around(Iterable<CadSceneItem> items) {
       final b = CadSceneItem._(used.first.primitive, false);
       for (final i in items) {
+        final (low, high) = i.box;
         b
-          .._grow(i._minX, i._minY, i._minZ)
-          .._grow(i._maxX, i._maxY, i._maxZ);
+          .._grow(low.x, low.y, low.z)
+          .._grow(high.x, high.y, high.z);
       }
       return (b.low, b.high);
     }
