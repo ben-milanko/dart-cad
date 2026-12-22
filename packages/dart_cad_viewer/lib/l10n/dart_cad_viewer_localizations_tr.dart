@@ -903,4 +903,128 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Kapat (Esc)';
+
+  @override
+  String get keywordAngle => 'Açı';
+
+  @override
+  String get keywordDiameter => 'Çap';
+
+  @override
+  String get keywordDirection => 'Yön';
+
+  @override
+  String get keywordHalfwidth => 'Yarı genişlik';
+
+  @override
+  String get keywordLength => 'Uzunluk';
+
+  @override
+  String get keywordPoints => 'Noktalar';
+
+  @override
+  String get keywordReference => 'Referans';
+
+  @override
+  String get keywordSecond => 'İkinci nokta';
+
+  @override
+  String get keywordWidth => 'Genişlik';
+
+  @override
+  String get promptCircleFirst => 'Dairenin ilk noktasını belirtin';
+
+  @override
+  String get promptCircleSecond => 'Dairenin ikinci noktasını belirtin';
+
+  @override
+  String get promptCircleThird => 'Dairenin üçüncü noktasını belirtin';
+
+  @override
+  String get promptDiameter => 'Çapı belirtin (değer yazın veya nokta seçin)';
+
+  @override
+  String get promptDiameterFirst => 'Çapın ilk uç noktasını belirtin';
+
+  @override
+  String get promptDiameterSecond => 'Çapın ikinci uç noktasını belirtin';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Başlangıç genişliğini belirtin <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Bitiş genişliğini belirtin <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Başlangıç yarı genişliğini belirtin <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Bitiş yarı genişliğini belirtin <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Parçanın uzunluğunu belirtin';
+
+  @override
+  String get promptArcAngle => 'İç açıyı belirtin';
+
+  @override
+  String get promptArcRadius => 'Yayın yarıçapını belirtin';
+
+  @override
+  String get promptArcDirection => 'Yayın başlangıç yönünü belirtin';
+
+  @override
+  String get promptChordLength => 'Kirişin uzunluğunu belirtin';
+
+  @override
+  String get promptChordDirection => 'Kirişin yönünü belirtin';
+
+  @override
+  String get promptReferenceAngle => 'Referans açısını belirtin <0>';
+
+  @override
+  String get promptReferenceLength => 'Referans uzunluğunu belirtin <1>';
+
+  @override
+  String get promptNewAngle => 'Yeni açıyı belirtin';
+
+  @override
+  String get promptNewLength => 'Yeni uzunluğu belirtin';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Geçerli çizgi genişliği: $width';
+  }
+
+  @override
+  String get keywordAll => 'Tümü';
+
+  @override
+  String get keywordLast => 'Son';
+
+  @override
+  String get keywordPrevious => 'Önceki';
+
+  @override
+  String get keywordFence => 'Çit';
+
+  @override
+  String get keywordBase => 'Baz';
+
+  @override
+  String get keywordExit => 'Çıkış';
+
+  @override
+  String get promptStretchPoint => 'Esnetme noktasını belirtin';
+
+  @override
+  String get promptRemoveObjects => 'Seçimden çıkarılacak nesneleri seçin';
 }

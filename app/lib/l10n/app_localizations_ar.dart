@@ -885,4 +885,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetWidth => 'العرض';
+
+  @override
+  String get sheetStartCorner => 'زاوية البداية';
+
+  @override
+  String get sheetEndCorner => 'زاوية النهاية';
+
+  @override
+  String get sheetCornerOpen => 'مفتوحة';
+
+  @override
+  String get sheetCornerMeet => 'تلتقي الحواف';
+
+  @override
+  String get sheetCornerCovers => 'تغطي الأخرى';
+
+  @override
+  String get sheetCornerCovered => 'تغطيها الأخرى';
+
+  @override
+  String get sheetGap => 'الفجوة';
+
+  @override
+  String get sheetCloseCorners => 'إغلاق الزوايا';
 }

@@ -899,4 +899,128 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'إغلاق (Esc)';
+
+  @override
+  String get keywordAngle => 'الزاوية';
+
+  @override
+  String get keywordDiameter => 'القطر';
+
+  @override
+  String get keywordDirection => 'الاتجاه';
+
+  @override
+  String get keywordHalfwidth => 'نصف العرض';
+
+  @override
+  String get keywordLength => 'الطول';
+
+  @override
+  String get keywordPoints => 'النقاط';
+
+  @override
+  String get keywordReference => 'المرجع';
+
+  @override
+  String get keywordSecond => 'النقطة الثانية';
+
+  @override
+  String get keywordWidth => 'العرض';
+
+  @override
+  String get promptCircleFirst => 'حدد النقطة الأولى على الدائرة';
+
+  @override
+  String get promptCircleSecond => 'حدد النقطة الثانية على الدائرة';
+
+  @override
+  String get promptCircleThird => 'حدد النقطة الثالثة على الدائرة';
+
+  @override
+  String get promptDiameter => 'حدد القطر (اكتب قيمة أو اختر نقطة)';
+
+  @override
+  String get promptDiameterFirst => 'حدد نقطة النهاية الأولى للقطر';
+
+  @override
+  String get promptDiameterSecond => 'حدد نقطة النهاية الثانية للقطر';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'حدد عرض البداية <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'حدد عرض النهاية <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'حدد نصف عرض البداية <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'حدد نصف عرض النهاية <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'حدد طول القطعة';
+
+  @override
+  String get promptArcAngle => 'حدد الزاوية المحصورة';
+
+  @override
+  String get promptArcRadius => 'حدد نصف قطر القوس';
+
+  @override
+  String get promptArcDirection => 'حدد اتجاه بداية القوس';
+
+  @override
+  String get promptChordLength => 'حدد طول الوتر';
+
+  @override
+  String get promptChordDirection => 'حدد اتجاه الوتر';
+
+  @override
+  String get promptReferenceAngle => 'حدد الزاوية المرجعية <0>';
+
+  @override
+  String get promptReferenceLength => 'حدد الطول المرجعي <1>';
+
+  @override
+  String get promptNewAngle => 'حدد الزاوية الجديدة';
+
+  @override
+  String get promptNewLength => 'حدد الطول الجديد';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'عرض الخط الحالي هو $width';
+  }
+
+  @override
+  String get keywordAll => 'الكل';
+
+  @override
+  String get keywordLast => 'الأخير';
+
+  @override
+  String get keywordPrevious => 'السابق';
+
+  @override
+  String get keywordFence => 'سياج';
+
+  @override
+  String get keywordBase => 'أساس';
+
+  @override
+  String get keywordExit => 'خروج';
+
+  @override
+  String get promptStretchPoint => 'حدد نقطة المط';
+
+  @override
+  String get promptRemoveObjects => 'حدد الكائنات المراد إزالتها من التحديد';
 }

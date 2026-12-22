@@ -861,4 +861,28 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetWidth => 'ความกว้าง';
+
+  @override
+  String get sheetStartCorner => 'มุมต้น';
+
+  @override
+  String get sheetEndCorner => 'มุมท้าย';
+
+  @override
+  String get sheetCornerOpen => 'เปิด';
+
+  @override
+  String get sheetCornerMeet => 'ขอบชนกัน';
+
+  @override
+  String get sheetCornerCovers => 'ทับอีกปีก';
+
+  @override
+  String get sheetCornerCovered => 'ถูกอีกปีกทับ';
+
+  @override
+  String get sheetGap => 'ช่องว่าง';
+
+  @override
+  String get sheetCloseCorners => 'ปิดมุม';
 }

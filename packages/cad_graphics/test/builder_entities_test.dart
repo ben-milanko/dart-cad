@@ -304,8 +304,32 @@ void main() {
           ],
         ),
       ]);
-      expect(prims.length, greaterThan(2));
+      expect(prims, hasLength(2));
       expect(prims.every((p) => p is CadFill), isTrue);
+    });
+
+    test('a wide arc is one band whose edges stay on their circles', () {
+      List<CadFill> arc(double width) => _model([
+        CadPolyline(
+          _p,
+          constantWidth: width,
+          vertices: const [
+            CadPolylineVertex(10, 0, bulge: 1),
+            CadPolylineVertex(-10, 0),
+          ],
+        ),
+      ]).cast<CadFill>();
+      final r = arc(4).single.rings.single;
+      final n = r.length ~/ 2;
+      for (var k = 0; k < n; k++) {
+        final d = math.sqrt(r[2 * k] * r[2 * k] + r[2 * k + 1] * r[2 * k + 1]);
+        expect(d, closeTo(k < n ~/ 2 ? 8 : 12, 1e-3));
+      }
+      // Its ends are square to the arc.
+      expect(r[1], closeTo(0, 1e-3));
+      expect(r[2 * n - 1], closeTo(0, 1e-3));
+      // Wider than its radius it would cross itself: a fill per piece.
+      expect(arc(30).length, greaterThan(2));
     });
   });
 

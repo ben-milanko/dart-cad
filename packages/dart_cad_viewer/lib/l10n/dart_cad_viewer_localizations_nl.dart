@@ -908,4 +908,130 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Sluiten (Esc)';
+
+  @override
+  String get keywordAngle => 'Hoek';
+
+  @override
+  String get keywordDiameter => 'Diameter';
+
+  @override
+  String get keywordDirection => 'Richting';
+
+  @override
+  String get keywordHalfwidth => 'Halve breedte';
+
+  @override
+  String get keywordLength => 'Lengte';
+
+  @override
+  String get keywordPoints => 'Punten';
+
+  @override
+  String get keywordReference => 'Referentie';
+
+  @override
+  String get keywordSecond => 'Tweede punt';
+
+  @override
+  String get keywordWidth => 'Breedte';
+
+  @override
+  String get promptCircleFirst => 'Geef eerste punt op cirkel op';
+
+  @override
+  String get promptCircleSecond => 'Geef tweede punt op cirkel op';
+
+  @override
+  String get promptCircleThird => 'Geef derde punt op cirkel op';
+
+  @override
+  String get promptDiameter =>
+      'Geef diameter op (typ een waarde of kies een punt)';
+
+  @override
+  String get promptDiameterFirst => 'Geef eerste eindpunt van diameter op';
+
+  @override
+  String get promptDiameterSecond => 'Geef tweede eindpunt van diameter op';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Geef beginbreedte op <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Geef eindbreedte op <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Geef halve beginbreedte op <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Geef halve eindbreedte op <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Geef lengte van segment op';
+
+  @override
+  String get promptArcAngle => 'Geef ingesloten hoek op';
+
+  @override
+  String get promptArcRadius => 'Geef straal van boog op';
+
+  @override
+  String get promptArcDirection => 'Geef beginrichting van boog op';
+
+  @override
+  String get promptChordLength => 'Geef lengte van koorde op';
+
+  @override
+  String get promptChordDirection => 'Geef richting van koorde op';
+
+  @override
+  String get promptReferenceAngle => 'Geef referentiehoek op <0>';
+
+  @override
+  String get promptReferenceLength => 'Geef referentielengte op <1>';
+
+  @override
+  String get promptNewAngle => 'Geef nieuwe hoek op';
+
+  @override
+  String get promptNewLength => 'Geef nieuwe lengte op';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Huidige lijnbreedte is $width';
+  }
+
+  @override
+  String get keywordAll => 'Alles';
+
+  @override
+  String get keywordLast => 'Laatste';
+
+  @override
+  String get keywordPrevious => 'Vorige';
+
+  @override
+  String get keywordFence => 'Hek';
+
+  @override
+  String get keywordBase => 'Basis';
+
+  @override
+  String get keywordExit => 'Afsluiten';
+
+  @override
+  String get promptStretchPoint => 'Geef rekpunt op';
+
+  @override
+  String get promptRemoveObjects =>
+      'Selecteer objecten om uit de selectie te verwijderen';
 }

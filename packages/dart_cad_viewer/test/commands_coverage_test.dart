@@ -167,12 +167,19 @@ void main() {
     expect(cmd.preview(const Offset(1, 1)).single, isA<CadPolyline>());
     expect(cmd.keyword('U'), isFalse);
     c.commandInput('10,0');
-    expect(cmd.keywords, ['Undo']);
+    expect(cmd.keywords, ['Arc', 'Halfwidth', 'Length', 'Undo', 'Width']);
     expect(cmd.keyword('C'), isFalse);
     c.commandInput('U');
     c.commandInput('10,0');
     c.commandInput('10,10');
-    expect(cmd.keywords, ['Close', 'Undo']);
+    expect(cmd.keywords, [
+      'Arc',
+      'Close',
+      'Halfwidth',
+      'Length',
+      'Undo',
+      'Width',
+    ]);
     c.commandInput('C');
     expect((c.entities.last as CadPolyline).closed, isTrue);
 
@@ -348,10 +355,13 @@ void main() {
     expect(cmd.selecting, isTrue);
     expect(cmd.prompt, 'Select objects');
     expect(cmd.base, isNull);
-    // Points typed while selecting aren't points, and other command
-    // names don't interrupt.
-    expect(c.commandInput('1,1'), isFalse);
+    // Points typed while selecting are where to pick, here the corner of a
+    // window, and other command names don't interrupt.
+    expect(c.commandInput('5,5'), isTrue);
+    expect(cmd.prompt, contains('corner'));
     expect(c.commandInput('LINE'), isFalse);
+    c.enter(); // drops the window
+    expect(cmd.prompt, 'Select objects');
     c.enter(); // nothing selected: ends
     expect(c.command, isNull);
 

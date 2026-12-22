@@ -234,5 +234,13 @@
   "sheetRoundHole": "둥근 구멍",
   "sheetRectangularHole": "직사각형 구멍",
   "sheetDeleteHole": "구멍 삭제",
-  "sheetWidth": "너비"
+  "sheetWidth": "너비",
+  "sheetStartCorner": "시작 코너",
+  "sheetEndCorner": "끝 코너",
+  "sheetCornerOpen": "열림",
+  "sheetCornerMeet": "가장자리 맞닿음",
+  "sheetCornerCovers": "상대를 덮음",
+  "sheetCornerCovered": "상대에 덮임",
+  "sheetGap": "간격",
+  "sheetCloseCorners": "코너 닫기"
 }
