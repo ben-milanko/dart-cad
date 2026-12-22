@@ -640,6 +640,8 @@ class CadLeader extends CadEntity {
     this.horizontal = const CadVec3(1, 0, 0),
     this.arrowSize = defaultArrowSize,
     this.arrowBlock = '',
+    this.note,
+    this.underlined = false,
   });
 
   /// Arrowhead length where nothing gives one (AutoCAD's own default).
@@ -666,6 +668,58 @@ class CadLeader extends CadEntity {
   /// Block drawn as the arrowhead, one unit long and pointing along +X with
   /// its tip at the origin. Empty is the usual filled triangle.
   final String arrowBlock;
+
+  /// The text, tolerance or block reference this leads to: an entity of the
+  /// same space by identity, so that one follows when the other moves.
+  final CadEntity? note;
+
+  /// Whether the last of [vertices] ends a line under the [note] (see
+  /// [underNote]), so that the leader arrives at the one before it.
+  final bool underlined;
+
+  /// Where the leader arrives at its note.
+  CadVec3 get end => vertices[vertices.length - (underlined ? 2 : 1)];
+
+  /// Whether [e] can be the [note] of a leader.
+  static bool canBeNote(CadEntity? e) =>
+      e is CadMText || e is CadTolerance || e is CadInsert;
+
+  CadLeader copyWith({
+    CadEntityProps? props,
+    List<CadVec3>? vertices,
+    CadVec3? normal,
+    CadVec3? horizontal,
+    double? arrowSize,
+  }) => CadLeader(
+    props ?? this.props,
+    vertices: vertices ?? this.vertices,
+    arrow: arrow,
+    splined: splined,
+    style: style,
+    normal: normal ?? this.normal,
+    horizontal: horizontal ?? this.horizontal,
+    arrowSize: arrowSize ?? this.arrowSize,
+    arrowBlock: arrowBlock,
+    note: note,
+    underlined: underlined,
+  );
+
+  /// This leading to [note]. Without one there is nothing to underline.
+  CadLeader withNote(CadEntity? note) => CadLeader(
+    props,
+    vertices: note == null && underlined
+        ? vertices.sublist(0, vertices.length - 1)
+        : vertices,
+    arrow: arrow,
+    splined: splined,
+    style: style,
+    normal: normal,
+    horizontal: horizontal,
+    arrowSize: arrowSize,
+    arrowBlock: arrowBlock,
+    note: note,
+    underlined: underlined && note != null,
+  );
 
   /// [vertices] with the line AutoCAD continues underneath a note that sits
   /// above it, [length] long. Files don't store its end as a vertex. It
