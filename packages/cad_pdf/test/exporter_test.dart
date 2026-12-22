@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_pdf/cad_pdf.dart';
 import 'package:pdf_document/pdf_document.dart';
@@ -372,7 +373,7 @@ void main() {
     CadText text(
       String s, {
       double rotation = 0,
-      double height = 7,
+      double height = 10 * cadCapHeight,
       String style = 'Standard',
       double widthFactor = 1,
       CadTextHAlign hAlign = CadTextHAlign.left,
@@ -426,7 +427,7 @@ void main() {
           plain,
           text: r'\L\T2;ab',
           position: CadVec3(10, 50),
-          height: 7,
+          height: 10 * cadCapHeight,
         ),
       ]);
       expect(c, contains('0 J\n10 '));
