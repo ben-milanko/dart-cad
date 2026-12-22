@@ -1145,6 +1145,37 @@ class SheetMetalPart {
 
   // --- folded ---
 
+  /// The folded part as flat pieces and the bends between them, starting
+  /// with the base.
+  FoldedPiece folded() {
+    FoldedPiece visit(_Piece piece, Frame3 f) => FoldedPiece(
+      frame: f,
+      outline: [for (final s in piece.path) s.vertex],
+      holes: piece.holes,
+      forms: piece.forms,
+      attached: piece.attached,
+      bends: {
+        for (final (i, s) in piece.path.indexed)
+          if (s.bend case final b?)
+            i: () {
+              final next = piece.path[(i + 1) % piece.path.length];
+              final curve = _curve(b, f, s.vertex, next.vertex, 1);
+              return FoldedBend(
+                from: curve.from,
+                width: b.width,
+                angle: curve.flat ? 0 : b.flange.angle,
+                radius: b.radius,
+                allowance: b.allowance,
+                down: b.flange.down,
+                beyond: visit(b.child, curve.end),
+              );
+            }(),
+      },
+    );
+
+    return visit(_solve(), Frame3.world);
+  }
+
   void _meshPiece(
     MeshBuilder b,
     _Piece piece,
@@ -1481,6 +1512,60 @@ List<SheetForm> _forms(Object? json) => [
 ];
 
 double _number(Object? v) => (v as num).toDouble();
+
+/// A flat piece of a folded part, with its edges trimmed and its reliefs
+/// cut.
+class FoldedPiece {
+  const FoldedPiece({
+    required this.frame,
+    required this.outline,
+    required this.holes,
+    required this.forms,
+    required this.attached,
+    required this.bends,
+  });
+
+  /// Where its underside is.
+  final Frame3 frame;
+
+  /// Counter-clockwise, and the holes clockwise.
+  final Loop outline;
+  final List<Loop> holes;
+  final List<SheetForm> forms;
+
+  /// Whether the first side of the outline is the end of a bend.
+  final bool attached;
+
+  /// The bends that start at sides of the outline, by number.
+  final Map<int, FoldedBend> bends;
+}
+
+/// A bend of a folded part.
+class FoldedBend {
+  const FoldedBend({
+    required this.from,
+    required this.width,
+    required this.angle,
+    required this.radius,
+    required this.allowance,
+    required this.down,
+    required this.beyond,
+  });
+
+  /// Starts at the end of the side it is on, with X back along it and Y
+  /// outwards.
+  final Frame3 from;
+  final double width;
+
+  /// Radians; 0 when it is shown flat, and is [allowance] long.
+  final double angle;
+
+  /// Inside radius.
+  final double radius;
+  final double allowance;
+  final bool down;
+  final FoldedPiece beyond;
+}
 
 /// A flat piece with its edges trimmed and its reliefs cut.
 class _Piece {
