@@ -608,4 +608,212 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get cut => 'Вирізати';
+
+  @override
+  String get sheetMetal => 'Листовий метал';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Спочатку виберіть замкнений контур. Замкнені фігури всередині нього стануть отворами.';
+
+  @override
+  String get sheetPart => 'Деталь';
+
+  @override
+  String get sheetThickness => 'Товщина';
+
+  @override
+  String get sheetBendRadius => 'Радіус згину';
+
+  @override
+  String get sheetKFactor => 'Коефіцієнт K';
+
+  @override
+  String get sheetFlanges => 'Фланці';
+
+  @override
+  String get sheetPickEdge => 'Клацніть кромку деталі, щоб додати фланець.';
+
+  @override
+  String get sheetAddFlange => 'Додати фланець';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Фланець $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Видалити фланець';
+
+  @override
+  String get sheetDirection => 'Напрямок';
+
+  @override
+  String get sheetUp => 'Вгору';
+
+  @override
+  String get sheetDown => 'Вниз';
+
+  @override
+  String get sheetBendOutside => 'Згин зовні';
+
+  @override
+  String get sheetMaterialOutside => 'Матеріал зовні';
+
+  @override
+  String get sheetMaterialInside => 'Матеріал усередині';
+
+  @override
+  String get sheetStartInset => 'Відступ на початку';
+
+  @override
+  String get sheetEndInset => 'Відступ у кінці';
+
+  @override
+  String get sheetRelief => 'Розвантаження згину';
+
+  @override
+  String get sheetReliefNone => 'Немає';
+
+  @override
+  String get sheetReliefRectangular => 'Прямокутне';
+
+  @override
+  String get sheetReliefRound => 'Заокруглене';
+
+  @override
+  String get sheetUnbend => 'Розігнути';
+
+  @override
+  String get sheetFlat => 'Плоска';
+
+  @override
+  String get sheetFolded => 'Зігнута';
+
+  @override
+  String get sheetFlatPattern => 'Розгортка';
+
+  @override
+  String get sheetFlatSize => 'Розмір';
+
+  @override
+  String get sheetBendTable => 'Таблиця згинів';
+
+  @override
+  String get sheetAllowance => 'Припуск';
+
+  @override
+  String get sheetDeduction => 'Відрахування';
+
+  @override
+  String get sheetProblemOverlap => 'Фланці перекриваються на розгортці.';
+
+  @override
+  String get sheetProblemHoleOutside => 'Отвір виходить за кромку.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Отвір так близько до згину, що деформується.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'Це неможливо виготовити: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Зверху';
+
+  @override
+  String get sheetViewFront => 'Спереду';
+
+  @override
+  String get sheetViewRight => 'Справа';
+
+  @override
+  String get sheetOpenPart => 'Відкрити деталь…';
+
+  @override
+  String get sheetSavePart => 'Зберегти деталь…';
+
+  @override
+  String get sheetPlaceFlat => 'Вставити розгортку в креслення';
+
+  @override
+  String get sheetExportFlat => 'Експорт розгортки (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Експорт зігнутої деталі (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Деталі з листового металу';
+
+  @override
+  String get exportPdf => 'Експорт у PDF…';
+
+  @override
+  String get print => 'Друк…';
+
+  @override
+  String get exportPdfTitle => 'Експорт у PDF';
+
+  @override
+  String get printTitle => 'Друк';
+
+  @override
+  String get exportButton => 'Експорт';
+
+  @override
+  String get printPreview => 'Перегляд';
+
+  @override
+  String get pdfSheets => 'Аркуші';
+
+  @override
+  String get pdfPaper => 'Формат паперу';
+
+  @override
+  String get pdfPaperFromDrawing => 'З креслення';
+
+  @override
+  String get pdfPaperFit => 'Креслення масштабується за розміром паперу.';
+
+  @override
+  String get pdfColors => 'Кольори';
+
+  @override
+  String get pdfColorsDrawn => 'Як на кресленні';
+
+  @override
+  String get pdfColorsGray => 'Відтінки сірого';
+
+  @override
+  String get pdfColorsBlack => 'Усе чорним';
+
+  @override
+  String get pdfFileType => 'Документ PDF';
+
+  @override
+  String get preparingPdf => 'Підготовка PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Ці символи не вдалося включити, замість них стоїть ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Пропущені зображення: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Не вдалося надрукувати: $error';
+  }
 }

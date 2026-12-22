@@ -26,6 +26,19 @@ can be written (the macOS sandbox, read-only folders), the new version is
 kept in the app's folder until it is in place, and opening the drawing again
 finishes the save.
 
+## PDF and printing
+
+Export as PDF and Print (Cmd/Ctrl+P), in the file menu, ask which sheets to
+include, the paper and the colours. Sheets come out at the paper size and
+scale they are set up for, and hidden layers stay out. Print then shows a
+preview with the printer's own options.
+
+Text uses the drawing's fonts when the device has them, and other fonts of the
+device for characters those lack. Browsers don't give access to fonts, so on
+the web only Western European, Greek and common symbols come out. Arabic,
+Hebrew and Indic text isn't supported yet, and shows as `?` with a message
+saying so.
+
 ## Viewing
 
 | Action | Mouse / touch | Keys |
@@ -100,6 +113,25 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - **Undo** Cmd/Ctrl+Z, **redo** Cmd+Shift+Z / Ctrl+Y, **cut, copy
   and paste** Cmd/Ctrl+X, C and V (pastes at the cursor). While a text
   field has focus these keys edit its text instead.
+
+## Sheet metal
+
+Select a closed outline (closed shapes inside it become holes) and press the
+cube button in the toolbar, or type `SM`. The page that opens turns the
+outline into a folded part:
+
+- Click an edge of the part, then Add flange. Each flange has its own length,
+  angle, bend radius, direction, insets and relief, and can carry more flanges.
+- Thickness, bend radius and K-factor set how far each bend stretches. The
+  flat size and the bend table follow every change, with a warning when the
+  flat pattern overlaps itself or a hole sits too close to a bend.
+- The slider unfolds the part. Drag orbits it, and the 3D, Top, Front and
+  Right buttons set the view.
+- The menu saves the part as a `.dcpart` file, puts the flat pattern in the
+  drawing with its bend lines dashed, or exports it as DXF and the folded part
+  as STL in millimetres.
+
+`SM` with nothing selected returns to the part you last worked on.
 
 ## Languages
 

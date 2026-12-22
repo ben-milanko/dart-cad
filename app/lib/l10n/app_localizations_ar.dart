@@ -605,4 +605,212 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cut => 'قص';
+
+  @override
+  String get sheetMetal => 'الصفائح المعدنية';
+
+  @override
+  String get sheetNeedsOutline =>
+      'حدد أولاً محيطًا مغلقًا. تصبح الأشكال المغلقة داخله ثقوبًا.';
+
+  @override
+  String get sheetPart => 'القطعة';
+
+  @override
+  String get sheetThickness => 'السماكة';
+
+  @override
+  String get sheetBendRadius => 'نصف قطر الثني';
+
+  @override
+  String get sheetKFactor => 'معامل K';
+
+  @override
+  String get sheetFlanges => 'الحواف المثنية';
+
+  @override
+  String get sheetPickEdge => 'انقر على حافة القطعة لإضافة حافة مثنية.';
+
+  @override
+  String get sheetAddFlange => 'إضافة حافة مثنية';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'حافة مثنية $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'حذف الحافة المثنية';
+
+  @override
+  String get sheetDirection => 'الاتجاه';
+
+  @override
+  String get sheetUp => 'أعلى';
+
+  @override
+  String get sheetDown => 'أسفل';
+
+  @override
+  String get sheetBendOutside => 'الثني للخارج';
+
+  @override
+  String get sheetMaterialOutside => 'المادة للخارج';
+
+  @override
+  String get sheetMaterialInside => 'المادة للداخل';
+
+  @override
+  String get sheetStartInset => 'إزاحة البداية';
+
+  @override
+  String get sheetEndInset => 'إزاحة النهاية';
+
+  @override
+  String get sheetRelief => 'تحرير الثني';
+
+  @override
+  String get sheetReliefNone => 'بدون';
+
+  @override
+  String get sheetReliefRectangular => 'مستطيل';
+
+  @override
+  String get sheetReliefRound => 'مستدير';
+
+  @override
+  String get sheetUnbend => 'فرد الثني';
+
+  @override
+  String get sheetFlat => 'مسطح';
+
+  @override
+  String get sheetFolded => 'مثني';
+
+  @override
+  String get sheetFlatPattern => 'المخطط المفرود';
+
+  @override
+  String get sheetFlatSize => 'المقاس';
+
+  @override
+  String get sheetBendTable => 'جدول الثني';
+
+  @override
+  String get sheetAllowance => 'سماح الثني';
+
+  @override
+  String get sheetDeduction => 'خصم الثني';
+
+  @override
+  String get sheetProblemOverlap => 'تتداخل الحواف المثنية في المخطط المفرود.';
+
+  @override
+  String get sheetProblemHoleOutside => 'يتجاوز أحد الثقوب الحافة.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'أحد الثقوب قريب جدًا من الثني وسيتشوه.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'لا يمكن تصنيع ذلك: $reason';
+  }
+
+  @override
+  String get sheetView3d => 'ثلاثي الأبعاد';
+
+  @override
+  String get sheetViewTop => 'علوي';
+
+  @override
+  String get sheetViewFront => 'أمامي';
+
+  @override
+  String get sheetViewRight => 'أيمن';
+
+  @override
+  String get sheetOpenPart => 'فتح قطعة…';
+
+  @override
+  String get sheetSavePart => 'حفظ القطعة…';
+
+  @override
+  String get sheetPlaceFlat => 'وضع المخطط المفرود في الرسم';
+
+  @override
+  String get sheetExportFlat => 'تصدير المخطط المفرود (DXF)…';
+
+  @override
+  String get sheetExportStl => 'تصدير القطعة المثنية (STL)…';
+
+  @override
+  String get sheetPartFileType => 'قطع الصفائح المعدنية';
+
+  @override
+  String get exportPdf => 'تصدير بصيغة PDF…';
+
+  @override
+  String get print => 'طباعة…';
+
+  @override
+  String get exportPdfTitle => 'تصدير بصيغة PDF';
+
+  @override
+  String get printTitle => 'طباعة';
+
+  @override
+  String get exportButton => 'تصدير';
+
+  @override
+  String get printPreview => 'معاينة';
+
+  @override
+  String get pdfSheets => 'اللوحات';
+
+  @override
+  String get pdfPaper => 'حجم الورق';
+
+  @override
+  String get pdfPaperFromDrawing => 'من الرسم';
+
+  @override
+  String get pdfPaperFit => 'يُغيَّر مقياس الرسم ليلائم الورق.';
+
+  @override
+  String get pdfColors => 'الألوان';
+
+  @override
+  String get pdfColorsDrawn => 'كما في الرسم';
+
+  @override
+  String get pdfColorsGray => 'تدرج الرمادي';
+
+  @override
+  String get pdfColorsBlack => 'أسود بالكامل';
+
+  @override
+  String get pdfFileType => 'مستند PDF';
+
+  @override
+  String get preparingPdf => 'جارٍ إعداد ملف PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'تعذّر تضمين هذه الأحرف وتظهر على شكل ?‎: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'صور لم تُضمَّن: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'تعذّرت الطباعة: $error';
+  }
 }

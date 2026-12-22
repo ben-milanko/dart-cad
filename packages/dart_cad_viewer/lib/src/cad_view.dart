@@ -329,9 +329,13 @@ class _CadViewState extends State<CadView> {
         break;
       case CadTool.select:
         if (double && _c.command == null) {
-          final e = _c.entityAt(_c.toWorld(p));
+          final w = _c.toWorld(p);
+          // Going to what a reference shows doesn't change the reference, so
+          // its layer may be locked.
+          final shown = _c.visibleEntityAt(w);
+          if (shown != null && _c.openReference(shown, p)) return;
+          final e = _c.entityAt(w);
           if (e != null) {
-            if (_c.openReference(e, p)) return;
             widget.onEntityDoubleTap?.call(e);
             return;
           }
@@ -870,14 +874,10 @@ class _OverlayPainter extends CustomPainter {
     final color = crossing ? _crossingColor : _windowColor;
     // Selection preview: what releasing now would select.
     final c = controller;
-    final w0 = c.toWorld(b.$1), w1 = c.toWorld(b.$2);
-    final hits = c.pickIndex.select(
-      w0.dx,
-      w0.dy,
-      w1.dx,
-      w1.dy,
+    final hits = c.entitiesInBox(
+      c.toWorld(b.$1),
+      c.toWorld(b.$2),
       crossing: crossing,
-      include: c.isLayerSelectable,
     );
     if (hits.isNotEmpty) {
       _primitives(canvas, [

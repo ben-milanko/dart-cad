@@ -300,7 +300,13 @@ class CadViewController extends ChangeNotifier {
   bool isLayerSelectable(String layer) =>
       isLayerVisible(layer) && !isLayerLocked(layer);
 
-  bool _selectable(String layer) => isLayerSelectable(layer);
+  /// Whether [e] can be selected, and so edited: some of it shows, and its
+  /// own layer isn't locked. A block reference goes by the layer it is on,
+  /// not by those of the objects in the block.
+  bool isSelectable(CadEntity e) =>
+      _unlocked(e) && _pick.shows(e, isLayerVisible);
+
+  bool _unlocked(CadEntity e) => !isLayerLocked(e.props.layer);
 
   CadLayer _layerDef(String name) => drawing.layer(name) ?? CadLayer(name);
 
@@ -907,8 +913,10 @@ class CadViewController extends ChangeNotifier {
   void _edited() {
     if (editable) _layerVisible.clear();
     _usedLayers = null;
-    if (session.lastLayerChange case final layers?) {
+    final layerChange = session.lastLayerChange;
+    if (layerChange case final layers?) {
       if (!layers.redraw) {
+        _dropUnselectable();
         _contentVersion++;
         notifyListeners();
         return;
@@ -926,13 +934,27 @@ class CadViewController extends ChangeNotifier {
     }
     final change = session.lastChange;
     if (change == null || !_spliceList(change)) _rebuildList();
-    // Keep selected entities that still exist (undo may remove them).
-    final pick = _pick;
-    _selection = [
-      for (final e in _selection)
-        if (pick.boundsOf(e) != null) e,
-    ];
+    // Undo may remove selected entities.
+    if (layerChange != null) {
+      _dropUnselectable();
+    } else {
+      _selection = _selection.where(isSelectable).toList();
+    }
     notifyListeners();
+  }
+
+  /// Lets go of what a layer change has locked or hidden, so that nothing
+  /// goes on to edit it.
+  void _dropUnselectable() {
+    final keep = _selection.where(isSelectable).toList();
+    if (keep.length < _selection.length) {
+      _selection = keep;
+      _selectionVersion++;
+      // Commands select the objects they hold.
+      if (!(_command?.selecting ?? true)) _cancelCommand();
+    }
+    final drag = _gripDrag;
+    if (drag != null && !isSelectable(drag.$1)) _gripDrag = null;
   }
 
   /// Updates the display list for [change] by rebuilding only the
@@ -1076,16 +1098,35 @@ class CadViewController extends ChangeNotifier {
   /// Pick box half-size in screen pixels.
   double pickRadius = 5;
 
-  /// The top-level entity at [world] on a visible layer, if any.
-  CadEntity? entityAt(Offset world) => _entityAt(world, _selectable);
+  /// The top-level entity at [world] that can be selected, if any.
+  CadEntity? entityAt(Offset world) => _entityAt(world, _unlocked);
 
   /// [entityAt], counting locked layers too (for measuring).
-  CadEntity? visibleEntityAt(Offset world) => _entityAt(world, isLayerVisible);
+  CadEntity? visibleEntityAt(Offset world) => _entityAt(world, null);
 
-  CadEntity? _entityAt(Offset world, bool Function(String layer) include) =>
+  CadEntity? _entityAt(Offset world, bool Function(CadEntity e)? where) =>
       _scale <= 0
       ? null
-      : _pick.pick(world.dx, world.dy, pickRadius / _scale, include: include);
+      : _pick.pick(
+          world.dx,
+          world.dy,
+          pickRadius / _scale,
+          include: isLayerVisible,
+          where: where,
+        );
+
+  /// What a window ([crossing]: or crossing) between two drawing points
+  /// selects.
+  List<CadEntity> entitiesInBox(Offset a, Offset b, {bool crossing = false}) =>
+      _pick.select(
+        a.dx,
+        a.dy,
+        b.dx,
+        b.dy,
+        crossing: crossing,
+        include: isLayerVisible,
+        where: _unlocked,
+      );
 
   List<CadEntity> _selection = [];
   int _selectionVersion = 0;
@@ -1096,11 +1137,15 @@ class CadViewController extends ChangeNotifier {
   /// Selected entities, in selection order.
   List<CadEntity> get selection => List.unmodifiable(_selection);
 
+  /// Selects [es], or adds them to the selection. Objects that are hidden
+  /// or on a locked layer are left out (see [isSelectable]).
   void select(Iterable<CadEntity> es, {bool add = false}) {
     final next = add ? [..._selection] : <CadEntity>[];
     final seen = Set<CadEntity>.identity()..addAll(next);
     for (final e in es) {
-      if (seen.add(e)) next.add(e);
+      // What draws nothing can't be hidden (a layout's own viewport).
+      final ok = _pick.boundsOf(e) == null ? _unlocked(e) : isSelectable(e);
+      if (ok && seen.add(e)) next.add(e);
     }
     _selection = next;
     _selectionVersion++;
@@ -1124,13 +1169,8 @@ class CadViewController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Selects everything on visible layers in the current space.
-  void selectAll() => select([
-    for (final e in entities)
-      if (_pick.boundsOf(e) != null &&
-          _pick.primitivesOf(e).any((p) => p.isShown(_selectable)))
-        e,
-  ]);
+  /// Selects everything selectable in the current space.
+  void selectAll() => select(entities.where(isSelectable));
 
   /// A click at [screen] while selecting: adds the entity under it (or
   /// removes it with [remove], AutoCAD's Shift+click); an empty spot
@@ -1147,14 +1187,10 @@ class CadViewController extends ChangeNotifier {
   /// Window (dragged left to right: wholly inside) or crossing (right to
   /// left: touching) selection between two screen points.
   void selectBox(Offset from, Offset to, {bool remove = false}) {
-    final a = toWorld(from), b = toWorld(to);
-    final hits = _pick.select(
-      a.dx,
-      a.dy,
-      b.dx,
-      b.dy,
+    final hits = entitiesInBox(
+      toWorld(from),
+      toWorld(to),
       crossing: to.dx < from.dx,
-      include: _selectable,
     );
     remove ? deselect(hits) : select(hits, add: true);
   }
@@ -1263,9 +1299,7 @@ class CadViewController extends ChangeNotifier {
       },
       add: [for (final parts in changes.values) ...parts.skip(1)],
     );
-    _selection = [...keep, for (final parts in changes.values) ...parts];
-    _selectionVersion++;
-    notifyListeners();
+    select([...keep, for (final parts in changes.values) ...parts]);
   }
 
   static double _niceLength(double v) {
@@ -1508,6 +1542,10 @@ class CadViewController extends ChangeNotifier {
     _settle();
   }
 
+  /// Commands the host app adds, by upper-case name or alias, for what it
+  /// shows outside the drawing (a dialog or a page of its own).
+  final Map<String, void Function()> hostCommands = {};
+
   /// Runs a typed command name or alias. Returns false when unknown.
   bool runCommand(String name) {
     final n = name.trim().toUpperCase();
@@ -1546,6 +1584,15 @@ class CadViewController extends ChangeNotifier {
         return true;
     }
     if (!editable) return false;
+    final host = hostCommands[n];
+    if (host != null) {
+      _cancelCommand();
+      _log(strings.historyCommand(n));
+      lastCommand = n;
+      host();
+      notifyListeners();
+      return true;
+    }
     final cmd = commandFor(n, this);
     if (cmd == null) {
       _log(strings.historyUnknownCommand(n));
@@ -1613,11 +1660,9 @@ class CadViewController extends ChangeNotifier {
         }
       }
     }
-    // Another command name starts that command (AutoCAD transparently
-    // cancels).
-    if (commandFor(t, this) != null && !cmd.selecting) {
-      return runCommand(t);
-    }
+    // Anything else is refused and the command carries on, even the name of
+    // another command: a letter that isn't an option here must not throw
+    // away what has been drawn.
     _log(strings.historyInvalidInput(t));
     notifyListeners();
     return false;

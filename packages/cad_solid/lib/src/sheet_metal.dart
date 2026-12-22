@@ -383,10 +383,9 @@ class SheetMetalPart {
       thickness: thickness,
       problems: [
         if (loopsCross(flat)) FlatPatternProblem.overlap,
-        if (holes.any((h) {
-          final f = flattenLoop(h, tolerance: tolerance);
-          return loopsCross(f, flat) || !loopContains(flat, f[0].x, f[0].y);
-        }))
+        if (holes.any(
+          (h) => loopReachesOutside(flattenLoop(h, tolerance: tolerance), flat),
+        ))
           FlatPatternProblem.holeOutside,
         if (_holeNearBend(root, tolerance)) FlatPatternProblem.holeNearBend,
       ],

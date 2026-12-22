@@ -586,6 +586,212 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cut => '剪切';
+
+  @override
+  String get sheetMetal => '钣金';
+
+  @override
+  String get sheetNeedsOutline => '请先选择一个闭合轮廓。其内部的闭合形状将成为孔。';
+
+  @override
+  String get sheetPart => '零件';
+
+  @override
+  String get sheetThickness => '厚度';
+
+  @override
+  String get sheetBendRadius => '折弯半径';
+
+  @override
+  String get sheetKFactor => 'K 因子';
+
+  @override
+  String get sheetFlanges => '法兰';
+
+  @override
+  String get sheetPickEdge => '单击零件的一条边以添加法兰。';
+
+  @override
+  String get sheetAddFlange => '添加法兰';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return '法兰 $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => '删除法兰';
+
+  @override
+  String get sheetDirection => '方向';
+
+  @override
+  String get sheetUp => '向上';
+
+  @override
+  String get sheetDown => '向下';
+
+  @override
+  String get sheetBendOutside => '折弯在外';
+
+  @override
+  String get sheetMaterialOutside => '材料在外';
+
+  @override
+  String get sheetMaterialInside => '材料在内';
+
+  @override
+  String get sheetStartInset => '起点缩进';
+
+  @override
+  String get sheetEndInset => '终点缩进';
+
+  @override
+  String get sheetRelief => '折弯止裂槽';
+
+  @override
+  String get sheetReliefNone => '无';
+
+  @override
+  String get sheetReliefRectangular => '矩形';
+
+  @override
+  String get sheetReliefRound => '圆形';
+
+  @override
+  String get sheetUnbend => '展平折弯';
+
+  @override
+  String get sheetFlat => '展平';
+
+  @override
+  String get sheetFolded => '折叠';
+
+  @override
+  String get sheetFlatPattern => '展开图';
+
+  @override
+  String get sheetFlatSize => '尺寸';
+
+  @override
+  String get sheetBendTable => '折弯表';
+
+  @override
+  String get sheetAllowance => '折弯余量';
+
+  @override
+  String get sheetDeduction => '折弯扣除';
+
+  @override
+  String get sheetProblemOverlap => '法兰在展开图中重叠。';
+
+  @override
+  String get sheetProblemHoleOutside => '有孔超出边缘。';
+
+  @override
+  String get sheetProblemHoleNearBend => '有孔离折弯太近，会变形。';
+
+  @override
+  String sheetCantMake(String reason) {
+    return '无法制作：$reason';
+  }
+
+  @override
+  String get sheetView3d => '三维';
+
+  @override
+  String get sheetViewTop => '俯视';
+
+  @override
+  String get sheetViewFront => '主视';
+
+  @override
+  String get sheetViewRight => '右视';
+
+  @override
+  String get sheetOpenPart => '打开零件…';
+
+  @override
+  String get sheetSavePart => '保存零件…';
+
+  @override
+  String get sheetPlaceFlat => '将展开图放入图形';
+
+  @override
+  String get sheetExportFlat => '导出展开图 (DXF)…';
+
+  @override
+  String get sheetExportStl => '导出折弯零件 (STL)…';
+
+  @override
+  String get sheetPartFileType => '钣金零件';
+
+  @override
+  String get exportPdf => '导出为 PDF…';
+
+  @override
+  String get print => '打印…';
+
+  @override
+  String get exportPdfTitle => '导出为 PDF';
+
+  @override
+  String get printTitle => '打印';
+
+  @override
+  String get exportButton => '导出';
+
+  @override
+  String get printPreview => '预览';
+
+  @override
+  String get pdfSheets => '图纸';
+
+  @override
+  String get pdfPaper => '图纸尺寸';
+
+  @override
+  String get pdfPaperFromDrawing => '按图形设置';
+
+  @override
+  String get pdfPaperFit => '图形会缩放以适合纸张。';
+
+  @override
+  String get pdfColors => '颜色';
+
+  @override
+  String get pdfColorsDrawn => '与图形一致';
+
+  @override
+  String get pdfColorsGray => '灰度';
+
+  @override
+  String get pdfColorsBlack => '全部黑色';
+
+  @override
+  String get pdfFileType => 'PDF 文档';
+
+  @override
+  String get preparingPdf => '正在准备 PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return '以下字符无法包含，显示为 ?：$characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return '未包含的图像：$files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return '无法打印：$error';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1166,4 +1372,210 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get cut => '剪下';
+
+  @override
+  String get sheetMetal => '鈑金';
+
+  @override
+  String get sheetNeedsOutline => '請先選取一個封閉輪廓。其內部的封閉形狀將成為孔。';
+
+  @override
+  String get sheetPart => '零件';
+
+  @override
+  String get sheetThickness => '厚度';
+
+  @override
+  String get sheetBendRadius => '折彎半徑';
+
+  @override
+  String get sheetKFactor => 'K 係數';
+
+  @override
+  String get sheetFlanges => '凸緣';
+
+  @override
+  String get sheetPickEdge => '按一下零件的一條邊以新增凸緣。';
+
+  @override
+  String get sheetAddFlange => '新增凸緣';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return '凸緣 $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => '刪除凸緣';
+
+  @override
+  String get sheetDirection => '方向';
+
+  @override
+  String get sheetUp => '向上';
+
+  @override
+  String get sheetDown => '向下';
+
+  @override
+  String get sheetBendOutside => '折彎在外';
+
+  @override
+  String get sheetMaterialOutside => '材料在外';
+
+  @override
+  String get sheetMaterialInside => '材料在內';
+
+  @override
+  String get sheetStartInset => '起點內縮';
+
+  @override
+  String get sheetEndInset => '終點內縮';
+
+  @override
+  String get sheetRelief => '折彎離隙';
+
+  @override
+  String get sheetReliefNone => '無';
+
+  @override
+  String get sheetReliefRectangular => '矩形';
+
+  @override
+  String get sheetReliefRound => '圓形';
+
+  @override
+  String get sheetUnbend => '展平折彎';
+
+  @override
+  String get sheetFlat => '展平';
+
+  @override
+  String get sheetFolded => '折疊';
+
+  @override
+  String get sheetFlatPattern => '展開圖';
+
+  @override
+  String get sheetFlatSize => '尺寸';
+
+  @override
+  String get sheetBendTable => '折彎表';
+
+  @override
+  String get sheetAllowance => '折彎裕度';
+
+  @override
+  String get sheetDeduction => '折彎扣除';
+
+  @override
+  String get sheetProblemOverlap => '凸緣在展開圖中重疊。';
+
+  @override
+  String get sheetProblemHoleOutside => '有孔超出邊緣。';
+
+  @override
+  String get sheetProblemHoleNearBend => '有孔離折彎太近，會變形。';
+
+  @override
+  String sheetCantMake(String reason) {
+    return '無法製作：$reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => '上視';
+
+  @override
+  String get sheetViewFront => '前視';
+
+  @override
+  String get sheetViewRight => '右視';
+
+  @override
+  String get sheetOpenPart => '開啟零件…';
+
+  @override
+  String get sheetSavePart => '儲存零件…';
+
+  @override
+  String get sheetPlaceFlat => '將展開圖放入圖面';
+
+  @override
+  String get sheetExportFlat => '匯出展開圖 (DXF)…';
+
+  @override
+  String get sheetExportStl => '匯出折彎零件 (STL)…';
+
+  @override
+  String get sheetPartFileType => '鈑金零件';
+
+  @override
+  String get exportPdf => '匯出為 PDF…';
+
+  @override
+  String get print => '列印…';
+
+  @override
+  String get exportPdfTitle => '匯出為 PDF';
+
+  @override
+  String get printTitle => '列印';
+
+  @override
+  String get exportButton => '匯出';
+
+  @override
+  String get printPreview => '預覽';
+
+  @override
+  String get pdfSheets => '圖紙';
+
+  @override
+  String get pdfPaper => '圖紙大小';
+
+  @override
+  String get pdfPaperFromDrawing => '依圖面設定';
+
+  @override
+  String get pdfPaperFit => '圖面會縮放以符合紙張。';
+
+  @override
+  String get pdfColors => '顏色';
+
+  @override
+  String get pdfColorsDrawn => '與圖面相同';
+
+  @override
+  String get pdfColorsGray => '灰階';
+
+  @override
+  String get pdfColorsBlack => '全部黑色';
+
+  @override
+  String get pdfFileType => 'PDF 文件';
+
+  @override
+  String get preparingPdf => '正在準備 PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return '以下字元無法包含，顯示為 ?：$characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return '未包含的影像：$files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return '無法列印：$error';
+  }
 }

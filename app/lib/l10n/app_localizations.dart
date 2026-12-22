@@ -1051,6 +1051,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cut'**
   String get cut;
+
+  /// Toolbar button and page title: the sheet metal designer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet metal'**
+  String get sheetMetal;
+
+  /// Message when Sheet metal is started without a usable selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a closed outline first. Closed shapes inside it become holes.'**
+  String get sheetNeedsOutline;
+
+  /// Sheet metal page: heading over the part's thickness and bend radius.
+  ///
+  /// In en, this message translates to:
+  /// **'Part'**
+  String get sheetPart;
+
+  /// Sheet metal page: sheet thickness.
+  ///
+  /// In en, this message translates to:
+  /// **'Thickness'**
+  String get sheetThickness;
+
+  /// Sheet metal page: default inside bend radius.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend radius'**
+  String get sheetBendRadius;
+
+  /// Sheet metal page: position of the neutral line in a bend, 0 to 1.
+  ///
+  /// In en, this message translates to:
+  /// **'K-factor'**
+  String get sheetKFactor;
+
+  /// Sheet metal page: heading over the list of flanges (bent-up edges).
+  ///
+  /// In en, this message translates to:
+  /// **'Flanges'**
+  String get sheetFlanges;
+
+  /// Sheet metal page: hint while no edge is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Click an edge of the part to add a flange.'**
+  String get sheetPickEdge;
+
+  /// Sheet metal page: button that adds a flange to the selected edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Add flange'**
+  String get sheetAddFlange;
+
+  /// Sheet metal page: a flange in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Flange {number}'**
+  String sheetFlange(int number);
+
+  /// Sheet metal page: tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete flange'**
+  String get sheetDeleteFlange;
+
+  /// Sheet metal page: whether a flange bends up or down.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get sheetDirection;
+
+  /// Sheet metal page: bend direction.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get sheetUp;
+
+  /// Sheet metal page: bend direction.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get sheetDown;
+
+  /// Sheet metal page: flange position; the bend starts at the edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend outside'**
+  String get sheetBendOutside;
+
+  /// Sheet metal page: flange position; its inside face lines up with the edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Material outside'**
+  String get sheetMaterialOutside;
+
+  /// Sheet metal page: flange position; its outside face lines up with the edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Material inside'**
+  String get sheetMaterialInside;
+
+  /// Sheet metal page: distance from the start of the edge to the flange.
+  ///
+  /// In en, this message translates to:
+  /// **'Start inset'**
+  String get sheetStartInset;
+
+  /// Sheet metal page: distance from the flange to the end of the edge.
+  ///
+  /// In en, this message translates to:
+  /// **'End inset'**
+  String get sheetEndInset;
+
+  /// Sheet metal page: the cut beside a bend.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend relief'**
+  String get sheetRelief;
+
+  /// Sheet metal page: no bend relief.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get sheetReliefNone;
+
+  /// Sheet metal page: bend relief shape.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangular'**
+  String get sheetReliefRectangular;
+
+  /// Sheet metal page: bend relief shape with a rounded end.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded'**
+  String get sheetReliefRound;
+
+  /// Sheet metal page: switch that shows one bend flat.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbend'**
+  String get sheetUnbend;
+
+  /// Sheet metal page: left end of the folding slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get sheetFlat;
+
+  /// Sheet metal page: right end of the folding slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Folded'**
+  String get sheetFolded;
+
+  /// Sheet metal page: heading over the unfolded sheet's size.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat pattern'**
+  String get sheetFlatPattern;
+
+  /// Sheet metal page: width and height of the flat pattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get sheetFlatSize;
+
+  /// Sheet metal page: heading over the table of bends.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend table'**
+  String get sheetBendTable;
+
+  /// Bend table column: flat length a bend uses (bend allowance).
+  ///
+  /// In en, this message translates to:
+  /// **'Allowance'**
+  String get sheetAllowance;
+
+  /// Bend table column: bend deduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Deduction'**
+  String get sheetDeduction;
+
+  /// Sheet metal page: warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Flanges overlap in the flat pattern.'**
+  String get sheetProblemOverlap;
+
+  /// Sheet metal page: warning.
+  ///
+  /// In en, this message translates to:
+  /// **'A hole reaches past the edge.'**
+  String get sheetProblemHoleOutside;
+
+  /// Sheet metal page: warning.
+  ///
+  /// In en, this message translates to:
+  /// **'A hole is close enough to a bend to distort.'**
+  String get sheetProblemHoleNearBend;
+
+  /// Sheet metal page: a change was refused. The reason is in English.
+  ///
+  /// In en, this message translates to:
+  /// **'That can\'t be made: {reason}'**
+  String sheetCantMake(String reason);
+
+  /// Sheet metal page: button for an angled view.
+  ///
+  /// In en, this message translates to:
+  /// **'3D'**
+  String get sheetView3d;
+
+  /// Sheet metal page: button for the view from above.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get sheetViewTop;
+
+  /// Sheet metal page: button for the view from the front.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get sheetViewFront;
+
+  /// Sheet metal page: button for the view from the right-hand side.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get sheetViewRight;
+
+  /// Sheet metal page menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Open part…'**
+  String get sheetOpenPart;
+
+  /// Sheet metal page menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Save part…'**
+  String get sheetSavePart;
+
+  /// Sheet metal page menu, and Undo label in the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Place flat pattern in drawing'**
+  String get sheetPlaceFlat;
+
+  /// Sheet metal page menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Export flat pattern (DXF)…'**
+  String get sheetExportFlat;
+
+  /// Sheet metal page menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Export folded part (STL)…'**
+  String get sheetExportStl;
+
+  /// File type name in open and save dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet metal parts'**
+  String get sheetPartFileType;
+
+  /// File menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PDF…'**
+  String get exportPdf;
+
+  /// File menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Print…'**
+  String get print;
+
+  /// Title of the dialog that asks what goes in the PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PDF'**
+  String get exportPdfTitle;
+
+  /// Title of the dialog that asks what to print.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get printTitle;
+
+  /// Button that makes the PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportButton;
+
+  /// Button that opens the print preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get printPreview;
+
+  /// Heading above the list of model space and layouts to export or print.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheets'**
+  String get pdfSheets;
+
+  /// Label of the paper size list.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper size'**
+  String get pdfPaper;
+
+  /// First choice in the paper size list: each layout's own paper and scale.
+  ///
+  /// In en, this message translates to:
+  /// **'From the drawing'**
+  String get pdfPaperFromDrawing;
+
+  /// Note under the paper size when one is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'The drawing is scaled to fit the paper.'**
+  String get pdfPaperFit;
+
+  /// Label of the list of ways to color an export.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors'**
+  String get pdfColors;
+
+  /// Choice in the colors list: keep the drawing's colors.
+  ///
+  /// In en, this message translates to:
+  /// **'As drawn'**
+  String get pdfColorsDrawn;
+
+  /// Choice in the colors list.
+  ///
+  /// In en, this message translates to:
+  /// **'Grayscale'**
+  String get pdfColorsGray;
+
+  /// Choice in the colors list: every line black.
+  ///
+  /// In en, this message translates to:
+  /// **'All black'**
+  String get pdfColorsBlack;
+
+  /// File type label in the save dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF document'**
+  String get pdfFileType;
+
+  /// Progress message while a PDF is made for exporting or printing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the PDF…'**
+  String get preparingPdf;
+
+  /// Message after making a PDF. characters is a list of single characters.
+  ///
+  /// In en, this message translates to:
+  /// **'These characters could not be included and show as ?: {characters}'**
+  String pdfMissingCharacters(String characters);
+
+  /// Message after making a PDF. files is a list of file names.
+  ///
+  /// In en, this message translates to:
+  /// **'Images left out: {files}'**
+  String pdfMissingImages(String files);
+
+  /// Error banner; error is a system message.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not print: {error}'**
+  String couldNotPrint(String error);
 }
 
 class _AppLocalizationsDelegate
