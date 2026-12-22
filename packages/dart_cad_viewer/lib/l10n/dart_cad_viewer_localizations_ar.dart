@@ -174,6 +174,11 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get modelSpace => 'النموذج';
 
   @override
+  String blockSpace(String name) {
+    return 'الكتلة: $name';
+  }
+
+  @override
   String get formatUnknown => 'غير معروف';
 
   @override
@@ -308,6 +313,12 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get commandInsert => 'إدراج كتلة';
 
   @override
+  String get commandEditBlock => 'تحرير الكتلة';
+
+  @override
+  String get commandUpdateAttributes => 'تحديث السمات';
+
+  @override
   String get commandPoint => 'نقطة';
 
   @override
@@ -408,6 +419,15 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'إدراج كتلة';
+
+  @override
+  String get helpBedit => 'تغيير كتلة في كل مكان توجد فيه';
+
+  @override
+  String get helpBclose => 'الخروج من الكتلة التي يجري تحريرها';
+
+  @override
+  String get helpAttsync => 'منح الكتل الموضوعة السمات التي تملكها كتلتها الآن';
 
   @override
   String get helpDimlinear => 'بُعد أفقي أو رأسي';
@@ -582,6 +602,13 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'أدخل اسم الكتلة المراد إدراجها';
+
+  @override
+  String get promptEditBlock => 'أدخل اسم الكتلة المراد تحريرها';
+
+  @override
+  String get promptSyncBlock =>
+      'أدخل اسم الكتلة التي تريد تحديث نسخها الموضوعة';
 
   @override
   String get promptInsertionPoint => 'حدد نقطة الإدراج';
@@ -886,6 +913,25 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'لا توجد كتلة باسم \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تحديث $countString كتلة موضوعة.',
+      many: 'تم تحديث $countString كتلة موضوعة.',
+      few: 'تم تحديث $countString كتل موضوعة.',
+      two: 'تم تحديث كتلتين موضوعتين.',
+      one: 'تم تحديث كتلة موضوعة واحدة.',
+      zero: 'لا يوجد ما يمكن تحديثه.',
+    );
+    return '$_temp0';
   }
 
   @override

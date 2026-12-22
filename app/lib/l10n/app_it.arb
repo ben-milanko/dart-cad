@@ -165,6 +165,8 @@
   "editText": "Modifica testo",
   "editAttributes": "Modifica attributi",
   "editDefinition": "Modifica definizione attributo",
+  "hintEditingBlock": "Modifica del blocco {name}. Le modifiche appaiono ovunque sia inserito.",
+  "closeBlock": "Chiudi blocco",
   "attributesNeedBlock": "Seleziona prima un blocco con attributi.",
   "cut": "Taglia",
   "sheetMetal": "Lamiera",

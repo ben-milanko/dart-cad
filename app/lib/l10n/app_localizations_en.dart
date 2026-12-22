@@ -644,6 +644,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editDefinition => 'Edit attribute definition';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Editing block $name. Changes show everywhere it is placed.';
+  }
+
+  @override
+  String get closeBlock => 'Close block';
+
+  @override
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
@@ -1649,6 +1657,14 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get editDefinition => 'Edit attribute definition';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Editing block $name. Changes show everywhere it is placed.';
+  }
+
+  @override
+  String get closeBlock => 'Close block';
+
+  @override
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
@@ -2652,6 +2668,14 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get editDefinition => 'Edit attribute definition';
+
+  @override
+  String hintEditingBlock(String name) {
+    return 'Editing block $name. Changes show everywhere it is placed.';
+  }
+
+  @override
+  String get closeBlock => 'Close block';
 
   @override
   String get attributesNeedBlock => 'Select a block that has attributes first.';

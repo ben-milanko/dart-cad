@@ -174,6 +174,11 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get modelSpace => 'Модель';
 
   @override
+  String blockSpace(String name) {
+    return 'Блок: $name';
+  }
+
+  @override
   String get formatUnknown => 'Неизвестно';
 
   @override
@@ -308,6 +313,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get commandInsert => 'Вставить блок';
 
   @override
+  String get commandEditBlock => 'Редактировать блок';
+
+  @override
+  String get commandUpdateAttributes => 'Обновить атрибуты';
+
+  @override
   String get commandPoint => 'Точка';
 
   @override
@@ -409,6 +420,15 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Вставить блок';
+
+  @override
+  String get helpBedit => 'Изменить блок везде, где он вставлен';
+
+  @override
+  String get helpBclose => 'Выйти из редактируемого блока';
+
+  @override
+  String get helpAttsync => 'Дать вставленным блокам текущие атрибуты их блока';
 
   @override
   String get helpDimlinear => 'Горизонтальный или вертикальный размер';
@@ -586,6 +606,13 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Введите имя вставляемого блока';
+
+  @override
+  String get promptEditBlock => 'Введите имя редактируемого блока';
+
+  @override
+  String get promptSyncBlock =>
+      'Введите имя блока, вхождения которого нужно обновить';
 
   @override
   String get promptInsertionPoint => 'Укажите точку вставки';
@@ -895,6 +922,24 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'Блока \"$name\" нет.';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Обновлено $countString вхождения блока.',
+      many: 'Обновлено $countString вхождений блока.',
+      few: 'Обновлено $countString вхождения блока.',
+      one: 'Обновлено $countString вхождение блока.',
+      zero: 'Обновлять нечего.',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -172,6 +172,11 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get modelSpace => '모형';
 
   @override
+  String blockSpace(String name) {
+    return '블록: $name';
+  }
+
+  @override
   String get formatUnknown => '알 수 없음';
 
   @override
@@ -306,6 +311,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get commandInsert => '블록 삽입';
 
   @override
+  String get commandEditBlock => '블록 편집';
+
+  @override
+  String get commandUpdateAttributes => '속성 업데이트';
+
+  @override
   String get commandPoint => '점';
 
   @override
@@ -406,6 +417,15 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => '블록 삽입';
+
+  @override
+  String get helpBedit => '배치된 모든 곳에서 블록 변경';
+
+  @override
+  String get helpBclose => '편집 중인 블록에서 나가기';
+
+  @override
+  String get helpAttsync => '배치된 블록에 블록의 현재 속성 적용';
 
   @override
   String get helpDimlinear => '수평 또는 수직 치수';
@@ -577,6 +597,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => '삽입할 블록의 이름 입력';
+
+  @override
+  String get promptEditBlock => '편집할 블록의 이름 입력';
+
+  @override
+  String get promptSyncBlock => '참조를 업데이트할 블록의 이름 입력';
 
   @override
   String get promptInsertionPoint => '삽입점 지정';
@@ -866,6 +892,21 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return '\"$name\" 블록이 없습니다.';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '블록 참조 $countString개를 업데이트했습니다.',
+      zero: '업데이트할 항목이 없습니다.',
+    );
+    return '$_temp0';
   }
 
   @override

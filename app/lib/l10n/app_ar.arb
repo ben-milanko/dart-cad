@@ -165,6 +165,8 @@
   "editText": "تحرير النص",
   "editAttributes": "تحرير السمات",
   "editDefinition": "تحرير تعريف السمة",
+  "hintEditingBlock": "يجري تحرير الكتلة {name}. تظهر التغييرات في كل مكان توجد فيه.",
+  "closeBlock": "إغلاق الكتلة",
   "attributesNeedBlock": "حدد أولاً كتلة تحتوي على سمات.",
   "cut": "قص",
   "sheetMetal": "الصفائح المعدنية",

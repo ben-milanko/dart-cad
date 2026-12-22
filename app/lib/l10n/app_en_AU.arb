@@ -165,6 +165,8 @@
   "editText": "Edit text",
   "editAttributes": "Edit attributes",
   "editDefinition": "Edit attribute definition",
+  "hintEditingBlock": "Editing block {name}. Changes show everywhere it is placed.",
+  "closeBlock": "Close block",
   "attributesNeedBlock": "Select a block that has attributes first.",
   "cut": "Cut",
   "sheetMetal": "Sheet metal",

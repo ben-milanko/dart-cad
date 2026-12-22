@@ -437,6 +437,12 @@ abstract class DartCadViewerLocalizations {
   /// **'Model'**
   String get modelSpace;
 
+  /// Name of what the drawing area shows while the block {name} is being edited, where a layout's name goes otherwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Block: {name}'**
+  String blockSpace(String name);
+
   /// Drawing format when it is not known.
   ///
   /// In en, this message translates to:
@@ -701,6 +707,18 @@ abstract class DartCadViewerLocalizations {
   /// **'Insert block'**
   String get commandInsert;
 
+  /// Command display name (BEDIT): opens a block to change it; tool palette and context menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit block'**
+  String get commandEditBlock;
+
+  /// Command display name (ATTSYNC): gives placed blocks the attributes their block defines now; button and Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Update attributes'**
+  String get commandUpdateAttributes;
+
   /// Draw command display name.
   ///
   /// In en, this message translates to:
@@ -904,6 +922,24 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Insert a block'**
   String get helpInsert;
+
+  /// Help for BEDIT.
+  ///
+  /// In en, this message translates to:
+  /// **'Change a block everywhere it is placed'**
+  String get helpBedit;
+
+  /// Help for BCLOSE.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the block being edited'**
+  String get helpBclose;
+
+  /// Help for ATTSYNC.
+  ///
+  /// In en, this message translates to:
+  /// **'Give placed blocks the attributes their block has now'**
+  String get helpAttsync;
 
   /// Help for DIMLINEAR.
   ///
@@ -1234,6 +1270,18 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Enter the name of the block to insert'**
   String get promptInsertName;
+
+  /// Command prompt (BEDIT): type or tap the name of the block to open. May be followed by the last one in angle brackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name of the block to edit'**
+  String get promptEditBlock;
+
+  /// Command prompt (ATTSYNC): type or tap the name of the block whose placed copies get its current attributes.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name of the block whose placed copies to update'**
+  String get promptSyncBlock;
 
   /// Command prompt (INSERT): where the block goes. Followed by the options Scale and Rotate.
   ///
@@ -1708,6 +1756,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'There is no block \"{name}\".'**
   String noteNoSuchBlock(String name);
+
+  /// Command line message (ATTSYNC): how many placed blocks were updated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to update.} =1{1 placed block updated.} other{{count} placed blocks updated.}}'**
+  String noteAttributesUpdated(int count);
 
   /// Command line history line when a command starts; name is the English command name.
   ///

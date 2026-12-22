@@ -824,6 +824,19 @@
   "@editDefinition": {
     "description": "Title of the dialog that edits the tag, prompt and default of a block attribute; also the Undo label."
   },
+  "hintEditingBlock": "Editing block {name}. Changes show everywhere it is placed.",
+  "@hintEditingBlock": {
+    "description": "Shown over the drawing while a block is being edited, before a button that closes it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "closeBlock": "Close block",
+  "@closeBlock": {
+    "description": "Button that ends editing a block and goes back to the drawing."
+  },
   "attributesNeedBlock": "Select a block that has attributes first.",
   "@attributesNeedBlock": {
     "description": "Message when the ATTEDIT command runs and no block with attributes is selected."

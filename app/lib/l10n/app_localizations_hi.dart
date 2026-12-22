@@ -646,6 +646,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get editDefinition => 'एट्रिब्यूट परिभाषा संपादित करें';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'ब्लॉक $name संपादित किया जा रहा है। बदलाव हर उस जगह दिखते हैं जहाँ वह रखा गया है।';
+  }
+
+  @override
+  String get closeBlock => 'ब्लॉक बंद करें';
+
+  @override
   String get attributesNeedBlock => 'पहले एट्रिब्यूट वाला कोई ब्लॉक चुनें।';
 
   @override
