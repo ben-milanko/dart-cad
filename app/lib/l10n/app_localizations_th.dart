@@ -1018,4 +1018,59 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get viewportLeave => 'กลับไปที่แผ่นงาน';
+
+  @override
+  String get sheetAddJog => 'เพิ่มรอยพับขั้น';
+
+  @override
+  String sheetJog(int number) {
+    return 'รอยพับขั้น $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'ชิ้นงานคงขนาดเดิม';
+
+  @override
+  String get sheetJogAdds => 'เพิ่มขนาดชิ้นงาน';
+
+  @override
+  String get sheetForms => 'รอยปั๊มและบานเกล็ด';
+
+  @override
+  String get sheetRoundStamp => 'รอยปั๊มกลม';
+
+  @override
+  String get sheetRectangularStamp => 'รอยปั๊มสี่เหลี่ยม';
+
+  @override
+  String get sheetAddLouvre => 'บานเกล็ด';
+
+  @override
+  String sheetStamp(int number) {
+    return 'รอยปั๊ม $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'บานเกล็ด $number';
+  }
+
+  @override
+  String get sheetDepth => 'ความลึก';
+
+  @override
+  String get sheetCornerRadius => 'รัศมีมุม';
+
+  @override
+  String get sheetOpenBottom => 'ก้นเปิด';
+
+  @override
+  String get sheetMakeStamp => 'เปลี่ยนเป็นรอยปั๊ม';
+
+  @override
+  String get sheetDeleteForm => 'ลบ';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป';
 }

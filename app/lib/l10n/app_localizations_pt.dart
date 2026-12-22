@@ -1030,4 +1030,59 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Voltar à folha';
+
+  @override
+  String get sheetAddJog => 'Adicionar degrau';
+
+  @override
+  String sheetJog(int number) {
+    return 'Degrau $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'A peça mantém o tamanho';
+
+  @override
+  String get sheetJogAdds => 'Acrescenta à peça';
+
+  @override
+  String get sheetForms => 'Estampos e venezianas';
+
+  @override
+  String get sheetRoundStamp => 'Estampo redondo';
+
+  @override
+  String get sheetRectangularStamp => 'Estampo retangular';
+
+  @override
+  String get sheetAddLouvre => 'Veneziana';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Estampo $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Veneziana $number';
+  }
+
+  @override
+  String get sheetDepth => 'Profundidade';
+
+  @override
+  String get sheetCornerRadius => 'Raio dos cantos';
+
+  @override
+  String get sheetOpenBottom => 'Fundo aberto';
+
+  @override
+  String get sheetMakeStamp => 'Transformar em estampo';
+
+  @override
+  String get sheetDeleteForm => 'Excluir';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Um estampo ou uma veneziana está perto demais de uma borda, uma dobra, um furo ou outro.';
 }

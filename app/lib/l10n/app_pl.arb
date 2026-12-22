@@ -284,5 +284,21 @@
   "statusTrack": "ŚLEDZENIE",
   "statusTrackTooltip": "Śledzenie lokalizacji względem obiektów (F11)",
   "statusMenuTooltip": "{mode}. Kliknij prawym przyciskiem, aby otworzyć ustawienia",
-  "viewportLeave": "Wróć do arkusza"
+  "viewportLeave": "Wróć do arkusza",
+  "sheetAddJog": "Dodaj przesadzenie",
+  "sheetJog": "Przesadzenie {number}",
+  "sheetJogKeeps": "Część zachowuje rozmiar",
+  "sheetJogAdds": "Powiększa część",
+  "sheetForms": "Przetłoczenia i żaluzje",
+  "sheetRoundStamp": "Okrągłe przetłoczenie",
+  "sheetRectangularStamp": "Prostokątne przetłoczenie",
+  "sheetAddLouvre": "Żaluzja",
+  "sheetStamp": "Przetłoczenie {number}",
+  "sheetLouvre": "Żaluzja {number}",
+  "sheetDepth": "Głębokość",
+  "sheetCornerRadius": "Promień narożników",
+  "sheetOpenBottom": "Otwarte dno",
+  "sheetMakeStamp": "Zamień na przetłoczenie",
+  "sheetDeleteForm": "Usuń",
+  "sheetProblemFormNoRoom": "Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu."
 }

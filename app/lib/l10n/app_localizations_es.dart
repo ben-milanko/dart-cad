@@ -1030,4 +1030,59 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Volver a la hoja';
+
+  @override
+  String get sheetAddJog => 'Añadir escalón';
+
+  @override
+  String sheetJog(int number) {
+    return 'Escalón $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'La pieza conserva su tamaño';
+
+  @override
+  String get sheetJogAdds => 'Se añade a la pieza';
+
+  @override
+  String get sheetForms => 'Embutidos y persianas';
+
+  @override
+  String get sheetRoundStamp => 'Embutido redondo';
+
+  @override
+  String get sheetRectangularStamp => 'Embutido rectangular';
+
+  @override
+  String get sheetAddLouvre => 'Persiana';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Embutido $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Persiana $number';
+  }
+
+  @override
+  String get sheetDepth => 'Profundidad';
+
+  @override
+  String get sheetCornerRadius => 'Radio de esquina';
+
+  @override
+  String get sheetOpenBottom => 'Fondo abierto';
+
+  @override
+  String get sheetMakeStamp => 'Convertir en embutido';
+
+  @override
+  String get sheetDeleteForm => 'Eliminar';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro.';
 }

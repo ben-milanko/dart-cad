@@ -284,5 +284,21 @@
   "statusTrack": "TRACK",
   "statusTrackTooltip": "การติดตามสแนปวัตถุ (F11)",
   "statusMenuTooltip": "{mode} คลิกขวาเพื่อตั้งค่า",
-  "viewportLeave": "กลับไปที่แผ่นงาน"
+  "viewportLeave": "กลับไปที่แผ่นงาน",
+  "sheetAddJog": "เพิ่มรอยพับขั้น",
+  "sheetJog": "รอยพับขั้น {number}",
+  "sheetJogKeeps": "ชิ้นงานคงขนาดเดิม",
+  "sheetJogAdds": "เพิ่มขนาดชิ้นงาน",
+  "sheetForms": "รอยปั๊มและบานเกล็ด",
+  "sheetRoundStamp": "รอยปั๊มกลม",
+  "sheetRectangularStamp": "รอยปั๊มสี่เหลี่ยม",
+  "sheetAddLouvre": "บานเกล็ด",
+  "sheetStamp": "รอยปั๊ม {number}",
+  "sheetLouvre": "บานเกล็ด {number}",
+  "sheetDepth": "ความลึก",
+  "sheetCornerRadius": "รัศมีมุม",
+  "sheetOpenBottom": "ก้นเปิด",
+  "sheetMakeStamp": "เปลี่ยนเป็นรอยปั๊ม",
+  "sheetDeleteForm": "ลบ",
+  "sheetProblemFormNoRoom": "รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป"
 }

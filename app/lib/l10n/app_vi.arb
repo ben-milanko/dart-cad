@@ -284,5 +284,21 @@
   "statusTrack": "TRACK",
   "statusTrackTooltip": "Truy bắt theo điểm bắt đối tượng (F11)",
   "statusMenuTooltip": "{mode}. Nhấp chuột phải để cài đặt",
-  "viewportLeave": "Quay lại tờ giấy"
+  "viewportLeave": "Quay lại tờ giấy",
+  "sheetAddJog": "Thêm bậc gấp",
+  "sheetJog": "Bậc gấp {number}",
+  "sheetJogKeeps": "Chi tiết giữ nguyên kích thước",
+  "sheetJogAdds": "Cộng thêm vào chi tiết",
+  "sheetForms": "Dập nổi và khe chớp",
+  "sheetRoundStamp": "Dập tròn",
+  "sheetRectangularStamp": "Dập chữ nhật",
+  "sheetAddLouvre": "Khe chớp",
+  "sheetStamp": "Dập {number}",
+  "sheetLouvre": "Khe chớp {number}",
+  "sheetDepth": "Độ sâu",
+  "sheetCornerRadius": "Bán kính góc",
+  "sheetOpenBottom": "Đáy hở",
+  "sheetMakeStamp": "Chuyển thành dập nổi",
+  "sheetDeleteForm": "Xóa",
+  "sheetProblemFormNoRoom": "Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác."
 }

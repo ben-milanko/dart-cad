@@ -284,5 +284,21 @@
   "statusTrack": "RASTREIO",
   "statusTrackTooltip": "Rastreamento de snap ao objeto (F11)",
   "statusMenuTooltip": "{mode}. Clique com o botão direito para configurar",
-  "viewportLeave": "Voltar à folha"
+  "viewportLeave": "Voltar à folha",
+  "sheetAddJog": "Adicionar degrau",
+  "sheetJog": "Degrau {number}",
+  "sheetJogKeeps": "A peça mantém o tamanho",
+  "sheetJogAdds": "Acrescenta à peça",
+  "sheetForms": "Estampos e venezianas",
+  "sheetRoundStamp": "Estampo redondo",
+  "sheetRectangularStamp": "Estampo retangular",
+  "sheetAddLouvre": "Veneziana",
+  "sheetStamp": "Estampo {number}",
+  "sheetLouvre": "Veneziana {number}",
+  "sheetDepth": "Profundidade",
+  "sheetCornerRadius": "Raio dos cantos",
+  "sheetOpenBottom": "Fundo aberto",
+  "sheetMakeStamp": "Transformar em estampo",
+  "sheetDeleteForm": "Excluir",
+  "sheetProblemFormNoRoom": "Um estampo ou uma veneziana está perto demais de uma borda, uma dobra, um furo ou outro."
 }

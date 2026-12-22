@@ -284,5 +284,21 @@
   "statusTrack": "物件追蹤",
   "statusTrackTooltip": "物件鎖點追蹤（F11）",
   "statusMenuTooltip": "{mode}。按一下右鍵可進行設定",
-  "viewportLeave": "返回圖紙"
+  "viewportLeave": "返回圖紙",
+  "sheetAddJog": "新增段差",
+  "sheetJog": "段差 {number}",
+  "sheetJogKeeps": "零件保持尺寸",
+  "sheetJogAdds": "增加零件尺寸",
+  "sheetForms": "沖壓與百葉窗",
+  "sheetRoundStamp": "圓形沖壓",
+  "sheetRectangularStamp": "矩形沖壓",
+  "sheetAddLouvre": "百葉窗",
+  "sheetStamp": "沖壓 {number}",
+  "sheetLouvre": "百葉窗 {number}",
+  "sheetDepth": "深度",
+  "sheetCornerRadius": "圓角半徑",
+  "sheetOpenBottom": "底部開口",
+  "sheetMakeStamp": "轉換為沖壓",
+  "sheetDeleteForm": "刪除",
+  "sheetProblemFormNoRoom": "沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。"
 }

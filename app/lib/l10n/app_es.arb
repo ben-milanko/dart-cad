@@ -284,5 +284,21 @@
   "statusTrack": "RASTREO",
   "statusTrackTooltip": "Rastreo de referencia a objetos (F11)",
   "statusMenuTooltip": "{mode}. Clic derecho para configurar",
-  "viewportLeave": "Volver a la hoja"
+  "viewportLeave": "Volver a la hoja",
+  "sheetAddJog": "Añadir escalón",
+  "sheetJog": "Escalón {number}",
+  "sheetJogKeeps": "La pieza conserva su tamaño",
+  "sheetJogAdds": "Se añade a la pieza",
+  "sheetForms": "Embutidos y persianas",
+  "sheetRoundStamp": "Embutido redondo",
+  "sheetRectangularStamp": "Embutido rectangular",
+  "sheetAddLouvre": "Persiana",
+  "sheetStamp": "Embutido {number}",
+  "sheetLouvre": "Persiana {number}",
+  "sheetDepth": "Profundidad",
+  "sheetCornerRadius": "Radio de esquina",
+  "sheetOpenBottom": "Fondo abierto",
+  "sheetMakeStamp": "Convertir en embutido",
+  "sheetDeleteForm": "Eliminar",
+  "sheetProblemFormNoRoom": "Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro."
 }
