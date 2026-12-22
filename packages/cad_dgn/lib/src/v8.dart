@@ -478,6 +478,7 @@ class DgnV8Reader {
         ...dgnStandardLinetypes,
         ..._customLinetypes,
       },
+      textStyles: {..._referenceTextStyles, ..._textStyles},
       blocks: _blocks,
       modelSpace: spaces[design],
       layouts: layouts,
@@ -672,6 +673,7 @@ class DgnV8Reader {
     for (final e in nonModel) {
       if (e.type == _T.colorTable && e.level == 1) _readColorTable(e);
       if (e.type == _T.tableEntry && e.level == 1) _readLevel(e);
+      if (e.type == _T.tableEntry && e.level == 2) _readFont(e);
       if (e.type == _T.tableEntry && e.level == 7) {
         // Line style names: the style id elements use at 0x5C, a UTF-16
         // name from 0x60, the definition's element id at 0x50 (0 when
@@ -808,8 +810,25 @@ class DgnV8Reader {
   String _sharedBlockName(String name) => '*Shared_$name';
 
   /// Text style name for font number [n] (0-255), formatted once.
-  static String _fontStyle(int n) => _fontStyles[n] ??= 'font $n';
-  static final _fontStyles = List<String?>.filled(256, null);
+  /// The text style for a font: its name when the file's font table has it,
+  /// which only the TrueType ones (kind 4) can be drawn from. [n] is the
+  /// font number in the low byte and its kind in the high one.
+  String _fontStyle(int n) => _fontStyles[n] ??= 'font ${n & 0xFF}';
+  final _fontStyles = <int, String>{};
+  final _textStyles = <String, CadTextStyle>{};
+
+  /// A font: number and kind at 0x28, name length in bytes at 0x2C, then
+  /// the name in UTF-16.
+  void _readFont(_El e) {
+    final n = e.u16(0x28);
+    final length = e.u16(0x2C);
+    if (n >> 8 != 4 || length == 0 || !e.has(0x2E, length)) return;
+    final name = String.fromCharCodes([
+      for (var i = 0; i + 1 < length; i += 2) e.u16(0x2E + i),
+    ]);
+    _fontStyles[n] = name;
+    _textStyles[name] = CadTextStyle(name, font: name);
+  }
 
   // --- conversion ---
 
@@ -1409,8 +1428,20 @@ class DgnV8Reader {
       origin = _pt(e, 0x98, false);
       strAt = 0xAA;
     }
-    final text = e._string(strAt, n);
+    // Mirrored both ways is half a turn (a relay label in one sample).
+    if (width < 0 && height < 0) rotation += math.pi;
+    var text = e._string(strAt, n);
     if (text.trim().isEmpty) return null;
+    // Text settings (id 0x80D4): flags at 0x04, of which 0x0004 underlines
+    // (every heading that is underlined in the plots) and 0x0008 slants, by
+    // the angle at 0x0C (15 degrees in every sample).
+    var slant = 0.0;
+    for (final l in e.linkages) {
+      if (l.id != 0x80D4) continue;
+      final flags = e.u16(l.at + 4);
+      if (flags & 0x0004 != 0) text = '%%u$text';
+      if (flags & 0x0008 != 0 && l.length >= 0x14) slant = e.f64(l.at + 0x0C);
+    }
     // The origin is the lower-left corner whatever the justification.
     return CadText(
       p,
@@ -1419,7 +1450,8 @@ class DgnV8Reader {
       height: height.abs(),
       rotation: rotation,
       widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
-      style: _fontStyle(e.u8(0x68)),
+      oblique: slant.abs() < math.pi / 2 ? slant : 0,
+      style: _fontStyle(e.u16(0x68)),
       normal: normal.isUnitZ ? CadVec3.unitZ : normal,
     );
   }
@@ -1676,7 +1708,7 @@ class DgnV8Reader {
       widthFactor: height == 0 ? 1 : (width / height).abs().clamp(0.05, 20.0),
       hAlign: h,
       vAlign: v,
-      style: _fontStyle(e.u8(0x12C)),
+      style: _fontStyle(e.u16(0x12C)),
     );
   }
 
@@ -1764,6 +1796,7 @@ class DgnV8Reader {
             _referenceLayers.putIfAbsent(l.name, () => l);
           }
           _referenceLinetypes.addAll(d.linetypes);
+          _referenceTextStyles.addAll(d.textStyles);
           final pair = (r, d);
           _loadedReferences[key] = pair;
           return pair;
@@ -1786,6 +1819,7 @@ class DgnV8Reader {
   final _loadedReferences = <String, (DgnV8Reader, CadDrawing)>{};
   final _referenceLayers = <String, CadLayer>{};
   final _referenceLinetypes = <String, CadLinetype>{};
+  final _referenceTextStyles = <String, CadTextStyle>{};
 
   static _El? _find(List<_El> els, int id) {
     for (final e in els) {
