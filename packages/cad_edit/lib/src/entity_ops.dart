@@ -497,6 +497,7 @@ CadImage _image(
   brightness: e.brightness,
   contrast: e.contrast,
   fade: e.fade,
+  frame: e.frame,
 );
 
 CadText _text(CadText t, CadMatrix m) {

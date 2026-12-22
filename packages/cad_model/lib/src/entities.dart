@@ -660,6 +660,7 @@ class CadImage extends CadEntity {
     this.brightness = 50,
     this.contrast = 50,
     this.fade = 0,
+    this.frame = true,
   });
 
   /// The image file as the drawing names it.
@@ -708,6 +709,10 @@ class CadImage extends CadEntity {
 
   /// 0 to 100.
   final int brightness, contrast, fade;
+
+  /// Whether the edge shows (one setting for the whole drawing in AutoCAD:
+  /// IMAGEFRAME).
+  final bool frame;
 }
 
 /// A line without an end: a construction line (XLINE) runs both ways from

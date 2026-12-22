@@ -719,6 +719,9 @@ class CadDisplayListBuilder {
           o.minY < b.maxY;
     });
     (masked ? _out : _behind).add(p);
+    // What comes over a mask covers what came before it too, so a fill
+    // drawn later on top of it has to follow it.
+    if (masked) _masks.add(p);
   }
 
   /// Endless lines waiting for a length, which until then are strokes from
@@ -1164,7 +1167,7 @@ class CadDisplayListBuilder {
     );
     final outline = [for (final c in corners) at(c.x, c.y)];
     _pattern = null;
-    _stroke(layer, color, lw, outline, ctx.m, closed: true);
+    if (e.frame) _stroke(layer, color, lw, outline, ctx.m, closed: true);
     // Hidden images keep their frame.
     if (e.displayFlags & 1 == 0) return;
     final origin = ctx.m.map(e.position);

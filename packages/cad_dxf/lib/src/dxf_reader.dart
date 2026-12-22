@@ -160,7 +160,7 @@ class _DxfReader {
   final _mlineStyles = <String, CadMLineStyle>{};
   final _drawOrders = <_Rec>[];
   var _keepHandles = false;
-  var _wipeoutFrames = true;
+  var _wipeoutFrames = true, _imageFrames = true;
 
   /// For each hatch that follows its boundary, the handles of the objects
   /// along each loop.
@@ -217,6 +217,8 @@ class _DxfReader {
           if (r.handle case final h?) _mlineStyles['#$h'] = style;
         case 'WIPEOUTVARIABLES':
           _wipeoutFrames = r.i(70, 1) != 0;
+        case 'RASTERVARIABLES':
+          _imageFrames = r.i(70, 1) != 0;
         case 'SORTENTSTABLE':
           _drawOrders.add(r);
         case 'HATCH' when r.i(71) & 1 != 0:
@@ -1446,6 +1448,7 @@ class _DxfReader {
       brightness: r.i(281, 50),
       contrast: r.i(282, 50),
       fade: r.i(283),
+      frame: _imageFrames,
     );
   }
 
