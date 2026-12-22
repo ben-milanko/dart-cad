@@ -1666,4 +1666,29 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Stile';
+
+  @override
+  String get newLayout => 'Nuovo layout';
+
+  @override
+  String get copyLayout => 'Copia layout';
+
+  @override
+  String get renameLayout => 'Rinomina layout';
+
+  @override
+  String get deleteLayout => 'Elimina layout';
+
+  @override
+  String get pageSetup => 'Imposta pagina';
+
+  @override
+  String get layoutMenu => 'Opzioni layout';
+
+  @override
+  String get layoutNameTaken => 'Esiste già un layout con questo nome';
+
+  @override
+  String get layoutNameInvalid =>
+      'Un nome non può superare 255 caratteri né contenere < > / \\ \" : ; ? * | , = `';
 }

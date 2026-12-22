@@ -479,5 +479,13 @@
   "noteNoViewport": "Ten układ nie ma rzutni, w której można pracować. Narysuj ją poleceniem MVIEW.",
   "freezeInViewport": "Zamroź w tej rzutni",
   "thawInViewport": "Odmroź w tej rzutni",
-  "keywordStyle": "Styl"
+  "keywordStyle": "Styl",
+  "newLayout": "Nowy układ",
+  "copyLayout": "Kopiuj układ",
+  "renameLayout": "Zmień nazwę układu",
+  "deleteLayout": "Usuń układ",
+  "pageSetup": "Ustawienia strony",
+  "layoutMenu": "Opcje układu",
+  "layoutNameTaken": "Układ o tej nazwie już istnieje",
+  "layoutNameInvalid": "Nazwa nie może mieć więcej niż 255 znaków ani zawierać < > / \\ \" : ; ? * | , = `"
 }

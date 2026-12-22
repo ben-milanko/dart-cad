@@ -1171,4 +1171,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro.';
+
+  @override
+  String get paperPortrait => 'Vertical';
+
+  @override
+  String get paperLandscape => 'Horizontal';
 }

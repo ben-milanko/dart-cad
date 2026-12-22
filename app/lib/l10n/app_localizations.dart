@@ -2107,6 +2107,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A stamp or louvre is too close to an edge, a bend, a hole or another one.'**
   String get sheetProblemFormNoRoom;
+
+  /// Page setup of a layout: the paper stands upright.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait'**
+  String get paperPortrait;
+
+  /// Page setup of a layout: the paper lies on its side.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get paperLandscape;
 }
 
 class _AppLocalizationsDelegate

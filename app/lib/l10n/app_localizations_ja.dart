@@ -1157,4 +1157,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom => 'エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。';
+
+  @override
+  String get paperPortrait => '縦';
+
+  @override
+  String get paperLandscape => '横';
 }

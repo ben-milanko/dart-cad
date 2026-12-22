@@ -328,5 +328,7 @@
   "sheetOpenBottom": "खुला तल",
   "sheetMakeStamp": "स्टैम्प बनाएँ",
   "sheetDeleteForm": "हटाएँ",
-  "sheetProblemFormNoRoom": "कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।"
+  "sheetProblemFormNoRoom": "कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।",
+  "paperPortrait": "पोर्ट्रेट",
+  "paperLandscape": "लैंडस्केप"
 }

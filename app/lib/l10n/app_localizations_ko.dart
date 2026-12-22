@@ -1158,4 +1158,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       '스탬프나 루버가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.';
+
+  @override
+  String get paperPortrait => '세로';
+
+  @override
+  String get paperLandscape => '가로';
 }

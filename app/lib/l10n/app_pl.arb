@@ -328,5 +328,7 @@
   "sheetOpenBottom": "Otwarte dno",
   "sheetMakeStamp": "Zamień na przetłoczenie",
   "sheetDeleteForm": "Usuń",
-  "sheetProblemFormNoRoom": "Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu."
+  "sheetProblemFormNoRoom": "Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.",
+  "paperPortrait": "Pionowa",
+  "paperLandscape": "Pozioma"
 }

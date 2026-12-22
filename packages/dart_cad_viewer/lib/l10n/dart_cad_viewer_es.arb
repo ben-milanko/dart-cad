@@ -479,5 +479,13 @@
   "noteNoViewport": "Esta presentación no tiene ninguna ventana gráfica en la que trabajar. Dibuje una con MVIEW.",
   "freezeInViewport": "Inutilizar en esta ventana gráfica",
   "thawInViewport": "Reutilizar en esta ventana gráfica",
-  "keywordStyle": "Estilo"
+  "keywordStyle": "Estilo",
+  "newLayout": "Nueva presentación",
+  "copyLayout": "Copiar presentación",
+  "renameLayout": "Cambiar nombre de presentación",
+  "deleteLayout": "Eliminar presentación",
+  "pageSetup": "Configurar página",
+  "layoutMenu": "Opciones de presentación",
+  "layoutNameTaken": "Ya existe una presentación con ese nombre",
+  "layoutNameInvalid": "Un nombre no puede tener más de 255 caracteres ni contener < > / \\ \" : ; ? * | , = `"
 }

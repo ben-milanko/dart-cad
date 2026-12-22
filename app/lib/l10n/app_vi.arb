@@ -328,5 +328,7 @@
   "sheetOpenBottom": "Đáy hở",
   "sheetMakeStamp": "Chuyển thành dập nổi",
   "sheetDeleteForm": "Xóa",
-  "sheetProblemFormNoRoom": "Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác."
+  "sheetProblemFormNoRoom": "Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác.",
+  "paperPortrait": "Dọc",
+  "paperLandscape": "Ngang"
 }

@@ -328,5 +328,7 @@
   "sheetOpenBottom": "ก้นเปิด",
   "sheetMakeStamp": "เปลี่ยนเป็นรอยปั๊ม",
   "sheetDeleteForm": "ลบ",
-  "sheetProblemFormNoRoom": "รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป"
+  "sheetProblemFormNoRoom": "รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป",
+  "paperPortrait": "แนวตั้ง",
+  "paperLandscape": "แนวนอน"
 }

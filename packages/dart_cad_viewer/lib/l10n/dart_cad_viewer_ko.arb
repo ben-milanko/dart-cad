@@ -479,5 +479,13 @@
   "noteNoViewport": "이 배치에는 작업할 뷰포트가 없습니다. MVIEW로 그리십시오.",
   "freezeInViewport": "이 뷰포트에서 동결",
   "thawInViewport": "이 뷰포트에서 동결 해제",
-  "keywordStyle": "스타일"
+  "keywordStyle": "스타일",
+  "newLayout": "새 배치",
+  "copyLayout": "배치 복사",
+  "renameLayout": "배치 이름 바꾸기",
+  "deleteLayout": "배치 삭제",
+  "pageSetup": "페이지 설정",
+  "layoutMenu": "배치 옵션",
+  "layoutNameTaken": "같은 이름의 배치가 있습니다",
+  "layoutNameInvalid": "이름은 255자를 넘을 수 없으며 다음 문자를 포함할 수 없습니다: < > / \\ \" : ; ? * | , = `"
 }

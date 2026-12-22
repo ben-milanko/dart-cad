@@ -1179,4 +1179,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.';
+
+  @override
+  String get paperPortrait => 'Pionowa';
+
+  @override
+  String get paperLandscape => 'Pozioma';
 }

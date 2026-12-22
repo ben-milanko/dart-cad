@@ -1167,4 +1167,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Cetakan tekan atau kisi terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain.';
+
+  @override
+  String get paperPortrait => 'Potret';
+
+  @override
+  String get paperLandscape => 'Lanskap';
 }

@@ -1181,4 +1181,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Штамповка или жалюзи слишком близко к краю, сгибу, отверстию или другому элементу.';
+
+  @override
+  String get paperPortrait => 'Книжная';
+
+  @override
+  String get paperLandscape => 'Альбомная';
 }

@@ -1628,4 +1628,29 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Kiểu';
+
+  @override
+  String get newLayout => 'Layout mới';
+
+  @override
+  String get copyLayout => 'Sao chép layout';
+
+  @override
+  String get renameLayout => 'Đổi tên layout';
+
+  @override
+  String get deleteLayout => 'Xóa layout';
+
+  @override
+  String get pageSetup => 'Thiết lập trang';
+
+  @override
+  String get layoutMenu => 'Tùy chọn layout';
+
+  @override
+  String get layoutNameTaken => 'Đã có layout mang tên đó';
+
+  @override
+  String get layoutNameInvalid =>
+      'Tên không được dài quá 255 ký tự hoặc chứa < > / \\ \" : ; ? * | , = `';
 }

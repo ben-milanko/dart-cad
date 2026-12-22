@@ -1172,4 +1172,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Un embouti ou une persienne est trop près d\'un bord, d\'un pli, d\'un trou ou d\'un autre.';
+
+  @override
+  String get paperPortrait => 'Portrait';
+
+  @override
+  String get paperLandscape => 'Paysage';
 }

@@ -1169,4 +1169,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Bir kabartma veya panjur kenara, büküme, deliğe ya da başka bir şekle çok yakın.';
+
+  @override
+  String get paperPortrait => 'Dikey';
+
+  @override
+  String get paperLandscape => 'Yatay';
 }

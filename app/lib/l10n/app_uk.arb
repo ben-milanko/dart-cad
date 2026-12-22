@@ -328,5 +328,7 @@
   "sheetOpenBottom": "Відкрите дно",
   "sheetMakeStamp": "Перетворити на штампування",
   "sheetDeleteForm": "Видалити",
-  "sheetProblemFormNoRoom": "Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента."
+  "sheetProblemFormNoRoom": "Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента.",
+  "paperPortrait": "Книжкова",
+  "paperLandscape": "Альбомна"
 }

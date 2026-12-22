@@ -1163,4 +1163,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác.';
+
+  @override
+  String get paperPortrait => 'Dọc';
+
+  @override
+  String get paperLandscape => 'Ngang';
 }

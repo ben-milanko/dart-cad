@@ -1183,4 +1183,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'يوجد كبس أو فتحة تهوية قريبة جدًا من حافة أو ثنية أو ثقب أو شكل آخر.';
+
+  @override
+  String get paperPortrait => 'عمودي';
+
+  @override
+  String get paperLandscape => 'أفقي';
 }
