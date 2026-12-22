@@ -1451,5 +1451,75 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get pdfScaleFit => 'Passend op het papier';
+
+  @override
+  String get pdfScaleHelp =>
+      'Voor het model. Lay-outs houden hun eigen schaal.';
+
+  @override
+  String get pdfCutOff =>
+      'Op deze schaal is de tekening groter dan het papier, dus de randen vallen weg.';
+
+  @override
+  String get pdfArea => 'Deel van het model';
+
+  @override
+  String get pdfAreaAll => 'Alles';
+
+  @override
+  String get pdfAreaView => 'Wat het venster toont';
+
+  @override
+  String get workshopDrawing => 'Werkplaatstekening';
+
+  @override
+  String get workshopDrawingMenu => 'Werkplaatstekening maken…';
+
+  @override
+  String get workshopTitle => 'Titel';
+
+  @override
+  String get workshopNumber => 'Tekeningnummer';
+
+  @override
+  String get workshopRevision => 'Revisie';
+
+  @override
+  String get workshopMaterial => 'Materiaal';
+
+  @override
+  String get workshopFinish => 'Afwerking';
+
+  @override
+  String get workshopDrawnBy => 'Getekend door';
+
+  @override
+  String get workshopDate => 'Datum';
+
+  @override
+  String get workshopHidden => 'Verborgen lijnen';
+
+  @override
+  String get workshopTangent => 'Lijnen waar zettingen beginnen';
+
+  @override
+  String get workshopSection => 'Doorsnedeaanzicht';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Doorsnede $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isometrisch';
+
+  @override
+  String get workshopBend => 'Zetting';
+
+  @override
+  String get workshopSheet => 'Blad';
+
+  @override
   String get viewPerspective => 'Perspectief';
 }

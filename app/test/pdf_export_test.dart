@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cad_dxf/cad_dxf.dart';
@@ -110,6 +111,55 @@ void main() {
     expect(pdf.pageCount, 1);
     expect(pdf.page(0).mediaBox.width, closeTo(594 / 25.4 * 72, 1));
     expect(c.session.dirty, isFalse);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('the model at a scale, all of it or what shows', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    final c = await open(t, _sample());
+    messenger.setMockMethodCallHandler(
+      _fileSelector,
+      (_) async => '${dir.path}/out.pdf',
+    );
+    String content() => latin1.decode(
+      PdfDocument.open(File('${dir.path}/out.pdf').readAsBytesSync())
+          .page(0)
+          .contentBytes(),
+    );
+    c.runCommand('EXPORTPDF');
+    await settle(t);
+    final button = find.widgetWithText(FilledButton, 'Export');
+    final scale = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await t.enterText(scale, '0');
+    await t.pump();
+    expect(t.widget<FilledButton>(button).onPressed, isNull);
+    // 100 mm at 1:0.2 is half a metre.
+    await t.enterText(scale, '0.2');
+    await t.tap(find.text('From the drawing'));
+    await settle(t);
+    await t.tap(find.text('A4').last);
+    await settle(t);
+    await t.tap(button);
+    await waitFor(t, find.textContaining('its edges are cut off'));
+    expect(content(), isNot(contains('re W n')));
+
+    ScaffoldMessenger.of(t.element(find.byType(CadView))).clearSnackBars();
+    await settle(t);
+    expect(find.textContaining('out.pdf'), findsNothing);
+    c.runCommand('EXPORTPDF');
+    await settle(t);
+    await t.enterText(scale, '2');
+    await t.ensureVisible(find.text('Everything'));
+    await t.tap(find.text('Everything'));
+    await settle(t);
+    await t.tap(find.text('What the window shows').last);
+    await settle(t);
+    await t.tap(button);
+    await waitFor(t, find.text('Saved out.pdf'));
+    expect(content(), contains('re W n'));
     debugDefaultTargetPlatformOverride = null;
   });
 

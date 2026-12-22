@@ -1446,6 +1446,75 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get pdfScaleFit => 'Fit to the paper';
+
+  @override
+  String get pdfScaleHelp => 'For the model. Layouts keep their own scale.';
+
+  @override
+  String get pdfCutOff =>
+      'The drawing is bigger than the paper at this scale, so its edges are cut off.';
+
+  @override
+  String get pdfArea => 'Part of the model';
+
+  @override
+  String get pdfAreaAll => 'Everything';
+
+  @override
+  String get pdfAreaView => 'What the window shows';
+
+  @override
+  String get workshopDrawing => 'Workshop drawing';
+
+  @override
+  String get workshopDrawingMenu => 'Make workshop drawing…';
+
+  @override
+  String get workshopTitle => 'Title';
+
+  @override
+  String get workshopNumber => 'Drawing number';
+
+  @override
+  String get workshopRevision => 'Revision';
+
+  @override
+  String get workshopMaterial => 'Material';
+
+  @override
+  String get workshopFinish => 'Finish';
+
+  @override
+  String get workshopDrawnBy => 'Drawn by';
+
+  @override
+  String get workshopDate => 'Date';
+
+  @override
+  String get workshopHidden => 'Hidden lines';
+
+  @override
+  String get workshopTangent => 'Lines where bends start';
+
+  @override
+  String get workshopSection => 'Section view';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Section $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isometric';
+
+  @override
+  String get workshopBend => 'Bend';
+
+  @override
+  String get workshopSheet => 'Sheet';
+
+  @override
   String get viewPerspective => 'Perspective';
 }
 
@@ -2887,6 +2956,75 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   }
 
   @override
+  String get pdfScaleFit => 'Fit to the paper';
+
+  @override
+  String get pdfScaleHelp => 'For the model. Layouts keep their own scale.';
+
+  @override
+  String get pdfCutOff =>
+      'The drawing is bigger than the paper at this scale, so its edges are cut off.';
+
+  @override
+  String get pdfArea => 'Part of the model';
+
+  @override
+  String get pdfAreaAll => 'Everything';
+
+  @override
+  String get pdfAreaView => 'What the window shows';
+
+  @override
+  String get workshopDrawing => 'Workshop drawing';
+
+  @override
+  String get workshopDrawingMenu => 'Make workshop drawing…';
+
+  @override
+  String get workshopTitle => 'Title';
+
+  @override
+  String get workshopNumber => 'Drawing number';
+
+  @override
+  String get workshopRevision => 'Revision';
+
+  @override
+  String get workshopMaterial => 'Material';
+
+  @override
+  String get workshopFinish => 'Finish';
+
+  @override
+  String get workshopDrawnBy => 'Drawn by';
+
+  @override
+  String get workshopDate => 'Date';
+
+  @override
+  String get workshopHidden => 'Hidden lines';
+
+  @override
+  String get workshopTangent => 'Lines where bends start';
+
+  @override
+  String get workshopSection => 'Section view';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Section $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isometric';
+
+  @override
+  String get workshopBend => 'Bend';
+
+  @override
+  String get workshopSheet => 'Sheet';
+
+  @override
   String get viewPerspective => 'Perspective';
 }
 
@@ -4326,6 +4464,75 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'Fit to the paper';
+
+  @override
+  String get pdfScaleHelp => 'For the model. Layouts keep their own scale.';
+
+  @override
+  String get pdfCutOff =>
+      'The drawing is bigger than the paper at this scale, so its edges are cut off.';
+
+  @override
+  String get pdfArea => 'Part of the model';
+
+  @override
+  String get pdfAreaAll => 'Everything';
+
+  @override
+  String get pdfAreaView => 'What the window shows';
+
+  @override
+  String get workshopDrawing => 'Workshop drawing';
+
+  @override
+  String get workshopDrawingMenu => 'Make workshop drawing…';
+
+  @override
+  String get workshopTitle => 'Title';
+
+  @override
+  String get workshopNumber => 'Drawing number';
+
+  @override
+  String get workshopRevision => 'Revision';
+
+  @override
+  String get workshopMaterial => 'Material';
+
+  @override
+  String get workshopFinish => 'Finish';
+
+  @override
+  String get workshopDrawnBy => 'Drawn by';
+
+  @override
+  String get workshopDate => 'Date';
+
+  @override
+  String get workshopHidden => 'Hidden lines';
+
+  @override
+  String get workshopTangent => 'Lines where bends start';
+
+  @override
+  String get workshopSection => 'Section view';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Section $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isometric';
+
+  @override
+  String get workshopBend => 'Bend';
+
+  @override
+  String get workshopSheet => 'Sheet';
 
   @override
   String get viewPerspective => 'Perspective';

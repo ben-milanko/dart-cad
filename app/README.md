@@ -59,7 +59,9 @@ pictures it is without.
 
 Export as PDF and Print (Cmd/Ctrl+P), in the file menu, ask which sheets to
 include, the paper and the colours. Sheets come out at the paper size and
-scale they are set up for, and hidden layers stay out. Print then shows a
+scale they are set up for, and hidden layers stay out. The model fits the paper
+or comes out at the scale you give, all of it or only what the window shows.
+`PLOT` and `EXPORTPDF` do the same from the command line. Print then shows a
 preview with the printer's own options.
 
 Text uses the drawing's fonts when the device has them, and other fonts of the
@@ -169,7 +171,9 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 A part made on the Solids or the Sheet metal page is kept in the drawing as a
 block, `PART1` and so on, which can be copied, moved and turned like any other.
 Select one and type `SM` or `3D` to change it: every copy follows, and it is
-one step to undo. Other programs show the block's faces. DXF files keep the
+one step to undo. A sheet metal part made in nanoCAD works too: `SM` opens it
+with its thickness, bends and holes, found from its shape, and once you change
+it, it takes the place of the nanoCAD part. Other programs show the block's faces. DXF files keep the
 design with them; DGN files can't, so there a part is saved to a file of its
 own.
 
@@ -206,6 +210,17 @@ outline into a folded part:
   as STL in millimetres.
 
 `SM` with nothing selected returns to the part you last worked on.
+
+## Workshop drawings
+
+Make workshop drawing, in the File menu of the sheet metal and solids pages,
+adds a layout with the part's front, top, right and isometric views, and a
+section if you want one. Overall sizes, hole diameters and positions and bend
+radii are put on it. A sheet metal part also gets its flat pattern with
+numbered bends and a bend table. You choose the paper and fill in the title
+block; the scale is the largest that fits. The views are blocks and the sizes
+are ordinary dimensions, so all of it can be edited. One undo removes it.
+The drawing doesn't follow later changes to the part yet.
 
 ## Languages
 

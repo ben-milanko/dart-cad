@@ -543,25 +543,32 @@ class CadViewController extends ChangeNotifier {
   /// Adds a layout with one viewport showing the model, and goes there.
   void newLayout() {
     final model = CadDisplayListBuilder(drawing).buildModel();
-    _addLayout(
+    addLayout(
       makeLayout(
         drawing,
         model.robustBounds(include: isLayerVisible),
         props: newProps,
       ),
-      strings.newLayout,
+      label: strings.newLayout,
     );
   }
 
   /// Copies [l] with everything on it, and goes to the copy.
   void copyOfLayout(CadLayout l) =>
-      _addLayout(duplicateLayout(drawing, l), strings.copyLayout);
+      addLayout(duplicateLayout(drawing, l), label: strings.copyLayout);
 
-  void _addLayout((CadLayout, CadBlock) made, String label) {
+  /// Adds a layout and what is on it, with the names in [define] that it
+  /// uses, and goes there.
+  void addLayout(
+    (CadLayout, CadBlock) made, {
+    required String label,
+    CadDefinitions define = const CadDefinitions(),
+  }) {
     _cancelCommand();
     session.changeLayouts(
       [...drawing.layouts, made.$1],
       add: [made.$2],
+      define: define,
       label: label,
     );
     space = CadLayoutSpace(made.$1);
