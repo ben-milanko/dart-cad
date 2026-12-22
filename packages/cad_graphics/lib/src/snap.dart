@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cad_model/cad_model.dart';
 
 import 'display_list.dart';
+import 'grid_axis.dart';
 
 /// A point a measuring cursor can snap to.
 class CadSnapPoint {
@@ -15,7 +16,7 @@ class CadSnapPoint {
   String toString() => 'CadSnapPoint($x, $y, $layer)';
 }
 
-/// Vertices of a display list in a uniform grid, for "nearest vertex"
+/// Vertices of a display list in a grid, for "nearest vertex"
 /// queries while measuring.
 ///
 /// Indexes stroke vertices (so line and polyline ends, polygon corners and
@@ -34,11 +35,9 @@ class CadSnapIndex {
     // Aim for a few points per cell on average.
     final n = math.max(1, _xs.length);
     final side = math.max(1, math.sqrt(n / 4).ceil());
-    _cols = side;
-    _rows = side;
-    _cellW = b.isEmpty ? 1 : math.max(b.width / side, 1e-9);
-    _cellH = b.isEmpty ? 1 : math.max(b.height / side, 1e-9);
-    final counts = Int32List(_cols * _rows + 1);
+    _cols = CadGridAxis(_xs, side);
+    _rows = CadGridAxis(_ys, side);
+    final counts = Int32List(side * side + 1);
     for (var i = 0; i < _xs.length; i++) {
       counts[_cell(_xs[i], _ys[i]) + 1]++;
     }
@@ -57,8 +56,7 @@ class CadSnapIndex {
   final _ys = <double>[];
   final _layers = <String>[];
   late final CadBounds _bounds;
-  late final int _cols, _rows;
-  late final double _cellW, _cellH;
+  late final CadGridAxis _cols, _rows;
   late final Int32List _start, _order;
 
   /// Number of indexed points.
@@ -92,11 +90,8 @@ class CadSnapIndex {
     }
   }
 
-  int _cell(double x, double y) {
-    final cx = ((x - _bounds.minX) / _cellW).floor().clamp(0, _cols - 1);
-    final cy = ((y - _bounds.minY) / _cellH).floor().clamp(0, _rows - 1);
-    return cy * _cols + cx;
-  }
+  int _cell(double x, double y) =>
+      _rows.cellOf(y) * _cols.cells + _cols.cellOf(x);
 
   /// The indexed point nearest (x, y) within [radius] whose layer
   /// [include] accepts, or null.
@@ -113,27 +108,13 @@ class CadSnapIndex {
         y > _bounds.maxY + radius) {
       return null;
     }
-    final c0 = ((x - radius - _bounds.minX) / _cellW).floor().clamp(
-      0,
-      _cols - 1,
-    );
-    final c1 = ((x + radius - _bounds.minX) / _cellW).floor().clamp(
-      0,
-      _cols - 1,
-    );
-    final r0 = ((y - radius - _bounds.minY) / _cellH).floor().clamp(
-      0,
-      _rows - 1,
-    );
-    final r1 = ((y + radius - _bounds.minY) / _cellH).floor().clamp(
-      0,
-      _rows - 1,
-    );
+    final c0 = _cols.cellOf(x - radius), c1 = _cols.cellOf(x + radius);
+    final r0 = _rows.cellOf(y - radius), r1 = _rows.cellOf(y + radius);
     var best = -1;
     var bestD = radius * radius;
     for (var r = r0; r <= r1; r++) {
       for (var c = c0; c <= c1; c++) {
-        final cell = r * _cols + c;
+        final cell = r * _cols.cells + c;
         for (var k = _start[cell]; k < _start[cell + 1]; k++) {
           final i = _order[k];
           final dx = _xs[i] - x, dy = _ys[i] - y;
