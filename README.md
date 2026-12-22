@@ -28,8 +28,9 @@ it.
 >
 > Editing: AutoCAD-style commands (draw, modify, trim/extend/fillet,
 > arrays), selection, grips, object snaps and undo, saved as AutoCAD 2000
-> DXF. DWG and DGN files open for editing and save as DXF; writing DWG
-> and DGN is not done.
+> DXF. DGN V8 files also save as DGN V8: the original file with the edited
+> objects changed in it (not checked in MicroStation yet). DWG and DGN V7
+> files open for editing and save as DXF; writing those is not done.
 >
 > Languages: the viewer and the app are translated into 21 languages
 > plus English (Arabic right to left), with a Language picker in the

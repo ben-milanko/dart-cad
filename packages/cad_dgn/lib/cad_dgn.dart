@@ -10,6 +10,7 @@ import 'src/v8.dart';
 
 export 'src/default_colors.dart' show dgnLineweight;
 export 'src/v7.dart' show DgnFormatException, vaxDouble;
+export 'src/v8.dart' show DgnSave, DgnSaveException;
 
 /// Reads a DGN file, V7 (ISFF) or V8 (OLE container).
 ///
@@ -35,3 +36,18 @@ List<String> dgnReferencedFiles(Uint8List bytes) =>
     sniffCadFormat(bytes) == CadFormat.dgnV8
     ? DgnV8Reader.referencedFiles(bytes)
     : const [];
+
+/// Whether [drawing] was opened from a V8 file, which [encodeDgn] needs.
+bool canEncodeDgn(CadDrawing drawing) => drawing.formatData is DgnV8Data;
+
+/// [drawing], which was read from a V8 file and edited, as a V8 file.
+///
+/// It is the original file with the edited objects changed in it, so what
+/// this package doesn't read is kept. An unedited drawing comes back byte
+/// for byte. The result says which edits it couldn't hold. [modified] is
+/// the time to put on what changed.
+///
+/// Throws [DgnSaveException] when [canEncodeDgn] is false, or when the new
+/// file doesn't read back as it should.
+DgnSave encodeDgn(CadDrawing drawing, {DateTime? modified}) =>
+    saveDgnV8(drawing, modified: modified);

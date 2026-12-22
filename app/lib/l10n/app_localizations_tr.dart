@@ -86,6 +86,15 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu dosyanın bazı bölümleri okunamadı ve kaybolacak.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'DGN olarak kaydedilemeyen değişiklikler: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'DGN olarak kaydetme yeni bir özelliktir. Kaydedilen dosyaya güvenmeden önce onu MicroStation\'da kontrol edin.';
+
+  @override
   String get saveCopy => 'Kopyasını kaydet…';
 
   @override
@@ -99,6 +108,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dxfFileType => 'DXF çizimi';
+
+  @override
+  String get dgnFileType => 'DGN çizimi';
 
   @override
   String get drawingsFileType => 'Çizimler';
@@ -231,6 +243,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'DXF olarak kaydet…';
+
+  @override
+  String get saveAsDgn => 'DGN olarak kaydet…';
 
   @override
   String get addShxFonts => 'SHX yazı tipleri ekle…';
