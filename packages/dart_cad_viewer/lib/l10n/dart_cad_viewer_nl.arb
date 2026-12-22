@@ -443,5 +443,22 @@
   "noteDimLine": "Kies een lijn.",
   "noteDimParallel": "Die lijnen zijn evenwijdig, dus er is geen hoek tussen.",
   "noteDimNone": "Er is nog geen maatvoering om mee door te gaan.",
-  "noteDimContinue": "Straal- en diametermaten kunnen niet worden voortgezet."
+  "noteDimContinue": "Straal- en diametermaten kunnen niet worden voortgezet.",
+  "commandPedit": "Polylijn bewerken",
+  "helpPedit": "Een polylijn bewerken: samenvoegen, breedte, hoekpunten, krommen",
+  "keywordOpen": "Openen",
+  "keywordDecurve": "Rechttrekken",
+  "keywordReverse": "Omkeren",
+  "keywordAddVertex": "Hoekpunt toevoegen",
+  "keywordRemoveVertex": "Hoekpunt verwijderen",
+  "keywordMultiple": "Meerdere",
+  "promptPedit": "Selecteer een polylijn, lijn of boog",
+  "promptPeditOption": "Kies wat u wilt wijzigen (Enter om te voltooien)",
+  "promptPeditWidth": "Geef nieuwe breedte voor alle segmenten op",
+  "promptAddVertex": "Klik op de polylijn waar een hoekpunt moet komen (Enter als u klaar bent)",
+  "promptPlaceVertex": "Geef de plaats van het nieuwe hoekpunt op",
+  "promptRemoveVertex": "Klik op een hoekpunt om het te verwijderen (Enter als u klaar bent)",
+  "notePeditUnsupported": "Alleen polylijnen, lijnen en bogen kunnen zo worden bewerkt",
+  "notePeditNoCurve": "Een kromme heeft minstens drie punten nodig",
+  "noteVertexNeeded": "De polylijn heeft de overige hoekpunten nodig"
 }

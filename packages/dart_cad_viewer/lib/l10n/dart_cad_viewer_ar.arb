@@ -443,5 +443,22 @@
   "noteDimLine": "اختر خطًا.",
   "noteDimParallel": "هذان الخطان متوازيان، فلا توجد زاوية بينهما.",
   "noteDimNone": "لا يوجد بُعد للمتابعة منه بعد.",
-  "noteDimContinue": "لا يمكن المتابعة من أبعاد نصف القطر والقطر."
+  "noteDimContinue": "لا يمكن المتابعة من أبعاد نصف القطر والقطر.",
+  "commandPedit": "تحرير الخط المتعدد",
+  "helpPedit": "تحرير خط متعدد: الوصل والعرض والرؤوس والمنحنيات",
+  "keywordOpen": "فتح",
+  "keywordDecurve": "تقويم",
+  "keywordReverse": "عكس",
+  "keywordAddVertex": "إضافة رأس",
+  "keywordRemoveVertex": "إزالة رأس",
+  "keywordMultiple": "متعدد",
+  "promptPedit": "حدد خطًا متعددًا أو خطًا أو قوسًا",
+  "promptPeditOption": "اختر ما تريد تغييره (Enter للإنهاء)",
+  "promptPeditWidth": "حدد العرض الجديد لكل المقاطع",
+  "promptAddVertex": "انقر على الخط المتعدد حيث تريد إضافة رأس (Enter عند الانتهاء)",
+  "promptPlaceVertex": "حدد موقع الرأس الجديد",
+  "promptRemoveVertex": "انقر على الرأس المراد إزالته (Enter عند الانتهاء)",
+  "notePeditUnsupported": "يمكن تحرير الخطوط المتعددة والخطوط والأقواس فقط بهذه الطريقة",
+  "notePeditNoCurve": "يحتاج المنحنى إلى ثلاث نقاط على الأقل",
+  "noteVertexNeeded": "يحتاج الخط المتعدد إلى رؤوسه المتبقية"
 }

@@ -443,5 +443,22 @@
   "noteDimLine": "कोई रेखा चुनें।",
   "noteDimParallel": "ये रेखाएँ समानांतर हैं, इसलिए इनके बीच कोई कोण नहीं है।",
   "noteDimNone": "आगे बढ़ने के लिए अभी कोई डाइमेंशन नहीं है।",
-  "noteDimContinue": "त्रिज्या और व्यास के डाइमेंशन जारी नहीं रखे जा सकते।"
+  "noteDimContinue": "त्रिज्या और व्यास के डाइमेंशन जारी नहीं रखे जा सकते।",
+  "commandPedit": "पॉलीलाइन संपादित करें",
+  "helpPedit": "पॉलीलाइन संपादित करें: जोड़ना, चौड़ाई, शीर्ष, वक्र",
+  "keywordOpen": "खोलें",
+  "keywordDecurve": "सीधा करें",
+  "keywordReverse": "उलटें",
+  "keywordAddVertex": "शीर्ष जोड़ें",
+  "keywordRemoveVertex": "शीर्ष हटाएँ",
+  "keywordMultiple": "एकाधिक",
+  "promptPedit": "एक पॉलीलाइन, रेखा या चाप चुनें",
+  "promptPeditOption": "क्या बदलना है चुनें (समाप्त करने के लिए Enter)",
+  "promptPeditWidth": "सभी खंडों के लिए नई चौड़ाई निर्दिष्ट करें",
+  "promptAddVertex": "जहाँ शीर्ष जोड़ना है वहाँ पॉलीलाइन पर क्लिक करें (पूरा होने पर Enter)",
+  "promptPlaceVertex": "नए शीर्ष का स्थान निर्दिष्ट करें",
+  "promptRemoveVertex": "हटाने के लिए शीर्ष पर क्लिक करें (पूरा होने पर Enter)",
+  "notePeditUnsupported": "केवल पॉलीलाइन, रेखाएँ और चाप इस तरह संपादित हो सकते हैं",
+  "notePeditNoCurve": "वक्र के लिए कम से कम तीन बिंदु चाहिए",
+  "noteVertexNeeded": "पॉलीलाइन को बचे हुए शीर्ष चाहिए"
 }
