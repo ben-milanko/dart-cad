@@ -1772,6 +1772,32 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get promptRectSide => '在角点的一侧单击以放置矩形';
+
+  @override
+  String get keywordTwoTangents => '两个切点和半径';
+
+  @override
+  String get keywordThreeTangents => '三个切点';
+
+  @override
+  String get promptTangentFirst => '选择与圆相切的第一个对象';
+
+  @override
+  String get promptTangentSecond => '选择与圆相切的第二个对象';
+
+  @override
+  String get promptTangentThird => '选择与圆相切的第三个对象';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return '指定圆的半径 <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported => '圆可以与直线、圆弧、圆和二维多段线相切。';
+
+  @override
+  String get noteNoTangentCircle => '没有这样的圆与这些对象相切。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3538,4 +3564,30 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptRectSide => '在角點的一側按一下以放置矩形';
+
+  @override
+  String get keywordTwoTangents => '兩個切點和半徑';
+
+  @override
+  String get keywordThreeTangents => '三個切點';
+
+  @override
+  String get promptTangentFirst => '選取與圓相切的第一個物件';
+
+  @override
+  String get promptTangentSecond => '選取與圓相切的第二個物件';
+
+  @override
+  String get promptTangentThird => '選取與圓相切的第三個物件';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return '指定圓的半徑 <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported => '圓可以與線、弧、圓和 2D 聚合線相切。';
+
+  @override
+  String get noteNoTangentCircle => '沒有這樣的圓與這些物件相切。';
 }

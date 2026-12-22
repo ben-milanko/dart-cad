@@ -30,7 +30,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 i V8';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 i V8, PDF';
 
   @override
   String get recentFiles => 'Ostatnie';
@@ -159,7 +159,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'To nie jest plik DWG, DXF ani DGN';
+  String get notADrawing => 'To nie jest plik DWG, DXF, DGN ani PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -172,7 +172,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'Upuść plik DWG, DXF lub DGN, aby go otworzyć';
+  String get dropToOpen => 'Upuść plik DWG, DXF, DGN lub PDF, aby go otworzyć';
 
   @override
   String get info => 'Info';
@@ -1266,4 +1266,196 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get styleShadedWithEdges => 'Cieniowany z krawędziami';
+
+  @override
+  String get importPdf => 'Importuj PDF…';
+
+  @override
+  String get importPdfAsDrawing => 'Importuj jako rysunek…';
+
+  @override
+  String get importPdfTitle => 'Importuj PDF';
+
+  @override
+  String get importButton => 'Importuj';
+
+  @override
+  String get importPdfPages => 'Strony';
+
+  @override
+  String importPdfThisPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'Ta strona ($pageString)';
+  }
+
+  @override
+  String importPdfAllPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Wszystkie strony ($countString)';
+  }
+
+  @override
+  String get importPdfScale => 'Skala';
+
+  @override
+  String get importPdfScaleHelp =>
+      'Skala podana na arkuszu, aby długości miały rzeczywisty rozmiar.';
+
+  @override
+  String get importPdfScaleFound => 'Znaleziona w pliku PDF.';
+
+  @override
+  String get importPdfInto => 'Importuj do';
+
+  @override
+  String get importPdfInclude => 'Uwzględnij';
+
+  @override
+  String get importPdfText => 'Tekst';
+
+  @override
+  String get importPdfFills => 'Wypełnione obszary';
+
+  @override
+  String get importPdfPictures => 'Obrazy';
+
+  @override
+  String importPdfDone(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zaimportowano $countString obiektu z $name',
+      many: 'Zaimportowano $countString obiektów z $name',
+      few: 'Zaimportowano $countString obiekty z $name',
+      one: 'Zaimportowano $countString obiekt z $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdfOnlyPictures =>
+      'To skan lub obraz, więc jego linii nie można edytować pojedynczo.';
+
+  @override
+  String importPdfLeftOut(String items) {
+    return 'Pominięto: $items';
+  }
+
+  @override
+  String importPdfNothing(String name) {
+    return 'W $name nie znaleziono nic do zaimportowania';
+  }
+
+  @override
+  String pdfNeedsPassword(String name) {
+    return 'Plik $name jest chroniony hasłem i nie można go otworzyć';
+  }
+
+  @override
+  String picturesNotSaved(String files) {
+    return 'Tych obrazów z PDF nie ma w pliku: $files';
+  }
+
+  @override
+  String get sketch => 'Szkic';
+
+  @override
+  String get sketchEdit => 'Edytuj szkic';
+
+  @override
+  String get sketchFinish => 'Zakończ';
+
+  @override
+  String get sketchConflict =>
+      'Tego nie da się pogodzić z pozostałymi wiązaniami i wymiarami.';
+
+  @override
+  String get sketchNeedless =>
+      'Szkic już to zapewnia, więc nie jest to potrzebne.';
+
+  @override
+  String get sketchHintSelect =>
+      'Kliknij linie i punkty, aby nadać im wiązania, lub je przeciągnij. Shift dodaje do wyboru.';
+
+  @override
+  String get sketchHintLine =>
+      'Klikaj początek i koniec każdej linii. Esc kończy.';
+
+  @override
+  String get sketchHintRectangle => 'Kliknij dwa przeciwległe narożniki.';
+
+  @override
+  String get sketchHintCircle => 'Kliknij środek, a potem punkt na okręgu.';
+
+  @override
+  String get sketchHintArc => 'Kliknij oba końce łuku, a potem punkt na nim.';
+
+  @override
+  String get sketchHintFillet =>
+      'Kliknij narożnik między dwiema liniami, aby go zaokrąglić.';
+
+  @override
+  String get sketchHintDimension =>
+      'Kliknij linię, okrąg lub dwa obiekty, a potem miejsce wymiaru.';
+
+  @override
+  String get sketchCoincident => 'Zgodność';
+
+  @override
+  String get sketchParallel => 'Równoległość';
+
+  @override
+  String get sketchCollinear => 'Współliniowość';
+
+  @override
+  String get sketchEqual => 'Równość';
+
+  @override
+  String get sketchSymmetric => 'Symetria';
+
+  @override
+  String get sketchConcentric => 'Koncentryczność';
+
+  @override
+  String get sketchFixed => 'Utwierdzenie';
+
+  @override
+  String get sketchConstruction => 'Konstrukcyjna';
+
+  @override
+  String get sketchConstraints => 'Wiązania';
+
+  @override
+  String get sketchPickFirst =>
+      'Wybierz linie, okręgi lub punkty, aby nadać im wiązania.';
+
+  @override
+  String get sketchDimensions => 'Wymiary';
+
+  @override
+  String get sketchDefined => 'W pełni określony';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pozostało $count swobodnego wymiaru lub położenia',
+      many: 'Pozostało $count swobodnych wymiarów lub położeń',
+      few: 'Pozostały $count swobodne wymiary lub położenia',
+      one: 'Pozostał 1 swobodny wymiar lub położenie',
+    );
+    return '$_temp0';
+  }
 }

@@ -308,4 +308,92 @@ $_points
     expect(d.simplified, {'ACAD_TABLE': 3});
     expect(d.omitted, {'ACAD_TABLE (no block)': 1});
   });
+
+  group('leaders and their notes', () {
+    const p = CadEntityProps();
+    const text = CadMText(p, text: 'Weld', position: _end, height: 3);
+    const iso = CadDimStyle('Iso', {
+      CadDimVar.textAbove: 1,
+      CadDimVar.gap: 0.5,
+      CadDimVar.scale: 2.0,
+    });
+    CadLeader to(CadEntity? note, {double under = 0, bool left = false}) =>
+        CadLeader(
+          p,
+          vertices: [
+            left ? const CadVec3(40, 0) : CadVec3.zero,
+            _end,
+            if (under > 0) _end + CadVec3(left ? -under : under, 0),
+          ],
+          style: 'Iso',
+          note: note,
+          underlined: under > 0,
+        );
+    CadDrawing drawing(List<CadEntity> all) =>
+        CadDrawing(modelSpace: all, dimStyles: {'Iso': iso});
+
+    test('belong together after a save', () {
+      const tolerance = CadTolerance(p, text: 'x', position: _end);
+      const block = CadInsert(p, block: 'B', position: _end);
+      final all = [
+        to(text),
+        to(text, under: 11),
+        to(text, under: 11, left: true),
+        to(tolerance),
+        to(block),
+        to(null),
+        text,
+        tolerance,
+        block,
+      ];
+      final d = drawing(all);
+      d.blocks['B'] = CadBlock(
+        'B',
+        entities: const [CadPoint(p, position: _end)],
+      );
+      for (final back in [_resave(d), _resave(_resave(d))]) {
+        expect(back.simplified, isEmpty);
+        final now = back.modelSpace;
+        expect(now, hasLength(all.length));
+        for (var i = 0; i < 6; i++) {
+          final was = all[i] as CadLeader, l = now[i] as CadLeader;
+          expect(l.vertices, was.vertices, reason: '$i');
+          expect(l.underlined, was.underlined);
+          expect(
+            l.note,
+            was.note == null
+                ? isNull
+                : same(now[all.indexWhere((e) => identical(e, was.note))]),
+          );
+        }
+      }
+    });
+
+    test('the file has no line under a note beside it', () {
+      final file = writeDxf(drawing([to(text), text]));
+      final tags = [for (final l in file.split('\n')) l.trim()];
+      // DIMTAD is off for this leader.
+      final at = tags.indexOf('DSTYLE');
+      expect(
+        tags.sublist(at, tags.length).join(' '),
+        contains('1070 77 1070 0'),
+      );
+    });
+
+    test('keep the line under a note in a style that has none', () {
+      final d = drawing([to(text, under: 11), text]);
+      d.dimStyles['Iso'] = const CadDimStyle('Iso');
+      final l = _resave(d).modelSpace.first as CadLeader;
+      expect(l.vertices, hasLength(3));
+      expect(l.note, isNotNull);
+    });
+
+    test('whose note is elsewhere is just a leader', () {
+      final d = _resave(drawing([to(text)]));
+      expect((d.modelSpace.single as CadLeader).note, isNull);
+      expect(d.simplified, isEmpty);
+    });
+  });
 }
+
+const _end = CadVec3(20, 20);

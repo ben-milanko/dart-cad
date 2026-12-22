@@ -531,5 +531,13 @@
   "promptRectArea": "Fläche des Rechtecks eingeben",
   "promptRectWidth": "Breite des Rechtecks angeben",
   "promptRectHeight": "Höhe des Rechtecks angeben",
-  "promptRectSide": "Auf die Seite der Ecke klicken, auf der das Rechteck liegen soll"
+  "promptRectSide": "Auf die Seite der Ecke klicken, auf der das Rechteck liegen soll",
+  "keywordTwoTangents": "2 Tangenten, Radius",
+  "keywordThreeTangents": "3 Tangenten",
+  "promptTangentFirst": "Erstes Objekt wählen, das der Kreis berührt",
+  "promptTangentSecond": "Zweites Objekt wählen, das der Kreis berührt",
+  "promptTangentThird": "Drittes Objekt wählen, das der Kreis berührt",
+  "promptTangentRadius": "Radius des Kreises angeben <{radius}>",
+  "noteTangentUnsupported": "Ein Kreis kann Linien, Bögen, Kreise und 2D-Polylinien berühren.",
+  "noteNoTangentCircle": "Kein solcher Kreis berührt diese Objekte."
 }

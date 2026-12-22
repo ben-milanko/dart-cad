@@ -87,6 +87,7 @@ class CadMultiLeader {
                 splined: splined,
                 arrowSize: arrowSize,
                 arrowBlock: arrowBlock,
+                note: content,
               ),
       ?content,
     ];

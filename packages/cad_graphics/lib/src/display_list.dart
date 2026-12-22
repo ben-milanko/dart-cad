@@ -241,13 +241,42 @@ class CadClipGroup extends CadPrimitive {
 
 /// A filled area; rings use the even-odd rule.
 class CadFill extends CadPrimitive {
-  CadFill(super.layer, super.color, this.rings, {this.arcs});
+  CadFill(
+    super.layer,
+    super.color,
+    this.rings, {
+    this.arcs,
+    this.isBand = false,
+  });
 
   /// Each ring is interleaved x, y, implicitly closed.
   final List<Float64List> rings;
 
   /// The true curves in each of [rings] (see [CadStroke.arcs]).
   final List<List<CadArcSpan>?>? arcs;
+
+  /// Whether this is part of a line with a width of its own. Such a line is
+  /// never drawn thinner than one without.
+  final bool isBand;
+
+  /// The average distance across a band.
+  late final double thickness = () {
+    var area = 0.0, length = 0.0;
+    for (final (k, r) in rings.indexed) {
+      var twice = 0.0;
+      for (var i = 0; i + 1 < r.length; i += 2) {
+        final j = (i + 2) % r.length;
+        // From the first corner, to keep the precision of big coordinates.
+        final x0 = r[i] - r[0], y0 = r[i + 1] - r[1];
+        final x1 = r[j] - r[0], y1 = r[j + 1] - r[1];
+        twice += x0 * y1 - x1 * y0;
+        length += math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+      }
+      // The rings after the first are holes.
+      area += k == 0 ? twice.abs() : -twice.abs();
+    }
+    return length > 0 ? area.abs() / length : 0.0;
+  }();
 
   @override
   late final CadBounds bounds = () {

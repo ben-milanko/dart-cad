@@ -188,8 +188,12 @@ class SheetMetalModel extends ChangeNotifier {
 
   /// Whether closing would lose anything: a part starts unsaved, but
   /// nothing is lost until it has been worked on.
-  bool get dirty => !_saved && (_undo.isNotEmpty || _redo.isNotEmpty);
+  bool get dirty =>
+      !_saved && (_started || _undo.isNotEmpty || _redo.isNotEmpty);
   bool _saved = false;
+
+  /// Drawn here, so that it is lost with the part.
+  bool _started = false;
 
   void markSaved(SheetMetalPart part) {
     if (!identical(part, _part)) return;
@@ -210,7 +214,7 @@ class SheetMetalModel extends ChangeNotifier {
   /// can't be made. Returns whether it was applied.
   bool change(SheetMetalPart Function(SheetMetalPart) change) {
     try {
-      final next = change(_part);
+      final next = change(_part).followSketches();
       _solve(next);
       _undo.add(_part);
       _redo.clear();
@@ -224,6 +228,30 @@ class SheetMetalModel extends ChangeNotifier {
     }
     notifyListeners();
     return true;
+  }
+
+  /// Starts a plate of the outline in [sketch], 2 mm thick. Throws a
+  /// [SheetMetalException] when it has none.
+  factory SheetMetalModel.fromSketch(Sketch sketch, CadUnits units) {
+    final mm = unitsPerMm(units);
+    // Any plate will do for the sketch to take the place of.
+    final part = SheetMetalPart(
+      outline: rectangleLoop(0, 0, mm, mm),
+      thickness: 2 * mm,
+    );
+    return SheetMetalModel(part.withSketch(sketch), units: units)
+      .._started = true;
+  }
+
+  /// The sketch of the selected piece, or a new one for it.
+  Sketch get sketch => _part.sketchAt(_selected);
+
+  /// Shapes the selected piece with [sketch]. False when it can't be, which
+  /// [error] explains.
+  bool applySketch(Sketch sketch) {
+    final done = change((p) => p.withSketch(sketch, path: _selected));
+    if (done) _hole = null;
+    return done;
   }
 
   /// Adds a flange to an edge, 20 mm long or as long as its bend needs,

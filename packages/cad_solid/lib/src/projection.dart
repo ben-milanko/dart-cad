@@ -121,10 +121,8 @@ class _Projector {
     final n = mesh.triangleCount;
     facing = Int8List(n);
     for (var i = 0; i < n; i++) {
-      final (a, b, c) = _corners(i);
-      final normal = (b - a).cross(c - a);
       // The sine of the angle to the line of sight.
-      final z = normal.length == 0 ? 0.0 : normal.z / normal.length;
+      final z = mesh.normals[i].dot(view.z);
       facing[i] = z.abs() < 1e-6 ? 0 : z.sign.toInt();
     }
     // What hides a line in a closed mesh always faces the viewer.
@@ -244,6 +242,7 @@ class _Projector {
       if (from >= to) continue;
       // How far the triangle's plane is in front.
       final n = (q - p).cross(r - p);
+      if (n.z == 0) continue;
       double ahead(double t) {
         final x = a + d * t - p;
         return -(n.x * x.x + n.y * x.y) / n.z - x.z;

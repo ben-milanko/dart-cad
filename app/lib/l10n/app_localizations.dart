@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// Start screen hint on phones: the formats the app reads. Keep the format names.
   ///
   /// In en, this message translates to:
-  /// **'DWG R13–2018, DXF, DGN V7 and V8'**
+  /// **'DWG R13–2018, DXF, DGN V7 and V8, PDF'**
   String get supportedFormats;
 
   /// Heading of the recent files list.
@@ -347,7 +347,7 @@ abstract class AppLocalizations {
   /// Reason a file cannot be opened.
   ///
   /// In en, this message translates to:
-  /// **'Not a DWG, DXF or DGN file'**
+  /// **'Not a DWG, DXF, DGN or PDF file'**
   String get notADrawing;
 
   /// Error banner; error is a system message.
@@ -365,7 +365,7 @@ abstract class AppLocalizations {
   /// Shown while a file is dragged over the window.
   ///
   /// In en, this message translates to:
-  /// **'Drop a DWG, DXF or DGN file to open it'**
+  /// **'Drop a DWG, DXF, DGN or PDF file to open it'**
   String get dropToOpen;
 
   /// Button on the error banner: opens drawing info.
@@ -2275,6 +2275,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shaded with edges'**
   String get styleShadedWithEdges;
+
+  /// File menu item, and tooltip of a button on the page that shows a PDF: turns a PDF's pages into objects of a drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Import PDF…'**
+  String get importPdf;
+
+  /// Button on the page that shows a PDF: turns its pages into objects of a drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Import as drawing…'**
+  String get importPdfAsDrawing;
+
+  /// Title of the dialog that asks what to import from a PDF, and name of that change for Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Import PDF'**
+  String get importPdfTitle;
+
+  /// Button that imports from the PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importButton;
+
+  /// Label of the choice of pages to import from a PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get importPdfPages;
+
+  /// Choice of pages: only the one being looked at. page is its number.
+  ///
+  /// In en, this message translates to:
+  /// **'This page ({page})'**
+  String importPdfThisPage(int page);
+
+  /// Choice of pages to import. count is at least 2.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} pages'**
+  String importPdfAllPages(int count);
+
+  /// Label of the field for a PDF page's scale, a number after 1:.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale'**
+  String get importPdfScale;
+
+  /// Help under the scale field.
+  ///
+  /// In en, this message translates to:
+  /// **'The scale printed on the sheet, so that lengths come out at their real size.'**
+  String get importPdfScaleHelp;
+
+  /// Help under the scale field while it has the scale the PDF itself gives.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in the PDF.'**
+  String get importPdfScaleFound;
+
+  /// Label of the choice between a new drawing and the open one.
+  ///
+  /// In en, this message translates to:
+  /// **'Import into'**
+  String get importPdfInto;
+
+  /// Heading over what to import from a PDF: text, filled areas, pictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get importPdfInclude;
+
+  /// What to import from a PDF: its text.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get importPdfText;
+
+  /// What to import from a PDF: its filled areas.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled areas'**
+  String get importPdfFills;
+
+  /// What to import from a PDF: its pictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get importPdfPictures;
+
+  /// Message after importing from a PDF. name is its file name.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 object imported from {name}} other{{count} objects imported from {name}}}'**
+  String importPdfDone(int count, String name);
+
+  /// Added to the message after importing when the PDF had nothing but pictures.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a scan or a picture, so its lines can\'t be edited one by one.'**
+  String get importPdfOnlyPictures;
+
+  /// Added to the message after importing. items is a list of kinds of content with how many of each, in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out: {items}'**
+  String importPdfLeftOut(String items);
+
+  /// Message when a PDF's pages were empty. name is its file name.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to import was found in {name}'**
+  String importPdfNothing(String name);
+
+  /// Error message. name is a PDF's file name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is protected with a password, so it can\'t be opened'**
+  String pdfNeedsPassword(String name);
+
+  /// Added to the message after saving a drawing, when pictures imported from a PDF couldn't be written beside it. files is a list of file names.
+  ///
+  /// In en, this message translates to:
+  /// **'These pictures from the PDF aren\'t in the file: {files}'**
+  String picturesNotSaved(String files);
+
+  /// Title of the page where a part's flat outline is drawn
+  ///
+  /// In en, this message translates to:
+  /// **'Sketch'**
+  String get sketch;
+
+  /// Button in the sheet metal panel that opens the sketch of the selected piece
+  ///
+  /// In en, this message translates to:
+  /// **'Edit sketch'**
+  String get sketchEdit;
+
+  /// Button that closes the sketch and updates the part
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get sketchFinish;
+
+  /// Message when a constraint or size is refused in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'That can\'t hold together with the other constraints and dimensions.'**
+  String get sketchConflict;
+
+  /// Message when a constraint or dimension in a sketch would add nothing
+  ///
+  /// In en, this message translates to:
+  /// **'The sketch already does that, so it isn\'t needed.'**
+  String get sketchNeedless;
+
+  /// Hint at the bottom of a sketch while selecting
+  ///
+  /// In en, this message translates to:
+  /// **'Click lines and points to constrain them, or drag them. Shift adds to the selection.'**
+  String get sketchHintSelect;
+
+  /// Hint while drawing lines in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click where each line starts and ends. Esc stops.'**
+  String get sketchHintLine;
+
+  /// Hint while drawing a rectangle in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click two opposite corners.'**
+  String get sketchHintRectangle;
+
+  /// Hint while drawing a circle in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click the center, then a point on the circle.'**
+  String get sketchHintCircle;
+
+  /// Hint while drawing an arc in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click both ends of the arc, then a point on it.'**
+  String get sketchHintArc;
+
+  /// Hint while rounding corners in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click a corner between two lines to round it.'**
+  String get sketchHintFillet;
+
+  /// Hint while adding dimensions to a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click a line, a circle, or two things, then where the dimension goes.'**
+  String get sketchHintDimension;
+
+  /// Constraint in a sketch: two points in one place, or a point on a line or circle
+  ///
+  /// In en, this message translates to:
+  /// **'Coincident'**
+  String get sketchCoincident;
+
+  /// Constraint in a sketch: two lines run the same way
+  ///
+  /// In en, this message translates to:
+  /// **'Parallel'**
+  String get sketchParallel;
+
+  /// Constraint in a sketch: two lines lie on one line
+  ///
+  /// In en, this message translates to:
+  /// **'Collinear'**
+  String get sketchCollinear;
+
+  /// Constraint in a sketch: two lines of one length or two circles of one radius
+  ///
+  /// In en, this message translates to:
+  /// **'Equal'**
+  String get sketchEqual;
+
+  /// Constraint in a sketch: two points mirrored in a line
+  ///
+  /// In en, this message translates to:
+  /// **'Symmetric'**
+  String get sketchSymmetric;
+
+  /// Constraint in a sketch: two circles or arcs with one center
+  ///
+  /// In en, this message translates to:
+  /// **'Concentric'**
+  String get sketchConcentric;
+
+  /// Constraint in a sketch: a point that can't move
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get sketchFixed;
+
+  /// Switch in a sketch: the selected lines only help to place others and are not cut
+  ///
+  /// In en, this message translates to:
+  /// **'Construction'**
+  String get sketchConstruction;
+
+  /// Heading of the constraints in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Constraints'**
+  String get sketchConstraints;
+
+  /// Under the constraints heading when nothing is selected in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Select lines, circles or points to constrain them.'**
+  String get sketchPickFirst;
+
+  /// Heading of the list of sizes in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions'**
+  String get sketchDimensions;
+
+  /// Status of a sketch in which nothing can move any more
+  ///
+  /// In en, this message translates to:
+  /// **'Fully defined'**
+  String get sketchDefined;
+
+  /// Status of a sketch: how many more dimensions or constraints it takes to pin everything down
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}'**
+  String sketchFree(int count);
 }
 
 class _AppLocalizationsDelegate

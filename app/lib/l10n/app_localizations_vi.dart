@@ -30,7 +30,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 và V8';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 và V8, PDF';
 
   @override
   String get recentFiles => 'Gần đây';
@@ -154,7 +154,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'Không phải tệp DWG, DXF hoặc DGN';
+  String get notADrawing => 'Không phải tệp DWG, DXF, DGN hoặc PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -167,7 +167,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'Thả tệp DWG, DXF hoặc DGN để mở';
+  String get dropToOpen => 'Thả tệp DWG, DXF, DGN hoặc PDF để mở';
 
   @override
   String get info => 'Thông tin';
@@ -1251,4 +1251,189 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get styleShadedWithEdges => 'Tô bóng có cạnh';
+
+  @override
+  String get importPdf => 'Nhập PDF…';
+
+  @override
+  String get importPdfAsDrawing => 'Nhập thành bản vẽ…';
+
+  @override
+  String get importPdfTitle => 'Nhập PDF';
+
+  @override
+  String get importButton => 'Nhập';
+
+  @override
+  String get importPdfPages => 'Trang';
+
+  @override
+  String importPdfThisPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'Trang này ($pageString)';
+  }
+
+  @override
+  String importPdfAllPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Tất cả $countString trang';
+  }
+
+  @override
+  String get importPdfScale => 'Tỷ lệ';
+
+  @override
+  String get importPdfScaleHelp =>
+      'Tỷ lệ ghi trên tờ bản vẽ, để chiều dài đúng kích thước thật.';
+
+  @override
+  String get importPdfScaleFound => 'Tìm thấy trong PDF.';
+
+  @override
+  String get importPdfInto => 'Nhập vào';
+
+  @override
+  String get importPdfInclude => 'Bao gồm';
+
+  @override
+  String get importPdfText => 'Văn bản';
+
+  @override
+  String get importPdfFills => 'Vùng tô';
+
+  @override
+  String get importPdfPictures => 'Hình ảnh';
+
+  @override
+  String importPdfDone(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã nhập $countString đối tượng từ $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdfOnlyPictures =>
+      'Đây là bản quét hoặc hình ảnh nên không thể chỉnh sửa từng đường.';
+
+  @override
+  String importPdfLeftOut(String items) {
+    return 'Bị bỏ qua: $items';
+  }
+
+  @override
+  String importPdfNothing(String name) {
+    return 'Không tìm thấy gì để nhập trong $name';
+  }
+
+  @override
+  String pdfNeedsPassword(String name) {
+    return '$name được bảo vệ bằng mật khẩu nên không thể mở';
+  }
+
+  @override
+  String picturesNotSaved(String files) {
+    return 'Các hình ảnh này từ PDF không có trong tệp: $files';
+  }
+
+  @override
+  String get sketch => 'Phác thảo';
+
+  @override
+  String get sketchEdit => 'Sửa phác thảo';
+
+  @override
+  String get sketchFinish => 'Hoàn tất';
+
+  @override
+  String get sketchConflict =>
+      'Điều đó không thể đúng cùng với các ràng buộc và kích thước khác.';
+
+  @override
+  String get sketchNeedless =>
+      'Phác thảo đã đảm bảo điều đó nên không cần thêm.';
+
+  @override
+  String get sketchHintSelect =>
+      'Nhấp vào đường và điểm để ràng buộc, hoặc kéo chúng. Shift để chọn thêm.';
+
+  @override
+  String get sketchHintLine =>
+      'Nhấp vào điểm đầu và điểm cuối của mỗi đường. Esc để dừng.';
+
+  @override
+  String get sketchHintRectangle => 'Nhấp vào hai góc đối diện.';
+
+  @override
+  String get sketchHintCircle => 'Nhấp vào tâm, rồi một điểm trên đường tròn.';
+
+  @override
+  String get sketchHintArc => 'Nhấp vào hai đầu cung, rồi một điểm trên cung.';
+
+  @override
+  String get sketchHintFillet => 'Nhấp vào góc giữa hai đường để bo tròn.';
+
+  @override
+  String get sketchHintDimension =>
+      'Nhấp vào một đường, một đường tròn hoặc hai đối tượng, rồi vị trí đặt kích thước.';
+
+  @override
+  String get sketchCoincident => 'Trùng nhau';
+
+  @override
+  String get sketchParallel => 'Song song';
+
+  @override
+  String get sketchCollinear => 'Thẳng hàng';
+
+  @override
+  String get sketchEqual => 'Bằng nhau';
+
+  @override
+  String get sketchSymmetric => 'Đối xứng';
+
+  @override
+  String get sketchConcentric => 'Đồng tâm';
+
+  @override
+  String get sketchFixed => 'Cố định';
+
+  @override
+  String get sketchConstruction => 'Đường dựng';
+
+  @override
+  String get sketchConstraints => 'Ràng buộc';
+
+  @override
+  String get sketchPickFirst =>
+      'Chọn đường, đường tròn hoặc điểm để ràng buộc.';
+
+  @override
+  String get sketchDimensions => 'Kích thước';
+
+  @override
+  String get sketchDefined => 'Đã xác định đầy đủ';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $count kích thước hoặc vị trí tự do',
+    );
+    return '$_temp0';
+  }
 }

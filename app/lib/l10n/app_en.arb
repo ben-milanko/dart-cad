@@ -25,7 +25,7 @@
       }
     }
   },
-  "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8",
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8, PDF",
   "@supportedFormats": {
     "description": "Start screen hint on phones: the formats the app reads. Keep the format names."
   },
@@ -207,7 +207,7 @@
       }
     }
   },
-  "notADrawing": "Not a DWG, DXF or DGN file",
+  "notADrawing": "Not a DWG, DXF, DGN or PDF file",
   "@notADrawing": {
     "description": "Reason a file cannot be opened."
   },
@@ -232,7 +232,7 @@
       }
     }
   },
-  "dropToOpen": "Drop a DWG, DXF or DGN file to open it",
+  "dropToOpen": "Drop a DWG, DXF, DGN or PDF file to open it",
   "@dropToOpen": {
     "description": "Shown while a file is dragged over the window."
   },
@@ -1662,5 +1662,235 @@
   "styleShadedWithEdges": "Shaded with edges",
   "@styleShadedWithEdges": {
     "description": "3D view style: coloured faces with their edges."
+  },
+  "importPdf": "Import PDF…",
+  "@importPdf": {
+    "description": "File menu item, and tooltip of a button on the page that shows a PDF: turns a PDF's pages into objects of a drawing."
+  },
+  "importPdfAsDrawing": "Import as drawing…",
+  "@importPdfAsDrawing": {
+    "description": "Button on the page that shows a PDF: turns its pages into objects of a drawing."
+  },
+  "importPdfTitle": "Import PDF",
+  "@importPdfTitle": {
+    "description": "Title of the dialog that asks what to import from a PDF, and name of that change for Undo."
+  },
+  "importButton": "Import",
+  "@importButton": {
+    "description": "Button that imports from the PDF."
+  },
+  "importPdfPages": "Pages",
+  "@importPdfPages": {
+    "description": "Label of the choice of pages to import from a PDF."
+  },
+  "importPdfThisPage": "This page ({page})",
+  "@importPdfThisPage": {
+    "description": "Choice of pages: only the one being looked at. page is its number.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importPdfAllPages": "All {count} pages",
+  "@importPdfAllPages": {
+    "description": "Choice of pages to import. count is at least 2.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "importPdfScale": "Scale",
+  "@importPdfScale": {
+    "description": "Label of the field for a PDF page's scale, a number after 1:."
+  },
+  "importPdfScaleHelp": "The scale printed on the sheet, so that lengths come out at their real size.",
+  "@importPdfScaleHelp": {
+    "description": "Help under the scale field."
+  },
+  "importPdfScaleFound": "Found in the PDF.",
+  "@importPdfScaleFound": {
+    "description": "Help under the scale field while it has the scale the PDF itself gives."
+  },
+  "importPdfInto": "Import into",
+  "@importPdfInto": {
+    "description": "Label of the choice between a new drawing and the open one."
+  },
+  "importPdfInclude": "Include",
+  "@importPdfInclude": {
+    "description": "Heading over what to import from a PDF: text, filled areas, pictures."
+  },
+  "importPdfText": "Text",
+  "@importPdfText": {
+    "description": "What to import from a PDF: its text."
+  },
+  "importPdfFills": "Filled areas",
+  "@importPdfFills": {
+    "description": "What to import from a PDF: its filled areas."
+  },
+  "importPdfPictures": "Pictures",
+  "@importPdfPictures": {
+    "description": "What to import from a PDF: its pictures."
+  },
+  "importPdfDone": "{count, plural, =1{1 object imported from {name}} other{{count} objects imported from {name}}}",
+  "@importPdfDone": {
+    "description": "Message after importing from a PDF. name is its file name.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importPdfOnlyPictures": "This is a scan or a picture, so its lines can't be edited one by one.",
+  "@importPdfOnlyPictures": {
+    "description": "Added to the message after importing when the PDF had nothing but pictures."
+  },
+  "importPdfLeftOut": "Left out: {items}",
+  "@importPdfLeftOut": {
+    "description": "Added to the message after importing. items is a list of kinds of content with how many of each, in English.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "importPdfNothing": "Nothing to import was found in {name}",
+  "@importPdfNothing": {
+    "description": "Message when a PDF's pages were empty. name is its file name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfNeedsPassword": "{name} is protected with a password, so it can't be opened",
+  "@pdfNeedsPassword": {
+    "description": "Error message. name is a PDF's file name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "picturesNotSaved": "These pictures from the PDF aren't in the file: {files}",
+  "@picturesNotSaved": {
+    "description": "Added to the message after saving a drawing, when pictures imported from a PDF couldn't be written beside it. files is a list of file names.",
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "sketch": "Sketch",
+  "@sketch": {
+    "description": "Title of the page where a part's flat outline is drawn"
+  },
+  "sketchEdit": "Edit sketch",
+  "@sketchEdit": {
+    "description": "Button in the sheet metal panel that opens the sketch of the selected piece"
+  },
+  "sketchFinish": "Finish",
+  "@sketchFinish": {
+    "description": "Button that closes the sketch and updates the part"
+  },
+  "sketchConflict": "That can't hold together with the other constraints and dimensions.",
+  "@sketchConflict": {
+    "description": "Message when a constraint or size is refused in a sketch"
+  },
+  "sketchNeedless": "The sketch already does that, so it isn't needed.",
+  "@sketchNeedless": {
+    "description": "Message when a constraint or dimension in a sketch would add nothing"
+  },
+  "sketchHintSelect": "Click lines and points to constrain them, or drag them. Shift adds to the selection.",
+  "@sketchHintSelect": {
+    "description": "Hint at the bottom of a sketch while selecting"
+  },
+  "sketchHintLine": "Click where each line starts and ends. Esc stops.",
+  "@sketchHintLine": {
+    "description": "Hint while drawing lines in a sketch"
+  },
+  "sketchHintRectangle": "Click two opposite corners.",
+  "@sketchHintRectangle": {
+    "description": "Hint while drawing a rectangle in a sketch"
+  },
+  "sketchHintCircle": "Click the center, then a point on the circle.",
+  "@sketchHintCircle": {
+    "description": "Hint while drawing a circle in a sketch"
+  },
+  "sketchHintArc": "Click both ends of the arc, then a point on it.",
+  "@sketchHintArc": {
+    "description": "Hint while drawing an arc in a sketch"
+  },
+  "sketchHintFillet": "Click a corner between two lines to round it.",
+  "@sketchHintFillet": {
+    "description": "Hint while rounding corners in a sketch"
+  },
+  "sketchHintDimension": "Click a line, a circle, or two things, then where the dimension goes.",
+  "@sketchHintDimension": {
+    "description": "Hint while adding dimensions to a sketch"
+  },
+  "sketchCoincident": "Coincident",
+  "@sketchCoincident": {
+    "description": "Constraint in a sketch: two points in one place, or a point on a line or circle"
+  },
+  "sketchParallel": "Parallel",
+  "@sketchParallel": {
+    "description": "Constraint in a sketch: two lines run the same way"
+  },
+  "sketchCollinear": "Collinear",
+  "@sketchCollinear": {
+    "description": "Constraint in a sketch: two lines lie on one line"
+  },
+  "sketchEqual": "Equal",
+  "@sketchEqual": {
+    "description": "Constraint in a sketch: two lines of one length or two circles of one radius"
+  },
+  "sketchSymmetric": "Symmetric",
+  "@sketchSymmetric": {
+    "description": "Constraint in a sketch: two points mirrored in a line"
+  },
+  "sketchConcentric": "Concentric",
+  "@sketchConcentric": {
+    "description": "Constraint in a sketch: two circles or arcs with one center"
+  },
+  "sketchFixed": "Fixed",
+  "@sketchFixed": {
+    "description": "Constraint in a sketch: a point that can't move"
+  },
+  "sketchConstruction": "Construction",
+  "@sketchConstruction": {
+    "description": "Switch in a sketch: the selected lines only help to place others and are not cut"
+  },
+  "sketchConstraints": "Constraints",
+  "@sketchConstraints": {
+    "description": "Heading of the constraints in a sketch"
+  },
+  "sketchPickFirst": "Select lines, circles or points to constrain them.",
+  "@sketchPickFirst": {
+    "description": "Under the constraints heading when nothing is selected in a sketch"
+  },
+  "sketchDimensions": "Dimensions",
+  "@sketchDimensions": {
+    "description": "Heading of the list of sizes in a sketch"
+  },
+  "sketchDefined": "Fully defined",
+  "@sketchDefined": {
+    "description": "Status of a sketch in which nothing can move any more"
+  },
+  "sketchFree": "{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}",
+  "@sketchFree": {
+    "description": "Status of a sketch: how many more dimensions or constraints it takes to pin everything down",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

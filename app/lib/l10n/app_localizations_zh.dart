@@ -30,7 +30,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8';
+  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8、PDF';
 
   @override
   String get recentFiles => '最近使用';
@@ -151,7 +151,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => '不是 DWG、DXF 或 DGN 文件';
+  String get notADrawing => '不是 DWG、DXF、DGN 或 PDF 文件';
 
   @override
   String couldNotRead(String name, String error) {
@@ -164,7 +164,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => '拖放 DWG、DXF 或 DGN 文件以打开';
+  String get dropToOpen => '拖放 DWG、DXF、DGN 或 PDF 文件以打开';
 
   @override
   String get info => '信息';
@@ -1241,6 +1241,183 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get styleShadedWithEdges => '带边缘着色';
+
+  @override
+  String get importPdf => '导入 PDF…';
+
+  @override
+  String get importPdfAsDrawing => '导入为图形…';
+
+  @override
+  String get importPdfTitle => '导入 PDF';
+
+  @override
+  String get importButton => '导入';
+
+  @override
+  String get importPdfPages => '页面';
+
+  @override
+  String importPdfThisPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return '此页（$pageString）';
+  }
+
+  @override
+  String importPdfAllPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '全部 $countString 页';
+  }
+
+  @override
+  String get importPdfScale => '比例';
+
+  @override
+  String get importPdfScaleHelp => '图纸上标注的比例，使长度为实际尺寸。';
+
+  @override
+  String get importPdfScaleFound => '从 PDF 中获取。';
+
+  @override
+  String get importPdfInto => '导入到';
+
+  @override
+  String get importPdfInclude => '包括';
+
+  @override
+  String get importPdfText => '文字';
+
+  @override
+  String get importPdfFills => '填充区域';
+
+  @override
+  String get importPdfPictures => '图像';
+
+  @override
+  String importPdfDone(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已从 $name 导入 $countString 个对象',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdfOnlyPictures => '这是扫描件或图像，因此无法逐条编辑其中的线。';
+
+  @override
+  String importPdfLeftOut(String items) {
+    return '未包含：$items';
+  }
+
+  @override
+  String importPdfNothing(String name) {
+    return '在 $name 中未找到可导入的内容';
+  }
+
+  @override
+  String pdfNeedsPassword(String name) {
+    return '$name 受密码保护，无法打开';
+  }
+
+  @override
+  String picturesNotSaved(String files) {
+    return '文件中不含 PDF 的以下图像：$files';
+  }
+
+  @override
+  String get sketch => '草图';
+
+  @override
+  String get sketchEdit => '编辑草图';
+
+  @override
+  String get sketchFinish => '完成';
+
+  @override
+  String get sketchConflict => '这与其他约束和尺寸无法同时成立。';
+
+  @override
+  String get sketchNeedless => '草图已满足此条件，无需添加。';
+
+  @override
+  String get sketchHintSelect => '单击直线和点以添加约束，或拖动它们。按住 Shift 可添加到选择。';
+
+  @override
+  String get sketchHintLine => '单击每条直线的起点和终点。按 Esc 结束。';
+
+  @override
+  String get sketchHintRectangle => '单击两个对角点。';
+
+  @override
+  String get sketchHintCircle => '单击圆心，然后单击圆上一点。';
+
+  @override
+  String get sketchHintArc => '单击圆弧的两个端点，然后单击弧上一点。';
+
+  @override
+  String get sketchHintFillet => '单击两条直线之间的角以倒圆。';
+
+  @override
+  String get sketchHintDimension => '单击一条直线、一个圆或两个对象，然后单击尺寸位置。';
+
+  @override
+  String get sketchCoincident => '重合';
+
+  @override
+  String get sketchParallel => '平行';
+
+  @override
+  String get sketchCollinear => '共线';
+
+  @override
+  String get sketchEqual => '相等';
+
+  @override
+  String get sketchSymmetric => '对称';
+
+  @override
+  String get sketchConcentric => '同心';
+
+  @override
+  String get sketchFixed => '固定';
+
+  @override
+  String get sketchConstruction => '构造线';
+
+  @override
+  String get sketchConstraints => '约束';
+
+  @override
+  String get sketchPickFirst => '选择直线、圆或点以添加约束。';
+
+  @override
+  String get sketchDimensions => '尺寸';
+
+  @override
+  String get sketchDefined => '已完全定义';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个尺寸或位置未确定',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1265,7 +1442,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8';
+  String get supportedFormats => 'DWG R13–2018、DXF、DGN V7 和 V8、PDF';
 
   @override
   String get recentFiles => '最近使用';
@@ -1386,7 +1563,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get notADrawing => '不是 DWG、DXF 或 DGN 檔案';
+  String get notADrawing => '不是 DWG、DXF、DGN 或 PDF 檔案';
 
   @override
   String couldNotRead(String name, String error) {
@@ -1399,7 +1576,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get dropToOpen => '拖放 DWG、DXF 或 DGN 檔案以開啟';
+  String get dropToOpen => '拖放 DWG、DXF、DGN 或 PDF 檔案以開啟';
 
   @override
   String get info => '資訊';
@@ -2476,4 +2653,181 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get styleShadedWithEdges => '描影含邊緣';
+
+  @override
+  String get importPdf => '匯入 PDF…';
+
+  @override
+  String get importPdfAsDrawing => '匯入為圖面…';
+
+  @override
+  String get importPdfTitle => '匯入 PDF';
+
+  @override
+  String get importButton => '匯入';
+
+  @override
+  String get importPdfPages => '頁面';
+
+  @override
+  String importPdfThisPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return '此頁（$pageString）';
+  }
+
+  @override
+  String importPdfAllPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '全部 $countString 頁';
+  }
+
+  @override
+  String get importPdfScale => '比例';
+
+  @override
+  String get importPdfScaleHelp => '圖紙上標註的比例，使長度為實際尺寸。';
+
+  @override
+  String get importPdfScaleFound => '從 PDF 中取得。';
+
+  @override
+  String get importPdfInto => '匯入到';
+
+  @override
+  String get importPdfInclude => '包括';
+
+  @override
+  String get importPdfText => '文字';
+
+  @override
+  String get importPdfFills => '填滿區域';
+
+  @override
+  String get importPdfPictures => '影像';
+
+  @override
+  String importPdfDone(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已從 $name 匯入 $countString 個物件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdfOnlyPictures => '這是掃描件或影像，因此無法逐條編輯其中的線。';
+
+  @override
+  String importPdfLeftOut(String items) {
+    return '未包含：$items';
+  }
+
+  @override
+  String importPdfNothing(String name) {
+    return '在 $name 中找不到可匯入的內容';
+  }
+
+  @override
+  String pdfNeedsPassword(String name) {
+    return '$name 受密碼保護，無法開啟';
+  }
+
+  @override
+  String picturesNotSaved(String files) {
+    return '檔案中不含 PDF 的以下影像：$files';
+  }
+
+  @override
+  String get sketch => '草圖';
+
+  @override
+  String get sketchEdit => '編輯草圖';
+
+  @override
+  String get sketchFinish => '完成';
+
+  @override
+  String get sketchConflict => '這與其他約束和尺寸無法同時成立。';
+
+  @override
+  String get sketchNeedless => '草圖已滿足此條件，不需要新增。';
+
+  @override
+  String get sketchHintSelect => '按一下直線和點以加上約束，或拖曳它們。按住 Shift 可加入選取。';
+
+  @override
+  String get sketchHintLine => '按一下每條直線的起點和終點。按 Esc 結束。';
+
+  @override
+  String get sketchHintRectangle => '按一下兩個對角點。';
+
+  @override
+  String get sketchHintCircle => '按一下圓心，再按一下圓上一點。';
+
+  @override
+  String get sketchHintArc => '按一下圓弧的兩個端點，再按一下弧上一點。';
+
+  @override
+  String get sketchHintFillet => '按一下兩條直線之間的角以倒圓角。';
+
+  @override
+  String get sketchHintDimension => '按一下一條直線、一個圓或兩個物件，再按一下尺寸位置。';
+
+  @override
+  String get sketchCoincident => '重合';
+
+  @override
+  String get sketchParallel => '平行';
+
+  @override
+  String get sketchCollinear => '共線';
+
+  @override
+  String get sketchEqual => '相等';
+
+  @override
+  String get sketchSymmetric => '對稱';
+
+  @override
+  String get sketchConcentric => '同心';
+
+  @override
+  String get sketchFixed => '固定';
+
+  @override
+  String get sketchConstruction => '建構線';
+
+  @override
+  String get sketchConstraints => '約束';
+
+  @override
+  String get sketchPickFirst => '選取直線、圓或點以加上約束。';
+
+  @override
+  String get sketchDimensions => '尺寸';
+
+  @override
+  String get sketchDefined => '已完全定義';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '還有 $count 個尺寸或位置未確定',
+    );
+    return '$_temp0';
+  }
 }
