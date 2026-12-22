@@ -66,8 +66,12 @@ String contentOf(CadPdfResult r, [int index = 0]) {
 }
 
 /// A TrueType font showing each of [runes] as the same box, 1 em wide, with
-/// [extra] tables.
-Uint8List boxFont(List<int> runes, {Map<String, Uint8List> extra = const {}}) {
+/// [extra] tables. One corner is a curve when [round].
+Uint8List boxFont(
+  List<int> runes, {
+  Map<String, Uint8List> extra = const {},
+  bool round = false,
+}) {
   Uint8List words(List<int> w) {
     final b = ByteData(w.length * 2);
     for (final (i, v) in w.indexed) {
@@ -79,7 +83,7 @@ Uint8List boxFont(List<int> runes, {Map<String, Uint8List> extra = const {}}) {
   runes = [...runes]..sort();
   final glyph = words([
     1, 0, 0, 1000, 700, 3, 0, // one contour of 4 points, no instructions
-    0x0101, 0x0101, // on the curve
+    0x0101, round ? 0x0001 : 0x0101, // on the curve
     0, 1000, 0, (-1000), // x steps
     0, 0, 700, 0, // y steps
   ]);

@@ -118,6 +118,7 @@ void main() {
       bool clipped = true,
       double height = 40,
       int displayFlags = 7,
+      bool frame = true,
     }) => CadImage(
       _p,
       path: path,
@@ -129,6 +130,7 @@ void main() {
       clip: clip,
       clipped: clipped,
       displayFlags: displayFlags,
+      frame: frame,
       fade: 20,
     );
     CadStroke frameOf(CadImage e) => _model(e).whereType<CadStroke>().single;
@@ -169,6 +171,10 @@ void main() {
       for (final e in [image(path: ''), image(height: 0)]) {
         expect((_model(e).first as CadRaster).name, isNull);
       }
+    });
+
+    test('without a frame show only the picture', () {
+      expect(_model(image(frame: false)).single, isA<CadRaster>());
     });
 
     test('that are switched off keep their outline', () {
