@@ -244,5 +244,17 @@
   "undoEdit": "Chỉnh sửa",
   "undoAdd": "Thêm",
   "undoProperties": "Thuộc tính",
-  "undoGripEdit": "Sửa bằng grip"
+  "undoGripEdit": "Sửa bằng grip",
+  "promptAreaObject": "Chọn một đối tượng khép kín",
+  "keywordObject": "Đối tượng",
+  "noteArea": "Diện tích {area}, chu vi {perimeter}",
+  "noteAreaTotal": "Tổng diện tích {area}",
+  "noteAreaNotClosed": "Đối tượng này không khép kín nên không có diện tích.",
+  "helpArea": "Đo diện tích và chu vi",
+  "helpFind": "Tìm văn bản trong bản vẽ",
+  "findHint": "Tìm văn bản",
+  "findNoMatches": "Không có kết quả",
+  "findPrevious": "Kết quả trước (Shift+Enter)",
+  "findNext": "Kết quả tiếp theo (Enter)",
+  "findClose": "Đóng (Esc)"
 }

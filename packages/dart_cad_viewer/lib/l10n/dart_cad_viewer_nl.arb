@@ -244,5 +244,17 @@
   "undoEdit": "Bewerken",
   "undoAdd": "Toevoegen",
   "undoProperties": "Eigenschappen",
-  "undoGripEdit": "Gripbewerking"
+  "undoGripEdit": "Gripbewerking",
+  "promptAreaObject": "Selecteer een gesloten object",
+  "keywordObject": "Object",
+  "noteArea": "Oppervlakte {area}, omtrek {perimeter}",
+  "noteAreaTotal": "Totale oppervlakte {area}",
+  "noteAreaNotClosed": "Dat object is niet gesloten en heeft dus geen oppervlakte.",
+  "helpArea": "Een oppervlakte en de omtrek meten",
+  "helpFind": "Tekst zoeken in de tekening",
+  "findHint": "Tekst zoeken",
+  "findNoMatches": "Geen resultaten",
+  "findPrevious": "Vorig resultaat (Shift+Enter)",
+  "findNext": "Volgend resultaat (Enter)",
+  "findClose": "Sluiten (Esc)"
 }

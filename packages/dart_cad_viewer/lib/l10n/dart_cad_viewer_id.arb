@@ -244,5 +244,17 @@
   "undoEdit": "Edit",
   "undoAdd": "Tambah",
   "undoProperties": "Properti",
-  "undoGripEdit": "Edit grip"
+  "undoGripEdit": "Edit grip",
+  "promptAreaObject": "Pilih objek tertutup",
+  "keywordObject": "Objek",
+  "noteArea": "Luas {area}, keliling {perimeter}",
+  "noteAreaTotal": "Luas total {area}",
+  "noteAreaNotClosed": "Objek itu tidak tertutup, jadi tidak memiliki luas.",
+  "helpArea": "Ukur luas dan kelilingnya",
+  "helpFind": "Cari teks dalam gambar",
+  "findHint": "Cari teks",
+  "findNoMatches": "Tidak ada hasil",
+  "findPrevious": "Hasil sebelumnya (Shift+Enter)",
+  "findNext": "Hasil berikutnya (Enter)",
+  "findClose": "Tutup (Esc)"
 }

@@ -831,4 +831,45 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Edycja uchwytem';
+
+  @override
+  String get promptAreaObject => 'Wybierz obiekt zamknięty';
+
+  @override
+  String get keywordObject => 'Obiekt';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Pole $area, obwód $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Pole łączne $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'Ten obiekt nie jest zamknięty, więc nie ma pola.';
+
+  @override
+  String get helpArea => 'Zmierz pole i obwód';
+
+  @override
+  String get helpFind => 'Znajdź tekst na rysunku';
+
+  @override
+  String get findHint => 'Znajdź tekst';
+
+  @override
+  String get findNoMatches => 'Brak wyników';
+
+  @override
+  String get findPrevious => 'Poprzedni wynik (Shift+Enter)';
+
+  @override
+  String get findNext => 'Następny wynik (Enter)';
+
+  @override
+  String get findClose => 'Zamknij (Esc)';
 }

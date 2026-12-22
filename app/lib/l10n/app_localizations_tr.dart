@@ -592,4 +592,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get editText => 'Metni düzenle';
+
+  @override
+  String get cut => 'Kes';
 }

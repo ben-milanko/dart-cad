@@ -244,5 +244,17 @@
   "undoEdit": "Edición",
   "undoAdd": "Añadir",
   "undoProperties": "Propiedades",
-  "undoGripEdit": "Edición con pinzamientos"
+  "undoGripEdit": "Edición con pinzamientos",
+  "promptAreaObject": "Seleccione un objeto cerrado",
+  "keywordObject": "Objeto",
+  "noteArea": "Área {area}, perímetro {perimeter}",
+  "noteAreaTotal": "Área total {area}",
+  "noteAreaNotClosed": "Ese objeto no está cerrado, así que no tiene área.",
+  "helpArea": "Mide un área y su perímetro",
+  "helpFind": "Busca texto en el dibujo",
+  "findHint": "Buscar texto",
+  "findNoMatches": "Sin resultados",
+  "findPrevious": "Resultado anterior (Shift+Enter)",
+  "findNext": "Resultado siguiente (Enter)",
+  "findClose": "Cerrar (Esc)"
 }

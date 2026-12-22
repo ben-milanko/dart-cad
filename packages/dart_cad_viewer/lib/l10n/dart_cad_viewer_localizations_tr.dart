@@ -826,4 +826,44 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Tutamaç düzenleme';
+
+  @override
+  String get promptAreaObject => 'Kapalı bir nesne seçin';
+
+  @override
+  String get keywordObject => 'Nesne';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Alan $area, çevre $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Toplam alan $area';
+  }
+
+  @override
+  String get noteAreaNotClosed => 'Bu nesne kapalı olmadığından alanı yok.';
+
+  @override
+  String get helpArea => 'Alan ve çevre ölç';
+
+  @override
+  String get helpFind => 'Çizimde metin bul';
+
+  @override
+  String get findHint => 'Metin bul';
+
+  @override
+  String get findNoMatches => 'Eşleşme yok';
+
+  @override
+  String get findPrevious => 'Önceki eşleşme (Shift+Enter)';
+
+  @override
+  String get findNext => 'Sonraki eşleşme (Enter)';
+
+  @override
+  String get findClose => 'Kapat (Esc)';
 }

@@ -84,6 +84,9 @@ class CadView extends StatefulWidget {
 
 /// Highlight colours, after AutoCAD's.
 const _selectionColor = Color(0xFF4FA3FF);
+
+/// Text that matches a search.
+const _foundColor = Color(0xFFFFA000);
 const _gripColor = Color(0xFF2F6FDE);
 const _gripHover = Color(0xFFFF6E9C);
 const _gripHot = Color(0xFFE53935);
@@ -629,6 +632,7 @@ class _OverlayPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     final pointer = c.pointer.value;
 
+    if (c.finding) _found(canvas, size);
     _hover(canvas, pointer);
     _commandPreview(canvas, size, pointer);
     _grips(canvas, pointer);
@@ -710,6 +714,49 @@ class _OverlayPainter extends CustomPainter {
       }
     }
     canvas.drawPath(path, paint);
+  }
+
+  /// Boxes the text that matches the search, the current match boldest.
+  void _found(Canvas canvas, Size size) {
+    final c = controller;
+    final view = CadBounds();
+    for (final p in [Offset.zero, size.bottomRight(Offset.zero)]) {
+      final w = c.toWorld(p);
+      view.add(w.dx, w.dy);
+    }
+    final matches = c.findMatches, at = c.findIndex;
+    // Working out a box lays its text out: a common word in a big drawing
+    // marks what can be told apart.
+    var budget = 500;
+    for (var i = 0; i < matches.length; i++) {
+      final m = matches[i], current = i == at;
+      if (!current) {
+        final b = m.run.bounds;
+        if (budget <= 0 ||
+            m.run.height * c.scale < 2 ||
+            b.maxX < view.minX ||
+            b.minX > view.maxX ||
+            b.maxY < view.minY ||
+            b.minY > view.maxY) {
+          continue;
+        }
+        budget--;
+      }
+      final corners = [for (final p in m.corners) c.toScreen(p)];
+      if (corners.isEmpty) continue;
+      final path = Path()..addPolygon(corners, true);
+      canvas.drawPath(
+        path,
+        Paint()..color = _foundColor.withValues(alpha: current ? 0.35 : 0.18),
+      );
+      canvas.drawPath(
+        path,
+        _stroke(
+          current ? _foundColor : _foundColor.withValues(alpha: 0.6),
+          current ? 2.5 : 1,
+        ),
+      );
+    }
   }
 
   void _hover(Canvas canvas, CadPointer? pointer) {
@@ -1033,7 +1080,11 @@ class _OverlayPainter extends CustomPainter {
     if (cmd == null) return;
     final at = c.toScreen(pointer.world) + const Offset(18, 22);
     final read = cmd.selecting ? null : cmd.readout(pointer.point);
-    final text = read == null ? cmd.prompt : '${cmd.prompt}   $read';
+    final result = cmd.result;
+    final text = [
+      ?result,
+      read == null ? cmd.prompt : '${cmd.prompt}   $read',
+    ].join('\n');
     _pill(
       canvas,
       size,

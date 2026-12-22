@@ -1045,6 +1045,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit text'**
   String get editText;
+
+  /// Context menu item that moves the selection to the clipboard, and the Undo label for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get cut;
 }
 
 class _AppLocalizationsDelegate
