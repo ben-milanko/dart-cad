@@ -169,4 +169,33 @@ void main() {
       expect(parts.first.position, _at(11, 0));
     });
   });
+
+  test('blockNameOf takes what files can hold', () {
+    expect(blockNameOf('  Door 900 '), 'Door 900');
+    for (final bad in ['', ' ', '*D1', 'A|B', 'a/b', r'a\b', 'x' * 256]) {
+      expect(blockNameOf(bad), isNull, reason: bad);
+    }
+  });
+
+  test('insertableBlocks leaves out what has no name of its own', () {
+    final model = <CadEntity>[];
+    final d = CadDrawing(
+      modelSpace: model,
+      layouts: [const CadLayout('Sheet', block: 'Sheet1')],
+      blocks: {
+        for (final b in [
+          CadBlock('window'),
+          CadBlock('Door'),
+          CadBlock('*U1'),
+          CadBlock('Sheet1'),
+          CadBlock('Model', entities: model),
+          CadBlock('View', viewOf: 'Model'),
+          CadBlock('SITE', isXref: true),
+          CadBlock('SITE|Door', fromXref: true),
+        ])
+          b.name: b,
+      },
+    );
+    expect(insertableBlocks(d).map((b) => b.name), ['Door', 'window']);
+  });
 }

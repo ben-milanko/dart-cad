@@ -165,7 +165,8 @@ class CadEditSession {
   /// Removes, replaces and appends entities in [list] as one step.
   /// [replace] maps old entities (by identity) to new ones, which take
   /// their place in draw order. [define] and [blocks] are names the new
-  /// entities use and the drawing doesn't have yet. Hatches follow the
+  /// entities use and the drawing doesn't have yet; a block of a name it has
+  /// takes the place of that one. Hatches follow the
   /// objects they fill (see [followBoundaries]).
   void change(
     List<CadEntity> list, {
@@ -220,6 +221,9 @@ class CadEditSession {
     final into = [for (final (_, e) in own.inserted) e];
     // New definitions come and go with the entities using them.
     final newBlocks = [...blocks, ...define.blocks];
+    final oldBlocks = {
+      for (final b in newBlocks) b.name: ?drawing.blocks[b.name],
+    };
     void addDefinitions() {
       for (final b in newBlocks) {
         drawing.blocks[b.name] = b;
@@ -241,7 +245,11 @@ class CadEditSession {
 
     void removeDefinitions() {
       for (final b in newBlocks) {
-        drawing.blocks.remove(b.name);
+        if (oldBlocks[b.name] case final old?) {
+          drawing.blocks[b.name] = old;
+        } else {
+          drawing.blocks.remove(b.name);
+        }
       }
       for (final l in define.layers) {
         drawing.layers.remove(l.name);

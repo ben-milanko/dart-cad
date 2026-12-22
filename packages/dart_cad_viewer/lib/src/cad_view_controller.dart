@@ -1592,6 +1592,34 @@ class CadViewController extends ChangeNotifier {
     select(out);
   }
 
+  /// The block INSERT placed or BLOCK made last.
+  String? lastInserted;
+
+  /// Makes the selection a block called [name] with its base at [base],
+  /// taking the place of a block of that name, and puts a reference of it
+  /// where the selection was.
+  void makeBlock(String name, CadVec3 base) {
+    final chosen = Set<CadEntity>.identity()..addAll(_selection);
+    final own = [
+      for (final e in entities)
+        if (chosen.contains(e) && e is! CadViewport) e,
+    ];
+    if (own.isEmpty) return;
+    final block = CadBlock(name, basePoint: base, entities: own);
+    final ref = insertOf(block, newProps, position: base);
+    _ensureLayer(newProps.layer);
+    _selection = [];
+    lastInserted = name;
+    session.change(
+      entities,
+      label: strings.commandBlock,
+      replace: {own.last: ref},
+      remove: own.take(own.length - 1),
+      blocks: [block],
+    );
+    select([ref]);
+  }
+
   /// Applies [m] to the selection (or to copies when [copy]), which then
   /// selects the results.
   void transformSelection(CadMatrix m, {bool copy = false, String? label}) {

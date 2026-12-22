@@ -67,4 +67,237 @@ void main() {
       expect(c.entities, isEmpty);
     });
   });
+
+  group('BLOCK', () {
+    CadLine line(double x0, double y0, double x1, double y1) => CadLine(
+      const CadEntityProps(),
+      start: CadVec3(x0, y0),
+      end: CadVec3(x1, y1),
+    );
+
+    test('puts the selection into a block and a reference in its place', () {
+      final c = _controller();
+      final a = line(0, 0, 10, 0),
+          b = line(0, 0, 0, 10),
+          other = line(9, 9, 8, 8);
+      c.addEntities([a, b, other]);
+      c.runCommand('ATTDEF');
+      _type(c, ['NO', '', '7', '2,3', '1', '0']);
+      final tag = c.entities.last;
+
+      c.runCommand('B');
+      expect(c.command!.selecting, isTrue);
+      c.select([tag, b, a]);
+      c.enter();
+      final cmd = c.command!;
+      expect(cmd.prompt, 'Enter a name for the block');
+      // A click isn't a base point yet.
+      cmd.point(const Offset(1, 1));
+      c.commandInput('A|B');
+      expect(c.history.last, contains("can't be a block's name"));
+      c.commandInput(' Door ');
+      expect(cmd.prompt, 'Specify base point');
+      c.commandInput('10,0');
+
+      expect(c.command, isNull);
+      final block = c.drawing.block('Door')!;
+      // In the order they were drawn in, not picked.
+      expect(block.entities, [a, b, tag]);
+      expect(block.basePoint, const CadVec3(10, 0));
+      expect(c.entities, hasLength(2));
+      expect(c.entities.first, same(other));
+      final ref = c.selection.single as CadInsert;
+      expect((ref.block, ref.position), ('Door', const CadVec3(10, 0)));
+      final value = ref.attributes.single as CadAttribute;
+      expect((value.tag, value.text), ('NO', '7'));
+      expect(value.position, const CadVec3(2, 3));
+
+      expect(c.session.undoLabel, 'Block');
+      c.undo();
+      expect(c.entities, hasLength(4));
+      expect(c.drawing.block('Door'), isNull);
+    });
+
+    test('asks before replacing a block, and undo brings it back', () {
+      final old = CadBlock('Door', entities: [line(0, 0, 1, 1)]);
+      final c = _controller(
+        CadDrawing(
+          blocks: {'Door': old, '*D1': CadBlock('*D1')},
+          modelSpace: [line(0, 0, 5, 5)],
+        ),
+      );
+      c.select(c.entities);
+      c.runCommand('BLOCK');
+      final cmd = c.command!;
+      c.commandInput('door');
+      expect(cmd.prompt, startsWith('Block "Door" already exists'));
+      expect(cmd.keywords, ['Yes', 'No']);
+      cmd.point(Offset.zero);
+      expect(cmd.keyword('X'), isFalse);
+      // No and Enter ask for another name.
+      c.commandInput('N');
+      expect(cmd.prompt, 'Enter a name for the block');
+      c.commandInput('door');
+      c.enter();
+      expect(cmd.prompt, 'Enter a name for the block');
+      c.commandInput('door');
+      c.commandInput('Y');
+      c.commandInput('0,0');
+      expect(c.drawing.block('DOOR')!.entities, isNot(same(old.entities)));
+      expect(c.drawing.blocks, hasLength(2));
+      c.undo();
+      expect(c.drawing.block('Door'), same(old));
+      c.redo();
+      expect(c.drawing.block('Door'), isNot(same(old)));
+    });
+
+    test('refuses names it must not take, and ends without one', () {
+      const ref = CadInsert(
+        CadEntityProps(),
+        block: 'Outer',
+        position: CadVec3.zero,
+      );
+      final c = _controller(
+        CadDrawing(
+          blocks: {
+            'Outer': CadBlock(
+              'Outer',
+              entities: [
+                const CadInsert(
+                  CadEntityProps(),
+                  block: 'Inner',
+                  position: CadVec3.zero,
+                ),
+              ],
+            ),
+            'Inner': CadBlock('Inner'),
+            'SITE': CadBlock('SITE', isXref: true, xrefPath: 'site.dwg'),
+          },
+          modelSpace: [ref],
+        ),
+      );
+      c.select([ref]);
+      c.runCommand('BLOCK');
+      c.commandInput('inner');
+      expect(c.history.last, 'Block "inner" can\'t contain itself.');
+      c.commandInput('site');
+      expect(c.history.last, contains("can't be a block's name"));
+      c.commandInput('');
+      expect(c.command, isNull);
+      expect(c.entities, [ref]);
+    });
+  });
+
+  group('INSERT', () {
+    CadAttributeDefinition define(
+      String tag, {
+      String prompt = '',
+      String text = '',
+      bool preset = false,
+      bool constant = false,
+    }) => CadAttributeDefinition(
+      const CadEntityProps(),
+      tag: tag,
+      prompt: prompt,
+      text: text,
+      position: const CadVec3(2, 1),
+      height: 1,
+      preset: preset,
+      constant: constant,
+    );
+
+    CadDrawing drawing() => CadDrawing(
+      blocks: {
+        'Window': CadBlock('Window'),
+        'Door': CadBlock(
+          'Door',
+          basePoint: const CadVec3(1, 1),
+          entities: [
+            define('NO', prompt: 'Number?', text: '1'),
+            define('MAKER'),
+            define('SIZE', text: '900', preset: true),
+            define('KIND', text: 'door', constant: true),
+          ],
+        ),
+        '*U1': CadBlock('*U1'),
+      },
+    );
+
+    test('needs a block', () {
+      final c = _controller();
+      c.runCommand('INSERT');
+      expect(c.command, isNull);
+      expect(c.history.last, contains('no blocks'));
+    });
+
+    test('offers the blocks, then asks for the attribute values', () {
+      final c = _controller(drawing());
+      c.runCommand('I');
+      final cmd = c.command!;
+      expect(cmd.options, ['Door', 'Window']);
+      expect(cmd.keyword('S'), isFalse);
+      expect(cmd.preview(Offset.zero), isEmpty);
+      c.commandInput('Gate');
+      expect(c.history.last, 'There is no block "Gate".');
+      c.commandInput('door');
+      expect(cmd.prompt, 'Specify insertion point');
+      expect(cmd.options, ['Scale', 'Rotate']);
+      c.commandInput('S');
+      expect(cmd.prompt, 'Specify scale factor <1>');
+      expect(c.commandInput('0'), isFalse);
+      cmd.point(Offset.zero);
+      c.commandInput('2.5');
+      c.commandInput('S');
+      expect(cmd.prompt, 'Specify scale factor <2.5>');
+      c.commandInput('');
+      c.commandInput('rotate');
+      expect(cmd.prompt, 'Specify rotation angle <0>');
+      c.commandInput('90');
+      expect(cmd.value(4), isFalse);
+      final shown = cmd.preview(const Offset(3, 3)).single as CadInsert;
+      expect(shown.position, const CadVec3(3, 3));
+      c.commandInput('10,20');
+      expect(cmd.prompt, 'Number? <1>');
+      cmd.point(Offset.zero);
+      c.commandInput('');
+      expect(cmd.prompt, 'MAKER');
+      c.commandInput('Acme Co');
+
+      expect(c.command, isNull);
+      final e = c.entities.single as CadInsert;
+      expect((e.block, e.position), ('Door', const CadVec3(10, 20)));
+      expect(e.scale, const CadVec3(2.5, 2.5, 2.5));
+      expect(
+        [for (final a in e.attributes.cast<CadAttribute>()) (a.tag, a.text)],
+        [('NO', '1'), ('MAKER', 'Acme Co'), ('SIZE', '900')],
+      );
+      final p = e.attributes.first.position;
+      expect(p.x, closeTo(10, 1e-9));
+      expect(p.y, closeTo(22.5, 1e-9));
+      expect(e.attributes.first.height, closeTo(2.5, 1e-9));
+      expect(c.session.undoLabel, 'Insert block');
+
+      // Enter repeats it, with the same block on offer first.
+      c.commandInput('');
+      expect(c.command!.prompt, endsWith('insert <Door>'));
+      expect(c.command!.options.first, 'Door');
+      c.commandInput('');
+      expect(c.command!.prompt, 'Specify insertion point');
+      c.enter();
+      expect(c.command, isNull);
+    });
+
+    test('a block without questions goes in with one click', () {
+      final c = _controller(drawing());
+      c.runCommand('INSERT');
+      _type(c, ['Window', '1,2']);
+      expect(c.command, isNull);
+      expect((c.entities.single as CadInsert).attributes, isEmpty);
+      c.runCommand('INSERT');
+      c.lastInserted = null;
+      c.commandInput('');
+      expect(c.command, isNull);
+      expect(c.entities, hasLength(1));
+    });
+  });
 }
