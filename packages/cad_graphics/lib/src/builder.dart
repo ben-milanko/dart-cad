@@ -580,6 +580,9 @@ class CadDisplayListBuilder {
       case CadViewport():
         // Viewports only draw in paper space (see _viewport).
         break;
+      case CadLeader() || CadImage():
+        // Kept for saving; not drawn yet.
+        break;
     }
   }
 
@@ -770,7 +773,7 @@ class CadDisplayListBuilder {
   }
 
   void _insert(CadInsert ins, String layer, int color, int lw, _Ctx ctx) {
-    for (final a in ins.attributes) {
+    for (final a in ins.shownAttributes) {
       _text(a, _layerOf(a, ctx), _colorOf(a, _layerOf(a, ctx), ctx), ctx.m);
     }
     if (ctx.depth >= maxDepth) return;

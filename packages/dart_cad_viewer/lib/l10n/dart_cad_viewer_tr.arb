@@ -66,6 +66,8 @@
   "entityBlockReference": "Blok başvurusu",
   "entityViewport": "Görünüm penceresi",
   "entityHatch": "Tarama",
+  "entityLeader": "Kılavuz çizgisi",
+  "entityImage": "Görüntü",
   "commandLine": "Çizgi",
   "commandPolyline": "Çoklu çizgi",
   "commandCircle": "Daire",

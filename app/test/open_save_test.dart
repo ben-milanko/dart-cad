@@ -121,6 +121,88 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  group('Save over a DXF holding more than can be written', () {
+    // A dimension and a multileader next to one line.
+    String lossy() {
+      final text = String.fromCharCodes(encodeDxf(_sample()));
+      return text.replaceFirst(
+        '  2\nENTITIES\n',
+        '  2\nENTITIES\n  0\nMULTILEADER\n  0\nDIMENSION\n  2\n*D1\n',
+      );
+    }
+
+    Future<void> save(WidgetTester t) async {
+      await t.tap(find.byTooltip('File'));
+      await settle(t);
+      await t.tap(find.text('Save'));
+      await waitFor(t, find.text('Overwrite plan.dxf?'));
+      await settle(t);
+    }
+
+    testWidgets('lists the losses; Cancel leaves the file alone', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final path = write('plan.dxf', utf8.encode(lossy()));
+      final c = await open(t, path);
+      c.addEntities([line(5, 5, 6, 6)]);
+      await t.pump();
+      await save(t);
+      expect(find.textContaining('MULTILEADER ×1'), findsOneWidget);
+      expect(find.textContaining('DIMENSION ×1'), findsOneWidget);
+      await t.tap(find.text('Cancel'));
+      await settle(t);
+      expect(File(path).readAsStringSync(), lossy());
+      expect(c.session.dirty, isTrue);
+
+      // Once overwritten, the file holds what the drawing does.
+      await save(t);
+      await t.tap(find.text('Overwrite'));
+      await waitFor(t, find.text('Saved plan.dxf'));
+      expect(File(path).readAsStringSync(), isNot(contains('MULTILEADER')));
+      c.addEntities([line(7, 7, 8, 8)]);
+      await t.pump();
+      await t.tap(find.byTooltip('File'));
+      await settle(t);
+      await t.tap(find.text('Save'));
+      await waitUntil(t, () => !c.session.dirty);
+      expect(find.text('Overwrite plan.dxf?'), findsNothing);
+      await t.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('Save a copy keeps the original', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final path = write('plan.dxf', utf8.encode(lossy()));
+      final c = await open(t, path);
+      c.addEntities([line(5, 5, 6, 6)]);
+      await t.pump();
+      String? suggested;
+      final target = '${dir.path}/plan-2.dxf';
+      mock(_fileSelector, (call) {
+        suggested = (call.arguments as Map)['suggestedName'] as String?;
+        return target;
+      });
+      await save(t);
+      await t.tap(find.text('Save a copy…'));
+      await waitFor(t, find.text('Saved plan-2.dxf'));
+      expect(suggested, 'plan-2.dxf');
+      expect(File(path).readAsStringSync(), lossy());
+      expect(File(target).existsSync(), isTrue);
+
+      // Choosing the original in Save as asks too.
+      mock(_fileSelector, (_) => path);
+      await t.tap(find.byTooltip('File'));
+      await settle(t);
+      await t.tap(find.text('Save as DXF…'));
+      await waitFor(t, find.text('Overwrite plan.dxf?'));
+      await settle(t);
+      await t.tap(find.text('Cancel'));
+      await settle(t);
+      expect(File(path).readAsStringSync(), lossy());
+      await t.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+  });
+
   testWidgets('after Save as, Save writes to the same file', (t) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     final c = await newDrawing(t);

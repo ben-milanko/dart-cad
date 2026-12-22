@@ -65,6 +65,31 @@ class AppLocalizationsPl extends AppLocalizations {
   String get discard => 'Odrzuć';
 
   @override
+  String overwriteTitle(String name) {
+    return 'Zastąpić $name?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'Zostanie usunięte z pliku: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'Zostanie zapisane w uproszczonej postaci: $items';
+  }
+
+  @override
+  String get overwriteUnreadable =>
+      'Części tego pliku nie udało się odczytać i zostaną utracone.';
+
+  @override
+  String get saveCopy => 'Zapisz kopię…';
+
+  @override
+  String get overwrite => 'Zastąp';
+
+  @override
   String get untitled => 'Bez nazwy';
 
   @override

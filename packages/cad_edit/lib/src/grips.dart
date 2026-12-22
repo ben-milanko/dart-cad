@@ -137,6 +137,10 @@ List<CadGrip> gripsOf(CadEntity e) {
       return [_g(center, mv, 0)];
     case CadHatch():
       return const [];
+    case CadLeader(:final vertices):
+      return [for (var i = 0; i < vertices.length; i++) _g(vertices[i], s, i)];
+    case CadImage(:final position):
+      return [_g(position, mv, 0)];
   }
 }
 
@@ -235,6 +239,18 @@ CadEntity moveGrip(CadEntity e, CadGrip g, double x, double y) {
         weights: e.weights,
         fitPoints: fit ? pts : e.fitPoints,
         closed: e.closed,
+      );
+    case CadLeader(:final vertices):
+      final next = [...vertices];
+      next[g.index] = CadVec3(x, y, vertices[g.index].z);
+      return CadLeader(
+        p,
+        vertices: next,
+        arrow: e.arrow,
+        splined: e.splined,
+        style: e.style,
+        normal: e.normal,
+        horizontal: e.horizontal,
       );
     default:
       return transformEntity(e, CadMatrix.translation(x - g.x, y - g.y));

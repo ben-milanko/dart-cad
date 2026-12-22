@@ -222,6 +222,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get entityHatch => '图案填充';
 
   @override
+  String get entityLeader => '引线';
+
+  @override
+  String get entityImage => '图像';
+
+  @override
   String get commandLine => '直线';
 
   @override
@@ -858,6 +864,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get entityHatch => '填充線';
+
+  @override
+  String get entityLeader => '引線';
+
+  @override
+  String get entityImage => '影像';
 
   @override
   String get commandLine => '線';

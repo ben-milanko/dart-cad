@@ -65,6 +65,31 @@ class AppLocalizationsUk extends AppLocalizations {
   String get discard => 'Не зберігати';
 
   @override
+  String overwriteTitle(String name) {
+    return 'Перезаписати $name?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'Буде вилучено з файлу: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'Буде збережено у спрощеному вигляді: $items';
+  }
+
+  @override
+  String get overwriteUnreadable =>
+      'Частини цього файлу не вдалося прочитати, їх буде втрачено.';
+
+  @override
+  String get saveCopy => 'Зберегти копію…';
+
+  @override
+  String get overwrite => 'Перезаписати';
+
+  @override
   String get untitled => 'Без назви';
 
   @override

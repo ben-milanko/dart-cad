@@ -275,6 +275,48 @@ class CadText extends CadEntity {
   final CadVec3 normal;
 }
 
+/// An attribute value on a block reference: text plus the tag that names it.
+class CadAttribute extends CadText {
+  const CadAttribute(
+    super.props, {
+    required this.tag,
+    required super.text,
+    required super.position,
+    required super.height,
+    super.alignPoint,
+    super.rotation,
+    super.widthFactor,
+    super.oblique,
+    super.hAlign,
+    super.vAlign,
+    super.style,
+    super.normal,
+    this.hidden = false,
+    this.constant = false,
+    this.verify = false,
+    this.preset = false,
+  });
+
+  /// The attribute's name; empty when the file didn't give one.
+  final String tag;
+
+  /// Kept as data but not drawn.
+  final bool hidden;
+
+  /// Input modes of the definition this value came from.
+  final bool constant, verify, preset;
+}
+
+/// The attribute a block asks for when it is inserted. Not an entity: it
+/// draws nothing in the references of its block.
+class CadAttributeDefinition {
+  const CadAttributeDefinition(this.attribute, {this.prompt = ''});
+
+  /// Tag, placement and default value.
+  final CadAttribute attribute;
+  final String prompt;
+}
+
 class CadMText extends CadEntity {
   const CadMText(
     super.props, {
@@ -337,8 +379,15 @@ class CadInsert extends CadEntity {
   final int columns, rows;
   final double columnSpacing, rowSpacing;
 
-  /// Attribute values, drawn as text in WCS (not transformed by the insert).
+  /// Attribute values as text in WCS (not transformed by the insert),
+  /// including the ones that don't draw. [CadAttribute]s where the format
+  /// names them.
   final List<CadText> attributes;
+
+  /// The [attributes] that draw.
+  Iterable<CadText> get shownAttributes => attributes.where(
+    (a) => a.props.visible && !(a is CadAttribute && a.hidden),
+  );
   final CadVec3 normal;
 
   /// Optional clip polygon in the same coordinates as [position] (a
@@ -429,4 +478,72 @@ class CadHatch extends CadEntity {
   final List<CadHatchLine> patternLines;
   final double elevation;
   final CadVec3 normal;
+}
+
+/// A leader: a line or curve from an arrowhead to a note.
+class CadLeader extends CadEntity {
+  const CadLeader(
+    super.props, {
+    required this.vertices,
+    this.arrow = true,
+    this.splined = false,
+    this.style = 'Standard',
+    this.normal = CadVec3.unitZ,
+    this.horizontal = const CadVec3(1, 0, 0),
+  });
+
+  /// WCS, arrowhead first.
+  final List<CadVec3> vertices;
+  final bool arrow;
+
+  /// A spline through [vertices] instead of straight segments.
+  final bool splined;
+
+  /// Dimension style name, which sizes the arrowhead.
+  final String style;
+  final CadVec3 normal;
+
+  /// WCS direction of the landing next to the note.
+  final CadVec3 horizontal;
+}
+
+/// A raster image placed in the drawing. The pixels stay in their own file.
+class CadImage extends CadEntity {
+  const CadImage(
+    super.props, {
+    required this.path,
+    required this.position,
+    required this.u,
+    required this.v,
+    required this.pixelWidth,
+    required this.pixelHeight,
+    this.clip = const [],
+    this.clipped = false,
+    this.displayFlags = 7,
+    this.brightness = 50,
+    this.contrast = 50,
+    this.fade = 0,
+  });
+
+  /// The image file as the drawing names it.
+  final String path;
+
+  /// WCS position of the lower-left corner.
+  final CadVec3 position;
+
+  /// WCS size and direction of one pixel along a row and up a column.
+  final CadVec3 u, v;
+  final double pixelWidth, pixelHeight;
+
+  /// Clip boundary in pixels: two opposite corners of a rectangle, or a
+  /// polygon. Applied only when [clipped].
+  final List<CadVec3> clip;
+  final bool clipped;
+
+  /// Bits: 1 show, 2 show when not aligned with the screen, 4 use the clip
+  /// boundary, 8 transparency.
+  final int displayFlags;
+
+  /// 0 to 100.
+  final int brightness, contrast, fade;
 }
