@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "L'objet ne coupe aucune arête de coupe.",
   "noteFilletUnsupported": "FILLET s'applique aux lignes, arcs, cercles et polylignes 2D.",
   "noteFilletFailed": "Aucun raccord de ce rayon ne tient à cet endroit.",
-  "noteChamferLinesOnly": "CHAMFER s'applique aux lignes.",
   "noteChamferFailed": "Les lignes sont parallèles ou trop courtes pour ces distances.",
   "noteBreakUnsupported": "BREAK s'applique aux lignes, arcs, cercles, ellipses et polylignes.",
   "noteBreakFailed": "Rien à couper entre ces points.",
@@ -518,5 +517,12 @@
   "promptViewport": "Sélectionnez une fenêtre",
   "promptViewportShape": "Sélectionnez un objet fermé comme contour de la fenêtre",
   "noteViewportShape": "Une fenêtre peut prendre la forme d'une polyligne fermée, d'un cercle, d'une ellipse ou d'une spline fermée à plat sur la feuille.",
-  "keywordDelete": "Supprimer"
+  "keywordDelete": "Supprimer",
+  "promptLeaderStart": "Spécifiez ce que la flèche désigne",
+  "promptLeaderNext": "Spécifiez le point suivant (Entrée pour saisir la note)",
+  "promptLeaderText": "Saisissez la note (Entrée pour aucune)",
+  "helpLeader": "Flèche avec une note",
+  "promptPolyline2d": "Choisissez une polyligne 2D",
+  "noteCornersCut": "Coins modifiés : {done}, laissés tels quels : {left}",
+  "noteChamferUnsupported": "CHAMFER s'applique aux lignes et à deux segments d'une même polyligne 2D."
 }

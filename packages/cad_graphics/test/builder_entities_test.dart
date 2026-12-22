@@ -1134,7 +1134,7 @@ void main() {
       CadVec3 viewCenter = CadVec3.zero,
       CadVec3 viewTarget = CadVec3.zero,
     }) => CadViewport(
-      const CadEntityProps(layer: 'VP'),
+      const CadEntityProps(layer: 'VP', lineweight: 60),
       center: const CadVec3(50, 50),
       width: width,
       height: height,
@@ -1216,6 +1216,7 @@ void main() {
       // Its border goes round the window, on its own layer.
       final border = dl.primitives[2] as CadStroke;
       expect((border.layer, border.closed), ('VP', true));
+      expect(border.lineweight, 0);
       expect(border.points.take(8), [45, 45, 55, 45, 55, 55, 45, 55]);
       expect(border.source, same(g.source));
       expect(g.layer, 'VP');
