@@ -20,16 +20,16 @@ class CadOpenException implements Exception {
   String toString() => message;
 }
 
-/// Reads another drawing by its file name (no folder), or returns null when
-/// there is none.
+/// Reads another drawing, or an image, by its file name (no folder), or
+/// returns null when there is none.
 typedef CadReferenceLoader = Uint8List? Function(String fileName);
 
 /// Opens drawing bytes, detecting the format.
 ///
-/// A drawing can show others: DGN reference attachments, DWG and DXF xrefs.
-/// They come from [references], keyed by file name (any case), and failing
-/// that from [loadReference]. Those not found are left out, and an info
-/// diagnostic lists them.
+/// A drawing can show other files: DGN reference attachments, DWG and DXF
+/// xrefs and images. They come from [references], keyed by file name (any
+/// case), and failing that from [loadReference]. Those not found are left
+/// out, and an info diagnostic lists them.
 ///
 /// Parsing runs off the UI thread where the platform allows it.
 /// [loadReference] is called there too, so it must be able to move to
@@ -49,8 +49,8 @@ CadDrawing _parse(
   (Uint8List, Map<String, Uint8List>, CadReferenceLoader?) args,
 ) => parseCadDrawing(args.$1, references: args.$2, loadReference: args.$3);
 
-/// File names of other drawings [bytes] references, for a host that has to
-/// fetch them before [openCadDrawing]. For a DWG or DXF this takes as long
+/// File names of other drawings [bytes] references (not images), for a host
+/// that has to fetch them before [openCadDrawing]. For a DWG or DXF this takes as long
 /// as opening it. Files those drawings reference in turn aren't included.
 List<String> cadReferencedFiles(Uint8List bytes) {
   switch (sniffCadFormat(bytes)) {
@@ -99,8 +99,37 @@ CadDrawing parseCadDrawing(
         }
         return _read(data);
       });
+      _attachImages(drawing, find);
       return drawing;
   }
+}
+
+/// Fills [CadDrawing.images] from [find], xrefs' images included.
+void _attachImages(CadDrawing drawing, CadReferenceLoader find) {
+  final missing = <String>{};
+  for (final list in [
+    drawing.modelSpace,
+    for (final b in drawing.blocks.values) b.entities,
+  ]) {
+    for (final e in list.whereType<CadImage>()) {
+      final file = e.fileName, key = file.toLowerCase();
+      if (file.isEmpty || drawing.images.containsKey(key)) continue;
+      if (missing.contains(file)) continue;
+      final data = find(file);
+      if (data == null) {
+        missing.add(file);
+      } else {
+        drawing.images[key] = data;
+      }
+    }
+  }
+  if (missing.isEmpty) return;
+  drawing.diagnostics.add(
+    CadDiagnostic(
+      CadDiagnosticLevel.info,
+      'image files not supplied: ${(missing.toList()..sort()).join(', ')}',
+    ),
+  );
 }
 
 /// Reads one file, without what it references.

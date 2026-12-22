@@ -291,6 +291,10 @@ String _fingerprint(Uint8List bytes) {
           for (final r in f.rings) {
             h.f64(r);
           }
+        case CadRaster r:
+          h
+            ..str(r.file)
+            ..f64(r.outline);
         case CadClipGroup c:
           h.f64(c.clip);
           c.children.forEach(prim);

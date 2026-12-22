@@ -117,6 +117,7 @@ void main() {
       List<CadVec3> clip = const [],
       bool clipped = true,
       double height = 40,
+      int displayFlags = 7,
     }) => CadImage(
       _p,
       path: path,
@@ -127,10 +128,22 @@ void main() {
       pixelHeight: height,
       clip: clip,
       clipped: clipped,
+      displayFlags: displayFlags,
+      fade: 20,
     );
+    CadStroke frameOf(CadImage e) => _model(e).whereType<CadStroke>().single;
 
-    test('show their outline and file name', () {
-      final [frame as CadStroke, name as CadTextRun] = _model(image());
+    test('show their picture beneath their outline', () {
+      final [raster as CadRaster, frame as CadStroke] = _model(image());
+      final name = raster.name!;
+      expect(raster.behind, isTrue);
+      expect(raster.file, 'site.png');
+      expect((raster.x, raster.y), (100, 0));
+      expect((raster.across, raster.up), ((0, 40), (-20, 0)));
+      expect(raster.outline, frame.points);
+      expect(raster.fade, 20);
+      expect(raster.bounds.minX, 80);
+      expect(raster.bounds.maxY, 40);
       expect(frame.closed, isTrue);
       expect(frame.points, _points([100, 0, 100, 40, 80, 40, 80, 0]));
       expect(name.text, 'site.png');
@@ -142,19 +155,65 @@ void main() {
 
     test('are cut to their clip boundary', () {
       const box = [CadVec3(-0.5, -0.5), CadVec3(9.5, 19.5)];
-      final frame = _model(image(clip: box)).first as CadStroke;
+      final frame = frameOf(image(clip: box));
       expect(frame.points, _points([100, 0, 100, 5, 90, 5, 90, 0]));
       const poly = [...box, CadVec3(-0.5, 19.5)];
-      final three = _model(image(clip: poly)).first as CadStroke;
+      final three = frameOf(image(clip: poly));
       expect(three.points, hasLength(6));
-      final whole = _model(image(clip: box, clipped: false)).first;
-      expect((whole as CadStroke).points, hasLength(8));
+      final whole = frameOf(image(clip: box, clipped: false));
+      expect(whole.points, hasLength(8));
       expect(whole.points[3], 40);
     });
 
     test('without a name or a size show only the outline', () {
-      expect(_model(image(path: '')), hasLength(1));
-      expect(_model(image(height: 0)), hasLength(1));
+      for (final e in [image(path: ''), image(height: 0)]) {
+        expect((_model(e).first as CadRaster).name, isNull);
+      }
+    });
+
+    test('that are switched off keep their outline', () {
+      expect(_model(image(displayFlags: 0)).single, isA<CadStroke>());
+    });
+
+    test('turn with a layout viewport', () {
+      CadDisplayList sheet(CadImage e) {
+        final layout = CadLayout('Sheet', block: '*PAPER_SPACE');
+        const view = CadViewport(
+          _p,
+          center: CadVec3(50, 50),
+          width: 100,
+          height: 100,
+          viewCenter: CadVec3(90, 20),
+          viewHeight: 200,
+          twist: math.pi / 2,
+        );
+        return CadDisplayListBuilder(
+          CadDrawing(
+            modelSpace: [e],
+            layouts: [layout],
+            blocks: {
+              layout.block: CadBlock(layout.block, entities: [view, view]),
+            },
+          ),
+        ).buildLayout(layout);
+      }
+
+      List<CadRaster> rasters(CadDisplayList l) => [
+        for (final p in l.primitives)
+          if (p is CadClipGroup) ...p.children.whereType<CadRaster>(),
+      ];
+      final cached = rasters(sheet(image())).single;
+      expect(rasters(sheet(image(path: ''))).single.name, isNull);
+      CadDisplayListBuilder.planViewportCache = false;
+      addTearDown(() => CadDisplayListBuilder.planViewportCache = true);
+      final direct = rasters(sheet(image())).single;
+      expect(cached.across.$1, closeTo(direct.across.$1, 1e-9));
+      expect(cached.across.$2, closeTo(direct.across.$2, 1e-9));
+      expect(cached.up.$1, closeTo(direct.up.$1, 1e-9));
+      expect(cached.x, closeTo(direct.x, 1e-9));
+      expect(cached.y, closeTo(direct.y, 1e-9));
+      expect(cached.name!.text, 'site.png');
+      expect(cached.up.$2.abs(), closeTo(10, 1e-9));
     });
   });
 }

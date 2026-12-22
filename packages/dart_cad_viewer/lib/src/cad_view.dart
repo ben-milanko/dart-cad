@@ -187,6 +187,7 @@ class _CadViewState extends State<CadView> {
             : const Color(0xFF000000),
         showLineweights: _c.showLineweights,
         pixelsPerUnit: zoom == null ? null : math.pow(2, zoom).toDouble(),
+        images: _c.images,
         devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
       ).record();
       _pictureVersion = _c.contentVersion;
@@ -697,7 +698,7 @@ class _OverlayPainter extends CustomPainter {
             c.toScreen(Offset(b.maxX, b.maxY)),
           );
           path.addRect(r);
-        case CadClipGroup():
+        case CadRaster() || CadClipGroup():
           break;
       }
     }
