@@ -1005,6 +1005,30 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   }
 
   @override
+  String get keywordAll => 'Tümü';
+
+  @override
+  String get keywordLast => 'Son';
+
+  @override
+  String get keywordPrevious => 'Önceki';
+
+  @override
+  String get keywordFence => 'Çit';
+
+  @override
+  String get keywordBase => 'Baz';
+
+  @override
+  String get keywordExit => 'Çıkış';
+
+  @override
+  String get promptStretchPoint => 'Esnetme noktasını belirtin';
+
+  @override
+  String get promptRemoveObjects => 'Seçimden çıkarılacak nesneleri seçin';
+
+  @override
   String get commandLengthen => 'Uzat';
 
   @override

@@ -1011,6 +1011,31 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   }
 
   @override
+  String get keywordAll => 'Alles';
+
+  @override
+  String get keywordLast => 'Laatste';
+
+  @override
+  String get keywordPrevious => 'Vorige';
+
+  @override
+  String get keywordFence => 'Hek';
+
+  @override
+  String get keywordBase => 'Basis';
+
+  @override
+  String get keywordExit => 'Afsluiten';
+
+  @override
+  String get promptStretchPoint => 'Geef rekpunt op';
+
+  @override
+  String get promptRemoveObjects =>
+      'Selecteer objecten om uit de selectie te verwijderen';
+
+  @override
   String get commandLengthen => 'Verlengen';
 
   @override

@@ -1330,6 +1330,38 @@
       }
     }
   },
+  "keywordAll": "All",
+  "@keywordAll": {
+    "description": "Option while selecting objects: select everything. Typed as ALL."
+  },
+  "keywordLast": "Last",
+  "@keywordLast": {
+    "description": "Option while selecting objects: the object drawn last."
+  },
+  "keywordPrevious": "Previous",
+  "@keywordPrevious": {
+    "description": "Option while selecting objects: what the last command worked on."
+  },
+  "keywordFence": "Fence",
+  "@keywordFence": {
+    "description": "Option while selecting objects: draw a line, and select what it crosses."
+  },
+  "keywordBase": "Base",
+  "@keywordBase": {
+    "description": "Option while moving a grip: measure from another point."
+  },
+  "keywordExit": "Exit",
+  "@keywordExit": {
+    "description": "Option while moving a grip: finish."
+  },
+  "promptStretchPoint": "Specify stretch point",
+  "@promptStretchPoint": {
+    "description": "Prompt while moving a grip of an object: where it goes."
+  },
+  "promptRemoveObjects": "Select objects to remove from the selection",
+  "@promptRemoveObjects": {
+    "description": "Prompt while picking objects to take out of the selection (REMOVE)."
+  },
   "commandLengthen": "Lengthen",
   "@commandLengthen": {
     "description": "Command name in Undo labels (LENGTHEN)."

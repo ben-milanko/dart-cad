@@ -169,6 +169,213 @@ class CadPickIndex {
     hits.sort();
     return [for (final i in hits) _entities[i]];
   }
+
+  /// Entities the open line through [path] crosses, in draw order. It may
+  /// cross itself.
+  List<CadEntity> selectFence(
+    List<(double, double)> path, {
+    bool Function(String layer)? include,
+    bool Function(CadEntity e)? where,
+  }) => _along(
+    path,
+    include,
+    where,
+    (prims) => prims.any((p) => _pathTouches(p, path, false, include)),
+  );
+
+  /// Entities inside [polygon] ([crossing]: or crossed by it), in draw
+  /// order.
+  List<CadEntity> selectPolygon(
+    List<(double, double)> polygon, {
+    bool crossing = false,
+    bool Function(String layer)? include,
+    bool Function(CadEntity e)? where,
+  }) {
+    if (polygon.length < 3) return const [];
+    final ring = Float64List.fromList([
+      for (final (x, y) in polygon) ...[x, y],
+    ]);
+    final box = CadBounds();
+    for (final (x, y) in polygon) {
+      box.add(x, y);
+    }
+    bool inside(CadPrimitive p) {
+      final b = p.reach;
+      return b.isEmpty ||
+          b.minX >= box.minX &&
+              b.maxX <= box.maxX &&
+              b.minY >= box.minY &&
+              b.maxY <= box.maxY &&
+              !_pathTouches(p, polygon, true, include) &&
+              _startsIn(p, ring);
+    }
+
+    return _along(
+      polygon,
+      include,
+      where,
+      (prims) => crossing
+          ? prims.any(
+              (p) =>
+                  _pathTouches(p, polygon, true, include) ||
+                  !p.reach.isEmpty && inside(p),
+            )
+          : prims.every(inside) && prims.any((p) => !p.reach.isEmpty),
+    );
+  }
+
+  /// Entities near [path] whose primitives pass [test]. A viewport isn't
+  /// one: it is selected by a window round it.
+  List<CadEntity> _along(
+    List<(double, double)> path,
+    bool Function(String layer)? include,
+    bool Function(CadEntity e)? where,
+    bool Function(List<CadPrimitive> shown) test,
+  ) {
+    final box = CadBounds();
+    for (final (x, y) in path) {
+      box.add(x, y);
+    }
+    if (box.isEmpty) return const [];
+    final hits = <int>[];
+    for (final i in _grid.query(box.minX, box.minY, box.maxX, box.maxY)) {
+      final e = _entities[i];
+      if (e is CadViewport || where != null && !where(e)) continue;
+      final shown = [
+        for (final p in _prims[i])
+          if (include == null || _drawnOn(i, p, include)) p,
+      ];
+      if (shown.isNotEmpty && test(shown)) hits.add(i);
+    }
+    hits.sort();
+    return [for (final i in hits) _entities[i]];
+  }
+}
+
+/// Whether the line through [path] (back to its start when [closed]) meets
+/// what [p] draws.
+bool _pathTouches(
+  CadPrimitive p,
+  List<(double, double)> path,
+  bool closed,
+  bool Function(String layer)? include,
+) {
+  final b = p.reach;
+  final n = closed ? path.length : path.length - 1;
+  for (var i = 0; i < n; i++) {
+    final (ax, ay) = path[i];
+    final (bx, by) = path[(i + 1) % path.length];
+    if (_segHitsRect(ax, ay, bx, by, b.minX, b.minY, b.maxX, b.maxY) &&
+        _segTouches(p, ax, ay, bx, by, include)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool _segTouches(
+  CadPrimitive p,
+  double ax,
+  double ay,
+  double bx,
+  double by,
+  bool Function(String layer)? include,
+) {
+  bool line(double cx, double cy, double dx, double dy) =>
+      _segsMeet(ax, ay, bx, by, cx, cy, dx, dy);
+  switch (p) {
+    case CadStroke(:final points, :final closed, :final arcs):
+      var hit = false;
+      visitCadPieces(
+        points,
+        closed,
+        arcs,
+        line: (x0, y0, x1, y1) => hit = hit || line(x0, y0, x1, y1),
+        arc: (a) => hit = hit || a.intersectSegment(ax, ay, bx, by).isNotEmpty,
+      );
+      return hit;
+    case CadSegments(:final points):
+      for (var i = 0; i + 3 < points.length; i += 4) {
+        if (line(points[i], points[i + 1], points[i + 2], points[i + 3])) {
+          return true;
+        }
+      }
+      return false;
+    case CadFill(color: backgroundColor):
+      return false;
+    case CadFill(:final rings):
+      var inside = false;
+      for (final r in rings) {
+        final n = r.length ~/ 2;
+        for (var i = 0, j = n - 1; i < n; j = i++) {
+          if (line(r[j * 2], r[j * 2 + 1], r[i * 2], r[i * 2 + 1])) return true;
+        }
+        if (_inRing(r, ax, ay)) inside = !inside;
+      }
+      return inside;
+    // The caller has tested its box.
+    case CadTextRun():
+      return true;
+    case CadClipGroup():
+      final c = p.bounds;
+      final part = _clipSeg(ax, ay, bx, by, c.minX, c.minY, c.maxX, c.maxY);
+      if (part == null) return false;
+      final (x0, y0, x1, y1) = part;
+      return p.children.any((k) {
+        final b = k.reach;
+        return (include == null || _shown(k, include)) &&
+            _segHitsRect(x0, y0, x1, y1, b.minX, b.minY, b.maxX, b.maxY) &&
+            _segTouches(k, x0, y0, x1, y1, include);
+      });
+    case CadRaster():
+      return false;
+  }
+}
+
+/// Whether each part of [p] begins inside [ring]: with nothing crossing the
+/// ring, all of it is inside.
+bool _startsIn(CadPrimitive p, Float64List ring) {
+  switch (p) {
+    case CadStroke(:final points):
+      return points.length < 2 || _inRing(ring, points[0], points[1]);
+    case CadSegments(:final points):
+      for (var i = 0; i + 3 < points.length; i += 4) {
+        if (!_inRing(ring, points[i], points[i + 1])) return false;
+      }
+      return true;
+    case CadFill(:final rings):
+      return rings.every((r) => r.length < 2 || _inRing(ring, r[0], r[1]));
+    case CadTextRun() || CadClipGroup() || CadRaster():
+      final b = p.bounds;
+      return _inRing(ring, b.minX, b.minY) &&
+          _inRing(ring, b.maxX, b.minY) &&
+          _inRing(ring, b.maxX, b.maxY) &&
+          _inRing(ring, b.minX, b.maxY);
+  }
+}
+
+/// Whether segments ab and cd meet, ends included.
+bool _segsMeet(
+  double ax,
+  double ay,
+  double bx,
+  double by,
+  double cx,
+  double cy,
+  double dx,
+  double dy,
+) {
+  double side(double px, double py, double qx, double qy, double x, double y) =>
+      (qx - px) * (y - py) - (qy - py) * (x - px);
+  final c = side(ax, ay, bx, by, cx, cy), d = side(ax, ay, bx, by, dx, dy);
+  final a = side(cx, cy, dx, dy, ax, ay), b = side(cx, cy, dx, dy, bx, by);
+  // The boxes settle segments on one line.
+  return c * d <= 0 &&
+      a * b <= 0 &&
+      math.max(ax, bx) >= math.min(cx, dx) &&
+      math.max(cx, dx) >= math.min(ax, bx) &&
+      math.max(ay, by) >= math.min(cy, dy) &&
+      math.max(cy, dy) >= math.min(ay, by);
 }
 
 /// Grid of entity bounding boxes.
@@ -417,6 +624,18 @@ bool _segHitsRect(
   double y0,
   double x1,
   double y1,
+) => _clipSeg(ax, ay, bx, by, x0, y0, x1, y1) != null;
+
+/// The part of a segment inside a rectangle, or null when it misses.
+(double, double, double, double)? _clipSeg(
+  double ax,
+  double ay,
+  double bx,
+  double by,
+  double x0,
+  double y0,
+  double x1,
+  double y1,
 ) {
   // Liang–Barsky clip.
   var t0 = 0.0, t1 = 1.0;
@@ -428,19 +647,19 @@ bool _segHitsRect(
     (dy, y1 - ay),
   ]) {
     if (p == 0) {
-      if (q < 0) return false;
+      if (q < 0) return null;
     } else {
       final t = q / p;
       if (p < 0) {
-        if (t > t1) return false;
+        if (t > t1) return null;
         if (t > t0) t0 = t;
       } else {
-        if (t < t0) return false;
+        if (t < t0) return null;
         if (t < t1) t1 = t;
       }
     }
   }
-  return true;
+  return (ax + dx * t0, ay + dy * t0, ax + dx * t1, ay + dy * t1);
 }
 
 bool _polyHitsRect(

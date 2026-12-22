@@ -1011,6 +1011,31 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   }
 
   @override
+  String get keywordAll => 'Semua';
+
+  @override
+  String get keywordLast => 'Terakhir';
+
+  @override
+  String get keywordPrevious => 'Sebelumnya';
+
+  @override
+  String get keywordFence => 'Pagar';
+
+  @override
+  String get keywordBase => 'Dasar';
+
+  @override
+  String get keywordExit => 'Keluar';
+
+  @override
+  String get promptStretchPoint => 'Tentukan titik regang';
+
+  @override
+  String get promptRemoveObjects =>
+      'Pilih objek yang akan dikeluarkan dari pilihan';
+
+  @override
   String get commandLengthen => 'Panjangkan';
 
   @override

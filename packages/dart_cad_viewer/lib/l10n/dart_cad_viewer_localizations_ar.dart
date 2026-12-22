@@ -1001,6 +1001,30 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   }
 
   @override
+  String get keywordAll => 'الكل';
+
+  @override
+  String get keywordLast => 'الأخير';
+
+  @override
+  String get keywordPrevious => 'السابق';
+
+  @override
+  String get keywordFence => 'سياج';
+
+  @override
+  String get keywordBase => 'أساس';
+
+  @override
+  String get keywordExit => 'خروج';
+
+  @override
+  String get promptStretchPoint => 'حدد نقطة المط';
+
+  @override
+  String get promptRemoveObjects => 'حدد الكائنات المراد إزالتها من التحديد';
+
+  @override
   String get commandLengthen => 'تغيير الطول';
 
   @override
