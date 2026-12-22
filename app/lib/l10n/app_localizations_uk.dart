@@ -84,6 +84,15 @@ class AppLocalizationsUk extends AppLocalizations {
       'Частини цього файлу не вдалося прочитати, їх буде втрачено.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Зміни, які не можна зберегти у DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Збереження у DGN — нова функція. Перевірте збережений файл у MicroStation, перш ніж покладатися на нього.';
+
+  @override
   String get saveCopy => 'Зберегти копію…';
 
   @override
@@ -97,6 +106,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dxfFileType => 'Креслення DXF';
+
+  @override
+  String get dgnFileType => 'Креслення DGN';
 
   @override
   String get drawingsFileType => 'Креслення';
@@ -235,6 +247,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Зберегти як DXF…';
+
+  @override
+  String get saveAsDgn => 'Зберегти як DGN…';
 
   @override
   String get addShxFonts => 'Додати шрифти SHX…';

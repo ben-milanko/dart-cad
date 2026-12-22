@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cad_dgn/cad_dgn.dart';
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -494,6 +495,133 @@ void main() {
     write('OTHER.DGN', other);
     await open(t, path);
     expect(find.text('host.dgn'), findsOneWidget);
+  });
+
+  group('a DGN', () {
+    /// A V8 file with a line in it.
+    Uint8List plan() => v8File(
+      models: [
+        V8Model(
+          header: v8ModelHeader(name: 'Plan'),
+          graphics: [
+            v8Element(
+              type: 3,
+              id: 7,
+              size: 0x88,
+              body: (w) => w.f64s(0x68, [0, 0, 5000, 5000]),
+            ),
+          ],
+        ),
+      ],
+    );
+    int lines(String path) =>
+        readDgn(File(path).readAsBytesSync()).modelSpace.length;
+
+    Future<void> menu(WidgetTester t, String item) async {
+      await t.tap(find.byTooltip('File'));
+      await settle(t);
+      await t.tap(find.text(item));
+    }
+
+    testWidgets('is saved over, after a warning', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final path = write('plan.dgn', plan());
+      final c = await open(t, path);
+      final before = lines(path);
+      c.addEntities([line(5, 5, 6, 6, 'Level 1')]);
+      await t.pump();
+      await menu(t, 'Save');
+      await waitFor(t, find.text('Overwrite plan.dgn?'));
+      await settle(t);
+      expect(find.textContaining('MicroStation'), findsOneWidget);
+      await t.tap(find.text('Cancel'));
+      await settle(t);
+      expect(File(path).readAsBytesSync(), plan());
+      expect(c.session.dirty, isTrue);
+
+      await menu(t, 'Save');
+      await waitFor(t, find.text('Overwrite'));
+      await settle(t);
+      await t.tap(find.text('Overwrite'));
+      await waitFor(t, find.text('Saved plan.dgn'));
+      expect(lines(path), before + 1);
+      expect(c.session.dirty, isFalse);
+
+      // Once is enough, until there is something new to say.
+      c.addEntities([line(7, 7, 8, 8, 'Level 1')]);
+      await press(t, LogicalKeyboardKey.keyS);
+      await waitUntil(t, () => !c.session.dirty);
+      expect(find.text('Overwrite plan.dgn?'), findsNothing);
+      expect(lines(path), before + 2);
+
+      c.drawing.layouts.add(const CadLayout('New', block: '*Paper_Space'));
+      c.addEntities([line(8, 8, 9, 9, 'Level 1')]);
+      await press(t, LogicalKeyboardKey.keyS);
+      await waitFor(t, find.text('Overwrite plan.dgn?'));
+      await settle(t);
+      expect(find.textContaining('LAYOUT ×1'), findsOneWidget);
+      expect(find.textContaining('MicroStation'), findsNothing);
+      await t.tap(find.text('Overwrite'));
+      await waitUntil(t, () => lines(path) == before + 3);
+      await waitFor(t, find.textContaining("can't be saved as DGN"));
+      expect(c.session.dirty, isTrue, reason: 'the sheet is not in the file');
+      await t.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('is saved as a copy, and as DXF', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final path = write('plan.dgn', plan());
+      final c = await open(t, path);
+      final before = lines(path);
+      c.addEntities([line(5, 5, 6, 6, 'Level 1')]);
+      await t.pump();
+      String? suggested;
+      var target = '${dir.path}/plan-2';
+      mock(_fileSelector, (call) {
+        suggested = (call.arguments as Map)['suggestedName'] as String?;
+        return target;
+      });
+      await menu(t, 'Save');
+      await waitFor(t, find.text('Save a copy…'));
+      await settle(t);
+      await t.tap(find.text('Save a copy…'));
+      await waitFor(t, find.text('Saved plan-2.dgn'));
+      expect(suggested, 'plan-2.dgn');
+      expect(File(path).readAsBytesSync(), plan());
+      expect(lines('$target.dgn'), before + 1);
+
+      target = '${dir.path}/other.dgn';
+      await menu(t, 'Save as DGN…');
+      await waitFor(t, find.text('Saved other.dgn'));
+      expect(lines(target), before + 1);
+
+      target = '${dir.path}/other.dxf';
+      await menu(t, 'Save as DXF…');
+      await waitFor(t, find.text('Saved other.dxf'));
+      expect(suggested, 'other.dxf');
+      expect(sniffCadFormat(File(target).readAsBytesSync()), CadFormat.dxf);
+      await t.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('is shared as DGN from a phone', (t) async {
+      final path = write('plan.dgn', plan());
+      final c = await open(t, path, size: const Size(400, 800));
+      c.addEntities([line(5, 5, 6, 6, 'Level 1')]);
+      await t.pump();
+      CadFormat? shared;
+      mock(_share, (call) {
+        final paths = (call.arguments as Map)['paths'] as List;
+        final file = File(paths.single as String);
+        shared = sniffCadFormat(file.readAsBytesSync());
+        return 'com.example.saved';
+      });
+      await menu(t, 'Save');
+      await waitFor(t, find.text('Saved plan.dgn'));
+      expect(shared, CadFormat.dgnV8);
+      expect(c.session.dirty, isFalse);
+    });
   });
 
   testWidgets('a DXF opens with its xrefs, and saves without them', (t) async {
