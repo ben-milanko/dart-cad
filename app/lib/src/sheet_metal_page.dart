@@ -222,6 +222,19 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     if (mounted && _m.error != null) _m.selected = path;
   }
 
+  Future<void> _editProfile() => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (context) => SketchPage(
+        model: SketchModel(
+          _m.part.profile!.sketch,
+          unitsPerMm: unitsPerMm(_m.units),
+        ),
+        onFinish: (s) => _m.applyProfile(s) ? null : _m.error,
+      ),
+    ),
+  );
+
   void _place() {
     widget.onPlace(_m.flat);
     Navigator.pop(context);
@@ -255,18 +268,18 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
           Text(l.sheetFolded),
         ],
       ),
-      panel: _Panel(_m, _view, _editSketch),
+      panel: _Panel(_m, _view, _editSketch, _editProfile),
     );
   }
 }
 
 /// The part's numbers.
 class _Panel extends StatelessWidget {
-  const _Panel(this.m, this.view, this.onSketch);
+  const _Panel(this.m, this.view, this.onSketch, this.onProfile);
 
   final SheetMetalModel m;
   final CadPartController view;
-  final VoidCallback onSketch;
+  final VoidCallback onSketch, onProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -318,6 +331,32 @@ class _Panel extends StatelessWidget {
               k,
               (v) => m.change((p) => p.copyWith(rule: KFactorRule(v))),
             ),
+          if (part.profile case final p?) ...[
+            header(l.sheetProfile),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton.tonalIcon(
+                  onPressed: onProfile,
+                  icon: const Icon(Icons.draw_outlined, size: 18),
+                  label: Text(l.sheetEditProfile),
+                ),
+              ),
+            ),
+            field(
+              l.sheetWidth,
+              p.width,
+              (v) => m.change((part) => part.withProfile(width: v)),
+              key: 'profile',
+            ),
+            SwitchListTile(
+              dense: true,
+              title: Text(l.sheetProfileFlip),
+              value: p.flip,
+              onChanged: (v) => m.change((part) => part.withProfile(flip: v)),
+            ),
+          ],
           header(l.sheetFlanges),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -803,28 +842,41 @@ class _Panel extends StatelessWidget {
     final jog = f.jog;
     // A shape of its own has no miters, and one way to measure it.
     final shaped = f.outline != null;
+    final line = f.line;
+    final driven = line != null;
     return [
+      if (driven)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+          child: Text(
+            l.sheetProfileDrives,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
       if (jog != null) number(l.propHeight, jog, (v) => f.copyWith(jog: v)),
-      number(l.propLength, f.length, f.withLength),
-      if (jog == null && !shaped)
+      if (!driven) number(l.propLength, f.length, f.withLength),
+      if (jog == null && !shaped && !driven)
         choice(l.sheetMeasure, f.measure, {
           FlangeLength.outside: l.sheetMeasureOutside,
           FlangeLength.tangent: l.sheetMeasureTangent,
         }, (v) => f.copyWith(measure: v)),
-      number(
-        l.propAngle,
-        f.angle * 180 / math.pi,
-        (v) => f.copyWith(angle: v * math.pi / 180),
-      ),
-      number(
-        l.propRadius,
-        f.radius ?? m.part.radius,
-        (v) => f.copyWith(radius: v),
-      ),
-      choice(l.sheetDirection, f.down, {
-        false: l.sheetUp,
-        true: l.sheetDown,
-      }, (v) => f.copyWith(down: v)),
+      if (!driven)
+        number(
+          l.propAngle,
+          f.angle * 180 / math.pi,
+          (v) => f.copyWith(angle: v * math.pi / 180),
+        ),
+      if (line == null || m.part.profile?.rounds(line) != true)
+        number(
+          l.propRadius,
+          f.radius ?? m.part.radius,
+          (v) => f.copyWith(radius: v),
+        ),
+      if (!driven)
+        choice(l.sheetDirection, f.down, {
+          false: l.sheetUp,
+          true: l.sheetDown,
+        }, (v) => f.copyWith(down: v)),
       if (jog != null)
         choice(
           l.propPosition,
@@ -836,7 +888,7 @@ class _Panel extends StatelessWidget {
                 : FlangePosition.materialInside,
           ),
         )
-      else
+      else if (!driven)
         choice(l.propPosition, f.position, {
           FlangePosition.bendOutside: l.sheetBendOutside,
           FlangePosition.materialOutside: l.sheetMaterialOutside,
