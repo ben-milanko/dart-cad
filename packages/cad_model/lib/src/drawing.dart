@@ -4,6 +4,7 @@ import 'color.dart';
 import 'entities.dart';
 import 'format.dart';
 import 'geometry.dart';
+import 'page_setup.dart';
 
 class CadLayer {
   const CadLayer(
@@ -171,6 +172,7 @@ class CadLayout {
     required this.block,
     this.tabOrder = 0,
     this.unitsPerMm,
+    this.page,
   });
 
   final String name;
@@ -178,6 +180,9 @@ class CadLayout {
   /// Drawing units per plotted millimetre (1 for a sheet in mm), or null
   /// when unknown. Lineweights are drawn to scale only when this is known.
   final double? unitsPerMm;
+
+  /// The paper it is plotted on; null when the file doesn't say.
+  final CadPageSetup? page;
 
   /// Name of the block holding this layout's entities.
   final String block;
