@@ -265,8 +265,7 @@ class _HermiteCurve {
       controlPoints: [
         points.first,
         near(0),
-        for (var i = 1; i < n; i++)
-          shared(i),
+        for (var i = 1; i < n; i++) shared(i),
         far(n - 1),
         points.last,
       ],
