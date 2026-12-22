@@ -1269,4 +1269,208 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'Vergrendelen';
+
+  @override
+  String get commandDonut => 'Ring';
+
+  @override
+  String get helpSpline => 'Vloeiende kromme door punten';
+
+  @override
+  String get helpXline => 'Hulplijn zonder uiteinden';
+
+  @override
+  String get helpRay => 'Lijn die bij een punt begint en nooit eindigt';
+
+  @override
+  String get helpDonut => 'Gevulde ring of schijf';
+
+  @override
+  String get helpList => 'Laag, positie en grootte van objecten tonen';
+
+  @override
+  String get helpId => 'Coördinaten van een punt tonen';
+
+  @override
+  String get keywordHorizontal => 'Horizontaal';
+
+  @override
+  String get keywordVertical => 'Verticaal';
+
+  @override
+  String get keywordBisect => 'Bissectrice';
+
+  @override
+  String get keywordThrough => 'Door punt';
+
+  @override
+  String get keywordMethod => 'Methode';
+
+  @override
+  String get keywordFitPoints => 'Passend';
+
+  @override
+  String get keywordControl => 'Controlepunten';
+
+  @override
+  String get promptThroughPoint => 'Geef doorgaand punt op';
+
+  @override
+  String get promptXlineAngle => 'Voer hoek van lijn in <0>';
+
+  @override
+  String get promptSelectLine => 'Selecteer een rechte lijn';
+
+  @override
+  String get promptAngleVertex => 'Geef hoekpunt op';
+
+  @override
+  String get promptAngleStart => 'Geef beginpunt van hoek op';
+
+  @override
+  String get promptAngleEnd => 'Geef eindpunt van hoek op';
+
+  @override
+  String get promptOffsetOrThrough =>
+      'Geef verschuivingsafstand op <Door punt>';
+
+  @override
+  String get noteNotALine => 'Dat object is geen rechte lijn';
+
+  @override
+  String get promptSplineMethod =>
+      'Tekenen door paspunten of met controlepunten?';
+
+  @override
+  String get promptFirstControlPoint => 'Geef eerste controlepunt op';
+
+  @override
+  String get promptNextControlPoint => 'Geef volgend controlepunt op';
+
+  @override
+  String get promptStartTangent =>
+      'Geef beginraaklijn op (Enter voor een natuurlijk einde)';
+
+  @override
+  String get promptEndTangent =>
+      'Geef eindraaklijn op (Enter voor een natuurlijk einde)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Geef binnendiameter op <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Geef buitendiameter op <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Geef middelpunt van ring op (Enter om te voltooien)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objecten: $countString, totale lengte $length';
+  }
+
+  @override
+  String get helpDimradius => 'Straal van een cirkel of boog';
+
+  @override
+  String get helpDimdiameter => 'Diameter van een cirkel of boog';
+
+  @override
+  String get helpDimangular =>
+      'Hoek tussen lijnen, van een boog of bij een hoekpunt';
+
+  @override
+  String get helpDimordinate => 'X- of Y-coördinaat van een punt';
+
+  @override
+  String get helpDimcontinue => 'Maatvoeringen op een rij vanaf de laatste';
+
+  @override
+  String get helpDimbaseline =>
+      'Maatvoeringen met hetzelfde begin als de laatste';
+
+  @override
+  String get keywordAligned => 'Uitgelijnd';
+
+  @override
+  String get keywordAngular => 'Hoekmaat';
+
+  @override
+  String get keywordOrdinate => 'Coördinaat';
+
+  @override
+  String get keywordContinue => 'Doorgaan';
+
+  @override
+  String get keywordBaseline => 'Basislijn';
+
+  @override
+  String get keywordSelect => 'Selecteren';
+
+  @override
+  String get keywordXdatum => 'X-coördinaat';
+
+  @override
+  String get keywordYdatum => 'Y-coördinaat';
+
+  @override
+  String get promptDimArc => 'Selecteer boog of cirkel';
+
+  @override
+  String get promptDimAngle =>
+      'Selecteer boog, cirkel of lijn (Enter om een hoekpunt op te geven)';
+
+  @override
+  String get promptDimSecondLine => 'Selecteer tweede lijn';
+
+  @override
+  String get promptDimVertex => 'Geef hoekpunt op';
+
+  @override
+  String get promptDimAngleFirst => 'Geef eerste eindpunt van hoek op';
+
+  @override
+  String get promptDimAngleSecond => 'Geef tweede eindpunt van hoek op';
+
+  @override
+  String get promptDimArcLocation => 'Geef positie van maatboog op';
+
+  @override
+  String get promptDimFeature => 'Geef het te bematen punt op';
+
+  @override
+  String get promptDimLeaderEnd => 'Geef eindpunt van aanhaallijn op';
+
+  @override
+  String get promptDimSelect =>
+      'Selecteer de maatvoering om mee door te gaan, bij het te gebruiken uiteinde';
+
+  @override
+  String get noteDimArc => 'Kies een boog of cirkel.';
+
+  @override
+  String get noteDimAngle => 'Kies een boog, cirkel of lijn.';
+
+  @override
+  String get noteDimLine => 'Kies een lijn.';
+
+  @override
+  String get noteDimParallel =>
+      'Die lijnen zijn evenwijdig, dus er is geen hoek tussen.';
+
+  @override
+  String get noteDimNone => 'Er is nog geen maatvoering om mee door te gaan.';
+
+  @override
+  String get noteDimContinue =>
+      'Straal- en diametermaten kunnen niet worden voortgezet.';
 }

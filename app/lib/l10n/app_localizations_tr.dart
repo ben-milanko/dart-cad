@@ -945,4 +945,71 @@ class AppLocalizationsTr extends AppLocalizations {
   String statusHidden(int count) {
     return '$count gizli';
   }
+
+  @override
+  String get solids => 'Katılar';
+
+  @override
+  String get solidAdd => 'Ekle';
+
+  @override
+  String get solidBox => 'Kutu';
+
+  @override
+  String get solidWedge => 'Kama';
+
+  @override
+  String get solidCylinder => 'Silindir';
+
+  @override
+  String get solidCone => 'Koni';
+
+  @override
+  String get solidSphere => 'Küre';
+
+  @override
+  String get solidTorus => 'Simit';
+
+  @override
+  String get solidExtrusion => 'Ekstrüzyon';
+
+  @override
+  String get solidRevolution => 'Döndürme';
+
+  @override
+  String get solidExtrude => 'Konturu ekstrüde et';
+
+  @override
+  String get solidRevolve => 'Konturu döndür';
+
+  @override
+  String get solidOutlineHint =>
+      'Ekstrüde etmek veya döndürmek için önce çizimde kapalı konturlar seçin. Onlarla birlikte seçilen tek bir çizgi dönme eksenidir.';
+
+  @override
+  String get solidTopRadius => 'Üst yarıçap';
+
+  @override
+  String get solidTubeRadius => 'Boru yarıçapı';
+
+  @override
+  String get solidVolume => 'Hacim';
+
+  @override
+  String get solidDelete => 'Katıyı sil';
+
+  @override
+  String get solidOpen => 'Katıları aç…';
+
+  @override
+  String get solidSave => 'Katıları kaydet…';
+
+  @override
+  String get solidExportStep => 'STEP dışa aktar…';
+
+  @override
+  String get solidExportStl => 'STL dışa aktar…';
+
+  @override
+  String get solidNeedsOutline => 'Önce kapalı bir kontur seçin.';
 }

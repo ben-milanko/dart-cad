@@ -1,59 +1,13 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:flutter/foundation.dart';
 
-/// Drawing units in a millimetre; drawings without units count as mm.
-double unitsPerMm(CadUnits units) => switch (units) {
-  CadUnits.inches => 1 / 25.4,
-  CadUnits.feet => 1 / 304.8,
-  CadUnits.miles => 1 / 1609344,
-  CadUnits.centimeters => 0.1,
-  CadUnits.meters => 0.001,
-  CadUnits.kilometers => 1e-6,
-  CadUnits.unitless || CadUnits.millimeters => 1,
-};
+import 'outlines.dart';
 
-/// The closed outlines drawn by [entities], loose lines and arcs that meet
-/// end to end included: the largest, and those inside it. Null when there
-/// is none.
-({Loop outline, List<Loop> holes})? partOutline(Iterable<CadEntity> entities) {
-  final loops = <Loop>[];
-  var open = <CadEntity>[];
-  for (final e in entities) {
-    final loop = loopFromEntity(e);
-    loop == null ? open.add(e) : loops.add(loop);
-  }
-  while (open.length > 1) {
-    final joined = joinEntities(open);
-    if (joined == null) {
-      open = open.sublist(1);
-      continue;
-    }
-    final (line, used) = joined;
-    final loop = loopFromEntity(line);
-    if (loop != null) loops.add(loop);
-    final gone = Set<CadEntity>.identity()..addAll(used);
-    open = [
-      for (final e in open)
-        if (!gone.contains(e)) e,
-    ];
-  }
-  if (loops.isEmpty) return null;
-  loops.sort((a, b) => loopArea(b).abs().compareTo(loopArea(a).abs()));
-  final outline = loops.first;
-  final flat = flattenLoop(outline);
-  return (
-    outline: outline,
-    holes: [
-      for (final h in loops.skip(1))
-        if (loopContains(flat, h.first.x, h.first.y)) h,
-    ],
-  );
-}
+export 'outlines.dart' show partOutline, unitsPerMm;
 
 /// A hole as its position and size, for editing.
 class HoleSize {
@@ -138,18 +92,11 @@ class SheetMetalModel extends ChangeNotifier {
     if (found == null) return null;
     // The part gets its own origin: drawings can be far from theirs, where
     // STL's single precision runs out.
-    var x = double.infinity, y = double.infinity;
-    for (final v in found.outline) {
-      x = math.min(x, v.x);
-      y = math.min(y, v.y);
-    }
-    Loop moved(Loop loop) => [
-      for (final v in loop) CadPolylineVertex(v.x - x, v.y - y, bulge: v.bulge),
-    ];
+    final origin = lowerLeft([found.outline]);
     return SheetMetalModel(
       SheetMetalPart(
-        outline: moved(found.outline),
-        holes: [for (final h in found.holes) moved(h)],
+        outline: movedLoop(found.outline, origin),
+        holes: [for (final h in found.holes) movedLoop(h, origin)],
         thickness: 2 * unitsPerMm(units),
       ),
       units: units,

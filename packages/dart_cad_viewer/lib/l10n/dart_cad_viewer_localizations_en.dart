@@ -1253,6 +1253,207 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'Lock';
+
+  @override
+  String get commandDonut => 'Donut';
+
+  @override
+  String get helpSpline => 'Smooth curve through points';
+
+  @override
+  String get helpXline => 'Construction line without ends';
+
+  @override
+  String get helpRay => 'Line that starts at a point and never ends';
+
+  @override
+  String get helpDonut => 'Filled ring or disc';
+
+  @override
+  String get helpList => 'Tell the layer, position and size of objects';
+
+  @override
+  String get helpId => 'Tell the coordinates of a point';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertical';
+
+  @override
+  String get keywordBisect => 'Bisect';
+
+  @override
+  String get keywordThrough => 'Through';
+
+  @override
+  String get keywordMethod => 'Method';
+
+  @override
+  String get keywordFitPoints => 'Fit';
+
+  @override
+  String get keywordControl => 'Control';
+
+  @override
+  String get promptThroughPoint => 'Specify through point';
+
+  @override
+  String get promptXlineAngle => 'Enter angle of line <0>';
+
+  @override
+  String get promptSelectLine => 'Select a straight line';
+
+  @override
+  String get promptAngleVertex => 'Specify angle vertex point';
+
+  @override
+  String get promptAngleStart => 'Specify angle start point';
+
+  @override
+  String get promptAngleEnd => 'Specify angle end point';
+
+  @override
+  String get promptOffsetOrThrough => 'Specify offset distance <Through>';
+
+  @override
+  String get noteNotALine => 'That object isn\'t a straight line';
+
+  @override
+  String get promptSplineMethod =>
+      'Draw through fit points or by control points?';
+
+  @override
+  String get promptFirstControlPoint => 'Specify first control point';
+
+  @override
+  String get promptNextControlPoint => 'Specify next control point';
+
+  @override
+  String get promptStartTangent =>
+      'Specify start tangent (Enter for a natural end)';
+
+  @override
+  String get promptEndTangent =>
+      'Specify end tangent (Enter for a natural end)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Specify inside diameter <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Specify outside diameter <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Specify center of donut (Enter to finish)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objects: $countString, total length $length';
+  }
+
+  @override
+  String get helpDimradius => 'Radius of a circle or arc';
+
+  @override
+  String get helpDimdiameter => 'Diameter of a circle or arc';
+
+  @override
+  String get helpDimangular => 'Angle between lines, of an arc or at a vertex';
+
+  @override
+  String get helpDimordinate => 'X or Y coordinate of a point';
+
+  @override
+  String get helpDimcontinue => 'Dimensions in a row from the last one';
+
+  @override
+  String get helpDimbaseline =>
+      'Dimensions from the same start as the last one';
+
+  @override
+  String get keywordAligned => 'Aligned';
+
+  @override
+  String get keywordAngular => 'Angular';
+
+  @override
+  String get keywordOrdinate => 'Ordinate';
+
+  @override
+  String get keywordContinue => 'Continue';
+
+  @override
+  String get keywordBaseline => 'Baseline';
+
+  @override
+  String get keywordSelect => 'Select';
+
+  @override
+  String get keywordXdatum => 'X coordinate';
+
+  @override
+  String get keywordYdatum => 'Y coordinate';
+
+  @override
+  String get promptDimArc => 'Select arc or circle';
+
+  @override
+  String get promptDimAngle =>
+      'Select arc, circle or line (Enter to give a vertex)';
+
+  @override
+  String get promptDimSecondLine => 'Select second line';
+
+  @override
+  String get promptDimVertex => 'Specify angle vertex';
+
+  @override
+  String get promptDimAngleFirst => 'Specify first angle endpoint';
+
+  @override
+  String get promptDimAngleSecond => 'Specify second angle endpoint';
+
+  @override
+  String get promptDimArcLocation => 'Specify dimension arc location';
+
+  @override
+  String get promptDimFeature => 'Specify the point to measure';
+
+  @override
+  String get promptDimLeaderEnd => 'Specify leader endpoint';
+
+  @override
+  String get promptDimSelect =>
+      'Select the dimension to go on from, near the end to use';
+
+  @override
+  String get noteDimArc => 'Pick an arc or a circle.';
+
+  @override
+  String get noteDimAngle => 'Pick an arc, a circle or a line.';
+
+  @override
+  String get noteDimLine => 'Pick a line.';
+
+  @override
+  String get noteDimParallel =>
+      'Those lines are parallel, so there is no angle between them.';
+
+  @override
+  String get noteDimNone => 'There is no dimension to go on from yet.';
+
+  @override
+  String get noteDimContinue =>
+      'Radius and diameter dimensions can\'t be continued.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2500,6 +2701,207 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordLock => 'Lock';
+
+  @override
+  String get commandDonut => 'Donut';
+
+  @override
+  String get helpSpline => 'Smooth curve through points';
+
+  @override
+  String get helpXline => 'Construction line without ends';
+
+  @override
+  String get helpRay => 'Line that starts at a point and never ends';
+
+  @override
+  String get helpDonut => 'Filled ring or disc';
+
+  @override
+  String get helpList => 'Tell the layer, position and size of objects';
+
+  @override
+  String get helpId => 'Tell the coordinates of a point';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertical';
+
+  @override
+  String get keywordBisect => 'Bisect';
+
+  @override
+  String get keywordThrough => 'Through';
+
+  @override
+  String get keywordMethod => 'Method';
+
+  @override
+  String get keywordFitPoints => 'Fit';
+
+  @override
+  String get keywordControl => 'Control';
+
+  @override
+  String get promptThroughPoint => 'Specify through point';
+
+  @override
+  String get promptXlineAngle => 'Enter angle of line <0>';
+
+  @override
+  String get promptSelectLine => 'Select a straight line';
+
+  @override
+  String get promptAngleVertex => 'Specify angle vertex point';
+
+  @override
+  String get promptAngleStart => 'Specify angle start point';
+
+  @override
+  String get promptAngleEnd => 'Specify angle end point';
+
+  @override
+  String get promptOffsetOrThrough => 'Specify offset distance <Through>';
+
+  @override
+  String get noteNotALine => 'That object isn\'t a straight line';
+
+  @override
+  String get promptSplineMethod =>
+      'Draw through fit points or by control points?';
+
+  @override
+  String get promptFirstControlPoint => 'Specify first control point';
+
+  @override
+  String get promptNextControlPoint => 'Specify next control point';
+
+  @override
+  String get promptStartTangent =>
+      'Specify start tangent (Enter for a natural end)';
+
+  @override
+  String get promptEndTangent =>
+      'Specify end tangent (Enter for a natural end)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Specify inside diameter <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Specify outside diameter <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Specify centre of donut (Enter to finish)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objects: $countString, total length $length';
+  }
+
+  @override
+  String get helpDimradius => 'Radius of a circle or arc';
+
+  @override
+  String get helpDimdiameter => 'Diameter of a circle or arc';
+
+  @override
+  String get helpDimangular => 'Angle between lines, of an arc or at a vertex';
+
+  @override
+  String get helpDimordinate => 'X or Y coordinate of a point';
+
+  @override
+  String get helpDimcontinue => 'Dimensions in a row from the last one';
+
+  @override
+  String get helpDimbaseline =>
+      'Dimensions from the same start as the last one';
+
+  @override
+  String get keywordAligned => 'Aligned';
+
+  @override
+  String get keywordAngular => 'Angular';
+
+  @override
+  String get keywordOrdinate => 'Ordinate';
+
+  @override
+  String get keywordContinue => 'Continue';
+
+  @override
+  String get keywordBaseline => 'Baseline';
+
+  @override
+  String get keywordSelect => 'Select';
+
+  @override
+  String get keywordXdatum => 'X coordinate';
+
+  @override
+  String get keywordYdatum => 'Y coordinate';
+
+  @override
+  String get promptDimArc => 'Select arc or circle';
+
+  @override
+  String get promptDimAngle =>
+      'Select arc, circle or line (Enter to give a vertex)';
+
+  @override
+  String get promptDimSecondLine => 'Select second line';
+
+  @override
+  String get promptDimVertex => 'Specify angle vertex';
+
+  @override
+  String get promptDimAngleFirst => 'Specify first angle endpoint';
+
+  @override
+  String get promptDimAngleSecond => 'Specify second angle endpoint';
+
+  @override
+  String get promptDimArcLocation => 'Specify dimension arc location';
+
+  @override
+  String get promptDimFeature => 'Specify the point to measure';
+
+  @override
+  String get promptDimLeaderEnd => 'Specify leader endpoint';
+
+  @override
+  String get promptDimSelect =>
+      'Select the dimension to go on from, near the end to use';
+
+  @override
+  String get noteDimArc => 'Pick an arc or a circle.';
+
+  @override
+  String get noteDimAngle => 'Pick an arc, a circle or a line.';
+
+  @override
+  String get noteDimLine => 'Pick a line.';
+
+  @override
+  String get noteDimParallel =>
+      'Those lines are parallel, so there is no angle between them.';
+
+  @override
+  String get noteDimNone => 'There is no dimension to go on from yet.';
+
+  @override
+  String get noteDimContinue =>
+      'Radius and diameter dimensions can\'t be continued.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3747,4 +4149,205 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordLock => 'Lock';
+
+  @override
+  String get commandDonut => 'Donut';
+
+  @override
+  String get helpSpline => 'Smooth curve through points';
+
+  @override
+  String get helpXline => 'Construction line without ends';
+
+  @override
+  String get helpRay => 'Line that starts at a point and never ends';
+
+  @override
+  String get helpDonut => 'Filled ring or disc';
+
+  @override
+  String get helpList => 'Tell the layer, position and size of objects';
+
+  @override
+  String get helpId => 'Tell the coordinates of a point';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertical';
+
+  @override
+  String get keywordBisect => 'Bisect';
+
+  @override
+  String get keywordThrough => 'Through';
+
+  @override
+  String get keywordMethod => 'Method';
+
+  @override
+  String get keywordFitPoints => 'Fit';
+
+  @override
+  String get keywordControl => 'Control';
+
+  @override
+  String get promptThroughPoint => 'Specify through point';
+
+  @override
+  String get promptXlineAngle => 'Enter angle of line <0>';
+
+  @override
+  String get promptSelectLine => 'Select a straight line';
+
+  @override
+  String get promptAngleVertex => 'Specify angle vertex point';
+
+  @override
+  String get promptAngleStart => 'Specify angle start point';
+
+  @override
+  String get promptAngleEnd => 'Specify angle end point';
+
+  @override
+  String get promptOffsetOrThrough => 'Specify offset distance <Through>';
+
+  @override
+  String get noteNotALine => 'That object isn\'t a straight line';
+
+  @override
+  String get promptSplineMethod =>
+      'Draw through fit points or by control points?';
+
+  @override
+  String get promptFirstControlPoint => 'Specify first control point';
+
+  @override
+  String get promptNextControlPoint => 'Specify next control point';
+
+  @override
+  String get promptStartTangent =>
+      'Specify start tangent (Enter for a natural end)';
+
+  @override
+  String get promptEndTangent =>
+      'Specify end tangent (Enter for a natural end)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Specify inside diameter <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Specify outside diameter <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Specify centre of donut (Enter to finish)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objects: $countString, total length $length';
+  }
+
+  @override
+  String get helpDimradius => 'Radius of a circle or arc';
+
+  @override
+  String get helpDimdiameter => 'Diameter of a circle or arc';
+
+  @override
+  String get helpDimangular => 'Angle between lines, of an arc or at a vertex';
+
+  @override
+  String get helpDimordinate => 'X or Y coordinate of a point';
+
+  @override
+  String get helpDimcontinue => 'Dimensions in a row from the last one';
+
+  @override
+  String get helpDimbaseline =>
+      'Dimensions from the same start as the last one';
+
+  @override
+  String get keywordAligned => 'Aligned';
+
+  @override
+  String get keywordAngular => 'Angular';
+
+  @override
+  String get keywordOrdinate => 'Ordinate';
+
+  @override
+  String get keywordContinue => 'Continue';
+
+  @override
+  String get keywordBaseline => 'Baseline';
+
+  @override
+  String get keywordSelect => 'Select';
+
+  @override
+  String get keywordXdatum => 'X coordinate';
+
+  @override
+  String get keywordYdatum => 'Y coordinate';
+
+  @override
+  String get promptDimArc => 'Select arc or circle';
+
+  @override
+  String get promptDimAngle =>
+      'Select arc, circle or line (Enter to give a vertex)';
+
+  @override
+  String get promptDimSecondLine => 'Select second line';
+
+  @override
+  String get promptDimVertex => 'Specify angle vertex';
+
+  @override
+  String get promptDimAngleFirst => 'Specify first angle endpoint';
+
+  @override
+  String get promptDimAngleSecond => 'Specify second angle endpoint';
+
+  @override
+  String get promptDimArcLocation => 'Specify dimension arc location';
+
+  @override
+  String get promptDimFeature => 'Specify the point to measure';
+
+  @override
+  String get promptDimLeaderEnd => 'Specify leader endpoint';
+
+  @override
+  String get promptDimSelect =>
+      'Select the dimension to go on from, near the end to use';
+
+  @override
+  String get noteDimArc => 'Pick an arc or a circle.';
+
+  @override
+  String get noteDimAngle => 'Pick an arc, a circle or a line.';
+
+  @override
+  String get noteDimLine => 'Pick a line.';
+
+  @override
+  String get noteDimParallel =>
+      'Those lines are parallel, so there is no angle between them.';
+
+  @override
+  String get noteDimNone => 'There is no dimension to go on from yet.';
+
+  @override
+  String get noteDimContinue =>
+      'Radius and diameter dimensions can\'t be continued.';
 }

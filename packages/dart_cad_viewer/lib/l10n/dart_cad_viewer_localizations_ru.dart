@@ -1261,4 +1261,202 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'Блокировать';
+
+  @override
+  String get commandDonut => 'Кольцо';
+
+  @override
+  String get helpSpline => 'Гладкая кривая через точки';
+
+  @override
+  String get helpXline => 'Вспомогательная прямая без концов';
+
+  @override
+  String get helpRay => 'Линия от точки без конца';
+
+  @override
+  String get helpDonut => 'Закрашенное кольцо или круг';
+
+  @override
+  String get helpList => 'Показать слой, положение и размер объектов';
+
+  @override
+  String get helpId => 'Показать координаты точки';
+
+  @override
+  String get keywordHorizontal => 'Горизонтальная';
+
+  @override
+  String get keywordVertical => 'Вертикальная';
+
+  @override
+  String get keywordBisect => 'Биссектриса';
+
+  @override
+  String get keywordThrough => 'Через точку';
+
+  @override
+  String get keywordMethod => 'Метод';
+
+  @override
+  String get keywordFitPoints => 'Определяющие';
+
+  @override
+  String get keywordControl => 'Управляющие';
+
+  @override
+  String get promptThroughPoint => 'Точка, через которую проходит линия';
+
+  @override
+  String get promptXlineAngle => 'Угол прямой <0>';
+
+  @override
+  String get promptSelectLine => 'Выберите прямую линию';
+
+  @override
+  String get promptAngleVertex => 'Вершина угла';
+
+  @override
+  String get promptAngleStart => 'Начальная точка угла';
+
+  @override
+  String get promptAngleEnd => 'Конечная точка угла';
+
+  @override
+  String get promptOffsetOrThrough => 'Расстояние смещения <Через точку>';
+
+  @override
+  String get noteNotALine => 'Этот объект не прямая линия';
+
+  @override
+  String get promptSplineMethod =>
+      'Строить через определяющие точки или по управляющим вершинам?';
+
+  @override
+  String get promptFirstControlPoint => 'Первая управляющая вершина';
+
+  @override
+  String get promptNextControlPoint => 'Следующая управляющая вершина';
+
+  @override
+  String get promptStartTangent =>
+      'Касательная в начале (Enter: естественный конец)';
+
+  @override
+  String get promptEndTangent =>
+      'Касательная в конце (Enter: естественный конец)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Внутренний диаметр <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Внешний диаметр <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Центр кольца (Enter для завершения)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Объектов: $countString, общая длина $length';
+  }
+
+  @override
+  String get helpDimradius => 'Радиус круга или дуги';
+
+  @override
+  String get helpDimdiameter => 'Диаметр круга или дуги';
+
+  @override
+  String get helpDimangular => 'Угол между отрезками, дуги или при вершине';
+
+  @override
+  String get helpDimordinate => 'Координата X или Y точки';
+
+  @override
+  String get helpDimcontinue => 'Размерная цепь от последнего размера';
+
+  @override
+  String get helpDimbaseline => 'Размеры от того же начала, что и последний';
+
+  @override
+  String get keywordAligned => 'Параллельный';
+
+  @override
+  String get keywordAngular => 'Угловой';
+
+  @override
+  String get keywordOrdinate => 'Ординатный';
+
+  @override
+  String get keywordContinue => 'Продолжить';
+
+  @override
+  String get keywordBaseline => 'Базовый';
+
+  @override
+  String get keywordSelect => 'Выбрать';
+
+  @override
+  String get keywordXdatum => 'Координата X';
+
+  @override
+  String get keywordYdatum => 'Координата Y';
+
+  @override
+  String get promptDimArc => 'Выберите дугу или круг';
+
+  @override
+  String get promptDimAngle =>
+      'Выберите дугу, круг или отрезок (Enter, чтобы указать вершину)';
+
+  @override
+  String get promptDimSecondLine => 'Выберите второй отрезок';
+
+  @override
+  String get promptDimVertex => 'Вершина угла';
+
+  @override
+  String get promptDimAngleFirst => 'Первая конечная точка угла';
+
+  @override
+  String get promptDimAngleSecond => 'Вторая конечная точка угла';
+
+  @override
+  String get promptDimArcLocation => 'Положение размерной дуги';
+
+  @override
+  String get promptDimFeature => 'Укажите измеряемую точку';
+
+  @override
+  String get promptDimLeaderEnd => 'Конечная точка выноски';
+
+  @override
+  String get promptDimSelect =>
+      'Выберите продолжаемый размер рядом с нужным концом';
+
+  @override
+  String get noteDimArc => 'Выберите дугу или круг.';
+
+  @override
+  String get noteDimAngle => 'Выберите дугу, круг или отрезок.';
+
+  @override
+  String get noteDimLine => 'Выберите отрезок.';
+
+  @override
+  String get noteDimParallel => 'Эти отрезки параллельны, угла между ними нет.';
+
+  @override
+  String get noteDimNone => 'Пока нет размера, который можно продолжить.';
+
+  @override
+  String get noteDimContinue => 'Размеры радиуса и диаметра продолжить нельзя.';
 }

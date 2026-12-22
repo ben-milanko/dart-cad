@@ -1263,4 +1263,205 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'Zablokuj';
+
+  @override
+  String get commandDonut => 'Pierścień';
+
+  @override
+  String get helpSpline => 'Gładka krzywa przez punkty';
+
+  @override
+  String get helpXline => 'Linia konstrukcyjna bez końców';
+
+  @override
+  String get helpRay => 'Linia, która zaczyna się w punkcie i nie ma końca';
+
+  @override
+  String get helpDonut => 'Wypełniony pierścień lub koło';
+
+  @override
+  String get helpList => 'Pokaż warstwę, położenie i rozmiar obiektów';
+
+  @override
+  String get helpId => 'Pokaż współrzędne punktu';
+
+  @override
+  String get keywordHorizontal => 'Pozioma';
+
+  @override
+  String get keywordVertical => 'Wertykalna';
+
+  @override
+  String get keywordBisect => 'Dwusieczna';
+
+  @override
+  String get keywordThrough => 'Przez punkt';
+
+  @override
+  String get keywordMethod => 'Metoda';
+
+  @override
+  String get keywordFitPoints => 'Dopasowanie';
+
+  @override
+  String get keywordControl => 'Sterowanie';
+
+  @override
+  String get promptThroughPoint => 'Określ punkt przejścia';
+
+  @override
+  String get promptXlineAngle => 'Podaj kąt linii <0>';
+
+  @override
+  String get promptSelectLine => 'Wybierz linię prostą';
+
+  @override
+  String get promptAngleVertex => 'Określ wierzchołek kąta';
+
+  @override
+  String get promptAngleStart => 'Określ punkt początkowy kąta';
+
+  @override
+  String get promptAngleEnd => 'Określ punkt końcowy kąta';
+
+  @override
+  String get promptOffsetOrThrough =>
+      'Określ odległość odsunięcia <Przez punkt>';
+
+  @override
+  String get noteNotALine => 'Ten obiekt nie jest linią prostą';
+
+  @override
+  String get promptSplineMethod =>
+      'Rysować przez punkty dopasowania czy z punktami sterującymi?';
+
+  @override
+  String get promptFirstControlPoint => 'Określ pierwszy punkt sterujący';
+
+  @override
+  String get promptNextControlPoint => 'Określ następny punkt sterujący';
+
+  @override
+  String get promptStartTangent =>
+      'Określ styczną początkową (Enter: naturalny koniec)';
+
+  @override
+  String get promptEndTangent =>
+      'Określ styczną końcową (Enter: naturalny koniec)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Określ średnicę wewnętrzną <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Określ średnicę zewnętrzną <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Określ środek pierścienia (Enter, aby zakończyć)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Obiekty: $countString, łączna długość $length';
+  }
+
+  @override
+  String get helpDimradius => 'Promień okręgu lub łuku';
+
+  @override
+  String get helpDimdiameter => 'Średnica okręgu lub łuku';
+
+  @override
+  String get helpDimangular => 'Kąt między liniami, łuku lub przy wierzchołku';
+
+  @override
+  String get helpDimordinate => 'Współrzędna X lub Y punktu';
+
+  @override
+  String get helpDimcontinue => 'Wymiary szeregowe od ostatniego';
+
+  @override
+  String get helpDimbaseline => 'Wymiary o tym samym początku co ostatni';
+
+  @override
+  String get keywordAligned => 'Wyrównany';
+
+  @override
+  String get keywordAngular => 'Kątowy';
+
+  @override
+  String get keywordOrdinate => 'Współrzędna';
+
+  @override
+  String get keywordContinue => 'Szeregowy';
+
+  @override
+  String get keywordBaseline => 'Od bazy';
+
+  @override
+  String get keywordSelect => 'Wybierz';
+
+  @override
+  String get keywordXdatum => 'Współrzędna X';
+
+  @override
+  String get keywordYdatum => 'Współrzędna Y';
+
+  @override
+  String get promptDimArc => 'Wybierz łuk lub okrąg';
+
+  @override
+  String get promptDimAngle =>
+      'Wybierz łuk, okrąg lub linię (Enter, aby wskazać wierzchołek)';
+
+  @override
+  String get promptDimSecondLine => 'Wybierz drugą linię';
+
+  @override
+  String get promptDimVertex => 'Określ wierzchołek kąta';
+
+  @override
+  String get promptDimAngleFirst => 'Określ pierwszy punkt końcowy kąta';
+
+  @override
+  String get promptDimAngleSecond => 'Określ drugi punkt końcowy kąta';
+
+  @override
+  String get promptDimArcLocation => 'Określ położenie łuku wymiarowego';
+
+  @override
+  String get promptDimFeature => 'Określ punkt do zwymiarowania';
+
+  @override
+  String get promptDimLeaderEnd => 'Określ punkt końcowy linii odniesienia';
+
+  @override
+  String get promptDimSelect =>
+      'Wybierz wymiar do kontynuowania, blisko używanego końca';
+
+  @override
+  String get noteDimArc => 'Wskaż łuk lub okrąg.';
+
+  @override
+  String get noteDimAngle => 'Wskaż łuk, okrąg lub linię.';
+
+  @override
+  String get noteDimLine => 'Wskaż linię.';
+
+  @override
+  String get noteDimParallel => 'Te linie są równoległe, więc nie tworzą kąta.';
+
+  @override
+  String get noteDimNone => 'Nie ma jeszcze wymiaru do kontynuowania.';
+
+  @override
+  String get noteDimContinue =>
+      'Wymiarów promienia i średnicy nie można kontynuować.';
 }

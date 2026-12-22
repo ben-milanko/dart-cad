@@ -1254,4 +1254,204 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'Kilitle';
+
+  @override
+  String get commandDonut => 'Halka';
+
+  @override
+  String get helpSpline => 'Noktalardan geçen düzgün eğri';
+
+  @override
+  String get helpXline => 'Uçları olmayan yapı çizgisi';
+
+  @override
+  String get helpRay => 'Bir noktadan başlayıp bitmeyen çizgi';
+
+  @override
+  String get helpDonut => 'Dolu halka veya disk';
+
+  @override
+  String get helpList => 'Nesnelerin katmanını, konumunu ve boyutunu göster';
+
+  @override
+  String get helpId => 'Bir noktanın koordinatlarını göster';
+
+  @override
+  String get keywordHorizontal => 'Yatay';
+
+  @override
+  String get keywordVertical => 'Dikey';
+
+  @override
+  String get keywordBisect => 'Açıortay';
+
+  @override
+  String get keywordThrough => 'Noktadan';
+
+  @override
+  String get keywordMethod => 'Yöntem';
+
+  @override
+  String get keywordFitPoints => 'Uydurma';
+
+  @override
+  String get keywordControl => 'Kontrol';
+
+  @override
+  String get promptThroughPoint => 'Geçiş noktasını belirtin';
+
+  @override
+  String get promptXlineAngle => 'Çizginin açısını girin <0>';
+
+  @override
+  String get promptSelectLine => 'Düz bir çizgi seçin';
+
+  @override
+  String get promptAngleVertex => 'Açının köşe noktasını belirtin';
+
+  @override
+  String get promptAngleStart => 'Açının başlangıç noktasını belirtin';
+
+  @override
+  String get promptAngleEnd => 'Açının bitiş noktasını belirtin';
+
+  @override
+  String get promptOffsetOrThrough => 'Öteleme mesafesini belirtin <Noktadan>';
+
+  @override
+  String get noteNotALine => 'Bu nesne düz bir çizgi değil';
+
+  @override
+  String get promptSplineMethod =>
+      'Uydurma noktalarından mı, kontrol noktalarıyla mı çizilsin?';
+
+  @override
+  String get promptFirstControlPoint => 'İlk kontrol noktasını belirtin';
+
+  @override
+  String get promptNextControlPoint => 'Sonraki kontrol noktasını belirtin';
+
+  @override
+  String get promptStartTangent =>
+      'Başlangıç teğetini belirtin (doğal uç için Enter)';
+
+  @override
+  String get promptEndTangent =>
+      'Bitiş teğetini belirtin (doğal uç için Enter)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'İç çapı belirtin <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Dış çapı belirtin <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter =>
+      'Halkanın merkezini belirtin (bitirmek için Enter)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Nesneler: $countString, toplam uzunluk $length';
+  }
+
+  @override
+  String get helpDimradius => 'Bir dairenin veya yayın yarıçapı';
+
+  @override
+  String get helpDimdiameter => 'Bir dairenin veya yayın çapı';
+
+  @override
+  String get helpDimangular =>
+      'Çizgiler arasındaki, bir yayın veya bir köşedeki açı';
+
+  @override
+  String get helpDimordinate => 'Bir noktanın X veya Y koordinatı';
+
+  @override
+  String get helpDimcontinue => 'Son ölçüden devam eden ardışık ölçüler';
+
+  @override
+  String get helpDimbaseline => 'Son ölçüyle aynı başlangıçtan ölçüler';
+
+  @override
+  String get keywordAligned => 'Hizalı';
+
+  @override
+  String get keywordAngular => 'Açısal';
+
+  @override
+  String get keywordOrdinate => 'Koordinat';
+
+  @override
+  String get keywordContinue => 'Devam';
+
+  @override
+  String get keywordBaseline => 'Taban çizgisi';
+
+  @override
+  String get keywordSelect => 'Seç';
+
+  @override
+  String get keywordXdatum => 'X koordinatı';
+
+  @override
+  String get keywordYdatum => 'Y koordinatı';
+
+  @override
+  String get promptDimArc => 'Yay veya daire seçin';
+
+  @override
+  String get promptDimAngle =>
+      'Yay, daire veya çizgi seçin (köşe belirtmek için Enter)';
+
+  @override
+  String get promptDimSecondLine => 'İkinci çizgiyi seçin';
+
+  @override
+  String get promptDimVertex => 'Açının köşesini belirtin';
+
+  @override
+  String get promptDimAngleFirst => 'Açının ilk uç noktasını belirtin';
+
+  @override
+  String get promptDimAngleSecond => 'Açının ikinci uç noktasını belirtin';
+
+  @override
+  String get promptDimArcLocation => 'Ölçü yayının konumunu belirtin';
+
+  @override
+  String get promptDimFeature => 'Ölçülecek noktayı belirtin';
+
+  @override
+  String get promptDimLeaderEnd => 'Kılavuz çizgisinin uç noktasını belirtin';
+
+  @override
+  String get promptDimSelect =>
+      'Devam edilecek ölçüyü, kullanılacak ucun yakınından seçin';
+
+  @override
+  String get noteDimArc => 'Bir yay veya daire seçin.';
+
+  @override
+  String get noteDimAngle => 'Bir yay, daire veya çizgi seçin.';
+
+  @override
+  String get noteDimLine => 'Bir çizgi seçin.';
+
+  @override
+  String get noteDimParallel => 'Bu çizgiler paralel, aralarında açı yok.';
+
+  @override
+  String get noteDimNone => 'Henüz devam edilecek bir ölçü yok.';
+
+  @override
+  String get noteDimContinue => 'Yarıçap ve çap ölçülerinden devam edilemez.';
 }

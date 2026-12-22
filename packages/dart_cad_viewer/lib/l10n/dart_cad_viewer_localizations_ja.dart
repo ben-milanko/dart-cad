@@ -1222,4 +1222,197 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'ロック';
+
+  @override
+  String get commandDonut => 'ドーナツ';
+
+  @override
+  String get helpSpline => '点を通る滑らかな曲線';
+
+  @override
+  String get helpXline => '端のない構築線';
+
+  @override
+  String get helpRay => '点から始まり終わりのない線';
+
+  @override
+  String get helpDonut => '塗り潰したリングまたは円';
+
+  @override
+  String get helpList => 'オブジェクトの画層、位置、大きさを表示';
+
+  @override
+  String get helpId => '点の座標を表示';
+
+  @override
+  String get keywordHorizontal => '水平';
+
+  @override
+  String get keywordVertical => '垂直';
+
+  @override
+  String get keywordBisect => '二等分';
+
+  @override
+  String get keywordThrough => '通過点';
+
+  @override
+  String get keywordMethod => '方法';
+
+  @override
+  String get keywordFitPoints => 'フィット';
+
+  @override
+  String get keywordControl => '制御点';
+
+  @override
+  String get promptThroughPoint => '通過点を指定';
+
+  @override
+  String get promptXlineAngle => '線の角度を入力 <0>';
+
+  @override
+  String get promptSelectLine => '直線を選択';
+
+  @override
+  String get promptAngleVertex => '角の頂点を指定';
+
+  @override
+  String get promptAngleStart => '角の始点を指定';
+
+  @override
+  String get promptAngleEnd => '角の終点を指定';
+
+  @override
+  String get promptOffsetOrThrough => 'オフセット距離を指定 <通過点>';
+
+  @override
+  String get noteNotALine => 'そのオブジェクトは直線ではありません';
+
+  @override
+  String get promptSplineMethod => 'フィット点を通しますか、制御点で描きますか?';
+
+  @override
+  String get promptFirstControlPoint => '最初の制御点を指定';
+
+  @override
+  String get promptNextControlPoint => '次の制御点を指定';
+
+  @override
+  String get promptStartTangent => '始点の接線を指定（Enter で自然な端）';
+
+  @override
+  String get promptEndTangent => '終点の接線を指定（Enter で自然な端）';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return '内側の直径を指定 <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return '外側の直径を指定 <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'ドーナツの中心を指定（Enter で終了）';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'オブジェクト: $countString、全長 $length';
+  }
+
+  @override
+  String get helpDimradius => '円または円弧の半径';
+
+  @override
+  String get helpDimdiameter => '円または円弧の直径';
+
+  @override
+  String get helpDimangular => '線分間、円弧、または頂点の角度';
+
+  @override
+  String get helpDimordinate => '点の X 座標または Y 座標';
+
+  @override
+  String get helpDimcontinue => '直前の寸法に続く直列寸法';
+
+  @override
+  String get helpDimbaseline => '直前の寸法と同じ起点からの並列寸法';
+
+  @override
+  String get keywordAligned => '平行';
+
+  @override
+  String get keywordAngular => '角度寸法';
+
+  @override
+  String get keywordOrdinate => '座標';
+
+  @override
+  String get keywordContinue => '直列';
+
+  @override
+  String get keywordBaseline => '並列';
+
+  @override
+  String get keywordSelect => '選択';
+
+  @override
+  String get keywordXdatum => 'X 座標';
+
+  @override
+  String get keywordYdatum => 'Y 座標';
+
+  @override
+  String get promptDimArc => '円弧または円を選択';
+
+  @override
+  String get promptDimAngle => '円弧、円、または線分を選択（Enter で頂点を指定）';
+
+  @override
+  String get promptDimSecondLine => '2 本目の線分を選択';
+
+  @override
+  String get promptDimVertex => '角度の頂点を指定';
+
+  @override
+  String get promptDimAngleFirst => '角度の 1 番目の端点を指定';
+
+  @override
+  String get promptDimAngleSecond => '角度の 2 番目の端点を指定';
+
+  @override
+  String get promptDimArcLocation => '円弧寸法線の位置を指定';
+
+  @override
+  String get promptDimFeature => '測定する点を指定';
+
+  @override
+  String get promptDimLeaderEnd => '引出線の端点を指定';
+
+  @override
+  String get promptDimSelect => '続ける寸法を、使う側の端の近くで選択';
+
+  @override
+  String get noteDimArc => '円弧または円を選択してください。';
+
+  @override
+  String get noteDimAngle => '円弧、円、または線分を選択してください。';
+
+  @override
+  String get noteDimLine => '線分を選択してください。';
+
+  @override
+  String get noteDimParallel => 'これらの線分は平行なので、角度がありません。';
+
+  @override
+  String get noteDimNone => '続けられる寸法がまだありません。';
+
+  @override
+  String get noteDimContinue => '半径寸法と直径寸法は続けられません。';
 }

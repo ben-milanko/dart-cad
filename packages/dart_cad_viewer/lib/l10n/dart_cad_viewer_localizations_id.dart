@@ -1266,4 +1266,206 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'Kunci';
+
+  @override
+  String get commandDonut => 'Donat';
+
+  @override
+  String get helpSpline => 'Kurva mulus melalui titik';
+
+  @override
+  String get helpXline => 'Garis konstruksi tanpa ujung';
+
+  @override
+  String get helpRay => 'Garis yang mulai di satu titik dan tidak berakhir';
+
+  @override
+  String get helpDonut => 'Cincin atau cakram terisi';
+
+  @override
+  String get helpList => 'Tampilkan layer, posisi, dan ukuran objek';
+
+  @override
+  String get helpId => 'Tampilkan koordinat titik';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertikal';
+
+  @override
+  String get keywordBisect => 'Garis bagi';
+
+  @override
+  String get keywordThrough => 'Lewat titik';
+
+  @override
+  String get keywordMethod => 'Metode';
+
+  @override
+  String get keywordFitPoints => 'Pas';
+
+  @override
+  String get keywordControl => 'Kontrol';
+
+  @override
+  String get promptThroughPoint => 'Tentukan titik yang dilewati';
+
+  @override
+  String get promptXlineAngle => 'Masukkan sudut garis <0>';
+
+  @override
+  String get promptSelectLine => 'Pilih garis lurus';
+
+  @override
+  String get promptAngleVertex => 'Tentukan titik sudut';
+
+  @override
+  String get promptAngleStart => 'Tentukan titik awal sudut';
+
+  @override
+  String get promptAngleEnd => 'Tentukan titik akhir sudut';
+
+  @override
+  String get promptOffsetOrThrough => 'Tentukan jarak offset <Lewat titik>';
+
+  @override
+  String get noteNotALine => 'Objek itu bukan garis lurus';
+
+  @override
+  String get promptSplineMethod =>
+      'Gambar melalui titik pas atau dengan titik kontrol?';
+
+  @override
+  String get promptFirstControlPoint => 'Tentukan titik kontrol pertama';
+
+  @override
+  String get promptNextControlPoint => 'Tentukan titik kontrol berikutnya';
+
+  @override
+  String get promptStartTangent =>
+      'Tentukan garis singgung awal (Enter untuk ujung alami)';
+
+  @override
+  String get promptEndTangent =>
+      'Tentukan garis singgung akhir (Enter untuk ujung alami)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Tentukan diameter dalam <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Tentukan diameter luar <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Tentukan pusat donat (Enter untuk selesai)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objek: $countString, panjang total $length';
+  }
+
+  @override
+  String get helpDimradius => 'Jari-jari lingkaran atau busur';
+
+  @override
+  String get helpDimdiameter => 'Diameter lingkaran atau busur';
+
+  @override
+  String get helpDimangular =>
+      'Sudut antara garis, busur, atau pada titik sudut';
+
+  @override
+  String get helpDimordinate => 'Koordinat X atau Y sebuah titik';
+
+  @override
+  String get helpDimcontinue => 'Dimensi berderet dari yang terakhir';
+
+  @override
+  String get helpDimbaseline =>
+      'Dimensi dengan pangkal yang sama dengan yang terakhir';
+
+  @override
+  String get keywordAligned => 'Sejajar';
+
+  @override
+  String get keywordAngular => 'Sudut';
+
+  @override
+  String get keywordOrdinate => 'Ordinat';
+
+  @override
+  String get keywordContinue => 'Lanjutkan';
+
+  @override
+  String get keywordBaseline => 'Garis dasar';
+
+  @override
+  String get keywordSelect => 'Pilih';
+
+  @override
+  String get keywordXdatum => 'Koordinat X';
+
+  @override
+  String get keywordYdatum => 'Koordinat Y';
+
+  @override
+  String get promptDimArc => 'Pilih busur atau lingkaran';
+
+  @override
+  String get promptDimAngle =>
+      'Pilih busur, lingkaran, atau garis (Enter untuk menentukan titik sudut)';
+
+  @override
+  String get promptDimSecondLine => 'Pilih garis kedua';
+
+  @override
+  String get promptDimVertex => 'Tentukan titik sudut';
+
+  @override
+  String get promptDimAngleFirst => 'Tentukan ujung sudut pertama';
+
+  @override
+  String get promptDimAngleSecond => 'Tentukan ujung sudut kedua';
+
+  @override
+  String get promptDimArcLocation => 'Tentukan letak busur dimensi';
+
+  @override
+  String get promptDimFeature => 'Tentukan titik yang akan diukur';
+
+  @override
+  String get promptDimLeaderEnd => 'Tentukan ujung garis penunjuk';
+
+  @override
+  String get promptDimSelect =>
+      'Pilih dimensi yang akan dilanjutkan, dekat ujung yang dipakai';
+
+  @override
+  String get noteDimArc => 'Pilih busur atau lingkaran.';
+
+  @override
+  String get noteDimAngle => 'Pilih busur, lingkaran, atau garis.';
+
+  @override
+  String get noteDimLine => 'Pilih garis.';
+
+  @override
+  String get noteDimParallel =>
+      'Garis-garis itu sejajar, jadi tidak ada sudut di antaranya.';
+
+  @override
+  String get noteDimNone => 'Belum ada dimensi yang dapat dilanjutkan.';
+
+  @override
+  String get noteDimContinue =>
+      'Dimensi jari-jari dan diameter tidak dapat dilanjutkan.';
 }

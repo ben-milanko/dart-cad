@@ -948,4 +948,71 @@ class AppLocalizationsHi extends AppLocalizations {
   String statusHidden(int count) {
     return '$count छिपे';
   }
+
+  @override
+  String get solids => 'ठोस';
+
+  @override
+  String get solidAdd => 'जोड़ें';
+
+  @override
+  String get solidBox => 'बॉक्स';
+
+  @override
+  String get solidWedge => 'वेज';
+
+  @override
+  String get solidCylinder => 'बेलन';
+
+  @override
+  String get solidCone => 'शंकु';
+
+  @override
+  String get solidSphere => 'गोला';
+
+  @override
+  String get solidTorus => 'टोरस';
+
+  @override
+  String get solidExtrusion => 'एक्सट्रूज़न';
+
+  @override
+  String get solidRevolution => 'परिक्रमण';
+
+  @override
+  String get solidExtrude => 'रूपरेखा एक्सट्रूड करें';
+
+  @override
+  String get solidRevolve => 'रूपरेखा घुमाएँ';
+
+  @override
+  String get solidOutlineHint =>
+      'एक्सट्रूड करने या घुमाने के लिए पहले ड्रॉइंग में बंद रूपरेखाएँ चुनें। उनके साथ चुनी गई एक अकेली रेखा घूमने की धुरी है।';
+
+  @override
+  String get solidTopRadius => 'ऊपरी त्रिज्या';
+
+  @override
+  String get solidTubeRadius => 'नली त्रिज्या';
+
+  @override
+  String get solidVolume => 'आयतन';
+
+  @override
+  String get solidDelete => 'ठोस हटाएँ';
+
+  @override
+  String get solidOpen => 'ठोस खोलें…';
+
+  @override
+  String get solidSave => 'ठोस सहेजें…';
+
+  @override
+  String get solidExportStep => 'STEP निर्यात करें…';
+
+  @override
+  String get solidExportStl => 'STL निर्यात करें…';
+
+  @override
+  String get solidNeedsOutline => 'पहले एक बंद रूपरेखा चुनें।';
 }

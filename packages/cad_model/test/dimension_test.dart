@@ -509,6 +509,9 @@ void main() {
       expect(d.label, '90°');
       expect(d.tips, [_near(math.sqrt(1800), 0), _near(0, math.sqrt(1800))]);
       expect(d.arcs, hasLength(1));
+      expect(d.corner!.sweep, closeTo(math.pi / 2, 1e-9));
+      expect(d.corner!.origin2, const CadVec3(0, 60));
+      expect(_linear(5).corner, isNull);
       expect(corner(const CadVec3(-30, -30)).label, '270°');
       // On a side it could be either.
       expect(corner(const CadVec3(0, 40)).label, '90°');
@@ -526,6 +529,33 @@ void main() {
       expect(lines(const CadVec3(40, 10)).label, '45°');
       expect(lines(const CadVec3(0, 40)).label, '135°');
       expect(lines(const CadVec3(-40, -10)).label, '45°');
+    });
+
+    test('no extension line over a line that the arc meets', () {
+      List<CadLine> extensions(double r) =>
+          _dim(CadDimensionKind.angularLines, [
+            const CadVec3(20, 0),
+            const CadVec3(50, 0),
+            const CadVec3(0, 20),
+            const CadVec3(0, 50),
+            CadVec3(r * math.sqrt1_2, r * math.sqrt1_2),
+          ]).redrawn()!.lines;
+      expect(extensions(35), isEmpty);
+      expect(extensions(10).first.start, _near(19.5, 0));
+      expect(extensions(10).first.end, _near(9, 0));
+      expect(extensions(70).first.start, _near(50.5, 0));
+    });
+
+    test('text inside the arc stays clear of it', () {
+      final d = _dim(CadDimensionKind.angularPoints, const [
+        CadVec3.zero,
+        CadVec3(-20, -20),
+        CadVec3(20, -20),
+        CadVec3(0, -20),
+      ], text: 'a long text').redrawn()!;
+      final low = d.shown.position.y - 1; // half its height
+      expect(math.sqrt(low * low + 25), lessThan(20));
+      expect(d.shown.xAxis, _near(1, 0));
     });
 
     test('text in the arc, and outside a small one', () {

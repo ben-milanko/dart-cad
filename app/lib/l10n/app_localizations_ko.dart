@@ -934,4 +934,71 @@ class AppLocalizationsKo extends AppLocalizations {
   String statusHidden(int count) {
     return '$count개 숨김';
   }
+
+  @override
+  String get solids => '솔리드';
+
+  @override
+  String get solidAdd => '추가';
+
+  @override
+  String get solidBox => '상자';
+
+  @override
+  String get solidWedge => '쐐기';
+
+  @override
+  String get solidCylinder => '원기둥';
+
+  @override
+  String get solidCone => '원뿔';
+
+  @override
+  String get solidSphere => '구';
+
+  @override
+  String get solidTorus => '토러스';
+
+  @override
+  String get solidExtrusion => '돌출';
+
+  @override
+  String get solidRevolution => '회전체';
+
+  @override
+  String get solidExtrude => '윤곽 돌출';
+
+  @override
+  String get solidRevolve => '윤곽 회전';
+
+  @override
+  String get solidOutlineHint =>
+      '돌출하거나 회전하려면 먼저 도면에서 닫힌 윤곽을 선택하세요. 함께 선택한 선 하나가 회전축이 됩니다.';
+
+  @override
+  String get solidTopRadius => '윗면 반지름';
+
+  @override
+  String get solidTubeRadius => '튜브 반지름';
+
+  @override
+  String get solidVolume => '부피';
+
+  @override
+  String get solidDelete => '솔리드 삭제';
+
+  @override
+  String get solidOpen => '솔리드 열기…';
+
+  @override
+  String get solidSave => '솔리드 저장…';
+
+  @override
+  String get solidExportStep => 'STEP 내보내기…';
+
+  @override
+  String get solidExportStl => 'STL 내보내기…';
+
+  @override
+  String get solidNeedsOutline => '먼저 닫힌 윤곽을 선택하세요.';
 }

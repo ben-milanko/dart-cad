@@ -1222,4 +1222,197 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => '잠금';
+
+  @override
+  String get commandDonut => '도넛';
+
+  @override
+  String get helpSpline => '점을 지나는 부드러운 곡선';
+
+  @override
+  String get helpXline => '끝이 없는 구성선';
+
+  @override
+  String get helpRay => '한 점에서 시작해 끝나지 않는 선';
+
+  @override
+  String get helpDonut => '채워진 고리 또는 원판';
+
+  @override
+  String get helpList => '객체의 도면층, 위치, 크기 표시';
+
+  @override
+  String get helpId => '점의 좌표 표시';
+
+  @override
+  String get keywordHorizontal => '수평';
+
+  @override
+  String get keywordVertical => '수직';
+
+  @override
+  String get keywordBisect => '이등분';
+
+  @override
+  String get keywordThrough => '통과점';
+
+  @override
+  String get keywordMethod => '방법';
+
+  @override
+  String get keywordFitPoints => '맞춤';
+
+  @override
+  String get keywordControl => '조정';
+
+  @override
+  String get promptThroughPoint => '통과점 지정';
+
+  @override
+  String get promptXlineAngle => '선의 각도 입력 <0>';
+
+  @override
+  String get promptSelectLine => '직선 선택';
+
+  @override
+  String get promptAngleVertex => '각도의 정점 지정';
+
+  @override
+  String get promptAngleStart => '각도의 시작점 지정';
+
+  @override
+  String get promptAngleEnd => '각도의 끝점 지정';
+
+  @override
+  String get promptOffsetOrThrough => '간격띄우기 거리 지정 <통과점>';
+
+  @override
+  String get noteNotALine => '그 객체는 직선이 아닙니다';
+
+  @override
+  String get promptSplineMethod => '맞춤점을 지나게 그릴까요, 조정점으로 그릴까요?';
+
+  @override
+  String get promptFirstControlPoint => '첫 번째 조정점 지정';
+
+  @override
+  String get promptNextControlPoint => '다음 조정점 지정';
+
+  @override
+  String get promptStartTangent => '시작 접선 지정 (자연스러운 끝은 Enter)';
+
+  @override
+  String get promptEndTangent => '끝 접선 지정 (자연스러운 끝은 Enter)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return '내부 지름 지정 <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return '외부 지름 지정 <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => '도넛의 중심 지정 (Enter로 종료)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '객체: $countString, 전체 길이 $length';
+  }
+
+  @override
+  String get helpDimradius => '원 또는 호의 반지름';
+
+  @override
+  String get helpDimdiameter => '원 또는 호의 지름';
+
+  @override
+  String get helpDimangular => '선 사이, 호 또는 정점의 각도';
+
+  @override
+  String get helpDimordinate => '점의 X 또는 Y 좌표';
+
+  @override
+  String get helpDimcontinue => '마지막 치수에서 이어지는 연속 치수';
+
+  @override
+  String get helpDimbaseline => '마지막 치수와 같은 원점의 치수';
+
+  @override
+  String get keywordAligned => '정렬';
+
+  @override
+  String get keywordAngular => '각도 치수';
+
+  @override
+  String get keywordOrdinate => '세로좌표';
+
+  @override
+  String get keywordContinue => '연속';
+
+  @override
+  String get keywordBaseline => '기준선';
+
+  @override
+  String get keywordSelect => '선택';
+
+  @override
+  String get keywordXdatum => 'X 좌표';
+
+  @override
+  String get keywordYdatum => 'Y 좌표';
+
+  @override
+  String get promptDimArc => '호 또는 원 선택';
+
+  @override
+  String get promptDimAngle => '호, 원 또는 선 선택 (정점을 지정하려면 Enter)';
+
+  @override
+  String get promptDimSecondLine => '두 번째 선 선택';
+
+  @override
+  String get promptDimVertex => '각도 정점 지정';
+
+  @override
+  String get promptDimAngleFirst => '첫 번째 각도 끝점 지정';
+
+  @override
+  String get promptDimAngleSecond => '두 번째 각도 끝점 지정';
+
+  @override
+  String get promptDimArcLocation => '치수 호의 위치 지정';
+
+  @override
+  String get promptDimFeature => '측정할 점 지정';
+
+  @override
+  String get promptDimLeaderEnd => '지시선 끝점 지정';
+
+  @override
+  String get promptDimSelect => '이어 갈 치수를 사용할 끝 가까이에서 선택';
+
+  @override
+  String get noteDimArc => '호 또는 원을 선택하세요.';
+
+  @override
+  String get noteDimAngle => '호, 원 또는 선을 선택하세요.';
+
+  @override
+  String get noteDimLine => '선을 선택하세요.';
+
+  @override
+  String get noteDimParallel => '두 선이 평행하여 사이에 각도가 없습니다.';
+
+  @override
+  String get noteDimNone => '이어 갈 치수가 아직 없습니다.';
+
+  @override
+  String get noteDimContinue => '반지름 치수와 지름 치수는 이어 갈 수 없습니다.';
 }
