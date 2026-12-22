@@ -1,4 +1,4 @@
-import 'dart:io' show Directory, File;
+import 'dart:io' show Directory, File, FileSystemEntity, FileSystemException;
 
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
@@ -25,6 +25,8 @@ import 'tool_palette.dart';
 /// Below this width the layer panel becomes a drawer and the tools move to
 /// a bottom bar.
 const _compactWidth = 720.0;
+
+enum _OverwriteChoice { cancel, copy, overwrite }
 
 class ViewerPage extends StatefulWidget {
   const ViewerPage({
@@ -54,6 +56,10 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Where the open drawing lives on disk (desktop/mobile), if anywhere.
   String? _path;
+
+  /// The opened DXF, while it still holds more than the drawing read from
+  /// it, so that writing over it would lose something.
+  String? _lossyPath;
   String? _error;
   String? _loading;
   bool _showLayers = true;
@@ -113,12 +119,68 @@ class _ViewerPageState extends State<ViewerPage> {
     return ok ?? false;
   }
 
+  /// Lists what writing over the opened file would lose, and asks. True to
+  /// go ahead; [_OverwriteChoice.copy] leaves the original alone.
+  Future<_OverwriteChoice> _confirmOverwrite(CadDrawing d, String name) async {
+    String list(Map<String, int> counts) =>
+        [for (final e in counts.entries) '${e.key} ×${e.value}'].join(', ');
+    final choice = await showDialog<_OverwriteChoice>(
+      context: context,
+      builder: (context) {
+        final l = appL10n(context);
+        final lines = [
+          if (d.omitted.isNotEmpty) l.overwriteOmitted(list(d.omitted)),
+          if (d.simplified.isNotEmpty)
+            l.overwriteSimplified(list(d.simplified)),
+          if (_damaged(d)) l.overwriteUnreadable,
+        ];
+        return AlertDialog(
+          title: Text(l.overwriteTitle(name)),
+          content: SingleChildScrollView(child: Text(lines.join('\n\n'))),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, _OverwriteChoice.cancel),
+              child: Text(l.cancel),
+            ),
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(context, _OverwriteChoice.overwrite),
+              child: Text(l.overwrite),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, _OverwriteChoice.copy),
+              child: Text(l.saveCopy),
+            ),
+          ],
+        );
+      },
+    );
+    return choice ?? _OverwriteChoice.cancel;
+  }
+
+  static bool _damaged(CadDrawing d) =>
+      d.diagnostics.any((x) => x.level != CadDiagnosticLevel.info);
+
+  static bool _sameFile(String a, String b) {
+    if (a == b) return true;
+    try {
+      return FileSystemEntity.identicalSync(a, b);
+    } on FileSystemException {
+      return false; // one of them doesn't exist
+    }
+  }
+
   void _setController(CadViewController next, String name, {String? path}) {
     final old = _controller;
+    final d = next.drawing;
+    final lossy =
+        d.format == CadFormat.dxf &&
+        (d.omitted.isNotEmpty || d.simplified.isNotEmpty || _damaged(d));
     setState(() {
       _controller = next;
       _name = name;
       _path = path;
+      _lossyPath = lossy ? path : null;
     });
     old?.dispose();
     WidgetsBinding.instance.addPostFrameCallback(
@@ -179,11 +241,12 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   /// Saves a copy as DXF (AutoCAD 2000), choosing where: a save dialog on
-  /// desktop, a download on the web, the share sheet on phones.
-  Future<void> _saveAs() async {
+  /// desktop, a download on the web, the share sheet on phones. [name] is
+  /// the suggested file name.
+  Future<void> _saveAs([String? suggested]) async {
     final c = _controller;
     if (c == null) return;
-    final name = _dxfName;
+    final name = suggested ?? _dxfName;
     try {
       if (kIsWeb) {
         final bytes = encodeDxf(c.drawing);
@@ -230,8 +293,25 @@ class _ViewerPageState extends State<ViewerPage> {
   Future<void> _writeTo(String path) async {
     final c = _controller;
     if (c == null) return;
+    final lossy = _lossyPath;
+    var replacing = false;
+    if (lossy != null && _sameFile(path, lossy)) {
+      final name = baseName(path);
+      switch (await _confirmOverwrite(c.drawing, name)) {
+        case _OverwriteChoice.cancel:
+          return;
+        case _OverwriteChoice.copy:
+          final dot = name.lastIndexOf('.');
+          if (mounted) await _saveAs('${name.substring(0, dot)}-2.dxf');
+          return;
+        case _OverwriteChoice.overwrite:
+          if (!mounted || _controller != c) return;
+      }
+      replacing = true;
+    }
     try {
       await File(path).writeAsBytes(encodeDxf(c.drawing), flush: true);
+      if (replacing) _lossyPath = null;
       _saved(baseName(path), path);
       widget.recents.add(path);
     } catch (e) {

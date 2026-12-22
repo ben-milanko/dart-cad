@@ -65,6 +65,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get discard => '버리기';
 
   @override
+  String overwriteTitle(String name) {
+    return '$name을(를) 덮어쓰시겠습니까?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return '파일에서 제거됨: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return '단순화되어 저장됨: $items';
+  }
+
+  @override
+  String get overwriteUnreadable => '이 파일의 일부를 읽을 수 없었으며 해당 부분은 손실됩니다.';
+
+  @override
+  String get saveCopy => '사본 저장…';
+
+  @override
+  String get overwrite => '덮어쓰기';
+
+  @override
   String get untitled => '제목 없음';
 
   @override

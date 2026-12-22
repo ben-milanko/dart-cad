@@ -66,6 +66,8 @@
   "entityBlockReference": "ブロック参照",
   "entityViewport": "ビューポート",
   "entityHatch": "ハッチング",
+  "entityLeader": "引出線",
+  "entityImage": "イメージ",
   "commandLine": "線分",
   "commandPolyline": "ポリライン",
   "commandCircle": "円",

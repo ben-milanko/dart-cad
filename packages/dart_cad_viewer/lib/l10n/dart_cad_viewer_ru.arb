@@ -66,6 +66,8 @@
   "entityBlockReference": "Вхождение блока",
   "entityViewport": "Видовой экран",
   "entityHatch": "Штриховка",
+  "entityLeader": "Выноска",
+  "entityImage": "Изображение",
   "commandLine": "Отрезок",
   "commandPolyline": "Полилиния",
   "commandCircle": "Круг",

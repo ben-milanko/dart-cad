@@ -66,6 +66,8 @@
   "entityBlockReference": "圖塊參考",
   "entityViewport": "視埠",
   "entityHatch": "填充線",
+  "entityLeader": "引線",
+  "entityImage": "影像",
   "commandLine": "線",
   "commandPolyline": "聚合線",
   "commandCircle": "圓",

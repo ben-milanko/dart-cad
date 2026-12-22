@@ -66,6 +66,8 @@
   "entityBlockReference": "Block Reference",
   "entityViewport": "Viewport",
   "entityHatch": "Hatch",
+  "entityLeader": "Leader",
+  "entityImage": "Image",
   "commandLine": "Line",
   "commandPolyline": "Polyline",
   "commandCircle": "Circle",

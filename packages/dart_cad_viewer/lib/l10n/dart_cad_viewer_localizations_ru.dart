@@ -222,6 +222,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get entityHatch => 'Штриховка';
 
   @override
+  String get entityLeader => 'Выноска';
+
+  @override
+  String get entityImage => 'Изображение';
+
+  @override
   String get commandLine => 'Отрезок';
 
   @override

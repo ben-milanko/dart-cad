@@ -204,7 +204,7 @@ List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
         stretched: (sx - sy).abs() > 1e-9 * math.max(sx, 1),
         open: {},
       );
-      return content == null ? null : [...content, ...e.attributes];
+      return content == null ? null : [...content, ...e.shownAttributes];
     case CadPolyline(:final vertices, is3d: true) when vertices.length >= 2:
       final n = vertices.length;
       CadVec3 at(int i) {
@@ -313,7 +313,7 @@ List<CadEntity>? _placeBlock(
           continue;
         }
         out.addAll(content);
-        for (final a in nested.attributes) {
+        for (final a in nested.shownAttributes) {
           out.addAll(transformAffine(inherit(a), m)!);
         }
       }

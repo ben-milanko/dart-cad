@@ -66,6 +66,8 @@
   "entityBlockReference": "Tham chiếu khối",
   "entityViewport": "Khung nhìn",
   "entityHatch": "Mặt cắt",
+  "entityLeader": "Đường dẫn chú thích",
+  "entityImage": "Hình ảnh",
   "commandLine": "Đường thẳng",
   "commandPolyline": "Đa tuyến",
   "commandCircle": "Đường tròn",

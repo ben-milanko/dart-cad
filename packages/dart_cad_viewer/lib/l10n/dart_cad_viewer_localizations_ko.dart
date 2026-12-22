@@ -222,6 +222,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get entityHatch => '해치';
 
   @override
+  String get entityLeader => '지시선';
+
+  @override
+  String get entityImage => '이미지';
+
+  @override
   String get commandLine => '선';
 
   @override

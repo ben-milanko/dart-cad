@@ -52,7 +52,9 @@ List<CadEntity>? transformAffine(CadEntity e, CadMatrix m) {
       return [_hatch(e, m)];
     // Defined by points alone, or (MTEXT, viewports) with no way to hold a
     // stretch: those take the average scale, which is how they are drawn.
-    case CadLine() ||
+    case CadLeader() ||
+        CadImage() ||
+        CadLine() ||
         CadPoint() ||
         CadPolyline() ||
         CadFace() ||
@@ -241,19 +243,11 @@ CadText _text(CadText t, CadMatrix m) {
   if (height == 0) return placed;
   // Mirrored text is drawn unmirrored, so it leans the other way.
   final lean = along.dot(up) / width * (m.mirrors ? -1 : 1);
-  return CadText(
-    placed.props,
-    text: placed.text,
-    position: placed.position,
-    alignPoint: placed.alignPoint,
+  return copyText(
+    placed,
     height: t.height * height,
-    rotation: placed.rotation,
     widthFactor: t.widthFactor * width / height,
     oblique: math.atan((lean + math.tan(t.oblique) * width) / height),
-    hAlign: placed.hAlign,
-    vAlign: placed.vAlign,
-    style: placed.style,
-    normal: placed.normal,
   );
 }
 

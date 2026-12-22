@@ -223,6 +223,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get entityHatch => 'Tarama';
 
   @override
+  String get entityLeader => 'Kılavuz çizgisi';
+
+  @override
+  String get entityImage => 'Görüntü';
+
+  @override
   String get commandLine => 'Çizgi';
 
   @override

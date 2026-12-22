@@ -65,6 +65,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get discard => '放弃';
 
   @override
+  String overwriteTitle(String name) {
+    return '覆盖 $name？';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return '将从文件中删除：$items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return '将以简化形式保存：$items';
+  }
+
+  @override
+  String get overwriteUnreadable => '此文件的部分内容无法读取，将会丢失。';
+
+  @override
+  String get saveCopy => '保存副本…';
+
+  @override
+  String get overwrite => '覆盖';
+
+  @override
   String get untitled => '未命名';
 
   @override
@@ -616,6 +640,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get discard => '捨棄';
+
+  @override
+  String overwriteTitle(String name) {
+    return '覆寫 $name？';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return '將從檔案中移除：$items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return '將以簡化形式儲存：$items';
+  }
+
+  @override
+  String get overwriteUnreadable => '此檔案的部分內容無法讀取，將會遺失。';
+
+  @override
+  String get saveCopy => '儲存副本…';
+
+  @override
+  String get overwrite => '覆寫';
 
   @override
   String get untitled => '未命名';

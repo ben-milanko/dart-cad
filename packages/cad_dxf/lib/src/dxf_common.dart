@@ -233,6 +233,14 @@ const degToRad = math.pi / 180;
         add(e.position);
       case CadViewport():
         add(e.center);
+      case CadLeader():
+        e.vertices.forEach(add);
+      case CadImage():
+        final w = e.u * e.pixelWidth, h = e.v * e.pixelHeight;
+        add(e.position);
+        add(e.position + w);
+        add(e.position + h);
+        add(e.position + w + h);
       case CadHatch():
         for (final l in e.loops) {
           for (final v in l) {

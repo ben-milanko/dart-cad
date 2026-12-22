@@ -74,6 +74,45 @@
   "@discard": {
     "description": "Button: drop unsaved changes."
   },
+  "overwriteTitle": "Overwrite {name}?",
+  "@overwriteTitle": {
+    "description": "Title of the warning shown before Save replaces a file that holds more than the app can write; name is the file name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "overwriteOmitted": "Will be removed from the file: {items}",
+  "@overwriteOmitted": {
+    "description": "In the overwrite warning: what the file will no longer have. items is a list of DXF type names with counts, such as MULTILEADER ×3.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "overwriteSimplified": "Will be saved in a simpler form: {items}",
+  "@overwriteSimplified": {
+    "description": "In the overwrite warning: what stays in the file as plainer objects. items is a list of DXF type names with counts, such as DIMENSION ×4.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "overwriteUnreadable": "Parts of this file could not be read and will be lost.",
+  "@overwriteUnreadable": {
+    "description": "In the overwrite warning, when the file is damaged."
+  },
+  "saveCopy": "Save a copy…",
+  "@saveCopy": {
+    "description": "Button in the overwrite warning: save under another name, leaving the original alone."
+  },
+  "overwrite": "Overwrite",
+  "@overwrite": {
+    "description": "Button in the overwrite warning: replace the file anyway."
+  },
   "untitled": "Untitled",
   "@untitled": {
     "description": "Name of a new drawing before it is saved; also used for the suggested file name."

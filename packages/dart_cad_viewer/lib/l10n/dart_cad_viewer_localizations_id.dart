@@ -222,6 +222,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get entityHatch => 'Arsiran';
 
   @override
+  String get entityLeader => 'Garis penunjuk';
+
+  @override
+  String get entityImage => 'Gambar';
+
+  @override
   String get commandLine => 'Garis';
 
   @override
