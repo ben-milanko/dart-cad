@@ -71,9 +71,60 @@ class CadSceneController extends ChangeNotifier {
     // Editing and hiding objects make another display list.
     if (_scene != null && !identical(_list, drawing.displayList)) {
       _scene = null;
+      // They are of places in the old one.
+      _tints = const {};
     }
     notifyListeners();
   }
+
+  /// What a command does with the pointer, instead of selecting; null when
+  /// there is none.
+  CadSceneTool? get tool => _tool;
+  CadSceneTool? _tool;
+  set tool(CadSceneTool? t) {
+    if (identical(t, _tool)) return;
+    _tool = t;
+    notifyListeners();
+  }
+
+  /// Pointed out on top of everything.
+  List<CadSceneMark> get marks => _marks;
+  List<CadSceneMark> _marks = const [];
+  set marks(List<CadSceneMark> m) {
+    if (m.isEmpty && _marks.isEmpty) return;
+    _marks = m;
+    _shown++;
+    notifyListeners();
+  }
+
+  /// Gives everything in some block references another colour, 0xRRGGBB.
+  Map<CadPlace, int> get tints => _tints;
+  Map<CadPlace, int> _tints = const {};
+  set tints(Map<CadPlace, int> t) {
+    if (t.isEmpty && _tints.isEmpty) return;
+    _tints = t;
+    _shown++;
+    notifyListeners();
+  }
+
+  /// Shows the block reference [place] moved or turned by [by], from where
+  /// the drawing has it, until the drawing changes; back there when null.
+  void movePlace(CadPlace place, CadMatrix? by) {
+    scene.move(scene.itemsIn(place), by);
+    notifyListeners();
+  }
+
+  /// Goes up with the marks and tints.
+  int _shown = 0;
+
+  CadSceneHit? Function(Offset at, double reach, bool lines)? _picker;
+
+  /// What the view shows at [at], from its top left corner, at most [reach]
+  /// pixels away: the triangle or line, its point in the drawing and the
+  /// block reference it is part of. With [lines], a line within reach goes
+  /// before the face it is on. Null for text, and when nothing is there.
+  CadSceneHit? pick(Offset at, {double reach = 5, bool lines = false}) =>
+      _picker?.call(at, reach, lines);
 
   Size _size = Size.zero;
   bool _fitted = false;
@@ -97,7 +148,7 @@ class CadSceneController extends ChangeNotifier {
     final most = [for (final _ in axes) double.negativeInfinity];
     for (final i in scene.items) {
       if (i.isEmpty || !_shows(i)) continue;
-      final a = i.low, b = i.high;
+      final (a, b) = i.box;
       // A stray that the box leaves out.
       if (a.x < low.x || a.y < low.y || a.z < low.z) continue;
       if (b.x > high.x || b.y > high.y || b.z > high.z) continue;
@@ -161,6 +212,24 @@ class CadSceneController extends ChangeNotifier {
   }
 }
 
+/// What a command does with the pointer in a [CadSceneView]. Positions are
+/// from the view's top left corner; ask [CadSceneController.pick] what is
+/// there.
+abstract class CadSceneTool {
+  const CadSceneTool();
+
+  void tap(Offset at) {}
+
+  /// The pointer moved with no button down; null when it left the view.
+  void hover(Offset? at) {}
+
+  /// Whether dragging from [at] is for this rather than for turning the
+  /// view.
+  bool dragStart(Offset at) => false;
+  void dragUpdate(Offset at) {}
+  void dragEnd() {}
+}
+
 /// A 3D view of model space.
 ///
 /// Dragging turns it about what is under the pointer; dragging with the
@@ -198,6 +267,8 @@ typedef _Shot = ({
   double ratio,
   bool smooth,
   int look,
+  int moves,
+  int marks,
 });
 
 class _CadSceneViewState extends State<CadSceneView> {
@@ -231,22 +302,30 @@ class _CadSceneViewState extends State<CadSceneView> {
   @override
   void initState() {
     super.initState();
-    _c.addListener(_changed);
+    _c
+      ..addListener(_changed)
+      .._picker = _pick;
   }
 
   @override
   void didUpdateWidget(CadSceneView old) {
     super.didUpdateWidget(old);
     if (old.controller != _c) {
-      old.controller.removeListener(_changed);
-      _c.addListener(_changed);
+      old.controller
+        ..removeListener(_changed)
+        .._picker = null;
+      _c
+        ..addListener(_changed)
+        .._picker = _pick;
       _lookedAt = null;
     }
   }
 
   @override
   void dispose() {
-    _c.removeListener(_changed);
+    _c
+      ..removeListener(_changed)
+      .._picker = null;
     _settle?.cancel();
     _image?.dispose();
     _dropTexts();
@@ -261,10 +340,13 @@ class _CadSceneViewState extends State<CadSceneView> {
   }
 
   OrbitCamera? _last;
+  int _lastMoves = 0;
 
   void _changed() {
-    if (_c.camera != _last) {
+    final moves = _c._scene?.moves ?? 0;
+    if (_c.camera != _last || moves != _lastMoves) {
       _last = _c.camera;
+      _lastMoves = moves;
       _moving = true;
       _settle?.cancel();
       _settle = Timer(const Duration(milliseconds: 150), () {
@@ -315,6 +397,8 @@ class _CadSceneViewState extends State<CadSceneView> {
       ratio: ratio,
       smooth: smooth,
       look: _look,
+      moves: _c.scene.moves,
+      marks: _c._shown,
     );
     if (shot == _shown) return;
     _drawing = shot;
@@ -335,6 +419,8 @@ class _CadSceneViewState extends State<CadSceneView> {
       ),
       visible: _visible,
       selected: _selected,
+      tints: _tinted(),
+      marks: _c.marks,
       lineWidth: math.max(1, fine.round()),
     );
     if (_moving) {
@@ -366,6 +452,29 @@ class _CadSceneViewState extends State<CadSceneView> {
     );
   }
 
+  /// [CadSceneController.tints] by item.
+  Int32List? _tinted() {
+    if (_c.tints.isEmpty) return null;
+    final items = _c.scene.items;
+    final out = Int32List(items.length);
+    for (var i = 0; i < items.length; i++) {
+      out[i] = -1;
+      // The innermost reference that has one.
+      for (var p = items[i].place; p != null; p = p.parent) {
+        if (_c.tints[p] case final color?) {
+          out[i] = color;
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  CadSceneHit? _pick(Offset at, double reach, bool lines) {
+    final k = _fine;
+    return _picture?.pick(at.dx * k, at.dy * k, reach: reach * k, lines: lines);
+  }
+
   /// Pixels of [_picture] per pixel of the view.
   double get _fine {
     final s = _drawing ?? _shown;
@@ -385,7 +494,7 @@ class _CadSceneViewState extends State<CadSceneView> {
       if (_visible[i] == 0) continue;
       final item = _c.scene.items[i];
       final run = item.primitive as CadTextRun;
-      final m = _onScreen(view, run);
+      final m = _onScreen(view, item);
       final det = m.a * m.e - m.b * m.d;
       if (det.abs() < 1e-12) continue;
       final dx = at.dx - m.tx, dy = at.dy - m.ty;
@@ -399,13 +508,20 @@ class _CadSceneViewState extends State<CadSceneView> {
     return null;
   }
 
-  /// From the coordinates of [run] to where [view] shows them.
-  CadMatrix _onScreen(CadMatrix view, CadTextRun run) {
+  /// From the coordinates of the text [item] to where [view] shows them.
+  CadMatrix _onScreen(CadMatrix view, CadSceneItem item) {
     final o = _c.scene.origin;
-    return view * CadMatrix.translation(-o.x, -o.y, -o.z) * run.spatial!.plane!;
+    return view *
+        (item.moved ?? CadMatrix.identity) *
+        CadMatrix.translation(-o.x, -o.y, -o.z) *
+        item.primitive.spatial!.plane!;
   }
 
   void _tap(TapUpDetails d) {
+    if (_c.tool case final tool?) {
+      tool.tap(d.localPosition);
+      return;
+    }
     final touch = d.kind == PointerDeviceKind.touch;
     final hit = _entityAt(d.localPosition, touch ? 16 : 5);
     final more = HardwareKeyboard.instance.isShiftPressed;
@@ -428,7 +544,22 @@ class _CadSceneViewState extends State<CadSceneView> {
   /// middle of the view.
   CadVec3? _pivot;
 
+  /// What is being dragged with, when that isn't turning the view.
+  CadSceneTool? _dragging;
+
+  /// Where the pointer went down, before it had gone far enough to drag.
+  Offset _down = Offset.zero;
+
   void _scaleStart(ScaleStartDetails d) {
+    final tool = _c.tool;
+    _dragging =
+        tool != null &&
+            d.pointerCount == 1 &&
+            _buttons & (kSecondaryButton | kMiddleMouseButton) == 0 &&
+            !HardwareKeyboard.instance.isShiftPressed &&
+            tool.dragStart(_down)
+        ? tool
+        : null;
     _lastFocal = d.localFocalPoint;
     _lastScale = 1;
   }
@@ -463,7 +594,16 @@ class _CadSceneViewState extends State<CadSceneView> {
     );
   }
 
+  void _scaleEnd(ScaleEndDetails d) {
+    _dragging?.dragEnd();
+    _dragging = null;
+  }
+
   void _scaleUpdate(ScaleUpdateDetails d) {
+    if (_dragging case final tool?) {
+      tool.dragUpdate(d.localFocalPoint);
+      return;
+    }
     final delta = d.localFocalPoint - _lastFocal;
     _lastFocal = d.localFocalPoint;
     var camera = _c.camera;
@@ -548,7 +688,7 @@ class _CadSceneViewState extends State<CadSceneView> {
     for (final i in shot.scene.texts) {
       if (_visible[i] == 0) continue;
       final run = shot.scene.items[i].primitive as CadTextRun;
-      final m = _onScreen(view, run);
+      final m = _onScreen(view, shot.scene.items[i]);
       final tall = run.height * shot.camera.scale;
       if (tall < _smallestText || tall > _biggestText) continue;
       final b = run.bounds;
@@ -599,37 +739,43 @@ class _CadSceneViewState extends State<CadSceneView> {
             builder: (context) => Listener(
               onPointerDown: (e) {
                 _buttons = e.buttons;
+                _down = e.localPosition;
                 _pivot = _pointAt(e.localPosition);
                 Focus.of(context).requestFocus();
               },
               onPointerSignal: _signal,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapUp: _tap,
-                child: RawGestureDetector(
-                  gestures: {
-                    // The plain detector only listens to the main button.
-                    ScaleGestureRecognizer:
-                        GestureRecognizerFactoryWithHandlers<
-                          ScaleGestureRecognizer
-                        >(
-                          () => ScaleGestureRecognizer(
-                            allowedButtonsFilter: (_) => true,
+              onPointerHover: (e) => _c.tool?.hover(e.localPosition),
+              child: MouseRegion(
+                onExit: (_) => _c.tool?.hover(null),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: _tap,
+                  child: RawGestureDetector(
+                    gestures: {
+                      // The plain detector only listens to the main button.
+                      ScaleGestureRecognizer:
+                          GestureRecognizerFactoryWithHandlers<
+                            ScaleGestureRecognizer
+                          >(
+                            () => ScaleGestureRecognizer(
+                              allowedButtonsFilter: (_) => true,
+                            ),
+                            (r) => r
+                              ..onStart = _scaleStart
+                              ..onUpdate = _scaleUpdate
+                              ..onEnd = _scaleEnd,
                           ),
-                          (r) => r
-                            ..onStart = _scaleStart
-                            ..onUpdate = _scaleUpdate,
+                    },
+                    child: ClipRect(
+                      child: CustomPaint(
+                        size: Size.infinite,
+                        painter: _ScenePainter(
+                          image: _image,
+                          background: _background,
+                          foreground: _foreground,
+                          camera: (_shown?.camera ?? _c.camera),
+                          texts: _paintTexts,
                         ),
-                  },
-                  child: ClipRect(
-                    child: CustomPaint(
-                      size: Size.infinite,
-                      painter: _ScenePainter(
-                        image: _image,
-                        background: _background,
-                        foreground: _foreground,
-                        camera: (_shown?.camera ?? _c.camera),
-                        texts: _paintTexts,
                       ),
                     ),
                   ),

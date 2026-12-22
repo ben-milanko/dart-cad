@@ -1,3 +1,4 @@
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/gestures.dart';
@@ -162,4 +163,90 @@ void main() {
     expect(empty.scene.items, isEmpty);
     empty.dispose();
   });
+
+  testWidgets('a tool picks, drags, marks and moves', (t) async {
+    const at = CadInsert(CadEntityProps(), block: 'B', position: CadVec3.zero);
+    final c = CadSceneController(
+      CadViewController(
+        CadDrawing(
+          blocks: {
+            'B': CadBlock('B', entities: [low]),
+          },
+          modelSpace: const [at, note],
+        ),
+      ),
+    );
+    await show(t, c);
+    c.fit(CadSceneController.top);
+    await show(t, c);
+    final box = t.getTopLeft(find.byType(CadSceneView));
+    final plate = center(t) - const Offset(80, 0);
+    final hit = c.pick(plate - box)!;
+    expect(hit.place!.insert, at);
+    expect(hit.normal, CadVec3.unitZ);
+    expect(hit.point.z, closeTo(0, 1e-9));
+
+    final tool = _Tool();
+    c.tool = tool;
+    c
+      ..marks = [
+        CadSceneMark(
+          color: 0xFF0000,
+          triangles: [hit.triangle!.$1, hit.triangle!.$2, hit.triangle!.$3],
+        ),
+      ]
+      ..tints = {hit.place!: 0x00FF00};
+    await show(t, c);
+    await t.tapAt(plate);
+    expect(tool.said, ['tap']);
+    expect(c.drawing.selection, isEmpty);
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: plate);
+    await mouse.moveTo(plate + const Offset(5, 0));
+    expect(tool.said.last, 'hover');
+    await mouse.moveTo(Offset.zero);
+    expect(tool.said.last, 'left');
+
+    final before = c.camera;
+    tool.said.clear();
+    await t.dragFrom(plate, const Offset(60, 0));
+    expect(tool.said.toSet(), {'start', 'drag', 'end'});
+    expect(c.camera, before);
+    tool.takes = false;
+    await t.dragFrom(plate, const Offset(60, 0));
+    expect(c.camera, isNot(before));
+
+    c.camera = before;
+    c.movePlace(hit.place!, CadMatrix.translation(0, 0, 7));
+    await show(t, c);
+    expect(c.pick(plate - box)!.point.z, closeTo(7, 1e-9));
+    // The next change of the drawing starts afresh.
+    c.drawing.hideObjects({at});
+    expect(c.tints, isEmpty);
+    await show(t, c);
+    expect(c.pick(plate - box), isNull);
+    c.tool = null;
+    await t.pumpWidget(const SizedBox());
+    expect(c.pick(Offset.zero), isNull);
+  });
+}
+
+class _Tool extends CadSceneTool {
+  final said = <String>[];
+  bool takes = true;
+
+  @override
+  void tap(Offset at) => said.add('tap');
+  @override
+  void hover(Offset? at) => said.add(at == null ? 'left' : 'hover');
+  @override
+  bool dragStart(Offset at) {
+    said.add('start');
+    return takes;
+  }
+
+  @override
+  void dragUpdate(Offset at) => said.add('drag');
+  @override
+  void dragEnd() => said.add('end');
 }
