@@ -1223,4 +1223,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidSeparate => 'Розділити';
+
+  @override
+  String get solidPickEdges => 'Спочатку клацніть ребра на вигляді.';
+
+  @override
+  String get solidRestoreEdges => 'Відновити ребра';
 }

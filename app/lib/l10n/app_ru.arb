@@ -340,5 +340,7 @@
   "solidIntersection": "Пересечение",
   "solidPickOther": "Щёлкните тело, с которым нужно объединить.",
   "solidPickTool": "Щёлкните тело, которое нужно вычесть.",
-  "solidSeparate": "Разделить"
+  "solidSeparate": "Разделить",
+  "solidPickEdges": "Сначала щёлкните рёбра на виде.",
+  "solidRestoreEdges": "Восстановить рёбра"
 }

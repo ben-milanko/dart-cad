@@ -1193,6 +1193,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidSeparate => '分离';
+
+  @override
+  String get solidPickEdges => '请先在视图中单击边。';
+
+  @override
+  String get solidRestoreEdges => '恢复边';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2380,4 +2386,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidSeparate => '分離';
+
+  @override
+  String get solidPickEdges => '請先在視圖中按一下邊。';
+
+  @override
+  String get solidRestoreEdges => '還原邊';
 }

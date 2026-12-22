@@ -17,24 +17,29 @@ import 'solid_model.dart';
 /// Extension of a saved set of solids.
 const solidsExtension = 'dcsolid';
 
-String _kindName(AppLocalizations l, SolidKind kind) => switch (kind) {
-  SolidKind.box => l.solidBox,
-  SolidKind.wedge => l.solidWedge,
-  SolidKind.cylinder => l.solidCylinder,
-  SolidKind.cone => l.solidCone,
-  SolidKind.sphere => l.solidSphere,
-  SolidKind.torus => l.solidTorus,
-  SolidKind.extrusion => l.solidExtrusion,
-  SolidKind.revolution => l.solidRevolution,
-  SolidKind.union => l.solidUnion,
-  SolidKind.subtraction => l.solidSubtraction,
-  SolidKind.intersection => l.solidIntersection,
-};
+String _kindName(BuildContext context, SolidKind kind) {
+  final l = appL10n(context);
+  return switch (kind) {
+    SolidKind.box => l.solidBox,
+    SolidKind.wedge => l.solidWedge,
+    SolidKind.cylinder => l.solidCylinder,
+    SolidKind.cone => l.solidCone,
+    SolidKind.sphere => l.solidSphere,
+    SolidKind.torus => l.solidTorus,
+    SolidKind.extrusion => l.solidExtrusion,
+    SolidKind.revolution => l.solidRevolution,
+    SolidKind.union => l.solidUnion,
+    SolidKind.subtraction => l.solidSubtraction,
+    SolidKind.intersection => l.solidIntersection,
+    SolidKind.fillet => cadL10n(context).commandFillet,
+    SolidKind.chamfer => cadL10n(context).commandChamfer,
+  };
+}
 
 /// The kind of solid number [solid] and its place in the whole list.
-String _solidName(AppLocalizations l, SolidModel m, int solid) {
+String _solidName(BuildContext context, SolidModel m, int solid) {
   final i = m.rows.indexWhere((r) => listEquals(r.$1, [solid]));
-  return '${_kindName(l, m.solids[solid].kind)} ${i + 1}';
+  return '${_kindName(context, m.solids[solid].kind)} ${i + 1}';
 }
 
 /// Makes solids from basic shapes and from a drawing's outlines: the 3D
@@ -71,6 +76,9 @@ class _SolidsPageState extends State<SolidsPage> {
   /// Number of the solid shown as selected.
   int? _shownSelected;
 
+  /// The solid whose edges can be picked.
+  SolidFeature? _edgesOf;
+
   /// A file problem, as opposed to the model's own refusals.
   String? _problem;
 
@@ -85,6 +93,8 @@ class _SolidsPageState extends State<SolidsPage> {
   void _attach() {
     _shown = _m.solids;
     _colour();
+    _edgesOf = null;
+    _offerEdges();
     _m.addListener(_changed);
   }
 
@@ -110,7 +120,18 @@ class _SolidsPageState extends State<SolidsPage> {
     } else if (_m.selected?.first != _shownSelected) {
       _colour();
     }
+    _offerEdges();
     setState(() {});
+  }
+
+  /// Lets the edges of the selected solid be picked. The picked ones stay
+  /// until it changes.
+  void _offerEdges() {
+    final edges = _m.edges;
+    final on = edges.isEmpty ? null : _m.solids[_m.selected!.single];
+    if (identical(on, _edgesOf)) return;
+    _edgesOf = on;
+    _view.lines = [for (final e in edges) _m.lineOf(e)];
   }
 
   /// Shows the selected solid in another colour.
@@ -178,7 +199,7 @@ class _SolidsPageState extends State<SolidsPage> {
   Future<void> _exportStep() => _export(
     () => exportFile(
       context,
-      _m.encodeStepFile((i) => _solidName(_l, _m, i)),
+      _m.encodeStepFile((i) => _solidName(context, _m, i)),
       name: '${widget.name}.step',
       label: 'STEP',
       mimeType: 'model/step',
@@ -259,16 +280,17 @@ class _SolidsPageState extends State<SolidsPage> {
           any ? _exportStl : null,
         ),
       ],
-      panel: _Panel(_m, widget.sketch),
+      panel: _Panel(_m, _view, widget.sketch),
     );
   }
 }
 
 /// The solids' numbers.
 class _Panel extends StatelessWidget {
-  const _Panel(this.m, this.sketch);
+  const _Panel(this.m, this.view, this.sketch);
 
   final SolidModel m;
+  final CadPartController view;
   final SolidSketch? sketch;
 
   @override
@@ -293,10 +315,10 @@ class _Panel extends StatelessWidget {
               runSpacing: 8,
               children: [
                 for (final kind in SolidKind.values)
-                  if (!kind.hasOutline && kind.operation == null)
+                  if (!kind.hasOutline && !kind.hasParts)
                     OutlinedButton(
                       onPressed: () => m.add(kind),
-                      child: Text(_kindName(l, kind)),
+                      child: Text(_kindName(context, kind)),
                     ),
                 if (sketch != null) ...[
                   FilledButton(
@@ -331,7 +353,7 @@ class _Panel extends StatelessWidget {
                 end: 16,
               ),
               selected: listEquals(path, m.selected),
-              title: Text('${_kindName(l, s.kind)} ${i + 1}'),
+              title: Text('${_kindName(context, s.kind)} ${i + 1}'),
               trailing: listEquals(path, m.selected)
                   ? IconButton(
                       tooltip: l.solidDelete,
@@ -344,10 +366,10 @@ class _Panel extends StatelessWidget {
                   : m.selected = path,
             ),
             if (listEquals(path, m.selected)) ...[
-              if (path.length == 1 && m.solids.length > 1 ||
-                  s.kind.operation != null)
-                _combine(l, theme, path, s),
-              ..._solid(l, path, s, number),
+              if (path.length == 1 && m.solids.length > 1 || m.canSeparate)
+                _combine(context, theme, path, s),
+              if (path.length == 1 && m.pending == null) _edges(theme),
+              ..._solid(context, path, s, number),
             ],
           ],
         ],
@@ -355,9 +377,35 @@ class _Panel extends StatelessWidget {
     );
   }
 
+  /// Buttons to round the picked edges or cut them off.
+  Widget _edges(ThemeData theme) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+    child: ListenableBuilder(
+      listenable: view,
+      builder: (context, _) => Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final kind in const [SolidKind.fillet, SolidKind.chamfer])
+            OutlinedButton(
+              onPressed: view.picked.isEmpty
+                  ? null
+                  : () => m.blend(kind, view.picked),
+              child: Text(_kindName(context, kind)),
+            ),
+          if (view.picked.isEmpty)
+            Text(
+              appL10n(context).solidPickEdges,
+              style: theme.textTheme.bodySmall,
+            ),
+        ],
+      ),
+    ),
+  );
+
   /// Buttons to combine [s] with another solid, or to take it apart.
   Widget _combine(
-    AppLocalizations l,
+    BuildContext context,
     ThemeData theme,
     List<int> path,
     SolidFeature s,
@@ -371,15 +419,24 @@ class _Panel extends StatelessWidget {
           for (final kind in SolidKind.values)
             if (kind.operation != null)
               ChoiceChip(
-                label: Text(_kindName(l, kind)),
+                label: Text(_kindName(context, kind)),
                 selected: m.pending == kind,
                 onSelected: (on) => m.pending = on ? kind : null,
               ),
-        if (s.kind.operation != null)
-          OutlinedButton(onPressed: m.separate, child: Text(l.solidSeparate)),
+        if (m.canSeparate)
+          OutlinedButton(
+            onPressed: m.separate,
+            child: Text(
+              s.kind.isBlend
+                  ? appL10n(context).solidRestoreEdges
+                  : appL10n(context).solidSeparate,
+            ),
+          ),
         if (m.pending case final kind?)
           Text(
-            kind == SolidKind.subtraction ? l.solidPickTool : l.solidPickOther,
+            kind == SolidKind.subtraction
+                ? appL10n(context).solidPickTool
+                : appL10n(context).solidPickOther,
             style: theme.textTheme.bodySmall,
           ),
       ],
@@ -387,7 +444,7 @@ class _Panel extends StatelessWidget {
   );
 
   List<Widget> _solid(
-    AppLocalizations l,
+    BuildContext context,
     List<int> path,
     SolidFeature s,
     NumberFormat number,
@@ -402,6 +459,7 @@ class _Panel extends StatelessWidget {
       (v) => m.update((_) => apply(v)),
       key: ValueKey((label, path.join('.'), s.kind)),
     );
+    final l = appL10n(context);
     const degree = math.pi / 180;
     final p = s.position, r = s.rotation;
     return [
@@ -416,6 +474,7 @@ class _Panel extends StatelessWidget {
               SolidSize.topRadius => l.solidTopRadius,
               SolidSize.tube => l.solidTubeRadius,
               SolidSize.angle => l.propAngle,
+              SolidSize.distance => cadL10n(context).keywordDistance,
             },
             size == SolidSize.angle ? v / degree : v,
             (v) => s.copyWith(

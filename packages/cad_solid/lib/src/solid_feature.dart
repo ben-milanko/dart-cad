@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'blend.dart';
 import 'boolean.dart';
 import 'frame.dart';
 import 'profile.dart';
@@ -10,7 +11,18 @@ import 'solid_build.dart';
 import 'solid_mesh.dart';
 
 /// A number that sets the size of a [SolidFeature].
-enum SolidSize { length, width, height, radius, topRadius, tube, angle }
+enum SolidSize {
+  length,
+  width,
+  height,
+  radius,
+  topRadius,
+  tube,
+  angle,
+
+  /// How far back a chamfer cuts.
+  distance,
+}
 
 /// The ways to make a solid, with the sizes each one takes.
 enum SolidKind {
@@ -31,7 +43,11 @@ enum SolidKind {
   /// have in common.
   union({}, SolidOperation.union),
   subtraction({}, SolidOperation.subtract),
-  intersection({}, SolidOperation.intersect);
+  intersection({}, SolidOperation.intersect),
+
+  /// Another solid with some of its edges rounded, or cut off flat.
+  fillet({SolidSize.radius}),
+  chamfer({SolidSize.distance});
 
   const SolidKind(this.sizes, [this.operation]);
   final Set<SolidSize> sizes;
@@ -39,8 +55,45 @@ enum SolidKind {
   /// How [SolidFeature.parts] are combined, for a kind made from them.
   final SolidOperation? operation;
 
+  /// Whether it changes the edges of a single one of [SolidFeature.parts].
+  bool get isBlend => this == fillet || this == chamfer;
+
+  /// Whether it is made from other solids.
+  bool get hasParts => operation != null || isBlend;
+
   /// Whether it is made from an outline.
   bool get hasOutline => this == extrusion || this == revolution;
+}
+
+/// An edge to round or cut off, in a way that finds it again after the solid
+/// it is on has changed.
+class EdgeMark {
+  const EdgeMark(this.middle, this.index, this.count);
+
+  factory EdgeMark.of(Solid solid, SolidEdge edge) => EdgeMark(
+    edge.middle,
+    solid.edges.toList().indexOf(edge),
+    solid.edges.length,
+  );
+
+  /// Halfway along it.
+  final CadVec3 middle;
+
+  /// Its number among the solid's edges, and how many there were.
+  final int index, count;
+
+  /// The edge with this number on a solid that was only moved or stretched,
+  /// where another may be in its old place; else the one with this middle.
+  SolidEdge find(Solid solid) {
+    if (solid.edges.length == count) return solid.edges.elementAt(index);
+    final near = 1e-6 * solid.bounds.diagonal;
+    for (final e in solid.edges) {
+      if ((e.middle - middle).length <= near) return e;
+    }
+    throw const SolidException(
+      'An edge that was rounded or cut off is no longer there',
+    );
+  }
 }
 
 /// A solid described by its sizes and place, so that either can be changed
@@ -55,6 +108,7 @@ class SolidFeature {
     this.position = CadVec3.zero,
     this.rotation = CadVec3.zero,
     this.parts = const [],
+    this.edges = const [],
   });
 
   final SolidKind kind;
@@ -75,8 +129,12 @@ class SolidFeature {
   /// Turns about X, then Y, then Z, in radians, before it is moved.
   final CadVec3 rotation;
 
-  /// What a combination is made from, placed in its own coordinates.
+  /// What it is made from, for a combination or a blend, placed in its own
+  /// coordinates.
   final List<SolidFeature> parts;
+
+  /// The edges of its part that a blend changes.
+  final List<EdgeMark> edges;
 
   static final _built = Expando<Solid>();
 
@@ -116,10 +174,11 @@ class SolidFeature {
     if (whole.isEmpty) {
       throw SolidException('Nothing would be left of the solids');
     }
-    return position == CadVec3.zero && rotation == CadVec3.zero
-        ? whole
-        : whole.moved(frame);
+    return _placed(whole);
   }
+
+  Solid _placed(Solid s) =>
+      position == CadVec3.zero && rotation == CadVec3.zero ? s : s.moved(frame);
 
   Solid _build() {
     double size(SolidSize s) => sizes[s] ?? 0;
@@ -170,6 +229,15 @@ class SolidFeature {
       SolidKind.union ||
       SolidKind.subtraction ||
       SolidKind.intersection => _combined(kind.operation!),
+      SolidKind.fillet || SolidKind.chamfer => () {
+        final part = parts.single.build();
+        final found = {for (final e in edges) e.find(part)};
+        return _placed(
+          kind == SolidKind.fillet
+              ? filletEdges(part, found, size(SolidSize.radius))
+              : chamferEdges(part, found, size(SolidSize.distance)),
+        );
+      }(),
     };
   }
 
@@ -200,8 +268,8 @@ class SolidFeature {
   }
 
   /// Whether [volume] is calculated exactly, or measured on a fine mesh, a
-  /// few parts in 100,000 off, as it is for a combination.
-  bool get isVolumeExact => kind.operation == null;
+  /// few parts in 100,000 off, as it is for one made from others.
+  bool get isVolumeExact => !kind.hasParts;
 
   static final _measured = Expando<Object>();
 
@@ -215,7 +283,11 @@ class SolidFeature {
     double net(double Function(Loop) of) =>
         holes.fold(of(outline).abs(), (sum, h) => sum - of(h).abs());
     switch (kind) {
-      case SolidKind.union || SolidKind.subtraction || SolidKind.intersection:
+      case SolidKind.union ||
+          SolidKind.subtraction ||
+          SolidKind.intersection ||
+          SolidKind.fillet ||
+          SolidKind.chamfer:
         return (_measured[this] ??= () {
               final solid = build();
               return meshSolid(
@@ -268,6 +340,7 @@ class SolidFeature {
     position: position ?? this.position,
     rotation: rotation ?? this.rotation,
     parts: parts ?? this.parts,
+    edges: edges,
   );
 
   /// Everything needed to rebuild it, for `jsonEncode`.
@@ -282,7 +355,11 @@ class SolidFeature {
       'axis': [axis.$1.x, axis.$1.y, axis.$2.x, axis.$2.y],
     'position': _toList(position),
     'rotation': _toList(rotation),
-    if (kind.operation != null) 'parts': [for (final p in parts) p.toJson()],
+    if (kind.hasParts) 'parts': [for (final p in parts) p.toJson()],
+    if (kind.isBlend)
+      'edges': [
+        for (final e in edges) [..._toList(e.middle), e.index, e.count],
+      ],
   };
 
   /// Reads what [toJson] wrote. Throws a [FormatException] for anything
@@ -310,8 +387,17 @@ class SolidFeature {
         position: _fromList(m['position']),
         rotation: _fromList(m['rotation']),
         parts: [
-          if (kind.operation != null)
+          if (kind.hasParts)
             for (final p in m['parts'] as List) SolidFeature.fromJson(p),
+        ],
+        edges: [
+          if (kind.isBlend)
+            for (final e in m['edges'] as List)
+              EdgeMark(
+                _fromList(e),
+                ((e as List)[3] as num).toInt(),
+                (e[4] as num).toInt(),
+              ),
         ],
       );
     } on TypeError {

@@ -1215,4 +1215,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get solidSeparate => 'Trennen';
+
+  @override
+  String get solidPickEdges => 'Klicken Sie zuerst auf Kanten in der Ansicht.';
+
+  @override
+  String get solidRestoreEdges => 'Kanten wiederherstellen';
 }

@@ -340,5 +340,7 @@
   "solidIntersection": "प्रतिच्छेदन",
   "solidPickOther": "जिस ठोस के साथ जोड़ना है उस पर क्लिक करें।",
   "solidPickTool": "जिस ठोस को काटकर हटाना है उस पर क्लिक करें।",
-  "solidSeparate": "अलग करें"
+  "solidSeparate": "अलग करें",
+  "solidPickEdges": "पहले दृश्य में किनारों पर क्लिक करें।",
+  "solidRestoreEdges": "किनारे पुनर्स्थापित करें"
 }

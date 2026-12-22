@@ -340,5 +340,7 @@
   "solidIntersection": "تقاطع",
   "solidPickOther": "انقر على المجسم المراد دمجه.",
   "solidPickTool": "انقر على المجسم المراد طرحه.",
-  "solidSeparate": "فصل"
+  "solidSeparate": "فصل",
+  "solidPickEdges": "انقر أولاً على الحواف في العرض.",
+  "solidRestoreEdges": "استعادة الحواف"
 }
