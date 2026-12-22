@@ -334,5 +334,11 @@
   "sheetDeleteForm": "Delete",
   "sheetProblemFormNoRoom": "A stamp or louvre is too close to an edge, a bend, a hole or another one.",
   "paperPortrait": "Portrait",
-  "paperLandscape": "Landscape"
+  "paperLandscape": "Landscape",
+  "solidUnion": "Union",
+  "solidSubtraction": "Subtraction",
+  "solidIntersection": "Intersection",
+  "solidPickOther": "Click the solid to combine it with.",
+  "solidPickTool": "Click the solid to cut away.",
+  "solidSeparate": "Separate"
 }

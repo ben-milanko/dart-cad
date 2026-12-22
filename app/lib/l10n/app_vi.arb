@@ -334,5 +334,11 @@
   "sheetDeleteForm": "Xóa",
   "sheetProblemFormNoRoom": "Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác.",
   "paperPortrait": "Dọc",
-  "paperLandscape": "Ngang"
+  "paperLandscape": "Ngang",
+  "solidUnion": "Hợp",
+  "solidSubtraction": "Trừ",
+  "solidIntersection": "Giao",
+  "solidPickOther": "Nhấp vào khối cần kết hợp.",
+  "solidPickTool": "Nhấp vào khối cần trừ đi.",
+  "solidSeparate": "Tách rời"
 }

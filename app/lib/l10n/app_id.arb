@@ -334,5 +334,11 @@
   "sheetDeleteForm": "Hapus",
   "sheetProblemFormNoRoom": "Cetakan tekan atau kisi terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain.",
   "paperPortrait": "Potret",
-  "paperLandscape": "Lanskap"
+  "paperLandscape": "Lanskap",
+  "solidUnion": "Gabungan",
+  "solidSubtraction": "Pengurangan",
+  "solidIntersection": "Irisan",
+  "solidPickOther": "Klik benda padat yang akan digabungkan.",
+  "solidPickTool": "Klik benda padat yang akan dikurangkan.",
+  "solidSeparate": "Pisahkan"
 }

@@ -334,5 +334,11 @@
   "sheetDeleteForm": "Видалити",
   "sheetProblemFormNoRoom": "Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента.",
   "paperPortrait": "Книжкова",
-  "paperLandscape": "Альбомна"
+  "paperLandscape": "Альбомна",
+  "solidUnion": "Об'єднання",
+  "solidSubtraction": "Віднімання",
+  "solidIntersection": "Перетин",
+  "solidPickOther": "Клацніть тіло, з яким потрібно поєднати.",
+  "solidPickTool": "Клацніть тіло, яке потрібно відняти.",
+  "solidSeparate": "Розділити"
 }

@@ -1184,4 +1184,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Ngang';
+
+  @override
+  String get solidUnion => 'Hợp';
+
+  @override
+  String get solidSubtraction => 'Trừ';
+
+  @override
+  String get solidIntersection => 'Giao';
+
+  @override
+  String get solidPickOther => 'Nhấp vào khối cần kết hợp.';
+
+  @override
+  String get solidPickTool => 'Nhấp vào khối cần trừ đi.';
+
+  @override
+  String get solidSeparate => 'Tách rời';
 }

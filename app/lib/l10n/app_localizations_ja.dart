@@ -1178,4 +1178,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get paperLandscape => '横';
+
+  @override
+  String get solidUnion => '和';
+
+  @override
+  String get solidSubtraction => '差';
+
+  @override
+  String get solidIntersection => '交差';
+
+  @override
+  String get solidPickOther => '組み合わせるソリッドをクリックしてください。';
+
+  @override
+  String get solidPickTool => '取り除くソリッドをクリックしてください。';
+
+  @override
+  String get solidSeparate => '分離';
 }

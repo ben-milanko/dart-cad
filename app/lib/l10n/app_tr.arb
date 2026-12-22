@@ -334,5 +334,11 @@
   "sheetDeleteForm": "Sil",
   "sheetProblemFormNoRoom": "Bir kabartma veya panjur kenara, büküme, deliğe ya da başka bir şekle çok yakın.",
   "paperPortrait": "Dikey",
-  "paperLandscape": "Yatay"
+  "paperLandscape": "Yatay",
+  "solidUnion": "Birleşim",
+  "solidSubtraction": "Çıkarma",
+  "solidIntersection": "Kesişim",
+  "solidPickOther": "Birleştirilecek katıya tıklayın.",
+  "solidPickTool": "Çıkarılacak katıya tıklayın.",
+  "solidSeparate": "Ayır"
 }

@@ -1189,6 +1189,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Landscape';
+
+  @override
+  String get solidUnion => 'Union';
+
+  @override
+  String get solidSubtraction => 'Subtraction';
+
+  @override
+  String get solidIntersection => 'Intersection';
+
+  @override
+  String get solidPickOther => 'Click the solid to combine it with.';
+
+  @override
+  String get solidPickTool => 'Click the solid to cut away.';
+
+  @override
+  String get solidSeparate => 'Separate';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2372,6 +2390,24 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get paperLandscape => 'Landscape';
+
+  @override
+  String get solidUnion => 'Union';
+
+  @override
+  String get solidSubtraction => 'Subtraction';
+
+  @override
+  String get solidIntersection => 'Intersection';
+
+  @override
+  String get solidPickOther => 'Click the solid to combine it with.';
+
+  @override
+  String get solidPickTool => 'Click the solid to cut away.';
+
+  @override
+  String get solidSeparate => 'Separate';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3555,4 +3591,22 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get paperLandscape => 'Landscape';
+
+  @override
+  String get solidUnion => 'Union';
+
+  @override
+  String get solidSubtraction => 'Subtraction';
+
+  @override
+  String get solidIntersection => 'Intersection';
+
+  @override
+  String get solidPickOther => 'Click the solid to combine it with.';
+
+  @override
+  String get solidPickTool => 'Click the solid to cut away.';
+
+  @override
+  String get solidSeparate => 'Separate';
 }

@@ -334,5 +334,11 @@
   "sheetDeleteForm": "Elimina",
   "sheetProblemFormNoRoom": "Un'imbutitura o una feritoia è troppo vicina a un bordo, una piega, un foro o un'altra.",
   "paperPortrait": "Verticale",
-  "paperLandscape": "Orizzontale"
+  "paperLandscape": "Orizzontale",
+  "solidUnion": "Unione",
+  "solidSubtraction": "Sottrazione",
+  "solidIntersection": "Intersezione",
+  "solidPickOther": "Fare clic sul solido con cui combinarlo.",
+  "solidPickTool": "Fare clic sul solido da sottrarre.",
+  "solidSeparate": "Separa"
 }

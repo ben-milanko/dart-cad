@@ -334,5 +334,11 @@
   "sheetDeleteForm": "削除",
   "sheetProblemFormNoRoom": "エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。",
   "paperPortrait": "縦",
-  "paperLandscape": "横"
+  "paperLandscape": "横",
+  "solidUnion": "和",
+  "solidSubtraction": "差",
+  "solidIntersection": "交差",
+  "solidPickOther": "組み合わせるソリッドをクリックしてください。",
+  "solidPickTool": "取り除くソリッドをクリックしてください。",
+  "solidSeparate": "分離"
 }

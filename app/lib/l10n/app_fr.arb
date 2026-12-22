@@ -334,5 +334,11 @@
   "sheetDeleteForm": "Supprimer",
   "sheetProblemFormNoRoom": "Un embouti ou une persienne est trop près d'un bord, d'un pli, d'un trou ou d'un autre.",
   "paperPortrait": "Portrait",
-  "paperLandscape": "Paysage"
+  "paperLandscape": "Paysage",
+  "solidUnion": "Union",
+  "solidSubtraction": "Soustraction",
+  "solidIntersection": "Intersection",
+  "solidPickOther": "Cliquez sur le solide à combiner.",
+  "solidPickTool": "Cliquez sur le solide à retirer.",
+  "solidSeparate": "Séparer"
 }

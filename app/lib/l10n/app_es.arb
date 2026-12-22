@@ -334,5 +334,11 @@
   "sheetDeleteForm": "Eliminar",
   "sheetProblemFormNoRoom": "Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro.",
   "paperPortrait": "Vertical",
-  "paperLandscape": "Horizontal"
+  "paperLandscape": "Horizontal",
+  "solidUnion": "Unión",
+  "solidSubtraction": "Diferencia",
+  "solidIntersection": "Intersección",
+  "solidPickOther": "Haga clic en el sólido con el que combinarlo.",
+  "solidPickTool": "Haga clic en el sólido que se va a restar.",
+  "solidSeparate": "Separar"
 }

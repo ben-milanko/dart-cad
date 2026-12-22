@@ -334,5 +334,11 @@
   "sheetDeleteForm": "Удалить",
   "sheetProblemFormNoRoom": "Штамповка или жалюзи слишком близко к краю, сгибу, отверстию или другому элементу.",
   "paperPortrait": "Книжная",
-  "paperLandscape": "Альбомная"
+  "paperLandscape": "Альбомная",
+  "solidUnion": "Объединение",
+  "solidSubtraction": "Вычитание",
+  "solidIntersection": "Пересечение",
+  "solidPickOther": "Щёлкните тело, с которым нужно объединить.",
+  "solidPickTool": "Щёлкните тело, которое нужно вычесть.",
+  "solidSeparate": "Разделить"
 }
