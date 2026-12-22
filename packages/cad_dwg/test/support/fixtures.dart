@@ -127,15 +127,18 @@ extension Tables on DwgBuild {
     int paperUnits = 1,
     double paper = 1,
     double drawn = 1,
+    double width = 297,
   }) {
     final o = obj(type ?? DwgType.layout, handle)..object(owner: 5);
     final d = o.d;
     o.tv('setup');
     o.tv('printer');
     d.bs(0);
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 4; i++) {
       d.bd(i.toDouble());
     }
+    d.bd(width);
+    d.bd(210);
     o.tv('A4');
     d.bd2(const CadVec3(0, 0));
     d.bs(paperUnits);

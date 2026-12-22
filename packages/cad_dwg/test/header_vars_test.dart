@@ -107,7 +107,13 @@ void main() {
   });
 
   group('layout plot scale', () {
-    double? perMm(DwgVersion v, int units, double paper, double drawn) {
+    double? perMm(
+      DwgVersion v,
+      int units,
+      double paper,
+      double drawn, {
+      double width = 297,
+    }) {
       final b = DwgBuild(v)..standardTables();
       b.layout(
         H.layoutObj,
@@ -117,6 +123,7 @@ void main() {
         paperUnits: units,
         paper: paper,
         drawn: drawn,
+        width: width,
       );
       return DwgDrawingBuilder(b.toFile()).build().layouts.single.unitsPerMm;
     }
@@ -126,6 +133,7 @@ void main() {
         expect(perMm(v, 1, 1, 1), 1);
         expect(perMm(v, 1, 1, 50), 50);
         expect(perMm(v, 0, 1, 1), closeTo(1 / 25.4, 1e-12));
+        expect(perMm(v, 0, 1, 1, width: 0), isNull, reason: 'never set up');
         expect(perMm(v, 2, 1, 1), isNull, reason: 'pixels');
         expect(perMm(v, 1, 0, 1), isNull);
         expect(perMm(v, 1, 1, 0), isNull);
