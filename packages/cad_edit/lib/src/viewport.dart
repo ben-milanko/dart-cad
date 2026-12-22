@@ -173,3 +173,55 @@ CadViewport sheetViewport(CadBounds sheet) {
     viewHeight: sheet.height,
   );
 }
+
+/// Whether what [v] shows can be worked on in it: it is on, and looks
+/// straight down at the model.
+bool isPlanViewport(CadViewport v) =>
+    v.on &&
+    v.width > 0 &&
+    v.height > 0 &&
+    v.viewHeight > 0 &&
+    v.viewDirection.isUnitZ;
+
+/// Where the sheet point (x, y) is in the model, for a plan view.
+(double, double) sheetToModel(CadViewport v, double x, double y) {
+  final u = (x - v.center.x) / v.scale + v.viewCenter.x;
+  final w = (y - v.center.y) / v.scale + v.viewCenter.y;
+  final c = math.cos(v.twist), s = math.sin(v.twist);
+  return (u * c - w * s + v.viewTarget.x, u * s + w * c + v.viewTarget.y);
+}
+
+/// Where the model point (x, y) shows on the sheet, for a plan view.
+(double, double) modelToSheet(CadViewport v, double x, double y) {
+  final dx = x - v.viewTarget.x, dy = y - v.viewTarget.y;
+  final c = math.cos(v.twist), s = math.sin(v.twist);
+  return (
+    (dx * c + dy * s - v.viewCenter.x) * v.scale + v.center.x,
+    (dy * c - dx * s - v.viewCenter.y) * v.scale + v.center.y,
+  );
+}
+
+/// [v] with its view moved by (dx, dy) on the sheet.
+CadViewport panViewport(CadViewport v, double dx, double dy) => copyViewport(
+  v,
+  viewCenter: CadVec3(
+    v.viewCenter.x - dx / v.scale,
+    v.viewCenter.y - dy / v.scale,
+    v.viewCenter.z,
+  ),
+);
+
+/// [v] zoomed by [factor] about the sheet point (x, y).
+CadViewport zoomViewport(CadViewport v, double x, double y, double factor) {
+  final next = scaleViewport(v, v.scale * factor);
+  if (identical(next, v)) return v;
+  final by = 1 / v.scale - 1 / next.scale;
+  return copyViewport(
+    next,
+    viewCenter: CadVec3(
+      v.viewCenter.x + (x - v.center.x) * by,
+      v.viewCenter.y + (y - v.center.y) * by,
+      v.viewCenter.z,
+    ),
+  );
+}
