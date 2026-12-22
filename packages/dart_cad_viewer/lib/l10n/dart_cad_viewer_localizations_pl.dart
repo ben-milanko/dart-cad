@@ -222,6 +222,12 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get entityHatch => 'Kreskowanie';
 
   @override
+  String get entityLeader => 'Linia odniesienia';
+
+  @override
+  String get entityImage => 'Obraz';
+
+  @override
   String get commandLine => 'Linia';
 
   @override

@@ -566,6 +566,39 @@ void main() {
       expect(t.color, foregroundColor);
     });
 
+    test('hidden attributes, leaders and images draw nothing', () {
+      const hidden = CadEntityProps(visible: false);
+      final prims = _model([
+        const CadInsert(
+          _p,
+          block: 'MISSING',
+          position: CadVec3.zero,
+          attributes: [
+            CadText(hidden, text: 'A', position: CadVec3.zero, height: 1),
+            CadAttribute(
+              _p,
+              tag: 'T',
+              text: 'B',
+              position: CadVec3.zero,
+              height: 1,
+              hidden: true,
+            ),
+          ],
+        ),
+        const CadLeader(_p, vertices: [CadVec3.zero, CadVec3(1, 1)]),
+        const CadImage(
+          _p,
+          path: 'a.png',
+          position: CadVec3.zero,
+          u: CadVec3(1, 0),
+          v: CadVec3(0, 1),
+          pixelWidth: 2,
+          pixelHeight: 2,
+        ),
+      ]);
+      expect(prims, isEmpty);
+    });
+
     test('maxDepth stops deep nesting', () {
       final blocks = {
         for (var i = 0; i < 5; i++)

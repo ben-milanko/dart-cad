@@ -66,6 +66,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get discard => 'Ignorer';
 
   @override
+  String overwriteTitle(String name) {
+    return 'Remplacer $name ?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'Sera supprimé du fichier : $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'Sera enregistré sous forme simplifiée : $items';
+  }
+
+  @override
+  String get overwriteUnreadable =>
+      'Certaines parties de ce fichier n\'ont pas pu être lues et seront perdues.';
+
+  @override
+  String get saveCopy => 'Enregistrer une copie…';
+
+  @override
+  String get overwrite => 'Remplacer';
+
+  @override
   String get untitled => 'Sans titre';
 
   @override

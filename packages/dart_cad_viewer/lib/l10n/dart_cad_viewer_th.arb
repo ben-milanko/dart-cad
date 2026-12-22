@@ -66,6 +66,8 @@
   "entityBlockReference": "การอ้างอิงบล็อก",
   "entityViewport": "วิวพอร์ต",
   "entityHatch": "แฮทช์",
+  "entityLeader": "เส้นชี้",
+  "entityImage": "รูปภาพ",
   "commandLine": "เส้นตรง",
   "commandPolyline": "โพลีไลน์",
   "commandCircle": "วงกลม",

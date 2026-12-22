@@ -222,6 +222,12 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get entityHatch => 'Arcering';
 
   @override
+  String get entityLeader => 'Verwijslijn';
+
+  @override
+  String get entityImage => 'Afbeelding';
+
+  @override
   String get commandLine => 'Lijn';
 
   @override

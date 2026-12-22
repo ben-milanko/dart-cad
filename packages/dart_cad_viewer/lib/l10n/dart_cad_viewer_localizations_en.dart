@@ -222,6 +222,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get entityHatch => 'Hatch';
 
   @override
+  String get entityLeader => 'Leader';
+
+  @override
+  String get entityImage => 'Image';
+
+  @override
   String get commandLine => 'Line';
 
   @override
@@ -867,6 +873,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get entityHatch => 'Hatch';
 
   @override
+  String get entityLeader => 'Leader';
+
+  @override
+  String get entityImage => 'Image';
+
+  @override
   String get commandLine => 'Line';
 
   @override
@@ -1510,6 +1522,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get entityHatch => 'Hatch';
+
+  @override
+  String get entityLeader => 'Leader';
+
+  @override
+  String get entityImage => 'Image';
 
   @override
   String get commandLine => 'Line';
