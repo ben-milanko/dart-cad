@@ -658,8 +658,9 @@ class CadViewController extends ChangeNotifier {
       if (s == null) return false;
       (groups[s] ??= []).add(p);
     }
+    final added = Set<CadEntity>.identity()..addAll(change.added);
     for (final e in change.removed) {
-      if (!change.added.any((a) => identical(a, e))) groups.remove(e);
+      if (!added.contains(e)) groups.remove(e);
     }
     final behind = <CadPrimitive>[], front = <CadPrimitive>[];
     for (final e in change.list) {
@@ -788,8 +789,9 @@ class CadViewController extends ChangeNotifier {
 
   void select(Iterable<CadEntity> es, {bool add = false}) {
     final next = add ? [..._selection] : <CadEntity>[];
+    final seen = Set<CadEntity>.identity()..addAll(next);
     for (final e in es) {
-      if (!next.any((x) => identical(x, e))) next.add(e);
+      if (seen.add(e)) next.add(e);
     }
     _selection = next;
     _selectionVersion++;
@@ -932,9 +934,10 @@ class CadViewController extends ChangeNotifier {
         _ensureLayer(p.props.layer);
       }
     }
+    final exploded = Set<CadEntity>.identity()..addAll(changes.keys);
     final keep = [
       for (final e in _selection)
-        if (!changes.keys.any((k) => identical(k, e))) e,
+        if (!exploded.contains(e)) e,
     ];
     session.change(
       entities,
