@@ -22,6 +22,7 @@ class _Ctx {
     this.color = foregroundColor,
     this.lineweight = CadLineweight.byDefault,
     this.linetype,
+    this.opacity = CadOpacity.opaque,
     this.depth = 0,
   });
 
@@ -36,6 +37,9 @@ class _Ctx {
 
   /// Resolved linetype name ByBlock entities take on; null is continuous.
   final String? linetype;
+
+  /// Resolved opacity ByBlock entities take on.
+  final int opacity;
   final int depth;
 }
 
@@ -480,6 +484,7 @@ class CadDisplayListBuilder {
     };
     return q
       ..behind = p.behind
+      ..opacity = p.opacity
       ..frozenBy = p.frozenBy;
   }
 
@@ -503,6 +508,14 @@ class CadDisplayListBuilder {
     if (c is CadIndexColor && c.index == 7) return foregroundColor;
     return c.rgb ?? foregroundColor;
   }
+
+  int _opacityOf(CadEntity e, String layer, _Ctx ctx) =>
+      switch (e.props.opacity) {
+        CadOpacity.byBlock => ctx.opacity,
+        CadOpacity.byLayer =>
+          drawing.layer(layer)?.opacity ?? CadOpacity.opaque,
+        final own => own,
+      };
 
   int _lineweightOf(CadEntity e, String layer, _Ctx ctx) {
     final lw = _ownLineweight(e, layer, ctx);
@@ -1063,6 +1076,22 @@ class CadDisplayListBuilder {
     if (!e.props.visible) return;
     final layer = _layerOf(e, ctx);
     if (_frozen.isNotEmpty && _frozen.contains(layer.toUpperCase())) return;
+    final opacity = _opacityOf(e, layer, ctx);
+    if (opacity == CadOpacity.opaque || e is CadInsert || e is CadDimension) {
+      return _shape(e, layer, ctx);
+    }
+    final out0 = _out.length, behind0 = _behind.length;
+    _shape(e, layer, ctx);
+    for (var i = out0; i < _out.length; i++) {
+      // A mask hides what is under it all the same.
+      if (_out[i].color != backgroundColor) _out[i].opacity = opacity;
+    }
+    for (var i = behind0; i < _behind.length; i++) {
+      _behind[i].opacity = opacity;
+    }
+  }
+
+  void _shape(CadEntity e, String layer, _Ctx ctx) {
     final color = _colorOf(e, layer, ctx);
     final lw = _lineweightOf(e, layer, ctx);
     final m = ctx.m;
@@ -1841,6 +1870,7 @@ class CadDisplayListBuilder {
       color: color,
       lineweight: lw,
       linetype: linetype,
+      opacity: _opacityOf(e, layer, ctx),
       depth: ctx.depth + 1,
     );
     final out0 = _out.length;
@@ -1916,6 +1946,7 @@ class CadDisplayListBuilder {
           color: color,
           lineweight: lw,
           linetype: linetype,
+          opacity: _opacityOf(ins, layer, ctx),
           depth: ctx.depth + 1,
         );
         final out0 = _out.length, ofPart = _ofPart;

@@ -14,6 +14,7 @@ class CadLayer {
     this.color = const CadIndexColor(7),
     this.linetype = 'Continuous',
     this.lineweight = CadLineweight.byDefault,
+    this.opacity = CadOpacity.opaque,
     this.on = true,
     this.frozen = false,
     this.locked = false,
@@ -27,6 +28,9 @@ class CadLayer {
   final CadColor color;
   final String linetype;
   final int lineweight;
+
+  /// From 0 to [CadOpacity.opaque]; never ByLayer/ByBlock.
+  final int opacity;
   final bool on;
   final bool frozen;
   final bool locked;
@@ -52,6 +56,7 @@ class CadLayer {
     color: color ?? this.color,
     linetype: linetype,
     lineweight: lineweight,
+    opacity: opacity,
     on: on ?? this.on,
     frozen: frozen ?? this.frozen,
     locked: locked ?? this.locked,

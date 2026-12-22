@@ -190,7 +190,7 @@ class CadClipboard {
       return e;
     };
 
-    final out = linkHatches(entities, [for (final e in entities) bring(e)]);
+    final out = linkCopies(entities, [for (final e in entities) bring(e)]);
     return (
       out,
       CadDefinitions(

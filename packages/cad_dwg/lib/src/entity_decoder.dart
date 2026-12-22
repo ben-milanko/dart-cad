@@ -58,7 +58,7 @@ class DwgEntityDecoder {
 
   CadEntityProps _props(DwgEntityHeader h) => CadEntityProps(
     layer: b.layerName(h.layer),
-    color: h.color,
+    color: h.bookColor == 0 ? h.color : b.bookColor(h.bookColor),
     linetype: switch (h.ltypeFlags) {
       0 => CadLinetypeRef.byLayer,
       1 => CadLinetypeRef.byBlock,
@@ -70,6 +70,7 @@ class DwgEntityDecoder {
     },
     linetypeScale: h.ltypeScale,
     lineweight: h.lineweight,
+    opacity: h.opacity,
     visible: !h.invisible,
   );
 

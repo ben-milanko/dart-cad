@@ -16,6 +16,7 @@ void expectProps(CadEntityProps a, CadEntityProps b) {
   expect(a.linetype.toString(), b.linetype.toString());
   expect(a.linetypeScale, b.linetypeScale);
   expect(a.lineweight, b.lineweight);
+  expect(a.opacity, b.opacity);
   expect(a.visible, b.visible);
 }
 

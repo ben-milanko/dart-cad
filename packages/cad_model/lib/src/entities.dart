@@ -1,5 +1,6 @@
 import 'color.dart';
 import 'dim_style.dart';
+import 'dimension_link.dart';
 import 'geometry.dart';
 
 /// Linetype reference on an entity: by layer, by block, or a named type.
@@ -31,6 +32,14 @@ abstract final class CadLineweight {
   static const byDefault = -3;
 }
 
+/// How solid something is drawn, from 0 (invisible) to [opaque], or one of
+/// the logical values.
+abstract final class CadOpacity {
+  static const byLayer = -1;
+  static const byBlock = -2;
+  static const opaque = 255;
+}
+
 /// Properties every entity carries.
 class CadEntityProps {
   const CadEntityProps({
@@ -39,6 +48,7 @@ class CadEntityProps {
     this.linetype = CadLinetypeRef.byLayer,
     this.linetypeScale = 1,
     this.lineweight = CadLineweight.byLayer,
+    this.opacity = CadOpacity.byLayer,
     this.visible = true,
   });
 
@@ -48,6 +58,9 @@ class CadEntityProps {
   final CadLinetypeRef linetype;
   final double linetypeScale;
   final int lineweight;
+
+  /// See [CadOpacity].
+  final int opacity;
   final bool visible;
 
   CadEntityProps copyWith({
@@ -56,6 +69,7 @@ class CadEntityProps {
     CadLinetypeRef? linetype,
     double? linetypeScale,
     int? lineweight,
+    int? opacity,
     bool? visible,
   }) => CadEntityProps(
     layer: layer ?? this.layer,
@@ -63,6 +77,7 @@ class CadEntityProps {
     linetype: linetype ?? this.linetype,
     linetypeScale: linetypeScale ?? this.linetypeScale,
     lineweight: lineweight ?? this.lineweight,
+    opacity: opacity ?? this.opacity,
     visible: visible ?? this.visible,
   );
 }
@@ -958,6 +973,7 @@ class CadDimension extends CadEntity {
     this.style = const CadDimStyle('Standard'),
     this.normal = CadVec3.unitZ,
     this.picture = const [],
+    this.links = const [],
   });
 
   final CadDimensionKind kind;
@@ -1005,6 +1021,10 @@ class CadDimension extends CadEntity {
   /// in them mean those of this dimension, as in a block.
   final List<CadEntity> picture;
 
+  /// What each of [points] is attached to, or null for those that are not.
+  /// Empty when none is, which also goes for a list of another length.
+  final List<CadDimensionLink?> links;
+
   CadDimension copyWith({
     CadEntityProps? props,
     List<CadVec3>? points,
@@ -1019,6 +1039,7 @@ class CadDimension extends CadEntity {
     CadDimStyle? style,
     CadVec3? normal,
     List<CadEntity>? picture,
+    List<CadDimensionLink?>? links,
   }) => CadDimension(
     props ?? this.props,
     kind: kind,
@@ -1035,5 +1056,6 @@ class CadDimension extends CadEntity {
     style: style ?? this.style,
     normal: normal ?? this.normal,
     picture: picture ?? this.picture,
+    links: links ?? this.links,
   );
 }

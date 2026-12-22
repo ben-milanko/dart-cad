@@ -167,6 +167,7 @@ class _Attach {
         color: l.color,
         linetype: linetype(l.linetype),
         lineweight: l.lineweight,
+        opacity: l.opacity,
         on: l.on,
         frozen: l.frozen,
         locked: l.locked,
