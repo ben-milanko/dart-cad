@@ -1228,4 +1228,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidRestoreEdges => 'استعادة الحواف';
+
+  @override
+  String get view3d => 'عرض ثلاثي الأبعاد';
+
+  @override
+  String get backToPlan => 'العودة إلى المسقط';
+
+  @override
+  String get viewFrom => 'النظر من';
+
+  @override
+  String get viewSouthwest => 'أيزومتري جنوبي غربي';
+
+  @override
+  String get viewSoutheast => 'أيزومتري جنوبي شرقي';
+
+  @override
+  String get viewNortheast => 'أيزومتري شمالي شرقي';
+
+  @override
+  String get viewNorthwest => 'أيزومتري شمالي غربي';
+
+  @override
+  String get viewBottom => 'أسفل';
+
+  @override
+  String get viewBack => 'خلف';
+
+  @override
+  String get viewLeft => 'يسار';
+
+  @override
+  String get styleWireframe => 'إطار سلكي';
+
+  @override
+  String get styleHidden => 'خطوط مخفية';
+
+  @override
+  String get styleShaded => 'مظلل';
+
+  @override
+  String get styleShadedWithEdges => 'مظلل مع الحواف';
 }

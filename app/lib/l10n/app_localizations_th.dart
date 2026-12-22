@@ -1204,4 +1204,46 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get solidRestoreEdges => 'คืนค่าขอบ';
+
+  @override
+  String get view3d => 'มุมมอง 3 มิติ';
+
+  @override
+  String get backToPlan => 'กลับไปที่แปลน';
+
+  @override
+  String get viewFrom => 'มองจาก';
+
+  @override
+  String get viewSouthwest => 'ไอโซเมตริกตะวันตกเฉียงใต้';
+
+  @override
+  String get viewSoutheast => 'ไอโซเมตริกตะวันออกเฉียงใต้';
+
+  @override
+  String get viewNortheast => 'ไอโซเมตริกตะวันออกเฉียงเหนือ';
+
+  @override
+  String get viewNorthwest => 'ไอโซเมตริกตะวันตกเฉียงเหนือ';
+
+  @override
+  String get viewBottom => 'ด้านล่าง';
+
+  @override
+  String get viewBack => 'ด้านหลัง';
+
+  @override
+  String get viewLeft => 'ด้านซ้าย';
+
+  @override
+  String get styleWireframe => 'โครงลวด';
+
+  @override
+  String get styleHidden => 'ซ่อนเส้น';
+
+  @override
+  String get styleShaded => 'แรเงา';
+
+  @override
+  String get styleShadedWithEdges => 'แรเงาพร้อมขอบ';
 }

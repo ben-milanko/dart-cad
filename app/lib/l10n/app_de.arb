@@ -342,5 +342,19 @@
   "solidPickTool": "Klicken Sie auf den Volumenkörper, der abgezogen wird.",
   "solidSeparate": "Trennen",
   "solidPickEdges": "Klicken Sie zuerst auf Kanten in der Ansicht.",
-  "solidRestoreEdges": "Kanten wiederherstellen"
+  "solidRestoreEdges": "Kanten wiederherstellen",
+  "view3d": "3D-Ansicht",
+  "backToPlan": "Zurück zum Grundriss",
+  "viewFrom": "Ansicht von",
+  "viewSouthwest": "Isometrie Südwest",
+  "viewSoutheast": "Isometrie Südost",
+  "viewNortheast": "Isometrie Nordost",
+  "viewNorthwest": "Isometrie Nordwest",
+  "viewBottom": "Unten",
+  "viewBack": "Hinten",
+  "viewLeft": "Links",
+  "styleWireframe": "Drahtkörper",
+  "styleHidden": "Verdeckte Linien",
+  "styleShaded": "Schattiert",
+  "styleShadedWithEdges": "Schattiert mit Kanten"
 }

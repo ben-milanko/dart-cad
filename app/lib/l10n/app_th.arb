@@ -342,5 +342,19 @@
   "solidPickTool": "คลิกทรงตันที่ต้องการตัดออก",
   "solidSeparate": "แยกออก",
   "solidPickEdges": "คลิกขอบในมุมมองก่อน",
-  "solidRestoreEdges": "คืนค่าขอบ"
+  "solidRestoreEdges": "คืนค่าขอบ",
+  "view3d": "มุมมอง 3 มิติ",
+  "backToPlan": "กลับไปที่แปลน",
+  "viewFrom": "มองจาก",
+  "viewSouthwest": "ไอโซเมตริกตะวันตกเฉียงใต้",
+  "viewSoutheast": "ไอโซเมตริกตะวันออกเฉียงใต้",
+  "viewNortheast": "ไอโซเมตริกตะวันออกเฉียงเหนือ",
+  "viewNorthwest": "ไอโซเมตริกตะวันตกเฉียงเหนือ",
+  "viewBottom": "ด้านล่าง",
+  "viewBack": "ด้านหลัง",
+  "viewLeft": "ด้านซ้าย",
+  "styleWireframe": "โครงลวด",
+  "styleHidden": "ซ่อนเส้น",
+  "styleShaded": "แรเงา",
+  "styleShadedWithEdges": "แรเงาพร้อมขอบ"
 }

@@ -1217,4 +1217,46 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidRestoreEdges => 'किनारे पुनर्स्थापित करें';
+
+  @override
+  String get view3d => '3D दृश्य';
+
+  @override
+  String get backToPlan => 'प्लान पर वापस';
+
+  @override
+  String get viewFrom => 'यहाँ से देखें';
+
+  @override
+  String get viewSouthwest => 'दक्षिण-पश्चिम आइसोमेट्रिक';
+
+  @override
+  String get viewSoutheast => 'दक्षिण-पूर्व आइसोमेट्रिक';
+
+  @override
+  String get viewNortheast => 'उत्तर-पूर्व आइसोमेट्रिक';
+
+  @override
+  String get viewNorthwest => 'उत्तर-पश्चिम आइसोमेट्रिक';
+
+  @override
+  String get viewBottom => 'नीचे';
+
+  @override
+  String get viewBack => 'पीछे';
+
+  @override
+  String get viewLeft => 'बाएँ';
+
+  @override
+  String get styleWireframe => 'वायरफ़्रेम';
+
+  @override
+  String get styleHidden => 'छिपी रेखाएँ';
+
+  @override
+  String get styleShaded => 'छायांकित';
+
+  @override
+  String get styleShadedWithEdges => 'किनारों सहित छायांकित';
 }
