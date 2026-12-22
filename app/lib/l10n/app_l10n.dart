@@ -1,4 +1,8 @@
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dart_pdf_editor/dart_pdf_editor.dart'
+    show DartPdfEditorLocalizations;
+import 'package:dart_pdf_printing/dart_pdf_printing.dart'
+    show DartPdfPrintingLocalizations;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_localizations.dart';
@@ -21,6 +25,9 @@ AppLocalizations appL10n(BuildContext context) =>
 const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates = [
   AppLocalizations.delegate,
   DartCadViewerLocalizations.delegate,
+  // The print preview.
+  DartPdfPrintingLocalizations.delegate,
+  DartPdfEditorLocalizations.delegate,
   ...GlobalMaterialLocalizations.delegates,
 ];
 

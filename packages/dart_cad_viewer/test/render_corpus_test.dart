@@ -25,13 +25,19 @@ void main() {
   testWidgets('render drawings', skip: spec == null, (tester) async {
     await tester.runAsync(() async {
       // Real glyphs instead of the test font's boxes, where available.
-      const font = '/System/Library/Fonts/Supplemental/Arial.ttf';
-      if (File(font).existsSync()) {
+      // As the default font only: SHX files beside a drawing are used too.
+      for (final font in const [
+        '/System/Library/Fonts/Supplemental/Arial.ttf',
+        '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+      ]) {
+        if (!File(font).existsSync()) continue;
         final loader = FontLoader('CadRender')
           ..addFont(
             Future.value(ByteData.sublistView(File(font).readAsBytesSync())),
           );
         await loader.load();
+        CadView.defaultFontFamily = 'CadRender';
+        break;
       }
       final outDir = Directory('../../corpus/_renders')
         ..createSync(recursive: true);
@@ -108,7 +114,6 @@ Future<Uint8List> _render(
     isLayerVisible: isLayerVisible,
     foreground: _light ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
     background: _paper,
-    fontFamily: 'CadRender',
     pixelsPerUnit: scale,
     images: images,
   ).record();

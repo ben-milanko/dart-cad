@@ -228,6 +228,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveAsDxf => 'DXF로 저장…';
 
   @override
+  String get addShxFonts => 'SHX 글꼴 추가…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'SHX 글꼴 $countString개를 추가했습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => '선택한 파일 중 SHX 글꼴이 없습니다';
+
+  @override
   String get language => '언어';
 
   @override
@@ -587,4 +607,257 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get cut => '잘라내기';
+
+  @override
+  String get sheetMetal => '판금';
+
+  @override
+  String get sheetNeedsOutline => '먼저 닫힌 윤곽을 선택하세요. 안쪽의 닫힌 도형은 구멍이 됩니다.';
+
+  @override
+  String get sheetPart => '부품';
+
+  @override
+  String get sheetThickness => '두께';
+
+  @override
+  String get sheetBendRadius => '굽힘 반지름';
+
+  @override
+  String get sheetKFactor => 'K 계수';
+
+  @override
+  String get sheetFlanges => '플랜지';
+
+  @override
+  String get sheetPickEdge => '부품의 모서리를 클릭하여 플랜지를 추가하세요.';
+
+  @override
+  String get sheetAddFlange => '플랜지 추가';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return '플랜지 $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => '플랜지 삭제';
+
+  @override
+  String get sheetDirection => '방향';
+
+  @override
+  String get sheetUp => '위로';
+
+  @override
+  String get sheetDown => '아래로';
+
+  @override
+  String get sheetBendOutside => '굽힘 바깥쪽';
+
+  @override
+  String get sheetMaterialOutside => '재료 바깥쪽';
+
+  @override
+  String get sheetMaterialInside => '재료 안쪽';
+
+  @override
+  String get sheetStartInset => '시작 간격';
+
+  @override
+  String get sheetEndInset => '끝 간격';
+
+  @override
+  String get sheetRelief => '굽힘 릴리프';
+
+  @override
+  String get sheetReliefNone => '없음';
+
+  @override
+  String get sheetReliefRectangular => '직사각형';
+
+  @override
+  String get sheetReliefRound => '둥근형';
+
+  @override
+  String get sheetUnbend => '굽힘 펴기';
+
+  @override
+  String get sheetFlat => '펼침';
+
+  @override
+  String get sheetFolded => '접힘';
+
+  @override
+  String get sheetFlatPattern => '전개도';
+
+  @override
+  String get sheetFlatSize => '크기';
+
+  @override
+  String get sheetBendTable => '굽힘 테이블';
+
+  @override
+  String get sheetAllowance => '굽힘 여유';
+
+  @override
+  String get sheetDeduction => '굽힘 공제';
+
+  @override
+  String get sheetProblemOverlap => '전개도에서 플랜지가 겹칩니다.';
+
+  @override
+  String get sheetProblemHoleOutside => '구멍이 가장자리를 벗어납니다.';
+
+  @override
+  String get sheetProblemHoleNearBend => '구멍이 굽힘에 너무 가까워 변형됩니다.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return '만들 수 없습니다: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => '평면';
+
+  @override
+  String get sheetViewFront => '정면';
+
+  @override
+  String get sheetViewRight => '우측면';
+
+  @override
+  String get sheetOpenPart => '부품 열기…';
+
+  @override
+  String get sheetSavePart => '부품 저장…';
+
+  @override
+  String get sheetPlaceFlat => '도면에 전개도 배치';
+
+  @override
+  String get sheetExportFlat => '전개도 내보내기(DXF)…';
+
+  @override
+  String get sheetExportStl => '접힌 부품 내보내기(STL)…';
+
+  @override
+  String get sheetPartFileType => '판금 부품';
+
+  @override
+  String get exportPdf => 'PDF로 내보내기…';
+
+  @override
+  String get print => '인쇄…';
+
+  @override
+  String get exportPdfTitle => 'PDF로 내보내기';
+
+  @override
+  String get printTitle => '인쇄';
+
+  @override
+  String get exportButton => '내보내기';
+
+  @override
+  String get printPreview => '미리보기';
+
+  @override
+  String get pdfSheets => '시트';
+
+  @override
+  String get pdfPaper => '용지 크기';
+
+  @override
+  String get pdfPaperFromDrawing => '도면 설정대로';
+
+  @override
+  String get pdfPaperFit => '도면을 용지에 맞게 축척합니다.';
+
+  @override
+  String get pdfColors => '색상';
+
+  @override
+  String get pdfColorsDrawn => '도면과 같이';
+
+  @override
+  String get pdfColorsGray => '회색조';
+
+  @override
+  String get pdfColorsBlack => '모두 검은색';
+
+  @override
+  String get pdfFileType => 'PDF 문서';
+
+  @override
+  String get preparingPdf => 'PDF 준비 중…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return '다음 문자는 포함할 수 없어 ?로 표시됩니다: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return '제외된 이미지: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return '인쇄할 수 없음: $error';
+  }
+
+  @override
+  String get sheetBase => '베이스';
+
+  @override
+  String get sheetAddHem => '헴 추가';
+
+  @override
+  String get sheetStartMiter => '시작 마이터';
+
+  @override
+  String get sheetEndMiter => '끝 마이터';
+
+  @override
+  String get sheetReliefWidth => '릴리프 너비';
+
+  @override
+  String get sheetReliefDepth => '릴리프 깊이';
+
+  @override
+  String get sheetMeasure => '길이 기준';
+
+  @override
+  String get sheetMeasureOutside => '바깥 면';
+
+  @override
+  String get sheetMeasureTangent => '굽힘 끝';
+
+  @override
+  String get sheetHoles => '구멍';
+
+  @override
+  String sheetHole(int number) {
+    return '구멍 $number';
+  }
+
+  @override
+  String get sheetRoundHole => '둥근 구멍';
+
+  @override
+  String get sheetRectangularHole => '직사각형 구멍';
+
+  @override
+  String get sheetDeleteHole => '구멍 삭제';
+
+  @override
+  String get sheetWidth => '너비';
 }

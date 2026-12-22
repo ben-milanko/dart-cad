@@ -1,0 +1,587 @@
+import 'dart:io';
+
+import 'package:cad_dxf/cad_dxf.dart';
+import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/l10n/app_l10n.dart';
+import 'package:dartcad/l10n/app_localizations.dart';
+import 'package:dartcad/main.dart';
+import 'package:dartcad/src/app_language.dart';
+import 'package:dartcad/src/recent_files.dart';
+import 'package:dartcad/src/sheet_metal_model.dart';
+import 'package:dartcad/src/sheet_metal_page.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support.dart';
+
+const _fileSelector = MethodChannel('plugins.flutter.io/file_selector');
+const _share = MethodChannel('dev.fluttercommunity.plus/share');
+const _props = CadEntityProps();
+
+CadPolyline _plate({double x = 0, double y = 0}) =>
+    CadPolyline(_props, closed: true, vertices: rectangleLoop(x, y, 160, 100));
+
+SheetMetalModel _model() =>
+    SheetMetalModel.fromEntities([_plate()], CadUnits.millimeters)!;
+
+/// A page takes longer to slide away than [settle] waits.
+Future<void> leave(WidgetTester t) async {
+  await settle(t);
+  await settle(t);
+}
+
+void main() {
+  void mock(MethodChannel ch, Object? Function(MethodCall) reply) {
+    final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    m.setMockMethodCallHandler(ch, (call) async => reply(call));
+    addTearDown(() => m.setMockMethodCallHandler(ch, null));
+  }
+
+  group('model', () {
+    test('finds the outline and its holes, loose lines included', () {
+      const hole = CadCircle(_props, center: CadVec3(50, 50), radius: 5);
+      const outside = CadCircle(_props, center: CadVec3(500, 50), radius: 5);
+      final found = partOutline([hole, outside, _plate()])!;
+      expect(loopArea(found.outline), 16000);
+      expect(found.holes, hasLength(1));
+
+      // A stray line first, then four that close up.
+      final loose = partOutline([
+        line(300, 300, 400, 400),
+        line(0, 0, 10, 0),
+        line(10, 10, 10, 0),
+        line(10, 10, 0, 10),
+        line(0, 10, 0, 0),
+        line(500, 0, 510, 0),
+        line(510, 0, 510, 10),
+      ])!;
+      expect(loopArea(loose.outline).abs(), 100);
+      expect(partOutline([line(0, 0, 1, 0)]), isNull);
+      expect(
+        SheetMetalModel.fromEntities([line(0, 0, 1, 0)], CadUnits.inches),
+        isNull,
+      );
+    });
+
+    test('works in the drawing units, from its own origin', () {
+      final m = SheetMetalModel.fromEntities([
+        _plate(x: 1e6, y: -1e6),
+      ], CadUnits.inches)!;
+      expect(m.part.outline.first.x, 0);
+      expect(m.part.outline.first.y, 0);
+      expect(m.part.thickness, closeTo(2 / 25.4, 1e-12));
+      final stl = ByteData.sublistView(m.encodeStlFile());
+      // Largest X of any corner, in millimetres.
+      var x = 0.0;
+      for (var at = 84; at < stl.lengthInBytes; at += 50) {
+        for (final v in [12, 24, 36]) {
+          final n = stl.getFloat32(at + v, Endian.little);
+          if (n > x) x = n;
+        }
+      }
+      expect(x, closeTo(160 * 25.4, 0.01));
+      for (final u in CadUnits.values) {
+        expect(unitsPerMm(u), greaterThan(0));
+      }
+    });
+
+    test('undo, redo, refusals and saving', () {
+      final m = _model();
+      expect(m.dirty, isFalse);
+      m.addFlange(const [], 0);
+      m.addFlange(const [0], 2);
+      expect(m.selected, [0, 0]);
+      expect(m.flanges.map((f) => f.$1), [
+        [0],
+        [0, 0],
+      ]);
+      expect(m.dirty, isTrue);
+      m.updateSelected((f) => f.copyWith(length: 1));
+      expect(m.error, contains('too short'));
+      expect(m.part.flangeAt([0, 0]).length, 20);
+      m.selected = const [0];
+      expect(m.error, isNull);
+
+      final back = SheetMetalModel.decode(m.encode());
+      expect(back.flat.area, closeTo(m.flat.area, 1e-9));
+      expect(back.dirty, isFalse);
+      final saved = m.part;
+      m.markSaved(saved);
+      expect(m.dirty, isFalse);
+
+      m.deleteSelected();
+      expect(m.part.flanges, isEmpty);
+      m.deleteSelected();
+      m.markSaved(saved);
+      expect(m.dirty, isTrue, reason: 'edited since');
+      m.undo();
+      expect(m.flanges, hasLength(2));
+      m.redo();
+      expect(m.flanges, isEmpty);
+      m.redo();
+      expect(
+        () => SheetMetalModel.decode(Uint8List.fromList('[]'.codeUnits)),
+        throwsFormatException,
+      );
+    });
+  });
+
+  group('holes and hems', () {
+    test('holes in the base and in a flange', () {
+      final m = _model();
+      m.addHole(round: true);
+      expect(m.selectedHole, 0);
+      var h = HoleSize.of(m.holes.single);
+      expect((h.x, h.y, h.width, h.round), (80, 50, 10, true));
+      m.updateHole(x: 30, width: 20);
+      h = HoleSize.of(m.holes.single);
+      expect((h.x, h.y, h.width, h.height), (30, 50, 20, 20));
+      m.updateHole(width: 0);
+      expect(m.error, contains('larger than zero'));
+
+      m.addFlange(const [], 1);
+      expect(m.selectedHole, isNull);
+      expect(m.holes, isEmpty);
+      m.addHole(round: false);
+      m.updateHole(y: 9, width: 30, height: 4);
+      h = HoleSize.of(m.holes.single);
+      expect(h.x, closeTo(50, 1e-9));
+      expect((h.y, h.width, h.height), (9, 30, 4));
+      expect(h.round, isFalse);
+      expect(m.part.holes, hasLength(1));
+      expect(m.flat.holes, hasLength(2));
+      m.undo();
+      expect(m.selectedHole, isNull);
+      m.updateHole(x: 1);
+      m.deleteHole();
+      expect(m.part.flangeAt([0]).holes, hasLength(1));
+      m.selected = const [0];
+      m.selectedHole = 0;
+      m.deleteHole();
+      expect(m.holes, isEmpty);
+    });
+
+    test('a drawn hole with arcs moves but keeps its shape', () {
+      final slot = [
+        const CadPolylineVertex(20, 20),
+        const CadPolylineVertex(40, 20, bulge: 1),
+        const CadPolylineVertex(40, 30),
+        const CadPolylineVertex(20, 30, bulge: 1),
+      ];
+      final m = SheetMetalModel.fromEntities([
+        _plate(),
+        CadPolyline(_props, closed: true, vertices: slot),
+      ], CadUnits.millimeters)!;
+      m.selectedHole = 0;
+      final h = HoleSize.of(m.holes.single);
+      expect(h.resizable, isFalse);
+      m.updateHole(x: h.x + 5);
+      expect(m.holes.single.first.x, closeTo(25, 1e-9));
+      expect(m.holes.single[1].bulge, 1);
+    });
+
+    test('a hem lies back over the sheet with a gap', () {
+      final m = _model();
+      m.addHem(const [], 1);
+      expect(m.error, isNull);
+      expect(m.selected, [0]);
+      final z = m.mesh().points.map((p) => p.z).reduce((a, b) => a > b ? a : b);
+      // Two thicknesses and a gap of one.
+      expect(z, closeTo(6, 1e-6));
+    });
+
+    test('a hole over the rim still draws and is warned about', () {
+      final m = _model();
+      m.addHole(round: true);
+      for (final (x, y) in [(0.0, 50.0), (160.0, 100.0), (400.0, 0.0)]) {
+        m.updateHole(x: x, y: y);
+        expect(m.error, isNull);
+        expect(m.flat.problems, contains(FlatPatternProblem.holeOutside));
+        m.mesh();
+      }
+    });
+  });
+
+  testWidgets('from outline to flat pattern in the drawing', (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 2400));
+    c.runCommand('SM');
+    await settle(t);
+    expect(find.textContaining('Select a closed outline'), findsOneWidget);
+    c.addEntities([line(0, 0, 10, 0)], select: true);
+    await t.tap(find.byTooltip('Sheet metal (SM)'));
+    await settle(t);
+    expect(find.byType(SheetMetalPage), findsNothing);
+    c.eraseSelection();
+    c.addEntities([
+      const CadPolyline(
+        _props,
+        closed: true,
+        vertices: [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(10, 10),
+          CadPolylineVertex(10, 0),
+          CadPolylineVertex(0, 5),
+        ],
+      ),
+    ], select: true);
+    c.runCommand('SHEETMETAL');
+    await settle(t);
+    expect(find.textContaining('crosses itself'), findsOneWidget);
+    c.eraseSelection();
+
+    c.addEntities([_plate()], select: true);
+    c.runCommand('SM');
+    await settle(t);
+    expect(find.byType(SheetMetalPage), findsOneWidget);
+    final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
+    expect(find.text('160.00 × 100.00'), findsOneWidget);
+
+    view.selected = view.edges[1];
+    await settle(t);
+    await t.tap(find.text('Add flange'));
+    await settle(t);
+    expect(view.selected, isNull);
+    expect(find.text('Flange 1'), findsOneWidget);
+    expect(find.text('Bend table'), findsOneWidget);
+    expect(find.text('180.52 × 100.00'), findsOneWidget);
+
+    Future<void> enter(String label, String value) async {
+      final field = find.descendant(
+        of: find.ancestor(of: find.text(label), matching: find.byType(Row)),
+        matching: find.byType(TextField),
+      );
+      await t.enterText(field.first, value);
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await settle(t);
+    }
+
+    await enter('Thickness', '3');
+    await enter('Bend radius', '4');
+    await enter('K-factor', '0.5');
+    await enter('Start inset', '10');
+    await enter('End inset', '10');
+    await enter('Angle', '270');
+    expect(find.textContaining("can't be made"), findsOneWidget);
+    await enter('Angle', '-');
+    await enter('Angle', '60');
+    expect(find.textContaining("can't be made"), findsNothing);
+    // The list above shows it too, as do the bend's own fields.
+    expect(find.textContaining('60°'), findsWidgets);
+
+    Future<void> choose(String from, String to) async {
+      await t.ensureVisible(find.text(from).first);
+      await t.tap(find.text(from).first);
+      await settle(t);
+      await t.tap(find.text(to).last);
+      await settle(t);
+    }
+
+    await choose('Outside faces', 'End of bend');
+    await enter('Start miter', '95');
+    expect(find.textContaining('less than 90'), findsOneWidget);
+    await enter('Start miter', '20');
+    await enter('End miter', '10');
+    await enter('Relief width', '5');
+    await enter('Relief depth', '6');
+    await choose('Up', 'Down');
+    await choose('Bend outside', 'Material inside');
+    await choose('Rectangular', 'Rounded');
+    await t.tap(find.byType(Switch));
+    await settle(t);
+    await t.ensureVisible(find.text('Round hole'));
+    await t.tap(find.text('Round hole'));
+    await settle(t);
+    await enter('X', '40');
+    await enter('Y', '14');
+    await enter('Diameter', '6');
+    await t.tap(find.text('Rectangular hole'));
+    await settle(t);
+    await enter('Width', '12');
+    await enter('Height', '5');
+    expect(find.text('12.00 × 5.00'), findsOneWidget);
+    await t.tap(find.byTooltip('Delete hole'));
+    await settle(t);
+    expect(find.text('Hole 2'), findsNothing);
+    await t.tap(find.text('Hole 1'));
+    await settle(t);
+    expect(find.text('Diameter'), findsOneWidget);
+    await t.ensureVisible(find.text('Base'));
+    await t.tap(find.text('Base'));
+    await settle(t);
+    expect(find.text('Hole 1'), findsNothing);
+    await t.tap(find.text('Flange 1'));
+    await settle(t);
+    // Picking an edge that has a flange selects the flange.
+    await t.tap(find.byTooltip('Undo'));
+    await settle(t);
+    expect(find.text('Direction'), findsNothing);
+    await t.tap(find.byTooltip('Redo'));
+    await settle(t);
+    view.selected = view.edges[1];
+    await settle(t);
+    expect(find.text('Direction'), findsOneWidget);
+    await t.drag(find.byType(Slider), const Offset(-300, 0));
+    await settle(t);
+    for (final v in ['Top', 'Front', 'Right', '3D']) {
+      await t.tap(find.text(v));
+      await settle(t);
+    }
+
+    await t.tap(find.byTooltip('File'));
+    await settle(t);
+    await t.tap(find.text('Place flat pattern in drawing'));
+    await leave(t);
+    expect(find.byType(SheetMetalPage), findsNothing);
+    expect(c.selection, hasLength(3));
+    final placed = c.selection.whereType<CadPolyline>().first;
+    expect(
+      placed.vertices.map((v) => v.x).reduce((a, b) => a < b ? a : b),
+      greaterThan(160),
+    );
+    expect(c.drawing.layer('BEND_DOWN')!.linetype, 'DASHED');
+    expect(c.drawing.linetypes, contains('DASHED'));
+    expect(c.drawing.layer('HOLES'), isNotNull);
+    c.undo();
+    expect(c.drawing.layer('BEND_DOWN'), isNull);
+
+    // With nothing selected the same part comes back; another outline asks
+    // first, as this one was never saved.
+    c.clearSelection();
+    c.runCommand('SM');
+    await settle(t);
+    expect(find.text('Flange 1'), findsOneWidget);
+    await t.tap(find.text('Flange 1'));
+    await settle(t);
+    await t.tap(find.byTooltip('Delete flange'));
+    await settle(t);
+    expect(find.text('Flange 1'), findsNothing);
+    await t.pageBack();
+    await leave(t);
+    c.select(c.entities);
+    c.runCommand('SM');
+    await settle(t);
+    await t.tap(find.text('Cancel'));
+    await settle(t);
+    expect(find.byType(SheetMetalPage), findsNothing);
+    c.runCommand('SM');
+    await settle(t);
+    await t.tap(find.text('Discard'));
+    await settle(t);
+    expect(find.byType(SheetMetalPage), findsOneWidget);
+  });
+
+  testWidgets('warns about what the flat pattern gets wrong', (t) async {
+    setWindow(t, const Size(1280, 1400));
+    // An L whose two inner edges both get a flange, a hole beside one of
+    // the bends and another over the rim.
+    final m = SheetMetalModel.fromEntities([
+      CadPolyline(
+        _props,
+        closed: true,
+        vertices: [
+          for (final (x, y) in [
+            (0.0, 0.0),
+            (200.0, 0.0),
+            (200.0, 100.0),
+            (100.0, 100.0),
+            (100.0, 200.0),
+            (0.0, 200.0),
+          ])
+            CadPolylineVertex(x, y),
+        ],
+      ),
+      const CadCircle(_props, center: CadVec3(150, 94), radius: 5),
+    ], CadUnits.millimeters)!;
+    m.addFlange(const [], 2);
+    m.updateSelected((f) => f.copyWith(length: 60));
+    m.addFlange(const [], 3);
+    m.updateSelected((f) => f.copyWith(length: 60));
+    m.change((p) => p.copyWith(holes: [...p.holes, circleLoop(0, 50, 5)]));
+    await t.pumpWidget(
+      MaterialApp(
+        home: SheetMetalPage(
+          model: m,
+          name: 'l',
+          onOpen: (_) {},
+          onPlace: (_) {},
+        ),
+      ),
+    );
+    await settle(t);
+    expect(find.textContaining('Flanges overlap'), findsOneWidget);
+    expect(find.text('A hole reaches past the edge.'), findsOneWidget);
+    expect(find.textContaining('enough to a bend'), findsOneWidget);
+  });
+
+  testWidgets('an empty drawing gets the flat pattern at its origin', (
+    t,
+  ) async {
+    final c = await newDrawing(t);
+    c.addEntities([_plate(x: 50)], select: true);
+    c.runCommand('SM');
+    await settle(t);
+    c.eraseSelection();
+    c.session.change(c.entities, remove: [...c.entities]);
+    await t.tap(find.byTooltip('File'));
+    await settle(t);
+    await t.tap(find.text('Place flat pattern in drawing'));
+    await leave(t);
+    final placed = c.selection.single as CadPolyline;
+    expect(placed.vertices.first.x, closeTo(0, 1e-9));
+  });
+
+  group('files', () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('dartcad_part'));
+    tearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      dir.deleteSync(recursive: true);
+    });
+
+    Future<SheetMetalModel> page(
+      WidgetTester t,
+      SheetMetalModel m, {
+      ValueChanged<SheetMetalModel>? onOpen,
+    }) async {
+      setWindow(t, const Size(1280, 800));
+      await t.pumpWidget(
+        MaterialApp(
+          home: SheetMetalPage(
+            model: m,
+            name: 'bracket',
+            onOpen: onOpen ?? (_) {},
+            onPlace: (_) {},
+          ),
+        ),
+      );
+      await settle(t);
+      return m;
+    }
+
+    Future<void> menu(WidgetTester t, String item) async {
+      await t.tap(find.byTooltip('File'));
+      await settle(t);
+      await t.tap(find.text(item));
+      await drain(t);
+    }
+
+    testWidgets('save, export and open on desktop', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      String? target;
+      mock(_fileSelector, (call) => target);
+      final m = await page(t, _model());
+      m.addFlange(const [], 1);
+      await settle(t);
+
+      await menu(t, 'Save part…'); // cancelled
+      expect(m.dirty, isTrue);
+      target = '${dir.path}/bracket';
+      await menu(t, 'Save part…');
+      expect(m.dirty, isFalse);
+      expect(find.textContaining('bracket.dcpart'), findsOneWidget);
+      await menu(t, 'Export folded part (STL)…');
+      final stl = File('${dir.path}/bracket.stl').readAsBytesSync();
+      expect(stl.length, greaterThan(84));
+      target = '${dir.path}/flat.dxf';
+      await menu(t, 'Export flat pattern (DXF)…');
+      final flat = readDxf(File(target).readAsBytesSync());
+      expect(flat.modelSpace.map((e) => e.props.layer), ['OUTLINE', 'BEND_UP']);
+
+      target = '${dir.path}/missing/x';
+      await menu(t, 'Save part…');
+      expect(find.textContaining('Could not save'), findsOneWidget);
+
+      // Opening: refused files, then the saved part.
+      SheetMetalModel? opened;
+      await page(t, m, onOpen: (n) => opened = n);
+      m.addFlange(const [], 2);
+      await settle(t);
+      Object? pick = <String>['${dir.path}/flat.dxf'];
+      mock(_fileSelector, (call) => pick);
+      await menu(t, 'Open part…');
+      await t.tap(find.text('Cancel'));
+      await drain(t);
+      expect(opened, isNull);
+      Future<void> open() async {
+        await menu(t, 'Open part…');
+        if (find.text('Discard').evaluate().isNotEmpty) {
+          await t.tap(find.text('Discard'));
+        }
+        await drain(t);
+      }
+
+      await open();
+      expect(opened, isNull);
+      expect(find.textContaining('flat.dxf'), findsOneWidget);
+      pick = null;
+      await open();
+      expect(opened, isNull);
+      pick = <String>['${dir.path}/bracket.dcpart'];
+      await open();
+      expect(opened!.flanges, hasLength(1));
+      expect(find.text('Flange 2'), findsNothing);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('shares on phones', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      var reply = '';
+      mock(_share, (call) => reply);
+      mock(
+        const MethodChannel('plugins.flutter.io/path_provider'),
+        (call) => dir.path,
+      );
+      final m = await page(t, _model());
+      m.addFlange(const [], 1);
+      await settle(t);
+      await menu(t, 'Save part…');
+      expect(m.dirty, isTrue);
+      reply = 'com.example.mail';
+      await menu(t, 'Save part…');
+      expect(m.dirty, isFalse);
+      debugDefaultTargetPlatformOverride = null;
+    });
+  });
+
+  for (final (locale, size) in [
+    for (final l in appSupportedLocales) ...[
+      (l, const Size(390, 844)),
+      (l, const Size(760, 900)),
+    ],
+  ]) {
+    testWidgets('$locale at ${size.width} lays out', (t) async {
+      setWindow(t, size);
+      await t.pumpWidget(
+        DartCadApp(
+          recents: RecentFiles.memory(),
+          language: AppLanguage.memory(locale),
+        ),
+      );
+      await settle(t);
+      final l = lookupAppLocalizations(locale);
+      await t.tap(find.text(l.newDrawing));
+      await settle(t);
+      final c = controllerOf(t);
+      c.addEntities([_plate()], select: true);
+      c.runCommand('SM');
+      await settle(t);
+      final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
+      view.selected = view.edges[1];
+      await settle(t);
+      await t.tap(find.text(l.sheetAddFlange));
+      await settle(t);
+      await t.dragUntilVisible(
+        find.text(l.sheetBendTable),
+        find.byType(ListView),
+        const Offset(0, -200),
+      );
+      await t.tap(find.byTooltip(l.fileMenu).last);
+      await settle(t);
+      expect(find.text(l.sheetExportStl), findsOneWidget);
+    });
+  }
+}

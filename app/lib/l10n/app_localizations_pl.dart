@@ -235,6 +235,29 @@ class AppLocalizationsPl extends AppLocalizations {
   String get saveAsDxf => 'Zapisz jako DXF…';
 
   @override
+  String get addShxFonts => 'Dodaj czcionki SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dodano $countString czcionki SHX',
+      many: 'Dodano $countString czcionek SHX',
+      few: 'Dodano $countString czcionki SHX',
+      one: 'Dodano $countString czcionkę SHX',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Żaden z tych plików nie jest czcionką SHX';
+
+  @override
   String get language => 'Język';
 
   @override
@@ -602,4 +625,259 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get cut => 'Wytnij';
+
+  @override
+  String get sheetMetal => 'Arkusz blachy';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Najpierw wybierz zamknięty kontur. Zamknięte kształty w jego wnętrzu staną się otworami.';
+
+  @override
+  String get sheetPart => 'Część';
+
+  @override
+  String get sheetThickness => 'Grubość';
+
+  @override
+  String get sheetBendRadius => 'Promień gięcia';
+
+  @override
+  String get sheetKFactor => 'Współczynnik K';
+
+  @override
+  String get sheetFlanges => 'Zagięcia';
+
+  @override
+  String get sheetPickEdge => 'Kliknij krawędź części, aby dodać zagięcie.';
+
+  @override
+  String get sheetAddFlange => 'Dodaj zagięcie';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Zagięcie $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Usuń zagięcie';
+
+  @override
+  String get sheetDirection => 'Kierunek';
+
+  @override
+  String get sheetUp => 'W górę';
+
+  @override
+  String get sheetDown => 'W dół';
+
+  @override
+  String get sheetBendOutside => 'Gięcie na zewnątrz';
+
+  @override
+  String get sheetMaterialOutside => 'Materiał na zewnątrz';
+
+  @override
+  String get sheetMaterialInside => 'Materiał wewnątrz';
+
+  @override
+  String get sheetStartInset => 'Odsunięcie początku';
+
+  @override
+  String get sheetEndInset => 'Odsunięcie końca';
+
+  @override
+  String get sheetRelief => 'Podcięcie gięcia';
+
+  @override
+  String get sheetReliefNone => 'Brak';
+
+  @override
+  String get sheetReliefRectangular => 'Prostokątne';
+
+  @override
+  String get sheetReliefRound => 'Zaokrąglone';
+
+  @override
+  String get sheetUnbend => 'Rozegnij';
+
+  @override
+  String get sheetFlat => 'Płaski';
+
+  @override
+  String get sheetFolded => 'Zagięty';
+
+  @override
+  String get sheetFlatPattern => 'Rozwinięcie';
+
+  @override
+  String get sheetFlatSize => 'Rozmiar';
+
+  @override
+  String get sheetBendTable => 'Tabela gięć';
+
+  @override
+  String get sheetAllowance => 'Naddatek';
+
+  @override
+  String get sheetDeduction => 'Odliczenie';
+
+  @override
+  String get sheetProblemOverlap => 'Zagięcia nakładają się w rozwinięciu.';
+
+  @override
+  String get sheetProblemHoleOutside => 'Otwór wychodzi poza krawędź.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Otwór jest tak blisko gięcia, że się odkształci.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'Nie można tego wykonać: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Góra';
+
+  @override
+  String get sheetViewFront => 'Przód';
+
+  @override
+  String get sheetViewRight => 'Prawo';
+
+  @override
+  String get sheetOpenPart => 'Otwórz część…';
+
+  @override
+  String get sheetSavePart => 'Zapisz część…';
+
+  @override
+  String get sheetPlaceFlat => 'Wstaw rozwinięcie do rysunku';
+
+  @override
+  String get sheetExportFlat => 'Eksportuj rozwinięcie (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Eksportuj zagiętą część (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Części z blachy';
+
+  @override
+  String get exportPdf => 'Eksportuj jako PDF…';
+
+  @override
+  String get print => 'Drukuj…';
+
+  @override
+  String get exportPdfTitle => 'Eksportuj jako PDF';
+
+  @override
+  String get printTitle => 'Drukuj';
+
+  @override
+  String get exportButton => 'Eksportuj';
+
+  @override
+  String get printPreview => 'Podgląd';
+
+  @override
+  String get pdfSheets => 'Arkusze';
+
+  @override
+  String get pdfPaper => 'Rozmiar papieru';
+
+  @override
+  String get pdfPaperFromDrawing => 'Z rysunku';
+
+  @override
+  String get pdfPaperFit => 'Rysunek jest skalowany do rozmiaru papieru.';
+
+  @override
+  String get pdfColors => 'Kolory';
+
+  @override
+  String get pdfColorsDrawn => 'Jak na rysunku';
+
+  @override
+  String get pdfColorsGray => 'Skala szarości';
+
+  @override
+  String get pdfColorsBlack => 'Wszystko na czarno';
+
+  @override
+  String get pdfFileType => 'Dokument PDF';
+
+  @override
+  String get preparingPdf => 'Przygotowywanie pliku PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Tych znaków nie udało się umieścić i są widoczne jako ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Pominięte obrazy: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Nie można wydrukować: $error';
+  }
+
+  @override
+  String get sheetBase => 'Podstawa';
+
+  @override
+  String get sheetAddHem => 'Dodaj zawinięcie';
+
+  @override
+  String get sheetStartMiter => 'Ukos na początku';
+
+  @override
+  String get sheetEndMiter => 'Ukos na końcu';
+
+  @override
+  String get sheetReliefWidth => 'Szerokość podcięcia';
+
+  @override
+  String get sheetReliefDepth => 'Głębokość podcięcia';
+
+  @override
+  String get sheetMeasure => 'Długość od';
+
+  @override
+  String get sheetMeasureOutside => 'Powierzchnie zewnętrzne';
+
+  @override
+  String get sheetMeasureTangent => 'Koniec gięcia';
+
+  @override
+  String get sheetHoles => 'Otwory';
+
+  @override
+  String sheetHole(int number) {
+    return 'Otwór $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Otwór okrągły';
+
+  @override
+  String get sheetRectangularHole => 'Otwór prostokątny';
+
+  @override
+  String get sheetDeleteHole => 'Usuń otwór';
+
+  @override
+  String get sheetWidth => 'Szerokość';
 }

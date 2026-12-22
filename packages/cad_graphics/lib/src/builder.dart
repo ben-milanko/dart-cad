@@ -7,6 +7,7 @@ import 'arc_span.dart';
 import 'dimension_text.dart';
 import 'display_list.dart';
 import 'hatch.dart';
+import 'shx.dart';
 import 'tessellate.dart';
 import 'text_codes.dart';
 import 'text_format.dart';
@@ -321,6 +322,9 @@ class CadDisplayListBuilder {
           anchorY: p.anchorY,
           wrapWidth: p.wrapWidth * s,
           font: p.font,
+          bigFont: p.bigFont,
+          strokeFonts: p.strokeFonts,
+          lineweight: p.lineweight,
           fitWidth: p.fitWidth * s,
           maxWidth: p.maxWidth * s,
           paragraphs: p.paragraphs,
@@ -923,9 +927,9 @@ class CadDisplayListBuilder {
       case CadSpline():
         _stroke(layer, color, lw, splinePoints(e), m, closed: e.closed);
       case CadText():
-        _text(e, layer, color, m);
+        _text(e, layer, color, lw, m);
       case CadMText():
-        _mtext(e, layer, color, ctx);
+        _mtext(e, layer, color, lw, ctx);
       case CadInsert():
         final out0 = _out.length, behind0 = _behind.length;
         _insert(e, layer, color, lw, lt, ctx);
@@ -1280,7 +1284,7 @@ class CadDisplayListBuilder {
     return math.atan2(dir.y, dir.x);
   }
 
-  void _text(CadText t, String layer, int color, CadMatrix m) {
+  void _text(CadText t, String layer, int color, int lw, CadMatrix m) {
     final spans = parseText(t.text);
     final text = spans.map((s) => s.text).join();
     if (text.trim().isEmpty) return;
@@ -1322,6 +1326,7 @@ class CadDisplayListBuilder {
       }
     }
     final p = mm.map(anchor);
+    final style = drawing.textStyles[t.style];
     _layers.add(layer);
     _out.add(
       CadTextRun(
@@ -1337,7 +1342,10 @@ class CadDisplayListBuilder {
         anchorX: ax,
         anchorY: ay,
         fitWidth: fit,
-        font: drawing.textStyles[t.style]?.font ?? '',
+        font: style?.font ?? '',
+        bigFont: style?.bigFont ?? '',
+        strokeFonts: CadStrokeFonts.of(drawing),
+        lineweight: math.max(0, lw),
         paragraphs: spans.every((s) => s.format == CadTextFormat.plain)
             ? null
             : [CadTextParagraph(spans)],
@@ -1345,7 +1353,7 @@ class CadDisplayListBuilder {
     );
   }
 
-  void _mtext(CadMText t, String layer, int color, _Ctx ctx) {
+  void _mtext(CadMText t, String layer, int color, int lw, _Ctx ctx) {
     final style = drawing.textStyles[t.style];
     var widthFactor = style?.widthFactor ?? 1;
     if (widthFactor <= 0) widthFactor = 1;
@@ -1384,6 +1392,9 @@ class CadDisplayListBuilder {
         wrapWidth: t.width * scale,
         widthFactor: widthFactor,
         font: style?.font ?? '',
+        bigFont: style?.bigFont ?? '',
+        strokeFonts: CadStrokeFonts.of(drawing),
+        lineweight: math.max(0, lw),
         paragraphs: paragraphs.every((p) => p.isPlain) ? null : paragraphs,
       ),
     );
@@ -1402,7 +1413,7 @@ class CadDisplayListBuilder {
     for (final a in ins.shownAttributes) {
       final l = _layerOf(a, ctx);
       if (_frozen.contains(l.toUpperCase())) continue;
-      _text(a, l, _colorOf(a, l, ctx), ctx.m);
+      _text(a, l, _colorOf(a, l, ctx), _lineweightOf(a, l, ctx), ctx.m);
     }
   }
 

@@ -232,6 +232,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get saveAsDxf => 'Salva come DXF…';
 
   @override
+  String get addShxFonts => 'Aggiungi font SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString font SHX aggiunti',
+      one: '1 font SHX aggiunto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Nessuno di questi file è un font SHX';
+
+  @override
   String get language => 'Lingua';
 
   @override
@@ -594,4 +615,261 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get cut => 'Taglia';
+
+  @override
+  String get sheetMetal => 'Lamiera';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Selezionare prima un contorno chiuso. Le forme chiuse al suo interno diventano fori.';
+
+  @override
+  String get sheetPart => 'Parte';
+
+  @override
+  String get sheetThickness => 'Spessore';
+
+  @override
+  String get sheetBendRadius => 'Raggio di piega';
+
+  @override
+  String get sheetKFactor => 'Fattore K';
+
+  @override
+  String get sheetFlanges => 'Flange';
+
+  @override
+  String get sheetPickEdge =>
+      'Fare clic su un bordo della parte per aggiungere una flangia.';
+
+  @override
+  String get sheetAddFlange => 'Aggiungi flangia';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Flangia $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Elimina flangia';
+
+  @override
+  String get sheetDirection => 'Direzione';
+
+  @override
+  String get sheetUp => 'Su';
+
+  @override
+  String get sheetDown => 'Giù';
+
+  @override
+  String get sheetBendOutside => 'Piega esterna';
+
+  @override
+  String get sheetMaterialOutside => 'Materiale esterno';
+
+  @override
+  String get sheetMaterialInside => 'Materiale interno';
+
+  @override
+  String get sheetStartInset => 'Rientro iniziale';
+
+  @override
+  String get sheetEndInset => 'Rientro finale';
+
+  @override
+  String get sheetRelief => 'Scarico di piega';
+
+  @override
+  String get sheetReliefNone => 'Nessuno';
+
+  @override
+  String get sheetReliefRectangular => 'Rettangolare';
+
+  @override
+  String get sheetReliefRound => 'Arrotondato';
+
+  @override
+  String get sheetUnbend => 'Dispiega';
+
+  @override
+  String get sheetFlat => 'Piatto';
+
+  @override
+  String get sheetFolded => 'Piegato';
+
+  @override
+  String get sheetFlatPattern => 'Sviluppo';
+
+  @override
+  String get sheetFlatSize => 'Dimensioni';
+
+  @override
+  String get sheetBendTable => 'Tabella pieghe';
+
+  @override
+  String get sheetAllowance => 'Aggiunta';
+
+  @override
+  String get sheetDeduction => 'Deduzione';
+
+  @override
+  String get sheetProblemOverlap =>
+      'Le flange si sovrappongono nello sviluppo.';
+
+  @override
+  String get sheetProblemHoleOutside => 'Un foro supera il bordo.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Un foro è così vicino a una piega che si deformerà.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'Impossibile da realizzare: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Alto';
+
+  @override
+  String get sheetViewFront => 'Fronte';
+
+  @override
+  String get sheetViewRight => 'Destra';
+
+  @override
+  String get sheetOpenPart => 'Apri parte…';
+
+  @override
+  String get sheetSavePart => 'Salva parte…';
+
+  @override
+  String get sheetPlaceFlat => 'Inserisci sviluppo nel disegno';
+
+  @override
+  String get sheetExportFlat => 'Esporta sviluppo (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Esporta parte piegata (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Parti in lamiera';
+
+  @override
+  String get exportPdf => 'Esporta come PDF…';
+
+  @override
+  String get print => 'Stampa…';
+
+  @override
+  String get exportPdfTitle => 'Esporta come PDF';
+
+  @override
+  String get printTitle => 'Stampa';
+
+  @override
+  String get exportButton => 'Esporta';
+
+  @override
+  String get printPreview => 'Anteprima';
+
+  @override
+  String get pdfSheets => 'Tavole';
+
+  @override
+  String get pdfPaper => 'Formato carta';
+
+  @override
+  String get pdfPaperFromDrawing => 'Dal disegno';
+
+  @override
+  String get pdfPaperFit => 'Il disegno viene adattato al foglio.';
+
+  @override
+  String get pdfColors => 'Colori';
+
+  @override
+  String get pdfColorsDrawn => 'Come nel disegno';
+
+  @override
+  String get pdfColorsGray => 'Scala di grigi';
+
+  @override
+  String get pdfColorsBlack => 'Tutto nero';
+
+  @override
+  String get pdfFileType => 'Documento PDF';
+
+  @override
+  String get preparingPdf => 'Preparazione del PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Non è stato possibile includere questi caratteri, che appaiono come ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Immagini omesse: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Impossibile stampare: $error';
+  }
+
+  @override
+  String get sheetBase => 'Base';
+
+  @override
+  String get sheetAddHem => 'Aggiungi orlo';
+
+  @override
+  String get sheetStartMiter => 'Taglio obliquo iniziale';
+
+  @override
+  String get sheetEndMiter => 'Taglio obliquo finale';
+
+  @override
+  String get sheetReliefWidth => 'Larghezza scarico';
+
+  @override
+  String get sheetReliefDepth => 'Profondità scarico';
+
+  @override
+  String get sheetMeasure => 'Lunghezza da';
+
+  @override
+  String get sheetMeasureOutside => 'Facce esterne';
+
+  @override
+  String get sheetMeasureTangent => 'Fine della piega';
+
+  @override
+  String get sheetHoles => 'Fori';
+
+  @override
+  String sheetHole(int number) {
+    return 'Foro $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Foro tondo';
+
+  @override
+  String get sheetRectangularHole => 'Foro rettangolare';
+
+  @override
+  String get sheetDeleteHole => 'Elimina foro';
+
+  @override
+  String get sheetWidth => 'Larghezza';
 }

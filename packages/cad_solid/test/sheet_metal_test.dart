@@ -357,6 +357,12 @@ void main() {
     expect(problems(plate().addHole(circleLoop(300, 30, 5))), [
       FlatPatternProblem.holeOutside,
     ]);
+    // Centred exactly on an edge, where only corners meet it.
+    expect(problems(plate().addHole(circleLoop(0, 30, 5))), [
+      FlatPatternProblem.holeOutside,
+    ]);
+    // Touching from inside is allowed.
+    expect(problems(plate().addHole(rectangleLoop(0, 20, 5, 5))), isEmpty);
     final flanged = plate(flanges: [const SheetFlange(edge: 1, length: 30)]);
     // The limit is the radius plus twice the thickness: 7.
     expect(problems(flanged.addHole(circleLoop(87, 30, 5))), isEmpty);
@@ -438,6 +444,33 @@ void main() {
     );
   });
 
+  test('the outline of any piece', () {
+    final p = plate(
+      flanges: [
+        const SheetFlange(edge: 3, length: 30),
+        const SheetFlange(
+          edge: 1,
+          length: 30,
+          measure: FlangeLength.tangent,
+          startMiter: math.pi / 4,
+          flanges: [
+            SheetFlange(edge: 2, length: 9, measure: FlangeLength.tangent),
+          ],
+        ),
+      ],
+    );
+    expect(p.outlineAt(const []), p.outline);
+    final w = p.outline[2].y - p.outline[1].y;
+    List<(double, double)> at(List<int> path) => [
+      for (final v in p.outlineAt(path)) (v.x, v.y),
+    ];
+    // The start of the parent's edge is the far end of X.
+    final [a, b, c, d] = at([1]);
+    expect([a, b, d], [(0.0, 0.0), (w, 0.0), (0.0, 30.0)]);
+    expect(c.$1, closeTo(w - 30, 1e-9));
+    expect(at([1, 0]).map((v) => v.$2), [0, 0, 9, 9]);
+  });
+
   test('the flat pattern as a drawing', () {
     final flat = plate(
       flanges: [
@@ -455,5 +488,10 @@ void main() {
     ]);
     expect(d.layers.keys, containsAll(d.modelSpace.map((e) => e.props.layer)));
     expect((d.modelSpace.first as CadPolyline).closed, isTrue);
+    expect(d.linetypes['DASHED']!.pattern, [6, -3]);
+
+    final inches = flat.toDrawing(units: CadUnits.inches, unitsPerMm: 1 / 25.4);
+    expect(inches.units, CadUnits.inches);
+    expect(inches.linetypes['DASHED']!.pattern.first, closeTo(6 / 25.4, 1e-12));
   });
 }

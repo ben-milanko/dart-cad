@@ -232,6 +232,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get saveAsDxf => 'Simpan sebagai DXF…';
 
   @override
+  String get addShxFonts => 'Tambahkan font SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString font SHX ditambahkan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Tidak ada font SHX di antara file tersebut';
+
+  @override
   String get language => 'Bahasa';
 
   @override
@@ -594,4 +614,259 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get cut => 'Potong';
+
+  @override
+  String get sheetMetal => 'Pelat logam';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Pilih garis tepi tertutup terlebih dahulu. Bentuk tertutup di dalamnya menjadi lubang.';
+
+  @override
+  String get sheetPart => 'Komponen';
+
+  @override
+  String get sheetThickness => 'Ketebalan';
+
+  @override
+  String get sheetBendRadius => 'Radius tekukan';
+
+  @override
+  String get sheetKFactor => 'Faktor K';
+
+  @override
+  String get sheetFlanges => 'Flensa';
+
+  @override
+  String get sheetPickEdge => 'Klik tepi komponen untuk menambahkan flensa.';
+
+  @override
+  String get sheetAddFlange => 'Tambah flensa';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Flensa $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Hapus flensa';
+
+  @override
+  String get sheetDirection => 'Arah';
+
+  @override
+  String get sheetUp => 'Atas';
+
+  @override
+  String get sheetDown => 'Bawah';
+
+  @override
+  String get sheetBendOutside => 'Tekukan di luar';
+
+  @override
+  String get sheetMaterialOutside => 'Material di luar';
+
+  @override
+  String get sheetMaterialInside => 'Material di dalam';
+
+  @override
+  String get sheetStartInset => 'Jarak awal';
+
+  @override
+  String get sheetEndInset => 'Jarak akhir';
+
+  @override
+  String get sheetRelief => 'Relief tekukan';
+
+  @override
+  String get sheetReliefNone => 'Tidak ada';
+
+  @override
+  String get sheetReliefRectangular => 'Persegi panjang';
+
+  @override
+  String get sheetReliefRound => 'Membulat';
+
+  @override
+  String get sheetUnbend => 'Buka tekukan';
+
+  @override
+  String get sheetFlat => 'Datar';
+
+  @override
+  String get sheetFolded => 'Terlipat';
+
+  @override
+  String get sheetFlatPattern => 'Pola bentangan';
+
+  @override
+  String get sheetFlatSize => 'Ukuran';
+
+  @override
+  String get sheetBendTable => 'Tabel tekukan';
+
+  @override
+  String get sheetAllowance => 'Kelonggaran';
+
+  @override
+  String get sheetDeduction => 'Pengurangan';
+
+  @override
+  String get sheetProblemOverlap => 'Flensa bertumpuk pada pola bentangan.';
+
+  @override
+  String get sheetProblemHoleOutside => 'Lubang melewati tepi.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Lubang terlalu dekat dengan tekukan sehingga akan berubah bentuk.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'Tidak dapat dibuat: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Atas';
+
+  @override
+  String get sheetViewFront => 'Depan';
+
+  @override
+  String get sheetViewRight => 'Kanan';
+
+  @override
+  String get sheetOpenPart => 'Buka komponen…';
+
+  @override
+  String get sheetSavePart => 'Simpan komponen…';
+
+  @override
+  String get sheetPlaceFlat => 'Tempatkan pola bentangan di gambar';
+
+  @override
+  String get sheetExportFlat => 'Ekspor pola bentangan (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Ekspor komponen terlipat (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Komponen pelat logam';
+
+  @override
+  String get exportPdf => 'Ekspor sebagai PDF…';
+
+  @override
+  String get print => 'Cetak…';
+
+  @override
+  String get exportPdfTitle => 'Ekspor sebagai PDF';
+
+  @override
+  String get printTitle => 'Cetak';
+
+  @override
+  String get exportButton => 'Ekspor';
+
+  @override
+  String get printPreview => 'Pratinjau';
+
+  @override
+  String get pdfSheets => 'Lembar';
+
+  @override
+  String get pdfPaper => 'Ukuran kertas';
+
+  @override
+  String get pdfPaperFromDrawing => 'Dari gambar';
+
+  @override
+  String get pdfPaperFit => 'Gambar diskalakan agar pas dengan kertas.';
+
+  @override
+  String get pdfColors => 'Warna';
+
+  @override
+  String get pdfColorsDrawn => 'Seperti di gambar';
+
+  @override
+  String get pdfColorsGray => 'Skala abu-abu';
+
+  @override
+  String get pdfColorsBlack => 'Semua hitam';
+
+  @override
+  String get pdfFileType => 'Dokumen PDF';
+
+  @override
+  String get preparingPdf => 'Menyiapkan PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Karakter ini tidak dapat disertakan dan tampil sebagai ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Citra yang tidak disertakan: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Tidak dapat mencetak: $error';
+  }
+
+  @override
+  String get sheetBase => 'Dasar';
+
+  @override
+  String get sheetAddHem => 'Tambah lipatan tepi';
+
+  @override
+  String get sheetStartMiter => 'Miter awal';
+
+  @override
+  String get sheetEndMiter => 'Miter akhir';
+
+  @override
+  String get sheetReliefWidth => 'Lebar relief';
+
+  @override
+  String get sheetReliefDepth => 'Kedalaman relief';
+
+  @override
+  String get sheetMeasure => 'Panjang dari';
+
+  @override
+  String get sheetMeasureOutside => 'Permukaan luar';
+
+  @override
+  String get sheetMeasureTangent => 'Akhir tekukan';
+
+  @override
+  String get sheetHoles => 'Lubang';
+
+  @override
+  String sheetHole(int number) {
+    return 'Lubang $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Lubang bundar';
+
+  @override
+  String get sheetRectangularHole => 'Lubang persegi panjang';
+
+  @override
+  String get sheetDeleteHole => 'Hapus lubang';
+
+  @override
+  String get sheetWidth => 'Lebar';
 }

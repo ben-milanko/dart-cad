@@ -31,8 +31,13 @@ save can't cost you the drawing. The copy is removed once the save finishes.
 When a drawing refers to other files (DWG and DXF xrefs, DGN reference
 attachments, images), the desktop app looks for those files in the same
 folder as the drawing you opened and reads them the same way, locally.
-Nothing else on your device is read. If the operating system does not allow
+No other files of yours are read. If the operating system does not allow
 access to that folder, the drawing opens without its references.
+
+When you export a PDF or print, DartCAD also reads the fonts installed on
+your device, and includes the characters the drawing uses in the PDF. A PDF
+goes only where you save or share it, and a print job to your operating
+system's print service.
 
 ## Device permissions
 

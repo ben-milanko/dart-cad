@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'code_page.dart';
 import 'color.dart';
 import 'entities.dart';
 import 'format.dart';
@@ -229,6 +230,8 @@ class CadDrawing {
     this.modelUnitsPerMm,
     this.linetypeScale = 1,
     Map<String, Uint8List>? images,
+    this.fonts = const {},
+    this.codePage,
     Map<String, int>? omitted,
     Map<String, int>? simplified,
     this.formatData,
@@ -275,6 +278,15 @@ class CadDrawing {
   /// [CadImage.fileName]. Drawings only name those files, so the readers
   /// leave this empty and whoever opens the drawing fills it.
   final Map<String, Uint8List> images;
+
+  /// SHX font files its text styles name, by lower-case file name
+  /// (`romans.shx`). Like [images], whoever opens the drawing fills it. To
+  /// change the fonts replace the map, as what is read from one is kept.
+  Map<String, Uint8List> fonts;
+
+  /// The code page the file declares, by which SHX fonts number characters
+  /// outside ASCII. Null when it declares none we know.
+  final CadCodePage? codePage;
 
   /// What the file holds and this model doesn't, as counts by the format's
   /// own type names. Saving over the file would remove it. Only the DXF

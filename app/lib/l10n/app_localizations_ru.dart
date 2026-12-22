@@ -238,6 +238,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saveAsDxf => 'Сохранить как DXF…';
 
   @override
+  String get addShxFonts => 'Добавить шрифты SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено $countString шрифта SHX',
+      many: 'Добавлено $countString шрифтов SHX',
+      few: 'Добавлено $countString шрифта SHX',
+      one: 'Добавлен $countString шрифт SHX',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Среди этих файлов нет шрифтов SHX';
+
+  @override
   String get language => 'Язык';
 
   @override
@@ -605,4 +628,259 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cut => 'Вырезать';
+
+  @override
+  String get sheetMetal => 'Листовой металл';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Сначала выберите замкнутый контур. Замкнутые фигуры внутри него станут отверстиями.';
+
+  @override
+  String get sheetPart => 'Деталь';
+
+  @override
+  String get sheetThickness => 'Толщина';
+
+  @override
+  String get sheetBendRadius => 'Радиус сгиба';
+
+  @override
+  String get sheetKFactor => 'Коэффициент K';
+
+  @override
+  String get sheetFlanges => 'Фланцы';
+
+  @override
+  String get sheetPickEdge => 'Щёлкните кромку детали, чтобы добавить фланец.';
+
+  @override
+  String get sheetAddFlange => 'Добавить фланец';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Фланец $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Удалить фланец';
+
+  @override
+  String get sheetDirection => 'Направление';
+
+  @override
+  String get sheetUp => 'Вверх';
+
+  @override
+  String get sheetDown => 'Вниз';
+
+  @override
+  String get sheetBendOutside => 'Сгиб снаружи';
+
+  @override
+  String get sheetMaterialOutside => 'Материал снаружи';
+
+  @override
+  String get sheetMaterialInside => 'Материал внутри';
+
+  @override
+  String get sheetStartInset => 'Отступ в начале';
+
+  @override
+  String get sheetEndInset => 'Отступ в конце';
+
+  @override
+  String get sheetRelief => 'Освобождение сгиба';
+
+  @override
+  String get sheetReliefNone => 'Нет';
+
+  @override
+  String get sheetReliefRectangular => 'Прямоугольное';
+
+  @override
+  String get sheetReliefRound => 'Скруглённое';
+
+  @override
+  String get sheetUnbend => 'Разогнуть';
+
+  @override
+  String get sheetFlat => 'Плоская';
+
+  @override
+  String get sheetFolded => 'Согнутая';
+
+  @override
+  String get sheetFlatPattern => 'Развёртка';
+
+  @override
+  String get sheetFlatSize => 'Размер';
+
+  @override
+  String get sheetBendTable => 'Таблица сгибов';
+
+  @override
+  String get sheetAllowance => 'Припуск';
+
+  @override
+  String get sheetDeduction => 'Вычет';
+
+  @override
+  String get sheetProblemOverlap => 'Фланцы перекрываются на развёртке.';
+
+  @override
+  String get sheetProblemHoleOutside => 'Отверстие выходит за кромку.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'Отверстие так близко к сгибу, что исказится.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'Это невозможно изготовить: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Сверху';
+
+  @override
+  String get sheetViewFront => 'Спереди';
+
+  @override
+  String get sheetViewRight => 'Справа';
+
+  @override
+  String get sheetOpenPart => 'Открыть деталь…';
+
+  @override
+  String get sheetSavePart => 'Сохранить деталь…';
+
+  @override
+  String get sheetPlaceFlat => 'Вставить развёртку в чертёж';
+
+  @override
+  String get sheetExportFlat => 'Экспорт развёртки (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Экспорт согнутой детали (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Детали из листового металла';
+
+  @override
+  String get exportPdf => 'Экспорт в PDF…';
+
+  @override
+  String get print => 'Печать…';
+
+  @override
+  String get exportPdfTitle => 'Экспорт в PDF';
+
+  @override
+  String get printTitle => 'Печать';
+
+  @override
+  String get exportButton => 'Экспорт';
+
+  @override
+  String get printPreview => 'Просмотр';
+
+  @override
+  String get pdfSheets => 'Листы';
+
+  @override
+  String get pdfPaper => 'Формат бумаги';
+
+  @override
+  String get pdfPaperFromDrawing => 'Из чертежа';
+
+  @override
+  String get pdfPaperFit => 'Чертёж масштабируется по размеру бумаги.';
+
+  @override
+  String get pdfColors => 'Цвета';
+
+  @override
+  String get pdfColorsDrawn => 'Как на чертеже';
+
+  @override
+  String get pdfColorsGray => 'Оттенки серого';
+
+  @override
+  String get pdfColorsBlack => 'Всё чёрным';
+
+  @override
+  String get pdfFileType => 'Документ PDF';
+
+  @override
+  String get preparingPdf => 'Подготовка PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Эти символы не удалось включить, вместо них стоит ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Пропущенные изображения: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Не удалось напечатать: $error';
+  }
+
+  @override
+  String get sheetBase => 'Основание';
+
+  @override
+  String get sheetAddHem => 'Добавить подгибку';
+
+  @override
+  String get sheetStartMiter => 'Скос в начале';
+
+  @override
+  String get sheetEndMiter => 'Скос в конце';
+
+  @override
+  String get sheetReliefWidth => 'Ширина освобождения';
+
+  @override
+  String get sheetReliefDepth => 'Глубина освобождения';
+
+  @override
+  String get sheetMeasure => 'Длина от';
+
+  @override
+  String get sheetMeasureOutside => 'Наружные грани';
+
+  @override
+  String get sheetMeasureTangent => 'Конец сгиба';
+
+  @override
+  String get sheetHoles => 'Отверстия';
+
+  @override
+  String sheetHole(int number) {
+    return 'Отверстие $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Круглое отверстие';
+
+  @override
+  String get sheetRectangularHole => 'Прямоугольное отверстие';
+
+  @override
+  String get sheetDeleteHole => 'Удалить отверстие';
+
+  @override
+  String get sheetWidth => 'Ширина';
 }
