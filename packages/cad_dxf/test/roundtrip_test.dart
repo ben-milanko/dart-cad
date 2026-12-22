@@ -58,6 +58,7 @@ void main() {
       expect(r, isNotNull, reason: b.name);
       expect(r!.basePoint, b.basePoint);
       expect(r.isXref, b.isXref);
+      expect(r.isOverlay, b.isOverlay);
       expect(r.xrefPath, b.xrefPath);
       expect(r.isAnonymous, b.isAnonymous);
       expectEntities(r.entities, b.entities);

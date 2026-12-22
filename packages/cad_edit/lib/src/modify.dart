@@ -188,12 +188,13 @@ List<(double, double)> _circleCircle(CadArcCurve a, CadArcCurve b) {
 
 /// [e] broken into simpler entities: block references into their block's
 /// entities (placed, with layer 0 and ByBlock taking the reference's), and
-/// polylines into lines and arcs. Null when [e] doesn't explode.
+/// polylines into lines and arcs. Null when [e] doesn't explode, as with
+/// a referenced drawing (its contents belong to another file).
 List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
   switch (e) {
     case CadInsert():
       final block = drawing.block(e.block);
-      if (block == null) return null;
+      if (block == null || block.isXref) return null;
       final sx = e.scale.x, sy = e.scale.y;
       // Only similarity transforms keep circles as circles.
       if ((sx.abs() - sy.abs()).abs() > 1e-9 * math.max(sx.abs(), 1)) {

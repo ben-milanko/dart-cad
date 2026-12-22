@@ -457,6 +457,48 @@ void main() {
     expect(find.text('host.dgn'), findsOneWidget);
   });
 
+  testWidgets('a DXF opens with its xrefs, and saves without them', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    final path = write(
+      'host.dxf',
+      encodeDxf(
+        CadDrawing(
+          modelSpace: [
+            const CadInsert(
+              CadEntityProps(),
+              block: 'SITE',
+              position: CadVec3.zero,
+            ),
+          ],
+          blocks: {
+            'SITE': CadBlock(
+              'SITE',
+              isXref: true,
+              xrefPath: r'C:\elsewhere\site.dxf',
+            ),
+          },
+        ),
+      ),
+    );
+    write('Site.DXF', encodeDxf(_sample()));
+    final c = await open(t, path);
+    expect(c.drawing.block('SITE')!.entities, hasLength(2));
+    expect(c.layers, contains('SITE|Walls'));
+
+    c.addEntities([line(0, 0, 5, 5)]);
+    await t.pump();
+    await t.tap(find.byTooltip('File'));
+    await settle(t);
+    await t.tap(find.text('Save'));
+    await waitFor(t, find.text('Saved host.dxf'));
+    final saved = readDxf(File(path).readAsBytesSync());
+    expect(saved.modelSpace, hasLength(2));
+    expect(saved.block('SITE')!.entities, isEmpty);
+    expect(saved.layers.keys, isNot(contains('SITE|Walls')));
+    await t.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   testWidgets('a reader exception is reported', (t) async {
     // DGN V7 magic with no elements: the reader throws its own exception.
     final path = write('bad.dgn', [0x08, 0x09, 0xFF, 0xFF]);

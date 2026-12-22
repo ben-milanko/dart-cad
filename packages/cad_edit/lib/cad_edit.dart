@@ -10,3 +10,4 @@ export 'src/grips.dart';
 export 'src/modify.dart';
 export 'src/osnap.dart';
 export 'src/pick.dart';
+export 'src/xrefs.dart';
