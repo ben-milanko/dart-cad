@@ -232,6 +232,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveAsDxf => 'Enregistrer en DXF…';
 
   @override
+  String get addShxFonts => 'Ajouter des polices SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString polices SHX ajoutées',
+      one: '$countString police SHX ajoutée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Aucun de ces fichiers n’est une police SHX';
+
+  @override
   String get language => 'Langue';
 
   @override

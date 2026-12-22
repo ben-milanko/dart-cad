@@ -235,6 +235,29 @@ class AppLocalizationsPl extends AppLocalizations {
   String get saveAsDxf => 'Zapisz jako DXF…';
 
   @override
+  String get addShxFonts => 'Dodaj czcionki SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dodano $countString czcionki SHX',
+      many: 'Dodano $countString czcionek SHX',
+      few: 'Dodano $countString czcionki SHX',
+      one: 'Dodano $countString czcionkę SHX',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Żaden z tych plików nie jest czcionką SHX';
+
+  @override
   String get language => 'Język';
 
   @override

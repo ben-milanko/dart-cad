@@ -233,6 +233,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saveAsDxf => 'DXF olarak kaydet…';
 
   @override
+  String get addShxFonts => 'SHX yazı tipleri ekle…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX yazı tipi eklendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Bu dosyaların hiçbiri SHX yazı tipi değil';
+
+  @override
   String get language => 'Dil';
 
   @override

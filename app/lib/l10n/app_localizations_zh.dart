@@ -228,6 +228,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveAsDxf => '另存为 DXF…';
 
   @override
+  String get addShxFonts => '添加 SHX 字体…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已添加 $countString 个 SHX 字体',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => '所选文件中没有 SHX 字体';
+
+  @override
   String get language => '语言';
 
   @override
@@ -1012,6 +1032,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get saveAsDxf => '另存為 DXF…';
+
+  @override
+  String get addShxFonts => '新增 SHX 字型…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已新增 $countString 個 SHX 字型',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => '所選檔案中沒有 SHX 字型';
 
   @override
   String get language => '語言';
