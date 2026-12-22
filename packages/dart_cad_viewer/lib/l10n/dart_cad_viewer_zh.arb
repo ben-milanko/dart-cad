@@ -294,5 +294,13 @@
   "promptReferenceLength": "指定参照长度 <1>",
   "promptNewAngle": "指定新角度",
   "promptNewLength": "指定新长度",
-  "notePolylineWidth": "当前线宽为 {width}"
+  "notePolylineWidth": "当前线宽为 {width}",
+  "keywordAll": "全部",
+  "keywordLast": "最后",
+  "keywordPrevious": "上一个",
+  "keywordFence": "栏选",
+  "keywordBase": "基点",
+  "keywordExit": "退出",
+  "promptStretchPoint": "指定拉伸点",
+  "promptRemoveObjects": "选择要从选择集中删除的对象"
 }
