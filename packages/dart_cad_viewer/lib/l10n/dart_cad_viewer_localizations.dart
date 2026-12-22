@@ -287,6 +287,72 @@ abstract class DartCadViewerLocalizations {
   /// **'Unlock layer'**
   String get undoUnlockLayer;
 
+  /// Layer menu item: freeze the layer (hide it and the blocks placed on it). Use the localized AutoCAD term.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeze'**
+  String get freezeLayer;
+
+  /// Layer menu item: undo freezing the layer. Use the localized AutoCAD term.
+  ///
+  /// In en, this message translates to:
+  /// **'Thaw'**
+  String get thawLayer;
+
+  /// Layer menu item, and the confirm button of the rename dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameLayer;
+
+  /// Layer menu item: remove a layer that has nothing on it.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteLayer;
+
+  /// Tooltip on the Delete layer menu item when it is unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer 0, the current layer and layers in use can\'t be deleted'**
+  String get deleteLayerBlocked;
+
+  /// Tooltip on the frozen-layer marker.
+  ///
+  /// In en, this message translates to:
+  /// **'Frozen: hidden, with the blocks placed on it'**
+  String get frozenLayerTooltip;
+
+  /// Undo label: a layer was frozen.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeze layer'**
+  String get undoFreezeLayer;
+
+  /// Undo label: a layer was thawed.
+  ///
+  /// In en, this message translates to:
+  /// **'Thaw layer'**
+  String get undoThawLayer;
+
+  /// Dialog title for renaming a layer; also the Undo label for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename layer'**
+  String get undoRenameLayer;
+
+  /// Undo label: a layer was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete layer'**
+  String get undoDeleteLayer;
+
+  /// Undo label: layers were shown or hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer visibility'**
+  String get undoLayerVisibility;
+
   /// AutoCAD color/linetype/lineweight value: follow the layer. Use the localized AutoCAD term.
   ///
   /// In en, this message translates to:
@@ -544,6 +610,36 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Image'**
   String get entityImage;
+
+  /// Object type name: a masked area that hides what is under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipeout'**
+  String get entityWipeout;
+
+  /// Object type name: several parallel lines drawn as one.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiline'**
+  String get entityMultiline;
+
+  /// Object type name: a line without end in both directions.
+  ///
+  /// In en, this message translates to:
+  /// **'Construction Line'**
+  String get entityConstructionLine;
+
+  /// Object type name: a line without end in one direction.
+  ///
+  /// In en, this message translates to:
+  /// **'Ray'**
+  String get entityRay;
+
+  /// Object type name: a geometric tolerance frame.
+  ///
+  /// In en, this message translates to:
+  /// **'Tolerance'**
+  String get entityTolerance;
 
   /// Draw command display name (tool palette, Undo label).
   ///
@@ -1540,6 +1636,78 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Grip edit'**
   String get undoGripEdit;
+
+  /// Command prompt (AREA) after choosing its Object option.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a closed object'**
+  String get promptAreaObject;
+
+  /// AREA option: measure an object instead of picking corner points.
+  ///
+  /// In en, this message translates to:
+  /// **'Object'**
+  String get keywordObject;
+
+  /// Result of AREA, in the command history and by the cursor. Both values carry their units.
+  ///
+  /// In en, this message translates to:
+  /// **'Area {area}, perimeter {perimeter}'**
+  String noteArea(String area, String perimeter);
+
+  /// Follows the result of AREA once several objects are measured: the sum of their areas.
+  ///
+  /// In en, this message translates to:
+  /// **'Total area {area}'**
+  String noteAreaTotal(String area);
+
+  /// Command history note (AREA): the picked object is open, like a line.
+  ///
+  /// In en, this message translates to:
+  /// **'That object isn\'t closed, so it has no area.'**
+  String get noteAreaNotClosed;
+
+  /// Command help: AREA.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure an area and its perimeter'**
+  String get helpArea;
+
+  /// Command help: FIND.
+  ///
+  /// In en, this message translates to:
+  /// **'Find text in the drawing'**
+  String get helpFind;
+
+  /// Hint in the empty find field, and the name of its button and menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Find text'**
+  String get findHint;
+
+  /// Find bar: nothing in the drawing contains the text. Space is tight.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get findNoMatches;
+
+  /// Find bar button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match (Shift+Enter)'**
+  String get findPrevious;
+
+  /// Find bar button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next match (Enter)'**
+  String get findNext;
+
+  /// Find bar button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Close (Esc)'**
+  String get findClose;
 }
 
 class _DartCadViewerLocalizationsDelegate

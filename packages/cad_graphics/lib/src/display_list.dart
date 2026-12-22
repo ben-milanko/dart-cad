@@ -38,7 +38,12 @@ sealed class CadPrimitive {
   bool isShown(bool Function(String layer) include) =>
       include(layer) && (frozenBy.isEmpty || frozenBy.every(include));
 
+  /// Where this counts towards the extents of the drawing.
   CadBounds get bounds;
+
+  /// Everywhere this draws: like [bounds], but for the length of an endless
+  /// line.
+  CadBounds get reach => bounds;
 }
 
 /// Sentinel colour for ACI 7 ("white on dark, black on light").
@@ -46,6 +51,10 @@ const int foregroundColor = -1;
 
 /// [foregroundColor] at 25% alpha.
 const int foregroundTranslucent = -2;
+
+/// The colour of the paper: a mask over what was drawn before. It can't be
+/// picked, and selecting it shows only its outline.
+const int backgroundColor = -3;
 
 /// Bit set on an 0xRRGGBB colour to draw it at 25% alpha (used for hatch
 /// patterns too dense to draw line by line).
@@ -60,11 +69,17 @@ class CadStroke extends CadPrimitive {
     this.closed = false,
     this.lineweight = 0,
     this.arcs,
+    this.endlessFrom,
   });
 
   /// Interleaved x, y.
   final Float64List points;
   final bool closed;
+
+  /// Where an endless line (RAY, XLINE) starts, null for any other. Its
+  /// [points] go far enough past the drawing to look endless, and only this
+  /// one counts towards the extents.
+  final (double, double)? endlessFrom;
 
   /// The true curves some of [points] were taken from, in order; null when
   /// it is all straight.
@@ -76,7 +91,12 @@ class CadStroke extends CadPrimitive {
   int get length => points.length ~/ 2;
 
   @override
-  late final CadBounds bounds = () {
+  CadBounds get bounds => _endlessBounds ?? reach;
+
+  late final CadBounds? _endlessBounds = _pointBounds(endlessFrom);
+
+  @override
+  late final CadBounds reach = () {
     final b = CadBounds();
     // Curves bulge out past their tessellated points.
     for (final a in arcs ?? const <CadArcSpan>[]) {
@@ -89,9 +109,21 @@ class CadStroke extends CadPrimitive {
   }();
 }
 
+CadBounds? _pointBounds((double, double)? p) =>
+    p == null ? null : (CadBounds()..add(p.$1, p.$2));
+
 /// Disjoint line segments (hatch patterns): pairs of points.
 class CadSegments extends CadPrimitive {
-  CadSegments(super.layer, super.color, this.points, {this.lineweight = 0});
+  CadSegments(
+    super.layer,
+    super.color,
+    this.points, {
+    this.lineweight = 0,
+    this.endlessFrom,
+  });
+
+  /// See [CadStroke.endlessFrom].
+  final (double, double)? endlessFrom;
 
   /// Hundredths of a millimetre; 0 is the thinnest line.
   final int lineweight;
@@ -100,7 +132,12 @@ class CadSegments extends CadPrimitive {
   final Float64List points;
 
   @override
-  late final CadBounds bounds = () {
+  CadBounds get bounds => _endlessBounds ?? reach;
+
+  late final CadBounds? _endlessBounds = _pointBounds(endlessFrom);
+
+  @override
+  late final CadBounds reach = () {
     final b = CadBounds();
     for (var i = 0; i + 1 < points.length; i += 2) {
       b.add(points[i], points[i + 1]);
@@ -219,6 +256,7 @@ class CadTextRun extends CadPrimitive {
     this.wrapWidth = 0,
     this.font = '',
     this.fitWidth = 0,
+    this.maxWidth = 0,
     this.paragraphs,
   });
 
@@ -261,6 +299,34 @@ class CadTextRun extends CadPrimitive {
 
   /// For aligned/fit text: the baseline length the text must span.
   final double fitWidth;
+
+  /// Room for the text in drawing units; wider text is condensed to fit.
+  /// 0 for no limit.
+  final double maxWidth;
+
+  /// Narrowest that [maxWidth] makes text, relative to its own width.
+  static const minCondense = 0.5;
+
+  /// This text condensed to [width] where it is wider. [oneLine] stops it
+  /// wrapping, unless it has line breaks of its own.
+  CadTextRun limitedTo(double width, {bool oneLine = false}) => CadTextRun(
+    layer,
+    color,
+    text: text,
+    x: x,
+    y: y,
+    height: height,
+    rotation: rotation,
+    widthFactor: widthFactor,
+    oblique: oblique,
+    anchorX: anchorX,
+    anchorY: anchorY,
+    wrapWidth: oneLine && !text.contains('\n') ? 0 : wrapWidth,
+    font: font,
+    fitWidth: fitWidth,
+    maxWidth: width,
+    paragraphs: paragraphs,
+  )..frozenBy = frozenBy;
 
   /// Characters in the longest line and number of lines, both counted in
   /// characters of the run's own size.
@@ -307,9 +373,10 @@ class CadTextRun extends CadPrimitive {
     // (estimating both sides made long left-aligned notes push "zoom
     // extents" far past the sheet), then turns with the text.
     final (longest, lines) = _size();
-    final w = wrapWidth > 0
+    var w = wrapWidth > 0
         ? wrapWidth
         : (fitWidth > 0 ? fitWidth : longest * height * 0.7 * widthFactor);
+    if (maxWidth > 0) w = math.min(w, math.max(maxWidth, w * minCondense));
     final h = lines * height * 1.67;
     final (x0, x1) = switch (anchorX) {
       CadTextAnchorX.left => (0.0, w),

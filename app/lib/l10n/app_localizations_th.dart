@@ -584,4 +584,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get editText => 'แก้ไขข้อความ';
+
+  @override
+  String get cut => 'ตัด';
 }

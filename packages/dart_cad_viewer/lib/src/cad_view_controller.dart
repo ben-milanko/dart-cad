@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_commands.dart';
+import 'cad_find.dart';
 import 'cad_images.dart';
 import 'cad_l10n.dart';
 
@@ -127,9 +128,6 @@ class CadViewController extends ChangeNotifier {
   }) : strings = strings ?? cadEnglish,
        _dark = darkBackground,
        _tool = editable ? CadTool.select : CadTool.pan {
-    for (final l in drawing.layers.values) {
-      _layerVisible[l.name] = l.visible;
-    }
     final initial = drawing.initialLayout;
     if (initial != null) {
       for (final s in spaces) {
@@ -194,6 +192,74 @@ class CadViewController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// When [e] is a reference to a space of this drawing (a DGN sheet
+  /// showing its design model), goes to that space to edit it there: what
+  /// was at [screen] stays put at the same size, and is selected. False
+  /// when [e] is anything else.
+  bool openReference(CadEntity e, Offset screen) {
+    if (!editable || e is! CadInsert || e.scale.x == 0 || e.scale.y == 0) {
+      return false;
+    }
+    final block = drawing.block(e.block);
+    final source = drawing.block(block?.viewOf ?? e.block)?.entities;
+    if (block == null || source == null) return false;
+    final target = spaces
+        .where((s) => identical(_entitiesOf(s), source))
+        .firstOrNull;
+    if (target == null || target == _space) return false;
+    final d = toWorld(screen) - Offset(e.position.x, e.position.y);
+    final c = math.cos(e.rotation), s = math.sin(e.rotation);
+    final at = Offset(
+      (d.dx * c + d.dy * s) / e.scale.x + block.basePoint.x,
+      (d.dy * c - d.dx * s) / e.scale.y + block.basePoint.y,
+    );
+    _goTo(target, at, screen, _scale * e.scale.x.abs());
+    return true;
+  }
+
+  /// Like [openReference], for model space seen through a layout viewport
+  /// at [screen]. False when there is none, or it isn't a plan view.
+  bool openViewport(Offset screen) {
+    if (!editable || _space is! CadLayoutSpace) return false;
+    final w = toWorld(screen);
+    // The first viewport of a layout is the sheet itself.
+    final v = entities
+        .whereType<CadViewport>()
+        .skip(1)
+        .where(
+          (v) =>
+              v.on &&
+              v.viewHeight > 0 &&
+              v.viewDirection.isUnitZ &&
+              (w.dx - v.center.x).abs() <= v.width / 2 &&
+              (w.dy - v.center.y).abs() <= v.height / 2,
+        )
+        .lastOrNull;
+    if (v == null) return false;
+    final x = (w.dx - v.center.x) / v.scale + v.viewCenter.x;
+    final y = (w.dy - v.center.y) / v.scale + v.viewCenter.y;
+    final c = math.cos(v.twist), s = math.sin(v.twist);
+    _goTo(
+      const CadModelSpace(),
+      Offset(x * c - y * s + v.viewTarget.x, x * s + y * c + v.viewTarget.y),
+      screen,
+      _scale * v.scale,
+    );
+    return true;
+  }
+
+  /// Shows [target] with its point [at] under [screen], and selects what is
+  /// there.
+  void _goTo(CadSpace target, Offset at, Offset screen, double scale) {
+    space = target;
+    _fitPending = false;
+    _scale = scale;
+    _center = at;
+    _center += at - toWorld(screen);
+    final hit = entityAt(at);
+    select([?hit]);
+  }
+
   /// Spaces the drawing offers: model plus every non-empty layout.
   List<CadSpace> get spaces => [
     const CadModelSpace(),
@@ -204,6 +270,9 @@ class CadViewController extends ChangeNotifier {
   late CadDisplayList _displayList;
   CadDisplayList get displayList => _displayList;
 
+  /// Visibility by layer name as objects spell it, looked up for every
+  /// primitive. When editing, a cache of the drawing's layers; otherwise
+  /// also what the user has shown and hidden.
   final Map<String, bool> _layerVisible = {};
 
   /// Layers used by the current space, sorted by name.
@@ -235,26 +304,34 @@ class CadViewController extends ChangeNotifier {
 
   CadLayer _layerDef(String name) => drawing.layer(name) ?? CadLayer(name);
 
-  CadLayer _copyLayer(CadLayer l, {CadColor? color, bool? locked}) => CadLayer(
-    l.name,
-    color: color ?? l.color,
-    linetype: l.linetype,
-    lineweight: l.lineweight,
-    on: l.on,
-    frozen: l.frozen,
-    locked: locked ?? l.locked,
-    plottable: l.plottable,
-  );
-
   void setLayerColor(String name, CadColor color) => session.putLayer(
-    _copyLayer(_layerDef(name), color: color),
+    _layerDef(name).copyWith(color: color),
     label: strings.undoLayerColor,
   );
 
   void setLayerLocked(String name, bool locked) => session.putLayer(
-    _copyLayer(_layerDef(name), locked: locked),
+    _layerDef(name).copyWith(locked: locked),
     label: locked ? strings.undoLockLayer : strings.undoUnlockLayer,
   );
+
+  /// A frozen layer is hidden, along with everything in the blocks placed
+  /// on it.
+  bool isLayerFrozen(String layer) => drawing.layer(layer)?.frozen ?? false;
+
+  /// Freezes or thaws a layer. Returns false for the current layer, which
+  /// can't be frozen.
+  bool setLayerFrozen(String name, bool frozen) {
+    if (frozen && _isCurrent(name)) return false;
+    if (isLayerFrozen(name) == frozen) return true;
+    session.putLayer(
+      _layerDef(name).copyWith(frozen: frozen),
+      label: frozen ? strings.undoFreezeLayer : strings.undoThawLayer,
+    );
+    return true;
+  }
+
+  bool _isCurrent(String layer) =>
+      currentLayer.toUpperCase() == layer.toUpperCase();
 
   /// Adds a layer (white, continuous) and makes it current. Returns false
   /// when the name is empty or taken.
@@ -262,40 +339,90 @@ class CadViewController extends ChangeNotifier {
     final n = name.trim();
     if (n.isEmpty || drawing.layer(n) != null) return false;
     session.putLayer(CadLayer(n), label: strings.newLayer);
-    _layerVisible[n] = true;
     currentLayer = n;
     return true;
   }
 
-  bool isLayerVisible(String layer) =>
-      _layerVisible[layer] ?? drawing.layer(layer)?.visible ?? true;
+  Set<String>? _usedLayers;
 
-  void setLayerVisible(String layer, bool visible) {
-    if (isLayerVisible(layer) == visible) return;
-    _layerVisible[layer] = visible;
-    _contentVersion++;
-    notifyListeners();
+  /// Upper-case names of layers with objects on them anywhere in the
+  /// drawing.
+  Set<String> get _layersInUse => _usedLayers ??= session.layersInUse();
+
+  /// Layer 0 is part of every drawing, and a `|` marks a layer that
+  /// belongs to a referenced drawing.
+  bool canRenameLayer(String name) => name != '0' && !name.contains('|');
+
+  /// Renames a layer and moves its objects along. Returns false when the
+  /// layer can't be renamed or the new name is empty or taken.
+  bool renameLayer(String from, String to) {
+    final n = to.trim();
+    if (!canRenameLayer(from) || n.isEmpty) return false;
+    final old = _layerDef(from).name;
+    if (n == old) return true;
+    // A change of case only is still the same layer.
+    if (n.toUpperCase() != old.toUpperCase() &&
+        (drawing.layer(n) != null || _layersInUse.contains(n.toUpperCase()))) {
+      return false;
+    }
+    session.renameLayer(old, n, label: strings.undoRenameLayer);
+    return true;
   }
+
+  /// Whether [deleteLayer] would: not for layer 0, the current layer, or
+  /// a layer with objects on it, even in a block or another space.
+  bool canDeleteLayer(String name) =>
+      canRenameLayer(name) &&
+      !_isCurrent(name) &&
+      drawing.layer(name) != null &&
+      !_layersInUse.contains(name.toUpperCase());
+
+  bool deleteLayer(String name) {
+    if (!canDeleteLayer(name)) return false;
+    session.removeLayer(name, label: strings.undoDeleteLayer);
+    return true;
+  }
+
+  bool isLayerVisible(String layer) =>
+      _layerVisible[layer] ??= drawing.layer(layer)?.visible ?? true;
+
+  void setLayerVisible(String layer, bool visible) =>
+      _setLayersVisible({layer: visible});
 
   /// Shows only [layer] in the current space.
   void soloLayer(String layer) {
-    for (final l in layers) {
-      _layerVisible[l] = l == layer;
+    final u = layer.toUpperCase();
+    _setLayersVisible({for (final l in layers) l: l.toUpperCase() == u});
+  }
+
+  void setAllLayersVisible(bool visible) =>
+      _setLayersVisible({for (final l in layers) l: visible});
+
+  /// Turns layers on or off as one undoable change to the drawing, so it
+  /// is saved with it. Showing a frozen layer thaws it. A viewer that
+  /// can't edit only changes what it shows.
+  void _setLayersVisible(Map<String, bool> want) {
+    final change = {
+      for (final e in want.entries)
+        if (isLayerVisible(e.key) != e.value) e.key: e.value,
+    };
+    if (change.isEmpty) return;
+    if (!editable) {
+      _layerVisible.addAll(change);
+      _contentVersion++;
+      notifyListeners();
+      return;
     }
-    _contentVersion++;
-    notifyListeners();
+    session.putLayers([
+      for (final MapEntry(:key, :value) in change.entries)
+        value
+            ? _layerDef(key).copyWith(on: true, frozen: false)
+            : _layerDef(key).copyWith(on: false),
+    ], label: strings.undoLayerVisibility);
   }
 
   /// Number of the current space's layers that are visible.
   int get visibleLayerCount => layers.where(isLayerVisible).length;
-
-  void setAllLayersVisible(bool visible) {
-    for (final l in layers) {
-      _layerVisible[l] = visible;
-    }
-    _contentVersion++;
-    notifyListeners();
-  }
 
   bool _lineweights = true;
 
@@ -382,6 +509,28 @@ class CadViewController extends ChangeNotifier {
     final u = unitLabel;
     final n = formatDecimal(v, digits, strings.localeName);
     return u.isEmpty ? n : '$n $u';
+  }
+
+  /// An area in drawing units squared, in the UI locale's digits. In a model
+  /// drawn in small units the area follows in square metres or feet.
+  String formatArea(double v) {
+    String number(double v) {
+      final mag = v.abs() < 1e-12 ? 0 : (math.log(v.abs()) / math.ln10).floor();
+      return formatDecimal(v, (3 - mag).clamp(0, 4), strings.localeName);
+    }
+
+    final u = unitLabel;
+    if (u.isEmpty) return number(v);
+    final (String, double)? big = _space is! CadModelSpace
+        ? null
+        : switch (drawing.units) {
+            CadUnits.millimeters => ('m', 1e6),
+            CadUnits.centimeters => ('m', 1e4),
+            CadUnits.inches => ('ft', 144),
+            _ => null,
+          };
+    final area = '${number(v)} $u²';
+    return big == null ? area : '$area (${number(v / big.$2)} ${big.$1}²)';
   }
 
   /// An angle in degrees with [digits] decimals and a degree sign, in the
@@ -488,6 +637,95 @@ class CadViewController extends ChangeNotifier {
     final after = toWorld(focus);
     _center += before - after;
     notifyListeners();
+  }
+
+  // --- finding text ---
+
+  bool _finding = false;
+  String _findQuery = '';
+  int _findIndex = -1;
+  int _findRequests = 0;
+  List<CadTextMatch> _findMatches = const [];
+  (int, String)? _findKey;
+
+  /// Whether the host should show a find bar (`CadFindBar`).
+  bool get finding => _finding;
+
+  /// Bumped each time [openFind] is called, for the bar to take focus.
+  int get findRequests => _findRequests;
+
+  /// What is being searched for. Setting it marks the matches without
+  /// moving the view; [findNext] goes to them.
+  String get findQuery => _findQuery;
+  set findQuery(String value) {
+    if (value == _findQuery) return;
+    _findQuery = value;
+    _findIndex = -1;
+    notifyListeners();
+  }
+
+  /// Visible text in the current space that contains [findQuery], while
+  /// finding.
+  List<CadTextMatch> get findMatches {
+    if (!_finding) return const [];
+    final key = (_contentVersion, _findQuery);
+    if (_findKey != key) {
+      _findKey = key;
+      _findMatches = findText(
+        _displayList,
+        _findQuery,
+        include: isLayerVisible,
+      );
+    }
+    return _findMatches;
+  }
+
+  /// Index in [findMatches] of the match last gone to, or -1.
+  int get findIndex => math.min(_findIndex, findMatches.length - 1);
+
+  void openFind() {
+    _finding = true;
+    _findRequests++;
+    notifyListeners();
+  }
+
+  void closeFind() {
+    if (!_finding) return;
+    _finding = false;
+    _findIndex = -1;
+    _findKey = null;
+    _findMatches = const [];
+    notifyListeners();
+  }
+
+  /// Shows the next match, or the first after the last.
+  void findNext() => _findStep(1);
+
+  /// Shows the previous match, or the last before the first.
+  void findPrevious() => _findStep(-1);
+
+  void _findStep(int by) {
+    final n = findMatches.length;
+    if (n == 0) return;
+    final at = findIndex;
+    _findIndex = at < 0 ? (by > 0 ? 0 : n - 1) : (at + by) % n;
+    final m = _findMatches[_findIndex];
+    _reveal(m.bounds, m.run.height);
+    notifyListeners();
+  }
+
+  /// Centres text of [height] in [b], zooming only when it would be too
+  /// small to read or too big for the view.
+  void _reveal(CadBounds b, double height) {
+    if (b.isEmpty || _viewport.isEmpty || !(height > 0)) return;
+    _center = Offset((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+    final fits = math.min(
+      _viewport.width / math.max(b.width, 1e-9),
+      _viewport.height / math.max(b.height, 1e-9),
+    );
+    if (height * _scale < 9 || _scale > fits) {
+      _scale = math.min(18 / height, fits * 0.8);
+    }
   }
 
   // --- tools, pointer and measuring ---
@@ -667,6 +905,25 @@ class CadViewController extends ChangeNotifier {
     ..onChange = _edited;
 
   void _edited() {
+    if (editable) _layerVisible.clear();
+    _usedLayers = null;
+    if (session.lastLayerChange case final layers?) {
+      if (!layers.redraw) {
+        _contentVersion++;
+        notifyListeners();
+        return;
+      }
+      if (layers.renamed case (final from, final to)
+          when _currentLayer?.toUpperCase() == from.toUpperCase()) {
+        _currentLayer = to;
+      }
+      if (layers.replaced.isNotEmpty) {
+        // A command or grip drag may hold entities that are gone now.
+        _cancelCommand();
+        _gripDrag = null;
+        _selection = [for (final e in _selection) layers.replaced[e] ?? e];
+      }
+    }
     final change = session.lastChange;
     if (change == null || !_spliceList(change)) _rebuildList();
     // Keep selected entities that still exist (undo may remove them).
@@ -688,8 +945,18 @@ class CadViewController extends ChangeNotifier {
       return false;
     }
     final old = _displayList;
-    final fresh = CadDisplayListBuilder(drawing)
-        .buildEntities(change.added, unitsPerMm: old.unitsPerMm);
+    // A mask decides whether the fills after it can go behind everything.
+    final changed = [...change.added, ...change.removed];
+    if (changed.any((e) => e is CadWipeout) ||
+        changed.any((e) => e is CadHatch || e is CadImage || e is CadInsert) &&
+            old.primitives.any((p) => p.color == backgroundColor)) {
+      return false;
+    }
+    final fresh = CadDisplayListBuilder(drawing).buildEntities(
+      change.added,
+      unitsPerMm: old.unitsPerMm,
+      around: old.bounds,
+    );
     final groups = Map<CadEntity, List<CadPrimitive>>.identity();
     for (final p in [...old.primitives, ...fresh.primitives]) {
       final s = p.source;
@@ -723,10 +990,13 @@ class CadViewController extends ChangeNotifier {
   }
 
   /// The entity list of the current space.
-  List<CadEntity> get entities => session.entitiesOf(switch (_space) {
-    CadModelSpace() => null,
-    CadLayoutSpace(:final layout) => layout,
-  });
+  List<CadEntity> get entities => _entitiesOf(_space);
+
+  List<CadEntity> _entitiesOf(CadSpace space) =>
+      session.entitiesOf(switch (space) {
+        CadModelSpace() => null,
+        CadLayoutSpace(:final layout) => layout,
+      });
 
   CadPickIndex? _pickIndex;
   CadPickIndex get _pick => _pickIndex ??= CadPickIndex(_displayList);
@@ -807,14 +1077,15 @@ class CadViewController extends ChangeNotifier {
   double pickRadius = 5;
 
   /// The top-level entity at [world] on a visible layer, if any.
-  CadEntity? entityAt(Offset world) => _scale <= 0
+  CadEntity? entityAt(Offset world) => _entityAt(world, _selectable);
+
+  /// [entityAt], counting locked layers too (for measuring).
+  CadEntity? visibleEntityAt(Offset world) => _entityAt(world, isLayerVisible);
+
+  CadEntity? _entityAt(Offset world, bool Function(String layer) include) =>
+      _scale <= 0
       ? null
-      : _pick.pick(
-          world.dx,
-          world.dy,
-          pickRadius / _scale,
-          include: _selectable,
-        );
+      : _pick.pick(world.dx, world.dy, pickRadius / _scale, include: include);
 
   List<CadEntity> _selection = [];
   int _selectionVersion = 0;
@@ -1070,11 +1341,25 @@ class CadViewController extends ChangeNotifier {
     }
   }
 
-  void eraseSelection() {
+  void eraseSelection({String? label}) {
     if (_selection.isEmpty) return;
     final gone = _selection;
     _selection = [];
-    session.change(entities, remove: gone, label: strings.commandErase);
+    session.change(
+      entities,
+      remove: gone,
+      label: label ?? strings.commandErase,
+    );
+  }
+
+  /// Removes the selection and returns it for [paste], cancelling any
+  /// command in progress. Null when nothing is selected.
+  CadClipboard? cut({String? label}) {
+    if (!editable || _selection.isEmpty) return null;
+    _cancelCommand();
+    final clip = CadClipboard(drawing, _selection);
+    eraseSelection(label: label);
+    return clip;
   }
 
   /// Replaces [old] with [next] (grip edits, property panels), keeping it
@@ -1252,6 +1537,12 @@ class CadViewController extends ChangeNotifier {
         _cancelCommand();
         tool = CadTool.measure;
         lastCommand = n;
+        return true;
+      case 'FIND':
+        _cancelCommand();
+        _log(strings.historyCommand('FIND'));
+        lastCommand = n;
+        openFind();
         return true;
     }
     if (!editable) return false;

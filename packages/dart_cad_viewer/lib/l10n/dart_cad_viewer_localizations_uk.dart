@@ -98,6 +98,41 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Розблокування шару';
 
   @override
+  String get freezeLayer => 'Заморозити';
+
+  @override
+  String get thawLayer => 'Розморозити';
+
+  @override
+  String get renameLayer => 'Перейменувати';
+
+  @override
+  String get deleteLayer => 'Видалити';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Шар 0, поточний шар і використовувані шари не можна видалити';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Заморожено: приховано разом із розміщеними на ньому блоками';
+
+  @override
+  String get undoFreezeLayer => 'Заморожування шару';
+
+  @override
+  String get undoThawLayer => 'Розморожування шару';
+
+  @override
+  String get undoRenameLayer => 'Перейменування шару';
+
+  @override
+  String get undoDeleteLayer => 'Видалення шару';
+
+  @override
+  String get undoLayerVisibility => 'Видимість шарів';
+
+  @override
   String get colorByLayer => 'ПОШАРУ';
 
   @override
@@ -227,6 +262,21 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get entityImage => 'Зображення';
+
+  @override
+  String get entityWipeout => 'Маскування';
+
+  @override
+  String get entityMultiline => 'Мультилінія';
+
+  @override
+  String get entityConstructionLine => 'Допоміжна пряма';
+
+  @override
+  String get entityRay => 'Промінь';
+
+  @override
+  String get entityTolerance => 'Допуск';
 
   @override
   String get commandLine => 'Відрізок';
@@ -794,4 +844,44 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Редагування ручками';
+
+  @override
+  String get promptAreaObject => 'Виберіть замкнений об’єкт';
+
+  @override
+  String get keywordObject => 'Об’єкт';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Площа $area, периметр $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Загальна площа $area';
+  }
+
+  @override
+  String get noteAreaNotClosed => 'Цей об’єкт не замкнений, тому не має площі.';
+
+  @override
+  String get helpArea => 'Виміряти площу й периметр';
+
+  @override
+  String get helpFind => 'Знайти текст у кресленні';
+
+  @override
+  String get findHint => 'Знайти текст';
+
+  @override
+  String get findNoMatches => 'Немає збігів';
+
+  @override
+  String get findPrevious => 'Попередній збіг (Shift+Enter)';
+
+  @override
+  String get findNext => 'Наступний збіг (Enter)';
+
+  @override
+  String get findClose => 'Закрити (Esc)';
 }

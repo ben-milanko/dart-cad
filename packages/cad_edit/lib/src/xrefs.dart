@@ -248,6 +248,25 @@ CadEntity _renamed(
       normal: e.normal,
       clip: e.clip,
     ),
+    CadMLine() => copyMLine(
+      e,
+      props: p,
+      style: e.style.copyWith(
+        name: style(e.style.name),
+        elements: [
+          for (final l in e.style.elements)
+            CadMLineElement(
+              offset: l.offset,
+              color: l.color,
+              linetype: switch (l.linetype.name) {
+                final n? => CadLinetypeRef.named(linetype(n)),
+                null => l.linetype,
+              },
+            ),
+        ],
+      ),
+    ),
+    CadTolerance() => toleranceWithTextStyle(e, p, style(e.textStyle)),
     _ => withProps(e, p),
   };
 }

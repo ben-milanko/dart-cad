@@ -322,8 +322,119 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         u: m.mapVector(e.u),
         v: m.mapVector(e.v),
       );
+    case CadRay():
+      return CadRay(
+        p,
+        start: m.map(e.start),
+        direction: m.mapVector(e.direction).normalized(),
+        bothWays: e.bothWays,
+      );
+    case CadWipeout():
+      return CadWipeout(
+        p,
+        boundary: [for (final c in e.boundary) m.map(c)],
+        frame: e.frame,
+      );
+    case CadMLine():
+      final s = m.planarScale;
+      return copyMLine(
+        e,
+        // Mirrored, the elements are on the other side of the path.
+        scale: e.scale * (_decompose(m).mirror ? -s : s),
+        normal: m.mapVector(e.normal).normalized(),
+        vertices: [
+          for (final v in e.vertices)
+            () {
+              final along = m.mapVector(v.direction);
+              final across = m.mapVector(v.miter);
+              final a = along.length, c = across.length;
+              return CadMLineVertex(
+                m.map(v.point),
+                direction: along.normalized(),
+                miter: across.normalized(),
+                params: [
+                  for (final p in v.params)
+                    [
+                      for (var i = 0; i < p.length; i++)
+                        p[i] * (i == 0 ? c : a),
+                    ],
+                ],
+              );
+            }(),
+        ],
+      );
+    case CadTolerance():
+      final s = m.planarScale;
+      final d = _decompose(m);
+      var x = m.mapVector(e.xAxis).normalized();
+      var position = m.map(e.position);
+      if (d.mirror) {
+        final (_, reversed) = _readable(_angleOf(x), _angleOf(e.xAxis));
+        if (reversed) {
+          // Reads the other way, so it starts from what was its far end.
+          position = position + x * (e.frameWidth * s);
+          x = x * -1;
+        }
+      }
+      return _tolerance(
+        e,
+        p,
+        position: position,
+        xAxis: x,
+        textHeight: e.textHeight * s,
+        gap: e.gap * s,
+      );
   }
 }
+
+/// [e] with some fields replaced.
+CadMLine copyMLine(
+  CadMLine e, {
+  CadEntityProps? props,
+  CadMLineStyle? style,
+  List<CadMLineVertex>? vertices,
+  double? scale,
+  CadVec3? normal,
+}) => CadMLine(
+  props ?? e.props,
+  style: style ?? e.style,
+  vertices: vertices ?? e.vertices,
+  scale: scale ?? e.scale,
+  justification: e.justification,
+  closed: e.closed,
+  startCap: e.startCap,
+  endCap: e.endCap,
+  normal: normal ?? e.normal,
+);
+
+CadTolerance _tolerance(
+  CadTolerance e,
+  CadEntityProps p, {
+  CadVec3? position,
+  CadVec3? xAxis,
+  double? textHeight,
+  double? gap,
+  String? textStyle,
+}) => CadTolerance(
+  p,
+  text: e.text,
+  position: position ?? e.position,
+  xAxis: xAxis ?? e.xAxis,
+  normal: e.normal,
+  style: e.style,
+  textHeight: textHeight ?? e.textHeight,
+  gap: gap ?? e.gap,
+  textStyle: textStyle ?? e.textStyle,
+  lineColor: e.lineColor,
+  textColor: e.textColor,
+);
+
+/// [e] with its text in another style.
+CadTolerance toleranceWithTextStyle(
+  CadTolerance e,
+  CadEntityProps p,
+  String style,
+) => _tolerance(e, p, textStyle: style);
 
 CadImage _image(
   CadImage e,
@@ -497,33 +608,8 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
     style: e.style,
     normal: e.normal,
   ),
-  CadInsert() => CadInsert(
-    p,
-    block: e.block,
-    position: e.position,
-    scale: e.scale,
-    rotation: e.rotation,
-    columns: e.columns,
-    rows: e.rows,
-    columnSpacing: e.columnSpacing,
-    rowSpacing: e.rowSpacing,
-    attributes: e.attributes,
-    normal: e.normal,
-    clip: e.clip,
-  ),
-  CadViewport() => CadViewport(
-    p,
-    center: e.center,
-    width: e.width,
-    height: e.height,
-    viewCenter: e.viewCenter,
-    viewHeight: e.viewHeight,
-    viewTarget: e.viewTarget,
-    viewDirection: e.viewDirection,
-    twist: e.twist,
-    frozenLayers: e.frozenLayers,
-    on: e.on,
-  ),
+  CadInsert() => _insert(e, p, e.attributes),
+  CadViewport() => _viewport(e, p, e.frozenLayers),
   CadHatch() => CadHatch(
     p,
     loops: e.loops,
@@ -545,7 +631,84 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
     arrowBlock: e.arrowBlock,
   ),
   CadImage() => _image(e, p),
+  CadRay() => CadRay(
+    p,
+    start: e.start,
+    direction: e.direction,
+    bothWays: e.bothWays,
+  ),
+  CadWipeout() => CadWipeout(p, boundary: e.boundary, frame: e.frame),
+  CadMLine() => copyMLine(e, props: p),
+  CadTolerance() => _tolerance(e, p),
 };
+
+CadInsert _insert(CadInsert e, CadEntityProps p, List<CadText> attributes) =>
+    CadInsert(
+      p,
+      block: e.block,
+      position: e.position,
+      scale: e.scale,
+      rotation: e.rotation,
+      columns: e.columns,
+      rows: e.rows,
+      columnSpacing: e.columnSpacing,
+      rowSpacing: e.rowSpacing,
+      attributes: attributes,
+      normal: e.normal,
+      clip: e.clip,
+    );
+
+CadViewport _viewport(CadViewport e, CadEntityProps p, List<String> frozen) =>
+    CadViewport(
+      p,
+      center: e.center,
+      width: e.width,
+      height: e.height,
+      viewCenter: e.viewCenter,
+      viewHeight: e.viewHeight,
+      viewTarget: e.viewTarget,
+      viewDirection: e.viewDirection,
+      twist: e.twist,
+      frozenLayers: frozen,
+      on: e.on,
+    );
+
+/// Layers [e] itself has objects on: its own, and those of a block
+/// reference's attributes.
+Iterable<String> layersOf(CadEntity e) => [
+  e.props.layer,
+  if (e is CadInsert)
+    for (final a in e.attributes) a.props.layer,
+];
+
+/// [e] with every mention of the layer [from] (in any case) changed to
+/// [to], or [e] itself when there is none. A null [to] only drops the
+/// layer from the ones a viewport freezes: an object has to be on some
+/// layer.
+CadEntity withLayerRenamed(CadEntity e, String from, String? to) {
+  final key = from.toUpperCase();
+  bool named(String layer) => layer == from || layer.toUpperCase() == key;
+  var out = e;
+  if (to != null && named(e.props.layer)) {
+    out = withProps(e, e.props.copyWith(layer: to));
+  }
+  if (out is CadInsert &&
+      to != null &&
+      out.attributes.any((a) => named(a.props.layer))) {
+    out = _insert(out, out.props, [
+      for (final a in out.attributes)
+        named(a.props.layer)
+            ? copyText(a, props: a.props.copyWith(layer: to))
+            : a,
+    ]);
+  }
+  if (out is CadViewport && out.frozenLayers.any(named)) {
+    out = _viewport(out, out.props, [
+      for (final l in out.frozenLayers) ?(named(l) ? to : l),
+    ]);
+  }
+  return out;
+}
 
 /// [t] with some fields replaced. An attribute stays one, with its tag and
 /// flags.
@@ -594,4 +757,8 @@ String entityTypeName(CadEntity e) => switch (e) {
   CadHatch() => 'Hatch',
   CadLeader() => 'Leader',
   CadImage() => 'Image',
+  CadRay(:final bothWays) => bothWays ? 'Construction Line' : 'Ray',
+  CadWipeout() => 'Wipeout',
+  CadMLine() => 'Multiline',
+  CadTolerance() => 'Tolerance',
 };

@@ -3,8 +3,14 @@ library;
 
 export 'src/code_page.dart';
 export 'src/color.dart';
+export 'src/draw_order.dart';
 export 'src/drawing.dart';
 export 'src/entities.dart';
 export 'src/format.dart';
 export 'src/geometry.dart';
+export 'src/hatch_path.dart';
+export 'src/mline.dart';
 export 'src/multileader.dart';
+export 'src/page_setup.dart';
+export 'src/spline.dart' show splinePoints;
+export 'src/tolerance.dart';

@@ -233,6 +233,150 @@ void main() {
     expect(xs.every((x) => x > 0), isTrue);
   });
 
+  testWidgets('cut from the keyboard and the menu, paste from the menu', (
+    t,
+  ) async {
+    Future<void> ctrl(LogicalKeyboardKey key) async {
+      await t.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await t.sendKeyEvent(key);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await settle(t);
+    }
+
+    final c = await newDrawing(t);
+    c.addEntities([line(0, 0, 100, 0), line(0, 0, 0, 50)]);
+    await settle(t);
+    await ctrl(LogicalKeyboardKey.keyX); // Nothing selected.
+    expect(c.entities, hasLength(2));
+
+    c.select([c.entities.first]);
+    await ctrl(LogicalKeyboardKey.keyX);
+    expect(c.entities, hasLength(1));
+    expect(c.session.undoLabel, 'Cut');
+    await ctrl(LogicalKeyboardKey.keyV);
+    expect(c.entities, hasLength(2));
+
+    final at = onCanvas(t, c, const Offset(50, 25));
+    await click(t, at, buttons: kSecondaryButton);
+    await settle(t);
+    await t.tap(find.text('Cut'));
+    await settle(t);
+    expect(c.entities, hasLength(1));
+    await click(t, at, buttons: kSecondaryButton);
+    await settle(t);
+    await t.tap(find.text('Paste'));
+    await settle(t);
+    final pasted = c.selection.single as CadLine;
+    expect(pasted.start.x, closeTo(50, 1));
+    expect(pasted.start.y, closeTo(25, 1));
+  });
+
+  testWidgets('a text field keeps its own cut, select all and undo', (t) async {
+    final c = await newDrawing(t);
+    c.addEntities([
+      const CadText(
+        CadEntityProps(layer: '0'),
+        text: 'Label',
+        position: CadVec3.zero,
+        height: 5,
+      ),
+    ]);
+    c.selectAll();
+    await settle(t);
+    await t.tap(find.widgetWithText(TextField, 'Label'));
+    await t.pump();
+    await t.sendKeyDownEvent(LogicalKeyboardKey.control);
+    for (final k in [
+      LogicalKeyboardKey.keyA,
+      LogicalKeyboardKey.keyX,
+      LogicalKeyboardKey.keyZ,
+    ]) {
+      await t.sendKeyEvent(k);
+      await t.pump();
+    }
+    await t.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await settle(t);
+    expect(c.entities, hasLength(1));
+    expect(c.session.canRedo, isFalse);
+  });
+
+  for (final (name, size) in [
+    ('desktop', const Size(1400, 900)),
+    ('phone', const Size(360, 700)),
+  ]) {
+    testWidgets('find text and measure an area on a $name', (t) async {
+      final c = await newDrawing(t, size: size);
+      c.addEntities([
+        const CadText(
+          CadEntityProps(layer: '0'),
+          text: 'Pump 7',
+          position: CadVec3(500, 0),
+          height: 5,
+        ),
+      ]);
+      await settle(t);
+      await t.tap(find.byTooltip('File'));
+      await settle(t);
+      await t.tap(find.widgetWithText(MenuItemButton, 'Find text'));
+      await settle(t);
+      final field = find.descendant(
+        of: find.byType(CadFindBar),
+        matching: find.byType(TextField),
+      );
+      await t.enterText(field, 'pump');
+      await t.testTextInput.receiveAction(TextInputAction.search);
+      await settle(t);
+      expect(find.text('1/1'), findsOneWidget);
+      expect((c.center - const Offset(500, 0)).distance, lessThan(30));
+      await t.tap(find.byTooltip('Close (Esc)'));
+      await settle(t);
+      expect(find.byType(CadFindBar), findsNothing);
+
+      await t.tap(find.byTooltip('Measure (DI)'));
+      await t.pump();
+      await t.tap(find.widgetWithText(TextButton, 'Area'));
+      await t.pump();
+      expect(c.command?.name, 'AREA');
+      for (final p in ['0,0', '10,0', '10,10', '']) {
+        c.commandInput(p);
+      }
+      await t.pump();
+      expect(find.textContaining('Area 50.00 mm²'), findsOneWidget);
+    });
+  }
+
+  testWidgets('Ctrl+F and FIND open the find bar with focus', (t) async {
+    final c = await newDrawing(t);
+    bool focused() => t
+        .widget<EditableText>(
+          find.descendant(
+            of: find.byType(CadFindBar),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .focusNode
+        .hasFocus;
+    await t.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await t.sendKeyEvent(LogicalKeyboardKey.keyF);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await settle(t);
+    expect(focused(), isTrue);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(t);
+    expect(c.finding, isFalse);
+
+    await t.enterText(
+      find.descendant(
+        of: find.byType(CommandLine),
+        matching: find.byType(TextField),
+      ),
+      'find',
+    );
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(focused(), isTrue);
+  });
+
   testWidgets('context menu without and with a selection', (t) async {
     final c = await newDrawing(t);
     c.addEntities([line(0, 0, 100, 0), line(0, 0, 0, 50)], label: 'Two');

@@ -97,6 +97,39 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get undoUnlockLayer => '画層のロックを解除';
 
   @override
+  String get freezeLayer => 'フリーズ';
+
+  @override
+  String get thawLayer => 'フリーズ解除';
+
+  @override
+  String get renameLayer => '名前変更';
+
+  @override
+  String get deleteLayer => '削除';
+
+  @override
+  String get deleteLayerBlocked => '画層 0、現在の画層、使用中の画層は削除できません';
+
+  @override
+  String get frozenLayerTooltip => 'フリーズ: 配置されたブロックごと非表示';
+
+  @override
+  String get undoFreezeLayer => '画層をフリーズ';
+
+  @override
+  String get undoThawLayer => '画層のフリーズを解除';
+
+  @override
+  String get undoRenameLayer => '画層の名前を変更';
+
+  @override
+  String get undoDeleteLayer => '画層を削除';
+
+  @override
+  String get undoLayerVisibility => '画層の表示';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override
@@ -226,6 +259,21 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get entityImage => 'イメージ';
+
+  @override
+  String get entityWipeout => 'ワイプアウト';
+
+  @override
+  String get entityMultiline => 'マルチライン';
+
+  @override
+  String get entityConstructionLine => '構築線';
+
+  @override
+  String get entityRay => '放射線';
+
+  @override
+  String get entityTolerance => '幾何公差';
 
   @override
   String get commandLine => '線分';
@@ -772,4 +820,44 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'グリップ編集';
+
+  @override
+  String get promptAreaObject => '閉じたオブジェクトを選択';
+
+  @override
+  String get keywordObject => 'オブジェクト';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return '面積 $area、周長 $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return '合計面積 $area';
+  }
+
+  @override
+  String get noteAreaNotClosed => 'このオブジェクトは閉じていないため、面積がありません。';
+
+  @override
+  String get helpArea => '面積と周長を計測';
+
+  @override
+  String get helpFind => '図面内の文字を検索';
+
+  @override
+  String get findHint => '文字を検索';
+
+  @override
+  String get findNoMatches => '一致なし';
+
+  @override
+  String get findPrevious => '前の一致 (Shift+Enter)';
+
+  @override
+  String get findNext => '次の一致 (Enter)';
+
+  @override
+  String get findClose => '閉じる (Esc)';
 }

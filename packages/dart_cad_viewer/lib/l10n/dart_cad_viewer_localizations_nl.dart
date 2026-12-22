@@ -97,6 +97,41 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Laag ontgrendelen';
 
   @override
+  String get freezeLayer => 'Bevriezen';
+
+  @override
+  String get thawLayer => 'Ontdooien';
+
+  @override
+  String get renameLayer => 'Hernoemen';
+
+  @override
+  String get deleteLayer => 'Verwijderen';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Laag 0, de huidige laag en lagen in gebruik kunnen niet worden verwijderd';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Bevroren: verborgen, met de blokken die erop geplaatst zijn';
+
+  @override
+  String get undoFreezeLayer => 'Laag bevriezen';
+
+  @override
+  String get undoThawLayer => 'Laag ontdooien';
+
+  @override
+  String get undoRenameLayer => 'Laag hernoemen';
+
+  @override
+  String get undoDeleteLayer => 'Laag verwijderen';
+
+  @override
+  String get undoLayerVisibility => 'Zichtbaarheid van lagen';
+
+  @override
   String get colorByLayer => 'DoorLaag';
 
   @override
@@ -226,6 +261,21 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get entityImage => 'Afbeelding';
+
+  @override
+  String get entityWipeout => 'Afdekking';
+
+  @override
+  String get entityMultiline => 'Multilijn';
+
+  @override
+  String get entityConstructionLine => 'Constructielijn';
+
+  @override
+  String get entityRay => 'Straal';
+
+  @override
+  String get entityTolerance => 'Tolerantie';
 
   @override
   String get commandLine => 'Lijn';
@@ -793,4 +843,45 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Gripbewerking';
+
+  @override
+  String get promptAreaObject => 'Selecteer een gesloten object';
+
+  @override
+  String get keywordObject => 'Object';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Oppervlakte $area, omtrek $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Totale oppervlakte $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'Dat object is niet gesloten en heeft dus geen oppervlakte.';
+
+  @override
+  String get helpArea => 'Een oppervlakte en de omtrek meten';
+
+  @override
+  String get helpFind => 'Tekst zoeken in de tekening';
+
+  @override
+  String get findHint => 'Tekst zoeken';
+
+  @override
+  String get findNoMatches => 'Geen resultaten';
+
+  @override
+  String get findPrevious => 'Vorig resultaat (Shift+Enter)';
+
+  @override
+  String get findNext => 'Volgend resultaat (Enter)';
+
+  @override
+  String get findClose => 'Sluiten (Esc)';
 }

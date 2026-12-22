@@ -21,12 +21,14 @@ Monorepo using **pub workspaces** (root `pubspec.yaml` lists members under
 ## Layering rules (strict)
 
 `cad_model` ← `cad_dwg`, `cad_dgn`, `cad_dxf` ← `cad_graphics` ←
-`cad_edit` ← `dart_cad_viewer`
+`cad_edit` ← `dart_cad_viewer`, with `cad_pdf` beside `cad_edit`
 
 (`cad_graphics` depends only on `cad_model`; the readers never depend on
 each other or on `cad_graphics`; `cad_edit` depends on `cad_model` and
-`cad_graphics` only; `cad_solid`, the 3D parts, depends on `cad_model`
-only and is written without any native modelling library.)
+`cad_graphics` only, and so does `cad_pdf`, plus the `pdf_document` and
+`pdf_cos` packages from dart-pdf; `cad_solid`, the 3D parts, depends on
+`cad_model` only, is used by `dart_cad_viewer`, and is written without any
+native modelling library.)
 
 - `dart:ui` and Flutter imports are **only** allowed in `dart_cad_viewer`.
   Everything else must run on the Dart VM (server/CLI/tests) and on the web.
@@ -62,6 +64,8 @@ only as an external oracle in tests.
 - `packages/cad_dwg/tool/`: `probe.dart` (summary + diagnostics),
   `sweep.dart <dir>` (whole-corpus health), `dump.dart` (JSON lines for
   oracle diffs), `bits.dart`/`sections.dart` (low-level debugging).
+- PDF export: `packages/cad_pdf/tool/export_pdf.dart in.dwg out.pdf
+  [fonts...]` prints each page's paper and scale.
 - Renders: `RENDER=a.dwg,b.dgn fvm flutter test
   test/render_corpus_test.dart` in `packages/dart_cad_viewer` writes PNGs
   to `corpus/_renders/` (`LIGHT=1` for white paper). Look at them after

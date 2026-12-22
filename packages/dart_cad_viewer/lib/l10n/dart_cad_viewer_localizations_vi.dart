@@ -98,6 +98,41 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Mở khóa lớp';
 
   @override
+  String get freezeLayer => 'Đóng băng';
+
+  @override
+  String get thawLayer => 'Bỏ đóng băng';
+
+  @override
+  String get renameLayer => 'Đổi tên';
+
+  @override
+  String get deleteLayer => 'Xóa';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Không thể xóa lớp 0, lớp hiện hành và các lớp đang dùng';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Đã đóng băng: bị ẩn cùng các khối đặt trên lớp';
+
+  @override
+  String get undoFreezeLayer => 'Đóng băng lớp';
+
+  @override
+  String get undoThawLayer => 'Bỏ đóng băng lớp';
+
+  @override
+  String get undoRenameLayer => 'Đổi tên lớp';
+
+  @override
+  String get undoDeleteLayer => 'Xóa lớp';
+
+  @override
+  String get undoLayerVisibility => 'Hiển thị lớp';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override
@@ -227,6 +262,21 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get entityImage => 'Hình ảnh';
+
+  @override
+  String get entityWipeout => 'Vùng che';
+
+  @override
+  String get entityMultiline => 'Đa tuyến song song';
+
+  @override
+  String get entityConstructionLine => 'Đường dựng hình';
+
+  @override
+  String get entityRay => 'Tia';
+
+  @override
+  String get entityTolerance => 'Dung sai';
 
   @override
   String get commandLine => 'Đường thẳng';
@@ -790,4 +840,45 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Sửa bằng grip';
+
+  @override
+  String get promptAreaObject => 'Chọn một đối tượng khép kín';
+
+  @override
+  String get keywordObject => 'Đối tượng';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Diện tích $area, chu vi $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Tổng diện tích $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'Đối tượng này không khép kín nên không có diện tích.';
+
+  @override
+  String get helpArea => 'Đo diện tích và chu vi';
+
+  @override
+  String get helpFind => 'Tìm văn bản trong bản vẽ';
+
+  @override
+  String get findHint => 'Tìm văn bản';
+
+  @override
+  String get findNoMatches => 'Không có kết quả';
+
+  @override
+  String get findPrevious => 'Kết quả trước (Shift+Enter)';
+
+  @override
+  String get findNext => 'Kết quả tiếp theo (Enter)';
+
+  @override
+  String get findClose => 'Đóng (Esc)';
 }

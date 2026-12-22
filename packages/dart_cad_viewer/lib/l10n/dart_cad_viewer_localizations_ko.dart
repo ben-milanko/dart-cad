@@ -97,6 +97,39 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get undoUnlockLayer => '도면층 잠금 해제';
 
   @override
+  String get freezeLayer => '동결';
+
+  @override
+  String get thawLayer => '동결 해제';
+
+  @override
+  String get renameLayer => '이름 바꾸기';
+
+  @override
+  String get deleteLayer => '삭제';
+
+  @override
+  String get deleteLayerBlocked => '도면층 0, 현재 도면층 및 사용 중인 도면층은 삭제할 수 없습니다';
+
+  @override
+  String get frozenLayerTooltip => '동결됨: 배치된 블록과 함께 숨겨짐';
+
+  @override
+  String get undoFreezeLayer => '도면층 동결';
+
+  @override
+  String get undoThawLayer => '도면층 동결 해제';
+
+  @override
+  String get undoRenameLayer => '도면층 이름 바꾸기';
+
+  @override
+  String get undoDeleteLayer => '도면층 삭제';
+
+  @override
+  String get undoLayerVisibility => '도면층 가시성';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override
@@ -226,6 +259,21 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get entityImage => '이미지';
+
+  @override
+  String get entityWipeout => '객체 가리기';
+
+  @override
+  String get entityMultiline => '여러 줄';
+
+  @override
+  String get entityConstructionLine => '구성선';
+
+  @override
+  String get entityRay => '광선';
+
+  @override
+  String get entityTolerance => '공차';
 
   @override
   String get commandLine => '선';
@@ -772,4 +820,44 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => '그립 편집';
+
+  @override
+  String get promptAreaObject => '닫힌 객체 선택';
+
+  @override
+  String get keywordObject => '객체';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return '면적 $area, 둘레 $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return '총 면적 $area';
+  }
+
+  @override
+  String get noteAreaNotClosed => '이 객체는 닫혀 있지 않아 면적이 없습니다.';
+
+  @override
+  String get helpArea => '면적과 둘레 측정';
+
+  @override
+  String get helpFind => '도면에서 문자 찾기';
+
+  @override
+  String get findHint => '문자 찾기';
+
+  @override
+  String get findNoMatches => '일치 항목 없음';
+
+  @override
+  String get findPrevious => '이전 항목 (Shift+Enter)';
+
+  @override
+  String get findNext => '다음 항목 (Enter)';
+
+  @override
+  String get findClose => '닫기 (Esc)';
 }

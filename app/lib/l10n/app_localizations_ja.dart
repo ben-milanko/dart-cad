@@ -584,4 +584,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get editText => '文字を編集';
+
+  @override
+  String get cut => '切り取り';
 }

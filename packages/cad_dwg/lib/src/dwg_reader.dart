@@ -7,6 +7,7 @@ import 'dwg_file.dart';
 import 'entity_decoder.dart';
 import 'header_vars.dart';
 import 'leaders.dart';
+import 'multilines.dart';
 import 'objects.dart';
 import 'r2004.dart';
 import 'r2007.dart';
@@ -130,6 +131,29 @@ class DwgDrawingBuilder {
       _guard('BLOCK_HEADER', () => _readBlockHeader(h), h);
     }
 
+    for (final h in byType[DwgType.ltypeControl] ?? const <int>[]) {
+      _guard('LTYPE_CONTROL', () => _readLtypeOrder(h));
+    }
+    Iterable<int> ofClass(int type) => [
+      for (final c in file.classes.keys)
+        if (reader.canonicalType(c) == type) ...?byType[c],
+    ];
+    for (final h in ofClass(DwgType.wipeoutVariables)) {
+      _guard('WIPEOUTVARIABLES', () {
+        wipeoutFrames = open(h)!.$1.data.readBS() != 0;
+      }, h);
+    }
+    final drawOrder = <int, Map<int, int>>{};
+    for (final h in ofClass(DwgType.sortEnts)) {
+      _guard('SORTENTSTABLE', () {
+        final read = readDrawOrder(open(h)!.$1, (e) {
+          final type = reader.peekType(e);
+          return type != null && reader.isEntityType(type);
+        });
+        if (read != null) drawOrder[read.$1] = read.$2;
+      }, h);
+    }
+
     final decoder = DwgEntityDecoder(this);
     final records = <int, DwgEntityRecord>{};
     for (var i = 0; i < order.length; i++) {
@@ -184,6 +208,17 @@ class DwgDrawingBuilder {
         final keyed = [for (final r in recs) (rank[r.handle] ?? 1 << 30, r)]
           ..sort((x, y) => x.$1.compareTo(y.$1));
         recs = [for (final k in keyed) k.$2];
+      }
+      if (drawOrder[b.handle] case final order?) {
+        final keyed = [
+          for (final (i, r) in recs.indexed)
+            (order[r.handle] ?? r.handle, i, r),
+        ];
+        keyed.sort((x, y) {
+          final c = x.$1.compareTo(y.$1);
+          return c != 0 ? c : x.$2.compareTo(y.$2);
+        });
+        recs = [for (final k in keyed) k.$3];
       }
       final entities = <CadEntity>[];
       for (final rec in recs) {
@@ -338,6 +373,41 @@ class DwgDrawingBuilder {
   /// Dimension styles are read when a leader first uses them.
   DwgDimStyle dimStyle(int handle) => _dimStyleAt(handle).$2;
   String dimStyleName(int handle) => _dimStyleAt(handle).$1;
+
+  /// Whether masks show their outline (WIPEOUTFRAME).
+  bool wipeoutFrames = true;
+
+  /// Linetype handles in the order of their table, which multiline styles
+  /// refer to by position before R2018.
+  var _ltypeOrder = const <int>[];
+
+  void _readLtypeOrder(int handle) {
+    final o = open(handle)!.$1;
+    final n = o.data.readBL();
+    _ltypeOrder = [
+      for (var i = 0; i < n && o.handles.bitsRemaining >= 8; i++)
+        o.readHandle(),
+    ];
+  }
+
+  CadLinetypeRef linetypeAt(int index) => switch (index & 0xFFFF) {
+    0x7FFE => CadLinetypeRef.byBlock,
+    final i when i < _ltypeOrder.length => linetypeRef(_ltypeOrder[i]),
+    _ => CadLinetypeRef.byLayer,
+  };
+
+  final _mlineStyles = <int, CadMLineStyle>{};
+
+  /// Multiline styles are read when a multiline first uses them.
+  CadMLineStyle mlineStyle(int handle) => _mlineStyles.putIfAbsent(handle, () {
+    var style = const CadMLineStyle('Standard');
+    _guard('MLINESTYLE', () {
+      final o = open(handle)?.$1;
+      if (o == null || o.type != DwgType.mlineStyle) return;
+      style = readMLineStyle(this, o);
+    }, handle);
+    return style;
+  });
 
   final _imagePaths = <int, String>{};
 
@@ -545,23 +615,21 @@ class DwgDrawingBuilder {
     final r = o.data;
     o.readTV(); // page setup name
     o.readTV(); // printer / config
-    r.readBS();
-    for (var i = 0; i < 4; i++) {
-      r.readBD(); // margins
-    }
+    final flags = r.readBS();
+    // Left, bottom, right, top.
+    final margins = [for (var i = 0; i < 4; i++) r.readBD()];
     final width = r.readBD(), height = r.readBD();
     o.readTV(); // paper size
-    r.read2BD();
+    final offset = r.read2BD();
     final paperUnits = r.readBS(); // 0 inches, 1 millimetres, 2 pixels
-    r.readBS();
-    r.readBS();
-    r.read2BD();
-    r.read2BD();
+    final rotation = r.readBS();
+    final plotType = r.readBS();
+    final window0 = r.read2BD(), window1 = r.read2BD();
     if (!o.version.isR2004Plus) r.readT(); // plot view name
     // Plot scale: this many paper units per this many drawing units.
     final paper = r.readBD(), drawn = r.readBD();
     o.readTV(); // style sheet
-    r.readBS();
+    final standardScale = r.readBS();
     r.readBD();
     r.read2BD();
     if (o.version.isR2004Plus) {
@@ -587,6 +655,21 @@ class DwgDrawingBuilder {
         block: block,
         tabOrder: tab,
         unitsPerMm: perMm > 0 && perMm.isFinite ? perMm : null,
+        page: CadPageSetup.fromPlotSettings(
+          paperWidth: width,
+          paperHeight: height,
+          margins: margins,
+          offsetX: offset.x,
+          offsetY: offset.y,
+          rotation: rotation,
+          flags: flags,
+          plotType: plotType,
+          standardScale: standardScale,
+          windowX0: window0.x,
+          windowY0: window0.y,
+          windowX1: window1.x,
+          windowY1: window1.y,
+        ),
       ),
     );
   }

@@ -151,5 +151,6 @@
   "propPointY": "Y",
   "propExtentsMin": "Bereik min",
   "propExtentsMax": "Bereik max",
-  "editText": "Tekst bewerken"
+  "editText": "Tekst bewerken",
+  "cut": "Knippen"
 }
