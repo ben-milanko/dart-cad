@@ -494,4 +494,163 @@ void main() {
     expect(inches.units, CadUnits.inches);
     expect(inches.linetypes['DASHED']!.pattern.first, closeTo(6 / 25.4, 1e-12));
   });
+
+  group('a flange with its own outline', () {
+    final shape = [
+      const CadPolylineVertex(-4, 0),
+      const CadPolylineVertex(60, 0),
+      CadPolylineVertex(60, 20, bulge: math.tan(quarter / 4)),
+      const CadPolylineVertex(50, 30),
+      const CadPolylineVertex(-4, 30),
+    ];
+    final flange = SheetFlange(edge: 1, length: 0, outline: shape);
+
+    test('has that shape, and flanges on its edges', () {
+      final p = plate(flanges: [flange]);
+      checkSolid(p);
+      final own = loopArea(shape);
+      expect(p.flatPattern().area, closeTo(6000 + 60 * ba + own, 1e-6));
+      expect(p.outlineAt([0]), hasLength(5));
+      final on = p.addFlange(
+        const SheetFlange(edge: 3, length: 12),
+        parent: [0],
+      );
+      checkSolid(on);
+      expect(on.flatPattern().bends, hasLength(2));
+      expect(SheetMetalPart.fromJson(on.toJson()).toJson(), on.toJson());
+    });
+
+    test('leaves its corners open', () {
+      const plain = SheetFlange(edge: 2, length: 20);
+      expect(plate(flanges: [flange, plain]).corners, isEmpty);
+      expect(
+        plate(flanges: [flange.copyWith(edge: 1), plain]).corners,
+        isEmpty,
+      );
+    });
+
+    test('is stretched beyond its middle', () {
+      final longer = flange.withLength(35);
+      expect(longer.outline!.map((v) => v.y), [0, 0, 25, 35, 35]);
+      expect(longer.length, 35);
+      expect(const SheetFlange(edge: 0, length: 5).withLength(8).length, 8);
+    });
+
+    test('is what is beyond a jog', () {
+      final p = plate(flanges: [flange.copyWith(jog: 12)]);
+      checkSolid(p);
+      expect(p.outlineAt([0]), hasLength(5));
+    });
+
+    test('has to run along its bend', () {
+      for (final bad in [
+        rectangleLoop(0, 0, 50, 20),
+        rectangleLoop(0, 1, 60, 20),
+        rectangleLoop(2, 0, 60, 20),
+      ]) {
+        expect(
+          () => plate(flanges: [flange.copyWith(outline: bad)]).mesh(),
+          failsWith('60.00 wide'),
+        );
+      }
+    });
+  });
+
+  group('the end of a bend', () {
+    SheetMetalPart box(BendEnd? end, {double length = 20}) => plate(
+      flanges: [
+        for (var i = 0; i < 4; i++)
+          SheetFlange(edge: i, length: length, bendStart: end, bendEnd: end),
+      ],
+    );
+
+    void closed(SheetMetalPart p) {
+      for (final fold in [0.0, 0.5, 1.0]) {
+        expect(p.mesh(fold: fold).isClosed, isTrue);
+      }
+      expect(SheetMetalPart.fromJson(p.toJson()).toJson(), p.toJson());
+    }
+
+    // The flat walls: 20 less the bend's 5.
+    double walls(double past) => 2 * (100 + 60 + 4 * past) * 15;
+
+    test('can widen evenly', () {
+      final p = box(const BendEnd(flare: 3));
+      closed(p);
+      expect(p.corners, isEmpty);
+      // Walls that just touch at the corners.
+      expect(size(p.mesh()), (110, 70, 20));
+      expect(
+        p.flatPattern().area,
+        closeTo(6000 + (320 + 8 * 1.5) * ba + walls(3), 1e-6),
+      );
+      // Flat, a bend's end is one straight cut.
+      expect(p.flatPattern().outline, hasLength(4 * 5));
+    });
+
+    test('can be cut by a plane', () {
+      final p = box(const BendEnd(miter: 1));
+      closed(p);
+      final flat = p.flatPattern(tolerance: 1e-4);
+      // The mean of the sine over a quarter turn is 2 / pi.
+      expect(
+        flat.area,
+        closeTo(6000 + (320 + 8 * 3 * 2 / math.pi) * ba + walls(3), 0.01),
+      );
+      expect(flat.outline.length, greaterThan(4 * 5));
+    });
+
+    test('can stick out from the start', () {
+      final p = plate(
+        flanges: [
+          const SheetFlange(
+            edge: 1,
+            length: 20,
+            startInset: 5,
+            endInset: 10,
+            relief: BendRelief.none,
+            bendStart: BendEnd(overhang: 2),
+            bendEnd: BendEnd(overhang: 4),
+          ),
+        ],
+      );
+      closed(p);
+      checkSolid(
+        p.copyWith(
+          flanges: [
+            for (final f in p.flanges)
+              f.copyWith(
+                startInset: 3,
+                endInset: 6,
+                bendStart: const BendEnd(),
+                bendEnd: const BendEnd(),
+              ),
+          ],
+        ),
+      );
+      expect(p.flatPattern().area, closeTo(6000 + 51 * (ba + 15), 1e-6));
+    });
+
+    test('is refused where it can\'t be', () {
+      expect(
+        box(const BendEnd(overhang: -1)).mesh,
+        failsWith('inside its own edge'),
+      );
+      expect(box(const BendEnd(flare: -40)).mesh, failsWith('to nothing'));
+    });
+
+    test('has no effect on a jog', () {
+      final p = plate(
+        flanges: [
+          const SheetFlange(
+            edge: 1,
+            length: 20,
+            jog: 12,
+            bendStart: BendEnd(flare: 3),
+          ),
+        ],
+      );
+      checkSolid(p);
+    });
+  });
 }
