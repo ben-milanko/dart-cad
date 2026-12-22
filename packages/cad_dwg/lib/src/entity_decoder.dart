@@ -238,10 +238,20 @@ class DwgEntityDecoder {
     }
     if (DwgType.isDimension(o.type)) {
       // The anonymous *D block holds the rendered dimension in WCS.
-      o.readHandle(); // dimstyle
-      final block = b.blockName(o.readHandle());
-      if (block == null) return null;
-      return single(CadInsert(p, block: block, position: CadVec3.zero));
+      CadDimension e;
+      int handle;
+      try {
+        (e, handle) = readDimension(b, o, p);
+      } on DwgFormatException {
+        // Damaged, but its block may still show it.
+        o.readHandle(); // dimstyle
+        handle = o.readHandle();
+        e = CadDimension(p, kind: CadDimensionKind.linear, points: const []);
+      }
+      final block = b.blockName(handle);
+      if (block == null && e.measurement == null) return null;
+      if (block != null) b.dimensionBlocks[e] = block;
+      return single(e);
     }
     return null;
   }

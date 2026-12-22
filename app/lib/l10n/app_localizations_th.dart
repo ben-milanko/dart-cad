@@ -493,6 +493,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sectionGeometry => 'เรขาคณิต';
 
   @override
+  String get sectionAttributes => 'แอตทริบิวต์';
+
+  @override
   String get propLayer => 'เลเยอร์';
 
   @override
@@ -588,6 +591,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get propScale => 'มาตราส่วน';
 
   @override
+  String get propScaleX => 'มาตราส่วน X';
+
+  @override
+  String get propScaleY => 'มาตราส่วน Y';
+
+  @override
   String get propAttribute => 'แอตทริบิวต์';
 
   @override
@@ -604,6 +613,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get editText => 'แก้ไขข้อความ';
+
+  @override
+  String get editAttributes => 'แก้ไขแอตทริบิวต์';
+
+  @override
+  String get attributesNeedBlock => 'เลือกบล็อกที่มีแอตทริบิวต์ก่อน';
 
   @override
   String get cut => 'ตัด';

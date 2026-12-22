@@ -501,6 +501,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionGeometry => 'Geometry';
 
   @override
+  String get sectionAttributes => 'Attributes';
+
+  @override
   String get propLayer => 'Layer';
 
   @override
@@ -596,6 +599,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get propScale => 'Scale';
 
   @override
+  String get propScaleX => 'Scale X';
+
+  @override
+  String get propScaleY => 'Scale Y';
+
+  @override
   String get propAttribute => 'Attribute';
 
   @override
@@ -612,6 +621,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editText => 'Edit text';
+
+  @override
+  String get editAttributes => 'Edit attributes';
+
+  @override
+  String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
   String get cut => 'Cut';
@@ -1389,6 +1404,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get sectionGeometry => 'Geometry';
 
   @override
+  String get sectionAttributes => 'Attributes';
+
+  @override
   String get propLayer => 'Layer';
 
   @override
@@ -1484,6 +1502,12 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get propScale => 'Scale';
 
   @override
+  String get propScaleX => 'Scale X';
+
+  @override
+  String get propScaleY => 'Scale Y';
+
+  @override
   String get propAttribute => 'Attribute';
 
   @override
@@ -1500,6 +1524,12 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get editText => 'Edit text';
+
+  @override
+  String get editAttributes => 'Edit attributes';
+
+  @override
+  String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
   String get cut => 'Cut';
@@ -2277,6 +2307,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get sectionGeometry => 'Geometry';
 
   @override
+  String get sectionAttributes => 'Attributes';
+
+  @override
   String get propLayer => 'Layer';
 
   @override
@@ -2372,6 +2405,12 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get propScale => 'Scale';
 
   @override
+  String get propScaleX => 'Scale X';
+
+  @override
+  String get propScaleY => 'Scale Y';
+
+  @override
   String get propAttribute => 'Attribute';
 
   @override
@@ -2388,6 +2427,12 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get editText => 'Edit text';
+
+  @override
+  String get editAttributes => 'Edit attributes';
+
+  @override
+  String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
   String get cut => 'Cut';

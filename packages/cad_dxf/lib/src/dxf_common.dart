@@ -231,6 +231,12 @@ const degToRad = math.pi / 180;
         add(e.position);
       case CadInsert():
         add(e.position);
+      case CadDimension():
+        // Not the points: the datum of an ordinate can be far away.
+        if (modelExtents(e.picture) case (final lo, final hi)?) {
+          add(lo);
+          add(hi);
+        }
       case CadViewport():
         add(e.center);
       case CadLeader():

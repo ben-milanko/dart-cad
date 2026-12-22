@@ -57,6 +57,13 @@ CadVec3 wcsToOcs(CadVec3 normal, CadVec3 p) {
   return CadVec3(p.dot(x), p.dot(y), p.dot(z));
 }
 
+/// The point or vector [p] in the OCS of [normal], in WCS.
+CadVec3 ocsToWcs(CadVec3 normal, CadVec3 p) {
+  if (normal.isUnitZ) return p;
+  final (x, y, z) = ocsAxes(normal);
+  return x * p.x + y * p.y + z * p.z;
+}
+
 /// An axis-aligned 2D bounding box. Empty until something is added.
 class CadBounds {
   CadBounds();
