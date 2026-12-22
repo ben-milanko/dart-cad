@@ -6,10 +6,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import 'device_fonts.dart';
+import 'outlines.dart';
+import 'scale_field.dart';
 
 /// What goes in a PDF and how it looks.
 class PdfChoices {
-  const PdfChoices(this.spaces, {this.paper, this.colors = CadPdfColors.color});
+  const PdfChoices(
+    this.spaces, {
+    this.paper,
+    this.colors = CadPdfColors.color,
+    this.scale,
+    this.area,
+  });
 
   /// A page each.
   final List<CadSpace> spaces;
@@ -17,6 +25,12 @@ class PdfChoices {
   /// Null is the paper each layout is set up for.
   final CadPaper? paper;
   final CadPdfColors colors;
+
+  /// The model at 1 to this, in real lengths; null fits it to the paper.
+  final double? scale;
+
+  /// The part of the model to show, if not all.
+  final CadBounds? area;
 }
 
 /// Paper sizes to choose from. Their names are the same in every language.
@@ -63,6 +77,11 @@ Future<CadPdfResult> makePdf(
     hiddenObjects: c.hiddenObjects,
     paper: choices.paper,
     colors: choices.colors,
+    unitsPerMm: switch (choices.scale) {
+      final scale? => scale * unitsPerMm(d.units),
+      null => null,
+    },
+    area: choices.area,
     title: title,
     language: language,
     fontFolders: fontFolders,
@@ -76,6 +95,8 @@ typedef _Job = ({
   Set<CadEntity> hiddenObjects,
   CadPaper? paper,
   CadPdfColors colors,
+  double? unitsPerMm,
+  CadBounds? area,
   String title,
   String language,
   List<String>? fontFolders,
@@ -92,6 +113,8 @@ CadPdfResult _make(_Job job) {
     options: CadPdfOptions(
       paper: job.paper,
       colors: job.colors,
+      modelUnitsPerMm: job.unitsPerMm,
+      modelArea: job.area,
       title: job.title,
       hidden: job.hiddenObjects,
       isLayerVisible: (layer) => !job.hidden.contains(layer.toUpperCase()),
@@ -108,19 +131,38 @@ Future<PdfChoices?> askPdfChoices(
   bool printing = false,
 }) => showDialog<PdfChoices>(
   context: context,
-  builder: (context) =>
-      _PdfDialog(spaces: c.spaces, current: c.space, printing: printing),
+  builder: (context) => _PdfDialog(
+    spaces: c.spaces,
+    current: c.space,
+    printing: printing,
+    view: c.space is CadModelSpace && !c.viewportSize.isEmpty
+        ? _viewOf(c)
+        : null,
+  ),
 );
+
+/// What the window shows of the model.
+CadBounds _viewOf(CadViewController c) {
+  final a = c.toWorld(Offset.zero);
+  final b = c.toWorld(c.viewportSize.bottomRight(Offset.zero));
+  return CadBounds()
+    ..add(a.dx, a.dy)
+    ..add(b.dx, b.dy);
+}
 
 class _PdfDialog extends StatefulWidget {
   const _PdfDialog({
     required this.spaces,
     required this.current,
     required this.printing,
+    required this.view,
   });
   final List<CadSpace> spaces;
   final CadSpace current;
   final bool printing;
+
+  /// Null while something else than the model shows.
+  final CadBounds? view;
 
   @override
   State<_PdfDialog> createState() => _PdfDialogState();
@@ -133,6 +175,16 @@ class _PdfDialogState extends State<_PdfDialog> {
       : {const CadModelSpace()};
   String? _paper;
   CadPdfColors _colors = CadPdfColors.color;
+  final _scale = TextEditingController();
+  bool _onlyView = false;
+
+  bool get _model => _chosen.contains(const CadModelSpace());
+
+  @override
+  void dispose() {
+    _scale.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +233,9 @@ class _PdfDialogState extends State<_PdfDialog> {
                 isExpanded: true,
                 decoration: InputDecoration(
                   labelText: l.pdfPaper,
-                  helperText: _paper == null ? null : l.pdfPaperFit,
+                  helperText: _paper == null || _model && _scale.text.isNotEmpty
+                      ? null
+                      : l.pdfPaperFit,
                   helperMaxLines: 3,
                 ),
                 items: [
@@ -196,6 +250,35 @@ class _PdfDialogState extends State<_PdfDialog> {
                 ],
                 onChanged: (v) => setState(() => _paper = v),
               ),
+              if (_model) ...[
+                const SizedBox(height: 16),
+                ScaleField(
+                  controller: _scale,
+                  emptyLabel: l.pdfScaleFit,
+                  helper: widget.spaces.length > 1 ? l.pdfScaleHelp : null,
+                  onChanged: () => setState(() {}),
+                ),
+                if (widget.view != null) ...[
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<bool>(
+                    initialValue: _onlyView,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l.pdfArea),
+                    items: [
+                      for (final (view, text) in [
+                        (false, l.pdfAreaAll),
+                        (true, l.pdfAreaView),
+                      ])
+                        DropdownMenuItem(
+                          value: view,
+                          child: Text(text, overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
+                    onChanged: (v) =>
+                        setState(() => _onlyView = v ?? _onlyView),
+                  ),
+                ],
+              ],
               const SizedBox(height: 16),
               DropdownButtonFormField<CadPdfColors>(
                 initialValue: _colors,
@@ -224,7 +307,11 @@ class _PdfDialogState extends State<_PdfDialog> {
           child: Text(l.cancel),
         ),
         FilledButton(
-          onPressed: _chosen.isEmpty
+          onPressed:
+              _chosen.isEmpty ||
+                  _model &&
+                      _scale.text.isNotEmpty &&
+                      scaleOf(_scale.text) == null
               ? null
               : () => Navigator.pop(
                   context,
@@ -235,6 +322,8 @@ class _PdfDialogState extends State<_PdfDialog> {
                     ],
                     paper: pdfPapers[_paper],
                     colors: _colors,
+                    scale: _model ? scaleOf(_scale.text) : null,
+                    area: _model && _onlyView ? widget.view : null,
                   ),
                 ),
           child: Text(widget.printing ? l.printPreview : l.exportButton),

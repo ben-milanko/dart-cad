@@ -12,6 +12,7 @@ import 'package:pdf_document/pdf_document.dart';
 
 import '../l10n/app_l10n.dart';
 import 'outlines.dart';
+import 'scale_field.dart';
 
 /// Whether [bytes] are a PDF. Some have a few bytes before the header.
 bool isPdf(Uint8List bytes) {
@@ -214,8 +215,6 @@ class _ImportDialogState extends State<_ImportDialog> {
   late bool _intoOpen = widget.openDrawing != null && widget.intoOpen;
   bool _text = true, _fills = true, _images = true;
 
-  static const _usual = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
-
   /// To four digits, which hides how PDFs round.
   static String _short(double v) {
     final near = v.roundToDouble();
@@ -223,10 +222,7 @@ class _ImportDialogState extends State<_ImportDialog> {
     return double.parse(v.toStringAsPrecision(4)).toString();
   }
 
-  double? get _value {
-    final v = double.tryParse(_scale.text.trim().replaceAll(',', '.'));
-    return v != null && v.isFinite && v > 0 ? v : null;
-  }
+  double? get _value => scaleOf(_scale.text);
 
   @override
   void dispose() {
@@ -297,35 +293,14 @@ class _ImportDialogState extends State<_ImportDialog> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                TextField(
+                ScaleField(
                   controller: _scale,
                   autofocus: true,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: l.importPdfScale,
-                    prefixText: '1 : ',
-                    helperText: _own != null && _scale.text == _short(_own)
-                        ? l.importPdfScaleFound
-                        : l.importPdfScaleHelp,
-                    helperMaxLines: 3,
-                    suffixIcon: PopupMenuButton<int>(
-                      tooltip: l.importPdfScale,
-                      icon: const Icon(Icons.arrow_drop_down),
-                      itemBuilder: (context) => [
-                        for (final v in _usual)
-                          PopupMenuItem(
-                            value: v,
-                            height: 36,
-                            child: Text('1 : $v'),
-                          ),
-                      ],
-                      onSelected: (v) => setState(() => _scale.text = '$v'),
-                    ),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                  onSubmitted: (_) => _done(),
+                  helper: _own != null && _scale.text == _short(_own)
+                      ? l.importPdfScaleFound
+                      : l.importPdfScaleHelp,
+                  onChanged: () => setState(() {}),
+                  onSubmitted: _done,
                 ),
                 const SizedBox(height: 16),
                 if (widget.openDrawing case final name?) ...[
