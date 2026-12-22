@@ -492,4 +492,37 @@ void main() {
       );
     });
   });
+
+  test('a long row of holes is not joined up', () {
+    // The triangles between such holes are hardly wider than a line, and
+    // their own normals point anywhere.
+    final rail = SheetMetalPart(
+      outline: rectangleLoop(0, 0, 890, 120),
+      thickness: 1.6,
+      radius: 4,
+      holes: [
+        for (var i = 0; i < 15; i++) circleLoop(39 + i * 58.0, 60, 19.05),
+      ],
+      flanges: [
+        const SheetFlange(edge: 0, length: 50),
+        SheetFlange(
+          edge: 2,
+          length: 74,
+          holes: [
+            for (var i = 0; i < 14; i++) circleLoop(60 + i * 58.0, 55, 3.8),
+          ],
+        ),
+      ],
+    ).mesh(tolerance: 0.01);
+    final v = viewOf(rail, ViewDirection.isoSouthWest);
+    final along = CadVec3(math.cos(math.pi / 6), math.sin(math.pi / 6));
+    final lines = [
+      for (final e in v.lines[ViewLine.visible]!.whereType<CadLine>())
+        if ((e.end - e.start).normalized().dot(along).abs() > 0.99) e,
+    ];
+    expect(lines, isNotEmpty);
+    for (final e in lines) {
+      expect((e.end - e.start).length, closeTo(890 * math.sqrt(2 / 3), 0.01));
+    }
+  });
 }
