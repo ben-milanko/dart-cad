@@ -141,4 +141,32 @@ void main() {
       });
     }
   });
+
+  group('page setup', () {
+    for (final v in DwgVersion.all) {
+      test('$v', () {
+        final b = DwgBuild(v)..standardTables();
+        b.layout(
+          H.layoutObj,
+          'Sheet',
+          1,
+          H.paper,
+          flags: 4 | 16,
+          rotation: 1,
+          plotType: 4,
+          standardScale: 0,
+          offset: const CadVec3(7, 8),
+          window: (const CadVec3(-1, -2), const CadVec3(30, 40)),
+        );
+        final page = DwgDrawingBuilder(b.toFile()).build().layouts.single.page!;
+        // The fixture's paper is 297 by 210 with margins 0, 1, 2 and 3.
+        expect((page.width, page.height), (210, 297));
+        expect((page.left, page.bottom, page.right, page.top), (1, 2, 3, 0));
+        expect((page.offsetX, page.offsetY), (7, 8));
+        expect((page.centered, page.scaleToFit), (true, true));
+        expect(page.area, CadPlotArea.window);
+        expect('${page.window}', 'CadBounds(-1.0, -2.0, 30.0, 40.0)');
+      });
+    }
+  });
 }

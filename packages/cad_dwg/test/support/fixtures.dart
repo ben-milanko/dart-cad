@@ -128,29 +128,35 @@ extension Tables on DwgBuild {
     double paper = 1,
     double drawn = 1,
     double width = 297,
+    int flags = 0,
+    int rotation = 0,
+    int plotType = 5,
+    int standardScale = 16,
+    CadVec3 offset = CadVec3.zero,
+    (CadVec3, CadVec3) window = (CadVec3.zero, CadVec3.zero),
   }) {
     final o = obj(type ?? DwgType.layout, handle)..object(owner: 5);
     final d = o.d;
     o.tv('setup');
     o.tv('printer');
-    d.bs(0);
+    d.bs(flags);
     for (var i = 0; i < 4; i++) {
       d.bd(i.toDouble());
     }
     d.bd(width);
     d.bd(210);
     o.tv('A4');
-    d.bd2(const CadVec3(0, 0));
+    d.bd2(offset);
     d.bs(paperUnits);
-    d.bs(0);
-    d.bs(0);
-    d.bd2(const CadVec3(0, 0));
-    d.bd2(const CadVec3(0, 0));
+    d.bs(rotation);
+    d.bs(plotType);
+    d.bd2(window.$1);
+    d.bd2(window.$2);
     if (!version.isR2004Plus) d.t('');
     d.bd(paper);
     d.bd(drawn);
     o.tv('style.ctb');
-    d.bs(0);
+    d.bs(standardScale);
     d.bd(1);
     d.bd2(const CadVec3(0, 0));
     if (version.isR2004Plus) {

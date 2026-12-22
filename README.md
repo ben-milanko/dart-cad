@@ -41,6 +41,7 @@ it.
 | `cad_dxf` | DXF reader (ASCII R12 to 2018, binary) into `cad_model`, and an AutoCAD 2000 (`AC1015`) DXF writer from it. |
 | `cad_graphics` | Drawing to display list: block/cell expansion, ByLayer/ByBlock resolution, linetypes, curve tessellation, extents. Primitives remember the entity they came from. |
 | `cad_edit` | Editing: transforms for every entity type, grips, object snaps, picking and window/crossing selection, trim/extend/fillet/explode/array, and an undoable edit session. |
+| `cad_pdf` | Vector PDF export: a page per layout at its paper size and plot scale, with lineweights, colours and searchable text. |
 | `dart_cad_viewer` | Flutter widgets: `CadView` (pan/zoom, selection, grips, object snaps, command previews, measuring, keyboard control) and `CadLayerList` (filter, solo), driven by a `CadViewController` that runs the AutoCAD-style commands. The only package that imports Flutter. |
 
 The DartCAD app in `app/` puts these together for desktop, mobile and the

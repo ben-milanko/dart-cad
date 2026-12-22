@@ -112,6 +112,7 @@
           <tr><td><code>cad_dxf</code></td><td>DXF reader (ASCII R12 to 2018, and binary) and AutoCAD 2000 (<code>AC1015</code>) writer: <code>readDxf</code>, <code>writeDxf</code>, <code>encodeDxf</code>.</td></tr>
           <tr><td><code>cad_graphics</code></td><td>Drawing to display list: block and cell expansion, ByLayer/ByBlock resolution, linetypes, hatches, curve tessellation and extents. Each primitive remembers the entity it came from.</td></tr>
           <tr><td><code>cad_edit</code></td><td>Editing: transforms for every entity type, grips, object snaps, picking and window/crossing selection, trim, extend, fillet, explode, arrays, and an undoable <code>CadEditSession</code>.</td></tr>
+          <tr><td><code>cad_pdf</code></td><td>Vector PDF export: a page per layout at its paper size and plot scale, with lineweights, colours and searchable text: <code>exportCadPdf(drawing)</code>.</td></tr>
           <tr><td><code>dart_cad_viewer</code></td><td>Flutter widgets: <code>CadView</code> (pan and zoom, selection, grips, snaps, command previews, measuring, keyboard control) and <code>CadLayerList</code>, driven by a <code>CadViewController</code> that runs the AutoCAD-style commands.</td></tr>
         </tbody>
       </table>
@@ -132,7 +133,8 @@
   <span class="t">cad_dgn</span>: {<span class="t">path</span>: <span class="s">../dart-cad/packages/cad_dgn</span>}
   <span class="t">cad_dxf</span>: {<span class="t">path</span>: <span class="s">../dart-cad/packages/cad_dxf</span>}
   <span class="t">cad_graphics</span>: {<span class="t">path</span>: <span class="s">../dart-cad/packages/cad_graphics</span>}
-  <span class="t">cad_edit</span>: {<span class="t">path</span>: <span class="s">../dart-cad/packages/cad_edit</span>}</pre>
+  <span class="t">cad_edit</span>: {<span class="t">path</span>: <span class="s">../dart-cad/packages/cad_edit</span>}
+  <span class="t">cad_pdf</span>: {<span class="t">path</span>: <span class="s">../dart-cad/packages/cad_pdf</span>}</pre>
     </div>
     <p>A pure-Dart tool that only reads and writes files needs just <code>cad_model</code> and the readers or writer
       it uses.</p>
