@@ -83,6 +83,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get overwriteUnreadable => 'บางส่วนของไฟล์นี้อ่านไม่ได้และจะสูญหาย';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'การเปลี่ยนแปลงที่บันทึกเป็น DGN ไม่ได้: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'การบันทึกเป็น DGN เป็นความสามารถใหม่ โปรดตรวจสอบไฟล์ที่บันทึกใน MicroStation ก่อนนำไปใช้งานจริง';
+
+  @override
   String get saveCopy => 'บันทึกสำเนา…';
 
   @override
@@ -96,6 +105,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get dxfFileType => 'แบบ DXF';
+
+  @override
+  String get dgnFileType => 'แบบ DGN';
 
   @override
   String get drawingsFileType => 'แบบ';
@@ -226,6 +238,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'บันทึกเป็น DXF…';
+
+  @override
+  String get saveAsDgn => 'บันทึกเป็น DGN…';
 
   @override
   String get addShxFonts => 'เพิ่มฟอนต์ SHX…';
@@ -1165,4 +1180,22 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get paperLandscape => 'แนวนอน';
+
+  @override
+  String get solidUnion => 'รวม';
+
+  @override
+  String get solidSubtraction => 'ลบออก';
+
+  @override
+  String get solidIntersection => 'ส่วนร่วม';
+
+  @override
+  String get solidPickOther => 'คลิกทรงตันที่ต้องการนำมารวม';
+
+  @override
+  String get solidPickTool => 'คลิกทรงตันที่ต้องการตัดออก';
+
+  @override
+  String get solidSeparate => 'แยกออก';
 }

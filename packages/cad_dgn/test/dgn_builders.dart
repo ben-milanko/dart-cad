@@ -175,6 +175,7 @@ Uint8List buildCfb(
   bool difat = false,
   int miniSectorShift = 6,
   bool emptyDirectory = false,
+  List<String> storages = const [],
 }) {
   // Directory tree.
   final entries = <_Dir>[_Dir('Root Entry', 5)];
@@ -197,6 +198,9 @@ Uint8List buildCfb(
 
   for (final s in streams.entries) {
     node(s.key).data = s.value;
+  }
+  for (final s in storages) {
+    node(s).type = 1;
   }
   for (var i = 0; i < entries.length; i++) {
     entries[i].index = i;
@@ -342,7 +346,7 @@ Uint8List buildCfb(
 class _Dir {
   _Dir(this.name, this.type);
   final String name;
-  final int type;
+  int type;
   final children = <_Dir>[];
   Uint8List? data;
   int index = 0;
@@ -410,7 +414,7 @@ Uint8List v8Element({
     0,
     (type & 0xFF) | (header ? 0x20000000 : 0) | (component ? 0x40000000 : 0),
   );
-  w.u32(4, (total - 4) ~/ 2);
+  w.u32(4, total ~/ 2);
   w.u32(8, size ~/ 2);
   w.u32(12, level);
   w.u32(16, id);
@@ -498,12 +502,14 @@ Uint8List v8StyleScaleLinkage(double scale) {
   return v8Linkage(0x79F9, p);
 }
 
-/// An element stream: a 16-byte header then zlib data (a u32, then the
-/// elements back to back).
+/// An element stream: a 16-byte header then zlib data (each element after a
+/// u32 of 0).
 Uint8List v8Stream(List<Uint8List> elements, {bool zlibOnly = false}) {
-  final data = BytesBuilder()..add(Uint8List(4));
+  final data = BytesBuilder();
   for (final e in elements) {
-    data.add(e);
+    data
+      ..add(Uint8List(4))
+      ..add(e);
   }
   final z = const ZLibEncoder().encodeBytes(data.takeBytes());
   if (zlibOnly) return Uint8List.fromList(z);
@@ -552,6 +558,7 @@ class V8Model {
     this.graphics = const [],
     this.control = const [],
     this.headerStream,
+    this.noStream = false,
   });
 
   /// Model header element (see [v8ModelHeader]); null for no `Dgn~Mh`.
@@ -561,6 +568,9 @@ class V8Model {
   final Uint8List? headerStream;
   final List<Uint8List> graphics;
   final List<Uint8List> control;
+
+  /// Leaves the storage for graphics empty.
+  final bool noStream;
 }
 
 /// A whole V8 design file.
@@ -572,6 +582,7 @@ Uint8List v8File({
   final streams = <String, Uint8List>{
     if (nonModel.isNotEmpty) r'Dgn^Nm/$1': v8Stream(nonModel),
   };
+  final storages = <String>[];
   for (var i = 0; i < models.length; i++) {
     final m = models[i];
     final folder = 'Dgn-Md/#${i.toRadixString(16).padLeft(6, '0')}';
@@ -579,11 +590,15 @@ Uint8List v8File({
         m.headerStream ??
         (m.header == null ? null : v8ModelHeaderStream(m.header!));
     if (hs != null) streams['$folder/Dgn~Mh'] = hs;
-    streams['$folder/Dgn^G/\$1'] = v8Stream(m.graphics);
+    if (m.noStream) {
+      storages.add('$folder/Dgn^G');
+    } else {
+      streams['$folder/Dgn^G/\$1'] = v8Stream(m.graphics);
+    }
     if (m.control.isNotEmpty) {
       streams['$folder/Dgn^C/\$1'] = v8Stream(m.control);
     }
   }
   streams.addAll(extraStreams);
-  return buildCfb(streams);
+  return buildCfb(streams, storages: storages);
 }
