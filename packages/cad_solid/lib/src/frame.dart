@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cad_model/cad_model.dart';
 
 /// A right-handed coordinate system in space.
@@ -34,6 +36,17 @@ extension RigidMotion on Frame3 {
     moveVector(f.z),
   );
 
+  /// The motion that undoes this one.
+  Frame3 get inverse {
+    final o = origin * -1;
+    return Frame3(
+      CadVec3(o.dot(x), o.dot(y), o.dot(z)),
+      CadVec3(x.x, y.x, z.x),
+      CadVec3(x.y, y.y, z.y),
+      CadVec3(x.z, y.z, z.z),
+    );
+  }
+
   /// [p] in this frame's coordinates.
   CadVec3 local(CadVec3 p) {
     final d = p - origin;
@@ -49,4 +62,16 @@ Frame3 frameAt(CadVec3 origin, CadVec3 z, [CadVec3? x]) {
   if (x == null || side.length < 1e-9 * x.length) side = ocsAxes(up).$1;
   side = side.normalized();
   return Frame3(origin, side, up.cross(side).normalized(), up);
+}
+
+/// The motion that turns things by [angle] radians about the line through
+/// [point] along [axis], counter-clockwise seen from the end it points to.
+Frame3 turnAbout(CadVec3 point, CadVec3 axis, double angle) {
+  final k = axis.normalized();
+  final c = math.cos(angle), s = math.sin(angle);
+  CadVec3 turn(CadVec3 v) => v * c + k.cross(v) * s + k * (k.dot(v) * (1 - c));
+  final x = turn(Frame3.world.x).normalized();
+  final z = turn(Frame3.world.z);
+  final up = (z - x * z.dot(x)).normalized();
+  return Frame3(point - turn(point), x, up.cross(x), up);
 }

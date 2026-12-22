@@ -342,5 +342,19 @@
   "solidPickTool": "जिस ठोस को काटकर हटाना है उस पर क्लिक करें।",
   "solidSeparate": "अलग करें",
   "solidPickEdges": "पहले दृश्य में किनारों पर क्लिक करें।",
-  "solidRestoreEdges": "किनारे पुनर्स्थापित करें"
+  "solidRestoreEdges": "किनारे पुनर्स्थापित करें",
+  "view3d": "3D दृश्य",
+  "backToPlan": "प्लान पर वापस",
+  "viewFrom": "यहाँ से देखें",
+  "viewSouthwest": "दक्षिण-पश्चिम आइसोमेट्रिक",
+  "viewSoutheast": "दक्षिण-पूर्व आइसोमेट्रिक",
+  "viewNortheast": "उत्तर-पूर्व आइसोमेट्रिक",
+  "viewNorthwest": "उत्तर-पश्चिम आइसोमेट्रिक",
+  "viewBottom": "नीचे",
+  "viewBack": "पीछे",
+  "viewLeft": "बाएँ",
+  "styleWireframe": "वायरफ़्रेम",
+  "styleHidden": "छिपी रेखाएँ",
+  "styleShaded": "छायांकित",
+  "styleShadedWithEdges": "किनारों सहित छायांकित"
 }

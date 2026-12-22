@@ -1828,4 +1828,28 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER funktioniert mit Linien und mit zwei Segmenten einer 2D-Polylinie.';
+
+  @override
+  String get keywordArea => 'Fläche';
+
+  @override
+  String get keywordDimensions => 'Abmessungen';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Linienbreite angeben <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Fläche des Rechtecks eingeben';
+
+  @override
+  String get promptRectWidth => 'Breite des Rechtecks angeben';
+
+  @override
+  String get promptRectHeight => 'Höhe des Rechtecks angeben';
+
+  @override
+  String get promptRectSide =>
+      'Auf die Seite der Ecke klicken, auf der das Rechteck liegen soll';
 }

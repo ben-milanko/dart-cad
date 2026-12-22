@@ -22,6 +22,8 @@ void fitDimensionText(List<CadPrimitive> prims, int start) {
   for (var i = start; i < prims.length; i++) {
     final t = prims[i];
     if (t is! CadTextRun || t.fitWidth > 0) continue;
+    // In space, a text on a tilted plane has other coordinates than lines.
+    if (t.spatial?.plane case final p? when p.i < 1 - 1e-9) continue;
     if (_room(t, prims, start) case final room?) {
       // In a break the text was one line; a wider font must not wrap it.
       prims[i] = t.limitedTo(room, oneLine: true);

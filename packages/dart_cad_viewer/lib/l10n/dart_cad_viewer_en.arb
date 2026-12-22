@@ -2364,5 +2364,38 @@
   "noteChamferUnsupported": "CHAMFER works on lines, and on two segments of one 2D polyline.",
   "@noteChamferUnsupported": {
     "description": "Note when CHAMFER is used on another kind of object. CHAMFER is the command's name."
+  },
+  "keywordArea": "Area",
+  "@keywordArea": {
+    "description": "Command option (RECTANG): give the area of the rectangle."
+  },
+  "keywordDimensions": "Dimensions",
+  "@keywordDimensions": {
+    "description": "Command option (RECTANG): give the width and height of the rectangle."
+  },
+  "promptLineWidth": "Specify line width <{width}>",
+  "@promptLineWidth": {
+    "description": "Command prompt (RECTANG): how wide the lines of the rectangle are drawn. The value in <> is what Enter keeps.",
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "promptRectArea": "Enter area of the rectangle",
+  "@promptRectArea": {
+    "description": "Command prompt (RECTANG, Area option), in square drawing units."
+  },
+  "promptRectWidth": "Specify width of the rectangle",
+  "@promptRectWidth": {
+    "description": "Command prompt (RECTANG): the size from left to right, not the line width."
+  },
+  "promptRectHeight": "Specify height of the rectangle",
+  "@promptRectHeight": {
+    "description": "Command prompt (RECTANG): the size from bottom to top."
+  },
+  "promptRectSide": "Click on the side of the corner where the rectangle goes",
+  "@promptRectSide": {
+    "description": "Command prompt (RECTANG): the size is known, and a click tells which side of the first corner the rectangle lies on."
   }
 }

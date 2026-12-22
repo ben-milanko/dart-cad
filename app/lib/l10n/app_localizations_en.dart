@@ -1213,6 +1213,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get solidRestoreEdges => 'Restore edges';
+
+  @override
+  String get view3d => '3D view';
+
+  @override
+  String get backToPlan => 'Back to plan';
+
+  @override
+  String get viewFrom => 'View from';
+
+  @override
+  String get viewSouthwest => 'Southwest isometric';
+
+  @override
+  String get viewSoutheast => 'Southeast isometric';
+
+  @override
+  String get viewNortheast => 'Northeast isometric';
+
+  @override
+  String get viewNorthwest => 'Northwest isometric';
+
+  @override
+  String get viewBottom => 'Bottom';
+
+  @override
+  String get viewBack => 'Back';
+
+  @override
+  String get viewLeft => 'Left';
+
+  @override
+  String get styleWireframe => 'Wireframe';
+
+  @override
+  String get styleHidden => 'Hidden line';
+
+  @override
+  String get styleShaded => 'Shaded';
+
+  @override
+  String get styleShadedWithEdges => 'Shaded with edges';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2420,6 +2462,48 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidRestoreEdges => 'Restore edges';
+
+  @override
+  String get view3d => '3D view';
+
+  @override
+  String get backToPlan => 'Back to plan';
+
+  @override
+  String get viewFrom => 'View from';
+
+  @override
+  String get viewSouthwest => 'Southwest isometric';
+
+  @override
+  String get viewSoutheast => 'Southeast isometric';
+
+  @override
+  String get viewNortheast => 'Northeast isometric';
+
+  @override
+  String get viewNorthwest => 'Northwest isometric';
+
+  @override
+  String get viewBottom => 'Bottom';
+
+  @override
+  String get viewBack => 'Back';
+
+  @override
+  String get viewLeft => 'Left';
+
+  @override
+  String get styleWireframe => 'Wireframe';
+
+  @override
+  String get styleHidden => 'Hidden line';
+
+  @override
+  String get styleShaded => 'Shaded';
+
+  @override
+  String get styleShadedWithEdges => 'Shaded with edges';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3627,4 +3711,46 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidRestoreEdges => 'Restore edges';
+
+  @override
+  String get view3d => '3D view';
+
+  @override
+  String get backToPlan => 'Back to plan';
+
+  @override
+  String get viewFrom => 'View from';
+
+  @override
+  String get viewSouthwest => 'Southwest isometric';
+
+  @override
+  String get viewSoutheast => 'Southeast isometric';
+
+  @override
+  String get viewNortheast => 'Northeast isometric';
+
+  @override
+  String get viewNorthwest => 'Northwest isometric';
+
+  @override
+  String get viewBottom => 'Bottom';
+
+  @override
+  String get viewBack => 'Back';
+
+  @override
+  String get viewLeft => 'Left';
+
+  @override
+  String get styleWireframe => 'Wireframe';
+
+  @override
+  String get styleHidden => 'Hidden line';
+
+  @override
+  String get styleShaded => 'Shaded';
+
+  @override
+  String get styleShadedWithEdges => 'Shaded with edges';
 }

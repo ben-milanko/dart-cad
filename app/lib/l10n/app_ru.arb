@@ -342,5 +342,19 @@
   "solidPickTool": "Щёлкните тело, которое нужно вычесть.",
   "solidSeparate": "Разделить",
   "solidPickEdges": "Сначала щёлкните рёбра на виде.",
-  "solidRestoreEdges": "Восстановить рёбра"
+  "solidRestoreEdges": "Восстановить рёбра",
+  "view3d": "3D-вид",
+  "backToPlan": "Вернуться к плану",
+  "viewFrom": "Вид с",
+  "viewSouthwest": "ЮЗ изометрия",
+  "viewSoutheast": "ЮВ изометрия",
+  "viewNortheast": "СВ изометрия",
+  "viewNorthwest": "СЗ изометрия",
+  "viewBottom": "Снизу",
+  "viewBack": "Сзади",
+  "viewLeft": "Слева",
+  "styleWireframe": "Каркас",
+  "styleHidden": "Скрытые линии",
+  "styleShaded": "Тонированный",
+  "styleShadedWithEdges": "Тонированный с кромками"
 }

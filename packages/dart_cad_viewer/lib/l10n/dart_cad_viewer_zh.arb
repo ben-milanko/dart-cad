@@ -524,5 +524,12 @@
   "helpLeader": "带注释的箭头",
   "promptPolyline2d": "选择二维多段线",
   "noteCornersCut": "已更改的角：{done}，保持不变：{left}",
-  "noteChamferUnsupported": "CHAMFER 适用于直线，以及同一条二维多段线的两个线段。"
+  "noteChamferUnsupported": "CHAMFER 适用于直线，以及同一条二维多段线的两个线段。",
+  "keywordArea": "面积",
+  "keywordDimensions": "尺寸",
+  "promptLineWidth": "指定线宽度 <{width}>",
+  "promptRectArea": "输入矩形的面积",
+  "promptRectWidth": "指定矩形的宽度",
+  "promptRectHeight": "指定矩形的高度",
+  "promptRectSide": "在角点的一侧单击以放置矩形"
 }

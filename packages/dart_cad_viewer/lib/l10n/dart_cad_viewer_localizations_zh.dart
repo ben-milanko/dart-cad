@@ -1749,6 +1749,29 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteChamferUnsupported => 'CHAMFER 适用于直线，以及同一条二维多段线的两个线段。';
+
+  @override
+  String get keywordArea => '面积';
+
+  @override
+  String get keywordDimensions => '尺寸';
+
+  @override
+  String promptLineWidth(String width) {
+    return '指定线宽度 <$width>';
+  }
+
+  @override
+  String get promptRectArea => '输入矩形的面积';
+
+  @override
+  String get promptRectWidth => '指定矩形的宽度';
+
+  @override
+  String get promptRectHeight => '指定矩形的高度';
+
+  @override
+  String get promptRectSide => '在角点的一侧单击以放置矩形';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3492,4 +3515,27 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteChamferUnsupported => 'CHAMFER 適用於線，以及同一條 2D 聚合線的兩個線段。';
+
+  @override
+  String get keywordArea => '面積';
+
+  @override
+  String get keywordDimensions => '尺寸';
+
+  @override
+  String promptLineWidth(String width) {
+    return '指定線條寬度 <$width>';
+  }
+
+  @override
+  String get promptRectArea => '輸入矩形的面積';
+
+  @override
+  String get promptRectWidth => '指定矩形的寬度';
+
+  @override
+  String get promptRectHeight => '指定矩形的高度';
+
+  @override
+  String get promptRectSide => '在角點的一側按一下以放置矩形';
 }

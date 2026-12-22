@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'bit_reader.dart';
 import 'dwg_file.dart';
 import 'header_vars.dart';
+import 'int64.dart';
 import 'limits.dart';
 
 /// Decompresses the R2004 LZ77 variant (spec 4.7) from [src] into [dst]
@@ -208,7 +209,7 @@ class R2004Sections {
       throw DwgFormatException('bad R2004 file header id "$id"');
     }
     final h = ByteData.sublistView(hdr);
-    final pageMapAddr = h.getUint64(0x54, Endian.little) + 0x100;
+    final pageMapAddr = h.int64At(0x54) + 0x100;
     final sectionMapId = h.getUint32(0x5C, Endian.little);
 
     // Section page map: (page number, size) running from 0x100.
@@ -237,7 +238,7 @@ class R2004Sections {
     var p = 0x14;
     final sections = <String, _SectionInfo>{};
     for (var n = 0; n < count && p + 0x60 <= sm.length; n++) {
-      final size = s.getUint64(p, Endian.little);
+      final size = s.int64At(p);
       final pageCount = s.getUint32(p + 0x08, Endian.little);
       final maxPageSize = s.getUint32(p + 0x0C, Endian.little);
       final compressed = s.getUint32(p + 0x14, Endian.little) == 2;
@@ -253,7 +254,7 @@ class R2004Sections {
         pages.add((
           s.getInt32(p, Endian.little),
           s.getUint32(p + 4, Endian.little),
-          s.getUint64(p + 8, Endian.little),
+          s.int64At(p + 8),
         ));
         p += 16;
       }
@@ -414,6 +415,7 @@ DwgFile readR2004Container(Uint8List bytes, DwgVersion version) {
       headerSection(),
       extraSizeWord: (version.isR2010Plus && maint > 3) || version.isR2018Plus,
     ),
+    readSolidStore: () => secs.section('AcDb:AcDsPrototype_1b'),
     warnings: warnings,
   );
 }

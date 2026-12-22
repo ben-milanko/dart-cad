@@ -67,6 +67,8 @@ SolidFace? _join(SolidFace f, SolidFace g, double tolerance) {
   if (s is SphereSurface && s.frame.z.cross(t.frame.z).length > 1e-9) {
     return null;
   }
+  // Its chart only reaches as far as the loft it was made for.
+  if (s is LoftSurface && !identical(s, t)) return null;
   // The same way out?
   if (f.normal(q).dot(g.normal(q)) < 0) return null;
   final Surface surface;

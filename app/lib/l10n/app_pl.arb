@@ -342,5 +342,19 @@
   "solidPickTool": "Kliknij bryłę do odjęcia.",
   "solidSeparate": "Rozdziel",
   "solidPickEdges": "Najpierw kliknij krawędzie w widoku.",
-  "solidRestoreEdges": "Przywróć krawędzie"
+  "solidRestoreEdges": "Przywróć krawędzie",
+  "view3d": "Widok 3D",
+  "backToPlan": "Wróć do rzutu",
+  "viewFrom": "Widok z",
+  "viewSouthwest": "Izometria płd.-zach.",
+  "viewSoutheast": "Izometria płd.-wsch.",
+  "viewNortheast": "Izometria płn.-wsch.",
+  "viewNorthwest": "Izometria płn.-zach.",
+  "viewBottom": "Dół",
+  "viewBack": "Tył",
+  "viewLeft": "Lewa",
+  "styleWireframe": "Model krawędziowy",
+  "styleHidden": "Linie ukryte",
+  "styleShaded": "Cieniowany",
+  "styleShadedWithEdges": "Cieniowany z krawędziami"
 }
