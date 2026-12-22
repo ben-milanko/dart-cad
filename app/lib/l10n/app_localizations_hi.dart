@@ -1028,4 +1028,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode। सेटिंग के लिए राइट-क्लिक करें';
   }
+
+  @override
+  String get viewportLeave => 'शीट पर वापस जाएँ';
 }

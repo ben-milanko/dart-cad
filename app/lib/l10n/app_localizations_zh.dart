@@ -1012,6 +1012,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode。右键单击可进行设置';
   }
+
+  @override
+  String get viewportLeave => '返回图纸';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2018,4 +2021,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String statusMenuTooltip(String mode) {
     return '$mode。按一下右鍵可進行設定';
   }
+
+  @override
+  String get viewportLeave => '返回圖紙';
 }

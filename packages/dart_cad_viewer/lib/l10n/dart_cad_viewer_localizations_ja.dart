@@ -1522,4 +1522,19 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteHeightIgnored => 'Z 値は無視されました';
+
+  @override
+  String get helpMspace => 'レイアウトのビューポート内でモデルを編集';
+
+  @override
+  String get helpPspace => 'ビューポートからレイアウトに戻る';
+
+  @override
+  String get noteNoViewport => 'このレイアウトには作業できるビューポートがありません。MVIEW で作成してください。';
+
+  @override
+  String get freezeInViewport => 'このビューポートでフリーズ';
+
+  @override
+  String get thawInViewport => 'このビューポートでフリーズ解除';
 }

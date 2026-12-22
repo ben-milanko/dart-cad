@@ -464,5 +464,10 @@
   "osnapTangent": "สัมผัส",
   "osnapNone": "ไม่มี",
   "noteNoSnap": "ไม่พบที่นี่: {snap}",
-  "noteHeightIgnored": "ค่า Z ถูกละเว้น"
+  "noteHeightIgnored": "ค่า Z ถูกละเว้น",
+  "helpMspace": "ทำงานกับโมเดลในวิวพอร์ตของเลย์เอาต์",
+  "helpPspace": "กลับจากวิวพอร์ตไปที่เลย์เอาต์",
+  "noteNoViewport": "เลย์เอาต์นี้ไม่มีวิวพอร์ตให้ทำงาน วาดด้วย MVIEW",
+  "freezeInViewport": "ตรึงในวิวพอร์ตนี้",
+  "thawInViewport": "เลิกตรึงในวิวพอร์ตนี้"
 }

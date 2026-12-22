@@ -1024,6 +1024,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. Right-click for settings';
   }
+
+  @override
+  String get viewportLeave => 'Back to the sheet';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2042,6 +2045,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String statusMenuTooltip(String mode) {
     return '$mode. Right-click for settings';
   }
+
+  @override
+  String get viewportLeave => 'Back to the sheet';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3060,4 +3066,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String statusMenuTooltip(String mode) {
     return '$mode. Right-click for settings';
   }
+
+  @override
+  String get viewportLeave => 'Back to the sheet';
 }

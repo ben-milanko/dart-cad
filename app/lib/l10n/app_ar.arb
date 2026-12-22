@@ -283,5 +283,6 @@
   "solidNeedsOutline": "حدد أولاً محيطًا مغلقًا.",
   "statusTrack": "تتبع",
   "statusTrackTooltip": "تتبع الالتقاط بالكائن (F11)",
-  "statusMenuTooltip": "{mode}. انقر بالزر الأيمن للإعدادات"
+  "statusMenuTooltip": "{mode}. انقر بالزر الأيمن للإعدادات",
+  "viewportLeave": "العودة إلى الورقة"
 }

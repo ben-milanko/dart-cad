@@ -283,5 +283,6 @@
   "solidNeedsOutline": "Najpierw wybierz zamknięty kontur.",
   "statusTrack": "ŚLEDZENIE",
   "statusTrackTooltip": "Śledzenie lokalizacji względem obiektów (F11)",
-  "statusMenuTooltip": "{mode}. Kliknij prawym przyciskiem, aby otworzyć ustawienia"
+  "statusMenuTooltip": "{mode}. Kliknij prawym przyciskiem, aby otworzyć ustawienia",
+  "viewportLeave": "Wróć do arkusza"
 }

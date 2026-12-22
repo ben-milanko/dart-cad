@@ -1015,4 +1015,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode คลิกขวาเพื่อตั้งค่า';
   }
+
+  @override
+  String get viewportLeave => 'กลับไปที่แผ่นงาน';
 }

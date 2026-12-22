@@ -464,5 +464,10 @@
   "osnapTangent": "切点",
   "osnapNone": "无",
   "noteNoSnap": "此处未找到：{snap}",
-  "noteHeightIgnored": "已忽略 Z 值"
+  "noteHeightIgnored": "已忽略 Z 值",
+  "helpMspace": "在布局的视口中编辑模型",
+  "helpPspace": "从视口返回布局",
+  "noteNoViewport": "此布局没有可编辑的视口。请用 MVIEW 绘制一个。",
+  "freezeInViewport": "在此视口中冻结",
+  "thawInViewport": "在此视口中解冻"
 }

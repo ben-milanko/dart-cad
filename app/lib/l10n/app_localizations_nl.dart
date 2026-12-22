@@ -1028,4 +1028,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. Klik met rechts voor instellingen';
   }
+
+  @override
+  String get viewportLeave => 'Terug naar het blad';
 }

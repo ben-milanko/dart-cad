@@ -1345,5 +1345,9 @@
         "type": "String"
       }
     }
+  },
+  "viewportLeave": "Back to the sheet",
+  "@viewportLeave": {
+    "description": "Status bar: tooltip of the button that stops working in a viewport and goes back to the layout round it."
   }
 }

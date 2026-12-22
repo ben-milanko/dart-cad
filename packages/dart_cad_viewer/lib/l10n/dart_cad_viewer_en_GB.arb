@@ -464,5 +464,10 @@
   "osnapTangent": "Tangent",
   "osnapNone": "None",
   "noteNoSnap": "Not found here: {snap}",
-  "noteHeightIgnored": "The Z value was ignored"
+  "noteHeightIgnored": "The Z value was ignored",
+  "helpMspace": "Work on the model in a viewport of the layout",
+  "helpPspace": "Go back from a viewport to the layout",
+  "noteNoViewport": "This layout has no viewport to work in. Draw one with MVIEW.",
+  "freezeInViewport": "Freeze in this viewport",
+  "thawInViewport": "Thaw in this viewport"
 }

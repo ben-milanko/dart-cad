@@ -41,7 +41,15 @@ void main() {
   test('commandFor knows every alias in commandHelp', () {
     final c = _ctl();
     for (final (name, alias, _) in commandHelp) {
-      if (const {'UNDO', 'REDO', 'ZOOM', 'DIST', 'FIND'}.contains(name)) {
+      if (const {
+        'UNDO',
+        'REDO',
+        'ZOOM',
+        'DIST',
+        'FIND',
+        'MSPACE',
+        'PSPACE',
+      }.contains(name)) {
         continue;
       }
       expect(commandFor(name, c), isNotNull, reason: name);

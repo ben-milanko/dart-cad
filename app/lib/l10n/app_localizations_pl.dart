@@ -1035,4 +1035,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. Kliknij prawym przyciskiem, aby otworzyć ustawienia';
   }
+
+  @override
+  String get viewportLeave => 'Wróć do arkusza';
 }
