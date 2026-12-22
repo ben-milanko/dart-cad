@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:cad_model/cad_model.dart';
 
 import 'dxf_common.dart';
+import 'dxf_data.dart';
+import 'dxf_tags.dart';
 
 /// Writes [drawing] as an AutoCAD 2000 (AC1015) ASCII DXF.
 ///
@@ -11,6 +13,9 @@ import 'dxf_common.dart';
 /// unique handles and owner (330) links. Names that AutoCAD would reject
 /// are sanitised, and layers, linetypes, text styles and blocks that
 /// entities reference but the drawing lacks are added with defaults.
+///
+/// The file replaces whatever it was read from: check [CadDrawing.omitted]
+/// and [CadDrawing.simplified] before writing over the original.
 String writeDxf(CadDrawing drawing) => _DxfWriter(drawing).write();
 
 /// [writeDxf] as bytes. The text is pure ASCII (non-ASCII characters are
@@ -49,6 +54,16 @@ class _Out {
 
   @override
   String toString() => b.toString();
+}
+
+/// The IMAGEDEF object for one image file, and the images showing it.
+class _ImageDef {
+  _ImageDef(this.handle, this.first);
+  final int handle;
+  final CadImage first;
+
+  /// (image, reactor) handles.
+  final users = <(int, int)>[];
 }
 
 /// Assigns table names that AutoCAD accepts: invalid characters become
@@ -99,25 +114,36 @@ class _BlockOut {
   _BlockOut(this.name, this.entities)
     : base = CadVec3.zero,
       xref = false,
-      xrefPath = '';
+      xrefPath = '',
+      attdefs = const [];
   _BlockOut.of(this.name, CadBlock b)
     : entities = b.entities,
       base = b.basePoint,
       xref = b.isXref,
-      xrefPath = b.xrefPath;
+      xrefPath = b.xrefPath,
+      attdefs = b.attributeDefinitions;
 
   final String name;
   final List<CadEntity> entities;
   final CadVec3 base;
   final bool xref;
   final String xrefPath;
+  final List<CadAttributeDefinition> attdefs;
   int record = 0, begin = 0, end = 0, layout = 0;
   bool paper = false;
 }
 
 class _LayoutOut {
-  _LayoutOut(this.name, this.block, this.tabOrder, this.unitsPerMm);
-  final String name;
+  _LayoutOut(
+    this.name,
+    this.source,
+    this.block,
+    this.tabOrder,
+    this.unitsPerMm,
+  );
+
+  /// Output name, and the drawing's own.
+  final String name, source;
   final _BlockOut block;
   int tabOrder;
   final double? unitsPerMm;
@@ -135,6 +161,13 @@ class _DxfWriter {
   final _ltypes = _Names();
   final _styles = _Names();
   final _blocks = _Names(allowStar: true);
+  final _dimStyles = _Names();
+  final _dimStyleHandles = <String, int>{};
+  final _images = <String, _ImageDef>{};
+  late final DxfDrawingData _data = switch (d.formatData) {
+    final DxfDrawingData x => x,
+    _ => DxfDrawingData(),
+  };
   final _layerHandles = <String, int>{};
   final _styleHandles = <String, int>{};
   final _ltypeHandles = <String, int>{};
@@ -182,6 +215,10 @@ class _DxfWriter {
         'Continuous' => 0x16,
         _ => _alloc(),
       };
+    }
+    for (final s in _dimStyles.order) {
+      final name = _dimStyles[s];
+      _dimStyleHandles[name] = name == 'Standard' ? 0x27 : _alloc();
     }
     _model
       ..record = 0x1F
@@ -252,6 +289,22 @@ class _DxfWriter {
       ..i(90, 0)
       ..i(280, 0)
       ..i(281, 0);
+    if (_images.isNotEmpty) {
+      for (final (name, cls, flags, isEntity) in const [
+        ('IMAGE', 'AcDbRasterImage', 127, 1),
+        ('IMAGEDEF', 'AcDbRasterImageDef', 0, 0),
+        ('IMAGEDEF_REACTOR', 'AcDbRasterImageDefReactor', 1, 0),
+      ]) {
+        classes
+          ..raw(0, 'CLASS')
+          ..raw(1, name)
+          ..raw(2, cls)
+          ..raw(3, 'ISM')
+          ..i(90, flags)
+          ..i(280, 0)
+          ..i(281, isEntity);
+      }
+    }
     section('CLASSES', classes);
     section('TABLES', tablesOut);
     section('BLOCKS', blocks);
@@ -296,6 +349,19 @@ class _DxfWriter {
       if (p.linetype.name case final n?) _ltype(n);
     }
 
+    // Names are case-insensitive, and a leader needs a style that exists.
+    _dimStyles.add('Standard', fixed: 'Standard');
+    for (final s in _data.dimStyles) {
+      _addDimStyle(s.name);
+      if (s.textStyle case final t?) _styles[t];
+    }
+    for (final b in d.blocks.values) {
+      for (final a in b.attributeDefinitions) {
+        props(a.attribute.props);
+        _styles[a.attribute.style];
+      }
+    }
+
     for (final e in _allEntities()) {
       props(e.props);
       switch (e) {
@@ -308,9 +374,22 @@ class _DxfWriter {
           }
         case CadViewport():
           e.frozenLayers.forEach(_layers.add);
+        case CadLeader():
+          _addDimStyle(e.style);
         default:
       }
     }
+  }
+
+  void _addDimStyle(String name) {
+    final u = name.toUpperCase();
+    for (final known in _dimStyles.order) {
+      if (known.toUpperCase() == u) {
+        _dimStyles.alias(name, _dimStyles[known]);
+        return;
+      }
+    }
+    _dimStyles.add(name);
   }
 
   static String _canonLtype(String upper) => switch (upper) {
@@ -357,6 +436,7 @@ class _DxfWriter {
       _layouts.add(
         _LayoutOut(
           layoutNames[l.name],
+          l.name,
           b,
           keepTabs ? l.tabOrder : i + 1,
           l.unitsPerMm,
@@ -416,7 +496,11 @@ class _DxfWriter {
     v(r'$LIMMAX');
     o.pt2(10, 420, 297);
     v(r'$LTSCALE');
-    o.d(40, 1);
+    o.d(40, d.linetypeScale);
+    for (final e in _data.header.entries) {
+      v(e.key);
+      o.raw(e.value.code, e.value.value);
+    }
     v(r'$TEXTSTYLE');
     o.raw(7, 'Standard');
     v(r'$CLAYER');
@@ -596,26 +680,48 @@ class _DxfWriter {
         ..i(70, 0);
     });
     final ds = t['DIMSTYLE']!;
-    final hStd = 0x27;
+    final all = [_model, ..._paper, ..._userBlocks];
     _table(
       o,
       'DIMSTYLE',
       ds,
-      1,
+      _dimStyles.order.length,
       () {
-        _record(o, 'DIMSTYLE', hStd, ds, 'AcDbDimStyleTableRecord');
-        o
-          ..raw(2, 'Standard')
-          ..i(70, 0)
-          ..h(340, _styleHandles['Standard']!);
+        final byName = {for (final s in _data.dimStyles) _dimStyles[s.name]: s};
+        for (final original in _dimStyles.order) {
+          final name = _dimStyles[original];
+          final s = byName[name];
+          _record(
+            o,
+            'DIMSTYLE',
+            _dimStyleHandles[name]!,
+            ds,
+            'AcDbDimStyleTableRecord',
+          );
+          o
+            ..str(2, name)
+            ..i(70, 0);
+          for (final t in s?.values ?? const <DxfTag>[]) {
+            o.raw(t.code, t.value);
+          }
+          o.h(340, _styleHandles[_styles[s?.textStyle ?? 'Standard']]!);
+          for (final b in (s?.blocks ?? const <int, String>{}).entries) {
+            final target = _blockName(b.value);
+            final record = all.where((x) => x.name == target).firstOrNull;
+            if (record != null) o.h(b.key, record.record);
+          }
+        }
       },
-      extra: () => o
-        ..raw(100, 'AcDbDimStyleTable')
-        ..i(71, 1)
-        ..h(340, hStd),
+      extra: () {
+        o
+          ..raw(100, 'AcDbDimStyleTable')
+          ..i(71, _dimStyles.order.length);
+        for (final s in _dimStyles.order) {
+          o.h(340, _dimStyleHandles[_dimStyles[s]]!);
+        }
+      },
     );
     final br = t['BLOCK_RECORD']!;
-    final all = [_model, ..._paper, ..._userBlocks];
     _table(o, 'BLOCK_RECORD', br, all.length, () {
       for (final b in all) {
         _record(o, 'BLOCK_RECORD', b.record, br, 'AcDbBlockTableRecord');
@@ -644,11 +750,25 @@ class _DxfWriter {
     o
       ..raw(100, 'AcDbBlockBegin')
       ..str(2, b.name)
-      ..i(70, (anonymous ? 1 : 0) | (b.xref ? 4 : 0))
+      ..i(
+        70,
+        (anonymous ? 1 : 0) |
+            (b.attdefs.any((a) => !a.attribute.constant) ? 2 : 0) |
+            (b.xref ? 4 : 0),
+      )
       ..pt(10, b.base)
       ..str(3, b.name)
       ..str(1, b.xrefPath);
     if (!inline) _writeEntities(o, b.entities, b.record, b.paper);
+    for (var i = 0; i < b.attdefs.length; i++) {
+      final a = b.attdefs[i];
+      _head(o, 'ATTDEF', a.attribute.props, b.record, b.paper);
+      _textBody(o, a.attribute);
+      o
+        ..raw(100, 'AcDbAttributeDefinition')
+        ..str(3, a.prompt);
+      _attributeTail(o, a.attribute, i);
+    }
     common('ENDBLK', b.end);
     o.raw(100, 'AcDbBlockEnd');
   }
@@ -770,6 +890,10 @@ class _DxfWriter {
         _viewport(o, e, owner, paper, viewportId);
       case CadHatch():
         _hatch(o, e, owner, paper);
+      case CadLeader():
+        _leader(o, e, owner, paper);
+      case CadImage():
+        _image(o, e, owner, paper);
     }
   }
 
@@ -962,13 +1086,85 @@ class _DxfWriter {
       final a = e.attributes[i];
       _head(o, 'ATTRIB', a.props, h, paper);
       _textBody(o, a);
-      o
-        ..raw(100, 'AcDbAttribute')
-        ..raw(2, 'ATTR${i + 1}')
-        ..i(70, 0);
-      if (a.vAlign.index != 0) o.i(74, a.vAlign.index);
+      o.raw(100, 'AcDbAttribute');
+      _attributeTail(o, a, i);
     }
     _head(o, 'SEQEND', e.props, h, paper);
+  }
+
+  /// Tag, flags and alignment, which ATTRIB and ATTDEF share. A value
+  /// whose format names no tag gets one from its position [i].
+  void _attributeTail(_Out o, CadText t, int i) {
+    final a = t is CadAttribute ? t : null;
+    o
+      ..str(2, a == null || a.tag.isEmpty ? 'ATTR${i + 1}' : a.tag)
+      ..i(
+        70,
+        a == null
+            ? 0
+            : (a.hidden ? 1 : 0) |
+                  (a.constant ? 2 : 0) |
+                  (a.verify ? 4 : 0) |
+                  (a.preset ? 8 : 0),
+      );
+    if (t.vAlign.index != 0) o.i(74, t.vAlign.index);
+  }
+
+  void _leader(_Out o, CadLeader e, int owner, bool paper) {
+    _head(o, 'LEADER', e.props, owner, paper);
+    o
+      ..raw(100, 'AcDbLeader')
+      ..str(3, _dimStyles[e.style])
+      ..i(71, e.arrow ? 1 : 0)
+      ..i(72, e.splined ? 1 : 0)
+      ..i(73, 3) // no annotation attached
+      ..i(74, 0)
+      ..i(75, 0)
+      ..d(40, 0)
+      ..d(41, 0)
+      ..i(76, e.vertices.length);
+    for (final v in e.vertices) {
+      o.pt(10, v);
+    }
+    o
+      ..pt(210, e.normal)
+      ..pt(211, e.horizontal)
+      ..pt(212, CadVec3.zero)
+      ..pt(213, CadVec3.zero);
+  }
+
+  void _image(_Out o, CadImage e, int owner, bool paper) {
+    final h = _head(o, 'IMAGE', e.props, owner, paper);
+    final def = _images[e.path] ??= _ImageDef(_alloc(), e);
+    final reactor = _alloc();
+    def.users.add((h, reactor));
+    // Without a boundary of its own an image is clipped to its edges,
+    // half a pixel outside the outer pixel centres.
+    final clip = e.clip.length >= 2
+        ? e.clip
+        : [
+            const CadVec3(-0.5, -0.5),
+            CadVec3(e.pixelWidth - 0.5, e.pixelHeight - 0.5),
+          ];
+    o
+      ..raw(100, 'AcDbRasterImage')
+      ..i(90, 0)
+      ..pt(10, e.position)
+      ..pt(11, e.u)
+      ..pt(12, e.v)
+      ..pt2(13, e.pixelWidth, e.pixelHeight)
+      ..h(340, def.handle)
+      ..i(70, e.displayFlags)
+      ..i(280, e.clipped ? 1 : 0)
+      ..i(281, e.brightness.clamp(0, 100))
+      ..i(282, e.contrast.clamp(0, 100))
+      ..i(283, e.fade.clamp(0, 100))
+      ..h(360, reactor)
+      ..i(71, clip.length == 2 ? 1 : 2)
+      ..i(91, clip.length);
+    for (final c in clip) {
+      o.pt2(14, c.x, c.y);
+    }
   }
 
   void _viewport(_Out o, CadViewport e, int owner, bool paper, int id) {
@@ -1095,7 +1291,9 @@ class _DxfWriter {
       }
     }
 
+    final imageDict = _images.isEmpty ? 0 : _alloc();
     dict(root, 0, {
+      if (imageDict != 0) 'ACAD_IMAGE_DICT': imageDict,
       'ACAD_GROUP': groups,
       'ACAD_LAYOUT': layouts,
       'ACAD_MLINESTYLE': mlines,
@@ -1106,6 +1304,17 @@ class _DxfWriter {
       for (final l in _layouts) l.name: l.handle,
     });
     dict(mlines, root, {'Standard': mlineStd});
+
+    if (imageDict != 0) {
+      final names = _Names();
+      dict(imageDict, root, {
+        for (final e in _images.entries)
+          names.add(_imageName(e.key)): e.value.handle,
+      });
+      for (final e in _images.entries) {
+        _imageDef(o, e.key, e.value, imageDict);
+      }
+    }
 
     _layout(o, modelLayout, layouts, 'Model', 0, _model.record, null);
     for (final l in _layouts) {
@@ -1135,6 +1344,43 @@ class _DxfWriter {
       ..raw(6, 'BYLAYER');
   }
 
+  /// The file name without folder and extension, as AutoCAD names images.
+  static String _imageName(String path) {
+    final file = path.substring(path.lastIndexOf(RegExp(r'[/\\]')) + 1);
+    final dot = file.lastIndexOf('.');
+    return dot > 0 ? file.substring(0, dot) : file;
+  }
+
+  void _imageDef(_Out o, String path, _ImageDef def, int dict) {
+    o
+      ..raw(0, 'IMAGEDEF')
+      ..h(5, def.handle)
+      ..raw(102, '{ACAD_REACTORS')
+      ..h(330, dict);
+    for (final (_, reactor) in def.users) {
+      o.h(330, reactor);
+    }
+    o
+      ..raw(102, '}')
+      ..h(330, dict)
+      ..raw(100, 'AcDbRasterImageDef')
+      ..i(90, 0)
+      ..str(1, path)
+      ..pt2(10, def.first.pixelWidth, def.first.pixelHeight)
+      ..pt2(11, 1, 1)
+      ..i(280, 1)
+      ..i(281, 0);
+    for (final (image, reactor) in def.users) {
+      o
+        ..raw(0, 'IMAGEDEF_REACTOR')
+        ..h(5, reactor)
+        ..h(330, image)
+        ..raw(100, 'AcDbRasterImageDefReactor')
+        ..i(90, 2)
+        ..h(330, image);
+    }
+  }
+
   void _layout(
     _Out o,
     int handle,
@@ -1154,7 +1400,35 @@ class _DxfWriter {
       ..h(330, owner)
       ..raw(102, '}')
       ..h(330, owner)
-      ..raw(100, 'AcDbPlotSettings')
+      ..raw(100, 'AcDbPlotSettings');
+    final kept = _data.plotSettings[isModel ? 'Model' : l.source];
+    if (kept != null && kept.isNotEmpty) {
+      for (final t in kept) {
+        o.raw(t.code, t.value);
+      }
+    } else {
+      _defaultPlotSettings(o, isModel, ok ? perMm : 1);
+    }
+    o
+      ..raw(100, 'AcDbLayout')
+      ..str(1, name)
+      ..i(70, 1)
+      ..i(71, tab)
+      ..pt2(10, 0, 0)
+      ..pt2(11, 420, 297)
+      ..pt(12, CadVec3.zero)
+      ..pt(14, CadVec3.zero)
+      ..pt(15, CadVec3.zero)
+      ..d(146, 0)
+      ..pt(13, CadVec3.zero)
+      ..pt(16, const CadVec3(1, 0, 0))
+      ..pt(17, const CadVec3(0, 1, 0))
+      ..i(76, 0)
+      ..h(330, record);
+  }
+
+  void _defaultPlotSettings(_Out o, bool isModel, double perMm) {
+    o
       ..raw(1, '')
       ..raw(2, 'none_device')
       ..raw(4, '')
@@ -1172,30 +1446,15 @@ class _DxfWriter {
       ..d(140, 0)
       ..d(141, 0)
       ..d(142, 1)
-      ..d(143, ok ? perMm : 1)
+      ..d(143, perMm)
       ..i(70, isModel ? 1712 : 688)
       ..i(72, 1)
       ..i(73, 0)
       ..i(74, isModel ? 0 : 5)
       ..raw(7, '')
       ..i(75, 0)
-      ..d(147, ok ? 1 / perMm : 1)
+      ..d(147, 1 / perMm)
       ..d(148, 0)
-      ..d(149, 0)
-      ..raw(100, 'AcDbLayout')
-      ..str(1, name)
-      ..i(70, 1)
-      ..i(71, tab)
-      ..pt2(10, 0, 0)
-      ..pt2(11, 420, 297)
-      ..pt(12, CadVec3.zero)
-      ..pt(14, CadVec3.zero)
-      ..pt(15, CadVec3.zero)
-      ..d(146, 0)
-      ..pt(13, CadVec3.zero)
-      ..pt(16, const CadVec3(1, 0, 0))
-      ..pt(17, const CadVec3(0, 1, 0))
-      ..i(76, 0)
-      ..h(330, record);
+      ..d(149, 0);
   }
 }

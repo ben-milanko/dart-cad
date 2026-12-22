@@ -587,6 +587,9 @@ class CadDisplayListBuilder {
       case CadViewport():
         // Viewports only draw in paper space (see _viewport).
         break;
+      case CadLeader() || CadImage():
+        // Kept for saving; not drawn yet.
+        break;
     }
   }
 
@@ -814,7 +817,7 @@ class CadDisplayListBuilder {
     String? linetype,
     _Ctx ctx,
   ) {
-    for (final a in ins.attributes) {
+    for (final a in ins.shownAttributes) {
       final l = _layerOf(a, ctx);
       if (_frozen.contains(l.toUpperCase())) continue;
       _text(a, l, _colorOf(a, l, ctx), ctx.m);

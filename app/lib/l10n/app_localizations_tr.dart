@@ -67,6 +67,31 @@ class AppLocalizationsTr extends AppLocalizations {
   String get discard => 'At';
 
   @override
+  String overwriteTitle(String name) {
+    return '$name üzerine yazılsın mı?';
+  }
+
+  @override
+  String overwriteOmitted(String items) {
+    return 'Dosyadan kaldırılacak: $items';
+  }
+
+  @override
+  String overwriteSimplified(String items) {
+    return 'Basitleştirilerek kaydedilecek: $items';
+  }
+
+  @override
+  String get overwriteUnreadable =>
+      'Bu dosyanın bazı bölümleri okunamadı ve kaybolacak.';
+
+  @override
+  String get saveCopy => 'Kopyasını kaydet…';
+
+  @override
+  String get overwrite => 'Üzerine yaz';
+
+  @override
   String get untitled => 'Adsız';
 
   @override
