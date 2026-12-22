@@ -167,12 +167,19 @@ void main() {
     expect(cmd.preview(const Offset(1, 1)).single, isA<CadPolyline>());
     expect(cmd.keyword('U'), isFalse);
     c.commandInput('10,0');
-    expect(cmd.keywords, ['Undo']);
+    expect(cmd.keywords, ['Arc', 'Halfwidth', 'Length', 'Undo', 'Width']);
     expect(cmd.keyword('C'), isFalse);
     c.commandInput('U');
     c.commandInput('10,0');
     c.commandInput('10,10');
-    expect(cmd.keywords, ['Close', 'Undo']);
+    expect(cmd.keywords, [
+      'Arc',
+      'Close',
+      'Halfwidth',
+      'Length',
+      'Undo',
+      'Width',
+    ]);
     c.commandInput('C');
     expect((c.entities.last as CadPolyline).closed, isTrue);
 

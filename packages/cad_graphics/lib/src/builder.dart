@@ -1236,7 +1236,7 @@ class CadDisplayListBuilder {
     );
   }
 
-  /// Wide polylines become one filled quad per (tessellated) segment.
+  /// Wide polylines become one filled band per segment.
   void _widePolyline(CadPolyline p, String layer, int color, CadMatrix m) {
     final v = p.vertices;
     final z = p.elevation;
@@ -1256,27 +1256,72 @@ class CadDisplayListBuilder {
           sagitta: math.max(w0, w1) / 50,
         ),
       ];
-      for (var k = 0; k + 1 < pts.length; k++) {
-        final t0 = k / (pts.length - 1), t1 = (k + 1) / (pts.length - 1);
-        final h0 = (w0 + (w1 - w0) * t0) / 2, h1 = (w0 + (w1 - w0) * t1) / 2;
-        final p0 = pts[k], p1 = pts[k + 1];
-        final dx = p1.x - p0.x, dy = p1.y - p0.y;
-        final len = math.sqrt(dx * dx + dy * dy);
-        if (len < 1e-12) continue;
-        final nx = -dy / len, ny = dx / len;
-        rings.add([
-          CadVec3(p0.x + nx * h0, p0.y + ny * h0, z),
-          CadVec3(p1.x + nx * h1, p1.y + ny * h1, z),
-          CadVec3(p1.x - nx * h1, p1.y - ny * h1, z),
-          CadVec3(p0.x - nx * h0, p0.y - ny * h0, z),
-        ]);
-      }
+      _band(pts, w0 / 2, w1 / 2, a.bulge, rings);
     }
-    // Each quad is its own fill so overlapping joints don't cancel out
+    // Each band is its own fill so overlapping joints don't cancel out
     // under the even-odd rule.
     for (final r in rings) {
       _fill(layer, color, [r], m);
     }
+  }
+
+  /// Adds the outline of the straight or arc segment [pts] to [rings], [h0]
+  /// to each side at its start and [h1] at its end.
+  void _band(
+    List<CadVec3> pts,
+    double h0,
+    double h1,
+    double bulge,
+    List<List<CadVec3>> rings,
+  ) {
+    final last = pts.length - 1;
+    // The left normal of each piece.
+    final normals = <CadVec3>[];
+    for (var k = 0; k < last; k++) {
+      final d = pts[k + 1] - pts[k];
+      final len = math.sqrt(d.x * d.x + d.y * d.y);
+      if (len < 1e-12) return;
+      normals.add(CadVec3(-d.y / len, d.x / len));
+    }
+    final left = <CadVec3>[], right = <CadVec3>[];
+    for (var k = 0; k <= last; k++) {
+      // Along an arc the edges meet on its radius, or the pieces would
+      // leave wedges open on the outside. The pieces turn evenly, so half
+      // a turn past the first and last is the radius there.
+      final n = last == 1
+          ? normals.first
+          : k == 0
+          ? _between(normals[0], normals[1], -0.5)
+          : k == last
+          ? _between(normals[last - 2], normals[last - 1], 1.5)
+          : _between(normals[k - 1], normals[k], 0.5);
+      final h = h0 + (h1 - h0) * k / last;
+      final p = pts[k];
+      left.add(CadVec3(p.x + n.x * h, p.y + n.y * h, p.z));
+      right.add(CadVec3(p.x - n.x * h, p.y - n.y * h, p.z));
+    }
+    // One outline shows no seams, but one wider than the arc's radius
+    // would cross itself.
+    final chord = pts.last - pts.first;
+    final radius = last == 1
+        ? double.infinity
+        : math.sqrt(chord.x * chord.x + chord.y * chord.y) *
+              (1 + bulge * bulge) /
+              (4 * bulge.abs());
+    if (math.max(h0, h1) < radius) {
+      rings.add([...left, ...right.reversed]);
+      return;
+    }
+    for (var k = 0; k < last; k++) {
+      rings.add([left[k], left[k + 1], right[k + 1], right[k]]);
+    }
+  }
+
+  /// The unit vector [t] of the way from [a] to [b], by angle.
+  static CadVec3 _between(CadVec3 a, CadVec3 b, double t) {
+    final turn = math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y) * t;
+    final cos = math.cos(turn), sin = math.sin(turn);
+    return CadVec3(a.x * cos - a.y * sin, a.x * sin + a.y * cos);
   }
 
   double _angleOf(CadMatrix m, double rotation) {

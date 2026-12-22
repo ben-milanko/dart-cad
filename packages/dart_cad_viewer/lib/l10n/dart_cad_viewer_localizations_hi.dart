@@ -886,6 +886,108 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get findClose => 'बंद करें (Esc)';
 
   @override
+  String get keywordAngle => 'कोण';
+
+  @override
+  String get keywordDiameter => 'व्यास';
+
+  @override
+  String get keywordDirection => 'दिशा';
+
+  @override
+  String get keywordHalfwidth => 'आधी चौड़ाई';
+
+  @override
+  String get keywordLength => 'लंबाई';
+
+  @override
+  String get keywordPoints => 'बिंदु';
+
+  @override
+  String get keywordReference => 'संदर्भ';
+
+  @override
+  String get keywordSecond => 'दूसरा बिंदु';
+
+  @override
+  String get keywordWidth => 'चौड़ाई';
+
+  @override
+  String get promptCircleFirst => 'वृत्त पर पहला बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptCircleSecond => 'वृत्त पर दूसरा बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptCircleThird => 'वृत्त पर तीसरा बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDiameter =>
+      'व्यास निर्दिष्ट करें (मान टाइप करें या बिंदु चुनें)';
+
+  @override
+  String get promptDiameterFirst => 'व्यास का पहला अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptDiameterSecond =>
+      'व्यास का दूसरा अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'आरंभिक चौड़ाई निर्दिष्ट करें <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'अंतिम चौड़ाई निर्दिष्ट करें <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'आरंभिक आधी चौड़ाई निर्दिष्ट करें <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'अंतिम आधी चौड़ाई निर्दिष्ट करें <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'खंड की लंबाई निर्दिष्ट करें';
+
+  @override
+  String get promptArcAngle => 'चाप का कोण निर्दिष्ट करें';
+
+  @override
+  String get promptArcRadius => 'चाप की त्रिज्या निर्दिष्ट करें';
+
+  @override
+  String get promptArcDirection => 'चाप की आरंभिक दिशा निर्दिष्ट करें';
+
+  @override
+  String get promptChordLength => 'जीवा की लंबाई निर्दिष्ट करें';
+
+  @override
+  String get promptChordDirection => 'जीवा की दिशा निर्दिष्ट करें';
+
+  @override
+  String get promptReferenceAngle => 'संदर्भ कोण निर्दिष्ट करें <0>';
+
+  @override
+  String get promptReferenceLength => 'संदर्भ लंबाई निर्दिष्ट करें <1>';
+
+  @override
+  String get promptNewAngle => 'नया कोण निर्दिष्ट करें';
+
+  @override
+  String get promptNewLength => 'नई लंबाई निर्दिष्ट करें';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'वर्तमान रेखा चौड़ाई $width है';
+  }
+
+  @override
   String get keywordAll => 'सभी';
 
   @override

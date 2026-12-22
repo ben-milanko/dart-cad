@@ -1395,12 +1395,14 @@ class CadViewController extends ChangeNotifier {
     }
   }
 
-  /// Options answer to their English name or its capital letters (as in
-  /// AutoCAD's international editions) and to their translated label.
-  bool _isOption(String keyword, String typed) {
+  /// Options answer to their [key], to their English name or the start of it
+  /// from its key on (as in AutoCAD's international editions), and to their
+  /// translated label.
+  bool _isOption(String keyword, String typed, [String? key]) {
     final k = typed.toUpperCase();
-    return keyword.toUpperCase() == k ||
-        keywordKey(keyword) == k ||
+    key ??= keywordKey(keyword);
+    return k == key ||
+        k.length >= key.length && keyword.toUpperCase().startsWith(k) ||
         keywordLabel(keyword, strings).toUpperCase() == k;
   }
 
@@ -1456,6 +1458,9 @@ class CadViewController extends ChangeNotifier {
   /// Distances CHAMFER uses along the first and second line (0 and 0 for
   /// a sharp corner).
   (double, double) chamferDistances = (0, 0);
+
+  /// Width PLINE starts with: the last one set.
+  double polylineWidth = 0;
 
   /// Number of sides the last POLYGON had.
   int polygonSides = 4;
@@ -1891,8 +1896,7 @@ class CadViewController extends ChangeNotifier {
       _settle();
       return true;
     }
-    final last = cmd.base;
-    final p = parsePoint(t, last);
+    final p = parsePoint(t, cmd.lastPoint);
     if (p != null) {
       cmd.point(p);
       _settle();
@@ -1905,7 +1909,8 @@ class CadViewController extends ChangeNotifier {
     }
     if (!placingSelection) {
       for (final kw in cmd.keywords) {
-        if (_isOption(kw, t) && cmd.keyword(keywordKey(kw))) {
+        final key = cmd.keyFor(kw);
+        if (_isOption(kw, t, key) && cmd.keyword(key)) {
           _settle();
           return true;
         }

@@ -1709,6 +1709,186 @@ abstract class DartCadViewerLocalizations {
   /// **'Close (Esc)'**
   String get findClose;
 
+  /// PLINE option: give the included angle of an arc.
+  ///
+  /// In en, this message translates to:
+  /// **'Angle'**
+  String get keywordAngle;
+
+  /// CIRCLE option: give the diameter instead of the radius.
+  ///
+  /// In en, this message translates to:
+  /// **'Diameter'**
+  String get keywordDiameter;
+
+  /// PLINE option: give the direction an arc starts in.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get keywordDirection;
+
+  /// PLINE option: give the width of a segment from its middle to its edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Halfwidth'**
+  String get keywordHalfwidth;
+
+  /// PLINE option: a segment of a given length straight ahead, or the chord length of an arc.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get keywordLength;
+
+  /// ROTATE and SCALE option: pick two points that give the new angle or length.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get keywordPoints;
+
+  /// ROTATE and SCALE option: give a present angle or length and what it is to become.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get keywordReference;
+
+  /// PLINE option: give a point the arc passes through, then its end.
+  ///
+  /// In en, this message translates to:
+  /// **'Second point'**
+  String get keywordSecond;
+
+  /// PLINE option: give the width of a segment.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get keywordWidth;
+
+  /// Command prompt (CIRCLE through three points).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first point on circle'**
+  String get promptCircleFirst;
+
+  /// Command prompt (CIRCLE through three points).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second point on circle'**
+  String get promptCircleSecond;
+
+  /// Command prompt (CIRCLE through three points).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify third point on circle'**
+  String get promptCircleThird;
+
+  /// Command prompt (CIRCLE, after its Diameter option).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify diameter (type a value or pick a point)'**
+  String get promptDiameter;
+
+  /// Command prompt (CIRCLE by the two ends of a diameter).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify first endpoint of diameter'**
+  String get promptDiameterFirst;
+
+  /// Command prompt (CIRCLE by the two ends of a diameter).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify second endpoint of diameter'**
+  String get promptDiameterSecond;
+
+  /// Command prompt (PLINE Width). {width} is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify starting width <{width}>'**
+  String promptWidthStart(String width);
+
+  /// Command prompt (PLINE Width). {width} is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify ending width <{width}>'**
+  String promptWidthEnd(String width);
+
+  /// Command prompt (PLINE Halfwidth). {width} is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify starting half-width <{width}>'**
+  String promptHalfwidthStart(String width);
+
+  /// Command prompt (PLINE Halfwidth). {width} is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify ending half-width <{width}>'**
+  String promptHalfwidthEnd(String width);
+
+  /// Command prompt (PLINE Length).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify length of segment'**
+  String get promptSegmentLength;
+
+  /// Command prompt (PLINE arc): the angle the arc turns through.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify included angle'**
+  String get promptArcAngle;
+
+  /// Command prompt (PLINE arc).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify radius of arc'**
+  String get promptArcRadius;
+
+  /// Command prompt (PLINE arc): the tangent direction at its start.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify start direction of arc'**
+  String get promptArcDirection;
+
+  /// Command prompt (PLINE arc): straight distance between the ends of the arc.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify length of chord'**
+  String get promptChordLength;
+
+  /// Command prompt (PLINE arc): direction of the straight line between the ends of the arc.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify direction of chord'**
+  String get promptChordDirection;
+
+  /// Command prompt (ROTATE Reference). 0 is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify reference angle <0>'**
+  String get promptReferenceAngle;
+
+  /// Command prompt (SCALE Reference). 1 is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify reference length <1>'**
+  String get promptReferenceLength;
+
+  /// Command prompt (ROTATE Reference): what the reference angle becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify new angle'**
+  String get promptNewAngle;
+
+  /// Command prompt (SCALE Reference): what the reference length becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify new length'**
+  String get promptNewLength;
+
+  /// Command history when PLINE starts with a width set earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Current line width is {width}'**
+  String notePolylineWidth(String width);
+
   /// Option while selecting objects: select everything. Typed as ALL.
   ///
   /// In en, this message translates to:

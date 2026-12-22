@@ -862,6 +862,106 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get findClose => '关闭 (Esc)';
 
   @override
+  String get keywordAngle => '角度';
+
+  @override
+  String get keywordDiameter => '直径';
+
+  @override
+  String get keywordDirection => '方向';
+
+  @override
+  String get keywordHalfwidth => '半宽';
+
+  @override
+  String get keywordLength => '长度';
+
+  @override
+  String get keywordPoints => '点';
+
+  @override
+  String get keywordReference => '参照';
+
+  @override
+  String get keywordSecond => '第二点';
+
+  @override
+  String get keywordWidth => '宽度';
+
+  @override
+  String get promptCircleFirst => '指定圆上的第一个点';
+
+  @override
+  String get promptCircleSecond => '指定圆上的第二个点';
+
+  @override
+  String get promptCircleThird => '指定圆上的第三个点';
+
+  @override
+  String get promptDiameter => '指定直径（输入值或拾取点）';
+
+  @override
+  String get promptDiameterFirst => '指定直径的第一个端点';
+
+  @override
+  String get promptDiameterSecond => '指定直径的第二个端点';
+
+  @override
+  String promptWidthStart(String width) {
+    return '指定起点宽度 <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return '指定端点宽度 <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return '指定起点半宽 <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return '指定端点半宽 <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => '指定线段长度';
+
+  @override
+  String get promptArcAngle => '指定夹角';
+
+  @override
+  String get promptArcRadius => '指定圆弧的半径';
+
+  @override
+  String get promptArcDirection => '指定圆弧的起点方向';
+
+  @override
+  String get promptChordLength => '指定弦长';
+
+  @override
+  String get promptChordDirection => '指定弦方向';
+
+  @override
+  String get promptReferenceAngle => '指定参照角 <0>';
+
+  @override
+  String get promptReferenceLength => '指定参照长度 <1>';
+
+  @override
+  String get promptNewAngle => '指定新角度';
+
+  @override
+  String get promptNewLength => '指定新长度';
+
+  @override
+  String notePolylineWidth(String width) {
+    return '当前线宽为 $width';
+  }
+
+  @override
   String get keywordAll => '全部';
 
   @override
@@ -1738,6 +1838,106 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get findClose => '關閉 (Esc)';
+
+  @override
+  String get keywordAngle => '角度';
+
+  @override
+  String get keywordDiameter => '直徑';
+
+  @override
+  String get keywordDirection => '方向';
+
+  @override
+  String get keywordHalfwidth => '半寬';
+
+  @override
+  String get keywordLength => '長度';
+
+  @override
+  String get keywordPoints => '點';
+
+  @override
+  String get keywordReference => '參考';
+
+  @override
+  String get keywordSecond => '第二點';
+
+  @override
+  String get keywordWidth => '寬度';
+
+  @override
+  String get promptCircleFirst => '指定圓上的第一點';
+
+  @override
+  String get promptCircleSecond => '指定圓上的第二點';
+
+  @override
+  String get promptCircleThird => '指定圓上的第三點';
+
+  @override
+  String get promptDiameter => '指定直徑（輸入值或點選一點）';
+
+  @override
+  String get promptDiameterFirst => '指定直徑的第一個端點';
+
+  @override
+  String get promptDiameterSecond => '指定直徑的第二個端點';
+
+  @override
+  String promptWidthStart(String width) {
+    return '指定起始寬度 <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return '指定結束寬度 <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return '指定起始半寬 <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return '指定結束半寬 <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => '指定線段長度';
+
+  @override
+  String get promptArcAngle => '指定夾角';
+
+  @override
+  String get promptArcRadius => '指定弧的半徑';
+
+  @override
+  String get promptArcDirection => '指定弧的起始方向';
+
+  @override
+  String get promptChordLength => '指定弦長';
+
+  @override
+  String get promptChordDirection => '指定弦方向';
+
+  @override
+  String get promptReferenceAngle => '指定參考角度 <0>';
+
+  @override
+  String get promptReferenceLength => '指定參考長度 <1>';
+
+  @override
+  String get promptNewAngle => '指定新角度';
+
+  @override
+  String get promptNewLength => '指定新長度';
+
+  @override
+  String notePolylineWidth(String width) {
+    return '目前的線寬為 $width';
+  }
 
   @override
   String get keywordAll => '全部';
