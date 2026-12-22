@@ -298,6 +298,51 @@ void main() {
     expect(_first<CadMText>(c).text, 'Para 2');
   });
 
+  testWidgets('dimension: typed text, and back to the measurement', (t) async {
+    CadDimension dimension(CadDimensionKind kind, List<CadVec3> points) =>
+        CadDimension(
+          _p,
+          kind: kind,
+          points: points,
+          style: const CadDimStyle('Site', {CadDimVar.decimals: 0}),
+        ).redrawn()!;
+    final c = await _pump(
+      t,
+      drawing: CadDrawing(
+        units: CadUnits.millimeters,
+        modelSpace: [
+          dimension(CadDimensionKind.aligned, const [
+            CadVec3.zero,
+            CadVec3(40, 0),
+            CadVec3(40, 10),
+          ]),
+          dimension(CadDimensionKind.angularPoints, const [
+            CadVec3.zero,
+            CadVec3(40, 0),
+            CadVec3(0, 40),
+            CadVec3(20, 20),
+          ]),
+        ],
+      ),
+    );
+    String shown() =>
+        _first<CadDimension>(c).picture.whereType<CadMText>().single.text;
+    c.select([c.entities.first]);
+    await t.pump();
+    expect(find.text('Site'), findsOneWidget);
+    expect(find.text('Length'), findsOneWidget);
+    await _submit(t, 'Contents', '<> TYP');
+    expect(shown(), '40 TYP');
+    await _submit(t, 'Contents', 'TBC');
+    expect(shown(), 'TBC');
+    await _submit(t, 'Contents', '<>');
+    expect(_first<CadDimension>(c).text, '');
+    expect(shown(), '40');
+    c.select([c.entities.last]);
+    await t.pump();
+    expect(find.textContaining('90.00'), findsOneWidget);
+  });
+
   testWidgets('insert, point and other entities', (t) async {
     final c = await _pump(t);
     c.select([_first<CadInsert>(c)]);

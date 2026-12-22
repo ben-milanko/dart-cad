@@ -200,6 +200,12 @@ class _DxfWriter {
   final _blocks = _Names(allowStar: true);
   final _dimStyles = _Names();
   final _dimStyleHandles = <String, int>{};
+
+  /// The dimension styles that are written, by upper-case name.
+  final _dimStyleDefs = <String, CadDimStyle>{};
+
+  /// The block with the picture of each dimension.
+  final _dimensionBlocks = Map<CadDimension, _BlockOut>.identity();
   final _images = <String, _ImageDef>{};
 
   /// Clipped references: their extension dictionary's handle, their own,
@@ -377,9 +383,16 @@ class _DxfWriter {
   // ---------------------------------------------------------------- names
 
   Iterable<CadEntity> _allEntities() sync* {
-    yield* d.modelSpace;
+    Iterable<CadEntity> all(List<CadEntity> list) sync* {
+      for (final e in list) {
+        yield e;
+        if (e is CadDimension) yield* all(e.picture);
+      }
+    }
+
+    yield* all(d.modelSpace);
     for (final b in d.blocks.values) {
-      if (!b.isXref && !b.fromXref) yield* b.entities;
+      if (!b.isXref && !b.fromXref) yield* all(b.entities);
     }
   }
 
@@ -437,9 +450,8 @@ class _DxfWriter {
 
     // Names are case-insensitive, and a leader needs a style that exists.
     _dimStyles.add('Standard', fixed: 'Standard');
-    for (final s in _data.dimStyles) {
-      _addDimStyle(s.name);
-      if (s.textStyle case final t?) _styles[t];
+    for (final s in d.dimStyles.values) {
+      if (!_loaded(s.name, false)) _addDimStyle(s.name, s);
     }
     for (final b in d.blocks.values) {
       if (b.fromXref) continue;
@@ -463,6 +475,9 @@ class _DxfWriter {
           e.frozenLayers.forEach(layer);
         case CadLeader():
           _addDimStyle(e.style);
+        case CadDimension():
+          _addDimStyle(e.style.name, e.style);
+          _styles[e.style.textStyle];
         case CadTolerance():
           _addDimStyle(e.style);
           _styles[e.textStyle];
@@ -479,8 +494,12 @@ class _DxfWriter {
     }
   }
 
-  void _addDimStyle(String name) {
+  void _addDimStyle(String name, [CadDimStyle? style]) {
     final u = name.toUpperCase();
+    if (style != null && !_dimStyleDefs.containsKey(u)) {
+      _dimStyleDefs[u] = style;
+      _styles[style.textStyle];
+    }
     for (final known in _dimStyles.order) {
       if (known.toUpperCase() == u) {
         _dimStyles.alias(name, _dimStyles[known]);
@@ -565,6 +584,20 @@ class _DxfWriter {
       _blockByOriginal[b.name] = name;
       _userBlocks.add(_BlockOut.of(name, b));
     }
+    // Every dimension has its picture in a block of its own.
+    var number = 0;
+    for (final e in _allEntities()) {
+      if (e is! CadDimension || _dimensionBlocks.containsKey(e)) continue;
+      do {
+        number++;
+      } while (d.block('*D$number') != null);
+      final b = _BlockOut(
+        _blocks.add('\u0000dimension$number', fixed: '*D$number'),
+        e.picture,
+      );
+      _dimensionBlocks[e] = b;
+      _userBlocks.add(b);
+    }
     // Blocks inserted but never defined get an empty definition.
     for (final e in _allEntities()) {
       if (e is CadInsert && _blockName(e.block) == null) {
@@ -577,6 +610,24 @@ class _DxfWriter {
         _userBlocks.add(_BlockOut(name, const []));
       }
     }
+  }
+
+  static const _dimBlockCodes = [
+    CadDimVar.leaderBlock,
+    CadDimVar.block,
+    CadDimVar.block1,
+    CadDimVar.block2,
+  ];
+
+  /// Handle of the record of the block the drawing calls [original], or 0.
+  int _blockRecord(String original) {
+    final target = original.isEmpty ? null : _blockName(original);
+    if (target == null) return 0;
+    return [
+          ..._paper,
+          ..._userBlocks,
+        ].where((b) => b.name == target).firstOrNull?.record ??
+        0;
   }
 
   String? _blockName(String original) =>
@@ -796,10 +847,11 @@ class _DxfWriter {
       ds,
       _dimStyles.order.length,
       () {
-        final byName = {for (final s in _data.dimStyles) _dimStyles[s.name]: s};
         for (final original in _dimStyles.order) {
           final name = _dimStyles[original];
-          final s = byName[name];
+          final s =
+              _dimStyleDefs[original.toUpperCase()] ??
+              const CadDimStyle('Standard');
           _record(
             o,
             'DIMSTYLE',
@@ -810,14 +862,13 @@ class _DxfWriter {
           o
             ..str(2, name)
             ..i(70, 0);
-          for (final t in s?.values ?? const <DxfTag>[]) {
+          for (final t in dimTags(s.values)) {
             o.raw(t.code, t.value);
           }
-          o.h(340, _styleHandles[_styles[s?.textStyle ?? 'Standard']]!);
-          for (final b in (s?.blocks ?? const <int, String>{}).entries) {
-            final target = _blockName(b.value);
-            final record = all.where((x) => x.name == target).firstOrNull;
-            if (record != null) o.h(b.key, record.record);
+          o.h(340, _styleHandles[_styles[s.textStyle]]!);
+          for (final code in _dimBlockCodes) {
+            final record = _blockRecord(s.string(code));
+            if (record != 0) o.h(code, record);
           }
         }
       },
@@ -1042,6 +1093,8 @@ class _DxfWriter {
         _mtext(o, e, owner, paper);
       case CadInsert():
         _insert(o, e, owner, paper);
+      case CadDimension():
+        _dimension(o, e, owner, paper);
       case CadViewport():
         _viewport(o, e, owner, paper, viewportId);
       case CadHatch():
@@ -1303,47 +1356,158 @@ class _DxfWriter {
     _arrowOverrides(o, e);
   }
 
-  late final _dimStyleByName = {
-    for (final s in _data.dimStyles) s.name.toUpperCase(): s,
-  };
+  /// The style written under [name].
+  CadDimStyle _dimStyle(String name) =>
+      _dimStyleDefs[name.toUpperCase()] ?? CadDimStyle(name);
 
   /// Gives [e] its arrowhead where the dimension style has another one
   /// (leaders from multileaders or from other formats).
   void _arrowOverrides(_Out o, CadLeader e) {
-    final style = _dimStyleByName[e.style.toUpperCase()];
-    double value(int code, double def) => double.parse(
-      style?.values.where((t) => t.code == code).firstOrNull?.value ?? '$def',
-    );
-    final (size, block) = leaderArrow(
-      scale: value(40, 1),
-      size: value(41, CadLeader.defaultArrowSize),
-      block: style?.blocks[341],
-    );
-    final sized = (e.arrowSize - size).abs() > 1e-9 * size.abs();
-    final blocked = e.arrowBlock.toUpperCase() != block.toUpperCase();
-    if (!sized && !blocked) return;
+    final style = _dimStyle(e.style);
+    final size = style.arrowSize * style.scale;
+    _overrides(o, style, {
+      if ((e.arrowSize - size).abs() > 1e-9 * size.abs()) ...{
+        CadDimVar.scale: 1.0,
+        CadDimVar.arrowSize: e.arrowSize,
+      },
+      CadDimVar.leaderBlock: e.arrowBlock,
+    });
+  }
+
+  /// Writes those of [values] that differ from what the written [style]
+  /// has.
+  void _overrides(_Out o, CadDimStyle style, Map<int, Object> values) {
+    final out = <DxfTag>[];
+    final plain = {for (final t in dimTags(values)) t.code: t.value};
+    final base = {for (final t in dimTags(style.values)) t.code: t.value};
+    for (final MapEntry(key: code, :value) in values.entries) {
+      if (_dimBlockCodes.contains(code)) {
+        final block = '$value';
+        if (block.toUpperCase() != style.string(code).toUpperCase()) {
+          out.add(DxfTag(code, _hex(_blockRecord(block))));
+        }
+      } else if (code == CadDimVar.textStyle) {
+        final name = _styles['$value'];
+        if (name != _styles[style.textStyle]) {
+          out.add(DxfTag(code, _hex(_styleHandles[name]!)));
+        }
+      } else if (plain[code] case final v?) {
+        final same = value is num
+            ? (value - style.number(code)).abs() <= 1e-9 * value.abs()
+            : value is CadColor
+            ? dimColorIndex(value) == dimColorIndex(style.color(code))
+            : v == (base[code] ?? '');
+        if (!same) out.add(DxfTag(code, v));
+      }
+    }
+    if (out.isEmpty) return;
     o
       ..raw(1001, 'ACAD')
       ..raw(1000, 'DSTYLE')
       ..raw(1002, '{');
-    if (sized) {
+    for (final t in out) {
       o
-        ..i(1070, 40)
-        ..d(1040, 1)
-        ..i(1070, 41)
-        ..d(1040, e.arrowSize);
-    }
-    if (blocked) {
-      final target = _blockName(e.arrowBlock);
-      final record = [
-        ..._paper,
-        ..._userBlocks,
-      ].where((b) => b.name == target).firstOrNull;
-      o
-        ..i(1070, 341)
-        ..h(1005, record?.record ?? 0);
+        ..i(1070, t.code)
+        ..raw(switch (t.code) {
+          < 10 => 1000,
+          >= 340 && <= 344 => 1005,
+          final c when dimRealCode(c) => 1040,
+          _ => 1070,
+        }, t.value);
     }
     o.raw(1002, '}');
+  }
+
+  static String _hex(int handle) => handle.toRadixString(16).toUpperCase();
+
+  void _dimension(_Out o, CadDimension e, int owner, bool paper) {
+    final kind = e.kind;
+    final p = [
+      for (var i = 0; i < kind.pointCount; i++)
+        i < e.points.length ? e.points[i] : CadVec3.zero,
+    ];
+    // The one that places the dimension line, or that is measured from.
+    final definition = switch (kind) {
+      CadDimensionKind.linear || CadDimensionKind.aligned => p[2],
+      CadDimensionKind.angularLines || CadDimensionKind.angularPoints => p[3],
+      CadDimensionKind.diameter => p[1],
+      CadDimensionKind.radius || CadDimensionKind.ordinate => p[0],
+    };
+    _head(o, 'DIMENSION', e.props, owner, paper);
+    o
+      ..raw(100, 'AcDbDimension')
+      ..raw(2, _dimensionBlocks[e]!.name)
+      ..pt(10, definition)
+      ..pt(11, wcsToOcs(e.normal, e.textPosition ?? definition))
+      ..i(
+        70,
+        kind.index |
+            32 | // the block is this dimension's own
+            (kind == CadDimensionKind.ordinate && e.alongX ? 64 : 0) |
+            (e.textMoved ? 128 : 0),
+      );
+    if (e.text.isNotEmpty) o.raw(1, caretSafe(escapeDxfString(e.text)));
+    o
+      ..i(71, 5)
+      ..d(42, e.measurement ?? 0);
+    if (e.textRotation != 0) o.d(53, e.textRotation * radToDeg);
+    if (e.horizontal != 0) o.d(51, -e.horizontal * radToDeg);
+    _normal(o, e.normal);
+    o.str(3, _dimStyles[e.style.name]);
+    switch (kind) {
+      case CadDimensionKind.linear || CadDimensionKind.aligned:
+        o
+          ..raw(100, 'AcDbAlignedDimension')
+          ..pt(13, p[0])
+          ..pt(14, p[1]);
+        if (kind == CadDimensionKind.linear) {
+          o.d(50, e.angle * radToDeg);
+        }
+        if (e.oblique != 0) o.d(52, e.oblique * radToDeg);
+        if (kind == CadDimensionKind.linear) {
+          o.raw(100, 'AcDbRotatedDimension');
+        }
+      case CadDimensionKind.angularLines:
+        o
+          ..raw(100, 'AcDb2LineAngularDimension')
+          ..pt(13, p[0])
+          ..pt(14, p[1])
+          ..pt(15, p[2])
+          ..pt(16, wcsToOcs(e.normal, p[4]));
+      case CadDimensionKind.angularPoints:
+        o
+          ..raw(100, 'AcDb3PointAngularDimension')
+          ..pt(13, p[1])
+          ..pt(14, p[2])
+          ..pt(15, p[0]);
+      case CadDimensionKind.diameter || CadDimensionKind.radius:
+        o
+          ..raw(
+            100,
+            kind == CadDimensionKind.radius
+                ? 'AcDbRadialDimension'
+                : 'AcDbDiametricDimension',
+          )
+          ..pt(15, kind == CadDimensionKind.radius ? p[1] : p[0])
+          ..d(40, e.leaderLength);
+      case CadDimensionKind.ordinate:
+        o
+          ..raw(100, 'AcDbOrdinateDimension')
+          ..pt(13, p[1])
+          ..pt(14, p[2]);
+    }
+    final style = _dimStyle(e.style.name);
+    _overrides(o, style, {
+      // A pasted dimension can lack what the style of that name sets here.
+      for (final MapEntry(key: code, :value) in style.values.entries)
+        code: switch (value) {
+          num() => e.style.number(code),
+          CadColor() => e.style.color(code),
+          _ when code == CadDimVar.textStyle => e.style.textStyle,
+          _ => e.style.string(code),
+        },
+      ...e.style.values,
+    });
   }
 
   void _wipeout(_Out o, CadWipeout e, int owner, bool paper) {
@@ -1508,47 +1672,19 @@ class _DxfWriter {
       ..pt(210, e.normal)
       ..pt(11, e.xAxis);
     // What the dimension style has otherwise, or isn't there to say.
-    final style = _dimStyleByName[e.style.toUpperCase()];
-    double value(int code, double def) => double.parse(
-      style?.values.where((t) => t.code == code).firstOrNull?.value ?? '$def',
-    );
-    final scale = value(40, 1), size = scale == 0 ? 1.0 : scale;
+    final style = _dimStyle(e.style);
     bool differs(double a, double b) => (a - b).abs() > 1e-9 * a.abs();
-    final sized =
-        differs(e.textHeight, value(140, 0.18) * size) ||
-        differs(e.gap, value(147, 0.09).abs() * size);
-    int aci(CadColor c) => switch (c) {
-      CadByBlock() => 0,
-      CadByLayer() => 256,
-      CadIndexColor(:final index) => index,
-      CadTrueColor(:final rgb) => nearestAci(rgb),
-    };
-    final overrides = <(int, int, String)>[
-      if (sized) ...[
-        (40, 1040, '1.0'),
-        (140, 1040, formatDxfDouble(e.textHeight)),
-        (147, 1040, formatDxfDouble(e.gap)),
-      ],
-      if (aci(e.lineColor) != value(176, 0)) (176, 1070, '${aci(e.lineColor)}'),
-      if (aci(e.textColor) != value(178, 0)) (178, 1070, '${aci(e.textColor)}'),
-      if (_styles[style?.textStyle ?? 'Standard'] != _styles[e.textStyle])
-        (
-          340,
-          1005,
-          _styleHandles[_styles[e.textStyle]]!.toRadixString(16).toUpperCase(),
-        ),
-    ];
-    if (overrides.isEmpty) return;
-    o
-      ..raw(1001, 'ACAD')
-      ..raw(1000, 'DSTYLE')
-      ..raw(1002, '{');
-    for (final (code, type, v) in overrides) {
-      o
-        ..i(1070, code)
-        ..raw(type, v);
-    }
-    o.raw(1002, '}');
+    _overrides(o, style, {
+      if (differs(e.textHeight, style.textHeight * style.scale) ||
+          differs(e.gap, style.gap * style.scale)) ...{
+        CadDimVar.scale: 1.0,
+        CadDimVar.textHeight: e.textHeight,
+        CadDimVar.gap: e.gap,
+      },
+      CadDimVar.lineColor: e.lineColor,
+      CadDimVar.textColor: e.textColor,
+      CadDimVar.textStyle: e.textStyle,
+    });
   }
 
   void _image(_Out o, CadImage e, int owner, bool paper) {

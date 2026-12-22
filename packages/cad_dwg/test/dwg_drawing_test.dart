@@ -720,36 +720,16 @@ void main() {
         }
       });
 
-      test('dimensions become inserts of their block; others skipped', () {
-        final b = DwgBuild(v)
-          ..standardTables()
-          ..blockHeader(H.dimBlock, '*D', anonymous: true);
-        for (var t = DwgType.dimOrdinate; t <= DwgType.dimDiameter; t++) {
-          b.add(
-            b.entity(t, 0x40 + t)
-              ..ref(0x99)
-              ..ref(H.dimBlock),
-          );
-        }
-        // A dimension whose block is missing, two SHAPEs and a REGION.
-        b.add(
-          b.entity(DwgType.dimRadius, 0x80)
-            ..ref(0x99)
-            ..ref(0x777),
-        );
+      test('unsupported types are skipped and counted', () {
+        final b = DwgBuild(v)..standardTables();
         b.add(b.entity(DwgType.shape, 0x81));
         b.add(b.entity(DwgType.shape, 0x82));
         b.add(b.entity(DwgType.region, 0x83));
         final d = build(b);
-        final ins = d.modelSpace.whereType<CadInsert>().toList();
-        expect(ins, hasLength(7));
-        expect(ins.first.block, '*D1');
+        expect(d.modelSpace, isEmpty);
         expect(
           messages(d),
-          contains(
-            'entity types not drawn yet: SHAPE x2, '
-            'DIMENSION_RADIUS x1, REGION x1',
-          ),
+          contains('entity types not drawn yet: SHAPE x2, REGION x1'),
         );
       });
     });

@@ -139,12 +139,12 @@ void main() {
   });
 
   group('Save over a DXF holding more than can be written', () {
-    // A dimension and a multileader next to one line.
+    // A solid and a multileader next to one line.
     String lossy() {
       final text = String.fromCharCodes(encodeDxf(_sample()));
       return text.replaceFirst(
         '  2\nENTITIES\n',
-        '  2\nENTITIES\n  0\nMULTILEADER\n  0\nDIMENSION\n  2\n*D1\n',
+        '  2\nENTITIES\n  0\nMULTILEADER\n  0\n3DSOLID\n',
       );
     }
 
@@ -164,7 +164,7 @@ void main() {
       await t.pump();
       await save(t);
       expect(find.textContaining('MULTILEADER ×1'), findsOneWidget);
-      expect(find.textContaining('DIMENSION ×1'), findsOneWidget);
+      expect(find.textContaining('3DSOLID ×1'), findsOneWidget);
       await t.tap(find.text('Cancel'));
       await settle(t);
       expect(File(path).readAsStringSync(), lossy());

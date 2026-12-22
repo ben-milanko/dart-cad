@@ -72,7 +72,7 @@ class CadOsnap {
     final near = [
       for (final e in pick.near(x - radius, y - radius, x + radius, y + radius))
         if (include == null ||
-            (e is CadInsert
+            (e is CadInsert || e is CadDimension
                 ? pick.primitivesOf(e).any((p) => _shows(p, include))
                 : include(e.props.layer)))
           e,
@@ -266,43 +266,12 @@ class CadOsnap {
         add(position, CadOsnapMode.insertion);
       case CadInsert(:final position, :final normal):
         add(w(normal, position), CadOsnapMode.insertion);
-        for (final p in pick.primitivesOf(e)) {
-          if (p is! CadStroke) continue;
-          final pts = p.points;
-          final n = pts.length ~/ 2;
-          if (n == 0) continue;
-          out.add((pts[0], pts[1], end, p));
-          if (n > 1 && !p.closed) {
-            out.add((pts[n * 2 - 2], pts[n * 2 - 1], end, p));
-          }
-          // Straight runs (not tessellated curves) also give corners and
-          // midpoints.
-          final arcs = p.arcs;
-          if (arcs != null) {
-            for (final a in arcs) {
-              if (a.isFull) continue;
-              final (ax, ay) = a.at(a.t0);
-              final (bx, by) = a.at(a.t0 + a.sweep);
-              final (mx, my) = a.at(a.t0 + a.sweep / 2);
-              out
-                ..add((ax, ay, end, p))
-                ..add((bx, by, end, p))
-                ..add((mx, my, mid, p));
-            }
-          } else if (n <= 8) {
-            final segs = p.closed ? n : n - 1;
-            for (var i = 0; i < segs; i++) {
-              final j = (i + 1) % n;
-              out.add((pts[j * 2], pts[j * 2 + 1], end, p));
-              out.add((
-                (pts[i * 2] + pts[j * 2]) / 2,
-                (pts[i * 2 + 1] + pts[j * 2 + 1]) / 2,
-                mid,
-                p,
-              ));
-            }
-          }
+        _drawn(e, out);
+      case CadDimension(:final points):
+        for (final q in points) {
+          add(q, end);
         }
+        _drawn(e, out);
       case CadLeader(:final vertices):
         for (final v in vertices) {
           add(v, end);
@@ -331,6 +300,48 @@ class CadOsnap {
         break;
     }
     return out;
+  }
+
+  /// Ends and midpoints of what [e] draws.
+  void _drawn(CadEntity e, List<_Cand> out) {
+    const end = CadOsnapMode.endpoint, mid = CadOsnapMode.midpoint;
+    for (final p in pick.primitivesOf(e)) {
+      if (p is! CadStroke) continue;
+      final pts = p.points;
+      final n = pts.length ~/ 2;
+      if (n == 0) continue;
+      out.add((pts[0], pts[1], end, p));
+      if (n > 1 && !p.closed) {
+        out.add((pts[n * 2 - 2], pts[n * 2 - 1], end, p));
+      }
+      // Straight runs (not tessellated curves) also give corners and
+      // midpoints.
+      final arcs = p.arcs;
+      if (arcs != null) {
+        for (final a in arcs) {
+          if (a.isFull) continue;
+          final (ax, ay) = a.at(a.t0);
+          final (bx, by) = a.at(a.t0 + a.sweep);
+          final (mx, my) = a.at(a.t0 + a.sweep / 2);
+          out
+            ..add((ax, ay, end, p))
+            ..add((bx, by, end, p))
+            ..add((mx, my, mid, p));
+        }
+      } else if (n <= 8) {
+        final segs = p.closed ? n : n - 1;
+        for (var i = 0; i < segs; i++) {
+          final j = (i + 1) % n;
+          out.add((pts[j * 2], pts[j * 2 + 1], end, p));
+          out.add((
+            (pts[i * 2] + pts[j * 2]) / 2,
+            (pts[i * 2 + 1] + pts[j * 2 + 1]) / 2,
+            mid,
+            p,
+          ));
+        }
+      }
+    }
   }
 }
 
