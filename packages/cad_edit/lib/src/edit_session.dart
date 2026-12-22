@@ -11,6 +11,9 @@ class _Step {
   /// What [redo] and [undo] change, for incremental redraws; null when
   /// the step changes tables (layers), which needs a full redraw.
   final CadEditChange? forward, backward;
+
+  /// [CadEditSession.revision] on either side of the step.
+  late final int before, after;
 }
 
 /// Entities a step took out of and put into one space's list.
@@ -26,7 +29,8 @@ class CadEditChange {
 /// entity objects in a space's list; the session records enough to put
 /// them back.
 ///
-/// Every change bumps [revision]; [onChange] is called after each edit,
+/// Every edit gets a new [revision], and undo and redo go back to the one
+/// that state had; [onChange] is called after each edit,
 /// undo and redo with the entities that are new (for keeping a selection).
 class CadEditSession {
   CadEditSession(this.drawing, {this.maxUndo = 200});
@@ -36,7 +40,7 @@ class CadEditSession {
 
   final _undo = <_Step>[];
   final _redo = <_Step>[];
-  int _revision = 0, _savedRevision = 0;
+  int _revision = 0, _savedRevision = 0, _lastRevision = 0;
 
   /// Called after any change.
   void Function()? onChange;
@@ -45,13 +49,16 @@ class CadEditSession {
   /// changed something else (a layer) and everything should be redrawn.
   CadEditChange? lastChange;
 
+  /// Identifies the drawing's current state. Never reused for another
+  /// state, even when an edit follows an undo.
   int get revision => _revision;
   bool get canUndo => _undo.isNotEmpty;
   bool get canRedo => _redo.isNotEmpty;
   String? get undoLabel => _undo.isEmpty ? null : _undo.last.label;
   String? get redoLabel => _redo.isEmpty ? null : _redo.last.label;
 
-  /// True when there are changes since the last [markSaved].
+  /// True when the drawing differs from the last [markSaved]; undoing or
+  /// redoing back to that state clears it.
   bool get dirty => _revision != _savedRevision;
 
   void markSaved() => _savedRevision = _revision;
@@ -62,7 +69,8 @@ class CadEditSession {
     _undo.add(s);
     if (_undo.length > maxUndo) _undo.removeAt(0);
     _redo.clear();
-    _revision++;
+    s.before = _revision;
+    s.after = _revision = ++_lastRevision;
     onChange?.call();
   }
 
@@ -72,7 +80,7 @@ class CadEditSession {
     lastChange = s.backward;
     s.undo();
     _redo.add(s);
-    _revision--;
+    _revision = s.before;
     onChange?.call();
     return true;
   }
@@ -83,7 +91,7 @@ class CadEditSession {
     lastChange = s.forward;
     s.redo();
     _undo.add(s);
-    _revision++;
+    _revision = s.after;
     onChange?.call();
     return true;
   }
