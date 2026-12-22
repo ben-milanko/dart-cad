@@ -955,4 +955,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get propFrozenLayers => 'Заморожені шари';
+
+  @override
+  String statusHidden(int count) {
+    return 'Приховано: $count';
+  }
 }

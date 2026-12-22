@@ -930,4 +930,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get propFrozenLayers => 'เลเยอร์ที่ตรึง';
+
+  @override
+  String statusHidden(int count) {
+    return 'ซ่อน $count';
+  }
 }

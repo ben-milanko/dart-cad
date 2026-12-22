@@ -943,4 +943,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get propFrozenLayers => 'Bevroren lagen';
+
+  @override
+  String statusHidden(int count) {
+    return '$count verborgen';
+  }
 }

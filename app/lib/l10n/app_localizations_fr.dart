@@ -943,4 +943,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get propFrozenLayers => 'Calques gelés';
+
+  @override
+  String statusHidden(int count) {
+    return '$count masqué(s)';
+  }
 }

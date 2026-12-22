@@ -954,4 +954,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get propFrozenLayers => 'الطبقات المجمدة';
+
+  @override
+  String statusHidden(int count) {
+    return '$count مخفي';
+  }
 }

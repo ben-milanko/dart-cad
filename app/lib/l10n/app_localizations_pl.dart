@@ -949,4 +949,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get propFrozenLayers => 'Zamrożone warstwy';
+
+  @override
+  String statusHidden(int count) {
+    return 'Ukryte: $count';
+  }
 }

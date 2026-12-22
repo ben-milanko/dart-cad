@@ -1172,4 +1172,69 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String get noteViewportOnLayout =>
       'วิวพอร์ตต้องอยู่บนเลย์เอาต์ เปิดเลย์เอาต์ก่อน';
+
+  @override
+  String get commandSelectSimilar => 'เลือกวัตถุที่คล้ายกัน';
+
+  @override
+  String get commandIsolateObjects => 'แยกแสดงวัตถุ';
+
+  @override
+  String get commandHideObjects => 'ซ่อนวัตถุ';
+
+  @override
+  String get commandShowHidden => 'แสดงวัตถุที่ซ่อน';
+
+  @override
+  String get helpSelectSimilar => 'เลือกวัตถุที่คล้ายกับที่เลือกไว้';
+
+  @override
+  String get helpIsolateObjects => 'ซ่อนทุกอย่างยกเว้นวัตถุที่เลือก';
+
+  @override
+  String get helpLayiso => 'แสดงเฉพาะเลเยอร์ของวัตถุที่เลือก';
+
+  @override
+  String get helpLayuniso => 'นำเลเยอร์ที่ LAYISO ซ่อนหรือล็อกกลับมา';
+
+  @override
+  String get helpLayoff => 'ปิดเลเยอร์ของวัตถุที่เลือก';
+
+  @override
+  String get keywordSettings => 'การตั้งค่า';
+
+  @override
+  String get keywordOff => 'ปิด';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'ชนิดเดียวกันและ: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'เลเยอร์อื่น';
+
+  @override
+  String get noteNothingHidden => 'ไม่มีวัตถุที่ซ่อนอยู่';
+
+  @override
+  String get noteNoIsolatedLayers => 'ไม่มีเลเยอร์ให้นำกลับมา';
+
+  @override
+  String get keywordLayer => 'เลเยอร์';
+
+  @override
+  String get keywordColor => 'สี';
+
+  @override
+  String get keywordLinetype => 'ชนิดเส้น';
+
+  @override
+  String get keywordLineweight => 'ความหนาเส้น';
+
+  @override
+  String get keywordName => 'ชื่อ';
+
+  @override
+  String get keywordLock => 'ล็อก';
 }

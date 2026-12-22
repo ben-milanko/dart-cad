@@ -929,4 +929,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get propFrozenLayers => '동결된 도면층';
+
+  @override
+  String statusHidden(int count) {
+    return '$count개 숨김';
+  }
 }

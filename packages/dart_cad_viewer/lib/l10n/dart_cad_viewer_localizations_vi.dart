@@ -1193,4 +1193,69 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteViewportOnLayout =>
       'Khung nhìn nằm trên layout. Hãy mở một layout trước.';
+
+  @override
+  String get commandSelectSimilar => 'Chọn đối tượng tương tự';
+
+  @override
+  String get commandIsolateObjects => 'Cô lập đối tượng';
+
+  @override
+  String get commandHideObjects => 'Ẩn đối tượng';
+
+  @override
+  String get commandShowHidden => 'Hiện đối tượng bị ẩn';
+
+  @override
+  String get helpSelectSimilar => 'Chọn các đối tượng giống đối tượng đã chọn';
+
+  @override
+  String get helpIsolateObjects => 'Ẩn mọi thứ trừ các đối tượng đã chọn';
+
+  @override
+  String get helpLayiso => 'Chỉ hiện lớp của các đối tượng đã chọn';
+
+  @override
+  String get helpLayuniso => 'Khôi phục các lớp LAYISO đã ẩn hoặc khóa';
+
+  @override
+  String get helpLayoff => 'Tắt lớp của các đối tượng đã chọn';
+
+  @override
+  String get keywordSettings => 'Cài đặt';
+
+  @override
+  String get keywordOff => 'Tắt';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Cùng loại và: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Các lớp khác';
+
+  @override
+  String get noteNothingHidden => 'Không có đối tượng nào bị ẩn';
+
+  @override
+  String get noteNoIsolatedLayers => 'Không có lớp nào để khôi phục';
+
+  @override
+  String get keywordLayer => 'Lớp';
+
+  @override
+  String get keywordColor => 'Màu';
+
+  @override
+  String get keywordLinetype => 'Kiểu đường';
+
+  @override
+  String get keywordLineweight => 'Độ dày nét';
+
+  @override
+  String get keywordName => 'Tên';
+
+  @override
+  String get keywordLock => 'Khóa';
 }

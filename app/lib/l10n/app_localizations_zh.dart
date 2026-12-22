@@ -928,6 +928,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get propFrozenLayers => '冻结的图层';
+
+  @override
+  String statusHidden(int count) {
+    return '已隐藏 $count 个';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1850,4 +1855,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get propFrozenLayers => '凍結的圖層';
+
+  @override
+  String statusHidden(int count) {
+    return '已隱藏 $count 個';
+  }
 }
