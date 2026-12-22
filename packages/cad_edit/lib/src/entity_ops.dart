@@ -711,6 +711,10 @@ CadInsert _insert(CadInsert e, CadEntityProps p, List<CadText> attributes) =>
       clip: e.clip,
     );
 
+/// [e] with other attributes.
+CadInsert withAttributes(CadInsert e, List<CadText> attributes) =>
+    _insert(e, e.props, attributes);
+
 CadViewport _viewport(CadViewport e, CadEntityProps p, List<String> frozen) =>
     CadViewport(
       p,

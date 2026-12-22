@@ -349,6 +349,19 @@ void main() {
     await t.pump();
     expect(find.text('BOX'), findsOneWidget);
     expect(find.text('TAG1'), findsOneWidget);
+    await _submit(t, 'X', '15');
+    await _submit(t, 'Y', '25');
+    await _submit(t, 'Rotation', '90');
+    await _submit(t, 'Scale X', '2');
+    await _submit(t, 'Scale Y', '3');
+    await _submit(t, 'Attribute', 'A-12');
+    final e = c.selection.single as CadInsert;
+    expect(e.position, const CadVec3(15, 25));
+    expect(e.rotation, closeTo(math.pi / 2, 1e-9));
+    expect(e.scale, const CadVec3(2, 3, 1));
+    expect(e.attributes.single.text, 'A-12');
+    expect(e.attributes.single.position.x, closeTo(15, 1e-9));
+    expect(c.session.undoLabel, 'Edit attributes');
 
     c.select([_first<CadPoint>(c)]);
     await t.pump();
@@ -360,6 +373,124 @@ void main() {
     await t.pump();
     expect(find.text('Extents min'), findsOneWidget);
     expect(find.text('Extents max'), findsOneWidget);
+  });
+
+  testWidgets('a dimension block shows its placement read-only', (t) async {
+    final c = await _pump(
+      t,
+      drawing: CadDrawing(
+        blocks: {
+          '*D1': CadBlock('*D1', entities: [line(0, 0, 1, 1)]),
+        },
+        modelSpace: [const CadInsert(_p, block: '*D1', position: CadVec3.zero)],
+      ),
+    );
+    c.select(c.entities);
+    await t.pump();
+    expect(find.text('Scale'), findsOneWidget);
+    expect(find.text('Scale X'), findsNothing);
+    expect(find.text('Attributes'), findsNothing);
+  });
+
+  group('block attributes', () {
+    CadAttribute tag(String name, String text, {bool constant = false}) =>
+        CadAttribute(
+          _p,
+          tag: name,
+          text: text,
+          constant: constant,
+          position: CadVec3.zero,
+          height: 1,
+        );
+    CadDrawing drawing() => CadDrawing(
+      blocks: {
+        'DOOR': CadBlock(
+          'DOOR',
+          entities: [line(0, 0, 1, 1)],
+          attributeDefinitions: [
+            CadAttributeDefinition(tag('NO', ''), prompt: 'Door number?'),
+            CadAttributeDefinition(tag('MAKER', ''), prompt: 'maker'),
+          ],
+        ),
+      },
+      modelSpace: [
+        CadInsert(
+          _p,
+          block: 'DOOR',
+          position: CadVec3.zero,
+          attributes: [
+            tag('NO', '12'),
+            tag('TYPE', 'fixed', constant: true),
+            tag('MAKER', 'Acme'),
+          ],
+        ),
+      ],
+    );
+
+    testWidgets('the dialog edits them in one step', (t) async {
+      final c = await _pump(t, drawing: drawing());
+      final ctx = t.element(find.byType(PropertiesPanel));
+      final rev = c.session.revision;
+
+      var done = editEntityDialog(ctx, c, c.entities.single);
+      await t.pumpAndSettle();
+      expect(find.text('Edit attributes: DOOR'), findsOneWidget);
+      expect(find.text('Door number?'), findsOneWidget);
+      // A prompt that repeats the tag says nothing new.
+      expect(find.text('maker'), findsNothing);
+      await t.enterText(find.widgetWithText(TextField, 'NO'), '14');
+      await t.enterText(find.widgetWithText(TextField, 'MAKER'), 'Best');
+      expect(
+        t.widget<TextField>(find.widgetWithText(TextField, 'TYPE')).enabled,
+        isFalse,
+      );
+      // Enter in the last field accepts.
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await t.pumpAndSettle();
+      await done;
+      List<String> values() => [
+        for (final a in _first<CadInsert>(c).attributes) a.text,
+      ];
+      expect(values(), ['14', 'fixed', 'Best']);
+      c.undo();
+      expect(values(), ['12', 'fixed', 'Acme']);
+      expect(c.session.revision, rev);
+
+      // Neither OK without a change nor Cancel makes a step.
+      for (final button in ['OK', 'Cancel']) {
+        done = editEntityDialog(ctx, c, c.entities.single);
+        await t.pumpAndSettle();
+        if (button == 'Cancel') {
+          await t.enterText(find.widgetWithText(TextField, 'NO'), '99');
+        }
+        await t.tap(find.text(button));
+        await t.pumpAndSettle();
+        await done;
+        expect(c.session.revision, rev);
+      }
+    });
+
+    testWidgets('the panel leaves a constant one alone', (t) async {
+      final c = await _pump(t, drawing: drawing());
+      c.select(c.entities);
+      await t.pump();
+      expect(find.text('Attributes'), findsOneWidget);
+      expect(_field('TYPE'), findsNothing);
+      await _submit(t, 'MAKER', 'Best');
+      expect(_first<CadInsert>(c).attributes.last.text, 'Best');
+    });
+
+    testWidgets('a block without any opens no dialog', (t) async {
+      final c = await _pump(t);
+      final ctx = t.element(find.byType(PropertiesPanel));
+      await editAttributesDialog(
+        ctx,
+        c,
+        const CadInsert(_p, block: 'BOX', position: CadVec3.zero),
+      );
+      await t.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+    });
   });
 
   testWidgets('editTextDialog edits text and mtext, ignores others', (t) async {

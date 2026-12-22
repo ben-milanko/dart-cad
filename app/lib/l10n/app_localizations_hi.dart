@@ -503,6 +503,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sectionGeometry => 'ज्यामिति';
 
   @override
+  String get sectionAttributes => 'एट्रिब्यूट';
+
+  @override
   String get propLayer => 'लेयर';
 
   @override
@@ -598,6 +601,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get propScale => 'स्केल';
 
   @override
+  String get propScaleX => 'स्केल X';
+
+  @override
+  String get propScaleY => 'स्केल Y';
+
+  @override
   String get propAttribute => 'एट्रिब्यूट';
 
   @override
@@ -614,6 +623,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get editText => 'टेक्स्ट संपादित करें';
+
+  @override
+  String get editAttributes => 'एट्रिब्यूट संपादित करें';
+
+  @override
+  String get attributesNeedBlock => 'पहले एट्रिब्यूट वाला कोई ब्लॉक चुनें।';
 
   @override
   String get cut => 'काटें';
