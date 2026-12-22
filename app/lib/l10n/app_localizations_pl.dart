@@ -904,4 +904,71 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Zamknij narożniki';
+
+  @override
+  String get solids => 'Bryły';
+
+  @override
+  String get solidAdd => 'Dodaj';
+
+  @override
+  String get solidBox => 'Prostopadłościan';
+
+  @override
+  String get solidWedge => 'Klin';
+
+  @override
+  String get solidCylinder => 'Walec';
+
+  @override
+  String get solidCone => 'Stożek';
+
+  @override
+  String get solidSphere => 'Kula';
+
+  @override
+  String get solidTorus => 'Torus';
+
+  @override
+  String get solidExtrusion => 'Wyciągnięcie';
+
+  @override
+  String get solidRevolution => 'Bryła obrotowa';
+
+  @override
+  String get solidExtrude => 'Wyciągnij kontur';
+
+  @override
+  String get solidRevolve => 'Obróć kontur';
+
+  @override
+  String get solidOutlineHint =>
+      'Aby wyciągnąć lub obrócić, najpierw wybierz zamknięte kontury na rysunku. Pojedyncza linia wybrana razem z nimi jest osią obrotu.';
+
+  @override
+  String get solidTopRadius => 'Promień górny';
+
+  @override
+  String get solidTubeRadius => 'Promień rury';
+
+  @override
+  String get solidVolume => 'Objętość';
+
+  @override
+  String get solidDelete => 'Usuń bryłę';
+
+  @override
+  String get solidOpen => 'Otwórz bryły…';
+
+  @override
+  String get solidSave => 'Zapisz bryły…';
+
+  @override
+  String get solidExportStep => 'Eksportuj STEP…';
+
+  @override
+  String get solidExportStl => 'Eksportuj STL…';
+
+  @override
+  String get solidNeedsOutline => 'Najpierw wybierz zamknięty kontur.';
 }

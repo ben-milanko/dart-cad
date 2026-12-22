@@ -894,6 +894,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Close corners';
+
+  @override
+  String get solids => 'Solids';
+
+  @override
+  String get solidAdd => 'Add';
+
+  @override
+  String get solidBox => 'Box';
+
+  @override
+  String get solidWedge => 'Wedge';
+
+  @override
+  String get solidCylinder => 'Cylinder';
+
+  @override
+  String get solidCone => 'Cone';
+
+  @override
+  String get solidSphere => 'Sphere';
+
+  @override
+  String get solidTorus => 'Torus';
+
+  @override
+  String get solidExtrusion => 'Extrusion';
+
+  @override
+  String get solidRevolution => 'Revolution';
+
+  @override
+  String get solidExtrude => 'Extrude outline';
+
+  @override
+  String get solidRevolve => 'Revolve outline';
+
+  @override
+  String get solidOutlineHint =>
+      'To extrude or revolve, select closed outlines in the drawing first. A single line selected with them is the axis to revolve about.';
+
+  @override
+  String get solidTopRadius => 'Top radius';
+
+  @override
+  String get solidTubeRadius => 'Tube radius';
+
+  @override
+  String get solidVolume => 'Volume';
+
+  @override
+  String get solidDelete => 'Delete solid';
+
+  @override
+  String get solidOpen => 'Open solids…';
+
+  @override
+  String get solidSave => 'Save solids…';
+
+  @override
+  String get solidExportStep => 'Export STEP…';
+
+  @override
+  String get solidExportStl => 'Export STL…';
+
+  @override
+  String get solidNeedsOutline => 'Select a closed outline first.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1782,6 +1849,73 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get sheetCloseCorners => 'Close corners';
+
+  @override
+  String get solids => 'Solids';
+
+  @override
+  String get solidAdd => 'Add';
+
+  @override
+  String get solidBox => 'Box';
+
+  @override
+  String get solidWedge => 'Wedge';
+
+  @override
+  String get solidCylinder => 'Cylinder';
+
+  @override
+  String get solidCone => 'Cone';
+
+  @override
+  String get solidSphere => 'Sphere';
+
+  @override
+  String get solidTorus => 'Torus';
+
+  @override
+  String get solidExtrusion => 'Extrusion';
+
+  @override
+  String get solidRevolution => 'Revolution';
+
+  @override
+  String get solidExtrude => 'Extrude outline';
+
+  @override
+  String get solidRevolve => 'Revolve outline';
+
+  @override
+  String get solidOutlineHint =>
+      'To extrude or revolve, select closed outlines in the drawing first. A single line selected with them is the axis to revolve about.';
+
+  @override
+  String get solidTopRadius => 'Top radius';
+
+  @override
+  String get solidTubeRadius => 'Tube radius';
+
+  @override
+  String get solidVolume => 'Volume';
+
+  @override
+  String get solidDelete => 'Delete solid';
+
+  @override
+  String get solidOpen => 'Open solids…';
+
+  @override
+  String get solidSave => 'Save solids…';
+
+  @override
+  String get solidExportStep => 'Export STEP…';
+
+  @override
+  String get solidExportStl => 'Export STL…';
+
+  @override
+  String get solidNeedsOutline => 'Select a closed outline first.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2670,4 +2804,71 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetCloseCorners => 'Close corners';
+
+  @override
+  String get solids => 'Solids';
+
+  @override
+  String get solidAdd => 'Add';
+
+  @override
+  String get solidBox => 'Box';
+
+  @override
+  String get solidWedge => 'Wedge';
+
+  @override
+  String get solidCylinder => 'Cylinder';
+
+  @override
+  String get solidCone => 'Cone';
+
+  @override
+  String get solidSphere => 'Sphere';
+
+  @override
+  String get solidTorus => 'Torus';
+
+  @override
+  String get solidExtrusion => 'Extrusion';
+
+  @override
+  String get solidRevolution => 'Revolution';
+
+  @override
+  String get solidExtrude => 'Extrude outline';
+
+  @override
+  String get solidRevolve => 'Revolve outline';
+
+  @override
+  String get solidOutlineHint =>
+      'To extrude or revolve, select closed outlines in the drawing first. A single line selected with them is the axis to revolve about.';
+
+  @override
+  String get solidTopRadius => 'Top radius';
+
+  @override
+  String get solidTubeRadius => 'Tube radius';
+
+  @override
+  String get solidVolume => 'Volume';
+
+  @override
+  String get solidDelete => 'Delete solid';
+
+  @override
+  String get solidOpen => 'Open solids…';
+
+  @override
+  String get solidSave => 'Save solids…';
+
+  @override
+  String get solidExportStep => 'Export STEP…';
+
+  @override
+  String get solidExportStl => 'Export STL…';
+
+  @override
+  String get solidNeedsOutline => 'Select a closed outline first.';
 }

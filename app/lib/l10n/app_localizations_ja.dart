@@ -884,4 +884,71 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'コーナーを閉じる';
+
+  @override
+  String get solids => 'ソリッド';
+
+  @override
+  String get solidAdd => '追加';
+
+  @override
+  String get solidBox => '直方体';
+
+  @override
+  String get solidWedge => 'くさび';
+
+  @override
+  String get solidCylinder => '円柱';
+
+  @override
+  String get solidCone => '円錐';
+
+  @override
+  String get solidSphere => '球';
+
+  @override
+  String get solidTorus => 'トーラス';
+
+  @override
+  String get solidExtrusion => '押し出し';
+
+  @override
+  String get solidRevolution => '回転体';
+
+  @override
+  String get solidExtrude => '輪郭を押し出す';
+
+  @override
+  String get solidRevolve => '輪郭を回転';
+
+  @override
+  String get solidOutlineHint =>
+      '押し出しや回転をするには、先に図面で閉じた輪郭を選択してください。一緒に選択した 1 本の線が回転軸になります。';
+
+  @override
+  String get solidTopRadius => '上部の半径';
+
+  @override
+  String get solidTubeRadius => 'チューブの半径';
+
+  @override
+  String get solidVolume => '体積';
+
+  @override
+  String get solidDelete => 'ソリッドを削除';
+
+  @override
+  String get solidOpen => 'ソリッドを開く…';
+
+  @override
+  String get solidSave => 'ソリッドを保存…';
+
+  @override
+  String get solidExportStep => 'STEP を書き出し…';
+
+  @override
+  String get solidExportStl => 'STL を書き出し…';
+
+  @override
+  String get solidNeedsOutline => '先に閉じた輪郭を選択してください。';
 }
