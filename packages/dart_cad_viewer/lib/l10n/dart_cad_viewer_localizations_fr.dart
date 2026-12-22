@@ -1497,4 +1497,61 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Les cotes de rayon et de diamètre ne peuvent pas être poursuivies.';
+
+  @override
+  String get commandPedit => 'Modifier la polyligne';
+
+  @override
+  String get helpPedit =>
+      'Modifier une polyligne : joindre, largeur, sommets, courbes';
+
+  @override
+  String get keywordOpen => 'Ouvrir';
+
+  @override
+  String get keywordDecurve => 'Redresser';
+
+  @override
+  String get keywordReverse => 'Inverser';
+
+  @override
+  String get keywordAddVertex => 'Ajouter un sommet';
+
+  @override
+  String get keywordRemoveVertex => 'Supprimer un sommet';
+
+  @override
+  String get keywordMultiple => 'Multiple';
+
+  @override
+  String get promptPedit => 'Choisissez une polyligne, une ligne ou un arc';
+
+  @override
+  String get promptPeditOption =>
+      'Choisissez la modification (Enter pour terminer)';
+
+  @override
+  String get promptPeditWidth =>
+      'Spécifiez la nouvelle largeur de tous les segments';
+
+  @override
+  String get promptAddVertex =>
+      'Cliquez sur la polyligne où ajouter un sommet (Enter pour finir)';
+
+  @override
+  String get promptPlaceVertex => 'Spécifiez l\'emplacement du nouveau sommet';
+
+  @override
+  String get promptRemoveVertex =>
+      'Cliquez sur un sommet à supprimer (Enter pour finir)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Seuls les polylignes, lignes et arcs peuvent être modifiés ainsi';
+
+  @override
+  String get notePeditNoCurve => 'Une courbe demande au moins trois points';
+
+  @override
+  String get noteVertexNeeded => 'La polyligne a besoin des sommets restants';
 }

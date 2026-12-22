@@ -1468,4 +1468,59 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Dimensi jari-jari dan diameter tidak dapat dilanjutkan.';
+
+  @override
+  String get commandPedit => 'Edit polyline';
+
+  @override
+  String get helpPedit => 'Edit polyline: gabung, lebar, titik sudut, kurva';
+
+  @override
+  String get keywordOpen => 'Buka';
+
+  @override
+  String get keywordDecurve => 'Luruskan';
+
+  @override
+  String get keywordReverse => 'Balik';
+
+  @override
+  String get keywordAddVertex => 'Tambah titik sudut';
+
+  @override
+  String get keywordRemoveVertex => 'Hapus titik sudut';
+
+  @override
+  String get keywordMultiple => 'Beberapa';
+
+  @override
+  String get promptPedit => 'Pilih polyline, garis, atau busur';
+
+  @override
+  String get promptPeditOption =>
+      'Pilih yang akan diubah (Enter untuk selesai)';
+
+  @override
+  String get promptPeditWidth => 'Tentukan lebar baru untuk semua segmen';
+
+  @override
+  String get promptAddVertex =>
+      'Klik polyline di tempat titik sudut baru (Enter jika selesai)';
+
+  @override
+  String get promptPlaceVertex => 'Tentukan lokasi titik sudut baru';
+
+  @override
+  String get promptRemoveVertex =>
+      'Klik titik sudut yang akan dihapus (Enter jika selesai)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Hanya polyline, garis, dan busur yang dapat diedit dengan cara ini';
+
+  @override
+  String get notePeditNoCurve => 'Kurva memerlukan sedikitnya tiga titik';
+
+  @override
+  String get noteVertexNeeded => 'Polyline memerlukan titik sudut yang tersisa';
 }

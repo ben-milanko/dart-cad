@@ -431,5 +431,22 @@
   "noteDimLine": "请选择直线。",
   "noteDimParallel": "这些直线平行，之间没有角度。",
   "noteDimNone": "还没有可以继续的标注。",
-  "noteDimContinue": "半径标注和直径标注无法继续。"
+  "noteDimContinue": "半径标注和直径标注无法继续。",
+  "commandPedit": "编辑多段线",
+  "helpPedit": "编辑多段线：合并、宽度、顶点、曲线",
+  "keywordOpen": "打开",
+  "keywordDecurve": "拉直",
+  "keywordReverse": "反转",
+  "keywordAddVertex": "添加顶点",
+  "keywordRemoveVertex": "删除顶点",
+  "keywordMultiple": "多条",
+  "promptPedit": "选择多段线、直线或圆弧",
+  "promptPeditOption": "选择要更改的内容（按 Enter 结束）",
+  "promptPeditWidth": "指定所有线段的新宽度",
+  "promptAddVertex": "在多段线上单击要添加顶点的位置（完成后按 Enter）",
+  "promptPlaceVertex": "指定新顶点的位置",
+  "promptRemoveVertex": "单击要删除的顶点（完成后按 Enter）",
+  "notePeditUnsupported": "只有多段线、直线和圆弧可以这样编辑",
+  "notePeditNoCurve": "曲线至少需要三个点",
+  "noteVertexNeeded": "多段线需要保留其余顶点"
 }

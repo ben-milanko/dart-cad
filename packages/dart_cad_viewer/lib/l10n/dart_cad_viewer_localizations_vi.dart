@@ -1458,4 +1458,57 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Không thể nối tiếp kích thước bán kính và đường kính.';
+
+  @override
+  String get commandPedit => 'Sửa đa tuyến';
+
+  @override
+  String get helpPedit => 'Sửa đa tuyến: nối, độ rộng, đỉnh, đường cong';
+
+  @override
+  String get keywordOpen => 'Mở';
+
+  @override
+  String get keywordDecurve => 'Làm thẳng';
+
+  @override
+  String get keywordReverse => 'Đảo chiều';
+
+  @override
+  String get keywordAddVertex => 'Thêm đỉnh';
+
+  @override
+  String get keywordRemoveVertex => 'Xóa đỉnh';
+
+  @override
+  String get keywordMultiple => 'Nhiều';
+
+  @override
+  String get promptPedit => 'Chọn một đa tuyến, đường thẳng hoặc cung';
+
+  @override
+  String get promptPeditOption => 'Chọn nội dung cần đổi (Enter để kết thúc)';
+
+  @override
+  String get promptPeditWidth => 'Chỉ định độ rộng mới cho mọi đoạn';
+
+  @override
+  String get promptAddVertex =>
+      'Bấm vào đa tuyến tại chỗ cần thêm đỉnh (Enter khi xong)';
+
+  @override
+  String get promptPlaceVertex => 'Chỉ định vị trí của đỉnh mới';
+
+  @override
+  String get promptRemoveVertex => 'Bấm vào đỉnh cần xóa (Enter khi xong)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Chỉ có thể sửa đa tuyến, đường thẳng và cung theo cách này';
+
+  @override
+  String get notePeditNoCurve => 'Đường cong cần ít nhất ba điểm';
+
+  @override
+  String get noteVertexNeeded => 'Đa tuyến cần các đỉnh còn lại';
 }

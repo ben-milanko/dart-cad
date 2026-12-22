@@ -431,5 +431,22 @@
   "noteDimLine": "Bir çizgi seçin.",
   "noteDimParallel": "Bu çizgiler paralel, aralarında açı yok.",
   "noteDimNone": "Henüz devam edilecek bir ölçü yok.",
-  "noteDimContinue": "Yarıçap ve çap ölçülerinden devam edilemez."
+  "noteDimContinue": "Yarıçap ve çap ölçülerinden devam edilemez.",
+  "commandPedit": "Çoklu çizgiyi düzenle",
+  "helpPedit": "Çoklu çizgiyi düzenle: birleştirme, genişlik, köşeler, eğriler",
+  "keywordOpen": "Aç",
+  "keywordDecurve": "Düzleştir",
+  "keywordReverse": "Ters çevir",
+  "keywordAddVertex": "Köşe ekle",
+  "keywordRemoveVertex": "Köşe kaldır",
+  "keywordMultiple": "Birden çok",
+  "promptPedit": "Bir çoklu çizgi, çizgi veya yay seçin",
+  "promptPeditOption": "Neyin değişeceğini seçin (bitirmek için Enter)",
+  "promptPeditWidth": "Tüm parçalar için yeni genişliği belirtin",
+  "promptAddVertex": "Köşe eklenecek yerde çoklu çizgiye tıklayın (bitince Enter)",
+  "promptPlaceVertex": "Yeni köşenin yerini belirtin",
+  "promptRemoveVertex": "Kaldırılacak köşeye tıklayın (bitince Enter)",
+  "notePeditUnsupported": "Yalnızca çoklu çizgiler, çizgiler ve yaylar böyle düzenlenebilir",
+  "notePeditNoCurve": "Bir eğri için en az üç nokta gerekir",
+  "noteVertexNeeded": "Çoklu çizginin kalan köşelerine ihtiyacı var"
 }

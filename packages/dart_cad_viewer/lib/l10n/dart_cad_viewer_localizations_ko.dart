@@ -1415,4 +1415,55 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => '반지름 치수와 지름 치수는 이어 갈 수 없습니다.';
+
+  @override
+  String get commandPedit => '폴리선 편집';
+
+  @override
+  String get helpPedit => '폴리선 편집: 결합, 폭, 정점, 곡선';
+
+  @override
+  String get keywordOpen => '열기';
+
+  @override
+  String get keywordDecurve => '직선화';
+
+  @override
+  String get keywordReverse => '반전';
+
+  @override
+  String get keywordAddVertex => '정점 추가';
+
+  @override
+  String get keywordRemoveVertex => '정점 제거';
+
+  @override
+  String get keywordMultiple => '여러 개';
+
+  @override
+  String get promptPedit => '폴리선, 선 또는 호 선택';
+
+  @override
+  String get promptPeditOption => '변경할 내용 선택 (Enter로 종료)';
+
+  @override
+  String get promptPeditWidth => '모든 세그먼트의 새 폭 지정';
+
+  @override
+  String get promptAddVertex => '정점을 추가할 위치에서 폴리선 클릭 (완료되면 Enter)';
+
+  @override
+  String get promptPlaceVertex => '새 정점의 위치 지정';
+
+  @override
+  String get promptRemoveVertex => '제거할 정점 클릭 (완료되면 Enter)';
+
+  @override
+  String get notePeditUnsupported => '폴리선, 선, 호만 이렇게 편집할 수 있습니다';
+
+  @override
+  String get notePeditNoCurve => '곡선에는 점이 세 개 이상 필요합니다';
+
+  @override
+  String get noteVertexNeeded => '폴리선에는 남은 정점이 필요합니다';
 }
