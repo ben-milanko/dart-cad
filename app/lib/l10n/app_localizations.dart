@@ -1124,6 +1124,18 @@ abstract class AppLocalizations {
   /// **'Edit attribute definition'**
   String get editDefinition;
 
+  /// Shown over the drawing while a block is being edited, before a button that closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing block {name}. Changes show everywhere it is placed.'**
+  String hintEditingBlock(String name);
+
+  /// Button that ends editing a block and goes back to the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Close block'**
+  String get closeBlock;
+
   /// Message when the ATTEDIT command runs and no block with attributes is selected.
   ///
   /// In en, this message translates to:

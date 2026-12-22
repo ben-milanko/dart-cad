@@ -173,6 +173,11 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'บล็อก: $name';
+  }
+
+  @override
   String get formatUnknown => 'ไม่ทราบ';
 
   @override
@@ -307,6 +312,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get commandInsert => 'แทรกบล็อก';
 
   @override
+  String get commandEditBlock => 'แก้ไขบล็อก';
+
+  @override
+  String get commandUpdateAttributes => 'อัปเดตแอตทริบิวต์';
+
+  @override
   String get commandPoint => 'จุด';
 
   @override
@@ -407,6 +418,15 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'แทรกบล็อก';
+
+  @override
+  String get helpBedit => 'เปลี่ยนบล็อกในทุกที่ที่วางไว้';
+
+  @override
+  String get helpBclose => 'ออกจากบล็อกที่กำลังแก้ไข';
+
+  @override
+  String get helpAttsync => 'ให้บล็อกที่วางไว้มีแอตทริบิวต์ปัจจุบันของบล็อก';
 
   @override
   String get helpDimlinear => 'มิติแนวนอนหรือแนวตั้ง';
@@ -582,6 +602,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'ป้อนชื่อบล็อกที่จะแทรก';
+
+  @override
+  String get promptEditBlock => 'ป้อนชื่อบล็อกที่จะแก้ไข';
+
+  @override
+  String get promptSyncBlock => 'ป้อนชื่อบล็อกที่จะอัปเดตการอ้างอิง';
 
   @override
   String get promptInsertionPoint => 'ระบุจุดแทรก';
@@ -877,6 +903,21 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'ไม่มีบล็อก \"$name\"';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'อัปเดตการอ้างอิงบล็อก $countString รายการแล้ว',
+      zero: 'ไม่มีสิ่งที่ต้องอัปเดต',
+    );
+    return '$_temp0';
   }
 
   @override

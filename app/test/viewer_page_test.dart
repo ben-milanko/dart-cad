@@ -848,6 +848,58 @@ void main() {
     expect(value(), '15');
   });
 
+  testWidgets('a block opens for editing and closes again', (t) async {
+    final c = await newDrawing(t);
+    c.drawing.blocks['DOOR'] = CadBlock(
+      'DOOR',
+      entities: [line(0, 0, 100, 0), line(100, 0, 100, 80)],
+    );
+    c.addEntities([
+      const CadInsert(CadEntityProps(), block: 'DOOR', position: CadVec3.zero),
+    ]);
+    c.zoomExtents();
+    await settle(t);
+    final at = onCanvas(t, c, const Offset(50, 0));
+    for (var i = 0; i < 2; i++) {
+      final g = await t.startGesture(at, kind: PointerDeviceKind.mouse);
+      await g.up();
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    await settle(t);
+    expect(c.editedBlock?.name, 'DOOR');
+    expect(find.textContaining('Editing block DOOR'), findsOneWidget);
+    expect(find.text('Block: DOOR'), findsOneWidget);
+    expect(find.text('Update attributes'), findsNothing);
+
+    // With an attribute added, placed blocks can be given it.
+    c.runCommand('ATTDEF');
+    ['NO', '', '7', '20,20', '10', '0'].forEach(c.commandInput);
+    await settle(t);
+    await t.tap(find.text('Update attributes'));
+    await settle(t);
+    await t.tap(find.text('Close block'));
+    await settle(t);
+    expect(c.editedBlock, isNull);
+    expect(find.text('Block: DOOR'), findsNothing);
+    expect((c.entities.single as CadInsert).attributes.single.text, '7');
+
+    await click(t, onCanvas(t, c, const Offset(50, 0)));
+    await click(
+      t,
+      onCanvas(t, c, const Offset(50, 0)),
+      buttons: kSecondaryButton,
+    );
+    await settle(t);
+    await t.tap(
+      find.descendant(
+        of: find.byType(PopupMenuItem<String>),
+        matching: find.text('Edit block'),
+      ),
+    );
+    await settle(t);
+    expect(c.editedBlock?.name, 'DOOR');
+  });
+
   testWidgets('status bar fits a 760 px window with the side panel open', (
     t,
   ) async {

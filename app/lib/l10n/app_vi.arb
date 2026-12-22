@@ -165,6 +165,8 @@
   "editText": "Sửa văn bản",
   "editAttributes": "Sửa thuộc tính khối",
   "editDefinition": "Sửa định nghĩa thuộc tính khối",
+  "hintEditingBlock": "Đang sửa khối {name}. Thay đổi hiện ở mọi nơi khối được đặt.",
+  "closeBlock": "Đóng khối",
   "attributesNeedBlock": "Hãy chọn trước một khối có thuộc tính.",
   "cut": "Cắt",
   "sheetMetal": "Kim loại tấm",

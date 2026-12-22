@@ -165,6 +165,8 @@
   "editText": "Edit teks",
   "editAttributes": "Edit atribut",
   "editDefinition": "Edit definisi atribut",
+  "hintEditingBlock": "Mengedit blok {name}. Perubahan tampil di semua tempat ia dipakai.",
+  "closeBlock": "Tutup blok",
   "attributesNeedBlock": "Pilih dulu blok yang memiliki atribut.",
   "cut": "Potong",
   "sheetMetal": "Pelat logam",

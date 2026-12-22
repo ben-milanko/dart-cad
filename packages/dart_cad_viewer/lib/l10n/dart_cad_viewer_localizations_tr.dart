@@ -175,6 +175,11 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'Blok: $name';
+  }
+
+  @override
   String get formatUnknown => 'Bilinmiyor';
 
   @override
@@ -309,6 +314,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get commandInsert => 'Blok ekle';
 
   @override
+  String get commandEditBlock => 'Bloğu düzenle';
+
+  @override
+  String get commandUpdateAttributes => 'Nitelikleri güncelle';
+
+  @override
   String get commandPoint => 'Nokta';
 
   @override
@@ -410,6 +421,16 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Bir blok ekle';
+
+  @override
+  String get helpBedit => 'Bir bloğu yerleştirildiği her yerde değiştir';
+
+  @override
+  String get helpBclose => 'Düzenlenen bloktan çık';
+
+  @override
+  String get helpAttsync =>
+      'Yerleştirilmiş bloklara bloklarının şimdiki niteliklerini ver';
 
   @override
   String get helpDimlinear => 'Yatay veya dikey ölçü';
@@ -587,6 +608,12 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Eklenecek bloğun adını girin';
+
+  @override
+  String get promptEditBlock => 'Düzenlenecek bloğun adını girin';
+
+  @override
+  String get promptSyncBlock => 'Başvuruları güncellenecek bloğun adını girin';
 
   @override
   String get promptInsertionPoint => 'Ekleme noktasını belirtin';
@@ -891,6 +918,21 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return '\"$name\" adlı bir blok yok.';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString blok başvurusu güncellendi.',
+      zero: 'Güncellenecek bir şey yok.',
+    );
+    return '$_temp0';
   }
 
   @override

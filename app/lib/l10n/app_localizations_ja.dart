@@ -638,6 +638,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editDefinition => '属性定義を編集';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'ブロック $name を編集中。変更は配置されているすべての場所に反映されます。';
+  }
+
+  @override
+  String get closeBlock => 'ブロックを閉じる';
+
+  @override
   String get attributesNeedBlock => '先に属性のあるブロックを選択してください。';
 
   @override

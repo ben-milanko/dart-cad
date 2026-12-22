@@ -175,6 +175,11 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'Khối: $name';
+  }
+
+  @override
   String get formatUnknown => 'Không rõ';
 
   @override
@@ -309,6 +314,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get commandInsert => 'Chèn khối';
 
   @override
+  String get commandEditBlock => 'Sửa khối';
+
+  @override
+  String get commandUpdateAttributes => 'Cập nhật thuộc tính khối';
+
+  @override
   String get commandPoint => 'Điểm';
 
   @override
@@ -409,6 +420,16 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Chèn một khối';
+
+  @override
+  String get helpBedit => 'Thay đổi khối ở mọi nơi nó được đặt';
+
+  @override
+  String get helpBclose => 'Rời khỏi khối đang sửa';
+
+  @override
+  String get helpAttsync =>
+      'Gán cho các khối đã đặt những thuộc tính hiện tại của khối gốc';
 
   @override
   String get helpDimlinear => 'Kích thước ngang hoặc đứng';
@@ -587,6 +608,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Nhập tên khối cần chèn';
+
+  @override
+  String get promptEditBlock => 'Nhập tên khối cần sửa';
+
+  @override
+  String get promptSyncBlock => 'Nhập tên khối có các tham chiếu cần cập nhật';
 
   @override
   String get promptInsertionPoint => 'Chỉ định điểm chèn';
@@ -889,6 +916,21 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'Không có khối \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã cập nhật $countString tham chiếu khối.',
+      zero: 'Không có gì để cập nhật.',
+    );
+    return '$_temp0';
   }
 
   @override

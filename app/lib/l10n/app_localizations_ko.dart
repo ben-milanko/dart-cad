@@ -638,6 +638,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get editDefinition => '속성 정의 편집';
 
   @override
+  String hintEditingBlock(String name) {
+    return '$name 블록 편집 중. 변경 내용은 배치된 모든 곳에 표시됩니다.';
+  }
+
+  @override
+  String get closeBlock => '블록 닫기';
+
+  @override
   String get attributesNeedBlock => '먼저 속성이 있는 블록을 선택하세요.';
 
   @override

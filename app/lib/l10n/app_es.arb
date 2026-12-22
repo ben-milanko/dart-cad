@@ -165,6 +165,8 @@
   "editText": "Editar texto",
   "editAttributes": "Editar atributos",
   "editDefinition": "Editar definición de atributo",
+  "hintEditingBlock": "Editando el bloque {name}. Los cambios se ven en todos los lugares donde aparece.",
+  "closeBlock": "Cerrar bloque",
   "attributesNeedBlock": "Seleccione primero un bloque que tenga atributos.",
   "cut": "Cortar",
   "sheetMetal": "Chapa metálica",

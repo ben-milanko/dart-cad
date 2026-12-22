@@ -659,6 +659,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editDefinition => 'Редактировать определение атрибута';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Редактируется блок $name. Изменения видны везде, где он вставлен.';
+  }
+
+  @override
+  String get closeBlock => 'Закрыть блок';
+
+  @override
   String get attributesNeedBlock => 'Сначала выберите блок с атрибутами.';
 
   @override

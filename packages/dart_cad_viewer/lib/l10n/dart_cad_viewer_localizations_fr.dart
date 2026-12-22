@@ -175,6 +175,11 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get modelSpace => 'Objet';
 
   @override
+  String blockSpace(String name) {
+    return 'Bloc : $name';
+  }
+
+  @override
   String get formatUnknown => 'Inconnu';
 
   @override
@@ -309,6 +314,12 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get commandInsert => 'Insérer un bloc';
 
   @override
+  String get commandEditBlock => 'Modifier le bloc';
+
+  @override
+  String get commandUpdateAttributes => 'Mettre à jour les attributs';
+
+  @override
   String get commandPoint => 'Point';
 
   @override
@@ -412,6 +423,16 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Insérer un bloc';
+
+  @override
+  String get helpBedit => 'Modifier un bloc partout où il est placé';
+
+  @override
+  String get helpBclose => 'Quitter le bloc en cours de modification';
+
+  @override
+  String get helpAttsync =>
+      'Donner aux blocs placés les attributs actuels de leur bloc';
 
   @override
   String get helpDimlinear => 'Cote horizontale ou verticale';
@@ -595,6 +616,13 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Entrez le nom du bloc à insérer';
+
+  @override
+  String get promptEditBlock => 'Entrez le nom du bloc à modifier';
+
+  @override
+  String get promptSyncBlock =>
+      'Entrez le nom du bloc dont les références sont à mettre à jour';
 
   @override
   String get promptInsertionPoint => 'Spécifiez le point d\'insertion';
@@ -911,6 +939,22 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'Il n\'y a pas de bloc \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString références de bloc mises à jour.',
+      one: '1 référence de bloc mise à jour.',
+      zero: 'Rien à mettre à jour.',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -648,6 +648,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editDefinition => 'Attributdefinition bearbeiten';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Block $name wird bearbeitet. Änderungen erscheinen überall, wo er eingefügt ist.';
+  }
+
+  @override
+  String get closeBlock => 'Block schließen';
+
+  @override
   String get attributesNeedBlock =>
       'Wählen Sie zuerst einen Block mit Attributen aus.';
 

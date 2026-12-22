@@ -784,6 +784,17 @@ class _ViewerPageState extends State<ViewerPage> {
                 ],
               ),
             ),
+          if (c.selection.length == 1 && c.canEditBlock(c.selection.single))
+            PopupMenuItem(
+              value: 'BEDIT',
+              child: Row(
+                children: [
+                  const Icon(Icons.edit_note, size: 18),
+                  const SizedBox(width: 12),
+                  Text(commandLabel('BEDIT', cadL10n(context))),
+                ],
+              ),
+            ),
           const PopupMenuDivider(),
           item(value: '_cut', child: Text(l.cut)),
           if (_clipboard != null)
@@ -1838,6 +1849,10 @@ class _ToolHint extends StatelessWidget {
         if (showCommand && cmd != null && c.tool != CadTool.zoomWindow) {
           return _CommandPill(controller: c);
         }
+        final block = c.editedBlock;
+        if (block != null && c.tool == CadTool.select) {
+          return _BlockPill(controller: c, block: block);
+        }
         final String? text = switch (c.tool) {
           CadTool.pan || CadTool.select => null,
           CadTool.zoomWindow => l.hintDragZoomBox,
@@ -1894,6 +1909,54 @@ class _ToolHint extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Says which block is being edited, with the way out.
+class _BlockPill extends StatelessWidget {
+  const _BlockPill({required this.controller, required this.block});
+
+  final CadViewController controller;
+  final CadBlock block;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final on = theme.colorScheme.onInverseSurface;
+    final l = appL10n(context);
+    Widget button(String label, VoidCallback onPressed) => TextButton(
+      style: TextButton.styleFrom(
+        foregroundColor: on,
+        visualDensity: VisualDensity.compact,
+      ),
+      onPressed: onPressed,
+      child: Text(label),
+    );
+    return Center(
+      child: Material(
+        elevation: 2,
+        color: theme.colorScheme.inverseSurface,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 4),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                l.hintEditingBlock(block.name),
+                style: theme.textTheme.bodyMedium?.copyWith(color: on),
+              ),
+              if (block.attributeDefinitions.isNotEmpty)
+                button(
+                  commandLabel('ATTSYNC', cadL10n(context)),
+                  () => controller.runCommand('ATTSYNC'),
+                ),
+              button(l.closeBlock, controller.closeBlock),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -2208,7 +2271,7 @@ class _SpaceTabs extends StatelessWidget {
       return Padding(
         padding: const EdgeInsetsDirectional.only(end: 12),
         child: Text(
-          cadL10n(context).modelSpace,
+          spaceLabel(c.space, cadL10n(context)),
           style: Theme.of(context).textTheme.labelMedium,
         ),
       );

@@ -648,6 +648,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get editDefinition => 'Attribuutdefinitie bewerken';
 
   @override
+  String hintEditingBlock(String name) {
+    return 'Blok $name wordt bewerkt. Wijzigingen zijn overal te zien waar het staat.';
+  }
+
+  @override
+  String get closeBlock => 'Blok sluiten';
+
+  @override
   String get attributesNeedBlock => 'Selecteer eerst een blok met attributen.';
 
   @override

@@ -138,6 +138,8 @@ String commandLabel(String command, DartCadViewerLocalizations s) =>
       'UNISOLATEOBJECTS' => s.commandShowHidden,
       'BLOCK' => s.commandBlock,
       'INSERT' => s.commandInsert,
+      'BEDIT' => s.commandEditBlock,
+      'ATTSYNC' => s.commandUpdateAttributes,
       _ => command,
     };
 
@@ -158,6 +160,9 @@ String commandDescription(String name, DartCadViewerLocalizations s) =>
       'ATTDEF' => s.helpAttdef,
       'BLOCK' => s.helpBlock,
       'INSERT' => s.helpInsert,
+      'BEDIT' => s.helpBedit,
+      'BCLOSE' => s.helpBclose,
+      'ATTSYNC' => s.helpAttsync,
       'DIMLINEAR' => s.helpDimlinear,
       'DIMALIGNED' => s.helpDimaligned,
       'DIMRADIUS' => s.helpDimradius,
@@ -309,6 +314,7 @@ String spaceLabel(CadSpace space, DartCadViewerLocalizations s) =>
     switch (space) {
       CadModelSpace() => s.modelSpace,
       CadLayoutSpace(:final layout) => layout.name,
+      CadBlockSpace(:final name) => s.blockSpace(name),
     };
 
 /// AutoCAD's name for ByLayer, ByBlock and index colours 1 to 9; null for
