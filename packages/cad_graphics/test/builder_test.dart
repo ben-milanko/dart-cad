@@ -200,4 +200,40 @@ void main() {
     expect(segs[0], closeTo(0, 1e-9));
     expect(segs[2], closeTo(1, 1e-9));
   });
+
+  test('dashed rows are staggered once, at any angle', () {
+    const square = [
+      CadVec3(-20, -20),
+      CadVec3(20, -20),
+      CadVec3(20, 20),
+      CadVec3(-20, 20),
+    ];
+    for (final angle in [0.0, math.pi / 6]) {
+      final c = math.cos(angle), s = math.sin(angle);
+      // Brick joints: rows 1 apart, each shifted by half the period of 2.
+      final segs = hatchSegments(
+        [square],
+        [
+          CadHatchLine(
+            angle: angle,
+            base: CadVec3.zero,
+            offset: CadVec3(c - s, s + c),
+            dashes: const [1, -1],
+          ),
+        ],
+      )!;
+      final rows = <int>{};
+      for (var i = 0; i < segs.length; i += 4) {
+        // Back into the pattern's frame.
+        final along = segs[i] * c + segs[i + 1] * s;
+        final end = segs[i + 2] * c + segs[i + 3] * s;
+        final row = (segs[i + 1] * c - segs[i] * s).round();
+        if (end - along < 1 - 1e-6) continue; // cut by the boundary
+        rows.add(row);
+        final phase = (along - row) / 2;
+        expect(phase, closeTo(phase.roundToDouble(), 1e-6), reason: 'row $row');
+      }
+      expect(rows, containsAll([-3, -2, -1, 0, 1, 2, 3]));
+    }
+  });
 }
