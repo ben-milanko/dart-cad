@@ -1268,92 +1268,93 @@ class AppLocalizationsPl extends AppLocalizations {
   String get styleShadedWithEdges => 'Cieniowany z krawędziami';
 
   @override
-  String get sketch => 'Sketch';
+  String get sketch => 'Szkic';
 
   @override
-  String get sketchEdit => 'Edit sketch';
+  String get sketchEdit => 'Edytuj szkic';
 
   @override
-  String get sketchFinish => 'Finish';
+  String get sketchFinish => 'Zakończ';
 
   @override
   String get sketchConflict =>
-      'That can\'t hold together with the other constraints and dimensions.';
+      'Tego nie da się pogodzić z pozostałymi wiązaniami i wymiarami.';
 
   @override
   String get sketchNeedless =>
-      'The sketch already does that, so it isn\'t needed.';
+      'Szkic już to zapewnia, więc nie jest to potrzebne.';
 
   @override
   String get sketchHintSelect =>
-      'Click lines and points to constrain them, or drag them. Shift adds to the selection.';
+      'Kliknij linie i punkty, aby nadać im wiązania, lub je przeciągnij. Shift dodaje do wyboru.';
 
   @override
   String get sketchHintLine =>
-      'Click where each line starts and ends. Esc stops.';
+      'Klikaj początek i koniec każdej linii. Esc kończy.';
 
   @override
-  String get sketchHintRectangle => 'Click two opposite corners.';
+  String get sketchHintRectangle => 'Kliknij dwa przeciwległe narożniki.';
 
   @override
-  String get sketchHintCircle =>
-      'Click the center, then a point on the circle.';
+  String get sketchHintCircle => 'Kliknij środek, a potem punkt na okręgu.';
 
   @override
-  String get sketchHintArc => 'Click both ends of the arc, then a point on it.';
+  String get sketchHintArc => 'Kliknij oba końce łuku, a potem punkt na nim.';
 
   @override
   String get sketchHintFillet =>
-      'Click a corner between two lines to round it.';
+      'Kliknij narożnik między dwiema liniami, aby go zaokrąglić.';
 
   @override
   String get sketchHintDimension =>
-      'Click a line, a circle, or two things, then where the dimension goes.';
+      'Kliknij linię, okrąg lub dwa obiekty, a potem miejsce wymiaru.';
 
   @override
-  String get sketchCoincident => 'Coincident';
+  String get sketchCoincident => 'Zgodność';
 
   @override
-  String get sketchParallel => 'Parallel';
+  String get sketchParallel => 'Równoległość';
 
   @override
-  String get sketchCollinear => 'Collinear';
+  String get sketchCollinear => 'Współliniowość';
 
   @override
-  String get sketchEqual => 'Equal';
+  String get sketchEqual => 'Równość';
 
   @override
-  String get sketchSymmetric => 'Symmetric';
+  String get sketchSymmetric => 'Symetria';
 
   @override
-  String get sketchConcentric => 'Concentric';
+  String get sketchConcentric => 'Koncentryczność';
 
   @override
-  String get sketchFixed => 'Fixed';
+  String get sketchFixed => 'Utwierdzenie';
 
   @override
-  String get sketchConstruction => 'Construction';
+  String get sketchConstruction => 'Konstrukcyjna';
 
   @override
-  String get sketchConstraints => 'Constraints';
+  String get sketchConstraints => 'Wiązania';
 
   @override
   String get sketchPickFirst =>
-      'Select lines, circles or points to constrain them.';
+      'Wybierz linie, okręgi lub punkty, aby nadać im wiązania.';
 
   @override
-  String get sketchDimensions => 'Dimensions';
+  String get sketchDimensions => 'Wymiary';
 
   @override
-  String get sketchDefined => 'Fully defined';
+  String get sketchDefined => 'W pełni określony';
 
   @override
   String sketchFree(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sizes or positions still open',
-      one: '1 size or position still open',
+      other: 'Pozostało $count swobodnego wymiaru lub położenia',
+      many: 'Pozostało $count swobodnych wymiarów lub położeń',
+      few: 'Pozostały $count swobodne wymiary lub położenia',
+      one: 'Pozostał 1 swobodny wymiar lub położenie',
     );
     return '$_temp0';
   }

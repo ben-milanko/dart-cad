@@ -1258,92 +1258,92 @@ class AppLocalizationsTr extends AppLocalizations {
   String get styleShadedWithEdges => 'Kenarlı gölgeli';
 
   @override
-  String get sketch => 'Sketch';
+  String get sketch => 'Eskiz';
 
   @override
-  String get sketchEdit => 'Edit sketch';
+  String get sketchEdit => 'Eskizi düzenle';
 
   @override
-  String get sketchFinish => 'Finish';
+  String get sketchFinish => 'Bitir';
 
   @override
   String get sketchConflict =>
-      'That can\'t hold together with the other constraints and dimensions.';
+      'Bu, diğer kısıtlamalar ve ölçülerle birlikte sağlanamaz.';
 
   @override
-  String get sketchNeedless =>
-      'The sketch already does that, so it isn\'t needed.';
+  String get sketchNeedless => 'Eskiz bunu zaten sağlıyor, gerekli değil.';
 
   @override
   String get sketchHintSelect =>
-      'Click lines and points to constrain them, or drag them. Shift adds to the selection.';
+      'Kısıtlamak için çizgilere ve noktalara tıklayın veya onları sürükleyin. Shift seçime ekler.';
 
   @override
   String get sketchHintLine =>
-      'Click where each line starts and ends. Esc stops.';
+      'Her çizginin başladığı ve bittiği yere tıklayın. Esc bitirir.';
 
   @override
-  String get sketchHintRectangle => 'Click two opposite corners.';
+  String get sketchHintRectangle => 'Karşılıklı iki köşeye tıklayın.';
 
   @override
   String get sketchHintCircle =>
-      'Click the center, then a point on the circle.';
+      'Önce merkeze, sonra çember üzerinde bir noktaya tıklayın.';
 
   @override
-  String get sketchHintArc => 'Click both ends of the arc, then a point on it.';
+  String get sketchHintArc =>
+      'Yayın iki ucuna, sonra üzerindeki bir noktaya tıklayın.';
 
   @override
   String get sketchHintFillet =>
-      'Click a corner between two lines to round it.';
+      'Yuvarlatmak için iki çizgi arasındaki köşeye tıklayın.';
 
   @override
   String get sketchHintDimension =>
-      'Click a line, a circle, or two things, then where the dimension goes.';
+      'Bir çizgiye, çembere veya iki nesneye, sonra ölçünün yerine tıklayın.';
 
   @override
-  String get sketchCoincident => 'Coincident';
+  String get sketchCoincident => 'Çakışık';
 
   @override
-  String get sketchParallel => 'Parallel';
+  String get sketchParallel => 'Paralel';
 
   @override
-  String get sketchCollinear => 'Collinear';
+  String get sketchCollinear => 'Eşdoğrusal';
 
   @override
-  String get sketchEqual => 'Equal';
+  String get sketchEqual => 'Eşit';
 
   @override
-  String get sketchSymmetric => 'Symmetric';
+  String get sketchSymmetric => 'Simetrik';
 
   @override
-  String get sketchConcentric => 'Concentric';
+  String get sketchConcentric => 'Eşmerkezli';
 
   @override
-  String get sketchFixed => 'Fixed';
+  String get sketchFixed => 'Sabit';
 
   @override
-  String get sketchConstruction => 'Construction';
+  String get sketchConstruction => 'Yardımcı çizgi';
 
   @override
-  String get sketchConstraints => 'Constraints';
+  String get sketchConstraints => 'Kısıtlamalar';
 
   @override
   String get sketchPickFirst =>
-      'Select lines, circles or points to constrain them.';
+      'Kısıtlamak için çizgi, çember veya nokta seçin.';
 
   @override
-  String get sketchDimensions => 'Dimensions';
+  String get sketchDimensions => 'Ölçüler';
 
   @override
-  String get sketchDefined => 'Fully defined';
+  String get sketchDefined => 'Tamamen tanımlı';
 
   @override
   String sketchFree(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sizes or positions still open',
-      one: '1 size or position still open',
+      other: '$count boyut veya konum hâlâ serbest',
+      one: '1 boyut veya konum hâlâ serbest',
     );
     return '$_temp0';
   }

@@ -1272,92 +1272,90 @@ class AppLocalizationsAr extends AppLocalizations {
   String get styleShadedWithEdges => 'مظلل مع الحواف';
 
   @override
-  String get sketch => 'Sketch';
+  String get sketch => 'رسم تخطيطي';
 
   @override
-  String get sketchEdit => 'Edit sketch';
+  String get sketchEdit => 'تحرير الرسم التخطيطي';
 
   @override
-  String get sketchFinish => 'Finish';
+  String get sketchFinish => 'إنهاء';
 
   @override
-  String get sketchConflict =>
-      'That can\'t hold together with the other constraints and dimensions.';
+  String get sketchConflict => 'لا يمكن تحقيق ذلك مع القيود والأبعاد الأخرى.';
 
   @override
-  String get sketchNeedless =>
-      'The sketch already does that, so it isn\'t needed.';
+  String get sketchNeedless => 'الرسم التخطيطي يحقق ذلك بالفعل، فلا حاجة إليه.';
 
   @override
   String get sketchHintSelect =>
-      'Click lines and points to constrain them, or drag them. Shift adds to the selection.';
+      'انقر على الخطوط والنقاط لتقييدها، أو اسحبها. يضيف Shift إلى التحديد.';
 
   @override
-  String get sketchHintLine =>
-      'Click where each line starts and ends. Esc stops.';
+  String get sketchHintLine => 'انقر حيث يبدأ كل خط وحيث ينتهي. Esc للإيقاف.';
 
   @override
-  String get sketchHintRectangle => 'Click two opposite corners.';
+  String get sketchHintRectangle => 'انقر على ركنين متقابلين.';
 
   @override
-  String get sketchHintCircle =>
-      'Click the center, then a point on the circle.';
+  String get sketchHintCircle => 'انقر على المركز، ثم على نقطة على الدائرة.';
 
   @override
-  String get sketchHintArc => 'Click both ends of the arc, then a point on it.';
+  String get sketchHintArc => 'انقر على طرفي القوس، ثم على نقطة عليه.';
 
   @override
-  String get sketchHintFillet =>
-      'Click a corner between two lines to round it.';
+  String get sketchHintFillet => 'انقر على ركن بين خطين لتدويره.';
 
   @override
   String get sketchHintDimension =>
-      'Click a line, a circle, or two things, then where the dimension goes.';
+      'انقر على خط أو دائرة أو عنصرين، ثم حيث يوضع البُعد.';
 
   @override
-  String get sketchCoincident => 'Coincident';
+  String get sketchCoincident => 'متطابق';
 
   @override
-  String get sketchParallel => 'Parallel';
+  String get sketchParallel => 'متوازٍ';
 
   @override
-  String get sketchCollinear => 'Collinear';
+  String get sketchCollinear => 'على استقامة واحدة';
 
   @override
-  String get sketchEqual => 'Equal';
+  String get sketchEqual => 'متساوٍ';
 
   @override
-  String get sketchSymmetric => 'Symmetric';
+  String get sketchSymmetric => 'متماثل';
 
   @override
-  String get sketchConcentric => 'Concentric';
+  String get sketchConcentric => 'متحد المركز';
 
   @override
-  String get sketchFixed => 'Fixed';
+  String get sketchFixed => 'ثابت';
 
   @override
-  String get sketchConstruction => 'Construction';
+  String get sketchConstruction => 'خط إنشاء';
 
   @override
-  String get sketchConstraints => 'Constraints';
+  String get sketchConstraints => 'القيود';
 
   @override
-  String get sketchPickFirst =>
-      'Select lines, circles or points to constrain them.';
+  String get sketchPickFirst => 'حدد خطوطًا أو دوائر أو نقاطًا لتقييدها.';
 
   @override
-  String get sketchDimensions => 'Dimensions';
+  String get sketchDimensions => 'الأبعاد';
 
   @override
-  String get sketchDefined => 'Fully defined';
+  String get sketchDefined => 'محدد بالكامل';
 
   @override
   String sketchFree(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sizes or positions still open',
-      one: '1 size or position still open',
+      other: 'بقي $count مقاس أو موضع غير محدد',
+      many: 'بقي $count مقاسًا أو موضعًا غير محدد',
+      few: 'بقيت $count مقاسات أو مواضع غير محددة',
+      two: 'بقي مقاسان أو موضعان غير محددين',
+      one: 'بقي مقاس أو موضع واحد غير محدد',
+      zero: 'لا مقاسات أو مواضع متبقية',
     );
     return '$_temp0';
   }

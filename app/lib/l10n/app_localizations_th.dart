@@ -1248,92 +1248,88 @@ class AppLocalizationsTh extends AppLocalizations {
   String get styleShadedWithEdges => 'แรเงาพร้อมขอบ';
 
   @override
-  String get sketch => 'Sketch';
+  String get sketch => 'สเก็ตช์';
 
   @override
-  String get sketchEdit => 'Edit sketch';
+  String get sketchEdit => 'แก้ไขสเก็ตช์';
 
   @override
-  String get sketchFinish => 'Finish';
+  String get sketchFinish => 'เสร็จสิ้น';
 
   @override
   String get sketchConflict =>
-      'That can\'t hold together with the other constraints and dimensions.';
+      'ไม่สามารถเป็นจริงพร้อมกับข้อกำหนดและขนาดอื่นได้';
 
   @override
-  String get sketchNeedless =>
-      'The sketch already does that, so it isn\'t needed.';
+  String get sketchNeedless => 'สเก็ตช์เป็นเช่นนั้นอยู่แล้ว จึงไม่จำเป็น';
 
   @override
   String get sketchHintSelect =>
-      'Click lines and points to constrain them, or drag them. Shift adds to the selection.';
+      'คลิกเส้นและจุดเพื่อกำหนดเงื่อนไข หรือลากเพื่อย้าย กด Shift เพื่อเลือกเพิ่ม';
 
   @override
   String get sketchHintLine =>
-      'Click where each line starts and ends. Esc stops.';
+      'คลิกจุดเริ่มและจุดสิ้นสุดของแต่ละเส้น กด Esc เพื่อหยุด';
 
   @override
-  String get sketchHintRectangle => 'Click two opposite corners.';
+  String get sketchHintRectangle => 'คลิกมุมที่อยู่ตรงข้ามกันสองมุม';
 
   @override
-  String get sketchHintCircle =>
-      'Click the center, then a point on the circle.';
+  String get sketchHintCircle => 'คลิกจุดศูนย์กลาง แล้วคลิกจุดบนวงกลม';
 
   @override
-  String get sketchHintArc => 'Click both ends of the arc, then a point on it.';
+  String get sketchHintArc =>
+      'คลิกปลายทั้งสองของส่วนโค้ง แล้วคลิกจุดบนส่วนโค้ง';
 
   @override
-  String get sketchHintFillet =>
-      'Click a corner between two lines to round it.';
+  String get sketchHintFillet => 'คลิกมุมระหว่างเส้นสองเส้นเพื่อทำให้มน';
 
   @override
   String get sketchHintDimension =>
-      'Click a line, a circle, or two things, then where the dimension goes.';
+      'คลิกเส้น วงกลม หรือวัตถุสองชิ้น แล้วคลิกตำแหน่งของขนาด';
 
   @override
-  String get sketchCoincident => 'Coincident';
+  String get sketchCoincident => 'ทับกัน';
 
   @override
-  String get sketchParallel => 'Parallel';
+  String get sketchParallel => 'ขนาน';
 
   @override
-  String get sketchCollinear => 'Collinear';
+  String get sketchCollinear => 'อยู่แนวเดียวกัน';
 
   @override
-  String get sketchEqual => 'Equal';
+  String get sketchEqual => 'เท่ากัน';
 
   @override
-  String get sketchSymmetric => 'Symmetric';
+  String get sketchSymmetric => 'สมมาตร';
 
   @override
-  String get sketchConcentric => 'Concentric';
+  String get sketchConcentric => 'ร่วมศูนย์กลาง';
 
   @override
-  String get sketchFixed => 'Fixed';
+  String get sketchFixed => 'ตรึง';
 
   @override
-  String get sketchConstruction => 'Construction';
+  String get sketchConstruction => 'เส้นช่วยสร้าง';
 
   @override
-  String get sketchConstraints => 'Constraints';
+  String get sketchConstraints => 'ข้อกำหนด';
 
   @override
-  String get sketchPickFirst =>
-      'Select lines, circles or points to constrain them.';
+  String get sketchPickFirst => 'เลือกเส้น วงกลม หรือจุดเพื่อกำหนดเงื่อนไข';
 
   @override
-  String get sketchDimensions => 'Dimensions';
+  String get sketchDimensions => 'ขนาด';
 
   @override
-  String get sketchDefined => 'Fully defined';
+  String get sketchDefined => 'กำหนดครบแล้ว';
 
   @override
   String sketchFree(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sizes or positions still open',
-      one: '1 size or position still open',
+      other: 'ยังมีขนาดหรือตำแหน่งที่ไม่กำหนดอีก $count รายการ',
     );
     return '$_temp0';
   }
