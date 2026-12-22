@@ -512,5 +512,11 @@
   "noteUnused": "Sin usar: {list}",
   "notePurged": "Quitado: {list}",
   "promptBlocksAlong": "¿Girar los bloques siguiendo el objeto? <Sí>",
-  "noteBlocksAdded": "Bloques añadidos: {count}"
+  "noteBlocksAdded": "Bloques añadidos: {count}",
+  "commandClipViewport": "Recortar ventana gráfica",
+  "helpVpclip": "Recortar una ventana gráfica con otra forma",
+  "promptViewport": "Seleccione una ventana gráfica",
+  "promptViewportShape": "Seleccione un objeto cerrado como borde de la ventana gráfica",
+  "noteViewportShape": "Una ventana gráfica se puede recortar con una polilínea cerrada, un círculo, una elipse o una spline cerrada que esté plana sobre la hoja.",
+  "keywordDelete": "Suprimir"
 }

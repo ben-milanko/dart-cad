@@ -1198,6 +1198,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get solidSeparate => '分離';
 
   @override
+  String get solidPickEdges => '先にビューでエッジをクリックしてください。';
+
+  @override
+  String get solidRestoreEdges => 'エッジを元に戻す';
+
+  @override
   String get view3d => '3D ビュー';
 
   @override

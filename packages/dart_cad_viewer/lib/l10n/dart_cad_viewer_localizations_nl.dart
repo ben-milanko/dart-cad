@@ -1777,4 +1777,24 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
     return 'Blokken toegevoegd: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Viewport bijsnijden';
+
+  @override
+  String get helpVpclip => 'Een viewport in een andere vorm bijsnijden';
+
+  @override
+  String get promptViewport => 'Selecteer een viewport';
+
+  @override
+  String get promptViewportShape =>
+      'Selecteer een gesloten object als rand van de viewport';
+
+  @override
+  String get noteViewportShape =>
+      'Een viewport kan worden bijgesneden tot een gesloten polylijn, cirkel, ellips of gesloten spline die plat op het blad ligt.';
+
+  @override
+  String get keywordDelete => 'Verwijderen';
 }

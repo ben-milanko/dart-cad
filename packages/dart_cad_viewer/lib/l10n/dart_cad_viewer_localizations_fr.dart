@@ -1797,4 +1797,24 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
     return 'Blocs ajoutés : $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Délimiter la fenêtre';
+
+  @override
+  String get helpVpclip => 'Donner une autre forme à une fenêtre';
+
+  @override
+  String get promptViewport => 'Sélectionnez une fenêtre';
+
+  @override
+  String get promptViewportShape =>
+      'Sélectionnez un objet fermé comme contour de la fenêtre';
+
+  @override
+  String get noteViewportShape =>
+      'Une fenêtre peut prendre la forme d\'une polyligne fermée, d\'un cercle, d\'une ellipse ou d\'une spline fermée à plat sur la feuille.';
+
+  @override
+  String get keywordDelete => 'Supprimer';
 }

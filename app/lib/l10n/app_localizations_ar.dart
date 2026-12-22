@@ -1224,6 +1224,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get solidSeparate => 'فصل';
 
   @override
+  String get solidPickEdges => 'انقر أولاً على الحواف في العرض.';
+
+  @override
+  String get solidRestoreEdges => 'استعادة الحواف';
+
+  @override
   String get view3d => 'عرض ثلاثي الأبعاد';
 
   @override

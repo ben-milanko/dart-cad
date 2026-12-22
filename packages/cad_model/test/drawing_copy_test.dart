@@ -44,4 +44,19 @@ void main() {
     expect((again.text, again.prompt), ('7', 'Which?'));
     expect((again.position, again.props.layer), (const CadVec3(2, 3), 'Tags'));
   });
+
+  test('cutting a viewport keeps how it shows parts', () {
+    const v = CadViewport(
+      CadEntityProps(),
+      center: CadVec3.zero,
+      width: 1,
+      height: 1,
+      viewCenter: CadVec3.zero,
+      viewHeight: 1,
+      style: CadViewStyle.shaded,
+    );
+    const shape = CadCircle(CadEntityProps(), center: CadVec3.zero, radius: 1);
+    expect(v.withBoundary(shape).boundary, shape);
+    expect(v.withBoundary(shape).style, CadViewStyle.shaded);
+  });
 }

@@ -1748,6 +1748,26 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
     return 'Blocks added: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Clip viewport';
+
+  @override
+  String get helpVpclip => 'Cut a viewport to another shape';
+
+  @override
+  String get promptViewport => 'Select a viewport';
+
+  @override
+  String get promptViewportShape =>
+      'Select a closed object for the edge of the viewport';
+
+  @override
+  String get noteViewportShape =>
+      'A viewport can be cut to a closed polyline, circle, ellipse or spline that lies flat on the sheet.';
+
+  @override
+  String get keywordDelete => 'Delete';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3490,6 +3510,26 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
     return 'Blocks added: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Clip viewport';
+
+  @override
+  String get helpVpclip => 'Cut a viewport to another shape';
+
+  @override
+  String get promptViewport => 'Select a viewport';
+
+  @override
+  String get promptViewportShape =>
+      'Select a closed object for the edge of the viewport';
+
+  @override
+  String get noteViewportShape =>
+      'A viewport can be cut to a closed polyline, circle, ellipse or spline that lies flat on the sheet.';
+
+  @override
+  String get keywordDelete => 'Delete';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5232,4 +5272,24 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
     return 'Blocks added: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Clip viewport';
+
+  @override
+  String get helpVpclip => 'Cut a viewport to another shape';
+
+  @override
+  String get promptViewport => 'Select a viewport';
+
+  @override
+  String get promptViewportShape =>
+      'Select a closed object for the edge of the viewport';
+
+  @override
+  String get noteViewportShape =>
+      'A viewport can be cut to a closed polyline, circle, ellipse or spline that lies flat on the sheet.';
+
+  @override
+  String get keywordDelete => 'Delete';
 }

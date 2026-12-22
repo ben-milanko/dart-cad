@@ -512,5 +512,11 @@
   "noteUnused": "Ongebruikt: {list}",
   "notePurged": "Verwijderd: {list}",
   "promptBlocksAlong": "Blokken met het object meedraaien? <Ja>",
-  "noteBlocksAdded": "Blokken toegevoegd: {count}"
+  "noteBlocksAdded": "Blokken toegevoegd: {count}",
+  "commandClipViewport": "Viewport bijsnijden",
+  "helpVpclip": "Een viewport in een andere vorm bijsnijden",
+  "promptViewport": "Selecteer een viewport",
+  "promptViewportShape": "Selecteer een gesloten object als rand van de viewport",
+  "noteViewportShape": "Een viewport kan worden bijgesneden tot een gesloten polylijn, cirkel, ellips of gesloten spline die plat op het blad ligt.",
+  "keywordDelete": "Verwijderen"
 }

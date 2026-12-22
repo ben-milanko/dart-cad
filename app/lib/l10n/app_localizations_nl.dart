@@ -1213,6 +1213,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get solidSeparate => 'Scheiden';
 
   @override
+  String get solidPickEdges => 'Klik eerst op randen in de weergave.';
+
+  @override
+  String get solidRestoreEdges => 'Randen herstellen';
+
+  @override
   String get view3d => '3D-weergave';
 
   @override
