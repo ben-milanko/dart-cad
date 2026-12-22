@@ -545,17 +545,22 @@ void main() {
     expect(d.modelSpace.length, 2);
   });
 
-  test('dimensions: wire-note arrowheads, others skipped', () {
+  test('dimensions: note leader arrowheads, others skipped', () {
     Uint8List dim(
-      int kind,
+      int version,
       List<double> tip,
       List<double> back, {
+      int type = 0x35,
       int marker = 0xFFFF,
+      double length = 1.8,
+      double width = 0.9,
     }) => v8Element(
       type: 33,
       size: 0x178,
       body: (w) {
-        w.u8(0x84, kind);
+        w.u8(0x84, version);
+        w.u8(0x85, type);
+        w.f64s(0xE8, [length, width]);
         w.f64s(0x130, tip);
         w.u16(0x158, marker);
         w.f64s(0x160, back);
@@ -563,18 +568,35 @@ void main() {
     );
     final d = _read([
       dim(8, [0, 0], [10, 0]),
-      dim(9, [0, 0], [0, 10]),
+      dim(9, [0, 0], [0, 1.6]),
+      dim(8, [0, 0], [10, 0], length: 0),
+      dim(8, [0, 0], [10, 0], width: double.nan),
+      // Not drawn: no length, no point record, a linear dimension, and a
+      // version not read yet.
       dim(8, [1, 1], [1, 1]),
       dim(8, [0, 0], [10, 0], marker: 0),
-      dim(1, [0, 0], [10, 0]),
+      dim(8, [0, 0], [10, 0], type: 0x01),
+      dim(11, [0, 0], [10, 0]),
     ]);
     final m = d.modelSpace;
-    final arrow = m[0] as CadHatch;
-    expect(arrow.loops.single.length, 3);
-    expect(arrow.loops.single[1].y, closeTo(2, 1e-12));
+    void expectArrow(CadEntity e, List<(double, double)> points) {
+      final loop = (e as CadHatch).loops.single;
+      expect(loop.length, points.length);
+      for (final (i, (x, y)) in points.indexed) {
+        expect(loop[i].x, closeTo(x, 1e-12));
+        expect(loop[i].y, closeTo(y, 1e-12));
+      }
+    }
+
+    // The stored size, on a leader longer than the arrowhead and on one
+    // shorter than it.
+    expectArrow(m[0], [(0, 0), (1.8, 0.45), (1.8, -0.45)]);
     expect((m[1] as CadLine).end, const CadVec3(10, 0, 0));
-    expect(m.length, 4);
-    expect(d.diagnostics.single.message, contains('type 33 x3'));
+    expectArrow(m[2], [(0, 0), (-0.45, 1.8), (0.45, 1.8)]);
+    expect((m[3] as CadLine).end, const CadVec3(0, 1.6, 0));
+    // Without a usable size, only the leader.
+    expect(m.skip(4), [isA<CadLine>(), isA<CadLine>()]);
+    expect(d.diagnostics.single.message, contains('type 33 x4'));
   });
 
   test('complex chains, shapes, cells and text nodes', () {
