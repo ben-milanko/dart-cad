@@ -1554,4 +1554,18 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'Çoklu çizginin kalan köşelerine ihtiyacı var';
+
+  @override
+  String get osnapTangent => 'Teğet';
+
+  @override
+  String get osnapNone => 'Yok';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Burada bulunamadı: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z değeri yok sayıldı';
 }

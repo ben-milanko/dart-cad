@@ -460,5 +460,9 @@
   "promptRemoveVertex": "按一下要移除的頂點（完成後按 Enter）",
   "notePeditUnsupported": "只有聚合線、直線和弧可以這樣編輯",
   "notePeditNoCurve": "曲線至少需要三個點",
-  "noteVertexNeeded": "聚合線需要保留其餘頂點"
+  "noteVertexNeeded": "聚合線需要保留其餘頂點",
+  "osnapTangent": "切點",
+  "osnapNone": "無",
+  "noteNoSnap": "此處找不到：{snap}",
+  "noteHeightIgnored": "已忽略 Z 值"
 }

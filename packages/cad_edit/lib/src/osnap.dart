@@ -15,6 +15,7 @@ enum CadOsnapMode {
   insertion('Insertion'),
   intersection('Intersection'),
   perpendicular('Perpendicular'),
+  tangent('Tangent'),
   nearest('Nearest');
 
   const CadOsnapMode(this.label);
@@ -59,7 +60,12 @@ class CadOsnap {
   final _cache = Map<CadEntity, List<_Cand>>.identity();
 
   /// The best snap within [radius] of (x, y) for the enabled [modes].
-  /// [from] is the previous point of the command, for perpendicular.
+  /// [from] is the previous point of the command, for perpendicular and
+  /// tangent.
+  ///
+  /// With [anywhere], being near an object is enough to get its nearest
+  /// point of the wanted kind, however far that is: for a snap asked for by
+  /// name.
   CadOsnapHit? find(
     double x,
     double y,
@@ -67,6 +73,7 @@ class CadOsnap {
     Set<CadOsnapMode> modes = CadOsnapMode.defaults,
     bool Function(String layer)? include,
     (double, double)? from,
+    bool anywhere = false,
   }) {
     if (modes.isEmpty) return null;
     final near = [
@@ -79,7 +86,7 @@ class CadOsnap {
     ];
     if (near.isEmpty) return null;
     CadOsnapHit? best;
-    var bestD = radius;
+    var bestD = anywhere ? double.infinity : radius;
     void consider(double cx, double cy, CadOsnapMode m, CadEntity? e) {
       if (!modes.contains(m)) return;
       final d = math.sqrt((cx - x) * (cx - x) + (cy - y) * (cy - y));
@@ -89,24 +96,35 @@ class CadOsnap {
       }
     }
 
+    // Pieces of the drawn geometry under the cursor.
+    final segs = <_Piece>[];
+    void trace() {
+      for (final e in near) {
+        for (final p in pick.primitivesOf(e)) {
+          if (include != null && !p.isShown(include)) continue;
+          if (p is CadStroke) {
+            _piecesNear(p, x, y, radius, e, segs);
+          }
+        }
+      }
+    }
+
+    if (anywhere) trace();
+    final touched = Set<CadEntity>.identity()
+      ..addAll(segs.map((s) => s.entity));
     for (final e in near) {
       for (final (cx, cy, m, p) in _cache[e] ??= _candidates(e)) {
+        if (anywhere && !touched.contains(e)) {
+          // Text and points have nothing to be near but the point itself.
+          if ((cx - x).abs() > radius || (cy - y).abs() > radius) continue;
+        }
         if (p != null && include != null && !p.isShown(include)) continue;
         consider(cx, cy, m, e);
       }
     }
     if (best != null) return best;
 
-    // Pieces of the drawn geometry under the cursor.
-    final segs = <_Piece>[];
-    for (final e in near) {
-      for (final p in pick.primitivesOf(e)) {
-        if (include != null && !p.isShown(include)) continue;
-        if (p is CadStroke) {
-          _piecesNear(p, x, y, radius, e, segs);
-        }
-      }
-    }
+    if (!anywhere) trace();
     if (modes.contains(CadOsnapMode.intersection)) {
       for (var i = 0; i < segs.length; i++) {
         for (var j = i + 1; j < segs.length; j++) {
@@ -139,6 +157,16 @@ class CadOsnap {
                   ]
                 : arc.feet(from.$1, from.$2).map(arc.at)) {
           consider(q.$1, q.$2, CadOsnapMode.perpendicular, s.entity);
+        }
+      }
+      if (best != null) return best;
+    }
+    if (from != null && modes.contains(CadOsnapMode.tangent)) {
+      for (final s in segs) {
+        final arc = s.arc;
+        if (arc == null) continue;
+        for (final q in arc.tangents(from.$1, from.$2).map(arc.at)) {
+          consider(q.$1, q.$2, CadOsnapMode.tangent, s.entity);
         }
       }
       if (best != null) return best;

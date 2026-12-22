@@ -90,7 +90,7 @@
   "statusOrtho": "직교",
   "statusGridTooltip": "그리드 표시 (F7)",
   "statusSnapTooltip": "그리드에 스냅 (F9)",
-  "statusPolarTooltip": "극좌표 추적, 45° (F10)",
+  "statusPolarTooltip": "극좌표 추적, {angle} (F10)",
   "statusOsnapTooltip": "객체 스냅 (F3)",
   "statusOrthoTooltip": "직교 모드 (F8)",
   "typeACommand": "명령 입력",
@@ -280,5 +280,8 @@
   "solidSave": "솔리드 저장…",
   "solidExportStep": "STEP 내보내기…",
   "solidExportStl": "STL 내보내기…",
-  "solidNeedsOutline": "먼저 닫힌 윤곽을 선택하세요."
+  "solidNeedsOutline": "먼저 닫힌 윤곽을 선택하세요.",
+  "statusTrack": "추적",
+  "statusTrackTooltip": "객체 스냅 추적 (F11)",
+  "statusMenuTooltip": "{mode}. 설정하려면 마우스 오른쪽 버튼을 클릭하세요"
 }

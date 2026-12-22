@@ -90,7 +90,7 @@
   "statusOrtho": "تعامد",
   "statusGridTooltip": "عرض الشبكة (F7)",
   "statusSnapTooltip": "الالتقاط بالشبكة (F9)",
-  "statusPolarTooltip": "التتبع القطبي، 45° (F10)",
+  "statusPolarTooltip": "التتبع القطبي، {angle} (F10)",
   "statusOsnapTooltip": "الالتقاط بالكائن (F3)",
   "statusOrthoTooltip": "وضع التعامد (F8)",
   "typeACommand": "اكتب أمرًا",
@@ -280,5 +280,8 @@
   "solidSave": "حفظ المجسمات…",
   "solidExportStep": "تصدير STEP…",
   "solidExportStl": "تصدير STL…",
-  "solidNeedsOutline": "حدد أولاً محيطًا مغلقًا."
+  "solidNeedsOutline": "حدد أولاً محيطًا مغلقًا.",
+  "statusTrack": "تتبع",
+  "statusTrackTooltip": "تتبع الالتقاط بالكائن (F11)",
+  "statusMenuTooltip": "{mode}. انقر بالزر الأيمن للإعدادات"
 }

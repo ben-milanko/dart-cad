@@ -90,7 +90,7 @@
   "statusOrtho": "ORTHO",
   "statusGridTooltip": "Hiển thị lưới (F7)",
   "statusSnapTooltip": "Bắt điểm lưới (F9)",
-  "statusPolarTooltip": "Truy bắt cực, 45° (F10)",
+  "statusPolarTooltip": "Truy bắt cực, {angle} (F10)",
   "statusOsnapTooltip": "Bắt điểm đối tượng (F3)",
   "statusOrthoTooltip": "Chế độ trực giao (F8)",
   "typeACommand": "Nhập lệnh",
@@ -280,5 +280,8 @@
   "solidSave": "Lưu khối đặc…",
   "solidExportStep": "Xuất STEP…",
   "solidExportStl": "Xuất STL…",
-  "solidNeedsOutline": "Trước tiên hãy chọn một đường bao kín."
+  "solidNeedsOutline": "Trước tiên hãy chọn một đường bao kín.",
+  "statusTrack": "TRACK",
+  "statusTrackTooltip": "Truy bắt theo điểm bắt đối tượng (F11)",
+  "statusMenuTooltip": "{mode}. Nhấp chuột phải để cài đặt"
 }

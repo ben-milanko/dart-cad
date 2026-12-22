@@ -1508,4 +1508,18 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'ポリラインには残りの頂点が必要です';
+
+  @override
+  String get osnapTangent => '接線';
+
+  @override
+  String get osnapNone => 'なし';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'ここには見つかりません: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z 値は無視されました';
 }

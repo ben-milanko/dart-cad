@@ -90,7 +90,7 @@
   "statusOrtho": "ORTO",
   "statusGridTooltip": "Wyświetlanie siatki (F7)",
   "statusSnapTooltip": "Skok siatki (F9)",
-  "statusPolarTooltip": "Śledzenie biegunowe, 45° (F10)",
+  "statusPolarTooltip": "Śledzenie biegunowe, {angle} (F10)",
   "statusOsnapTooltip": "Lokalizacja względem obiektów (F3)",
   "statusOrthoTooltip": "Tryb ortogonalny (F8)",
   "typeACommand": "Wpisz polecenie",
@@ -280,5 +280,8 @@
   "solidSave": "Zapisz bryły…",
   "solidExportStep": "Eksportuj STEP…",
   "solidExportStl": "Eksportuj STL…",
-  "solidNeedsOutline": "Najpierw wybierz zamknięty kontur."
+  "solidNeedsOutline": "Najpierw wybierz zamknięty kontur.",
+  "statusTrack": "ŚLEDZENIE",
+  "statusTrackTooltip": "Śledzenie lokalizacji względem obiektów (F11)",
+  "statusMenuTooltip": "{mode}. Kliknij prawym przyciskiem, aby otworzyć ustawienia"
 }

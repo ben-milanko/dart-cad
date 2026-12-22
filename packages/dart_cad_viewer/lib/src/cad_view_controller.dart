@@ -89,7 +89,11 @@ class CadPointer {
     this.hover,
     this.grip,
     this.polarAngle,
+    this.tracks = const [],
   });
+
+  /// The tracking lines [ortho] lies on: one, or two where they cross.
+  final List<CadTrack> tracks;
 
   /// Polar tracking angle (radians) [ortho] lies on, when it came from
   /// polar tracking rather than ortho.
@@ -118,6 +122,10 @@ class CadPointer {
   /// [world].
   Offset get point => snap ?? ortho ?? world;
 }
+
+/// A level or upright line through [from], a point that was snapped to
+/// before, towards the pointer.
+typedef CadTrack = ({Offset from, Offset direction});
 
 /// A finished or in-progress distance measurement.
 @immutable
@@ -575,6 +583,7 @@ class CadViewController extends ChangeNotifier {
 
   void _rebuild() {
     _rebuildList();
+    _forgetTracks();
     _measureFrom = null;
     _measurement = null;
   }
@@ -790,8 +799,33 @@ class CadViewController extends ChangeNotifier {
   /// Zooms to show the whole drawing's visible layers (ignoring far
   /// outliers).
   void zoomExtents() {
+    _keepView();
     _fitNow(_visibleBounds());
     notifyListeners();
+  }
+
+  /// Views [zoomPrevious] goes back through: those before zooming to the
+  /// extents, to a window or by a typed scale.
+  final _views = <(CadSpace, Offset, double)>[];
+
+  void _keepView() {
+    if (_viewport.isEmpty || _views.lastOrNull == (_space, _center, _scale)) {
+      return;
+    }
+    _views.add((_space, _center, _scale));
+    if (_views.length > 10) _views.removeAt(0);
+  }
+
+  /// Goes back to the view before the last zoom to the extents, to a window
+  /// or by a typed scale. False when there was none.
+  bool zoomPrevious() {
+    _views.removeWhere((v) => v.$1 != _space);
+    if (_views.isEmpty) return false;
+    final (_, center, scale) = _views.removeLast();
+    _center = center;
+    _scale = scale;
+    notifyListeners();
+    return true;
   }
 
   /// Zooms in (factor > 1) or out about the middle of the view.
@@ -801,6 +835,7 @@ class CadViewController extends ChangeNotifier {
   /// Zooms so the screen rectangle [rect] fills the view.
   void zoomToRect(Rect rect) {
     if (rect.width < 4 || rect.height < 4 || _viewport.isEmpty) return;
+    _keepView();
     final a = toWorld(rect.topLeft), b = toWorld(rect.bottomRight);
     final box = CadBounds()
       ..add(a.dx, a.dy)
@@ -947,7 +982,8 @@ class CadViewController extends ChangeNotifier {
     _tool = value;
     _measureFrom = null;
     _measurement = null;
-    if (value != CadTool.select) _cancelCommand();
+    // Zooming and panning leave a command running.
+    if (value == CadTool.measure) _cancelCommand();
     notifyListeners();
   }
 
@@ -971,7 +1007,177 @@ class CadViewController extends ChangeNotifier {
       pointer.value = null;
       return;
     }
-    pointer.value = _pointerAt(screen);
+    final p = _pointerAt(screen);
+    pointer.value = _dwell(p) ? _pointerAt(screen) : p;
+  }
+
+  // --- object snap tracking ---
+
+  /// Object snap tracking (F11): after the pointer has rested on a snap,
+  /// points level with it or straight above or below it lock on.
+  bool trackOn = true;
+
+  void toggleTrack() {
+    trackOn = !trackOn;
+    _forgetTracks();
+    notifyListeners();
+  }
+
+  /// The points being tracked from. Resting on one again lets it go.
+  List<Offset> get trackPoints => List.unmodifiable(_trackPoints);
+  final _trackPoints = <Offset>[];
+
+  /// The snap the pointer is on, and since when.
+  Offset? _restAt;
+  DateTime? _restSince;
+
+  /// How long the pointer rests on a snap to track from it.
+  static const trackRest = Duration(milliseconds: 300);
+
+  /// The clock [trackRest] is measured with; tests set their own.
+  DateTime Function() clock = DateTime.now;
+
+  void _forgetTracks() {
+    _trackPoints.clear();
+    _restAt = null;
+  }
+
+  /// Notices when the pointer leaves a snap it has rested on. True when
+  /// that changed [trackPoints].
+  bool _dwell(CadPointer p) {
+    final at = switch (p.snapMode) {
+      _ when !trackOn => null,
+      null ||
+      CadOsnapMode.nearest ||
+      CadOsnapMode.perpendicular ||
+      CadOsnapMode.tangent => null,
+      _ => p.snap,
+    };
+    final left = _restAt;
+    if (at == left) return false;
+    final since = _restSince, now = clock();
+    _restAt = at;
+    _restSince = now;
+    if (left == null || since == null || now.difference(since) < trackRest) {
+      return false;
+    }
+    if (_trackPoints.remove(left)) return true;
+    if (left == _basePoint) return false;
+    // As many as AutoCAD keeps.
+    if (_trackPoints.length == 7) _trackPoints.removeAt(0);
+    _trackPoints.add(left);
+    return true;
+  }
+
+  /// Where tracking takes [world], which nothing snapped, and along what.
+  /// [ruled] is where ortho or polar tracking puts it, on the line from the
+  /// base point in [direction].
+  (Offset, List<CadTrack>)? _tracked(
+    Offset world,
+    Offset? ruled,
+    Offset direction,
+    bool ortho,
+  ) {
+    final near = 8 / _scale;
+    final from = ruled == null || !ortho ? world : ruled;
+    final lines = <(double, CadTrack, Offset)>[];
+    for (final p in _trackPoints) {
+      final d = from - p;
+      for (final (off, on, dir) in [
+        (d.dy.abs(), Offset(from.dx, p.dy), Offset(d.dx.sign, 0)),
+        (d.dx.abs(), Offset(p.dx, from.dy), Offset(0, d.dy.sign)),
+      ]) {
+        if (off <= near && dir != Offset.zero) {
+          lines.add((off, (from: p, direction: dir), on));
+        }
+      }
+    }
+    lines.sort((a, b) => a.$1.compareTo(b.$1));
+    if (ruled != null) {
+      for (final (_, line, _) in lines) {
+        final at = _cross(ruled, direction, line.from, line.direction);
+        if (at != null && (at - from).distance <= near * 1.5) {
+          return (at, [line]);
+        }
+      }
+      return null;
+    }
+    final first = lines.firstOrNull;
+    if (first == null) return null;
+    for (final (_, line, _) in lines.skip(1)) {
+      final a = first.$2;
+      final at = _cross(a.from, a.direction, line.from, line.direction);
+      if (at != null && line.from != a.from) return (at, [a, line]);
+    }
+    return (first.$3, [first.$2]);
+  }
+
+  static Offset? _cross(Offset p, Offset u, Offset q, Offset v) {
+    final det = u.dx * v.dy - u.dy * v.dx;
+    if (det.abs() < 1e-6) return null;
+    final d = q - p;
+    return p + u * ((d.dx * v.dy - d.dy * v.dx) / det);
+  }
+
+  // --- a snap for one point ---
+
+  /// The snap asked for by name for the next point only; a null mode is
+  /// none at all.
+  ({CadOsnapMode? mode})? _snapOnce;
+
+  /// Whether a click gives a point now, so that a snap can be chosen for it.
+  bool get takesPoint => _wantsPoint;
+
+  /// Uses only [mode] for the next point, or no snap when null.
+  void snapOnce(CadOsnapMode? mode) {
+    _snapOnce = (mode: mode);
+    notifyListeners();
+  }
+
+  /// The running command's prompt, with the snap chosen for the next point.
+  String? get commandPrompt {
+    final prompt = _command?.prompt;
+    return switch (_snapOnce) {
+      null => prompt,
+      (mode: final m?) => '$prompt (${osnapLabel(m, strings)})',
+      _ => '$prompt (${strings.osnapNone})',
+    };
+  }
+
+  /// Chooses the snap called [typed]: its first three letters or more, or
+  /// its translated name.
+  bool _typedSnap(String typed) {
+    if (!_wantsPoint) return false;
+    final t = typed.toUpperCase();
+    if (t == 'NON' || t == 'NONE' || t == strings.osnapNone.toUpperCase()) {
+      snapOnce(null);
+      return true;
+    }
+    for (final m in CadOsnapMode.values) {
+      if (t.length >= 3 && m.label.toUpperCase().startsWith(t) ||
+          osnapLabel(m, strings).toUpperCase() == t) {
+        snapOnce(m);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Where a click at [screen] gives a point, or null (saying so) when the
+  /// snap asked for isn't there.
+  Offset? _clicked(Offset screen) {
+    final p = _pointerAt(screen);
+    final m = _snapOnce?.mode;
+    if (m != null && p.snap == null) {
+      note(strings.noteNoSnap(osnapLabel(m, strings)));
+      return null;
+    }
+    return p.point;
+  }
+
+  void _pointGiven() {
+    _snapOnce = null;
+    _forgetTracks();
   }
 
   /// Whether the pointer should snap: measuring, or a command that wants
@@ -980,6 +1186,7 @@ class CadViewController extends ChangeNotifier {
       _tool == CadTool.measure ||
       _gripDrag != null ||
       (_command != null &&
+          _tool == CadTool.select &&
           !_command!.selecting &&
           !_command!.picksObjects &&
           !_command!.picksInside);
@@ -997,13 +1204,20 @@ class CadViewController extends ChangeNotifier {
       final (snap, mode) = _snapAt(world);
       Offset? ortho;
       double? polar;
+      var direction = Offset.zero;
+      var tracks = const <CadTrack>[];
       final base = _basePoint;
-      if (snap == null && base != null && world != base) {
+      if (_snapOnce?.mode != null) {
+        // That or nothing.
+      } else if (snap == null && base != null && world != base) {
         final d = world - base;
         if (orthoOn) {
           ortho = d.dx.abs() >= d.dy.abs()
               ? Offset(world.dx, base.dy)
               : Offset(base.dx, world.dy);
+          direction = d.dx.abs() >= d.dy.abs()
+              ? const Offset(1, 0)
+              : const Offset(0, 1);
         } else if (polarOn) {
           // Within a few pixels of a polar ray: slide along it.
           final step = polarIncrement;
@@ -1015,8 +1229,13 @@ class CadViewController extends ChangeNotifier {
           if (along > 0 && off <= 8) {
             ortho = base + dir * along;
             polar = ray;
+            direction = dir;
           }
         }
+      }
+      if (snap == null && _snapOnce == null && _trackPoints.isNotEmpty) {
+        final t = _tracked(world, ortho, direction, polar == null);
+        if (t != null) (ortho, tracks) = t;
       }
       if (snap == null && ortho == null && gridSnapOn) {
         final g = gridSpacing;
@@ -1031,6 +1250,7 @@ class CadViewController extends ChangeNotifier {
         snapMode: mode,
         ortho: ortho,
         polarAngle: polar,
+        tracks: tracks,
       );
     }
     if (!editable || _tool != CadTool.select) return CadPointer(world);
@@ -1046,18 +1266,23 @@ class CadViewController extends ChangeNotifier {
   (Offset?, CadOsnapMode?) _snapAt(Offset world) {
     if (_scale <= 0) return (null, null);
     final r = snapRadius / _scale;
-    if (osnapOn) {
+    final once = _snapOnce;
+    if (once != null && once.mode == null) return (null, null);
+    final only = once?.mode;
+    if (osnapOn || only != null) {
       final base = _basePoint;
       final hit = _osnap.find(
         world.dx,
         world.dy,
         r,
-        modes: osnapModes,
+        modes: only == null ? osnapModes : {only},
+        anywhere: only != null,
         include: isLayerVisible,
         from: base == null ? null : (base.dx, base.dy),
       );
       if (hit != null) return (Offset(hit.x, hit.y), hit.mode);
     }
+    if (only != null) return (null, null);
     // Geometry seen through layout viewports (and anything the object
     // snaps don't cover) snaps to drawn vertices.
     if (osnapOn || _tool == CadTool.measure) {
@@ -1081,7 +1306,9 @@ class CadViewController extends ChangeNotifier {
 
   /// Called by the view on a tap at [screen] while measuring.
   void measureTap(Offset screen) {
-    final p = pointFor(screen);
+    final p = _clicked(screen);
+    if (p == null) return;
+    _pointGiven();
     if (_measureFrom == null) {
       _measureFrom = p;
       _measurement = null;
@@ -1098,6 +1325,10 @@ class CadViewController extends ChangeNotifier {
     if (_gripDrag != null) {
       _gripDrag = null;
       notifyListeners();
+    } else if (_command != null &&
+        (_tool == CadTool.zoomWindow || _tool == CadTool.pan)) {
+      // Back from zooming to the command.
+      tool = CadTool.select;
     } else if (_command != null) {
       _cancelCommand();
       notifyListeners();
@@ -1286,6 +1517,31 @@ class CadViewController extends ChangeNotifier {
 
   /// Polar tracking step, radians (45°).
   double polarIncrement = math.pi / 4;
+
+  /// [polarIncrement] in degrees.
+  double get polarStep => polarIncrement * 180 / math.pi;
+
+  /// Tracks at multiples of [degrees], and turns polar tracking on.
+  void setPolarStep(double degrees) {
+    polarIncrement = degrees * math.pi / 180;
+    polarOn = true;
+    orthoOn = false;
+    notifyListeners();
+  }
+
+  /// Takes the drawing aids (snaps, ortho, tracking, grid) as [other] has
+  /// them, for the next drawing opened.
+  void copyAidsFrom(CadViewController? other) {
+    if (other == null) return;
+    osnapOn = other.osnapOn;
+    osnapModes = {...other.osnapModes};
+    trackOn = other.trackOn;
+    orthoOn = other.orthoOn;
+    polarOn = other.polarOn;
+    polarIncrement = other.polarIncrement;
+    gridOn = other.gridOn;
+    gridSnapOn = other.gridSnapOn;
+  }
 
   void togglePolar() {
     polarOn = !polarOn;
@@ -2043,6 +2299,7 @@ class CadViewController extends ChangeNotifier {
   void _cancelCommand() {
     _endPicking();
     _removing = false;
+    _pointGiven();
     if (_command == null) return;
     _log(strings.historyCancel);
     _command = null;
@@ -2070,6 +2327,10 @@ class CadViewController extends ChangeNotifier {
   /// Runs a typed command name or alias. Returns false when unknown.
   bool runCommand(String name) {
     final n = name.trim().toUpperCase();
+    if (_zoomCommand(n)) {
+      lastCommand = n;
+      return true;
+    }
     switch (n) {
       case 'U' || 'UNDO':
         _log(strings.historyCommand('UNDO'));
@@ -2083,14 +2344,6 @@ class CadViewController extends ChangeNotifier {
         redo();
         lastCommand = 'REDO';
         notifyListeners();
-        return true;
-      case 'Z' || 'ZOOM':
-        _cancelCommand();
-        tool = CadTool.zoomWindow;
-        lastCommand = n;
-        return true;
-      case 'ZE':
-        zoomExtents();
         return true;
       case 'DI' || 'DIST' || 'MEASUREGEOM':
         _cancelCommand();
@@ -2124,8 +2377,50 @@ class CadViewController extends ChangeNotifier {
     return true;
   }
 
+  /// The commands that only change the view, which can run during another
+  /// (AutoCAD's transparent commands).
+  bool _zoomCommand(String name) {
+    switch (name) {
+      case 'Z' || 'ZOOM':
+        tool = CadTool.zoomWindow;
+      case 'ZE':
+        zoomExtents();
+      case 'ZP':
+        zoomPrevious();
+      case 'PAN':
+        tool = CadTool.pan;
+      default:
+        return false;
+    }
+    return true;
+  }
+
+  /// Answers to ZOOM while it waits for a window: Extents or All, Previous,
+  /// Window, or a scale such as 2x. Enter leaves it.
+  bool _zoomOption(String typed) {
+    final t = typed.toUpperCase();
+    switch (t) {
+      case '' || 'W' || 'WINDOW':
+        break;
+      case 'E' || 'EXTENTS' || 'A' || 'ALL':
+        zoomExtents();
+      case 'P' || 'PREVIOUS':
+        zoomPrevious();
+      default:
+        final by = t.endsWith('X')
+            ? double.tryParse(t.substring(0, t.length - 1))
+            : null;
+        if (by == null || !(by > 0) || !by.isFinite) return false;
+        _keepView();
+        zoomBy(by);
+    }
+    if (t != 'W' && t != 'WINDOW') tool = defaultTool;
+    return true;
+  }
+
   /// Drops a finished command and notifies.
   void _settle() {
+    _pointGiven();
     if (_command?.done ?? false) _command = null;
     if (!(_command?.selecting ?? false)) {
       _endPicking();
@@ -2143,6 +2438,14 @@ class CadViewController extends ChangeNotifier {
   bool commandInput(String raw) {
     final cmd = _command;
     final t = raw.trim();
+    if (_tool == CadTool.zoomWindow && _zoomOption(t)) return true;
+    if (!(cmd?.acceptsText ?? false)) {
+      // AutoCAD's mark for running a command inside another.
+      if (t.startsWith("'") && _zoomCommand(t.substring(1).toUpperCase())) {
+        return true;
+      }
+      if (_tool == CadTool.measure && _typedSnap(t)) return true;
+    }
     if (placingSelection && t.isEmpty) {
       _enterPicking();
       notifyListeners();
@@ -2175,6 +2478,8 @@ class CadViewController extends ChangeNotifier {
     }
     final p = parsePoint(t, cmd.lastPoint);
     if (p != null) {
+      final z = t.split(',').elementAtOrNull(2);
+      if (z != null && double.parse(z) != 0) _log(strings.noteHeightIgnored);
       cmd.point(p);
       _settle();
       return true;
@@ -2197,6 +2502,7 @@ class CadViewController extends ChangeNotifier {
       notifyListeners();
       return true;
     }
+    if (_typedSnap(t) || _zoomCommand(t.toUpperCase())) return true;
     // Anything else is refused and the command carries on, even the name of
     // another command: a letter that isn't an option here must not throw
     // away what has been drawn.
@@ -2215,11 +2521,11 @@ class CadViewController extends ChangeNotifier {
   void tapAt(Offset screen, {bool shift = false, bool touch = false}) {
     final cmd = _command;
     if (cmd != null && !cmd.selecting) {
-      cmd.point(
-        cmd.picksObjects || cmd.picksInside
-            ? toWorld(screen)
-            : pointFor(screen),
-      );
+      final p = cmd.picksObjects || cmd.picksInside
+          ? toWorld(screen)
+          : _clicked(screen);
+      if (p == null) return;
+      cmd.point(p);
       _settle();
       return;
     }

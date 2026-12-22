@@ -1575,4 +1575,18 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteVertexNeeded =>
       'De polylijn heeft de overige hoekpunten nodig';
+
+  @override
+  String get osnapTangent => 'Raaklijn';
+
+  @override
+  String get osnapNone => 'Geen';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Hier niet gevonden: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'De Z-waarde is genegeerd';
 }
