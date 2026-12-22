@@ -113,17 +113,24 @@ class FlatPattern {
     CadLayer(bendDownLayer, color: CadIndexColor(1), linetype: 'DASHED'),
   ];
 
+  /// The linetype of the bend layers, with dashes 6 mm long in a drawing
+  /// that has [unitsPerMm] units to the millimetre.
+  static CadLinetype dashed([double unitsPerMm = 1]) => CadLinetype(
+    'DASHED',
+    description: '__ __ __',
+    pattern: [6 * unitsPerMm, -3 * unitsPerMm],
+  );
+
   /// A drawing of its own, ready to save as DXF.
-  CadDrawing toDrawing({CadUnits units = CadUnits.millimeters}) => CadDrawing(
+  CadDrawing toDrawing({
+    CadUnits units = CadUnits.millimeters,
+    double unitsPerMm = 1,
+  }) => CadDrawing(
     units: units,
     layers: {'0': const CadLayer('0'), for (final l in layers) l.name: l},
     linetypes: {
       'Continuous': const CadLinetype('Continuous'),
-      'DASHED': const CadLinetype(
-        'DASHED',
-        description: '__ __ __',
-        pattern: [6, -3],
-      ),
+      'DASHED': dashed(unitsPerMm),
     },
     modelSpace: entities(),
   );

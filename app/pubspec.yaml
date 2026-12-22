@@ -16,6 +16,7 @@ dependencies:
   cad_dxf: ^0.0.1
   cad_edit: ^0.0.1
   cad_model: ^0.0.1
+  cad_solid: ^0.0.1
   dart_cad_viewer: ^0.0.1
   desktop_drop: ^0.8.4
   file_selector: ^1.1.0
