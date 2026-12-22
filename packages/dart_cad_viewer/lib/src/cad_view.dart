@@ -22,9 +22,10 @@ import 'cad_view_controller.dart';
 /// button zooms to extents.
 ///
 /// With [CadTool.select] (the default when the controller is editable)
-/// clicks select, a mouse drag selects with a window (left to right) or
-/// crossing (right to left), Shift+click deselects, and the grips of the
-/// selection can be dragged. While a command runs, clicks give it points
+/// clicks select, a mouse drag or a click on two empty spots selects with a
+/// window (left to right) or crossing (right to left), Shift+click
+/// deselects, and the grips of the selection can be dragged, or clicked and
+/// then placed. While a command runs, clicks give it points
 /// (with object snaps and ortho) and right-click is Enter.
 ///
 /// Keys (when focused): Home zooms to extents, + and - zoom, arrows pan,
@@ -306,8 +307,10 @@ class _CadViewState extends State<CadView> {
     return KeyEventResult.handled;
   }
 
-  /// Whether a click should go to a running command as a point.
-  bool get _commandWantsPoint => _c.command != null && !_c.command!.selecting;
+  /// Whether a click should go to a running command, or to a selection
+  /// window or fence, as a point.
+  bool get _wantsPoint =>
+      _c.placingSelection || _c.command != null && !_c.command!.selecting;
 
   void _onTapUp(TapUpDetails d) {
     final tool = _c.tool;
@@ -328,7 +331,7 @@ class _CadViewState extends State<CadView> {
       case CadTool.zoomWindow:
         break;
       case CadTool.select:
-        if (double && _c.command == null) {
+        if (double && _c.undoFirstClick()) {
           final w = _c.toWorld(p);
           // Going to what a reference shows doesn't change the reference, so
           // its layer may be locked.
@@ -343,7 +346,7 @@ class _CadViewState extends State<CadView> {
           if (_downKind == PointerDeviceKind.touch) _c.zoomExtents();
           return;
         }
-        _c.tapAt(p, shift: _shift);
+        _c.tapAt(p, shift: _shift, touch: _downKind == PointerDeviceKind.touch);
     }
   }
 
@@ -352,6 +355,7 @@ class _CadViewState extends State<CadView> {
     if (_c.command != null) {
       _c.enter();
     } else if (widget.onContextMenu != null) {
+      _c.undoFirstClick();
       widget.onContextMenu!(d.globalPosition);
     } else {
       _c.enter();
@@ -381,10 +385,12 @@ class _CadViewState extends State<CadView> {
         _box.value = (start, d.localFocalPoint);
       case CadTool.select:
         final touch = _downKind != PointerDeviceKind.mouse;
-        if (_c.command == null && _c.beginGripDrag(start)) {
+        if (_c.command == null &&
+            !_c.placingSelection &&
+            _c.beginGripDrag(start)) {
           _drag = _Drag.grip;
           if (touch) _fingerOffset = _touchLift;
-        } else if (_commandWantsPoint) {
+        } else if (_wantsPoint) {
           // Drag to the point: released where the finger/mouse lifts.
           _drag = _Drag.point;
           if (touch) _fingerOffset = _touchLift;
@@ -438,7 +444,7 @@ class _CadViewState extends State<CadView> {
       case _Drag.grip:
         _c.endGripDrag(_lastFocal + _fingerOffset);
       case _Drag.point:
-        _c.tapAt(_lastFocal + _fingerOffset);
+        _c.tapAt(_lastFocal + _fingerOffset, shift: _shift);
       case _Drag.pan || _Drag.none:
         break;
     }
@@ -646,6 +652,7 @@ class _OverlayPainter extends CustomPainter {
 
     final b = box.value;
     if (b != null) _box(canvas, b, line);
+    if (pointer != null) _selectionPath(canvas, pointer.world);
 
     if (pointer != null) _snapMarker(canvas, pointer);
     if (pointer != null) _polar(canvas, size, pointer);
@@ -832,7 +839,7 @@ class _OverlayPainter extends CustomPainter {
     final c = controller;
     final grips = c.grips;
     if (grips.isEmpty) return;
-    final hot = c.gripDrag;
+    final hot = c.hotGrip;
     final over = pointer?.grip;
     final r = c.gripRadius;
     final fill = Paint();
@@ -870,24 +877,57 @@ class _OverlayPainter extends CustomPainter {
       canvas.drawRect(rect, line);
       return;
     }
-    final crossing = b.$2.dx < b.$1.dx;
-    final color = crossing ? _crossingColor : _windowColor;
     // Selection preview: what releasing now would select.
     final c = controller;
-    final hits = c.entitiesInBox(
-      c.toWorld(b.$1),
-      c.toWorld(b.$2),
+    final w0 = c.toWorld(b.$1), w1 = c.toWorld(b.$2);
+    final crossing = c.selectsCrossing(w0, w1);
+    _selectionShape(
+      canvas,
+      [rect.topLeft, rect.topRight, rect.bottomRight, rect.bottomLeft],
+      c.entitiesInBox(w0, w1, crossing: crossing),
       crossing: crossing,
     );
+  }
+
+  /// The window, fence or polygon being placed click by click, with its next
+  /// point at [at], and what that would select.
+  void _selectionPath(Canvas canvas, Offset at) {
+    final c = controller;
+    final placed = c.selectionPath;
+    if (placed.isEmpty) return;
+    final a = c.toScreen(placed.last), z = c.toScreen(at);
+    _selectionShape(
+      canvas,
+      c.placingWindow
+          ? [a, Offset(z.dx, a.dy), z, Offset(a.dx, z.dy)]
+          : [for (final p in placed) c.toScreen(p), z],
+      c.selectionPreview(at),
+      crossing: c.selectsCrossing(placed.last, at),
+      closed: c.placingWindow || c.placingPolygon,
+    );
+  }
+
+  void _selectionShape(
+    Canvas canvas,
+    List<Offset> corners,
+    List<CadEntity> hits, {
+    required bool crossing,
+    bool closed = true,
+  }) {
+    final c = controller;
     if (hits.isNotEmpty) {
       _primitives(canvas, [
         for (final e in hits.take(500)) ...c.pickIndex.primitivesOf(e),
       ], _stroke(_selectionColor.withValues(alpha: 0.6), 2));
     }
-    canvas.drawRect(rect, Paint()..color = color.withValues(alpha: 0.18));
+    final color = crossing ? _crossingColor : _windowColor;
     final edge = _stroke(color, 1.2);
+    final shape = Path()..addPolygon(corners, closed);
+    if (closed) {
+      canvas.drawPath(shape, Paint()..color = color.withValues(alpha: 0.18));
+    }
     if (!crossing) {
-      canvas.drawRect(rect, edge);
+      canvas.drawPath(shape, edge);
       return;
     }
     // Dashed border for crossing, as AutoCAD.
@@ -904,10 +944,10 @@ class _OverlayPainter extends CustomPainter {
       }
     }
 
-    dash(rect.topLeft, rect.topRight);
-    dash(rect.topRight, rect.bottomRight);
-    dash(rect.bottomRight, rect.bottomLeft);
-    dash(rect.bottomLeft, rect.topLeft);
+    for (var i = 1; i < corners.length; i++) {
+      dash(corners[i - 1], corners[i]);
+    }
+    if (closed) dash(corners.last, corners.first);
     canvas.drawPath(path, edge);
   }
 
@@ -1081,13 +1121,16 @@ class _OverlayPainter extends CustomPainter {
   void _tooltip(Canvas canvas, Size size, CadPointer pointer) {
     final c = controller;
     final cmd = c.command;
-    if (cmd == null) return;
+    final prompt = cmd?.prompt ?? c.selectionPrompt;
+    if (prompt == null) return;
     final at = c.toScreen(pointer.world) + const Offset(18, 22);
-    final read = cmd.selecting ? null : cmd.readout(pointer.point);
-    final result = cmd.result;
+    final read = cmd == null || cmd.selecting
+        ? null
+        : cmd.readout(pointer.point);
+    final result = cmd?.result;
     final text = [
       ?result,
-      read == null ? cmd.prompt : '${cmd.prompt}   $read',
+      read == null ? prompt : '$prompt   $read',
     ].join('\n');
     _pill(
       canvas,
