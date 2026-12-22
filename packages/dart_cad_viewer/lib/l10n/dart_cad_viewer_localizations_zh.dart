@@ -1457,6 +1457,57 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => '半径标注和直径标注无法继续。';
+
+  @override
+  String get commandPedit => '编辑多段线';
+
+  @override
+  String get helpPedit => '编辑多段线：合并、宽度、顶点、曲线';
+
+  @override
+  String get keywordOpen => '打开';
+
+  @override
+  String get keywordDecurve => '拉直';
+
+  @override
+  String get keywordReverse => '反转';
+
+  @override
+  String get keywordAddVertex => '添加顶点';
+
+  @override
+  String get keywordRemoveVertex => '删除顶点';
+
+  @override
+  String get keywordMultiple => '多条';
+
+  @override
+  String get promptPedit => '选择多段线、直线或圆弧';
+
+  @override
+  String get promptPeditOption => '选择要更改的内容（按 Enter 结束）';
+
+  @override
+  String get promptPeditWidth => '指定所有线段的新宽度';
+
+  @override
+  String get promptAddVertex => '在多段线上单击要添加顶点的位置（完成后按 Enter）';
+
+  @override
+  String get promptPlaceVertex => '指定新顶点的位置';
+
+  @override
+  String get promptRemoveVertex => '单击要删除的顶点（完成后按 Enter）';
+
+  @override
+  String get notePeditUnsupported => '只有多段线、直线和圆弧可以这样编辑';
+
+  @override
+  String get notePeditNoCurve => '曲线至少需要三个点';
+
+  @override
+  String get noteVertexNeeded => '多段线需要保留其余顶点';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2908,4 +2959,55 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteDimContinue => '半徑標註和直徑標註無法繼續。';
+
+  @override
+  String get commandPedit => '編輯聚合線';
+
+  @override
+  String get helpPedit => '編輯聚合線：接合、寬度、頂點、曲線';
+
+  @override
+  String get keywordOpen => '打開';
+
+  @override
+  String get keywordDecurve => '拉直';
+
+  @override
+  String get keywordReverse => '反轉';
+
+  @override
+  String get keywordAddVertex => '加入頂點';
+
+  @override
+  String get keywordRemoveVertex => '移除頂點';
+
+  @override
+  String get keywordMultiple => '多條';
+
+  @override
+  String get promptPedit => '選取聚合線、直線或弧';
+
+  @override
+  String get promptPeditOption => '選擇要變更的內容（按 Enter 結束）';
+
+  @override
+  String get promptPeditWidth => '指定所有線段的新寬度';
+
+  @override
+  String get promptAddVertex => '在聚合線上按一下要加入頂點的位置（完成後按 Enter）';
+
+  @override
+  String get promptPlaceVertex => '指定新頂點的位置';
+
+  @override
+  String get promptRemoveVertex => '按一下要移除的頂點（完成後按 Enter）';
+
+  @override
+  String get notePeditUnsupported => '只有聚合線、直線和弧可以這樣編輯';
+
+  @override
+  String get notePeditNoCurve => '曲線至少需要三個點';
+
+  @override
+  String get noteVertexNeeded => '聚合線需要保留其餘頂點';
 }

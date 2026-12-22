@@ -1505,4 +1505,59 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'त्रिज्या और व्यास के डाइमेंशन जारी नहीं रखे जा सकते।';
+
+  @override
+  String get commandPedit => 'पॉलीलाइन संपादित करें';
+
+  @override
+  String get helpPedit => 'पॉलीलाइन संपादित करें: जोड़ना, चौड़ाई, शीर्ष, वक्र';
+
+  @override
+  String get keywordOpen => 'खोलें';
+
+  @override
+  String get keywordDecurve => 'सीधा करें';
+
+  @override
+  String get keywordReverse => 'उलटें';
+
+  @override
+  String get keywordAddVertex => 'शीर्ष जोड़ें';
+
+  @override
+  String get keywordRemoveVertex => 'शीर्ष हटाएँ';
+
+  @override
+  String get keywordMultiple => 'एकाधिक';
+
+  @override
+  String get promptPedit => 'एक पॉलीलाइन, रेखा या चाप चुनें';
+
+  @override
+  String get promptPeditOption =>
+      'क्या बदलना है चुनें (समाप्त करने के लिए Enter)';
+
+  @override
+  String get promptPeditWidth => 'सभी खंडों के लिए नई चौड़ाई निर्दिष्ट करें';
+
+  @override
+  String get promptAddVertex =>
+      'जहाँ शीर्ष जोड़ना है वहाँ पॉलीलाइन पर क्लिक करें (पूरा होने पर Enter)';
+
+  @override
+  String get promptPlaceVertex => 'नए शीर्ष का स्थान निर्दिष्ट करें';
+
+  @override
+  String get promptRemoveVertex =>
+      'हटाने के लिए शीर्ष पर क्लिक करें (पूरा होने पर Enter)';
+
+  @override
+  String get notePeditUnsupported =>
+      'केवल पॉलीलाइन, रेखाएँ और चाप इस तरह संपादित हो सकते हैं';
+
+  @override
+  String get notePeditNoCurve => 'वक्र के लिए कम से कम तीन बिंदु चाहिए';
+
+  @override
+  String get noteVertexNeeded => 'पॉलीलाइन को बचे हुए शीर्ष चाहिए';
 }
