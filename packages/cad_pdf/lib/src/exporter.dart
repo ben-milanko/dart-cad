@@ -9,6 +9,7 @@ import 'package:pdf_document/pdf_document.dart';
 
 import 'content.dart';
 import 'fonts.dart';
+import 'images.dart';
 import 'page_layout.dart';
 import 'text_layout.dart';
 
@@ -83,13 +84,22 @@ class CadPdfPage {
 }
 
 class CadPdfResult {
-  const CadPdfResult(this.bytes, this.pages, this.missingCharacters);
+  const CadPdfResult(
+    this.bytes,
+    this.pages,
+    this.missingCharacters, [
+    this.missingImages = const {},
+  ]);
 
   final Uint8List bytes;
   final List<CadPdfPage> pages;
 
   /// Characters none of the fonts had; they show as question marks.
   final Set<String> missingCharacters;
+
+  /// Files of images that show as a frame with their name, because
+  /// [CadDrawing.images] doesn't have them or they aren't JPEG or PNG.
+  final Set<String> missingImages;
 }
 
 /// Exports [sheets] of [drawing], a page each; null is model space. Left
@@ -134,6 +144,7 @@ CadPdfResult exportCadPdf(
     lookup: options.fontLookup,
     fallback: options.fallbackFonts,
   );
+  final images = PdfImageSet(drawing.images, pdf.add);
   final pages = <CadPdfPage>[];
   final contents = <CosReference>[];
   for (final (layout, list) in lists) {
@@ -147,7 +158,13 @@ CadPdfResult exportCadPdf(
       paper: options.paper,
       scale: options.unitsPerMm,
     );
-    final content = _PageWriter(place, fonts, options, plots).write(list);
+    final content = _PageWriter(
+      place,
+      fonts,
+      images,
+      options,
+      plots,
+    ).write(list);
     final packed = Uint8List.fromList(const ZLibEncoder().encodeBytes(content));
     contents.add(
       pdf.add(
@@ -169,7 +186,9 @@ CadPdfResult exportCadPdf(
       'ExtGState': CosDictionary({
         for (final (name, alpha) in [('G0', 1.0), ('G1', 0.25)])
           name: CosDictionary({'ca': CosReal(alpha), 'CA': CosReal(alpha)}),
+        ...images.states.entries,
       }),
+      'XObject': images.xObjects,
     }),
   );
   final tree = CosDictionary({'Type': const CosName('Pages')});
@@ -211,18 +230,24 @@ CadPdfResult exportCadPdf(
   }
   return CadPdfResult(bytes, pages, {
     for (final r in fonts.missing) String.fromCharCode(r),
-  });
+  }, images.missing);
 }
 
 const _pointsPerMm = 72 / 25.4;
 
 /// Writes a display list as a page's content.
 class _PageWriter {
-  _PageWriter(this.place, this.fonts, this.options, this.isLayerVisible)
-    : _scale = _pointsPerMm / place.unitsPerMm;
+  _PageWriter(
+    this.place,
+    this.fonts,
+    this.images,
+    this.options,
+    this.isLayerVisible,
+  ) : _scale = _pointsPerMm / place.unitsPerMm;
 
   final PagePlacement place;
   final PdfFontSet fonts;
+  final PdfImageSet images;
   final CadPdfOptions options;
   final bool Function(String layer) isLayerVisible;
 
@@ -340,7 +365,7 @@ class _PageWriter {
         CadSegments(:final lineweight) => _weight(lineweight) / _scale,
         // Its bounds are an estimate.
         CadTextRun(:final height) => height * 2,
-        CadFill() || CadClipGroup() => 0.0,
+        CadFill() || CadRaster() || CadClipGroup() => 0.0,
       };
       if (!_overlap(bounds, window, reach)) continue;
       switch (p) {
@@ -365,6 +390,9 @@ class _PageWriter {
         case CadTextRun():
           _flush();
           _text(p);
+        case CadRaster():
+          _flush();
+          _image(p);
       }
     }
   }
@@ -508,6 +536,39 @@ class _PageWriter {
       out[i + 1] = r[r.length - 1 - i];
     }
     return out;
+  }
+
+  void _image(CadRaster r) {
+    final matrix = [
+      r.across.$1 * _scale,
+      r.across.$2 * _scale,
+      r.up.$1 * _scale,
+      r.up.$2 * _scale,
+      _x(r.x),
+      _y(r.y),
+    ];
+    if (!matrix.every((v) => v.isFinite)) return;
+    final name = images.nameOf(r);
+    if (name == null) {
+      if (r.name case final text?) _text(text);
+      return;
+    }
+    // Without decoding a JPEG its colours can only go by blending: the
+    // lightness of the picture with the lack of colour of white.
+    final gray = options.colors != CadPdfColors.color;
+    _out.op('q');
+    if (gray) _out.op('/G0 gs 1 g');
+    _polyline(r.outline, close: true);
+    _pendingPoints = 0;
+    _out.op(gray ? 'W f' : 'W n');
+    _out.op('/${images.stateOf(r.fade, gray: gray)} gs');
+    for (final v in matrix) {
+      _out.number(v, 6);
+    }
+    _out
+      ..op('cm')
+      ..op('/$name Do')
+      ..op('Q');
   }
 
   void _text(CadTextRun t) {

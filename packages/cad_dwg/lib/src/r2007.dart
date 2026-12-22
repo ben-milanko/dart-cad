@@ -409,11 +409,13 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
     warnings.add('classes section unreadable: $e');
   }
 
-  Uint8List? variables;
-  try {
-    variables = section('AcDb:Header');
-  } on DwgFormatException catch (e) {
-    warnings.add('header section unreadable: ${e.message}');
+  Uint8List? headerSection() {
+    try {
+      return section('AcDb:Header');
+    } on DwgFormatException catch (e) {
+      warnings.add('header section unreadable: ${e.message}');
+      return null;
+    }
   }
 
   return DwgFile(
@@ -422,7 +424,7 @@ DwgFile readR2007Container(Uint8List bytes, DwgVersion version) {
     classes: classes,
     objectMap: objectMap,
     objectData: objects,
-    headerVars: headerVarsOf(variables, extraSizeWord: false),
+    headerVars: headerVarsOf(headerSection(), extraSizeWord: false),
     warnings: warnings,
   );
 }

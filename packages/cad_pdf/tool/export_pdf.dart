@@ -16,6 +16,13 @@ void main(List<String> args) {
     CadFormat.dwg => readDwg(bytes),
     _ => readDxf(bytes),
   };
+  // Drawings name their pictures; look beside the drawing.
+  for (final f in File(args[0]).parent.listSync().whereType<File>()) {
+    final name = f.uri.pathSegments.last.toLowerCase();
+    if (RegExp(r'\.(png|jpe?g)$').hasMatch(name)) {
+      drawing.images[name] = f.readAsBytesSync();
+    }
+  }
   final watch = Stopwatch()..start();
   final result = exportCadPdf(
     drawing,
@@ -36,6 +43,8 @@ void main(List<String> args) {
   stdout.writeln(
     '${result.bytes.length} bytes in ${watch.elapsedMilliseconds} ms'
     '${result.missingCharacters.isEmpty ? '' : ', no font for '
-              '${result.missingCharacters.join(' ')}'}',
+              '${result.missingCharacters.join(' ')}'}'
+    '${result.missingImages.isEmpty ? '' : ', no picture for '
+              '${result.missingImages.join(', ')}'}',
   );
 }

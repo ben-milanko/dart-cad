@@ -54,6 +54,8 @@ List<(double, double, double, double)> _drawn(
         for (final r in p.rings) {
           ring(r, true);
         }
+      case CadRaster():
+        ring(p.outline, true);
       case CadClipGroup():
         p.children.forEach(add);
       case CadTextRun():
