@@ -310,5 +310,21 @@
   "dimTextAlong": "Dọc theo đường",
   "dimTextLevel": "Nằm ngang",
   "dimLineGap": "Khoảng cách tới đối tượng",
-  "dimLinePast": "Phần vượt quá đường"
+  "dimLinePast": "Phần vượt quá đường",
+  "sheetAddJog": "Thêm bậc gấp",
+  "sheetJog": "Bậc gấp {number}",
+  "sheetJogKeeps": "Chi tiết giữ nguyên kích thước",
+  "sheetJogAdds": "Cộng thêm vào chi tiết",
+  "sheetForms": "Dập nổi và khe chớp",
+  "sheetRoundStamp": "Dập tròn",
+  "sheetRectangularStamp": "Dập chữ nhật",
+  "sheetAddLouvre": "Khe chớp",
+  "sheetStamp": "Dập {number}",
+  "sheetLouvre": "Khe chớp {number}",
+  "sheetDepth": "Độ sâu",
+  "sheetCornerRadius": "Bán kính góc",
+  "sheetOpenBottom": "Đáy hở",
+  "sheetMakeStamp": "Chuyển thành dập nổi",
+  "sheetDeleteForm": "Xóa",
+  "sheetProblemFormNoRoom": "Một hình dập hoặc khe chớp quá gần cạnh, đường gấp, lỗ hoặc hình khác."
 }

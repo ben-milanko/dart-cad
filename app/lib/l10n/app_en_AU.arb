@@ -310,5 +310,21 @@
   "dimTextAlong": "Along the line",
   "dimTextLevel": "Level",
   "dimLineGap": "Gap from object",
-  "dimLinePast": "Extension past line"
+  "dimLinePast": "Extension past line",
+  "sheetAddJog": "Add jog",
+  "sheetJog": "Jog {number}",
+  "sheetJogKeeps": "Keeps size",
+  "sheetJogAdds": "Adds size",
+  "sheetForms": "Stamps and louvres",
+  "sheetRoundStamp": "Round stamp",
+  "sheetRectangularStamp": "Rectangular stamp",
+  "sheetAddLouvre": "Louvre",
+  "sheetStamp": "Stamp {number}",
+  "sheetLouvre": "Louvre {number}",
+  "sheetDepth": "Depth",
+  "sheetCornerRadius": "Corner radius",
+  "sheetOpenBottom": "Open bottom",
+  "sheetMakeStamp": "Make it a stamp",
+  "sheetDeleteForm": "Delete",
+  "sheetProblemFormNoRoom": "A stamp or louvre is too close to an edge, a bend, a hole or another one."
 }
