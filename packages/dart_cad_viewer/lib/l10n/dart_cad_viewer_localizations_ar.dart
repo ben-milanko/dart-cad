@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get commandAttribute => 'سمة';
 
   @override
+  String get commandBlock => 'كتلة';
+
+  @override
+  String get commandInsert => 'إدراج كتلة';
+
+  @override
   String get commandPoint => 'نقطة';
 
   @override
@@ -396,6 +402,12 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get helpAttdef => 'نص تحمل كل نسخة من الكتلة قيمة خاصة بها له';
+
+  @override
+  String get helpBlock => 'إنشاء كتلة من الكائنات لإدراجها مرارًا';
+
+  @override
+  String get helpInsert => 'إدراج كتلة';
 
   @override
   String get helpDimlinear => 'بُعد أفقي أو رأسي';
@@ -559,6 +571,20 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'أدخل القيمة الافتراضية، أو اضغط Enter لتركها فارغة';
+
+  @override
+  String get promptBlockName => 'أدخل اسمًا للكتلة';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'الكتلة \"$name\" موجودة بالفعل. هل تريد استبدالها في كل مكان؟ <لا>';
+  }
+
+  @override
+  String get promptInsertName => 'أدخل اسم الكتلة المراد إدراجها';
+
+  @override
+  String get promptInsertionPoint => 'حدد نقطة الإدراج';
 
   @override
   String get promptMtextCorner => 'حدد الركن المقابل (أو اكتب عرضًا)';
@@ -843,6 +869,23 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
       zero: 'لم يُضمّ أي كائن.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'لا يمكن استخدام هذا كاسم كتلة.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'لا يمكن أن تحتوي الكتلة \"$name\" على نفسها.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'لا توجد كتل في هذا الرسم. أنشئ واحدة باستخدام BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'لا توجد كتلة باسم \"$name\".';
   }
 
   @override

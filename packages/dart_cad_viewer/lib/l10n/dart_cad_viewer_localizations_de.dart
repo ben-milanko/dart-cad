@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get commandAttribute => 'Attribut';
 
   @override
+  String get commandBlock => 'Block';
+
+  @override
+  String get commandInsert => 'Block einfügen';
+
+  @override
   String get commandPoint => 'Punkt';
 
   @override
@@ -397,6 +403,13 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Text, für den jede Blockreferenz einen eigenen Wert hat';
+
+  @override
+  String get helpBlock =>
+      'Objekte zu einem Block zusammenfassen, der beliebig oft eingefügt werden kann';
+
+  @override
+  String get helpInsert => 'Einen Block einfügen';
 
   @override
   String get helpDimlinear => 'Horizontale oder vertikale Bemaßung';
@@ -564,6 +577,20 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Vorgabewert eingeben oder Enter für keinen';
+
+  @override
+  String get promptBlockName => 'Namen für den Block eingeben';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Block \"$name\" ist bereits vorhanden. Überall ersetzen? <Nein>';
+  }
+
+  @override
+  String get promptInsertName => 'Namen des einzufügenden Blocks eingeben';
+
+  @override
+  String get promptInsertionPoint => 'Einfügepunkt angeben';
 
   @override
   String get promptMtextCorner =>
@@ -855,6 +882,23 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
       one: '1 Objekt zu einer Polylinie verbunden.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Dies ist als Blockname nicht möglich.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Block \"$name\" kann sich nicht selbst enthalten.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Diese Zeichnung enthält keine Blöcke. Mit BLOCK einen erstellen.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Es gibt keinen Block \"$name\".';
   }
 
   @override

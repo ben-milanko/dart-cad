@@ -302,6 +302,12 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get commandAttribute => 'Atrybut';
 
   @override
+  String get commandBlock => 'Blok';
+
+  @override
+  String get commandInsert => 'Wstaw blok';
+
+  @override
   String get commandPoint => 'Punkt';
 
   @override
@@ -397,6 +403,13 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Tekst, dla którego każde odniesienie do bloku ma własną wartość';
+
+  @override
+  String get helpBlock =>
+      'Utwórz blok z obiektów, aby wstawiać go wielokrotnie';
+
+  @override
+  String get helpInsert => 'Wstaw blok';
 
   @override
   String get helpDimlinear => 'Wymiar poziomy lub pionowy';
@@ -563,6 +576,20 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Podaj wartość domyślną lub naciśnij Enter, aby ją pominąć';
+
+  @override
+  String get promptBlockName => 'Podaj nazwę bloku';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'Blok \"$name\" już istnieje. Zastąpić go wszędzie? <Nie>';
+  }
+
+  @override
+  String get promptInsertName => 'Podaj nazwę bloku do wstawienia';
+
+  @override
+  String get promptInsertionPoint => 'Wskaż punkt wstawienia';
 
   @override
   String get promptMtextCorner =>
@@ -854,6 +881,23 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
       one: 'Połączono $countString obiekt w polilinię.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Ta nazwa nie może być nazwą bloku.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'Blok \"$name\" nie może zawierać samego siebie.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Ten rysunek nie ma bloków. Utwórz blok poleceniem BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'Nie ma bloku \"$name\".';
   }
 
   @override

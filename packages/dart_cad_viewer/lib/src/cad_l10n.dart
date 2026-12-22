@@ -134,6 +134,8 @@ String commandLabel(String command, DartCadViewerLocalizations s) =>
       'ISOLATEOBJECTS' => s.commandIsolateObjects,
       'HIDEOBJECTS' => s.commandHideObjects,
       'UNISOLATEOBJECTS' => s.commandShowHidden,
+      'BLOCK' => s.commandBlock,
+      'INSERT' => s.commandInsert,
       _ => command,
     };
 
@@ -152,6 +154,8 @@ String commandDescription(String name, DartCadViewerLocalizations s) =>
       'MTEXT' => s.helpMtext,
       'POINT' => s.helpPoint,
       'ATTDEF' => s.helpAttdef,
+      'BLOCK' => s.helpBlock,
+      'INSERT' => s.helpInsert,
       'DIMLINEAR' => s.helpDimlinear,
       'DIMALIGNED' => s.helpDimaligned,
       'DIMRADIUS' => s.helpDimradius,
@@ -244,6 +248,8 @@ String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
       'Arc' => s.commandArc,
       'Line' => s.commandLine,
       'Copy' => s.commandCopy,
+      'Rotate' => s.commandRotate,
+      'Scale' => s.commandScale,
       'Angle' => s.keywordAngle,
       'Delta' => s.keywordDelta,
       'Dynamic' => s.keywordDynamic,
