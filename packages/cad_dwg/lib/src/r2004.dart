@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'bit_reader.dart';
 import 'dwg_file.dart';
+import 'header_vars.dart';
 import 'limits.dart';
 
 /// Decompresses the R2004 LZ77 variant (spec 4.7) from [src] into [dst]
@@ -403,25 +404,16 @@ DwgFile readR2004Container(Uint8List bytes, DwgVersion version) {
     }
   }
 
-  Uint8List? headerVars;
-  final hv = headerSection();
-  if (hv != null && hv.length > 20) {
-    var off = 16;
-    final size = ByteData.sublistView(hv).getUint32(off, Endian.little);
-    off += 4;
-    if ((version.isR2010Plus && maint > 3) || version.isR2018Plus) off += 4;
-    if (off + size <= hv.length) {
-      headerVars = Uint8List.sublistView(hv, off, off + size);
-    }
-  }
-
   return DwgFile(
     version: version,
     codepage: codepage,
     classes: classes,
     objectMap: objectMap,
     objectData: objects,
-    headerVars: headerVars,
+    headerVars: headerVarsOf(
+      headerSection(),
+      extraSizeWord: (version.isR2010Plus && maint > 3) || version.isR2018Plus,
+    ),
     warnings: warnings,
   );
 }
