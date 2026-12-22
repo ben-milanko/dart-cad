@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'curve.dart';
 import 'frame.dart';
 import 'profile.dart';
 import 'solid.dart';
@@ -52,7 +53,7 @@ List<Loop> checkedOutlines(Loop outer, List<Loop> holes) {
     }
     extent = math.max(extent, size);
     if ((area > 0) != (i == 0)) loop = reverseLoop(loop);
-    loops.add(_halfTurns(loop));
+    loops.add(halfTurns(loop));
   }
   final flat = [
     for (final l in loops) flattenLoop(l, tolerance: 1e-5 * extent),
@@ -89,7 +90,7 @@ CadVec3 _within(Loop loop) {
 }
 
 /// [loop] with arcs over half a turn cut in two.
-Loop _halfTurns(Loop loop) => [
+Loop halfTurns(Loop loop) => [
   for (var i = 0; i < loop.length; i++)
     if (loop[i].bulge.abs() <= 1 + 1e-12)
       loop[i]
@@ -145,4 +146,31 @@ Loop _halfTurns(Loop loop) => [
   }
   if (dr.abs() <= near) return (CylinderSurface(at(a.y), a.x), dh < 0);
   return (ConeSurface(at(a.y), a.x, math.atan(dr / dh)), dh < 0);
+}
+
+/// The edge from [a] to the next outline point, [b], at a [height] above
+/// [frame]'s XY plane.
+SolidEdge outlineEdge(
+  Frame3 frame,
+  double height,
+  CadPolylineVertex a,
+  CadPolylineVertex b,
+  SolidVertex from,
+  SolidVertex to,
+) {
+  if (a.bulge == 0) return SolidEdge.line(from, to);
+  final arc = OutlineArc(a, b), x = arc.direction(0);
+  final y = CadVec3(-x.y, x.x) * a.bulge.sign;
+  return SolidEdge(
+    EllipseCurve.circle(
+      frame.at(arc.center.x, arc.center.y, height),
+      frame.moveVector(x),
+      frame.moveVector(y),
+      arc.radius,
+    ),
+    0,
+    arc.sweep.abs(),
+    from,
+    to,
+  );
 }

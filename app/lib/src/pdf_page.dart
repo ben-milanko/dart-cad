@@ -12,7 +12,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdf_document/pdf_document.dart';
 
 import '../l10n/app_l10n.dart';
-import 'outlines.dart';
 
 /// Whether [bytes] are a PDF. Some have a few bytes before the header.
 bool isPdf(Uint8List bytes) {
