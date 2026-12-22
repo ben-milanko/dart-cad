@@ -226,8 +226,9 @@ void main() {
     test('needs a block', () {
       final c = _controller();
       c.runCommand('INSERT');
+      expect(c.command!.prompt, contains('no blocks'));
+      c.enter();
       expect(c.command, isNull);
-      expect(c.history.last, contains('no blocks'));
     });
 
     test('offers the blocks, then asks for the attribute values', () {

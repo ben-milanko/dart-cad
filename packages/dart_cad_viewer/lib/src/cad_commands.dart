@@ -1538,14 +1538,6 @@ class InsertCommand extends CadCommand {
     return _blocks.where((b) => b.name.toUpperCase() == last).firstOrNull;
   }
 
-  @override
-  void started() {
-    if (_blocks.isEmpty) {
-      c.note(s.noteNoBlocks);
-      finish();
-    }
-  }
-
   static String _withDefault(String prompt, String? value) =>
       value == null || value.isEmpty ? prompt : '$prompt <$value>';
 
@@ -1554,6 +1546,8 @@ class InsertCommand extends CadCommand {
 
   @override
   String get prompt {
+    // Said here, as phones don't show the history.
+    if (_blocks.isEmpty) return s.noteNoBlocks;
     if (_block == null) return _withDefault(s.promptInsertName, _last?.name);
     if (_typing == 'S') {
       return _withDefault(s.promptScaleFactor, _number(_scale));
