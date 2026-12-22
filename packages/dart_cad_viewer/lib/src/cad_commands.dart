@@ -2508,7 +2508,7 @@ class HatchCommand extends _SelectionCommand {
 
   @override
   void enter() {
-    if (_object && c.selection.isNotEmpty) begin();
+    if (_object && c.selection.isNotEmpty) _begin();
     finish();
   }
 
