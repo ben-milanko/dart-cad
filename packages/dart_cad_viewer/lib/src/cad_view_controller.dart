@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_commands.dart';
+import 'cad_document.dart';
 import 'cad_find.dart';
 import 'cad_images.dart';
 import 'cad_l10n.dart';
@@ -448,6 +449,17 @@ class CadViewController extends ChangeNotifier {
   /// Bumped whenever the cached picture must be re-recorded.
   int get contentVersion => _contentVersion;
   int _contentVersion = 0;
+
+  /// Draws text in the SHX fonts [find] has that the drawing names and
+  /// came without. Returns how many there are.
+  int addFonts(CadReferenceLoader find) {
+    final count = addShxFonts(drawing, find);
+    if (count > 0) {
+      _rebuildList();
+      notifyListeners();
+    }
+    return count;
+  }
 
   void _rebuild() {
     _rebuildList();

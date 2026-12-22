@@ -604,6 +604,17 @@ class _PageWriter {
         ..point(x + bx * unit, y + by * unit, 'l')
         ..op('S 1 J');
     }
+    for (final part in layout.strokes) {
+      _color(part.color, stroke: true);
+      _width(_weight(t.lineweight));
+      for (final line in part.lines) {
+        for (var i = 0; i + 1 < line.length; i += 2) {
+          final (dx, dy) = turn(part.x + line[i], part.y + line[i + 1]);
+          _out.point(x + dx * unit, y + dy * unit, i == 0 ? 'm' : 'l');
+        }
+      }
+      if (part.lines.isNotEmpty) _out.op('S');
+    }
     if (layout.texts.isEmpty) return;
     for (final part in layout.texts) {
       _color(part.color, stroke: false);
@@ -615,6 +626,7 @@ class _PageWriter {
         ..raw('/${part.face.name} ')
         ..number(part.size * unit)
         ..op('Tf');
+      if (part.isHidden) _out.op('3 Tr');
       if (part.spacing != 0) {
         _out
           ..number(part.spacing * unit)
@@ -632,6 +644,7 @@ class _PageWriter {
       }
       // Character spacing outlives the text object.
       if (part.spacing != 0) _out.op('0 Tc');
+      if (part.isHidden) _out.op('0 Tr');
       _out.op('ET');
     }
   }

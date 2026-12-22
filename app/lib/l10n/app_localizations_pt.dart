@@ -232,6 +232,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saveAsDxf => 'Salvar como DXF…';
 
   @override
+  String get addShxFonts => 'Adicionar fontes SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString fontes SHX adicionadas',
+      one: '$countString fonte SHX adicionada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Nenhum desses arquivos é uma fonte SHX';
+
+  @override
   String get language => 'Idioma';
 
   @override

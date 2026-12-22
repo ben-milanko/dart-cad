@@ -232,6 +232,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAsDxf => 'Save as DXF…';
 
   @override
+  String get addShxFonts => 'Add SHX fonts…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX fonts added',
+      one: '1 SHX font added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'None of those files is an SHX font';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -965,6 +986,27 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get saveAsDxf => 'Save as DXF…';
 
   @override
+  String get addShxFonts => 'Add SHX fonts…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX fonts added',
+      one: '1 SHX font added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'None of those files is an SHX font';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -1696,6 +1738,27 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get saveAsDxf => 'Save as DXF…';
+
+  @override
+  String get addShxFonts => 'Add SHX fonts…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX fonts added',
+      one: '1 SHX font added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'None of those files is an SHX font';
 
   @override
   String get language => 'Language';

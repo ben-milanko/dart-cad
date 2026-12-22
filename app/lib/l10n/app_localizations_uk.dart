@@ -237,6 +237,29 @@ class AppLocalizationsUk extends AppLocalizations {
   String get saveAsDxf => 'Зберегти як DXF…';
 
   @override
+  String get addShxFonts => 'Додати шрифти SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Додано $countString шрифту SHX',
+      many: 'Додано $countString шрифтів SHX',
+      few: 'Додано $countString шрифти SHX',
+      one: 'Додано $countString шрифт SHX',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Серед цих файлів немає шрифтів SHX';
+
+  @override
   String get language => 'Мова';
 
   @override

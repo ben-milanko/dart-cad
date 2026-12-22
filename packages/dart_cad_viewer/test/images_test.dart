@@ -219,7 +219,8 @@ void main() {
       },
     );
     expect(d.images, {'site.png': png});
-    expect(asked, ['plan.jpg']);
+    // Fonts are asked for as well.
+    expect(asked.where((f) => !f.endsWith('.shx')), ['plan.jpg']);
     expect(
       d.diagnostics.map((x) => x.message),
       contains('image files not supplied: plan.jpg'),
