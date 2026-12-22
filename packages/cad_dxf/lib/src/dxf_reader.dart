@@ -1614,7 +1614,7 @@ class _DxfReader {
       final boundary = [for (final s in handles) ?byHandle[s]];
       if (handles.isEmpty ||
           boundary.length < handles.length ||
-          h.seed == null) {
+          !h.normal.isUnitZ) {
         _simplify('HATCH');
         continue;
       }

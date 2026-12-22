@@ -515,6 +515,85 @@ void main() {
         );
       });
 
+      test('hatches that follow objects', () {
+        final b = DwgBuild(v)..standardTables();
+        const corners = [(0.0, 0.0), (9.0, 0.0), (9.0, 9.0)];
+        // A solid hatch of two loops, following [counts] objects each.
+        void hatch(
+          int handle,
+          List<int> counts,
+          List<int> follows, {
+          bool associative = true,
+          CadVec3 normal = CadVec3.unitZ,
+          int seeds = 2,
+        }) {
+          final o = b.entity(DwgType.hatch, handle);
+          final d = o.d;
+          if (v.isR2004Plus) {
+            for (var i = 0; i < 7; i++) {
+              d.bl(0);
+            }
+            o.tv('');
+          }
+          d.bd(0);
+          d.bd3(normal);
+          o.tv('SOLID');
+          d.bit(true);
+          d.bit(associative);
+          d.bl(counts.length);
+          for (final n in counts) {
+            d.bl(2);
+            d.bit(false);
+            d.bit(true);
+            d.bl(corners.length);
+            for (final (x, y) in corners) {
+              d.rd2(CadVec3(x, y));
+            }
+            d.bl(n);
+          }
+          d.bs(0);
+          d.bs(1);
+          d.bl(seeds);
+          d.rd2(const CadVec3(5, 1));
+          d.rd2(const CadVec3(6, 1));
+          follows.forEach(o.ref);
+          b.add(o);
+        }
+
+        hatch(0x40, [2, 2], [0x43, 0x41, 0x43, 0x42]);
+        for (final (i, (x, y)) in corners.indexed) {
+          final (x1, y1) = corners[(i + 1) % 3];
+          b.add(
+            b.entity(DwgType.line, 0x41 + i)
+              ..line(CadVec3(x, y), CadVec3(x1, y1)),
+          );
+        }
+        // Nothing to follow, and one object that isn't there.
+        hatch(0x44, [0], []);
+        hatch(0x45, [2], [0x41, 0x99]);
+        hatch(0x46, [1], [0x41], associative: false);
+        hatch(0x47, [1], [0x41], normal: const CadVec3(0, 0, -1));
+        // Counts that run past the end.
+        hatch(0x48, [100000], [0x41]);
+        hatch(0x49, [1], [0x41], seeds: 100000);
+
+        final d = build(b);
+        final [h, ...plain] = [...d.modelSpace.whereType<CadHatch>()];
+        final lines = [...d.modelSpace.whereType<CadLine>()];
+        expect(h.boundary, [same(lines[2]), same(lines[0]), same(lines[1])]);
+        expect(h.loopSources, [
+          [0, 1],
+          [0, 2],
+        ]);
+        expect(h.seed, const CadVec3(5, 1));
+        expect(plain, hasLength(6));
+        for (final p in plain) {
+          expect(p.boundary, isEmpty);
+          expect(p.loops.single, hasLength(3));
+        }
+        expect(d.diagnostics, isEmpty);
+      });
+
       test('hatches: polyline and edge loops, pattern lines', () {
         final b = DwgBuild(v)..standardTables();
         final o = b.entity(DwgType.hatch, 0x40);
