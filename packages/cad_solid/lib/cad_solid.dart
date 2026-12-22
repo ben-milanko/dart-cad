@@ -35,6 +35,7 @@ export 'src/solid_build.dart';
 export 'src/solid_feature.dart';
 export 'src/solid_loft.dart';
 export 'src/solid_mesh.dart';
+export 'src/solid_outline.dart';
 export 'src/solid_sweep.dart' hide sweepInPieces;
 export 'src/step.dart';
 export 'src/stl.dart';
