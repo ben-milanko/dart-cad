@@ -84,6 +84,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'Algunas partes de este archivo no se pudieron leer y se perderán.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Cambios que no se pueden guardar como DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Guardar como DGN es una función nueva. Compruebe el archivo guardado en MicroStation antes de confiar en él.';
+
+  @override
   String get saveCopy => 'Guardar una copia…';
 
   @override
@@ -97,6 +106,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dxfFileType => 'Dibujo DXF';
+
+  @override
+  String get dgnFileType => 'Dibujo DGN';
 
   @override
   String get drawingsFileType => 'Dibujos';
@@ -229,6 +241,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Guardar como DXF…';
+
+  @override
+  String get saveAsDgn => 'Guardar como DGN…';
 
   @override
   String get addShxFonts => 'Añadir fuentes SHX…';
@@ -644,6 +659,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editDefinition => 'Editar definición de atributo';
+
+  @override
+  String hintEditingBlock(String name) {
+    return 'Editando el bloque $name. Los cambios se ven en todos los lugares donde aparece.';
+  }
+
+  @override
+  String get closeBlock => 'Cerrar bloque';
 
   @override
   String get attributesNeedBlock =>
@@ -1163,4 +1186,28 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro.';
+
+  @override
+  String get paperPortrait => 'Vertical';
+
+  @override
+  String get paperLandscape => 'Horizontal';
+
+  @override
+  String get solidUnion => 'Unión';
+
+  @override
+  String get solidSubtraction => 'Diferencia';
+
+  @override
+  String get solidIntersection => 'Intersección';
+
+  @override
+  String get solidPickOther => 'Haga clic en el sólido con el que combinarlo.';
+
+  @override
+  String get solidPickTool => 'Haga clic en el sólido que se va a restar.';
+
+  @override
+  String get solidSeparate => 'Separar';
 }

@@ -85,6 +85,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Certaines parties de ce fichier n\'ont pas pu être lues et seront perdues.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Modifications impossibles à enregistrer en DGN : $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'L\'enregistrement en DGN est nouveau. Vérifiez le fichier enregistré dans MicroStation avant de vous y fier.';
+
+  @override
   String get saveCopy => 'Enregistrer une copie…';
 
   @override
@@ -98,6 +107,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dxfFileType => 'Dessin DXF';
+
+  @override
+  String get dgnFileType => 'Dessin DGN';
 
   @override
   String get drawingsFileType => 'Dessins';
@@ -230,6 +242,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Enregistrer en DXF…';
+
+  @override
+  String get saveAsDgn => 'Enregistrer en DGN…';
 
   @override
   String get addShxFonts => 'Ajouter des polices SHX…';
@@ -645,6 +660,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get editDefinition => 'Modifier la définition d\'attribut';
+
+  @override
+  String hintEditingBlock(String name) {
+    return 'Modification du bloc $name. Les changements apparaissent partout où il est placé.';
+  }
+
+  @override
+  String get closeBlock => 'Fermer le bloc';
 
   @override
   String get attributesNeedBlock =>
@@ -1164,4 +1187,28 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Un embouti ou une persienne est trop près d\'un bord, d\'un pli, d\'un trou ou d\'un autre.';
+
+  @override
+  String get paperPortrait => 'Portrait';
+
+  @override
+  String get paperLandscape => 'Paysage';
+
+  @override
+  String get solidUnion => 'Union';
+
+  @override
+  String get solidSubtraction => 'Soustraction';
+
+  @override
+  String get solidIntersection => 'Intersection';
+
+  @override
+  String get solidPickOther => 'Cliquez sur le solide à combiner.';
+
+  @override
+  String get solidPickTool => 'Cliquez sur le solide à retirer.';
+
+  @override
+  String get solidSeparate => 'Séparer';
 }

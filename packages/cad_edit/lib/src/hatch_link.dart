@@ -32,7 +32,12 @@ CadHatch hatchWithBoundary(
 /// boundary's copies if all of those are there too, and nothing otherwise.
 List<CadEntity> transformEntities(Iterable<CadEntity> entities, CadMatrix m) {
   final from = entities.toList();
-  return linkHatches(from, [for (final e in from) transformEntity(e, m)]);
+  final to = linkHatches(from, [for (final e in from) transformEntity(e, m)]);
+  // A copy knows what it is a copy of, so that it can be saved like it.
+  for (final (i, e) in to.indexed) {
+    recordReplacement(from[i], e);
+  }
+  return to;
 }
 
 /// [to], which holds a version of each of [from], with its hatches following

@@ -85,6 +85,15 @@ class AppLocalizationsRu extends AppLocalizations {
       'Части этого файла не удалось прочитать, они будут потеряны.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Изменения, которые нельзя сохранить в DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Сохранение в DGN — новая функция. Проверьте сохранённый файл в MicroStation, прежде чем полагаться на него.';
+
+  @override
   String get saveCopy => 'Сохранить копию…';
 
   @override
@@ -98,6 +107,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dxfFileType => 'Чертёж DXF';
+
+  @override
+  String get dgnFileType => 'Чертёж DGN';
 
   @override
   String get drawingsFileType => 'Чертежи';
@@ -236,6 +248,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Сохранить как DXF…';
+
+  @override
+  String get saveAsDgn => 'Сохранить как DGN…';
 
   @override
   String get addShxFonts => 'Добавить шрифты SHX…';
@@ -657,6 +672,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get editDefinition => 'Редактировать определение атрибута';
+
+  @override
+  String hintEditingBlock(String name) {
+    return 'Редактируется блок $name. Изменения видны везде, где он вставлен.';
+  }
+
+  @override
+  String get closeBlock => 'Закрыть блок';
 
   @override
   String get attributesNeedBlock => 'Сначала выберите блок с атрибутами.';
@@ -1173,4 +1196,28 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Штамповка или жалюзи слишком близко к краю, сгибу, отверстию или другому элементу.';
+
+  @override
+  String get paperPortrait => 'Книжная';
+
+  @override
+  String get paperLandscape => 'Альбомная';
+
+  @override
+  String get solidUnion => 'Объединение';
+
+  @override
+  String get solidSubtraction => 'Вычитание';
+
+  @override
+  String get solidIntersection => 'Пересечение';
+
+  @override
+  String get solidPickOther => 'Щёлкните тело, с которым нужно объединить.';
+
+  @override
+  String get solidPickTool => 'Щёлкните тело, которое нужно вычесть.';
+
+  @override
+  String get solidSeparate => 'Разделить';
 }

@@ -174,6 +174,11 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get modelSpace => 'Model';
 
   @override
+  String blockSpace(String name) {
+    return 'Blok: $name';
+  }
+
+  @override
   String get formatUnknown => 'Tidak diketahui';
 
   @override
@@ -308,6 +313,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get commandInsert => 'Sisipkan blok';
 
   @override
+  String get commandEditBlock => 'Edit blok';
+
+  @override
+  String get commandUpdateAttributes => 'Perbarui atribut';
+
+  @override
   String get commandPoint => 'Titik';
 
   @override
@@ -409,6 +420,16 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => 'Sisipkan blok';
+
+  @override
+  String get helpBedit => 'Ubah blok di semua tempat ia dipakai';
+
+  @override
+  String get helpBclose => 'Keluar dari blok yang sedang diedit';
+
+  @override
+  String get helpAttsync =>
+      'Beri blok yang ditempatkan atribut terbaru dari bloknya';
 
   @override
   String get helpDimlinear => 'Dimensi horizontal atau vertikal';
@@ -587,6 +608,13 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => 'Masukkan nama blok yang akan disisipkan';
+
+  @override
+  String get promptEditBlock => 'Masukkan nama blok yang akan diedit';
+
+  @override
+  String get promptSyncBlock =>
+      'Masukkan nama blok yang referensinya akan diperbarui';
 
   @override
   String get promptInsertionPoint => 'Tentukan titik penyisipan';
@@ -896,6 +924,21 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return 'Tidak ada blok \"$name\".';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString referensi blok diperbarui.',
+      zero: 'Tidak ada yang perlu diperbarui.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1599,4 +1642,125 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Gaya';
+
+  @override
+  String get newLayout => 'Layout baru';
+
+  @override
+  String get copyLayout => 'Salin layout';
+
+  @override
+  String get renameLayout => 'Ganti nama layout';
+
+  @override
+  String get deleteLayout => 'Hapus layout';
+
+  @override
+  String get pageSetup => 'Penyiapan halaman';
+
+  @override
+  String get layoutMenu => 'Opsi layout';
+
+  @override
+  String get layoutNameTaken => 'Layout dengan nama itu sudah ada';
+
+  @override
+  String get layoutNameInvalid =>
+      'Nama tidak boleh lebih dari 255 karakter atau memuat < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => 'Awan revisi';
+
+  @override
+  String get commandOverkill => 'Hapus duplikat';
+
+  @override
+  String get commandPurge => 'Bersihkan';
+
+  @override
+  String get helpCloud => 'Awan revisi di sekitar perubahan';
+
+  @override
+  String get helpOverkill => 'Hapus objek duplikat dan tumpang tindih';
+
+  @override
+  String get helpPurge => 'Hapus blok, layer, dan gaya yang tidak dipakai';
+
+  @override
+  String get keywordArcLength => 'Panjang busur';
+
+  @override
+  String get keywordRectangular => 'Persegi panjang';
+
+  @override
+  String get keywordPolygonal => 'Poligon';
+
+  @override
+  String get keywordBlocks => 'Blok';
+
+  @override
+  String get keywordLayers => 'Layer';
+
+  @override
+  String get keywordLinetypes => 'Jenis garis';
+
+  @override
+  String get keywordTextStyles => 'Gaya teks';
+
+  @override
+  String get keywordDimStyles => 'Gaya dimensi';
+
+  @override
+  String promptCloudArc(String length) {
+    return 'Tentukan panjang busur <$length>';
+  }
+
+  @override
+  String get promptCloudObject => 'Pilih objek yang akan dijadikan awan';
+
+  @override
+  String get promptPurge => 'Pilih yang akan dihapus (Enter untuk selesai)';
+
+  @override
+  String get noteCloudUnsupported => 'Objek itu tidak dapat dijadikan awan';
+
+  @override
+  String get noteNoDuplicates => 'Tidak ada objek duplikat atau tumpang tindih';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return 'Duplikat dihapus: $duplicatesString, digabung ke objek lain: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => 'Tidak ada yang tidak terpakai';
+
+  @override
+  String noteUnused(String list) {
+    return 'Tidak dipakai: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return 'Dihapus: $list';
+  }
+
+  @override
+  String get promptBlocksAlong => 'Putar blok mengikuti objek? <Ya>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Blok ditambahkan: $countString';
+  }
 }

@@ -76,10 +76,12 @@ void main() {
     test('adds beside what is there, edits, undoes and saves', () {
       final m = SolidModel(units: CadUnits.inches);
       expect(m.dirty, isFalse);
-      SolidKind.values.where((k) => !k.hasOutline).forEach(m.add);
+      SolidKind.values
+          .where((k) => !k.hasOutline && k.operation == null)
+          .forEach(m.add);
       expect(m.error, isNull);
       expect(m.solids, hasLength(6));
-      expect(m.selected, 5);
+      expect(m.selected, [5]);
       for (var i = 1; i < 6; i++) {
         final before = m.meshOf(m.solids[i - 1]).bounds.$2.x;
         final after = m.meshOf(m.solids[i]).bounds.$1.x;
@@ -89,7 +91,7 @@ void main() {
 
       m.update((s) => s.copyWith(sizes: {...s.sizes, SolidSize.tube: 100}));
       expect(m.error, contains('tube radius'));
-      m.selected = 0;
+      m.selected = const [0];
       expect(m.error, isNull);
       m.update((s) => s.copyWith(sizes: {...s.sizes, SolidSize.length: 1}));
       expect(m.solids.first.sizes[SolidSize.length], 1);
@@ -135,6 +137,71 @@ void main() {
         m.meshOf(m.solids[1]).volume,
         closeTo(2 * math.pi * 5 * (200 - 4 * math.pi), 20),
       );
+    });
+
+    test('combines, edits the parts and takes apart', () {
+      final m = SolidModel();
+      m.pending = SolidKind.union;
+      expect(m.pending, isNull); // nothing to combine
+      m.add(SolidKind.cylinder);
+      m.add(SolidKind.box);
+      m.add(SolidKind.cylinder);
+      // The box from 0 to 60, with a cylinder in each half.
+      for (final (i, x) in [(0, 15.0), (1, 0.0), (2, 45.0)]) {
+        m.selected = [i];
+        m.update(
+          (s) => s.copyWith(
+            position: CadVec3(x, i == 1 ? 0 : 20, 0),
+            sizes: {
+              for (final e in s.sizes.entries)
+                e.key: e.key == SolidSize.radius ? 5 : e.value,
+            },
+          ),
+        );
+      }
+      m.selected = const [1];
+      m.pending = SolidKind.subtraction;
+      m.combineWith(1); // itself: cancelled
+      expect(m.pending, isNull);
+      expect(m.solids, hasLength(3));
+      m.pending = SolidKind.subtraction;
+      m.combineWith(0);
+      expect(m.error, isNull);
+      expect(m.selected, [0]);
+      m.pending = SolidKind.subtraction;
+      m.combineWith(1);
+      // One list of two holes.
+      expect(m.rows.map((r) => r.$1.join('.')), ['0', '0.0', '0.1', '0.2']);
+      const left = 96000 - 2 * 25 * math.pi * 40;
+      expect(m.solids.single.volume, closeTo(left, 10));
+
+      m.selected = const [0, 1];
+      m.pending = SolidKind.union;
+      expect(m.pending, isNull); // a part can't be combined again
+      m.update((s) => s.copyWith(sizes: {...s.sizes, SolidSize.radius: 8}));
+      expect(m.selected, [0, 1]);
+      const wider = 96000 - (25 + 64) * math.pi * 40;
+      expect(m.solids.single.volume, closeTo(wider, 10));
+
+      final back = SolidModel.decode(m.encode());
+      expect(back.mesh.volume, closeTo(m.mesh.volume, 1e-6));
+      m.deleteSelected();
+      expect(m.rows, hasLength(3));
+      m.selected = const [0, 1];
+      m.deleteSelected();
+      expect(m.solids.single.kind, SolidKind.box);
+      m.undo();
+      m.undo();
+      m.selected = const [0];
+      m.separate();
+      expect(m.solids, hasLength(3));
+
+      // What would leave nothing is refused.
+      m.selected = const [1];
+      m.pending = SolidKind.intersection;
+      m.combineWith(2);
+      expect(m.error, contains('Nothing would be left'));
+      expect(m.solids, hasLength(3));
     });
 
     test('files are in millimetres', () {
@@ -239,6 +306,61 @@ void main() {
     expect(find.text('Extrude outline'), findsNothing);
   });
 
+  testWidgets('union, subtract and intersect on the page', (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 1600));
+    c.runCommand('BOX');
+    await _leave(t);
+    expect(find.text('Subtraction'), findsNothing);
+    await t.tap(find.text('Cylinder'));
+    await settle(t);
+    await _enter(t, 'X', '30');
+    await _enter(t, 'Y', '20');
+    await _enter(t, 'Radius', '10');
+    await t.tap(find.text('Box 1'));
+    await settle(t);
+    await t.tap(find.text('Subtraction'));
+    await settle(t);
+    expect(find.text('Click the solid to cut away.'), findsOneWidget);
+
+    // Clicking beside the solids gives up, clicking one combines.
+    final view = t.widget<CadPartView>(find.byType(CadPartView)).controller;
+    final corner = t.getTopLeft(find.byType(CadPartView));
+    await t.tapAt(corner + const Offset(20, 700));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('Click the solid to cut away.'), findsNothing);
+    await t.tap(find.text('Subtraction'));
+    await settle(t);
+    await t.tap(find.text('Cylinder 2'));
+    await settle(t);
+    expect(find.text('Subtraction 1'), findsOneWidget);
+    expect(find.text('Box 2'), findsOneWidget);
+    expect(find.text('Cylinder 3'), findsOneWidget);
+    expect(find.textContaining('≈ 83,4'), findsOneWidget);
+    expect(view.faceColor!(0), isNotNull);
+
+    await t.tap(find.text('Cylinder 3'));
+    await settle(t);
+    await _enter(t, 'Radius', '5');
+    expect(view.mesh.volume, closeTo(96000 - 1000 * 3.1416, 30));
+    await t.tap(find.text('Subtraction 1'));
+    await settle(t);
+    await t.tap(find.text('Separate'));
+    await settle(t);
+    expect(find.text('Cylinder 2'), findsOneWidget);
+    await t.tap(find.text('Box 1'));
+    await settle(t);
+    await t.pageBack();
+    await _leave(t);
+
+    // The command starts with the solid that was selected.
+    c.runCommand('UNI');
+    await _leave(t);
+    expect(find.text('Click the solid to combine it with.'), findsOneWidget);
+    await t.tapAt(corner + view.toScreen(const CadVec3(30, 20, 40)));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('Click the solid to combine it with.'), findsNothing);
+  });
+
   group('files', () {
     late Directory dir;
     setUp(() => dir = Directory.systemTemp.createTempSync('dartcad_solids'));
@@ -330,6 +452,11 @@ void main() {
       c.addEntities([_rect(0, 0, 20, 10)], select: true);
       c.runCommand('CONE');
       await _leave(t);
+      final box = find.text(l.solidBox);
+      await t.ensureVisible(box);
+      await t.pump();
+      await t.tap(box);
+      await settle(t);
       await t.dragUntilVisible(
         find.text(l.solidVolume),
         find.byType(ListView),

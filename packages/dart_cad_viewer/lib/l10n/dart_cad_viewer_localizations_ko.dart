@@ -172,6 +172,11 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get modelSpace => '모형';
 
   @override
+  String blockSpace(String name) {
+    return '블록: $name';
+  }
+
+  @override
   String get formatUnknown => '알 수 없음';
 
   @override
@@ -306,6 +311,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get commandInsert => '블록 삽입';
 
   @override
+  String get commandEditBlock => '블록 편집';
+
+  @override
+  String get commandUpdateAttributes => '속성 업데이트';
+
+  @override
   String get commandPoint => '점';
 
   @override
@@ -406,6 +417,15 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get helpInsert => '블록 삽입';
+
+  @override
+  String get helpBedit => '배치된 모든 곳에서 블록 변경';
+
+  @override
+  String get helpBclose => '편집 중인 블록에서 나가기';
+
+  @override
+  String get helpAttsync => '배치된 블록에 블록의 현재 속성 적용';
 
   @override
   String get helpDimlinear => '수평 또는 수직 치수';
@@ -577,6 +597,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptInsertName => '삽입할 블록의 이름 입력';
+
+  @override
+  String get promptEditBlock => '편집할 블록의 이름 입력';
+
+  @override
+  String get promptSyncBlock => '참조를 업데이트할 블록의 이름 입력';
 
   @override
   String get promptInsertionPoint => '삽입점 지정';
@@ -866,6 +892,21 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   @override
   String noteNoSuchBlock(String name) {
     return '\"$name\" 블록이 없습니다.';
+  }
+
+  @override
+  String noteAttributesUpdated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '블록 참조 $countString개를 업데이트했습니다.',
+      zero: '업데이트할 항목이 없습니다.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1540,4 +1581,125 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => '스타일';
+
+  @override
+  String get newLayout => '새 배치';
+
+  @override
+  String get copyLayout => '배치 복사';
+
+  @override
+  String get renameLayout => '배치 이름 바꾸기';
+
+  @override
+  String get deleteLayout => '배치 삭제';
+
+  @override
+  String get pageSetup => '페이지 설정';
+
+  @override
+  String get layoutMenu => '배치 옵션';
+
+  @override
+  String get layoutNameTaken => '같은 이름의 배치가 있습니다';
+
+  @override
+  String get layoutNameInvalid =>
+      '이름은 255자를 넘을 수 없으며 다음 문자를 포함할 수 없습니다: < > / \\ \" : ; ? * | , = `';
+
+  @override
+  String get commandCloud => '구름형 수정 기호';
+
+  @override
+  String get commandOverkill => '중복 제거';
+
+  @override
+  String get commandPurge => '소거';
+
+  @override
+  String get helpCloud => '변경 부분을 두르는 구름형 수정 기호';
+
+  @override
+  String get helpOverkill => '중복되거나 겹치는 객체 제거';
+
+  @override
+  String get helpPurge => '사용하지 않는 블록, 도면층, 스타일 제거';
+
+  @override
+  String get keywordArcLength => '호 길이';
+
+  @override
+  String get keywordRectangular => '직사각형';
+
+  @override
+  String get keywordPolygonal => '다각형';
+
+  @override
+  String get keywordBlocks => '블록';
+
+  @override
+  String get keywordLayers => '도면층';
+
+  @override
+  String get keywordLinetypes => '선종류';
+
+  @override
+  String get keywordTextStyles => '문자 스타일';
+
+  @override
+  String get keywordDimStyles => '치수 스타일';
+
+  @override
+  String promptCloudArc(String length) {
+    return '호 길이 지정 <$length>';
+  }
+
+  @override
+  String get promptCloudObject => '구름형으로 바꿀 객체 선택';
+
+  @override
+  String get promptPurge => '제거할 항목 선택 (Enter로 종료)';
+
+  @override
+  String get noteCloudUnsupported => '그 객체는 구름형으로 바꿀 수 없습니다';
+
+  @override
+  String get noteNoDuplicates => '중복되거나 겹치는 객체가 없습니다';
+
+  @override
+  String noteOverkill(int duplicates, int joined) {
+    final intl.NumberFormat duplicatesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String duplicatesString = duplicatesNumberFormat.format(duplicates);
+    final intl.NumberFormat joinedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String joinedString = joinedNumberFormat.format(joined);
+
+    return '제거한 중복: $duplicatesString, 다른 객체에 결합: $joinedString';
+  }
+
+  @override
+  String get noteNothingUnused => '제거할 미사용 항목이 없습니다';
+
+  @override
+  String noteUnused(String list) {
+    return '미사용: $list';
+  }
+
+  @override
+  String notePurged(String list) {
+    return '제거됨: $list';
+  }
+
+  @override
+  String get promptBlocksAlong => '블록을 객체를 따라 회전할까요? <예>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '추가한 블록: $countString';
+  }
 }

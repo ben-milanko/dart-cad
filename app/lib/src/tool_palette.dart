@@ -47,6 +47,7 @@ const drawItems = [
   PaletteItem('HATCH', 'Hatch', 'H', icon: Icons.texture),
   PaletteItem('BLOCK', 'Block', 'B', icon: Icons.widgets_outlined),
   PaletteItem('INSERT', 'Insert block', 'I', icon: Icons.add_box_outlined),
+  PaletteItem('BEDIT', 'Edit block', 'BE', icon: Icons.edit_note),
   PaletteItem('ATTDEF', 'Attribute', 'ATT', icon: Icons.label_outline),
 ];
 

@@ -83,6 +83,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get overwriteUnreadable => 'このファイルには読み取れない部分があり、その部分は失われます。';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'DGN として保存できない変更: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'DGN での保存は新しい機能です。保存したファイルは、使用する前に MicroStation で確認してください。';
+
+  @override
   String get saveCopy => 'コピーを保存…';
 
   @override
@@ -96,6 +105,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dxfFileType => 'DXF 図面';
+
+  @override
+  String get dgnFileType => 'DGN 図面';
 
   @override
   String get drawingsFileType => '図面';
@@ -226,6 +238,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'DXF として保存…';
+
+  @override
+  String get saveAsDgn => 'DGN として保存…';
 
   @override
   String get addShxFonts => 'SHX フォントを追加…';
@@ -636,6 +651,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get editDefinition => '属性定義を編集';
+
+  @override
+  String hintEditingBlock(String name) {
+    return 'ブロック $name を編集中。変更は配置されているすべての場所に反映されます。';
+  }
+
+  @override
+  String get closeBlock => 'ブロックを閉じる';
 
   @override
   String get attributesNeedBlock => '先に属性のあるブロックを選択してください。';
@@ -1149,4 +1172,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom => 'エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。';
+
+  @override
+  String get paperPortrait => '縦';
+
+  @override
+  String get paperLandscape => '横';
+
+  @override
+  String get solidUnion => '和';
+
+  @override
+  String get solidSubtraction => '差';
+
+  @override
+  String get solidIntersection => '交差';
+
+  @override
+  String get solidPickOther => '組み合わせるソリッドをクリックしてください。';
+
+  @override
+  String get solidPickTool => '取り除くソリッドをクリックしてください。';
+
+  @override
+  String get solidSeparate => '分離';
 }

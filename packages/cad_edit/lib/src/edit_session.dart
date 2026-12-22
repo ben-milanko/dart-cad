@@ -277,6 +277,7 @@ class CadEditSession {
     lastFollowed = followed;
     final own = _plan(list, replace: replace, remove: remove, add: add);
     if (own == null) return;
+    replace.forEach(recordReplacement);
     final plans = [own, ..._viewPlans(list, replace, remove, add)];
     final out = [for (final (_, e) in own.removed) e];
     final into = [for (final (_, e) in own.inserted) e];
@@ -491,6 +492,54 @@ class CadEditSession {
     return out;
   }
 
+  /// Makes [next] the drawing's layouts, as one step. [add] are the blocks
+  /// of new ones; the block of a layout that is gone goes with it.
+  void changeLayouts(
+    List<CadLayout> next, {
+    Iterable<CadBlock> add = const [],
+    String label = 'Layout',
+  }) {
+    lastFollowed = const {};
+    final before = [...drawing.layouts], after = [...next];
+    final opens = drawing.initialLayout;
+    final first = before.where((l) => l.name == opens).firstOrNull;
+    final opensAfter = first == null
+        ? opens
+        : after.where((l) => l.block == first.block).firstOrNull?.name;
+    final kept = {for (final l in after) l.block};
+    final gone = [
+      for (final l in before)
+        if (!kept.contains(l.block)) ?drawing.block(l.block),
+    ];
+    final added = [...add];
+    void set(
+      List<CadLayout> layouts,
+      String? initial,
+      List<CadBlock> out,
+      List<CadBlock> into,
+    ) {
+      drawing.layouts
+        ..clear()
+        ..addAll(layouts);
+      drawing.initialLayout = initial;
+      for (final b in out) {
+        drawing.blocks.remove(b.name);
+      }
+      for (final b in into) {
+        drawing.blocks[b.name] = b;
+      }
+      drawing.invalidateIndexes();
+    }
+
+    _push(
+      _Step(
+        label,
+        () => set(after, opensAfter, gone, added),
+        () => set(before, opens, added, gone),
+      ),
+    );
+  }
+
   /// Adds or replaces a layer definition.
   void putLayer(CadLayer layer, {String label = 'Layer'}) =>
       putLayers([layer], label: label);
@@ -537,6 +586,39 @@ class CadEditSession {
       a.linetype == b.linetype &&
       a.lineweight == b.lineweight &&
       a.frozen == b.frozen;
+
+  /// Swaps the keys of [swap] for their values wherever they are in the
+  /// drawing, as one step.
+  void replaceEverywhere(
+    Map<CadEntity, CadEntity> swap, {
+    String label = 'Edit',
+  }) {
+    final places = [
+      for (final list in _lists)
+        for (final (i, e) in list.indexed)
+          if (swap[e] case final n?) (list, i, e, n),
+    ];
+    if (places.isEmpty) return;
+    lastFollowed = const {};
+    _push(
+      _Step(
+        label,
+        () {
+          for (final (list, i, _, n) in places) {
+            list[i] = n;
+          }
+        },
+        () {
+          for (final (list, i, e, _) in places) {
+            list[i] = e;
+          }
+        },
+      ),
+    );
+  }
+
+  /// Every entity in the drawing, in the spaces and in the blocks.
+  Iterable<CadEntity> get allEntities => _lists.expand((l) => l);
 
   /// Every entity list in the drawing, once each: model space can also be
   /// a block's.
@@ -630,6 +712,42 @@ class CadEditSession {
     );
   }
 
+  /// Takes definitions nothing uses out of the drawing (see
+  /// [unusedDefinitions]).
+  void removeDefinitions(CadDefinitions unused, {String label = 'Purge'}) {
+    lastFollowed = const {};
+    // Keeps the whole table, so that undo puts everything back in order.
+    void Function(bool all) table<T>(Map<String, T> table, List<T> unused) {
+      final before = {...table}, gone = unused.toSet();
+      return (all) {
+        table
+          ..clear()
+          ..addEntries(
+            before.entries.where((e) => all || !gone.contains(e.value)),
+          );
+      };
+    }
+
+    final tables = [
+      table(drawing.blocks, unused.blocks),
+      table(drawing.layers, unused.layers),
+      table(drawing.linetypes, unused.linetypes),
+      table(drawing.textStyles, unused.textStyles),
+      table(drawing.dimStyles, unused.dimStyles),
+    ];
+    void put(bool all) {
+      for (final set in tables) {
+        set(all);
+      }
+      drawing.invalidateIndexes();
+    }
+
+    const change = CadLayerChange();
+    _push(
+      _Step.layers(label, () => put(false), () => put(true), change, change),
+    );
+  }
+
   void _changeLayer(CadLayer old, CadLayer? next, String label) {
     lastFollowed = const {};
     final forward = Map<CadEntity, CadEntity>.identity();
@@ -657,6 +775,7 @@ class CadEditSession {
         final n = forward[list[i]];
         if (n == null) continue;
         backward[n] = list[i];
+        recordReplacement(list[i], n);
         swaps.add((list, i, list[i], n));
       }
     }

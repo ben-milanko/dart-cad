@@ -165,8 +165,10 @@ class _LayoutOut {
     this.page,
   );
 
-  /// Output name, and the drawing's own.
-  final String name, source;
+  final String name;
+
+  /// The drawing's own name for its block.
+  final String source;
   final _BlockOut block;
   int tabOrder;
   final double? unitsPerMm;
@@ -555,7 +557,7 @@ class _DxfWriter {
       _layouts.add(
         _LayoutOut(
           layoutNames[l.name],
-          l.name,
+          l.block,
           b,
           keepTabs ? l.tabOrder : i + 1,
           l.unitsPerMm,
@@ -2012,13 +2014,24 @@ class _DxfWriter {
       ..raw(102, '}')
       ..h(330, owner)
       ..raw(100, 'AcDbPlotSettings');
-    final kept = _data.plotSettings[isModel ? 'Model' : l.source];
-    if (kept != null && kept.isNotEmpty) {
+    final kept = isModel ? _data.modelPlot : _keptPlot(l);
+    if (kept.isNotEmpty) {
       for (final t in kept) {
         o.raw(t.code, t.value);
       }
     } else {
-      _defaultPlotSettings(o, isModel, ok ? perMm : 1, l?.page);
+      _defaultPlotSettings(
+        o,
+        isModel,
+        ok ? perMm : 1,
+        l?.page,
+        styles: _data.layoutPlots
+            .where((p) => p.block == l?.source)
+            .firstOrNull
+            ?.tags
+            .where((t) => t.code == 7)
+            .firstOrNull,
+      );
     }
     o
       ..raw(100, 'AcDbLayout')
@@ -2038,14 +2051,27 @@ class _DxfWriter {
       ..h(330, record);
   }
 
+  /// The plot settings [l] was read with, or those of the layout it is a
+  /// copy of. None when its paper or scale has changed since.
+  List<DxfTag> _keptPlot(_LayoutOut l) {
+    final same = _data.layoutPlots.where(
+      (p) => identical(p.page, l.page) && p.unitsPerMm == l.unitsPerMm,
+    );
+    return (same.where((p) => p.block == l.source).firstOrNull ??
+                same.where((p) => p.page != null).firstOrNull)
+            ?.tags ??
+        const [];
+  }
+
   /// Plot settings for [page], turned the way it is read; an unnamed A3
-  /// sheet when that isn't known.
+  /// sheet when that isn't known. [styles] names the plot style table.
   void _defaultPlotSettings(
     _Out o,
     bool isModel,
     double perMm,
-    CadPageSetup? page,
-  ) {
+    CadPageSetup? page, {
+    DxfTag? styles,
+  }) {
     final p = page ?? const CadPageSetup(width: 420, height: 297);
     final w = p.width.toStringAsFixed(2), h = p.height.toStringAsFixed(2);
     final window = p.window;
@@ -2086,7 +2112,7 @@ class _DxfWriter {
                 CadPlotArea.extents => 1,
               },
       )
-      ..raw(7, '')
+      ..raw(7, styles?.value ?? '')
       ..i(75, 0)
       ..d(147, 1 / perMm)
       ..d(148, 0)

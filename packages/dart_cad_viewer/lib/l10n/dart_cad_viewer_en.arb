@@ -210,6 +210,15 @@
   "@modelSpace": {
     "description": "Name of model space (AutoCAD Model tab)."
   },
+  "blockSpace": "Block: {name}",
+  "@blockSpace": {
+    "description": "Name of what the drawing area shows while the block {name} is being edited, where a layout's name goes otherwise.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "formatUnknown": "Unknown",
   "@formatUnknown": {
     "description": "Drawing format when it is not known."
@@ -391,6 +400,14 @@
   "@commandInsert": {
     "description": "Draw command display name (INSERT): puts a block into the drawing; also the Undo label."
   },
+  "commandEditBlock": "Edit block",
+  "@commandEditBlock": {
+    "description": "Command display name (BEDIT): opens a block to change it; tool palette and context menu."
+  },
+  "commandUpdateAttributes": "Update attributes",
+  "@commandUpdateAttributes": {
+    "description": "Command display name (ATTSYNC): gives placed blocks the attributes their block defines now; button and Undo label."
+  },
   "commandPoint": "Point",
   "@commandPoint": {
     "description": "Draw command display name."
@@ -526,6 +543,18 @@
   "helpInsert": "Insert a block",
   "@helpInsert": {
     "description": "Help for INSERT."
+  },
+  "helpBedit": "Change a block everywhere it is placed",
+  "@helpBedit": {
+    "description": "Help for BEDIT."
+  },
+  "helpBclose": "Leave the block being edited",
+  "@helpBclose": {
+    "description": "Help for BCLOSE."
+  },
+  "helpAttsync": "Give placed blocks the attributes their block has now",
+  "@helpAttsync": {
+    "description": "Help for ATTSYNC."
   },
   "helpDimlinear": "Horizontal or vertical dimension",
   "@helpDimlinear": {
@@ -761,6 +790,14 @@
   "promptInsertName": "Enter the name of the block to insert",
   "@promptInsertName": {
     "description": "Command prompt (INSERT): type or tap the name of the block to insert. May be followed by the last one in angle brackets."
+  },
+  "promptEditBlock": "Enter the name of the block to edit",
+  "@promptEditBlock": {
+    "description": "Command prompt (BEDIT): type or tap the name of the block to open. May be followed by the last one in angle brackets."
+  },
+  "promptSyncBlock": "Enter the name of the block whose placed copies to update",
+  "@promptSyncBlock": {
+    "description": "Command prompt (ATTSYNC): type or tap the name of the block whose placed copies get its current attributes."
   },
   "promptInsertionPoint": "Specify insertion point",
   "@promptInsertionPoint": {
@@ -1152,6 +1189,16 @@
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "noteAttributesUpdated": "{count, plural, =0{Nothing to update.} =1{1 placed block updated.} other{{count} placed blocks updated.}}",
+  "@noteAttributesUpdated": {
+    "description": "Command line message (ATTSYNC): how many placed blocks were updated.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2096,5 +2143,168 @@
   "keywordStyle": "Style",
   "@keywordStyle": {
     "description": "DIMLINEAR option: choose or edit the dimension style."
+  },
+  "newLayout": "New layout",
+  "@newLayout": {
+    "description": "Button that adds a layout (a sheet of paper that shows the model), and the name of that edit after \"Undo\"."
+  },
+  "copyLayout": "Copy layout",
+  "@copyLayout": {
+    "description": "Layout menu: makes a copy of the layout with everything on it. Also the name of that edit after \"Undo\"."
+  },
+  "renameLayout": "Rename layout",
+  "@renameLayout": {
+    "description": "Layout menu, title of its dialog, and the name of that edit after \"Undo\"."
+  },
+  "deleteLayout": "Delete layout",
+  "@deleteLayout": {
+    "description": "Layout menu: removes the layout and what is drawn on it. Also the name of that edit after \"Undo\"."
+  },
+  "pageSetup": "Page setup",
+  "@pageSetup": {
+    "description": "Layout menu, title of its dialog (paper size and orientation), and the name of that edit after \"Undo\"."
+  },
+  "layoutMenu": "Layout options",
+  "@layoutMenu": {
+    "description": "Tooltip of the arrow on the tab of the open layout, which opens the layout menu."
+  },
+  "layoutNameTaken": "A layout with that name exists",
+  "@layoutNameTaken": {
+    "description": "Error under the name field when renaming a layout."
+  },
+  "layoutNameInvalid": "A name can't be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `",
+  "@layoutNameInvalid": {
+    "description": "Error under the name field when renaming a layout. Keep the listed characters as they are."
+  },
+  "commandCloud": "Revision cloud",
+  "@commandCloud": {
+    "description": "Command name in Undo labels (REVCLOUD: a cloud drawn round a change)."
+  },
+  "commandOverkill": "Remove duplicates",
+  "@commandOverkill": {
+    "description": "Command name in Undo labels (OVERKILL)."
+  },
+  "commandPurge": "Purge",
+  "@commandPurge": {
+    "description": "Command name in Undo labels (PURGE)."
+  },
+  "helpCloud": "Revision cloud round a change",
+  "@helpCloud": {
+    "description": "Help for REVCLOUD."
+  },
+  "helpOverkill": "Remove duplicate and overlapping objects",
+  "@helpOverkill": {
+    "description": "Help for OVERKILL."
+  },
+  "helpPurge": "Remove blocks, layers and styles that nothing uses",
+  "@helpPurge": {
+    "description": "Help for PURGE."
+  },
+  "keywordArcLength": "Arc length",
+  "@keywordArcLength": {
+    "description": "REVCLOUD option: how long the arcs are."
+  },
+  "keywordRectangular": "Rectangular",
+  "@keywordRectangular": {
+    "description": "REVCLOUD option: round a rectangle."
+  },
+  "keywordPolygonal": "Polygonal",
+  "@keywordPolygonal": {
+    "description": "REVCLOUD option: round picked corners."
+  },
+  "keywordBlocks": "Blocks",
+  "@keywordBlocks": {
+    "description": "PURGE option, also followed by a number: Blocks 3."
+  },
+  "keywordLayers": "Layers",
+  "@keywordLayers": {
+    "description": "PURGE option, also followed by a number."
+  },
+  "keywordLinetypes": "Linetypes",
+  "@keywordLinetypes": {
+    "description": "PURGE option, also followed by a number."
+  },
+  "keywordTextStyles": "Text styles",
+  "@keywordTextStyles": {
+    "description": "PURGE option, also followed by a number."
+  },
+  "keywordDimStyles": "Dimension styles",
+  "@keywordDimStyles": {
+    "description": "PURGE option, also followed by a number."
+  },
+  "promptCloudArc": "Specify arc length <{length}>",
+  "@promptCloudArc": {
+    "description": "Command prompt (REVCLOUD Arc length). {length} is what Enter accepts.",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "promptCloudObject": "Select the object to turn into a cloud",
+  "@promptCloudObject": {
+    "description": "Command prompt (REVCLOUD Object): click what becomes a cloud."
+  },
+  "promptPurge": "Choose what to remove (Enter to finish)",
+  "@promptPurge": {
+    "description": "Command prompt (PURGE): the options are shown beside it. Enter is the key."
+  },
+  "noteCloudUnsupported": "That object can't be turned into a cloud",
+  "@noteCloudUnsupported": {
+    "description": "REVCLOUD: the object clicked can't become a cloud."
+  },
+  "noteNoDuplicates": "No duplicate or overlapping objects found",
+  "@noteNoDuplicates": {
+    "description": "OVERKILL found nothing."
+  },
+  "noteOverkill": "Duplicates removed: {duplicates}, joined into others: {joined}",
+  "@noteOverkill": {
+    "description": "OVERKILL: how many copies were removed, and how many lines and arcs became part of a longer one.",
+    "placeholders": {
+      "duplicates": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "joined": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noteNothingUnused": "Nothing unused to remove",
+  "@noteNothingUnused": {
+    "description": "PURGE found nothing to remove."
+  },
+  "noteUnused": "Unused: {list}",
+  "@noteUnused": {
+    "description": "PURGE: what nothing uses. {list} is like: Blocks 3, Layers 2.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "notePurged": "Removed: {list}",
+  "@notePurged": {
+    "description": "PURGE: what was removed. {list} is like: Blocks 3, Layers 2.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "promptBlocksAlong": "Turn the blocks to follow the object? <Yes>",
+  "@promptBlocksAlong": {
+    "description": "Command prompt (DIVIDE and MEASURE with blocks), a question with Yes and No. Yes is what Enter accepts."
+  },
+  "noteBlocksAdded": "Blocks added: {count}",
+  "@noteBlocksAdded": {
+    "description": "DIVIDE and MEASURE: how many blocks were put on the object.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   }
 }

@@ -84,6 +84,15 @@ class AppLocalizationsPl extends AppLocalizations {
       'Części tego pliku nie udało się odczytać i zostaną utracone.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Zmiany, których nie można zapisać jako DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Zapisywanie jako DGN to nowa funkcja. Sprawdź zapisany plik w programie MicroStation, zanim zaczniesz na nim polegać.';
+
+  @override
   String get saveCopy => 'Zapisz kopię…';
 
   @override
@@ -97,6 +106,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get dxfFileType => 'Rysunek DXF';
+
+  @override
+  String get dgnFileType => 'Rysunek DGN';
 
   @override
   String get drawingsFileType => 'Rysunki';
@@ -233,6 +245,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Zapisz jako DXF…';
+
+  @override
+  String get saveAsDgn => 'Zapisz jako DGN…';
 
   @override
   String get addShxFonts => 'Dodaj czcionki SHX…';
@@ -654,6 +669,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get editDefinition => 'Edytuj definicję atrybutu';
+
+  @override
+  String hintEditingBlock(String name) {
+    return 'Edytujesz blok $name. Zmiany widać wszędzie, gdzie jest wstawiony.';
+  }
+
+  @override
+  String get closeBlock => 'Zamknij blok';
 
   @override
   String get attributesNeedBlock => 'Najpierw zaznacz blok z atrybutami.';
@@ -1171,4 +1194,28 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu.';
+
+  @override
+  String get paperPortrait => 'Pionowa';
+
+  @override
+  String get paperLandscape => 'Pozioma';
+
+  @override
+  String get solidUnion => 'Suma';
+
+  @override
+  String get solidSubtraction => 'Różnica';
+
+  @override
+  String get solidIntersection => 'Część wspólna';
+
+  @override
+  String get solidPickOther => 'Kliknij bryłę, z którą połączyć.';
+
+  @override
+  String get solidPickTool => 'Kliknij bryłę do odjęcia.';
+
+  @override
+  String get solidSeparate => 'Rozdziel';
 }

@@ -1,6 +1,7 @@
 import 'dart:io' show File, FileSystemEntity, FileSystemException;
 import 'dart:ui' show AppExitResponse;
 
+import 'package:cad_dgn/cad_dgn.dart';
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
@@ -22,6 +23,7 @@ import 'app_language.dart';
 import 'command_line.dart';
 import 'dim_style_dialog.dart';
 import 'info_dialog.dart';
+import 'layout_menu.dart';
 import 'pdf_export.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
@@ -75,6 +77,11 @@ class _ViewerPageState extends State<ViewerPage> {
   /// The opened DXF, while it still holds more than the drawing read from
   /// it, so that writing over it would lose something.
   String? _lossyPath;
+
+  /// The opened DGN, when it can be saved as DGN, and what the user has
+  /// been told about writing over it.
+  String? _dgnPath;
+  String? _dgnWarned;
   String? _error;
   String? _loading;
 
@@ -180,21 +187,34 @@ class _ViewerPageState extends State<ViewerPage> {
     return ok ?? false;
   }
 
-  /// Lists what writing over the opened file would lose, and asks. True to
-  /// go ahead; [_OverwriteChoice.copy] leaves the original alone.
-  Future<_OverwriteChoice> _confirmOverwrite(CadDrawing d, String name) async {
-    String list(Map<String, int> counts) =>
-        [for (final e in counts.entries) '${e.key} ×${e.value}'].join(', ');
+  static String _list(Map<String, int> counts) =>
+      [for (final e in counts.entries) '${e.key} ×${e.value}'].join(', ');
+
+  /// What writing over a DXF loses of what it held.
+  List<String> _dxfLosses(CadDrawing d) => [
+    if (d.omitted.isNotEmpty) _l.overwriteOmitted(_list(d.omitted)),
+    if (d.simplified.isNotEmpty) _l.overwriteSimplified(_list(d.simplified)),
+    if (_damaged(d)) _l.overwriteUnreadable,
+  ];
+
+  /// What a DGN doesn't hold as it was drawn. The original's own content
+  /// is always kept.
+  List<String> _dgnLosses(DgnSave save) => [
+    if (save.unsaved.isNotEmpty) _l.dgnUnsaved(_list(save.unsaved)),
+    if (save.simplified.isNotEmpty)
+      _l.overwriteSimplified(_list(save.simplified)),
+  ];
+
+  /// Lists what to know before writing over the opened file, and asks.
+  /// [_OverwriteChoice.copy] leaves the original alone.
+  Future<_OverwriteChoice> _confirmOverwrite(
+    String name,
+    List<String> lines,
+  ) async {
     final choice = await showDialog<_OverwriteChoice>(
       context: context,
       builder: (context) {
         final l = appL10n(context);
-        final lines = [
-          if (d.omitted.isNotEmpty) l.overwriteOmitted(list(d.omitted)),
-          if (d.simplified.isNotEmpty)
-            l.overwriteSimplified(list(d.simplified)),
-          if (_damaged(d)) l.overwriteUnreadable,
-        ];
         return AlertDialog(
           title: Text(l.overwriteTitle(name)),
           content: SingleChildScrollView(child: Text(lines.join('\n\n'))),
@@ -242,6 +262,8 @@ class _ViewerPageState extends State<ViewerPage> {
       _name = name;
       _path = path;
       _lossyPath = lossy ? path : null;
+      _dgnPath = canEncodeDgn(d) ? path : null;
+      _dgnWarned = null;
       _part = null;
       _solids = null;
     });
@@ -272,6 +294,9 @@ class _ViewerPageState extends State<ViewerPage> {
             (SolidKind.torus, ['TORUS', 'TOR']),
             (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
             (SolidKind.revolution, ['REVOLVE', 'REV']),
+            (SolidKind.union, ['UNION', 'UNI']),
+            (SolidKind.subtraction, ['SUBTRACT', 'SU']),
+            (SolidKind.intersection, ['INTERSECT', 'IN']),
           ])
             for (final n in names) n: () => _openSolids(kind),
           for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
@@ -350,7 +375,8 @@ class _ViewerPageState extends State<ViewerPage> {
     _focusCanvas();
   }
 
-  /// Opens the page of solids, adding one of [kind] first if given. The
+  /// Opens the page of solids, adding one of [kind] first if given, or
+  /// starting to combine the selected one. The
   /// outlines selected in the drawing can be extruded and revolved there.
   Future<void> _openSolids([SolidKind? kind]) async {
     final c = _controller;
@@ -370,6 +396,8 @@ class _ViewerPageState extends State<ViewerPage> {
         m.extrude(sketch!);
       case SolidKind.revolution:
         m.revolve(sketch!);
+      case SolidKind.union || SolidKind.subtraction || SolidKind.intersection:
+        m.pending = kind;
       default:
         m.add(kind);
     }
@@ -449,50 +477,70 @@ class _ViewerPageState extends State<ViewerPage> {
   String _nameAs(String extension) =>
       '${baseNameWithoutExtension(_name ?? _l.untitled)}.$extension';
 
-  /// Saves over the open file when it is a DXF on disk, else asks where.
+  /// Whether the open drawing came from a DGN that can be saved as one.
+  bool get _savesDgn {
+    final c = _controller;
+    return c != null && canEncodeDgn(c.drawing);
+  }
+
+  /// Saves over the open file when it is on disk in a format that can be
+  /// written, else asks where.
   Future<void> _save() async {
     final c = _controller;
     final path = _path;
     if (c == null) return;
+    final lower = path?.toLowerCase() ?? '';
     if (path != null &&
-        path.toLowerCase().endsWith('.dxf') &&
-        !kIsWeb &&
-        _desktop) {
+        _desktop &&
+        (lower.endsWith('.dxf') || lower.endsWith('.dgn') && _savesDgn)) {
       await _writeTo(path);
     } else {
       await _saveAs();
     }
   }
 
-  /// Saves a copy as DXF (AutoCAD 2000), choosing where: a save dialog on
-  /// desktop, a download on the web, the share sheet on phones. [name] is
-  /// the suggested file name.
-  Future<void> _saveAs([String? suggested]) async {
+  Future<void> _saveAs() => _savesDgn ? _saveCopy('dgn') : _saveCopy('dxf');
+
+  /// Saves a copy as DXF (AutoCAD 2000) or, for a drawing that came from
+  /// one, DGN, choosing where: a save dialog on desktop, a download on the
+  /// web, the share sheet on phones. [suggested] is the file name to offer.
+  Future<void> _saveCopy(String extension, [String? suggested]) async {
     final c = _controller;
     if (c == null) return;
-    final name = suggested ?? _nameAs('dxf');
+    final dgn = extension == 'dgn';
+    final name = suggested ?? _nameAs(extension);
     try {
       if (!_desktop) {
         final revision = c.session.revision;
-        if (await _handOver(encodeDxf(c.drawing), name, 'image/vnd.dxf')) {
-          _saved(c, revision, name, null);
+        final save = dgn ? _encodeDgn(c) : null;
+        final bytes = save?.bytes ?? encodeDxf(c.drawing);
+        if (await _handOver(bytes, name, 'image/vnd.$extension')) {
+          _saved(c, revision, name, null, dgn: save);
         }
         return;
       }
       final loc = await getSaveLocation(
         suggestedName: name,
         acceptedTypeGroups: [
-          XTypeGroup(label: _l.dxfFileType, extensions: const ['dxf']),
+          XTypeGroup(
+            label: dgn ? _l.dgnFileType : _l.dxfFileType,
+            extensions: [extension],
+          ),
         ],
       );
       if (loc == null) return;
       var path = loc.path;
-      if (!path.toLowerCase().endsWith('.dxf')) path = '$path.dxf';
+      if (!path.toLowerCase().endsWith('.$extension')) {
+        path = '$path.$extension';
+      }
       await _writeTo(path);
     } catch (e) {
       if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
     }
   }
+
+  static DgnSave _encodeDgn(CadViewController c) =>
+      encodeDgn(c.drawing, modified: DateTime.now());
 
   /// Downloads a file (web) or opens the share sheet with it (phones).
   /// False when that was dismissed.
@@ -612,42 +660,61 @@ class _ViewerPageState extends State<ViewerPage> {
     ),
   );
 
+  /// Writes the drawing in the format of [path]'s extension.
   Future<void> _writeTo(String path) async {
     final c = _controller;
     if (c == null) return;
-    final lossy = _lossyPath;
-    var replacing = false;
-    if (lossy != null && _sameFile(path, lossy)) {
-      final name = baseName(path);
-      switch (await _confirmOverwrite(c.drawing, name)) {
-        case _OverwriteChoice.cancel:
-          return;
-        case _OverwriteChoice.copy:
-          final dot = name.lastIndexOf('.');
-          if (mounted) await _saveAs('${name.substring(0, dot)}-2.dxf');
-          return;
-        case _OverwriteChoice.overwrite:
-          if (!mounted || _controller != c) return;
-      }
-      replacing = true;
-    }
+    final name = baseName(path);
+    final dgn = path.toLowerCase().endsWith('.dgn');
     try {
       final revision = c.session.revision;
-      await _saver.write(path, encodeDxf(c.drawing));
-      if (replacing && _controller == c) _lossyPath = null;
-      _saved(c, revision, baseName(path), path);
+      final save = dgn ? _encodeDgn(c) : null;
+      final original = dgn ? _dgnPath : _lossyPath;
+      final replacing = original != null && _sameFile(path, original);
+      final losses = save == null ? _dxfLosses(c.drawing) : _dgnLosses(save);
+      final warning = losses.join('\n');
+      if (replacing && !(dgn && _dgnWarned == warning)) {
+        final choice = await _confirmOverwrite(name, [
+          ...losses,
+          if (dgn && _dgnWarned == null) _l.dgnCheckFile,
+        ]);
+        if (!mounted || _controller != c) return;
+        switch (choice) {
+          case _OverwriteChoice.cancel:
+            return;
+          case _OverwriteChoice.copy:
+            final extension = dgn ? 'dgn' : 'dxf';
+            final stem = name.substring(0, name.lastIndexOf('.'));
+            return await _saveCopy(extension, '$stem-2.$extension');
+          case _OverwriteChoice.overwrite:
+        }
+      }
+      await _saver.write(path, save?.bytes ?? encodeDxf(c.drawing));
+      if (replacing && _controller == c) {
+        if (dgn) {
+          _dgnWarned = warning;
+        } else {
+          _lossyPath = null;
+        }
+      }
+      _saved(c, revision, name, path, dgn: save);
       widget.recents.add(path);
     } catch (e) {
-      if (mounted) {
-        setState(() => _error = _l.couldNotSave(baseName(path), '$e'));
-      }
+      if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
     }
   }
 
   /// [c]'s drawing was written as it stood at [revision]. Since then it may
-  /// have been edited, or another drawing opened.
-  void _saved(CadViewController c, int revision, String name, String? path) {
-    c.session.markSaved(revision);
+  /// have been edited, or another drawing opened. It still counts as
+  /// changed when [dgn] couldn't hold all of the changes.
+  void _saved(
+    CadViewController c,
+    int revision,
+    String name,
+    String? path, {
+    DgnSave? dgn,
+  }) {
+    if (dgn == null || dgn.unsaved.isEmpty) c.session.markSaved(revision);
     if (!mounted) return;
     if (_controller == c) {
       setState(() {
@@ -655,12 +722,7 @@ class _ViewerPageState extends State<ViewerPage> {
         _path = path ?? _path;
       });
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(_l.saved(name)),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    _tell([_l.saved(name), if (dgn != null) ..._dgnLosses(dgn)]);
   }
 
   void _undo() {
@@ -781,6 +843,17 @@ class _ViewerPageState extends State<ViewerPage> {
                   it.iconWidget(18),
                   const SizedBox(width: 12),
                   Text(it.labelIn(context)),
+                ],
+              ),
+            ),
+          if (c.selection.length == 1 && c.canEditBlock(c.selection.single))
+            PopupMenuItem(
+              value: 'BEDIT',
+              child: Row(
+                children: [
+                  const Icon(Icons.edit_note, size: 18),
+                  const SizedBox(width: 12),
+                  Text(commandLabel('BEDIT', cadL10n(context))),
                 ],
               ),
             ),
@@ -1279,7 +1352,8 @@ class _ViewerPageState extends State<ViewerPage> {
               onNew: _newDrawing,
               onOpen: _pick,
               onSave: c == null ? null : _save,
-              onSaveAs: c == null ? null : _saveAs,
+              onSaveDgn: _savesDgn ? _saveAs : null,
+              onSaveDxf: c == null ? null : () => _saveCopy('dxf'),
               onExportPdf: c == null ? null : _exportPdf,
               onPrint: c == null ? null : _print,
               onFind: c == null ? null : _find,
@@ -1473,14 +1547,19 @@ class _FileMenu extends StatelessWidget {
     required this.onOpen,
     required this.onAddFonts,
     this.onSave,
-    this.onSaveAs,
+    this.onSaveDgn,
+    this.onSaveDxf,
     this.onExportPdf,
     this.onPrint,
     this.onFind,
     this.language,
   });
   final VoidCallback onNew, onOpen, onAddFonts;
-  final VoidCallback? onSave, onSaveAs, onExportPdf, onPrint, onFind;
+  final VoidCallback? onSave, onExportPdf, onPrint, onFind;
+
+  /// Null for a drawing that didn't come from a DGN.
+  final VoidCallback? onSaveDgn;
+  final VoidCallback? onSaveDxf;
   final AppLanguage? language;
 
   @override
@@ -1488,6 +1567,13 @@ class _FileMenu extends StatelessWidget {
     final mac = defaultTargetPlatform == TargetPlatform.macOS;
     final l = appL10n(context);
     final lang = language;
+    // For the drawing's own format.
+    final saveAs = SingleActivator(
+      LogicalKeyboardKey.keyS,
+      meta: mac,
+      control: !mac,
+      shift: true,
+    );
     return MenuAnchor(
       menuChildren: [
         MenuItemButton(
@@ -1521,15 +1607,17 @@ class _FileMenu extends StatelessWidget {
           onPressed: onSave,
           child: Text(l.save),
         ),
+        if (onSaveDgn != null)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.save_as_outlined, size: 18),
+            shortcut: saveAs,
+            onPressed: onSaveDgn,
+            child: Text(l.saveAsDgn),
+          ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.save_as_outlined, size: 18),
-          shortcut: SingleActivator(
-            LogicalKeyboardKey.keyS,
-            meta: mac,
-            control: !mac,
-            shift: true,
-          ),
-          onPressed: onSaveAs,
+          shortcut: onSaveDgn == null ? saveAs : null,
+          onPressed: onSaveDxf,
           child: Text(l.saveAsDxf),
         ),
         MenuItemButton(
@@ -1587,7 +1675,8 @@ class _SpaceMenu extends StatelessWidget {
       listenable: c,
       builder: (context, _) {
         final spaces = c.spaces;
-        if (spaces.length < 2) return const SizedBox.shrink();
+        if (spaces.length < 2 && !c.editable) return const SizedBox.shrink();
+        final layout = c.layout;
         return MenuAnchor(
           menuChildren: [
             for (final s in spaces)
@@ -1604,30 +1693,49 @@ class _SpaceMenu extends StatelessWidget {
                 onPressed: () => c.space = s,
                 child: Text(spaceLabel(s, cadL10n(context))),
               ),
+            if (c.editable) ...[
+              const Divider(height: 1),
+              MenuItemButton(
+                leadingIcon: const Icon(Icons.add, size: 18),
+                onPressed: c.newLayout,
+                child: Text(cadL10n(context).newLayout),
+              ),
+              if (layout != null) ...layoutMenuItems(context, c, layout),
+            ],
           ],
-          builder: (context, menu, _) => TextButton.icon(
-            onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-            icon: Icon(
+          builder: (context, menu, _) {
+            void toggle() => menu.isOpen ? menu.close() : menu.open();
+            final icon = Icon(
               c.space is CadModelSpace
                   ? Icons.public
                   : Icons.insert_drive_file_outlined,
-            ),
-            label: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 160),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      spaceLabel(c.space, cadL10n(context)),
-                      overflow: TextOverflow.ellipsis,
+            );
+            final label = spaceLabel(c.space, cadL10n(context));
+            // Beside the tools of a phone there may be room for no more.
+            return LayoutBuilder(
+              builder: (context, box) => box.maxWidth < 110
+                  ? IconButton(tooltip: label, icon: icon, onPressed: toggle)
+                  : TextButton.icon(
+                      onPressed: toggle,
+                      icon: icon,
+                      label: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 160),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                label,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const Icon(Icons.arrow_drop_down),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                  const Icon(Icons.arrow_drop_down),
-                ],
-              ),
-            ),
-          ),
+            );
+          },
         );
       },
     );
@@ -1838,6 +1946,10 @@ class _ToolHint extends StatelessWidget {
         if (showCommand && cmd != null && c.tool != CadTool.zoomWindow) {
           return _CommandPill(controller: c);
         }
+        final block = c.editedBlock;
+        if (block != null && c.tool == CadTool.select) {
+          return _BlockPill(controller: c, block: block);
+        }
         final String? text = switch (c.tool) {
           CadTool.pan || CadTool.select => null,
           CadTool.zoomWindow => l.hintDragZoomBox,
@@ -1894,6 +2006,54 @@ class _ToolHint extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Says which block is being edited, with the way out.
+class _BlockPill extends StatelessWidget {
+  const _BlockPill({required this.controller, required this.block});
+
+  final CadViewController controller;
+  final CadBlock block;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final on = theme.colorScheme.onInverseSurface;
+    final l = appL10n(context);
+    Widget button(String label, VoidCallback onPressed) => TextButton(
+      style: TextButton.styleFrom(
+        foregroundColor: on,
+        visualDensity: VisualDensity.compact,
+      ),
+      onPressed: onPressed,
+      child: Text(label),
+    );
+    return Center(
+      child: Material(
+        elevation: 2,
+        color: theme.colorScheme.inverseSurface,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 4),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                l.hintEditingBlock(block.name),
+                style: theme.textTheme.bodyMedium?.copyWith(color: on),
+              ),
+              if (block.attributeDefinitions.isNotEmpty)
+                button(
+                  commandLabel('ATTSYNC', cadL10n(context)),
+                  () => controller.runCommand('ATTSYNC'),
+                ),
+              button(l.closeBlock, controller.closeBlock),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -2204,54 +2364,104 @@ class _SpaceTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final spaces = c.spaces;
-    if (spaces.length < 2) {
+    if (spaces.length < 2 && !c.editable) {
       return Padding(
         padding: const EdgeInsetsDirectional.only(end: 12),
         child: Text(
-          cadL10n(context).modelSpace,
+          spaceLabel(c.space, cadL10n(context)),
           style: Theme.of(context).textTheme.labelMedium,
         ),
       );
     }
-    final theme = Theme.of(context);
     return Flexible(
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            for (final s in spaces)
+            // A block being edited is open beside them.
+            for (final s in [if (c.editedBlock != null) c.space, ...spaces])
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 2),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(4),
-                  onTap: () => c.space = s,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: s == c.space
-                          ? theme.colorScheme.secondaryContainer
-                          : null,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      spaceLabel(s, cadL10n(context)),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: s == c.space
-                            ? theme.colorScheme.onSecondaryContainer
-                            : theme.colorScheme.onSurfaceVariant,
-                        fontWeight: s == c.space ? FontWeight.w600 : null,
-                      ),
-                    ),
-                  ),
+                child: _SpaceTab(controller: c, space: s),
+              ),
+            if (c.editable)
+              IconButton(
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(24, 24),
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
+                iconSize: 16,
+                icon: const Icon(Icons.add),
+                tooltip: cadL10n(context).newLayout,
+                onPressed: c.newLayout,
               ),
             const SizedBox(width: 10),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// One space of the drawing. A layout has a menu, on right-click or a long
+/// press, and by the arrow once it is open.
+class _SpaceTab extends StatelessWidget {
+  const _SpaceTab({required this.controller, required this.space});
+  final CadViewController controller;
+  final CadSpace space;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller, space = this.space;
+    final theme = Theme.of(context);
+    final current = space == c.space;
+    final color = current
+        ? theme.colorScheme.onSecondaryContainer
+        : theme.colorScheme.onSurfaceVariant;
+    final layout = c.editable && space is CadLayoutSpace ? space.layout : null;
+    return MenuAnchor(
+      menuChildren: layout == null ? [] : layoutMenuItems(context, c, layout),
+      builder: (context, menu, _) {
+        void toggle() => menu.isOpen ? menu.close() : menu.open();
+        final open = layout == null ? null : toggle;
+        return InkWell(
+          borderRadius: BorderRadius.circular(4),
+          onTap: () => c.space = space,
+          onSecondaryTap: open,
+          onLongPress: open,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            decoration: BoxDecoration(
+              color: current ? theme.colorScheme.secondaryContainer : null,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  spaceLabel(space, cadL10n(context)),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: color,
+                    fontWeight: current ? FontWeight.w600 : null,
+                  ),
+                ),
+                if (current && layout != null)
+                  InkWell(
+                    onTap: open,
+                    child: Tooltip(
+                      message: cadL10n(context).layoutMenu,
+                      child: Icon(
+                        Icons.arrow_drop_down,
+                        size: 18,
+                        color: color,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

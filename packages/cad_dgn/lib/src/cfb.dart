@@ -45,6 +45,7 @@ class CfbFile {
     this._miniFat,
     this.entries,
     this._miniStream,
+    this.directory,
   );
 
   final Uint8List bytes;
@@ -53,6 +54,11 @@ class CfbFile {
   final List<int> _miniFat;
   final List<CfbEntry> entries;
   final Uint8List _miniStream;
+
+  /// The directory as stored: 128 bytes for each of [entries].
+  final Uint8List directory;
+
+  int get sectorSize => _sectorSize;
 
   static const _endOfChain = 0xFFFFFFFE;
   static const _miniCutoff = 4096;
@@ -178,6 +184,7 @@ class CfbFile {
       miniFat,
       entries,
       miniStream,
+      dir,
     );
     file._assignPaths(root.child, '');
     return file;

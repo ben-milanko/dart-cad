@@ -254,6 +254,18 @@ abstract class AppLocalizations {
   /// **'Parts of this file could not be read and will be lost.'**
   String get overwriteUnreadable;
 
+  /// In the overwrite warning and in a snack bar after saving: edits the DGN file will not have. items is a list of type names with counts, such as LAYOUT ×1.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes that can\'t be saved as DGN: {items}'**
+  String dgnUnsaved(String items);
+
+  /// In the overwrite warning, the first time a DGN is written over.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving as DGN is new. Check the saved file in MicroStation before you rely on it.'**
+  String get dgnCheckFile;
+
   /// Button in the overwrite warning: save under another name, leaving the original alone.
   ///
   /// In en, this message translates to:
@@ -283,6 +295,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'DXF drawing'**
   String get dxfFileType;
+
+  /// File type label in the save dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'DGN drawing'**
+  String get dgnFileType;
 
   /// File type label in the open dialog.
   ///
@@ -481,6 +499,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save as DXF…'**
   String get saveAsDxf;
+
+  /// File menu item, for a drawing opened from a DGN.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as DGN…'**
+  String get saveAsDgn;
 
   /// File menu item: picks AutoCAD font files (.shx) to draw text with.
   ///
@@ -1123,6 +1147,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit attribute definition'**
   String get editDefinition;
+
+  /// Shown over the drawing while a block is being edited, before a button that closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing block {name}. Changes show everywhere it is placed.'**
+  String hintEditingBlock(String name);
+
+  /// Button that ends editing a block and goes back to the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Close block'**
+  String get closeBlock;
 
   /// Message when the ATTEDIT command runs and no block with attributes is selected.
   ///
@@ -2095,6 +2131,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A stamp or louvre is too close to an edge, a bend, a hole or another one.'**
   String get sheetProblemFormNoRoom;
+
+  /// Page setup of a layout: the paper stands upright.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait'**
+  String get paperPortrait;
+
+  /// Page setup of a layout: the paper lies on its side.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get paperLandscape;
+
+  /// Two or more solids joined; names the result and the button.
+  ///
+  /// In en, this message translates to:
+  /// **'Union'**
+  String get solidUnion;
+
+  /// One solid with others cut out of it; names the result and the button.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtraction'**
+  String get solidSubtraction;
+
+  /// What solids have in common; names the result and the button.
+  ///
+  /// In en, this message translates to:
+  /// **'Intersection'**
+  String get solidIntersection;
+
+  /// Hint after Union or Intersection is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the solid to combine it with.'**
+  String get solidPickOther;
+
+  /// Hint after Subtraction is chosen: the picked solid is removed from the first.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the solid to cut away.'**
+  String get solidPickTool;
+
+  /// Button: takes a combined solid apart into the original ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate'**
+  String get solidSeparate;
 }
 
 class _AppLocalizationsDelegate

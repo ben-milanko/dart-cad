@@ -83,6 +83,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get overwriteUnreadable => '이 파일의 일부를 읽을 수 없었으며 해당 부분은 손실됩니다.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'DGN으로 저장할 수 없는 변경 사항: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'DGN 저장은 새로운 기능입니다. 저장한 파일을 사용하기 전에 MicroStation에서 확인하세요.';
+
+  @override
   String get saveCopy => '사본 저장…';
 
   @override
@@ -96,6 +105,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dxfFileType => 'DXF 도면';
+
+  @override
+  String get dgnFileType => 'DGN 도면';
 
   @override
   String get drawingsFileType => '도면';
@@ -226,6 +238,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'DXF로 저장…';
+
+  @override
+  String get saveAsDgn => 'DGN으로 저장…';
 
   @override
   String get addShxFonts => 'SHX 글꼴 추가…';
@@ -636,6 +651,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get editDefinition => '속성 정의 편집';
+
+  @override
+  String hintEditingBlock(String name) {
+    return '$name 블록 편집 중. 변경 내용은 배치된 모든 곳에 표시됩니다.';
+  }
+
+  @override
+  String get closeBlock => '블록 닫기';
 
   @override
   String get attributesNeedBlock => '먼저 속성이 있는 블록을 선택하세요.';
@@ -1150,4 +1173,28 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       '스탬프나 루버가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.';
+
+  @override
+  String get paperPortrait => '세로';
+
+  @override
+  String get paperLandscape => '가로';
+
+  @override
+  String get solidUnion => '합집합';
+
+  @override
+  String get solidSubtraction => '차집합';
+
+  @override
+  String get solidIntersection => '교집합';
+
+  @override
+  String get solidPickOther => '결합할 솔리드를 클릭하세요.';
+
+  @override
+  String get solidPickTool => '빼낼 솔리드를 클릭하세요.';
+
+  @override
+  String get solidSeparate => '분리';
 }
