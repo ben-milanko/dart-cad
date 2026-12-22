@@ -1585,4 +1585,29 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Bu görünüm penceresinde çöz';
+
+  @override
+  String get newLayout => 'Yeni yerleşim';
+
+  @override
+  String get copyLayout => 'Yerleşimi kopyala';
+
+  @override
+  String get renameLayout => 'Yerleşimi yeniden adlandır';
+
+  @override
+  String get deleteLayout => 'Yerleşimi sil';
+
+  @override
+  String get pageSetup => 'Sayfa yapısı';
+
+  @override
+  String get layoutMenu => 'Yerleşim seçenekleri';
+
+  @override
+  String get layoutNameTaken => 'Bu adda bir yerleşim var';
+
+  @override
+  String get layoutNameInvalid =>
+      'Ad 255 karakterden uzun olamaz ve şunları içeremez: < > / \\ \" : ; ? * | , = `';
 }

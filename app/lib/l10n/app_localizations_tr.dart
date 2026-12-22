@@ -1028,4 +1028,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Sayfaya dön';
+
+  @override
+  String get paperPortrait => 'Dikey';
+
+  @override
+  String get paperLandscape => 'Yatay';
 }

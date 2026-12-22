@@ -1033,4 +1033,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Zurück zum Blatt';
+
+  @override
+  String get paperPortrait => 'Hochformat';
+
+  @override
+  String get paperLandscape => 'Querformat';
 }

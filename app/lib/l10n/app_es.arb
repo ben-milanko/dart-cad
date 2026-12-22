@@ -284,5 +284,7 @@
   "statusTrack": "RASTREO",
   "statusTrackTooltip": "Rastreo de referencia a objetos (F11)",
   "statusMenuTooltip": "{mode}. Clic derecho para configurar",
-  "viewportLeave": "Volver a la hoja"
+  "viewportLeave": "Volver a la hoja",
+  "paperPortrait": "Vertical",
+  "paperLandscape": "Horizontal"
 }

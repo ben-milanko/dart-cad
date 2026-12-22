@@ -284,5 +284,7 @@
   "statusTrack": "REPEROBJ",
   "statusTrackTooltip": "Repérage d'accrochage aux objets (F11)",
   "statusMenuTooltip": "{mode}. Clic droit pour les paramètres",
-  "viewportLeave": "Revenir à la feuille"
+  "viewportLeave": "Revenir à la feuille",
+  "paperPortrait": "Portrait",
+  "paperLandscape": "Paysage"
 }

@@ -284,5 +284,7 @@
   "statusTrack": "ОТС-ОБЪЕКТ",
   "statusTrackTooltip": "Объектное отслеживание (F11)",
   "statusMenuTooltip": "{mode}. Щёлкните правой кнопкой для настройки",
-  "viewportLeave": "Вернуться на лист"
+  "viewportLeave": "Вернуться на лист",
+  "paperPortrait": "Книжная",
+  "paperLandscape": "Альбомная"
 }

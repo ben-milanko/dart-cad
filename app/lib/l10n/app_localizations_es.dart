@@ -1030,4 +1030,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Volver a la hoja';
+
+  @override
+  String get paperPortrait => 'Vertical';
+
+  @override
+  String get paperLandscape => 'Horizontal';
 }

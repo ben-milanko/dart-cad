@@ -1537,6 +1537,31 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => '在此视口中解冻';
+
+  @override
+  String get newLayout => '新建布局';
+
+  @override
+  String get copyLayout => '复制布局';
+
+  @override
+  String get renameLayout => '重命名布局';
+
+  @override
+  String get deleteLayout => '删除布局';
+
+  @override
+  String get pageSetup => '页面设置';
+
+  @override
+  String get layoutMenu => '布局选项';
+
+  @override
+  String get layoutNameTaken => '已存在同名布局';
+
+  @override
+  String get layoutNameInvalid =>
+      '名称不能超过 255 个字符，也不能包含 < > / \\ \" : ; ? * | , = `';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3068,4 +3093,29 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get thawInViewport => '在此視埠中解凍';
+
+  @override
+  String get newLayout => '新增配置';
+
+  @override
+  String get copyLayout => '複製配置';
+
+  @override
+  String get renameLayout => '重新命名配置';
+
+  @override
+  String get deleteLayout => '刪除配置';
+
+  @override
+  String get pageSetup => '頁面設定';
+
+  @override
+  String get layoutMenu => '配置選項';
+
+  @override
+  String get layoutNameTaken => '已有同名的配置';
+
+  @override
+  String get layoutNameInvalid =>
+      '名稱不能超過 255 個字元，也不能包含 < > / \\ \" : ; ? * | , = `';
 }

@@ -1031,4 +1031,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Revenir à la feuille';
+
+  @override
+  String get paperPortrait => 'Portrait';
+
+  @override
+  String get paperLandscape => 'Paysage';
 }

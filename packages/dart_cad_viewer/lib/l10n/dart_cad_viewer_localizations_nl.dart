@@ -1605,4 +1605,29 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Ontdooien in deze viewport';
+
+  @override
+  String get newLayout => 'Nieuwe layout';
+
+  @override
+  String get copyLayout => 'Layout kopiëren';
+
+  @override
+  String get renameLayout => 'Layout hernoemen';
+
+  @override
+  String get deleteLayout => 'Layout verwijderen';
+
+  @override
+  String get pageSetup => 'Pagina-instelling';
+
+  @override
+  String get layoutMenu => 'Layoutopties';
+
+  @override
+  String get layoutNameTaken => 'Er bestaat al een layout met die naam';
+
+  @override
+  String get layoutNameInvalid =>
+      'Een naam mag niet langer zijn dan 255 tekens en geen van deze tekens bevatten: < > / \\ \" : ; ? * | , = `';
 }

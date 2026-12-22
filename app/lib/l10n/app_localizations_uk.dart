@@ -1043,4 +1043,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Повернутися на аркуш';
+
+  @override
+  String get paperPortrait => 'Книжкова';
+
+  @override
+  String get paperLandscape => 'Альбомна';
 }

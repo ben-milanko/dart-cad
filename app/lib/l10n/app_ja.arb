@@ -284,5 +284,7 @@
   "statusTrack": "Oトラック",
   "statusTrackTooltip": "オブジェクト スナップ トラッキング（F11）",
   "statusMenuTooltip": "{mode}。右クリックで設定",
-  "viewportLeave": "シートに戻る"
+  "viewportLeave": "シートに戻る",
+  "paperPortrait": "縦",
+  "paperLandscape": "横"
 }

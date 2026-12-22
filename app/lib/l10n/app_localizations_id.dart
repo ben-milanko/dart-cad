@@ -1026,4 +1026,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Kembali ke lembar';
+
+  @override
+  String get paperPortrait => 'Potret';
+
+  @override
+  String get paperLandscape => 'Lanskap';
 }

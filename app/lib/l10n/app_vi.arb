@@ -284,5 +284,7 @@
   "statusTrack": "TRACK",
   "statusTrackTooltip": "Truy bắt theo điểm bắt đối tượng (F11)",
   "statusMenuTooltip": "{mode}. Nhấp chuột phải để cài đặt",
-  "viewportLeave": "Quay lại tờ giấy"
+  "viewportLeave": "Quay lại tờ giấy",
+  "paperPortrait": "Dọc",
+  "paperLandscape": "Ngang"
 }

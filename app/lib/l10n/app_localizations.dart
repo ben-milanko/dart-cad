@@ -1843,6 +1843,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to the sheet'**
   String get viewportLeave;
+
+  /// Page setup of a layout: the paper stands upright.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait'**
+  String get paperPortrait;
+
+  /// Page setup of a layout: the paper lies on its side.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get paperLandscape;
 }
 
 class _AppLocalizationsDelegate

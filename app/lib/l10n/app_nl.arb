@@ -284,5 +284,7 @@
   "statusTrack": "OTRACK",
   "statusTrackTooltip": "Objectsnaptracking (F11)",
   "statusMenuTooltip": "{mode}. Klik met rechts voor instellingen",
-  "viewportLeave": "Terug naar het blad"
+  "viewportLeave": "Terug naar het blad",
+  "paperPortrait": "Staand",
+  "paperLandscape": "Liggend"
 }

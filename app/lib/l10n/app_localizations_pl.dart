@@ -1038,4 +1038,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Wróć do arkusza';
+
+  @override
+  String get paperPortrait => 'Pionowa';
+
+  @override
+  String get paperLandscape => 'Pozioma';
 }

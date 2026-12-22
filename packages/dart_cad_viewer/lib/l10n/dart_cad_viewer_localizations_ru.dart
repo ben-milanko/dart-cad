@@ -1589,4 +1589,29 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Разморозить в этом видовом экране';
+
+  @override
+  String get newLayout => 'Новый лист';
+
+  @override
+  String get copyLayout => 'Копировать лист';
+
+  @override
+  String get renameLayout => 'Переименовать лист';
+
+  @override
+  String get deleteLayout => 'Удалить лист';
+
+  @override
+  String get pageSetup => 'Параметры страницы';
+
+  @override
+  String get layoutMenu => 'Параметры листа';
+
+  @override
+  String get layoutNameTaken => 'Лист с таким именем уже есть';
+
+  @override
+  String get layoutNameInvalid =>
+      'Имя не может быть длиннее 255 символов и содержать < > / \\ \" : ; ? * | , = `';
 }

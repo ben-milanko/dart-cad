@@ -469,5 +469,13 @@
   "helpPspace": "Van een viewport terug naar de layout",
   "noteNoViewport": "Deze layout heeft geen viewport om in te werken. Teken er een met MVIEW.",
   "freezeInViewport": "Bevriezen in deze viewport",
-  "thawInViewport": "Ontdooien in deze viewport"
+  "thawInViewport": "Ontdooien in deze viewport",
+  "newLayout": "Nieuwe layout",
+  "copyLayout": "Layout kopiëren",
+  "renameLayout": "Layout hernoemen",
+  "deleteLayout": "Layout verwijderen",
+  "pageSetup": "Pagina-instelling",
+  "layoutMenu": "Layoutopties",
+  "layoutNameTaken": "Er bestaat al een layout met die naam",
+  "layoutNameInvalid": "Een naam mag niet langer zijn dan 255 tekens en geen van deze tekens bevatten: < > / \\ \" : ; ? * | , = `"
 }

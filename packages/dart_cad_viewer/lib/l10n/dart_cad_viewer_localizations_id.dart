@@ -1596,4 +1596,29 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Cairkan di viewport ini';
+
+  @override
+  String get newLayout => 'Layout baru';
+
+  @override
+  String get copyLayout => 'Salin layout';
+
+  @override
+  String get renameLayout => 'Ganti nama layout';
+
+  @override
+  String get deleteLayout => 'Hapus layout';
+
+  @override
+  String get pageSetup => 'Penyiapan halaman';
+
+  @override
+  String get layoutMenu => 'Opsi layout';
+
+  @override
+  String get layoutNameTaken => 'Layout dengan nama itu sudah ada';
+
+  @override
+  String get layoutNameInvalid =>
+      'Nama tidak boleh lebih dari 255 karakter atau memuat < > / \\ \" : ; ? * | , = `';
 }

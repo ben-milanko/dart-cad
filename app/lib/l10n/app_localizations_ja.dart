@@ -1017,4 +1017,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get viewportLeave => 'シートに戻る';
+
+  @override
+  String get paperPortrait => '縦';
+
+  @override
+  String get paperLandscape => '横';
 }
