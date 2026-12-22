@@ -28,11 +28,11 @@ file, the desktop app keeps a temporary copy of the new version on your
 device, next to that file or in the app's own folder, so that an interrupted
 save can't cost you the drawing. The copy is removed once the save finishes.
 
-When a drawing refers to other drawings (DWG and DXF xrefs, DGN reference
-attachments), the desktop app looks for those files in the same folder as
-the drawing you opened and reads them the same way, locally. Nothing else on
-your device is read. If the operating system does not allow access to that
-folder, the drawing opens without its references.
+When a drawing refers to other files (DWG and DXF xrefs, DGN reference
+attachments, images), the desktop app looks for those files in the same
+folder as the drawing you opened and reads them the same way, locally.
+Nothing else on your device is read. If the operating system does not allow
+access to that folder, the drawing opens without its references.
 
 ## Device permissions
 

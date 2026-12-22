@@ -297,6 +297,28 @@ class CadDisplayListBuilder {
           paragraphs: p.paragraphs,
         );
       }(),
+      CadRaster() => () {
+        final at = map(Float64List.fromList([p.x, p.y]));
+        (double, double) turn((double, double) v) =>
+            (m.a * v.$1 + m.b * v.$2, m.d * v.$1 + m.e * v.$2);
+        return CadRaster(
+          p.layer,
+          p.color,
+          file: p.file,
+          x: at[0],
+          y: at[1],
+          across: turn(p.across),
+          up: turn(p.up),
+          outline: map(p.outline),
+          name: switch (p.name) {
+            final n? => _mapPrimitive(n, m) as CadTextRun,
+            null => null,
+          },
+          brightness: p.brightness,
+          contrast: p.contrast,
+          fade: p.fade,
+        );
+      }(),
       CadClipGroup() => CadClipGroup(p.layer, map(p.clip), [
         for (final c in p.children) _mapPrimitive(c, m),
       ]),
@@ -900,41 +922,70 @@ class CadDisplayListBuilder {
       ],
       _ => clip,
     };
+    final outline = [for (final c in corners) at(c.x, c.y)];
     _pattern = null;
-    _stroke(
-      layer,
-      color,
-      lw,
-      [for (final c in corners) at(c.x, c.y)],
-      ctx.m,
-      closed: true,
+    _stroke(layer, color, lw, outline, ctx.m, closed: true);
+    // Hidden images keep their frame.
+    if (e.displayFlags & 1 == 0) return;
+    final origin = ctx.m.map(e.position);
+    final across = ctx.m.mapVector(e.u * w), up = ctx.m.mapVector(e.v * h);
+    // Beneath the linework, which is usually traced over it.
+    _behind.add(
+      CadRaster(
+        layer,
+        color,
+        file: e.fileName.toLowerCase(),
+        x: origin.x,
+        y: origin.y,
+        across: (across.x, across.y),
+        up: (up.x, up.y),
+        outline: Float64List.fromList([
+          for (final p in outline) ...[
+            ctx.m.mapX(p.x, p.y, p.z),
+            ctx.m.mapY(p.x, p.y, p.z),
+          ],
+        ]),
+        name: _imageName(e, layer, color, corners, ctx),
+        brightness: e.brightness,
+        contrast: e.contrast,
+        fade: e.fade,
+      ),
     );
-    final name = e.path.split(RegExp(r'[/\\]')).last;
-    if (name.isEmpty) return;
+  }
+
+  /// The file name across the middle of [corners] (in pixels).
+  CadTextRun? _imageName(
+    CadImage e,
+    String layer,
+    int color,
+    List<CadVec3> corners,
+    _Ctx ctx,
+  ) {
+    final name = e.fileName;
+    if (name.isEmpty) return null;
     final box = CadBounds();
     for (final c in corners) {
       box.add(c.x, c.y);
     }
     // Small enough for the name to fit across.
     final height = math.min(box.height / 8, box.width / name.length);
-    if (!(height > 0)) return;
+    if (!(height > 0)) return null;
     final p = ctx.m.map(
-      at((box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2),
+      e.position +
+          e.u * ((box.minX + box.maxX) / 2) +
+          e.v * ((box.minY + box.maxY) / 2),
     );
     final dir = ctx.m.mapVector(e.u), up = ctx.m.mapVector(e.v);
-    _layers.add(layer);
-    _out.add(
-      CadTextRun(
-        layer,
-        color,
-        text: name,
-        x: p.x,
-        y: p.y,
-        height: height * math.sqrt(up.x * up.x + up.y * up.y),
-        rotation: math.atan2(dir.y, dir.x),
-        anchorX: CadTextAnchorX.center,
-        anchorY: CadTextAnchorY.middle,
-      ),
+    return CadTextRun(
+      layer,
+      color,
+      text: name,
+      x: p.x,
+      y: p.y,
+      height: height * math.sqrt(up.x * up.x + up.y * up.y),
+      rotation: math.atan2(dir.y, dir.x),
+      anchorX: CadTextAnchorX.center,
+      anchorY: CadTextAnchorY.middle,
     );
   }
 
