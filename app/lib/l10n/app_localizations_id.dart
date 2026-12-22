@@ -1462,4 +1462,54 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pdfAreaView => 'Yang tampak di jendela';
+
+  @override
+  String get workshopDrawing => 'Gambar kerja';
+
+  @override
+  String get workshopDrawingMenu => 'Buat gambar kerja…';
+
+  @override
+  String get workshopTitle => 'Judul';
+
+  @override
+  String get workshopNumber => 'Nomor gambar';
+
+  @override
+  String get workshopRevision => 'Revisi';
+
+  @override
+  String get workshopMaterial => 'Material';
+
+  @override
+  String get workshopFinish => 'Penyelesaian permukaan';
+
+  @override
+  String get workshopDrawnBy => 'Digambar oleh';
+
+  @override
+  String get workshopDate => 'Tanggal';
+
+  @override
+  String get workshopHidden => 'Garis tersembunyi';
+
+  @override
+  String get workshopTangent => 'Garis awal tekukan';
+
+  @override
+  String get workshopSection => 'Tampak potongan';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Potongan $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Isometrik';
+
+  @override
+  String get workshopBend => 'Tekukan';
+
+  @override
+  String get workshopSheet => 'Lembar';
 }

@@ -408,5 +408,21 @@
   "pdfCutOff": "Bu ölçekte çizim kâğıttan büyük, bu yüzden kenarları kesildi.",
   "pdfArea": "Modelin bölümü",
   "pdfAreaAll": "Tümü",
-  "pdfAreaView": "Pencerede görünen"
+  "pdfAreaView": "Pencerede görünen",
+  "workshopDrawing": "İmalat resmi",
+  "workshopDrawingMenu": "İmalat resmi oluştur…",
+  "workshopTitle": "Başlık",
+  "workshopNumber": "Resim numarası",
+  "workshopRevision": "Revizyon",
+  "workshopMaterial": "Malzeme",
+  "workshopFinish": "Yüzey işlemi",
+  "workshopDrawnBy": "Çizen",
+  "workshopDate": "Tarih",
+  "workshopHidden": "Gizli çizgiler",
+  "workshopTangent": "Büküm başlangıç çizgileri",
+  "workshopSection": "Kesit görünüşü",
+  "workshopSectionName": "Kesit {letters}",
+  "workshopIsometric": "İzometrik",
+  "workshopBend": "Büküm",
+  "workshopSheet": "Sayfa"
 }

@@ -408,5 +408,21 @@
   "pdfCutOff": "Die Zeichnung ist in diesem Maßstab größer als das Papier, die Ränder sind daher abgeschnitten.",
   "pdfArea": "Teil des Modells",
   "pdfAreaAll": "Alles",
-  "pdfAreaView": "Was das Fenster zeigt"
+  "pdfAreaView": "Was das Fenster zeigt",
+  "workshopDrawing": "Werkstattzeichnung",
+  "workshopDrawingMenu": "Werkstattzeichnung erstellen…",
+  "workshopTitle": "Titel",
+  "workshopNumber": "Zeichnungsnummer",
+  "workshopRevision": "Revision",
+  "workshopMaterial": "Werkstoff",
+  "workshopFinish": "Oberfläche",
+  "workshopDrawnBy": "Gezeichnet von",
+  "workshopDate": "Datum",
+  "workshopHidden": "Verdeckte Linien",
+  "workshopTangent": "Linien am Biegebeginn",
+  "workshopSection": "Schnittansicht",
+  "workshopSectionName": "Schnitt {letters}",
+  "workshopIsometric": "Isometrisch",
+  "workshopBend": "Biegung",
+  "workshopSheet": "Blatt"
 }

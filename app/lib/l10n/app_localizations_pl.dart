@@ -1477,4 +1477,54 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get pdfAreaView => 'To, co widać w oknie';
+
+  @override
+  String get workshopDrawing => 'Rysunek warsztatowy';
+
+  @override
+  String get workshopDrawingMenu => 'Utwórz rysunek warsztatowy…';
+
+  @override
+  String get workshopTitle => 'Tytuł';
+
+  @override
+  String get workshopNumber => 'Numer rysunku';
+
+  @override
+  String get workshopRevision => 'Rewizja';
+
+  @override
+  String get workshopMaterial => 'Materiał';
+
+  @override
+  String get workshopFinish => 'Wykończenie';
+
+  @override
+  String get workshopDrawnBy => 'Rysował';
+
+  @override
+  String get workshopDate => 'Data';
+
+  @override
+  String get workshopHidden => 'Linie niewidoczne';
+
+  @override
+  String get workshopTangent => 'Linie początku gięcia';
+
+  @override
+  String get workshopSection => 'Widok przekroju';
+
+  @override
+  String workshopSectionName(String letters) {
+    return 'Przekrój $letters';
+  }
+
+  @override
+  String get workshopIsometric => 'Izometria';
+
+  @override
+  String get workshopBend => 'Gięcie';
+
+  @override
+  String get workshopSheet => 'Arkusz';
 }

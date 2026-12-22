@@ -304,6 +304,7 @@ void main() {
             name: 'vent',
             onOpen: (_) {},
             onPlace: (_) {},
+            onDraw: (_, _) {},
           ),
         ),
       );
@@ -810,6 +811,7 @@ void main() {
           name: 'part',
           onOpen: (_) {},
           onPlace: (_) {},
+          onDraw: (_, _) {},
         ),
       ),
     );
@@ -844,6 +846,7 @@ void main() {
           name: 'tray',
           onOpen: (_) {},
           onPlace: (_) {},
+          onDraw: (_, _) {},
         ),
       ),
     );
@@ -931,6 +934,7 @@ void main() {
           name: 'l',
           onOpen: (_) {},
           onPlace: (_) {},
+          onDraw: (_, _) {},
         ),
       ),
     );
@@ -978,6 +982,7 @@ void main() {
             name: 'bracket',
             onOpen: onOpen ?? (_) {},
             onPlace: (_) {},
+            onDraw: (_, _) {},
           ),
         ),
       );

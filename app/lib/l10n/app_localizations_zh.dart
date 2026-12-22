@@ -1436,6 +1436,56 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pdfAreaView => '窗口显示的部分';
+
+  @override
+  String get workshopDrawing => '加工图';
+
+  @override
+  String get workshopDrawingMenu => '创建加工图…';
+
+  @override
+  String get workshopTitle => '标题';
+
+  @override
+  String get workshopNumber => '图号';
+
+  @override
+  String get workshopRevision => '版本';
+
+  @override
+  String get workshopMaterial => '材料';
+
+  @override
+  String get workshopFinish => '表面处理';
+
+  @override
+  String get workshopDrawnBy => '绘图人';
+
+  @override
+  String get workshopDate => '日期';
+
+  @override
+  String get workshopHidden => '隐藏线';
+
+  @override
+  String get workshopTangent => '折弯起始线';
+
+  @override
+  String get workshopSection => '剖视图';
+
+  @override
+  String workshopSectionName(String letters) {
+    return '剖面 $letters';
+  }
+
+  @override
+  String get workshopIsometric => '等轴测';
+
+  @override
+  String get workshopBend => '折弯';
+
+  @override
+  String get workshopSheet => '图纸';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2866,4 +2916,54 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pdfAreaView => '視窗顯示的部分';
+
+  @override
+  String get workshopDrawing => '加工圖';
+
+  @override
+  String get workshopDrawingMenu => '建立加工圖…';
+
+  @override
+  String get workshopTitle => '標題';
+
+  @override
+  String get workshopNumber => '圖號';
+
+  @override
+  String get workshopRevision => '版次';
+
+  @override
+  String get workshopMaterial => '材料';
+
+  @override
+  String get workshopFinish => '表面處理';
+
+  @override
+  String get workshopDrawnBy => '繪圖者';
+
+  @override
+  String get workshopDate => '日期';
+
+  @override
+  String get workshopHidden => '隱藏線';
+
+  @override
+  String get workshopTangent => '折彎起始線';
+
+  @override
+  String get workshopSection => '剖視圖';
+
+  @override
+  String workshopSectionName(String letters) {
+    return '剖面 $letters';
+  }
+
+  @override
+  String get workshopIsometric => '等角視圖';
+
+  @override
+  String get workshopBend => '折彎';
+
+  @override
+  String get workshopSheet => '圖紙';
 }

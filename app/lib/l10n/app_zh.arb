@@ -408,5 +408,21 @@
   "pdfCutOff": "按此比例图形大于图纸，因此边缘被裁掉。",
   "pdfArea": "模型范围",
   "pdfAreaAll": "全部",
-  "pdfAreaView": "窗口显示的部分"
+  "pdfAreaView": "窗口显示的部分",
+  "workshopDrawing": "加工图",
+  "workshopDrawingMenu": "创建加工图…",
+  "workshopTitle": "标题",
+  "workshopNumber": "图号",
+  "workshopRevision": "版本",
+  "workshopMaterial": "材料",
+  "workshopFinish": "表面处理",
+  "workshopDrawnBy": "绘图人",
+  "workshopDate": "日期",
+  "workshopHidden": "隐藏线",
+  "workshopTangent": "折弯起始线",
+  "workshopSection": "剖视图",
+  "workshopSectionName": "剖面 {letters}",
+  "workshopIsometric": "等轴测",
+  "workshopBend": "折弯",
+  "workshopSheet": "图纸"
 }

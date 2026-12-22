@@ -408,5 +408,21 @@
   "pdfCutOff": "依此比例圖面大於圖紙，因此邊緣被裁掉。",
   "pdfArea": "模型範圍",
   "pdfAreaAll": "全部",
-  "pdfAreaView": "視窗顯示的部分"
+  "pdfAreaView": "視窗顯示的部分",
+  "workshopDrawing": "加工圖",
+  "workshopDrawingMenu": "建立加工圖…",
+  "workshopTitle": "標題",
+  "workshopNumber": "圖號",
+  "workshopRevision": "版次",
+  "workshopMaterial": "材料",
+  "workshopFinish": "表面處理",
+  "workshopDrawnBy": "繪圖者",
+  "workshopDate": "日期",
+  "workshopHidden": "隱藏線",
+  "workshopTangent": "折彎起始線",
+  "workshopSection": "剖視圖",
+  "workshopSectionName": "剖面 {letters}",
+  "workshopIsometric": "等角視圖",
+  "workshopBend": "折彎",
+  "workshopSheet": "圖紙"
 }

@@ -408,5 +408,21 @@
   "pdfCutOff": "The drawing is bigger than the paper at this scale, so its edges are cut off.",
   "pdfArea": "Part of the model",
   "pdfAreaAll": "Everything",
-  "pdfAreaView": "What the window shows"
+  "pdfAreaView": "What the window shows",
+  "workshopDrawing": "Workshop drawing",
+  "workshopDrawingMenu": "Make workshop drawing…",
+  "workshopTitle": "Title",
+  "workshopNumber": "Drawing number",
+  "workshopRevision": "Revision",
+  "workshopMaterial": "Material",
+  "workshopFinish": "Finish",
+  "workshopDrawnBy": "Drawn by",
+  "workshopDate": "Date",
+  "workshopHidden": "Hidden lines",
+  "workshopTangent": "Lines where bends start",
+  "workshopSection": "Section view",
+  "workshopSectionName": "Section {letters}",
+  "workshopIsometric": "Isometric",
+  "workshopBend": "Bend",
+  "workshopSheet": "Sheet"
 }

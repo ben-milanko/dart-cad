@@ -408,5 +408,21 @@
   "pdfCutOff": "W tej skali rysunek jest większy niż papier, więc jego brzegi są obcięte.",
   "pdfArea": "Część modelu",
   "pdfAreaAll": "Wszystko",
-  "pdfAreaView": "To, co widać w oknie"
+  "pdfAreaView": "To, co widać w oknie",
+  "workshopDrawing": "Rysunek warsztatowy",
+  "workshopDrawingMenu": "Utwórz rysunek warsztatowy…",
+  "workshopTitle": "Tytuł",
+  "workshopNumber": "Numer rysunku",
+  "workshopRevision": "Rewizja",
+  "workshopMaterial": "Materiał",
+  "workshopFinish": "Wykończenie",
+  "workshopDrawnBy": "Rysował",
+  "workshopDate": "Data",
+  "workshopHidden": "Linie niewidoczne",
+  "workshopTangent": "Linie początku gięcia",
+  "workshopSection": "Widok przekroju",
+  "workshopSectionName": "Przekrój {letters}",
+  "workshopIsometric": "Izometria",
+  "workshopBend": "Gięcie",
+  "workshopSheet": "Arkusz"
 }

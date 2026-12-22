@@ -408,5 +408,21 @@
   "pdfCutOff": "Nesta escala o desenho é maior que o papel, então as bordas são cortadas.",
   "pdfArea": "Parte do modelo",
   "pdfAreaAll": "Tudo",
-  "pdfAreaView": "O que a janela mostra"
+  "pdfAreaView": "O que a janela mostra",
+  "workshopDrawing": "Desenho de fabricação",
+  "workshopDrawingMenu": "Criar desenho de fabricação…",
+  "workshopTitle": "Título",
+  "workshopNumber": "Número do desenho",
+  "workshopRevision": "Revisão",
+  "workshopMaterial": "Material",
+  "workshopFinish": "Acabamento",
+  "workshopDrawnBy": "Desenhado por",
+  "workshopDate": "Data",
+  "workshopHidden": "Linhas ocultas",
+  "workshopTangent": "Linhas de início de dobra",
+  "workshopSection": "Vista em corte",
+  "workshopSectionName": "Corte {letters}",
+  "workshopIsometric": "Isométrica",
+  "workshopBend": "Dobra",
+  "workshopSheet": "Folha"
 }

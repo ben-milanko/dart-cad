@@ -408,5 +408,21 @@
   "pdfCutOff": "ที่มาตราส่วนนี้แบบใหญ่กว่ากระดาษ ขอบจึงถูกตัดออก",
   "pdfArea": "ส่วนของโมเดล",
   "pdfAreaAll": "ทั้งหมด",
-  "pdfAreaView": "ส่วนที่แสดงในหน้าต่าง"
+  "pdfAreaView": "ส่วนที่แสดงในหน้าต่าง",
+  "workshopDrawing": "แบบสั่งผลิต",
+  "workshopDrawingMenu": "สร้างแบบสั่งผลิต…",
+  "workshopTitle": "ชื่อแบบ",
+  "workshopNumber": "หมายเลขแบบ",
+  "workshopRevision": "ฉบับแก้ไข",
+  "workshopMaterial": "วัสดุ",
+  "workshopFinish": "ผิวสำเร็จ",
+  "workshopDrawnBy": "เขียนโดย",
+  "workshopDate": "วันที่",
+  "workshopHidden": "เส้นประ (ส่วนที่ถูกบัง)",
+  "workshopTangent": "เส้นเริ่มรอยพับ",
+  "workshopSection": "มุมมองภาพตัด",
+  "workshopSectionName": "ภาพตัด {letters}",
+  "workshopIsometric": "ไอโซเมตริก",
+  "workshopBend": "รอยพับ",
+  "workshopSheet": "แผ่น"
 }

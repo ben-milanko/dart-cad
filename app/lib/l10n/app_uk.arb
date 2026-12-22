@@ -408,5 +408,21 @@
   "pdfCutOff": "У цьому масштабі креслення більше за аркуш, тому краї обрізано.",
   "pdfArea": "Частина моделі",
   "pdfAreaAll": "Усе",
-  "pdfAreaView": "Видиме у вікні"
+  "pdfAreaView": "Видиме у вікні",
+  "workshopDrawing": "Робоче креслення",
+  "workshopDrawingMenu": "Створити робоче креслення…",
+  "workshopTitle": "Назва",
+  "workshopNumber": "Номер креслення",
+  "workshopRevision": "Редакція",
+  "workshopMaterial": "Матеріал",
+  "workshopFinish": "Покриття",
+  "workshopDrawnBy": "Накреслив",
+  "workshopDate": "Дата",
+  "workshopHidden": "Невидимі лінії",
+  "workshopTangent": "Лінії початку згинів",
+  "workshopSection": "Вигляд у розрізі",
+  "workshopSectionName": "Розріз {letters}",
+  "workshopIsometric": "Ізометрія",
+  "workshopBend": "Згин",
+  "workshopSheet": "Аркуш"
 }

@@ -408,5 +408,21 @@
   "pdfCutOff": "Ở tỷ lệ này bản vẽ lớn hơn giấy nên các mép bị cắt.",
   "pdfArea": "Phần của mô hình",
   "pdfAreaAll": "Toàn bộ",
-  "pdfAreaView": "Phần cửa sổ đang hiển thị"
+  "pdfAreaView": "Phần cửa sổ đang hiển thị",
+  "workshopDrawing": "Bản vẽ chế tạo",
+  "workshopDrawingMenu": "Tạo bản vẽ chế tạo…",
+  "workshopTitle": "Tiêu đề",
+  "workshopNumber": "Số bản vẽ",
+  "workshopRevision": "Bản sửa đổi",
+  "workshopMaterial": "Vật liệu",
+  "workshopFinish": "Hoàn thiện bề mặt",
+  "workshopDrawnBy": "Người vẽ",
+  "workshopDate": "Ngày",
+  "workshopHidden": "Nét khuất",
+  "workshopTangent": "Đường bắt đầu uốn",
+  "workshopSection": "Hình cắt",
+  "workshopSectionName": "Mặt cắt {letters}",
+  "workshopIsometric": "Trục đo",
+  "workshopBend": "Uốn",
+  "workshopSheet": "Tờ"
 }

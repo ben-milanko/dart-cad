@@ -408,5 +408,21 @@
   "pdfCutOff": "À cette échelle, le dessin est plus grand que le papier : ses bords sont coupés.",
   "pdfArea": "Partie du modèle",
   "pdfAreaAll": "Tout",
-  "pdfAreaView": "Ce que montre la fenêtre"
+  "pdfAreaView": "Ce que montre la fenêtre",
+  "workshopDrawing": "Dessin d'atelier",
+  "workshopDrawingMenu": "Créer un dessin d'atelier…",
+  "workshopTitle": "Titre",
+  "workshopNumber": "Numéro de dessin",
+  "workshopRevision": "Révision",
+  "workshopMaterial": "Matière",
+  "workshopFinish": "Finition",
+  "workshopDrawnBy": "Dessiné par",
+  "workshopDate": "Date",
+  "workshopHidden": "Lignes cachées",
+  "workshopTangent": "Lignes de début de pli",
+  "workshopSection": "Vue en coupe",
+  "workshopSectionName": "Coupe {letters}",
+  "workshopIsometric": "Isométrique",
+  "workshopBend": "Pli",
+  "workshopSheet": "Feuille"
 }

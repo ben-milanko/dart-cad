@@ -1439,4 +1439,54 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pdfAreaView => '画面に表示中の範囲';
+
+  @override
+  String get workshopDrawing => '製作図';
+
+  @override
+  String get workshopDrawingMenu => '製作図を作成…';
+
+  @override
+  String get workshopTitle => '図名';
+
+  @override
+  String get workshopNumber => '図番';
+
+  @override
+  String get workshopRevision => '改訂';
+
+  @override
+  String get workshopMaterial => '材質';
+
+  @override
+  String get workshopFinish => '表面処理';
+
+  @override
+  String get workshopDrawnBy => '製図者';
+
+  @override
+  String get workshopDate => '日付';
+
+  @override
+  String get workshopHidden => '隠れ線';
+
+  @override
+  String get workshopTangent => '曲げ開始線';
+
+  @override
+  String get workshopSection => '断面図を追加';
+
+  @override
+  String workshopSectionName(String letters) {
+    return '断面 $letters';
+  }
+
+  @override
+  String get workshopIsometric => '等角図';
+
+  @override
+  String get workshopBend => '曲げ';
+
+  @override
+  String get workshopSheet => 'シート';
 }
