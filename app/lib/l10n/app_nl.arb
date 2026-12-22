@@ -284,5 +284,21 @@
   "statusTrack": "OTRACK",
   "statusTrackTooltip": "Objectsnaptracking (F11)",
   "statusMenuTooltip": "{mode}. Klik met rechts voor instellingen",
-  "viewportLeave": "Terug naar het blad"
+  "viewportLeave": "Terug naar het blad",
+  "sheetAddJog": "Verspringing toevoegen",
+  "sheetJog": "Verspringing {number}",
+  "sheetJogKeeps": "Onderdeel behoudt zijn maat",
+  "sheetJogAdds": "Komt bij het onderdeel",
+  "sheetForms": "Persvormen en ventilatiesleuven",
+  "sheetRoundStamp": "Ronde persvorm",
+  "sheetRectangularStamp": "Rechthoekige persvorm",
+  "sheetAddLouvre": "Ventilatiesleuf",
+  "sheetStamp": "Persvorm {number}",
+  "sheetLouvre": "Ventilatiesleuf {number}",
+  "sheetDepth": "Diepte",
+  "sheetCornerRadius": "Hoekradius",
+  "sheetOpenBottom": "Open bodem",
+  "sheetMakeStamp": "Persvorm van maken",
+  "sheetDeleteForm": "Verwijderen",
+  "sheetProblemFormNoRoom": "Een persvorm of ventilatiesleuf zit te dicht bij een rand, een zetting, een gat of een andere."
 }

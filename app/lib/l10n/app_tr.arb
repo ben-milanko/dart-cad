@@ -284,5 +284,21 @@
   "statusTrack": "NKİZLE",
   "statusTrackTooltip": "Nesne kenetleme izlemesi (F11)",
   "statusMenuTooltip": "{mode}. Ayarlar için sağ tıklayın",
-  "viewportLeave": "Sayfaya dön"
+  "viewportLeave": "Sayfaya dön",
+  "sheetAddJog": "Kademe ekle",
+  "sheetJog": "Kademe {number}",
+  "sheetJogKeeps": "Parça boyutunu korur",
+  "sheetJogAdds": "Parçaya eklenir",
+  "sheetForms": "Kabartmalar ve panjurlar",
+  "sheetRoundStamp": "Yuvarlak kabartma",
+  "sheetRectangularStamp": "Dikdörtgen kabartma",
+  "sheetAddLouvre": "Panjur",
+  "sheetStamp": "Kabartma {number}",
+  "sheetLouvre": "Panjur {number}",
+  "sheetDepth": "Derinlik",
+  "sheetCornerRadius": "Köşe yarıçapı",
+  "sheetOpenBottom": "Açık taban",
+  "sheetMakeStamp": "Kabartmaya dönüştür",
+  "sheetDeleteForm": "Sil",
+  "sheetProblemFormNoRoom": "Bir kabartma veya panjur kenara, büküme, deliğe ya da başka bir şekle çok yakın."
 }

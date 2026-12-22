@@ -284,5 +284,21 @@
   "statusTrack": "ВІДСТЕЖЕННЯ",
   "statusTrackTooltip": "Відстеження об’єктної прив’язки (F11)",
   "statusMenuTooltip": "{mode}. Клацніть правою кнопкою, щоб налаштувати",
-  "viewportLeave": "Повернутися на аркуш"
+  "viewportLeave": "Повернутися на аркуш",
+  "sheetAddJog": "Додати підсічку",
+  "sheetJog": "Підсічка {number}",
+  "sheetJogKeeps": "Розмір деталі зберігається",
+  "sheetJogAdds": "Збільшує деталь",
+  "sheetForms": "Штампування та жалюзі",
+  "sheetRoundStamp": "Кругле штампування",
+  "sheetRectangularStamp": "Прямокутне штампування",
+  "sheetAddLouvre": "Жалюзі",
+  "sheetStamp": "Штампування {number}",
+  "sheetLouvre": "Жалюзі {number}",
+  "sheetDepth": "Глибина",
+  "sheetCornerRadius": "Радіус кутів",
+  "sheetOpenBottom": "Відкрите дно",
+  "sheetMakeStamp": "Перетворити на штампування",
+  "sheetDeleteForm": "Видалити",
+  "sheetProblemFormNoRoom": "Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента."
 }

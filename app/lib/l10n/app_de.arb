@@ -284,5 +284,21 @@
   "statusTrack": "OTRACK",
   "statusTrackTooltip": "Objektfangspur (F11)",
   "statusMenuTooltip": "{mode}. Rechtsklick für Einstellungen",
-  "viewportLeave": "Zurück zum Blatt"
+  "viewportLeave": "Zurück zum Blatt",
+  "sheetAddJog": "Absatz hinzufügen",
+  "sheetJog": "Absatz {number}",
+  "sheetJogKeeps": "Teil behält seine Größe",
+  "sheetJogAdds": "Vergrößert das Teil",
+  "sheetForms": "Prägungen und Lüftungsschlitze",
+  "sheetRoundStamp": "Runde Prägung",
+  "sheetRectangularStamp": "Rechteckige Prägung",
+  "sheetAddLouvre": "Lüftungsschlitz",
+  "sheetStamp": "Prägung {number}",
+  "sheetLouvre": "Lüftungsschlitz {number}",
+  "sheetDepth": "Tiefe",
+  "sheetCornerRadius": "Eckenradius",
+  "sheetOpenBottom": "Boden offen",
+  "sheetMakeStamp": "In Prägung umwandeln",
+  "sheetDeleteForm": "Löschen",
+  "sheetProblemFormNoRoom": "Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element."
 }

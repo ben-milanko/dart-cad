@@ -1027,6 +1027,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Back to the sheet';
+
+  @override
+  String get sheetAddJog => 'Add jog';
+
+  @override
+  String sheetJog(int number) {
+    return 'Jog $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'Keeps size';
+
+  @override
+  String get sheetJogAdds => 'Adds size';
+
+  @override
+  String get sheetForms => 'Stamps and louvres';
+
+  @override
+  String get sheetRoundStamp => 'Round stamp';
+
+  @override
+  String get sheetRectangularStamp => 'Rectangular stamp';
+
+  @override
+  String get sheetAddLouvre => 'Louvre';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Stamp $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Louvre $number';
+  }
+
+  @override
+  String get sheetDepth => 'Depth';
+
+  @override
+  String get sheetCornerRadius => 'Corner radius';
+
+  @override
+  String get sheetOpenBottom => 'Open bottom';
+
+  @override
+  String get sheetMakeStamp => 'Make it a stamp';
+
+  @override
+  String get sheetDeleteForm => 'Delete';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'A stamp or louvre is too close to an edge, a bend, a hole or another one.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2048,6 +2103,61 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get viewportLeave => 'Back to the sheet';
+
+  @override
+  String get sheetAddJog => 'Add jog';
+
+  @override
+  String sheetJog(int number) {
+    return 'Jog $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'Keeps size';
+
+  @override
+  String get sheetJogAdds => 'Adds size';
+
+  @override
+  String get sheetForms => 'Stamps and louvres';
+
+  @override
+  String get sheetRoundStamp => 'Round stamp';
+
+  @override
+  String get sheetRectangularStamp => 'Rectangular stamp';
+
+  @override
+  String get sheetAddLouvre => 'Louvre';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Stamp $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Louvre $number';
+  }
+
+  @override
+  String get sheetDepth => 'Depth';
+
+  @override
+  String get sheetCornerRadius => 'Corner radius';
+
+  @override
+  String get sheetOpenBottom => 'Open bottom';
+
+  @override
+  String get sheetMakeStamp => 'Make it a stamp';
+
+  @override
+  String get sheetDeleteForm => 'Delete';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'A stamp or louvre is too close to an edge, a bend, a hole or another one.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3069,4 +3179,59 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get viewportLeave => 'Back to the sheet';
+
+  @override
+  String get sheetAddJog => 'Add jog';
+
+  @override
+  String sheetJog(int number) {
+    return 'Jog $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'Keeps size';
+
+  @override
+  String get sheetJogAdds => 'Adds size';
+
+  @override
+  String get sheetForms => 'Stamps and louvres';
+
+  @override
+  String get sheetRoundStamp => 'Round stamp';
+
+  @override
+  String get sheetRectangularStamp => 'Rectangular stamp';
+
+  @override
+  String get sheetAddLouvre => 'Louvre';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Stamp $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Louvre $number';
+  }
+
+  @override
+  String get sheetDepth => 'Depth';
+
+  @override
+  String get sheetCornerRadius => 'Corner radius';
+
+  @override
+  String get sheetOpenBottom => 'Open bottom';
+
+  @override
+  String get sheetMakeStamp => 'Make it a stamp';
+
+  @override
+  String get sheetDeleteForm => 'Delete';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'A stamp or louvre is too close to an edge, a bend, a hole or another one.';
 }

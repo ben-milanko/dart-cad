@@ -284,5 +284,21 @@
   "statusTrack": "ट्रैक",
   "statusTrackTooltip": "ऑब्जेक्ट स्नैप ट्रैकिंग (F11)",
   "statusMenuTooltip": "{mode}। सेटिंग के लिए राइट-क्लिक करें",
-  "viewportLeave": "शीट पर वापस जाएँ"
+  "viewportLeave": "शीट पर वापस जाएँ",
+  "sheetAddJog": "जॉग जोड़ें",
+  "sheetJog": "जॉग {number}",
+  "sheetJogKeeps": "पार्ट का आकार वही रहता है",
+  "sheetJogAdds": "पार्ट में जुड़ता है",
+  "sheetForms": "स्टैम्प और लूवर",
+  "sheetRoundStamp": "गोल स्टैम्प",
+  "sheetRectangularStamp": "आयताकार स्टैम्प",
+  "sheetAddLouvre": "लूवर",
+  "sheetStamp": "स्टैम्प {number}",
+  "sheetLouvre": "लूवर {number}",
+  "sheetDepth": "गहराई",
+  "sheetCornerRadius": "कोने की त्रिज्या",
+  "sheetOpenBottom": "खुला तल",
+  "sheetMakeStamp": "स्टैम्प बनाएँ",
+  "sheetDeleteForm": "हटाएँ",
+  "sheetProblemFormNoRoom": "कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।"
 }

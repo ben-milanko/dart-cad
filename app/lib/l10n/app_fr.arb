@@ -284,5 +284,21 @@
   "statusTrack": "REPEROBJ",
   "statusTrackTooltip": "Repérage d'accrochage aux objets (F11)",
   "statusMenuTooltip": "{mode}. Clic droit pour les paramètres",
-  "viewportLeave": "Revenir à la feuille"
+  "viewportLeave": "Revenir à la feuille",
+  "sheetAddJog": "Ajouter un décalage",
+  "sheetJog": "Décalage {number}",
+  "sheetJogKeeps": "La pièce garde sa taille",
+  "sheetJogAdds": "Agrandit la pièce",
+  "sheetForms": "Emboutis et persiennes",
+  "sheetRoundStamp": "Embouti rond",
+  "sheetRectangularStamp": "Embouti rectangulaire",
+  "sheetAddLouvre": "Persienne",
+  "sheetStamp": "Embouti {number}",
+  "sheetLouvre": "Persienne {number}",
+  "sheetDepth": "Profondeur",
+  "sheetCornerRadius": "Rayon des coins",
+  "sheetOpenBottom": "Fond ouvert",
+  "sheetMakeStamp": "Transformer en embouti",
+  "sheetDeleteForm": "Supprimer",
+  "sheetProblemFormNoRoom": "Un embouti ou une persienne est trop près d'un bord, d'un pli, d'un trou ou d'un autre."
 }

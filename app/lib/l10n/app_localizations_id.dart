@@ -1026,4 +1026,59 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Kembali ke lembar';
+
+  @override
+  String get sheetAddJog => 'Tambah undakan';
+
+  @override
+  String sheetJog(int number) {
+    return 'Undakan $number';
+  }
+
+  @override
+  String get sheetJogKeeps => 'Ukuran bagian tetap';
+
+  @override
+  String get sheetJogAdds => 'Menambah ukuran bagian';
+
+  @override
+  String get sheetForms => 'Cetakan tekan dan kisi';
+
+  @override
+  String get sheetRoundStamp => 'Cetakan tekan bulat';
+
+  @override
+  String get sheetRectangularStamp => 'Cetakan tekan persegi panjang';
+
+  @override
+  String get sheetAddLouvre => 'Kisi';
+
+  @override
+  String sheetStamp(int number) {
+    return 'Cetakan tekan $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return 'Kisi $number';
+  }
+
+  @override
+  String get sheetDepth => 'Kedalaman';
+
+  @override
+  String get sheetCornerRadius => 'Radius sudut';
+
+  @override
+  String get sheetOpenBottom => 'Dasar terbuka';
+
+  @override
+  String get sheetMakeStamp => 'Jadikan cetakan tekan';
+
+  @override
+  String get sheetDeleteForm => 'Hapus';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      'Cetakan tekan atau kisi terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain.';
 }

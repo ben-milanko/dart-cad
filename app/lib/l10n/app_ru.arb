@@ -284,5 +284,21 @@
   "statusTrack": "ОТС-ОБЪЕКТ",
   "statusTrackTooltip": "Объектное отслеживание (F11)",
   "statusMenuTooltip": "{mode}. Щёлкните правой кнопкой для настройки",
-  "viewportLeave": "Вернуться на лист"
+  "viewportLeave": "Вернуться на лист",
+  "sheetAddJog": "Добавить подсечку",
+  "sheetJog": "Подсечка {number}",
+  "sheetJogKeeps": "Размер детали сохраняется",
+  "sheetJogAdds": "Увеличивает деталь",
+  "sheetForms": "Штамповки и жалюзи",
+  "sheetRoundStamp": "Круглая штамповка",
+  "sheetRectangularStamp": "Прямоугольная штамповка",
+  "sheetAddLouvre": "Жалюзи",
+  "sheetStamp": "Штамповка {number}",
+  "sheetLouvre": "Жалюзи {number}",
+  "sheetDepth": "Глубина",
+  "sheetCornerRadius": "Радиус углов",
+  "sheetOpenBottom": "Открытое дно",
+  "sheetMakeStamp": "Превратить в штамповку",
+  "sheetDeleteForm": "Удалить",
+  "sheetProblemFormNoRoom": "Штамповка или жалюзи слишком близко к краю, сгибу, отверстию или другому элементу."
 }
