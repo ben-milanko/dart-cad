@@ -242,5 +242,9 @@
   "sheetCornerCovers": "تغطي الأخرى",
   "sheetCornerCovered": "تغطيها الأخرى",
   "sheetGap": "الفجوة",
-  "sheetCloseCorners": "إغلاق الزوايا"
+  "sheetCloseCorners": "إغلاق الزوايا",
+  "propWidth": "العرض",
+  "propViewLocked": "العرض مقفل",
+  "propViewOn": "تشغيل",
+  "propFrozenLayers": "الطبقات المجمدة"
 }

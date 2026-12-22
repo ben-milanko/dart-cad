@@ -1030,4 +1030,14 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => 'Chọn đối tượng cần bỏ khỏi vùng chọn';
+
+  @override
+  String get helpMview => 'Hiển thị mô hình trên layout, trong khung nhìn';
+
+  @override
+  String get keywordFit => 'Vừa khít';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Khung nhìn nằm trên layout. Hãy mở một layout trước.';
 }

@@ -1026,6 +1026,16 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get promptRemoveObjects =>
       'Select objects to remove from the selection';
+
+  @override
+  String get helpMview => 'Show the model on a layout, in a viewport';
+
+  @override
+  String get keywordFit => 'Fit';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Viewports go on a layout. Open a layout first.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2046,6 +2056,16 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get promptRemoveObjects =>
       'Select objects to remove from the selection';
+
+  @override
+  String get helpMview => 'Show the model on a layout, in a viewport';
+
+  @override
+  String get keywordFit => 'Fit';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Viewports go on a layout. Open a layout first.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3066,4 +3086,14 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get promptRemoveObjects =>
       'Select objects to remove from the selection';
+
+  @override
+  String get helpMview => 'Show the model on a layout, in a viewport';
+
+  @override
+  String get keywordFit => 'Fit';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Viewports go on a layout. Open a layout first.';
 }

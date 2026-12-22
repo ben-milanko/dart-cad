@@ -904,4 +904,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Zamknij narożniki';
+
+  @override
+  String get propWidth => 'Szerokość';
+
+  @override
+  String get propViewLocked => 'Widok zablokowany';
+
+  @override
+  String get propViewOn => 'Włączona';
+
+  @override
+  String get propFrozenLayers => 'Zamrożone warstwy';
 }

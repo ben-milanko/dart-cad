@@ -302,5 +302,8 @@
   "keywordBase": "Basis",
   "keywordExit": "Afsluiten",
   "promptStretchPoint": "Geef rekpunt op",
-  "promptRemoveObjects": "Selecteer objecten om uit de selectie te verwijderen"
+  "promptRemoveObjects": "Selecteer objecten om uit de selectie te verwijderen",
+  "helpMview": "Het model op een layout tonen, in een viewport",
+  "keywordFit": "Passend",
+  "noteViewportOnLayout": "Viewports horen op een layout. Open eerst een layout."
 }

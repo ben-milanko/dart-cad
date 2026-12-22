@@ -242,5 +242,9 @@
   "sheetCornerCovers": "Covers the other",
   "sheetCornerCovered": "Covered by the other",
   "sheetGap": "Gap",
-  "sheetCloseCorners": "Close corners"
+  "sheetCloseCorners": "Close corners",
+  "propWidth": "Width",
+  "propViewLocked": "View locked",
+  "propViewOn": "On",
+  "propFrozenLayers": "Frozen layers"
 }

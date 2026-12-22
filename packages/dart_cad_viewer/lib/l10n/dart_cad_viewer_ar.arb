@@ -302,5 +302,8 @@
   "keywordBase": "أساس",
   "keywordExit": "خروج",
   "promptStretchPoint": "حدد نقطة المط",
-  "promptRemoveObjects": "حدد الكائنات المراد إزالتها من التحديد"
+  "promptRemoveObjects": "حدد الكائنات المراد إزالتها من التحديد",
+  "helpMview": "عرض النموذج في تخطيط داخل إطار عرض",
+  "keywordFit": "ملاءمة",
+  "noteViewportOnLayout": "توضع إطارات العرض على تخطيط. افتح تخطيطًا أولاً."
 }

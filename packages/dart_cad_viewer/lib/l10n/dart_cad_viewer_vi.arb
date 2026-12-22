@@ -302,5 +302,8 @@
   "keywordBase": "Cơ sở",
   "keywordExit": "Thoát",
   "promptStretchPoint": "Chỉ định điểm kéo giãn",
-  "promptRemoveObjects": "Chọn đối tượng cần bỏ khỏi vùng chọn"
+  "promptRemoveObjects": "Chọn đối tượng cần bỏ khỏi vùng chọn",
+  "helpMview": "Hiển thị mô hình trên layout, trong khung nhìn",
+  "keywordFit": "Vừa khít",
+  "noteViewportOnLayout": "Khung nhìn nằm trên layout. Hãy mở một layout trước."
 }

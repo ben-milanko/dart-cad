@@ -1036,4 +1036,15 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => 'Objekte aus der Auswahl entfernen';
+
+  @override
+  String get helpMview =>
+      'Das Modell auf einem Layout in einem Ansichtsfenster zeigen';
+
+  @override
+  String get keywordFit => 'Einpassen';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Ansichtsfenster gehören auf ein Layout. Öffnen Sie zuerst ein Layout.';
 }

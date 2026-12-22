@@ -242,5 +242,9 @@
   "sheetCornerCovers": "Recouvre l'autre",
   "sheetCornerCovered": "Recouvert par l'autre",
   "sheetGap": "Jeu",
-  "sheetCloseCorners": "Fermer les coins"
+  "sheetCloseCorners": "Fermer les coins",
+  "propWidth": "Largeur",
+  "propViewLocked": "Vue verrouillée",
+  "propViewOn": "Activée",
+  "propFrozenLayers": "Calques gelés"
 }

@@ -302,5 +302,8 @@
   "keywordBase": "Base",
   "keywordExit": "Esci",
   "promptStretchPoint": "Specificare punto di stiramento",
-  "promptRemoveObjects": "Selezionare oggetti da rimuovere dalla selezione"
+  "promptRemoveObjects": "Selezionare oggetti da rimuovere dalla selezione",
+  "helpMview": "Mostra il modello su un layout, in una finestra",
+  "keywordFit": "Adatta",
+  "noteViewportOnLayout": "Le finestre vanno su un layout. Aprire prima un layout."
 }

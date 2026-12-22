@@ -242,5 +242,9 @@
   "sheetCornerCovers": "Cobre a outra",
   "sheetCornerCovered": "Coberta pela outra",
   "sheetGap": "Folga",
-  "sheetCloseCorners": "Fechar cantos"
+  "sheetCloseCorners": "Fechar cantos",
+  "propWidth": "Largura",
+  "propViewLocked": "Vista bloqueada",
+  "propViewOn": "Ativada",
+  "propFrozenLayers": "Camadas congeladas"
 }

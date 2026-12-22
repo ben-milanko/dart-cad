@@ -302,5 +302,8 @@
   "keywordBase": "基準點",
   "keywordExit": "結束",
   "promptStretchPoint": "指定拉伸點",
-  "promptRemoveObjects": "選取要從選集移除的物件"
+  "promptRemoveObjects": "選取要從選集移除的物件",
+  "helpMview": "在配置的視埠中顯示模型",
+  "keywordFit": "佈滿",
+  "noteViewportOnLayout": "視埠只能放在配置上。請先開啟一個配置。"
 }

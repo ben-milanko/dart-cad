@@ -302,5 +302,8 @@
   "keywordBase": "Baza",
   "keywordExit": "Zakończ",
   "promptStretchPoint": "Określ punkt rozciągania",
-  "promptRemoveObjects": "Wybierz obiekty do usunięcia z wyboru"
+  "promptRemoveObjects": "Wybierz obiekty do usunięcia z wyboru",
+  "helpMview": "Pokaż model na układzie, w rzutni",
+  "keywordFit": "Dopasuj",
+  "noteViewportOnLayout": "Rzutnie umieszcza się na układzie. Najpierw otwórz układ."
 }

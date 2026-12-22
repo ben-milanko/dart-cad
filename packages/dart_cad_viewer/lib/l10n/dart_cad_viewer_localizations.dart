@@ -1954,6 +1954,24 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Select objects to remove from the selection'**
   String get promptRemoveObjects;
+
+  /// Command help: MVIEW.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the model on a layout, in a viewport'**
+  String get helpMview;
+
+  /// Option of MVIEW: a viewport as big as the printable part of the paper. Typed as F.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get keywordFit;
+
+  /// Command history when MVIEW is started in model space.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewports go on a layout. Open a layout first.'**
+  String get noteViewportOnLayout;
 }
 
 class _DartCadViewerLocalizationsDelegate

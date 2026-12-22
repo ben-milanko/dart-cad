@@ -889,4 +889,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Khép góc';
+
+  @override
+  String get propWidth => 'Chiều rộng';
+
+  @override
+  String get propViewLocked => 'Khóa khung nhìn';
+
+  @override
+  String get propViewOn => 'Bật';
+
+  @override
+  String get propFrozenLayers => 'Lớp bị đóng băng';
 }

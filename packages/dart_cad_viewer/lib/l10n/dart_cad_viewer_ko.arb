@@ -302,5 +302,8 @@
   "keywordBase": "기준점",
   "keywordExit": "종료",
   "promptStretchPoint": "신축점 지정",
-  "promptRemoveObjects": "선택에서 제거할 객체 선택"
+  "promptRemoveObjects": "선택에서 제거할 객체 선택",
+  "helpMview": "배치의 뷰포트에 모형 표시",
+  "keywordFit": "맞춤",
+  "noteViewportOnLayout": "뷰포트는 배치에 만듭니다. 먼저 배치를 여십시오."
 }

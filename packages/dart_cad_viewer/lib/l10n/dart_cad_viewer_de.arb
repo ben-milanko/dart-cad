@@ -302,5 +302,8 @@
   "keywordBase": "Basispunkt",
   "keywordExit": "Exit",
   "promptStretchPoint": "Streckungspunkt angeben",
-  "promptRemoveObjects": "Objekte aus der Auswahl entfernen"
+  "promptRemoveObjects": "Objekte aus der Auswahl entfernen",
+  "helpMview": "Das Modell auf einem Layout in einem Ansichtsfenster zeigen",
+  "keywordFit": "Einpassen",
+  "noteViewportOnLayout": "Ansichtsfenster gehören auf ein Layout. Öffnen Sie zuerst ein Layout."
 }

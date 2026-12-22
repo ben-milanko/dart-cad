@@ -302,5 +302,8 @@
   "keywordBase": "基点",
   "keywordExit": "終了",
   "promptStretchPoint": "ストレッチ点を指定",
-  "promptRemoveObjects": "選択から除外するオブジェクトを選択"
+  "promptRemoveObjects": "選択から除外するオブジェクトを選択",
+  "helpMview": "レイアウト上のビューポートにモデルを表示",
+  "keywordFit": "フィット",
+  "noteViewportOnLayout": "ビューポートはレイアウト上に作成します。先にレイアウトを開いてください。"
 }

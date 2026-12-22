@@ -242,5 +242,9 @@
   "sheetCornerCovers": "Menutupi yang lain",
   "sheetCornerCovered": "Ditutupi yang lain",
   "sheetGap": "Celah",
-  "sheetCloseCorners": "Tutup sudut"
+  "sheetCloseCorners": "Tutup sudut",
+  "propWidth": "Lebar",
+  "propViewLocked": "Tampilan terkunci",
+  "propViewOn": "Aktif",
+  "propFrozenLayers": "Lapisan beku"
 }

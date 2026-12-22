@@ -302,5 +302,8 @@
   "keywordBase": "Baz",
   "keywordExit": "Çıkış",
   "promptStretchPoint": "Esnetme noktasını belirtin",
-  "promptRemoveObjects": "Seçimden çıkarılacak nesneleri seçin"
+  "promptRemoveObjects": "Seçimden çıkarılacak nesneleri seçin",
+  "helpMview": "Modeli bir yerleşimde, görünüm penceresinde göster",
+  "keywordFit": "Sığdır",
+  "noteViewportOnLayout": "Görünüm pencereleri bir yerleşime konur. Önce bir yerleşim açın."
 }

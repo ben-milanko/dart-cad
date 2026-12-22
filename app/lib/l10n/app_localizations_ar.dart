@@ -909,4 +909,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'إغلاق الزوايا';
+
+  @override
+  String get propWidth => 'العرض';
+
+  @override
+  String get propViewLocked => 'العرض مقفل';
+
+  @override
+  String get propViewOn => 'تشغيل';
+
+  @override
+  String get propFrozenLayers => 'الطبقات المجمدة';
 }

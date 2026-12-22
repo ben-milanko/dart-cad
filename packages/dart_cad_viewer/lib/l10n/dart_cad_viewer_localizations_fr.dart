@@ -1050,4 +1050,15 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get promptRemoveObjects =>
       'Choisissez les objets à retirer de la sélection';
+
+  @override
+  String get helpMview =>
+      'Afficher le modèle sur une présentation, dans une fenêtre';
+
+  @override
+  String get keywordFit => 'Ajuster';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Les fenêtres se placent sur une présentation. Ouvrez d’abord une présentation.';
 }

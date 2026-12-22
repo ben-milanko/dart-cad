@@ -1035,4 +1035,14 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => 'Wybierz obiekty do usunięcia z wyboru';
+
+  @override
+  String get helpMview => 'Pokaż model na układzie, w rzutni';
+
+  @override
+  String get keywordFit => 'Dopasuj';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Rzutnie umieszcza się na układzie. Najpierw otwórz układ.';
 }

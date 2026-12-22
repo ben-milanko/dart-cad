@@ -242,5 +242,9 @@
   "sheetCornerCovers": "Überdeckt die andere",
   "sheetCornerCovered": "Von der anderen überdeckt",
   "sheetGap": "Spalt",
-  "sheetCloseCorners": "Ecken schließen"
+  "sheetCloseCorners": "Ecken schließen",
+  "propWidth": "Breite",
+  "propViewLocked": "Ansicht gesperrt",
+  "propViewOn": "Ein",
+  "propFrozenLayers": "Gefrorene Layer"
 }
