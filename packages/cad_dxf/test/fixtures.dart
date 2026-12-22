@@ -129,6 +129,13 @@ CadDrawing richDrawing() {
       degree: 3,
       fitPoints: [CadVec3(0, 0, 1), CadVec3(2, 3, 1), CadVec3(5, 1, 1)],
     ),
+    const CadSpline(
+      CadEntityProps(),
+      degree: 3,
+      fitPoints: [CadVec3(0, 0), CadVec3(2, 3), CadVec3(5, 1)],
+      startTangent: CadVec3(0, 1),
+      endTangent: CadVec3(1, 0),
+    ),
     const CadText(
       CadEntityProps(layer: 'Text'),
       text: 'Hello Wörld ✓ 漢字 😀 ^J a^b \\U+0041',

@@ -210,6 +210,15 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         controlPoints: [for (final c in e.controlPoints) m.map(c)],
         weights: e.weights,
         fitPoints: [for (final c in e.fitPoints) m.map(c)],
+        startTangent: switch (e.startTangent) {
+          final t? => m.mapVector(t),
+          null => null,
+        },
+        endTangent: switch (e.endTangent) {
+          final t? => m.mapVector(t),
+          null => null,
+        },
+        spacing: e.spacing,
         closed: e.closed,
       );
     case CadText():
@@ -594,6 +603,9 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
     controlPoints: e.controlPoints,
     weights: e.weights,
     fitPoints: e.fitPoints,
+    startTangent: e.startTangent,
+    endTangent: e.endTangent,
+    spacing: e.spacing,
     closed: e.closed,
   ),
   CadText() => copyText(e, props: p),
