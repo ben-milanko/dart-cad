@@ -764,6 +764,12 @@ void main() {
     expect(l.end.y, closeTo(end.$2, 1e-9));
   }
 
+  /// What a dimension draws, on its own.
+  List<CadEntity> pictures(CadDrawing d) => [
+    for (final e in d.modelSpace)
+      if (e is CadDimension) ...e.picture else e,
+  ];
+
   void expectArrow(CadEntity e, List<(double, double)> points) {
     final loop = (e as CadHatch).loops.single;
     expect(loop.length, points.length);
@@ -817,9 +823,10 @@ void main() {
 
   test('dimensions: a linear dimension', () {
     // The points differ in height: the distance is along the dimension.
-    final m = _read([
+    final d = _read([
       dimension(type: 0x01, points: [(0, 0, 6), (20.004, 2, 0)]),
-    ]).modelSpace;
+    ]);
+    final m = pictures(d);
     expect(m.length, 6);
     expectLine(m[0], (0, 1), (0, 7));
     expectLine(m[1], (20.004, 3), (20.004, 7));
@@ -834,28 +841,74 @@ void main() {
     expect(t.height, 2);
     expect(t.widthFactor, 0.75);
     expect(t.rotation, 0);
+    // The parts take the colour and weight of the dimension.
+    expect(m.map((e) => e.props.color).toSet(), {CadColor.byBlock});
   });
 
-  test('dimensions: downward ones read upwards, on the left', () {
-    final m = _read([
+  test('dimensions: edited ones measure and draw again', () {
+    final d = _read([
       dimension(
         type: 0x01,
-        points: [(0, 20, 6), (0, 0, 0)],
-        matrix: [0, -1, -1, 0],
+        points: [(0, 0, 6), (20, 2, 0), (20, 2, 0), (50, 0, 0)],
+        textIndexes: [0xFFFF, 0xFFFF, 0xFFFF, 0],
+        text: '* TYP',
       ),
-      // Moved text: from a margin past the stored distance.
       dimension(
         type: 0x01,
         points: [(0, 20, 6), (0, 0, 3)],
         flags: [0xA0, 0x20],
         matrix: [0, -1, -1, 0],
       ),
-      dimension(
-        type: 0x01,
-        points: [(0, 0, -6), (20, 0, 3)],
-        flags: [0xA0, 0x20],
-      ),
-    ]).modelSpace;
+    ]);
+    final dims = d.modelSpace.whereType<CadDimension>().toList();
+    expect(dims.map((e) => e.label), ['1000', '1500 TYP', '1000']);
+    expect(dims.map((e) => e.textMoved), [false, false, true]);
+    // The witness lines of the repeated point stay.
+    expect(d.modelSpace.whereType<CadLine>().length, 2);
+
+    CadMText text(CadDimension e) => e.picture.whereType<CadMText>().single;
+    for (final e in dims) {
+      final again = e.redrawn()!;
+      expect(text(again).height, 2);
+      expect(d.textStyles[text(again).style]!.widthFactor, 0.75);
+      final was = e.textPosition!, now = again.textPosition!;
+      expect((now - was).length, closeTo(0, 1e-9));
+      // The same witness lines and dimension line, less the arrowheads.
+      final before = e.picture.whereType<CadLine>().toList();
+      final after = again.picture.whereType<CadLine>().toList();
+      for (var i = 0; i < 2; i++) {
+        expect((after[i].start - before[i].start).length, closeTo(0, 1e-9));
+        expect((after[i].end - before[i].end).length, closeTo(0, 1e-9));
+      }
+      expect(again.picture.whereType<CadSolid>().length, 2);
+    }
+
+    final points = [...dims.first.points]..[1] = const CadVec3(30, 2);
+    expect(text(dims.first.copyWith(points: points).redrawn()!).text, '1500');
+  });
+
+  test('dimensions: downward ones read upwards, on the left', () {
+    final m = pictures(
+      _read([
+        dimension(
+          type: 0x01,
+          points: [(0, 20, 6), (0, 0, 0)],
+          matrix: [0, -1, -1, 0],
+        ),
+        // Moved text: from a margin past the stored distance.
+        dimension(
+          type: 0x01,
+          points: [(0, 20, 6), (0, 0, 3)],
+          flags: [0xA0, 0x20],
+          matrix: [0, -1, -1, 0],
+        ),
+        dimension(
+          type: 0x01,
+          points: [(0, 0, -6), (20, 0, 3)],
+          flags: [0xA0, 0x20],
+        ),
+      ]),
+    );
     expectLine(m[0], (-1, 20), (-7, 20));
     final centred = m[5] as CadText;
     expect(centred.rotation, closeTo(1.5707963267948966, 1e-9));
@@ -874,13 +927,15 @@ void main() {
 
   test('dimensions: arrowheads outside when told to or when short', () {
     for (final (length, forced) in [(20.0, true), (10.0, false)]) {
-      final m = _read([
-        dimension(
-          type: 0x01,
-          points: [(0, 0, 6), (length, 0, 0)],
-          arrowsOutside: forced,
-        ),
-      ]).modelSpace;
+      final m = pictures(
+        _read([
+          dimension(
+            type: 0x01,
+            points: [(0, 0, 6), (length, 0, 0)],
+            arrowsOutside: forced,
+          ),
+        ]),
+      );
       expectLine(m[2], (-4, 6), (length + 4, 6));
       expectArrow(m[3], [(0, 6), (-1.8, 5.55), (-1.8, 6.45)]);
       expectArrow(m[4], [
@@ -893,7 +948,7 @@ void main() {
 
   test('dimensions: chains and labels', () {
     List<String> labels(Uint8List e) => [
-      for (final t in _read([e]).modelSpace.whereType<CadText>()) t.text,
+      for (final t in pictures(_read([e])).whereType<CadText>()) t.text,
     ];
     const two = [(0.0, 0.0, 6.0), (20.0, 0.0, 0.0)];
     expect(
