@@ -46,6 +46,7 @@ String osnapLabel(CadOsnapMode m, DartCadViewerLocalizations s) => switch (m) {
   CadOsnapMode.insertion => s.osnapInsertion,
   CadOsnapMode.intersection => s.osnapIntersection,
   CadOsnapMode.perpendicular => s.osnapPerpendicular,
+  CadOsnapMode.tangent => s.osnapTangent,
   CadOsnapMode.nearest => s.osnapNearest,
 };
 
