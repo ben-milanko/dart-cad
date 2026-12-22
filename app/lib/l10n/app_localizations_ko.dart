@@ -875,4 +875,28 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetWidth => '너비';
+
+  @override
+  String get sheetStartCorner => '시작 코너';
+
+  @override
+  String get sheetEndCorner => '끝 코너';
+
+  @override
+  String get sheetCornerOpen => '열림';
+
+  @override
+  String get sheetCornerMeet => '가장자리 맞닿음';
+
+  @override
+  String get sheetCornerCovers => '상대를 덮음';
+
+  @override
+  String get sheetCornerCovered => '상대에 덮임';
+
+  @override
+  String get sheetGap => '간격';
+
+  @override
+  String get sheetCloseCorners => '코너 닫기';
 }

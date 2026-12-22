@@ -39,11 +39,23 @@ CadArea? areaOf(CadEntity e) {
 CadArea polygonArea(List<(double, double)> points) =>
     _loop([for (final (x, y) in points) CadPolylineVertex(x, y)]);
 
+/// Signed area of the closed loop through [vs], following its arcs:
+/// positive when it runs counter-clockwise.
+double signedLoopArea(List<CadPolylineVertex> vs) => _signedLoop(vs).area;
+
+/// Length of the closed loop through [vs], following its arcs.
+double loopLength(List<CadPolylineVertex> vs) => _loop(vs).perimeter;
+
 /// Length along the 2D polyline [e], following its arcs.
 double polylineLength(CadPolyline e) =>
     _loop(e.vertices, closed: e.closed).perimeter;
 
 CadArea _loop(List<CadPolylineVertex> vs, {bool closed = true}) {
+  final m = _signedLoop(vs, closed: closed);
+  return (area: m.area.abs(), perimeter: m.perimeter);
+}
+
+CadArea _signedLoop(List<CadPolylineVertex> vs, {bool closed = true}) {
   var area = 0.0, length = 0.0;
   final n = vs.length;
   if (n == 0) return (area: 0, perimeter: 0);
@@ -63,7 +75,7 @@ CadArea _loop(List<CadPolylineVertex> vs, {bool closed = true}) {
     length += r * angle.abs();
     area += r * r / 2 * (angle - math.sin(angle));
   }
-  return (area: area.abs(), perimeter: length);
+  return (area: area, perimeter: length);
 }
 
 CadArea? _polyline(CadPolyline e) {

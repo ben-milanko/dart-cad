@@ -140,6 +140,9 @@ void main() {
     expect(c.command!.prompt, de.promptMirrorFirst);
     c.runCommand('HATCH');
     expect(c.command!.prompt, de.promptHatchSelect(de.keywordSolid));
+    c.clearSelection();
+    c.runCommand('HATCH');
+    expect(c.command!.prompt, de.promptHatchPick(de.keywordSolid));
     expect(c.commandInput('C'), isTrue);
     expect(c.hatchPattern, CadHatchPattern.cross);
   });

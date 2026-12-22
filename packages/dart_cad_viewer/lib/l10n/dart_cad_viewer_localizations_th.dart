@@ -394,7 +394,7 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get helpDimaligned => 'มิติที่ขนานกับสองจุด';
 
   @override
-  String get helpHatch => 'เติมโพลีไลน์ปิดและวงกลม';
+  String get helpHatch => 'เติมพื้นที่หรือวัตถุปิด';
 
   @override
   String get helpStretch => 'ยืดจุดที่อยู่ในกรอบเลือกแบบตัดผ่าน';
@@ -666,6 +666,11 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get promptDimLocation => 'ระบุตำแหน่งเส้นมิติ';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'คลิกภายในพื้นที่ที่จะแฮตช์ ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'เลือกขอบเขตปิด กด Enter เพื่อแฮทช์ ($pattern)';
   }
@@ -776,7 +781,24 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   }
 
   @override
-  String get noteHatchNeedsClosed => 'เลือกโพลีไลน์ปิดหรือวงกลมเพื่อแฮทช์';
+  String get noteHatchNeedsClosed => 'วัตถุที่เลือกไม่ได้ล้อมรอบพื้นที่ปิด';
+
+  @override
+  String get noteHatchNoArea => 'ไม่มีพื้นที่ปิดรอบจุดนั้น';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ขอบเขตมีช่องว่าง $countString จุด กว้างที่สุด $size ที่ $point',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => 'ไม่มีวัตถุที่เลือกใดต่อกันปลายชนปลาย';
@@ -869,4 +891,128 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'ปิด (Esc)';
+
+  @override
+  String get keywordAngle => 'มุม';
+
+  @override
+  String get keywordDiameter => 'เส้นผ่านศูนย์กลาง';
+
+  @override
+  String get keywordDirection => 'ทิศทาง';
+
+  @override
+  String get keywordHalfwidth => 'ครึ่งความกว้าง';
+
+  @override
+  String get keywordLength => 'ความยาว';
+
+  @override
+  String get keywordPoints => 'จุด';
+
+  @override
+  String get keywordReference => 'อ้างอิง';
+
+  @override
+  String get keywordSecond => 'จุดที่สอง';
+
+  @override
+  String get keywordWidth => 'ความกว้าง';
+
+  @override
+  String get promptCircleFirst => 'ระบุจุดแรกบนวงกลม';
+
+  @override
+  String get promptCircleSecond => 'ระบุจุดที่สองบนวงกลม';
+
+  @override
+  String get promptCircleThird => 'ระบุจุดที่สามบนวงกลม';
+
+  @override
+  String get promptDiameter => 'ระบุเส้นผ่านศูนย์กลาง (พิมพ์ค่าหรือเลือกจุด)';
+
+  @override
+  String get promptDiameterFirst => 'ระบุจุดปลายแรกของเส้นผ่านศูนย์กลาง';
+
+  @override
+  String get promptDiameterSecond => 'ระบุจุดปลายที่สองของเส้นผ่านศูนย์กลาง';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'ระบุความกว้างเริ่มต้น <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'ระบุความกว้างสิ้นสุด <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'ระบุครึ่งความกว้างเริ่มต้น <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'ระบุครึ่งความกว้างสิ้นสุด <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'ระบุความยาวของส่วนเส้น';
+
+  @override
+  String get promptArcAngle => 'ระบุมุมของส่วนโค้ง';
+
+  @override
+  String get promptArcRadius => 'ระบุรัศมีของส่วนโค้ง';
+
+  @override
+  String get promptArcDirection => 'ระบุทิศทางเริ่มต้นของส่วนโค้ง';
+
+  @override
+  String get promptChordLength => 'ระบุความยาวคอร์ด';
+
+  @override
+  String get promptChordDirection => 'ระบุทิศทางของคอร์ด';
+
+  @override
+  String get promptReferenceAngle => 'ระบุมุมอ้างอิง <0>';
+
+  @override
+  String get promptReferenceLength => 'ระบุความยาวอ้างอิง <1>';
+
+  @override
+  String get promptNewAngle => 'ระบุมุมใหม่';
+
+  @override
+  String get promptNewLength => 'ระบุความยาวใหม่';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'ความกว้างเส้นปัจจุบันคือ $width';
+  }
+
+  @override
+  String get keywordAll => 'ทั้งหมด';
+
+  @override
+  String get keywordLast => 'ล่าสุด';
+
+  @override
+  String get keywordPrevious => 'ก่อนหน้า';
+
+  @override
+  String get keywordFence => 'เส้นรั้ว';
+
+  @override
+  String get keywordBase => 'ฐาน';
+
+  @override
+  String get keywordExit => 'ออก';
+
+  @override
+  String get promptStretchPoint => 'ระบุจุดยืด';
+
+  @override
+  String get promptRemoveObjects => 'เลือกวัตถุที่จะเอาออกจากการเลือก';
 }

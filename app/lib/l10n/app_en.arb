@@ -1154,5 +1154,37 @@
   "sheetWidth": "Width",
   "@sheetWidth": {
     "description": "Number field: width of a rectangular hole."
+  },
+  "sheetStartCorner": "Start corner",
+  "@sheetStartCorner": {
+    "description": "Choice: how the flange meets its neighbor at the start of its edge."
+  },
+  "sheetEndCorner": "End corner",
+  "@sheetEndCorner": {
+    "description": "Choice: how the flange meets its neighbor at the end of its edge."
+  },
+  "sheetCornerOpen": "Open",
+  "@sheetCornerOpen": {
+    "description": "Corner between two flanges left open."
+  },
+  "sheetCornerMeet": "Edges meet",
+  "@sheetCornerMeet": {
+    "description": "Corner where the inside faces of two flanges meet."
+  },
+  "sheetCornerCovers": "Covers the other",
+  "@sheetCornerCovers": {
+    "description": "Corner where this flange covers the end of its neighbor."
+  },
+  "sheetCornerCovered": "Covered by the other",
+  "@sheetCornerCovered": {
+    "description": "Corner where the neighbor covers the end of this flange."
+  },
+  "sheetGap": "Gap",
+  "@sheetGap": {
+    "description": "Number field: space left between two flanges at a corner."
+  },
+  "sheetCloseCorners": "Close corners",
+  "@sheetCloseCorners": {
+    "description": "Button: closes every open corner between two flanges."
   }
 }

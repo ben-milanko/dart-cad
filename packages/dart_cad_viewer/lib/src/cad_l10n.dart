@@ -159,7 +159,7 @@ String commandDescription(String name, DartCadViewerLocalizations s) =>
     };
 
 /// Display label of a command option. Options are named by their English
-/// keyword (whose first letter selects it); this is what the user reads.
+/// keyword (whose capital letters select it); this is what the user reads.
 String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
     switch (keyword) {
       'Close' => s.keywordClose,
@@ -178,6 +178,24 @@ String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
       'Lines' => s.keywordLines,
       'Cross' => s.keywordCross,
       'Object' => s.keywordObject,
+      'ALL' => s.keywordAll,
+      'Last' => s.keywordLast,
+      'Previous' => s.keywordPrevious,
+      'Fence' => s.keywordFence,
+      'Base' => s.keywordBase,
+      'eXit' => s.keywordExit,
+      'Arc' => s.commandArc,
+      'Line' => s.commandLine,
+      'Copy' => s.commandCopy,
+      'Angle' => s.keywordAngle,
+      'Diameter' => s.keywordDiameter,
+      'Direction' => s.keywordDirection,
+      'Halfwidth' => s.keywordHalfwidth,
+      'Length' => s.keywordLength,
+      'Points' => s.keywordPoints,
+      'Reference' => s.keywordReference,
+      'Second' => s.keywordSecond,
+      'Width' => s.keywordWidth,
       _ => keyword,
     };
 

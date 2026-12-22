@@ -239,5 +239,13 @@
   "sheetRoundHole": "Round hole",
   "sheetRectangularHole": "Rectangular hole",
   "sheetDeleteHole": "Delete hole",
-  "sheetWidth": "Width"
+  "sheetWidth": "Width",
+  "sheetStartCorner": "Start corner",
+  "sheetEndCorner": "End corner",
+  "sheetCornerOpen": "Open",
+  "sheetCornerMeet": "Edges meet",
+  "sheetCornerCovers": "Covers the other",
+  "sheetCornerCovered": "Covered by the other",
+  "sheetGap": "Gap",
+  "sheetCloseCorners": "Close corners"
 }

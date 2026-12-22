@@ -889,4 +889,28 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetWidth => 'Breedte';
+
+  @override
+  String get sheetStartCorner => 'Hoek begin';
+
+  @override
+  String get sheetEndCorner => 'Hoek eind';
+
+  @override
+  String get sheetCornerOpen => 'Open';
+
+  @override
+  String get sheetCornerMeet => 'Randen sluiten aan';
+
+  @override
+  String get sheetCornerCovers => 'Bedekt de andere';
+
+  @override
+  String get sheetCornerCovered => 'Bedekt door de andere';
+
+  @override
+  String get sheetGap => 'Spleet';
+
+  @override
+  String get sheetCloseCorners => 'Hoeken sluiten';
 }

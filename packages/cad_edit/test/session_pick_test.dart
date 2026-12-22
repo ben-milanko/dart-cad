@@ -329,6 +329,41 @@ void main() {
       expect(pick.select(-1, -1, 11, 6, include: (l) => l == 'B'), [l2]);
     });
 
+    test('fence and polygon selection', () {
+      // Across both lines; between them; and through the fill and circle.
+      expect(pick.selectFence([(4, -1), (4, 6)]), [l1, l2]);
+      expect(pick.selectFence([(-5, 2), (11, 2)]), isEmpty);
+      expect(pick.selectFence([(4, -1), (4, 2), (6, 2), (6, -1)]), [l1]);
+      expect(pick.selectFence([(20, 0), (35, 5)]), contains(circle));
+      expect(pick.selectFence([(34, 4), (36, 6)]), [fill], reason: 'inside');
+      expect(pick.selectFence([(1, 15), (1, 25)]), [text]);
+      expect(pick.selectFence([(4, -1)]), isEmpty);
+      expect(pick.selectFence(const []), isEmpty);
+      expect(pick.selectFence([(4, -1), (4, 6)], include: (l) => l == 'B'), [
+        l2,
+      ]);
+      expect(pick.selectFence([(4, -1), (4, 6)], where: (e) => e != l2), [l1]);
+
+      const triangle = [(-5.0, -2.0), (30.0, -2.0), (-5.0, 8.0)];
+      expect(pick.selectPolygon(triangle), [l1]);
+      expect(
+        pick.selectPolygon(triangle, crossing: true),
+        containsAll([l1, l2, circle]),
+      );
+      expect(pick.selectPolygon([(-5, -2), (30, -2)]), isEmpty);
+      const all = [(-99.0, -99.0), (99.0, -99.0), (99.0, 99.0), (-99.0, 99.0)];
+      for (final crossing in [false, true]) {
+        expect(
+          pick.selectPolygon(all, crossing: crossing),
+          containsAll([l1, l2, circle, fill, text, ins]),
+        );
+      }
+      // Wholly inside the fill: crossed, not contained.
+      const small = [(34.0, 4.0), (36.0, 4.0), (35.0, 6.0)];
+      expect(pick.selectPolygon(small), isEmpty);
+      expect(pick.selectPolygon(small, crossing: true), [fill]);
+    });
+
     test('bounds and primitives per entity', () {
       expect(pick.primitivesOf(l1), hasLength(1));
       expect(pick.primitivesOf(line(0, 0, 1, 1)), isEmpty);
@@ -679,6 +714,24 @@ void main() {
       expect(pick.pick(30, 10, 0.5, include: (l) => l != 'A'), isNull);
       expect(pick.pick(30, 20, 0.5, include: (l) => l != 'A'), same(ref));
       expect(pick.pick(10, 40, 0.5, include: (l) => l != 'A'), isNull);
+    });
+
+    test('are fenced where they show something', () {
+      expect(pick.selectFence([(30, 5), (30, 12)]), [ref]);
+      expect(pick.selectFence([(70, 5), (70, 12)]), isEmpty);
+      expect(
+        pick.selectFence([(30, 5), (30, 12)], include: (l) => l != 'A'),
+        isEmpty,
+      );
+      expect(
+        pick.selectPolygon([
+          (-999, -999),
+          (999, -999),
+          (999, 999),
+          (-999, 999),
+        ]),
+        contains(ref),
+      );
     });
 
     test('are crossed where they show something', () {

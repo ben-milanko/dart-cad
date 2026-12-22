@@ -888,4 +888,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sheetWidth => 'Largura';
+
+  @override
+  String get sheetStartCorner => 'Canto inicial';
+
+  @override
+  String get sheetEndCorner => 'Canto final';
+
+  @override
+  String get sheetCornerOpen => 'Aberto';
+
+  @override
+  String get sheetCornerMeet => 'Bordas se encontram';
+
+  @override
+  String get sheetCornerCovers => 'Cobre a outra';
+
+  @override
+  String get sheetCornerCovered => 'Coberta pela outra';
+
+  @override
+  String get sheetGap => 'Folga';
+
+  @override
+  String get sheetCloseCorners => 'Fechar cantos';
 }

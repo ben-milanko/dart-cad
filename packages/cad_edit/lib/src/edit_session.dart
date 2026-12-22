@@ -3,6 +3,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'clipboard.dart';
 import 'entity_ops.dart';
+import 'hatch_link.dart';
 
 class _Step {
   _Step(this.label, this.redo, this.undo, [this.forward, this.backward])
@@ -96,6 +97,11 @@ class CadEditSession {
   /// changed something else (a layer) and everything should be redrawn.
   CadEditChange? lastChange;
 
+  /// Hatches the latest edit changed because their boundary did, or that the
+  /// edit had in another version: what they were, or the edit made of them,
+  /// and what they are now.
+  Map<CadEntity, CadEntity> lastFollowed = const {};
+
   /// Identifies the drawing's current state. Never reused for another
   /// state, even when an edit follows an undo.
   int get revision => _revision;
@@ -128,6 +134,7 @@ class CadEditSession {
   bool undo() {
     if (_undo.isEmpty) return false;
     final s = _undo.removeLast();
+    lastFollowed = const {};
     lastChange = s.backward;
     lastLayerChange = s.layersBackward;
     s.undo();
@@ -140,6 +147,7 @@ class CadEditSession {
   bool redo() {
     if (_redo.isEmpty) return false;
     final s = _redo.removeLast();
+    lastFollowed = const {};
     lastChange = s.forward;
     lastLayerChange = s.layersForward;
     s.redo();
@@ -157,7 +165,8 @@ class CadEditSession {
   /// Removes, replaces and appends entities in [list] as one step.
   /// [replace] maps old entities (by identity) to new ones, which take
   /// their place in draw order. [define] and [blocks] are names the new
-  /// entities use and the drawing doesn't have yet.
+  /// entities use and the drawing doesn't have yet. Hatches follow the
+  /// objects they fill (see [followBoundaries]).
   void change(
     List<CadEntity> list, {
     String label = 'Edit',
@@ -166,7 +175,44 @@ class CadEditSession {
     Iterable<CadEntity> add = const [],
     List<CadBlock> blocks = const [],
     CadDefinitions define = const CadDefinitions(),
+  }) => _change(
+    list,
+    label: label,
+    replace: replace,
+    remove: remove,
+    add: add,
+    blocks: blocks,
+    define: define,
+  );
+
+  void _change(
+    List<CadEntity> list, {
+    required String label,
+    required Map<CadEntity, CadEntity> replace,
+    Iterable<CadEntity> remove = const [],
+    Iterable<CadEntity> add = const [],
+    List<CadBlock> blocks = const [],
+    CadDefinitions define = const CadDefinitions(),
+    CadMatrix? moved,
   }) {
+    final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
+    final followed = followBoundaries(
+      list,
+      drawing,
+      replace: swap,
+      remove: Set.identity()..addAll(remove),
+      add: add.toList(),
+      moved: moved,
+    );
+    if (followed.isNotEmpty) {
+      replace = swap
+        ..updateAll((_, e) => followed[e] ?? e)
+        ..addAll({
+          for (final e in list)
+            if (!swap.containsKey(e)) e: ?followed[e],
+        });
+    }
+    lastFollowed = followed;
     final own = _plan(list, replace: replace, remove: remove, add: add);
     if (own == null) return;
     final plans = [own, ..._viewPlans(list, replace, remove, add)];
@@ -346,14 +392,15 @@ class CadEditSession {
     String? label,
   }) {
     final src = entities.toList();
-    final out = [for (final e in src) transformEntity(e, m)];
-    change(
+    final out = transformEntities(src, m);
+    _change(
       list,
       label: label ?? (copy ? 'Copy' : 'Move'),
       replace: copy ? const {} : Map.fromIterables(src, out),
       add: copy ? out : const [],
+      moved: copy ? null : m,
     );
-    return out;
+    return [for (final e in out) lastFollowed[e] ?? e];
   }
 
   /// Changes the common properties of [entities]. Returns the new ones.
@@ -375,6 +422,7 @@ class CadEditSession {
 
   /// Adds or replaces layer definitions as one step.
   void putLayers(Iterable<CadLayer> layers, {String label = 'Layer'}) {
+    lastFollowed = const {};
     final after = {
       for (final l in layers) drawing.layer(l.name)?.name ?? l.name: l,
     };
@@ -451,17 +499,33 @@ class CadEditSession {
   }
 
   void _changeLayer(CadLayer old, CadLayer? next, String label) {
+    lastFollowed = const {};
     final forward = Map<CadEntity, CadEntity>.identity();
     final backward = Map<CadEntity, CadEntity>.identity();
     final swaps = <(List<CadEntity>, int, CadEntity, CadEntity)>[];
     for (final list in _lists) {
-      for (var i = 0; i < list.length; i++) {
-        final e = list[i];
+      for (final e in list) {
         final n = forward[e] ?? withLayerRenamed(e, old.name, next?.name);
         if (identical(n, e)) continue;
         forward[e] = n;
-        backward[n] = e;
-        swaps.add((list, i, e, n));
+      }
+    }
+    // Hatches still follow the same objects.
+    for (final list in _lists) {
+      for (final e in list) {
+        if (e is! CadHatch || !e.boundary.any(forward.containsKey)) continue;
+        final h = hatchWithBoundary((forward[e] ?? e) as CadHatch, [
+          for (final b in e.boundary) forward[b] ?? b,
+        ]);
+        forward[e] = h;
+      }
+    }
+    for (final list in _lists) {
+      for (var i = 0; i < list.length; i++) {
+        final n = forward[list[i]];
+        if (n == null) continue;
+        backward[n] = list[i];
+        swaps.add((list, i, list[i], n));
       }
     }
     final blocks = <String, (CadBlock, CadBlock)>{};

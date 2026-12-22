@@ -395,7 +395,7 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Dimension aligned to two points';
 
   @override
-  String get helpHatch => 'Fill closed polylines and circles';
+  String get helpHatch => 'Fill an area or closed objects';
 
   @override
   String get helpStretch => 'Stretch the points inside a crossing window';
@@ -668,6 +668,11 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Specify dimension line location';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Click inside an area to hatch ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Select closed boundaries, Enter to hatch ($pattern)';
   }
@@ -781,7 +786,25 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Select closed polylines or circles to hatch.';
+      'The selected objects don\'t enclose a closed area.';
+
+  @override
+  String get noteHatchNoArea => 'No closed area around that point.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The boundary has $countString gaps, the widest $size at $point.',
+      one: 'The boundary has a gap of $size at $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins =>
@@ -877,6 +900,132 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Close (Esc)';
+
+  @override
+  String get keywordAngle => 'Angle';
+
+  @override
+  String get keywordDiameter => 'Diameter';
+
+  @override
+  String get keywordDirection => 'Direction';
+
+  @override
+  String get keywordHalfwidth => 'Halfwidth';
+
+  @override
+  String get keywordLength => 'Length';
+
+  @override
+  String get keywordPoints => 'Points';
+
+  @override
+  String get keywordReference => 'Reference';
+
+  @override
+  String get keywordSecond => 'Second point';
+
+  @override
+  String get keywordWidth => 'Width';
+
+  @override
+  String get promptCircleFirst => 'Specify first point on circle';
+
+  @override
+  String get promptCircleSecond => 'Specify second point on circle';
+
+  @override
+  String get promptCircleThird => 'Specify third point on circle';
+
+  @override
+  String get promptDiameter =>
+      'Specify diameter (type a value or pick a point)';
+
+  @override
+  String get promptDiameterFirst => 'Specify first endpoint of diameter';
+
+  @override
+  String get promptDiameterSecond => 'Specify second endpoint of diameter';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Specify starting width <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Specify ending width <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Specify starting half-width <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Specify ending half-width <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Specify length of segment';
+
+  @override
+  String get promptArcAngle => 'Specify included angle';
+
+  @override
+  String get promptArcRadius => 'Specify radius of arc';
+
+  @override
+  String get promptArcDirection => 'Specify start direction of arc';
+
+  @override
+  String get promptChordLength => 'Specify length of chord';
+
+  @override
+  String get promptChordDirection => 'Specify direction of chord';
+
+  @override
+  String get promptReferenceAngle => 'Specify reference angle <0>';
+
+  @override
+  String get promptReferenceLength => 'Specify reference length <1>';
+
+  @override
+  String get promptNewAngle => 'Specify new angle';
+
+  @override
+  String get promptNewLength => 'Specify new length';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Current line width is $width';
+  }
+
+  @override
+  String get keywordAll => 'All';
+
+  @override
+  String get keywordLast => 'Last';
+
+  @override
+  String get keywordPrevious => 'Previous';
+
+  @override
+  String get keywordFence => 'Fence';
+
+  @override
+  String get keywordBase => 'Base';
+
+  @override
+  String get keywordExit => 'Exit';
+
+  @override
+  String get promptStretchPoint => 'Specify stretch point';
+
+  @override
+  String get promptRemoveObjects =>
+      'Select objects to remove from the selection';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1266,7 +1415,7 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get helpDimaligned => 'Dimension aligned to two points';
 
   @override
-  String get helpHatch => 'Fill closed polylines and circles';
+  String get helpHatch => 'Fill an area or closed objects';
 
   @override
   String get helpStretch => 'Stretch the points inside a crossing window';
@@ -1539,6 +1688,11 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get promptDimLocation => 'Specify dimension line location';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Click inside an area to hatch ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Select closed boundaries, Enter to hatch ($pattern)';
   }
@@ -1652,7 +1806,25 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Select closed polylines or circles to hatch.';
+      'The selected objects don\'t enclose a closed area.';
+
+  @override
+  String get noteHatchNoArea => 'No closed area around that point.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The boundary has $countString gaps, the widest $size at $point.',
+      one: 'The boundary has a gap of $size at $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins =>
@@ -1748,6 +1920,132 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get findClose => 'Close (Esc)';
+
+  @override
+  String get keywordAngle => 'Angle';
+
+  @override
+  String get keywordDiameter => 'Diameter';
+
+  @override
+  String get keywordDirection => 'Direction';
+
+  @override
+  String get keywordHalfwidth => 'Halfwidth';
+
+  @override
+  String get keywordLength => 'Length';
+
+  @override
+  String get keywordPoints => 'Points';
+
+  @override
+  String get keywordReference => 'Reference';
+
+  @override
+  String get keywordSecond => 'Second point';
+
+  @override
+  String get keywordWidth => 'Width';
+
+  @override
+  String get promptCircleFirst => 'Specify first point on circle';
+
+  @override
+  String get promptCircleSecond => 'Specify second point on circle';
+
+  @override
+  String get promptCircleThird => 'Specify third point on circle';
+
+  @override
+  String get promptDiameter =>
+      'Specify diameter (type a value or pick a point)';
+
+  @override
+  String get promptDiameterFirst => 'Specify first endpoint of diameter';
+
+  @override
+  String get promptDiameterSecond => 'Specify second endpoint of diameter';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Specify starting width <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Specify ending width <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Specify starting half-width <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Specify ending half-width <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Specify length of segment';
+
+  @override
+  String get promptArcAngle => 'Specify included angle';
+
+  @override
+  String get promptArcRadius => 'Specify radius of arc';
+
+  @override
+  String get promptArcDirection => 'Specify start direction of arc';
+
+  @override
+  String get promptChordLength => 'Specify length of chord';
+
+  @override
+  String get promptChordDirection => 'Specify direction of chord';
+
+  @override
+  String get promptReferenceAngle => 'Specify reference angle <0>';
+
+  @override
+  String get promptReferenceLength => 'Specify reference length <1>';
+
+  @override
+  String get promptNewAngle => 'Specify new angle';
+
+  @override
+  String get promptNewLength => 'Specify new length';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Current line width is $width';
+  }
+
+  @override
+  String get keywordAll => 'All';
+
+  @override
+  String get keywordLast => 'Last';
+
+  @override
+  String get keywordPrevious => 'Previous';
+
+  @override
+  String get keywordFence => 'Fence';
+
+  @override
+  String get keywordBase => 'Base';
+
+  @override
+  String get keywordExit => 'Exit';
+
+  @override
+  String get promptStretchPoint => 'Specify stretch point';
+
+  @override
+  String get promptRemoveObjects =>
+      'Select objects to remove from the selection';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2137,7 +2435,7 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get helpDimaligned => 'Dimension aligned to two points';
 
   @override
-  String get helpHatch => 'Fill closed polylines and circles';
+  String get helpHatch => 'Fill an area or closed objects';
 
   @override
   String get helpStretch => 'Stretch the points inside a crossing window';
@@ -2410,6 +2708,11 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get promptDimLocation => 'Specify dimension line location';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Click inside an area to hatch ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Select closed boundaries, Enter to hatch ($pattern)';
   }
@@ -2523,7 +2826,25 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Select closed polylines or circles to hatch.';
+      'The selected objects don\'t enclose a closed area.';
+
+  @override
+  String get noteHatchNoArea => 'No closed area around that point.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The boundary has $countString gaps, the widest $size at $point.',
+      one: 'The boundary has a gap of $size at $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins =>
@@ -2619,4 +2940,130 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get findClose => 'Close (Esc)';
+
+  @override
+  String get keywordAngle => 'Angle';
+
+  @override
+  String get keywordDiameter => 'Diameter';
+
+  @override
+  String get keywordDirection => 'Direction';
+
+  @override
+  String get keywordHalfwidth => 'Halfwidth';
+
+  @override
+  String get keywordLength => 'Length';
+
+  @override
+  String get keywordPoints => 'Points';
+
+  @override
+  String get keywordReference => 'Reference';
+
+  @override
+  String get keywordSecond => 'Second point';
+
+  @override
+  String get keywordWidth => 'Width';
+
+  @override
+  String get promptCircleFirst => 'Specify first point on circle';
+
+  @override
+  String get promptCircleSecond => 'Specify second point on circle';
+
+  @override
+  String get promptCircleThird => 'Specify third point on circle';
+
+  @override
+  String get promptDiameter =>
+      'Specify diameter (type a value or pick a point)';
+
+  @override
+  String get promptDiameterFirst => 'Specify first endpoint of diameter';
+
+  @override
+  String get promptDiameterSecond => 'Specify second endpoint of diameter';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Specify starting width <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Specify ending width <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Specify starting half-width <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Specify ending half-width <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Specify length of segment';
+
+  @override
+  String get promptArcAngle => 'Specify included angle';
+
+  @override
+  String get promptArcRadius => 'Specify radius of arc';
+
+  @override
+  String get promptArcDirection => 'Specify start direction of arc';
+
+  @override
+  String get promptChordLength => 'Specify length of chord';
+
+  @override
+  String get promptChordDirection => 'Specify direction of chord';
+
+  @override
+  String get promptReferenceAngle => 'Specify reference angle <0>';
+
+  @override
+  String get promptReferenceLength => 'Specify reference length <1>';
+
+  @override
+  String get promptNewAngle => 'Specify new angle';
+
+  @override
+  String get promptNewLength => 'Specify new length';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Current line width is $width';
+  }
+
+  @override
+  String get keywordAll => 'All';
+
+  @override
+  String get keywordLast => 'Last';
+
+  @override
+  String get keywordPrevious => 'Previous';
+
+  @override
+  String get keywordFence => 'Fence';
+
+  @override
+  String get keywordBase => 'Base';
+
+  @override
+  String get keywordExit => 'Exit';
+
+  @override
+  String get promptStretchPoint => 'Specify stretch point';
+
+  @override
+  String get promptRemoveObjects =>
+      'Select objects to remove from the selection';
 }

@@ -239,5 +239,13 @@
   "sheetRoundHole": "Foro tondo",
   "sheetRectangularHole": "Foro rettangolare",
   "sheetDeleteHole": "Elimina foro",
-  "sheetWidth": "Larghezza"
+  "sheetWidth": "Larghezza",
+  "sheetStartCorner": "Angolo iniziale",
+  "sheetEndCorner": "Angolo finale",
+  "sheetCornerOpen": "Aperto",
+  "sheetCornerMeet": "Bordi a contatto",
+  "sheetCornerCovers": "Copre l'altra",
+  "sheetCornerCovered": "Coperta dall'altra",
+  "sheetGap": "Gioco",
+  "sheetCloseCorners": "Chiudi angoli"
 }

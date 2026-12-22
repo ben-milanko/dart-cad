@@ -895,4 +895,28 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetWidth => 'Szerokość';
+
+  @override
+  String get sheetStartCorner => 'Narożnik początkowy';
+
+  @override
+  String get sheetEndCorner => 'Narożnik końcowy';
+
+  @override
+  String get sheetCornerOpen => 'Otwarty';
+
+  @override
+  String get sheetCornerMeet => 'Krawędzie stykają się';
+
+  @override
+  String get sheetCornerCovers => 'Zakrywa drugie';
+
+  @override
+  String get sheetCornerCovered => 'Zakryte przez drugie';
+
+  @override
+  String get sheetGap => 'Szczelina';
+
+  @override
+  String get sheetCloseCorners => 'Zamknij narożniki';
 }

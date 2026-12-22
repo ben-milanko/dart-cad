@@ -396,7 +396,7 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Kích thước thẳng hàng theo hai điểm';
 
   @override
-  String get helpHatch => 'Tô đa tuyến kín và đường tròn';
+  String get helpHatch => 'Tô một vùng hoặc các đối tượng kín';
 
   @override
   String get helpStretch => 'Kéo giãn các điểm trong cửa sổ cắt';
@@ -673,6 +673,11 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Chỉ định vị trí đường kích thước';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Nhấp vào bên trong vùng cần tô mặt cắt ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Chọn biên kín, Enter để tô ($pattern)';
   }
@@ -786,7 +791,24 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Chọn đa tuyến kín hoặc đường tròn để tô mặt cắt.';
+      'Các đối tượng đã chọn không bao quanh vùng kín nào.';
+
+  @override
+  String get noteHatchNoArea => 'Không có vùng kín quanh điểm đó.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đường biên có $countString khe hở, rộng nhất $size tại $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins =>
@@ -881,4 +903,131 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Đóng (Esc)';
+
+  @override
+  String get keywordAngle => 'Góc';
+
+  @override
+  String get keywordDiameter => 'Đường kính';
+
+  @override
+  String get keywordDirection => 'Hướng';
+
+  @override
+  String get keywordHalfwidth => 'Nửa chiều rộng';
+
+  @override
+  String get keywordLength => 'Chiều dài';
+
+  @override
+  String get keywordPoints => 'Các điểm';
+
+  @override
+  String get keywordReference => 'Tham chiếu';
+
+  @override
+  String get keywordSecond => 'Điểm thứ hai';
+
+  @override
+  String get keywordWidth => 'Chiều rộng';
+
+  @override
+  String get promptCircleFirst => 'Chỉ định điểm thứ nhất trên đường tròn';
+
+  @override
+  String get promptCircleSecond => 'Chỉ định điểm thứ hai trên đường tròn';
+
+  @override
+  String get promptCircleThird => 'Chỉ định điểm thứ ba trên đường tròn';
+
+  @override
+  String get promptDiameter =>
+      'Chỉ định đường kính (nhập giá trị hoặc chọn điểm)';
+
+  @override
+  String get promptDiameterFirst =>
+      'Chỉ định điểm cuối thứ nhất của đường kính';
+
+  @override
+  String get promptDiameterSecond =>
+      'Chỉ định điểm cuối thứ hai của đường kính';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Chỉ định chiều rộng đầu <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Chỉ định chiều rộng cuối <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Chỉ định nửa chiều rộng đầu <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Chỉ định nửa chiều rộng cuối <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Chỉ định chiều dài đoạn';
+
+  @override
+  String get promptArcAngle => 'Chỉ định góc ở tâm';
+
+  @override
+  String get promptArcRadius => 'Chỉ định bán kính cung';
+
+  @override
+  String get promptArcDirection => 'Chỉ định hướng bắt đầu của cung';
+
+  @override
+  String get promptChordLength => 'Chỉ định chiều dài dây cung';
+
+  @override
+  String get promptChordDirection => 'Chỉ định hướng dây cung';
+
+  @override
+  String get promptReferenceAngle => 'Chỉ định góc tham chiếu <0>';
+
+  @override
+  String get promptReferenceLength => 'Chỉ định chiều dài tham chiếu <1>';
+
+  @override
+  String get promptNewAngle => 'Chỉ định góc mới';
+
+  @override
+  String get promptNewLength => 'Chỉ định chiều dài mới';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Chiều rộng đường hiện tại là $width';
+  }
+
+  @override
+  String get keywordAll => 'Tất cả';
+
+  @override
+  String get keywordLast => 'Cuối cùng';
+
+  @override
+  String get keywordPrevious => 'Trước đó';
+
+  @override
+  String get keywordFence => 'Hàng rào';
+
+  @override
+  String get keywordBase => 'Cơ sở';
+
+  @override
+  String get keywordExit => 'Thoát';
+
+  @override
+  String get promptStretchPoint => 'Chỉ định điểm kéo giãn';
+
+  @override
+  String get promptRemoveObjects => 'Chọn đối tượng cần bỏ khỏi vùng chọn';
 }

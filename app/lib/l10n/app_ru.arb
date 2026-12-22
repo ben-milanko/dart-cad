@@ -239,5 +239,13 @@
   "sheetRoundHole": "Круглое отверстие",
   "sheetRectangularHole": "Прямоугольное отверстие",
   "sheetDeleteHole": "Удалить отверстие",
-  "sheetWidth": "Ширина"
+  "sheetWidth": "Ширина",
+  "sheetStartCorner": "Угол в начале",
+  "sheetEndCorner": "Угол в конце",
+  "sheetCornerOpen": "Открытый",
+  "sheetCornerMeet": "Кромки сходятся",
+  "sheetCornerCovers": "Перекрывает другой",
+  "sheetCornerCovered": "Перекрыт другим",
+  "sheetGap": "Зазор",
+  "sheetCloseCorners": "Замкнуть углы"
 }

@@ -901,4 +901,28 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sheetWidth => 'Ширина';
+
+  @override
+  String get sheetStartCorner => 'Кут на початку';
+
+  @override
+  String get sheetEndCorner => 'Кут у кінці';
+
+  @override
+  String get sheetCornerOpen => 'Відкритий';
+
+  @override
+  String get sheetCornerMeet => 'Кромки сходяться';
+
+  @override
+  String get sheetCornerCovers => 'Перекриває інший';
+
+  @override
+  String get sheetCornerCovered => 'Перекритий іншим';
+
+  @override
+  String get sheetGap => 'Зазор';
+
+  @override
+  String get sheetCloseCorners => 'Замкнути кути';
 }

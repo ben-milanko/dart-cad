@@ -886,4 +886,28 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetWidth => 'Genişlik';
+
+  @override
+  String get sheetStartCorner => 'Başlangıç köşesi';
+
+  @override
+  String get sheetEndCorner => 'Bitiş köşesi';
+
+  @override
+  String get sheetCornerOpen => 'Açık';
+
+  @override
+  String get sheetCornerMeet => 'Kenarlar birleşir';
+
+  @override
+  String get sheetCornerCovers => 'Diğerini örter';
+
+  @override
+  String get sheetCornerCovered => 'Diğeri örter';
+
+  @override
+  String get sheetGap => 'Boşluk';
+
+  @override
+  String get sheetCloseCorners => 'Köşeleri kapat';
 }
