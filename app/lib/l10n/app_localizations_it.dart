@@ -374,7 +374,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get statusSnapTooltip => 'Snap alla griglia (F9)';
 
   @override
-  String get statusPolarTooltip => 'Puntamento polare, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Puntamento polare, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Snap ad oggetto (F3)';
@@ -1013,4 +1015,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Selezionare prima un contorno chiuso.';
+
+  @override
+  String get statusTrack => 'OPUNTAM';
+
+  @override
+  String get statusTrackTooltip => 'Puntamento snap ad oggetto (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Clic destro per le impostazioni';
+  }
 }

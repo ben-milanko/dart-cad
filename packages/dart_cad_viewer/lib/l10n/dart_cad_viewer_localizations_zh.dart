@@ -1508,6 +1508,20 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => '多段线需要保留其余顶点';
+
+  @override
+  String get osnapTangent => '切点';
+
+  @override
+  String get osnapNone => '无';
+
+  @override
+  String noteNoSnap(String snap) {
+    return '此处未找到：$snap';
+  }
+
+  @override
+  String get noteHeightIgnored => '已忽略 Z 值';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3010,4 +3024,18 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteVertexNeeded => '聚合線需要保留其餘頂點';
+
+  @override
+  String get osnapTangent => '切點';
+
+  @override
+  String get osnapNone => '無';
+
+  @override
+  String noteNoSnap(String snap) {
+    return '此處找不到：$snap';
+  }
+
+  @override
+  String get noteHeightIgnored => '已忽略 Z 值';
 }

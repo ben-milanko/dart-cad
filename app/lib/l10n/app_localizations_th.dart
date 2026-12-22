@@ -366,7 +366,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get statusSnapTooltip => 'สแนปกริด (F9)';
 
   @override
-  String get statusPolarTooltip => 'การติดตามแบบโพลาร์, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'การติดตามแบบโพลาร์, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'สแนปวัตถุ (F3)';
@@ -1002,4 +1004,15 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'เลือกเส้นรอบรูปปิดก่อน';
+
+  @override
+  String get statusTrack => 'TRACK';
+
+  @override
+  String get statusTrackTooltip => 'การติดตามสแนปวัตถุ (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode คลิกขวาเพื่อตั้งค่า';
+  }
 }

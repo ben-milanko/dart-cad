@@ -1508,4 +1508,18 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => '폴리선에는 남은 정점이 필요합니다';
+
+  @override
+  String get osnapTangent => '접점';
+
+  @override
+  String get osnapNone => '없음';
+
+  @override
+  String noteNoSnap(String snap) {
+    return '여기에서 찾을 수 없음: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Z 값이 무시되었습니다';
 }

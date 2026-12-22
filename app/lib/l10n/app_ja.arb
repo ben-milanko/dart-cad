@@ -90,7 +90,7 @@
   "statusOrtho": "直交",
   "statusGridTooltip": "グリッド表示（F7）",
   "statusSnapTooltip": "グリッドにスナップ（F9）",
-  "statusPolarTooltip": "極トラッキング、45°（F10）",
+  "statusPolarTooltip": "極トラッキング、{angle}（F10）",
   "statusOsnapTooltip": "オブジェクト スナップ（F3）",
   "statusOrthoTooltip": "直交モード（F8）",
   "typeACommand": "コマンドを入力",
@@ -280,5 +280,8 @@
   "solidSave": "ソリッドを保存…",
   "solidExportStep": "STEP を書き出し…",
   "solidExportStl": "STL を書き出し…",
-  "solidNeedsOutline": "先に閉じた輪郭を選択してください。"
+  "solidNeedsOutline": "先に閉じた輪郭を選択してください。",
+  "statusTrack": "Oトラック",
+  "statusTrackTooltip": "オブジェクト スナップ トラッキング（F11）",
+  "statusMenuTooltip": "{mode}。右クリックで設定"
 }

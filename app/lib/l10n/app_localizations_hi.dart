@@ -376,7 +376,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get statusSnapTooltip => 'ग्रिड पर स्नैप (F9)';
 
   @override
-  String get statusPolarTooltip => 'पोलर ट्रैकिंग, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'पोलर ट्रैकिंग, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'ऑब्जेक्ट स्नैप (F3)';
@@ -1015,4 +1017,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'पहले एक बंद रूपरेखा चुनें।';
+
+  @override
+  String get statusTrack => 'ट्रैक';
+
+  @override
+  String get statusTrackTooltip => 'ऑब्जेक्ट स्नैप ट्रैकिंग (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode। सेटिंग के लिए राइट-क्लिक करें';
+  }
 }

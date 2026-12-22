@@ -1535,4 +1535,18 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get noteVertexNeeded => 'يحتاج الخط المتعدد إلى رؤوسه المتبقية';
+
+  @override
+  String get osnapTangent => 'مماس';
+
+  @override
+  String get osnapNone => 'بلا';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'غير موجود هنا: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'تم تجاهل قيمة Z';
 }

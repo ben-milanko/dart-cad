@@ -390,7 +390,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get statusSnapTooltip => 'Прив’язка до сітки (F9)';
 
   @override
-  String get statusPolarTooltip => 'Полярне відстеження, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Полярне відстеження, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Об’єктна прив’язка (F3)';
@@ -1027,4 +1029,15 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Спочатку виберіть замкнений контур.';
+
+  @override
+  String get statusTrack => 'ВІДСТЕЖЕННЯ';
+
+  @override
+  String get statusTrackTooltip => 'Відстеження об’єктної прив’язки (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Клацніть правою кнопкою, щоб налаштувати';
+  }
 }

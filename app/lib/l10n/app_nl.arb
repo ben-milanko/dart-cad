@@ -90,7 +90,7 @@
   "statusOrtho": "ORTHO",
   "statusGridTooltip": "Rasterweergave (F7)",
   "statusSnapTooltip": "Snappen op raster (F9)",
-  "statusPolarTooltip": "Polaire tracking, 45° (F10)",
+  "statusPolarTooltip": "Polaire tracking, {angle} (F10)",
   "statusOsnapTooltip": "Objectsnap (F3)",
   "statusOrthoTooltip": "Orthomodus (F8)",
   "typeACommand": "Typ een opdracht",
@@ -280,5 +280,8 @@
   "solidSave": "Solids opslaan…",
   "solidExportStep": "STEP exporteren…",
   "solidExportStl": "STL exporteren…",
-  "solidNeedsOutline": "Selecteer eerst een gesloten omtrek."
+  "solidNeedsOutline": "Selecteer eerst een gesloten omtrek.",
+  "statusTrack": "OTRACK",
+  "statusTrackTooltip": "Objectsnaptracking (F11)",
+  "statusMenuTooltip": "{mode}. Klik met rechts voor instellingen"
 }

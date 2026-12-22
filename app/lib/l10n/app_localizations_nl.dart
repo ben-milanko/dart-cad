@@ -376,7 +376,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get statusSnapTooltip => 'Snappen op raster (F9)';
 
   @override
-  String get statusPolarTooltip => 'Polaire tracking, 45° (F10)';
+  String statusPolarTooltip(String angle) {
+    return 'Polaire tracking, $angle (F10)';
+  }
 
   @override
   String get statusOsnapTooltip => 'Objectsnap (F3)';
@@ -1015,4 +1017,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Selecteer eerst een gesloten omtrek.';
+
+  @override
+  String get statusTrack => 'OTRACK';
+
+  @override
+  String get statusTrackTooltip => 'Objectsnaptracking (F11)';
+
+  @override
+  String statusMenuTooltip(String mode) {
+    return '$mode. Klik met rechts voor instellingen';
+  }
 }

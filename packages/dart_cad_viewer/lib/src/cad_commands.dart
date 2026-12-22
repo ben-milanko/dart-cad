@@ -88,8 +88,14 @@ abstract class CadCommand {
   void started() {}
 
   /// A bare number. Commands waiting for a point from [base] treat it as
-  /// a distance along the cursor direction (direct distance entry).
+  /// a distance along the cursor direction (direct distance entry), or from
+  /// the point the cursor is tracking from.
   bool value(double v) {
+    final tracks = c.pointer.value?.tracks ?? const [];
+    if (tracks.length == 1 && c.pointer.value?.polarAngle == null) {
+      point(tracks.single.from + tracks.single.direction * v);
+      return true;
+    }
     final b = base;
     final cur = c.cursorWorld;
     if (b == null || cur == null) return false;
@@ -577,7 +583,7 @@ class PolylineCommand extends CadCommand {
 
   @override
   bool value(double v) {
-    if (_pts.isEmpty) return false;
+    if (_pts.isEmpty) return super.value(v);
     return switch (_ask) {
       _PlineAsk.next ||
       _PlineAsk.arcCenter ||
@@ -1008,7 +1014,7 @@ class RectangleCommand extends CadCommand {
   }
 
   @override
-  bool value(double v) => false;
+  bool value(double v) => _a == null && super.value(v);
 
   @override
   List<CadEntity> preview(Offset cursor) =>
@@ -2308,7 +2314,7 @@ class OffsetCommand extends CadCommand {
   String? readout(Offset cursor) => null;
 }
 
-/// Parses typed coordinates: `x,y`, `@dx,dy`, `d<angle` and `@d<angle`
+/// Parses typed coordinates: `x,y`, `x,y,z` (the height isn't used), `@dx,dy`, `d<angle` and `@d<angle`
 /// (angles in degrees). Relative forms are relative to [last], and `@`
 /// alone is [last] itself. Returns null for anything else.
 Offset? parsePoint(String s, Offset? last) {
@@ -2318,7 +2324,8 @@ Offset? parsePoint(String s, Offset? last) {
   final body = rel ? t.substring(1) : t;
   Offset? p;
   final comma = body.split(',');
-  if (comma.length == 2) {
+  if (comma.length == 2 ||
+      comma.length == 3 && double.tryParse(comma[2]) != null) {
     final x = double.tryParse(comma[0]), y = double.tryParse(comma[1]);
     if (x != null && y != null) p = Offset(x, y);
   }
