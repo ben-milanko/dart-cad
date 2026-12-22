@@ -97,6 +97,41 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Odblokuj warstwę';
 
   @override
+  String get freezeLayer => 'Zamroź';
+
+  @override
+  String get thawLayer => 'Odmroź';
+
+  @override
+  String get renameLayer => 'Zmień nazwę';
+
+  @override
+  String get deleteLayer => 'Usuń';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Nie można usunąć warstwy 0, warstwy bieżącej ani warstw używanych';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Zamrożona: ukryta wraz z umieszczonymi na niej blokami';
+
+  @override
+  String get undoFreezeLayer => 'Zamroź warstwę';
+
+  @override
+  String get undoThawLayer => 'Odmroź warstwę';
+
+  @override
+  String get undoRenameLayer => 'Zmień nazwę warstwy';
+
+  @override
+  String get undoDeleteLayer => 'Usuń warstwę';
+
+  @override
+  String get undoLayerVisibility => 'Widoczność warstw';
+
+  @override
   String get colorByLayer => 'JakWarstwa';
 
   @override
@@ -226,6 +261,21 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get entityImage => 'Obraz';
+
+  @override
+  String get entityWipeout => 'Przykrycie';
+
+  @override
+  String get entityMultiline => 'Multilinia';
+
+  @override
+  String get entityConstructionLine => 'Linia konstrukcyjna';
+
+  @override
+  String get entityRay => 'Półprosta';
+
+  @override
+  String get entityTolerance => 'Tolerancja';
 
   @override
   String get commandLine => 'Linia';
@@ -796,4 +846,45 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Edycja uchwytem';
+
+  @override
+  String get promptAreaObject => 'Wybierz obiekt zamknięty';
+
+  @override
+  String get keywordObject => 'Obiekt';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Pole $area, obwód $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Pole łączne $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'Ten obiekt nie jest zamknięty, więc nie ma pola.';
+
+  @override
+  String get helpArea => 'Zmierz pole i obwód';
+
+  @override
+  String get helpFind => 'Znajdź tekst na rysunku';
+
+  @override
+  String get findHint => 'Znajdź tekst';
+
+  @override
+  String get findNoMatches => 'Brak wyników';
+
+  @override
+  String get findPrevious => 'Poprzedni wynik (Shift+Enter)';
+
+  @override
+  String get findNext => 'Następny wynik (Enter)';
+
+  @override
+  String get findClose => 'Zamknij (Esc)';
 }

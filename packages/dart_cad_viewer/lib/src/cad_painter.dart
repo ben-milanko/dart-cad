@@ -67,6 +67,7 @@ class CadPictureRecorder {
     required this.origin,
     required this.isLayerVisible,
     required this.foreground,
+    this.background,
     this.fontFamily,
     this.showLineweights = true,
     this.pixelsPerUnit,
@@ -97,6 +98,9 @@ class CadPictureRecorder {
 
   /// Colour used for ACI 7.
   final Color foreground;
+
+  /// Colour of the paper, which masks are filled with; null leaves them out.
+  final Color? background;
 
   /// Font for all text; null uses the drawing's fonts where the platform
   /// has them or something like them (see [resolveCadFont]).
@@ -207,6 +211,11 @@ class CadPictureRecorder {
               batch!.lineTo(xy[i + 2] - origin.dx, -(xy[i + 3] - origin.dy));
             }
           case CadFill():
+            // Highlights and previews show the frame of a mask alone.
+            if (p.color == backgroundColor &&
+                (background == null || colorOverride != null)) {
+              continue;
+            }
             flush();
             final path = Path()..fillType = PathFillType.evenOdd;
             for (var i = 0; i < p.rings.length; i++) {
@@ -283,6 +292,7 @@ class CadPictureRecorder {
           : o;
     }
     if (c == foregroundColor) return foreground;
+    if (c == backgroundColor) return background!;
     if (c == foregroundTranslucent) return foreground.withAlpha(0x40);
     if (c & translucentBit != 0) {
       return Color(0x40000000 | (c & 0xFFFFFF));
@@ -321,25 +331,7 @@ class CadPictureRecorder {
     // don't hit font-size limits.
     final k = t.height / CadTextLayout.capHeight;
     final layout = _layout(t, k);
-    final baseline = layout.baseline;
-    var sx = k * t.widthFactor * layout.widthFactor;
-    final w = layout.width;
-    if (t.fitWidth > 0 && w > 0) sx = t.fitWidth / w;
-    final dx = switch (t.anchorX) {
-      CadTextAnchorX.left => 0.0,
-      CadTextAnchorX.center => -w / 2,
-      CadTextAnchorX.right => -w,
-    };
-    // Vertical anchors are relative to the first line for single-line text
-    // and to the whole block for MTEXT.
-    final block = t.wrapWidth > 0 || t.text.contains('\n');
-    final dy = switch (t.anchorY) {
-      CadTextAnchorY.baseline => -baseline,
-      CadTextAnchorY.bottom => block ? -layout.height : -baseline,
-      CadTextAnchorY.middle =>
-        block ? -layout.height / 2 : -(layout.capTop + baseline) / 2,
-      CadTextAnchorY.top => -layout.capTop,
-    };
+    final (sx, dx, dy) = _place(t, layout, k);
     canvas.save();
     canvas.translate(t.x - origin.dx, -(t.y - origin.dy));
     canvas.rotate(-t.rotation);
@@ -356,6 +348,70 @@ class CadPictureRecorder {
     canvas.scale(sx, k);
     layout.paint(canvas, Offset(dx, dy));
     canvas.restore();
+  }
+
+  /// Horizontal scale and top-left corner of [layout], which holds [t] at
+  /// 1/[k] of its size, relative to the text's anchor.
+  static (double, double, double) _place(
+    CadTextRun t,
+    CadTextLayout layout,
+    double k,
+  ) {
+    final baseline = layout.baseline;
+    var sx = k * t.widthFactor * layout.widthFactor;
+    final w = layout.width;
+    if (t.fitWidth > 0 && w > 0) sx = t.fitWidth / w;
+    if (t.maxWidth > 0 && w * sx > t.maxWidth) {
+      sx *= math.max(CadTextRun.minCondense, t.maxWidth / (w * sx));
+    }
+    final dx = switch (t.anchorX) {
+      CadTextAnchorX.left => 0.0,
+      CadTextAnchorX.center => -w / 2,
+      CadTextAnchorX.right => -w,
+    };
+    // Vertical anchors are relative to the first line for single-line text
+    // and to the whole block for MTEXT.
+    final block = t.wrapWidth > 0 || t.text.contains('\n');
+    final dy = switch (t.anchorY) {
+      CadTextAnchorY.baseline => -baseline,
+      CadTextAnchorY.bottom => block ? -layout.height : -baseline,
+      CadTextAnchorY.middle =>
+        block ? -layout.height / 2 : -(layout.capTop + baseline) / 2,
+      CadTextAnchorY.top => -layout.capTop,
+    };
+    return (sx, dx, dy);
+  }
+
+  /// Corners of the box [t] is drawn in, in drawing coordinates, going
+  /// round from its top left. Lays the text out, so this is for a few runs.
+  static List<Offset> textCorners(CadTextRun t, {String? fontFamily}) {
+    if (!(t.height > 0) || !t.height.isFinite) return const [];
+    final k = t.height / CadTextLayout.capHeight;
+    final layout = CadTextLayout(
+      t,
+      maxWidth: t.wrapWidth > 0
+          ? t.wrapWidth / (k * t.widthFactor)
+          : double.infinity,
+      fontFamily: fontFamily,
+      resolveColor: (_) => const Color(0xFF000000),
+    );
+    final (sx, dx, dy) = _place(t, layout, k);
+    final (w, h) = (layout.width, layout.height);
+    layout.dispose();
+    final cos = math.cos(t.rotation), sin = math.sin(t.rotation);
+    final slant = math.tan(t.oblique);
+    return [
+      for (final (x, y) in [
+        (dx, dy),
+        (dx + w, dy),
+        (dx + w, dy + h),
+        (dx, dy + h),
+      ])
+        () {
+          final v = -y * k, u = x * sx + v * slant;
+          return Offset(t.x + u * cos - v * sin, t.y + u * sin + v * cos);
+        }(),
+    ];
   }
 
   /// Laid-out text, shared across recordings: re-recording after an edit,

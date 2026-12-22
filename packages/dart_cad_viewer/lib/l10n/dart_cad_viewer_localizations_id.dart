@@ -97,6 +97,41 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Buka kunci lapisan';
 
   @override
+  String get freezeLayer => 'Bekukan';
+
+  @override
+  String get thawLayer => 'Cairkan';
+
+  @override
+  String get renameLayer => 'Ganti nama';
+
+  @override
+  String get deleteLayer => 'Hapus';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Lapisan 0, lapisan aktif, dan lapisan yang digunakan tidak dapat dihapus';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Dibekukan: tersembunyi, beserta blok yang ditempatkan di atasnya';
+
+  @override
+  String get undoFreezeLayer => 'Bekukan lapisan';
+
+  @override
+  String get undoThawLayer => 'Cairkan lapisan';
+
+  @override
+  String get undoRenameLayer => 'Ganti nama lapisan';
+
+  @override
+  String get undoDeleteLayer => 'Hapus lapisan';
+
+  @override
+  String get undoLayerVisibility => 'Visibilitas lapisan';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override
@@ -226,6 +261,21 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get entityImage => 'Gambar';
+
+  @override
+  String get entityWipeout => 'Penutup';
+
+  @override
+  String get entityMultiline => 'Multigaris';
+
+  @override
+  String get entityConstructionLine => 'Garis konstruksi';
+
+  @override
+  String get entityRay => 'Sinar';
+
+  @override
+  String get entityTolerance => 'Toleransi';
 
   @override
   String get commandLine => 'Garis';
@@ -794,4 +844,45 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Edit grip';
+
+  @override
+  String get promptAreaObject => 'Pilih objek tertutup';
+
+  @override
+  String get keywordObject => 'Objek';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Luas $area, keliling $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Luas total $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'Objek itu tidak tertutup, jadi tidak memiliki luas.';
+
+  @override
+  String get helpArea => 'Ukur luas dan kelilingnya';
+
+  @override
+  String get helpFind => 'Cari teks dalam gambar';
+
+  @override
+  String get findHint => 'Cari teks';
+
+  @override
+  String get findNoMatches => 'Tidak ada hasil';
+
+  @override
+  String get findPrevious => 'Hasil sebelumnya (Shift+Enter)';
+
+  @override
+  String get findNext => 'Hasil berikutnya (Enter)';
+
+  @override
+  String get findClose => 'Tutup (Esc)';
 }

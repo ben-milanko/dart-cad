@@ -31,6 +31,21 @@ CadDrawing _read(
   List<Uint8List> nonModel = const [],
 }) => readDgn(_file(graphics, nonModel: nonModel));
 
+/// Signed area inside a loop, arcs included.
+double _area(List<CadPolylineVertex> loop) {
+  var sum = 0.0;
+  for (var i = 0; i < loop.length; i++) {
+    final a = loop[i], b = loop[(i + 1) % loop.length];
+    sum += (a.x * b.y - b.x * a.y) / 2;
+    final t = 4 * math.atan(a.bulge);
+    if (t == 0) continue;
+    final dx = b.x - a.x, dy = b.y - a.y;
+    final r2 = (dx * dx + dy * dy) / (4 * math.pow(math.sin(t / 2), 2));
+    sum += r2 * (t - math.sin(t)) / 2;
+  }
+  return sum;
+}
+
 Uint8List _line(
   List<double> a,
   List<double> b, {
@@ -359,8 +374,8 @@ void main() {
         w.f64(0x78, 2);
         w.f64(0x80, 1);
         if (is3d) {
-          // 90 degrees about z: w = cos 45, z = sin 45.
-          w.f64s(0x88, [math.sqrt1_2, 0, 0, math.sqrt1_2]);
+          // 90 degrees about z, stored as the inverse rotation.
+          w.f64s(0x88, [math.sqrt1_2, 0, 0, -math.sqrt1_2]);
           w.f64s(0xA8, [0, 0, 7]);
         } else {
           w.f64(0x88, 0);
@@ -420,8 +435,9 @@ void main() {
         '',
         is3d: true,
         origin: [1, 2, 3],
-        // 90 degrees about x: the text normal points along -y.
-        quat: [math.sqrt1_2, math.sqrt1_2, 0, 0],
+        // 90 degrees about x, stored as the inverse rotation: the text
+        // normal points along -y.
+        quat: [math.sqrt1_2, -math.sqrt1_2, 0, 0],
         raw: [0xFF, 0xFE, 1, 0, ...'Tilted'.codeUnits, 0],
       ),
       _text('', is3d: true, raw: [...'Flat3d'.codeUnits, 0]),
@@ -530,36 +546,235 @@ void main() {
     expect(d.modelSpace.length, 2);
   });
 
-  test('dimensions: wire-note arrowheads, others skipped', () {
-    Uint8List dim(
-      int kind,
-      List<double> tip,
-      List<double> back, {
-      int marker = 0xFFFF,
-    }) => v8Element(
+  /// A dimension element. [points] are x, y and the value at 0x18 of the
+  /// record; [flags] and [textIndexes] go with them.
+  Uint8List dimension({
+    int version = 11,
+    int type = 0x35,
+    required List<(double, double, double)> points,
+    List<int> flags = const [],
+    List<int> textIndexes = const [],
+    double arrowLength = 1.8,
+    double arrowWidth = 0.9,
+    List<double> matrix = const [1, 0, 0, 1],
+    double scale = 50,
+    bool arrowsOutside = false,
+    int format = 0x11,
+    String text = '',
+    bool is3d = false,
+    int? count,
+  }) {
+    final tail = 0x130 + points.length * 48;
+    final end = tail + 0x60 + (text.isEmpty ? 0 : 4 + text.length + 1);
+    return v8Element(
       type: 33,
-      size: 0x178,
+      size: end + end % 2,
+      is3d: is3d,
       body: (w) {
-        w.u8(0x84, kind);
-        w.f64s(0x130, tip);
-        w.u16(0x158, marker);
-        w.f64s(0x160, back);
+        w.f64s(0x78, [scale]);
+        w.u8(0x84, version);
+        w.u8(0x85, type);
+        w.u8(0x87, count ?? points.length);
+        w.f64s(0x98, [1.5, 2]); // text width, height
+        w.f64s(0xC0, [1, 1, 0.5, 0.5, 4]); // gap, overshoot, margins, reach
+        w.f64s(0xE8, [arrowLength, arrowWidth]);
+        w.u8(0x10B, arrowsOutside ? 0x81 : 0x01);
+        w.f64s(0x110, matrix);
+        for (final (i, (x, y, extra)) in points.indexed) {
+          final at = 0x130 + i * 48;
+          w.f64s(at, [x, y, 0, extra]);
+          w.u16(at + 0x28, i < textIndexes.length ? textIndexes[i] : 0xFFFF);
+          w.u16(at + 0x2A, i < flags.length ? flags[i] : 0xA0);
+        }
+        w.u32(tail + 0x2C, format);
+        if (text.isNotEmpty) {
+          w.bytesAt(tail + 0x60, [0xFF, 0xFE, 1, 0, ...text.codeUnits, 0]);
+        }
       },
     );
+  }
+
+  void expectLine(CadEntity e, (double, double) start, (double, double) end) {
+    final l = e as CadLine;
+    expect(l.start.x, closeTo(start.$1, 1e-9));
+    expect(l.start.y, closeTo(start.$2, 1e-9));
+    expect(l.end.x, closeTo(end.$1, 1e-9));
+    expect(l.end.y, closeTo(end.$2, 1e-9));
+  }
+
+  void expectArrow(CadEntity e, List<(double, double)> points) {
+    final loop = (e as CadHatch).loops.single;
+    expect(loop.length, points.length);
+    for (final (i, (x, y)) in points.indexed) {
+      expect(loop[i].x, closeTo(x, 1e-9));
+      expect(loop[i].y, closeTo(y, 1e-9));
+    }
+  }
+
+  test('dimensions: note leaders with arrowheads of the stored size', () {
     final d = _read([
-      dim(8, [0, 0], [10, 0]),
-      dim(9, [0, 0], [0, 10]),
-      dim(8, [1, 1], [1, 1]),
-      dim(8, [0, 0], [10, 0], marker: 0),
-      dim(1, [0, 0], [10, 0]),
+      dimension(version: 8, points: [(0, 0, 0), (10, 0, 0)]),
+      dimension(version: 9, points: [(0, 0, 0), (0, 1.6, 0)]),
+      dimension(points: [(0, 0, 0), (10, 0, 0), (10, 5, 0)]),
+      dimension(points: [(0, 0, 0), (10, 0, 0)], arrowLength: 0),
+      dimension(points: [(0, 0, 0), (10, 0, 0)], arrowWidth: double.nan),
     ]);
     final m = d.modelSpace;
-    final arrow = m[0] as CadHatch;
-    expect(arrow.loops.single.length, 3);
-    expect(arrow.loops.single[1].y, closeTo(2, 1e-12));
-    expect((m[1] as CadLine).end, const CadVec3(10, 0, 0));
-    expect(m.length, 4);
-    expect(d.diagnostics.single.message, contains('type 33 x3'));
+    // On a leader longer than the arrowhead and on one shorter than it.
+    expectArrow(m[0], [(0, 0), (1.8, 0.45), (1.8, -0.45)]);
+    expectLine(m[1], (0, 0), (10, 0));
+    expectArrow(m[2], [(0, 0), (-0.45, 1.8), (0.45, 1.8)]);
+    expectLine(m[3], (0, 0), (0, 1.6));
+    // A leader with a landing.
+    expectArrow(m[4], [(0, 0), (1.8, 0.45), (1.8, -0.45)]);
+    expect((m[5] as CadPolyline).vertices.length, 3);
+    // Without a usable size, only the leader.
+    expect(m.skip(6), [isA<CadLine>(), isA<CadLine>()]);
+    expect(d.diagnostics, isEmpty);
+  });
+
+  test('dimensions: those that cannot be read are skipped', () {
+    final d = _read([
+      dimension(points: [(1, 1, 0), (1, 1, 0)]),
+      dimension(points: [(1, 1, 0), (double.nan, 1, 0)]),
+      dimension(points: [(0, 0, 0)]),
+      dimension(points: [(0, 0, 0), (10, 0, 0)], count: 200),
+      dimension(points: [(0, 0, 0), (10, 0, 0)], textIndexes: [0]),
+      dimension(points: [(0, 0, 0), (10, 0, 0)], version: 7),
+      dimension(points: [(0, 0, 0), (10, 0, 0)], type: 0x02),
+      dimension(points: [(0, 0, 0), (10, 0, 0)], type: 0x01, is3d: true),
+      dimension(
+        points: [(0, 0, 0), (10, 0, 0)],
+        type: 0x01,
+        matrix: [0, 0, 0, 0],
+      ),
+    ]);
+    expect(d.modelSpace, isEmpty);
+    expect(d.diagnostics.single.message, contains('type 33 x9'));
+  });
+
+  test('dimensions: a linear dimension', () {
+    // The points differ in height: the distance is along the dimension.
+    final m = _read([
+      dimension(type: 0x01, points: [(0, 0, 6), (20.004, 2, 0)]),
+    ]).modelSpace;
+    expect(m.length, 6);
+    expectLine(m[0], (0, 1), (0, 7));
+    expectLine(m[1], (20.004, 3), (20.004, 7));
+    expectLine(m[2], (0, 6), (20.004, 6));
+    expectArrow(m[3], [(0, 6), (1.8, 6.45), (1.8, 5.55)]);
+    expectArrow(m[4], [(20.004, 6), (18.204, 5.55), (18.204, 6.45)]);
+    final t = m[5] as CadText;
+    expect(t.text, '1000');
+    expect(t.hAlign, CadTextHAlign.center);
+    expect(t.position.x, closeTo(10.002, 1e-9));
+    expect(t.position.y, closeTo(6.5, 1e-9));
+    expect(t.height, 2);
+    expect(t.widthFactor, 0.75);
+    expect(t.rotation, 0);
+  });
+
+  test('dimensions: downward ones read upwards, on the left', () {
+    final m = _read([
+      dimension(
+        type: 0x01,
+        points: [(0, 20, 6), (0, 0, 0)],
+        matrix: [0, -1, -1, 0],
+      ),
+      // Moved text: from a margin past the stored distance.
+      dimension(
+        type: 0x01,
+        points: [(0, 20, 6), (0, 0, 3)],
+        flags: [0xA0, 0x20],
+        matrix: [0, -1, -1, 0],
+      ),
+      dimension(
+        type: 0x01,
+        points: [(0, 0, -6), (20, 0, 3)],
+        flags: [0xA0, 0x20],
+      ),
+    ]).modelSpace;
+    expectLine(m[0], (-1, 20), (-7, 20));
+    final centred = m[5] as CadText;
+    expect(centred.rotation, closeTo(1.5707963267948966, 1e-9));
+    expect(centred.position.x, closeTo(-6.5, 1e-9));
+    expect(centred.position.y, closeTo(10, 1e-9));
+    final moved = m[11] as CadText;
+    expect(moved.hAlign, CadTextHAlign.right);
+    expect(moved.position.y, closeTo(16.5, 1e-9));
+    // Below the points, the witness lines go down.
+    expectLine(m[12], (0, -1), (0, -7));
+    final left = m[17] as CadText;
+    expect(left.hAlign, CadTextHAlign.left);
+    expect(left.position.x, closeTo(3.5, 1e-9));
+    expect(left.position.y, closeTo(-5.5, 1e-9));
+  });
+
+  test('dimensions: arrowheads outside when told to or when short', () {
+    for (final (length, forced) in [(20.0, true), (10.0, false)]) {
+      final m = _read([
+        dimension(
+          type: 0x01,
+          points: [(0, 0, 6), (length, 0, 0)],
+          arrowsOutside: forced,
+        ),
+      ]).modelSpace;
+      expectLine(m[2], (-4, 6), (length + 4, 6));
+      expectArrow(m[3], [(0, 6), (-1.8, 5.55), (-1.8, 6.45)]);
+      expectArrow(m[4], [
+        (length, 6),
+        (length + 1.8, 6.45),
+        (length + 1.8, 5.55),
+      ]);
+    }
+  });
+
+  test('dimensions: chains and labels', () {
+    List<String> labels(Uint8List e) => [
+      for (final t in _read([e]).modelSpace.whereType<CadText>()) t.text,
+    ];
+    const two = [(0.0, 0.0, 6.0), (20.0, 0.0, 0.0)];
+    expect(
+      labels(
+        dimension(
+          type: 0x01,
+          // A repeated point measures nothing.
+          points: [(0, 0, 6), (20, 1, 0), (20, 1, 0), (50, 2, 0)],
+        ),
+      ),
+      ['1000', '1500'],
+    );
+    String label(String text, [int index = 0]) => labels(
+      dimension(
+        type: 0x01,
+        points: two,
+        textIndexes: [0xFFFF, index],
+        text: text,
+      ),
+    ).join('|');
+    expect(label('15m'), '15m');
+    expect(label('* TYP'), '1000 TYP');
+    // A second typed text isn't guessed.
+    expect(label('15m', 1), '');
+    // An unknown number format keeps its decimals.
+    expect(
+      labels(dimension(type: 0x01, points: two, scale: 0.135, format: 0)),
+      ['2.7'],
+    );
+    expect(
+      labels(dimension(type: 0x01, points: two, scale: double.nan)),
+      isEmpty,
+    );
+    expect(
+      labels(
+        dimension(
+          type: 0x01,
+          points: [(0, 0, 6), (20, 0, double.nan)],
+          flags: [0xA0, 0x20],
+        ),
+      ),
+      isEmpty,
+    );
   });
 
   test('complex chains, shapes, cells and text nodes', () {
@@ -601,6 +816,184 @@ void main() {
     expect(m[5], isA<CadText>());
     expect(m[6], isA<CadPolyline>());
     expect(m.length, 7);
+  });
+
+  group('complex shapes with curved edges', () {
+    Uint8List arc(
+      List<double> centre,
+      double start,
+      double sweep, {
+      double rx = 1,
+      double ry = 1,
+      int color = 0,
+    }) => v8Element(
+      type: 16,
+      size: 0xA0,
+      component: true,
+      color: color,
+      body: (w) => w.f64s(0x68, [start, sweep, rx, ry, 0, ...centre]),
+    );
+
+    test('are filled, with arcs kept exact', () {
+      // A slot: the second arc is stored clockwise from its far end.
+      final d = _read([
+        _header(14, 4, linkages: [v8FillLinkage(1)]),
+        _line([0, 0], [4, 0], component: true),
+        arc([4, 1], -math.pi / 2, math.pi),
+        _line([4, 2], [0, 2], component: true),
+        arc([0, 1], math.pi * 1.5, -math.pi),
+      ]);
+      final m = d.modelSpace;
+      expect(m.map((e) => e.runtimeType), [
+        CadHatch,
+        CadPolyline,
+        CadEllipse,
+        CadPolyline,
+        CadEllipse,
+      ]);
+      final loop = (m[0] as CadHatch).loops.single;
+      expect(loop.length, 6);
+      expect(_area(loop), closeTo(8 + math.pi, 1e-9));
+      // Straight edges on either side of a curve aren't joined.
+      for (final e in m.whereType<CadPolyline>()) {
+        expect(e.vertices.length, 2);
+        expect(e.closed, isFalse);
+      }
+    });
+
+    test('two arcs make a circle; elliptical arcs become chords', () {
+      final d = _read([
+        _header(14, 2, linkages: [v8FillLinkage(1)]),
+        arc([0, 0], 0, math.pi),
+        arc([0, 0], math.pi, math.pi),
+        _header(14, 2, linkages: [v8FillLinkage(1)]),
+        arc([0, 0], 0, math.pi, rx: 2),
+        _line([-2, 0], [2, 0], component: true),
+        // The first arc runs away from the next edge, so it is turned.
+        _header(14, 2, linkages: [v8FillLinkage(1)]),
+        arc([0, 0], 0, math.pi),
+        _line([1, 0], [-1, 0], component: true),
+      ]);
+      final fills = d.modelSpace.whereType<CadHatch>().toList();
+      expect(_area(fills[0].loops.single).abs(), closeTo(math.pi, 1e-9));
+      expect(_area(fills[1].loops.single), closeTo(math.pi, 0.01));
+      expect(_area(fills[2].loops.single), closeTo(-math.pi / 2, 1e-9));
+    });
+
+    test('B-spline and point curve edges are filled', () {
+      final d = _read([
+        _header(14, 2, linkages: [v8FillLinkage(1)]),
+        _points(11, [
+          [-1, 0],
+          [-1, 0],
+          [0, 0],
+          [1, 1],
+          [2, 0],
+          [3, 0],
+          [3, 0],
+        ], component: true),
+        _line([2, 0], [0, 0], component: true),
+      ]);
+      final m = d.modelSpace;
+      expect(m[0], isA<CadHatch>());
+      expect(_area((m[0] as CadHatch).loops.single), lessThan(-0.9));
+      expect(m[1], isA<CadSpline>());
+      expect(m[2], isA<CadPolyline>());
+    });
+
+    test('closed components draw on their own', () {
+      // Two filled squares and a nested complex shape inside one shape.
+      final far = [
+        for (final p in _square) [p[0] + 30, p[1]],
+      ];
+      final d = _read([
+        _header(14, 5),
+        _points(6, _square, component: true, linkages: [v8FillLinkage(2)]),
+        _points(6, far, component: true, linkages: [v8FillLinkage(2)]),
+        _header(14, 2, component: true, linkages: [v8FillLinkage(2)]),
+        arc([20, 0], 0, math.pi),
+        _line([19, 0], [21, 0], component: true),
+        _line([0, -5], [9, -5], component: true),
+        _line([9, -5], [9, -9], component: true),
+      ]);
+      final m = d.modelSpace;
+      expect(m.whereType<CadHatch>().length, 3);
+      // Its own edges stay apart from the letters: no line spans them.
+      expect((m[0] as CadPolyline).vertices.map((v) => v.y), [-5, -5, -9]);
+      for (final e in m.whereType<CadPolyline>()) {
+        final xs = e.vertices.map((v) => v.x);
+        expect(xs.reduce(math.max) - xs.reduce(math.min), lessThan(11));
+      }
+      // A single closed component is the whole path.
+      final one = _read([
+        _header(14, 1, linkages: [v8FillLinkage(1)]),
+        _points(6, _square, component: true),
+      ]).modelSpace;
+      expect(one.map((e) => e.runtimeType), [CadHatch, CadPolyline]);
+    });
+
+    test('unfilled shapes stay outlines', () {
+      final d = _read([
+        _header(14, 2),
+        arc([0, 0], 0, math.pi),
+        _line([-1, 0], [1, 0], component: true),
+      ]);
+      expect(d.modelSpace.whereType<CadHatch>(), isEmpty);
+    });
+
+    test('3D arcs turned about z meet the lines next to them', () {
+      // A letter c whose arc is drawn on axes turned a quarter turn.
+      final d = _read([
+        _header(14, 2, linkages: [v8FillLinkage(1)]),
+        v8Element(
+          type: 16,
+          size: 0xC0,
+          component: true,
+          is3d: true,
+          body: (w) {
+            // Three quarters of a turn from the element's own x axis.
+            w.f64s(0x68, [0, math.pi * 1.5, 1, 1]);
+            w.f64s(0x88, [math.sqrt1_2, 0, 0, -math.sqrt1_2]);
+          },
+        ),
+        _line([1, 0, 0], [0, 1, 0], component: true),
+      ]);
+      final loop = (d.modelSpace[0] as CadHatch).loops.single;
+      expect(_area(loop), closeTo(math.pi * 0.75 + 0.5, 1e-9));
+    });
+
+    test('grouped holes are cut out of the fill', () {
+      final outer = [
+        for (final p in _square) [p[0] * 2 - 5, p[1] * 2 - 5],
+      ];
+      Uint8List solid({bool fill = true}) => _points(
+        6,
+        outer,
+        component: true,
+        linkages: [if (fill) v8FillLinkage(1)],
+      );
+      final hole = _points(6, _square, component: true, props: 0x8000);
+      final round = v8Element(
+        type: 15,
+        size: 0x90,
+        component: true,
+        props: 0x8000,
+        body: (w) => w.f64s(0x68, [1, 1, 0, 5, 5]),
+      );
+      final m = _read([_header(2, 3), solid(), hole, round]).modelSpace;
+      final loops = (m[0] as CadHatch).loops;
+      expect(loops.length, 3);
+      expect(_area(loops[2]), closeTo(math.pi, 1e-9));
+      expect(m.length, 4);
+      // Without a fill there is nothing to cut.
+      final bare = _read([_header(2, 2), solid(fill: false), hole]);
+      expect(bare.modelSpace.whereType<CadHatch>(), isEmpty);
+      // Separate outlines can follow, but a hole after them is only drawn.
+      final edge = _line([0, 0], [1, 1], component: true);
+      final mixed = _read([_header(2, 4), solid(), hole, edge, hole]);
+      expect((mixed.modelSpace[0] as CadHatch).loops.length, 2);
+      expect(mixed.modelSpace.length, 5);
+    });
   });
 
   test('B-spline curves', () {
@@ -1017,6 +1410,62 @@ void main() {
     // The design model itself still shows its frame.
     expect(d.modelSpace.whereType<CadPolyline>(), hasLength(2));
     expect(refBlock.whereType<CadInsert>().single.block, '*Model_Sheet');
+  });
+
+  test('a reference view shares the objects of its model', () {
+    final attachment = v8Element(
+      type: 100,
+      id: 3,
+      size: 0x170,
+      body: (w) => w.f64s(0xD8, [1, 0, 0, 0, 1, 0, 0, 0, 1]),
+    );
+    final dependency = v8Element(
+      type: 66,
+      size: 0x50,
+      body: (w) {
+        w.u32(0x3E, 77);
+        w.u32(0x46, 3);
+      },
+    );
+    final d = readDgn(
+      v8File(
+        nonModel: [
+          _level(1, name: 'Work'),
+          _level(5, name: 'Frames'),
+        ],
+        models: [
+          V8Model(
+            header: v8ModelHeader(name: 'Default'),
+            graphics: [
+              _line([0, 0], [1, 1]),
+              _points(6, _square, id: 77, level: 5),
+              // A cell with one part on the frame level.
+              _header(2, 2),
+              _line([0, 0], [5, 5], component: true),
+              _line([0, 0], [6, 6], component: true, level: 5),
+              // A chain that is shorter without that level.
+              _header(12, 2),
+              _line([0, 0], [1, 0], component: true),
+              _line([1, 0], [2, 0], component: true, level: 5),
+            ],
+          ),
+          V8Model(
+            header: v8ModelHeader(name: 'Sheet', sheet: true),
+            control: [attachment, dependency],
+          ),
+        ],
+      ),
+    );
+    final model = d.modelSpace;
+    final view = d.blocks['*Model_Default (reference)']!;
+    expect(view.viewOf, '*Model_Default');
+    expect(view.hiddenLayers, {'Frames'});
+    expect(d.block(view.viewOf!)!.entities, same(model));
+    expect(view.entities, hasLength(3));
+    expect(view.entities[0], same(model[0]));
+    expect(view.entities[1], same(model[2]));
+    expect((view.entities[2] as CadPolyline).vertices, hasLength(2));
+    expect((model.last as CadPolyline).vertices, hasLength(3));
   });
 
   group('references to other files', () {

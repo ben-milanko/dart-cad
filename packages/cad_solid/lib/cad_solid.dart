@@ -8,6 +8,7 @@ export 'src/flat_pattern.dart';
 export 'src/frame.dart';
 export 'src/mesh.dart';
 export 'src/profile.dart';
+export 'src/render.dart';
 export 'src/sheet_metal.dart';
 export 'src/solid.dart';
 export 'src/solid_build.dart';

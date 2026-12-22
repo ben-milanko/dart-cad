@@ -98,6 +98,41 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Déverrouiller le calque';
 
   @override
+  String get freezeLayer => 'Geler';
+
+  @override
+  String get thawLayer => 'Libérer';
+
+  @override
+  String get renameLayer => 'Renommer';
+
+  @override
+  String get deleteLayer => 'Supprimer';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Le calque 0, le calque courant et les calques utilisés ne peuvent pas être supprimés';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Gelé : masqué, avec les blocs placés dessus';
+
+  @override
+  String get undoFreezeLayer => 'Geler le calque';
+
+  @override
+  String get undoThawLayer => 'Libérer le calque';
+
+  @override
+  String get undoRenameLayer => 'Renommer le calque';
+
+  @override
+  String get undoDeleteLayer => 'Supprimer le calque';
+
+  @override
+  String get undoLayerVisibility => 'Visibilité des calques';
+
+  @override
   String get colorByLayer => 'DuCalque';
 
   @override
@@ -227,6 +262,21 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get entityImage => 'Image';
+
+  @override
+  String get entityWipeout => 'Masque';
+
+  @override
+  String get entityMultiline => 'Multiligne';
+
+  @override
+  String get entityConstructionLine => 'Droite';
+
+  @override
+  String get entityRay => 'Demi-droite';
+
+  @override
+  String get entityTolerance => 'Tolérance';
 
   @override
   String get commandLine => 'Ligne';
@@ -807,4 +857,45 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Edition par poignées';
+
+  @override
+  String get promptAreaObject => 'Choisissez un objet fermé';
+
+  @override
+  String get keywordObject => 'Objet';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Aire $area, périmètre $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Aire totale $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'Cet objet n’est pas fermé, il n’a donc pas d’aire.';
+
+  @override
+  String get helpArea => 'Mesure une aire et son périmètre';
+
+  @override
+  String get helpFind => 'Recherche du texte dans le dessin';
+
+  @override
+  String get findHint => 'Rechercher du texte';
+
+  @override
+  String get findNoMatches => 'Aucun résultat';
+
+  @override
+  String get findPrevious => 'Résultat précédent (Shift+Enter)';
+
+  @override
+  String get findNext => 'Résultat suivant (Enter)';
+
+  @override
+  String get findClose => 'Fermer (Esc)';
 }

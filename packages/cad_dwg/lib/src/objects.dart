@@ -60,6 +60,7 @@ abstract final class DwgType {
   static const lwpolyline = 0x4D;
   static const hatch = 0x4E;
   static const layout = 0x52;
+  static const mlineStyle = 0x49;
 
   // Codes of our own for types that only exist as classes, whose numbers
   // differ from file to file.
@@ -67,6 +68,9 @@ abstract final class DwgType {
   static const table = -2;
   static const image = -3;
   static const imageDef = -4;
+  static const wipeout = -5;
+  static const wipeoutVariables = -6;
+  static const sortEnts = -7;
 
   static bool isDimension(int t) => t >= dimOrdinate && t <= dimDiameter;
 
@@ -269,6 +273,9 @@ class DwgObjectReader {
       'ACAD_TABLE' => DwgType.table,
       'IMAGE' => DwgType.image,
       'IMAGEDEF' => DwgType.imageDef,
+      'WIPEOUT' => DwgType.wipeout,
+      'WIPEOUTVARIABLES' => DwgType.wipeoutVariables,
+      'SORTENTSTABLE' => DwgType.sortEnts,
       _ => type,
     };
   }

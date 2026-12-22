@@ -249,7 +249,6 @@ class PropertiesPanel extends StatelessWidget {
     AppLocalizations l,
   ) {
     String f(double v) => c.formatCoordinate(v);
-    String area(double v) => formatDecimal(v, 3, l.localeName);
     Widget num(String label, double v, CadEntity Function(double) apply) =>
         _Row(
           label,
@@ -317,7 +316,7 @@ class PropertiesPanel extends StatelessWidget {
           num(l.propRadius, radius, (v) => mk(r: v.abs())),
           num(l.propDiameter, radius * 2, (v) => mk(r: v.abs() / 2)),
           ro(l.propCircumference, c.formatMeasurement(2 * math.pi * radius)),
-          ro(l.propArea, area(math.pi * radius * radius)),
+          ro(l.propArea, c.formatArea(math.pi * radius * radius)),
         ]);
       case CadArc(:final center, :final radius) when e.normal.isUnitZ:
         CadArc mk({CadVec3? cen, double? r, double? a0, double? a1}) => CadArc(
@@ -356,13 +355,9 @@ class PropertiesPanel extends StatelessWidget {
           ro(l.propArcLength, c.formatMeasurement(radius * sweep)),
         ]);
       case CadPolyline(:final vertices) when !e.is3d:
-        var len = 0.0, sum = 0.0;
+        final area = areaOf(e);
         final n = vertices.length;
-        for (var i = 0; i < (e.closed ? n : n - 1); i++) {
-          final a = vertices[i], b = vertices[(i + 1) % n];
-          len += math.sqrt(math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2));
-          sum += a.x * b.y - b.x * a.y;
-        }
+        final len = polylineLength(e);
         out.addAll([
           ro(
             l.propVertices,
@@ -402,7 +397,7 @@ class PropertiesPanel extends StatelessWidget {
             ),
           ),
           ro(l.propLength, c.formatMeasurement(len)),
-          if (e.closed) ro(l.propArea, area(sum.abs() / 2)),
+          if (area != null) ro(l.propArea, c.formatArea(area.area)),
         ]);
       case CadText():
         out.addAll([
@@ -487,6 +482,7 @@ class PropertiesPanel extends StatelessWidget {
           out.addAll([
             ro(l.propExtentsMin, '${f(b.minX)}, ${f(b.minY)}'),
             ro(l.propExtentsMax, '${f(b.maxX)}, ${f(b.maxY)}'),
+            if (areaOf(e) case final a?) ro(l.propArea, c.formatArea(a.area)),
           ]);
         }
     }

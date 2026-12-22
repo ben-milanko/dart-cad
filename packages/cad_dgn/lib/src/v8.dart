@@ -6,6 +6,7 @@ import 'package:archive/archive.dart'
 import 'package:cad_model/cad_model.dart';
 
 import 'cfb.dart';
+import 'complex.dart';
 import 'default_colors.dart';
 import 'v7.dart' show DgnFormatException;
 
@@ -99,6 +100,9 @@ class _El {
   /// 2 is construction geometry, which plots leave out (a box drawn
   /// around a sheet's location label in the samples).
   bool get construction => props & 0x000F == 2;
+
+  /// Property bit 0x8000 (the H bit, as in V7): a closed element is a hole.
+  bool get hole => props & 0x8000 != 0;
   int get style => i32(44);
   int get weight => u32(48);
   int get color => u32(52);
@@ -346,6 +350,7 @@ class DgnV8Reader {
     }
     final spaces = <_Model, List<CadEntity>>{};
     final referenced = <_Model, List<CadEntity>>{};
+    final hidden = <_Model, Set<String>>{};
     for (final m in models) {
       _scale = m.uorPerMaster;
       // Paper-like models (mm, cm) get plot-sized dashes; for models in
@@ -359,6 +364,7 @@ class DgnV8Reader {
         final record = <_Converted>[];
         final all = spaces[m] = _convertAll(m.graphics, record);
         _skipLevels = levels.cast<int>().toSet();
+        hidden[m] = {for (final id in _skipLevels) _levelName(id)};
         referenced[m] = _convertAllAgain(m.graphics, all, record);
         _skipLevels = const {};
       }
@@ -401,7 +407,12 @@ class DgnV8Reader {
             (i) => i.block.startsWith('*Model_'),
           ),
         );
-        _blocks[m.refBlockName] = CadBlock(m.refBlockName, entities: ref);
+        _blocks[m.refBlockName] = CadBlock(
+          m.refBlockName,
+          entities: ref,
+          viewOf: m.blockName,
+          hiddenLayers: hidden[m]!,
+        );
       }
     }
 
@@ -847,10 +858,24 @@ class DgnV8Reader {
     List<_Converted> record,
   ) {
     final out = <CadEntity>[];
+    final hidden = {for (final id in _skipLevels) _levelName(id)};
     for (var i = 0; i < els.length; i++) {
       final e = els[i];
       if (_onLevels(e, _skipLevels)) {
+        final start = out.length;
         _convertOne(e, out);
+        if (_splitsByLayer(e)) {
+          // Keep the first conversion's objects where only whole ones were
+          // skipped: an edit finds them in both lists by identity.
+          final r = record[i];
+          final kept = [
+            for (final x in first.getRange(r.start, r.end))
+              if (!hidden.contains(x.props.layer)) x,
+          ];
+          if (kept.length == out.length - start) {
+            out.replaceRange(start, out.length, kept);
+          }
+        }
         continue;
       }
       final r = record[i];
@@ -862,6 +887,14 @@ class DgnV8Reader {
     }
     return out;
   }
+
+  /// Whether skipping levels inside [e] leaves out whole objects, rather
+  /// than changing one made of several elements (a complex chain).
+  bool _splitsByLayer(_El e) => switch (e.type) {
+    _ when _skipLevels.contains(e.level) => true,
+    _T.cellHeader || _T.textNode => e.children.every(_splitsByLayer),
+    _ => !_onLevels(e, _skipLevels),
+  };
 
   /// Whether [e] or any element nested in it is on one of [levels].
   static bool _onLevels(_El e, Set<int> levels) {
@@ -943,6 +976,7 @@ class DgnV8Reader {
     }
     switch (e.type) {
       case _T.cellHeader:
+        return _cell(e);
       case _T.textNode:
         // Components are stored in design coordinates.
         return _convertAll(e.children);
@@ -998,7 +1032,7 @@ class DgnV8Reader {
               return el.center + a * math.cos(t) + b * math.sin(t);
             }(),
         ];
-        final fill = _fill(e, p, pts);
+        final fill = _fill(e, p, _loop(pts));
         return [?fill, el];
       case _T.arc:
         return [_arc(e, p)];
@@ -1023,58 +1057,93 @@ class DgnV8Reader {
   /// linkage (id 0x0041, colour in the byte at +8, as in V7).
   List<CadEntity> _closed(_El e, CadEntityProps p, List<CadVec3> pts) {
     final outline = _poly(p, pts, closed: true);
-    final fill = _fill(e, p, pts);
+    final fill = _fill(e, p, _loop(pts));
     return [?fill, outline];
   }
 
   /// A solid fill from a fill linkage (id 0x0041: a u32 at +4 then the
   /// fill colour at +8, 0xFFFFFFFF meaning the element's own colour).
-  CadHatch? _fill(_El e, CadEntityProps p, List<CadVec3> pts) {
+  CadHatch? _fill(_El e, CadEntityProps p, List<CadPolylineVertex> loop) {
     int? fill;
     for (final l in e.linkages) {
       if (l.id == 0x0041) fill = e.u32(l.at + 8);
     }
-    if (fill == null || pts.length < 3 || e.props & 0x8000 != 0) return null;
+    if (fill == null || loop.isEmpty || e.hole) return null;
     return CadHatch(
       CadEntityProps(
         layer: p.layer,
         color: fill == 0xFFFFFFFF ? p.color : _rgb(fill),
       ),
-      loops: [
-        [for (final v in pts) CadPolylineVertex(v.x, v.y)],
-      ],
+      loops: [loop],
       solid: true,
-      elevation: pts.first.z,
+      elevation: loop.first.z,
     );
   }
 
+  /// A fill boundary; empty for fewer than three points.
+  static List<CadPolylineVertex> _loop(List<CadVec3> pts) => pts.length < 3
+      ? const []
+      : [for (final v in pts) CadPolylineVertex(v.x, v.y, z: v.z)];
+
+  /// The components of a cell. Closed elements marked as holes are cut out
+  /// of the filled one right before them, as in V7's grouped holes; in the
+  /// samples such a cell can go on with separate outlines (the logos of a
+  /// title block: a filled ring, then its two circles).
+  List<CadEntity> _cell(_El cell) {
+    final out = <CadEntity>[];
+    // Where the fill that holes are cut from is in [out].
+    int? solid;
+    for (final e in cell.children) {
+      final ents = _convertAll([e]);
+      final closed =
+          e.type == _T.shape ||
+          e.type == _T.complexShape ||
+          e.type == _T.ellipse;
+      if (!closed || !e.hole) {
+        solid = closed && ents.firstOrNull is CadHatch ? out.length : null;
+      } else if (solid != null) {
+        final fill = out[solid] as CadHatch;
+        final hole = (DgnPath()..addAll(ents)).loop();
+        out[solid] = CadHatch(
+          fill.props,
+          loops: [...fill.loops, if (hole.isNotEmpty) hole],
+          solid: true,
+          elevation: fill.elevation,
+        );
+      }
+      out.addAll(ents);
+    }
+    return out;
+  }
+
+  /// A complex chain or shape: its components are the edges of one path.
+  ///
+  /// A component that is closed or isn't an edge at all (a letter inside a
+  /// logo) draws on its own: joining it to the path would run stray lines
+  /// from one component to the next.
   List<CadEntity> _complex(_El header) {
     final p = _props(header);
-    final pts = <CadVec3>[];
+    final path = DgnPath();
     final other = <CadEntity>[];
-    void append(List<CadVec3> more) {
-      if (more.isEmpty) return;
-      if (pts.isNotEmpty && pts.last == more.first) {
-        pts.addAll(more.skip(1));
-      } else {
-        pts.addAll(more);
+    final only = header.children.length == 1;
+    for (final child in header.children) {
+      final edge = switch (child.type) {
+        _T.line ||
+        _T.lineString ||
+        _T.curve ||
+        _T.arc ||
+        _T.bsplineCurve ||
+        _T.complexChain => true,
+        _T.shape || _T.ellipse => only,
+        _ => false,
+      };
+      for (final ent in _convertAll([child])) {
+        if (!edge || !path.add(ent)) other.add(ent);
       }
     }
-
-    for (final ent in _convertAll(header.children)) {
-      switch (ent) {
-        case CadLine(:final start, :final end):
-          append([start, end]);
-        case CadPolyline(:final vertices):
-          append([for (final v in vertices) CadVec3(v.x, v.y, v.z)]);
-        default:
-          other.add(ent);
-      }
-    }
-    if (header.type == _T.complexShape && other.isEmpty && pts.length > 2) {
-      return _closed(header, p, pts);
-    }
-    return [if (pts.length > 1) _poly(p, pts), ...other];
+    final closed = header.type == _T.complexShape;
+    final fill = closed ? _fill(header, p, path.loop()) : null;
+    return [?fill, ...path.outline(p, closed: closed), ...other];
   }
 
   /// A B-spline curve: a header (type 27) with its poles (21) and
@@ -1155,10 +1224,12 @@ class DgnV8Reader {
   }
 
   /// Rotation matrix columns (x axis, y axis, normal) from a quaternion
-  /// stored w, x, y, z (identity is 1, 0, 0, 0 in GDAL's test file).
+  /// stored w, x, y, z (identity is 1, 0, 0, 0 in GDAL's test file). It
+  /// holds the inverse rotation, from design to element axes: only then do
+  /// the arcs in the samples' title block logos meet the lines next to them.
   (CadVec3, CadVec3, CadVec3) _quat(_El e, int at) {
-    final w = e.f64(at), x = e.f64(at + 8), y = e.f64(at + 16);
-    final z = e.f64(at + 24);
+    final w = e.f64(at), x = -e.f64(at + 8), y = -e.f64(at + 16);
+    final z = -e.f64(at + 24);
     final ax = CadVec3(
       1 - 2 * (y * y + z * z),
       2 * (x * y + w * z),
@@ -1294,37 +1365,202 @@ class DgnV8Reader {
     );
   }
 
-  /// Wire-note terminators: dimensions (kind 8 or 9 in the byte at 0x84)
-  /// whose two points are an arrow tip on a wire (x, y, z from 0x130) and a
-  /// point back along the note's leader (from 0x160, after a record
-  /// marker FFFF at 0x158). The plots draw a filled arrowhead there, as
-  /// long as the two points are apart and 0.4 times as wide. Other
-  /// dimension kinds are not drawn yet.
+  /// Note leaders and linear dimensions.
+  ///
+  /// 0x84 is 8, 9 or 11, by the version that wrote the element, and 0x85
+  /// the dimension type: 0x35 a note's leader, 0x01 a linear dimension.
+  /// Other types are not drawn yet. 0x87 is the point count, and 48-byte
+  /// point records follow from 0x130 (x, y, z, then see [_linearDimension];
+  /// at 0x28 a text index, FFFF for none, and flags).
   List<CadEntity>? _dimension(_El e, CadEntityProps p) {
-    final kind = e.u8(0x84);
-    if ((kind != 8 && kind != 9) || e.u16(0x158) != 0xFFFF) return null;
-    final tip = _pt(e, 0x130, e.is3d);
-    final back = _pt(e, 0x160, e.is3d);
-    final dir = back - tip;
-    final length = dir.length;
-    if (length == 0 || !length.isFinite) return null;
-    final side = CadVec3(-dir.y, dir.x) * (0.2);
-    final a = back + side, b = back - side;
+    final version = e.u8(0x84);
+    if (version != 8 && version != 9 && version != 11) return null;
+    final n = e.u8(0x87);
+    if (n < 2 || !e.has(0x130, n * 48) || e.u16(0x158) != 0xFFFF) return null;
+    final points = [for (var i = 0; i < n; i++) _pt(e, 0x130 + i * 48, e.is3d)];
+    if (points.any((v) => !v.length.isFinite)) return null;
+    return switch (e.u8(0x85)) {
+      0x35 => _noteLeader(e, p, points),
+      // How a 3D dimension stores its axes isn't known.
+      0x01 when !e.is3d => _linearDimension(e, p, points),
+      _ => null,
+    };
+  }
+
+  /// A note's leader: [points] from the arrow tip to the note.
+  List<CadEntity>? _noteLeader(_El e, CadEntityProps p, List<CadVec3> points) {
+    final leader = points[1] - points[0];
+    final length = leader.length;
+    if (length == 0) return null;
     return [
-      CadHatch(
-        p,
-        loops: [
-          [
-            CadPolylineVertex(tip.x, tip.y),
-            CadPolylineVertex(a.x, a.y),
-            CadPolylineVertex(b.x, b.y),
-          ],
-        ],
-        solid: true,
-        elevation: tip.z,
-      ),
-      CadLine(p, start: tip, end: back),
+      ?_arrowhead(e, p, points[0], leader * (1 / length)),
+      if (points.length == 2)
+        CadLine(p, start: points[0], end: points[1])
+      else
+        _poly(p, points),
     ];
+  }
+
+  /// The filled arrowhead of dimension [e] with its [tip] at one end and
+  /// its body towards the unit vector [dir].
+  ///
+  /// The size is stored, whatever the length of the line it ends: 0xE8 its
+  /// length and 0xF0 its full width, in UORs. Measured on the plots of
+  /// leaders from 1.6 to 22 mm long: 1800 by 900 plots as 1.8 by 0.9 mm
+  /// and 2500 by 833 as 2.5 by 0.83 mm.
+  CadHatch? _arrowhead(_El e, CadEntityProps p, CadVec3 tip, CadVec3 dir) {
+    final length = e.f64(0xE8) / _scale;
+    final width = e.f64(0xF0) / _scale;
+    if (!length.isFinite || !width.isFinite || length <= 0 || width <= 0) {
+      return null;
+    }
+    final base = tip + dir * length;
+    final side = CadVec3(-dir.y, dir.x) * (width / 2);
+    final a = base + side, b = base - side;
+    return CadHatch(
+      p,
+      loops: [
+        [
+          CadPolylineVertex(tip.x, tip.y),
+          CadPolylineVertex(a.x, a.y),
+          CadPolylineVertex(b.x, b.y),
+        ],
+      ],
+      solid: true,
+      elevation: tip.z,
+    );
+  }
+
+  /// A linear dimension, or a chain of them, measuring between successive
+  /// [points].
+  ///
+  /// Checked against the plots of three drawings: 0x78 the scale from
+  /// drawing to measured lengths; 0x98 and 0xA0 the text's width and
+  /// height; 0xC0 and 0xC8 the witness lines' gap and overshoot (always
+  /// equal, so which is which is a guess), 0xD0 and 0xD8 the text's margins
+  /// (likewise), 0xE0 the length of a line outside the witness lines;
+  /// 0x110-0x128 a 2x2 matrix with the measured direction and the direction
+  /// towards the dimension line as its columns. A point record has at 0x18
+  /// the first point's distance to the dimension line, and for later points
+  /// the place of the text (see below).
+  List<CadEntity>? _linearDimension(
+    _El e,
+    CadEntityProps p,
+    List<CadVec3> points,
+  ) {
+    final along = CadVec3(e.f64(0x110), e.f64(0x120));
+    final away = CadVec3(e.f64(0x118), e.f64(0x128));
+    final offset = e.f64(0x148) / _scale;
+    if ((along.length - 1).abs() > 1e-3 ||
+        (away.length - 1).abs() > 1e-3 ||
+        !offset.isFinite) {
+      return null;
+    }
+    double size(int at) {
+      final v = e.f64(at) / _scale;
+      return v.isFinite && v > 0 ? v : 0;
+    }
+
+    final gap = size(0xC0), overshoot = size(0xC8);
+    final margin = size(0xD0), outside = size(0xE0);
+    final textWidth = size(0x98), textHeight = size(0xA0);
+
+    // Each point carried to the dimension line.
+    final onLine = [
+      for (final v in points)
+        v + away * (offset - (v - points.first).dot(away)),
+    ];
+    final out = <CadEntity>[];
+    for (final (i, v) in points.indexed) {
+      final distance = (onLine[i] - v).dot(away);
+      final dir = away * (distance < 0 ? -1.0 : 1.0);
+      out.add(
+        CadLine(p, start: v + dir * gap, end: onLine[i] + dir * overshoot),
+      );
+    }
+
+    // Text reads left to right, or bottom to top.
+    var angle = math.atan2(along.y, along.x);
+    final flipped = angle > math.pi / 2 + 1e-6 || angle <= -math.pi / 2 + 1e-6;
+    if (flipped) angle += angle > 0 ? -math.pi : math.pi;
+    final up = CadVec3(-math.sin(angle), math.cos(angle));
+
+    for (var i = 1; i < points.length; i++) {
+      final a = onLine[i - 1], b = onLine[i];
+      final measured = (b - a).dot(along);
+      final length = measured.abs();
+      if (length == 0) continue;
+      final dir = along * measured.sign;
+      final record = 0x130 + i * 48;
+      final label = _dimensionLabel(
+        e,
+        points.length,
+        e.u16(record + 0x28),
+        length,
+      );
+
+      // Arrowheads go outside when the element says so, or when they and
+      // the text don't fit. Digits in the plots are 0.74 of the text width.
+      final forced = e.u8(0x10B) & 0x80 != 0;
+      final fits = length >= 2 * outside + label.length * textWidth * 0.74;
+      final inside = !forced && fits;
+      final reach = inside ? CadVec3.zero : dir * outside;
+      out
+        ..add(CadLine(p, start: a - reach, end: b + reach))
+        ..addAll([
+          ?_arrowhead(e, p, a, inside ? dir : dir * -1),
+          ?_arrowhead(e, p, b, inside ? dir * -1 : dir),
+        ]);
+      if (label.isEmpty || textHeight == 0 || textWidth == 0) continue;
+
+      // Above the middle of the line, unless bit 0x80 of the flags is
+      // clear: then the text was moved, and starts a margin past the
+      // stored distance from the first point.
+      final centred = e.u8(record + 0x2A) & 0x80 != 0;
+      final moved = e.f64(record + 0x18) / _scale + margin;
+      if (!centred && !moved.isFinite) continue;
+      final at = (centred ? (a + b) * 0.5 : a + along * moved) + up * margin;
+      out.add(
+        CadText(
+          p,
+          text: label,
+          position: at,
+          alignPoint: at,
+          height: textHeight,
+          rotation: angle,
+          widthFactor: (textWidth / textHeight).clamp(0.05, 20.0),
+          hAlign: centred
+              ? CadTextHAlign.center
+              : flipped
+              ? CadTextHAlign.right
+              : CadTextHAlign.left,
+        ),
+      );
+    }
+    return out;
+  }
+
+  /// The label of a measured [length]: the measurement, or the text typed
+  /// in its place, where `*` stands for the measurement.
+  ///
+  /// A typed text is at 0x60 past the [n] point records. Only elements with
+  /// one were seen (index 0), so others are left out rather than guessed.
+  String _dimensionLabel(_El e, int n, int textIndex, double length) {
+    final tail = 0x130 + n * 48;
+    final scale = e.f64(0x78);
+    var value = '';
+    if (scale.isFinite && scale > 0) {
+      // 0x11 at 0x2C past the points is on every sample, all labelled in
+      // whole units. Other formats aren't known: keep two decimals.
+      final v = length * scale;
+      value = e.u32(tail + 0x2C) == 0x11
+          ? v.toStringAsFixed(0)
+          : v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+    }
+    if (textIndex == 0xFFFF) return value;
+    if (textIndex != 0) return '';
+    final at = tail + 0x60;
+    return e._string(at, e.linkageStart - at).trim().replaceAll('*', value);
   }
 
   /// A multiline, drawn as its work line (the offset lines of its profile

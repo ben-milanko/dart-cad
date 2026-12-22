@@ -98,6 +98,41 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Desbloquear capa';
 
   @override
+  String get freezeLayer => 'Inutilizar';
+
+  @override
+  String get thawLayer => 'Reutilizar';
+
+  @override
+  String get renameLayer => 'Cambiar nombre';
+
+  @override
+  String get deleteLayer => 'Suprimir';
+
+  @override
+  String get deleteLayerBlocked =>
+      'No se pueden suprimir la capa 0, la capa actual ni las capas en uso';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Inutilizada: oculta, junto con los bloques situados en ella';
+
+  @override
+  String get undoFreezeLayer => 'Inutilizar capa';
+
+  @override
+  String get undoThawLayer => 'Reutilizar capa';
+
+  @override
+  String get undoRenameLayer => 'Cambiar nombre de capa';
+
+  @override
+  String get undoDeleteLayer => 'Suprimir capa';
+
+  @override
+  String get undoLayerVisibility => 'Visibilidad de capas';
+
+  @override
   String get colorByLayer => 'PorCapa';
 
   @override
@@ -227,6 +262,21 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get entityImage => 'Imagen';
+
+  @override
+  String get entityWipeout => 'Cobertura';
+
+  @override
+  String get entityMultiline => 'Línea múltiple';
+
+  @override
+  String get entityConstructionLine => 'Línea auxiliar';
+
+  @override
+  String get entityRay => 'Rayo';
+
+  @override
+  String get entityTolerance => 'Tolerancia';
 
   @override
   String get commandLine => 'Línea';
@@ -799,4 +849,45 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Edición con pinzamientos';
+
+  @override
+  String get promptAreaObject => 'Seleccione un objeto cerrado';
+
+  @override
+  String get keywordObject => 'Objeto';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Área $area, perímetro $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Área total $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'Ese objeto no está cerrado, así que no tiene área.';
+
+  @override
+  String get helpArea => 'Mide un área y su perímetro';
+
+  @override
+  String get helpFind => 'Busca texto en el dibujo';
+
+  @override
+  String get findHint => 'Buscar texto';
+
+  @override
+  String get findNoMatches => 'Sin resultados';
+
+  @override
+  String get findPrevious => 'Resultado anterior (Shift+Enter)';
+
+  @override
+  String get findNext => 'Resultado siguiente (Enter)';
+
+  @override
+  String get findClose => 'Cerrar (Esc)';
 }

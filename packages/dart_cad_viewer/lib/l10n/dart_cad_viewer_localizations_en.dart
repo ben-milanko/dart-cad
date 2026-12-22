@@ -97,6 +97,41 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'Unlock layer';
 
   @override
+  String get freezeLayer => 'Freeze';
+
+  @override
+  String get thawLayer => 'Thaw';
+
+  @override
+  String get renameLayer => 'Rename';
+
+  @override
+  String get deleteLayer => 'Delete';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Layer 0, the current layer and layers in use can\'t be deleted';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Frozen: hidden, with the blocks placed on it';
+
+  @override
+  String get undoFreezeLayer => 'Freeze layer';
+
+  @override
+  String get undoThawLayer => 'Thaw layer';
+
+  @override
+  String get undoRenameLayer => 'Rename layer';
+
+  @override
+  String get undoDeleteLayer => 'Delete layer';
+
+  @override
+  String get undoLayerVisibility => 'Layer visibility';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override
@@ -226,6 +261,21 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get entityImage => 'Image';
+
+  @override
+  String get entityWipeout => 'Wipeout';
+
+  @override
+  String get entityMultiline => 'Multiline';
+
+  @override
+  String get entityConstructionLine => 'Construction Line';
+
+  @override
+  String get entityRay => 'Ray';
+
+  @override
+  String get entityTolerance => 'Tolerance';
 
   @override
   String get commandLine => 'Line';
@@ -786,6 +836,47 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Grip edit';
+
+  @override
+  String get promptAreaObject => 'Select a closed object';
+
+  @override
+  String get keywordObject => 'Object';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Area $area, perimeter $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Total area $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'That object isn\'t closed, so it has no area.';
+
+  @override
+  String get helpArea => 'Measure an area and its perimeter';
+
+  @override
+  String get helpFind => 'Find text in the drawing';
+
+  @override
+  String get findHint => 'Find text';
+
+  @override
+  String get findNoMatches => 'No matches';
+
+  @override
+  String get findPrevious => 'Previous match (Shift+Enter)';
+
+  @override
+  String get findNext => 'Next match (Enter)';
+
+  @override
+  String get findClose => 'Close (Esc)';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -877,6 +968,41 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get undoUnlockLayer => 'Unlock layer';
 
   @override
+  String get freezeLayer => 'Freeze';
+
+  @override
+  String get thawLayer => 'Thaw';
+
+  @override
+  String get renameLayer => 'Rename';
+
+  @override
+  String get deleteLayer => 'Delete';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Layer 0, the current layer and layers in use can\'t be deleted';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Frozen: hidden, with the blocks placed on it';
+
+  @override
+  String get undoFreezeLayer => 'Freeze layer';
+
+  @override
+  String get undoThawLayer => 'Thaw layer';
+
+  @override
+  String get undoRenameLayer => 'Rename layer';
+
+  @override
+  String get undoDeleteLayer => 'Delete layer';
+
+  @override
+  String get undoLayerVisibility => 'Layer visibility';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override
@@ -1006,6 +1132,21 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get entityImage => 'Image';
+
+  @override
+  String get entityWipeout => 'Wipeout';
+
+  @override
+  String get entityMultiline => 'Multiline';
+
+  @override
+  String get entityConstructionLine => 'Construction Line';
+
+  @override
+  String get entityRay => 'Ray';
+
+  @override
+  String get entityTolerance => 'Tolerance';
 
   @override
   String get commandLine => 'Line';
@@ -1566,6 +1707,47 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get undoGripEdit => 'Grip edit';
+
+  @override
+  String get promptAreaObject => 'Select a closed object';
+
+  @override
+  String get keywordObject => 'Object';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Area $area, perimeter $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Total area $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'That object isn\'t closed, so it has no area.';
+
+  @override
+  String get helpArea => 'Measure an area and its perimeter';
+
+  @override
+  String get helpFind => 'Find text in the drawing';
+
+  @override
+  String get findHint => 'Find text';
+
+  @override
+  String get findNoMatches => 'No matches';
+
+  @override
+  String get findPrevious => 'Previous match (Shift+Enter)';
+
+  @override
+  String get findNext => 'Next match (Enter)';
+
+  @override
+  String get findClose => 'Close (Esc)';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -1657,6 +1839,41 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get undoUnlockLayer => 'Unlock layer';
 
   @override
+  String get freezeLayer => 'Freeze';
+
+  @override
+  String get thawLayer => 'Thaw';
+
+  @override
+  String get renameLayer => 'Rename';
+
+  @override
+  String get deleteLayer => 'Delete';
+
+  @override
+  String get deleteLayerBlocked =>
+      'Layer 0, the current layer and layers in use can\'t be deleted';
+
+  @override
+  String get frozenLayerTooltip =>
+      'Frozen: hidden, with the blocks placed on it';
+
+  @override
+  String get undoFreezeLayer => 'Freeze layer';
+
+  @override
+  String get undoThawLayer => 'Thaw layer';
+
+  @override
+  String get undoRenameLayer => 'Rename layer';
+
+  @override
+  String get undoDeleteLayer => 'Delete layer';
+
+  @override
+  String get undoLayerVisibility => 'Layer visibility';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override
@@ -1786,6 +2003,21 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get entityImage => 'Image';
+
+  @override
+  String get entityWipeout => 'Wipeout';
+
+  @override
+  String get entityMultiline => 'Multiline';
+
+  @override
+  String get entityConstructionLine => 'Construction Line';
+
+  @override
+  String get entityRay => 'Ray';
+
+  @override
+  String get entityTolerance => 'Tolerance';
 
   @override
   String get commandLine => 'Line';
@@ -2346,4 +2578,45 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get undoGripEdit => 'Grip edit';
+
+  @override
+  String get promptAreaObject => 'Select a closed object';
+
+  @override
+  String get keywordObject => 'Object';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Area $area, perimeter $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Total area $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'That object isn\'t closed, so it has no area.';
+
+  @override
+  String get helpArea => 'Measure an area and its perimeter';
+
+  @override
+  String get helpFind => 'Find text in the drawing';
+
+  @override
+  String get findHint => 'Find text';
+
+  @override
+  String get findNoMatches => 'No matches';
+
+  @override
+  String get findPrevious => 'Previous match (Shift+Enter)';
+
+  @override
+  String get findNext => 'Next match (Enter)';
+
+  @override
+  String get findClose => 'Close (Esc)';
 }

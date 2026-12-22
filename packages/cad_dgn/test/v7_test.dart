@@ -464,6 +464,40 @@ void main() {
     expect(m[5], isA<CadPoint>());
   });
 
+  test('complex shapes with curved edges are filled', () {
+    Uint8List part(int type, int size, void Function(V7Body) body) =>
+        v7Element(type: type, size: size, complex: true, body: body);
+    final d = _read([
+      v7Element(
+        type: 14,
+        size: 44,
+        body: (w) => w.u16(38, 4),
+        linkages: v7FillLinkage(2),
+      ),
+      // A half circle on the x axis, closed by a line.
+      part(16, 80, (w) {
+        w.s32(40, 180 * 360000);
+        w.vax(44, 1000);
+        w.vax(52, 1000);
+      }),
+      _line((-1000, 0), (1000, 0), complex: true),
+      // A closed component isn't an edge, and neither is text.
+      _lineString([(0, 0), (9000, 0), (0, 9000)], type: 6, complex: true),
+      v7Element(type: 99, size: 44, complex: true),
+    ]);
+    final m = d.modelSpace;
+    expect(m.map((e) => e.runtimeType), [
+      CadHatch,
+      CadEllipse,
+      CadPolyline,
+      CadPolyline,
+    ]);
+    final loop = (m[0] as CadHatch).loops.single;
+    expect(loop.length, 3);
+    expect(loop.first.bulge, isNot(0));
+    expect((m[2] as CadPolyline).vertices.length, 2);
+  });
+
   test('skipped elements: deleted, invisible, construction, cells', () {
     final d = _read([
       v7Element(type: 3, size: 52, deleted: true),
