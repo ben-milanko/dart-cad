@@ -85,6 +85,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Parts of this file could not be read and will be lost.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Changes that can\'t be saved as DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Saving as DGN is new. Check the saved file in MicroStation before you rely on it.';
+
+  @override
   String get saveCopy => 'Save a copy…';
 
   @override
@@ -98,6 +107,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dxfFileType => 'DXF drawing';
+
+  @override
+  String get dgnFileType => 'DGN drawing';
 
   @override
   String get drawingsFileType => 'Drawings';
@@ -230,6 +242,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Save as DXF…';
+
+  @override
+  String get saveAsDgn => 'Save as DGN…';
 
   @override
   String get addShxFonts => 'Add SHX fonts…';
@@ -1253,6 +1268,15 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
       'Parts of this file could not be read and will be lost.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Changes that can\'t be saved as DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Saving as DGN is new. Check the saved file in MicroStation before you rely on it.';
+
+  @override
   String get saveCopy => 'Save a copy…';
 
   @override
@@ -1266,6 +1290,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get dxfFileType => 'DXF drawing';
+
+  @override
+  String get dgnFileType => 'DGN drawing';
 
   @override
   String get drawingsFileType => 'Drawings';
@@ -1398,6 +1425,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get saveAsDxf => 'Save as DXF…';
+
+  @override
+  String get saveAsDgn => 'Save as DGN…';
 
   @override
   String get addShxFonts => 'Add SHX fonts…';
@@ -2421,6 +2451,15 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
       'Parts of this file could not be read and will be lost.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Changes that can\'t be saved as DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Saving as DGN is new. Check the saved file in MicroStation before you rely on it.';
+
+  @override
   String get saveCopy => 'Save a copy…';
 
   @override
@@ -2434,6 +2473,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get dxfFileType => 'DXF drawing';
+
+  @override
+  String get dgnFileType => 'DGN drawing';
 
   @override
   String get drawingsFileType => 'Drawings';
@@ -2566,6 +2608,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get saveAsDxf => 'Save as DXF…';
+
+  @override
+  String get saveAsDgn => 'Save as DGN…';
 
   @override
   String get addShxFonts => 'Add SHX fonts…';

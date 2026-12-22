@@ -512,16 +512,14 @@ void main() {
       v7Element(type: 99, size: 44, complex: true),
     ]);
     final m = d.modelSpace;
-    expect(m.map((e) => e.runtimeType), [
-      CadHatch,
-      CadEllipse,
-      CadPolyline,
-      CadPolyline,
-    ]);
+    expect(m.map((e) => e.runtimeType), [CadHatch, CadPolyline, CadPolyline]);
     final loop = (m[0] as CadHatch).loops.single;
     expect(loop.length, 3);
     expect(loop.first.bulge, isNot(0));
-    expect((m[2] as CadPolyline).vertices.length, 2);
+    // The half circle is one segment to edit.
+    final outline = m[1] as CadPolyline;
+    expect(outline.closed, isTrue);
+    expect(outline.vertices.map((v) => v.bulge), [closeTo(1, 1e-9), 0]);
   });
 
   test('skipped elements: deleted, invisible, construction, cells', () {
