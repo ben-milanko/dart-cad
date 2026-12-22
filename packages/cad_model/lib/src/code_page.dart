@@ -41,6 +41,13 @@ sealed class CadCodePage {
   static final _korean = _DoubleByte('Windows-949', cp949);
   static final _traditionalChinese = _DoubleByte('Windows-950', cp950);
 
+  /// The byte, or the two bytes as one number, that [rune] is in this page;
+  /// null when it isn't in it.
+  int? encode(int rune) => rune < 0x80 ? rune : _codes[rune];
+
+  /// Codes of the characters above ASCII, made when first asked for.
+  Map<int, int> get _codes;
+
   /// Decodes [bytes]. Undefined bytes become U+FFFD.
   String decode(Uint8List bytes);
 
@@ -72,6 +79,14 @@ sealed class CadCodePage {
 class _SingleByte extends CadCodePage {
   const _SingleByte(super.name, this._high) : super._();
 
+  static final _reverse = Expando<Map<int, int>>();
+
+  @override
+  Map<int, int> get _codes => _reverse[this] ??= {
+    for (var c = 0xFF; c >= 0x80; c--)
+      if (_high.codeUnitAt(c - 0x80) != 0xFFFD) _high.codeUnitAt(c - 0x80): c,
+  };
+
   /// The characters for bytes 0x80-0xFF. Bytes a page leaves undefined are
   /// C1 controls below 0xA0, as Windows decodes them, and U+FFFD above.
   final String _high;
@@ -97,6 +112,23 @@ class _DoubleByte extends CadCodePage {
   late final Uint16List _table = _unpack(_packed);
 
   static const _trails = 191;
+
+  // The first of two codes for the same character wins.
+  @override
+  late final Map<int, int> _codes = () {
+    final out = <int, int>{};
+    for (var i = 0; i < _table.length; i++) {
+      if (_table[i] == 0) continue;
+      final pair = i - 128;
+      out.putIfAbsent(
+        _table[i],
+        () => i < 128
+            ? i + 0x80
+            : (0x81 + pair ~/ _trails) << 8 | (0x40 + pair % _trails),
+      );
+    }
+    return out;
+  }();
 
   /// Reads the format cjk_tables.dart describes.
   static Uint16List _unpack(String packed) {

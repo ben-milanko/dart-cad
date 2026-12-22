@@ -238,6 +238,29 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saveAsDxf => 'Сохранить как DXF…';
 
   @override
+  String get addShxFonts => 'Добавить шрифты SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Добавлено $countString шрифта SHX',
+      many: 'Добавлено $countString шрифтов SHX',
+      few: 'Добавлено $countString шрифта SHX',
+      one: 'Добавлен $countString шрифт SHX',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Среди этих файлов нет шрифтов SHX';
+
+  @override
   String get language => 'Язык';
 
   @override
@@ -813,4 +836,51 @@ class AppLocalizationsRu extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'Не удалось напечатать: $error';
   }
+
+  @override
+  String get sheetBase => 'Основание';
+
+  @override
+  String get sheetAddHem => 'Добавить подгибку';
+
+  @override
+  String get sheetStartMiter => 'Скос в начале';
+
+  @override
+  String get sheetEndMiter => 'Скос в конце';
+
+  @override
+  String get sheetReliefWidth => 'Ширина освобождения';
+
+  @override
+  String get sheetReliefDepth => 'Глубина освобождения';
+
+  @override
+  String get sheetMeasure => 'Длина от';
+
+  @override
+  String get sheetMeasureOutside => 'Наружные грани';
+
+  @override
+  String get sheetMeasureTangent => 'Конец сгиба';
+
+  @override
+  String get sheetHoles => 'Отверстия';
+
+  @override
+  String sheetHole(int number) {
+    return 'Отверстие $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Круглое отверстие';
+
+  @override
+  String get sheetRectangularHole => 'Прямоугольное отверстие';
+
+  @override
+  String get sheetDeleteHole => 'Удалить отверстие';
+
+  @override
+  String get sheetWidth => 'Ширина';
 }

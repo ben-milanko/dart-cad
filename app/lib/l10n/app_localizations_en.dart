@@ -232,6 +232,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAsDxf => 'Save as DXF…';
 
   @override
+  String get addShxFonts => 'Add SHX fonts…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX fonts added',
+      one: '1 SHX font added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'None of those files is an SHX font';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -802,6 +823,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'Could not print: $error';
   }
+
+  @override
+  String get sheetBase => 'Base';
+
+  @override
+  String get sheetAddHem => 'Add hem';
+
+  @override
+  String get sheetStartMiter => 'Start miter';
+
+  @override
+  String get sheetEndMiter => 'End miter';
+
+  @override
+  String get sheetReliefWidth => 'Relief width';
+
+  @override
+  String get sheetReliefDepth => 'Relief depth';
+
+  @override
+  String get sheetMeasure => 'Length from';
+
+  @override
+  String get sheetMeasureOutside => 'Outside faces';
+
+  @override
+  String get sheetMeasureTangent => 'End of bend';
+
+  @override
+  String get sheetHoles => 'Holes';
+
+  @override
+  String sheetHole(int number) {
+    return 'Hole $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Round hole';
+
+  @override
+  String get sheetRectangularHole => 'Rectangular hole';
+
+  @override
+  String get sheetDeleteHole => 'Delete hole';
+
+  @override
+  String get sheetWidth => 'Width';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1028,6 +1096,27 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get saveAsDxf => 'Save as DXF…';
 
   @override
+  String get addShxFonts => 'Add SHX fonts…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX fonts added',
+      one: '1 SHX font added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'None of those files is an SHX font';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -1598,6 +1687,53 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String couldNotPrint(String error) {
     return 'Could not print: $error';
   }
+
+  @override
+  String get sheetBase => 'Base';
+
+  @override
+  String get sheetAddHem => 'Add hem';
+
+  @override
+  String get sheetStartMiter => 'Start mitre';
+
+  @override
+  String get sheetEndMiter => 'End mitre';
+
+  @override
+  String get sheetReliefWidth => 'Relief width';
+
+  @override
+  String get sheetReliefDepth => 'Relief depth';
+
+  @override
+  String get sheetMeasure => 'Length from';
+
+  @override
+  String get sheetMeasureOutside => 'Outside faces';
+
+  @override
+  String get sheetMeasureTangent => 'End of bend';
+
+  @override
+  String get sheetHoles => 'Holes';
+
+  @override
+  String sheetHole(int number) {
+    return 'Hole $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Round hole';
+
+  @override
+  String get sheetRectangularHole => 'Rectangular hole';
+
+  @override
+  String get sheetDeleteHole => 'Delete hole';
+
+  @override
+  String get sheetWidth => 'Width';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -1824,6 +1960,27 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get saveAsDxf => 'Save as DXF…';
 
   @override
+  String get addShxFonts => 'Add SHX fonts…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX fonts added',
+      one: '1 SHX font added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'None of those files is an SHX font';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -2394,4 +2551,51 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String couldNotPrint(String error) {
     return 'Could not print: $error';
   }
+
+  @override
+  String get sheetBase => 'Base';
+
+  @override
+  String get sheetAddHem => 'Add hem';
+
+  @override
+  String get sheetStartMiter => 'Start mitre';
+
+  @override
+  String get sheetEndMiter => 'End mitre';
+
+  @override
+  String get sheetReliefWidth => 'Relief width';
+
+  @override
+  String get sheetReliefDepth => 'Relief depth';
+
+  @override
+  String get sheetMeasure => 'Length from';
+
+  @override
+  String get sheetMeasureOutside => 'Outside faces';
+
+  @override
+  String get sheetMeasureTangent => 'End of bend';
+
+  @override
+  String get sheetHoles => 'Holes';
+
+  @override
+  String sheetHole(int number) {
+    return 'Hole $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Round hole';
+
+  @override
+  String get sheetRectangularHole => 'Rectangular hole';
+
+  @override
+  String get sheetDeleteHole => 'Delete hole';
+
+  @override
+  String get sheetWidth => 'Width';
 }

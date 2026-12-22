@@ -235,6 +235,29 @@ class AppLocalizationsPl extends AppLocalizations {
   String get saveAsDxf => 'Zapisz jako DXF…';
 
   @override
+  String get addShxFonts => 'Dodaj czcionki SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dodano $countString czcionki SHX',
+      many: 'Dodano $countString czcionek SHX',
+      few: 'Dodano $countString czcionki SHX',
+      one: 'Dodano $countString czcionkę SHX',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Żaden z tych plików nie jest czcionką SHX';
+
+  @override
   String get language => 'Język';
 
   @override
@@ -810,4 +833,51 @@ class AppLocalizationsPl extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'Nie można wydrukować: $error';
   }
+
+  @override
+  String get sheetBase => 'Podstawa';
+
+  @override
+  String get sheetAddHem => 'Dodaj zawinięcie';
+
+  @override
+  String get sheetStartMiter => 'Ukos na początku';
+
+  @override
+  String get sheetEndMiter => 'Ukos na końcu';
+
+  @override
+  String get sheetReliefWidth => 'Szerokość podcięcia';
+
+  @override
+  String get sheetReliefDepth => 'Głębokość podcięcia';
+
+  @override
+  String get sheetMeasure => 'Długość od';
+
+  @override
+  String get sheetMeasureOutside => 'Powierzchnie zewnętrzne';
+
+  @override
+  String get sheetMeasureTangent => 'Koniec gięcia';
+
+  @override
+  String get sheetHoles => 'Otwory';
+
+  @override
+  String sheetHole(int number) {
+    return 'Otwór $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Otwór okrągły';
+
+  @override
+  String get sheetRectangularHole => 'Otwór prostokątny';
+
+  @override
+  String get sheetDeleteHole => 'Usuń otwór';
+
+  @override
+  String get sheetWidth => 'Szerokość';
 }

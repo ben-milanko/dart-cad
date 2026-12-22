@@ -2,6 +2,7 @@ import 'package:cad_dgn/cad_dgn.dart' as dgn;
 import 'package:cad_dwg/cad_dwg.dart';
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart' show attachXrefs, xrefFiles;
+import 'package:cad_graphics/cad_graphics.dart' show shxFontFiles;
 import 'package:cad_model/cad_model.dart';
 import 'package:flutter/foundation.dart';
 
@@ -27,7 +28,7 @@ typedef CadReferenceLoader = Uint8List? Function(String fileName);
 /// Opens drawing bytes, detecting the format.
 ///
 /// A drawing can show other files: DGN reference attachments, DWG and DXF
-/// xrefs and images. They come from [references], keyed by file name (any
+/// xrefs, images and SHX fonts. They come from [references], keyed by file name (any
 /// case), and failing that from [loadReference]. Those not found are left
 /// out, and an info diagnostic lists them.
 ///
@@ -79,7 +80,7 @@ CadDrawing parseCadDrawing(
 
   switch (sniffCadFormat(bytes)) {
     case CadFormat.dgnV7 || CadFormat.dgnV8:
-      return dgn.readDgn(
+      final drawing = dgn.readDgn(
         bytes,
         references: {
           ...references,
@@ -89,6 +90,8 @@ CadDrawing parseCadDrawing(
                 file: ?loadReference(file.split(RegExp(r'[/\\]')).last),
         },
       );
+      addShxFonts(drawing, find);
+      return drawing;
     default:
       final drawing = _read(bytes);
       attachXrefs(drawing, (file) {
@@ -100,8 +103,31 @@ CadDrawing parseCadDrawing(
         return _read(data);
       });
       _attachImages(drawing, find);
+      addShxFonts(drawing, find);
       return drawing;
   }
+}
+
+/// Fills [CadDrawing.fonts] with those SHX fonts the drawing names that it
+/// doesn't have yet and [find] does. Returns how many.
+int addShxFonts(CadDrawing drawing, CadReferenceLoader find) {
+  final found = {
+    for (final file in shxFontFiles(drawing))
+      if (!drawing.fonts.containsKey(file)) file: ?find(file),
+  };
+  if (found.isNotEmpty) drawing.fonts = {...drawing.fonts, ...found};
+  const note = 'SHX fonts not found, drawn in similar ones: ';
+  final missing = [
+    for (final file in shxFontFiles(drawing, inUse: true))
+      if (!drawing.fonts.containsKey(file)) file,
+  ]..sort();
+  drawing.diagnostics.removeWhere((d) => d.message.startsWith(note));
+  if (missing.isNotEmpty) {
+    drawing.diagnostics.add(
+      CadDiagnostic(CadDiagnosticLevel.info, '$note${missing.join(', ')}'),
+    );
+  }
+  return found.length;
 }
 
 /// Fills [CadDrawing.images] from [find], xrefs' images included.

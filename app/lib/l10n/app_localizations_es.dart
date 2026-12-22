@@ -231,6 +231,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveAsDxf => 'Guardar como DXF…';
 
   @override
+  String get addShxFonts => 'Añadir fuentes SHX…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString fuentes SHX añadidas',
+      one: '1 fuente SHX añadida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Ninguno de esos archivos es una fuente SHX';
+
+  @override
   String get language => 'Idioma';
 
   @override
@@ -804,4 +825,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'No se pudo imprimir: $error';
   }
+
+  @override
+  String get sheetBase => 'Base';
+
+  @override
+  String get sheetAddHem => 'Añadir dobladillo';
+
+  @override
+  String get sheetStartMiter => 'Inglete inicial';
+
+  @override
+  String get sheetEndMiter => 'Inglete final';
+
+  @override
+  String get sheetReliefWidth => 'Ancho del desahogo';
+
+  @override
+  String get sheetReliefDepth => 'Profundidad del desahogo';
+
+  @override
+  String get sheetMeasure => 'Longitud desde';
+
+  @override
+  String get sheetMeasureOutside => 'Caras exteriores';
+
+  @override
+  String get sheetMeasureTangent => 'Fin del pliegue';
+
+  @override
+  String get sheetHoles => 'Agujeros';
+
+  @override
+  String sheetHole(int number) {
+    return 'Agujero $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Agujero redondo';
+
+  @override
+  String get sheetRectangularHole => 'Agujero rectangular';
+
+  @override
+  String get sheetDeleteHole => 'Eliminar agujero';
+
+  @override
+  String get sheetWidth => 'Ancho';
 }
