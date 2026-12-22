@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_commands.dart';
+import 'cad_find.dart';
 import 'cad_images.dart';
 import 'cad_l10n.dart';
 
@@ -474,6 +475,28 @@ class CadViewController extends ChangeNotifier {
     return u.isEmpty ? n : '$n $u';
   }
 
+  /// An area in drawing units squared, in the UI locale's digits. In a model
+  /// drawn in small units the area follows in square metres or feet.
+  String formatArea(double v) {
+    String number(double v) {
+      final mag = v.abs() < 1e-12 ? 0 : (math.log(v.abs()) / math.ln10).floor();
+      return formatDecimal(v, (3 - mag).clamp(0, 4), strings.localeName);
+    }
+
+    final u = unitLabel;
+    if (u.isEmpty) return number(v);
+    final (String, double)? big = _space is! CadModelSpace
+        ? null
+        : switch (drawing.units) {
+            CadUnits.millimeters => ('m', 1e6),
+            CadUnits.centimeters => ('m', 1e4),
+            CadUnits.inches => ('ft', 144),
+            _ => null,
+          };
+    final area = '${number(v)} $u²';
+    return big == null ? area : '$area (${number(v / big.$2)} ${big.$1}²)';
+  }
+
   /// An angle in degrees with [digits] decimals and a degree sign, in the
   /// UI locale's digits.
   String formatAngle(double degrees, [int digits = 1]) =>
@@ -578,6 +601,95 @@ class CadViewController extends ChangeNotifier {
     final after = toWorld(focus);
     _center += before - after;
     notifyListeners();
+  }
+
+  // --- finding text ---
+
+  bool _finding = false;
+  String _findQuery = '';
+  int _findIndex = -1;
+  int _findRequests = 0;
+  List<CadTextMatch> _findMatches = const [];
+  (int, String)? _findKey;
+
+  /// Whether the host should show a find bar (`CadFindBar`).
+  bool get finding => _finding;
+
+  /// Bumped each time [openFind] is called, for the bar to take focus.
+  int get findRequests => _findRequests;
+
+  /// What is being searched for. Setting it marks the matches without
+  /// moving the view; [findNext] goes to them.
+  String get findQuery => _findQuery;
+  set findQuery(String value) {
+    if (value == _findQuery) return;
+    _findQuery = value;
+    _findIndex = -1;
+    notifyListeners();
+  }
+
+  /// Visible text in the current space that contains [findQuery], while
+  /// finding.
+  List<CadTextMatch> get findMatches {
+    if (!_finding) return const [];
+    final key = (_contentVersion, _findQuery);
+    if (_findKey != key) {
+      _findKey = key;
+      _findMatches = findText(
+        _displayList,
+        _findQuery,
+        include: isLayerVisible,
+      );
+    }
+    return _findMatches;
+  }
+
+  /// Index in [findMatches] of the match last gone to, or -1.
+  int get findIndex => math.min(_findIndex, findMatches.length - 1);
+
+  void openFind() {
+    _finding = true;
+    _findRequests++;
+    notifyListeners();
+  }
+
+  void closeFind() {
+    if (!_finding) return;
+    _finding = false;
+    _findIndex = -1;
+    _findKey = null;
+    _findMatches = const [];
+    notifyListeners();
+  }
+
+  /// Shows the next match, or the first after the last.
+  void findNext() => _findStep(1);
+
+  /// Shows the previous match, or the last before the first.
+  void findPrevious() => _findStep(-1);
+
+  void _findStep(int by) {
+    final n = findMatches.length;
+    if (n == 0) return;
+    final at = findIndex;
+    _findIndex = at < 0 ? (by > 0 ? 0 : n - 1) : (at + by) % n;
+    final m = _findMatches[_findIndex];
+    _reveal(m.bounds, m.run.height);
+    notifyListeners();
+  }
+
+  /// Centres text of [height] in [b], zooming only when it would be too
+  /// small to read or too big for the view.
+  void _reveal(CadBounds b, double height) {
+    if (b.isEmpty || _viewport.isEmpty || !(height > 0)) return;
+    _center = Offset((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+    final fits = math.min(
+      _viewport.width / math.max(b.width, 1e-9),
+      _viewport.height / math.max(b.height, 1e-9),
+    );
+    if (height * _scale < 9 || _scale > fits) {
+      _scale = math.min(18 / height, fits * 0.8);
+    }
   }
 
   // --- tools, pointer and measuring ---
@@ -919,14 +1031,15 @@ class CadViewController extends ChangeNotifier {
   double pickRadius = 5;
 
   /// The top-level entity at [world] on a visible layer, if any.
-  CadEntity? entityAt(Offset world) => _scale <= 0
+  CadEntity? entityAt(Offset world) => _entityAt(world, _selectable);
+
+  /// [entityAt], counting locked layers too (for measuring).
+  CadEntity? visibleEntityAt(Offset world) => _entityAt(world, isLayerVisible);
+
+  CadEntity? _entityAt(Offset world, bool Function(String layer) include) =>
+      _scale <= 0
       ? null
-      : _pick.pick(
-          world.dx,
-          world.dy,
-          pickRadius / _scale,
-          include: _selectable,
-        );
+      : _pick.pick(world.dx, world.dy, pickRadius / _scale, include: include);
 
   List<CadEntity> _selection = [];
   int _selectionVersion = 0;
@@ -1182,11 +1295,25 @@ class CadViewController extends ChangeNotifier {
     }
   }
 
-  void eraseSelection() {
+  void eraseSelection({String? label}) {
     if (_selection.isEmpty) return;
     final gone = _selection;
     _selection = [];
-    session.change(entities, remove: gone, label: strings.commandErase);
+    session.change(
+      entities,
+      remove: gone,
+      label: label ?? strings.commandErase,
+    );
+  }
+
+  /// Removes the selection and returns it for [paste], cancelling any
+  /// command in progress. Null when nothing is selected.
+  CadClipboard? cut({String? label}) {
+    if (!editable || _selection.isEmpty) return null;
+    _cancelCommand();
+    final clip = CadClipboard(drawing, _selection);
+    eraseSelection(label: label);
+    return clip;
   }
 
   /// Replaces [old] with [next] (grip edits, property panels), keeping it
@@ -1364,6 +1491,12 @@ class CadViewController extends ChangeNotifier {
         _cancelCommand();
         tool = CadTool.measure;
         lastCommand = n;
+        return true;
+      case 'FIND':
+        _cancelCommand();
+        _log(strings.historyCommand('FIND'));
+        lastCommand = n;
+        openFind();
         return true;
     }
     if (!editable) return false;

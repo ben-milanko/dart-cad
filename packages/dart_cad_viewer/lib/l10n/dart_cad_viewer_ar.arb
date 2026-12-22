@@ -244,5 +244,17 @@
   "undoEdit": "تحرير",
   "undoAdd": "إضافة",
   "undoProperties": "الخصائص",
-  "undoGripEdit": "تحرير بالمقابض"
+  "undoGripEdit": "تحرير بالمقابض",
+  "promptAreaObject": "حدد كائنًا مغلقًا",
+  "keywordObject": "كائن",
+  "noteArea": "المساحة {area}، المحيط {perimeter}",
+  "noteAreaTotal": "المساحة الإجمالية {area}",
+  "noteAreaNotClosed": "هذا الكائن غير مغلق، لذا ليست له مساحة.",
+  "helpArea": "قياس مساحة ومحيطها",
+  "helpFind": "البحث عن نص في الرسم",
+  "findHint": "البحث عن نص",
+  "findNoMatches": "لا توجد نتائج",
+  "findPrevious": "النتيجة السابقة (Shift+Enter)",
+  "findNext": "النتيجة التالية (Enter)",
+  "findClose": "إغلاق (Esc)"
 }

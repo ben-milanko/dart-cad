@@ -244,5 +244,17 @@
   "undoEdit": "编辑",
   "undoAdd": "添加",
   "undoProperties": "特性",
-  "undoGripEdit": "夹点编辑"
+  "undoGripEdit": "夹点编辑",
+  "promptAreaObject": "选择闭合对象",
+  "keywordObject": "对象",
+  "noteArea": "面积 {area}，周长 {perimeter}",
+  "noteAreaTotal": "总面积 {area}",
+  "noteAreaNotClosed": "该对象未闭合，因此没有面积。",
+  "helpArea": "测量面积和周长",
+  "helpFind": "在图形中查找文字",
+  "findHint": "查找文字",
+  "findNoMatches": "无匹配项",
+  "findPrevious": "上一个匹配项 (Shift+Enter)",
+  "findNext": "下一个匹配项 (Enter)",
+  "findClose": "关闭 (Esc)"
 }

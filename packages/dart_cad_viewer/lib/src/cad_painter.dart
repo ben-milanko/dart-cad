@@ -321,6 +321,32 @@ class CadPictureRecorder {
     // don't hit font-size limits.
     final k = t.height / CadTextLayout.capHeight;
     final layout = _layout(t, k);
+    final (sx, dx, dy) = _place(t, layout, k);
+    canvas.save();
+    canvas.translate(t.x - origin.dx, -(t.y - origin.dy));
+    canvas.rotate(-t.rotation);
+    if (t.oblique != 0) {
+      canvas.transform(
+        Float64List.fromList([
+          1, 0, 0, 0, //
+          -math.tan(t.oblique), 1, 0, 0,
+          0, 0, 1, 0,
+          0, 0, 0, 1,
+        ]),
+      );
+    }
+    canvas.scale(sx, k);
+    layout.paint(canvas, Offset(dx, dy));
+    canvas.restore();
+  }
+
+  /// Horizontal scale and top-left corner of [layout], which holds [t] at
+  /// 1/[k] of its size, relative to the text's anchor.
+  static (double, double, double) _place(
+    CadTextRun t,
+    CadTextLayout layout,
+    double k,
+  ) {
     final baseline = layout.baseline;
     var sx = k * t.widthFactor * layout.widthFactor;
     final w = layout.width;
@@ -343,22 +369,39 @@ class CadPictureRecorder {
         block ? -layout.height / 2 : -(layout.capTop + baseline) / 2,
       CadTextAnchorY.top => -layout.capTop,
     };
-    canvas.save();
-    canvas.translate(t.x - origin.dx, -(t.y - origin.dy));
-    canvas.rotate(-t.rotation);
-    if (t.oblique != 0) {
-      canvas.transform(
-        Float64List.fromList([
-          1, 0, 0, 0, //
-          -math.tan(t.oblique), 1, 0, 0,
-          0, 0, 1, 0,
-          0, 0, 0, 1,
-        ]),
-      );
-    }
-    canvas.scale(sx, k);
-    layout.paint(canvas, Offset(dx, dy));
-    canvas.restore();
+    return (sx, dx, dy);
+  }
+
+  /// Corners of the box [t] is drawn in, in drawing coordinates, going
+  /// round from its top left. Lays the text out, so this is for a few runs.
+  static List<Offset> textCorners(CadTextRun t, {String? fontFamily}) {
+    if (!(t.height > 0) || !t.height.isFinite) return const [];
+    final k = t.height / CadTextLayout.capHeight;
+    final layout = CadTextLayout(
+      t,
+      maxWidth: t.wrapWidth > 0
+          ? t.wrapWidth / (k * t.widthFactor)
+          : double.infinity,
+      fontFamily: fontFamily,
+      resolveColor: (_) => const Color(0xFF000000),
+    );
+    final (sx, dx, dy) = _place(t, layout, k);
+    final (w, h) = (layout.width, layout.height);
+    layout.dispose();
+    final cos = math.cos(t.rotation), sin = math.sin(t.rotation);
+    final slant = math.tan(t.oblique);
+    return [
+      for (final (x, y) in [
+        (dx, dy),
+        (dx + w, dy),
+        (dx + w, dy + h),
+        (dx, dy + h),
+      ])
+        () {
+          final v = -y * k, u = x * sx + v * slant;
+          return Offset(t.x + u * cos - v * sin, t.y + u * sin + v * cos);
+        }(),
+    ];
   }
 
   /// Laid-out text, shared across recordings: re-recording after an edit,

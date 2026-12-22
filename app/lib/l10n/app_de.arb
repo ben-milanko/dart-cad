@@ -151,5 +151,6 @@
   "propPointY": "Y",
   "propExtentsMin": "Grenzen min",
   "propExtentsMax": "Grenzen max",
-  "editText": "Text bearbeiten"
+  "editText": "Text bearbeiten",
+  "cut": "Ausschneiden"
 }

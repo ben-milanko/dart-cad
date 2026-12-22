@@ -765,5 +765,9 @@
   "editText": "Edit text",
   "@editText": {
     "description": "Dialog title and Undo label for editing text."
+  },
+  "cut": "Cut",
+  "@cut": {
+    "description": "Context menu item that moves the selection to the clipboard, and the Undo label for it."
   }
 }

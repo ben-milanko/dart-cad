@@ -244,5 +244,17 @@
   "undoEdit": "Bearbeiten",
   "undoAdd": "Hinzufügen",
   "undoProperties": "Eigenschaften",
-  "undoGripEdit": "Griffbearbeitung"
+  "undoGripEdit": "Griffbearbeitung",
+  "promptAreaObject": "Geschlossenes Objekt wählen",
+  "keywordObject": "Objekt",
+  "noteArea": "Fläche {area}, Umfang {perimeter}",
+  "noteAreaTotal": "Gesamtfläche {area}",
+  "noteAreaNotClosed": "Dieses Objekt ist nicht geschlossen und hat daher keine Fläche.",
+  "helpArea": "Fläche und Umfang messen",
+  "helpFind": "Text in der Zeichnung suchen",
+  "findHint": "Text suchen",
+  "findNoMatches": "Keine Treffer",
+  "findPrevious": "Vorheriger Treffer (Shift+Enter)",
+  "findNext": "Nächster Treffer (Enter)",
+  "findClose": "Schließen (Esc)"
 }

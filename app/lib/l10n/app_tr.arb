@@ -151,5 +151,6 @@
   "propPointY": "Y",
   "propExtentsMin": "Kapsam min.",
   "propExtentsMax": "Kapsam maks.",
-  "editText": "Metni düzenle"
+  "editText": "Metni düzenle",
+  "cut": "Kes"
 }

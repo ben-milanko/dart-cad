@@ -148,6 +148,8 @@ String commandDescription(String name, DartCadViewerLocalizations s) =>
       'REDO' => s.helpRedo,
       'ZOOM' => s.helpZoom,
       'DIST' => s.helpDist,
+      'AREA' => s.helpArea,
+      'FIND' => s.helpFind,
       _ => name,
     };
 
@@ -170,6 +172,7 @@ String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
       'Solid' => s.keywordSolid,
       'Lines' => s.keywordLines,
       'Cross' => s.keywordCross,
+      'Object' => s.keywordObject,
       _ => keyword,
     };
 

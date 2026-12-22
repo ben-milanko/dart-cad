@@ -1074,5 +1074,66 @@
   "undoGripEdit": "Grip edit",
   "@undoGripEdit": {
     "description": "Undo label: a grip was dragged."
+  },
+  "promptAreaObject": "Select a closed object",
+  "@promptAreaObject": {
+    "description": "Command prompt (AREA) after choosing its Object option."
+  },
+  "keywordObject": "Object",
+  "@keywordObject": {
+    "description": "AREA option: measure an object instead of picking corner points."
+  },
+  "noteArea": "Area {area}, perimeter {perimeter}",
+  "@noteArea": {
+    "description": "Result of AREA, in the command history and by the cursor. Both values carry their units.",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "perimeter": {
+        "type": "String"
+      }
+    }
+  },
+  "noteAreaTotal": "Total area {area}",
+  "@noteAreaTotal": {
+    "description": "Follows the result of AREA once several objects are measured: the sum of their areas.",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "noteAreaNotClosed": "That object isn't closed, so it has no area.",
+  "@noteAreaNotClosed": {
+    "description": "Command history note (AREA): the picked object is open, like a line."
+  },
+  "helpArea": "Measure an area and its perimeter",
+  "@helpArea": {
+    "description": "Command help: AREA."
+  },
+  "helpFind": "Find text in the drawing",
+  "@helpFind": {
+    "description": "Command help: FIND."
+  },
+  "findHint": "Find text",
+  "@findHint": {
+    "description": "Hint in the empty find field, and the name of its button and menu item."
+  },
+  "findNoMatches": "No matches",
+  "@findNoMatches": {
+    "description": "Find bar: nothing in the drawing contains the text. Space is tight."
+  },
+  "findPrevious": "Previous match (Shift+Enter)",
+  "@findPrevious": {
+    "description": "Find bar button tooltip."
+  },
+  "findNext": "Next match (Enter)",
+  "@findNext": {
+    "description": "Find bar button tooltip."
+  },
+  "findClose": "Close (Esc)",
+  "@findClose": {
+    "description": "Find bar button tooltip."
   }
 }

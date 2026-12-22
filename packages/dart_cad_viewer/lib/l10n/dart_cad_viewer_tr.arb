@@ -244,5 +244,17 @@
   "undoEdit": "Düzenle",
   "undoAdd": "Ekle",
   "undoProperties": "Özellikler",
-  "undoGripEdit": "Tutamaç düzenleme"
+  "undoGripEdit": "Tutamaç düzenleme",
+  "promptAreaObject": "Kapalı bir nesne seçin",
+  "keywordObject": "Nesne",
+  "noteArea": "Alan {area}, çevre {perimeter}",
+  "noteAreaTotal": "Toplam alan {area}",
+  "noteAreaNotClosed": "Bu nesne kapalı olmadığından alanı yok.",
+  "helpArea": "Alan ve çevre ölç",
+  "helpFind": "Çizimde metin bul",
+  "findHint": "Metin bul",
+  "findNoMatches": "Eşleşme yok",
+  "findPrevious": "Önceki eşleşme (Shift+Enter)",
+  "findNext": "Sonraki eşleşme (Enter)",
+  "findClose": "Kapat (Esc)"
 }
