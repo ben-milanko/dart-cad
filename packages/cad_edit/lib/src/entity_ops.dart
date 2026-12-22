@@ -311,6 +311,8 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         style: e.style,
         normal: m.mapVector(e.normal).normalized(),
         horizontal: m.mapVector(e.horizontal).normalized(),
+        arrowSize: e.arrowSize * m.planarScale,
+        arrowBlock: e.arrowBlock,
       );
     case CadImage():
       return _image(
@@ -536,6 +538,8 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
     style: e.style,
     normal: e.normal,
     horizontal: e.horizontal,
+    arrowSize: e.arrowSize,
+    arrowBlock: e.arrowBlock,
   ),
   CadImage() => _image(e, p),
 };
