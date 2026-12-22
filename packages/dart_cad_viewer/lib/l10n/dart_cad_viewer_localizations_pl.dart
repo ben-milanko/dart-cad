@@ -1817,4 +1817,28 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER działa na liniach i na dwóch segmentach jednej polilinii 2D.';
+
+  @override
+  String get keywordArea => 'Pole';
+
+  @override
+  String get keywordDimensions => 'Wymiary';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Określ szerokość linii <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Podaj pole prostokąta';
+
+  @override
+  String get promptRectWidth => 'Określ szerokość prostokąta';
+
+  @override
+  String get promptRectHeight => 'Określ wysokość prostokąta';
+
+  @override
+  String get promptRectSide =>
+      'Kliknij po tej stronie narożnika, po której ma leżeć prostokąt';
 }

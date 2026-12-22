@@ -1810,4 +1810,27 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER रेखाओं पर और एक ही 2D पॉलीलाइन के दो खंडों पर काम करता है।';
+
+  @override
+  String get keywordArea => 'क्षेत्रफल';
+
+  @override
+  String get keywordDimensions => 'आयाम';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'रेखा की चौड़ाई निर्दिष्ट करें <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'आयत का क्षेत्रफल दर्ज करें';
+
+  @override
+  String get promptRectWidth => 'आयत की चौड़ाई निर्दिष्ट करें';
+
+  @override
+  String get promptRectHeight => 'आयत की ऊँचाई निर्दिष्ट करें';
+
+  @override
+  String get promptRectSide => 'कोने की उस ओर क्लिक करें जहाँ आयत बनाना है';
 }
