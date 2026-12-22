@@ -277,6 +277,9 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get entityTolerance => 'พิกัดความเผื่อ';
 
   @override
+  String get entityAttributeDefinition => 'นิยามแอตทริบิวต์';
+
+  @override
   String get commandLine => 'เส้นตรง';
 
   @override
@@ -293,6 +296,9 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'ข้อความ';
+
+  @override
+  String get commandAttribute => 'แอตทริบิวต์';
 
   @override
   String get commandPoint => 'จุด';
@@ -386,6 +392,9 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'จุด';
+
+  @override
+  String get helpAttdef => 'ข้อความที่การอ้างอิงบล็อกแต่ละตัวมีค่าของตัวเอง';
 
   @override
   String get helpDimlinear => 'มิติแนวนอนหรือแนวตั้ง';
@@ -539,6 +548,17 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'ป้อนข้อความ';
+
+  @override
+  String get promptAttributeTag =>
+      'ป้อนแท็กของแอตทริบิวต์ (ชื่อ ไม่มีช่องว่าง)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'ป้อนคำถามที่จะถามเมื่อแทรกบล็อก หรือกด Enter หากไม่มี';
+
+  @override
+  String get promptAttributeDefault => 'ป้อนค่าเริ่มต้น หรือกด Enter หากไม่มี';
 
   @override
   String get promptMtextCorner => 'ระบุมุมตรงข้าม (หรือพิมพ์ความกว้าง)';
@@ -1144,6 +1164,16 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get promptAlignScale => 'ปรับขนาดวัตถุตามจุดจัดแนวหรือไม่ <ไม่>';
 
   @override
+  String get helpMview => 'แสดงโมเดลบนเลย์เอาต์ในวิวพอร์ต';
+
+  @override
+  String get keywordFit => 'พอดี';
+
+  @override
+  String get noteViewportOnLayout =>
+      'วิวพอร์ตต้องอยู่บนเลย์เอาต์ เปิดเลย์เอาต์ก่อน';
+
+  @override
   String get commandDonut => 'โดนัท';
 
   @override
@@ -1180,7 +1210,7 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get keywordMethod => 'วิธี';
 
   @override
-  String get keywordFit => 'พอดี';
+  String get keywordFitPoints => 'พอดี';
 
   @override
   String get keywordControl => 'ควบคุม';

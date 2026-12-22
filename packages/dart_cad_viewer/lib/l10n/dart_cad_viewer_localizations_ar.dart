@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get entityTolerance => 'تفاوت';
 
   @override
+  String get entityAttributeDefinition => 'تعريف سمة';
+
+  @override
   String get commandLine => 'خط';
 
   @override
@@ -294,6 +297,9 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'نص';
+
+  @override
+  String get commandAttribute => 'سمة';
 
   @override
   String get commandPoint => 'نقطة';
@@ -387,6 +393,9 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'نقطة';
+
+  @override
+  String get helpAttdef => 'نص تحمل كل نسخة من الكتلة قيمة خاصة بها له';
 
   @override
   String get helpDimlinear => 'بُعد أفقي أو رأسي';
@@ -539,6 +548,17 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'أدخل النص';
+
+  @override
+  String get promptAttributeTag => 'أدخل علامة السمة (اسمها بدون مسافات)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'أدخل السؤال الذي يُطرح عند إدراج الكتلة، أو اضغط Enter لتركه فارغًا';
+
+  @override
+  String get promptAttributeDefault =>
+      'أدخل القيمة الافتراضية، أو اضغط Enter لتركها فارغة';
 
   @override
   String get promptMtextCorner => 'حدد الركن المقابل (أو اكتب عرضًا)';
@@ -1151,6 +1171,16 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get promptAlignScale => 'تغيير حجم الكائنات وفق نقاط المحاذاة؟ <لا>';
 
   @override
+  String get helpMview => 'عرض النموذج في تخطيط داخل إطار عرض';
+
+  @override
+  String get keywordFit => 'ملاءمة';
+
+  @override
+  String get noteViewportOnLayout =>
+      'توضع إطارات العرض على تخطيط. افتح تخطيطًا أولاً.';
+
+  @override
   String get commandDonut => 'حلقة';
 
   @override
@@ -1187,7 +1217,7 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get keywordMethod => 'الطريقة';
 
   @override
-  String get keywordFit => 'ملاءمة';
+  String get keywordFitPoints => 'ملاءمة';
 
   @override
   String get keywordControl => 'تحكم';

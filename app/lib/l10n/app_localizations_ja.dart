@@ -600,6 +600,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get propAttribute => '属性';
 
   @override
+  String get propTag => '名称';
+
+  @override
+  String get propPrompt => 'プロンプト';
+
+  @override
+  String get propDefault => '既定値';
+
+  @override
+  String get propInvisible => '非表示';
+
+  @override
+  String get propConstant => '一定';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -616,6 +631,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get editAttributes => '属性を編集';
+
+  @override
+  String get editDefinition => '属性定義を編集';
 
   @override
   String get attributesNeedBlock => '先に属性のあるブロックを選択してください。';
@@ -899,4 +917,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'コーナーを閉じる';
+
+  @override
+  String get propWidth => '幅';
+
+  @override
+  String get propViewLocked => 'ビューをロック';
+
+  @override
+  String get propViewOn => 'オン';
+
+  @override
+  String get propFrozenLayers => 'フリーズされた画層';
 }

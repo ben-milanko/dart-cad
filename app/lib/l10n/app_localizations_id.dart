@@ -607,6 +607,21 @@ class AppLocalizationsId extends AppLocalizations {
   String get propAttribute => 'Atribut';
 
   @override
+  String get propTag => 'Tag';
+
+  @override
+  String get propPrompt => 'Pertanyaan';
+
+  @override
+  String get propDefault => 'Default';
+
+  @override
+  String get propInvisible => 'Tak terlihat';
+
+  @override
+  String get propConstant => 'Konstan';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -623,6 +638,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get editAttributes => 'Edit atribut';
+
+  @override
+  String get editDefinition => 'Edit definisi atribut';
 
   @override
   String get attributesNeedBlock => 'Pilih dulu blok yang memiliki atribut.';
@@ -908,4 +926,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Tutup sudut';
+
+  @override
+  String get propWidth => 'Lebar';
+
+  @override
+  String get propViewLocked => 'Tampilan terkunci';
+
+  @override
+  String get propViewOn => 'Aktif';
+
+  @override
+  String get propFrozenLayers => 'Lapisan beku';
 }

@@ -276,6 +276,9 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get entityTolerance => '공차';
 
   @override
+  String get entityAttributeDefinition => '속성 정의';
+
+  @override
   String get commandLine => '선';
 
   @override
@@ -292,6 +295,9 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get commandText => '문자';
+
+  @override
+  String get commandAttribute => '속성';
 
   @override
   String get commandPoint => '점';
@@ -385,6 +391,9 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => '점';
+
+  @override
+  String get helpAttdef => '블록 참조마다 고유한 값을 갖는 문자';
 
   @override
   String get helpDimlinear => '수평 또는 수직 치수';
@@ -536,6 +545,15 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => '문자 입력';
+
+  @override
+  String get promptAttributeTag => '속성 태그 입력(공백 없는 이름)';
+
+  @override
+  String get promptAttributeQuestion => '블록을 삽입할 때 물을 질문을 입력하거나, 없으면 Enter';
+
+  @override
+  String get promptAttributeDefault => '기본값을 입력하거나, 없으면 Enter';
 
   @override
   String get promptMtextCorner => '반대 구석 지정 (또는 폭 입력)';
@@ -1132,6 +1150,15 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get promptAlignScale => '정렬점을 기준으로 객체의 축척을 조정합니까? <아니요>';
 
   @override
+  String get helpMview => '배치의 뷰포트에 모형 표시';
+
+  @override
+  String get keywordFit => '맞춤';
+
+  @override
+  String get noteViewportOnLayout => '뷰포트는 배치에 만듭니다. 먼저 배치를 여십시오.';
+
+  @override
   String get commandDonut => '도넛';
 
   @override
@@ -1168,7 +1195,7 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get keywordMethod => '방법';
 
   @override
-  String get keywordFit => '맞춤';
+  String get keywordFitPoints => '맞춤';
 
   @override
   String get keywordControl => '조정';

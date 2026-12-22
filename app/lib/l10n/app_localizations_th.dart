@@ -600,6 +600,21 @@ class AppLocalizationsTh extends AppLocalizations {
   String get propAttribute => 'แอตทริบิวต์';
 
   @override
+  String get propTag => 'แท็ก';
+
+  @override
+  String get propPrompt => 'คำถาม';
+
+  @override
+  String get propDefault => 'ค่าเริ่มต้น';
+
+  @override
+  String get propInvisible => 'มองไม่เห็น';
+
+  @override
+  String get propConstant => 'คงที่';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -616,6 +631,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get editAttributes => 'แก้ไขแอตทริบิวต์';
+
+  @override
+  String get editDefinition => 'แก้ไขนิยามแอตทริบิวต์';
 
   @override
   String get attributesNeedBlock => 'เลือกบล็อกที่มีแอตทริบิวต์ก่อน';
@@ -900,4 +918,16 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'ปิดมุม';
+
+  @override
+  String get propWidth => 'ความกว้าง';
+
+  @override
+  String get propViewLocked => 'ล็อกมุมมอง';
+
+  @override
+  String get propViewOn => 'เปิด';
+
+  @override
+  String get propFrozenLayers => 'เลเยอร์ที่ตรึง';
 }

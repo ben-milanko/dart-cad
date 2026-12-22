@@ -279,6 +279,9 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get entityTolerance => 'Tolérance';
 
   @override
+  String get entityAttributeDefinition => 'Définition d\'attribut';
+
+  @override
   String get commandLine => 'Ligne';
 
   @override
@@ -295,6 +298,9 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Texte';
+
+  @override
+  String get commandAttribute => 'Attribut';
 
   @override
   String get commandPoint => 'Point';
@@ -389,6 +395,10 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Point';
+
+  @override
+  String get helpAttdef =>
+      'Texte dont chaque référence d\'un bloc a sa propre valeur';
 
   @override
   String get helpDimlinear => 'Cote horizontale ou verticale';
@@ -549,6 +559,18 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Entrez le texte';
+
+  @override
+  String get promptAttributeTag =>
+      'Entrez l\'étiquette de l\'attribut (son nom, sans espaces)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Entrez la question à poser à l\'insertion du bloc, ou appuyez sur Enter pour aucune';
+
+  @override
+  String get promptAttributeDefault =>
+      'Entrez la valeur par défaut, ou appuyez sur Enter pour aucune';
 
   @override
   String get promptMtextCorner =>
@@ -1189,6 +1211,17 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       'Mettre les objets à l\'échelle des points d\'alignement ? <Non>';
 
   @override
+  String get helpMview =>
+      'Afficher le modèle sur une présentation, dans une fenêtre';
+
+  @override
+  String get keywordFit => 'Ajuster';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Les fenêtres se placent sur une présentation. Ouvrez d’abord une présentation.';
+
+  @override
   String get commandDonut => 'Anneau';
 
   @override
@@ -1226,7 +1259,7 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get keywordMethod => 'Méthode';
 
   @override
-  String get keywordFit => 'Lissage';
+  String get keywordFitPoints => 'Lissage';
 
   @override
   String get keywordControl => 'Contrôle';

@@ -621,6 +621,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get propAttribute => 'Атрибут';
 
   @override
+  String get propTag => 'Тег';
+
+  @override
+  String get propPrompt => 'Подсказка';
+
+  @override
+  String get propDefault => 'По умолчанию';
+
+  @override
+  String get propInvisible => 'Скрытый';
+
+  @override
+  String get propConstant => 'Постоянный';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -637,6 +652,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get editAttributes => 'Редактировать атрибуты';
+
+  @override
+  String get editDefinition => 'Редактировать определение атрибута';
 
   @override
   String get attributesNeedBlock => 'Сначала выберите блок с атрибутами.';
@@ -922,4 +940,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Замкнуть углы';
+
+  @override
+  String get propWidth => 'Ширина';
+
+  @override
+  String get propViewLocked => 'Вид заблокирован';
+
+  @override
+  String get propViewOn => 'Включён';
+
+  @override
+  String get propFrozenLayers => 'Замороженные слои';
 }

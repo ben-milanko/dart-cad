@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get entityTolerance => 'Toleransi';
 
   @override
+  String get entityAttributeDefinition => 'Definisi Atribut';
+
+  @override
   String get commandLine => 'Garis';
 
   @override
@@ -294,6 +297,9 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Teks';
+
+  @override
+  String get commandAttribute => 'Atribut';
 
   @override
   String get commandPoint => 'Titik';
@@ -387,6 +393,10 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Titik';
+
+  @override
+  String get helpAttdef =>
+      'Teks yang nilainya berbeda di setiap referensi blok';
 
   @override
   String get helpDimlinear => 'Dimensi horizontal atau vertikal';
@@ -542,6 +552,18 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Masukkan teks';
+
+  @override
+  String get promptAttributeTag =>
+      'Masukkan tag atribut (namanya, tanpa spasi)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Masukkan pertanyaan saat blok disisipkan, atau tekan Enter jika tidak ada';
+
+  @override
+  String get promptAttributeDefault =>
+      'Masukkan nilai default, atau tekan Enter jika tidak ada';
 
   @override
   String get promptMtextCorner => 'Tentukan sudut seberang (atau ketik lebar)';
@@ -1169,6 +1191,16 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
       'Skalakan objek ke titik penyejajaran? <Tidak>';
 
   @override
+  String get helpMview => 'Tampilkan model pada layout, dalam viewport';
+
+  @override
+  String get keywordFit => 'Paskan';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Viewport ditempatkan pada layout. Buka layout terlebih dahulu.';
+
+  @override
   String get commandDonut => 'Donat';
 
   @override
@@ -1205,7 +1237,7 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get keywordMethod => 'Metode';
 
   @override
-  String get keywordFit => 'Pas';
+  String get keywordFitPoints => 'Pas';
 
   @override
   String get keywordControl => 'Kontrol';

@@ -136,6 +136,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'A' || 'ARC' => ArcCommand(c),
       'REC' || 'RECTANG' || 'RECTANGLE' => RectangleCommand(c),
       'T' || 'DT' || 'TEXT' || 'DTEXT' => TextCommand(c),
+      'ATT' || 'ATTDEF' => AttributeDefinitionCommand(c),
       'EL' || 'ELLIPSE' => EllipseCommand(c),
       'POL' || 'POLYGON' => PolygonCommand(c),
       'MT' || 'MTEXT' => MTextCommand(c),
@@ -172,6 +173,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'LI' || 'LS' || 'LIST' => ListCommand(c),
       'ID' => IdCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
+      'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
       _ => null,
     };
 
@@ -192,9 +194,11 @@ const commandHelp = <(String, String, String)>[
   ('XLINE', 'XL', 'Construction line without ends'),
   ('RAY', '', 'Line that starts at a point and never ends'),
   ('DONUT', 'DO', 'Filled ring or disc'),
+  ('ATTDEF', 'ATT', 'Text each reference of a block has its own value for'),
   ('DIMLINEAR', 'DLI', 'Horizontal or vertical dimension'),
   ('DIMALIGNED', 'DAL', 'Dimension aligned to two points'),
   ('HATCH', 'H', 'Fill an area or closed objects'),
+  ('MVIEW', 'MV', 'Show the model on a layout, in a viewport'),
   ('STRETCH', 'S', 'Stretch the points inside a crossing window'),
   ('MATCHPROP', 'MA', 'Copy properties from one object to others'),
   ('JOIN', 'J', 'Join connected lines, arcs and polylines'),
@@ -927,6 +931,23 @@ class ArcCommand extends CadCommand {
   }
 }
 
+CadPolyline _rectangle(CadEntityProps props, Offset a, Offset b) => CadPolyline(
+  props,
+  vertices: [
+    CadPolylineVertex(a.dx, a.dy),
+    CadPolylineVertex(b.dx, a.dy),
+    CadPolylineVertex(b.dx, b.dy),
+    CadPolylineVertex(a.dx, b.dy),
+  ],
+  closed: true,
+);
+
+/// Width and height of the box from [a] to [cursor].
+String? _boxReadout(CadViewController c, Offset? a, Offset cursor) => a == null
+    ? null
+    : '${c.formatLength((cursor.dx - a.dx).abs())} × '
+          '${c.formatLength((cursor.dy - a.dy).abs())}';
+
 class RectangleCommand extends CadCommand {
   RectangleCommand(super.c);
 
@@ -941,16 +962,7 @@ class RectangleCommand extends CadCommand {
   @override
   Offset? get base => _a;
 
-  CadPolyline _make(Offset a, Offset b) => CadPolyline(
-    c.newProps,
-    vertices: [
-      CadPolylineVertex(a.dx, a.dy),
-      CadPolylineVertex(b.dx, a.dy),
-      CadPolylineVertex(b.dx, b.dy),
-      CadPolylineVertex(a.dx, b.dy),
-    ],
-    closed: true,
-  );
+  CadPolyline _make(Offset a, Offset b) => _rectangle(c.newProps, a, b);
 
   @override
   void point(Offset p) {
@@ -971,12 +983,88 @@ class RectangleCommand extends CadCommand {
       _a == null ? const [] : [_make(_a!, cursor)];
 
   @override
-  String? readout(Offset cursor) {
-    final a = _a;
-    if (a == null) return null;
-    return '${c.formatLength((cursor.dx - a.dx).abs())} × '
-        '${c.formatLength((cursor.dy - a.dy).abs())}';
+  String? readout(Offset cursor) => _boxReadout(c, _a, cursor);
+}
+
+/// MVIEW: a viewport by two corners, or as big as the paper lets it be. It
+/// shows all of the model, at a round scale.
+class ViewportCommand extends CadCommand {
+  ViewportCommand(super.c);
+
+  Offset? _a;
+
+  @override
+  String get name => 'MVIEW';
+
+  @override
+  String get prompt => _a == null ? s.promptFirstCorner : s.promptOtherCorner;
+
+  @override
+  List<String> get keywords =>
+      _a == null && c.paper != null ? const ['Fit'] : const [];
+
+  @override
+  Offset? get base => _a;
+
+  @override
+  void started() {
+    if (c.layout != null) return;
+    c.note(s.noteViewportOnLayout);
+    finish();
   }
+
+  void _make(CadBounds window) {
+    final layout = c.layout;
+    if (layout == null || window.width <= 0 || window.height <= 0) return;
+    final model = CadDisplayListBuilder(c.drawing)
+        .buildModel()
+        .robustBounds(include: c.isLayerVisible);
+    c.addEntities(
+      [
+        viewportShowing(
+          c.newProps,
+          window,
+          model,
+          fullSize: fullSizeScale(c.drawing, layout),
+        ),
+      ],
+      label: s.entityViewport,
+      select: true,
+    );
+    finish();
+  }
+
+  @override
+  void point(Offset p) {
+    final a = _a;
+    if (a == null) {
+      _a = p;
+      return;
+    }
+    _make(
+      CadBounds()
+        ..add(a.dx, a.dy)
+        ..add(p.dx, p.dy),
+    );
+  }
+
+  @override
+  bool keyword(String k) {
+    final paper = c.paper;
+    if (k != 'F' || _a != null || paper == null) return false;
+    _make(paper.printable);
+    return true;
+  }
+
+  @override
+  bool value(double v) => false;
+
+  @override
+  List<CadEntity> preview(Offset cursor) =>
+      _a == null ? const [] : [_rectangle(c.newProps, _a!, cursor)];
+
+  @override
+  String? readout(Offset cursor) => _boxReadout(c, _a, cursor);
 }
 
 /// ELLIPSE by the ends of one axis, or its centre and one end, and the
@@ -1286,6 +1374,84 @@ class TextCommand extends CadCommand {
 
 /// MTEXT: a box for the text to wrap in, then its lines. Enter on an
 /// empty line places it.
+/// ATTDEF: what an attribute is called and asks for, then where it goes,
+/// as for TEXT.
+class AttributeDefinitionCommand extends TextCommand {
+  AttributeDefinitionCommand(super.c);
+
+  String? _tag, _question, _default;
+
+  bool get _described => _default != null;
+
+  @override
+  String get name => 'ATTDEF';
+
+  @override
+  String get prompt => _tag == null
+      ? s.promptAttributeTag
+      : _question == null
+      ? s.promptAttributeQuestion
+      : _default == null
+      ? s.promptAttributeDefault
+      : super.prompt;
+
+  @override
+  bool get acceptsText => !_described;
+
+  @override
+  void text(String t) {
+    if (_tag == null) {
+      // Tags have no spaces, as commands that list them split there.
+      final tag = t.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '_');
+      tag.isEmpty ? finish() : _tag = tag;
+    } else if (_question == null) {
+      _question = t.trim();
+    } else {
+      _default = t;
+    }
+  }
+
+  @override
+  void point(Offset p) {
+    if (!_described) return;
+    super.point(p);
+    _place();
+  }
+
+  @override
+  bool value(double v) {
+    final taken = super.value(v);
+    _place();
+    return taken;
+  }
+
+  @override
+  void enter() {
+    super.enter();
+    _place();
+  }
+
+  CadAttributeDefinition _definition(Offset at) => CadAttributeDefinition(
+    c.newProps,
+    tag: _tag!,
+    prompt: _question!,
+    text: _default!,
+    position: _v(at),
+    height: _height ?? c.textHeight,
+    rotation: _rotation ?? 0,
+  );
+
+  void _place() {
+    if (_rotation == null) return;
+    c.addEntities([_definition(_at!)], label: s.commandAttribute);
+    finish();
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) =>
+      _described ? [_definition(_at ?? cursor)] : const [];
+}
+
 class MTextCommand extends CadCommand {
   MTextCommand(super.c);
 

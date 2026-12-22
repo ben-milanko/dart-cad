@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get entityTolerance => 'Toleranz';
 
   @override
+  String get entityAttributeDefinition => 'Attributdefinition';
+
+  @override
   String get commandLine => 'Linie';
 
   @override
@@ -294,6 +297,9 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Text';
+
+  @override
+  String get commandAttribute => 'Attribut';
 
   @override
   String get commandPoint => 'Punkt';
@@ -387,6 +393,10 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Punkt';
+
+  @override
+  String get helpAttdef =>
+      'Text, für den jede Blockreferenz einen eigenen Wert hat';
 
   @override
   String get helpDimlinear => 'Horizontale oder vertikale Bemaßung';
@@ -542,6 +552,18 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Text eingeben';
+
+  @override
+  String get promptAttributeTag =>
+      'Attributbezeichnung eingeben (Name ohne Leerzeichen)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Frage eingeben, die beim Einfügen des Blocks gestellt wird, oder Enter für keine';
+
+  @override
+  String get promptAttributeDefault =>
+      'Vorgabewert eingeben oder Enter für keinen';
 
   @override
   String get promptMtextCorner =>
@@ -1173,6 +1195,17 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
       'Objekte anhand der Ausrichtepunkte skalieren? <Nein>';
 
   @override
+  String get helpMview =>
+      'Das Modell auf einem Layout in einem Ansichtsfenster zeigen';
+
+  @override
+  String get keywordFit => 'Einpassen';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Ansichtsfenster gehören auf ein Layout. Öffnen Sie zuerst ein Layout.';
+
+  @override
   String get commandDonut => 'Ring';
 
   @override
@@ -1209,7 +1242,7 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get keywordMethod => 'Methode';
 
   @override
-  String get keywordFit => 'Anpassen';
+  String get keywordFitPoints => 'Anpassen';
 
   @override
   String get keywordControl => 'Kontrollpunkte';
