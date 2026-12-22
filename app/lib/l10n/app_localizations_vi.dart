@@ -939,4 +939,71 @@ class AppLocalizationsVi extends AppLocalizations {
   String statusHidden(int count) {
     return '$count bị ẩn';
   }
+
+  @override
+  String get solids => 'Khối đặc';
+
+  @override
+  String get solidAdd => 'Thêm';
+
+  @override
+  String get solidBox => 'Hộp';
+
+  @override
+  String get solidWedge => 'Nêm';
+
+  @override
+  String get solidCylinder => 'Hình trụ';
+
+  @override
+  String get solidCone => 'Hình nón';
+
+  @override
+  String get solidSphere => 'Hình cầu';
+
+  @override
+  String get solidTorus => 'Hình xuyến';
+
+  @override
+  String get solidExtrusion => 'Khối đùn';
+
+  @override
+  String get solidRevolution => 'Khối xoay';
+
+  @override
+  String get solidExtrude => 'Đùn đường bao';
+
+  @override
+  String get solidRevolve => 'Xoay đường bao';
+
+  @override
+  String get solidOutlineHint =>
+      'Để đùn hoặc xoay, trước tiên hãy chọn các đường bao kín trong bản vẽ. Một đoạn thẳng riêng được chọn cùng sẽ là trục xoay.';
+
+  @override
+  String get solidTopRadius => 'Bán kính trên';
+
+  @override
+  String get solidTubeRadius => 'Bán kính ống';
+
+  @override
+  String get solidVolume => 'Thể tích';
+
+  @override
+  String get solidDelete => 'Xóa khối';
+
+  @override
+  String get solidOpen => 'Mở khối đặc…';
+
+  @override
+  String get solidSave => 'Lưu khối đặc…';
+
+  @override
+  String get solidExportStep => 'Xuất STEP…';
+
+  @override
+  String get solidExportStl => 'Xuất STL…';
+
+  @override
+  String get solidNeedsOutline => 'Trước tiên hãy chọn một đường bao kín.';
 }

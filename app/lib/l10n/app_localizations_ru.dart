@@ -957,4 +957,71 @@ class AppLocalizationsRu extends AppLocalizations {
   String statusHidden(int count) {
     return 'Скрыто: $count';
   }
+
+  @override
+  String get solids => 'Твердотельные объекты';
+
+  @override
+  String get solidAdd => 'Добавить';
+
+  @override
+  String get solidBox => 'Параллелепипед';
+
+  @override
+  String get solidWedge => 'Клин';
+
+  @override
+  String get solidCylinder => 'Цилиндр';
+
+  @override
+  String get solidCone => 'Конус';
+
+  @override
+  String get solidSphere => 'Шар';
+
+  @override
+  String get solidTorus => 'Тор';
+
+  @override
+  String get solidExtrusion => 'Выдавливание';
+
+  @override
+  String get solidRevolution => 'Тело вращения';
+
+  @override
+  String get solidExtrude => 'Выдавить контур';
+
+  @override
+  String get solidRevolve => 'Вращать контур';
+
+  @override
+  String get solidOutlineHint =>
+      'Чтобы выдавить или вращать, сначала выберите замкнутые контуры в чертеже. Отдельная линия, выбранная вместе с ними, служит осью.';
+
+  @override
+  String get solidTopRadius => 'Верхний радиус';
+
+  @override
+  String get solidTubeRadius => 'Радиус трубки';
+
+  @override
+  String get solidVolume => 'Объём';
+
+  @override
+  String get solidDelete => 'Удалить тело';
+
+  @override
+  String get solidOpen => 'Открыть тела…';
+
+  @override
+  String get solidSave => 'Сохранить тела…';
+
+  @override
+  String get solidExportStep => 'Экспорт в STEP…';
+
+  @override
+  String get solidExportStl => 'Экспорт в STL…';
+
+  @override
+  String get solidNeedsOutline => 'Сначала выберите замкнутый контур.';
 }

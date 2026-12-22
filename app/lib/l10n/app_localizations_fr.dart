@@ -948,4 +948,71 @@ class AppLocalizationsFr extends AppLocalizations {
   String statusHidden(int count) {
     return '$count masqué(s)';
   }
+
+  @override
+  String get solids => 'Solides';
+
+  @override
+  String get solidAdd => 'Ajouter';
+
+  @override
+  String get solidBox => 'Boîte';
+
+  @override
+  String get solidWedge => 'Biseau';
+
+  @override
+  String get solidCylinder => 'Cylindre';
+
+  @override
+  String get solidCone => 'Cône';
+
+  @override
+  String get solidSphere => 'Sphère';
+
+  @override
+  String get solidTorus => 'Tore';
+
+  @override
+  String get solidExtrusion => 'Extrusion';
+
+  @override
+  String get solidRevolution => 'Révolution';
+
+  @override
+  String get solidExtrude => 'Extruder le contour';
+
+  @override
+  String get solidRevolve => 'Faire tourner le contour';
+
+  @override
+  String get solidOutlineHint =>
+      'Pour une extrusion ou une révolution, sélectionnez d\'abord des contours fermés dans le dessin. Une ligne seule sélectionnée avec eux sert d\'axe.';
+
+  @override
+  String get solidTopRadius => 'Rayon supérieur';
+
+  @override
+  String get solidTubeRadius => 'Rayon du tube';
+
+  @override
+  String get solidVolume => 'Volume';
+
+  @override
+  String get solidDelete => 'Supprimer le solide';
+
+  @override
+  String get solidOpen => 'Ouvrir des solides…';
+
+  @override
+  String get solidSave => 'Enregistrer les solides…';
+
+  @override
+  String get solidExportStep => 'Exporter en STEP…';
+
+  @override
+  String get solidExportStl => 'Exporter en STL…';
+
+  @override
+  String get solidNeedsOutline => 'Sélectionnez d\'abord un contour fermé.';
 }

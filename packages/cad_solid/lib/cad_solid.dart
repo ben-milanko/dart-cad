@@ -13,6 +13,7 @@ export 'src/render.dart';
 export 'src/sheet_metal.dart';
 export 'src/solid.dart';
 export 'src/solid_build.dart';
+export 'src/solid_feature.dart';
 export 'src/solid_mesh.dart';
 export 'src/step.dart';
 export 'src/stl.dart';
