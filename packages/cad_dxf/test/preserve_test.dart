@@ -504,4 +504,100 @@ void main() {
       expect(d.simplified, isEmpty);
     });
   });
+
+  test('what was loaded from an xref is not saved', () {
+    const loaded = CadEntityProps(
+      layer: 'SITE|Walls',
+      linetype: CadLinetypeRef.named('SITE|Dots'),
+    );
+    const secret = CadText(
+      loaded,
+      text: 'SECRET',
+      position: CadVec3.zero,
+      height: 1,
+      style: 'SITE|Notes',
+    );
+    CadInsert insert(String block) =>
+        CadInsert(const CadEntityProps(), block: block, position: CadVec3.zero);
+    final d = CadDrawing(
+      layers: {
+        // Loaded; loaded and then changed here; the file's own.
+        'SITE|Walls': const CadLayer('SITE|Walls', fromXref: true),
+        'SITE|Doors': const CadLayer(
+          'SITE|Doors',
+          color: CadIndexColor(3),
+          linetype: 'SITE|Dashed',
+        ),
+        'Own': const CadLayer('Own'),
+        // Of an xref nested in SITE, which isn't saved.
+        'GRID|Lines': const CadLayer('GRID|Lines'),
+        // No such xref, so not a name AutoCAD accepts.
+        'A|B': const CadLayer('A|B'),
+      },
+      linetypes: {
+        'SITE|Dashed': const CadLinetype(
+          'SITE|Dashed',
+          pattern: [2, -1],
+          fromXref: true,
+        ),
+        'SITE|Dots': const CadLinetype('SITE|Dots', fromXref: true),
+      },
+      textStyles: {
+        'SITE|Notes': const CadTextStyle('SITE|Notes', fromXref: true),
+      },
+      modelSpace: [insert('SITE')],
+      blocks: {
+        'SITE': CadBlock(
+          'SITE',
+          isXref: true,
+          isOverlay: true,
+          xrefPath: r'..\site.dwg',
+          entities: [secret, insert('SITE|Door'), insert('GRID')],
+        ),
+        'SITE|Door': CadBlock(
+          'SITE|Door',
+          fromXref: true,
+          entities: [secret],
+          attributeDefinitions: const [
+            CadAttributeDefinition(
+              CadAttribute(
+                loaded,
+                tag: 'T',
+                text: '',
+                position: CadVec3.zero,
+                height: 1,
+              ),
+            ),
+          ],
+        ),
+        'GRID': CadBlock(
+          'GRID',
+          isXref: true,
+          xrefPath: 'grid.dwg',
+          fromXref: true,
+          entities: [secret],
+        ),
+      },
+    );
+    expect(writeDxf(d), isNot(contains('SECRET')));
+    final back = readDxf(encodeDxf(d));
+    expect(back.blocks.keys.where((n) => !n.startsWith('*')), ['SITE']);
+    final site = back.block('SITE')!;
+    expect(site.entities, isEmpty);
+    expect((site.isXref, site.isOverlay), (true, true));
+    expect(site.xrefPath, r'..\site.dwg');
+    expect(back.layers.keys, ['0', 'SITE|Doors', 'Own', 'A_B']);
+    expect(back.layer('SITE|Doors')!.color, const CadIndexColor(3));
+    expect(back.linetypes['SITE|Dashed']!.pattern, [2, -1]);
+    expect(back.linetypes.keys, isNot(contains('SITE|Dots')));
+    expect(back.textStyles.keys, ['Standard']);
+    expect(back.modelSpace.single, isA<CadInsert>());
+
+    final flags = {
+      for (final r in records(d, 'LAYER'))
+        r.firstWhere((t) => t.$1 == 2).$2: r.firstWhere((t) => t.$1 == 70).$2,
+    };
+    expect(flags['SITE|Doors'], '48', reason: 'marked as the xref\'s');
+    expect(flags['Own'], '0');
+  });
 }
