@@ -1012,80 +1012,80 @@ class AppLocalizationsId extends AppLocalizations {
   String get solidNeedsOutline => 'Pilih garis tepi tertutup terlebih dahulu.';
 
   @override
-  String get dimStyles => 'Dimension styles';
+  String get dimStyles => 'Gaya dimensi';
 
   @override
-  String get dimStyle => 'Dimension style';
+  String get dimStyle => 'Gaya dimensi';
 
   @override
-  String get dimStyleAuto => 'Automatic';
+  String get dimStyleAuto => 'Otomatis';
 
   @override
-  String get dimStyleNew => 'New style';
+  String get dimStyleNew => 'Gaya baru';
 
   @override
-  String get dimStyleTaken => 'There is already a style with that name.';
+  String get dimStyleTaken => 'Sudah ada gaya dengan nama itu.';
 
   @override
-  String get dimStyleEdit => 'Edit dimension styles';
+  String get dimStyleEdit => 'Edit gaya dimensi';
 
   @override
-  String get dimTextHeight => 'Text height';
+  String get dimTextHeight => 'Tinggi teks';
 
   @override
-  String get dimArrowSize => 'Arrow size';
+  String get dimArrowSize => 'Ukuran panah';
 
   @override
-  String get dimDecimals => 'Decimals';
+  String get dimDecimals => 'Desimal';
 
   @override
-  String get dimTrailingZeros => 'Show trailing zeros';
+  String get dimTrailingZeros => 'Tampilkan nol di akhir';
 
   @override
-  String get dimScale => 'Overall scale';
+  String get dimScale => 'Skala keseluruhan';
 
   @override
-  String get dimFactor => 'Measurement factor';
+  String get dimFactor => 'Faktor pengukuran';
 
   @override
-  String get dimPrefix => 'Prefix';
+  String get dimPrefix => 'Awalan';
 
   @override
-  String get dimSuffix => 'Suffix';
+  String get dimSuffix => 'Akhiran';
 
   @override
-  String get dimArrowheads => 'Arrowheads';
+  String get dimArrowheads => 'Kepala panah';
 
   @override
-  String get dimArrow => 'Arrow';
+  String get dimArrow => 'Panah';
 
   @override
-  String get dimTick => 'Tick';
+  String get dimTick => 'Garis miring';
 
   @override
-  String get dimTextPlace => 'Text position';
+  String get dimTextPlace => 'Posisi teks';
 
   @override
-  String get dimTextAbove => 'Above the line';
+  String get dimTextAbove => 'Di atas garis';
 
   @override
-  String get dimTextInLine => 'In the line';
+  String get dimTextInLine => 'Di dalam garis';
 
   @override
-  String get dimTextBelow => 'Below the line';
+  String get dimTextBelow => 'Di bawah garis';
 
   @override
-  String get dimTextTurn => 'Text direction';
+  String get dimTextTurn => 'Arah teks';
 
   @override
-  String get dimTextAlong => 'Along the line';
+  String get dimTextAlong => 'Sepanjang garis';
 
   @override
-  String get dimTextLevel => 'Level';
+  String get dimTextLevel => 'Mendatar';
 
   @override
-  String get dimLineGap => 'Gap from object';
+  String get dimLineGap => 'Jarak dari objek';
 
   @override
-  String get dimLinePast => 'Extension past line';
+  String get dimLinePast => 'Perpanjangan melewati garis';
 }

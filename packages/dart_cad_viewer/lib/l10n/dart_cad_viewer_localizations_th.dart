@@ -1530,5 +1530,5 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get noteVertexNeeded => 'โพลีไลน์ต้องมีจุดยอดที่เหลืออยู่';
 
   @override
-  String get keywordStyle => 'Style';
+  String get keywordStyle => 'สไตล์';
 }

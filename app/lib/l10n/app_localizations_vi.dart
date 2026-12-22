@@ -1008,80 +1008,80 @@ class AppLocalizationsVi extends AppLocalizations {
   String get solidNeedsOutline => 'Trước tiên hãy chọn một đường bao kín.';
 
   @override
-  String get dimStyles => 'Dimension styles';
+  String get dimStyles => 'Kiểu kích thước';
 
   @override
-  String get dimStyle => 'Dimension style';
+  String get dimStyle => 'Kiểu kích thước';
 
   @override
-  String get dimStyleAuto => 'Automatic';
+  String get dimStyleAuto => 'Tự động';
 
   @override
-  String get dimStyleNew => 'New style';
+  String get dimStyleNew => 'Kiểu mới';
 
   @override
-  String get dimStyleTaken => 'There is already a style with that name.';
+  String get dimStyleTaken => 'Đã có kiểu mang tên đó.';
 
   @override
-  String get dimStyleEdit => 'Edit dimension styles';
+  String get dimStyleEdit => 'Sửa kiểu kích thước';
 
   @override
-  String get dimTextHeight => 'Text height';
+  String get dimTextHeight => 'Chiều cao chữ';
 
   @override
-  String get dimArrowSize => 'Arrow size';
+  String get dimArrowSize => 'Cỡ mũi tên';
 
   @override
-  String get dimDecimals => 'Decimals';
+  String get dimDecimals => 'Số chữ số thập phân';
 
   @override
-  String get dimTrailingZeros => 'Show trailing zeros';
+  String get dimTrailingZeros => 'Hiện số 0 ở cuối';
 
   @override
-  String get dimScale => 'Overall scale';
+  String get dimScale => 'Tỷ lệ chung';
 
   @override
-  String get dimFactor => 'Measurement factor';
+  String get dimFactor => 'Hệ số đo';
 
   @override
-  String get dimPrefix => 'Prefix';
+  String get dimPrefix => 'Tiền tố';
 
   @override
-  String get dimSuffix => 'Suffix';
+  String get dimSuffix => 'Hậu tố';
 
   @override
-  String get dimArrowheads => 'Arrowheads';
+  String get dimArrowheads => 'Đầu mũi tên';
 
   @override
-  String get dimArrow => 'Arrow';
+  String get dimArrow => 'Mũi tên';
 
   @override
-  String get dimTick => 'Tick';
+  String get dimTick => 'Gạch chéo';
 
   @override
-  String get dimTextPlace => 'Text position';
+  String get dimTextPlace => 'Vị trí chữ';
 
   @override
-  String get dimTextAbove => 'Above the line';
+  String get dimTextAbove => 'Trên đường';
 
   @override
-  String get dimTextInLine => 'In the line';
+  String get dimTextInLine => 'Trong đường';
 
   @override
-  String get dimTextBelow => 'Below the line';
+  String get dimTextBelow => 'Dưới đường';
 
   @override
-  String get dimTextTurn => 'Text direction';
+  String get dimTextTurn => 'Hướng chữ';
 
   @override
-  String get dimTextAlong => 'Along the line';
+  String get dimTextAlong => 'Dọc theo đường';
 
   @override
-  String get dimTextLevel => 'Level';
+  String get dimTextLevel => 'Nằm ngang';
 
   @override
-  String get dimLineGap => 'Gap from object';
+  String get dimLineGap => 'Khoảng cách tới đối tượng';
 
   @override
-  String get dimLinePast => 'Extension past line';
+  String get dimLinePast => 'Phần vượt quá đường';
 }

@@ -1017,80 +1017,80 @@ class AppLocalizationsNl extends AppLocalizations {
   String get solidNeedsOutline => 'Selecteer eerst een gesloten omtrek.';
 
   @override
-  String get dimStyles => 'Dimension styles';
+  String get dimStyles => 'Maatstijlen';
 
   @override
-  String get dimStyle => 'Dimension style';
+  String get dimStyle => 'Maatstijl';
 
   @override
-  String get dimStyleAuto => 'Automatic';
+  String get dimStyleAuto => 'Automatisch';
 
   @override
-  String get dimStyleNew => 'New style';
+  String get dimStyleNew => 'Nieuwe stijl';
 
   @override
-  String get dimStyleTaken => 'There is already a style with that name.';
+  String get dimStyleTaken => 'Er is al een stijl met die naam.';
 
   @override
-  String get dimStyleEdit => 'Edit dimension styles';
+  String get dimStyleEdit => 'Maatstijlen bewerken';
 
   @override
-  String get dimTextHeight => 'Text height';
+  String get dimTextHeight => 'Teksthoogte';
 
   @override
-  String get dimArrowSize => 'Arrow size';
+  String get dimArrowSize => 'Pijlgrootte';
 
   @override
-  String get dimDecimals => 'Decimals';
+  String get dimDecimals => 'Decimalen';
 
   @override
-  String get dimTrailingZeros => 'Show trailing zeros';
+  String get dimTrailingZeros => 'Nullen aan het eind tonen';
 
   @override
-  String get dimScale => 'Overall scale';
+  String get dimScale => 'Algemene schaal';
 
   @override
-  String get dimFactor => 'Measurement factor';
+  String get dimFactor => 'Meetfactor';
 
   @override
-  String get dimPrefix => 'Prefix';
+  String get dimPrefix => 'Voorvoegsel';
 
   @override
-  String get dimSuffix => 'Suffix';
+  String get dimSuffix => 'Achtervoegsel';
 
   @override
-  String get dimArrowheads => 'Arrowheads';
+  String get dimArrowheads => 'Pijlpunten';
 
   @override
-  String get dimArrow => 'Arrow';
+  String get dimArrow => 'Pijl';
 
   @override
-  String get dimTick => 'Tick';
+  String get dimTick => 'Schuin streepje';
 
   @override
-  String get dimTextPlace => 'Text position';
+  String get dimTextPlace => 'Tekstpositie';
 
   @override
-  String get dimTextAbove => 'Above the line';
+  String get dimTextAbove => 'Boven de lijn';
 
   @override
-  String get dimTextInLine => 'In the line';
+  String get dimTextInLine => 'In de lijn';
 
   @override
-  String get dimTextBelow => 'Below the line';
+  String get dimTextBelow => 'Onder de lijn';
 
   @override
-  String get dimTextTurn => 'Text direction';
+  String get dimTextTurn => 'Tekstrichting';
 
   @override
-  String get dimTextAlong => 'Along the line';
+  String get dimTextAlong => 'Langs de lijn';
 
   @override
-  String get dimTextLevel => 'Level';
+  String get dimTextLevel => 'Horizontaal';
 
   @override
-  String get dimLineGap => 'Gap from object';
+  String get dimLineGap => 'Afstand tot object';
 
   @override
-  String get dimLinePast => 'Extension past line';
+  String get dimLinePast => 'Verlenging voorbij lijn';
 }

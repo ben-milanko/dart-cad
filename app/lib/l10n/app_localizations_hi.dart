@@ -1017,80 +1017,80 @@ class AppLocalizationsHi extends AppLocalizations {
   String get solidNeedsOutline => 'पहले एक बंद रूपरेखा चुनें।';
 
   @override
-  String get dimStyles => 'Dimension styles';
+  String get dimStyles => 'डाइमेंशन शैलियाँ';
 
   @override
-  String get dimStyle => 'Dimension style';
+  String get dimStyle => 'डाइमेंशन शैली';
 
   @override
-  String get dimStyleAuto => 'Automatic';
+  String get dimStyleAuto => 'स्वचालित';
 
   @override
-  String get dimStyleNew => 'New style';
+  String get dimStyleNew => 'नई शैली';
 
   @override
-  String get dimStyleTaken => 'There is already a style with that name.';
+  String get dimStyleTaken => 'इस नाम की शैली पहले से मौजूद है।';
 
   @override
-  String get dimStyleEdit => 'Edit dimension styles';
+  String get dimStyleEdit => 'डाइमेंशन शैलियाँ संपादित करें';
 
   @override
-  String get dimTextHeight => 'Text height';
+  String get dimTextHeight => 'टेक्स्ट की ऊँचाई';
 
   @override
-  String get dimArrowSize => 'Arrow size';
+  String get dimArrowSize => 'तीर का आकार';
 
   @override
-  String get dimDecimals => 'Decimals';
+  String get dimDecimals => 'दशमलव स्थान';
 
   @override
-  String get dimTrailingZeros => 'Show trailing zeros';
+  String get dimTrailingZeros => 'अंत के शून्य दिखाएँ';
 
   @override
-  String get dimScale => 'Overall scale';
+  String get dimScale => 'कुल स्केल';
 
   @override
-  String get dimFactor => 'Measurement factor';
+  String get dimFactor => 'माप गुणक';
 
   @override
-  String get dimPrefix => 'Prefix';
+  String get dimPrefix => 'उपसर्ग';
 
   @override
-  String get dimSuffix => 'Suffix';
+  String get dimSuffix => 'प्रत्यय';
 
   @override
-  String get dimArrowheads => 'Arrowheads';
+  String get dimArrowheads => 'तीर के सिरे';
 
   @override
-  String get dimArrow => 'Arrow';
+  String get dimArrow => 'तीर';
 
   @override
-  String get dimTick => 'Tick';
+  String get dimTick => 'तिरछी रेखा';
 
   @override
-  String get dimTextPlace => 'Text position';
+  String get dimTextPlace => 'टेक्स्ट की स्थिति';
 
   @override
-  String get dimTextAbove => 'Above the line';
+  String get dimTextAbove => 'रेखा के ऊपर';
 
   @override
-  String get dimTextInLine => 'In the line';
+  String get dimTextInLine => 'रेखा में';
 
   @override
-  String get dimTextBelow => 'Below the line';
+  String get dimTextBelow => 'रेखा के नीचे';
 
   @override
-  String get dimTextTurn => 'Text direction';
+  String get dimTextTurn => 'टेक्स्ट की दिशा';
 
   @override
-  String get dimTextAlong => 'Along the line';
+  String get dimTextAlong => 'रेखा के साथ';
 
   @override
-  String get dimTextLevel => 'Level';
+  String get dimTextLevel => 'क्षैतिज';
 
   @override
-  String get dimLineGap => 'Gap from object';
+  String get dimLineGap => 'ऑब्जेक्ट से दूरी';
 
   @override
-  String get dimLinePast => 'Extension past line';
+  String get dimLinePast => 'रेखा के आगे विस्तार';
 }

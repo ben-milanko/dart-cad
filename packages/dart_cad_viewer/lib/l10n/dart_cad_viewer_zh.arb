@@ -460,5 +460,6 @@
   "promptRemoveVertex": "单击要删除的顶点（完成后按 Enter）",
   "notePeditUnsupported": "只有多段线、直线和圆弧可以这样编辑",
   "notePeditNoCurve": "曲线至少需要三个点",
-  "noteVertexNeeded": "多段线需要保留其余顶点"
+  "noteVertexNeeded": "多段线需要保留其余顶点",
+  "keywordStyle": "样式"
 }

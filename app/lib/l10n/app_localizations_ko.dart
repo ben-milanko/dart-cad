@@ -1003,80 +1003,80 @@ class AppLocalizationsKo extends AppLocalizations {
   String get solidNeedsOutline => '먼저 닫힌 윤곽을 선택하세요.';
 
   @override
-  String get dimStyles => 'Dimension styles';
+  String get dimStyles => '치수 스타일';
 
   @override
-  String get dimStyle => 'Dimension style';
+  String get dimStyle => '치수 스타일';
 
   @override
-  String get dimStyleAuto => 'Automatic';
+  String get dimStyleAuto => '자동';
 
   @override
-  String get dimStyleNew => 'New style';
+  String get dimStyleNew => '새 스타일';
 
   @override
-  String get dimStyleTaken => 'There is already a style with that name.';
+  String get dimStyleTaken => '같은 이름의 스타일이 이미 있습니다.';
 
   @override
-  String get dimStyleEdit => 'Edit dimension styles';
+  String get dimStyleEdit => '치수 스타일 편집';
 
   @override
-  String get dimTextHeight => 'Text height';
+  String get dimTextHeight => '문자 높이';
 
   @override
-  String get dimArrowSize => 'Arrow size';
+  String get dimArrowSize => '화살표 크기';
 
   @override
-  String get dimDecimals => 'Decimals';
+  String get dimDecimals => '소수 자릿수';
 
   @override
-  String get dimTrailingZeros => 'Show trailing zeros';
+  String get dimTrailingZeros => '뒤에 오는 0 표시';
 
   @override
-  String get dimScale => 'Overall scale';
+  String get dimScale => '전체 축척';
 
   @override
-  String get dimFactor => 'Measurement factor';
+  String get dimFactor => '측정 배율';
 
   @override
-  String get dimPrefix => 'Prefix';
+  String get dimPrefix => '접두사';
 
   @override
-  String get dimSuffix => 'Suffix';
+  String get dimSuffix => '접미사';
 
   @override
-  String get dimArrowheads => 'Arrowheads';
+  String get dimArrowheads => '화살촉';
 
   @override
-  String get dimArrow => 'Arrow';
+  String get dimArrow => '화살표';
 
   @override
-  String get dimTick => 'Tick';
+  String get dimTick => '사선';
 
   @override
-  String get dimTextPlace => 'Text position';
+  String get dimTextPlace => '문자 위치';
 
   @override
-  String get dimTextAbove => 'Above the line';
+  String get dimTextAbove => '선 위';
 
   @override
-  String get dimTextInLine => 'In the line';
+  String get dimTextInLine => '선 안';
 
   @override
-  String get dimTextBelow => 'Below the line';
+  String get dimTextBelow => '선 아래';
 
   @override
-  String get dimTextTurn => 'Text direction';
+  String get dimTextTurn => '문자 방향';
 
   @override
-  String get dimTextAlong => 'Along the line';
+  String get dimTextAlong => '선을 따라';
 
   @override
-  String get dimTextLevel => 'Level';
+  String get dimTextLevel => '수평';
 
   @override
-  String get dimLineGap => 'Gap from object';
+  String get dimLineGap => '객체와의 간격';
 
   @override
-  String get dimLinePast => 'Extension past line';
+  String get dimLinePast => '치수선 너머 연장';
 }

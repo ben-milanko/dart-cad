@@ -1510,7 +1510,7 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get noteVertexNeeded => '多段线需要保留其余顶点';
 
   @override
-  String get keywordStyle => 'Style';
+  String get keywordStyle => '样式';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3013,4 +3013,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteVertexNeeded => '聚合線需要保留其餘頂點';
+
+  @override
+  String get keywordStyle => '型式';
 }

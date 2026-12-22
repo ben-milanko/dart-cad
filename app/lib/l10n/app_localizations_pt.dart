@@ -1016,80 +1016,80 @@ class AppLocalizationsPt extends AppLocalizations {
   String get solidNeedsOutline => 'Selecione primeiro um contorno fechado.';
 
   @override
-  String get dimStyles => 'Dimension styles';
+  String get dimStyles => 'Estilos de cota';
 
   @override
-  String get dimStyle => 'Dimension style';
+  String get dimStyle => 'Estilo de cota';
 
   @override
-  String get dimStyleAuto => 'Automatic';
+  String get dimStyleAuto => 'Automático';
 
   @override
-  String get dimStyleNew => 'New style';
+  String get dimStyleNew => 'Novo estilo';
 
   @override
-  String get dimStyleTaken => 'There is already a style with that name.';
+  String get dimStyleTaken => 'Já existe um estilo com esse nome.';
 
   @override
-  String get dimStyleEdit => 'Edit dimension styles';
+  String get dimStyleEdit => 'Editar estilos de cota';
 
   @override
-  String get dimTextHeight => 'Text height';
+  String get dimTextHeight => 'Altura do texto';
 
   @override
-  String get dimArrowSize => 'Arrow size';
+  String get dimArrowSize => 'Tamanho da seta';
 
   @override
-  String get dimDecimals => 'Decimals';
+  String get dimDecimals => 'Casas decimais';
 
   @override
-  String get dimTrailingZeros => 'Show trailing zeros';
+  String get dimTrailingZeros => 'Mostrar zeros à direita';
 
   @override
-  String get dimScale => 'Overall scale';
+  String get dimScale => 'Escala geral';
 
   @override
-  String get dimFactor => 'Measurement factor';
+  String get dimFactor => 'Fator de medição';
 
   @override
-  String get dimPrefix => 'Prefix';
+  String get dimPrefix => 'Prefixo';
 
   @override
-  String get dimSuffix => 'Suffix';
+  String get dimSuffix => 'Sufixo';
 
   @override
-  String get dimArrowheads => 'Arrowheads';
+  String get dimArrowheads => 'Pontas de seta';
 
   @override
-  String get dimArrow => 'Arrow';
+  String get dimArrow => 'Seta';
 
   @override
-  String get dimTick => 'Tick';
+  String get dimTick => 'Traço oblíquo';
 
   @override
-  String get dimTextPlace => 'Text position';
+  String get dimTextPlace => 'Posição do texto';
 
   @override
-  String get dimTextAbove => 'Above the line';
+  String get dimTextAbove => 'Acima da linha';
 
   @override
-  String get dimTextInLine => 'In the line';
+  String get dimTextInLine => 'Na linha';
 
   @override
-  String get dimTextBelow => 'Below the line';
+  String get dimTextBelow => 'Abaixo da linha';
 
   @override
-  String get dimTextTurn => 'Text direction';
+  String get dimTextTurn => 'Direção do texto';
 
   @override
-  String get dimTextAlong => 'Along the line';
+  String get dimTextAlong => 'Ao longo da linha';
 
   @override
-  String get dimTextLevel => 'Level';
+  String get dimTextLevel => 'Horizontal';
 
   @override
-  String get dimLineGap => 'Gap from object';
+  String get dimLineGap => 'Distância do objeto';
 
   @override
-  String get dimLinePast => 'Extension past line';
+  String get dimLinePast => 'Extensão além da linha';
 }

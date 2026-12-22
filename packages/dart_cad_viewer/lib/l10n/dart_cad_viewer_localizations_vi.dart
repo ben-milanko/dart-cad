@@ -1555,5 +1555,5 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get noteVertexNeeded => 'Đa tuyến cần các đỉnh còn lại';
 
   @override
-  String get keywordStyle => 'Style';
+  String get keywordStyle => 'Kiểu';
 }

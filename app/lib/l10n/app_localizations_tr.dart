@@ -1014,80 +1014,80 @@ class AppLocalizationsTr extends AppLocalizations {
   String get solidNeedsOutline => 'Önce kapalı bir kontur seçin.';
 
   @override
-  String get dimStyles => 'Dimension styles';
+  String get dimStyles => 'Ölçü stilleri';
 
   @override
-  String get dimStyle => 'Dimension style';
+  String get dimStyle => 'Ölçü stili';
 
   @override
-  String get dimStyleAuto => 'Automatic';
+  String get dimStyleAuto => 'Otomatik';
 
   @override
-  String get dimStyleNew => 'New style';
+  String get dimStyleNew => 'Yeni stil';
 
   @override
-  String get dimStyleTaken => 'There is already a style with that name.';
+  String get dimStyleTaken => 'Bu adda bir stil zaten var.';
 
   @override
-  String get dimStyleEdit => 'Edit dimension styles';
+  String get dimStyleEdit => 'Ölçü stillerini düzenle';
 
   @override
-  String get dimTextHeight => 'Text height';
+  String get dimTextHeight => 'Metin yüksekliği';
 
   @override
-  String get dimArrowSize => 'Arrow size';
+  String get dimArrowSize => 'Ok boyutu';
 
   @override
-  String get dimDecimals => 'Decimals';
+  String get dimDecimals => 'Ondalık basamak';
 
   @override
-  String get dimTrailingZeros => 'Show trailing zeros';
+  String get dimTrailingZeros => 'Sondaki sıfırları göster';
 
   @override
-  String get dimScale => 'Overall scale';
+  String get dimScale => 'Genel ölçek';
 
   @override
-  String get dimFactor => 'Measurement factor';
+  String get dimFactor => 'Ölçüm çarpanı';
 
   @override
-  String get dimPrefix => 'Prefix';
+  String get dimPrefix => 'Ön ek';
 
   @override
-  String get dimSuffix => 'Suffix';
+  String get dimSuffix => 'Son ek';
 
   @override
-  String get dimArrowheads => 'Arrowheads';
+  String get dimArrowheads => 'Ok uçları';
 
   @override
-  String get dimArrow => 'Arrow';
+  String get dimArrow => 'Ok';
 
   @override
-  String get dimTick => 'Tick';
+  String get dimTick => 'Eğik çizgi';
 
   @override
-  String get dimTextPlace => 'Text position';
+  String get dimTextPlace => 'Metin konumu';
 
   @override
-  String get dimTextAbove => 'Above the line';
+  String get dimTextAbove => 'Çizginin üstünde';
 
   @override
-  String get dimTextInLine => 'In the line';
+  String get dimTextInLine => 'Çizginin içinde';
 
   @override
-  String get dimTextBelow => 'Below the line';
+  String get dimTextBelow => 'Çizginin altında';
 
   @override
-  String get dimTextTurn => 'Text direction';
+  String get dimTextTurn => 'Metin yönü';
 
   @override
-  String get dimTextAlong => 'Along the line';
+  String get dimTextAlong => 'Çizgi boyunca';
 
   @override
-  String get dimTextLevel => 'Level';
+  String get dimTextLevel => 'Yatay';
 
   @override
-  String get dimLineGap => 'Gap from object';
+  String get dimLineGap => 'Nesneden uzaklık';
 
   @override
-  String get dimLinePast => 'Extension past line';
+  String get dimLinePast => 'Çizgiyi aşan uzantı';
 }

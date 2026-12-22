@@ -460,5 +460,6 @@
   "promptRemoveVertex": "Klik op een hoekpunt om het te verwijderen (Enter als u klaar bent)",
   "notePeditUnsupported": "Alleen polylijnen, lijnen en bogen kunnen zo worden bewerkt",
   "notePeditNoCurve": "Een kromme heeft minstens drie punten nodig",
-  "noteVertexNeeded": "De polylijn heeft de overige hoekpunten nodig"
+  "noteVertexNeeded": "De polylijn heeft de overige hoekpunten nodig",
+  "keywordStyle": "Stijl"
 }

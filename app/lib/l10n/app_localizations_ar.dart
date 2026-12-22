@@ -1028,80 +1028,80 @@ class AppLocalizationsAr extends AppLocalizations {
   String get solidNeedsOutline => 'حدد أولاً محيطًا مغلقًا.';
 
   @override
-  String get dimStyles => 'Dimension styles';
+  String get dimStyles => 'أنماط الأبعاد';
 
   @override
-  String get dimStyle => 'Dimension style';
+  String get dimStyle => 'نمط البُعد';
 
   @override
-  String get dimStyleAuto => 'Automatic';
+  String get dimStyleAuto => 'تلقائي';
 
   @override
-  String get dimStyleNew => 'New style';
+  String get dimStyleNew => 'نمط جديد';
 
   @override
-  String get dimStyleTaken => 'There is already a style with that name.';
+  String get dimStyleTaken => 'يوجد نمط بهذا الاسم بالفعل.';
 
   @override
-  String get dimStyleEdit => 'Edit dimension styles';
+  String get dimStyleEdit => 'تعديل أنماط الأبعاد';
 
   @override
-  String get dimTextHeight => 'Text height';
+  String get dimTextHeight => 'ارتفاع النص';
 
   @override
-  String get dimArrowSize => 'Arrow size';
+  String get dimArrowSize => 'حجم السهم';
 
   @override
-  String get dimDecimals => 'Decimals';
+  String get dimDecimals => 'المنازل العشرية';
 
   @override
-  String get dimTrailingZeros => 'Show trailing zeros';
+  String get dimTrailingZeros => 'إظهار الأصفار اللاحقة';
 
   @override
-  String get dimScale => 'Overall scale';
+  String get dimScale => 'المقياس العام';
 
   @override
-  String get dimFactor => 'Measurement factor';
+  String get dimFactor => 'معامل القياس';
 
   @override
-  String get dimPrefix => 'Prefix';
+  String get dimPrefix => 'بادئة';
 
   @override
-  String get dimSuffix => 'Suffix';
+  String get dimSuffix => 'لاحقة';
 
   @override
-  String get dimArrowheads => 'Arrowheads';
+  String get dimArrowheads => 'رؤوس الأسهم';
 
   @override
-  String get dimArrow => 'Arrow';
+  String get dimArrow => 'سهم';
 
   @override
-  String get dimTick => 'Tick';
+  String get dimTick => 'شرطة مائلة';
 
   @override
-  String get dimTextPlace => 'Text position';
+  String get dimTextPlace => 'موضع النص';
 
   @override
-  String get dimTextAbove => 'Above the line';
+  String get dimTextAbove => 'فوق الخط';
 
   @override
-  String get dimTextInLine => 'In the line';
+  String get dimTextInLine => 'ضمن الخط';
 
   @override
-  String get dimTextBelow => 'Below the line';
+  String get dimTextBelow => 'تحت الخط';
 
   @override
-  String get dimTextTurn => 'Text direction';
+  String get dimTextTurn => 'اتجاه النص';
 
   @override
-  String get dimTextAlong => 'Along the line';
+  String get dimTextAlong => 'بمحاذاة الخط';
 
   @override
-  String get dimTextLevel => 'Level';
+  String get dimTextLevel => 'أفقي';
 
   @override
-  String get dimLineGap => 'Gap from object';
+  String get dimLineGap => 'المسافة عن العنصر';
 
   @override
-  String get dimLinePast => 'Extension past line';
+  String get dimLinePast => 'الامتداد بعد الخط';
 }
