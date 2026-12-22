@@ -297,17 +297,7 @@ CadEntity moveGrip(CadEntity e, CadGrip g, double x, double y) {
     case CadLeader(:final vertices):
       final next = [...vertices];
       next[g.index] = CadVec3(x, y, vertices[g.index].z);
-      return CadLeader(
-        p,
-        vertices: next,
-        arrow: e.arrow,
-        splined: e.splined,
-        style: e.style,
-        normal: e.normal,
-        horizontal: e.horizontal,
-        arrowSize: e.arrowSize,
-        arrowBlock: e.arrowBlock,
-      );
+      return e.copyWith(props: p, vertices: next);
     case CadDimension():
       return _moveDimensionGrip(e, g, x, y);
     case CadRay(:final start, :final direction):

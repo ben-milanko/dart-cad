@@ -356,8 +356,13 @@ void main() {
           note: _note,
           width: 12,
         );
-        final l = build(b).modelSpace.whereType<CadLeader>().single;
+        b.leader(b.entity(DwgType.leader, 0x41), annotation: 0, note: 0x40);
+        final d = build(b);
+        final [l, other] = d.modelSpace.whereType<CadLeader>().toList();
         expect(l.vertices.last, const CadVec3(36.5, 20));
+        expect(l.note, same(d.modelSpace.whereType<CadMText>().single));
+        expect((l.underlined, l.end), (true, const CadVec3(24, 20)));
+        expect(other.note, isNull); // a leader can't be a note
         // A DIMSCALE of 0 counts as 1.
         expect(l.arrowSize, 3);
       });
@@ -380,6 +385,7 @@ void main() {
           CadVec3(14, 10),
         ]);
         expect(l.arrowSize, 3);
+        expect(l.note, same(t));
         expect(l.props.linetype.name, 'DASHED');
         expect(l.props.lineweight, CadLineweight.byLayer);
         expect(
