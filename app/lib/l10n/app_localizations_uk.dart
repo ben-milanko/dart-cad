@@ -1371,4 +1371,95 @@ class AppLocalizationsUk extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'Цих зображень із PDF немає у файлі: $files';
   }
+
+  @override
+  String get sketch => 'Ескіз';
+
+  @override
+  String get sketchEdit => 'Змінити ескіз';
+
+  @override
+  String get sketchFinish => 'Готово';
+
+  @override
+  String get sketchConflict =>
+      'Це несумісно з іншими залежностями та розмірами.';
+
+  @override
+  String get sketchNeedless => 'Ескіз уже це забезпечує, тож це не потрібно.';
+
+  @override
+  String get sketchHintSelect =>
+      'Клацайте лінії й точки, щоб накласти залежності, або перетягуйте їх. Shift додає до вибору.';
+
+  @override
+  String get sketchHintLine =>
+      'Клацайте початок і кінець кожної лінії. Esc завершує.';
+
+  @override
+  String get sketchHintRectangle => 'Клацніть два протилежні кути.';
+
+  @override
+  String get sketchHintCircle => 'Клацніть центр, потім точку на колі.';
+
+  @override
+  String get sketchHintArc => 'Клацніть обидва кінці дуги, потім точку на ній.';
+
+  @override
+  String get sketchHintFillet =>
+      'Клацніть кут між двома лініями, щоб скруглити його.';
+
+  @override
+  String get sketchHintDimension =>
+      'Клацніть лінію, коло або два об\'єкти, потім місце розміру.';
+
+  @override
+  String get sketchCoincident => 'Збіг';
+
+  @override
+  String get sketchParallel => 'Паралельність';
+
+  @override
+  String get sketchCollinear => 'Колінеарність';
+
+  @override
+  String get sketchEqual => 'Рівність';
+
+  @override
+  String get sketchSymmetric => 'Симетрія';
+
+  @override
+  String get sketchConcentric => 'Концентричність';
+
+  @override
+  String get sketchFixed => 'Фіксація';
+
+  @override
+  String get sketchConstruction => 'Допоміжна';
+
+  @override
+  String get sketchConstraints => 'Залежності';
+
+  @override
+  String get sketchPickFirst =>
+      'Виберіть лінії, кола або точки, щоб накласти залежності.';
+
+  @override
+  String get sketchDimensions => 'Розміри';
+
+  @override
+  String get sketchDefined => 'Повністю визначений';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Залишилося $count вільного розміру або положення',
+      many: 'Залишилося $count вільних розмірів або положень',
+      few: 'Залишилося $count вільні розміри або положення',
+      one: 'Залишився $count вільний розмір або положення',
+    );
+    return '$_temp0';
+  }
 }

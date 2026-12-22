@@ -1359,4 +1359,96 @@ class AppLocalizationsFr extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'Ces images du PDF ne sont pas dans le fichier : $files';
   }
+
+  @override
+  String get sketch => 'Esquisse';
+
+  @override
+  String get sketchEdit => 'Modifier l\'esquisse';
+
+  @override
+  String get sketchFinish => 'Terminer';
+
+  @override
+  String get sketchConflict =>
+      'C\'est incompatible avec les autres contraintes et cotes.';
+
+  @override
+  String get sketchNeedless =>
+      'L\'esquisse l\'impose déjà, ce n\'est pas nécessaire.';
+
+  @override
+  String get sketchHintSelect =>
+      'Cliquez sur des lignes et des points pour les contraindre, ou faites-les glisser. Maj ajoute à la sélection.';
+
+  @override
+  String get sketchHintLine =>
+      'Cliquez au début et à la fin de chaque ligne. Échap arrête.';
+
+  @override
+  String get sketchHintRectangle => 'Cliquez sur deux coins opposés.';
+
+  @override
+  String get sketchHintCircle =>
+      'Cliquez sur le centre, puis sur un point du cercle.';
+
+  @override
+  String get sketchHintArc =>
+      'Cliquez sur les deux extrémités de l\'arc, puis sur un point de celui-ci.';
+
+  @override
+  String get sketchHintFillet =>
+      'Cliquez sur un coin entre deux lignes pour l\'arrondir.';
+
+  @override
+  String get sketchHintDimension =>
+      'Cliquez sur une ligne, un cercle ou deux objets, puis à l\'emplacement de la cote.';
+
+  @override
+  String get sketchCoincident => 'Coïncident';
+
+  @override
+  String get sketchParallel => 'Parallèle';
+
+  @override
+  String get sketchCollinear => 'Colinéaire';
+
+  @override
+  String get sketchEqual => 'Égal';
+
+  @override
+  String get sketchSymmetric => 'Symétrique';
+
+  @override
+  String get sketchConcentric => 'Concentrique';
+
+  @override
+  String get sketchFixed => 'Fixe';
+
+  @override
+  String get sketchConstruction => 'Construction';
+
+  @override
+  String get sketchConstraints => 'Contraintes';
+
+  @override
+  String get sketchPickFirst =>
+      'Sélectionnez des lignes, des cercles ou des points pour les contraindre.';
+
+  @override
+  String get sketchDimensions => 'Cotes';
+
+  @override
+  String get sketchDefined => 'Entièrement définie';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encore $count dimensions ou positions libres',
+      one: 'Encore 1 dimension ou position libre',
+    );
+    return '$_temp0';
+  }
 }

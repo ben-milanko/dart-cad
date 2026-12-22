@@ -729,4 +729,46 @@ void main() {
       d.solve();
     }
   });
+
+  test('large changes are met or refused, never half done', () {
+    final random = math.Random(3);
+    var solved = 0;
+    for (var n = 0; n < 150; n++) {
+      final corners = 3 + random.nextInt(5);
+      final d = Draw()
+        ..s = Sketch.fromLoops([
+          [
+            for (var i = 0; i < corners; i++)
+              CadPolylineVertex(
+                (50 + 40 * random.nextDouble()) *
+                    math.cos(2 * math.pi * i / corners),
+                (50 + 40 * random.nextDouble()) *
+                    math.sin(2 * math.pi * i / corners),
+              ),
+          ],
+        ]);
+      final lines = [for (final c in d.s.curves) c.id];
+      for (final (rule, of) in [
+        for (final l in lines) (SketchRule.distance, [l]),
+        for (var i = 0; i + 1 < corners; i += 2)
+          (SketchRule.angle, [lines[i], lines[i + 1]]),
+      ]) {
+        final next = d.s.constrain(rule, of);
+        if (next != null && next.$1.solve().redundant.isEmpty) d.s = next.$1;
+      }
+      for (final c in [...d.s.constraints]) {
+        if (c.rule != SketchRule.distance) continue;
+        final k = math.exp(3 * random.nextDouble() - 1.5);
+        d.s = d.s.setValue(c.id, c.value! * k);
+      }
+      final r = d.s.solve();
+      if (r.solved) {
+        solved++;
+        checkConstraints(r.sketch, slack: 1e-5);
+      } else {
+        expect(r.sketch, same(d.s));
+      }
+    }
+    expect(solved, greaterThan(75));
+  });
 }

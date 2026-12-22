@@ -1357,4 +1357,96 @@ class AppLocalizationsHi extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'PDF की ये छवियाँ फ़ाइल में नहीं हैं: $files';
   }
+
+  @override
+  String get sketch => 'स्केच';
+
+  @override
+  String get sketchEdit => 'स्केच संपादित करें';
+
+  @override
+  String get sketchFinish => 'पूरा करें';
+
+  @override
+  String get sketchConflict =>
+      'यह बाकी प्रतिबंधों और मापों के साथ संभव नहीं है।';
+
+  @override
+  String get sketchNeedless =>
+      'स्केच में यह पहले से है, इसलिए इसकी ज़रूरत नहीं है।';
+
+  @override
+  String get sketchHintSelect =>
+      'प्रतिबंध लगाने के लिए रेखाओं और बिंदुओं पर क्लिक करें, या उन्हें खींचें। Shift चयन में जोड़ता है।';
+
+  @override
+  String get sketchHintLine =>
+      'हर रेखा के शुरू और अंत पर क्लिक करें। Esc से रुकें।';
+
+  @override
+  String get sketchHintRectangle => 'दो आमने-सामने के कोनों पर क्लिक करें।';
+
+  @override
+  String get sketchHintCircle =>
+      'केंद्र पर, फिर वृत्त के एक बिंदु पर क्लिक करें।';
+
+  @override
+  String get sketchHintArc =>
+      'चाप के दोनों सिरों पर, फिर उसके एक बिंदु पर क्लिक करें।';
+
+  @override
+  String get sketchHintFillet =>
+      'दो रेखाओं के बीच के कोने को गोल करने के लिए उस पर क्लिक करें।';
+
+  @override
+  String get sketchHintDimension =>
+      'एक रेखा, एक वृत्त या दो चीज़ों पर, फिर माप की जगह पर क्लिक करें।';
+
+  @override
+  String get sketchCoincident => 'संपाती';
+
+  @override
+  String get sketchParallel => 'समानांतर';
+
+  @override
+  String get sketchCollinear => 'संरेख';
+
+  @override
+  String get sketchEqual => 'बराबर';
+
+  @override
+  String get sketchSymmetric => 'सममित';
+
+  @override
+  String get sketchConcentric => 'संकेंद्रित';
+
+  @override
+  String get sketchFixed => 'स्थिर';
+
+  @override
+  String get sketchConstruction => 'निर्माण रेखा';
+
+  @override
+  String get sketchConstraints => 'प्रतिबंध';
+
+  @override
+  String get sketchPickFirst =>
+      'प्रतिबंध लगाने के लिए रेखाएँ, वृत्त या बिंदु चुनें।';
+
+  @override
+  String get sketchDimensions => 'माप';
+
+  @override
+  String get sketchDefined => 'पूरी तरह निर्धारित';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आकार या स्थितियाँ अभी खुली हैं',
+      one: '$count आकार या स्थिति अभी खुली है',
+    );
+    return '$_temp0';
+  }
 }

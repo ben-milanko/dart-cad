@@ -1343,4 +1343,91 @@ class AppLocalizationsTh extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'รูปภาพจาก PDF เหล่านี้ไม่ได้อยู่ในไฟล์: $files';
   }
+
+  @override
+  String get sketch => 'สเก็ตช์';
+
+  @override
+  String get sketchEdit => 'แก้ไขสเก็ตช์';
+
+  @override
+  String get sketchFinish => 'เสร็จสิ้น';
+
+  @override
+  String get sketchConflict =>
+      'ไม่สามารถเป็นจริงพร้อมกับข้อกำหนดและขนาดอื่นได้';
+
+  @override
+  String get sketchNeedless => 'สเก็ตช์เป็นเช่นนั้นอยู่แล้ว จึงไม่จำเป็น';
+
+  @override
+  String get sketchHintSelect =>
+      'คลิกเส้นและจุดเพื่อกำหนดเงื่อนไข หรือลากเพื่อย้าย กด Shift เพื่อเลือกเพิ่ม';
+
+  @override
+  String get sketchHintLine =>
+      'คลิกจุดเริ่มและจุดสิ้นสุดของแต่ละเส้น กด Esc เพื่อหยุด';
+
+  @override
+  String get sketchHintRectangle => 'คลิกมุมที่อยู่ตรงข้ามกันสองมุม';
+
+  @override
+  String get sketchHintCircle => 'คลิกจุดศูนย์กลาง แล้วคลิกจุดบนวงกลม';
+
+  @override
+  String get sketchHintArc =>
+      'คลิกปลายทั้งสองของส่วนโค้ง แล้วคลิกจุดบนส่วนโค้ง';
+
+  @override
+  String get sketchHintFillet => 'คลิกมุมระหว่างเส้นสองเส้นเพื่อทำให้มน';
+
+  @override
+  String get sketchHintDimension =>
+      'คลิกเส้น วงกลม หรือวัตถุสองชิ้น แล้วคลิกตำแหน่งของขนาด';
+
+  @override
+  String get sketchCoincident => 'ทับกัน';
+
+  @override
+  String get sketchParallel => 'ขนาน';
+
+  @override
+  String get sketchCollinear => 'อยู่แนวเดียวกัน';
+
+  @override
+  String get sketchEqual => 'เท่ากัน';
+
+  @override
+  String get sketchSymmetric => 'สมมาตร';
+
+  @override
+  String get sketchConcentric => 'ร่วมศูนย์กลาง';
+
+  @override
+  String get sketchFixed => 'ตรึง';
+
+  @override
+  String get sketchConstruction => 'เส้นช่วยสร้าง';
+
+  @override
+  String get sketchConstraints => 'ข้อกำหนด';
+
+  @override
+  String get sketchPickFirst => 'เลือกเส้น วงกลม หรือจุดเพื่อกำหนดเงื่อนไข';
+
+  @override
+  String get sketchDimensions => 'ขนาด';
+
+  @override
+  String get sketchDefined => 'กำหนดครบแล้ว';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ยังมีขนาดหรือตำแหน่งที่ไม่กำหนดอีก $count รายการ',
+    );
+    return '$_temp0';
+  }
 }

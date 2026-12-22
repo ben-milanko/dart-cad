@@ -11,6 +11,7 @@ import 'package:dartcad/src/app_language.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/sheet_metal_model.dart';
 import 'package:dartcad/src/sheet_metal_page.dart';
+import 'package:dartcad/src/sketch_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -378,16 +379,39 @@ void main() {
     });
   });
 
+  testWidgets('a part drawn from nothing', (t) async {
+    final c = await newDrawing(t);
+    c.runCommand('SM');
+    await leave(t);
+    await t.tap(find.text('Finish'));
+    await settle(t);
+    expect(find.textContaining('no closed outline'), findsOneWidget);
+    t.widget<SketchPage>(find.byType(SketchPage)).model
+      ..tap(0, 0, 1)
+      ..tap(80, 50, 1);
+    await t.tap(find.text('Finish'));
+    await leave(t);
+    expect(find.text('80.00 × 50.00'), findsOneWidget);
+    final m = t.widget<SheetMetalPage>(find.byType(SheetMetalPage)).model;
+    expect(m.dirty, isTrue);
+  });
+
   testWidgets('from outline to flat pattern in the drawing', (t) async {
     final c = await newDrawing(t, size: const Size(1400, 2400));
+    // With nothing selected it is drawn first; leaving that makes nothing.
     c.runCommand('SM');
-    await settle(t);
-    expect(find.textContaining('Select a closed outline'), findsOneWidget);
+    await leave(t);
+    expect(find.byType(SketchPage), findsOneWidget);
+    await t.pageBack();
+    await leave(t);
+    expect(find.byType(SketchPage), findsNothing);
+    expect(find.byType(SheetMetalPage), findsNothing);
     c.addEntities([line(0, 0, 10, 0)], select: true);
     await t.tap(find.byTooltip('3D'));
     await settle(t);
     await t.tap(find.text('Sheet metal (SM)'));
     await settle(t);
+    expect(find.textContaining('Select a closed outline'), findsOneWidget);
     expect(find.byType(SheetMetalPage), findsNothing);
     c.eraseSelection();
     c.addEntities([

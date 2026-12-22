@@ -1356,4 +1356,95 @@ class AppLocalizationsIt extends AppLocalizations {
   String picturesNotSaved(String files) {
     return 'Queste immagini del PDF non sono nel file: $files';
   }
+
+  @override
+  String get sketch => 'Schizzo';
+
+  @override
+  String get sketchEdit => 'Modifica schizzo';
+
+  @override
+  String get sketchFinish => 'Fine';
+
+  @override
+  String get sketchConflict =>
+      'Non è compatibile con gli altri vincoli e quote.';
+
+  @override
+  String get sketchNeedless => 'Lo schizzo lo impone già, quindi non serve.';
+
+  @override
+  String get sketchHintSelect =>
+      'Fai clic su linee e punti per vincolarli, oppure trascinali. Maiusc aggiunge alla selezione.';
+
+  @override
+  String get sketchHintLine =>
+      'Fai clic dove inizia e finisce ogni linea. Esc per terminare.';
+
+  @override
+  String get sketchHintRectangle => 'Fai clic su due angoli opposti.';
+
+  @override
+  String get sketchHintCircle =>
+      'Fai clic sul centro, poi su un punto del cerchio.';
+
+  @override
+  String get sketchHintArc =>
+      'Fai clic sulle due estremità dell\'arco, poi su un suo punto.';
+
+  @override
+  String get sketchHintFillet =>
+      'Fai clic su un angolo tra due linee per arrotondarlo.';
+
+  @override
+  String get sketchHintDimension =>
+      'Fai clic su una linea, un cerchio o due oggetti, poi dove va la quota.';
+
+  @override
+  String get sketchCoincident => 'Coincidente';
+
+  @override
+  String get sketchParallel => 'Parallelo';
+
+  @override
+  String get sketchCollinear => 'Collineare';
+
+  @override
+  String get sketchEqual => 'Uguale';
+
+  @override
+  String get sketchSymmetric => 'Simmetrico';
+
+  @override
+  String get sketchConcentric => 'Concentrico';
+
+  @override
+  String get sketchFixed => 'Fisso';
+
+  @override
+  String get sketchConstruction => 'Costruzione';
+
+  @override
+  String get sketchConstraints => 'Vincoli';
+
+  @override
+  String get sketchPickFirst =>
+      'Seleziona linee, cerchi o punti per vincolarli.';
+
+  @override
+  String get sketchDimensions => 'Quote';
+
+  @override
+  String get sketchDefined => 'Completamente definito';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ancora $count dimensioni o posizioni libere',
+      one: 'Ancora 1 dimensione o posizione libera',
+    );
+    return '$_temp0';
+  }
 }
