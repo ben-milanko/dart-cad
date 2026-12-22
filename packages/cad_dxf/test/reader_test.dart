@@ -423,7 +423,6 @@ void main() {
     test('unsupported entities are summarised', () {
       final text = messages(d);
       expect(text, contains('entity types not drawn yet: MLINE x2'));
-      expect(text, contains('LEADER x1'));
       expect(text, contains('DIMENSION (no block) x1'));
     });
   });

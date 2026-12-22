@@ -5,6 +5,7 @@ import 'package:cad_model/cad_model.dart';
 import 'bit_reader.dart';
 import 'dwg_file.dart';
 import 'entity_decoder.dart';
+import 'leaders.dart';
 import 'objects.dart';
 import 'r2004.dart';
 import 'r2007.dart';
@@ -264,6 +265,73 @@ class DwgDrawingBuilder {
   String? ltypeName(int handle) => ltypeNames[handle];
   String styleName(int handle) => styleNames[handle] ?? 'Standard';
   String? blockName(int handle) => _blocks[handle]?.name;
+  CadVec3 blockBase(int handle) => _blocks[handle]?.base ?? CadVec3.zero;
+
+  CadLinetypeRef linetypeRef(int handle) => switch (ltypeNames[handle]) {
+    null => CadLinetypeRef.byBlock,
+    final n => switch (n.toUpperCase()) {
+      'BYLAYER' => CadLinetypeRef.byLayer,
+      'BYBLOCK' => CadLinetypeRef.byBlock,
+      _ => CadLinetypeRef.named(n),
+    },
+  };
+
+  final _dimStyles = <int, (String, DwgDimStyle)>{};
+
+  (String, DwgDimStyle) _dimStyleAt(int handle) =>
+      _dimStyles.putIfAbsent(handle, () {
+        var name = 'Standard';
+        var style = const DwgDimStyle();
+        _guard('DIMSTYLE', () {
+          final o = open(handle)?.$1;
+          if (o == null || o.type != DwgType.dimStyle) return;
+          name = tableName(o);
+          style = readDimStyle(o);
+        }, handle);
+        return (name, style);
+      });
+
+  /// Dimension styles are read when a leader first uses them.
+  DwgDimStyle dimStyle(int handle) => _dimStyleAt(handle).$2;
+  String dimStyleName(int handle) => _dimStyleAt(handle).$1;
+
+  final _imagePaths = <int, String>{};
+
+  /// The file an IMAGEDEF names, empty if there is none.
+  String imagePath(int handle) => _imagePaths.putIfAbsent(handle, () {
+    var path = '';
+    _guard('IMAGEDEF', () {
+      final o = open(handle)?.$1;
+      if (o == null || o.type != DwgType.imageDef) return;
+      o.data.readBL(); // class version
+      o.data.read2RD(); // size
+      path = o.readTV();
+    }, handle);
+    return path;
+  });
+
+  /// How wide the text of the MTEXT at [handle] came out, 0 if unknown.
+  double mtextWidth(int handle) {
+    var width = 0.0;
+    _guard('MTEXT', () {
+      final o = open(handle)?.$1;
+      if (o == null || o.type != DwgType.mtext) return;
+      width = DwgEntityDecoder(this).mtextExtents(o);
+    }, handle);
+    return width;
+  }
+
+  /// The attribute definition at [handle], for values stored apart from
+  /// any ATTRIB.
+  CadAttribute? attributeDefinition(int handle) {
+    CadAttribute? out;
+    _guard(
+      'ATTDEF',
+      () => out = DwgEntityDecoder(this).attributeDefinition(handle),
+      handle,
+    );
+    return out;
+  }
 
   (DwgObject, DwgEntityHeader?)? open(int handle) => reader.open(handle);
 
@@ -271,7 +339,7 @@ class DwgDrawingBuilder {
   ///
   /// R2007+ files store only two flag bits here (no xref-index BS), which
   /// real files confirm: the following fields only line up that way.
-  String _tableName(DwgObject o) {
+  String tableName(DwgObject o) {
     final name = o.readTV();
     o.data.readBit();
     if (!o.version.isR2007Plus) o.data.readBS();
@@ -282,7 +350,7 @@ class DwgDrawingBuilder {
   void _readLayer(int handle, CadDrawing drawing) {
     final (o, _) = open(handle)!;
     final r = o.data;
-    final name = _tableName(o);
+    final name = tableName(o);
     var frozen = false, on = true, locked = false, plot = true;
     var lw = CadLineweight.byDefault;
     if (o.version.isR13R14) {
@@ -325,7 +393,7 @@ class DwgDrawingBuilder {
   void _readLtype(int handle, CadDrawing drawing) {
     final (o, _) = open(handle)!;
     final r = o.data;
-    final name = _tableName(o);
+    final name = tableName(o);
     final desc = o.readTV();
     r.readBD(); // pattern length
     r.readRC(); // alignment
@@ -367,7 +435,7 @@ class DwgDrawingBuilder {
   void _readStyle(int handle, CadDrawing drawing) {
     final (o, _) = open(handle)!;
     final r = o.data;
-    final name = _tableName(o);
+    final name = tableName(o);
     r.readBit(); // vertical
     r.readBit(); // shape file
     final height = r.readBD();
@@ -393,7 +461,7 @@ class DwgDrawingBuilder {
   void _readBlockHeader(int handle) {
     final (o, _) = open(handle)!;
     final r = o.data;
-    var name = _tableName(o);
+    var name = tableName(o);
     final anonymous = r.readBit();
     r.readBit(); // has attdefs
     final isXref = r.readBit();

@@ -296,6 +296,7 @@ class ObjWriter {
     this.handle, {
     required this.isEntity,
     bool eed = false,
+    List<int>? eedBytes,
     List<int>? graphics,
   }) {
     if (version.isR2010Plus) {
@@ -322,6 +323,11 @@ class ObjWriter {
       d.bs(3);
       d.handle(5, 0x12);
       d.bytes([1, 2, 3]);
+    }
+    if (eedBytes != null) {
+      d.bs(eedBytes.length);
+      d.handle(5, 0x12);
+      d.bytes(eedBytes);
     }
     d.bs(0);
     if (isEntity) {
@@ -618,8 +624,9 @@ class DwgBuild {
       d.bit(false);
       d.bs(c.isEntity ? 0x1F2 : 0x1F3);
       d.bl(3);
-      d.bs(0);
-      d.bs(0);
+      d.bl(33);
+      // Above 255, as recent releases write it.
+      d.bl(329);
       d.bl(0);
       d.bl(0);
     }

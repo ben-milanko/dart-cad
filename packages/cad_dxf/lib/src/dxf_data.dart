@@ -25,6 +25,15 @@ class DxfDimStyle {
   final blocks = <int, String>{};
 }
 
+/// Size and block name of a leader's arrowhead from its dimension style's
+/// DIMSCALE, DIMASZ and DIMLDRBLK. A scale of 0 (fit to the layout) is
+/// taken as 1.
+(double, String) leaderArrow({
+  required double scale,
+  required double size,
+  String? block,
+}) => (size * (scale == 0 ? 1 : scale), block ?? '');
+
 /// Header variables carried over: single numbers that R2000 has, change
 /// how the drawing looks or measures, and refer to nothing else.
 /// `$LTSCALE` is in the model instead.
