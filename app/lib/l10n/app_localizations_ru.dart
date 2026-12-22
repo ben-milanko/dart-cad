@@ -514,6 +514,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sectionGeometry => 'Геометрия';
 
   @override
+  String get sectionAttributes => 'Атрибуты';
+
+  @override
   String get propLayer => 'Слой';
 
   @override
@@ -609,6 +612,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get propScale => 'Масштаб';
 
   @override
+  String get propScaleX => 'Масштаб X';
+
+  @override
+  String get propScaleY => 'Масштаб Y';
+
+  @override
   String get propAttribute => 'Атрибут';
 
   @override
@@ -625,6 +634,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get editText => 'Редактировать текст';
+
+  @override
+  String get editAttributes => 'Редактировать атрибуты';
+
+  @override
+  String get attributesNeedBlock => 'Сначала выберите блок с атрибутами.';
 
   @override
   String get cut => 'Вырезать';
