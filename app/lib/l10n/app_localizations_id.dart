@@ -1344,4 +1344,8 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Klik bagian garis, busur, atau lingkaran yang akan dipotong.';
 }

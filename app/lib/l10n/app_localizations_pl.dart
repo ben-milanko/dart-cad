@@ -1358,4 +1358,8 @@ class AppLocalizationsPl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Kliknij fragment linii, łuku lub okręgu do odcięcia.';
 }

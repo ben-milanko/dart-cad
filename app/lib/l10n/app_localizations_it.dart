@@ -1348,4 +1348,8 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Fai clic sul tratto di linea, arco o cerchio da tagliare via.';
 }

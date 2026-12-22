@@ -381,5 +381,6 @@
   "sketchPickFirst": "Wählen Sie Linien, Kreise oder Punkte, um sie abhängig zu machen.",
   "sketchDimensions": "Bemaßungen",
   "sketchDefined": "Vollständig bestimmt",
-  "sketchFree": "{count, plural, =1{Noch 1 Größe oder Position offen} other{Noch {count} Größen oder Positionen offen}}"
+  "sketchFree": "{count, plural, =1{Noch 1 Größe oder Position offen} other{Noch {count} Größen oder Positionen offen}}",
+  "sketchHintTrim": "Klicken Sie auf das Stück einer Linie, eines Bogens oder eines Kreises, das wegfallen soll."
 }

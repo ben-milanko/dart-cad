@@ -1339,4 +1339,8 @@ class AppLocalizationsVi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ.';
 }

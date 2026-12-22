@@ -381,5 +381,6 @@
   "sketchPickFirst": "Seleziona linee, cerchi o punti per vincolarli.",
   "sketchDimensions": "Quote",
   "sketchDefined": "Completamente definito",
-  "sketchFree": "{count, plural, =1{Ancora 1 dimensione o posizione libera} other{Ancora {count} dimensioni o posizioni libere}}"
+  "sketchFree": "{count, plural, =1{Ancora 1 dimensione o posizione libera} other{Ancora {count} dimensioni o posizioni libere}}",
+  "sketchHintTrim": "Fai clic sul tratto di linea, arco o cerchio da tagliare via."
 }

@@ -381,5 +381,6 @@
   "sketchPickFirst": "Wybierz linie, okręgi lub punkty, aby nadać im wiązania.",
   "sketchDimensions": "Wymiary",
   "sketchDefined": "W pełni określony",
-  "sketchFree": "{count, plural, =1{Pozostał 1 swobodny wymiar lub położenie} few{Pozostały {count} swobodne wymiary lub położenia} many{Pozostało {count} swobodnych wymiarów lub położeń} other{Pozostało {count} swobodnego wymiaru lub położenia}}"
+  "sketchFree": "{count, plural, =1{Pozostał 1 swobodny wymiar lub położenie} few{Pozostały {count} swobodne wymiary lub położenia} many{Pozostało {count} swobodnych wymiarów lub położeń} other{Pozostało {count} swobodnego wymiaru lub położenia}}",
+  "sketchHintTrim": "Kliknij fragment linii, łuku lub okręgu do odcięcia."
 }

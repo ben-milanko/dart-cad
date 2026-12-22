@@ -1323,6 +1323,9 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim => '单击直线、圆弧或圆上要剪掉的部分。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2640,4 +2643,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim => '按一下直線、圓弧或圓上要剪掉的部分。';
 }

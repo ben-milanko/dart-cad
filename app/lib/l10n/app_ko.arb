@@ -381,5 +381,6 @@
   "sketchPickFirst": "선, 원 또는 점을 선택하여 구속하세요.",
   "sketchDimensions": "치수",
   "sketchDefined": "완전히 정의됨",
-  "sketchFree": "{count, plural, other{정해지지 않은 크기 또는 위치 {count}개}}"
+  "sketchFree": "{count, plural, other{정해지지 않은 크기 또는 위치 {count}개}}",
+  "sketchHintTrim": "선, 호 또는 원에서 잘라낼 부분을 클릭하세요."
 }

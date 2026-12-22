@@ -1333,4 +1333,8 @@ class AppLocalizationsTh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'คลิกส่วนของเส้น ส่วนโค้ง หรือวงกลมที่ต้องการตัดออก';
 }

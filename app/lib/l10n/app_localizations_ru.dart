@@ -1360,4 +1360,8 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Щёлкните часть линии, дуги или окружности, которую нужно отрезать.';
 }

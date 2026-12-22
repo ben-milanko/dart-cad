@@ -1326,4 +1326,7 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim => '線、円弧、または円の切り取る部分をクリックします。';
 }

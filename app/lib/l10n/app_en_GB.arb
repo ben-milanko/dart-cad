@@ -381,5 +381,6 @@
   "sketchPickFirst": "Select lines, circles or points to constrain them.",
   "sketchDimensions": "Dimensions",
   "sketchDefined": "Fully defined",
-  "sketchFree": "{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}"
+  "sketchFree": "{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}",
+  "sketchHintTrim": "Click the piece of a line, arc or circle to cut away."
 }

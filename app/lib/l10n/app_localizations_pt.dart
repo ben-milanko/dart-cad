@@ -1350,4 +1350,8 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get sketchHintTrim =>
+      'Clique no trecho de uma linha, um arco ou um círculo que deseja cortar.';
 }

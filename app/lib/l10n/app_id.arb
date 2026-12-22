@@ -381,5 +381,6 @@
   "sketchPickFirst": "Pilih garis, lingkaran, atau titik untuk memberi batasan.",
   "sketchDimensions": "Dimensi",
   "sketchDefined": "Terdefinisi penuh",
-  "sketchFree": "{count, plural, other{{count} ukuran atau posisi masih bebas}}"
+  "sketchFree": "{count, plural, other{{count} ukuran atau posisi masih bebas}}",
+  "sketchHintTrim": "Klik bagian garis, busur, atau lingkaran yang akan dipotong."
 }
