@@ -75,6 +75,7 @@ abstract final class DwgType {
   static const wipeout = -5;
   static const wipeoutVariables = -6;
   static const sortEnts = -7;
+  static const dimAssoc = -8;
 
   static bool isDimension(int t) => t >= dimOrdinate && t <= dimDiameter;
 
@@ -310,6 +311,7 @@ class DwgObjectReader {
       'WIPEOUT' => DwgType.wipeout,
       'WIPEOUTVARIABLES' => DwgType.wipeoutVariables,
       'SORTENTSTABLE' => DwgType.sortEnts,
+      'DIMASSOC' => DwgType.dimAssoc,
       _ => type,
     };
   }
