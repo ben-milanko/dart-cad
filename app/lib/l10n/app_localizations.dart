@@ -2191,6 +2191,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore edges'**
   String get solidRestoreEdges;
+
+  /// Title of the page where a part's flat outline is drawn
+  ///
+  /// In en, this message translates to:
+  /// **'Sketch'**
+  String get sketch;
+
+  /// Button in the sheet metal panel that opens the sketch of the selected piece
+  ///
+  /// In en, this message translates to:
+  /// **'Edit sketch'**
+  String get sketchEdit;
+
+  /// Button that closes the sketch and updates the part
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get sketchFinish;
+
+  /// Message when a constraint or size is refused in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'That can\'t hold together with the other constraints and dimensions.'**
+  String get sketchConflict;
+
+  /// Message when a constraint or dimension in a sketch would add nothing
+  ///
+  /// In en, this message translates to:
+  /// **'The sketch already does that, so it isn\'t needed.'**
+  String get sketchNeedless;
+
+  /// Hint at the bottom of a sketch while selecting
+  ///
+  /// In en, this message translates to:
+  /// **'Click lines and points to constrain them, or drag them. Shift adds to the selection.'**
+  String get sketchHintSelect;
+
+  /// Hint while drawing lines in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click where each line starts and ends. Esc stops.'**
+  String get sketchHintLine;
+
+  /// Hint while drawing a rectangle in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click two opposite corners.'**
+  String get sketchHintRectangle;
+
+  /// Hint while drawing a circle in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click the center, then a point on the circle.'**
+  String get sketchHintCircle;
+
+  /// Hint while drawing an arc in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click both ends of the arc, then a point on it.'**
+  String get sketchHintArc;
+
+  /// Hint while rounding corners in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click a corner between two lines to round it.'**
+  String get sketchHintFillet;
+
+  /// Hint while adding dimensions to a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Click a line, a circle, or two things, then where the dimension goes.'**
+  String get sketchHintDimension;
+
+  /// Constraint in a sketch: two points in one place, or a point on a line or circle
+  ///
+  /// In en, this message translates to:
+  /// **'Coincident'**
+  String get sketchCoincident;
+
+  /// Constraint in a sketch: two lines run the same way
+  ///
+  /// In en, this message translates to:
+  /// **'Parallel'**
+  String get sketchParallel;
+
+  /// Constraint in a sketch: two lines lie on one line
+  ///
+  /// In en, this message translates to:
+  /// **'Collinear'**
+  String get sketchCollinear;
+
+  /// Constraint in a sketch: two lines of one length or two circles of one radius
+  ///
+  /// In en, this message translates to:
+  /// **'Equal'**
+  String get sketchEqual;
+
+  /// Constraint in a sketch: two points mirrored in a line
+  ///
+  /// In en, this message translates to:
+  /// **'Symmetric'**
+  String get sketchSymmetric;
+
+  /// Constraint in a sketch: two circles or arcs with one center
+  ///
+  /// In en, this message translates to:
+  /// **'Concentric'**
+  String get sketchConcentric;
+
+  /// Constraint in a sketch: a point that can't move
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get sketchFixed;
+
+  /// Switch in a sketch: the selected lines only help to place others and are not cut
+  ///
+  /// In en, this message translates to:
+  /// **'Construction'**
+  String get sketchConstruction;
+
+  /// Heading of the constraints in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Constraints'**
+  String get sketchConstraints;
+
+  /// Under the constraints heading when nothing is selected in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Select lines, circles or points to constrain them.'**
+  String get sketchPickFirst;
+
+  /// Heading of the list of sizes in a sketch
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions'**
+  String get sketchDimensions;
+
+  /// Status of a sketch in which nothing can move any more
+  ///
+  /// In en, this message translates to:
+  /// **'Fully defined'**
+  String get sketchDefined;
+
+  /// Status of a sketch: how many more dimensions or constraints it takes to pin everything down
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}'**
+  String sketchFree(int count);
 }
 
 class _AppLocalizationsDelegate
