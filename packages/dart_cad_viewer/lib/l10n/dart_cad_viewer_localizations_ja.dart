@@ -1325,4 +1325,94 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
     return 'オブジェクト: $countString、全長 $length';
   }
+
+  @override
+  String get helpDimradius => '円または円弧の半径';
+
+  @override
+  String get helpDimdiameter => '円または円弧の直径';
+
+  @override
+  String get helpDimangular => '線分間、円弧、または頂点の角度';
+
+  @override
+  String get helpDimordinate => '点の X 座標または Y 座標';
+
+  @override
+  String get helpDimcontinue => '直前の寸法に続く直列寸法';
+
+  @override
+  String get helpDimbaseline => '直前の寸法と同じ起点からの並列寸法';
+
+  @override
+  String get keywordAligned => '平行';
+
+  @override
+  String get keywordAngular => '角度寸法';
+
+  @override
+  String get keywordOrdinate => '座標';
+
+  @override
+  String get keywordContinue => '直列';
+
+  @override
+  String get keywordBaseline => '並列';
+
+  @override
+  String get keywordSelect => '選択';
+
+  @override
+  String get keywordXdatum => 'X 座標';
+
+  @override
+  String get keywordYdatum => 'Y 座標';
+
+  @override
+  String get promptDimArc => '円弧または円を選択';
+
+  @override
+  String get promptDimAngle => '円弧、円、または線分を選択（Enter で頂点を指定）';
+
+  @override
+  String get promptDimSecondLine => '2 本目の線分を選択';
+
+  @override
+  String get promptDimVertex => '角度の頂点を指定';
+
+  @override
+  String get promptDimAngleFirst => '角度の 1 番目の端点を指定';
+
+  @override
+  String get promptDimAngleSecond => '角度の 2 番目の端点を指定';
+
+  @override
+  String get promptDimArcLocation => '円弧寸法線の位置を指定';
+
+  @override
+  String get promptDimFeature => '測定する点を指定';
+
+  @override
+  String get promptDimLeaderEnd => '引出線の端点を指定';
+
+  @override
+  String get promptDimSelect => '続ける寸法を、使う側の端の近くで選択';
+
+  @override
+  String get noteDimArc => '円弧または円を選択してください。';
+
+  @override
+  String get noteDimAngle => '円弧、円、または線分を選択してください。';
+
+  @override
+  String get noteDimLine => '線分を選択してください。';
+
+  @override
+  String get noteDimParallel => 'これらの線分は平行なので、角度がありません。';
+
+  @override
+  String get noteDimNone => '続けられる寸法がまだありません。';
+
+  @override
+  String get noteDimContinue => '半径寸法と直径寸法は続けられません。';
 }

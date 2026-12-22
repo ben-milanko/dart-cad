@@ -1347,4 +1347,95 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
     return 'الكائنات: $countString، الطول الإجمالي $length';
   }
+
+  @override
+  String get helpDimradius => 'نصف قطر دائرة أو قوس';
+
+  @override
+  String get helpDimdiameter => 'قطر دائرة أو قوس';
+
+  @override
+  String get helpDimangular => 'الزاوية بين خطين أو لقوس أو عند رأس';
+
+  @override
+  String get helpDimordinate => 'الإحداثي X أو Y لنقطة';
+
+  @override
+  String get helpDimcontinue => 'أبعاد متتالية من آخر بُعد';
+
+  @override
+  String get helpDimbaseline => 'أبعاد من بداية آخر بُعد نفسها';
+
+  @override
+  String get keywordAligned => 'موازٍ';
+
+  @override
+  String get keywordAngular => 'زاوي';
+
+  @override
+  String get keywordOrdinate => 'إحداثي';
+
+  @override
+  String get keywordContinue => 'متابعة';
+
+  @override
+  String get keywordBaseline => 'خط الأساس';
+
+  @override
+  String get keywordSelect => 'تحديد';
+
+  @override
+  String get keywordXdatum => 'الإحداثي X';
+
+  @override
+  String get keywordYdatum => 'الإحداثي Y';
+
+  @override
+  String get promptDimArc => 'حدد قوسًا أو دائرة';
+
+  @override
+  String get promptDimAngle => 'حدد قوسًا أو دائرة أو خطًا (Enter لتحديد رأس)';
+
+  @override
+  String get promptDimSecondLine => 'حدد الخط الثاني';
+
+  @override
+  String get promptDimVertex => 'حدد رأس الزاوية';
+
+  @override
+  String get promptDimAngleFirst => 'حدد نقطة نهاية الزاوية الأولى';
+
+  @override
+  String get promptDimAngleSecond => 'حدد نقطة نهاية الزاوية الثانية';
+
+  @override
+  String get promptDimArcLocation => 'حدد موضع قوس البُعد';
+
+  @override
+  String get promptDimFeature => 'حدد النقطة المراد قياسها';
+
+  @override
+  String get promptDimLeaderEnd => 'حدد نقطة نهاية خط الإشارة';
+
+  @override
+  String get promptDimSelect =>
+      'حدد البُعد المراد المتابعة منه قرب الطرف المطلوب';
+
+  @override
+  String get noteDimArc => 'اختر قوسًا أو دائرة.';
+
+  @override
+  String get noteDimAngle => 'اختر قوسًا أو دائرة أو خطًا.';
+
+  @override
+  String get noteDimLine => 'اختر خطًا.';
+
+  @override
+  String get noteDimParallel => 'هذان الخطان متوازيان، فلا توجد زاوية بينهما.';
+
+  @override
+  String get noteDimNone => 'لا يوجد بُعد للمتابعة منه بعد.';
+
+  @override
+  String get noteDimContinue => 'لا يمكن المتابعة من أبعاد نصف القطر والقطر.';
 }

@@ -1342,4 +1342,95 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
     return 'วัตถุ: $countString ความยาวรวม $length';
   }
+
+  @override
+  String get helpDimradius => 'รัศมีของวงกลมหรือส่วนโค้ง';
+
+  @override
+  String get helpDimdiameter => 'เส้นผ่านศูนย์กลางของวงกลมหรือส่วนโค้ง';
+
+  @override
+  String get helpDimangular => 'มุมระหว่างเส้น ของส่วนโค้ง หรือที่จุดยอด';
+
+  @override
+  String get helpDimordinate => 'พิกัด X หรือ Y ของจุด';
+
+  @override
+  String get helpDimcontinue => 'มิติที่เรียงต่อจากมิติล่าสุด';
+
+  @override
+  String get helpDimbaseline => 'มิติที่เริ่มจากจุดเดียวกับมิติล่าสุด';
+
+  @override
+  String get keywordAligned => 'ขนานแนว';
+
+  @override
+  String get keywordAngular => 'มิติมุม';
+
+  @override
+  String get keywordOrdinate => 'พิกัด';
+
+  @override
+  String get keywordContinue => 'ต่อเนื่อง';
+
+  @override
+  String get keywordBaseline => 'เส้นฐาน';
+
+  @override
+  String get keywordSelect => 'เลือก';
+
+  @override
+  String get keywordXdatum => 'พิกัด X';
+
+  @override
+  String get keywordYdatum => 'พิกัด Y';
+
+  @override
+  String get promptDimArc => 'เลือกส่วนโค้งหรือวงกลม';
+
+  @override
+  String get promptDimAngle =>
+      'เลือกส่วนโค้ง วงกลม หรือเส้น (กด Enter เพื่อระบุจุดยอด)';
+
+  @override
+  String get promptDimSecondLine => 'เลือกเส้นที่สอง';
+
+  @override
+  String get promptDimVertex => 'ระบุจุดยอดของมุม';
+
+  @override
+  String get promptDimAngleFirst => 'ระบุจุดปลายแรกของมุม';
+
+  @override
+  String get promptDimAngleSecond => 'ระบุจุดปลายที่สองของมุม';
+
+  @override
+  String get promptDimArcLocation => 'ระบุตำแหน่งส่วนโค้งมิติ';
+
+  @override
+  String get promptDimFeature => 'ระบุจุดที่จะวัด';
+
+  @override
+  String get promptDimLeaderEnd => 'ระบุจุดปลายเส้นชี้';
+
+  @override
+  String get promptDimSelect => 'เลือกมิติที่จะทำต่อ ใกล้ปลายที่จะใช้';
+
+  @override
+  String get noteDimArc => 'เลือกส่วนโค้งหรือวงกลม';
+
+  @override
+  String get noteDimAngle => 'เลือกส่วนโค้ง วงกลม หรือเส้น';
+
+  @override
+  String get noteDimLine => 'เลือกเส้น';
+
+  @override
+  String get noteDimParallel => 'เส้นเหล่านั้นขนานกัน จึงไม่มีมุมระหว่างกัน';
+
+  @override
+  String get noteDimNone => 'ยังไม่มีมิติให้ทำต่อ';
+
+  @override
+  String get noteDimContinue => 'มิติรัศมีและเส้นผ่านศูนย์กลางทำต่อไม่ได้';
 }

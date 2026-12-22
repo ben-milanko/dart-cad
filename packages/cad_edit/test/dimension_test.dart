@@ -379,4 +379,230 @@ void main() {
     expect(snap.find(0.1, 0.1, 1)!.x, 0);
     expect(snap.find(50, 50.2, 0.5)!.mode, CadOsnapMode.midpoint);
   });
+
+  group('new ones', () {
+    test('radius and diameter, with the text where it was put', () {
+      CadDimension? make(CadVec3 at, {bool diameter = false}) =>
+          newRadialDimension(
+            p0,
+            center: const CadVec3(10, 10),
+            radius: 20,
+            at: at,
+            diameter: diameter,
+            textHeight: 2.5,
+          );
+      final r = make(const CadVec3(50, 10))!;
+      expect((shown(r), r.points.last), ('R20', const CadVec3(30, 10)));
+      expect(textOf(r).position.x, closeTo(50, 1e-6));
+      final d = make(const CadVec3(10, 15), diameter: true)!;
+      expect(shown(d), 'Ø40');
+      expect(d.points, [near(10, -10), near(10, 30)]);
+      expect(make(const CadVec3(10, 10)), isNull);
+    });
+
+    test('an angle between two lines or from a vertex', () {
+      final lines = newAngularDimension(
+        p0,
+        sides: const [
+          CadVec3(10, 0),
+          CadVec3(50, 0),
+          CadVec3(0, 10),
+          CadVec3(0, 50),
+        ],
+        at: const CadVec3(20, 20),
+        textHeight: 2.5,
+      )!;
+      expect(shown(lines), '90°');
+      final vertex = newAngularDimension(
+        p0,
+        sides: const [CadVec3.zero, CadVec3(50, 0), CadVec3(50, 50)],
+        at: const CadVec3(-20, 0),
+        textHeight: 2.5,
+      )!;
+      expect(shown(vertex), '315°');
+      expect(
+        newAngularDimension(
+          p0,
+          sides: const [
+            CadVec3.zero,
+            CadVec3(5, 0),
+            CadVec3(0, 1),
+            CadVec3(5, 1),
+          ],
+          at: const CadVec3(2, 3),
+          textHeight: 1,
+        ),
+        isNull,
+      );
+    });
+
+    test('ordinates by where the leader goes', () {
+      CadDimension make(CadVec3 end, {bool? alongX}) => newOrdinateDimension(
+        p0,
+        datum: CadVec3.zero,
+        feature: const CadVec3(12, 34),
+        end: end,
+        alongX: alongX,
+        textHeight: 2.5,
+      )!;
+      expect(shown(make(const CadVec3(13, 60))), '12');
+      expect(shown(make(const CadVec3(40, 36))), '34');
+      expect(shown(make(const CadVec3(40, 36), alongX: true)), '12');
+    });
+  });
+
+  group('the next one', () {
+    CadDimension next(
+      CadDimension d,
+      CadVec3 to, {
+      bool baseline = false,
+      bool fromFirst = false,
+    }) => nextDimension(d, to, baseline: baseline, fromFirst: fromFirst)!;
+
+    test('continues a linear one on the same line', () {
+      final d = across(text: 'typed');
+      final n = next(d, const CadVec3(130, 7));
+      expect(shown(n), '30');
+      expect(n.text, '');
+      expect(n.points, [d.points[1], const CadVec3(130, 7), d.points[2]]);
+      expect(textOf(n).height, 2.5);
+      final back = next(d, const CadVec3(-40, 0), fromFirst: true);
+      expect((shown(back), back.points.first), ('40', CadVec3.zero));
+    });
+
+    test('measures from the same start, a step further out', () {
+      final n = next(across(), const CadVec3(130, 7), baseline: true);
+      expect(shown(n), '130');
+      expect(n.points.last, near(100, 53.75));
+      final below = newLinearDimension(
+        p0,
+        p1: CadVec3.zero,
+        p2: const CadVec3(100, 0),
+        at: const CadVec3(100, -20),
+        direction: 0,
+        textHeight: 2.5,
+      )!;
+      final b = next(
+        below,
+        const CadVec3(-10, 0),
+        baseline: true,
+        fromFirst: true,
+      );
+      expect(shown(b), '110');
+      expect(b.points.last, near(100, -23.75));
+    });
+
+    test('carries on along an aligned one', () {
+      final d = across(direction: null);
+      final n = next(d, const CadVec3(200, 40));
+      expect(n.kind, CadDimensionKind.linear);
+      expect(n.measurement, closeTo(d.measurement!, 1e-9));
+      expect(n.angle, closeTo(math.atan2(20, 100), 1e-9));
+    });
+
+    test('goes round from an angle', () {
+      for (final (first, second, to, on, base) in const [
+        // Either way round, on past the second side.
+        (CadVec3(50, 0), CadVec3(50, 50), CadVec3(0, 50), 45, 90),
+        (CadVec3(0, 50), CadVec3(50, 50), CadVec3(50, 0), 45, 90),
+        // Back over the first one.
+        (CadVec3(50, 0), CadVec3(0, 50), CadVec3(50, 50), 45, 45),
+      ]) {
+        final d = of(CadDimensionKind.angularPoints, [
+          CadVec3.zero,
+          first,
+          second,
+          (first + second) * 0.3,
+        ]);
+        final n = next(d, to);
+        expect(shown(n), '$on°');
+        expect(n.points[1], second);
+        expect(n.corner!.radius, closeTo(d.corner!.radius, 1e-9));
+        final b = next(d, to, baseline: true);
+        expect((shown(b), b.points[1]), ('$base°', first));
+        expect(b.corner!.radius, closeTo(d.corner!.radius + 3.75, 1e-9));
+        expect(next(d, to, fromFirst: true).points[1], first);
+      }
+      final lines = of(CadDimensionKind.angularLines, const [
+        CadVec3.zero,
+        CadVec3(50, 0),
+        CadVec3.zero,
+        CadVec3(50, 50),
+        CadVec3(30, 10),
+      ]);
+      expect(shown(next(lines, const CadVec3(-50, 50))), '90°');
+      expect(nextDimension(lines, CadVec3.zero, baseline: false), isNull);
+      // The arc is in the corner across from the lines' ends.
+      final across = of(CadDimensionKind.angularLines, const [
+        CadVec3.zero,
+        CadVec3(50, 0),
+        CadVec3.zero,
+        CadVec3(50, 50),
+        CadVec3(-30, -10),
+      ]);
+      expect(shown(next(across, const CadVec3(0, -50))), '45°');
+    });
+
+    test('lines up ordinates', () {
+      final d = of(CadDimensionKind.ordinate, const [
+        CadVec3.zero,
+        CadVec3(5, 7),
+        CadVec3(6, 40),
+      ], alongX: true);
+      final n = next(d, const CadVec3(15, 9));
+      expect(shown(n), '15');
+      expect(n.points, [CadVec3.zero, const CadVec3(15, 9), near(15, 40)]);
+      final y = of(CadDimensionKind.ordinate, const [
+        CadVec3.zero,
+        CadVec3(5, 7),
+        CadVec3(40, 7),
+      ]);
+      expect(next(y, const CadVec3(9, 20)).points.last, near(40, 20));
+    });
+
+    test('not from a radius', () {
+      final d = of(CadDimensionKind.radius, const [
+        CadVec3.zero,
+        CadVec3(9, 0),
+      ]);
+      expect(canContinueDimension(d), isFalse);
+      expect(nextDimension(d, const CadVec3(1, 1), baseline: true), isNull);
+    });
+
+    test('knows which end is nearer', () {
+      final d = across();
+      expect(nearFirstExtension(d, const CadVec3(10, 40)), isTrue);
+      expect(nearFirstExtension(d, const CadVec3(90, 40)), isFalse);
+      final a = of(CadDimensionKind.angularPoints, const [
+        CadVec3.zero,
+        CadVec3(50, 0),
+        CadVec3(0, 50),
+        CadVec3(20, 20),
+      ]);
+      expect(nearFirstExtension(a, const CadVec3(30, 2)), isTrue);
+      expect(nearFirstExtension(a, const CadVec3(2, 30)), isFalse);
+      final o = of(CadDimensionKind.ordinate, const [
+        CadVec3.zero,
+        CadVec3(5, 7),
+        CadVec3(40, 7),
+      ]);
+      expect(nearFirstExtension(o, CadVec3.zero), isFalse);
+    });
+  });
+
+  test('the curve under a pick', () {
+    const v = CadPolylineVertex.new;
+    final e = CadPolyline(
+      p0,
+      vertices: [v(0, 0), v(10, 0, bulge: 1), v(10, 10)],
+    );
+    expect(curveAt(e, (4, 1)), isA<CadSegment>());
+    expect(curveAt(e, (15, 5)), isA<CadArcCurve>());
+    expect(curveAt(e, (10, 10)), isA<CadArcCurve>());
+    expect(
+      curveAt(const CadCircle(p0, center: CadVec3.zero, radius: 1), (9, 9)),
+      isA<CadArcCurve>(),
+    );
+    expect(curveAt(const CadPoint(p0, position: CadVec3.zero), (0, 0)), isNull);
+  });
 }
