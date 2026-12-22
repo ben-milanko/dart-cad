@@ -260,6 +260,8 @@ void main() {
       c
         ..cancel()
         ..runCommand('HATCH');
+      // It starts by clicking inside an area; Object asks for a selection.
+      _type(c, 'O');
       _type(c, 'L');
       expect(c.hatchPattern.name, 'lines');
       expect(c.selection, isEmpty);
