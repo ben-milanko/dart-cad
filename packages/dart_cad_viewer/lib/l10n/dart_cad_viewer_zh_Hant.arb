@@ -431,5 +431,10 @@
   "noteDimLine": "請選取線。",
   "noteDimParallel": "這些線平行，之間沒有角度。",
   "noteDimNone": "還沒有可以繼續的標註。",
-  "noteDimContinue": "半徑標註和直徑標註無法繼續。"
+  "noteDimContinue": "半徑標註和直徑標註無法繼續。",
+  "helpMspace": "在配置的視埠中編輯模型",
+  "helpPspace": "從視埠返回配置",
+  "noteNoViewport": "此配置沒有可編輯的視埠。請用 MVIEW 繪製一個。",
+  "freezeInViewport": "在此視埠中凍結",
+  "thawInViewport": "在此視埠中解凍"
 }

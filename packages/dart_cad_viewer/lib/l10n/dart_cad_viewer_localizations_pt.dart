@@ -1485,4 +1485,21 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Cotas de raio e diâmetro não podem ser continuadas.';
+
+  @override
+  String get helpMspace =>
+      'Trabalhar no modelo dentro de uma janela de visualização do layout';
+
+  @override
+  String get helpPspace => 'Voltar da janela de visualização para o layout';
+
+  @override
+  String get noteNoViewport =>
+      'Este layout não tem janela de visualização para trabalhar. Desenhe uma com MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Congelar nesta janela de visualização';
+
+  @override
+  String get thawInViewport => 'Descongelar nesta janela de visualização';
 }

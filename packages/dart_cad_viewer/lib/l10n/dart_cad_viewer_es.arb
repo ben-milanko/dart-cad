@@ -431,5 +431,10 @@
   "noteDimLine": "Designe una línea.",
   "noteDimParallel": "Esas líneas son paralelas, así que no forman ningún ángulo.",
   "noteDimNone": "Todavía no hay ninguna cota desde la que continuar.",
-  "noteDimContinue": "Las cotas de radio y diámetro no se pueden continuar."
+  "noteDimContinue": "Las cotas de radio y diámetro no se pueden continuar.",
+  "helpMspace": "Trabajar en el modelo dentro de una ventana gráfica de la presentación",
+  "helpPspace": "Volver de una ventana gráfica a la presentación",
+  "noteNoViewport": "Esta presentación no tiene ninguna ventana gráfica en la que trabajar. Dibuje una con MVIEW.",
+  "freezeInViewport": "Inutilizar en esta ventana gráfica",
+  "thawInViewport": "Reutilizar en esta ventana gráfica"
 }

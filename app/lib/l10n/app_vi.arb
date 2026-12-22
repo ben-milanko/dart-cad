@@ -280,5 +280,6 @@
   "solidSave": "Lưu khối đặc…",
   "solidExportStep": "Xuất STEP…",
   "solidExportStl": "Xuất STL…",
-  "solidNeedsOutline": "Trước tiên hãy chọn một đường bao kín."
+  "solidNeedsOutline": "Trước tiên hãy chọn một đường bao kín.",
+  "viewportLeave": "Quay lại tờ giấy"
 }

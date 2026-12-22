@@ -431,5 +431,10 @@
   "noteDimLine": "Wskaż linię.",
   "noteDimParallel": "Te linie są równoległe, więc nie tworzą kąta.",
   "noteDimNone": "Nie ma jeszcze wymiaru do kontynuowania.",
-  "noteDimContinue": "Wymiarów promienia i średnicy nie można kontynuować."
+  "noteDimContinue": "Wymiarów promienia i średnicy nie można kontynuować.",
+  "helpMspace": "Pracuj na modelu w rzutni układu",
+  "helpPspace": "Wróć z rzutni do układu",
+  "noteNoViewport": "Ten układ nie ma rzutni, w której można pracować. Narysuj ją poleceniem MVIEW.",
+  "freezeInViewport": "Zamroź w tej rzutni",
+  "thawInViewport": "Odmroź w tej rzutni"
 }

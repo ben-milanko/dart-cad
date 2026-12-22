@@ -431,5 +431,10 @@
   "noteDimLine": "Pick a line.",
   "noteDimParallel": "Those lines are parallel, so there is no angle between them.",
   "noteDimNone": "There is no dimension to go on from yet.",
-  "noteDimContinue": "Radius and diameter dimensions can't be continued."
+  "noteDimContinue": "Radius and diameter dimensions can't be continued.",
+  "helpMspace": "Work on the model in a viewport of the layout",
+  "helpPspace": "Go back from a viewport to the layout",
+  "noteNoViewport": "This layout has no viewport to work in. Draw one with MVIEW.",
+  "freezeInViewport": "Freeze in this viewport",
+  "thawInViewport": "Thaw in this viewport"
 }

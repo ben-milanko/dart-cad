@@ -1002,4 +1002,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'เลือกเส้นรอบรูปปิดก่อน';
+
+  @override
+  String get viewportLeave => 'กลับไปที่แผ่นงาน';
 }

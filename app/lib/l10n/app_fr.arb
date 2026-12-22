@@ -280,5 +280,6 @@
   "solidSave": "Enregistrer les solides…",
   "solidExportStep": "Exporter en STEP…",
   "solidExportStl": "Exporter en STL…",
-  "solidNeedsOutline": "Sélectionnez d'abord un contour fermé."
+  "solidNeedsOutline": "Sélectionnez d'abord un contour fermé.",
+  "viewportLeave": "Revenir à la feuille"
 }

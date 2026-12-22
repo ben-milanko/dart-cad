@@ -431,5 +431,10 @@
   "noteDimLine": "Pilih garis.",
   "noteDimParallel": "Garis-garis itu sejajar, jadi tidak ada sudut di antaranya.",
   "noteDimNone": "Belum ada dimensi yang dapat dilanjutkan.",
-  "noteDimContinue": "Dimensi jari-jari dan diameter tidak dapat dilanjutkan."
+  "noteDimContinue": "Dimensi jari-jari dan diameter tidak dapat dilanjutkan.",
+  "helpMspace": "Kerjakan model di dalam viewport pada layout",
+  "helpPspace": "Kembali dari viewport ke layout",
+  "noteNoViewport": "Layout ini tidak memiliki viewport untuk bekerja. Gambar dengan MVIEW.",
+  "freezeInViewport": "Bekukan di viewport ini",
+  "thawInViewport": "Cairkan di viewport ini"
 }

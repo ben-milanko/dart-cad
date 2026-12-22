@@ -2728,6 +2728,36 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Radius and diameter dimensions can\'t be continued.'**
   String get noteDimContinue;
+
+  /// Command help: MSPACE.
+  ///
+  /// In en, this message translates to:
+  /// **'Work on the model in a viewport of the layout'**
+  String get helpMspace;
+
+  /// Command help: PSPACE.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back from a viewport to the layout'**
+  String get helpPspace;
+
+  /// Command history when MSPACE is started and there is no viewport on the layout, or no layout is open. MVIEW is a command name and stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'This layout has no viewport to work in. Draw one with MVIEW.'**
+  String get noteNoViewport;
+
+  /// Layer menu while working in a viewport: hides the layer in that viewport only.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeze in this viewport'**
+  String get freezeInViewport;
+
+  /// Layer menu while working in a viewport: shows a layer that was hidden in that viewport only.
+  ///
+  /// In en, this message translates to:
+  /// **'Thaw in this viewport'**
+  String get thawInViewport;
 }
 
 class _DartCadViewerLocalizationsDelegate

@@ -280,5 +280,6 @@
   "solidSave": "Salvar sólidos…",
   "solidExportStep": "Exportar STEP…",
   "solidExportStl": "Exportar STL…",
-  "solidNeedsOutline": "Selecione primeiro um contorno fechado."
+  "solidNeedsOutline": "Selecione primeiro um contorno fechado.",
+  "viewportLeave": "Voltar à folha"
 }

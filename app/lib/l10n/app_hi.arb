@@ -280,5 +280,6 @@
   "solidSave": "ठोस सहेजें…",
   "solidExportStep": "STEP निर्यात करें…",
   "solidExportStl": "STL निर्यात करें…",
-  "solidNeedsOutline": "पहले एक बंद रूपरेखा चुनें।"
+  "solidNeedsOutline": "पहले एक बंद रूपरेखा चुनें।",
+  "viewportLeave": "शीट पर वापस जाएँ"
 }

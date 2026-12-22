@@ -1017,4 +1017,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Wählen Sie zuerst eine geschlossene Kontur.';
+
+  @override
+  String get viewportLeave => 'Zurück zum Blatt';
 }

@@ -431,5 +431,10 @@
   "noteDimLine": "Selecione uma linha.",
   "noteDimParallel": "Essas linhas são paralelas, portanto não há ângulo entre elas.",
   "noteDimNone": "Ainda não há uma cota a partir da qual continuar.",
-  "noteDimContinue": "Cotas de raio e diâmetro não podem ser continuadas."
+  "noteDimContinue": "Cotas de raio e diâmetro não podem ser continuadas.",
+  "helpMspace": "Trabalhar no modelo dentro de uma janela de visualização do layout",
+  "helpPspace": "Voltar da janela de visualização para o layout",
+  "noteNoViewport": "Este layout não tem janela de visualização para trabalhar. Desenhe uma com MVIEW.",
+  "freezeInViewport": "Congelar nesta janela de visualização",
+  "thawInViewport": "Descongelar nesta janela de visualização"
 }

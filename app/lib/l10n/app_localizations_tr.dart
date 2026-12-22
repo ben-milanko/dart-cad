@@ -1012,4 +1012,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Önce kapalı bir kontur seçin.';
+
+  @override
+  String get viewportLeave => 'Sayfaya dön';
 }

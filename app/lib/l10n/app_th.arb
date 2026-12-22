@@ -280,5 +280,6 @@
   "solidSave": "บันทึกทรงตัน…",
   "solidExportStep": "ส่งออก STEP…",
   "solidExportStl": "ส่งออก STL…",
-  "solidNeedsOutline": "เลือกเส้นรอบรูปปิดก่อน"
+  "solidNeedsOutline": "เลือกเส้นรอบรูปปิดก่อน",
+  "viewportLeave": "กลับไปที่แผ่นงาน"
 }

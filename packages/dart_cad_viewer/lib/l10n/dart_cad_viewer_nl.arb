@@ -431,5 +431,10 @@
   "noteDimLine": "Kies een lijn.",
   "noteDimParallel": "Die lijnen zijn evenwijdig, dus er is geen hoek tussen.",
   "noteDimNone": "Er is nog geen maatvoering om mee door te gaan.",
-  "noteDimContinue": "Straal- en diametermaten kunnen niet worden voortgezet."
+  "noteDimContinue": "Straal- en diametermaten kunnen niet worden voortgezet.",
+  "helpMspace": "In een viewport van de layout aan het model werken",
+  "helpPspace": "Van een viewport terug naar de layout",
+  "noteNoViewport": "Deze layout heeft geen viewport om in te werken. Teken er een met MVIEW.",
+  "freezeInViewport": "Bevriezen in deze viewport",
+  "thawInViewport": "Ontdooien in deze viewport"
 }

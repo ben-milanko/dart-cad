@@ -1014,4 +1014,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Selecione primeiro um contorno fechado.';
+
+  @override
+  String get viewportLeave => 'Voltar à folha';
 }

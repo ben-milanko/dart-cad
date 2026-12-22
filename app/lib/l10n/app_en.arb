@@ -1323,5 +1323,9 @@
   "solidNeedsOutline": "Select a closed outline first.",
   "@solidNeedsOutline": {
     "description": "Message when Extrude or Revolve is started without a usable selection."
+  },
+  "viewportLeave": "Back to the sheet",
+  "@viewportLeave": {
+    "description": "Status bar: tooltip of the button that stops working in a viewport and goes back to the layout round it."
   }
 }

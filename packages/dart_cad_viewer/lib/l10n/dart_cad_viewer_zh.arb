@@ -431,5 +431,10 @@
   "noteDimLine": "请选择直线。",
   "noteDimParallel": "这些直线平行，之间没有角度。",
   "noteDimNone": "还没有可以继续的标注。",
-  "noteDimContinue": "半径标注和直径标注无法继续。"
+  "noteDimContinue": "半径标注和直径标注无法继续。",
+  "helpMspace": "在布局的视口中编辑模型",
+  "helpPspace": "从视口返回布局",
+  "noteNoViewport": "此布局没有可编辑的视口。请用 MVIEW 绘制一个。",
+  "freezeInViewport": "在此视口中冻结",
+  "thawInViewport": "在此视口中解冻"
 }

@@ -280,5 +280,6 @@
   "solidSave": "Зберегти тіла…",
   "solidExportStep": "Експорт у STEP…",
   "solidExportStl": "Експорт у STL…",
-  "solidNeedsOutline": "Спочатку виберіть замкнений контур."
+  "solidNeedsOutline": "Спочатку виберіть замкнений контур.",
+  "viewportLeave": "Повернутися на аркуш"
 }

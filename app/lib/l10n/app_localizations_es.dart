@@ -1014,4 +1014,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Seleccione primero un contorno cerrado.';
+
+  @override
+  String get viewportLeave => 'Volver a la hoja';
 }

@@ -431,5 +431,10 @@
   "noteDimLine": "Choisissez une ligne.",
   "noteDimParallel": "Ces lignes sont parallèles : il n'y a pas d'angle entre elles.",
   "noteDimNone": "Il n'y a pas encore de cote à poursuivre.",
-  "noteDimContinue": "Les cotes de rayon et de diamètre ne peuvent pas être poursuivies."
+  "noteDimContinue": "Les cotes de rayon et de diamètre ne peuvent pas être poursuivies.",
+  "helpMspace": "Travailler sur le modèle dans une fenêtre de la présentation",
+  "helpPspace": "Revenir d’une fenêtre à la présentation",
+  "noteNoViewport": "Cette présentation n’a pas de fenêtre où travailler. Dessinez-en une avec MVIEW.",
+  "freezeInViewport": "Geler dans cette fenêtre",
+  "thawInViewport": "Libérer dans cette fenêtre"
 }

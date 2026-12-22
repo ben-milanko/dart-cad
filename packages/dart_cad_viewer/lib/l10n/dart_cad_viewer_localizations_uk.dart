@@ -1459,4 +1459,20 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Розміри радіуса й діаметра продовжити не можна.';
+
+  @override
+  String get helpMspace => 'Працювати з моделлю у видовому екрані аркуша';
+
+  @override
+  String get helpPspace => 'Повернутися з видового екрана на аркуш';
+
+  @override
+  String get noteNoViewport =>
+      'На цьому аркуші немає видового екрана для роботи. Створіть його командою MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Заморозити в цьому видовому екрані';
+
+  @override
+  String get thawInViewport => 'Розморозити в цьому видовому екрані';
 }

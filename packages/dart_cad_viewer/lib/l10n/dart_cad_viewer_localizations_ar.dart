@@ -1438,4 +1438,20 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => 'لا يمكن المتابعة من أبعاد نصف القطر والقطر.';
+
+  @override
+  String get helpMspace => 'العمل على النموذج داخل إطار عرض في التخطيط';
+
+  @override
+  String get helpPspace => 'العودة من إطار العرض إلى التخطيط';
+
+  @override
+  String get noteNoViewport =>
+      'لا يوجد في هذا التخطيط إطار عرض للعمل فيه. ارسم واحدًا باستخدام MVIEW.';
+
+  @override
+  String get freezeInViewport => 'تجميد في إطار العرض هذا';
+
+  @override
+  String get thawInViewport => 'إلغاء التجميد في إطار العرض هذا';
 }

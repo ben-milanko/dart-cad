@@ -1006,4 +1006,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Trước tiên hãy chọn một đường bao kín.';
+
+  @override
+  String get viewportLeave => 'Quay lại tờ giấy';
 }

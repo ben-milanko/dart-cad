@@ -280,5 +280,6 @@
   "solidSave": "ソリッドを保存…",
   "solidExportStep": "STEP を書き出し…",
   "solidExportStl": "STL を書き出し…",
-  "solidNeedsOutline": "先に閉じた輪郭を選択してください。"
+  "solidNeedsOutline": "先に閉じた輪郭を選択してください。",
+  "viewportLeave": "シートに戻る"
 }

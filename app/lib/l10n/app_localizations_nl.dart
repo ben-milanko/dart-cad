@@ -1015,4 +1015,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Selecteer eerst een gesloten omtrek.';
+
+  @override
+  String get viewportLeave => 'Terug naar het blad';
 }

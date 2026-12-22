@@ -280,5 +280,6 @@
   "solidSave": "Solids opslaan…",
   "solidExportStep": "STEP exporteren…",
   "solidExportStl": "STL exporteren…",
-  "solidNeedsOutline": "Selecteer eerst een gesloten omtrek."
+  "solidNeedsOutline": "Selecteer eerst een gesloten omtrek.",
+  "viewportLeave": "Terug naar het blad"
 }

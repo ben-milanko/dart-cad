@@ -1464,4 +1464,20 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Wymiarów promienia i średnicy nie można kontynuować.';
+
+  @override
+  String get helpMspace => 'Pracuj na modelu w rzutni układu';
+
+  @override
+  String get helpPspace => 'Wróć z rzutni do układu';
+
+  @override
+  String get noteNoViewport =>
+      'Ten układ nie ma rzutni, w której można pracować. Narysuj ją poleceniem MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Zamroź w tej rzutni';
+
+  @override
+  String get thawInViewport => 'Odmroź w tej rzutni';
 }

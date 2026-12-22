@@ -1015,4 +1015,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'पहले एक बंद रूपरेखा चुनें।';
+
+  @override
+  String get viewportLeave => 'शीट पर वापस जाएँ';
 }

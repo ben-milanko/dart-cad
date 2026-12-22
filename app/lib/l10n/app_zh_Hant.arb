@@ -280,5 +280,6 @@
   "solidSave": "儲存實體…",
   "solidExportStep": "匯出 STEP…",
   "solidExportStl": "匯出 STL…",
-  "solidNeedsOutline": "請先選取一個封閉輪廓。"
+  "solidNeedsOutline": "請先選取一個封閉輪廓。",
+  "viewportLeave": "返回圖紙"
 }

@@ -280,5 +280,6 @@
   "solidSave": "Volumenkörper speichern…",
   "solidExportStep": "STEP exportieren…",
   "solidExportStl": "STL exportieren…",
-  "solidNeedsOutline": "Wählen Sie zuerst eine geschlossene Kontur."
+  "solidNeedsOutline": "Wählen Sie zuerst eine geschlossene Kontur.",
+  "viewportLeave": "Zurück zum Blatt"
 }

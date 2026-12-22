@@ -431,5 +431,10 @@
   "noteDimLine": "Selezionare una linea.",
   "noteDimParallel": "Queste linee sono parallele, quindi non formano un angolo.",
   "noteDimNone": "Non c'è ancora una quota da cui continuare.",
-  "noteDimContinue": "Le quote di raggio e diametro non possono essere continuate."
+  "noteDimContinue": "Le quote di raggio e diametro non possono essere continuate.",
+  "helpMspace": "Lavora sul modello in una finestra del layout",
+  "helpPspace": "Torna da una finestra al layout",
+  "noteNoViewport": "Questo layout non ha finestre in cui lavorare. Disegnarne una con MVIEW.",
+  "freezeInViewport": "Congela in questa finestra",
+  "thawInViewport": "Scongela in questa finestra"
 }

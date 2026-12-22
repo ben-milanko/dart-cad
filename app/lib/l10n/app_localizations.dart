@@ -1819,6 +1819,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a closed outline first.'**
   String get solidNeedsOutline;
+
+  /// Status bar: tooltip of the button that stops working in a viewport and goes back to the layout round it.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the sheet'**
+  String get viewportLeave;
 }
 
 class _AppLocalizationsDelegate

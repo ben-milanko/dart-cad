@@ -1027,4 +1027,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'Спочатку виберіть замкнений контур.';
+
+  @override
+  String get viewportLeave => 'Повернутися на аркуш';
 }

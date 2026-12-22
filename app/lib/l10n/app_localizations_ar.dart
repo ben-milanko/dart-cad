@@ -1026,4 +1026,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => 'حدد أولاً محيطًا مغلقًا.';
+
+  @override
+  String get viewportLeave => 'العودة إلى الورقة';
 }

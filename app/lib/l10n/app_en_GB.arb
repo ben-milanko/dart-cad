@@ -280,5 +280,6 @@
   "solidSave": "Save solids…",
   "solidExportStep": "Export STEP…",
   "solidExportStl": "Export STL…",
-  "solidNeedsOutline": "Select a closed outline first."
+  "solidNeedsOutline": "Select a closed outline first.",
+  "viewportLeave": "Back to the sheet"
 }

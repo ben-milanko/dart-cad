@@ -999,6 +999,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidNeedsOutline => '请先选择一个闭合轮廓。';
+
+  @override
+  String get viewportLeave => '返回图纸';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1992,4 +1995,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidNeedsOutline => '請先選取一個封閉輪廓。';
+
+  @override
+  String get viewportLeave => '返回圖紙';
 }
