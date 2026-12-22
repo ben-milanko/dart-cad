@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'geometry.dart';
 
 /// What part of a layout a sheet shows.
@@ -87,6 +89,37 @@ class CadPageSetup {
       },
       window: window,
     );
+  }
+
+  /// Where the paper lies in the layout, whose drawing has the extents
+  /// [content] and is plotted at [unitsPerMm]: the drawing coordinates of the
+  /// paper's lower-left corner and the scale. Null when the scale is needed
+  /// and isn't known.
+  ({double x, double y, double unitsPerMm})? place(
+    CadBounds content,
+    double? unitsPerMm,
+  ) {
+    final own = unitsPerMm != null && unitsPerMm.isFinite && unitsPerMm > 0
+        ? unitsPerMm
+        : null;
+    final fromLeft = left + offsetX, fromBottom = bottom + offsetY;
+    if (area == CadPlotArea.layout) {
+      return own == null
+          ? null
+          : (x: -fromLeft * own, y: -fromBottom * own, unitsPerMm: own);
+    }
+    final plotted = window ?? content;
+    if (plotted.isEmpty) return null;
+    final roomX = math.max(1.0, width - left - right);
+    final roomY = math.max(1.0, height - bottom - top);
+    var u = own ?? 0;
+    if (own == null || scaleToFit) {
+      u = math.max(plotted.width / roomX, plotted.height / roomY);
+      if (!(u > 0 && u.isFinite)) u = 1;
+    }
+    final x = centered ? left + (roomX - plotted.width / u) / 2 : fromLeft;
+    final y = centered ? bottom + (roomY - plotted.height / u) / 2 : fromBottom;
+    return (x: plotted.minX - x * u, y: plotted.minY - y * u, unitsPerMm: u);
   }
 
   /// No plotter takes 100 m of paper; a file that says so is damaged.

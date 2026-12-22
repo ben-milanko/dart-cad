@@ -279,6 +279,9 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get entityTolerance => 'Dung sai';
 
   @override
+  String get entityAttributeDefinition => 'Định nghĩa thuộc tính khối';
+
+  @override
   String get commandLine => 'Đường thẳng';
 
   @override
@@ -295,6 +298,9 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Văn bản';
+
+  @override
+  String get commandAttribute => 'Thuộc tính khối';
 
   @override
   String get commandPoint => 'Điểm';
@@ -388,6 +394,9 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Điểm';
+
+  @override
+  String get helpAttdef => 'Văn bản có giá trị riêng trong mỗi tham chiếu khối';
 
   @override
   String get helpDimlinear => 'Kích thước ngang hoặc đứng';
@@ -543,6 +552,18 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Nhập văn bản';
+
+  @override
+  String get promptAttributeTag =>
+      'Nhập thẻ của thuộc tính (tên, không có dấu cách)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Nhập câu hỏi khi chèn khối, hoặc nhấn Enter nếu không có';
+
+  @override
+  String get promptAttributeDefault =>
+      'Nhập giá trị mặc định, hoặc nhấn Enter nếu không có';
 
   @override
   String get promptMtextCorner =>
@@ -1162,4 +1183,14 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Đổi tỷ lệ đối tượng theo các điểm căn chỉnh? <Không>';
+
+  @override
+  String get helpMview => 'Hiển thị mô hình trên layout, trong khung nhìn';
+
+  @override
+  String get keywordFit => 'Vừa khít';
+
+  @override
+  String get noteViewportOnLayout =>
+      'Khung nhìn nằm trên layout. Hãy mở một layout trước.';
 }

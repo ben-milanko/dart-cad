@@ -610,6 +610,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get propAttribute => 'एट्रिब्यूट';
 
   @override
+  String get propTag => 'टैग';
+
+  @override
+  String get propPrompt => 'प्रश्न';
+
+  @override
+  String get propDefault => 'डिफ़ॉल्ट मान';
+
+  @override
+  String get propInvisible => 'अदृश्य';
+
+  @override
+  String get propConstant => 'स्थिर';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -626,6 +641,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get editAttributes => 'एट्रिब्यूट संपादित करें';
+
+  @override
+  String get editDefinition => 'एट्रिब्यूट परिभाषा संपादित करें';
 
   @override
   String get attributesNeedBlock => 'पहले एट्रिब्यूट वाला कोई ब्लॉक चुनें।';
@@ -913,4 +931,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'कोने बंद करें';
+
+  @override
+  String get propWidth => 'चौड़ाई';
+
+  @override
+  String get propViewLocked => 'दृश्य लॉक';
+
+  @override
+  String get propViewOn => 'चालू';
+
+  @override
+  String get propFrozenLayers => 'फ़्रीज़ की गई लेयर';
 }

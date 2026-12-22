@@ -1052,6 +1052,36 @@ abstract class AppLocalizations {
   /// **'Attribute'**
   String get propAttribute;
 
+  /// Property row and dialog field: the name of a block attribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get propTag;
+
+  /// Property row and dialog field: the question asked for a block attribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt'**
+  String get propPrompt;
+
+  /// Property row and dialog field: the value a block attribute has unless another is given.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get propDefault;
+
+  /// Property row with a switch: the block attribute is kept as data but not drawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Invisible'**
+  String get propInvisible;
+
+  /// Property row with a switch: the block attribute has the same value in every reference of the block.
+  ///
+  /// In en, this message translates to:
+  /// **'Constant'**
+  String get propConstant;
+
   /// Properties row: X coordinate of a point object. Usually kept as X.
   ///
   /// In en, this message translates to:
@@ -1087,6 +1117,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit attributes'**
   String get editAttributes;
+
+  /// Title of the dialog that edits the tag, prompt and default of a block attribute; also the Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit attribute definition'**
+  String get editDefinition;
 
   /// Message when the ATTEDIT command runs and no block with attributes is selected.
   ///
@@ -1621,6 +1657,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close corners'**
   String get sheetCloseCorners;
+
+  /// Properties palette: width of a viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get propWidth;
+
+  /// Properties palette: switch that keeps zooming and panning in a viewport from changing what it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'View locked'**
+  String get propViewLocked;
+
+  /// Properties palette: switch for whether a viewport shows the model.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get propViewOn;
+
+  /// Properties palette: names of the layers a viewport hides.
+  ///
+  /// In en, this message translates to:
+  /// **'Frozen layers'**
+  String get propFrozenLayers;
 }
 
 class _AppLocalizationsDelegate

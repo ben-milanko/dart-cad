@@ -609,6 +609,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get propAttribute => 'Attribut';
 
   @override
+  String get propTag => 'Etiquette';
+
+  @override
+  String get propPrompt => 'Invite';
+
+  @override
+  String get propDefault => 'Valeur par défaut';
+
+  @override
+  String get propInvisible => 'Invisible';
+
+  @override
+  String get propConstant => 'Constant';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -625,6 +640,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get editAttributes => 'Modifier les attributs';
+
+  @override
+  String get editDefinition => 'Modifier la définition d\'attribut';
 
   @override
   String get attributesNeedBlock =>
@@ -913,4 +931,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Fermer les coins';
+
+  @override
+  String get propWidth => 'Largeur';
+
+  @override
+  String get propViewLocked => 'Vue verrouillée';
+
+  @override
+  String get propViewOn => 'Activée';
+
+  @override
+  String get propFrozenLayers => 'Calques gelés';
 }

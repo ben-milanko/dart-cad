@@ -600,6 +600,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get propAttribute => '속성';
 
   @override
+  String get propTag => '태그';
+
+  @override
+  String get propPrompt => '프롬프트';
+
+  @override
+  String get propDefault => '기본값';
+
+  @override
+  String get propInvisible => '숨김';
+
+  @override
+  String get propConstant => '상수';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -616,6 +631,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get editAttributes => '속성 편집';
+
+  @override
+  String get editDefinition => '속성 정의 편집';
 
   @override
   String get attributesNeedBlock => '먼저 속성이 있는 블록을 선택하세요.';
@@ -899,4 +917,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => '코너 닫기';
+
+  @override
+  String get propWidth => '폭';
+
+  @override
+  String get propViewLocked => '뷰 잠금';
+
+  @override
+  String get propViewOn => '켜기';
+
+  @override
+  String get propFrozenLayers => '동결된 도면층';
 }

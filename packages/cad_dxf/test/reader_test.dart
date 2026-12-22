@@ -343,7 +343,10 @@ void main() {
       expect(x.isXref, isTrue);
       expect(x.xrefPath, r'..\site.dwg');
       expect(x.basePoint, const CadVec3(1, 2, 3));
-      expect(d.blocks['B1']!.entities.single, isA<CadLine>());
+      expect(d.blocks['B1']!.entities, [
+        isA<CadLine>(),
+        isA<CadAttributeDefinition>().having((a) => a.text, 'text', 'default'),
+      ]);
       expect(d.modelSpace.whereType<CadPoint>().single.position.x, 9);
     });
 

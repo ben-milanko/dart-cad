@@ -610,6 +610,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get propAttribute => 'Attribuut';
 
   @override
+  String get propTag => 'Tag';
+
+  @override
+  String get propPrompt => 'Vraag';
+
+  @override
+  String get propDefault => 'Standaard';
+
+  @override
+  String get propInvisible => 'Onzichtbaar';
+
+  @override
+  String get propConstant => 'Constant';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -626,6 +641,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get editAttributes => 'Attributen bewerken';
+
+  @override
+  String get editDefinition => 'Attribuutdefinitie bewerken';
 
   @override
   String get attributesNeedBlock => 'Selecteer eerst een blok met attributen.';
@@ -913,4 +931,16 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Hoeken sluiten';
+
+  @override
+  String get propWidth => 'Breedte';
+
+  @override
+  String get propViewLocked => 'Weergave vergrendeld';
+
+  @override
+  String get propViewOn => 'Aan';
+
+  @override
+  String get propFrozenLayers => 'Bevroren lagen';
 }

@@ -618,6 +618,21 @@ class AppLocalizationsPl extends AppLocalizations {
   String get propAttribute => 'Atrybut';
 
   @override
+  String get propTag => 'Etykieta';
+
+  @override
+  String get propPrompt => 'Pytanie';
+
+  @override
+  String get propDefault => 'Domyślnie';
+
+  @override
+  String get propInvisible => 'Niewidoczny';
+
+  @override
+  String get propConstant => 'Stały';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -634,6 +649,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get editAttributes => 'Edytuj atrybuty';
+
+  @override
+  String get editDefinition => 'Edytuj definicję atrybutu';
 
   @override
   String get attributesNeedBlock => 'Najpierw zaznacz blok z atrybutami.';
@@ -919,4 +937,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'Zamknij narożniki';
+
+  @override
+  String get propWidth => 'Szerokość';
+
+  @override
+  String get propViewLocked => 'Widok zablokowany';
+
+  @override
+  String get propViewOn => 'Włączona';
+
+  @override
+  String get propFrozenLayers => 'Zamrożone warstwy';
 }

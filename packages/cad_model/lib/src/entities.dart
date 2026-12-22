@@ -322,14 +322,78 @@ class CadAttribute extends CadText {
   final bool constant, verify, preset;
 }
 
-/// The attribute a block asks for when it is inserted. Not an entity: it
-/// draws nothing in the references of its block.
-class CadAttributeDefinition {
-  const CadAttributeDefinition(this.attribute, {this.prompt = ''});
+/// The attribute a block asks for when it is inserted. In the space it was
+/// drawn in it shows its tag, where the value would go. References of its
+/// block don't show it, unless it is [constant]: then they show its text,
+/// as no reference has a value of its own.
+class CadAttributeDefinition extends CadAttribute {
+  /// [text] is the default value.
+  const CadAttributeDefinition(
+    super.props, {
+    required super.tag,
+    required super.text,
+    required super.position,
+    required super.height,
+    this.prompt = '',
+    super.alignPoint,
+    super.rotation,
+    super.widthFactor,
+    super.oblique,
+    super.hAlign,
+    super.vAlign,
+    super.style,
+    super.normal,
+    super.hidden,
+    super.constant,
+    super.verify,
+    super.preset,
+  });
 
-  /// Tag, placement and default value.
-  final CadAttribute attribute;
+  /// Placed and named like [a], with its text as the default.
+  CadAttributeDefinition.of(CadAttribute a, {this.prompt = ''})
+    : super(
+        a.props,
+        tag: a.tag,
+        text: a.text,
+        position: a.position,
+        height: a.height,
+        alignPoint: a.alignPoint,
+        rotation: a.rotation,
+        widthFactor: a.widthFactor,
+        oblique: a.oblique,
+        hAlign: a.hAlign,
+        vAlign: a.vAlign,
+        style: a.style,
+        normal: a.normal,
+        hidden: a.hidden,
+        constant: a.constant,
+        verify: a.verify,
+        preset: a.preset,
+      );
+
+  /// What to ask for; empty when the tag says enough.
   final String prompt;
+
+  /// The value a reference gets: [text], or another one.
+  CadAttribute value([String? text]) => CadAttribute(
+    props,
+    tag: tag,
+    text: text ?? this.text,
+    position: position,
+    height: height,
+    alignPoint: alignPoint,
+    rotation: rotation,
+    widthFactor: widthFactor,
+    oblique: oblique,
+    hAlign: hAlign,
+    vAlign: vAlign,
+    style: style,
+    normal: normal,
+    hidden: hidden,
+    constant: constant,
+    verify: verify,
+    preset: preset,
+  );
 }
 
 class CadMText extends CadEntity {
@@ -423,6 +487,7 @@ class CadViewport extends CadEntity {
     this.twist = 0,
     this.frozenLayers = const [],
     this.on = true,
+    this.locked = false,
   });
 
   /// Paper-space centre and size of the window.
@@ -444,6 +509,9 @@ class CadViewport extends CadEntity {
   /// Layers frozen in this viewport only.
   final List<String> frozenLayers;
   final bool on;
+
+  /// Zooming and panning inside it leaves its view alone.
+  final bool locked;
 
   /// Paper units per model unit.
   double get scale => viewHeight == 0 ? 1 : height / viewHeight;

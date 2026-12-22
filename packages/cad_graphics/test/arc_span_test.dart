@@ -348,7 +348,7 @@ void main() {
       layouts: const [layout],
     );
     final group =
-        CadDisplayListBuilder(d).buildLayout(layout).primitives.single
+        CadDisplayListBuilder(d).buildLayout(layout).primitives.first
             as CadClipGroup;
     final circle = group.children.whereType<CadStroke>().single.arcs!.single;
     expect((circle.cx, circle.cy, circle.ux), (100, 100, 50));

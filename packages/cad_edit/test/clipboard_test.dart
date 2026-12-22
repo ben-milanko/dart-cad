@@ -65,8 +65,7 @@ void main() {
         CadBlock(
           'Door',
           basePoint: const CadVec3(1, 2),
-          entities: [insert('Handle')],
-          attributeDefinitions: const [CadAttributeDefinition(attribute)],
+          entities: [insert('Handle'), CadAttributeDefinition.of(attribute)],
         ),
         CadBlock(
           'Handle',
