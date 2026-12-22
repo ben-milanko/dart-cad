@@ -1220,4 +1220,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get solidSeparate => 'Разделить';
+
+  @override
+  String get solidPickEdges => 'Сначала щёлкните рёбра на виде.';
+
+  @override
+  String get solidRestoreEdges => 'Восстановить рёбра';
 }

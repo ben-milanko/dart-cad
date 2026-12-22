@@ -340,5 +340,7 @@
   "solidIntersection": "Doorsnede",
   "solidPickOther": "Klik op de solid om mee te combineren.",
   "solidPickTool": "Klik op de solid die wordt weggesneden.",
-  "solidSeparate": "Scheiden"
+  "solidSeparate": "Scheiden",
+  "solidPickEdges": "Klik eerst op randen in de weergave.",
+  "solidRestoreEdges": "Randen herstellen"
 }

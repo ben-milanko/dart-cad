@@ -340,5 +340,7 @@
   "solidIntersection": "Intersección",
   "solidPickOther": "Haga clic en el sólido con el que combinarlo.",
   "solidPickTool": "Haga clic en el sólido que se va a restar.",
-  "solidSeparate": "Separar"
+  "solidSeparate": "Separar",
+  "solidPickEdges": "Primero haga clic en aristas en la vista.",
+  "solidRestoreEdges": "Restaurar aristas"
 }
