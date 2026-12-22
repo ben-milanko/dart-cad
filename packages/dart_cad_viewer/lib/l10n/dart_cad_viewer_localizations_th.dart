@@ -1558,4 +1558,7 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'เลิกตรึงในวิวพอร์ตนี้';
+
+  @override
+  String get keywordStyle => 'สไตล์';
 }

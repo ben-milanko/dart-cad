@@ -1030,4 +1030,82 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Voltar à folha';
+
+  @override
+  String get dimStyles => 'Estilos de cota';
+
+  @override
+  String get dimStyle => 'Estilo de cota';
+
+  @override
+  String get dimStyleAuto => 'Automático';
+
+  @override
+  String get dimStyleNew => 'Novo estilo';
+
+  @override
+  String get dimStyleTaken => 'Já existe um estilo com esse nome.';
+
+  @override
+  String get dimStyleEdit => 'Editar estilos de cota';
+
+  @override
+  String get dimTextHeight => 'Altura do texto';
+
+  @override
+  String get dimArrowSize => 'Tamanho da seta';
+
+  @override
+  String get dimDecimals => 'Casas decimais';
+
+  @override
+  String get dimTrailingZeros => 'Mostrar zeros à direita';
+
+  @override
+  String get dimScale => 'Escala geral';
+
+  @override
+  String get dimFactor => 'Fator de medição';
+
+  @override
+  String get dimPrefix => 'Prefixo';
+
+  @override
+  String get dimSuffix => 'Sufixo';
+
+  @override
+  String get dimArrowheads => 'Pontas de seta';
+
+  @override
+  String get dimArrow => 'Seta';
+
+  @override
+  String get dimTick => 'Traço oblíquo';
+
+  @override
+  String get dimTextPlace => 'Posição do texto';
+
+  @override
+  String get dimTextAbove => 'Acima da linha';
+
+  @override
+  String get dimTextInLine => 'Na linha';
+
+  @override
+  String get dimTextBelow => 'Abaixo da linha';
+
+  @override
+  String get dimTextTurn => 'Direção do texto';
+
+  @override
+  String get dimTextAlong => 'Ao longo da linha';
+
+  @override
+  String get dimTextLevel => 'Horizontal';
+
+  @override
+  String get dimLineGap => 'Distância do objeto';
+
+  @override
+  String get dimLinePast => 'Extensão além da linha';
 }

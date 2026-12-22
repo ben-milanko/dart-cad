@@ -1629,4 +1629,7 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Libérer dans cette fenêtre';
+
+  @override
+  String get keywordStyle => 'Style';
 }

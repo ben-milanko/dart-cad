@@ -1589,4 +1589,7 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Разморозить в этом видовом экране';
+
+  @override
+  String get keywordStyle => 'Стиль';
 }

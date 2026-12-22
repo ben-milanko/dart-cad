@@ -1606,4 +1606,7 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'In diesem Ansichtsfenster tauen';
+
+  @override
+  String get keywordStyle => 'Stil';
 }

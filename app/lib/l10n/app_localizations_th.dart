@@ -1018,4 +1018,82 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get viewportLeave => 'กลับไปที่แผ่นงาน';
+
+  @override
+  String get dimStyles => 'สไตล์มิติ';
+
+  @override
+  String get dimStyle => 'สไตล์มิติ';
+
+  @override
+  String get dimStyleAuto => 'อัตโนมัติ';
+
+  @override
+  String get dimStyleNew => 'สไตล์ใหม่';
+
+  @override
+  String get dimStyleTaken => 'มีสไตล์ชื่อนี้อยู่แล้ว';
+
+  @override
+  String get dimStyleEdit => 'แก้ไขสไตล์มิติ';
+
+  @override
+  String get dimTextHeight => 'ความสูงข้อความ';
+
+  @override
+  String get dimArrowSize => 'ขนาดลูกศร';
+
+  @override
+  String get dimDecimals => 'ตำแหน่งทศนิยม';
+
+  @override
+  String get dimTrailingZeros => 'แสดงเลขศูนย์ต่อท้าย';
+
+  @override
+  String get dimScale => 'มาตราส่วนโดยรวม';
+
+  @override
+  String get dimFactor => 'ตัวคูณการวัด';
+
+  @override
+  String get dimPrefix => 'คำนำหน้า';
+
+  @override
+  String get dimSuffix => 'คำต่อท้าย';
+
+  @override
+  String get dimArrowheads => 'หัวลูกศร';
+
+  @override
+  String get dimArrow => 'ลูกศร';
+
+  @override
+  String get dimTick => 'ขีดเฉียง';
+
+  @override
+  String get dimTextPlace => 'ตำแหน่งข้อความ';
+
+  @override
+  String get dimTextAbove => 'เหนือเส้น';
+
+  @override
+  String get dimTextInLine => 'ในเส้น';
+
+  @override
+  String get dimTextBelow => 'ใต้เส้น';
+
+  @override
+  String get dimTextTurn => 'ทิศทางข้อความ';
+
+  @override
+  String get dimTextAlong => 'ตามแนวเส้น';
+
+  @override
+  String get dimTextLevel => 'แนวนอน';
+
+  @override
+  String get dimLineGap => 'ระยะห่างจากวัตถุ';
+
+  @override
+  String get dimLinePast => 'ส่วนที่ยื่นเลยเส้น';
 }

@@ -1613,4 +1613,7 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Reutilizar en esta ventana gráfica';
+
+  @override
+  String get keywordStyle => 'Estilo';
 }

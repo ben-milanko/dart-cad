@@ -1042,4 +1042,82 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewportLeave => 'العودة إلى الورقة';
+
+  @override
+  String get dimStyles => 'أنماط الأبعاد';
+
+  @override
+  String get dimStyle => 'نمط البُعد';
+
+  @override
+  String get dimStyleAuto => 'تلقائي';
+
+  @override
+  String get dimStyleNew => 'نمط جديد';
+
+  @override
+  String get dimStyleTaken => 'يوجد نمط بهذا الاسم بالفعل.';
+
+  @override
+  String get dimStyleEdit => 'تعديل أنماط الأبعاد';
+
+  @override
+  String get dimTextHeight => 'ارتفاع النص';
+
+  @override
+  String get dimArrowSize => 'حجم السهم';
+
+  @override
+  String get dimDecimals => 'المنازل العشرية';
+
+  @override
+  String get dimTrailingZeros => 'إظهار الأصفار اللاحقة';
+
+  @override
+  String get dimScale => 'المقياس العام';
+
+  @override
+  String get dimFactor => 'معامل القياس';
+
+  @override
+  String get dimPrefix => 'بادئة';
+
+  @override
+  String get dimSuffix => 'لاحقة';
+
+  @override
+  String get dimArrowheads => 'رؤوس الأسهم';
+
+  @override
+  String get dimArrow => 'سهم';
+
+  @override
+  String get dimTick => 'شرطة مائلة';
+
+  @override
+  String get dimTextPlace => 'موضع النص';
+
+  @override
+  String get dimTextAbove => 'فوق الخط';
+
+  @override
+  String get dimTextInLine => 'ضمن الخط';
+
+  @override
+  String get dimTextBelow => 'تحت الخط';
+
+  @override
+  String get dimTextTurn => 'اتجاه النص';
+
+  @override
+  String get dimTextAlong => 'بمحاذاة الخط';
+
+  @override
+  String get dimTextLevel => 'أفقي';
+
+  @override
+  String get dimLineGap => 'المسافة عن العنصر';
+
+  @override
+  String get dimLinePast => 'الامتداد بعد الخط';
 }

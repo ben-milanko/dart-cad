@@ -1537,4 +1537,7 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'このビューポートでフリーズ解除';
+
+  @override
+  String get keywordStyle => 'スタイル';
 }

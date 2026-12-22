@@ -1031,4 +1031,82 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Revenir à la feuille';
+
+  @override
+  String get dimStyles => 'Styles de cote';
+
+  @override
+  String get dimStyle => 'Style de cote';
+
+  @override
+  String get dimStyleAuto => 'Automatique';
+
+  @override
+  String get dimStyleNew => 'Nouveau style';
+
+  @override
+  String get dimStyleTaken => 'Un style porte déjà ce nom.';
+
+  @override
+  String get dimStyleEdit => 'Modifier les styles de cote';
+
+  @override
+  String get dimTextHeight => 'Hauteur du texte';
+
+  @override
+  String get dimArrowSize => 'Taille des flèches';
+
+  @override
+  String get dimDecimals => 'Décimales';
+
+  @override
+  String get dimTrailingZeros => 'Afficher les zéros de fin';
+
+  @override
+  String get dimScale => 'Échelle générale';
+
+  @override
+  String get dimFactor => 'Facteur de mesure';
+
+  @override
+  String get dimPrefix => 'Préfixe';
+
+  @override
+  String get dimSuffix => 'Suffixe';
+
+  @override
+  String get dimArrowheads => 'Extrémités';
+
+  @override
+  String get dimArrow => 'Flèche';
+
+  @override
+  String get dimTick => 'Trait oblique';
+
+  @override
+  String get dimTextPlace => 'Position du texte';
+
+  @override
+  String get dimTextAbove => 'Au-dessus de la ligne';
+
+  @override
+  String get dimTextInLine => 'Dans la ligne';
+
+  @override
+  String get dimTextBelow => 'Sous la ligne';
+
+  @override
+  String get dimTextTurn => 'Orientation du texte';
+
+  @override
+  String get dimTextAlong => 'Le long de la ligne';
+
+  @override
+  String get dimTextLevel => 'Horizontal';
+
+  @override
+  String get dimLineGap => 'Écart avec l’objet';
+
+  @override
+  String get dimLinePast => 'Dépassement de la ligne';
 }

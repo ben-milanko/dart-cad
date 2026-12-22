@@ -1026,4 +1026,82 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Kembali ke lembar';
+
+  @override
+  String get dimStyles => 'Gaya dimensi';
+
+  @override
+  String get dimStyle => 'Gaya dimensi';
+
+  @override
+  String get dimStyleAuto => 'Otomatis';
+
+  @override
+  String get dimStyleNew => 'Gaya baru';
+
+  @override
+  String get dimStyleTaken => 'Sudah ada gaya dengan nama itu.';
+
+  @override
+  String get dimStyleEdit => 'Edit gaya dimensi';
+
+  @override
+  String get dimTextHeight => 'Tinggi teks';
+
+  @override
+  String get dimArrowSize => 'Ukuran panah';
+
+  @override
+  String get dimDecimals => 'Desimal';
+
+  @override
+  String get dimTrailingZeros => 'Tampilkan nol di akhir';
+
+  @override
+  String get dimScale => 'Skala keseluruhan';
+
+  @override
+  String get dimFactor => 'Faktor pengukuran';
+
+  @override
+  String get dimPrefix => 'Awalan';
+
+  @override
+  String get dimSuffix => 'Akhiran';
+
+  @override
+  String get dimArrowheads => 'Kepala panah';
+
+  @override
+  String get dimArrow => 'Panah';
+
+  @override
+  String get dimTick => 'Garis miring';
+
+  @override
+  String get dimTextPlace => 'Posisi teks';
+
+  @override
+  String get dimTextAbove => 'Di atas garis';
+
+  @override
+  String get dimTextInLine => 'Di dalam garis';
+
+  @override
+  String get dimTextBelow => 'Di bawah garis';
+
+  @override
+  String get dimTextTurn => 'Arah teks';
+
+  @override
+  String get dimTextAlong => 'Sepanjang garis';
+
+  @override
+  String get dimTextLevel => 'Mendatar';
+
+  @override
+  String get dimLineGap => 'Jarak dari objek';
+
+  @override
+  String get dimLinePast => 'Perpanjangan melewati garis';
 }
