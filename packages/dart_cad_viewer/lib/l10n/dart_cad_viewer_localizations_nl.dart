@@ -278,6 +278,9 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get entityTolerance => 'Tolerantie';
 
   @override
+  String get entityAttributeDefinition => 'Attribuutdefinitie';
+
+  @override
   String get commandLine => 'Lijn';
 
   @override
@@ -294,6 +297,9 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get commandText => 'Tekst';
+
+  @override
+  String get commandAttribute => 'Attribuut';
 
   @override
   String get commandPoint => 'Punt';
@@ -388,6 +394,10 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get helpPoint => 'Punt';
+
+  @override
+  String get helpAttdef =>
+      'Tekst waarvoor elke blokreferentie een eigen waarde heeft';
 
   @override
   String get helpDimlinear => 'Horizontale of verticale maatvoering';
@@ -543,6 +553,18 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Voer tekst in';
+
+  @override
+  String get promptAttributeTag =>
+      'Geef de tag van het attribuut op (de naam, zonder spaties)';
+
+  @override
+  String get promptAttributeQuestion =>
+      'Geef de vraag op die bij het invoegen van het blok wordt gesteld, of druk op Enter voor geen';
+
+  @override
+  String get promptAttributeDefault =>
+      'Geef de standaardwaarde op, of druk op Enter voor geen';
 
   @override
   String get promptMtextCorner =>

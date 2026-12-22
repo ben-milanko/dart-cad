@@ -237,8 +237,9 @@ class DwgEntityDecoder {
       case DwgType.seqend:
       case DwgType.block:
       case DwgType.endblk:
-      case DwgType.attdef:
         return rec((_) => const []);
+      case DwgType.attdef:
+        return single(_definition(_text(o, p), o));
     }
     if (DwgType.isDimension(o.type)) {
       // The anonymous *D block holds the rendered dimension in WCS.
@@ -359,6 +360,15 @@ class DwgEntityDecoder {
     final (o, h) = b.open(handle) ?? (null, null);
     if (o == null || h == null || o.type != DwgType.attdef) return null;
     return _attribute(_text(o, _props(h)), o);
+  }
+
+  CadAttributeDefinition _definition(CadText t, DwgObject o) {
+    final a = _attribute(t, o);
+    // Definitions of several lines embed an MTEXT before the prompt.
+    if (a.tag.isEmpty) return CadAttributeDefinition.of(a);
+    if (o.version.isR2007Plus) o.data.readBit(); // locked in place
+    if (o.version.isR2010Plus) o.data.readRC();
+    return CadAttributeDefinition.of(a, prompt: o.readTV());
   }
 
   /// Reads the ATTRIB fields after the text [t].

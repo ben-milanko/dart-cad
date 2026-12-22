@@ -541,7 +541,7 @@ CadText _text(CadText t, CadMatrix m) {
   );
 }
 
-/// [t] with new placement; an attribute stays one.
+/// [t] with new placement; an attribute or a definition stays one.
 CadText _rebuild(
   CadText t,
   CadEntityProps props, {
@@ -555,40 +555,73 @@ CadText _rebuild(
   double? widthFactor,
   double? oblique,
   String? style,
-}) => t is CadAttribute
-    ? CadAttribute(
-        props,
-        tag: t.tag,
-        hidden: t.hidden,
-        constant: t.constant,
-        verify: t.verify,
-        preset: t.preset,
-        text: text,
-        position: position,
-        alignPoint: alignPoint,
-        height: height,
-        rotation: rotation,
-        widthFactor: widthFactor ?? t.widthFactor,
-        oblique: oblique ?? t.oblique,
-        hAlign: hAlign,
-        vAlign: t.vAlign,
-        style: style ?? t.style,
-        normal: normal,
-      )
-    : CadText(
-        props,
-        text: text,
-        position: position,
-        alignPoint: alignPoint,
-        height: height,
-        rotation: rotation,
-        widthFactor: widthFactor ?? t.widthFactor,
-        oblique: oblique ?? t.oblique,
-        hAlign: hAlign,
-        vAlign: t.vAlign,
-        style: style ?? t.style,
-        normal: normal,
-      );
+}) {
+  final placed = CadText(
+    props,
+    text: text,
+    position: position,
+    alignPoint: alignPoint,
+    height: height,
+    rotation: rotation,
+    widthFactor: widthFactor ?? t.widthFactor,
+    oblique: oblique ?? t.oblique,
+    hAlign: hAlign,
+    vAlign: t.vAlign,
+    style: style ?? t.style,
+    normal: normal,
+  );
+  return t is CadAttribute ? _attribute(t, placed) : placed;
+}
+
+/// The attribute or definition [a] with the text and placement of [t], and
+/// the given fields replaced.
+CadAttribute _attribute(
+  CadAttribute a,
+  CadText t, {
+  String? tag,
+  String? prompt,
+  bool? hidden,
+  bool? constant,
+}) {
+  final out = CadAttribute(
+    t.props,
+    tag: tag ?? a.tag,
+    hidden: hidden ?? a.hidden,
+    constant: constant ?? a.constant,
+    verify: a.verify,
+    preset: a.preset,
+    text: t.text,
+    position: t.position,
+    alignPoint: t.alignPoint,
+    height: t.height,
+    rotation: t.rotation,
+    widthFactor: t.widthFactor,
+    oblique: t.oblique,
+    hAlign: t.hAlign,
+    vAlign: t.vAlign,
+    style: t.style,
+    normal: t.normal,
+  );
+  return a is CadAttributeDefinition
+      ? CadAttributeDefinition.of(out, prompt: prompt ?? a.prompt)
+      : out;
+}
+
+/// [d] with some fields replaced ([copyText] does the rest).
+CadAttributeDefinition copyDefinition(
+  CadAttributeDefinition d, {
+  String? tag,
+  String? prompt,
+  bool? hidden,
+  bool? constant,
+}) => _attribute(
+  d,
+  d,
+  tag: tag,
+  prompt: prompt,
+  hidden: hidden,
+  constant: constant,
+) as CadAttributeDefinition;
 
 /// [e] with its common properties replaced.
 CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
@@ -796,6 +829,7 @@ String entityTypeName(CadEntity e) => switch (e) {
   CadSolid() => 'Solid',
   CadFace() => '3D Face',
   CadSpline() => 'Spline',
+  CadAttributeDefinition() => 'Attribute Definition',
   CadText() => 'Text',
   CadMText() => 'MText',
   CadInsert(:final block) =>

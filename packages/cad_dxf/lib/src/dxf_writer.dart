@@ -138,22 +138,19 @@ class _BlockOut {
     : base = CadVec3.zero,
       xref = false,
       overlay = false,
-      xrefPath = '',
-      attdefs = const [];
+      xrefPath = '';
   _BlockOut.of(this.name, CadBlock b)
     : entities = b.isXref ? const [] : b.entities,
       base = b.basePoint,
       xref = b.isXref,
       overlay = b.isOverlay,
-      xrefPath = b.xrefPath,
-      attdefs = b.attributeDefinitions;
+      xrefPath = b.xrefPath;
 
   final String name;
   final List<CadEntity> entities;
   final CadVec3 base;
   final bool xref, overlay;
   final String xrefPath;
-  final List<CadAttributeDefinition> attdefs;
   int record = 0, begin = 0, end = 0, layout = 0;
   bool paper = false;
 }
@@ -453,14 +450,6 @@ class _DxfWriter {
     for (final s in d.dimStyles.values) {
       if (!_loaded(s.name, false)) _addDimStyle(s.name, s);
     }
-    for (final b in d.blocks.values) {
-      if (b.fromXref) continue;
-      for (final a in b.attributeDefinitions) {
-        props(a.attribute.props);
-        _styles[a.attribute.style];
-      }
-    }
-
     for (final e in _allEntities()) {
       props(e.props);
       switch (e) {
@@ -913,7 +902,9 @@ class _DxfWriter {
       ..i(
         70,
         (anonymous ? 1 : 0) |
-            (b.attdefs.any((a) => !a.attribute.constant) ? 2 : 0) |
+            (b.entities.any((e) => e is CadAttributeDefinition && !e.constant)
+                ? 2
+                : 0) |
             (b.xref ? 4 : 0) |
             (b.overlay ? 8 : 0),
       )
@@ -921,15 +912,6 @@ class _DxfWriter {
       ..str(3, b.name)
       ..str(1, b.xrefPath);
     if (!inline) _writeEntities(o, b.entities, b.record, b.paper);
-    for (var i = 0; i < b.attdefs.length; i++) {
-      final a = b.attdefs[i];
-      _head(o, 'ATTDEF', a.attribute.props, b.record, b.paper);
-      _textBody(o, a.attribute);
-      o
-        ..raw(100, 'AcDbAttributeDefinition')
-        ..str(3, a.prompt);
-      _attributeTail(o, a.attribute, i);
-    }
     common('ENDBLK', b.end);
     o.raw(100, 'AcDbBlockEnd');
   }
@@ -944,6 +926,9 @@ class _DxfWriter {
       _entity(o, e, owner, paper, viewportId);
     }
   }
+
+  /// Attribute definitions written so far, to name the ones without a tag.
+  var _definitions = 0;
 
   void _linkHatches(List<CadEntity> entities) {
     _linked.clear();
@@ -1084,6 +1069,13 @@ class _DxfWriter {
         if (e.hiddenEdges != 0) o.i(70, e.hiddenEdges);
       case CadSpline():
         _spline(o, e, owner, paper);
+      case CadAttributeDefinition():
+        _head(o, 'ATTDEF', p, owner, paper);
+        _textBody(o, e);
+        o
+          ..raw(100, 'AcDbAttributeDefinition')
+          ..str(3, e.prompt);
+        _attributeTail(o, e, _definitions++);
       case CadText():
         _head(o, 'TEXT', p, owner, paper);
         _textBody(o, e);

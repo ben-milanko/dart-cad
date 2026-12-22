@@ -308,7 +308,15 @@ List<CadEntity>? _placeBlock(
           );
       for (final original in block.entities) {
         if (original is CadViewport) continue;
-        final child = inherit(original);
+        final CadEntity shown;
+        if (original is CadAttributeDefinition) {
+          // The reference has a value for the others.
+          if (!original.constant || original.hidden) continue;
+          shown = original.value();
+        } else {
+          shown = original;
+        }
+        final child = inherit(shown);
         if (!stretched) {
           out.add(transformEntity(child, m));
           continue;

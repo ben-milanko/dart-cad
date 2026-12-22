@@ -776,6 +776,26 @@
   "@propAttribute": {
     "description": "Properties row: a block attribute value."
   },
+  "propTag": "Tag",
+  "@propTag": {
+    "description": "Property row and dialog field: the name of a block attribute."
+  },
+  "propPrompt": "Prompt",
+  "@propPrompt": {
+    "description": "Property row and dialog field: the question asked for a block attribute."
+  },
+  "propDefault": "Default",
+  "@propDefault": {
+    "description": "Property row and dialog field: the value a block attribute has unless another is given."
+  },
+  "propInvisible": "Invisible",
+  "@propInvisible": {
+    "description": "Property row with a switch: the block attribute is kept as data but not drawn."
+  },
+  "propConstant": "Constant",
+  "@propConstant": {
+    "description": "Property row with a switch: the block attribute has the same value in every reference of the block."
+  },
   "propPointX": "X",
   "@propPointX": {
     "description": "Properties row: X coordinate of a point object. Usually kept as X."
@@ -799,6 +819,10 @@
   "editAttributes": "Edit attributes",
   "@editAttributes": {
     "description": "Title of the dialog that edits a block's attribute values, followed by a colon and the block's name; also the Undo label."
+  },
+  "editDefinition": "Edit attribute definition",
+  "@editDefinition": {
+    "description": "Title of the dialog that edits the tag, prompt and default of a block attribute; also the Undo label."
   },
   "attributesNeedBlock": "Select a block that has attributes first.",
   "@attributesNeedBlock": {

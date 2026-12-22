@@ -599,6 +599,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get propAttribute => '属性';
 
   @override
+  String get propTag => '标记';
+
+  @override
+  String get propPrompt => '提示';
+
+  @override
+  String get propDefault => '默认值';
+
+  @override
+  String get propInvisible => '不可见';
+
+  @override
+  String get propConstant => '固定';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -615,6 +630,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get editAttributes => '编辑属性';
+
+  @override
+  String get editDefinition => '编辑属性定义';
 
   @override
   String get attributesNeedBlock => '请先选择带有属性的块。';
@@ -1503,6 +1521,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get propAttribute => '屬性';
 
   @override
+  String get propTag => '標籤';
+
+  @override
+  String get propPrompt => '提示';
+
+  @override
+  String get propDefault => '預設值';
+
+  @override
+  String get propInvisible => '不可見';
+
+  @override
+  String get propConstant => '固定';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -1519,6 +1552,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get editAttributes => '編輯屬性';
+
+  @override
+  String get editDefinition => '編輯屬性定義';
 
   @override
   String get attributesNeedBlock => '請先選取帶有屬性的圖塊。';

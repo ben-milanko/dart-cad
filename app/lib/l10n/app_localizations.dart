@@ -1052,6 +1052,36 @@ abstract class AppLocalizations {
   /// **'Attribute'**
   String get propAttribute;
 
+  /// Property row and dialog field: the name of a block attribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get propTag;
+
+  /// Property row and dialog field: the question asked for a block attribute.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt'**
+  String get propPrompt;
+
+  /// Property row and dialog field: the value a block attribute has unless another is given.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get propDefault;
+
+  /// Property row with a switch: the block attribute is kept as data but not drawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Invisible'**
+  String get propInvisible;
+
+  /// Property row with a switch: the block attribute has the same value in every reference of the block.
+  ///
+  /// In en, this message translates to:
+  /// **'Constant'**
+  String get propConstant;
+
   /// Properties row: X coordinate of a point object. Usually kept as X.
   ///
   /// In en, this message translates to:
@@ -1087,6 +1117,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit attributes'**
   String get editAttributes;
+
+  /// Title of the dialog that edits the tag, prompt and default of a block attribute; also the Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit attribute definition'**
+  String get editDefinition;
 
   /// Message when the ATTEDIT command runs and no block with attributes is selected.
   ///

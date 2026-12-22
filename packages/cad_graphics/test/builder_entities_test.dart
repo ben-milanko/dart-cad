@@ -1282,4 +1282,39 @@ void main() {
       expect(index.nearest(0, 0, 0.5)!.layer, 'A');
     });
   });
+
+  test('attribute definitions show their tag where they are drawn', () {
+    CadAttributeDefinition define(
+      String tag, {
+      bool constant = false,
+      bool hidden = false,
+    }) => CadAttributeDefinition(
+      _p,
+      tag: tag,
+      text: 'default of $tag',
+      position: CadVec3.zero,
+      height: 1,
+      constant: constant,
+      hidden: hidden,
+    );
+    final all = [
+      define('ASKED'),
+      define('FIXED', constant: true),
+      define('SECRET', constant: true, hidden: true),
+      define(''),
+    ];
+    Iterable<String> texts(List<CadPrimitive> prims) =>
+        prims.whereType<CadTextRun>().map((t) => t.text);
+    expect(texts(_model(all)), ['ASKED', 'FIXED', 'SECRET', 'default of ']);
+    // A reference only shows what has the same value everywhere.
+    expect(
+      texts(
+        _model(
+          const [CadInsert(_p, block: 'B', position: CadVec3.zero)],
+          blocks: {'B': CadBlock('B', entities: all)},
+        ),
+      ),
+      ['default of FIXED'],
+    );
+  });
 }

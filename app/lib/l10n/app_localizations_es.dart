@@ -608,6 +608,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get propAttribute => 'Atributo';
 
   @override
+  String get propTag => 'Etiqueta';
+
+  @override
+  String get propPrompt => 'Solicitud';
+
+  @override
+  String get propDefault => 'Valor por defecto';
+
+  @override
+  String get propInvisible => 'Invisible';
+
+  @override
+  String get propConstant => 'Constante';
+
+  @override
   String get propPointX => 'X';
 
   @override
@@ -624,6 +639,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editAttributes => 'Editar atributos';
+
+  @override
+  String get editDefinition => 'Editar definición de atributo';
 
   @override
   String get attributesNeedBlock =>
