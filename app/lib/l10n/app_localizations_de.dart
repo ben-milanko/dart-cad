@@ -1525,4 +1525,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get workshopSheet => 'Blatt';
+
+  @override
+  String get sketchHintTrim =>
+      'Klicken Sie auf das Stück einer Linie, eines Bogens oder eines Kreises, das wegfallen soll.';
 }

@@ -424,5 +424,6 @@
   "workshopSectionName": "ภาพตัด {letters}",
   "workshopIsometric": "ไอโซเมตริก",
   "workshopBend": "รอยพับ",
-  "workshopSheet": "แผ่น"
+  "workshopSheet": "แผ่น",
+  "sketchHintTrim": "คลิกส่วนของเส้น ส่วนโค้ง หรือวงกลมที่ต้องการตัดออก"
 }

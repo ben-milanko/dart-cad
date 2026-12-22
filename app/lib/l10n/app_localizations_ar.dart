@@ -1529,4 +1529,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get workshopSheet => 'اللوحة';
+
+  @override
+  String get sketchHintTrim =>
+      'انقر على الجزء المراد قصه من خط أو قوس أو دائرة.';
 }

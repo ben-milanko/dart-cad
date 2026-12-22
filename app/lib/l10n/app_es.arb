@@ -424,5 +424,6 @@
   "workshopSectionName": "Sección {letters}",
   "workshopIsometric": "Isométrica",
   "workshopBend": "Pliegue",
-  "workshopSheet": "Hoja"
+  "workshopSheet": "Hoja",
+  "sketchHintTrim": "Haga clic en el tramo de una línea, un arco o un círculo que quiera recortar."
 }

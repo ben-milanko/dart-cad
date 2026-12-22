@@ -424,5 +424,6 @@
   "workshopSectionName": "Kesit {letters}",
   "workshopIsometric": "İzometrik",
   "workshopBend": "Büküm",
-  "workshopSheet": "Sayfa"
+  "workshopSheet": "Sayfa",
+  "sketchHintTrim": "Bir çizginin, yayın veya çemberin kesilip atılacak parçasına tıklayın."
 }
