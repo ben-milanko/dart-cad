@@ -891,4 +891,108 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Fechar (Esc)';
+
+  @override
+  String get keywordAngle => 'Ângulo';
+
+  @override
+  String get keywordDiameter => 'Diâmetro';
+
+  @override
+  String get keywordDirection => 'Direção';
+
+  @override
+  String get keywordHalfwidth => 'Meia largura';
+
+  @override
+  String get keywordLength => 'Comprimento';
+
+  @override
+  String get keywordPoints => 'Pontos';
+
+  @override
+  String get keywordReference => 'Referência';
+
+  @override
+  String get keywordSecond => 'Segundo ponto';
+
+  @override
+  String get keywordWidth => 'Largura';
+
+  @override
+  String get promptCircleFirst => 'Especifique o primeiro ponto no círculo';
+
+  @override
+  String get promptCircleSecond => 'Especifique o segundo ponto no círculo';
+
+  @override
+  String get promptCircleThird => 'Especifique o terceiro ponto no círculo';
+
+  @override
+  String get promptDiameter =>
+      'Especifique o diâmetro (digite um valor ou selecione um ponto)';
+
+  @override
+  String get promptDiameterFirst =>
+      'Especifique a primeira extremidade do diâmetro';
+
+  @override
+  String get promptDiameterSecond =>
+      'Especifique a segunda extremidade do diâmetro';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Especifique a largura inicial <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Especifique a largura final <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Especifique a meia largura inicial <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Especifique a meia largura final <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Especifique o comprimento do segmento';
+
+  @override
+  String get promptArcAngle => 'Especifique o ângulo incluído';
+
+  @override
+  String get promptArcRadius => 'Especifique o raio do arco';
+
+  @override
+  String get promptArcDirection => 'Especifique a direção inicial do arco';
+
+  @override
+  String get promptChordLength => 'Especifique o comprimento da corda';
+
+  @override
+  String get promptChordDirection => 'Especifique a direção da corda';
+
+  @override
+  String get promptReferenceAngle => 'Especifique o ângulo de referência <0>';
+
+  @override
+  String get promptReferenceLength =>
+      'Especifique o comprimento de referência <1>';
+
+  @override
+  String get promptNewAngle => 'Especifique o novo ângulo';
+
+  @override
+  String get promptNewLength => 'Especifique o novo comprimento';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'A largura de linha atual é $width';
+  }
 }

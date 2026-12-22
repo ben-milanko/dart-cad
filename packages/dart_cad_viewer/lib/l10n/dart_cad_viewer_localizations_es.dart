@@ -890,4 +890,105 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Cerrar (Esc)';
+
+  @override
+  String get keywordAngle => 'Ángulo';
+
+  @override
+  String get keywordDiameter => 'Diámetro';
+
+  @override
+  String get keywordDirection => 'Dirección';
+
+  @override
+  String get keywordHalfwidth => 'Mitad de grosor';
+
+  @override
+  String get keywordLength => 'Longitud';
+
+  @override
+  String get keywordPoints => 'Puntos';
+
+  @override
+  String get keywordReference => 'Referencia';
+
+  @override
+  String get keywordSecond => 'Segundo punto';
+
+  @override
+  String get keywordWidth => 'Grosor';
+
+  @override
+  String get promptCircleFirst => 'Precise primer punto del círculo';
+
+  @override
+  String get promptCircleSecond => 'Precise segundo punto del círculo';
+
+  @override
+  String get promptCircleThird => 'Precise tercer punto del círculo';
+
+  @override
+  String get promptDiameter =>
+      'Precise diámetro (escriba un valor o designe un punto)';
+
+  @override
+  String get promptDiameterFirst => 'Precise primer extremo del diámetro';
+
+  @override
+  String get promptDiameterSecond => 'Precise segundo extremo del diámetro';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Precise grosor inicial <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Precise grosor final <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Precise mitad de grosor inicial <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Precise mitad de grosor final <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Precise longitud del segmento';
+
+  @override
+  String get promptArcAngle => 'Precise ángulo incluido';
+
+  @override
+  String get promptArcRadius => 'Precise radio del arco';
+
+  @override
+  String get promptArcDirection => 'Precise dirección inicial del arco';
+
+  @override
+  String get promptChordLength => 'Precise longitud de la cuerda';
+
+  @override
+  String get promptChordDirection => 'Precise dirección de la cuerda';
+
+  @override
+  String get promptReferenceAngle => 'Precise ángulo de referencia <0>';
+
+  @override
+  String get promptReferenceLength => 'Precise longitud de referencia <1>';
+
+  @override
+  String get promptNewAngle => 'Precise ángulo nuevo';
+
+  @override
+  String get promptNewLength => 'Precise longitud nueva';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'El grosor de línea actual es $width';
+  }
 }
