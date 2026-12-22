@@ -888,6 +888,108 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get findClose => 'Schließen (Esc)';
 
   @override
+  String get keywordAngle => 'Winkel';
+
+  @override
+  String get keywordDiameter => 'Durchmesser';
+
+  @override
+  String get keywordDirection => 'Richtung';
+
+  @override
+  String get keywordHalfwidth => 'Halbbreite';
+
+  @override
+  String get keywordLength => 'Länge';
+
+  @override
+  String get keywordPoints => 'Punkte';
+
+  @override
+  String get keywordReference => 'Bezug';
+
+  @override
+  String get keywordSecond => 'Zweiter Punkt';
+
+  @override
+  String get keywordWidth => 'Breite';
+
+  @override
+  String get promptCircleFirst => 'Ersten Punkt auf Kreis angeben';
+
+  @override
+  String get promptCircleSecond => 'Zweiten Punkt auf Kreis angeben';
+
+  @override
+  String get promptCircleThird => 'Dritten Punkt auf Kreis angeben';
+
+  @override
+  String get promptDiameter =>
+      'Durchmesser angeben (Wert eingeben oder Punkt wählen)';
+
+  @override
+  String get promptDiameterFirst => 'Ersten Endpunkt des Durchmessers angeben';
+
+  @override
+  String get promptDiameterSecond =>
+      'Zweiten Endpunkt des Durchmessers angeben';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Startbreite angeben <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Endbreite angeben <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Start-Halbbreite angeben <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'End-Halbbreite angeben <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Länge des Segments angeben';
+
+  @override
+  String get promptArcAngle => 'Eingeschlossenen Winkel angeben';
+
+  @override
+  String get promptArcRadius => 'Radius des Bogens angeben';
+
+  @override
+  String get promptArcDirection => 'Startrichtung des Bogens angeben';
+
+  @override
+  String get promptChordLength => 'Sehnenlänge angeben';
+
+  @override
+  String get promptChordDirection => 'Sehnenrichtung angeben';
+
+  @override
+  String get promptReferenceAngle => 'Bezugswinkel angeben <0>';
+
+  @override
+  String get promptReferenceLength => 'Bezugslänge angeben <1>';
+
+  @override
+  String get promptNewAngle => 'Neuen Winkel angeben';
+
+  @override
+  String get promptNewLength => 'Neue Länge angeben';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Aktuelle Linienbreite: $width';
+  }
+
+  @override
   String get keywordAll => 'Alle';
 
   @override

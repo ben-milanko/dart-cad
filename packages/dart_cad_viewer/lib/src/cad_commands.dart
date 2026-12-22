@@ -35,9 +35,14 @@ abstract class CadCommand {
   /// cursor and with the prompt on phones; the history has it too.
   String? get result => null;
 
-  /// The command's own options, by their English names (typed by their
-  /// capital letters or in full); [keywordLabel] gives what to show.
+  /// The command's own options, by their English names (typed by [keyFor],
+  /// any longer start of the name or in full); [keywordLabel] gives what to
+  /// show.
   List<String> get keywords => const [];
+
+  /// The least to type for the option [name], which [keyword] is called
+  /// with: its capital letters, unless another option needs those.
+  String keyFor(String name) => keywordKey(name);
 
   /// Everything the prompt offers now: [keywords], and while [selecting]
   /// the ways to select.
@@ -48,6 +53,10 @@ abstract class CadCommand {
   /// Point rubber bands and ortho measure from, and typed relative
   /// coordinates are relative to.
   Offset? get base => null;
+
+  /// Point typed relative coordinates start from, when that isn't what
+  /// rubber bands and ortho measure from.
+  Offset? get lastPoint => base;
 
   /// True while the command is collecting a selection (clicks select).
   bool get selecting => false;
@@ -252,118 +261,563 @@ class LineCommand extends CadCommand {
       : [CadLine(c.newProps, start: _v(_pts.last), end: _v(cursor))];
 }
 
+/// What PLINE is waiting for.
+enum _PlineAsk {
+  /// The next point, or the end of the arc.
+  next,
+  startWidth,
+  endWidth,
+  length,
+  arcAngle,
+  arcCenter,
+  arcDirection,
+  arcRadius,
+  arcSecond,
+
+  /// The chord of an arc whose centre is known.
+  chordLength,
+
+  /// Which way the chord goes, for an arc of known radius and angle.
+  chordDirection,
+}
+
+/// PLINE: straight and arc segments, each with its own width. An arc
+/// carries on in the direction of the segment before it, unless an option
+/// says otherwise.
 class PolylineCommand extends CadCommand {
-  PolylineCommand(super.c);
+  PolylineCommand(super.c) : _w0 = c.polylineWidth, _w1 = c.polylineWidth;
 
   final _pts = <Offset>[];
+
+  /// The segment leaving each point but the last: bulge, start width and
+  /// end width.
+  final _segs = <(double, double, double)>[];
+
+  /// Widths of the next segment.
+  double _w0, _w1;
+
+  bool _arcs = false;
+  bool _half = false;
+  var _ask = _PlineAsk.next;
+
+  // What the options have settled about the next arc. Angles are in
+  // radians, counter-clockwise.
+  double? _angle, _direction, _radius;
+  Offset? _center, _second;
 
   @override
   String get name => 'PLINE';
 
-  @override
-  String get prompt => _pts.isEmpty ? s.promptStartPoint : s.promptNextPoint;
+  bool get _arcStarted =>
+      _angle != null ||
+      _direction != null ||
+      _radius != null ||
+      _center != null ||
+      _second != null;
 
   @override
-  List<String> get keywords => _pts.length >= 3
-      ? const ['Close', 'Undo']
-      : (_pts.length > 1 ? const ['Undo'] : const []);
+  String get prompt {
+    String width(double w) => c.formatLength(_half ? w / 2 : w);
+    return switch (_ask) {
+      _PlineAsk.next =>
+        _pts.isEmpty
+            ? s.promptStartPoint
+            : _arcs
+            ? s.promptArcEnd
+            : s.promptNextPoint,
+      _PlineAsk.startWidth =>
+        _half
+            ? s.promptHalfwidthStart(width(_w0))
+            : s.promptWidthStart(width(_w0)),
+      _PlineAsk.endWidth =>
+        _half ? s.promptHalfwidthEnd(width(_w1)) : s.promptWidthEnd(width(_w1)),
+      _PlineAsk.length => s.promptSegmentLength,
+      _PlineAsk.arcAngle => s.promptArcAngle,
+      _PlineAsk.arcCenter => s.promptCenterPoint,
+      _PlineAsk.arcDirection => s.promptArcDirection,
+      _PlineAsk.arcRadius => s.promptArcRadius,
+      _PlineAsk.arcSecond => s.promptArcSecond,
+      _PlineAsk.chordLength => s.promptChordLength,
+      _PlineAsk.chordDirection => s.promptChordDirection,
+    };
+  }
+
+  @override
+  List<String> get keywords {
+    if (_pts.isEmpty || _ask != _PlineAsk.next) return const [];
+    if (_center != null) return const ['Angle', 'Length'];
+    if (_radius != null) return const ['Angle'];
+    if (_angle != null) return const ['Center', 'Radius'];
+    if (_arcStarted) return const [];
+    return [
+      if (_arcs) ...['Angle', 'Center'] else 'Arc',
+      if (_closing != null) 'Close',
+      if (_arcs) 'Direction',
+      'Halfwidth',
+      if (_arcs) 'Line' else if (_segs.isNotEmpty) 'Length',
+      if (_arcs) ...['Radius', 'Second'],
+      if (_segs.isNotEmpty) 'Undo',
+      'Width',
+    ];
+  }
+
+  /// C closes, as it does while drawing lines; the arc's centre is CE.
+  @override
+  String keyFor(String name) => name == 'Center' ? 'CE' : super.keyFor(name);
 
   @override
   Offset? get base => _pts.isEmpty ? null : _pts.last;
 
-  @override
-  void point(Offset p) => _pts.add(p);
+  /// Direction the last segment ends in; east when there is none.
+  double get _heading {
+    if (_segs.isEmpty) return 0;
+    final d = _pts.last - _pts[_pts.length - 2];
+    return d.direction + 2 * math.atan(_segs.last.$1);
+  }
 
-  CadPolyline _make(List<Offset> pts, {bool closed = false}) => CadPolyline(
-    c.newProps,
-    vertices: [for (final p in pts) CadPolylineVertex(p.dx, p.dy)],
-    closed: closed,
+  /// Bulge of the arc from [a] to [b] that leaves [a] in [direction]. Null
+  /// when [b] is straight behind.
+  static double? _tangentBulge(Offset a, Offset b, double direction) {
+    if (a == b) return null;
+    final turn = _signed((b - a).direction - direction);
+    if (math.pi - turn.abs() < 1e-9) return null;
+    return turn.abs() < 1e-12 ? 0 : math.tan(turn / 2);
+  }
+
+  /// [a] between -pi and pi.
+  static double _signed(double a) => math.atan2(math.sin(a), math.cos(a));
+
+  /// Where the arc ends for the cursor or a pick at [p], and its bulge.
+  /// Null when there is no such arc.
+  (Offset, double)? _arcTo(Offset p) {
+    final from = _pts.last;
+    final center = _center, second = _second, radius = _radius, angle = _angle;
+    if (center != null) {
+      if (p == center) return null;
+      final turn =
+          ((p - center).direction - (from - center).direction) % (2 * math.pi);
+      return _aroundCenter(turn);
+    }
+    if (p == from) return null;
+    if (second != null) {
+      // The angle at the second point is half of what the arc leaves of
+      // the circle.
+      final a = second - from, b = p - second;
+      if (b == Offset.zero) return null;
+      final turn = math.atan2(
+        a.dx * b.dy - a.dy * b.dx,
+        a.dx * b.dx + a.dy * b.dy,
+      );
+      if (math.pi - turn.abs() < 1e-9) return null;
+      return (p, math.tan(turn / 2));
+    }
+    if (radius != null) {
+      // The shorter arc, turning the way the polyline is already headed.
+      final half = (p - from).distance / 2 / radius;
+      if (half > 1 + 1e-9) return null;
+      final b = math.tan(math.asin(math.min(half, 1)) / 2);
+      final right =
+          _segs.isNotEmpty && _signed((p - from).direction - _heading) < 0;
+      return (p, right ? -b : b);
+    }
+    if (angle != null) return (p, math.tan(angle / 4));
+    final b = _tangentBulge(from, p, _direction ?? _heading);
+    return b == null ? null : (p, b);
+  }
+
+  /// The arc turning by [turn] around the centre.
+  (Offset, double)? _aroundCenter(double turn) {
+    if (turn.abs() < 1e-9 || 2 * math.pi - turn.abs() < 1e-9) return null;
+    final d = _pts.last - _center!;
+    final cos = math.cos(turn), sin = math.sin(turn);
+    return (
+      _center! + Offset(d.dx * cos - d.dy * sin, d.dx * sin + d.dy * cos),
+      math.tan(turn / 4),
+    );
+  }
+
+  /// The arc of known radius and angle with its chord along [direction].
+  (Offset, double) _alongChord(double direction) => (
+    _pts.last +
+        Offset.fromDirection(
+          direction,
+          2 * _radius! * math.sin(_angle!.abs() / 2),
+        ),
+    math.tan(_angle! / 4),
   );
+
+  /// The end and bulge of the segment to [p], or null when there is none.
+  (Offset, double)? _segmentTo(Offset p) {
+    final from = _pts.last;
+    if (_ask == _PlineAsk.chordDirection) {
+      return p == from ? null : _alongChord((p - from).direction);
+    }
+    if (_ask == _PlineAsk.length) {
+      return p == from ? null : (_ahead((p - from).distance), 0);
+    }
+    if (_ask != _PlineAsk.next) return null;
+    if (_arcs) return _arcTo(p);
+    return p == from ? null : (p, 0);
+  }
+
+  Offset _ahead(double length) =>
+      _pts.last + Offset.fromDirection(_heading, length);
+
+  bool _add((Offset, double)? segment) {
+    if (segment == null) return false;
+    final (p, bulge) = segment;
+    _pts.add(p);
+    _segs.add((bulge, _w0, _w1));
+    _w0 = _w1;
+    _forgetArc();
+    return true;
+  }
+
+  void _forgetArc() {
+    _angle = _direction = _radius = null;
+    _center = _second = null;
+    _ask = _PlineAsk.next;
+  }
+
+  @override
+  void point(Offset p) {
+    if (_pts.isEmpty) {
+      _pts.add(p);
+      return;
+    }
+    final from = _pts.last;
+    switch (_ask) {
+      case _PlineAsk.next || _PlineAsk.length || _PlineAsk.chordDirection:
+        _add(_segmentTo(p));
+      case _PlineAsk.startWidth ||
+          _PlineAsk.endWidth ||
+          _PlineAsk.arcRadius ||
+          _PlineAsk.chordLength:
+        _answer((p - from).distance);
+      case _PlineAsk.arcAngle:
+        if (p != from) _setAngle(_signed((p - from).direction));
+      case _PlineAsk.arcCenter:
+        if (p == from) return;
+        _center = p;
+        _ask = _PlineAsk.next;
+        if (_angle != null) _add(_aroundCenter(_angle!));
+      case _PlineAsk.arcDirection:
+        if (p == from) return;
+        _direction = (p - from).direction;
+        _ask = _PlineAsk.next;
+      case _PlineAsk.arcSecond:
+        if (p == from) return;
+        _second = p;
+        _ask = _PlineAsk.next;
+    }
+  }
+
+  @override
+  bool value(double v) {
+    if (_pts.isEmpty) return false;
+    return switch (_ask) {
+      _PlineAsk.next ||
+      _PlineAsk.arcCenter ||
+      _PlineAsk.arcSecond => super.value(v),
+      _PlineAsk.arcAngle => _setAngle(v * math.pi / 180),
+      _PlineAsk.arcDirection => _setDirection(v * math.pi / 180),
+      _PlineAsk.chordDirection => _add(_alongChord(v * math.pi / 180)),
+      _ => _answer(v),
+    };
+  }
+
+  bool _setDirection(double a) {
+    _direction = a;
+    _ask = _PlineAsk.next;
+    return true;
+  }
+
+  bool _setAngle(double a) {
+    if (a.abs() < 1e-9 || a.abs() > 2 * math.pi - 1e-9) return false;
+    if (_center != null) return _add(_aroundCenter(a));
+    _angle = a;
+    _ask = _radius == null ? _PlineAsk.next : _PlineAsk.chordDirection;
+    return true;
+  }
+
+  /// Takes a length, typed or picked.
+  bool _answer(double v) {
+    switch (_ask) {
+      case _PlineAsk.startWidth:
+        if (v < 0) return false;
+        _w0 = _w1 = _half ? v * 2 : v;
+        _ask = _PlineAsk.endWidth;
+      case _PlineAsk.endWidth:
+        if (v < 0) return false;
+        _w1 = c.polylineWidth = _half ? v * 2 : v;
+        _ask = _PlineAsk.next;
+      case _PlineAsk.length:
+        if (v <= 0) return false;
+        return _add((_ahead(v), 0));
+      case _PlineAsk.arcRadius:
+        if (v <= 0) return false;
+        _radius = v;
+        _ask = _angle == null ? _PlineAsk.next : _PlineAsk.chordDirection;
+      case _PlineAsk.chordLength:
+        // A negative length takes the longer way round.
+        final half = v.abs() / 2 / (_pts.last - _center!).distance;
+        if (half == 0 || half > 1) return false;
+        final turn = 2 * math.asin(half);
+        return _add(_aroundCenter(v < 0 ? 2 * math.pi - turn : turn));
+      default:
+        return false;
+    }
+    return true;
+  }
+
+  /// Bulge of the segment that would close the polyline, or null when it
+  /// can't be closed.
+  double? get _closing {
+    if (_segs.isEmpty) return null;
+    if (_pts.last == _pts.first) return _segs.length > 1 ? 0 : null;
+    if (_arcs) return _tangentBulge(_pts.last, _pts.first, _heading);
+    return _segs.length > 1 || _segs.first.$1 != 0 ? 0 : null;
+  }
+
+  CadPolyline _make(
+    List<Offset> pts,
+    List<(double, double, double)> segs, {
+    bool closed = false,
+  }) {
+    final end = segs.isEmpty ? 0.0 : segs.last.$3;
+    final width = segs.every((g) => g.$2 == end && g.$3 == end) ? end : 0.0;
+    return CadPolyline(
+      c.newProps,
+      vertices: [
+        for (final (i, p) in pts.indexed)
+          i < segs.length
+              ? CadPolylineVertex(
+                  p.dx,
+                  p.dy,
+                  bulge: segs[i].$1,
+                  startWidth: segs[i].$2,
+                  endWidth: segs[i].$3,
+                )
+              : CadPolylineVertex(p.dx, p.dy, startWidth: end, endWidth: end),
+      ],
+      constantWidth: width,
+      closed: closed,
+    );
+  }
+
+  @override
+  void started() {
+    if (_w0 > 0) c.note(s.notePolylineWidth(c.formatLength(_w0)));
+  }
 
   @override
   bool keyword(String k) {
-    if (k == 'C' && _pts.length >= 3) {
-      c.addEntities([_make(_pts, closed: true)], label: s.commandPolyline);
-      finish();
-      return true;
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    switch (k) {
+      case 'C':
+        final bulge = _closing!;
+        // Already back at the start: that point is the closing one.
+        if (_pts.last == _pts.first) {
+          _pts.removeLast();
+        } else {
+          _segs.add((bulge, _w0, _w1));
+        }
+        c.addEntities([
+          _make(_pts, _segs, closed: true),
+        ], label: s.commandPolyline);
+        finish();
+      case 'U':
+        _pts.removeLast();
+        final undone = _segs.removeLast();
+        _w0 = undone.$2;
+        _w1 = undone.$3;
+      case 'W' || 'H':
+        _half = k == 'H';
+        _ask = _PlineAsk.startWidth;
+      case 'L' when _center != null:
+        _ask = _PlineAsk.chordLength;
+      case 'L' when _arcs:
+        _arcs = false;
+      case 'L':
+        _ask = _PlineAsk.length;
+      case 'A' when !_arcs:
+        _arcs = true;
+      case 'A':
+        _ask = _PlineAsk.arcAngle;
+      case 'CE':
+        _ask = _PlineAsk.arcCenter;
+      case 'D':
+        _ask = _PlineAsk.arcDirection;
+      case 'R':
+        _ask = _PlineAsk.arcRadius;
+      case 'S':
+        _ask = _PlineAsk.arcSecond;
     }
-    if (k == 'U' && _pts.length > 1) {
-      _pts.removeLast();
-      return true;
-    }
-    return false;
+    return true;
   }
 
+  /// Accepts the width offered, leaves an unfinished option, or finishes.
   @override
   void enter() {
-    if (_pts.length >= 2) {
-      c.addEntities([_make(_pts)], label: s.commandPolyline);
+    if (_ask == _PlineAsk.startWidth) {
+      _answer(_half ? _w0 / 2 : _w0);
+    } else if (_ask == _PlineAsk.endWidth) {
+      _answer(_half ? _w1 / 2 : _w1);
+    } else if (_ask != _PlineAsk.next || _arcStarted) {
+      _forgetArc();
+    } else {
+      if (_segs.isNotEmpty) {
+        c.addEntities([_make(_pts, _segs)], label: s.commandPolyline);
+      }
+      finish();
     }
-    finish();
   }
 
   @override
-  List<CadEntity> preview(Offset cursor) => _pts.isEmpty
-      ? const []
-      : [
-          _make([..._pts, cursor]),
-        ];
+  List<CadEntity> preview(Offset cursor) {
+    if (_pts.isEmpty) return const [];
+    final next = _segmentTo(cursor);
+    return [
+      if (next != null)
+        _make([..._pts, next.$1], [..._segs, (next.$2, _w0, _w1)])
+      else if (_segs.isNotEmpty)
+        _make(_pts, _segs),
+      // What an option asks for is measured from the last point.
+      if (_ask != _PlineAsk.next || (next == null && cursor != _pts.last))
+        CadLine(c.newProps, start: _v(_pts.last), end: _v(cursor)),
+    ];
+  }
 }
 
+enum _CircleBy { center, twoPoints, threePoints }
+
+/// CIRCLE by centre and radius or diameter, by the two ends of a
+/// diameter, or through three points.
 class CircleCommand extends CadCommand {
   CircleCommand(super.c);
 
-  Offset? _center;
+  var _by = _CircleBy.center;
+  bool _diameter = false;
+
+  /// The centre, or the points on the circle so far.
+  final _pts = <Offset>[];
+
+  bool get _hasCenter => _by == _CircleBy.center && _pts.isNotEmpty;
 
   @override
   String get name => 'CIRCLE';
 
   @override
-  String get prompt => _center == null ? s.promptCenterPoint : s.promptRadius;
+  String get prompt => switch (_by) {
+    _CircleBy.center =>
+      _pts.isEmpty
+          ? s.promptCenterPoint
+          : _diameter
+          ? s.promptDiameter
+          : s.promptRadius,
+    _CircleBy.twoPoints =>
+      _pts.isEmpty ? s.promptDiameterFirst : s.promptDiameterSecond,
+    _CircleBy.threePoints => switch (_pts.length) {
+      0 => s.promptCircleFirst,
+      1 => s.promptCircleSecond,
+      _ => s.promptCircleThird,
+    },
+  };
 
   @override
-  Offset? get base => _center;
+  List<String> get keywords => _by != _CircleBy.center
+      ? const []
+      : _pts.isEmpty
+      ? const ['3P', '2P']
+      : _diameter
+      ? const []
+      : const ['Diameter'];
+
+  /// A digit alone is a number, not an option.
+  @override
+  String keyFor(String name) => name.endsWith('P') ? name : super.keyFor(name);
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    switch (k) {
+      case '2P':
+        _by = _CircleBy.twoPoints;
+      case '3P':
+        _by = _CircleBy.threePoints;
+      default:
+        _diameter = true;
+    }
+    return true;
+  }
+
+  @override
+  Offset? get base => _pts.lastOrNull;
+
+  /// The circle with [p] as the last point, or null when there is none.
+  (Offset, double)? _circle(Offset p) {
+    if (_pts.isEmpty) return null;
+    final a = _pts.first, d = (p - a).distance;
+    final circle = switch (_by) {
+      _CircleBy.center => (a, _diameter ? d / 2 : d),
+      _CircleBy.twoPoints => ((a + p) / 2, d / 2),
+      _CircleBy.threePoints =>
+        _pts.length < 2 ? null : circleThrough(a, _pts[1], p),
+    };
+    return circle == null || circle.$2 <= 0 ? null : circle;
+  }
 
   @override
   void point(Offset p) {
-    final cen = _center;
-    if (cen == null) {
-      _center = p;
-    } else {
-      _make((p - cen).distance);
+    if (_pts.isEmpty || (_by == _CircleBy.threePoints && _pts.length < 2)) {
+      if (p != _pts.lastOrNull) _pts.add(p);
+      return;
     }
+    _make(_circle(p));
   }
 
-  void _make(double r) {
-    if (r <= 0) return;
+  void _make((Offset, double)? circle) {
+    if (circle == null) return;
+    final (center, radius) = circle;
     c.addEntities([
-      CadCircle(c.newProps, center: _v(_center!), radius: r),
+      CadCircle(c.newProps, center: _v(center), radius: radius),
     ], label: s.commandCircle);
     finish();
   }
 
   @override
   bool value(double v) {
-    if (_center == null) return false;
-    _make(v);
+    if (!_hasCenter) return super.value(v);
+    if (v > 0) _make((_pts.first, _diameter ? v / 2 : v));
     return true;
   }
 
   @override
   List<CadEntity> preview(Offset cursor) {
-    final cen = _center;
-    if (cen == null) return const [];
-    final r = (cursor - cen).distance;
+    final from = base;
+    if (from == null) return const [];
+    final circle = _circle(cursor);
     return [
-      if (r > 0) CadCircle(c.newProps, center: _v(cen), radius: r),
-      CadLine(c.newProps, start: _v(cen), end: _v(cursor)),
+      if (circle != null)
+        CadCircle(c.newProps, center: _v(circle.$1), radius: circle.$2),
+      CadLine(c.newProps, start: _v(from), end: _v(cursor)),
     ];
   }
 
   @override
-  String? readout(Offset cursor) => _center == null
-      ? null
-      : 'R ${c.formatLength((cursor - _center!).distance)}';
+  String? readout(Offset cursor) {
+    if (_pts.isEmpty) return null;
+    if (_diameter || _by == _CircleBy.twoPoints) {
+      return 'Ø ${c.formatLength((cursor - _pts.first).distance)}';
+    }
+    if (_hasCenter) {
+      return 'R ${c.formatLength((cursor - _pts.first).distance)}';
+    }
+    final circle = _circle(cursor);
+    return circle == null
+        ? super.readout(cursor)
+        : 'R ${c.formatLength(circle.$2)}';
+  }
 }
 
 /// The circle through three points, or null when they're collinear.
@@ -1043,117 +1497,238 @@ class MoveCommand extends _SelectionCommand {
       : [CadLine(c.newProps, start: _v(_from!), end: _v(cursor))];
 }
 
-class RotateCommand extends _SelectionCommand {
-  RotateCommand(super.c);
+/// ROTATE and SCALE: a base point, then an amount. The amount can instead
+/// be how a reference (an angle or a length, typed or picked as two
+/// points) is to end up.
+abstract class _ReferenceCommand extends _SelectionCommand {
+  _ReferenceCommand(super.c);
 
   Offset? _base;
+  bool _copy = false;
+
+  /// True while asking for the reference.
+  bool _asking = false;
+  double? _reference;
+
+  /// The new value is picked as two points, not from the base point.
+  bool _byPoints = false;
+
+  /// First of two picked points.
+  Offset? _from;
+
+  /// What the points [a] and [b] give, or null when they give nothing.
+  double? measure(Offset a, Offset b);
+
+  /// What the typed number [v] means.
+  double typed(double v) => v;
+
+  /// The reference Enter accepts.
+  double get defaultReference;
+
+  /// How much to transform by for [v], measured against the reference.
+  double amount(double v);
+
+  /// Null when [amount] is no use.
+  CadMatrix? matrix(double amount);
+
+  String amountLabel(double amount);
+
+  String get amountPrompt;
+  String get referencePrompt;
+  String get targetPrompt;
+
+  @override
+  String get selectedPrompt => _base == null
+      ? s.promptBasePoint
+      : _from != null
+      ? s.promptSecondPoint
+      : _asking
+      ? referencePrompt
+      : _byPoints
+      ? s.promptFirstPoint
+      : _reference != null
+      ? targetPrompt
+      : amountPrompt;
+
+  @override
+  List<String> get keywords =>
+      selecting || _base == null || _asking || _byPoints
+      ? const []
+      : _reference != null
+      ? const ['Points']
+      : [if (!_copy) 'Copy', 'Reference'];
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    switch (k) {
+      case 'C':
+        _copy = true;
+      case 'R':
+        _asking = true;
+      case 'P':
+        _byPoints = true;
+    }
+    return true;
+  }
+
+  @override
+  Offset? get base => selecting
+      ? null
+      : _asking || _byPoints
+      ? _from
+      : _base;
+
+  /// `@` is the base point when picking what to measure, as in AutoCAD.
+  @override
+  Offset? get lastPoint => selecting ? null : base ?? _base;
+
+  @override
+  void point(Offset p) {
+    if (_base == null) {
+      _base = p;
+      return;
+    }
+    final from = base;
+    if (from == null) {
+      _from = p;
+      return;
+    }
+    final v = measure(from, p);
+    if (v != null) _take(v);
+  }
+
+  void _take(double v) {
+    if (_asking) {
+      _reference = v;
+      _asking = false;
+      _from = null;
+      return;
+    }
+    final m = matrix(amount(v));
+    if (m == null) return;
+    c.transformSelection(m, copy: _copy, label: commandLabel(name, s));
+    finish();
+  }
+
+  @override
+  bool value(double v) {
+    if (selecting || _base == null) return false;
+    // The second of two points can be a distance from the first.
+    if (_from != null) return super.value(v);
+    if (_asking && matrix(typed(v)) == null) return false;
+    _take(typed(v));
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (_asking) {
+      _take(defaultReference);
+    } else {
+      super.enter();
+    }
+  }
+
+  double? _amountAt(Offset cursor) {
+    final from = base;
+    if (from == null || _asking) return null;
+    final v = measure(from, cursor);
+    return v == null ? null : amount(v);
+  }
+
+  @override
+  CadMatrix? previewMatrix(Offset cursor) {
+    final a = _amountAt(cursor);
+    return a == null ? null : matrix(a);
+  }
+
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    final from = base;
+    return from == null
+        ? const []
+        : [CadLine(c.newProps, start: _v(from), end: _v(cursor))];
+  }
+
+  @override
+  String? readout(Offset cursor) {
+    if (_asking) return super.readout(cursor);
+    final a = _amountAt(cursor);
+    return a == null ? null : amountLabel(a);
+  }
+}
+
+class RotateCommand extends _ReferenceCommand {
+  RotateCommand(super.c);
 
   @override
   String get name => 'ROTATE';
 
   @override
-  String get selectedPrompt =>
-      _base == null ? s.promptBasePoint : s.promptRotationAngle;
+  String get amountPrompt => s.promptRotationAngle;
 
   @override
-  Offset? get base => selecting ? null : _base;
-
-  double _angle(Offset p) => math.atan2(p.dy - _base!.dy, p.dx - _base!.dx);
+  String get referencePrompt => s.promptReferenceAngle;
 
   @override
-  void point(Offset p) {
-    if (_base == null) {
-      _base = p;
-      return;
-    }
-    _rotate(_angle(p));
+  String get targetPrompt => s.promptNewAngle;
+
+  @override
+  double? measure(Offset a, Offset b) => a == b ? null : (b - a).direction;
+
+  @override
+  double typed(double v) => v * math.pi / 180;
+
+  @override
+  double get defaultReference => 0;
+
+  @override
+  double amount(double v) => v - (_reference ?? 0);
+
+  @override
+  CadMatrix matrix(double amount) =>
+      CadTransforms.rotate(_base!.dx, _base!.dy, amount);
+
+  @override
+  String amountLabel(double amount) {
+    final a = math.atan2(math.sin(amount), math.cos(amount));
+    return '${(a * 180 / math.pi).toStringAsFixed(1)}°';
   }
-
-  void _rotate(double a) {
-    c.transformSelection(
-      CadTransforms.rotate(_base!.dx, _base!.dy, a),
-      label: s.commandRotate,
-    );
-    finish();
-  }
-
-  @override
-  bool value(double v) {
-    if (_base == null) return false;
-    _rotate(v * math.pi / 180);
-    return true;
-  }
-
-  @override
-  CadMatrix? previewMatrix(Offset cursor) => _base == null
-      ? null
-      : CadTransforms.rotate(_base!.dx, _base!.dy, _angle(cursor));
-
-  @override
-  List<CadEntity> preview(Offset cursor) => _base == null
-      ? const []
-      : [CadLine(c.newProps, start: _v(_base!), end: _v(cursor))];
-
-  @override
-  String? readout(Offset cursor) => _base == null
-      ? null
-      : '${(_angle(cursor) * 180 / math.pi).toStringAsFixed(1)}°';
 }
 
-class ScaleCommand extends _SelectionCommand {
+class ScaleCommand extends _ReferenceCommand {
   ScaleCommand(super.c);
-
-  Offset? _base;
 
   @override
   String get name => 'SCALE';
 
   @override
-  String get selectedPrompt =>
-      _base == null ? s.promptBasePoint : s.promptScaleFactor;
+  String get amountPrompt => s.promptScaleFactor;
 
   @override
-  Offset? get base => selecting ? null : _base;
+  String get referencePrompt => s.promptReferenceLength;
+
+  @override
+  String get targetPrompt => s.promptNewLength;
 
   /// Picking a point scales by its distance from the base point in
   /// drawing units, as AutoCAD does.
-  double _factor(Offset p) => (p - _base!).distance;
+  @override
+  double? measure(Offset a, Offset b) => a == b ? null : (b - a).distance;
 
   @override
-  void point(Offset p) {
-    if (_base == null) {
-      _base = p;
-      return;
-    }
-    _scale(_factor(p));
-  }
-
-  void _scale(double f) {
-    if (f <= 0) return;
-    c.transformSelection(
-      CadTransforms.scale(_base!.dx, _base!.dy, f),
-      label: s.commandScale,
-    );
-    finish();
-  }
+  double get defaultReference => 1;
 
   @override
-  bool value(double v) {
-    if (_base == null) return false;
-    _scale(v);
-    return true;
-  }
+  double amount(double v) => v / (_reference ?? 1);
 
   @override
-  CadMatrix? previewMatrix(Offset cursor) {
-    if (_base == null) return null;
-    final f = _factor(cursor);
-    return f <= 0 ? null : CadTransforms.scale(_base!.dx, _base!.dy, f);
-  }
+  CadMatrix? matrix(double amount) =>
+      amount <= 0 ? null : CadTransforms.scale(_base!.dx, _base!.dy, amount);
 
   @override
-  String? readout(Offset cursor) =>
-      _base == null ? null : '× ${_factor(cursor).toStringAsPrecision(4)}';
+  String amountLabel(double amount) => '× ${amount.toStringAsPrecision(4)}';
 }
 
 class MirrorCommand extends _SelectionCommand {

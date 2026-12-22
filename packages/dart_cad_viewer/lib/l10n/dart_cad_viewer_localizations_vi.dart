@@ -883,6 +883,109 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get findClose => 'Đóng (Esc)';
 
   @override
+  String get keywordAngle => 'Góc';
+
+  @override
+  String get keywordDiameter => 'Đường kính';
+
+  @override
+  String get keywordDirection => 'Hướng';
+
+  @override
+  String get keywordHalfwidth => 'Nửa chiều rộng';
+
+  @override
+  String get keywordLength => 'Chiều dài';
+
+  @override
+  String get keywordPoints => 'Các điểm';
+
+  @override
+  String get keywordReference => 'Tham chiếu';
+
+  @override
+  String get keywordSecond => 'Điểm thứ hai';
+
+  @override
+  String get keywordWidth => 'Chiều rộng';
+
+  @override
+  String get promptCircleFirst => 'Chỉ định điểm thứ nhất trên đường tròn';
+
+  @override
+  String get promptCircleSecond => 'Chỉ định điểm thứ hai trên đường tròn';
+
+  @override
+  String get promptCircleThird => 'Chỉ định điểm thứ ba trên đường tròn';
+
+  @override
+  String get promptDiameter =>
+      'Chỉ định đường kính (nhập giá trị hoặc chọn điểm)';
+
+  @override
+  String get promptDiameterFirst =>
+      'Chỉ định điểm cuối thứ nhất của đường kính';
+
+  @override
+  String get promptDiameterSecond =>
+      'Chỉ định điểm cuối thứ hai của đường kính';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Chỉ định chiều rộng đầu <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Chỉ định chiều rộng cuối <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Chỉ định nửa chiều rộng đầu <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Chỉ định nửa chiều rộng cuối <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Chỉ định chiều dài đoạn';
+
+  @override
+  String get promptArcAngle => 'Chỉ định góc ở tâm';
+
+  @override
+  String get promptArcRadius => 'Chỉ định bán kính cung';
+
+  @override
+  String get promptArcDirection => 'Chỉ định hướng bắt đầu của cung';
+
+  @override
+  String get promptChordLength => 'Chỉ định chiều dài dây cung';
+
+  @override
+  String get promptChordDirection => 'Chỉ định hướng dây cung';
+
+  @override
+  String get promptReferenceAngle => 'Chỉ định góc tham chiếu <0>';
+
+  @override
+  String get promptReferenceLength => 'Chỉ định chiều dài tham chiếu <1>';
+
+  @override
+  String get promptNewAngle => 'Chỉ định góc mới';
+
+  @override
+  String get promptNewLength => 'Chỉ định chiều dài mới';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Chiều rộng đường hiện tại là $width';
+  }
+
+  @override
   String get keywordAll => 'Tất cả';
 
   @override

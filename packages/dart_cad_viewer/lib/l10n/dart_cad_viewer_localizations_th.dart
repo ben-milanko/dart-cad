@@ -871,6 +871,106 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get findClose => 'ปิด (Esc)';
 
   @override
+  String get keywordAngle => 'มุม';
+
+  @override
+  String get keywordDiameter => 'เส้นผ่านศูนย์กลาง';
+
+  @override
+  String get keywordDirection => 'ทิศทาง';
+
+  @override
+  String get keywordHalfwidth => 'ครึ่งความกว้าง';
+
+  @override
+  String get keywordLength => 'ความยาว';
+
+  @override
+  String get keywordPoints => 'จุด';
+
+  @override
+  String get keywordReference => 'อ้างอิง';
+
+  @override
+  String get keywordSecond => 'จุดที่สอง';
+
+  @override
+  String get keywordWidth => 'ความกว้าง';
+
+  @override
+  String get promptCircleFirst => 'ระบุจุดแรกบนวงกลม';
+
+  @override
+  String get promptCircleSecond => 'ระบุจุดที่สองบนวงกลม';
+
+  @override
+  String get promptCircleThird => 'ระบุจุดที่สามบนวงกลม';
+
+  @override
+  String get promptDiameter => 'ระบุเส้นผ่านศูนย์กลาง (พิมพ์ค่าหรือเลือกจุด)';
+
+  @override
+  String get promptDiameterFirst => 'ระบุจุดปลายแรกของเส้นผ่านศูนย์กลาง';
+
+  @override
+  String get promptDiameterSecond => 'ระบุจุดปลายที่สองของเส้นผ่านศูนย์กลาง';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'ระบุความกว้างเริ่มต้น <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'ระบุความกว้างสิ้นสุด <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'ระบุครึ่งความกว้างเริ่มต้น <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'ระบุครึ่งความกว้างสิ้นสุด <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'ระบุความยาวของส่วนเส้น';
+
+  @override
+  String get promptArcAngle => 'ระบุมุมของส่วนโค้ง';
+
+  @override
+  String get promptArcRadius => 'ระบุรัศมีของส่วนโค้ง';
+
+  @override
+  String get promptArcDirection => 'ระบุทิศทางเริ่มต้นของส่วนโค้ง';
+
+  @override
+  String get promptChordLength => 'ระบุความยาวคอร์ด';
+
+  @override
+  String get promptChordDirection => 'ระบุทิศทางของคอร์ด';
+
+  @override
+  String get promptReferenceAngle => 'ระบุมุมอ้างอิง <0>';
+
+  @override
+  String get promptReferenceLength => 'ระบุความยาวอ้างอิง <1>';
+
+  @override
+  String get promptNewAngle => 'ระบุมุมใหม่';
+
+  @override
+  String get promptNewLength => 'ระบุความยาวใหม่';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'ความกว้างเส้นปัจจุบันคือ $width';
+  }
+
+  @override
   String get keywordAll => 'ทั้งหมด';
 
   @override
