@@ -4,6 +4,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'bit_reader.dart';
 import 'dwg_reader.dart';
+import 'leaders.dart';
 import 'objects.dart';
 
 /// A decoded entity waiting for its children (vertices, attributes) before
@@ -154,7 +155,17 @@ class DwgEntityDecoder {
         return single(_viewport(o, p));
       case DwgType.insert:
       case DwgType.minsert:
+      // A table is a reference to the anonymous block (*T) that holds what
+      // it looks like, with its cells as data after the INSERT fields.
+      case DwgType.table:
         return _insert(o, h, p);
+      case DwgType.leader:
+        return single(readLeader(b, o, p));
+      case DwgType.multileader:
+        final leader = readMultiLeader(b, o, p);
+        return rec((_) => leader.toEntities());
+      case DwgType.image:
+        return single(readImage(b, o, p));
       case DwgType.vertex2d:
         final flags = o.data.readRC();
         final pt = o.data.read3BD();
@@ -319,6 +330,13 @@ class DwgEntityDecoder {
     );
   }
 
+  /// The ATTDEF at [handle] as the attribute it makes, or null.
+  CadAttribute? attributeDefinition(int handle) {
+    final (o, h) = b.open(handle) ?? (null, null);
+    if (o == null || h == null || o.type != DwgType.attdef) return null;
+    return _attribute(_text(o, _props(h)), o);
+  }
+
   /// Reads the ATTRIB fields after the text [t].
   CadAttribute _attribute(CadText t, DwgObject o) {
     final (tag, flags) = _attribTail(o);
@@ -382,6 +400,21 @@ class DwgEntityDecoder {
       style: style,
       normal: normal,
     );
+  }
+
+  /// The width of an MTEXT's text, which is stored after its layout.
+  double mtextExtents(DwgObject o) {
+    final r = o.data;
+    r.read3BD();
+    r.read3BD();
+    r.read3BD();
+    r.readBD();
+    if (o.version.isR2007Plus) r.readBD();
+    r.readBD();
+    r.readBS();
+    r.readBS();
+    r.readBD(); // height
+    return r.readBD();
   }
 
   CadPolyline _lwpolyline(DwgObject o, CadEntityProps p) {

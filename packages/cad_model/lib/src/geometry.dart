@@ -39,6 +39,24 @@ class CadVec3 {
   String toString() => '($x, $y, $z)';
 }
 
+/// The axes of the object coordinate system for an extrusion [normal]
+/// (AutoCAD's arbitrary axis algorithm), as WCS unit vectors.
+(CadVec3, CadVec3, CadVec3) ocsAxes(CadVec3 normal) {
+  final n = normal.length == 0 ? CadVec3.unitZ : normal.normalized();
+  const limit = 1.0 / 64;
+  final x = (n.x.abs() < limit && n.y.abs() < limit)
+      ? const CadVec3(0, 1, 0).cross(n).normalized()
+      : CadVec3.unitZ.cross(n).normalized();
+  return (x, n.cross(x).normalized(), n);
+}
+
+/// The WCS point or vector [p] in the OCS of [normal].
+CadVec3 wcsToOcs(CadVec3 normal, CadVec3 p) {
+  if (normal.isUnitZ) return p;
+  final (x, y, z) = ocsAxes(normal);
+  return CadVec3(p.dot(x), p.dot(y), p.dot(z));
+}
+
 /// An axis-aligned 2D bounding box. Empty until something is added.
 class CadBounds {
   CadBounds();
