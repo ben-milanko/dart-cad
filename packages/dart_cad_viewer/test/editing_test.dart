@@ -510,7 +510,7 @@ void main() {
       viewCenter: const CadVec3(-10, 30),
       viewTarget: const CadVec3(0, 10),
       viewHeight: 100,
-      twist: -math.pi / 2,
+      twist: math.pi / 2,
       on: on,
     );
     final d = CadDrawing(
