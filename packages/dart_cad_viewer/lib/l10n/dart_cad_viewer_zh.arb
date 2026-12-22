@@ -510,5 +510,7 @@
   "noteOverkill": "已删除重复项：{duplicates}，已合并到其他对象：{joined}",
   "noteNothingUnused": "没有可删除的未使用项",
   "noteUnused": "未使用：{list}",
-  "notePurged": "已删除：{list}"
+  "notePurged": "已删除：{list}",
+  "promptBlocksAlong": "是否使块沿对象旋转？<是>",
+  "noteBlocksAdded": "已添加块：{count}"
 }

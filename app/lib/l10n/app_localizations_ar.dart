@@ -83,6 +83,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get overwriteUnreadable => 'تعذّرت قراءة أجزاء من هذا الملف وستُفقد.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'تغييرات لا يمكن حفظها بتنسيق DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'الحفظ بتنسيق DGN ميزة جديدة. تحقق من الملف المحفوظ في MicroStation قبل الاعتماد عليه.';
+
+  @override
   String get saveCopy => 'حفظ نسخة…';
 
   @override
@@ -96,6 +105,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dxfFileType => 'رسم DXF';
+
+  @override
+  String get dgnFileType => 'رسم DGN';
 
   @override
   String get drawingsFileType => 'الرسومات';
@@ -234,6 +246,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'حفظ بتنسيق DXF…';
+
+  @override
+  String get saveAsDgn => 'حفظ بتنسيق DGN…';
 
   @override
   String get addShxFonts => 'إضافة خطوط SHX…';
@@ -1189,6 +1204,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paperLandscape => 'أفقي';
+
+  @override
+  String get solidUnion => 'اتحاد';
+
+  @override
+  String get solidSubtraction => 'طرح';
+
+  @override
+  String get solidIntersection => 'تقاطع';
+
+  @override
+  String get solidPickOther => 'انقر على المجسم المراد دمجه.';
+
+  @override
+  String get solidPickTool => 'انقر على المجسم المراد طرحه.';
+
+  @override
+  String get solidSeparate => 'فصل';
 
   @override
   String get view3d => 'عرض ثلاثي الأبعاد';

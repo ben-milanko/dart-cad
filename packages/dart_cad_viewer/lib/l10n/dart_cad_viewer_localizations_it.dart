@@ -1777,4 +1777,16 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return 'Rimossi: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'Allineare i blocchi all\'oggetto? <Sì>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Blocchi aggiunti: $countString';
+  }
 }

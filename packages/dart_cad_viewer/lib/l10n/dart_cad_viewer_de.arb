@@ -510,5 +510,7 @@
   "noteOverkill": "Entfernte Duplikate: {duplicates}, mit anderen verbunden: {joined}",
   "noteNothingUnused": "Nichts Unbenutztes zu entfernen",
   "noteUnused": "Unbenutzt: {list}",
-  "notePurged": "Entfernt: {list}"
+  "notePurged": "Entfernt: {list}",
+  "promptBlocksAlong": "Blöcke am Objekt ausrichten? <Ja>",
+  "noteBlocksAdded": "Eingefügte Blöcke: {count}"
 }

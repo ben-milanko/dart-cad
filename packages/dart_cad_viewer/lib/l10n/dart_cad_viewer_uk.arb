@@ -510,5 +510,7 @@
   "noteOverkill": "Видалено дублікатів: {duplicates}, об'єднано з іншими: {joined}",
   "noteNothingUnused": "Немає нічого невикористаного",
   "noteUnused": "Не використовується: {list}",
-  "notePurged": "Видалено: {list}"
+  "notePurged": "Видалено: {list}",
+  "promptBlocksAlong": "Повернути блоки вздовж об'єкта? <Так>",
+  "noteBlocksAdded": "Додано блоків: {count}"
 }

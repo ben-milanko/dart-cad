@@ -85,6 +85,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Partes deste arquivo não puderam ser lidas e serão perdidas.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Alterações que não podem ser salvas como DGN: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Salvar como DGN é um recurso novo. Confira o arquivo salvo no MicroStation antes de confiar nele.';
+
+  @override
   String get saveCopy => 'Salvar uma cópia…';
 
   @override
@@ -98,6 +107,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dxfFileType => 'Desenho DXF';
+
+  @override
+  String get dgnFileType => 'Desenho DGN';
 
   @override
   String get drawingsFileType => 'Desenhos';
@@ -230,6 +242,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Salvar como DXF…';
+
+  @override
+  String get saveAsDgn => 'Salvar como DGN…';
 
   @override
   String get addShxFonts => 'Adicionar fontes SHX…';
@@ -1177,6 +1192,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Paisagem';
+
+  @override
+  String get solidUnion => 'União';
+
+  @override
+  String get solidSubtraction => 'Subtração';
+
+  @override
+  String get solidIntersection => 'Interseção';
+
+  @override
+  String get solidPickOther => 'Clique no sólido com o qual combinar.';
+
+  @override
+  String get solidPickTool => 'Clique no sólido a subtrair.';
+
+  @override
+  String get solidSeparate => 'Separar';
 
   @override
   String get view3d => 'Vista 3D';

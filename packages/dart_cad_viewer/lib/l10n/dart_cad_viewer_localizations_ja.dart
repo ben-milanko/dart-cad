@@ -1690,4 +1690,16 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return '削除: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'ブロックをオブジェクトに沿って回転しますか? <はい>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '追加したブロック: $countString';
+  }
 }

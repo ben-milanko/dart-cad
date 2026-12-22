@@ -1740,4 +1740,16 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return 'Kaldırılan: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'Bloklar nesneye göre döndürülsün mü? <Evet>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Eklenen bloklar: $countString';
+  }
 }

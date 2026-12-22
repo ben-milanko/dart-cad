@@ -51,6 +51,46 @@ void main() {
   final skip = File('$dir/smalltest.dgn').existsSync()
       ? null
       : 'corpus not present';
+  final noV8 = File('$dir/test_dgnv8.dgn').existsSync()
+      ? null
+      : 'corpus not present';
+
+  test('saved V8 samples read back as they were edited', skip: noV8, () {
+    for (final f in Directory(dir).listSync(recursive: true)) {
+      if (f is! File || !f.path.endsWith('.dgn')) continue;
+      final bytes = f.readAsBytesSync();
+      final d = readDgn(bytes);
+      if (!canEncodeDgn(d)) continue;
+      expect(encodeDgn(d).bytes, bytes);
+      final edited = <String>[];
+      for (final b in d.blocks.values) {
+        if (!b.name.startsWith('*Model_') || b.viewOf != null) continue;
+        edited.add(b.name);
+        for (final (i, e) in b.entities.indexed) {
+          if (e is! CadLine) continue;
+          final moved = CadLine(
+            e.props,
+            start: e.start + const CadVec3(1, 2),
+            end: e.end + const CadVec3(1, 2),
+          );
+          recordReplacement(e, moved);
+          b.entities[i] = moved;
+        }
+      }
+      final save = encodeDgn(d);
+      expect(save.unsaved, isEmpty);
+      final again = readDgn(save.bytes);
+      for (final name in edited) {
+        final to = d.blocks[name]!.entities.whereType<CadLine>().toList();
+        final now = again.blocks[name]!.entities.whereType<CadLine>().toList();
+        expect(now, hasLength(to.length));
+        for (final (i, l) in now.indexed) {
+          expect((l.start - to[i].start).length, lessThan(1e-6));
+          expect((l.end - to[i].end).length, lessThan(1e-6));
+        }
+      }
+    }
+  });
 
   // Values cross-checked against GDAL's ogrinfo on the same file.
   test('smalltest.dgn matches GDAL', skip: skip, () {

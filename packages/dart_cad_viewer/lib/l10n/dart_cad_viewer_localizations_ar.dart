@@ -1723,4 +1723,16 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return 'أزيل: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'هل تُدار الكتل لتتبع الكائن؟ <نعم>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'الكتل المضافة: $countString';
+  }
 }

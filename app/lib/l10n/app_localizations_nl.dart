@@ -85,6 +85,15 @@ class AppLocalizationsNl extends AppLocalizations {
       'Delen van dit bestand konden niet worden gelezen en gaan verloren.';
 
   @override
+  String dgnUnsaved(String items) {
+    return 'Wijzigingen die niet als DGN kunnen worden opgeslagen: $items';
+  }
+
+  @override
+  String get dgnCheckFile =>
+      'Opslaan als DGN is nieuw. Controleer het opgeslagen bestand in MicroStation voordat u erop vertrouwt.';
+
+  @override
   String get saveCopy => 'Kopie opslaan…';
 
   @override
@@ -98,6 +107,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dxfFileType => 'DXF-tekening';
+
+  @override
+  String get dgnFileType => 'DGN-tekening';
 
   @override
   String get drawingsFileType => 'Tekeningen';
@@ -231,6 +243,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get saveAsDxf => 'Opslaan als DXF…';
+
+  @override
+  String get saveAsDgn => 'Opslaan als DGN…';
 
   @override
   String get addShxFonts => 'SHX-lettertypen toevoegen…';
@@ -1178,6 +1193,24 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get paperLandscape => 'Liggend';
+
+  @override
+  String get solidUnion => 'Vereniging';
+
+  @override
+  String get solidSubtraction => 'Aftrekking';
+
+  @override
+  String get solidIntersection => 'Doorsnede';
+
+  @override
+  String get solidPickOther => 'Klik op de solid om mee te combineren.';
+
+  @override
+  String get solidPickTool => 'Klik op de solid die wordt weggesneden.';
+
+  @override
+  String get solidSeparate => 'Scheiden';
 
   @override
   String get view3d => '3D-weergave';

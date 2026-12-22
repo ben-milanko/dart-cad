@@ -1754,4 +1754,16 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return 'Usunięte: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'Obrócić bloki zgodnie z obiektem? <Tak>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Dodane bloki: $countString';
+  }
 }
