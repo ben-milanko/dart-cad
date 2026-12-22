@@ -7,6 +7,7 @@ import 'flat_pattern.dart';
 import 'frame.dart';
 import 'mesh.dart';
 import 'profile.dart';
+import 'sheet_form.dart';
 import 'triangulate.dart';
 
 /// A sheet metal part that can't be made as described. [message] says why,
@@ -134,14 +135,16 @@ class SheetFlange {
     this.relief = const BendRelief(),
     this.allowance,
     this.unbent = false,
+    this.jog,
     this.holes = const [],
+    this.forms = const [],
     this.flanges = const [],
   });
 
   /// The parent's edge it grows from: edge n runs from vertex n to the next.
   final int edge;
 
-  /// See [measure].
+  /// See [measure]. For a jog, the flat part beyond it.
   final double length;
 
   /// How far the sheet turns, radians, up to a half turn (a hem).
@@ -162,6 +165,13 @@ class SheetFlange {
   /// is the side nearer the start of the parent's edge.
   final double startMiter, endMiter;
 
+  /// Makes it a jog: a second bend turns the sheet back, so that the piece
+  /// beyond is parallel to its parent and this much higher, or lower when
+  /// it goes [down]. [measure] and corners have no effect on one.
+  /// [FlangePosition.bendOutside] adds it to the part; the others move the
+  /// edge in so that the folded part keeps its size.
+  final double? jog;
+
   /// How it meets the flange after it, at the end of its edge. Has no
   /// effect where there is none (see [SheetMetalPart.corners]). A closed
   /// corner sets the angle of both flanges' sides there, in place of their
@@ -177,6 +187,9 @@ class SheetFlange {
 
   /// Cut-outs, in the flat piece's coordinates.
   final List<Loop> holes;
+
+  /// Stamps and louvres, likewise.
+  final List<SheetForm> forms;
 
   /// Further flanges on edges 1 to 3.
   final List<SheetFlange> flanges;
@@ -202,7 +215,9 @@ class SheetFlange {
     },
     'allowance': ?allowance,
     'unbent': unbent,
+    'jog': ?jog,
     'holes': [for (final h in holes) loopToJson(h)],
+    if (forms.isNotEmpty) 'forms': [for (final f in forms) f.toJson()],
     'flanges': [for (final f in flanges) f.toJson()],
   };
 
@@ -236,7 +251,9 @@ class SheetFlange {
       ),
       allowance: maybe(m['allowance']),
       unbent: m['unbent'] as bool,
+      jog: maybe(m['jog']),
       holes: [for (final h in m['holes'] as List) loopFromJson(h)],
+      forms: _forms(m['forms']),
       flanges: [for (final f in m['flanges'] as List) _from(f)],
     );
   }
@@ -257,7 +274,9 @@ class SheetFlange {
     BendRelief? relief,
     double? allowance,
     bool? unbent,
+    double? jog,
     List<Loop>? holes,
+    List<SheetForm>? forms,
     List<SheetFlange>? flanges,
   }) => SheetFlange(
     edge: edge ?? this.edge,
@@ -275,7 +294,9 @@ class SheetFlange {
     relief: relief ?? this.relief,
     allowance: allowance ?? this.allowance,
     unbent: unbent ?? this.unbent,
+    jog: jog ?? this.jog,
     holes: holes ?? this.holes,
+    forms: forms ?? this.forms,
     flanges: flanges ?? this.flanges,
   );
 }
@@ -314,6 +335,7 @@ class SheetMetalPart {
     double? radius,
     this.rule = const KFactorRule(),
     this.holes = const [],
+    this.forms = const [],
     this.flanges = const [],
   }) : outline = _outline(outline),
        radius = radius ?? thickness {
@@ -332,6 +354,9 @@ class SheetMetalPart {
 
   /// Cut-outs in the base.
   final List<Loop> holes;
+
+  /// Stamps and louvres in the base.
+  final List<SheetForm> forms;
   final List<SheetFlange> flanges;
 
   static Loop _outline(Loop loop) {
@@ -358,6 +383,7 @@ class SheetMetalPart {
     double? radius,
     BendRule? rule,
     List<Loop>? holes,
+    List<SheetForm>? forms,
     List<SheetFlange>? flanges,
   }) => SheetMetalPart(
     outline: outline ?? this.outline,
@@ -365,6 +391,7 @@ class SheetMetalPart {
     radius: radius ?? this.radius,
     rule: rule ?? this.rule,
     holes: holes ?? this.holes,
+    forms: forms ?? this.forms,
     flanges: flanges ?? this.flanges,
   );
 
@@ -392,6 +419,88 @@ class SheetMetalPart {
       ? copyWith(holes: [...holes, hole])
       : updateFlange(parent, (f) => f.copyWith(holes: [...f.holes, hole]));
 
+  /// Presses [form] into the piece at [parent], in that piece's
+  /// coordinates.
+  SheetMetalPart addForm(SheetForm form, {List<int> parent = const []}) =>
+      parent.isEmpty
+      ? copyWith(forms: [...forms, form])
+      : updateFlange(parent, (f) => f.copyWith(forms: [...f.forms, form]));
+
+  /// Adds [jog] to the piece at [parent]. Holes, stamps and louvres that
+  /// are where the piece beyond it comes move onto that piece.
+  SheetMetalPart addJog(SheetFlange jog, {List<int> parent = const []}) {
+    final part = addFlange(jog, parent: parent);
+    var piece = part._solve();
+    for (final i in parent) {
+      piece = piece.bend(i).beyond;
+    }
+    final web = piece.bend(
+          (parent.isEmpty ? flanges : flangeAt(parent).flanges).length,
+        ),
+        step = piece.path.indexWhere((s) => s.bend == web);
+    final next = piece.path[(step + 1) % piece.path.length];
+    final first = part._curve(
+      web,
+      Frame3.world,
+      piece.path[step].vertex,
+      next.vertex,
+      1,
+    );
+    final far = web.child;
+    final middle = far.path.indexWhere((s) => s.bend != null);
+    final frame = part
+        ._curve(
+          far.path[middle].bend!,
+          first.end,
+          far.path[middle].vertex,
+          far.path[(middle + 1) % far.path.length].vertex,
+          1,
+        )
+        .end;
+    CadPolylineVertex move(CadPolylineVertex v) {
+      final p = frame.local(CadVec3(v.x, v.y));
+      return CadPolylineVertex(p.x, p.y, bulge: v.bulge);
+    }
+
+    final reach = web.beyondOutline;
+    bool moves(Loop loop) => !loopReachesOutside(
+      flattenLoop([for (final v in loop) move(v)]),
+      reach,
+    );
+    final turn = math.atan2(-frame.x.y, frame.x.x);
+    final holes = parent.isEmpty ? part.holes : part.flangeAt(parent).holes;
+    final forms = parent.isEmpty ? part.forms : part.flangeAt(parent).forms;
+    final (goHoles, stayHoles) = _split(holes, moves);
+    final (goForms, stayForms) = _split(forms, (f) => moves(f.footprint));
+    final kept = parent.isEmpty
+        ? part.copyWith(holes: stayHoles, forms: stayForms)
+        : part.updateFlange(
+            parent,
+            (f) => f.copyWith(holes: stayHoles, forms: stayForms),
+          );
+    return kept.updateFlange(
+      [...parent, web.index!],
+      (f) => f.copyWith(
+        holes: [
+          ...f.holes,
+          for (final h in goHoles) [for (final v in h) move(v)],
+        ],
+        forms: [...f.forms, for (final g in goForms) g.moved(move, turn)],
+      ),
+    );
+  }
+
+  static (List<T>, List<T>) _split<T>(List<T> all, bool Function(T) first) => (
+    [
+      for (final v in all)
+        if (first(v)) v,
+    ],
+    [
+      for (final v in all)
+        if (!first(v)) v,
+    ],
+  );
+
   SheetMetalPart updateFlange(
     List<int> path,
     SheetFlange Function(SheetFlange) change,
@@ -407,12 +516,9 @@ class SheetMetalPart {
     var piece = _solve();
     var loop = outline;
     for (final i in path) {
-      final bend = piece.path
-          .map((s) => s.bend)
-          .nonNulls
-          .firstWhere((b) => b.index == i);
-      piece = bend.child;
-      loop = bend.outline;
+      final bend = piece.bend(i);
+      loop = bend.beyondOutline;
+      piece = bend.beyond;
     }
     return loop;
   }
@@ -424,14 +530,14 @@ class SheetMetalPart {
       for (final (a, b) in piece.corners) {
         out.add(
           SheetCorner(
-            first: [...path, a.index],
-            second: [...path, b.index],
+            first: [...path, a.index!],
+            second: [...path, b.index!],
             joint: a.flange.endCorner,
           ),
         );
       }
       for (final s in piece.path) {
-        if (s.bend case final b?) visit(b.child, [...path, b.index]);
+        if (s.bend case final b?) visit(b.beyond, [...path, b.index!]);
       }
     }
 
@@ -474,20 +580,23 @@ class SheetMetalPart {
     final outline = <CadPolylineVertex>[];
     final holes = <Loop>[];
     final bends = <FlatBend>[];
-    _unfold(root, _Flat.identity, const [], outline, holes, bends);
+    final forms = <FlatForm>[];
+    _unfold(root, _Flat.identity, const [], outline, holes, bends, forms);
     final flat = flattenLoop(outline, tolerance: tolerance);
     return FlatPattern(
       outline: cleanLoop(outline),
       holes: holes,
       bends: bends,
+      forms: forms,
       thickness: thickness,
       problems: [
         if (loopsCross(flat)) FlatPatternProblem.overlap,
-        if (holes.any(
-          (h) => loopReachesOutside(flattenLoop(h, tolerance: tolerance), flat),
-        ))
+        if (_any(root, (p) => _holeOutside(p, tolerance)))
           FlatPatternProblem.holeOutside,
-        if (_holeNearBend(root, tolerance)) FlatPatternProblem.holeNearBend,
+        if (_any(root, (p) => _holeNearBend(p, tolerance)))
+          FlatPatternProblem.holeNearBend,
+        if (_any(root, (p) => _formNoRoom(p, tolerance)))
+          FlatPatternProblem.formNoRoom,
       ],
     );
   }
@@ -502,6 +611,7 @@ class SheetMetalPart {
     'rule': rule.toJson(),
     'outline': loopToJson(outline),
     'holes': [for (final h in holes) loopToJson(h)],
+    if (forms.isNotEmpty) 'forms': [for (final f in forms) f.toJson()],
     'flanges': [for (final f in flanges) f.toJson()],
   };
 
@@ -519,6 +629,7 @@ class SheetMetalPart {
         radius: _number(m['radius']),
         rule: BendRule.fromJson(m['rule']),
         holes: [for (final h in m['holes'] as List) loopFromJson(h)],
+        forms: _forms(m['forms']),
         flanges: [for (final f in m['flanges'] as List) SheetFlange._from(f)],
       );
     } on TypeError {
@@ -531,16 +642,18 @@ class SheetMetalPart {
   // --- solving ---
 
   _Piece _solve() =>
-      _piece(outline, holes, flanges, attached: false, name: 'the base');
+      _piece(outline, holes, forms, flanges, attached: false, name: 'the base');
 
   /// Works out where [flanges] leave the outline, trimming edges and
   /// cutting reliefs.
   _Piece _piece(
     Loop loop,
     List<Loop> holes,
+    List<SheetForm> forms,
     List<SheetFlange> flanges, {
     required bool attached,
     required String name,
+    bool wall = false,
     double ownRadius = 0,
     double ownWidth = 0,
   }) {
@@ -555,7 +668,7 @@ class SheetMetalPart {
           'A flange needs a straight edge; edge ${f.edge} of $name is curved',
         );
       }
-      (byEdge[f.edge] ??= []).add(_bend(f, i));
+      (byEdge[f.edge] ??= []).add(_bend(f, wall ? null : i));
     }
 
     // How far each edge moves in at its corners: only where a flange
@@ -673,6 +786,7 @@ class SheetMetalPart {
           if (cleanLoop(h) case final c when c.length > 1)
             loopArea(c) < 0 ? c : reverseLoop(c),
       ],
+      forms,
       attached: attached,
       ownRadius: ownRadius,
       corners: meeting,
@@ -691,6 +805,7 @@ class SheetMetalPart {
     final t = thickness;
     final (sa, sb) = (math.sin(a.flange.angle), math.sin(b.flange.angle));
     final (ca, cb) = (math.cos(a.flange.angle), math.cos(b.flange.angle));
+    if (a.flange.jog != null || b.flange.jog != null) return false;
     if (sin < 1e-3 ||
         sa < 1e-3 ||
         sb < 1e-3 ||
@@ -916,7 +1031,7 @@ class SheetMetalPart {
     }
   }
 
-  _Bend _bend(SheetFlange f, int index) {
+  _Bend _bend(SheetFlange f, int? index) {
     final r = f.radius ?? radius;
     _checkRadius(r);
     if (!(f.angle > 0) || f.angle > math.pi + 1e-9) {
@@ -929,6 +1044,24 @@ class SheetMetalPart {
         rule.allowance(angle: f.angle, radius: r, thickness: thickness);
     if (!(allowance > 0) || !allowance.isFinite) {
       throw SheetMetalException('A bend has no flat length');
+    }
+    if (f.jog case final height?) {
+      if (!(f.length > 1e-6) || !f.length.isFinite) {
+        throw SheetMetalException('A jog needs a flat piece beyond it');
+      }
+      final o = OffsetBend(
+        height: height,
+        angle: f.angle,
+        radius: r,
+        thickness: thickness,
+      );
+      final shift = f.position == FlangePosition.bendOutside
+          ? 0.0
+          : o.run + f.length;
+      if (!(shift >= 0)) {
+        throw SheetMetalException('The jog folds back past its edge');
+      }
+      return _Bend(f, index, r, allowance, shift, o.wall);
     }
     // Past 90 degrees the bend's outermost point, not the flange, is what
     // lines up with the edge.
@@ -967,11 +1100,31 @@ class SheetMetalPart {
       CadPolylineVertex(x1, h),
       CadPolylineVertex(x0, h),
     ];
+    // Beyond a jog's wall is its second bend, then the user's piece.
+    final jog = f.jog != null;
     return _piece(
       b.outline,
-      f.holes,
-      f.flanges,
+      jog ? const [] : f.holes,
+      jog ? const [] : f.forms,
+      jog
+          ? [
+              SheetFlange(
+                edge: 2,
+                length: f.length,
+                measure: FlangeLength.tangent,
+                angle: f.angle,
+                radius: f.radius,
+                down: !f.down,
+                allowance: f.allowance,
+                unbent: f.unbent,
+                holes: f.holes,
+                forms: f.forms,
+                flanges: f.flanges,
+              ),
+            ]
+          : f.flanges,
       attached: true,
+      wall: jog,
       ownRadius: b.radius,
       ownWidth: w,
       name: 'the flange on $on',
@@ -1018,8 +1171,13 @@ class SheetMetalPart {
     final holes = [
       for (final h in piece.holes) flattenLoop(h, tolerance: tolerance),
     ];
-    final points = [...outer, for (final h in holes) ...h];
-    final tris = triangulate(outer, holes);
+    final rims = [
+      for (final g in piece.forms)
+        flattenLoop(g.footprint, tolerance: tolerance),
+    ];
+    final cut = [...holes, for (final r in rims) reverseLoop(r)];
+    final points = [...outer, for (final h in cut) ...h];
+    final tris = triangulate(outer, cut);
     CadVec3 at(int i, double z) => f.at(points[i].x, points[i].y, z);
     b.nextFace();
     for (var i = 0; i < tris.length; i += 3) {
@@ -1045,6 +1203,17 @@ class SheetMetalPart {
         b.quad(at(p, 0), at(q, 0), at(q, thickness), at(p, thickness));
       }
       base += loop.length;
+    }
+    for (final (i, g) in piece.forms.indexed) {
+      meshForm(
+        b,
+        g,
+        f,
+        rim: rims[i],
+        thickness: thickness,
+        radius: g.radius ?? radius,
+        tolerance: tolerance,
+      );
     }
     for (final MapEntry(key: i, value: bend) in bends.entries) {
       final curve = _curve(
@@ -1142,11 +1311,24 @@ class SheetMetalPart {
         final bend = s.bend;
         if (bend == null) continue;
         final next = piece.path[(i + 1) % piece.path.length];
+        var end = _curve(bend, f, s.vertex, next.vertex, fold.clamp(0, 1)).end;
+        if (bend.flange.jog != null) {
+          // On past the wall.
+          final wall = bend.child.path;
+          final k = wall.indexWhere((s) => s.bend != null);
+          end = _curve(
+            wall[k].bend!,
+            end,
+            wall[k].vertex,
+            wall[(k + 1) % wall.length].vertex,
+            fold.clamp(0, 1),
+          ).end;
+        }
         visit(
-          bend.child,
-          _curve(bend, f, s.vertex, next.vertex, fold.clamp(0, 1)).end,
-          [...path, bend.index],
-          bend.outline,
+          bend.beyond,
+          end,
+          [...path, bend.index!],
+          bend.beyondOutline,
           bend.flange.flanges,
         );
       }
@@ -1165,9 +1347,19 @@ class SheetMetalPart {
     List<CadPolylineVertex> outline,
     List<Loop> holes,
     List<FlatBend> bends,
+    List<FlatForm> forms,
   ) {
     for (final h in piece.holes) {
       holes.add([for (final v in h) at.vertex(v)]);
+    }
+    for (final g in piece.forms) {
+      forms.add(
+        FlatForm(
+          outline: [for (final v in g.footprint) at.vertex(v)],
+          depth: g.depth,
+          down: g.down,
+        ),
+      );
     }
     final steps = piece.path;
     // A flange's outline starts at the far end of its bend and goes round
@@ -1184,7 +1376,8 @@ class SheetMetalPart {
       // Outwards from the edge is X turned a quarter left.
       final ba = bend.allowance;
       final child = _Flat(start.x - dy * ba, start.y + dx * ba, dx, dy);
-      final id = [...path, bend.index];
+      // Both bends of a jog are the same flange's.
+      final id = [...path, ?bend.index];
       final middle = _Flat(
         start.x - dy * ba / 2,
         start.y + dx * ba / 2,
@@ -1208,15 +1401,57 @@ class SheetMetalPart {
               : 2 * outsideSetback(f.angle, bend.radius, thickness) - ba,
         ),
       );
-      _unfold(bend.child, child, id, outline, holes, bends);
+      _unfold(bend.child, child, id, outline, holes, bends, forms);
       final near = child.vertex(bend.child.path.first.vertex);
       outline.add(near);
     }
   }
 
+  /// Whether [test] is true of [piece] or of any piece beyond it.
+  static bool _any(_Piece piece, bool Function(_Piece) test) =>
+      test(piece) || piece.bends.any((b) => _any(b.child, test));
+
+  bool _holeOutside(_Piece piece, double tolerance) {
+    final outline = flattenLoop([
+      for (final s in piece.path) s.vertex,
+    ], tolerance: tolerance);
+    return piece.holes.any(
+      (h) => loopReachesOutside(flattenLoop(h, tolerance: tolerance), outline),
+    );
+  }
+
   /// Holes closer to a bend than twice the thickness distort in a press
   /// brake.
-  bool _holeNearBend(_Piece piece, double tolerance) {
+  bool _holeNearBend(_Piece piece, double tolerance) => piece.holes.any(
+    (h) => _nearBend(piece, flattenLoop(h, tolerance: tolerance)),
+  );
+
+  /// Whether a stamp or louvre runs into anything: its own bends start at
+  /// its outline, so the sheet round it has to be flat and whole.
+  bool _formNoRoom(_Piece piece, double tolerance) {
+    if (piece.forms.isEmpty) return false;
+    final outline = flattenLoop([
+      for (final s in piece.path) s.vertex,
+    ], tolerance: tolerance);
+    final others = [
+      for (final h in piece.holes) flattenLoop(h, tolerance: tolerance),
+    ];
+    for (final g in piece.forms) {
+      final rim = flattenLoop(g.footprint, tolerance: tolerance);
+      bool holds(Loop a, Loop b) => loopContains(a, b.first.x, b.first.y);
+      if (loopReachesOutside(rim, outline) ||
+          _nearBend(piece, rim) ||
+          others.any(
+            (o) => loopsCross(rim, o) || holds(rim, o) || holds(o, rim),
+          )) {
+        return true;
+      }
+      others.add(rim);
+    }
+    return false;
+  }
+
+  bool _nearBend(_Piece piece, Loop loop) {
     final lines = [
       if (piece.attached)
         (piece.path[0], piece.path[1], thickness * 2 + piece.ownRadius),
@@ -1228,22 +1463,22 @@ class SheetMetalPart {
             thickness * 2 + b.radius,
           ),
     ];
-    for (final h in piece.holes) {
-      for (final v in flattenLoop(h, tolerance: tolerance)) {
-        for (final (a, b, limit) in lines) {
-          final dx = b.x - a.x, dy = b.y - a.y;
-          final t = ((v.x - a.x) * dx + (v.y - a.y) * dy) / (dx * dx + dy * dy);
-          final u = t.clamp(0.0, 1.0);
-          final ex = v.x - a.x - dx * u, ey = v.y - a.y - dy * u;
-          if (ex * ex + ey * ey < limit * limit - 1e-9) return true;
-        }
+    for (final v in loop) {
+      for (final (a, b, limit) in lines) {
+        final dx = b.x - a.x, dy = b.y - a.y;
+        final t = ((v.x - a.x) * dx + (v.y - a.y) * dy) / (dx * dx + dy * dy);
+        final u = t.clamp(0.0, 1.0);
+        final ex = v.x - a.x - dx * u, ey = v.y - a.y - dy * u;
+        if (ex * ex + ey * ey < limit * limit - 1e-9) return true;
       }
     }
-    return piece.path.any(
-      (s) => s.bend != null && _holeNearBend(s.bend!.child, tolerance),
-    );
+    return false;
   }
 }
+
+List<SheetForm> _forms(Object? json) => [
+  for (final f in json as List? ?? const []) SheetForm.fromJson(f),
+];
 
 double _number(Object? v) => (v as num).toDouble();
 
@@ -1251,7 +1486,8 @@ double _number(Object? v) => (v as num).toDouble();
 class _Piece {
   _Piece(
     this.path,
-    this.holes, {
+    this.holes,
+    this.forms, {
     required this.attached,
     required this.ownRadius,
     required this.corners,
@@ -1261,6 +1497,11 @@ class _Piece {
 
   /// Clockwise.
   final List<Loop> holes;
+  final List<SheetForm> forms;
+
+  Iterable<_Bend> get bends => path.map((s) => s.bend).nonNulls;
+
+  _Bend bend(int index) => bends.firstWhere((b) => b.index == index);
 
   /// True for a flange: its first segment joins its own bend, of inside
   /// radius [ownRadius].
@@ -1309,8 +1550,8 @@ class _Bend {
 
   final SheetFlange flange;
 
-  /// Among its parent's flanges.
-  final int index;
+  /// Among its parent's flanges. Null for the second bend of a jog.
+  final int? index;
   final double radius, allowance;
 
   /// How far the bend starts inside the original edge.
@@ -1326,6 +1567,11 @@ class _Bend {
   /// The flat piece beyond, before and after its own flanges trim it.
   late Loop outline;
   late _Piece child;
+
+  /// The piece that belongs to [flange]: past the wall of a jog.
+  _Piece get beyond => flange.jog == null ? child : child.bends.single.child;
+  Loop get beyondOutline =>
+      flange.jog == null ? outline : child.bends.single.outline;
 
   double reliefDepth(double thickness) =>
       shift + (flange.relief.depth ?? thickness + radius);

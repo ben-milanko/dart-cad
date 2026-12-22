@@ -138,7 +138,7 @@ class SheetMetalModel extends ChangeNotifier {
   List<int> get selected => _selected;
   set selected(List<int> path) {
     _selected = path;
-    _hole = null;
+    _hole = _form = null;
     _error = null;
     notifyListeners();
   }
@@ -148,12 +148,26 @@ class SheetMetalModel extends ChangeNotifier {
   List<Loop> get holes =>
       _selected.isEmpty ? _part.holes : _part.flangeAt(_selected).holes;
 
-  int? _hole;
+  /// Stamps and louvres in the selected piece, likewise.
+  List<SheetForm> get forms =>
+      _selected.isEmpty ? _part.forms : _part.flangeAt(_selected).forms;
+
+  int? _hole, _form;
 
   /// Which of [holes] is being edited.
   int? get selectedHole => _hole;
   set selectedHole(int? i) {
     _hole = i;
+    _form = null;
+    _error = null;
+    notifyListeners();
+  }
+
+  /// Which of [forms] is being edited.
+  int? get selectedForm => _form;
+  set selectedForm(int? i) {
+    _form = i;
+    _hole = null;
     _error = null;
     notifyListeners();
   }
@@ -184,8 +198,13 @@ class SheetMetalModel extends ChangeNotifier {
   }
 
   /// Works out [part], throwing when it can't be made.
-  void _solve(SheetMetalPart part) =>
-      _flat = part.flatPattern(tolerance: 0.05 * unitsPerMm(units));
+  void _solve(SheetMetalPart part) {
+    final tolerance = 0.05 * unitsPerMm(units);
+    final flat = part.flatPattern(tolerance: tolerance);
+    // Whether the walls of stamps fit only shows when they are built.
+    if (flat.forms.isNotEmpty) part.mesh(tolerance: tolerance);
+    _flat = flat;
+  }
 
   /// Applies [change], or keeps the part and sets [error] when the result
   /// can't be made. Returns whether it was applied.
@@ -219,7 +238,11 @@ class SheetMetalModel extends ChangeNotifier {
     final index = parent.isEmpty
         ? _part.flanges.length
         : _part.flangeAt(parent).flanges.length;
-    final done = change((p) => p.addFlange(flange, parent: parent));
+    final done = change(
+      (p) => flange.jog == null
+          ? p.addFlange(flange, parent: parent)
+          : p.addJog(flange, parent: parent),
+    );
     if (done) selected = [...parent, index];
   }
 
@@ -234,6 +257,22 @@ class SheetMetalModel extends ChangeNotifier {
       radius: _part.thickness / 2,
     ),
   );
+
+  /// Steps the sheet up along an edge, keeping the size of the part, and
+  /// selects the piece beyond.
+  void addJog(List<int> parent, int edge) {
+    final mm = unitsPerMm(units);
+    final piece = HoleSize.of(_part.outlineAt(parent));
+    _addFlange(
+      parent,
+      SheetFlange(
+        edge: edge,
+        length: math.min(20 * mm, 0.3 * math.min(piece.width, piece.height)),
+        jog: math.max(10 * mm, 1.5 * (2 * _part.radius + _part.thickness)),
+        position: FlangePosition.materialInside,
+      ),
+    );
+  }
 
   /// Closes every corner that is still open, leaving 0.2 mm.
   void closeCorners() => change((p) {
@@ -293,6 +332,109 @@ class SheetMetalModel extends ChangeNotifier {
     _setHoles((p) => _withHoles(p, [...holes]..removeAt(i)), null);
   }
 
+  SheetMetalPart _withForms(SheetMetalPart p, List<SheetForm> forms) =>
+      _selected.isEmpty
+      ? p.copyWith(forms: forms)
+      : p.updateFlange(_selected, (f) => f.copyWith(forms: forms));
+
+  void _setForms(SheetMetalPart Function(SheetMetalPart) change, int? select) {
+    if (this.change(change)) selectedForm = select;
+  }
+
+  /// Bends that suit a new stamp or louvre: 5 mm out at 60 degrees, or
+  /// further where the sheet needs it.
+  OffsetBend get _wall {
+    const angle = math.pi / 3;
+    final bends = 2 * _part.radius + _part.thickness;
+    return OffsetBend(
+      height: math.max(5 * unitsPerMm(units), 0.75 * bends),
+      angle: angle,
+      radius: _part.radius,
+      thickness: _part.thickness,
+    );
+  }
+
+  /// [times] the room that wall takes along the sheet, in whole mm.
+  double _room(double times) {
+    final mm = unitsPerMm(units);
+    return (_wall.run * times / mm).ceil() * mm;
+  }
+
+  SheetStamp _stamp(Loop outline, {double cornerRadius = 0}) => SheetStamp(
+    outline: outline,
+    depth: _wall.height,
+    angle: _wall.angle,
+    cornerRadius: cornerRadius,
+  );
+
+  /// Presses a dish into the middle of the selected piece, and selects it.
+  void addStamp({required bool round}) {
+    final piece = HoleSize.of(_part.outlineAt(_selected));
+    final d = math.max(
+      _room(3),
+      math.min(
+        30 * unitsPerMm(units),
+        0.5 * math.min(piece.width, piece.height),
+      ),
+    );
+    final stamp = round
+        ? _stamp(circleLoop(piece.x, piece.y, d / 2))
+        : _stamp(
+            rectangleLoop(piece.x - d / 2, piece.y - d / 2, d, d),
+            cornerRadius: _room(1.2),
+          );
+    _setForms((p) => _withForms(p, [...forms, stamp]), forms.length);
+  }
+
+  /// Presses a ventilation slot into the middle of the selected piece, and
+  /// selects it.
+  void addLouvre() {
+    final piece = HoleSize.of(_part.outlineAt(_selected));
+    final louvre = SheetLouvre(
+      x: piece.x,
+      y: piece.y,
+      length: math.max(
+        _room(4),
+        math.min(40 * unitsPerMm(units), 0.6 * piece.width),
+      ),
+      width: _room(2),
+      depth: _wall.height,
+      angle: _wall.angle,
+      cornerRadius: _room(1.2),
+    );
+    _setForms((p) => _withForms(p, [...forms, louvre]), forms.length);
+  }
+
+  /// Makes the selected hole, of any shape, the outline of a stamp.
+  void stampHole() {
+    final i = _hole;
+    if (i == null) return;
+    final stamp = _stamp(holes[i]);
+    final at = forms.length;
+    _setForms(
+      (p) =>
+          _withForms(_withHoles(p, [...holes]..removeAt(i)), [...forms, stamp]),
+      at,
+    );
+  }
+
+  /// Applies [f] to the selected stamp or louvre.
+  void updateForm(SheetForm Function(SheetForm) f) {
+    final i = _form;
+    if (i == null) return;
+    change(
+      (p) => _withForms(p, [
+        for (final (j, g) in forms.indexed) j == i ? f(g) : g,
+      ]),
+    );
+  }
+
+  void deleteForm() {
+    final i = _form;
+    if (i == null) return;
+    _setForms((p) => _withForms(p, [...forms]..removeAt(i)), null);
+  }
+
   void updateSelected(SheetFlange Function(SheetFlange) f) =>
       change((p) => p.updateFlange(_selected, f));
 
@@ -300,7 +442,7 @@ class SheetMetalModel extends ChangeNotifier {
     final path = _selected;
     if (path.isEmpty) return;
     _selected = const [];
-    _hole = null;
+    _hole = _form = null;
     change((p) => p.removeFlange(path));
   }
 
@@ -314,7 +456,7 @@ class SheetMetalModel extends ChangeNotifier {
     _solve(_part);
     // The flange may not exist in that state, or be another one.
     _selected = const [];
-    _hole = null;
+    _hole = _form = null;
     _error = null;
     _saved = false;
     notifyListeners();
