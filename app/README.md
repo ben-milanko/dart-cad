@@ -32,6 +32,19 @@ can be written (the macOS sandbox, read-only folders), the new version is
 kept in the app's folder until it is in place, and opening the drawing again
 finishes the save.
 
+## PDF and printing
+
+Export as PDF and Print (Cmd/Ctrl+P), in the file menu, ask which sheets to
+include, the paper and the colours. Sheets come out at the paper size and
+scale they are set up for, and hidden layers stay out. Print then shows a
+preview with the printer's own options.
+
+Text uses the drawing's fonts when the device has them, and other fonts of the
+device for characters those lack. Browsers don't give access to fonts, so on
+the web only Western European, Greek and common symbols come out. Arabic,
+Hebrew and Indic text isn't supported yet, and shows as `?` with a message
+saying so.
+
 ## Viewing
 
 | Action | Mouse / touch | Keys |

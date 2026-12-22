@@ -763,4 +763,67 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Pièces de tôlerie';
+
+  @override
+  String get exportPdf => 'Exporter en PDF…';
+
+  @override
+  String get print => 'Imprimer…';
+
+  @override
+  String get exportPdfTitle => 'Exporter en PDF';
+
+  @override
+  String get printTitle => 'Imprimer';
+
+  @override
+  String get exportButton => 'Exporter';
+
+  @override
+  String get printPreview => 'Aperçu';
+
+  @override
+  String get pdfSheets => 'Feuilles';
+
+  @override
+  String get pdfPaper => 'Format de papier';
+
+  @override
+  String get pdfPaperFromDrawing => 'Celui du dessin';
+
+  @override
+  String get pdfPaperFit => 'Le dessin est mis à l’échelle du papier.';
+
+  @override
+  String get pdfColors => 'Couleurs';
+
+  @override
+  String get pdfColorsDrawn => 'Comme dans le dessin';
+
+  @override
+  String get pdfColorsGray => 'Niveaux de gris';
+
+  @override
+  String get pdfColorsBlack => 'Tout en noir';
+
+  @override
+  String get pdfFileType => 'Document PDF';
+
+  @override
+  String get preparingPdf => 'Préparation du PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Ces caractères n’ont pas pu être inclus et apparaissent sous la forme ? : $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Images omises : $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Impression impossible : $error';
+  }
 }

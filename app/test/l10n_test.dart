@@ -144,6 +144,18 @@ Future<void> _tour(WidgetTester t, Size size, Locale locale) async {
   await t.sendKeyEvent(LogicalKeyboardKey.escape);
   await settle(t);
   expect(find.text(l.languageSystem), findsNothing);
+
+  await t.tap(find.byTooltip(l.fileMenu));
+  await settle(t);
+  await t.tap(find.text(l.exportPdf));
+  await settle(t);
+  await t.tap(find.text(l.pdfPaperFromDrawing));
+  await settle(t);
+  await t.tap(find.text('A4').last);
+  await settle(t);
+  expect(find.text(l.pdfPaperFit), findsOneWidget);
+  await t.tap(find.text(l.cancel));
+  await settle(t);
 }
 
 void main() {

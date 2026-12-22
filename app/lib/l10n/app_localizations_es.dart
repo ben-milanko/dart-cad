@@ -762,4 +762,67 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Piezas de chapa';
+
+  @override
+  String get exportPdf => 'Exportar como PDF…';
+
+  @override
+  String get print => 'Imprimir…';
+
+  @override
+  String get exportPdfTitle => 'Exportar como PDF';
+
+  @override
+  String get printTitle => 'Imprimir';
+
+  @override
+  String get exportButton => 'Exportar';
+
+  @override
+  String get printPreview => 'Vista previa';
+
+  @override
+  String get pdfSheets => 'Planos';
+
+  @override
+  String get pdfPaper => 'Tamaño de papel';
+
+  @override
+  String get pdfPaperFromDrawing => 'Del dibujo';
+
+  @override
+  String get pdfPaperFit => 'El dibujo se ajusta al tamaño del papel.';
+
+  @override
+  String get pdfColors => 'Colores';
+
+  @override
+  String get pdfColorsDrawn => 'Como en el dibujo';
+
+  @override
+  String get pdfColorsGray => 'Escala de grises';
+
+  @override
+  String get pdfColorsBlack => 'Todo en negro';
+
+  @override
+  String get pdfFileType => 'Documento PDF';
+
+  @override
+  String get preparingPdf => 'Preparando el PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Estos caracteres no se pudieron incluir y aparecen como ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Imágenes omitidas: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'No se pudo imprimir: $error';
+  }
 }

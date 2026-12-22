@@ -776,4 +776,67 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Деталі з листового металу';
+
+  @override
+  String get exportPdf => 'Експорт у PDF…';
+
+  @override
+  String get print => 'Друк…';
+
+  @override
+  String get exportPdfTitle => 'Експорт у PDF';
+
+  @override
+  String get printTitle => 'Друк';
+
+  @override
+  String get exportButton => 'Експорт';
+
+  @override
+  String get printPreview => 'Перегляд';
+
+  @override
+  String get pdfSheets => 'Аркуші';
+
+  @override
+  String get pdfPaper => 'Формат паперу';
+
+  @override
+  String get pdfPaperFromDrawing => 'З креслення';
+
+  @override
+  String get pdfPaperFit => 'Креслення масштабується за розміром паперу.';
+
+  @override
+  String get pdfColors => 'Кольори';
+
+  @override
+  String get pdfColorsDrawn => 'Як на кресленні';
+
+  @override
+  String get pdfColorsGray => 'Відтінки сірого';
+
+  @override
+  String get pdfColorsBlack => 'Усе чорним';
+
+  @override
+  String get pdfFileType => 'Документ PDF';
+
+  @override
+  String get preparingPdf => 'Підготовка PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Ці символи не вдалося включити, замість них стоїть ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Пропущені зображення: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Не вдалося надрукувати: $error';
+  }
 }

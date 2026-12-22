@@ -775,4 +775,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'قطع الصفائح المعدنية';
+
+  @override
+  String get exportPdf => 'تصدير بصيغة PDF…';
+
+  @override
+  String get print => 'طباعة…';
+
+  @override
+  String get exportPdfTitle => 'تصدير بصيغة PDF';
+
+  @override
+  String get printTitle => 'طباعة';
+
+  @override
+  String get exportButton => 'تصدير';
+
+  @override
+  String get printPreview => 'معاينة';
+
+  @override
+  String get pdfSheets => 'اللوحات';
+
+  @override
+  String get pdfPaper => 'حجم الورق';
+
+  @override
+  String get pdfPaperFromDrawing => 'من الرسم';
+
+  @override
+  String get pdfPaperFit => 'يُغيَّر مقياس الرسم ليلائم الورق.';
+
+  @override
+  String get pdfColors => 'الألوان';
+
+  @override
+  String get pdfColorsDrawn => 'كما في الرسم';
+
+  @override
+  String get pdfColorsGray => 'تدرج الرمادي';
+
+  @override
+  String get pdfColorsBlack => 'أسود بالكامل';
+
+  @override
+  String get pdfFileType => 'مستند PDF';
+
+  @override
+  String get preparingPdf => 'جارٍ إعداد ملف PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'تعذّر تضمين هذه الأحرف وتظهر على شكل ?‎: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'صور لم تُضمَّن: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'تعذّرت الطباعة: $error';
+  }
 }
