@@ -303,6 +303,12 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get commandAttribute => 'Atributo';
 
   @override
+  String get commandBlock => 'Bloque';
+
+  @override
+  String get commandInsert => 'Insertar bloque';
+
+  @override
   String get commandPoint => 'Punto';
 
   @override
@@ -398,6 +404,13 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get helpAttdef =>
       'Texto con un valor propio en cada referencia de un bloque';
+
+  @override
+  String get helpBlock =>
+      'Crear un bloque con objetos para insertarlo cuantas veces se quiera';
+
+  @override
+  String get helpInsert => 'Insertar un bloque';
 
   @override
   String get helpDimlinear => 'Cota horizontal o vertical';
@@ -566,6 +579,21 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get promptAttributeDefault =>
       'Indique el valor por defecto, o pulse Enter para ninguno';
+
+  @override
+  String get promptBlockName => 'Indique un nombre para el bloque';
+
+  @override
+  String promptRedefineBlock(String name) {
+    return 'El bloque \"$name\" ya existe. ¿Reemplazarlo en todas partes? <No>';
+  }
+
+  @override
+  String get promptInsertName =>
+      'Indique el nombre del bloque que desea insertar';
+
+  @override
+  String get promptInsertionPoint => 'Precise punto de inserción';
 
   @override
   String get promptMtextCorner =>
@@ -860,6 +888,23 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
       one: '1 objeto unido en una polilínea.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get noteBlockName => 'Ese nombre no sirve para un bloque.';
+
+  @override
+  String noteBlockInItself(String name) {
+    return 'El bloque \"$name\" no puede contenerse a sí mismo.';
+  }
+
+  @override
+  String get noteNoBlocks =>
+      'Este dibujo no tiene bloques. Cree uno con BLOCK.';
+
+  @override
+  String noteNoSuchBlock(String name) {
+    return 'No existe el bloque \"$name\".';
   }
 
   @override

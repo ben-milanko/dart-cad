@@ -689,6 +689,18 @@ abstract class DartCadViewerLocalizations {
   /// **'Attribute'**
   String get commandAttribute;
 
+  /// Draw command display name (BLOCK): makes a block of objects; also the Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get commandBlock;
+
+  /// Draw command display name (INSERT): puts a block into the drawing; also the Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert block'**
+  String get commandInsert;
+
   /// Draw command display name.
   ///
   /// In en, this message translates to:
@@ -880,6 +892,18 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Text each reference of a block has its own value for'**
   String get helpAttdef;
+
+  /// Help for BLOCK.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a block of objects, to insert again and again'**
+  String get helpBlock;
+
+  /// Help for INSERT.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert a block'**
+  String get helpInsert;
 
   /// Help for DIMLINEAR.
   ///
@@ -1192,6 +1216,30 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Enter the default value, or press Enter for none'**
   String get promptAttributeDefault;
+
+  /// Command prompt (BLOCK): type the new block's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for the block'**
+  String get promptBlockName;
+
+  /// Command prompt (BLOCK) when a block of that name exists; No is the default. Followed by the options Yes and No.
+  ///
+  /// In en, this message translates to:
+  /// **'Block \"{name}\" already exists. Replace it everywhere? <No>'**
+  String promptRedefineBlock(String name);
+
+  /// Command prompt (INSERT): type or tap the name of the block to insert. May be followed by the last one in angle brackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name of the block to insert'**
+  String get promptInsertName;
+
+  /// Command prompt (INSERT): where the block goes. Followed by the options Scale and Rotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify insertion point'**
+  String get promptInsertionPoint;
 
   /// Command prompt (MTEXT).
   ///
@@ -1636,6 +1684,30 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 object joined into a polyline.} other{{count} objects joined into a polyline.}}'**
   String noteJoined(int count);
+
+  /// Command line message (BLOCK): the typed name can't be used.
+  ///
+  /// In en, this message translates to:
+  /// **'That can\'t be a block\'s name.'**
+  String get noteBlockName;
+
+  /// Command line message (BLOCK, INSERT): the objects or the block to insert already show the block being defined.
+  ///
+  /// In en, this message translates to:
+  /// **'Block \"{name}\" can\'t contain itself.'**
+  String noteBlockInItself(String name);
+
+  /// Command prompt (INSERT) when the drawing has nothing to insert.
+  ///
+  /// In en, this message translates to:
+  /// **'This drawing has no blocks. Make one with BLOCK.'**
+  String get noteNoBlocks;
+
+  /// Command line message (INSERT): no block has the typed name.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no block \"{name}\".'**
+  String noteNoSuchBlock(String name);
 
   /// Command line history line when a command starts; name is the English command name.
   ///
