@@ -65,10 +65,6 @@ void main() {
     final short = buildCfb({'x': _bytes(1, 0)}).sublist(0, 100);
     expect(() => CfbFile.open(short), throwsA(isA<CfbFormatException>()));
     expect(
-      () => CfbFile.open(buildCfb({'x': _bytes(1, 0)}, miniSectorShift: 7)),
-      throwsA(isA<CfbFormatException>()),
-    );
-    expect(
       () => CfbFile.open(buildCfb({'x': _bytes(1, 0)}, emptyDirectory: true)),
       throwsA(isA<CfbFormatException>()),
     );

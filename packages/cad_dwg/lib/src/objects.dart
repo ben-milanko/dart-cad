@@ -310,6 +310,8 @@ class DwgObjectReader {
       }
     }
     if (version.isR13R14) endBit = start + r.readRL();
+    // A damaged size must not let counts run on into later objects.
+    if (endBit > limit) endBit = limit;
 
     BitReader? strings;
     if (version.isR2007Plus) strings = _stringStream(bytes, start, endBit);

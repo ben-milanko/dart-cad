@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 /// Thrown for malformed compound files.
@@ -72,17 +73,22 @@ class CfbFile {
       throw CfbFormatException('not a compound file');
     }
     final h = ByteData.sublistView(bytes, 0, 512);
-    final sectorSize = 1 << h.getUint16(0x1E, Endian.little);
-    final miniSectorSize = 1 << h.getUint16(0x20, Endian.little);
-    if (miniSectorSize != 64) {
-      throw CfbFormatException('unexpected mini sector size');
-    }
-    final numFatSectors = h.getUint32(0x2C, Endian.little);
+    // Only two sector sizes exist, tied to the major version, so a damaged
+    // size can be told from the version. Mini sectors are always 64 bytes.
+    final shift = h.getUint16(0x1E, Endian.little);
+    final version = h.getUint16(0x1A, Endian.little);
+    final sectorSize = shift == 12 || (shift != 9 && version == 4) ? 4096 : 512;
+    // No count or chain can be longer than the file has sectors.
+    final sectorCount = bytes.length ~/ sectorSize + 1;
+    final numFatSectors = math.min(
+      h.getUint32(0x2C, Endian.little),
+      sectorCount + 109, // the header's own list can repeat sectors
+    );
     final dirStart = h.getUint32(0x30, Endian.little);
     final miniFatStart = h.getUint32(0x3C, Endian.little);
     final numMiniFat = h.getUint32(0x40, Endian.little);
     var difatStart = h.getUint32(0x44, Endian.little);
-    final numDifat = h.getUint32(0x48, Endian.little);
+    final numDifat = math.min(h.getUint32(0x48, Endian.little), sectorCount);
 
     int sectorOffset(int s) => (s + 1) * sectorSize;
     int u32(int at) => at + 4 <= bytes.length
@@ -91,8 +97,11 @@ class CfbFile {
 
     // FAT sector list: 109 entries in the header, then DIFAT sectors.
     final fatSectors = <int>[];
-    for (var i = 0; i < 109 && fatSectors.length < numFatSectors; i++) {
-      fatSectors.add(h.getUint32(0x4C + i * 4, Endian.little));
+    // Unused entries name no sector, so a count that is too low shows.
+    for (var i = 0; i < 109; i++) {
+      final sector = h.getUint32(0x4C + i * 4, Endian.little);
+      if (i >= numFatSectors && sector >= sectorCount) break;
+      fatSectors.add(sector);
     }
     for (var d = 0; d < numDifat && difatStart < _endOfChain - 1; d++) {
       final base = sectorOffset(difatStart);
@@ -114,7 +123,7 @@ class CfbFile {
       final out = BytesBuilder(copy: false);
       var s = start;
       var guard = 0;
-      while (s < _endOfChain - 1 && s < fat.length && guard++ < fat.length) {
+      while (s < _endOfChain - 1 && s < fat.length && guard++ < sectorCount) {
         final off = sectorOffset(s);
         final end = (off + sectorSize).clamp(0, bytes.length);
         if (off >= bytes.length) break;
@@ -224,7 +233,8 @@ class CfbFile {
     final out = BytesBuilder(copy: false);
     var s = e.start;
     var guard = 0;
-    while (s < _endOfChain - 1 && s < _fat.length && guard++ < _fat.length) {
+    final sectorCount = bytes.length ~/ _sectorSize + 1;
+    while (s < _endOfChain - 1 && s < _fat.length && guard++ < sectorCount) {
       final off = (s + 1) * _sectorSize;
       if (off >= bytes.length) break;
       out.add(
