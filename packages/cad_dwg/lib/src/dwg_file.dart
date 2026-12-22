@@ -85,6 +85,7 @@ class DwgFile {
     required this.objectMap,
     required this.objectData,
     required this.headerVars,
+    this.readSolidStore,
     List<String>? warnings,
   }) : warnings = warnings ?? [];
 
@@ -116,6 +117,10 @@ class DwgFile {
   /// The raw AcDb:Header section payload (after the sentinel and size), or
   /// null if it could not be located.
   final Uint8List? headerVars;
+
+  /// Reads the AcDb:AcDsPrototype_1b section, where R2013+ files keep the
+  /// shapes of solids; null when there is none.
+  final Uint8List? Function()? readSolidStore;
   final List<String> warnings;
 }
 

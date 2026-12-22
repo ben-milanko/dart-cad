@@ -342,5 +342,19 @@
   "solidPickTool": "按一下要減去的實體。",
   "solidSeparate": "分離",
   "solidPickEdges": "請先在視圖中按一下邊。",
-  "solidRestoreEdges": "還原邊"
+  "solidRestoreEdges": "還原邊",
+  "view3d": "3D 視圖",
+  "backToPlan": "返回平面圖",
+  "viewFrom": "視圖方向",
+  "viewSouthwest": "西南等角",
+  "viewSoutheast": "東南等角",
+  "viewNortheast": "東北等角",
+  "viewNorthwest": "西北等角",
+  "viewBottom": "仰視",
+  "viewBack": "後視",
+  "viewLeft": "左視",
+  "styleWireframe": "線架構",
+  "styleHidden": "隱藏線",
+  "styleShaded": "描影",
+  "styleShadedWithEdges": "描影含邊緣"
 }

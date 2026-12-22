@@ -45,6 +45,7 @@ class _Exact {
   double get slack => tolerance * 0.01;
 
   Crossing? cross(Surface a, Surface b) {
+    if (a is LoftSurface || b is LoftSurface) return null;
     if (a is PlaneSurface && b is PlaneSurface) return _planes(a, b);
     if (_sharedAxis(a, b) case final axis?) return _rings(axis, a, b);
     if (a is PlaneSurface) {
@@ -112,7 +113,7 @@ class _Exact {
           0,
         ),
         SphereSurface() => (CadVec3(0, h), null, s.radius),
-        TorusSurface() => (CadVec3(s.radius, h), null, s.tube),
+        _ => (CadVec3((s as TorusSurface).radius, h), null, s.tube),
       };
     }
 

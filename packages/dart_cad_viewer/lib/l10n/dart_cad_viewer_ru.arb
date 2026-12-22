@@ -524,5 +524,12 @@
   "helpLeader": "Стрелка с примечанием",
   "promptPolyline2d": "Выберите 2D-полилинию",
   "noteCornersCut": "Изменено углов: {done}, оставлено без изменений: {left}",
-  "noteChamferUnsupported": "CHAMFER работает с отрезками и с двумя сегментами одной 2D-полилинии."
+  "noteChamferUnsupported": "CHAMFER работает с отрезками и с двумя сегментами одной 2D-полилинии.",
+  "keywordArea": "Площадь",
+  "keywordDimensions": "Размеры",
+  "promptLineWidth": "Ширина линии <{width}>",
+  "promptRectArea": "Введите площадь прямоугольника",
+  "promptRectWidth": "Ширина прямоугольника",
+  "promptRectHeight": "Высота прямоугольника",
+  "promptRectSide": "Щёлкните с той стороны от угла, где будет прямоугольник"
 }

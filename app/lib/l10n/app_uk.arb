@@ -342,5 +342,19 @@
   "solidPickTool": "Клацніть тіло, яке потрібно відняти.",
   "solidSeparate": "Розділити",
   "solidPickEdges": "Спочатку клацніть ребра на вигляді.",
-  "solidRestoreEdges": "Відновити ребра"
+  "solidRestoreEdges": "Відновити ребра",
+  "view3d": "3D-вигляд",
+  "backToPlan": "Повернутися до плану",
+  "viewFrom": "Вигляд з",
+  "viewSouthwest": "ПдЗх ізометрія",
+  "viewSoutheast": "ПдСх ізометрія",
+  "viewNortheast": "ПнСх ізометрія",
+  "viewNorthwest": "ПнЗх ізометрія",
+  "viewBottom": "Знизу",
+  "viewBack": "Ззаду",
+  "viewLeft": "Зліва",
+  "styleWireframe": "Каркас",
+  "styleHidden": "Приховані лінії",
+  "styleShaded": "Тонований",
+  "styleShadedWithEdges": "Тонований із ребрами"
 }

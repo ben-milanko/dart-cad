@@ -342,5 +342,19 @@
   "solidPickTool": "Klik benda padat yang akan dikurangkan.",
   "solidSeparate": "Pisahkan",
   "solidPickEdges": "Klik tepi pada tampilan terlebih dahulu.",
-  "solidRestoreEdges": "Pulihkan tepi"
+  "solidRestoreEdges": "Pulihkan tepi",
+  "view3d": "Tampilan 3D",
+  "backToPlan": "Kembali ke denah",
+  "viewFrom": "Lihat dari",
+  "viewSouthwest": "Isometrik barat daya",
+  "viewSoutheast": "Isometrik tenggara",
+  "viewNortheast": "Isometrik timur laut",
+  "viewNorthwest": "Isometrik barat laut",
+  "viewBottom": "Bawah",
+  "viewBack": "Belakang",
+  "viewLeft": "Kiri",
+  "styleWireframe": "Rangka kawat",
+  "styleHidden": "Garis tersembunyi",
+  "styleShaded": "Berbayang",
+  "styleShadedWithEdges": "Berbayang dengan tepi"
 }

@@ -342,5 +342,19 @@
   "solidPickTool": "Cliquez sur le solide à retirer.",
   "solidSeparate": "Séparer",
   "solidPickEdges": "Cliquez d'abord sur des arêtes dans la vue.",
-  "solidRestoreEdges": "Rétablir les arêtes"
+  "solidRestoreEdges": "Rétablir les arêtes",
+  "view3d": "Vue 3D",
+  "backToPlan": "Retour au plan",
+  "viewFrom": "Vue depuis",
+  "viewSouthwest": "Isométrique sud-ouest",
+  "viewSoutheast": "Isométrique sud-est",
+  "viewNortheast": "Isométrique nord-est",
+  "viewNorthwest": "Isométrique nord-ouest",
+  "viewBottom": "Dessous",
+  "viewBack": "Arrière",
+  "viewLeft": "Gauche",
+  "styleWireframe": "Filaire",
+  "styleHidden": "Lignes cachées",
+  "styleShaded": "Ombré",
+  "styleShadedWithEdges": "Ombré avec arêtes"
 }

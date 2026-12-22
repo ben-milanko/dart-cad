@@ -1216,4 +1216,46 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solidRestoreEdges => 'Restaurar aristas';
+
+  @override
+  String get view3d => 'Vista 3D';
+
+  @override
+  String get backToPlan => 'Volver a la planta';
+
+  @override
+  String get viewFrom => 'Ver desde';
+
+  @override
+  String get viewSouthwest => 'Isométrico suroeste';
+
+  @override
+  String get viewSoutheast => 'Isométrico sureste';
+
+  @override
+  String get viewNortheast => 'Isométrico noreste';
+
+  @override
+  String get viewNorthwest => 'Isométrico noroeste';
+
+  @override
+  String get viewBottom => 'Inferior';
+
+  @override
+  String get viewBack => 'Posterior';
+
+  @override
+  String get viewLeft => 'Izquierda';
+
+  @override
+  String get styleWireframe => 'Estructura alámbrica';
+
+  @override
+  String get styleHidden => 'Líneas ocultas';
+
+  @override
+  String get styleShaded => 'Sombreado';
+
+  @override
+  String get styleShadedWithEdges => 'Sombreado con aristas';
 }

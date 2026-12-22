@@ -461,6 +461,10 @@ class _Stage {
       case TorusSurface():
         final ring = torusSolid(s.radius, s.tube, frame: s.frame);
         return up ? subtractSolids(body, ring) : intersectSolids(body, ring);
+      case LoftSurface():
+        throw const SolidException(
+          'An inner edge that ends at a twisted side of a loft cannot be blended.',
+        );
     }
   }
 

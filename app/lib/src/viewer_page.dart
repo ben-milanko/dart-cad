@@ -27,6 +27,7 @@ import 'layout_menu.dart';
 import 'pdf_export.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
+import 'scene_pane.dart';
 import 'safe_save.dart';
 import 'sheet_metal_model.dart';
 import 'sheet_metal_page.dart';
@@ -123,6 +124,7 @@ class _ViewerPageState extends State<ViewerPage> {
   void dispose() {
     _lifecycle.dispose();
     _removeUnloadGuard();
+    _scene?.dispose();
     _controller?.dispose();
     _canvasFocus.dispose();
     super.dispose();
@@ -253,6 +255,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   void _setController(CadViewController next, String name, {String? path}) {
     final old = _controller;
+    _closeScene();
     final d = next.drawing;
     final lossy =
         d.format == CadFormat.dxf &&
@@ -287,6 +290,8 @@ class _ViewerPageState extends State<ViewerPage> {
           // The edges are picked on the page.
           for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
             n: _openSolids,
+          for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
+          'PLAN': _closeScene,
           for (final (kind, names) in [
             (SolidKind.box, ['BOX']),
             (SolidKind.wedge, ['WEDGE', 'WE']),
@@ -307,6 +312,45 @@ class _ViewerPageState extends State<ViewerPage> {
             name: _editAttributes,
         })
         ..copyAidsFrom(_controller);
+
+  /// Model space in 3D while that is shown in place of the plan.
+  CadSceneController? _scene;
+
+  void _openScene() {
+    final c = _controller;
+    if (c == null || _scene != null) return;
+    if (c.command != null) c.cancel();
+    c
+      ..space = const CadModelSpace()
+      ..tool = c.defaultTool;
+    setState(() => _scene = CadSceneController(c));
+    c.addListener(_leaveScene);
+    _focusCanvas();
+  }
+
+  void _closeScene() {
+    final scene = _scene;
+    if (scene == null) return;
+    scene.drawing.removeListener(_leaveScene);
+    setState(() => _scene = null);
+    // Its view lets go of it first.
+    WidgetsBinding.instance.addPostFrameCallback((_) => scene.dispose());
+    _focusCanvas();
+  }
+
+  /// Goes back to the plan for what is only done there: picking points,
+  /// measuring, finding text, and anything on a sheet or in a block.
+  void _leaveScene() {
+    final c = _controller;
+    if (c == null) return;
+    if (c.command != null ||
+        c.finding ||
+        c.space is! CadModelSpace ||
+        c.tool == CadTool.measure ||
+        c.tool == CadTool.zoomWindow) {
+      _closeScene();
+    }
+  }
 
   void _editDimStyles() {
     if (_controller case final c?) editDimStylesDialog(context, c);
@@ -1088,39 +1132,55 @@ class _ViewerPageState extends State<ViewerPage> {
                               Expanded(
                                 child: Stack(
                                   children: [
-                                    Positioned.fill(
-                                      child: CadView(
-                                        controller: c,
-                                        focusNode: _canvasFocus,
-                                        keyInterceptor: compact
-                                            ? null
-                                            : (e) =>
-                                                  _commandLine.currentState
-                                                      ?.handleKey(e) ??
-                                                  false,
-                                        onContextMenu: _contextMenu,
-                                        onSnapMenu: _snapMenu,
-                                        onEntityDoubleTap: (e) =>
-                                            editEntityDialog(context, c, e),
+                                    if (_scene case final scene?)
+                                      Positioned.fill(
+                                        child: ScenePane(
+                                          scene: scene,
+                                          onClose: _closeScene,
+                                          focusNode: _canvasFocus,
+                                          keyInterceptor: compact
+                                              ? null
+                                              : (e) =>
+                                                    _commandLine.currentState
+                                                        ?.handleKey(e) ??
+                                                    false,
+                                        ),
+                                      )
+                                    else ...[
+                                      Positioned.fill(
+                                        child: CadView(
+                                          controller: c,
+                                          focusNode: _canvasFocus,
+                                          keyInterceptor: compact
+                                              ? null
+                                              : (e) =>
+                                                    _commandLine.currentState
+                                                        ?.handleKey(e) ??
+                                                    false,
+                                          onContextMenu: _contextMenu,
+                                          onSnapMenu: _snapMenu,
+                                          onEntityDoubleTap: (e) =>
+                                              editEntityDialog(context, c, e),
+                                        ),
                                       ),
-                                    ),
-                                    Positioned(
-                                      top: 12,
-                                      left: 12,
-                                      right: 12,
-                                      child: Column(
-                                        children: [
-                                          _FindBar(
-                                            controller: c,
-                                            onClosed: _focusCanvas,
-                                          ),
-                                          _ToolHint(
-                                            controller: c,
-                                            showCommand: compact,
-                                          ),
-                                        ],
+                                      Positioned(
+                                        top: 12,
+                                        left: 12,
+                                        right: 12,
+                                        child: Column(
+                                          children: [
+                                            _FindBar(
+                                              controller: c,
+                                              onClosed: _focusCanvas,
+                                            ),
+                                            _ToolHint(
+                                              controller: c,
+                                              showCommand: compact,
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ],
                                 ),
                               ),
@@ -1393,6 +1453,13 @@ class _ViewerPageState extends State<ViewerPage> {
 
   Widget _threeDButton() => MenuAnchor(
     menuChildren: [
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.threed_rotation, size: 18),
+        onPressed: _scene == null ? _openScene : _closeScene,
+        child: Text(
+          _scene == null ? '${_l.view3d} (3DORBIT)' : '${_l.backToPlan} (PLAN)',
+        ),
+      ),
       MenuItemButton(
         leadingIcon: const Icon(Icons.view_in_ar, size: 18),
         onPressed: _openSolids,

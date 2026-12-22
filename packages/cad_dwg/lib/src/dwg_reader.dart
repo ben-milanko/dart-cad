@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
+import 'acis.dart';
 import 'bit_reader.dart';
 import 'dwg_file.dart';
 import 'entity_decoder.dart';
@@ -90,6 +91,16 @@ class DwgDrawingBuilder {
   static List<CadSurface> Function() _surfacesOf(Uint8List picture) =>
       () => readProxySurfaces(picture);
   final _pictured = <String, int>{};
+  final _outlined = <String, int>{};
+
+  /// The shapes of the solids, surfaces and regions, by handle.
+  late final Map<int, Uint8List> solids = () {
+    var out = const <int, Uint8List>{};
+    _guard('solid data', () {
+      if (file.readSolidStore?.call() case final s?) out = readSolidStore(s);
+    });
+    return out;
+  }();
   final _pictureStyles = <String, CadTextStyle>{};
 
   /// Keeps what the picture of an object of type [typeName] draws as a
@@ -100,9 +111,19 @@ class DwgDrawingBuilder {
     Uint8List bytes,
   ) {
     _pictured[typeName] = (_pictured[typeName] ?? 0) + 1;
+    return _addBlock(entities, hasProxySurfaces(bytes) ? bytes : null);
+  }
+
+  /// Like [addPicture], for the edges of a solid or region.
+  String addEdges(String typeName, List<CadEntity> entities) {
+    _outlined[typeName] = (_outlined[typeName] ?? 0) + 1;
+    return _addBlock(entities, null);
+  }
+
+  String _addBlock(List<CadEntity> entities, Uint8List? surfaces) {
     final name = _uniqueName('*U');
     _usedBlockNames.add(name);
-    _pictures[name] = (entities, hasProxySurfaces(bytes) ? bytes : null);
+    _pictures[name] = (entities, surfaces);
     return name;
   }
 
@@ -263,8 +284,30 @@ class DwgDrawingBuilder {
       }
     }
 
+    // What each dimension is attached to, by handle.
+    final attached = <int, List<int>>{};
+    for (final h in ofClass(DwgType.dimAssoc)) {
+      _guard('DIMASSOC', () {
+        // The ODA spec leaves this object out. After the common handles
+        // come that of the dimension and those of the objects it follows.
+        final o = open(h)!.$1;
+        int? dimension;
+        while (o.handles.bitsRemaining >= 8) {
+          final ref = o.readHandle();
+          if (dimension != null) {
+            attached[dimension]!.add(ref);
+          } else if (records[ref] case final r?
+              when DwgType.isDimension(r.type)) {
+            attached[dimension = ref] = [];
+          }
+        }
+      }, h);
+    }
+
     final linking =
-        decoder.hatchSources.isNotEmpty || decoder.viewportShapes.isNotEmpty;
+        decoder.hatchSources.isNotEmpty ||
+        decoder.viewportShapes.isNotEmpty ||
+        attached.isNotEmpty;
     for (final b in _blocks.values) {
       var recs = contents[b.handle] ?? const <DwgEntityRecord>[];
       if (b.owned.isNotEmpty && !_inOwnedOrder(recs, b.owned)) {
@@ -305,6 +348,7 @@ class DwgDrawingBuilder {
       if (linking) {
         _linkHatches(entities, decoder.hatchSources, byHandle);
         _cutViewports(entities, decoder.viewportShapes, byHandle);
+        _linkDimensions(entities, attached, byHandle);
       }
       if (b.handle == modelHandle) {
         drawing.modelSpace.addAll(entities);
@@ -356,6 +400,14 @@ class DwgDrawingBuilder {
         CadDiagnostic(
           CadDiagnosticLevel.info,
           'drawn from the pictures stored with them: ${_fmtCounts(_pictured)}',
+        ),
+      );
+    }
+    if (_outlined.isNotEmpty) {
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.info,
+          'only edges are drawn: ${_fmtCounts(_outlined)}',
         ),
       );
     }
@@ -460,6 +512,31 @@ class DwgDrawingBuilder {
       entities[i] = v.withBoundary(shape);
     }
     entities.removeWhere(used.contains);
+  }
+
+  /// Attaches the dimensions in [entities] to the objects that [attached]
+  /// says they follow.
+  void _linkDimensions(
+    List<CadEntity> entities,
+    Map<int, List<int>> attached,
+    Map<int, CadEntity> byHandle,
+  ) {
+    final objects = Map<CadEntity, List<CadEntity>>.identity();
+    for (final MapEntry(key: h, value: refs) in attached.entries) {
+      if (byHandle[h] case final d?) {
+        objects[d] = [for (final r in refs) ?byHandle[r]];
+      }
+    }
+    if (objects.isEmpty) return;
+    for (final (i, d) in entities.indexed) {
+      if (d is! CadDimension) continue;
+      final next = d.attachedTo(objects[d] ?? const []);
+      if (next == null) continue;
+      entities[i] = next;
+      if (dimensionBlocks.remove(d) case final block?) {
+        dimensionBlocks[next] = block;
+      }
+    }
   }
 
   /// Whether [recs] are exactly the [owned] handles in order, so sorting

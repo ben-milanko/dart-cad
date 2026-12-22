@@ -342,5 +342,19 @@
   "solidPickTool": "Clique no sólido a subtrair.",
   "solidSeparate": "Separar",
   "solidPickEdges": "Clique primeiro nas arestas na vista.",
-  "solidRestoreEdges": "Restaurar arestas"
+  "solidRestoreEdges": "Restaurar arestas",
+  "view3d": "Vista 3D",
+  "backToPlan": "Voltar à planta",
+  "viewFrom": "Ver de",
+  "viewSouthwest": "Isométrica sudoeste",
+  "viewSoutheast": "Isométrica sudeste",
+  "viewNortheast": "Isométrica nordeste",
+  "viewNorthwest": "Isométrica noroeste",
+  "viewBottom": "Inferior",
+  "viewBack": "Posterior",
+  "viewLeft": "Esquerda",
+  "styleWireframe": "Estrutura de arame",
+  "styleHidden": "Linhas ocultas",
+  "styleShaded": "Sombreado",
+  "styleShadedWithEdges": "Sombreado com arestas"
 }
