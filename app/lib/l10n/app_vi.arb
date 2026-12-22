@@ -403,5 +403,10 @@
   "sketchDimensions": "Kích thước",
   "sketchDefined": "Đã xác định đầy đủ",
   "sketchFree": "{count, plural, other{Còn {count} kích thước hoặc vị trí tự do}}",
-  "sketchHintTrim": "Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ."
+  "sketchHintTrim": "Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ.",
+  "sketchHintNew": "Vẽ đường bao kín cho tấm, hoặc hình chiếu cạnh hở của chi tiết để gấp.",
+  "sheetProfile": "Biên dạng",
+  "sheetEditProfile": "Sửa biên dạng",
+  "sheetProfileFlip": "Tấm ở phía bên kia đường",
+  "sheetProfileDrives": "Biên dạng quyết định chiều dài và góc gấp."
 }

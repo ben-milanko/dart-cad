@@ -1465,4 +1465,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'انقر على الجزء المراد قصه من خط أو قوس أو دائرة.';
+
+  @override
+  String get sketchHintNew =>
+      'ارسم محيطًا مغلقًا للوح، أو المنظر الجانبي المفتوح لقطعة لثنيها منه.';
+
+  @override
+  String get sheetProfile => 'المقطع';
+
+  @override
+  String get sheetEditProfile => 'تحرير المقطع';
+
+  @override
+  String get sheetProfileFlip => 'الصفيحة على الجانب الآخر من الخط';
+
+  @override
+  String get sheetProfileDrives => 'يحدد المقطع طولها وثنيتها.';
 }

@@ -1462,4 +1462,20 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'Kliknij fragment linii, łuku lub okręgu do odcięcia.';
+
+  @override
+  String get sketchHintNew =>
+      'Narysuj zamknięty obrys płyty albo otwarty widok z boku części do zagięcia.';
+
+  @override
+  String get sheetProfile => 'Profil';
+
+  @override
+  String get sheetEditProfile => 'Edytuj profil';
+
+  @override
+  String get sheetProfileFlip => 'Blacha po drugiej stronie linii';
+
+  @override
+  String get sheetProfileDrives => 'Długość i gięcie określa profil.';
 }

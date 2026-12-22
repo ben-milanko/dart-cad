@@ -1896,5 +1896,25 @@
   "sketchHintTrim": "Click the piece of a line, arc or circle to cut away.",
   "@sketchHintTrim": {
     "description": "Hint while trimming curves in a sketch"
+  },
+  "sketchHintNew": "Draw a closed outline for a plate, or the open side view of a part to fold it from.",
+  "@sketchHintNew": {
+    "description": "Hint in the empty sketch a new sheet metal part starts from"
+  },
+  "sheetProfile": "Profile",
+  "@sheetProfile": {
+    "description": "Heading for the open side view a sheet metal part is folded from"
+  },
+  "sheetEditProfile": "Edit profile",
+  "@sheetEditProfile": {
+    "description": "Button that opens the sketch of a sheet metal part's profile"
+  },
+  "sheetProfileFlip": "Sheet on the other side of the line",
+  "@sheetProfileFlip": {
+    "description": "Switch for which side of its drawn profile the sheet metal is on"
+  },
+  "sheetProfileDrives": "The profile sets its length and bend.",
+  "@sheetProfileDrives": {
+    "description": "Shown for a flange whose sizes come from the part's profile"
   }
 }

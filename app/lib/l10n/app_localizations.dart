@@ -2557,6 +2557,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Click the piece of a line, arc or circle to cut away.'**
   String get sketchHintTrim;
+
+  /// Hint in the empty sketch a new sheet metal part starts from
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a closed outline for a plate, or the open side view of a part to fold it from.'**
+  String get sketchHintNew;
+
+  /// Heading for the open side view a sheet metal part is folded from
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get sheetProfile;
+
+  /// Button that opens the sketch of a sheet metal part's profile
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get sheetEditProfile;
+
+  /// Switch for which side of its drawn profile the sheet metal is on
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet on the other side of the line'**
+  String get sheetProfileFlip;
+
+  /// Shown for a flange whose sizes come from the part's profile
+  ///
+  /// In en, this message translates to:
+  /// **'The profile sets its length and bend.'**
+  String get sheetProfileDrives;
 }
 
 class _AppLocalizationsDelegate

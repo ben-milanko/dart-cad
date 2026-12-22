@@ -403,5 +403,10 @@
   "sketchDimensions": "Dimensions",
   "sketchDefined": "Fully defined",
   "sketchFree": "{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}",
-  "sketchHintTrim": "Click the piece of a line, arc or circle to cut away."
+  "sketchHintTrim": "Click the piece of a line, arc or circle to cut away.",
+  "sketchHintNew": "Draw a closed outline for a plate, or the open side view of a part to fold it from.",
+  "sheetProfile": "Profile",
+  "sheetEditProfile": "Edit profile",
+  "sheetProfileFlip": "Sheet on the other side of the line",
+  "sheetProfileDrives": "The profile sets its length and bend."
 }

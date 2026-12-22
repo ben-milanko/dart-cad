@@ -1440,4 +1440,20 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ.';
+
+  @override
+  String get sketchHintNew =>
+      'Vẽ đường bao kín cho tấm, hoặc hình chiếu cạnh hở của chi tiết để gấp.';
+
+  @override
+  String get sheetProfile => 'Biên dạng';
+
+  @override
+  String get sheetEditProfile => 'Sửa biên dạng';
+
+  @override
+  String get sheetProfileFlip => 'Tấm ở phía bên kia đường';
+
+  @override
+  String get sheetProfileDrives => 'Biên dạng quyết định chiều dài và góc gấp.';
 }
