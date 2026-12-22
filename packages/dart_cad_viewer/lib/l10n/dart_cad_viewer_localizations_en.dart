@@ -1253,6 +1253,112 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'Lock';
+
+  @override
+  String get commandDonut => 'Donut';
+
+  @override
+  String get helpSpline => 'Smooth curve through points';
+
+  @override
+  String get helpXline => 'Construction line without ends';
+
+  @override
+  String get helpRay => 'Line that starts at a point and never ends';
+
+  @override
+  String get helpDonut => 'Filled ring or disc';
+
+  @override
+  String get helpList => 'Tell the layer, position and size of objects';
+
+  @override
+  String get helpId => 'Tell the coordinates of a point';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertical';
+
+  @override
+  String get keywordBisect => 'Bisect';
+
+  @override
+  String get keywordThrough => 'Through';
+
+  @override
+  String get keywordMethod => 'Method';
+
+  @override
+  String get keywordFitPoints => 'Fit';
+
+  @override
+  String get keywordControl => 'Control';
+
+  @override
+  String get promptThroughPoint => 'Specify through point';
+
+  @override
+  String get promptXlineAngle => 'Enter angle of line <0>';
+
+  @override
+  String get promptSelectLine => 'Select a straight line';
+
+  @override
+  String get promptAngleVertex => 'Specify angle vertex point';
+
+  @override
+  String get promptAngleStart => 'Specify angle start point';
+
+  @override
+  String get promptAngleEnd => 'Specify angle end point';
+
+  @override
+  String get promptOffsetOrThrough => 'Specify offset distance <Through>';
+
+  @override
+  String get noteNotALine => 'That object isn\'t a straight line';
+
+  @override
+  String get promptSplineMethod =>
+      'Draw through fit points or by control points?';
+
+  @override
+  String get promptFirstControlPoint => 'Specify first control point';
+
+  @override
+  String get promptNextControlPoint => 'Specify next control point';
+
+  @override
+  String get promptStartTangent =>
+      'Specify start tangent (Enter for a natural end)';
+
+  @override
+  String get promptEndTangent =>
+      'Specify end tangent (Enter for a natural end)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Specify inside diameter <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Specify outside diameter <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Specify center of donut (Enter to finish)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objects: $countString, total length $length';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2500,6 +2606,112 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordLock => 'Lock';
+
+  @override
+  String get commandDonut => 'Donut';
+
+  @override
+  String get helpSpline => 'Smooth curve through points';
+
+  @override
+  String get helpXline => 'Construction line without ends';
+
+  @override
+  String get helpRay => 'Line that starts at a point and never ends';
+
+  @override
+  String get helpDonut => 'Filled ring or disc';
+
+  @override
+  String get helpList => 'Tell the layer, position and size of objects';
+
+  @override
+  String get helpId => 'Tell the coordinates of a point';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertical';
+
+  @override
+  String get keywordBisect => 'Bisect';
+
+  @override
+  String get keywordThrough => 'Through';
+
+  @override
+  String get keywordMethod => 'Method';
+
+  @override
+  String get keywordFitPoints => 'Fit';
+
+  @override
+  String get keywordControl => 'Control';
+
+  @override
+  String get promptThroughPoint => 'Specify through point';
+
+  @override
+  String get promptXlineAngle => 'Enter angle of line <0>';
+
+  @override
+  String get promptSelectLine => 'Select a straight line';
+
+  @override
+  String get promptAngleVertex => 'Specify angle vertex point';
+
+  @override
+  String get promptAngleStart => 'Specify angle start point';
+
+  @override
+  String get promptAngleEnd => 'Specify angle end point';
+
+  @override
+  String get promptOffsetOrThrough => 'Specify offset distance <Through>';
+
+  @override
+  String get noteNotALine => 'That object isn\'t a straight line';
+
+  @override
+  String get promptSplineMethod =>
+      'Draw through fit points or by control points?';
+
+  @override
+  String get promptFirstControlPoint => 'Specify first control point';
+
+  @override
+  String get promptNextControlPoint => 'Specify next control point';
+
+  @override
+  String get promptStartTangent =>
+      'Specify start tangent (Enter for a natural end)';
+
+  @override
+  String get promptEndTangent =>
+      'Specify end tangent (Enter for a natural end)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Specify inside diameter <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Specify outside diameter <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Specify centre of donut (Enter to finish)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objects: $countString, total length $length';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3747,4 +3959,110 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordLock => 'Lock';
+
+  @override
+  String get commandDonut => 'Donut';
+
+  @override
+  String get helpSpline => 'Smooth curve through points';
+
+  @override
+  String get helpXline => 'Construction line without ends';
+
+  @override
+  String get helpRay => 'Line that starts at a point and never ends';
+
+  @override
+  String get helpDonut => 'Filled ring or disc';
+
+  @override
+  String get helpList => 'Tell the layer, position and size of objects';
+
+  @override
+  String get helpId => 'Tell the coordinates of a point';
+
+  @override
+  String get keywordHorizontal => 'Horizontal';
+
+  @override
+  String get keywordVertical => 'Vertical';
+
+  @override
+  String get keywordBisect => 'Bisect';
+
+  @override
+  String get keywordThrough => 'Through';
+
+  @override
+  String get keywordMethod => 'Method';
+
+  @override
+  String get keywordFitPoints => 'Fit';
+
+  @override
+  String get keywordControl => 'Control';
+
+  @override
+  String get promptThroughPoint => 'Specify through point';
+
+  @override
+  String get promptXlineAngle => 'Enter angle of line <0>';
+
+  @override
+  String get promptSelectLine => 'Select a straight line';
+
+  @override
+  String get promptAngleVertex => 'Specify angle vertex point';
+
+  @override
+  String get promptAngleStart => 'Specify angle start point';
+
+  @override
+  String get promptAngleEnd => 'Specify angle end point';
+
+  @override
+  String get promptOffsetOrThrough => 'Specify offset distance <Through>';
+
+  @override
+  String get noteNotALine => 'That object isn\'t a straight line';
+
+  @override
+  String get promptSplineMethod =>
+      'Draw through fit points or by control points?';
+
+  @override
+  String get promptFirstControlPoint => 'Specify first control point';
+
+  @override
+  String get promptNextControlPoint => 'Specify next control point';
+
+  @override
+  String get promptStartTangent =>
+      'Specify start tangent (Enter for a natural end)';
+
+  @override
+  String get promptEndTangent =>
+      'Specify end tangent (Enter for a natural end)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return 'Specify inside diameter <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return 'Specify outside diameter <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'Specify centre of donut (Enter to finish)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Objects: $countString, total length $length';
+  }
 }

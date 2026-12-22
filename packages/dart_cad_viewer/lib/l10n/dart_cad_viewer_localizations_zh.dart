@@ -1222,6 +1222,109 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => '锁定';
+
+  @override
+  String get commandDonut => '圆环';
+
+  @override
+  String get helpSpline => '通过点的平滑曲线';
+
+  @override
+  String get helpXline => '没有端点的构造线';
+
+  @override
+  String get helpRay => '从一点开始且没有终点的线';
+
+  @override
+  String get helpDonut => '填充的圆环或圆盘';
+
+  @override
+  String get helpList => '显示对象的图层、位置和大小';
+
+  @override
+  String get helpId => '显示点的坐标';
+
+  @override
+  String get keywordHorizontal => '水平';
+
+  @override
+  String get keywordVertical => '垂直';
+
+  @override
+  String get keywordBisect => '二等分';
+
+  @override
+  String get keywordThrough => '通过';
+
+  @override
+  String get keywordMethod => '方法';
+
+  @override
+  String get keywordFitPoints => '拟合';
+
+  @override
+  String get keywordControl => '控制点';
+
+  @override
+  String get promptThroughPoint => '指定通过点';
+
+  @override
+  String get promptXlineAngle => '输入直线的角度 <0>';
+
+  @override
+  String get promptSelectLine => '选择一条直线';
+
+  @override
+  String get promptAngleVertex => '指定角的顶点';
+
+  @override
+  String get promptAngleStart => '指定角的起点';
+
+  @override
+  String get promptAngleEnd => '指定角的端点';
+
+  @override
+  String get promptOffsetOrThrough => '指定偏移距离 <通过>';
+
+  @override
+  String get noteNotALine => '该对象不是直线';
+
+  @override
+  String get promptSplineMethod => '通过拟合点绘制还是用控制点绘制？';
+
+  @override
+  String get promptFirstControlPoint => '指定第一个控制点';
+
+  @override
+  String get promptNextControlPoint => '指定下一个控制点';
+
+  @override
+  String get promptStartTangent => '指定起点切向（按 Enter 使用自然端点）';
+
+  @override
+  String get promptEndTangent => '指定端点切向（按 Enter 使用自然端点）';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return '指定圆环的内径 <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return '指定圆环的外径 <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => '指定圆环的中心点（按 Enter 结束）';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '对象：$countString，总长度 $length';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2438,4 +2541,107 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordLock => '鎖住';
+
+  @override
+  String get commandDonut => '環';
+
+  @override
+  String get helpSpline => '通過點的平滑曲線';
+
+  @override
+  String get helpXline => '沒有端點的建構線';
+
+  @override
+  String get helpRay => '從一點開始且沒有終點的線';
+
+  @override
+  String get helpDonut => '填滿的環或圓盤';
+
+  @override
+  String get helpList => '顯示物件的圖層、位置和大小';
+
+  @override
+  String get helpId => '顯示點的座標';
+
+  @override
+  String get keywordHorizontal => '水平';
+
+  @override
+  String get keywordVertical => '垂直';
+
+  @override
+  String get keywordBisect => '二等分';
+
+  @override
+  String get keywordThrough => '通過';
+
+  @override
+  String get keywordMethod => '方法';
+
+  @override
+  String get keywordFitPoints => '擬合';
+
+  @override
+  String get keywordControl => '控制點';
+
+  @override
+  String get promptThroughPoint => '指定通過點';
+
+  @override
+  String get promptXlineAngle => '輸入線的角度 <0>';
+
+  @override
+  String get promptSelectLine => '選取一條直線';
+
+  @override
+  String get promptAngleVertex => '指定角的頂點';
+
+  @override
+  String get promptAngleStart => '指定角的起點';
+
+  @override
+  String get promptAngleEnd => '指定角的端點';
+
+  @override
+  String get promptOffsetOrThrough => '指定偏移距離 <通過>';
+
+  @override
+  String get noteNotALine => '該物件不是直線';
+
+  @override
+  String get promptSplineMethod => '通過擬合點繪製還是以控制點繪製？';
+
+  @override
+  String get promptFirstControlPoint => '指定第一個控制點';
+
+  @override
+  String get promptNextControlPoint => '指定下一個控制點';
+
+  @override
+  String get promptStartTangent => '指定起點切向（按 Enter 使用自然端點）';
+
+  @override
+  String get promptEndTangent => '指定端點切向（按 Enter 使用自然端點）';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return '指定環的內徑 <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return '指定環的外徑 <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => '指定環的中心點（按 Enter 結束）';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '物件：$countString，總長度 $length';
+  }
 }

@@ -76,3 +76,68 @@ CadPolyline polygonOnEdge(
 String escapeMText(String text) => text
     .replaceAllMapped(RegExp(r'[\\{}]'), (m) => '\\${m[0]}')
     .replaceAll('\n', r'\P');
+
+/// A ring between circles of [inner] and [outer] diameter round
+/// [center], filled (AutoCAD's DONUT): a wide polyline of two half
+/// circles. An [inner] of 0 makes a disc. Null when nothing is between
+/// the circles.
+CadPolyline? donut(
+  CadEntityProps props,
+  CadVec3 center,
+  double inner,
+  double outer,
+) {
+  if (inner < 0 || outer <= inner) return null;
+  final r = (inner + outer) / 4, width = (outer - inner) / 2;
+  return CadPolyline(
+    props,
+    vertices: [
+      for (final x in [center.x - r, center.x + r])
+        CadPolylineVertex(
+          x,
+          center.y,
+          bulge: 1,
+          startWidth: width,
+          endWidth: width,
+        ),
+    ],
+    constantWidth: width,
+    elevation: center.z,
+    closed: true,
+  );
+}
+
+/// The smooth curve drawn towards [points] without passing through them: a
+/// cubic B-spline that starts and ends at the first and last, or runs
+/// smoothly round when [closed]. Fewer than four points make a lower
+/// degree. Null with fewer than two, or three when closed.
+CadSpline? splineByControlPoints(
+  CadEntityProps props,
+  List<CadVec3> points, {
+  bool closed = false,
+}) {
+  final n = points.length;
+  if (n < (closed ? 3 : 2)) return null;
+  if (closed) {
+    // The first three points again, on even knots, join the ends up.
+    final ctrl = [...points, ...points.take(3)];
+    return CadSpline(
+      props,
+      degree: 3,
+      controlPoints: ctrl,
+      knots: [for (var i = 0; i < ctrl.length + 4; i++) i.toDouble()],
+      closed: true,
+    );
+  }
+  final degree = math.min(3, n - 1);
+  final spans = n - degree;
+  return CadSpline(
+    props,
+    degree: degree,
+    controlPoints: points,
+    knots: [
+      for (var i = 0; i < n + degree + 1; i++)
+        (i - degree).clamp(0, spans).toDouble(),
+    ],
+  );
+}

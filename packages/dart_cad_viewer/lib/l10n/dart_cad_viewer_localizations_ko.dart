@@ -1222,4 +1222,107 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => '잠금';
+
+  @override
+  String get commandDonut => '도넛';
+
+  @override
+  String get helpSpline => '점을 지나는 부드러운 곡선';
+
+  @override
+  String get helpXline => '끝이 없는 구성선';
+
+  @override
+  String get helpRay => '한 점에서 시작해 끝나지 않는 선';
+
+  @override
+  String get helpDonut => '채워진 고리 또는 원판';
+
+  @override
+  String get helpList => '객체의 도면층, 위치, 크기 표시';
+
+  @override
+  String get helpId => '점의 좌표 표시';
+
+  @override
+  String get keywordHorizontal => '수평';
+
+  @override
+  String get keywordVertical => '수직';
+
+  @override
+  String get keywordBisect => '이등분';
+
+  @override
+  String get keywordThrough => '통과점';
+
+  @override
+  String get keywordMethod => '방법';
+
+  @override
+  String get keywordFitPoints => '맞춤';
+
+  @override
+  String get keywordControl => '조정';
+
+  @override
+  String get promptThroughPoint => '통과점 지정';
+
+  @override
+  String get promptXlineAngle => '선의 각도 입력 <0>';
+
+  @override
+  String get promptSelectLine => '직선 선택';
+
+  @override
+  String get promptAngleVertex => '각도의 정점 지정';
+
+  @override
+  String get promptAngleStart => '각도의 시작점 지정';
+
+  @override
+  String get promptAngleEnd => '각도의 끝점 지정';
+
+  @override
+  String get promptOffsetOrThrough => '간격띄우기 거리 지정 <통과점>';
+
+  @override
+  String get noteNotALine => '그 객체는 직선이 아닙니다';
+
+  @override
+  String get promptSplineMethod => '맞춤점을 지나게 그릴까요, 조정점으로 그릴까요?';
+
+  @override
+  String get promptFirstControlPoint => '첫 번째 조정점 지정';
+
+  @override
+  String get promptNextControlPoint => '다음 조정점 지정';
+
+  @override
+  String get promptStartTangent => '시작 접선 지정 (자연스러운 끝은 Enter)';
+
+  @override
+  String get promptEndTangent => '끝 접선 지정 (자연스러운 끝은 Enter)';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return '내부 지름 지정 <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return '외부 지름 지정 <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => '도넛의 중심 지정 (Enter로 종료)';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '객체: $countString, 전체 길이 $length';
+  }
 }

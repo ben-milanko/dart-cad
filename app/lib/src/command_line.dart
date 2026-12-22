@@ -24,6 +24,12 @@ class CommandLineState extends State<CommandLine> {
   final _text = TextEditingController();
   final focus = FocusNode(debugLabel: 'command line');
 
+  /// Shows more of the history than the last two lines (F2, or a click on
+  /// them).
+  bool _expanded = false;
+
+  void _toggleHistory() => setState(() => _expanded = !_expanded);
+
   CadViewController get _c => widget.controller;
 
   @override
@@ -41,6 +47,10 @@ class CommandLineState extends State<CommandLine> {
     final k = e.logicalKey;
     final text = _text.text;
     final inText = _c.command?.acceptsText ?? false;
+    if (k == LogicalKeyboardKey.f2) {
+      _toggleHistory();
+      return true;
+    }
     if (k == LogicalKeyboardKey.backspace) {
       if (text.isEmpty) return false;
       _set(text.substring(0, text.length - 1));
@@ -95,6 +105,10 @@ class CommandLineState extends State<CommandLine> {
 
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
     if (e is! KeyDownEvent) return KeyEventResult.ignored;
+    if (e.logicalKey == LogicalKeyboardKey.f2) {
+      _toggleHistory();
+      return KeyEventResult.handled;
+    }
     if (e.logicalKey == LogicalKeyboardKey.escape) {
       _text.clear();
       _c.cancel();
@@ -138,16 +152,39 @@ class CommandLineState extends State<CommandLine> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Always two lines, so the drawing above doesn't shift as
-                // history fills.
-                for (var i = 0; i < 2 - recent.length; i++)
-                  Text('', style: mono),
-                for (final h in recent)
-                  Text(
-                    h,
-                    style: mono,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                if (_expanded)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 200),
+                    child: SelectionArea(
+                      child: ListView(
+                        reverse: true, // starts at the newest
+                        shrinkWrap: true,
+                        children: [
+                          for (final h in hist.reversed) Text(h, style: mono),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _toggleHistory,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Always two lines, so the drawing above doesn't
+                        // shift as history fills.
+                        for (var i = 0; i < 2 - recent.length; i++)
+                          Text('', style: mono),
+                        for (final h in recent)
+                          Text(
+                            h,
+                            style: mono,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
+                    ),
                   ),
                 SizedBox(
                   height: 32,

@@ -1222,4 +1222,107 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordLock => 'ロック';
+
+  @override
+  String get commandDonut => 'ドーナツ';
+
+  @override
+  String get helpSpline => '点を通る滑らかな曲線';
+
+  @override
+  String get helpXline => '端のない構築線';
+
+  @override
+  String get helpRay => '点から始まり終わりのない線';
+
+  @override
+  String get helpDonut => '塗り潰したリングまたは円';
+
+  @override
+  String get helpList => 'オブジェクトの画層、位置、大きさを表示';
+
+  @override
+  String get helpId => '点の座標を表示';
+
+  @override
+  String get keywordHorizontal => '水平';
+
+  @override
+  String get keywordVertical => '垂直';
+
+  @override
+  String get keywordBisect => '二等分';
+
+  @override
+  String get keywordThrough => '通過点';
+
+  @override
+  String get keywordMethod => '方法';
+
+  @override
+  String get keywordFitPoints => 'フィット';
+
+  @override
+  String get keywordControl => '制御点';
+
+  @override
+  String get promptThroughPoint => '通過点を指定';
+
+  @override
+  String get promptXlineAngle => '線の角度を入力 <0>';
+
+  @override
+  String get promptSelectLine => '直線を選択';
+
+  @override
+  String get promptAngleVertex => '角の頂点を指定';
+
+  @override
+  String get promptAngleStart => '角の始点を指定';
+
+  @override
+  String get promptAngleEnd => '角の終点を指定';
+
+  @override
+  String get promptOffsetOrThrough => 'オフセット距離を指定 <通過点>';
+
+  @override
+  String get noteNotALine => 'そのオブジェクトは直線ではありません';
+
+  @override
+  String get promptSplineMethod => 'フィット点を通しますか、制御点で描きますか?';
+
+  @override
+  String get promptFirstControlPoint => '最初の制御点を指定';
+
+  @override
+  String get promptNextControlPoint => '次の制御点を指定';
+
+  @override
+  String get promptStartTangent => '始点の接線を指定（Enter で自然な端）';
+
+  @override
+  String get promptEndTangent => '終点の接線を指定（Enter で自然な端）';
+
+  @override
+  String promptDonutInner(String diameter) {
+    return '内側の直径を指定 <$diameter>';
+  }
+
+  @override
+  String promptDonutOuter(String diameter) {
+    return '外側の直径を指定 <$diameter>';
+  }
+
+  @override
+  String get promptDonutCenter => 'ドーナツの中心を指定（Enter で終了）';
+
+  @override
+  String noteListTotal(int count, String length) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'オブジェクト: $countString、全長 $length';
+  }
 }
