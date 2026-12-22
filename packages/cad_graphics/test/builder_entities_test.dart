@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
@@ -367,6 +368,35 @@ void main() {
       ]);
       expect(prims, hasLength(2));
       expect(prims.every((p) => p is CadFill), isTrue);
+    });
+
+    test('a band knows how thick it is, also in a block', () {
+      const line = CadPolyline(
+        _p,
+        constantWidth: 0.5,
+        vertices: [CadPolylineVertex(5000, 0), CadPolylineVertex(5100, 0)],
+      );
+      final own = _model([line]).single as CadFill;
+      expect(own.isBand, isTrue);
+      expect(own.thickness, closeTo(0.5, 0.01));
+      const ring = CadPolyline(
+        _p,
+        closed: true,
+        constantWidth: 0.5,
+        vertices: [
+          CadPolylineVertex(0, 0, bulge: 1),
+          CadPolylineVertex(100, 0, bulge: 1),
+        ],
+      );
+      final whole = _model([ring]).single as CadFill;
+      expect(whole.isBand, isTrue);
+      expect(whole.thickness, closeTo(0.5, 0.01));
+      expect(
+        CadFill('0', 0, [
+          Float64List.fromList([1, 1, 1, 1]),
+        ]).thickness,
+        0,
+      );
     });
 
     test('a wide arc is one band whose edges stay on their circles', () {
