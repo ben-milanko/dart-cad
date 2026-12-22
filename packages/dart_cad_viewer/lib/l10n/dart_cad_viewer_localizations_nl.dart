@@ -263,6 +263,21 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get entityImage => 'Afbeelding';
 
   @override
+  String get entityWipeout => 'Afdekking';
+
+  @override
+  String get entityMultiline => 'Multilijn';
+
+  @override
+  String get entityConstructionLine => 'Constructielijn';
+
+  @override
+  String get entityRay => 'Straal';
+
+  @override
+  String get entityTolerance => 'Tolerantie';
+
+  @override
   String get commandLine => 'Lijn';
 
   @override
@@ -828,4 +843,45 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Gripbewerking';
+
+  @override
+  String get promptAreaObject => 'Selecteer een gesloten object';
+
+  @override
+  String get keywordObject => 'Object';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Oppervlakte $area, omtrek $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Totale oppervlakte $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'Dat object is niet gesloten en heeft dus geen oppervlakte.';
+
+  @override
+  String get helpArea => 'Een oppervlakte en de omtrek meten';
+
+  @override
+  String get helpFind => 'Tekst zoeken in de tekening';
+
+  @override
+  String get findHint => 'Tekst zoeken';
+
+  @override
+  String get findNoMatches => 'Geen resultaten';
+
+  @override
+  String get findPrevious => 'Vorig resultaat (Shift+Enter)';
+
+  @override
+  String get findNext => 'Volgend resultaat (Enter)';
+
+  @override
+  String get findClose => 'Sluiten (Esc)';
 }

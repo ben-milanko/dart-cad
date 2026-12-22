@@ -262,6 +262,21 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get entityImage => 'छवि';
 
   @override
+  String get entityWipeout => 'वाइपआउट';
+
+  @override
+  String get entityMultiline => 'मल्टीलाइन';
+
+  @override
+  String get entityConstructionLine => 'निर्माण रेखा';
+
+  @override
+  String get entityRay => 'किरण';
+
+  @override
+  String get entityTolerance => 'सहनशीलता';
+
+  @override
   String get commandLine => 'रेखा';
 
   @override
@@ -828,4 +843,45 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'ग्रिप संपादन';
+
+  @override
+  String get promptAreaObject => 'बंद ऑब्जेक्ट चुनें';
+
+  @override
+  String get keywordObject => 'ऑब्जेक्ट';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'क्षेत्रफल $area, परिमाप $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'कुल क्षेत्रफल $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'यह ऑब्जेक्ट बंद नहीं है, इसलिए इसका क्षेत्रफल नहीं है।';
+
+  @override
+  String get helpArea => 'क्षेत्रफल और परिमाप मापें';
+
+  @override
+  String get helpFind => 'ड्रॉइंग में टेक्स्ट खोजें';
+
+  @override
+  String get findHint => 'टेक्स्ट खोजें';
+
+  @override
+  String get findNoMatches => 'कोई मिलान नहीं';
+
+  @override
+  String get findPrevious => 'पिछला मिलान (Shift+Enter)';
+
+  @override
+  String get findNext => 'अगला मिलान (Enter)';
+
+  @override
+  String get findClose => 'बंद करें (Esc)';
 }

@@ -583,6 +583,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get editText => '编辑文字';
+
+  @override
+  String get cut => '剪切';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1160,4 +1163,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get editText => '編輯文字';
+
+  @override
+  String get cut => '剪下';
 }

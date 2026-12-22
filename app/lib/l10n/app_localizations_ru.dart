@@ -602,4 +602,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get editText => 'Редактировать текст';
+
+  @override
+  String get cut => 'Вырезать';
 }

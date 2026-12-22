@@ -599,4 +599,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get editText => 'Edytuj tekst';
+
+  @override
+  String get cut => 'Wytnij';
 }

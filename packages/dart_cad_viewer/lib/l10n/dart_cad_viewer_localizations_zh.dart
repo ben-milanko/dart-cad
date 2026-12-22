@@ -261,6 +261,21 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get entityImage => '图像';
 
   @override
+  String get entityWipeout => '区域覆盖';
+
+  @override
+  String get entityMultiline => '多线';
+
+  @override
+  String get entityConstructionLine => '构造线';
+
+  @override
+  String get entityRay => '射线';
+
+  @override
+  String get entityTolerance => '公差';
+
+  @override
   String get commandLine => '直线';
 
   @override
@@ -805,6 +820,46 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => '夹点编辑';
+
+  @override
+  String get promptAreaObject => '选择闭合对象';
+
+  @override
+  String get keywordObject => '对象';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return '面积 $area，周长 $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return '总面积 $area';
+  }
+
+  @override
+  String get noteAreaNotClosed => '该对象未闭合，因此没有面积。';
+
+  @override
+  String get helpArea => '测量面积和周长';
+
+  @override
+  String get helpFind => '在图形中查找文字';
+
+  @override
+  String get findHint => '查找文字';
+
+  @override
+  String get findNoMatches => '无匹配项';
+
+  @override
+  String get findPrevious => '上一个匹配项 (Shift+Enter)';
+
+  @override
+  String get findNext => '下一个匹配项 (Enter)';
+
+  @override
+  String get findClose => '关闭 (Esc)';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1058,6 +1113,21 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get entityImage => '影像';
+
+  @override
+  String get entityWipeout => '遮蔽';
+
+  @override
+  String get entityMultiline => '複線';
+
+  @override
+  String get entityConstructionLine => '建構線';
+
+  @override
+  String get entityRay => '射線';
+
+  @override
+  String get entityTolerance => '公差';
 
   @override
   String get commandLine => '線';
@@ -1604,4 +1674,44 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get undoGripEdit => '掣點編輯';
+
+  @override
+  String get promptAreaObject => '選取封閉物件';
+
+  @override
+  String get keywordObject => '物件';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return '面積 $area，周長 $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return '總面積 $area';
+  }
+
+  @override
+  String get noteAreaNotClosed => '此物件未封閉，因此沒有面積。';
+
+  @override
+  String get helpArea => '測量面積和周長';
+
+  @override
+  String get helpFind => '在圖面中尋找文字';
+
+  @override
+  String get findHint => '尋找文字';
+
+  @override
+  String get findNoMatches => '沒有相符項目';
+
+  @override
+  String get findPrevious => '上一個相符項目 (Shift+Enter)';
+
+  @override
+  String get findNext => '下一個相符項目 (Enter)';
+
+  @override
+  String get findClose => '關閉 (Esc)';
 }

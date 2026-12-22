@@ -591,6 +591,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editText => 'Edit text';
+
+  @override
+  String get cut => 'Cut';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1176,6 +1179,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get editText => 'Edit text';
+
+  @override
+  String get cut => 'Cut';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -1761,4 +1767,7 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get editText => 'Edit text';
+
+  @override
+  String get cut => 'Cut';
 }

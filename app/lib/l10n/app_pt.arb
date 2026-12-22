@@ -151,5 +151,6 @@
   "propPointY": "Y",
   "propExtentsMin": "Extensão mín.",
   "propExtentsMax": "Extensão máx.",
-  "editText": "Editar texto"
+  "editText": "Editar texto",
+  "cut": "Recortar"
 }

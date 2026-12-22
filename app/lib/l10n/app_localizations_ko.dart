@@ -584,4 +584,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get editText => '문자 편집';
+
+  @override
+  String get cut => '잘라내기';
 }

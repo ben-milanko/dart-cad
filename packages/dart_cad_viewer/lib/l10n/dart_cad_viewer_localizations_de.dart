@@ -263,6 +263,21 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get entityImage => 'Bild';
 
   @override
+  String get entityWipeout => 'Abdeckung';
+
+  @override
+  String get entityMultiline => 'Multilinie';
+
+  @override
+  String get entityConstructionLine => 'Konstruktionslinie';
+
+  @override
+  String get entityRay => 'Strahl';
+
+  @override
+  String get entityTolerance => 'Toleranz';
+
+  @override
   String get commandLine => 'Linie';
 
   @override
@@ -830,4 +845,45 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Griffbearbeitung';
+
+  @override
+  String get promptAreaObject => 'Geschlossenes Objekt wählen';
+
+  @override
+  String get keywordObject => 'Objekt';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Fläche $area, Umfang $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Gesamtfläche $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'Dieses Objekt ist nicht geschlossen und hat daher keine Fläche.';
+
+  @override
+  String get helpArea => 'Fläche und Umfang messen';
+
+  @override
+  String get helpFind => 'Text in der Zeichnung suchen';
+
+  @override
+  String get findHint => 'Text suchen';
+
+  @override
+  String get findNoMatches => 'Keine Treffer';
+
+  @override
+  String get findPrevious => 'Vorheriger Treffer (Shift+Enter)';
+
+  @override
+  String get findNext => 'Nächster Treffer (Enter)';
+
+  @override
+  String get findClose => 'Schließen (Esc)';
 }

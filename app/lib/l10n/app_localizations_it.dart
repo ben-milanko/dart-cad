@@ -591,4 +591,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get editText => 'Modifica testo';
+
+  @override
+  String get cut => 'Taglia';
 }
