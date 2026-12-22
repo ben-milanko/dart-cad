@@ -8,11 +8,29 @@ class TriMesh {
 
   final List<CadVec3> points;
 
+  /// [meshes] as one, with their faces numbered on from each other.
+  factory TriMesh.joined(Iterable<TriMesh> meshes) {
+    final points = <CadVec3>[];
+    final triangles = <int>[], faces = <int>[];
+    var next = 0;
+    for (final m in meshes) {
+      final at = points.length;
+      points.addAll(m.points);
+      triangles.addAll([for (final i in m.triangles) i + at]);
+      faces.addAll([for (final f in m.faces) f + next]);
+      next += m.faceCount;
+    }
+    return TriMesh(points, triangles, faces);
+  }
+
   /// Three indexes into [points] for each triangle.
   final List<int> triangles;
 
   /// The face each triangle belongs to: a flat side, or one side of a bend.
   final List<int> faces;
+
+  /// One more than the highest number in [faces].
+  int get faceCount => faces.fold(0, (n, f) => math.max(n, f + 1));
 
   int get triangleCount => triangles.length ~/ 3;
 

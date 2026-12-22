@@ -202,7 +202,7 @@ class SheetFlange {
     },
     'allowance': ?allowance,
     'unbent': unbent,
-    'holes': [for (final h in holes) _loopJson(h)],
+    'holes': [for (final h in holes) loopToJson(h)],
     'flanges': [for (final f in flanges) f.toJson()],
   };
 
@@ -236,7 +236,7 @@ class SheetFlange {
       ),
       allowance: maybe(m['allowance']),
       unbent: m['unbent'] as bool,
-      holes: [for (final h in m['holes'] as List) _loopFrom(h)],
+      holes: [for (final h in m['holes'] as List) loopFromJson(h)],
       flanges: [for (final f in m['flanges'] as List) _from(f)],
     );
   }
@@ -500,8 +500,8 @@ class SheetMetalPart {
     'thickness': thickness,
     'radius': radius,
     'rule': rule.toJson(),
-    'outline': _loopJson(outline),
-    'holes': [for (final h in holes) _loopJson(h)],
+    'outline': loopToJson(outline),
+    'holes': [for (final h in holes) loopToJson(h)],
     'flanges': [for (final f in flanges) f.toJson()],
   };
 
@@ -514,11 +514,11 @@ class SheetMetalPart {
         throw const FormatException('Not a sheet metal part this app knows');
       }
       return SheetMetalPart(
-        outline: _loopFrom(m['outline']),
+        outline: loopFromJson(m['outline']),
         thickness: _number(m['thickness']),
         radius: _number(m['radius']),
         rule: BendRule.fromJson(m['rule']),
-        holes: [for (final h in m['holes'] as List) _loopFrom(h)],
+        holes: [for (final h in m['holes'] as List) loopFromJson(h)],
         flanges: [for (final f in m['flanges'] as List) SheetFlange._from(f)],
       );
     } on TypeError {
@@ -1246,19 +1246,6 @@ class SheetMetalPart {
 }
 
 double _number(Object? v) => (v as num).toDouble();
-
-List<List<double>> _loopJson(Loop loop) => [
-  for (final v in loop) [v.x, v.y, if (v.bulge != 0) v.bulge],
-];
-
-Loop _loopFrom(Object? json) => [
-  for (final v in (json as List).cast<List<Object?>>())
-    CadPolylineVertex(
-      _number(v[0]),
-      _number(v[1]),
-      bulge: v.length > 2 ? _number(v[2]) : 0,
-    ),
-];
 
 /// A flat piece with its edges trimmed and its reliefs cut.
 class _Piece {

@@ -1,0 +1,321 @@
+import 'package:cad_solid/cad_solid.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_l10n.dart';
+
+/// Asks before dropping an unsaved part. True to go ahead.
+Future<bool> askDiscard(BuildContext context) async {
+  final l = appL10n(context);
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l.discardTitle),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l.discard),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
+}
+
+/// The page around a 3D part: its view and standard directions, undo, a
+/// file menu, and a panel beside the view, or below it on a phone.
+class PartScaffold extends StatelessWidget {
+  const PartScaffold({
+    super.key,
+    required this.title,
+    required this.view,
+    required this.message,
+    required this.onUndo,
+    required this.onRedo,
+    required this.onSave,
+    required this.menu,
+    required this.panel,
+    this.footer,
+    this.onTap,
+  });
+
+  final String title;
+  final CadPartController view;
+
+  /// What went wrong last, shown above the view.
+  final String? message;
+  final VoidCallback? onUndo, onRedo;
+  final VoidCallback onSave;
+  final List<Widget> menu;
+  final Widget panel;
+
+  /// Controls over the bottom of the view.
+  final Widget? footer;
+
+  /// See [CadPartView.onTap].
+  final ValueChanged<Offset>? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = appL10n(context);
+    final theme = Theme.of(context);
+    final wide = MediaQuery.sizeOf(context).width >= 720;
+    final dark = theme.brightness == Brightness.dark;
+    final message = this.message;
+
+    final stack = Stack(
+      children: [
+        Positioned.fill(
+          child: CadPartView(
+            controller: view,
+            background: theme.colorScheme.surfaceContainerLowest,
+            edgeColor: dark ? const Color(0xFF0B1118) : const Color(0xFF1B2733),
+            onTap: onTap,
+          ),
+        ),
+        PositionedDirectional(
+          top: 8,
+          start: 8,
+          end: 8,
+          child: Wrap(
+            spacing: 4,
+            children: [
+              for (final (label, camera) in [
+                (l.sheetView3d, const OrbitCamera()),
+                (l.sheetViewTop, OrbitCamera.top),
+                (l.sheetViewFront, OrbitCamera.front),
+                (l.sheetViewRight, OrbitCamera.right),
+              ])
+                TextButton(
+                  onPressed: () => view.fit(camera),
+                  child: Text(label),
+                ),
+            ],
+          ),
+        ),
+        if (footer != null)
+          PositionedDirectional(bottom: 8, start: 16, end: 16, child: footer!),
+      ],
+    );
+
+    void undo() => onUndo?.call();
+    void redo() => onRedo?.call();
+    return CallbackShortcuts(
+      bindings: {
+        for (final meta in [true, false]) ...{
+          SingleActivator(LogicalKeyboardKey.keyZ, meta: meta, control: !meta):
+              undo,
+          SingleActivator(
+            LogicalKeyboardKey.keyZ,
+            meta: meta,
+            control: !meta,
+            shift: true,
+          ): redo,
+          SingleActivator(LogicalKeyboardKey.keyS, meta: meta, control: !meta):
+              onSave,
+        },
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(title),
+          actions: [
+            IconButton(
+              tooltip: l.undo,
+              icon: const Icon(Icons.undo),
+              onPressed: onUndo,
+            ),
+            IconButton(
+              tooltip: l.redo,
+              icon: const Icon(Icons.redo),
+              onPressed: onRedo,
+            ),
+            MenuAnchor(
+              menuChildren: menu,
+              builder: (context, menu, _) => IconButton(
+                tooltip: l.fileMenu,
+                icon: const Icon(Icons.folder_open),
+                onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+        body: Column(
+          children: [
+            if (message != null)
+              Material(
+                color: theme.colorScheme.errorContainer,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  child: Text(
+                    message,
+                    style: TextStyle(color: theme.colorScheme.onErrorContainer),
+                  ),
+                ),
+              ),
+            Expanded(
+              child: Flex(
+                direction: wide ? Axis.horizontal : Axis.vertical,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: stack),
+                  if (wide)
+                    const VerticalDivider(width: 1)
+                  else
+                    const Divider(height: 1),
+                  if (wide)
+                    SizedBox(width: 360, child: panel)
+                  else
+                    Expanded(child: panel),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// An entry of [PartScaffold.menu].
+class PartMenuItem extends StatelessWidget {
+  const PartMenuItem(this.icon, this.label, this.onPressed, {super.key});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => MenuItemButton(
+    leadingIcon: Icon(icon, size: 18),
+    onPressed: onPressed,
+    child: Text(label),
+  );
+}
+
+/// A heading in a part's panel.
+class PanelHeader extends StatelessWidget {
+  const PanelHeader(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+  );
+}
+
+/// A label with a value or control beside it.
+class PanelRow extends StatelessWidget {
+  const PanelRow(this.label, this.child, {super.key});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+    child: Row(
+      children: [
+        Expanded(flex: 5, child: Text(label)),
+        const SizedBox(width: 8),
+        Expanded(flex: 4, child: child),
+      ],
+    ),
+  );
+}
+
+/// A number to edit. Give it a key that changes with what it belongs to.
+class PanelNumber extends StatelessWidget {
+  const PanelNumber(this.label, this.value, this.onSubmit, {super.key});
+
+  final String label;
+  final double value;
+  final ValueChanged<double> onSubmit;
+
+  @override
+  Widget build(BuildContext context) => PanelRow(
+    label,
+    NumberField(label: label, value: value, onSubmit: onSubmit),
+  );
+}
+
+/// A number that commits on Enter or when focus leaves.
+class NumberField extends StatefulWidget {
+  const NumberField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onSubmit,
+  });
+
+  final String label;
+  final double value;
+  final ValueChanged<double> onSubmit;
+
+  @override
+  State<NumberField> createState() => _NumberFieldState();
+}
+
+class _NumberFieldState extends State<NumberField> {
+  late final _text = TextEditingController(text: _shown);
+  final _focus = FocusNode();
+
+  /// Up to four decimals, without trailing zeros. A period in every
+  /// language, like the other fields a value is typed in.
+  String get _shown {
+    final s = widget.value.toStringAsFixed(4);
+    return s.replaceFirst(RegExp(r'\.?0+$'), '');
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() {
+      if (!_focus.hasFocus) _commit();
+    });
+  }
+
+  @override
+  void didUpdateWidget(NumberField old) {
+    super.didUpdateWidget(old);
+    if (!_focus.hasFocus) _text.text = _shown;
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _commit() {
+    final text = _text.text.trim();
+    if (text == _shown) return;
+    final v = double.tryParse(text);
+    if (v != null && v.isFinite) widget.onSubmit(v);
+    // Refused, or not a number: back to what the part has.
+    if (mounted) _text.text = _shown;
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: _text,
+    focusNode: _focus,
+    textDirection: TextDirection.ltr,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]'))],
+    decoration: const InputDecoration(isDense: true),
+    onSubmitted: (_) => _commit(),
+  );
+}

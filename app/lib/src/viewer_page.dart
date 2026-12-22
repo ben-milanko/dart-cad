@@ -27,6 +27,8 @@ import 'recent_files.dart';
 import 'safe_save.dart';
 import 'sheet_metal_model.dart';
 import 'sheet_metal_page.dart';
+import 'solid_model.dart';
+import 'solids_page.dart';
 import 'shx_fonts.dart';
 import 'sibling_files.dart';
 import 'text_prompt.dart';
@@ -90,8 +92,9 @@ class _ViewerPageState extends State<ViewerPage> {
   /// Entities copied with Cmd/Ctrl+C, pasted with Cmd/Ctrl+V.
   CadClipboard? _clipboard;
 
-  /// The sheet metal part last worked on, to come back to.
+  /// The sheet metal part and the solids last worked on, to come back to.
   SheetMetalModel? _part;
+  SolidModel? _solids;
 
   late final AppLifecycleListener _lifecycle;
   late final void Function() _removeUnloadGuard;
@@ -118,7 +121,9 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   bool get _unsaved =>
-      (_controller?.session.dirty ?? false) || (_part?.dirty ?? false);
+      (_controller?.session.dirty ?? false) ||
+      (_part?.dirty ?? false) ||
+      (_solids?.dirty ?? false);
 
   /// Desktop: the window is closing or the app is quitting.
   Future<AppExitResponse> _exitRequested() async =>
@@ -237,6 +242,7 @@ class _ViewerPageState extends State<ViewerPage> {
       _path = path;
       _lossyPath = lossy ? path : null;
       _part = null;
+      _solids = null;
     });
     old?.dispose();
     WidgetsBinding.instance.addPostFrameCallback(
@@ -247,11 +253,27 @@ class _ViewerPageState extends State<ViewerPage> {
   AppLocalizations get _l => appL10n(context);
 
   /// A controller for [d] speaking the UI language.
-  CadViewController _controllerFor(CadDrawing d) => CadViewController(
-    d,
-    darkBackground: _controller?.darkBackground ?? true,
-    strings: cadL10n(context),
-  )..hostCommands.addAll({'SHEETMETAL': _sheetMetal, 'SM': _sheetMetal});
+  CadViewController _controllerFor(CadDrawing d) =>
+      CadViewController(
+          d,
+          darkBackground: _controller?.darkBackground ?? true,
+          strings: cadL10n(context),
+        )
+        ..hostCommands.addAll({
+          for (final n in ['SHEETMETAL', 'SM']) n: _sheetMetal,
+          for (final n in ['SOLIDS', '3D']) n: _openSolids,
+          for (final (kind, names) in [
+            (SolidKind.box, ['BOX']),
+            (SolidKind.wedge, ['WEDGE', 'WE']),
+            (SolidKind.cylinder, ['CYLINDER', 'CYL']),
+            (SolidKind.cone, ['CONE']),
+            (SolidKind.sphere, ['SPHERE']),
+            (SolidKind.torus, ['TORUS', 'TOR']),
+            (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
+            (SolidKind.revolution, ['REVOLVE', 'REV']),
+          ])
+            for (final n in names) n: () => _openSolids(kind),
+        });
 
   /// Opens the sheet metal page on the selected outline, or on the part
   /// last worked on when nothing is selected.
@@ -293,6 +315,44 @@ class _ViewerPageState extends State<ViewerPage> {
           name: baseNameWithoutExtension(_name ?? _l.untitled),
           onOpen: (m) => _part = m,
           onPlace: (flat) => _placeFlat(c, flat),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {}); // the unsaved state may have changed
+    _focusCanvas();
+  }
+
+  /// Opens the page of solids, adding one of [kind] first if given. The
+  /// outlines selected in the drawing can be extruded and revolved there.
+  Future<void> _openSolids([SolidKind? kind]) async {
+    final c = _controller;
+    if (c == null) return;
+    final sketch = SolidSketch.from(c.selection);
+    if (sketch == null && (kind?.hasOutline ?? false)) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(_l.solidNeedsOutline)));
+      return;
+    }
+    final m = _solids ??= SolidModel(units: c.drawing.units);
+    switch (kind) {
+      case null:
+        break;
+      case SolidKind.extrusion:
+        m.extrude(sketch!);
+      case SolidKind.revolution:
+        m.revolve(sketch!);
+      default:
+        m.add(kind);
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => SolidsPage(
+          model: m,
+          name: baseNameWithoutExtension(_name ?? _l.untitled),
+          sketch: sketch,
+          onOpen: (m) => _solids = m,
         ),
       ),
     );
@@ -827,6 +887,7 @@ class _ViewerPageState extends State<ViewerPage> {
       _name = null;
       _error = null;
       _part = null;
+      _solids = null;
     });
     old?.dispose();
   }
@@ -1188,10 +1249,24 @@ class _ViewerPageState extends State<ViewerPage> {
     );
   }
 
-  Widget _sheetMetalButton() => IconButton(
-    tooltip: '${_l.sheetMetal} (SM)',
-    icon: const Icon(Icons.view_in_ar),
-    onPressed: _sheetMetal,
+  Widget _threeDButton() => MenuAnchor(
+    menuChildren: [
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.view_in_ar, size: 18),
+        onPressed: _openSolids,
+        child: Text('${_l.solids} (3D)'),
+      ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.layers_outlined, size: 18),
+        onPressed: _sheetMetal,
+        child: Text('${_l.sheetMetal} (SM)'),
+      ),
+    ],
+    builder: (context, menu, _) => IconButton(
+      tooltip: '3D',
+      icon: const Icon(Icons.view_in_ar),
+      onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+    ),
   );
 
   List<Widget> _wideActions(CadViewController c, {required bool roomy}) => [
@@ -1220,7 +1295,7 @@ class _ViewerPageState extends State<ViewerPage> {
         icon: const Icon(Icons.find_in_page_outlined),
         onPressed: _find,
       ),
-    if (c.editable) _sheetMetalButton(),
+    if (c.editable) _threeDButton(),
     _DisplayMenu(controller: c),
     _InfoButton(controller: c, onPressed: _info),
     IconButton(
@@ -1233,7 +1308,7 @@ class _ViewerPageState extends State<ViewerPage> {
   ];
 
   List<Widget> _compactActions(CadViewController c) => [
-    if (c.editable) _sheetMetalButton(),
+    if (c.editable) _threeDButton(),
     _InfoButton(controller: c, onPressed: _info),
     _DisplayMenu(controller: c),
   ];

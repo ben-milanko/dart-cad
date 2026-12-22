@@ -45,6 +45,16 @@ class CadPartController extends ChangeNotifier {
     notifyListeners();
   }
 
+  int? Function(int face)? _faceColor;
+
+  /// The colour of each face as 0xRRGGBB, by its number in the mesh; null,
+  /// or for a face, means the view's own colour.
+  int? Function(int face)? get faceColor => _faceColor;
+  set faceColor(int? Function(int face)? f) {
+    _faceColor = f;
+    notifyListeners();
+  }
+
   OrbitCamera _camera = const OrbitCamera();
   OrbitCamera get camera => _camera;
   set camera(OrbitCamera c) {
@@ -58,7 +68,7 @@ class CadPartController extends ChangeNotifier {
   /// Moves and zooms to show the whole part, from the direction of [from]
   /// or the present one.
   void fit([OrbitCamera? from]) {
-    _fitted = !_size.isEmpty;
+    _fitted = !_size.isEmpty && mesh.points.isNotEmpty;
     camera = (from ?? _camera).fit(mesh, _size.width, _size.height);
   }
 
@@ -66,7 +76,7 @@ class CadPartController extends ChangeNotifier {
   /// part to it.
   void _attach(Size size) {
     _size = size;
-    if (!_fitted && !size.isEmpty) {
+    if (!_fitted && !size.isEmpty && mesh.points.isNotEmpty) {
       _fitted = true;
       _camera = _camera.fit(mesh, size.width, size.height);
     }
@@ -76,6 +86,10 @@ class CadPartController extends ChangeNotifier {
     final v = _camera.project(p, _size.width, _size.height);
     return Offset(v.x, v.y);
   }
+
+  /// The number of the face seen at [at], or null off the part.
+  int? faceAt(Offset at) =>
+      _renderer.faceAt(_camera, at.dx, at.dy, _size.width, _size.height);
 
   /// The edge drawn nearest [at], within [reach] pixels. Of edges about as
   /// near, the one closest to the viewer.
@@ -123,6 +137,7 @@ class CadPartView extends StatefulWidget {
     this.accentColor = const Color(0xFFFF9800),
     this.focusNode,
     this.autofocus = true,
+    this.onTap,
   });
 
   final CadPartController controller;
@@ -132,6 +147,10 @@ class CadPartView extends StatefulWidget {
   final Color accentColor;
   final FocusNode? focusNode;
   final bool autofocus;
+
+  /// Called with where a click was, after it has picked an edge or cleared
+  /// the selection.
+  final ValueChanged<Offset>? onTap;
 
   @override
   State<CadPartView> createState() => _CadPartViewState();
@@ -203,6 +222,7 @@ class _CadPartViewState extends State<CadPartView> {
       w,
       h,
       smooth,
+      _c.faceColor,
       widget.color,
       widget.edgeColor,
     );
@@ -213,6 +233,7 @@ class _CadPartViewState extends State<CadPartView> {
       w,
       h,
       color: widget.color.toARGB32() & 0xFFFFFF,
+      faceColor: _c.faceColor,
       edgeColor: widget.edgeColor.toARGB32() & 0xFFFFFF,
       smooth: smooth,
     );
@@ -321,10 +342,13 @@ class _CadPartViewState extends State<CadPartView> {
                 onPointerSignal: _signal,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTapUp: (d) => _c.selected = _c.edgeAt(
-                    d.localPosition,
-                    reach: d.kind == PointerDeviceKind.touch ? 24 : 12,
-                  ),
+                  onTapUp: (d) {
+                    _c.selected = _c.edgeAt(
+                      d.localPosition,
+                      reach: d.kind == PointerDeviceKind.touch ? 24 : 12,
+                    );
+                    widget.onTap?.call(d.localPosition);
+                  },
                   onDoubleTap: _c.fit,
                   child: RawGestureDetector(
                     gestures: {

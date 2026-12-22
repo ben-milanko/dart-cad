@@ -163,6 +163,9 @@ class MeshRenderer {
 
   /// A picture of [width] by [height] pixels. Colours are 0xRRGGBB.
   ///
+  /// [faceColor] gives the colour of a face by its number in
+  /// [TriMesh.faces], or null for [color].
+  ///
   /// With [smooth], edges are softened by drawing at twice the size, which
   /// takes about four times as long.
   MeshImage render(
@@ -170,15 +173,19 @@ class MeshRenderer {
     int width,
     int height, {
     int color = 0x9fb4cc,
+    int? Function(int face)? faceColor,
     int edgeColor = 0x1b2733,
     bool smooth = false,
   }) {
-    if (!smooth) return _render(camera, width, height, color, edgeColor, 1);
+    if (!smooth) {
+      return _render(camera, width, height, color, faceColor, edgeColor, 1);
+    }
     final big = _render(
       camera.copyWith(scale: camera.scale * 2),
       width * 2,
       height * 2,
       color,
+      faceColor,
       edgeColor,
       2,
     );
@@ -209,13 +216,13 @@ class MeshRenderer {
     int width,
     int height,
     int color,
+    int? Function(int face)? faceColor,
     int edgeColor,
     int lineWidth,
   ) {
     final depth = Float32List(width * height)
       ..fillRange(0, width * height, double.negativeInfinity);
     final bytes = Uint8List(width * height * 4);
-    final red = color >> 16 & 255, green = color >> 8 & 255, blue = color & 255;
 
     // Lit from over the viewer's left shoulder, so every side that shows
     // gets some light and no two sides of a corner look the same.
@@ -236,6 +243,9 @@ class MeshRenderer {
     }
 
     for (var i = 0; i < mesh.triangles.length; i += 3) {
+      final paint = faceColor?.call(mesh.faces[i ~/ 3]) ?? color;
+      final red = paint >> 16 & 255;
+      final green = paint >> 8 & 255, blue = paint & 255;
       var a = view[mesh.triangles[i]];
       var b = view[mesh.triangles[i + 1]];
       final c = view[mesh.triangles[i + 2]];
@@ -324,6 +334,38 @@ class MeshRenderer {
       }
     }
     return MeshImage._(width, height, bytes, depth);
+  }
+
+  /// The face nearest the viewer at [x], [y] pixels in a view of [width] by
+  /// [height], or null off the part.
+  int? faceAt(
+    OrbitCamera camera,
+    double x,
+    double y,
+    double width,
+    double height,
+  ) {
+    int? face;
+    var near = double.negativeInfinity;
+    final view = [
+      for (final p in mesh.points) camera.project(p, width, height),
+    ];
+    for (var i = 0; i < mesh.triangles.length; i += 3) {
+      final a = view[mesh.triangles[i]], b = view[mesh.triangles[i + 1]];
+      final c = view[mesh.triangles[i + 2]];
+      final area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+      if (area.abs() < 1e-9) continue;
+      final u = ((c.x - b.x) * (y - b.y) - (c.y - b.y) * (x - b.x)) / area;
+      final v = ((a.x - c.x) * (y - c.y) - (a.y - c.y) * (x - c.x)) / area;
+      final w = 1 - u - v;
+      if (u < 0 || v < 0 || w < 0) continue;
+      final z = a.z * u + b.z * v + c.z * w;
+      if (z > near) {
+        near = z;
+        face = mesh.faces[i ~/ 3];
+      }
+    }
+    return face;
   }
 
   static double _min3(double a, double b, double c) =>
