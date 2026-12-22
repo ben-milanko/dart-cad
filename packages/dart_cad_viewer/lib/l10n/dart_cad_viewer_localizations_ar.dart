@@ -379,10 +379,11 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get helpTrim => 'قص الكائنات عند تقاطعاتها';
 
   @override
-  String get helpExtend => 'تمديد الخطوط إلى أقرب حد';
+  String get helpExtend => 'تمديد الخطوط والأقواس والخطوط المتعددة إلى أقرب حد';
 
   @override
-  String get helpFillet => 'تدوير الزاوية بين خطين أو جعلها قائمة';
+  String get helpFillet =>
+      'تدوير الزاوية بين الخطوط أو الأقواس أو الدوائر أو مقاطع الخطوط المتعددة أو جعلها حادة';
 
   @override
   String get helpChamfer => 'شطف الزاوية بين خطين';
@@ -550,11 +551,14 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'حدد الخط الأول (نصف القطر $radius)';
+    return 'حدد الكائن الأول (نصف القطر $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'حدد الخط الثاني';
+  String get promptFilletSecond => 'حدد الكائن الثاني';
+
+  @override
+  String get promptChamferSecond => 'حدد الخط الثاني';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -674,17 +678,20 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get keywordCross => 'متقاطع';
 
   @override
+  String get noteOffsetNothing => 'لا يتبقى شيء من الكائن عند هذه المسافة.';
+
+  @override
   String get noteNoBoundary => 'لا يوجد حد في ذلك الاتجاه.';
 
   @override
   String get noteNoCuttingEdge => 'الكائن لا يتقاطع مع حافة قطع.';
 
   @override
-  String get noteFilletLinesOnly => 'يعمل FILLET على الخطوط فقط.';
+  String get noteFilletUnsupported =>
+      'يعمل FILLET على الخطوط والأقواس والدوائر والخطوط المتعددة ثنائية الأبعاد.';
 
   @override
-  String get noteFilletFailed =>
-      'الخطوط متوازية أو أقصر من أن تتسع لنصف القطر هذا.';
+  String get noteFilletFailed => 'لا يمكن وضع تدوير بنصف القطر هذا هناك.';
 
   @override
   String get noteChamferLinesOnly => 'يعمل CHAMFER على الخطوط فقط.';

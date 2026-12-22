@@ -382,10 +382,11 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get helpExtend =>
-      'Prolonge des lignes jusqu\'au contour le plus proche';
+      'Prolonge des lignes, arcs et polylignes jusqu\'au contour le plus proche';
 
   @override
-  String get helpFillet => 'Arrondit ou rend vif l\'angle entre deux lignes';
+  String get helpFillet =>
+      'Arrondit ou rend vif l\'angle entre des lignes, arcs, cercles ou segments de polyligne';
 
   @override
   String get helpChamfer => 'Biseaute l\'angle entre deux lignes';
@@ -567,11 +568,14 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Choisissez la première ligne (rayon $radius)';
+    return 'Choisissez le premier objet (rayon $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Choisissez la deuxième ligne';
+  String get promptFilletSecond => 'Choisissez le deuxième objet';
+
+  @override
+  String get promptChamferSecond => 'Choisissez la deuxième ligne';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -696,17 +700,22 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   String get keywordCross => 'Quadrillage';
 
   @override
+  String get noteOffsetNothing =>
+      'Il ne reste rien de l\'objet à cette distance.';
+
+  @override
   String get noteNoBoundary => 'Aucun contour dans cette direction.';
 
   @override
   String get noteNoCuttingEdge => 'L\'objet ne coupe aucune arête de coupe.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET s\'applique aux lignes.';
+  String get noteFilletUnsupported =>
+      'FILLET s\'applique aux lignes, arcs, cercles et polylignes 2D.';
 
   @override
   String get noteFilletFailed =>
-      'Les lignes sont parallèles ou trop courtes pour ce rayon.';
+      'Aucun raccord de ce rayon ne tient à cet endroit.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER s\'applique aux lignes.';

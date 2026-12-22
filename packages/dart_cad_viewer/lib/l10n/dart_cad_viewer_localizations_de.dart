@@ -379,11 +379,12 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get helpTrim => 'Objekte an Schnittpunkten stutzen';
 
   @override
-  String get helpExtend => 'Linien bis zur nächsten Grenze dehnen';
+  String get helpExtend =>
+      'Linien, Bögen und Polylinien bis zur nächsten Grenze dehnen';
 
   @override
   String get helpFillet =>
-      'Ecke zwischen zwei Linien runden oder scharf schließen';
+      'Ecke zwischen Linien, Bögen, Kreisen oder Polyliniensegmenten runden oder scharf schließen';
 
   @override
   String get helpChamfer => 'Ecke zwischen zwei Linien abschrägen';
@@ -558,11 +559,14 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Erste Linie wählen (Radius $radius)';
+    return 'Erstes Objekt wählen (Radius $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Zweite Linie wählen';
+  String get promptFilletSecond => 'Zweites Objekt wählen';
+
+  @override
+  String get promptChamferSecond => 'Zweite Linie wählen';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -683,17 +687,22 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get keywordCross => 'Kreuz';
 
   @override
+  String get noteOffsetNothing =>
+      'Bei diesem Abstand bleibt vom Objekt nichts übrig.';
+
+  @override
   String get noteNoBoundary => 'Keine Grenze in dieser Richtung.';
 
   @override
   String get noteNoCuttingEdge => 'Objekt kreuzt keine Schnittkante.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET funktioniert mit Linien.';
+  String get noteFilletUnsupported =>
+      'FILLET funktioniert mit Linien, Bögen, Kreisen und 2D-Polylinien.';
 
   @override
   String get noteFilletFailed =>
-      'Linien sind parallel oder zu kurz für diesen Radius.';
+      'Eine Abrundung mit diesem Radius passt dort nicht.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER funktioniert mit Linien.';

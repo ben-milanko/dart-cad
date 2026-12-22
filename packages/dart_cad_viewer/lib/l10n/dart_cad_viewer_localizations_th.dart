@@ -378,10 +378,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get helpTrim => 'ตัดวัตถุที่จุดตัด';
 
   @override
-  String get helpExtend => 'ต่อเส้นไปยังขอบเขตที่ใกล้ที่สุด';
+  String get helpExtend =>
+      'ต่อเส้นตรง ส่วนโค้ง และโพลีไลน์ไปยังขอบเขตที่ใกล้ที่สุด';
 
   @override
-  String get helpFillet => 'ทำมุมโค้งหรือมุมฉากระหว่างสองเส้น';
+  String get helpFillet =>
+      'ทำมุมโค้งหรือมุมแหลมระหว่างเส้นตรง ส่วนโค้ง วงกลม หรือส่วนของโพลีไลน์';
 
   @override
   String get helpChamfer => 'ลบมุมเฉียงระหว่างสองเส้น';
@@ -551,11 +553,14 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'เลือกเส้นแรก (รัศมี $radius)';
+    return 'เลือกวัตถุแรก (รัศมี $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'เลือกเส้นที่สอง';
+  String get promptFilletSecond => 'เลือกวัตถุที่สอง';
+
+  @override
+  String get promptChamferSecond => 'เลือกเส้นที่สอง';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -675,16 +680,20 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get keywordCross => 'ไขว้';
 
   @override
+  String get noteOffsetNothing => 'ไม่มีส่วนใดของวัตถุเหลืออยู่ที่ระยะนั้น';
+
+  @override
   String get noteNoBoundary => 'ไม่มีขอบเขตในทิศทางนั้น';
 
   @override
   String get noteNoCuttingEdge => 'วัตถุไม่ได้ตัดผ่านขอบตัด';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET ใช้ได้กับเส้นตรงเท่านั้น';
+  String get noteFilletUnsupported =>
+      'FILLET ใช้ได้กับเส้นตรง ส่วนโค้ง วงกลม และโพลีไลน์ 2D';
 
   @override
-  String get noteFilletFailed => 'เส้นขนานกันหรือสั้นเกินไปสำหรับรัศมีนั้น';
+  String get noteFilletFailed => 'มุมโค้งรัศมีนั้นใส่ตรงนั้นไม่ได้';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER ใช้ได้กับเส้นตรงเท่านั้น';
