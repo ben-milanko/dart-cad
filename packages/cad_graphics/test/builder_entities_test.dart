@@ -1094,6 +1094,27 @@ void main() {
       expect(dl.unitsPerMm, isNull);
     });
 
+    test('a block on its own shows the tags it asks for', () {
+      final block = CadBlock(
+        'B',
+        entities: [
+          ...model,
+          const CadAttributeDefinition(
+            _p,
+            tag: 'NO',
+            text: '7',
+            position: CadVec3(1, 1),
+            height: 1,
+          ),
+        ],
+      );
+      final b = CadDisplayListBuilder(_drawing([], blocks: {'B': block}));
+      final dl = b.buildBlock(block);
+      expect(dl.bounds.maxX, 10);
+      expect(dl.primitives.whereType<CadTextRun>().single.text, 'NO');
+      expect(b.buildModel().primitives, isEmpty);
+    });
+
     test('the first viewport is the sheet; later ones show model space', () {
       final dl = layout([
         vp(),
