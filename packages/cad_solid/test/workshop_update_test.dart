@@ -26,7 +26,7 @@ SheetMetalPart tray({
 
 /// A drawing with [part] and a sheet of it, as the app makes it.
 class Sheet {
-  Sheet(SheetMetalPart part, {bool section = false, this.turn = 0})
+  Sheet(SheetMetalPart part, {bool section = false})
     : source = PartSource.sheetMetal(part) {
     final sheet = WorkshopSheet(
       mesh: source.mesh()!,
@@ -61,7 +61,6 @@ class Sheet {
 
   final d = CadDrawing(units: CadUnits.millimeters);
   final paper = <CadEntity>[];
-  final double turn;
   PartSource source;
 
   /// Changes the part, and gives how many entities were swapped.
@@ -121,6 +120,20 @@ void main() {
       expect(s.sizes, before);
       expect(s.change(tray()), 0);
     }
+  });
+
+  test('a part that lies askew in its drawing is seen as on its page', () {
+    final s = Sheet(tray());
+    s.source = s.source.copyWith(
+      frame: frameAt(
+        const CadVec3(500, 20, 7),
+        const CadVec3(0, 0.6, 0.8),
+        const CadVec3(1, 0, 0),
+      ),
+    );
+    s.d.blocks['PART1'] = s.source.block('PART1')!;
+    s.change(tray(long: 230, wall: 36));
+    expect(s.sizes, Sheet(tray(long: 230, wall: 36)).sizes);
   });
 
   test('views, bend table and thickness are drawn again', () {
