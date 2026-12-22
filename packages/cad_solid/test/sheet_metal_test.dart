@@ -444,6 +444,33 @@ void main() {
     );
   });
 
+  test('the outline of any piece', () {
+    final p = plate(
+      flanges: [
+        const SheetFlange(edge: 3, length: 30),
+        const SheetFlange(
+          edge: 1,
+          length: 30,
+          measure: FlangeLength.tangent,
+          startMiter: math.pi / 4,
+          flanges: [
+            SheetFlange(edge: 2, length: 9, measure: FlangeLength.tangent),
+          ],
+        ),
+      ],
+    );
+    expect(p.outlineAt(const []), p.outline);
+    final w = p.outline[2].y - p.outline[1].y;
+    List<(double, double)> at(List<int> path) => [
+      for (final v in p.outlineAt(path)) (v.x, v.y),
+    ];
+    // The start of the parent's edge is the far end of X.
+    final [a, b, c, d] = at([1]);
+    expect([a, b, d], [(0.0, 0.0), (w, 0.0), (0.0, 30.0)]);
+    expect(c.$1, closeTo(w - 30, 1e-9));
+    expect(at([1, 0]).map((v) => v.$2), [0, 0, 9, 9]);
+  });
+
   test('the flat pattern as a drawing', () {
     final flat = plate(
       flanges: [

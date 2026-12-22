@@ -483,19 +483,36 @@ class _Panel extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   )
-                : Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: FilledButton.icon(
-                      onPressed: () {
-                        m.addFlange(edge.path, edge.edge);
-                        view.selected = null;
-                      },
-                      icon: const Icon(Icons.add),
-                      label: Text(l.sheetAddFlange),
-                    ),
+                : Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: () {
+                          m.addFlange(edge.path, edge.edge);
+                          view.selected = null;
+                        },
+                        icon: const Icon(Icons.add),
+                        label: Text(l.sheetAddFlange),
+                      ),
+                      OutlinedButton(
+                        onPressed: () {
+                          m.addHem(edge.path, edge.edge);
+                          view.selected = null;
+                        },
+                        child: Text(l.sheetAddHem),
+                      ),
+                    ],
                   ),
           ),
-          for (final (i, (p, f)) in flanges.indexed)
+          if (flanges.isNotEmpty)
+            ListTile(
+              dense: true,
+              selected: path.isEmpty,
+              title: Text(l.sheetBase),
+              onTap: () => m.selected = const [],
+            ),
+          for (final (i, (p, f)) in flanges.indexed) ...[
             ListTile(
               key: ValueKey('flange $i'),
               dense: true,
@@ -515,7 +532,30 @@ class _Panel extends StatelessWidget {
                   : null,
               onTap: () => m.selected = p,
             ),
-          if (path.isNotEmpty) ..._flange(context, field, row, header),
+            if (_same(p, path)) ..._flange(context, field, row),
+          ],
+          header(l.sheetHoles),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => m.addHole(round: true),
+                  icon: const Icon(Icons.circle_outlined, size: 18),
+                  label: Text(l.sheetRoundHole),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => m.addHole(round: false),
+                  icon: const Icon(Icons.rectangle_outlined, size: 18),
+                  label: Text(l.sheetRectangularHole),
+                ),
+              ],
+            ),
+          ),
+          for (final (i, h) in m.holes.indexed)
+            ..._hole(context, i, HoleSize.of(h), number, field),
           header(l.sheetFlatPattern),
           row(
             l.sheetFlatSize,
@@ -589,11 +629,63 @@ class _Panel extends StatelessWidget {
     );
   }
 
+  List<Widget> _hole(
+    BuildContext context,
+    int i,
+    HoleSize h,
+    NumberFormat number,
+    Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
+  ) {
+    final l = appL10n(context);
+    final on = m.selectedHole == i;
+    final key = ('hole', m.selected.join('.'), i);
+    return [
+      ListTile(
+        key: ValueKey('hole $i'),
+        dense: true,
+        selected: on,
+        title: Text(l.sheetHole(i + 1)),
+        subtitle: Text(
+          h.round
+              ? '⌀${number.format(h.width)}'
+              : '${number.format(h.width)} × ${number.format(h.height)}',
+        ),
+        trailing: on
+            ? IconButton(
+                tooltip: l.sheetDeleteHole,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: m.deleteHole,
+              )
+            : null,
+        onTap: () => m.selectedHole = i,
+      ),
+      if (on) ...[
+        field('X', h.x, (v) => m.updateHole(x: v), key: key),
+        field('Y', h.y, (v) => m.updateHole(y: v), key: key),
+        if (h.round)
+          field(
+            l.propDiameter,
+            h.width,
+            (v) => m.updateHole(width: v),
+            key: key,
+          )
+        else if (h.resizable) ...[
+          field(l.sheetWidth, h.width, (v) => m.updateHole(width: v), key: key),
+          field(
+            l.propHeight,
+            h.height,
+            (v) => m.updateHole(height: v),
+            key: key,
+          ),
+        ],
+      ],
+    ];
+  }
+
   List<Widget> _flange(
     BuildContext context,
     Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
     Widget Function(String, Widget) row,
-    Widget Function(String) header,
   ) {
     final l = appL10n(context);
     final path = m.selected;
@@ -632,6 +724,10 @@ class _Panel extends StatelessWidget {
 
     return [
       number(l.propLength, f.length, (v) => f.copyWith(length: v)),
+      choice(l.sheetMeasure, f.measure, {
+        FlangeLength.outside: l.sheetMeasureOutside,
+        FlangeLength.tangent: l.sheetMeasureTangent,
+      }, (v) => f.copyWith(measure: v)),
       number(
         l.propAngle,
         f.angle * 180 / math.pi,
@@ -653,6 +749,16 @@ class _Panel extends StatelessWidget {
       }, (v) => f.copyWith(position: v)),
       number(l.sheetStartInset, f.startInset, (v) => f.copyWith(startInset: v)),
       number(l.sheetEndInset, f.endInset, (v) => f.copyWith(endInset: v)),
+      number(
+        l.sheetStartMiter,
+        f.startMiter * 180 / math.pi,
+        (v) => f.copyWith(startMiter: _miter(v)),
+      ),
+      number(
+        l.sheetEndMiter,
+        f.endMiter * 180 / math.pi,
+        (v) => f.copyWith(endMiter: _miter(v)),
+      ),
       choice(
         l.sheetRelief,
         f.relief.shape,
@@ -669,6 +775,30 @@ class _Panel extends StatelessWidget {
           ),
         ),
       ),
+      if (f.relief.shape != ReliefShape.none) ...[
+        number(
+          l.sheetReliefWidth,
+          f.relief.width ?? m.part.thickness,
+          (v) => f.copyWith(
+            relief: BendRelief(
+              shape: f.relief.shape,
+              width: v,
+              depth: f.relief.depth,
+            ),
+          ),
+        ),
+        number(
+          l.sheetReliefDepth,
+          f.relief.depth ?? m.part.thickness + (f.radius ?? m.part.radius),
+          (v) => f.copyWith(
+            relief: BendRelief(
+              shape: f.relief.shape,
+              width: f.relief.width,
+              depth: v,
+            ),
+          ),
+        ),
+      ],
       SwitchListTile(
         dense: true,
         title: Text(l.sheetUnbend),
@@ -676,6 +806,14 @@ class _Panel extends StatelessWidget {
         onChanged: (v) => m.updateSelected((f) => f.copyWith(unbent: v)),
       ),
     ];
+  }
+
+  /// Degrees to radians, for an angle that narrows or widens a flange.
+  static double _miter(double degrees) {
+    if (!(degrees.abs() < 90)) {
+      throw SheetMetalException('A miter is less than 90 degrees');
+    }
+    return degrees * math.pi / 180;
   }
 
   static bool _same(List<int> a, List<int> b) => listEquals(a, b);
