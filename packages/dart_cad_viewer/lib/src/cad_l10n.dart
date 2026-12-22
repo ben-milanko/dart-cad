@@ -94,7 +94,14 @@ String commandLabel(String command, DartCadViewerLocalizations s) =>
       'TEXT' => s.commandText,
       'MTEXT' => s.entityMText,
       'POINT' => s.commandPoint,
-      'DIMLINEAR' || 'DIMALIGNED' => s.commandDimension,
+      'DIMLINEAR' ||
+      'DIMALIGNED' ||
+      'DIMRADIUS' ||
+      'DIMDIAMETER' ||
+      'DIMANGULAR' ||
+      'DIMORDINATE' ||
+      'DIMCONTINUE' ||
+      'DIMBASELINE' => s.commandDimension,
       'HATCH' => s.commandHatch,
       'MVIEW' => s.entityViewport,
       'MOVE' => s.commandMove,
@@ -147,6 +154,12 @@ String commandDescription(String name, DartCadViewerLocalizations s) =>
       'ATTDEF' => s.helpAttdef,
       'DIMLINEAR' => s.helpDimlinear,
       'DIMALIGNED' => s.helpDimaligned,
+      'DIMRADIUS' => s.helpDimradius,
+      'DIMDIAMETER' => s.helpDimdiameter,
+      'DIMANGULAR' => s.helpDimangular,
+      'DIMORDINATE' => s.helpDimordinate,
+      'DIMCONTINUE' => s.helpDimcontinue,
+      'DIMBASELINE' => s.helpDimbaseline,
       'HATCH' => s.helpHatch,
       'MVIEW' => s.helpMview,
       'STRETCH' => s.helpStretch,
@@ -252,6 +265,14 @@ String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
       'Reference' => s.keywordReference,
       'Second' => s.keywordSecond,
       'Width' => s.keywordWidth,
+      'aliGned' => s.keywordAligned,
+      'Angular' => s.keywordAngular,
+      'Ordinate' => s.keywordOrdinate,
+      'Continue' => s.keywordContinue,
+      'Baseline' => s.keywordBaseline,
+      'Select' => s.keywordSelect,
+      'Xdatum' => s.keywordXdatum,
+      'Ydatum' => s.keywordYdatum,
       _ => keyword,
     };
 

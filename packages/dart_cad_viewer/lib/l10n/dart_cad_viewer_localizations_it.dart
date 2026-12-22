@@ -1391,4 +1391,101 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
     return 'Oggetti: $countString, lunghezza totale $length';
   }
+
+  @override
+  String get helpDimradius => 'Raggio di un cerchio o arco';
+
+  @override
+  String get helpDimdiameter => 'Diametro di un cerchio o arco';
+
+  @override
+  String get helpDimangular => 'Angolo tra linee, di un arco o in un vertice';
+
+  @override
+  String get helpDimordinate => 'Coordinata X o Y di un punto';
+
+  @override
+  String get helpDimcontinue => 'Quote in serie a partire dall\'ultima';
+
+  @override
+  String get helpDimbaseline => 'Quote con la stessa origine dell\'ultima';
+
+  @override
+  String get keywordAligned => 'Allineata';
+
+  @override
+  String get keywordAngular => 'Angolare';
+
+  @override
+  String get keywordOrdinate => 'Coordinata';
+
+  @override
+  String get keywordContinue => 'Continua';
+
+  @override
+  String get keywordBaseline => 'Linea base';
+
+  @override
+  String get keywordSelect => 'Seleziona';
+
+  @override
+  String get keywordXdatum => 'Coordinata X';
+
+  @override
+  String get keywordYdatum => 'Coordinata Y';
+
+  @override
+  String get promptDimArc => 'Selezionare arco o cerchio';
+
+  @override
+  String get promptDimAngle =>
+      'Selezionare arco, cerchio o linea (Invio per indicare un vertice)';
+
+  @override
+  String get promptDimSecondLine => 'Selezionare seconda linea';
+
+  @override
+  String get promptDimVertex => 'Specificare vertice dell\'angolo';
+
+  @override
+  String get promptDimAngleFirst =>
+      'Specificare primo punto finale dell\'angolo';
+
+  @override
+  String get promptDimAngleSecond =>
+      'Specificare secondo punto finale dell\'angolo';
+
+  @override
+  String get promptDimArcLocation =>
+      'Specificare posizione dell\'arco di quota';
+
+  @override
+  String get promptDimFeature => 'Specificare il punto da quotare';
+
+  @override
+  String get promptDimLeaderEnd => 'Specificare punto finale della direttrice';
+
+  @override
+  String get promptDimSelect =>
+      'Selezionare la quota da cui continuare, vicino all\'estremità da usare';
+
+  @override
+  String get noteDimArc => 'Selezionare un arco o un cerchio.';
+
+  @override
+  String get noteDimAngle => 'Selezionare un arco, un cerchio o una linea.';
+
+  @override
+  String get noteDimLine => 'Selezionare una linea.';
+
+  @override
+  String get noteDimParallel =>
+      'Queste linee sono parallele, quindi non formano un angolo.';
+
+  @override
+  String get noteDimNone => 'Non c\'è ancora una quota da cui continuare.';
+
+  @override
+  String get noteDimContinue =>
+      'Le quote di raggio e diametro non possono essere continuate.';
 }

@@ -1361,4 +1361,97 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
     return 'Nesneler: $countString, toplam uzunluk $length';
   }
+
+  @override
+  String get helpDimradius => 'Bir dairenin veya yayın yarıçapı';
+
+  @override
+  String get helpDimdiameter => 'Bir dairenin veya yayın çapı';
+
+  @override
+  String get helpDimangular =>
+      'Çizgiler arasındaki, bir yayın veya bir köşedeki açı';
+
+  @override
+  String get helpDimordinate => 'Bir noktanın X veya Y koordinatı';
+
+  @override
+  String get helpDimcontinue => 'Son ölçüden devam eden ardışık ölçüler';
+
+  @override
+  String get helpDimbaseline => 'Son ölçüyle aynı başlangıçtan ölçüler';
+
+  @override
+  String get keywordAligned => 'Hizalı';
+
+  @override
+  String get keywordAngular => 'Açısal';
+
+  @override
+  String get keywordOrdinate => 'Koordinat';
+
+  @override
+  String get keywordContinue => 'Devam';
+
+  @override
+  String get keywordBaseline => 'Taban çizgisi';
+
+  @override
+  String get keywordSelect => 'Seç';
+
+  @override
+  String get keywordXdatum => 'X koordinatı';
+
+  @override
+  String get keywordYdatum => 'Y koordinatı';
+
+  @override
+  String get promptDimArc => 'Yay veya daire seçin';
+
+  @override
+  String get promptDimAngle =>
+      'Yay, daire veya çizgi seçin (köşe belirtmek için Enter)';
+
+  @override
+  String get promptDimSecondLine => 'İkinci çizgiyi seçin';
+
+  @override
+  String get promptDimVertex => 'Açının köşesini belirtin';
+
+  @override
+  String get promptDimAngleFirst => 'Açının ilk uç noktasını belirtin';
+
+  @override
+  String get promptDimAngleSecond => 'Açının ikinci uç noktasını belirtin';
+
+  @override
+  String get promptDimArcLocation => 'Ölçü yayının konumunu belirtin';
+
+  @override
+  String get promptDimFeature => 'Ölçülecek noktayı belirtin';
+
+  @override
+  String get promptDimLeaderEnd => 'Kılavuz çizgisinin uç noktasını belirtin';
+
+  @override
+  String get promptDimSelect =>
+      'Devam edilecek ölçüyü, kullanılacak ucun yakınından seçin';
+
+  @override
+  String get noteDimArc => 'Bir yay veya daire seçin.';
+
+  @override
+  String get noteDimAngle => 'Bir yay, daire veya çizgi seçin.';
+
+  @override
+  String get noteDimLine => 'Bir çizgi seçin.';
+
+  @override
+  String get noteDimParallel => 'Bu çizgiler paralel, aralarında açı yok.';
+
+  @override
+  String get noteDimNone => 'Henüz devam edilecek bir ölçü yok.';
+
+  @override
+  String get noteDimContinue => 'Yarıçap ve çap ölçülerinden devam edilemez.';
 }

@@ -1800,5 +1800,125 @@
         "type": "String"
       }
     }
+  },
+  "helpDimradius": "Radius of a circle or arc",
+  "@helpDimradius": {
+    "description": "Help for DIMRADIUS."
+  },
+  "helpDimdiameter": "Diameter of a circle or arc",
+  "@helpDimdiameter": {
+    "description": "Help for DIMDIAMETER."
+  },
+  "helpDimangular": "Angle between lines, of an arc or at a vertex",
+  "@helpDimangular": {
+    "description": "Help for DIMANGULAR."
+  },
+  "helpDimordinate": "X or Y coordinate of a point",
+  "@helpDimordinate": {
+    "description": "Help for DIMORDINATE (coordinates measured from the drawing's origin)."
+  },
+  "helpDimcontinue": "Dimensions in a row from the last one",
+  "@helpDimcontinue": {
+    "description": "Help for DIMCONTINUE."
+  },
+  "helpDimbaseline": "Dimensions from the same start as the last one",
+  "@helpDimbaseline": {
+    "description": "Help for DIMBASELINE."
+  },
+  "keywordAligned": "Aligned",
+  "@keywordAligned": {
+    "description": "DIMLINEAR option: a dimension parallel to its two points."
+  },
+  "keywordAngular": "Angular",
+  "@keywordAngular": {
+    "description": "DIMLINEAR option: a dimension of an angle."
+  },
+  "keywordOrdinate": "Ordinate",
+  "@keywordOrdinate": {
+    "description": "DIMLINEAR option: a dimension of the X or Y coordinate of a point."
+  },
+  "keywordContinue": "Continue",
+  "@keywordContinue": {
+    "description": "DIMLINEAR option: carry on from the last dimension, end to end."
+  },
+  "keywordBaseline": "Baseline",
+  "@keywordBaseline": {
+    "description": "DIMLINEAR option: dimensions that share one start and are stacked outwards."
+  },
+  "keywordSelect": "Select",
+  "@keywordSelect": {
+    "description": "DIMCONTINUE option: pick the dimension to go on from."
+  },
+  "keywordXdatum": "X coordinate",
+  "@keywordXdatum": {
+    "description": "DIMORDINATE option: measure the X coordinate."
+  },
+  "keywordYdatum": "Y coordinate",
+  "@keywordYdatum": {
+    "description": "DIMORDINATE option: measure the Y coordinate."
+  },
+  "promptDimArc": "Select arc or circle",
+  "@promptDimArc": {
+    "description": "Command prompt (DIMRADIUS, DIMDIAMETER)."
+  },
+  "promptDimAngle": "Select arc, circle or line (Enter to give a vertex)",
+  "@promptDimAngle": {
+    "description": "Command prompt (DIMANGULAR)."
+  },
+  "promptDimSecondLine": "Select second line",
+  "@promptDimSecondLine": {
+    "description": "Command prompt (DIMANGULAR), after a first line was picked."
+  },
+  "promptDimVertex": "Specify angle vertex",
+  "@promptDimVertex": {
+    "description": "Command prompt (DIMANGULAR)."
+  },
+  "promptDimAngleFirst": "Specify first angle endpoint",
+  "@promptDimAngleFirst": {
+    "description": "Command prompt (DIMANGULAR): a point on the first side of the angle."
+  },
+  "promptDimAngleSecond": "Specify second angle endpoint",
+  "@promptDimAngleSecond": {
+    "description": "Command prompt (DIMANGULAR): a point on the second side of the angle."
+  },
+  "promptDimArcLocation": "Specify dimension arc location",
+  "@promptDimArcLocation": {
+    "description": "Command prompt (DIMANGULAR): where the curved dimension line goes."
+  },
+  "promptDimFeature": "Specify the point to measure",
+  "@promptDimFeature": {
+    "description": "Command prompt (DIMORDINATE)."
+  },
+  "promptDimLeaderEnd": "Specify leader endpoint",
+  "@promptDimLeaderEnd": {
+    "description": "Command prompt (DIMORDINATE): where the line from the point to its text ends."
+  },
+  "promptDimSelect": "Select the dimension to go on from, near the end to use",
+  "@promptDimSelect": {
+    "description": "Command prompt (DIMCONTINUE, DIMBASELINE), after the Select option."
+  },
+  "noteDimArc": "Pick an arc or a circle.",
+  "@noteDimArc": {
+    "description": "Command line note (DIMRADIUS, DIMDIAMETER) when something else was picked."
+  },
+  "noteDimAngle": "Pick an arc, a circle or a line.",
+  "@noteDimAngle": {
+    "description": "Command line note (DIMANGULAR) when something else was picked."
+  },
+  "noteDimLine": "Pick a line.",
+  "@noteDimLine": {
+    "description": "Command line note (DIMANGULAR) when the second object picked isn't a line."
+  },
+  "noteDimParallel": "Those lines are parallel, so there is no angle between them.",
+  "@noteDimParallel": {
+    "description": "Command line note (DIMANGULAR)."
+  },
+  "noteDimNone": "There is no dimension to go on from yet.",
+  "@noteDimNone": {
+    "description": "Command line note (DIMCONTINUE, DIMBASELINE)."
+  },
+  "noteDimContinue": "Radius and diameter dimensions can't be continued.",
+  "@noteDimContinue": {
+    "description": "Command line note (DIMCONTINUE, DIMBASELINE) when such a dimension was picked."
   }
 }

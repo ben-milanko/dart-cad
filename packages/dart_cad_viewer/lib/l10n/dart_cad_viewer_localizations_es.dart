@@ -1384,4 +1384,100 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
     return 'Objetos: $countString, longitud total $length';
   }
+
+  @override
+  String get helpDimradius => 'Radio de un círculo o arco';
+
+  @override
+  String get helpDimdiameter => 'Diámetro de un círculo o arco';
+
+  @override
+  String get helpDimangular =>
+      'Ángulo entre líneas, de un arco o en un vértice';
+
+  @override
+  String get helpDimordinate => 'Coordenada X o Y de un punto';
+
+  @override
+  String get helpDimcontinue => 'Cotas en serie a partir de la última';
+
+  @override
+  String get helpDimbaseline => 'Cotas con el mismo origen que la última';
+
+  @override
+  String get keywordAligned => 'Alineada';
+
+  @override
+  String get keywordAngular => 'Angular';
+
+  @override
+  String get keywordOrdinate => 'Coordenada';
+
+  @override
+  String get keywordContinue => 'Continua';
+
+  @override
+  String get keywordBaseline => 'Línea base';
+
+  @override
+  String get keywordSelect => 'Designar';
+
+  @override
+  String get keywordXdatum => 'Coordenada X';
+
+  @override
+  String get keywordYdatum => 'Coordenada Y';
+
+  @override
+  String get promptDimArc => 'Designe arco o círculo';
+
+  @override
+  String get promptDimAngle =>
+      'Designe arco, círculo o línea (Intro para indicar un vértice)';
+
+  @override
+  String get promptDimSecondLine => 'Designe segunda línea';
+
+  @override
+  String get promptDimVertex => 'Precise vértice del ángulo';
+
+  @override
+  String get promptDimAngleFirst => 'Precise primer punto final del ángulo';
+
+  @override
+  String get promptDimAngleSecond => 'Precise segundo punto final del ángulo';
+
+  @override
+  String get promptDimArcLocation => 'Precise ubicación del arco de cota';
+
+  @override
+  String get promptDimFeature => 'Precise el punto que se va a acotar';
+
+  @override
+  String get promptDimLeaderEnd => 'Precise punto final de la directriz';
+
+  @override
+  String get promptDimSelect =>
+      'Designe la cota desde la que continuar, cerca del extremo que se va a usar';
+
+  @override
+  String get noteDimArc => 'Designe un arco o un círculo.';
+
+  @override
+  String get noteDimAngle => 'Designe un arco, un círculo o una línea.';
+
+  @override
+  String get noteDimLine => 'Designe una línea.';
+
+  @override
+  String get noteDimParallel =>
+      'Esas líneas son paralelas, así que no forman ningún ángulo.';
+
+  @override
+  String get noteDimNone =>
+      'Todavía no hay ninguna cota desde la que continuar.';
+
+  @override
+  String get noteDimContinue =>
+      'Las cotas de radio y diámetro no se pueden continuar.';
 }

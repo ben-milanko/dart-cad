@@ -1378,4 +1378,101 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
     return 'Objekte: $countString, Gesamtlänge $length';
   }
+
+  @override
+  String get helpDimradius => 'Radius eines Kreises oder Bogens';
+
+  @override
+  String get helpDimdiameter => 'Durchmesser eines Kreises oder Bogens';
+
+  @override
+  String get helpDimangular =>
+      'Winkel zwischen Linien, eines Bogens oder an einem Scheitelpunkt';
+
+  @override
+  String get helpDimordinate => 'X- oder Y-Koordinate eines Punkts';
+
+  @override
+  String get helpDimcontinue => 'Bemaßungen in Reihe ab der letzten';
+
+  @override
+  String get helpDimbaseline =>
+      'Bemaßungen mit demselben Ursprung wie die letzte';
+
+  @override
+  String get keywordAligned => 'Ausgerichtet';
+
+  @override
+  String get keywordAngular => 'Winkelbemaßung';
+
+  @override
+  String get keywordOrdinate => 'Koordinate';
+
+  @override
+  String get keywordContinue => 'Weiter';
+
+  @override
+  String get keywordBaseline => 'Basislinie';
+
+  @override
+  String get keywordSelect => 'Wählen';
+
+  @override
+  String get keywordXdatum => 'X-Koordinate';
+
+  @override
+  String get keywordYdatum => 'Y-Koordinate';
+
+  @override
+  String get promptDimArc => 'Bogen oder Kreis wählen';
+
+  @override
+  String get promptDimAngle =>
+      'Bogen, Kreis oder Linie wählen (Eingabetaste für Scheitelpunkt)';
+
+  @override
+  String get promptDimSecondLine => 'Zweite Linie wählen';
+
+  @override
+  String get promptDimVertex => 'Scheitelpunkt des Winkels angeben';
+
+  @override
+  String get promptDimAngleFirst => 'Ersten Winkelendpunkt angeben';
+
+  @override
+  String get promptDimAngleSecond => 'Zweiten Winkelendpunkt angeben';
+
+  @override
+  String get promptDimArcLocation => 'Position des Maßbogens angeben';
+
+  @override
+  String get promptDimFeature => 'Zu bemaßenden Punkt angeben';
+
+  @override
+  String get promptDimLeaderEnd => 'Endpunkt der Führungslinie angeben';
+
+  @override
+  String get promptDimSelect =>
+      'Bemaßung zum Fortsetzen nahe dem gewünschten Ende wählen';
+
+  @override
+  String get noteDimArc => 'Einen Bogen oder Kreis wählen.';
+
+  @override
+  String get noteDimAngle => 'Einen Bogen, einen Kreis oder eine Linie wählen.';
+
+  @override
+  String get noteDimLine => 'Eine Linie wählen.';
+
+  @override
+  String get noteDimParallel =>
+      'Diese Linien sind parallel, daher gibt es keinen Winkel zwischen ihnen.';
+
+  @override
+  String get noteDimNone =>
+      'Es gibt noch keine Bemaßung, die fortgesetzt werden kann.';
+
+  @override
+  String get noteDimContinue =>
+      'Radius- und Durchmesserbemaßungen können nicht fortgesetzt werden.';
 }

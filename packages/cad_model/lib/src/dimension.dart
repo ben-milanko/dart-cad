@@ -56,6 +56,17 @@ void attachDimensionPictures(CadDrawing d, Map<CadDimension, String> blockOf) {
   d.invalidateIndexes();
 }
 
+/// The corner an angular dimension measures, in the OCS: counter-clockwise from
+/// [start], with where its extension lines come from.
+typedef CadDimensionCorner = ({
+  CadVec3 vertex,
+  double start,
+  double sweep,
+  double radius,
+  CadVec3 origin1,
+  CadVec3 origin2,
+});
+
 /// What a dimension measures, and drawing it from that.
 extension CadDimensionLayout on CadDimension {
   /// The measured length in drawing units, or angle in radians; null when
@@ -76,6 +87,81 @@ extension CadDimensionLayout on CadDimension {
       CadDimensionKind.angularPoints => _corner(p)?.sweep,
     };
     return value != null && value.isFinite ? value : null;
+  }
+
+  /// The corner measured by an angular dimension. Null for the other kinds,
+  /// and when its sides don't meet.
+  CadDimensionCorner? get corner =>
+      isAngular && points.length == kind.pointCount
+      ? _corner([for (final v in points) wcsToOcs(normal, v)])
+      : null;
+
+  /// The corner given by [p], the points in the OCS.
+  CadDimensionCorner? _corner(List<CadVec3> p) {
+    p = [for (final v in p) _flat(v)];
+    final CadVec3 vertex;
+    // Directions of the sides, and what is drawn of each: from the point
+    // nearest the vertex to the furthest.
+    final sides = <(double, CadVec3, CadVec3)>[];
+    if (kind == CadDimensionKind.angularPoints) {
+      vertex = p[0];
+      for (final q in [p[1], p[2]]) {
+        if ((q - vertex).length == 0) return null;
+        sides.add((_angleOf(q - vertex), q, q));
+      }
+    } else {
+      final u = p[1] - p[0], v = p[3] - p[2];
+      final cross = u.x * v.y - u.y * v.x;
+      if (cross.abs() <= 1e-9 * u.length * v.length) return null;
+      final w = p[2] - p[0];
+      vertex = p[0] + u * ((w.x * v.y - w.y * v.x) / cross);
+      // The lines cross in four corners.
+      for (final (a, b) in [(p[0], p[1]), (p[2], p[3])]) {
+        final along = (b - a).normalized();
+        for (final d in [along, along * -1]) {
+          final sa = (a - vertex).dot(d), sb = (b - vertex).dot(d);
+          final (near, far) = sa > sb ? (b, a) : (a, b);
+          sides.add((
+            _angleOf(d),
+            math.min(sa, sb) > 0 ? near : vertex,
+            math.max(sa, sb) > 0 ? far : vertex,
+          ));
+        }
+      }
+    }
+    final to = p.last - vertex;
+    if (to.length == 0) return null;
+    // Where the extension line starts: at the end of what is drawn that the
+    // arc is beyond, or where the arc meets it, which leaves none.
+    CadVec3 origin((double, CadVec3, CadVec3) side) {
+      final r = to.length;
+      return r <= (side.$2 - vertex).length
+          ? side.$2
+          : r >= (side.$3 - vertex).length
+          ? side.$3
+          : vertex + _dir(side.$1) * r;
+    }
+
+    // The sides on either side of the dimension arc.
+    CadDimensionCorner at(double a) {
+      (double, CadVec3, CadVec3) nearest(double Function(double) turn) =>
+          sides.reduce((s, t) => turn(t.$1) < turn(s.$1) ? t : s);
+      final first = nearest((s) => (a - s) % _tau);
+      final second = nearest((s) => (s - a) % _tau);
+      return (
+        vertex: vertex,
+        start: first.$1,
+        sweep: (second.$1 - first.$1) % _tau,
+        radius: to.length,
+        origin1: origin(first),
+        origin2: origin(second),
+      );
+    }
+
+    // The arc can be given by a point on one of the sides, as when it was
+    // snapped there: then it is the smaller corner.
+    final before = at(_angleOf(to) - 1e-9), after = at(_angleOf(to) + 1e-9);
+    return after.sweep < before.sweep ? after : before;
   }
 
   bool get isAngular =>
@@ -121,72 +207,6 @@ CadVec3 _dir(double a) => CadVec3(math.cos(a), math.sin(a));
 CadVec3 _across(CadVec3 v) => CadVec3(-v.y, v.x);
 CadVec3 _flat(CadVec3 v) => CadVec3(v.x, v.y);
 double _angleOf(CadVec3 v) => math.atan2(v.y, v.x);
-
-/// The corner an angular dimension measures, counter-clockwise from
-/// [start], with where its extension lines come from.
-typedef _Corner = ({
-  CadVec3 vertex,
-  double start,
-  double sweep,
-  double radius,
-  CadVec3 origin1,
-  CadVec3 origin2,
-});
-
-extension on CadDimension {
-  /// The corner given by [p], the points in the OCS.
-  _Corner? _corner(List<CadVec3> p) {
-    p = [for (final v in p) _flat(v)];
-    final CadVec3 vertex;
-    // Directions of the sides, and the points that give them.
-    final sides = <(double, CadVec3)>[];
-    if (kind == CadDimensionKind.angularPoints) {
-      vertex = p[0];
-      for (final q in [p[1], p[2]]) {
-        if ((q - vertex).length == 0) return null;
-        sides.add((_angleOf(q - vertex), q));
-      }
-    } else {
-      final u = p[1] - p[0], v = p[3] - p[2];
-      final cross = u.x * v.y - u.y * v.x;
-      if (cross.abs() <= 1e-9 * u.length * v.length) return null;
-      final w = p[2] - p[0];
-      vertex = p[0] + u * ((w.x * v.y - w.y * v.x) / cross);
-      // The lines cross in four corners. Each side starts from the end of
-      // its line furthest that way.
-      for (final (a, b) in [(p[0], p[1]), (p[2], p[3])]) {
-        final along = (b - a).normalized();
-        for (final d in [along, along * -1]) {
-          final sa = (a - vertex).dot(d), sb = (b - vertex).dot(d);
-          final far = sa > sb ? a : b;
-          sides.add((_angleOf(d), math.max(sa, sb) > 0 ? far : vertex));
-        }
-      }
-    }
-    final to = p.last - vertex;
-    if (to.length == 0) return null;
-    // The sides on either side of the dimension arc.
-    _Corner at(double a) {
-      (double, CadVec3) nearest(double Function(double) turn) =>
-          sides.reduce((s, t) => turn(t.$1) < turn(s.$1) ? t : s);
-      final first = nearest((s) => (a - s) % _tau);
-      final second = nearest((s) => (s - a) % _tau);
-      return (
-        vertex: vertex,
-        start: first.$1,
-        sweep: (second.$1 - first.$1) % _tau,
-        radius: to.length,
-        origin1: first.$2,
-        origin2: second.$2,
-      );
-    }
-
-    // The arc can be given by a point on one of the sides, as when it was
-    // snapped there: then it is the smaller corner.
-    final before = at(_angleOf(to) - 1e-9), after = at(_angleOf(to) + 1e-9);
-    return after.sweep < before.sweep ? after : before;
-  }
-}
 
 /// Lays out one dimension, in the OCS of its normal.
 class _Drawing {
@@ -692,7 +712,7 @@ class _Drawing {
     final by = turn - tangent(middle);
     final text = textMoved
         ? placed!
-        : at(middle) + _across(_dir(turn)) * _lift(level: level);
+        : at(middle) + _across(_dir(turn)) * _clear(at(middle), c, turn, level);
 
     final half = _room(by) / 2 + gap;
     final off = ((text - c.vertex).length - r).abs();
@@ -729,6 +749,18 @@ class _Drawing {
     }
     _text(text, turn);
     return true;
+  }
+
+  /// [_lift] for text turned [turn] at [on], on the arc of [c]: with
+  /// the text inside the arc its ends need more room than its middle.
+  double _clear(CadVec3 on, CadDimensionCorner c, double turn, bool level) {
+    final lift = _lift(level: level);
+    final up = _across(_dir(turn)) * lift;
+    final inside = (on + up - c.vertex).length < c.radius;
+    final half = width / 2;
+    if (lift == 0 || !inside || half >= c.radius) return lift;
+    return lift +
+        lift.sign * (c.radius - math.sqrt(c.radius * c.radius - half * half));
   }
 
   bool _ordinate() {

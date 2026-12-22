@@ -1325,6 +1325,96 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
     return '对象：$countString，总长度 $length';
   }
+
+  @override
+  String get helpDimradius => '圆或圆弧的半径';
+
+  @override
+  String get helpDimdiameter => '圆或圆弧的直径';
+
+  @override
+  String get helpDimangular => '直线之间、圆弧或顶点处的角度';
+
+  @override
+  String get helpDimordinate => '点的 X 或 Y 坐标';
+
+  @override
+  String get helpDimcontinue => '从上一个标注开始的连续标注';
+
+  @override
+  String get helpDimbaseline => '与上一个标注同起点的标注';
+
+  @override
+  String get keywordAligned => '对齐';
+
+  @override
+  String get keywordAngular => '角度标注';
+
+  @override
+  String get keywordOrdinate => '坐标';
+
+  @override
+  String get keywordContinue => '连续';
+
+  @override
+  String get keywordBaseline => '基线';
+
+  @override
+  String get keywordSelect => '选择';
+
+  @override
+  String get keywordXdatum => 'X 坐标';
+
+  @override
+  String get keywordYdatum => 'Y 坐标';
+
+  @override
+  String get promptDimArc => '选择圆弧或圆';
+
+  @override
+  String get promptDimAngle => '选择圆弧、圆或直线（按 Enter 指定顶点）';
+
+  @override
+  String get promptDimSecondLine => '选择第二条直线';
+
+  @override
+  String get promptDimVertex => '指定角的顶点';
+
+  @override
+  String get promptDimAngleFirst => '指定角的第一个端点';
+
+  @override
+  String get promptDimAngleSecond => '指定角的第二个端点';
+
+  @override
+  String get promptDimArcLocation => '指定标注弧线位置';
+
+  @override
+  String get promptDimFeature => '指定要测量的点';
+
+  @override
+  String get promptDimLeaderEnd => '指定引线端点';
+
+  @override
+  String get promptDimSelect => '在要使用的一端附近选择要继续的标注';
+
+  @override
+  String get noteDimArc => '请选择圆弧或圆。';
+
+  @override
+  String get noteDimAngle => '请选择圆弧、圆或直线。';
+
+  @override
+  String get noteDimLine => '请选择直线。';
+
+  @override
+  String get noteDimParallel => '这些直线平行，之间没有角度。';
+
+  @override
+  String get noteDimNone => '还没有可以继续的标注。';
+
+  @override
+  String get noteDimContinue => '半径标注和直径标注无法继续。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2644,4 +2734,94 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
     return '物件：$countString，總長度 $length';
   }
+
+  @override
+  String get helpDimradius => '圓或弧的半徑';
+
+  @override
+  String get helpDimdiameter => '圓或弧的直徑';
+
+  @override
+  String get helpDimangular => '線之間、弧或頂點處的角度';
+
+  @override
+  String get helpDimordinate => '點的 X 或 Y 座標';
+
+  @override
+  String get helpDimcontinue => '從上一個標註開始的連續標註';
+
+  @override
+  String get helpDimbaseline => '與上一個標註同起點的標註';
+
+  @override
+  String get keywordAligned => '對齊';
+
+  @override
+  String get keywordAngular => '角度標註';
+
+  @override
+  String get keywordOrdinate => '座標';
+
+  @override
+  String get keywordContinue => '連續';
+
+  @override
+  String get keywordBaseline => '基線';
+
+  @override
+  String get keywordSelect => '選取';
+
+  @override
+  String get keywordXdatum => 'X 座標';
+
+  @override
+  String get keywordYdatum => 'Y 座標';
+
+  @override
+  String get promptDimArc => '選取弧或圓';
+
+  @override
+  String get promptDimAngle => '選取弧、圓或線（按 Enter 指定頂點）';
+
+  @override
+  String get promptDimSecondLine => '選取第二條線';
+
+  @override
+  String get promptDimVertex => '指定角的頂點';
+
+  @override
+  String get promptDimAngleFirst => '指定角的第一個端點';
+
+  @override
+  String get promptDimAngleSecond => '指定角的第二個端點';
+
+  @override
+  String get promptDimArcLocation => '指定標註弧線位置';
+
+  @override
+  String get promptDimFeature => '指定要測量的點';
+
+  @override
+  String get promptDimLeaderEnd => '指定引線端點';
+
+  @override
+  String get promptDimSelect => '在要使用的一端附近選取要繼續的標註';
+
+  @override
+  String get noteDimArc => '請選取弧或圓。';
+
+  @override
+  String get noteDimAngle => '請選取弧、圓或線。';
+
+  @override
+  String get noteDimLine => '請選取線。';
+
+  @override
+  String get noteDimParallel => '這些線平行，之間沒有角度。';
+
+  @override
+  String get noteDimNone => '還沒有可以繼續的標註。';
+
+  @override
+  String get noteDimContinue => '半徑標註和直徑標註無法繼續。';
 }

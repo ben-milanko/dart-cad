@@ -209,7 +209,8 @@ void main() {
       'DIMLINEAR', 'DIMALIGNED', 'HATCH', 'MOVE', 'COPY', 'ROTATE', 'SCALE',
       'MIRROR', 'OFFSET', 'STRETCH', 'TRIM', 'EXTEND', 'FILLET', 'ARRAY',
       'ARRAYPOLAR', 'JOIN', 'EXPLODE', 'MATCHPROP', 'ERASE', 'ELLIPSE',
-      'POLYGON', 'MTEXT', 'CHAMFER', 'BREAK',
+      'POLYGON', 'MTEXT', 'CHAMFER', 'BREAK', 'DIMRADIUS', 'DIMDIAMETER',
+      'DIMANGULAR', 'DIMORDINATE', 'DIMCONTINUE', 'DIMBASELINE',
     ]) {
       expect(commandLabel(name, de), isNot(name), reason: name);
     }
