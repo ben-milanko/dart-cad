@@ -587,4 +587,147 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cut => '切り取り';
+
+  @override
+  String get sheetMetal => '板金';
+
+  @override
+  String get sheetNeedsOutline => '先に閉じた輪郭を選択してください。内側の閉じた形状は穴になります。';
+
+  @override
+  String get sheetPart => '部品';
+
+  @override
+  String get sheetThickness => '板厚';
+
+  @override
+  String get sheetBendRadius => '曲げ半径';
+
+  @override
+  String get sheetKFactor => 'K 係数';
+
+  @override
+  String get sheetFlanges => 'フランジ';
+
+  @override
+  String get sheetPickEdge => '部品のエッジをクリックしてフランジを追加します。';
+
+  @override
+  String get sheetAddFlange => 'フランジを追加';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'フランジ $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'フランジを削除';
+
+  @override
+  String get sheetDirection => '方向';
+
+  @override
+  String get sheetUp => '上';
+
+  @override
+  String get sheetDown => '下';
+
+  @override
+  String get sheetBendOutside => '曲げを外側';
+
+  @override
+  String get sheetMaterialOutside => '材料を外側';
+
+  @override
+  String get sheetMaterialInside => '材料を内側';
+
+  @override
+  String get sheetStartInset => '始点のオフセット';
+
+  @override
+  String get sheetEndInset => '終点のオフセット';
+
+  @override
+  String get sheetRelief => '曲げ逃げ';
+
+  @override
+  String get sheetReliefNone => 'なし';
+
+  @override
+  String get sheetReliefRectangular => '矩形';
+
+  @override
+  String get sheetReliefRound => '丸形';
+
+  @override
+  String get sheetUnbend => '曲げ戻し';
+
+  @override
+  String get sheetFlat => '展開';
+
+  @override
+  String get sheetFolded => '曲げ';
+
+  @override
+  String get sheetFlatPattern => '展開図';
+
+  @override
+  String get sheetFlatSize => 'サイズ';
+
+  @override
+  String get sheetBendTable => '曲げテーブル';
+
+  @override
+  String get sheetAllowance => '曲げ代';
+
+  @override
+  String get sheetDeduction => '曲げ控除';
+
+  @override
+  String get sheetProblemOverlap => '展開図でフランジが重なっています。';
+
+  @override
+  String get sheetProblemHoleOutside => '穴が端からはみ出しています。';
+
+  @override
+  String get sheetProblemHoleNearBend => '穴が曲げに近すぎるため変形します。';
+
+  @override
+  String sheetCantMake(String reason) {
+    return '作成できません: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => '上面';
+
+  @override
+  String get sheetViewFront => '正面';
+
+  @override
+  String get sheetViewRight => '右側面';
+
+  @override
+  String get sheetOpenPart => '部品を開く…';
+
+  @override
+  String get sheetSavePart => '部品を保存…';
+
+  @override
+  String get sheetPlaceFlat => '展開図を図面に配置';
+
+  @override
+  String get sheetExportFlat => '展開図を書き出し (DXF)…';
+
+  @override
+  String get sheetExportStl => '曲げた部品を書き出し (STL)…';
+
+  @override
+  String get sheetPartFileType => '板金部品';
 }

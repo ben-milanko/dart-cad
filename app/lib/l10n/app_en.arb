@@ -769,5 +769,196 @@
   "cut": "Cut",
   "@cut": {
     "description": "Context menu item that moves the selection to the clipboard, and the Undo label for it."
+  },
+  "sheetMetal": "Sheet metal",
+  "@sheetMetal": {
+    "description": "Toolbar button and page title: the sheet metal designer."
+  },
+  "sheetNeedsOutline": "Select a closed outline first. Closed shapes inside it become holes.",
+  "@sheetNeedsOutline": {
+    "description": "Message when Sheet metal is started without a usable selection."
+  },
+  "sheetPart": "Part",
+  "@sheetPart": {
+    "description": "Sheet metal page: heading over the part's thickness and bend radius."
+  },
+  "sheetThickness": "Thickness",
+  "@sheetThickness": {
+    "description": "Sheet metal page: sheet thickness."
+  },
+  "sheetBendRadius": "Bend radius",
+  "@sheetBendRadius": {
+    "description": "Sheet metal page: default inside bend radius."
+  },
+  "sheetKFactor": "K-factor",
+  "@sheetKFactor": {
+    "description": "Sheet metal page: position of the neutral line in a bend, 0 to 1."
+  },
+  "sheetFlanges": "Flanges",
+  "@sheetFlanges": {
+    "description": "Sheet metal page: heading over the list of flanges (bent-up edges)."
+  },
+  "sheetPickEdge": "Click an edge of the part to add a flange.",
+  "@sheetPickEdge": {
+    "description": "Sheet metal page: hint while no edge is selected."
+  },
+  "sheetAddFlange": "Add flange",
+  "@sheetAddFlange": {
+    "description": "Sheet metal page: button that adds a flange to the selected edge."
+  },
+  "sheetFlange": "Flange {number}",
+  "@sheetFlange": {
+    "description": "Sheet metal page: a flange in the list.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sheetDeleteFlange": "Delete flange",
+  "@sheetDeleteFlange": {
+    "description": "Sheet metal page: tooltip."
+  },
+  "sheetDirection": "Direction",
+  "@sheetDirection": {
+    "description": "Sheet metal page: whether a flange bends up or down."
+  },
+  "sheetUp": "Up",
+  "@sheetUp": {
+    "description": "Sheet metal page: bend direction."
+  },
+  "sheetDown": "Down",
+  "@sheetDown": {
+    "description": "Sheet metal page: bend direction."
+  },
+  "sheetBendOutside": "Bend outside",
+  "@sheetBendOutside": {
+    "description": "Sheet metal page: flange position; the bend starts at the edge."
+  },
+  "sheetMaterialOutside": "Material outside",
+  "@sheetMaterialOutside": {
+    "description": "Sheet metal page: flange position; its inside face lines up with the edge."
+  },
+  "sheetMaterialInside": "Material inside",
+  "@sheetMaterialInside": {
+    "description": "Sheet metal page: flange position; its outside face lines up with the edge."
+  },
+  "sheetStartInset": "Start inset",
+  "@sheetStartInset": {
+    "description": "Sheet metal page: distance from the start of the edge to the flange."
+  },
+  "sheetEndInset": "End inset",
+  "@sheetEndInset": {
+    "description": "Sheet metal page: distance from the flange to the end of the edge."
+  },
+  "sheetRelief": "Bend relief",
+  "@sheetRelief": {
+    "description": "Sheet metal page: the cut beside a bend."
+  },
+  "sheetReliefNone": "None",
+  "@sheetReliefNone": {
+    "description": "Sheet metal page: no bend relief."
+  },
+  "sheetReliefRectangular": "Rectangular",
+  "@sheetReliefRectangular": {
+    "description": "Sheet metal page: bend relief shape."
+  },
+  "sheetReliefRound": "Rounded",
+  "@sheetReliefRound": {
+    "description": "Sheet metal page: bend relief shape with a rounded end."
+  },
+  "sheetUnbend": "Unbend",
+  "@sheetUnbend": {
+    "description": "Sheet metal page: switch that shows one bend flat."
+  },
+  "sheetFlat": "Flat",
+  "@sheetFlat": {
+    "description": "Sheet metal page: left end of the folding slider."
+  },
+  "sheetFolded": "Folded",
+  "@sheetFolded": {
+    "description": "Sheet metal page: right end of the folding slider."
+  },
+  "sheetFlatPattern": "Flat pattern",
+  "@sheetFlatPattern": {
+    "description": "Sheet metal page: heading over the unfolded sheet's size."
+  },
+  "sheetFlatSize": "Size",
+  "@sheetFlatSize": {
+    "description": "Sheet metal page: width and height of the flat pattern."
+  },
+  "sheetBendTable": "Bend table",
+  "@sheetBendTable": {
+    "description": "Sheet metal page: heading over the table of bends."
+  },
+  "sheetAllowance": "Allowance",
+  "@sheetAllowance": {
+    "description": "Bend table column: flat length a bend uses (bend allowance)."
+  },
+  "sheetDeduction": "Deduction",
+  "@sheetDeduction": {
+    "description": "Bend table column: bend deduction."
+  },
+  "sheetProblemOverlap": "Flanges overlap in the flat pattern.",
+  "@sheetProblemOverlap": {
+    "description": "Sheet metal page: warning."
+  },
+  "sheetProblemHoleOutside": "A hole reaches past the edge.",
+  "@sheetProblemHoleOutside": {
+    "description": "Sheet metal page: warning."
+  },
+  "sheetProblemHoleNearBend": "A hole is close enough to a bend to distort.",
+  "@sheetProblemHoleNearBend": {
+    "description": "Sheet metal page: warning."
+  },
+  "sheetCantMake": "That can't be made: {reason}",
+  "@sheetCantMake": {
+    "description": "Sheet metal page: a change was refused. The reason is in English.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetView3d": "3D",
+  "@sheetView3d": {
+    "description": "Sheet metal page: button for an angled view."
+  },
+  "sheetViewTop": "Top",
+  "@sheetViewTop": {
+    "description": "Sheet metal page: button for the view from above."
+  },
+  "sheetViewFront": "Front",
+  "@sheetViewFront": {
+    "description": "Sheet metal page: button for the view from the front."
+  },
+  "sheetViewRight": "Right",
+  "@sheetViewRight": {
+    "description": "Sheet metal page: button for the view from the right-hand side."
+  },
+  "sheetOpenPart": "Open part…",
+  "@sheetOpenPart": {
+    "description": "Sheet metal page menu."
+  },
+  "sheetSavePart": "Save part…",
+  "@sheetSavePart": {
+    "description": "Sheet metal page menu."
+  },
+  "sheetPlaceFlat": "Place flat pattern in drawing",
+  "@sheetPlaceFlat": {
+    "description": "Sheet metal page menu, and Undo label in the drawing."
+  },
+  "sheetExportFlat": "Export flat pattern (DXF)…",
+  "@sheetExportFlat": {
+    "description": "Sheet metal page menu."
+  },
+  "sheetExportStl": "Export folded part (STL)…",
+  "@sheetExportStl": {
+    "description": "Sheet metal page menu."
+  },
+  "sheetPartFileType": "Sheet metal parts",
+  "@sheetPartFileType": {
+    "description": "File type name in open and save dialogs."
   }
 }
