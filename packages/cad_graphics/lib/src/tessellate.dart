@@ -5,6 +5,13 @@ import 'package:cad_model/cad_model.dart';
 
 const _twoPi = 2 * math.pi;
 
+/// [sweep] as a positive angle, a full turn for zero. Not a loop: an angle
+/// from a damaged file can be too large for one to end, or not a number.
+double _positive(double sweep) {
+  if (sweep <= 0) sweep %= _twoPi;
+  return sweep == 0 || sweep.isNaN ? _twoPi : sweep;
+}
+
 /// Segments for a sweep of [sweep] radians: about 5 degrees each.
 int arcSegments(double sweep) =>
     (sweep.abs() / _twoPi * 72).ceil().clamp(2, 720);
@@ -12,10 +19,7 @@ int arcSegments(double sweep) =>
 /// Points on an arc in its own plane (z = [z]), from [a0] counter-clockwise
 /// to [a1]. A full circle when [a1] - [a0] is 2*pi.
 List<CadVec3> arcPoints(CadVec3 c, double r, double a0, double a1) {
-  var sweep = a1 - a0;
-  while (sweep <= 0) {
-    sweep += _twoPi;
-  }
+  var sweep = _positive(a1 - a0);
   if (sweep > _twoPi) sweep = _twoPi;
   final n = arcSegments(sweep);
   final out = List<CadVec3>.filled(n + 1, c);
@@ -36,10 +40,7 @@ List<CadVec3> ellipsePoints(
   CadVec3 normal,
 ) {
   final minor = normal.normalized().cross(major) * ratio;
-  var sweep = t1 - t0;
-  while (sweep <= 0) {
-    sweep += _twoPi;
-  }
+  var sweep = _positive(t1 - t0);
   if (sweep > _twoPi + 1e-9) sweep = _twoPi;
   final n = arcSegments(sweep);
   // Same arithmetic as c + major * cos + minor * sin, without the

@@ -39,6 +39,22 @@ void main() {
       expect(over, hasLength(73));
     });
 
+    test('angles from a damaged file end', () {
+      expect(arcPoints(CadVec3.zero, 1, 1e300, 0), isNotEmpty);
+      expect(arcPoints(CadVec3.zero, 1, double.nan, 0), hasLength(73));
+      expect(
+        ellipsePoints(
+          CadVec3.zero,
+          const CadVec3(1, 0),
+          0.5,
+          double.infinity,
+          0,
+          CadVec3.unitZ,
+        ),
+        hasLength(73),
+      );
+    });
+
     test('arcSegments clamps', () {
       expect(arcSegments(0), 2);
       expect(arcSegments(2 * math.pi), 72);
