@@ -1010,42 +1010,262 @@ String? _boxReadout(CadViewController c, Offset? a, Offset cursor) => a == null
     : '${c.formatLength((cursor.dx - a.dx).abs())} × '
           '${c.formatLength((cursor.dy - a.dy).abs())}';
 
+/// What RECTANG is waiting for.
+enum _RectAsk {
+  corner,
+  fillet,
+  chamferFirst,
+  chamferSecond,
+  lineWidth,
+  other,
+  rotation,
+  area,
+  areaWidth,
+  width,
+  height,
+
+  /// Which of the four ways a rectangle of known size goes.
+  side,
+}
+
 class RectangleCommand extends CadCommand {
   RectangleCommand(super.c);
 
+  var _ask = _RectAsk.corner;
   Offset? _a;
+
+  /// Counter-clockwise from the x axis, in radians.
+  double _rotation = 0;
+  double _area = 0, _width = 0, _height = 0;
 
   @override
   String get name => 'RECTANG';
 
   @override
-  String get prompt => _a == null ? s.promptFirstCorner : s.promptOtherCorner;
+  String get prompt => switch (_ask) {
+    _RectAsk.corner => s.promptFirstCorner,
+    _RectAsk.fillet => s.promptFilletRadius(
+      c.formatLength(c.rectangleCorners.fillet),
+    ),
+    _RectAsk.chamferFirst => s.promptChamferDistance1(
+      c.formatLength(c.rectangleCorners.chamfer.$1),
+    ),
+    _RectAsk.chamferSecond => s.promptChamferDistance2(
+      c.formatLength(c.rectangleCorners.chamfer.$2),
+    ),
+    _RectAsk.lineWidth => s.promptLineWidth(
+      c.formatLength(c.rectangleLineWidth),
+    ),
+    _RectAsk.other => s.promptOtherCorner,
+    _RectAsk.rotation => s.promptRotationAngle,
+    _RectAsk.area => s.promptRectArea,
+    _RectAsk.areaWidth || _RectAsk.width => s.promptRectWidth,
+    _RectAsk.height => s.promptRectHeight,
+    _RectAsk.side => s.promptRectSide,
+  };
 
   @override
-  Offset? get base => _a;
+  List<String> get keywords => switch (_ask) {
+    _RectAsk.corner => const ['Chamfer', 'Fillet', 'Width'],
+    _RectAsk.other => const ['Area', 'Dimensions', 'Rotate'],
+    _ => const [],
+  };
 
-  CadPolyline _make(Offset a, Offset b) => _rectangle(c.newProps, a, b);
+  @override
+  Offset? get base => switch (_ask) {
+    _RectAsk.other || _RectAsk.rotation || _RectAsk.side => _a,
+    _ => null,
+  };
+
+  @override
+  void started() {
+    // The corners and width set last time are used again, so say so.
+    final (:fillet, :chamfer) = c.rectangleCorners;
+    final set = [
+      if (fillet > 0) '${s.commandFillet} ${c.formatLength(fillet)}',
+      if (chamfer.$1 > 0 || chamfer.$2 > 0)
+        '${s.commandChamfer} ${c.formatLength(chamfer.$1)}, '
+            '${c.formatLength(chamfer.$2)}',
+      if (c.rectangleLineWidth > 0)
+        '${s.keywordWidth} ${c.formatLength(c.rectangleLineWidth)}',
+    ];
+    if (set.isNotEmpty) c.note(set.join('  '));
+  }
+
+  @override
+  bool keyword(String k) {
+    if (!keywords.any((name) => keyFor(name) == k)) return false;
+    _ask = switch (k) {
+      'C' => _RectAsk.chamferFirst,
+      'F' => _RectAsk.fillet,
+      'W' => _RectAsk.lineWidth,
+      'A' => _RectAsk.area,
+      'D' => _RectAsk.width,
+      _ => _RectAsk.rotation,
+    };
+    return true;
+  }
+
+  /// [p] from the first corner, along the sides of the rectangle.
+  Offset _local(Offset p) => _turned(p - _a!, -_rotation);
+
+  static Offset _turned(Offset d, double angle) {
+    final cos = math.cos(angle), sin = math.sin(angle);
+    return Offset(d.dx * cos - d.dy * sin, d.dx * sin + d.dy * cos);
+  }
+
+  /// Whether the corners that are set fit a rectangle of this size;
+  /// otherwise they stay sharp, as in AutoCAD.
+  bool _cornersFit(double width, double height) {
+    final (:fillet, :chamfer) = c.rectangleCorners;
+    final need = fillet > 0 ? 2 * fillet : chamfer.$1 + chamfer.$2;
+    return need > 0 && need <= math.min(width.abs(), height.abs()) + 1e-9;
+  }
+
+  /// The rectangle that reaches [d] along its sides; null when it is flat.
+  CadPolyline? _make(Offset d) {
+    if (d.dx.abs() < 1e-12 || d.dy.abs() < 1e-12) return null;
+    final corners = [
+      Offset.zero,
+      Offset(d.dx, 0),
+      d,
+      Offset(0, d.dy),
+    ].map((o) => _a! + _turned(o, _rotation));
+    final sharp = CadPolyline(
+      c.newProps,
+      vertices: [for (final o in corners) CadPolylineVertex(o.dx, o.dy)],
+      closed: true,
+      constantWidth: c.rectangleLineWidth,
+    );
+    if (!_cornersFit(d.dx, d.dy)) return sharp;
+    final (:fillet, :chamfer) = c.rectangleCorners;
+    final made = fillet > 0
+        ? filletPolyline(sharp, fillet)
+        : chamferPolyline(sharp, chamfer.$1, chamfer.$2);
+    return made!.polyline;
+  }
+
+  /// Where a rectangle of known size reaches when it goes towards [p].
+  Offset _towards(Offset p) {
+    final d = _local(p);
+    return Offset(d.dx < 0 ? -_width : _width, d.dy < 0 ? -_height : _height);
+  }
+
+  void _add(CadPolyline? made) {
+    if (made == null) return;
+    c.addEntities([made], label: s.commandRectangle);
+    finish();
+  }
 
   @override
   void point(Offset p) {
-    final a = _a;
-    if (a == null) {
-      _a = p;
-    } else if (p.dx != a.dx && p.dy != a.dy) {
-      c.addEntities([_make(a, p)], label: s.commandRectangle);
-      finish();
+    switch (_ask) {
+      case _RectAsk.corner:
+        _a = p;
+        _ask = _RectAsk.other;
+      case _RectAsk.other:
+        _add(_make(_local(p)));
+      case _RectAsk.rotation when p != _a:
+        final d = p - _a!;
+        _rotation = math.atan2(d.dy, d.dx);
+        _ask = _RectAsk.other;
+      case _RectAsk.side:
+        _add(_make(_towards(p)));
+      default:
+    }
+  }
+
+  /// The height that makes [_area] with [_width], less what the corners
+  /// take away.
+  double _heightForArea() {
+    final (:fillet, :chamfer) = c.rectangleCorners;
+    final lost = fillet > 0
+        ? (4 - math.pi) * fillet * fillet
+        : 2 * chamfer.$1 * chamfer.$2;
+    final height = (_area + lost) / _width;
+    return _cornersFit(_width, height) ? height : _area / _width;
+  }
+
+  @override
+  bool value(double v) {
+    switch (_ask) {
+      case _RectAsk.corner:
+        return super.value(v);
+      case _RectAsk.other || _RectAsk.side:
+        return false;
+      case _RectAsk.rotation:
+        _rotation = v * math.pi / 180;
+        _ask = _RectAsk.other;
+        return true;
+      case _RectAsk.fillet ||
+              _RectAsk.chamferFirst ||
+              _RectAsk.chamferSecond ||
+              _RectAsk.lineWidth
+          when v < 0:
+        return false;
+      case _RectAsk.fillet:
+        c.rectangleCorners = (fillet: v, chamfer: (0, 0));
+        _ask = _RectAsk.corner;
+      case _RectAsk.chamferFirst:
+        // The second distance defaults to the first.
+        c.rectangleCorners = (fillet: 0, chamfer: (v, v));
+        _ask = _RectAsk.chamferSecond;
+      case _RectAsk.chamferSecond:
+        final first = c.rectangleCorners.chamfer.$1;
+        c.rectangleCorners = (fillet: 0, chamfer: (first, v));
+        _ask = _RectAsk.corner;
+      case _RectAsk.lineWidth:
+        c.rectangleLineWidth = v;
+        _ask = _RectAsk.corner;
+      case _ when v <= 0:
+        return false;
+      case _RectAsk.area:
+        _area = v;
+        _ask = _RectAsk.areaWidth;
+      case _RectAsk.areaWidth:
+        _width = v;
+        _height = _heightForArea();
+        _ask = _RectAsk.side;
+      case _RectAsk.width:
+        _width = v;
+        _ask = _RectAsk.height;
+      case _RectAsk.height:
+        _height = v;
+        _ask = _RectAsk.side;
+    }
+    return true;
+  }
+
+  @override
+  void enter() {
+    switch (_ask) {
+      case _RectAsk.corner || _RectAsk.other:
+        finish();
+      case _RectAsk.chamferFirst:
+        _ask = _RectAsk.chamferSecond;
+      case _RectAsk.fillet || _RectAsk.chamferSecond || _RectAsk.lineWidth:
+        _ask = _RectAsk.corner;
+      case _RectAsk.side:
+        _add(_make(Offset(_width, _height)));
+      default:
+        _ask = _RectAsk.other;
     }
   }
 
   @override
-  bool value(double v) => _a == null && super.value(v);
+  List<CadEntity> preview(Offset cursor) => switch (_ask) {
+    _RectAsk.other => [?_make(_local(cursor))],
+    _RectAsk.side => [?_make(_towards(cursor))],
+    _RectAsk.rotation => [CadLine(c.newProps, start: _v(_a!), end: _v(cursor))],
+    _ => const [],
+  };
 
   @override
-  List<CadEntity> preview(Offset cursor) =>
-      _a == null ? const [] : [_make(_a!, cursor)];
-
-  @override
-  String? readout(Offset cursor) => _boxReadout(c, _a, cursor);
+  String? readout(Offset cursor) => switch (_ask) {
+    _RectAsk.other => _boxReadout(c, Offset.zero, _local(cursor)),
+    _RectAsk.side => _boxReadout(c, Offset.zero, Offset(_width, _height)),
+    _ => super.readout(cursor),
+  };
 }
 
 /// ELLIPSE by the ends of one axis, or its centre and one end, and the

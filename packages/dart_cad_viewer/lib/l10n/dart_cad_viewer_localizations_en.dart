@@ -1798,6 +1798,30 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER works on lines, and on two segments of one 2D polyline.';
+
+  @override
+  String get keywordArea => 'Area';
+
+  @override
+  String get keywordDimensions => 'Dimensions';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Specify line width <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Enter area of the rectangle';
+
+  @override
+  String get promptRectWidth => 'Specify width of the rectangle';
+
+  @override
+  String get promptRectHeight => 'Specify height of the rectangle';
+
+  @override
+  String get promptRectSide =>
+      'Click on the side of the corner where the rectangle goes';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3590,6 +3614,30 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER works on lines, and on two segments of one 2D polyline.';
+
+  @override
+  String get keywordArea => 'Area';
+
+  @override
+  String get keywordDimensions => 'Dimensions';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Specify line width <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Enter area of the rectangle';
+
+  @override
+  String get promptRectWidth => 'Specify width of the rectangle';
+
+  @override
+  String get promptRectHeight => 'Specify height of the rectangle';
+
+  @override
+  String get promptRectSide =>
+      'Click on the side of the corner where the rectangle goes';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5382,4 +5430,28 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER works on lines, and on two segments of one 2D polyline.';
+
+  @override
+  String get keywordArea => 'Area';
+
+  @override
+  String get keywordDimensions => 'Dimensions';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Specify line width <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Enter area of the rectangle';
+
+  @override
+  String get promptRectWidth => 'Specify width of the rectangle';
+
+  @override
+  String get promptRectHeight => 'Specify height of the rectangle';
+
+  @override
+  String get promptRectSide =>
+      'Click on the side of the corner where the rectangle goes';
 }

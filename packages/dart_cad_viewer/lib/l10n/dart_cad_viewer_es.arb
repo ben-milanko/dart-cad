@@ -524,5 +524,12 @@
   "helpLeader": "Flecha con una nota",
   "promptPolyline2d": "Designe una polilínea 2D",
   "noteCornersCut": "Esquinas modificadas: {done}, sin cambios: {left}",
-  "noteChamferUnsupported": "CHAMFER funciona con líneas y con dos segmentos de una misma polilínea 2D."
+  "noteChamferUnsupported": "CHAMFER funciona con líneas y con dos segmentos de una misma polilínea 2D.",
+  "keywordArea": "Área",
+  "keywordDimensions": "Dimensiones",
+  "promptLineWidth": "Precise grosor de línea <{width}>",
+  "promptRectArea": "Indique el área del rectángulo",
+  "promptRectWidth": "Precise la anchura del rectángulo",
+  "promptRectHeight": "Precise la altura del rectángulo",
+  "promptRectSide": "Haga clic en el lado de la esquina donde va el rectángulo"
 }

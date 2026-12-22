@@ -214,7 +214,8 @@ class BlendSection {
           _Side(flat, d, normal, spine.flat(centre), r);
       final surface = f.surface;
       if (surface is PlaneSurface) return _Side(flat, d, normal);
-      final axis = (surface as RevolvedSurface).frame;
+      if (surface is! RevolvedSurface) throw unhandled;
+      final axis = surface.frame;
       switch (spine) {
         case StraightSpine(:final line):
           if (surface is CylinderSurface &&

@@ -1836,4 +1836,28 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   @override
   String get noteChamferUnsupported =>
       'CHAMFER funciona com linhas e com dois segmentos da mesma polilinha 2D.';
+
+  @override
+  String get keywordArea => 'Área';
+
+  @override
+  String get keywordDimensions => 'Dimensões';
+
+  @override
+  String promptLineWidth(String width) {
+    return 'Especifique a largura da linha <$width>';
+  }
+
+  @override
+  String get promptRectArea => 'Digite a área do retângulo';
+
+  @override
+  String get promptRectWidth => 'Especifique a largura do retângulo';
+
+  @override
+  String get promptRectHeight => 'Especifique a altura do retângulo';
+
+  @override
+  String get promptRectSide =>
+      'Clique no lado do canto onde o retângulo deve ficar';
 }
