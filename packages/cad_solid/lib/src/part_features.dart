@@ -231,8 +231,14 @@ class _Finder {
     }
     for (final group in byFace.values) {
       if (group.length < 3) continue;
+      // The corners of a box are on a cylinder too.
+      if (!group.every((p) => p.next.any((k) => _smooth(p, patches[k])))) {
+        continue;
+      }
       final c = _fit(group);
-      if (c != null) out.add(_take(c));
+      if (c == null) continue;
+      if (group.any((p) => p.normal.dot(c.direction).abs() > 0.3)) continue;
+      out.add(_take(c));
     }
     // Then grow them from pairs of facets, the smallest first: a flat side
     // of a slot and the facets at its ends are on a circle too, by chance.
