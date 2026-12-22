@@ -739,4 +739,67 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetPartFileType => 'Komponen pelat logam';
+
+  @override
+  String get exportPdf => 'Ekspor sebagai PDF…';
+
+  @override
+  String get print => 'Cetak…';
+
+  @override
+  String get exportPdfTitle => 'Ekspor sebagai PDF';
+
+  @override
+  String get printTitle => 'Cetak';
+
+  @override
+  String get exportButton => 'Ekspor';
+
+  @override
+  String get printPreview => 'Pratinjau';
+
+  @override
+  String get pdfSheets => 'Lembar';
+
+  @override
+  String get pdfPaper => 'Ukuran kertas';
+
+  @override
+  String get pdfPaperFromDrawing => 'Dari gambar';
+
+  @override
+  String get pdfPaperFit => 'Gambar diskalakan agar pas dengan kertas.';
+
+  @override
+  String get pdfColors => 'Warna';
+
+  @override
+  String get pdfColorsDrawn => 'Seperti di gambar';
+
+  @override
+  String get pdfColorsGray => 'Skala abu-abu';
+
+  @override
+  String get pdfColorsBlack => 'Semua hitam';
+
+  @override
+  String get pdfFileType => 'Dokumen PDF';
+
+  @override
+  String get preparingPdf => 'Menyiapkan PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'Karakter ini tidak dapat disertakan dan tampil sebagai ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Citra yang tidak disertakan: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Tidak dapat mencetak: $error';
+  }
 }
