@@ -228,6 +228,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get saveAsDxf => 'DXF として保存…';
 
   @override
+  String get addShxFonts => 'SHX フォントを追加…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個の SHX フォントを追加しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => '選択したファイルに SHX フォントはありません';
+
+  @override
   String get language => '言語';
 
   @override
@@ -587,4 +607,257 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cut => '切り取り';
+
+  @override
+  String get sheetMetal => '板金';
+
+  @override
+  String get sheetNeedsOutline => '先に閉じた輪郭を選択してください。内側の閉じた形状は穴になります。';
+
+  @override
+  String get sheetPart => '部品';
+
+  @override
+  String get sheetThickness => '板厚';
+
+  @override
+  String get sheetBendRadius => '曲げ半径';
+
+  @override
+  String get sheetKFactor => 'K 係数';
+
+  @override
+  String get sheetFlanges => 'フランジ';
+
+  @override
+  String get sheetPickEdge => '部品のエッジをクリックしてフランジを追加します。';
+
+  @override
+  String get sheetAddFlange => 'フランジを追加';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'フランジ $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'フランジを削除';
+
+  @override
+  String get sheetDirection => '方向';
+
+  @override
+  String get sheetUp => '上';
+
+  @override
+  String get sheetDown => '下';
+
+  @override
+  String get sheetBendOutside => '曲げを外側';
+
+  @override
+  String get sheetMaterialOutside => '材料を外側';
+
+  @override
+  String get sheetMaterialInside => '材料を内側';
+
+  @override
+  String get sheetStartInset => '始点のオフセット';
+
+  @override
+  String get sheetEndInset => '終点のオフセット';
+
+  @override
+  String get sheetRelief => '曲げ逃げ';
+
+  @override
+  String get sheetReliefNone => 'なし';
+
+  @override
+  String get sheetReliefRectangular => '矩形';
+
+  @override
+  String get sheetReliefRound => '丸形';
+
+  @override
+  String get sheetUnbend => '曲げ戻し';
+
+  @override
+  String get sheetFlat => '展開';
+
+  @override
+  String get sheetFolded => '曲げ';
+
+  @override
+  String get sheetFlatPattern => '展開図';
+
+  @override
+  String get sheetFlatSize => 'サイズ';
+
+  @override
+  String get sheetBendTable => '曲げテーブル';
+
+  @override
+  String get sheetAllowance => '曲げ代';
+
+  @override
+  String get sheetDeduction => '曲げ控除';
+
+  @override
+  String get sheetProblemOverlap => '展開図でフランジが重なっています。';
+
+  @override
+  String get sheetProblemHoleOutside => '穴が端からはみ出しています。';
+
+  @override
+  String get sheetProblemHoleNearBend => '穴が曲げに近すぎるため変形します。';
+
+  @override
+  String sheetCantMake(String reason) {
+    return '作成できません: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => '上面';
+
+  @override
+  String get sheetViewFront => '正面';
+
+  @override
+  String get sheetViewRight => '右側面';
+
+  @override
+  String get sheetOpenPart => '部品を開く…';
+
+  @override
+  String get sheetSavePart => '部品を保存…';
+
+  @override
+  String get sheetPlaceFlat => '展開図を図面に配置';
+
+  @override
+  String get sheetExportFlat => '展開図を書き出し (DXF)…';
+
+  @override
+  String get sheetExportStl => '曲げた部品を書き出し (STL)…';
+
+  @override
+  String get sheetPartFileType => '板金部品';
+
+  @override
+  String get exportPdf => 'PDF として書き出す…';
+
+  @override
+  String get print => '印刷…';
+
+  @override
+  String get exportPdfTitle => 'PDF として書き出す';
+
+  @override
+  String get printTitle => '印刷';
+
+  @override
+  String get exportButton => '書き出す';
+
+  @override
+  String get printPreview => 'プレビュー';
+
+  @override
+  String get pdfSheets => 'シート';
+
+  @override
+  String get pdfPaper => '用紙サイズ';
+
+  @override
+  String get pdfPaperFromDrawing => '図面の設定';
+
+  @override
+  String get pdfPaperFit => '図面は用紙に合わせて拡大縮小されます。';
+
+  @override
+  String get pdfColors => '色';
+
+  @override
+  String get pdfColorsDrawn => '図面のとおり';
+
+  @override
+  String get pdfColorsGray => 'グレースケール';
+
+  @override
+  String get pdfColorsBlack => 'すべて黒';
+
+  @override
+  String get pdfFileType => 'PDF 文書';
+
+  @override
+  String get preparingPdf => 'PDF を準備しています…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return '次の文字は含められず、? と表示されます: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return '含まれなかった画像: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return '印刷できませんでした: $error';
+  }
+
+  @override
+  String get sheetBase => 'ベース';
+
+  @override
+  String get sheetAddHem => 'ヘムを追加';
+
+  @override
+  String get sheetStartMiter => '始点の留め角';
+
+  @override
+  String get sheetEndMiter => '終点の留め角';
+
+  @override
+  String get sheetReliefWidth => '逃げの幅';
+
+  @override
+  String get sheetReliefDepth => '逃げの深さ';
+
+  @override
+  String get sheetMeasure => '長さの基準';
+
+  @override
+  String get sheetMeasureOutside => '外側の面';
+
+  @override
+  String get sheetMeasureTangent => '曲げの終わり';
+
+  @override
+  String get sheetHoles => '穴';
+
+  @override
+  String sheetHole(int number) {
+    return '穴 $number';
+  }
+
+  @override
+  String get sheetRoundHole => '丸穴';
+
+  @override
+  String get sheetRectangularHole => '角穴';
+
+  @override
+  String get sheetDeleteHole => '穴を削除';
+
+  @override
+  String get sheetWidth => '幅';
 }

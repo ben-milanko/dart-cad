@@ -66,6 +66,13 @@ class RecentFiles extends ChangeNotifier {
 /// Last path segment, for either separator.
 String baseName(String path) => path.split(RegExp(r'[/\\]')).last;
 
+/// [baseName] up to its last dot.
+String baseNameWithoutExtension(String path) {
+  final name = baseName(path);
+  final dot = name.lastIndexOf('.');
+  return dot > 0 ? name.substring(0, dot) : name;
+}
+
 /// Everything before [baseName], shortened with ~ for the home folder.
 String parentLabel(String path) {
   final name = baseName(path);

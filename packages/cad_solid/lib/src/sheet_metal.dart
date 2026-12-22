@@ -343,6 +343,22 @@ class SheetMetalPart {
   SheetMetalPart removeFlange(List<int> path) =>
       copyWith(flanges: _update(flanges, path, (_) => const []));
 
+  /// The outline of the piece at [path] in its own coordinates, as holes in
+  /// it are placed, before any flange on it moves an edge in.
+  Loop outlineAt(List<int> path) {
+    var piece = _solve();
+    var loop = outline;
+    for (final i in path) {
+      final bend = piece.path
+          .map((s) => s.bend)
+          .nonNulls
+          .firstWhere((b) => b.index == i);
+      piece = bend.child;
+      loop = bend.outline;
+    }
+    return loop;
+  }
+
   static List<SheetFlange> _update(
     List<SheetFlange> list,
     List<int> path,
@@ -383,10 +399,9 @@ class SheetMetalPart {
       thickness: thickness,
       problems: [
         if (loopsCross(flat)) FlatPatternProblem.overlap,
-        if (holes.any((h) {
-          final f = flattenLoop(h, tolerance: tolerance);
-          return loopsCross(f, flat) || !loopContains(flat, f[0].x, f[0].y);
-        }))
+        if (holes.any(
+          (h) => loopReachesOutside(flattenLoop(h, tolerance: tolerance), flat),
+        ))
           FlatPatternProblem.holeOutside,
         if (_holeNearBend(root, tolerance)) FlatPatternProblem.holeNearBend,
       ],

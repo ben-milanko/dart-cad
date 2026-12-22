@@ -118,7 +118,8 @@ final _extension = RegExp(r'\.(shx|ttf|ttc|otf)$');
 /// Maps a text style's font file (`arialbd.ttf`, `romans.shx`) or an MTEXT
 /// font name (`Arial`) to a family.
 CadFont resolveCadFont(String name) {
-  var base = name.split(_separators).last.trim();
+  // MTEXT may name a big font too, after a comma.
+  var base = name.split(',').first.split(_separators).last.trim();
   // A leading @ is the font turned for vertical writing.
   if (base.startsWith('@')) base = base.substring(1);
   final lower = base.toLowerCase();

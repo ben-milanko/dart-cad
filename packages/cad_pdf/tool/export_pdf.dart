@@ -16,11 +16,13 @@ void main(List<String> args) {
     CadFormat.dwg => readDwg(bytes),
     _ => readDxf(bytes),
   };
-  // Drawings name their pictures; look beside the drawing.
+  // Drawings name their pictures and SHX fonts; look beside the drawing.
   for (final f in File(args[0]).parent.listSync().whereType<File>()) {
     final name = f.uri.pathSegments.last.toLowerCase();
     if (RegExp(r'\.(png|jpe?g)$').hasMatch(name)) {
       drawing.images[name] = f.readAsBytesSync();
+    } else if (name.endsWith('.shx')) {
+      drawing.fonts = {...drawing.fonts, name: f.readAsBytesSync()};
     }
   }
   final watch = Stopwatch()..start();

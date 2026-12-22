@@ -232,6 +232,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAsDxf => 'Save as DXF…';
 
   @override
+  String get addShxFonts => 'Add SHX fonts…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX fonts added',
+      one: '1 SHX font added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'None of those files is an SHX font';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -594,6 +615,261 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cut => 'Cut';
+
+  @override
+  String get sheetMetal => 'Sheet metal';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Select a closed outline first. Closed shapes inside it become holes.';
+
+  @override
+  String get sheetPart => 'Part';
+
+  @override
+  String get sheetThickness => 'Thickness';
+
+  @override
+  String get sheetBendRadius => 'Bend radius';
+
+  @override
+  String get sheetKFactor => 'K-factor';
+
+  @override
+  String get sheetFlanges => 'Flanges';
+
+  @override
+  String get sheetPickEdge => 'Click an edge of the part to add a flange.';
+
+  @override
+  String get sheetAddFlange => 'Add flange';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Flange $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Delete flange';
+
+  @override
+  String get sheetDirection => 'Direction';
+
+  @override
+  String get sheetUp => 'Up';
+
+  @override
+  String get sheetDown => 'Down';
+
+  @override
+  String get sheetBendOutside => 'Bend outside';
+
+  @override
+  String get sheetMaterialOutside => 'Material outside';
+
+  @override
+  String get sheetMaterialInside => 'Material inside';
+
+  @override
+  String get sheetStartInset => 'Start inset';
+
+  @override
+  String get sheetEndInset => 'End inset';
+
+  @override
+  String get sheetRelief => 'Bend relief';
+
+  @override
+  String get sheetReliefNone => 'None';
+
+  @override
+  String get sheetReliefRectangular => 'Rectangular';
+
+  @override
+  String get sheetReliefRound => 'Rounded';
+
+  @override
+  String get sheetUnbend => 'Unbend';
+
+  @override
+  String get sheetFlat => 'Flat';
+
+  @override
+  String get sheetFolded => 'Folded';
+
+  @override
+  String get sheetFlatPattern => 'Flat pattern';
+
+  @override
+  String get sheetFlatSize => 'Size';
+
+  @override
+  String get sheetBendTable => 'Bend table';
+
+  @override
+  String get sheetAllowance => 'Allowance';
+
+  @override
+  String get sheetDeduction => 'Deduction';
+
+  @override
+  String get sheetProblemOverlap => 'Flanges overlap in the flat pattern.';
+
+  @override
+  String get sheetProblemHoleOutside => 'A hole reaches past the edge.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'A hole is close enough to a bend to distort.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'That can\'t be made: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Top';
+
+  @override
+  String get sheetViewFront => 'Front';
+
+  @override
+  String get sheetViewRight => 'Right';
+
+  @override
+  String get sheetOpenPart => 'Open part…';
+
+  @override
+  String get sheetSavePart => 'Save part…';
+
+  @override
+  String get sheetPlaceFlat => 'Place flat pattern in drawing';
+
+  @override
+  String get sheetExportFlat => 'Export flat pattern (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Export folded part (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Sheet metal parts';
+
+  @override
+  String get exportPdf => 'Export as PDF…';
+
+  @override
+  String get print => 'Print…';
+
+  @override
+  String get exportPdfTitle => 'Export as PDF';
+
+  @override
+  String get printTitle => 'Print';
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String get printPreview => 'Preview';
+
+  @override
+  String get pdfSheets => 'Sheets';
+
+  @override
+  String get pdfPaper => 'Paper size';
+
+  @override
+  String get pdfPaperFromDrawing => 'From the drawing';
+
+  @override
+  String get pdfPaperFit => 'The drawing is scaled to fit the paper.';
+
+  @override
+  String get pdfColors => 'Colors';
+
+  @override
+  String get pdfColorsDrawn => 'As drawn';
+
+  @override
+  String get pdfColorsGray => 'Grayscale';
+
+  @override
+  String get pdfColorsBlack => 'All black';
+
+  @override
+  String get pdfFileType => 'PDF document';
+
+  @override
+  String get preparingPdf => 'Preparing the PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'These characters could not be included and show as ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Images left out: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Could not print: $error';
+  }
+
+  @override
+  String get sheetBase => 'Base';
+
+  @override
+  String get sheetAddHem => 'Add hem';
+
+  @override
+  String get sheetStartMiter => 'Start miter';
+
+  @override
+  String get sheetEndMiter => 'End miter';
+
+  @override
+  String get sheetReliefWidth => 'Relief width';
+
+  @override
+  String get sheetReliefDepth => 'Relief depth';
+
+  @override
+  String get sheetMeasure => 'Length from';
+
+  @override
+  String get sheetMeasureOutside => 'Outside faces';
+
+  @override
+  String get sheetMeasureTangent => 'End of bend';
+
+  @override
+  String get sheetHoles => 'Holes';
+
+  @override
+  String sheetHole(int number) {
+    return 'Hole $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Round hole';
+
+  @override
+  String get sheetRectangularHole => 'Rectangular hole';
+
+  @override
+  String get sheetDeleteHole => 'Delete hole';
+
+  @override
+  String get sheetWidth => 'Width';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -820,6 +1096,27 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get saveAsDxf => 'Save as DXF…';
 
   @override
+  String get addShxFonts => 'Add SHX fonts…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX fonts added',
+      one: '1 SHX font added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'None of those files is an SHX font';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -1182,6 +1479,261 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get cut => 'Cut';
+
+  @override
+  String get sheetMetal => 'Sheet metal';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Select a closed outline first. Closed shapes inside it become holes.';
+
+  @override
+  String get sheetPart => 'Part';
+
+  @override
+  String get sheetThickness => 'Thickness';
+
+  @override
+  String get sheetBendRadius => 'Bend radius';
+
+  @override
+  String get sheetKFactor => 'K-factor';
+
+  @override
+  String get sheetFlanges => 'Flanges';
+
+  @override
+  String get sheetPickEdge => 'Click an edge of the part to add a flange.';
+
+  @override
+  String get sheetAddFlange => 'Add flange';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Flange $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Delete flange';
+
+  @override
+  String get sheetDirection => 'Direction';
+
+  @override
+  String get sheetUp => 'Up';
+
+  @override
+  String get sheetDown => 'Down';
+
+  @override
+  String get sheetBendOutside => 'Bend outside';
+
+  @override
+  String get sheetMaterialOutside => 'Material outside';
+
+  @override
+  String get sheetMaterialInside => 'Material inside';
+
+  @override
+  String get sheetStartInset => 'Start inset';
+
+  @override
+  String get sheetEndInset => 'End inset';
+
+  @override
+  String get sheetRelief => 'Bend relief';
+
+  @override
+  String get sheetReliefNone => 'None';
+
+  @override
+  String get sheetReliefRectangular => 'Rectangular';
+
+  @override
+  String get sheetReliefRound => 'Rounded';
+
+  @override
+  String get sheetUnbend => 'Unbend';
+
+  @override
+  String get sheetFlat => 'Flat';
+
+  @override
+  String get sheetFolded => 'Folded';
+
+  @override
+  String get sheetFlatPattern => 'Flat pattern';
+
+  @override
+  String get sheetFlatSize => 'Size';
+
+  @override
+  String get sheetBendTable => 'Bend table';
+
+  @override
+  String get sheetAllowance => 'Allowance';
+
+  @override
+  String get sheetDeduction => 'Deduction';
+
+  @override
+  String get sheetProblemOverlap => 'Flanges overlap in the flat pattern.';
+
+  @override
+  String get sheetProblemHoleOutside => 'A hole reaches past the edge.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'A hole is close enough to a bend to distort.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'That can\'t be made: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Top';
+
+  @override
+  String get sheetViewFront => 'Front';
+
+  @override
+  String get sheetViewRight => 'Right';
+
+  @override
+  String get sheetOpenPart => 'Open part…';
+
+  @override
+  String get sheetSavePart => 'Save part…';
+
+  @override
+  String get sheetPlaceFlat => 'Place flat pattern in drawing';
+
+  @override
+  String get sheetExportFlat => 'Export flat pattern (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Export folded part (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Sheet metal parts';
+
+  @override
+  String get exportPdf => 'Export as PDF…';
+
+  @override
+  String get print => 'Print…';
+
+  @override
+  String get exportPdfTitle => 'Export as PDF';
+
+  @override
+  String get printTitle => 'Print';
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String get printPreview => 'Preview';
+
+  @override
+  String get pdfSheets => 'Sheets';
+
+  @override
+  String get pdfPaper => 'Paper size';
+
+  @override
+  String get pdfPaperFromDrawing => 'From the drawing';
+
+  @override
+  String get pdfPaperFit => 'The drawing is scaled to fit the paper.';
+
+  @override
+  String get pdfColors => 'Colours';
+
+  @override
+  String get pdfColorsDrawn => 'As drawn';
+
+  @override
+  String get pdfColorsGray => 'Greyscale';
+
+  @override
+  String get pdfColorsBlack => 'All black';
+
+  @override
+  String get pdfFileType => 'PDF document';
+
+  @override
+  String get preparingPdf => 'Preparing the PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'These characters could not be included and show as ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Images left out: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Could not print: $error';
+  }
+
+  @override
+  String get sheetBase => 'Base';
+
+  @override
+  String get sheetAddHem => 'Add hem';
+
+  @override
+  String get sheetStartMiter => 'Start mitre';
+
+  @override
+  String get sheetEndMiter => 'End mitre';
+
+  @override
+  String get sheetReliefWidth => 'Relief width';
+
+  @override
+  String get sheetReliefDepth => 'Relief depth';
+
+  @override
+  String get sheetMeasure => 'Length from';
+
+  @override
+  String get sheetMeasureOutside => 'Outside faces';
+
+  @override
+  String get sheetMeasureTangent => 'End of bend';
+
+  @override
+  String get sheetHoles => 'Holes';
+
+  @override
+  String sheetHole(int number) {
+    return 'Hole $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Round hole';
+
+  @override
+  String get sheetRectangularHole => 'Rectangular hole';
+
+  @override
+  String get sheetDeleteHole => 'Delete hole';
+
+  @override
+  String get sheetWidth => 'Width';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -1408,6 +1960,27 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get saveAsDxf => 'Save as DXF…';
 
   @override
+  String get addShxFonts => 'Add SHX fonts…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX fonts added',
+      one: '1 SHX font added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'None of those files is an SHX font';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -1770,4 +2343,259 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get cut => 'Cut';
+
+  @override
+  String get sheetMetal => 'Sheet metal';
+
+  @override
+  String get sheetNeedsOutline =>
+      'Select a closed outline first. Closed shapes inside it become holes.';
+
+  @override
+  String get sheetPart => 'Part';
+
+  @override
+  String get sheetThickness => 'Thickness';
+
+  @override
+  String get sheetBendRadius => 'Bend radius';
+
+  @override
+  String get sheetKFactor => 'K-factor';
+
+  @override
+  String get sheetFlanges => 'Flanges';
+
+  @override
+  String get sheetPickEdge => 'Click an edge of the part to add a flange.';
+
+  @override
+  String get sheetAddFlange => 'Add flange';
+
+  @override
+  String sheetFlange(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Flange $numberString';
+  }
+
+  @override
+  String get sheetDeleteFlange => 'Delete flange';
+
+  @override
+  String get sheetDirection => 'Direction';
+
+  @override
+  String get sheetUp => 'Up';
+
+  @override
+  String get sheetDown => 'Down';
+
+  @override
+  String get sheetBendOutside => 'Bend outside';
+
+  @override
+  String get sheetMaterialOutside => 'Material outside';
+
+  @override
+  String get sheetMaterialInside => 'Material inside';
+
+  @override
+  String get sheetStartInset => 'Start inset';
+
+  @override
+  String get sheetEndInset => 'End inset';
+
+  @override
+  String get sheetRelief => 'Bend relief';
+
+  @override
+  String get sheetReliefNone => 'None';
+
+  @override
+  String get sheetReliefRectangular => 'Rectangular';
+
+  @override
+  String get sheetReliefRound => 'Rounded';
+
+  @override
+  String get sheetUnbend => 'Unbend';
+
+  @override
+  String get sheetFlat => 'Flat';
+
+  @override
+  String get sheetFolded => 'Folded';
+
+  @override
+  String get sheetFlatPattern => 'Flat pattern';
+
+  @override
+  String get sheetFlatSize => 'Size';
+
+  @override
+  String get sheetBendTable => 'Bend table';
+
+  @override
+  String get sheetAllowance => 'Allowance';
+
+  @override
+  String get sheetDeduction => 'Deduction';
+
+  @override
+  String get sheetProblemOverlap => 'Flanges overlap in the flat pattern.';
+
+  @override
+  String get sheetProblemHoleOutside => 'A hole reaches past the edge.';
+
+  @override
+  String get sheetProblemHoleNearBend =>
+      'A hole is close enough to a bend to distort.';
+
+  @override
+  String sheetCantMake(String reason) {
+    return 'That can\'t be made: $reason';
+  }
+
+  @override
+  String get sheetView3d => '3D';
+
+  @override
+  String get sheetViewTop => 'Top';
+
+  @override
+  String get sheetViewFront => 'Front';
+
+  @override
+  String get sheetViewRight => 'Right';
+
+  @override
+  String get sheetOpenPart => 'Open part…';
+
+  @override
+  String get sheetSavePart => 'Save part…';
+
+  @override
+  String get sheetPlaceFlat => 'Place flat pattern in drawing';
+
+  @override
+  String get sheetExportFlat => 'Export flat pattern (DXF)…';
+
+  @override
+  String get sheetExportStl => 'Export folded part (STL)…';
+
+  @override
+  String get sheetPartFileType => 'Sheet metal parts';
+
+  @override
+  String get exportPdf => 'Export as PDF…';
+
+  @override
+  String get print => 'Print…';
+
+  @override
+  String get exportPdfTitle => 'Export as PDF';
+
+  @override
+  String get printTitle => 'Print';
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String get printPreview => 'Preview';
+
+  @override
+  String get pdfSheets => 'Sheets';
+
+  @override
+  String get pdfPaper => 'Paper size';
+
+  @override
+  String get pdfPaperFromDrawing => 'From the drawing';
+
+  @override
+  String get pdfPaperFit => 'The drawing is scaled to fit the paper.';
+
+  @override
+  String get pdfColors => 'Colours';
+
+  @override
+  String get pdfColorsDrawn => 'As drawn';
+
+  @override
+  String get pdfColorsGray => 'Greyscale';
+
+  @override
+  String get pdfColorsBlack => 'All black';
+
+  @override
+  String get pdfFileType => 'PDF document';
+
+  @override
+  String get preparingPdf => 'Preparing the PDF…';
+
+  @override
+  String pdfMissingCharacters(String characters) {
+    return 'These characters could not be included and show as ?: $characters';
+  }
+
+  @override
+  String pdfMissingImages(String files) {
+    return 'Images left out: $files';
+  }
+
+  @override
+  String couldNotPrint(String error) {
+    return 'Could not print: $error';
+  }
+
+  @override
+  String get sheetBase => 'Base';
+
+  @override
+  String get sheetAddHem => 'Add hem';
+
+  @override
+  String get sheetStartMiter => 'Start mitre';
+
+  @override
+  String get sheetEndMiter => 'End mitre';
+
+  @override
+  String get sheetReliefWidth => 'Relief width';
+
+  @override
+  String get sheetReliefDepth => 'Relief depth';
+
+  @override
+  String get sheetMeasure => 'Length from';
+
+  @override
+  String get sheetMeasureOutside => 'Outside faces';
+
+  @override
+  String get sheetMeasureTangent => 'End of bend';
+
+  @override
+  String get sheetHoles => 'Holes';
+
+  @override
+  String sheetHole(int number) {
+    return 'Hole $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Round hole';
+
+  @override
+  String get sheetRectangularHole => 'Rectangular hole';
+
+  @override
+  String get sheetDeleteHole => 'Delete hole';
+
+  @override
+  String get sheetWidth => 'Width';
 }

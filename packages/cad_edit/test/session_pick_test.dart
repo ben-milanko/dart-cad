@@ -307,6 +307,14 @@ void main() {
       expect(pick.pick(5, 0.3, 1, include: (l) => l != 'A'), isNull);
     });
 
+    test('entity filter and visibility', () {
+      expect(pick.pick(5, 0.3, 1, where: (e) => e != l1), isNull);
+      expect(pick.select(-1, -1, 11, 6, where: (e) => e != l1), [l2]);
+      expect(pick.shows(l1, (l) => l == 'A'), isTrue);
+      expect(pick.shows(l1, (l) => l != 'A'), isFalse);
+      expect(pick.shows(line(0, 0, 1, 1), (_) => true), isFalse);
+    });
+
     test('window and crossing selection', () {
       expect(pick.select(-1, -1, 11, 6), [l1, l2]);
       expect(pick.select(-1, -1, 11, 2), [l1]);

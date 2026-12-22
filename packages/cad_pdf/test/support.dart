@@ -65,8 +65,9 @@ String contentOf(CadPdfResult r, [int index = 0]) {
   return latin1.decode(doc.page(index).contentBytes());
 }
 
-/// A TrueType font showing each of [runes] as the same box, 1 em wide.
-Uint8List boxFont(List<int> runes) {
+/// A TrueType font showing each of [runes] as the same box, 1 em wide, with
+/// [extra] tables.
+Uint8List boxFont(List<int> runes, {Map<String, Uint8List> extra = const {}}) {
   Uint8List words(List<int> w) {
     final b = ByteData(w.length * 2);
     for (final (i, v) in w.indexed) {
@@ -124,6 +125,7 @@ Uint8List boxFont(List<int> runes) {
     'hmtx': words([1000, 0, if (n > 0) 0]),
     'loca': words([0, 0, glyph.length ~/ 2]),
     'maxp': words([1, 0, 2, 4, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]),
+    ...extra,
   };
   final out = BytesBuilder();
   out.add(words([1, 0, tables.length, 0, 0, 0]));
