@@ -182,6 +182,19 @@ class DwgObject {
   /// Where the extended data starts and how long it is, in bits.
   List<(int, int)> _eed = const [];
 
+  /// Where the stored picture starts, in bits, and its length in bytes.
+  (int, int)? _picture;
+
+  /// The picture stored with the object, for programs that don't know its
+  /// type (see `readProxyGraphics`); null when there is none.
+  Uint8List? get picture => switch (_picture) {
+    (final start, final length) when length > 0 => BitReader(
+      data.bytes,
+      bitPosition: start,
+    ).readBytes(length),
+    _ => null,
+  };
+
   /// Dimension style overrides in AutoCAD's extended data (`DSTYLE`), by
   /// DXF group code; handles as their value.
   Map<int, num> get dimOverrides {
@@ -354,9 +367,11 @@ class DwgObjectReader {
       r.bitPosition += eedSize * 8;
     }
     final entity = isEntityType(type);
+    (int, int)? picture;
     if (entity) {
       if (r.readBit()) {
         final n = version.isR2010Plus ? r.readBLL() : r.readRL();
+        picture = (r.bitPosition, n);
         r.bitPosition += n * 8;
       }
     }
@@ -378,6 +393,7 @@ class DwgObjectReader {
       version,
     ).._isEntity = entity;
     if (eed != null) obj._eed = eed;
+    obj._picture = picture;
     r.bitLimit = endBit;
     if (!entity) {
       final numReactors = r.readBL();

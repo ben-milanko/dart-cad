@@ -7,6 +7,7 @@ import 'dwg_reader.dart';
 import 'leaders.dart';
 import 'multilines.dart';
 import 'objects.dart';
+import 'proxy_graphics.dart';
 
 /// A decoded entity waiting for its children (vertices, attributes) before
 /// it can become model entities.
@@ -258,7 +259,35 @@ class DwgEntityDecoder {
       if (block != null) b.dimensionBlocks[e] = block;
       return single(e);
     }
-    return null;
+    return _picture(o, h, p);
+  }
+
+  /// An object of a type this reader doesn't know, by the picture stored
+  /// with it: a reference to a block of what it draws, so that it is still
+  /// one object. Null when it has none.
+  DwgEntityRecord? _picture(DwgObject o, DwgEntityHeader h, CadEntityProps p) {
+    final bytes = o.picture;
+    if (bytes == null) return null;
+    // Hidden ones are left out unread: parts keep every sketch they were
+    // made from, often many times as many as there are parts.
+    if (h.invisible) {
+      return DwgEntityRecord(o.handle, o.type, o.typeName, h, (_) => const []);
+    }
+    final drawn = readProxyGraphics(
+      bytes,
+      linetype: b.linetypeAt,
+      textStyle: b.styleForFont,
+      codePage: b.file.textCodePage,
+    );
+    if (drawn.isEmpty) return null;
+    final block = b.addPicture(o.typeName, drawn);
+    return DwgEntityRecord(
+      o.handle,
+      o.type,
+      o.typeName,
+      h,
+      (_) => [CadInsert(p, block: block, position: CadVec3.zero)],
+    );
   }
 
   CadLine _line(DwgObject o, CadEntityProps p) {

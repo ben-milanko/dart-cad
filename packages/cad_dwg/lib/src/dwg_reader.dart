@@ -82,6 +82,59 @@ class DwgDrawingBuilder {
   final _usedBlockNames = <String>{};
   final _anonCounter = <String, int>{};
 
+  /// Blocks made of the pictures stored with objects, by name.
+  final _pictures = <String, List<CadEntity>>{};
+  final _pictured = <String, int>{};
+  final _pictureStyles = <String, CadTextStyle>{};
+
+  /// Keeps what the picture of an object of type [typeName] draws as a
+  /// block, and returns its name.
+  String addPicture(String typeName, List<CadEntity> entities) {
+    _pictured[typeName] = (_pictured[typeName] ?? 0) + 1;
+    final name = _uniqueName('*U');
+    _usedBlockNames.add(name);
+    _pictures[name] = entities;
+    return name;
+  }
+
+  /// [prefix] with the next number that no block has.
+  String _uniqueName(String prefix) {
+    var n = _anonCounter[prefix] ?? 1;
+    while (_usedBlockNames.contains('$prefix$n'.toUpperCase())) {
+      n++;
+    }
+    _anonCounter[prefix] = n + 1;
+    return '$prefix$n';
+  }
+
+  /// A text style with these font files, made when the drawing has none.
+  String styleForFont(String font, String bigFont) {
+    if (font.isEmpty) return 'Standard';
+    final key = '$font|$bigFont'.toLowerCase();
+    return (_pictureStyles[key] ??=
+            _styles.values
+                .where(
+                  (s) =>
+                      s.font.toLowerCase() == font.toLowerCase() &&
+                      s.bigFont.toLowerCase() == bigFont.toLowerCase(),
+                )
+                .firstOrNull ??
+            () {
+              var name = font;
+              for (var n = 2; _styles.containsKey(name); n++) {
+                name = '$font $n';
+              }
+              return _styles[name] = CadTextStyle(
+                name,
+                font: font,
+                bigFont: bigFont,
+              );
+            }())
+        .name;
+  }
+
+  late final Map<String, CadTextStyle> _styles;
+
   CadDrawing build() {
     for (final w in file.warnings) {
       _diag.add(CadDiagnostic(CadDiagnosticLevel.warning, w));
@@ -118,6 +171,7 @@ class DwgDrawingBuilder {
       linetypeScale: vars.ltScale,
       codePage: CadCodePage.named(file.codepageName ?? ''),
     );
+    _styles = drawing.textStyles;
 
     for (final h in byType[DwgType.layer] ?? const <int>[]) {
       _guard('LAYER', () => _readLayer(h, drawing), h);
@@ -246,6 +300,10 @@ class DwgDrawingBuilder {
       }
     }
 
+    for (final MapEntry(key: name, value: entities) in _pictures.entries) {
+      drawing.blocks[name] = CadBlock(name, entities: entities);
+    }
+
     final layouts = <CadLayout>[];
     for (final h in byType[DwgType.layout] ?? const <int>[]) {
       _guard('LAYOUT', () => _readLayout(h, layouts));
@@ -265,6 +323,14 @@ class DwgDrawingBuilder {
         CadDiagnostic(
           CadDiagnosticLevel.info,
           'entity types not drawn yet: ${_fmtCounts(_skipped)}',
+        ),
+      );
+    }
+    if (_pictured.isNotEmpty) {
+      _diag.add(
+        CadDiagnostic(
+          CadDiagnosticLevel.info,
+          'drawn from the pictures stored with them: ${_fmtCounts(_pictured)}',
         ),
       );
     }
@@ -650,13 +716,7 @@ class DwgDrawingBuilder {
     // Anonymous blocks are stored as a bare prefix (`*D`, `*U`, ...);
     // number them the way AutoCAD does on load so names stay unique.
     if (anonymous || _usedBlockNames.contains(name.toUpperCase())) {
-      final prefix = name.isEmpty ? '*U' : name;
-      var n = _anonCounter[prefix] ?? 1;
-      while (_usedBlockNames.contains('$prefix$n'.toUpperCase())) {
-        n++;
-      }
-      _anonCounter[prefix] = n + 1;
-      name = '$prefix$n';
+      name = _uniqueName(name.isEmpty ? '*U' : name);
     }
     _usedBlockNames.add(name.toUpperCase());
     final info = _BlockInfo(o.handle, name)
