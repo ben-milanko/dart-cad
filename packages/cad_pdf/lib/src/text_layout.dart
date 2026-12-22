@@ -80,9 +80,9 @@ class TextLayout {
 }
 
 // The same proportions as the viewer's text, so lines break and stand in
-// the same places: capitals are 0.7 of the font size, and a line takes 1.25
+// the same places: capitals set the font size, and a line takes 1.25
 // of it, 1 above the baseline.
-const _em = 1 / 0.7;
+const _em = 1 / cadCapHeight;
 const _ascent = _em, _descent = _em * 0.25;
 
 /// Part of a line that is never broken.

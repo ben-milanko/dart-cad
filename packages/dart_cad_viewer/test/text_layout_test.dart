@@ -90,9 +90,12 @@ void main() {
   });
 
   test('tabs go to the next stop', () {
-    // Default stops are every 4 text heights of 70.
-    expect(_layout(_run('a^Ib')).width, 380);
-    expect(_layout(_run(r'\pxt3,9;a^Ib^Ic^Id')).width, 940);
+    // Default stops are every 4 text heights of 71.6.
+    expect(_layout(_run('a^Ib')).width, closeTo(386.4, 1e-3));
+    expect(
+      _layout(_run(r'\pxt3,9;a^Ib^Ic^Id')).width,
+      closeTo(100 + 12 * 71.6, 1e-3),
+    );
   });
 
   test('a missing Arial Narrow is squeezed Arial', () {

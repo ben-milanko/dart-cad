@@ -145,6 +145,8 @@ Uint8List _text(
   bool is3d = false,
   List<double> quat = const [1, 0, 0, 0],
   List<int>? raw,
+  int font = 3,
+  List<Uint8List> linkages = const [],
 }) {
   final str = raw ?? [...s.codeUnits, 0];
   final strAt = is3d ? 0xCA : 0xAA;
@@ -152,8 +154,9 @@ Uint8List _text(
     type: 17,
     size: strAt + str.length,
     is3d: is3d,
+    linkages: linkages,
     body: (w) {
-      w.u8(0x68, 3);
+      w.u16(0x68, font);
       w.u16(0x6E, str.length);
       w.f64(0x70, width * 1000 / 6);
       w.f64(0x78, height * 1000 / 6);
@@ -167,6 +170,30 @@ Uint8List _text(
       w.bytesAt(strAt, str);
     },
   );
+}
+
+/// A font table entry; [kind] 4 is TrueType.
+Uint8List _font(int number, int kind, String name) => v8Element(
+  type: 95,
+  level: 2,
+  size: 0x2E + name.length * 2 + 2,
+  body: (w) {
+    w.u8(0x28, number);
+    w.u8(0x29, kind);
+    w.u16(0x2C, name.length * 2);
+    for (final (i, c) in name.codeUnits.indexed) {
+      w.u16(0x2E + i * 2, c);
+    }
+  },
+);
+
+/// Text settings (0x80D4): [flags], then a slant.
+Uint8List _textSettings(int flags, [double slant = 0]) {
+  final p = Uint8List(16);
+  ByteData.sublistView(p)
+    ..setUint16(0, flags, Endian.little)
+    ..setFloat64(8, slant, Endian.little);
+  return v8Linkage(0x80D4, p);
 }
 
 const _square = [
@@ -338,6 +365,40 @@ void main() {
     expect(spline.controlPoints.length, 7);
     expect(m[7], isA<CadPolyline>());
     expect(m.length, 8);
+  });
+
+  test('text takes its font from the font table', () {
+    final d = _read(
+      [
+        _text('Narrow', font: 0x41C),
+        _text('Stroked', font: 0x21C),
+        _text('Unlisted', font: 0x409),
+      ],
+      nonModel: [_font(28, 4, 'Arial Narrow'), _font(28, 2, 'font028')],
+    );
+    final styles = [for (final e in d.modelSpace) (e as CadText).style];
+    expect(styles, ['Arial Narrow', 'font 28', 'font 9']);
+    expect(d.textStyles.keys, ['Arial Narrow']);
+    expect(d.textStyles['Arial Narrow']!.font, 'Arial Narrow');
+  });
+
+  test('text mirrored both ways is turned half round', () {
+    final d = _read([_text('Label', width: -2, height: -2, rotation: 1)]);
+    final t = d.modelSpace.single as CadText;
+    expect(t.rotation, closeTo(1 + math.pi, 1e-9));
+    expect(t.height, 2);
+    expect(t.widthFactor, 1);
+  });
+
+  test('text settings underline and slant', () {
+    final d = _read([
+      _text('Plain', linkages: [_textSettings(0x8200)]),
+      _text('NOTES:', linkages: [_textSettings(0x8204)]),
+      _text('Title', linkages: [_textSettings(0x8208, 0.25)]),
+    ]);
+    final t = d.modelSpace.cast<CadText>().toList();
+    expect([for (final e in t) e.text], ['Plain', '%%uNOTES:', 'Title']);
+    expect([for (final e in t) e.oblique], [0, 0, 0.25]);
   });
 
   group('hatching', () {
