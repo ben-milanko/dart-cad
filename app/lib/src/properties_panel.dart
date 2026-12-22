@@ -556,6 +556,57 @@ class PropertiesPanel extends StatelessWidget {
             ),
           ro(l.propStyle, e.style.name),
         ]);
+      case CadViewport(:final center):
+        final layout = c.layout;
+        final full = layout == null ? 1.0 : fullSizeScale(c.drawing, layout);
+        final b = viewportBounds(e);
+        Widget toggle(String label, bool value, CadViewport Function(bool) f) =>
+            _Row(
+              label,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Switch(
+                  value: value,
+                  onChanged: (v) => c.replaceEntity(e, f(v), label: label),
+                ),
+              ),
+            );
+        CadViewport sized(double width, double height) => resizeViewport(
+          e,
+          CadBounds()
+            ..add(b.minX, b.maxY)
+            ..add(b.minX + width, b.maxY - height),
+        );
+        out.addAll([
+          _Row(
+            l.propScale,
+            _PlotScaleField(
+              scale: e.scale / full,
+              locked: e.locked,
+              onSubmit: (v) => c.replaceEntity(
+                e,
+                scaleViewport(e, v * full),
+                label: l.propScale,
+              ),
+            ),
+          ),
+          toggle(l.propViewLocked, e.locked, (v) => copyViewport(e, locked: v)),
+          toggle(l.propViewOn, e.on, (v) => copyViewport(e, on: v)),
+          num(
+            l.propCenterX,
+            center.x,
+            (v) => transformEntity(e, CadTransforms.move(v - center.x, 0)),
+          ),
+          num(
+            l.propCenterY,
+            center.y,
+            (v) => transformEntity(e, CadTransforms.move(0, v - center.y)),
+          ),
+          num(l.propWidth, e.width, (v) => sized(v.abs(), e.height)),
+          num(l.propHeight, e.height, (v) => sized(e.width, v.abs())),
+          if (e.frozenLayers.isNotEmpty)
+            ro(l.propFrozenLayers, e.frozenLayers.join(', ')),
+        ]);
       case CadPoint(:final position):
         out.addAll([
           num(
@@ -760,6 +811,57 @@ class _ColorDropdown extends StatelessWidget {
       onChanged: (c) {
         if (c != null) onChanged(c);
       },
+    );
+  }
+}
+
+/// The scale of a viewport: typed as `1:50`, or picked from the usual ones.
+class _PlotScaleField extends StatelessWidget {
+  const _PlotScaleField({
+    required this.scale,
+    required this.locked,
+    required this.onSubmit,
+  });
+
+  /// A fraction of true size.
+  final double scale;
+  final bool locked;
+  final ValueChanged<double> onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = formatPlotScale(scale);
+    if (locked) return Text(text);
+    return Row(
+      children: [
+        Expanded(
+          child: _TextField(
+            value: text,
+            onSubmit: (v) {
+              final next = parsePlotScale(v);
+              if (next != null) onSubmit(next);
+            },
+          ),
+        ),
+        MenuAnchor(
+          menuChildren: [
+            for (final s in plotScales)
+              MenuItemButton(
+                trailingIcon: (s - scale).abs() <= 1e-9 * s
+                    ? const Icon(Icons.check, size: 18)
+                    : null,
+                onPressed: () => onSubmit(s),
+                child: Text(formatPlotScale(s)),
+              ),
+          ],
+          builder: (context, menu, _) => IconButton(
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.arrow_drop_down),
+            tooltip: appL10n(context).propScale,
+            onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -358,5 +358,8 @@
   "promptAlignTo2": "2 つ目の目的点を指定",
   "promptAlignFrom3": "3 つ目の元の点を指定（Enter で続行）",
   "promptAlignTo3": "3 つ目の目的点を指定",
-  "promptAlignScale": "位置合わせ点に基づいて尺度を変更しますか? <いいえ>"
+  "promptAlignScale": "位置合わせ点に基づいて尺度を変更しますか? <いいえ>",
+  "helpMview": "レイアウト上のビューポートにモデルを表示",
+  "keywordFit": "フィット",
+  "noteViewportOnLayout": "ビューポートはレイアウト上に作成します。先にレイアウトを開いてください。"
 }

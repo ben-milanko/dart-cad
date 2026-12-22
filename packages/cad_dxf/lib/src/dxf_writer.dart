@@ -1739,7 +1739,7 @@ class _DxfWriter {
       o.h(331, _layerHandles[_layers[l]]!);
     }
     o
-      ..i(90, 32800 | (e.on ? 0 : 0x20000))
+      ..i(90, 32800 | (e.on ? 0 : 0x20000) | (e.locked ? 0x4000 : 0))
       ..raw(1, '')
       ..i(281, 0)
       ..i(71, 1)

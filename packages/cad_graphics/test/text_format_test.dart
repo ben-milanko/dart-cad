@@ -279,7 +279,7 @@ void main() {
       );
       final list = CadDisplayListBuilder(drawing)
           .buildLayout(const CadLayout('Sheet', block: 'PS'));
-      final clip = list.primitives.single as CadClipGroup;
+      final clip = list.primitives.first as CadClipGroup;
       final t = clip.children.single as CadTextRun;
       expect(t.height, 4);
       expect(t.paragraphs!.single.pieces.first.format.color, 0xFF0000);

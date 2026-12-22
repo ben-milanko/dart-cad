@@ -569,7 +569,8 @@ class DwgEntityDecoder {
     final height = r.readBD();
     var target = CadVec3.zero, direction = CadVec3.unitZ, viewCenter = center;
     var twist = 0.0, viewHeight = height;
-    var frozen = 0;
+    // As in DXF group 90: 0x4000 is a locked view, 0x20000 switched off.
+    var frozen = 0, status = 0;
     if (o.version.isR2000Plus) {
       target = r.read3BD();
       direction = r.read3BD();
@@ -586,7 +587,7 @@ class DwgEntityDecoder {
       r.readBS(); // circle zoom
       if (o.version.isR2007Plus) r.readBS();
       frozen = r.readBL();
-      r.readBL(); // status flags
+      status = r.readBL();
     }
     final frozenLayers = [
       for (var i = 0; i < frozen; i++) b.layerName(o.readHandle()),
@@ -602,6 +603,8 @@ class DwgEntityDecoder {
       viewDirection: direction.length == 0 ? CadVec3.unitZ : direction,
       twist: twist,
       frozenLayers: frozenLayers,
+      on: status & 0x20000 == 0,
+      locked: status & 0x4000 != 0,
     );
   }
 

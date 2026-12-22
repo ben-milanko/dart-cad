@@ -253,5 +253,9 @@
   "sheetCornerCovers": "蓋住另一個",
   "sheetCornerCovered": "被另一個蓋住",
   "sheetGap": "間隙",
-  "sheetCloseCorners": "閉合角"
+  "sheetCloseCorners": "閉合角",
+  "propWidth": "寬度",
+  "propViewLocked": "視圖已鎖定",
+  "propViewOn": "開",
+  "propFrozenLayers": "凍結的圖層"
 }

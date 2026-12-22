@@ -358,5 +358,8 @@
   "promptAlignTo2": "Zweiten Zielpunkt angeben",
   "promptAlignFrom3": "Dritten Ursprungspunkt angeben (Enter zum Fortfahren)",
   "promptAlignTo3": "Dritten Zielpunkt angeben",
-  "promptAlignScale": "Objekte anhand der Ausrichtepunkte skalieren? <Nein>"
+  "promptAlignScale": "Objekte anhand der Ausrichtepunkte skalieren? <Nein>",
+  "helpMview": "Das Modell auf einem Layout in einem Ansichtsfenster zeigen",
+  "keywordFit": "Einpassen",
+  "noteViewportOnLayout": "Ansichtsfenster gehören auf ein Layout. Öffnen Sie zuerst ein Layout."
 }

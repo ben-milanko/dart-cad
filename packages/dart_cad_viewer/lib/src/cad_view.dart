@@ -173,6 +173,10 @@ class _CadViewState extends State<CadView> {
   Color get _background =>
       _c.darkBackground ? const Color(0xFF1E2127) : const Color(0xFFFFFFFF);
 
+  /// What the paper of a layout lies on.
+  Color get _desk =>
+      _c.darkBackground ? const Color(0xFF131519) : const Color(0xFFDFE2E6);
+
   ui.Picture _ensurePicture() {
     // Recorded per power-of-two zoom step: weighted lines never drop below
     // a pixel, and text too small or too large to draw is left out.
@@ -546,6 +550,8 @@ class _CadViewState extends State<CadView> {
                           center: _c.center,
                           scale: _c.scale,
                           background: _background,
+                          paper: _c.paper,
+                          desk: _desk,
                         ),
                       ),
                     ),
@@ -1213,7 +1219,13 @@ class _Painter extends CustomPainter {
     required this.center,
     required this.scale,
     required this.background,
+    this.paper,
+    required this.desk,
   });
+
+  /// The sheet of a layout and the part that prints, drawn on [desk].
+  final ({CadBounds sheet, CadBounds printable})? paper;
+  final Color desk;
 
   final ui.Picture picture;
   final ui.Picture? selection;
@@ -1228,7 +1240,11 @@ class _Painter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = background);
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = paper == null ? background : desk,
+    );
+    if (paper case final paper?) _paper(canvas, size, paper);
     final g = grid;
     if (g != null) _grid(canvas, size, g);
     canvas.save();
@@ -1239,6 +1255,69 @@ class _Painter extends CustomPainter {
     canvas.drawPicture(picture);
     if (selection != null) canvas.drawPicture(selection!);
     canvas.restore();
+  }
+
+  void _paper(
+    Canvas canvas,
+    Size size,
+    ({CadBounds sheet, CadBounds printable}) paper,
+  ) {
+    Rect rect(CadBounds b) => Rect.fromLTRB(
+      (b.minX - center.dx) * scale + size.width / 2,
+      -(b.maxY - center.dy) * scale + size.height / 2,
+      (b.maxX - center.dx) * scale + size.width / 2,
+      -(b.minY - center.dy) * scale + size.height / 2,
+    );
+    final sheet = rect(paper.sheet);
+    final view = Offset.zero & size;
+    // Zoomed in, the sheet is far bigger than the view.
+    canvas.drawRect(
+      sheet.intersect(view.inflate(1)),
+      Paint()..color = background,
+    );
+    final edge = Paint()
+      ..color = gridColor.withValues(alpha: 0.45)
+      ..strokeWidth = 1;
+    _outline(canvas, view, sheet, edge);
+    if (paper.printable.isEmpty) return;
+    final inner = rect(paper.printable);
+    if (inner == sheet) return;
+    edge.color = gridColor.withValues(alpha: 0.3);
+    _outline(canvas, view, inner, edge, dash: 6);
+  }
+
+  /// The sides of [r] that cross [view], [dash] pixels on and off.
+  static void _outline(
+    Canvas canvas,
+    Rect view,
+    Rect r,
+    Paint paint, {
+    double? dash,
+  }) {
+    void side(Offset a, Offset b) {
+      final across = a.dy == b.dy;
+      final from = across ? a.dx : a.dy, to = across ? b.dx : b.dy;
+      final lo = across ? view.left : view.top;
+      final hi = across ? view.right : view.bottom;
+      final at = across ? a.dy : a.dx;
+      final step = dash == null ? to - from : dash * 2;
+      if (!(step > 0)) return;
+      final first = math.max(0, ((lo - from) / step).floor());
+      final end = math.min(to, hi);
+      for (var t = from + first * step; t < end; t += step) {
+        final u = math.min(to, t + (dash ?? step));
+        canvas.drawLine(
+          across ? Offset(math.max(t, lo), at) : Offset(at, math.max(t, lo)),
+          across ? Offset(math.min(u, hi), at) : Offset(at, math.min(u, hi)),
+          paint,
+        );
+      }
+    }
+
+    side(r.topLeft, r.topRight);
+    side(r.bottomLeft, r.bottomRight);
+    side(r.topLeft, r.bottomLeft);
+    side(r.topRight, r.bottomRight);
   }
 
   /// Grid lines, every fifth stronger (AutoCAD's major lines).
@@ -1281,6 +1360,8 @@ class _Painter extends CustomPainter {
       old.selection != selection ||
       old.center != center ||
       old.scale != scale ||
+      old.paper != paper ||
+      old.desk != desk ||
       old.background != background;
 }
 

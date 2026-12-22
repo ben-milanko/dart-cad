@@ -918,4 +918,16 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'ปิดมุม';
+
+  @override
+  String get propWidth => 'ความกว้าง';
+
+  @override
+  String get propViewLocked => 'ล็อกมุมมอง';
+
+  @override
+  String get propViewOn => 'เปิด';
+
+  @override
+  String get propFrozenLayers => 'เลเยอร์ที่ตรึง';
 }

@@ -358,5 +358,8 @@
   "promptAlignTo2": "Spécifiez le deuxième point de destination",
   "promptAlignFrom3": "Spécifiez le troisième point source (Enter pour continuer)",
   "promptAlignTo3": "Spécifiez le troisième point de destination",
-  "promptAlignScale": "Mettre les objets à l'échelle des points d'alignement ? <Non>"
+  "promptAlignScale": "Mettre les objets à l'échelle des points d'alignement ? <Non>",
+  "helpMview": "Afficher le modèle sur une présentation, dans une fenêtre",
+  "keywordFit": "Ajuster",
+  "noteViewportOnLayout": "Les fenêtres se placent sur une présentation. Ouvrez d’abord une présentation."
 }

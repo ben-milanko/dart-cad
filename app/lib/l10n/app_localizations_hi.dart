@@ -931,4 +931,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sheetCloseCorners => 'कोने बंद करें';
+
+  @override
+  String get propWidth => 'चौड़ाई';
+
+  @override
+  String get propViewLocked => 'दृश्य लॉक';
+
+  @override
+  String get propViewOn => 'चालू';
+
+  @override
+  String get propFrozenLayers => 'फ़्रीज़ की गई लेयर';
 }

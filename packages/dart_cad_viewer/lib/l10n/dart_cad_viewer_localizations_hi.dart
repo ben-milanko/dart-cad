@@ -1228,4 +1228,14 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'संरेखण बिंदुओं के अनुसार ऑब्जेक्ट स्केल करें? <नहीं>';
+
+  @override
+  String get helpMview => 'लेआउट पर व्यूपोर्ट में मॉडल दिखाएँ';
+
+  @override
+  String get keywordFit => 'फ़िट';
+
+  @override
+  String get noteViewportOnLayout =>
+      'व्यूपोर्ट लेआउट पर बनते हैं। पहले कोई लेआउट खोलें।';
 }
