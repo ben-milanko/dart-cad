@@ -1040,4 +1040,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Вернуться на лист';
+
+  @override
+  String get paperPortrait => 'Книжная';
+
+  @override
+  String get paperLandscape => 'Альбомная';
 }

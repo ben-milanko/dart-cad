@@ -1042,4 +1042,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewportLeave => 'العودة إلى الورقة';
+
+  @override
+  String get paperPortrait => 'عمودي';
+
+  @override
+  String get paperLandscape => 'أفقي';
 }

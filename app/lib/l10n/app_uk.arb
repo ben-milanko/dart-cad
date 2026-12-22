@@ -284,5 +284,7 @@
   "statusTrack": "ВІДСТЕЖЕННЯ",
   "statusTrackTooltip": "Відстеження об’єктної прив’язки (F11)",
   "statusMenuTooltip": "{mode}. Клацніть правою кнопкою, щоб налаштувати",
-  "viewportLeave": "Повернутися на аркуш"
+  "viewportLeave": "Повернутися на аркуш",
+  "paperPortrait": "Книжкова",
+  "paperLandscape": "Альбомна"
 }

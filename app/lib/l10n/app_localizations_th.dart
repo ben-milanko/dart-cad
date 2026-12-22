@@ -1018,4 +1018,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get viewportLeave => 'กลับไปที่แผ่นงาน';
+
+  @override
+  String get paperPortrait => 'แนวตั้ง';
+
+  @override
+  String get paperLandscape => 'แนวนอน';
 }

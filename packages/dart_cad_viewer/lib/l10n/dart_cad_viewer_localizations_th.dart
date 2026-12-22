@@ -1558,4 +1558,29 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'เลิกตรึงในวิวพอร์ตนี้';
+
+  @override
+  String get newLayout => 'เลย์เอาต์ใหม่';
+
+  @override
+  String get copyLayout => 'คัดลอกเลย์เอาต์';
+
+  @override
+  String get renameLayout => 'เปลี่ยนชื่อเลย์เอาต์';
+
+  @override
+  String get deleteLayout => 'ลบเลย์เอาต์';
+
+  @override
+  String get pageSetup => 'ตั้งค่าหน้ากระดาษ';
+
+  @override
+  String get layoutMenu => 'ตัวเลือกเลย์เอาต์';
+
+  @override
+  String get layoutNameTaken => 'มีเลย์เอาต์ชื่อนี้อยู่แล้ว';
+
+  @override
+  String get layoutNameInvalid =>
+      'ชื่อต้องยาวไม่เกิน 255 อักขระ และต้องไม่มี < > / \\ \" : ; ? * | , = `';
 }

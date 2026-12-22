@@ -1613,4 +1613,29 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Reutilizar en esta ventana gráfica';
+
+  @override
+  String get newLayout => 'Nueva presentación';
+
+  @override
+  String get copyLayout => 'Copiar presentación';
+
+  @override
+  String get renameLayout => 'Cambiar nombre de presentación';
+
+  @override
+  String get deleteLayout => 'Eliminar presentación';
+
+  @override
+  String get pageSetup => 'Configurar página';
+
+  @override
+  String get layoutMenu => 'Opciones de presentación';
+
+  @override
+  String get layoutNameTaken => 'Ya existe una presentación con ese nombre';
+
+  @override
+  String get layoutNameInvalid =>
+      'Un nombre no puede tener más de 255 caracteres ni contener < > / \\ \" : ; ? * | , = `';
 }

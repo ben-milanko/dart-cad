@@ -469,5 +469,13 @@
   "helpPspace": "Voltar da janela de visualização para o layout",
   "noteNoViewport": "Este layout não tem janela de visualização para trabalhar. Desenhe uma com MVIEW.",
   "freezeInViewport": "Congelar nesta janela de visualização",
-  "thawInViewport": "Descongelar nesta janela de visualização"
+  "thawInViewport": "Descongelar nesta janela de visualização",
+  "newLayout": "Novo layout",
+  "copyLayout": "Copiar layout",
+  "renameLayout": "Renomear layout",
+  "deleteLayout": "Excluir layout",
+  "pageSetup": "Configurar página",
+  "layoutMenu": "Opções do layout",
+  "layoutNameTaken": "Já existe um layout com esse nome",
+  "layoutNameInvalid": "Um nome não pode ter mais de 255 caracteres nem conter < > / \\ \" : ; ? * | , = `"
 }

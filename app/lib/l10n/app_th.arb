@@ -284,5 +284,7 @@
   "statusTrack": "TRACK",
   "statusTrackTooltip": "การติดตามสแนปวัตถุ (F11)",
   "statusMenuTooltip": "{mode} คลิกขวาเพื่อตั้งค่า",
-  "viewportLeave": "กลับไปที่แผ่นงาน"
+  "viewportLeave": "กลับไปที่แผ่นงาน",
+  "paperPortrait": "แนวตั้ง",
+  "paperLandscape": "แนวนอน"
 }

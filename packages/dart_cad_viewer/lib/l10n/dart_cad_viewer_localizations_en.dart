@@ -1579,6 +1579,31 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'Thaw in this viewport';
+
+  @override
+  String get newLayout => 'New layout';
+
+  @override
+  String get copyLayout => 'Copy layout';
+
+  @override
+  String get renameLayout => 'Rename layout';
+
+  @override
+  String get deleteLayout => 'Delete layout';
+
+  @override
+  String get pageSetup => 'Page setup';
+
+  @override
+  String get layoutMenu => 'Layout options';
+
+  @override
+  String get layoutNameTaken => 'A layout with that name exists';
+
+  @override
+  String get layoutNameInvalid =>
+      'A name can\'t be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3152,6 +3177,31 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get thawInViewport => 'Thaw in this viewport';
+
+  @override
+  String get newLayout => 'New layout';
+
+  @override
+  String get copyLayout => 'Copy layout';
+
+  @override
+  String get renameLayout => 'Rename layout';
+
+  @override
+  String get deleteLayout => 'Delete layout';
+
+  @override
+  String get pageSetup => 'Page setup';
+
+  @override
+  String get layoutMenu => 'Layout options';
+
+  @override
+  String get layoutNameTaken => 'A layout with that name exists';
+
+  @override
+  String get layoutNameInvalid =>
+      'A name can\'t be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4725,4 +4775,29 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get thawInViewport => 'Thaw in this viewport';
+
+  @override
+  String get newLayout => 'New layout';
+
+  @override
+  String get copyLayout => 'Copy layout';
+
+  @override
+  String get renameLayout => 'Rename layout';
+
+  @override
+  String get deleteLayout => 'Delete layout';
+
+  @override
+  String get pageSetup => 'Page setup';
+
+  @override
+  String get layoutMenu => 'Layout options';
+
+  @override
+  String get layoutNameTaken => 'A layout with that name exists';
+
+  @override
+  String get layoutNameInvalid =>
+      'A name can\'t be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `';
 }

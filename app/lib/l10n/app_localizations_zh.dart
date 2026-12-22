@@ -1015,6 +1015,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get viewportLeave => '返回图纸';
+
+  @override
+  String get paperPortrait => '纵向';
+
+  @override
+  String get paperLandscape => '横向';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2024,4 +2030,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get viewportLeave => '返回圖紙';
+
+  @override
+  String get paperPortrait => '直向';
+
+  @override
+  String get paperLandscape => '橫向';
 }

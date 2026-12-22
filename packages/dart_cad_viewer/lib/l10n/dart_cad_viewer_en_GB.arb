@@ -469,5 +469,13 @@
   "helpPspace": "Go back from a viewport to the layout",
   "noteNoViewport": "This layout has no viewport to work in. Draw one with MVIEW.",
   "freezeInViewport": "Freeze in this viewport",
-  "thawInViewport": "Thaw in this viewport"
+  "thawInViewport": "Thaw in this viewport",
+  "newLayout": "New layout",
+  "copyLayout": "Copy layout",
+  "renameLayout": "Rename layout",
+  "deleteLayout": "Delete layout",
+  "pageSetup": "Page setup",
+  "layoutMenu": "Layout options",
+  "layoutNameTaken": "A layout with that name exists",
+  "layoutNameInvalid": "A name can't be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `"
 }

@@ -284,5 +284,7 @@
   "statusTrack": "物件追蹤",
   "statusTrackTooltip": "物件鎖點追蹤（F11）",
   "statusMenuTooltip": "{mode}。按一下右鍵可進行設定",
-  "viewportLeave": "返回圖紙"
+  "viewportLeave": "返回圖紙",
+  "paperPortrait": "直向",
+  "paperLandscape": "橫向"
 }

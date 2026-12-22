@@ -1017,4 +1017,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get viewportLeave => '시트로 돌아가기';
+
+  @override
+  String get paperPortrait => '세로';
+
+  @override
+  String get paperLandscape => '가로';
 }

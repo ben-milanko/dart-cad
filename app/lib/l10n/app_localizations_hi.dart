@@ -1031,4 +1031,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get viewportLeave => 'शीट पर वापस जाएँ';
+
+  @override
+  String get paperPortrait => 'पोर्ट्रेट';
+
+  @override
+  String get paperLandscape => 'लैंडस्केप';
 }

@@ -1590,4 +1590,29 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get thawInViewport => 'इस व्यूपोर्ट में अनफ़्रीज़ करें';
+
+  @override
+  String get newLayout => 'नया लेआउट';
+
+  @override
+  String get copyLayout => 'लेआउट कॉपी करें';
+
+  @override
+  String get renameLayout => 'लेआउट का नाम बदलें';
+
+  @override
+  String get deleteLayout => 'लेआउट हटाएँ';
+
+  @override
+  String get pageSetup => 'पेज सेटअप';
+
+  @override
+  String get layoutMenu => 'लेआउट विकल्प';
+
+  @override
+  String get layoutNameTaken => 'इस नाम का लेआउट मौजूद है';
+
+  @override
+  String get layoutNameInvalid =>
+      'नाम 255 वर्णों से लंबा नहीं हो सकता और इसमें ये वर्ण नहीं हो सकते: < > / \\ \" : ; ? * | , = `';
 }

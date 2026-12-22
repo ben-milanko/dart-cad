@@ -1029,4 +1029,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Torna al foglio';
+
+  @override
+  String get paperPortrait => 'Verticale';
+
+  @override
+  String get paperLandscape => 'Orizzontale';
 }

@@ -469,5 +469,13 @@
   "helpPspace": "Görünüm penceresinden yerleşime dön",
   "noteNoViewport": "Bu yerleşimde çalışılacak görünüm penceresi yok. MVIEW ile bir tane çizin.",
   "freezeInViewport": "Bu görünüm penceresinde dondur",
-  "thawInViewport": "Bu görünüm penceresinde çöz"
+  "thawInViewport": "Bu görünüm penceresinde çöz",
+  "newLayout": "Yeni yerleşim",
+  "copyLayout": "Yerleşimi kopyala",
+  "renameLayout": "Yerleşimi yeniden adlandır",
+  "deleteLayout": "Yerleşimi sil",
+  "pageSetup": "Sayfa yapısı",
+  "layoutMenu": "Yerleşim seçenekleri",
+  "layoutNameTaken": "Bu adda bir yerleşim var",
+  "layoutNameInvalid": "Ad 255 karakterden uzun olamaz ve şunları içeremez: < > / \\ \" : ; ? * | , = `"
 }

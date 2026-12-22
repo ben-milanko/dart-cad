@@ -284,5 +284,7 @@
   "statusTrack": "OPUNTAM",
   "statusTrackTooltip": "Puntamento snap ad oggetto (F11)",
   "statusMenuTooltip": "{mode}. Clic destro per le impostazioni",
-  "viewportLeave": "Torna al foglio"
+  "viewportLeave": "Torna al foglio",
+  "paperPortrait": "Verticale",
+  "paperLandscape": "Orizzontale"
 }

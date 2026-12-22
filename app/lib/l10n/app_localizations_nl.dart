@@ -1031,4 +1031,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Terug naar het blad';
+
+  @override
+  String get paperPortrait => 'Staand';
+
+  @override
+  String get paperLandscape => 'Liggend';
 }

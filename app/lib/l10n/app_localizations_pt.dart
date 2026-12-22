@@ -1030,4 +1030,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Voltar à folha';
+
+  @override
+  String get paperPortrait => 'Retrato';
+
+  @override
+  String get paperLandscape => 'Paisagem';
 }

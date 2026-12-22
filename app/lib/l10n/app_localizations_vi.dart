@@ -1022,4 +1022,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Quay lại tờ giấy';
+
+  @override
+  String get paperPortrait => 'Dọc';
+
+  @override
+  String get paperLandscape => 'Ngang';
 }

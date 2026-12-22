@@ -284,5 +284,7 @@
   "statusTrack": "RASTREIO",
   "statusTrackTooltip": "Rastreamento de snap ao objeto (F11)",
   "statusMenuTooltip": "{mode}. Clique com o botão direito para configurar",
-  "viewportLeave": "Voltar à folha"
+  "viewportLeave": "Voltar à folha",
+  "paperPortrait": "Retrato",
+  "paperLandscape": "Paisagem"
 }

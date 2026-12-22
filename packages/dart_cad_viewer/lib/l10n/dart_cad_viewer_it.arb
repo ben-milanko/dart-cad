@@ -469,5 +469,13 @@
   "helpPspace": "Torna da una finestra al layout",
   "noteNoViewport": "Questo layout non ha finestre in cui lavorare. Disegnarne una con MVIEW.",
   "freezeInViewport": "Congela in questa finestra",
-  "thawInViewport": "Scongela in questa finestra"
+  "thawInViewport": "Scongela in questa finestra",
+  "newLayout": "Nuovo layout",
+  "copyLayout": "Copia layout",
+  "renameLayout": "Rinomina layout",
+  "deleteLayout": "Elimina layout",
+  "pageSetup": "Imposta pagina",
+  "layoutMenu": "Opzioni layout",
+  "layoutNameTaken": "Esiste già un layout con questo nome",
+  "layoutNameInvalid": "Un nome non può superare 255 caratteri né contenere < > / \\ \" : ; ? * | , = `"
 }

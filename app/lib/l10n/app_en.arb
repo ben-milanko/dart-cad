@@ -1349,5 +1349,13 @@
   "viewportLeave": "Back to the sheet",
   "@viewportLeave": {
     "description": "Status bar: tooltip of the button that stops working in a viewport and goes back to the layout round it."
+  },
+  "paperPortrait": "Portrait",
+  "@paperPortrait": {
+    "description": "Page setup of a layout: the paper stands upright."
+  },
+  "paperLandscape": "Landscape",
+  "@paperLandscape": {
+    "description": "Page setup of a layout: the paper lies on its side."
   }
 }

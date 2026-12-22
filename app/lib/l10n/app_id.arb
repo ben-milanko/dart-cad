@@ -284,5 +284,7 @@
   "statusTrack": "LACAK",
   "statusTrackTooltip": "Pelacakan snap objek (F11)",
   "statusMenuTooltip": "{mode}. Klik kanan untuk pengaturan",
-  "viewportLeave": "Kembali ke lembar"
+  "viewportLeave": "Kembali ke lembar",
+  "paperPortrait": "Potret",
+  "paperLandscape": "Lanskap"
 }

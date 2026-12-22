@@ -284,5 +284,7 @@
   "statusTrack": "OTRACK",
   "statusTrackTooltip": "Objektfangspur (F11)",
   "statusMenuTooltip": "{mode}. Rechtsklick für Einstellungen",
-  "viewportLeave": "Zurück zum Blatt"
+  "viewportLeave": "Zurück zum Blatt",
+  "paperPortrait": "Hochformat",
+  "paperLandscape": "Querformat"
 }
