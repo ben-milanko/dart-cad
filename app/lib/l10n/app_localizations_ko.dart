@@ -1110,4 +1110,59 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dimLinePast => '치수선 너머 연장';
+
+  @override
+  String get sheetAddJog => '단차 추가';
+
+  @override
+  String sheetJog(int number) {
+    return '단차 $number';
+  }
+
+  @override
+  String get sheetJogKeeps => '부품 크기 유지';
+
+  @override
+  String get sheetJogAdds => '부품에 더하기';
+
+  @override
+  String get sheetForms => '스탬프와 루버';
+
+  @override
+  String get sheetRoundStamp => '원형 스탬프';
+
+  @override
+  String get sheetRectangularStamp => '직사각형 스탬프';
+
+  @override
+  String get sheetAddLouvre => '루버';
+
+  @override
+  String sheetStamp(int number) {
+    return '스탬프 $number';
+  }
+
+  @override
+  String sheetLouvre(int number) {
+    return '루버 $number';
+  }
+
+  @override
+  String get sheetDepth => '깊이';
+
+  @override
+  String get sheetCornerRadius => '모서리 반지름';
+
+  @override
+  String get sheetOpenBottom => '바닥 열림';
+
+  @override
+  String get sheetMakeStamp => '스탬프로 바꾸기';
+
+  @override
+  String get sheetDeleteForm => '삭제';
+
+  @override
+  String get sheetProblemFormNoRoom =>
+      '스탬프나 루버가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.';
 }

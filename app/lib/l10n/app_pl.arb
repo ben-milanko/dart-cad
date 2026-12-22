@@ -314,5 +314,21 @@
   "dimTextAlong": "Wzdłuż linii",
   "dimTextLevel": "Poziomo",
   "dimLineGap": "Odstęp od obiektu",
-  "dimLinePast": "Przedłużenie poza linię"
+  "dimLinePast": "Przedłużenie poza linię",
+  "sheetAddJog": "Dodaj przesadzenie",
+  "sheetJog": "Przesadzenie {number}",
+  "sheetJogKeeps": "Część zachowuje rozmiar",
+  "sheetJogAdds": "Powiększa część",
+  "sheetForms": "Przetłoczenia i żaluzje",
+  "sheetRoundStamp": "Okrągłe przetłoczenie",
+  "sheetRectangularStamp": "Prostokątne przetłoczenie",
+  "sheetAddLouvre": "Żaluzja",
+  "sheetStamp": "Przetłoczenie {number}",
+  "sheetLouvre": "Żaluzja {number}",
+  "sheetDepth": "Głębokość",
+  "sheetCornerRadius": "Promień narożników",
+  "sheetOpenBottom": "Otwarte dno",
+  "sheetMakeStamp": "Zamień na przetłoczenie",
+  "sheetDeleteForm": "Usuń",
+  "sheetProblemFormNoRoom": "Przetłoczenie lub żaluzja jest zbyt blisko krawędzi, gięcia, otworu lub innego elementu."
 }

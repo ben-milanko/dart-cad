@@ -314,5 +314,21 @@
   "dimTextAlong": "Lungo la linea",
   "dimTextLevel": "Orizzontale",
   "dimLineGap": "Distanza dall’oggetto",
-  "dimLinePast": "Estensione oltre la linea"
+  "dimLinePast": "Estensione oltre la linea",
+  "sheetAddJog": "Aggiungi scalino",
+  "sheetJog": "Scalino {number}",
+  "sheetJogKeeps": "Il pezzo mantiene le dimensioni",
+  "sheetJogAdds": "Si aggiunge al pezzo",
+  "sheetForms": "Imbutiture e feritoie",
+  "sheetRoundStamp": "Imbutitura tonda",
+  "sheetRectangularStamp": "Imbutitura rettangolare",
+  "sheetAddLouvre": "Feritoia",
+  "sheetStamp": "Imbutitura {number}",
+  "sheetLouvre": "Feritoia {number}",
+  "sheetDepth": "Profondità",
+  "sheetCornerRadius": "Raggio angoli",
+  "sheetOpenBottom": "Fondo aperto",
+  "sheetMakeStamp": "Trasforma in imbutitura",
+  "sheetDeleteForm": "Elimina",
+  "sheetProblemFormNoRoom": "Un'imbutitura o una feritoia è troppo vicina a un bordo, una piega, un foro o un'altra."
 }
