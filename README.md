@@ -18,8 +18,8 @@ it.
 > the DartCAD app (`app/`). Not yet: pre-R13 DWG, most DGN dimension
 > kinds (wire-note arrows are drawn), multiline offset lines, point
 > symbols in custom line styles, per-view level masks on DGN references,
-> the strokes of SHX fonts (a similar platform font stands in), DWG
-> lineweights, leaders/tables/images. MTEXT formatting (fonts, colours,
+> the strokes of SHX fonts (a similar platform font stands in),
+> leaders/tables/images. MTEXT formatting (fonts, colours,
 > sizes, stacked fractions, indents and tabs) is drawn; columns are not.
 >
 > Editing: AutoCAD-style commands (draw, modify, trim/extend/fillet,

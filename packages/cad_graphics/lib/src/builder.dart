@@ -337,7 +337,8 @@ class CadDisplayListBuilder {
   }
 
   /// Dash pattern of the entity being drawn (linetype pattern times its
-  /// linetype scale, in the entity's coordinates), or null for solid.
+  /// linetype scale and the drawing's, in the entity's coordinates), or null
+  /// for solid.
   List<double>? _pattern;
 
   late final Map<String, CadLinetype> _linetypesUpper = {
@@ -356,7 +357,8 @@ class CadDisplayListBuilder {
     if (lt == null || lt.pattern.length < 2 || lt.patternLength <= 0) {
       return null;
     }
-    final scale = e.props.linetypeScale > 0 ? e.props.linetypeScale : 1.0;
+    final own = e.props.linetypeScale, all = drawing.linetypeScale;
+    final scale = (own > 0 ? own : 1.0) * (all > 0 ? all : 1.0);
     return [for (final d in lt.pattern) d * scale];
   }
 

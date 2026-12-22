@@ -312,7 +312,11 @@ class CadViewController extends ChangeNotifier {
   /// Short unit label for lengths in the current space ('mm', 'm', 'ft'),
   /// or '' when the drawing doesn't say.
   String get unitLabel => switch (_space) {
-    CadLayoutSpace(:final layout) => layout.unitsPerMm == 1 ? 'mm' : '',
+    CadLayoutSpace(:final layout) => switch (layout.unitsPerMm) {
+      1 => 'mm',
+      final u? when (u * 25.4 - 1).abs() < 1e-9 => 'in',
+      _ => '',
+    },
     CadModelSpace() => switch (drawing.units) {
       CadUnits.unitless => '',
       CadUnits.inches => 'in',
