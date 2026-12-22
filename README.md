@@ -12,8 +12,8 @@ it.
 
 > Status: viewer working. DWG R13 through R2018 (every release since
 > 1994), DGN V7 and DGN V8 are read. Model space and paper-space layouts
-> (with their viewports), xrefs, images, DGN sheet models with clipped reference
-> attachments (including other files, when supplied), hatches, dashed and
+> (with their viewports), xrefs, images, DGN sheet models with clipped
+> reference attachments (including other files, when supplied), hatches, dashed and
 > custom line styles, and lineweights render in the Flutter `CadView` and
 > the DartCAD app (`app/`). Not yet: pre-R13 DWG, most DGN dimension
 > kinds (wire-note arrows are drawn), multiline offset lines, point
@@ -21,8 +21,9 @@ it.
 > the strokes of SHX fonts (a similar platform font stands in),
 > images in formats the platform can't decode, mostly TIFF (their outline
 > and file name are drawn), wipeouts, frames around multileader text.
-> Leaders, multileaders and tables are drawn. MTEXT formatting (fonts, colours, sizes, stacked
-> fractions, indents and tabs) is drawn; columns are not.
+> Leaders, multileaders and tables are drawn. MTEXT formatting (fonts,
+> colours, sizes, stacked fractions, indents and tabs) is drawn; columns
+> are not.
 >
 > Editing: AutoCAD-style commands (draw, modify, trim/extend/fillet,
 > arrays), selection, grips, object snaps and undo, saved as AutoCAD 2000
@@ -66,7 +67,7 @@ link checker and artwork generator in `tool/site/`.
 6. ~~DGN V8 (OLE container, model and element streams, sheets and
    reference attachments).~~
 7. ~~Layout viewports, hatches, linetypes~~; ~~TrueType fonts and MTEXT
-   formatting~~; xrefs, SHX text.
+   formatting; xrefs~~; SHX text.
 8. ~~Trax integration: open DWG/DGN files from the file tile~~ (branch
    `feat/cad-viewer`, waiting on how Trax gets the packages).
 
