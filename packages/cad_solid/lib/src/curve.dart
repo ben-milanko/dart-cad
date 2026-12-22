@@ -127,18 +127,34 @@ class CrossingCurve extends Curve3 {
       t += (points[i] - points[i - 1]).length;
       _params.add(t);
     }
-    // Which way the surfaces' normals make the curve run.
-    final along = points[1] - points[0];
-    final n = a.normal(points[0]).cross(b.normal(points[0]));
-    final flip = n.dot(along) < 0 ? -1.0 : 1.0;
-    for (final p in points) {
-      _tangents.add(a.normal(p).cross(b.normal(p)).normalized() * flip);
+    for (var i = 0; i < points.length; i++) {
+      final p = points[i];
+      final n = a.normal(p).cross(b.normal(p));
+      final along =
+          points[math.min(i + 1, points.length - 1)] -
+          points[math.max(i - 1, 0)];
+      _tangents.add(
+        n.length < _flat || _atTip(a, p) || _atTip(b, p)
+            ? CadVec3.zero
+            : n.normalized() * n.dot(along).sign,
+      );
+    }
+    // Where the surfaces touch, or at the tip of a cone, go on as from the point before.
+    for (final (i, j) in [(0, 1), (points.length - 1, points.length - 2)]) {
+      if (_tangents[i] != CadVec3.zero) continue;
+      final chord = (points[i] - points[j]).normalized(), t = _tangents[j];
+      _tangents[i] = (chord * (2 * chord.dot(t)) - t).normalized();
     }
   }
 
+  /// Normals closer to parallel than this say nothing about the direction.
+  static const _flat = 1e-6;
+
   final Surface a, b;
 
-  /// Points in order; the last repeats the first when [closed].
+  /// Points in order; the last repeats the first when [closed]. The
+  /// surfaces may touch at the ends of an open curve, and it may end at the
+  /// tip of a cone, but not in between.
   final List<CadVec3> points;
 
   final bool closed;
@@ -147,6 +163,10 @@ class CrossingCurve extends Curve3 {
   final _tangents = <CadVec3>[];
 
   double get length => _params.last;
+
+  /// A cone has no normal at its tip.
+  static bool _atTip(Surface s, CadVec3 p) =>
+      s is ConeSurface && (p - s.tip).length < 1e-9 * (s.radius + p.length);
 
   @override
   double? get period => closed ? length : null;
@@ -196,8 +216,12 @@ class CrossingCurve extends Curve3 {
   CadVec3 derivative(double t) {
     t = _wrap(t);
     final p = at(t);
-    final n = a.normal(p).cross(b.normal(p)).normalized();
-    return n.dot(_tangents[_segment(t)]) < 0 ? n * -1 : n;
+    final n = a.normal(p).cross(b.normal(p)), i = _segment(t);
+    if (n.length < _flat || _atTip(a, p) || _atTip(b, p)) {
+      final end = t - _params[i] < _params[i + 1] - t ? i : i + 1;
+      return _tangents[end];
+    }
+    return n.normalized() * (n.dot(_tangents[i]) < 0 ? -1.0 : 1.0);
   }
 
   @override

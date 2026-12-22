@@ -107,7 +107,7 @@ CadHatch _follow(
 ) {
   final kept = [...after.nonNulls];
   final alone = hatchWithBoundary(h, const []);
-  final seed = was.seed;
+  final seed = pointInHatch(was);
   if (seed == null || kept.isEmpty && add.isEmpty) return alone;
 
   final before = _finder(was.boundary, drawing);

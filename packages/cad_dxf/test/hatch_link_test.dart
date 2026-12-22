@@ -33,6 +33,7 @@ CadHatch _hatch({
     [0],
     [2],
   ],
+  CadVec3? seed = const CadVec3(30, 10),
 }) => CadHatch(
   _p,
   loops: [
@@ -47,7 +48,7 @@ CadHatch _hatch({
   pattern: 'SOLID',
   boundary: boundary,
   loopSources: loopSources,
-  seed: const CadVec3(30, 10),
+  seed: seed,
 );
 
 void main() {
@@ -96,6 +97,13 @@ void main() {
     }
     expect(handles.toSet(), hasLength(handles.length));
     expect(reactors.where((r) => r == hatch), hasLength(2));
+  });
+
+  test('a file without a point inside still links its hatch', () {
+    final d = trip([_box, _hatch(seed: null), _island, _far]);
+    final h = d.modelSpace.whereType<CadHatch>().single;
+    expect(h.seed, isNull);
+    expect(h.boundary, hasLength(2));
   });
 
   test('one that follows nothing here is a plain hatch', () {

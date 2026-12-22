@@ -248,6 +248,23 @@ CadEntity _renamed(
       normal: e.normal,
       clip: e.clip,
     ),
+    CadDimension() => e.copyWith(
+      props: p,
+      style: CadDimStyle(style(e.style.name), {
+        for (final MapEntry(key: code, :value) in e.style.values.entries)
+          code: switch (value) {
+            final String s when code == CadDimVar.textStyle => style(s),
+            final String s when code > CadDimVar.textStyle && s != '' => block(
+              s,
+            ),
+            _ => value,
+          },
+      }),
+      picture: [
+        for (final part in e.picture)
+          _renamed(part, layer, linetype, style, block),
+      ],
+    ),
     CadMLine() => copyMLine(
       e,
       props: p,

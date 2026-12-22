@@ -146,7 +146,11 @@ END-ISO-10303-21;
     if (l.voids.isEmpty) return _add('MANIFOLD_SOLID_BREP($title,$outer)');
     final voids = [
       for (final v in l.voids)
-        _add("ORIENTED_CLOSED_SHELL('',*,${shell(v)},.T.)"),
+        // Seen as solids of their own, which are then turned inside out.
+        _add(
+          "ORIENTED_CLOSED_SHELL('',*,"
+          '${shell(SolidShell([for (final f in v.faces) f.flipped()]))},.F.)',
+        ),
     ];
     return _add('BREP_WITH_VOIDS($title,$outer,(${voids.join(',')}))');
   }

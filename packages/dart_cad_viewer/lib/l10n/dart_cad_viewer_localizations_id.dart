@@ -1056,4 +1056,137 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get promptRemoveObjects =>
       'Pilih objek yang akan dikeluarkan dari pilihan';
+
+  @override
+  String get commandLengthen => 'Panjangkan';
+
+  @override
+  String get commandDivide => 'Bagi';
+
+  @override
+  String get commandMeasure => 'Ukur';
+
+  @override
+  String get commandAlign => 'Sejajarkan';
+
+  @override
+  String get helpLengthen => 'Ubah panjang garis, busur, dan polyline';
+
+  @override
+  String get helpDivide =>
+      'Letakkan titik di antara bagian yang sama panjang dari objek';
+
+  @override
+  String get helpMeasure => 'Letakkan titik berjarak sama di sepanjang objek';
+
+  @override
+  String get helpAlign => 'Pindahkan dan putar objek agar sejajar dengan titik';
+
+  @override
+  String get keywordDelta => 'Delta';
+
+  @override
+  String get keywordDynamic => 'Dinamis';
+
+  @override
+  String get keywordPercent => 'Persen';
+
+  @override
+  String get keywordTotal => 'Total';
+
+  @override
+  String get promptLengthenFirst =>
+      'Pilih cara mengubah panjang, atau pilih objek untuk melihatnya';
+
+  @override
+  String get promptLengthenSelect =>
+      'Pilih objek yang diubah (Enter untuk selesai)';
+
+  @override
+  String get promptLengthenEnd => 'Tentukan titik ujung baru';
+
+  @override
+  String get promptLengthenDelta => 'Masukkan perubahan panjang';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Masukkan perubahan sudut';
+
+  @override
+  String get promptLengthenPercent => 'Masukkan persentase panjang saat ini';
+
+  @override
+  String get promptLengthenTotal => 'Masukkan panjang total';
+
+  @override
+  String get promptLengthenTotalAngle => 'Masukkan sudut total';
+
+  @override
+  String noteLength(String length) {
+    return 'Panjang $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Panjang $length, sudut busur $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'Objek tidak dapat dibuat sepanjang itu';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Hanya garis, busur, dan polyline terbuka yang dapat dipanjangkan';
+
+  @override
+  String get noteLengthenArcsOnly =>
+      'Hanya busur yang dapat dipanjangkan menurut sudut';
+
+  @override
+  String get promptDivideSelect => 'Pilih objek yang dibagi';
+
+  @override
+  String get promptDivideCount => 'Masukkan jumlah segmen';
+
+  @override
+  String get promptMeasureSelect => 'Pilih objek yang diukur';
+
+  @override
+  String get promptMeasureStep => 'Masukkan panjang segmen';
+
+  @override
+  String get noteDivideUnsupported =>
+      'Titik tidak dapat diletakkan di sepanjang objek itu';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Titik ditambahkan: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Tentukan titik asal pertama';
+
+  @override
+  String get promptAlignTo1 => 'Tentukan titik tujuan pertama';
+
+  @override
+  String get promptAlignFrom2 =>
+      'Tentukan titik asal kedua (Enter untuk hanya memindahkan)';
+
+  @override
+  String get promptAlignTo2 => 'Tentukan titik tujuan kedua';
+
+  @override
+  String get promptAlignFrom3 =>
+      'Tentukan titik asal ketiga (Enter untuk melanjutkan)';
+
+  @override
+  String get promptAlignTo3 => 'Tentukan titik tujuan ketiga';
+
+  @override
+  String get promptAlignScale =>
+      'Skalakan objek ke titik penyejajaran? <Tidak>';
 }

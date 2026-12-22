@@ -1024,4 +1024,128 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptRemoveObjects => '선택에서 제거할 객체 선택';
+
+  @override
+  String get commandLengthen => '길이 조정';
+
+  @override
+  String get commandDivide => '등분할';
+
+  @override
+  String get commandMeasure => '길이분할';
+
+  @override
+  String get commandAlign => '정렬';
+
+  @override
+  String get helpLengthen => '선, 호, 폴리선의 길이 변경';
+
+  @override
+  String get helpDivide => '객체를 등분하는 위치에 점 배치';
+
+  @override
+  String get helpMeasure => '객체를 따라 같은 간격으로 점 배치';
+
+  @override
+  String get helpAlign => '객체를 이동하고 회전하여 점에 맞춤';
+
+  @override
+  String get keywordDelta => '증분';
+
+  @override
+  String get keywordDynamic => '동적';
+
+  @override
+  String get keywordPercent => '퍼센트';
+
+  @override
+  String get keywordTotal => '합계';
+
+  @override
+  String get promptLengthenFirst => '길이 변경 방법을 고르거나 길이를 볼 객체 선택';
+
+  @override
+  String get promptLengthenSelect => '변경할 객체 선택 (Enter로 종료)';
+
+  @override
+  String get promptLengthenEnd => '새 끝점 지정';
+
+  @override
+  String get promptLengthenDelta => '길이 증분 입력';
+
+  @override
+  String get promptLengthenDeltaAngle => '각도 증분 입력';
+
+  @override
+  String get promptLengthenPercent => '현재 길이에 대한 퍼센트 입력';
+
+  @override
+  String get promptLengthenTotal => '전체 길이 입력';
+
+  @override
+  String get promptLengthenTotalAngle => '전체 각도 입력';
+
+  @override
+  String noteLength(String length) {
+    return '길이 $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return '길이 $length, 사이각 $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => '객체를 그 길이로 만들 수 없습니다';
+
+  @override
+  String get noteLengthenUnsupported => '선, 호, 열린 폴리선만 길이를 조정할 수 있습니다';
+
+  @override
+  String get noteLengthenArcsOnly => '각도로는 호만 길이를 조정할 수 있습니다';
+
+  @override
+  String get promptDivideSelect => '등분할할 객체 선택';
+
+  @override
+  String get promptDivideCount => '세그먼트 수 입력';
+
+  @override
+  String get promptMeasureSelect => '길이분할할 객체 선택';
+
+  @override
+  String get promptMeasureStep => '세그먼트 길이 입력';
+
+  @override
+  String get noteDivideUnsupported => '그 객체를 따라 점을 배치할 수 없습니다';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '추가된 점: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => '첫 번째 원본 점 지정';
+
+  @override
+  String get promptAlignTo1 => '첫 번째 대상 점 지정';
+
+  @override
+  String get promptAlignFrom2 => '두 번째 원본 점 지정 (이동만 하려면 Enter)';
+
+  @override
+  String get promptAlignTo2 => '두 번째 대상 점 지정';
+
+  @override
+  String get promptAlignFrom3 => '세 번째 원본 점 지정 (계속하려면 Enter)';
+
+  @override
+  String get promptAlignTo3 => '세 번째 대상 점 지정';
+
+  @override
+  String get promptAlignScale => '정렬점을 기준으로 객체의 축척을 조정합니까? <아니요>';
 }

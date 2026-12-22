@@ -26,6 +26,10 @@ abstract final class DwgType {
   static const circle = 0x12;
   static const line = 0x13;
   static const dimOrdinate = 0x14;
+  static const dimLinear = 0x15;
+  static const dimAligned = 0x16;
+  static const dimAng3pt = 0x17;
+  static const dimAng2ln = 0x18;
   static const dimRadius = 0x19;
   static const dimDiameter = 0x1A;
   static const point = 0x1B;

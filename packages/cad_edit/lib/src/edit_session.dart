@@ -233,6 +233,9 @@ class CadEditSession {
       for (final s in define.textStyles) {
         drawing.textStyles[s.name] = s;
       }
+      for (final s in define.dimStyles) {
+        drawing.dimStyles[s.name] = s;
+      }
       drawing.invalidateIndexes();
     }
 
@@ -249,11 +252,14 @@ class CadEditSession {
       for (final s in define.textStyles) {
         drawing.textStyles.remove(s.name);
       }
+      for (final s in define.dimStyles) {
+        drawing.dimStyles.remove(s.name);
+      }
       drawing.invalidateIndexes();
     }
 
     // Other entities may already use a name that had no definition, except
-    // for the anonymous blocks made for one entity (dimensions).
+    // for the anonymous blocks made for one entity.
     final redrawAll =
         newBlocks.any((b) => !b.isAnonymous) ||
         define.layers.isNotEmpty ||
