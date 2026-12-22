@@ -13,8 +13,12 @@ enum CadGripKind {
   /// Moves one defining point (line end, polyline vertex, ...).
   stretch,
 
-  /// Changes a radius (circle quadrant, arc midpoint).
+  /// Changes a radius (circle quadrant, arc midpoint), or turns the
+  /// dimension of one.
   radius,
+
+  /// Moves the text of a dimension.
+  text,
 }
 
 /// A handle on a selected entity, in WCS.
@@ -128,8 +132,27 @@ List<CadGrip> gripsOf(CadEntity e) {
       return [_g(position, mv, 0)];
     case CadInsert(:final block)
         when block.startsWith('*D') || block.startsWith('*d'):
-      // Dimensions sit at the origin with their geometry in the block; a
-      // grip there would be far from anything on screen.
+      // The picture of a dimension sits at the origin; a grip there would
+      // be far from anything on screen.
+      return const [];
+    case CadDimension(:final points, :final textPosition)
+        when points.length == e.kind.pointCount:
+      return [
+        // STRETCH moves a circle as a whole or not at all, so also what
+        // measures it.
+        if (e.kind == CadDimensionKind.radius) ...[
+          _g(points[0], mv, 0),
+          _g(points[1], CadGripKind.radius, 1),
+        ] else if (e.kind == CadDimensionKind.diameter) ...[
+          _g((points[0] + points[1]) * 0.5, mv, 2),
+          _g(points[0], CadGripKind.radius, 0),
+          _g(points[1], CadGripKind.radius, 1),
+        ] else
+          for (var i = 0; i < points.length; i++) _g(points[i], s, i),
+        if (textPosition != null && e.label != '')
+          _g(textPosition, CadGripKind.text, points.length),
+      ];
+    case CadDimension():
       return const [];
     case CadInsert(:final position, :final normal):
       return [_g(_wcs(normal, position), mv, 0)];
@@ -268,6 +291,8 @@ CadEntity moveGrip(CadEntity e, CadGrip g, double x, double y) {
         arrowSize: e.arrowSize,
         arrowBlock: e.arrowBlock,
       );
+    case CadDimension():
+      return _moveDimensionGrip(e, g, x, y);
     case CadRay(:final start, :final direction):
       final to = CadVec3(x - start.x, y - start.y, direction.z);
       return to.length == 0
@@ -285,4 +310,69 @@ CadEntity moveGrip(CadEntity e, CadGrip g, double x, double y) {
     default:
       return transformEntity(e, CadMatrix.translation(x - g.x, y - g.y));
   }
+}
+
+CadEntity _moveDimensionGrip(CadDimension e, CadGrip g, double x, double y) {
+  CadVec3 to(CadVec3 from) => CadVec3(x, y, from.z);
+  final p = [...e.points];
+  final lined =
+      e.kind == CadDimensionKind.linear || e.kind == CadDimensionKind.aligned;
+  // Direction across the dimension line, for the plan view.
+  CadVec3 across(List<CadVec3> p) {
+    final a = e.kind == CadDimensionKind.aligned
+        ? math.atan2(p[1].y - p[0].y, p[1].x - p[0].x)
+        : math.atan2(
+            _wcs(e.normal, CadVec3(math.cos(e.angle), math.sin(e.angle))).y,
+            _wcs(e.normal, CadVec3(math.cos(e.angle), math.sin(e.angle))).x,
+          );
+    return CadVec3(-math.sin(a), math.cos(a));
+  }
+
+  CadDimension next;
+  if (g.kind == CadGripKind.text) {
+    final at = to(e.textPosition!);
+    // The line follows the text, unless the style lets it go on its own.
+    if (lined && e.style.integer(CadDimVar.textMove) == 0) {
+      final n = across(p);
+      p[2] = p[2] + n * (at - e.textPosition!).dot(n);
+    }
+    next = e.copyWith(points: p, textPosition: at, textMoved: true);
+  } else if (g.kind == CadGripKind.radius) {
+    // Turns about the centre: the curve it measures stays as it is.
+    final c = e.kind == CadDimensionKind.radius ? p[0] : (p[0] + p[1]) * 0.5;
+    final way = to(c) - c;
+    if (way.length == 0) return e;
+    final v = way.normalized() * (p[g.index] - c).length;
+    final turn =
+        math.atan2(way.y, way.x) -
+        math.atan2(p[g.index].y - c.y, p[g.index].x - c.x);
+    p[g.index] = c + v;
+    if (e.kind == CadDimensionKind.diameter) p[1 - g.index] = c - v;
+    final text = e.textPosition;
+    next = e.copyWith(
+      points: p,
+      textPosition: text == null
+          ? null
+          : CadTransforms.rotate(c.x, c.y, turn).map(text),
+    );
+  } else {
+    final i = g.index;
+    var text = e.textPosition;
+    if (lined && i == 2) {
+      if (e.textMoved && text != null) {
+        final n = across(p);
+        text = text + n * (to(p[2]) - p[2]).dot(n);
+      }
+      p[2] = to(p[2]);
+    } else if (e.kind == CadDimensionKind.aligned) {
+      // The line stays as far from the points as it was.
+      final off = (p[2] - p[0]).dot(across(p));
+      p[i] = to(p[i]);
+      p[2] = p[1] + across(p) * off;
+    } else {
+      p[i] = to(p[i]);
+    }
+    next = e.copyWith(points: p, textPosition: text);
+  }
+  return next.redrawn() ?? e;
 }

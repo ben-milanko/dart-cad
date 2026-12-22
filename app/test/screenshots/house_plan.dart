@@ -240,25 +240,17 @@ CadDrawing housePlan() {
     ),
   );
 
-  // --- dimensions, as AutoCAD stores them: anonymous *D blocks.
-  var dims = 0;
-  void dim(CadVec3 p1, CadVec3 p2, CadVec3 at, double direction) {
-    final name = '*D${dims++}';
-    blocks[name] = CadBlock(
-      name,
-      entities: linearDimensionGeometry(
-        on('A-ANNO-DIMS'),
-        p1: p1,
-        p2: p2,
-        at: at,
-        direction: direction,
-        textHeight: 180,
-      ),
-    );
-    model.add(
-      CadInsert(on('A-ANNO-DIMS'), block: name, position: CadVec3.zero),
-    );
-  }
+  // --- dimensions
+  void dim(CadVec3 p1, CadVec3 p2, CadVec3 at, double direction) => model.add(
+    newLinearDimension(
+      on('A-ANNO-DIMS'),
+      p1: p1,
+      p2: p2,
+      at: at,
+      direction: direction,
+      textHeight: 180,
+    )!,
+  );
 
   dim(const CadVec3(0, 0), const CadVec3(w, 0), const CadVec3(0, -1200), 0);
   dim(const CadVec3(0, 0), const CadVec3(7000, 0), const CadVec3(0, -800), 0);

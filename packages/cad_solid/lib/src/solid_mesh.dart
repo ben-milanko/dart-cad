@@ -84,11 +84,37 @@ TriMesh meshSolid(
       owners.add(i);
     }
   }
-  return _compact(points, triangles, owners);
+
+  // Where faces are tangent, such as the two halves of a cylinder's side.
+  final around = <SolidEdge, List<SolidFace>>{};
+  for (final f in solid.faces) {
+    for (final u in f.uses) {
+      (around[u.edge] ??= []).add(f);
+    }
+  }
+  final seams = [
+    for (final MapEntry(key: e, value: faces) in around.entries)
+      if (faces.length == 2 && _smooth(e, faces[0], faces[1]))
+        for (var i = 1; i < cuts[e]!.length; i++)
+          (cuts[e]![i - 1], cuts[e]![i]),
+  ];
+  return _compact(points, triangles, owners, seams);
+}
+
+/// Whether [a] and [b] face the same way halfway along [e].
+bool _smooth(SolidEdge e, SolidFace a, SolidFace b) {
+  final p = e.curve.at((e.from + e.to) / 2);
+  final d = a.surface.normal(p).dot(b.surface.normal(p));
+  return (a.reversed == b.reversed ? d : -d) > 1 - 1e-6;
 }
 
 /// Drops points that were replaced by finer ones.
-TriMesh _compact(List<CadVec3> points, List<int> triangles, List<int> owners) {
+TriMesh _compact(
+  List<CadVec3> points,
+  List<int> triangles,
+  List<int> owners,
+  List<(int, int)> seams,
+) {
   final names = <int, int>{};
   final kept = <CadVec3>[];
   final out = [
@@ -98,7 +124,17 @@ TriMesh _compact(List<CadVec3> points, List<int> triangles, List<int> owners) {
         return kept.length - 1;
       }(),
   ];
-  return TriMesh(kept, out, owners);
+  return TriMesh(
+    kept,
+    out,
+    owners,
+    smoothFaces: true,
+    seams: {
+      for (final (i, j) in seams)
+        if ((names[i], names[j]) case (final a?, final b?))
+          a < b ? (a, b) : (b, a),
+    },
+  );
 }
 
 /// Parameters between the ends of [e] where straight steps drawing it

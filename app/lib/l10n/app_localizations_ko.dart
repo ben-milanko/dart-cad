@@ -493,6 +493,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sectionGeometry => '형상';
 
   @override
+  String get sectionAttributes => '속성';
+
+  @override
   String get propLayer => '도면층';
 
   @override
@@ -588,6 +591,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get propScale => '축척';
 
   @override
+  String get propScaleX => '축척 X';
+
+  @override
+  String get propScaleY => '축척 Y';
+
+  @override
   String get propAttribute => '속성';
 
   @override
@@ -604,6 +613,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get editText => '문자 편집';
+
+  @override
+  String get editAttributes => '속성 편집';
+
+  @override
+  String get attributesNeedBlock => '먼저 속성이 있는 블록을 선택하세요.';
 
   @override
   String get cut => '잘라내기';

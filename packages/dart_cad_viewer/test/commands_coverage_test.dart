@@ -355,10 +355,13 @@ void main() {
     expect(cmd.selecting, isTrue);
     expect(cmd.prompt, 'Select objects');
     expect(cmd.base, isNull);
-    // Points typed while selecting aren't points, and other command
-    // names don't interrupt.
-    expect(c.commandInput('1,1'), isFalse);
+    // Points typed while selecting are where to pick, here the corner of a
+    // window, and other command names don't interrupt.
+    expect(c.commandInput('5,5'), isTrue);
+    expect(cmd.prompt, contains('corner'));
     expect(c.commandInput('LINE'), isFalse);
+    c.enter(); // drops the window
+    expect(cmd.prompt, 'Select objects');
     c.enter(); // nothing selected: ends
     expect(c.command, isNull);
 
@@ -891,7 +894,7 @@ void main() {
     expect(cmd.preview(const Offset(5, 20)), isNotEmpty);
     expect(cmd.preview(const Offset(20, 2)), isNotEmpty);
     c.commandInput('20,20');
-    expect(c.entities.last, isA<CadInsert>());
+    expect(c.entities.last, isA<CadDimension>());
 
     // Taller than wide: vertical.
     c.runCommand('DIMLINEAR');

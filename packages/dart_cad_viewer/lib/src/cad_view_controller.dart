@@ -57,6 +57,24 @@ enum CadTool {
   measure,
 }
 
+/// How the next points select. Each ends back at [auto].
+enum _Pick {
+  /// An object, or a corner of a window or crossing where there is none.
+  auto,
+
+  /// Two corners: left to right is a window, right to left a crossing.
+  box,
+  window,
+  crossing,
+
+  /// Points of an open line, or of a polygon, up to Enter.
+  fence,
+  windowPolygon,
+  crossingPolygon;
+
+  bool get isPath => index >= fence.index;
+}
+
 /// Where the pointer is over a [CadView], in drawing coordinates.
 @immutable
 class CadPointer {
@@ -842,6 +860,7 @@ class CadViewController extends ChangeNotifier {
       );
     }
     if (!editable || _tool != CadTool.select) return CadPointer(world);
+    if (placingSelection) return CadPointer(world);
     final grip = _command == null ? gripAt(screen) : null;
     return CadPointer(
       world,
@@ -908,6 +927,9 @@ class CadViewController extends ChangeNotifier {
     } else if (_command != null) {
       _cancelCommand();
       notifyListeners();
+    } else if (placingSelection) {
+      _endPicking();
+      notifyListeners();
     } else if (_measureFrom != null || _measurement != null) {
       _measureFrom = null;
       _measurement = null;
@@ -945,6 +967,7 @@ class CadViewController extends ChangeNotifier {
         _cancelCommand();
         _gripDrag = null;
         _selection = [for (final e in _selection) layers.replaced[e] ?? e];
+        layers.replaced.forEach(_followPrevious);
       }
     }
     final change = session.lastChange;
@@ -990,7 +1013,13 @@ class CadViewController extends ChangeNotifier {
     // A mask decides whether the fills after it can go behind everything.
     final changed = [...change.added, ...change.removed];
     if (changed.any((e) => e is CadWipeout) ||
-        changed.any((e) => e is CadHatch || e is CadImage || e is CadInsert) &&
+        changed.any(
+              (e) =>
+                  e is CadHatch ||
+                  e is CadImage ||
+                  e is CadInsert ||
+                  e is CadDimension,
+            ) &&
             old.primitives.any((p) => p.color == backgroundColor)) {
       return false;
     }
@@ -1192,28 +1221,223 @@ class CadViewController extends ChangeNotifier {
   /// Selects everything selectable in the current space.
   void selectAll() => select(entities.where(isSelectable));
 
+  // How the next click selects. Points are in drawing coordinates, so that
+  // the view can move between clicks.
+  _Pick _picking = _Pick.auto;
+  bool _removing = false;
+  final _pickPath = <Offset>[];
+
+  void _endPicking() {
+    _picking = _Pick.auto;
+    _pickPath.clear();
+  }
+
+  /// Whether the next click is a point of a selection window, fence or
+  /// polygon rather than on an object.
+  bool get placingSelection => _pickPath.isNotEmpty || _picking.isPath;
+
+  /// Points placed so far of a selection window (one), fence or polygon.
+  List<Offset> get selectionPath => List.unmodifiable(_pickPath);
+
+  /// Whether [selectionPath] is one corner of a window.
+  bool get placingWindow => _pickPath.isNotEmpty && !_picking.isPath;
+
+  /// Whether [selectionPath] is a polygon rather than a fence.
+  bool get placingPolygon => _picking.isPath && _picking != _Pick.fence;
+
+  /// Whether selecting between corners [a] and [b] takes what it touches,
+  /// or only what is wholly inside.
+  bool selectsCrossing(Offset a, Offset b) => switch (_picking) {
+    _Pick.window || _Pick.windowPolygon => false,
+    _Pick.crossing || _Pick.crossingPolygon || _Pick.fence => true,
+    _Pick.auto || _Pick.box => b.dx < a.dx,
+  };
+
+  /// What the window, fence or polygon being placed selects with [next] as
+  /// its next point.
+  List<CadEntity> selectionPreview(Offset next) {
+    if (_pickPath.isEmpty) return const [];
+    return _picking.isPath
+        ? _onPath([..._pickPath, next])
+        : _inWindow(_pickPath.single, next);
+  }
+
+  List<CadEntity> _inWindow(Offset a, Offset b) =>
+      entitiesInBox(a, b, crossing: selectsCrossing(a, b));
+
+  List<CadEntity> _onPath(List<Offset> path) {
+    final pts = [for (final p in path) (p.dx, p.dy)];
+    return _picking == _Pick.fence
+        ? _pick.selectFence(pts, include: isLayerVisible, where: _unlocked)
+        : _pick.selectPolygon(
+            pts,
+            crossing: _picking == _Pick.crossingPolygon,
+            include: isLayerVisible,
+            where: _unlocked,
+          );
+  }
+
+  void _pickUp(List<CadEntity> es, bool remove) {
+    _endPicking();
+    remove || _removing ? deselect(es) : select(es, add: true);
+  }
+
   /// A click at [screen] while selecting: adds the entity under it (or
-  /// removes it with [remove], AutoCAD's Shift+click); an empty spot
-  /// clears the selection when not in a command.
-  void selectAt(Offset screen, {bool remove = false}) {
-    final e = entityAt(toWorld(screen));
-    if (e == null) {
-      if (_command == null && !remove) clearSelection();
+  /// removes it with [remove], AutoCAD's Shift+click). An empty spot is the
+  /// first corner of a window, which the next click completes, unless
+  /// [window] is false: then it clears the selection when not in a command.
+  void selectAt(Offset screen, {bool remove = false, bool window = true}) {
+    if (!window && _command == null && !placingSelection) {
+      final e = entityAt(toWorld(screen));
+      if (e != null) {
+        _pickUp([e], remove);
+      } else if (!remove) {
+        clearSelection();
+      }
       return;
     }
-    remove ? deselect([e]) : select([e], add: true);
+    _selectAtWorld(toWorld(screen), remove);
+  }
+
+  void _selectAtWorld(Offset p, bool remove) {
+    if (placingWindow) {
+      _pickUp(_inWindow(_pickPath.single, p), remove);
+      return;
+    }
+    if (_picking == _Pick.auto) {
+      final e = entityAt(p);
+      if (e != null) {
+        _pickUp([e], remove);
+        return;
+      }
+    }
+    _pickPath.add(p);
+    notifyListeners();
   }
 
   /// Window (dragged left to right: wholly inside) or crossing (right to
   /// left: touching) selection between two screen points.
-  void selectBox(Offset from, Offset to, {bool remove = false}) {
-    final hits = entitiesInBox(
-      toWorld(from),
-      toWorld(to),
-      crossing: to.dx < from.dx,
-    );
-    remove ? deselect(hits) : select(hits, add: true);
+  void selectBox(Offset from, Offset to, {bool remove = false}) =>
+      _pickUp(_inWindow(toWorld(from), toWorld(to)), remove);
+
+  /// Takes back what the first click of a double-click on nothing, or on a
+  /// grip, began. False when a command is running.
+  bool undoFirstClick() {
+    final cmd = _command;
+    if (cmd is GripCommand && cmd.untouched) _command = null;
+    if (_command != null) return false;
+    _endPicking();
+    return true;
   }
+
+  /// Ways to select that a command collecting objects offers. More can be
+  /// typed: see [_selectOption].
+  List<String> get selectionOptions => _picking.isPath
+      ? [if (_pickPath.isNotEmpty) 'Undo']
+      : placingSelection
+      ? const []
+      : ['ALL', 'Last', if (_previousNow.isNotEmpty) 'Previous', 'Fence'];
+
+  /// The prompt while selecting takes something other than objects to add.
+  String? get selectionPrompt => _picking.isPath
+      ? (_pickPath.isEmpty ? strings.promptFirstPoint : strings.promptNextPoint)
+      : placingWindow
+      ? strings.promptOtherCorner
+      : _picking != _Pick.auto
+      ? strings.promptFirstCorner
+      : _removing
+      ? strings.promptRemoveObjects
+      : null;
+
+  static const _selectWords = [
+    'Window',
+    'Last',
+    'Crossing',
+    'BOX',
+    'ALL',
+    'Fence',
+    'WPolygon',
+    'CPolygon',
+    'Add',
+    'Remove',
+    'Previous',
+    'AUto',
+  ];
+
+  /// A typed way to select, as nanoCAD and AutoCAD name them.
+  bool _selectOption(String typed) {
+    if (_picking.isPath) {
+      if (_pickPath.isEmpty || !_isOption('Undo', typed)) return false;
+      _pickPath.removeLast();
+      return true;
+    }
+    final word = _selectWords.where((w) => _isOption(w, typed)).firstOrNull;
+    if (word == null || placingWindow) return false;
+    switch (word) {
+      case 'ALL':
+        _pickUp(entities.where(isSelectable).toList(), false);
+      case 'Last':
+        final last = entities.reversed.where(isSelectable).firstOrNull;
+        _pickUp([?last], false);
+      case 'Previous':
+        _pickUp(_previousNow, false);
+      case 'Add':
+        _removing = false;
+      case 'Remove':
+        _removing = true;
+      default:
+        _picking = switch (word) {
+          'Window' => _Pick.window,
+          'Crossing' => _Pick.crossing,
+          'BOX' => _Pick.box,
+          'Fence' => _Pick.fence,
+          'WPolygon' => _Pick.windowPolygon,
+          'CPolygon' => _Pick.crossingPolygon,
+          _ => _Pick.auto,
+        };
+    }
+    return true;
+  }
+
+  /// Enter while placing points: a fence or polygon is done, half a window
+  /// is dropped.
+  void _enterPicking() {
+    if (_picking.isPath && _pickPath.length > 1) {
+      _pickUp(_onPath(_pickPath), false);
+    } else {
+      _endPicking();
+    }
+  }
+
+  /// Options answer to their [key], to their English name or the start of it
+  /// from its key on (as in AutoCAD's international editions), and to their
+  /// translated label.
+  bool _isOption(String keyword, String typed, [String? key]) {
+    final k = typed.toUpperCase();
+    key ??= keywordKey(keyword);
+    return k == key ||
+        k.length >= key.length && keyword.toUpperCase().startsWith(k) ||
+        keywordLabel(keyword, strings).toUpperCase() == k;
+  }
+
+  /// What the last command worked on, for Previous: each object as it was
+  /// and as edits have made it since, so that it is found after Undo too.
+  List<List<CadEntity>> _previous = [];
+
+  /// Keeps the selection for the Previous option.
+  void rememberSelection() => _previous = [
+    for (final e in _selection) [e],
+  ];
+
+  void _followPrevious(CadEntity old, CadEntity next) {
+    for (final forms in _previous) {
+      if (forms.any((f) => identical(f, old))) forms.add(next);
+    }
+  }
+
+  List<CadEntity> get _previousNow => [
+    for (final forms in _previous) ?forms.where(isSelectable).lastOrNull,
+  ];
 
   /// Layer new entities go on.
   String get currentLayer {
@@ -1309,6 +1533,7 @@ class CadViewController extends ChangeNotifier {
         _ensureLayer(p.props.layer);
       }
     }
+    changes.forEach((e, parts) => _followPrevious(e, parts.first));
     final exploded = Set<CadEntity>.identity()..addAll(changes.keys);
     final keep = [
       for (final e in _selection)
@@ -1367,31 +1592,16 @@ class CadViewController extends ChangeNotifier {
     select(out);
   }
 
-  /// Adds a dimension made of [geometry]: an anonymous `*D` block placed
-  /// at the origin, as DWG files store dimensions.
-  void addDimension(List<CadEntity> geometry) {
-    final name = nextDimensionBlockName(drawing);
-    final block = CadBlock(name, entities: geometry);
-    session.change(
-      entities,
-      label: strings.commandDimension,
-      add: [CadInsert(newProps, block: name, position: CadVec3.zero)],
-      blocks: [block],
-    );
-  }
-
   /// Applies [m] to the selection (or to copies when [copy]), which then
   /// selects the results.
   void transformSelection(CadMatrix m, {bool copy = false, String? label}) {
     if (_selection.isEmpty) return;
-    final out = session.transform(
-      entities,
-      _selection,
-      m,
-      copy: copy,
-      label: label,
-    );
+    final from = _selection;
+    final out = session.transform(entities, from, m, copy: copy, label: label);
     if (!copy) {
+      for (var i = 0; i < out.length; i++) {
+        _followPrevious(from[i], out[i]);
+      }
       _selection = out;
       _selectionVersion++;
       notifyListeners();
@@ -1432,6 +1642,7 @@ class CadViewController extends ChangeNotifier {
       _ensureLayer(e.props.layer);
     }
     _selection = [for (final e in _selection) swap[e] ?? e];
+    swap.forEach(_followPrevious);
     session.change(entities, replace: swap, label: label ?? strings.undoEdit);
   }
 
@@ -1460,9 +1671,12 @@ class CadViewController extends ChangeNotifier {
   /// Most selected entities that still show grips (AutoCAD GRIPOBJLIMIT).
   static const gripLimit = 100;
 
-  /// Grips of the selection, when it is small enough and no command runs.
+  /// Grips of the selection, when it is small enough and no command runs
+  /// but one that moves a grip.
   List<(CadEntity, CadGrip)> get grips {
-    if (!editable || _command != null || _selection.length > gripLimit) {
+    if (!editable ||
+        _command != null && _command is! GripCommand ||
+        _selection.length > gripLimit) {
       return const [];
     }
     return [
@@ -1489,6 +1703,12 @@ class CadViewController extends ChangeNotifier {
 
   /// The grip being dragged.
   (CadEntity, CadGrip)? get gripDrag => _gripDrag;
+
+  /// The grip being moved, by dragging or by clicking where it goes.
+  (CadEntity, CadGrip)? get hotGrip => switch (_command) {
+    final GripCommand cmd => (cmd.entity, cmd.grip),
+    _ => _gripDrag,
+  };
 
   /// Starts dragging the grip at [screen]; false when there is none.
   bool beginGripDrag(Offset screen) {
@@ -1545,6 +1765,8 @@ class CadViewController extends ChangeNotifier {
   }
 
   void _cancelCommand() {
+    _endPicking();
+    _removing = false;
     if (_command == null) return;
     _log(strings.historyCancel);
     _command = null;
@@ -1629,6 +1851,10 @@ class CadViewController extends ChangeNotifier {
   /// Drops a finished command and notifies.
   void _settle() {
     if (_command?.done ?? false) _command = null;
+    if (!(_command?.selecting ?? false)) {
+      _endPicking();
+      _removing = false;
+    }
     notifyListeners();
   }
 
@@ -1641,6 +1867,19 @@ class CadViewController extends ChangeNotifier {
   bool commandInput(String raw) {
     final cmd = _command;
     final t = raw.trim();
+    if (placingSelection && t.isEmpty) {
+      _enterPicking();
+      notifyListeners();
+      return true;
+    }
+    if (cmd == null || cmd.selecting) {
+      final last = _pickPath.lastOrNull;
+      final p = cmd != null || last != null ? parsePoint(t, last) : null;
+      if (p != null) {
+        _selectAtWorld(p, false);
+        return true;
+      }
+    }
     if (cmd == null) {
       if (t.isEmpty) {
         final last = lastCommand;
@@ -1659,7 +1898,7 @@ class CadViewController extends ChangeNotifier {
       return true;
     }
     final p = parsePoint(t, cmd.lastPoint);
-    if (p != null && !cmd.selecting) {
+    if (p != null) {
       cmd.point(p);
       _settle();
       return true;
@@ -1669,19 +1908,18 @@ class CadViewController extends ChangeNotifier {
       _settle();
       return true;
     }
-    // Options answer to their English name, or the start of it from its
-    // key on (as in AutoCAD's international editions), and to their
-    // translated label.
-    final k = t.toUpperCase();
-    for (final kw in cmd.keywords) {
-      final key = cmd.keyFor(kw);
-      if ((k.length >= key.length && kw.toUpperCase().startsWith(k)) ||
-          keywordLabel(kw, strings).toUpperCase() == k) {
-        if (cmd.keyword(key)) {
+    if (!placingSelection) {
+      for (final kw in cmd.keywords) {
+        final key = cmd.keyFor(kw);
+        if (_isOption(kw, t, key) && cmd.keyword(key)) {
           _settle();
           return true;
         }
       }
+    }
+    if (cmd.selecting && _selectOption(t)) {
+      notifyListeners();
+      return true;
     }
     // Anything else is refused and the command carries on, even the name of
     // another command: a letter that isn't an option here must not throw
@@ -1695,8 +1933,10 @@ class CadViewController extends ChangeNotifier {
   void enter() => commandInput('');
 
   /// A click at [screen] with the select tool: goes to the command (a
-  /// point, or selection while it collects objects), else selects.
-  void tapAt(Offset screen, {bool shift = false}) {
+  /// point, or selection while it collects objects), else takes hold of a
+  /// grip, else selects. A [touch] on nothing clears the selection, as
+  /// there is no Escape key to do it.
+  void tapAt(Offset screen, {bool shift = false, bool touch = false}) {
     final cmd = _command;
     if (cmd != null && !cmd.selecting) {
       cmd.point(
@@ -1707,7 +1947,15 @@ class CadViewController extends ChangeNotifier {
       _settle();
       return;
     }
-    selectAt(screen, remove: shift);
+    if (cmd == null && !shift && !placingSelection) {
+      if (gripAt(screen) case (final e, final g)?) {
+        // Not startCommand: Enter doesn't repeat it.
+        _command = GripCommand(this, e, g);
+        notifyListeners();
+        return;
+      }
+    }
+    selectAt(screen, remove: shift, window: !touch);
   }
 
   @override

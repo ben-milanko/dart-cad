@@ -493,6 +493,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sectionGeometry => 'ジオメトリ';
 
   @override
+  String get sectionAttributes => '属性';
+
+  @override
   String get propLayer => '画層';
 
   @override
@@ -588,6 +591,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get propScale => '尺度';
 
   @override
+  String get propScaleX => '尺度 X';
+
+  @override
+  String get propScaleY => '尺度 Y';
+
+  @override
   String get propAttribute => '属性';
 
   @override
@@ -604,6 +613,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get editText => '文字を編集';
+
+  @override
+  String get editAttributes => '属性を編集';
+
+  @override
+  String get attributesNeedBlock => '先に属性のあるブロックを選択してください。';
 
   @override
   String get cut => '切り取り';

@@ -495,6 +495,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sectionGeometry => 'Hình học';
 
   @override
+  String get sectionAttributes => 'Thuộc tính khối';
+
+  @override
   String get propLayer => 'Lớp';
 
   @override
@@ -590,6 +593,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get propScale => 'Tỷ lệ';
 
   @override
+  String get propScaleX => 'Tỷ lệ X';
+
+  @override
+  String get propScaleY => 'Tỷ lệ Y';
+
+  @override
   String get propAttribute => 'Thuộc tính khối';
 
   @override
@@ -606,6 +615,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editText => 'Sửa văn bản';
+
+  @override
+  String get editAttributes => 'Sửa thuộc tính khối';
+
+  @override
+  String get attributesNeedBlock => 'Hãy chọn trước một khối có thuộc tính.';
 
   @override
   String get cut => 'Cắt';

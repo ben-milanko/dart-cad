@@ -211,6 +211,10 @@ List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
         open: {},
       );
       return content == null ? null : [...content, ...e.shownAttributes];
+    case CadDimension():
+      return e.picture.isEmpty
+          ? null
+          : [for (final part in e.picture) _inherit(part, e.props)];
     case CadMLine():
       final parts = e.toEntities();
       return parts.isEmpty ? null : parts;
@@ -256,6 +260,23 @@ List<CadEntity>? explodeEntity(CadEntity e, CadDrawing drawing) {
   }
 }
 
+/// [child] of a block with what it takes from a reference with the
+/// properties [from]: the layer in place of 0, and whatever is ByBlock.
+CadEntity _inherit(CadEntity child, CadEntityProps from) {
+  final p = child.props;
+  return withProps(
+    child,
+    p.copyWith(
+      layer: p.layer == '0' ? from.layer : p.layer,
+      color: p.color is CadByBlock ? from.color : p.color,
+      lineweight: p.lineweight == CadLineweight.byBlock
+          ? from.lineweight
+          : p.lineweight,
+      linetype: p.linetype.isByBlock ? from.linetype : p.linetype,
+    ),
+  );
+}
+
 /// The content of [e]'s block where [e] shows it, with [outer] applied on
 /// top. Null when there is no block, it is a referenced drawing, or it is in
 /// [open] (the blocks being placed) and so contains itself.
@@ -268,20 +289,7 @@ List<CadEntity>? _placeBlock(
 }) {
   final block = drawing.block(e.block);
   if (block == null || block.isXref || !open.add(block)) return null;
-  CadEntity inherit(CadEntity child) {
-    final p = child.props;
-    return withProps(
-      child,
-      p.copyWith(
-        layer: p.layer == '0' ? e.props.layer : p.layer,
-        color: p.color is CadByBlock ? e.props.color : p.color,
-        lineweight: p.lineweight == CadLineweight.byBlock
-            ? e.props.lineweight
-            : p.lineweight,
-        linetype: p.linetype.isByBlock ? e.props.linetype : p.linetype,
-      ),
-    );
-  }
+  CadEntity inherit(CadEntity child) => _inherit(child, e.props);
 
   final out = <CadEntity>[];
   for (var row = 0; row < math.max(1, e.rows); row++) {
@@ -1543,8 +1551,8 @@ List<CadPolylineVertex>? hatchLoopOf(CadEntity e) => switch (e) {
 };
 
 /// A hatch filling [loop], less [holes], with [pattern]; [spacing] is the
-/// distance between pattern lines. It follows [boundary], with [seed] a
-/// point inside.
+/// distance between pattern lines. It follows [boundary] (see
+/// [CadRegionFinder.linkOf]), with [seed] a point inside.
 CadHatch hatchFor(
   CadEntityProps props,
   List<CadPolylineVertex> loop,
@@ -1552,6 +1560,7 @@ CadHatch hatchFor(
   double spacing, {
   List<List<CadPolylineVertex>> holes = const [],
   List<CadEntity> boundary = const [],
+  List<List<int>> loopSources = const [],
   CadVec3? seed,
 }) {
   CadHatchLine family(double angle) => CadHatchLine(
@@ -1574,6 +1583,7 @@ CadHatch hatchFor(
       CadHatchPattern.cross => [family(math.pi / 4), family(3 * math.pi / 4)],
     },
     boundary: boundary,
+    loopSources: loopSources,
     seed: seed,
   );
 }
@@ -1618,6 +1628,14 @@ CadEntity? stretchEntity(
         .firstWhere((x) => x.index == g.index && x.kind == g.kind);
     out = moveGrip(out, current, g.x + dx, g.y + dy);
     changed = true;
+  }
+  if (out is CadDimension && e is CadDimension && changed && e.textMoved) {
+    // Text someone placed goes along when it is in the window too.
+    final at = e.textPosition;
+    if (at != null && inside(at.x, at.y)) {
+      out = out.copyWith(textPosition: at + CadVec3(dx, dy));
+      return out.redrawn() ?? out;
+    }
   }
   return changed ? out : null;
 }

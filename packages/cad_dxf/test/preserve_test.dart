@@ -490,7 +490,6 @@ void main() {
         'POLYLINE': 1,
         'HATCH': 1,
         'LEADER': 1,
-        'DIMENSION': 1,
       });
       // The saved file holds exactly what the model does.
       final back = readDxf(encodeDxf(d));

@@ -294,5 +294,13 @@
   "promptReferenceLength": "Опорная длина <1>",
   "promptNewAngle": "Новый угол",
   "promptNewLength": "Новая длина",
-  "notePolylineWidth": "Текущая ширина линии: {width}"
+  "notePolylineWidth": "Текущая ширина линии: {width}",
+  "keywordAll": "Все",
+  "keywordLast": "Последний",
+  "keywordPrevious": "Предыдущий",
+  "keywordFence": "Линия",
+  "keywordBase": "Базовая точка",
+  "keywordExit": "Выход",
+  "promptStretchPoint": "Точка растягивания",
+  "promptRemoveObjects": "Выберите объекты для исключения из набора"
 }

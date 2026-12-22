@@ -1,3 +1,4 @@
+import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -139,5 +140,30 @@ void main() {
     expect(c.entities, hasLength(5));
     expect(last(c).loops, hasLength(2));
     expect(last(c).boundary, hasLength(4));
+  });
+
+  testWidgets('a hatch still follows after saving and reopening', (t) async {
+    final c = await pump(t, [
+      ..._triangle(),
+      const CadCircle(CadEntityProps(), center: CadVec3(50, 25), radius: 10),
+    ]);
+    c.runCommand('H');
+    click(c, 10, 5);
+    c.enter();
+    final d = readDxf(encodeDxf(c.drawing));
+    final s = CadEditSession(d);
+    double area() => areaOf(d.modelSpace.last)!.area;
+    expect(area(), closeTo(4000 - 314.159, 1e-2));
+    s.change(
+      d.modelSpace,
+      replace: {
+        d.modelSpace[3]: const CadCircle(
+          CadEntityProps(),
+          center: CadVec3(50, 25),
+          radius: 5,
+        ),
+      },
+    );
+    expect(area(), closeTo(4000 - 78.54, 1e-2));
   });
 }

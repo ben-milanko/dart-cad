@@ -1003,4 +1003,28 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String notePolylineWidth(String width) {
     return 'Geçerli çizgi genişliği: $width';
   }
+
+  @override
+  String get keywordAll => 'Tümü';
+
+  @override
+  String get keywordLast => 'Son';
+
+  @override
+  String get keywordPrevious => 'Önceki';
+
+  @override
+  String get keywordFence => 'Çit';
+
+  @override
+  String get keywordBase => 'Baz';
+
+  @override
+  String get keywordExit => 'Çıkış';
+
+  @override
+  String get promptStretchPoint => 'Esnetme noktasını belirtin';
+
+  @override
+  String get promptRemoveObjects => 'Seçimden çıkarılacak nesneleri seçin';
 }
