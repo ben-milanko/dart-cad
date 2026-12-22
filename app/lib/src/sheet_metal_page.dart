@@ -774,10 +774,12 @@ class _Panel extends StatelessWidget {
     );
 
     final jog = f.jog;
+    // A shape of its own has no miters, and one way to measure it.
+    final shaped = f.outline != null;
     return [
       if (jog != null) number(l.propHeight, jog, (v) => f.copyWith(jog: v)),
-      number(l.propLength, f.length, (v) => f.copyWith(length: v)),
-      if (jog == null)
+      number(l.propLength, f.length, f.withLength),
+      if (jog == null && !shaped)
         choice(l.sheetMeasure, f.measure, {
           FlangeLength.outside: l.sheetMeasureOutside,
           FlangeLength.tangent: l.sheetMeasureTangent,
@@ -817,7 +819,7 @@ class _Panel extends StatelessWidget {
       number(l.sheetEndInset, f.endInset, (v) => f.copyWith(endInset: v)),
       for (final c in corners)
         if (_same(c.second, path)) ...corner(c, first: false),
-      if (jog == null && !closed(false))
+      if (jog == null && !shaped && !closed(false))
         number(
           l.sheetStartMiter,
           f.startMiter * 180 / math.pi,
@@ -825,7 +827,7 @@ class _Panel extends StatelessWidget {
         ),
       for (final c in corners)
         if (_same(c.first, path)) ...corner(c, first: true),
-      if (jog == null && !closed(true))
+      if (jog == null && !shaped && !closed(true))
         number(
           l.sheetEndMiter,
           f.endMiter * 180 / math.pi,
