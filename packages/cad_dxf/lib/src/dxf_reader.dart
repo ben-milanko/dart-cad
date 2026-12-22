@@ -166,8 +166,11 @@ class _DxfReader {
   /// along each loop.
   final _hatchSources = Map<CadHatch, List<List<String>>>.identity();
 
+  /// What says which objects each dimension is attached to.
+  final _dimensionLinks = <_Rec>[];
+
   /// Handles by entity, kept only when there is a draw order to apply or a
-  /// hatch follows something.
+  /// hatch or dimension follows something.
   final _entityHandles = Map<CadEntity, String>.identity();
   var _badNumbers = 0;
 
@@ -219,6 +222,9 @@ class _DxfReader {
           _wipeoutFrames = r.i(70, 1) != 0;
         case 'SORTENTSTABLE':
           _drawOrders.add(r);
+        case 'DIMASSOC':
+          _dimensionLinks.add(_Rec(r.type, r.after('AcDbDimAssoc'), this));
+          _keepHandles = true;
         case 'HATCH' when r.i(71) & 1 != 0:
           _keepHandles = true;
       }
@@ -597,7 +603,6 @@ class _DxfReader {
     'GROUP',
     'FIELD',
     'ACAD_EVALUATION_GRAPH', // dynamic blocks
-    'DIMASSOC', // dimensions that follow what they measure
   };
 
   /// True when [r] has properties its model entity lacks.
@@ -1673,6 +1678,60 @@ class _DxfReader {
     }
   }
 
+  /// Attaches dimensions to the objects that the file says they follow.
+  void _linkDimensions() {
+    if (_dimensionLinks.isEmpty) return;
+    final sources = <String, List<String>>{};
+    for (final r in _dimensionLinks) {
+      if (r.s(330) case final dimension?) {
+        sources[dimension.toUpperCase()] = [
+          for (final t in r.tags)
+            if (t.code == 331) t.value.trim().toUpperCase(),
+        ];
+      }
+    }
+    var linked = 0;
+    for (final list in [_model, ..._contents.values]) {
+      Map<String, CadEntity>? byHandle;
+      for (final (i, d) in list.indexed) {
+        if (d is! CadDimension) continue;
+        final from = sources[_entityHandles[d]?.toUpperCase()];
+        if (from == null) continue;
+        byHandle ??= {
+          for (final e in list) ?_entityHandles[e]?.toUpperCase(): e,
+        };
+        // Which point goes with which object shows from where they are. The
+        // numbers for the parts of an object aren't documented.
+        final objects = [for (final h in from) ?byHandle[h]];
+        final links = [
+          for (final p in d.points)
+            objects
+                    .map((e) => CadDimensionLink.find(e, p))
+                    .nonNulls
+                    .firstOrNull ??
+                objects
+                    .map((e) => CadDimensionLink.find(e, p, along: true))
+                    .nonNulls
+                    .firstOrNull,
+        ];
+        // Where the line goes is not measured.
+        if (d.kind != CadDimensionKind.radius &&
+            d.kind != CadDimensionKind.diameter) {
+          links.last = null;
+        }
+        if (links.every((l) => l == null)) continue;
+        linked++;
+        final next = list[i] = d.copyWith(links: links);
+        if (_dimensionBlocks.remove(d) case final block?) {
+          _dimensionBlocks[next] = block;
+        }
+      }
+    }
+    if (linked < _dimensionLinks.length) {
+      _omit('DIMASSOC', _dimensionLinks.length - linked);
+    }
+  }
+
   /// An edge-defined hatch boundary, as one loop.
   List<CadPolylineVertex> _edges(_Cursor c) {
     final out = CadHatchPath();
@@ -1786,6 +1845,7 @@ class _DxfReader {
       if (entities != null) _sortByDrawOrder(entities, r);
     }
     [_model, ..._contents.values].forEach(_linkHatches);
+    _linkDimensions();
     final blocks = <String, CadBlock>{};
     final defined = <String>{};
     for (final b in _blockDefs) {

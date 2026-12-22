@@ -1013,6 +1013,47 @@ void dimensionKindTests() {
       .single
       .text;
 
+  testWidgets('new dimensions follow what they measure', (t) async {
+    final c = await start(t, [
+      _line(0, 0, 100, 0),
+      const CadCircle(CadEntityProps(), center: CadVec3(50, 50), radius: 20),
+    ]);
+    type(c, ['DLI', '0,0', '100,0', '50,-20']);
+    type(c, ['DBA', '50,50', '']);
+    expect(shown(c), '50');
+    c.runCommand('DRA');
+    c.command!.point(const Offset(70, 50));
+    c.command!.point(const Offset(90, 50));
+    expect(shown(c), 'R20');
+
+    final [line, circle, across, half, radius] = [...c.entities];
+    c.select([across, circle]);
+    c.replaceEntities({line: _line(0, 0, 120, 0)}, label: 'Stretch');
+    String text(int i) => (c.entities[i] as CadDimension).picture
+        .whereType<CadMText>()
+        .single
+        .text;
+    expect([text(2), text(3), text(4)], ['120', '50', 'R20']);
+    // The one that followed stays selected.
+    expect(c.selection, [same(c.entities[2]), same(circle)]);
+    c.replaceEntities({
+      circle: const CadCircle(
+        CadEntityProps(),
+        center: CadVec3(60, 50),
+        radius: 30,
+      ),
+    }, label: 'Scale');
+    expect([text(2), text(3), text(4)], ['120', '60', 'R30']);
+    c.undo();
+    c.undo();
+    expect(c.entities, [
+      for (final e in [line, circle, across, half, radius]) same(e),
+    ]);
+    // Not to what is hidden.
+    c.setLayerVisible('0', false);
+    expect(c.objectsAt(const [CadVec3.zero]), isEmpty);
+  });
+
   testWidgets('new dimensions follow the current style', (t) async {
     final c = await start(t);
     void across(double y) => type(c, ['DLI', '0,$y', '10.26,$y', '5,${y + 5}']);
