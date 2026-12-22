@@ -836,9 +836,6 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'उस त्रिज्या का फ़िलेट वहाँ नहीं बैठता।';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER केवल रेखाओं पर काम करता है।';
-
-  @override
   String get noteChamferFailed =>
       'रेखाएँ समानांतर हैं या उन दूरियों के लिए बहुत छोटी हैं।';
 
@@ -1779,4 +1776,38 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordDelete => 'हटाएँ';
+
+  @override
+  String get promptLeaderStart => 'तीर किस ओर इशारा करे, निर्दिष्ट करें';
+
+  @override
+  String get promptLeaderNext =>
+      'अगला बिंदु निर्दिष्ट करें (नोट लिखने के लिए Enter)';
+
+  @override
+  String get promptLeaderText => 'नोट दर्ज करें (कोई नहीं के लिए Enter)';
+
+  @override
+  String get helpLeader => 'नोट के साथ तीर';
+
+  @override
+  String get promptPolyline2d => 'एक 2D पॉलीलाइन चुनें';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'बदले गए कोने: $doneString, जैसे थे वैसे छोड़े गए: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER रेखाओं पर और एक ही 2D पॉलीलाइन के दो खंडों पर काम करता है।';
 }

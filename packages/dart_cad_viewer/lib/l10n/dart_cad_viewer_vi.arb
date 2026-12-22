@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Đối tượng không cắt qua cạnh cắt nào.",
   "noteFilletUnsupported": "FILLET dùng cho đường thẳng, cung, đường tròn và đa tuyến 2D.",
   "noteFilletFailed": "Không thể bo tròn với bán kính đó tại đây.",
-  "noteChamferLinesOnly": "CHAMFER chỉ dùng cho đường thẳng.",
   "noteChamferFailed": "Các đường song song hoặc quá ngắn so với các khoảng cách đó.",
   "noteBreakUnsupported": "BREAK dùng cho đường thẳng, cung, đường tròn, elip và đa tuyến.",
   "noteBreakFailed": "Không có gì để ngắt giữa hai điểm đó.",
@@ -518,5 +517,12 @@
   "promptViewport": "Chọn một khung nhìn",
   "promptViewportShape": "Chọn một đối tượng khép kín làm cạnh khung nhìn",
   "noteViewportShape": "Khung nhìn có thể được cắt theo đa tuyến khép kín, đường tròn, elip hoặc spline khép kín nằm phẳng trên trang giấy.",
-  "keywordDelete": "Xóa"
+  "keywordDelete": "Xóa",
+  "promptLeaderStart": "Chỉ định điểm mũi tên chỉ vào",
+  "promptLeaderNext": "Chỉ định điểm tiếp theo (Enter để nhập ghi chú)",
+  "promptLeaderText": "Nhập ghi chú (Enter nếu không có)",
+  "helpLeader": "Mũi tên kèm ghi chú",
+  "promptPolyline2d": "Chọn một đa tuyến 2D",
+  "noteCornersCut": "Số góc đã đổi: {done}, giữ nguyên: {left}",
+  "noteChamferUnsupported": "CHAMFER dùng cho đường thẳng và cho hai đoạn của cùng một đa tuyến 2D."
 }
