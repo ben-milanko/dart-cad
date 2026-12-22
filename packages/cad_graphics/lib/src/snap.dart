@@ -76,6 +76,8 @@ class CadSnapIndex {
   void _collect(List<CadPrimitive> prims, CadBounds? clip) {
     for (final p in prims) {
       switch (p) {
+        case CadStroke(:final (double, double) endlessFrom):
+          _add(endlessFrom.$1, endlessFrom.$2, p, clip);
         case CadStroke(:final points):
           for (var i = 0; i + 1 < points.length; i += 2) {
             _add(points[i], points[i + 1], p, clip);

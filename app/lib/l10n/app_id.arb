@@ -151,5 +151,6 @@
   "propPointY": "Y",
   "propExtentsMin": "Batas min",
   "propExtentsMax": "Batas maks",
-  "editText": "Edit teks"
+  "editText": "Edit teks",
+  "cut": "Potong"
 }

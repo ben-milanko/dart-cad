@@ -263,6 +263,21 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get entityImage => 'صورة';
 
   @override
+  String get entityWipeout => 'قناع';
+
+  @override
+  String get entityMultiline => 'خط متعدد';
+
+  @override
+  String get entityConstructionLine => 'خط إنشاء';
+
+  @override
+  String get entityRay => 'شعاع';
+
+  @override
+  String get entityTolerance => 'تفاوت';
+
+  @override
   String get commandLine => 'خط';
 
   @override
@@ -823,4 +838,44 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'تحرير بالمقابض';
+
+  @override
+  String get promptAreaObject => 'حدد كائنًا مغلقًا';
+
+  @override
+  String get keywordObject => 'كائن';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'المساحة $area، المحيط $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'المساحة الإجمالية $area';
+  }
+
+  @override
+  String get noteAreaNotClosed => 'هذا الكائن غير مغلق، لذا ليست له مساحة.';
+
+  @override
+  String get helpArea => 'قياس مساحة ومحيطها';
+
+  @override
+  String get helpFind => 'البحث عن نص في الرسم';
+
+  @override
+  String get findHint => 'البحث عن نص';
+
+  @override
+  String get findNoMatches => 'لا توجد نتائج';
+
+  @override
+  String get findPrevious => 'النتيجة السابقة (Shift+Enter)';
+
+  @override
+  String get findNext => 'النتيجة التالية (Enter)';
+
+  @override
+  String get findClose => 'إغلاق (Esc)';
 }

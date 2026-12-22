@@ -303,6 +303,7 @@ class _PageWriter {
 
   int _rgb(int color) {
     if (color == foregroundColor || color == foregroundTranslucent) return 0;
+    if (color == backgroundColor) return 0xFFFFFF;
     final rgb = color & 0xFFFFFF;
     switch (options.colors) {
       case CadPdfColors.color:
@@ -322,7 +323,9 @@ class _PageWriter {
   void _color(int color, {required bool stroke}) {
     final faint =
         color == foregroundTranslucent ||
-        color != foregroundColor && color & translucentBit != 0;
+        color != foregroundColor &&
+            color != backgroundColor &&
+            color & translucentBit != 0;
     if (faint != _faint) {
       _flush();
       _out.op(faint ? '/G1 gs' : '/G0 gs');
@@ -364,7 +367,7 @@ class _PageWriter {
   void _draw(List<CadPrimitive> primitives, CadBounds window) {
     for (final p in primitives) {
       if (p is! CadClipGroup && !p.isShown(isLayerVisible)) continue;
-      final bounds = p.bounds;
+      final bounds = p.reach;
       if (bounds.isEmpty) continue;
       final reach = switch (p) {
         CadStroke(:final lineweight) ||

@@ -153,10 +153,10 @@ void main() {
       expect(name.anchorX, CadTextAnchorX.center);
     });
 
-    test('are cut to their clip boundary', () {
+    test('are cut to their clip boundary, which counts from the top', () {
       const box = [CadVec3(-0.5, -0.5), CadVec3(9.5, 19.5)];
       final frame = frameOf(image(clip: box));
-      expect(frame.points, _points([100, 0, 100, 5, 90, 5, 90, 0]));
+      expect(frame.points, _points([80, 0, 80, 5, 90, 5, 90, 0]));
       const poly = [...box, CadVec3(-0.5, 19.5)];
       final three = frameOf(image(clip: poly));
       expect(three.points, hasLength(6));

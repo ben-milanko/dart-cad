@@ -151,5 +151,6 @@
   "propPointY": "Y",
   "propExtentsMin": "ขอบเขตต่ำสุด",
   "propExtentsMax": "ขอบเขตสูงสุด",
-  "editText": "แก้ไขข้อความ"
+  "editText": "แก้ไขข้อความ",
+  "cut": "ตัด"
 }

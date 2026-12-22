@@ -31,6 +31,10 @@ abstract class CadCommand {
   /// What the command wants next, in the UI language.
   String get prompt;
 
+  /// What the last step found out, for commands that measure. Shown by the
+  /// cursor and with the prompt on phones; the history has it too.
+  String? get result => null;
+
   /// Options the prompt offers, by their English names (typed by first
   /// letter or in full); [keywordLabel] gives what to show.
   List<String> get keywords => const [];
@@ -130,6 +134,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'J' || 'JOIN' => JoinCommand(c),
       'DLI' || 'DIMLINEAR' => DimensionCommand(c),
       'DAL' || 'DIMALIGNED' => DimensionCommand(c, aligned: true),
+      'AA' || 'AREA' => AreaCommand(c),
       _ => null,
     };
 
@@ -175,6 +180,8 @@ const commandHelp = <(String, String, String)>[
   ('REDO', '', 'Redo'),
   ('ZOOM', 'Z', 'Zoom extents or window'),
   ('DIST', 'DI', 'Measure a distance'),
+  ('AREA', 'AA', 'Measure an area and its perimeter'),
+  ('FIND', '', 'Find text in the drawing'),
 ];
 
 // --- drawing ---
@@ -2039,4 +2046,130 @@ class JoinCommand extends _SelectionCommand {
     }
     finish();
   }
+}
+
+/// AREA: corner points, or closed objects with the Object option. Each
+/// result goes in the history and stays by the cursor, and the next area
+/// can follow; Enter ends.
+class AreaCommand extends CadCommand {
+  AreaCommand(super.c);
+
+  final _pts = <Offset>[];
+  bool _object = false;
+
+  /// Objects measured, each counted once in the total.
+  final _measured = Map<CadEntity, double>.identity();
+
+  /// What the last result says, and its outline.
+  String? _result;
+  List<CadEntity> _shape = const [];
+
+  @override
+  String get name => 'AREA';
+
+  @override
+  String get prompt => _object
+      ? s.promptAreaObject
+      : _pts.isEmpty
+      ? s.promptFirstPoint
+      : s.promptNextPoint;
+
+  @override
+  String? get result => _result;
+
+  @override
+  List<String> get keywords => [
+    if (_pts.length >= 3) 'Close',
+    if (_pts.isNotEmpty) 'Undo' else if (!_object) 'Object',
+  ];
+
+  @override
+  Offset? get base => _pts.isEmpty ? null : _pts.last;
+
+  @override
+  bool get picksObjects => _object;
+
+  @override
+  void point(Offset p) {
+    if (!_object) {
+      _result = null;
+      _shape = const [];
+      _pts.add(p);
+      return;
+    }
+    final e = c.visibleEntityAt(p);
+    if (e == null) return;
+    final a = areaOf(e);
+    if (a == null) {
+      _shape = const [];
+      c.note(_result = s.noteAreaNotClosed);
+      return;
+    }
+    _measured[e] = a.area;
+    _shape = [e];
+    _report(a);
+    if (_measured.length > 1) {
+      final total = s.noteAreaTotal(
+        c.formatArea(_measured.values.reduce((a, b) => a + b)),
+      );
+      _result = '$_result\n$total';
+      c.note(total);
+    }
+  }
+
+  void _report(CadArea a) => c.note(
+    _result = s.noteArea(
+      c.formatArea(a.area),
+      c.formatMeasurement(a.perimeter),
+    ),
+  );
+
+  static CadArea _areaOf(List<Offset> pts) =>
+      polygonArea([for (final p in pts) (p.dx, p.dy)]);
+
+  CadPolyline _outline(List<Offset> pts) => CadPolyline(
+    c.newProps,
+    vertices: [for (final p in pts) CadPolylineVertex(p.dx, p.dy)],
+    closed: true,
+  );
+
+  void _close() {
+    _shape = [_outline(_pts)];
+    _report(_areaOf(_pts));
+    _pts.clear();
+  }
+
+  @override
+  bool keyword(String k) {
+    if (k == 'O' && _pts.isEmpty && !_object) {
+      _object = true;
+      _result = null;
+      _shape = const [];
+      return true;
+    }
+    if (k == 'C' && _pts.length >= 3) {
+      _close();
+      return true;
+    }
+    if (k == 'U' && _pts.isNotEmpty) {
+      _pts.removeLast();
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  void enter() => _pts.length >= 3 ? _close() : finish();
+
+  @override
+  List<CadEntity> preview(Offset cursor) => _pts.isEmpty
+      ? _shape
+      : [
+          _outline([..._pts, cursor]),
+        ];
+
+  @override
+  String? readout(Offset cursor) => _pts.length < 2
+      ? super.readout(cursor)
+      : c.formatArea(_areaOf([..._pts, cursor]).area);
 }

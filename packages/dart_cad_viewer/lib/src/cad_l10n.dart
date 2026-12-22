@@ -71,6 +71,11 @@ String entityTypeLabel(CadEntity e, DartCadViewerLocalizations s) =>
       CadHatch() => s.entityHatch,
       CadLeader() => s.entityLeader,
       CadImage() => s.entityImage,
+      CadRay(:final bothWays) =>
+        bothWays ? s.entityConstructionLine : s.entityRay,
+      CadWipeout() => s.entityWipeout,
+      CadMLine() => s.entityMultiline,
+      CadTolerance() => s.entityTolerance,
     };
 
 /// Display name of a draw or modify command (tool palette, Undo labels);
@@ -148,6 +153,8 @@ String commandDescription(String name, DartCadViewerLocalizations s) =>
       'REDO' => s.helpRedo,
       'ZOOM' => s.helpZoom,
       'DIST' => s.helpDist,
+      'AREA' => s.helpArea,
+      'FIND' => s.helpFind,
       _ => name,
     };
 
@@ -170,6 +177,7 @@ String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
       'Solid' => s.keywordSolid,
       'Lines' => s.keywordLines,
       'Cross' => s.keywordCross,
+      'Object' => s.keywordObject,
       _ => keyword,
     };
 

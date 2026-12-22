@@ -262,6 +262,21 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get entityImage => 'รูปภาพ';
 
   @override
+  String get entityWipeout => 'พื้นที่ปิดทับ';
+
+  @override
+  String get entityMultiline => 'เส้นหลายแนว';
+
+  @override
+  String get entityConstructionLine => 'เส้นช่วยสร้าง';
+
+  @override
+  String get entityRay => 'รังสี';
+
+  @override
+  String get entityTolerance => 'พิกัดความเผื่อ';
+
+  @override
   String get commandLine => 'เส้นตรง';
 
   @override
@@ -814,4 +829,44 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'แก้ไขด้วยกริป';
+
+  @override
+  String get promptAreaObject => 'เลือกวัตถุปิด';
+
+  @override
+  String get keywordObject => 'วัตถุ';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'พื้นที่ $area เส้นรอบรูป $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'พื้นที่รวม $area';
+  }
+
+  @override
+  String get noteAreaNotClosed => 'วัตถุนี้ไม่ได้ปิด จึงไม่มีพื้นที่';
+
+  @override
+  String get helpArea => 'วัดพื้นที่และเส้นรอบรูป';
+
+  @override
+  String get helpFind => 'ค้นหาข้อความในแบบ';
+
+  @override
+  String get findHint => 'ค้นหาข้อความ';
+
+  @override
+  String get findNoMatches => 'ไม่พบรายการที่ตรงกัน';
+
+  @override
+  String get findPrevious => 'รายการก่อนหน้า (Shift+Enter)';
+
+  @override
+  String get findNext => 'รายการถัดไป (Enter)';
+
+  @override
+  String get findClose => 'ปิด (Esc)';
 }

@@ -71,6 +71,7 @@ void main() {
 }
 
 final _light = Platform.environment['LIGHT'] != null;
+final _paper = _light ? const Color(0xFFFFFFFF) : const Color(0xFF1E2127);
 
 Future<Uint8List> _render(
   CadDisplayList dl,
@@ -106,6 +107,7 @@ Future<Uint8List> _render(
     origin: origin,
     isLayerVisible: isLayerVisible,
     foreground: _light ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
+    background: _paper,
     fontFamily: 'CadRender',
     pixelsPerUnit: scale,
     images: images,
@@ -114,7 +116,7 @@ Future<Uint8List> _render(
   final canvas = Canvas(rec);
   canvas.drawRect(
     Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-    Paint()..color = _light ? const Color(0xFFFFFFFF) : const Color(0xFF1E2127),
+    Paint()..color = _paper,
   );
   canvas.translate(w / 2, h / 2);
   canvas.scale(scale);

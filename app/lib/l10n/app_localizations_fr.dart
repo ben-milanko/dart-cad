@@ -592,4 +592,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get editText => 'Modifier le texte';
+
+  @override
+  String get cut => 'Couper';
 }

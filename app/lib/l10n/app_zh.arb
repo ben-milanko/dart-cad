@@ -151,5 +151,6 @@
   "propPointY": "Y",
   "propExtentsMin": "范围最小值",
   "propExtentsMax": "范围最大值",
-  "editText": "编辑文字"
+  "editText": "编辑文字",
+  "cut": "剪切"
 }

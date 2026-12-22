@@ -611,6 +611,36 @@ abstract class DartCadViewerLocalizations {
   /// **'Image'**
   String get entityImage;
 
+  /// Object type name: a masked area that hides what is under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipeout'**
+  String get entityWipeout;
+
+  /// Object type name: several parallel lines drawn as one.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiline'**
+  String get entityMultiline;
+
+  /// Object type name: a line without end in both directions.
+  ///
+  /// In en, this message translates to:
+  /// **'Construction Line'**
+  String get entityConstructionLine;
+
+  /// Object type name: a line without end in one direction.
+  ///
+  /// In en, this message translates to:
+  /// **'Ray'**
+  String get entityRay;
+
+  /// Object type name: a geometric tolerance frame.
+  ///
+  /// In en, this message translates to:
+  /// **'Tolerance'**
+  String get entityTolerance;
+
   /// Draw command display name (tool palette, Undo label).
   ///
   /// In en, this message translates to:
@@ -1606,6 +1636,78 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Grip edit'**
   String get undoGripEdit;
+
+  /// Command prompt (AREA) after choosing its Object option.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a closed object'**
+  String get promptAreaObject;
+
+  /// AREA option: measure an object instead of picking corner points.
+  ///
+  /// In en, this message translates to:
+  /// **'Object'**
+  String get keywordObject;
+
+  /// Result of AREA, in the command history and by the cursor. Both values carry their units.
+  ///
+  /// In en, this message translates to:
+  /// **'Area {area}, perimeter {perimeter}'**
+  String noteArea(String area, String perimeter);
+
+  /// Follows the result of AREA once several objects are measured: the sum of their areas.
+  ///
+  /// In en, this message translates to:
+  /// **'Total area {area}'**
+  String noteAreaTotal(String area);
+
+  /// Command history note (AREA): the picked object is open, like a line.
+  ///
+  /// In en, this message translates to:
+  /// **'That object isn\'t closed, so it has no area.'**
+  String get noteAreaNotClosed;
+
+  /// Command help: AREA.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure an area and its perimeter'**
+  String get helpArea;
+
+  /// Command help: FIND.
+  ///
+  /// In en, this message translates to:
+  /// **'Find text in the drawing'**
+  String get helpFind;
+
+  /// Hint in the empty find field, and the name of its button and menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Find text'**
+  String get findHint;
+
+  /// Find bar: nothing in the drawing contains the text. Space is tight.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get findNoMatches;
+
+  /// Find bar button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match (Shift+Enter)'**
+  String get findPrevious;
+
+  /// Find bar button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next match (Enter)'**
+  String get findNext;
+
+  /// Find bar button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Close (Esc)'**
+  String get findClose;
 }
 
 class _DartCadViewerLocalizationsDelegate

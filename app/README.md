@@ -35,8 +35,14 @@ finishes the save.
 | Zoom extents | Double-click the middle button, toolbar | Home, `ZE` |
 | Zoom to a box | Box tool, then drag | `Z` |
 | Measure | Ruler tool, then two clicks (snaps) | `DI`, Esc to clear |
+| Measure an area | Ruler tool, Area, then the corners and Enter; its Object option measures closed objects and adds them up | `AA` |
+| Find text | Page icon in the toolbar, or the file menu | Cmd/Ctrl+F, `FIND` |
 | Properties and layers | Side panel (a drawer on phones) | Cmd/Ctrl+L |
 | Drawing info and reader messages | ⓘ in the toolbar | Cmd/Ctrl+I |
+
+Find marks every visible text in the current space (model or layout) that
+contains what you type, in any case, including text inside blocks. Enter
+goes to the next match and Shift+Enter to the previous one.
 
 ## Editing (AutoCAD style)
 
@@ -66,7 +72,9 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - **DGN sheets:** what a sheet shows of the design model is one reference,
   so clicking it selects the whole view. Double-click something in it to go
   to that object in its own model and edit it there; every sheet showing it
-  follows.
+  follows. Saving as DXF turns these views into viewports, which stay
+  cropped and keep following the model.
+- **Viewports:** double-click inside one to go to that place in the model.
 - **Selecting:** click objects to add them, Shift+click to remove. Drag
   left to right for a window (objects wholly inside) or right to left for
   a crossing (anything touched); what the box would select highlights as
@@ -89,8 +97,9 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   lineweight of the selection, the geometry of a single object, and text
   contents. Double-click text to edit it. With nothing selected it sets
   the layer new objects go on.
-- **Undo** Cmd/Ctrl+Z, **redo** Cmd+Shift+Z / Ctrl+Y, **copy and paste**
-  Cmd/Ctrl+C and V (pastes at the cursor).
+- **Undo** Cmd/Ctrl+Z, **redo** Cmd+Shift+Z / Ctrl+Y, **cut, copy
+  and paste** Cmd/Ctrl+X, C and V (pastes at the cursor). While a text
+  field has focus these keys edit its text instead.
 
 ## Languages
 

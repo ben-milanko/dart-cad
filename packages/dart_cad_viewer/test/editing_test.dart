@@ -497,6 +497,60 @@ void main() {
     );
   });
 
+  testWidgets('double-click in a viewport goes to the model', (t) async {
+    final hit = _line(10, 10, 90, 10);
+    CadViewport view(double x, {bool on = true}) => CadViewport(
+      const CadEntityProps(),
+      center: CadVec3(x, 0),
+      width: 50,
+      height: 50,
+      viewCenter: const CadVec3(-10, 30),
+      viewTarget: const CadVec3(0, 10),
+      viewHeight: 100,
+      twist: -math.pi / 2,
+      on: on,
+    );
+    final d = CadDrawing(
+      modelSpace: [hit],
+      initialLayout: 'S',
+      layouts: [const CadLayout('S', block: 'S')],
+      blocks: {
+        'S': CadBlock(
+          'S',
+          entities: [
+            view(300),
+            view(0),
+            view(100, on: false),
+            _line(-30, -40, 330, -40),
+          ],
+        ),
+      },
+    );
+    final c = await _pump(t, d);
+    // (40, 10) in the model: (0, 40) from there turned a quarter, halved.
+    const shown = Offset(5, 5);
+    final screen = c.toScreen(shown), scale = c.scale;
+    for (final x in [300.0, 100.0, 200.0]) {
+      expect(c.openViewport(c.toScreen(Offset(x, 0))), isFalse);
+    }
+    for (var i = 0; i < 2; i++) {
+      final g = await t.startGesture(
+        _g(t, c, shown),
+        kind: PointerDeviceKind.mouse,
+      );
+      await g.up();
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    expect(c.space, const CadModelSpace());
+    expect(c.scale, closeTo(scale / 2, 1e-9));
+    expect(c.selection.single, same(hit));
+    expect(
+      (c.toScreen(const Offset(40, 10)) - screen).distance,
+      lessThan(1e-6),
+    );
+    expect(c.openViewport(screen), isFalse, reason: 'already in the model');
+  });
+
   testWidgets('hover shows rollover and snap markers', (t) async {
     final c = await _pump(t, _drawing());
     c.hover(c.toScreen(const Offset(30, 0.1)));

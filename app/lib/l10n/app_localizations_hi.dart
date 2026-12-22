@@ -593,4 +593,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get editText => 'टेक्स्ट संपादित करें';
+
+  @override
+  String get cut => 'काटें';
 }

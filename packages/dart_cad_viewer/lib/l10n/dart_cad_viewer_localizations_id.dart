@@ -263,6 +263,21 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get entityImage => 'Gambar';
 
   @override
+  String get entityWipeout => 'Penutup';
+
+  @override
+  String get entityMultiline => 'Multigaris';
+
+  @override
+  String get entityConstructionLine => 'Garis konstruksi';
+
+  @override
+  String get entityRay => 'Sinar';
+
+  @override
+  String get entityTolerance => 'Toleransi';
+
+  @override
   String get commandLine => 'Garis';
 
   @override
@@ -829,4 +844,45 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Edit grip';
+
+  @override
+  String get promptAreaObject => 'Pilih objek tertutup';
+
+  @override
+  String get keywordObject => 'Objek';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Luas $area, keliling $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Luas total $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'Objek itu tidak tertutup, jadi tidak memiliki luas.';
+
+  @override
+  String get helpArea => 'Ukur luas dan kelilingnya';
+
+  @override
+  String get helpFind => 'Cari teks dalam gambar';
+
+  @override
+  String get findHint => 'Cari teks';
+
+  @override
+  String get findNoMatches => 'Tidak ada hasil';
+
+  @override
+  String get findPrevious => 'Hasil sebelumnya (Shift+Enter)';
+
+  @override
+  String get findNext => 'Hasil berikutnya (Enter)';
+
+  @override
+  String get findClose => 'Tutup (Esc)';
 }

@@ -264,6 +264,21 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get entityImage => 'Görüntü';
 
   @override
+  String get entityWipeout => 'Örtme';
+
+  @override
+  String get entityMultiline => 'Çoklu çizgi';
+
+  @override
+  String get entityConstructionLine => 'Yapı çizgisi';
+
+  @override
+  String get entityRay => 'Işın';
+
+  @override
+  String get entityTolerance => 'Tolerans';
+
+  @override
   String get commandLine => 'Çizgi';
 
   @override
@@ -826,4 +841,44 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Tutamaç düzenleme';
+
+  @override
+  String get promptAreaObject => 'Kapalı bir nesne seçin';
+
+  @override
+  String get keywordObject => 'Nesne';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Alan $area, çevre $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Toplam alan $area';
+  }
+
+  @override
+  String get noteAreaNotClosed => 'Bu nesne kapalı olmadığından alanı yok.';
+
+  @override
+  String get helpArea => 'Alan ve çevre ölç';
+
+  @override
+  String get helpFind => 'Çizimde metin bul';
+
+  @override
+  String get findHint => 'Metin bul';
+
+  @override
+  String get findNoMatches => 'Eşleşme yok';
+
+  @override
+  String get findPrevious => 'Önceki eşleşme (Shift+Enter)';
+
+  @override
+  String get findNext => 'Sonraki eşleşme (Enter)';
+
+  @override
+  String get findClose => 'Kapat (Esc)';
 }
