@@ -30,7 +30,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 및 V8';
+  String get supportedFormats => 'DWG R13–2018, DXF, DGN V7 및 V8, PDF';
 
   @override
   String get recentFiles => '최근 파일';
@@ -152,7 +152,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'DWG, DXF 또는 DGN 파일이 아닙니다';
+  String get notADrawing => 'DWG, DXF, DGN 또는 PDF 파일이 아닙니다';
 
   @override
   String couldNotRead(String name, String error) {
@@ -165,7 +165,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'DWG, DXF 또는 DGN 파일을 놓아서 열기';
+  String get dropToOpen => 'DWG, DXF, DGN 또는 PDF 파일을 놓아서 열기';
 
   @override
   String get info => '정보';
@@ -1245,4 +1245,99 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get styleShadedWithEdges => '모서리 포함 음영처리';
+
+  @override
+  String get importPdf => 'PDF 가져오기…';
+
+  @override
+  String get importPdfAsDrawing => '도면으로 가져오기…';
+
+  @override
+  String get importPdfTitle => 'PDF 가져오기';
+
+  @override
+  String get importButton => '가져오기';
+
+  @override
+  String get importPdfPages => '페이지';
+
+  @override
+  String importPdfThisPage(int page) {
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return '이 페이지($pageString)';
+  }
+
+  @override
+  String importPdfAllPages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '전체 $countString페이지';
+  }
+
+  @override
+  String get importPdfScale => '축척';
+
+  @override
+  String get importPdfScaleHelp => '시트에 표시된 축척입니다. 길이가 실제 크기로 나옵니다.';
+
+  @override
+  String get importPdfScaleFound => 'PDF에서 찾았습니다.';
+
+  @override
+  String get importPdfInto => '가져올 위치';
+
+  @override
+  String get importPdfInclude => '포함';
+
+  @override
+  String get importPdfText => '문자';
+
+  @override
+  String get importPdfFills => '채워진 영역';
+
+  @override
+  String get importPdfPictures => '이미지';
+
+  @override
+  String importPdfDone(int count, String name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name에서 객체 $countString개를 가져왔습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importPdfOnlyPictures => '스캔 또는 이미지이므로 선을 하나씩 편집할 수 없습니다.';
+
+  @override
+  String importPdfLeftOut(String items) {
+    return '제외됨: $items';
+  }
+
+  @override
+  String importPdfNothing(String name) {
+    return '$name에서 가져올 내용을 찾지 못했습니다';
+  }
+
+  @override
+  String pdfNeedsPassword(String name) {
+    return '$name 파일은 암호로 보호되어 열 수 없습니다';
+  }
+
+  @override
+  String picturesNotSaved(String files) {
+    return 'PDF의 다음 이미지는 파일에 없습니다: $files';
+  }
 }
