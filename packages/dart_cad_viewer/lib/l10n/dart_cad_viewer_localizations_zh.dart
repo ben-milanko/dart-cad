@@ -1702,6 +1702,24 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
     return '已添加块：$countString';
   }
+
+  @override
+  String get commandClipViewport => '裁剪视口';
+
+  @override
+  String get helpVpclip => '将视口裁剪为其他形状';
+
+  @override
+  String get promptViewport => '选择视口';
+
+  @override
+  String get promptViewportShape => '选择闭合对象作为视口边界';
+
+  @override
+  String get noteViewportShape => '视口可以裁剪为平放在图纸上的闭合多段线、圆、椭圆或闭合样条曲线。';
+
+  @override
+  String get keywordDelete => '删除';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3398,4 +3416,22 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
     return '已加入圖塊：$countString';
   }
+
+  @override
+  String get commandClipViewport => '裁剪視埠';
+
+  @override
+  String get helpVpclip => '將視埠裁剪為其他形狀';
+
+  @override
+  String get promptViewport => '選取視埠';
+
+  @override
+  String get promptViewportShape => '選取封閉物件作為視埠邊界';
+
+  @override
+  String get noteViewportShape => '視埠可以裁剪為平放在圖紙上的封閉聚合線、圓、橢圓或封閉雲形線。';
+
+  @override
+  String get keywordDelete => '刪除';
 }

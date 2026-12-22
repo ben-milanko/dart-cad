@@ -1784,4 +1784,24 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
     return 'Bloques añadidos: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Recortar ventana gráfica';
+
+  @override
+  String get helpVpclip => 'Recortar una ventana gráfica con otra forma';
+
+  @override
+  String get promptViewport => 'Seleccione una ventana gráfica';
+
+  @override
+  String get promptViewportShape =>
+      'Seleccione un objeto cerrado como borde de la ventana gráfica';
+
+  @override
+  String get noteViewportShape =>
+      'Una ventana gráfica se puede recortar con una polilínea cerrada, un círculo, una elipse o una spline cerrada que esté plana sobre la hoja.';
+
+  @override
+  String get keywordDelete => 'Suprimir';
 }

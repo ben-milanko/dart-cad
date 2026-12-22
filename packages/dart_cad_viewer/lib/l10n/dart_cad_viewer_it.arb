@@ -512,5 +512,11 @@
   "noteUnused": "Non usati: {list}",
   "notePurged": "Rimossi: {list}",
   "promptBlocksAlong": "Allineare i blocchi all'oggetto? <Sì>",
-  "noteBlocksAdded": "Blocchi aggiunti: {count}"
+  "noteBlocksAdded": "Blocchi aggiunti: {count}",
+  "commandClipViewport": "Ritaglia finestra",
+  "helpVpclip": "Ritaglia una finestra con un'altra forma",
+  "promptViewport": "Seleziona una finestra",
+  "promptViewportShape": "Seleziona un oggetto chiuso come bordo della finestra",
+  "noteViewportShape": "Una finestra può essere ritagliata con una polilinea chiusa, un cerchio, un'ellisse o una spline chiusa che giace piana sul foglio.",
+  "keywordDelete": "Elimina"
 }

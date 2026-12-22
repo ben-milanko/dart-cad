@@ -1222,4 +1222,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidSeparate => 'فصل';
+
+  @override
+  String get solidPickEdges => 'انقر أولاً على الحواف في العرض.';
+
+  @override
+  String get solidRestoreEdges => 'استعادة الحواف';
 }

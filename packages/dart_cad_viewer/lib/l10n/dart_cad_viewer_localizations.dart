@@ -3214,6 +3214,42 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Blocks added: {count}'**
   String noteBlocksAdded(int count);
+
+  /// Name of the VPCLIP command, which cuts a viewport to a shape other than a rectangle, and of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Clip viewport'**
+  String get commandClipViewport;
+
+  /// Command help: VPCLIP.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut a viewport to another shape'**
+  String get helpVpclip;
+
+  /// VPCLIP: click the viewport to cut.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a viewport'**
+  String get promptViewport;
+
+  /// VPCLIP and MVIEW: click the object whose shape the viewport takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a closed object for the edge of the viewport'**
+  String get promptViewportShape;
+
+  /// Command history when the object picked in VPCLIP or MVIEW can't be the edge of a viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'A viewport can be cut to a closed polyline, circle, ellipse or spline that lies flat on the sheet.'**
+  String get noteViewportShape;
+
+  /// Option of VPCLIP: takes the shape away, so the viewport is a rectangle again. Typed as D.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get keywordDelete;
 }
 
 class _DartCadViewerLocalizationsDelegate

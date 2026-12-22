@@ -340,5 +340,7 @@
   "solidIntersection": "교집합",
   "solidPickOther": "결합할 솔리드를 클릭하세요.",
   "solidPickTool": "빼낼 솔리드를 클릭하세요.",
-  "solidSeparate": "분리"
+  "solidSeparate": "분리",
+  "solidPickEdges": "먼저 뷰에서 모서리를 클릭하세요.",
+  "solidRestoreEdges": "모서리 복원"
 }

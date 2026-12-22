@@ -340,5 +340,7 @@
   "solidIntersection": "Część wspólna",
   "solidPickOther": "Kliknij bryłę, z którą połączyć.",
   "solidPickTool": "Kliknij bryłę do odjęcia.",
-  "solidSeparate": "Rozdziel"
+  "solidSeparate": "Rozdziel",
+  "solidPickEdges": "Najpierw kliknij krawędzie w widoku.",
+  "solidRestoreEdges": "Przywróć krawędzie"
 }

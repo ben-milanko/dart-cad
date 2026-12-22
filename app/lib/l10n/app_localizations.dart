@@ -2179,6 +2179,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Separate'**
   String get solidSeparate;
+
+  /// Hint beside the Fillet and Chamfer buttons, which stay off until an edge is picked in the 3D view.
+  ///
+  /// In en, this message translates to:
+  /// **'Click edges in the view first.'**
+  String get solidPickEdges;
+
+  /// Button: removes a fillet or chamfer, so that the solid has its original edges.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore edges'**
+  String get solidRestoreEdges;
 }
 
 class _AppLocalizationsDelegate

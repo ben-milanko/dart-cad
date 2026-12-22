@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -600,6 +601,7 @@ class _CadViewState extends State<CadView> {
                           scale: _c.scale,
                           rotation: _c.rotation,
                           window: _c.activeViewportRect,
+                          windowShape: _c.activeViewportShape,
                           sheet: _c.activeViewport == null
                               ? null
                               : _sheet.picture,
@@ -719,7 +721,11 @@ class _OverlayPainter extends CustomPainter {
     }
     // The drawing stops at the viewport it is seen in.
     canvas.save();
-    if (c.activeViewportRect case final window?) canvas.clipRect(window);
+    if (c.activeViewportShape case final shape?) {
+      canvas.clipPath(ui.Path()..addPolygon(shape, true));
+    } else if (c.activeViewportRect case final window?) {
+      canvas.clipRect(window);
+    }
     if (c.finding) _found(canvas, size);
     _hover(canvas, pointer);
     _commandPreview(canvas, size, pointer);
@@ -1371,6 +1377,7 @@ class _Painter extends CustomPainter {
     required this.scale,
     this.rotation = 0,
     this.window,
+    this.windowShape,
     this.sheet,
     required this.sheetOrigin,
     required this.sheetCenter,
@@ -1398,6 +1405,9 @@ class _Painter extends CustomPainter {
   /// The viewport the drawing is seen in, on the screen, and the [sheet]
   /// round it.
   final Rect? window;
+
+  /// The edge of [window], when it isn't a rectangle.
+  final List<Offset>? windowShape;
   final ui.Picture? sheet;
   final Offset sheetOrigin;
   final Offset sheetCenter;
@@ -1420,9 +1430,12 @@ class _Painter extends CustomPainter {
       canvas.drawPicture(sheet);
       canvas.restore();
     }
+    final shape = windowShape == null
+        ? null
+        : (ui.Path()..addPolygon(windowShape!, true));
     if (window != null) {
       canvas.save();
-      canvas.clipRect(window);
+      shape == null ? canvas.clipRect(window) : canvas.clipPath(shape);
     }
     final g = grid;
     if (g != null && rotation == 0) _grid(canvas, size, g);
@@ -1437,7 +1450,11 @@ class _Painter extends CustomPainter {
       final edge = Paint()
         ..color = gridColor
         ..strokeWidth = 3;
-      _outline(canvas, (Offset.zero & size).inflate(2), window, edge);
+      if (shape == null) {
+        _outline(canvas, (Offset.zero & size).inflate(2), window, edge);
+      } else {
+        canvas.drawPath(shape, edge..style = PaintingStyle.stroke);
+      }
     }
     canvas.restore();
   }
@@ -1562,6 +1579,7 @@ class _Painter extends CustomPainter {
       old.scale != scale ||
       old.rotation != rotation ||
       old.window != window ||
+      !listEquals(old.windowShape, windowShape) ||
       old.sheet != sheet ||
       old.sheetCenter != sheetCenter ||
       old.sheetScale != sheetScale ||

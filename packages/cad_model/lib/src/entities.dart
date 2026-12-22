@@ -32,6 +32,14 @@ abstract final class CadLineweight {
   static const byDefault = -3;
 }
 
+/// How solid something is drawn, from 0 (invisible) to [opaque], or one of
+/// the logical values.
+abstract final class CadOpacity {
+  static const byLayer = -1;
+  static const byBlock = -2;
+  static const opaque = 255;
+}
+
 /// Properties every entity carries.
 class CadEntityProps {
   const CadEntityProps({
@@ -40,6 +48,7 @@ class CadEntityProps {
     this.linetype = CadLinetypeRef.byLayer,
     this.linetypeScale = 1,
     this.lineweight = CadLineweight.byLayer,
+    this.opacity = CadOpacity.byLayer,
     this.visible = true,
   });
 
@@ -49,6 +58,9 @@ class CadEntityProps {
   final CadLinetypeRef linetype;
   final double linetypeScale;
   final int lineweight;
+
+  /// See [CadOpacity].
+  final int opacity;
   final bool visible;
 
   CadEntityProps copyWith({
@@ -57,6 +69,7 @@ class CadEntityProps {
     CadLinetypeRef? linetype,
     double? linetypeScale,
     int? lineweight,
+    int? opacity,
     bool? visible,
   }) => CadEntityProps(
     layer: layer ?? this.layer,
@@ -64,6 +77,7 @@ class CadEntityProps {
     linetype: linetype ?? this.linetype,
     linetypeScale: linetypeScale ?? this.linetypeScale,
     lineweight: lineweight ?? this.lineweight,
+    opacity: opacity ?? this.opacity,
     visible: visible ?? this.visible,
   );
 }
@@ -474,6 +488,10 @@ class CadInsert extends CadEntity {
   final List<CadVec3> clip;
 }
 
+/// How a viewport shows parts: see-through, as just the edges that nothing
+/// covers, or with their faces coloured in.
+enum CadViewStyle { wireframe, hidden, shaded, shadedWithEdges }
+
 /// A paper-space window onto model space.
 class CadViewport extends CadEntity {
   const CadViewport(
@@ -489,7 +507,13 @@ class CadViewport extends CadEntity {
     this.frozenLayers = const [],
     this.on = true,
     this.locked = false,
+    this.style = CadViewStyle.wireframe,
+    this.boundary,
   });
+
+  /// Whether [e] is of a kind that can be the [boundary] of a viewport.
+  static bool canBeBoundary(CadEntity e) =>
+      e is CadPolyline || e is CadCircle || e is CadEllipse || e is CadSpline;
 
   /// Paper-space centre and size of the window.
   final CadVec3 center;
@@ -504,7 +528,7 @@ class CadViewport extends CadEntity {
   final CadVec3 viewTarget;
   final CadVec3 viewDirection;
 
-  /// Radians.
+  /// How far the model is turned counter-clockwise on the sheet, in radians.
   final double twist;
 
   /// Layers frozen in this viewport only.
@@ -513,6 +537,31 @@ class CadViewport extends CadEntity {
 
   /// Zooming and panning inside it leaves its view alone.
   final bool locked;
+  final CadViewStyle style;
+
+  /// The closed shape on the sheet the window is cut to, drawn in place of
+  /// its border; null for a rectangle. The window is the box round it. It
+  /// belongs to the viewport, so the layout doesn't list it as well.
+  final CadEntity? boundary;
+
+  /// This viewport cut to [shape], or to a rectangle for null. Its window
+  /// stays as it is.
+  CadViewport withBoundary(CadEntity? shape) => CadViewport(
+    props,
+    center: center,
+    width: width,
+    height: height,
+    viewCenter: viewCenter,
+    viewHeight: viewHeight,
+    viewTarget: viewTarget,
+    viewDirection: viewDirection,
+    twist: twist,
+    frozenLayers: frozenLayers,
+    on: on,
+    locked: locked,
+    style: style,
+    boundary: shape,
+  );
 
   /// Paper units per model unit.
   double get scale => viewHeight == 0 ? 1 : height / viewHeight;
@@ -661,6 +710,7 @@ class CadImage extends CadEntity {
     this.brightness = 50,
     this.contrast = 50,
     this.fade = 0,
+    this.frame = true,
   });
 
   /// The image file as the drawing names it.
@@ -709,6 +759,10 @@ class CadImage extends CadEntity {
 
   /// 0 to 100.
   final int brightness, contrast, fade;
+
+  /// Whether the edge shows (one setting for the whole drawing in AutoCAD:
+  /// IMAGEFRAME).
+  final bool frame;
 }
 
 /// A line without an end: a construction line (XLINE) runs both ways from

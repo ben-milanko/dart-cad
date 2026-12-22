@@ -512,5 +512,11 @@
   "noteUnused": "Unused: {list}",
   "notePurged": "Removed: {list}",
   "promptBlocksAlong": "Turn the blocks to follow the object? <Yes>",
-  "noteBlocksAdded": "Blocks added: {count}"
+  "noteBlocksAdded": "Blocks added: {count}",
+  "commandClipViewport": "Clip viewport",
+  "helpVpclip": "Cut a viewport to another shape",
+  "promptViewport": "Select a viewport",
+  "promptViewportShape": "Select a closed object for the edge of the viewport",
+  "noteViewportShape": "A viewport can be cut to a closed polyline, circle, ellipse or spline that lies flat on the sheet.",
+  "keywordDelete": "Delete"
 }

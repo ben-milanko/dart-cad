@@ -34,6 +34,9 @@ class _Rec {
   /// AutoCAD's own xdata (1001 ACAD), without that tag.
   List<DxfTag> acadXdata = const [];
 
+  /// The opacity of a layer, which has no group of its own but is xdata.
+  int layerOpacity = CadOpacity.opaque;
+
   /// Has xdata of an application other than AutoCAD itself.
   bool foreignXdata = false;
 
@@ -160,7 +163,7 @@ class _DxfReader {
   final _mlineStyles = <String, CadMLineStyle>{};
   final _drawOrders = <_Rec>[];
   var _keepHandles = false;
-  var _wipeoutFrames = true;
+  var _wipeoutFrames = true, _imageFrames = true;
 
   /// For each hatch that follows its boundary, the handles of the objects
   /// along each loop.
@@ -168,6 +171,9 @@ class _DxfReader {
 
   /// What says which objects each dimension is attached to.
   final _dimensionLinks = <_Rec>[];
+
+  /// For each viewport cut to a shape, the handle of the object with it.
+  final _viewportShapes = Map<CadEntity, String>.identity();
 
   /// Handles by entity, kept only when there is a draw order to apply or a
   /// hatch or dimension follows something.
@@ -220,12 +226,15 @@ class _DxfReader {
           if (r.handle case final h?) _mlineStyles['#$h'] = style;
         case 'WIPEOUTVARIABLES':
           _wipeoutFrames = r.i(70, 1) != 0;
+        case 'RASTERVARIABLES':
+          _imageFrames = r.i(70, 1) != 0;
         case 'SORTENTSTABLE':
           _drawOrders.add(r);
         case 'DIMASSOC':
           _dimensionLinks.add(_Rec(r.type, r.after('AcDbDimAssoc'), this));
           _keepHandles = true;
         case 'HATCH' when r.i(71) & 1 != 0:
+        case 'VIEWPORT' when r.i(90) & 0x10000 != 0:
           _keepHandles = true;
       }
     }
@@ -374,20 +383,26 @@ class _DxfReader {
     final r = _Rec(type, out, this);
     var depth = 0;
     var xdata = false;
+    var transparency = false;
     List<DxfTag>? embedded, acad;
     for (final t in tags) {
       if (t.code == 1001) {
         xdata = true;
         acad = t.value.trim().toUpperCase() == 'ACAD' ? r.acadXdata = [] : null;
         if (acad != null) continue;
+        transparency = t.value.trim().toUpperCase() == 'ACCMTRANSPARENCY';
         // AutoCAD's own (ACAD, AcadAnnotative, ...) holds nothing a user
         // put there.
-        if (!t.value.trim().toUpperCase().startsWith('ACAD')) {
+        if (!transparency && !t.value.trim().toUpperCase().startsWith('ACAD')) {
           r.foreignXdata = true;
         }
       }
       if (xdata) {
         acad?.add(t);
+        if (transparency && t.code == 1071) {
+          final own = _opacityFrom(toInt(t.value, 0));
+          if (own >= 0) r.layerOpacity = own;
+        }
         continue;
       }
       if (t.code == 101) embedded = r.embedded = [];
@@ -499,6 +514,7 @@ class _DxfReader {
       color: color,
       linetype: r.s(6) ?? 'Continuous',
       lineweight: r.i(370, CadLineweight.byDefault),
+      opacity: r.layerOpacity,
       on: aci >= 0,
       frozen: flags & 1 != 0,
       locked: flags & 4 != 0,
@@ -627,6 +643,13 @@ class _DxfReader {
     };
   }
 
+  /// The [CadOpacity] in a stored transparency, whose top byte is its kind.
+  static int _opacityFrom(int v) => switch (v >> 24 & 0xFF) {
+    1 => CadOpacity.byBlock,
+    2 => v & 0xFF,
+    _ => CadOpacity.byLayer,
+  };
+
   CadEntityProps _props(_Rec r) {
     CadColor color;
     final aci = r.i(62, 256);
@@ -650,6 +673,7 @@ class _DxfReader {
       },
       linetypeScale: r.d(48, 1),
       lineweight: r.i(370, CadLineweight.byLayer),
+      opacity: _opacityFrom(r.i(440)),
       visible: r.i(60) != 1,
     );
   }
@@ -1451,6 +1475,7 @@ class _DxfReader {
       brightness: r.i(281, 50),
       contrast: r.i(282, 50),
       fade: r.i(283),
+      frame: _imageFrames,
     );
   }
 
@@ -1510,7 +1535,7 @@ class _DxfReader {
     final hasView = r.has(45);
     var dir = r.p(16, CadVec3.unitZ);
     if (dir.length == 0) dir = CadVec3.unitZ;
-    return CadViewport(
+    final viewport = CadViewport(
       p,
       center: center,
       width: r.d(40),
@@ -1528,6 +1553,31 @@ class _DxfReader {
       on: r.i(90) & 0x20000 == 0,
       locked: r.i(90) & 0x4000 != 0,
     );
+    // Cut to the shape of another object.
+    if (r.i(90) & 0x10000 != 0) {
+      if (r.raw(340)?.trim().toUpperCase() case final shape?) {
+        _viewportShapes[viewport] = shape;
+      }
+    }
+    return viewport;
+  }
+
+  /// Gives the viewports in [entities] the objects they are cut to.
+  void _cutViewports(List<CadEntity> entities) {
+    if (_viewportShapes.isEmpty) return;
+    final byHandle = {for (final e in entities) ?_entityHandles[e]: e};
+    final used = Set<CadEntity>.identity();
+    for (final (i, v) in entities.indexed) {
+      if (v is! CadViewport) continue;
+      final shape = byHandle[_viewportShapes[v]];
+      if (shape == null ||
+          !CadViewport.canBeBoundary(shape) ||
+          !used.add(shape)) {
+        continue;
+      }
+      entities[i] = v.withBoundary(shape);
+    }
+    entities.removeWhere(used.contains);
   }
 
   CadHatch _hatch(_Rec r, CadEntityProps p) {
@@ -1842,10 +1892,20 @@ class _DxfReader {
       final owner = _Rec(r.type, r.after('AcDbSortentsTable'), this).owner;
       final upper = _recordNames[owner ?? '']?.toUpperCase();
       final entities = upper == '*MODEL_SPACE' ? _model : _contents[upper];
-      if (entities != null) _sortByDrawOrder(entities, r);
+      if (entities == null) continue;
+      // The first viewport of a layout is the sheet itself, whatever was
+      // drawn or put behind since. It shows nothing.
+      final sheet = entities.whereType<CadViewport>().firstOrNull;
+      _sortByDrawOrder(entities, r);
+      if (sheet != null) {
+        entities
+          ..removeWhere((e) => identical(e, sheet))
+          ..insert(0, sheet);
+      }
     }
     [_model, ..._contents.values].forEach(_linkHatches);
     _linkDimensions();
+    _contents.values.forEach(_cutViewports);
     final blocks = <String, CadBlock>{};
     final defined = <String>{};
     for (final b in _blockDefs) {

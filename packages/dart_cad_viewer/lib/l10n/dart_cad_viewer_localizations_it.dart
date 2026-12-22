@@ -1789,4 +1789,24 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
     return 'Blocchi aggiunti: $countString';
   }
+
+  @override
+  String get commandClipViewport => 'Ritaglia finestra';
+
+  @override
+  String get helpVpclip => 'Ritaglia una finestra con un\'altra forma';
+
+  @override
+  String get promptViewport => 'Seleziona una finestra';
+
+  @override
+  String get promptViewportShape =>
+      'Seleziona un oggetto chiuso come bordo della finestra';
+
+  @override
+  String get noteViewportShape =>
+      'Una finestra può essere ritagliata con una polilinea chiusa, un cerchio, un\'ellisse o una spline chiusa che giace piana sul foglio.';
+
+  @override
+  String get keywordDelete => 'Elimina';
 }
