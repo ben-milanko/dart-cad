@@ -1488,4 +1488,18 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Le quote di raggio e diametro non possono essere continuate.';
+
+  @override
+  String get osnapTangent => 'Tangente';
+
+  @override
+  String get osnapNone => 'Nessuno';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Non trovato qui: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Il valore Z è stato ignorato';
 }

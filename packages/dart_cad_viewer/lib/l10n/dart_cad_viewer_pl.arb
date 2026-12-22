@@ -431,5 +431,9 @@
   "noteDimLine": "Wskaż linię.",
   "noteDimParallel": "Te linie są równoległe, więc nie tworzą kąta.",
   "noteDimNone": "Nie ma jeszcze wymiaru do kontynuowania.",
-  "noteDimContinue": "Wymiarów promienia i średnicy nie można kontynuować."
+  "noteDimContinue": "Wymiarów promienia i średnicy nie można kontynuować.",
+  "osnapTangent": "Styczny",
+  "osnapNone": "Brak",
+  "noteNoSnap": "Nie znaleziono tutaj: {snap}",
+  "noteHeightIgnored": "Wartość Z została zignorowana"
 }

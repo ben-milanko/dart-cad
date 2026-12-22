@@ -431,5 +431,9 @@
   "noteDimLine": "Designe una línea.",
   "noteDimParallel": "Esas líneas son paralelas, así que no forman ningún ángulo.",
   "noteDimNone": "Todavía no hay ninguna cota desde la que continuar.",
-  "noteDimContinue": "Las cotas de radio y diámetro no se pueden continuar."
+  "noteDimContinue": "Las cotas de radio y diámetro no se pueden continuar.",
+  "osnapTangent": "Tangente",
+  "osnapNone": "Ninguno",
+  "noteNoSnap": "No se encuentra aquí: {snap}",
+  "noteHeightIgnored": "Se ha ignorado el valor Z"
 }

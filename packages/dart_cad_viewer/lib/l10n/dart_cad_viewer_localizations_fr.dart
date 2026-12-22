@@ -1497,4 +1497,18 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Les cotes de rayon et de diamètre ne peuvent pas être poursuivies.';
+
+  @override
+  String get osnapTangent => 'Tangente';
+
+  @override
+  String get osnapNone => 'Aucun';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Introuvable ici : $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'La valeur Z a été ignorée';
 }

@@ -1454,6 +1454,20 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Radius and diameter dimensions can\'t be continued.';
+
+  @override
+  String get osnapTangent => 'Tangent';
+
+  @override
+  String get osnapNone => 'None';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Not found here: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'The Z value was ignored';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -2902,6 +2916,20 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteDimContinue =>
       'Radius and diameter dimensions can\'t be continued.';
+
+  @override
+  String get osnapTangent => 'Tangent';
+
+  @override
+  String get osnapNone => 'None';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Not found here: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'The Z value was ignored';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4350,4 +4378,18 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteDimContinue =>
       'Radius and diameter dimensions can\'t be continued.';
+
+  @override
+  String get osnapTangent => 'Tangent';
+
+  @override
+  String get osnapNone => 'None';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Not found here: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'The Z value was ignored';
 }

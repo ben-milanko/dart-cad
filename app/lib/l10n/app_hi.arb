@@ -90,7 +90,7 @@
   "statusOrtho": "ORTHO",
   "statusGridTooltip": "ग्रिड प्रदर्शन (F7)",
   "statusSnapTooltip": "ग्रिड पर स्नैप (F9)",
-  "statusPolarTooltip": "पोलर ट्रैकिंग, 45° (F10)",
+  "statusPolarTooltip": "पोलर ट्रैकिंग, {angle} (F10)",
   "statusOsnapTooltip": "ऑब्जेक्ट स्नैप (F3)",
   "statusOrthoTooltip": "ऑर्थो मोड (F8)",
   "typeACommand": "कमांड टाइप करें",
@@ -280,5 +280,8 @@
   "solidSave": "ठोस सहेजें…",
   "solidExportStep": "STEP निर्यात करें…",
   "solidExportStl": "STL निर्यात करें…",
-  "solidNeedsOutline": "पहले एक बंद रूपरेखा चुनें।"
+  "solidNeedsOutline": "पहले एक बंद रूपरेखा चुनें।",
+  "statusTrack": "ट्रैक",
+  "statusTrackTooltip": "ऑब्जेक्ट स्नैप ट्रैकिंग (F11)",
+  "statusMenuTooltip": "{mode}। सेटिंग के लिए राइट-क्लिक करें"
 }

@@ -431,5 +431,9 @@
   "noteDimLine": "เลือกเส้น",
   "noteDimParallel": "เส้นเหล่านั้นขนานกัน จึงไม่มีมุมระหว่างกัน",
   "noteDimNone": "ยังไม่มีมิติให้ทำต่อ",
-  "noteDimContinue": "มิติรัศมีและเส้นผ่านศูนย์กลางทำต่อไม่ได้"
+  "noteDimContinue": "มิติรัศมีและเส้นผ่านศูนย์กลางทำต่อไม่ได้",
+  "osnapTangent": "สัมผัส",
+  "osnapNone": "ไม่มี",
+  "noteNoSnap": "ไม่พบที่นี่: {snap}",
+  "noteHeightIgnored": "ค่า Z ถูกละเว้น"
 }

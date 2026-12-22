@@ -431,5 +431,9 @@
   "noteDimLine": "Selezionare una linea.",
   "noteDimParallel": "Queste linee sono parallele, quindi non formano un angolo.",
   "noteDimNone": "Non c'è ancora una quota da cui continuare.",
-  "noteDimContinue": "Le quote di raggio e diametro non possono essere continuate."
+  "noteDimContinue": "Le quote di raggio e diametro non possono essere continuate.",
+  "osnapTangent": "Tangente",
+  "osnapNone": "Nessuno",
+  "noteNoSnap": "Non trovato qui: {snap}",
+  "noteHeightIgnored": "Il valore Z è stato ignorato"
 }

@@ -1464,4 +1464,18 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Wymiarów promienia i średnicy nie można kontynuować.';
+
+  @override
+  String get osnapTangent => 'Styczny';
+
+  @override
+  String get osnapNone => 'Brak';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Nie znaleziono tutaj: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Wartość Z została zignorowana';
 }

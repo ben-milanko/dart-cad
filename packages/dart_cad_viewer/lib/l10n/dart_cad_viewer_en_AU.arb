@@ -431,5 +431,9 @@
   "noteDimLine": "Pick a line.",
   "noteDimParallel": "Those lines are parallel, so there is no angle between them.",
   "noteDimNone": "There is no dimension to go on from yet.",
-  "noteDimContinue": "Radius and diameter dimensions can't be continued."
+  "noteDimContinue": "Radius and diameter dimensions can't be continued.",
+  "osnapTangent": "Tangent",
+  "osnapNone": "None",
+  "noteNoSnap": "Not found here: {snap}",
+  "noteHeightIgnored": "The Z value was ignored"
 }

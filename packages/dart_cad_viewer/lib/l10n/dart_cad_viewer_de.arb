@@ -431,5 +431,9 @@
   "noteDimLine": "Eine Linie wählen.",
   "noteDimParallel": "Diese Linien sind parallel, daher gibt es keinen Winkel zwischen ihnen.",
   "noteDimNone": "Es gibt noch keine Bemaßung, die fortgesetzt werden kann.",
-  "noteDimContinue": "Radius- und Durchmesserbemaßungen können nicht fortgesetzt werden."
+  "noteDimContinue": "Radius- und Durchmesserbemaßungen können nicht fortgesetzt werden.",
+  "osnapTangent": "Tangente",
+  "osnapNone": "Keiner",
+  "noteNoSnap": "Hier nicht gefunden: {snap}",
+  "noteHeightIgnored": "Der Z-Wert wurde ignoriert"
 }

@@ -1438,4 +1438,18 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => 'لا يمكن المتابعة من أبعاد نصف القطر والقطر.';
+
+  @override
+  String get osnapTangent => 'مماس';
+
+  @override
+  String get osnapNone => 'بلا';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'غير موجود هنا: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'تم تجاهل قيمة Z';
 }

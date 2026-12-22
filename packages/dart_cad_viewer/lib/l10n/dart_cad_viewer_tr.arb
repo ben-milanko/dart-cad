@@ -431,5 +431,9 @@
   "noteDimLine": "Bir çizgi seçin.",
   "noteDimParallel": "Bu çizgiler paralel, aralarında açı yok.",
   "noteDimNone": "Henüz devam edilecek bir ölçü yok.",
-  "noteDimContinue": "Yarıçap ve çap ölçülerinden devam edilemez."
+  "noteDimContinue": "Yarıçap ve çap ölçülerinden devam edilemez.",
+  "osnapTangent": "Teğet",
+  "osnapNone": "Yok",
+  "noteNoSnap": "Burada bulunamadı: {snap}",
+  "noteHeightIgnored": "Z değeri yok sayıldı"
 }

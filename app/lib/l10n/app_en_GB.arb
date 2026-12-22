@@ -90,7 +90,7 @@
   "statusOrtho": "ORTHO",
   "statusGridTooltip": "Grid display (F7)",
   "statusSnapTooltip": "Snap to grid (F9)",
-  "statusPolarTooltip": "Polar tracking, 45° (F10)",
+  "statusPolarTooltip": "Polar tracking, {angle} (F10)",
   "statusOsnapTooltip": "Object snap (F3)",
   "statusOrthoTooltip": "Ortho mode (F8)",
   "typeACommand": "Type a command",
@@ -280,5 +280,8 @@
   "solidSave": "Save solids…",
   "solidExportStep": "Export STEP…",
   "solidExportStl": "Export STL…",
-  "solidNeedsOutline": "Select a closed outline first."
+  "solidNeedsOutline": "Select a closed outline first.",
+  "statusTrack": "TRACK",
+  "statusTrackTooltip": "Object snap tracking (F11)",
+  "statusMenuTooltip": "{mode}. Right-click for settings"
 }

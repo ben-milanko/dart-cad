@@ -90,7 +90,7 @@
   "statusOrtho": "ORTO",
   "statusGridTooltip": "Exibição da grade (F7)",
   "statusSnapTooltip": "Snap à grade (F9)",
-  "statusPolarTooltip": "Rastreamento polar, 45° (F10)",
+  "statusPolarTooltip": "Rastreamento polar, {angle} (F10)",
   "statusOsnapTooltip": "Snap ao objeto (F3)",
   "statusOrthoTooltip": "Modo Orto (F8)",
   "typeACommand": "Digite um comando",
@@ -280,5 +280,8 @@
   "solidSave": "Salvar sólidos…",
   "solidExportStep": "Exportar STEP…",
   "solidExportStl": "Exportar STL…",
-  "solidNeedsOutline": "Selecione primeiro um contorno fechado."
+  "solidNeedsOutline": "Selecione primeiro um contorno fechado.",
+  "statusTrack": "RASTREIO",
+  "statusTrackTooltip": "Rastreamento de snap ao objeto (F11)",
+  "statusMenuTooltip": "{mode}. Clique com o botão direito para configurar"
 }

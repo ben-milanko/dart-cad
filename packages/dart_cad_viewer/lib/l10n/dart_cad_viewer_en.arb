@@ -1920,5 +1920,26 @@
   "noteDimContinue": "Radius and diameter dimensions can't be continued.",
   "@noteDimContinue": {
     "description": "Command line note (DIMCONTINUE, DIMBASELINE) when such a dimension was picked."
+  },
+  "osnapTangent": "Tangent",
+  "@osnapTangent": {
+    "description": "Object snap: the point where a line from the last point touches a curve."
+  },
+  "osnapNone": "None",
+  "@osnapNone": {
+    "description": "Option in the list of snaps for the next point: do not snap."
+  },
+  "noteNoSnap": "Not found here: {snap}",
+  "@noteNoSnap": {
+    "description": "Said when the snap asked for is not at the place clicked. {snap} is its name.",
+    "placeholders": {
+      "snap": {
+        "type": "String"
+      }
+    }
+  },
+  "noteHeightIgnored": "The Z value was ignored",
+  "@noteHeightIgnored": {
+    "description": "Said after typing x,y,z: drawing is flat, so only x and y were used."
   }
 }

@@ -431,5 +431,9 @@
   "noteDimLine": "请选择直线。",
   "noteDimParallel": "这些直线平行，之间没有角度。",
   "noteDimNone": "还没有可以继续的标注。",
-  "noteDimContinue": "半径标注和直径标注无法继续。"
+  "noteDimContinue": "半径标注和直径标注无法继续。",
+  "osnapTangent": "切点",
+  "osnapNone": "无",
+  "noteNoSnap": "此处未找到：{snap}",
+  "noteHeightIgnored": "已忽略 Z 值"
 }

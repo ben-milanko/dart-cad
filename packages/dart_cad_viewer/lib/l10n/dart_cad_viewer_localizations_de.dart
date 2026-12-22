@@ -1475,4 +1475,18 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Radius- und Durchmesserbemaßungen können nicht fortgesetzt werden.';
+
+  @override
+  String get osnapTangent => 'Tangente';
+
+  @override
+  String get osnapNone => 'Keiner';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Hier nicht gefunden: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Der Z-Wert wurde ignoriert';
 }

@@ -1459,4 +1459,18 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => 'Размеры радиуса и диаметра продолжить нельзя.';
+
+  @override
+  String get osnapTangent => 'Касательная';
+
+  @override
+  String get osnapNone => 'Нет';
+
+  @override
+  String noteNoSnap(String snap) {
+    return 'Здесь не найдено: $snap';
+  }
+
+  @override
+  String get noteHeightIgnored => 'Значение Z не учтено';
 }
