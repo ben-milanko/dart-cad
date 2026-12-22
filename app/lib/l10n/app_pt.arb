@@ -257,5 +257,6 @@
   "propWidth": "Largura",
   "propViewLocked": "Vista bloqueada",
   "propViewOn": "Ativada",
-  "propFrozenLayers": "Camadas congeladas"
+  "propFrozenLayers": "Camadas congeladas",
+  "statusHidden": "{count} ocultos"
 }

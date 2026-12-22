@@ -257,5 +257,6 @@
   "propWidth": "العرض",
   "propViewLocked": "العرض مقفل",
   "propViewOn": "تشغيل",
-  "propFrozenLayers": "الطبقات المجمدة"
+  "propFrozenLayers": "الطبقات المجمدة",
+  "statusHidden": "{count} مخفي"
 }

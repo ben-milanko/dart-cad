@@ -1210,4 +1210,70 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   @override
   String get noteViewportOnLayout =>
       'Las ventanas gráficas van en una presentación. Abra primero una presentación.';
+
+  @override
+  String get commandSelectSimilar => 'Seleccionar similares';
+
+  @override
+  String get commandIsolateObjects => 'Aislar objetos';
+
+  @override
+  String get commandHideObjects => 'Ocultar objetos';
+
+  @override
+  String get commandShowHidden => 'Mostrar objetos ocultos';
+
+  @override
+  String get helpSelectSimilar =>
+      'Seleccionar objetos similares a los designados';
+
+  @override
+  String get helpIsolateObjects => 'Ocultar todo salvo los objetos designados';
+
+  @override
+  String get helpLayiso => 'Mostrar solo las capas de los objetos designados';
+
+  @override
+  String get helpLayuniso => 'Recuperar las capas que LAYISO ocultó o bloqueó';
+
+  @override
+  String get helpLayoff => 'Desactivar las capas de los objetos designados';
+
+  @override
+  String get keywordSettings => 'Configuración';
+
+  @override
+  String get keywordOff => 'Desactivar';
+
+  @override
+  String promptSimilarBy(String properties) {
+    return 'Mismo tipo y: $properties';
+  }
+
+  @override
+  String get promptLayisoOthers => 'Otras capas';
+
+  @override
+  String get noteNothingHidden => 'No hay objetos ocultos';
+
+  @override
+  String get noteNoIsolatedLayers => 'No hay capas que recuperar';
+
+  @override
+  String get keywordLayer => 'Capa';
+
+  @override
+  String get keywordColor => 'Color';
+
+  @override
+  String get keywordLinetype => 'Tipo de línea';
+
+  @override
+  String get keywordLineweight => 'Grosor de línea';
+
+  @override
+  String get keywordName => 'Nombre';
+
+  @override
+  String get keywordLock => 'Bloquear';
 }

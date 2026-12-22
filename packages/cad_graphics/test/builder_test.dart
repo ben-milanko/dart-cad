@@ -236,4 +236,39 @@ void main() {
       expect(rows, containsAll([-3, -2, -1, 0, 1, 2, 3]));
     }
   });
+
+  test('hidden entities are left out, also in viewports', () {
+    CadLine line(double y) => CadLine(
+      const CadEntityProps(),
+      start: CadVec3(0, y),
+      end: CadVec3(10, y),
+    );
+    CadViewport viewport() => CadViewport(
+      const CadEntityProps(),
+      center: const CadVec3(5, 5),
+      width: 10,
+      height: 10,
+      viewCenter: const CadVec3(5, 5),
+      viewHeight: 10,
+    );
+    final gone = line(1), noted = line(2), off = viewport();
+    final d = CadDrawing(
+      modelSpace: [gone, line(3)],
+      blocks: {
+        'P': CadBlock('P', entities: [viewport(), viewport(), off, noted]),
+      },
+      layouts: const [CadLayout('Sheet', block: 'P')],
+    );
+    addTearDown(() => CadDisplayListBuilder.planViewportCache = true);
+    for (final cache in [true, false]) {
+      CadDisplayListBuilder.planViewportCache = cache;
+      final b = CadDisplayListBuilder(d, hidden: {gone, noted, off});
+      expect(b.buildModel().primitives, hasLength(1));
+      // The shown viewport and its border; the hidden one leaves neither.
+      final sheet = b.buildLayout(d.layouts.single).primitives;
+      expect(sheet, hasLength(2));
+      final group = sheet.whereType<CadClipGroup>().single;
+      expect(group.children, hasLength(1));
+    }
+  });
 }

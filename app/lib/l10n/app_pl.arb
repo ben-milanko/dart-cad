@@ -257,5 +257,6 @@
   "propWidth": "Szerokość",
   "propViewLocked": "Widok zablokowany",
   "propViewOn": "Włączona",
-  "propFrozenLayers": "Zamrożone warstwy"
+  "propFrozenLayers": "Zamrożone warstwy",
+  "statusHidden": "Ukryte: {count}"
 }

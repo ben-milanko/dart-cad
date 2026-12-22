@@ -942,4 +942,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get propFrozenLayers => 'Capas inutilizadas';
+
+  @override
+  String statusHidden(int count) {
+    return '$count ocultos';
+  }
 }

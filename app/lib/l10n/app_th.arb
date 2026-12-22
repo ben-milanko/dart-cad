@@ -257,5 +257,6 @@
   "propWidth": "ความกว้าง",
   "propViewLocked": "ล็อกมุมมอง",
   "propViewOn": "เปิด",
-  "propFrozenLayers": "เลเยอร์ที่ตรึง"
+  "propFrozenLayers": "เลเยอร์ที่ตรึง",
+  "statusHidden": "ซ่อน {count}"
 }

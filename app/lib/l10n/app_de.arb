@@ -257,5 +257,6 @@
   "propWidth": "Breite",
   "propViewLocked": "Ansicht gesperrt",
   "propViewOn": "Ein",
-  "propFrozenLayers": "Gefrorene Layer"
+  "propFrozenLayers": "Gefrorene Layer",
+  "statusHidden": "{count} ausgeblendet"
 }

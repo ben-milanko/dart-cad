@@ -257,5 +257,6 @@
   "propWidth": "Ширина",
   "propViewLocked": "Вигляд заблоковано",
   "propViewOn": "Увімкнено",
-  "propFrozenLayers": "Заморожені шари"
+  "propFrozenLayers": "Заморожені шари",
+  "statusHidden": "Приховано: {count}"
 }
