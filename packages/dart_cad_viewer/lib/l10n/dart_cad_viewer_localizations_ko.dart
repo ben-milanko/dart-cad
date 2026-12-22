@@ -393,7 +393,7 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get helpDimaligned => '두 점에 정렬된 치수';
 
   @override
-  String get helpHatch => '닫힌 폴리선과 원 채우기';
+  String get helpHatch => '영역 또는 닫힌 객체 채우기';
 
   @override
   String get helpStretch => '걸치기 윈도우 안의 점 신축';
@@ -661,6 +661,11 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get promptDimLocation => '치수선의 위치 지정';
 
   @override
+  String promptHatchPick(String pattern) {
+    return '해치할 영역의 내부를 클릭하십시오 ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return '닫힌 경계 선택, Enter로 해치 ($pattern)';
   }
@@ -767,7 +772,24 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   }
 
   @override
-  String get noteHatchNeedsClosed => '해치할 닫힌 폴리선 또는 원을 선택하십시오.';
+  String get noteHatchNeedsClosed => '선택한 객체가 닫힌 영역을 둘러싸지 않습니다.';
+
+  @override
+  String get noteHatchNoArea => '해당 점 주위에 닫힌 영역이 없습니다.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '경계에 틈이 $countString개 있습니다. 가장 넓은 틈은 $point의 $size입니다.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => '선택 항목 중 끝점끼리 연결되는 객체가 없습니다.';

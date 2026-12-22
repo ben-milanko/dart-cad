@@ -769,7 +769,10 @@ class CadViewController extends ChangeNotifier {
   bool get _wantsPoint =>
       _tool == CadTool.measure ||
       _gripDrag != null ||
-      (_command != null && !_command!.selecting && !_command!.picksObjects);
+      (_command != null &&
+          !_command!.selecting &&
+          !_command!.picksObjects &&
+          !_command!.picksInside);
 
   /// Where ortho and perpendicular measure from.
   Offset? get _basePoint {
@@ -928,9 +931,10 @@ class CadViewController extends ChangeNotifier {
     if (change == null || !_spliceList(change)) _rebuildList();
     // Keep selected entities that still exist (undo may remove them).
     final pick = _pick;
+    final followed = session.lastFollowed;
     _selection = [
       for (final e in _selection)
-        if (pick.boundsOf(e) != null) e,
+        if (followed[e] ?? e case final n when pick.boundsOf(n) != null) n,
     ];
     notifyListeners();
   }
@@ -1297,7 +1301,7 @@ class CadViewController extends ChangeNotifier {
   void paste(CadClipboard clip, CadMatrix m, {String? label}) {
     if (clip.entities.isEmpty) return;
     final (es, define) = clip.pasteInto(drawing);
-    final out = [for (final e in es) transformEntity(e, m)];
+    final out = transformEntities(es, m);
     session.change(
       entities,
       add: out,
@@ -1631,7 +1635,11 @@ class CadViewController extends ChangeNotifier {
   void tapAt(Offset screen, {bool shift = false}) {
     final cmd = _command;
     if (cmd != null && !cmd.selecting) {
-      cmd.point(cmd.picksObjects ? toWorld(screen) : pointFor(screen));
+      cmd.point(
+        cmd.picksObjects || cmd.picksInside
+            ? toWorld(screen)
+            : pointFor(screen),
+      );
       _settle();
       return;
     }

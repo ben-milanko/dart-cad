@@ -395,7 +395,7 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Ausgerichtete Bemaßung über zwei Punkte';
 
   @override
-  String get helpHatch => 'Geschlossene Polylinien und Kreise füllen';
+  String get helpHatch => 'Fläche oder geschlossene Objekte füllen';
 
   @override
   String get helpStretch => 'Punkte in einem Kreuzen-Fenster strecken';
@@ -674,6 +674,11 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Position der Maßlinie angeben';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'In eine Fläche klicken, um sie zu schraffieren ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Geschlossene Umgrenzungen wählen, Enter zum Schraffieren ($pattern)';
   }
@@ -790,7 +795,26 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Geschlossene Polylinien oder Kreise zum Schraffieren wählen.';
+      'Die gewählten Objekte umschließen keine geschlossene Fläche.';
+
+  @override
+  String get noteHatchNoArea => 'Keine geschlossene Fläche um diesen Punkt.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Die Umgrenzung hat $countString Lücken, die größte $size bei $point.',
+      one: 'Die Umgrenzung hat eine Lücke von $size bei $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins =>
