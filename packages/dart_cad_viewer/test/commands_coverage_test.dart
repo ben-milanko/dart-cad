@@ -894,7 +894,7 @@ void main() {
     expect(cmd.preview(const Offset(5, 20)), isNotEmpty);
     expect(cmd.preview(const Offset(20, 2)), isNotEmpty);
     c.commandInput('20,20');
-    expect(c.entities.last, isA<CadInsert>());
+    expect(c.entities.last, isA<CadDimension>());
 
     // Taller than wide: vertical.
     c.runCommand('DIMLINEAR');

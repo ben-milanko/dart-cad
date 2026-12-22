@@ -25,20 +25,19 @@ CadTolerance readTolerance(DwgDrawingBuilder b, DwgObject o, CadEntityProps p) {
   final normal = r.read3BD();
   final text = o.readTV();
   final handle = o.readHandle();
-  final style = b.dimStyle(handle).override(o.dimOverrides);
-  final scale = style.scale == 0 ? 1.0 : style.scale;
+  final style = b.ownDimStyle(o, handle);
   return CadTolerance(
     p,
     text: text,
     position: position,
     xAxis: xAxis,
     normal: normal,
-    style: b.dimStyleName(handle),
-    textHeight: style.textHeight * scale,
-    gap: style.gap.abs() * scale,
-    textStyle: b.styleName(style.textStyle),
-    lineColor: style.color,
-    textColor: style.textColor,
+    style: style.name,
+    textHeight: style.textHeight * style.scale,
+    gap: style.gap * style.scale,
+    textStyle: style.textStyle,
+    lineColor: style.color(CadDimVar.lineColor),
+    textColor: style.color(CadDimVar.textColor),
   );
 }
 

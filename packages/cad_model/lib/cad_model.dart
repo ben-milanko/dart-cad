@@ -3,6 +3,8 @@ library;
 
 export 'src/code_page.dart';
 export 'src/color.dart';
+export 'src/dim_style.dart';
+export 'src/dimension.dart';
 export 'src/draw_order.dart';
 export 'src/drawing.dart';
 export 'src/entities.dart';

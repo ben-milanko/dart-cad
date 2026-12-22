@@ -5,152 +5,205 @@ import 'dwg_file.dart';
 import 'dwg_reader.dart';
 import 'objects.dart';
 
-/// The fields of a dimension style that leaders draw with.
-class DwgDimStyle {
-  const DwgDimStyle({
-    this.scale = 1,
-    this.arrowSize = CadLeader.defaultArrowSize,
-    this.textAbove = false,
-    this.gap = 0.09,
-    this.color = CadColor.byBlock,
-    this.leaderBlock = 0,
-    this.textHeight = 0.18,
-    this.textStyle = 0,
-    this.textColor = CadColor.byBlock,
-  });
-
-  /// DIMSCALE; 0 (scale to the layout) is taken as 1.
-  final double scale;
-
-  /// DIMASZ, before [scale].
-  final double arrowSize;
-
-  /// DIMTAD is set: notes sit on a line rather than beside its end.
-  final bool textAbove;
-
-  /// DIMGAP, before [scale].
-  final double gap;
-
-  /// DIMCLRD.
-  final CadColor color;
-
-  /// DIMLDRBLK as a block header handle, 0 for the filled arrowhead.
-  final int leaderBlock;
-
-  /// DIMTXT, before [scale].
-  final double textHeight;
-
-  /// DIMTXSTY as a STYLE handle, 0 if not read.
-  final int textStyle;
-
-  /// DIMCLRT.
-  final CadColor textColor;
-
-  /// This style with an entity's overrides, keyed by DXF group code.
-  DwgDimStyle override(Map<int, num> o) => DwgDimStyle(
-    scale: o[40]?.toDouble() ?? scale,
-    arrowSize: o[41]?.toDouble() ?? arrowSize,
-    textAbove: o[77] == null ? textAbove : o[77] != 0,
-    gap: o[147]?.toDouble() ?? gap,
-    color: o[176] == null ? color : colorFrom(o[176]!.toInt(), null),
-    leaderBlock: o[341]?.toInt() ?? leaderBlock,
-    textHeight: o[140]?.toDouble() ?? textHeight,
-    textStyle: o[340]?.toInt() ?? textStyle,
-    textColor: o[178] == null ? textColor : colorFrom(o[178]!.toInt(), null),
-  );
-}
-
-/// Reads a DIMSTYLE table record, after its name, up to the last field
-/// leaders need.
-DwgDimStyle readDimStyle(DwgObject o) {
+/// Reads a DIMSTYLE table record after its name: its values by DXF group
+/// code. Text styles and blocks are handles still.
+Map<int, Object> readDimStyle(DwgObject o) {
   final r = o.data;
   final v = o.version;
-  double scale, size, gap, text;
-  bool above;
+  final out = <int, Object>{};
+  void bits(List<int> codes) {
+    for (final c in codes) {
+      out[c] = r.readBit() ? 1 : 0;
+    }
+  }
+
+  void bytes(List<int> codes) {
+    for (final c in codes) {
+      out[c] = r.readRC();
+    }
+  }
+
+  void shorts(List<int> codes) {
+    for (final c in codes) {
+      out[c] = r.readBS().toSigned(16);
+    }
+  }
+
+  void reals(List<int> codes) {
+    for (final c in codes) {
+      out[c] = r.readBD();
+    }
+  }
+
+  // DIMSCALE ... DIMTM, and DIMCEN ... DIMGAP after DIMTXT.
+  const sizes = [40, 41, 42, 43, 44, 45, 46, 47, 48];
+  const more = [140, 141, 142, 143, 144, 145, 146, 147];
+
   if (v.isR13R14) {
-    for (var i = 0; i < 11; i++) {
-      r.readBit(); // DIMTOL ... DIMSOXD
+    bits(const [71, 72, 73, 74, 75, 76, 170, 172, 173, 174, 175]);
+    bytes(const [171, 78]);
+    bits(const [281, 282]);
+    bytes(const [283, 280, 289]); // DIMTOLJ, DIMJUST, DIMFIT
+    bits(const [288]);
+    bytes(const [284, 285, 286, 77]); // DIMTZIN ... DIMALTTZ, DIMTAD
+    final units = r.readBS(); // DIMUNIT: also how fractions stack
+    out[CadDimVar.lengthUnit] = switch (units) {
+      6 => 4,
+      7 => 5,
+      8 => 6,
+      _ => units,
+    };
+    shorts(const [275, 271, 272, 273, 274]);
+    reals([...sizes, ...more]);
+    try {
+      for (final c in const [3, 4, 342, 343, 344]) {
+        out[c] = o.readTV();
+      }
+      for (final c in const [176, 177, 178]) {
+        out[c] = o.readCmc();
+      }
+    } on DwgFormatException {
+      // Kept as far as it was read.
     }
-    r.readRC(); // DIMALTD
-    r.readRC(); // DIMZIN
-    r.readBit(); // DIMSD1
-    r.readBit(); // DIMSD2
-    r.readRC(); // DIMTOLJ
-    r.readRC(); // DIMJUST
-    r.readRC(); // DIMFIT
-    r.readBit(); // DIMUPT
-    r.readRC(); // DIMTZIN
-    r.readRC(); // DIMALTZ
-    r.readRC(); // DIMALTTZ
-    above = r.readRC() != 0; // DIMTAD
-    for (var i = 0; i < 6; i++) {
-      r.readBS(); // DIMUNIT ... DIMALTTD
-    }
-    scale = r.readBD();
-    size = r.readBD();
-    for (var i = 0; i < 7; i++) {
-      r.readBD(); // DIMEXO ... DIMTM
-    }
-    text = r.readBD(); // DIMTXT
-    for (var i = 0; i < 6; i++) {
-      r.readBD(); // DIMCEN ... DIMTFAC
-    }
-    gap = r.readBD();
-    return DwgDimStyle(
-      scale: scale,
-      arrowSize: size,
-      textAbove: above,
-      gap: gap,
-      textHeight: text,
-    );
+    return out;
   }
-  o.readTV(); // DIMPOST
-  o.readTV(); // DIMAPOST
-  scale = r.readBD();
-  size = r.readBD();
-  for (var i = 0; i < 7; i++) {
-    r.readBD(); // DIMEXO ... DIMTM
-  }
+  out[3] = o.readTV();
+  out[4] = o.readTV();
+  reals(sizes);
   if (v.isR2007Plus) {
     r.readBD(); // DIMFXL
     r.readBD(); // DIMJOGANG
     r.readBS(); // DIMTFILL
     o.readCmc(); // DIMTFILLCLR
   }
-  for (var i = 0; i < 6; i++) {
-    r.readBit(); // DIMTOL ... DIMSE2
-  }
-  above = r.readBS() != 0; // DIMTAD
-  r.readBS(); // DIMZIN
-  r.readBS(); // DIMAZIN
+  bits(const [71, 72, 73, 74, 75, 76]);
+  shorts(const [77, 78, 79]);
   if (v.isR2007Plus) r.readBS(); // DIMARCSYM
-  text = r.readBD(); // DIMTXT
-  for (var i = 0; i < 6; i++) {
-    r.readBD(); // DIMCEN ... DIMTFAC
+  reals([...more, 148]); // to DIMALTRND
+  bits(const [170]);
+  shorts(const [171]);
+  bits(const [172, 173, 174, 175]);
+  for (final c in const [176, 177, 178]) {
+    out[c] = o.readCmc();
   }
-  gap = r.readBD();
-  r.readBD(); // DIMALTRND
-  r.readBit(); // DIMALT
-  r.readBS(); // DIMALTD
-  for (var i = 0; i < 4; i++) {
-    r.readBit(); // DIMTOFL, DIMSAH, DIMTIX, DIMSOXD
+  // Leaders need no more than this and the handles, so a record cut short
+  // here still gives them their look.
+  try {
+    shorts(const [179, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280]);
+    bits(const [281, 282]);
+    shorts(const [283, 284, 285, 286]);
+    bits(const [288]);
+    shorts(const [289]);
+    if (v.isR2007Plus) r.readBit(); // DIMFXLON
+    if (v.isR2010Plus) {
+      r.readBit(); // DIMTXTDIRECTION
+      r.readBD(); // DIMALTMZF
+      o.readTV(); // DIMALTMZS
+      r.readBD(); // DIMMZF
+      o.readTV(); // DIMMZS
+    }
+    shorts(const [371, 372]);
+  } on DwgFormatException {
+    // Kept as far as it was read.
   }
-  final color = o.readCmc();
-  o.readCmc(); // DIMCLRE
-  final textColor = o.readCmc();
   o.readHandle(); // xref block
-  final textStyle = o.readHandle(); // DIMTXSTY
-  final block = o.readHandle(); // DIMLDRBLK
-  return DwgDimStyle(
-    scale: scale,
-    arrowSize: size,
-    textAbove: above,
-    gap: gap,
-    color: color,
-    leaderBlock: block,
-    textHeight: text,
-    textStyle: textStyle,
-    textColor: textColor,
+  for (var c = CadDimVar.textStyle; c <= CadDimVar.block2; c++) {
+    // DIMTXSTY, DIMLDRBLK, DIMBLK ... DIMBLK2
+    if (o.handles.bitsRemaining >= 8) out[c] = o.readHandle();
+  }
+  return out;
+}
+
+/// Decodes a DIMENSION (spec 20.4.22 on) and the handle of the block that
+/// holds what it looks like.
+(CadDimension, int) readDimension(
+  DwgDrawingBuilder b,
+  DwgObject o,
+  CadEntityProps p,
+) {
+  final r = o.data;
+  final v = o.version;
+  if (v.isR2010Plus) r.readRC(); // class version
+  final normal = r.read3BD();
+  final middle = r.read2RD();
+  final elevation = r.readBD();
+  final flags = r.readRC();
+  final text = o.readTV();
+  final textRotation = r.readBD();
+  final horizontal = r.readBD();
+  r.read3BD(); // block scale
+  r.readBD(); // block rotation
+  if (v.isR2000Plus) {
+    r.readBS(); // attachment
+    r.readBS(); // line spacing
+    r.readBD();
+    r.readBD(); // the measurement
+  }
+  if (v.isR2007Plus) {
+    r.readBit();
+    r.readBit(); // arrowheads turned round
+    r.readBit();
+  }
+  r.read2RD(); // block position
+
+  final kind = switch (o.type) {
+    DwgType.dimOrdinate => CadDimensionKind.ordinate,
+    DwgType.dimLinear => CadDimensionKind.linear,
+    DwgType.dimAligned => CadDimensionKind.aligned,
+    DwgType.dimAng3pt => CadDimensionKind.angularPoints,
+    DwgType.dimAng2ln => CadDimensionKind.angularLines,
+    DwgType.dimRadius => CadDimensionKind.radius,
+    _ => CadDimensionKind.diameter,
+  };
+  var angle = 0.0, oblique = 0.0, leaderLength = 0.0;
+  var alongX = false;
+  final List<CadVec3> points;
+  switch (kind) {
+    case CadDimensionKind.linear || CadDimensionKind.aligned:
+      points = [r.read3BD(), r.read3BD(), r.read3BD()];
+      oblique = r.readBD();
+      if (kind == CadDimensionKind.linear) angle = r.readBD();
+    case CadDimensionKind.ordinate:
+      points = [r.read3BD(), r.read3BD(), r.read3BD()];
+      alongX = r.readRC() & 1 != 0;
+    case CadDimensionKind.angularPoints:
+      final arc = r.read3BD(), first = r.read3BD(), second = r.read3BD();
+      points = [r.read3BD(), first, second, arc];
+    case CadDimensionKind.angularLines:
+      final arc = r.read2RD();
+      points = [
+        r.read3BD(),
+        r.read3BD(),
+        r.read3BD(),
+        r.read3BD(),
+        ocsToWcs(normal, CadVec3(arc.x, arc.y, elevation)),
+      ];
+    case CadDimensionKind.radius || CadDimensionKind.diameter:
+      points = [r.read3BD(), r.read3BD()];
+      leaderLength = r.readBD();
+  }
+  final style = o.readHandle();
+  final block = o.readHandle();
+  return (
+    CadDimension(
+      p,
+      kind: kind,
+      points: points,
+      angle: angle,
+      oblique: oblique,
+      text: text,
+      textPosition: ocsToWcs(normal, CadVec3(middle.x, middle.y, elevation)),
+      // Bit 0 is the opposite of DXF's 128.
+      textMoved: flags & 1 == 0,
+      textRotation: textRotation,
+      // Stored as the turn from the user's X axis to the object's.
+      horizontal: -horizontal,
+      alongX: alongX,
+      leaderLength: leaderLength,
+      style: b.ownDimStyle(o, style),
+      normal: normal,
+    ),
+    block,
   );
 }
 
@@ -181,27 +234,30 @@ CadLeader readLeader(DwgDrawingBuilder b, DwgObject o, CadEntityProps p) {
   // Later releases leave the size to the note itself.
   if (v.isR2010Plus && annotation == 0) width = b.mtextWidth(note);
   final styleHandle = o.readHandle();
-  final style = b.dimStyle(styleHandle).override(o.dimOverrides);
-  final scale = style.scale == 0 ? 1.0 : style.scale;
+  final style = b.ownDimStyle(o, styleHandle);
+  final scale = style.scale;
   final underlined =
-      annotation == 0 && style.textAbove && width > 0 && !splined;
+      annotation == 0 &&
+      style.flag(CadDimVar.textAbove) &&
+      width > 0 &&
+      !splined;
   return CadLeader(
-    CadMultiLeader.colored(p, style.color),
+    CadMultiLeader.colored(p, style.color(CadDimVar.lineColor)),
     vertices: underlined
         ? CadLeader.underNote(
             points,
             xAxis,
-            width + style.gap * scale,
+            width + style.number(CadDimVar.gap) * scale,
             backwards: backwards,
           )
         : points,
     arrow: arrow,
     splined: splined,
-    style: b.dimStyleName(styleHandle),
+    style: style.name,
     normal: normal,
     horizontal: xAxis,
     arrowSize: style.arrowSize * scale,
-    arrowBlock: arrowName(b, style.leaderBlock),
+    arrowBlock: style.string(CadDimVar.leaderBlock),
   );
 }
 

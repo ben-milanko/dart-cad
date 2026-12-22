@@ -61,6 +61,41 @@ void main() {
     }
   });
 
+  test('a dimension draws its picture as a block would', () {
+    CadDrawing drawing({bool frozen = false}) => CadDrawing(
+      layers: {
+        'D': CadLayer('D', color: const CadIndexColor(3), frozen: frozen),
+      },
+      modelSpace: [
+        CadDimension(
+          const CadEntityProps(layer: 'D', color: CadIndexColor(1)),
+          kind: CadDimensionKind.linear,
+          points: const [CadVec3.zero, CadVec3(100, 0), CadVec3(100, 20)],
+          picture: [
+            const CadLine(
+              CadEntityProps(color: CadColor.byBlock),
+              start: CadVec3.zero,
+              end: CadVec3(100, 0),
+            ),
+            ..._broken(40, 60),
+            _label('5'),
+          ],
+        ),
+      ],
+    );
+    final all = CadDisplayListBuilder(drawing()).buildModel().primitives;
+    final block = all.whereType<CadStroke>().first;
+    expect((block.layer, block.color & 0xffffff), ('D', 0xff0000));
+    expect(all.map((p) => p.layer).toSet(), {'D'});
+    final text = all.whereType<CadTextRun>().single;
+    expect(text.maxWidth, closeTo(19, 1e-9));
+    expect(text.source, isA<CadDimension>());
+    final frozen = CadDisplayListBuilder(drawing(frozen: true))
+        .buildModel()
+        .primitives;
+    expect(frozen.every((p) => p.frozenBy.single == 'D'), isTrue);
+  });
+
   test('the nearer line counts, from either anchor', () {
     expect(_run([..._broken(30, 60), _label('x')]).maxWidth, closeTo(19, 1e-9));
     final left = _label('x', x: 31, attachment: 4);

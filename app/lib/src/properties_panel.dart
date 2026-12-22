@@ -461,6 +461,28 @@ class PropertiesPanel extends StatelessWidget {
                 a.text,
               ),
         ]);
+      case CadDimension():
+        out.addAll([
+          _Row(
+            l.propContents,
+            _TextField(
+              // What was typed over the measurement, or the measurement.
+              value: e.text.isEmpty ? '<>' : e.text,
+              onSubmit: (v) {
+                final next = e
+                    .copyWith(text: v.trim() == '<>' ? '' : v)
+                    .redrawn();
+                if (next != null) c.replaceEntity(e, next, label: l.editText);
+              },
+            ),
+          ),
+          if (e.measurement case final m?)
+            ro(
+              e.isAngular ? l.propAngle : l.propLength,
+              e.isAngular ? c.formatAngle(deg(m), 2) : c.formatMeasurement(m),
+            ),
+          ro(l.propStyle, e.style.name),
+        ]);
       case CadPoint(:final position):
         out.addAll([
           num(
