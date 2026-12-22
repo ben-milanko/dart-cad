@@ -1449,4 +1449,24 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'Ajustar ao papel';
+
+  @override
+  String get pdfScaleHelp =>
+      'Para o modelo. Os layouts mantêm a própria escala.';
+
+  @override
+  String get pdfCutOff =>
+      'Nesta escala o desenho é maior que o papel, então as bordas são cortadas.';
+
+  @override
+  String get pdfArea => 'Parte do modelo';
+
+  @override
+  String get pdfAreaAll => 'Tudo';
+
+  @override
+  String get pdfAreaView => 'O que a janela mostra';
 }

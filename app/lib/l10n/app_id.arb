@@ -402,5 +402,11 @@
   "sketchPickFirst": "Pilih garis, lingkaran, atau titik untuk memberi batasan.",
   "sketchDimensions": "Dimensi",
   "sketchDefined": "Terdefinisi penuh",
-  "sketchFree": "{count, plural, other{{count} ukuran atau posisi masih bebas}}"
+  "sketchFree": "{count, plural, other{{count} ukuran atau posisi masih bebas}}",
+  "pdfScaleFit": "Paskan ke kertas",
+  "pdfScaleHelp": "Untuk model. Layout tetap memakai skalanya sendiri.",
+  "pdfCutOff": "Pada skala ini gambar lebih besar dari kertas, jadi tepinya terpotong.",
+  "pdfArea": "Bagian model",
+  "pdfAreaAll": "Semuanya",
+  "pdfAreaView": "Yang tampak di jendela"
 }

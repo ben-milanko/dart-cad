@@ -1430,4 +1430,22 @@ class AppLocalizationsTh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'พอดีกับกระดาษ';
+
+  @override
+  String get pdfScaleHelp => 'สำหรับโมเดล ส่วนเลย์เอาต์ใช้มาตราส่วนของตัวเอง';
+
+  @override
+  String get pdfCutOff => 'ที่มาตราส่วนนี้แบบใหญ่กว่ากระดาษ ขอบจึงถูกตัดออก';
+
+  @override
+  String get pdfArea => 'ส่วนของโมเดล';
+
+  @override
+  String get pdfAreaAll => 'ทั้งหมด';
+
+  @override
+  String get pdfAreaView => 'ส่วนที่แสดงในหน้าต่าง';
 }

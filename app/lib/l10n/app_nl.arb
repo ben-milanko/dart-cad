@@ -402,5 +402,11 @@
   "sketchPickFirst": "Selecteer lijnen, cirkels of punten om ze te beperken.",
   "sketchDimensions": "Maten",
   "sketchDefined": "Volledig bepaald",
-  "sketchFree": "{count, plural, =1{Nog 1 maat of positie open} other{Nog {count} maten of posities open}}"
+  "sketchFree": "{count, plural, =1{Nog 1 maat of positie open} other{Nog {count} maten of posities open}}",
+  "pdfScaleFit": "Passend op het papier",
+  "pdfScaleHelp": "Voor het model. Lay-outs houden hun eigen schaal.",
+  "pdfCutOff": "Op deze schaal is de tekening groter dan het papier, dus de randen vallen weg.",
+  "pdfArea": "Deel van het model",
+  "pdfAreaAll": "Alles",
+  "pdfAreaView": "Wat het venster toont"
 }

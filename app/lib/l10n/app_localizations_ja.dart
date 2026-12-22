@@ -1421,4 +1421,22 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => '用紙に合わせる';
+
+  @override
+  String get pdfScaleHelp => 'モデルに適用されます。レイアウトは独自の尺度のままです。';
+
+  @override
+  String get pdfCutOff => 'この尺度では図面が用紙より大きいため、端が切れています。';
+
+  @override
+  String get pdfArea => 'モデルの範囲';
+
+  @override
+  String get pdfAreaAll => 'すべて';
+
+  @override
+  String get pdfAreaView => '画面に表示中の範囲';
 }

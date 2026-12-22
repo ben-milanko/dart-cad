@@ -402,5 +402,11 @@
   "sketchPickFirst": "Seleziona linee, cerchi o punti per vincolarli.",
   "sketchDimensions": "Quote",
   "sketchDefined": "Completamente definito",
-  "sketchFree": "{count, plural, =1{Ancora 1 dimensione o posizione libera} other{Ancora {count} dimensioni o posizioni libere}}"
+  "sketchFree": "{count, plural, =1{Ancora 1 dimensione o posizione libera} other{Ancora {count} dimensioni o posizioni libere}}",
+  "pdfScaleFit": "Adatta al foglio",
+  "pdfScaleHelp": "Per il modello. I layout mantengono la propria scala.",
+  "pdfCutOff": "A questa scala il disegno è più grande del foglio, quindi i bordi sono tagliati.",
+  "pdfArea": "Parte del modello",
+  "pdfAreaAll": "Tutto",
+  "pdfAreaView": "Ciò che mostra la finestra"
 }

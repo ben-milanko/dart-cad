@@ -402,5 +402,11 @@
   "sketchPickFirst": "Chọn đường, đường tròn hoặc điểm để ràng buộc.",
   "sketchDimensions": "Kích thước",
   "sketchDefined": "Đã xác định đầy đủ",
-  "sketchFree": "{count, plural, other{Còn {count} kích thước hoặc vị trí tự do}}"
+  "sketchFree": "{count, plural, other{Còn {count} kích thước hoặc vị trí tự do}}",
+  "pdfScaleFit": "Vừa với giấy",
+  "pdfScaleHelp": "Cho mô hình. Các layout giữ tỷ lệ riêng.",
+  "pdfCutOff": "Ở tỷ lệ này bản vẽ lớn hơn giấy nên các mép bị cắt.",
+  "pdfArea": "Phần của mô hình",
+  "pdfAreaAll": "Toàn bộ",
+  "pdfAreaView": "Phần cửa sổ đang hiển thị"
 }

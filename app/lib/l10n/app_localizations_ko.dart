@@ -1423,4 +1423,22 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => '용지에 맞춤';
+
+  @override
+  String get pdfScaleHelp => '모형에 적용됩니다. 배치는 자체 축척을 유지합니다.';
+
+  @override
+  String get pdfCutOff => '이 축척에서는 도면이 용지보다 커서 가장자리가 잘립니다.';
+
+  @override
+  String get pdfArea => '모형 범위';
+
+  @override
+  String get pdfAreaAll => '전체';
+
+  @override
+  String get pdfAreaView => '창에 보이는 부분';
 }

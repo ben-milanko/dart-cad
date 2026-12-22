@@ -1449,4 +1449,23 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'काग़ज़ के अनुसार फ़िट करें';
+
+  @override
+  String get pdfScaleHelp => 'मॉडल के लिए। लेआउट अपना स्केल रखते हैं।';
+
+  @override
+  String get pdfCutOff =>
+      'इस स्केल पर ड्रॉइंग काग़ज़ से बड़ी है, इसलिए किनारे कट गए हैं।';
+
+  @override
+  String get pdfArea => 'मॉडल का भाग';
+
+  @override
+  String get pdfAreaAll => 'सब कुछ';
+
+  @override
+  String get pdfAreaView => 'जो विंडो में दिख रहा है';
 }

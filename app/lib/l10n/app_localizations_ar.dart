@@ -1461,4 +1461,22 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'ملاءمة الورق';
+
+  @override
+  String get pdfScaleHelp => 'للنموذج. تحتفظ التخطيطات بمقياسها.';
+
+  @override
+  String get pdfCutOff => 'الرسم أكبر من الورق بهذا المقياس، لذا قُصّت حوافه.';
+
+  @override
+  String get pdfArea => 'جزء من النموذج';
+
+  @override
+  String get pdfAreaAll => 'الكل';
+
+  @override
+  String get pdfAreaView => 'ما تعرضه النافذة';
 }

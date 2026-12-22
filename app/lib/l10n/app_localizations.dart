@@ -2551,6 +2551,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 size or position still open} other{{count} sizes or positions still open}}'**
   String sketchFree(int count);
+
+  /// Choice of scale when exporting a PDF or printing: whatever makes the drawing fill the paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to the paper'**
+  String get pdfScaleFit;
+
+  /// Help under the scale field when exporting a PDF or printing.
+  ///
+  /// In en, this message translates to:
+  /// **'For the model. Layouts keep their own scale.'**
+  String get pdfScaleHelp;
+
+  /// Message after exporting a PDF or before printing.
+  ///
+  /// In en, this message translates to:
+  /// **'The drawing is bigger than the paper at this scale, so its edges are cut off.'**
+  String get pdfCutOff;
+
+  /// Label of the choice of how much of the model to export as PDF or print.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the model'**
+  String get pdfArea;
+
+  /// Choice of how much of the model to export or print.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get pdfAreaAll;
+
+  /// Choice of how much of the model to export or print: only the part visible on the screen now.
+  ///
+  /// In en, this message translates to:
+  /// **'What the window shows'**
+  String get pdfAreaView;
 }
 
 class _AppLocalizationsDelegate

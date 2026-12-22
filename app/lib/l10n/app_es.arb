@@ -402,5 +402,11 @@
   "sketchPickFirst": "Seleccione líneas, círculos o puntos para restringirlos.",
   "sketchDimensions": "Cotas",
   "sketchDefined": "Totalmente definido",
-  "sketchFree": "{count, plural, =1{Queda 1 tamaño o posición libre} other{Quedan {count} tamaños o posiciones libres}}"
+  "sketchFree": "{count, plural, =1{Queda 1 tamaño o posición libre} other{Quedan {count} tamaños o posiciones libres}}",
+  "pdfScaleFit": "Ajustar al papel",
+  "pdfScaleHelp": "Para el modelo. Las presentaciones conservan su propia escala.",
+  "pdfCutOff": "A esta escala el dibujo es más grande que el papel, así que los bordes quedan cortados.",
+  "pdfArea": "Parte del modelo",
+  "pdfAreaAll": "Todo",
+  "pdfAreaView": "Lo que muestra la ventana"
 }

@@ -402,5 +402,11 @@
   "sketchPickFirst": "Wählen Sie Linien, Kreise oder Punkte, um sie abhängig zu machen.",
   "sketchDimensions": "Bemaßungen",
   "sketchDefined": "Vollständig bestimmt",
-  "sketchFree": "{count, plural, =1{Noch 1 Größe oder Position offen} other{Noch {count} Größen oder Positionen offen}}"
+  "sketchFree": "{count, plural, =1{Noch 1 Größe oder Position offen} other{Noch {count} Größen oder Positionen offen}}",
+  "pdfScaleFit": "An das Papier anpassen",
+  "pdfScaleHelp": "Für das Modell. Layouts behalten ihren eigenen Maßstab.",
+  "pdfCutOff": "Die Zeichnung ist in diesem Maßstab größer als das Papier, die Ränder sind daher abgeschnitten.",
+  "pdfArea": "Teil des Modells",
+  "pdfAreaAll": "Alles",
+  "pdfAreaView": "Was das Fenster zeigt"
 }

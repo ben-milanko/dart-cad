@@ -1446,4 +1446,23 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'Kâğıda sığdır';
+
+  @override
+  String get pdfScaleHelp => 'Model için. Yerleşimler kendi ölçeğini korur.';
+
+  @override
+  String get pdfCutOff =>
+      'Bu ölçekte çizim kâğıttan büyük, bu yüzden kenarları kesildi.';
+
+  @override
+  String get pdfArea => 'Modelin bölümü';
+
+  @override
+  String get pdfAreaAll => 'Tümü';
+
+  @override
+  String get pdfAreaView => 'Pencerede görünen';
 }

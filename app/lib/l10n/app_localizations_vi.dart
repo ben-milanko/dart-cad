@@ -1436,4 +1436,22 @@ class AppLocalizationsVi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get pdfScaleFit => 'Vừa với giấy';
+
+  @override
+  String get pdfScaleHelp => 'Cho mô hình. Các layout giữ tỷ lệ riêng.';
+
+  @override
+  String get pdfCutOff => 'Ở tỷ lệ này bản vẽ lớn hơn giấy nên các mép bị cắt.';
+
+  @override
+  String get pdfArea => 'Phần của mô hình';
+
+  @override
+  String get pdfAreaAll => 'Toàn bộ';
+
+  @override
+  String get pdfAreaView => 'Phần cửa sổ đang hiển thị';
 }
