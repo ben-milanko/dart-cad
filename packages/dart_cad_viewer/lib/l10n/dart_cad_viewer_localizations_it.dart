@@ -1532,4 +1532,61 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Le quote di raggio e diametro non possono essere continuate.';
+
+  @override
+  String get commandPedit => 'Modifica polilinea';
+
+  @override
+  String get helpPedit =>
+      'Modificare una polilinea: unire, larghezza, vertici, curve';
+
+  @override
+  String get keywordOpen => 'Apri';
+
+  @override
+  String get keywordDecurve => 'Raddrizza';
+
+  @override
+  String get keywordReverse => 'Inverti';
+
+  @override
+  String get keywordAddVertex => 'Aggiungi vertice';
+
+  @override
+  String get keywordRemoveVertex => 'Rimuovi vertice';
+
+  @override
+  String get keywordMultiple => 'Multiplo';
+
+  @override
+  String get promptPedit => 'Selezionare una polilinea, linea o arco';
+
+  @override
+  String get promptPeditOption =>
+      'Scegliere cosa modificare (Enter per finire)';
+
+  @override
+  String get promptPeditWidth =>
+      'Specificare nuova larghezza per tutti i segmenti';
+
+  @override
+  String get promptAddVertex =>
+      'Fare clic sulla polilinea dove aggiungere un vertice (Enter per finire)';
+
+  @override
+  String get promptPlaceVertex => 'Specificare posizione del nuovo vertice';
+
+  @override
+  String get promptRemoveVertex =>
+      'Fare clic su un vertice da rimuovere (Enter per finire)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Solo polilinee, linee e archi si possono modificare così';
+
+  @override
+  String get notePeditNoCurve => 'Una curva richiede almeno tre punti';
+
+  @override
+  String get noteVertexNeeded => 'La polilinea ha bisogno dei vertici rimasti';
 }

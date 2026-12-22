@@ -443,5 +443,22 @@
   "noteDimLine": "선을 선택하세요.",
   "noteDimParallel": "두 선이 평행하여 사이에 각도가 없습니다.",
   "noteDimNone": "이어 갈 치수가 아직 없습니다.",
-  "noteDimContinue": "반지름 치수와 지름 치수는 이어 갈 수 없습니다."
+  "noteDimContinue": "반지름 치수와 지름 치수는 이어 갈 수 없습니다.",
+  "commandPedit": "폴리선 편집",
+  "helpPedit": "폴리선 편집: 결합, 폭, 정점, 곡선",
+  "keywordOpen": "열기",
+  "keywordDecurve": "직선화",
+  "keywordReverse": "반전",
+  "keywordAddVertex": "정점 추가",
+  "keywordRemoveVertex": "정점 제거",
+  "keywordMultiple": "여러 개",
+  "promptPedit": "폴리선, 선 또는 호 선택",
+  "promptPeditOption": "변경할 내용 선택 (Enter로 종료)",
+  "promptPeditWidth": "모든 세그먼트의 새 폭 지정",
+  "promptAddVertex": "정점을 추가할 위치에서 폴리선 클릭 (완료되면 Enter)",
+  "promptPlaceVertex": "새 정점의 위치 지정",
+  "promptRemoveVertex": "제거할 정점 클릭 (완료되면 Enter)",
+  "notePeditUnsupported": "폴리선, 선, 호만 이렇게 편집할 수 있습니다",
+  "notePeditNoCurve": "곡선에는 점이 세 개 이상 필요합니다",
+  "noteVertexNeeded": "폴리선에는 남은 정점이 필요합니다"
 }

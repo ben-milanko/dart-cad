@@ -443,5 +443,22 @@
   "noteDimLine": "Hãy chọn một đường thẳng.",
   "noteDimParallel": "Các đường thẳng đó song song nên không có góc giữa chúng.",
   "noteDimNone": "Chưa có kích thước nào để nối tiếp.",
-  "noteDimContinue": "Không thể nối tiếp kích thước bán kính và đường kính."
+  "noteDimContinue": "Không thể nối tiếp kích thước bán kính và đường kính.",
+  "commandPedit": "Sửa đa tuyến",
+  "helpPedit": "Sửa đa tuyến: nối, độ rộng, đỉnh, đường cong",
+  "keywordOpen": "Mở",
+  "keywordDecurve": "Làm thẳng",
+  "keywordReverse": "Đảo chiều",
+  "keywordAddVertex": "Thêm đỉnh",
+  "keywordRemoveVertex": "Xóa đỉnh",
+  "keywordMultiple": "Nhiều",
+  "promptPedit": "Chọn một đa tuyến, đường thẳng hoặc cung",
+  "promptPeditOption": "Chọn nội dung cần đổi (Enter để kết thúc)",
+  "promptPeditWidth": "Chỉ định độ rộng mới cho mọi đoạn",
+  "promptAddVertex": "Bấm vào đa tuyến tại chỗ cần thêm đỉnh (Enter khi xong)",
+  "promptPlaceVertex": "Chỉ định vị trí của đỉnh mới",
+  "promptRemoveVertex": "Bấm vào đỉnh cần xóa (Enter khi xong)",
+  "notePeditUnsupported": "Chỉ có thể sửa đa tuyến, đường thẳng và cung theo cách này",
+  "notePeditNoCurve": "Đường cong cần ít nhất ba điểm",
+  "noteVertexNeeded": "Đa tuyến cần các đỉnh còn lại"
 }

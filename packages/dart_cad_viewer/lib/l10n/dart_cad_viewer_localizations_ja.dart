@@ -1457,4 +1457,55 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get noteDimContinue => '半径寸法と直径寸法は続けられません。';
+
+  @override
+  String get commandPedit => 'ポリラインを編集';
+
+  @override
+  String get helpPedit => 'ポリラインを編集: 結合、幅、頂点、曲線';
+
+  @override
+  String get keywordOpen => '開く';
+
+  @override
+  String get keywordDecurve => '直線化';
+
+  @override
+  String get keywordReverse => '反転';
+
+  @override
+  String get keywordAddVertex => '頂点を追加';
+
+  @override
+  String get keywordRemoveVertex => '頂点を削除';
+
+  @override
+  String get keywordMultiple => '複数';
+
+  @override
+  String get promptPedit => 'ポリライン、線分、または円弧を選択';
+
+  @override
+  String get promptPeditOption => '変更内容を選択（Enter で終了）';
+
+  @override
+  String get promptPeditWidth => '全セグメントの新しい幅を指定';
+
+  @override
+  String get promptAddVertex => '頂点を追加する位置でポリラインをクリック（完了したら Enter）';
+
+  @override
+  String get promptPlaceVertex => '新しい頂点の位置を指定';
+
+  @override
+  String get promptRemoveVertex => '削除する頂点をクリック（完了したら Enter）';
+
+  @override
+  String get notePeditUnsupported => 'この方法で編集できるのはポリライン、線分、円弧だけです';
+
+  @override
+  String get notePeditNoCurve => '曲線には 3 点以上必要です';
+
+  @override
+  String get noteVertexNeeded => 'ポリラインには残りの頂点が必要です';
 }

@@ -443,5 +443,22 @@
   "noteDimLine": "เลือกเส้น",
   "noteDimParallel": "เส้นเหล่านั้นขนานกัน จึงไม่มีมุมระหว่างกัน",
   "noteDimNone": "ยังไม่มีมิติให้ทำต่อ",
-  "noteDimContinue": "มิติรัศมีและเส้นผ่านศูนย์กลางทำต่อไม่ได้"
+  "noteDimContinue": "มิติรัศมีและเส้นผ่านศูนย์กลางทำต่อไม่ได้",
+  "commandPedit": "แก้ไขโพลีไลน์",
+  "helpPedit": "แก้ไขโพลีไลน์: ต่อ ความกว้าง จุดยอด เส้นโค้ง",
+  "keywordOpen": "เปิด",
+  "keywordDecurve": "ทำให้ตรง",
+  "keywordReverse": "กลับทิศ",
+  "keywordAddVertex": "เพิ่มจุดยอด",
+  "keywordRemoveVertex": "ลบจุดยอด",
+  "keywordMultiple": "หลายรายการ",
+  "promptPedit": "เลือกโพลีไลน์ เส้น หรือส่วนโค้ง",
+  "promptPeditOption": "เลือกสิ่งที่จะเปลี่ยน (Enter เพื่อจบ)",
+  "promptPeditWidth": "ระบุความกว้างใหม่ของทุกส่วน",
+  "promptAddVertex": "คลิกโพลีไลน์ตรงที่จะเพิ่มจุดยอด (Enter เมื่อเสร็จ)",
+  "promptPlaceVertex": "ระบุตำแหน่งของจุดยอดใหม่",
+  "promptRemoveVertex": "คลิกจุดยอดที่จะลบ (Enter เมื่อเสร็จ)",
+  "notePeditUnsupported": "แก้ไขแบบนี้ได้เฉพาะโพลีไลน์ เส้น และส่วนโค้ง",
+  "notePeditNoCurve": "เส้นโค้งต้องมีอย่างน้อยสามจุด",
+  "noteVertexNeeded": "โพลีไลน์ต้องมีจุดยอดที่เหลืออยู่"
 }

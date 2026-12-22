@@ -1518,4 +1518,61 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get noteDimContinue =>
       'Straal- en diametermaten kunnen niet worden voortgezet.';
+
+  @override
+  String get commandPedit => 'Polylijn bewerken';
+
+  @override
+  String get helpPedit =>
+      'Een polylijn bewerken: samenvoegen, breedte, hoekpunten, krommen';
+
+  @override
+  String get keywordOpen => 'Openen';
+
+  @override
+  String get keywordDecurve => 'Rechttrekken';
+
+  @override
+  String get keywordReverse => 'Omkeren';
+
+  @override
+  String get keywordAddVertex => 'Hoekpunt toevoegen';
+
+  @override
+  String get keywordRemoveVertex => 'Hoekpunt verwijderen';
+
+  @override
+  String get keywordMultiple => 'Meerdere';
+
+  @override
+  String get promptPedit => 'Selecteer een polylijn, lijn of boog';
+
+  @override
+  String get promptPeditOption =>
+      'Kies wat u wilt wijzigen (Enter om te voltooien)';
+
+  @override
+  String get promptPeditWidth => 'Geef nieuwe breedte voor alle segmenten op';
+
+  @override
+  String get promptAddVertex =>
+      'Klik op de polylijn waar een hoekpunt moet komen (Enter als u klaar bent)';
+
+  @override
+  String get promptPlaceVertex => 'Geef de plaats van het nieuwe hoekpunt op';
+
+  @override
+  String get promptRemoveVertex =>
+      'Klik op een hoekpunt om het te verwijderen (Enter als u klaar bent)';
+
+  @override
+  String get notePeditUnsupported =>
+      'Alleen polylijnen, lijnen en bogen kunnen zo worden bewerkt';
+
+  @override
+  String get notePeditNoCurve => 'Een kromme heeft minstens drie punten nodig';
+
+  @override
+  String get noteVertexNeeded =>
+      'De polylijn heeft de overige hoekpunten nodig';
 }
