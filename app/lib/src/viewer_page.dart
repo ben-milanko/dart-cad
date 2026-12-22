@@ -110,6 +110,9 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// The sheet metal part and the solids last worked on, to come back to.
   SheetMetalModel? _part;
+
+  /// The solid of another program that [_part] was recognized in.
+  RecognizedPart? _recognized;
   SolidModel? _solids;
 
   late final AppLifecycleListener _lifecycle;
@@ -276,6 +279,7 @@ class _ViewerPageState extends State<ViewerPage> {
       _dgnWarned = null;
       _newImages.clear();
       _part = null;
+      _recognized = null;
       _solids = null;
     });
     old?.dispose();
@@ -396,11 +400,17 @@ class _ViewerPageState extends State<ViewerPage> {
     }
   }
 
-  /// Opens the page for the selected part, if there is one.
-  Future<bool> _openPart(CadViewController c) async {
-    final part = partIn(c.drawing, c.selection);
-    if (part == null) return false;
+  /// Opens the page for the selected part, if there is one. With [recognize]
+  /// also for another program's solid that is a sheet metal part.
+  Future<bool> _openPart(CadViewController c, {bool recognize = false}) async {
+    var part = partIn(c.drawing, c.selection);
     try {
+      if (part == null && recognize) {
+        final found = recognizePart(c.drawing, c.selection);
+        if (found != null) _recognized = found;
+        part = found?.part;
+      }
+      if (part == null) return false;
       if (part.kind == PartSource.sheetMetalKind) {
         _useSheetMetal(part);
         c.clearSelection();
@@ -424,7 +434,7 @@ class _ViewerPageState extends State<ViewerPage> {
   /// part last worked on when nothing is selected.
   Future<void> _sheetMetal() async {
     final c = _controller;
-    if (c == null || await _openPart(c) || !mounted) return;
+    if (c == null || await _openPart(c, recognize: true) || !mounted) return;
     void needsOutline(String text) => ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
@@ -436,6 +446,9 @@ class _ViewerPageState extends State<ViewerPage> {
       // Undo or another edit may have changed it in the drawing.
       if (partWithId(c.drawing, _part!.source.id) case final now?) {
         _useSheetMetal(now);
+      } else if (_recognized case final r?
+          when r.part.id == _part!.source.id && r.isIn(c.drawing)) {
+        _useSheetMetal(r.part);
       }
     } else {
       final SheetMetalModel? next;
@@ -473,7 +486,7 @@ class _ViewerPageState extends State<ViewerPage> {
     );
     if (!mounted || _controller != c) return;
     if (_part case final m? when keepsParts(c.drawing)) {
-      keepPart(c, m.source, label: _l.sheetMetal);
+      keepPart(c, m.source, label: _l.sheetMetal, recognized: _recognized);
       m.markSaved(m.part);
     }
     setState(() {}); // the unsaved state may have changed
@@ -1356,6 +1369,7 @@ class _ViewerPageState extends State<ViewerPage> {
       _name = null;
       _error = null;
       _part = null;
+      _recognized = null;
       _solids = null;
     });
     old?.dispose();

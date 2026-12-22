@@ -33,12 +33,73 @@ bool _shown(CadDrawing d, String block) =>
       ),
     );
 
+/// Another program's solid, and the part that has its shape.
+class RecognizedPart {
+  const RecognizedPart(this.block, this.part);
+
+  /// What the drawing has until the part is changed.
+  final CadBlock block;
+  final PartSource part;
+
+  /// Whether [d] still shows the solid, and not the part.
+  bool isIn(CadDrawing d) =>
+      identical(d.block(block.name), block) && _shown(d, block.name);
+}
+
+/// The sheet metal part with the shape of the solid among [entities], such as
+/// one made in nanoCAD, or null when a single solid isn't there. Throws a
+/// [SheetMetalException] when it has another shape.
+RecognizedPart? recognizePart(CadDrawing d, Iterable<CadEntity> entities) {
+  final solids = {
+    for (final e in entities)
+      if (e is CadInsert)
+        if (d.block(e.block) case final b? when b.hasSurfaces) b,
+  };
+  if (solids.length != 1) return null;
+  final block = solids.first;
+  final found = recognizeSheetMetal(
+    block.surfaces,
+    tolerance: 0.01 * unitsPerMm(d.units),
+  );
+  final part = found.part;
+  if (part == null) throw SheetMetalException(found.problem!.reason);
+  return RecognizedPart(
+    block,
+    PartSource.sheetMetal(part, units: d.units).copyWith(frame: found.frame),
+  );
+}
+
 /// Puts [part] into the drawing of [c] as one step to undo: in place of the
-/// one with its id, wherever that is shown, or else to the right of
-/// everything. Not a step when it is there already as it is. Selects it when
-/// nothing else is.
-void keepPart(CadViewController c, PartSource part, {required String label}) {
+/// one with its id, wherever that is shown, or of the solid it was
+/// [recognized] in, or else to the right of everything. Not a step when it
+/// is there already as it is. Selects it when nothing else is.
+void keepPart(
+  CadViewController c,
+  PartSource part, {
+  required String label,
+  RecognizedPart? recognized,
+}) {
   final d = c.drawing;
+  if (recognized != null &&
+      recognized.part.id == part.id &&
+      recognized.isIn(d)) {
+    final solid = recognized.block;
+    if (recognized.part.encode() != part.encode()) {
+      final props = solid.entities.firstOrNull?.props;
+      final block = part.block(
+        solid.name,
+        props: props ?? const CadEntityProps(),
+      );
+      c.session.redefine([?block], label: label);
+    }
+    if (c.selection.isEmpty) {
+      final shown = c.entities.where(
+        (e) => e is CadInsert && d.block(e.block)?.name == solid.name,
+      );
+      c.select([...shown.take(1)]);
+    }
+    return;
+  }
   final old = partWithId(d, part.id);
   if (old != null) {
     if (old.encode() != part.encode()) {
