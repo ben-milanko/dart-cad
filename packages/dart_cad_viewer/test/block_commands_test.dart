@@ -1,7 +1,10 @@
 import 'dart:ui' show Offset, Size;
 
+import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/widgets.dart' show Directionality, TextDirection;
 import 'package:flutter_test/flutter_test.dart';
 
 CadViewController _controller([CadDrawing? drawing]) {
@@ -299,6 +302,200 @@ void main() {
       c.commandInput('');
       expect(c.command, isNull);
       expect(c.entities, hasLength(1));
+    });
+  });
+
+  group('the block editor', () {
+    CadLine line(double x0, double y0, double x1, double y1) => CadLine(
+      const CadEntityProps(),
+      start: CadVec3(x0, y0),
+      end: CadVec3(x1, y1),
+    );
+    CadInsert ref(String block, [double x = 0]) => CadInsert(
+      const CadEntityProps(),
+      block: block,
+      position: CadVec3(x, 0),
+    );
+
+    /// Two houses, each with a door in it.
+    CadViewController houses() => _controller(
+      CadDrawing(
+        blocks: {
+          'Door': CadBlock('Door', entities: [line(0, 0, 10, 0)]),
+          'House': CadBlock(
+            'House',
+            entities: [line(0, 0, 0, 50), ref('Door')],
+          ),
+          'Site': CadBlock('Site', isXref: true, xrefPath: 'site.dwg'),
+        },
+        modelSpace: [ref('House'), ref('House', 100)],
+      ),
+    );
+
+    test('changes a block wherever it is, and goes back to the view', () {
+      final c = houses()
+        ..zoomExtents()
+        ..zoomBy(3);
+      final (center, scale) = (c.center, c.scale);
+      final width = c.displayList.bounds.maxX;
+      expect(c.editBlock('house'), isTrue);
+      expect(c.space, const CadBlockSpace('HOUSE'));
+      expect(c.space.hashCode, const CadBlockSpace('HOUSE').hashCode);
+      expect('${c.space}', 'House');
+      expect(spaceLabel(c.space, cadEnglish), 'Block: House');
+      expect(c.editedBlock, same(c.drawing.block('House')));
+      expect(c.layout, isNull);
+      expect(c.entities, hasLength(2));
+      // The same one again changes nothing.
+      expect(c.editBlock('House'), isTrue);
+
+      // One inside it, then back out by one each time.
+      expect(c.editBlock('Door'), isTrue);
+      c.addEntities([line(0, 0, 40, 0)]);
+      c.closeBlock();
+      expect(c.editedBlock!.name, 'House');
+      c.closeBlock();
+      expect(c.space, const CadModelSpace());
+      expect((c.center, c.scale), (center, scale));
+      expect(c.displayList.bounds.maxX, closeTo(width + 30, 1e-6));
+      c.closeBlock();
+      expect(c.space, const CadModelSpace());
+      c.undo();
+      expect(c.displayList.bounds.maxX, closeTo(width, 1e-6));
+    });
+
+    test("opens only this drawing's own blocks", () {
+      final c = houses();
+      expect(c.editBlock('Gate'), isFalse);
+      expect(c.editBlock('Site'), isFalse);
+      expect(c.canEditBlock(ref('door')), isTrue);
+      expect(c.canEditBlock(ref('Site')), isFalse);
+      expect(c.canEditBlock(ref('Gate')), isFalse);
+      expect(c.canEditBlock(line(0, 0, 1, 1)), isFalse);
+      expect(c.space, const CadModelSpace());
+      // Shown some other way, closing goes to the model.
+      c.space = const CadBlockSpace('Door');
+      c.closeBlock();
+      expect(c.space, const CadModelSpace());
+    });
+
+    test('BEDIT takes the selected block or a name, BCLOSE leaves', () {
+      final c = houses();
+      c.select([c.entities.first]);
+      c.runCommand('BE');
+      expect(c.command, isNull);
+      expect(c.editedBlock!.name, 'House');
+      expect(c.history, isNot(contains(cadEnglish.historyCancel)));
+      c.runCommand('BC');
+      expect(c.command, isNull);
+      expect(c.editedBlock, isNull);
+
+      c.select([]);
+      c.runCommand('BEDIT');
+      expect(c.command!.prompt, 'Enter the name of the block to edit');
+      expect(c.command!.options, ['Door', 'House']);
+      c.commandInput('Gate');
+      expect(c.history.last, 'There is no block "Gate".');
+      c.commandInput('door');
+      expect(c.command, isNull);
+      expect(c.editedBlock!.name, 'Door');
+      c.runCommand('BCLOSE');
+      expect(c.space, const CadModelSpace());
+    });
+
+    test('undo that takes the block away leaves the editor', () {
+      final c = _controller();
+      c.addEntities([line(0, 0, 10, 0)], select: true);
+      c.makeBlock('Door', CadVec3.zero);
+      c.addEntities([line(0, 0, 5, 5)], select: true);
+      c.makeBlock('Lock', CadVec3.zero);
+      // The lock is opened from the door, which goes with it.
+      c.editBlock('Door');
+      c.editBlock('Lock');
+      while (c.session.canUndo) {
+        c.undo();
+      }
+      expect(c.drawing.blocks, isEmpty);
+      expect(c.space, const CadModelSpace());
+      expect(c.entities, isEmpty);
+    });
+
+    test('a block never gets into itself', () {
+      final c = houses();
+      final clip = CadClipboard(c.drawing, [c.entities.first]);
+      c.editBlock('Door');
+      c.paste(clip, CadMatrix.identity);
+      expect(c.history.last, 'Block "Door" can\'t contain itself.');
+      expect(c.entities, hasLength(1));
+
+      c.runCommand('INSERT');
+      expect(c.command!.options, isEmpty);
+      c.enter();
+
+      c.select(c.entities);
+      c.runCommand('BLOCK');
+      c.commandInput('door');
+      expect(c.history.last, 'Block "door" can\'t contain itself.');
+      c.commandInput('');
+
+      // The other way round is fine.
+      c
+        ..closeBlock()
+        ..editBlock('House')
+        ..runCommand('INSERT');
+      expect(c.command!.options, ['Door']);
+      _type(c, ['Door', '5,5']);
+      expect(c.entities, hasLength(3));
+    });
+
+    test('ATTSYNC gives placed blocks the attributes there are now', () {
+      final c = houses();
+      c.select([c.entities.first]);
+      c.runCommand('ATTSYNC');
+      expect(c.history.last, 'Nothing to update.');
+
+      c.editBlock('House');
+      c.runCommand('ATTDEF');
+      _type(c, ['NO', 'Number?', '7', '2,3', '1', '0']);
+      c.runCommand('ATTSYNC');
+      expect(c.history.last, '2 placed blocks updated.');
+      expect(c.session.undoLabel, 'Update attributes');
+      c.closeBlock();
+      expect(
+        [
+          for (final e in c.entities.cast<CadInsert>())
+            (e.attributes.single.text, e.attributes.single.position.x),
+        ],
+        [('7', 2.0), ('7', 102.0)],
+      );
+
+      // The selection carries on with the new versions.
+      c.select([c.entities.last]);
+      c.updateAttributes(c.drawing.block('House')!);
+      expect(c.selection.single, same(c.entities.last));
+
+      c.select([]);
+      c.runCommand('ATTSYNC');
+      expect(
+        c.command!.prompt,
+        startsWith('Enter the name of the block whose'),
+      );
+      c.commandInput('');
+      expect(c.command, isNull);
+    });
+
+    testWidgets('marks the base point', (t) async {
+      final c = houses();
+      await t.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: CadView(controller: c),
+        ),
+      );
+      c.editBlock('Door');
+      await t.pump();
+      expect(t.takeException(), isNull);
+      expect(c.editedBlock, isNotNull);
     });
   });
 }

@@ -40,6 +40,20 @@ class CadLayoutSpace extends CadSpace {
   String toString() => layout.name;
 }
 
+/// The contents of a block, for editing. Changes show wherever the block is
+/// placed.
+class CadBlockSpace extends CadSpace {
+  const CadBlockSpace(this.name);
+  final String name;
+  @override
+  bool operator ==(Object other) =>
+      other is CadBlockSpace && other.name.toUpperCase() == name.toUpperCase();
+  @override
+  int get hashCode => name.toUpperCase().hashCode;
+  @override
+  String toString() => name;
+}
+
 /// What a primary drag or tap does in a [CadView].
 enum CadTool {
   /// Click selects, a mouse drag selects with a window (left to right) or
@@ -206,12 +220,80 @@ class CadViewController extends ChangeNotifier {
   CadSpace get space => _space;
   set space(CadSpace value) {
     if (value == _space) return;
+    if (value is! CadBlockSpace) _outside.clear();
     _space = value;
     _cancelCommand();
     _selection = [];
     _rebuild();
     _fitPending = true;
     notifyListeners();
+  }
+
+  /// What was shown before each block that was opened from it, with the
+  /// centre and scale of the view.
+  final _outside = <(CadSpace, Offset, double)>[];
+
+  /// The block being edited, or null.
+  CadBlock? get editedBlock => switch (_space) {
+    CadBlockSpace(:final name) => drawing.block(name),
+    _ => null,
+  };
+
+  /// Whether [e] refers to a block [editBlock] opens.
+  bool canEditBlock(CadEntity e) =>
+      editable &&
+      e is CadInsert &&
+      insertableBlocks(drawing).contains(drawing.block(e.block));
+
+  /// Shows what the block [name] holds, to edit it. False when there is no
+  /// such block, or it isn't this drawing's to change.
+  bool editBlock(String name) {
+    final block = drawing.block(name);
+    if (!editable || !insertableBlocks(drawing).contains(block)) return false;
+    final from = (_space, _center, _scale);
+    final target = CadBlockSpace(block!.name);
+    if (target == _space) return true;
+    space = target;
+    _outside.add(from);
+    return true;
+  }
+
+  /// Leaves the block being edited for what was shown before it, as it was.
+  void closeBlock() {
+    if (_space is! CadBlockSpace) return;
+    while (_outside.isNotEmpty) {
+      final (before, center, scale) = _outside.removeLast();
+      // Undo can take away a block that was open.
+      if (before case CadBlockSpace(:final name)
+          when before == _space || drawing.block(name) == null) {
+        continue;
+      }
+      space = before;
+      _fitPending = false;
+      _center = center;
+      _scale = scale;
+      notifyListeners();
+      return;
+    }
+    space = const CadModelSpace();
+  }
+
+  /// Whether putting [added] into the current space would make the block
+  /// being edited contain itself.
+  bool wouldNest(Iterable<CadEntity> added) => switch (_space) {
+    CadBlockSpace(:final name) => showsBlock(drawing, added, name),
+    _ => false,
+  };
+
+  /// Gives every reference of [block] the attributes the block defines now,
+  /// keeping their values. Returns how many there are.
+  int updateAttributes(CadBlock block) {
+    final swap = syncAttributes(block, session.allEntities);
+    if (swap.isEmpty) return 0;
+    _selection = [for (final e in _selection) swap[e] ?? e];
+    swap.forEach(_followPrevious);
+    session.replaceEverywhere(swap, label: strings.commandUpdateAttributes);
+    return swap.length;
   }
 
   /// When [e] is a reference to a space of this drawing (a DGN sheet
@@ -292,7 +374,7 @@ class CadViewController extends ChangeNotifier {
   /// The layout shown, or null in model space.
   CadLayout? get layout => switch (_space) {
     CadLayoutSpace(:final layout) => layout,
-    CadModelSpace() => null,
+    CadModelSpace() || CadBlockSpace() => null,
   };
 
   /// The sheet of paper the current layout is plotted on, in its units, and
@@ -584,6 +666,9 @@ class CadViewController extends ChangeNotifier {
     _displayList = switch (_space) {
       CadModelSpace() => b.buildModel(),
       CadLayoutSpace(:final layout) => b.buildLayout(layout),
+      CadBlockSpace(:final name) => b.buildBlock(
+        drawing.block(name) ?? CadBlock(name),
+      ),
     };
     _listChanged();
   }
@@ -686,7 +771,7 @@ class CadViewController extends ChangeNotifier {
       final u? when (u * 25.4 - 1).abs() < 1e-9 => 'in',
       _ => '',
     },
-    CadModelSpace() => switch (drawing.units) {
+    CadModelSpace() || CadBlockSpace() => switch (drawing.units) {
       CadUnits.unitless => '',
       CadUnits.inches => 'in',
       CadUnits.feet => 'ft',
@@ -729,7 +814,7 @@ class CadViewController extends ChangeNotifier {
 
     final u = unitLabel;
     if (u.isEmpty) return number(v);
-    final (String, double)? big = _space is! CadModelSpace
+    final (String, double)? big = _space is CadLayoutSpace
         ? null
         : switch (drawing.units) {
             CadUnits.millimeters => ('m', 1e6),
@@ -1124,6 +1209,11 @@ class CadViewController extends ChangeNotifier {
   void _edited() {
     if (editable) _layerVisible.clear();
     _usedLayers = null;
+    if (_space is CadBlockSpace && editedBlock == null) {
+      // Undo took away the block being edited.
+      closeBlock();
+      return;
+    }
     final layerChange = session.lastLayerChange;
     // What takes the place of a hidden object is hidden too. The old ones
     // stay in the set, for undo.
@@ -1246,11 +1336,11 @@ class CadViewController extends ChangeNotifier {
   /// The entity list of the current space.
   List<CadEntity> get entities => _entitiesOf(_space);
 
-  List<CadEntity> _entitiesOf(CadSpace space) =>
-      session.entitiesOf(switch (space) {
-        CadModelSpace() => null,
-        CadLayoutSpace(:final layout) => layout,
-      });
+  List<CadEntity> _entitiesOf(CadSpace space) => switch (space) {
+    CadModelSpace() => session.entitiesOf(null),
+    CadLayoutSpace(:final layout) => session.entitiesOf(layout),
+    CadBlockSpace(:final name) => drawing.block(name)?.entities ?? [],
+  };
 
   CadPickIndex? _pickIndex;
   CadPickIndex get _pick => _pickIndex ??= CadPickIndex(_displayList);
@@ -1823,6 +1913,10 @@ class CadViewController extends ChangeNotifier {
   void paste(CadClipboard clip, CadMatrix m, {String? label}) {
     if (clip.entities.isEmpty) return;
     final (es, define) = clip.pasteInto(drawing);
+    if (wouldNest([...es, for (final b in define.blocks) ...b.entities])) {
+      note(strings.noteBlockInItself(editedBlock!.name));
+      return;
+    }
     final out = transformEntities(es, m);
     session.change(
       entities,
@@ -2044,7 +2138,7 @@ class CadViewController extends ChangeNotifier {
     _endPicking();
     _removing = false;
     if (_command == null) return;
-    _log(strings.historyCancel);
+    if (!_command!.done) _log(strings.historyCancel);
     _command = null;
   }
 
