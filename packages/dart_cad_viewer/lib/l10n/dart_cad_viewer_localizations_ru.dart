@@ -1833,4 +1833,35 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get promptRectSide =>
       'Щёлкните с той стороны от угла, где будет прямоугольник';
+
+  @override
+  String get keywordTwoTangents => '2 касания, радиус';
+
+  @override
+  String get keywordThreeTangents => '3 касания';
+
+  @override
+  String get promptTangentFirst =>
+      'Выберите первый объект, которого касается круг';
+
+  @override
+  String get promptTangentSecond =>
+      'Выберите второй объект, которого касается круг';
+
+  @override
+  String get promptTangentThird =>
+      'Выберите третий объект, которого касается круг';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Радиус круга <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'Круг может касаться отрезков, дуг, кругов и 2D-полилиний.';
+
+  @override
+  String get noteNoTangentCircle =>
+      'Нет такого круга, который касается этих объектов.';
 }

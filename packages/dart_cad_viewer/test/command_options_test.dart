@@ -281,7 +281,7 @@ void main() {
       final c = _ctl();
       _type(c, ['C']);
       final cmd = c.command!;
-      expect(cmd.keywords, ['3P', '2P']);
+      expect(cmd.keywords, ['3P', '2P', 'Ttr', '3T']);
       // A digit isn't an option.
       expect(c.commandInput('3'), isFalse);
       _type(c, ['3P']);

@@ -531,5 +531,13 @@
   "promptRectArea": "직사각형의 면적 입력",
   "promptRectWidth": "직사각형의 폭 지정",
   "promptRectHeight": "직사각형의 높이 지정",
-  "promptRectSide": "구석을 기준으로 직사각형을 놓을 쪽을 클릭"
+  "promptRectSide": "구석을 기준으로 직사각형을 놓을 쪽을 클릭",
+  "keywordTwoTangents": "접선 2개, 반지름",
+  "keywordThreeTangents": "접선 3개",
+  "promptTangentFirst": "원이 접할 첫 번째 객체 선택",
+  "promptTangentSecond": "원이 접할 두 번째 객체 선택",
+  "promptTangentThird": "원이 접할 세 번째 객체 선택",
+  "promptTangentRadius": "원의 반지름 지정 <{radius}>",
+  "noteTangentUnsupported": "원은 선, 호, 원, 2D 폴리선에 접할 수 있습니다.",
+  "noteNoTangentCircle": "이 객체들에 접하는 그런 원이 없습니다."
 }

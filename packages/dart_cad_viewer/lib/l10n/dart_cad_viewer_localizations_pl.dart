@@ -1841,4 +1841,32 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get promptRectSide =>
       'Kliknij po tej stronie narożnika, po której ma leżeć prostokąt';
+
+  @override
+  String get keywordTwoTangents => '2 styczne, promień';
+
+  @override
+  String get keywordThreeTangents => '3 styczne';
+
+  @override
+  String get promptTangentFirst => 'Wybierz pierwszy obiekt styczny do okręgu';
+
+  @override
+  String get promptTangentSecond => 'Wybierz drugi obiekt styczny do okręgu';
+
+  @override
+  String get promptTangentThird => 'Wybierz trzeci obiekt styczny do okręgu';
+
+  @override
+  String promptTangentRadius(String radius) {
+    return 'Określ promień okręgu <$radius>';
+  }
+
+  @override
+  String get noteTangentUnsupported =>
+      'Okrąg może być styczny do linii, łuków, okręgów i polilinii 2D.';
+
+  @override
+  String get noteNoTangentCircle =>
+      'Żaden taki okrąg nie jest styczny do tych obiektów.';
 }

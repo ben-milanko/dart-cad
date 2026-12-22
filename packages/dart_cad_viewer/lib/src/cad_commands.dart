@@ -782,7 +782,7 @@ class PolylineCommand extends CadCommand {
   }
 }
 
-enum _CircleBy { center, twoPoints, threePoints }
+enum _CircleBy { center, twoPoints, threePoints, twoTangents, threeTangents }
 
 /// CIRCLE by centre and radius or diameter, by the two ends of a
 /// diameter, or through three points.
@@ -794,6 +794,15 @@ class CircleCommand extends CadCommand {
 
   /// The centre, or the points on the circle so far.
   final _pts = <Offset>[];
+
+  /// What the circle has to touch, and where each was picked.
+  final _tangents = <CadTangent>[];
+
+  bool get _touches =>
+      _by == _CircleBy.twoTangents || _by == _CircleBy.threeTangents;
+
+  /// Both objects are picked and the radius is wanted.
+  bool get _asksRadius => _by == _CircleBy.twoTangents && _tangents.length == 2;
 
   bool get _hasCenter => _by == _CircleBy.center && _pts.isNotEmpty;
 
@@ -815,20 +824,63 @@ class CircleCommand extends CadCommand {
       1 => s.promptCircleSecond,
       _ => s.promptCircleThird,
     },
+    _ when _asksRadius => s.promptTangentRadius(c.formatLength(_tangentRadius)),
+    _ => switch (_tangents.length) {
+      0 => s.promptTangentFirst,
+      1 => s.promptTangentSecond,
+      _ => s.promptTangentThird,
+    },
   };
 
   @override
   List<String> get keywords => _by != _CircleBy.center
       ? const []
       : _pts.isEmpty
-      ? const ['3P', '2P']
+      ? const ['3P', '2P', 'Ttr', '3T']
       : _diameter
       ? const []
       : const ['Diameter'];
 
   /// A digit alone is a number, not an option.
   @override
-  String keyFor(String name) => name.endsWith('P') ? name : super.keyFor(name);
+  String keyFor(String name) =>
+      name.startsWith(RegExp(r'\d')) ? name : super.keyFor(name);
+
+  @override
+  bool get picksObjects => _touches && !_asksRadius;
+
+  /// The last radius, or else one that suits where the objects were picked.
+  double get _tangentRadius {
+    final [(_, a), (_, b)] = _tangents;
+    return c.circleRadius ??
+        math.max((Offset(a.$1, a.$2) - Offset(b.$1, b.$2)).distance / 2, 1e-6);
+  }
+
+  /// The line, arc or circle at [p] and the point itself.
+  CadTangent? _tangentAt(Offset p) {
+    final e = c.entityAt(p);
+    if (e == null || e is CadPolyline && e.is3d) return null;
+    final at = (p.dx, p.dy);
+    final curve = curveAt(e, at);
+    return curve == null ? null : (curve, at);
+  }
+
+  void _pickTangent(Offset p) {
+    final t = _tangentAt(p);
+    if (t == null) {
+      if (c.entityAt(p) != null) c.note(s.noteTangentUnsupported);
+      return;
+    }
+    if (_tangents.length < 2) {
+      _tangents.add(t);
+      return;
+    }
+    _makeTangent(circleTangentToThree(_tangents[0], _tangents[1], t));
+  }
+
+  void _makeTangent(({double x, double y, double r})? circle) => circle == null
+      ? c.note(s.noteNoTangentCircle)
+      : _make((Offset(circle.x, circle.y), circle.r));
 
   @override
   bool keyword(String k) {
@@ -838,6 +890,10 @@ class CircleCommand extends CadCommand {
         _by = _CircleBy.twoPoints;
       case '3P':
         _by = _CircleBy.threePoints;
+      case 'T':
+        _by = _CircleBy.twoTangents;
+      case '3T':
+        _by = _CircleBy.threeTangents;
       default:
         _diameter = true;
     }
@@ -856,12 +912,17 @@ class CircleCommand extends CadCommand {
       _CircleBy.twoPoints => ((a + p) / 2, d / 2),
       _CircleBy.threePoints =>
         _pts.length < 2 ? null : circleThrough(a, _pts[1], p),
+      _CircleBy.twoTangents || _CircleBy.threeTangents => null,
     };
     return circle == null || circle.$2 <= 0 ? null : circle;
   }
 
   @override
   void point(Offset p) {
+    if (_touches) {
+      if (picksObjects) _pickTangent(p);
+      return;
+    }
     if (_pts.isEmpty || (_by == _CircleBy.threePoints && _pts.length < 2)) {
       if (p != _pts.lastOrNull) _pts.add(p);
       return;
@@ -875,11 +936,26 @@ class CircleCommand extends CadCommand {
     c.addEntities([
       CadCircle(c.newProps, center: _v(center), radius: radius),
     ], label: s.commandCircle);
+    c.circleRadius = radius;
     finish();
   }
 
   @override
+  void enter() {
+    if (_asksRadius) {
+      value(_tangentRadius);
+    } else {
+      super.enter();
+    }
+  }
+
+  @override
   bool value(double v) {
+    if (_touches) {
+      if (!_asksRadius || v <= 0) return false;
+      _makeTangent(circleTangentTo(_tangents[0], _tangents[1], v));
+      return true;
+    }
     if (!_hasCenter) return super.value(v);
     if (v > 0) _make((_pts.first, _diameter ? v / 2 : v));
     return true;
@@ -887,6 +963,20 @@ class CircleCommand extends CadCommand {
 
   @override
   List<CadEntity> preview(Offset cursor) {
+    if (_by == _CircleBy.threeTangents && _tangents.length == 2) {
+      final third = _tangentAt(cursor);
+      final made = third == null
+          ? null
+          : circleTangentToThree(_tangents[0], _tangents[1], third);
+      return [
+        if (made != null)
+          CadCircle(
+            c.newProps,
+            center: CadVec3(made.x, made.y),
+            radius: made.r,
+          ),
+      ];
+    }
     final from = base;
     if (from == null) return const [];
     final circle = _circle(cursor);

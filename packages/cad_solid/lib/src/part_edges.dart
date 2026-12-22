@@ -74,11 +74,11 @@ List<PartEdge> partEdges(TriMesh mesh) {
 List<(int, int)> _tangents(TriMesh mesh, Set<(int, int)> sharp) {
   final first = <int, CadVec3>{};
   final curved = <int>{};
-  final normals = [for (var i = 0; i < mesh.triangleCount; i++) mesh.normal(i)];
+  final normals = mesh.normals;
   for (final (i, face) in mesh.faces.indexed) {
-    final n = normals[i];
-    if (n.length == 0) continue;
-    if ((first[face] ??= n).dot(n) < 1 - 1e-9) curved.add(face);
+    if ((first[face] ??= normals[i]).dot(normals[i]) < 1 - 1e-9) {
+      curved.add(face);
+    }
   }
   return [
     for (final MapEntry(:key, :value) in mesh.edgeTriangles().entries)

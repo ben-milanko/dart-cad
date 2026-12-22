@@ -531,5 +531,13 @@
   "promptRectArea": "Enter area of the rectangle",
   "promptRectWidth": "Specify width of the rectangle",
   "promptRectHeight": "Specify height of the rectangle",
-  "promptRectSide": "Click on the side of the corner where the rectangle goes"
+  "promptRectSide": "Click on the side of the corner where the rectangle goes",
+  "keywordTwoTangents": "2 tangents, radius",
+  "keywordThreeTangents": "3 tangents",
+  "promptTangentFirst": "Select first object the circle touches",
+  "promptTangentSecond": "Select second object the circle touches",
+  "promptTangentThird": "Select third object the circle touches",
+  "promptTangentRadius": "Specify radius of circle <{radius}>",
+  "noteTangentUnsupported": "A circle can touch lines, arcs, circles and 2D polylines.",
+  "noteNoTangentCircle": "No such circle touches these objects."
 }

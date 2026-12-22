@@ -531,5 +531,13 @@
   "promptRectArea": "Entrez l'aire du rectangle",
   "promptRectWidth": "Spécifiez la largeur du rectangle",
   "promptRectHeight": "Spécifiez la hauteur du rectangle",
-  "promptRectSide": "Cliquez du côté du coin où placer le rectangle"
+  "promptRectSide": "Cliquez du côté du coin où placer le rectangle",
+  "keywordTwoTangents": "2 tangentes, rayon",
+  "keywordThreeTangents": "3 tangentes",
+  "promptTangentFirst": "Choisissez le premier objet que touche le cercle",
+  "promptTangentSecond": "Choisissez le deuxième objet que touche le cercle",
+  "promptTangentThird": "Choisissez le troisième objet que touche le cercle",
+  "promptTangentRadius": "Spécifiez le rayon du cercle <{radius}>",
+  "noteTangentUnsupported": "Un cercle peut toucher des lignes, arcs, cercles et polylignes 2D.",
+  "noteNoTangentCircle": "Aucun cercle de ce type ne touche ces objets."
 }
