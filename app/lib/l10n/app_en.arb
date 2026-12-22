@@ -105,6 +105,19 @@
   "@overwriteUnreadable": {
     "description": "In the overwrite warning, when the file is damaged."
   },
+  "dgnUnsaved": "Changes that can't be saved as DGN: {items}",
+  "@dgnUnsaved": {
+    "description": "In the overwrite warning and in a snack bar after saving: edits the DGN file will not have. items is a list of type names with counts, such as LAYOUT ×1.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "dgnCheckFile": "Saving as DGN is new. Check the saved file in MicroStation before you rely on it.",
+  "@dgnCheckFile": {
+    "description": "In the overwrite warning, the first time a DGN is written over."
+  },
   "saveCopy": "Save a copy…",
   "@saveCopy": {
     "description": "Button in the overwrite warning: save under another name, leaving the original alone."
@@ -123,6 +136,10 @@
   },
   "dxfFileType": "DXF drawing",
   "@dxfFileType": {
+    "description": "File type label in the save dialog."
+  },
+  "dgnFileType": "DGN drawing",
+  "@dgnFileType": {
     "description": "File type label in the save dialog."
   },
   "drawingsFileType": "Drawings",
@@ -321,6 +338,10 @@
   "saveAsDxf": "Save as DXF…",
   "@saveAsDxf": {
     "description": "File menu item."
+  },
+  "saveAsDgn": "Save as DGN…",
+  "@saveAsDgn": {
+    "description": "File menu item, for a drawing opened from a DGN."
   },
   "addShxFonts": "Add SHX fonts…",
   "@addShxFonts": {

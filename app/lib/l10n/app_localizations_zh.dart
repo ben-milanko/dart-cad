@@ -83,6 +83,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get overwriteUnreadable => '此文件的部分内容无法读取，将会丢失。';
 
   @override
+  String dgnUnsaved(String items) {
+    return '无法保存为 DGN 的更改：$items';
+  }
+
+  @override
+  String get dgnCheckFile => '保存为 DGN 是新功能。在正式使用之前，请先在 MicroStation 中检查保存的文件。';
+
+  @override
   String get saveCopy => '保存副本…';
 
   @override
@@ -96,6 +104,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dxfFileType => 'DXF 图形';
+
+  @override
+  String get dgnFileType => 'DGN 图形';
 
   @override
   String get drawingsFileType => '图形';
@@ -226,6 +237,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get saveAsDxf => '另存为 DXF…';
+
+  @override
+  String get saveAsDgn => '另存为 DGN…';
 
   @override
   String get addShxFonts => '添加 SHX 字体…';
@@ -1170,6 +1184,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get overwriteUnreadable => '此檔案的部分內容無法讀取，將會遺失。';
 
   @override
+  String dgnUnsaved(String items) {
+    return '無法儲存為 DGN 的變更：$items';
+  }
+
+  @override
+  String get dgnCheckFile => '儲存為 DGN 是新功能。正式使用前，請先在 MicroStation 中檢查儲存的檔案。';
+
+  @override
   String get saveCopy => '儲存副本…';
 
   @override
@@ -1183,6 +1205,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dxfFileType => 'DXF 圖面';
+
+  @override
+  String get dgnFileType => 'DGN 圖面';
 
   @override
   String get drawingsFileType => '圖面';
@@ -1313,6 +1338,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get saveAsDxf => '另存為 DXF…';
+
+  @override
+  String get saveAsDgn => '另存為 DGN…';
 
   @override
   String get addShxFonts => '新增 SHX 字型…';
