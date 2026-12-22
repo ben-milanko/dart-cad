@@ -328,7 +328,7 @@ class _ViewerPageState extends State<ViewerPage> {
         ),
         if (has) ...[
           const PopupMenuDivider(),
-          for (final it in modifyItems)
+          for (final it in modifyItems.where((it) => it.inContextMenu))
             PopupMenuItem(
               value: it.command,
               child: Row(
