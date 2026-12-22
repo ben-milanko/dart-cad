@@ -233,5 +233,17 @@
   "undoEdit": "編輯",
   "undoAdd": "加入",
   "undoProperties": "性質",
-  "undoGripEdit": "掣點編輯"
+  "undoGripEdit": "掣點編輯",
+  "promptAreaObject": "選取封閉物件",
+  "keywordObject": "物件",
+  "noteArea": "面積 {area}，周長 {perimeter}",
+  "noteAreaTotal": "總面積 {area}",
+  "noteAreaNotClosed": "此物件未封閉，因此沒有面積。",
+  "helpArea": "測量面積和周長",
+  "helpFind": "在圖面中尋找文字",
+  "findHint": "尋找文字",
+  "findNoMatches": "沒有相符項目",
+  "findPrevious": "上一個相符項目 (Shift+Enter)",
+  "findNext": "下一個相符項目 (Enter)",
+  "findClose": "關閉 (Esc)"
 }

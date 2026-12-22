@@ -772,4 +772,44 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => '그립 편집';
+
+  @override
+  String get promptAreaObject => '닫힌 객체 선택';
+
+  @override
+  String get keywordObject => '객체';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return '면적 $area, 둘레 $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return '총 면적 $area';
+  }
+
+  @override
+  String get noteAreaNotClosed => '이 객체는 닫혀 있지 않아 면적이 없습니다.';
+
+  @override
+  String get helpArea => '면적과 둘레 측정';
+
+  @override
+  String get helpFind => '도면에서 문자 찾기';
+
+  @override
+  String get findHint => '문자 찾기';
+
+  @override
+  String get findNoMatches => '일치 항목 없음';
+
+  @override
+  String get findPrevious => '이전 항목 (Shift+Enter)';
+
+  @override
+  String get findNext => '다음 항목 (Enter)';
+
+  @override
+  String get findClose => '닫기 (Esc)';
 }

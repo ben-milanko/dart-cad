@@ -786,6 +786,47 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get undoGripEdit => 'Grip edit';
+
+  @override
+  String get promptAreaObject => 'Select a closed object';
+
+  @override
+  String get keywordObject => 'Object';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Area $area, perimeter $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Total area $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'That object isn\'t closed, so it has no area.';
+
+  @override
+  String get helpArea => 'Measure an area and its perimeter';
+
+  @override
+  String get helpFind => 'Find text in the drawing';
+
+  @override
+  String get findHint => 'Find text';
+
+  @override
+  String get findNoMatches => 'No matches';
+
+  @override
+  String get findPrevious => 'Previous match (Shift+Enter)';
+
+  @override
+  String get findNext => 'Next match (Enter)';
+
+  @override
+  String get findClose => 'Close (Esc)';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -1566,6 +1607,47 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get undoGripEdit => 'Grip edit';
+
+  @override
+  String get promptAreaObject => 'Select a closed object';
+
+  @override
+  String get keywordObject => 'Object';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Area $area, perimeter $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Total area $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'That object isn\'t closed, so it has no area.';
+
+  @override
+  String get helpArea => 'Measure an area and its perimeter';
+
+  @override
+  String get helpFind => 'Find text in the drawing';
+
+  @override
+  String get findHint => 'Find text';
+
+  @override
+  String get findNoMatches => 'No matches';
+
+  @override
+  String get findPrevious => 'Previous match (Shift+Enter)';
+
+  @override
+  String get findNext => 'Next match (Enter)';
+
+  @override
+  String get findClose => 'Close (Esc)';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -2346,4 +2428,45 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get undoGripEdit => 'Grip edit';
+
+  @override
+  String get promptAreaObject => 'Select a closed object';
+
+  @override
+  String get keywordObject => 'Object';
+
+  @override
+  String noteArea(String area, String perimeter) {
+    return 'Area $area, perimeter $perimeter';
+  }
+
+  @override
+  String noteAreaTotal(String area) {
+    return 'Total area $area';
+  }
+
+  @override
+  String get noteAreaNotClosed =>
+      'That object isn\'t closed, so it has no area.';
+
+  @override
+  String get helpArea => 'Measure an area and its perimeter';
+
+  @override
+  String get helpFind => 'Find text in the drawing';
+
+  @override
+  String get findHint => 'Find text';
+
+  @override
+  String get findNoMatches => 'No matches';
+
+  @override
+  String get findPrevious => 'Previous match (Shift+Enter)';
+
+  @override
+  String get findNext => 'Next match (Enter)';
+
+  @override
+  String get findClose => 'Close (Esc)';
 }

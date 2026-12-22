@@ -602,4 +602,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editText => 'تحرير النص';
+
+  @override
+  String get cut => 'قص';
 }

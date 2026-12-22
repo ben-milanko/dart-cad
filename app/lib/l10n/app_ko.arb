@@ -151,5 +151,6 @@
   "propPointY": "Y",
   "propExtentsMin": "범위 최소",
   "propExtentsMax": "범위 최대",
-  "editText": "문자 편집"
+  "editText": "문자 편집",
+  "cut": "잘라내기"
 }

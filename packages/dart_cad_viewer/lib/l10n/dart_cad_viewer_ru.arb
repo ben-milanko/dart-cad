@@ -233,5 +233,17 @@
   "undoEdit": "Редактирование",
   "undoAdd": "Добавление",
   "undoProperties": "Свойства",
-  "undoGripEdit": "Редактирование ручками"
+  "undoGripEdit": "Редактирование ручками",
+  "promptAreaObject": "Выберите замкнутый объект",
+  "keywordObject": "Объект",
+  "noteArea": "Площадь {area}, периметр {perimeter}",
+  "noteAreaTotal": "Общая площадь {area}",
+  "noteAreaNotClosed": "Этот объект не замкнут, поэтому у него нет площади.",
+  "helpArea": "Измерить площадь и периметр",
+  "helpFind": "Найти текст в чертеже",
+  "findHint": "Найти текст",
+  "findNoMatches": "Нет совпадений",
+  "findPrevious": "Предыдущее совпадение (Shift+Enter)",
+  "findNext": "Следующее совпадение (Enter)",
+  "findClose": "Закрыть (Esc)"
 }
