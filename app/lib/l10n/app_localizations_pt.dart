@@ -1359,5 +1359,97 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get sketch => 'Esboço';
+
+  @override
+  String get sketchEdit => 'Editar esboço';
+
+  @override
+  String get sketchFinish => 'Concluir';
+
+  @override
+  String get sketchConflict =>
+      'Isso não é compatível com as outras restrições e cotas.';
+
+  @override
+  String get sketchNeedless =>
+      'O esboço já garante isso, então não é necessário.';
+
+  @override
+  String get sketchHintSelect =>
+      'Clique em linhas e pontos para restringi-los, ou arraste-os. Shift adiciona à seleção.';
+
+  @override
+  String get sketchHintLine =>
+      'Clique onde cada linha começa e termina. Esc encerra.';
+
+  @override
+  String get sketchHintRectangle => 'Clique em dois cantos opostos.';
+
+  @override
+  String get sketchHintCircle =>
+      'Clique no centro e depois em um ponto do círculo.';
+
+  @override
+  String get sketchHintArc =>
+      'Clique nas duas extremidades do arco e depois em um ponto dele.';
+
+  @override
+  String get sketchHintFillet =>
+      'Clique em um canto entre duas linhas para arredondá-lo.';
+
+  @override
+  String get sketchHintDimension =>
+      'Clique em uma linha, um círculo ou dois objetos e depois onde fica a cota.';
+
+  @override
+  String get sketchCoincident => 'Coincidente';
+
+  @override
+  String get sketchParallel => 'Paralelo';
+
+  @override
+  String get sketchCollinear => 'Colinear';
+
+  @override
+  String get sketchEqual => 'Igual';
+
+  @override
+  String get sketchSymmetric => 'Simétrico';
+
+  @override
+  String get sketchConcentric => 'Concêntrico';
+
+  @override
+  String get sketchFixed => 'Fixo';
+
+  @override
+  String get sketchConstruction => 'Construção';
+
+  @override
+  String get sketchConstraints => 'Restrições';
+
+  @override
+  String get sketchPickFirst =>
+      'Selecione linhas, círculos ou pontos para restringi-los.';
+
+  @override
+  String get sketchDimensions => 'Cotas';
+
+  @override
+  String get sketchDefined => 'Totalmente definido';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ainda há $count tamanhos ou posições livres',
+      one: 'Ainda há 1 tamanho ou posição livre',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get viewPerspective => 'Perspetiva';
 }

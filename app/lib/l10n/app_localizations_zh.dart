@@ -1338,6 +1338,88 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get sketch => '草图';
+
+  @override
+  String get sketchEdit => '编辑草图';
+
+  @override
+  String get sketchFinish => '完成';
+
+  @override
+  String get sketchConflict => '这与其他约束和尺寸无法同时成立。';
+
+  @override
+  String get sketchNeedless => '草图已满足此条件，无需添加。';
+
+  @override
+  String get sketchHintSelect => '单击直线和点以添加约束，或拖动它们。按住 Shift 可添加到选择。';
+
+  @override
+  String get sketchHintLine => '单击每条直线的起点和终点。按 Esc 结束。';
+
+  @override
+  String get sketchHintRectangle => '单击两个对角点。';
+
+  @override
+  String get sketchHintCircle => '单击圆心，然后单击圆上一点。';
+
+  @override
+  String get sketchHintArc => '单击圆弧的两个端点，然后单击弧上一点。';
+
+  @override
+  String get sketchHintFillet => '单击两条直线之间的角以倒圆。';
+
+  @override
+  String get sketchHintDimension => '单击一条直线、一个圆或两个对象，然后单击尺寸位置。';
+
+  @override
+  String get sketchCoincident => '重合';
+
+  @override
+  String get sketchParallel => '平行';
+
+  @override
+  String get sketchCollinear => '共线';
+
+  @override
+  String get sketchEqual => '相等';
+
+  @override
+  String get sketchSymmetric => '对称';
+
+  @override
+  String get sketchConcentric => '同心';
+
+  @override
+  String get sketchFixed => '固定';
+
+  @override
+  String get sketchConstruction => '构造线';
+
+  @override
+  String get sketchConstraints => '约束';
+
+  @override
+  String get sketchPickFirst => '选择直线、圆或点以添加约束。';
+
+  @override
+  String get sketchDimensions => '尺寸';
+
+  @override
+  String get sketchDefined => '已完全定义';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个尺寸或位置未确定',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get viewPerspective => '透视';
 }
 
@@ -2668,6 +2750,88 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String picturesNotSaved(String files) {
     return '檔案中不含 PDF 的以下影像：$files';
+  }
+
+  @override
+  String get sketch => '草圖';
+
+  @override
+  String get sketchEdit => '編輯草圖';
+
+  @override
+  String get sketchFinish => '完成';
+
+  @override
+  String get sketchConflict => '這與其他約束和尺寸無法同時成立。';
+
+  @override
+  String get sketchNeedless => '草圖已滿足此條件，不需要新增。';
+
+  @override
+  String get sketchHintSelect => '按一下直線和點以加上約束，或拖曳它們。按住 Shift 可加入選取。';
+
+  @override
+  String get sketchHintLine => '按一下每條直線的起點和終點。按 Esc 結束。';
+
+  @override
+  String get sketchHintRectangle => '按一下兩個對角點。';
+
+  @override
+  String get sketchHintCircle => '按一下圓心，再按一下圓上一點。';
+
+  @override
+  String get sketchHintArc => '按一下圓弧的兩個端點，再按一下弧上一點。';
+
+  @override
+  String get sketchHintFillet => '按一下兩條直線之間的角以倒圓角。';
+
+  @override
+  String get sketchHintDimension => '按一下一條直線、一個圓或兩個物件，再按一下尺寸位置。';
+
+  @override
+  String get sketchCoincident => '重合';
+
+  @override
+  String get sketchParallel => '平行';
+
+  @override
+  String get sketchCollinear => '共線';
+
+  @override
+  String get sketchEqual => '相等';
+
+  @override
+  String get sketchSymmetric => '對稱';
+
+  @override
+  String get sketchConcentric => '同心';
+
+  @override
+  String get sketchFixed => '固定';
+
+  @override
+  String get sketchConstruction => '建構線';
+
+  @override
+  String get sketchConstraints => '約束';
+
+  @override
+  String get sketchPickFirst => '選取直線、圓或點以加上約束。';
+
+  @override
+  String get sketchDimensions => '尺寸';
+
+  @override
+  String get sketchDefined => '已完全定義';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '還有 $count 個尺寸或位置未確定',
+    );
+    return '$_temp0';
   }
 
   @override

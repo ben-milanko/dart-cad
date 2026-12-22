@@ -6,6 +6,7 @@ import 'dimension.dart';
 import 'dimension_link.dart';
 import 'entity_ops.dart';
 import 'hatch_link.dart';
+import 'leader.dart';
 
 class _Step {
   _Step(this.label, this.redo, this.undo, [this.forward, this.backward])
@@ -229,8 +230,9 @@ class CadEditSession {
   /// their place in draw order. [define] and [blocks] are names the new
   /// entities use and the drawing doesn't have yet; a block of a name it has
   /// takes the place of that one. Hatches follow the
-  /// objects they fill (see [followBoundaries]), and dimensions those they
-  /// are attached to (see [followObjects]).
+  /// objects they fill (see [followBoundaries]), dimensions those they
+  /// are attached to (see [followObjects]), and leaders and their notes each
+  /// other (see [followNotes]).
   void change(
     List<CadEntity> list, {
     String label = 'Edit',
@@ -262,7 +264,15 @@ class CadEditSession {
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
     final gone = Set<CadEntity>.identity()..addAll(remove);
     final added = add.toList();
+    final notes = followNotes(list, replace: swap, remove: gone, moved: moved);
     final followed = Map<CadEntity, CadEntity>.identity()
+      ..addAll({
+        for (final MapEntry(:key, :value) in notes.entries)
+          swap[key] ?? key: value,
+      });
+    // First, as something can be attached to a note.
+    swap.addAll(notes);
+    followed
       ..addAll(
         followBoundaries(
           list,
@@ -369,6 +379,53 @@ class CadEditSession {
         },
         redrawAll ? null : CadEditChange(list, out, into),
         redrawAll ? null : CadEditChange(list, into, out),
+      ),
+    );
+  }
+
+  /// Puts [blocks] in the drawing in place of those with their names, and
+  /// swaps the entities in [replace], given by the list they are in, as one
+  /// step. For what is made from something else, such as the views of a part.
+  void redefine(
+    List<CadBlock> blocks, {
+    String label = 'Edit',
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> replace = const {},
+  }) {
+    final plans = [
+      for (final MapEntry(key: list, value: swaps) in replace.entries)
+        ?_plan(list, replace: swaps, remove: const [], add: const []),
+    ];
+    if (blocks.isEmpty && plans.isEmpty) return;
+    for (final swaps in replace.values) {
+      swaps.forEach(recordReplacement);
+    }
+    lastFollowed = const {};
+    final old = {for (final b in blocks) b.name: drawing.blocks[b.name]};
+    _push(
+      _Step(
+        label,
+        () {
+          for (final b in blocks) {
+            drawing.blocks[b.name] = b;
+          }
+          drawing.invalidateIndexes();
+          for (final p in plans) {
+            _apply(p.list, p.removed, p.inserted);
+          }
+        },
+        () {
+          for (final p in plans) {
+            _apply(p.list, p.inserted, p.removed);
+          }
+          for (final MapEntry(key: name, value: block) in old.entries) {
+            if (block == null) {
+              drawing.blocks.remove(name);
+            } else {
+              drawing.blocks[name] = block;
+            }
+          }
+          drawing.invalidateIndexes();
+        },
       ),
     );
   }
@@ -777,7 +834,7 @@ class CadEditSession {
         forward[e] = n;
       }
     }
-    // Hatches and dimensions still follow the same objects.
+    // Hatches, dimensions and leaders still follow the same objects.
     for (final list in _lists) {
       for (final e in list) {
         if (e is CadDimension &&
@@ -786,6 +843,9 @@ class CadEditSession {
             (forward[e] ?? e) as CadDimension,
             (o) => forward[o] ?? o,
           );
+        }
+        if (e case CadLeader(:final note?) when forward.containsKey(note)) {
+          forward[e] = ((forward[e] ?? e) as CadLeader).withNote(forward[note]);
         }
         if (e is! CadHatch || !e.boundary.any(forward.containsKey)) continue;
         final h = hatchWithBoundary((forward[e] ?? e) as CadHatch, [

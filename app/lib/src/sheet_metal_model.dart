@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import 'outlines.dart';
 
-export 'outlines.dart' show partOutline, unitsPerMm;
+export 'outlines.dart' show partOutline;
 
 /// A hole as its position and size, for editing.
 class HoleSize {
@@ -78,9 +78,26 @@ class HoleSize {
 
 /// A sheet metal part being edited, with its own undo.
 class SheetMetalModel extends ChangeNotifier {
-  SheetMetalModel(this._part, {this.units = CadUnits.millimeters}) {
+  SheetMetalModel(
+    this._part, {
+    this.units = CadUnits.millimeters,
+    this._source,
+  }) {
     _solve(_part);
   }
+
+  /// The part a drawing keeps as [source]. Throws a [FormatException] or a
+  /// [SheetMetalException].
+  factory SheetMetalModel.from(PartSource source) =>
+      SheetMetalModel(source.sheetMetal!, units: source.units, source: source);
+
+  PartSource? _source;
+
+  /// The part as a drawing keeps it, always with the same id.
+  PartSource get source => _source = switch (_source) {
+    null => PartSource.sheetMetal(_part, units: units),
+    final s => s.copyWith(data: _part.toJson()),
+  };
 
   /// Starts a plate from [entities] of a drawing in [units], 2 mm thick.
   /// Null when they hold no closed outline.
@@ -98,6 +115,8 @@ class SheetMetalModel extends ChangeNotifier {
         outline: movedLoop(found.outline, origin),
         holes: [for (final h in found.holes) movedLoop(h, origin)],
         thickness: 2 * unitsPerMm(units),
+        // As nanoCAD has it.
+        rule: const KFactorRule(0.4),
       ),
       units: units,
     );
@@ -188,8 +207,12 @@ class SheetMetalModel extends ChangeNotifier {
 
   /// Whether closing would lose anything: a part starts unsaved, but
   /// nothing is lost until it has been worked on.
-  bool get dirty => !_saved && (_undo.isNotEmpty || _redo.isNotEmpty);
+  bool get dirty =>
+      !_saved && (_started || _undo.isNotEmpty || _redo.isNotEmpty);
   bool _saved = false;
+
+  /// Drawn here, so that it is lost with the part.
+  bool _started = false;
 
   void markSaved(SheetMetalPart part) {
     if (!identical(part, _part)) return;
@@ -210,7 +233,7 @@ class SheetMetalModel extends ChangeNotifier {
   /// can't be made. Returns whether it was applied.
   bool change(SheetMetalPart Function(SheetMetalPart) change) {
     try {
-      final next = change(_part);
+      final next = change(_part).followSketches();
       _solve(next);
       _undo.add(_part);
       _redo.clear();
@@ -224,6 +247,30 @@ class SheetMetalModel extends ChangeNotifier {
     }
     notifyListeners();
     return true;
+  }
+
+  /// Starts a plate of the outline in [sketch], 2 mm thick. Throws a
+  /// [SheetMetalException] when it has none.
+  factory SheetMetalModel.fromSketch(Sketch sketch, CadUnits units) {
+    final mm = unitsPerMm(units);
+    // Any plate will do for the sketch to take the place of.
+    final part = SheetMetalPart(
+      outline: rectangleLoop(0, 0, mm, mm),
+      thickness: 2 * mm,
+    );
+    return SheetMetalModel(part.withSketch(sketch), units: units)
+      .._started = true;
+  }
+
+  /// The sketch of the selected piece, or a new one for it.
+  Sketch get sketch => _part.sketchAt(_selected);
+
+  /// Shapes the selected piece with [sketch]. False when it can't be, which
+  /// [error] explains.
+  bool applySketch(Sketch sketch) {
+    final done = change((p) => p.withSketch(sketch, path: _selected));
+    if (done) _hole = null;
+    return done;
   }
 
   /// Adds a flange to an edge, 20 mm long or as long as its bend needs,

@@ -1364,5 +1364,98 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get sketch => 'Skizze';
+
+  @override
+  String get sketchEdit => 'Skizze bearbeiten';
+
+  @override
+  String get sketchFinish => 'Fertig';
+
+  @override
+  String get sketchConflict =>
+      'Das lässt sich nicht mit den übrigen Abhängigkeiten und Bemaßungen vereinbaren.';
+
+  @override
+  String get sketchNeedless =>
+      'Das ist in der Skizze schon festgelegt und wird nicht gebraucht.';
+
+  @override
+  String get sketchHintSelect =>
+      'Klicken Sie Linien und Punkte an, um sie abhängig zu machen, oder ziehen Sie sie. Umschalt erweitert die Auswahl.';
+
+  @override
+  String get sketchHintLine =>
+      'Klicken Sie auf Anfang und Ende jeder Linie. Esc beendet.';
+
+  @override
+  String get sketchHintRectangle =>
+      'Klicken Sie auf zwei gegenüberliegende Ecken.';
+
+  @override
+  String get sketchHintCircle =>
+      'Klicken Sie auf den Mittelpunkt, dann auf einen Punkt des Kreises.';
+
+  @override
+  String get sketchHintArc =>
+      'Klicken Sie auf beide Enden des Bogens, dann auf einen Punkt darauf.';
+
+  @override
+  String get sketchHintFillet =>
+      'Klicken Sie auf eine Ecke zwischen zwei Linien, um sie abzurunden.';
+
+  @override
+  String get sketchHintDimension =>
+      'Klicken Sie auf eine Linie, einen Kreis oder zwei Objekte, dann auf die Stelle für die Bemaßung.';
+
+  @override
+  String get sketchCoincident => 'Koinzident';
+
+  @override
+  String get sketchParallel => 'Parallel';
+
+  @override
+  String get sketchCollinear => 'Kollinear';
+
+  @override
+  String get sketchEqual => 'Gleich';
+
+  @override
+  String get sketchSymmetric => 'Symmetrisch';
+
+  @override
+  String get sketchConcentric => 'Konzentrisch';
+
+  @override
+  String get sketchFixed => 'Fest';
+
+  @override
+  String get sketchConstruction => 'Konstruktion';
+
+  @override
+  String get sketchConstraints => 'Abhängigkeiten';
+
+  @override
+  String get sketchPickFirst =>
+      'Wählen Sie Linien, Kreise oder Punkte, um sie abhängig zu machen.';
+
+  @override
+  String get sketchDimensions => 'Bemaßungen';
+
+  @override
+  String get sketchDefined => 'Vollständig bestimmt';
+
+  @override
+  String sketchFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count Größen oder Positionen offen',
+      one: 'Noch 1 Größe oder Position offen',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get viewPerspective => 'Perspektive';
 }
