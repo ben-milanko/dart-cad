@@ -20,6 +20,12 @@ means there are unsaved changes, and closing the drawing, the window or the
 browser tab asks first, as does Back on Android. Swiping the app away on a
 phone can't ask.
 
+A save that is cut short doesn't cost you the file it was replacing: the new
+version is written beside it and then swapped in. Where only the file itself
+can be written (the macOS sandbox, read-only folders), the new version is
+kept in the app's folder until it is in place, and opening the drawing again
+finishes the save.
+
 ## Viewing
 
 | Action | Mouse / touch | Keys |
