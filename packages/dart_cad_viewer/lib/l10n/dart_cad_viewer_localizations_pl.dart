@@ -249,6 +249,9 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get commandPoint => 'Punkt';
 
   @override
+  String get commandPolygon => 'Wielobok';
+
+  @override
   String get commandDimension => 'Wymiar';
 
   @override
@@ -285,6 +288,12 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get commandFillet => 'Zaokrąglij';
 
   @override
+  String get commandChamfer => 'Fazuj';
+
+  @override
+  String get commandBreak => 'Przerwij';
+
+  @override
   String get commandArray => 'Szyk';
 
   @override
@@ -315,7 +324,16 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get helpRectang => 'Prostokąt przez dwa narożniki';
 
   @override
+  String get helpEllipse => 'Elipsa według osi';
+
+  @override
+  String get helpPolygon => 'Wielobok foremny według środka lub boku';
+
+  @override
   String get helpText => 'Tekst jednowierszowy';
+
+  @override
+  String get helpMtext => 'Tekst w wielu wierszach, zawijany w ramce';
 
   @override
   String get helpPoint => 'Punkt';
@@ -365,6 +383,12 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get helpFillet =>
       'Zaokrąglij lub wyostrz narożnik między dwiema liniami';
+
+  @override
+  String get helpChamfer => 'Zetnij narożnik między dwiema liniami';
+
+  @override
+  String get helpBreak => 'Usuń część obiektu lub go podziel';
 
   @override
   String get helpExplode => 'Rozbij bloki i polilinie na części';
@@ -422,6 +446,36 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
       'Określ drugi narożnik (lub @szerokość,wysokość)';
 
   @override
+  String get promptEllipseAxisStart => 'Określ koniec osi';
+
+  @override
+  String get promptEllipseAxisEnd => 'Określ drugi koniec osi';
+
+  @override
+  String get promptEllipseCenter => 'Określ środek elipsy';
+
+  @override
+  String get promptEllipseOther => 'Określ odległość do drugiej osi';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Wpisz liczbę boków <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Określ środek wieloboku';
+
+  @override
+  String get promptPolygonFit =>
+      'Wpisany w okrąg czy opisany na okręgu? <Wpisany>';
+
+  @override
+  String get promptPolygonEdgeStart => 'Określ pierwszy koniec boku';
+
+  @override
+  String get promptPolygonEdgeEnd => 'Określ drugi koniec boku';
+
+  @override
   String get promptPoint => 'Określ punkt';
 
   @override
@@ -437,6 +491,13 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Wpisz tekst';
+
+  @override
+  String get promptMtextCorner =>
+      'Określ przeciwległy narożnik (lub wpisz szerokość)';
+
+  @override
+  String get promptMtextNext => 'Wpisz następny wiersz (Enter, aby zakończyć)';
 
   @override
   String get promptSelectObjects => 'Wybierz obiekty';
@@ -503,6 +564,31 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get promptFilletSecond => 'Wybierz drugą linię';
 
   @override
+  String promptChamferDistance1(String distance) {
+    return 'Określ pierwszą odległość fazowania <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'Określ drugą odległość fazowania <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'Wybierz pierwszą linię (odległości $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Wybierz obiekt do przerwania';
+
+  @override
+  String get promptBreakFirst => 'Określ pierwszy punkt przerwania';
+
+  @override
+  String get promptBreakSecond =>
+      'Określ drugi punkt przerwania (@ dzieli bez przerwy)';
+
+  @override
   String get promptArrayRows => 'Wpisz liczbę wierszy <1>';
 
   @override
@@ -567,6 +653,27 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get keywordRadius => 'Promień';
 
   @override
+  String get keywordCenter => 'Środek';
+
+  @override
+  String get keywordEdge => 'Bok';
+
+  @override
+  String get keywordInscribed => 'Wpisany';
+
+  @override
+  String get keywordCircumscribed => 'Opisany';
+
+  @override
+  String get keywordHeight => 'Wysokość';
+
+  @override
+  String get keywordDistance => 'Odległość';
+
+  @override
+  String get keywordFirst => 'Pierwszy punkt';
+
+  @override
   String get keywordSolid => 'Pełne';
 
   @override
@@ -587,6 +694,20 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   @override
   String get noteFilletFailed =>
       'Linie są równoległe lub za krótkie dla tego promienia.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER działa na liniach.';
+
+  @override
+  String get noteChamferFailed =>
+      'Linie są równoległe lub za krótkie dla tych odległości.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK działa na liniach, łukach, okręgach, elipsach i poliliniach.';
+
+  @override
+  String get noteBreakFailed => 'Między tymi punktami nie ma czego przerwać.';
 
   @override
   String get noteNothingExplodes => 'Nic w wyborze nie da się rozbić.';

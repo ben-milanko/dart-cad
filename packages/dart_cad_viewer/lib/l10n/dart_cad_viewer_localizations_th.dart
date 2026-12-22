@@ -249,6 +249,9 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get commandPoint => 'จุด';
 
   @override
+  String get commandPolygon => 'รูปหลายเหลี่ยม';
+
+  @override
   String get commandDimension => 'มิติ';
 
   @override
@@ -285,6 +288,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get commandFillet => 'ลบมุมโค้ง';
 
   @override
+  String get commandChamfer => 'ลบมุมเฉียง';
+
+  @override
+  String get commandBreak => 'ตัดแยก';
+
+  @override
   String get commandArray => 'อาร์เรย์';
 
   @override
@@ -315,7 +324,16 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get helpRectang => 'สี่เหลี่ยมจากสองมุม';
 
   @override
+  String get helpEllipse => 'วงรีจากแกน';
+
+  @override
+  String get helpPolygon => 'รูปหลายเหลี่ยมด้านเท่าจากจุดศูนย์กลางหรือด้าน';
+
+  @override
   String get helpText => 'ข้อความบรรทัดเดียว';
+
+  @override
+  String get helpMtext => 'ข้อความหลายบรรทัด ตัดบรรทัดในกรอบ';
 
   @override
   String get helpPoint => 'จุด';
@@ -364,6 +382,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get helpFillet => 'ทำมุมโค้งหรือมุมฉากระหว่างสองเส้น';
+
+  @override
+  String get helpChamfer => 'ลบมุมเฉียงระหว่างสองเส้น';
+
+  @override
+  String get helpBreak => 'ลบบางส่วนของวัตถุหรือแยกวัตถุ';
 
   @override
   String get helpExplode => 'แตกบล็อกและโพลีไลน์เป็นส่วนย่อย';
@@ -420,6 +444,35 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get promptOtherCorner => 'ระบุมุมตรงข้าม (หรือ @กว้าง,สูง)';
 
   @override
+  String get promptEllipseAxisStart => 'ระบุจุดปลายของแกน';
+
+  @override
+  String get promptEllipseAxisEnd => 'ระบุจุดปลายอีกด้านของแกน';
+
+  @override
+  String get promptEllipseCenter => 'ระบุจุดศูนย์กลางของวงรี';
+
+  @override
+  String get promptEllipseOther => 'ระบุระยะถึงอีกแกน';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'ป้อนจำนวนด้าน <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'ระบุจุดศูนย์กลางของรูปหลายเหลี่ยม';
+
+  @override
+  String get promptPolygonFit => 'แนบในวงกลมหรือล้อมรอบวงกลม? <แนบใน>';
+
+  @override
+  String get promptPolygonEdgeStart => 'ระบุจุดปลายแรกของด้าน';
+
+  @override
+  String get promptPolygonEdgeEnd => 'ระบุจุดปลายที่สองของด้าน';
+
+  @override
   String get promptPoint => 'ระบุจุด';
 
   @override
@@ -435,6 +488,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'ป้อนข้อความ';
+
+  @override
+  String get promptMtextCorner => 'ระบุมุมตรงข้าม (หรือพิมพ์ความกว้าง)';
+
+  @override
+  String get promptMtextNext => 'ป้อนบรรทัดถัดไป (Enter เพื่อเสร็จสิ้น)';
 
   @override
   String get promptSelectObjects => 'เลือกวัตถุ';
@@ -497,6 +556,30 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get promptFilletSecond => 'เลือกเส้นที่สอง';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return 'ระบุระยะลบมุมแรก <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'ระบุระยะลบมุมที่สอง <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'เลือกเส้นแรก (ระยะ $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'เลือกวัตถุที่จะตัดแยก';
+
+  @override
+  String get promptBreakFirst => 'ระบุจุดตัดแรก';
+
+  @override
+  String get promptBreakSecond => 'ระบุจุดตัดที่สอง (@ แยกโดยไม่มีช่องว่าง)';
 
   @override
   String get promptArrayRows => 'ป้อนจำนวนแถว <1>';
@@ -562,6 +645,27 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get keywordRadius => 'รัศมี';
 
   @override
+  String get keywordCenter => 'จุดศูนย์กลาง';
+
+  @override
+  String get keywordEdge => 'ด้าน';
+
+  @override
+  String get keywordInscribed => 'แนบใน';
+
+  @override
+  String get keywordCircumscribed => 'ล้อมรอบ';
+
+  @override
+  String get keywordHeight => 'ความสูง';
+
+  @override
+  String get keywordDistance => 'ระยะ';
+
+  @override
+  String get keywordFirst => 'จุดแรก';
+
+  @override
   String get keywordSolid => 'ทึบ';
 
   @override
@@ -581,6 +685,20 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get noteFilletFailed => 'เส้นขนานกันหรือสั้นเกินไปสำหรับรัศมีนั้น';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER ใช้ได้กับเส้นตรงเท่านั้น';
+
+  @override
+  String get noteChamferFailed =>
+      'เส้นขนานกันหรือสั้นเกินไปสำหรับระยะเหล่านั้น';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK ใช้ได้กับเส้นตรง ส่วนโค้ง วงกลม วงรี และโพลีไลน์';
+
+  @override
+  String get noteBreakFailed => 'ไม่มีสิ่งที่จะตัดระหว่างจุดเหล่านั้น';
 
   @override
   String get noteNothingExplodes => 'ไม่มีวัตถุที่เลือกใดระเบิดได้';

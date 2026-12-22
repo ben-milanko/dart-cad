@@ -213,7 +213,7 @@ void main() {
   test('colour index and string helpers', () {
     final r = reader((w) => w.bs(7));
     expect(r.readColorIndex(), 7);
-    expect(decodeAnsi(Uint8List.fromList([0, 0])), '');
+    expect(decodeAnsi(Uint8List.fromList([0, 0]), CadCodePage.windows1252), '');
     expect(expandUnicodeEscapes(r'a\b'), r'a\b');
     expect(expandUnicodeEscapes('plain'), 'plain');
   });

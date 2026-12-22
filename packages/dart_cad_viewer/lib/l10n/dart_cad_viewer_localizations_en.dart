@@ -249,6 +249,9 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get commandPoint => 'Point';
 
   @override
+  String get commandPolygon => 'Polygon';
+
+  @override
   String get commandDimension => 'Dimension';
 
   @override
@@ -285,6 +288,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get commandFillet => 'Fillet';
 
   @override
+  String get commandChamfer => 'Chamfer';
+
+  @override
+  String get commandBreak => 'Break';
+
+  @override
   String get commandArray => 'Array';
 
   @override
@@ -315,7 +324,16 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get helpRectang => 'Rectangle by two corners';
 
   @override
+  String get helpEllipse => 'Ellipse by its axes';
+
+  @override
+  String get helpPolygon => 'Regular polygon by center or edge';
+
+  @override
   String get helpText => 'Single-line text';
+
+  @override
+  String get helpMtext => 'Text on several lines, wrapped in a box';
 
   @override
   String get helpPoint => 'Point';
@@ -364,6 +382,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get helpFillet => 'Round or square the corner between two lines';
+
+  @override
+  String get helpChamfer => 'Bevel the corner between two lines';
+
+  @override
+  String get helpBreak => 'Remove part of an object, or split it';
 
   @override
   String get helpExplode => 'Break blocks and polylines into their parts';
@@ -420,6 +444,36 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get promptOtherCorner => 'Specify other corner (or @width,height)';
 
   @override
+  String get promptEllipseAxisStart => 'Specify endpoint of axis';
+
+  @override
+  String get promptEllipseAxisEnd => 'Specify other endpoint of axis';
+
+  @override
+  String get promptEllipseCenter => 'Specify center of ellipse';
+
+  @override
+  String get promptEllipseOther => 'Specify distance to other axis';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Enter number of sides <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Specify center of polygon';
+
+  @override
+  String get promptPolygonFit =>
+      'Inscribed in circle or circumscribed about it? <Inscribed>';
+
+  @override
+  String get promptPolygonEdgeStart => 'Specify first endpoint of edge';
+
+  @override
+  String get promptPolygonEdgeEnd => 'Specify second endpoint of edge';
+
+  @override
   String get promptPoint => 'Specify a point';
 
   @override
@@ -435,6 +489,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Enter text';
+
+  @override
+  String get promptMtextCorner => 'Specify opposite corner (or type a width)';
+
+  @override
+  String get promptMtextNext => 'Enter next line (Enter to finish)';
 
   @override
   String get promptSelectObjects => 'Select objects';
@@ -496,6 +556,31 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get promptFilletSecond => 'Select second line';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return 'Specify first chamfer distance <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'Specify second chamfer distance <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'Select first line (distances $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Select object to break';
+
+  @override
+  String get promptBreakFirst => 'Specify first break point';
+
+  @override
+  String get promptBreakSecond =>
+      'Specify second break point (@ splits without a gap)';
 
   @override
   String get promptArrayRows => 'Enter number of rows <1>';
@@ -561,6 +646,27 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get keywordRadius => 'Radius';
 
   @override
+  String get keywordCenter => 'Center';
+
+  @override
+  String get keywordEdge => 'Edge';
+
+  @override
+  String get keywordInscribed => 'Inscribed';
+
+  @override
+  String get keywordCircumscribed => 'Circumscribed';
+
+  @override
+  String get keywordHeight => 'Height';
+
+  @override
+  String get keywordDistance => 'Distance';
+
+  @override
+  String get keywordFirst => 'First point';
+
+  @override
   String get keywordSolid => 'Solid';
 
   @override
@@ -581,6 +687,20 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteFilletFailed =>
       'Lines are parallel or too short for that radius.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER works on lines.';
+
+  @override
+  String get noteChamferFailed =>
+      'Lines are parallel or too short for those distances.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK works on lines, arcs, circles, ellipses and polylines.';
+
+  @override
+  String get noteBreakFailed => 'Nothing to break between those points.';
 
   @override
   String get noteNothingExplodes => 'Nothing in the selection explodes.';
@@ -900,6 +1020,9 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get commandPoint => 'Point';
 
   @override
+  String get commandPolygon => 'Polygon';
+
+  @override
   String get commandDimension => 'Dimension';
 
   @override
@@ -936,6 +1059,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get commandFillet => 'Fillet';
 
   @override
+  String get commandChamfer => 'Chamfer';
+
+  @override
+  String get commandBreak => 'Break';
+
+  @override
   String get commandArray => 'Array';
 
   @override
@@ -966,7 +1095,16 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get helpRectang => 'Rectangle by two corners';
 
   @override
+  String get helpEllipse => 'Ellipse by its axes';
+
+  @override
+  String get helpPolygon => 'Regular polygon by centre or edge';
+
+  @override
   String get helpText => 'Single-line text';
+
+  @override
+  String get helpMtext => 'Text on several lines, wrapped in a box';
 
   @override
   String get helpPoint => 'Point';
@@ -1015,6 +1153,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get helpFillet => 'Round or square the corner between two lines';
+
+  @override
+  String get helpChamfer => 'Bevel the corner between two lines';
+
+  @override
+  String get helpBreak => 'Remove part of an object, or split it';
 
   @override
   String get helpExplode => 'Break blocks and polylines into their parts';
@@ -1071,6 +1215,36 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get promptOtherCorner => 'Specify other corner (or @width,height)';
 
   @override
+  String get promptEllipseAxisStart => 'Specify endpoint of axis';
+
+  @override
+  String get promptEllipseAxisEnd => 'Specify other endpoint of axis';
+
+  @override
+  String get promptEllipseCenter => 'Specify centre of ellipse';
+
+  @override
+  String get promptEllipseOther => 'Specify distance to other axis';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Enter number of sides <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Specify centre of polygon';
+
+  @override
+  String get promptPolygonFit =>
+      'Inscribed in circle or circumscribed about it? <Inscribed>';
+
+  @override
+  String get promptPolygonEdgeStart => 'Specify first endpoint of edge';
+
+  @override
+  String get promptPolygonEdgeEnd => 'Specify second endpoint of edge';
+
+  @override
   String get promptPoint => 'Specify a point';
 
   @override
@@ -1086,6 +1260,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptEnterText => 'Enter text';
+
+  @override
+  String get promptMtextCorner => 'Specify opposite corner (or type a width)';
+
+  @override
+  String get promptMtextNext => 'Enter next line (Enter to finish)';
 
   @override
   String get promptSelectObjects => 'Select objects';
@@ -1147,6 +1327,31 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptFilletSecond => 'Select second line';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return 'Specify first chamfer distance <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'Specify second chamfer distance <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'Select first line (distances $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Select object to break';
+
+  @override
+  String get promptBreakFirst => 'Specify first break point';
+
+  @override
+  String get promptBreakSecond =>
+      'Specify second break point (@ splits without a gap)';
 
   @override
   String get promptArrayRows => 'Enter number of rows <1>';
@@ -1212,6 +1417,27 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get keywordRadius => 'Radius';
 
   @override
+  String get keywordCenter => 'Centre';
+
+  @override
+  String get keywordEdge => 'Edge';
+
+  @override
+  String get keywordInscribed => 'Inscribed';
+
+  @override
+  String get keywordCircumscribed => 'Circumscribed';
+
+  @override
+  String get keywordHeight => 'Height';
+
+  @override
+  String get keywordDistance => 'Distance';
+
+  @override
+  String get keywordFirst => 'First point';
+
+  @override
   String get keywordSolid => 'Solid';
 
   @override
@@ -1232,6 +1458,20 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteFilletFailed =>
       'Lines are parallel or too short for that radius.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER works on lines.';
+
+  @override
+  String get noteChamferFailed =>
+      'Lines are parallel or too short for those distances.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK works on lines, arcs, circles, ellipses and polylines.';
+
+  @override
+  String get noteBreakFailed => 'Nothing to break between those points.';
 
   @override
   String get noteNothingExplodes => 'Nothing in the selection explodes.';
@@ -1551,6 +1791,9 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get commandPoint => 'Point';
 
   @override
+  String get commandPolygon => 'Polygon';
+
+  @override
   String get commandDimension => 'Dimension';
 
   @override
@@ -1587,6 +1830,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get commandFillet => 'Fillet';
 
   @override
+  String get commandChamfer => 'Chamfer';
+
+  @override
+  String get commandBreak => 'Break';
+
+  @override
   String get commandArray => 'Array';
 
   @override
@@ -1617,7 +1866,16 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get helpRectang => 'Rectangle by two corners';
 
   @override
+  String get helpEllipse => 'Ellipse by its axes';
+
+  @override
+  String get helpPolygon => 'Regular polygon by centre or edge';
+
+  @override
   String get helpText => 'Single-line text';
+
+  @override
+  String get helpMtext => 'Text on several lines, wrapped in a box';
 
   @override
   String get helpPoint => 'Point';
@@ -1666,6 +1924,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get helpFillet => 'Round or square the corner between two lines';
+
+  @override
+  String get helpChamfer => 'Bevel the corner between two lines';
+
+  @override
+  String get helpBreak => 'Remove part of an object, or split it';
 
   @override
   String get helpExplode => 'Break blocks and polylines into their parts';
@@ -1722,6 +1986,36 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get promptOtherCorner => 'Specify other corner (or @width,height)';
 
   @override
+  String get promptEllipseAxisStart => 'Specify endpoint of axis';
+
+  @override
+  String get promptEllipseAxisEnd => 'Specify other endpoint of axis';
+
+  @override
+  String get promptEllipseCenter => 'Specify centre of ellipse';
+
+  @override
+  String get promptEllipseOther => 'Specify distance to other axis';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Enter number of sides <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Specify centre of polygon';
+
+  @override
+  String get promptPolygonFit =>
+      'Inscribed in circle or circumscribed about it? <Inscribed>';
+
+  @override
+  String get promptPolygonEdgeStart => 'Specify first endpoint of edge';
+
+  @override
+  String get promptPolygonEdgeEnd => 'Specify second endpoint of edge';
+
+  @override
   String get promptPoint => 'Specify a point';
 
   @override
@@ -1737,6 +2031,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptEnterText => 'Enter text';
+
+  @override
+  String get promptMtextCorner => 'Specify opposite corner (or type a width)';
+
+  @override
+  String get promptMtextNext => 'Enter next line (Enter to finish)';
 
   @override
   String get promptSelectObjects => 'Select objects';
@@ -1798,6 +2098,31 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptFilletSecond => 'Select second line';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return 'Specify first chamfer distance <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'Specify second chamfer distance <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'Select first line (distances $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Select object to break';
+
+  @override
+  String get promptBreakFirst => 'Specify first break point';
+
+  @override
+  String get promptBreakSecond =>
+      'Specify second break point (@ splits without a gap)';
 
   @override
   String get promptArrayRows => 'Enter number of rows <1>';
@@ -1863,6 +2188,27 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get keywordRadius => 'Radius';
 
   @override
+  String get keywordCenter => 'Centre';
+
+  @override
+  String get keywordEdge => 'Edge';
+
+  @override
+  String get keywordInscribed => 'Inscribed';
+
+  @override
+  String get keywordCircumscribed => 'Circumscribed';
+
+  @override
+  String get keywordHeight => 'Height';
+
+  @override
+  String get keywordDistance => 'Distance';
+
+  @override
+  String get keywordFirst => 'First point';
+
+  @override
   String get keywordSolid => 'Solid';
 
   @override
@@ -1883,6 +2229,20 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteFilletFailed =>
       'Lines are parallel or too short for that radius.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER works on lines.';
+
+  @override
+  String get noteChamferFailed =>
+      'Lines are parallel or too short for those distances.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK works on lines, arcs, circles, ellipses and polylines.';
+
+  @override
+  String get noteBreakFailed => 'Nothing to break between those points.';
 
   @override
   String get noteNothingExplodes => 'Nothing in the selection explodes.';

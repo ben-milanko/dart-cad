@@ -672,6 +672,8 @@ class _OverlayPainter extends CustomPainter {
 
     for (final p in prims) {
       if (budget <= 0) break;
+      // A block can hold lines on hidden layers.
+      if (!p.isShown(c.isLayerVisible)) continue;
       switch (p) {
         case CadStroke(:final points, :final closed):
           poly(points, closed);
