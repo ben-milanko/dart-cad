@@ -11,7 +11,7 @@ import 'package:cad_model/cad_model.dart';
 /// is how AutoCAD writes characters its code page lacks. Control characters
 /// are escaped the same way so a value never spans lines.
 String escapeDxfString(String s) {
-  var plain = !s.contains(r'\U+');
+  var plain = !s.contains(r'\U+') && !s.toUpperCase().contains(r'\M+');
   for (var i = 0; plain && i < s.length; i++) {
     final c = s.codeUnitAt(i);
     if (c < 0x20 || c > 0x7E) plain = false;
@@ -20,10 +20,11 @@ String escapeDxfString(String s) {
   final b = StringBuffer();
   for (var i = 0; i < s.length; i++) {
     final c = s.codeUnitAt(i);
-    // A literal `\U+XXXX` keeps its meaning by escaping the backslash.
+    // A literal `\U+XXXX` or `\M+nXXXX` keeps its meaning by escaping the
+    // backslash.
     if (c < 0x20 ||
         c > 0x7E ||
-        (c == 0x5C && _unicodeEscape.matchAsPrefix(s, i) != null)) {
+        (c == 0x5C && _anyEscape.matchAsPrefix(s, i) != null)) {
       b.write('\\U+${c.toRadixString(16).toUpperCase().padLeft(4, '0')}');
     } else {
       b.writeCharCode(c);
@@ -36,11 +37,13 @@ String escapeDxfString(String s) {
 int escapedLength(int codeUnit) => codeUnit < 0x20 || codeUnit > 0x7E ? 7 : 1;
 
 final _unicodeEscape = RegExp(r'\\U\+([0-9A-Fa-f]{4})');
+final _anyEscape = RegExp(r'\\(?:U\+|[Mm]\+[1-5])[0-9A-Fa-f]{4}');
 
-/// Decodes `\U+XXXX` escapes (pairs of surrogate escapes combine).
+/// Decodes `\U+XXXX` escapes (pairs of surrogate escapes combine) and
+/// `\M+nXXXX` ones.
 String unescapeDxfString(String s) {
-  if (!s.contains(r'\U+')) return s;
-  return s.replaceAllMapped(
+  if (!s.contains(r'\')) return s;
+  return CadCodePage.expandMultibyteEscapes(s).replaceAllMapped(
     _unicodeEscape,
     (m) => String.fromCharCode(int.parse(m[1]!, radix: 16)),
   );
@@ -92,20 +95,32 @@ String caretSafe(String s) {
 ///
 /// Searches the raw bytes, since the text can't be decoded before the page
 /// is known.
-String? declaredCodePage(Uint8List bytes) {
-  // The variable is one of the first in the header; the limit only bounds
-  // the search in files without it.
-  final head = latin1.decode(
+String? declaredCodePage(Uint8List bytes) =>
+    _codePageVariable.firstMatch(_head(bytes))?[1];
+
+/// Whether `$ACADVER` in [bytes] says R2007 or later, where text is UTF-8.
+bool isR2007Dxf(Uint8List bytes) =>
+    (_versionVariable.firstMatch(_head(bytes))?[1] ?? '').compareTo('AC1021') >=
+    0;
+
+String _head(Uint8List bytes) {
+  // The variables are the first in the header; the limit only bounds the
+  // search in files without them.
+  return latin1.decode(
     Uint8List.sublistView(bytes, 0, math.min(bytes.length, 1 << 20)),
   );
-  return _codePageVariable.firstMatch(head)?[1];
 }
 
-// The value follows a group code 3: a line of its own in a text file, one
-// or two bytes in a binary one.
+// The value follows a group code (3 or 1): a line of its own in a text
+// file, one or two bytes in a binary one.
 final _codePageVariable = RegExp(
   r'\$DWGCODEPAGE(?:[ \t]*\r?\n[ \t]*3[ \t]*\r?\n[ \t]*|\x00\x03\x00?)'
   r'([A-Za-z0-9_-]+)',
+);
+
+final _versionVariable = RegExp(
+  r'\$ACADVER(?:[ \t]*\r?\n[ \t]*1[ \t]*\r?\n[ \t]*|\x00\x01\x00?)'
+  r'(AC[0-9]+)',
 );
 
 /// [bytes] as UTF-8 (always so for R2007+ files), or null when they aren't

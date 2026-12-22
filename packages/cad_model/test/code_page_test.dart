@@ -42,10 +42,42 @@ void main() {
     }
   });
 
+  test('double-byte pages', () {
+    // The second byte of each page's first sample is an ASCII backslash.
+    expect(decode('ANSI_932', [0x95, 0x5C, 0x41, 0xB1]), '表A\uFF71');
+    expect(decode('ANSI_936', [0xBC, 0xFE, 0xBA, 0xC5, 0x80]), '件号€');
+    expect(decode('ANSI_936', [0x81, 0x5C]), '乗');
+    expect(decode('ANSI_949', [0xB5, 0xB5, 0xB8, 0xE9]), '도면');
+    expect(decode('ANSI_949', [0x81, 0x41, 0xC8, 0xFE]), '갂힝');
+    expect(decode('ANSI_950', [0xB9, 0xCF, 0xA5, 0x5C]), '圖功');
+  });
+
+  test('broken pairs keep the ASCII after them', () {
+    expect(decode('ANSI_936', [0xBC, 0x0A, 0x41]), '\uFFFD\nA');
+    expect(decode('ANSI_936', [0xFF, 0xFF, 0x41]), '\uFFFDA');
+    expect(decode('ANSI_936', [0x41, 0xBC]), 'A\uFFFD');
+  });
+
+  test('multi-byte escapes', () {
+    String x(String s) => CadCodePage.expandMultibyteEscapes(s);
+    expect(x(r'\M+5BCFE\M+5BAC5 7'), '件号 7');
+    expect(x(r'\M+1955C \m+2b9cf \M+3B5B5'), '表 圖 도');
+    // Johab, an undefined pair, and things that aren't escapes.
+    for (final s in [r'\M+48861', r'\M+5FFFF', r'\M+6BCFE', r'\M+5BC', 'M+']) {
+      expect(x(s), s);
+    }
+  });
+
   test('names', () {
     expect(CadCodePage.named('Ansi_1251')!.name, 'Windows-1251');
     expect(CadCodePage.named('ascii'), same(CadCodePage.windows1252));
-    expect(CadCodePage.named('ANSI_932'), isNull);
+    expect(CadCodePage.named('ANSI_1361'), isNull);
+    expect(CadCodePage.named('gb2312')!.name, 'Windows-936');
+    expect(CadCodePage.named('ksc5601')!.name, 'Windows-949');
+    expect(CadCodePage.named('big5')!.name, 'Windows-950');
+    expect(CadCodePage.named('dos932')!.name, 'Windows-932');
+    expect(CadCodePage.named('big5')!.isDoubleByte, isTrue);
+    expect(CadCodePage.windows1252.isDoubleByte, isFalse);
     expect(CadCodePage.named(''), isNull);
   });
 }

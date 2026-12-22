@@ -29,6 +29,10 @@ void main() {
       }
       expect(unescapeDxfString(r'x\u+00e9'), r'x\u+00e9');
       expect(unescapeDxfString(r'\U+00e9'), 'é');
+      expect(unescapeDxfString(r'\M+5BCFE\U+00e9'), '件é');
+      // A literal multi-byte escape survives a round trip.
+      expect(escapeDxfString(r'\M+5BCFE'), r'\U+005CM+5BCFE');
+      expect(unescapeDxfString(r'\U+005CM+5BCFE'), r'\M+5BCFE');
     });
 
     test('carets', () {
