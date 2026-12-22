@@ -393,7 +393,7 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get helpDimaligned => '2 点に平行な寸法';
 
   @override
-  String get helpHatch => '閉じたポリラインと円を塗り潰し';
+  String get helpHatch => '領域または閉じたオブジェクトを塗りつぶす';
 
   @override
   String get helpStretch => '交差窓内の点をストレッチ';
@@ -661,6 +661,11 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get promptDimLocation => '寸法線の位置を指定';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'ハッチングする領域の内側をクリック ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return '閉じた境界を選択、Enter でハッチング（$pattern）';
   }
@@ -767,7 +772,24 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   }
 
   @override
-  String get noteHatchNeedsClosed => 'ハッチングする閉じたポリラインまたは円を選択してください。';
+  String get noteHatchNeedsClosed => '選択したオブジェクトは閉じた領域を囲んでいません。';
+
+  @override
+  String get noteHatchNoArea => 'その点の周囲に閉じた領域がありません。';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '境界に隙間が $countString か所あります。最大は $point の $size です。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins => '選択セットに端点同士でつながるオブジェクトがありません。';

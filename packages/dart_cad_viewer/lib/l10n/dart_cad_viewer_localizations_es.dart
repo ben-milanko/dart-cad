@@ -396,7 +396,7 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get helpDimaligned => 'Cota alineada con dos puntos';
 
   @override
-  String get helpHatch => 'Rellena polilíneas cerradas y círculos';
+  String get helpHatch => 'Rellenar un área u objetos cerrados';
 
   @override
   String get helpStretch =>
@@ -680,6 +680,11 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get promptDimLocation => 'Precise ubicación de la línea de cota';
 
   @override
+  String promptHatchPick(String pattern) {
+    return 'Haga clic dentro de un área para sombrearla ($pattern)';
+  }
+
+  @override
   String promptHatchSelect(String pattern) {
     return 'Designe contornos cerrados, Enter para sombrear ($pattern)';
   }
@@ -794,7 +799,27 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get noteHatchNeedsClosed =>
-      'Designe polilíneas cerradas o círculos para sombrear.';
+      'Los objetos seleccionados no encierran un área cerrada.';
+
+  @override
+  String get noteHatchNoArea =>
+      'No hay un área cerrada alrededor de ese punto.';
+
+  @override
+  String noteHatchGap(int count, String size, String point) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'El contorno tiene $countString huecos, el mayor de $size en $point.',
+      one: 'El contorno tiene un hueco de $size en $point.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noteNothingJoins =>
