@@ -325,7 +325,7 @@ class BitReader {
 }
 
 /// Decodes 8-bit drawing text. Strips trailing NULs and expands `\U+XXXX`
-/// escapes.
+/// and `\M+nXXXX` escapes.
 String decodeAnsi(Uint8List raw, CadCodePage codePage) {
   var end = raw.length;
   while (end > 0 && raw[end - 1] == 0) {
@@ -337,9 +337,9 @@ String decodeAnsi(Uint8List raw, CadCodePage codePage) {
 
 final _unicodeEscape = RegExp(r'\\[Uu]\+([0-9A-Fa-f]{4})');
 
-/// Expands AutoCAD's `\U+XXXX` escapes.
+/// Expands AutoCAD's `\U+XXXX` and `\M+nXXXX` escapes.
 String expandUnicodeEscapes(String s) => s.contains(r'\')
-    ? s.replaceAllMapped(
+    ? CadCodePage.expandMultibyteEscapes(s).replaceAllMapped(
         _unicodeEscape,
         (m) => String.fromCharCode(int.parse(m[1]!, radix: 16)),
       )

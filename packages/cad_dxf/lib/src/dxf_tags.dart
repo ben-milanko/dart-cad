@@ -31,8 +31,32 @@ List<DxfTag> tokenizeDxf(Uint8List bytes, List<CadDiagnostic> diag) {
     diag.add(const CadDiagnostic(CadDiagnosticLevel.info, 'binary DXF'));
     return _tokenizeBinary(bytes, diag);
   }
-  final text = decodeUtf8(bytes) ?? _codePageOf(bytes, diag).decode(bytes);
+  var text = decodeUtf8(bytes);
+  if (text == null || _isDoubleByteText(bytes, [text])) {
+    text = _codePageOf(bytes, diag).decode(bytes);
+  }
   return _tokenizeAscii(text, diag);
+}
+
+/// Whether text that is valid UTF-8 is really in the double-byte code page
+/// the file declares.
+///
+/// Common characters in those pages (GBK `C7 BD`) are also valid two-byte
+/// UTF-8, so a file with little text can pass for it. Real UTF-8 in these
+/// languages has three-byte characters, and only R2007+ files should be
+/// UTF-8 at all.
+bool _isDoubleByteText(Uint8List bytes, Iterable<String> utf8) {
+  var twoByte = false;
+  for (final s in utf8) {
+    for (var i = 0; i < s.length; i++) {
+      final c = s.codeUnitAt(i);
+      if (c >= 0x800) return false;
+      if (c >= 0x80) twoByte = true;
+    }
+  }
+  return twoByte &&
+      !isR2007Dxf(bytes) &&
+      (CadCodePage.named(declaredCodePage(bytes) ?? '')?.isDoubleByte ?? false);
 }
 
 /// The code page for a file whose text is not UTF-8, reported to [diag].
@@ -220,15 +244,12 @@ void _decodePending(
   List<CadDiagnostic> diag,
 ) {
   final decoded = pending.map((i, raw) => MapEntry(i, decodeUtf8(raw)));
-  if (decoded.containsValue(null)) {
+  if (decoded.containsValue(null) ||
+      _isDoubleByteText(bytes, decoded.values.nonNulls)) {
     final page = _codePageOf(bytes, diag);
     // A short code page string can pass for UTF-8, so before R2007 one
     // string that isn't UTF-8 settles it for all of them.
-    final v = tags.indexWhere((t) => t.code == 9 && t.value == r'$ACADVER');
-    final utf8File =
-        v >= 0 &&
-        v + 1 < tags.length &&
-        tags[v + 1].value.compareTo('AC1021') >= 0;
+    final utf8File = isR2007Dxf(bytes);
     pending.forEach((i, raw) {
       if (!utf8File || decoded[i] == null) decoded[i] = page.decode(raw);
     });
