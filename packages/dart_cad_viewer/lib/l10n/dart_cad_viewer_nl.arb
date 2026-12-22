@@ -464,5 +464,10 @@
   "osnapTangent": "Raaklijn",
   "osnapNone": "Geen",
   "noteNoSnap": "Hier niet gevonden: {snap}",
-  "noteHeightIgnored": "De Z-waarde is genegeerd"
+  "noteHeightIgnored": "De Z-waarde is genegeerd",
+  "helpMspace": "In een viewport van de layout aan het model werken",
+  "helpPspace": "Van een viewport terug naar de layout",
+  "noteNoViewport": "Deze layout heeft geen viewport om in te werken. Teken er een met MVIEW.",
+  "freezeInViewport": "Bevriezen in deze viewport",
+  "thawInViewport": "Ontdooien in deze viewport"
 }

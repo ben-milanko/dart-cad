@@ -283,5 +283,6 @@
   "solidNeedsOutline": "Сначала выберите замкнутый контур.",
   "statusTrack": "ОТС-ОБЪЕКТ",
   "statusTrackTooltip": "Объектное отслеживание (F11)",
-  "statusMenuTooltip": "{mode}. Щёлкните правой кнопкой для настройки"
+  "statusMenuTooltip": "{mode}. Щёлкните правой кнопкой для настройки",
+  "viewportLeave": "Вернуться на лист"
 }

@@ -1837,6 +1837,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{mode}. Right-click for settings'**
   String statusMenuTooltip(String mode);
+
+  /// Status bar: tooltip of the button that stops working in a viewport and goes back to the layout round it.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the sheet'**
+  String get viewportLeave;
 }
 
 class _AppLocalizationsDelegate

@@ -101,15 +101,21 @@ const _crossingColor = Color(0xFF2EB82E);
 
 enum _Drag { none, pan, zoomBox, selectBox, grip, point }
 
-class _CadViewState extends State<CadView> {
-  ui.Picture? _picture;
-  int _pictureVersion = -1;
+/// A display list as a picture, and what it was recorded for.
+class _Recording {
+  ui.Picture? picture;
+  Object? _key;
 
-  /// Zoom bucket (power of two of the view scale) the picture was recorded
-  /// for; weighted lines are re-recorded when it changes so none drops
-  /// below a pixel.
-  int? _pictureZoom;
-  Offset _origin = Offset.zero;
+  /// The point of the drawing at the picture's origin.
+  Offset origin = Offset.zero;
+
+  void dispose() => picture?.dispose();
+}
+
+class _CadViewState extends State<CadView> {
+  /// What is being edited, and the sheet round the viewport it is seen in.
+  final _content = _Recording(), _sheet = _Recording();
+  Offset get _origin => _content.origin;
 
   ui.Picture? _selPicture;
   (int, int, int)? _selKey;
@@ -159,7 +165,6 @@ class _CadViewState extends State<CadView> {
       old.controller.removeListener(_changed);
       widget.controller.addListener(_changed);
       widget.controller.strings = cadL10n(context);
-      _pictureVersion = -1;
       _selKey = null;
     }
   }
@@ -167,7 +172,8 @@ class _CadViewState extends State<CadView> {
   @override
   void dispose() {
     _c.removeListener(_changed);
-    _picture?.dispose();
+    _content.dispose();
+    _sheet.dispose();
     _selPicture?.dispose();
     _box.dispose();
     super.dispose();
@@ -182,36 +188,66 @@ class _CadViewState extends State<CadView> {
   Color get _desk =>
       _c.darkBackground ? const Color(0xFF131519) : const Color(0xFFDFE2E6);
 
-  ui.Picture _ensurePicture() {
+  /// The picture of [list] in [into], for showing at [scale], and at
+  /// [viewScale] on top when it is seen through a viewport of the sheet.
+  /// True when it was recorded anew.
+  bool _record(
+    _Recording into,
+    CadDisplayList list,
+    double scale, {
+    double viewScale = 1,
+  }) {
     // Recorded per power-of-two zoom step: weighted lines never drop below
     // a pixel, and text too small or too large to draw is left out.
-    final zoom = _c.scale > 0 ? (math.log(_c.scale) / math.ln2).floor() : null;
-    if (_picture == null ||
-        _pictureVersion != _c.contentVersion ||
-        _pictureZoom != zoom) {
-      _picture?.dispose();
-      final b = _c.displayList.robustBounds();
-      _origin = b.isEmpty
+    final zoom = scale > 0 ? (math.log(scale) / math.ln2).floor() : null;
+    final key = (_c, _c.contentVersion, list, zoom, viewScale);
+    if (into._key == key) return false;
+    into.dispose();
+    final b = list.robustBounds();
+    into
+      .._key = key
+      ..origin = b.isEmpty
           ? Offset.zero
           : Offset((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
-      _picture = CadPictureRecorder(
-        displayList: _c.displayList,
-        origin: _origin,
-        isLayerVisible: _c.isLayerVisible,
-        foreground: _c.darkBackground
-            ? const Color(0xFFFFFFFF)
-            : const Color(0xFF000000),
-        background: _background,
-        showLineweights: _c.showLineweights,
-        pixelsPerUnit: zoom == null ? null : math.pow(2, zoom).toDouble(),
-        images: _c.images,
-        devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
-      ).record();
-      _pictureVersion = _c.contentVersion;
-      _pictureZoom = zoom;
+    into.picture = CadPictureRecorder(
+      displayList: list,
+      origin: into.origin,
+      isLayerVisible: _c.isLayerVisible,
+      foreground: _c.darkBackground
+          ? const Color(0xFFFFFFFF)
+          : const Color(0xFF000000),
+      background: _background,
+      showLineweights: _c.showLineweights,
+      // Lineweights are millimetres of paper.
+      unitsPerMm: switch (_c.sheetList.unitsPerMm) {
+        final perMm? when viewScale != 1 => perMm / viewScale,
+        _ => null,
+      },
+      pixelsPerUnit: zoom == null ? null : math.pow(2, zoom) * viewScale,
+      images: _c.images,
+      devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+    ).record();
+    return true;
+  }
+
+  void _ensurePictures() {
+    final v = _c.activeViewport;
+    var viewScale = 1.0;
+    if (v != null) {
+      _record(_sheet, _c.sheetList, _c.sheetScale);
+      // In steps, so that zooming in the viewport doesn't record the model
+      // again on every tick.
+      final step = (math.log(v.scale) / math.ln2 * 4).round() / 4;
+      viewScale = math.pow(2, step).toDouble();
+    }
+    if (_record(
+      _content,
+      _c.displayList,
+      _c.sheetScale,
+      viewScale: viewScale,
+    )) {
       _selKey = null;
     }
-    return _picture!;
   }
 
   /// The selection drawn in the highlight colour, in the picture's frame.
@@ -354,6 +390,10 @@ class _CadViewState extends State<CadView> {
             return;
           }
           if (_c.openViewport(p)) return;
+          if (_c.activeViewport != null && !_c.isInActiveViewport(p)) {
+            _c.leaveViewport();
+            return;
+          }
           if (_downKind == PointerDeviceKind.touch) _c.zoomExtents();
           return;
         }
@@ -430,7 +470,7 @@ class _CadViewState extends State<CadView> {
       case _Drag.grip || _Drag.point:
         _c.hover(d.localFocalPoint + _fingerOffset);
       case _Drag.pan:
-        _c.panBy(d.localFocalPoint - _lastFocal);
+        _c.panBy(d.localFocalPoint - _lastFocal, at: _downAt);
         if (d.scale != _lastScale) {
           _c.zoomAt(d.localFocalPoint, d.scale / _lastScale);
         }
@@ -482,7 +522,7 @@ class _CadViewState extends State<CadView> {
         builder: (context, constraints) {
           final size = constraints.biggest;
           _c.attachViewport(size);
-          final picture = _ensurePicture();
+          _ensurePictures();
           return MouseRegion(
             cursor: _cursor,
             onEnter: (_) => _mouseInside = true,
@@ -530,7 +570,7 @@ class _CadViewState extends State<CadView> {
                 if (e.kind == PointerDeviceKind.mouse &&
                     e.buttons & (kMiddleMouseButton | kSecondaryMouseButton) !=
                         0) {
-                  _c.panBy(e.delta);
+                  _c.panBy(e.delta, at: _downAt);
                   _c.hover(e.localPosition);
                 }
               },
@@ -549,7 +589,7 @@ class _CadViewState extends State<CadView> {
                       child: CustomPaint(
                         size: size,
                         painter: _Painter(
-                          picture: picture,
+                          picture: _content.picture!,
                           selection: _ensureSelectionPicture(),
                           grid: _c.gridOn ? _c.gridSpacing : null,
                           gridColor: _c.darkBackground
@@ -558,6 +598,14 @@ class _CadViewState extends State<CadView> {
                           origin: _origin,
                           center: _c.center,
                           scale: _c.scale,
+                          rotation: _c.rotation,
+                          window: _c.activeViewportRect,
+                          sheet: _c.activeViewport == null
+                              ? null
+                              : _sheet.picture,
+                          sheetOrigin: _sheet.origin,
+                          sheetCenter: _c.sheetCenter,
+                          sheetScale: _c.sheetScale,
                           background: _background,
                           paper: _c.paper,
                           desk: _desk,
@@ -605,6 +653,7 @@ void _viewTransform(
   CadMatrix? m,
 ]) {
   canvas.translate(size.width / 2, size.height / 2);
+  canvas.rotate(-c.rotation);
   canvas.scale(c.scale);
   canvas.translate(origin.dx - c.center.dx, c.center.dy - origin.dy);
   if (m != null) {
@@ -660,10 +709,14 @@ class _OverlayPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     final pointer = c.pointer.value;
 
+    // The drawing stops at the viewport it is seen in.
+    canvas.save();
+    if (c.activeViewportRect case final window?) canvas.clipRect(window);
     if (c.finding) _found(canvas, size);
     _hover(canvas, pointer);
     _commandPreview(canvas, size, pointer);
     _grips(canvas, pointer);
+    canvas.restore();
 
     final b = box.value;
     if (b != null) _box(canvas, b, line);
@@ -689,11 +742,33 @@ class _OverlayPainter extends CustomPainter {
   /// Draws primitives in screen space (small sets: hover, grip previews).
   void _primitives(Canvas canvas, List<CadPrimitive> prims, Paint paint) {
     final c = controller;
+    // Placed upright round the middle of the view, then turned with it.
+    final mid = c.viewportSize.center(Offset.zero);
+    final at = c.center, k = c.scale;
+    canvas.save();
+    canvas.translate(mid.dx, mid.dy);
+    canvas.rotate(-c.rotation);
+    _upright(
+      canvas,
+      prims,
+      paint,
+      (p) => Offset((p.dx - at.dx) * k, (at.dy - p.dy) * k),
+    );
+    canvas.restore();
+  }
+
+  void _upright(
+    Canvas canvas,
+    List<CadPrimitive> prims,
+    Paint paint,
+    Offset Function(Offset) flat,
+  ) {
+    final c = controller;
     final path = Path();
     var budget = 20000;
     void poly(Float64List xy, bool closed, List<CadArcSpan>? arcs) {
       if (xy.length < 2) return;
-      final p0 = c.toScreen(Offset(xy[0], xy[1]));
+      final p0 = flat(Offset(xy[0], xy[1]));
       if (xy.length == 2) {
         path.addOval(Rect.fromCircle(center: p0, radius: 1.5));
       }
@@ -711,8 +786,8 @@ class _OverlayPainter extends CustomPainter {
           poly(points, closed, arcs);
         case CadSegments(:final points):
           for (var i = 0; i + 3 < points.length && budget > 0; i += 4) {
-            final a = c.toScreen(Offset(points[i], points[i + 1]));
-            final z = c.toScreen(Offset(points[i + 2], points[i + 3]));
+            final a = flat(Offset(points[i], points[i + 1]));
+            final z = flat(Offset(points[i + 2], points[i + 3]));
             path
               ..moveTo(a.dx, a.dy)
               ..lineTo(z.dx, z.dy);
@@ -725,19 +800,19 @@ class _OverlayPainter extends CustomPainter {
         case CadTextRun():
           final b = p.bounds;
           final r = Rect.fromPoints(
-            c.toScreen(Offset(b.minX, b.minY)),
-            c.toScreen(Offset(b.maxX, b.maxY)),
+            flat(Offset(b.minX, b.minY)),
+            flat(Offset(b.maxX, b.maxY)),
           );
           path.addRect(r);
         case CadClipGroup(:final clip, :final children):
           final window = Path()
             ..addPolygon([
               for (var i = 0; i + 1 < clip.length; i += 2)
-                c.toScreen(Offset(clip[i], clip[i + 1])),
+                flat(Offset(clip[i], clip[i + 1])),
             ], true);
           canvas.save();
           canvas.clipPath(window);
-          _primitives(canvas, children, paint);
+          _upright(canvas, children, paint, flat);
           canvas.restore();
         case CadRaster():
           break;
@@ -750,7 +825,13 @@ class _OverlayPainter extends CustomPainter {
   void _found(Canvas canvas, Size size) {
     final c = controller;
     final view = CadBounds();
-    for (final p in [Offset.zero, size.bottomRight(Offset.zero)]) {
+    final screen = Offset.zero & size;
+    for (final p in [
+      screen.topLeft,
+      screen.topRight,
+      screen.bottomRight,
+      screen.bottomLeft,
+    ]) {
       final w = c.toWorld(p);
       view.add(w.dx, w.dy);
     }
@@ -896,12 +977,11 @@ class _OverlayPainter extends CustomPainter {
     // Selection preview: what releasing now would select.
     final c = controller;
     final w0 = c.toWorld(b.$1), w1 = c.toWorld(b.$2);
-    final crossing = c.selectsCrossing(w0, w1);
     _selectionShape(
       canvas,
       [rect.topLeft, rect.topRight, rect.bottomRight, rect.bottomLeft],
-      c.entitiesInBox(w0, w1, crossing: crossing),
-      crossing: crossing,
+      c.inWindow(w0, w1),
+      crossing: c.selectsCrossing(w0, w1),
     );
   }
 
@@ -1071,8 +1151,7 @@ class _OverlayPainter extends CustomPainter {
     if (a == null || at == null) return;
     final c = controller;
     final p = c.toScreen(at);
-    final dir = Offset(math.cos(a), -math.sin(a));
-    _dotted(canvas, size, p, dir);
+    _dotted(canvas, size, p, a);
     final deg = (a * 180 / math.pi + 360) % 360;
     _pill(
       canvas,
@@ -1090,8 +1169,10 @@ class _OverlayPainter extends CustomPainter {
     );
   }
 
-  /// A dotted line across the view through [p].
-  void _dotted(Canvas canvas, Size size, Offset p, Offset dir) {
+  /// A dotted line across the view through [p], at [angle] in the drawing.
+  void _dotted(Canvas canvas, Size size, Offset p, double angle) {
+    final shown = angle + controller.rotation;
+    final dir = Offset(math.cos(shown), -math.sin(shown));
     final far = size.longestSide * 2;
     final path = Path();
     for (var t = -far; t < far; t += 6) {
@@ -1117,8 +1198,7 @@ class _OverlayPainter extends CustomPainter {
     if (pointer == null || pointer.tracks.isEmpty) return;
     final at = c.toScreen(pointer.point);
     for (final (:from, :direction) in pointer.tracks) {
-      final d = Offset(direction.dx, -direction.dy);
-      _dotted(canvas, size, c.toScreen(from), d);
+      _dotted(canvas, size, c.toScreen(from), direction.direction);
     }
     if (pointer.tracks.length > 1 || pointer.polarAngle != null) {
       canvas
@@ -1281,6 +1361,12 @@ class _Painter extends CustomPainter {
     required this.origin,
     required this.center,
     required this.scale,
+    this.rotation = 0,
+    this.window,
+    this.sheet,
+    required this.sheetOrigin,
+    required this.sheetCenter,
+    required this.sheetScale,
     required this.background,
     this.paper,
     required this.desk,
@@ -1299,6 +1385,15 @@ class _Painter extends CustomPainter {
   final Offset origin;
   final Offset center;
   final double scale;
+  final double rotation;
+
+  /// The viewport the drawing is seen in, on the screen, and the [sheet]
+  /// round it.
+  final Rect? window;
+  final ui.Picture? sheet;
+  final Offset sheetOrigin;
+  final Offset sheetCenter;
+  final double sheetScale;
   final Color background;
 
   @override
@@ -1308,16 +1403,50 @@ class _Painter extends CustomPainter {
       Paint()..color = paper == null ? background : desk,
     );
     if (paper case final paper?) _paper(canvas, size, paper);
-    final g = grid;
-    if (g != null) _grid(canvas, size, g);
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.scale(scale);
-    canvas.translate(origin.dx - center.dx, center.dy - origin.dy);
+    final window = this.window;
+    if (sheet case final sheet?) {
+      canvas.save();
+      _place(canvas, size, sheetOrigin, sheetCenter, sheetScale);
+      canvas.drawPicture(sheet);
+      canvas.restore();
+    }
+    if (window != null) {
+      canvas.save();
+      canvas.clipRect(window);
+    }
+    final g = grid;
+    if (g != null && rotation == 0) _grid(canvas, size, g);
+    canvas.save();
+    _place(canvas, size, origin, center, scale, rotation);
     canvas.drawPicture(picture);
     if (selection != null) canvas.drawPicture(selection!);
     canvas.restore();
+    if (window != null) {
+      canvas.restore();
+      // AutoCAD marks the viewport being worked in with a heavy border.
+      final edge = Paint()
+        ..color = gridColor
+        ..strokeWidth = 3;
+      _outline(canvas, (Offset.zero & size).inflate(2), window, edge);
+    }
+    canvas.restore();
+  }
+
+  /// Puts a picture recorded round [origin] where it shows.
+  static void _place(
+    Canvas canvas,
+    Size size,
+    Offset origin,
+    Offset center,
+    double scale, [
+    double rotation = 0,
+  ]) {
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.rotate(-rotation);
+    canvas.scale(scale);
+    canvas.translate(origin.dx - center.dx, center.dy - origin.dy);
   }
 
   void _paper(
@@ -1326,10 +1455,10 @@ class _Painter extends CustomPainter {
     ({CadBounds sheet, CadBounds printable}) paper,
   ) {
     Rect rect(CadBounds b) => Rect.fromLTRB(
-      (b.minX - center.dx) * scale + size.width / 2,
-      -(b.maxY - center.dy) * scale + size.height / 2,
-      (b.maxX - center.dx) * scale + size.width / 2,
-      -(b.minY - center.dy) * scale + size.height / 2,
+      (b.minX - sheetCenter.dx) * sheetScale + size.width / 2,
+      -(b.maxY - sheetCenter.dy) * sheetScale + size.height / 2,
+      (b.maxX - sheetCenter.dx) * sheetScale + size.width / 2,
+      -(b.minY - sheetCenter.dy) * sheetScale + size.height / 2,
     );
     final sheet = rect(paper.sheet);
     final view = Offset.zero & size;
@@ -1423,6 +1552,11 @@ class _Painter extends CustomPainter {
       old.selection != selection ||
       old.center != center ||
       old.scale != scale ||
+      old.rotation != rotation ||
+      old.window != window ||
+      old.sheet != sheet ||
+      old.sheetCenter != sheetCenter ||
+      old.sheetScale != sheetScale ||
       old.paper != paper ||
       old.desk != desk ||
       old.background != background;

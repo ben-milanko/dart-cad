@@ -1563,6 +1563,22 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get noteHeightIgnored => 'The Z value was ignored';
+
+  @override
+  String get helpMspace => 'Work on the model in a viewport of the layout';
+
+  @override
+  String get helpPspace => 'Go back from a viewport to the layout';
+
+  @override
+  String get noteNoViewport =>
+      'This layout has no viewport to work in. Draw one with MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Freeze in this viewport';
+
+  @override
+  String get thawInViewport => 'Thaw in this viewport';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3120,6 +3136,22 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get noteHeightIgnored => 'The Z value was ignored';
+
+  @override
+  String get helpMspace => 'Work on the model in a viewport of the layout';
+
+  @override
+  String get helpPspace => 'Go back from a viewport to the layout';
+
+  @override
+  String get noteNoViewport =>
+      'This layout has no viewport to work in. Draw one with MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Freeze in this viewport';
+
+  @override
+  String get thawInViewport => 'Thaw in this viewport';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -4677,4 +4709,20 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get noteHeightIgnored => 'The Z value was ignored';
+
+  @override
+  String get helpMspace => 'Work on the model in a viewport of the layout';
+
+  @override
+  String get helpPspace => 'Go back from a viewport to the layout';
+
+  @override
+  String get noteNoViewport =>
+      'This layout has no viewport to work in. Draw one with MVIEW.';
+
+  @override
+  String get freezeInViewport => 'Freeze in this viewport';
+
+  @override
+  String get thawInViewport => 'Thaw in this viewport';
 }

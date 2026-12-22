@@ -1574,4 +1574,20 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get noteHeightIgnored => 'Z मान को अनदेखा किया गया';
+
+  @override
+  String get helpMspace => 'लेआउट के व्यूपोर्ट में मॉडल पर काम करें';
+
+  @override
+  String get helpPspace => 'व्यूपोर्ट से लेआउट पर वापस जाएँ';
+
+  @override
+  String get noteNoViewport =>
+      'इस लेआउट में काम करने के लिए कोई व्यूपोर्ट नहीं है। MVIEW से एक बनाएँ।';
+
+  @override
+  String get freezeInViewport => 'इस व्यूपोर्ट में फ़्रीज़ करें';
+
+  @override
+  String get thawInViewport => 'इस व्यूपोर्ट में अनफ़्रीज़ करें';
 }

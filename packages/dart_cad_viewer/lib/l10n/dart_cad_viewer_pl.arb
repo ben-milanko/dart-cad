@@ -464,5 +464,10 @@
   "osnapTangent": "Styczny",
   "osnapNone": "Brak",
   "noteNoSnap": "Nie znaleziono tutaj: {snap}",
-  "noteHeightIgnored": "Wartość Z została zignorowana"
+  "noteHeightIgnored": "Wartość Z została zignorowana",
+  "helpMspace": "Pracuj na modelu w rzutni układu",
+  "helpPspace": "Wróć z rzutni do układu",
+  "noteNoViewport": "Ten układ nie ma rzutni, w której można pracować. Narysuj ją poleceniem MVIEW.",
+  "freezeInViewport": "Zamroź w tej rzutni",
+  "thawInViewport": "Odmroź w tej rzutni"
 }

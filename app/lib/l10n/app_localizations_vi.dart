@@ -1019,4 +1019,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String statusMenuTooltip(String mode) {
     return '$mode. Nhấp chuột phải để cài đặt';
   }
+
+  @override
+  String get viewportLeave => 'Quay lại tờ giấy';
 }

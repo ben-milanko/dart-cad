@@ -464,5 +464,10 @@
   "osnapTangent": "Tiếp tuyến",
   "osnapNone": "Không",
   "noteNoSnap": "Không tìm thấy ở đây: {snap}",
-  "noteHeightIgnored": "Giá trị Z đã bị bỏ qua"
+  "noteHeightIgnored": "Giá trị Z đã bị bỏ qua",
+  "helpMspace": "Làm việc với mô hình trong khung nhìn của layout",
+  "helpPspace": "Quay lại layout từ khung nhìn",
+  "noteNoViewport": "Layout này không có khung nhìn để làm việc. Hãy vẽ một khung bằng MVIEW.",
+  "freezeInViewport": "Đóng băng trong khung nhìn này",
+  "thawInViewport": "Bỏ đóng băng trong khung nhìn này"
 }

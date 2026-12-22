@@ -2072,5 +2072,25 @@
   "noteHeightIgnored": "The Z value was ignored",
   "@noteHeightIgnored": {
     "description": "Said after typing x,y,z: drawing is flat, so only x and y were used."
+  },
+  "helpMspace": "Work on the model in a viewport of the layout",
+  "@helpMspace": {
+    "description": "Command help: MSPACE."
+  },
+  "helpPspace": "Go back from a viewport to the layout",
+  "@helpPspace": {
+    "description": "Command help: PSPACE."
+  },
+  "noteNoViewport": "This layout has no viewport to work in. Draw one with MVIEW.",
+  "@noteNoViewport": {
+    "description": "Command history when MSPACE is started and there is no viewport on the layout, or no layout is open. MVIEW is a command name and stays as it is."
+  },
+  "freezeInViewport": "Freeze in this viewport",
+  "@freezeInViewport": {
+    "description": "Layer menu while working in a viewport: hides the layer in that viewport only."
+  },
+  "thawInViewport": "Thaw in this viewport",
+  "@thawInViewport": {
+    "description": "Layer menu while working in a viewport: shows a layer that was hidden in that viewport only."
   }
 }

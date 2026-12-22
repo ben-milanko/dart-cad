@@ -1522,4 +1522,19 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteHeightIgnored => 'Z 값이 무시되었습니다';
+
+  @override
+  String get helpMspace => '배치의 뷰포트 안에서 모형 작업';
+
+  @override
+  String get helpPspace => '뷰포트에서 배치로 돌아가기';
+
+  @override
+  String get noteNoViewport => '이 배치에는 작업할 뷰포트가 없습니다. MVIEW로 그리십시오.';
+
+  @override
+  String get freezeInViewport => '이 뷰포트에서 동결';
+
+  @override
+  String get thawInViewport => '이 뷰포트에서 동결 해제';
 }

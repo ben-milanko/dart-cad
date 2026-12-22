@@ -283,5 +283,6 @@
   "solidNeedsOutline": "Sélectionnez d'abord un contour fermé.",
   "statusTrack": "REPEROBJ",
   "statusTrackTooltip": "Repérage d'accrochage aux objets (F11)",
-  "statusMenuTooltip": "{mode}. Clic droit pour les paramètres"
+  "statusMenuTooltip": "{mode}. Clic droit pour les paramètres",
+  "viewportLeave": "Revenir à la feuille"
 }

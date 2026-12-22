@@ -1542,4 +1542,20 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get noteHeightIgnored => 'ค่า Z ถูกละเว้น';
+
+  @override
+  String get helpMspace => 'ทำงานกับโมเดลในวิวพอร์ตของเลย์เอาต์';
+
+  @override
+  String get helpPspace => 'กลับจากวิวพอร์ตไปที่เลย์เอาต์';
+
+  @override
+  String get noteNoViewport =>
+      'เลย์เอาต์นี้ไม่มีวิวพอร์ตให้ทำงาน วาดด้วย MVIEW';
+
+  @override
+  String get freezeInViewport => 'ตรึงในวิวพอร์ตนี้';
+
+  @override
+  String get thawInViewport => 'เลิกตรึงในวิวพอร์ตนี้';
 }
