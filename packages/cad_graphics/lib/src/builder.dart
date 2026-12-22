@@ -39,12 +39,19 @@ class _Ctx {
 
 /// Builds a [CadDisplayList] for model space or one layout of a drawing.
 class CadDisplayListBuilder {
-  CadDisplayListBuilder(this.drawing, {this.maxDepth = 16});
+  CadDisplayListBuilder(
+    this.drawing, {
+    this.maxDepth = 16,
+    this.defaultLineweight = 0,
+  });
 
   final CadDrawing drawing;
 
   /// Nesting limit for block references (guards against cycles).
   final int maxDepth;
+
+  /// What the "Default" lineweight draws as, in hundredths of a millimetre.
+  final int defaultLineweight;
 
   final _out = <CadPrimitive>[];
   final _layers = <String>{};
@@ -372,6 +379,11 @@ class CadDisplayListBuilder {
   }
 
   int _lineweightOf(CadEntity e, String layer, _Ctx ctx) {
+    final lw = _ownLineweight(e, layer, ctx);
+    return lw == CadLineweight.byDefault ? defaultLineweight : lw;
+  }
+
+  int _ownLineweight(CadEntity e, String layer, _Ctx ctx) {
     final lw = e.props.lineweight;
     if (lw == CadLineweight.byBlock) return ctx.lineweight;
     if (lw == CadLineweight.byLayer) {
