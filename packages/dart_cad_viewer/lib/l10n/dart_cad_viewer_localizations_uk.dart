@@ -1164,4 +1164,98 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Масштабувати об\'єкти за точками вирівнювання? <Ні>';
+
+  @override
+  String get helpDimradius => 'Радіус кола або дуги';
+
+  @override
+  String get helpDimdiameter => 'Діаметр кола або дуги';
+
+  @override
+  String get helpDimangular => 'Кут між відрізками, дуги або при вершині';
+
+  @override
+  String get helpDimordinate => 'Координата X або Y точки';
+
+  @override
+  String get helpDimcontinue => 'Розмірний ланцюг від останнього розміру';
+
+  @override
+  String get helpDimbaseline =>
+      'Розміри від того самого початку, що й останній';
+
+  @override
+  String get keywordAligned => 'Паралельний';
+
+  @override
+  String get keywordAngular => 'Кутовий';
+
+  @override
+  String get keywordOrdinate => 'Ординатний';
+
+  @override
+  String get keywordContinue => 'Продовжити';
+
+  @override
+  String get keywordBaseline => 'Базовий';
+
+  @override
+  String get keywordSelect => 'Вибрати';
+
+  @override
+  String get keywordXdatum => 'Координата X';
+
+  @override
+  String get keywordYdatum => 'Координата Y';
+
+  @override
+  String get promptDimArc => 'Виберіть дугу або коло';
+
+  @override
+  String get promptDimAngle =>
+      'Виберіть дугу, коло або відрізок (Enter, щоб указати вершину)';
+
+  @override
+  String get promptDimSecondLine => 'Виберіть другий відрізок';
+
+  @override
+  String get promptDimVertex => 'Вершина кута';
+
+  @override
+  String get promptDimAngleFirst => 'Перша кінцева точка кута';
+
+  @override
+  String get promptDimAngleSecond => 'Друга кінцева точка кута';
+
+  @override
+  String get promptDimArcLocation => 'Положення розмірної дуги';
+
+  @override
+  String get promptDimFeature => 'Укажіть вимірювану точку';
+
+  @override
+  String get promptDimLeaderEnd => 'Кінцева точка виноски';
+
+  @override
+  String get promptDimSelect =>
+      'Виберіть розмір для продовження біля потрібного кінця';
+
+  @override
+  String get noteDimArc => 'Виберіть дугу або коло.';
+
+  @override
+  String get noteDimAngle => 'Виберіть дугу, коло або відрізок.';
+
+  @override
+  String get noteDimLine => 'Виберіть відрізок.';
+
+  @override
+  String get noteDimParallel => 'Ці відрізки паралельні, кута між ними немає.';
+
+  @override
+  String get noteDimNone => 'Поки що немає розміру, який можна продовжити.';
+
+  @override
+  String get noteDimContinue =>
+      'Розміри радіуса й діаметра продовжити не можна.';
 }

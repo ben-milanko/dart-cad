@@ -1169,4 +1169,100 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Objecten schalen naar de uitlijnpunten? <Nee>';
+
+  @override
+  String get helpDimradius => 'Straal van een cirkel of boog';
+
+  @override
+  String get helpDimdiameter => 'Diameter van een cirkel of boog';
+
+  @override
+  String get helpDimangular =>
+      'Hoek tussen lijnen, van een boog of bij een hoekpunt';
+
+  @override
+  String get helpDimordinate => 'X- of Y-coördinaat van een punt';
+
+  @override
+  String get helpDimcontinue => 'Maatvoeringen op een rij vanaf de laatste';
+
+  @override
+  String get helpDimbaseline =>
+      'Maatvoeringen met hetzelfde begin als de laatste';
+
+  @override
+  String get keywordAligned => 'Uitgelijnd';
+
+  @override
+  String get keywordAngular => 'Hoekmaat';
+
+  @override
+  String get keywordOrdinate => 'Coördinaat';
+
+  @override
+  String get keywordContinue => 'Doorgaan';
+
+  @override
+  String get keywordBaseline => 'Basislijn';
+
+  @override
+  String get keywordSelect => 'Selecteren';
+
+  @override
+  String get keywordXdatum => 'X-coördinaat';
+
+  @override
+  String get keywordYdatum => 'Y-coördinaat';
+
+  @override
+  String get promptDimArc => 'Selecteer boog of cirkel';
+
+  @override
+  String get promptDimAngle =>
+      'Selecteer boog, cirkel of lijn (Enter om een hoekpunt op te geven)';
+
+  @override
+  String get promptDimSecondLine => 'Selecteer tweede lijn';
+
+  @override
+  String get promptDimVertex => 'Geef hoekpunt op';
+
+  @override
+  String get promptDimAngleFirst => 'Geef eerste eindpunt van hoek op';
+
+  @override
+  String get promptDimAngleSecond => 'Geef tweede eindpunt van hoek op';
+
+  @override
+  String get promptDimArcLocation => 'Geef positie van maatboog op';
+
+  @override
+  String get promptDimFeature => 'Geef het te bematen punt op';
+
+  @override
+  String get promptDimLeaderEnd => 'Geef eindpunt van aanhaallijn op';
+
+  @override
+  String get promptDimSelect =>
+      'Selecteer de maatvoering om mee door te gaan, bij het te gebruiken uiteinde';
+
+  @override
+  String get noteDimArc => 'Kies een boog of cirkel.';
+
+  @override
+  String get noteDimAngle => 'Kies een boog, cirkel of lijn.';
+
+  @override
+  String get noteDimLine => 'Kies een lijn.';
+
+  @override
+  String get noteDimParallel =>
+      'Die lijnen zijn evenwijdig, dus er is geen hoek tussen.';
+
+  @override
+  String get noteDimNone => 'Er is nog geen maatvoering om mee door te gaan.';
+
+  @override
+  String get noteDimContinue =>
+      'Straal- en diametermaten kunnen niet worden voortgezet.';
 }

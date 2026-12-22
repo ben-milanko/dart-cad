@@ -1130,4 +1130,94 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get promptAlignScale => '정렬점을 기준으로 객체의 축척을 조정합니까? <아니요>';
+
+  @override
+  String get helpDimradius => '원 또는 호의 반지름';
+
+  @override
+  String get helpDimdiameter => '원 또는 호의 지름';
+
+  @override
+  String get helpDimangular => '선 사이, 호 또는 정점의 각도';
+
+  @override
+  String get helpDimordinate => '점의 X 또는 Y 좌표';
+
+  @override
+  String get helpDimcontinue => '마지막 치수에서 이어지는 연속 치수';
+
+  @override
+  String get helpDimbaseline => '마지막 치수와 같은 원점의 치수';
+
+  @override
+  String get keywordAligned => '정렬';
+
+  @override
+  String get keywordAngular => '각도 치수';
+
+  @override
+  String get keywordOrdinate => '세로좌표';
+
+  @override
+  String get keywordContinue => '연속';
+
+  @override
+  String get keywordBaseline => '기준선';
+
+  @override
+  String get keywordSelect => '선택';
+
+  @override
+  String get keywordXdatum => 'X 좌표';
+
+  @override
+  String get keywordYdatum => 'Y 좌표';
+
+  @override
+  String get promptDimArc => '호 또는 원 선택';
+
+  @override
+  String get promptDimAngle => '호, 원 또는 선 선택 (정점을 지정하려면 Enter)';
+
+  @override
+  String get promptDimSecondLine => '두 번째 선 선택';
+
+  @override
+  String get promptDimVertex => '각도 정점 지정';
+
+  @override
+  String get promptDimAngleFirst => '첫 번째 각도 끝점 지정';
+
+  @override
+  String get promptDimAngleSecond => '두 번째 각도 끝점 지정';
+
+  @override
+  String get promptDimArcLocation => '치수 호의 위치 지정';
+
+  @override
+  String get promptDimFeature => '측정할 점 지정';
+
+  @override
+  String get promptDimLeaderEnd => '지시선 끝점 지정';
+
+  @override
+  String get promptDimSelect => '이어 갈 치수를 사용할 끝 가까이에서 선택';
+
+  @override
+  String get noteDimArc => '호 또는 원을 선택하세요.';
+
+  @override
+  String get noteDimAngle => '호, 원 또는 선을 선택하세요.';
+
+  @override
+  String get noteDimLine => '선을 선택하세요.';
+
+  @override
+  String get noteDimParallel => '두 선이 평행하여 사이에 각도가 없습니다.';
+
+  @override
+  String get noteDimNone => '이어 갈 치수가 아직 없습니다.';
+
+  @override
+  String get noteDimContinue => '반지름 치수와 지름 치수는 이어 갈 수 없습니다.';
 }

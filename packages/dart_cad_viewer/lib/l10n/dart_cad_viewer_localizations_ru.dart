@@ -1166,4 +1166,96 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get promptAlignScale =>
       'Масштабировать объекты по точкам выравнивания? <Нет>';
+
+  @override
+  String get helpDimradius => 'Радиус круга или дуги';
+
+  @override
+  String get helpDimdiameter => 'Диаметр круга или дуги';
+
+  @override
+  String get helpDimangular => 'Угол между отрезками, дуги или при вершине';
+
+  @override
+  String get helpDimordinate => 'Координата X или Y точки';
+
+  @override
+  String get helpDimcontinue => 'Размерная цепь от последнего размера';
+
+  @override
+  String get helpDimbaseline => 'Размеры от того же начала, что и последний';
+
+  @override
+  String get keywordAligned => 'Параллельный';
+
+  @override
+  String get keywordAngular => 'Угловой';
+
+  @override
+  String get keywordOrdinate => 'Ординатный';
+
+  @override
+  String get keywordContinue => 'Продолжить';
+
+  @override
+  String get keywordBaseline => 'Базовый';
+
+  @override
+  String get keywordSelect => 'Выбрать';
+
+  @override
+  String get keywordXdatum => 'Координата X';
+
+  @override
+  String get keywordYdatum => 'Координата Y';
+
+  @override
+  String get promptDimArc => 'Выберите дугу или круг';
+
+  @override
+  String get promptDimAngle =>
+      'Выберите дугу, круг или отрезок (Enter, чтобы указать вершину)';
+
+  @override
+  String get promptDimSecondLine => 'Выберите второй отрезок';
+
+  @override
+  String get promptDimVertex => 'Вершина угла';
+
+  @override
+  String get promptDimAngleFirst => 'Первая конечная точка угла';
+
+  @override
+  String get promptDimAngleSecond => 'Вторая конечная точка угла';
+
+  @override
+  String get promptDimArcLocation => 'Положение размерной дуги';
+
+  @override
+  String get promptDimFeature => 'Укажите измеряемую точку';
+
+  @override
+  String get promptDimLeaderEnd => 'Конечная точка выноски';
+
+  @override
+  String get promptDimSelect =>
+      'Выберите продолжаемый размер рядом с нужным концом';
+
+  @override
+  String get noteDimArc => 'Выберите дугу или круг.';
+
+  @override
+  String get noteDimAngle => 'Выберите дугу, круг или отрезок.';
+
+  @override
+  String get noteDimLine => 'Выберите отрезок.';
+
+  @override
+  String get noteDimParallel => 'Эти отрезки параллельны, угла между ними нет.';
+
+  @override
+  String get noteDimNone => 'Пока нет размера, который можно продолжить.';
+
+  @override
+  String get noteDimContinue => 'Размеры радиуса и диаметра продолжить нельзя.';
 }
