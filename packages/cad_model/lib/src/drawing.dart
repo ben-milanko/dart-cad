@@ -27,6 +27,23 @@ class CadLayer {
   final bool plottable;
 
   bool get visible => on && !frozen;
+
+  CadLayer copyWith({
+    String? name,
+    CadColor? color,
+    bool? on,
+    bool? frozen,
+    bool? locked,
+  }) => CadLayer(
+    name ?? this.name,
+    color: color ?? this.color,
+    linetype: linetype,
+    lineweight: lineweight,
+    on: on ?? this.on,
+    frozen: frozen ?? this.frozen,
+    locked: locked ?? this.locked,
+    plottable: plottable,
+  );
 }
 
 class CadLinetype {
@@ -86,6 +103,18 @@ class CadBlock {
   final List<CadAttributeDefinition> attributeDefinitions;
 
   bool get isAnonymous => name.startsWith('*');
+
+  /// This block with other attribute definitions. Shares [entities], so an
+  /// edit to either one's list shows in both.
+  CadBlock withAttributeDefinitions(List<CadAttributeDefinition> definitions) =>
+      CadBlock(
+        name,
+        basePoint: basePoint,
+        entities: entities,
+        isXref: isXref,
+        xrefPath: xrefPath,
+        attributeDefinitions: definitions,
+      );
 }
 
 /// A paper-space layout (sheet). Model space is [CadDrawing.modelSpace].

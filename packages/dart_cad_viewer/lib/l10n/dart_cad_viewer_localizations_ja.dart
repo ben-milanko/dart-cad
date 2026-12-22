@@ -97,6 +97,39 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get undoUnlockLayer => '画層のロックを解除';
 
   @override
+  String get freezeLayer => 'フリーズ';
+
+  @override
+  String get thawLayer => 'フリーズ解除';
+
+  @override
+  String get renameLayer => '名前変更';
+
+  @override
+  String get deleteLayer => '削除';
+
+  @override
+  String get deleteLayerBlocked => '画層 0、現在の画層、使用中の画層は削除できません';
+
+  @override
+  String get frozenLayerTooltip => 'フリーズ: 配置されたブロックごと非表示';
+
+  @override
+  String get undoFreezeLayer => '画層をフリーズ';
+
+  @override
+  String get undoThawLayer => '画層のフリーズを解除';
+
+  @override
+  String get undoRenameLayer => '画層の名前を変更';
+
+  @override
+  String get undoDeleteLayer => '画層を削除';
+
+  @override
+  String get undoLayerVisibility => '画層の表示';
+
+  @override
   String get colorByLayer => 'ByLayer';
 
   @override

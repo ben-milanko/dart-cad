@@ -98,6 +98,40 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get undoUnlockLayer => 'إلغاء قفل الطبقة';
 
   @override
+  String get freezeLayer => 'تجميد';
+
+  @override
+  String get thawLayer => 'إلغاء التجميد';
+
+  @override
+  String get renameLayer => 'إعادة تسمية';
+
+  @override
+  String get deleteLayer => 'حذف';
+
+  @override
+  String get deleteLayerBlocked =>
+      'لا يمكن حذف الطبقة 0 أو الطبقة الحالية أو الطبقات المستخدمة';
+
+  @override
+  String get frozenLayerTooltip => 'مجمدة: مخفية مع الكتل الموضوعة عليها';
+
+  @override
+  String get undoFreezeLayer => 'تجميد الطبقة';
+
+  @override
+  String get undoThawLayer => 'إلغاء تجميد الطبقة';
+
+  @override
+  String get undoRenameLayer => 'إعادة تسمية الطبقة';
+
+  @override
+  String get undoDeleteLayer => 'حذف الطبقة';
+
+  @override
+  String get undoLayerVisibility => 'رؤية الطبقات';
+
+  @override
   String get colorByLayer => 'حسب الطبقة';
 
   @override
