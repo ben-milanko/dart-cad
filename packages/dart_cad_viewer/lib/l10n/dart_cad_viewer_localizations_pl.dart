@@ -1011,4 +1011,135 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String notePolylineWidth(String width) {
     return 'Bieżąca szerokość linii: $width';
   }
+
+  @override
+  String get commandLengthen => 'Wydłuż';
+
+  @override
+  String get commandDivide => 'Podziel';
+
+  @override
+  String get commandMeasure => 'Zmierz';
+
+  @override
+  String get commandAlign => 'Dopasuj';
+
+  @override
+  String get helpLengthen => 'Zmiana długości linii, łuków i polilinii';
+
+  @override
+  String get helpDivide => 'Punkty między równymi częściami obiektu';
+
+  @override
+  String get helpMeasure => 'Punkty w równych odstępach wzdłuż obiektu';
+
+  @override
+  String get helpAlign => 'Przesunięcie i obrót obiektów do wskazanych punktów';
+
+  @override
+  String get keywordDelta => 'Przyrost';
+
+  @override
+  String get keywordDynamic => 'Dynamicznie';
+
+  @override
+  String get keywordPercent => 'Procent';
+
+  @override
+  String get keywordTotal => 'Całość';
+
+  @override
+  String get promptLengthenFirst =>
+      'Wybierz sposób zmiany długości lub obiekt, aby ją zobaczyć';
+
+  @override
+  String get promptLengthenSelect =>
+      'Wybierz obiekt do zmiany (Enter, aby zakończyć)';
+
+  @override
+  String get promptLengthenEnd => 'Określ nowy koniec';
+
+  @override
+  String get promptLengthenDelta => 'Podaj zmianę długości';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Podaj zmianę kąta';
+
+  @override
+  String get promptLengthenPercent => 'Podaj procent obecnej długości';
+
+  @override
+  String get promptLengthenTotal => 'Podaj długość całkowitą';
+
+  @override
+  String get promptLengthenTotalAngle => 'Podaj kąt całkowity';
+
+  @override
+  String noteLength(String length) {
+    return 'Długość $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Długość $length, kąt rozwarcia $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'Obiekt nie może mieć takiej długości';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Wydłużać można tylko linie, łuki i otwarte polilinie';
+
+  @override
+  String get noteLengthenArcsOnly => 'Tylko łuki można wydłużać o kąt';
+
+  @override
+  String get promptDivideSelect => 'Wybierz obiekt do podzielenia';
+
+  @override
+  String get promptDivideCount => 'Podaj liczbę segmentów';
+
+  @override
+  String get promptMeasureSelect => 'Wybierz obiekt do zmierzenia';
+
+  @override
+  String get promptMeasureStep => 'Podaj długość segmentu';
+
+  @override
+  String get noteDivideUnsupported =>
+      'Wzdłuż tego obiektu nie można umieścić punktów';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Dodane punkty: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Określ pierwszy punkt źródłowy';
+
+  @override
+  String get promptAlignTo1 => 'Określ pierwszy punkt docelowy';
+
+  @override
+  String get promptAlignFrom2 =>
+      'Określ drugi punkt źródłowy (Enter, aby tylko przesunąć)';
+
+  @override
+  String get promptAlignTo2 => 'Określ drugi punkt docelowy';
+
+  @override
+  String get promptAlignFrom3 =>
+      'Określ trzeci punkt źródłowy (Enter, aby kontynuować)';
+
+  @override
+  String get promptAlignTo3 => 'Określ trzeci punkt docelowy';
+
+  @override
+  String get promptAlignScale =>
+      'Skalować obiekty do punktów dopasowania? <Nie>';
 }

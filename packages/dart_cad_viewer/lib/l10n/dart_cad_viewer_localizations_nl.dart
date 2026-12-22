@@ -1009,4 +1009,139 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String notePolylineWidth(String width) {
     return 'Huidige lijnbreedte is $width';
   }
+
+  @override
+  String get commandLengthen => 'Verlengen';
+
+  @override
+  String get commandDivide => 'Verdelen';
+
+  @override
+  String get commandMeasure => 'Afpassen';
+
+  @override
+  String get commandAlign => 'Uitlijnen';
+
+  @override
+  String get helpLengthen => 'Lengte van lijnen, bogen en polylijnen wijzigen';
+
+  @override
+  String get helpDivide =>
+      'Punten tussen gelijke delen van een object plaatsen';
+
+  @override
+  String get helpMeasure =>
+      'Punten op gelijke afstanden langs een object plaatsen';
+
+  @override
+  String get helpAlign =>
+      'Objecten verplaatsen en draaien om ze met punten uit te lijnen';
+
+  @override
+  String get keywordDelta => 'Delta';
+
+  @override
+  String get keywordDynamic => 'Dynamisch';
+
+  @override
+  String get keywordPercent => 'Procent';
+
+  @override
+  String get keywordTotal => 'Totaal';
+
+  @override
+  String get promptLengthenFirst =>
+      'Kies hoe de lengte verandert, of selecteer een object om die te zien';
+
+  @override
+  String get promptLengthenSelect =>
+      'Selecteer te wijzigen object (Enter om te voltooien)';
+
+  @override
+  String get promptLengthenEnd => 'Geef nieuw eindpunt op';
+
+  @override
+  String get promptLengthenDelta => 'Voer lengteverandering in';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Voer hoekverandering in';
+
+  @override
+  String get promptLengthenPercent => 'Voer percentage van huidige lengte in';
+
+  @override
+  String get promptLengthenTotal => 'Voer totale lengte in';
+
+  @override
+  String get promptLengthenTotalAngle => 'Voer totale hoek in';
+
+  @override
+  String noteLength(String length) {
+    return 'Lengte $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Lengte $length, ingesloten hoek $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'Het object kan die lengte niet krijgen';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Alleen lijnen, bogen en open polylijnen kunnen worden verlengd';
+
+  @override
+  String get noteLengthenArcsOnly =>
+      'Alleen bogen kunnen via de hoek worden verlengd';
+
+  @override
+  String get promptDivideSelect => 'Selecteer te verdelen object';
+
+  @override
+  String get promptDivideCount => 'Voer aantal segmenten in';
+
+  @override
+  String get promptMeasureSelect => 'Selecteer af te passen object';
+
+  @override
+  String get promptMeasureStep => 'Voer segmentlengte in';
+
+  @override
+  String get noteDivideUnsupported =>
+      'Langs dat object kunnen geen punten worden geplaatst';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Punten toegevoegd: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Geef eerste bronpunt op';
+
+  @override
+  String get promptAlignTo1 => 'Geef eerste doelpunt op';
+
+  @override
+  String get promptAlignFrom2 =>
+      'Geef tweede bronpunt op (Enter om alleen te verplaatsen)';
+
+  @override
+  String get promptAlignTo2 => 'Geef tweede doelpunt op';
+
+  @override
+  String get promptAlignFrom3 =>
+      'Geef derde bronpunt op (Enter om door te gaan)';
+
+  @override
+  String get promptAlignTo3 => 'Geef derde doelpunt op';
+
+  @override
+  String get promptAlignScale =>
+      'Objecten schalen naar de uitlijnpunten? <Nee>';
 }

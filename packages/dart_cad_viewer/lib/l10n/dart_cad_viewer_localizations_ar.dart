@@ -999,4 +999,130 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String notePolylineWidth(String width) {
     return 'عرض الخط الحالي هو $width';
   }
+
+  @override
+  String get commandLengthen => 'تغيير الطول';
+
+  @override
+  String get commandDivide => 'تقسيم';
+
+  @override
+  String get commandMeasure => 'قياس';
+
+  @override
+  String get commandAlign => 'محاذاة';
+
+  @override
+  String get helpLengthen => 'تغيير طول الخطوط والأقواس والخطوط المتعددة';
+
+  @override
+  String get helpDivide => 'وضع نقاط بين أجزاء متساوية من كائن';
+
+  @override
+  String get helpMeasure => 'وضع نقاط على مسافات متساوية على طول كائن';
+
+  @override
+  String get helpAlign => 'نقل الكائنات وتدويرها لمحاذاتها مع نقاط';
+
+  @override
+  String get keywordDelta => 'الفرق';
+
+  @override
+  String get keywordDynamic => 'ديناميكي';
+
+  @override
+  String get keywordPercent => 'نسبة مئوية';
+
+  @override
+  String get keywordTotal => 'الإجمالي';
+
+  @override
+  String get promptLengthenFirst =>
+      'اختر طريقة تغيير الطول، أو حدد كائنًا لمعرفة طوله';
+
+  @override
+  String get promptLengthenSelect => 'حدد الكائن المراد تغييره (Enter للإنهاء)';
+
+  @override
+  String get promptLengthenEnd => 'حدد نقطة النهاية الجديدة';
+
+  @override
+  String get promptLengthenDelta => 'أدخل التغير في الطول';
+
+  @override
+  String get promptLengthenDeltaAngle => 'أدخل التغير في الزاوية';
+
+  @override
+  String get promptLengthenPercent => 'أدخل النسبة المئوية من الطول الحالي';
+
+  @override
+  String get promptLengthenTotal => 'أدخل الطول الإجمالي';
+
+  @override
+  String get promptLengthenTotalAngle => 'أدخل الزاوية الإجمالية';
+
+  @override
+  String noteLength(String length) {
+    return 'الطول $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'الطول $length، الزاوية المحصورة $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'لا يمكن أن يكون الكائن بهذا الطول';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'يمكن إطالة الخطوط والأقواس والخطوط المتعددة المفتوحة فقط';
+
+  @override
+  String get noteLengthenArcsOnly => 'يمكن إطالة الأقواس فقط بالزاوية';
+
+  @override
+  String get promptDivideSelect => 'حدد الكائن المراد تقسيمه';
+
+  @override
+  String get promptDivideCount => 'أدخل عدد القطع';
+
+  @override
+  String get promptMeasureSelect => 'حدد الكائن المراد قياسه';
+
+  @override
+  String get promptMeasureStep => 'أدخل طول القطعة';
+
+  @override
+  String get noteDivideUnsupported => 'لا يمكن وضع نقاط على طول هذا الكائن';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'النقاط المضافة: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'حدد نقطة المصدر الأولى';
+
+  @override
+  String get promptAlignTo1 => 'حدد نقطة الوجهة الأولى';
+
+  @override
+  String get promptAlignFrom2 => 'حدد نقطة المصدر الثانية (Enter للنقل فقط)';
+
+  @override
+  String get promptAlignTo2 => 'حدد نقطة الوجهة الثانية';
+
+  @override
+  String get promptAlignFrom3 => 'حدد نقطة المصدر الثالثة (Enter للمتابعة)';
+
+  @override
+  String get promptAlignTo3 => 'حدد نقطة الوجهة الثالثة';
+
+  @override
+  String get promptAlignScale => 'تغيير حجم الكائنات وفق نقاط المحاذاة؟ <لا>';
 }

@@ -1008,4 +1008,136 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String notePolylineWidth(String width) {
     return 'Поточна ширина лінії: $width';
   }
+
+  @override
+  String get commandLengthen => 'Подовжити';
+
+  @override
+  String get commandDivide => 'Поділити';
+
+  @override
+  String get commandMeasure => 'Розмітити';
+
+  @override
+  String get commandAlign => 'Вирівняти';
+
+  @override
+  String get helpLengthen => 'Змінити довжину відрізків, дуг і поліліній';
+
+  @override
+  String get helpDivide => 'Розставити точки між рівними частинами об\'єкта';
+
+  @override
+  String get helpMeasure =>
+      'Розставити точки через рівні відстані вздовж об\'єкта';
+
+  @override
+  String get helpAlign =>
+      'Перемістити й повернути об\'єкти, сумістивши їх із точками';
+
+  @override
+  String get keywordDelta => 'Дельта';
+
+  @override
+  String get keywordDynamic => 'Динамічно';
+
+  @override
+  String get keywordPercent => 'Відсоток';
+
+  @override
+  String get keywordTotal => 'Усього';
+
+  @override
+  String get promptLengthenFirst =>
+      'Виберіть спосіб зміни довжини або об\'єкт, щоб дізнатися її';
+
+  @override
+  String get promptLengthenSelect =>
+      'Виберіть об\'єкт для зміни (Enter для завершення)';
+
+  @override
+  String get promptLengthenEnd => 'Нова кінцева точка';
+
+  @override
+  String get promptLengthenDelta => 'Приріст довжини';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Приріст кута';
+
+  @override
+  String get promptLengthenPercent => 'Відсоток поточної довжини';
+
+  @override
+  String get promptLengthenTotal => 'Повна довжина';
+
+  @override
+  String get promptLengthenTotalAngle => 'Повний кут';
+
+  @override
+  String noteLength(String length) {
+    return 'Довжина $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Довжина $length, центральний кут $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'Об\'єкт не може мати таку довжину';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Подовжувати можна лише відрізки, дуги й розімкнені полілінії';
+
+  @override
+  String get noteLengthenArcsOnly => 'За кутом можна подовжувати лише дуги';
+
+  @override
+  String get promptDivideSelect => 'Виберіть об\'єкт для поділу';
+
+  @override
+  String get promptDivideCount => 'Кількість сегментів';
+
+  @override
+  String get promptMeasureSelect => 'Виберіть об\'єкт для розмітки';
+
+  @override
+  String get promptMeasureStep => 'Довжина сегмента';
+
+  @override
+  String get noteDivideUnsupported =>
+      'Уздовж цього об\'єкта не можна розставити точки';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Додано точок: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Перша вихідна точка';
+
+  @override
+  String get promptAlignTo1 => 'Перша цільова точка';
+
+  @override
+  String get promptAlignFrom2 =>
+      'Друга вихідна точка (Enter, щоб лише перемістити)';
+
+  @override
+  String get promptAlignTo2 => 'Друга цільова точка';
+
+  @override
+  String get promptAlignFrom3 => 'Третя вихідна точка (Enter для продовження)';
+
+  @override
+  String get promptAlignTo3 => 'Третя цільова точка';
+
+  @override
+  String get promptAlignScale =>
+      'Масштабувати об\'єкти за точками вирівнювання? <Ні>';
 }

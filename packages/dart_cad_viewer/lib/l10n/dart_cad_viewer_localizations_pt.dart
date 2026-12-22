@@ -1019,4 +1019,138 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   String notePolylineWidth(String width) {
     return 'A largura de linha atual é $width';
   }
+
+  @override
+  String get commandLengthen => 'Alongar';
+
+  @override
+  String get commandDivide => 'Dividir';
+
+  @override
+  String get commandMeasure => 'Medir';
+
+  @override
+  String get commandAlign => 'Alinhar';
+
+  @override
+  String get helpLengthen =>
+      'Alterar o comprimento de linhas, arcos e polilinhas';
+
+  @override
+  String get helpDivide => 'Colocar pontos entre partes iguais de um objeto';
+
+  @override
+  String get helpMeasure =>
+      'Colocar pontos a distâncias iguais ao longo de um objeto';
+
+  @override
+  String get helpAlign => 'Mover e girar objetos para alinhá-los a pontos';
+
+  @override
+  String get keywordDelta => 'Delta';
+
+  @override
+  String get keywordDynamic => 'Dinâmico';
+
+  @override
+  String get keywordPercent => 'Porcentagem';
+
+  @override
+  String get keywordTotal => 'Total';
+
+  @override
+  String get promptLengthenFirst =>
+      'Escolha como alterar o comprimento ou selecione um objeto para vê-lo';
+
+  @override
+  String get promptLengthenSelect =>
+      'Selecione o objeto a alterar (Enter para concluir)';
+
+  @override
+  String get promptLengthenEnd => 'Especifique a nova extremidade';
+
+  @override
+  String get promptLengthenDelta => 'Digite a variação de comprimento';
+
+  @override
+  String get promptLengthenDeltaAngle => 'Digite a variação de ângulo';
+
+  @override
+  String get promptLengthenPercent =>
+      'Digite a porcentagem do comprimento atual';
+
+  @override
+  String get promptLengthenTotal => 'Digite o comprimento total';
+
+  @override
+  String get promptLengthenTotalAngle => 'Digite o ângulo total';
+
+  @override
+  String noteLength(String length) {
+    return 'Comprimento $length';
+  }
+
+  @override
+  String noteArcLength(String length, String angle) {
+    return 'Comprimento $length, ângulo incluído $angle';
+  }
+
+  @override
+  String get noteLengthenFailed => 'O objeto não pode ter esse comprimento';
+
+  @override
+  String get noteLengthenUnsupported =>
+      'Só é possível alongar linhas, arcos e polilinhas abertas';
+
+  @override
+  String get noteLengthenArcsOnly => 'Só é possível alongar arcos por ângulo';
+
+  @override
+  String get promptDivideSelect => 'Selecione o objeto a dividir';
+
+  @override
+  String get promptDivideCount => 'Digite o número de segmentos';
+
+  @override
+  String get promptMeasureSelect => 'Selecione o objeto a medir';
+
+  @override
+  String get promptMeasureStep => 'Digite o comprimento do segmento';
+
+  @override
+  String get noteDivideUnsupported =>
+      'Não é possível colocar pontos ao longo desse objeto';
+
+  @override
+  String notePointsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pontos adicionados: $countString';
+  }
+
+  @override
+  String get promptAlignFrom1 => 'Especifique o primeiro ponto de origem';
+
+  @override
+  String get promptAlignTo1 => 'Especifique o primeiro ponto de destino';
+
+  @override
+  String get promptAlignFrom2 =>
+      'Especifique o segundo ponto de origem (Enter para apenas mover)';
+
+  @override
+  String get promptAlignTo2 => 'Especifique o segundo ponto de destino';
+
+  @override
+  String get promptAlignFrom3 =>
+      'Especifique o terceiro ponto de origem (Enter para continuar)';
+
+  @override
+  String get promptAlignTo3 => 'Especifique o terceiro ponto de destino';
+
+  @override
+  String get promptAlignScale =>
+      'Dimensionar os objetos pelos pontos de alinhamento? <Não>';
 }
