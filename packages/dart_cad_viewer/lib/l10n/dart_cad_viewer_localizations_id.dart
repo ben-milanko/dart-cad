@@ -908,4 +908,105 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get findClose => 'Tutup (Esc)';
+
+  @override
+  String get keywordAngle => 'Sudut';
+
+  @override
+  String get keywordDiameter => 'Diameter';
+
+  @override
+  String get keywordDirection => 'Arah';
+
+  @override
+  String get keywordHalfwidth => 'Setengah lebar';
+
+  @override
+  String get keywordLength => 'Panjang';
+
+  @override
+  String get keywordPoints => 'Titik';
+
+  @override
+  String get keywordReference => 'Referensi';
+
+  @override
+  String get keywordSecond => 'Titik kedua';
+
+  @override
+  String get keywordWidth => 'Lebar';
+
+  @override
+  String get promptCircleFirst => 'Tentukan titik pertama pada lingkaran';
+
+  @override
+  String get promptCircleSecond => 'Tentukan titik kedua pada lingkaran';
+
+  @override
+  String get promptCircleThird => 'Tentukan titik ketiga pada lingkaran';
+
+  @override
+  String get promptDiameter =>
+      'Tentukan diameter (ketik nilai atau pilih titik)';
+
+  @override
+  String get promptDiameterFirst => 'Tentukan titik ujung pertama diameter';
+
+  @override
+  String get promptDiameterSecond => 'Tentukan titik ujung kedua diameter';
+
+  @override
+  String promptWidthStart(String width) {
+    return 'Tentukan lebar awal <$width>';
+  }
+
+  @override
+  String promptWidthEnd(String width) {
+    return 'Tentukan lebar akhir <$width>';
+  }
+
+  @override
+  String promptHalfwidthStart(String width) {
+    return 'Tentukan setengah lebar awal <$width>';
+  }
+
+  @override
+  String promptHalfwidthEnd(String width) {
+    return 'Tentukan setengah lebar akhir <$width>';
+  }
+
+  @override
+  String get promptSegmentLength => 'Tentukan panjang segmen';
+
+  @override
+  String get promptArcAngle => 'Tentukan sudut busur';
+
+  @override
+  String get promptArcRadius => 'Tentukan jari-jari busur';
+
+  @override
+  String get promptArcDirection => 'Tentukan arah awal busur';
+
+  @override
+  String get promptChordLength => 'Tentukan panjang tali busur';
+
+  @override
+  String get promptChordDirection => 'Tentukan arah tali busur';
+
+  @override
+  String get promptReferenceAngle => 'Tentukan sudut referensi <0>';
+
+  @override
+  String get promptReferenceLength => 'Tentukan panjang referensi <1>';
+
+  @override
+  String get promptNewAngle => 'Tentukan sudut baru';
+
+  @override
+  String get promptNewLength => 'Tentukan panjang baru';
+
+  @override
+  String notePolylineWidth(String width) {
+    return 'Lebar garis saat ini $width';
+  }
 }

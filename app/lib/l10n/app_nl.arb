@@ -234,5 +234,13 @@
   "sheetRoundHole": "Rond gat",
   "sheetRectangularHole": "Rechthoekig gat",
   "sheetDeleteHole": "Gat verwijderen",
-  "sheetWidth": "Breedte"
+  "sheetWidth": "Breedte",
+  "sheetStartCorner": "Hoek begin",
+  "sheetEndCorner": "Hoek eind",
+  "sheetCornerOpen": "Open",
+  "sheetCornerMeet": "Randen sluiten aan",
+  "sheetCornerCovers": "Bedekt de andere",
+  "sheetCornerCovered": "Bedekt door de andere",
+  "sheetGap": "Spleet",
+  "sheetCloseCorners": "Hoeken sluiten"
 }

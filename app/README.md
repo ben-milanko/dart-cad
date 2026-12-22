@@ -129,6 +129,9 @@ outline into a folded part:
 - Click an edge of the part, then Add flange. Each flange has its own length,
   angle, bend radius, direction, insets, miters and relief, and can carry more
   flanges. Add hem folds the edge back over the sheet instead.
+- Close corners joins every pair of flanges that meet at a corner. Each corner
+  can then be set to meet at the edges or to have one flange cover the other,
+  with a gap; it follows when a flange changes.
 - Holes go in the piece selected in the list, the base or a flange, by the
   position of their middle and their size. In a flange, X runs along the bend
   and Y away from it.

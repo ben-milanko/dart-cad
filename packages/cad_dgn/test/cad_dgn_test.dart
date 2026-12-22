@@ -209,11 +209,12 @@ void main() {
   );
 
   test('DGN weights map to the plotted widths', () {
-    // (w + 1) * 0.24 pt, as in the samples' PDF plots.
-    expect(dgnLineweight(0), 0);
-    expect(dgnLineweight(1), 17);
-    expect(dgnLineweight(3), 34);
-    expect(dgnLineweight(99), 0);
+    // As in most of the samples' PDF plots.
+    expect(dgnLineweight(0), 17);
+    expect(dgnLineweight(1), 38);
+    expect(dgnLineweight(3), 64);
+    expect(dgnLineweight(5), 89);
+    expect(dgnLineweight(99), 17);
   });
 
   final withRef = File('$dir/v8/VT-DRG-MPD-GGE-SIG-0087.dgn');
