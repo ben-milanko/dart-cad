@@ -316,16 +316,12 @@ CadEntity transformEntity(CadEntity e, CadMatrix m) {
         seed: e.seed == null ? null : m.map(e.seed!),
       );
     case CadLeader():
-      return CadLeader(
-        p,
+      return e.copyWith(
+        props: p,
         vertices: [for (final v in e.vertices) m.map(v)],
-        arrow: e.arrow,
-        splined: e.splined,
-        style: e.style,
         normal: m.mapVector(e.normal).normalized(),
         horizontal: m.mapVector(e.horizontal).normalized(),
         arrowSize: e.arrowSize * m.planarScale,
-        arrowBlock: e.arrowBlock,
       );
     case CadImage():
       return _image(
@@ -711,17 +707,7 @@ CadEntity withProps(CadEntity e, CadEntityProps p) => switch (e) {
     loopSources: e.loopSources,
     seed: e.seed,
   ),
-  CadLeader() => CadLeader(
-    p,
-    vertices: e.vertices,
-    arrow: e.arrow,
-    splined: e.splined,
-    style: e.style,
-    normal: e.normal,
-    horizontal: e.horizontal,
-    arrowSize: e.arrowSize,
-    arrowBlock: e.arrowBlock,
-  ),
+  CadLeader() => e.copyWith(props: p),
   CadImage() => _image(e, p),
   CadRay() => CadRay(
     p,
