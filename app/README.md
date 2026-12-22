@@ -169,7 +169,9 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 A part made on the Solids or the Sheet metal page is kept in the drawing as a
 block, `PART1` and so on, which can be copied, moved and turned like any other.
 Select one and type `SM` or `3D` to change it: every copy follows, and it is
-one step to undo. Other programs show the block's faces. DXF files keep the
+one step to undo. A sheet metal part made in nanoCAD works too: `SM` opens it
+with its thickness, bends and holes, found from its shape, and once you change
+it, it takes the place of the nanoCAD part. Other programs show the block's faces. DXF files keep the
 design with them; DGN files can't, so there a part is saved to a file of its
 own.
 
