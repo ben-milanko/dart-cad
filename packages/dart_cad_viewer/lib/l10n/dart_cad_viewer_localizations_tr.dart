@@ -229,6 +229,21 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   String get entityImage => 'Görüntü';
 
   @override
+  String get entityWipeout => 'Örtme';
+
+  @override
+  String get entityMultiline => 'Çoklu çizgi';
+
+  @override
+  String get entityConstructionLine => 'Yapı çizgisi';
+
+  @override
+  String get entityRay => 'Işın';
+
+  @override
+  String get entityTolerance => 'Tolerans';
+
+  @override
   String get commandLine => 'Çizgi';
 
   @override

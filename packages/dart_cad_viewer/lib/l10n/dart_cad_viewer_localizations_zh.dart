@@ -228,6 +228,21 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get entityImage => '图像';
 
   @override
+  String get entityWipeout => '区域覆盖';
+
+  @override
+  String get entityMultiline => '多线';
+
+  @override
+  String get entityConstructionLine => '构造线';
+
+  @override
+  String get entityRay => '射线';
+
+  @override
+  String get entityTolerance => '公差';
+
+  @override
   String get commandLine => '直线';
 
   @override
@@ -992,6 +1007,21 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get entityImage => '影像';
+
+  @override
+  String get entityWipeout => '遮蔽';
+
+  @override
+  String get entityMultiline => '複線';
+
+  @override
+  String get entityConstructionLine => '建構線';
+
+  @override
+  String get entityRay => '射線';
+
+  @override
+  String get entityTolerance => '公差';
 
   @override
   String get commandLine => '線';

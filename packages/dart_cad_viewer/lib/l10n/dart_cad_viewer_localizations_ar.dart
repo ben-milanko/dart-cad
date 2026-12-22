@@ -229,6 +229,21 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get entityImage => 'صورة';
 
   @override
+  String get entityWipeout => 'قناع';
+
+  @override
+  String get entityMultiline => 'خط متعدد';
+
+  @override
+  String get entityConstructionLine => 'خط إنشاء';
+
+  @override
+  String get entityRay => 'شعاع';
+
+  @override
+  String get entityTolerance => 'تفاوت';
+
+  @override
   String get commandLine => 'خط';
 
   @override

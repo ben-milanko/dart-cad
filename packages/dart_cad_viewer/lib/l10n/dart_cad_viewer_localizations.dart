@@ -545,6 +545,36 @@ abstract class DartCadViewerLocalizations {
   /// **'Image'**
   String get entityImage;
 
+  /// Object type name: a masked area that hides what is under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipeout'**
+  String get entityWipeout;
+
+  /// Object type name: several parallel lines drawn as one.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiline'**
+  String get entityMultiline;
+
+  /// Object type name: a line without end in both directions.
+  ///
+  /// In en, this message translates to:
+  /// **'Construction Line'**
+  String get entityConstructionLine;
+
+  /// Object type name: a line without end in one direction.
+  ///
+  /// In en, this message translates to:
+  /// **'Ray'**
+  String get entityRay;
+
+  /// Object type name: a geometric tolerance frame.
+  ///
+  /// In en, this message translates to:
+  /// **'Tolerance'**
+  String get entityTolerance;
+
   /// Draw command display name (tool palette, Undo label).
   ///
   /// In en, this message translates to:

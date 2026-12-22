@@ -20,8 +20,9 @@ it.
 > symbols in custom line styles, per-view level masks on DGN references,
 > the strokes of SHX fonts (a similar platform font stands in),
 > images in formats the platform can't decode, mostly TIFF (their outline
-> and file name are drawn), wipeouts, frames around multileader text.
-> Leaders, multileaders and tables are drawn. MTEXT formatting (fonts,
+> and file name are drawn), frames around multileader text.
+> Leaders, multileaders, tables, multilines, tolerances, construction
+> lines and wipeouts are drawn (the last four are untested on real DWGs). MTEXT formatting (fonts,
 > colours, sizes, stacked fractions, indents and tabs) is drawn; columns
 > are not.
 >
