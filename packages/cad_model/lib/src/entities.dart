@@ -470,6 +470,8 @@ class CadHatch extends CadEntity {
     this.patternLines = const [],
     this.elevation = 0,
     this.normal = CadVec3.unitZ,
+    this.boundary = const [],
+    this.seed,
   });
 
   final List<List<CadPolylineVertex>> loops;
@@ -478,6 +480,14 @@ class CadHatch extends CadEntity {
   final List<CadHatchLine> patternLines;
   final double elevation;
   final CadVec3 normal;
+
+  /// The objects around the area and its holes, by identity, when the hatch
+  /// follows them as they are edited. Empty when it stands on its own.
+  final List<CadEntity> boundary;
+
+  /// The point (WCS) that was picked to hatch the area around it, or another
+  /// one inside.
+  final CadVec3? seed;
 }
 
 /// A leader: a line or curve from an arrowhead to a note.
