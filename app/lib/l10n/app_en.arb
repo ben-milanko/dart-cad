@@ -322,6 +322,24 @@
   "@saveAsDxf": {
     "description": "File menu item."
   },
+  "addShxFonts": "Add SHX fonts…",
+  "@addShxFonts": {
+    "description": "File menu item: picks AutoCAD font files (.shx) to draw text with."
+  },
+  "shxFontsAdded": "{count, plural, =1{1 SHX font added} other{{count} SHX fonts added}}",
+  "@shxFontsAdded": {
+    "description": "Brief message after adding font files.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noShxFonts": "None of those files is an SHX font",
+  "@noShxFonts": {
+    "description": "Brief message when none of the files picked can be used."
+  },
   "language": "Language",
   "@language": {
     "description": "File menu submenu: the app language."
@@ -1051,5 +1069,70 @@
         "type": "String"
       }
     }
+  },
+  "sheetBase": "Base",
+  "@sheetBase": {
+    "description": "List entry: the flat piece the flanges grow from."
+  },
+  "sheetAddHem": "Add hem",
+  "@sheetAddHem": {
+    "description": "Button: folds the sheet back over itself along the picked edge."
+  },
+  "sheetStartMiter": "Start miter",
+  "@sheetStartMiter": {
+    "description": "Number field: angle in degrees that narrows a flange at the start of its edge."
+  },
+  "sheetEndMiter": "End miter",
+  "@sheetEndMiter": {
+    "description": "Number field: angle in degrees that narrows a flange at the end of its edge."
+  },
+  "sheetReliefWidth": "Relief width",
+  "@sheetReliefWidth": {
+    "description": "Number field: width of the bend relief cut."
+  },
+  "sheetReliefDepth": "Relief depth",
+  "@sheetReliefDepth": {
+    "description": "Number field: how far the bend relief cut goes past the bend."
+  },
+  "sheetMeasure": "Length from",
+  "@sheetMeasure": {
+    "description": "Choice: where a flange's length is measured from."
+  },
+  "sheetMeasureOutside": "Outside faces",
+  "@sheetMeasureOutside": {
+    "description": "Length measured from the outside faces, as an outside dimension on a drawing."
+  },
+  "sheetMeasureTangent": "End of bend",
+  "@sheetMeasureTangent": {
+    "description": "Length measured from the end of the bend, the flat part only."
+  },
+  "sheetHoles": "Holes",
+  "@sheetHoles": {
+    "description": "Heading over the holes in the selected piece."
+  },
+  "sheetHole": "Hole {number}",
+  "@sheetHole": {
+    "description": "List entry: a hole in a sheet metal piece.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetRoundHole": "Round hole",
+  "@sheetRoundHole": {
+    "description": "Button: adds a round hole."
+  },
+  "sheetRectangularHole": "Rectangular hole",
+  "@sheetRectangularHole": {
+    "description": "Button: adds a rectangular hole."
+  },
+  "sheetDeleteHole": "Delete hole",
+  "@sheetDeleteHole": {
+    "description": "Tooltip of the button that removes the hole."
+  },
+  "sheetWidth": "Width",
+  "@sheetWidth": {
+    "description": "Number field: width of a rectangular hole."
   }
 }

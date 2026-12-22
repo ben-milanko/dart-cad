@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cad_model/cad_model.dart';
 
 import 'arc_span.dart';
+import 'shx.dart';
 import 'text_format.dart';
 
 /// A resolved, device-independent drawing primitive in WCS, projected onto
@@ -255,6 +256,9 @@ class CadTextRun extends CadPrimitive {
     this.anchorY = CadTextAnchorY.baseline,
     this.wrapWidth = 0,
     this.font = '',
+    this.bigFont = '',
+    this.strokeFonts,
+    this.lineweight = 0,
     this.fitWidth = 0,
     this.maxWidth = 0,
     this.paragraphs,
@@ -297,6 +301,20 @@ class CadTextRun extends CadPrimitive {
   final double wrapWidth;
   final String font;
 
+  /// The text style's font for East Asian characters.
+  final String bigFont;
+
+  /// The drawing's SHX fonts; null when it came without any.
+  final CadStrokeFonts? strokeFonts;
+
+  /// As in [CadStroke]; what is drawn in [strokeFonts] is that thick.
+  final int lineweight;
+
+  /// The SHX font that text with [format] is drawn in, or null when it is
+  /// in an ordinary font.
+  CadStrokeFace? strokeFace(CadTextFormat format) =>
+      strokeFonts?.face(format.font ?? font, bigFont);
+
   /// For aligned/fit text: the baseline length the text must span.
   final double fitWidth;
 
@@ -323,10 +341,19 @@ class CadTextRun extends CadPrimitive {
     anchorY: anchorY,
     wrapWidth: oneLine && !text.contains('\n') ? 0 : wrapWidth,
     font: font,
+    bigFont: bigFont,
+    strokeFonts: strokeFonts,
+    lineweight: lineweight,
     fitWidth: fitWidth,
     maxWidth: width,
     paragraphs: paragraphs,
   )..frozenBy = frozenBy;
+
+  /// Length of [s] in characters of 0.7 text heights.
+  double _chars(String s, CadTextFormat format) => switch (strokeFace(format)) {
+    final face? => face.widthOf(s) / 0.7,
+    null => s.length.toDouble(),
+  };
 
   /// Characters in the longest line and number of lines, both counted in
   /// characters of the run's own size.
@@ -335,7 +362,7 @@ class CadTextRun extends CadPrimitive {
     final paragraphs = this.paragraphs;
     if (paragraphs == null) {
       for (final l in text.split('\n')) {
-        longest = math.max(longest, l.length.toDouble());
+        longest = math.max(longest, _chars(l, CadTextFormat.plain));
         lines++;
       }
       return (longest, lines);
@@ -349,13 +376,13 @@ class CadTextRun extends CadPrimitive {
         final (chars, rows) = switch (piece) {
           // A tab reaches up to 4 text heights.
           CadTextSpan(:final text) => (
-            text.length + 5 * '\t'.allMatches(text).length,
+            _chars(text, f) + 5 * '\t'.allMatches(text).length,
             1.0,
           ),
           CadTextStack(:final upper, :final lower, :final kind) =>
             kind == CadStackKind.diagonal
-                ? (upper.length + lower.length + 1, 1.5)
-                : (math.max(upper.length, lower.length), 1.5),
+                ? (_chars(upper, f) + _chars(lower, f) + 1, 1.5)
+                : (math.max(_chars(upper, f), _chars(lower, f)), 1.5),
         };
         w += chars * f.heightScale * f.widthFactor * math.max(1, f.tracking);
         h = math.max(h, rows * f.heightScale);

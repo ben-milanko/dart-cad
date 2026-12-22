@@ -233,6 +233,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveAsDxf => 'DXF के रूप में सहेजें…';
 
   @override
+  String get addShxFonts => 'SHX फ़ॉन्ट जोड़ें…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX फ़ॉन्ट जोड़े गए',
+      one: '$countString SHX फ़ॉन्ट जोड़ा गया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'इनमें से कोई भी फ़ाइल SHX फ़ॉन्ट नहीं है';
+
+  @override
   String get language => 'भाषा';
 
   @override
@@ -806,4 +827,51 @@ class AppLocalizationsHi extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'प्रिंट नहीं हो सका: $error';
   }
+
+  @override
+  String get sheetBase => 'आधार';
+
+  @override
+  String get sheetAddHem => 'हेम जोड़ें';
+
+  @override
+  String get sheetStartMiter => 'आरंभ माइटर';
+
+  @override
+  String get sheetEndMiter => 'अंत माइटर';
+
+  @override
+  String get sheetReliefWidth => 'रिलीफ़ चौड़ाई';
+
+  @override
+  String get sheetReliefDepth => 'रिलीफ़ गहराई';
+
+  @override
+  String get sheetMeasure => 'लंबाई कहाँ से';
+
+  @override
+  String get sheetMeasureOutside => 'बाहरी सतहें';
+
+  @override
+  String get sheetMeasureTangent => 'मोड़ का अंत';
+
+  @override
+  String get sheetHoles => 'छेद';
+
+  @override
+  String sheetHole(int number) {
+    return 'छेद $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'गोल छेद';
+
+  @override
+  String get sheetRectangularHole => 'आयताकार छेद';
+
+  @override
+  String get sheetDeleteHole => 'छेद हटाएँ';
+
+  @override
+  String get sheetWidth => 'चौड़ाई';
 }

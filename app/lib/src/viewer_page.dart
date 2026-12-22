@@ -27,6 +27,7 @@ import 'recent_files.dart';
 import 'safe_save.dart';
 import 'sheet_metal_model.dart';
 import 'sheet_metal_page.dart';
+import 'shx_fonts.dart';
 import 'sibling_files.dart';
 import 'text_prompt.dart';
 import 'start_view.dart';
@@ -82,6 +83,7 @@ class _ViewerPageState extends State<ViewerPage> {
   /// Side panel tab: 0 properties, 1 layers.
   int _panelTab = 0;
   final _saver = SafeSaver();
+  final _fonts = ShxFonts();
   final _canvasFocus = FocusNode(debugLabel: 'drawing');
   final _commandLine = GlobalKey<CommandLineState>();
 
@@ -746,7 +748,9 @@ class _ViewerPageState extends State<ViewerPage> {
     try {
       final drawing = await openCadDrawing(
         bytes,
-        loadReference: path == null || kIsWeb ? null : siblingReader(path),
+        loadReference: await _fonts.loader(
+          path == null || kIsWeb ? null : siblingReader(path),
+        ),
       );
       if (!mounted) return;
       final old = _controller;
@@ -776,6 +780,43 @@ class _ViewerPageState extends State<ViewerPage> {
     } finally {
       if (mounted) setState(() => _loading = null);
     }
+  }
+
+  /// Lets the user pick SHX fonts, for this drawing and later ones.
+  Future<void> _addFonts() async {
+    final List<XFile> picked;
+    try {
+      picked = await openFiles(
+        acceptedTypeGroups: const [
+          XTypeGroup(
+            label: 'SHX',
+            extensions: ['shx', 'SHX'],
+            uniformTypeIdentifiers: ['public.data'],
+          ),
+        ],
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotOpenPicker('$e'));
+      return;
+    }
+    if (picked.isEmpty) return;
+    final files = <String, Uint8List>{};
+    for (final f in picked) {
+      try {
+        files[f.name] = await f.readAsBytes();
+      } catch (_) {
+        // Moved, or no access: the others may do.
+      }
+    }
+    final count = await _fonts.add(files);
+    final find = await _fonts.loader();
+    if (!mounted) return;
+    _controller?.addFonts(find);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(count == 0 ? _l.noShxFonts : _l.shxFontsAdded(count)),
+      ),
+    );
   }
 
   Future<void> _close() async {
@@ -1115,6 +1156,7 @@ class _ViewerPageState extends State<ViewerPage> {
               onExportPdf: c == null ? null : _exportPdf,
               onPrint: c == null ? null : _print,
               onFind: c == null ? null : _find,
+              onAddFonts: _addFonts,
               language: widget.language,
             ),
             const SizedBox(width: 8),
@@ -1286,6 +1328,7 @@ class _FileMenu extends StatelessWidget {
   const _FileMenu({
     required this.onNew,
     required this.onOpen,
+    required this.onAddFonts,
     this.onSave,
     this.onSaveAs,
     this.onExportPdf,
@@ -1293,7 +1336,7 @@ class _FileMenu extends StatelessWidget {
     this.onFind,
     this.language,
   });
-  final VoidCallback onNew, onOpen;
+  final VoidCallback onNew, onOpen, onAddFonts;
   final VoidCallback? onSave, onSaveAs, onExportPdf, onPrint, onFind;
   final AppLanguage? language;
 
@@ -1372,10 +1415,13 @@ class _FileMenu extends StatelessWidget {
           onPressed: onFind,
           child: Text(cadL10n(context).findHint),
         ),
-        if (lang != null) ...[
-          const Divider(height: 1),
-          _LanguageMenu(language: lang),
-        ],
+        const Divider(height: 1),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.text_fields, size: 18),
+          onPressed: onAddFonts,
+          child: Text(l.addShxFonts),
+        ),
+        if (lang != null) ...[_LanguageMenu(language: lang)],
       ],
       builder: (context, menu, _) => IconButton(
         tooltip: l.fileMenu,

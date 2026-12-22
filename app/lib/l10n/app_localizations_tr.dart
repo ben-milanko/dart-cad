@@ -233,6 +233,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saveAsDxf => 'DXF olarak kaydet…';
 
   @override
+  String get addShxFonts => 'SHX yazı tipleri ekle…';
+
+  @override
+  String shxFontsAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString SHX yazı tipi eklendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noShxFonts => 'Bu dosyaların hiçbiri SHX yazı tipi değil';
+
+  @override
   String get language => 'Dil';
 
   @override
@@ -804,4 +824,51 @@ class AppLocalizationsTr extends AppLocalizations {
   String couldNotPrint(String error) {
     return 'Yazdırılamadı: $error';
   }
+
+  @override
+  String get sheetBase => 'Taban';
+
+  @override
+  String get sheetAddHem => 'Kenar kıvrımı ekle';
+
+  @override
+  String get sheetStartMiter => 'Başlangıç gönyesi';
+
+  @override
+  String get sheetEndMiter => 'Bitiş gönyesi';
+
+  @override
+  String get sheetReliefWidth => 'Boşaltma genişliği';
+
+  @override
+  String get sheetReliefDepth => 'Boşaltma derinliği';
+
+  @override
+  String get sheetMeasure => 'Uzunluk başlangıcı';
+
+  @override
+  String get sheetMeasureOutside => 'Dış yüzeyler';
+
+  @override
+  String get sheetMeasureTangent => 'Büküm sonu';
+
+  @override
+  String get sheetHoles => 'Delikler';
+
+  @override
+  String sheetHole(int number) {
+    return 'Delik $number';
+  }
+
+  @override
+  String get sheetRoundHole => 'Yuvarlak delik';
+
+  @override
+  String get sheetRectangularHole => 'Dikdörtgen delik';
+
+  @override
+  String get sheetDeleteHole => 'Deliği sil';
+
+  @override
+  String get sheetWidth => 'Genişlik';
 }
