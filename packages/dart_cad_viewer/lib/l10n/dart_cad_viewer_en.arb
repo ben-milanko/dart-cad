@@ -2292,5 +2292,19 @@
         "type": "String"
       }
     }
+  },
+  "promptBlocksAlong": "Turn the blocks to follow the object? <Yes>",
+  "@promptBlocksAlong": {
+    "description": "Command prompt (DIVIDE and MEASURE with blocks), a question with Yes and No. Yes is what Enter accepts."
+  },
+  "noteBlocksAdded": "Blocks added: {count}",
+  "@noteBlocksAdded": {
+    "description": "DIVIDE and MEASURE: how many blocks were put on the object.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   }
 }

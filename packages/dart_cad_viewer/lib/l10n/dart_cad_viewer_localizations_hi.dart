@@ -1747,4 +1747,16 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String notePurged(String list) {
     return 'हटाए गए: $list';
   }
+
+  @override
+  String get promptBlocksAlong => 'ब्लॉक को ऑब्जेक्ट के अनुसार घुमाएँ? <हाँ>';
+
+  @override
+  String noteBlocksAdded(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'जोड़े गए ब्लॉक: $countString';
+  }
 }

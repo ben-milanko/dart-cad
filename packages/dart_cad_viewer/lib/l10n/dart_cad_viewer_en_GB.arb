@@ -510,5 +510,7 @@
   "noteOverkill": "Duplicates removed: {duplicates}, joined into others: {joined}",
   "noteNothingUnused": "Nothing unused to remove",
   "noteUnused": "Unused: {list}",
-  "notePurged": "Removed: {list}"
+  "notePurged": "Removed: {list}",
+  "promptBlocksAlong": "Turn the blocks to follow the object? <Yes>",
+  "noteBlocksAdded": "Blocks added: {count}"
 }

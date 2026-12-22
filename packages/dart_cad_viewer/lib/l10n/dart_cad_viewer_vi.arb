@@ -510,5 +510,7 @@
   "noteOverkill": "Đã xóa bản trùng: {duplicates}, đã nối vào đối tượng khác: {joined}",
   "noteNothingUnused": "Không có gì không dùng để xóa",
   "noteUnused": "Không dùng: {list}",
-  "notePurged": "Đã xóa: {list}"
+  "notePurged": "Đã xóa: {list}",
+  "promptBlocksAlong": "Xoay các khối theo đối tượng? <Có>",
+  "noteBlocksAdded": "Số khối đã thêm: {count}"
 }
