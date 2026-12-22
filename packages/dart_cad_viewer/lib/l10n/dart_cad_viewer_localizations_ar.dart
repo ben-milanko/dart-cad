@@ -821,9 +821,6 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'لا يمكن وضع تدوير بنصف القطر هذا هناك.';
 
   @override
-  String get noteChamferLinesOnly => 'يعمل CHAMFER على الخطوط فقط.';
-
-  @override
   String get noteChamferFailed =>
       'الخطوط متوازية أو أقصر من أن تتسع لهاتين المسافتين.';
 
@@ -1766,4 +1763,25 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get helpLeader => 'سهم مع ملاحظة';
+
+  @override
+  String get promptPolyline2d => 'حدد خطًا متعددًا ثنائي الأبعاد';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'الزوايا المعدّلة: $doneString، المتروكة كما هي: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'يعمل CHAMFER على الخطوط وعلى مقطعين من خط متعدد واحد ثنائي الأبعاد.';
 }

@@ -813,9 +813,6 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get noteFilletFailed => 'その半径のフィレットはそこに収まりません。';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER は線分にのみ使用できます。';
-
-  @override
   String get noteChamferFailed => '線分が平行か、その距離には短すぎます。';
 
   @override
@@ -1733,4 +1730,25 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get helpLeader => '注記付きの矢印';
+
+  @override
+  String get promptPolyline2d => '2D ポリラインを選択';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return '変更した角: $doneString、そのままの角: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER は線分と、1 本の 2D ポリラインの 2 つのセグメントに使用できます。';
 }

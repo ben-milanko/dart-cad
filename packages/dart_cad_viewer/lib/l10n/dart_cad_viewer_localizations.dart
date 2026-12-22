@@ -1667,12 +1667,6 @@ abstract class DartCadViewerLocalizations {
   /// **'No fillet with that radius fits there.'**
   String get noteFilletFailed;
 
-  /// Command line message; CHAMFER is the command name and stays English.
-  ///
-  /// In en, this message translates to:
-  /// **'CHAMFER works on lines.'**
-  String get noteChamferLinesOnly;
-
   /// Command line message (CHAMFER).
   ///
   /// In en, this message translates to:
@@ -3274,6 +3268,24 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Arrow with a note'**
   String get helpLeader;
+
+  /// Command prompt (FILLET and CHAMFER, Polyline option), and the note when something else is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a 2D polyline'**
+  String get promptPolyline2d;
+
+  /// FILLET and CHAMFER on a whole polyline: how many corners were changed, and how many could not be because the segments are too short.
+  ///
+  /// In en, this message translates to:
+  /// **'Corners changed: {done}, left as they were: {left}'**
+  String noteCornersCut(int done, int left);
+
+  /// Note when CHAMFER is used on another kind of object. CHAMFER is the command's name.
+  ///
+  /// In en, this message translates to:
+  /// **'CHAMFER works on lines, and on two segments of one 2D polyline.'**
+  String get noteChamferUnsupported;
 }
 
 class _DartCadViewerLocalizationsDelegate

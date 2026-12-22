@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "ऑब्जेक्ट किसी कटिंग एज को नहीं काटता।",
   "noteFilletUnsupported": "FILLET रेखाओं, चापों, वृत्तों और 2D पॉलीलाइनों पर काम करता है।",
   "noteFilletFailed": "उस त्रिज्या का फ़िलेट वहाँ नहीं बैठता।",
-  "noteChamferLinesOnly": "CHAMFER केवल रेखाओं पर काम करता है।",
   "noteChamferFailed": "रेखाएँ समानांतर हैं या उन दूरियों के लिए बहुत छोटी हैं।",
   "noteBreakUnsupported": "BREAK रेखाओं, चापों, वृत्तों, दीर्घवृत्तों और पॉलीलाइनों पर काम करता है।",
   "noteBreakFailed": "उन बिंदुओं के बीच ब्रेक करने के लिए कुछ नहीं है।",
@@ -522,5 +521,8 @@
   "promptLeaderStart": "तीर किस ओर इशारा करे, निर्दिष्ट करें",
   "promptLeaderNext": "अगला बिंदु निर्दिष्ट करें (नोट लिखने के लिए Enter)",
   "promptLeaderText": "नोट दर्ज करें (कोई नहीं के लिए Enter)",
-  "helpLeader": "नोट के साथ तीर"
+  "helpLeader": "नोट के साथ तीर",
+  "promptPolyline2d": "एक 2D पॉलीलाइन चुनें",
+  "noteCornersCut": "बदले गए कोने: {done}, जैसे थे वैसे छोड़े गए: {left}",
+  "noteChamferUnsupported": "CHAMFER रेखाओं पर और एक ही 2D पॉलीलाइन के दो खंडों पर काम करता है।"
 }

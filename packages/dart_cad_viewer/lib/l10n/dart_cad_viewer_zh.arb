@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "对象未与剪切边相交。",
   "noteFilletUnsupported": "FILLET 适用于直线、圆弧、圆和二维多段线。",
   "noteFilletFailed": "该半径的圆角在此处放不下。",
-  "noteChamferLinesOnly": "CHAMFER 只适用于直线。",
   "noteChamferFailed": "直线平行，或对这些距离而言太短。",
   "noteBreakUnsupported": "BREAK 适用于直线、圆弧、圆、椭圆和多段线。",
   "noteBreakFailed": "这两点之间没有可打断的部分。",
@@ -522,5 +521,8 @@
   "promptLeaderStart": "指定箭头所指的点",
   "promptLeaderNext": "指定下一点（按 Enter 输入注释）",
   "promptLeaderText": "输入注释（按 Enter 表示无）",
-  "helpLeader": "带注释的箭头"
+  "helpLeader": "带注释的箭头",
+  "promptPolyline2d": "选择二维多段线",
+  "noteCornersCut": "已更改的角：{done}，保持不变：{left}",
+  "noteChamferUnsupported": "CHAMFER 适用于直线，以及同一条二维多段线的两个线段。"
 }

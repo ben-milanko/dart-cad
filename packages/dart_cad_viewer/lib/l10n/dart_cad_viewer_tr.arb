@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Nesne bir kesme kenarıyla kesişmiyor.",
   "noteFilletUnsupported": "FILLET çizgi, yay, daire ve 2B çoklu çizgilerle çalışır.",
   "noteFilletFailed": "Bu yarıçapta bir yuvarlatma oraya sığmıyor.",
-  "noteChamferLinesOnly": "CHAMFER yalnızca çizgilerle çalışır.",
   "noteChamferFailed": "Çizgiler paralel veya bu mesafeler için çok kısa.",
   "noteBreakUnsupported": "BREAK çizgi, yay, daire, elips ve çoklu çizgilerle çalışır.",
   "noteBreakFailed": "Bu noktalar arasında kırılacak bir şey yok.",
@@ -522,5 +521,8 @@
   "promptLeaderStart": "Okun gösterdiği noktayı belirtin",
   "promptLeaderNext": "Sonraki noktayı belirtin (notu yazmak için Enter)",
   "promptLeaderText": "Notu girin (not yoksa Enter)",
-  "helpLeader": "Notlu ok"
+  "helpLeader": "Notlu ok",
+  "promptPolyline2d": "Bir 2B çoklu çizgi seçin",
+  "noteCornersCut": "Değiştirilen köşe: {done}, olduğu gibi bırakılan: {left}",
+  "noteChamferUnsupported": "CHAMFER çizgilerle ve aynı 2B çoklu çizginin iki parçasıyla çalışır."
 }

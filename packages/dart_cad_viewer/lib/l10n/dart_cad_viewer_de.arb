@@ -255,7 +255,6 @@
   "noteNoCuttingEdge": "Objekt kreuzt keine Schnittkante.",
   "noteFilletUnsupported": "FILLET funktioniert mit Linien, Bögen, Kreisen und 2D-Polylinien.",
   "noteFilletFailed": "Eine Abrundung mit diesem Radius passt dort nicht.",
-  "noteChamferLinesOnly": "CHAMFER funktioniert mit Linien.",
   "noteChamferFailed": "Linien sind parallel oder zu kurz für diese Abstände.",
   "noteBreakUnsupported": "BREAK funktioniert mit Linien, Bögen, Kreisen, Ellipsen und Polylinien.",
   "noteBreakFailed": "Zwischen diesen Punkten gibt es nichts zu brechen.",
@@ -522,5 +521,8 @@
   "promptLeaderStart": "Punkt angeben, auf den der Pfeil zeigt",
   "promptLeaderNext": "Nächsten Punkt angeben (Enter, um die Notiz einzugeben)",
   "promptLeaderText": "Notiz eingeben (Enter für keine)",
-  "helpLeader": "Pfeil mit einer Notiz"
+  "helpLeader": "Pfeil mit einer Notiz",
+  "promptPolyline2d": "2D-Polylinie wählen",
+  "noteCornersCut": "Geänderte Ecken: {done}, unverändert: {left}",
+  "noteChamferUnsupported": "CHAMFER funktioniert mit Linien und mit zwei Segmenten einer 2D-Polylinie."
 }

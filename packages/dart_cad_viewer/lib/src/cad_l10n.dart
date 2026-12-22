@@ -300,6 +300,7 @@ String keywordLabel(String keyword, DartCadViewerLocalizations s) =>
       'RemoveVertex' => s.keywordRemoveVertex,
       'Multiple' => s.keywordMultiple,
       'Join' => s.commandJoin,
+      'Polyline' => s.entityPolyline,
       'Spline' => s.entitySpline,
       'Diameter' => s.keywordDiameter,
       'Direction' => s.keywordDirection,

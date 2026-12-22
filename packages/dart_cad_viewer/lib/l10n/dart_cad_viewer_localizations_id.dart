@@ -835,9 +835,6 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
       'Fillet dengan jari-jari itu tidak muat di sana.';
 
   @override
-  String get noteChamferLinesOnly => 'CHAMFER hanya berlaku untuk garis.';
-
-  @override
   String get noteChamferFailed =>
       'Garis sejajar atau terlalu pendek untuk jarak itu.';
 
@@ -1796,4 +1793,25 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get helpLeader => 'Panah dengan catatan';
+
+  @override
+  String get promptPolyline2d => 'Pilih polilini 2D';
+
+  @override
+  String noteCornersCut(int done, int left) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat leftNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String leftString = leftNumberFormat.format(left);
+
+    return 'Sudut diubah: $doneString, dibiarkan: $leftString';
+  }
+
+  @override
+  String get noteChamferUnsupported =>
+      'CHAMFER berlaku untuk garis dan untuk dua segmen dari satu polilini 2D.';
 }
