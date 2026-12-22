@@ -42,6 +42,24 @@ class SolidSketch {
 class SolidModel extends ChangeNotifier {
   SolidModel({this.units = CadUnits.millimeters});
 
+  /// The solids a drawing keeps as [source]. Throws a [FormatException] or
+  /// a [SolidException].
+  factory SolidModel.from(PartSource source) {
+    final m = SolidModel(units: source.units)
+      .._source = source
+      .._solids = source.solids!;
+    m._solids.forEach(m.meshOf);
+    return m;
+  }
+
+  PartSource? _source;
+
+  /// The solids as a drawing keeps them, always with the same id.
+  PartSource get source {
+    final now = PartSource.solids(_solids, id: _source?.id, units: units);
+    return _source = _source?.copyWith(data: now.data) ?? now;
+  }
+
   /// Reads a file of solids. Throws a [FormatException] or a
   /// [SolidException].
   factory SolidModel.decode(Uint8List bytes) {
@@ -78,15 +96,7 @@ class SolidModel extends ChangeNotifier {
   final _meshes = Expando<TriMesh>();
 
   TriMesh meshOf(SolidFeature f) => _meshes[f] ??= () {
-    final solid = f.build();
-    // Fine enough for its size, so that large solids don't take forever.
-    return meshSolid(
-      solid,
-      tolerance: math.max(
-        0.02 * unitsPerMm(units),
-        solid.bounds.diagonal / 5000,
-      ),
-    );
+    return meshFeature(f, tolerance: 0.02 * unitsPerMm(units));
   }();
 
   /// The edges of the selected solid that can be rounded or cut off: not

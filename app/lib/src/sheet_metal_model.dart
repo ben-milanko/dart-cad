@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import 'outlines.dart';
 
-export 'outlines.dart' show partOutline, unitsPerMm;
+export 'outlines.dart' show partOutline;
 
 /// A hole as its position and size, for editing.
 class HoleSize {
@@ -78,9 +78,26 @@ class HoleSize {
 
 /// A sheet metal part being edited, with its own undo.
 class SheetMetalModel extends ChangeNotifier {
-  SheetMetalModel(this._part, {this.units = CadUnits.millimeters}) {
+  SheetMetalModel(
+    this._part, {
+    this.units = CadUnits.millimeters,
+    this._source,
+  }) {
     _solve(_part);
   }
+
+  /// The part a drawing keeps as [source]. Throws a [FormatException] or a
+  /// [SheetMetalException].
+  factory SheetMetalModel.from(PartSource source) =>
+      SheetMetalModel(source.sheetMetal!, units: source.units, source: source);
+
+  PartSource? _source;
+
+  /// The part as a drawing keeps it, always with the same id.
+  PartSource get source => _source = switch (_source) {
+    null => PartSource.sheetMetal(_part, units: units),
+    final s => s.copyWith(data: _part.toJson()),
+  };
 
   /// Starts a plate from [entities] of a drawing in [units], 2 mm thick.
   /// Null when they hold no closed outline.
@@ -98,6 +115,8 @@ class SheetMetalModel extends ChangeNotifier {
         outline: movedLoop(found.outline, origin),
         holes: [for (final h in found.holes) movedLoop(h, origin)],
         thickness: 2 * unitsPerMm(units),
+        // As nanoCAD has it.
+        rule: const KFactorRule(0.4),
       ),
       units: units,
     );

@@ -373,6 +373,53 @@ class CadEditSession {
     );
   }
 
+  /// Puts [blocks] in the drawing in place of those with their names, and
+  /// swaps the entities in [replace], given by the list they are in, as one
+  /// step. For what is made from something else, such as the views of a part.
+  void redefine(
+    List<CadBlock> blocks, {
+    String label = 'Edit',
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> replace = const {},
+  }) {
+    final plans = [
+      for (final MapEntry(key: list, value: swaps) in replace.entries)
+        ?_plan(list, replace: swaps, remove: const [], add: const []),
+    ];
+    if (blocks.isEmpty && plans.isEmpty) return;
+    for (final swaps in replace.values) {
+      swaps.forEach(recordReplacement);
+    }
+    lastFollowed = const {};
+    final old = {for (final b in blocks) b.name: drawing.blocks[b.name]};
+    _push(
+      _Step(
+        label,
+        () {
+          for (final b in blocks) {
+            drawing.blocks[b.name] = b;
+          }
+          drawing.invalidateIndexes();
+          for (final p in plans) {
+            _apply(p.list, p.removed, p.inserted);
+          }
+        },
+        () {
+          for (final p in plans) {
+            _apply(p.list, p.inserted, p.removed);
+          }
+          for (final MapEntry(key: name, value: block) in old.entries) {
+            if (block == null) {
+              drawing.blocks.remove(name);
+            } else {
+              drawing.blocks[name] = block;
+            }
+          }
+          drawing.invalidateIndexes();
+        },
+      ),
+    );
+  }
+
   /// Where in [list] an edit takes entities out and puts them in, or null
   /// when it changes nothing there.
   static _Plan? _plan(

@@ -15,6 +15,7 @@ export 'src/mesh.dart';
 export 'src/mesh_cut.dart';
 export 'src/part_edges.dart';
 export 'src/part_features.dart';
+export 'src/part_source.dart';
 export 'src/profile.dart';
 export 'src/projection.dart';
 export 'src/render.dart';

@@ -146,7 +146,16 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - With a solid selected, click some of its edges, then Fillet to round them or
   Chamfer to cut them off. One edge of a smooth outline stands for all of it.
   The radius or distance can be changed later, and Restore edges removes it.
-- Solids are not stored in the drawing.
+- Leaving the page puts the solids in the drawing as one part (see below).
+
+## Parts in the drawing
+
+A part made on the Solids or the Sheet metal page is kept in the drawing as a
+block, `PART1` and so on, which can be copied, moved and turned like any other.
+Select one and type `SM` or `3D` to change it: every copy follows, and it is
+one step to undo. Other programs show the block's faces. DXF files keep the
+design with them; DGN files can't, so there a part is saved to a file of its
+own.
 
 ## Sheet metal
 
