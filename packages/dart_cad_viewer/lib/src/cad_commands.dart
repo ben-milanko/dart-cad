@@ -2825,9 +2825,10 @@ class _DimLook {
   final CadDimStyle style;
   final double? textHeight;
 
-  /// Adds [e], and its style when the drawing has none of that name.
+  /// Adds [e], attached to what it measures, and its style when the drawing
+  /// has none of that name.
   void add(CadViewController c, CadDimension e) => c.addEntities(
-    [e],
+    [attachDimension(e, c.objectsAt(e.points))],
     label: c.strings.commandDimension,
     define: CadDefinitions(
       dimStyles: [if (c.drawing.dimStyle(e.style.name) == null) e.style],
@@ -3261,7 +3262,9 @@ class NextDimensionCommand extends CadCommand {
     }
     final e = _next(p);
     if (e == null) return;
-    c.addEntities([e], label: s.commandDimension);
+    c.addEntities([
+      attachDimension(e, c.objectsAt(e.points)),
+    ], label: s.commandDimension);
     _from.add((e, false));
   }
 
