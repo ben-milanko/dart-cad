@@ -379,10 +379,12 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get helpTrim => 'Обрізання об’єктів за перетинами';
 
   @override
-  String get helpExtend => 'Подовження відрізків до найближчої межі';
+  String get helpExtend =>
+      'Подовження відрізків, дуг і поліліній до найближчої межі';
 
   @override
-  String get helpFillet => 'Заокруглити або зрізати кут між двома відрізками';
+  String get helpFillet =>
+      'Заокруглити або загострити кут між відрізками, дугами, колами чи сегментами полілінії';
 
   @override
   String get helpChamfer => 'Зняти фаску на куті між двома відрізками';
@@ -554,11 +556,14 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Виберіть перший відрізок (радіус $radius)';
+    return 'Виберіть перший об\'єкт (радіус $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Виберіть другий відрізок';
+  String get promptFilletSecond => 'Виберіть другий об\'єкт';
+
+  @override
+  String get promptChamferSecond => 'Виберіть другий відрізок';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -679,17 +684,22 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get keywordCross => 'Сітка';
 
   @override
+  String get noteOffsetNothing =>
+      'На такій відстані від об\'єкта нічого не залишається.';
+
+  @override
   String get noteNoBoundary => 'У цьому напрямку немає межі.';
 
   @override
   String get noteNoCuttingEdge => 'Об’єкт не перетинає ріжучу кромку.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET працює з відрізками.';
+  String get noteFilletUnsupported =>
+      'FILLET працює з відрізками, дугами, колами та 2D-полілініями.';
 
   @override
   String get noteFilletFailed =>
-      'Відрізки паралельні або закороткі для цього радіуса.';
+      'Спряження з таким радіусом тут не вміщується.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER працює з відрізками.';

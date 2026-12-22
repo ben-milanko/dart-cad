@@ -378,10 +378,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get helpTrim => 'Trim objects at their intersections';
 
   @override
-  String get helpExtend => 'Extend lines to the nearest boundary';
+  String get helpExtend =>
+      'Extend lines, arcs and polylines to the nearest boundary';
 
   @override
-  String get helpFillet => 'Round or square the corner between two lines';
+  String get helpFillet =>
+      'Round or square the corner between lines, arcs, circles or polyline segments';
 
   @override
   String get helpChamfer => 'Bevel the corner between two lines';
@@ -551,11 +553,14 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Select first line (radius $radius)';
+    return 'Select first object (radius $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Select second line';
+  String get promptFilletSecond => 'Select second object';
+
+  @override
+  String get promptChamferSecond => 'Select second line';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -676,17 +681,21 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get keywordCross => 'Cross';
 
   @override
+  String get noteOffsetNothing =>
+      'Nothing is left of the object at that distance.';
+
+  @override
   String get noteNoBoundary => 'No boundary in that direction.';
 
   @override
   String get noteNoCuttingEdge => 'Object does not cross a cutting edge.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET works on lines.';
+  String get noteFilletUnsupported =>
+      'FILLET works on lines, arcs, circles and 2D polylines.';
 
   @override
-  String get noteFilletFailed =>
-      'Lines are parallel or too short for that radius.';
+  String get noteFilletFailed => 'No fillet with that radius fits there.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER works on lines.';
@@ -1149,10 +1158,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get helpTrim => 'Trim objects at their intersections';
 
   @override
-  String get helpExtend => 'Extend lines to the nearest boundary';
+  String get helpExtend =>
+      'Extend lines, arcs and polylines to the nearest boundary';
 
   @override
-  String get helpFillet => 'Round or square the corner between two lines';
+  String get helpFillet =>
+      'Round or square the corner between lines, arcs, circles or polyline segments';
 
   @override
   String get helpChamfer => 'Bevel the corner between two lines';
@@ -1322,11 +1333,14 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Select first line (radius $radius)';
+    return 'Select first object (radius $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Select second line';
+  String get promptFilletSecond => 'Select second object';
+
+  @override
+  String get promptChamferSecond => 'Select second line';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -1447,17 +1461,21 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get keywordCross => 'Cross';
 
   @override
+  String get noteOffsetNothing =>
+      'Nothing is left of the object at that distance.';
+
+  @override
   String get noteNoBoundary => 'No boundary in that direction.';
 
   @override
   String get noteNoCuttingEdge => 'Object does not cross a cutting edge.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET works on lines.';
+  String get noteFilletUnsupported =>
+      'FILLET works on lines, arcs, circles and 2D polylines.';
 
   @override
-  String get noteFilletFailed =>
-      'Lines are parallel or too short for that radius.';
+  String get noteFilletFailed => 'No fillet with that radius fits there.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER works on lines.';
@@ -1920,10 +1938,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get helpTrim => 'Trim objects at their intersections';
 
   @override
-  String get helpExtend => 'Extend lines to the nearest boundary';
+  String get helpExtend =>
+      'Extend lines, arcs and polylines to the nearest boundary';
 
   @override
-  String get helpFillet => 'Round or square the corner between two lines';
+  String get helpFillet =>
+      'Round or square the corner between lines, arcs, circles or polyline segments';
 
   @override
   String get helpChamfer => 'Bevel the corner between two lines';
@@ -2093,11 +2113,14 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Select first line (radius $radius)';
+    return 'Select first object (radius $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Select second line';
+  String get promptFilletSecond => 'Select second object';
+
+  @override
+  String get promptChamferSecond => 'Select second line';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -2218,17 +2241,21 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   String get keywordCross => 'Cross';
 
   @override
+  String get noteOffsetNothing =>
+      'Nothing is left of the object at that distance.';
+
+  @override
   String get noteNoBoundary => 'No boundary in that direction.';
 
   @override
   String get noteNoCuttingEdge => 'Object does not cross a cutting edge.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET works on lines.';
+  String get noteFilletUnsupported =>
+      'FILLET works on lines, arcs, circles and 2D polylines.';
 
   @override
-  String get noteFilletFailed =>
-      'Lines are parallel or too short for that radius.';
+  String get noteFilletFailed => 'No fillet with that radius fits there.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER works on lines.';

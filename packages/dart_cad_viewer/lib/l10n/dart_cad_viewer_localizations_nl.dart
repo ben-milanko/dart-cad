@@ -380,10 +380,12 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get helpTrim => 'Objecten bijsnijden op hun snijpunten';
 
   @override
-  String get helpExtend => 'Lijnen verlengen tot de dichtstbijzijnde grens';
+  String get helpExtend =>
+      'Lijnen, bogen en polylijnen verlengen tot de dichtstbijzijnde grens';
 
   @override
-  String get helpFillet => 'De hoek tussen twee lijnen afronden of haaks maken';
+  String get helpFillet =>
+      'De hoek tussen lijnen, bogen, cirkels of polylijnsegmenten afronden of haaks maken';
 
   @override
   String get helpChamfer => 'De hoek tussen twee lijnen afschuinen';
@@ -558,11 +560,14 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Selecteer eerste lijn (straal $radius)';
+    return 'Selecteer eerste object (straal $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Selecteer tweede lijn';
+  String get promptFilletSecond => 'Selecteer tweede object';
+
+  @override
+  String get promptChamferSecond => 'Selecteer tweede lijn';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -683,17 +688,21 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
   String get keywordCross => 'Kruis';
 
   @override
+  String get noteOffsetNothing =>
+      'Op die afstand blijft er niets van het object over.';
+
+  @override
   String get noteNoBoundary => 'Geen grens in die richting.';
 
   @override
   String get noteNoCuttingEdge => 'Object kruist geen snijrand.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET werkt op lijnen.';
+  String get noteFilletUnsupported =>
+      'FILLET werkt op lijnen, bogen, cirkels en 2D-polylijnen.';
 
   @override
-  String get noteFilletFailed =>
-      'Lijnen zijn evenwijdig of te kort voor die straal.';
+  String get noteFilletFailed => 'Een afronding met die straal past daar niet.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER werkt op lijnen.';

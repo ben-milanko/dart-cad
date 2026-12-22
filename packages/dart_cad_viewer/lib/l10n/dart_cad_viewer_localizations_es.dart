@@ -380,11 +380,12 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get helpTrim => 'Recorta objetos en sus intersecciones';
 
   @override
-  String get helpExtend => 'Alarga líneas hasta el contorno más cercano';
+  String get helpExtend =>
+      'Alarga líneas, arcos y polilíneas hasta el contorno más cercano';
 
   @override
   String get helpFillet =>
-      'Redondea o cierra en ángulo vivo la esquina entre dos líneas';
+      'Redondea o cierra en ángulo vivo la esquina entre líneas, arcos, círculos o segmentos de polilínea';
 
   @override
   String get helpChamfer => 'Bisela la esquina entre dos líneas';
@@ -562,11 +563,14 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Designe primera línea (radio $radius)';
+    return 'Designe primer objeto (radio $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Designe segunda línea';
+  String get promptFilletSecond => 'Designe segundo objeto';
+
+  @override
+  String get promptChamferSecond => 'Designe segunda línea';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -690,17 +694,20 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String get keywordCross => 'Cruzado';
 
   @override
+  String get noteOffsetNothing => 'A esa distancia no queda nada del objeto.';
+
+  @override
   String get noteNoBoundary => 'No hay contorno en esa dirección.';
 
   @override
   String get noteNoCuttingEdge => 'El objeto no cruza ninguna arista de corte.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET funciona con líneas.';
+  String get noteFilletUnsupported =>
+      'FILLET funciona con líneas, arcos, círculos y polilíneas 2D.';
 
   @override
-  String get noteFilletFailed =>
-      'Las líneas son paralelas o demasiado cortas para ese radio.';
+  String get noteFilletFailed => 'Ahí no cabe un empalme con ese radio.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER funciona con líneas.';

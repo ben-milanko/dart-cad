@@ -380,10 +380,12 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get helpTrim => 'Cắt đối tượng tại giao điểm';
 
   @override
-  String get helpExtend => 'Kéo dài đường thẳng tới biên gần nhất';
+  String get helpExtend =>
+      'Kéo dài đường thẳng, cung và đa tuyến tới biên gần nhất';
 
   @override
-  String get helpFillet => 'Bo tròn hoặc vát vuông góc giữa hai đường thẳng';
+  String get helpFillet =>
+      'Bo tròn hoặc làm nhọn góc giữa các đường thẳng, cung, đường tròn hoặc đoạn đa tuyến';
 
   @override
   String get helpChamfer => 'Vát góc giữa hai đường thẳng';
@@ -556,11 +558,14 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String promptFilletFirst(String radius) {
-    return 'Chọn đường thẳng thứ nhất (bán kính $radius)';
+    return 'Chọn đối tượng thứ nhất (bán kính $radius)';
   }
 
   @override
-  String get promptFilletSecond => 'Chọn đường thẳng thứ hai';
+  String get promptFilletSecond => 'Chọn đối tượng thứ hai';
+
+  @override
+  String get promptChamferSecond => 'Chọn đường thẳng thứ hai';
 
   @override
   String promptChamferDistance1(String distance) {
@@ -681,17 +686,21 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get keywordCross => 'Lưới chéo';
 
   @override
+  String get noteOffsetNothing =>
+      'Không còn gì của đối tượng ở khoảng cách đó.';
+
+  @override
   String get noteNoBoundary => 'Không có biên theo hướng đó.';
 
   @override
   String get noteNoCuttingEdge => 'Đối tượng không cắt qua cạnh cắt nào.';
 
   @override
-  String get noteFilletLinesOnly => 'FILLET chỉ dùng cho đường thẳng.';
+  String get noteFilletUnsupported =>
+      'FILLET dùng cho đường thẳng, cung, đường tròn và đa tuyến 2D.';
 
   @override
-  String get noteFilletFailed =>
-      'Các đường song song hoặc quá ngắn so với bán kính đó.';
+  String get noteFilletFailed => 'Không thể bo tròn với bán kính đó tại đây.';
 
   @override
   String get noteChamferLinesOnly => 'CHAMFER chỉ dùng cho đường thẳng.';
