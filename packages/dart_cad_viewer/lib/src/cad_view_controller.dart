@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_commands.dart';
+import 'cad_images.dart';
 import 'cad_l10n.dart';
 
 /// Which space of the drawing is shown.
@@ -125,9 +127,6 @@ class CadViewController extends ChangeNotifier {
   }) : strings = strings ?? cadEnglish,
        _dark = darkBackground,
        _tool = editable ? CadTool.select : CadTool.pan {
-    for (final l in drawing.layers.values) {
-      _layerVisible[l.name] = l.visible;
-    }
     final initial = drawing.initialLayout;
     if (initial != null) {
       for (final s in spaces) {
@@ -135,9 +134,41 @@ class CadViewController extends ChangeNotifier {
       }
     }
     _rebuild();
+    if (drawing.images.isNotEmpty) _decodeImages();
   }
 
   final CadDrawing drawing;
+
+  /// The drawing's pictures by file; null while one is being decoded. A
+  /// file that can't be decoded isn't listed.
+  Map<String, ui.Image?> get images => _images;
+  late final Map<String, ui.Image?> _images = {
+    for (final file in drawing.images.keys) file: null,
+  };
+  bool _disposed = false;
+
+  Future<void> _decodeImages() async {
+    await decodeCadImages(drawing.images, (file, image) {
+      if (_disposed) {
+        image?.dispose();
+        return false;
+      }
+      if (image == null) {
+        _images.remove(file);
+        drawing.diagnostics.add(
+          CadDiagnostic(
+            CadDiagnosticLevel.info,
+            'image $file not drawn: not a picture this device can read',
+          ),
+        );
+      } else {
+        _images[file] = image;
+      }
+      _contentVersion++;
+      notifyListeners();
+      return true;
+    });
+  }
 
   /// Language of command prompts, the command history and Undo labels:
   /// English until a [CadView] sets the ambient locale's strings (it does
@@ -202,6 +233,9 @@ class CadViewController extends ChangeNotifier {
   late CadDisplayList _displayList;
   CadDisplayList get displayList => _displayList;
 
+  /// Visibility by layer name as objects spell it, looked up for every
+  /// primitive. When editing, a cache of the drawing's layers; otherwise
+  /// also what the user has shown and hidden.
   final Map<String, bool> _layerVisible = {};
 
   /// Layers used by the current space, sorted by name.
@@ -233,26 +267,34 @@ class CadViewController extends ChangeNotifier {
 
   CadLayer _layerDef(String name) => drawing.layer(name) ?? CadLayer(name);
 
-  CadLayer _copyLayer(CadLayer l, {CadColor? color, bool? locked}) => CadLayer(
-    l.name,
-    color: color ?? l.color,
-    linetype: l.linetype,
-    lineweight: l.lineweight,
-    on: l.on,
-    frozen: l.frozen,
-    locked: locked ?? l.locked,
-    plottable: l.plottable,
-  );
-
   void setLayerColor(String name, CadColor color) => session.putLayer(
-    _copyLayer(_layerDef(name), color: color),
+    _layerDef(name).copyWith(color: color),
     label: strings.undoLayerColor,
   );
 
   void setLayerLocked(String name, bool locked) => session.putLayer(
-    _copyLayer(_layerDef(name), locked: locked),
+    _layerDef(name).copyWith(locked: locked),
     label: locked ? strings.undoLockLayer : strings.undoUnlockLayer,
   );
+
+  /// A frozen layer is hidden, along with everything in the blocks placed
+  /// on it.
+  bool isLayerFrozen(String layer) => drawing.layer(layer)?.frozen ?? false;
+
+  /// Freezes or thaws a layer. Returns false for the current layer, which
+  /// can't be frozen.
+  bool setLayerFrozen(String name, bool frozen) {
+    if (frozen && _isCurrent(name)) return false;
+    if (isLayerFrozen(name) == frozen) return true;
+    session.putLayer(
+      _layerDef(name).copyWith(frozen: frozen),
+      label: frozen ? strings.undoFreezeLayer : strings.undoThawLayer,
+    );
+    return true;
+  }
+
+  bool _isCurrent(String layer) =>
+      currentLayer.toUpperCase() == layer.toUpperCase();
 
   /// Adds a layer (white, continuous) and makes it current. Returns false
   /// when the name is empty or taken.
@@ -260,40 +302,90 @@ class CadViewController extends ChangeNotifier {
     final n = name.trim();
     if (n.isEmpty || drawing.layer(n) != null) return false;
     session.putLayer(CadLayer(n), label: strings.newLayer);
-    _layerVisible[n] = true;
     currentLayer = n;
     return true;
   }
 
-  bool isLayerVisible(String layer) =>
-      _layerVisible[layer] ?? drawing.layer(layer)?.visible ?? true;
+  Set<String>? _usedLayers;
 
-  void setLayerVisible(String layer, bool visible) {
-    if (isLayerVisible(layer) == visible) return;
-    _layerVisible[layer] = visible;
-    _contentVersion++;
-    notifyListeners();
+  /// Upper-case names of layers with objects on them anywhere in the
+  /// drawing.
+  Set<String> get _layersInUse => _usedLayers ??= session.layersInUse();
+
+  /// Layer 0 is part of every drawing, and a `|` marks a layer that
+  /// belongs to a referenced drawing.
+  bool canRenameLayer(String name) => name != '0' && !name.contains('|');
+
+  /// Renames a layer and moves its objects along. Returns false when the
+  /// layer can't be renamed or the new name is empty or taken.
+  bool renameLayer(String from, String to) {
+    final n = to.trim();
+    if (!canRenameLayer(from) || n.isEmpty) return false;
+    final old = _layerDef(from).name;
+    if (n == old) return true;
+    // A change of case only is still the same layer.
+    if (n.toUpperCase() != old.toUpperCase() &&
+        (drawing.layer(n) != null || _layersInUse.contains(n.toUpperCase()))) {
+      return false;
+    }
+    session.renameLayer(old, n, label: strings.undoRenameLayer);
+    return true;
   }
+
+  /// Whether [deleteLayer] would: not for layer 0, the current layer, or
+  /// a layer with objects on it, even in a block or another space.
+  bool canDeleteLayer(String name) =>
+      canRenameLayer(name) &&
+      !_isCurrent(name) &&
+      drawing.layer(name) != null &&
+      !_layersInUse.contains(name.toUpperCase());
+
+  bool deleteLayer(String name) {
+    if (!canDeleteLayer(name)) return false;
+    session.removeLayer(name, label: strings.undoDeleteLayer);
+    return true;
+  }
+
+  bool isLayerVisible(String layer) =>
+      _layerVisible[layer] ??= drawing.layer(layer)?.visible ?? true;
+
+  void setLayerVisible(String layer, bool visible) =>
+      _setLayersVisible({layer: visible});
 
   /// Shows only [layer] in the current space.
   void soloLayer(String layer) {
-    for (final l in layers) {
-      _layerVisible[l] = l == layer;
+    final u = layer.toUpperCase();
+    _setLayersVisible({for (final l in layers) l: l.toUpperCase() == u});
+  }
+
+  void setAllLayersVisible(bool visible) =>
+      _setLayersVisible({for (final l in layers) l: visible});
+
+  /// Turns layers on or off as one undoable change to the drawing, so it
+  /// is saved with it. Showing a frozen layer thaws it. A viewer that
+  /// can't edit only changes what it shows.
+  void _setLayersVisible(Map<String, bool> want) {
+    final change = {
+      for (final e in want.entries)
+        if (isLayerVisible(e.key) != e.value) e.key: e.value,
+    };
+    if (change.isEmpty) return;
+    if (!editable) {
+      _layerVisible.addAll(change);
+      _contentVersion++;
+      notifyListeners();
+      return;
     }
-    _contentVersion++;
-    notifyListeners();
+    session.putLayers([
+      for (final MapEntry(:key, :value) in change.entries)
+        value
+            ? _layerDef(key).copyWith(on: true, frozen: false)
+            : _layerDef(key).copyWith(on: false),
+    ], label: strings.undoLayerVisibility);
   }
 
   /// Number of the current space's layers that are visible.
   int get visibleLayerCount => layers.where(isLayerVisible).length;
-
-  void setAllLayersVisible(bool visible) {
-    for (final l in layers) {
-      _layerVisible[l] = visible;
-    }
-    _contentVersion++;
-    notifyListeners();
-  }
 
   bool _lineweights = true;
 
@@ -344,7 +436,11 @@ class CadViewController extends ChangeNotifier {
   /// Short unit label for lengths in the current space ('mm', 'm', 'ft'),
   /// or '' when the drawing doesn't say.
   String get unitLabel => switch (_space) {
-    CadLayoutSpace(:final layout) => layout.unitsPerMm == 1 ? 'mm' : '',
+    CadLayoutSpace(:final layout) => switch (layout.unitsPerMm) {
+      1 => 'mm',
+      final u? when (u * 25.4 - 1).abs() < 1e-9 => 'in',
+      _ => '',
+    },
     CadModelSpace() => switch (drawing.units) {
       CadUnits.unitless => '',
       CadUnits.inches => 'in',
@@ -661,6 +757,25 @@ class CadViewController extends ChangeNotifier {
     ..onChange = _edited;
 
   void _edited() {
+    if (editable) _layerVisible.clear();
+    _usedLayers = null;
+    if (session.lastLayerChange case final layers?) {
+      if (!layers.redraw) {
+        _contentVersion++;
+        notifyListeners();
+        return;
+      }
+      if (layers.renamed case (final from, final to)
+          when _currentLayer?.toUpperCase() == from.toUpperCase()) {
+        _currentLayer = to;
+      }
+      if (layers.replaced.isNotEmpty) {
+        // A command or grip drag may hold entities that are gone now.
+        _cancelCommand();
+        _gripDrag = null;
+        _selection = [for (final e in _selection) layers.replaced[e] ?? e];
+      }
+    }
     final change = session.lastChange;
     if (change == null || !_spliceList(change)) _rebuildList();
     // Keep selected entities that still exist (undo may remove them).
@@ -1018,6 +1133,24 @@ class CadViewController extends ChangeNotifier {
     if (select) this.select(es);
   }
 
+  /// Adds what [clip] holds to the current space, moved by [m], and selects
+  /// it. Blocks, layers and styles this drawing lacks come along.
+  void paste(CadClipboard clip, CadMatrix m, {String? label}) {
+    if (clip.entities.isEmpty) return;
+    final (es, define) = clip.pasteInto(drawing);
+    final out = [for (final e in es) transformEntity(e, m)];
+    session.change(
+      entities,
+      add: out,
+      define: define,
+      label: label ?? strings.undoAdd,
+    );
+    for (final e in out) {
+      _ensureLayer(e.props.layer);
+    }
+    select(out);
+  }
+
   /// Adds a dimension made of [geometry]: an anonymous `*D` block placed
   /// at the origin, as DWG files store dimensions.
   void addDimension(List<CadEntity> geometry) {
@@ -1329,6 +1462,10 @@ class CadViewController extends ChangeNotifier {
   @override
   void dispose() {
     session.onChange = null;
+    _disposed = true;
+    for (final image in _images.values) {
+      image?.dispose();
+    }
     pointer.dispose();
     super.dispose();
   }

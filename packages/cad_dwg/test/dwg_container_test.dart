@@ -13,6 +13,7 @@ import 'package:test/test.dart';
 
 import 'support/dwg_writer.dart';
 import 'support/fixtures.dart';
+import 'support/header_writer.dart';
 
 /// A small drawing: standard tables, a layout class and a line.
 DwgBuild sample(DwgVersion v) {
@@ -145,7 +146,7 @@ void main() {
       CadDrawing read(DwgVersion v, int codepage, List<int> name) {
         final b = DwgBuild(v, codepage: codepage)..standardTables();
         b.layer(0x60, String.fromCharCodes(name));
-        return readDwg(b.toR15Bytes());
+        return readDwg(b.toR15Bytes(headerVars: headerVarBytes(v)));
       }
 
       const wall = [0xD1, 0xF2, 0xE5, 0xED, 0xE0];
