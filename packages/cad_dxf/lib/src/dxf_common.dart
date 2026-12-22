@@ -268,3 +268,8 @@ const degToRad = math.pi / 180;
   if (minX > maxX) return null;
   return (CadVec3(minX, minY, minZ), CadVec3(maxX, maxY, maxZ));
 }
+
+/// Name of the record that keeps a block's [CadBlock.source], in the
+/// extension dictionary of its BLOCK_RECORD. There it stays with the block
+/// when another program renames or copies that.
+const blockSourceKey = 'DARTCAD';
