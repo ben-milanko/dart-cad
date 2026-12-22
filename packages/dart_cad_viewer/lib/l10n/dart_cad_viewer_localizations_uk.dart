@@ -250,6 +250,9 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get commandPoint => 'Точка';
 
   @override
+  String get commandPolygon => 'Багатокутник';
+
+  @override
   String get commandDimension => 'Розмір';
 
   @override
@@ -286,6 +289,12 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get commandFillet => 'Спряження';
 
   @override
+  String get commandChamfer => 'Фаска';
+
+  @override
+  String get commandBreak => 'Розрив';
+
+  @override
   String get commandArray => 'Масив';
 
   @override
@@ -316,7 +325,16 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get helpRectang => 'Прямокутник за двома кутами';
 
   @override
+  String get helpEllipse => 'Еліпс за осями';
+
+  @override
+  String get helpPolygon => 'Правильний багатокутник за центром або стороною';
+
+  @override
   String get helpText => 'Однорядковий текст';
+
+  @override
+  String get helpMtext => 'Багаторядковий текст із перенесенням у рамці';
 
   @override
   String get helpPoint => 'Точка';
@@ -365,6 +383,12 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get helpFillet => 'Заокруглити або зрізати кут між двома відрізками';
+
+  @override
+  String get helpChamfer => 'Зняти фаску на куті між двома відрізками';
+
+  @override
+  String get helpBreak => 'Видалити частину об’єкта або розділити його';
 
   @override
   String get helpExplode => 'Розчленування блоків і поліліній на частини';
@@ -421,6 +445,36 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get promptOtherCorner => 'Другий кут (або @ширина,висота)';
 
   @override
+  String get promptEllipseAxisStart => 'Кінцева точка осі';
+
+  @override
+  String get promptEllipseAxisEnd => 'Друга кінцева точка осі';
+
+  @override
+  String get promptEllipseCenter => 'Центр еліпса';
+
+  @override
+  String get promptEllipseOther => 'Відстань до іншої осі';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Кількість сторін <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Центр багатокутника';
+
+  @override
+  String get promptPolygonFit =>
+      'Вписаний у коло чи описаний навколо нього? <Вписаний>';
+
+  @override
+  String get promptPolygonEdgeStart => 'Перша кінцева точка сторони';
+
+  @override
+  String get promptPolygonEdgeEnd => 'Друга кінцева точка сторони';
+
+  @override
   String get promptPoint => 'Вкажіть точку';
 
   @override
@@ -436,6 +490,12 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Введіть текст';
+
+  @override
+  String get promptMtextCorner => 'Протилежний кут (або введіть ширину)';
+
+  @override
+  String get promptMtextNext => 'Введіть наступний рядок (Enter — завершити)';
 
   @override
   String get promptSelectObjects => 'Виберіть об’єкти';
@@ -501,6 +561,31 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get promptFilletSecond => 'Виберіть другий відрізок';
 
   @override
+  String promptChamferDistance1(String distance) {
+    return 'Перша довжина фаски <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'Друга довжина фаски <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'Виберіть перший відрізок (довжини $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Виберіть об’єкт для розриву';
+
+  @override
+  String get promptBreakFirst => 'Перша точка розриву';
+
+  @override
+  String get promptBreakSecond =>
+      'Друга точка розриву (@ — розділити без проміжку)';
+
+  @override
   String get promptArrayRows => 'Кількість рядків <1>';
 
   @override
@@ -564,6 +649,27 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get keywordRadius => 'Радіус';
 
   @override
+  String get keywordCenter => 'Центр';
+
+  @override
+  String get keywordEdge => 'Сторона';
+
+  @override
+  String get keywordInscribed => 'Вписаний';
+
+  @override
+  String get keywordCircumscribed => 'Описаний';
+
+  @override
+  String get keywordHeight => 'Висота';
+
+  @override
+  String get keywordDistance => 'Довжина';
+
+  @override
+  String get keywordFirst => 'Перша точка';
+
+  @override
   String get keywordSolid => 'Суцільна';
 
   @override
@@ -584,6 +690,20 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteFilletFailed =>
       'Відрізки паралельні або закороткі для цього радіуса.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER працює з відрізками.';
+
+  @override
+  String get noteChamferFailed =>
+      'Відрізки паралельні або закороткі для цих довжин.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK працює з відрізками, дугами, колами, еліпсами та полілініями.';
+
+  @override
+  String get noteBreakFailed => 'Між цими точками немає чого розривати.';
 
   @override
   String get noteNothingExplodes =>

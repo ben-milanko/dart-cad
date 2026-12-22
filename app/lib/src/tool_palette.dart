@@ -12,6 +12,7 @@ class PaletteItem {
     this.alias, {
     this.icon,
     this.glyph,
+    this.inContextMenu = true,
   });
 
   /// English command name, alias and display [label]; [labelIn] gives
@@ -19,6 +20,10 @@ class PaletteItem {
   final String command, label, alias;
   final IconData? icon;
   final CadGlyph? glyph;
+
+  /// Whether the selection's context menu lists it. Commands that pick
+  /// their own objects can stay out, to keep the menu on screen.
+  final bool inContextMenu;
 
   String labelIn(BuildContext context) =>
       commandLabel(command, cadL10n(context));
@@ -33,7 +38,10 @@ const drawItems = [
   PaletteItem('CIRCLE', 'Circle', 'C', glyph: CadGlyph.circle),
   PaletteItem('ARC', 'Arc', 'A', glyph: CadGlyph.arc),
   PaletteItem('RECTANG', 'Rectangle', 'REC', glyph: CadGlyph.rectangle),
+  PaletteItem('ELLIPSE', 'Ellipse', 'EL', glyph: CadGlyph.ellipse),
+  PaletteItem('POLYGON', 'Polygon', 'POL', glyph: CadGlyph.polygon),
   PaletteItem('TEXT', 'Text', 'T', glyph: CadGlyph.text),
+  PaletteItem('MTEXT', 'MText', 'MT', icon: Icons.notes),
   PaletteItem('POINT', 'Point', 'PO', glyph: CadGlyph.point),
   PaletteItem('DIMLINEAR', 'Dimension', 'DLI', glyph: CadGlyph.dimension),
   PaletteItem('HATCH', 'Hatch', 'H', icon: Icons.texture),
@@ -50,6 +58,20 @@ const modifyItems = [
   PaletteItem('TRIM', 'Trim', 'TR', icon: Icons.content_cut),
   PaletteItem('EXTEND', 'Extend', 'EX', icon: Icons.keyboard_tab),
   PaletteItem('FILLET', 'Fillet', 'F', icon: Icons.rounded_corner),
+  PaletteItem(
+    'CHAMFER',
+    'Chamfer',
+    'CHA',
+    glyph: CadGlyph.chamfer,
+    inContextMenu: false,
+  ),
+  PaletteItem(
+    'BREAK',
+    'Break',
+    'BR',
+    glyph: CadGlyph.breakLine,
+    inContextMenu: false,
+  ),
   PaletteItem('ARRAY', 'Array', 'AR', icon: Icons.grid_view),
   PaletteItem('JOIN', 'Join', 'J', icon: Icons.merge_type),
   PaletteItem('EXPLODE', 'Explode', 'X', icon: Icons.scatter_plot_outlined),
@@ -139,6 +161,8 @@ Future<void> showCommandSheet(BuildContext context, CadViewController c) =>
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
+      // As tall as the commands need: Erase is last and should not hide.
+      isScrollControlled: true,
       builder: (context) {
         Widget grid(String title, List<PaletteItem> items) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,

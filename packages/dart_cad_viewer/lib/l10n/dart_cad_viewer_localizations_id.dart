@@ -249,6 +249,9 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get commandPoint => 'Titik';
 
   @override
+  String get commandPolygon => 'Poligon';
+
+  @override
   String get commandDimension => 'Dimensi';
 
   @override
@@ -285,6 +288,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get commandFillet => 'Fillet';
 
   @override
+  String get commandChamfer => 'Chamfer';
+
+  @override
+  String get commandBreak => 'Putus';
+
+  @override
   String get commandArray => 'Larik';
 
   @override
@@ -315,7 +324,16 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get helpRectang => 'Persegi panjang dengan dua sudut';
 
   @override
+  String get helpEllipse => 'Elips menurut sumbunya';
+
+  @override
+  String get helpPolygon => 'Poligon beraturan menurut pusat atau sisi';
+
+  @override
   String get helpText => 'Teks satu baris';
+
+  @override
+  String get helpMtext => 'Teks beberapa baris yang dibungkus dalam kotak';
 
   @override
   String get helpPoint => 'Titik';
@@ -364,6 +382,12 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get helpFillet => 'Bulatkan atau siku sudut antara dua garis';
+
+  @override
+  String get helpChamfer => 'Serongkan sudut antara dua garis';
+
+  @override
+  String get helpBreak => 'Hapus sebagian objek atau pisahkan';
 
   @override
   String get helpExplode => 'Pecah blok dan polilini menjadi bagian-bagiannya';
@@ -421,6 +445,36 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get promptOtherCorner => 'Tentukan sudut lainnya (atau @lebar,tinggi)';
 
   @override
+  String get promptEllipseAxisStart => 'Tentukan titik ujung sumbu';
+
+  @override
+  String get promptEllipseAxisEnd => 'Tentukan titik ujung sumbu lainnya';
+
+  @override
+  String get promptEllipseCenter => 'Tentukan pusat elips';
+
+  @override
+  String get promptEllipseOther => 'Tentukan jarak ke sumbu lainnya';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'Masukkan jumlah sisi <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'Tentukan pusat poligon';
+
+  @override
+  String get promptPolygonFit =>
+      'Di dalam lingkaran atau di luar lingkaran? <Di dalam>';
+
+  @override
+  String get promptPolygonEdgeStart => 'Tentukan titik ujung pertama sisi';
+
+  @override
+  String get promptPolygonEdgeEnd => 'Tentukan titik ujung kedua sisi';
+
+  @override
   String get promptPoint => 'Tentukan titik';
 
   @override
@@ -436,6 +490,13 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'Masukkan teks';
+
+  @override
+  String get promptMtextCorner => 'Tentukan sudut seberang (atau ketik lebar)';
+
+  @override
+  String get promptMtextNext =>
+      'Masukkan baris berikutnya (Enter untuk selesai)';
 
   @override
   String get promptSelectObjects => 'Pilih objek';
@@ -502,6 +563,31 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get promptFilletSecond => 'Pilih garis kedua';
 
   @override
+  String promptChamferDistance1(String distance) {
+    return 'Tentukan jarak chamfer pertama <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'Tentukan jarak chamfer kedua <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'Pilih garis pertama (jarak $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'Pilih objek untuk diputus';
+
+  @override
+  String get promptBreakFirst => 'Tentukan titik putus pertama';
+
+  @override
+  String get promptBreakSecond =>
+      'Tentukan titik putus kedua (@ memisahkan tanpa celah)';
+
+  @override
   String get promptArrayRows => 'Masukkan jumlah baris <1>';
 
   @override
@@ -565,6 +651,27 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String get keywordRadius => 'Jari-jari';
 
   @override
+  String get keywordCenter => 'Pusat';
+
+  @override
+  String get keywordEdge => 'Sisi';
+
+  @override
+  String get keywordInscribed => 'Di dalam';
+
+  @override
+  String get keywordCircumscribed => 'Di luar';
+
+  @override
+  String get keywordHeight => 'Tinggi';
+
+  @override
+  String get keywordDistance => 'Jarak';
+
+  @override
+  String get keywordFirst => 'Titik pertama';
+
+  @override
   String get keywordSolid => 'Solid';
 
   @override
@@ -585,6 +692,21 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteFilletFailed =>
       'Garis sejajar atau terlalu pendek untuk jari-jari itu.';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER hanya berlaku untuk garis.';
+
+  @override
+  String get noteChamferFailed =>
+      'Garis sejajar atau terlalu pendek untuk jarak itu.';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK berlaku untuk garis, busur, lingkaran, elips, dan polyline.';
+
+  @override
+  String get noteBreakFailed =>
+      'Tidak ada yang dapat diputus di antara titik-titik itu.';
 
   @override
   String get noteNothingExplodes =>

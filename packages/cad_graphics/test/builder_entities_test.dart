@@ -746,6 +746,27 @@ void main() {
       expect(s.bounds.minX, closeTo(-10, 1e-9));
     });
 
+    test('pattern lines carry the lineweight', () {
+      CadSegments hatch(CadEntityProps props) =>
+          _model([
+                CadHatch(
+                  props,
+                  loops: const [loop],
+                  patternLines: const [
+                    CadHatchLine(
+                      angle: 0,
+                      base: CadVec3(0, 0.5),
+                      offset: CadVec3(0, 1),
+                    ),
+                  ],
+                ),
+              ]).single
+              as CadSegments;
+      expect(hatch(const CadEntityProps(lineweight: 50)).lineweight, 50);
+      expect(hatch(const CadEntityProps(layer: 'RED')).lineweight, 35);
+      expect(hatch(_p).lineweight, 0, reason: 'default is a hairline');
+    });
+
     test('too-dense patterns fall back to a translucent fill', () {
       final prims = _model([
         const CadHatch(
@@ -914,6 +935,36 @@ void main() {
       expect(prims.single, isA<CadStroke>());
     });
 
+    test('ByBlock takes the linetype of the insert, through nesting', () {
+      const byBlock = CadEntityProps(linetype: CadLinetypeRef.byBlock);
+      final blocks = {
+        'L': CadBlock(
+          'L',
+          entities: [
+            const CadLine(byBlock, start: CadVec3.zero, end: CadVec3(10, 0)),
+          ],
+        ),
+        'OUTER': CadBlock(
+          'OUTER',
+          entities: [
+            const CadInsert(byBlock, block: 'L', position: CadVec3.zero),
+          ],
+        ),
+      };
+      CadPrimitive one(CadEntityProps props, [String block = 'L']) => _model(
+        [CadInsert(props, block: block, position: CadVec3.zero)],
+        blocks: blocks,
+        linetypes: lts,
+      ).single;
+      const named = CadEntityProps(linetype: CadLinetypeRef.named('DASHED'));
+      expect((one(named) as CadSegments).points.length ~/ 4, 5);
+      expect((one(named, 'OUTER') as CadSegments).points.length ~/ 4, 5);
+      // The insert's own ByLayer linetype.
+      expect(one(const CadEntityProps(layer: 'DASH')), isA<CadSegments>());
+      expect(one(_p), isA<CadStroke>());
+      expect(one(byBlock), isA<CadStroke>());
+    });
+
     test('dashes scale with the insert', () {
       final prims = _model(
         [
@@ -1067,6 +1118,122 @@ void main() {
       final dl = b.buildModel();
       expect(dl.layers, ['RED', '0']);
       expect(dl.primitives.first, isA<CadFill>());
+    });
+
+    test('attributes on a layer frozen in the viewport are hidden', () {
+      final dl = layout(
+        [
+          vp(),
+          vp(frozen: ['red']),
+        ],
+        [
+          const CadInsert(
+            _p,
+            block: 'NONE',
+            position: CadVec3.zero,
+            attributes: [
+              CadText(
+                CadEntityProps(layer: 'RED'),
+                text: 'HIDDEN',
+                position: CadVec3.zero,
+                height: 1,
+              ),
+              CadText(_p, text: 'SHOWN', position: CadVec3.zero, height: 1),
+            ],
+          ),
+        ],
+      );
+      final g = dl.primitives.single as CadClipGroup;
+      expect((g.children.single as CadTextRun).text, 'SHOWN');
+    });
+  });
+
+  group('inserts on frozen layers', () {
+    CadLine line(String layer, double y) => CadLine(
+      CadEntityProps(layer: layer),
+      start: CadVec3(0, y),
+      end: CadVec3(10, y),
+    );
+    CadInsert insert(String layer, String block, {List<CadVec3>? clip}) =>
+        CadInsert(
+          CadEntityProps(layer: layer),
+          block: block,
+          position: CadVec3.zero,
+          clip: clip ?? const [],
+        );
+    CadDrawing frozen(List<CadEntity> model) => _drawing(
+      model,
+      layers: {
+        for (final n in ['0', 'A', 'B']) n: CadLayer(n),
+        'ICE': const CadLayer('ICE', frozen: true),
+        'OFF': const CadLayer('OFF', on: false),
+      },
+      blocks: {
+        'L': CadBlock('L', entities: [line('A', 0), line('0', 1)]),
+        'NEST': CadBlock('NEST', entities: [insert('ICE', 'L'), line('B', 2)]),
+        '*Paper_Space': CadBlock(
+          '*Paper_Space',
+          entities: [
+            for (var i = 0; i < 2; i++)
+              const CadViewport(
+                _p,
+                center: CadVec3.zero,
+                width: 10,
+                height: 10,
+                viewCenter: CadVec3.zero,
+                viewHeight: 10,
+              ),
+          ],
+        ),
+      },
+      layouts: [const CadLayout('L', block: '*Paper_Space')],
+    );
+    CadDisplayList build(CadEntity e) =>
+        CadDisplayListBuilder(frozen([e])).buildModel();
+    bool Function(String) shows(CadDrawing d) =>
+        (l) => d.layer(l)?.visible ?? true;
+    final visible = shows(frozen(const []));
+
+    test('hide everything in the block, whatever its layer', () {
+      final dl = build(insert('ICE', 'L'));
+      expect(dl.primitives, hasLength(2));
+      expect(dl.primitives.where((p) => p.isShown(visible)), isEmpty);
+      expect(dl.layers, containsAll(['A', 'ICE']));
+      expect(dl.boundsWhere(visible).isEmpty, isTrue);
+      // Showing the layer brings the block back without a rebuild.
+      expect(dl.primitives.every((p) => p.isShown((_) => true)), isTrue);
+    });
+
+    test('a layer that is only off hides just what is on it', () {
+      final dl = build(insert('OFF', 'L'));
+      final shown = dl.primitives.where((p) => p.isShown(visible));
+      expect(shown.single.layer, 'A');
+    });
+
+    test('nested: only the frozen insert goes', () {
+      final dl = build(insert('0', 'NEST'));
+      final shown = dl.primitives.where((p) => p.isShown(visible));
+      expect(shown.single.layer, 'B');
+    });
+
+    test('clipped blocks and viewports pass it on', () {
+      const clip = [CadVec3(0, 0), CadVec3(9, 0), CadVec3(9, 9)];
+      final g =
+          build(insert('ICE', 'L', clip: clip)).primitives.single
+              as CadClipGroup;
+      expect(g.children.where((p) => p.isShown(visible)), isEmpty);
+
+      final d = frozen([insert('ICE', 'L'), line('B', 3)]);
+      final dl = CadDisplayListBuilder(d).buildLayout(d.layouts.single);
+      final vp = dl.primitives.single as CadClipGroup;
+      expect(vp.children, hasLength(3));
+      expect(vp.children.where((p) => p.isShown(visible)).single.layer, 'B');
+    });
+
+    test('snaps leave the block out', () {
+      final index = CadSnapIndex(build(insert('ICE', 'L')));
+      expect(index.nearest(0, 0, 0.5, include: visible), isNull);
+      expect(index.nearest(0, 0, 0.5)!.layer, 'A');
     });
   });
 }

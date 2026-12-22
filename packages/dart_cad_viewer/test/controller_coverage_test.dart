@@ -389,4 +389,33 @@ void main() {
     expect(c.entities, hasLength(3));
     c.cancel();
   });
+
+  test('a block on a frozen layer shows once its layer is turned on', () {
+    final c = _ctl(
+      CadDrawing(
+        layers: {
+          'A': const CadLayer('A'),
+          'ICE': const CadLayer('ICE', frozen: true),
+        },
+        blocks: {
+          'B': CadBlock('B', entities: [_line(0, 0, 10, 0)]),
+        },
+        modelSpace: [
+          const CadInsert(
+            CadEntityProps(layer: 'ICE'),
+            block: 'B',
+            position: CadVec3.zero,
+          ),
+        ],
+      ),
+    );
+    expect(c.layers, ['A', 'ICE']);
+    c.selectAll();
+    expect(c.selection, isEmpty);
+    expect(c.entityAt(const Offset(5, 0)), isNull);
+    c.setLayerVisible('ICE', true);
+    expect(c.entityAt(const Offset(5, 0)), isNotNull);
+    c.selectAll();
+    expect(c.selection, hasLength(1));
+  });
 }

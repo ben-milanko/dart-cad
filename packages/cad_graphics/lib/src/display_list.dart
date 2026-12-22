@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
+import 'text_format.dart';
+
 /// A resolved, device-independent drawing primitive in WCS, projected onto
 /// the XY plane (plan view).
 sealed class CadPrimitive {
@@ -23,6 +25,17 @@ sealed class CadPrimitive {
 
   /// Drawn before everything else (solid fills), so lines stay on top.
   bool behind = false;
+
+  /// Layers of the block references around this that are frozen in the
+  /// drawing. Freezing an insert's layer hides everything in the block,
+  /// whatever layer it is on; turning that layer off hides only what is on
+  /// it. Kept here rather than dropped while building, so the viewer can
+  /// show a frozen layer without rebuilding.
+  List<String> frozenBy = const [];
+
+  /// Whether this shows when [include] says which layers do.
+  bool isShown(bool Function(String layer) include) =>
+      include(layer) && (frozenBy.isEmpty || frozenBy.every(include));
 
   CadBounds get bounds;
 }
@@ -146,10 +159,28 @@ class CadTextRun extends CadPrimitive {
     this.wrapWidth = 0,
     this.font = '',
     this.fitWidth = 0,
+    this.paragraphs,
   });
 
   /// Plain text; lines separated by '\n'.
   final String text;
+
+  /// The same text with its inline formatting; null when it has none.
+  final List<CadTextParagraph>? paragraphs;
+
+  /// Biggest text height in the run relative to [height], and biggest
+  /// glyph width relative to that of plain text.
+  late final (double height, double width) maxScale = () {
+    var h = 1.0, w = 1.0;
+    for (final p in paragraphs ?? const <CadTextParagraph>[]) {
+      for (final piece in p.pieces) {
+        final f = piece.format;
+        h = math.max(h, f.heightScale);
+        w = math.max(w, f.heightScale * f.widthFactor);
+      }
+    }
+    return (h, w);
+  }();
 
   /// Anchor point, WCS.
   final double x, y;
@@ -171,25 +202,62 @@ class CadTextRun extends CadPrimitive {
   /// For aligned/fit text: the baseline length the text must span.
   final double fitWidth;
 
+  /// Characters in the longest line and number of lines, both counted in
+  /// characters of the run's own size.
+  (double, double) _size() {
+    var longest = 0.0, lines = 0.0;
+    final paragraphs = this.paragraphs;
+    if (paragraphs == null) {
+      for (final l in text.split('\n')) {
+        longest = math.max(longest, l.length.toDouble());
+        lines++;
+      }
+      return (longest, lines);
+    }
+    for (final p in paragraphs) {
+      final f = p.format;
+      var w = (f.left + math.max(0.0, f.firstLine)) / (0.7 * widthFactor);
+      var h = p.pieces.isEmpty ? 1.0 : 0.0;
+      for (final piece in p.pieces) {
+        final f = piece.format;
+        final (chars, rows) = switch (piece) {
+          // A tab reaches up to 4 text heights.
+          CadTextSpan(:final text) => (
+            text.length + 5 * '\t'.allMatches(text).length,
+            1.0,
+          ),
+          CadTextStack(:final upper, :final lower, :final kind) =>
+            kind == CadStackKind.diagonal
+                ? (upper.length + lower.length + 1, 1.5)
+                : (math.max(upper.length, lower.length), 1.5),
+        };
+        w += chars * f.heightScale * f.widthFactor * math.max(1, f.tracking);
+        h = math.max(h, rows * f.heightScale);
+      }
+      longest = math.max(longest, w);
+      lines += h;
+    }
+    return (longest, lines);
+  }
+
   @override
   late final CadBounds bounds = () {
     // Conservative estimate: text is roughly 0.7 em wide per character.
     // The box sits on the side of the insertion point the anchors say
     // (estimating both sides made long left-aligned notes push "zoom
     // extents" far past the sheet), then turns with the text.
-    final lines = text.split('\n');
-    final longest = lines.fold<int>(0, (m, l) => l.length > m ? l.length : m);
+    final (longest, lines) = _size();
     final w = wrapWidth > 0
         ? wrapWidth
         : (fitWidth > 0 ? fitWidth : longest * height * 0.7 * widthFactor);
-    final h = lines.length * height * 1.67;
+    final h = lines * height * 1.67;
     final (x0, x1) = switch (anchorX) {
       CadTextAnchorX.left => (0.0, w),
       CadTextAnchorX.center => (-w / 2, w / 2),
       CadTextAnchorX.right => (-w, 0.0),
     };
     final (y0, y1) = switch (anchorY) {
-      CadTextAnchorY.baseline => (-h, height * 1.2),
+      CadTextAnchorY.baseline => (-h, height * 1.2 * maxScale.$1),
       CadTextAnchorY.bottom => (0.0, h),
       CadTextAnchorY.middle => (-h / 2, h / 2),
       CadTextAnchorY.top => (-h, 0.0),
@@ -230,7 +298,7 @@ class CadDisplayList {
     if (include == null) return bounds;
     final b = CadBounds();
     for (final p in primitives) {
-      if (include(p.layer)) b.addBounds(p.bounds);
+      if (p.isShown(include)) b.addBounds(p.bounds);
     }
     return b;
   }
@@ -259,7 +327,7 @@ class CadDisplayList {
         ? primitives
         : [
             for (final p in primitives)
-              if (include(p.layer)) p,
+              if (p.isShown(include)) p,
           ];
     if (candidates.length < 50) return boundsWhere(include);
     final xs = <double>[], ys = <double>[];

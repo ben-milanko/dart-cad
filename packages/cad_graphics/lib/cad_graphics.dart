@@ -5,8 +5,11 @@ library;
 
 export 'src/builder.dart';
 export 'src/display_list.dart';
+export 'src/fonts.dart';
 export 'src/hatch.dart';
+export 'src/grid_axis.dart';
 export 'src/snap.dart';
 export 'src/tessellate.dart' show splinePoints, bulgeSegment, arcPoints;
 export 'src/text_codes.dart';
+export 'src/text_format.dart';
 export 'src/transform.dart';

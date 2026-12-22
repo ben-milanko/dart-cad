@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cad_dxf/cad_dxf.dart';
@@ -28,6 +29,10 @@ void main() {
       }
       expect(unescapeDxfString(r'x\u+00e9'), r'x\u+00e9');
       expect(unescapeDxfString(r'\U+00e9'), 'é');
+      expect(unescapeDxfString(r'\M+5BCFE\U+00e9'), '件é');
+      // A literal multi-byte escape survives a round trip.
+      expect(escapeDxfString(r'\M+5BCFE'), r'\U+005CM+5BCFE');
+      expect(unescapeDxfString(r'\U+005CM+5BCFE'), r'\M+5BCFE');
     });
 
     test('carets', () {
@@ -37,13 +42,19 @@ void main() {
       expect(caretSafe('none'), 'none');
     });
 
-    test('Windows-1252', () {
-      expect(
-        decodeCp1252(Uint8List.fromList([0x41, 0x80, 0x9F, 0xFF])),
-        'A€Ÿÿ',
-      );
-      expect(decodeDxfText(Uint8List.fromList([0xC3, 0xA9])), ('é', true));
-      expect(decodeDxfText(Uint8List.fromList([0xE9])), ('é', false));
+    test('UTF-8 or not', () {
+      expect(decodeUtf8(Uint8List.fromList([0xC3, 0xA9])), 'é');
+      expect(decodeUtf8(Uint8List.fromList([0xE9])), isNull);
+    });
+
+    test('declared code page', () {
+      String? of(String s) => declaredCodePage(latin1.encode(s));
+      expect(of('  9\r\n\$DWGCODEPAGE\r\n  3\r\nANSI_1251\r\n'), 'ANSI_1251');
+      expect(of('9\n\$DWGCODEPAGE\n3\ndos866\n'), 'dos866');
+      expect(of('\x09\x00\$DWGCODEPAGE\x00\x03\x00iso8859-5\x00'), 'iso8859-5');
+      expect(of('\x09\$DWGCODEPAGE\x00\x03ansi_1253\x00'), 'ansi_1253');
+      expect(of('9\n\$DWGCODEPAGE\n3\n\n'), isNull);
+      expect(of('0\nEOF\n'), isNull);
     });
   });
 

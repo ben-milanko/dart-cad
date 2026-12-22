@@ -249,6 +249,9 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get commandPoint => 'बिंदु';
 
   @override
+  String get commandPolygon => 'बहुभुज';
+
+  @override
   String get commandDimension => 'डाइमेंशन';
 
   @override
@@ -285,6 +288,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get commandFillet => 'फ़िलेट';
 
   @override
+  String get commandChamfer => 'चैम्फर';
+
+  @override
+  String get commandBreak => 'ब्रेक';
+
+  @override
   String get commandArray => 'ऐरे';
 
   @override
@@ -315,7 +324,16 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get helpRectang => 'दो कोनों से आयत';
 
   @override
+  String get helpEllipse => 'अक्षों से दीर्घवृत्त';
+
+  @override
+  String get helpPolygon => 'केंद्र या भुजा से सम बहुभुज';
+
+  @override
   String get helpText => 'एक-पंक्ति टेक्स्ट';
+
+  @override
+  String get helpMtext => 'बॉक्स में लपेटा गया कई पंक्तियों का टेक्स्ट';
 
   @override
   String get helpPoint => 'बिंदु';
@@ -364,6 +382,12 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get helpFillet => 'दो रेखाओं के बीच का कोना गोल या समकोण करें';
+
+  @override
+  String get helpChamfer => 'दो रेखाओं के बीच का कोना तिरछा काटें';
+
+  @override
+  String get helpBreak => 'ऑब्जेक्ट का हिस्सा हटाएँ या उसे विभाजित करें';
 
   @override
   String get helpExplode => 'ब्लॉक और पॉलीलाइन को उनके भागों में तोड़ें';
@@ -422,6 +446,36 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
       'दूसरा कोना निर्दिष्ट करें (या @चौड़ाई,ऊँचाई)';
 
   @override
+  String get promptEllipseAxisStart => 'अक्ष का अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptEllipseAxisEnd => 'अक्ष का दूसरा अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptEllipseCenter => 'दीर्घवृत्त का केंद्र निर्दिष्ट करें';
+
+  @override
+  String get promptEllipseOther => 'दूसरे अक्ष की दूरी निर्दिष्ट करें';
+
+  @override
+  String promptPolygonSides(String count) {
+    return 'भुजाओं की संख्या दर्ज करें <$count>';
+  }
+
+  @override
+  String get promptPolygonCenter => 'बहुभुज का केंद्र निर्दिष्ट करें';
+
+  @override
+  String get promptPolygonFit => 'वृत्त के अंदर या बाहर? <अंदर>';
+
+  @override
+  String get promptPolygonEdgeStart =>
+      'भुजा का पहला अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptPolygonEdgeEnd => 'भुजा का दूसरा अंतिम बिंदु निर्दिष्ट करें';
+
+  @override
   String get promptPoint => 'एक बिंदु निर्दिष्ट करें';
 
   @override
@@ -437,6 +491,14 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get promptEnterText => 'टेक्स्ट दर्ज करें';
+
+  @override
+  String get promptMtextCorner =>
+      'सामने का कोना निर्दिष्ट करें (या चौड़ाई टाइप करें)';
+
+  @override
+  String get promptMtextNext =>
+      'अगली पंक्ति दर्ज करें (समाप्त करने के लिए Enter)';
 
   @override
   String get promptSelectObjects => 'ऑब्जेक्ट चुनें';
@@ -501,6 +563,31 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get promptFilletSecond => 'दूसरी रेखा चुनें';
+
+  @override
+  String promptChamferDistance1(String distance) {
+    return 'पहली चैम्फर दूरी निर्दिष्ट करें <$distance>';
+  }
+
+  @override
+  String promptChamferDistance2(String distance) {
+    return 'दूसरी चैम्फर दूरी निर्दिष्ट करें <$distance>';
+  }
+
+  @override
+  String promptChamferFirst(String first, String second) {
+    return 'पहली रेखा चुनें (दूरियाँ $first, $second)';
+  }
+
+  @override
+  String get promptBreakSelect => 'ब्रेक करने के लिए ऑब्जेक्ट चुनें';
+
+  @override
+  String get promptBreakFirst => 'पहला ब्रेक बिंदु निर्दिष्ट करें';
+
+  @override
+  String get promptBreakSecond =>
+      'दूसरा ब्रेक बिंदु निर्दिष्ट करें (@ बिना अंतराल के विभाजित करता है)';
 
   @override
   String get promptArrayRows => 'पंक्तियों की संख्या दर्ज करें <1>';
@@ -568,6 +655,27 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String get keywordRadius => 'त्रिज्या';
 
   @override
+  String get keywordCenter => 'केंद्र';
+
+  @override
+  String get keywordEdge => 'भुजा';
+
+  @override
+  String get keywordInscribed => 'अंदर';
+
+  @override
+  String get keywordCircumscribed => 'बाहर';
+
+  @override
+  String get keywordHeight => 'ऊँचाई';
+
+  @override
+  String get keywordDistance => 'दूरी';
+
+  @override
+  String get keywordFirst => 'पहला बिंदु';
+
+  @override
   String get keywordSolid => 'सॉलिड';
 
   @override
@@ -588,6 +696,21 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   @override
   String get noteFilletFailed =>
       'रेखाएँ समानांतर हैं या उस त्रिज्या के लिए बहुत छोटी हैं।';
+
+  @override
+  String get noteChamferLinesOnly => 'CHAMFER केवल रेखाओं पर काम करता है।';
+
+  @override
+  String get noteChamferFailed =>
+      'रेखाएँ समानांतर हैं या उन दूरियों के लिए बहुत छोटी हैं।';
+
+  @override
+  String get noteBreakUnsupported =>
+      'BREAK रेखाओं, चापों, वृत्तों, दीर्घवृत्तों और पॉलीलाइनों पर काम करता है।';
+
+  @override
+  String get noteBreakFailed =>
+      'उन बिंदुओं के बीच ब्रेक करने के लिए कुछ नहीं है।';
 
   @override
   String get noteNothingExplodes => 'चयन में कुछ भी एक्सप्लोड नहीं होता।';
