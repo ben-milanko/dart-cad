@@ -213,6 +213,10 @@ class CadFace extends CadEntity {
   final int hiddenEdges;
 }
 
+/// How the curve through the fit points of a spline is spaced between them:
+/// in proportion to the distance, to its square root, or evenly.
+enum CadSplineSpacing { chord, squareRoot, uniform }
+
 class CadSpline extends CadEntity {
   const CadSpline(
     super.props, {
@@ -221,6 +225,9 @@ class CadSpline extends CadEntity {
     this.controlPoints = const [],
     this.weights = const [],
     this.fitPoints = const [],
+    this.startTangent,
+    this.endTangent,
+    this.spacing = CadSplineSpacing.chord,
     this.closed = false,
   });
 
@@ -231,6 +238,13 @@ class CadSpline extends CadEntity {
   final List<CadVec3> controlPoints;
   final List<double> weights;
   final List<CadVec3> fitPoints;
+
+  /// The directions the curve leaves the first fit point and reaches the
+  /// last one in, when they were set. Only the direction counts.
+  final CadVec3? startTangent, endTangent;
+
+  /// Only matters without [controlPoints].
+  final CadSplineSpacing spacing;
   final bool closed;
 }
 

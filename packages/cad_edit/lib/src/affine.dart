@@ -50,6 +50,24 @@ List<CadEntity>? transformAffine(CadEntity e, CadMatrix m) {
       return i == null ? null : [i];
     case CadHatch():
       return [_hatch(e, m)];
+    // The curve through fit points depends on the distances between them, so
+    // a stretch has to work on its control points.
+    case CadSpline(controlPoints: [], fitPoints: [_, _, ...])
+        when _stretches(m):
+      final c = splineThroughFitPoints(e) ?? e;
+      return [
+        transformEntity(
+          CadSpline(
+            p,
+            degree: c.degree,
+            knots: c.knots,
+            controlPoints: c.controlPoints,
+            fitPoints: c.controlPoints.isEmpty ? c.fitPoints : const [],
+            closed: c.closed,
+          ),
+          m,
+        ),
+      ];
     // Defined by points alone, or (MTEXT, viewports) with no way to hold a
     // stretch: those take the average scale, which is how they are drawn.
     case CadLeader() ||
@@ -67,6 +85,20 @@ List<CadEntity>? transformAffine(CadEntity e, CadMatrix m) {
         CadViewport():
       return [transformEntity(e, m)];
   }
+}
+
+/// Whether [m] changes any proportions, rather than only moving, turning,
+/// mirroring and scaling evenly.
+bool _stretches(CadMatrix m) {
+  final x = m.mapVector(const CadVec3(1, 0));
+  final y = m.mapVector(const CadVec3(0, 1));
+  final z = m.mapVector(CadVec3.unitZ);
+  final s = x.dot(x), eps = 1e-9 * s;
+  return (y.dot(y) - s).abs() > eps ||
+      (z.dot(z) - s).abs() > eps ||
+      x.dot(y).abs() > eps ||
+      x.dot(z).abs() > eps ||
+      y.dot(z).abs() > eps;
 }
 
 /// [m] as a map from the OCS of [normal] to the OCS of the plane it lands

@@ -481,21 +481,30 @@ class DwgEntityDecoder {
   CadSpline _spline(DwgObject o, CadEntityProps p) {
     final r = o.data;
     var scenario = r.readBL();
+    var closed = false;
+    var spacing = CadSplineSpacing.chord;
     if (o.version.isR2013Plus) {
       // From R2013 the stored scenario is stale; the "method: fit points"
       // flag decides whether fit data or control points follow.
       final flags1 = r.readBL();
       final knotParam = r.readBL();
       scenario = (flags1 & 1) != 0 && knotParam != 15 ? 2 : 1;
+      closed = flags1 & 4 != 0;
+      spacing = switch (knotParam) {
+        1 => CadSplineSpacing.squareRoot,
+        2 => CadSplineSpacing.uniform,
+        _ => CadSplineSpacing.chord,
+      };
     }
     final degree = r.readBL();
-    var closed = false;
+    CadVec3? startTangent, endTangent;
     var weighted = false;
     var nKnots = 0, nCtrl = 0, nFit = 0;
     if (scenario == 2) {
       r.readBD();
-      r.read3BD();
-      r.read3BD();
+      // Zero when they weren't set.
+      startTangent = r.read3BD();
+      endTangent = r.read3BD();
       nFit = r.readBL();
     } else {
       r.readBit(); // rational
@@ -522,6 +531,9 @@ class DwgEntityDecoder {
       controlPoints: ctrl,
       weights: weights,
       fitPoints: fit,
+      startTangent: startTangent == CadVec3.zero ? null : startTangent,
+      endTangent: endTangent == CadVec3.zero ? null : endTangent,
+      spacing: spacing,
       closed: closed,
     );
   }

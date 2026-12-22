@@ -733,6 +733,8 @@ class _DxfReader {
             controlPoints: r.points(10),
             weights: weights,
             fitPoints: r.points(11),
+            startTangent: r.has(12) ? r.p(12) : null,
+            endTangent: r.has(13) ? r.p(13) : null,
             closed: r.i(70) & 1 != 0,
           ),
         ];
