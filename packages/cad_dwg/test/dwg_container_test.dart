@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cad_dwg/cad_dwg.dart';
@@ -165,10 +166,25 @@ void main() {
         expect(d.layers.keys, contains('€'));
         expect(d.diagnostics, isEmpty);
       }
-      // Shift-JIS is multi-byte, so it is only reported.
+      for (final (n, bytes, name) in [
+        (38, [0x95, 0x5C], '表'),
+        (39, [0xC7, 0xBD], '墙'),
+        (31, [0xC7, 0xBD], '墙'),
+        (40, [0xBA, 0xAE], '벽'),
+        (41, [0xC0, 0xF0], '牆'),
+      ]) {
+        final d = read(v, n, bytes);
+        expect(d.layers.keys, contains(name));
+        expect(d.diagnostics, isEmpty);
+      }
       expect(
-        read(v, 38, [0x95, 0xC7]).diagnostics.single.message,
-        contains('code page ANSI_932 is not supported'),
+        read(v, 30, latin1.encode(r'\M+5C7BD')).layers.keys,
+        contains('墙'),
+      );
+      // Johab has no table, so it is only reported.
+      expect(
+        read(v, 42, [0x95, 0xC7]).diagnostics.single.message,
+        contains('code page ANSI_1361 is not supported'),
       );
     });
 
