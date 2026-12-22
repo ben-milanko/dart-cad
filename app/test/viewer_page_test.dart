@@ -958,4 +958,89 @@ void main() {
     await settle(t);
     expect(c.activeViewport, isNull);
   });
+
+  testWidgets('layouts are added, set up, renamed and deleted', (t) async {
+    final c = await newDrawing(t);
+    c.addEntities([line(0, 0, 9000, 5000)]);
+    await settle(t);
+    await t.tap(find.byTooltip('New layout'));
+    await settle(t);
+    expect(c.layout!.name, 'Layout1');
+
+    Future<void> menu(String item) async {
+      await t.tap(find.byTooltip('Layout options'));
+      await settle(t);
+      await t.tap(find.text(item));
+      await settle(t);
+    }
+
+    await menu('Page setup');
+    expect(find.text('A3'), findsOneWidget);
+    await t.tap(find.text('A3'));
+    await settle(t);
+    await t.tap(find.text('A4').last);
+    await settle(t);
+    await t.tap(find.text('Portrait'));
+    await settle(t);
+    await t.tap(find.text('OK'));
+    await settle(t);
+    expect((c.layout!.page!.width, c.layout!.page!.height), (210.0, 297.0));
+
+    // Paper of no standard size is offered as it is.
+    c.setPaper(c.layout!, 500, 200.5);
+    await settle(t);
+    await menu('Page setup');
+    expect(find.text('500 × 200.5 mm'), findsOneWidget);
+    await t.tap(find.text('OK'));
+    await settle(t);
+    expect((c.layout!.page!.width, c.layout!.page!.height), (500.0, 200.5));
+
+    await menu('Rename layout');
+    final field = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    for (final (name, error) in [
+      ('', 'Enter a name'),
+      ('a:b', "can't be longer"),
+      ('Model', 'A layout with that name'),
+    ]) {
+      await t.enterText(field, name);
+      await t.tap(find.text('OK'));
+      await settle(t);
+      expect(find.textContaining(error), findsOneWidget);
+    }
+    await t.enterText(field, 'Ground');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(find.text('Ground'), findsOneWidget);
+
+    await menu('Copy layout');
+    expect(c.layout!.name, 'Ground (2)');
+
+    // Right-click works on the tabs of others.
+    await t.tap(find.text('Ground'), buttons: kSecondaryButton);
+    await settle(t);
+    await t.tap(find.text('Delete layout'));
+    await settle(t);
+    expect(find.text('Ground'), findsNothing);
+    expect(c.layout!.name, 'Ground (2)');
+  });
+
+  testWidgets('a phone has the layouts in a menu', (t) async {
+    final c = await newDrawing(t, size: const Size(400, 800));
+    for (final name in ['Layout1', 'Layout2']) {
+      await t.tap(find.byTooltip(c.layout?.name ?? 'Model'));
+      await settle(t);
+      await t.tap(find.text('New layout'));
+      await settle(t);
+      expect(c.layout!.name, name);
+    }
+    await t.tap(find.byTooltip('Layout2'));
+    await settle(t);
+    await t.tap(find.text('Delete layout'));
+    await settle(t);
+    expect(c.space, const CadModelSpace());
+    expect(c.drawing.layouts, hasLength(1));
+  });
 }

@@ -1171,4 +1171,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Um estampo ou uma veneziana está perto demais de uma borda, uma dobra, um furo ou outro.';
+
+  @override
+  String get paperPortrait => 'Retrato';
+
+  @override
+  String get paperLandscape => 'Paisagem';
 }

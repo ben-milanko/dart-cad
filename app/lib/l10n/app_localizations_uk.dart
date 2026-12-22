@@ -1184,4 +1184,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Штампування або жалюзі надто близько до краю, згину, отвору чи іншого елемента.';
+
+  @override
+  String get paperPortrait => 'Книжкова';
+
+  @override
+  String get paperLandscape => 'Альбомна';
 }

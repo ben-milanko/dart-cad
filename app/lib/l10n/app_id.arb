@@ -328,5 +328,7 @@
   "sheetOpenBottom": "Dasar terbuka",
   "sheetMakeStamp": "Jadikan cetakan tekan",
   "sheetDeleteForm": "Hapus",
-  "sheetProblemFormNoRoom": "Cetakan tekan atau kisi terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain."
+  "sheetProblemFormNoRoom": "Cetakan tekan atau kisi terlalu dekat dengan tepi, tekukan, lubang, atau bentuk lain.",
+  "paperPortrait": "Potret",
+  "paperLandscape": "Lanskap"
 }

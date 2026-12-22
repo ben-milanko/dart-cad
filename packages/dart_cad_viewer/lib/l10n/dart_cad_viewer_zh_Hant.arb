@@ -479,5 +479,13 @@
   "noteNoViewport": "此配置沒有可編輯的視埠。請用 MVIEW 繪製一個。",
   "freezeInViewport": "在此視埠中凍結",
   "thawInViewport": "在此視埠中解凍",
-  "keywordStyle": "型式"
+  "keywordStyle": "型式",
+  "newLayout": "新增配置",
+  "copyLayout": "複製配置",
+  "renameLayout": "重新命名配置",
+  "deleteLayout": "刪除配置",
+  "pageSetup": "頁面設定",
+  "layoutMenu": "配置選項",
+  "layoutNameTaken": "已有同名的配置",
+  "layoutNameInvalid": "名稱不能超過 255 個字元，也不能包含 < > / \\ \" : ; ? * | , = `"
 }

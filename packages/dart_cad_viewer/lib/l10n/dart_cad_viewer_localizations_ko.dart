@@ -1581,4 +1581,29 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => '스타일';
+
+  @override
+  String get newLayout => '새 배치';
+
+  @override
+  String get copyLayout => '배치 복사';
+
+  @override
+  String get renameLayout => '배치 이름 바꾸기';
+
+  @override
+  String get deleteLayout => '배치 삭제';
+
+  @override
+  String get pageSetup => '페이지 설정';
+
+  @override
+  String get layoutMenu => '배치 옵션';
+
+  @override
+  String get layoutNameTaken => '같은 이름의 배치가 있습니다';
+
+  @override
+  String get layoutNameInvalid =>
+      '이름은 255자를 넘을 수 없으며 다음 문자를 포함할 수 없습니다: < > / \\ \" : ; ? * | , = `';
 }

@@ -479,5 +479,13 @@
   "noteNoViewport": "Dieses Layout hat kein Ansichtsfenster zum Arbeiten. Zeichnen Sie eines mit MVIEW.",
   "freezeInViewport": "In diesem Ansichtsfenster frieren",
   "thawInViewport": "In diesem Ansichtsfenster tauen",
-  "keywordStyle": "Stil"
+  "keywordStyle": "Stil",
+  "newLayout": "Neues Layout",
+  "copyLayout": "Layout kopieren",
+  "renameLayout": "Layout umbenennen",
+  "deleteLayout": "Layout löschen",
+  "pageSetup": "Seite einrichten",
+  "layoutMenu": "Layoutoptionen",
+  "layoutNameTaken": "Ein Layout mit diesem Namen ist vorhanden",
+  "layoutNameInvalid": "Ein Name darf höchstens 255 Zeichen lang sein und keines dieser Zeichen enthalten: < > / \\ \" : ; ? * | , = `"
 }

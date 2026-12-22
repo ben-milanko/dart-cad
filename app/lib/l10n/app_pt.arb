@@ -328,5 +328,7 @@
   "sheetOpenBottom": "Fundo aberto",
   "sheetMakeStamp": "Transformar em estampo",
   "sheetDeleteForm": "Excluir",
-  "sheetProblemFormNoRoom": "Um estampo ou uma veneziana está perto demais de uma borda, uma dobra, um furo ou outro."
+  "sheetProblemFormNoRoom": "Um estampo ou uma veneziana está perto demais de uma borda, uma dobra, um furo ou outro.",
+  "paperPortrait": "Retrato",
+  "paperLandscape": "Paisagem"
 }

@@ -328,5 +328,7 @@
   "sheetOpenBottom": "Fondo aperto",
   "sheetMakeStamp": "Trasforma in imbutitura",
   "sheetDeleteForm": "Elimina",
-  "sheetProblemFormNoRoom": "Un'imbutitura o una feritoia è troppo vicina a un bordo, una piega, un foro o un'altra."
+  "sheetProblemFormNoRoom": "Un'imbutitura o una feritoia è troppo vicina a un bordo, una piega, un foro o un'altra.",
+  "paperPortrait": "Verticale",
+  "paperLandscape": "Orizzontale"
 }

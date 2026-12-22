@@ -1172,4 +1172,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'कोई स्टैम्प या लूवर किसी किनारे, मोड़, छेद या दूसरे आकार के बहुत पास है।';
+
+  @override
+  String get paperPortrait => 'पोर्ट्रेट';
+
+  @override
+  String get paperLandscape => 'लैंडस्केप';
 }

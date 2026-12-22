@@ -328,5 +328,7 @@
   "sheetOpenBottom": "底部开口",
   "sheetMakeStamp": "转换为冲压",
   "sheetDeleteForm": "删除",
-  "sheetProblemFormNoRoom": "冲压或百叶窗离边缘、折弯、孔或另一个特征太近。"
+  "sheetProblemFormNoRoom": "冲压或百叶窗离边缘、折弯、孔或另一个特征太近。",
+  "paperPortrait": "纵向",
+  "paperLandscape": "横向"
 }

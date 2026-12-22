@@ -1159,4 +1159,10 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'รอยปั๊มหรือบานเกล็ดอยู่ใกล้ขอบ รอยพับ รู หรือรูปอื่นเกินไป';
+
+  @override
+  String get paperPortrait => 'แนวตั้ง';
+
+  @override
+  String get paperLandscape => 'แนวนอน';
 }

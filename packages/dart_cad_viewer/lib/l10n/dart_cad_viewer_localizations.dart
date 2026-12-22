@@ -3016,6 +3016,54 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Style'**
   String get keywordStyle;
+
+  /// Button that adds a layout (a sheet of paper that shows the model), and the name of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'New layout'**
+  String get newLayout;
+
+  /// Layout menu: makes a copy of the layout with everything on it. Also the name of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Copy layout'**
+  String get copyLayout;
+
+  /// Layout menu, title of its dialog, and the name of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Rename layout'**
+  String get renameLayout;
+
+  /// Layout menu: removes the layout and what is drawn on it. Also the name of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete layout'**
+  String get deleteLayout;
+
+  /// Layout menu, title of its dialog (paper size and orientation), and the name of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Page setup'**
+  String get pageSetup;
+
+  /// Tooltip of the arrow on the tab of the open layout, which opens the layout menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout options'**
+  String get layoutMenu;
+
+  /// Error under the name field when renaming a layout.
+  ///
+  /// In en, this message translates to:
+  /// **'A layout with that name exists'**
+  String get layoutNameTaken;
+
+  /// Error under the name field when renaming a layout. Keep the listed characters as they are.
+  ///
+  /// In en, this message translates to:
+  /// **'A name can\'t be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `'**
+  String get layoutNameInvalid;
 }
 
 class _DartCadViewerLocalizationsDelegate

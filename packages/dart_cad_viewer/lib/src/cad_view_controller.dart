@@ -280,7 +280,16 @@ class CadViewController extends ChangeNotifier {
           when before == _space || drawing.block(name) == null) {
         continue;
       }
-      space = before;
+      var back = before;
+      if (before case CadLayoutSpace(:final layout)) {
+        // The layout can have changed since, or be gone.
+        final now = drawing.layouts
+            .where((l) => l.block == layout.block)
+            .firstOrNull;
+        if (now == null) continue;
+        back = CadLayoutSpace(now);
+      }
+      space = back;
       _fitPending = false;
       _center = center;
       _scale = scale;
@@ -509,12 +518,95 @@ class CadViewController extends ChangeNotifier {
     select([?hit]);
   }
 
-  /// Spaces the drawing offers: model plus every non-empty layout.
+  /// Spaces the drawing offers: model plus every non-empty layout, and the
+  /// one shown.
   List<CadSpace> get spaces => [
     const CadModelSpace(),
     for (final l in drawing.layouts)
-      if ((drawing.block(l.block)?.entities.length ?? 0) > 0) CadLayoutSpace(l),
+      if (identical(l, layout) ||
+          (drawing.block(l.block)?.entities.length ?? 0) > 0)
+        CadLayoutSpace(l),
   ];
+
+  /// Adds a layout with one viewport showing the model, and goes there.
+  void newLayout() {
+    final model = CadDisplayListBuilder(drawing).buildModel();
+    _addLayout(
+      makeLayout(
+        drawing,
+        model.robustBounds(include: isLayerVisible),
+        props: newProps,
+      ),
+      strings.newLayout,
+    );
+  }
+
+  /// Copies [l] with everything on it, and goes to the copy.
+  void copyOfLayout(CadLayout l) =>
+      _addLayout(duplicateLayout(drawing, l), strings.copyLayout);
+
+  void _addLayout((CadLayout, CadBlock) made, String label) {
+    _cancelCommand();
+    session.changeLayouts(
+      [...drawing.layouts, made.$1],
+      add: [made.$2],
+      label: label,
+    );
+    space = CadLayoutSpace(made.$1);
+  }
+
+  /// Gives [l] another name; false when it can't have it (see
+  /// [layoutNameProblem]).
+  bool renameLayout(CadLayout l, String name) {
+    if (layoutNameProblem(drawing, name, l) != null) return false;
+    if (name.trim() != l.name) {
+      _changeLayout(l, copyLayout(l, name: name.trim()), strings.renameLayout);
+    }
+    return true;
+  }
+
+  /// Puts [l] on paper of [width] by [height] millimetres. What is on it
+  /// stays where it is from the corner of the paper.
+  void setPaper(CadLayout l, double width, double height) => _changeLayout(
+    l,
+    copyLayout(
+      l,
+      page: pageWithPaper(l.page, width, height),
+      unitsPerMm: l.unitsPerMm ?? sheetUnitsPerMm(drawing),
+    ),
+    strings.pageSetup,
+  );
+
+  void _changeLayout(CadLayout l, CadLayout to, String label) =>
+      session.changeLayouts([
+        for (final e in drawing.layouts) identical(e, l) ? to : e,
+      ], label: label);
+
+  /// Takes [l] and everything on it out of the drawing.
+  void deleteLayout(CadLayout l) => session.changeLayouts([
+    for (final e in drawing.layouts)
+      if (!identical(e, l)) e,
+  ], label: strings.deleteLayout);
+
+  /// Keeps to the current layout through an edit that changed it, and goes
+  /// to model space when it is gone.
+  void _followSpace() {
+    final now = layout;
+    if (now == null || drawing.layouts.any((l) => identical(l, now))) return;
+    final next = drawing.layouts.where((l) => l.block == now.block).firstOrNull;
+    if (next != null) {
+      _space = CadLayoutSpace(next);
+      return;
+    }
+    _cancelCommand();
+    _space = const CadModelSpace();
+    _inside = null;
+    _gripDrag = null;
+    _selection = [];
+    _measureFrom = null;
+    _measurement = null;
+    _fitPending = true;
+  }
 
   /// The layout shown, or null in model space.
   CadLayout? get layout => switch (_space) {
@@ -1743,6 +1835,7 @@ class CadViewController extends ChangeNotifier {
       closeBlock();
       return;
     }
+    _followSpace();
     final sameLists = _followInside();
     final layerChange = session.lastLayerChange;
     // What takes the place of a hidden object is hidden too. The old ones

@@ -1174,4 +1174,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.';
+
+  @override
+  String get paperPortrait => 'Hochformat';
+
+  @override
+  String get paperLandscape => 'Querformat';
 }

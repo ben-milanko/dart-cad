@@ -1170,4 +1170,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get sheetProblemFormNoRoom =>
       'Un\'imbutitura o una feritoia è troppo vicina a un bordo, una piega, un foro o un\'altra.';
+
+  @override
+  String get paperPortrait => 'Verticale';
+
+  @override
+  String get paperLandscape => 'Orizzontale';
 }

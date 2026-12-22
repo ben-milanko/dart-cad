@@ -328,5 +328,7 @@
   "sheetOpenBottom": "Fondo abierto",
   "sheetMakeStamp": "Convertir en embutido",
   "sheetDeleteForm": "Eliminar",
-  "sheetProblemFormNoRoom": "Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro."
+  "sheetProblemFormNoRoom": "Un embutido o una persiana está demasiado cerca de un borde, un pliegue, un agujero u otro.",
+  "paperPortrait": "Vertical",
+  "paperLandscape": "Horizontal"
 }

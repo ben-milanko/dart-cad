@@ -2143,5 +2143,37 @@
   "keywordStyle": "Style",
   "@keywordStyle": {
     "description": "DIMLINEAR option: choose or edit the dimension style."
+  },
+  "newLayout": "New layout",
+  "@newLayout": {
+    "description": "Button that adds a layout (a sheet of paper that shows the model), and the name of that edit after \"Undo\"."
+  },
+  "copyLayout": "Copy layout",
+  "@copyLayout": {
+    "description": "Layout menu: makes a copy of the layout with everything on it. Also the name of that edit after \"Undo\"."
+  },
+  "renameLayout": "Rename layout",
+  "@renameLayout": {
+    "description": "Layout menu, title of its dialog, and the name of that edit after \"Undo\"."
+  },
+  "deleteLayout": "Delete layout",
+  "@deleteLayout": {
+    "description": "Layout menu: removes the layout and what is drawn on it. Also the name of that edit after \"Undo\"."
+  },
+  "pageSetup": "Page setup",
+  "@pageSetup": {
+    "description": "Layout menu, title of its dialog (paper size and orientation), and the name of that edit after \"Undo\"."
+  },
+  "layoutMenu": "Layout options",
+  "@layoutMenu": {
+    "description": "Tooltip of the arrow on the tab of the open layout, which opens the layout menu."
+  },
+  "layoutNameTaken": "A layout with that name exists",
+  "@layoutNameTaken": {
+    "description": "Error under the name field when renaming a layout."
+  },
+  "layoutNameInvalid": "A name can't be longer than 255 characters or contain any of < > / \\ \" : ; ? * | , = `",
+  "@layoutNameInvalid": {
+    "description": "Error under the name field when renaming a layout. Keep the listed characters as they are."
   }
 }

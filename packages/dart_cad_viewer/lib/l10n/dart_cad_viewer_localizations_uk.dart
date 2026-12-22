@@ -1637,4 +1637,29 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Стиль';
+
+  @override
+  String get newLayout => 'Новий аркуш';
+
+  @override
+  String get copyLayout => 'Копіювати аркуш';
+
+  @override
+  String get renameLayout => 'Перейменувати аркуш';
+
+  @override
+  String get deleteLayout => 'Видалити аркуш';
+
+  @override
+  String get pageSetup => 'Параметри сторінки';
+
+  @override
+  String get layoutMenu => 'Параметри аркуша';
+
+  @override
+  String get layoutNameTaken => 'Аркуш із такою назвою вже є';
+
+  @override
+  String get layoutNameInvalid =>
+      'Назва не може бути довшою за 255 символів і містити < > / \\ \" : ; ? * | , = `';
 }

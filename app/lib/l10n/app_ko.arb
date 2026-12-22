@@ -328,5 +328,7 @@
   "sheetOpenBottom": "바닥 열림",
   "sheetMakeStamp": "스탬프로 바꾸기",
   "sheetDeleteForm": "삭제",
-  "sheetProblemFormNoRoom": "스탬프나 루버가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다."
+  "sheetProblemFormNoRoom": "스탬프나 루버가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.",
+  "paperPortrait": "세로",
+  "paperLandscape": "가로"
 }

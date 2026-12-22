@@ -1545,5 +1545,13 @@
   "sheetProblemFormNoRoom": "A stamp or louvre is too close to an edge, a bend, a hole or another one.",
   "@sheetProblemFormNoRoom": {
     "description": "Warning under the flat pattern."
+  },
+  "paperPortrait": "Portrait",
+  "@paperPortrait": {
+    "description": "Page setup of a layout: the paper stands upright."
+  },
+  "paperLandscape": "Landscape",
+  "@paperLandscape": {
+    "description": "Page setup of a layout: the paper lies on its side."
   }
 }

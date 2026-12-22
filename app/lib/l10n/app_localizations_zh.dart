@@ -1155,6 +1155,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom => '冲压或百叶窗离边缘、折弯、孔或另一个特征太近。';
+
+  @override
+  String get paperPortrait => '纵向';
+
+  @override
+  String get paperLandscape => '横向';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2304,4 +2310,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetProblemFormNoRoom => '沖壓或百葉窗離邊緣、折彎、孔或另一個特徵太近。';
+
+  @override
+  String get paperPortrait => '直向';
+
+  @override
+  String get paperLandscape => '橫向';
 }

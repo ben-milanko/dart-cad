@@ -22,6 +22,7 @@ import 'app_language.dart';
 import 'command_line.dart';
 import 'dim_style_dialog.dart';
 import 'info_dialog.dart';
+import 'layout_menu.dart';
 import 'pdf_export.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
@@ -1598,7 +1599,8 @@ class _SpaceMenu extends StatelessWidget {
       listenable: c,
       builder: (context, _) {
         final spaces = c.spaces;
-        if (spaces.length < 2) return const SizedBox.shrink();
+        if (spaces.length < 2 && !c.editable) return const SizedBox.shrink();
+        final layout = c.layout;
         return MenuAnchor(
           menuChildren: [
             for (final s in spaces)
@@ -1615,30 +1617,49 @@ class _SpaceMenu extends StatelessWidget {
                 onPressed: () => c.space = s,
                 child: Text(spaceLabel(s, cadL10n(context))),
               ),
+            if (c.editable) ...[
+              const Divider(height: 1),
+              MenuItemButton(
+                leadingIcon: const Icon(Icons.add, size: 18),
+                onPressed: c.newLayout,
+                child: Text(cadL10n(context).newLayout),
+              ),
+              if (layout != null) ...layoutMenuItems(context, c, layout),
+            ],
           ],
-          builder: (context, menu, _) => TextButton.icon(
-            onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-            icon: Icon(
+          builder: (context, menu, _) {
+            void toggle() => menu.isOpen ? menu.close() : menu.open();
+            final icon = Icon(
               c.space is CadModelSpace
                   ? Icons.public
                   : Icons.insert_drive_file_outlined,
-            ),
-            label: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 160),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      spaceLabel(c.space, cadL10n(context)),
-                      overflow: TextOverflow.ellipsis,
+            );
+            final label = spaceLabel(c.space, cadL10n(context));
+            // Beside the tools of a phone there may be room for no more.
+            return LayoutBuilder(
+              builder: (context, box) => box.maxWidth < 110
+                  ? IconButton(tooltip: label, icon: icon, onPressed: toggle)
+                  : TextButton.icon(
+                      onPressed: toggle,
+                      icon: icon,
+                      label: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 160),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                label,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const Icon(Icons.arrow_drop_down),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                  const Icon(Icons.arrow_drop_down),
-                ],
-              ),
-            ),
-          ),
+            );
+          },
         );
       },
     );
@@ -2267,7 +2288,7 @@ class _SpaceTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final spaces = c.spaces;
-    if (spaces.length < 2) {
+    if (spaces.length < 2 && !c.editable) {
       return Padding(
         padding: const EdgeInsetsDirectional.only(end: 12),
         child: Text(
@@ -2276,7 +2297,6 @@ class _SpaceTabs extends StatelessWidget {
         ),
       );
     }
-    final theme = Theme.of(context);
     return Flexible(
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -2285,36 +2305,86 @@ class _SpaceTabs extends StatelessWidget {
             for (final s in spaces)
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 2),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(4),
-                  onTap: () => c.space = s,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: s == c.space
-                          ? theme.colorScheme.secondaryContainer
-                          : null,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      spaceLabel(s, cadL10n(context)),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: s == c.space
-                            ? theme.colorScheme.onSecondaryContainer
-                            : theme.colorScheme.onSurfaceVariant,
-                        fontWeight: s == c.space ? FontWeight.w600 : null,
-                      ),
-                    ),
-                  ),
+                child: _SpaceTab(controller: c, space: s),
+              ),
+            if (c.editable)
+              IconButton(
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(24, 24),
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
+                iconSize: 16,
+                icon: const Icon(Icons.add),
+                tooltip: cadL10n(context).newLayout,
+                onPressed: c.newLayout,
               ),
             const SizedBox(width: 10),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// One space of the drawing. A layout has a menu, on right-click or a long
+/// press, and by the arrow once it is open.
+class _SpaceTab extends StatelessWidget {
+  const _SpaceTab({required this.controller, required this.space});
+  final CadViewController controller;
+  final CadSpace space;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller, space = this.space;
+    final theme = Theme.of(context);
+    final current = space == c.space;
+    final color = current
+        ? theme.colorScheme.onSecondaryContainer
+        : theme.colorScheme.onSurfaceVariant;
+    final layout = c.editable && space is CadLayoutSpace ? space.layout : null;
+    return MenuAnchor(
+      menuChildren: layout == null ? [] : layoutMenuItems(context, c, layout),
+      builder: (context, menu, _) {
+        void toggle() => menu.isOpen ? menu.close() : menu.open();
+        final open = layout == null ? null : toggle;
+        return InkWell(
+          borderRadius: BorderRadius.circular(4),
+          onTap: () => c.space = space,
+          onSecondaryTap: open,
+          onLongPress: open,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            decoration: BoxDecoration(
+              color: current ? theme.colorScheme.secondaryContainer : null,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Row(
+              children: [
+                Text(
+                  spaceLabel(space, cadL10n(context)),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: color,
+                    fontWeight: current ? FontWeight.w600 : null,
+                  ),
+                ),
+                if (current && layout != null)
+                  InkWell(
+                    onTap: open,
+                    child: Tooltip(
+                      message: cadL10n(context).layoutMenu,
+                      child: Icon(
+                        Icons.arrow_drop_down,
+                        size: 18,
+                        color: color,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -1614,4 +1614,29 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'النمط';
+
+  @override
+  String get newLayout => 'تخطيط جديد';
+
+  @override
+  String get copyLayout => 'نسخ التخطيط';
+
+  @override
+  String get renameLayout => 'إعادة تسمية التخطيط';
+
+  @override
+  String get deleteLayout => 'حذف التخطيط';
+
+  @override
+  String get pageSetup => 'إعداد الصفحة';
+
+  @override
+  String get layoutMenu => 'خيارات التخطيط';
+
+  @override
+  String get layoutNameTaken => 'يوجد تخطيط بهذا الاسم';
+
+  @override
+  String get layoutNameInvalid =>
+      'لا يمكن أن يزيد الاسم على 255 حرفًا أو أن يحتوي على أي من < > / \\ \" : ; ? * | , = `';
 }

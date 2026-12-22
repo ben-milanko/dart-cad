@@ -1676,4 +1676,29 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordStyle => 'Style';
+
+  @override
+  String get newLayout => 'Nouvelle présentation';
+
+  @override
+  String get copyLayout => 'Copier la présentation';
+
+  @override
+  String get renameLayout => 'Renommer la présentation';
+
+  @override
+  String get deleteLayout => 'Supprimer la présentation';
+
+  @override
+  String get pageSetup => 'Mise en page';
+
+  @override
+  String get layoutMenu => 'Options de la présentation';
+
+  @override
+  String get layoutNameTaken => 'Une présentation porte déjà ce nom';
+
+  @override
+  String get layoutNameInvalid =>
+      'Un nom ne peut pas dépasser 255 caractères ni contenir < > / \\ \" : ; ? * | , = `';
 }

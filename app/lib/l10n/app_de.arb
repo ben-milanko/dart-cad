@@ -328,5 +328,7 @@
   "sheetOpenBottom": "Boden offen",
   "sheetMakeStamp": "In Prägung umwandeln",
   "sheetDeleteForm": "Löschen",
-  "sheetProblemFormNoRoom": "Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element."
+  "sheetProblemFormNoRoom": "Eine Prägung oder ein Lüftungsschlitz ist zu nah an einer Kante, einer Biegung, einem Loch oder einem anderen Element.",
+  "paperPortrait": "Hochformat",
+  "paperLandscape": "Querformat"
 }

@@ -328,5 +328,7 @@
   "sheetOpenBottom": "底を開ける",
   "sheetMakeStamp": "エンボスに変換",
   "sheetDeleteForm": "削除",
-  "sheetProblemFormNoRoom": "エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。"
+  "sheetProblemFormNoRoom": "エンボスまたはルーバーが、縁、曲げ、穴、または別の成形に近すぎます。",
+  "paperPortrait": "縦",
+  "paperLandscape": "横"
 }
