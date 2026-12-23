@@ -1529,4 +1529,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'Klicken Sie auf das Stück einer Linie, eines Bogens oder eines Kreises, das wegfallen soll.';
+
+  @override
+  String get viewPerspective => 'Perspektive';
 }

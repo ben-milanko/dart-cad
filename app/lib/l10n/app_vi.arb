@@ -425,5 +425,6 @@
   "workshopIsometric": "Trục đo",
   "workshopBend": "Uốn",
   "workshopSheet": "Tờ",
-  "sketchHintTrim": "Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ."
+  "sketchHintTrim": "Nhấp vào phần của đường, cung hoặc đường tròn cần cắt bỏ.",
+  "viewPerspective": "Phối cảnh"
 }

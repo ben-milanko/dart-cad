@@ -1523,4 +1523,7 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get sketchHintTrim =>
       'Klik op het stuk van een lijn, boog of cirkel dat weg moet.';
+
+  @override
+  String get viewPerspective => 'Perspectief';
 }

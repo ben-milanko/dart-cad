@@ -425,5 +425,6 @@
   "workshopIsometric": "आइसोमेट्रिक",
   "workshopBend": "मोड़",
   "workshopSheet": "शीट",
-  "sketchHintTrim": "रेखा, चाप या वृत्त के उस हिस्से पर क्लिक करें जिसे काटकर हटाना है।"
+  "sketchHintTrim": "रेखा, चाप या वृत्त के उस हिस्से पर क्लिक करें जिसे काटकर हटाना है।",
+  "viewPerspective": "परिप्रेक्ष्य"
 }

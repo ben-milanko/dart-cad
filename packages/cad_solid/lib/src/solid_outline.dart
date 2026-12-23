@@ -154,7 +154,7 @@ class _FaceOutliner {
           for (final w in [across, across * -1])
             EllipseCurve.circle(f.origin + w * radius, w, f.z, tube),
         ];
-      case LoftSurface():
+      case LoftSurface() || BendEndSurface():
         return null;
     }
   }
@@ -244,7 +244,8 @@ class _FaceOutliner {
 
   /// Follows the outlines from edge to edge. None can close within a face:
   /// on a torus there is one place for each angle about the axis on either
-  /// side of the tube, and on a loft one for each of its straight lines.
+  /// side of the tube, and on a loft or the end of a bend one for each of
+  /// its straight lines.
   void _trace() {
     final lines = <List<CadVec3>>[];
     bool known(CadVec3 p) => lines.any((l) {
