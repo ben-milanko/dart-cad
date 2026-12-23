@@ -63,6 +63,7 @@ class CadLayerChange {
   const CadLayerChange({
     this.redraw = true,
     this.renamed,
+    this.renamedBlock,
     this.replaced = const {},
   });
 
@@ -73,6 +74,9 @@ class CadLayerChange {
 
   /// The old and new name of a renamed layer.
   final (String, String)? renamed;
+
+  /// The old and new name of a renamed block.
+  final (String, String)? renamedBlock;
 
   /// Entities swapped for ones that name the layer's new state, by
   /// identity.
@@ -1274,9 +1278,8 @@ class CadEditSession {
     final backward = Map<CadEntity, CadEntity>.identity();
     final swaps = <(List<CadEntity>, int, CadEntity, CadEntity)>[];
     for (final e in allEntities) {
-      if (e is CadInsert && e.block.toUpperCase() == old) {
-        forward[e] ??= referenceTo(e, to);
-      }
+      final n = forward[e] ?? withBlockRenamed(e, old, to);
+      if (!identical(n, e)) forward[e] = n;
     }
     _replaceEverywhere(forward, backward, swaps);
     final before = Map.of(drawing.blocks);
@@ -1293,10 +1296,18 @@ class CadEditSession {
             final v => v,
           },
     }..addAll(others);
-    void table(Map<String, CadBlock> blocks) {
+    final stylesBefore = Map.of(drawing.dimStyles);
+    final stylesAfter = {
+      for (final MapEntry(:key, :value) in stylesBefore.entries)
+        key: withArrowRenamed(value, old, to),
+    };
+    void table(Map<String, CadBlock> blocks, Map<String, CadDimStyle> styles) {
       drawing.blocks
         ..clear()
         ..addAll(blocks);
+      drawing.dimStyles
+        ..clear()
+        ..addAll(styles);
       drawing.invalidateIndexes();
     }
 
@@ -1307,16 +1318,16 @@ class CadEditSession {
           for (final (list, i, _, n) in swaps) {
             list[i] = n;
           }
-          table(after);
+          table(after, stylesAfter);
         },
         () {
           for (final (list, i, e, _) in swaps) {
             list[i] = e;
           }
-          table(before);
+          table(before, stylesBefore);
         },
-        CadLayerChange(replaced: forward),
-        CadLayerChange(replaced: backward),
+        CadLayerChange(renamedBlock: (block.name, to), replaced: forward),
+        CadLayerChange(renamedBlock: (to, block.name), replaced: backward),
       ),
     );
   }

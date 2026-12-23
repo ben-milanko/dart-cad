@@ -182,6 +182,7 @@ final _all = <AppTool>[
   // Blocks, and what is brought in.
   const AppTool('BLOCK', CadGlyph.block, alias: 'B'),
   const AppTool('INSERT', CadGlyph.insert, alias: 'I'),
+  AppTool('BLOCKS', CadGlyph.blockPanel, label: (l) => l.infoBlocks),
   const AppTool('BEDIT', CadGlyph.editBlock, alias: 'BE'),
   AppTool(
     'BCLOSE',
