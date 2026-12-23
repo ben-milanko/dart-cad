@@ -5,7 +5,7 @@
 // Without the graphics card: the same with FLTEnableFlutterGPU false in
 // Info.plist. It writes what it ended with to a picture and quits.
 //
-// ignore_for_file: avoid_print
+// ignore_for_file: avoid_print, implementation_imports
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -13,6 +13,7 @@ import 'dart:ui' as ui;
 
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dart_cad_viewer/src/gpu/scene_gpu.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -119,18 +120,33 @@ Future<void> main() async {
   );
   await Future<void>.delayed(const Duration(seconds: 3));
   c.lens = s;
-  s.fit(CadSceneController.southWest);
-  c.zoomBy(1.6);
+  void start() {
+    s.fit(CadSceneController.southWest);
+    c.zoomBy(1.6);
+  }
+
+  start();
   await Future<void>.delayed(const Duration(seconds: 1));
   final view = WidgetsBinding.instance.platformDispatcher.views.first;
   print(
     'SPEED size ${view.physicalSize} refresh ${view.display.refreshRate} faces ${s.scene.faceCount} mode ${const bool.fromEnvironment('dart.vm.product') ? 'release' : 'debug'}',
   );
-  final middle =
+  var middle =
       Offset(view.physicalSize.width, view.physicalSize.height) /
       view.devicePixelRatio /
       2;
+  // Where a part is.
+  final from = middle;
+  for (var i = 0; i < 400 && s.pick(middle) == null; i++) {
+    middle = from + Offset.fromDirection(i * 0.5, i.toDouble());
+  }
+  print(
+    'SPEED card: ${await openSceneGpu() != null}, on a part: '
+    '${s.pick(middle) != null}',
+  );
   Future<void> run(String what, void Function(int i) step) async {
+    start();
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     final times = <ui.FrameTiming>[];
     void on(List<ui.FrameTiming> t) => times.addAll(t);
     SchedulerBinding.instance.addTimingsCallback(on);
@@ -182,6 +198,8 @@ Future<void> main() async {
     });
   }
   s.style = CadViewStyle.shadedWithEdges;
+  start();
+  c.hover(middle);
   await Future<void>.delayed(const Duration(seconds: 1));
   final image =
       await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary)
