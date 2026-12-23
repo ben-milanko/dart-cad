@@ -660,5 +660,14 @@
   "historyNoMatch": "Geen onderdeel of stap komt overeen.",
   "historyEditPart": "Onderdeel bewerken",
   "historyHide": "Verbergen",
-  "historyShow": "Tonen"
+  "historyShow": "Tonen",
+  "agents": "AI-agenten (MCP)",
+  "agentsAllow": "Agenten op deze computer DartCAD laten gebruiken",
+  "agentsAbout": "Alleen programma's op deze computer die de sleutel hebben, kunnen verbinden. DartCAD vraagt het u voordat een agent een bestand vervangt.",
+  "agentsConnect": "Voer dit één keer uit in een terminal om Claude Code te verbinden:",
+  "agentsCopy": "Opdracht kopiëren",
+  "agentsNewKey": "Nieuwe sleutel",
+  "agentsFailed": "Agenten kunnen niet verbinden: {error}",
+  "agentsReplaceTitle": "Mag de agent dit bestand vervangen?",
+  "agentsReplaceBody": "Een agent wil {path} overschrijven. De huidige inhoud van het bestand gaat dan verloren."
 }

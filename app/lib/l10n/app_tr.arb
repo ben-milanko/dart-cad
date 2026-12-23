@@ -660,5 +660,14 @@
   "historyNoMatch": "Eşleşen parça veya adım yok.",
   "historyEditPart": "Parçayı düzenle",
   "historyHide": "Gizle",
-  "historyShow": "Göster"
+  "historyShow": "Göster",
+  "agents": "Yapay zekâ aracıları (MCP)",
+  "agentsAllow": "Bu bilgisayardaki aracıların DartCAD'i kullanmasına izin ver",
+  "agentsAbout": "Yalnızca bu bilgisayarda anahtarı olan programlar bağlanabilir. Bir aracı bir dosyayı değiştirmeden önce DartCAD size sorar.",
+  "agentsConnect": "Claude Code'u bağlamak için bunu bir terminalde bir kez çalıştırın:",
+  "agentsCopy": "Komutu kopyala",
+  "agentsNewKey": "Yeni anahtar",
+  "agentsFailed": "Aracılar bağlanamıyor: {error}",
+  "agentsReplaceTitle": "Aracının bu dosyayı değiştirmesine izin verilsin mi?",
+  "agentsReplaceBody": "Bir aracı {path} dosyasının üzerine kaydetmek istiyor. Dosyanın şimdiki içeriği kaybolur."
 }

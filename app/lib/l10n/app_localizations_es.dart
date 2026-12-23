@@ -2383,4 +2383,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyShow => 'Mostrar';
+
+  @override
+  String get agents => 'Agentes de IA (MCP)';
+
+  @override
+  String get agentsAllow =>
+      'Permitir que los agentes de este equipo usen DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Solo pueden conectarse los programas de este equipo que tengan la clave. DartCAD le pregunta antes de que un agente reemplace un archivo.';
+
+  @override
+  String get agentsConnect =>
+      'Para conectar Claude Code, ejecute esto una vez en un terminal:';
+
+  @override
+  String get agentsCopy => 'Copiar comando';
+
+  @override
+  String get agentsNewKey => 'Nueva clave';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Los agentes no pueden conectarse: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle =>
+      '¿Permitir que el agente reemplace este archivo?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Un agente quiere sobrescribir $path. Se perdería el contenido actual del archivo.';
+  }
 }

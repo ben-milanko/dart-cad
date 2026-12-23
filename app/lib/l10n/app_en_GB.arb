@@ -660,5 +660,14 @@
   "historyNoMatch": "No part or step matches.",
   "historyEditPart": "Edit part",
   "historyHide": "Hide",
-  "historyShow": "Show"
+  "historyShow": "Show",
+  "agents": "AI agents (MCP)",
+  "agentsAllow": "Let agents on this computer use DartCAD",
+  "agentsAbout": "Only programs on this computer that have the key can connect. DartCAD asks you before an agent replaces a file.",
+  "agentsConnect": "To connect Claude Code, run this once in a terminal:",
+  "agentsCopy": "Copy command",
+  "agentsNewKey": "New key",
+  "agentsFailed": "Agents can't connect: {error}",
+  "agentsReplaceTitle": "Let the agent replace this file?",
+  "agentsReplaceBody": "An agent wants to save over {path}. What the file holds now would be lost."
 }

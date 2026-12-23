@@ -2317,4 +2317,36 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get historyShow => '表示';
+
+  @override
+  String get agents => 'AI エージェント (MCP)';
+
+  @override
+  String get agentsAllow => 'このコンピューターのエージェントに DartCAD の使用を許可';
+
+  @override
+  String get agentsAbout =>
+      '接続できるのは、このコンピューター上のキーを持つプログラムだけです。エージェントがファイルを置き換える前に DartCAD が確認します。';
+
+  @override
+  String get agentsConnect => 'Claude Code を接続するには、ターミナルでこれを一度実行します:';
+
+  @override
+  String get agentsCopy => 'コマンドをコピー';
+
+  @override
+  String get agentsNewKey => '新しいキー';
+
+  @override
+  String agentsFailed(String error) {
+    return 'エージェントが接続できません: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'エージェントにこのファイルの置き換えを許可しますか?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'エージェントが $path に上書き保存しようとしています。ファイルの現在の内容は失われます。';
+  }
 }
