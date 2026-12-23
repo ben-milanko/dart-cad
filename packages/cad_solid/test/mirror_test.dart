@@ -237,6 +237,74 @@ void main() {
       }
     });
 
+    test('what is left out stays out, and fits when it is back', () {
+      SolidFeature box(double side, double height) => SolidFeature(
+        kind: SolidKind.box,
+        sizes: {
+          SolidSize.length: side,
+          SolidSize.width: side,
+          SolidSize.height: height,
+        },
+      );
+      SolidFeature raise(SolidFeature f, double r) {
+        final faces = f.build().faces;
+        final top = [
+          for (var i = 0; i < faces.length; i++)
+            if (f.sketchOn(i) case final on? when on.frame.z.z > 0.9) (i, on),
+        ].reduce((a, b) => b.$2.frame.origin.z > a.$2.frame.origin.z ? b : a);
+        final (:frame, :sketch) = top.$2;
+        final at = frame.inverse.movePoint(const CadVec3(15, 15));
+        final (s, center) = sketch.addPoint(at.x, at.y);
+        return f.withSketchOn(
+          top.$1,
+          frame,
+          s.addCircle(center, r).$1,
+          height: 5,
+          cut: false,
+        );
+      }
+
+      final tower = raise(raise(box(30, 10), 8), 4);
+      final volume = tower.volume;
+      SolidFeature out(SolidFeature f, bool suppressed) => f
+          .copyWith(
+            parts: [
+              f.parts.first,
+              f.parts[1].copyWith(name: 'Post', suppressed: suppressed),
+              ...f.parts.skip(2),
+            ],
+          )
+          .fitted();
+      final low = out(tower, true);
+      for (final p in planes) {
+        final m = low.mirrored(p);
+        expect(m.parts[1].name, 'Post');
+        expect(m.parts[1].suppressed, isTrue);
+        expect(m.volume, closeTo(9000, 1e-6));
+        final back = out(m, false);
+        expect([for (final s in back.parts) s.problem], everyElement(isNull));
+        expect(back.volume, closeTo(volume, 1e-6));
+      }
+
+      final gone = SolidFeature(
+        kind: SolidKind.fillet,
+        sizes: const {SolidSize.radius: 1},
+        parts: [box(30, 10).copyWith(suppressed: true)],
+        edges: [
+          EdgeMark.of(box(30, 10).build(), box(30, 10).build().edges.first),
+        ],
+      );
+      for (final p in planes) {
+        final m = gone.mirrored(p);
+        expect(m.isOut, isTrue);
+        final back = m
+            .copyWith(parts: [m.parts.single.copyWith(suppressed: false)])
+            .fitted();
+        expect(back.problem, isNull);
+        expect(back.build().faces, hasLength(7));
+      }
+    });
+
     group('sketches', () {
       Sketch hole(Sketch s) {
         final int c;

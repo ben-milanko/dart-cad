@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+
 /// Shows the file at [path] in Finder or the file manager (desktop only).
 /// False when that can't be done.
 Future<bool> showInFolder(String path) async {
@@ -11,9 +13,13 @@ Future<bool> showInFolder(String path) async {
       await Process.run('explorer.exe', ['/select,', path]);
       return true;
     }
-    final result = Platform.isMacOS
-        ? await Process.run('open', ['-R', path])
-        : await Process.run('xdg-open', [File(path).parent.path]);
+    if (Platform.isMacOS) {
+      // The sandbox lets the app ask Finder, but not run `open`.
+      await const MethodChannel('dartcad/file_access')
+          .invokeMethod<void>('show', path);
+      return true;
+    }
+    final result = await Process.run('xdg-open', [File(path).parent.path]);
     return result.exitCode == 0;
   } on Exception {
     return false;

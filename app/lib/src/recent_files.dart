@@ -3,26 +3,34 @@ import 'dart:io' show File;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'file_access.dart';
+
 /// Recently opened drawings, by path (not on the web, where files have no
 /// path to reopen).
 class RecentFiles extends ChangeNotifier {
-  RecentFiles._(this._prefs, this._paths);
+  RecentFiles._(this._prefs, this._paths, [this._access]);
 
   static const _key = 'recentFiles';
   static const maxEntries = 10;
 
   /// Loads the list, dropping files that no longer exist (on mobile the
   /// picker hands out copies the OS may clear).
-  static Future<RecentFiles> load() async {
+  static Future<RecentFiles> load([FileAccess? access]) async {
     if (kIsWeb) return RecentFiles._(null, []);
     try {
       final prefs = SharedPreferencesAsync();
       final paths = await prefs.getStringList(_key) ?? const [];
+      final found = await Future.wait([
+        for (final p in paths) access?.restore(p) ?? Future.value(p),
+      ]);
       final existing = [
-        for (final p in paths)
+        for (final p in found.toSet())
           if (await File(p).exists()) p,
       ];
-      return RecentFiles._(prefs, existing);
+      final recents = RecentFiles._(prefs, existing, access);
+      // The next launch looks for them by these names.
+      if (!listEquals(found, paths)) recents._save();
+      return recents;
     } catch (_) {
       return RecentFiles._(null, []);
     }
@@ -34,6 +42,7 @@ class RecentFiles extends ChangeNotifier {
 
   final SharedPreferencesAsync? _prefs;
   final List<String> _paths;
+  final FileAccess? _access;
 
   /// Most recent first.
   List<String> get paths => List.unmodifiable(_paths);
@@ -45,8 +54,13 @@ class RecentFiles extends ChangeNotifier {
       ..remove(path)
       ..insert(0, path);
     if (_paths.length > maxEntries) _paths.removeLast();
+    keep(path);
     _save();
   }
+
+  /// Makes sure that [path], which has just been picked, can be opened again
+  /// after a restart, even if it isn't looked at before.
+  void keep(String path) => _access?.keep(path);
 
   void remove(String path) {
     if (_paths.remove(path)) _save();

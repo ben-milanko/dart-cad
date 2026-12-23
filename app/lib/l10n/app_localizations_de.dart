@@ -2319,6 +2319,54 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ribbonRotateAxis => 'Um Gerade drehen';
 
   @override
+  String get namedSizes => 'Benannte Maße';
+
+  @override
+  String get namedSizesHint =>
+      'Ein Maß kann eine Zahl, ein Name oder eine Formel sein, zum Beispiel width / 2 - 1.5. Wird es hier geändert, folgt alles, was es verwendet.';
+
+  @override
+  String get namedSizesFormula => 'Maß oder Formel';
+
+  @override
+  String get namedSizesValue => 'Wert';
+
+  @override
+  String get sheetBendRule => 'Abwickeln nach';
+
+  @override
+  String get sheetOtherBends => 'Andere Biegungen';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Biegetabelle bearbeiten ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Biegungen, die nicht in der Tabelle stehen: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Gemessene Biegungen für jede Dicke, jeden Innenradius und jeden Winkel. Radien und Winkel dazwischen werden berechnet.';
+
+  @override
+  String get importCsv => 'CSV importieren…';
+
+  @override
+  String get exportCsv => 'CSV exportieren…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'Die erste Zeile muss die Spalten benennen: Thickness, Radius, Angle und K-factor, Allowance oder Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Zeile $line ist keine Biegung.';
+  }
+
+  @override
   String get history3d => 'Teile und Verlauf';
 
   @override

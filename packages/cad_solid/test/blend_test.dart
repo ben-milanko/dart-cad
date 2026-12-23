@@ -11,7 +11,7 @@ const groove = 1 - pi / 4;
 
 double volumeOf(Solid s) {
   expect(s.problems(), isEmpty);
-  final mesh = meshSolid(s, tolerance: 1e-4 * s.bounds.diagonal, angle: 0.06);
+  final mesh = meshSolid(s, tolerance: 5e-5 * s.bounds.diagonal, angle: 0.06);
   expect(mesh.isClosed, isTrue);
   return mesh.volume;
 }

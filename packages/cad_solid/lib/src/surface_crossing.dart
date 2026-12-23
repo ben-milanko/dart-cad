@@ -46,6 +46,7 @@ class _Exact {
   double get slack => tolerance * 0.01;
 
   Crossing? cross(Surface a, Surface b) {
+    if (a is SplineSurface || b is SplineSurface) return null;
     if (b is ExtrudedSurface || b is TurnedSurface) (a, b) = (b, a);
     if (a is ExtrudedSurface) {
       return b is PlaneSurface ? _planeExtruded(b, a) : null;

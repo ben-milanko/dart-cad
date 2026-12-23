@@ -102,7 +102,8 @@ class _FaceOutliner {
         (t) => _facing(e.curve.at(t)),
         _atTip(e.start.point) ? e.from + short : e.from,
         _atTip(e.end.point) ? e.to - short : e.to,
-        1e-9,
+        // What is swept along a curve is only this close to it.
+        face.surface is SplineSurface ? 1e-6 : 1e-9,
       );
       if (roots == null) {
         along.add(e);
@@ -192,7 +193,10 @@ class _FaceOutliner {
           for (final r in roots ?? const <Root>[])
             if (curve.at(r.at).$1 case final p) LineCurve(f.at(p.x, p.y), f.z),
         ];
-      case LoftSurface() || BendEndSurface() || TurnedSurface():
+      case LoftSurface() ||
+          BendEndSurface() ||
+          TurnedSurface() ||
+          SplineSurface():
         return null;
     }
   }
@@ -246,6 +250,14 @@ class _FaceOutliner {
 
   bool _holds(CadVec3 p) => face.locate(p, near) == Containment.inside;
 
+  /// Whether an outline that comes to [p] has left the face. What is swept
+  /// can turn away so close to its edge that there is no telling them apart.
+  bool _left(CadVec3 p) => switch (face.locate(p, near)) {
+    Containment.inside => false,
+    Containment.boundary => face.surface is! SplineSurface,
+    Containment.outside => true,
+  };
+
   void _add(Curve3 c, double from, double to) {
     final n = c is LineCurve ? 1 : math.max(2, ((to - from) / 0.05).ceil());
     out.add(
@@ -293,21 +305,26 @@ class _FaceOutliner {
     return q;
   }
 
-  /// Follows the outlines from edge to edge. None can close within a face:
-  /// on a torus there is one place for each angle about the axis on either
+  /// Follows the outlines from edge to edge. Few can close within a face: on a
+  /// torus there is one place for each angle about the axis on either
   /// side of the tube, and on a loft or the end of a bend one for each of
   /// its straight lines. A turned curve bends one way only, so its slope says
-  /// how high up it is.
+  /// how high up it is. Only what is swept along a curve, or lofted smoothly,
+  /// can have some that don't come to an edge.
   void _trace() {
     final lines = <List<CadVec3>>[];
-    bool known(CadVec3 p) => lines.any((l) {
-      for (var i = 0; i + 1 < l.length; i++) {
-        final v = l[i + 1] - l[i], n = v.dot(v);
-        final k = n == 0 ? 0.0 : ((p - l[i]).dot(v) / n).clamp(0.0, 1.0);
-        if ((l[i] + v * k - p).length < 2e-3 * size) return true;
-      }
-      return false;
-    });
+    // An edge that is an outline is done already.
+    final done = face.surface is SplineSurface ? along : const <SolidEdge>[];
+    bool known(CadVec3 p) =>
+        done.any((e) => e.distance(p) < 2e-3 * size) ||
+        lines.any((l) {
+          for (var i = 0; i + 1 < l.length; i++) {
+            final v = l[i + 1] - l[i], n = v.dot(v);
+            final k = n == 0 ? 0.0 : ((p - l[i]).dot(v) / n).clamp(0.0, 1.0);
+            if ((l[i] + v * k - p).length < 2e-3 * size) return true;
+          }
+          return false;
+        });
 
     void follow(CadVec3 start) {
       for (final way in [1.0, -1.0]) {
@@ -319,8 +336,44 @@ class _FaceOutliner {
     for (final p in ends) {
       if (!known(p)) follow(p);
     }
+    if (face.surface case final SplineSurface s) {
+      for (final near in _within(s)) {
+        final q = _settle(face.toChart(near));
+        if (q == null) continue;
+        final p = face.fromChart(q);
+        if (known(p) || !_holds(p)) continue;
+        final ahead = _walk(p, 1);
+        final closed = ahead != null && identical(ahead.first, ahead.last);
+        final back = closed ? null : _walk(p, -1);
+        if (ahead == null && back == null) continue;
+        lines.add([...?back?.reversed, ...?ahead?.skip(back == null ? 0 : 1)]);
+      }
+    }
     for (final l in lines) {
       out.add(FaceOutline(face, null, 0, 1, l));
+    }
+  }
+
+  /// Points of [s] where it turns away, wherever it does between those of a
+  /// grid.
+  Iterable<CadVec3> _within(SplineSurface s) sync* {
+    const n = 24;
+    double u(double i) => s.fromU + (s.toU - s.fromU) * i / n;
+    double v(double j) => s.fromV + (s.toV - s.fromV) * j / n;
+    double facing(int i, int j) {
+      final p = s.at(u(i + 0.0), v(j + 0.0));
+      return p.u.cross(p.v).normalized().dot(d);
+    }
+
+    final all = [
+      for (var i = 0; i <= n; i++) [for (var j = 0; j <= n; j++) facing(i, j)],
+    ];
+    for (var i = 0; i < n; i++) {
+      for (var j = 0; j < n; j++) {
+        final a = all[i][j], b = all[i + 1][j], c = all[i][j + 1];
+        if (a < 0 != b < 0) yield s.at(u(i + a / (a - b)), v(j + 0.0)).p;
+        if (a < 0 != c < 0) yield s.at(u(i + 0.0), v(j + a / (a - c))).p;
+      }
     }
   }
 
@@ -354,7 +407,7 @@ class _FaceOutliner {
         continue;
       }
       final p = face.fromChart(next);
-      if (leaves || !_holds(p)) {
+      if (leaves || _left(p)) {
         // The place on the edge it goes through is known.
         final last = line.last;
         final over = [
@@ -369,6 +422,13 @@ class _FaceOutliner {
         } else if (line.length == 1) {
           return null;
         }
+        break;
+      }
+      if (line.length > 3 &&
+          (p - start).length < 1.01 * (p - line.last).length &&
+          (start - line.last).dot(p - line.last) > 0) {
+        // Round and back where it began.
+        line.add(start);
         break;
       }
       line.add(p);

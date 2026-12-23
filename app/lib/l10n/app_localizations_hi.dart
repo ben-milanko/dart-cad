@@ -2306,6 +2306,54 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ribbonRotateAxis => 'रेखा के चारों ओर घुमाएँ';
 
   @override
+  String get namedSizes => 'नाम वाले माप';
+
+  @override
+  String get namedSizesHint =>
+      'माप कोई संख्या, नाम या सूत्र हो सकता है, जैसे width / 2 - 1.5. इसे यहाँ बदलें और इसका उपयोग करने वाली हर चीज़ बदल जाएगी।';
+
+  @override
+  String get namedSizesFormula => 'माप या सूत्र';
+
+  @override
+  String get namedSizesValue => 'मान';
+
+  @override
+  String get sheetBendRule => 'खोलने का आधार';
+
+  @override
+  String get sheetOtherBends => 'दूसरे मोड़';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'मोड़ तालिका संपादित करें ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'तालिका में न मिलने वाले मोड़: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'हर मोटाई, अंदरूनी त्रिज्या और कोण के लिए मापे गए मोड़। बीच की त्रिज्याएँ और कोण निकाले जाते हैं।';
+
+  @override
+  String get importCsv => 'CSV आयात करें…';
+
+  @override
+  String get exportCsv => 'CSV निर्यात करें…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'पहली पंक्ति में कॉलम के नाम होने चाहिए: Thickness, Radius, Angle, और K-factor, Allowance या Deduction।';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'पंक्ति $line कोई मोड़ नहीं है।';
+  }
+
+  @override
   String get history3d => 'पुर्ज़े और इतिहास';
 
   @override

@@ -110,8 +110,17 @@ class CadSpatial {
 /// The faces of a part, for a 3D view. Nothing in plan: its edges are drawn
 /// there.
 class CadSkin extends CadFill {
-  CadSkin(String layer, int color, this.points, this.faces)
-    : super(layer, color, const []);
+  CadSkin(
+    String layer,
+    int color,
+    this.points,
+    this.faces, {
+    this.whole = false,
+  }) : super(layer, color, const []);
+
+  /// Whether this is one face of a part, flat or curved, and all of it.
+  /// Otherwise it is any flat pieces of one or more.
+  final bool whole;
 
   /// In space.
   final List<CadVec3> points;

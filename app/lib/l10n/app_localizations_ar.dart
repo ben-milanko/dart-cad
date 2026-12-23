@@ -2342,6 +2342,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ribbonRotateAxis => 'تدوير حول خط';
 
   @override
+  String get namedSizes => 'مقاسات مسمّاة';
+
+  @override
+  String get namedSizesHint =>
+      'يمكن أن يكون المقاس رقمًا أو اسمًا أو صيغة، مثل width / 2 - 1.5. غيّره هنا فيتغيّر كل ما يستخدمه.';
+
+  @override
+  String get namedSizesFormula => 'المقاس أو الصيغة';
+
+  @override
+  String get namedSizesValue => 'القيمة';
+
+  @override
+  String get sheetBendRule => 'الفرد حسب';
+
+  @override
+  String get sheetOtherBends => 'الثنيات الأخرى';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'تحرير جدول الثني ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'ثنيات غير موجودة في الجدول: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'ثنيات مقاسة لكل سماكة ونصف قطر داخلي وزاوية. تُحسب أنصاف الأقطار والزوايا الواقعة بينها.';
+
+  @override
+  String get importCsv => 'استيراد CSV…';
+
+  @override
+  String get exportCsv => 'تصدير CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'يجب أن يسمّي السطر الأول الأعمدة: Thickness وRadius وAngle وK-factor أو Allowance أو Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'السطر $line ليس ثنية.';
+  }
+
+  @override
   String get history3d => 'القطع والسجل';
 
   @override

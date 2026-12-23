@@ -2335,6 +2335,54 @@ class AppLocalizationsPl extends AppLocalizations {
   String get ribbonRotateAxis => 'Obróć wokół prostej';
 
   @override
+  String get namedSizes => 'Nazwane wymiary';
+
+  @override
+  String get namedSizesHint =>
+      'Wymiar może być liczbą, nazwą lub wzorem, na przykład width / 2 - 1.5. Zmień go tutaj, a zmieni się wszystko, co go używa.';
+
+  @override
+  String get namedSizesFormula => 'Wymiar lub wzór';
+
+  @override
+  String get namedSizesValue => 'Wartość';
+
+  @override
+  String get sheetBendRule => 'Rozwijaj według';
+
+  @override
+  String get sheetOtherBends => 'Inne gięcia';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Edytuj tabelę gięć ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Gięcia spoza tabeli: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Zmierzone gięcia dla każdej grubości, promienia wewnętrznego i kąta. Pośrednie promienie i kąty są obliczane.';
+
+  @override
+  String get importCsv => 'Importuj CSV…';
+
+  @override
+  String get exportCsv => 'Eksportuj CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'Pierwszy wiersz musi nazywać kolumny: Thickness, Radius, Angle oraz K-factor, Allowance lub Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Wiersz $line nie opisuje gięcia.';
+  }
+
+  @override
   String get history3d => 'Części i historia';
 
   @override

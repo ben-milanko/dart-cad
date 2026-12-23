@@ -2316,6 +2316,54 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ribbonRotateAxis => 'Girar sobre una recta';
 
   @override
+  String get namedSizes => 'Medidas con nombre';
+
+  @override
+  String get namedSizesHint =>
+      'Una medida puede ser un número, un nombre o una fórmula, como width / 2 - 1.5. Cámbiela aquí y todo lo que la usa cambia con ella.';
+
+  @override
+  String get namedSizesFormula => 'Medida o fórmula';
+
+  @override
+  String get namedSizesValue => 'Valor';
+
+  @override
+  String get sheetBendRule => 'Desplegar según';
+
+  @override
+  String get sheetOtherBends => 'Otros pliegues';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Editar tabla de pliegues ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Pliegues que no están en la tabla: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Pliegues medidos para cada espesor, radio interior y ángulo. Los radios y ángulos intermedios se calculan.';
+
+  @override
+  String get importCsv => 'Importar CSV…';
+
+  @override
+  String get exportCsv => 'Exportar CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'La primera línea debe nombrar las columnas: Thickness, Radius, Angle y K-factor, Allowance o Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'La línea $line no es un pliegue.';
+  }
+
+  @override
   String get history3d => 'Piezas e historial';
 
   @override

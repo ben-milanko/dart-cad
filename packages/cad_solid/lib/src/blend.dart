@@ -465,7 +465,7 @@ class _Stage {
         throw const SolidException(
           'An inner edge that ends at a twisted side of a loft cannot be blended.',
         );
-      case ExtrudedSurface() || TurnedSurface():
+      case ExtrudedSurface() || TurnedSurface() || SplineSurface():
         throw const SolidException(
           'An inner edge that ends at a side along a free curve cannot be '
           'blended.',

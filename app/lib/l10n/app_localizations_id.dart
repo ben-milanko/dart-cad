@@ -2298,6 +2298,54 @@ class AppLocalizationsId extends AppLocalizations {
   String get ribbonRotateAxis => 'Putar terhadap garis';
 
   @override
+  String get namedSizes => 'Ukuran bernama';
+
+  @override
+  String get namedSizesHint =>
+      'Ukuran bisa berupa angka, nama, atau rumus, misalnya width / 2 - 1.5. Ubah di sini dan semua yang memakainya ikut berubah.';
+
+  @override
+  String get namedSizesFormula => 'Ukuran atau rumus';
+
+  @override
+  String get namedSizesValue => 'Nilai';
+
+  @override
+  String get sheetBendRule => 'Bentangkan menurut';
+
+  @override
+  String get sheetOtherBends => 'Tekukan lain';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Edit tabel tekukan ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Tekukan yang tidak ada di tabel: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Tekukan yang diukur untuk tiap ketebalan, radius dalam, dan sudut. Radius dan sudut di antaranya dihitung.';
+
+  @override
+  String get importCsv => 'Impor CSV…';
+
+  @override
+  String get exportCsv => 'Ekspor CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'Baris pertama harus menyebut kolom: Thickness, Radius, Angle, dan K-factor, Allowance, atau Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Baris $line bukan tekukan.';
+  }
+
+  @override
   String get history3d => 'Komponen dan riwayat';
 
   @override

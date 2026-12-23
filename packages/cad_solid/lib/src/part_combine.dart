@@ -78,7 +78,8 @@ class PlacedSolids extends PlacedDesign {
   /// In the part's own coordinates.
   final List<SolidFeature> solids;
 
-  /// [solids] in the own coordinates of [other].
+  /// [solids] in the own coordinates of [other]. Formulas go when they are
+  /// scaled.
   List<SolidFeature> seenFrom(PlacedDesign other) {
     if (identical(this, other)) return solids;
     final way = other._place.inverse.moveFrame(_place);
@@ -132,10 +133,18 @@ PartSource cutSheetPart(
       SheetStep(
         id: next++,
         on: steps.first.id,
-        shape: CutShape(SheetCut(_joined(SolidKind.union, t.seenFrom(sheet)))),
+        shape: CutShape(
+          SheetCut(
+            // The part has names of its own.
+            _joined(SolidKind.union, t.seenFrom(sheet)).withoutFormulas(),
+          ),
+        ),
       ),
   ];
-  final history = SheetHistory([...steps, ...added]);
+  final history = SheetHistory([
+    ...steps,
+    ...added,
+  ], parameters: sheet.history.parameters);
   final old = sheet.source;
   final errors = history.build(tolerance: 0.05 * unitsPerMm(old.units)).errors;
   for (final s in added) {
@@ -175,13 +184,26 @@ PartSource combineParts(
   bool separate = false,
 }) {
   final first = parts.first;
+  // Names that mean something else in the first part go from the others.
+  var names = first.source.parameters;
+  final seen = <PlacedSolids, List<SolidFeature>>{};
+  for (final p in [...parts, ...tools]) {
+    final solids = p.seenFrom(first);
+    final used = solids.any((s) => s.allFormulas.isNotEmpty);
+    final both = used ? names.joined(p.source.parameters) : names;
+    seen[p] = both == null
+        ? [for (final s in solids) s.withoutFormulas()]
+        : solids;
+    names = both ?? names;
+  }
+
   List<SolidFeature> all(List<PlacedSolids> parts) => [
-    for (final p in parts) ...p.seenFrom(first),
+    for (final p in parts) ...seen[p]!,
   ];
 
   final whole = switch (kind) {
     SolidKind.intersection => _joined(kind, [
-      for (final p in parts) _joined(SolidKind.union, p.seenFrom(first)),
+      for (final p in parts) _joined(SolidKind.union, seen[p]!),
     ]),
     SolidKind.subtraction => _joined(kind, [
       _joined(SolidKind.union, all(parts)),
@@ -190,7 +212,11 @@ PartSource combineParts(
     _ => _joined(SolidKind.union, all(parts)),
   };
   final old = first.source;
-  return _remade(old, PartSource.solids([whole], units: old.units), separate);
+  return _remade(
+    old,
+    PartSource.solids([whole], units: old.units, parameters: names),
+    separate,
+  );
 }
 
 /// How many times the drawing shows the block called [name].
