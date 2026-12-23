@@ -113,6 +113,9 @@ class DocumentTab with DocumentTabEntry {
   /// The file is being read.
   bool reading = false;
 
+  /// The file couldn't be read. That is tried again when the tab is shown.
+  bool failed = false;
+
   /// Name of what is being loaded into the tab, over what it shows.
   String? loading;
 
