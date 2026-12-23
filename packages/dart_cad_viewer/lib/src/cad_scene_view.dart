@@ -1503,10 +1503,7 @@ class _ScenePainter extends CustomPainter {
   /// A ring round the point the view turns about, with an edge that shows on
   /// anything.
   void _orbitMark(Canvas canvas, Offset at) {
-    for (final (color, more) in [
-      (background, 2.0),
-      (sceneHighlight, 0.0),
-    ]) {
+    for (final (color, more) in [(background, 2.0), (sceneHighlight, 0.0)]) {
       final line = Paint()
         ..color = color
         ..strokeWidth = 2 + more
