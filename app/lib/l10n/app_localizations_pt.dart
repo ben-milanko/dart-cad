@@ -1525,6 +1525,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Clique no trecho de uma linha, um arco ou um círculo que deseja cortar.';
 
   @override
+  String get viewPerspective => 'Perspetiva';
+
+  @override
   String get sketchHintNew =>
       'Desenhe um contorno fechado para uma chapa, ou a vista lateral aberta de uma peça a ser dobrada.';
 

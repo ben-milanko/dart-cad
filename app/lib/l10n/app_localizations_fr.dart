@@ -1527,6 +1527,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cliquez sur la partie d\'une ligne, d\'un arc ou d\'un cercle à supprimer.';
 
   @override
+  String get viewPerspective => 'Perspective';
+
+  @override
   String get sketchHintNew =>
       'Dessinez un contour fermé pour une plaque, ou la vue de côté ouverte d\'une pièce à plier.';
 

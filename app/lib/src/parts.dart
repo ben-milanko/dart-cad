@@ -103,7 +103,7 @@ void keepPart(
   final old = partWithId(d, part.id);
   if (old != null) {
     if (old.encode() != part.encode()) {
-      final change = changePart(d, part);
+      final change = changePart(d, part, builders: workshopBuilders(d));
       c.session.redefine(change.blocks, replace: change.replace, label: label);
     }
     if (c.selection.isEmpty) {

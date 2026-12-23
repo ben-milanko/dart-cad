@@ -1491,6 +1491,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sketchHintTrim => '单击直线、圆弧或圆上要剪掉的部分。';
 
   @override
+  String get viewPerspective => '透视';
+
+  @override
   String get sketchHintNew => '为平板绘制封闭轮廓，或绘制零件的开放侧视图以折弯成形。';
 
   @override
@@ -2987,6 +2990,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sketchHintTrim => '按一下直線、圓弧或圓上要剪掉的部分。';
+
+  @override
+  String get viewPerspective => '透視';
 
   @override
   String get sketchHintNew => '為平板繪製封閉輪廓，或繪製零件的開放側視圖以折彎成形。';

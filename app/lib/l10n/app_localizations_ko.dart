@@ -1496,6 +1496,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sketchHintTrim => '선, 호 또는 원에서 잘라낼 부분을 클릭하세요.';
 
   @override
+  String get viewPerspective => '원근 투영';
+
+  @override
   String get sketchHintNew => '판을 만들 닫힌 윤곽선이나, 접어서 부품을 만들 열린 측면 모양을 그리세요.';
 
   @override

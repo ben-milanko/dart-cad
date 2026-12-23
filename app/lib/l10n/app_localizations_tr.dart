@@ -1521,6 +1521,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir çizginin, yayın veya çemberin kesilip atılacak parçasına tıklayın.';
 
   @override
+  String get viewPerspective => 'Perspektif';
+
+  @override
   String get sketchHintNew =>
       'Levha için kapalı bir kontur ya da bükülecek parçanın açık yan görünüşünü çizin.';
 

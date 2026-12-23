@@ -72,7 +72,11 @@ List<String> sizes(WorkshopSheet s, CadDimensionKind kind) => [
 ];
 
 List<String> texts(WorkshopSheet s) => [
-  for (final t in s.entities.whereType<CadText>()) t.text,
+  for (final t in [
+    ...s.entities,
+    for (final n in s.notes) ...n.entities,
+  ].whereType<CadText>())
+    t.text,
 ];
 
 void main() {

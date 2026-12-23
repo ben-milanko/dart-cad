@@ -1537,6 +1537,9 @@ class AppLocalizationsUk extends AppLocalizations {
       'Клацніть частину лінії, дуги або кола, яку треба відрізати.';
 
   @override
+  String get viewPerspective => 'Перспектива';
+
+  @override
   String get sketchHintNew =>
       'Накресліть замкнений контур пластини або відкритий вигляд збоку деталі, яку треба зігнути.';
 

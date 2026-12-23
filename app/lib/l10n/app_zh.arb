@@ -426,6 +426,7 @@
   "workshopBend": "折弯",
   "workshopSheet": "图纸",
   "sketchHintTrim": "单击直线、圆弧或圆上要剪掉的部分。",
+  "viewPerspective": "透视",
   "sketchHintNew": "为平板绘制封闭轮廓，或绘制零件的开放侧视图以折弯成形。",
   "sheetProfile": "轮廓线",
   "sheetEditProfile": "编辑轮廓线",

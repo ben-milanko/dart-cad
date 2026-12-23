@@ -426,6 +426,7 @@
   "workshopBend": "曲げ",
   "workshopSheet": "シート",
   "sketchHintTrim": "線、円弧、または円の切り取る部分をクリックします。",
+  "viewPerspective": "透視投影",
   "sketchHintNew": "板にする閉じた輪郭、または曲げて部品にする開いた側面形状を描きます。",
   "sheetProfile": "プロファイル",
   "sheetEditProfile": "プロファイルを編集",

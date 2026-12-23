@@ -1531,6 +1531,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Klicken Sie auf das Stück einer Linie, eines Bogens oder eines Kreises, das wegfallen soll.';
 
   @override
+  String get viewPerspective => 'Perspektive';
+
+  @override
   String get sketchHintNew =>
       'Zeichnen Sie einen geschlossenen Umriss für eine Platte oder die offene Seitenansicht eines Teils, aus der es gebogen wird.';
 

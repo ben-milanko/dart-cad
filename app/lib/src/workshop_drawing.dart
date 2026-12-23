@@ -225,13 +225,15 @@ SheetWords _words(BuildContext context) {
 }
 
 /// Adds a layout with a workshop drawing of [part] to the drawing of [c],
-/// as one step to undo, and goes there.
+/// as one step to undo, and goes there. It is drawn again whenever the part
+/// of that drawing with the id [follow] changes.
 void addWorkshopDrawing(
   BuildContext context,
   CadViewController c,
   WorkshopPart part,
-  WorkshopOptions options,
-) {
+  WorkshopOptions options, {
+  String? follow,
+}) {
   final d = c.drawing;
   final paper = pdfPapers[options.paper]!;
   final width = paper.height, height = paper.width;
@@ -250,6 +252,8 @@ void addWorkshopDrawing(
     titleBlock: options.block,
     words: _words(context),
   );
+
+  final blocks = [...sheet.views, ...sheet.notes];
 
   // Named after the part, without what a name can't have.
   final title = options.block.title
@@ -270,7 +274,7 @@ void addWorkshopDrawing(
         );
   final prefix = free(
     title.isEmpty ? 'Part' : title,
-    (n) => sheet.views.every((v) => d.block('$n - ${v.name}') == null),
+    (n) => blocks.every((v) => d.block('$n - ${v.name}') == null),
   );
   final (made, _) = makeLayout(
     d,
@@ -296,7 +300,7 @@ void addWorkshopDrawing(
               ..add(width * per, height * per),
           ),
           ...sheet.entities,
-          for (final v in sheet.views)
+          for (final v in blocks)
             CadInsert(
               const CadEntityProps(),
               block: '$prefix - ${v.name}',
@@ -309,8 +313,14 @@ void addWorkshopDrawing(
     label: appL10n(context).workshopDrawing,
     define: CadDefinitions(
       blocks: [
-        for (final v in sheet.views)
-          CadBlock('$prefix - ${v.name}', entities: v.entities),
+        for (final v in blocks)
+          CadBlock(
+            '$prefix - ${v.name}',
+            entities: v.entities,
+            source: follow == null
+                ? null
+                : v.source(follow, part.units).encode(),
+          ),
       ],
       layers: [
         for (final l in WorkshopSheet.layers)

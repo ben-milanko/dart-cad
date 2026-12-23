@@ -9,6 +9,7 @@ export 'src/dimension_link.dart';
 export 'src/draw_order.dart';
 export 'src/drawing.dart';
 export 'src/entities.dart';
+export 'src/feature.dart';
 export 'src/format.dart';
 export 'src/geometry.dart';
 export 'src/hatch_path.dart';

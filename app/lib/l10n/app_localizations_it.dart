@@ -1523,6 +1523,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Fai clic sul tratto di linea, arco o cerchio da tagliare via.';
 
   @override
+  String get viewPerspective => 'Prospettiva';
+
+  @override
   String get sketchHintNew =>
       'Disegna un contorno chiuso per una piastra, o la vista laterale aperta di un pezzo da piegare.';
 

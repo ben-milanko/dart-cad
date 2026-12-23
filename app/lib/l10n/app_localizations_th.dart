@@ -1504,6 +1504,9 @@ class AppLocalizationsTh extends AppLocalizations {
       'คลิกส่วนของเส้น ส่วนโค้ง หรือวงกลมที่ต้องการตัดออก';
 
   @override
+  String get viewPerspective => 'เพอร์สเปกทีฟ';
+
+  @override
   String get sketchHintNew =>
       'วาดเส้นรอบรูปปิดสำหรับแผ่น หรือมุมมองด้านข้างแบบเปิดของชิ้นส่วนที่จะพับ';
 
