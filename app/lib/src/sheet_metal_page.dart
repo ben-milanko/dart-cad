@@ -34,6 +34,7 @@ class SheetMetalPage extends StatefulWidget {
     required this.onOpen,
     required this.onPlace,
     required this.onDraw,
+    this.onSave,
     this.tool,
   });
 
@@ -53,6 +54,10 @@ class SheetMetalPage extends StatefulWidget {
 
   /// The tool to start with.
   final SheetTool? tool;
+
+  /// Saves the drawing with the part in it, and tells what went wrong. Null
+  /// for a drawing that can't keep parts.
+  final Future<String?> Function()? onSave;
 
   @override
   State<SheetMetalPage> createState() => _SheetMetalPageState();
@@ -363,6 +368,14 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     Navigator.pop(context);
   }
 
+  Future<void> _saveDrawing() async {
+    final save = widget.onSave;
+    if (save == null) return _savePart();
+    setState(() => _problem = null);
+    final problem = await save();
+    if (mounted) setState(() => _problem = problem);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = _l;
@@ -373,10 +386,11 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
       message: _problem ?? (error == null ? null : l.sheetCantMake(error)),
       onUndo: _m.canUndo ? _m.undo : null,
       onRedo: _m.canRedo ? _m.redo : null,
-      onSave: _savePart,
+      keeps: widget.onSave != null,
+      onSave: _saveDrawing,
       menu: [
         PartMenuItem(Icons.folder_open, l.sheetOpenPart, _openPart),
-        PartMenuItem(Icons.save_outlined, l.sheetSavePart, _savePart),
+        PartMenuItem(Icons.save_outlined, l.partSaveFile, _savePart),
         const Divider(height: 1),
         PartMenuItem(Icons.architecture, l.workshopDrawingMenu, _draw),
         PartMenuItem(Icons.add_to_photos_outlined, l.sheetPlaceFlat, _place),
