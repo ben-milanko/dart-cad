@@ -134,6 +134,54 @@ void main() {
     });
   });
 
+  group('EXTRUDE at a slant', () {
+    test('by how far sideways it goes', () {
+      final c = _ctl([_square(20, 10, 10, z: 5)]);
+      _type(c, ['EXT', 'ALL', '']);
+      expect(c.command!.keywords, ['Taper', 'Direction', 'Path']);
+      _type(c, ['D', '0,0']);
+      expect(c.command!.base, Offset.zero);
+      expect(c.command!.value(3), isFalse);
+      // Enter goes back without a direction.
+      _type(c, ['', 'D', '100,100', '@30,-5', '20']);
+      expect(c.command, isNull, reason: c.history.last);
+      _box(c, [20, 5, 5], [60, 20, 25]);
+      final (f, _, _) = _last(c);
+      expect(f.volume, closeTo(2000, 1e-9));
+    });
+
+    test('along a line in space, from the end nearer to the outline', () {
+      final c = _ctl([
+        _square(0, 0, 10),
+        const CadLine(_p, start: CadVec3(80, 50, 40), end: CadVec3(60, 50)),
+      ]);
+      _type(c, ['EXT', '5,0', '', 'P', '90,90', '70,50']);
+      expect(c.command, isNull, reason: c.history.last);
+      _box(c, [0, 0, 0], [30, 10, 40]);
+    });
+
+    test('along a curve it is a sweep', () {
+      final c = _ctl([
+        _square(0, 0, 2),
+        const CadCircle(_p, center: CadVec3(50, 50), radius: 20),
+        CadPolyline(
+          _p,
+          is3d: true,
+          vertices: const [
+            CadPolylineVertex(0, 80),
+            CadPolylineVertex(50, 80, z: 5),
+            CadPolylineVertex(80, 80),
+          ],
+        ),
+      ]);
+      _type(c, ['EXT', '1,0', '', 'P', '25,80']);
+      expect(c.history.last, startsWith('A path can be'));
+      _type(c, ['70,50']);
+      expect(c.command, isNull, reason: c.history.last);
+      expect(_last(c).$1.kind, SolidKind.sweep);
+    });
+  });
+
   group('REVOLVE', () {
     test('about two points, all the way or part of it', () {
       final c = _ctl([_square(20, 0, 10)]);
@@ -495,6 +543,33 @@ void main() {
       expect(f.volume, closeTo(16000, 1));
       _type(c, ['LOFT', '']);
       expect(c.command, isNull);
+    });
+
+    test('with straight sides, smooth ones and square ends', () {
+      SolidFeature loft(List<String> options) {
+        final c = _ctl([
+          for (final (i, size) in [10.0, 30.0, 12.0].indexed)
+            _square(-size / 2, -size / 2, size, z: 20.0 * i),
+        ]);
+        _type(c, ['LOFT', ...options, '5,0', '15,0', '6,0', '']);
+        expect(c.command, isNull, reason: c.history.last);
+        return _last(c).$1;
+      }
+
+      final straight = loft(['S', 'S']);
+      expect(straight.smooth, isFalse);
+      final smooth = loft(['S']);
+      expect((smooth.smooth, smooth.upright), (true, (false, false)));
+      expect(smooth.volume, greaterThan(1.05 * straight.volume));
+      expect(loft(['S', 'N', 'F']).upright, (false, false));
+      final square = loft(['S', 'N']);
+      expect(square.upright, (true, true));
+      expect(square.volume, isNot(closeTo(smooth.volume, 1)));
+      final c = _ctl([]);
+      _type(c, ['LOFT']);
+      expect(c.command!.keywords, ['Point', 'Smooth']);
+      _type(c, ['S']);
+      expect(c.command!.keywords, ['Point', 'Straight', 'Normal']);
     });
 
     test('says when it folds over', () {
