@@ -59,10 +59,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'Ce dessin contient des modifications non enregistrées.';
-
-  @override
   String get discard => 'Ignorer';
 
   @override
@@ -213,9 +209,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get layersTab => 'Calques';
-
-  @override
-  String get closeDrawing => 'Fermer le dessin';
 
   @override
   String get zoomOut => 'Zoom arrière (−)';
@@ -1796,6 +1789,80 @@ class AppLocalizationsFr extends AppLocalizations {
   String get solidSketchHint => 'Dessinez un ou plusieurs contours fermés.';
 
   @override
+  String get closeTab => 'Fermer l\'onglet';
+
+  @override
+  String get closeOtherTabs => 'Fermer les autres';
+
+  @override
+  String get closeTabsToRight => 'Fermer les onglets à droite';
+
+  @override
+  String get closeAllTabs => 'Tout fermer';
+
+  @override
+  String get sortTabsByName => 'Trier les onglets par nom';
+
+  @override
+  String get viewAllTabs => 'Afficher tous les onglets';
+
+  @override
+  String get openTabs => 'Onglets ouverts';
+
+  @override
+  String get tabs => 'Onglets';
+
+  @override
+  String get selectTabs => 'Sélectionner des onglets';
+
+  @override
+  String get searchTabs => 'Rechercher des onglets';
+
+  @override
+  String get clearTabSearch => 'Effacer la recherche';
+
+  @override
+  String get noMatchingTabs => 'Aucun onglet correspondant';
+
+  @override
+  String get closeSelectedTabs => 'Fermer la sélection';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString ouvert(s)';
+  }
+
+  @override
+  String get saveCopies => 'Enregistrer des copies';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString documents comportent des modifications non enregistrées.',
+      one: 'Un document comporte des modifications non enregistrées.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Afficher dans le dossier';
+
+  @override
+  String get couldNotShowInFolder =>
+      'Impossible d’afficher le fichier dans son dossier.';
+
+  @override
   String get sheetAddBend => 'Ajouter un pli';
 
   @override
@@ -1811,6 +1878,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Enregistrer dans un fichier de pièce…';
+
+  @override
+  String get dockLeft => 'Ancrer à gauche';
+
+  @override
+  String get dockRight => 'Ancrer à droite';
+
+  @override
+  String get dockTop => 'Ancrer en haut';
+
+  @override
+  String get dockBottom => 'Ancrer en bas';
+
+  @override
+  String get dockFloat => 'Rendre flottant';
+
+  @override
+  String get dockCollapse => 'Réduire';
+
+  @override
+  String get dockExpand => 'Développer';
+
+  @override
+  String get dockReset => 'Réinitialiser la disposition des panneaux';
+
+  @override
+  String get panels => 'Panneaux';
+
+  @override
+  String get commandLinePanel => 'Ligne de commande';
+
+  @override
+  String get solidThroughAll => 'À travers tout';
 
   @override
   String get history3d => 'Pièces et historique';

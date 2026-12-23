@@ -466,6 +466,14 @@ class SheetFlange {
     line: line,
   );
 
+  /// This flange bent the other way, with all that is on it.
+  SheetFlange get turnedOver => copyWith(
+    down: !down,
+    forms: [for (final f in forms) f.turnedOver],
+    folds: [for (final f in folds) f.turnedOver],
+    flanges: [for (final f in flanges) f.turnedOver],
+  );
+
   /// This flange made [length] long. One with an [outline] is stretched: the
   /// half of it further from the bend moves. One from the [sketch] follows
   /// its frame, in [SheetMetalPart.followSketches].
@@ -667,6 +675,23 @@ class SheetMetalPart {
     folds: folds ?? this.folds,
     flanges: flanges ?? this.flanges,
     profile: profile ?? this.profile,
+  );
+
+  /// The opposite hand of this part: the same blank, bent the other way.
+  /// Outlines, holes and sketches stay as they are, and so do the paths and
+  /// edges of flanges. It is this part mirrored through the middle of the
+  /// base's sheet; [mirroredFrame] says where it goes.
+  SheetMetalPart get mirrored => copyWith(
+    forms: [for (final f in forms) f.turnedOver],
+    folds: [for (final f in folds) f.turnedOver],
+    flanges: [for (final f in flanges) f.turnedOver],
+    profile: profile?.turnedOver,
+  );
+
+  /// Where [mirrored] has to be to look like this part at [place] mirrored
+  /// in [plane].
+  Frame3 mirroredFrame(Frame3 place, MirrorPlane plane) => plane.alongZ(
+    Frame3(place.at(0, 0, thickness), place.x, place.y, place.z),
   );
 
   /// The flange at [path], which can't be empty.

@@ -59,10 +59,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'इस ड्रॉइंग में ऐसे बदलाव हैं जो सहेजे नहीं गए हैं।';
-
-  @override
   String get discard => 'छोड़ें';
 
   @override
@@ -213,9 +209,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get layersTab => 'लेयर';
-
-  @override
-  String get closeDrawing => 'ड्रॉइंग बंद करें';
 
   @override
   String get zoomOut => 'ज़ूम आउट (−)';
@@ -1784,6 +1777,79 @@ class AppLocalizationsHi extends AppLocalizations {
   String get solidSketchHint => 'एक या अधिक बंद रूपरेखाएँ बनाएँ।';
 
   @override
+  String get closeTab => 'टैब बंद करें';
+
+  @override
+  String get closeOtherTabs => 'अन्य बंद करें';
+
+  @override
+  String get closeTabsToRight => 'दाईं ओर के टैब बंद करें';
+
+  @override
+  String get closeAllTabs => 'सभी बंद करें';
+
+  @override
+  String get sortTabsByName => 'टैब को नाम से क्रमबद्ध करें';
+
+  @override
+  String get viewAllTabs => 'सभी टैब देखें';
+
+  @override
+  String get openTabs => 'खुले टैब';
+
+  @override
+  String get tabs => 'टैब';
+
+  @override
+  String get selectTabs => 'टैब चुनें';
+
+  @override
+  String get searchTabs => 'टैब खोजें';
+
+  @override
+  String get clearTabSearch => 'खोज साफ़ करें';
+
+  @override
+  String get noMatchingTabs => 'कोई मेल खाता टैब नहीं';
+
+  @override
+  String get closeSelectedTabs => 'चयनित बंद करें';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString खुले';
+  }
+
+  @override
+  String get saveCopies => 'प्रतियाँ सहेजें';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString दस्तावेज़ों में असहेजे बदलाव हैं।',
+      one: 'एक दस्तावेज़ में असहेजे बदलाव हैं।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'फ़ोल्डर में दिखाएँ';
+
+  @override
+  String get couldNotShowInFolder =>
+      'फ़ाइल को उसके फ़ोल्डर में नहीं दिखाया जा सका।';
+
+  @override
   String get sheetAddBend => 'मोड़ जोड़ें';
 
   @override
@@ -1799,6 +1865,39 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get partSaveFile => 'पुर्ज़ा फ़ाइल में सहेजें…';
+
+  @override
+  String get dockLeft => 'बाईं ओर डॉक करें';
+
+  @override
+  String get dockRight => 'दाईं ओर डॉक करें';
+
+  @override
+  String get dockTop => 'ऊपर डॉक करें';
+
+  @override
+  String get dockBottom => 'नीचे डॉक करें';
+
+  @override
+  String get dockFloat => 'फ़्लोट करें';
+
+  @override
+  String get dockCollapse => 'संक्षिप्त करें';
+
+  @override
+  String get dockExpand => 'विस्तृत करें';
+
+  @override
+  String get dockReset => 'पैनल लेआउट रीसेट करें';
+
+  @override
+  String get panels => 'पैनल';
+
+  @override
+  String get commandLinePanel => 'कमांड लाइन';
+
+  @override
+  String get solidThroughAll => 'पूरे आर-पार';
 
   @override
   String get history3d => 'पुर्ज़े और इतिहास';
