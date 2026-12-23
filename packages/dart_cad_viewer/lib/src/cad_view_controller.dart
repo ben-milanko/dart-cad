@@ -184,7 +184,10 @@ class CadViewController extends ChangeNotifier {
     bool darkBackground = true,
     this.editable = true,
     DartCadViewerLocalizations? strings,
-  }) : strings = strings ?? cadEnglish,
+    CadEditSession? session,
+  }) : assert(session == null || identical(session.drawing, drawing)),
+       strings = strings ?? cadEnglish,
+       _session = session ?? CadEditSession(drawing),
        _dark = darkBackground,
        _tool = editable ? CadTool.select : CadTool.pan {
     final initial = drawing.initialLayout;
@@ -195,6 +198,7 @@ class CadViewController extends ChangeNotifier {
     }
     _rebuild();
     if (drawing.images.isNotEmpty) _decodeImages(drawing.images);
+    _session.addListener(_edited);
   }
 
   final CadDrawing drawing;
@@ -205,6 +209,7 @@ class CadViewController extends ChangeNotifier {
   late final Map<String, ui.Image?> _images = {
     for (final file in drawing.images.keys) file: null,
   };
+  late final _knownImages = {...drawing.images.keys};
   bool _disposed = false;
 
   /// Adds picture files, by lower-case name, for images added after this.
@@ -215,6 +220,7 @@ class CadViewController extends ChangeNotifier {
     };
     if (added.isEmpty) return;
     drawing.images.addAll(added);
+    _knownImages.addAll(added.keys);
     _images.addAll({for (final file in added.keys) file: null});
     _decodeImages(added);
   }
@@ -2077,11 +2083,45 @@ class CadViewController extends ChangeNotifier {
 
   // --- editing ---
 
-  /// Undo history of this drawing's edits.
-  late final CadEditSession session = CadEditSession(drawing)
-    ..onChange = _edited;
+  /// Undo history of this drawing's edits. Give it to another controller for
+  /// a second view of the drawing.
+  CadEditSession get session {
+    // Every edit gets here first, so this is the view that makes it.
+    _editor[_session] = this;
+    return _session;
+  }
+
+  final CadEditSession _session;
+
+  /// The view that made the latest change of each session.
+  static final _editor = Expando<CadViewController>();
+
+  /// Another view has changed the drawing.
+  void _editedElsewhere() {
+    // The command or drag may hold objects that are gone now.
+    _cancelCommand();
+    _gripDrag = null;
+    final added = {
+      for (final MapEntry(:key, :value) in drawing.images.entries)
+        if (!_knownImages.contains(key)) key: value,
+    };
+    if (added.isEmpty) return;
+    _knownImages.addAll(added.keys);
+    _images.addAll({for (final file in added.keys) file: null});
+    _decodeImages(added);
+  }
 
   void _edited() {
+    final editor = _editor[_session];
+    if (editor != this) _editedElsewhere();
+    try {
+      _follow();
+    } finally {
+      _editor[_session] = editor;
+    }
+  }
+
+  void _follow() {
     if (editable) _layerVisible.clear();
     _usedLayers = null;
     if (_space is CadBlockSpace && editedBlock == null) {
@@ -3642,7 +3682,7 @@ class CadViewController extends ChangeNotifier {
 
   @override
   void dispose() {
-    session.onChange = null;
+    _session.removeListener(_edited);
     _disposed = true;
     for (final image in _images.values) {
       image?.dispose();

@@ -81,7 +81,7 @@ class CadLayerChange {
 /// them back.
 ///
 /// Every edit gets a new [revision], and undo and redo go back to the one
-/// that state had; [onChange] is called after each edit,
+/// that state had; those of [addListener] are called after each edit,
 /// undo and redo with the entities that are new (for keeping a selection).
 class CadEditSession {
   CadEditSession(this.drawing, {this.maxUndo = 200});
@@ -93,8 +93,18 @@ class CadEditSession {
   final _redo = <_Step>[];
   int _revision = 0, _savedRevision = 0, _lastRevision = 0;
 
-  /// Called after any change.
-  void Function()? onChange;
+  final _listeners = <void Function()>[];
+
+  /// Calls [listener] after each change. There is one for each view of the
+  /// drawing.
+  void addListener(void Function() listener) => _listeners.add(listener);
+  void removeListener(void Function() listener) => _listeners.remove(listener);
+
+  void _changed() {
+    for (final listener in [..._listeners]) {
+      listener();
+    }
+  }
 
   /// What the latest edit, undo or redo did to layers, or null when it
   /// changed entities.
@@ -170,7 +180,7 @@ class CadEditSession {
     now.forEach((i, e) => list[i] = e);
     if (!step) {
       _adjusted = true;
-      onChange?.call();
+      _changed();
       return;
     }
     var from = was, before = _revision;
@@ -202,7 +212,7 @@ class CadEditSession {
     );
     if (_undo.length > maxUndo) _undo.removeAt(0);
     _redo.clear();
-    onChange?.call();
+    _changed();
   }
 
   void _push(_Step s) {
@@ -214,7 +224,7 @@ class CadEditSession {
     _redo.clear();
     s.before = _revision;
     s.after = _revision = ++_lastRevision;
-    onChange?.call();
+    _changed();
   }
 
   bool undo() {
@@ -226,7 +236,7 @@ class CadEditSession {
     s.undo();
     _redo.add(s);
     _revision = s.before;
-    onChange?.call();
+    _changed();
     return true;
   }
 
@@ -239,7 +249,7 @@ class CadEditSession {
     s.redo();
     _undo.add(s);
     _revision = s.after;
-    onChange?.call();
+    _changed();
     return true;
   }
 

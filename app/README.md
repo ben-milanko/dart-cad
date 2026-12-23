@@ -51,6 +51,8 @@ them once.
 - Drag a tab to move it. Resting on one shows a picture of it.
 - Right-click a tab to close the others or those to its right, sort by name,
   or show the file in its folder.
+- New view of this drawing in that menu (or `NEWVIEW`) shows it a second time,
+  for its model and a sheet side by side. Views share edits and undo.
 - The button at the end of the row shows them all, to search, select, close
   or save copies of. On phones the button at the top left does.
 - On desktop, the files open last time open again.
