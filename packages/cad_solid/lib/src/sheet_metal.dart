@@ -1361,7 +1361,7 @@ class SheetMetalPart {
     }
     if (attached) path.add(_Step(corners[0].last.x, corners[0].last.y));
     _dropRepeats(path);
-    _dropCutCorners(path);
+    _dropCutCorners(path, attached: attached);
     if (cornerRadius != 0) {
       final sources = region.sources;
       for (var i = 0; i < n; i++) {
@@ -1818,14 +1818,16 @@ class SheetMetalPart {
   }
 
   /// Drops corners that a relief cut off, where the outline runs out to one
-  /// and back again. Along a bend it stays: the flange goes on past the piece.
-  static void _dropCutCorners(List<_Step> path) {
+  /// and back again. Along a bend it stays: the flange goes on past the
+  /// piece, or the piece past the bend that it is [attached] by.
+  static void _dropCutCorners(List<_Step> path, {required bool attached}) {
     for (var i = 0; i < path.length && path.length > 3;) {
       final a = path[(i + path.length - 1) % path.length];
       final b = path[i], c = path[(i + 1) % path.length];
       final (px, py) = (b.x - a.x, b.y - a.y);
       final (qx, qy) = (c.x - b.x, c.y - b.y);
       final back =
+          !(attached && i < 2) &&
           a.bend == null &&
           b.bend == null &&
           a.bulge == 0 &&
