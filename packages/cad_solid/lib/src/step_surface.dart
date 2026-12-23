@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'b_spline.dart';
 import 'curve.dart';
 import 'frame.dart';
 import 'surface.dart';
@@ -63,9 +64,10 @@ class StepPlane extends StepSurface {
   bool get straightV => true;
 }
 
-/// A cylinder, or with a [slope] one side of a cone.
+/// A cylinder, or with a [slope] one side of a cone. Across it is an ellipse
+/// when its [ratio] isn't 1.
 class StepCone extends StepSurface {
-  const StepCone(this.frame, this.radius, [this.slope = 0]);
+  const StepCone(this.frame, this.radius, [this.slope = 0, this.ratio = 1]);
 
   final Frame3 frame;
   final double radius;
@@ -73,16 +75,19 @@ class StepCone extends StepSurface {
   /// How much the radius grows for each unit up.
   final double slope;
 
+  /// The size along the frame's Y axis by that along X.
+  final double ratio;
+
   @override
   CadVec3 at(double u, double v) {
     final r = radius + v * slope;
-    return frame.at(r * math.cos(u), r * math.sin(u), v);
+    return frame.at(r * math.cos(u), ratio * r * math.sin(u), v);
   }
 
   @override
   (double, double) foot(CadVec3 p) {
     final l = frame.local(p);
-    return (math.atan2(l.y, l.x), l.z);
+    return (math.atan2(l.y / ratio, l.x), l.z);
   }
 
   @override
@@ -296,6 +301,54 @@ class StepSpline extends StepSurface {
     for (final u in [s.fromU, s.toU]) {
       if (vs.every((v) => same(at(u, v), at(u, vs.first)))) polesU.add(u);
     }
+  }
+
+  /// The surface with its first and last knots as many times as
+  /// [SplineSurface] wants them.
+  static StepSpline? clamped(
+    int du,
+    List<double> ku,
+    int dv,
+    List<double> kv,
+    List<List<CadVec3>> poles,
+    List<List<double>>? weights,
+  ) {
+    bool open(List<double> k, int d) =>
+        k[0] != k[d] || k[k.length - 1] != k[k.length - 1 - d];
+    if (open(kv, dv)) {
+      final rows = [
+        for (final (i, r) in poles.indexed)
+          BSpline(dv, kv, r, weights?[i]).part(kv[dv], kv[r.length]),
+      ];
+      poles = [for (final r in rows) r.poles];
+      if (weights != null) weights = [for (final r in rows) r.weights!];
+      kv = rows.first.knots;
+    }
+    if (open(ku, du)) {
+      final n = poles.first.length;
+      final columns = [
+        for (var j = 0; j < n; j++)
+          BSpline(
+            du,
+            ku,
+            [for (final r in poles) r[j]],
+            [for (var i = 0; i < poles.length; i++) weights?[i][j] ?? 1],
+          ).part(ku[du], ku[poles.length]),
+      ];
+      poles = [
+        for (var i = 0; i < columns.first.poles.length; i++)
+          [for (final c in columns) c.poles[i]],
+      ];
+      if (weights != null) {
+        weights = [
+          for (var i = 0; i < poles.length; i++)
+            [for (final c in columns) c.weights![i]],
+        ];
+      }
+      ku = columns.first.knots;
+    }
+    if (!(ku.first < ku.last && kv.first < kv.last)) return null;
+    return StepSpline(SplineSurface(du, ku, dv, kv, poles, weights));
   }
 
   final SplineSurface surface;
