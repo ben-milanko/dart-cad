@@ -1743,6 +1743,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidSketchHint => '绘制一个或多个闭合轮廓。';
+
+  @override
+  String sheetCut(int number) {
+    return '切割 $number';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3480,4 +3485,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidSketchHint => '繪製一個或多個封閉輪廓。';
+
+  @override
+  String sheetCut(int number) {
+    return '切割 $number';
+  }
 }

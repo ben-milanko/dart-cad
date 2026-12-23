@@ -1747,4 +1747,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get solidSketchHint => '閉じた輪郭を 1 つ以上描いてください。';
+
+  @override
+  String sheetCut(int number) {
+    return '切り取り $number';
+  }
 }

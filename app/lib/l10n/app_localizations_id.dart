@@ -1781,4 +1781,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get solidSketchHint =>
       'Gambar satu atau beberapa garis luar tertutup.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Potongan $number';
+  }
 }

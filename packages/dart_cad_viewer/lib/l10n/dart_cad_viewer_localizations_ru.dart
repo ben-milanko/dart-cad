@@ -1968,10 +1968,6 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
       'Выберите тела для объединения или пересечения (Enter для завершения)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Выберите тела, из которых вычитать (Enter для завершения)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Выберите вычитаемые тела (Enter для завершения)';
 
@@ -1996,4 +1992,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Скрыть все слои';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Выберите тела или деталь из листового металла, из которых вычитать (Enter, когда готово)';
+
+  @override
+  String get noteSheetAlone =>
+      'Листовой металл вырезается по одной детали. Остальные детали пропущены.';
 }

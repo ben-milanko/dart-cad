@@ -494,5 +494,6 @@
   "solidFaceCut": "从面上切除",
   "solidPickFace": "单击一个平面以在其上绘制草图。",
   "solidFaceGone": "绘制此草图的面已不存在，因此它保持在原来的位置。",
-  "solidSketchHint": "绘制一个或多个闭合轮廓。"
+  "solidSketchHint": "绘制一个或多个闭合轮廓。",
+  "sheetCut": "切割 {number}"
 }

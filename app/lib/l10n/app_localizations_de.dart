@@ -1798,4 +1798,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get solidSketchHint =>
       'Zeichnen Sie einen oder mehrere geschlossene Umrisse.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Ausschnitt $number';
+  }
 }

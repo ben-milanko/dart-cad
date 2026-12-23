@@ -494,5 +494,6 @@
   "solidFaceCut": "Wytnij ze ściany",
   "solidPickFace": "Kliknij płaską ścianę, aby na niej szkicować.",
   "solidFaceGone": "Ściana, na której to naszkicowano, już nie istnieje, więc element zostaje na swoim miejscu.",
-  "solidSketchHint": "Narysuj jeden lub więcej zamkniętych konturów."
+  "solidSketchHint": "Narysuj jeden lub więcej zamkniętych konturów.",
+  "sheetCut": "Wycięcie {number}"
 }

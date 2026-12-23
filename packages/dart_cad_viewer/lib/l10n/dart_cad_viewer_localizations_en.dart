@@ -1952,10 +1952,6 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
       'Select solids to combine (Enter when done)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Select solids to cut from (Enter when done)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Select solids to cut away (Enter when done)';
 
@@ -1980,6 +1976,14 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Hide all layers';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Select solids or a sheet metal part to cut from (Enter when done)';
+
+  @override
+  String get noteSheetAlone =>
+      'Sheet metal is cut one part at a time. The other parts were left out.';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3926,10 +3930,6 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
       'Select solids to combine (Enter when done)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Select solids to cut from (Enter when done)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Select solids to cut away (Enter when done)';
 
@@ -3954,6 +3954,14 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get hideAllLayers => 'Hide all layers';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Select solids or a sheet metal part to cut from (Enter when done)';
+
+  @override
+  String get noteSheetAlone =>
+      'Sheet metal is cut one part at a time. The other parts were left out.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5900,10 +5908,6 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
       'Select solids to combine (Enter when done)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Select solids to cut from (Enter when done)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Select solids to cut away (Enter when done)';
 
@@ -5928,4 +5932,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get hideAllLayers => 'Hide all layers';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Select solids or a sheet metal part to cut from (Enter when done)';
+
+  @override
+  String get noteSheetAlone =>
+      'Sheet metal is cut one part at a time. The other parts were left out.';
 }

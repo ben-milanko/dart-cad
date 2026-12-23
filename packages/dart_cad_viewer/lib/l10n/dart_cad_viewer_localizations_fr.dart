@@ -2007,10 +2007,6 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       'Choisissez les solides à combiner (Entrée pour terminer)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Choisissez les solides à entailler (Entrée pour terminer)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Choisissez les solides à retirer (Entrée pour terminer)';
 
@@ -2035,4 +2031,12 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Masquer tous les calques';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Sélectionnez les solides ou une pièce de tôlerie à découper (Entrée pour terminer)';
+
+  @override
+  String get noteSheetAlone =>
+      'La tôlerie se découpe une pièce à la fois. Les autres pièces ont été ignorées.';
 }

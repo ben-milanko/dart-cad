@@ -1925,10 +1925,6 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
       'เลือกทรงตันที่ต้องการนำมารวม (กด Enter เมื่อเสร็จ)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'เลือกทรงตันที่จะถูกตัด (กด Enter เมื่อเสร็จ)';
-
-  @override
   String get promptSolidsToCutAway =>
       'เลือกทรงตันที่ต้องการตัดออก (กด Enter เมื่อเสร็จ)';
 
@@ -1953,4 +1949,12 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'ซ่อนเลเยอร์ทั้งหมด';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'เลือกทรงตันหรือชิ้นส่วนโลหะแผ่นหนึ่งชิ้นที่จะถูกตัด (กด Enter เมื่อเสร็จ)';
+
+  @override
+  String get noteSheetAlone =>
+      'โลหะแผ่นตัดได้ครั้งละหนึ่งชิ้น ชิ้นส่วนอื่นถูกข้ามไป';
 }

@@ -1996,10 +1996,6 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
       'Designe los sólidos que desea combinar (Intro al terminar)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'Designe los sólidos de los que restar (Intro al terminar)';
-
-  @override
   String get promptSolidsToCutAway =>
       'Designe los sólidos que se van a restar (Intro al terminar)';
 
@@ -2024,4 +2020,12 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'Ocultar todas las capas';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'Seleccione sólidos o una pieza de chapa de los que cortar (Intro al terminar)';
+
+  @override
+  String get noteSheetAlone =>
+      'La chapa se corta pieza a pieza. Las demás piezas se han omitido.';
 }

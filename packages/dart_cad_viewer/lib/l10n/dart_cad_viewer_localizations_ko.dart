@@ -1899,9 +1899,6 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get promptSolidsToCombine => '결합할 솔리드 선택 (끝나면 Enter)';
 
   @override
-  String get promptSolidsToCutFrom => '잘라낼 대상 솔리드 선택 (끝나면 Enter)';
-
-  @override
   String get promptSolidsToCutAway => '빼낼 솔리드 선택 (끝나면 Enter)';
 
   @override
@@ -1924,4 +1921,10 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => '모든 도면층 숨기기';
+
+  @override
+  String get promptPartsToCutFrom => '잘라낼 대상 솔리드 또는 판금 부품 하나 선택 (끝나면 Enter)';
+
+  @override
+  String get noteSheetAlone => '판금은 한 번에 한 부품씩 잘라냅니다. 다른 부품은 제외되었습니다.';
 }

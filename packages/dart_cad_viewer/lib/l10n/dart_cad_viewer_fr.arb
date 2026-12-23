@@ -569,11 +569,12 @@
   "helpSubtract": "Retirer des solides à d'autres",
   "helpIntersect": "Ne garder que ce que les solides ont en commun",
   "promptSolidsToCombine": "Choisissez les solides à combiner (Entrée pour terminer)",
-  "promptSolidsToCutFrom": "Choisissez les solides à entailler (Entrée pour terminer)",
   "promptSolidsToCutAway": "Choisissez les solides à retirer (Entrée pour terminer)",
   "noteNeedsSolids": "Pas assez de solides sélectionnés.",
   "noteNotSolids": "Ignorés : {count}. Les pièces de tôlerie, les pièces inversées ou étirées et les autres objets ne peuvent pas être combinés.",
   "noteSeenFromEdge": "Tournez un peu la vue : le plan de dessin est vu par la tranche",
   "showAllLayers": "Afficher tous les calques",
-  "hideAllLayers": "Masquer tous les calques"
+  "hideAllLayers": "Masquer tous les calques",
+  "promptPartsToCutFrom": "Sélectionnez les solides ou une pièce de tôlerie à découper (Entrée pour terminer)",
+  "noteSheetAlone": "La tôlerie se découpe une pièce à la fois. Les autres pièces ont été ignorées."
 }

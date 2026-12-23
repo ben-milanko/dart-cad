@@ -1818,4 +1818,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'ارسم محيطًا مغلقًا واحدًا أو أكثر.';
+
+  @override
+  String sheetCut(int number) {
+    return 'قطع $number';
+  }
 }

@@ -1786,6 +1786,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Draw one or more closed outlines.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Cut $number';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3566,6 +3571,11 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidSketchHint => 'Draw one or more closed outlines.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Cut $number';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5346,4 +5356,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidSketchHint => 'Draw one or more closed outlines.';
+
+  @override
+  String sheetCut(int number) {
+    return 'Cut $number';
+  }
 }

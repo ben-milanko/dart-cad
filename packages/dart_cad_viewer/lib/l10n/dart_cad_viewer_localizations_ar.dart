@@ -1937,10 +1937,6 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
       'حدد المجسمات المراد دمجها (Enter عند الانتهاء)';
 
   @override
-  String get promptSolidsToCutFrom =>
-      'حدد المجسمات المراد الطرح منها (Enter عند الانتهاء)';
-
-  @override
   String get promptSolidsToCutAway =>
       'حدد المجسمات المراد طرحها (Enter عند الانتهاء)';
 
@@ -1964,4 +1960,12 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => 'إخفاء كل الطبقات';
+
+  @override
+  String get promptPartsToCutFrom =>
+      'حدد المجسمات أو قطعة صفائح معدنية واحدة للطرح منها (Enter عند الانتهاء)';
+
+  @override
+  String get noteSheetAlone =>
+      'تُقطع الصفائح المعدنية قطعة واحدة في كل مرة. تم استبعاد القطع الأخرى.';
 }

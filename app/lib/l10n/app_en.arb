@@ -2311,5 +2311,14 @@
   "solidSketchHint": "Draw one or more closed outlines.",
   "@solidSketchHint": {
     "description": "Hint in the empty sketch that a solid is made from"
+  },
+  "sheetCut": "Cut {number}",
+  "@sheetCut": {
+    "description": "List entry: a solid cut out of a sheet metal part.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }
