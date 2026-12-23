@@ -325,8 +325,8 @@ SheetHistory sheetHistoryFrom(
   return SheetHistory(steps);
 }
 
-/// [shape], measured to the end of the bend if that makes its length the
-/// [typed] one.
+/// [shape], measured to the end of the bend or from the inside faces if that
+/// makes its length the [typed] one.
 SheetShape _asTyped(
   SheetShape shape,
   double? typed,
@@ -338,11 +338,15 @@ SheetShape _asTyped(
     // Up to where the outside faces meet, or to the outermost point.
     final reach = flange.angle > math.pi / 2 ? 1 : math.tan(flange.angle / 2);
     final radius = flange.radius ?? part.radius;
+    if (_same(typed, flange.length, tolerance)) return shape;
     final flat = flange.length - (radius + part.thickness) * reach;
-    if (_same(typed, flat, tolerance)) {
-      return FlangeShape(
-        flange.copyWith(measure: FlangeLength.tangent, length: typed),
-      );
+    for (final (measure, length) in [
+      (FlangeLength.tangent, flat),
+      (FlangeLength.inside, flat + radius * reach),
+    ]) {
+      if (_same(typed, length, tolerance)) {
+        return FlangeShape(flange.copyWith(measure: measure, length: typed));
+      }
     }
   }
   return shape;

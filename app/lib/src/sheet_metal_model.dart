@@ -202,6 +202,55 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
             ..._build.outline(s, fold: _fold, tolerance: _tolerance),
         ];
 
+  /// What [steps] made, to light up in the view: the faces of the sheet that
+  /// are theirs while the part is folded, and lines around them. Of holes and
+  /// cutouts, what they took away.
+  CadHighlight highlightOf(Iterable<SheetStep> steps) {
+    final areas = <List<CadVec3>>[], lines = <List<CadVec3>>[];
+    for (final s in steps) {
+      final around = _build.outline(s, fold: _fold, tolerance: _tolerance);
+      lines.addAll(around);
+      if (s.shape is HoleShape || s.shape is CutShape) areas.addAll(around);
+    }
+    final ids = {for (final s in steps) s.id};
+    return CadHighlight(
+      triangles: [
+        if (_fold == 1)
+          if (_folded case (final mesh, final made))
+            for (final (i, p) in mesh.triangles.indexed)
+              if (ids.contains(made[mesh.faces[i ~/ 3]])) mesh.points[p],
+      ],
+      areas: areas,
+      lines: lines,
+    );
+  }
+
+  static final _foldedOf = Expando<(TriMesh, List<int?>)>();
+
+  /// The folded part, and the step that made each of its faces, by
+  /// [SheetStep.id].
+  (TriMesh, List<int?>) get _folded => _foldedOf[_build] ??= () {
+    final mesh = this.mesh();
+    final out = List<int?>.filled(mesh.faceCount, null);
+    final size = List.filled(out.length, 0.0);
+    final largest = List.filled(out.length, 0);
+    CadVec3 corner(int i) => mesh.points[mesh.triangles[i]];
+    for (var i = 0; i < mesh.triangleCount; i++) {
+      final a = corner(3 * i), f = mesh.faces[i];
+      final area = (corner(3 * i + 1) - a).cross(corner(3 * i + 2) - a).length;
+      if (area <= size[f]) continue;
+      size[f] = area;
+      largest[f] = i;
+    }
+    for (final (f, i) in largest.indexed) {
+      if (size[f] == 0) continue;
+      final p =
+          (corner(3 * i) + corner(3 * i + 1) + corner(3 * i + 2)) * (1 / 3);
+      out[f] = _build.stepAt(p, reach: 2 * _tolerance);
+    }
+    return (mesh, out);
+  }();
+
   /// Path of the piece being edited, or of the one that the selected hole or
   /// form is in; empty for the base.
   List<int> get selected => _build.places[_step]?.path ?? const [];
@@ -537,6 +586,36 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
     );
   }
 
+  /// Whether the selected step can bend another edge, or else [error] says
+  /// what to do.
+  bool canBendAlso() {
+    if (step.shape is FlangeShape) return true;
+    refuse('Select the flange that is to bend another edge first');
+    return false;
+  }
+
+  /// Has the selected flange, or group of them, bend the edge [e] as well,
+  /// with the same sizes, and selects the group.
+  void bendAlso(SheetEdge e) {
+    if (!canBendAlso()) return;
+    final before = {for (final s in _history.steps) s.id};
+    final along = _along(SheetFlange(edge: e.edge, length: 1), e.path, e);
+    final SheetHistory next;
+    try {
+      next = _history.withEdge(
+        _step,
+        on: _build.pieceAt(e.path),
+        edge: e.edge,
+        startInset: along.startInset,
+        endInset: along.endInset,
+      );
+    } on SheetMetalException catch (e) {
+      return refuse(e.message);
+    }
+    final added = next.steps.firstWhere((s) => !before.contains(s.id)).id;
+    if (_go(next, {added})) selectGroup(_history.run(added).first);
+  }
+
   void _addFlange(List<int> parent, SheetFlange flange) {
     final index = parent.isEmpty
         ? part.flanges.length
@@ -691,8 +770,19 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
     return p;
   });
 
-  void joinCorner(SheetCorner corner, CornerJoint joint) =>
-      change((p) => p.joinCorner(corner.first, joint));
+  /// Gives each of [corners] the joint that [joint] says, as one step to undo.
+  void joinCorners(
+    List<SheetCorner> corners,
+    CornerJoint Function(CornerJoint) joint,
+  ) => change((p) {
+    for (final c in corners) {
+      p = p.joinCorner(c.first, joint(c.joint));
+    }
+    return p;
+  });
+
+  /// Where the piece that [s] made is, or null when it isn't in the part.
+  List<int>? pathOf(SheetStep s) => _build.places[s.id]?.path;
 
   void _addTo(SheetMetalPart Function(SheetMetalPart, List<int>) add) {
     final before = {for (final s in _history.steps) s.id};

@@ -414,3 +414,283 @@ class ScanSliceCommand extends CadCommand with _WorksOnScans {
     ];
   }
 }
+
+/// The parts to compare scans with.
+mixin _ComparesScans on _WorksOnScans {
+  /// Colours the scans by how far they are from the parts that show. False
+  /// when none is near.
+  Future<bool> _compare() async {
+    final made = await compareScans(
+      c.drawing,
+      [for (final (insert, _) in _scans) insert],
+      c.entities.whereType<CadInsert>().where((e) {
+        final block = c.drawing.block(e.block);
+        return block != null &&
+            block.scan == null &&
+            c.isLayerVisible(e.props.layer);
+      }),
+    );
+    if (made == null || c.command != this) return false;
+    c.comparison = made;
+    c.note(
+      s.noteScanDiffers(c.formatLength(made.half), c.formatLength(made.most)),
+    );
+    return true;
+  }
+}
+
+/// Shows how far the scans are from the parts.
+class ScanCompareCommand extends CadCommand with _WorksOnScans, _ComparesScans {
+  ScanCompareCommand(super.c);
+
+  @override
+  String get name => 'SCANCOMPARE';
+
+  @override
+  String get prompt => s.promptScanComparing;
+
+  @override
+  void started() {
+    if (c.lens == null || _scans.isEmpty) {
+      c.note(s.noteNeedsScan);
+      return finish();
+    }
+    if (c.comparison != null) {
+      // Again puts its own colours back.
+      c.comparison = null;
+      return finish();
+    }
+    unawaited(_run());
+  }
+
+  Future<void> _run() async {
+    // For the prompt to show first.
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    if (c.command != this) return;
+    final near = await _compare();
+    if (c.command != this) return;
+    c.note(near ? s.noteScanUnproven : s.noteScanNoPart);
+    finish();
+    c.settle();
+  }
+}
+
+enum _FitAsk { scan, round, thickness }
+
+/// Makes a sheet metal part that fits a scan of one, puts it where the scan
+/// is, and shows how far they are apart.
+class ScanFitCommand extends CadCommand with _WorksOnScans, _ComparesScans {
+  ScanFitCommand(super.c);
+
+  _FitAsk _ask = _FitAsk.scan;
+  bool _fitting = false;
+  bool _otherSide = false;
+  double? _thickness;
+
+  /// Half a millimetre, or a 64th of an inch.
+  late double _round = switch (c.drawing.units) {
+    CadUnits.inches => 1 / 64,
+    CadUnits.feet => 1 / 768,
+    final u => 0.5 * unitsPerMm(u),
+  };
+
+  /// Which one to fit a part to, when there are several and the click to say
+  /// so waits for the thickness.
+  CadInsert? _chosen;
+
+  @override
+  String get name => 'SCANFIT';
+
+  @override
+  String get prompt => _fitting
+      ? s.promptScanFitting
+      : switch (_ask) {
+          _FitAsk.round => s.promptScanFitRound,
+          _FitAsk.thickness => s.promptScanFitThickness,
+          _FitAsk.scan when _only == null => s.promptScanFitPick(
+            c.formatLength(_round),
+          ),
+          _FitAsk.scan => s.promptScanFit(c.formatLength(_round)),
+        };
+
+  @override
+  List<String> get keywords => _fitting || _ask != _FitAsk.scan
+      ? const []
+      : const ['Round', 'Thickness', 'Otherside'];
+
+  @override
+  bool get picksSurface => !_fitting && _ask == _FitAsk.scan;
+
+  /// The scan it is about without a click.
+  CadInsert? get _only {
+    if (_chosen != null) return _chosen;
+    final all = [for (final (insert, _) in _scans) insert];
+    final selected = all.where(c.selection.contains).toList();
+    return selected.length == 1
+        ? selected.single
+        : all.length == 1
+        ? all.single
+        : null;
+  }
+
+  @override
+  void started() {
+    if (c.lens != null && _scans.isNotEmpty) return;
+    c.note(s.noteNeedsScan);
+    finish();
+  }
+
+  @override
+  bool keyword(String k) {
+    if (keywords.isEmpty) return false;
+    switch (k) {
+      case 'R':
+        _ask = _FitAsk.round;
+      case 'T':
+        _ask = _FitAsk.thickness;
+      case 'O':
+        _otherSide = !_otherSide;
+        c.note(_otherSide ? s.noteScanOtherSideOn : s.noteScanOtherSideOff);
+      default:
+        return false;
+    }
+    return true;
+  }
+
+  @override
+  bool value(double v) {
+    if (_fitting || _ask == _FitAsk.scan) return false;
+    if (v < 0 || v == 0 && _ask == _FitAsk.thickness) return false;
+    if (_ask == _FitAsk.round) {
+      _round = v;
+    } else {
+      _thickness = v;
+    }
+    _ask = _FitAsk.scan;
+    if (_chosen case final insert?) unawaited(_fit(insert));
+    return true;
+  }
+
+  @override
+  void enter() {
+    if (_fitting) return;
+    if (_ask != _FitAsk.scan) {
+      if (_ask == _FitAsk.thickness) _thickness = null;
+      _ask = _FitAsk.scan;
+      return;
+    }
+    final insert = _only;
+    if (insert == null) return finish();
+    unawaited(_fit(insert));
+  }
+
+  @override
+  void surface(CadSceneHit hit) {
+    if (!picksSurface) return;
+    final insert = hit.place?.path.first ?? hit.item.source;
+    if (hit.item.primitive is! CadScanSkin || insert is! CadInsert) {
+      return c.note(s.noteNeedsScan);
+    }
+    unawaited(_fit(insert));
+  }
+
+  Future<void> _fit(CadInsert insert) async {
+    final scan = c.drawing.block(insert.block)?.scan;
+    final found = scanPlace(insert);
+    if (scan == null || found == null) {
+      c.note(s.noteNeedsScan);
+      return finish();
+    }
+    final (place, scale) = found;
+    _fitting = true;
+    // For the prompt to show first.
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    if (c.command != this) return;
+    final SheetFit fit;
+    try {
+      fit = await compute(_fitted, (
+        scan,
+        scale,
+        SheetFitOptions(
+          thickness: _thickness,
+          roundTo: _round,
+          otherSide: _otherSide,
+          perMillimetre: unitsPerMm(c.drawing.units),
+        ),
+      ), debugLabel: 'fitSheetMetal');
+    } on SheetFitException catch (e) {
+      if (c.command != this) return;
+      _fitting = false;
+      if (e.problem == SheetFitProblem.thicknessUnknown) {
+        c.note(s.noteScanOneSide);
+        _chosen = insert;
+        _ask = _FitAsk.thickness;
+      } else {
+        c.note(
+          e.problem == SheetFitProblem.noPart
+              ? s.noteScanNoFit
+              : s.noteScanNoSheet,
+        );
+        finish();
+      }
+      return c.settle();
+    }
+    if (c.command != this) return;
+    _put(fit, place);
+    _tell(fit);
+    await _compare();
+    if (c.command != this) return;
+    c.note(s.noteScanUnproven);
+    finish();
+    c.settle();
+  }
+
+  void _put(SheetFit fit, Frame3 place) {
+    final source = PartSource.sheetHistory(
+      SheetHistory.of(fit.part),
+      units: c.drawing.units == CadUnits.unitless
+          ? CadUnits.millimeters
+          : c.drawing.units,
+    );
+    var name = '';
+    for (var i = 1; name.isEmpty || c.drawing.block(name) != null; i++) {
+      name = 'PART$i';
+    }
+    c.session.change(
+      c.entities,
+      add: [insertAt(c.newProps, name, place.moveFrame(fit.frame))],
+      blocks: [source.block(name)!],
+      label: commandLabel(this.name, s),
+    );
+  }
+
+  /// What was found, and what is less certain about it.
+  void _tell(SheetFit fit) {
+    var holes = fit.part.holes.length;
+    void count(List<SheetFlange> flanges) {
+      for (final f in flanges) {
+        holes += f.holes.length;
+        count(f.flanges);
+      }
+    }
+
+    count(fit.part.flanges);
+    final thick = c.formatLength(fit.part.thickness);
+    c.note(switch (fit.thickness) {
+      final t? => s.noteScanFitted(
+        thick,
+        c.formatLength(t),
+        fit.bends.length,
+        holes,
+      ),
+      null => s.noteScanFittedGiven(thick, fit.bends.length, holes),
+    });
+    if (!fit.sideKnown) c.note(s.noteScanSideUnknown);
+    if (fit.leftOut > 0) c.note(s.noteScanLeftOut(fit.leftOut));
+    if (fit.gaps > 0) c.note(s.noteScanGaps(fit.gaps));
+    if (fit.edgesSeen < 0.4) c.note(s.noteScanFewEdges);
+  }
+
+  static SheetFit _fitted((CadScan, double, SheetFitOptions) of) =>
+      fitSheetMetal(of.$1.scaled(of.$2), of.$3);
+}

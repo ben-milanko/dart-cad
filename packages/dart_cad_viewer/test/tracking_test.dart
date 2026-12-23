@@ -298,6 +298,88 @@ void main() {
       while (c.zoomPrevious()) {}
       expect(c.zoomPrevious(), isFalse);
     });
+
+    test('ZOOM says what it takes', () {
+      final c = _ctl();
+      while (c.zoomPrevious()) {}
+      expect((c.commandName, c.commandPrompt), (null, null));
+      _type(c, 'Z');
+      expect(c.commandName, 'ZOOM');
+      expect(c.commandPrompt, 'Drag a box, or type a scale such as 2x');
+      expect(c.commandOptions, ['Extents', 'Object']);
+      _type(c, '2x Z');
+      expect(c.commandOptions, ['Extents', 'Previous', 'Object']);
+      _type(c, 'P');
+      expect(c.commandOptions, isEmpty);
+      // During a command its options come back afterwards.
+      _type(c, "LINE 0,0 10,0 'Z");
+      expect(c.commandName, 'ZOOM');
+      expect(c.commandOptions, ['Extents']);
+      _type(c, 'E');
+      expect(c.commandName, 'LINE');
+      expect(c.commandOptions, ['Undo']);
+    });
+
+    test('DIST says what it takes', () {
+      final c = _ctl();
+      _type(c, 'DI');
+      expect(c.commandName, 'DIST');
+      expect(c.commandPrompt, 'Specify first point');
+      expect(c.commandOptions, ['Area']);
+      c.measureTap(const Offset(100, 100));
+      expect(c.commandPrompt, 'Specify second point');
+      // A isn't ARC here.
+      _type(c, 'A');
+      expect(c.command!.name, 'AREA');
+    });
+
+    test('to the selection', () {
+      final c = _ctl();
+      _type(c, 'ZE POINT 5,5');
+      c.commandInput('');
+      _type(c, 'LINE 20,20 30,24');
+      c
+        ..commandInput('')
+        ..clearSelection();
+      final line = c.entities.whereType<CadLine>().last;
+      final point = c.entities.whereType<CadPoint>().last;
+      expect(c.zoomToSelection(), isFalse);
+      final all = c.scale;
+
+      // Selected first.
+      c.select([line]);
+      _type(c, 'Z O');
+      expect(c.tool, CadTool.select);
+      expect(c.center, const Offset(25, 22));
+      expect(c.scale, closeTo(c.viewportSize.width / 10 * 0.92, 1e-6));
+      expect(c.selection, [line]);
+      _type(c, 'ZP');
+      expect(c.scale, closeTo(all, 1e-9));
+
+      // Asked for.
+      c.clearSelection();
+      _type(c, 'ZO');
+      expect((c.commandName, c.command!.selecting), ('ZOOM', true));
+      c.select([line]);
+      c.commandInput('');
+      expect(c.command, isNull);
+      expect(c.center, const Offset(25, 22));
+
+      // A point has no size to fill the view with.
+      final near = c.scale;
+      c.select([point]);
+      _type(c, 'ZO');
+      expect(c.center, const Offset(5, 5));
+      expect(c.scale, closeTo(near, 1e-9));
+
+      // With nothing selected it can't ask during a command.
+      c.clearSelection();
+      _type(c, 'LINE 0,0 ZO');
+      expect(c.command!.name, 'LINE');
+      expect(c.history.last, 'Select objects');
+      _type(c, "'Z");
+      expect(c.commandInput('O'), isFalse);
+    });
   });
 
   testWidgets('the view draws tracking and offers the snap menu', (t) async {

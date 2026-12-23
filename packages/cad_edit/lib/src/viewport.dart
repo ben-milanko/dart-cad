@@ -250,6 +250,110 @@ CadViewport fitViewport(
   );
 }
 
+/// [v] with its view moved, and at the scale of [to], so that the model is in
+/// line in both: straight above or below each other, or side by side,
+/// whichever way they lie. The window stays. Null when they look from sides
+/// that have no such line in common, as from a corner and from the front.
+CadViewport? alignViewport(CadViewport v, CadViewport to) {
+  final (right, up, _) = v.axes;
+  final (toRight, toUp, _) = to.axes;
+  bool same(CadVec3 a, CadVec3 b) => a.dot(b) > 1 - 1e-9;
+  final columns = same(right, toRight), rows = same(up, toUp);
+  if (!columns && !rows) return null;
+  final dx = (v.center.x - to.center.x).abs();
+  final dy = (v.center.y - to.center.y).abs();
+  final beside = rows && (!columns || dx > dy);
+  final next = scaleViewport(v, to.scale);
+  // Any point of the model will do, as the axis is the same.
+  final p = to.toModel(to.center);
+  final off = next.toSheet(p) - to.toSheet(p);
+  return copyViewport(
+    next,
+    viewCenter:
+        next.viewCenter +
+        (beside ? CadVec3(0, off.y) : CadVec3(off.x, 0)) * (1 / next.scale),
+  );
+}
+
+/// [v] showing the model as [from] does: scale, direction, style, layers,
+/// lock and whether it is on. The middle of what it shows stays, and all of
+/// it when it is locked.
+CadViewport matchViewport(CadViewport v, CadViewport from) {
+  var next = v;
+  if (!v.locked) {
+    final turn = v.viewDirection.normalized() - from.viewDirection.normalized();
+    if (turn.length > 1e-9 || v.twist != from.twist) {
+      next = turnViewport(v, from.viewDirection, twist: from.twist);
+    }
+    next = scaleViewport(next, from.scale);
+  }
+  return copyViewport(
+    next,
+    style: from.style,
+    frozenLayers: from.frozenLayers,
+    locked: from.locked,
+    on: from.on,
+  );
+}
+
+/// Four viewports that fill [window] with [gap] between them: the front of
+/// [model], the box round the model, what is seen from above and from the
+/// side, and all of it from a corner. The first three are at one scale and in
+/// line with each other, so that a part can be read across them.
+///
+/// In third angle projection each view is on the side it is seen from: above
+/// over the front, the right side to the right. In [firstAngle] it is on the
+/// other one: above under the front, the left side to the right.
+List<CadViewport> fourViewports(
+  CadEntityProps props,
+  CadBounds window,
+  (CadVec3, CadVec3) model, {
+  double fullSize = 1,
+  double gap = 0,
+  bool firstAngle = false,
+}) {
+  final width = (window.width - gap) / 2, height = (window.height - gap) / 2;
+  CadViewport at(CadStandardView view, {bool right = false, bool top = false}) {
+    final empty = CadViewport(
+      props,
+      center: CadVec3(
+        right ? window.maxX - width / 2 : window.minX + width / 2,
+        top ? window.maxY - height / 2 : window.minY + height / 2,
+      ),
+      width: width,
+      height: height,
+      viewCenter: CadVec3.zero,
+      viewHeight: height,
+      viewDirection: view.direction,
+      style: CadViewStyle.hidden,
+    );
+    return fitViewport(empty, model, fullSize: fullSize);
+  }
+
+  final views = [
+    at(CadStandardView.front, top: firstAngle),
+    at(CadStandardView.top, top: !firstAngle),
+    at(
+      firstAngle ? CadStandardView.left : CadStandardView.right,
+      right: true,
+      top: firstAngle,
+    ),
+  ];
+  final scale = views.map((v) => v.scale).reduce(math.min);
+  final corner = at(
+    firstAngle ? CadStandardView.southWest : CadStandardView.southEast,
+    right: true,
+    top: !firstAngle,
+  );
+  return [
+    for (final v in views) copyViewport(v, viewHeight: height / scale),
+    // No larger than the others.
+    corner.scale > scale
+        ? copyViewport(corner, viewHeight: height / scale)
+        : corner,
+  ];
+}
+
 /// The largest of [plotScales] at which [model] fits [window].
 double _fitting(CadBounds window, CadBounds model, double fullSize) {
   if (model.isEmpty || !(model.width > 0 || model.height > 0)) return fullSize;

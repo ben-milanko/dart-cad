@@ -922,6 +922,32 @@ class _ToolButton extends StatelessWidget {
   }
 }
 
+/// What of a button lights up: a little less than takes clicks, so that two
+/// beside or under each other don't run together.
+class _Inset extends RoundedRectangleBorder {
+  const _Inset()
+    : super(borderRadius: const BorderRadius.all(Radius.circular(4)));
+
+  static const gap = 2.0;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      super.getOuterPath(rect.deflate(gap / 2), textDirection: textDirection);
+
+  @override
+  void paintInterior(
+    Canvas canvas,
+    Rect rect,
+    Paint paint, {
+    TextDirection? textDirection,
+  }) => super.paintInterior(
+    canvas,
+    rect.deflate(gap / 2),
+    paint,
+    textDirection: textDirection,
+  );
+}
+
 /// A flat button that never takes the focus from the drawing.
 class _Flat extends StatelessWidget {
   const _Flat({
@@ -941,7 +967,7 @@ class _Flat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    const radius = BorderRadius.all(Radius.circular(4));
+    const shape = _Inset();
     final button = Semantics(
       button: true,
       enabled: onTap != null,
@@ -950,14 +976,18 @@ class _Flat extends StatelessWidget {
       excludeSemantics: semanticLabel != null,
       onTap: onTap,
       child: Material(
-        type: on ? MaterialType.canvas : MaterialType.transparency,
-        color: on ? scheme.primaryContainer : null,
-        borderRadius: on ? radius : null,
-        child: InkWell(
-          canRequestFocus: false,
-          borderRadius: radius,
-          onTap: onTap,
-          child: child,
+        type: MaterialType.transparency,
+        child: Ink(
+          decoration: ShapeDecoration(
+            color: on ? scheme.primaryContainer : null,
+            shape: shape,
+          ),
+          child: InkWell(
+            canRequestFocus: false,
+            customBorder: shape,
+            onTap: onTap,
+            child: child,
+          ),
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dartcad/src/filter_dropdown.dart';
 import 'package:dartcad/src/history_tree.dart';
 import 'package:dartcad/src/part_editing.dart';
 import 'package:dartcad/src/part_editing_bar.dart';
@@ -260,6 +261,98 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await settle(t);
     expect(_editing(t).isOpen, isFalse);
+  });
+
+  testWidgets('one step bends several edges with the same options', (t) async {
+    final c = await _open(t);
+    final m = _editing(t).model!;
+
+    // It is for a flange that is there already.
+    c.runCommand('SMADDEDGE');
+    await settle(t);
+    expect(m.error, contains('Select the flange'));
+    expect(_editing(t).tool, isNull);
+
+    await _click(t, _at(t, const CadVec3(50, 64, 12)));
+    await t.tap(find.widgetWithText(OutlinedButton, 'Bend another edge'));
+    await settle(t);
+    expect(_editing(t).tool, SheetTool.addEdge);
+    // One edge after another, each a step to undo.
+    await _click(t, _at(t, const CadVec3(50, 0, 2)));
+    await _click(t, _at(t, const CadVec3(100, 30, 2)));
+    expect(_inDrawing(c).flanges.map((f) => f.edge), [2, 0, 1]);
+    expect(m.wholeGroup, isTrue);
+    expect(find.text('Flange 1 ×3'), findsWidgets);
+    // An edge that has no room for one is refused, and nothing changes.
+    await _click(t, _at(t, const CadVec3(50, 0, 2)));
+    expect(_inDrawing(c).flanges, hasLength(3));
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(t);
+    expect(_editing(t).tool, isNull);
+    c.undo();
+    await settle(t);
+    expect(_inDrawing(c).flanges, hasLength(2));
+    c.redo();
+    await settle(t);
+    await _draw(t);
+    m.selectGroup(m.history.step(1));
+    await settle(t);
+
+    // Everything one flange has is there for all of them.
+    List<SheetFlange> flanges() => _inDrawing(c).flanges;
+    Future<void> choose(String label, String to) async {
+      final row = find.ancestor(
+        of: find.text(label),
+        matching: find.byType(PanelRow),
+      );
+      await t.ensureVisible(row);
+      await settle(t);
+      await t.tap(
+        find.descendant(
+          of: row,
+          matching: find.byWidgetPredicate((w) => w is FilterDropdown),
+        ),
+      );
+      await settle(t);
+      await t.tap(find.text(to).last);
+      await settle(t);
+    }
+
+    await choose('Length from', 'Inside faces');
+    await choose('Position', 'Material inside');
+    await _enter(t, 'Offset', '3');
+    await choose('End corner', 'Edges meet');
+    await _enter(t, 'Gap', '0.5');
+    await _enter(t, 'Corner radius', '2');
+    expect(m.error, isNull);
+    for (final f in flanges()) {
+      expect(f.measure, FlangeLength.inside);
+      expect(f.position, FlangePosition.materialInside);
+      expect(f.offset, 3);
+      expect(f.cornerRadius, 2);
+    }
+    expect(
+      [for (final x in _inDrawing(c).corners) (x.joint.style, x.joint.gap)],
+      [(CornerStyle.meet, 0.5), (CornerStyle.meet, 0.5)],
+    );
+
+    // Where they differ no value shows, and a new one is for all.
+    m.step = m.history.steps[2];
+    m.updateSelected((f) => f.copyWith(length: 25, down: false));
+    m.selectGroup(m.history.step(1));
+    await settle(t);
+    final length = find.descendant(
+      of: find.ancestor(
+        of: find.text('Length'),
+        matching: find.byType(PanelRow),
+      ),
+      matching: find.byType(TextField),
+    );
+    expect(t.widget<TextField>(length).controller!.text, isEmpty);
+    expect(t.widget<TextField>(length).decoration!.hintText, '*VARIES*');
+    expect({for (final f in flanges()) f.length}, {20, 25});
+    await _enter(t, 'Length', '22');
+    expect({for (final f in flanges()) f.length}, {22});
   });
 
   testWidgets('unfolding is only for looking', (t) async {

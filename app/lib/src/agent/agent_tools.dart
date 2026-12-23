@@ -3,17 +3,21 @@ import 'dart:ui' as ui;
 
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../l10n/app_l10n.dart';
 import '../notices.dart';
+import '../parts.dart';
 import '../tools.dart';
 import 'agent_access.dart';
 import 'agent_files.dart';
 import 'agent_objects.dart';
+import 'agent_parts.dart';
 import 'agent_screen.dart';
 
 /// What an agent is told about the app when it connects.
@@ -30,7 +34,9 @@ const agentInstructions =
     'list_controls and use_control; what has no control, such as an edge in '
     'the 3D view, with use_pointer at a point in a picture of the window. '
     'Lengths are in drawing units, angles in degrees, '
-    'counter-clockwise from the x axis.';
+    'counter-clockwise from the x axis. '
+    'Sheet metal parts and solids are read and changed by their steps and '
+    'sizes with get_part and change_part.';
 
 /// What a tool answers.
 class AgentAnswer {
@@ -360,7 +366,83 @@ class AgentTools {
       },
       required: ['paths'],
     ),
+    _tool(
+      'get_part',
+      'Read a 3D part',
+      'A sheet metal part or solid of the drawing: its steps in order with '
+          'their sizes, formulas and problems, and its named sizes. Works on '
+          'solids made in nanoCAD too, when they have the shape of a sheet '
+          'metal part. Without part it lists the parts of the drawing.',
+      _getPart,
+      readOnly: true,
+      inputs: {
+        'part': _whichPart,
+        'design': {
+          'type': 'boolean',
+          'description':
+              'Also give the whole design as it is stored, for change_part. '
+              'Angles in it are in radians.',
+        },
+      },
+    ),
+    _tool(
+      'change_part',
+      'Change or make a 3D part',
+      'Changes sizes of a part, wherever the drawing shows it, with the '
+          'views and assemblies made from it. All that is asked for is one '
+          'step to undo, and nothing changes when a step would no longer '
+          'fit. With design it is made anew from that; without part this is '
+          'a new part. Read a part with design first for how that looks. '
+          'Most parts are easier to start with commands, such as EXTRUDE and '
+          'those that start with SM.',
+      _changePart,
+      inputs: {
+        'part': _whichPart,
+        'sizes': {
+          'type': 'array',
+          'items': {
+            'type': 'object',
+            'properties': {
+              'step': {'type': 'string'},
+              'size': {'type': 'string'},
+              'value': {
+                'type': ['number', 'string'],
+                'description': 'A number, or a formula such as "width / 2".',
+              },
+            },
+            'required': ['step', 'size', 'value'],
+          },
+        },
+        'named_sizes': {
+          'type': 'object',
+          'description':
+              'Named sizes to set, each to a number or formula, or to null '
+              'to take it away. They are set before sizes.',
+        },
+        'name': {'type': 'string'},
+        'material': {'type': 'string'},
+        'density': {'type': 'number', 'description': 'In g/cm³.'},
+        'design': {'type': 'object'},
+        'kind': {
+          'type': 'string',
+          'enum': [PartSource.sheetMetalKind, PartSource.solidsKind],
+          'description': 'Of a new part.',
+        },
+        'at': {
+          'type': 'array',
+          'items': {'type': 'number'},
+          'minItems': 2,
+          'maxItems': 3,
+          'description': 'Where the origin of a new part goes.',
+        },
+      },
+    ),
   ];
+
+  static const _whichPart = {
+    'type': ['integer', 'string'],
+    'description': 'The id of an object that shows it, or its part id or name.',
+  };
 
   static const _point = {
     'type': 'array',
@@ -545,15 +627,15 @@ class AgentTools {
 
   /// The command that is running, and what it waits for.
   Map<String, Object?> _running(CadViewController c) {
-    final cmd = c.command;
+    final cmd = c.command, name = c.commandName, options = c.commandOptions;
     return {
-      if (cmd != null)
+      if (name != null)
         'running': {
-          'command': cmd.name,
+          'command': name,
           'wants': c.commandPrompt,
-          if (cmd.options.isNotEmpty) 'options': cmd.options,
-          if (cmd.selecting) 'selected': c.selection.length,
-          'found': ?cmd.result,
+          if (options.isNotEmpty) 'options': options,
+          if (cmd?.selecting ?? false) 'selected': c.selection.length,
+          'found': ?cmd?.result,
         },
     };
   }
@@ -942,6 +1024,163 @@ class AgentTools {
       await _settle();
     }
     return _getState(const {});
+  }
+
+  // ---- 3D parts
+
+  /// The part that [which] names, and the solid it was recognized in.
+  (PartSource, RecognizedPart?) _part(CadViewController c, Object which) {
+    final d = c.drawing;
+    if (which is num) {
+      final e = _objects.index(c.entities)[which.toInt()];
+      if (e == null) throw AgentRefusal('There is no object $which here.');
+      if (partIn(d, [e]) case final part?) return (part, null);
+      try {
+        if (recognizePart(d, [e]) case final found?) {
+          return (found.part, found);
+        }
+      } on SheetMetalException catch (e) {
+        throw AgentRefusal('Object $which is no part: ${e.message}');
+      }
+      throw AgentRefusal('Object $which is no part.');
+    }
+    final name = '$which'.toUpperCase();
+    final named = [
+      for (final (block, part) in partsOf(d))
+        if (part.id == which ||
+            part.name.toUpperCase() == name ||
+            block.name.toUpperCase() == name)
+          part,
+    ];
+    return switch (named) {
+      [final part] => (part, null),
+      [] => throw AgentRefusal(
+        'There is no part "$which". List them with get_part.',
+      ),
+      _ => throw AgentRefusal(
+        'There are ${named.length} parts called "$which". Give one of these '
+        'part ids: ${named.map((p) => p.id).join(', ')}.',
+      ),
+    };
+  }
+
+  Future<AgentAnswer> _getPart(Map<String, dynamic> inputs) async {
+    final c = _drawing;
+    final which = inputs['part'];
+    try {
+      if (which != null) {
+        final (part, recognized) = _part(c, which as Object);
+        return AgentAnswer({
+          ...describePart(part, design: inputs['design'] == true),
+          if (recognized != null) 'made_in_another_program': true,
+        });
+      }
+    } on PartRefusal catch (e) {
+      throw AgentRefusal(e.message);
+    }
+    final here = _objects.index(c.entities);
+    return AgentAnswer({
+      'parts': [
+        for (final (block, part) in partsOf(c.drawing))
+          if (partWithId(c.drawing, part.id) != null)
+            {
+              'part': part.id,
+              'kind': part.kind,
+              'name': part.name.isEmpty ? block.name : part.name,
+              'objects': [
+                for (final MapEntry(:key, :value) in here.entries)
+                  if (value is CadInsert &&
+                      value.block.toUpperCase() == block.name.toUpperCase())
+                    key,
+              ],
+            },
+      ],
+    });
+  }
+
+  Future<AgentAnswer> _changePart(Map<String, dynamic> inputs) async {
+    _checkQuestion();
+    final w = _window, c = _drawing;
+    if (!c.editable) {
+      throw const AgentRefusal('This drawing can only be looked at.');
+    }
+    if (!keepsParts(c.drawing)) {
+      throw const AgentRefusal(
+        'A DGN drawing can\'t keep parts. Save it as DXF first.',
+      );
+    }
+    final which = inputs['part'];
+    final design = inputs['design'] as Map<String, dynamic>?;
+    if (which == null && design == null) {
+      throw const AgentRefusal('Give a part, or a design for a new one.');
+    }
+    final was = _objects.index(c.entities);
+    final String id;
+    try {
+      final (old, recognized) = which == null
+          ? (null, null)
+          : _part(c, which as Object);
+      var part = design == null
+          ? old!
+          : designPart(
+              design,
+              old: old,
+              kind: inputs['kind'] as String? ?? PartSource.sheetMetalKind,
+              units: c.drawing.units,
+            );
+      final named = inputs['named_sizes'] as Map<String, dynamic>? ?? const {};
+      final sizes = inputs['sizes'] as List? ?? const [];
+      if (named.isNotEmpty || sizes.isNotEmpty) {
+        part = changeSizes(
+          part,
+          named: {
+            for (final MapEntry(:key, :value) in named.entries)
+              key: value == null ? null : '$value',
+          },
+          sizes: [
+            for (final s in sizes.cast<Map<String, dynamic>>())
+              (
+                step: '${s['step']}',
+                size: '${s['size']}',
+                value: '${s['value']}',
+              ),
+          ],
+        );
+      }
+      part = part.copyWith(
+        name: inputs['name'] as String?,
+        material: inputs['material'] as String?,
+        density: (inputs['density'] as num?)?.toDouble(),
+      );
+      final label = appL10n(w.context).editPart;
+      if (old == null) {
+        final at = (inputs['at'] as List?)?.cast<num>();
+        keepPart(
+          c,
+          part,
+          label: label,
+          at: at == null
+              ? null
+              : CadVec3(
+                  at[0].toDouble(),
+                  at[1].toDouble(),
+                  at.length > 2 ? at[2].toDouble() : 0,
+                ),
+        );
+      } else if (!putPart(c, part, label: label, recognized: recognized)) {
+        throw const AgentRefusal('The drawing doesn\'t show that part.');
+      }
+      id = part.id;
+    } on PartRefusal catch (e) {
+      throw AgentRefusal('${e.message} Nothing was changed.');
+    }
+    await _settle();
+    final now = partWithId(c.drawing, id);
+    return AgentAnswer({
+      if (now != null) ...describePart(now),
+      ..._changes(c, was),
+      ..._besides,
+    });
   }
 
   // ---- What is on screen

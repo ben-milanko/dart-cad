@@ -2147,6 +2147,18 @@ abstract class DartCadViewerLocalizations {
   /// **'Previous'**
   String get keywordPrevious;
 
+  /// Option of ZOOM: show the whole drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Extents'**
+  String get keywordExtents;
+
+  /// Prompt of ZOOM. 2x is typed as it is, for twice as large.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a box, or type a scale such as 2x'**
+  String get promptZoom;
+
   /// Option while selecting objects: draw a line, and select what it crosses.
   ///
   /// In en, this message translates to:
@@ -4474,6 +4486,287 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Stepped section'**
   String get keywordSteppedSection;
+
+  /// Undo label for SCANFIT, which makes a sheet metal part that fits a 3D scan
+  ///
+  /// In en, this message translates to:
+  /// **'Fit part to scan'**
+  String get commandScanFit;
+
+  /// Help for SCANFIT
+  ///
+  /// In en, this message translates to:
+  /// **'Fit an editable sheet metal part to a 3D scan of one'**
+  String get helpScanFit;
+
+  /// Name of SCANCOMPARE, which colours a 3D scan by how far it is from the parts
+  ///
+  /// In en, this message translates to:
+  /// **'Compare scan with parts'**
+  String get commandScanCompare;
+
+  /// Help for SCANCOMPARE
+  ///
+  /// In en, this message translates to:
+  /// **'Show in color how far a 3D scan is from the parts'**
+  String get helpScanCompare;
+
+  /// SCANFIT option: what sizes are rounded to
+  ///
+  /// In en, this message translates to:
+  /// **'Round'**
+  String get keywordRound;
+
+  /// SCANFIT option: puts the material on the other side of the scanned faces
+  ///
+  /// In en, this message translates to:
+  /// **'Otherside'**
+  String get keywordOtherside;
+
+  /// SCANFIT prompt when there is one scan. A size of 0 means not rounded.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Enter to fit a sheet metal part to the scan, with sizes rounded to {size}'**
+  String promptScanFit(String size);
+
+  /// SCANFIT prompt when there are several scans. A size of 0 means not rounded.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the scan to fit a sheet metal part to, with sizes rounded to {size}'**
+  String promptScanFitPick(String size);
+
+  /// SCANFIT prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Type what to round sizes to, or 0 to keep them as measured'**
+  String get promptScanFitRound;
+
+  /// SCANFIT prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Type how thick the sheet is, or press Enter to measure it'**
+  String get promptScanFitThickness;
+
+  /// SCANFIT prompt while it works
+  ///
+  /// In en, this message translates to:
+  /// **'Finding flat sides, bends and holes…'**
+  String get promptScanFitting;
+
+  /// SCANCOMPARE prompt while it works
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring from the scan to the parts…'**
+  String get promptScanComparing;
+
+  /// Command line note after SCANFIT: what part it made. The measured thickness is before rounding.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet metal {thickness} thick (measured {measured}), {bends, plural, =0{no bends} =1{1 bend} other{{bends} bends}}, {holes, plural, =0{no holes} =1{1 hole} other{{holes} holes}}'**
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  );
+
+  /// Command line note after SCANFIT when the thickness was typed
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet metal {thickness} thick, {bends, plural, =0{no bends} =1{1 bend} other{{bends} bends}}, {holes, plural, =0{no holes} =1{1 hole} other{{holes} holes}}'**
+  String noteScanFittedGiven(String thickness, int bends, int holes);
+
+  /// How far a 3D scan is from the parts. Points far from any part don't count.
+  ///
+  /// In en, this message translates to:
+  /// **'Half of the scan is within {half} of the part, 95% within {most}'**
+  String noteScanDiffers(String half, String most);
+
+  /// Warning after a part was fitted to a 3D scan or compared with one, and beside the colours that show the difference
+  ///
+  /// In en, this message translates to:
+  /// **'Not proven on real scans yet. Check sizes on the real part before you make anything.'**
+  String get noteScanUnproven;
+
+  /// Command line note after SCANFIT. Otherside is an option of it and is translated as keywordOtherside.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan doesn\'t show which side the material is on. If it is wrong, undo and use Otherside.'**
+  String get noteScanSideUnknown;
+
+  /// Command line note: the SCANFIT option Otherside was turned on
+  ///
+  /// In en, this message translates to:
+  /// **'Material goes on the other side of the scan'**
+  String get noteScanOtherSideOn;
+
+  /// Command line note: the SCANFIT option Otherside was turned off
+  ///
+  /// In en, this message translates to:
+  /// **'Material goes on the likely side of the scan'**
+  String get noteScanOtherSideOff;
+
+  /// Command line note after SCANFIT
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 flat piece was} other{{count} flat pieces were}} left out, as no bend was found to join'**
+  String noteScanLeftOut(int count);
+
+  /// Command line note after SCANFIT
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 gap in the scan was} other{{count} gaps in the scan were}} filled. Check that none is a hole.'**
+  String noteScanGaps(int count);
+
+  /// Command line note after SCANFIT
+  ///
+  /// In en, this message translates to:
+  /// **'The edges of the sheet are hardly in the scan, so its outline is less certain'**
+  String get noteScanFewEdges;
+
+  /// Command line note: SCANFIT then asks for the thickness
+  ///
+  /// In en, this message translates to:
+  /// **'Only one side of the sheet is in the scan, so its thickness can\'t be measured'**
+  String get noteScanOneSide;
+
+  /// Command line note after SCANFIT
+  ///
+  /// In en, this message translates to:
+  /// **'No flat sheet found in the scan'**
+  String get noteScanNoSheet;
+
+  /// Command line note after SCANFIT
+  ///
+  /// In en, this message translates to:
+  /// **'No sheet metal part fits the scan'**
+  String get noteScanNoFit;
+
+  /// Command line note after SCANCOMPARE
+  ///
+  /// In en, this message translates to:
+  /// **'No part is near the scan'**
+  String get noteScanNoPart;
+
+  /// Legend, before a distance: the scan is this far inside of the part
+  ///
+  /// In en, this message translates to:
+  /// **'Inside'**
+  String get scanLegendInside;
+
+  /// Legend, after a distance: the scan is this far outside of the part
+  ///
+  /// In en, this message translates to:
+  /// **'Outside'**
+  String get scanLegendOutside;
+
+  /// Legend: what the gray points of a scan are
+  ///
+  /// In en, this message translates to:
+  /// **'Gray isn\'t near a part'**
+  String get scanLegendFar;
+
+  /// Command name (VIEWEDIT): change a 2D view of 3D parts.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit view'**
+  String get commandViewEdit;
+
+  /// Command list: what VIEWEDIT does.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the lines and the scale of 2D views'**
+  String get helpViewEdit;
+
+  /// Command prompt (VIEWEDIT): the views to change.
+  ///
+  /// In en, this message translates to:
+  /// **'Select 2D views'**
+  String get promptSelectViews;
+
+  /// Command prompt (VIEWEDIT): the options are Hidden lines, Tangent lines, Center lines and Scale.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to change, or press Enter to finish'**
+  String get promptEditView;
+
+  /// Command note (VIEWEDIT): what was selected holds no 2D view.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no 2D view of 3D parts among these'**
+  String get noteNoViews;
+
+  /// Command note (VIEWBASE, VIEWEDIT): lines through the middle of round holes and sides.
+  ///
+  /// In en, this message translates to:
+  /// **'Center lines will show'**
+  String get noteCenterLinesOn;
+
+  /// Command note (VIEWBASE, VIEWEDIT).
+  ///
+  /// In en, this message translates to:
+  /// **'Center lines won\'t show'**
+  String get noteCenterLinesOff;
+
+  /// Command option (VIEWBASE, VIEWEDIT): show or leave out the lines through the middle of round holes and sides.
+  ///
+  /// In en, this message translates to:
+  /// **'Center lines'**
+  String get keywordCenterLines;
+
+  /// Name of the VPORTS command, which puts four viewports on a layout: the front, top and side of the model, and all of it from a corner.
+  ///
+  /// In en, this message translates to:
+  /// **'Four views'**
+  String get commandFourViews;
+
+  /// Help text of the VPORTS command.
+  ///
+  /// In en, this message translates to:
+  /// **'Front, top, side and corner views of the model on a layout'**
+  String get helpVports;
+
+  /// Prompt of the VPORTS command for the area to fill with four viewports. The name of the projection says how they are arranged.
+  ///
+  /// In en, this message translates to:
+  /// **'First corner for the four views ({projection})'**
+  String promptFourViews(String projection);
+
+  /// Command history when VPORTS makes no viewports.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing in the model to show, or no room for the views.'**
+  String get noteNothingToShow;
+
+  /// Name of the VPALIGN command.
+  ///
+  /// In en, this message translates to:
+  /// **'Align viewports'**
+  String get commandAlignViewport;
+
+  /// Help text of the VPALIGN command.
+  ///
+  /// In en, this message translates to:
+  /// **'Line up what a viewport shows with another'**
+  String get helpVpalign;
+
+  /// Prompt of the VPALIGN command: the viewport that stays as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport to line up with'**
+  String get promptAlignViewportTo;
+
+  /// Prompt of the VPALIGN command: the viewport whose view is moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport to move into line'**
+  String get promptAlignViewport;
+
+  /// Command history when VPALIGN is used on viewports such as one from the front and one from a corner.
+  ///
+  /// In en, this message translates to:
+  /// **'These two views have no direction in common to line up.'**
+  String get noteViewportsNotInLine;
 }
 
 class _DartCadViewerLocalizationsDelegate

@@ -10,12 +10,17 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'cad_icons.dart';
+import 'filter_dropdown.dart';
+import 'flange_options.dart';
 import 'part_editing.dart';
 import 'part_sizes.dart';
 import 'part_widgets.dart';
 import 'parts.dart';
+import 'property_grid.dart';
 import 'sheet_history_list.dart';
 import 'sheet_metal_model.dart';
+import 'sheet_toolbar.dart';
 import 'solid_model.dart';
 import 'solid_editing.dart';
 import 'solids_panel.dart' show solidFields, solidKindName;
@@ -43,8 +48,9 @@ class HistoryTree extends StatefulWidget {
   final SolidEditing? solids;
 
   /// Opens a part to edit it: the last of the references, inside of the
-  /// others, at the step with the id given.
-  final void Function(List<CadInsert> path, int? step)? onEdit;
+  /// others, at the step with the id given, with a tool to go on with if any.
+  final void Function(List<CadInsert> path, int? step, [SheetTool? tool])?
+  onEdit;
 
   /// Whether [c]'s drawing has anything to list.
   static bool hasParts(CadViewController c) => _TreeState.of(c).read(c);
@@ -143,6 +149,15 @@ class _Part {
 
   bool get isRead => _designs[block] != null;
 
+  static final _meshes = Expando<TriMesh>();
+
+  /// All of it, in the coordinates of its block.
+  TriMesh mesh(CadDrawing d) {
+    // Blocks inside of it can change while it stays the same.
+    if (parts.isNotEmpty) return meshOfBlock(block, d.block);
+    return _meshes[block] ??= meshOfBlock(block, d.block);
+  }
+
   _Design design(CadDrawing d) => _designs[block] ??= _Design.of(d, path.last);
 
   /// From its block to the drawing.
@@ -222,6 +237,10 @@ class _Node {
     this.set,
     this.formula,
     this.calculate,
+    this.choice,
+    this.pick,
+    this.on,
+    this.turn,
     this.children,
   });
 
@@ -252,6 +271,17 @@ class _Node {
   /// What the size is calculated from, and what takes another formula.
   final String? formula;
   final ValueChanged<String>? calculate;
+
+  /// An option with a few choices, and what picks one of them.
+  final FlangeChoice? choice;
+  final ValueChanged<int>? pick;
+
+  /// An option that is on or off, and what changes that.
+  final bool? on;
+  final ValueChanged<bool>? turn;
+
+  /// Whether there is something in its row to change.
+  bool get hasField => set != null || pick != null || turn != null;
 
   /// Null when it can't have any.
   final List<_Node> Function()? children;
@@ -308,6 +338,8 @@ class _HistoryTreeState extends State<HistoryTree> {
     if (identical(old.controller, c)) return;
     old.controller.removeListener(_changed);
     _TreeState.of(old.controller).filter.removeListener(_filtered);
+    old.controller.highlight.value = null;
+    _over = null;
     c.addListener(_changed);
     _state.filter.addListener(_filtered);
     _problem = null;
@@ -320,6 +352,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     widget.editing?.removeListener(_editingChanged);
     widget.solids?.removeListener(_editingChanged);
     _state.filter.removeListener(_filtered);
+    c.highlight.value = null;
     _scroll.dispose();
     super.dispose();
   }
@@ -347,6 +380,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     } else if (edited) {
       _outline();
     }
+    if (_over != null) _light();
   }
 
   /// Whether what is chosen here is in what is selected.
@@ -365,8 +399,10 @@ class _HistoryTreeState extends State<HistoryTree> {
     }
   }
 
-  _Part? get _chosenPart {
-    final key = _state.chosen;
+  _Part? get _chosenPart => _partOf(_state.chosen);
+
+  /// The part that the row [key] is of or under.
+  _Part? _partOf(String? key) {
     if (key == null) return null;
     return _all()
         .where((p) => key == p.key || key.startsWith('${p.key}:'))
@@ -528,6 +564,7 @@ class _HistoryTreeState extends State<HistoryTree> {
       _follow(key);
     }
     _outline();
+    if (_over != null) _light();
     setState(() {});
   }
 
@@ -536,6 +573,68 @@ class _HistoryTreeState extends State<HistoryTree> {
     if ('${_state.chosen}:'.startsWith('$key:')) return;
     _state.chosen = key;
     _reveal();
+  }
+
+  // --- what is pointed at ---
+
+  /// The row under the mouse, by [_Node.key].
+  String? _over;
+
+  void _point(String? key) {
+    if (key == _over) return;
+    _over = key;
+    _light();
+  }
+
+  void _light() {
+    final part = _over == null ? null : _partOf(_over);
+    final what = part == null || _isHidden(part) ? null : _lit(part, _over!);
+    c.highlight.value = what == null || what.isEmpty ? null : what;
+  }
+
+  /// What the row [key] of [part] is about: its step, or all of the part.
+  CadHighlight _lit(_Part part, String key) {
+    final matrix = part.matrix(c.drawing);
+    if (key != part.key) {
+      if (_stepOf(part, key) case final node?) {
+        final design = part.design(c.drawing);
+        final CadHighlight own;
+        final Frame3 frame;
+        if (node.solid case final at?) {
+          final m = _editedSolids(part) ?? design.solids!;
+          own = m.highlightOf(at.solid, at.step);
+          frame = m.source.frame;
+        } else {
+          final m = _edited(part) ?? design.sheet!;
+          own = m.highlightOf(node.run);
+          frame = m.source.frame;
+        }
+        CadVec3 at(CadVec3 p) => matrix.map(frame.movePoint(p));
+        List<List<CadVec3>> all(List<List<CadVec3>> rows) => [
+          for (final row in rows) [for (final p in row) at(p)],
+        ];
+        return CadHighlight(
+          triangles: [for (final p in own.triangles) at(p)],
+          areas: all(own.areas),
+          lines: all(own.lines),
+        );
+      }
+    }
+    final TriMesh mesh;
+    final m = _edited(part);
+    if (m != null && m.fold != 1) {
+      // Shown unfolded, which the drawing knows nothing of.
+      mesh = m.mesh().moved(m.source.frame);
+    } else {
+      mesh = part.mesh(c.drawing);
+    }
+    final points = [for (final p in mesh.points) matrix.map(p)];
+    return CadHighlight(
+      triangles: [for (final i in mesh.triangles) points[i]],
+      lines: [
+        for (final (a, b) in mesh.creases()) [points[a], points[b]],
+      ],
+    );
   }
 
   // --- from here to the drawing ---
@@ -577,7 +676,7 @@ class _HistoryTreeState extends State<HistoryTree> {
     }
     final List<List<CadVec3>> lines;
     if (node.solid case final at?) {
-      lines = _linesOf(design.solids!, at);
+      lines = design.solids!.highlightOf(at.solid, at.step).lines;
     } else {
       final m = design.sheet!;
       _select(m, node);
@@ -590,33 +689,17 @@ class _HistoryTreeState extends State<HistoryTree> {
     ];
   }
 
-  /// The edges of what a step of a solid adds or takes away, or none for one
-  /// that rounds or cuts edges.
-  static List<List<CadVec3>> _linesOf(SolidModel m, _SolidStep at) {
-    if (_isBlend(at.step)) return const [];
-    final path = [at.solid, ...at.step.path];
-    final solid = at.step.feature.build();
-    final frames = [
-      for (var i = path.length - 1; i > 0; i--) m.at(path.sublist(0, i)).frame,
-    ];
-    return [
-      for (final e in solid.edges)
-        if (!solid.seams.contains(e))
-          [
-            for (final p in m.lineOf(e))
-              frames.fold(p, (p, frame) => frame.movePoint(p)),
-          ],
-    ];
-  }
-
   /// The step of [part] that is chosen, or that has the size or the sketch
   /// that is.
-  _Node? _chosenStep(_Part part) => _nodesOf(part)
+  _Node? _chosenStep(_Part part) => _stepOf(part, _state.chosen);
+
+  /// The step of [part] that the row [key] is of or under, if it is.
+  _Node? _stepOf(_Part part, String? key) => _nodesOf(part)
       .expand(_withAll)
       .where(
         (n) =>
             (n.run.isNotEmpty || n.solid != null) &&
-            '${_state.chosen}:'.startsWith('${n.key}:'),
+            '$key:'.startsWith('${n.key}:'),
       )
       .lastOrNull;
 
@@ -839,6 +922,20 @@ class _HistoryTreeState extends State<HistoryTree> {
           () => _edit(part, (m) => m.rollBack(null)),
           icon: Icons.unfold_more,
         ),
+      if (edit != null &&
+          _canEdit &&
+          node.run.isNotEmpty &&
+          node.run.every(
+            (s) => switch (s.shape) {
+              FlangeShape(:final flange) => flange.line == null,
+              _ => false,
+            },
+          ))
+        CadMenuItem(
+          l.sheetAddEdge,
+          () => edit(part.path, node.run.first.id, SheetTool.addEdge),
+          leading: const CadIcon(CadGlyph.addEdge),
+        ),
       if (edit != null && _canEdit && design?.source != null)
         CadMenuItem(
           l.historyEditPart,
@@ -988,6 +1085,9 @@ class _HistoryTreeState extends State<HistoryTree> {
       last: end != null && m.history.steps[end - 1].id == run.last.id,
       children: () {
         final sketch = all ? null : sketchSizes(l, m, step);
+        final options = run.every((s) => s.shape is FlangeShape)
+            ? flangeOptions(l, m, run)
+            : const <FlangeOption>[];
         final sizes = [
           ...sheetSizes(l, m, run),
           if (step.shape case CutShape(:final cut) when !all)
@@ -1017,9 +1117,22 @@ class _HistoryTreeState extends State<HistoryTree> {
                   : () => _sizeNodes(p, '$key:sketch', sketch, edit),
             ),
           ..._sizeNodes(p, key, sizes, edit),
+          for (final o in options)
+            if (o.main) _optionNode(p, '$key:', o, edit),
+          if (options.isNotEmpty)
+            _Node(
+              '$key:options',
+              l.sheetEdgeOptions,
+              part: p,
+              icon: Icons.tune,
+              children: () => [
+                for (final o in options)
+                  if (!o.main) _optionNode(p, '$key:options:', o, edit),
+              ],
+            ),
           // What the program that made it called the rest.
           for (final (i, s) in step.sizes.indexed)
-            if (sizes.isEmpty)
+            if (sizes.isEmpty && options.isEmpty)
               _Node(
                 '$key:given$i',
                 s.name,
@@ -1033,28 +1146,63 @@ class _HistoryTreeState extends State<HistoryTree> {
     );
   }
 
+  _Node _optionNode(
+    _Part p,
+    String under,
+    FlangeOption o,
+    void Function(void Function(SheetMetalModel)) edit,
+  ) => switch (o) {
+    FlangeNumber(:final size, :final name) => _sizeNode(
+      p,
+      '$under$name',
+      size,
+      edit,
+    ),
+    FlangeChoice(:final choices, :final chosen, :final set) => _Node(
+      '$under${o.label}',
+      o.label,
+      part: p,
+      choice: o,
+      detail: chosen == null ? appL10n(context).varies : choices[chosen],
+      pick: _canEdit ? (i) => edit((m) => set(m, i)) : null,
+    ),
+    FlangeToggle(:final value, :final set) => _Node(
+      '$under${o.label}',
+      o.label,
+      part: p,
+      on: value,
+      turn: _canEdit ? (v) => edit((m) => set(m, v)) : null,
+    ),
+  };
+
   List<_Node> _sizeNodes<M>(
     _Part p,
     String under,
     List<PartSize<M>> sizes,
     void Function(void Function(M)) edit,
   ) => [
-    for (final (i, s) in sizes.indexed)
-      _Node(
-        '$under:size$i',
-        s.label,
-        part: p,
-        value: s.value,
-        set: _canEdit ? (v) => edit((m) => s.set(m, v)) : null,
-        formula: s.formula,
-        calculate: switch (s.setFormula) {
-          final calculate? when _canEdit => (typed) => edit(
-            (m) => calculate(m, typed),
-          ),
-          _ => null,
-        },
-      ),
+    for (final (i, s) in sizes.indexed) _sizeNode(p, '$under:size$i', s, edit),
   ];
+
+  _Node _sizeNode<M>(
+    _Part p,
+    String key,
+    PartSize<M> s,
+    void Function(void Function(M)) edit,
+  ) => _Node(
+    key,
+    s.label,
+    part: p,
+    value: s.value,
+    set: _canEdit ? (v) => edit((m) => s.set(m, v)) : null,
+    formula: s.formula,
+    calculate: switch (s.setFormula) {
+      final calculate? when _canEdit => (typed) => edit(
+        (m) => calculate(m, typed),
+      ),
+      _ => null,
+    },
+  );
 
   /// What can be changed about [s], as on the page of solids.
   List<PartSize<M>> _solidSizes<M>(
@@ -1278,7 +1426,7 @@ class _HistoryTreeState extends State<HistoryTree> {
   }
 
   static double _heightOf(_Node n, CadDensity sizes) =>
-      n.set == null ? sizes.row : math.max(sizes.row, sizes.field);
+      !n.hasField ? sizes.row : math.max(sizes.row, sizes.field);
 
   @override
   Widget build(BuildContext context) {
@@ -1289,6 +1437,8 @@ class _HistoryTreeState extends State<HistoryTree> {
     final sizes = CadDensity.of(context);
     final filter = _state.filter;
     final rows = _rows();
+    // A row that goes says nothing about the mouse.
+    if (_over != null && !rows.any((r) => r.$1.key == _over)) _point(null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1444,11 +1594,30 @@ class _HistoryTreeState extends State<HistoryTree> {
               child: NumberField(
                 key: ValueKey(node.key),
                 label: node.label,
-                value: node.value!,
+                value: node.value,
                 onSubmit: set,
                 formula: node.formula,
                 onFormula: node.calculate,
               ),
+            )
+          else if (node.pick case final pick?)
+            SizedBox(
+              width: sizes.dense ? 124 : 160,
+              child: FilterDropdown<int>(
+                key: ValueKey(node.key),
+                value: node.choice!.chosen,
+                hint: appL10n(context).varies,
+                choices: [
+                  for (final (i, text) in node.choice!.choices.indexed)
+                    DropdownChoice(i, text),
+                ],
+                onChanged: pick,
+              ),
+            )
+          else if (node.turn case final turn?)
+            SizedBox(
+              width: sizes.dense ? 124 : 160,
+              child: OnOff(value: node.on!, onChanged: turn),
             )
           else if (node.detail ??
                   (node.value == null ? null : _number.format(node.value))
@@ -1533,7 +1702,7 @@ class _HistoryTreeState extends State<HistoryTree> {
       onAcceptWithDetails: (d) => _move(d.data, node),
       builder: (context, over, _) => line(over.isNotEmpty),
     );
-    return !movable
+    final shown = !movable
         ? target
         : Draggable<_Node>(
             data: node,
@@ -1547,5 +1716,14 @@ class _HistoryTreeState extends State<HistoryTree> {
             ),
             child: target,
           );
+    return MouseRegion(
+      // Another row in its place is one the mouse has yet to enter.
+      key: ValueKey('row ${node.key}'),
+      onEnter: (_) => _point(node.key),
+      onExit: (_) {
+        if (_over == node.key) _point(null);
+      },
+      child: shown,
+    );
   }
 }

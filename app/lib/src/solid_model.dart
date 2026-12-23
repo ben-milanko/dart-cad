@@ -811,6 +811,66 @@ class SolidModel extends ChangeNotifier with NamedSizes {
     ];
   }
 
+  /// What [step] of solid number [solid] made, to light up in the view: what
+  /// it adds or takes away, or the faces where it rounded or cut edges.
+  CadHighlight highlightOf(int solid, SolidStep step) {
+    final f = step.feature, path = [solid, ...step.path];
+    if (f.isOut) return const CadHighlight();
+    try {
+      final blend = step.combined == null && f.kind.isBlend;
+      final around = _around(path), mesh = meshOf(f);
+      final made = blend ? _newFaces(mesh, meshOf(f.parts.single)) : null;
+      final built = blend ? null : f.build();
+      return CadHighlight(
+        triangles: [
+          for (final (i, p) in mesh.triangles.indexed)
+            if (made?.contains(mesh.faces[i ~/ 3]) ?? true)
+              around.movePoint(mesh.points[p]),
+        ],
+        lines: [
+          if (built != null)
+            for (final e in built.edges)
+              if (!built.seams.contains(e))
+                [for (final p in lineOf(e)) around.movePoint(p)],
+        ],
+      );
+    } on SolidException {
+      return const CadHighlight();
+    }
+  }
+
+  /// The faces of [mesh] that aren't in [before], or part of one there.
+  Set<int> _newFaces(TriMesh mesh, TriMesh before) {
+    final faces = <int, List<int>>{};
+    for (var i = 0; i < mesh.triangleCount; i++) {
+      (faces[mesh.faces[i]] ??= []).add(i);
+    }
+    // Round faces are made of flat ones, not the same in both.
+    final near = 0.05 * unitsPerMm(units);
+    CadVec3 at(TriMesh m, int i) => m.points[m.triangles[i]];
+    bool isNew(int i) {
+      final p =
+          (at(mesh, 3 * i) + at(mesh, 3 * i + 1) + at(mesh, 3 * i + 2)) *
+          (1 / 3);
+      for (var j = 0; j < 3 * before.triangleCount; j += 3) {
+        final (a, b, c) = (at(before, j), at(before, j + 1), at(before, j + 2));
+        if (_awayFrom(p, a, b, c) < near) return false;
+      }
+      return true;
+    }
+
+    // Next to what was there a rounding is all but on it, so one place says
+    // little; a few spread over the face are enough.
+    return {
+      for (final MapEntry(key: face, value: all) in faces.entries)
+        if ([
+          for (var n = 0; n < math.min(8, all.length); n++)
+            all[n * all.length ~/ math.min(8, all.length)],
+        ].any(isNew))
+          face,
+    };
+  }
+
   /// How far [p] is from the triangle [a], [b], [c].
   static double _awayFrom(CadVec3 p, CadVec3 a, CadVec3 b, CadVec3 c) {
     final n = (b - a).cross(c - a);
