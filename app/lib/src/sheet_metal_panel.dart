@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +9,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'bend_rule_fields.dart';
 import 'cad_icons.dart';
+import 'flange_options.dart';
 import 'filter_dropdown.dart';
 import 'lasercut.dart';
 import 'named_sizes.dart';
@@ -22,7 +22,7 @@ import 'solids_panel.dart';
 /// which of [sizesOf] a formula typed there is for.
 typedef _NumberRow = Widget Function(
   String label,
-  double value,
+  double? value,
   ValueChanged<double> set, {
   Object? key,
   String? size,
@@ -33,6 +33,8 @@ class SheetMetalPanel extends StatelessWidget {
   const SheetMetalPanel(
     this.m, {
     super.key,
+    required this.addingEdge,
+    required this.onAddEdge,
     required this.onSketch,
     required this.onProfile,
   });
@@ -40,13 +42,17 @@ class SheetMetalPanel extends StatelessWidget {
   final SheetMetalModel m;
   final VoidCallback onSketch, onProfile;
 
+  /// Waits for clicks on more edges for the selected flange to bend, or stops
+  /// that when it does already, as [addingEdge] says.
+  final VoidCallback onAddEdge;
+  final bool addingEdge;
+
   @override
   Widget build(BuildContext context) {
     final l = appL10n(context);
     final theme = Theme.of(context);
     final part = m.part;
     final flat = m.flat;
-    final corners = part.corners;
     final number = NumberFormat.decimalPatternDigits(
       locale: l.localeName,
       decimalDigits: m.units == CadUnits.inches ? 4 : 2,
@@ -59,7 +65,7 @@ class SheetMetalPanel extends StatelessWidget {
     final base = m.history.steps.first;
     Widget field(
       String label,
-      double value,
+      double? value,
       ValueChanged<double> set, {
       Object? key,
       String? size,
@@ -69,7 +75,7 @@ class SheetMetalPanel extends StatelessWidget {
       value,
       set,
       key: ValueKey((label, key)),
-      formula: (of ?? m.step).formulas[size],
+      formula: value == null ? null : (of ?? m.step).formulas[size],
       onFormula: size == null
           ? null
           : (typed) => m.setFormula(size, typed, of: of?.id),
@@ -136,10 +142,17 @@ class SheetMetalPanel extends StatelessWidget {
           SheetHistoryList(
             m,
             details: (step) => switch (step.shape) {
-              _ when m.wholeGroup => _group(l, step, number, field, row),
+              _ when m.wholeGroup => _group(
+                context,
+                l,
+                step,
+                number,
+                field,
+                row,
+              ),
               BaseShape() => [_sketchButton(context, l)],
-              FlangeShape(:final flange) => [
-                ..._flange(context, flange, corners, field, row),
+              FlangeShape() => [
+                ..._flange(context, [step], field, row),
                 if (m.contains(step)) _sketchButton(context, l),
               ],
               HoleShape(:final outline) => _hole(
@@ -281,6 +294,7 @@ class SheetMetalPanel extends StatelessWidget {
   /// The sizes that everything in the selected group has in common, to change
   /// all of them at once, and those that came with [step] to read.
   List<Widget> _group(
+    BuildContext context,
     AppLocalizations l,
     SheetStep step,
     NumberFormat format,
@@ -311,37 +325,9 @@ class SheetMetalPanel extends StatelessWidget {
     }
 
     if (shapes.every((s) => s is FlangeShape)) {
-      final flanges = [for (final s in shapes.cast<FlangeShape>()) s.flange];
-      if (flanges.any((f) => f.jog != null || f.line != null)) return given;
-      SheetShape Function(SheetShape, double) flange(
-        SheetFlange Function(SheetFlange, double) apply,
-      ) =>
-          (s, v) => FlangeShape(apply((s as FlangeShape).flange, v));
-      if (flanges.every((f) => f.measure == flanges.first.measure)) {
-        number(
-          l.propLength,
-          'length',
-          flanges,
-          (f) => f.length,
-          flange((f, v) => f.withLength(v)),
-        );
-      }
-      number(
-        l.propAngle,
-        'angle',
-        flanges,
-        (f) => f.angle * 180 / math.pi,
-        flange((f, v) => f.copyWith(angle: v * math.pi / 180)),
-      );
-      number(
-        l.propRadius,
-        'radius',
-        flanges,
-        (f) => f.radius ?? m.part.radius,
-        flange((f, v) => f.copyWith(radius: v)),
-      );
-      // They have the same names as those that can be changed.
-      return fields.isEmpty ? given : fields;
+      final options = _flange(context, m.history.run(step.id), field, row);
+      // They have the same names as those that came with the step.
+      return options.isEmpty ? given : options;
     } else if (shapes.every((s) => s is HoleShape)) {
       final sizes = [
         for (final s in shapes.cast<HoleShape>()) HoleSize.of(s.outline),
@@ -732,84 +718,19 @@ class SheetMetalPanel extends StatelessWidget {
     ];
   }
 
+  /// The options of the flanges that [run] makes: the selected one, or all in
+  /// its group.
   List<Widget> _flange(
     BuildContext context,
-    SheetFlange f,
-    List<SheetCorner> corners,
+    List<SheetStep> run,
     _NumberRow field,
     Widget Function(String, Widget) row,
   ) {
     final l = appL10n(context);
-    // Empty while it isn't in the part, and so in no corner.
-    final path = m.selected;
-    final key = m.step.id;
-    Widget number(
-      String label,
-      String size,
-      double value,
-      SheetFlange Function(double) apply,
-    ) => field(
-      label,
-      value,
-      (v) => m.updateSelected((_) => apply(v)),
-      key: key,
-      size: size,
-    );
-    Widget pick<T>(
-      String label,
-      T value,
-      Map<T, String> options,
-      ValueChanged<T> set,
-    ) => row(
-      label,
-      FilterDropdown<T>(
-        value: value,
-        choices: [
-          for (final MapEntry(key: v, value: text) in options.entries)
-            DropdownChoice(v, text),
-        ],
-        onChanged: set,
-      ),
-    );
-    Widget choice<T>(
-      String label,
-      T value,
-      Map<T, String> options,
-      SheetFlange Function(T) apply,
-    ) => pick(label, value, options, (v) => m.updateSelected((_) => apply(v)));
-
-    // How this flange meets its neighbor, where it is the [first] or the
-    // second of the two.
-    List<Widget> corner(SheetCorner c, {required bool first}) => [
-      pick(first ? l.sheetEndCorner : l.sheetStartCorner, c.joint.style, {
-        CornerStyle.open: l.sheetCornerOpen,
-        CornerStyle.meet: l.sheetCornerMeet,
-        (first ? CornerStyle.firstOver : CornerStyle.secondOver):
-            l.sheetCornerCovers,
-        (first ? CornerStyle.secondOver : CornerStyle.firstOver):
-            l.sheetCornerCovered,
-      }, (v) => m.joinCorner(c, CornerJoint(style: v, gap: c.joint.gap))),
-      if (c.joint.style != CornerStyle.open)
-        field(
-          l.sheetGap,
-          c.joint.gap,
-          (v) => m.joinCorner(c, CornerJoint(style: c.joint.style, gap: v)),
-          key: '$key $first',
-        ),
-    ];
-    // A closed corner sets the angle of the side in place of the miter.
-    bool closed(bool first) => corners.any(
-      (c) =>
-          _same(first ? c.first : c.second, path) &&
-          c.joint.style != CornerStyle.open,
-    );
-
-    final jog = f.jog;
-    // A shape of its own has no miters, and one way to measure it.
-    // Drawn in its sketch, it follows the sizes it has without one.
-    final shaped = f.outline != null && !f.sketched;
-    final line = f.line;
-    final driven = line != null;
+    final options = flangeOptions(l, m, run);
+    if (options.isEmpty) return const [];
+    final driven = (run.first.shape as FlangeShape).flange.line != null;
+    final key = run.length > 1 ? 'group ${run.first.id}' : run.first.id;
     return [
       if (driven)
         Padding(
@@ -818,147 +739,54 @@ class SheetMetalPanel extends StatelessWidget {
             l.sheetProfileDrives,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-        ),
-      if (jog != null)
-        number(l.propHeight, 'jog', jog, (v) => f.copyWith(jog: v)),
-      if (!driven) number(l.propLength, 'length', f.length, f.withLength),
-      if (jog == null && !shaped && !driven)
-        choice(l.sheetMeasure, f.measure, {
-          FlangeLength.outside: l.sheetMeasureOutside,
-          FlangeLength.tangent: l.sheetMeasureTangent,
-        }, (v) => f.copyWith(measure: v)),
-      if (!driven)
-        number(
-          l.propAngle,
-          'angle',
-          f.angle * 180 / math.pi,
-          (v) => f.copyWith(angle: v * math.pi / 180),
-        ),
-      if (line == null || m.part.profile?.rounds(line) != true)
-        number(
-          l.propRadius,
-          'radius',
-          f.radius ?? m.part.radius,
-          (v) => f.copyWith(radius: v),
-        ),
-      if (!driven)
-        choice(l.sheetDirection, f.down, {
-          false: l.sheetUp,
-          true: l.sheetDown,
-        }, (v) => f.copyWith(down: v)),
-      if (jog != null)
-        choice(
-          l.propPosition,
-          f.position == FlangePosition.bendOutside,
-          {false: l.sheetJogKeeps, true: l.sheetJogAdds},
-          (v) => f.copyWith(
-            position: v
-                ? FlangePosition.bendOutside
-                : FlangePosition.materialInside,
-          ),
         )
-      else if (!driven)
-        choice(l.propPosition, f.position, {
-          FlangePosition.bendOutside: l.sheetBendOutside,
-          FlangePosition.materialOutside: l.sheetMaterialOutside,
-          FlangePosition.materialInside: l.sheetMaterialInside,
-        }, (v) => f.copyWith(position: v)),
-      number(
-        l.sheetStartInset,
-        'startInset',
-        f.startInset,
-        (v) => f.copyWith(startInset: v),
-      ),
-      number(
-        l.sheetEndInset,
-        'endInset',
-        f.endInset,
-        (v) => f.copyWith(endInset: v),
-      ),
-      for (final c in corners)
-        if (_same(c.second, path)) ...corner(c, first: false),
-      if (jog == null && !shaped && !closed(false))
-        number(
-          l.sheetStartMiter,
-          'startMiter',
-          f.startMiter * 180 / math.pi,
-          (v) => f.copyWith(startMiter: _miter(v)),
+      else
+        Padding(
+          padding: panelInsets(context),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: addingEdge
+                ? FilledButton.tonalIcon(
+                    onPressed: onAddEdge,
+                    icon: const CadIcon(CadGlyph.addEdge),
+                    label: Text(l.sheetClickEdge),
+                  )
+                : OutlinedButton.icon(
+                    onPressed: onAddEdge,
+                    icon: const CadIcon(CadGlyph.addEdge),
+                    label: Text(l.sheetAddEdge),
+                  ),
+          ),
         ),
-      for (final c in corners)
-        if (_same(c.first, path)) ...corner(c, first: true),
-      if (jog == null && !shaped && !closed(true))
-        number(
-          l.sheetEndMiter,
-          'endMiter',
-          f.endMiter * 180 / math.pi,
-          (v) => f.copyWith(endMiter: _miter(v)),
-        ),
-      if (!shaped)
-        number(
-          l.sheetCornerRadius,
-          'cornerRadius',
-          f.cornerRadius,
-          (v) => f.copyWith(cornerRadius: v),
-        ),
-      choice(
-        l.sheetRelief,
-        f.relief.shape,
-        {
-          ReliefShape.none: l.sheetReliefNone,
-          ReliefShape.rectangular: l.sheetReliefRectangular,
-          ReliefShape.obround: l.sheetReliefRound,
+      for (final o in options)
+        switch (o) {
+          FlangeNumber(:final size, :final name) => field(
+            o.label,
+            size.value,
+            (v) => size.set(m, v),
+            key: '$key $name',
+            size: size.setFormula == null ? null : name,
+          ),
+          FlangeChoice(:final choices, :final chosen, :final set) => row(
+            o.label,
+            FilterDropdown<int>(
+              value: chosen,
+              hint: l.varies,
+              choices: [
+                for (final (i, text) in choices.indexed)
+                  DropdownChoice(i, text),
+              ],
+              onChanged: (i) => set(m, i),
+            ),
+          ),
+          FlangeToggle(:final value, :final set) => PanelToggle(
+            o.label,
+            value,
+            (v) => set(m, v),
+          ),
         },
-        (v) => f.copyWith(
-          relief: BendRelief(
-            shape: v,
-            width: f.relief.width,
-            depth: f.relief.depth,
-          ),
-        ),
-      ),
-      if (f.relief.shape != ReliefShape.none) ...[
-        number(
-          l.sheetReliefWidth,
-          'reliefWidth',
-          f.relief.width ?? m.part.thickness,
-          (v) => f.copyWith(
-            relief: BendRelief(
-              shape: f.relief.shape,
-              width: v,
-              depth: f.relief.depth,
-            ),
-          ),
-        ),
-        number(
-          l.sheetReliefDepth,
-          'reliefDepth',
-          f.relief.depth ?? m.part.thickness + (f.radius ?? m.part.radius),
-          (v) => f.copyWith(
-            relief: BendRelief(
-              shape: f.relief.shape,
-              width: f.relief.width,
-              depth: v,
-            ),
-          ),
-        ),
-      ],
-      PanelToggle(
-        l.sheetUnbend,
-        f.unbent,
-        (v) => m.updateSelected((f) => f.copyWith(unbent: v)),
-      ),
     ];
   }
-
-  /// Degrees to radians, for an angle that narrows or widens a flange.
-  static double _miter(double degrees) {
-    if (!(degrees.abs() < 90)) {
-      throw SheetMetalException('A miter is less than 90 degrees');
-    }
-    return degrees * math.pi / 180;
-  }
-
-  static bool _same(List<int> a, List<int> b) => listEquals(a, b);
 
   static (CadVec3, CadVec3) _extents(Loop loop) {
     final b = CadBounds();

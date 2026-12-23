@@ -121,6 +121,11 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
 
   void _use(SheetTool tool) {
     if (tool.onEdge) {
+      if (tool == SheetTool.addEdge) {
+        if (!_m.canBendAlso()) return;
+        // That is one of the flange that gets another.
+        _view.selected = null;
+      }
       if (_view.selected case final e?) {
         _useOn(tool, e);
       } else {
@@ -146,7 +151,8 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
   }
 
   void _useOn(SheetTool tool, SheetEdge e) {
-    _tool = null;
+    // Any number of edges can follow each other.
+    if (tool != SheetTool.addEdge) _tool = null;
     _m.useOn(tool, e);
     _view.selected = null;
   }
@@ -320,6 +326,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
           if (_m.part.corners.every((c) => c.joint.style != CornerStyle.open))
             SheetTool.corners,
           if (_m.bendToStiffen == null) SheetTool.stiffener,
+          if (_m.step.shape is! FlangeShape) SheetTool.addEdge,
         },
         onTool: _use,
       ),
@@ -335,6 +342,8 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
       ),
       panel: SheetMetalPanel(
         _m,
+        addingEdge: _tool == SheetTool.addEdge,
+        onAddEdge: () => _use(SheetTool.addEdge),
         onSketch: _editSketch,
         onProfile: () => editSheetProfile(context, _m),
       ),

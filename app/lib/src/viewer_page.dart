@@ -1462,8 +1462,9 @@ class _ViewerPageState extends State<ViewerPage>
   Future<void> _editFromTree(
     CadViewController c,
     List<CadInsert> path,
-    int? step,
-  ) async {
+    int? step, [
+    SheetTool? tool,
+  ]) async {
     final inside = path.sublist(0, path.length - 1);
     var here = false;
     try {
@@ -1484,6 +1485,8 @@ class _ViewerPageState extends State<ViewerPage>
       await _openPart(c, of: path.last, recognize: true);
       return;
     }
+    // Not one that was waiting already, which would stop.
+    if (tool != null && _editing!.tool != tool) _editing!.use(tool);
     _showProperties();
     _focusCanvas();
   }
@@ -2174,6 +2177,11 @@ class _ViewerPageState extends State<ViewerPage>
   /// field: a list or a button in a panel keeps the focus once it is used.
   KeyEventResult _onPageKey(FocusNode node, KeyEvent e) {
     final keys = HardwareKeyboard.instance;
+    // The drawing leaves keys held with Cmd, Ctrl or Alt to the page.
+    if (!_inTextField() &&
+        (_tab?.commandLine.currentState?.handleErase(e) ?? false)) {
+      return KeyEventResult.handled;
+    }
     if (e is! KeyDownEvent ||
         _controller == null ||
         _compact ||
@@ -2712,7 +2720,7 @@ class _ViewerPageState extends State<ViewerPage>
             controller: c,
             editing: _editing,
             solids: _solidEditing,
-            onEdit: (path, step) => _editFromTree(c, path, step),
+            onEdit: (path, step, [tool]) => _editFromTree(c, path, step, tool),
           ),
         ),
       if (tab.assembly case final assembly?)

@@ -914,6 +914,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sheetMeasureTangent => 'Biegungsende';
 
   @override
+  String get sheetMeasureInside => 'Innenflächen';
+
+  @override
+  String get sheetBendOffset => 'Versatz';
+
+  @override
+  String get sheetEdgeOptions => 'Kantenoptionen';
+
+  @override
+  String get sheetAddEdge => 'Weitere Kante biegen';
+
+  @override
   String sheetHole(int number) {
     return 'Loch $number';
   }

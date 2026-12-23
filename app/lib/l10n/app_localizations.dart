@@ -1604,6 +1604,30 @@ abstract class AppLocalizations {
   /// **'End of bend'**
   String get sheetMeasureTangent;
 
+  /// Length measured from where the inside faces of the plate and the flange would meet.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside faces'**
+  String get sheetMeasureInside;
+
+  /// Number field: how much further out, or in when negative, the bend is than its position puts it.
+  ///
+  /// In en, this message translates to:
+  /// **'Offset'**
+  String get sheetBendOffset;
+
+  /// Row in the tree of parts that opens to the less common settings of a flange: where its length is measured from, its position, insets, corners and relief.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge options'**
+  String get sheetEdgeOptions;
+
+  /// Sheet metal tool and button: the selected flange also bends the edges clicked next, with the same sizes.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend another edge'**
+  String get sheetAddEdge;
+
   /// List entry: a hole in a sheet metal piece.
   ///
   /// In en, this message translates to:

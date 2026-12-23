@@ -910,6 +910,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sheetMeasureTangent => 'Fine della piega';
 
   @override
+  String get sheetMeasureInside => 'Facce interne';
+
+  @override
+  String get sheetBendOffset => 'Offset';
+
+  @override
+  String get sheetEdgeOptions => 'Opzioni del bordo';
+
+  @override
+  String get sheetAddEdge => 'Piega un altro bordo';
+
+  @override
   String sheetHole(int number) {
     return 'Foro $number';
   }

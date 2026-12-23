@@ -455,6 +455,7 @@ final _all = <AppTool>[
   AppTool('SMNEW', CadGlyph.newSheetMetal, label: (l) => l.sheetNewPart),
   AppTool('SMSKETCH', CadGlyph.sheetSketch, label: (l) => l.sketchEdit),
   AppTool('SMFLANGE', CadGlyph.flange, label: (l) => l.sheetAddFlange),
+  AppTool('SMADDEDGE', CadGlyph.addEdge, label: (l) => l.sheetAddEdge),
   AppTool('SMHEM', CadGlyph.hem, label: (l) => l.sheetAddHem),
   AppTool('SMJOG', CadGlyph.jog, label: (l) => l.sheetAddJog),
   AppTool('SMBEND', CadGlyph.bend, label: (l) => l.sheetAddBend),
