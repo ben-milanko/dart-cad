@@ -64,6 +64,7 @@ export 'src/solid_outline.dart';
 export 'src/solid_pull.dart';
 export 'src/solid_shell.dart';
 export 'src/solid_sweep.dart' hide sweepInPieces;
+export 'src/iges_read.dart' show isIges, readIges;
 export 'src/sat_read.dart' show isSat, readSat;
 export 'src/step.dart';
 export 'src/step_read.dart';

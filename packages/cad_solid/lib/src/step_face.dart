@@ -179,6 +179,13 @@ class StepFaceMesher {
         return null;
       } else if (_area(spots) > 0) {
         outer.add(spots);
+      } else if (_area(spots) <
+          -0.999 *
+              (s.periodU ?? double.infinity) *
+              (s.periodV ?? double.infinity)) {
+        // Round both ways, along the two seams. There is nothing outside it,
+        // so it was written the wrong way round.
+        outer.add(spots.reversed.toList());
       } else {
         holes.add(spots);
       }

@@ -29,7 +29,7 @@
       }
     }
   },
-  "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8, STEP, SAT, PDF",
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8, STEP, IGES, SAT, PDF",
   "@supportedFormats": {
     "description": "Start screen hint on phones: the formats the app reads. Keep the format names."
   },
@@ -207,7 +207,7 @@
       }
     }
   },
-  "notADrawing": "Not a DWG, DXF, DGN, STEP, SAT or PDF file",
+  "notADrawing": "Not a DWG, DXF, DGN, STEP, IGES, SAT or PDF file",
   "@notADrawing": {
     "description": "Reason a file cannot be opened."
   },
@@ -232,7 +232,7 @@
       }
     }
   },
-  "dropToOpen": "Drop a DWG, DXF, DGN, STEP, SAT or PDF file to open it",
+  "dropToOpen": "Drop a DWG, DXF, DGN, STEP, IGES, SAT or PDF file to open it",
   "@dropToOpen": {
     "description": "Shown while a file is dragged over the window."
   },
@@ -3311,13 +3311,13 @@
   "@solidSquareEnd": {
     "description": "Tick box of a smooth loft: its sides end square to the highest outline."
   },
-  "stepAdd": "Add a STEP or SAT file",
+  "stepAdd": "Add a STEP, IGES or SAT file",
   "@stepAdd": {
-    "description": "Tool that adds the 3D parts in a STEP or SAT file to the open drawing, and the label of the undo step"
+    "description": "Tool that adds the 3D parts in a STEP, IGES or SAT file to the open drawing, and the label of the undo step"
   },
-  "stepFileType": "STEP and SAT files",
+  "stepFileType": "STEP, IGES and SAT files",
   "@stepFileType": {
-    "description": "Names the file type in the open dialog for STEP and SAT files, two formats for 3D parts"
+    "description": "Names the file type in the open dialog for STEP, IGES and SAT files, three formats for 3D parts"
   },
   "blockNameTaken": "There is already a block with that name.",
   "@blockNameTaken": {
