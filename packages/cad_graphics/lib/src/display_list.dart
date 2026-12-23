@@ -612,21 +612,20 @@ class CadDisplayList {
               if (p.isShown(include)) p,
           ];
     if (candidates.length < 50) return boundsWhere(include);
-    final xs = <double>[], ys = <double>[];
+    final xs = Float64List(candidates.length), ys = Float64List(xs.length);
+    var n = 0;
     for (final p in candidates) {
       final b = p.bounds;
       if (b.isEmpty) continue;
-      xs.add((b.minX + b.maxX) / 2);
-      ys.add((b.minY + b.maxY) / 2);
+      xs[n] = (b.minX + b.maxX) / 2;
+      ys[n++] = (b.minY + b.maxY) / 2;
     }
-    if (xs.isEmpty) return boundsWhere(include);
-    xs.sort();
-    ys.sort();
-    final lo = ((1 - fraction) / 2 * (xs.length - 1)).round();
-    final hi = xs.length - 1 - lo;
+    if (n == 0) return boundsWhere(include);
+    final lo = ((1 - fraction) / 2 * (n - 1)).round();
+    final hi = n - 1 - lo;
     final core = CadBounds()
-      ..add(xs[lo], ys[lo])
-      ..add(xs[hi], ys[hi]);
+      ..add(_nth(xs, n, lo), _nth(ys, n, lo))
+      ..add(_nth(xs, n, hi), _nth(ys, n, hi));
     final out = CadBounds()..addBounds(core);
     for (final p in candidates) {
       final b = p.bounds;
@@ -639,5 +638,36 @@ class CadDisplayList {
       }
     }
     return out;
+  }
+
+  /// What would be at [k] if the first [n] of [a] were sorted. Puts them in
+  /// another order, but doesn't sort them: this runs after every edit.
+  static double _nth(Float64List a, int n, int k) {
+    var low = 0, high = n - 1;
+    while (low < high) {
+      final x = a[low], y = a[(low + high) >> 1], z = a[high];
+      final middle = math.max(math.min(x, y), math.min(math.max(x, y), z));
+      var i = low, j = high;
+      while (i <= j) {
+        while (a[i] < middle) {
+          i++;
+        }
+        while (a[j] > middle) {
+          j--;
+        }
+        if (i > j) break;
+        final t = a[i];
+        a[i++] = a[j];
+        a[j--] = t;
+      }
+      if (k <= j) {
+        high = j;
+      } else if (k >= i) {
+        low = i;
+      } else {
+        break;
+      }
+    }
+    return a[k];
   }
 }
