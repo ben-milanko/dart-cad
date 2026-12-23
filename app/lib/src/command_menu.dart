@@ -26,7 +26,7 @@ List<Widget> commandMenuItems(
   if (cmd == null) return const [];
   final l = appL10n(context);
   final s = cadL10n(context);
-  final options = cmd.options;
+  final options = c.commandOptions;
 
   Widget item(String label, VoidCallback act, [IconData? icon]) =>
       CadMenuItem(label, () {

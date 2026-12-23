@@ -2085,6 +2085,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get toolCoordinates => '座標値';
 
   @override
+  String get toolCalculator => '計算機';
+
+  @override
   String get toolFind => '検索';
 
   @override
@@ -2317,6 +2320,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get historyShow => '表示';
+
+  @override
+  String get scanAdd => '3Dスキャンを追加';
+
+  @override
+  String get scanFileType => '3Dスキャン';
+
+  @override
+  String get ribbonScans => '3Dスキャン';
 
   @override
   String get agents => 'AI エージェント (MCP)';

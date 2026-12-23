@@ -409,6 +409,8 @@
   "helpDonut": "Anel ou disco preenchido",
   "helpList": "Mostrar camada, posição e tamanho de objetos",
   "helpId": "Mostrar as coordenadas de um ponto",
+  "helpCal": "Fazer um cálculo",
+  "promptExpression": "Digite um cálculo",
   "keywordHorizontal": "Horizontal",
   "keywordVertical": "Vertical",
   "keywordBisect": "Bissetriz",

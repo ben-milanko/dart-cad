@@ -2087,6 +2087,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get toolCoordinates => '좌표';
 
   @override
+  String get toolCalculator => '계산기';
+
+  @override
   String get toolFind => '찾기';
 
   @override
@@ -2319,6 +2322,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get historyShow => '표시';
+
+  @override
+  String get scanAdd => '3D 스캔 추가';
+
+  @override
+  String get scanFileType => '3D 스캔';
+
+  @override
+  String get ribbonScans => '3D 스캔';
 
   @override
   String get agents => 'AI 에이전트(MCP)';

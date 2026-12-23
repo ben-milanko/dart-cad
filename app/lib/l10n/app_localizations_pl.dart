@@ -2165,6 +2165,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get toolCoordinates => 'Współrzędne';
 
   @override
+  String get toolCalculator => 'Kalkulator';
+
+  @override
   String get toolFind => 'Znajdź';
 
   @override
@@ -2402,6 +2405,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get historyShow => 'Pokaż';
+
+  @override
+  String get scanAdd => 'Dodaj skan 3D';
+
+  @override
+  String get scanFileType => 'Skany 3D';
+
+  @override
+  String get ribbonScans => 'Skany 3D';
 
   @override
   String get agents => 'Agenci AI (MCP)';
