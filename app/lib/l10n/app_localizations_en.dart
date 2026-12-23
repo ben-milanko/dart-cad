@@ -2283,6 +2283,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paperNoLines => 'No lines were found. Try the edge darkness.';
 
   @override
+  String get sheetAddStiffener => 'Stiffener';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Stiffener $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Distance along bend';
+
+  @override
+  String get sheetStiffenerLength => 'Length of each side';
+
+  @override
+  String get ribbonModify3d => 'Modify in 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Rotate about line';
+
+  @override
   String get namedSizes => 'Named sizes';
 
   @override
@@ -4571,6 +4591,26 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get paperNoLines => 'No lines were found. Try the edge darkness.';
 
   @override
+  String get sheetAddStiffener => 'Stiffener';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Stiffener $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Distance along bend';
+
+  @override
+  String get sheetStiffenerLength => 'Length of each side';
+
+  @override
+  String get ribbonModify3d => 'Modify in 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Rotate about line';
+
+  @override
   String get namedSizes => 'Named sizes';
 
   @override
@@ -6857,6 +6897,26 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get paperNoLines => 'No lines were found. Try the edge darkness.';
+
+  @override
+  String get sheetAddStiffener => 'Stiffener';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Stiffener $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Distance along bend';
+
+  @override
+  String get sheetStiffenerLength => 'Length of each side';
+
+  @override
+  String get ribbonModify3d => 'Modify in 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Rotate about line';
 
   @override
   String get namedSizes => 'Named sizes';

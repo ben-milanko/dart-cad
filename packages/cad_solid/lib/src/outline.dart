@@ -126,6 +126,28 @@ Loop halfTurns(Loop loop) => [
       }(),
 ];
 
+/// The side of an outline from [a] to [b] as a free curve.
+BSpline sideCurve(CadPolylineVertex a, CadPolylineVertex b) {
+  if (a is SplineVertex) return a.curve;
+  final from = CadVec3(a.x, a.y), to = CadVec3(b.x, b.y);
+  if (a.bulge == 0) return BSpline(1, const [0, 0, 1, 1], [from, to]);
+  // In two halves, as one can't go half way round.
+  final arc = OutlineArc(a, b), w = math.cos(arc.sweep / 4);
+  CadVec3 at(double k, double r) => arc.center + arc.direction(k) * r;
+  return BSpline(
+    2,
+    const [0, 0, 0, 0.5, 0.5, 1, 1, 1],
+    [
+      from,
+      at(0.25, arc.radius / w),
+      at(0.5, arc.radius),
+      at(0.75, arc.radius / w),
+      to,
+    ],
+    [1, w, 1, w, 1],
+  );
+}
+
 /// The edge along [curve] once [place] has put it in space, from corner to
 /// corner.
 SolidEdge splineEdge(

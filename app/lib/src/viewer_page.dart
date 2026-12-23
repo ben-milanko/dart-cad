@@ -858,10 +858,8 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         n: _openSolids,
       for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
       'PLAN': _closeScene,
-      for (final n in ['ASSEMBLY', '3DALIGN', '3DAL'])
-        n: () => _openAssembly(AssemblyMode.fit),
-      for (final n in ['3DMOVE', '3M'])
-        n: () => _openAssembly(AssemblyMode.drag),
+      'ASSEMBLY': () => _openAssembly(AssemblyMode.fit),
+      'ASSEMBLYMOVE': () => _openAssembly(AssemblyMode.drag),
       for (final n in ['INTERFERE', 'INF'])
         n: () => _openAssembly()?.checkClashes(),
       for (final n in ['VSCURRENT', 'VS', 'SHADEMODE', 'VISUALSTYLES'])
@@ -4302,8 +4300,10 @@ class _ToolHint extends StatelessWidget {
                       'Δx ${c.formatMeasurement(m.dx)}   '
                       'Δy ${c.formatMeasurement(m.dy)}   '
                       '${c.formatAngle(m.angleDegrees)}',
-          CadTool.measure when c.measureFrom != null =>
+          CadTool.measure when c.measureFrom != null => [
+            if (c.measuredFrom case final spot?) ?c.spotText(spot),
             touch ? l.hintMeasureSecondTap : l.hintMeasureSecondClick,
+          ].join('  ·  '),
           CadTool.measure =>
             touch ? l.hintMeasureFirstTap : l.hintMeasureFirstClick,
         };

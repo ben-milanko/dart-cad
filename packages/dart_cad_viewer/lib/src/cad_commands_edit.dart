@@ -306,10 +306,10 @@ class DivideCommand extends CadCommand {
 
 /// ALIGN: up to three pairs of points, each on the objects and where it is
 /// to go. After two pairs the objects can also be scaled to fit.
-class AlignCommand extends _SelectionCommand {
+class AlignCommand extends _SpaceCommand {
   AlignCommand(super.c);
 
-  final _from = <Offset>[], _to = <Offset>[];
+  final _from = <CadVec3>[], _to = <CadVec3>[];
   bool _askScale = false;
 
   @override
@@ -334,16 +334,12 @@ class AlignCommand extends _SelectionCommand {
   List<String> get keywords => _askScale ? const ['Yes', 'No'] : const [];
 
   @override
-  Offset? get base =>
+  CadVec3? get baseInSpace =>
       !selecting && _from.length > _to.length ? _from.last : null;
 
-  static List<(double, double)> _pairs(Iterable<Offset> ps) => [
-    for (final p in ps) (p.dx, p.dy),
-  ];
-
-  CadMatrix? _matrix({bool scale = false, Offset? last}) => alignment(
-    _pairs(_from.take(_to.length + (last == null ? 0 : 1))),
-    _pairs([..._to, ?last]),
+  CadMatrix? _matrix({bool scale = false, CadVec3? last}) => alignmentInSpace(
+    [..._from.take(_to.length + (last == null ? 0 : 1))],
+    [..._to, ?last],
     scale: scale,
   );
 
@@ -354,7 +350,7 @@ class AlignCommand extends _SelectionCommand {
   }
 
   @override
-  void point(Offset p) {
+  void place(CadVec3 p) {
     if (_askScale) return;
     if (_from.length == _to.length) {
       // The same point again gives no direction.
@@ -388,7 +384,7 @@ class AlignCommand extends _SelectionCommand {
   @override
   CadMatrix? previewMatrix(Offset cursor) {
     if (_from.isEmpty) return null;
-    if (_from.length > _to.length) return _matrix(last: cursor);
+    if (_from.length > _to.length) return _matrix(last: _cursor(cursor));
     return _matrix();
   }
 
@@ -397,8 +393,8 @@ class AlignCommand extends _SelectionCommand {
     for (final (i, p) in _from.indexed)
       CadLine(
         c.newProps,
-        start: _v(p),
-        end: _v(i < _to.length ? _to[i] : cursor),
+        start: p,
+        end: i < _to.length ? _to[i] : _cursor(cursor),
       ),
   ];
 }

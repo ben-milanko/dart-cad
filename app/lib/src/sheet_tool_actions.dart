@@ -9,6 +9,8 @@ extension SheetToolActions on SheetMetalModel {
   /// shape of the part, which is for the window to do.
   bool use(SheetTool tool) {
     switch (tool) {
+      case SheetTool.stiffener:
+        addStiffener();
       case SheetTool.corners:
         closeCorners();
       case SheetTool.roundHole:

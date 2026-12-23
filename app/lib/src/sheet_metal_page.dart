@@ -323,6 +323,7 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
         disabled: {
           if (_m.part.corners.every((c) => c.joint.style != CornerStyle.open))
             SheetTool.corners,
+          if (_m.bendToStiffen == null) SheetTool.stiffener,
         },
         onTool: _use,
       ),

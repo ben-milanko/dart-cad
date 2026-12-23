@@ -2301,6 +2301,26 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune ligne trouvée. Modifiez la noirceur des bords.';
 
   @override
+  String get sheetAddStiffener => 'Raidisseur';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Raidisseur $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Distance le long du pli';
+
+  @override
+  String get sheetStiffenerLength => 'Longueur de chaque côté';
+
+  @override
+  String get ribbonModify3d => 'Modifier en 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Rotation autour d\'une droite';
+
+  @override
   String get namedSizes => 'Cotes nommées';
 
   @override

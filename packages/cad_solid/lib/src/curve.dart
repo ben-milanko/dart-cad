@@ -135,6 +135,58 @@ class SplineCurve extends Curve3 {
   SplineCurve moved(Frame3 m) => SplineCurve(spline.map(m.movePoint));
 }
 
+/// A line that winds about the [axis]' Z axis, as a free curve that is as
+/// close to it as makes no difference. Its parameter is the angle in radians.
+class HelixCurve extends SplineCurve {
+  const HelixCurve(super.spline, this.axis);
+
+  /// Winds round from X towards Y [turns] times while it goes up by [height],
+  /// at a distance from the axis that goes from [radius] to [topRadius]
+  /// (evenly; the same unless given). The other way round when [leftHand].
+  factory HelixCurve.of({
+    required double radius,
+    double? topRadius,
+    required double height,
+    required double turns,
+    bool leftHand = false,
+    Frame3 frame = Frame3.world,
+  }) {
+    final all = 2 * math.pi * turns, n = (all / 0.15).ceil();
+    final up = height / all, out = ((topRadius ?? radius) - radius) / all;
+    final side = leftHand ? -1.0 : 1.0;
+    final times = [for (var i = 0; i <= n; i++) all * i / n];
+    return HelixCurve(
+      BSpline.through(
+        [times],
+        [
+          [
+            for (final t in times)
+              () {
+                final c = math.cos(t),
+                    s = math.sin(t) * side,
+                    r = radius + out * t;
+                final e = frame.x * c + frame.y * s;
+                final f = frame.y * (c * side) - frame.x * (s * side);
+                return (
+                  frame.origin + e * r + frame.z * (up * t),
+                  e * out + f * r + frame.z * up,
+                  f * (2 * out) - e * r,
+                );
+              }(),
+          ],
+        ],
+      ),
+      frame,
+    );
+  }
+
+  final Frame3 axis;
+
+  @override
+  HelixCurve moved(Frame3 m) =>
+      HelixCurve(spline.map(m.movePoint), m.moveFrame(axis));
+}
+
 /// Where two surfaces cross, when that is no line, circle or ellipse.
 ///
 /// Holds points along the curve; the ones between are found on demand by

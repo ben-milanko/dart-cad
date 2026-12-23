@@ -241,6 +241,18 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   }
 
   @override
+  (CadVec3, CadVec3) ray(Offset screen) {
+    final at = facing(screen), back = _camera.backAxis;
+    final eye = _eye;
+    return (
+      at,
+      eye == null
+          ? back
+          : (_camera.target + back * (eye / _camera.scale) - at).normalized(),
+    );
+  }
+
+  @override
   Offset? onPlane(Offset screen, double height) {
     final at = facing(screen), back = _camera.backAxis;
     final eye = _eye;
@@ -354,6 +366,22 @@ class CadSceneController extends ChangeNotifier implements CadLens {
         ]);
       }
     }
+  }
+
+  @override
+  bool get taken => _tool != null;
+
+  @override
+  CadBox? boxOf(Iterable<CadEntity> es) {
+    final o = scene.origin;
+    CadBox? box;
+    for (final i in es.expand(_itemsOf)) {
+      if (i.isEmpty || !_shows(i)) continue;
+      final (low, high) = i.box;
+      final b = CadBox(low + o, high + o);
+      box = box == null ? b : box | b;
+    }
+    return box;
   }
 
   @override
@@ -675,6 +703,25 @@ class CadSceneController extends ChangeNotifier implements CadLens {
 
   (CadScene, int, CadSceneItem, (CadVec3, CadVec3))? _circleOf;
   CadSceneCircle? _circle;
+
+  @override
+  CadSceneFace? faceOf(CadSceneHit hit) {
+    final face = hit.face;
+    if (face == null) return null;
+    // Anywhere on a face it is the same one.
+    final key = (scene, scene.moves, hit.item);
+    final last = _face;
+    if (key == _faceOf &&
+        last != null &&
+        last.triangles.contains(hit.triangle)) {
+      return last;
+    }
+    _faceOf = key;
+    return _face = sceneFaceOf(scene, hit.item, face);
+  }
+
+  (CadScene, int, CadSceneItem)? _faceOf;
+  CadSceneFace? _face;
 
   /// The point in space of what is seen at [at], or null.
   CadVec3? pointAt(Offset at) => pick(at, reach: 0)?.point;

@@ -2289,6 +2289,26 @@ class AppLocalizationsNl extends AppLocalizations {
       'Er zijn geen lijnen gevonden. Pas de donkerte van de rand aan.';
 
   @override
+  String get sheetAddStiffener => 'Verstijving';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Verstijving $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Afstand langs de zetting';
+
+  @override
+  String get sheetStiffenerLength => 'Lengte van elke zijde';
+
+  @override
+  String get ribbonModify3d => 'Wijzigen in 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Roteren om een lijn';
+
+  @override
   String get namedSizes => 'Benoemde maten';
 
   @override

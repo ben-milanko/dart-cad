@@ -2106,4 +2106,98 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return 'Tra le superfici $length';
   }
+
+  @override
+  String get helpMove3d =>
+      'Spostare oggetti in qualsiasi direzione, anche in alto e in basso';
+
+  @override
+  String get helpRotate3d =>
+      'Ruotare oggetti attorno a un asse passante per un punto';
+
+  @override
+  String get helpRotateAxis =>
+      'Ruotare oggetti attorno a una retta qualsiasi nello spazio';
+
+  @override
+  String get helpScale3d => 'Scalare oggetti rispetto a un punto nello spazio';
+
+  @override
+  String get helpMirror3d => 'Specchiare oggetti rispetto a un piano qualsiasi';
+
+  @override
+  String get helpArray3d =>
+      'Copiare oggetti in righe, colonne e livelli, o attorno a un asse';
+
+  @override
+  String get promptAxisThrough => 'Specificare un punto sull\'asse';
+
+  @override
+  String get promptAxisCurve => 'Selezionare una linea, un cerchio o un arco';
+
+  @override
+  String get promptAxisDirection => 'Specificare la direzione dell\'asse';
+
+  @override
+  String get promptAngleOrStart =>
+      'Specificare angolo di rotazione o punto iniziale';
+
+  @override
+  String get promptPlaneFirst =>
+      'Specificare primo punto sul piano di simmetria';
+
+  @override
+  String get promptPlaneSecond =>
+      'Specificare secondo punto sul piano di simmetria';
+
+  @override
+  String get promptPlaneThird =>
+      'Specificare terzo punto sul piano di simmetria';
+
+  @override
+  String get promptPlaneThrough => 'Specificare un punto sul piano';
+
+  @override
+  String get promptPlaneFacing =>
+      'Specificare un punto verso cui è rivolto il piano';
+
+  @override
+  String get promptPlaneObject =>
+      'Selezionare un cerchio, un arco, una polilinea piana o una faccia';
+
+  @override
+  String get promptArrayType => 'Specificare il tipo di serie';
+
+  @override
+  String get promptArrayLevels => 'Immettere numero di livelli <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Specificare la distanza tra i livelli';
+
+  @override
+  String get promptArrayTurn => 'Ruotare le copie?';
+
+  @override
+  String get noteNoAxis => 'L\'oggetto non ha un asse';
+
+  @override
+  String get noteNoPlane => 'L\'oggetto non è piano';
+
+  @override
+  String get keywordXaxis => 'Asse X';
+
+  @override
+  String get keywordYaxis => 'Asse Y';
+
+  @override
+  String get keywordZaxis => 'Asse Z';
+
+  @override
+  String get keywordFree => 'Libero';
+
+  @override
+  String get keywordView => 'Vista';
+
+  @override
+  String get keywordPolar => 'Polare';
 }

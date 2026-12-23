@@ -2073,4 +2073,94 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return 'Між поверхнями $length';
   }
+
+  @override
+  String get helpMove3d =>
+      'Переміщення об’єктів у будь-якому напрямку, зокрема вгору та вниз';
+
+  @override
+  String get helpRotate3d =>
+      'Поворот об’єктів навколо осі, що проходить через точку';
+
+  @override
+  String get helpRotateAxis =>
+      'Поворот об’єктів навколо будь-якої прямої в просторі';
+
+  @override
+  String get helpScale3d => 'Масштабування об’єктів відносно точки в просторі';
+
+  @override
+  String get helpMirror3d =>
+      'Дзеркальне відображення об’єктів у будь-якій площині';
+
+  @override
+  String get helpArray3d =>
+      'Копіювання об’єктів рядками, стовпцями та рівнями або навколо осі';
+
+  @override
+  String get promptAxisThrough => 'Точка на осі';
+
+  @override
+  String get promptAxisCurve => 'Виберіть відрізок, коло або дугу';
+
+  @override
+  String get promptAxisDirection => 'Напрямок осі';
+
+  @override
+  String get promptAngleOrStart => 'Кут повороту або початкова точка';
+
+  @override
+  String get promptPlaneFirst => 'Перша точка площини відображення';
+
+  @override
+  String get promptPlaneSecond => 'Друга точка площини відображення';
+
+  @override
+  String get promptPlaneThird => 'Третя точка площини відображення';
+
+  @override
+  String get promptPlaneThrough => 'Точка на площині';
+
+  @override
+  String get promptPlaneFacing => 'Точка, до якої звернена площина';
+
+  @override
+  String get promptPlaneObject =>
+      'Виберіть коло, дугу, плоску полілінію або грань';
+
+  @override
+  String get promptArrayType => 'Тип масиву';
+
+  @override
+  String get promptArrayLevels => 'Кількість рівнів <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Відстань між рівнями';
+
+  @override
+  String get promptArrayTurn => 'Повертати копії?';
+
+  @override
+  String get noteNoAxis => 'Цей об’єкт не має осі';
+
+  @override
+  String get noteNoPlane => 'Цей об’єкт не плоский';
+
+  @override
+  String get keywordXaxis => 'Вісь X';
+
+  @override
+  String get keywordYaxis => 'Вісь Y';
+
+  @override
+  String get keywordZaxis => 'Вісь Z';
+
+  @override
+  String get keywordFree => 'Вільно';
+
+  @override
+  String get keywordView => 'Вигляд';
+
+  @override
+  String get keywordPolar => 'Круговий';
 }

@@ -151,10 +151,11 @@ void main() {
         const FormShape(
           SheetLouvre(x: 1, y: 2, length: 20, width: 5, depth: 2, radius: 1),
         ),
-        const FoldShape(SheetFold(edge: 0, distance: 5, radius: 1)),
+        FoldShape(SheetFold(edge: 0, distance: 5, radius: 1)),
         FormShape(
           SheetBead.straight(x: 1, y: 2, length: 20, width: 5, depth: 2),
         ),
+        const StiffenerShape(SheetStiffener(position: 5, width: 4, length: 9)),
       ]) {
         final sizes = sizesOf(shape);
         expect(sizes, isNotEmpty);

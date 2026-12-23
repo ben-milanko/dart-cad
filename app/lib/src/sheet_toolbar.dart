@@ -12,6 +12,7 @@ enum SheetTool {
   hem('SMHEM', onEdge: true),
   jog('SMJOG', onEdge: true),
   bend('SMBEND', onEdge: true),
+  stiffener('SMSTIFFENER'),
   corners('SMCORNERS'),
   roundHole('SMHOLE'),
   rectangularHole('SMCUTOUT'),

@@ -161,7 +161,7 @@ void main() {
     );
     // In the way too: the hole in the wall.
     expect(h.build().errors.keys, [6]);
-    h = h.reshape(6, const FoldShape(SheetFold(edge: 2, distance: 6)));
+    h = h.reshape(6, FoldShape(const SheetFold(edge: 2, distance: 6)));
     expect(ids(h), [0, 1, 2, 3, 4, 5, 6]);
 
     // What the bend turned up, and the hole on it.
@@ -218,7 +218,7 @@ void main() {
     expect(cut.loops().first.curves, loops);
     expect(
       part
-          .reshape(1, const FoldShape(SheetFold(edge: -1, distance: 5)))
+          .reshape(1, FoldShape(const SheetFold(edge: -1, distance: 5)))
           .suppress(1, false)
           .build()
           .errors,
@@ -419,8 +419,8 @@ void main() {
       const SheetStep(
         id: 9,
         on: 1,
-        name: 'Stiffener 1',
-        shape: OtherShape('stiffener', data: {'a': 1}),
+        name: 'Gusset 1',
+        shape: OtherShape('gusset', data: {'a': 1}),
         sizes: [
           SheetSize('Length', 20, expression: 'L/2'),
           SheetSize('Angle', math.pi),
