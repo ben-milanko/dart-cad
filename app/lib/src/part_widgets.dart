@@ -470,7 +470,9 @@ class PanelNumber extends StatelessWidget {
   });
 
   final String label;
-  final double value;
+
+  /// See [NumberField.value].
+  final double? value;
   final ValueChanged<double> onSubmit;
 
   /// See [NumberField.formula].
@@ -509,7 +511,10 @@ class NumberField extends StatefulWidget {
   });
 
   final String label;
-  final double value;
+
+  /// Null when what it is for has different ones: a new number is then for
+  /// all of them.
+  final double? value;
   final ValueChanged<double> onSubmit;
 
   /// What [value] is calculated from. It takes the number's place while the
@@ -540,7 +545,7 @@ class _NumberFieldState extends State<NumberField> {
   /// language, like the other fields a value is typed in.
   String get _shown {
     if (widget.formula case final f? when _focus.hasFocus) return f;
-    final s = widget.value.toStringAsFixed(4);
+    final s = widget.value?.toStringAsFixed(4) ?? '';
     return s.replaceFirst(RegExp(r'\.?0+$'), '');
   }
 
@@ -630,6 +635,7 @@ class _NumberFieldState extends State<NumberField> {
                 ? propertyField(context)
                 : const InputDecoration(isDense: true))
             .copyWith(
+              hintText: widget.value == null ? appL10n(context).varies : null,
               prefix: widget.formula == null
                   ? null
                   : Tooltip(

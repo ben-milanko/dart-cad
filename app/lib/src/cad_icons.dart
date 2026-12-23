@@ -191,6 +191,7 @@ enum CadGlyph {
   newSheetMetal,
   sheetSketch,
   flange,
+  addEdge,
   hem,
   jog,
   bend,
