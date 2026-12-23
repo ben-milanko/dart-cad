@@ -3970,6 +3970,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 outline drawn} other{{count} outlines drawn}} on the layer Scan slice'**
   String noteScanCut(int count);
+
+  /// Said when sheet metal parts were asked to be scaled, which would change their thickness.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet metal isn\'t scaled: change its dimensions instead'**
+  String get noteSheetMetalSize;
 }
 
 class _DartCadViewerLocalizationsDelegate

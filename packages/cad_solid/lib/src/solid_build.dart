@@ -123,6 +123,9 @@ void _positive(Map<String, double> sizes) {
 /// and outwards for a negative one; holes get wider as the outside gets
 /// narrower.
 ///
+/// With a [lean] it goes sideways as well, by that much of the frame's X and
+/// Y for each step up. It can't have a taper too.
+///
 /// Throws a [SolidException] when outlines cross themselves or each other,
 /// or would on the way to the far end.
 Solid extrude(
@@ -130,12 +133,27 @@ Solid extrude(
   double height, {
   List<Loop> holes = const [],
   double taper = 0,
+  CadVec3 lean = CadVec3.zero,
   Frame3 frame = Frame3.world,
 }) {
   if (height == 0 || !height.isFinite) {
     throw const SolidException('The height must not be zero.');
   }
-  final loops = checkedOutlines(outer, holes);
+  final leans = lean.x != 0 || lean.y != 0;
+  if (leans) {
+    if (taper != 0) {
+      throw const SolidException(
+        'An extrusion can be slanted or have a taper, but not both.',
+      );
+    }
+    // At a grazing angle the sides are too thin to tell apart.
+    if (!(CadVec3(lean.x, lean.y).length < 100)) {
+      throw const SolidException('The extrusion is too close to flat.');
+    }
+  }
+  final loops = [
+    for (final l in checkedOutlines(outer, holes)) leans ? thirdTurns(l) : l,
+  ];
   final base = height > 0
       ? frame
       : Frame3(frame.at(0, 0, height), frame.x, frame.y, frame.z);
@@ -150,6 +168,18 @@ Solid extrude(
             taper,
             Frame3(frame.origin, frame.x, frame.y * -1, frame.z * -1),
           );
+  }
+  if (leans) {
+    // Drawn on the frame's own plane, which is the top when it goes down.
+    final start = lean * math.min(height, 0);
+    return _slanted(
+      [
+        for (final l in loops)
+          mapLoop(l, (p) => CadVec3(p.x + start.x, p.y + start.y)),
+      ],
+      CadVec3(lean.x * h, lean.y * h, h),
+      base,
+    );
   }
   final sides = <SolidFace>[];
   final bottoms = <EdgeLoop>[], tops = <EdgeLoop>[];
@@ -220,21 +250,78 @@ Solid extrude(
     bottoms.add([for (final u in bottom.reversed) u.opposite]);
     tops.add(top);
   }
-  return Solid([
-    SolidLump(
-      SolidShell([
+  return _between(base, h, bottoms, tops, sides);
+}
+
+/// The solid with [sides] from the [frame]'s XY plane to [height] above it.
+Solid _between(
+  Frame3 frame,
+  double height,
+  List<EdgeLoop> bottoms,
+  List<EdgeLoop> tops,
+  List<SolidFace> sides,
+) => Solid([
+  SolidLump(
+    SolidShell([
+      SolidFace(
+        PlaneSurface(Frame3(frame.origin, frame.x, frame.y * -1, frame.z * -1)),
+        bottoms,
+      ),
+      SolidFace(
+        PlaneSurface(Frame3(frame.at(0, 0, height), frame.x, frame.y, frame.z)),
+        tops,
+      ),
+      ...sides,
+    ]),
+  ),
+]);
+
+/// [loops] on the [frame]'s XY plane, moved up along [way].
+Solid _slanted(List<Loop> loops, CadVec3 way, Frame3 frame) {
+  // Square to the way, where round sides have an ellipse.
+  final square = frameAt(frame.origin, frame.moveVector(way), frame.x);
+  CadVec3 seen(CadVec3 p) {
+    final q = square.local(frame.at(p.x, p.y));
+    return CadVec3(q.x, q.y);
+  }
+
+  final sides = <SolidFace>[];
+  final bottoms = <EdgeLoop>[], tops = <EdgeLoop>[];
+  for (final loop in loops) {
+    final n = loop.length;
+    final far = mapLoop(loop, (p) => CadVec3(p.x + way.x, p.y + way.y));
+    final low = [for (final v in loop) SolidVertex(frame.at(v.x, v.y))];
+    final high = [for (final v in far) SolidVertex(frame.at(v.x, v.y, way.z))];
+    final up = [for (var i = 0; i < n; i++) SolidEdge.line(low[i], high[i])];
+    final bottom = <EdgeUse>[], top = <EdgeUse>[];
+    for (var i = 0; i < n; i++) {
+      final j = (i + 1) % n;
+      final under = outlineEdge(frame, 0, loop[i], loop[j], low[i], low[j]);
+      final over = outlineEdge(frame, way.z, far[i], far[j], high[i], high[j]);
+      final d = (low[j].point - low[i].point).normalized();
+      final z = d.cross(square.z).normalized();
+      bottom.add(EdgeUse(under));
+      top.add(EdgeUse(over));
+      sides.add(
         SolidFace(
-          PlaneSurface(Frame3(base.origin, base.x, base.y * -1, base.z * -1)),
-          bottoms,
+          loop[i] is! SplineVertex && loop[i].bulge == 0
+              ? PlaneSurface(Frame3(low[i].point, d, z.cross(d), z))
+              : ExtrudedSurface(square, sideCurve(loop[i], loop[j]).map(seen)),
+          [
+            [
+              EdgeUse(under),
+              EdgeUse(up[j]),
+              EdgeUse(over, reversed: true),
+              EdgeUse(up[i], reversed: true),
+            ],
+          ],
         ),
-        SolidFace(
-          PlaneSurface(Frame3(base.at(0, 0, h), base.x, base.y, base.z)),
-          tops,
-        ),
-        ...sides,
-      ]),
-    ),
-  ]);
+      );
+    }
+    bottoms.add([for (final u in bottom.reversed) u.opposite]);
+    tops.add(top);
+  }
+  return _between(frame, way.z, bottoms, tops, sides);
 }
 
 double _extent(Loop loop) {

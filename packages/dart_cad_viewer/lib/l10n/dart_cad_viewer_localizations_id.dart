@@ -2208,4 +2208,8 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return '$count garis tepi digambar di layer Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Komponen pelat logam tidak diskalakan: ubah ukurannya saja';
 }

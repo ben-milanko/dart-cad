@@ -702,21 +702,32 @@ class CadEditSession {
   }
 
   /// Applies [m] to [entities], or to copies of them when [copy]. Returns
-  /// the new entities in the same order.
+  /// the new entities in the same order. Those in [instead] become what it
+  /// says, for which [blocks] and changes [elsewhere] can be needed.
   List<CadEntity> transform(
     List<CadEntity> list,
     Iterable<CadEntity> entities,
     CadMatrix m, {
     bool copy = false,
     String? label,
+    Map<CadEntity, CadEntity> instead = const {},
+    List<CadBlock> blocks = const [],
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> elsewhere = const {},
   }) {
     final src = entities.toList();
     final out = transformEntities(src, m);
+    if (instead.isNotEmpty) {
+      for (var i = 0; i < src.length; i++) {
+        out[i] = instead[src[i]] ?? out[i];
+      }
+    }
     _change(
       list,
       label: label ?? (copy ? 'Copy' : 'Move'),
       replace: copy ? const {} : Map.fromIterables(src, out),
       add: copy ? out : const [],
+      blocks: blocks,
+      elsewhere: elsewhere,
       moved: copy ? null : m,
     );
     return [for (final e in out) lastFollowed[e] ?? e];

@@ -2200,4 +2200,8 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'लेयर Scan slice पर $count रूपरेखाएँ बनाई गईं';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'शीट मेटल पार्ट स्केल नहीं होते: इसके बजाय उनके माप बदलें';
 }

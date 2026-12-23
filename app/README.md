@@ -285,6 +285,28 @@ nanoCAD.
 
 Fits are saved in DXF, not in DGN. PURGE keeps them.
 
+## Parts and history
+
+A drawing with 3D parts has a tree of them on the left: every part, the steps it
+was made in, and under those their sketches and sizes. A block with parts in
+it, such as an assembly, has them under it. The tree is a panel like
+the others: drag its title to put it elsewhere. `3DHISTORY` hides it and shows
+it again, and so does its button on the ribbon's 3D and Sheet metal tabs, and in
+the menu for panels on View.
+
+- The field at the top finds parts, steps and sizes by name.
+- Choosing a row selects the part and outlines what the step made. Clicking a
+  part in the drawing chooses it in the tree, or the step that was clicked
+  where the part is open.
+- Type a size or a formula to change it. Drag a step to put it earlier or later.
+- Right-click a step to rename, suppress or delete it, or to roll the part back
+  to it; a line marks the last step that is left. Right-click a part to
+  edit, rename, hide or delete it. The eye hides a part too.
+- Every change can be undone like any other. One that can't be made says why
+  and leaves the part as it was.
+- Sheet metal parts made in nanoCAD work the same. The first change makes them
+  parts of DartCAD. Its other solids list their steps to read only.
+
 ## Named sizes and formulas
 
 Type a formula in any size of a sheet metal part, a solid or a sketch, such as
