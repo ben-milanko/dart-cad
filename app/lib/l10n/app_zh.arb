@@ -688,5 +688,6 @@
   "viewportsNoMatch": "没有匹配的视口。",
   "viewportsOnLayout": "打开布局以查看其视口。",
   "viewportShowAll": "显示整个模型",
-  "viewportWorkInside": "在其中工作"
+  "viewportWorkInside": "在其中工作",
+  "ribbonViews2d": "二维视图"
 }

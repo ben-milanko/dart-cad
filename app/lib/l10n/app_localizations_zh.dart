@@ -2061,6 +2061,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ribbonNavigate => '导航';
 
   @override
+  String get ribbonViews2d => '二维视图';
+
+  @override
   String get ribbonViewports => '视口';
 
   @override
@@ -4451,6 +4454,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ribbonNavigate => '導覽';
+
+  @override
+  String get ribbonViews2d => '2D 視圖';
 
   @override
   String get ribbonViewports => '視埠';

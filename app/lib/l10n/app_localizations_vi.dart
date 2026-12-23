@@ -2098,6 +2098,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ribbonNavigate => 'Điều hướng';
 
   @override
+  String get ribbonViews2d => 'Hình chiếu 2D';
+
+  @override
   String get ribbonViewports => 'Khung nhìn';
 
   @override

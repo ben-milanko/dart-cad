@@ -2380,4 +2380,93 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get viewNorthwest => 'Isometrisch noordwest';
+
+  @override
+  String get commandViewBase => '2D-aanzicht';
+
+  @override
+  String get commandViewProj => 'Geprojecteerd aanzicht';
+
+  @override
+  String get commandFlatshot => 'Platte lijnen';
+
+  @override
+  String get helpViewBase =>
+      '3D-onderdelen van één kant tekenen, daarna de kanten ernaast';
+
+  @override
+  String get helpViewProj => 'De kanten naast een 2D-aanzicht tekenen';
+
+  @override
+  String get helpFlatshot =>
+      '3D-onderdelen zoals nu te zien als gewone lijnen tekenen';
+
+  @override
+  String get promptSelectParts =>
+      'Selecteer 3D-onderdelen of druk op Enter voor het hele model';
+
+  @override
+  String get promptViewSide => 'Kies de kant om naar te kijken';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Geef de schaal van het aanzicht op, zoals 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Selecteer een 2D-aanzicht';
+
+  @override
+  String get promptViewPosition => 'Geef de positie van het aanzicht op';
+
+  @override
+  String get promptProjectedView =>
+      'Geef de positie van een geprojecteerd aanzicht op of druk op Enter om te stoppen';
+
+  @override
+  String get noteNoParts => 'Er zijn geen 3D-onderdelen om te tekenen';
+
+  @override
+  String get noteHiddenLinesOn => 'Verborgen lijnen worden getoond';
+
+  @override
+  String get noteHiddenLinesOff => 'Verborgen lijnen worden niet getoond';
+
+  @override
+  String get noteTangentLinesOn => 'Raaklijnen worden getoond';
+
+  @override
+  String get noteTangentLinesOff => 'Raaklijnen worden niet getoond';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text is geen schaal';
+  }
+
+  @override
+  String get keywordOrientation => 'Oriëntatie';
+
+  @override
+  String get keywordHidden => 'Verborgen lijnen';
+
+  @override
+  String get keywordTangent => 'Raaklijnen';
+
+  @override
+  String get keywordThirdAngle => 'Derde hoek';
+
+  @override
+  String get keywordFirstAngle => 'Eerste hoek';
+
+  @override
+  String get keywordSwIso => 'Isometrisch zuidwest';
+
+  @override
+  String get keywordSeIso => 'Isometrisch zuidoost';
+
+  @override
+  String get keywordNeIso => 'Isometrisch noordoost';
+
+  @override
+  String get keywordNwIso => 'Isometrisch noordwest';
 }

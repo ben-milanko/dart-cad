@@ -688,5 +688,6 @@
   "viewportsNoMatch": "Немає відповідних видових екранів.",
   "viewportsOnLayout": "Відкрийте аркуш, щоб побачити його видові екрани.",
   "viewportShowAll": "Показати всю модель",
-  "viewportWorkInside": "Працювати всередині"
+  "viewportWorkInside": "Працювати всередині",
+  "ribbonViews2d": "2D-вигляди"
 }

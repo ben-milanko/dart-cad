@@ -2084,6 +2084,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get ribbonNavigate => 'นำทาง';
 
   @override
+  String get ribbonViews2d => 'มุมมอง 2D';
+
+  @override
   String get ribbonViewports => 'วิวพอร์ต';
 
   @override

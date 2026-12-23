@@ -69,6 +69,25 @@ List<PartEdge> partEdges(TriMesh mesh) {
   ];
 }
 
+/// [edges] moved from the world's axes to those of [to].
+List<PartEdge> moveEdges(List<PartEdge> edges, Frame3 to) => [
+  for (final e in edges)
+    () {
+      final points = [for (final p in e.points) to.movePoint(p)];
+      return switch (e) {
+        StraightEdge() => StraightEdge(points: points, tangent: e.tangent),
+        FreeEdge() => FreeEdge(points: points, tangent: e.tangent),
+        RoundEdge() => RoundEdge(
+          points: points,
+          tangent: e.tangent,
+          frame: to.moveFrame(e.frame),
+          radius: e.radius,
+          sweep: e.sweep,
+        ),
+      };
+    }(),
+];
+
 /// Edges of [mesh], as in [TriMesh.creases], that aren't [sharp] and are
 /// between a flat face and a curved one.
 List<(int, int)> _tangents(TriMesh mesh, Set<(int, int)> sharp) {

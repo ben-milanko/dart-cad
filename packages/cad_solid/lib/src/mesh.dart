@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'frame.dart';
+
 /// A triangle mesh. Triangles are counter-clockwise seen from outside.
 class TriMesh {
   TriMesh(
@@ -10,7 +12,23 @@ class TriMesh {
     this.faces, {
     this.seams = const {},
     this.smoothFaces = false,
+  }) : _parts = null,
+       _original = null;
+
+  TriMesh._(
+    this.points,
+    this.triangles,
+    this.faces, {
+    required this.seams,
+    required this.smoothFaces,
+    this._parts,
+    this._original,
   });
+
+  /// What this was joined from, or moved from. What is known of those needn't
+  /// be worked out again.
+  final List<TriMesh>? _parts;
+  final TriMesh? _original;
 
   final List<CadVec3> points;
 
@@ -25,12 +43,14 @@ class TriMesh {
 
   /// [meshes] as one, with their faces numbered on from each other.
   factory TriMesh.joined(Iterable<TriMesh> meshes) {
+    final parts = [...meshes];
+    if (parts.length == 1) return parts.single;
     final points = <CadVec3>[];
     final triangles = <int>[], faces = <int>[];
     final seams = <(int, int)>{};
     var next = 0;
     var smooth = true;
-    for (final m in meshes) {
+    for (final m in parts) {
       final at = points.length;
       points.addAll(m.points);
       triangles.addAll([for (final i in m.triangles) i + at]);
@@ -39,8 +59,48 @@ class TriMesh {
       smooth = smooth && m.smoothFaces;
       next += m.faceCount;
     }
-    return TriMesh(points, triangles, faces, seams: seams, smoothFaces: smooth);
+    return TriMesh._(
+      points,
+      triangles,
+      faces,
+      seams: seams,
+      smoothFaces: smooth,
+      parts: parts,
+    );
   }
+
+  /// This moved from the world's axes to those of [to], whose own can be of
+  /// any length, and left-handed for a mirror image.
+  TriMesh moved(Frame3 to) {
+    final flip = to.x.cross(to.y).dot(to.z) < 0;
+    bool unit(CadVec3 v) => (v.length - 1).abs() < 1e-9;
+    final rigid =
+        unit(to.x) &&
+        unit(to.y) &&
+        unit(to.z) &&
+        to.x.dot(to.y).abs() < 1e-9 &&
+        to.y.dot(to.z).abs() < 1e-9 &&
+        to.z.dot(to.x).abs() < 1e-9;
+    return TriMesh._(
+      [for (final p in points) to.movePoint(p)],
+      flip
+          ? [
+              for (var i = 0; i < triangles.length; i += 3) ...[
+                triangles[i],
+                triangles[i + 2],
+                triangles[i + 1],
+              ],
+            ]
+          : triangles,
+      faces,
+      seams: seams,
+      smoothFaces: smoothFaces,
+      original: rigid ? this : null,
+    );
+  }
+
+  /// Whether this is [o] moved without stretching it.
+  bool hasShapeOf(TriMesh o) => identical(_original, o);
 
   /// Three indexes into [points] for each triangle.
   final List<int> triangles;
@@ -130,6 +190,7 @@ class TriMesh {
   /// Every edge, as a pair of [points] indexes with the lower first, with
   /// the triangles on it.
   late final Map<(int, int), List<int>> edgeTriangles = () {
+    if (_original case final o?) return o.edgeTriangles;
     // Numbers are much quicker to look up than pairs.
     final edges = <int, List<int>>{};
     final n = points.length;
@@ -144,11 +205,16 @@ class TriMesh {
   }();
 
   /// What [creases] finds.
-  late final Set<(int, int)> sharpEdges = creases().toSet();
+  late final Set<(int, int)> sharpEdges =
+      _original?.sharpEdges ?? creases().toSet();
 
   /// True when the surface has no holes: along every edge as many triangles
   /// run one way as the other. A slicer needs this.
   late final bool isClosed = () {
+    if (_original case final o?) return o.isClosed;
+    if (_parts case final parts?) {
+      return parts.isNotEmpty && parts.every((m) => m.isClosed);
+    }
     final balance = <int, int>{};
     final n = points.length;
     for (var i = 0; i < triangles.length; i++) {

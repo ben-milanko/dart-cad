@@ -688,5 +688,6 @@
   "viewportsNoMatch": "Nenhuma janela de visualização corresponde.",
   "viewportsOnLayout": "Abra um layout para ver suas janelas de visualização.",
   "viewportShowAll": "Mostrar todo o modelo",
-  "viewportWorkInside": "Trabalhar dentro"
+  "viewportWorkInside": "Trabalhar dentro",
+  "ribbonViews2d": "Vistas 2D"
 }

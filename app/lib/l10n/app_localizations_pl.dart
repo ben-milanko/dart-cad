@@ -2148,6 +2148,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get ribbonNavigate => 'Nawigacja';
 
   @override
+  String get ribbonViews2d => 'Widoki 2D';
+
+  @override
   String get ribbonViewports => 'Rzutnie';
 
   @override

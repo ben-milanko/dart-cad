@@ -688,5 +688,6 @@
   "viewportsNoMatch": "Brak pasującej rzutni.",
   "viewportsOnLayout": "Otwórz arkusz, aby zobaczyć jego rzutnie.",
   "viewportShowAll": "Pokaż cały model",
-  "viewportWorkInside": "Pracuj wewnątrz"
+  "viewportWorkInside": "Pracuj wewnątrz",
+  "ribbonViews2d": "Widoki 2D"
 }

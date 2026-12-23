@@ -688,5 +688,6 @@
   "viewportsNoMatch": "Không có khung nhìn nào khớp.",
   "viewportsOnLayout": "Mở một bố cục để xem các khung nhìn của nó.",
   "viewportShowAll": "Hiện toàn bộ mô hình",
-  "viewportWorkInside": "Làm việc bên trong"
+  "viewportWorkInside": "Làm việc bên trong",
+  "ribbonViews2d": "Hình chiếu 2D"
 }

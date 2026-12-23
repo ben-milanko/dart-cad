@@ -688,5 +688,6 @@
   "viewportsNoMatch": "일치하는 뷰포트가 없습니다.",
   "viewportsOnLayout": "배치를 열면 뷰포트가 표시됩니다.",
   "viewportShowAll": "모델 전체 표시",
-  "viewportWorkInside": "안에서 작업"
+  "viewportWorkInside": "안에서 작업",
+  "ribbonViews2d": "2D 뷰"
 }

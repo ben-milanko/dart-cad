@@ -2133,6 +2133,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ribbonNavigate => 'Naviguer';
 
   @override
+  String get ribbonViews2d => 'Vues 2D';
+
+  @override
   String get ribbonViewports => 'Fenêtres';
 
   @override

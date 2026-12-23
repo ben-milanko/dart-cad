@@ -3644,6 +3644,10 @@ class CadViewController extends ChangeNotifier {
   /// Height of the last EXTRUDE, null before the first.
   double? extrudeHeight;
 
+  /// Whether views placed next to another show the side they are on (the
+  /// third angle, as in Australia and America) and not the opposite one.
+  bool thirdAngle = true;
+
   /// Width PLINE starts with: the last one set.
   double polylineWidth = 0;
 

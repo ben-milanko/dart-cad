@@ -1280,6 +1280,24 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..line([7, 9, 7, 17, 14, 17], _blue)
         ..cube(22, 13, 4, 4, edges: null);
       if (p.big) p.line([7, 22, 14, 22], _orange);
+    case CadGlyph.viewBase:
+      p
+        ..cube(10, 11, 7, 7)
+        ..shape([17, 18, 30, 18, 30, 29, 17, 29])
+        ..line([17, 24, 24, 24, 24, 18], _blue);
+    case CadGlyph.viewProjected:
+      p
+        ..shape([3, 17, 14, 17, 14, 28, 3, 28])
+        ..line([3, 23, 9, 23, 9, 17], _blue)
+        ..shape([21, 17, 29, 17, 29, 28, 21, 28])
+        ..shape([3, 4, 14, 4, 14, 10, 3, 10])
+        ..line([14, 22, 21, 22], _orange)
+        ..line([8, 17, 8, 10], _orange);
+    case CadGlyph.flatLines:
+      p
+        ..cube(16, 9, 7, 6)
+        ..arrow(16, 17, 16, 23, _orange)
+        ..line([4, 28, 28, 28], _blue, 3);
     case CadGlyph.exportStep:
       p
         ..cube(12, 15, 9, 10)

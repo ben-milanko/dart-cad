@@ -2131,6 +2131,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ribbonNavigate => 'Navigieren';
 
   @override
+  String get ribbonViews2d => '2D-Ansichten';
+
+  @override
   String get ribbonViewports => 'Ansichtsfenster';
 
   @override

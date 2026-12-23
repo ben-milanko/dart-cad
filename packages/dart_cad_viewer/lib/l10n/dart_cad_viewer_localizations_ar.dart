@@ -2312,4 +2312,93 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get viewNorthwest => 'أيزومتري شمالي غربي';
+
+  @override
+  String get commandViewBase => 'مسقط ثنائي الأبعاد';
+
+  @override
+  String get commandViewProj => 'مسقط جانبي';
+
+  @override
+  String get commandFlatshot => 'خطوط مسطحة';
+
+  @override
+  String get helpViewBase =>
+      'رسم القطع ثلاثية الأبعاد من جهة واحدة ثم الجهات المجاورة لها';
+
+  @override
+  String get helpViewProj => 'رسم الجهات المجاورة لمسقط ثنائي الأبعاد';
+
+  @override
+  String get helpFlatshot =>
+      'رسم القطع ثلاثية الأبعاد كما تظهر الآن كخطوط عادية';
+
+  @override
+  String get promptSelectParts =>
+      'حدد القطع ثلاثية الأبعاد، أو اضغط Enter للنموذج كله';
+
+  @override
+  String get promptViewSide => 'اختر الجهة التي تنظر إليها';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'حدد مقياس المسقط، مثل 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'حدد مسقطًا ثنائي الأبعاد';
+
+  @override
+  String get promptViewPosition => 'حدد موضع المسقط';
+
+  @override
+  String get promptProjectedView =>
+      'حدد موضع مسقط جانبي، أو اضغط Enter للإنهاء';
+
+  @override
+  String get noteNoParts => 'لا توجد قطع ثلاثية الأبعاد لرسمها';
+
+  @override
+  String get noteHiddenLinesOn => 'ستظهر الخطوط المخفية';
+
+  @override
+  String get noteHiddenLinesOff => 'لن تظهر الخطوط المخفية';
+
+  @override
+  String get noteTangentLinesOn => 'ستظهر خطوط التماس';
+
+  @override
+  String get noteTangentLinesOff => 'لن تظهر خطوط التماس';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text ليس مقياسًا';
+  }
+
+  @override
+  String get keywordOrientation => 'الاتجاه';
+
+  @override
+  String get keywordHidden => 'الخطوط المخفية';
+
+  @override
+  String get keywordTangent => 'خطوط التماس';
+
+  @override
+  String get keywordThirdAngle => 'الزاوية الثالثة';
+
+  @override
+  String get keywordFirstAngle => 'الزاوية الأولى';
+
+  @override
+  String get keywordSwIso => 'أيزومتري جنوبي غربي';
+
+  @override
+  String get keywordSeIso => 'أيزومتري جنوبي شرقي';
+
+  @override
+  String get keywordNeIso => 'أيزومتري شمالي شرقي';
+
+  @override
+  String get keywordNwIso => 'أيزومتري شمالي غربي';
 }
