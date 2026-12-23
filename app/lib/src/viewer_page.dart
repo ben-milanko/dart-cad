@@ -509,9 +509,7 @@ class _ViewerPageState extends State<ViewerPage> {
         if (asIs) {
           bytes = await File(path).readAsBytes();
         } else if (c != null) {
-          bytes = extension == 'dgn'
-              ? _encodeDgn(c).bytes
-              : encodeDxf(c.drawing);
+          bytes = extension == 'dgn' ? _encodeDgn(c).bytes : _encodeDxf(tab);
         } else if (tab.pdf?.bytes ?? await tab.read?.call() case final b?) {
           bytes = b;
         } else {
@@ -642,7 +640,7 @@ class _ViewerPageState extends State<ViewerPage> {
             ('NEISO', CadSceneController.northEast),
             ('NWISO', CadSceneController.northWest),
           ])
-            name: () => _seeModel((s) => s.fit(matrix)),
+            name: () => _seeModel((s) => s.turnTo(matrix)),
           for (final (kind, names) in [
             (SolidKind.box, ['BOX']),
             (SolidKind.wedge, ['WEDGE', 'WE']),
@@ -699,6 +697,23 @@ class _ViewerPageState extends State<ViewerPage> {
     if (_scene == scene) scene.drawing.lens = scene;
   }
 
+  /// Turns a drawing with parts the way it was last looked at, once it has
+  /// been laid out.
+  void _openAsSaved(DocumentTab tab) {
+    final c = tab.controller!;
+    final view = c.drawing.modelView;
+    if (view == null || view.isPlan) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || tab != _tab || _scene != null || _needsPlan(c)) {
+        return;
+      }
+      final scene = tab.lastScene ??= CadSceneController(c);
+      if (!scene.hasParts) return;
+      _turnPlan()?.lookLike(view);
+      _backIfPlan();
+    });
+  }
+
   void _openScene() {
     final c = _controller;
     if (c == null || _scene != null) return;
@@ -722,7 +737,21 @@ class _ViewerPageState extends State<ViewerPage> {
     // Turned away from the top, parts are shaded unless told otherwise.
     if (fromPlan && !scene.isPlan && !scene.perspective) scene.style = style;
     _backIfPlan();
+    scene.turning?.then((there) {
+      if (there && mounted && _scene == scene) _backIfPlan();
+    });
     _focusCanvas();
+  }
+
+  /// Everything, from straight above.
+  Future<void> _resetView() async {
+    final c = _controller, scene = _scene;
+    if (c == null) return;
+    if (scene == null) return c.zoomExtents();
+    scene.turnTo(CadSceneController.top);
+    if (await scene.turning == false) return;
+    // The panel works on the turned view.
+    if (mounted && _scene == scene && _assembly == null) _closeScene();
   }
 
   /// For putting parts together, while the panel for that is open.
@@ -1322,7 +1351,7 @@ class _ViewerPageState extends State<ViewerPage> {
       if (!_desktop) {
         final revision = c.session.revision;
         final save = dgn ? _encodeDgn(c) : null;
-        final bytes = save?.bytes ?? encodeDxf(c.drawing);
+        final bytes = save?.bytes ?? _encodeDxf(tab);
         if (await _handOver(bytes, name, 'image/vnd.$extension')) {
           _saved(
             tab,
@@ -1353,6 +1382,22 @@ class _ViewerPageState extends State<ViewerPage> {
     } catch (e) {
       if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
     }
+  }
+
+  /// Keeps how model space is looked at now, for it to open that way again.
+  Uint8List _encodeDxf(DocumentTab tab) {
+    final c = tab.controller!;
+    final size = c.viewportSize;
+    if (c.space is CadModelSpace && c.scale > 0 && !size.isEmpty) {
+      c.drawing.modelView =
+          tab.scene?.modelView ??
+          CadModelView(
+            center: CadVec3(c.center.dx, c.center.dy),
+            height: size.height / c.scale,
+            aspect: size.width / size.height,
+          );
+    }
+    return encodeDxf(c.drawing);
   }
 
   static DgnSave _encodeDgn(CadViewController c) =>
@@ -1508,7 +1553,7 @@ class _ViewerPageState extends State<ViewerPage> {
           case _OverwriteChoice.overwrite:
         }
       }
-      await _saver.write(path, save?.bytes ?? encodeDxf(c.drawing));
+      await _saver.write(path, save?.bytes ?? _encodeDxf(tab));
       if (replacing) {
         if (dgn) {
           tab.dgnWarned = warning;
@@ -1786,6 +1831,7 @@ class _ViewerPageState extends State<ViewerPage> {
             .where((d) => d.level == CadDiagnosticLevel.error)
             .length;
         tab.fill(_controllerFor(drawing));
+        _openAsSaved(tab);
         if (errors > 0) tab.error = _l.partsUnreadable(errors);
       }
     } on CosPasswordException {
@@ -2232,6 +2278,39 @@ class _ViewerPageState extends State<ViewerPage> {
                                                                   ? _openAssembly()
                                                                   : _closeAssembly(),
                                                             ),
+                                                          ),
+                                                  ),
+                                                ),
+                                                Positioned(
+                                                  left: 6,
+                                                  bottom: 6,
+                                                  child: ListenableBuilder(
+                                                    listenable: c,
+                                                    builder: (context, _) =>
+                                                        _needsPlan(c) ||
+                                                            compact &&
+                                                                c.command !=
+                                                                    null
+                                                        ? const SizedBox.shrink()
+                                                        : ViewCompass(
+                                                            scene: _scene,
+                                                            darkBackground: c
+                                                                .darkBackground,
+                                                            onLook: (view) =>
+                                                                _changeView(
+                                                                  (s) =>
+                                                                      s.turnTo(
+                                                                        view,
+                                                                      ),
+                                                                ),
+                                                            onReset: _resetView,
+                                                            nameOf: (view) =>
+                                                                viewName(
+                                                                  _l,
+                                                                  view,
+                                                                ),
+                                                            resetName:
+                                                                _l.backToPlan,
                                                           ),
                                                   ),
                                                 ),

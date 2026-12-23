@@ -12,11 +12,30 @@ class OrbitCamera {
     this.pitch = math.pi / 6,
     this.target = CadVec3.zero,
     this.scale = 1,
+    this.roll = 0,
   });
+
+  /// Looks with [right] to the right on the screen, and [back] towards the
+  /// viewer. Both are unit vectors, square to each other.
+  factory OrbitCamera.facing({required CadVec3 right, required CadVec3 back}) {
+    final flat = math.sqrt(back.x * back.x + back.y * back.y);
+    final c = OrbitCamera(
+      // Straight up or down has no way round.
+      yaw: flat < 1e-9 ? -math.pi / 2 : math.atan2(back.y, back.x),
+      pitch: math.atan2(back.z, flat),
+    );
+    return c.copyWith(
+      roll: math.atan2(-right.dot(c.upAxis), right.dot(c.rightAxis)),
+    );
+  }
 
   /// Radians: which way round (0 looks from +X, a quarter turn from +Y),
   /// and how far up (a quarter turn looks straight down).
   final double yaw, pitch;
+
+  /// How far the picture is turned anticlockwise, in radians. At 0 upright
+  /// things are upright on the screen.
+  final double roll;
 
   /// Shown at the middle of the view.
   final CadVec3 target;
@@ -29,7 +48,13 @@ class OrbitCamera {
   static const right = OrbitCamera(yaw: 0, pitch: 0);
 
   /// Unit vectors: screen right, screen up, and towards the viewer.
-  CadVec3 get rightAxis => CadVec3(-math.sin(yaw), math.cos(yaw), 0);
+  CadVec3 get rightAxis {
+    final level = CadVec3(-math.sin(yaw), math.cos(yaw), 0);
+    return roll == 0
+        ? level
+        : level * math.cos(roll) - backAxis.cross(level) * math.sin(roll);
+  }
+
   CadVec3 get backAxis {
     final c = math.cos(pitch);
     return CadVec3(c * math.cos(yaw), c * math.sin(yaw), math.sin(pitch));
@@ -42,18 +67,27 @@ class OrbitCamera {
     double? pitch,
     CadVec3? target,
     double? scale,
+    double? roll,
   }) => OrbitCamera(
     yaw: yaw ?? this.yaw,
     pitch: pitch ?? this.pitch,
     target: target ?? this.target,
     scale: scale ?? this.scale,
+    roll: roll ?? this.roll,
   );
 
   /// Turns as if dragging the part by [dx], [dy] pixels.
-  OrbitCamera orbit(double dx, double dy) => copyWith(
-    yaw: yaw - dx * 0.01,
-    pitch: (pitch + dy * 0.01).clamp(-math.pi / 2, math.pi / 2),
-  );
+  OrbitCamera orbit(double dx, double dy) {
+    // Across and down as if the picture were upright.
+    final c = math.cos(roll), s = math.sin(roll);
+    return copyWith(
+      yaw: yaw - (dx * c - dy * s) * 0.01,
+      pitch: (pitch + (dx * s + dy * c) * 0.01).clamp(
+        -math.pi / 2,
+        math.pi / 2,
+      ),
+    );
+  }
 
   /// Moves the part by [dx], [dy] pixels.
   OrbitCamera pan(double dx, double dy) => copyWith(
