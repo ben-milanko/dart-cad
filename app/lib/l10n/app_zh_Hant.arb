@@ -4,6 +4,7 @@
   "appTagline": "檢視和編輯 DWG、DXF 和 DGN 圖面",
   "openDrawing": "開啟圖面",
   "newDrawing": "新圖面",
+  "sampleModel": "範例模型",
   "dropHint": "或將檔案拖放到這裡 · {shortcut}",
   "supportedFormats": "DWG R13–2018、DXF、DGN V7 和 V8、STEP、PDF",
   "recentFiles": "最近使用",

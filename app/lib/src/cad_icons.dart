@@ -124,6 +124,7 @@ enum CadGlyph {
   // Files and editing.
   newFile,
   open,
+  sampleModel,
   save,
   saveAs,
   exportPdf,

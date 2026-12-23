@@ -25,6 +25,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get newDrawing => 'नई ड्रॉइंग';
 
   @override
+  String get sampleModel => 'नमूना मॉडल';
+
+  @override
   String dropHint(String shortcut) {
     return 'या फ़ाइल यहाँ छोड़ें · $shortcut';
   }
