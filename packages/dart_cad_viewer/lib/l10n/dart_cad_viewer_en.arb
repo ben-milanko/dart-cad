@@ -2991,5 +2991,85 @@
         "format": "decimalPattern"
       }
     }
+  },
+  "commandViewportSettings": "Viewport settings",
+  "@commandViewportSettings": {
+    "description": "Name of the VPSET command, which changes the name, scale, view and lock of a viewport, and of that edit after \"Undo\"."
+  },
+  "helpVpset": "Name, scale, view and lock of a viewport",
+  "@helpVpset": {
+    "description": "Command help: VPSET."
+  },
+  "promptViewportSetting": "What to change",
+  "@promptViewportSetting": {
+    "description": "VPSET: choose which setting of the viewport to change."
+  },
+  "promptViewportName": "Name of the viewport",
+  "@promptViewportName": {
+    "description": "VPSET: type a name for the viewport."
+  },
+  "promptViewportScale": "Scale, such as 1:50",
+  "@promptViewportScale": {
+    "description": "VPSET: type the scale of the viewport."
+  },
+  "promptViewportView": "Where to look from",
+  "@promptViewportView": {
+    "description": "VPSET: choose the side the viewport shows the model from."
+  },
+  "noteViewportLocked": "The viewport is locked. Unlock it to change its scale or view.",
+  "@noteViewportLocked": {
+    "description": "Command history when VPSET is to change what a locked viewport shows."
+  },
+  "keywordOn": "On",
+  "@keywordOn": {
+    "description": "Option of VPSET: shows the model in the viewport again. Typed as ON."
+  },
+  "keywordUnlock": "Unlock",
+  "@keywordUnlock": {
+    "description": "Option of VPSET: lets the view in the viewport change again. Typed as U."
+  },
+  "viewCurrent": "Current 3D view",
+  "@viewCurrent": {
+    "description": "Option of VPSET: the view that model space was last turned to. Typed as C."
+  },
+  "viewTop": "Top",
+  "@viewTop": {
+    "description": "Option of VPSET: where to look at the model from."
+  },
+  "viewBottom": "Bottom",
+  "@viewBottom": {
+    "description": "Option of VPSET: where to look at the model from."
+  },
+  "viewFront": "Front",
+  "@viewFront": {
+    "description": "Option of VPSET: where to look at the model from."
+  },
+  "viewBack": "Back",
+  "@viewBack": {
+    "description": "Option of VPSET: where to look at the model from."
+  },
+  "viewLeft": "Left",
+  "@viewLeft": {
+    "description": "Option of VPSET: where to look at the model from."
+  },
+  "viewRight": "Right",
+  "@viewRight": {
+    "description": "Option of VPSET: where to look at the model from."
+  },
+  "viewSouthwest": "Southwest isometric",
+  "@viewSouthwest": {
+    "description": "Option of VPSET: where to look at the model from."
+  },
+  "viewSoutheast": "Southeast isometric",
+  "@viewSoutheast": {
+    "description": "Option of VPSET: where to look at the model from."
+  },
+  "viewNortheast": "Northeast isometric",
+  "@viewNortheast": {
+    "description": "Option of VPSET: where to look at the model from."
+  },
+  "viewNorthwest": "Northwest isometric",
+  "@viewNorthwest": {
+    "description": "Option of VPSET: where to look at the model from."
   }
 }

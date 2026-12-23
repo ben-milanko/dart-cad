@@ -2237,4 +2237,65 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
     return 'ชิ้นงานที่เสียการประกบ: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'การตั้งค่าวิวพอร์ต';
+
+  @override
+  String get helpVpset => 'ชื่อ มาตราส่วน มุมมอง และการล็อกของวิวพอร์ต';
+
+  @override
+  String get promptViewportSetting => 'สิ่งที่จะเปลี่ยน';
+
+  @override
+  String get promptViewportName => 'ชื่อวิวพอร์ต';
+
+  @override
+  String get promptViewportScale => 'มาตราส่วน เช่น 1:50';
+
+  @override
+  String get promptViewportView => 'มองจากทิศใด';
+
+  @override
+  String get noteViewportLocked =>
+      'วิวพอร์ตถูกล็อกอยู่ ปลดล็อกเพื่อเปลี่ยนมาตราส่วนหรือมุมมอง';
+
+  @override
+  String get keywordOn => 'เปิด';
+
+  @override
+  String get keywordUnlock => 'ปลดล็อก';
+
+  @override
+  String get viewCurrent => 'มุมมอง 3 มิติปัจจุบัน';
+
+  @override
+  String get viewTop => 'บน';
+
+  @override
+  String get viewBottom => 'ด้านล่าง';
+
+  @override
+  String get viewFront => 'หน้า';
+
+  @override
+  String get viewBack => 'ด้านหลัง';
+
+  @override
+  String get viewLeft => 'ด้านซ้าย';
+
+  @override
+  String get viewRight => 'ขวา';
+
+  @override
+  String get viewSouthwest => 'ไอโซเมตริกตะวันตกเฉียงใต้';
+
+  @override
+  String get viewSoutheast => 'ไอโซเมตริกตะวันออกเฉียงใต้';
+
+  @override
+  String get viewNortheast => 'ไอโซเมตริกตะวันออกเฉียงเหนือ';
+
+  @override
+  String get viewNorthwest => 'ไอโซเมตริกตะวันตกเฉียงเหนือ';
 }

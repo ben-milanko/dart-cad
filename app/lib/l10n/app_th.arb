@@ -680,5 +680,13 @@
   "agentsNewKey": "คีย์ใหม่",
   "agentsFailed": "เอเจนต์เชื่อมต่อไม่ได้: {error}",
   "agentsReplaceTitle": "อนุญาตให้เอเจนต์แทนที่ไฟล์นี้ไหม",
-  "agentsReplaceBody": "เอเจนต์ต้องการบันทึกทับ {path} เนื้อหาปัจจุบันของไฟล์จะหายไป"
+  "agentsReplaceBody": "เอเจนต์ต้องการบันทึกทับ {path} เนื้อหาปัจจุบันของไฟล์จะหายไป",
+  "viewportOtherView": "มุมมองอื่น",
+  "viewportCurrentView": "มุมมอง 3 มิติปัจจุบัน",
+  "viewportsFilter": "ค้นหาวิวพอร์ต",
+  "viewportsNone": "เลย์เอาต์นี้ยังไม่มีวิวพอร์ต",
+  "viewportsNoMatch": "ไม่มีวิวพอร์ตที่ตรงกัน",
+  "viewportsOnLayout": "เปิดเลย์เอาต์เพื่อดูวิวพอร์ต",
+  "viewportShowAll": "แสดงโมเดลทั้งหมด",
+  "viewportWorkInside": "ทำงานภายใน"
 }

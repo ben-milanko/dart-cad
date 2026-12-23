@@ -680,5 +680,13 @@
   "agentsNewKey": "新しいキー",
   "agentsFailed": "エージェントが接続できません: {error}",
   "agentsReplaceTitle": "エージェントにこのファイルの置き換えを許可しますか?",
-  "agentsReplaceBody": "エージェントが {path} に上書き保存しようとしています。ファイルの現在の内容は失われます。"
+  "agentsReplaceBody": "エージェントが {path} に上書き保存しようとしています。ファイルの現在の内容は失われます。",
+  "viewportOtherView": "その他のビュー",
+  "viewportCurrentView": "現在の3Dビュー",
+  "viewportsFilter": "ビューポートを検索",
+  "viewportsNone": "このレイアウトにはまだビューポートがありません。",
+  "viewportsNoMatch": "一致するビューポートはありません。",
+  "viewportsOnLayout": "レイアウトを開くとビューポートが表示されます。",
+  "viewportShowAll": "モデル全体を表示",
+  "viewportWorkInside": "中で作業"
 }

@@ -2273,6 +2273,67 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
     return 'Parts that lost their fits: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'Viewport settings';
+
+  @override
+  String get helpVpset => 'Name, scale, view and lock of a viewport';
+
+  @override
+  String get promptViewportSetting => 'What to change';
+
+  @override
+  String get promptViewportName => 'Name of the viewport';
+
+  @override
+  String get promptViewportScale => 'Scale, such as 1:50';
+
+  @override
+  String get promptViewportView => 'Where to look from';
+
+  @override
+  String get noteViewportLocked =>
+      'The viewport is locked. Unlock it to change its scale or view.';
+
+  @override
+  String get keywordOn => 'On';
+
+  @override
+  String get keywordUnlock => 'Unlock';
+
+  @override
+  String get viewCurrent => 'Current 3D view';
+
+  @override
+  String get viewTop => 'Top';
+
+  @override
+  String get viewBottom => 'Bottom';
+
+  @override
+  String get viewFront => 'Front';
+
+  @override
+  String get viewBack => 'Back';
+
+  @override
+  String get viewLeft => 'Left';
+
+  @override
+  String get viewRight => 'Right';
+
+  @override
+  String get viewSouthwest => 'Southwest isometric';
+
+  @override
+  String get viewSoutheast => 'Southeast isometric';
+
+  @override
+  String get viewNortheast => 'Northeast isometric';
+
+  @override
+  String get viewNorthwest => 'Northwest isometric';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4540,6 +4601,67 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
     return 'Parts that lost their fits: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'Viewport settings';
+
+  @override
+  String get helpVpset => 'Name, scale, view and lock of a viewport';
+
+  @override
+  String get promptViewportSetting => 'What to change';
+
+  @override
+  String get promptViewportName => 'Name of the viewport';
+
+  @override
+  String get promptViewportScale => 'Scale, such as 1:50';
+
+  @override
+  String get promptViewportView => 'Where to look from';
+
+  @override
+  String get noteViewportLocked =>
+      'The viewport is locked. Unlock it to change its scale or view.';
+
+  @override
+  String get keywordOn => 'On';
+
+  @override
+  String get keywordUnlock => 'Unlock';
+
+  @override
+  String get viewCurrent => 'Current 3D view';
+
+  @override
+  String get viewTop => 'Top';
+
+  @override
+  String get viewBottom => 'Bottom';
+
+  @override
+  String get viewFront => 'Front';
+
+  @override
+  String get viewBack => 'Back';
+
+  @override
+  String get viewLeft => 'Left';
+
+  @override
+  String get viewRight => 'Right';
+
+  @override
+  String get viewSouthwest => 'Southwest isometric';
+
+  @override
+  String get viewSoutheast => 'Southeast isometric';
+
+  @override
+  String get viewNortheast => 'Northeast isometric';
+
+  @override
+  String get viewNorthwest => 'Northwest isometric';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6807,4 +6929,65 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
     return 'Parts that lost their fits: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'Viewport settings';
+
+  @override
+  String get helpVpset => 'Name, scale, view and lock of a viewport';
+
+  @override
+  String get promptViewportSetting => 'What to change';
+
+  @override
+  String get promptViewportName => 'Name of the viewport';
+
+  @override
+  String get promptViewportScale => 'Scale, such as 1:50';
+
+  @override
+  String get promptViewportView => 'Where to look from';
+
+  @override
+  String get noteViewportLocked =>
+      'The viewport is locked. Unlock it to change its scale or view.';
+
+  @override
+  String get keywordOn => 'On';
+
+  @override
+  String get keywordUnlock => 'Unlock';
+
+  @override
+  String get viewCurrent => 'Current 3D view';
+
+  @override
+  String get viewTop => 'Top';
+
+  @override
+  String get viewBottom => 'Bottom';
+
+  @override
+  String get viewFront => 'Front';
+
+  @override
+  String get viewBack => 'Back';
+
+  @override
+  String get viewLeft => 'Left';
+
+  @override
+  String get viewRight => 'Right';
+
+  @override
+  String get viewSouthwest => 'Southwest isometric';
+
+  @override
+  String get viewSoutheast => 'Southeast isometric';
+
+  @override
+  String get viewNortheast => 'Northeast isometric';
+
+  @override
+  String get viewNorthwest => 'Northwest isometric';
 }

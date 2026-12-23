@@ -680,5 +680,13 @@
   "agentsNewKey": "مفتاح جديد",
   "agentsFailed": "لا يمكن للوكلاء الاتصال: {error}",
   "agentsReplaceTitle": "هل تسمح للوكيل باستبدال هذا الملف؟",
-  "agentsReplaceBody": "يريد وكيل الحفظ فوق {path}. سيُفقد المحتوى الحالي للملف."
+  "agentsReplaceBody": "يريد وكيل الحفظ فوق {path}. سيُفقد المحتوى الحالي للملف.",
+  "viewportOtherView": "منظر آخر",
+  "viewportCurrentView": "المنظر ثلاثي الأبعاد الحالي",
+  "viewportsFilter": "ابحث عن إطار عرض",
+  "viewportsNone": "لا توجد إطارات عرض في هذا التخطيط بعد.",
+  "viewportsNoMatch": "لا يوجد إطار عرض مطابق.",
+  "viewportsOnLayout": "افتح تخطيطًا لعرض إطارات العرض فيه.",
+  "viewportShowAll": "إظهار النموذج كاملًا",
+  "viewportWorkInside": "العمل في الداخل"
 }

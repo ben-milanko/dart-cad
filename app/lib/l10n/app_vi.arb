@@ -680,5 +680,13 @@
   "agentsNewKey": "Khóa mới",
   "agentsFailed": "Tác nhân không thể kết nối: {error}",
   "agentsReplaceTitle": "Cho phép tác nhân thay thế tệp này?",
-  "agentsReplaceBody": "Một tác nhân muốn lưu đè lên {path}. Nội dung hiện tại của tệp sẽ bị mất."
+  "agentsReplaceBody": "Một tác nhân muốn lưu đè lên {path}. Nội dung hiện tại của tệp sẽ bị mất.",
+  "viewportOtherView": "Hướng nhìn khác",
+  "viewportCurrentView": "Hướng nhìn 3D hiện tại",
+  "viewportsFilter": "Tìm khung nhìn",
+  "viewportsNone": "Bố cục này chưa có khung nhìn nào.",
+  "viewportsNoMatch": "Không có khung nhìn nào khớp.",
+  "viewportsOnLayout": "Mở một bố cục để xem các khung nhìn của nó.",
+  "viewportShowAll": "Hiện toàn bộ mô hình",
+  "viewportWorkInside": "Làm việc bên trong"
 }

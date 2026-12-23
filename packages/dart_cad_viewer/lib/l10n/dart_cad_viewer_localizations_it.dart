@@ -2337,4 +2337,65 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
     return 'Pezzi che hanno perso gli accoppiamenti: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'Impostazioni finestra';
+
+  @override
+  String get helpVpset => 'Nome, scala, vista e blocco di una finestra';
+
+  @override
+  String get promptViewportSetting => 'Cosa modificare';
+
+  @override
+  String get promptViewportName => 'Nome della finestra';
+
+  @override
+  String get promptViewportScale => 'Scala, ad esempio 1:50';
+
+  @override
+  String get promptViewportView => 'Da dove guardare';
+
+  @override
+  String get noteViewportLocked =>
+      'La finestra è bloccata. Sbloccala per cambiarne la scala o la vista.';
+
+  @override
+  String get keywordOn => 'Attiva';
+
+  @override
+  String get keywordUnlock => 'Sblocca';
+
+  @override
+  String get viewCurrent => 'Vista 3D corrente';
+
+  @override
+  String get viewTop => 'Alto';
+
+  @override
+  String get viewBottom => 'Basso';
+
+  @override
+  String get viewFront => 'Fronte';
+
+  @override
+  String get viewBack => 'Retro';
+
+  @override
+  String get viewLeft => 'Sinistra';
+
+  @override
+  String get viewRight => 'Destra';
+
+  @override
+  String get viewSouthwest => 'Isometrica sud-ovest';
+
+  @override
+  String get viewSoutheast => 'Isometrica sud-est';
+
+  @override
+  String get viewNortheast => 'Isometrica nord-est';
+
+  @override
+  String get viewNorthwest => 'Isometrica nord-ovest';
 }

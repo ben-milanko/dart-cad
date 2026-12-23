@@ -680,5 +680,13 @@
   "agentsNewKey": "Neuer Schlüssel",
   "agentsFailed": "Agenten können sich nicht verbinden: {error}",
   "agentsReplaceTitle": "Darf der Agent diese Datei ersetzen?",
-  "agentsReplaceBody": "Ein Agent möchte {path} überschreiben. Der jetzige Inhalt der Datei ginge verloren."
+  "agentsReplaceBody": "Ein Agent möchte {path} überschreiben. Der jetzige Inhalt der Datei ginge verloren.",
+  "viewportOtherView": "Andere Ansicht",
+  "viewportCurrentView": "Aktuelle 3D-Ansicht",
+  "viewportsFilter": "Ansichtsfenster suchen",
+  "viewportsNone": "Dieses Layout hat noch keine Ansichtsfenster.",
+  "viewportsNoMatch": "Kein passendes Ansichtsfenster.",
+  "viewportsOnLayout": "Öffnen Sie ein Layout, um seine Ansichtsfenster zu sehen.",
+  "viewportShowAll": "Ganzes Modell zeigen",
+  "viewportWorkInside": "Darin arbeiten"
 }

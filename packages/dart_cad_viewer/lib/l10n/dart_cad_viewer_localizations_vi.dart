@@ -2282,4 +2282,65 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
     return 'Số chi tiết mất mối ghép: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'Cài đặt khung nhìn';
+
+  @override
+  String get helpVpset => 'Tên, tỉ lệ, hướng nhìn và khóa của khung nhìn';
+
+  @override
+  String get promptViewportSetting => 'Thay đổi gì';
+
+  @override
+  String get promptViewportName => 'Tên khung nhìn';
+
+  @override
+  String get promptViewportScale => 'Tỉ lệ, ví dụ 1:50';
+
+  @override
+  String get promptViewportView => 'Nhìn từ hướng nào';
+
+  @override
+  String get noteViewportLocked =>
+      'Khung nhìn đang bị khóa. Hãy mở khóa để đổi tỉ lệ hoặc hướng nhìn.';
+
+  @override
+  String get keywordOn => 'Bật';
+
+  @override
+  String get keywordUnlock => 'Mở khóa';
+
+  @override
+  String get viewCurrent => 'Hướng nhìn 3D hiện tại';
+
+  @override
+  String get viewTop => 'Trên';
+
+  @override
+  String get viewBottom => 'Dưới';
+
+  @override
+  String get viewFront => 'Trước';
+
+  @override
+  String get viewBack => 'Sau';
+
+  @override
+  String get viewLeft => 'Trái';
+
+  @override
+  String get viewRight => 'Phải';
+
+  @override
+  String get viewSouthwest => 'Trục đo tây nam';
+
+  @override
+  String get viewSoutheast => 'Trục đo đông nam';
+
+  @override
+  String get viewNortheast => 'Trục đo đông bắc';
+
+  @override
+  String get viewNorthwest => 'Trục đo tây bắc';
 }

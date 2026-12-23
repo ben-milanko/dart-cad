@@ -680,5 +680,13 @@
   "agentsNewKey": "New key",
   "agentsFailed": "Agents can't connect: {error}",
   "agentsReplaceTitle": "Let the agent replace this file?",
-  "agentsReplaceBody": "An agent wants to save over {path}. What the file holds now would be lost."
+  "agentsReplaceBody": "An agent wants to save over {path}. What the file holds now would be lost.",
+  "viewportOtherView": "Other view",
+  "viewportCurrentView": "Current 3D view",
+  "viewportsFilter": "Find a viewport",
+  "viewportsNone": "This layout has no viewports yet.",
+  "viewportsNoMatch": "No viewport matches.",
+  "viewportsOnLayout": "Open a layout to see its viewports.",
+  "viewportShowAll": "Show all of the model",
+  "viewportWorkInside": "Work inside"
 }

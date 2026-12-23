@@ -2441,4 +2441,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String agentsReplaceBody(String path) {
     return 'एक एजेंट $path के ऊपर सहेजना चाहता है। फ़ाइल की मौजूदा सामग्री मिट जाएगी।';
   }
+
+  @override
+  String get viewportOtherView => 'अन्य दृश्य';
+
+  @override
+  String get viewportCurrentView => 'मौजूदा 3D दृश्य';
+
+  @override
+  String get viewportsFilter => 'व्यूपोर्ट खोजें';
+
+  @override
+  String get viewportsNone => 'इस लेआउट में अभी कोई व्यूपोर्ट नहीं है।';
+
+  @override
+  String get viewportsNoMatch => 'कोई व्यूपोर्ट मेल नहीं खाता।';
+
+  @override
+  String get viewportsOnLayout => 'व्यूपोर्ट देखने के लिए कोई लेआउट खोलें।';
+
+  @override
+  String get viewportShowAll => 'पूरा मॉडल दिखाएँ';
+
+  @override
+  String get viewportWorkInside => 'अंदर काम करें';
 }

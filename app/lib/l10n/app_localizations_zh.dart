@@ -2374,6 +2374,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String agentsReplaceBody(String path) {
     return '智能体想要覆盖保存 $path。文件的当前内容将会丢失。';
   }
+
+  @override
+  String get viewportOtherView => '其他视图';
+
+  @override
+  String get viewportCurrentView => '当前三维视图';
+
+  @override
+  String get viewportsFilter => '查找视口';
+
+  @override
+  String get viewportsNone => '此布局还没有视口。';
+
+  @override
+  String get viewportsNoMatch => '没有匹配的视口。';
+
+  @override
+  String get viewportsOnLayout => '打开布局以查看其视口。';
+
+  @override
+  String get viewportShowAll => '显示整个模型';
+
+  @override
+  String get viewportWorkInside => '在其中工作';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4742,4 +4766,28 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String agentsReplaceBody(String path) {
     return '代理程式想要覆寫 $path。檔案目前的內容將會遺失。';
   }
+
+  @override
+  String get viewportOtherView => '其他視圖';
+
+  @override
+  String get viewportCurrentView => '目前的 3D 視圖';
+
+  @override
+  String get viewportsFilter => '尋找視埠';
+
+  @override
+  String get viewportsNone => '此配置還沒有視埠。';
+
+  @override
+  String get viewportsNoMatch => '沒有符合的視埠。';
+
+  @override
+  String get viewportsOnLayout => '開啟配置以檢視其視埠。';
+
+  @override
+  String get viewportShowAll => '顯示整個模型';
+
+  @override
+  String get viewportWorkInside => '在其中工作';
 }

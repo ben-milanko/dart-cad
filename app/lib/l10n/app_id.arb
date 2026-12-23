@@ -680,5 +680,13 @@
   "agentsNewKey": "Kunci baru",
   "agentsFailed": "Agen tidak dapat terhubung: {error}",
   "agentsReplaceTitle": "Izinkan agen mengganti file ini?",
-  "agentsReplaceBody": "Agen ingin menimpa {path}. Isi file saat ini akan hilang."
+  "agentsReplaceBody": "Agen ingin menimpa {path}. Isi file saat ini akan hilang.",
+  "viewportOtherView": "Tampilan lain",
+  "viewportCurrentView": "Tampilan 3D saat ini",
+  "viewportsFilter": "Cari viewport",
+  "viewportsNone": "Tata letak ini belum memiliki viewport.",
+  "viewportsNoMatch": "Tidak ada viewport yang cocok.",
+  "viewportsOnLayout": "Buka tata letak untuk melihat viewportnya.",
+  "viewportShowAll": "Tampilkan seluruh model",
+  "viewportWorkInside": "Bekerja di dalamnya"
 }

@@ -2439,4 +2439,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String agentsReplaceBody(String path) {
     return 'Bir aracı $path dosyasının üzerine kaydetmek istiyor. Dosyanın şimdiki içeriği kaybolur.';
   }
+
+  @override
+  String get viewportOtherView => 'Başka görünüm';
+
+  @override
+  String get viewportCurrentView => 'Geçerli 3B görünüm';
+
+  @override
+  String get viewportsFilter => 'Görünüm penceresi bul';
+
+  @override
+  String get viewportsNone => 'Bu düzende henüz görünüm penceresi yok.';
+
+  @override
+  String get viewportsNoMatch => 'Eşleşen görünüm penceresi yok.';
+
+  @override
+  String get viewportsOnLayout =>
+      'Görünüm pencerelerini görmek için bir düzen açın.';
+
+  @override
+  String get viewportShowAll => 'Modelin tamamını göster';
+
+  @override
+  String get viewportWorkInside => 'İçinde çalış';
 }

@@ -2202,4 +2202,64 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
     return 'はめ合わせを失った部品: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'ビューポートの設定';
+
+  @override
+  String get helpVpset => 'ビューポートの名前、尺度、ビュー、ロック';
+
+  @override
+  String get promptViewportSetting => '変更する項目';
+
+  @override
+  String get promptViewportName => 'ビューポートの名前';
+
+  @override
+  String get promptViewportScale => '尺度（例: 1:50）';
+
+  @override
+  String get promptViewportView => '見る方向';
+
+  @override
+  String get noteViewportLocked => 'ビューポートはロックされています。尺度やビューを変えるにはロックを解除してください。';
+
+  @override
+  String get keywordOn => 'オン';
+
+  @override
+  String get keywordUnlock => 'ロック解除';
+
+  @override
+  String get viewCurrent => '現在の3Dビュー';
+
+  @override
+  String get viewTop => '上面';
+
+  @override
+  String get viewBottom => '底面';
+
+  @override
+  String get viewFront => '正面';
+
+  @override
+  String get viewBack => '背面';
+
+  @override
+  String get viewLeft => '左側面';
+
+  @override
+  String get viewRight => '右側面';
+
+  @override
+  String get viewSouthwest => '南西等角図';
+
+  @override
+  String get viewSoutheast => '南東等角図';
+
+  @override
+  String get viewNortheast => '北東等角図';
+
+  @override
+  String get viewNorthwest => '北西等角図';
 }

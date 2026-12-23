@@ -680,5 +680,13 @@
   "agentsNewKey": "新金鑰",
   "agentsFailed": "代理程式無法連線：{error}",
   "agentsReplaceTitle": "允許代理程式取代此檔案嗎？",
-  "agentsReplaceBody": "代理程式想要覆寫 {path}。檔案目前的內容將會遺失。"
+  "agentsReplaceBody": "代理程式想要覆寫 {path}。檔案目前的內容將會遺失。",
+  "viewportOtherView": "其他視圖",
+  "viewportCurrentView": "目前的 3D 視圖",
+  "viewportsFilter": "尋找視埠",
+  "viewportsNone": "此配置還沒有視埠。",
+  "viewportsNoMatch": "沒有符合的視埠。",
+  "viewportsOnLayout": "開啟配置以檢視其視埠。",
+  "viewportShowAll": "顯示整個模型",
+  "viewportWorkInside": "在其中工作"
 }

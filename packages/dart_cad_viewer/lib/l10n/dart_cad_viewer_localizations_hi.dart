@@ -2287,4 +2287,65 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
     return 'जिन पार्ट की बैठाई गई जगहें हट गईं: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'व्यूपोर्ट सेटिंग';
+
+  @override
+  String get helpVpset => 'व्यूपोर्ट का नाम, स्केल, दृश्य और लॉक';
+
+  @override
+  String get promptViewportSetting => 'क्या बदलना है';
+
+  @override
+  String get promptViewportName => 'व्यूपोर्ट का नाम';
+
+  @override
+  String get promptViewportScale => 'स्केल, जैसे 1:50';
+
+  @override
+  String get promptViewportView => 'कहाँ से देखना है';
+
+  @override
+  String get noteViewportLocked =>
+      'व्यूपोर्ट लॉक है। स्केल या दृश्य बदलने के लिए इसे अनलॉक करें।';
+
+  @override
+  String get keywordOn => 'चालू';
+
+  @override
+  String get keywordUnlock => 'अनलॉक करें';
+
+  @override
+  String get viewCurrent => 'मौजूदा 3D दृश्य';
+
+  @override
+  String get viewTop => 'शीर्ष';
+
+  @override
+  String get viewBottom => 'नीचे';
+
+  @override
+  String get viewFront => 'सामने';
+
+  @override
+  String get viewBack => 'पीछे';
+
+  @override
+  String get viewLeft => 'बाएँ';
+
+  @override
+  String get viewRight => 'दायाँ';
+
+  @override
+  String get viewSouthwest => 'दक्षिण-पश्चिम आइसोमेट्रिक';
+
+  @override
+  String get viewSoutheast => 'दक्षिण-पूर्व आइसोमेट्रिक';
+
+  @override
+  String get viewNortheast => 'उत्तर-पूर्व आइसोमेट्रिक';
+
+  @override
+  String get viewNorthwest => 'उत्तर-पश्चिम आइसोमेट्रिक';
 }
