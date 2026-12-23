@@ -25,6 +25,7 @@ import 'app_language.dart';
 import 'assembly_model.dart';
 import 'assembly_panel.dart';
 import 'command_line.dart';
+import 'command_menu.dart';
 import 'dim_style_dialog.dart';
 import 'drawing_menu.dart';
 import 'info_dialog.dart';
@@ -1224,20 +1225,28 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   /// Offers a snap for the next point only.
-  Future<void> _snapMenu(Offset global) async {
+  void _snapMenu(Offset global) {
     final c = _controller;
     if (c == null) return;
-    final s = cadL10n(context);
-    final pick = await _menuAt<({CadOsnapMode? mode})>(context, global, [
-      for (final m in [...CadOsnapMode.values, null])
-        PopupMenuItem(
-          value: (mode: m),
-          height: CadDensity.of(context).menuRow,
-          child: Text(m == null ? s.osnapNone : osnapLabel(m, s)),
-        ),
-    ]);
-    if (pick != null && c.takesPoint) c.snapOnce(pick.mode);
-    _focusCanvas();
+    _drawingMenu.currentState?.open(
+      global,
+      snapMenuItems(context, c, onDone: _focusCanvas),
+    );
+  }
+
+  /// Opens the menu for the command that is running.
+  void _commandMenu(Offset global) {
+    final c = _controller;
+    if (c == null) return;
+    _drawingMenu.currentState?.open(
+      global,
+      commandMenuItems(
+        context,
+        c,
+        onZoomExtents: () => _zoomExtents(c),
+        onDone: _focusCanvas,
+      ),
+    );
   }
 
   /// Opens the menu for the selection or the drawing, in the plan or the
@@ -1689,6 +1698,7 @@ class _ViewerPageState extends State<ViewerPage> {
                                                       : null,
                                                   keyInterceptor: keys,
                                                   onContextMenu: _contextMenu,
+                                                  onCommandMenu: _commandMenu,
                                                   onSnapMenu: _snapMenu,
                                                   onEntityDoubleTap: (e) =>
                                                       editEntityDialog(

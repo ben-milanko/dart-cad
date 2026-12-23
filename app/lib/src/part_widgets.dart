@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import '../l10n/app_localizations.dart';
 import 'view_styles.dart';
 
 /// Asks before dropping an unsaved part. True to go ahead.
@@ -30,7 +31,7 @@ Future<bool> askDiscard(BuildContext context) async {
 
 /// The page around a 3D part: its view and standard directions, undo, a
 /// file menu, and a panel beside the view, or below it on a phone.
-class PartScaffold extends StatelessWidget {
+class PartScaffold extends StatefulWidget {
   const PartScaffold({
     super.key,
     required this.title,
@@ -43,6 +44,7 @@ class PartScaffold extends StatelessWidget {
     required this.panel,
     this.footer,
     this.onTap,
+    this.contextItems,
   });
 
   final String title;
@@ -61,13 +63,58 @@ class PartScaffold extends StatelessWidget {
   /// See [CadPartView.onTap].
   final ValueChanged<Offset>? onTap;
 
+  /// What a right-click at a place in the view offers besides undo and the
+  /// standard views.
+  final List<Widget> Function(Offset at)? contextItems;
+
+  @override
+  State<PartScaffold> createState() => _PartScaffoldState();
+}
+
+class _PartScaffoldState extends State<PartScaffold> {
+  final _menu = GlobalKey<CadContextMenuState>();
+
+  static List<(String, OrbitCamera)> _views(AppLocalizations l) => [
+    (l.sheetView3d, const OrbitCamera()),
+    (l.sheetViewTop, OrbitCamera.top),
+    (l.sheetViewFront, OrbitCamera.front),
+    (l.sheetViewRight, OrbitCamera.right),
+  ];
+
+  void _open(Offset local, Offset global) {
+    final l = appL10n(context);
+    final view = widget.view;
+    final own = widget.contextItems?.call(local) ?? const [];
+    _menu.currentState?.open(global, [
+      ...own,
+      if (own.isNotEmpty) const CadMenuDivider(),
+      CadMenuItem(l.undo, widget.onUndo, icon: Icons.undo),
+      CadMenuItem(l.redo, widget.onRedo, icon: Icons.redo),
+      const CadMenuDivider(),
+      CadMenuItem(l.zoomExtents, view.fit, icon: Icons.fit_screen),
+      for (final (label, camera) in _views(l))
+        CadMenuItem(label, () => view.fit(camera)),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final PartScaffold(
+      :title,
+      :view,
+      :onUndo,
+      :onRedo,
+      :onSave,
+      :menu,
+      :panel,
+      :footer,
+      :onTap,
+    ) = widget;
     final l = appL10n(context);
     final theme = Theme.of(context);
     final wide = MediaQuery.sizeOf(context).width >= 720;
     final dark = theme.brightness == Brightness.dark;
-    final message = this.message;
+    final message = widget.message;
 
     final stack = Stack(
       children: [
@@ -77,6 +124,7 @@ class PartScaffold extends StatelessWidget {
             background: theme.colorScheme.surfaceContainerLowest,
             edgeColor: dark ? const Color(0xFF0B1118) : const Color(0xFF1B2733),
             onTap: onTap,
+            onContextMenu: _open,
           ),
         ),
         PositionedDirectional(
@@ -86,12 +134,7 @@ class PartScaffold extends StatelessWidget {
           child: Wrap(
             spacing: 4,
             children: [
-              for (final (label, camera) in [
-                (l.sheetView3d, const OrbitCamera()),
-                (l.sheetViewTop, OrbitCamera.top),
-                (l.sheetViewFront, OrbitCamera.front),
-                (l.sheetViewRight, OrbitCamera.right),
-              ])
+              for (final (label, camera) in _views(l))
                 TextButton(
                   style: compactButton(context),
                   onPressed: () => view.fit(camera),
@@ -108,7 +151,10 @@ class PartScaffold extends StatelessWidget {
           ),
         ),
         if (footer != null)
-          PositionedDirectional(bottom: 8, start: 16, end: 16, child: footer!),
+          PositionedDirectional(bottom: 8, start: 16, end: 16, child: footer),
+        Positioned.fill(
+          child: CadContextMenu(key: _menu, child: const SizedBox.expand()),
+        ),
       ],
     );
 
