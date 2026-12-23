@@ -1628,10 +1628,13 @@ class _V8Writer {
 
   int _font(String style) {
     for (final MapEntry(:key, :value) in reader._fontStyles.entries) {
-      if (value == style) return key;
+      if (value == style || reader._boldStyles[value] == style) return key;
     }
     return -1;
   }
+
+  /// Whether [style] is the bold one of a font.
+  bool _isBold(String style) => reader._boldStyles.containsValue(style);
 
   /// Where a text starts, in its own units, and how wide it is.
   static (CadVec3, double) _textPlace(
@@ -1704,7 +1707,7 @@ class _V8Writer {
       ..setRange(0xAA, 0xAA + string.length, string);
     final b = _Bytes(body);
     final size = s.scale / DgnV8Reader._textUnit;
-    if (font >= 0 && reader._fontStyle(e.u16(0x68)) != t.style) {
+    if (font >= 0 && _font(reader._fontStyle(e.u16(0x68))) != font) {
       b.u16(0x68, font);
     }
     // Laid out by the program that made it, so scale what it found.
@@ -1733,6 +1736,7 @@ class _V8Writer {
       if (t.oblique != 0) flags |= 0x0008;
       b
         ..u16(4, flags)
+        ..u16(8, e.u16(l.at + 8) & ~0x8000 | (_isBold(t.style) ? 0x8000 : 0))
         ..u32(0x18, string.length);
       if (t.oblique != 0) b.f64(0x0C, t.oblique);
       return b.b;
@@ -2291,6 +2295,7 @@ class _V8Writer {
         4,
         0x8200 | (underlined ? 0x0004 : 0) | (t.oblique != 0 ? 0x0008 : 0),
       )
+      ..u16(8, _isBold(t.style) ? 0x8000 : 0)
       ..f64(0x0C, t.oblique)
       ..u32(0x14, 1252)
       ..u32(0x18, string.length);
