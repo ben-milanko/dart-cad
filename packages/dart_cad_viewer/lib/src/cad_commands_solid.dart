@@ -1,4 +1,5 @@
 // Solids from the outlines of the drawing: EXTRUDE, REVOLVE, SWEEP, LOFT.
+// And one solid from several: UNION, SUBTRACT, INTERSECT.
 part of 'cad_commands.dart';
 
 /// A solid made from outlines that are in the drawing. It is put there as a
@@ -449,5 +450,142 @@ class LoftCommand extends CadCommand with _MakesSolids {
       c.clearSelection();
       finish();
     }
+  }
+}
+
+/// UNION, SUBTRACT and INTERSECT: one solid from those of several parts. It
+/// takes the place of the first, and the others go.
+class CombineSolidsCommand extends _SelectionCommand {
+  CombineSolidsCommand(super.c, this.kind);
+
+  final SolidKind kind;
+
+  /// What to cut from, once that is picked.
+  List<PlacedSolids>? _from;
+
+  @override
+  String get name => switch (kind) {
+    SolidKind.subtraction => 'SUBTRACT',
+    SolidKind.intersection => 'INTERSECT',
+    _ => 'UNION',
+  };
+
+  @override
+  String get prompt =>
+      c.selectionPrompt ??
+      switch (kind) {
+        SolidKind.subtraction when _from != null => s.promptSolidsToCutAway,
+        SolidKind.subtraction => s.promptSolidsToCutFrom,
+        _ => s.promptSolidsToCombine,
+      };
+
+  @override
+  String get selectedPrompt => '';
+
+  /// Only parts, as the outlines they were made from lie on their edges.
+  @override
+  bool canPick(CadEntity e) =>
+      e is CadInsert && c.drawing.block(e.block)?.source != null;
+
+  /// The solids picked, with a note when something else was too.
+  List<PlacedSolids> _picked() {
+    final before = {for (final p in _from ?? const []) p.insert};
+    final found = [
+      for (final e in c.selection)
+        if (!before.contains(e))
+          e is CadInsert ? PlacedSolids.of(c.drawing, e) : null,
+    ];
+    final solids = [...found.nonNulls];
+    final others = found.length - solids.length;
+    if (others > 0) c.note(s.noteNotSolids(others));
+    return solids;
+  }
+
+  void _again() {
+    c.clearSelection();
+    _selecting = true;
+  }
+
+  @override
+  void begin() {
+    final picked = _picked();
+    final from = _from;
+    if (kind == SolidKind.subtraction && from == null) {
+      if (picked.isNotEmpty) _from = picked;
+      return _again();
+    }
+    if (from == null
+        ? picked.fold(0, (n, p) => n + p.solids.length) < 2
+        : picked.isEmpty) {
+      c.note(s.noteNeedsSolids);
+      return _again();
+    }
+    if (_combine(from ?? picked, from == null ? const [] : picked)) {
+      c.clearSelection();
+      finish();
+    } else {
+      _from = null;
+      _again();
+    }
+  }
+
+  bool _combine(List<PlacedSolids> parts, List<PlacedSolids> tools) {
+    final d = c.drawing;
+    final first = parts.first.insert;
+    final old = d.block(first.block)!;
+    // Where the part is shown again it stays as it is.
+    final alone = timesShown(d, old.name) == 1;
+    final source = combineParts(kind, parts, tools: tools, separate: !alone);
+    try {
+      final CadInsert? now;
+      final List<CadBlock> blocks;
+      var elsewhere = const <List<CadEntity>, Map<CadEntity, CadEntity>>{};
+      if (alone) {
+        final change = changePart(d, source, builders: workshopBuilders(d));
+        now = null;
+        blocks = change.blocks;
+        elsewhere = change.replace;
+      } else {
+        var i = 1;
+        while (d.block('PART$i') != null) {
+          i++;
+        }
+        final made = source.block(
+          'PART$i',
+          props: old.entities.firstOrNull?.props ?? const CadEntityProps(),
+          basePoint: old.basePoint,
+        )!;
+        now = CadInsert(
+          first.props,
+          block: made.name,
+          position: first.position,
+          scale: first.scale,
+          rotation: first.rotation,
+          normal: first.normal,
+          attributes: first.attributes,
+        );
+        blocks = [made];
+      }
+      final gone = [
+        for (final p in [...parts.skip(1), ...tools]) p.insert,
+      ];
+      final label = commandLabel(name, s);
+      if (gone.isEmpty && now == null) {
+        c.session.redefine(blocks, replace: elsewhere, label: label);
+      } else {
+        c.session.change(
+          c.entities,
+          replace: {first: ?now},
+          remove: gone,
+          blocks: blocks,
+          elsewhere: elsewhere,
+          label: label,
+        );
+      }
+    } on SolidException catch (e) {
+      c.note(s.noteSolidFailed(e.message));
+      return false;
+    }
+    return true;
   }
 }
