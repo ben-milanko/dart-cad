@@ -265,13 +265,21 @@ class SheetMetalModel extends ChangeNotifier {
   List<SheetForm> get forms =>
       selected.isEmpty ? part.forms : part.flangeAt(selected).forms;
 
-  /// The step that made number [index] of [holes] or [forms].
-  SheetStep _made<T extends SheetShape>(int index) => _history.steps.firstWhere(
-    (s) =>
-        s.shape is T &&
-        _build.places[s.id]?.index == index &&
-        listEquals(_build.places[s.id]!.path, selected),
-  );
+  /// What [b] is called in the bend table: the number of its flange, or the
+  /// step of a bend across a piece.
+  SheetStep stepOfBend(FlatBend b) => switch (b.fold) {
+    null => stepAt(b.path),
+    final i => _made<FoldShape>(i, on: b.path),
+  };
+
+  /// The step that made number [index] of its sort in the selected piece.
+  SheetStep _made<T extends SheetShape>(int index, {List<int>? on}) =>
+      _history.steps.firstWhere(
+        (s) =>
+            s.shape is T &&
+            _build.places[s.id]?.index == index &&
+            listEquals(_build.places[s.id]!.path, on ?? selected),
+      );
 
   /// Which of [holes] is being edited.
   int? get selectedHole =>
@@ -470,11 +478,28 @@ class SheetMetalModel extends ChangeNotifier {
   }
 
   /// Adds a flange to an edge, 20 mm long or as long as its bend needs,
-  /// and selects it.
-  void addFlange(List<int> parent, int edge) {
+  /// and selects it. With [along], only on that stretch of the edge.
+  void addFlange(List<int> parent, int edge, {SheetEdge? along}) {
     final mm = unitsPerMm(units);
     final length = math.max(20 * mm, 3 * (part.radius + part.thickness));
-    _addFlange(parent, SheetFlange(edge: edge, length: length));
+    _addFlange(
+      parent,
+      _along(SheetFlange(edge: edge, length: length), parent, along),
+    );
+  }
+
+  /// [flange] set in to where [edge] is, when bends across the piece cut the
+  /// whole edge up.
+  SheetFlange _along(SheetFlange flange, List<int> parent, SheetEdge? edge) {
+    if (edge == null) return flange;
+    final loop = part.outlineAt(parent);
+    final a = loop[edge.edge], b = loop[(edge.edge + 1) % loop.length];
+    final whole = CadVec3(b.x - a.x, b.y - a.y).length;
+    final left = whole - edge.from - (edge.end - edge.start).length;
+    return flange.copyWith(
+      startInset: edge.from,
+      endInset: left > 1e-6 * whole ? left : 0,
+    );
   }
 
   void _addFlange(List<int> parent, SheetFlange flange) {
@@ -491,15 +516,40 @@ class SheetMetalModel extends ChangeNotifier {
 
   /// Folds the sheet back over itself at an edge, with a gap as wide as the
   /// sheet is thick, and selects the new flange.
-  void addHem(List<int> parent, int edge) => _addFlange(
+  void addHem(List<int> parent, int edge, {SheetEdge? along}) => _addFlange(
     parent,
-    SheetFlange(
-      edge: edge,
-      length: math.max(10 * unitsPerMm(units), 4 * part.thickness),
-      angle: math.pi,
-      radius: part.thickness / 2,
+    _along(
+      SheetFlange(
+        edge: edge,
+        length: math.max(10 * unitsPerMm(units), 4 * part.thickness),
+        angle: math.pi,
+        radius: part.thickness / 2,
+      ),
+      parent,
+      along,
     ),
   );
+
+  /// Bends the piece at [path] square along a line beside an edge, 20 mm in
+  /// or less where the piece is small, and selects the bend.
+  void addBend(List<int> path, int edge) {
+    final piece = HoleSize.of(part.outlineAt(path));
+    final fold = SheetFold(
+      edge: edge,
+      distance: math.min(
+        20 * unitsPerMm(units),
+        0.3 * math.min(piece.width, piece.height),
+      ),
+    );
+    _addTo((p, _) => p.addFold(fold, parent: path));
+  }
+
+  /// Applies [f] to the selected bend.
+  void updateBend(SheetFold Function(SheetFold) f) {
+    if (step.shape case FoldShape(:final fold)) {
+      _reshape((_) => FoldShape(f(fold)));
+    }
+  }
 
   /// Steps the sheet up along an edge, keeping the size of the part, and
   /// selects the piece beyond.

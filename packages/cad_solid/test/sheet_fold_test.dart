@@ -149,6 +149,27 @@ void main() {
     expect(p.corners, isEmpty);
   });
 
+  test('takes a stamp or louvre along', () {
+    const louvre = SheetLouvre(
+      x: 50,
+      y: 15,
+      length: 30,
+      width: 14,
+      depth: 4,
+      angle: math.pi / 3,
+      radius: 1,
+      cornerRadius: 5,
+    );
+    final past = [fold.copyWith(distance: 35)];
+    final mesh = _plate(folds: past, forms: const [louvre]).mesh();
+    expect(mesh.isClosed, isTrue);
+    expect(mesh.volume, isNot(closeTo(_plate(folds: past).mesh().volume, 1)));
+    expect(
+      _plate(folds: const [fold], forms: const [louvre]).mesh,
+      _fails('A stamp or louvre is in the way'),
+    );
+  });
+
   test('at an angle, in a row, and on flanges', () {
     _check(_plate(folds: [fold.copyWith(distance: 30, rotation: 0.2)]));
     _check(
@@ -173,6 +194,13 @@ void main() {
       wall(const SheetFold(edge: 1, distance: 15)).flatPattern,
       _fails('hangs from'),
     );
+    // Measured from the side, either way round.
+    for (final turn in [_quarter, -_quarter]) {
+      final p = wall(SheetFold(edge: 1, distance: 15, rotation: turn));
+      _check(p);
+      final (_, _, height) = _size(p.mesh());
+      expect(height, lessThan(30), reason: 'the end is turned, not the plate');
+    }
     // Across a corner, measured from the side.
     _check(
       wall(const SheetFold(edge: 1, distance: 4, rotation: 0.6, angle: 0.5)),

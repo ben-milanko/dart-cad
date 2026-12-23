@@ -2217,6 +2217,7 @@ class SheetMetalPart {
       bends.add(
         FlatBend(
           path: id,
+          fold: bend.past?.fold,
           start: CadVec3(b.x, b.y),
           end: CadVec3(a.x, a.y),
           angle: f.angle,

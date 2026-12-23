@@ -242,6 +242,9 @@ outline into a folded part:
 - Add jog steps the sheet up or down along the edge, so that the part beyond is
   parallel to the rest. It keeps the overall size, taking the holes it lifts
   with it, or adds to it. The part beyond can carry flanges of its own.
+- Add bend (`SMBEND`) bends the piece along a line, set by its distance from the
+  edge and its rotation. The holes, stamps and flanges past the line go up with
+  it, and the flat pattern keeps its size.
 - Close corners joins every pair of flanges that meet at a corner. Each corner
   can then be set to meet at the edges or to have one flange cover the other,
   with a gap; it follows when a flange changes.
