@@ -609,6 +609,16 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get promptTextRotation => '文字列の角度を指定 <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return '文字スタイル名を入力 <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return '$name という文字スタイルはありません';
+  }
+
+  @override
   String get promptEnterText => '文字を入力';
 
   @override

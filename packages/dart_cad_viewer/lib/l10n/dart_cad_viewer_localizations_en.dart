@@ -617,6 +617,16 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Specify rotation angle of text <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Enter text style name <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'There is no text style called $name';
+  }
+
+  @override
   String get promptEnterText => 'Enter text';
 
   @override
@@ -3543,6 +3553,16 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get promptTextRotation => 'Specify rotation angle of text <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Enter text style name <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'There is no text style called $name';
+  }
+
+  @override
   String get promptEnterText => 'Enter text';
 
   @override
@@ -6467,6 +6487,16 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get promptTextRotation => 'Specify rotation angle of text <0>';
+
+  @override
+  String promptTextStyle(String name) {
+    return 'Enter text style name <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'There is no text style called $name';
+  }
 
   @override
   String get promptEnterText => 'Enter text';
