@@ -2132,6 +2132,10 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get noteSheetMetalSize => '钣金零件不会缩放：请改为修改其尺寸';
 
   @override
+  String get noteDimUnsure =>
+      '无法从此视图得知这些点之间的真实尺寸，因此标注显示红色问号。请选取零件边上的点，或使用正对零件的视图。';
+
+  @override
   String get noteDimAtAngle => '此视图是倾斜的，因此尺寸为图纸上的长度。请在模型的边上选取两个点以获得真实尺寸。';
 
   @override
@@ -4868,6 +4872,10 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get noteSheetMetalSize => '鈑金零件不會縮放：請改為修改其尺寸';
+
+  @override
+  String get noteDimUnsure =>
+      '無法從此視圖得知這些點之間的真實尺寸，因此標註顯示紅色問號。請選取零件邊上的點，或使用正對零件的視圖。';
 
   @override
   String get noteDimAtAngle => '此視圖是傾斜的，因此尺寸為圖紙上的長度。請在模型的邊上選取兩個點以取得真實尺寸。';

@@ -2277,6 +2277,10 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       'Les pièces de tôlerie ne sont pas mises à l\'échelle : modifiez plutôt leurs cotes';
 
   @override
+  String get noteDimUnsure =>
+      'Cette vue ne permet pas de connaître la taille réelle entre ces points, la cote affiche donc un point d\'interrogation rouge. Choisissez des points sur des arêtes de la pièce, ou une vue qui la montre bien de face.';
+
+  @override
   String get noteDimAtAngle =>
       'Cette vue est inclinée : la cote est celle de la feuille. Choisissez les deux points sur des arêtes du modèle pour obtenir la vraie dimension.';
 

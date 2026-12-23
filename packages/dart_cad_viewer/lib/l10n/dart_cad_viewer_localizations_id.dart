@@ -2226,6 +2226,10 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
       'Komponen pelat logam tidak diskalakan: ubah ukurannya saja';
 
   @override
+  String get noteDimUnsure =>
+      'Ukuran sebenarnya antara titik-titik ini tidak dapat diketahui dari tampilan ini, jadi dimensi menampilkan tanda tanya merah. Pilih titik pada tepi komponen, atau tampilan yang memperlihatkannya lurus dari depan.';
+
+  @override
   String get noteDimAtAngle =>
       'Tampilan ini miring, jadi ukurannya adalah ukuran di lembar. Pilih kedua titik pada tepi model untuk ukuran sebenarnya.';
 

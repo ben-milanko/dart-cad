@@ -644,6 +644,7 @@
   "noteScanNothingCut": "Tidak ada garis di sana. Coba ketinggian atau tempat lain.",
   "noteScanCut": "{count} garis tepi digambar di layer Scan slice",
   "noteSheetMetalSize": "Komponen pelat logam tidak diskalakan: ubah ukurannya saja",
+  "noteDimUnsure": "Ukuran sebenarnya antara titik-titik ini tidak dapat diketahui dari tampilan ini, jadi dimensi menampilkan tanda tanya merah. Pilih titik pada tepi komponen, atau tampilan yang memperlihatkannya lurus dari depan.",
   "noteDimAtAngle": "Tampilan ini miring, jadi ukurannya adalah ukuran di lembar. Pilih kedua titik pada tepi model untuk ukuran sebenarnya.",
   "commandHelix": "Heliks",
   "helpHelix": "Gambar heliks, untuk menyapu pegas atau ulir di sepanjangnya",

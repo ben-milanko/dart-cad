@@ -22,6 +22,7 @@ import 'cad_scans.dart' show scanPlace, surfaceOf;
 import 'cad_view_controller.dart';
 import 'outlines.dart';
 import 'sums.dart';
+import 'view_dimensions.dart';
 
 part 'cad_commands_draw.dart';
 part 'cad_commands_edit.dart';
@@ -3716,7 +3717,9 @@ class DimensionCommand extends CadCommand {
     } else {
       if (_dimension(p) case final e?) {
         _look.add(c, e.dimension);
-        if (!e.isTrue) c.note(s.noteDimAtAngle);
+        if (!e.isTrue) {
+          c.note(isLost(e.dimension) ? s.noteDimUnsure : s.noteDimAtAngle);
+        }
       }
       finish();
     }
@@ -3849,11 +3852,19 @@ abstract class _PlacedDimensionCommand extends CadCommand {
 
   CadDimension? dimension(Offset at);
 
+  ({CadDimension dimension, bool isTrue})? _marked(Offset p) =>
+      switch (dimension(p)) {
+        null => null,
+        final d when isAngle(d) => c.trueAngle(d),
+        final d => (dimension: d, isTrue: true),
+      };
+
   /// Adds the dimension at [p] and ends.
   void place(Offset p) {
-    final e = dimension(p);
+    final e = _marked(p);
     if (e == null) return;
-    _look.add(c, e);
+    _look.add(c, e.dimension);
+    if (!e.isTrue) c.note(s.noteDimUnsure);
     finish();
   }
 
@@ -3862,7 +3873,7 @@ abstract class _PlacedDimensionCommand extends CadCommand {
 
   @override
   List<CadEntity> preview(Offset cursor) =>
-      placing ? [?dimension(cursor)] : const [];
+      placing ? [?_marked(cursor)?.dimension] : const [];
 
   @override
   String? readout(Offset cursor) => null;
@@ -4152,9 +4163,11 @@ class NextDimensionCommand extends CadCommand {
       fromFirst: first,
       props: c.newProps,
     );
+    if (next != null && isAngle(next)) return c.trueAngle(next).dimension;
     if (next == null ||
-        c.layout == null ||
-        c.activeViewport != null ||
+        (c.layout == null || c.activeViewport != null) &&
+            c.viewUnder(from) == null &&
+            c.viewUnder(next) == null ||
         next.kind != CadDimensionKind.linear &&
             next.kind != CadDimensionKind.aligned) {
       return next;

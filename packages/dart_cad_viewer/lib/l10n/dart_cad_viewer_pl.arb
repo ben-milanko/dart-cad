@@ -644,6 +644,7 @@
   "noteScanNothingCut": "Nie znaleziono tam linii. Spróbuj na innej wysokości lub w innym miejscu.",
   "noteScanCut": "Obrysy narysowane na warstwie Scan slice: {count}",
   "noteSheetMetalSize": "Części z blachy nie są skalowane: zmień zamiast tego ich wymiary",
+  "noteDimUnsure": "Z tego widoku nie da się ustalić rzeczywistego wymiaru między tymi punktami, dlatego wymiar pokazuje czerwony znak zapytania. Wskaż punkty na krawędziach części albo użyj widoku, który pokazuje ją na wprost.",
   "noteDimAtAngle": "Ten widok jest ukośny, więc wymiar dotyczy arkusza. Wskaż oba punkty na krawędziach modelu, aby uzyskać rzeczywisty wymiar.",
   "commandHelix": "Helisa",
   "helpHelix": "Narysuj helisę, aby przeciągnąć po niej sprężynę lub gwint",
