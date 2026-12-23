@@ -849,10 +849,10 @@ void main() {
 
       await t.tap(find.text('Cylinder'));
       await settle(t);
-      await menu('Save solids…'); // cancelled
+      await menu('Save to a part file…'); // cancelled
       expect(m.dirty, isTrue);
       reply = '${dir.path}/jig';
-      await menu('Save solids…');
+      await menu('Save to a part file…');
       expect(m.dirty, isFalse);
       await menu('Export STEP…');
       expect(

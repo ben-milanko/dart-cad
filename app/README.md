@@ -39,6 +39,22 @@ can be written (the macOS sandbox, read-only folders), the new version is
 kept in the app's folder until it is in place, and opening the drawing again
 finishes the save.
 
+## Tabs
+
+Every file opens in a tab of its own, drawings and PDFs side by side, each
+with its own undo, view and running command. Opening or dropping several
+files gives each a tab. A dot marks unsaved changes, and closing asks about
+them once.
+
+- Ctrl+Tab and Ctrl+Shift+Tab (or Ctrl+PageDown and PageUp) step through
+  them; Cmd/Ctrl+W or a middle click closes one.
+- Drag a tab to move it. Resting on one shows a picture of it.
+- Right-click a tab to close the others or those to its right, sort by name,
+  or show the file in its folder.
+- The button at the end of the row shows them all, to search, select, close
+  or save copies of. On phones the button at the top left does.
+- On desktop, the files open last time open again.
+
 ## PDFs
 
 Opening a PDF (or dropping one on the window) shows it, with search,
@@ -200,8 +216,9 @@ one step to undo. A sheet metal part made in nanoCAD works too: `SM` opens it
 with its thickness, bends and holes, found from its shape, under the names and
 in the order of nanoCAD's own history, and once you change it, it takes the
 place of the nanoCAD part. Steps that are only part of the outline, such as
-rounded corners, are listed but can't be changed as steps. Other programs show
-the block's faces. DXF files keep the design with them; DGN files can't, so
+rounded corners, are listed but can't be changed as steps. A part that was saved
+unfolded opens flat with all its bends; leave out its Flatten step to fold it.
+Other programs show the block's faces. DXF files keep the design with them; DGN files can't, so
 there a part is saved to a file of its own.
 
 ## Assemblies
@@ -250,6 +267,9 @@ outline into a folded part:
 - Add jog steps the sheet up or down along the edge, so that the part beyond is
   parallel to the rest. It keeps the overall size, taking the holes it lifts
   with it, or adds to it. The part beyond can carry flanges of its own.
+- Add bend (`SMBEND`) bends the piece along a line, set by its distance from the
+  edge and its rotation. The holes, stamps and flanges past the line go up with
+  it, and the flat pattern keeps its size.
 - Close corners joins every pair of flanges that meet at a corner. Each corner
   can then be set to meet at the edges or to have one flange cover the other,
   with a gap; it follows when a flange changes.
@@ -266,6 +286,9 @@ outline into a folded part:
   flat pattern overlaps itself or a hole, stamp or louvre sits too close to a bend.
 - The slider unfolds the part. Drag orbits it, and the 3D, Top, Front and
   Right buttons set the view.
+- Finish, or the back arrow, puts the part in the drawing. Cmd+S or Ctrl+S does
+  so too and saves the drawing, without leaving the page. A DGN drawing can't
+  keep parts, so there it saves a part file.
 - The menu saves the part as a `.dcpart` file, puts the flat pattern in the
   drawing with its bend lines dashed, makes the file to lasercut it from, or
   exports the folded part as STL in millimetres.

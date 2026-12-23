@@ -59,9 +59,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled => '此图形有尚未保存的更改。';
-
-  @override
   String get discard => '放弃';
 
   @override
@@ -207,9 +204,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get layersTab => '图层';
-
-  @override
-  String get closeDrawing => '关闭图形';
 
   @override
   String get zoomOut => '缩小（−）';
@@ -787,9 +781,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetOpenPart => '打开零件…';
 
   @override
-  String get sheetSavePart => '保存零件…';
-
-  @override
   String get sheetPlaceFlat => '将展开图放入图形';
 
   @override
@@ -996,9 +987,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidOpen => '打开实体…';
-
-  @override
-  String get solidSave => '保存实体…';
 
   @override
   String get solidExportStep => '导出 STEP…';
@@ -1745,6 +1733,125 @@ class AppLocalizationsZh extends AppLocalizations {
   String get solidSketchHint => '绘制一个或多个闭合轮廓。';
 
   @override
+  String get closeTab => '关闭标签页';
+
+  @override
+  String get closeOtherTabs => '关闭其他';
+
+  @override
+  String get closeTabsToRight => '关闭右侧标签页';
+
+  @override
+  String get closeAllTabs => '全部关闭';
+
+  @override
+  String get sortTabsByName => '按名称排序标签页';
+
+  @override
+  String get viewAllTabs => '查看所有标签页';
+
+  @override
+  String get openTabs => '打开的标签页';
+
+  @override
+  String get tabs => '标签页';
+
+  @override
+  String get selectTabs => '选择标签页';
+
+  @override
+  String get searchTabs => '搜索标签页';
+
+  @override
+  String get clearTabSearch => '清除搜索';
+
+  @override
+  String get noMatchingTabs => '没有匹配的标签页';
+
+  @override
+  String get closeSelectedTabs => '关闭所选';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString 个已打开';
+  }
+
+  @override
+  String get saveCopies => '保存副本';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个文档有未保存的更改。',
+      one: '一个文档有未保存的更改。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => '在文件夹中显示';
+
+  @override
+  String get couldNotShowInFolder => '无法在文件夹中显示该文件。';
+
+  @override
+  String get sheetAddBend => '添加折弯';
+
+  @override
+  String sheetBend(int number) {
+    return '折弯 $number';
+  }
+
+  @override
+  String get sheetFromEdge => '到边的距离';
+
+  @override
+  String get partFinishTip => '将零件放入图纸并返回';
+
+  @override
+  String get partSaveFile => '保存为零件文件…';
+
+  @override
+  String get dockLeft => '停靠到左侧';
+
+  @override
+  String get dockRight => '停靠到右侧';
+
+  @override
+  String get dockTop => '停靠到顶部';
+
+  @override
+  String get dockBottom => '停靠到底部';
+
+  @override
+  String get dockFloat => '浮动';
+
+  @override
+  String get dockCollapse => '折叠';
+
+  @override
+  String get dockExpand => '展开';
+
+  @override
+  String get dockReset => '重置面板布局';
+
+  @override
+  String get panels => '面板';
+
+  @override
+  String get commandLinePanel => '命令行';
+
+  @override
   String get solidThroughAll => '完全贯穿';
 }
 
@@ -1797,9 +1904,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String discardBody(String name) {
     return '$name 有尚未儲存的變更。';
   }
-
-  @override
-  String get discardBodyUntitled => '此圖面有尚未儲存的變更。';
 
   @override
   String get discard => '捨棄';
@@ -1947,9 +2051,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get layersTab => '圖層';
-
-  @override
-  String get closeDrawing => '關閉圖面';
 
   @override
   String get zoomOut => '縮小（−）';
@@ -2527,9 +2628,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sheetOpenPart => '開啟零件…';
 
   @override
-  String get sheetSavePart => '儲存零件…';
-
-  @override
   String get sheetPlaceFlat => '將展開圖放入圖面';
 
   @override
@@ -2736,9 +2834,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidOpen => '開啟實體…';
-
-  @override
-  String get solidSave => '儲存實體…';
 
   @override
   String get solidExportStep => '匯出 STEP…';
@@ -3483,6 +3578,125 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidSketchHint => '繪製一個或多個封閉輪廓。';
+
+  @override
+  String get closeTab => '關閉分頁';
+
+  @override
+  String get closeOtherTabs => '關閉其他';
+
+  @override
+  String get closeTabsToRight => '關閉右側分頁';
+
+  @override
+  String get closeAllTabs => '全部關閉';
+
+  @override
+  String get sortTabsByName => '依名稱排序分頁';
+
+  @override
+  String get viewAllTabs => '檢視所有分頁';
+
+  @override
+  String get openTabs => '開啟的分頁';
+
+  @override
+  String get tabs => '分頁';
+
+  @override
+  String get selectTabs => '選取分頁';
+
+  @override
+  String get searchTabs => '搜尋分頁';
+
+  @override
+  String get clearTabSearch => '清除搜尋';
+
+  @override
+  String get noMatchingTabs => '沒有相符的分頁';
+
+  @override
+  String get closeSelectedTabs => '關閉所選';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '已開啟 $countString 個';
+  }
+
+  @override
+  String get saveCopies => '儲存副本';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $countString 份文件有未儲存的變更。',
+      one: '有一份文件有未儲存的變更。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => '在資料夾中顯示';
+
+  @override
+  String get couldNotShowInFolder => '無法在資料夾中顯示該檔案。';
+
+  @override
+  String get sheetAddBend => '新增折彎';
+
+  @override
+  String sheetBend(int number) {
+    return '折彎 $number';
+  }
+
+  @override
+  String get sheetFromEdge => '到邊的距離';
+
+  @override
+  String get partFinishTip => '將零件放入圖面並返回';
+
+  @override
+  String get partSaveFile => '儲存為零件檔案…';
+
+  @override
+  String get dockLeft => '停駐在左側';
+
+  @override
+  String get dockRight => '停駐在右側';
+
+  @override
+  String get dockTop => '停駐在頂端';
+
+  @override
+  String get dockBottom => '停駐在底部';
+
+  @override
+  String get dockFloat => '浮動';
+
+  @override
+  String get dockCollapse => '收合';
+
+  @override
+  String get dockExpand => '展開';
+
+  @override
+  String get dockReset => '重設面板配置';
+
+  @override
+  String get panels => '面板';
+
+  @override
+  String get commandLinePanel => '指令行';
 
   @override
   String get solidThroughAll => '完全貫穿';

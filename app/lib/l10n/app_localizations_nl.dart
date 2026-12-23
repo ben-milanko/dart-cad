@@ -59,10 +59,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'Deze tekening heeft wijzigingen die niet zijn opgeslagen.';
-
-  @override
   String get discard => 'Negeren';
 
   @override
@@ -213,9 +209,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get layersTab => 'Lagen';
-
-  @override
-  String get closeDrawing => 'Tekening sluiten';
 
   @override
   String get zoomOut => 'Uitzoomen (−)';
@@ -801,9 +794,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sheetOpenPart => 'Onderdeel openen…';
 
   @override
-  String get sheetSavePart => 'Onderdeel opslaan…';
-
-  @override
   String get sheetPlaceFlat => 'Uitslag in tekening plaatsen';
 
   @override
@@ -1012,9 +1002,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidOpen => 'Solids openen…';
-
-  @override
-  String get solidSave => 'Solids opslaan…';
 
   @override
   String get solidExportStep => 'STEP exporteren…';
@@ -1790,6 +1777,126 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Teken een of meer gesloten contouren.';
+
+  @override
+  String get closeTab => 'Tabblad sluiten';
+
+  @override
+  String get closeOtherTabs => 'Overige sluiten';
+
+  @override
+  String get closeTabsToRight => 'Tabbladen rechts sluiten';
+
+  @override
+  String get closeAllTabs => 'Alles sluiten';
+
+  @override
+  String get sortTabsByName => 'Tabbladen sorteren op naam';
+
+  @override
+  String get viewAllTabs => 'Alle tabbladen weergeven';
+
+  @override
+  String get openTabs => 'Open tabbladen';
+
+  @override
+  String get tabs => 'Tabbladen';
+
+  @override
+  String get selectTabs => 'Tabbladen selecteren';
+
+  @override
+  String get searchTabs => 'Tabbladen zoeken';
+
+  @override
+  String get clearTabSearch => 'Zoekopdracht wissen';
+
+  @override
+  String get noMatchingTabs => 'Geen overeenkomende tabbladen';
+
+  @override
+  String get closeSelectedTabs => 'Selectie sluiten';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString open';
+  }
+
+  @override
+  String get saveCopies => 'Kopieën opslaan';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documenten hebben niet-opgeslagen wijzigingen.',
+      one: 'Een document heeft niet-opgeslagen wijzigingen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'In map weergeven';
+
+  @override
+  String get couldNotShowInFolder =>
+      'Kan het bestand niet in de map weergeven.';
+
+  @override
+  String get sheetAddBend => 'Buiging toevoegen';
+
+  @override
+  String sheetBend(int number) {
+    return 'Buiging $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Afstand tot de rand';
+
+  @override
+  String get partFinishTip => 'Onderdeel in de tekening zetten en teruggaan';
+
+  @override
+  String get partSaveFile => 'Opslaan in een onderdeelbestand…';
+
+  @override
+  String get dockLeft => 'Links vastzetten';
+
+  @override
+  String get dockRight => 'Rechts vastzetten';
+
+  @override
+  String get dockTop => 'Boven vastzetten';
+
+  @override
+  String get dockBottom => 'Onder vastzetten';
+
+  @override
+  String get dockFloat => 'Zwevend maken';
+
+  @override
+  String get dockCollapse => 'Samenvouwen';
+
+  @override
+  String get dockExpand => 'Uitvouwen';
+
+  @override
+  String get dockReset => 'Indeling van panelen herstellen';
+
+  @override
+  String get panels => 'Panelen';
+
+  @override
+  String get commandLinePanel => 'Opdrachtregel';
 
   @override
   String get solidThroughAll => 'Door alles';

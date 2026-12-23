@@ -161,6 +161,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.14.0"
+  dart_pdf_tabs:
+    dependency: transitive
+    description:
+      name: dart_pdf_tabs
+      sha256: "867b7d36a877ecb32e1f378b7bb457e05cfe6602100f665bd9040cbb7ec540f1"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   dbus:
     dependency: transitive
     description:

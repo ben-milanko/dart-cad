@@ -123,6 +123,25 @@ class EdgeMark {
       'An edge that was rounded or cut off is no longer there',
     );
   }
+
+  /// The mark of the edge of [after] that this one of [before] is once it is
+  /// mirrored in [plane].
+  EdgeMark _mirrored(Solid before, Solid after, MirrorPlane plane) {
+    final p = plane.point(find(before).middle);
+    double off(SolidEdge e) => (e.middle - p).length;
+    return EdgeMark.of(
+      after,
+      after.edges.reduce((a, b) => off(b) < off(a) ? b : a),
+    );
+  }
+}
+
+extension on Sketch {
+  /// The line that a revolution turns about: the first construction line.
+  SketchLine? get _axis => curves
+      .whereType<SketchLine>()
+      .where((l) => l.construction && !frameLines.contains(l.id))
+      .firstOrNull;
 }
 
 /// The flat face a sketch is on, in a way that finds it again after the solid
@@ -489,6 +508,128 @@ class SolidFeature {
     );
   }
 
+  /// The opposite hand of this: what it makes is what this makes, mirrored
+  /// in [plane]. Sizes stay, and sketches are mirrored with their
+  /// constraints. Throws a [SolidException] when it can't be made.
+  SolidFeature mirrored(MirrorPlane plane) {
+    final own = frame;
+    if (kind.hasParts) {
+      final inside = plane.within(own);
+      final next = <SolidFeature>[];
+      for (final p in parts) {
+        final f = p.mirrored(inside);
+        next.add(switch (p.face) {
+          final m? when !m.lost && m.part >= 0 && m.part < next.length =>
+            f._onMirrored(m, parts[m.part], next[m.part], inside),
+          _ => f,
+        });
+      }
+      return SolidFeature(
+        kind: kind,
+        sizes: sizes,
+        position: position,
+        rotation: rotation,
+        parts: next,
+        edges: [
+          for (final e in edges)
+            e._mirrored(parts.single.build(), next.single.build(), inside),
+        ],
+      );
+    }
+    var place = plane.alongX(own);
+    if (kind == SolidKind.box) {
+      // Its corner stays the lowest one.
+      place = Frame3(
+        place.at(-(sizes[SolidSize.length] ?? 0), 0),
+        place.x,
+        place.y,
+        place.z,
+      );
+    } else if (kind == SolidKind.wedge) {
+      place = plane.alongY(own);
+      place = Frame3(
+        place.at(0, -(sizes[SolidSize.width] ?? 0)),
+        place.x,
+        place.y,
+        place.z,
+      );
+    }
+    var drawn = sketch?.mirrored();
+    CadVec3 across(CadVec3 p) => CadVec3(0 - p.x, p.y);
+    if (kind == SolidKind.revolution) {
+      // Turning the other way about a line is turning about it backwards.
+      if (drawn?._axis case final line?) drawn = drawn!.turnLine(line.id);
+    }
+    return SolidFeature(
+      kind: kind,
+      sizes: sizes,
+      outline: mirrorLoop(outline),
+      holes: [for (final h in holes) mirrorLoop(h)],
+      others: [
+        for (final o in others)
+          (
+            outline: mirrorLoop(o.outline),
+            holes: [for (final h in o.holes) mirrorLoop(h)],
+          ),
+      ],
+      sketch: drawn,
+      face: face,
+      axis: kind == SolidKind.revolution
+          ? (across(axis.$2), across(axis.$1))
+          : axis,
+      path: [
+        for (final v in path)
+          CadPolylineVertex(0 - v.x, v.y, bulge: 0 - v.bulge),
+      ],
+      pathClosed: pathClosed,
+      sections: [
+        for (final s in sections)
+          (outline: mirrorLoop(s.outline), height: s.height),
+      ],
+      position: place.origin,
+      rotation: _turns(place),
+    );
+  }
+
+  /// This, made by [mirrored], on the face of [after] that was the one with
+  /// [mark] on [before]. A face that isn't there leaves it lost.
+  SolidFeature _onMirrored(
+    FaceMark mark,
+    SolidFeature before,
+    SolidFeature after,
+    MirrorPlane plane,
+  ) {
+    final old = before.build().faces, faces = after.build().faces;
+    if (mark.index >= old.length) return _on(mark._as(lost: true));
+    final was = old[mark.index];
+    final up = plane.vector(was.normal(CadVec3.zero));
+    final near = 1e-7 * after.build().bounds.diagonal;
+    final rim = [
+      for (final u in was.uses) ...[
+        plane.point(u.at(0)),
+        plane.point(u.at(0.5)),
+      ],
+    ];
+    final i = faces.indexWhere(
+      (f) =>
+          f.surface is PlaneSurface &&
+          f.normal(CadVec3.zero).dot(up) > 1 - 1e-9 &&
+          rim.every((p) => f.locate(p, near) != Containment.outside),
+    );
+    if (i < 0) return _on(mark._as(lost: true));
+    final now = frame;
+    return _with(
+      // The corners of the face come in another order.
+      sketch: sketch?.withFrameOrder(_outlineOf(faces[i], now)) ?? sketch,
+      face: FaceMark(
+        mark.part,
+        i,
+        faces.length,
+        faces[i].surface.frame.inverse.moveFrame(now),
+      ),
+    );
+  }
+
   /// The turns about X, Y and Z that give the axes of [f].
   static CadVec3 _turns(Frame3 f) {
     final y = math.asin((-f.x.z).clamp(-1.0, 1.0));
@@ -599,10 +740,7 @@ class SolidFeature {
     }
     (CadVec3, CadVec3)? about;
     if (kind == SolidKind.revolution) {
-      final line = drawn.curves
-          .whereType<SketchLine>()
-          .where((l) => l.construction && !drawn.frameLines.contains(l.id))
-          .firstOrNull;
+      final line = drawn._axis;
       if (line == null) {
         throw const SolidException(
           'The sketch needs a construction line to turn about',
