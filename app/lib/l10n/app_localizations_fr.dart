@@ -2651,4 +2651,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chamferSecond => 'Deuxième distance';
+
+  @override
+  String get toolThread => 'Filetage';
+
+  @override
+  String get threadSize => 'Taille du filetage';
+
+  @override
+  String get threadPitch => 'Pas';
+
+  @override
+  String get threadWhole => 'Toute la longueur';
+
+  @override
+  String get threadRemove => 'Supprimer le filetage';
 }

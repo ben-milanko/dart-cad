@@ -739,5 +739,10 @@
   "chamferTwo": "두 거리",
   "chamferAngle": "거리와 각도",
   "chamferSwap": "면 바꾸기",
-  "chamferSecond": "두 번째 거리"
+  "chamferSecond": "두 번째 거리",
+  "toolThread": "나사산",
+  "threadSize": "나사 크기",
+  "threadPitch": "피치",
+  "threadWhole": "전체 길이",
+  "threadRemove": "나사산 제거"
 }

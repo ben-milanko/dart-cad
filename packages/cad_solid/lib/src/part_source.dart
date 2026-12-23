@@ -302,6 +302,12 @@ class PartSource {
     return null;
   }
 
+  /// The threads on its solids, as lines in the block.
+  List<List<CadVec3>> get threads => [
+    for (final s in shown(solids ?? const [], rolled))
+      for (final line in s.threads) [for (final p in line) frame.movePoint(p)],
+  ];
+
   /// The solids that [mesh] is of, for views of it to have exact outlines.
   /// Null for sheet metal. They lie as on the part's own page, whatever the
   /// [frame].
@@ -332,7 +338,17 @@ class PartSource {
         : CadBlock(
             name,
             basePoint: basePoint,
-            entities: meshFaces(m, props),
+            entities: [
+              ...meshFaces(m, props),
+              for (final line in threads)
+                CadPolyline(
+                  props,
+                  is3d: true,
+                  vertices: [
+                    for (final p in line) CadPolylineVertex(p.x, p.y, z: p.z),
+                  ],
+                ),
+            ],
             source: encode(),
           );
   }

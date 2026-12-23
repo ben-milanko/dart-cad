@@ -495,6 +495,7 @@ final _all = <AppTool>[
   ),
   AppTool('FILLETEDGE', CadGlyph.filletEdge, label: (l) => l.toolFilletEdge),
   AppTool('CHAMFEREDGE', CadGlyph.chamferEdge, label: (l) => l.toolChamferEdge),
+  AppTool('THREAD', CadGlyph.thread, label: (l) => l.toolThread),
 
   // Sheet metal.
   AppTool('SMNEW', CadGlyph.newSheetMetal, label: (l) => l.sheetNewPart),

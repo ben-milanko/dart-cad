@@ -739,5 +739,10 @@
   "chamferTwo": "दो दूरियाँ",
   "chamferAngle": "दूरी और कोण",
   "chamferSwap": "पक्ष बदलें",
-  "chamferSecond": "दूसरी दूरी"
+  "chamferSecond": "दूसरी दूरी",
+  "toolThread": "चूड़ी",
+  "threadSize": "चूड़ी का आकार",
+  "threadPitch": "पिच",
+  "threadWhole": "पूरी लंबाई",
+  "threadRemove": "चूड़ी हटाएँ"
 }

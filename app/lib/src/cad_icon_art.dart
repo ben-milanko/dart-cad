@@ -1119,6 +1119,13 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..fill([4, 28, 4, 14, 14, 4, 28, 4, 28, 28], IconInk.left)
         ..shape([4, 28, 4, 14, 14, 4, 28, 4, 28, 28])
         ..line([4, 14, 14, 4], _orange);
+    case CadGlyph.thread:
+      p
+        ..fill([10, 3, 22, 3, 22, 29, 10, 29], IconInk.left)
+        ..shape([10, 3, 22, 3, 22, 29, 10, 29])
+        ..line([8, 11, 24, 7], _orange)
+        ..line([8, 18, 24, 14], _orange)
+        ..line([8, 25, 24, 21], _orange);
 
     // --- assemblies ---
     case CadGlyph.move3d:

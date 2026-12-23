@@ -2611,4 +2611,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chamferSecond => 'Khoảng cách thứ hai';
+
+  @override
+  String get toolThread => 'Ren';
+
+  @override
+  String get threadSize => 'Cỡ ren';
+
+  @override
+  String get threadPitch => 'Bước ren';
+
+  @override
+  String get threadWhole => 'Toàn bộ chiều dài';
+
+  @override
+  String get threadRemove => 'Bỏ ren';
 }

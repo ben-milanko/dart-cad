@@ -2624,4 +2624,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get chamferSecond => 'Jarak kedua';
+
+  @override
+  String get toolThread => 'Ulir';
+
+  @override
+  String get threadSize => 'Ukuran ulir';
+
+  @override
+  String get threadPitch => 'Jarak ulir';
+
+  @override
+  String get threadWhole => 'Seluruh panjang';
+
+  @override
+  String get threadRemove => 'Hapus ulir';
 }
