@@ -1154,8 +1154,10 @@ class CadViewController extends ChangeNotifier {
   /// [formatLength] in the UI locale's digits and decimal separator, for
   /// readouts (measurements, properties) rather than values a user
   /// retypes, which keep AutoCAD's period.
-  String formatMeasurement(double v) {
-    final mag = v.abs() < 1e-12 ? 0 : (math.log(v.abs()) / math.ln10).floor();
+  /// With [like], to as many decimals as that would have.
+  String formatMeasurement(double v, {double? like}) {
+    final size = (like ?? v).abs();
+    final mag = size < 1e-12 ? 0 : (math.log(size) / math.ln10).floor();
     final digits = (3 - mag).clamp(0, 4);
     final u = unitLabel;
     final n = formatDecimal(v, digits, strings.localeName);
@@ -2123,14 +2125,15 @@ class CadViewController extends ChangeNotifier {
   /// [m] in words: in space along each axis too, and how far apart the
   /// surfaces are.
   String measurementText(CadMeasurement m) {
+    String along(double d) => formatMeasurement(d.abs(), like: m.distance);
     final parts = [
       formatMeasurement(m.distance),
       if (_lens == null)
         formatAngle(m.angleDegrees)
       else ...[
-        'ΔX ${formatMeasurement(m.dx.abs())}',
-        'ΔY ${formatMeasurement(m.dy.abs())}',
-        'ΔZ ${formatMeasurement(m.dz.abs())}',
+        'ΔX ${along(m.dx)}',
+        'ΔY ${along(m.dy)}',
+        'ΔZ ${along(m.dz)}',
         if (m.gap case final gap?) strings.measureGap(formatMeasurement(gap)),
       ],
     ];
