@@ -427,7 +427,7 @@ class CadTextRun extends CadPrimitive {
   /// The text style's font for East Asian characters.
   final String bigFont;
 
-  /// The drawing's SHX fonts; null when it came without any.
+  /// The drawing's SHX fonts; null draws all in ordinary fonts.
   final CadStrokeFonts? strokeFonts;
 
   /// As in [CadStroke]; what is drawn in [strokeFonts] is that thick.
@@ -435,8 +435,23 @@ class CadTextRun extends CadPrimitive {
 
   /// The SHX font that text with [format] is drawn in, or null when it is
   /// in an ordinary font.
-  CadStrokeFace? strokeFace(CadTextFormat format) =>
-      strokeFonts?.face(format.font ?? font, bigFont);
+  CadStrokeFace? strokeFace(CadTextFormat format) {
+    final face = strokeFonts?.face(format.font ?? font, bigFont);
+    // Rather all in one font than only the numbers in ours.
+    return face != null && face.isStandIn && _foreign ? null : face;
+  }
+
+  /// Whether the text is in letters that our own fonts lack: Cyrillic,
+  /// Hebrew, Arabic, Thai and so on.
+  late final bool _foreign = text.contains(RegExp('[\u0400-\u1DFF]'));
+
+  /// Whether any of it is drawn in an SHX font.
+  late final bool hasStrokes = switch (paragraphs) {
+    null => strokeFace(CadTextFormat.plain) != null,
+    final all => all.any(
+      (p) => p.pieces.any((piece) => strokeFace(piece.format) != null),
+    ),
+  };
 
   /// For aligned/fit text: the baseline length the text must span.
   final double fitWidth;
