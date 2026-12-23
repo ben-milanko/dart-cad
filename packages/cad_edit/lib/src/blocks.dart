@@ -62,6 +62,22 @@ CadInsert withAttributeValues(CadInsert e, List<String?> values) =>
         },
     ]);
 
+/// [e] as a reference to [block].
+CadInsert referenceTo(CadInsert e, String block) => CadInsert(
+  e.props,
+  block: block,
+  position: e.position,
+  scale: e.scale,
+  rotation: e.rotation,
+  columns: e.columns,
+  rows: e.rows,
+  columnSpacing: e.columnSpacing,
+  rowSpacing: e.rowSpacing,
+  attributes: e.attributes,
+  normal: e.normal,
+  clip: e.clip,
+);
+
 /// [name] as a block's name, or null when it can't be one: it is empty, or
 /// has a character that DWG and DXF files keep for themselves.
 String? blockNameOf(String name) {

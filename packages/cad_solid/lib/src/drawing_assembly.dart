@@ -262,6 +262,33 @@ class DrawingAssembly {
       (a.x - b.x).length < 1e-9 &&
       (a.z - b.z).length < 1e-9;
 
+  /// The block that keeps this once the block [from] is called [to]. Null
+  /// when it has nothing to do with that one.
+  CadBlock? renaming(String from, String to) {
+    final kept = _block;
+    final old = [
+      for (final p in assembly.parts)
+        if (p.block?.toUpperCase() == from.toUpperCase()) p,
+    ];
+    if (kept == null || old.isEmpty) return null;
+    final now = old.fold(
+      assembly,
+      (a, p) => a.replace(
+        AssemblyPart(
+          id: p.id,
+          source: p.source,
+          block: to,
+          name: p.name,
+          place: p.place,
+          held: p.held,
+        ),
+      ),
+    );
+    return kept.$1.copyWith(
+      source: kept.$2.copyWith(data: now.toJson()).encode(),
+    );
+  }
+
   /// The block that keeps this in [d], or null when there is nothing to keep
   /// and it keeps nothing. [d] can be as it was before the change this goes
   /// with.

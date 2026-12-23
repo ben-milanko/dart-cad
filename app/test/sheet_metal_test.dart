@@ -39,31 +39,6 @@ CadPolyline _plate({double x = 0, double y = 0}) =>
 SheetMetalModel _model() =>
     SheetMetalModel.fromEntities([_plate()], CadUnits.millimeters)!;
 
-/// The faces of [part] as another program's solid has them, flat or round
-/// ones by themselves, moved to [at].
-List<CadSurface> _solid(SheetMetalPart part, Frame3 at) {
-  final mesh = part.mesh(tolerance: 0.05);
-  final faces = <Object, List<List<int>>>{};
-  final last = <int, CadVec3>{};
-  for (var i = 0; i < mesh.triangleCount; i++) {
-    final t = mesh.triangles.sublist(i * 3, i * 3 + 3);
-    final [a, b, c] = [for (final k in t) mesh.points[k]];
-    final n = (b - a).cross(c - a).normalized();
-    final face = mesh.faces[i];
-    // The walls round a flat piece are one face there.
-    final turns = (last[face] ?? n).dot(n) < 0.5;
-    final key = turns || faces[(face, null)] == null && last[face] != null
-        ? (face, '${n.x.round()} ${n.y.round()} ${n.z.round()}')
-        : (face, null);
-    (faces[key] ??= []).add(t);
-    last[face] ??= n;
-  }
-  final points = [for (final p in mesh.points) at.movePoint(p)];
-  return [
-    for (final f in faces.values) CadSurface(_props, points: points, faces: f),
-  ];
-}
-
 /// A page takes longer to slide away than [settle] waits.
 Future<void> leave(WidgetTester t) async {
   await settle(t);
@@ -1449,7 +1424,7 @@ void main() {
         CadLine(_props, start: CadVec3(x, 20, 2), end: CadVec3(x + 10, 20, 2));
     final solid = CadBlock(
       '*U1',
-      readSurfaces: () => _solid(part, Frame3.world),
+      readSurfaces: () => surfacesLike(part, Frame3.world),
       readHistory: () => [
         const CadFeature(name: 'Sheet metal', kind: CadFeatureKind.sheet),
         CadFeature(
@@ -1544,7 +1519,7 @@ void main() {
     final solid = CadBlock(
       '*U1',
       entities: [line(0, 0, 1, 0, 'STEEL')],
-      readSurfaces: () => _solid(part, at),
+      readSurfaces: () => surfacesLike(part, at),
     );
     final lump = CadBlock(
       '*U2',

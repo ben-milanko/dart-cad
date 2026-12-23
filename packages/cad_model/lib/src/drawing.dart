@@ -209,6 +209,24 @@ class CadBlock {
   CadScan? scan;
 
   bool get isAnonymous => name.startsWith('*');
+
+  /// This with another name or [source], or viewing a block that has one.
+  CadBlock copyWith({String? name, String? source, String? viewOf}) => CadBlock(
+    name ?? this.name,
+    basePoint: basePoint,
+    entities: entities,
+    isXref: isXref,
+    isOverlay: isOverlay,
+    xrefPath: xrefPath,
+    fromXref: fromXref,
+    viewOf: viewOf ?? this.viewOf,
+    hiddenLayers: hiddenLayers,
+    standIns: standIns,
+    readSurfaces: readSurfaces,
+    readHistory: readHistory,
+    source: source ?? this.source,
+    scan: scan,
+  );
 }
 
 /// A paper-space layout (sheet). Model space is [CadDrawing.modelSpace].
