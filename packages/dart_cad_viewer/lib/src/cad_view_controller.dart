@@ -612,15 +612,19 @@ class CadViewController extends ChangeNotifier {
 
   /// Puts [l] on paper of [width] by [height] millimetres. What is on it
   /// stays where it is from the corner of the paper.
-  void setPaper(CadLayout l, double width, double height) => _changeLayout(
-    l,
-    copyLayout(
+  void setPaper(CadLayout l, double width, double height) {
+    // The whole sheet shows, as it can reach out of view now.
+    if (identical(l, layout) && _inside == null) _fitPending = true;
+    _changeLayout(
       l,
-      page: pageWithPaper(l.page, width, height),
-      unitsPerMm: l.unitsPerMm ?? sheetUnitsPerMm(drawing),
-    ),
-    strings.pageSetup,
-  );
+      copyLayout(
+        l,
+        page: pageWithPaper(l.page, width, height),
+        unitsPerMm: l.unitsPerMm ?? sheetUnitsPerMm(drawing),
+      ),
+      strings.pageSetup,
+    );
+  }
 
   void _changeLayout(CadLayout l, CadLayout to, String label) =>
       session.changeLayouts([
@@ -2231,6 +2235,13 @@ class CadViewController extends ChangeNotifier {
 
     final keys = patterns.map(key).toSet();
     select(entities.where((e) => isSelectable(e) && keys.contains(key(e))));
+  }
+
+  /// Selects what a menu is opened on, [hit], unless it is part of the
+  /// selection already. On nothing, the selection stays.
+  void selectForMenu(CadEntity? hit) {
+    if (hit == null || !isSelectable(hit)) return;
+    if (!_selection.any((e) => identical(e, hit))) select([hit]);
   }
 
   void deselect(Iterable<CadEntity> es) {

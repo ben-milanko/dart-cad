@@ -228,6 +228,9 @@ outline into a folded part:
   Several flanges or holes made by one step are one row, such as
   "Cutout (7) ×2": select it to change the sizes they share together, or open
   it to change one.
+- Edit sketch opens the selected piece, the base or a flange, with its outline to
+  notch, cut or round. A flange's outline keeps to its length and the edge it
+  is on, and has to run along its bend.
 - Click an edge of the part, then Add flange. Each flange has its own length,
   angle, bend radius, direction, insets, miters and relief, and can carry more
   flanges. Add hem folds the edge back over the sheet instead.

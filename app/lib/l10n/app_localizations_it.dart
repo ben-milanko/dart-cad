@@ -1728,6 +1728,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get styleNeedsViewport => 'Selezionare prima una finestra.';
 
   @override
+  String get editPart => 'Modifica parte';
+
+  @override
+  String get turnOffLayer => 'Disattiva';
+
+  @override
   String get sheetNewPart => 'Nuova parte';
 
   @override

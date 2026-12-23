@@ -473,6 +473,8 @@
   "styleXRay": "X 射線",
   "styleSketchy": "手繪",
   "styleNeedsViewport": "請先選取一個視埠。",
+  "editPart": "編輯零件",
+  "turnOffLayer": "關閉",
   "sheetNewPart": "新增零件",
   "sheetHistory": "歷程記錄",
   "sheetExport": "匯出",

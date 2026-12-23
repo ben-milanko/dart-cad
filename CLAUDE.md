@@ -32,6 +32,10 @@ native modelling library.)
 
 - `dart:ui` and Flutter imports are **only** allowed in `dart_cad_viewer`.
   Everything else must run on the Dart VM (server/CLI/tests) and on the web.
+- Sizes in the interface (rows, text, icons, buttons, padding) come from
+  `CadDensity.of(context)` in `dart_cad_viewer`: dense for a mouse, roomy on
+  phones and tablets. The app theme already applies them to Material's
+  buttons, menus, fields and lists, so give those no sizes of their own.
 - `dart:io` is not allowed anywhere in `lib/` (web support).
 - `cad_model` is format-neutral: no DWG handles or DGN element types leak
   into it. Keep format-specific data as an opaque extension on the entity

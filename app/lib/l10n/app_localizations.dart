@@ -2972,6 +2972,18 @@ abstract class AppLocalizations {
   /// **'Select a viewport first.'**
   String get styleNeedsViewport;
 
+  /// Right-click menu on a 3D part: opens the page to change it.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit part'**
+  String get editPart;
+
+  /// Right-click menu, under Layer: hides the layers of the selected objects.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get turnOffLayer;
+
   /// Sheet metal tool: starts a new part.
   ///
   /// In en, this message translates to:

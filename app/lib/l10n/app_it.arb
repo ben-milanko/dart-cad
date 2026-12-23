@@ -473,6 +473,8 @@
   "styleXRay": "Raggi X",
   "styleSketchy": "Schizzo",
   "styleNeedsViewport": "Selezionare prima una finestra.",
+  "editPart": "Modifica parte",
+  "turnOffLayer": "Disattiva",
   "sheetNewPart": "Nuova parte",
   "sheetHistory": "Cronologia",
   "sheetExport": "Esporta",

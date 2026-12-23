@@ -249,15 +249,80 @@ class SheetFlange {
   /// Cut-outs, in the flat piece's coordinates.
   final List<Loop> holes;
 
-  /// More cut-outs, held by constraints: every outline it closes. Its frame
-  /// is the flat piece; see [SheetMetalPart.withSketch].
+  /// More cut-outs, held by constraints: every outline it closes, except
+  /// one that runs along the bend, which the [outline] comes from. Its frame
+  /// is the flat piece as it would be without an outline; see
+  /// [SheetMetalPart.withSketch].
   final Sketch? sketch;
+
+  /// The outline in [sketch] that the piece takes its shape from.
+  static SketchLoop? _shapeOf(Sketch? sketch) {
+    final first = sketch?.loops().firstOrNull;
+    if (first == null) return null;
+    final loop = first.loop, n = loop.length;
+    int? bend;
+    var longest = 1e-6;
+    for (var i = 0; i < n; i++) {
+      final a = loop[i], b = loop[(i + 1) % n];
+      if (a.bulge != 0 || a.y.abs() > 1e-6 || b.y.abs() > 1e-6) continue;
+      if (b.x - a.x > longest) (bend, longest) = (i, b.x - a.x);
+    }
+    if (bend == null) return null;
+    List<T> turned<T>(List<T> l) => [...l.skip(bend!), ...l.take(bend)];
+    return SketchLoop(turned(loop), turned(first.curves));
+  }
+
+  /// Whether the [sketch] sets the [outline], and not just cut-outs.
+  bool get sketched => _shapeOf(sketch) != null;
+
+  /// This flange with no more than a flat piece: [wide] enough for any bend,
+  /// or as it is without an [outline] of its own.
+  SheetFlange _bare({bool wide = false}) => _with(
+    outline: wide ? rectangleLoop(-1e6, 0, 2e6, math.max(length, 1)) : null,
+  );
+
+  /// This flange with another [outline] or none. What is cut out of it and
+  /// grows from it goes, unless given.
+  SheetFlange _with({
+    required Loop? outline,
+    double? length,
+    FlangeLength? measure,
+    List<Loop> holes = const [],
+    Sketch? sketch,
+    List<SheetForm> forms = const [],
+    List<SheetFlange> flanges = const [],
+  }) => SheetFlange(
+    edge: edge,
+    length: length ?? this.length,
+    angle: angle,
+    radius: radius,
+    down: down,
+    startInset: startInset,
+    endInset: endInset,
+    position: position,
+    measure: measure ?? this.measure,
+    startMiter: startMiter,
+    endMiter: endMiter,
+    bendStart: bendStart,
+    bendEnd: bendEnd,
+    endCorner: endCorner,
+    relief: relief,
+    allowance: allowance,
+    unbent: unbent,
+    jog: jog,
+    outline: outline,
+    holes: holes,
+    sketch: sketch,
+    forms: forms,
+    flanges: flanges,
+    line: line,
+  );
 
   /// [holes] and those of the [sketch].
   List<Loop> get cutouts => [
     ...holes,
     if (sketch case final s?)
-      for (final l in s.loops()) l.loop,
+      for (final l in s.loops().skip(sketched ? 1 : 0)) l.loop,
   ];
 
   /// Stamps and louvres, likewise.
@@ -383,10 +448,11 @@ class SheetFlange {
   );
 
   /// This flange made [length] long. One with an [outline] is stretched: the
-  /// half of it further from the bend moves.
+  /// half of it further from the bend moves. One from the [sketch] follows
+  /// its frame, in [SheetMetalPart.followSketches].
   SheetFlange withLength(double length) {
     final loop = outline;
-    if (loop == null) return copyWith(length: length);
+    if (loop == null || sketched) return copyWith(length: length);
     final now = _height(loop);
     return copyWith(
       length: length,
@@ -712,11 +778,113 @@ class SheetMetalPart {
   Sketch sketchAt(List<int> path) {
     if (path.isEmpty) return sketch ?? Sketch.fromLoops([outline, ...holes]);
     final f = flangeAt(path);
-    return (f.sketch ?? Sketch.fromLoops(f.holes)).withFrame(outlineAt(path));
+    if (f.outline case final own? when !f.sketched) {
+      return Sketch.fromLoops([own, ...f.cutouts])
+          .withFrame(_measured(path)._frameAt(path));
+    }
+    final s = (f.sketch ?? Sketch.fromLoops(f.holes)).withFrame(_frameAt(path));
+    return f.sketched ? s : s.withFrameOutline();
   }
 
-  /// The part with [sketch] shaping the piece at [path]: the base's outline
-  /// and cut-outs, or a flange's cut-outs. It takes the place of the holes
+  /// The part whose flange at [path] says in its length how far its own
+  /// outline reaches.
+  SheetMetalPart _measured(List<int> path) => updateFlange(
+    path,
+    (f) => f._with(
+      outline: f.outline,
+      length: SheetFlange._height(f.outline!),
+      measure: FlangeLength.tangent,
+      holes: f.holes,
+      sketch: f.sketch,
+      forms: f.forms,
+      flanges: f.flanges,
+    ),
+  );
+
+  /// The flat piece of the flange at [path] as it would be without an
+  /// outline of its own. The outlines of flanges beside it, which may have
+  /// to follow the same change yet, have no say in it.
+  Loop _frameAt(List<int> path) {
+    SheetFlange clear(SheetFlange f) => f.sketched
+        ? f._bare(wide: true)
+        : f.copyWith(flanges: [for (final g in f.flanges) clear(g)]);
+    List<SheetFlange> visit(List<SheetFlange> list, List<int> path) => [
+      for (final (i, f) in list.indexed)
+        if (i != path.first)
+          clear(f)
+        else if (path.length == 1)
+          f._bare()
+        else
+          f.copyWith(flanges: visit(f.flanges, path.sublist(1))),
+    ];
+    return copyWith(flanges: visit(flanges, path)).outlineAt(path);
+  }
+
+  /// [f] with [sketch], solved on the frame [plain], and the outline and
+  /// cut-outs in it. [before] is the outline its own flanges grow from, and
+  /// the curves it came from.
+  static SheetFlange _sketchedFlange(
+    SheetFlange f,
+    Sketch sketch,
+    Loop plain,
+    SketchLoop before, {
+    required List<Loop> holes,
+  }) {
+    final SketchLoop? shape;
+    try {
+      shape = SheetFlange._shapeOf(sketch);
+    } on SketchException catch (e) {
+      // Lines that only happened to meet have come apart.
+      throw SheetMetalException(e.message);
+    }
+    bool near(double a, double b) => (a - b).abs() < 1e-9;
+    final own =
+        shape != null &&
+        !(shape.loop.length == plain.length &&
+            shape.loop.indexed.every((e) {
+              final p = plain[e.$1];
+              return near(e.$2.x, p.x) && near(e.$2.y, p.y) && e.$2.bulge == 0;
+            }));
+    final after = own
+        ? shape
+        : SketchLoop(plain, shape?.curves ?? sketch.frameLines);
+    int moved(int edge) {
+      final i = after.curves.indexOf(before.curves[edge]);
+      if (i >= 0) return i;
+      // Drawn again in the same place.
+      final n = before.loop.length, m = after.loop.length;
+      final a = before.loop[edge], b = before.loop[(edge + 1) % n];
+      final dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy;
+      for (var j = 1; j < m; j++) {
+        final p = after.loop[j], q = after.loop[(j + 1) % m];
+        double along(CadPolylineVertex v) =>
+            ((v.x - a.x) * dx + (v.y - a.y) * dy) / l;
+        double aside(CadPolylineVertex v) =>
+            ((v.x - a.x) * dy - (v.y - a.y) * dx).abs() / math.sqrt(l);
+        if (p.bulge == 0 &&
+            aside(p) < 1e-6 &&
+            aside(q) < 1e-6 &&
+            math.min(along(q), 1) - math.max(along(p), 0) > 1e-6) {
+          return j;
+        }
+      }
+      throw SheetMetalException(
+        'A flange grows from a line that was removed; delete the flange first',
+      );
+    }
+
+    return f._with(
+      outline: own ? after.loop : null,
+      sketch: sketch,
+      holes: holes,
+      forms: f.forms,
+      flanges: [for (final g in f.flanges) g.copyWith(edge: moved(g.edge))],
+    );
+  }
+
+  /// The part with [sketch] shaping the piece at [path]: its outline, which
+  /// on a flange has to run along the bend, and its cut-outs. A flange whose
+  /// sketch has no outline stays as its sizes make it. It takes the place of the holes
   /// that [sketchAt] put in a new one. Flanges stay on the lines they grow
   /// from, and sketches on them follow. Throws a [SheetMetalException] when
   /// that can't be.
@@ -733,25 +901,41 @@ class SheetMetalPart {
       throw SheetMetalException(e.message);
     }
     final flat = [for (final l in loops) flattenLoop(l.loop)];
-    for (var i = path.isEmpty ? 1 : 0; i < flat.length; i++) {
+    final shaped = path.isEmpty || SheetFlange._shapeOf(sketch) != null;
+    for (var i = shaped ? 1 : 0; i < flat.length; i++) {
       for (var j = i + 1; j < flat.length; j++) {
         final v = flat[j].first;
         if (loopContains(flat[i], v.x, v.y) || loopsCross(flat[i], flat[j])) {
           throw SheetMetalException('Two holes overlap');
         }
       }
-      if (path.isEmpty && loopReachesOutside(flat[i], flat[0])) {
+      if (shaped && loopReachesOutside(flat[i], flat[0])) {
         throw SheetMetalException('The sketch has more than one outline');
       }
     }
     if (path.isNotEmpty) {
-      return updateFlange(
-        path,
-        (f) => f.copyWith(
-          sketch: sketch,
-          holes: f.sketch == null ? const [] : f.holes,
-        ),
-      ).followSketches();
+      final f = flangeAt(path);
+      final part = f.outline != null && !f.sketched ? _measured(path) : this;
+      final old = sketchAt(path);
+      final plain = part._frameAt(path);
+      final next = part
+          .updateFlange(
+            path,
+            (g) => _sketchedFlange(
+              g,
+              sketch.withFrame(plain),
+              plain,
+              SheetFlange._shapeOf(old)!,
+              // Those were put in the sketch.
+              holes: f.sketch == null || f.outline != null && !f.sketched
+                  ? const []
+                  : f.holes,
+            ),
+          )
+          .followSketches();
+      // Whether it covers its bend shows only now.
+      next.outlineAt(path);
+      return next;
     }
     if (loops.isEmpty) {
       throw SheetMetalException('The sketch has no closed outline');
@@ -783,7 +967,7 @@ class SheetMetalPart {
       for (final (i, f) in list.indexed) {
         final at = [...path, i];
         if (f.sketch case final old?) {
-          final loop = part.outlineAt(at);
+          final loop = part._frameAt(at);
           final same =
               old.frame.length == loop.length &&
               loop.indexed.every((e) {
@@ -797,9 +981,21 @@ class SheetMetalPart {
                 'The sizes in a flange\'s sketch can\'t all be met',
               );
             }
+            final before =
+                SheetFlange._shapeOf(old) ??
+                SketchLoop([
+                  for (final p in old.frame)
+                    CadPolylineVertex(old.point(p).x, old.point(p).y),
+                ], old.frameLines);
             part = part.updateFlange(
               at,
-              (f) => f.copyWith(sketch: solved.sketch),
+              (f) => _sketchedFlange(
+                f,
+                solved.sketch,
+                loop,
+                before,
+                holes: f.holes,
+              ),
             );
           }
         }

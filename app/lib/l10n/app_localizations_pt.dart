@@ -1734,6 +1734,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Selecione primeiro uma janela de visualização.';
 
   @override
+  String get editPart => 'Editar peça';
+
+  @override
+  String get turnOffLayer => 'Desativar';
+
+  @override
   String get sheetNewPart => 'Nova peça';
 
   @override

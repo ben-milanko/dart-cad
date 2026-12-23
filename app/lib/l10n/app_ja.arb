@@ -473,6 +473,8 @@
   "styleXRay": "X 線",
   "styleSketchy": "スケッチ",
   "styleNeedsViewport": "先にビューポートを選択してください。",
+  "editPart": "部品を編集",
+  "turnOffLayer": "非表示",
   "sheetNewPart": "新しい部品",
   "sheetHistory": "履歴",
   "sheetExport": "書き出す",

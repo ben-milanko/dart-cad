@@ -1725,6 +1725,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get styleNeedsViewport => 'Selecteer eerst een viewport.';
 
   @override
+  String get editPart => 'Onderdeel bewerken';
+
+  @override
+  String get turnOffLayer => 'Uitschakelen';
+
+  @override
   String get sheetNewPart => 'Nieuw onderdeel';
 
   @override

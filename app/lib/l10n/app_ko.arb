@@ -473,6 +473,8 @@
   "styleXRay": "X-레이",
   "styleSketchy": "스케치",
   "styleNeedsViewport": "먼저 뷰포트를 선택하세요.",
+  "editPart": "부품 편집",
+  "turnOffLayer": "끄기",
   "sheetNewPart": "새 부품",
   "sheetHistory": "기록",
   "sheetExport": "내보내기",

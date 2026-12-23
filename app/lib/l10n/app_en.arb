@@ -2224,6 +2224,14 @@
   "@styleNeedsViewport": {
     "description": "Command history: VSCURRENT on a sheet with several viewports and none chosen."
   },
+  "editPart": "Edit part",
+  "@editPart": {
+    "description": "Right-click menu on a 3D part: opens the page to change it."
+  },
+  "turnOffLayer": "Turn off",
+  "@turnOffLayer": {
+    "description": "Right-click menu, under Layer: hides the layers of the selected objects."
+  },
   "sheetNewPart": "New part",
   "@sheetNewPart": {
     "description": "Sheet metal tool: starts a new part."

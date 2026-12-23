@@ -1683,6 +1683,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get styleNeedsViewport => '先にビューポートを選択してください。';
 
   @override
+  String get editPart => '部品を編集';
+
+  @override
+  String get turnOffLayer => '非表示';
+
+  @override
   String get sheetNewPart => '新しい部品';
 
   @override

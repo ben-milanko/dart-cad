@@ -473,6 +473,8 @@
   "styleXRay": "Röntgen",
   "styleSketchy": "Skizzenhaft",
   "styleNeedsViewport": "Wählen Sie zuerst ein Ansichtsfenster aus.",
+  "editPart": "Teil bearbeiten",
+  "turnOffLayer": "Ausschalten",
   "sheetNewPart": "Neues Teil",
   "sheetHistory": "Verlauf",
   "sheetExport": "Exportieren",

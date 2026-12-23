@@ -1730,6 +1730,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get styleNeedsViewport => 'Seleccione primero una ventana gráfica.';
 
   @override
+  String get editPart => 'Editar pieza';
+
+  @override
+  String get turnOffLayer => 'Desactivar';
+
+  @override
   String get sheetNewPart => 'Nueva pieza';
 
   @override
