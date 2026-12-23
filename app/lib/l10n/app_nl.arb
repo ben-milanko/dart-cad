@@ -640,5 +640,14 @@
   "sheetAlongBend": "Afstand langs de zetting",
   "sheetStiffenerLength": "Lengte van elke zijde",
   "ribbonModify3d": "Wijzigen in 3D",
-  "ribbonRotateAxis": "Roteren om een lijn"
+  "ribbonRotateAxis": "Roteren om een lijn",
+  "sheetBendRule": "Uitslaan volgens",
+  "sheetOtherBends": "Andere zettingen",
+  "sheetEditBendTable": "Zettabel bewerken ({count})…",
+  "sheetBendsNotInTable": "Zettingen die niet in de tabel staan: {count}",
+  "sheetBendTableHelp": "Gemeten zettingen voor elke dikte, binnenradius en hoek. Tussenliggende radii en hoeken worden berekend.",
+  "importCsv": "CSV importeren…",
+  "exportCsv": "CSV exporteren…",
+  "sheetBendTableColumns": "De eerste regel moet de kolommen noemen: Thickness, Radius, Angle en K-factor, Allowance of Deduction.",
+  "sheetBendTableLine": "Regel {line} is geen zetting."
 }

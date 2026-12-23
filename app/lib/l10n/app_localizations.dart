@@ -3979,6 +3979,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rotate about line'**
   String get ribbonRotateAxis;
+
+  /// Dropdown: what the flat length of the bends is worked out by: a K-factor, DIN 6935 or a bend table.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfold by'**
+  String get sheetBendRule;
+
+  /// Dropdown under a chosen bend table: what bends that aren't in the table are worked out by.
+  ///
+  /// In en, this message translates to:
+  /// **'Other bends'**
+  String get sheetOtherBends;
+
+  /// Button: opens the table of measured bends, which has this many rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit bend table ({count})…'**
+  String sheetEditBendTable(int count);
+
+  /// Note: this many bends of the part aren't covered by the bend table.
+  ///
+  /// In en, this message translates to:
+  /// **'Bends not in the table: {count}'**
+  String sheetBendsNotInTable(int count);
+
+  /// Text above the table of measured bends.
+  ///
+  /// In en, this message translates to:
+  /// **'Bends you have measured, for each thickness, inside radius and angle. Radii and angles in between are worked out.'**
+  String get sheetBendTableHelp;
+
+  /// Button: reads the table from a CSV file.
+  ///
+  /// In en, this message translates to:
+  /// **'Import CSV…'**
+  String get importCsv;
+
+  /// Button: saves the table as a CSV file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV…'**
+  String get exportCsv;
+
+  /// Why a CSV file can't be read. Keep the six column names in English, because the file has them so.
+  ///
+  /// In en, this message translates to:
+  /// **'The first line has to name the columns: Thickness, Radius, Angle, and K-factor, Allowance or Deduction.'**
+  String get sheetBendTableColumns;
+
+  /// Why a CSV file can't be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line} is not a bend.'**
+  String sheetBendTableLine(int line);
 }
 
 class _AppLocalizationsDelegate

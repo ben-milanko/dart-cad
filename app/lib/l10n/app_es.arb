@@ -640,5 +640,14 @@
   "sheetAlongBend": "Distancia a lo largo del pliegue",
   "sheetStiffenerLength": "Longitud de cada lado",
   "ribbonModify3d": "Modificar en 3D",
-  "ribbonRotateAxis": "Girar sobre una recta"
+  "ribbonRotateAxis": "Girar sobre una recta",
+  "sheetBendRule": "Desplegar según",
+  "sheetOtherBends": "Otros pliegues",
+  "sheetEditBendTable": "Editar tabla de pliegues ({count})…",
+  "sheetBendsNotInTable": "Pliegues que no están en la tabla: {count}",
+  "sheetBendTableHelp": "Pliegues medidos para cada espesor, radio interior y ángulo. Los radios y ángulos intermedios se calculan.",
+  "importCsv": "Importar CSV…",
+  "exportCsv": "Exportar CSV…",
+  "sheetBendTableColumns": "La primera línea debe nombrar las columnas: Thickness, Radius, Angle y K-factor, Allowance o Deduction.",
+  "sheetBendTableLine": "La línea {line} no es un pliegue."
 }

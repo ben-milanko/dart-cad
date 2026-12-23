@@ -2962,5 +2962,56 @@
   "ribbonRotateAxis": "Rotate about line",
   "@ribbonRotateAxis": {
     "description": "Ribbon button (ROTATE3D): turns objects about any line in space."
+  },
+  "sheetBendRule": "Unfold by",
+  "@sheetBendRule": {
+    "description": "Dropdown: what the flat length of the bends is worked out by: a K-factor, DIN 6935 or a bend table."
+  },
+  "sheetOtherBends": "Other bends",
+  "@sheetOtherBends": {
+    "description": "Dropdown under a chosen bend table: what bends that aren't in the table are worked out by."
+  },
+  "sheetEditBendTable": "Edit bend table ({count})…",
+  "@sheetEditBendTable": {
+    "description": "Button: opens the table of measured bends, which has this many rows.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetBendsNotInTable": "Bends not in the table: {count}",
+  "@sheetBendsNotInTable": {
+    "description": "Note: this many bends of the part aren't covered by the bend table.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetBendTableHelp": "Bends you have measured, for each thickness, inside radius and angle. Radii and angles in between are worked out.",
+  "@sheetBendTableHelp": {
+    "description": "Text above the table of measured bends."
+  },
+  "importCsv": "Import CSV…",
+  "@importCsv": {
+    "description": "Button: reads the table from a CSV file."
+  },
+  "exportCsv": "Export CSV…",
+  "@exportCsv": {
+    "description": "Button: saves the table as a CSV file."
+  },
+  "sheetBendTableColumns": "The first line has to name the columns: Thickness, Radius, Angle, and K-factor, Allowance or Deduction.",
+  "@sheetBendTableColumns": {
+    "description": "Why a CSV file can't be read. Keep the six column names in English, because the file has them so."
+  },
+  "sheetBendTableLine": "Line {line} is not a bend.",
+  "@sheetBendTableLine": {
+    "description": "Why a CSV file can't be read.",
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
   }
 }

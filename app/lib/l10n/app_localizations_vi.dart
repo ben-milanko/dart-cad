@@ -2284,4 +2284,39 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ribbonRotateAxis => 'Xoay quanh đường thẳng';
+
+  @override
+  String get sheetBendRule => 'Trải phẳng theo';
+
+  @override
+  String get sheetOtherBends => 'Đường gấp khác';
+
+  @override
+  String sheetEditBendTable(int count) {
+    return 'Sửa bảng gấp ($count)…';
+  }
+
+  @override
+  String sheetBendsNotInTable(int count) {
+    return 'Đường gấp không có trong bảng: $count';
+  }
+
+  @override
+  String get sheetBendTableHelp =>
+      'Các đường gấp đã đo cho từng độ dày, bán kính trong và góc. Bán kính và góc ở giữa được tính ra.';
+
+  @override
+  String get importCsv => 'Nhập CSV…';
+
+  @override
+  String get exportCsv => 'Xuất CSV…';
+
+  @override
+  String get sheetBendTableColumns =>
+      'Dòng đầu phải nêu tên các cột: Thickness, Radius, Angle và K-factor, Allowance hoặc Deduction.';
+
+  @override
+  String sheetBendTableLine(int line) {
+    return 'Dòng $line không phải là đường gấp.';
+  }
 }

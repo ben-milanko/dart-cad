@@ -640,5 +640,14 @@
   "sheetAlongBend": "Distância ao longo da dobra",
   "sheetStiffenerLength": "Comprimento de cada lado",
   "ribbonModify3d": "Modificar em 3D",
-  "ribbonRotateAxis": "Rotacionar em torno de reta"
+  "ribbonRotateAxis": "Rotacionar em torno de reta",
+  "sheetBendRule": "Planificar por",
+  "sheetOtherBends": "Outras dobras",
+  "sheetEditBendTable": "Editar tabela de dobras ({count})…",
+  "sheetBendsNotInTable": "Dobras fora da tabela: {count}",
+  "sheetBendTableHelp": "Dobras medidas para cada espessura, raio interno e ângulo. Os raios e ângulos intermediários são calculados.",
+  "importCsv": "Importar CSV…",
+  "exportCsv": "Exportar CSV…",
+  "sheetBendTableColumns": "A primeira linha deve nomear as colunas: Thickness, Radius, Angle e K-factor, Allowance ou Deduction.",
+  "sheetBendTableLine": "A linha {line} não é uma dobra."
 }
