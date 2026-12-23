@@ -378,7 +378,11 @@ void main() {
       expect(square.measure, FlangeLength.tangent);
       expect(square.length, 25);
       expect(flange(quarter * 1.5, 30, 25).length, 25);
-      expect(flange(quarter, 30, 28).measure, FlangeLength.outside);
+      final inside = flange(quarter, 30, 28);
+      expect((inside.measure, inside.length), (FlangeLength.inside, 28));
+      expect(flange(quarter, 30, 30).measure, FlangeLength.outside);
+      // One that fits nothing stays as it is.
+      expect(flange(quarter, 30, 27).length, 30);
     });
 
     test('of a part with none of its own', () {

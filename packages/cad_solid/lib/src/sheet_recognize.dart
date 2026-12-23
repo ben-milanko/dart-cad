@@ -418,6 +418,8 @@ class _Recognizer {
     across.forEach(
       (edge, f) => (beside[f] ??= {}).add(_beyond(edge.$1, edge.$2)),
     );
+    // Such as a ball, which is all one face.
+    if (beside.isEmpty) throw const _Unfit(SheetRecognitionProblem.noSheet);
     final reached = {beside.keys.first};
     final todo = [...reached];
     while (todo.isNotEmpty) {

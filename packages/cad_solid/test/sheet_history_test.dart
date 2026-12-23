@@ -542,4 +542,83 @@ void main() {
     expect(b.stepAt(bend.beyond.frame.at(2, 3, 0)), 0);
     expect(b.stepAt(part.frameAt(const [0, 0]).at(20, 5, 0)), jog);
   });
+
+  group('another edge for a bend', () {
+    SheetStep bend(int id, SheetFlange flange, {int on = 0, int? group}) =>
+        SheetStep(
+          id: id,
+          on: on,
+          group: group,
+          name: 'Bend by edge',
+          shape: FlangeShape(flange),
+        );
+    final base = SheetStep(id: 0, shape: BaseShape(plate()));
+
+    test('has the same sizes and joins the step', () {
+      final h = SheetHistory([
+        base,
+        bend(
+          1,
+          const SheetFlange(
+            edge: 0,
+            length: 20,
+            angle: 1,
+            startInset: 5,
+            offset: 3,
+          ),
+        ),
+        SheetStep(id: 2, on: 0, shape: HoleShape(circleLoop(50, 30, 4))),
+      ]).withFormula(1, 'length', '10 * 2').withFormula(1, 'startInset', '5+0');
+      final next = h.withEdge(1, on: 0, edge: 2, startInset: 10);
+      expect([for (final s in next.steps) s.id], [0, 1, 3, 2]);
+      expect([for (final s in next.run(3)) s.id], [1, 3]);
+      final made = next.step(3);
+      expect(made.name, 'Bend by edge');
+      // The inset is no longer what its formula gives.
+      expect(made.formulas, {'length': '10 * 2'});
+      final flange = (made.shape as FlangeShape).flange;
+      expect(
+        (flange.edge, flange.length, flange.angle, flange.offset),
+        (2, 20, 1, 3),
+      );
+      expect((flange.startInset, flange.endInset), (15, 0));
+      final build = next.build();
+      expect(build.errors, isEmpty);
+      expect(build.part.flanges, hasLength(2));
+      expect(SheetHistory.fromJson(next.toJson()).run(1), hasLength(2));
+      // And one more.
+      expect(next.withEdge(3, on: 0, edge: 1).run(1), hasLength(3));
+    });
+
+    test('takes the length of one with its own shape', () {
+      final h = SheetHistory([
+        base,
+        bend(
+          1,
+          SheetFlange(
+            edge: 0,
+            length: 1,
+            outline: rectangleLoop(0, 0, 100, 25),
+          ),
+        ),
+      ]).withEdge(1, on: 0, edge: 2);
+      final flange = h.build().part.flanges.last;
+      expect(flange.outline, isNull);
+      expect((flange.length, flange.measure), (25, FlangeLength.tangent));
+    });
+
+    test('has to be there at that step', () {
+      final h = SheetHistory([
+        base,
+        bend(1, const SheetFlange(edge: 0, length: 20)),
+        bend(2, const SheetFlange(edge: 1, length: 20)),
+      ]);
+      expect(
+        () => h.withEdge(1, on: 2, edge: 2),
+        throwsA(isA<SheetMetalException>()),
+      );
+      expect(h.withEdge(2, on: 1, edge: 2).build().errors, isEmpty);
+      expect(h.withEdge(2, on: 2, edge: 2).build().errors, isEmpty);
+    });
+  });
 }

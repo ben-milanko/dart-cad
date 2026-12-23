@@ -116,6 +116,87 @@ void main() {
     expect(c.history, isNotEmpty);
   });
 
+  group('Backspace takes away', () {
+    Future<void> erase(WidgetTester t, LogicalKeyboardKey hold) async {
+      await t.sendKeyDownEvent(hold);
+      await t.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await t.sendKeyUpEvent(hold);
+      await t.pump();
+    }
+
+    const alt = LogicalKeyboardKey.altLeft;
+    for (final (platform, word, line) in [
+      (TargetPlatform.macOS, alt, LogicalKeyboardKey.metaLeft),
+      (TargetPlatform.windows, LogicalKeyboardKey.controlLeft, alt),
+    ]) {
+      testWidgets(
+        'a word or the line from the drawing',
+        variant: TargetPlatformVariant.only(platform),
+        (t) async {
+          final c = await newDrawing(t);
+          await type(t, 'line');
+          await erase(t, word);
+          expect(fieldText(t), '');
+          await type(t, 'line');
+          await erase(t, line);
+          expect(fieldText(t), '');
+
+          // One word of several, and then all of them.
+          await type(t, 'text 0,0 5 0 ');
+          expect(c.takesText, isTrue);
+          await type(t, 'pump room two');
+          await erase(t, word);
+          expect(fieldText(t), 'pump room ');
+          await type(t, 'x');
+          expect(fieldText(t), 'pump room x');
+          await erase(t, line);
+          expect(fieldText(t), '');
+          await t.sendKeyEvent(LogicalKeyboardKey.escape);
+          await t.pump();
+
+          // With nothing typed, what is selected stays.
+          await type(t, 'line 0,0 10,0 ');
+          await t.sendKeyEvent(LogicalKeyboardKey.escape);
+          c.selectAll();
+          await t.pump();
+          expect(c.selection, hasLength(1));
+          await erase(t, word);
+          await erase(t, line);
+          expect(c.entities, hasLength(1));
+          expect(c.selection, hasLength(1));
+
+          // The turned view leaves the keys alone too.
+          c.runCommand('3DO');
+          await t.pump();
+          await type(t, 'line');
+          await erase(t, word);
+          expect(fieldText(t), '');
+        },
+      );
+    }
+
+    testWidgets(
+      'a word or the line in the focused field',
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      (t) async {
+        await newDrawing(t);
+        final field = find.descendant(
+          of: find.byType(CommandLine),
+          matching: find.byType(TextField),
+        );
+        await t.tap(field);
+        await t.enterText(field, 'pump room');
+        await t.pump();
+        await erase(t, alt);
+        expect(fieldText(t), 'pump ');
+        await t.enterText(field, 'pump room');
+        await t.pump();
+        await erase(t, LogicalKeyboardKey.metaLeft);
+        expect(fieldText(t), '');
+      },
+    );
+  });
+
   testWidgets('keyword chips and Enter/Space with nothing typed', (t) async {
     final c = await newDrawing(t);
     await type(t, 'line ');

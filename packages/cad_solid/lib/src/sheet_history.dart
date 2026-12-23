@@ -182,6 +182,17 @@ class SheetStep {
             : _still(shape)),
   );
 
+  SheetStep _in(int group) => SheetStep(
+    id: id,
+    shape: shape,
+    on: on,
+    name: name,
+    suppressed: suppressed,
+    group: group,
+    sizes: sizes,
+    formulas: formulas,
+  );
+
   /// The [formulas] of sizes that [now] still has as they are.
   Map<String, String> _still(SheetShape now) {
     final before = sizesOf(shape), after = sizesOf(now);
@@ -1129,6 +1140,51 @@ class SheetHistory {
   /// Changes what the step [id] makes, whether it fits or not.
   SheetHistory reshape(int id, SheetShape shape) =>
       _with({id}, (s) => s.copyWith(shape: shape));
+
+  /// Has the flange step [id] bend [edge] of the piece that the step [on]
+  /// made as well: a flange with the same sizes, set in by [startInset] and
+  /// [endInset] more, that joins its [run] at the end. Throws a
+  /// [SheetMetalException] for an edge that isn't there yet at that step.
+  SheetHistory withEdge(
+    int id, {
+    required int on,
+    required int edge,
+    double startInset = 0,
+    double endInset = 0,
+  }) {
+    final from = step(id), all = run(id);
+    final flange = (from.shape as FlangeShape).flange;
+    final at = indexOf(all.last.id) + 1;
+    if (indexOf(on) >= at) {
+      throw SheetMetalException(
+        'That edge is on a piece made after this step; move the step down '
+        'first',
+      );
+    }
+    final group = from.group ?? id;
+    final added = SheetStep(
+      id: steps.fold(0, (m, s) => math.max(m, s.id)) + 1,
+      shape: FlangeShape(
+        flange.onEdge(edge, startInset: startInset, endInset: endInset),
+      ),
+      on: on,
+      name: from.name,
+      group: group,
+      formulas: {
+        for (final MapEntry(key: size, value: formula) in from.formulas.entries)
+          if (!(size == 'startInset' && startInset != 0) &&
+              !(size == 'endInset' && endInset != 0) &&
+              !(size == 'length' && flange.outline != null))
+            size: formula,
+      },
+    );
+    return _of([
+      for (final (i, s) in steps.indexed) ...[
+        s.id == id ? s._in(group) : s,
+        if (i + 1 == at) added,
+      ],
+    ]);
+  }
 
   /// Removes the step [id], or [all] of its [run], and all that is on it.
   /// Not the base.

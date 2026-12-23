@@ -10,12 +10,17 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'cad_icons.dart';
+import 'filter_dropdown.dart';
+import 'flange_options.dart';
 import 'part_editing.dart';
 import 'part_sizes.dart';
 import 'part_widgets.dart';
 import 'parts.dart';
+import 'property_grid.dart';
 import 'sheet_history_list.dart';
 import 'sheet_metal_model.dart';
+import 'sheet_toolbar.dart';
 import 'solid_model.dart';
 import 'solid_editing.dart';
 import 'solids_panel.dart' show solidFields, solidKindName;
@@ -43,8 +48,9 @@ class HistoryTree extends StatefulWidget {
   final SolidEditing? solids;
 
   /// Opens a part to edit it: the last of the references, inside of the
-  /// others, at the step with the id given.
-  final void Function(List<CadInsert> path, int? step)? onEdit;
+  /// others, at the step with the id given, with a tool to go on with if any.
+  final void Function(List<CadInsert> path, int? step, [SheetTool? tool])?
+  onEdit;
 
   /// Whether [c]'s drawing has anything to list.
   static bool hasParts(CadViewController c) => _TreeState.of(c).read(c);
@@ -76,7 +82,7 @@ class _TreeState {
     final d = c.drawing;
     final copies = <String, int>{};
     final holds = <String, bool>{};
-    bool isPart(CadBlock b) => b.hasSurfaces || _sourceOf(b) != null;
+    bool isPart(CadBlock b) => isForeignSolid(b) || _sourceOf(b) != null;
     bool hold(CadBlock b) =>
         holds[b.name] ??
         () {
@@ -222,6 +228,10 @@ class _Node {
     this.set,
     this.formula,
     this.calculate,
+    this.choice,
+    this.pick,
+    this.on,
+    this.turn,
     this.children,
   });
 
@@ -252,6 +262,17 @@ class _Node {
   /// What the size is calculated from, and what takes another formula.
   final String? formula;
   final ValueChanged<String>? calculate;
+
+  /// An option with a few choices, and what picks one of them.
+  final FlangeChoice? choice;
+  final ValueChanged<int>? pick;
+
+  /// An option that is on or off, and what changes that.
+  final bool? on;
+  final ValueChanged<bool>? turn;
+
+  /// Whether there is something in its row to change.
+  bool get hasField => set != null || pick != null || turn != null;
 
   /// Null when it can't have any.
   final List<_Node> Function()? children;
@@ -839,6 +860,20 @@ class _HistoryTreeState extends State<HistoryTree> {
           () => _edit(part, (m) => m.rollBack(null)),
           icon: Icons.unfold_more,
         ),
+      if (edit != null &&
+          _canEdit &&
+          node.run.isNotEmpty &&
+          node.run.every(
+            (s) => switch (s.shape) {
+              FlangeShape(:final flange) => flange.line == null,
+              _ => false,
+            },
+          ))
+        CadMenuItem(
+          l.sheetAddEdge,
+          () => edit(part.path, node.run.first.id, SheetTool.addEdge),
+          leading: const CadIcon(CadGlyph.addEdge),
+        ),
       if (edit != null && _canEdit && design?.source != null)
         CadMenuItem(
           l.historyEditPart,
@@ -988,6 +1023,9 @@ class _HistoryTreeState extends State<HistoryTree> {
       last: end != null && m.history.steps[end - 1].id == run.last.id,
       children: () {
         final sketch = all ? null : sketchSizes(l, m, step);
+        final options = run.every((s) => s.shape is FlangeShape)
+            ? flangeOptions(l, m, run)
+            : const <FlangeOption>[];
         final sizes = [
           ...sheetSizes(l, m, run),
           if (step.shape case CutShape(:final cut) when !all)
@@ -1017,9 +1055,22 @@ class _HistoryTreeState extends State<HistoryTree> {
                   : () => _sizeNodes(p, '$key:sketch', sketch, edit),
             ),
           ..._sizeNodes(p, key, sizes, edit),
+          for (final o in options)
+            if (o.main) _optionNode(p, '$key:', o, edit),
+          if (options.isNotEmpty)
+            _Node(
+              '$key:options',
+              l.sheetEdgeOptions,
+              part: p,
+              icon: Icons.tune,
+              children: () => [
+                for (final o in options)
+                  if (!o.main) _optionNode(p, '$key:options:', o, edit),
+              ],
+            ),
           // What the program that made it called the rest.
           for (final (i, s) in step.sizes.indexed)
-            if (sizes.isEmpty)
+            if (sizes.isEmpty && options.isEmpty)
               _Node(
                 '$key:given$i',
                 s.name,
@@ -1033,28 +1084,63 @@ class _HistoryTreeState extends State<HistoryTree> {
     );
   }
 
+  _Node _optionNode(
+    _Part p,
+    String under,
+    FlangeOption o,
+    void Function(void Function(SheetMetalModel)) edit,
+  ) => switch (o) {
+    FlangeNumber(:final size, :final name) => _sizeNode(
+      p,
+      '$under$name',
+      size,
+      edit,
+    ),
+    FlangeChoice(:final choices, :final chosen, :final set) => _Node(
+      '$under${o.label}',
+      o.label,
+      part: p,
+      choice: o,
+      detail: chosen == null ? appL10n(context).varies : choices[chosen],
+      pick: _canEdit ? (i) => edit((m) => set(m, i)) : null,
+    ),
+    FlangeToggle(:final value, :final set) => _Node(
+      '$under${o.label}',
+      o.label,
+      part: p,
+      on: value,
+      turn: _canEdit ? (v) => edit((m) => set(m, v)) : null,
+    ),
+  };
+
   List<_Node> _sizeNodes<M>(
     _Part p,
     String under,
     List<PartSize<M>> sizes,
     void Function(void Function(M)) edit,
   ) => [
-    for (final (i, s) in sizes.indexed)
-      _Node(
-        '$under:size$i',
-        s.label,
-        part: p,
-        value: s.value,
-        set: _canEdit ? (v) => edit((m) => s.set(m, v)) : null,
-        formula: s.formula,
-        calculate: switch (s.setFormula) {
-          final calculate? when _canEdit => (typed) => edit(
-            (m) => calculate(m, typed),
-          ),
-          _ => null,
-        },
-      ),
+    for (final (i, s) in sizes.indexed) _sizeNode(p, '$under:size$i', s, edit),
   ];
+
+  _Node _sizeNode<M>(
+    _Part p,
+    String key,
+    PartSize<M> s,
+    void Function(void Function(M)) edit,
+  ) => _Node(
+    key,
+    s.label,
+    part: p,
+    value: s.value,
+    set: _canEdit ? (v) => edit((m) => s.set(m, v)) : null,
+    formula: s.formula,
+    calculate: switch (s.setFormula) {
+      final calculate? when _canEdit => (typed) => edit(
+        (m) => calculate(m, typed),
+      ),
+      _ => null,
+    },
+  );
 
   /// What can be changed about [s], as on the page of solids.
   List<PartSize<M>> _solidSizes<M>(
@@ -1278,7 +1364,7 @@ class _HistoryTreeState extends State<HistoryTree> {
   }
 
   static double _heightOf(_Node n, CadDensity sizes) =>
-      n.set == null ? sizes.row : math.max(sizes.row, sizes.field);
+      !n.hasField ? sizes.row : math.max(sizes.row, sizes.field);
 
   @override
   Widget build(BuildContext context) {
@@ -1444,11 +1530,30 @@ class _HistoryTreeState extends State<HistoryTree> {
               child: NumberField(
                 key: ValueKey(node.key),
                 label: node.label,
-                value: node.value!,
+                value: node.value,
                 onSubmit: set,
                 formula: node.formula,
                 onFormula: node.calculate,
               ),
+            )
+          else if (node.pick case final pick?)
+            SizedBox(
+              width: sizes.dense ? 124 : 160,
+              child: FilterDropdown<int>(
+                key: ValueKey(node.key),
+                value: node.choice!.chosen,
+                hint: appL10n(context).varies,
+                choices: [
+                  for (final (i, text) in node.choice!.choices.indexed)
+                    DropdownChoice(i, text),
+                ],
+                onChanged: pick,
+              ),
+            )
+          else if (node.turn case final turn?)
+            SizedBox(
+              width: sizes.dense ? 124 : 160,
+              child: OnOff(value: node.on!, onChanged: turn),
             )
           else if (node.detail ??
                   (node.value == null ? null : _number.format(node.value))

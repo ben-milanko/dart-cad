@@ -30,7 +30,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get supportedFormats => 'DWG R13–2018 وDXF وDGN V7 وV8 وPDF';
+  String get supportedFormats => 'DWG R13–2018 وDXF وDGN V7 وV8 وSTEP وPDF';
 
   @override
   String get recentFiles => 'الأخيرة';
@@ -157,7 +157,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get notADrawing => 'ليس ملف DWG أو DXF أو DGN أو PDF';
+  String get notADrawing => 'ليس ملف DWG أو DXF أو DGN أو STEP أو PDF';
 
   @override
   String couldNotRead(String name, String error) {
@@ -170,7 +170,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get dropToOpen => 'أفلت ملف DWG أو DXF أو DGN أو PDF لفتحه';
+  String get dropToOpen => 'أفلت ملف DWG أو DXF أو DGN أو STEP أو PDF لفتحه';
 
   @override
   String get info => 'معلومات';
@@ -925,6 +925,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetMeasureTangent => 'نهاية الثني';
+
+  @override
+  String get sheetMeasureInside => 'الأوجه الداخلية';
+
+  @override
+  String get sheetBendOffset => 'الإزاحة';
+
+  @override
+  String get sheetEdgeOptions => 'خيارات الحافة';
+
+  @override
+  String get sheetAddEdge => 'ثني حافة أخرى';
 
   @override
   String sheetHole(int number) {
@@ -2521,4 +2533,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get solidSquareEnd => 'متعامد عند الأعلى';
+
+  @override
+  String get stepAdd => 'إضافة ملف STEP';
+
+  @override
+  String get stepFileType => 'ملفات STEP';
 }

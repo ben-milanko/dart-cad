@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -89,6 +90,37 @@ class CommandLineState extends State<CommandLine> {
     final code = ch.codeUnitAt(0);
     if (code < 0x20 || code == 0x7f) return false;
     _set(text + ch);
+    return true;
+  }
+
+  /// Backspace held with another key while the drawing has focus: takes away
+  /// a word or the whole line, with the keys that do so in a text field of
+  /// the platform. Returns true when the key was used.
+  bool handleErase(KeyEvent e) {
+    if (e is KeyUpEvent ||
+        e.logicalKey != LogicalKeyboardKey.backspace ||
+        _text.text.isEmpty) {
+      return false;
+    }
+    final keys = HardwareKeyboard.instance;
+    final apple = switch (defaultTargetPlatform) {
+      TargetPlatform.macOS || TargetPlatform.iOS => true,
+      _ => false,
+    };
+    final word = apple ? keys.isAltPressed : keys.isControlPressed;
+    final line = apple ? keys.isMetaPressed : keys.isAltPressed;
+    final field = focus.context;
+    if (word == line || field == null) return false;
+    // As for the other keys, the end is where typing goes on.
+    _set(_text.text);
+    // The field's own actions, so that a word is the same with and without
+    // the focus.
+    Actions.invoke(
+      field,
+      word
+          ? const DeleteToNextWordBoundaryIntent(forward: false)
+          : const DeleteToLineBreakIntent(forward: false),
+    );
     return true;
   }
 
