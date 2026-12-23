@@ -215,7 +215,6 @@
   "sheetOpenPart": "Открыть деталь…",
   "sheetSavePart": "Сохранить деталь…",
   "sheetPlaceFlat": "Вставить развёртку в чертёж",
-  "sheetExportFlat": "Экспорт развёртки (DXF)…",
   "sheetExportStl": "Экспорт согнутой детали (STL)…",
   "sheetPartFileType": "Детали из листового металла",
   "exportPdf": "Экспорт в PDF…",
@@ -431,5 +430,10 @@
   "sheetProfile": "Профиль",
   "sheetEditProfile": "Изменить профиль",
   "sheetProfileFlip": "Лист с другой стороны линии",
-  "sheetProfileDrives": "Длину и сгиб задаёт профиль."
+  "sheetProfileDrives": "Длину и сгиб задаёт профиль.",
+  "lasercutMenu": "Создать файл лазерной резки…",
+  "lasercutFile": "Файл лазерной резки",
+  "lasercutQuantity": "Количество",
+  "lasercutLeftOut": "{count, plural, one{Пропущено {count} тело: оно не согнуто из одного листа.} few{Пропущено {count} тела: они не согнуты из одного листа.} many{Пропущено {count} тел: они не согнуты из одного листа.} other{Пропущено {count} тела: они не согнуты из одного листа.}}",
+  "lasercutNone": "Здесь нет детали из листового металла для резки. Выберите деталь или откройте чертёж, в котором есть 3D-деталь."
 }

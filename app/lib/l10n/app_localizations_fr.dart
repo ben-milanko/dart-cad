@@ -816,9 +816,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetPlaceFlat => 'Placer le développé dans le dessin';
 
   @override
-  String get sheetExportFlat => 'Exporter le développé (DXF)…';
-
-  @override
   String get sheetExportStl => 'Exporter la pièce pliée (STL)…';
 
   @override
@@ -1544,4 +1541,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Le profil fixe sa longueur et son pli.';
+
+  @override
+  String get lasercutMenu => 'Créer un fichier de découpe laser…';
+
+  @override
+  String get lasercutFile => 'Fichier de découpe laser';
+
+  @override
+  String get lasercutQuantity => 'Quantité';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString solides sont ignorés : ils ne sont pas pliés dans une seule tôle.',
+      one:
+          '$countString solide est ignoré : il n\'est pas plié dans une seule tôle.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'Il n\'y a ici aucune pièce de tôlerie à découper. Sélectionnez-en une ou ouvrez le dessin qui contient la pièce 3D.';
 }

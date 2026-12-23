@@ -814,9 +814,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sheetPlaceFlat => 'Uitslag in tekening plaatsen';
 
   @override
-  String get sheetExportFlat => 'Uitslag exporteren (DXF)…';
-
-  @override
   String get sheetExportStl => 'Gebogen onderdeel exporteren (STL)…';
 
   @override
@@ -1543,4 +1540,33 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get sheetProfileDrives =>
       'Het profiel bepaalt de lengte en de buiging.';
+
+  @override
+  String get lasercutMenu => 'Lasersnijbestand maken…';
+
+  @override
+  String get lasercutFile => 'Lasersnijbestand';
+
+  @override
+  String get lasercutQuantity => 'Aantal';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString solids zijn weggelaten: die zijn niet uit één plaat gebogen.',
+      one: '1 solid is weggelaten: die is niet uit één plaat gebogen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'Er is hier geen plaatwerkonderdeel om te snijden. Selecteer er een of ga naar de tekening met het 3D-onderdeel.';
 }

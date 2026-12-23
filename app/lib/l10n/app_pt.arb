@@ -215,7 +215,6 @@
   "sheetOpenPart": "Abrir peça…",
   "sheetSavePart": "Salvar peça…",
   "sheetPlaceFlat": "Inserir planificação no desenho",
-  "sheetExportFlat": "Exportar planificação (DXF)…",
   "sheetExportStl": "Exportar peça dobrada (STL)…",
   "sheetPartFileType": "Peças de chapa",
   "exportPdf": "Exportar como PDF…",
@@ -431,5 +430,10 @@
   "sheetProfile": "Perfil",
   "sheetEditProfile": "Editar perfil",
   "sheetProfileFlip": "Chapa do outro lado da linha",
-  "sheetProfileDrives": "O perfil define seu comprimento e sua dobra."
+  "sheetProfileDrives": "O perfil define seu comprimento e sua dobra.",
+  "lasercutMenu": "Criar arquivo de corte a laser…",
+  "lasercutFile": "Arquivo de corte a laser",
+  "lasercutQuantity": "Quantidade",
+  "lasercutLeftOut": "{count, plural, one{{count} sólido foi deixado de fora: não é dobrado de uma única chapa.} other{{count} sólidos foram deixados de fora: não são dobrados de uma única chapa.}}",
+  "lasercutNone": "Não há aqui nenhuma peça de chapa para cortar. Selecione uma ou abra o desenho que contém a peça 3D."
 }

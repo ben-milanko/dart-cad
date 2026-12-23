@@ -814,9 +814,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sheetPlaceFlat => 'Insertar desarrollo en el dibujo';
 
   @override
-  String get sheetExportFlat => 'Exportar desarrollo (DXF)…';
-
-  @override
   String get sheetExportStl => 'Exportar pieza plegada (STL)…';
 
   @override
@@ -1542,4 +1539,33 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sheetProfileDrives =>
       'El perfil determina su longitud y su pliegue.';
+
+  @override
+  String get lasercutMenu => 'Crear archivo de corte láser…';
+
+  @override
+  String get lasercutFile => 'Archivo de corte láser';
+
+  @override
+  String get lasercutQuantity => 'Cantidad';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se omiten $countString sólidos: no están plegados a partir de una sola chapa.',
+      one: 'Se omite 1 sólido: no está plegado a partir de una sola chapa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'Aquí no hay ninguna pieza de chapa que cortar. Seleccione una o vaya al dibujo que contiene la pieza 3D.';
 }

@@ -215,7 +215,6 @@
   "sheetOpenPart": "Buka komponen…",
   "sheetSavePart": "Simpan komponen…",
   "sheetPlaceFlat": "Tempatkan pola bentangan di gambar",
-  "sheetExportFlat": "Ekspor pola bentangan (DXF)…",
   "sheetExportStl": "Ekspor komponen terlipat (STL)…",
   "sheetPartFileType": "Komponen pelat logam",
   "exportPdf": "Ekspor sebagai PDF…",
@@ -431,5 +430,10 @@
   "sheetProfile": "Profil",
   "sheetEditProfile": "Edit profil",
   "sheetProfileFlip": "Pelat di sisi lain garis",
-  "sheetProfileDrives": "Profil menentukan panjang dan tekukannya."
+  "sheetProfileDrives": "Profil menentukan panjang dan tekukannya.",
+  "lasercutMenu": "Buat file potong laser…",
+  "lasercutFile": "File potong laser",
+  "lasercutQuantity": "Jumlah",
+  "lasercutLeftOut": "{count, plural, other{{count} benda padat dilewati: tidak ditekuk dari satu pelat.}}",
+  "lasercutNone": "Tidak ada komponen pelat logam untuk dipotong di sini. Pilih salah satu, atau buka gambar yang berisi komponen 3D."
 }

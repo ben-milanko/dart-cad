@@ -215,7 +215,6 @@
   "sheetOpenPart": "部品を開く…",
   "sheetSavePart": "部品を保存…",
   "sheetPlaceFlat": "展開図を図面に配置",
-  "sheetExportFlat": "展開図を書き出し (DXF)…",
   "sheetExportStl": "曲げた部品を書き出し (STL)…",
   "sheetPartFileType": "板金部品",
   "exportPdf": "PDF として書き出す…",
@@ -431,5 +430,10 @@
   "sheetProfile": "プロファイル",
   "sheetEditProfile": "プロファイルを編集",
   "sheetProfileFlip": "板を線の反対側に置く",
-  "sheetProfileDrives": "長さと曲げはプロファイルで決まります。"
+  "sheetProfileDrives": "長さと曲げはプロファイルで決まります。",
+  "lasercutMenu": "レーザー切断ファイルを作成…",
+  "lasercutFile": "レーザー切断ファイル",
+  "lasercutQuantity": "数量",
+  "lasercutLeftOut": "{count, plural, other{{count} 個のソリッドは 1 枚の板を曲げたものではないため除外されます。}}",
+  "lasercutNone": "ここには切断する板金部品がありません。部品を選択するか、3D 部品がある図面を開いてください。"
 }

@@ -215,7 +215,6 @@
   "sheetOpenPart": "부품 열기…",
   "sheetSavePart": "부품 저장…",
   "sheetPlaceFlat": "도면에 전개도 배치",
-  "sheetExportFlat": "전개도 내보내기(DXF)…",
   "sheetExportStl": "접힌 부품 내보내기(STL)…",
   "sheetPartFileType": "판금 부품",
   "exportPdf": "PDF로 내보내기…",
@@ -431,5 +430,10 @@
   "sheetProfile": "프로파일",
   "sheetEditProfile": "프로파일 편집",
   "sheetProfileFlip": "판재를 선의 반대쪽에 배치",
-  "sheetProfileDrives": "길이와 굽힘은 프로파일이 정합니다."
+  "sheetProfileDrives": "길이와 굽힘은 프로파일이 정합니다.",
+  "lasercutMenu": "레이저 절단 파일 만들기…",
+  "lasercutFile": "레이저 절단 파일",
+  "lasercutQuantity": "수량",
+  "lasercutLeftOut": "{count, plural, other{솔리드 {count}개는 판 하나를 굽힌 것이 아니어서 제외됩니다.}}",
+  "lasercutNone": "여기에는 절단할 판금 부품이 없습니다. 부품을 선택하거나 3D 부품이 있는 도면을 여세요."
 }
