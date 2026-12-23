@@ -200,6 +200,9 @@ class _Projector {
   final _straight = _Straights();
   final _round = <_RoundLine>[];
 
+  /// [_round] by where their centres are.
+  final _roundAt = <(int, int), List<_RoundLine>>{};
+
   Map<ViewLine, List<CadEntity>> run() {
     partEdges(mesh).forEach(_edge);
     if (rounds case final r?) {
@@ -208,10 +211,10 @@ class _Projector {
       }
       return _collect();
     }
-    final sharp = mesh.creases().toSet();
+    final sharp = mesh.sharpEdges;
     // Where a round side turns away from the viewer, or runs into a flat one
     // that does.
-    for (final MapEntry(key: (a, b), :value) in mesh.edgeTriangles().entries) {
+    for (final MapEntry(key: (a, b), :value) in mesh.edgeTriangles.entries) {
       if (value.length != 2 || sharp.contains((a, b))) continue;
       if (facing[value[0]] == facing[value[1]]) continue;
       _steps(points[a], points[b], ViewLine.visible, free: true);
@@ -360,11 +363,8 @@ class _Projector {
     final length = _flat(d);
     if (length <= near) return const [];
     final hidden = <(double, double)>[];
-    for (final i in grid.along(a, b)) {
+    for (final i in grid.above(a, b, math.min(a.z, b.z) + near)) {
       final (p, q, r) = _corners(i);
-      if (math.max(p.z, math.max(q.z, r.z)) <= math.min(a.z, b.z) + near) {
-        continue;
-      }
       // The sides are let out by a hair, which at a sharp corner reaches far
       // past it. Nothing beyond the corners is hidden.
       double reach(CadVec3 v) =>
@@ -401,6 +401,7 @@ class _Projector {
       final cross = f == g ? from : from + (to - from) * f / (f - g);
       if (f <= 0) from = cross;
       if (g <= 0) to = cross;
+      if (from <= 0 && to >= 1) return const [(0, 1, true)];
       if (from < to) hidden.add((from, to));
     }
     hidden.sort((x, y) => x.$1.compareTo(y.$1));
@@ -435,17 +436,24 @@ class _Projector {
         ? const CadVec3(1, 0, 0)
         : CadVec3(-up.y, up.x).normalized();
     final frame = Frame3(center, major, up.cross(major), up);
-    for (final r in _round) {
-      final f = r.frame;
-      if (CadVec3(f.origin.x - center.x, f.origin.y - center.y).length <=
-              10 * near &&
-          (r.radius - e.radius).abs() <= 10 * near &&
-          (f.z - up).length < 1e-6) {
-        return r..turn(e, view);
+    final i = (center.x / near / 100).floor();
+    final j = (center.y / near / 100).floor();
+    for (final column in [i, i - 1, i + 1]) {
+      for (final row in [j, j - 1, j + 1]) {
+        for (final r in _roundAt[(column, row)] ?? const <_RoundLine>[]) {
+          final f = r.frame;
+          if (CadVec3(f.origin.x - center.x, f.origin.y - center.y).length <=
+                  10 * near &&
+              (r.radius - e.radius).abs() <= 10 * near &&
+              (f.z - up).length < 1e-6) {
+            return r..turn(e, view);
+          }
+        }
       }
     }
     final line = _RoundLine(frame, e.radius, flat: flat)..turn(e, view);
     _round.add(line);
+    (_roundAt[(i, j)] ??= []).add(line);
     return line;
   }
 
@@ -746,10 +754,11 @@ class _Straights {
       math.atan2(a.cross(b).length, a.dot(b));
 }
 
-/// Finds the triangles a line passes in front of or behind.
+/// Finds the triangles a line may pass behind.
 class _Grid {
   _Grid(List<CadVec3> points, List<int> triangles, List<int> use)
-    : _seen = Int32List(triangles.length ~/ 3) {
+    : _seen = Int32List(triangles.length ~/ 3),
+      _boxes = Float64List(triangles.length ~/ 3 * 5) {
     final b = CadBounds();
     for (final p in points) {
       b.add(p.x, p.y);
@@ -759,15 +768,25 @@ class _Grid {
     _n = math.sqrt(use.length).ceil().clamp(1, 256);
     _w = math.max(b.width, 1e-300) / _n;
     _h = math.max(b.height, 1e-300) / _n;
+    for (final t in use) {
+      final p = points[triangles[t * 3]];
+      final q = points[triangles[t * 3 + 1]];
+      final r = points[triangles[t * 3 + 2]];
+      _boxes[t * 5] = math.min(p.x, math.min(q.x, r.x));
+      _boxes[t * 5 + 1] = math.max(p.x, math.max(q.x, r.x));
+      _boxes[t * 5 + 2] = math.min(p.y, math.min(q.y, r.y));
+      _boxes[t * 5 + 3] = math.max(p.y, math.max(q.y, r.y));
+      _boxes[t * 5 + 4] = math.max(p.z, math.max(q.z, r.z));
+    }
+    // Every cell has the triangles nearest the viewer first.
+    use.sort((s, t) => _boxes[t * 5 + 4].compareTo(_boxes[s * 5 + 4]));
     _cells = List.generate(_n * _n, (_) => []);
     for (final t in use) {
-      final box = CadBounds();
-      for (var k = 0; k < 3; k++) {
-        final p = points[triangles[t * 3 + k]];
-        box.add(p.x, p.y);
-      }
-      for (var j = _row(box.minY, -1); j <= _row(box.maxY, 1); j++) {
-        for (var i = _column(box.minX, -1); i <= _column(box.maxX, 1); i++) {
+      final left = _column(_boxes[t * 5], -1);
+      final right = _column(_boxes[t * 5 + 1], 1);
+      final top = _row(_boxes[t * 5 + 3], 1);
+      for (var j = _row(_boxes[t * 5 + 2], -1); j <= top; j++) {
+        for (var i = left; i <= right; i++) {
           _cells[j * _n + i].add(t);
         }
       }
@@ -778,6 +797,10 @@ class _Grid {
   late final int _n;
   late final List<List<int>> _cells;
   final Int32List _seen;
+
+  /// The least and most X, the least and most Y and the most Z of each
+  /// triangle.
+  final Float64List _boxes;
   int _query = 0;
 
   // A little to the side of a cell's edge counts as in both.
@@ -786,11 +809,17 @@ class _Grid {
   int _row(double y, int side) =>
       ((y - _y) / _h + side * 1e-3).floor().clamp(0, _n - 1);
 
-  Iterable<int> along(CadVec3 a, CadVec3 b) sync* {
+  /// The triangles near the line from [a] to [b] that reach above [z].
+  List<int> above(CadVec3 a, CadVec3 b, double z) {
+    final out = <int>[];
     _query++;
     final (lo, hi) = a.y <= b.y ? (a, b) : (b, a);
     final first = _row(lo.y, -1), last = _row(hi.y, 1);
     final slope = hi.y == lo.y ? 0.0 : (hi.x - lo.x) / (hi.y - lo.y);
+    // What misses the line's own box by this much isn't near it.
+    final dx = _w * 1e-3, dy = _h * 1e-3;
+    final left = math.min(a.x, b.x) - dx, right = math.max(a.x, b.x) + dx;
+    final bottom = lo.y - dy, top = hi.y + dy;
     for (var j = first; j <= last; j++) {
       // The stretch of the line in this row of cells.
       var x0 = lo.x, x1 = hi.x;
@@ -804,11 +833,18 @@ class _Grid {
       final to = _column(math.max(x0, x1), 1);
       for (var i = from; i <= to; i++) {
         for (final t in _cells[j * _n + i]) {
+          if (_boxes[t * 5 + 4] <= z) break;
           if (_seen[t] == _query) continue;
           _seen[t] = _query;
-          yield t;
+          if (_boxes[t * 5] <= right &&
+              _boxes[t * 5 + 1] >= left &&
+              _boxes[t * 5 + 2] <= top &&
+              _boxes[t * 5 + 3] >= bottom) {
+            out.add(t);
+          }
         }
       }
     }
+    return out;
   }
 }
