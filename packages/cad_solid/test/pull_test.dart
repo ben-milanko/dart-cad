@@ -76,6 +76,41 @@ void main() {
     expect(_pull(two, const CadVec3(1, 0), -5).history, hasLength(2));
   });
 
+  test('another face as high as a pulled one is pulled by itself', () {
+    SolidFeature box(double x, double height) => SolidFeature(
+      kind: SolidKind.box,
+      sizes: {
+        SolidSize.length: 10,
+        SolidSize.width: 10,
+        SolidSize.height: height,
+      },
+      position: CadVec3(x, 0),
+    );
+    SolidFeature low(List<SolidFeature> parts) =>
+        SolidFeature(kind: SolidKind.union, sizes: const {}, parts: parts);
+    int at(SolidFeature f, CadVec3 p) => f.build().faces.indexWhere(
+      (s) =>
+          s.surface is PlaneSurface &&
+          s.normal(CadVec3.zero).z > 0.5 &&
+          s.locate(p, 1e-7) == Containment.inside,
+    );
+
+    // Two apart.
+    var f = low([box(0, 5), box(20, 8)]);
+    f = f.withFacePulled(at(f, const CadVec3(5, 5, 5)), 3).fitted();
+    expect(f.volume, closeTo(1600, 1e-6));
+    f = f.withFacePulled(at(f, const CadVec3(25, 5, 8)), 2).fitted();
+    expect(f.volume, closeTo(1800, 1e-6));
+    expect(f.history, hasLength(4));
+    expect(f.build().bounds.hi.z, closeTo(10, 1e-9));
+
+    // Side by side they have become one.
+    f = low([box(0, 5), box(10, 8)]);
+    f = f.withFacePulled(at(f, const CadVec3(5, 5, 5)), 3).fitted();
+    f = f.withFacePulled(at(f, const CadVec3(5, 5, 8)), 2).fitted();
+    expect(f.volume, closeTo(2000, 1e-6));
+  });
+
   test('it keeps the holes, and follows the face', () {
     final plate = _less(_box, _cylinder(3, 40, const CadVec3(10, 10, -5)));
     final f = _pull(plate, _up, 5);
