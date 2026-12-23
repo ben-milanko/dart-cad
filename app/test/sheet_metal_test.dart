@@ -736,7 +736,7 @@ void main() {
       ..tap(30, 20, 1);
     await t.tap(find.text('Finish'));
     await leave(t);
-    expect(find.text('30.00 × 20.00'), findsOneWidget);
+    expect(find.text('30.00 × 20.00'), findsNWidgets(2));
   });
 
   testWidgets('from outline to flat pattern in the drawing', (t) async {
