@@ -865,9 +865,11 @@ void main() {
     expect(
       [for (final o in options()) o.label],
       [
-        'Length', 'Length from', 'Angle', 'Radius', 'Direction', 'Position', //
-        'Offset', 'Start inset', 'End inset', 'Start miter', 'End corner',
-        'End miter', 'Corner radius', 'Bend relief', 'Unbend',
+        'Length', 'Length from', 'Angle', 'Angle type', 'Radius', //
+        'Radius type', 'Unfold by', 'Direction', 'Position', 'Offset',
+        'Start inset', 'End inset', 'Start miter', 'Start extension',
+        'End corner', 'End miter', 'End extension', 'Corner radius',
+        'Bend relief', 'Unbend',
       ],
     );
     FlangeOption at(String label) =>
@@ -909,6 +911,53 @@ void main() {
     expect(m.part.flanges.every((f) => f.unbent), isTrue);
     (at('Unbend') as FlangeToggle).set(m, false);
 
+    // Other ways to give the angle and the radius, which change no bend.
+    double? value(String label) => (at(label) as FlangeNumber).size.value;
+    pick('Angle type', 'Included');
+    pick('Radius type', 'Outside');
+    expect(value('Angle'), closeTo(90, 1e-9));
+    expect(value('Radius'), 5);
+    for (final f in m.part.flanges) {
+      expect(f.insideRadius(2) ?? m.part.radius, 3);
+    }
+    number('Angle', 100);
+    number('Radius', 6);
+    for (final f in m.part.flanges) {
+      expect(f.angle * 180 / math.pi, closeTo(80, 1e-9));
+      expect(f.insideRadius(2), 4);
+    }
+    pick('Angle type', 'Bend');
+    pick('Radius type', 'Inside');
+    expect(value('Angle'), closeTo(80, 1e-9));
+    expect(value('Radius'), 4);
+    number('Angle', 90);
+    // A K-factor of its own starts as the part's.
+    pick('Unfold by', 'K-factor');
+    expect(value('K-factor'), (m.part.rule as KFactorRule).k);
+    number('K-factor', 0.3);
+    expect(m.part.flanges.map((f) => f.kFactor), everyElement(0.3));
+    number('K-factor', 3);
+    expect(m.error, contains('between 0 and 1'));
+    pick('Unfold by', 'As the part');
+    expect(m.part.flanges.map((f) => f.kFactor), everyElement(isNull));
+    pick('Position', 'Tangent');
+    pick('End corner', 'Open');
+    number('Start extension', 3);
+    number('End extension', 2);
+    expect(m.error, isNull);
+    for (final f in m.part.flanges) {
+      expect(f.position, FlangePosition.tangent);
+      expect((f.startExtension, f.endExtension), (3, 2));
+    }
+    // One worked out from an angle goes on being that one.
+    m.setFormula('angle', '45 * 2');
+    expect(m.error, isNull);
+    pick('Angle type', 'Included');
+    expect(m.part.flanges.first.angle * 180 / math.pi, closeTo(90, 1e-9));
+    pick('Angle type', 'Bend');
+    pick('Position', 'Material inside');
+    number('Radius', 3);
+
     // The same in the tree, where a part from nanoCAD is mostly changed.
     (List<CadInsert>, int?, SheetTool?)? opened;
     final c = await _show(
@@ -943,7 +992,7 @@ void main() {
     await _type(t, 'Radius', '4', last: true);
     expect(
       [for (final f in _historyOf(c).build().part.flanges) f.radius],
-      [null, 4, null],
+      [3, 4, 3],
     );
     await _menu(t, 'Bend by edge (7) ×3', 'Bend another edge');
     expect(opened!.$2, 1);

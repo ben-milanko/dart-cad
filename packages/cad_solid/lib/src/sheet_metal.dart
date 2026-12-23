@@ -48,6 +48,11 @@ enum FlangePosition {
   /// The outside face of the flange lines up with the edge, so the part
   /// keeps its overall size.
   materialInside,
+
+  /// The outside face lines up with the edge where the bend goes furthest
+  /// out: at its end up to 90 degrees, so that all of the bend is inside the
+  /// edge. From there on the same as [materialInside].
+  tangent,
 }
 
 /// What a flange's length measures.
@@ -185,6 +190,9 @@ class SheetFlange {
     required this.length,
     this.angle = math.pi / 2,
     this.radius,
+    this.radiusOutside = false,
+    this.angleIncluded = false,
+    this.kFactor,
     this.down = false,
     this.startInset = 0,
     this.endInset = 0,
@@ -193,6 +201,8 @@ class SheetFlange {
     this.measure = FlangeLength.outside,
     this.startMiter = 0,
     this.endMiter = 0,
+    this.startExtension = 0,
+    this.endExtension = 0,
     this.cornerRadius = 0,
     this.bendStart,
     this.bendEnd,
@@ -220,13 +230,27 @@ class SheetFlange {
   /// How far the sheet turns, radians, up to a half turn (a hem).
   final double angle;
 
-  /// Inside radius; the part's default when null.
+  /// Inside radius, or that of the outside if [radiusOutside]; the part's
+  /// default when null. See [insideRadius].
   final double? radius;
+
+  /// Whether [radius] is that of the outside face, which then stays the same
+  /// when the thickness changes.
+  final bool radiusOutside;
+
+  /// Whether people give [angle] as the one between the parent and the
+  /// flange, a half turn less how far the sheet turns. See [shownAngle].
+  final bool angleIncluded;
+
+  /// Where the neutral line of this bend is (see [KFactorRule]), overriding
+  /// the part's [BendRule] and [allowance].
+  final double? kFactor;
 
   /// Bends away from the top face instead of towards it.
   final bool down;
 
-  /// Distance from each end of the edge, following the outline.
+  /// Distance from each end of the edge, following the outline. Where it is
+  /// negative the bend goes on past the end of the edge, which a jog can't.
   final double startInset, endInset;
   final FlangePosition position;
 
@@ -238,6 +262,10 @@ class SheetFlange {
   /// Angles, radians, that narrow the flange towards its far edge. "Start"
   /// is the side nearer the start of the parent's edge.
   final double startMiter, endMiter;
+
+  /// How much wider than its bend the flat piece is at either side. Like the
+  /// miters it has no effect at a closed corner or on a jog. Not negative.
+  final double startExtension, endExtension;
 
   /// Rounds the two corners at the far edge. A corner that another flange
   /// reaches stays as it is.
@@ -258,7 +286,7 @@ class SheetFlange {
   /// The flat piece's shape where it isn't a rectangle, in the piece's
   /// coordinates and counter-clockwise. Its first edge runs along the bend,
   /// from (0, 0) or before it to the bend's other end or past it. [length],
-  /// [measure], the miters, [cornerRadius] and [endCorner] have no effect on
+  /// [measure], the miters, the extensions, [cornerRadius] and [endCorner] have no effect on
   /// a flange with one, and the corners beside it can't be closed: [withLength] changes how
   /// long it is. On a jog it is the shape of the piece beyond.
   final Loop? outline;
@@ -327,6 +355,9 @@ class SheetFlange {
     length: length ?? this.length,
     angle: angle,
     radius: radius,
+    radiusOutside: radiusOutside,
+    angleIncluded: angleIncluded,
+    kFactor: kFactor,
     down: down,
     startInset: startInset,
     endInset: endInset,
@@ -335,6 +366,8 @@ class SheetFlange {
     measure: measure ?? this.measure,
     startMiter: startMiter,
     endMiter: endMiter,
+    startExtension: startExtension,
+    endExtension: endExtension,
     cornerRadius: cornerRadius,
     bendStart: bendStart,
     bendEnd: bendEnd,
@@ -381,6 +414,9 @@ class SheetFlange {
     'length': length,
     'angle': angle,
     'radius': ?radius,
+    if (radiusOutside) 'radiusOutside': true,
+    if (angleIncluded) 'angleIncluded': true,
+    'kFactor': ?kFactor,
     'down': down,
     'startInset': startInset,
     'endInset': endInset,
@@ -389,6 +425,8 @@ class SheetFlange {
     'measure': measure.name,
     'startMiter': startMiter,
     'endMiter': endMiter,
+    if (startExtension != 0) 'startExtension': startExtension,
+    if (endExtension != 0) 'endExtension': endExtension,
     if (cornerRadius != 0) 'cornerRadius': cornerRadius,
     'bendStart': ?bendStart?.toJson(),
     'bendEnd': ?bendEnd?.toJson(),
@@ -424,6 +462,9 @@ class SheetFlange {
       length: _number(m['length']),
       angle: _number(m['angle']),
       radius: maybe(m['radius']),
+      radiusOutside: m['radiusOutside'] == true,
+      angleIncluded: m['angleIncluded'] == true,
+      kFactor: maybe(m['kFactor']),
       down: m['down'] as bool,
       startInset: _number(m['startInset']),
       endInset: _number(m['endInset']),
@@ -432,6 +473,8 @@ class SheetFlange {
       measure: FlangeLength.values.byName(m['measure'] as String),
       startMiter: _number(m['startMiter']),
       endMiter: _number(m['endMiter']),
+      startExtension: maybe(m['startExtension']) ?? 0,
+      endExtension: maybe(m['endExtension']) ?? 0,
       cornerRadius: maybe(m['cornerRadius']) ?? 0,
       bendStart: BendEnd._from(m['bendStart']),
       bendEnd: BendEnd._from(m['bendEnd']),
@@ -468,24 +511,30 @@ class SheetFlange {
   }
 
   /// This flange as its [line] in the profile has it. The bend gets the
-  /// part's own radius when [radius] is null.
+  /// part's own radius when the inside [radius] is null.
   SheetFlange shaped({
     required double length,
     required double angle,
     required double? radius,
+    required double thickness,
     required bool down,
     required List<SheetFlange> flanges,
   }) => SheetFlange(
     edge: edge,
     length: length,
     angle: angle,
-    radius: radius,
+    radius: radius == null || !radiusOutside ? radius : radius + thickness,
+    radiusOutside: radiusOutside,
+    angleIncluded: angleIncluded,
+    kFactor: kFactor,
     down: down,
     startInset: startInset,
     endInset: endInset,
     measure: FlangeLength.tangent,
     startMiter: startMiter,
     endMiter: endMiter,
+    startExtension: startExtension,
+    endExtension: endExtension,
     cornerRadius: cornerRadius,
     bendStart: bendStart,
     bendEnd: bendEnd,
@@ -512,6 +561,9 @@ class SheetFlange {
         length: outline == null ? length : _height(outline!),
         angle: angle,
         radius: radius,
+        radiusOutside: radiusOutside,
+        angleIncluded: angleIncluded,
+        kFactor: kFactor,
         down: down,
         startInset: this.startInset + startInset,
         endInset: this.endInset + endInset,
@@ -520,6 +572,8 @@ class SheetFlange {
         measure: outline == null ? measure : FlangeLength.tangent,
         startMiter: startMiter,
         endMiter: endMiter,
+        startExtension: startExtension,
+        endExtension: endExtension,
         cornerRadius: cornerRadius,
         relief: relief,
         allowance: allowance,
@@ -556,11 +610,49 @@ class SheetFlange {
   static double _height(Loop outline) =>
       outline.fold(0, (y, v) => math.max(y, v.y));
 
+  /// The inside radius in a sheet of [thickness], or null for the part's
+  /// default.
+  double? insideRadius(double thickness) {
+    final r = radius;
+    if (r == null || !radiusOutside) return r;
+    if (r < thickness * (1 - 1e-9)) {
+      throw SheetMetalException(
+        'A bend\'s outside radius can\'t be less than the thickness',
+      );
+    }
+    return math.max(0, r - thickness);
+  }
+
+  /// The same bend with its [radius] given on the outside, or on the inside.
+  SheetFlange measuredOutside(bool outside, double thickness) =>
+      outside == radiusOutside
+      ? this
+      : copyWith(
+          radiusOutside: outside,
+          radius: switch (radius) {
+            null => null,
+            final r when outside => r + thickness,
+            _ => insideRadius(thickness),
+          },
+        );
+
+  /// [angle] as people give it, radians: see [angleIncluded].
+  double get shownAngle => angleIncluded ? math.pi - angle : angle;
+
+  /// This with [shownAngle] changed.
+  SheetFlange withShownAngle(double angle) =>
+      copyWith(angle: angleIncluded ? math.pi - angle : angle);
+
+  /// This with some of it changed. [kFactor] is called for the new one, as
+  /// that can be null.
   SheetFlange copyWith({
     int? edge,
     double? length,
     double? angle,
     double? radius,
+    bool? radiusOutside,
+    bool? angleIncluded,
+    double? Function()? kFactor,
     bool? down,
     double? startInset,
     double? endInset,
@@ -569,6 +661,8 @@ class SheetFlange {
     FlangeLength? measure,
     double? startMiter,
     double? endMiter,
+    double? startExtension,
+    double? endExtension,
     double? cornerRadius,
     BendEnd? bendStart,
     BendEnd? bendEnd,
@@ -589,6 +683,9 @@ class SheetFlange {
     length: length ?? this.length,
     angle: angle ?? this.angle,
     radius: radius ?? this.radius,
+    radiusOutside: radiusOutside ?? this.radiusOutside,
+    angleIncluded: angleIncluded ?? this.angleIncluded,
+    kFactor: kFactor == null ? this.kFactor : kFactor(),
     down: down ?? this.down,
     startInset: startInset ?? this.startInset,
     endInset: endInset ?? this.endInset,
@@ -597,6 +694,8 @@ class SheetFlange {
     measure: measure ?? this.measure,
     startMiter: startMiter ?? this.startMiter,
     endMiter: endMiter ?? this.endMiter,
+    startExtension: startExtension ?? this.startExtension,
+    endExtension: endExtension ?? this.endExtension,
     cornerRadius: cornerRadius ?? this.cornerRadius,
     bendStart: bendStart ?? this.bendStart,
     bendEnd: bendEnd ?? this.bendEnd,
@@ -1803,16 +1902,40 @@ class SheetMetalPart {
   }
 
   _Bend _bend(SheetFlange f, int? index) {
-    final r = f.radius ?? radius;
+    if (f.jog == null && (f.startInset < 0 || f.endInset < 0)) {
+      // Past the end of its edge a bend sticks out of it.
+      BendEnd? past(BendEnd? end, double inset) => inset >= 0
+          ? end
+          : BendEnd(
+              overhang: (end?.overhang ?? 0) - inset,
+              flare: end?.flare ?? 0,
+              miter: end?.miter ?? 0,
+            );
+      f = f.copyWith(
+        startInset: math.max(0, f.startInset),
+        endInset: math.max(0, f.endInset),
+        bendStart: past(f.bendStart, f.startInset),
+        bendEnd: past(f.bendEnd, f.endInset),
+      );
+    }
+    final r = f.insideRadius(thickness) ?? radius;
     _checkRadius(r);
     if (!(f.angle > 0) || f.angle > math.pi + 1e-9) {
       throw SheetMetalException(
         'A bend turns more than 0 and at most 180 degrees',
       );
     }
+    final k = f.kFactor;
+    if (k != null && !(k >= 0 && k <= 1)) {
+      throw SheetMetalException('A K-factor is between 0 and 1');
+    }
     final allowance =
-        f.allowance ??
-        rule.allowance(angle: f.angle, radius: r, thickness: thickness);
+        (k == null ? f.allowance : null) ??
+        (k == null ? rule : KFactorRule(k)).allowance(
+          angle: f.angle,
+          radius: r,
+          thickness: thickness,
+        );
     if (!(allowance > 0) || !allowance.isFinite) {
       throw SheetMetalException('A bend has no flat length');
     }
@@ -1847,6 +1970,8 @@ class SheetMetalPart {
           FlangePosition.bendOutside => 0.0,
           FlangePosition.materialOutside => r * reach,
           FlangePosition.materialInside => (r + thickness) * reach,
+          FlangePosition.tangent =>
+            (r + thickness) * (f.angle < math.pi / 2 ? math.sin(f.angle) : 1),
         } -
         f.offset;
     final flat = switch (f.measure) {
@@ -1886,14 +2011,21 @@ class SheetMetalPart {
     if (right - left < 1e-6) {
       throw SheetMetalException('The bend on $on narrows to nothing');
     }
+    if (!(f.startExtension >= 0 && f.endExtension >= 0)) {
+      throw SheetMetalException(
+        'A side can\'t be extended by less than nothing; inset the flange',
+      );
+    }
+    final jog = f.jog != null;
+    final near0 = jog ? left : left - f.endExtension;
+    final near1 = jog ? right : right + f.startExtension;
     double end(double y) =>
-        -(b.endSide?.at(y) ?? -left - math.tan(f.endMiter) * y);
+        -(b.endSide?.at(y) ?? -near0 - math.tan(f.endMiter) * y);
     double start(double y) => b.startSide == null
-        ? right - math.tan(f.startMiter) * y
+        ? near1 - math.tan(f.startMiter) * y
         : w + b.startSide!.at(y);
     final x1 = start(h), x0 = end(h);
     // Beyond a jog's wall is its second bend, then the user's piece.
-    final jog = f.jog != null;
     final own = jog ? null : f.outline;
     if (own == null && x1 - x0 < 1e-6) {
       throw SheetMetalException('The miters leave no far edge on the flange');
@@ -1922,6 +2054,8 @@ class SheetMetalPart {
                     measure: FlangeLength.tangent,
                     angle: f.angle,
                     radius: f.radius,
+                    radiusOutside: f.radiusOutside,
+                    kFactor: f.kFactor,
                     down: !f.down,
                     allowance: f.allowance,
                     unbent: f.unbent,
