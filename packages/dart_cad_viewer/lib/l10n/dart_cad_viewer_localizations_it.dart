@@ -2269,6 +2269,10 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       'I pezzi in lamiera non vengono scalati: modificarne invece le misure';
 
   @override
+  String get noteDimUnsure =>
+      'Da questa vista non si può sapere la misura reale tra questi punti, quindi la quota mostra un punto interrogativo rosso. Scegli punti sui bordi del pezzo o una vista che lo mostri di fronte.';
+
+  @override
   String get noteDimAtAngle =>
       'Questa vista è inclinata, quindi la misura è quella sul foglio. Scegli entrambi i punti su spigoli del modello per la misura reale.';
 
