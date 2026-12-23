@@ -13,6 +13,8 @@ import 'package:dartcad/src/document_tab.dart';
 import 'package:dartcad/src/open_session.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/tab_widgets.dart';
+import 'package:dartcad/src/viewer_page.dart';
+import 'package:dartcad/src/windows.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -144,6 +146,105 @@ void main() {
     expect(controllerOf(t).entities, hasLength(1));
   });
 
+  testWidgets('a tab moves to another window as it is', (t) async {
+    setWindow(t, const Size(2800, 900));
+    final shared = SharedTools();
+    await t.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Row(
+          children: [
+            for (final name in ['left', 'right'])
+              Expanded(
+                child: DartCadApp(
+                  key: ValueKey(name),
+                  recents: RecentFiles.memory(),
+                  shared: shared,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    Finder of(String window, Finder finder) =>
+        find.descendant(of: find.byKey(ValueKey(window)), matching: finder);
+    TabWindow page(String window) =>
+        t.state(of(window, find.byType(ViewerPage))) as TabWindow;
+    CadViewController controller(String window) =>
+        t.widget<CadView>(of(window, find.byType(CadView))).controller;
+
+    for (final window in ['left', 'right']) {
+      await t.tap(of(window, find.text('New drawing')));
+      await settle(t);
+    }
+    final c = controller('left');
+    c.addEntities([line(0, 0, 10, 0)]);
+    c.zoomBy(3);
+    c.runCommand('LINE');
+    await settle(t);
+    final (scale, center) = (c.scale, c.center);
+    final strip = of('left', find.byType(DocumentTabStrip<DocumentTab>));
+    final moved = t.widget<DocumentTabStrip<DocumentTab>>(strip).tabs.single;
+
+    expect(page('left').isOnly(moved), isTrue);
+    expect(page('left').release(moved), isTrue);
+    // It has nothing to lose any more.
+    expect(page('left').isEmpty, isTrue);
+    expect(await page('left').mayClose(), isTrue);
+    await settle(t);
+    expect(page('left').release(moved), isFalse);
+    // Before the tab that is there.
+    page('right').receive(moved, 0);
+    await settle(t);
+
+    expect(controller('right'), same(c));
+    expect((c.scale, c.center), (scale, center));
+    expect(c.command?.name, 'LINE');
+    expect(of('right', find.byType(HoverTab)), findsNWidgets(2));
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(t);
+    expect(c.command, isNull);
+    await keys(t, LogicalKeyboardKey.keyZ);
+    expect(c.entities, isEmpty);
+    // The page's commands are the new window's.
+    c.runCommand('SHEETMETAL');
+    await settle(t);
+    bool covered(String window) => t
+        .state<NavigatorState>(of(window, find.byType(Navigator)).first)
+        .canPop();
+    expect((covered('left'), covered('right')), (false, true));
+  });
+
+  testWidgets('the model and a sheet of one drawing', (t) async {
+    final a = await newDrawing(t);
+    a.newLayout();
+    a.space = const CadModelSpace();
+    await settle(t);
+    await menu(t, 'Untitled', 'New view of this drawing');
+    expect(titles(t), ['Untitled : 1', 'Untitled : 2']);
+    final b = controllerOf(t);
+    expect(b.space, isA<CadLayoutSpace>());
+    expect(a.space, isA<CadModelSpace>());
+
+    // An edit in one shows in the other, and so does its undo.
+    a.addEntities([line(0, 0, 10, 0)]);
+    b.space = const CadModelSpace();
+    await settle(t);
+    expect(b.entities, hasLength(1));
+    await keys(t, LogicalKeyboardKey.keyZ);
+    expect(a.entities, isEmpty);
+    a.addEntities([line(0, 0, 10, 0)]);
+    await settle(t);
+
+    // Nothing is lost while the other view stays.
+    await keys(t, LogicalKeyboardKey.keyW);
+    expect(find.text('Discard changes?'), findsNothing);
+    expect(titles(t), ['Untitled']);
+    expect(controllerOf(t), same(a));
+    await keys(t, LogicalKeyboardKey.keyW);
+    expect(find.text('Discard changes?'), findsOneWidget);
+  });
+
   testWidgets('keys go round the tabs and close them', (t) async {
     final a = await newDrawing(t);
     await keys(t, LogicalKeyboardKey.keyN);
@@ -204,7 +305,7 @@ void main() {
 
   testWidgets('sorts and drags tabs', (t) async {
     setWindow(t, const Size(1400, 900));
-    final session = OpenSession.memory([
+    final session = SessionWindow.memory([
       dxf('sheet 10.dxf', 1),
       dxf('sheet 2.dxf', 2),
       dxf('Plan.dxf', 3),
@@ -239,11 +340,11 @@ void main() {
     final one = dxf('one.dxf', 1), two = dxf('two.dxf', 2);
     final gone = dxf('gone.dxf', 1);
     await t.runAsync(() async {
-      (await OpenSession.load()).save([one, gone, two], one);
+      (await OpenSession.load()).add().save([one, gone, two], one);
       await Future<void>.delayed(const Duration(milliseconds: 50));
       File(gone).deleteSync();
     });
-    final session = (await t.runAsync(OpenSession.load))!;
+    final session = (await t.runAsync(OpenSession.load))!.windows.single;
     expect(session.paths, [one, two]);
     await t.pumpWidget(
       DartCadApp(recents: RecentFiles.memory(), session: session),
@@ -272,13 +373,44 @@ void main() {
     expect((await t.runAsync(OpenSession.load))!.paths, [two]);
   });
 
+  test('windows come back with their files, place and panels', () async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    addTearDown(() => SharedPreferencesAsyncPlatform.instance = null);
+    final one = dxf('one.dxf', 1), two = dxf('two.dxf', 1);
+    Future<List<SessionWindow>> reload() async {
+      await pumpEventQueue();
+      return (await OpenSession.load()).windows;
+    }
+
+    final session = await OpenSession.load();
+    final first = session.add()
+      ..save([], null)
+      ..place = 'here';
+    expect((await reload()).single.place, 'here');
+    first.save([one], one);
+    session.add();
+    session.add()
+      ..save([two], null)
+      ..place = 'there'
+      ..layout = {'left': 200};
+    final [a, b] = await reload();
+    expect(a.paths, [one]);
+    expect((a.active, a.place, a.layout), (one, 'here', null));
+    expect(b.paths, [two]);
+    expect((b.active, b.place), (null, 'there'));
+    expect(b.layout, {'left': 200});
+    first.forget();
+    expect((await reload()).single.paths, [two]);
+  });
+
   testWidgets('a file named at the start comes after the last ones', (t) async {
     setWindow(t, const Size(1400, 900));
     final one = dxf('one.dxf', 1), two = dxf('two.dxf', 2);
     await t.pumpWidget(
       DartCadApp(
         recents: RecentFiles.memory(),
-        session: OpenSession.memory([one], one),
+        session: SessionWindow.memory([one], one),
         startupFile: two,
       ),
     );
@@ -405,7 +537,7 @@ void main() {
     await t.pumpWidget(
       DartCadApp(
         recents: RecentFiles.memory(),
-        session: OpenSession.memory([sheet, one], one),
+        session: SessionWindow.memory([sheet, one], one),
       ),
     );
     await waitFor(t, find.byType(CadView));

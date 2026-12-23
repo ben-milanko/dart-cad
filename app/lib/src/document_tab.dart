@@ -26,7 +26,33 @@ class OpenPdf {
   final viewer = PdfViewerController();
 
   /// Round what shows it, to keep a picture of it.
-  final canvas = GlobalKey();
+  GlobalKey canvas = GlobalKey();
+}
+
+/// The file of a document, the same for each of its views.
+class OpenFile {
+  OpenFile(this.title, {this.path});
+
+  String title;
+
+  /// Where the document lives on disk (desktop/mobile), if anywhere.
+  String? path;
+
+  /// The opened DXF, while it still holds more than the drawing read from
+  /// it, so that writing over it would lose something.
+  String? lossyPath;
+
+  /// The opened DGN, when it can be saved as DGN, and what the user has
+  /// been told about writing over it.
+  String? dgnPath;
+  String? dgnWarned;
+
+  /// Files of pictures imported from PDFs, by lower-case name, which have to
+  /// be saved with the drawing.
+  final newImages = <String>{};
+
+  /// The tabs that show it, in any window.
+  final views = <DocumentTab>[];
 }
 
 /// One open document and all that belongs to it, so that switching tabs
@@ -35,19 +61,35 @@ class OpenPdf {
 class DocumentTab with DocumentTabEntry {
   /// A file, to be got with [read] when it is first shown.
   DocumentTab.file(
-    this.title, {
+    String name, {
     required Future<Uint8List> Function() this.read,
-    this.path,
+    String? path,
     this.opener,
-  });
+  }) : file = OpenFile(name, path: path) {
+    file.views.add(this);
+  }
 
-  DocumentTab.drawing(this.title, CadViewController this.controller);
+  DocumentTab.drawing(String name, CadViewController this.controller)
+    : file = OpenFile(name) {
+    file.views.add(this);
+  }
 
+  /// Another view of the drawing in [other].
+  DocumentTab.view(DocumentTab other, CadViewController this.controller)
+    : file = other.file {
+    file.views.add(this);
+  }
+
+  OpenFile file;
+
+  String? get path => file.path;
+
+  /// What the tab is called: the file, with a number when it has several
+  /// views.
   @override
-  String title;
-
-  /// Where the document lives on disk (desktop/mobile), if anywhere.
-  String? path;
+  String get title => file.views.length > 1
+      ? '${file.title} : ${file.views.indexOf(this) + 1}'
+      : file.title;
 
   /// Gets the file's bytes. Null once it has been read.
   Future<Uint8List> Function()? read;
@@ -70,19 +112,6 @@ class DocumentTab with DocumentTabEntry {
   /// The drawing this PDF was opened to import into.
   DocumentTab? importInto;
 
-  /// The opened DXF, while it still holds more than the drawing read from
-  /// it, so that writing over it would lose something.
-  String? lossyPath;
-
-  /// The opened DGN, when it can be saved as DGN, and what the user has
-  /// been told about writing over it.
-  String? dgnPath;
-  String? dgnWarned;
-
-  /// Files of pictures imported from PDFs, by lower-case name, which have to
-  /// be saved with the drawing.
-  final newImages = <String>{};
-
   /// The sheet metal part and the solids last worked on, to come back to.
   SheetMetalModel? part;
 
@@ -100,7 +129,7 @@ class DocumentTab with DocumentTabEntry {
   /// For putting parts together, while the panel for that is open.
   AssemblyModel? assembly;
 
-  final commandLine = GlobalKey<CommandLineState>();
+  GlobalKey<CommandLineState> commandLine = GlobalKey();
 
   /// What the tab showed when it was last left.
   ui.Image? get preview => _preview;
@@ -113,10 +142,10 @@ class DocumentTab with DocumentTabEntry {
   @override
   bool get isPlaceholder => read != null;
 
-  bool get isDirty =>
-      (controller?.session.dirty ?? false) ||
-      (part?.dirty ?? false) ||
-      (solids?.dirty ?? false);
+  bool get isDirty => (controller?.session.dirty ?? false) || partDirty;
+
+  /// A part of this view, which the drawing can't keep, has edits.
+  bool get partDirty => (part?.dirty ?? false) || (solids?.dirty ?? false);
 
   /// Shows [next], read from [path] if from anywhere.
   void fill(CadViewController next) {
@@ -125,15 +154,39 @@ class DocumentTab with DocumentTabEntry {
         d.format == CadFormat.dxf &&
         (d.omitted.isNotEmpty || d.simplified.isNotEmpty || damaged(d));
     controller = next;
-    lossyPath = lossy ? path : null;
-    dgnPath = canEncodeDgn(d) ? path : null;
+    file
+      ..lossyPath = lossy ? path : null
+      ..dgnPath = canEncodeDgn(d) ? path : null;
+  }
+
+  /// Shows the drawing that [other] has open already.
+  void share(DocumentTab other, CadViewController next) {
+    file.views.remove(this);
+    file = other.file..views.add(this);
+    controller = next;
   }
 
   static bool damaged(CadDrawing d) =>
       d.diagnostics.any((x) => x.level != CadDiagnosticLevel.info);
 
+  bool _handedOver = false;
+
+  /// Another window is going to show this, so its tabs letting go of it must
+  /// not end it.
+  void handOver() {
+    _handedOver = true;
+    opener = null;
+    commandLine = GlobalKey();
+    pdf?.canvas = GlobalKey();
+  }
+
   @override
   void dispose() {
+    if (_handedOver) {
+      _handedOver = false;
+      return;
+    }
+    file.views.remove(this);
     preview = null;
     assembly?.dispose();
     lastScene?.dispose();
