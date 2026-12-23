@@ -52,3 +52,12 @@ packages/cad_model/lib/src/cjk_tables.dart.
   LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
   OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
   WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+This product includes the Hershey fonts, in
+packages/cad_graphics/lib/src/hershey.dart, taken from
+https://pypi.org/project/Hershey-Fonts/.
+
+  The Hershey Fonts were originally created by Dr. A. V. Hershey while
+  working at the U.S. National Bureau of Standards. The format of the font
+  data in the distribution was originally created by James Hurt, Cognition,
+  Inc., 900 Technology Park Drive, Billerica, MA 01821 (mit-eddie!ci-dandelion!hurt).
