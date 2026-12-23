@@ -909,6 +909,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sheetMeasureTangent => 'Büküm sonu';
 
   @override
+  String get sheetMeasureInside => 'İç yüzeyler';
+
+  @override
+  String get sheetBendOffset => 'Öteleme';
+
+  @override
+  String get sheetEdgeOptions => 'Kenar seçenekleri';
+
+  @override
+  String get sheetAddEdge => 'Başka bir kenarı bük';
+
+  @override
   String sheetHole(int number) {
     return 'Delik $number';
   }

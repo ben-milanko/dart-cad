@@ -911,6 +911,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sheetMeasureTangent => 'Fim da dobra';
 
   @override
+  String get sheetMeasureInside => 'Faces internas';
+
+  @override
+  String get sheetBendOffset => 'Deslocamento';
+
+  @override
+  String get sheetEdgeOptions => 'Opções da aresta';
+
+  @override
+  String get sheetAddEdge => 'Dobrar outra aresta';
+
+  @override
   String sheetHole(int number) {
     return 'Furo $number';
   }

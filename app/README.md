@@ -380,6 +380,12 @@ What the tools do:
 - The ribbon's Sheet metal tab has every tool, and so has the toolbar of the
   page. Each is also a command (`SMNEW`, `SMFLANGE`, `SMHOLE`, `SMFLAT`,
   `SMEXPORT` and so on).
+- A flange's options are where its length is measured from, its direction,
+  position and offset, insets, corners, miters and bend relief. A step that
+  bends several edges, such as nanoCAD's Bend by edge, has them for all of its
+  edges at once; an option they differ in shows `*VARIES*`. In the tree of parts
+  and history they are under Edge options. Bend another edge (`SMADDEDGE`) has
+  the selected flange bend each edge clicked next with the same options.
 - History lists the features in the order they were made. Select one to
   highlight it and change its sizes; drag it to reorder; its menu renames,
   suppresses, deletes or rolls the part back to it. A feature that no longer

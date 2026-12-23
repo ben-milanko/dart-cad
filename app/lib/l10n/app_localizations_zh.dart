@@ -896,6 +896,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetMeasureTangent => '折弯末端';
 
   @override
+  String get sheetMeasureInside => '内侧面';
+
+  @override
+  String get sheetBendOffset => '偏移';
+
+  @override
+  String get sheetEdgeOptions => '边选项';
+
+  @override
+  String get sheetAddEdge => '再折弯一条边';
+
+  @override
   String sheetHole(int number) {
     return '孔 $number';
   }
@@ -3310,6 +3322,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetMeasureTangent => '折彎末端';
+
+  @override
+  String get sheetMeasureInside => '內側面';
+
+  @override
+  String get sheetBendOffset => '偏移';
+
+  @override
+  String get sheetEdgeOptions => '邊選項';
+
+  @override
+  String get sheetAddEdge => '再折彎一條邊';
 
   @override
   String sheetHole(int number) {

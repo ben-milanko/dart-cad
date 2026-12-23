@@ -900,6 +900,18 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetMeasureTangent => 'ปลายรอยพับ';
 
   @override
+  String get sheetMeasureInside => 'ผิวด้านใน';
+
+  @override
+  String get sheetBendOffset => 'ระยะเยื้อง';
+
+  @override
+  String get sheetEdgeOptions => 'ตัวเลือกขอบ';
+
+  @override
+  String get sheetAddEdge => 'พับขอบอื่นเพิ่ม';
+
+  @override
   String sheetHole(int number) {
     return 'รู $number';
   }
