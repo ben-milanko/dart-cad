@@ -18,7 +18,8 @@ it.
 > the DartCAD app (`app/`). Not yet: pre-R13 DWG, most DGN dimension
 > kinds (wire-note arrows are drawn), multiline offset lines, point
 > symbols in custom line styles, per-view level masks on DGN references,
-> SHX fonts the user doesn't have (a similar platform font stands in),
+> the exact shapes of SHX fonts the user doesn't have (stroked fonts of
+> our own, after the Hershey fonts, stand in),
 > images in formats the platform can't decode, mostly TIFF (their outline
 > and file name are drawn), frames around multileader text.
 > Leaders, multileaders, tables, multilines, tolerances, construction
