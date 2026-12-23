@@ -3,9 +3,12 @@ import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
+import 'area_triangles.dart';
 import 'builder.dart';
 import 'display_list.dart';
 import 'transform.dart';
+
+part 'scene_cut.dart';
 
 /// What a [CadScene] holds of one primitive of the drawing.
 class CadSceneItem {
@@ -38,6 +41,11 @@ class CadSceneItem {
   /// here, relative to [CadScene.origin].
   CadMatrix? get scanMatrix => _scanMatrix;
   CadMatrix? _scanMatrix;
+
+  /// For a [CadScanSkin] in a scene that is cut open, how far past the plane
+  /// its points are. Null when all of it shows.
+  CadPast? get scanPast => _scanPast;
+  CadPast? _scanPast;
 
   /// Its box, relative to [CadScene.origin]; empty when [low] is past
   /// [high].
@@ -83,7 +91,8 @@ class CadSceneItem {
         .._maxY = _maxY
         .._minZ = _minZ
         .._maxZ = _maxZ
-        .._scanMatrix = _scanMatrix;
+        .._scanMatrix = _scanMatrix
+        .._scanPast = _scanPast;
 
   void _grow(double x, double y, double z) {
     if (x < _minX) _minX = x;
