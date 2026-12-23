@@ -2279,5 +2279,22 @@
   "sheetToolbar": "Sheet metal toolbar",
   "@sheetToolbar": {
     "description": "3D menu item that shows or hides the strip of sheet metal tools."
+  },
+  "sheetAddBend": "Add bend",
+  "@sheetAddBend": {
+    "description": "Sheet metal tool: bends a flat piece across along a line, set by its distance from an edge that the user clicks."
+  },
+  "sheetBend": "Bend {number}",
+  "@sheetBend": {
+    "description": "List entry: a bend across a piece of sheet.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sheetFromEdge": "Distance from edge",
+  "@sheetFromEdge": {
+    "description": "Number field: how far the bend line is from the edge it is measured from."
   }
 }

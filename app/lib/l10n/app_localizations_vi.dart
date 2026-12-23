@@ -1745,4 +1745,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Thanh công cụ kim loại tấm';
+
+  @override
+  String get sheetAddBend => 'Thêm nếp uốn';
+
+  @override
+  String sheetBend(int number) {
+    return 'Nếp uốn $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Khoảng cách từ cạnh';
 }

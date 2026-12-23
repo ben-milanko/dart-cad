@@ -486,5 +486,8 @@
   "sheetPutBack": "Rétablir",
   "sheetFeatureMenu": "Options",
   "sheetOtherStep": "Non modifiable ici",
-  "sheetToolbar": "Barre d'outils de tôlerie"
+  "sheetToolbar": "Barre d'outils de tôlerie",
+  "sheetAddBend": "Ajouter un pli",
+  "sheetBend": "Pli {number}",
+  "sheetFromEdge": "Distance à l'arête"
 }

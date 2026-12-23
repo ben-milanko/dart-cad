@@ -1760,4 +1760,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Sac metal araç çubuğu';
+
+  @override
+  String get sheetAddBend => 'Büküm ekle';
+
+  @override
+  String sheetBend(int number) {
+    return 'Büküm $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Kenardan uzaklık';
 }

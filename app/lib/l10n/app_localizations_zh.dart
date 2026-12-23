@@ -1719,6 +1719,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetToolbar => '钣金工具栏';
+
+  @override
+  String get sheetAddBend => '添加折弯';
+
+  @override
+  String sheetBend(int number) {
+    return '折弯 $number';
+  }
+
+  @override
+  String get sheetFromEdge => '到边的距离';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3432,4 +3443,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetToolbar => '鈑金工具列';
+
+  @override
+  String get sheetAddBend => '新增折彎';
+
+  @override
+  String sheetBend(int number) {
+    return '折彎 $number';
+  }
+
+  @override
+  String get sheetFromEdge => '到邊的距離';
 }

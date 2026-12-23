@@ -1768,4 +1768,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barra della lamiera';
+
+  @override
+  String get sheetAddBend => 'Aggiungi piega';
+
+  @override
+  String sheetBend(int number) {
+    return 'Piega $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distanza dallo spigolo';
 }

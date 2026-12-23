@@ -3055,6 +3055,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sheet metal toolbar'**
   String get sheetToolbar;
+
+  /// Sheet metal tool: bends a flat piece across along a line, set by its distance from an edge that the user clicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bend'**
+  String get sheetAddBend;
+
+  /// List entry: a bend across a piece of sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend {number}'**
+  String sheetBend(int number);
+
+  /// Number field: how far the bend line is from the edge it is measured from.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance from edge'**
+  String get sheetFromEdge;
 }
 
 class _AppLocalizationsDelegate

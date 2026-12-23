@@ -1765,4 +1765,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Werkbalk plaatwerk';
+
+  @override
+  String get sheetAddBend => 'Buiging toevoegen';
+
+  @override
+  String sheetBend(int number) {
+    return 'Buiging $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Afstand tot de rand';
 }

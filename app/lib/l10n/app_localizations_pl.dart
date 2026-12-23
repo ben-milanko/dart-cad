@@ -1785,4 +1785,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Pasek narzędzi blach';
+
+  @override
+  String get sheetAddBend => 'Dodaj gięcie';
+
+  @override
+  String sheetBend(int number) {
+    return 'Gięcie $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Odległość od krawędzi';
 }

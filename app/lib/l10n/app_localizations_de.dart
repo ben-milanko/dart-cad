@@ -1771,4 +1771,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Blech-Werkzeugleiste';
+
+  @override
+  String get sheetAddBend => 'Biegung hinzufügen';
+
+  @override
+  String sheetBend(int number) {
+    return 'Biegung $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Abstand von der Kante';
 }

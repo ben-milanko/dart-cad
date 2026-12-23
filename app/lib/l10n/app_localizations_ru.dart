@@ -1788,4 +1788,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Панель листового металла';
+
+  @override
+  String get sheetAddBend => 'Добавить сгиб';
+
+  @override
+  String sheetBend(int number) {
+    return 'Сгиб $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Расстояние от ребра';
 }

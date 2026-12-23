@@ -486,5 +486,8 @@
   "sheetPutBack": "抑制を解除",
   "sheetFeatureMenu": "オプション",
   "sheetOtherStep": "ここでは変更できません",
-  "sheetToolbar": "板金ツールバー"
+  "sheetToolbar": "板金ツールバー",
+  "sheetAddBend": "曲げを追加",
+  "sheetBend": "曲げ {number}",
+  "sheetFromEdge": "エッジからの距離"
 }

@@ -1735,4 +1735,15 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'แถบเครื่องมือโลหะแผ่น';
+
+  @override
+  String get sheetAddBend => 'เพิ่มรอยพับ';
+
+  @override
+  String sheetBend(int number) {
+    return 'รอยพับ $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'ระยะจากขอบ';
 }

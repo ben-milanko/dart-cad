@@ -486,5 +486,8 @@
   "sheetPutBack": "إعادة التفعيل",
   "sheetFeatureMenu": "خيارات",
   "sheetOtherStep": "لا يمكن تغييره هنا",
-  "sheetToolbar": "شريط أدوات الصفائح المعدنية"
+  "sheetToolbar": "شريط أدوات الصفائح المعدنية",
+  "sheetAddBend": "إضافة ثنية",
+  "sheetBend": "ثنية {number}",
+  "sheetFromEdge": "المسافة من الحافة"
 }

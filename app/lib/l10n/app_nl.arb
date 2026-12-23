@@ -486,5 +486,8 @@
   "sheetPutBack": "Onderdrukking opheffen",
   "sheetFeatureMenu": "Opties",
   "sheetOtherStep": "Kan hier niet worden gewijzigd",
-  "sheetToolbar": "Werkbalk plaatwerk"
+  "sheetToolbar": "Werkbalk plaatwerk",
+  "sheetAddBend": "Buiging toevoegen",
+  "sheetBend": "Buiging {number}",
+  "sheetFromEdge": "Afstand tot de rand"
 }

@@ -1790,4 +1790,15 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Панель листового металу';
+
+  @override
+  String get sheetAddBend => 'Додати згин';
+
+  @override
+  String sheetBend(int number) {
+    return 'Згин $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Відстань від ребра';
 }

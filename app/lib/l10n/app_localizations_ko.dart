@@ -1725,4 +1725,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetToolbar => '판금 도구 모음';
+
+  @override
+  String get sheetAddBend => '굽힘 추가';
+
+  @override
+  String sheetBend(int number) {
+    return '굽힘 $number';
+  }
+
+  @override
+  String get sheetFromEdge => '모서리로부터의 거리';
 }

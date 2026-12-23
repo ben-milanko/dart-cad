@@ -486,5 +486,8 @@
   "sheetPutBack": "Unsuppress",
   "sheetFeatureMenu": "Options",
   "sheetOtherStep": "Can't be changed here",
-  "sheetToolbar": "Sheet metal toolbar"
+  "sheetToolbar": "Sheet metal toolbar",
+  "sheetAddBend": "Add bend",
+  "sheetBend": "Bend {number}",
+  "sheetFromEdge": "Distance from edge"
 }

@@ -486,5 +486,8 @@
   "sheetPutBack": "Reactivar",
   "sheetFeatureMenu": "Opciones",
   "sheetOtherStep": "No se puede cambiar aquí",
-  "sheetToolbar": "Barra de chapa metálica"
+  "sheetToolbar": "Barra de chapa metálica",
+  "sheetAddBend": "Añadir pliegue",
+  "sheetBend": "Pliegue {number}",
+  "sheetFromEdge": "Distancia a la arista"
 }

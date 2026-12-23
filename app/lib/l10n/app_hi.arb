@@ -486,5 +486,8 @@
   "sheetPutBack": "फिर से शामिल करें",
   "sheetFeatureMenu": "विकल्प",
   "sheetOtherStep": "यहाँ नहीं बदला जा सकता",
-  "sheetToolbar": "शीट मेटल टूलबार"
+  "sheetToolbar": "शीट मेटल टूलबार",
+  "sheetAddBend": "मोड़ जोड़ें",
+  "sheetBend": "मोड़ {number}",
+  "sheetFromEdge": "किनारे से दूरी"
 }
