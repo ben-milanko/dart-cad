@@ -277,6 +277,9 @@ const blockSourceKey = 'DARTCAD';
 /// The application whose xdata names a style that group 281 can't tell.
 const viewStyleApp = 'DARTCAD_STYLE';
 
+/// Application whose xdata on a viewport is what the user calls it.
+const viewportNameApp = 'DARTCAD_NAME';
+
 /// Application whose xdata on a dimension of a sheet says what it measures
 /// in the model: for each point its place in [CadDimension.points] (1070),
 /// then the viewport it is seen through and the object there (1005). How

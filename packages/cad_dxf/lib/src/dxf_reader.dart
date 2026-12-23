@@ -44,6 +44,9 @@ class _Rec {
   /// The style of a viewport, where its render mode can't tell.
   CadViewStyle? viewStyle;
 
+  /// What the user calls a viewport.
+  String? viewportName;
+
   /// Has xdata of an application other than AutoCAD itself.
   bool foreignXdata = false;
 
@@ -447,7 +450,7 @@ class _DxfReader {
     final r = _Rec(type, out, this);
     var depth = 0;
     var xdata = false;
-    var transparency = false, ownStyle = false;
+    var transparency = false, ownStyle = false, ownName = false;
     List<DxfTag>? embedded, acad;
     for (final t in tags) {
       if (t.code == 1001) {
@@ -457,11 +460,12 @@ class _DxfReader {
           sheetLinkApp when type == 'DIMENSION' => r.sheetLinks = [],
           _ => null,
         };
-        transparency = ownStyle = false;
+        transparency = ownStyle = ownName = false;
         if (acad != null) continue;
         transparency = t.value.trim().toUpperCase() == 'ACCMTRANSPARENCY';
         ownStyle = t.value.trim().toUpperCase() == viewStyleApp;
-        if (ownStyle) continue;
+        ownName = t.value.trim().toUpperCase() == viewportNameApp;
+        if (ownStyle || ownName) continue;
         // AutoCAD's own (ACAD, AcadAnnotative, ...) holds nothing a user
         // put there.
         if (!transparency && !t.value.trim().toUpperCase().startsWith('ACAD')) {
@@ -472,6 +476,9 @@ class _DxfReader {
         acad?.add(t);
         if (ownStyle && t.code == 1000) {
           r.viewStyle = CadViewStyle.values.asNameMap()[t.value.trim()];
+        }
+        if (ownName && t.code == 1000) {
+          r.viewportName = unescapeDxfString(t.value);
         }
         if (transparency && t.code == 1071) {
           final own = _opacityFrom(toInt(t.value, 0));
@@ -1658,6 +1665,7 @@ class _DxfReader {
       on: r.i(90) & 0x20000 == 0,
       locked: r.i(90) & 0x4000 != 0,
       style: _viewStyle(r),
+      name: r.viewportName ?? '',
     );
     // Cut to the shape of another object.
     if (r.i(90) & 0x10000 != 0) {

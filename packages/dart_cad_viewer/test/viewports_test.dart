@@ -1023,4 +1023,93 @@ void main() {
     expect((d.points[0] - top).length, lessThan(1e-6));
     expect(d.picture.whereType<CadMText>().single.text, '40');
   });
+
+  group('VPSET', () {
+    CadViewController sheet(int count) {
+      final c = _ctl(_drawing());
+      for (var i = 0; i < count; i++) {
+        c.runCommand('MVIEW');
+        type(c, ['${i * 120},0', '${i * 120 + 100},80']);
+      }
+      c.clearSelection();
+      return c;
+    }
+
+    test('changes the only viewport, one setting after another', () {
+      final c = sheet(1);
+      expect(c.viewports, hasLength(1));
+      c.runCommand('VPSET');
+      type(c, ['Name', 'Plan', 'Scale', '1:100', 'View', 'Front']);
+      type(c, ['Lock', 'View', 'Top', 'Unlock', 'Off', 'On', '']);
+      expect(c.command, isNull);
+      final v = c.viewports.single;
+      expect((v.name, v.locked, v.on), ('Plan', false, true));
+      expect(v.scale, closeTo(0.01, 1e-12));
+      expect(CadStandardView.of(v), CadStandardView.front);
+      expect(c.viewportOn(Offset(v.center.x, v.center.y)), same(v));
+      expect(c.openViewport(c.toScreen(Offset(v.center.x, v.center.y))), false);
+    });
+
+    test('asks which where there are more, and does one thing by name', () {
+      final c = sheet(2);
+      final [a, b] = c.viewports;
+      c.runCommand('VPVIEW');
+      type(c, ['300,250', '${b.center.x},${b.center.y}', 'SW']);
+      expect(c.command, isNull);
+      expect(c.viewports.first, same(a));
+      expect(CadStandardView.of(c.viewports.last), CadStandardView.southWest);
+      c.select([c.viewports.first]);
+      c.runCommand('VPSCALE');
+      type(c, ['nothing', '1:20']);
+      expect(c.viewports.first.scale, closeTo(1 / 20, 1e-12));
+      c.runCommand('VPSCALE');
+      type(c, ['']);
+      expect(c.command, isNull);
+      c.changeViewport(
+        c.viewports.first,
+        copyViewport(c.viewports.first, locked: true),
+      );
+      c.runCommand('VPSCALE');
+      type(c, ['1:5']);
+      expect(c.viewports.first.scale, closeTo(1 / 20, 1e-12));
+      expect(c.command, isNull);
+      c.runCommand('VPNAME');
+      type(c, ['Detail']);
+      expect(c.viewports.first.name, 'Detail');
+      // Inside it as well.
+      c.enterViewport(c.viewports.first);
+      c.runCommand('VPNAME');
+      type(c, ['Plan']);
+      expect(c.activeViewport!.name, 'Plan');
+      c.leaveViewport();
+      c.undo();
+      expect(c.viewports.first.name, 'Detail');
+    });
+
+    test('takes the view the model was last turned to, and fits it', () {
+      final c = sheet(1);
+      c.drawing.modelView = const CadModelView(
+        direction: CadVec3(1, 2, 3),
+        twist: 0.4,
+        height: 9,
+      );
+      c.runCommand('VPVIEW');
+      type(c, ['Current']);
+      final v = c.viewports.single;
+      expect((v.viewDirection, v.twist), (const CadVec3(1, 2, 3), 0.4));
+      final fitted = c.viewportFitted(v)!;
+      expect(fitted.viewDirection, v.viewDirection);
+      for (final p in [CadVec3.zero, const CadVec3(9000, 5000)]) {
+        final at = fitted.toSheet(p);
+        expect(viewportHolds(fitted, at.x, at.y), isTrue);
+      }
+      c.space = const CadModelSpace();
+      expect(c.viewports, isEmpty);
+      c.runCommand('VPSET');
+      expect(c.command, isNull);
+    });
+  });
 }
+
+void type(CadViewController c, List<String> input) =>
+    input.forEach(c.commandInput);
