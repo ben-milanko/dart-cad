@@ -329,6 +329,12 @@ final _all = <AppTool>[
     shortcut: LogicalKeyboardKey.keyO,
   ),
   AppTool(
+    '_sample',
+    CadGlyph.sampleModel,
+    typed: 'SAMPLE',
+    label: (l) => l.sampleModel,
+  ),
+  AppTool(
     '_save',
     CadGlyph.save,
     typed: 'SAVE',

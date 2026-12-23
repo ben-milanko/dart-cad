@@ -706,6 +706,10 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..line([4, 26, 4, 6, 12, 6, 15, 10, 25, 10, 25, 14])
         ..fill([9, 14, 30, 14, 25, 27, 4, 27], _orange, 0.45)
         ..shape([9, 14, 30, 14, 25, 27, 4, 27], _orange);
+    case CadGlyph.sampleModel:
+      p
+        ..page()
+        ..cube(16, 18, 7, 7, left: _orange, right: _orange);
     case CadGlyph.save:
       _disk(p, 4, 4, 24);
     case CadGlyph.saveAs:

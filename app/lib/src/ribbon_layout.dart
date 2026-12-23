@@ -324,7 +324,7 @@ final List<RibbonTab> ribbonTabs = [
     ]),
     RibbonGroup('output.files', (l) => l.fileMenu, [
       _large('_save'),
-      ..._small('_saveDxf _new _open'),
+      ..._small('_saveDxf _new _open _sample'),
     ]),
     RibbonGroup('output.info', (l) => l.info, [_large('_info')]),
     RibbonGroup('output.layouts', (l) => l.infoLayouts, [_large('_newLayout')]),

@@ -45,6 +45,8 @@ Future<void> main(List<String> args) async {
     shared: shared,
     window: window,
     startupFile: files == first ? _startupFile : null,
+    // Those who have used the app before have opened files.
+    firstRun: files == first && recents.paths.isEmpty,
     openFiles: [
       if (files == first)
         for (final a in args)
@@ -69,6 +71,7 @@ class DartCadApp extends StatefulWidget {
     this.window,
     this.startupFile,
     this.openFiles = const [],
+    this.firstRun = false,
   });
 
   final RecentFiles recents;
@@ -91,6 +94,9 @@ class DartCadApp extends StatefulWidget {
 
   /// Opened on launch too: what the app was started with.
   final List<String> openFiles;
+
+  /// See [ViewerPage.firstRun].
+  final bool firstRun;
 
   @override
   State<DartCadApp> createState() => _DartCadAppState();
@@ -143,6 +149,7 @@ class _DartCadAppState extends State<DartCadApp> {
             window: widget.window,
             startupFile: widget.startupFile,
             openFiles: widget.openFiles,
+            firstRun: widget.firstRun,
           ),
         ),
       ),
