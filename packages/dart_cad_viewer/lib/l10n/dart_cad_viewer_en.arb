@@ -2600,5 +2600,9 @@
         "format": "decimalPattern"
       }
     }
+  },
+  "noteSeenFromEdge": "Turn the view a little: the drawing plane is seen from its edge",
+  "@noteSeenFromEdge": {
+    "description": "Said when a point is clicked while the drawing is turned in space so far that its plane shows as a line."
   }
 }

@@ -1913,6 +1913,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
     return '已略过：$countString。钣金件、镜像或拉伸变形的零件以及其他对象无法组合。';
   }
+
+  @override
+  String get noteSeenFromEdge => '请稍微旋转视图：当前从侧边看绘图平面';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3820,4 +3823,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
     return '已略過：$countString。鈑金件、鏡射或拉伸變形的零件以及其他物件無法組合。';
   }
+
+  @override
+  String get noteSeenFromEdge => '請稍微旋轉視圖：目前從側邊看繪圖平面';
 }

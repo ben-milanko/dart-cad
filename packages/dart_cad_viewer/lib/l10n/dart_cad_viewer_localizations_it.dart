@@ -2018,4 +2018,8 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
     return 'Esclusi: $countString. Non si possono combinare lamiere, parti specchiate o stirate e altri oggetti.';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Ruotare un po\' la vista: il piano di disegno è visto di taglio';
 }

@@ -572,5 +572,6 @@
   "promptSolidsToCutFrom": "切り取られる側のソリッドを選択（終わったら Enter）",
   "promptSolidsToCutAway": "取り除くソリッドを選択（終わったら Enter）",
   "noteNeedsSolids": "選択されたソリッドが足りません。",
-  "noteNotSolids": "除外: {count}。板金部品、鏡像化または引き伸ばされた部品、その他のオブジェクトは組み合わせられません。"
+  "noteNotSolids": "除外: {count}。板金部品、鏡像化または引き伸ばされた部品、その他のオブジェクトは組み合わせられません。",
+  "noteSeenFromEdge": "ビューを少し回転してください。作図平面を真横から見ています"
 }

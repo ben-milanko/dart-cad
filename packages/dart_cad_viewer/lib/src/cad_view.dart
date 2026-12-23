@@ -57,11 +57,16 @@ class CadView extends StatefulWidget {
     this.onEntityDoubleTap,
     this.focusNode,
     this.turnable = false,
+    this.onTurned,
   });
 
   /// Whether a [CadOrbitArea] around this turns the drawing in space, so
   /// that the drags for that don't pan.
   final bool turnable;
+
+  /// A finger has finished turning the drawing, when that is seen through
+  /// a [CadViewController.lens].
+  final VoidCallback? onTurned;
 
   /// Focus of the canvas (to hand focus back after a command line).
   final FocusNode? focusNode;
@@ -391,7 +396,7 @@ class _CadViewState extends State<CadView> {
         break;
       case CadTool.select:
         if (double && _c.undoFirstClick()) {
-          final w = _c.toWorld(p);
+          final w = _c.lens == null ? _c.toWorld(p) : _c.pointer.value!.world;
           // Going to what a reference shows doesn't change the reference, so
           // its layer may be locked.
           final shown = _c.visibleEntityAt(w);
@@ -422,7 +427,7 @@ class _CadViewState extends State<CadView> {
     } else if (widget.onContextMenu != null) {
       _c.undoFirstClick();
       if (_c.tool == CadTool.select || _c.tool == CadTool.pan) {
-        _c.selectForMenu(_c.entityAt(_c.toWorld(d.localPosition)));
+        _c.selectForMenu(_c.entityOnScreen(d.localPosition));
       }
       widget.onContextMenu!(d.globalPosition);
     } else {
@@ -486,7 +491,16 @@ class _CadViewState extends State<CadView> {
       case _Drag.grip || _Drag.point:
         _c.hover(d.localFocalPoint + _fingerOffset);
       case _Drag.pan:
-        _c.panBy(d.localFocalPoint - _lastFocal, at: _downAt);
+        final by = d.localFocalPoint - _lastFocal;
+        // One finger turns, two move.
+        if (_c.lens case final lens?
+            when d.pointerCount == 1 &&
+                _downKind == PointerDeviceKind.touch &&
+                _c.tool == CadTool.select) {
+          lens.turnBy(by, _turnedFrom ??= _downAt ?? _lastFocal);
+        } else {
+          _c.panBy(by, at: _downAt);
+        }
         if (d.scale != _lastScale) {
           _c.zoomAt(d.localFocalPoint, d.scale / _lastScale);
         }
@@ -497,7 +511,14 @@ class _CadViewState extends State<CadView> {
     _lastScale = d.scale;
   }
 
+  /// Where a finger that turns the drawing went down.
+  Offset? _turnedFrom;
+
   void _onScaleEnd(ScaleEndDetails d) {
+    if (_turnedFrom != null) {
+      _turnedFrom = null;
+      widget.onTurned?.call();
+    }
     final box = _box.value;
     _box.value = null;
     final drag = _drag;
@@ -538,7 +559,9 @@ class _CadViewState extends State<CadView> {
         builder: (context, constraints) {
           final size = constraints.biggest;
           _c.attachViewport(size);
-          _ensurePictures();
+          // Turned in space, what is under this shows the drawing.
+          final turned = _c.lens != null;
+          if (!turned) _ensurePictures();
           return MouseRegion(
             cursor: _cursor,
             onEnter: (_) => _mouseInside = true,
@@ -606,34 +629,35 @@ class _CadViewState extends State<CadView> {
                 // not the (possibly huge) drawing picture.
                 child: Stack(
                   children: [
-                    RepaintBoundary(
-                      child: CustomPaint(
-                        size: size,
-                        painter: _Painter(
-                          picture: _content.picture!,
-                          selection: _ensureSelectionPicture(),
-                          grid: _c.gridOn ? _c.gridSpacing : null,
-                          gridColor: _c.darkBackground
-                              ? const Color(0xFFFFFFFF)
-                              : const Color(0xFF000000),
-                          origin: _origin,
-                          center: _c.center,
-                          scale: _c.scale,
-                          rotation: _c.rotation,
-                          window: _c.activeViewportRect,
-                          windowShape: _c.activeViewportShape,
-                          sheet: _c.activeViewport == null
-                              ? null
-                              : _sheet.picture,
-                          sheetOrigin: _sheet.origin,
-                          sheetCenter: _c.sheetCenter,
-                          sheetScale: _c.sheetScale,
-                          background: _background,
-                          paper: _c.paper,
-                          desk: _desk,
+                    if (!turned)
+                      RepaintBoundary(
+                        child: CustomPaint(
+                          size: size,
+                          painter: _Painter(
+                            picture: _content.picture!,
+                            selection: _ensureSelectionPicture(),
+                            grid: _c.gridOn ? _c.gridSpacing : null,
+                            gridColor: _c.darkBackground
+                                ? const Color(0xFFFFFFFF)
+                                : const Color(0xFF000000),
+                            origin: _origin,
+                            center: _c.center,
+                            scale: _c.scale,
+                            rotation: _c.rotation,
+                            window: _c.activeViewportRect,
+                            windowShape: _c.activeViewportShape,
+                            sheet: _c.activeViewport == null
+                                ? null
+                                : _sheet.picture,
+                            sheetOrigin: _sheet.origin,
+                            sheetCenter: _c.sheetCenter,
+                            sheetScale: _c.sheetScale,
+                            background: _background,
+                            paper: _c.paper,
+                            desk: _desk,
+                          ),
                         ),
                       ),
-                    ),
                     RepaintBoundary(
                       child: CustomPaint(
                         size: size,
@@ -747,14 +771,15 @@ class _OverlayPainter extends CustomPainter {
       canvas.clipRect(window);
     }
     if (c.finding) _found(canvas, size);
-    _hover(canvas, pointer);
+    // Under a window it would look selected.
+    if (box.value == null) _hover(canvas, pointer);
     _commandPreview(canvas, size, pointer);
     _grips(canvas, pointer);
     canvas.restore();
 
     final b = box.value;
     if (b != null) _box(canvas, b, line);
-    if (pointer != null) _selectionPath(canvas, pointer.world);
+    if (pointer != null) _selectionPath(canvas, pointer);
 
     if (pointer != null) _snapMarker(canvas, pointer);
     if (pointer != null) _polar(canvas, size, pointer);
@@ -774,6 +799,17 @@ class _OverlayPainter extends CustomPainter {
     ..strokeJoin = StrokeJoin.round;
 
   /// Draws primitives in screen space (small sets: hover, grip previews).
+  void _objects(Canvas canvas, Iterable<CadEntity> es, Paint paint) {
+    final c = controller;
+    if (c.lens case final lens?) {
+      canvas.drawRawPoints(ui.PointMode.lines, lens.edgesOf(es), paint);
+      return;
+    }
+    _primitives(canvas, [
+      for (final e in es) ...c.pickIndex.primitivesOf(e),
+    ], paint);
+  }
+
   void _primitives(Canvas canvas, List<CadPrimitive> prims, Paint paint) {
     final c = controller;
     // Placed upright round the middle of the view, then turned with it.
@@ -910,11 +946,7 @@ class _OverlayPainter extends CustomPainter {
     if (e == null || cmd != null && !cmd.selecting && !cmd.picksObjects) {
       return;
     }
-    _primitives(
-      canvas,
-      controller.pickIndex.primitivesOf(e),
-      _stroke(_selectionColor.withValues(alpha: 0.55), 3),
-    );
+    _objects(canvas, [e], _stroke(_selectionColor.withValues(alpha: 0.55), 3));
   }
 
   void _commandPreview(Canvas canvas, Size size, CadPointer? pointer) {
@@ -923,10 +955,9 @@ class _OverlayPainter extends CustomPainter {
     final at = pointer.point;
     final drag = c.gripDrag;
     if (drag != null) {
-      final g = drag.$2;
       final preview = c.gripPreview(at);
       if (preview != null) _previewEntities(canvas, size, [preview]);
-      final from = c.toScreen(Offset(g.x, g.y));
+      final from = c.gripOnScreen(drag);
       canvas.drawLine(from, c.toScreen(at), _stroke(accent, 1.5));
       return;
     }
@@ -934,7 +965,13 @@ class _OverlayPainter extends CustomPainter {
     if (cmd == null || cmd.selecting) return;
     final m = cmd.previewMatrix(at);
     final sel = selection;
-    if (m != null && sel != null) {
+    if (c.lens case final lens? when m != null) {
+      canvas.drawRawPoints(
+        ui.PointMode.lines,
+        lens.edgesOf(c.selection, m),
+        _stroke(_selectionColor, 1.5),
+      );
+    } else if (m != null && sel != null) {
       canvas.save();
       canvas.clipRect(Offset.zero & size);
       _viewTransform(canvas, size, c, origin, m);
@@ -947,6 +984,23 @@ class _OverlayPainter extends CustomPainter {
 
   void _previewEntities(Canvas canvas, Size size, List<CadEntity> es) {
     final c = controller;
+    if (c.lens case final lens?) {
+      final up = c.pointer.value?.height ?? 0;
+      final all = c.command?.atHeight ?? false;
+      bool rubber(CadEntity e) =>
+          e is CadLine && e.start.z == 0 && e.end.z == 0;
+      canvas.drawRawPoints(
+        ui.PointMode.lines,
+        lens.edgesOfNew([
+          for (final e in es)
+            up != 0 && (all || rubber(e))
+                ? transformEntity(e, CadMatrix.translation(0, 0, up))
+                : e,
+        ]),
+        _stroke(accent, 1.5),
+      );
+      return;
+    }
     final list = CadDisplayListBuilder(c.drawing)
         .buildEntities(es, around: c.displayList.bounds);
     final pic = CadPictureRecorder(
@@ -976,7 +1030,7 @@ class _OverlayPainter extends CustomPainter {
     final fill = Paint();
     final edge = _stroke(const Color(0xFFFFFFFF), 1);
     for (final (e, g) in grips) {
-      final p = c.toScreen(Offset(g.x, g.y));
+      final p = c.gripOnScreen((e, g));
       final isHot =
           hot != null && identical(hot.$1, e) && hot.$2.index == g.index;
       final isOver =
@@ -1009,46 +1063,32 @@ class _OverlayPainter extends CustomPainter {
       return;
     }
     // Selection preview: what releasing now would select.
-    final c = controller;
-    final w0 = c.toWorld(b.$1), w1 = c.toWorld(b.$2);
-    _selectionShape(
-      canvas,
-      [rect.topLeft, rect.topRight, rect.bottomRight, rect.bottomLeft],
-      c.inWindow(w0, w1),
-      crossing: c.selectsCrossing(w0, w1),
-    );
+    _selectionShape(canvas, controller.selectionTo(b.$2, from: b.$1));
   }
 
   /// The window, fence or polygon being placed click by click, with its next
-  /// point at [at], and what that would select.
-  void _selectionPath(Canvas canvas, Offset at) {
+  /// point at the pointer, and what that would select.
+  void _selectionPath(Canvas canvas, CadPointer pointer) {
     final c = controller;
-    final placed = c.selectionPath;
-    if (placed.isEmpty) return;
-    final a = c.toScreen(placed.last), z = c.toScreen(at);
+    if (c.selectionPath.isEmpty) return;
     _selectionShape(
       canvas,
-      c.placingWindow
-          ? [a, Offset(z.dx, a.dy), z, Offset(a.dx, z.dy)]
-          : [for (final p in placed) c.toScreen(p), z],
-      c.selectionPreview(at),
-      crossing: c.selectsCrossing(placed.last, at),
-      closed: c.placingWindow || c.placingPolygon,
+      c.selectionTo(pointer.screen ?? c.toScreen(pointer.world)),
     );
   }
 
   void _selectionShape(
     Canvas canvas,
-    List<Offset> corners,
-    List<CadEntity> hits, {
-    required bool crossing,
-    bool closed = true,
-  }) {
-    final c = controller;
+    ({List<Offset> corners, List<CadEntity> hits, bool crossing, bool closed})
+    window,
+  ) {
+    final (:corners, :hits, :crossing, :closed) = window;
     if (hits.isNotEmpty) {
-      _primitives(canvas, [
-        for (final e in hits.take(500)) ...c.pickIndex.primitivesOf(e),
-      ], _stroke(_selectionColor.withValues(alpha: 0.6), 2));
+      _objects(
+        canvas,
+        hits.take(500),
+        _stroke(_selectionColor.withValues(alpha: 0.6), 2),
+      );
     }
     final color = crossing ? _crossingColor : _windowColor;
     final edge = _stroke(color, 1.2);
@@ -1085,7 +1125,7 @@ class _OverlayPainter extends CustomPainter {
     final snap = pointer.snap;
     if (snap == null) return;
     final c = controller;
-    final p = c.toScreen(snap);
+    final p = pointer.mark ?? c.toScreen(snap);
     final paint = _stroke(const Color(0xFF2EE65C), 2);
     const r = 6.0;
     switch (pointer.snapMode) {
@@ -1185,7 +1225,7 @@ class _OverlayPainter extends CustomPainter {
     if (a == null || at == null) return;
     final c = controller;
     final p = c.toScreen(at);
-    _dotted(canvas, size, p, a);
+    _dotted(canvas, size, at, a);
     final deg = (a * 180 / math.pi + 360) % 360;
     _pill(
       canvas,
@@ -1203,10 +1243,11 @@ class _OverlayPainter extends CustomPainter {
     );
   }
 
-  /// A dotted line across the view through [p], at [angle] in the drawing.
-  void _dotted(Canvas canvas, Size size, Offset p, double angle) {
-    final shown = angle + controller.rotation;
-    final dir = Offset(math.cos(shown), -math.sin(shown));
+  /// A dotted line across the view through [at], at [angle], both in the
+  /// drawing.
+  void _dotted(Canvas canvas, Size size, Offset at, double angle) {
+    final p = controller.toScreen(at);
+    final dir = controller.directionOnScreen(at, angle);
     final far = size.longestSide * 2;
     final path = Path();
     for (var t = -far; t < far; t += 6) {
@@ -1232,7 +1273,7 @@ class _OverlayPainter extends CustomPainter {
     if (pointer == null || pointer.tracks.isEmpty) return;
     final at = c.toScreen(pointer.point);
     for (final (:from, :direction) in pointer.tracks) {
-      _dotted(canvas, size, c.toScreen(from), direction.direction);
+      _dotted(canvas, size, from, direction.direction);
     }
     if (pointer.tracks.length > 1 || pointer.polarAngle != null) {
       canvas
@@ -1284,7 +1325,7 @@ class _OverlayPainter extends CustomPainter {
 
   void _crosshair(Canvas canvas, Size size, CadPointer pointer) {
     final c = controller;
-    final p = c.toScreen(pointer.world);
+    final p = pointer.screen ?? c.toScreen(pointer.world);
     final color = dark ? const Color(0xFFE6E6E6) : const Color(0xFF202020);
     final paint = _stroke(color, 1);
     final picking =
@@ -1306,7 +1347,8 @@ class _OverlayPainter extends CustomPainter {
     final cmd = c.command;
     final prompt = c.commandPrompt ?? c.selectionPrompt;
     if (prompt == null) return;
-    final at = c.toScreen(pointer.world) + const Offset(18, 22);
+    final at =
+        (pointer.screen ?? c.toScreen(pointer.world)) + const Offset(18, 22);
     final read = cmd == null || cmd.selecting
         ? null
         : cmd.readout(pointer.point);

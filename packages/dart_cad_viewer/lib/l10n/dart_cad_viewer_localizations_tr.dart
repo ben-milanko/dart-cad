@@ -1976,4 +1976,8 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
     return 'Dışarıda bırakılan: $countString. Sac parçalar, aynalanmış veya esnetilmiş parçalar ve diğer nesneler birleştirilemez.';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Görünümü biraz döndürün: çizim düzlemi kenarından görünüyor';
 }

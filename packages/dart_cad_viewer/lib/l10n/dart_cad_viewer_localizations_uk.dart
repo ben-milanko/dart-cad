@@ -1986,4 +1986,8 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
     return 'Пропущено: $countString. Деталі з листового металу, віддзеркалені чи розтягнуті деталі та інші об’єкти не можна поєднувати.';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Трохи поверніть вид: площину креслення видно з ребра';
 }

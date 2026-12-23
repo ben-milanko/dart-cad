@@ -1916,4 +1916,7 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
     return '除外: $countString。板金部品、鏡像化または引き伸ばされた部品、その他のオブジェクトは組み合わせられません。';
   }
+
+  @override
+  String get noteSeenFromEdge => 'ビューを少し回転してください。作図平面を真横から見ています';
 }

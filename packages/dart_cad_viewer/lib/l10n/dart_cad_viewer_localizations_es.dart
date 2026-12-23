@@ -2014,4 +2014,8 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
     return 'Omitidos: $countString. No se pueden combinar piezas de chapa, piezas reflejadas o estiradas ni otros objetos.';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'Gire un poco la vista: el plano de dibujo se ve de canto';
 }

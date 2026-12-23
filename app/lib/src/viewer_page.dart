@@ -385,17 +385,10 @@ class _ViewerPageState extends State<ViewerPage> {
   /// everything again.
   CadSceneController? _lastScene;
 
-  /// Whether [_scene] has drawn its first picture. The plan shows until then.
-  bool _sceneReady = false;
-
   /// What is only done in the plan: picking points, measuring, finding text,
   /// and anything on a sheet or in a block.
   bool _needsPlan(CadViewController c) =>
-      c.command != null ||
-      c.finding ||
-      c.space is! CadModelSpace ||
-      c.tool == CadTool.measure ||
-      c.tool == CadTool.zoomWindow;
+      c.finding || c.space is! CadModelSpace || c.tool == CadTool.measure;
 
   /// Shows model space in space, at first just as the plan does. Null when
   /// something is going on that needs the plan.
@@ -404,14 +397,18 @@ class _ViewerPageState extends State<ViewerPage> {
     if (c == null || _scene != null || _needsPlan(c)) return _scene;
     final scene = _lastScene ??= CadSceneController(c);
     scene.lookAsPlan();
-    c.tool = c.defaultTool;
+    if (c.command == null) c.tool = c.defaultTool;
     setState(() {
       _scene = scene;
-      _sceneReady = false;
     });
     c.addListener(_leaveScene);
     _focusCanvas();
     return scene;
+  }
+
+  /// [scene] has its first picture: from now on the pointer goes through it.
+  void _sceneShown(CadSceneController scene) {
+    if (_scene == scene) scene.drawing.lens = scene;
   }
 
   void _openScene() {
@@ -540,7 +537,9 @@ class _ViewerPageState extends State<ViewerPage> {
     final scene = _scene;
     if (scene == null) return;
     _closeAssembly();
-    scene.drawing.removeListener(_leaveScene);
+    scene.drawing
+      ..removeListener(_leaveScene)
+      ..lens = null;
     setState(() => _scene = null);
     if (scene.drawing.space is CadModelSpace) scene.showInPlan();
     _focusCanvas();
@@ -1237,12 +1236,14 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Pastes the clipboard so its extents' lower-left corner lands at the
   /// cursor (or in place when the cursor isn't over the drawing, or that is
-  /// turned in space).
+  /// seen from its edge).
   void _paste({Offset? at}) {
     final c = _controller;
     final clip = _clipboard;
     if (c == null || clip == null) return;
-    if (_scene == null) at ??= c.pointer.value?.world;
+    if (c.pointer.value case final p?) {
+      at ??= c.lens == null ? p.world : _onDrawing(c, p.screen);
+    }
     var dx = 0.0, dy = 0.0;
     if (at != null) {
       var minX = double.infinity, minY = double.infinity;
@@ -1259,6 +1260,15 @@ class _ViewerPageState extends State<ViewerPage> {
     }
     c.paste(clip, CadTransforms.move(dx, dy), label: _l.undoPaste);
   }
+
+  /// The point of the drawing under [screen], or null where the drawing is
+  /// seen from its edge.
+  static Offset? _onDrawing(CadViewController c, Offset? screen) =>
+      screen == null
+      ? null
+      : c.lens == null
+      ? c.toWorld(screen)
+      : c.lens!.onPlane(screen, 0);
 
   /// Offers a snap for the next point only.
   Future<void> _snapMenu(Offset global) async {
@@ -1284,9 +1294,9 @@ class _ViewerPageState extends State<ViewerPage> {
     if (c == null) return;
     // Paste goes where the menu was opened, not where its item was clicked.
     final canvas = _canvasFocus.context?.findRenderObject() as RenderBox?;
-    final at = canvas == null || scene != null
+    final at = canvas == null
         ? null
-        : c.toWorld(canvas.globalToLocal(global));
+        : _onDrawing(c, canvas.globalToLocal(global));
     final compact = MediaQuery.sizeOf(context).width < _compactWidth;
     _drawingMenu.currentState?.open(
       global,
@@ -1711,56 +1721,57 @@ class _ViewerPageState extends State<ViewerPage> {
                                   onClose: _closeAssembly,
                                   view: Stack(
                                     children: [
-                                      // Kept under the turned view: it
-                                      // shows until that has a picture, and
-                                      // at once when it goes.
-                                      Positioned.fill(
-                                        child: Offstage(
-                                          offstage:
-                                              _scene != null && _sceneReady,
-                                          child: CadOrbitArea(
-                                            turn: _turnPlan,
-                                            onTurned: _turned,
-                                            child: IgnorePointer(
-                                              ignoring: _scene != null,
-                                              child: ExcludeFocus(
-                                                excluding: _scene != null,
-                                                child: CadView(
-                                                  controller: c,
-                                                  turnable: true,
-                                                  focusNode: _scene == null
-                                                      ? _canvasFocus
-                                                      : null,
-                                                  keyInterceptor: keys,
-                                                  onContextMenu: _contextMenu,
-                                                  onSnapMenu: _snapMenu,
-                                                  onEntityDoubleTap: _doubleTap,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
                                       if (_scene case final scene?)
                                         Positioned.fill(
                                           child: CadSceneView(
                                             controller: scene,
-                                            focusNode: _canvasFocus,
+                                            autofocus: false,
                                             keyInterceptor: keys,
-                                            onReady: () => setState(
-                                              () => _sceneReady = true,
-                                            ),
+                                            onReady: () => _sceneShown(scene),
                                             onTurned: _turned,
                                             onContextMenu: _contextMenu,
                                           ),
                                         ),
+                                      // On top, clear once the turned view
+                                      // has a picture: it takes the pointer
+                                      // for both.
+                                      Positioned.fill(
+                                        child: ListenableBuilder(
+                                          listenable: Listenable.merge([
+                                            _scene,
+                                          ]),
+                                          builder: (context, child) =>
+                                              IgnorePointer(
+                                                ignoring: _scene?.tool != null,
+                                                child: child,
+                                              ),
+                                          child: CadOrbitArea(
+                                            turn: _turnPlan,
+                                            onTurned: _turned,
+                                            child: CadView(
+                                              controller: c,
+                                              turnable: true,
+                                              onTurned: _turned,
+                                              focusNode: _canvasFocus,
+                                              keyInterceptor: keys,
+                                              onContextMenu: _contextMenu,
+                                              onSnapMenu: _snapMenu,
+                                              onEntityDoubleTap: _doubleTap,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                       PositionedDirectional(
                                         top: 8,
                                         start: 8,
                                         end: 8,
                                         child: ListenableBuilder(
                                           listenable: c,
-                                          builder: (context, _) => _needsPlan(c)
+                                          builder: (context, _) =>
+                                              _needsPlan(c) ||
+                                                  c.tool ==
+                                                      CadTool.zoomWindow ||
+                                                  compact && c.command != null
                                               ? const SizedBox.shrink()
                                               : Align(
                                                   alignment:
@@ -1780,24 +1791,23 @@ class _ViewerPageState extends State<ViewerPage> {
                                                 ),
                                         ),
                                       ),
-                                      if (_scene == null)
-                                        Positioned(
-                                          top: 12,
-                                          left: 12,
-                                          right: 12,
-                                          child: Column(
-                                            children: [
-                                              _FindBar(
-                                                controller: c,
-                                                onClosed: _focusCanvas,
-                                              ),
-                                              _ToolHint(
-                                                controller: c,
-                                                showCommand: compact,
-                                              ),
-                                            ],
-                                          ),
+                                      Positioned(
+                                        top: 12,
+                                        left: 12,
+                                        right: 12,
+                                        child: Column(
+                                          children: [
+                                            _FindBar(
+                                              controller: c,
+                                              onClosed: _focusCanvas,
+                                            ),
+                                            _ToolHint(
+                                              controller: c,
+                                              showCommand: compact,
+                                            ),
+                                          ],
                                         ),
+                                      ),
                                       // Only where its menu is measured from.
                                       Positioned.fill(
                                         child: CadContextMenu(
