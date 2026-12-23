@@ -2372,6 +2372,11 @@ class _ViewerPageState extends State<ViewerPage> {
                                                     listenable: c,
                                                     builder: (context, _) =>
                                                         _needsPlan(c) ||
+                                                            // Out of the way of measuring the plan.
+                                                            _scene == null &&
+                                                                c.tool ==
+                                                                    CadTool
+                                                                        .measure ||
                                                             compact &&
                                                                 c.command !=
                                                                     null
