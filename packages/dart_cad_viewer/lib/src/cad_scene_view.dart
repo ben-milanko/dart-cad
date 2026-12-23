@@ -1359,6 +1359,7 @@ class _CadSceneViewState extends State<CadSceneView>
       ..addListener(_changed)
       .._picker = _pick
       .._entityPicker = _entityAt;
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
     openSceneGpu().then((open) {
       if (mounted && open != null) setState(() => _gpu = open());
     });
@@ -1386,12 +1387,19 @@ class _CadSceneViewState extends State<CadSceneView>
       ..removeListener(_changed)
       .._picker = null
       .._entityPicker = null;
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     _settle?.cancel();
     _ticker.dispose();
     _image?.dispose();
     _gpu?.dispose();
     _dropTexts();
     super.dispose();
+  }
+
+  /// A font was added that text may have been waiting for.
+  void _fontsChanged() {
+    CadPictureRecorder.clearLayoutCache();
+    if (mounted) setState(() {});
   }
 
   void _dropTexts() {
@@ -1466,6 +1474,7 @@ class _CadSceneViewState extends State<CadSceneView>
       _c._standIn?.place,
       _d.background,
       _d.selectionVersion,
+      CadPictureRecorder.fontsVersion,
       ...layers,
     ];
     if (listEquals(now, _lookedAt)) return;

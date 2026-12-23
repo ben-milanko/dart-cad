@@ -389,6 +389,9 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
     case CadGlyph.dimStyle:
       _dimension(p, 4, 28, y: 9);
       _pencil(p);
+    case CadGlyph.textStyle:
+      p.letterA(4, 25, 19, _blue);
+      _pencil(p);
     case CadGlyph.leader:
       p
         ..arrow(18, 11, 4, 27)

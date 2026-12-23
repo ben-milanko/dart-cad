@@ -212,6 +212,13 @@ class _CadViewState extends State<CadView> {
     _c.addListener(_changed);
     if (_c.isViewportTilted) _followSoon();
     _lifecycle = AppLifecycleListener(onStateChange: _appStateChanged);
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  /// A font was added that text may have been waiting for.
+  void _fontsChanged() {
+    CadPictureRecorder.clearLayoutCache();
+    if (mounted) _c.redraw();
   }
 
   @override
@@ -238,6 +245,7 @@ class _CadViewState extends State<CadView> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     _c.removeListener(_changed);
     if (_turned case final scene?) _forget(_c, scene);
     _content.dispose();
@@ -404,6 +412,7 @@ class _CadViewState extends State<CadView> {
         unitsPerMm,
         pixelsPerUnit,
         ratio,
+        CadPictureRecorder.fontsVersion,
         Object.hashAll(_c.images.values),
         all
             ? null

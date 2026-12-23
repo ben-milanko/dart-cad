@@ -158,12 +158,23 @@ class CadTextStyle {
     this.height = 0,
     this.widthFactor = 1,
     this.oblique = 0,
+    this.typeface = '',
+    this.bold = false,
+    this.italic = false,
     this.fromXref = false,
   });
 
   final String name;
+
+  /// The font's file (`arial.ttf`, `romans.shx`) or, in some formats, its
+  /// family.
   final String font;
   final String bigFont;
+
+  /// The family of [font] and which of its faces is meant, where the file
+  /// says so. Empty for SHX fonts.
+  final String typeface;
+  final bool bold, italic;
 
   /// Fixed height, 0 when variable.
   final double height;
@@ -173,6 +184,35 @@ class CadTextStyle {
   /// Whether this came from a referenced drawing rather than the file
   /// itself, so saving leaves it out.
   final bool fromXref;
+
+  /// The font to draw in: [font], or [typeface] written as MTEXT does
+  /// (`Arial|b1|i0`).
+  String get shownFont =>
+      typeface.isEmpty ? font : '$typeface|b${bold ? 1 : 0}|i${italic ? 1 : 0}';
+
+  CadTextStyle copyWith({
+    String? name,
+    String? font,
+    String? bigFont,
+    double? height,
+    double? widthFactor,
+    double? oblique,
+    String? typeface,
+    bool? bold,
+    bool? italic,
+    bool? fromXref,
+  }) => CadTextStyle(
+    name ?? this.name,
+    font: font ?? this.font,
+    bigFont: bigFont ?? this.bigFont,
+    height: height ?? this.height,
+    widthFactor: widthFactor ?? this.widthFactor,
+    oblique: oblique ?? this.oblique,
+    typeface: typeface ?? this.typeface,
+    bold: bold ?? this.bold,
+    italic: italic ?? this.italic,
+    fromXref: fromXref ?? this.fromXref,
+  );
 }
 
 /// Part of the skin of a solid, as flat faces.

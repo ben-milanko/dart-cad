@@ -104,17 +104,45 @@ void main() {
     expect(faces.single.bold, isTrue);
     expect(faces.single.italic, isTrue);
     expect(faces.single.index, isNull);
+    expect(faces.single.name, 'Old Mac'); // its first in English
   });
 
-  test('fonts that may not be embedded are left out', () {
-    const name = [(3, 1, 1, 'X')];
-    List<CadFontFace> faces(int embedding) => readFontFaces(
-      reader(named([65], name, style: 0, embedding: embedding)),
+  test('the English name is shown, wherever it stands', () {
+    final faces = readFontFaces(
+      reader(named([65], [(3, 1, 1, ''), (1, 0, 1, 'Mac'), (3, 1, 1, 'Win')])),
     );
-    expect(faces(2), isEmpty); // restricted
-    expect(faces(0x100), isEmpty); // whole only
-    expect(faces(0x200), isEmpty); // bitmaps only
-    expect(faces(8), hasLength(1)); // editable
+    expect(faces.single.name, 'Mac');
+  });
+
+  test('fonts that may not be embedded are known and left out', () {
+    const name = [(3, 1, 1, 'X')];
+    for (final (embedding, may) in [
+      (2, false), // restricted
+      (0x100, false), // whole only
+      (0x200, false), // bitmaps only
+      (8, true), // editable
+    ]) {
+      final faces = readFontFaces(
+        reader(named([65], name, style: 0, embedding: embedding)),
+      );
+      expect(faces.single.embeddable, may, reason: '$embedding');
+      final font = CadFontLibrary({
+        'x.ttf': faces,
+      }, (_) => Uint8List(1)).find('X', bold: false, italic: false);
+      expect(font, may ? isNotNull : isNull, reason: '$embedding');
+    }
+  });
+
+  test('a font is found by the name of its file too', () {
+    final library = CadFontLibrary({
+      r'C:\Fonts\GOTHIC.TTF': readFontFaces(
+        reader(named([65], [(3, 1, 1, 'Century Gothic')])),
+      ),
+      'noextension': readFontFaces(reader(named([65], [(3, 1, 1, 'Y')]))),
+    }, (_) => Uint8List(1));
+    for (final name in ['gothic', 'Century Gothic', 'NoExtension']) {
+      expect(library.find(name, bold: false, italic: false), isNotNull);
+    }
   });
 
   test('what is not a font has no faces', () {

@@ -5,7 +5,8 @@ import 'dart:ui' show AppExitResponse;
 import 'package:cad_dgn/cad_dgn.dart';
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_edit/cad_edit.dart';
-import 'package:cad_graphics/cad_graphics.dart' show CadDisplayListBuilder;
+import 'package:cad_graphics/cad_graphics.dart'
+    show CadDisplayListBuilder, outlineFontsOf;
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_pdf/cad_pdf.dart';
 import 'package:cad_scan/cad_scan.dart' show scanFormatOf;
@@ -39,6 +40,7 @@ import 'command_line.dart';
 import 'command_menu.dart';
 import 'command_sheet.dart';
 import 'corner_bar.dart';
+import 'device_fonts.dart' show fontFolders;
 import 'dim_style_dialog.dart';
 import 'dock.dart';
 import 'dock_layout.dart';
@@ -94,8 +96,10 @@ import 'solid_files.dart';
 import 'solids_page.dart';
 import 'solids_panel.dart';
 import 'start_view.dart';
+import 'system_fonts.dart';
 import 'tab_widgets.dart';
 import 'text_prompt.dart';
+import 'text_style_dialog.dart';
 import 'tools.dart';
 import 'unload_guard.dart';
 import 'view_styles.dart';
@@ -128,6 +132,9 @@ class SharedTools extends ChangeNotifier {
   /// One, so that two saves of the same file can't mix.
   final saver = SafeSaver();
   final fonts = ShxFonts();
+
+  /// All that text can be put in, [fonts] among them.
+  late final systemFonts = SystemFonts(fonts);
 
   /// The way in for agents, one for all windows.
   final agents = AgentAccess();
@@ -1111,6 +1118,7 @@ class _ViewerPageState extends State<ViewerPage>
         for (final n in ['SCANATTACH', 'POINTCLOUDATTACH']) n: _addScan,
         for (final n in ['PLOT', 'PRINT']) n: _print,
         for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
+        for (final n in ['STYLE', 'ST', 'DDSTYLE']) n: _editTextStyles,
         for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
         'BACKGROUND': _editBackgrounds,
         for (final n in ['LAYER', 'LA']) n: () => _openPanel('layers'),
@@ -1377,6 +1385,12 @@ class _ViewerPageState extends State<ViewerPage>
 
   void _editDimStyles() {
     if (_controller case final c?) editDimStylesDialog(context, c);
+  }
+
+  void _editTextStyles() {
+    if (_controller case final c?) {
+      editTextStylesDialog(context, c, _shared.systemFonts);
+    }
   }
 
   void _editBackgrounds() {
@@ -2493,11 +2507,14 @@ class _ViewerPageState extends State<ViewerPage>
       // The progress shows before the drawing is copied to the other thread.
       await WidgetsBinding.instance.endOfFrame;
       if (!mounted) return null;
+      final language = Localizations.localeOf(context).toLanguageTag();
+      final own = await _shared.fonts.folder();
       return await makePdf(
         c,
         choices,
         title: _nameAs('pdf'),
-        language: Localizations.localeOf(context).toLanguageTag(),
+        language: language,
+        fontFolders: kIsWeb ? null : [?own, ...fontFolders()],
       );
     } finally {
       if (mounted) setState(() => _makingPdf = false);
@@ -2783,7 +2800,10 @@ class _ViewerPageState extends State<ViewerPage>
           onProfile: () => _profileHere(_editing!),
           properties: SolidEditingPanel(
             editing: _solidEditing!,
-            otherwise: PropertiesPanel(controller: c),
+            otherwise: PropertiesPanel(
+              controller: c,
+              fonts: _shared.systemFonts,
+            ),
           ),
         ),
       ),
@@ -3018,6 +3038,7 @@ class _ViewerPageState extends State<ViewerPage>
             .where((d) => d.level == CadDiagnosticLevel.error)
             .length;
         tab.fill(_controllerFor(drawing));
+        unawaited(_shared.systemFonts.prepare(outlineFontsOf(drawing)));
         _shared.files.add(tab.file);
         _openAsSaved(tab);
         unawaited(_startLinks(tab));
@@ -3635,16 +3656,21 @@ class _ViewerPageState extends State<ViewerPage>
     return failed;
   }
 
-  /// Lets the user pick SHX fonts, for this drawing and later ones.
+  /// Lets the user pick fonts, for this drawing and later ones.
   Future<void> _addFonts() async {
     final List<XFile> picked;
     try {
       picked = await openFiles(
-        acceptedTypeGroups: const [
+        acceptedTypeGroups: [
           XTypeGroup(
-            label: 'SHX',
-            extensions: ['shx', 'SHX'],
-            uniformTypeIdentifiers: ['public.data'],
+            label: 'SHX, TTF, OTF',
+            extensions: [
+              for (final e in ['shx', 'ttf', 'otf', 'ttc']) ...[
+                e,
+                e.toUpperCase(),
+              ],
+            ],
+            uniformTypeIdentifiers: const ['public.data'],
           ),
         ],
       );
@@ -3666,6 +3692,16 @@ class _ViewerPageState extends State<ViewerPage>
     if (!mounted) return;
     for (final t in _tabs.tabs) {
       t.controller?.addFonts(find);
+    }
+    if (count > 0) {
+      unawaited(
+        _shared.systemFonts.reload().then(
+          (_) => _shared.systemFonts.prepare({
+            for (final t in _tabs.tabs)
+              if (t.controller case final c?) ...outlineFontsOf(c.drawing),
+          }),
+        ),
+      );
     }
     notify(
       context,
