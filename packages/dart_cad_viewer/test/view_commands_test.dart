@@ -1,5 +1,5 @@
 // VIEWBASE, VIEWPROJ, VIEWSECTION, VIEWDETAIL, VIEWBREAK,
-// VIEWEDIT and FLATSHOT.
+// VIEWEDIT, VIEWUPDATE and FLATSHOT.
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -516,6 +516,57 @@ void main() {
       expect(c.drawing.block('VIEW1'), same(was));
       c.eraseSelection();
       _type(c, ['H']);
+      expect(c.command, isNull);
+    });
+  });
+
+  group('VIEWUPDATE', () {
+    void move(CadViewController c, int i, CadVec3 to) {
+      final e = c.entities[i] as CadInsert;
+      c.session.change(
+        c.entities,
+        replace: {e: CadInsert(e.props, block: e.block, position: to)},
+      );
+    }
+
+    test('draws all views again after a part was moved', () {
+      final c = _ctl();
+      _type(c, ['VIEWBASE', '', '0,-200', '']);
+      c.select([c.entities[1]]);
+      _type(c, ['VIEWBASE', '200,-200', '']);
+      c.clearSelection();
+      move(c, 1, const CadVec3(60, 10, 0));
+      expect(_size(c, _views(c)[0]), _is(60, 30));
+      _type(c, ['VIEWUPDATE']);
+      expect(c.commandPrompt, contains('Enter for all'));
+      _type(c, ['']);
+      expect(c.command, isNull);
+      expect(_size(c, _views(c)[0]), _is(80, 20));
+      expect(
+        _view(c, _views(c)[1]).shows.single.position,
+        const CadVec3(60, 10, 0),
+      );
+      // In one step.
+      c.undo();
+      expect(_size(c, _views(c)[0]), _is(60, 30));
+    });
+
+    test('leaves those of parts that are gone', () {
+      final c = _ctl();
+      c.select([c.entities[1]]);
+      _type(c, ['VIEWBASE', '0,-200', '']);
+      c.clearSelection();
+      _type(c, ['VIEWBASE', '', '200,-200', '']);
+      c.select([c.entities[1]]);
+      c.eraseSelection();
+      _type(c, ['VIEWUPDATE', '']);
+      expect(_size(c, _views(c)[0]), _is(20, 10));
+      expect(_size(c, _views(c)[1]), _is(60, 20));
+    });
+
+    test('when there are none', () {
+      final c = _ctl();
+      _type(c, ['VIEWUPDATE', '']);
       expect(c.command, isNull);
     });
   });

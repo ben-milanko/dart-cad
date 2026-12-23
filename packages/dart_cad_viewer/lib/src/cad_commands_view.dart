@@ -875,6 +875,9 @@ class ViewEditCommand extends _SelectionCommand {
 
   bool _askScale = false;
 
+  /// How many views the last change left as they were, for want of parts.
+  int _kept = 0;
+
   @override
   String get name => 'VIEWEDIT';
 
@@ -993,6 +996,7 @@ class ViewEditCommand extends _SelectionCommand {
     final model = shownModel(d);
     final blocks = <String, CadBlock>{};
     var centers = false;
+    _kept = 0;
     final replace = Map<CadEntity, CadEntity>.identity();
     final views = _views;
     for (final (e, was) in views) {
@@ -1003,7 +1007,10 @@ class ViewEditCommand extends _SelectionCommand {
         final pieces = shown == null
             ? const <ModelPiece>[]
             : modelPieces(shown, d.block);
-        if (pieces.isEmpty) continue;
+        if (pieces.isEmpty) {
+          _kept++;
+          continue;
+        }
         centers |= view.centers;
         blocks[block.name] = CadBlock(
           block.name,
@@ -1075,6 +1082,60 @@ class ViewEditCommand extends _SelectionCommand {
       final at = inserts.where((o) => o.block == of).firstOrNull;
       yield (i, view, at?.scale.x.abs() ?? i.scale.x.abs());
     }
+  }
+}
+
+/// VIEWUPDATE draws views again after the parts were moved or changed: those
+/// selected, or all there are where the drawing is open.
+class ViewUpdateCommand extends ViewEditCommand {
+  ViewUpdateCommand(super.c);
+
+  @override
+  String get name => 'VIEWUPDATE';
+
+  @override
+  String get prompt => c.selectionPrompt ?? s.promptUpdateViews;
+
+  @override
+  List<String> get keywords => const [];
+
+  @override
+  void enter() {
+    if (_selecting && c.selection.isEmpty) {
+      c.select([
+        for (final e in c.entities)
+          if (e is CadInsert &&
+              ModelView.decode(c.drawing.block(e.block)?.source) != null)
+            e,
+      ]);
+      if (c.selection.isEmpty) {
+        c.note(s.noteNoViews);
+        finish();
+        return;
+      }
+    }
+    super.enter();
+  }
+
+  @override
+  void begin() {
+    super.begin();
+    if (_selecting) return;
+    final model = shownModel(c.drawing);
+    final done = _change(
+      (_, v) => v.copyWith(
+        // Where they are now, to be known again when they move once more.
+        shows: v.shows.isEmpty
+            ? null
+            : [
+                for (final e in v.of(model) ?? const <CadEntity>[])
+                  ViewedPart.of(e as CadInsert),
+              ],
+      ),
+      marks: true,
+    );
+    if (done) c.note(_kept == 0 ? s.noteViewsUpdated : s.noteViewsKept);
+    finish();
   }
 }
 
