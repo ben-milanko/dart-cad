@@ -647,6 +647,8 @@ class _CadViewState extends State<CadView> {
               onPointerSignal: (e) {
                 if (e is PointerScrollEvent) {
                   _c.zoomAt(e.localPosition, math.exp(-e.scrollDelta.dy / 400));
+                  // Where a snap is on the screen, and what is in reach.
+                  if (_c.lens != null) _c.hover(e.localPosition);
                 }
               },
               onPointerMove: (e) {
@@ -781,7 +783,7 @@ class _OverlayPainter extends CustomPainter {
            box,
            controller.command?.ghost,
            // What is marked turns with the view.
-           if (controller.lens case final Listenable lens) lens,
+           controller.lens,
          ]),
        );
 

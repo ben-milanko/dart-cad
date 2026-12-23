@@ -105,6 +105,9 @@ enum CadGlyph {
   redo,
   cut,
   paste,
+  copyBase,
+  pasteOriginal,
+  tracePhoto,
   // Getting around, and what is shown.
   select,
   pan,
@@ -180,6 +183,7 @@ enum CadGlyph {
   stampRound,
   stampRectangular,
   louvre,
+  bead,
   unbend,
   bendTable,
   history,

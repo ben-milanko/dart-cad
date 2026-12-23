@@ -256,5 +256,27 @@ Map<String, ShapeSize> _form(SheetForm form) {
         (v) => form.copyWith(cornerRadius: v),
       ),
     },
+    SheetBead() => {
+      if (form.straight case final s?) ...{
+        'x': size(s.x, (v) => form.place(x: v)),
+        'y': size(s.y, (v) => form.place(y: v)),
+        'rotation': size(
+          s.rotation / _degree,
+          (v) => form.place(rotation: v * _degree),
+        ),
+        'length': size(s.length, (v) => form.place(length: v)),
+      },
+      'width': size(form.width, (v) => form.place(width: v)),
+      'depth': size(form.depth, (v) => form.copyWith(depth: v)),
+      'angle': size(
+        form.angle / _degree,
+        (v) => form.copyWith(angle: v * _degree),
+      ),
+      'radius': size(form.radius, (v) => form.copyWith(radius: v)),
+      'cornerRadius': size(
+        form.cornerRadius,
+        (v) => form.copyWith(cornerRadius: v),
+      ),
+    },
   };
 }

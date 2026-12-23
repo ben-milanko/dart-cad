@@ -1159,7 +1159,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Un embouti ou une persienne est trop près d\'un bord, d\'un pli, d\'un trou ou d\'un autre.';
+      'Un embouti, une persienne ou une nervure est trop près d\'un bord, d\'un pli, d\'un trou ou d\'un autre élément.';
 
   @override
   String get paperPortrait => 'Portrait';
@@ -2220,15 +2220,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get themeDark => 'Sombre';
 
   @override
-  String get namedSizes => 'Cotes nommées';
+  String get sheetAddBead => 'Nervure';
 
   @override
-  String get namedSizesHint =>
-      'Une cote peut être un nombre, un nom ou une formule, comme width / 2 - 1.5. Modifiez-la ici et tout ce qui l’utilise suit.';
+  String sheetBead(int number) {
+    return 'Nervure $number';
+  }
 
   @override
-  String get namedSizesFormula => 'Cote ou formule';
+  String get sheetSection => 'Section';
 
   @override
-  String get namedSizesValue => 'Valeur';
+  String get sheetSectionRound => 'Ronde';
+
+  @override
+  String get sheetSectionFlat => 'Fond plat';
+
+  @override
+  String get sheetSectionV => 'En V';
 }

@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Open bodem",
   "sheetMakeStamp": "Persvorm van maken",
   "sheetDeleteForm": "Verwijderen",
-  "sheetProblemFormNoRoom": "Een persvorm of ventilatiesleuf zit te dicht bij een rand, een zetting, een gat of een andere.",
+  "sheetProblemFormNoRoom": "Een persvorm, ventilatiesleuf of ril zit te dicht bij een rand, een zetting, een gat of een andere.",
   "paperPortrait": "Staand",
   "paperLandscape": "Liggend",
   "solidUnion": "Vereniging",
@@ -611,8 +611,10 @@
   "theme": "Thema",
   "themeLight": "Licht",
   "themeDark": "Donker",
-  "namedSizes": "Benoemde maten",
-  "namedSizesHint": "Een maat kan een getal, een naam of een formule zijn, zoals width / 2 - 1.5. Wijzig hem hier en alles wat hem gebruikt volgt.",
-  "namedSizesFormula": "Maat of formule",
-  "namedSizesValue": "Waarde"
+  "sheetAddBead": "Ril",
+  "sheetBead": "Ril {number}",
+  "sheetSection": "Dwarsdoorsnede",
+  "sheetSectionRound": "Rond",
+  "sheetSectionFlat": "Vlakke bodem",
+  "sheetSectionV": "V-vormig"
 }

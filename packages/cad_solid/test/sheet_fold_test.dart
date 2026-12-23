@@ -166,7 +166,7 @@ void main() {
     expect(mesh.volume, isNot(closeTo(_plate(folds: past).mesh().volume, 1)));
     expect(
       _plate(folds: const [fold], forms: const [louvre]).mesh,
-      _fails('A stamp or louvre is in the way'),
+      _fails('A stamp, louvre or bead is in the way'),
     );
   });
 

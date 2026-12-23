@@ -1171,7 +1171,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'يوجد كبس أو فتحة تهوية قريبة جدًا من حافة أو ثنية أو ثقب أو شكل آخر.';
+      'يوجد كبس أو فتحة تهوية أو تضليع قريب جدًا من حافة أو ثنية أو ثقب أو شكل آخر.';
 
   @override
   String get paperPortrait => 'عمودي';
@@ -2244,15 +2244,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeDark => 'داكن';
 
   @override
-  String get namedSizes => 'مقاسات مسمّاة';
+  String get sheetAddBead => 'تضليع';
 
   @override
-  String get namedSizesHint =>
-      'يمكن أن يكون المقاس رقمًا أو اسمًا أو صيغة، مثل width / 2 - 1.5. غيّره هنا فيتغيّر كل ما يستخدمه.';
+  String sheetBead(int number) {
+    return 'تضليع $number';
+  }
 
   @override
-  String get namedSizesFormula => 'المقاس أو الصيغة';
+  String get sheetSection => 'المقطع العرضي';
 
   @override
-  String get namedSizesValue => 'القيمة';
+  String get sheetSectionRound => 'دائري';
+
+  @override
+  String get sheetSectionFlat => 'قاع مسطح';
+
+  @override
+  String get sheetSectionV => 'على شكل V';
 }

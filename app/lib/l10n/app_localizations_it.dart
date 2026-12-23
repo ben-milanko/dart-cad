@@ -1156,7 +1156,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Un\'imbutitura o una feritoia è troppo vicina a un bordo, una piega, un foro o un\'altra.';
+      'Un\'imbutitura, una feritoia o una nervatura è troppo vicina a un bordo, una piega, un foro o un altro elemento.';
 
   @override
   String get paperPortrait => 'Verticale';
@@ -2213,15 +2213,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get themeDark => 'Scuro';
 
   @override
-  String get namedSizes => 'Misure con nome';
+  String get sheetAddBead => 'Nervatura';
 
   @override
-  String get namedSizesHint =>
-      'Una misura può essere un numero, un nome o una formula, come width / 2 - 1.5. Modificala qui e tutto ciò che la usa si aggiorna.';
+  String sheetBead(int number) {
+    return 'Nervatura $number';
+  }
 
   @override
-  String get namedSizesFormula => 'Misura o formula';
+  String get sheetSection => 'Sezione trasversale';
 
   @override
-  String get namedSizesValue => 'Valore';
+  String get sheetSectionRound => 'Tonda';
+
+  @override
+  String get sheetSectionFlat => 'Fondo piatto';
+
+  @override
+  String get sheetSectionV => 'A V';
 }

@@ -1158,7 +1158,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      'Een persvorm of ventilatiesleuf zit te dicht bij een rand, een zetting, een gat of een andere.';
+      'Een persvorm, ventilatiesleuf of ril zit te dicht bij een rand, een zetting, een gat of een andere.';
 
   @override
   String get paperPortrait => 'Staand';
@@ -2208,15 +2208,22 @@ class AppLocalizationsNl extends AppLocalizations {
   String get themeDark => 'Donker';
 
   @override
-  String get namedSizes => 'Benoemde maten';
+  String get sheetAddBead => 'Ril';
 
   @override
-  String get namedSizesHint =>
-      'Een maat kan een getal, een naam of een formule zijn, zoals width / 2 - 1.5. Wijzig hem hier en alles wat hem gebruikt volgt.';
+  String sheetBead(int number) {
+    return 'Ril $number';
+  }
 
   @override
-  String get namedSizesFormula => 'Maat of formule';
+  String get sheetSection => 'Dwarsdoorsnede';
 
   @override
-  String get namedSizesValue => 'Waarde';
+  String get sheetSectionRound => 'Rond';
+
+  @override
+  String get sheetSectionFlat => 'Vlakke bodem';
+
+  @override
+  String get sheetSectionV => 'V-vormig';
 }

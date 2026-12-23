@@ -323,7 +323,7 @@
   "sheetOpenBottom": "Open bottom",
   "sheetMakeStamp": "Make it a stamp",
   "sheetDeleteForm": "Delete",
-  "sheetProblemFormNoRoom": "A stamp or louvre is too close to an edge, a bend, a hole or another one.",
+  "sheetProblemFormNoRoom": "A stamp, louvre or bead is too close to an edge, a bend, a hole or another one.",
   "paperPortrait": "Portrait",
   "paperLandscape": "Landscape",
   "solidUnion": "Union",
@@ -611,8 +611,10 @@
   "theme": "Theme",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "namedSizes": "Named sizes",
-  "namedSizesHint": "A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.",
-  "namedSizesFormula": "Size or formula",
-  "namedSizesValue": "Value"
+  "sheetAddBead": "Bead",
+  "sheetBead": "Bead {number}",
+  "sheetSection": "Cross-section",
+  "sheetSectionRound": "Round",
+  "sheetSectionFlat": "Flat bottom",
+  "sheetSectionV": "V-shaped"
 }

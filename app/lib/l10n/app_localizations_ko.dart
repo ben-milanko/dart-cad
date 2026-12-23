@@ -1146,7 +1146,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sheetProblemFormNoRoom =>
-      '스탬프나 루버가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.';
+      '스탬프, 루버 또는 비드가 가장자리, 굽힘, 구멍 또는 다른 형상에 너무 가깝습니다.';
 
   @override
   String get paperPortrait => '세로';
@@ -2156,15 +2156,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get themeDark => '어둡게';
 
   @override
-  String get namedSizes => '이름 있는 치수';
+  String get sheetAddBead => '비드';
 
   @override
-  String get namedSizesHint =>
-      '치수는 숫자, 이름 또는 width / 2 - 1.5 같은 수식일 수 있습니다. 여기서 바꾸면 이를 사용하는 모든 곳이 함께 바뀝니다.';
+  String sheetBead(int number) {
+    return '비드 $number';
+  }
 
   @override
-  String get namedSizesFormula => '치수 또는 수식';
+  String get sheetSection => '단면';
 
   @override
-  String get namedSizesValue => '값';
+  String get sheetSectionRound => '둥근형';
+
+  @override
+  String get sheetSectionFlat => '평평한 바닥';
+
+  @override
+  String get sheetSectionV => 'V자형';
 }
