@@ -327,8 +327,10 @@ class SketchModel extends ChangeNotifier {
         (s, line) = s.addLine(p, q);
         if (b.horizontal) s = _maybe(s, SketchRule.horizontal, [line]);
         if (b.vertical) s = _maybe(s, SketchRule.vertical, [line]);
-        // The next line goes on from here, unless this one closed a shape.
-        if (_apply(s) && b.point == null) {
+        // The next line goes on from here, unless this one ended at another,
+        // as when it closed a shape.
+        final met = _sketch.curves.any((c) => c.points.contains(b.point));
+        if (_apply(s) && !met) {
           final e = _sketch.point(q);
           pending.add(SketchSnap(e.x, e.y, point: q));
         }

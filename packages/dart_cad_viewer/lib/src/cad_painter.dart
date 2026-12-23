@@ -337,7 +337,7 @@ class CadPictureRecorder {
           : o;
     }
     if (c == foregroundColor) return foreground;
-    if (c == backgroundColor) return background!;
+    if (c == backgroundColor) return background ?? const Color(0x00000000);
     if (c == foregroundTranslucent) return foreground.withAlpha(0x40);
     if (c & translucentBit != 0) {
       return Color(0x40000000 | (c & 0xFFFFFF));

@@ -285,4 +285,40 @@ void main() {
       expect(group.children, hasLength(1));
     }
   });
+
+  test('a fill in the colour of the background hides what is under it', () {
+    CadHatch fill(CadColor color, {String layer = '0'}) => CadHatch(
+      CadEntityProps(layer: layer, color: color),
+      solid: true,
+      loops: const [
+        [
+          CadPolylineVertex(0, 0),
+          CadPolylineVertex(9, 0),
+          CadPolylineVertex(9, 9),
+        ],
+      ],
+    );
+    const line = CadLine(
+      CadEntityProps(color: CadTrueColor(1)),
+      start: CadVec3.zero,
+      end: CadVec3(9, 9),
+    );
+    final list = CadDisplayListBuilder(
+      CadDrawing(
+        layers: {'Paper': const CadLayer('Paper', color: CadColor.background)},
+        modelSpace: [
+          line,
+          fill(const CadTrueColor(2)),
+          fill(CadColor.background),
+          fill(const CadTrueColor(3)),
+          fill(CadColor.byLayer, layer: 'Paper'),
+        ],
+      ),
+    ).buildModel();
+    // Ordinary fills go to the back, unless a mask would hide them there.
+    expect(
+      [for (final p in list.primitives) p.color],
+      [2, 1, backgroundColor, 3, backgroundColor],
+    );
+  });
 }
