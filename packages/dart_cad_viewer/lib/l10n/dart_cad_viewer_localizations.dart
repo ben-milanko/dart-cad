@@ -4372,6 +4372,48 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'NW isometric'**
   String get keywordNwIso;
+
+  /// Command prompt (EXTRUDE, Direction option): first of two points that show how far sideways the far end goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify a point, then how far sideways the other end goes'**
+  String get promptExtrudeFrom;
+
+  /// Command prompt (EXTRUDE, Direction option): second of the two points.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify where the other end goes from that point'**
+  String get promptExtrudeTo;
+
+  /// Command prompt (EXTRUDE, Path option).
+  ///
+  /// In en, this message translates to:
+  /// **'Select a sloping line or a curve to follow'**
+  String get promptExtrudePath;
+
+  /// Command option (EXTRUDE): follow a line or curve.
+  ///
+  /// In en, this message translates to:
+  /// **'Path'**
+  String get keywordPath;
+
+  /// Command option (LOFT): curved sides through all outlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth'**
+  String get keywordSmooth;
+
+  /// Command option (LOFT): straight sides from outline to outline.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight'**
+  String get keywordStraight;
+
+  /// Command option (LOFT): the sides start and end square to the outlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Square ends'**
+  String get keywordNormal;
 }
 
 class _DartCadViewerLocalizationsDelegate

@@ -2444,4 +2444,26 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'Isometrik barat laut';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Tentukan titik, lalu seberapa jauh ujung lain bergeser ke samping';
+
+  @override
+  String get promptExtrudeTo => 'Tentukan ke mana ujung lain dari titik itu';
+
+  @override
+  String get promptExtrudePath => 'Pilih garis miring atau kurva untuk diikuti';
+
+  @override
+  String get keywordPath => 'Jalur';
+
+  @override
+  String get keywordSmooth => 'Halus';
+
+  @override
+  String get keywordStraight => 'Lurus';
+
+  @override
+  String get keywordNormal => 'Ujung tegak lurus';
 }

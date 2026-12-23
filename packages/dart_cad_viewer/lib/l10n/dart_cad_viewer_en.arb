@@ -3189,5 +3189,33 @@
   "keywordNwIso": "NW isometric",
   "@keywordNwIso": {
     "description": "Command option: a part seen from above and the north-west."
+  },
+  "promptExtrudeFrom": "Specify a point, then how far sideways the other end goes",
+  "@promptExtrudeFrom": {
+    "description": "Command prompt (EXTRUDE, Direction option): first of two points that show how far sideways the far end goes."
+  },
+  "promptExtrudeTo": "Specify where the other end goes from that point",
+  "@promptExtrudeTo": {
+    "description": "Command prompt (EXTRUDE, Direction option): second of the two points."
+  },
+  "promptExtrudePath": "Select a sloping line or a curve to follow",
+  "@promptExtrudePath": {
+    "description": "Command prompt (EXTRUDE, Path option)."
+  },
+  "keywordPath": "Path",
+  "@keywordPath": {
+    "description": "Command option (EXTRUDE): follow a line or curve."
+  },
+  "keywordSmooth": "Smooth",
+  "@keywordSmooth": {
+    "description": "Command option (LOFT): curved sides through all outlines."
+  },
+  "keywordStraight": "Straight",
+  "@keywordStraight": {
+    "description": "Command option (LOFT): straight sides from outline to outline."
+  },
+  "keywordNormal": "Square ends",
+  "@keywordNormal": {
+    "description": "Command option (LOFT): the sides start and end square to the outlines."
   }
 }

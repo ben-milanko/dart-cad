@@ -689,5 +689,10 @@
   "viewportsOnLayout": "Öffnen Sie ein Layout, um seine Ansichtsfenster zu sehen.",
   "viewportShowAll": "Ganzes Modell zeigen",
   "viewportWorkInside": "Darin arbeiten",
-  "ribbonViews2d": "2D-Ansichten"
+  "ribbonViews2d": "2D-Ansichten",
+  "solidSlant": "Neigung",
+  "solidSlantDirection": "Neigungsrichtung",
+  "solidSmooth": "Glatte Seiten",
+  "solidSquareStart": "Unten rechtwinklig",
+  "solidSquareEnd": "Oben rechtwinklig"
 }

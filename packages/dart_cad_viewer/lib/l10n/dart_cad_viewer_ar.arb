@@ -705,5 +705,12 @@
   "keywordSwIso": "أيزومتري جنوبي غربي",
   "keywordSeIso": "أيزومتري جنوبي شرقي",
   "keywordNeIso": "أيزومتري شمالي شرقي",
-  "keywordNwIso": "أيزومتري شمالي غربي"
+  "keywordNwIso": "أيزومتري شمالي غربي",
+  "promptExtrudeFrom": "حدد نقطة، ثم مقدار انزياح الطرف الآخر جانبيًا",
+  "promptExtrudeTo": "حدد إلى أين يذهب الطرف الآخر من تلك النقطة",
+  "promptExtrudePath": "حدد خطًا مائلاً أو منحنى لاتباعه",
+  "keywordPath": "المسار",
+  "keywordSmooth": "أملس",
+  "keywordStraight": "مستقيم",
+  "keywordNormal": "أطراف متعامدة"
 }

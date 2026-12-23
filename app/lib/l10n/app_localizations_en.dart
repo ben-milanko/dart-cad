@@ -2464,6 +2464,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'Work inside';
+
+  @override
+  String get solidSlant => 'Slant';
+
+  @override
+  String get solidSlantDirection => 'Slant direction';
+
+  @override
+  String get solidSmooth => 'Smooth sides';
+
+  @override
+  String get solidSquareStart => 'Square at the bottom';
+
+  @override
+  String get solidSquareEnd => 'Square at the top';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4922,6 +4937,21 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get viewportWorkInside => 'Work inside';
+
+  @override
+  String get solidSlant => 'Slant';
+
+  @override
+  String get solidSlantDirection => 'Slant direction';
+
+  @override
+  String get solidSmooth => 'Smooth sides';
+
+  @override
+  String get solidSquareStart => 'Square at the bottom';
+
+  @override
+  String get solidSquareEnd => 'Square at the top';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7380,4 +7410,19 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get viewportWorkInside => 'Work inside';
+
+  @override
+  String get solidSlant => 'Slant';
+
+  @override
+  String get solidSlantDirection => 'Slant direction';
+
+  @override
+  String get solidSmooth => 'Smooth sides';
+
+  @override
+  String get solidSquareStart => 'Square at the bottom';
+
+  @override
+  String get solidSquareEnd => 'Square at the top';
 }

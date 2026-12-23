@@ -705,5 +705,12 @@
   "keywordSwIso": "ПдЗх ізометрія",
   "keywordSeIso": "ПдСх ізометрія",
   "keywordNeIso": "ПнСх ізометрія",
-  "keywordNwIso": "ПнЗх ізометрія"
+  "keywordNwIso": "ПнЗх ізометрія",
+  "promptExtrudeFrom": "Вкажіть точку, потім наскільки вбік зміщується інший кінець",
+  "promptExtrudeTo": "Вкажіть, куди від цієї точки йде інший кінець",
+  "promptExtrudePath": "Виберіть похилий відрізок або криву, вздовж якої витягувати",
+  "keywordPath": "Траєкторія",
+  "keywordSmooth": "Плавно",
+  "keywordStraight": "Прямо",
+  "keywordNormal": "Перпендикулярні кінці"
 }

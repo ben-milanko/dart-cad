@@ -689,5 +689,10 @@
   "viewportsOnLayout": "開啟配置以檢視其視埠。",
   "viewportShowAll": "顯示整個模型",
   "viewportWorkInside": "在其中工作",
-  "ribbonViews2d": "2D 視圖"
+  "ribbonViews2d": "2D 視圖",
+  "solidSlant": "傾斜",
+  "solidSlantDirection": "傾斜方向",
+  "solidSmooth": "平滑側面",
+  "solidSquareStart": "底部垂直",
+  "solidSquareEnd": "頂部垂直"
 }

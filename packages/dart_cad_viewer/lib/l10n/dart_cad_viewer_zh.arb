@@ -705,5 +705,12 @@
   "keywordSwIso": "西南等轴测",
   "keywordSeIso": "东南等轴测",
   "keywordNeIso": "东北等轴测",
-  "keywordNwIso": "西北等轴测"
+  "keywordNwIso": "西北等轴测",
+  "promptExtrudeFrom": "指定一点,然后指定另一端向侧面偏移多远",
+  "promptExtrudeTo": "指定另一端从该点到哪里",
+  "promptExtrudePath": "选择要沿其拉伸的倾斜直线或曲线",
+  "keywordPath": "路径",
+  "keywordSmooth": "平滑",
+  "keywordStraight": "直纹",
+  "keywordNormal": "端部垂直"
 }

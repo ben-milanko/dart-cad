@@ -689,5 +689,10 @@
   "viewportsOnLayout": "Görünüm pencerelerini görmek için bir düzen açın.",
   "viewportShowAll": "Modelin tamamını göster",
   "viewportWorkInside": "İçinde çalış",
-  "ribbonViews2d": "2B görünüşler"
+  "ribbonViews2d": "2B görünüşler",
+  "solidSlant": "Eğim",
+  "solidSlantDirection": "Eğim yönü",
+  "solidSmooth": "Yumuşak kenarlar",
+  "solidSquareStart": "Altta dik",
+  "solidSquareEnd": "Üstte dik"
 }

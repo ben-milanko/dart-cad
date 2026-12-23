@@ -705,5 +705,12 @@
   "keywordSwIso": "Isometrica sud-ovest",
   "keywordSeIso": "Isometrica sud-est",
   "keywordNeIso": "Isometrica nord-est",
-  "keywordNwIso": "Isometrica nord-ovest"
+  "keywordNwIso": "Isometrica nord-ovest",
+  "promptExtrudeFrom": "Specifica un punto, poi di quanto si sposta di lato l’altra estremità",
+  "promptExtrudeTo": "Specifica dove va l’altra estremità da quel punto",
+  "promptExtrudePath": "Seleziona una linea inclinata o una curva da seguire",
+  "keywordPath": "Percorso",
+  "keywordSmooth": "Liscio",
+  "keywordStraight": "Dritto",
+  "keywordNormal": "Estremità perpendicolari"
 }

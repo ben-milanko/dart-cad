@@ -2401,4 +2401,26 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'أيزومتري شمالي غربي';
+
+  @override
+  String get promptExtrudeFrom =>
+      'حدد نقطة، ثم مقدار انزياح الطرف الآخر جانبيًا';
+
+  @override
+  String get promptExtrudeTo => 'حدد إلى أين يذهب الطرف الآخر من تلك النقطة';
+
+  @override
+  String get promptExtrudePath => 'حدد خطًا مائلاً أو منحنى لاتباعه';
+
+  @override
+  String get keywordPath => 'المسار';
+
+  @override
+  String get keywordSmooth => 'أملس';
+
+  @override
+  String get keywordStraight => 'مستقيم';
+
+  @override
+  String get keywordNormal => 'أطراف متعامدة';
 }
