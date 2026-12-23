@@ -2207,6 +2207,10 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
       'Sheet metal isn\'t scaled: change its dimensions instead';
 
   @override
+  String get noteDimUnsure =>
+      'The real size between these points can\'t be told from this view, so the dimension shows a red question mark. Pick points on edges of the part, or a view that shows it from straight ahead.';
+
+  @override
   String get noteDimAtAngle =>
       'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
 
@@ -5049,6 +5053,10 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
       'Sheet metal isn\'t scaled: change its dimensions instead';
 
   @override
+  String get noteDimUnsure =>
+      'The real size between these points can\'t be told from this view, so the dimension shows a red question mark. Pick points on edges of the part, or a view that shows it from straight ahead.';
+
+  @override
   String get noteDimAtAngle =>
       'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
 
@@ -7889,6 +7897,10 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteSheetMetalSize =>
       'Sheet metal isn\'t scaled: change its dimensions instead';
+
+  @override
+  String get noteDimUnsure =>
+      'The real size between these points can\'t be told from this view, so the dimension shows a red question mark. Pick points on edges of the part, or a view that shows it from straight ahead.';
 
   @override
   String get noteDimAtAngle =>

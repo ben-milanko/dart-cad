@@ -50,6 +50,9 @@ class BrokenView {
   /// Which point of the whole view is at [p] in the broken one.
   CadVec3 whole(CadVec3 p) => CadVec3(_x.whole(p.x), _y.whole(p.y));
 
+  /// Whether [p] of the whole view is in what is left out.
+  bool leavesOut(CadVec3 p) => _x.leavesOut(p.x) || _y.leavesOut(p.y);
+
   /// What is left of [entities], which reach from [lo] to [hi], moved together
   /// and with zigzag lines at the breaks. Those are [props], and [over] longer
   /// at both ends.
@@ -138,6 +141,11 @@ class _Axis {
       if (v <= q) return b.$1 + (v - p) / (q - p) * (b.$2 - b.$1);
     }
     return _out.isEmpty ? v : v - place(_out.last.$2) + _out.last.$2;
+  }
+
+  bool leavesOut(double v) {
+    final near = 1e-6 * _gap;
+    return _out.any((b) => v > b.$1 + near && v < b.$2 - near);
   }
 
   /// The stretches that stay.

@@ -2211,6 +2211,10 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
       'Sac metal parçalar ölçeklenmez: bunun yerine ölçülerini değiştirin';
 
   @override
+  String get noteDimUnsure =>
+      'Bu görünüşten bu noktalar arasındaki gerçek ölçü anlaşılamıyor, bu yüzden ölçü kırmızı bir soru işareti gösteriyor. Parçanın kenarlarında noktalar seçin veya parçayı tam karşıdan gösteren bir görünüş kullanın.';
+
+  @override
   String get noteDimAtAngle =>
       'Bu görünüm eğik olduğundan ölçü paftadaki ölçüdür. Gerçek ölçü için iki noktayı da modelin kenarlarında seçin.';
 
