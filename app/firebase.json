@@ -1,0 +1,16 @@
+{
+  "hosting": {
+    "site": "dartcad-app",
+    "public": "build/web",
+    "ignore": ["firebase.json", "**/.*", "**/*.symbols", "**/*.map"],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" },
+          { "key": "X-Content-Type-Options", "value": "nosniff" }
+        ]
+      }
+    ]
+  }
+}

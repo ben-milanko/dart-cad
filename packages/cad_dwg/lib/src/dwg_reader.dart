@@ -1014,6 +1014,7 @@ class DwgDrawingBuilder {
     final bigFont = o.readTV();
     styleNames[o.handle] = name;
     if (name.isNotEmpty) {
+      final face = font.toLowerCase().endsWith('.shx') ? null : o.typeface;
       drawing.textStyles[name] = CadTextStyle(
         name,
         font: font,
@@ -1021,6 +1022,9 @@ class DwgDrawingBuilder {
         height: height,
         widthFactor: width == 0 ? 1 : width,
         oblique: oblique,
+        typeface: face?.family ?? '',
+        bold: face?.bold ?? false,
+        italic: face?.italic ?? false,
       );
     }
   }

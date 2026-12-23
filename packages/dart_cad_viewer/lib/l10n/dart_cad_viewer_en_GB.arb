@@ -193,6 +193,8 @@
   "promptTextStart": "Specify start point of text",
   "promptTextHeight": "Specify height <{height}>",
   "promptTextRotation": "Specify rotation angle of text <0>",
+  "promptTextStyle": "Enter text style name <{name}>",
+  "noteNoTextStyle": "There is no text style called {name}",
   "promptEnterText": "Enter text",
   "promptAttributeTag": "Enter the attribute's tag (its name, without spaces)",
   "promptAttributeQuestion": "Enter the question to ask when the block is inserted, or press Enter for none",

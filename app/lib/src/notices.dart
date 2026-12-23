@@ -4,6 +4,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'devtools.dart';
 
 enum NoticeKind {
   /// Something the app did, such as a file it saved. Goes by itself.
@@ -37,9 +38,10 @@ void notify(
   String text, {
   NoticeKind kind = NoticeKind.info,
   (String, VoidCallback)? action,
-}) =>
-    NoticeScope.maybeOf(context)
-        ?._add(Notice(text, kind: kind, action: action));
+}) {
+  if (kind == NoticeKind.problem) DevTools.instance.add(text, isError: true);
+  NoticeScope.maybeOf(context)?._add(Notice(text, kind: kind, action: action));
+}
 
 /// Holds the notices of a window, for the [NoticeLayer] of whichever page is
 /// in front.

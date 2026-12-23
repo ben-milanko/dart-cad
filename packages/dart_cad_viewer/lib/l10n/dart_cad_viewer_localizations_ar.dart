@@ -612,6 +612,16 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String get promptTextRotation => 'حدد زاوية دوران النص <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'أدخل اسم نمط النص <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'لا يوجد نمط نص باسم $name';
+  }
+
+  @override
   String get promptEnterText => 'أدخل النص';
 
   @override

@@ -5,10 +5,22 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = DartCAD
+PRODUCT_NAME = $(DARTCAD_NAME_$(DARTCAD_BUILD))
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.dartcad.dartcad
+PRODUCT_BUNDLE_IDENTIFIER = $(DARTCAD_ID_$(DARTCAD_BUILD))
+
+// Builds are "DartCAD Dev" unless they are made to be installed, with
+// FLUTTER_XCODE_DARTCAD_BUILD=install set for `flutter build macos`. With one
+// identifier for both, Finder would open drawings in whichever was built last.
+// Each has settings of its own.
+DARTCAD_BUILD = dev
+DARTCAD_NAME_dev = DartCAD Dev
+DARTCAD_ID_dev = com.dartcad.dartcad.dev
+DARTCAD_RANK_dev = Alternate
+DARTCAD_NAME_install = DartCAD
+DARTCAD_ID_install = com.dartcad.dartcad
+DARTCAD_RANK_install = Default
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 com.dartcad. All rights reserved.

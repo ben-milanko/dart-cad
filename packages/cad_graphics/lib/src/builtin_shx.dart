@@ -21,6 +21,9 @@ bool hasBuiltInShxFont(String file) =>
     file.endsWith('.shx') &&
     _kinds.containsKey(file.substring(0, file.length - 4));
 
+/// The files that have a likeness here.
+List<String> get builtInShxFonts => [for (final k in _kinds.keys) '$k.shx'];
+
 /// The letters, how wide they are drawn, and whether all take the same room.
 typedef _Kind = ({String data, double width, bool mono});
 
