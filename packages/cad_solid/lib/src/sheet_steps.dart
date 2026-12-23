@@ -4,6 +4,7 @@ import 'package:cad_model/cad_model.dart';
 
 import 'frame.dart';
 import 'profile.dart';
+import 'sheet_history.dart';
 import 'sheet_metal.dart';
 import 'sheet_recognize.dart';
 
@@ -174,6 +175,148 @@ List<SheetStepMatch> matchSheetHistory(
         holes: [for (final h in holes) h.at],
       ),
   ];
+}
+
+/// The history of [part] with the steps of [history] in their order, by their
+/// names and sizes. See [matchSheetHistory].
+///
+/// Steps that made nothing that can be told apart are kept as an
+/// [OtherShape]. A flange or hole that no step made follows by itself, with
+/// no name. A step comes later than in [history] when the piece it is on
+/// does, which can happen as [part] may start from another piece.
+SheetHistory sheetHistoryFrom(
+  SheetMetalPart part,
+  Frame3 frame,
+  List<CadFeature> history, {
+  double tolerance = 0.02,
+}) {
+  final plain = SheetHistory.of(part);
+  final base = plain.steps.first.id;
+  final places = plain.build().places;
+  final left = {for (final s in plain.steps.skip(1)) s.id: s};
+  final flanges = {
+    for (final MapEntry(key: id, value: p) in places.entries)
+      if (p.index == null) p.path.join('.'): id,
+  };
+  final holes = {
+    for (final MapEntry(key: id, value: p) in places.entries)
+      if (left[id]?.shape is HoleShape) (p.path.join('.'), p.index): id,
+  };
+
+  final sheet = history
+      .where((f) => f.kind == CadFeatureKind.sheet)
+      .firstOrNull;
+  final waiting = <_Unit>[];
+  for (final m in matchSheetHistory(
+    part,
+    frame,
+    history,
+    tolerance: tolerance,
+  )) {
+    final feature = m.feature;
+    if (feature == null || identical(feature, sheet)) continue;
+    waiting.add(
+      _Unit(feature, [
+        // Pieces before what is on them.
+        for (final id in [
+          for (final path in m.flanges) flanges[path.join('.')]!,
+          for (final (path, i) in m.holes) holes[(path.join('.'), i)]!,
+        ]..sort())
+          left.remove(id)!,
+      ]),
+    );
+  }
+  waiting.addAll([
+    for (final s in left.values) _Unit(null, [s]),
+  ]);
+
+  final steps = <SheetStep>[
+    SheetStep(
+      id: base,
+      shape: plain.steps.first.shape,
+      name: sheet?.name ?? '',
+      sizes: _sizes(sheet),
+    ),
+  ];
+  final made = {base};
+  var next = plain.steps.length;
+  void add(_Unit unit, List<SheetStep> shapes, {bool sizes = true}) {
+    final feature = unit.feature;
+    for (final (i, s) in shapes.indexed) {
+      steps.add(
+        SheetStep(
+          id: s.id,
+          shape: s.shape,
+          on: s.on,
+          name: feature?.name ?? '',
+          group: shapes.length > 1 ? shapes.first.id : null,
+          sizes: i == 0 && sizes ? _sizes(feature) : const [],
+        ),
+      );
+      made.add(s.id);
+    }
+  }
+
+  while (waiting.isNotEmpty) {
+    final ready = waiting.indexWhere((u) => u.fits(made).length == u.count);
+    if (ready >= 0) {
+      final unit = waiting.removeAt(ready);
+      if (unit.count > 0) {
+        add(unit, unit.shapes, sizes: !unit.begun);
+      } else if (unit.feature case final feature?) {
+        steps.add(
+          SheetStep(
+            id: next++,
+            shape: OtherShape(feature.kind.name),
+            on: base,
+            name: feature.name,
+            sizes: _sizes(feature),
+          ),
+        );
+      }
+    } else {
+      // Two steps each have something on a piece of the other: one of them
+      // has to be in two parts.
+      final unit = waiting.firstWhere((u) => u.fits(made).isNotEmpty);
+      final some = unit.fits(made);
+      add(unit, some, sizes: !unit.begun);
+      unit
+        ..begun = true
+        ..shapes.removeWhere(some.contains);
+    }
+  }
+  return SheetHistory(steps);
+}
+
+List<SheetSize> _sizes(CadFeature? feature) => [
+  for (final s in feature?.sizes ?? const <CadFeatureSize>[])
+    SheetSize(
+      s.name,
+      s.value,
+      expression: s.expression.isEmpty ? null : s.expression,
+    ),
+];
+
+/// What one step made, until it is in the history.
+class _Unit {
+  _Unit(this.feature, this.shapes);
+
+  final CadFeature? feature;
+  final List<SheetStep> shapes;
+
+  /// Whether some of what it made is in the history already.
+  bool begun = false;
+
+  int get count => shapes.length;
+
+  /// Those of [shapes] that can follow the pieces in [made].
+  List<SheetStep> fits(Set<int> made) {
+    final pieces = {...made};
+    return [
+      for (final s in shapes)
+        if (pieces.contains(s.on) && pieces.add(s.id)) s,
+    ];
+  }
 }
 
 bool _same(double? a, double b, double tolerance) =>

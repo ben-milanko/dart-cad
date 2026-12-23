@@ -285,4 +285,157 @@ void main() {
     expect(found.single.holes, hasLength(1));
     expect(match(plate(lengths: const []), const []), isEmpty);
   });
+
+  group('a history', () {
+    /// The arc at an end of the bend that leads to the piece at [path].
+    CadEllipse arc(SheetMetalPart part, List<int> path) {
+      var piece = part.folded();
+      late FoldedBend last;
+      for (final i in path) {
+        last = piece.bends.values.firstWhere((b) => b.flange == i);
+        piece = last.beyond;
+      }
+      final center = last.from.at(0, 0, part.thickness + last.radius);
+      return round(
+        askew.movePoint(center),
+        last.radius,
+        askew.moveVector(last.from.x),
+      );
+    }
+
+    /// A tray whose two walls have a lip each.
+    final lips = SheetMetalPart(
+      outline: rectangleLoop(0, 0, 100, 60),
+      thickness: 2,
+      radius: 3,
+      flanges: [
+        for (final edge in [0, 2])
+          SheetFlange(
+            edge: edge,
+            angle: quarter,
+            length: 30,
+            flanges: const [SheetFlange(edge: 2, angle: quarter, length: 12)],
+          ),
+      ],
+    );
+
+    test('has the steps by name, in order, with their sizes', () {
+      final part = plate(
+        holes: [rectangleLoop(10, 10, 12, 8), circleLoop(50, 30, 4)],
+      );
+      final h = sheetHistoryFrom(part, askew, [
+        step('Sheet metal', CadFeatureKind.sheet, sizes: {'Thickness': 2}),
+        step('Cutout', cutout, edges: sides(box(10, 10, 12, 8), 2)),
+        CadFeature(
+          name: 'Bend',
+          kind: bend,
+          edges: [front, back],
+          sizes: const [
+            CadFeatureSize('Radius', 3, expression: 't + 1'),
+            CadFeatureSize('Angle', 90),
+          ],
+        ),
+        step('Fillet', CadFeatureKind.fillet, sizes: {'Radius': 1}),
+        step('Cutout (2)', cutout, edges: [round(at(50, 30, 0), 4, z)]),
+      ]);
+      expect(
+        [for (final s in h.steps) s.name],
+        ['Sheet metal', 'Cutout', 'Bend', 'Bend', 'Fillet', 'Cutout (2)'],
+      );
+      expect(h.steps[0].sizes.single.value, 2);
+      expect(h.steps[1].group, isNull);
+      final [_, _, one, two, fillet, _] = h.steps;
+      expect(one.group, isNotNull);
+      expect(two.group, one.group);
+      expect(h.run(two.id), [one, two]);
+      expect(one.sizes.first.expression, 't + 1');
+      expect(one.sizes.last.expression, isNull);
+      expect(two.sizes, isEmpty);
+      expect((fillet.shape as OtherShape).type, 'fillet');
+      expect(fillet.sizes.single.value, 1);
+      final made = SheetHistory.fromJson(h.toJson()).build();
+      expect(made.errors, isEmpty);
+      expect(made.part.mesh().volume, closeTo(part.mesh().volume, 1e-6));
+    });
+
+    test('of a part with none of its own', () {
+      final part = plate(holes: [circleLoop(50, 30, 4)]);
+      final h = sheetHistoryFrom(part, askew, const []);
+      expect(h.steps, hasLength(4));
+      expect(h.steps.map((s) => '${s.name}${s.group ?? ''}').join(), isEmpty);
+      expect(h.build().part.toJson(), part.toJson());
+    });
+
+    test('waits for the piece that a step is on', () {
+      final h = sheetHistoryFrom(lips, askew, [
+        step(
+          'Lips',
+          bend,
+          edges: [
+            arc(lips, [0, 0]),
+            arc(lips, [1, 0]),
+          ],
+        ),
+        step(
+          'Walls',
+          bend,
+          edges: [
+            arc(lips, [1]),
+            arc(lips, [0]),
+          ],
+        ),
+      ]);
+      expect(
+        [for (final s in h.steps) s.name],
+        ['', 'Walls', 'Walls', 'Lips', 'Lips'],
+      );
+      expect(h.build().part.mesh().volume, lips.mesh().volume);
+    });
+
+    test('a step that made a piece and what is on it', () {
+      final h = sheetHistoryFrom(lips, askew, [
+        step(
+          'All',
+          bend,
+          edges: [
+            for (final path in [
+              [0, 0],
+              [0],
+              [1, 0],
+              [1],
+            ])
+              arc(lips, path),
+          ],
+        ),
+      ]);
+      expect(h.run(h.steps.last.id), hasLength(4));
+      expect(h.build().errors, isEmpty);
+    });
+
+    test('splits a step when two of them need each other', () {
+      final h = sheetHistoryFrom(lips, askew, [
+        step(
+          'A',
+          bend,
+          edges: [
+            arc(lips, [0]),
+            arc(lips, [1, 0]),
+          ],
+          sizes: {'Radius': 3},
+        ),
+        step(
+          'B',
+          bend,
+          edges: [
+            arc(lips, [1]),
+            arc(lips, [0, 0]),
+          ],
+        ),
+      ]);
+      expect([for (final s in h.steps) s.name], ['', 'A', 'B', 'B', 'A']);
+      expect(h.steps[1].sizes, hasLength(1));
+      expect(h.steps[4].sizes, isEmpty);
+      expect(h.build().part.mesh().volume, lips.mesh().volume);
+    });
+  });
 }
