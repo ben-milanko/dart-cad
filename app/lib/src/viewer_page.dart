@@ -1,4 +1,5 @@
 import 'dart:io' show File, FileSystemEntity, FileSystemException;
+import 'dart:math' as math;
 import 'dart:ui' show AppExitResponse;
 
 import 'package:cad_dgn/cad_dgn.dart';
@@ -1226,7 +1227,7 @@ class _ViewerPageState extends State<ViewerPage> {
       for (final m in [...CadOsnapMode.values, null])
         PopupMenuItem(
           value: (mode: m),
-          height: 32,
+          height: CadDensity.of(context).menuRow,
           child: Text(m == null ? s.osnapNone : osnapLabel(m, s)),
         ),
     ]);
@@ -1244,13 +1245,19 @@ class _ViewerPageState extends State<ViewerPage> {
     // Paste goes where the menu was opened, not where its item was clicked.
     final canvas = _canvasFocus.context?.findRenderObject() as RenderBox?;
     final at = canvas == null ? null : c.toWorld(canvas.globalToLocal(global));
+    final sizes = CadDensity.of(context);
     // Only a mouse opens this, so its rows can be low, for more to fit.
+    final row = math.min(32.0, sizes.menuRow);
     PopupMenuItem<String> item({
       required String value,
       required Widget child,
       bool enabled = true,
-    }) =>
-        PopupMenuItem(value: value, enabled: enabled, height: 32, child: child);
+    }) => PopupMenuItem(
+      value: value,
+      enabled: enabled,
+      height: row,
+      child: child,
+    );
     final pick = await showMenu<String>(
       context: context,
       position: RelativeRect.fromLTRB(
@@ -1283,14 +1290,14 @@ class _ViewerPageState extends State<ViewerPage> {
               value: it.command,
               child: Row(
                 children: [
-                  it.iconWidget(18),
+                  it.iconWidget(sizes.dense ? sizes.icon : 18),
                   const SizedBox(width: 12),
                   Text(it.labelIn(context)),
                 ],
               ),
             ),
           if (c.selection.length == 1 && c.canEditBlock(c.selection.single))
-            PopupMenuItem(
+            item(
               value: 'BEDIT',
               child: Row(
                 children: [
@@ -1677,6 +1684,7 @@ class _ViewerPageState extends State<ViewerPage> {
     final width = MediaQuery.sizeOf(context).width;
     final compact = width < _compactWidth;
     final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
     final l = appL10n(context);
     // Prompts and history follow the UI language (CadView does the same;
     // set here too so siblings built first, like the command line, see it).
@@ -1706,7 +1714,7 @@ class _ViewerPageState extends State<ViewerPage> {
                       children: [
                         if (!compact && c.editable) ...[
                           SizedBox(
-                            width: 52,
+                            width: sizes.palette,
                             child: ToolPalette(
                               controller: c,
                               onUsed: _focusCanvas,
@@ -1836,19 +1844,21 @@ class _ViewerPageState extends State<ViewerPage> {
             if (c != null && !compact && _showLayers) ...[
               const VerticalDivider(width: 1),
               SizedBox(
-                width: 300,
+                width: sizes.dense ? 260 : 300,
                 child: Material(
                   color: theme.colorScheme.surfaceContainerLow,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.all(8),
+                        padding: EdgeInsets.all(sizes.dense ? 4 : 8),
                         child: SegmentedButton<int>(
                           showSelectedIcon: false,
-                          style: const ButtonStyle(
-                            visualDensity: VisualDensity.compact,
-                          ),
+                          style: sizes.dense
+                              ? null
+                              : const ButtonStyle(
+                                  visualDensity: VisualDensity.compact,
+                                ),
                           segments: [
                             ButtonSegment(
                               value: 0,
@@ -2216,24 +2226,36 @@ class _Title extends StatelessWidget {
     final theme = Theme.of(context);
     return ListenableBuilder(
       listenable: c,
-      builder: (context, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '${name ?? l.drawing}${c.session.dirty ? ' •' : ''}',
-            overflow: TextOverflow.ellipsis,
+      builder: (context, _) {
+        final title = Text(
+          '${name ?? l.drawing}${c.session.dirty ? ' •' : ''}',
+          overflow: TextOverflow.ellipsis,
+        );
+        final format = Text(
+          c.drawing.format == CadFormat.unknown
+              ? l.newDrawing
+              : describeDrawing(c.drawing, cadL10n(context)),
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
-          Text(
-            c.drawing.format == CadFormat.unknown
-                ? l.newDrawing
-                : describeDrawing(c.drawing, cadL10n(context)),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
+        );
+        // One line where the bar is low.
+        final sizes = CadDensity.of(context);
+        return sizes.dense
+            ? Row(
+                children: [
+                  Flexible(child: title),
+                  SizedBox(width: sizes.padding),
+                  Flexible(child: format),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [title, format],
+              );
+      },
     );
   }
 }
@@ -2499,6 +2521,8 @@ class _ToolSelector extends StatelessWidget {
         style: ButtonStyle(
           visualDensity: compact
               ? const VisualDensity(horizontal: -4, vertical: -2)
+              : CadDensity.of(context).dense
+              ? null
               : VisualDensity.compact,
           padding: compact
               ? const WidgetStatePropertyAll(
@@ -2732,7 +2756,7 @@ class _ToolHint extends StatelessWidget {
                     TextButton(
                       style: TextButton.styleFrom(
                         foregroundColor: theme.colorScheme.onInverseSurface,
-                        visualDensity: VisualDensity.compact,
+                        visualDensity: CadDensity.of(context).tight,
                       ),
                       onPressed: () => c.runCommand('AREA'),
                       child: Text(l.propArea),
@@ -2740,7 +2764,7 @@ class _ToolHint extends StatelessWidget {
                   IconButton(
                     tooltip: l.doneEsc,
                     iconSize: 18,
-                    visualDensity: VisualDensity.compact,
+                    visualDensity: CadDensity.of(context).tight,
                     color: theme.colorScheme.onInverseSurface,
                     icon: const Icon(Icons.close),
                     onPressed: () => c.tool = c.defaultTool,
@@ -2770,7 +2794,7 @@ class _BlockPill extends StatelessWidget {
     Widget button(String label, VoidCallback onPressed) => TextButton(
       style: TextButton.styleFrom(
         foregroundColor: on,
-        visualDensity: VisualDensity.compact,
+        visualDensity: CadDensity.of(context).tight,
       ),
       onPressed: onPressed,
       child: Text(label),
@@ -2813,13 +2837,14 @@ class _StatusBar extends StatelessWidget {
     final c = controller;
     final theme = Theme.of(context);
     final l = appL10n(context);
+    final sizes = CadDensity.of(context);
     final style = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     return Container(
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      height: sizes.statusBar,
+      padding: EdgeInsets.symmetric(horizontal: sizes.dense ? 4 : 12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
         border: Border(top: BorderSide(color: theme.dividerColor)),
@@ -2828,19 +2853,27 @@ class _StatusBar extends StatelessWidget {
         listenable: c,
         builder: (context, _) {
           final units = c.unitLabel;
-          return Row(
-            children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) => Row(
+          return LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                Expanded(
+                  child: Row(
                     children: [
-                      _SpaceTabs(controller: c),
-                      if (c.activeViewport != null) _ViewportBar(controller: c),
-                      // No more than it needs, so that the tabs get the rest.
+                      // As much as they need, up to a share of the bar: past
+                      // that they scroll, cut off by a line rather than by
+                      // the text beside them.
                       ConstrainedBox(
                         constraints: BoxConstraints(
                           maxWidth: box.maxWidth * 0.4,
                         ),
+                        child: _SpaceTabs(controller: c),
+                      ),
+                      SizedBox(
+                        height: 12,
+                        child: VerticalDivider(width: sizes.dense ? 9 : 17),
+                      ),
+                      if (c.activeViewport != null) _ViewportBar(controller: c),
+                      Flexible(
                         child: Text(
                           '${units.isEmpty ? '' : '$units · '}'
                           '${l.statusLayers(c.visibleLayerCount, c.layers.length)}'
@@ -2860,99 +2893,103 @@ class _StatusBar extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              // Coordinates and mode toggles scroll rather than overflow
-              // in narrow windows.
-              Flexible(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  reverse: true,
-                  child: Row(
-                    children: [
-                      ValueListenableBuilder(
-                        valueListenable: c.pointer,
-                        builder: (context, p, _) {
-                          if (p == null) return const SizedBox.shrink();
-                          final at = p.point;
-                          // Model coordinates read left to right in every
-                          // language.
-                          return Text(
-                            'X ${c.formatCoordinate(at.dx)}   '
-                            'Y ${c.formatCoordinate(at.dy)}',
-                            style: style,
-                            textDirection: TextDirection.ltr,
-                          );
-                        },
-                      ),
-                      const SizedBox(width: 12),
-                      _Toggle(
-                        label: l.statusGrid,
-                        tooltip: l.statusGridTooltip,
-                        on: c.gridOn,
-                        onTap: c.toggleGrid,
-                      ),
-                      _Toggle(
-                        label: l.statusSnap,
-                        tooltip: l.statusSnapTooltip,
-                        on: c.gridSnapOn,
-                        onTap: c.toggleGridSnap,
-                      ),
-                      _Toggle(
-                        label: l.statusPolar,
-                        tooltip: l.statusMenuTooltip(
-                          l.statusPolarTooltip(_degrees(context, c.polarStep)),
+                // Coordinates and mode toggles scroll rather than overflow
+                // in narrow windows.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    reverse: true,
+                    child: Row(
+                      children: [
+                        ValueListenableBuilder(
+                          valueListenable: c.pointer,
+                          builder: (context, p, _) {
+                            if (p == null) return const SizedBox.shrink();
+                            final at = p.point;
+                            // Model coordinates read left to right in every
+                            // language.
+                            return Text(
+                              'X ${c.formatCoordinate(at.dx)}   '
+                              'Y ${c.formatCoordinate(at.dy)}',
+                              style: style,
+                              textDirection: TextDirection.ltr,
+                            );
+                          },
                         ),
-                        on: c.polarOn,
-                        onTap: c.togglePolar,
-                        onMenu: (at) async {
-                          final pick = await _menuAt<double>(context, at, [
-                            for (final a in _polarSteps)
-                              CheckedPopupMenuItem(
-                                value: a,
-                                checked: (a - c.polarStep).abs() < 1e-9,
-                                child: Text(_degrees(context, a)),
-                              ),
-                          ]);
-                          if (pick != null) c.setPolarStep(pick);
-                        },
-                      ),
-                      _Toggle(
-                        label: l.statusOsnap,
-                        tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
-                        on: c.osnapOn,
-                        onTap: c.toggleOsnap,
-                        onMenu: (at) async {
-                          final s = cadL10n(context);
-                          final m = await _menuAt<CadOsnapMode>(context, at, [
-                            for (final m in CadOsnapMode.values)
-                              CheckedPopupMenuItem(
-                                value: m,
-                                checked: c.osnapModes.contains(m),
-                                child: Text(osnapLabel(m, s)),
-                              ),
-                          ]);
-                          if (m == null) return;
-                          c.setOsnapMode(m, !c.osnapModes.contains(m));
-                        },
-                      ),
-                      _Toggle(
-                        label: l.statusTrack,
-                        tooltip: l.statusTrackTooltip,
-                        on: c.trackOn,
-                        onTap: c.toggleTrack,
-                      ),
-                      _Toggle(
-                        label: l.statusOrtho,
-                        tooltip: l.statusOrthoTooltip,
-                        on: c.orthoOn,
-                        onTap: c.toggleOrtho,
-                      ),
-                    ],
+                        const SizedBox(width: 12),
+                        _Toggle(
+                          label: l.statusGrid,
+                          tooltip: l.statusGridTooltip,
+                          on: c.gridOn,
+                          onTap: c.toggleGrid,
+                        ),
+                        _Toggle(
+                          label: l.statusSnap,
+                          tooltip: l.statusSnapTooltip,
+                          on: c.gridSnapOn,
+                          onTap: c.toggleGridSnap,
+                        ),
+                        _Toggle(
+                          label: l.statusPolar,
+                          tooltip: l.statusMenuTooltip(
+                            l.statusPolarTooltip(
+                              _degrees(context, c.polarStep),
+                            ),
+                          ),
+                          on: c.polarOn,
+                          onTap: c.togglePolar,
+                          onMenu: (at) async {
+                            final pick = await _menuAt<double>(context, at, [
+                              for (final a in _polarSteps)
+                                CheckedPopupMenuItem(
+                                  height: CadDensity.of(context).menuRow,
+                                  value: a,
+                                  checked: (a - c.polarStep).abs() < 1e-9,
+                                  child: Text(_degrees(context, a)),
+                                ),
+                            ]);
+                            if (pick != null) c.setPolarStep(pick);
+                          },
+                        ),
+                        _Toggle(
+                          label: l.statusOsnap,
+                          tooltip: l.statusMenuTooltip(l.statusOsnapTooltip),
+                          on: c.osnapOn,
+                          onTap: c.toggleOsnap,
+                          onMenu: (at) async {
+                            final s = cadL10n(context);
+                            final m = await _menuAt<CadOsnapMode>(context, at, [
+                              for (final m in CadOsnapMode.values)
+                                CheckedPopupMenuItem(
+                                  height: CadDensity.of(context).menuRow,
+                                  value: m,
+                                  checked: c.osnapModes.contains(m),
+                                  child: Text(osnapLabel(m, s)),
+                                ),
+                            ]);
+                            if (m == null) return;
+                            c.setOsnapMode(m, !c.osnapModes.contains(m));
+                          },
+                        ),
+                        _Toggle(
+                          label: l.statusTrack,
+                          tooltip: l.statusTrackTooltip,
+                          on: c.trackOn,
+                          onTap: c.toggleTrack,
+                        ),
+                        _Toggle(
+                          label: l.statusOrtho,
+                          tooltip: l.statusOrthoTooltip,
+                          on: c.orthoOn,
+                          onTap: c.toggleOrtho,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
@@ -2996,6 +3033,7 @@ class _Toggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final sizes = CadDensity.of(context);
     return Tooltip(
       message: tooltip,
       child: InkWell(
@@ -3011,8 +3049,11 @@ class _Toggle extends StatelessWidget {
               },
         borderRadius: BorderRadius.circular(4),
         child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          margin: EdgeInsets.symmetric(
+            horizontal: sizes.dense ? 1 : 2,
+            vertical: sizes.dense ? 2 : 4,
+          ),
+          padding: EdgeInsets.symmetric(horizontal: sizes.dense ? 5 : 6),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: on ? theme.colorScheme.primaryContainer : null,
@@ -3117,44 +3158,40 @@ class _SpaceTabs extends StatelessWidget {
     final c = controller;
     final spaces = c.spaces;
     if (spaces.length < 2 && !c.editable) {
-      return Padding(
-        padding: const EdgeInsetsDirectional.only(end: 12),
-        child: Text(
-          spaceLabel(c.space, cadL10n(context)),
-          style: Theme.of(context).textTheme.labelMedium,
-        ),
+      return Text(
+        spaceLabel(c.space, cadL10n(context)),
+        style: Theme.of(context).textTheme.labelMedium,
+        overflow: TextOverflow.ellipsis,
       );
     }
-    return Flexible(
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            // A block being edited is open beside them.
-            for (final s in [if (c.editedBlock != null) c.space, ...spaces])
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 2),
-                child: _KeepInView(
-                  key: ValueKey(s),
-                  current: s == c.space,
-                  child: _SpaceTab(controller: c, space: s),
-                ),
+    final button = CadDensity.of(context).dense ? 20.0 : 24.0;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          // A block being edited is open beside them.
+          for (final s in [if (c.editedBlock != null) c.space, ...spaces])
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 2),
+              child: _KeepInView(
+                key: ValueKey(s),
+                current: s == c.space,
+                child: _SpaceTab(controller: c, space: s),
               ),
-            if (c.editable)
-              IconButton(
-                style: IconButton.styleFrom(
-                  minimumSize: const Size(24, 24),
-                  padding: EdgeInsets.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                iconSize: 16,
-                icon: const Icon(Icons.add),
-                tooltip: cadL10n(context).newLayout,
-                onPressed: c.newLayout,
+            ),
+          if (c.editable)
+            IconButton(
+              style: IconButton.styleFrom(
+                minimumSize: Size.square(button),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-            const SizedBox(width: 10),
-          ],
-        ),
+              iconSize: 16,
+              icon: const Icon(Icons.add),
+              tooltip: cadL10n(context).newLayout,
+              onPressed: c.newLayout,
+            ),
+        ],
       ),
     );
   }
@@ -3212,6 +3249,7 @@ class _SpaceTab extends StatelessWidget {
     final color = current
         ? theme.colorScheme.onSecondaryContainer
         : theme.colorScheme.onSurfaceVariant;
+    final sizes = CadDensity.of(context);
     final layout = c.editable && space is CadLayoutSpace ? space.layout : null;
     return MenuAnchor(
       menuChildren: layout == null ? [] : layoutMenuItems(context, c, layout),
@@ -3224,7 +3262,10 @@ class _SpaceTab extends StatelessWidget {
           onSecondaryTap: open,
           onLongPress: open,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            padding: EdgeInsets.symmetric(
+              horizontal: sizes.dense ? 7 : 10,
+              vertical: sizes.dense ? 1 : 3,
+            ),
             decoration: BoxDecoration(
               color: current ? theme.colorScheme.secondaryContainer : null,
               borderRadius: BorderRadius.circular(4),
@@ -3245,7 +3286,7 @@ class _SpaceTab extends StatelessWidget {
                       message: cadL10n(context).layoutMenu,
                       child: Icon(
                         Icons.arrow_drop_down,
-                        size: 18,
+                        size: sizes.icon.clamp(14, 18),
                         color: color,
                       ),
                     ),
@@ -3274,7 +3315,7 @@ class _ViewportBar extends StatelessWidget {
     Widget button(IconData icon, String tooltip, VoidCallback onPressed) =>
         IconButton(
           style: IconButton.styleFrom(
-            minimumSize: const Size(24, 24),
+            minimumSize: Size.square(CadDensity.of(context).dense ? 18 : 24),
             padding: EdgeInsets.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
