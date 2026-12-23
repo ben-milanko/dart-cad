@@ -1303,6 +1303,7 @@ typedef _Shot = ({
   CadScene scene,
   CadScene? standIn,
   OrbitCamera camera,
+  Size size,
   CadViewStyle style,
   double? eye,
   double ratio,
@@ -1312,6 +1313,17 @@ typedef _Shot = ({
   int marks,
   CadVec3? centre,
 });
+
+/// A piece of picture beside the one of the view, for moving across. In
+/// pixels of the view, from the corner of the picture it goes with.
+class _Tile {
+  _Tile(this.full, this.shown, this.image);
+
+  /// What [image] is of, and how much of that to show.
+  final Rect full;
+  Rect shown;
+  final ui.Image image;
+}
 
 class _CadSceneViewState extends State<CadSceneView>
     with SingleTickerProviderStateMixin {
@@ -1395,6 +1407,7 @@ class _CadSceneViewState extends State<CadSceneView>
     _settle?.cancel();
     _ticker.dispose();
     _image?.dispose();
+    _dropTiles();
     _gpu?.dispose();
     _dropTexts();
     super.dispose();
@@ -1535,10 +1548,16 @@ class _CadSceneViewState extends State<CadSceneView>
       Uint8List.fromList([for (final i in s.items) _c._shows(i) ? 1 : 0]);
 
   /// The present view.
-  _Shot _shotNow(double ratio, bool smooth, {bool marks = true}) => (
+  _Shot _shotNow(
+    double ratio,
+    bool smooth, {
+    bool marks = true,
+    OrbitCamera? camera,
+  }) => (
     scene: _c.scene,
     standIn: _c._standIn?.scene,
-    camera: _c.camera,
+    camera: camera ?? _c.camera,
+    size: _size,
     style: _c.style,
     eye: _c._eye,
     ratio: ratio,
@@ -1628,6 +1647,7 @@ class _CadSceneViewState extends State<CadSceneView>
         return;
       }
       _image?.dispose();
+      _dropTiles();
       _image = image;
       _picture = null;
       _shown = shot;
@@ -1656,6 +1676,7 @@ class _CadSceneViewState extends State<CadSceneView>
         last.scene == scene &&
         last.standIn == shot.standIn &&
         last.camera == shot.camera &&
+        last.size == shot.size &&
         last.style == shot.style &&
         last.eye == shot.eye &&
         last.look == shot.look &&
@@ -1700,7 +1721,7 @@ class _CadSceneViewState extends State<CadSceneView>
       _drawOnGpu();
       return;
     }
-    if (_drawing != null) return;
+    if (_drawing != null || _slide()) return;
     final ratio = _moving ? math.min(_coarse, _ratio) : _ratio;
     // Without enough pixels for smooth edges, twice as many and an average.
     final smooth = !_moving && ratio < 2;
@@ -1756,6 +1777,7 @@ class _CadSceneViewState extends State<CadSceneView>
         }
         setState(() {
           _image?.dispose();
+          _dropTiles();
           _image = image;
           _shown = shot;
         });
@@ -1765,6 +1787,235 @@ class _CadSceneViewState extends State<CadSceneView>
           _glide();
         }
       },
+    );
+  }
+
+  // --- moving across without the graphics card ---
+
+  /// What has come into view beside [_image] since that was drawn.
+  final _tiles = <_Tile>[];
+
+  /// What [_image] and the [_tiles] show, or soon will; null for just the
+  /// image.
+  Rect? _covers;
+
+  /// The part of [_image] that still shows.
+  Rect? _imageShown;
+
+  /// The texts on [_tiles] that are behind something.
+  final _behind = <int>{};
+
+  /// Draws what [_renderer] can't without losing the picture of the view.
+  CadSceneRenderer? _side;
+  Offset _slidTo = Offset.zero;
+
+  void _dropTiles() {
+    for (final t in _tiles) {
+      t.image.dispose();
+    }
+    _tiles.clear();
+    _behind.clear();
+    _covers = _imageShown = null;
+    _slidTo = Offset.zero;
+  }
+
+  /// How far a picture seen by [from] has moved in the present view; null
+  /// when it looks different now.
+  Offset? _movedSince(OrbitCamera from) {
+    final now = _c.camera;
+    if (now == from) return Offset.zero;
+    if (_c._eye != null ||
+        now.yaw != from.yaw ||
+        now.pitch != from.pitch ||
+        now.roll != from.roll ||
+        now.scale != from.scale) {
+      return null;
+    }
+    final a = _c._view(from, 1), b = _c._view(now, 1);
+    return Offset(b.tx - a.tx, b.ty - a.ty);
+  }
+
+  /// Where the picture on screen goes, in whole pixels of the screen so that
+  /// it stays sharp.
+  Offset get _slid {
+    final by = _shown == null || _onGpu ? null : _movedSince(_shown!.camera);
+    if (by == null) return Offset.zero;
+    double whole(double v) => (v * _ratio).roundToDouble() / _ratio;
+    return Offset(whole(by.dx), whole(by.dy));
+  }
+
+  /// When the view has only moved across, the picture of it can move along,
+  /// and only what comes into view needs drawing. False when that won't do.
+  bool _slide() {
+    final base = _shown;
+    if (base == null || _picture == null) return false;
+    if (_c.camera == base.camera) return false;
+    final by = _movedSince(base.camera);
+    if (by == null ||
+        _shotNow(base.ratio, base.smooth, camera: base.camera) != base ||
+        base.style == CadViewStyle.sketchy ||
+        // Of a scan fewer points may be drawn each time.
+        !SceneShot.canDraw(base.scene)) {
+      return false;
+    }
+    if (!_moving) {
+      // As good as a new picture, or not.
+      final off = (by - _slid) * _ratio;
+      if (base.ratio != _ratio ||
+          base.smooth != _ratio < 2 ||
+          off.distance > 0.05) {
+        return false;
+      }
+    }
+    final image = Offset.zero & _size;
+    final view = image.shift(-by);
+    final step = by - _slidTo;
+    _slidTo = by;
+    // Some way ahead, as a new piece takes a frame to get on screen.
+    double ahead(double d) => d == 0 ? 0 : math.max(48, 3 * d.abs());
+    final x = ahead(step.dx), y = ahead(step.dy);
+    final need = Rect.fromLTRB(
+      view.left - (step.dx > 0 ? x : 0),
+      view.top - (step.dy > 0 ? y : 0),
+      view.right + (step.dx < 0 ? x : 0),
+      view.bottom + (step.dy < 0 ? y : 0),
+    );
+    var covers = _covers ?? image;
+    if (covers.contains(need.topLeft) &&
+        need.right <= covers.right &&
+        need.bottom <= covers.bottom) {
+      return true;
+    }
+    // Further than what is there: better a new picture.
+    if (!covers.overlaps(view)) return false;
+    // What is far away goes, so that this doesn't grow without end.
+    final keep = view.inflate(_size.longestSide / 2);
+    double grid(double v) => (v * base.ratio).roundToDouble() / base.ratio;
+    covers = covers.intersect(
+      Rect.fromLTRB(
+        grid(keep.left),
+        grid(keep.top),
+        grid(keep.right),
+        grid(keep.bottom),
+      ),
+    );
+    _imageShown = (_imageShown ?? image).intersect(covers);
+    _tiles.removeWhere((t) {
+      t.shown = t.shown.intersect(covers);
+      if (!t.shown.isEmpty) return false;
+      t.image.dispose();
+      return true;
+    });
+    // More than needed, so that this is for once in a while.
+    const more = 160.0;
+    final wide = Rect.fromLTRB(
+      need.left < covers.left ? grid(need.left - more) : covers.left,
+      need.top < covers.top ? grid(need.top - more) : covers.top,
+      need.right > covers.right ? grid(need.right + more) : covers.right,
+      need.bottom > covers.bottom ? grid(need.bottom + more) : covers.bottom,
+    );
+    _covers = wide;
+    for (final piece in [
+      Rect.fromLTRB(wide.left, wide.top, wide.right, covers.top),
+      Rect.fromLTRB(wide.left, covers.bottom, wide.right, wide.bottom),
+      Rect.fromLTRB(wide.left, covers.top, covers.left, covers.bottom),
+      Rect.fromLTRB(covers.right, covers.top, wide.right, covers.bottom),
+    ]) {
+      if (piece.width > 0 && piece.height > 0) _addTile(base, piece);
+    }
+    return true;
+  }
+
+  /// Draws [area] of the picture that [base] is of.
+  void _addTile(_Shot base, Rect area) {
+    final w = (area.width * base.ratio).round();
+    final h = (area.height * base.ratio).round();
+    if (w == 0 || h == 0) return;
+    final k = base.smooth ? 2 : 1;
+    final picture = _drawPiece(
+      base,
+      area.topLeft,
+      base.ratio * k,
+      w * k,
+      h * k,
+      marks: _marksOf(base),
+    );
+    _patch = null;
+    _findBehind(base, area, picture, base.ratio * k);
+    ui.decodeImageFromPixels(
+      base.smooth
+          ? CadSceneRenderer.halved(picture.pixels, w, h)
+          : picture.pixels,
+      w,
+      h,
+      ui.PixelFormat.rgba8888,
+      (image) {
+        // What it goes with may be gone, or this part of it.
+        final shown = area.intersect(_covers ?? Rect.zero);
+        if (!mounted || _shown != base || shown.isEmpty) {
+          image.dispose();
+          return;
+        }
+        setState(() => _tiles.add(_Tile(area, shown, image)));
+      },
+    );
+  }
+
+  /// Notes the texts in [area] that are behind something in [picture].
+  void _findBehind(_Shot shot, Rect area, CadSceneImage picture, double k) {
+    if (shot.style == CadViewStyle.wireframe) return;
+    for (final i in shot.scene.texts) {
+      if (_visible[i] == 0) continue;
+      final item = shot.scene.items[i];
+      final b = (item.primitive as CadTextRun).bounds;
+      final at = _onScreen(
+        shot.camera,
+        shot.eye,
+        item,
+      ).at((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+      if (!area.contains(Offset(at.x, at.y))) continue;
+      final x = ((at.x - area.left) * k).floor();
+      final y = ((at.y - area.top) * k).floor();
+      if (picture.depthAt(x, y) / k > at.z + 2) {
+        _behind.add(i);
+      } else {
+        _behind.remove(i);
+      }
+    }
+  }
+
+  /// A piece of the picture of [shot], [wide] by [high] of its pixels from
+  /// [corner], [k] to one of the view.
+  CadSceneImage _drawPiece(
+    _Shot shot,
+    Offset corner,
+    double k,
+    int wide,
+    int high, {
+    List<CadSceneMark> marks = const [],
+  }) {
+    final plain = _plain();
+    var renderer = plain.renderer;
+    if (!_onGpu) {
+      if (_side?.scene != renderer.scene) {
+        _side = CadSceneRenderer(renderer.scene);
+      }
+      renderer = _side!;
+    }
+    final left = corner.dx * k, top = corner.dy * k;
+    return renderer.render(
+      CadMatrix.translation(-left, -top) * _c._view(shot.camera, k),
+      wide,
+      high,
+      style: shot.style,
+      eye: shot.eye == null ? null : shot.eye! * k,
+      middle: (_size.width * k / 2 - left, _size.height * k / 2 - top),
+      colors: _colors,
+      visible: plain.visible,
+      selected: plain.selected,
+      tints: plain.tints,
+      marks: marks,
+      lineWidth: math.max(1, k.round()),
     );
   }
 
@@ -1816,10 +2067,13 @@ class _CadSceneViewState extends State<CadSceneView>
     double reach,
   ) {
     if (!_onGpu) {
-      final picture = _picture;
-      if (picture == null) return null;
+      final picture = _picture, of = _drawing ?? _shown;
+      if (picture == null || of == null) return null;
       final k = _fine;
-      return (picture: picture, k: k, x: at.dx * k, y: at.dy * k);
+      final on = at - (_movedSince(of.camera) ?? Offset.zero);
+      if ((Offset.zero & _size).contains(on)) {
+        return (picture: picture, k: k, x: on.dx * k, y: on.dy * k);
+      }
     }
     if (_size.isEmpty) return null;
     // The graphics card doesn't tell, so the renderer draws just this place,
@@ -1837,21 +2091,10 @@ class _CadSceneViewState extends State<CadSceneView>
       final left = (at.dx * k).floorToDouble() - half;
       final top = (at.dy * k).floorToDouble() - half;
       final wide = 2 * half.toInt() + 1;
-      final plain = _plain();
       patch = _patch = (
         shot: shot,
         area: Rect.fromLTWH(left / k, top / k, wide / k, wide / k),
-        picture: plain.renderer.render(
-          CadMatrix.translation(-left, -top) * _c._view(shot.camera, k),
-          wide,
-          wide,
-          style: shot.style,
-          eye: shot.eye == null ? null : shot.eye! * k,
-          middle: (_size.width * k / 2 - left, _size.height * k / 2 - top),
-          visible: plain.visible,
-          selected: plain.selected,
-          lineWidth: math.max(1, k.round()),
-        ),
+        picture: _drawPiece(shot, Offset(left / k, top / k), k, wide, wide),
       );
     }
     return (
@@ -2121,7 +2364,7 @@ class _CadSceneViewState extends State<CadSceneView>
     if (shot == null || shot.look != _look || shot.scene != _c.scene) return;
     // The picture may already be the next one, a frame ahead.
     final k = shot == (_drawing ?? shot) ? _fine : 0.0;
-    final area = Offset.zero & _size;
+    final image = Offset.zero & _size, area = image.shift(-_slid);
     for (final i in shot.scene.texts) {
       if (_visible[i] == 0) continue;
       final run = shot.scene.items[i].primitive as CadTextRun;
@@ -2140,7 +2383,11 @@ class _CadSceneViewState extends State<CadSceneView>
       final at = place(x, y);
       final reach = math.max(b.width, b.height) * shot.camera.scale / away;
       if (!area.inflate(reach).contains(Offset(at.x, at.y))) continue;
-      if (k > 0 && picture != null && shot.style != CadViewStyle.wireframe) {
+      if (picture != null && !image.contains(Offset(at.x, at.y))) {
+        if (_behind.contains(i)) continue;
+      } else if (k > 0 &&
+          picture != null &&
+          shot.style != CadViewStyle.wireframe) {
         final z = picture.depthAt((at.x * k).floor(), (at.y * k).floor()) / k;
         if (z > at.z + 2) continue;
       }
@@ -2226,6 +2473,9 @@ class _CadSceneViewState extends State<CadSceneView>
                         size: Size.infinite,
                         painter: _ScenePainter(
                           image: _image,
+                          shown: _imageShown,
+                          tiles: _tiles,
+                          by: _slid,
                           background: _background,
                           foreground: _foreground,
                           texts: _paintTexts,
@@ -2246,12 +2496,21 @@ class _CadSceneViewState extends State<CadSceneView>
 class _ScenePainter extends CustomPainter {
   _ScenePainter({
     required this.image,
+    required this.shown,
+    required this.tiles,
+    required this.by,
     required this.background,
     required this.foreground,
     required this.texts,
   });
 
   final ui.Image? image;
+
+  /// How much of [image] to show, when not all, with what beside it, and
+  /// how far all of that has moved.
+  final Rect? shown;
+  final List<_Tile> tiles;
+  final Offset by;
   final Color background, foreground;
   final void Function(Canvas canvas) texts;
 
@@ -2259,15 +2518,36 @@ class _ScenePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final im = image;
     if (im == null) return;
-    canvas
-      ..drawRect(Offset.zero & size, Paint()..color = background)
-      ..drawImageRect(
-        im,
-        Rect.fromLTWH(0, 0, im.width.toDouble(), im.height.toDouble()),
-        Offset.zero & size,
-        Paint()..filterQuality = FilterQuality.medium,
+    final paint = Paint()
+      ..filterQuality = FilterQuality.medium
+      ..isAntiAlias = false;
+    void draw(ui.Image image, Rect full, Rect shown) {
+      final x = image.width / full.width, y = image.height / full.height;
+      canvas.drawImageRect(
+        image,
+        Rect.fromLTRB(
+          (shown.left - full.left) * x,
+          (shown.top - full.top) * y,
+          (shown.right - full.left) * x,
+          (shown.bottom - full.top) * y,
+        ),
+        shown,
+        paint,
       );
+    }
+
+    final all = Offset.zero & size;
+    canvas
+      ..drawRect(all, Paint()..color = background)
+      ..save()
+      ..translate(by.dx, by.dy);
+    final left = shown ?? all;
+    if (!left.isEmpty) draw(im, all, left);
+    for (final t in tiles) {
+      draw(t.image, t.full, t.shown);
+    }
     texts(canvas);
+    canvas.restore();
   }
 
   @override
