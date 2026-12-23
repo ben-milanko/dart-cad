@@ -1858,4 +1858,34 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Simpan ke file komponen…';
+
+  @override
+  String get dockLeft => 'Tambatkan di kiri';
+
+  @override
+  String get dockRight => 'Tambatkan di kanan';
+
+  @override
+  String get dockTop => 'Tambatkan di atas';
+
+  @override
+  String get dockBottom => 'Tambatkan di bawah';
+
+  @override
+  String get dockFloat => 'Ambangkan';
+
+  @override
+  String get dockCollapse => 'Ciutkan';
+
+  @override
+  String get dockExpand => 'Luaskan';
+
+  @override
+  String get dockReset => 'Atur ulang tata letak panel';
+
+  @override
+  String get panels => 'Panel';
+
+  @override
+  String get commandLinePanel => 'Baris perintah';
 }

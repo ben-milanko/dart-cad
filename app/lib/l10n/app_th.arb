@@ -513,5 +513,15 @@
   "sheetBend": "รอยพับ {number}",
   "sheetFromEdge": "ระยะจากขอบ",
   "partFinishTip": "ใส่ชิ้นงานลงในแบบแล้วกลับไป",
-  "partSaveFile": "บันทึกเป็นไฟล์ชิ้นงาน…"
+  "partSaveFile": "บันทึกเป็นไฟล์ชิ้นงาน…",
+  "dockLeft": "ยึดทางซ้าย",
+  "dockRight": "ยึดทางขวา",
+  "dockTop": "ยึดด้านบน",
+  "dockBottom": "ยึดด้านล่าง",
+  "dockFloat": "ทำให้ลอย",
+  "dockCollapse": "ยุบ",
+  "dockExpand": "ขยาย",
+  "dockReset": "รีเซ็ตการจัดวางแผง",
+  "panels": "แผง",
+  "commandLinePanel": "บรรทัดคำสั่ง"
 }

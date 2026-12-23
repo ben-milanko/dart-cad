@@ -513,5 +513,15 @@
   "sheetBend": "Tekukan {number}",
   "sheetFromEdge": "Jarak dari tepi",
   "partFinishTip": "Masukkan komponen ke gambar dan kembali",
-  "partSaveFile": "Simpan ke file komponen…"
+  "partSaveFile": "Simpan ke file komponen…",
+  "dockLeft": "Tambatkan di kiri",
+  "dockRight": "Tambatkan di kanan",
+  "dockTop": "Tambatkan di atas",
+  "dockBottom": "Tambatkan di bawah",
+  "dockFloat": "Ambangkan",
+  "dockCollapse": "Ciutkan",
+  "dockExpand": "Luaskan",
+  "dockReset": "Atur ulang tata letak panel",
+  "panels": "Panel",
+  "commandLinePanel": "Baris perintah"
 }

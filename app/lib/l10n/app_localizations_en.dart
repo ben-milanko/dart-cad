@@ -1862,6 +1862,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Save to a part file…';
+
+  @override
+  String get dockLeft => 'Dock left';
+
+  @override
+  String get dockRight => 'Dock right';
+
+  @override
+  String get dockTop => 'Dock at top';
+
+  @override
+  String get dockBottom => 'Dock at bottom';
+
+  @override
+  String get dockFloat => 'Float';
+
+  @override
+  String get dockCollapse => 'Collapse';
+
+  @override
+  String get dockExpand => 'Expand';
+
+  @override
+  String get dockReset => 'Reset panel layout';
+
+  @override
+  String get panels => 'Panels';
+
+  @override
+  String get commandLinePanel => 'Command line';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3718,6 +3748,36 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get partSaveFile => 'Save to a part file…';
+
+  @override
+  String get dockLeft => 'Dock left';
+
+  @override
+  String get dockRight => 'Dock right';
+
+  @override
+  String get dockTop => 'Dock at top';
+
+  @override
+  String get dockBottom => 'Dock at bottom';
+
+  @override
+  String get dockFloat => 'Float';
+
+  @override
+  String get dockCollapse => 'Collapse';
+
+  @override
+  String get dockExpand => 'Expand';
+
+  @override
+  String get dockReset => 'Reset panel layout';
+
+  @override
+  String get panels => 'Panels';
+
+  @override
+  String get commandLinePanel => 'Command line';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5574,4 +5634,34 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get partSaveFile => 'Save to a part file…';
+
+  @override
+  String get dockLeft => 'Dock left';
+
+  @override
+  String get dockRight => 'Dock right';
+
+  @override
+  String get dockTop => 'Dock at top';
+
+  @override
+  String get dockBottom => 'Dock at bottom';
+
+  @override
+  String get dockFloat => 'Float';
+
+  @override
+  String get dockCollapse => 'Collapse';
+
+  @override
+  String get dockExpand => 'Expand';
+
+  @override
+  String get dockReset => 'Reset panel layout';
+
+  @override
+  String get panels => 'Panels';
+
+  @override
+  String get commandLinePanel => 'Command line';
 }

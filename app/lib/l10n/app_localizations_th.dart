@@ -1837,4 +1837,34 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get partSaveFile => 'บันทึกเป็นไฟล์ชิ้นงาน…';
+
+  @override
+  String get dockLeft => 'ยึดทางซ้าย';
+
+  @override
+  String get dockRight => 'ยึดทางขวา';
+
+  @override
+  String get dockTop => 'ยึดด้านบน';
+
+  @override
+  String get dockBottom => 'ยึดด้านล่าง';
+
+  @override
+  String get dockFloat => 'ทำให้ลอย';
+
+  @override
+  String get dockCollapse => 'ยุบ';
+
+  @override
+  String get dockExpand => 'ขยาย';
+
+  @override
+  String get dockReset => 'รีเซ็ตการจัดวางแผง';
+
+  @override
+  String get panels => 'แผง';
+
+  @override
+  String get commandLinePanel => 'บรรทัดคำสั่ง';
 }

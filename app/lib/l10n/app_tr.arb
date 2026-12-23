@@ -513,5 +513,15 @@
   "sheetBend": "Büküm {number}",
   "sheetFromEdge": "Kenardan uzaklık",
   "partFinishTip": "Parçayı çizime koy ve geri dön",
-  "partSaveFile": "Parça dosyasına kaydet…"
+  "partSaveFile": "Parça dosyasına kaydet…",
+  "dockLeft": "Sola sabitle",
+  "dockRight": "Sağa sabitle",
+  "dockTop": "Üste sabitle",
+  "dockBottom": "Alta sabitle",
+  "dockFloat": "Kayan yap",
+  "dockCollapse": "Daralt",
+  "dockExpand": "Genişlet",
+  "dockReset": "Panel düzenini sıfırla",
+  "panels": "Paneller",
+  "commandLinePanel": "Komut satırı"
 }

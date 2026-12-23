@@ -513,5 +513,15 @@
   "sheetBend": "Bend {number}",
   "sheetFromEdge": "Distance from edge",
   "partFinishTip": "Put the part in the drawing and go back",
-  "partSaveFile": "Save to a part file…"
+  "partSaveFile": "Save to a part file…",
+  "dockLeft": "Dock left",
+  "dockRight": "Dock right",
+  "dockTop": "Dock at top",
+  "dockBottom": "Dock at bottom",
+  "dockFloat": "Float",
+  "dockCollapse": "Collapse",
+  "dockExpand": "Expand",
+  "dockReset": "Reset panel layout",
+  "panels": "Panels",
+  "commandLinePanel": "Command line"
 }

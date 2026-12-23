@@ -1890,4 +1890,34 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Zapisz do pliku części…';
+
+  @override
+  String get dockLeft => 'Zadokuj po lewej';
+
+  @override
+  String get dockRight => 'Zadokuj po prawej';
+
+  @override
+  String get dockTop => 'Zadokuj u góry';
+
+  @override
+  String get dockBottom => 'Zadokuj u dołu';
+
+  @override
+  String get dockFloat => 'Odłącz';
+
+  @override
+  String get dockCollapse => 'Zwiń';
+
+  @override
+  String get dockExpand => 'Rozwiń';
+
+  @override
+  String get dockReset => 'Przywróć układ paneli';
+
+  @override
+  String get panels => 'Panele';
+
+  @override
+  String get commandLinePanel => 'Wiersz poleceń';
 }

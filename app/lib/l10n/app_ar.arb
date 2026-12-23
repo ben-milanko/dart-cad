@@ -513,5 +513,15 @@
   "sheetBend": "ثنية {number}",
   "sheetFromEdge": "المسافة من الحافة",
   "partFinishTip": "وضع القطعة في الرسم والرجوع",
-  "partSaveFile": "حفظ في ملف قطعة…"
+  "partSaveFile": "حفظ في ملف قطعة…",
+  "dockLeft": "إرساء إلى اليسار",
+  "dockRight": "إرساء إلى اليمين",
+  "dockTop": "إرساء في الأعلى",
+  "dockBottom": "إرساء في الأسفل",
+  "dockFloat": "تعويم",
+  "dockCollapse": "طي",
+  "dockExpand": "توسيع",
+  "dockReset": "إعادة تعيين تخطيط اللوحات",
+  "panels": "اللوحات",
+  "commandLinePanel": "سطر الأوامر"
 }

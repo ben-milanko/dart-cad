@@ -513,5 +513,15 @@
   "sheetBend": "Biegung {number}",
   "sheetFromEdge": "Abstand von der Kante",
   "partFinishTip": "Teil in die Zeichnung übernehmen und zurückgehen",
-  "partSaveFile": "In einer Teiledatei speichern…"
+  "partSaveFile": "In einer Teiledatei speichern…",
+  "dockLeft": "Links andocken",
+  "dockRight": "Rechts andocken",
+  "dockTop": "Oben andocken",
+  "dockBottom": "Unten andocken",
+  "dockFloat": "Schweben lassen",
+  "dockCollapse": "Einklappen",
+  "dockExpand": "Ausklappen",
+  "dockReset": "Fensterlayout zurücksetzen",
+  "panels": "Paletten",
+  "commandLinePanel": "Befehlszeile"
 }

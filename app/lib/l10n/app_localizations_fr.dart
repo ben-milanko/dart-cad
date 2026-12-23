@@ -1878,4 +1878,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Enregistrer dans un fichier de pièce…';
+
+  @override
+  String get dockLeft => 'Ancrer à gauche';
+
+  @override
+  String get dockRight => 'Ancrer à droite';
+
+  @override
+  String get dockTop => 'Ancrer en haut';
+
+  @override
+  String get dockBottom => 'Ancrer en bas';
+
+  @override
+  String get dockFloat => 'Rendre flottant';
+
+  @override
+  String get dockCollapse => 'Réduire';
+
+  @override
+  String get dockExpand => 'Développer';
+
+  @override
+  String get dockReset => 'Réinitialiser la disposition des panneaux';
+
+  @override
+  String get panels => 'Panneaux';
+
+  @override
+  String get commandLinePanel => 'Ligne de commande';
 }

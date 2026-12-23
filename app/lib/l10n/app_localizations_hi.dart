@@ -1865,4 +1865,34 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get partSaveFile => 'पुर्ज़ा फ़ाइल में सहेजें…';
+
+  @override
+  String get dockLeft => 'बाईं ओर डॉक करें';
+
+  @override
+  String get dockRight => 'दाईं ओर डॉक करें';
+
+  @override
+  String get dockTop => 'ऊपर डॉक करें';
+
+  @override
+  String get dockBottom => 'नीचे डॉक करें';
+
+  @override
+  String get dockFloat => 'फ़्लोट करें';
+
+  @override
+  String get dockCollapse => 'संक्षिप्त करें';
+
+  @override
+  String get dockExpand => 'विस्तृत करें';
+
+  @override
+  String get dockReset => 'पैनल लेआउट रीसेट करें';
+
+  @override
+  String get panels => 'पैनल';
+
+  @override
+  String get commandLinePanel => 'कमांड लाइन';
 }

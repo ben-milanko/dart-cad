@@ -1847,4 +1847,34 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get partSaveFile => 'Lưu vào tệp chi tiết…';
+
+  @override
+  String get dockLeft => 'Gắn bên trái';
+
+  @override
+  String get dockRight => 'Gắn bên phải';
+
+  @override
+  String get dockTop => 'Gắn phía trên';
+
+  @override
+  String get dockBottom => 'Gắn phía dưới';
+
+  @override
+  String get dockFloat => 'Để nổi';
+
+  @override
+  String get dockCollapse => 'Thu gọn';
+
+  @override
+  String get dockExpand => 'Mở rộng';
+
+  @override
+  String get dockReset => 'Đặt lại bố cục bảng';
+
+  @override
+  String get panels => 'Bảng';
+
+  @override
+  String get commandLinePanel => 'Dòng lệnh';
 }

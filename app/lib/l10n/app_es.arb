@@ -513,5 +513,15 @@
   "sheetBend": "Pliegue {number}",
   "sheetFromEdge": "Distancia a la arista",
   "partFinishTip": "Poner la pieza en el dibujo y volver",
-  "partSaveFile": "Guardar en un archivo de pieza…"
+  "partSaveFile": "Guardar en un archivo de pieza…",
+  "dockLeft": "Anclar a la izquierda",
+  "dockRight": "Anclar a la derecha",
+  "dockTop": "Anclar arriba",
+  "dockBottom": "Anclar abajo",
+  "dockFloat": "Hacer flotante",
+  "dockCollapse": "Contraer",
+  "dockExpand": "Expandir",
+  "dockReset": "Restablecer disposición de paneles",
+  "panels": "Paneles",
+  "commandLinePanel": "Línea de comandos"
 }

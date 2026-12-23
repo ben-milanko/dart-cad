@@ -513,5 +513,15 @@
   "sheetBend": "Pli {number}",
   "sheetFromEdge": "Distance à l'arête",
   "partFinishTip": "Placer la pièce dans le dessin et revenir",
-  "partSaveFile": "Enregistrer dans un fichier de pièce…"
+  "partSaveFile": "Enregistrer dans un fichier de pièce…",
+  "dockLeft": "Ancrer à gauche",
+  "dockRight": "Ancrer à droite",
+  "dockTop": "Ancrer en haut",
+  "dockBottom": "Ancrer en bas",
+  "dockFloat": "Rendre flottant",
+  "dockCollapse": "Réduire",
+  "dockExpand": "Développer",
+  "dockReset": "Réinitialiser la disposition des panneaux",
+  "panels": "Panneaux",
+  "commandLinePanel": "Ligne de commande"
 }
