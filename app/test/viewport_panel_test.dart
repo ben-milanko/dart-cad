@@ -76,7 +76,7 @@ void main() {
     expect(here(find.byType(PropertyRow)), findsNWidgets(6));
     c.select([c.viewports[2]]);
     await settle(t);
-    expect(here(find.text('Work inside')), findsNothing);
+    expect(here(find.text('Work inside')), findsOneWidget);
     c.select([c.viewports[0]]);
     await settle(t);
     await t.tap(here(find.text('Work inside')));
@@ -86,6 +86,41 @@ void main() {
     await settle(t);
     expect(c.activeViewport, isNull);
     expect(c.selection.single, same(c.viewports[1]));
+  });
+
+  testWidgets('a view from the side is worked in and turned', (t) async {
+    final c = await _sheet(t);
+    c.runCommand('VIEWPORTS');
+    c.select([c.viewports[1]]);
+    await settle(t);
+    await t.tap(here(find.text('Work inside')));
+    await settle(t);
+    expect(c.isViewportTilted, isTrue);
+    expect(c.lens, isNotNull);
+    final scale = c.activeViewportScale;
+
+    // The names of views turn the viewport, not the whole model.
+    c.runCommand('FRONT');
+    await settle(t);
+    expect(c.space, isA<CadLayoutSpace>());
+    expect(CadStandardView.of(c.activeViewport!), CadStandardView.front);
+    expect(c.activeViewportScale, closeTo(scale!, 1e-9));
+    c.runCommand('TOP');
+    await settle(t);
+    expect(CadStandardView.of(c.activeViewport!), CadStandardView.top);
+    expect(c.lens, isNull);
+    c.runCommand('SWISO');
+    await settle(t);
+    expect(c.lens, isNotNull);
+    c.activeViewportLocked = true;
+    c.runCommand('TOP');
+    await settle(t);
+    expect(c.isViewportTilted, isTrue);
+    expect(c.history.last, contains('locked'));
+    c.runCommand('PSPACE');
+    await settle(t);
+    expect(c.activeViewport, isNull);
+    expect(c.lens, isNull);
   });
 
   testWidgets('changes name, view, scale, lock and visibility', (t) async {

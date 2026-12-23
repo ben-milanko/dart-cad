@@ -1058,7 +1058,7 @@ class _ViewerPageState extends State<ViewerPage>
         ('NEISO', CadSceneController.northEast),
         ('NWISO', CadSceneController.northWest),
       ])
-        name: () => _seeModel((s) => s.turnTo(matrix)),
+        name: () => _lookFrom(matrix, (s) => s.turnTo(matrix)),
       for (final (kind, names) in [
         (SolidKind.box, ['BOX']),
         (SolidKind.wedge, ['WEDGE', 'WE']),
@@ -1282,6 +1282,17 @@ class _ViewerPageState extends State<ViewerPage>
     if (c == null) return;
     if (c.space is! CadModelSpace) c.space = const CadModelSpace();
     _changeView(change);
+  }
+
+  /// Shows the model from [view]: in the viewport being worked in, or else
+  /// with [change] of the view of the whole model.
+  void _lookFrom(
+    OrbitCamera view,
+    void Function(CadSceneController scene) change,
+  ) {
+    final c = _controller;
+    if (c?.activeViewport != null) return c!.turnViewportTo(view);
+    _seeModel(change);
   }
 
   void _backIfPlan() {
@@ -3600,6 +3611,7 @@ class _ViewerPageState extends State<ViewerPage>
                                                           child: child,
                                                         ),
                                                     child: CadOrbitArea(
+                                                      drawing: c,
                                                       turn: _turnPlan,
                                                       onTurned: _turned,
                                                       child: CadView(
@@ -4309,12 +4321,12 @@ class _ViewerPageState extends State<ViewerPage>
       on: c.tool == t && (t != CadTool.select || c.command == null),
     );
     ToolAction from(OrbitCamera view) => ToolAction(
-      () => _seeModel((s) => s.fit(view)),
-      on:
-          inModel &&
-          (scene == null
-              ? view == CadSceneController.top
-              : scene.looksFrom(view)),
+      () => _lookFrom(view, (s) => s.fit(view)),
+      on: inModel
+          ? (scene == null
+                ? view == CadSceneController.top
+                : scene.looksFrom(view))
+          : c.viewportLooksFrom(view),
       enabled: free,
     );
     ToolAction style(CadViewStyle v) => ToolAction(

@@ -511,10 +511,6 @@ CadViewport sheetViewport(CadBounds sheet) {
 bool showsModel(CadViewport v) =>
     v.on && v.width > 0 && v.height > 0 && v.viewHeight > 0;
 
-/// Whether what [v] shows can be worked on in it: it is on, and looks
-/// straight down at the model.
-bool isPlanViewport(CadViewport v) => showsModel(v) && v.viewDirection.isUnitZ;
-
 /// Where the sheet point (x, y) is in the model, for a plan view.
 (double, double) sheetToModel(CadViewport v, double x, double y) {
   final p = v.toModel(CadVec3(x, y));
