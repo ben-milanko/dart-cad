@@ -2133,6 +2133,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get toolCoordinates => 'Koordinatlar';
 
   @override
+  String get toolCalculator => 'Hesap makinesi';
+
+  @override
   String get toolFind => 'Bul';
 
   @override

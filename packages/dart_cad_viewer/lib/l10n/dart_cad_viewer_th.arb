@@ -409,6 +409,8 @@
   "helpDonut": "วงแหวนหรือแผ่นกลมทึบ",
   "helpList": "บอกเลเยอร์ ตำแหน่ง และขนาดของวัตถุ",
   "helpId": "บอกพิกัดของจุด",
+  "helpCal": "คำนวณ",
+  "promptExpression": "พิมพ์การคำนวณ",
   "keywordHorizontal": "แนวนอน",
   "keywordVertical": "แนวตั้ง",
   "keywordBisect": "แบ่งครึ่งมุม",

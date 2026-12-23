@@ -1393,6 +1393,12 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   String get helpId => 'Tell the coordinates of a point';
 
   @override
+  String get helpCal => 'Work out a sum';
+
+  @override
+  String get promptExpression => 'Type a sum';
+
+  @override
   String get keywordHorizontal => 'Horizontal';
 
   @override
@@ -3580,6 +3586,12 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   String get helpId => 'Tell the coordinates of a point';
 
   @override
+  String get helpCal => 'Work out a sum';
+
+  @override
+  String get promptExpression => 'Type a sum';
+
+  @override
   String get keywordHorizontal => 'Horizontal';
 
   @override
@@ -5765,6 +5777,12 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get helpId => 'Tell the coordinates of a point';
+
+  @override
+  String get helpCal => 'Work out a sum';
+
+  @override
+  String get promptExpression => 'Type a sum';
 
   @override
   String get keywordHorizontal => 'Horizontal';

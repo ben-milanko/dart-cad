@@ -2169,6 +2169,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get toolCoordinates => 'Координати';
 
   @override
+  String get toolCalculator => 'Калькулятор';
+
+  @override
   String get toolFind => 'Знайти';
 
   @override

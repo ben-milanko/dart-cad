@@ -2127,6 +2127,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get toolCoordinates => 'Koordinat';
 
   @override
+  String get toolCalculator => 'Kalkulator';
+
+  @override
   String get toolFind => 'Cari';
 
   @override

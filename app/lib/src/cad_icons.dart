@@ -88,6 +88,7 @@ enum CadGlyph {
   area,
   list,
   id,
+  calculator,
   info,
   // Layouts.
   newLayout,
