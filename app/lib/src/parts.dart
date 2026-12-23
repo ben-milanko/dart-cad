@@ -235,7 +235,7 @@ void renamePart(
   c.session.renameBlock(
     block.name,
     to,
-    also: [?DrawingAssembly.of(d).renaming(block.name, to)],
+    also: designsNaming(d, block.name, to),
     label: label,
   );
 }

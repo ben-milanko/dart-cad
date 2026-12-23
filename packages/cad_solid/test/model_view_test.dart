@@ -518,4 +518,30 @@ void main() {
     expect(top, closeTo(35, 1e-6));
     expect(change.blocks.last.source, d.blocks['VIEW1']!.source);
   });
+
+  test('a view knows a part by the new name of its block', () {
+    const at = CadInsert(_p, block: 'CUBE', position: CadVec3(5, 0));
+    final d = _drawing([_plate.block('PLATE')!, _cube('CUBE')], const [at]);
+    final view = ModelView(
+      look: ViewDirection.front.frame,
+      shows: [
+        ViewedPart.of(at),
+        ViewedPart.of(
+          const CadInsert(_p, block: 'PLATE', position: CadVec3.zero),
+        ),
+      ],
+    );
+    final source = view.source(CadUnits.millimeters, uses: ['x']);
+    d.blocks['VIEW'] = CadBlock('VIEW', source: source.encode());
+    expect(designsNaming(d, 'NONE', 'Die'), isEmpty);
+    final now = designsNaming(d, 'cube', 'Die').single;
+    expect(now.name, 'VIEW');
+    final kept = PartSource.decode(now.source)!;
+    expect(kept.id, source.id);
+    expect(kept.uses, ['x']);
+    final shows = ModelView.decode(now.source)!.shows;
+    expect([for (final p in shows) p.block], ['Die', 'PLATE']);
+    expect(shows.first.isAt(at), isFalse);
+    expect(shows.first.position, at.position);
+  });
 }

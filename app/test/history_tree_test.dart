@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -313,6 +314,8 @@ void main() {
       expect(isForeignSolid(block), isTrue);
       expect(surfacesOf(block), surfaces);
       expect(c.selection, [c.entities.first]);
+      final saved = readDxf(encodeDxf(c.drawing));
+      expect(nameOfPart(saved.block('*U1')!), 'Side');
 
       // The part it becomes when it is changed has the name.
       await _open(t, 'Side');
