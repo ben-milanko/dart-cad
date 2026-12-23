@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,7 +33,7 @@ class _AssemblyPanelState extends State<AssemblyPanel> {
   /// Three numbers side by side.
   Widget _vector(String label, CadVec3 v, ValueChanged<CadVec3> onChange) =>
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        padding: panelInsets(context),
         child: Row(
           children: [
             for (final (i, axis) in ['X', 'Y', 'Z'].indexed) ...[
@@ -58,12 +59,12 @@ class _AssemblyPanelState extends State<AssemblyPanel> {
       );
 
   Widget _buttons(List<Widget> children) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    padding: panelInsets(context),
     child: Wrap(spacing: 8, runSpacing: 8, children: children),
   );
 
   Widget _text(String s, {Color? color}) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    padding: panelInsets(context),
     child: Text(s, style: TextStyle(color: color)),
   );
 
@@ -110,10 +111,7 @@ class _AssemblyPanelState extends State<AssemblyPanel> {
               else ...[
                 _text(l.assemblyParts(_m.parts.length)),
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
+                  padding: panelInsets(context),
                   child: SegmentedButton<AssemblyMode>(
                     showSelectedIcon: false,
                     segments: [
@@ -265,7 +263,7 @@ class _PartsListDialog extends StatelessWidget {
     final l = appL10n(context);
     final heads = [l.assemblyItem, l.assemblyName, l.assemblyQuantity];
     final format = model.scene.drawing.formatLength;
-    return AlertDialog(
+    return CadAlertDialog(
       title: Text(l.assemblyPartsList),
       content: SingleChildScrollView(
         child: SingleChildScrollView(

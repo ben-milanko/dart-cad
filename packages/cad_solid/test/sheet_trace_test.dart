@@ -457,6 +457,77 @@ void main() {
       expect(read.build().unfolds, {99});
     });
 
+    test('lays a bend across a piece flat as well', () {
+      const across = SheetFold(edge: 3, distance: 12);
+      final plate = SheetHistory.of(
+        SheetMetalPart(outline: rectangleLoop(0, 0, 100, 60), thickness: 2),
+      );
+      final history = SheetHistory([
+        ...plate.steps,
+        const SheetStep(id: 1, on: 0, shape: FoldShape(across)),
+        const SheetStep(id: 2, on: 0, shape: UnfoldShape()),
+      ]);
+      double height(SheetHistory h) {
+        final (lo, hi) = h.build().part.mesh().bounds;
+        return hi.z - lo.z;
+      }
+
+      expect(height(history), closeTo(2, 1e-9));
+      expect(height(history.suppress(2, true)), greaterThan(5));
+
+      // Changing one and adding another leaves both to bend again.
+      final before = history.build();
+      final now = history.edited(
+        before,
+        before.part
+            .copyWith(folds: [before.part.folds.single.copyWith(distance: 14)])
+            .addFold(const SheetFold(edge: 1, distance: 15)),
+      );
+      final folds = [
+        for (final s in now.steps)
+          if (s.shape case FoldShape(:final fold)) fold,
+      ];
+      expect([for (final f in folds) f.distance], [14, 15]);
+      expect(folds.any((f) => f.unbent), isFalse);
+      expect(height(now), closeTo(2, 1e-9));
+      expect(now.suppress(2, true).build().errors, isEmpty);
+
+      // One that is unbent by itself stays so.
+      final own = history.reshape(1, FoldShape(across.copyWith(unbent: true)));
+      final made = own.build();
+      final moved = own.edited(
+        made,
+        made.part.copyWith(
+          folds: [made.part.folds.single.copyWith(distance: 16)],
+        ),
+      );
+      expect((moved.step(1).shape as FoldShape).fold.unbent, isTrue);
+      expect(height(moved.suppress(2, true)), closeTo(2, 1e-9));
+    });
+
+    test('a jog put in while it is flat takes its flanges along bent', () {
+      final before = history.build();
+      final now = history.edited(
+        before,
+        before.part
+            .updateFlange(const [0], (f) => f.copyWith(flanges: const []))
+            .addFlange(
+              SheetFlange(
+                edge: 2,
+                length: 10,
+                jog: 8,
+                flanges: before.part.flanges.first.flanges,
+              ),
+              parent: const [0],
+            ),
+      );
+      final unbent = [
+        for (final s in now.steps)
+          if (s.shape case FlangeShape(:final flange)) flange.unbent,
+      ];
+      expect(unbent, everyElement(isFalse));
+    });
+
     test('stays the only one after a change', () {
       final before = history.build();
       final after = before.part.updateFlange(const [

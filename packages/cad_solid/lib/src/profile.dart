@@ -197,6 +197,35 @@ bool loopContains(Loop loop, double x, double y) {
   return inside;
 }
 
+/// A closed outline and the holes in it.
+typedef Outline = ({Loop outline, List<Loop> holes});
+
+/// [loops] as outlines with the holes in them, the largest first. What is
+/// inside a hole is an outline again.
+List<Outline> nestLoops(Iterable<Loop> loops) {
+  final sorted = [...loops]
+    ..sort((a, b) => loopArea(b).abs().compareTo(loopArea(a).abs()));
+  final flat = [for (final l in sorted) flattenLoop(l)];
+  final found = <int, Outline>{};
+  final depths = <int>[];
+  for (final (i, l) in sorted.indexed) {
+    // The larger loops around this one: every second level is a hole in the
+    // one just outside it.
+    final around = [
+      for (var j = 0; j < i; j++)
+        if (loopContains(flat[j], l.first.x, l.first.y)) j,
+    ];
+    depths.add(around.length);
+    if (around.length.isEven) {
+      found[i] = (outline: l, holes: []);
+    } else {
+      found[around.firstWhere((j) => depths[j] == around.length - 1)]!.holes
+          .add(l);
+    }
+  }
+  return [...found.values];
+}
+
 /// True when the straight-sided loop [inner] reaches outside [outer].
 /// Touching from the inside doesn't count.
 bool loopReachesOutside(Loop inner, Loop outer) {

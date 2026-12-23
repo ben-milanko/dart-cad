@@ -143,6 +143,88 @@ void main() {
     expect(h.steps.last.name, 'Cable');
   });
 
+  test('a bend across a piece leaves what is on it in place', () {
+    const fold = SheetFold(edge: 3, distance: 20);
+    // The hole is in the way of the bend until it moves.
+    expect(
+      () => bracket().build().part.addFold(fold).mesh(),
+      throwsA(isA<SheetMetalException>()),
+    );
+    var h = bracket().reshape(2, HoleShape(circleLoop(8, 20, 4)));
+    h = edit(h, (p) => p.addFold(fold));
+    expect((h.steps.last.id, h.steps.last.on), (5, 0));
+    final was = h.build();
+    h = h.edited(
+      was,
+      was.part.addFold(const SheetFold(edge: 2, distance: 11), parent: [0]),
+    );
+    // In the way too: the hole in the wall.
+    expect(h.build().errors.keys, [6]);
+    h = h.reshape(6, const FoldShape(SheetFold(edge: 2, distance: 6)));
+    expect(ids(h), [0, 1, 2, 3, 4, 5, 6]);
+
+    // What the bend turned up, and the hole on it.
+    final b = h.build();
+    for (final id in [2, 5]) {
+      final lines = b.outline(h.step(id));
+      expect(lines, hasLength(2));
+      expect(
+        lines.expand((l) => l).map((p) => p.z),
+        everyElement(isNonNegative),
+      );
+      expect(
+        lines[0].map((p) => p.z).reduce(math.max),
+        greaterThan(5),
+        reason: '$id stands up',
+      );
+      final (p, q) = (lines[0].first, lines[1].first);
+      expect((q - p).length, closeTo(2, 1e-9));
+    }
+
+    // Changed and removed through the part.
+    h = edit(h, (p) => p.copyWith(folds: [fold.copyWith(distance: 25)]));
+    expect((h.step(5).shape as FoldShape).fold.distance, 25);
+    h = edit(h, (p) => p.copyWith(folds: const []));
+    expect(ids(h), [0, 1, 2, 3, 4, 6]);
+
+    final again = SheetHistory.fromJson(jsonDecode(jsonEncode(h.toJson())));
+    expect(text(again.build().part), text(h.build().part));
+    // With a wall that has one already.
+    final whole = edit(
+      h,
+      (p) => p.addFlange(
+        const SheetFlange(
+          edge: 2,
+          length: 30,
+          startInset: 5,
+          endInset: 60,
+          folds: [SheetFold(edge: 2, distance: 10)],
+        ),
+      ),
+    );
+    expect(whole.steps.last.shape, isA<FoldShape>());
+    final bent = SheetHistory.of(plate().addFold(fold));
+    expect(bent.steps.last.shape, isA<FoldShape>());
+
+    // A bend left out stays on its line, until that goes.
+    var part = bent.suppress(1, true);
+    final sketch = part.build().part.sketchAt(const []);
+    final loops = sketch.loops().first.curves;
+    part = edit(part, (p) => p.withSketch(sketch));
+    expect((part.step(1).shape as FoldShape).fold.edge, 3);
+    final build = part.build();
+    final cut = build.part.sketchAt(const []);
+    expect(cut.loops().first.curves, loops);
+    expect(
+      part
+          .reshape(1, const FoldShape(SheetFold(edge: -1, distance: 5)))
+          .suppress(1, false)
+          .build()
+          .errors,
+      {1: 'The edge it was on is gone'},
+    );
+  });
+
   test('leaves out and puts back', () {
     var h = bracket();
     final whole = text(h.build().part);

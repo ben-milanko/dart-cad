@@ -281,20 +281,14 @@ bool isPlanViewport(CadViewport v) =>
 
 /// Where the sheet point (x, y) is in the model, for a plan view.
 (double, double) sheetToModel(CadViewport v, double x, double y) {
-  final u = (x - v.center.x) / v.scale + v.viewCenter.x;
-  final w = (y - v.center.y) / v.scale + v.viewCenter.y;
-  final c = math.cos(v.twist), s = math.sin(v.twist);
-  return (u * c + w * s + v.viewTarget.x, w * c - u * s + v.viewTarget.y);
+  final p = v.toModel(CadVec3(x, y));
+  return (p.x, p.y);
 }
 
 /// Where the model point (x, y) shows on the sheet, for a plan view.
 (double, double) modelToSheet(CadViewport v, double x, double y) {
-  final dx = x - v.viewTarget.x, dy = y - v.viewTarget.y;
-  final c = math.cos(v.twist), s = math.sin(v.twist);
-  return (
-    (dx * c - dy * s - v.viewCenter.x) * v.scale + v.center.x,
-    (dx * s + dy * c - v.viewCenter.y) * v.scale + v.center.y,
-  );
+  final p = v.toSheet(CadVec3(x, y));
+  return (p.x, p.y);
 }
 
 /// [v] with its view moved by (dx, dy) on the sheet.

@@ -1166,6 +1166,12 @@ abstract class AppLocalizations {
   /// **'Select a block that has attributes first.'**
   String get attributesNeedBlock;
 
+  /// Message when the DDEDIT command runs and no text is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a text first.'**
+  String get editNeedsText;
+
   /// Context menu item that moves the selection to the clipboard, and the Undo label for it.
   ///
   /// In en, this message translates to:
@@ -3061,6 +3067,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sheet metal toolbar'**
   String get sheetToolbar;
+
+  /// Menu during a command: a submenu of object snaps, used for the next point only.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap for next point'**
+  String get snapNextPoint;
+
+  /// Command line menu: copies the lines of the command history as text.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy history'**
+  String get copyHistory;
+
+  /// Button on the solids page: sketch on the clicked flat face and add what is drawn to the solid
+  ///
+  /// In en, this message translates to:
+  /// **'Add on face'**
+  String get solidFaceAdd;
+
+  /// Button on the solids page: sketch on the clicked flat face and cut what is drawn out of the solid
+  ///
+  /// In en, this message translates to:
+  /// **'Cut from face'**
+  String get solidFaceCut;
+
+  /// Beside the buttons that sketch on a face of a solid, while no flat face is picked
+  ///
+  /// In en, this message translates to:
+  /// **'Click a flat face to sketch on it.'**
+  String get solidPickFace;
+
+  /// Under a part of a solid that was sketched on a face which no longer exists
+  ///
+  /// In en, this message translates to:
+  /// **'The face this was sketched on is gone, so it stays where it was.'**
+  String get solidFaceGone;
+
+  /// Hint in the empty sketch that a solid is made from
+  ///
+  /// In en, this message translates to:
+  /// **'Draw one or more closed outlines.'**
+  String get solidSketchHint;
+
+  /// Sheet metal tool: bends a flat piece across along a line, set by its distance from an edge that the user clicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bend'**
+  String get sheetAddBend;
+
+  /// List entry: a bend across a piece of sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend {number}'**
+  String sheetBend(int number);
+
+  /// Number field: how far the bend line is from the edge it is measured from.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance from edge'**
+  String get sheetFromEdge;
 }
 
 class _AppLocalizationsDelegate

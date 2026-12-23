@@ -172,6 +172,7 @@
   "hintEditingBlock": "Modification du bloc {name}. Les changements apparaissent partout où il est placé.",
   "closeBlock": "Fermer le bloc",
   "attributesNeedBlock": "Sélectionnez d'abord un bloc qui a des attributs.",
+  "editNeedsText": "Sélectionnez d'abord un texte.",
   "cut": "Couper",
   "sheetMetal": "Tôlerie",
   "sheetNeedsOutline": "Sélectionnez d'abord un contour fermé. Les formes fermées à l'intérieur deviennent des trous.",
@@ -487,5 +488,15 @@
   "sheetPutBack": "Rétablir",
   "sheetFeatureMenu": "Options",
   "sheetOtherStep": "Non modifiable ici",
-  "sheetToolbar": "Barre d'outils de tôlerie"
+  "sheetToolbar": "Barre d'outils de tôlerie",
+  "snapNextPoint": "Accrochage pour le point suivant",
+  "copyHistory": "Copier l’historique",
+  "solidFaceAdd": "Ajouter sur la face",
+  "solidFaceCut": "Découper dans la face",
+  "solidPickFace": "Cliquez sur une face plane pour y dessiner une esquisse.",
+  "solidFaceGone": "La face sur laquelle ceci était esquissé n'existe plus ; l'élément reste donc où il était.",
+  "solidSketchHint": "Dessinez un ou plusieurs contours fermés.",
+  "sheetAddBend": "Ajouter un pli",
+  "sheetBend": "Pli {number}",
+  "sheetFromEdge": "Distance à l'arête"
 }

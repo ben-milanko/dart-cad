@@ -1943,4 +1943,14 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
     return 'ข้ามไป: $countString ชิ้นส่วนโลหะแผ่น ชิ้นส่วนที่กลับด้านหรือยืด และวัตถุอื่นนำมารวมไม่ได้';
   }
+
+  @override
+  String get noteSeenFromEdge =>
+      'หมุนมุมมองเล็กน้อย: ระนาบการเขียนถูกมองจากด้านขอบ';
+
+  @override
+  String get showAllLayers => 'แสดงเลเยอร์ทั้งหมด';
+
+  @override
+  String get hideAllLayers => 'ซ่อนเลเยอร์ทั้งหมด';
 }
