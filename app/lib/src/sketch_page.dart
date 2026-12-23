@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'named_sizes.dart';
 import 'part_widgets.dart';
 import 'sketch_model.dart';
 import 'sketch_view.dart';
@@ -440,6 +441,8 @@ class _SketchPageState extends State<SketchPage> {
                       // Taking the focus, so that a new size can be typed
                       // over at once.
                       key: ValueKey((c.id, _m.selected.contains(c.id))),
+                      formula: c.formula,
+                      onFormula: (typed) => _m.setFormula(c.id, typed),
                       autofocus: _m.selected.contains(c.id),
                     ),
                   ),
@@ -451,6 +454,7 @@ class _SketchPageState extends State<SketchPage> {
                 ],
               ),
             ),
+          NamedSizesButton(_m),
         ],
       ),
     );

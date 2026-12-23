@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -11,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
+import 'named_sizes.dart';
 import 'part_widgets.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
@@ -203,12 +202,16 @@ class _SolidsPageState extends State<SolidsPage> {
 
   Future<void> _openSketch(
     Sketch sketch, {
-    required bool Function(Sketch) finish,
+    required bool Function(Sketch, Parameters) finish,
     List<List<(double, double)>> ground = const [],
     bool starts = false,
   }) async {
     final on = _m.selected;
-    final model = SketchModel(sketch, unitsPerMm: unitsPerMm(_m.units));
+    final model = SketchModel(
+      sketch,
+      unitsPerMm: unitsPerMm(_m.units),
+      parameters: _m.parameters,
+    );
     if (starts) model.tool = SketchTool.rectangle;
     await Navigator.push(
       context,
@@ -217,7 +220,7 @@ class _SolidsPageState extends State<SolidsPage> {
           model: model,
           ground: ground,
           startHint: starts ? _l.solidSketchHint : null,
-          onFinish: (s) => finish(s) ? null : _m.error,
+          onFinish: (s) => finish(s, model.parameters) ? null : _m.error,
         ),
       ),
     );
@@ -225,14 +228,17 @@ class _SolidsPageState extends State<SolidsPage> {
     if (mounted && _m.error != null) _m.selected = on;
   }
 
-  void _newSketch() =>
-      _openSketch(Sketch.empty, finish: _m.addSketch, starts: true);
+  void _newSketch() => _openSketch(
+    Sketch.empty,
+    finish: (s, names) => _m.addSketch(s, parameters: names),
+    starts: true,
+  );
 
   void _editSketch() {
     final path = _m.selected!;
     _openSketch(
       _m.at(path).drawing,
-      finish: (s) => _m.applySketch(path, s),
+      finish: (s, names) => _m.applySketch(path, s, parameters: names),
       ground: _m.groundUnder(path),
     );
   }
@@ -242,7 +248,8 @@ class _SolidsPageState extends State<SolidsPage> {
     final (:frame, :sketch) = _m.shown[solid].sketchOn(face)!;
     _openSketch(
       sketch,
-      finish: (s) => _m.addOnFace(solid, face, frame, s, cut: cut),
+      finish: (s, names) =>
+          _m.addOnFace(solid, face, frame, s, cut: cut, parameters: names),
       ground: _m.groundOf(_m.shown[solid], face, frame),
       starts: true,
     );
@@ -513,6 +520,7 @@ class _Panel extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          NamedSizesButton(m),
           PanelHeader(l.solidAdd),
           Padding(
             padding: panelInsets(context),
@@ -741,19 +749,16 @@ class _Panel extends StatelessWidget {
     SolidFeature s,
     NumberFormat number,
   ) {
-    Widget field(
-      String label,
-      double value,
-      SolidFeature Function(double) apply,
-    ) => PanelNumber(
+    final numbers = s.numbers;
+    Widget field(String label, String name) => PanelNumber(
       label,
-      value,
-      (v) => m.update((_) => apply(v)),
+      numbers[name]!,
+      (v) => m.update((s) => s.withNumber(name, v)),
       key: ValueKey((label, path.join('.'), s.kind)),
+      formula: s.formulas[name],
+      onFormula: (typed) => m.setFormula(name, typed),
     );
     final l = appL10n(context);
-    const degree = math.pi / 180;
-    final p = s.position, r = s.rotation;
     return [
       if (s.face != null &&
           m.at(path.sublist(0, path.length - 1)).kind == SolidKind.subtraction)
@@ -764,55 +769,30 @@ class _Panel extends StatelessWidget {
           onChanged: (v) => m.update((_) => s.copyWith(through: v)),
         ),
       for (final size in SolidSize.values)
-        if (s.sizes[size] case final v?
-            when !(s.through && size == SolidSize.height))
-          field(
-            switch (size) {
-              SolidSize.length => l.propLength,
-              SolidSize.width => l.sheetWidth,
-              SolidSize.height => l.propHeight,
-              SolidSize.radius => l.propRadius,
-              SolidSize.topRadius => l.solidTopRadius,
-              SolidSize.tube => l.solidTubeRadius,
-              SolidSize.angle => l.propAngle,
-              SolidSize.distance => cadL10n(context).keywordDistance,
-              SolidSize.taper => cadL10n(context).keywordTaper,
-            },
-            size.isAngle ? v / degree : v,
-            (v) => s.copyWith(
-              sizes: {...s.sizes, size: size.isAngle ? v * degree : v},
-            ),
-          ),
+        if (s.sizes.containsKey(size) &&
+            !(s.through && size == SolidSize.height))
+          field(switch (size) {
+            SolidSize.length => l.propLength,
+            SolidSize.width => l.sheetWidth,
+            SolidSize.height => l.propHeight,
+            SolidSize.radius => l.propRadius,
+            SolidSize.topRadius => l.solidTopRadius,
+            SolidSize.tube => l.solidTubeRadius,
+            SolidSize.angle => l.propAngle,
+            SolidSize.distance => cadL10n(context).keywordDistance,
+            SolidSize.taper => cadL10n(context).keywordTaper,
+          }, size.name),
       // The first outline of a loft is at the bottom.
-      for (final (i, section) in s.sections.indexed.skip(1))
-        field(
-          '${l.propHeight} ${i + 1}',
-          section.height,
-          (v) => s.copyWith(
-            sections: [...s.sections]
-              ..[i] = (outline: section.outline, height: v),
-          ),
-        ),
+      for (var i = 1; i < s.sections.length; i++)
+        field('${l.propHeight} ${i + 1}', 'section$i'),
       // The face it is sketched on says where it is.
       if (s.face?.lost ?? true) ...[
-        field('X', p.x, (v) => s.copyWith(position: CadVec3(v, p.y, p.z))),
-        field('Y', p.y, (v) => s.copyWith(position: CadVec3(p.x, v, p.z))),
-        field('Z', p.z, (v) => s.copyWith(position: CadVec3(p.x, p.y, v))),
-        field(
-          '${l.propRotation} X',
-          r.x / degree,
-          (v) => s.copyWith(rotation: CadVec3(v * degree, r.y, r.z)),
-        ),
-        field(
-          '${l.propRotation} Y',
-          r.y / degree,
-          (v) => s.copyWith(rotation: CadVec3(r.x, v * degree, r.z)),
-        ),
-        field(
-          '${l.propRotation} Z',
-          r.z / degree,
-          (v) => s.copyWith(rotation: CadVec3(r.x, r.y, v * degree)),
-        ),
+        field('X', 'x'),
+        field('Y', 'y'),
+        field('Z', 'z'),
+        field('${l.propRotation} X', 'rotationX'),
+        field('${l.propRotation} Y', 'rotationY'),
+        field('${l.propRotation} Z', 'rotationZ'),
       ],
       if (!s.isOut)
         PanelRow(
