@@ -431,6 +431,7 @@ void main() {
     final c = controllerOf(t);
     expect(c, isNot(same(from)));
     await press(t, LogicalKeyboardKey.keyV);
+    c.commandInput('10,10');
     expect(c.entities, hasLength(1));
     expect(c.drawing.block('Door')?.entities, hasLength(1));
     expect(c.selection, hasLength(1));

@@ -334,6 +334,39 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get commandMove => 'Przesuń';
 
   @override
+  String get commandCut => 'Wytnij';
+
+  @override
+  String get commandCopyBase => 'Kopiuj z punktem bazowym';
+
+  @override
+  String get commandPaste => 'Wklej';
+
+  @override
+  String get commandPasteOriginal => 'Wklej we współrzędnych oryginału';
+
+  @override
+  String get keywordOriginal => 'Oryginał';
+
+  @override
+  String get noteClipboardEmpty => 'Nic nie skopiowano';
+
+  @override
+  String get helpCopyclip => 'Kopiuje obiekty do schowka';
+
+  @override
+  String get helpCutclip => 'Przenosi obiekty do schowka';
+
+  @override
+  String get helpCopybase => 'Kopiuje obiekty do schowka z punktem bazowym';
+
+  @override
+  String get helpPasteclip => 'Wkleja skopiowane obiekty przy wskaźniku';
+
+  @override
+  String get helpPasteorig => 'Wkleja skopiowane obiekty w pierwotnym miejscu';
+
+  @override
   String get commandCopy => 'Kopiuj';
 
   @override

@@ -335,6 +335,40 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String get commandMove => 'Перемістити';
 
   @override
+  String get commandCut => 'Вирізати';
+
+  @override
+  String get commandCopyBase => 'Копіювати з базовою точкою';
+
+  @override
+  String get commandPaste => 'Вставити';
+
+  @override
+  String get commandPasteOriginal => 'Вставити за вихідними координатами';
+
+  @override
+  String get keywordOriginal => 'Вихідне місце';
+
+  @override
+  String get noteClipboardEmpty => 'Нічого не скопійовано';
+
+  @override
+  String get helpCopyclip => 'Копіювання об’єктів у буфер обміну';
+
+  @override
+  String get helpCutclip => 'Переміщення об’єктів у буфер обміну';
+
+  @override
+  String get helpCopybase =>
+      'Копіювання об’єктів у буфер обміну з базовою точкою';
+
+  @override
+  String get helpPasteclip => 'Вставлення скопійованого біля вказівника';
+
+  @override
+  String get helpPasteorig => 'Вставлення скопійованого на вихідне місце';
+
+  @override
   String get commandCopy => 'Копіювати';
 
   @override

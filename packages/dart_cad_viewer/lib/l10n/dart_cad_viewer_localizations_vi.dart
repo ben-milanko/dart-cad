@@ -335,6 +335,39 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String get commandMove => 'Di chuyển';
 
   @override
+  String get commandCut => 'Cắt';
+
+  @override
+  String get commandCopyBase => 'Sao chép với điểm gốc';
+
+  @override
+  String get commandPaste => 'Dán';
+
+  @override
+  String get commandPasteOriginal => 'Dán vào tọa độ ban đầu';
+
+  @override
+  String get keywordOriginal => 'Vị trí gốc';
+
+  @override
+  String get noteClipboardEmpty => 'Chưa sao chép gì';
+
+  @override
+  String get helpCopyclip => 'Sao chép đối tượng vào bảng nhớ tạm';
+
+  @override
+  String get helpCutclip => 'Chuyển đối tượng vào bảng nhớ tạm';
+
+  @override
+  String get helpCopybase => 'Sao chép đối tượng vào bảng nhớ tạm với điểm gốc';
+
+  @override
+  String get helpPasteclip => 'Dán nội dung đã sao chép tại con trỏ';
+
+  @override
+  String get helpPasteorig => 'Dán nội dung đã sao chép vào vị trí ban đầu';
+
+  @override
   String get commandCopy => 'Sao chép';
 
   @override

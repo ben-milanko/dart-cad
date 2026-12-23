@@ -332,6 +332,39 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   String get commandMove => '移動';
 
   @override
+  String get commandCut => '切り取り';
+
+  @override
+  String get commandCopyBase => '基点コピー';
+
+  @override
+  String get commandPaste => '貼り付け';
+
+  @override
+  String get commandPasteOriginal => '元の座標に貼り付け';
+
+  @override
+  String get keywordOriginal => '元の位置';
+
+  @override
+  String get noteClipboardEmpty => '何もコピーされていません';
+
+  @override
+  String get helpCopyclip => 'オブジェクトをクリップボードにコピー';
+
+  @override
+  String get helpCutclip => 'オブジェクトをクリップボードに移動';
+
+  @override
+  String get helpCopybase => '基点を指定してオブジェクトをクリップボードにコピー';
+
+  @override
+  String get helpPasteclip => 'コピーしたものをポインタの位置に貼り付け';
+
+  @override
+  String get helpPasteorig => 'コピーしたものを元の位置に貼り付け';
+
+  @override
   String get commandCopy => '複写';
 
   @override
