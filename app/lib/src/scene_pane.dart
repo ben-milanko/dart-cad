@@ -129,7 +129,7 @@ class ViewBar extends StatelessWidget {
     }
 
     return ListenableBuilder(
-      listenable: Listenable.merge([scene]),
+      listenable: Listenable.merge([scene?.settings]),
       builder: (context, _) {
         final style = scene?.style ?? CadViewStyle.wireframe;
         return FloatingBar(
