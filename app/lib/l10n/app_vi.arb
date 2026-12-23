@@ -5,7 +5,7 @@
   "openDrawing": "Mở bản vẽ",
   "newDrawing": "Bản vẽ mới",
   "dropHint": "hoặc thả tệp vào đây · {shortcut}",
-  "supportedFormats": "DWG R13–2018, DXF, DGN V7 và V8, PDF",
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 và V8, STEP, PDF",
   "recentFiles": "Gần đây",
   "clearRecent": "Xóa",
   "removeFromList": "Xóa khỏi danh sách",
@@ -34,10 +34,10 @@
   "couldNotReadMoved": "Không thể đọc {name}. Tệp có thể đã bị di chuyển hoặc xóa.",
   "partsUnreadable": "{count, plural, other{Không đọc được một phần bản vẽ này ({count} lỗi). Xem thông tin bản vẽ.}}",
   "openFailed": "{name}: {message}",
-  "notADrawing": "Không phải tệp DWG, DXF, DGN hoặc PDF",
+  "notADrawing": "Không phải tệp DWG, DXF, DGN, STEP hoặc PDF",
   "couldNotRead": "Không thể đọc {name}: {error}",
   "opening": "Đang mở {name}…",
-  "dropToOpen": "Thả tệp DWG, DXF, DGN hoặc PDF để mở",
+  "dropToOpen": "Thả tệp DWG, DXF, DGN, STEP hoặc PDF để mở",
   "info": "Thông tin",
   "dismiss": "Đóng",
   "repeatCommand": "Lặp lại {command}",
@@ -689,5 +689,7 @@
   "viewportsOnLayout": "Mở một bố cục để xem các khung nhìn của nó.",
   "viewportShowAll": "Hiện toàn bộ mô hình",
   "viewportWorkInside": "Làm việc bên trong",
-  "ribbonViews2d": "Hình chiếu 2D"
+  "ribbonViews2d": "Hình chiếu 2D",
+  "stepAdd": "Thêm tệp STEP",
+  "stepFileType": "Tệp STEP"
 }

@@ -5,7 +5,7 @@
   "openDrawing": "Open drawing",
   "newDrawing": "New drawing",
   "dropHint": "or drop a file here · {shortcut}",
-  "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8, PDF",
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8, STEP, PDF",
   "recentFiles": "Recent",
   "clearRecent": "Clear",
   "removeFromList": "Remove from list",
@@ -34,10 +34,10 @@
   "couldNotReadMoved": "Could not read {name}. It may have been moved or deleted.",
   "partsUnreadable": "{count, plural, =1{Parts of this drawing could not be read (1 error). See drawing info.} other{Parts of this drawing could not be read ({count} errors). See drawing info.}}",
   "openFailed": "{name}: {message}",
-  "notADrawing": "Not a DWG, DXF, DGN or PDF file",
+  "notADrawing": "Not a DWG, DXF, DGN, STEP or PDF file",
   "couldNotRead": "Could not read {name}: {error}",
   "opening": "Opening {name}…",
-  "dropToOpen": "Drop a DWG, DXF, DGN or PDF file to open it",
+  "dropToOpen": "Drop a DWG, DXF, DGN, STEP or PDF file to open it",
   "info": "Info",
   "dismiss": "Dismiss",
   "repeatCommand": "Repeat {command}",
@@ -689,5 +689,7 @@
   "viewportsNoMatch": "No viewport matches.",
   "viewportsOnLayout": "Open a layout to see its viewports.",
   "viewportShowAll": "Show all of the model",
-  "viewportWorkInside": "Work inside"
+  "viewportWorkInside": "Work inside",
+  "stepAdd": "Add a STEP file",
+  "stepFileType": "STEP files"
 }
