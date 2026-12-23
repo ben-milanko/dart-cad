@@ -1,7 +1,10 @@
+import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart';
+import 'package:dartcad/src/command_line.dart';
 import 'package:dartcad/src/part_widgets.dart';
+import 'package:dartcad/src/properties_panel.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/sketch_page.dart';
 import 'package:dartcad/src/sketch_view.dart';
@@ -20,14 +23,16 @@ Future<bool> _cmd(
   WidgetTester t,
   LogicalKeyboardKey key, {
   bool shift = false,
+  PhysicalKeyboardKey? physical,
 }) async {
   await t.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
   if (shift) await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
   final taken = await t.sendKeyDownEvent(
     key,
     character: key.keyLabel.toLowerCase(),
+    physicalKey: physical,
   );
-  await t.sendKeyUpEvent(key);
+  await t.sendKeyUpEvent(key, physicalKey: physical);
   if (shift) await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
   await t.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
   await settle(t);
@@ -50,6 +55,76 @@ void main() {
     await _cmd(t, LogicalKeyboardKey.keyN);
     expect(find.byType(CadView), findsOne);
   }, variant: _mac);
+
+  testWidgets('Cmd zooms, opens Properties and changes tab', (t) async {
+    final c = await newDrawing(t);
+    final scale = c.scale;
+    await _cmd(t, LogicalKeyboardKey.equal);
+    expect(c.scale, closeTo(scale * 1.25, 1e-6));
+    await _cmd(
+      t,
+      LogicalKeyboardKey.add,
+      shift: true,
+      physical: PhysicalKeyboardKey.equal,
+    );
+    expect(c.scale, closeTo(scale * 1.25 * 1.25, 1e-6));
+    await _cmd(t, LogicalKeyboardKey.minus);
+    expect(c.scale, closeTo(scale * 1.25, 1e-6));
+    c.addEntities([
+      CadLine(c.newProps, start: const CadVec3(0, 0), end: const CadVec3(9, 9)),
+    ], label: 'x');
+    c.zoomExtents();
+    final fitted = c.scale;
+    await _cmd(t, LogicalKeyboardKey.minus);
+    await _cmd(t, LogicalKeyboardKey.digit0);
+    expect(c.scale, closeTo(fitted, 1e-6));
+
+    final open = find.byType(PropertiesPanel).evaluate().length;
+    await _cmd(t, LogicalKeyboardKey.digit1);
+    expect(find.byType(PropertiesPanel).evaluate().length, isNot(open));
+
+    await _cmd(t, LogicalKeyboardKey.keyN);
+    CadViewController shown() =>
+        t.widget<CadView>(find.byType(CadView)).controller;
+    expect(shown(), isNot(c));
+    await _cmd(
+      t,
+      LogicalKeyboardKey.braceLeft,
+      shift: true,
+      physical: PhysicalKeyboardKey.bracketLeft,
+    );
+    expect(shown(), c);
+    await _cmd(t, LogicalKeyboardKey.bracketRight, shift: true);
+    expect(shown(), isNot(c));
+  }, variant: _mac);
+
+  testWidgets('function keys and Escape work with the focus elsewhere', (
+    t,
+  ) async {
+    final c = await newDrawing(t);
+    final field = find.descendant(
+      of: find.byType(CommandLine),
+      matching: find.byType(TextField),
+    );
+    await t.tap(field);
+    await t.pump();
+    final ortho = c.orthoOn, snap = c.osnapOn;
+    await t.sendKeyEvent(LogicalKeyboardKey.f8);
+    await t.sendKeyEvent(LogicalKeyboardKey.f3);
+    expect(c.orthoOn, !ortho);
+    expect(c.osnapOn, !snap);
+
+    // Nothing is typed into and the drawing hasn't the focus.
+    c.runCommand('LINE');
+    FocusScope.of(t.element(field))
+        .requestFocus(Focus.of(t.element(find.byTooltip('Undo (Ctrl+Z)'))));
+    await t.pump();
+    await t.sendKeyEvent(LogicalKeyboardKey.f8);
+    expect(c.orthoOn, ortho);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pump();
+    expect(c.command, isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('tips and menus of a drawing show the keys of a Mac', (t) async {
     await newDrawing(t);

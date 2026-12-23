@@ -1081,6 +1081,15 @@ class _ViewerPageState extends State<ViewerPage>
       for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
       for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
       'BACKGROUND': _editBackgrounds,
+      for (final n in ['LAYER', 'LA']) n: () => _openPanel('layers'),
+      for (final n in ['PROPERTIES', 'PROPS', 'PR', 'MO', 'CH'])
+        n: () => _openPanel('properties'),
+      for (final n in ['NEW', 'QNEW']) n: _newDrawing,
+      'OPEN': _pick,
+      for (final n in ['REGEN', 'RE', 'REGENALL', 'REA']) n: c.regenerate,
+      for (final n in ['SAVE', 'QSAVE']) n: _save,
+      'SAVEAS': _saveAs,
+      'CLOSE': _closeTab,
       // AutoCAD's names, old and new.
       for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
         name: _editAttributes,
@@ -2168,6 +2177,36 @@ class _ViewerPageState extends State<ViewerPage>
 
   void _focusCanvas() => _canvasFocus.requestFocus();
 
+  /// The function keys do the same wherever the focus is, and Escape gives up
+  /// what is going on in the drawing from anywhere but a text field.
+  bool _drawingKey(KeyEvent e) {
+    final c = _controller;
+    final keys = HardwareKeyboard.instance;
+    if (e is! KeyDownEvent ||
+        c == null ||
+        _sketching?.sketch != null ||
+        keys.isControlPressed ||
+        keys.isMetaPressed ||
+        keys.isAltPressed) {
+      return false;
+    }
+    if (toggleAidByKey(c, e.logicalKey)) return true;
+    final line = _tab?.commandLine.currentState;
+    if (e.logicalKey == LogicalKeyboardKey.f2) {
+      return line?.handleKey(e) ?? false;
+    }
+    if (e.logicalKey != LogicalKeyboardKey.escape || _inTextField()) {
+      return false;
+    }
+    final used =
+        (line?.handleKey(e) ?? false) ||
+        _scene != null &&
+            (_editing!.handleKey(e) || _solidEditing!.handleKey(e));
+    if (!used) c.cancel();
+    _focusCanvas();
+    return true;
+  }
+
   /// Letters and digits go to the command line from anywhere but a text
   /// field: a list or a button in a panel keeps the focus once it is used.
   KeyEventResult _onPageKey(FocusNode node, KeyEvent e) {
@@ -2177,6 +2216,7 @@ class _ViewerPageState extends State<ViewerPage>
         (_tab?.commandLine.currentState?.handleErase(e) ?? false)) {
       return KeyEventResult.handled;
     }
+    if (_drawingKey(e)) return KeyEventResult.handled;
     if (e is! KeyDownEvent ||
         _controller == null ||
         _compact ||
@@ -3282,6 +3322,9 @@ class _ViewerPageState extends State<ViewerPage>
   /// What the button for panels shows and hides together, the first in front.
   static const _sidePanels = {'layers', 'properties'};
 
+  /// Shows the side panel [id], in front of any other.
+  void _openPanel(String id) => _compact ? _toggleLayers(true) : _dock.show(id);
+
   /// Whether the tree of parts was asked for in a narrow window, where it
   /// would leave little of the drawing beside the other panels.
   bool _partsAsked = false;
@@ -3837,6 +3880,39 @@ class _ViewerPageState extends State<ViewerPage>
         const SingleActivator(LogicalKeyboardKey.keyF, control: true): _find,
         const _DrawingKey(LogicalKeyboardKey.keyV, meta: true): _paste,
         const _DrawingKey(LogicalKeyboardKey.keyV, control: true): _paste,
+        // Safari's and Finder's keys for the tab before and after.
+        for (final (key, by) in const [
+          (LogicalKeyboardKey.bracketLeft, -1),
+          (LogicalKeyboardKey.braceLeft, -1),
+          (LogicalKeyboardKey.bracketRight, 1),
+          (LogicalKeyboardKey.braceRight, 1),
+        ])
+          SingleActivator(key, meta: true, shift: true): () => _stepTab(by),
+        if (c != null && !compact)
+          ...onShortcut(
+            LogicalKeyboardKey.digit1,
+            _panelAction('properties').run,
+          ),
+        // A browser zooms the page with these.
+        if (c != null && !kIsWeb) ...{
+          for (final key in const [
+            LogicalKeyboardKey.equal,
+            LogicalKeyboardKey.add,
+            LogicalKeyboardKey.numpadAdd,
+          ])
+            for (final shift in const [false, true])
+              ...onShortcut(key, () => _zoom(c, 1.25), shift: shift),
+          for (final key in const [
+            LogicalKeyboardKey.minus,
+            LogicalKeyboardKey.numpadSubtract,
+          ])
+            ...onShortcut(key, () => _zoom(c, 0.8)),
+          for (final key in const [
+            LogicalKeyboardKey.digit0,
+            LogicalKeyboardKey.numpad0,
+          ])
+            ...onShortcut(key, () => _zoomExtents(c)),
+        },
       },
       child: Focus(
         canRequestFocus: false,

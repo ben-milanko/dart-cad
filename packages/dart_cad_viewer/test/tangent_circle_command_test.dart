@@ -53,6 +53,23 @@ void _is(CadViewController c, double x, double y, double r) {
 }
 
 void main() {
+  test('CIRCLE offers the last radius for Enter', () {
+    final c = _ctl();
+    _type(c, ['CIRCLE', '100,100']);
+    expect(c.command!.prompt, isNot(contains('<')));
+    c.enter();
+    expect(c.command, isNull);
+    expect(c.entities.whereType<CadCircle>(), isEmpty);
+
+    _type(c, ['CIRCLE', '100,100', '7']);
+    _type(c, ['CIRCLE', '200,100']);
+    expect(c.command!.prompt, contains('<7'));
+    c.enter();
+    expect(c.command, isNull);
+    final made = c.entities.whereType<CadCircle>().last;
+    expect((made.center.x, made.radius), (200, 7));
+  });
+
   test('two objects and a radius', () {
     final c = _ctl();
     _type(c, ['C', 'T']);
