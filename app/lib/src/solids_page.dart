@@ -5,6 +5,7 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -353,6 +354,7 @@ class _SolidsPageState extends State<SolidsPage> {
       onUndo: _m.canUndo ? _m.undo : null,
       onRedo: _m.canRedo ? _m.redo : null,
       onSave: _save,
+      onOpen: _open,
       onTap: _tapped,
       contextItems: (at) {
         final face = _view.faceAt(at);
@@ -364,8 +366,18 @@ class _SolidsPageState extends State<SolidsPage> {
         return _solidItems(context, _m, _view);
       },
       menu: [
-        PartMenuItem(Icons.folder_open, l.solidOpen, _open),
-        PartMenuItem(Icons.save_outlined, l.solidSave, any ? _save : null),
+        PartMenuItem(
+          Icons.folder_open,
+          l.solidOpen,
+          _open,
+          shortcut: LogicalKeyboardKey.keyO,
+        ),
+        PartMenuItem(
+          Icons.save_outlined,
+          l.solidSave,
+          any ? _save : null,
+          shortcut: LogicalKeyboardKey.keyS,
+        ),
         const Divider(height: 1),
         PartMenuItem(
           Icons.architecture,
