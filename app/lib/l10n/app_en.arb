@@ -2276,8 +2276,148 @@
   "@sheetOtherStep": {
     "description": "Note under a feature that came from another program and is only listed."
   },
-  "sheetToolbar": "Sheet metal toolbar",
-  "@sheetToolbar": {
-    "description": "3D menu item that shows or hides the strip of sheet metal tools."
+  "ribbonHome": "Home",
+  "@ribbonHome": {
+    "description": "Ribbon tab with the drawing and editing tools used most (AutoCAD: Home)."
+  },
+  "ribbonInsert": "Insert",
+  "@ribbonInsert": {
+    "description": "Ribbon tab for blocks and imported files (AutoCAD: Insert)."
+  },
+  "ribbonAnnotate": "Annotate",
+  "@ribbonAnnotate": {
+    "description": "Ribbon tab and group for text, dimensions and leaders (AutoCAD: Annotate)."
+  },
+  "ribbonView": "View",
+  "@ribbonView": {
+    "description": "Ribbon tab for zooming, view directions and visual styles."
+  },
+  "ribbonOutput": "Output",
+  "@ribbonOutput": {
+    "description": "Ribbon tab for printing, saving and exporting (AutoCAD: Output)."
+  },
+  "ribbonLayout": "Layout",
+  "@ribbonLayout": {
+    "description": "Ribbon tab shown while a paper layout is open."
+  },
+  "ribbonBlock": "Block editor",
+  "@ribbonBlock": {
+    "description": "Ribbon tab shown while a block definition is edited."
+  },
+  "ribbonCollapse": "Collapse the ribbon",
+  "@ribbonCollapse": {
+    "description": "Tooltip of the button that folds the ribbon away to its tabs."
+  },
+  "ribbonExpand": "Expand the ribbon",
+  "@ribbonExpand": {
+    "description": "Tooltip of the button that brings the folded ribbon back."
+  },
+  "ribbonSelection": "Selection",
+  "@ribbonSelection": {
+    "description": "Ribbon group of tools that select, hide and isolate objects."
+  },
+  "ribbonUtilities": "Utilities",
+  "@ribbonUtilities": {
+    "description": "Ribbon group of tools that measure and list objects."
+  },
+  "ribbonClipboard": "Clipboard",
+  "@ribbonClipboard": {
+    "description": "Ribbon group with Cut, Copy and Paste."
+  },
+  "ribbonMarkup": "Markup",
+  "@ribbonMarkup": {
+    "description": "Ribbon group with leaders, revision clouds and hatches."
+  },
+  "ribbonCombine": "Combine",
+  "@ribbonCombine": {
+    "description": "Ribbon group that joins, subtracts and intersects 3D solids."
+  },
+  "ribbonEdges": "Edges",
+  "@ribbonEdges": {
+    "description": "Ribbon group that rounds and bevels the edges of 3D solids."
+  },
+  "ribbonNavigate": "Navigate",
+  "@ribbonNavigate": {
+    "description": "Ribbon group with zoom, pan and orbit."
+  },
+  "ribbonViewports": "Viewports",
+  "@ribbonViewports": {
+    "description": "Ribbon group with the tools for viewports on a layout."
+  },
+  "toolPolarArray": "Polar array",
+  "@toolPolarArray": {
+    "description": "Tool that copies objects around a center (AutoCAD: ARRAYPOLAR)."
+  },
+  "toolDimLinear": "Linear",
+  "@toolDimLinear": {
+    "description": "Tool for a horizontal or vertical dimension (AutoCAD: DIMLINEAR)."
+  },
+  "toolDimAligned": "Aligned",
+  "@toolDimAligned": {
+    "description": "Tool for a dimension aligned to two points (AutoCAD: DIMALIGNED)."
+  },
+  "toolDimOrdinate": "Ordinate",
+  "@toolDimOrdinate": {
+    "description": "Tool for the X or Y coordinate of a point as a dimension (AutoCAD: DIMORDINATE)."
+  },
+  "toolDimContinue": "Continue",
+  "@toolDimContinue": {
+    "description": "Tool for dimensions in a row from the last one (AutoCAD: DIMCONTINUE)."
+  },
+  "toolDimBaseline": "Baseline",
+  "@toolDimBaseline": {
+    "description": "Tool for dimensions from the same start as the last one (AutoCAD: DIMBASELINE)."
+  },
+  "toolLayerIsolate": "Isolate layers",
+  "@toolLayerIsolate": {
+    "description": "Tool that shows only the layers of the picked objects (AutoCAD: LAYISO)."
+  },
+  "toolLayerRestore": "Restore layers",
+  "@toolLayerRestore": {
+    "description": "Tool that brings back the layers that were isolated away (AutoCAD: LAYUNISO)."
+  },
+  "toolLayerOff": "Turn off layers",
+  "@toolLayerOff": {
+    "description": "Tool that turns off the layers of the picked objects (AutoCAD: LAYOFF)."
+  },
+  "toolCopyClip": "Copy to clipboard",
+  "@toolCopyClip": {
+    "description": "Tool that copies the selected objects to the clipboard, unlike the Copy command."
+  },
+  "toolList": "List",
+  "@toolList": {
+    "description": "Tool that tells the layer, position and size of objects (AutoCAD: LIST)."
+  },
+  "toolCoordinates": "Coordinates",
+  "@toolCoordinates": {
+    "description": "Tool that tells the coordinates of a point (AutoCAD: ID)."
+  },
+  "toolFind": "Find",
+  "@toolFind": {
+    "description": "Tool that finds text in the drawing."
+  },
+  "toolNewLayout": "New layout",
+  "@toolNewLayout": {
+    "description": "Tool that adds a paper layout."
+  },
+  "toolModelSpace": "Model in viewport",
+  "@toolModelSpace": {
+    "description": "Tool to work on the model through a viewport of the layout (AutoCAD: MSPACE)."
+  },
+  "toolFilletEdge": "Fillet edge",
+  "@toolFilletEdge": {
+    "description": "Tool that rounds an edge of a solid (AutoCAD: FILLETEDGE)."
+  },
+  "toolChamferEdge": "Chamfer edge",
+  "@toolChamferEdge": {
+    "description": "Tool that bevels an edge of a solid (AutoCAD: CHAMFEREDGE)."
+  },
+  "ribbonBends": "Bends",
+  "@ribbonBends": {
+    "description": "Ribbon group of the sheet metal tools that bend the sheet: flange, hem, jog, corners."
+  },
+  "ribbonCutouts": "Holes and stamps",
+  "@ribbonCutouts": {
+    "description": "Ribbon group of the sheet metal tools that cut or press the sheet: holes, stamps, louvres."
   }
 }

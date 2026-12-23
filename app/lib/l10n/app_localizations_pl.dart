@@ -1784,5 +1784,110 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sheetOtherStep => 'Nie można tu zmienić';
 
   @override
-  String get sheetToolbar => 'Pasek narzędzi blach';
+  String get ribbonHome => 'Główne';
+
+  @override
+  String get ribbonInsert => 'Wstaw';
+
+  @override
+  String get ribbonAnnotate => 'Opisy';
+
+  @override
+  String get ribbonView => 'Widok';
+
+  @override
+  String get ribbonOutput => 'Wyjście';
+
+  @override
+  String get ribbonLayout => 'Układ';
+
+  @override
+  String get ribbonBlock => 'Edytor bloków';
+
+  @override
+  String get ribbonCollapse => 'Zwiń wstążkę';
+
+  @override
+  String get ribbonExpand => 'Rozwiń wstążkę';
+
+  @override
+  String get ribbonSelection => 'Wybór';
+
+  @override
+  String get ribbonUtilities => 'Narzędzia';
+
+  @override
+  String get ribbonClipboard => 'Schowek';
+
+  @override
+  String get ribbonMarkup => 'Oznaczenia';
+
+  @override
+  String get ribbonCombine => 'Połącz';
+
+  @override
+  String get ribbonEdges => 'Krawędzie';
+
+  @override
+  String get ribbonNavigate => 'Nawigacja';
+
+  @override
+  String get ribbonViewports => 'Rzutnie';
+
+  @override
+  String get toolPolarArray => 'Szyk kołowy';
+
+  @override
+  String get toolDimLinear => 'Liniowy';
+
+  @override
+  String get toolDimAligned => 'Wyrównany';
+
+  @override
+  String get toolDimOrdinate => 'Współrzędna';
+
+  @override
+  String get toolDimContinue => 'Szeregowy';
+
+  @override
+  String get toolDimBaseline => 'Od bazy';
+
+  @override
+  String get toolLayerIsolate => 'Izoluj warstwy';
+
+  @override
+  String get toolLayerRestore => 'Przywróć warstwy';
+
+  @override
+  String get toolLayerOff => 'Wyłącz warstwy';
+
+  @override
+  String get toolCopyClip => 'Kopiuj do schowka';
+
+  @override
+  String get toolList => 'Lista';
+
+  @override
+  String get toolCoordinates => 'Współrzędne';
+
+  @override
+  String get toolFind => 'Znajdź';
+
+  @override
+  String get toolNewLayout => 'Nowy układ';
+
+  @override
+  String get toolModelSpace => 'Model w rzutni';
+
+  @override
+  String get toolFilletEdge => 'Zaokrąglij krawędź';
+
+  @override
+  String get toolChamferEdge => 'Fazuj krawędź';
+
+  @override
+  String get ribbonBends => 'Gięcia';
+
+  @override
+  String get ribbonCutouts => 'Otwory i przetłoczenia';
 }

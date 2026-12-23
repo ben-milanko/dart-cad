@@ -1773,5 +1773,110 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sheetOtherStep => 'Não pode ser alterado aqui';
 
   @override
-  String get sheetToolbar => 'Barra de chapa metálica';
+  String get ribbonHome => 'Início';
+
+  @override
+  String get ribbonInsert => 'Inserir';
+
+  @override
+  String get ribbonAnnotate => 'Anotar';
+
+  @override
+  String get ribbonView => 'Exibir';
+
+  @override
+  String get ribbonOutput => 'Saída';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Editor de blocos';
+
+  @override
+  String get ribbonCollapse => 'Recolher a faixa de opções';
+
+  @override
+  String get ribbonExpand => 'Expandir a faixa de opções';
+
+  @override
+  String get ribbonSelection => 'Seleção';
+
+  @override
+  String get ribbonUtilities => 'Utilitários';
+
+  @override
+  String get ribbonClipboard => 'Área de transferência';
+
+  @override
+  String get ribbonMarkup => 'Marcação';
+
+  @override
+  String get ribbonCombine => 'Combinar';
+
+  @override
+  String get ribbonEdges => 'Arestas';
+
+  @override
+  String get ribbonNavigate => 'Navegar';
+
+  @override
+  String get ribbonViewports => 'Janelas de visualização';
+
+  @override
+  String get toolPolarArray => 'Matriz polar';
+
+  @override
+  String get toolDimLinear => 'Linear';
+
+  @override
+  String get toolDimAligned => 'Alinhada';
+
+  @override
+  String get toolDimOrdinate => 'Ordenada';
+
+  @override
+  String get toolDimContinue => 'Contínua';
+
+  @override
+  String get toolDimBaseline => 'Linha de base';
+
+  @override
+  String get toolLayerIsolate => 'Isolar camadas';
+
+  @override
+  String get toolLayerRestore => 'Restaurar camadas';
+
+  @override
+  String get toolLayerOff => 'Desativar camadas';
+
+  @override
+  String get toolCopyClip => 'Copiar para a área de transferência';
+
+  @override
+  String get toolList => 'Lista';
+
+  @override
+  String get toolCoordinates => 'Coordenadas';
+
+  @override
+  String get toolFind => 'Localizar';
+
+  @override
+  String get toolNewLayout => 'Novo layout';
+
+  @override
+  String get toolModelSpace => 'Modelo na janela';
+
+  @override
+  String get toolFilletEdge => 'Arredondar aresta';
+
+  @override
+  String get toolChamferEdge => 'Chanfrar aresta';
+
+  @override
+  String get ribbonBends => 'Dobras';
+
+  @override
+  String get ribbonCutouts => 'Furos e estampos';
 }

@@ -1789,5 +1789,110 @@ class AppLocalizationsUk extends AppLocalizations {
   String get sheetOtherStep => 'Тут змінити не можна';
 
   @override
-  String get sheetToolbar => 'Панель листового металу';
+  String get ribbonHome => 'Головна';
+
+  @override
+  String get ribbonInsert => 'Вставлення';
+
+  @override
+  String get ribbonAnnotate => 'Анотації';
+
+  @override
+  String get ribbonView => 'Вигляд';
+
+  @override
+  String get ribbonOutput => 'Виведення';
+
+  @override
+  String get ribbonLayout => 'Аркуш';
+
+  @override
+  String get ribbonBlock => 'Редактор блоків';
+
+  @override
+  String get ribbonCollapse => 'Згорнути стрічку';
+
+  @override
+  String get ribbonExpand => 'Розгорнути стрічку';
+
+  @override
+  String get ribbonSelection => 'Вибір';
+
+  @override
+  String get ribbonUtilities => 'Утиліти';
+
+  @override
+  String get ribbonClipboard => 'Буфер обміну';
+
+  @override
+  String get ribbonMarkup => 'Позначки';
+
+  @override
+  String get ribbonCombine => 'Об’єднати';
+
+  @override
+  String get ribbonEdges => 'Кромки';
+
+  @override
+  String get ribbonNavigate => 'Навігація';
+
+  @override
+  String get ribbonViewports => 'Видові екрани';
+
+  @override
+  String get toolPolarArray => 'Круговий масив';
+
+  @override
+  String get toolDimLinear => 'Лінійний';
+
+  @override
+  String get toolDimAligned => 'Паралельний';
+
+  @override
+  String get toolDimOrdinate => 'Ординатний';
+
+  @override
+  String get toolDimContinue => 'Ланцюг';
+
+  @override
+  String get toolDimBaseline => 'Від бази';
+
+  @override
+  String get toolLayerIsolate => 'Ізолювати шари';
+
+  @override
+  String get toolLayerRestore => 'Відновити шари';
+
+  @override
+  String get toolLayerOff => 'Вимкнути шари';
+
+  @override
+  String get toolCopyClip => 'Копіювати в буфер';
+
+  @override
+  String get toolList => 'Список';
+
+  @override
+  String get toolCoordinates => 'Координати';
+
+  @override
+  String get toolFind => 'Знайти';
+
+  @override
+  String get toolNewLayout => 'Новий аркуш';
+
+  @override
+  String get toolModelSpace => 'Модель у видовому екрані';
+
+  @override
+  String get toolFilletEdge => 'Заокруглити кромку';
+
+  @override
+  String get toolChamferEdge => 'Фаска на кромці';
+
+  @override
+  String get ribbonBends => 'Згини';
+
+  @override
+  String get ribbonCutouts => 'Отвори та штампування';
 }

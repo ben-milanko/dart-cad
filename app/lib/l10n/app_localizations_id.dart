@@ -1753,5 +1753,110 @@ class AppLocalizationsId extends AppLocalizations {
   String get sheetOtherStep => 'Tidak dapat diubah di sini';
 
   @override
-  String get sheetToolbar => 'Bilah alat pelat logam';
+  String get ribbonHome => 'Beranda';
+
+  @override
+  String get ribbonInsert => 'Sisipkan';
+
+  @override
+  String get ribbonAnnotate => 'Anotasi';
+
+  @override
+  String get ribbonView => 'Tampilan';
+
+  @override
+  String get ribbonOutput => 'Keluaran';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Editor blok';
+
+  @override
+  String get ribbonCollapse => 'Ciutkan pita';
+
+  @override
+  String get ribbonExpand => 'Luaskan pita';
+
+  @override
+  String get ribbonSelection => 'Seleksi';
+
+  @override
+  String get ribbonUtilities => 'Utilitas';
+
+  @override
+  String get ribbonClipboard => 'Papan klip';
+
+  @override
+  String get ribbonMarkup => 'Markah';
+
+  @override
+  String get ribbonCombine => 'Gabungkan';
+
+  @override
+  String get ribbonEdges => 'Tepi';
+
+  @override
+  String get ribbonNavigate => 'Navigasi';
+
+  @override
+  String get ribbonViewports => 'Viewport';
+
+  @override
+  String get toolPolarArray => 'Larik polar';
+
+  @override
+  String get toolDimLinear => 'Linear';
+
+  @override
+  String get toolDimAligned => 'Sejajar';
+
+  @override
+  String get toolDimOrdinate => 'Ordinat';
+
+  @override
+  String get toolDimContinue => 'Lanjutkan';
+
+  @override
+  String get toolDimBaseline => 'Garis dasar';
+
+  @override
+  String get toolLayerIsolate => 'Isolasi lapisan';
+
+  @override
+  String get toolLayerRestore => 'Pulihkan lapisan';
+
+  @override
+  String get toolLayerOff => 'Matikan lapisan';
+
+  @override
+  String get toolCopyClip => 'Salin ke papan klip';
+
+  @override
+  String get toolList => 'Daftar';
+
+  @override
+  String get toolCoordinates => 'Koordinat';
+
+  @override
+  String get toolFind => 'Cari';
+
+  @override
+  String get toolNewLayout => 'Layout baru';
+
+  @override
+  String get toolModelSpace => 'Model di viewport';
+
+  @override
+  String get toolFilletEdge => 'Fillet tepi';
+
+  @override
+  String get toolChamferEdge => 'Chamfer tepi';
+
+  @override
+  String get ribbonBends => 'Tekukan';
+
+  @override
+  String get ribbonCutouts => 'Lubang dan cetakan';
 }

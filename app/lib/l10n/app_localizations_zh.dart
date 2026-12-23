@@ -1718,7 +1718,112 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetOtherStep => '无法在此更改';
 
   @override
-  String get sheetToolbar => '钣金工具栏';
+  String get ribbonHome => '默认';
+
+  @override
+  String get ribbonInsert => '插入';
+
+  @override
+  String get ribbonAnnotate => '注释';
+
+  @override
+  String get ribbonView => '视图';
+
+  @override
+  String get ribbonOutput => '输出';
+
+  @override
+  String get ribbonLayout => '布局';
+
+  @override
+  String get ribbonBlock => '块编辑器';
+
+  @override
+  String get ribbonCollapse => '折叠功能区';
+
+  @override
+  String get ribbonExpand => '展开功能区';
+
+  @override
+  String get ribbonSelection => '选择';
+
+  @override
+  String get ribbonUtilities => '实用工具';
+
+  @override
+  String get ribbonClipboard => '剪贴板';
+
+  @override
+  String get ribbonMarkup => '标记';
+
+  @override
+  String get ribbonCombine => '组合';
+
+  @override
+  String get ribbonEdges => '边';
+
+  @override
+  String get ribbonNavigate => '导航';
+
+  @override
+  String get ribbonViewports => '视口';
+
+  @override
+  String get toolPolarArray => '环形阵列';
+
+  @override
+  String get toolDimLinear => '线性';
+
+  @override
+  String get toolDimAligned => '对齐';
+
+  @override
+  String get toolDimOrdinate => '坐标标注';
+
+  @override
+  String get toolDimContinue => '连续';
+
+  @override
+  String get toolDimBaseline => '基线';
+
+  @override
+  String get toolLayerIsolate => '隔离图层';
+
+  @override
+  String get toolLayerRestore => '恢复图层';
+
+  @override
+  String get toolLayerOff => '关闭图层';
+
+  @override
+  String get toolCopyClip => '复制到剪贴板';
+
+  @override
+  String get toolList => '列表';
+
+  @override
+  String get toolCoordinates => '坐标';
+
+  @override
+  String get toolFind => '查找';
+
+  @override
+  String get toolNewLayout => '新建布局';
+
+  @override
+  String get toolModelSpace => '视口中的模型';
+
+  @override
+  String get toolFilletEdge => '圆角边';
+
+  @override
+  String get toolChamferEdge => '倒角边';
+
+  @override
+  String get ribbonBends => '折弯';
+
+  @override
+  String get ribbonCutouts => '孔和冲压';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3431,5 +3536,110 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sheetOtherStep => '無法在此變更';
 
   @override
-  String get sheetToolbar => '鈑金工具列';
+  String get ribbonHome => '常用';
+
+  @override
+  String get ribbonInsert => '插入';
+
+  @override
+  String get ribbonAnnotate => '註解';
+
+  @override
+  String get ribbonView => '檢視';
+
+  @override
+  String get ribbonOutput => '輸出';
+
+  @override
+  String get ribbonLayout => '配置';
+
+  @override
+  String get ribbonBlock => '圖塊編輯器';
+
+  @override
+  String get ribbonCollapse => '收合功能區';
+
+  @override
+  String get ribbonExpand => '展開功能區';
+
+  @override
+  String get ribbonSelection => '選取';
+
+  @override
+  String get ribbonUtilities => '公用程式';
+
+  @override
+  String get ribbonClipboard => '剪貼簿';
+
+  @override
+  String get ribbonMarkup => '標記';
+
+  @override
+  String get ribbonCombine => '組合';
+
+  @override
+  String get ribbonEdges => '邊';
+
+  @override
+  String get ribbonNavigate => '導覽';
+
+  @override
+  String get ribbonViewports => '視埠';
+
+  @override
+  String get toolPolarArray => '環形陣列';
+
+  @override
+  String get toolDimLinear => '線性';
+
+  @override
+  String get toolDimAligned => '對齊';
+
+  @override
+  String get toolDimOrdinate => '座標式標註';
+
+  @override
+  String get toolDimContinue => '連續式';
+
+  @override
+  String get toolDimBaseline => '基線式';
+
+  @override
+  String get toolLayerIsolate => '隔離圖層';
+
+  @override
+  String get toolLayerRestore => '還原圖層';
+
+  @override
+  String get toolLayerOff => '關閉圖層';
+
+  @override
+  String get toolCopyClip => '複製到剪貼簿';
+
+  @override
+  String get toolList => '清單';
+
+  @override
+  String get toolCoordinates => '座標';
+
+  @override
+  String get toolFind => '尋找';
+
+  @override
+  String get toolNewLayout => '新增配置';
+
+  @override
+  String get toolModelSpace => '視埠中的模型';
+
+  @override
+  String get toolFilletEdge => '圓角邊';
+
+  @override
+  String get toolChamferEdge => '倒角邊';
+
+  @override
+  String get ribbonBends => '折彎';
+
+  @override
+  String get ribbonCutouts => '孔與沖壓';
 }

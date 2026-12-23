@@ -1744,5 +1744,110 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sheetOtherStep => 'Không thể thay đổi ở đây';
 
   @override
-  String get sheetToolbar => 'Thanh công cụ kim loại tấm';
+  String get ribbonHome => 'Trang chủ';
+
+  @override
+  String get ribbonInsert => 'Chèn';
+
+  @override
+  String get ribbonAnnotate => 'Chú thích';
+
+  @override
+  String get ribbonView => 'Xem';
+
+  @override
+  String get ribbonOutput => 'Xuất';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Trình sửa khối';
+
+  @override
+  String get ribbonCollapse => 'Thu gọn ribbon';
+
+  @override
+  String get ribbonExpand => 'Mở rộng ribbon';
+
+  @override
+  String get ribbonSelection => 'Lựa chọn';
+
+  @override
+  String get ribbonUtilities => 'Tiện ích';
+
+  @override
+  String get ribbonClipboard => 'Bảng tạm';
+
+  @override
+  String get ribbonMarkup => 'Đánh dấu';
+
+  @override
+  String get ribbonCombine => 'Kết hợp';
+
+  @override
+  String get ribbonEdges => 'Cạnh';
+
+  @override
+  String get ribbonNavigate => 'Điều hướng';
+
+  @override
+  String get ribbonViewports => 'Khung nhìn';
+
+  @override
+  String get toolPolarArray => 'Mảng tròn';
+
+  @override
+  String get toolDimLinear => 'Thẳng';
+
+  @override
+  String get toolDimAligned => 'Căn theo điểm';
+
+  @override
+  String get toolDimOrdinate => 'Tọa độ điểm';
+
+  @override
+  String get toolDimContinue => 'Nối tiếp';
+
+  @override
+  String get toolDimBaseline => 'Đường gốc';
+
+  @override
+  String get toolLayerIsolate => 'Cô lập lớp';
+
+  @override
+  String get toolLayerRestore => 'Khôi phục lớp';
+
+  @override
+  String get toolLayerOff => 'Tắt lớp';
+
+  @override
+  String get toolCopyClip => 'Sao chép vào bảng tạm';
+
+  @override
+  String get toolList => 'Liệt kê';
+
+  @override
+  String get toolCoordinates => 'Tọa độ';
+
+  @override
+  String get toolFind => 'Tìm';
+
+  @override
+  String get toolNewLayout => 'Layout mới';
+
+  @override
+  String get toolModelSpace => 'Mô hình trong khung nhìn';
+
+  @override
+  String get toolFilletEdge => 'Bo góc cạnh';
+
+  @override
+  String get toolChamferEdge => 'Vát góc cạnh';
+
+  @override
+  String get ribbonBends => 'Nếp gấp';
+
+  @override
+  String get ribbonCutouts => 'Lỗ và dập';
 }

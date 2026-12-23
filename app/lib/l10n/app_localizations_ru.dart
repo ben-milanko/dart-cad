@@ -1787,5 +1787,110 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sheetOtherStep => 'Здесь изменить нельзя';
 
   @override
-  String get sheetToolbar => 'Панель листового металла';
+  String get ribbonHome => 'Главная';
+
+  @override
+  String get ribbonInsert => 'Вставка';
+
+  @override
+  String get ribbonAnnotate => 'Аннотации';
+
+  @override
+  String get ribbonView => 'Вид';
+
+  @override
+  String get ribbonOutput => 'Вывод';
+
+  @override
+  String get ribbonLayout => 'Лист';
+
+  @override
+  String get ribbonBlock => 'Редактор блоков';
+
+  @override
+  String get ribbonCollapse => 'Свернуть ленту';
+
+  @override
+  String get ribbonExpand => 'Развернуть ленту';
+
+  @override
+  String get ribbonSelection => 'Выбор';
+
+  @override
+  String get ribbonUtilities => 'Утилиты';
+
+  @override
+  String get ribbonClipboard => 'Буфер обмена';
+
+  @override
+  String get ribbonMarkup => 'Пометки';
+
+  @override
+  String get ribbonCombine => 'Объединить';
+
+  @override
+  String get ribbonEdges => 'Кромки';
+
+  @override
+  String get ribbonNavigate => 'Навигация';
+
+  @override
+  String get ribbonViewports => 'Видовые экраны';
+
+  @override
+  String get toolPolarArray => 'Круговой массив';
+
+  @override
+  String get toolDimLinear => 'Линейный';
+
+  @override
+  String get toolDimAligned => 'Параллельный';
+
+  @override
+  String get toolDimOrdinate => 'Ординатный';
+
+  @override
+  String get toolDimContinue => 'Цепочка';
+
+  @override
+  String get toolDimBaseline => 'От базы';
+
+  @override
+  String get toolLayerIsolate => 'Изолировать слои';
+
+  @override
+  String get toolLayerRestore => 'Восстановить слои';
+
+  @override
+  String get toolLayerOff => 'Отключить слои';
+
+  @override
+  String get toolCopyClip => 'Копировать в буфер';
+
+  @override
+  String get toolList => 'Список';
+
+  @override
+  String get toolCoordinates => 'Координаты';
+
+  @override
+  String get toolFind => 'Найти';
+
+  @override
+  String get toolNewLayout => 'Новый лист';
+
+  @override
+  String get toolModelSpace => 'Модель в видовом экране';
+
+  @override
+  String get toolFilletEdge => 'Скруглить кромку';
+
+  @override
+  String get toolChamferEdge => 'Фаска на кромке';
+
+  @override
+  String get ribbonBends => 'Сгибы';
+
+  @override
+  String get ribbonCutouts => 'Отверстия и штамповка';
 }
