@@ -68,7 +68,7 @@ abstract class _OutlineCommand extends _SelectionCommand with _MakesSolids {
     }
     _z = _MakesSolids._heightOf(
       c.selection.firstWhere(
-        (e) => loopFromEntity(e) != null,
+        (e) => outlinesOf([e]).loops.isNotEmpty,
         orElse: () => c.selection.first,
       ),
     );
@@ -602,7 +602,7 @@ class LoftCommand extends CadCommand with _MakesSolids {
     }
     final e = c.entityAt(p);
     if (e == null || _sections.any((s) => identical(s.$2, e))) return;
-    final loop = loopFromEntity(e);
+    final loop = outlinesOf([e]).loops.firstOrNull;
     if (loop == null) {
       c.note(s.noteNeedsOutline);
       return;
