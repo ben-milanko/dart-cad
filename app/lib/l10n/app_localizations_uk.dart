@@ -688,6 +688,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get attributesNeedBlock => 'Спочатку виберіть блок з атрибутами.';
 
   @override
+  String get editNeedsText => 'Спочатку виберіть текст.';
+
+  @override
   String get cut => 'Вирізати';
 
   @override

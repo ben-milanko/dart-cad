@@ -172,6 +172,7 @@
   "hintEditingBlock": "Block {name} wird bearbeitet. Änderungen erscheinen überall, wo er eingefügt ist.",
   "closeBlock": "Block schließen",
   "attributesNeedBlock": "Wählen Sie zuerst einen Block mit Attributen aus.",
+  "editNeedsText": "Wählen Sie zuerst einen Text aus.",
   "cut": "Ausschneiden",
   "sheetMetal": "Blechteil",
   "sheetNeedsOutline": "Wählen Sie zuerst eine geschlossene Kontur. Geschlossene Formen darin werden zu Löchern.",

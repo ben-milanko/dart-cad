@@ -867,6 +867,10 @@
   "@attributesNeedBlock": {
     "description": "Message when the ATTEDIT command runs and no block with attributes is selected."
   },
+  "editNeedsText": "Select a text first.",
+  "@editNeedsText": {
+    "description": "Message when the DDEDIT command runs and no text is selected."
+  },
   "cut": "Cut",
   "@cut": {
     "description": "Context menu item that moves the selection to the clipboard, and the Undo label for it."

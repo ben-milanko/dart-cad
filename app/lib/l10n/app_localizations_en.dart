@@ -672,6 +672,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
+  String get editNeedsText => 'Select a text first.';
+
+  @override
   String get cut => 'Cut';
 
   @override
@@ -2449,6 +2452,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get attributesNeedBlock => 'Select a block that has attributes first.';
 
   @override
+  String get editNeedsText => 'Select a text first.';
+
+  @override
   String get cut => 'Cut';
 
   @override
@@ -4224,6 +4230,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get attributesNeedBlock => 'Select a block that has attributes first.';
+
+  @override
+  String get editNeedsText => 'Select a text first.';
 
   @override
   String get cut => 'Cut';

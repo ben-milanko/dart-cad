@@ -1166,6 +1166,12 @@ abstract class AppLocalizations {
   /// **'Select a block that has attributes first.'**
   String get attributesNeedBlock;
 
+  /// Message when the DDEDIT command runs and no text is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a text first.'**
+  String get editNeedsText;
+
   /// Context menu item that moves the selection to the clipboard, and the Undo label for it.
   ///
   /// In en, this message translates to:

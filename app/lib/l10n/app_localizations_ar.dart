@@ -687,6 +687,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attributesNeedBlock => 'حدد أولاً كتلة تحتوي على سمات.';
 
   @override
+  String get editNeedsText => 'حدد أولاً نصًا.';
+
+  @override
   String get cut => 'قص';
 
   @override

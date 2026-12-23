@@ -666,6 +666,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get attributesNeedBlock => 'Hãy chọn trước một khối có thuộc tính.';
 
   @override
+  String get editNeedsText => 'Hãy chọn trước một văn bản.';
+
+  @override
   String get cut => 'Cắt';
 
   @override
