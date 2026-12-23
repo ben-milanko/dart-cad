@@ -97,4 +97,21 @@ cd site && firebase deploy --only hosting:dartcad --project <project>
 ```
 
 The web app link (`https://app.dart-cad.com`) assumes the Flutter web build of
-`app/` is hosted there.
+`app/` is hosted there. The domain isn't registered yet, so for now the app is
+only at the address below.
+
+## The web app
+
+The Flutter web build of `app/` is live at https://dartcad-app.web.app: the
+Hosting site `dartcad-app` in the Firebase project `dartcad-preview`, set up in
+`app/firebase.json`. Nothing publishes it by itself. To publish a new version,
+from a commit that passed every test:
+
+```sh
+cd app
+fvm flutter build web --release --no-web-resources-cdn
+firebase deploy --only hosting:dartcad-app --project dartcad-preview
+```
+
+Open the build locally and load a drawing first, because no check opens the
+web version. `--no-web-resources-cdn` serves CanvasKit from the site itself.

@@ -193,6 +193,8 @@
   "promptTextStart": "문자의 시작점 지정",
   "promptTextHeight": "높이 지정 <{height}>",
   "promptTextRotation": "문자의 회전 각도 지정 <0>",
+  "promptTextStyle": "문자 스타일 이름 입력 <{name}>",
+  "noteNoTextStyle": "{name}(이)라는 문자 스타일이 없습니다",
   "promptEnterText": "문자 입력",
   "promptAttributeTag": "속성 태그 입력(공백 없는 이름)",
   "promptAttributeQuestion": "블록을 삽입할 때 물을 질문을 입력하거나, 없으면 Enter",

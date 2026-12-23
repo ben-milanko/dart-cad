@@ -1,11 +1,15 @@
 import 'dart:io';
 
 import 'package:cad_graphics/cad_graphics.dart' show ShxFont;
+import 'package:cad_pdf/cad_pdf.dart' show readFontFaces;
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// The SHX fonts the user has added, for drawings that come without theirs.
+import 'device_fonts.dart' show isOutlineFontFile;
+
+/// The fonts the user has added: SHX fonts for drawings that come without
+/// theirs, and TrueType and OpenType fonts that aren't installed.
 ///
 /// Copies are kept in the app's own folder: the macOS sandbox and phones
 /// only lend the app the files that were picked, until it quits. In a
@@ -24,11 +28,48 @@ class ShxFonts {
   Future<String> _open() async =>
       _folder ??= '${(await _support()).path}/fonts';
 
-  /// Keeps those of [files], by name, that are SHX fonts. Returns how many.
+  /// Where the added fonts are kept; null when this platform has no place.
+  Future<String?> folder() async {
+    if (kIsWeb) return null;
+    try {
+      return await _open();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The TrueType and OpenType fonts added since the start, by file name.
+  Map<String, Uint8List> get outlines => {
+    for (final MapEntry(:key, :value) in _added.entries)
+      if (isOutlineFontFile(key)) key: value,
+  };
+
+  /// File names of the added SHX fonts.
+  Future<Set<String>> names() async {
+    final out = {
+      for (final name in _added.keys)
+        if (name.endsWith('.shx')) name,
+    };
+    if (await folder() case final path?) {
+      try {
+        await for (final f in Directory(path).list()) {
+          final name = f.uri.pathSegments.last;
+          if (_isPlain(name)) out.add(name);
+        }
+      } on FileSystemException {
+        // None added yet.
+      }
+    }
+    return out;
+  }
+
+  /// Keeps those of [files], by name, that are fonts. Returns how many.
   Future<int> add(Map<String, Uint8List> files) async {
     final fonts = {
       for (final MapEntry(:key, :value) in files.entries)
-        if (_isPlain(key) && ShxFont.parse(value) != null)
+        if (_isPlain(key)
+            ? ShxFont.parse(value) != null
+            : _isPlainOutline(key) && _hasFaces(value))
           key.toLowerCase(): value,
     };
     _added.addAll(fonts);
@@ -48,15 +89,7 @@ class ShxFonts {
   /// Finds the added fonts by file name, after [first] (the files beside
   /// the drawing). Can be sent to another isolate.
   Future<CadReferenceLoader> loader([CadReferenceLoader? first]) async {
-    String? folder;
-    if (!kIsWeb) {
-      try {
-        folder = await _open();
-      } catch (_) {
-        // No such folder on this platform.
-      }
-    }
-    return _loader(first, Map.of(_added), folder);
+    return _loader(first, Map.of(_added), await folder());
   }
 
   // Static, so that the closure holds nothing but what it needs.
@@ -80,5 +113,14 @@ class ShxFonts {
   /// Whether [name] is an SHX file's and nothing more: drawings from others
   /// name files too, and must not reach outside the folder.
   static bool _isPlain(String name) =>
-      name.toLowerCase().endsWith('.shx') && !name.contains(RegExp(r'[/\\:]'));
+      name.toLowerCase().endsWith('.shx') && !name.contains(_separator);
+
+  static bool _isPlainOutline(String name) =>
+      isOutlineFontFile(name) && !name.contains(_separator);
+
+  static final _separator = RegExp(r'[/\\:]');
+
+  static bool _hasFaces(Uint8List bytes) => readFontFaces(
+    (offset, length) => Uint8List.sublistView(bytes, offset, offset + length),
+  ).isNotEmpty;
 }

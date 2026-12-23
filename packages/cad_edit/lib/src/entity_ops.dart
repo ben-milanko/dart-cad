@@ -911,6 +911,25 @@ CadText copyText(
   style: style,
 );
 
+/// [t] with some fields replaced.
+CadMText copyMText(
+  CadMText t, {
+  String? text,
+  double? height,
+  double? width,
+  String? style,
+}) => CadMText(
+  t.props,
+  text: text ?? t.text,
+  position: t.position,
+  height: height ?? t.height,
+  xAxis: t.xAxis,
+  width: width ?? t.width,
+  attachment: t.attachment,
+  style: style ?? t.style,
+  normal: t.normal,
+);
+
 /// A short type name for property panels ("Line", "Polyline", ...).
 String entityTypeName(CadEntity e) => switch (e) {
   CadLine() => 'Line',

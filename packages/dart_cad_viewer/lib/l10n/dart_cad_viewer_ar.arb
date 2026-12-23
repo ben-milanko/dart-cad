@@ -193,6 +193,8 @@
   "promptTextStart": "حدد نقطة بداية النص",
   "promptTextHeight": "حدد الارتفاع <{height}>",
   "promptTextRotation": "حدد زاوية دوران النص <0>",
+  "promptTextStyle": "أدخل اسم نمط النص <{name}>",
+  "noteNoTextStyle": "لا يوجد نمط نص باسم {name}",
   "promptEnterText": "أدخل النص",
   "promptAttributeTag": "أدخل علامة السمة (اسمها بدون مسافات)",
   "promptAttributeQuestion": "أدخل السؤال الذي يُطرح عند إدراج الكتلة، أو اضغط Enter لتركه فارغًا",

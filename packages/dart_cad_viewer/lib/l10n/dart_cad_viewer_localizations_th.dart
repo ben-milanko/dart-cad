@@ -612,6 +612,16 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String get promptTextRotation => 'ระบุมุมหมุนของข้อความ <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'ป้อนชื่อสไตล์ข้อความ <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'ไม่มีสไตล์ข้อความชื่อ $name';
+  }
+
+  @override
   String get promptEnterText => 'ป้อนข้อความ';
 
   @override
