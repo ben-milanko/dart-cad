@@ -77,6 +77,8 @@ only as an external oracle in tests.
   oracle diffs), `bits.dart`/`sections.dart` (low-level debugging).
 - Photo tracing: `packages/cad_trace/tool/accuracy.dart [pixels wide]`
   prints traced sizes of a 120 x 80 plate in photos made by computer.
+- Paper drawings: `packages/cad_trace/tool/strokes.dart` prints what is
+  read from a drawing made by computer, with three widths of pen.
 - PDF import: `packages/cad_pdf/tool/import_pdf.dart in.pdf out.dxf
   [units per mm] [page]` prints counts, layers and the page's own scale.
 - 3D scans: `packages/cad_scan/tool/probe.dart room.las part.stl` prints
