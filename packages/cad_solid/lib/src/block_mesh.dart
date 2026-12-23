@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cad_model/cad_model.dart';
 
 import 'assembly.dart';
@@ -18,6 +20,9 @@ TriMesh meshOfBlock(
   double weld = 1e-5,
 }) {
   final b = MeshBuilder(weld: weld);
+  // Each surface is a whole side of a solid, so a bend has no edges inside
+  // it, however few flat strips it comes in.
+  var smooth = true;
   void add(CadBlock block, List<CadVec3 Function(CadVec3)> out, int depth) {
     CadVec3 at(CadVec3 p) => out.reversed.fold(p, (p, f) => f(p));
     void fan(List<CadVec3> ring) {
@@ -37,7 +42,10 @@ TriMesh meshOfBlock(
     final faces = surfaces.isEmpty
         ? block.entities.whereType<CadFace>()
         : const <CadFace>[];
-    if (faces.isNotEmpty) b.nextFace();
+    if (faces.isNotEmpty) {
+      b.nextFace();
+      smooth = false;
+    }
     for (final f in faces) {
       fan([for (final p in f.corners) at(p)]);
     }
@@ -71,5 +79,15 @@ TriMesh meshOfBlock(
   }
 
   add(block, const [], 0);
-  return b.build();
+  final mesh = b.build(smoothFaces: smooth);
+  return smooth && _hasCorners(mesh) ? b.build() : mesh;
+}
+
+/// Whether the sides of [mesh] turn sharply inside, by more than strips of a
+/// round one do. Some programs give a whole solid as one side.
+bool _hasCorners(TriMesh mesh) {
+  final limit = math.cos(math.pi * 5 / 12), n = mesh.normals, f = mesh.faces;
+  return mesh.edgeTriangles.values.any(
+    (t) => t.length == 2 && f[t[0]] == f[t[1]] && n[t[0]].dot(n[t[1]]) < limit,
+  );
 }

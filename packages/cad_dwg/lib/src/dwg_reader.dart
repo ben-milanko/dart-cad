@@ -91,11 +91,20 @@ class DwgDrawingBuilder {
   /// What solids with a history hold, by the name of their block.
   final _designs = <String, Uint8List>{};
 
+  /// The views of solids, by the name of the block.
+  final _views = <String, SolidViewPlace>{};
+
   static List<CadFeature> Function() _historyOf(
     Uint8List solid,
     SolidSteps steps,
   ) =>
       () => readSolidHistory(solid, steps);
+
+  static CadSolidView? Function() _viewOf(
+    SolidViewPlace view,
+    SolidIds solids,
+  ) =>
+      () => view.of(solids);
 
   // Apart, to hold on to nothing but the picture.
   static List<CadSurface> Function() _surfacesOf(Uint8List picture) =>
@@ -120,10 +129,12 @@ class DwgDrawingBuilder {
     List<CadEntity> entities,
     Uint8List bytes, {
     Uint8List? design,
+    SolidViewPlace? view,
   }) {
     _pictured[typeName] = (_pictured[typeName] ?? 0) + 1;
     final name = _addBlock(entities, hasProxySurfaces(bytes) ? bytes : null);
     if (design != null) _designs[name] = design;
+    if (view != null) _views[name] = view;
     return name;
   }
 
@@ -399,14 +410,17 @@ class DwgDrawingBuilder {
       }
     }
     final shared = SolidSteps(steps);
+    final solids = SolidIds(_designs);
     for (final MapEntry(key: name, value: (entities, bytes))
         in _pictures.entries) {
-      final design = _designs[name];
+      final design = _designs[name], view = _views[name];
       drawing.blocks[name] = CadBlock(
         name,
+        basePoint: view?.at ?? CadVec3.zero,
         entities: entities,
         readSurfaces: bytes == null ? null : _surfacesOf(bytes),
         readHistory: design == null ? null : _historyOf(design, shared),
+        readView: view == null ? null : _viewOf(view, solids),
       );
     }
 
