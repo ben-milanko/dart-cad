@@ -770,5 +770,8 @@
   "helpVpalign": "Bir görünüm penceresinin gösterdiğini başka biriyle hizala",
   "promptAlignViewportTo": "Hizalanacak görünüm penceresi",
   "promptAlignViewport": "Hizaya getirilecek görünüm penceresi",
-  "noteViewportsNotInLine": "Bu iki görünüşün hizalanacak ortak bir yönü yok."
+  "noteViewportsNotInLine": "Bu iki görünüşün hizalanacak ortak bir yönü yok.",
+  "selectLayerObjects": "Nesnelerini seç",
+  "zoomToLayer": "Katmana yakınlaş",
+  "noteNothingOnLayer": "{layer} katmanında burada gösterilecek veya seçilecek bir şey yok."
 }

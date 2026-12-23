@@ -770,5 +770,8 @@
   "helpVpalign": "จัดแนวสิ่งที่วิวพอร์ตแสดงให้ตรงกับอีกวิวพอร์ต",
   "promptAlignViewportTo": "วิวพอร์ตที่จะใช้เป็นแนว",
   "promptAlignViewport": "วิวพอร์ตที่จะจัดแนว",
-  "noteViewportsNotInLine": "สองมุมมองนี้ไม่มีทิศทางร่วมกันให้จัดแนว"
+  "noteViewportsNotInLine": "สองมุมมองนี้ไม่มีทิศทางร่วมกันให้จัดแนว",
+  "selectLayerObjects": "เลือกวัตถุในเลเยอร์นี้",
+  "zoomToLayer": "ซูมไปที่เลเยอร์",
+  "noteNothingOnLayer": "ไม่มีสิ่งใดในเลเยอร์ {layer} ให้แสดงหรือเลือกที่นี่"
 }

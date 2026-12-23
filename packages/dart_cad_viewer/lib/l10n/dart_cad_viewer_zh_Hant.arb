@@ -770,5 +770,8 @@
   "helpVpalign": "將視埠顯示的內容與另一視埠對齊",
   "promptAlignViewportTo": "作為對齊基準的視埠",
   "promptAlignViewport": "要對齊的視埠",
-  "noteViewportsNotInLine": "這兩個視圖沒有可對齊的共同方向。"
+  "noteViewportsNotInLine": "這兩個視圖沒有可對齊的共同方向。",
+  "selectLayerObjects": "選取其中的物件",
+  "zoomToLayer": "縮放到圖層",
+  "noteNothingOnLayer": "圖層 {layer} 上沒有可在此顯示或選取的內容。"
 }
