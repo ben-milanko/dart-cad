@@ -653,15 +653,21 @@ class SheetHistory {
   }
 
   /// Calculates the size called [size] of step [id], see [sizesOf], from
-  /// [formula] from now on. Throws a [FormulaException] when that can't be,
-  /// and a [SheetMetalException] for a size that can't.
+  /// [formula] from now on. A plain number takes its formula away. Throws a
+  /// [FormulaException] when that can't be, and a [SheetMetalException] for a
+  /// size that can't.
   SheetHistory withFormula(int id, String size, String formula) {
     final value = parameters.evaluate(formula);
     final s = step(id);
     final next = s.copyWith(shape: sizesOf(s.shape)[size]!.apply(value));
-    return _with({
-      id,
-    }, (_) => next.copyWith(formulas: {...next.formulas, size: formula}));
+    return _with(
+      {id},
+      (_) => next.copyWith(
+        formulas: Formula.isNumber(formula)
+            ? ({...next.formulas}..remove(size))
+            : {...next.formulas, size: formula},
+      ),
+    );
   }
 
   /// This with [next] for [parameters], and all that is calculated from them

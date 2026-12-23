@@ -13,6 +13,7 @@ import 'filter_dropdown.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
 import 'lasercut.dart';
+import 'named_sizes.dart';
 import 'part_widgets.dart';
 import 'sheet_history_list.dart';
 import 'sheet_metal_model.dart';
@@ -312,14 +313,21 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
   Future<void> _editSketch() async {
     final path = _m.selected;
     final step = _m.step;
+    final model = SketchModel(
+      _m.sketch,
+      unitsPerMm: unitsPerMm(_m.units),
+      parameters: _m.parameters,
+    );
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
         builder: (context) => SketchPage(
-          model: SketchModel(_m.sketch, unitsPerMm: unitsPerMm(_m.units)),
+          model: model,
           onFinish: (s) {
             _m.selected = path;
-            return _m.applySketch(s) ? null : _m.error;
+            return _m.applySketch(s, parameters: model.parameters)
+                ? null
+                : _m.error;
           },
         ),
       ),
@@ -328,18 +336,24 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     if (mounted && _m.error != null) _m.step = step;
   }
 
-  Future<void> _editProfile() => Navigator.push(
-    context,
-    MaterialPageRoute<void>(
-      builder: (context) => SketchPage(
-        model: SketchModel(
-          _m.part.profile!.sketch,
-          unitsPerMm: unitsPerMm(_m.units),
+  Future<void> _editProfile() {
+    final model = SketchModel(
+      _m.part.profile!.sketch,
+      unitsPerMm: unitsPerMm(_m.units),
+      parameters: _m.parameters,
+    );
+    return Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (context) => SketchPage(
+          model: model,
+          onFinish: (s) => _m.applyProfile(s, parameters: model.parameters)
+              ? null
+              : _m.error,
         ),
-        onFinish: (s) => _m.applyProfile(s) ? null : _m.error,
       ),
-    ),
-  );
+    );
+  }
 
   void _place() {
     widget.onPlace(_m.flat);
@@ -408,6 +422,16 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
   }
 }
 
+/// Makes a row for a number: its label, value, what to do with a new one, and
+/// which of [sizesOf] a formula typed there is for.
+typedef _NumberRow = Widget Function(
+  String label,
+  double value,
+  ValueChanged<double> set, {
+  Object? key,
+  String? size,
+});
+
 /// The part's numbers.
 class _Panel extends StatelessWidget {
   const _Panel(this.m, this.onSketch, this.onProfile);
@@ -431,12 +455,24 @@ class _Panel extends StatelessWidget {
 
     Widget header(String text) => PanelHeader(text);
     Widget row(String label, Widget child) => PanelRow(label, child);
+    final base = m.history.steps.first;
     Widget field(
       String label,
       double value,
       ValueChanged<double> set, {
       Object? key,
-    }) => PanelNumber(label, value, set, key: ValueKey((label, key)));
+      String? size,
+      SheetStep? of,
+    }) => PanelNumber(
+      label,
+      value,
+      set,
+      key: ValueKey((label, key)),
+      formula: (of ?? m.step).formulas[size],
+      onFormula: size == null
+          ? null
+          : (typed) => m.setFormula(size, typed, of: of?.id),
+    );
 
     final (lo, hi) = _extents(flat.outline);
 
@@ -445,22 +481,29 @@ class _Panel extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          NamedSizesButton(m),
           header(l.sheetPart),
           field(
             l.sheetThickness,
             part.thickness,
             (v) => m.change((p) => p.copyWith(thickness: v)),
+            size: 'thickness',
+            of: base,
           ),
           field(
             l.sheetBendRadius,
             part.radius,
             (v) => m.change((p) => p.copyWith(radius: v)),
+            size: 'radius',
+            of: base,
           ),
           if (part.rule case KFactorRule(:final k))
             field(
               l.sheetKFactor,
               k,
               (v) => m.change((p) => p.copyWith(rule: KFactorRule(v))),
+              size: 'kFactor',
+              of: base,
             ),
           if (part.profile case final p?) ...[
             header(l.sheetProfile),
@@ -480,6 +523,8 @@ class _Panel extends StatelessWidget {
               p.width,
               (v) => m.change((part) => part.withProfile(width: v)),
               key: 'profile',
+              size: 'width',
+              of: base,
             ),
             OnOffTile(
               dense: true,
@@ -594,7 +639,7 @@ class _Panel extends StatelessWidget {
     AppLocalizations l,
     SheetStep step,
     NumberFormat format,
-    Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
+    _NumberRow field,
     Widget Function(String, Widget) row,
   ) {
     final given = _named(step, format, row);
@@ -602,6 +647,7 @@ class _Panel extends StatelessWidget {
     final fields = <Widget>[];
     void number<T>(
       String label,
+      String size,
       Iterable<T> all,
       double Function(T) value,
       SheetShape Function(SheetShape, double) apply,
@@ -614,6 +660,7 @@ class _Panel extends StatelessWidget {
           v,
           (v) => m.updateGroup((s) => apply(s, v)),
           key: 'group ${step.id}',
+          size: size,
         ),
       );
     }
@@ -628,6 +675,7 @@ class _Panel extends StatelessWidget {
       if (flanges.every((f) => f.measure == flanges.first.measure)) {
         number(
           l.propLength,
+          'length',
           flanges,
           (f) => f.length,
           flange((f, v) => f.withLength(v)),
@@ -635,12 +683,14 @@ class _Panel extends StatelessWidget {
       }
       number(
         l.propAngle,
+        'angle',
         flanges,
         (f) => f.angle * 180 / math.pi,
         flange((f, v) => f.copyWith(angle: v * math.pi / 180)),
       );
       number(
         l.propRadius,
+        'radius',
         flanges,
         (f) => f.radius ?? m.part.radius,
         flange((f, v) => f.copyWith(radius: v)),
@@ -661,6 +711,7 @@ class _Panel extends StatelessWidget {
       if (sizes.every((s) => s.round)) {
         number(
           l.propDiameter,
+          'width',
           sizes,
           (s) => s.width,
           (s, v) => hole(s, width: v),
@@ -668,12 +719,14 @@ class _Panel extends StatelessWidget {
       } else if (sizes.every((s) => s.resizable && !s.round)) {
         number(
           l.sheetWidth,
+          'width',
           sizes,
           (s) => s.width,
           (s, v) => hole(s, width: v),
         );
         number(
           l.propHeight,
+          'height',
           sizes,
           (s) => s.height,
           (s, v) => hole(s, height: v),
@@ -695,21 +748,47 @@ class _Panel extends StatelessWidget {
     ),
   );
 
-  List<Widget> _hole(
-    BuildContext context,
-    HoleSize h,
-    Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
-  ) {
+  List<Widget> _hole(BuildContext context, HoleSize h, _NumberRow field) {
     final l = appL10n(context);
     final key = m.step.id;
     return [
-      field('X', h.x, (v) => m.updateHole(x: v), key: key),
-      field('Y', h.y, (v) => m.updateHole(y: v), key: key),
+      field(
+        'X',
+        h.x,
+        (v) => m.updateHole(x: v),
+        key: key,
+        size: 'x',
+      ),
+      field(
+        'Y',
+        h.y,
+        (v) => m.updateHole(y: v),
+        key: key,
+        size: 'y',
+      ),
       if (h.round)
-        field(l.propDiameter, h.width, (v) => m.updateHole(width: v), key: key)
+        field(
+          l.propDiameter,
+          h.width,
+          (v) => m.updateHole(width: v),
+          key: key,
+          size: 'width',
+        )
       else if (h.resizable) ...[
-        field(l.sheetWidth, h.width, (v) => m.updateHole(width: v), key: key),
-        field(l.propHeight, h.height, (v) => m.updateHole(height: v), key: key),
+        field(
+          l.sheetWidth,
+          h.width,
+          (v) => m.updateHole(width: v),
+          key: key,
+          size: 'width',
+        ),
+        field(
+          l.propHeight,
+          h.height,
+          (v) => m.updateHole(height: v),
+          key: key,
+          size: 'height',
+        ),
       ],
       Padding(
         padding: panelInsets(context),
@@ -728,16 +807,23 @@ class _Panel extends StatelessWidget {
   List<Widget> _form(
     BuildContext context,
     SheetForm form,
-    Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
+    _NumberRow field,
     Widget Function(String, Widget) row,
   ) {
     final l = appL10n(context);
     final key = m.step.id;
     Widget number(
       String label,
+      String name,
       double value,
       SheetForm Function(double) apply,
-    ) => field(label, value, (v) => m.updateForm((_) => apply(v)), key: key);
+    ) => field(
+      label,
+      value,
+      (v) => m.updateForm((_) => apply(v)),
+      key: key,
+      size: name,
+    );
     const degree = math.pi / 180;
     final size = switch (form) {
       SheetStamp(:final outline) => HoleSize.of(outline),
@@ -747,62 +833,100 @@ class _Panel extends StatelessWidget {
     return [
       ...switch (form) {
         SheetStamp() => [
-          for (final (label, value, apply) in [
-            ('X', size!.x, (double v) => size.apply(form.outline, x: v)),
-            ('Y', size.y, (double v) => size.apply(form.outline, y: v)),
+          for (final (label, name, value, apply) in [
+            ('X', 'x', size!.x, (double v) => size.apply(form.outline, x: v)),
+            ('Y', 'y', size.y, (double v) => size.apply(form.outline, y: v)),
             if (size.round)
               (
                 l.propDiameter,
+                'width',
                 size.width,
                 (double v) => size.apply(form.outline, width: v),
               )
             else if (size.resizable) ...[
               (
                 l.sheetWidth,
+                'width',
                 size.width,
                 (double v) => size.apply(form.outline, width: v),
               ),
               (
                 l.propHeight,
+                'height',
                 size.height,
                 (double v) => size.apply(form.outline, height: v),
               ),
             ],
           ])
-            number(label, value, (v) => form.copyWith(outline: apply(v))),
-          number(l.sheetDepth, form.depth, (v) => form.copyWith(depth: v)),
+            number(label, name, value, (v) => form.copyWith(outline: apply(v))),
+          number(
+            l.sheetDepth,
+            'depth',
+            form.depth,
+            (v) => form.copyWith(depth: v),
+          ),
           number(
             l.propAngle,
+            'angle',
             form.angle / degree,
             (v) => form.copyWith(angle: v * degree),
           ),
-          number(l.sheetBendRadius, radius, (v) => form.copyWith(radius: v)),
+          number(
+            l.sheetBendRadius,
+            'radius',
+            radius,
+            (v) => form.copyWith(radius: v),
+          ),
           if (!size.round)
             number(
               l.sheetCornerRadius,
+              'cornerRadius',
               form.cornerRadius,
               (v) => form.copyWith(cornerRadius: v),
             ),
         ],
         SheetLouvre() => [
-          number('X', form.x, (v) => form.copyWith(x: v)),
-          number('Y', form.y, (v) => form.copyWith(y: v)),
+          number('X', 'x', form.x, (v) => form.copyWith(x: v)),
+          number('Y', 'y', form.y, (v) => form.copyWith(y: v)),
           number(
             l.propRotation,
+            'rotation',
             form.rotation / degree,
             (v) => form.copyWith(rotation: v * degree),
           ),
-          number(l.propLength, form.length, (v) => form.copyWith(length: v)),
-          number(l.sheetWidth, form.width, (v) => form.copyWith(width: v)),
-          number(l.sheetDepth, form.depth, (v) => form.copyWith(depth: v)),
+          number(
+            l.propLength,
+            'length',
+            form.length,
+            (v) => form.copyWith(length: v),
+          ),
+          number(
+            l.sheetWidth,
+            'width',
+            form.width,
+            (v) => form.copyWith(width: v),
+          ),
+          number(
+            l.sheetDepth,
+            'depth',
+            form.depth,
+            (v) => form.copyWith(depth: v),
+          ),
           number(
             l.propAngle,
+            'angle',
             form.angle / degree,
             (v) => form.copyWith(angle: v * degree),
           ),
-          number(l.sheetBendRadius, radius, (v) => form.copyWith(radius: v)),
+          number(
+            l.sheetBendRadius,
+            'radius',
+            radius,
+            (v) => form.copyWith(radius: v),
+          ),
           number(
             l.sheetCornerRadius,
+            'cornerRadius',
             form.cornerRadius,
             (v) => form.copyWith(cornerRadius: v),
           ),
@@ -838,7 +962,7 @@ class _Panel extends StatelessWidget {
     BuildContext context,
     SheetFlange f,
     List<SheetCorner> corners,
-    Widget Function(String, double, ValueChanged<double>, {Object? key}) field,
+    _NumberRow field,
     Widget Function(String, Widget) row,
   ) {
     final l = appL10n(context);
@@ -847,10 +971,16 @@ class _Panel extends StatelessWidget {
     final key = m.step.id;
     Widget number(
       String label,
+      String size,
       double value,
       SheetFlange Function(double) apply,
-    ) =>
-        field(label, value, (v) => m.updateSelected((_) => apply(v)), key: key);
+    ) => field(
+      label,
+      value,
+      (v) => m.updateSelected((_) => apply(v)),
+      key: key,
+      size: size,
+    );
     Widget pick<T>(
       String label,
       T value,
@@ -915,8 +1045,9 @@ class _Panel extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
-      if (jog != null) number(l.propHeight, jog, (v) => f.copyWith(jog: v)),
-      if (!driven) number(l.propLength, f.length, f.withLength),
+      if (jog != null)
+        number(l.propHeight, 'jog', jog, (v) => f.copyWith(jog: v)),
+      if (!driven) number(l.propLength, 'length', f.length, f.withLength),
       if (jog == null && !shaped && !driven)
         choice(l.sheetMeasure, f.measure, {
           FlangeLength.outside: l.sheetMeasureOutside,
@@ -925,12 +1056,14 @@ class _Panel extends StatelessWidget {
       if (!driven)
         number(
           l.propAngle,
+          'angle',
           f.angle * 180 / math.pi,
           (v) => f.copyWith(angle: v * math.pi / 180),
         ),
       if (line == null || m.part.profile?.rounds(line) != true)
         number(
           l.propRadius,
+          'radius',
           f.radius ?? m.part.radius,
           (v) => f.copyWith(radius: v),
         ),
@@ -956,13 +1089,24 @@ class _Panel extends StatelessWidget {
           FlangePosition.materialOutside: l.sheetMaterialOutside,
           FlangePosition.materialInside: l.sheetMaterialInside,
         }, (v) => f.copyWith(position: v)),
-      number(l.sheetStartInset, f.startInset, (v) => f.copyWith(startInset: v)),
-      number(l.sheetEndInset, f.endInset, (v) => f.copyWith(endInset: v)),
+      number(
+        l.sheetStartInset,
+        'startInset',
+        f.startInset,
+        (v) => f.copyWith(startInset: v),
+      ),
+      number(
+        l.sheetEndInset,
+        'endInset',
+        f.endInset,
+        (v) => f.copyWith(endInset: v),
+      ),
       for (final c in corners)
         if (_same(c.second, path)) ...corner(c, first: false),
       if (jog == null && !shaped && !closed(false))
         number(
           l.sheetStartMiter,
+          'startMiter',
           f.startMiter * 180 / math.pi,
           (v) => f.copyWith(startMiter: _miter(v)),
         ),
@@ -971,6 +1115,7 @@ class _Panel extends StatelessWidget {
       if (jog == null && !shaped && !closed(true))
         number(
           l.sheetEndMiter,
+          'endMiter',
           f.endMiter * 180 / math.pi,
           (v) => f.copyWith(endMiter: _miter(v)),
         ),
@@ -993,6 +1138,7 @@ class _Panel extends StatelessWidget {
       if (f.relief.shape != ReliefShape.none) ...[
         number(
           l.sheetReliefWidth,
+          'reliefWidth',
           f.relief.width ?? m.part.thickness,
           (v) => f.copyWith(
             relief: BendRelief(
@@ -1004,6 +1150,7 @@ class _Panel extends StatelessWidget {
         ),
         number(
           l.sheetReliefDepth,
+          'reliefDepth',
           f.relief.depth ?? m.part.thickness + (f.radius ?? m.part.radius),
           (v) => f.copyWith(
             relief: BendRelief(

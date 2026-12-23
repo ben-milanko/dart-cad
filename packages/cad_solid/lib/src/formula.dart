@@ -66,6 +66,10 @@ class Formula {
     return (out..write(text.substring(done))).toString();
   }
 
+  /// Whether [text] is a plain number, which nothing has to calculate.
+  static bool isNumber(String text) =>
+      double.tryParse(text.trim())?.isFinite ?? false;
+
   /// [formula] with the name [from] changed to [to], or as it is when it
   /// can't be read.
   static String rename(String formula, String from, String to) {

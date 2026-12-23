@@ -4,6 +4,8 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:flutter/foundation.dart';
 
+import 'named_sizes.dart';
+
 /// What a click in a sketch does.
 enum SketchTool {
   select,
@@ -47,13 +49,73 @@ class SketchSnap {
 
 /// A sketch being edited, with its own undo. Only sketches whose
 /// constraints all hold are kept.
-class SketchModel extends ChangeNotifier {
-  SketchModel(Sketch sketch, {this.unitsPerMm = 1})
-    : _solution = sketch.solve() {
+class SketchModel extends ChangeNotifier with NamedSizes {
+  SketchModel(
+    Sketch sketch, {
+    this.unitsPerMm = 1,
+    this._parameters = Parameters.none,
+  }) : _solution = sketch.solve() {
     _sketch = _solution.sketch;
   }
 
   final double unitsPerMm;
+
+  Parameters _parameters;
+
+  /// The named sizes of the part it is for, and those added here.
+  @override
+  Parameters get parameters => _parameters;
+
+  /// Formulas elsewhere in the part would not follow.
+  @override
+  bool get canRename => false;
+
+  @override
+  bool renameParameter(String from, String to) =>
+      throw UnsupportedError('Names are changed in the part');
+
+  @override
+  void refuse(String why) {
+    error = why;
+    notifyListeners();
+  }
+
+  @override
+  bool applyParameters(Parameters next) {
+    final Sketch s;
+    try {
+      next.checkFor(_sketch.formulas, before: _parameters);
+      s = _sketch.recalculated(next);
+    } on FormulaException catch (e) {
+      refuse(e.message);
+      return false;
+    } on SketchException catch (e) {
+      refuse(e.message);
+      return false;
+    }
+    return _apply(s, parameters: next);
+  }
+
+  /// Calculates dimension [id] from what was typed. A new name can come with
+  /// it, as in `flange = width / 2`.
+  bool setFormula(int id, String typed) {
+    try {
+      final (formula, names) = _parameters.typed(typed);
+      var value = names.evaluate(formula);
+      if (_sketch.constraint(id).rule == SketchRule.angle) {
+        value *= math.pi / 180;
+      }
+      final next = Formula.isNumber(formula)
+          ? _sketch.setValue(id, value)
+          : _sketch.setFormula(id, formula, value);
+      return _apply(next.keepingLengths(_sketch), parameters: names);
+    } on FormulaException catch (e) {
+      refuse(e.message);
+    } on SketchException catch (e) {
+      refuse(e.message);
+    }
+    return false;
+  }
 
   late Sketch _sketch;
   Sketch get sketch => _sketch;
@@ -66,9 +128,10 @@ class SketchModel extends ChangeNotifier {
 
   /// Why the last change was refused: one of the two, or neither.
   SketchRefusal? refusal;
+  @override
   String? error;
 
-  final _undo = <Sketch>[], _redo = <Sketch>[];
+  final _undo = <(Sketch, Parameters)>[], _redo = <(Sketch, Parameters)>[];
   bool get canUndo => _undo.isNotEmpty;
   bool get canRedo => _redo.isNotEmpty;
 
@@ -124,7 +187,7 @@ class SketchModel extends ChangeNotifier {
 
   /// Solves [next] and keeps it, or says why not. With [added], it must
   /// have needed that constraint. Returns whether it was kept.
-  bool _apply(Sketch next, {int? added}) {
+  bool _apply(Sketch next, {int? added, Parameters? parameters}) {
     refusal = null;
     error = null;
     final s = next.solve();
@@ -133,7 +196,8 @@ class SketchModel extends ChangeNotifier {
       notifyListeners();
       return false;
     }
-    _undo.add(_sketch);
+    _undo.add((_sketch, _parameters));
+    _parameters = parameters ?? _parameters;
     _redo.clear();
     _show(s);
     return true;
@@ -152,11 +216,13 @@ class SketchModel extends ChangeNotifier {
   void undo() => _step(_undo, _redo);
   void redo() => _step(_redo, _undo);
 
-  void _step(List<Sketch> from, List<Sketch> to) {
+  void _step(List<(Sketch, Parameters)> from, List<(Sketch, Parameters)> to) {
     if (from.isEmpty) return;
-    to.add(_sketch);
+    to.add((_sketch, _parameters));
     _clearPending();
-    _show(from.removeLast().solve());
+    final (sketch, parameters) = from.removeLast();
+    _parameters = parameters;
+    _show(sketch.solve());
   }
 
   // --- finding things ---
@@ -673,7 +739,7 @@ class SketchModel extends ChangeNotifier {
     _before = null;
     _dragged = null;
     if (before == null || identical(before, _sketch)) return;
-    _undo.add(before);
+    _undo.add((before, _parameters));
     _redo.clear();
     notifyListeners();
   }
