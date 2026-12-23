@@ -659,6 +659,9 @@ class SolidFeature {
                     inside,
                   ),
         ],
+        name: name,
+        suppressed: suppressed,
+        problem: problem,
       );
     }
     var place = plane.alongX(own);
@@ -716,6 +719,9 @@ class SolidFeature {
       ],
       position: place.origin,
       rotation: _turns(place),
+      name: name,
+      suppressed: suppressed,
+      problem: problem,
     );
   }
 

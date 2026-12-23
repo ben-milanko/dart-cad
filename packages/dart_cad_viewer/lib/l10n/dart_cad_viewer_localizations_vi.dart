@@ -2197,4 +2197,8 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Đã vẽ $count đường bao trên lớp Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Chi tiết kim loại tấm không được thay đổi tỷ lệ: hãy sửa kích thước của chúng';
 }

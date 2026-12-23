@@ -2153,4 +2153,8 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'วาดเส้นขอบ $count เส้นบนเลเยอร์ Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'ชิ้นงานโลหะแผ่นจะไม่ถูกปรับขนาด: ให้แก้ไขขนาดของชิ้นงานแทน';
 }
