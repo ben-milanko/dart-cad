@@ -479,6 +479,8 @@ desktop only.
 - It can also use dialogs, panels, menus and pages, and click and drag in the
   view. Questions such as whether to discard changes are left to you.
 - What it does shows in the window as it happens, and is undone as usual.
+- It can read a 3D part as steps with their sizes and named sizes, and change
+  them. A step that would no longer fit is refused.
 - It opens, saves and exports files by their path, in place of the file dialog.
 - It is off until you turn it on, takes connections from this computer only,
   and needs the key in that command. New key shuts out whoever had the old one.
