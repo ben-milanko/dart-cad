@@ -503,7 +503,7 @@ class _Panel extends StatelessWidget {
                 field,
               ),
               FormShape(:final form) => _form(context, form, field, row),
-              OtherShape() => _named(step, number, row),
+              UnfoldShape() || OtherShape() => _named(step, number, row),
             },
           ),
           header(l.sheetFlatPattern),
