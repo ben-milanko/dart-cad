@@ -2261,4 +2261,30 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordRightHand => 'दायाँ';
+
+  @override
+  String get noteFitsRefuse =>
+      'बैठाई गई जगहें इसकी अनुमति नहीं देतीं, कुछ नहीं हिलाया गया';
+
+  @override
+  String get noteFitsShort =>
+      'बैठाई गई जगहों ने उसे वहाँ तक पूरा नहीं जाने दिया';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'साथ में हिले बैठाए गए पार्ट: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'जिन पार्ट की बैठाई गई जगहें हट गईं: $countString';
+  }
 }

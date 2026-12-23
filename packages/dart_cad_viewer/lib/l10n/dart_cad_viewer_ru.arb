@@ -654,5 +654,9 @@
   "keywordTurns": "Витки",
   "keywordPitch": "Шаг",
   "keywordLeftHand": "Левая",
-  "keywordRightHand": "Правая"
+  "keywordRightHand": "Правая",
+  "noteFitsRefuse": "Стыковки этого не допускают, ничего не перемещено",
+  "noteFitsShort": "Стыковки не дали дойти до этого места",
+  "noteFitsAlong": "Состыкованных деталей перемещено вместе: {count}",
+  "noteFitsLost": "Деталей, потерявших стыковки: {count}"
 }

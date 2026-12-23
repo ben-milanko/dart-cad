@@ -2307,4 +2307,28 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get keywordRightHand => 'À direita';
+
+  @override
+  String get noteFitsRefuse => 'Os encaixes não permitem isso: nada foi movido';
+
+  @override
+  String get noteFitsShort => 'Os encaixes impediram que chegasse até lá';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Peças encaixadas movidas junto: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Peças que perderam os encaixes: $countString';
+  }
 }

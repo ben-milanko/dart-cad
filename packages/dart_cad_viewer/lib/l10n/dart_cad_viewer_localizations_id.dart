@@ -2269,4 +2269,29 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordRightHand => 'Kanan';
+
+  @override
+  String get noteFitsRefuse =>
+      'Pemasangan tidak mengizinkannya, tidak ada yang dipindahkan';
+
+  @override
+  String get noteFitsShort => 'Pemasangan menahannya sebelum sampai di sana';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Komponen terpasang yang ikut pindah: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Komponen yang kehilangan pemasangannya: $countString';
+  }
 }

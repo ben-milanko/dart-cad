@@ -654,5 +654,9 @@
   "keywordTurns": "Số vòng",
   "keywordPitch": "Bước xoắn",
   "keywordLeftHand": "Trái",
-  "keywordRightHand": "Phải"
+  "keywordRightHand": "Phải",
+  "noteFitsRefuse": "Các mối ghép không cho phép, không có gì được di chuyển",
+  "noteFitsShort": "Các mối ghép không cho nó đến hẳn vị trí đó",
+  "noteFitsAlong": "Số chi tiết ghép di chuyển theo: {count}",
+  "noteFitsLost": "Số chi tiết mất mối ghép: {count}"
 }

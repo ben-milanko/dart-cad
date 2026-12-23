@@ -654,5 +654,9 @@
   "keywordTurns": "फेरे",
   "keywordPitch": "पिच",
   "keywordLeftHand": "बायाँ",
-  "keywordRightHand": "दायाँ"
+  "keywordRightHand": "दायाँ",
+  "noteFitsRefuse": "बैठाई गई जगहें इसकी अनुमति नहीं देतीं, कुछ नहीं हिलाया गया",
+  "noteFitsShort": "बैठाई गई जगहों ने उसे वहाँ तक पूरा नहीं जाने दिया",
+  "noteFitsAlong": "साथ में हिले बैठाए गए पार्ट: {count}",
+  "noteFitsLost": "जिन पार्ट की बैठाई गई जगहें हट गईं: {count}"
 }

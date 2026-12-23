@@ -654,5 +654,9 @@
   "keywordTurns": "Voltas",
   "keywordPitch": "Passo",
   "keywordLeftHand": "À esquerda",
-  "keywordRightHand": "À direita"
+  "keywordRightHand": "À direita",
+  "noteFitsRefuse": "Os encaixes não permitem isso: nada foi movido",
+  "noteFitsShort": "Os encaixes impediram que chegasse até lá",
+  "noteFitsAlong": "Peças encaixadas movidas junto: {count}",
+  "noteFitsLost": "Peças que perderam os encaixes: {count}"
 }

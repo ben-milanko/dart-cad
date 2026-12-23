@@ -654,5 +654,9 @@
   "keywordTurns": "Tur sayısı",
   "keywordPitch": "Hatve",
   "keywordLeftHand": "Sol",
-  "keywordRightHand": "Sağ"
+  "keywordRightHand": "Sağ",
+  "noteFitsRefuse": "Oturtmalar buna izin vermiyor, hiçbir şey taşınmadı",
+  "noteFitsShort": "Oturtmalar oraya kadar gitmesine izin vermedi",
+  "noteFitsAlong": "Birlikte taşınan oturtulmuş parçalar: {count}",
+  "noteFitsLost": "Oturtmalarını kaybeden parçalar: {count}"
 }

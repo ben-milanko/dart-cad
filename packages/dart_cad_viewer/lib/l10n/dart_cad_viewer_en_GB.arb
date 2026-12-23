@@ -654,5 +654,9 @@
   "keywordTurns": "Turns",
   "keywordPitch": "Pitch",
   "keywordLeftHand": "Left-hand",
-  "keywordRightHand": "Right-hand"
+  "keywordRightHand": "Right-hand",
+  "noteFitsRefuse": "The fits don't allow that, so nothing moved",
+  "noteFitsShort": "The fits kept it from going all the way there",
+  "noteFitsAlong": "Fitted parts moved along: {count}",
+  "noteFitsLost": "Parts that lost their fits: {count}"
 }

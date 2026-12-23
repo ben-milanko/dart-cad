@@ -654,5 +654,9 @@
   "keywordTurns": "จำนวนรอบ",
   "keywordPitch": "ระยะพิทช์",
   "keywordLeftHand": "เวียนซ้าย",
-  "keywordRightHand": "เวียนขวา"
+  "keywordRightHand": "เวียนขวา",
+  "noteFitsRefuse": "การประกบไม่อนุญาต จึงไม่มีอะไรถูกย้าย",
+  "noteFitsShort": "การประกบทำให้ไปไม่ถึงตำแหน่งนั้น",
+  "noteFitsAlong": "ชิ้นงานที่ประกบซึ่งย้ายตามไปด้วย: {count}",
+  "noteFitsLost": "ชิ้นงานที่เสียการประกบ: {count}"
 }

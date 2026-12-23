@@ -654,5 +654,9 @@
   "keywordTurns": "Windingen",
   "keywordPitch": "Spoed",
   "keywordLeftHand": "Linksom",
-  "keywordRightHand": "Rechtsom"
+  "keywordRightHand": "Rechtsom",
+  "noteFitsRefuse": "De passingen laten dat niet toe, er is niets verplaatst",
+  "noteFitsShort": "Door de passingen kwam het niet helemaal daar",
+  "noteFitsAlong": "Meebewogen passende onderdelen: {count}",
+  "noteFitsLost": "Onderdelen die hun passingen kwijt zijn: {count}"
 }

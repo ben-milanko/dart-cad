@@ -2227,4 +2227,28 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordRightHand => 'يميني';
+
+  @override
+  String get noteFitsRefuse => 'التركيبات لا تسمح بذلك، لم يتم نقل أي شيء';
+
+  @override
+  String get noteFitsShort => 'منعته التركيبات من الوصول إلى هناك';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'القطع المركبة التي انتقلت معه: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'القطع التي فقدت تركيباتها: $countString';
+  }
 }

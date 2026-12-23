@@ -654,5 +654,9 @@
   "keywordTurns": "Vueltas",
   "keywordPitch": "Paso",
   "keywordLeftHand": "A izquierdas",
-  "keywordRightHand": "A derechas"
+  "keywordRightHand": "A derechas",
+  "noteFitsRefuse": "Los encajes no lo permiten: no se ha movido nada",
+  "noteFitsShort": "Los encajes no han dejado que llegue hasta ahí",
+  "noteFitsAlong": "Piezas encajadas que se han movido también: {count}",
+  "noteFitsLost": "Piezas que han perdido sus encajes: {count}"
 }

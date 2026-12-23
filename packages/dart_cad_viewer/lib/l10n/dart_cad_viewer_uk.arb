@@ -654,5 +654,9 @@
   "keywordTurns": "Витки",
   "keywordPitch": "Крок",
   "keywordLeftHand": "Ліва",
-  "keywordRightHand": "Права"
+  "keywordRightHand": "Права",
+  "noteFitsRefuse": "Стикування цього не дозволяють, нічого не переміщено",
+  "noteFitsShort": "Стикування не дали дійти до цього місця",
+  "noteFitsAlong": "Зістикованих деталей переміщено разом: {count}",
+  "noteFitsLost": "Деталей, що втратили стикування: {count}"
 }
