@@ -634,5 +634,11 @@
   "paperDiameter": "Diámetro",
   "paperRadius": "Radio",
   "paperSizeHelp": "Haga clic en una línea e introduzca su longitud real para fijar la escala.",
-  "paperNoLines": "No se encontraron líneas. Pruebe a cambiar la oscuridad del borde."
+  "paperNoLines": "No se encontraron líneas. Pruebe a cambiar la oscuridad del borde.",
+  "sheetAddStiffener": "Refuerzo",
+  "sheetStiffener": "Refuerzo {number}",
+  "sheetAlongBend": "Distancia a lo largo del pliegue",
+  "sheetStiffenerLength": "Longitud de cada lado",
+  "ribbonModify3d": "Modificar en 3D",
+  "ribbonRotateAxis": "Girar sobre una recta"
 }

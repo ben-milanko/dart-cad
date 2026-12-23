@@ -2040,4 +2040,90 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return 'بين السطحين $length';
   }
+
+  @override
+  String get helpMove3d =>
+      'نقل الكائنات في أي اتجاه، بما في ذلك إلى أعلى وأسفل';
+
+  @override
+  String get helpRotate3d => 'تدوير الكائنات حول محور يمر بنقطة';
+
+  @override
+  String get helpRotateAxis => 'تدوير الكائنات حول أي خط في الفراغ';
+
+  @override
+  String get helpScale3d => 'تغيير مقياس الكائنات حول نقطة في الفراغ';
+
+  @override
+  String get helpMirror3d => 'عكس الكائنات في أي مستوى';
+
+  @override
+  String get helpArray3d => 'نسخ الكائنات في صفوف وأعمدة وطبقات، أو حول محور';
+
+  @override
+  String get promptAxisThrough => 'حدد نقطة على المحور';
+
+  @override
+  String get promptAxisCurve => 'حدد خطًا أو دائرة أو قوسًا';
+
+  @override
+  String get promptAxisDirection => 'حدد اتجاه المحور';
+
+  @override
+  String get promptAngleOrStart => 'حدد زاوية الدوران أو نقطة البداية';
+
+  @override
+  String get promptPlaneFirst => 'حدد النقطة الأولى على مستوى الانعكاس';
+
+  @override
+  String get promptPlaneSecond => 'حدد النقطة الثانية على مستوى الانعكاس';
+
+  @override
+  String get promptPlaneThird => 'حدد النقطة الثالثة على مستوى الانعكاس';
+
+  @override
+  String get promptPlaneThrough => 'حدد نقطة على المستوى';
+
+  @override
+  String get promptPlaneFacing => 'حدد نقطة يواجهها المستوى';
+
+  @override
+  String get promptPlaneObject =>
+      'حدد دائرة أو قوسًا أو خطًا متعددًا مستويًا أو وجهًا';
+
+  @override
+  String get promptArrayType => 'حدد نوع المصفوفة';
+
+  @override
+  String get promptArrayLevels => 'أدخل عدد الطبقات <1>';
+
+  @override
+  String get promptArrayLevelGap => 'حدد المسافة بين الطبقات';
+
+  @override
+  String get promptArrayTurn => 'تدوير النسخ؟';
+
+  @override
+  String get noteNoAxis => 'ليس لهذا الكائن محور';
+
+  @override
+  String get noteNoPlane => 'هذا الكائن ليس مستويًا';
+
+  @override
+  String get keywordXaxis => 'المحور X';
+
+  @override
+  String get keywordYaxis => 'المحور Y';
+
+  @override
+  String get keywordZaxis => 'المحور Z';
+
+  @override
+  String get keywordFree => 'حر';
+
+  @override
+  String get keywordView => 'العرض';
+
+  @override
+  String get keywordPolar => 'قطبي';
 }

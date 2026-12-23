@@ -2264,4 +2264,24 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get paperNoLines =>
       'Không tìm thấy đường nào. Hãy đổi độ tối của cạnh.';
+
+  @override
+  String get sheetAddStiffener => 'Gân tăng cứng';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Gân tăng cứng $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Khoảng cách dọc đường gấp';
+
+  @override
+  String get sheetStiffenerLength => 'Chiều dài mỗi cạnh';
+
+  @override
+  String get ribbonModify3d => 'Sửa đổi 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Xoay quanh đường thẳng';
 }

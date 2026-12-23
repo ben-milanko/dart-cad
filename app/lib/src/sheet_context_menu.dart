@@ -22,7 +22,7 @@ List<Widget> sheetContextItems(
               SheetTool.jog,
               SheetTool.bend,
             ]
-          : const [
+          : [
               SheetTool.sketch,
               SheetTool.roundHole,
               SheetTool.rectangularHole,
@@ -30,6 +30,7 @@ List<Widget> sheetContextItems(
               SheetTool.rectangularStamp,
               SheetTool.louvre,
               SheetTool.bead,
+              if (m.bendToStiffen != null) SheetTool.stiffener,
             ])
     CadMenuItem(
       t.tool.labelIn(context),

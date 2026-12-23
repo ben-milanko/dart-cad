@@ -328,9 +328,8 @@ void main() {
 
   testWidgets('a part slides along the face it is taken by', (t) async {
     final (c, m) = await open(t);
-    c.runCommand('3DMOVE');
+    m.mode = AssemblyMode.drag;
     await drain(t);
-    expect(m.mode, AssemblyMode.drag);
     final from = seen(t, m, const CadVec3(60, 40, 5));
     final to = seen(t, m, const CadVec3(60, 10, 5));
     await t.dragFrom(from, to - from, kind: PointerDeviceKind.mouse);

@@ -498,7 +498,9 @@ class _CadViewState extends State<CadView> {
         final touch = _downKind != PointerDeviceKind.mouse;
         // With Shift a drag selects while turned, also from a grip.
         final boxed = _shift && mousePrimary && _c.lens != null;
-        if (!boxed &&
+        if (!boxed && _c.beginHandle(start)) {
+          _drag = _Drag.point;
+        } else if (!boxed &&
             _c.command == null &&
             !_c.placingSelection &&
             _c.beginGripDrag(start)) {
@@ -832,6 +834,7 @@ class _OverlayPainter extends CustomPainter {
     if (box.value == null) _hover(canvas, pointer);
     _commandPreview(canvas, size, pointer);
     _grips(canvas, pointer);
+    c.handles?.paint(canvas, over: pointer?.handle, dark: dark);
     canvas.restore();
 
     final b = box.value;
@@ -1055,8 +1058,9 @@ class _OverlayPainter extends CustomPainter {
     if (c.lens case final lens?) {
       final up = c.pointer.value?.height ?? 0;
       final all = c.command?.atHeight ?? false;
+      final own = c.command?.inSpace ?? false;
       bool rubber(CadEntity e) =>
-          e is CadLine && e.start.z == 0 && e.end.z == 0;
+          !own && e is CadLine && e.start.z == 0 && e.end.z == 0;
       canvas.drawRawPoints(
         ui.PointMode.lines,
         lens.edgesOfNew([

@@ -634,5 +634,11 @@
   "paperDiameter": "直径",
   "paperRadius": "半径",
   "paperSizeHelp": "線をクリックして実際の長さを入力すると、縮尺が決まります。",
-  "paperNoLines": "線が見つかりません。エッジの濃さを変えてみてください。"
+  "paperNoLines": "線が見つかりません。エッジの濃さを変えてみてください。",
+  "sheetAddStiffener": "補強リブ",
+  "sheetStiffener": "補強リブ {number}",
+  "sheetAlongBend": "曲げに沿った距離",
+  "sheetStiffenerLength": "各辺の長さ",
+  "ribbonModify3d": "3D で修正",
+  "ribbonRotateAxis": "直線を軸に回転"
 }

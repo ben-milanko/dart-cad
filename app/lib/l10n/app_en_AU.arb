@@ -634,5 +634,11 @@
   "paperDiameter": "Diameter",
   "paperRadius": "Radius",
   "paperSizeHelp": "Click a line and enter its true length to set the scale.",
-  "paperNoLines": "No lines were found. Try the edge darkness."
+  "paperNoLines": "No lines were found. Try the edge darkness.",
+  "sheetAddStiffener": "Stiffener",
+  "sheetStiffener": "Stiffener {number}",
+  "sheetAlongBend": "Distance along bend",
+  "sheetStiffenerLength": "Length of each side",
+  "ribbonModify3d": "Modify in 3D",
+  "ribbonRotateAxis": "Rotate about line"
 }

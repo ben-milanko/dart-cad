@@ -192,6 +192,11 @@ final List<RibbonTab> ribbonTabs = [
       _large('CYLINDER'),
       ..._small('WEDGE CONE SPHERE TORUS'),
     ]),
+    RibbonGroup('3d.modify', (l) => l.ribbonModify3d, [
+      _large('3DMOVE'),
+      _large('3DROTATE'),
+      ..._small('3DSCALE MIRROR3D 3DARRAY ROTATE3D ALIGN'),
+    ]),
     RibbonGroup('3d.sketch', (l) => l.sketch, [
       _large('SKETCH'),
       _large('EXTRUDE'),
@@ -212,7 +217,7 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup(
       '3d.assembly',
       (l) => l.assembly,
-      _small('ASSEMBLY 3DMOVE INTERFERE'),
+      _small('ASSEMBLY ASSEMBLYMOVE INTERFERE'),
     ),
     RibbonGroup('3d.navigate', (l) => l.ribbonNavigate, [
       _large('3DORBIT'),
@@ -229,6 +234,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('SMHEM'),
       _large('SMJOG'),
       _large('SMBEND'),
+      _large('SMSTIFFENER'),
       _large('SMCORNERS'),
     ]),
     RibbonGroup('sheet.cutouts', (l) => l.ribbonCutouts, [
