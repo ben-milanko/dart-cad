@@ -379,16 +379,19 @@ class _SketchPageState extends State<SketchPage> {
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
-          ListTile(
-            dense: true,
-            leading: Icon(
-              _m.freedom == 0 ? Icons.lock_outline : Icons.open_with,
-              color: theme.colorScheme.primary,
+          if (_m.sketch.curves.any((c) => !c.construction))
+            ListTile(
+              dense: true,
+              minLeadingWidth: 0,
+              horizontalTitleGap: 8,
+              leading: Icon(
+                _m.freedom == 0 ? Icons.lock_outline : Icons.open_with,
+                color: theme.colorScheme.primary,
+              ),
+              title: Text(
+                _m.freedom == 0 ? l.sketchDefined : l.sketchFree(_m.freedom),
+              ),
             ),
-            title: Text(
-              _m.freedom == 0 ? l.sketchDefined : l.sketchFree(_m.freedom),
-            ),
-          ),
           PanelHeader(l.sketchConstraints),
           Padding(
             padding: panelInsets(context),

@@ -1,13 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:cad_dgn/cad_dgn.dart';
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/safe_save.dart';
+import 'package:dartcad/src/sheet_metal_model.dart';
+import 'package:dartcad/src/sheet_metal_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -227,6 +231,71 @@ void main() {
     await t.sendKeyUpEvent(LogicalKeyboardKey.control);
     await t.pump();
   }
+
+  testWidgets('saving on a part\'s page saves the drawing with it', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    final part = PartSource.sheetMetal(
+      SheetMetalPart(outline: rectangleLoop(0, 0, 100, 60), thickness: 2),
+    );
+    final path = write(
+      'plan.dxf',
+      encodeDxf(
+        CadDrawing(
+          blocks: {'PART1': part.block('PART1')!},
+          modelSpace: const [
+            CadInsert(CadEntityProps(), block: 'PART1', position: CadVec3.zero),
+          ],
+        ),
+      ),
+    );
+    SheetMetalPart saved() =>
+        partsOf(readDxf(File(path).readAsBytesSync())).single.$2.sheetMetal!;
+    final c = await open(t, path);
+    Future<SheetMetalModel> edit() async {
+      c.select(c.entities);
+      c.runCommand('SM');
+      await settle(t);
+      return t.widget<SheetMetalPage>(find.byType(SheetMetalPage)).model;
+    }
+
+    final m = await edit();
+    m.addFlange(const [], 1);
+    await settle(t);
+
+    // Not in the drawing yet, so leaving asks.
+    final leaving = t.binding.handleRequestAppExit();
+    await settle(t);
+    await t.tap(find.text('Cancel'));
+    await settle(t);
+    expect(await leaving, AppExitResponse.cancel);
+
+    await press(t, LogicalKeyboardKey.keyS);
+    await waitFor(t, find.text('Saved plan.dxf'));
+    expect(find.byType(SheetMetalPage), findsOneWidget);
+    expect(saved().flanges, hasLength(1));
+    expect(c.session.dirty, isFalse);
+    expect(m.dirty, isFalse);
+
+    m.addFlange(const [], 2);
+    await settle(t);
+    await t.tap(find.text('Finish'));
+    await settle(t);
+    await settle(t);
+    expect(find.byType(SheetMetalPage), findsNothing);
+    expect(partsOf(c.drawing).single.$2.sheetMetal!.flanges, hasLength(2));
+    expect(c.session.dirty, isTrue);
+    expect(saved().flanges, hasLength(1));
+
+    // One that can't be written says so on the page.
+    File(path).deleteSync();
+    Directory(path).createSync();
+    (await edit()).addFlange(const [], 3);
+    await press(t, LogicalKeyboardKey.keyS);
+    await waitFor(t, find.textContaining('Could not save plan.dxf'));
+    expect(find.byType(SheetMetalPage), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
+  });
 
   group('while a save is still writing', () {
     testWidgets('an edit stays unsaved', (t) async {

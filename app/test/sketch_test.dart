@@ -1047,4 +1047,99 @@ void main() {
     await t.pump();
     expect(find.text('Draw a plate'), findsNothing);
   });
+
+  test('what is drawn goes to round places', () {
+    final m = SketchModel(Sketch.empty)..tool = SketchTool.line;
+    var s = m.snap(12.37, -4.44, 3);
+    expect((s.x, s.y), (12, -4));
+    s = m.snap(12.37, -4.44, 0.7);
+    expect((s.x, s.y), (12.4, -4.4));
+    s = m.snap(123, 456, 40);
+    expect((s.x, s.y), (120, 460));
+    m.tool = SketchTool.circle;
+    m.tap(0, 0, 3);
+    s = m.snap(6.1, 8.2, 3);
+    expect(math.sqrt(s.x * s.x + s.y * s.y), closeTo(10, 1e-12));
+    s = m.snap(20, 0, 3);
+    expect(s.x, 20);
+  });
+
+  test('a line that ends at a point is upright if it nearly was', () {
+    final m = SketchModel(Sketch.empty)..tool = SketchTool.line;
+    m
+      ..tap(1, 30, 3)
+      ..tap(0, 0.5, 3)
+      ..tap(80, 1, 3);
+    final s = m.sketch;
+    expect(s.constraints.map((c) => c.rule), [
+      SketchRule.vertical,
+      SketchRule.horizontal,
+    ]);
+    final first = s.curves.first as SketchLine;
+    expect(s.point(first.start).x, closeTo(0, 1e-9));
+  });
+
+  test('what has no size of its own moves along with a new one', () {
+    final m = SketchModel(Sketch.empty)..tool = SketchTool.line;
+    m
+      ..tap(0, 30, 3)
+      ..tap(0, 0, 3)
+      ..tap(80, 0, 3)
+      ..tap(80, 40, 3)
+      ..tap(100, 40, 3)
+      ..tool = SketchTool.dimension
+      ..tap(40, 0, 3)
+      ..tap(40, -20, 3)
+      ..setValue(m.sketch.constraints.last.id, 400);
+    final s = m.sketch;
+    final lip = s.curves.last as SketchLine;
+    expect(s.point(lip.start).x, closeTo(400, 1e-6));
+    expect(s.point(lip.end).x, closeTo(420, 1e-6));
+    expect(s.point(lip.end).y, closeTo(40, 1e-6));
+    expect(s.constraints.where((c) => c.rule.isDimension), hasLength(1));
+    expect(m.freedom, 3);
+  });
+
+  testWidgets('signs are clicked, and larger sizes stay in view', (t) async {
+    final m = SketchModel(Sketch.fromLoops([rectangleLoop(0, 0, 60, 40)]));
+    await t.pumpWidget(
+      MaterialApp(
+        home: SketchPage(model: m, onFinish: (_) => null),
+      ),
+    );
+    final view = t.state<SketchViewState>(find.byType(SketchView));
+    final corner = t.getTopLeft(find.byType(SketchView));
+    final line = m.sketch.curves.whereType<SketchLine>().first;
+    await t.tapAt(
+      corner + view.toScreen(30, 0) + const Offset(12, -12),
+      kind: PointerDeviceKind.mouse,
+    );
+    await t.pump(const Duration(milliseconds: 400));
+    final sign = m.selected.single;
+    expect(m.sketch.constraint(sign).of, [line.id]);
+    await t.sendKeyEvent(LogicalKeyboardKey.delete);
+    expect(m.sketch.hasConstraint(sign), isFalse);
+    m.undo();
+
+    m
+      ..tool = SketchTool.dimension
+      ..tap(60, 20, 1)
+      ..tap(70, 20, 1);
+    final size = m.sketch.constraints.last.id;
+    m.setValue(size, 400);
+    await t.pump();
+    final box = Offset.zero & t.getSize(find.byType(SketchView));
+    expect(box.contains(view.toScreen(0, 400)), isTrue);
+    // Not when it was zoomed in on.
+    await t.sendEventToBinding(
+      PointerScrollEvent(
+        position: corner + view.toScreen(0, 0),
+        scrollDelta: const Offset(0, -900),
+      ),
+    );
+    await t.pump();
+    m.setValue(size, 500);
+    await t.pump();
+    expect(box.contains(view.toScreen(0, 500)), isFalse);
+  });
 }

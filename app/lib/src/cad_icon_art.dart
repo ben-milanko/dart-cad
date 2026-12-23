@@ -975,6 +975,13 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..line([20, 10, 29, 10], _ink, 3)
         ..node(11, 24)
         ..node(20, 10);
+    case CadGlyph.bend:
+      p
+        ..fill([3, 19, 14, 25, 24, 19, 13, 13], IconInk.top)
+        ..shape([3, 19, 14, 25, 24, 19, 13, 13])
+        ..fill([13, 13, 24, 19, 29, 9, 18, 3], IconInk.right)
+        ..shape([13, 13, 24, 19, 29, 9, 18, 3])
+        ..line([13, 13, 24, 19], _orange, 3);
     case CadGlyph.closeCorner:
       p
         ..fill([4, 8, 15, 13, 15, 28, 4, 23], IconInk.left)

@@ -406,12 +406,24 @@ void main() {
     expect(find.text('Extrusion 3'), findsOneWidget);
     // The face says where it is.
     expect(find.text('Rotation X'), findsNothing);
+    // Right through, until that is switched off.
+    expect(find.text('Height'), findsNothing);
+    final m = t.widget<SolidsPage>(find.byType(SolidsPage)).model;
+    final through = find.widgetWithText(SwitchListTile, 'Through all');
+    expect(t.widget<SwitchListTile>(through).value, isTrue);
+    await press(find.text('Extrusion 2'));
+    await _enter(t, 'Height', '12');
+    expect(
+      m.solids.single.parts.last.sizes[SolidSize.height],
+      closeTo(-12.1, 0.1),
+    );
+    await press(find.text('Extrusion 3'));
+    await press(through);
     await _enter(t, 'Height', '-4');
 
     // Thicker: the hole stays 4 mm deep.
     await press(find.text('Extrusion 2'));
     await _enter(t, 'Height', '20');
-    final m = t.widget<SolidsPage>(find.byType(SolidsPage)).model;
     expect(m.solids.single.parts.last.position.z, closeTo(20, 1e-9));
 
     // Another hole through the same face goes in the same list.
@@ -652,10 +664,10 @@ void main() {
 
       await t.tap(find.text('Cylinder'));
       await settle(t);
-      await menu('Save solids…'); // cancelled
+      await menu('Save to a part file…'); // cancelled
       expect(m.dirty, isTrue);
       reply = '${dir.path}/jig';
-      await menu('Save solids…');
+      await menu('Save to a part file…');
       expect(m.dirty, isFalse);
       await menu('Export STEP…');
       expect(

@@ -781,9 +781,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetOpenPart => '打开零件…';
 
   @override
-  String get sheetSavePart => '保存零件…';
-
-  @override
   String get sheetPlaceFlat => '将展开图放入图形';
 
   @override
@@ -990,9 +987,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get solidOpen => '打开实体…';
-
-  @override
-  String get solidSave => '保存实体…';
 
   @override
   String get solidExportStep => '导出 STEP…';
@@ -1806,6 +1800,56 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => '无法在文件夹中显示该文件。';
+
+  @override
+  String get sheetAddBend => '添加折弯';
+
+  @override
+  String sheetBend(int number) {
+    return '折弯 $number';
+  }
+
+  @override
+  String get sheetFromEdge => '到边的距离';
+
+  @override
+  String get partFinishTip => '将零件放入图纸并返回';
+
+  @override
+  String get partSaveFile => '保存为零件文件…';
+
+  @override
+  String get dockLeft => '停靠到左侧';
+
+  @override
+  String get dockRight => '停靠到右侧';
+
+  @override
+  String get dockTop => '停靠到顶部';
+
+  @override
+  String get dockBottom => '停靠到底部';
+
+  @override
+  String get dockFloat => '浮动';
+
+  @override
+  String get dockCollapse => '折叠';
+
+  @override
+  String get dockExpand => '展开';
+
+  @override
+  String get dockReset => '重置面板布局';
+
+  @override
+  String get panels => '面板';
+
+  @override
+  String get commandLinePanel => '命令行';
+
+  @override
+  String get solidThroughAll => '完全贯穿';
 
   @override
   String get ribbonHome => '默认';
@@ -2728,9 +2772,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sheetOpenPart => '開啟零件…';
 
   @override
-  String get sheetSavePart => '儲存零件…';
-
-  @override
   String get sheetPlaceFlat => '將展開圖放入圖面';
 
   @override
@@ -2937,9 +2978,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get solidOpen => '開啟實體…';
-
-  @override
-  String get solidSave => '儲存實體…';
 
   @override
   String get solidExportStep => '匯出 STEP…';
@@ -3753,6 +3791,56 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get couldNotShowInFolder => '無法在資料夾中顯示該檔案。';
+
+  @override
+  String get sheetAddBend => '新增折彎';
+
+  @override
+  String sheetBend(int number) {
+    return '折彎 $number';
+  }
+
+  @override
+  String get sheetFromEdge => '到邊的距離';
+
+  @override
+  String get partFinishTip => '將零件放入圖面並返回';
+
+  @override
+  String get partSaveFile => '儲存為零件檔案…';
+
+  @override
+  String get dockLeft => '停駐在左側';
+
+  @override
+  String get dockRight => '停駐在右側';
+
+  @override
+  String get dockTop => '停駐在頂端';
+
+  @override
+  String get dockBottom => '停駐在底部';
+
+  @override
+  String get dockFloat => '浮動';
+
+  @override
+  String get dockCollapse => '收合';
+
+  @override
+  String get dockExpand => '展開';
+
+  @override
+  String get dockReset => '重設面板配置';
+
+  @override
+  String get panels => '面板';
+
+  @override
+  String get commandLinePanel => '指令行';
+
+  @override
+  String get solidThroughAll => '完全貫穿';
 
   @override
   String get ribbonHome => '常用';

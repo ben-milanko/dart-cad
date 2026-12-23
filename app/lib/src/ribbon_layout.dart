@@ -226,6 +226,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('SMFLANGE'),
       _large('SMHEM'),
       _large('SMJOG'),
+      _large('SMBEND'),
       _large('SMCORNERS'),
     ]),
     RibbonGroup('sheet.cutouts', (l) => l.ribbonCutouts, [

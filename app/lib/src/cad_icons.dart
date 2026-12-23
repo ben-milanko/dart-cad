@@ -168,6 +168,7 @@ enum CadGlyph {
   flange,
   hem,
   jog,
+  bend,
   closeCorner,
   miter,
   holeRound,

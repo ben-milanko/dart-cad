@@ -206,8 +206,8 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   dimensions, and Edit sketch opens those of any extrusion or revolution. A
   revolution turns about the first construction line in its sketch.
 - Click a flat face of a solid, then Add on face or Cut from face, to sketch
-  on it. What is drawn goes 10 mm up or down to start with, and stays in the
-  list with its own height. It follows the face when the solid under it
+  on it. What is added is 10 mm high to start with. A cut goes through all,
+  whatever the thickness, until that is switched off. Both stay in the list. It follows the face when the solid under it
   changes, and dimensions from the face's edges keep their size. When the face
   is gone, it stays where it was and the panel says so.
 - Leaving the page puts the solids in the drawing as one part (see below).
@@ -272,6 +272,9 @@ outline into a folded part:
 - Add jog steps the sheet up or down along the edge, so that the part beyond is
   parallel to the rest. It keeps the overall size, taking the holes it lifts
   with it, or adds to it. The part beyond can carry flanges of its own.
+- Add bend (`SMBEND`) bends the piece along a line, set by its distance from the
+  edge and its rotation. The holes, stamps and flanges past the line go up with
+  it, and the flat pattern keeps its size.
 - Close corners joins every pair of flanges that meet at a corner. Each corner
   can then be set to meet at the edges or to have one flange cover the other,
   with a gap; it follows when a flange changes.
@@ -288,6 +291,9 @@ outline into a folded part:
   flat pattern overlaps itself or a hole, stamp or louvre sits too close to a bend.
 - The slider unfolds the part. Drag orbits it, and the 3D, Top, Front and
   Right buttons set the view.
+- Finish, or the back arrow, puts the part in the drawing. Cmd+S or Ctrl+S does
+  so too and saves the drawing, without leaving the page. A DGN drawing can't
+  keep parts, so there it saves a part file.
 - The menu saves the part as a `.dcpart` file, puts the flat pattern in the
   drawing with its bend lines dashed, makes the file to lasercut it from, or
   exports the folded part as STL in millimetres.

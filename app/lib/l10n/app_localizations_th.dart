@@ -784,9 +784,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sheetOpenPart => 'เปิดชิ้นงาน…';
 
   @override
-  String get sheetSavePart => 'บันทึกชิ้นงาน…';
-
-  @override
   String get sheetPlaceFlat => 'วางแบบแผ่คลี่ในแบบวาด';
 
   @override
@@ -994,9 +991,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get solidOpen => 'เปิดทรงตัน…';
-
-  @override
-  String get solidSave => 'บันทึกทรงตัน…';
 
   @override
   String get solidExportStep => 'ส่งออก STEP…';
@@ -1823,6 +1817,56 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'ไม่สามารถแสดงไฟล์ในโฟลเดอร์ได้';
+
+  @override
+  String get sheetAddBend => 'เพิ่มรอยพับ';
+
+  @override
+  String sheetBend(int number) {
+    return 'รอยพับ $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'ระยะจากขอบ';
+
+  @override
+  String get partFinishTip => 'ใส่ชิ้นงานลงในแบบแล้วกลับไป';
+
+  @override
+  String get partSaveFile => 'บันทึกเป็นไฟล์ชิ้นงาน…';
+
+  @override
+  String get dockLeft => 'ยึดทางซ้าย';
+
+  @override
+  String get dockRight => 'ยึดทางขวา';
+
+  @override
+  String get dockTop => 'ยึดด้านบน';
+
+  @override
+  String get dockBottom => 'ยึดด้านล่าง';
+
+  @override
+  String get dockFloat => 'ทำให้ลอย';
+
+  @override
+  String get dockCollapse => 'ยุบ';
+
+  @override
+  String get dockExpand => 'ขยาย';
+
+  @override
+  String get dockReset => 'รีเซ็ตการจัดวางแผง';
+
+  @override
+  String get panels => 'แผง';
+
+  @override
+  String get commandLinePanel => 'บรรทัดคำสั่ง';
+
+  @override
+  String get solidThroughAll => 'ทะลุทั้งหมด';
 
   @override
   String get ribbonHome => 'หน้าหลัก';

@@ -1388,12 +1388,6 @@ abstract class AppLocalizations {
   /// **'Open part…'**
   String get sheetOpenPart;
 
-  /// Sheet metal page menu.
-  ///
-  /// In en, this message translates to:
-  /// **'Save part…'**
-  String get sheetSavePart;
-
   /// Sheet metal page menu, and Undo label in the drawing.
   ///
   /// In en, this message translates to:
@@ -1789,12 +1783,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open solids…'**
   String get solidOpen;
-
-  /// Menu item: saves the solids to a file.
-  ///
-  /// In en, this message translates to:
-  /// **'Save solids…'**
-  String get solidSave;
 
   /// Menu item: exports the solids as a STEP file.
   ///
@@ -3193,6 +3181,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not show the file in its folder.'**
   String get couldNotShowInFolder;
+
+  /// Sheet metal tool: bends a flat piece across along a line, set by its distance from an edge that the user clicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bend'**
+  String get sheetAddBend;
+
+  /// List entry: a bend across a piece of sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend {number}'**
+  String sheetBend(int number);
+
+  /// Number field: how far the bend line is from the edge it is measured from.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance from edge'**
+  String get sheetFromEdge;
+
+  /// Tooltip of the Finish button on the page of a 3D part.
+  ///
+  /// In en, this message translates to:
+  /// **'Put the part in the drawing and go back'**
+  String get partFinishTip;
+
+  /// Menu item on the page of a 3D part: writes it to a file of its own, apart from the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to a part file…'**
+  String get partSaveFile;
+
+  /// Menu item on a panel's title: docks it to the left side of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock left'**
+  String get dockLeft;
+
+  /// Menu item on a panel's title: docks it to the right side of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock right'**
+  String get dockRight;
+
+  /// Menu item on a panel's title: docks it along the top, below the toolbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock at top'**
+  String get dockTop;
+
+  /// Menu item on a panel's title: docks it along the bottom of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Dock at bottom'**
+  String get dockBottom;
+
+  /// Menu item on a panel's title: lifts it off the side of the window so that it floats over the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Float'**
+  String get dockFloat;
+
+  /// Button and menu item: shrinks a panel to its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get dockCollapse;
+
+  /// Button and menu item: shows a panel again that was shrunk to its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get dockExpand;
+
+  /// Menu item: puts every panel back where it was at first.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset panel layout'**
+  String get dockReset;
+
+  /// Name of the menu that lists the panels of the window (Properties, Layers, command line) to show or hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Panels'**
+  String get panels;
+
+  /// Name of the panel where commands are typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Command line'**
+  String get commandLinePanel;
+
+  /// Switch for a cut in a solid: it goes all the way through, whatever the thickness
+  ///
+  /// In en, this message translates to:
+  /// **'Through all'**
+  String get solidThroughAll;
 
   /// Ribbon tab with the drawing and editing tools used most (AutoCAD: Home).
   ///
