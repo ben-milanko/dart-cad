@@ -1,9 +1,11 @@
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import 'recent_files.dart';
+import 'shortcuts.dart';
 
 /// Shown before a drawing is open: open button, drop hint, recent files.
 class StartView extends StatelessWidget {
@@ -35,10 +37,8 @@ class StartView extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l = appL10n(context);
-    final shortcut = defaultTargetPlatform == TargetPlatform.macOS
-        ? '⌘O'
-        : 'Ctrl+O';
-    return Center(
+    final shortcut = shortcutLabel(LogicalKeyboardKey.keyO);
+    final view = Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: ConstrainedBox(
@@ -182,5 +182,7 @@ class StartView extends StatelessWidget {
         ),
       ),
     );
+    // With nothing in focus the page around this hears no shortcuts.
+    return Focus(autofocus: true, skipTraversal: true, child: view);
   }
 }
