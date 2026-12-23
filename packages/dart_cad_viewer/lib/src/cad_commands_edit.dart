@@ -382,6 +382,9 @@ class AlignCommand extends _SpaceCommand {
   }
 
   @override
+  bool get carries => true;
+
+  @override
   CadMatrix? previewMatrix(Offset cursor) {
     if (_from.isEmpty) return null;
     if (_from.length > _to.length) return _matrix(last: _cursor(cursor));

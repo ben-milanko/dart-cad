@@ -1102,13 +1102,24 @@ class _OverlayPainter extends CustomPainter {
     }
     final m = cmd.previewMatrix(at);
     final sel = selection;
-    if (c.lens case final lens? when m != null) {
-      canvas.drawRawPoints(
-        ui.PointMode.lines,
-        lens.edgesOf(c.selection, m),
-        _stroke(_selectionColor, 1.5),
-      );
-    } else if (m != null && sel != null) {
+    final moves = m == null
+        ? const <(List<CadEntity>, CadMatrix)>[]
+        : cmd.carries
+        ? c.movesWith(m)
+        : [(c.selection, m)];
+    if (c.lens case final lens?) {
+      for (final (es, by) in moves) {
+        canvas.drawRawPoints(
+          ui.PointMode.lines,
+          lens.edgesOf(es, by),
+          _stroke(_selectionColor, 1.5),
+        );
+      }
+    } else if (moves.length > 1) {
+      _previewEntities(canvas, size, [
+        for (final (es, by) in moves) ...transformEntities(es, by),
+      ]);
+    } else if (moves.isNotEmpty && m != null && sel != null) {
       canvas.save();
       canvas.clipRect(Offset.zero & size);
       _viewTransform(canvas, size, c, origin, m);
