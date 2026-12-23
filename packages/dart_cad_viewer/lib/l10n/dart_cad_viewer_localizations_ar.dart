@@ -2723,4 +2723,21 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'مثل الطبقة';
+
+  @override
+  String get undoRenameBlock => 'إعادة تسمية الكتلة';
+
+  @override
+  String get undoDeleteBlock => 'حذف الكتلة';
+
+  @override
+  String get selectBlockCopies => 'تحديد نسخها';
+
+  @override
+  String get zoomToBlockCopies => 'التكبير إلى نسخها';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'لا توجد هنا نسخة من الكتلة \"$name\" لعرضها أو تحديدها.';
+  }
 }

@@ -2780,6 +2780,23 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'Same as the layer';
+
+  @override
+  String get undoRenameBlock => 'Rename block';
+
+  @override
+  String get undoDeleteBlock => 'Delete block';
+
+  @override
+  String get selectBlockCopies => 'Select its copies';
+
+  @override
+  String get zoomToBlockCopies => 'Zoom to its copies';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Block \"$name\" has no copy here to show or select.';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5554,6 +5571,23 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get colorAsLayer => 'Same as the layer';
+
+  @override
+  String get undoRenameBlock => 'Rename block';
+
+  @override
+  String get undoDeleteBlock => 'Delete block';
+
+  @override
+  String get selectBlockCopies => 'Select its copies';
+
+  @override
+  String get zoomToBlockCopies => 'Zoom to its copies';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Block \"$name\" has no copy here to show or select.';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8328,4 +8362,21 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get colorAsLayer => 'Same as the layer';
+
+  @override
+  String get undoRenameBlock => 'Rename block';
+
+  @override
+  String get undoDeleteBlock => 'Delete block';
+
+  @override
+  String get selectBlockCopies => 'Select its copies';
+
+  @override
+  String get zoomToBlockCopies => 'Zoom to its copies';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Block \"$name\" has no copy here to show or select.';
+  }
 }

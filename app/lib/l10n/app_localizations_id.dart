@@ -2498,4 +2498,24 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get blockNameTaken => 'Sudah ada blok dengan nama itu.';
+
+  @override
+  String get blocksFilter => 'Cari blok';
+
+  @override
+  String get blocksNoMatch => 'Tidak ada blok yang cocok.';
+
+  @override
+  String get blockOptions => 'Opsi blok';
+
+  @override
+  String blockPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ditempatkan $count kali dalam gambar',
+      zero: 'Tidak dipakai dalam gambar',
+    );
+    return '$_temp0';
+  }
 }

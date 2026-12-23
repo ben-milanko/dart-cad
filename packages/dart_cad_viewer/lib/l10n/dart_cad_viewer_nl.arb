@@ -791,5 +791,10 @@
   "keywordReset": "Herstellen",
   "onlyInViewport": "Alleen in {viewport}",
   "colorInViewport": "Kleur in deze viewport",
-  "colorAsLayer": "Zelfde als de laag"
+  "colorAsLayer": "Zelfde als de laag",
+  "undoRenameBlock": "Blok hernoemen",
+  "undoDeleteBlock": "Blok verwijderen",
+  "selectBlockCopies": "Kopieën selecteren",
+  "zoomToBlockCopies": "Zoomen naar kopieën",
+  "noteBlockNotHere": "Blok \"{name}\" heeft hier geen kopie om te tonen of te selecteren."
 }

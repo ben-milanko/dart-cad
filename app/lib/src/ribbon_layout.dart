@@ -156,6 +156,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('INSERT'),
       _large('BLOCK'),
       _large('BEDIT'),
+      _large('BLOCKS'),
     ]),
     RibbonGroup(
       'insert.attributes',
@@ -301,6 +302,7 @@ final List<RibbonTab> ribbonTabs = [
           '_layers',
           '3DHISTORY',
           'VIEWPORTS',
+          'BLOCKS',
           '_commandLine',
           '_resetPanels',
         ],

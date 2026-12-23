@@ -2797,4 +2797,21 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'Wie der Layer';
+
+  @override
+  String get undoRenameBlock => 'Block umbenennen';
+
+  @override
+  String get undoDeleteBlock => 'Block löschen';
+
+  @override
+  String get selectBlockCopies => 'Kopien auswählen';
+
+  @override
+  String get zoomToBlockCopies => 'Auf Kopien zoomen';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Vom Block \"$name\" gibt es hier keine Kopie zum Zeigen oder Auswählen.';
+  }
 }

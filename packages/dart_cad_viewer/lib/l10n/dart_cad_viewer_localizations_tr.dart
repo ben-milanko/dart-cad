@@ -2749,4 +2749,21 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'Katmanla aynı';
+
+  @override
+  String get undoRenameBlock => 'Bloğu yeniden adlandır';
+
+  @override
+  String get undoDeleteBlock => 'Bloğu sil';
+
+  @override
+  String get selectBlockCopies => 'Kopyalarını seç';
+
+  @override
+  String get zoomToBlockCopies => 'Kopyalarına yakınlaştır';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return '\"$name\" bloğunun burada gösterilecek veya seçilecek kopyası yok.';
+  }
 }

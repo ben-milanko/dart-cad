@@ -2698,4 +2698,21 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'เหมือนเลเยอร์';
+
+  @override
+  String get undoRenameBlock => 'เปลี่ยนชื่อบล็อก';
+
+  @override
+  String get undoDeleteBlock => 'ลบบล็อก';
+
+  @override
+  String get selectBlockCopies => 'เลือกสำเนาของบล็อก';
+
+  @override
+  String get zoomToBlockCopies => 'ซูมไปที่สำเนาของบล็อก';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'ที่นี่ไม่มีสำเนาของบล็อก \"$name\" ให้แสดงหรือเลือก';
+  }
 }

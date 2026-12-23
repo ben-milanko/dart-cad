@@ -702,5 +702,9 @@
   "solidSquareEnd": "Tegak lurus di atas",
   "stepAdd": "Tambahkan file STEP",
   "stepFileType": "File STEP",
-  "blockNameTaken": "Sudah ada blok dengan nama itu."
+  "blockNameTaken": "Sudah ada blok dengan nama itu.",
+  "blocksFilter": "Cari blok",
+  "blocksNoMatch": "Tidak ada blok yang cocok.",
+  "blockOptions": "Opsi blok",
+  "blockPlaced": "{count, plural, =0{Tidak dipakai dalam gambar} other{Ditempatkan {count} kali dalam gambar}}"
 }

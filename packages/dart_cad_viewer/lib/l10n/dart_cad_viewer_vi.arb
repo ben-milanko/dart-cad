@@ -791,5 +791,10 @@
   "keywordReset": "Đặt lại",
   "onlyInViewport": "Chỉ trong {viewport}",
   "colorInViewport": "Màu trong khung nhìn này",
-  "colorAsLayer": "Giống như lớp"
+  "colorAsLayer": "Giống như lớp",
+  "undoRenameBlock": "Đổi tên khối",
+  "undoDeleteBlock": "Xóa khối",
+  "selectBlockCopies": "Chọn các bản sao của khối",
+  "zoomToBlockCopies": "Thu phóng tới các bản sao của khối",
+  "noteBlockNotHere": "Khối \"{name}\" không có bản sao nào ở đây để hiển thị hoặc chọn."
 }

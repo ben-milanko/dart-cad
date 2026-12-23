@@ -702,5 +702,9 @@
   "solidSquareEnd": "顶部垂直",
   "stepAdd": "添加 STEP 文件",
   "stepFileType": "STEP 文件",
-  "blockNameTaken": "已有同名的块。"
+  "blockNameTaken": "已有同名的块。",
+  "blocksFilter": "查找块",
+  "blocksNoMatch": "没有匹配的块。",
+  "blockOptions": "块选项",
+  "blockPlaced": "{count, plural, =0{图形中未使用} other{在图形中放置了 {count} 次}}"
 }

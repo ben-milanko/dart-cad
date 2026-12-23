@@ -791,5 +791,10 @@
   "keywordReset": "Restablecer",
   "onlyInViewport": "Solo en {viewport}",
   "colorInViewport": "Color en esta ventana gráfica",
-  "colorAsLayer": "Igual que la capa"
+  "colorAsLayer": "Igual que la capa",
+  "undoRenameBlock": "Cambiar nombre del bloque",
+  "undoDeleteBlock": "Eliminar bloque",
+  "selectBlockCopies": "Seleccionar sus copias",
+  "zoomToBlockCopies": "Zoom a sus copias",
+  "noteBlockNotHere": "El bloque \"{name}\" no tiene aquí ninguna copia que mostrar o seleccionar."
 }

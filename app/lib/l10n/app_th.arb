@@ -702,5 +702,9 @@
   "solidSquareEnd": "ตั้งฉากที่ด้านบน",
   "stepAdd": "เพิ่มไฟล์ STEP",
   "stepFileType": "ไฟล์ STEP",
-  "blockNameTaken": "มีบล็อกชื่อนี้อยู่แล้ว"
+  "blockNameTaken": "มีบล็อกชื่อนี้อยู่แล้ว",
+  "blocksFilter": "ค้นหาบล็อก",
+  "blocksNoMatch": "ไม่มีบล็อกที่ตรงกัน",
+  "blockOptions": "ตัวเลือกบล็อก",
+  "blockPlaced": "{count, plural, =0{ไม่ได้ใช้ในแบบ} other{วางไว้ {count} ครั้งในแบบ}}"
 }

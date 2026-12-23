@@ -702,5 +702,9 @@
   "solidSquareEnd": "Perpendicolare in alto",
   "stepAdd": "Aggiungi un file STEP",
   "stepFileType": "File STEP",
-  "blockNameTaken": "Esiste già un blocco con quel nome."
+  "blockNameTaken": "Esiste già un blocco con quel nome.",
+  "blocksFilter": "Trova un blocco",
+  "blocksNoMatch": "Nessun blocco corrisponde.",
+  "blockOptions": "Opzioni del blocco",
+  "blockPlaced": "{count, plural, =0{Non usato nel disegno} one{Inserito una volta nel disegno} other{Inserito {count} volte nel disegno}}"
 }

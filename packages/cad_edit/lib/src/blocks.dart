@@ -78,6 +78,38 @@ CadInsert referenceTo(CadInsert e, String block) => CadInsert(
   clip: e.clip,
 );
 
+/// [e] with every mention of the block [from] (in any case) changed to [to],
+/// also as an arrowhead, or [e] itself when there is none.
+CadEntity withBlockRenamed(CadEntity e, String from, String to) {
+  bool named(String block) => block.toUpperCase() == from.toUpperCase();
+  switch (e) {
+    case CadInsert() when named(e.block):
+      return referenceTo(e, to);
+    case CadLeader() when named(e.arrowBlock):
+      return e.copyWith(arrowBlock: to);
+    case CadDimension():
+      final style = withArrowRenamed(e.style, from, to);
+      final picture = [
+        for (final part in e.picture) withBlockRenamed(part, from, to),
+      ];
+      final same = picture.indexed.every(
+        (x) => identical(x.$2, e.picture[x.$1]),
+      );
+      if (identical(style, e.style) && same) return e;
+      return e.copyWith(style: style, picture: same ? null : picture);
+    default:
+      return e;
+  }
+}
+
+/// [s] with the arrowheads that are the block [from] called [to], or [s]
+/// itself when there are none.
+CadDimStyle withArrowRenamed(CadDimStyle s, String from, String to) =>
+    s.withValues({
+      for (var code = CadDimVar.leaderBlock; code <= CadDimVar.block2; code++)
+        if (s.string(code).toUpperCase() == from.toUpperCase()) code: to,
+    });
+
 /// [name] as a block's name, or null when it can't be one: it is empty, or
 /// has a character that DWG and DXF files keep for themselves.
 String? blockNameOf(String name) {
@@ -125,6 +157,45 @@ List<CadBlock> insertableBlocks(CadDrawing drawing) {
           !layouts.contains(b.name.toUpperCase()))
         b,
   ]..sort((a, b) => a.name.toUpperCase().compareTo(b.name.toUpperCase()));
+}
+
+/// How many references there are of each block of [drawing], in its spaces and
+/// in other blocks, by upper-case name. An array counts once.
+Map<String, int> blockReferences(CadDrawing drawing) {
+  final out = <String, int>{};
+  final lists = Set<List<CadEntity>>.identity()
+    ..add(drawing.modelSpace)
+    ..addAll([
+      for (final b in drawing.blocks.values)
+        // A view has the same ones once more.
+        if (b.viewOf == null) b.entities,
+    ]);
+  for (final list in lists) {
+    for (final e in list) {
+      if (e is! CadInsert) continue;
+      out.update(e.block.toUpperCase(), (n) => n + 1, ifAbsent: () => 1);
+    }
+  }
+  return out;
+}
+
+/// Upper-case names of the blocks that show the block [name]: its own, and
+/// those with a reference of it in them, however deep.
+Set<String> blocksShowing(CadDrawing drawing, String name) {
+  final inside = <String, Set<String>>{};
+  for (final b in drawing.blocks.values) {
+    for (final e in b.entities) {
+      if (e is! CadInsert) continue;
+      (inside[e.block.toUpperCase()] ??= {}).add(b.name.toUpperCase());
+    }
+  }
+  final out = <String>{};
+  void add(String key) {
+    if (out.add(key)) inside[key]?.forEach(add);
+  }
+
+  add(name.toUpperCase());
+  return out;
 }
 
 /// Whether [entities] show the block [name], themselves or through the

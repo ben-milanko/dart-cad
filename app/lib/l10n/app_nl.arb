@@ -702,5 +702,9 @@
   "solidSquareEnd": "Haaks aan de bovenkant",
   "stepAdd": "STEP-bestand toevoegen",
   "stepFileType": "STEP-bestanden",
-  "blockNameTaken": "Er is al een blok met die naam."
+  "blockNameTaken": "Er is al een blok met die naam.",
+  "blocksFilter": "Blok zoeken",
+  "blocksNoMatch": "Geen blok komt overeen.",
+  "blockOptions": "Blokopties",
+  "blockPlaced": "{count, plural, =0{Niet gebruikt in de tekening} one{Eén keer geplaatst in de tekening} other{{count} keer geplaatst in de tekening}}"
 }

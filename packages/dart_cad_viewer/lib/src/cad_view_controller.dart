@@ -455,6 +455,75 @@ class CadViewController extends ChangeNotifier {
     return true;
   }
 
+  /// Gives the block [from] another name, everywhere it is used. False when
+  /// [to] can't be a block's name (see [blockNameOf]) or another has it, or
+  /// when the block isn't this drawing's to change.
+  bool renameBlock(String from, String to) {
+    final block = drawing.block(from), name = blockNameOf(to);
+    if (!editable || !insertableBlocks(drawing).contains(block)) return false;
+    if (name == null) return false;
+    final same = drawing.block(name);
+    if (same != null && !identical(same, block)) return false;
+    session.renameBlock(
+      block!.name,
+      name,
+      also: designsNaming(drawing, block.name, name),
+      label: strings.undoRenameBlock,
+    );
+    return true;
+  }
+
+  /// Whether [deleteBlock] would: only when nothing refers to it.
+  bool canDeleteBlock(String name) {
+    final block = drawing.block(name);
+    return editable &&
+        insertableBlocks(drawing).contains(block) &&
+        !blockReferences(drawing).containsKey(name.toUpperCase()) &&
+        unusedDefinitions(
+          drawing,
+          kinds: const {CadDefinitionKind.blocks},
+        ).blocks.contains(block);
+  }
+
+  bool deleteBlock(String name) {
+    if (!canDeleteBlock(name)) return false;
+    session.removeDefinitions(
+      CadDefinitions(blocks: [drawing.block(name)!]),
+      label: strings.undoDeleteBlock,
+    );
+    return true;
+  }
+
+  /// What is in the space shown that shows the block [name]: its references,
+  /// or else what has one inside.
+  List<CadEntity> _placesOfBlock(String name) {
+    final showing = blocksShowing(drawing, name), key = name.toUpperCase();
+    final all = [
+      for (final e in entities)
+        if (e is CadInsert && showing.contains(e.block.toUpperCase())) e,
+    ];
+    final own = [
+      for (final e in all)
+        if (e.block.toUpperCase() == key) e,
+    ];
+    return own.isEmpty ? all : own;
+  }
+
+  /// Selects the references of the block [name] that are here, or else what
+  /// has one inside.
+  void selectBlock(String name) {
+    final on = _placesOfBlock(name).where(isSelectable).toList();
+    select(on);
+    if (on.isEmpty) note(strings.noteBlockNotHere(name));
+  }
+
+  /// Zooms to what [selectBlock] selects.
+  void zoomToBlock(String name) {
+    if (!zoomToObjects(_placesOfBlock(name))) {
+      note(strings.noteBlockNotHere(name));
+    }
+  }
+
   /// Leaves the block being edited for what was shown before it, as it was.
   void closeBlock() {
     if (_space is! CadBlockSpace) return;
@@ -2891,6 +2960,9 @@ class CadViewController extends ChangeNotifier {
   void _follow() {
     if (editable) _layerVisible.clear();
     _usedLayers = null;
+    if (session.lastLayerChange?.renamedBlock case (final from, final to)) {
+      _followBlockName(from, to);
+    }
     if (_space is CadBlockSpace && editedBlock == null) {
       // Undo took away the block being edited.
       closeBlock();
@@ -2948,6 +3020,16 @@ class CadViewController extends ChangeNotifier {
       _log(strings.noteDimsLost(session.lastLost));
     }
     notifyListeners();
+  }
+
+  /// Keeps a block open, and what was open before it, under its new name.
+  void _followBlockName(String from, String to) {
+    final old = CadBlockSpace(from), now = CadBlockSpace(to);
+    if (_space == old) _space = now;
+    for (final (i, (space, inside, center, scale)) in _outside.indexed) {
+      if (space == old) _outside[i] = (now, inside, center, scale);
+    }
+    if (lastInserted?.toUpperCase() == from.toUpperCase()) lastInserted = to;
   }
 
   /// Lets go of what a layer change has locked or hidden, so that nothing

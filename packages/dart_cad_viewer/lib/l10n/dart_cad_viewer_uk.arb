@@ -791,5 +791,10 @@
   "keywordReset": "Скинути",
   "onlyInViewport": "Лише в: {viewport}",
   "colorInViewport": "Колір у цьому видовому екрані",
-  "colorAsLayer": "Як у шару"
+  "colorAsLayer": "Як у шару",
+  "undoRenameBlock": "Перейменувати блок",
+  "undoDeleteBlock": "Видалити блок",
+  "selectBlockCopies": "Вибрати його копії",
+  "zoomToBlockCopies": "Показати його копії",
+  "noteBlockNotHere": "Тут немає копій блоку \"{name}\", які можна показати або вибрати."
 }

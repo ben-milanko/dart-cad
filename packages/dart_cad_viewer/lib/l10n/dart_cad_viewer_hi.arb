@@ -791,5 +791,10 @@
   "keywordReset": "रीसेट करें",
   "onlyInViewport": "केवल {viewport} में",
   "colorInViewport": "इस व्यूपोर्ट में रंग",
-  "colorAsLayer": "परत के समान"
+  "colorAsLayer": "परत के समान",
+  "undoRenameBlock": "ब्लॉक का नाम बदलें",
+  "undoDeleteBlock": "ब्लॉक हटाएँ",
+  "selectBlockCopies": "इसकी प्रतियाँ चुनें",
+  "zoomToBlockCopies": "इसकी प्रतियों पर ज़ूम करें",
+  "noteBlockNotHere": "ब्लॉक \"{name}\" की यहाँ दिखाने या चुनने के लिए कोई प्रति नहीं है।"
 }

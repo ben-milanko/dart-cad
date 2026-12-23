@@ -2764,4 +2764,21 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get colorAsLayer => 'Как у слоя';
+
+  @override
+  String get undoRenameBlock => 'Переименовать блок';
+
+  @override
+  String get undoDeleteBlock => 'Удалить блок';
+
+  @override
+  String get selectBlockCopies => 'Выбрать его копии';
+
+  @override
+  String get zoomToBlockCopies => 'Показать его копии';
+
+  @override
+  String noteBlockNotHere(String name) {
+    return 'Здесь нет копий блока \"$name\", которые можно показать или выбрать.';
+  }
 }
