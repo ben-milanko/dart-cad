@@ -286,6 +286,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get darkBackground => 'गहरी पृष्ठभूमि';
 
   @override
+  String get backgroundColors => 'पृष्ठभूमि के रंग';
+
+  @override
+  String get colorTypedHint =>
+      'कोई रंग चुनें या लिखें, जैसे #F5F0E1 या 245,240,225। ड्रॉइंग और प्रिंट नहीं बदलते।';
+
+  @override
+  String get colorBlack => 'काला';
+
+  @override
+  String get colorCream => 'क्रीम';
+
+  @override
   String get displayMenu => 'डिस्प्ले';
 
   @override
@@ -1829,6 +1842,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saveCopies => 'प्रतियाँ सहेजें';
 
   @override
+  String get saveChangesTitle => 'परिवर्तन सहेजें?';
+
+  @override
+  String get dontSave => 'न सहेजें';
+
+  @override
+  String get saveAll => 'सभी सहेजें';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2388,4 +2410,62 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ribbonScans => '3D स्कैन';
+
+  @override
+  String get agents => 'AI एजेंट (MCP)';
+
+  @override
+  String get agentsAllow =>
+      'इस कंप्यूटर के एजेंटों को DartCAD इस्तेमाल करने दें';
+
+  @override
+  String get agentsAbout =>
+      'केवल इस कंप्यूटर के वे प्रोग्राम जुड़ सकते हैं जिनके पास कुंजी है। किसी एजेंट के फ़ाइल बदलने से पहले DartCAD आपसे पूछता है।';
+
+  @override
+  String get agentsConnect =>
+      'Claude Code जोड़ने के लिए, इसे टर्मिनल में एक बार चलाएँ:';
+
+  @override
+  String get agentsCopy => 'कमांड कॉपी करें';
+
+  @override
+  String get agentsNewKey => 'नई कुंजी';
+
+  @override
+  String agentsFailed(String error) {
+    return 'एजेंट नहीं जुड़ सकते: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'एजेंट को यह फ़ाइल बदलने दें?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'एक एजेंट $path के ऊपर सहेजना चाहता है। फ़ाइल की मौजूदा सामग्री मिट जाएगी।';
+  }
+
+  @override
+  String get viewportOtherView => 'अन्य दृश्य';
+
+  @override
+  String get viewportCurrentView => 'मौजूदा 3D दृश्य';
+
+  @override
+  String get viewportsFilter => 'व्यूपोर्ट खोजें';
+
+  @override
+  String get viewportsNone => 'इस लेआउट में अभी कोई व्यूपोर्ट नहीं है।';
+
+  @override
+  String get viewportsNoMatch => 'कोई व्यूपोर्ट मेल नहीं खाता।';
+
+  @override
+  String get viewportsOnLayout => 'व्यूपोर्ट देखने के लिए कोई लेआउट खोलें।';
+
+  @override
+  String get viewportShowAll => 'पूरा मॉडल दिखाएँ';
+
+  @override
+  String get viewportWorkInside => 'अंदर काम करें';
 }

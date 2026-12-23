@@ -285,6 +285,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get darkBackground => 'Sfondo scuro';
 
   @override
+  String get backgroundColors => 'Colori di sfondo';
+
+  @override
+  String get colorTypedHint =>
+      'Scegli un colore o scrivine uno, come #F5F0E1 o 245,240,225. I disegni e le stampe non cambiano.';
+
+  @override
+  String get colorBlack => 'Nero';
+
+  @override
+  String get colorCream => 'Crema';
+
+  @override
   String get displayMenu => 'Visualizza';
 
   @override
@@ -1835,6 +1848,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get saveCopies => 'Salva copie';
 
   @override
+  String get saveChangesTitle => 'Salvare le modifiche?';
+
+  @override
+  String get dontSave => 'Non salvare';
+
+  @override
+  String get saveAll => 'Salva tutto';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2396,4 +2418,63 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ribbonScans => 'Scansioni 3D';
+
+  @override
+  String get agents => 'Agenti IA (MCP)';
+
+  @override
+  String get agentsAllow =>
+      'Consenti agli agenti su questo computer di usare DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Possono connettersi solo i programmi di questo computer che hanno la chiave. DartCAD chiede conferma prima che un agente sostituisca un file.';
+
+  @override
+  String get agentsConnect =>
+      'Per collegare Claude Code, esegui questo una volta in un terminale:';
+
+  @override
+  String get agentsCopy => 'Copia comando';
+
+  @override
+  String get agentsNewKey => 'Nuova chiave';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Gli agenti non possono connettersi: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle =>
+      'Consentire all’agente di sostituire questo file?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Un agente vuole sovrascrivere $path. Il contenuto attuale del file andrebbe perso.';
+  }
+
+  @override
+  String get viewportOtherView => 'Altra vista';
+
+  @override
+  String get viewportCurrentView => 'Vista 3D corrente';
+
+  @override
+  String get viewportsFilter => 'Trova una finestra';
+
+  @override
+  String get viewportsNone => 'Questo layout non ha ancora finestre.';
+
+  @override
+  String get viewportsNoMatch => 'Nessuna finestra corrisponde.';
+
+  @override
+  String get viewportsOnLayout => 'Apri un layout per vederne le finestre.';
+
+  @override
+  String get viewportShowAll => 'Mostra tutto il modello';
+
+  @override
+  String get viewportWorkInside => 'Lavora all\'interno';
 }

@@ -1962,7 +1962,7 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Траєкторією може бути відрізок, дуга, коло або 2D-полілінія.';
+      'Траєкторією може бути відрізок, крива, спіраль або 2D-полілінія. 3D-полілінії та похилі відрізки поки не підтримуються.';
 
   @override
   String get promptLoftSection =>
@@ -2221,6 +2221,139 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
       'Цей вигляд похилий, тому вказано розмір на аркуші. Щоб отримати справжній розмір, вкажіть обидві точки на ребрах моделі.';
 
   @override
+  String get commandHelix => 'Спіраль';
+
+  @override
+  String get helpHelix =>
+      'Накреслити гвинтову лінію, щоб зсунути вздовж неї пружину або різьбу';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Вкажіть верхній радіус <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Вкажіть верхній діаметр <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Вкажіть висоту спіралі <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Вкажіть кількість витків <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Вкажіть висоту кожного витка <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Спіраль може мати до 500 витків.';
+
+  @override
+  String get keywordTurns => 'Витки';
+
+  @override
+  String get keywordPitch => 'Крок';
+
+  @override
+  String get keywordLeftHand => 'Ліва';
+
+  @override
+  String get keywordRightHand => 'Права';
+
+  @override
+  String get noteFitsRefuse =>
+      'Стикування цього не дозволяють, нічого не переміщено';
+
+  @override
+  String get noteFitsShort => 'Стикування не дали дійти до цього місця';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Зістикованих деталей переміщено разом: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Деталей, що втратили стикування: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'Параметри видового екрана';
+
+  @override
+  String get helpVpset => 'Назва, масштаб, вигляд і блокування видового екрана';
+
+  @override
+  String get promptViewportSetting => 'Що змінити';
+
+  @override
+  String get promptViewportName => 'Назва видового екрана';
+
+  @override
+  String get promptViewportScale => 'Масштаб, наприклад 1:50';
+
+  @override
+  String get promptViewportView => 'Звідки дивитися';
+
+  @override
+  String get noteViewportLocked =>
+      'Видовий екран заблоковано. Розблокуйте його, щоб змінити масштаб або вигляд.';
+
+  @override
+  String get keywordOn => 'Увімк';
+
+  @override
+  String get keywordUnlock => 'Розблокувати';
+
+  @override
+  String get viewCurrent => 'Поточний 3D-вигляд';
+
+  @override
+  String get viewTop => 'Зверху';
+
+  @override
+  String get viewBottom => 'Знизу';
+
+  @override
+  String get viewFront => 'Спереду';
+
+  @override
+  String get viewBack => 'Ззаду';
+
+  @override
+  String get viewLeft => 'Зліва';
+
+  @override
+  String get viewRight => 'Справа';
+
+  @override
+  String get viewSouthwest => 'ПдЗх ізометрія';
+
+  @override
+  String get viewSoutheast => 'ПдСх ізометрія';
+
+  @override
+  String get viewNortheast => 'ПнСх ізометрія';
+
+  @override
+  String get viewNorthwest => 'ПнЗх ізометрія';
+
+  @override
   String get commandViewBase => '2D-вигляд';
 
   @override
@@ -2296,27 +2429,6 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => 'Метод першого кута';
-
-  @override
-  String get keywordCurrent => 'Поточний';
-
-  @override
-  String get keywordFront => 'Спереду';
-
-  @override
-  String get keywordBack => 'Ззаду';
-
-  @override
-  String get keywordLeft => 'Зліва';
-
-  @override
-  String get keywordRight => 'Справа';
-
-  @override
-  String get keywordTop => 'Зверху';
-
-  @override
-  String get keywordBottom => 'Знизу';
 
   @override
   String get keywordSwIso => 'ПдЗх ізометрія';

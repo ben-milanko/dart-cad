@@ -14,6 +14,7 @@ import 'cad_ghost.dart';
 import 'cad_l10n.dart';
 import 'cad_handles.dart';
 import 'cad_hold.dart';
+import 'cad_lens.dart';
 import 'cad_scan_slice.dart';
 import 'cad_scans.dart' show scanPlace, surfaceOf;
 import 'cad_view_controller.dart';
@@ -185,6 +186,10 @@ abstract class CadCommand {
   /// Transform to draw the selection with at the cursor (move, rotate...).
   CadMatrix? previewMatrix(Offset cursor) => null;
 
+  /// Whether [previewMatrix] moves the selection itself, and what is fitted
+  /// to it along, instead of copies.
+  bool get carries => false;
+
   /// Live value next to the cursor (length, angle, radius).
   String? readout(Offset cursor) {
     final b = base;
@@ -297,6 +302,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'EXT' || 'EXTRUDE' => ExtrudeCommand(c),
       'REV' || 'REVOLVE' => RevolveCommand(c),
       'SWEEP' => SweepCommand(c),
+      'HELIX' => HelixCommand(c),
       'LOFT' => LoftCommand(c),
       'UNI' || 'UNION' => CombineSolidsCommand(c, SolidKind.union),
       'SU' || 'SUBTRACT' => CombineSolidsCommand(c, SolidKind.subtraction),
@@ -310,6 +316,10 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
       'VPCLIP' => ViewportClipCommand(c),
+      'VPSET' => ViewportSetCommand(c),
+      'VPNAME' => ViewportSetCommand.name(c),
+      'VPSCALE' => ViewportSetCommand.scale(c),
+      'VPVIEW' => ViewportSetCommand.view(c),
       'SELECTSIMILAR' => SelectSimilarCommand(c),
       'ISOLATEOBJECTS' || 'ISOLATE' => HideCommand(c, isolate: true),
       'HIDEOBJECTS' => HideCommand(c),
@@ -356,6 +366,7 @@ const commandHelp = <(String, String, String)>[
   ('HATCH', 'H', 'Fill an area or closed objects'),
   ('MVIEW', 'MV', 'Show the model on a layout, in a viewport'),
   ('VPCLIP', '', 'Cut a viewport to another shape'),
+  ('VPSET', '', 'Name, scale, view and lock of a viewport'),
   ('STRETCH', 'S', 'Stretch the points inside a crossing window'),
   ('MATCHPROP', 'MA', 'Copy properties from one object to others'),
   ('PEDIT', 'PE', 'Edit a polyline: join, width, corners, curves'),
@@ -412,6 +423,7 @@ const commandHelp = <(String, String, String)>[
   ('EXTRUDE', 'EXT', 'Make a solid by raising an outline'),
   ('REVOLVE', 'REV', 'Make a solid by turning an outline about an axis'),
   ('SWEEP', '', 'Make a solid by taking an outline along a path'),
+  ('HELIX', '', 'Draw a helix, to sweep a spring or a thread along'),
   ('LOFT', '', 'Make a solid between outlines above each other'),
   ('UNION', 'UNI', 'Join solids into one'),
   ('SUBTRACT', 'SU', 'Cut solids away from others'),
@@ -2539,6 +2551,9 @@ class MoveCommand extends _SpaceCommand {
   }
 
   @override
+  bool get carries => !copy;
+
+  @override
   CadMatrix? previewMatrix(Offset cursor) =>
       _from == null ? null : _by(_to(_cursor(cursor)) - _from!);
 
@@ -2691,6 +2706,9 @@ abstract class _ReferenceCommand extends _SpaceCommand {
     final v = measure(from, _cursor(cursor));
     return v == null ? null : amount(v);
   }
+
+  @override
+  bool get carries => !_copy;
 
   @override
   CadMatrix? previewMatrix(Offset cursor) {

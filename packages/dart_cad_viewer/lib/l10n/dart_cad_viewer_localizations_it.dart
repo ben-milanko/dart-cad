@@ -1993,7 +1993,7 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Un percorso può essere una linea, un arco, un cerchio o una polilinea 2D.';
+      'Un percorso può essere una linea, una curva, un’elica o una polilinea 2D. Le polilinee 3D e le linee inclinate non funzionano ancora.';
 
   @override
   String get promptLoftSection =>
@@ -2266,6 +2266,140 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
       'Questa vista è inclinata, quindi la misura è quella sul foglio. Scegli entrambi i punti su spigoli del modello per la misura reale.';
 
   @override
+  String get commandHelix => 'Elica';
+
+  @override
+  String get helpHelix =>
+      'Disegna un’elica lungo cui estrudere una molla o una filettatura';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Specifica il raggio superiore <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Specifica il diametro superiore <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Specifica l’altezza dell’elica <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Specifica il numero di giri <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Specifica l’altezza di ogni giro <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Un’elica può avere fino a 500 giri.';
+
+  @override
+  String get keywordTurns => 'Giri';
+
+  @override
+  String get keywordPitch => 'Passo';
+
+  @override
+  String get keywordLeftHand => 'Sinistrorsa';
+
+  @override
+  String get keywordRightHand => 'Destrorsa';
+
+  @override
+  String get noteFitsRefuse =>
+      'Gli accoppiamenti non lo consentono: nulla è stato spostato';
+
+  @override
+  String get noteFitsShort =>
+      'Gli accoppiamenti non gli hanno permesso di arrivare fin lì';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pezzi accoppiati spostati insieme: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pezzi che hanno perso gli accoppiamenti: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'Impostazioni finestra';
+
+  @override
+  String get helpVpset => 'Nome, scala, vista e blocco di una finestra';
+
+  @override
+  String get promptViewportSetting => 'Cosa modificare';
+
+  @override
+  String get promptViewportName => 'Nome della finestra';
+
+  @override
+  String get promptViewportScale => 'Scala, ad esempio 1:50';
+
+  @override
+  String get promptViewportView => 'Da dove guardare';
+
+  @override
+  String get noteViewportLocked =>
+      'La finestra è bloccata. Sbloccala per cambiarne la scala o la vista.';
+
+  @override
+  String get keywordOn => 'Attiva';
+
+  @override
+  String get keywordUnlock => 'Sblocca';
+
+  @override
+  String get viewCurrent => 'Vista 3D corrente';
+
+  @override
+  String get viewTop => 'Alto';
+
+  @override
+  String get viewBottom => 'Basso';
+
+  @override
+  String get viewFront => 'Fronte';
+
+  @override
+  String get viewBack => 'Retro';
+
+  @override
+  String get viewLeft => 'Sinistra';
+
+  @override
+  String get viewRight => 'Destra';
+
+  @override
+  String get viewSouthwest => 'Isometrica sud-ovest';
+
+  @override
+  String get viewSoutheast => 'Isometrica sud-est';
+
+  @override
+  String get viewNortheast => 'Isometrica nord-est';
+
+  @override
+  String get viewNorthwest => 'Isometrica nord-ovest';
+
+  @override
   String get commandViewBase => 'Vista 2D';
 
   @override
@@ -2340,27 +2474,6 @@ class DartCadViewerLocalizationsIt extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => 'Primo diedro';
-
-  @override
-  String get keywordCurrent => 'Corrente';
-
-  @override
-  String get keywordFront => 'Fronte';
-
-  @override
-  String get keywordBack => 'Retro';
-
-  @override
-  String get keywordLeft => 'Sinistra';
-
-  @override
-  String get keywordRight => 'Destra';
-
-  @override
-  String get keywordTop => 'Alto';
-
-  @override
-  String get keywordBottom => 'Basso';
 
   @override
   String get keywordSwIso => 'Isometrica sud-ovest';

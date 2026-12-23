@@ -30,6 +30,8 @@ class Ribbon extends StatefulWidget {
     required this.actions,
     this.beforeRun,
     this.listen,
+    this.start = const [],
+    this.end = const [],
   });
 
   final CadViewController controller;
@@ -43,6 +45,9 @@ class Ribbon extends StatefulWidget {
 
   /// Something else the [actions] depend on.
   final Listenable? listen;
+
+  /// What of the window's own is beside the tabs, before and after them.
+  final List<Widget> start, end;
 
   @override
   State<Ribbon> createState() => _RibbonState();
@@ -225,9 +230,10 @@ class _RibbonState extends State<Ribbon> {
                         ),
                     ],
                     builder: (context, _, _) => SizedBox(
-                      height: CadDensity.of(context).menuRow,
+                      height: CadDensity.of(context).button + 2,
                       child: Row(
                         children: [
+                          ...widget.start,
                           Expanded(
                             child: SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
@@ -271,6 +277,7 @@ class _RibbonState extends State<Ribbon> {
                               ),
                             ),
                           ),
+                          ...widget.end,
                           const SizedBox(width: 4),
                         ],
                       ),

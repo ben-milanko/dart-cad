@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'safe_save.dart';
+
 /// Hands [bytes] to the user as [name]: a save dialog on desktop, a
 /// download on the web, the share sheet on phones. [label] names the file
 /// type in the dialog. Returns the name it was given, or null when they
@@ -49,6 +51,7 @@ Future<String?> exportFile(
   if (location == null) return null;
   var path = location.path;
   if (!path.toLowerCase().endsWith('.$extension')) path = '$path.$extension';
+  await SafeSaver.checkReplace(path);
   await File(path).writeAsBytes(bytes, flush: true);
   return path.split(RegExp(r'[/\\]')).last;
 }

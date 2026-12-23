@@ -56,6 +56,18 @@ void main() {
       }),
       const CadAids(ortho: true, polar: false),
     );
+    expect(
+      CadAids.fromJson(const {'modelColor': -1, 'sheetColor': 0x1000000}),
+      const CadAids(),
+    );
+    // Kept before there were colours: sheets are white either way.
+    expect(
+      CadAids.fromJson(const {'darkBackground': false}),
+      const CadAids(modelColor: 0xFFFFFF),
+    );
+    expect(CadAids.fromJson(const {'darkBackground': true}), const CadAids());
+    const chosen = CadAids(modelColor: 0x102030, sheetColor: 0xFBF6E6);
+    expect(CadAids.fromJson(chosen.toJson()), chosen);
   });
 
   Widget app(Preferences p, Widget child) => PreferencesScope(

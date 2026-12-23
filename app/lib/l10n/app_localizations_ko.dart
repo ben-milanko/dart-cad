@@ -281,6 +281,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get darkBackground => '어두운 배경';
 
   @override
+  String get backgroundColors => '배경색';
+
+  @override
+  String get colorTypedHint =>
+      '색을 고르거나 #F5F0E1 또는 245,240,225처럼 입력하세요. 도면과 인쇄물은 바뀌지 않습니다.';
+
+  @override
+  String get colorBlack => '검은색';
+
+  @override
+  String get colorCream => '크림색';
+
+  @override
   String get displayMenu => '표시';
 
   @override
@@ -1791,6 +1804,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveCopies => '사본 저장';
 
   @override
+  String get saveChangesTitle => '변경 내용을 저장하시겠습니까?';
+
+  @override
+  String get dontSave => '저장 안 함';
+
+  @override
+  String get saveAll => '모두 저장';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2334,4 +2356,60 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ribbonScans => '3D 스캔';
+
+  @override
+  String get agents => 'AI 에이전트(MCP)';
+
+  @override
+  String get agentsAllow => '이 컴퓨터의 에이전트가 DartCAD를 사용하도록 허용';
+
+  @override
+  String get agentsAbout =>
+      '키가 있는 이 컴퓨터의 프로그램만 연결할 수 있습니다. 에이전트가 파일을 바꾸기 전에 DartCAD가 묻습니다.';
+
+  @override
+  String get agentsConnect => 'Claude Code를 연결하려면 터미널에서 한 번 실행하세요:';
+
+  @override
+  String get agentsCopy => '명령 복사';
+
+  @override
+  String get agentsNewKey => '새 키';
+
+  @override
+  String agentsFailed(String error) {
+    return '에이전트가 연결할 수 없음: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => '에이전트가 이 파일을 바꾸도록 허용할까요?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return '에이전트가 $path에 덮어쓰려고 합니다. 파일의 현재 내용은 사라집니다.';
+  }
+
+  @override
+  String get viewportOtherView => '기타 뷰';
+
+  @override
+  String get viewportCurrentView => '현재 3D 뷰';
+
+  @override
+  String get viewportsFilter => '뷰포트 찾기';
+
+  @override
+  String get viewportsNone => '이 배치에는 아직 뷰포트가 없습니다.';
+
+  @override
+  String get viewportsNoMatch => '일치하는 뷰포트가 없습니다.';
+
+  @override
+  String get viewportsOnLayout => '배치를 열면 뷰포트가 표시됩니다.';
+
+  @override
+  String get viewportShowAll => '모델 전체 표시';
+
+  @override
+  String get viewportWorkInside => '안에서 작업';
 }

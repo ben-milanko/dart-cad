@@ -274,6 +274,8 @@ final _all = <AppTool>[
   const AppTool('FLATSHOT', CadGlyph.flatLines, alias: 'FSHOT'),
   const AppTool('MVIEW', CadGlyph.viewport, alias: 'MV'),
   const AppTool('VPCLIP', CadGlyph.clipViewport),
+  const AppTool('VPSET', CadGlyph.viewportSettings),
+  AppTool('VIEWPORTS', CadGlyph.viewportPanel, label: (l) => l.ribbonViewports),
   AppTool(
     'MSPACE',
     CadGlyph.modelSpace,
@@ -332,6 +334,11 @@ final _all = <AppTool>[
     label: (l) => l.showLineweights,
   ),
   AppTool('_dark', CadGlyph.darkBackground, label: (l) => l.darkBackground),
+  AppTool(
+    'BACKGROUND',
+    CadGlyph.backgroundColors,
+    label: (l) => l.backgroundColors,
+  ),
   AppTool(
     '_panel',
     CadGlyph.sidePanel,
@@ -425,6 +432,7 @@ final _all = <AppTool>[
   const AppTool('EXTRUDE', CadGlyph.extrude, alias: 'EXT'),
   const AppTool('REVOLVE', CadGlyph.revolve, alias: 'REV'),
   const AppTool('SWEEP', CadGlyph.sweep),
+  const AppTool('HELIX', CadGlyph.helix),
   const AppTool('LOFT', CadGlyph.loft),
   AppTool('UNION', CadGlyph.union, alias: 'UNI', label: (l) => l.solidUnion),
   AppTool(
@@ -497,7 +505,7 @@ final drawItems = _named(
 );
 
 /// Commands for layouts only.
-final layoutItems = _named('MVIEW VPCLIP VIEWBASE VIEWPROJ VIEWSECTION');
+final layoutItems = _named('MVIEW VPCLIP VPSET VIEWBASE VIEWPROJ VIEWSECTION');
 
 final modifyItems = _named(
   'MOVE COPY ROTATE SCALE MIRROR OFFSET STRETCH TRIM EXTEND FILLET CHAMFER '

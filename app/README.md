@@ -176,15 +176,21 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - Type `BOX`, `WEDGE`, `CYLINDER` (`CYL`), `CONE`, `SPHERE` or `TORUS`, or
   open Solids on the ribbon's 3D tab (`3D`). Each new solid is placed beside the
   others.
-- Or make a solid from closed outlines, right in the drawing. Outlines inside
+- Or make a solid from closed outlines, right in the drawing. They can have
+  lines, arcs, splines and arcs of ellipses that meet end to end. Outlines inside
   another are holes, each outline makes a part of its own, and what was drawn
   stays:
   - `EXTRUDE` (`EXT`) raises them. Taper leans the sides inwards, or outwards
     with a negative angle.
   - `REVOLVE` (`REV`) turns them about an axis, given by two points or by a
     line (Object).
-  - `SWEEP` takes them along a line, arc, circle or polyline, upright and with
-    their middle on the path, or with another point (Base).
+  - `SWEEP` takes them along a line, arc, circle, ellipse, polyline, spline or
+    helix, upright and with their middle on the path, or with another point
+    (Base).
+  - `HELIX` draws the line of a spring or a thread to sweep along: its middle,
+    the radius at the bottom and at the top, and its height. Turns or Pitch
+    says how often it goes round, Left winds it the other way. After the sweep
+    its radii, height and turns are sizes of the solid.
   - `LOFT` goes from one outline to the next, picked from the bottom up. In a
     flat drawing it asks how far apart they are. Point ends it in a tip.
 
@@ -220,14 +226,22 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
   whatever the thickness, until that is switched off. Both stay in the list. It follows the face when the solid under it
   changes, and dimensions from the face's edges keep their size. When the face
   is gone, it stays where it was and the panel says so.
-- Leaving the page puts the solids in the drawing as one part (see below).
+- Solids are changed where they stand in the drawing, in the 3D view: the panel
+  has the list and the sizes, each change is one step to undo in the drawing,
+  and there is nothing to save apart. Escape lets go of what is picked and then
+  ends it, as Finish and any command that works on the drawing do. A
+  double-click on another part goes on with that one. The menu beside Finish
+  has the files and the workshop drawing. Several solids made together are one
+  part (see below).
+- Small windows and DGN drawings have a page for them instead. Leaving that puts
+  the solids in the drawing, where it can hold them.
 
 ## Parts in the drawing
 
 A part made with the solid or the sheet metal tools is kept in the drawing as a
 block, `PART1` and so on, which can be copied, moved and turned like any other.
 Double-click one, or select it and type `SM` or `3D`, to change it: every copy
-follows. Sheet metal parts are changed where they stand (see below). A sheet metal part made in nanoCAD works too: `SM` opens it
+follows. Both are changed where they stand. A sheet metal part made in nanoCAD works too: `SM` opens it
 with its thickness, bends and holes, found from its shape, under the names and
 in the order of nanoCAD's own history, and once you change it, it takes the
 place of the nanoCAD part. Steps that are only part of the outline, such as
@@ -265,8 +279,9 @@ nanoCAD.
 - Drag slides a part along the face it is taken by.
 - Fit (`ASSEMBLY`) brings two parts together: click a face, hole or edge on the
   part to move, then where it goes on another.
-- Fits stay in the drawing. Moving a part takes what is fitted to it along, and
-  so does changing its shape. The list under Fits shows them: click one to
+- Fits stay in the drawing. Moving or turning a part takes what is fitted to it
+  along, also with `MOVE`, the handles or any other command, and so does
+  changing its shape. Mirrored or scaled parts lose their fits. The list under Fits shows them: click one to
   flip it or set the distance between the two, or remove it.
 - Fixed in place keeps the selected parts where they are when others are fitted
   to them or moved.
@@ -416,8 +431,8 @@ writing in it, as a cutter may cut whatever is drawn.
 
 ## Workshop drawings
 
-Make workshop drawing, in the File menu of the sheet metal and solids pages,
-adds a layout with the part's front, top, right and isometric views, and a
+Make workshop drawing, on the ribbon for sheet metal and in the menu beside
+Finish for solids, adds a layout with the part's front, top, right and isometric views, and a
 section if you want one. Overall sizes, the sizes and positions of holes and
 bend radii are put on it. A sheet metal part also gets its flat pattern with
 numbered bends and a bend table. You choose the paper and fill in the title
@@ -430,6 +445,22 @@ the edges and holes they measure, your own included. The views keep their
 place and scale, so a part that grows a lot can need its views moved apart.
 A new hole or flange shows but gets no dimensions by itself. In a DGN file,
 which can't hold parts, the drawing stays as it is.
+
+## AI agents
+
+An AI agent on the same computer, such as Claude Code, can draw with you over
+MCP. Choose AI agents (MCP) in the File menu and turn it on, then run the
+command it shows once in a terminal to tell Claude Code about the app. On
+desktop only.
+
+- An agent can list and run every command, answering its prompts as you would
+  by typing, and gets back what was added, changed or refused. It can read the
+  objects of the drawing with their sizes, and look at the drawing or the whole
+  window.
+- What it does shows in the window as it happens, and is undone as usual.
+- It is off until you turn it on, takes connections from this computer only,
+  and needs the key in that command. New key shuts out whoever had the old one.
+- Before an agent replaces a file, the app asks you. An agent can't answer that.
 
 ## Languages
 

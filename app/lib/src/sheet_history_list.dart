@@ -10,7 +10,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'part_widgets.dart' show panelInsets;
 import 'sheet_metal_model.dart';
-import 'solids_page.dart';
+import 'solids_panel.dart';
 import 'text_prompt.dart';
 
 /// How a part was made: its features in order, to select, change, rename,

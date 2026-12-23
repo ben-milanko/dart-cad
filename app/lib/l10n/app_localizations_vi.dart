@@ -283,6 +283,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get darkBackground => 'Nền tối';
 
   @override
+  String get backgroundColors => 'Màu nền';
+
+  @override
+  String get colorTypedHint =>
+      'Chọn một màu hoặc nhập màu, như #F5F0E1 hoặc 245,240,225. Bản vẽ và bản in không đổi.';
+
+  @override
+  String get colorBlack => 'Đen';
+
+  @override
+  String get colorCream => 'Kem';
+
+  @override
   String get displayMenu => 'Hiển thị';
 
   @override
@@ -1812,6 +1825,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get saveCopies => 'Lưu bản sao';
 
   @override
+  String get saveChangesTitle => 'Lưu thay đổi?';
+
+  @override
+  String get dontSave => 'Không lưu';
+
+  @override
+  String get saveAll => 'Lưu tất cả';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2368,4 +2390,61 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ribbonScans => 'Bản quét 3D';
+
+  @override
+  String get agents => 'Tác nhân AI (MCP)';
+
+  @override
+  String get agentsAllow => 'Cho phép tác nhân trên máy tính này dùng DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Chỉ các chương trình trên máy tính này có khóa mới kết nối được. DartCAD hỏi bạn trước khi tác nhân thay thế một tệp.';
+
+  @override
+  String get agentsConnect =>
+      'Để kết nối Claude Code, hãy chạy lệnh này một lần trong terminal:';
+
+  @override
+  String get agentsCopy => 'Sao chép lệnh';
+
+  @override
+  String get agentsNewKey => 'Khóa mới';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Tác nhân không thể kết nối: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Cho phép tác nhân thay thế tệp này?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Một tác nhân muốn lưu đè lên $path. Nội dung hiện tại của tệp sẽ bị mất.';
+  }
+
+  @override
+  String get viewportOtherView => 'Hướng nhìn khác';
+
+  @override
+  String get viewportCurrentView => 'Hướng nhìn 3D hiện tại';
+
+  @override
+  String get viewportsFilter => 'Tìm khung nhìn';
+
+  @override
+  String get viewportsNone => 'Bố cục này chưa có khung nhìn nào.';
+
+  @override
+  String get viewportsNoMatch => 'Không có khung nhìn nào khớp.';
+
+  @override
+  String get viewportsOnLayout => 'Mở một bố cục để xem các khung nhìn của nó.';
+
+  @override
+  String get viewportShowAll => 'Hiện toàn bộ mô hình';
+
+  @override
+  String get viewportWorkInside => 'Làm việc bên trong';
 }

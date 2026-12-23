@@ -281,6 +281,19 @@ class AppLocalizationsTh extends AppLocalizations {
   String get darkBackground => 'พื้นหลังสีเข้ม';
 
   @override
+  String get backgroundColors => 'สีพื้นหลัง';
+
+  @override
+  String get colorTypedHint =>
+      'เลือกสี หรือพิมพ์สี เช่น #F5F0E1 หรือ 245,240,225 แบบและงานพิมพ์จะไม่เปลี่ยน';
+
+  @override
+  String get colorBlack => 'ดำ';
+
+  @override
+  String get colorCream => 'ครีม';
+
+  @override
   String get displayMenu => 'การแสดงผล';
 
   @override
@@ -1802,6 +1815,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get saveCopies => 'บันทึกสำเนา';
 
   @override
+  String get saveChangesTitle => 'บันทึกการเปลี่ยนแปลงหรือไม่';
+
+  @override
+  String get dontSave => 'ไม่บันทึก';
+
+  @override
+  String get saveAll => 'บันทึกทั้งหมด';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2353,4 +2375,61 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ribbonScans => 'สแกน 3 มิติ';
+
+  @override
+  String get agents => 'เอเจนต์ AI (MCP)';
+
+  @override
+  String get agentsAllow => 'อนุญาตให้เอเจนต์บนคอมพิวเตอร์นี้ใช้ DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'เฉพาะโปรแกรมบนคอมพิวเตอร์นี้ที่มีคีย์เท่านั้นที่เชื่อมต่อได้ DartCAD จะถามคุณก่อนที่เอเจนต์จะแทนที่ไฟล์';
+
+  @override
+  String get agentsConnect =>
+      'หากต้องการเชื่อมต่อ Claude Code ให้เรียกใช้คำสั่งนี้หนึ่งครั้งในเทอร์มินัล:';
+
+  @override
+  String get agentsCopy => 'คัดลอกคำสั่ง';
+
+  @override
+  String get agentsNewKey => 'คีย์ใหม่';
+
+  @override
+  String agentsFailed(String error) {
+    return 'เอเจนต์เชื่อมต่อไม่ได้: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'อนุญาตให้เอเจนต์แทนที่ไฟล์นี้ไหม';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'เอเจนต์ต้องการบันทึกทับ $path เนื้อหาปัจจุบันของไฟล์จะหายไป';
+  }
+
+  @override
+  String get viewportOtherView => 'มุมมองอื่น';
+
+  @override
+  String get viewportCurrentView => 'มุมมอง 3 มิติปัจจุบัน';
+
+  @override
+  String get viewportsFilter => 'ค้นหาวิวพอร์ต';
+
+  @override
+  String get viewportsNone => 'เลย์เอาต์นี้ยังไม่มีวิวพอร์ต';
+
+  @override
+  String get viewportsNoMatch => 'ไม่มีวิวพอร์ตที่ตรงกัน';
+
+  @override
+  String get viewportsOnLayout => 'เปิดเลย์เอาต์เพื่อดูวิวพอร์ต';
+
+  @override
+  String get viewportShowAll => 'แสดงโมเดลทั้งหมด';
+
+  @override
+  String get viewportWorkInside => 'ทำงานภายใน';
 }

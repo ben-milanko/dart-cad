@@ -1,3 +1,4 @@
+import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart' show PartSource;
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -187,7 +188,15 @@ class DrawingMenu {
           () => c.runCommand('DIMSTYLE'),
           icon: const Icon(Icons.straighten, size: 16),
         ),
-      if (e is CadViewport) _command('VPCLIP'),
+      if (e is CadViewport) ...[
+        _item(
+          _s.keywordLock,
+          () => c.changeViewport(e, copyViewport(e, locked: !e.locked)),
+          icon: Icon(e.locked ? Icons.check : Icons.lock_outline, size: 16),
+        ),
+        _command('VPSET'),
+        _command('VPCLIP'),
+      ],
     ];
   }
 

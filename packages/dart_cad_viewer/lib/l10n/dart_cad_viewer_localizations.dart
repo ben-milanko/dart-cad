@@ -3554,7 +3554,7 @@ abstract class DartCadViewerLocalizations {
   /// Note when SWEEP is given another kind of object as its path.
   ///
   /// In en, this message translates to:
-  /// **'A path can be a line, an arc, a circle or a 2D polyline.'**
+  /// **'A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don\'t work yet.'**
   String get notePathUnsupported;
 
   /// Command prompt (LOFT), repeated until Enter. The first outline is at the bottom.
@@ -3995,6 +3995,222 @@ abstract class DartCadViewerLocalizations {
   /// **'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.'**
   String get noteDimAtAngle;
 
+  /// Name of the command HELIX, which draws a helix (the line of a spring).
+  ///
+  /// In en, this message translates to:
+  /// **'Helix'**
+  String get commandHelix;
+
+  /// Help line for the command HELIX.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a helix, to sweep a spring or a thread along'**
+  String get helpHelix;
+
+  /// Command prompt (HELIX): the radius at the upper end. The value in <> is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify top radius <{radius}>'**
+  String promptHelixTopRadius(String radius);
+
+  /// Command prompt (HELIX, Diameter option): the diameter at the upper end. The value in <> is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify top diameter <{diameter}>'**
+  String promptHelixTopDiameter(String diameter);
+
+  /// Command prompt (HELIX): the height of the whole helix. The value in <> is what Enter takes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify height of helix <{height}>'**
+  String promptHelixHeight(String height);
+
+  /// Command prompt (HELIX, Turns option): how many times it goes round. The value in <> is what Enter keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify number of turns <{turns}>'**
+  String promptHelixTurns(String turns);
+
+  /// Command prompt (HELIX, Pitch option): how far each turn goes up. The value in <> is what Enter keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify height of each turn <{pitch}>'**
+  String promptHelixPitch(String pitch);
+
+  /// Note when the height and the pitch given to HELIX make too many turns.
+  ///
+  /// In en, this message translates to:
+  /// **'A helix can have up to 500 turns.'**
+  String get noteHelixTurns;
+
+  /// Command option (HELIX) and size of a sweep: how many times a helix goes round.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns'**
+  String get keywordTurns;
+
+  /// Command option (HELIX): how far each turn goes up.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch'**
+  String get keywordPitch;
+
+  /// Command option (HELIX): wind it the left-hand way.
+  ///
+  /// In en, this message translates to:
+  /// **'Left-hand'**
+  String get keywordLeftHand;
+
+  /// Command option (HELIX): wind it the right-hand way.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-hand'**
+  String get keywordRightHand;
+
+  /// Note after moving or turning a part in 3D: parts it is fitted to are fixed in place, so it can't go there.
+  ///
+  /// In en, this message translates to:
+  /// **'The fits don\'t allow that, so nothing moved'**
+  String get noteFitsRefuse;
+
+  /// Note after moving or turning a part in 3D: it went only as far as what it is fitted to allows.
+  ///
+  /// In en, this message translates to:
+  /// **'The fits kept it from going all the way there'**
+  String get noteFitsShort;
+
+  /// Note after moving or turning a part in 3D: how many parts fitted to it went with it.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitted parts moved along: {count}'**
+  String noteFitsAlong(int count);
+
+  /// Note after mirroring or scaling parts that were fitted to others: they are other parts now.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts that lost their fits: {count}'**
+  String noteFitsLost(int count);
+
+  /// Name of the VPSET command, which changes the name, scale, view and lock of a viewport, and of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport settings'**
+  String get commandViewportSettings;
+
+  /// Command help: VPSET.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, scale, view and lock of a viewport'**
+  String get helpVpset;
+
+  /// VPSET: choose which setting of the viewport to change.
+  ///
+  /// In en, this message translates to:
+  /// **'What to change'**
+  String get promptViewportSetting;
+
+  /// VPSET: type a name for the viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the viewport'**
+  String get promptViewportName;
+
+  /// VPSET: type the scale of the viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale, such as 1:50'**
+  String get promptViewportScale;
+
+  /// VPSET: choose the side the viewport shows the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to look from'**
+  String get promptViewportView;
+
+  /// Command history when VPSET is to change what a locked viewport shows.
+  ///
+  /// In en, this message translates to:
+  /// **'The viewport is locked. Unlock it to change its scale or view.'**
+  String get noteViewportLocked;
+
+  /// Option of VPSET: shows the model in the viewport again. Typed as ON.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get keywordOn;
+
+  /// Option of VPSET: lets the view in the viewport change again. Typed as U.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get keywordUnlock;
+
+  /// Option of VPSET: the view that model space was last turned to. Typed as C.
+  ///
+  /// In en, this message translates to:
+  /// **'Current 3D view'**
+  String get viewCurrent;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get viewTop;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get viewBottom;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get viewFront;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get viewBack;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get viewLeft;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get viewRight;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Southwest isometric'**
+  String get viewSouthwest;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Southeast isometric'**
+  String get viewSoutheast;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Northeast isometric'**
+  String get viewNortheast;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Northwest isometric'**
+  String get viewNorthwest;
+
   /// Name of the VIEWBASE command, which draws 3D parts as a 2D view on the drawing.
   ///
   /// In en, this message translates to:
@@ -4132,48 +4348,6 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'First angle'**
   String get keywordFirstAngle;
-
-  /// Command option (VIEWBASE): look as the 3D view does now.
-  ///
-  /// In en, this message translates to:
-  /// **'Current'**
-  String get keywordCurrent;
-
-  /// Command option: the front side of a part.
-  ///
-  /// In en, this message translates to:
-  /// **'Front'**
-  String get keywordFront;
-
-  /// Command option: the back side of a part.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get keywordBack;
-
-  /// Command option: the left side of a part.
-  ///
-  /// In en, this message translates to:
-  /// **'Left'**
-  String get keywordLeft;
-
-  /// Command option: the right side of a part.
-  ///
-  /// In en, this message translates to:
-  /// **'Right'**
-  String get keywordRight;
-
-  /// Command option: a part seen from above.
-  ///
-  /// In en, this message translates to:
-  /// **'Top'**
-  String get keywordTop;
-
-  /// Command option: a part seen from below.
-  ///
-  /// In en, this message translates to:
-  /// **'Bottom'**
-  String get keywordBottom;
 
   /// Command option: a part seen from above and the south-west.
   ///

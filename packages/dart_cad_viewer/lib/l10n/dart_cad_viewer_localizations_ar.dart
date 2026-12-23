@@ -1930,7 +1930,7 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'يمكن أن يكون المسار خطًا أو قوسًا أو دائرة أو خطًا متعددًا ثنائي الأبعاد.';
+      'يمكن أن يكون المسار خطًا أو منحنى أو لولبًا أو خطًا متعددًا ثنائي الأبعاد. الخطوط المتعددة ثلاثية الأبعاد والخطوط المائلة غير مدعومة بعد.';
 
   @override
   String get promptLoftSection =>
@@ -2183,6 +2183,137 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
       'هذا المنظر مائل، لذا فالقياس هو قياس الورقة. اختر النقطتين على حواف النموذج للحصول على القياس الحقيقي.';
 
   @override
+  String get commandHelix => 'لولب';
+
+  @override
+  String get helpHelix => 'رسم لولب لسحب نابض أو سن لولبي على طوله';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'حدد نصف القطر العلوي <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'حدد القطر العلوي <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'حدد ارتفاع اللولب <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'حدد عدد اللفات <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'حدد ارتفاع كل لفة <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'يمكن أن يحتوي اللولب على 500 لفة كحد أقصى.';
+
+  @override
+  String get keywordTurns => 'اللفات';
+
+  @override
+  String get keywordPitch => 'الخطوة';
+
+  @override
+  String get keywordLeftHand => 'يساري';
+
+  @override
+  String get keywordRightHand => 'يميني';
+
+  @override
+  String get noteFitsRefuse => 'التركيبات لا تسمح بذلك، لم يتم نقل أي شيء';
+
+  @override
+  String get noteFitsShort => 'منعته التركيبات من الوصول إلى هناك';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'القطع المركبة التي انتقلت معه: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'القطع التي فقدت تركيباتها: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'إعدادات إطار العرض';
+
+  @override
+  String get helpVpset => 'اسم إطار العرض ومقياسه ومنظره وقفله';
+
+  @override
+  String get promptViewportSetting => 'ما المراد تغييره';
+
+  @override
+  String get promptViewportName => 'اسم إطار العرض';
+
+  @override
+  String get promptViewportScale => 'المقياس، مثل 1:50';
+
+  @override
+  String get promptViewportView => 'جهة النظر';
+
+  @override
+  String get noteViewportLocked =>
+      'إطار العرض مقفل. ألغِ قفله لتغيير مقياسه أو منظره.';
+
+  @override
+  String get keywordOn => 'تشغيل';
+
+  @override
+  String get keywordUnlock => 'إلغاء القفل';
+
+  @override
+  String get viewCurrent => 'المنظر ثلاثي الأبعاد الحالي';
+
+  @override
+  String get viewTop => 'علوي';
+
+  @override
+  String get viewBottom => 'أسفل';
+
+  @override
+  String get viewFront => 'أمامي';
+
+  @override
+  String get viewBack => 'خلف';
+
+  @override
+  String get viewLeft => 'يسار';
+
+  @override
+  String get viewRight => 'أيمن';
+
+  @override
+  String get viewSouthwest => 'أيزومتري جنوبي غربي';
+
+  @override
+  String get viewSoutheast => 'أيزومتري جنوبي شرقي';
+
+  @override
+  String get viewNortheast => 'أيزومتري شمالي شرقي';
+
+  @override
+  String get viewNorthwest => 'أيزومتري شمالي غربي';
+
+  @override
   String get commandViewBase => 'مسقط ثنائي الأبعاد';
 
   @override
@@ -2258,27 +2389,6 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => 'الزاوية الأولى';
-
-  @override
-  String get keywordCurrent => 'الحالي';
-
-  @override
-  String get keywordFront => 'أمام';
-
-  @override
-  String get keywordBack => 'خلف';
-
-  @override
-  String get keywordLeft => 'يسار';
-
-  @override
-  String get keywordRight => 'يمين';
-
-  @override
-  String get keywordTop => 'أعلى';
-
-  @override
-  String get keywordBottom => 'أسفل';
 
   @override
   String get keywordSwIso => 'أيزومتري جنوبي غربي';

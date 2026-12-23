@@ -191,6 +191,44 @@ void main() {
     expect(encodeStep([(name: 'rail', solid: rail)]), contains('ELLIPSE('));
   });
 
+  test('its volume is known without making it', () {
+    // The angle's middle is off the path, so bends and corners count.
+    final hole = [circleLoop(-0.75, -0.75, 0.1)];
+    final curve = BSpline(
+      3,
+      const [0, 0, 0, 0, 1, 1, 1, 1],
+      const [CadVec3(0, 0), CadVec3(9, 0, 2), CadVec3(9, 9), CadVec3(0, 9, 5)],
+    );
+    const coil = Coil(radius: 8, topRadius: 5, height: 9, turns: 1.3);
+    for (final (name, path) in [
+      (
+        'corners',
+        linePath(const [CadVec3(0, 0), CadVec3(9, 0), CadVec3(9, 5, 4)]),
+      ),
+      (
+        'a frame',
+        linePath(const [
+          CadVec3(0, 0),
+          CadVec3(9, 0),
+          CadVec3(9, 7),
+          CadVec3(0, 7),
+        ], closed: true),
+      ),
+      ('bends', outlinePath([v(0, 0), v(6, 0, quarter), v(10, 4), v(10, 9)])),
+      ('a ring', outlinePath(circleLoop(0, 0, 5), closed: true)),
+      ('a free curve', splinePath(curve)),
+      ('a helix', helixPath(coil.curve(Frame3.world))),
+    ]) {
+      final s = sweep(angle, path, holes: hole);
+      final want = volumeOf(s);
+      expect(
+        sweepVolume(angle, path, holes: hole),
+        closeTo(want, 1e-3 * want),
+        reason: name,
+      );
+    }
+  });
+
   group('refuses', () {
     test('bends that are too tight', () {
       const wide = 'The outline is too wide for a bend in the path.';

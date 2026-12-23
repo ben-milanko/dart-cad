@@ -1946,7 +1946,7 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'A path can be a line, an arc, a circle or a 2D polyline.';
+      'A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don\'t work yet.';
 
   @override
   String get promptLoftSection =>
@@ -2205,6 +2205,137 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
       'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
 
   @override
+  String get commandHelix => 'Helix';
+
+  @override
+  String get helpHelix => 'Draw a helix, to sweep a spring or a thread along';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Specify top radius <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Specify top diameter <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Specify height of helix <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Specify number of turns <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Specify height of each turn <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'A helix can have up to 500 turns.';
+
+  @override
+  String get keywordTurns => 'Turns';
+
+  @override
+  String get keywordPitch => 'Pitch';
+
+  @override
+  String get keywordLeftHand => 'Left-hand';
+
+  @override
+  String get keywordRightHand => 'Right-hand';
+
+  @override
+  String get noteFitsRefuse => 'The fits don\'t allow that, so nothing moved';
+
+  @override
+  String get noteFitsShort => 'The fits kept it from going all the way there';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Fitted parts moved along: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Parts that lost their fits: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'Viewport settings';
+
+  @override
+  String get helpVpset => 'Name, scale, view and lock of a viewport';
+
+  @override
+  String get promptViewportSetting => 'What to change';
+
+  @override
+  String get promptViewportName => 'Name of the viewport';
+
+  @override
+  String get promptViewportScale => 'Scale, such as 1:50';
+
+  @override
+  String get promptViewportView => 'Where to look from';
+
+  @override
+  String get noteViewportLocked =>
+      'The viewport is locked. Unlock it to change its scale or view.';
+
+  @override
+  String get keywordOn => 'On';
+
+  @override
+  String get keywordUnlock => 'Unlock';
+
+  @override
+  String get viewCurrent => 'Current 3D view';
+
+  @override
+  String get viewTop => 'Top';
+
+  @override
+  String get viewBottom => 'Bottom';
+
+  @override
+  String get viewFront => 'Front';
+
+  @override
+  String get viewBack => 'Back';
+
+  @override
+  String get viewLeft => 'Left';
+
+  @override
+  String get viewRight => 'Right';
+
+  @override
+  String get viewSouthwest => 'Southwest isometric';
+
+  @override
+  String get viewSoutheast => 'Southeast isometric';
+
+  @override
+  String get viewNortheast => 'Northeast isometric';
+
+  @override
+  String get viewNorthwest => 'Northwest isometric';
+
+  @override
   String get commandViewBase => '2D view';
 
   @override
@@ -2279,27 +2410,6 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => 'First angle';
-
-  @override
-  String get keywordCurrent => 'Current';
-
-  @override
-  String get keywordFront => 'Front';
-
-  @override
-  String get keywordBack => 'Back';
-
-  @override
-  String get keywordLeft => 'Left';
-
-  @override
-  String get keywordRight => 'Right';
-
-  @override
-  String get keywordTop => 'Top';
-
-  @override
-  String get keywordBottom => 'Bottom';
 
   @override
   String get keywordSwIso => 'SW isometric';
@@ -4280,7 +4390,7 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get notePathUnsupported =>
-      'A path can be a line, an arc, a circle or a 2D polyline.';
+      'A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don\'t work yet.';
 
   @override
   String get promptLoftSection =>
@@ -4539,6 +4649,137 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
       'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
 
   @override
+  String get commandHelix => 'Helix';
+
+  @override
+  String get helpHelix => 'Draw a helix, to sweep a spring or a thread along';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Specify top radius <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Specify top diameter <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Specify height of helix <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Specify number of turns <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Specify height of each turn <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'A helix can have up to 500 turns.';
+
+  @override
+  String get keywordTurns => 'Turns';
+
+  @override
+  String get keywordPitch => 'Pitch';
+
+  @override
+  String get keywordLeftHand => 'Left-hand';
+
+  @override
+  String get keywordRightHand => 'Right-hand';
+
+  @override
+  String get noteFitsRefuse => 'The fits don\'t allow that, so nothing moved';
+
+  @override
+  String get noteFitsShort => 'The fits kept it from going all the way there';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Fitted parts moved along: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Parts that lost their fits: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'Viewport settings';
+
+  @override
+  String get helpVpset => 'Name, scale, view and lock of a viewport';
+
+  @override
+  String get promptViewportSetting => 'What to change';
+
+  @override
+  String get promptViewportName => 'Name of the viewport';
+
+  @override
+  String get promptViewportScale => 'Scale, such as 1:50';
+
+  @override
+  String get promptViewportView => 'Where to look from';
+
+  @override
+  String get noteViewportLocked =>
+      'The viewport is locked. Unlock it to change its scale or view.';
+
+  @override
+  String get keywordOn => 'On';
+
+  @override
+  String get keywordUnlock => 'Unlock';
+
+  @override
+  String get viewCurrent => 'Current 3D view';
+
+  @override
+  String get viewTop => 'Top';
+
+  @override
+  String get viewBottom => 'Bottom';
+
+  @override
+  String get viewFront => 'Front';
+
+  @override
+  String get viewBack => 'Back';
+
+  @override
+  String get viewLeft => 'Left';
+
+  @override
+  String get viewRight => 'Right';
+
+  @override
+  String get viewSouthwest => 'Southwest isometric';
+
+  @override
+  String get viewSoutheast => 'Southeast isometric';
+
+  @override
+  String get viewNortheast => 'Northeast isometric';
+
+  @override
+  String get viewNorthwest => 'Northwest isometric';
+
+  @override
   String get commandViewBase => '2D view';
 
   @override
@@ -4613,27 +4854,6 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordFirstAngle => 'First angle';
-
-  @override
-  String get keywordCurrent => 'Current';
-
-  @override
-  String get keywordFront => 'Front';
-
-  @override
-  String get keywordBack => 'Back';
-
-  @override
-  String get keywordLeft => 'Left';
-
-  @override
-  String get keywordRight => 'Right';
-
-  @override
-  String get keywordTop => 'Top';
-
-  @override
-  String get keywordBottom => 'Bottom';
 
   @override
   String get keywordSwIso => 'SW isometric';
@@ -6614,7 +6834,7 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get notePathUnsupported =>
-      'A path can be a line, an arc, a circle or a 2D polyline.';
+      'A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don\'t work yet.';
 
   @override
   String get promptLoftSection =>
@@ -6873,6 +7093,137 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
       'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
 
   @override
+  String get commandHelix => 'Helix';
+
+  @override
+  String get helpHelix => 'Draw a helix, to sweep a spring or a thread along';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Specify top radius <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Specify top diameter <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Specify height of helix <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Specify number of turns <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Specify height of each turn <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'A helix can have up to 500 turns.';
+
+  @override
+  String get keywordTurns => 'Turns';
+
+  @override
+  String get keywordPitch => 'Pitch';
+
+  @override
+  String get keywordLeftHand => 'Left-hand';
+
+  @override
+  String get keywordRightHand => 'Right-hand';
+
+  @override
+  String get noteFitsRefuse => 'The fits don\'t allow that, so nothing moved';
+
+  @override
+  String get noteFitsShort => 'The fits kept it from going all the way there';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Fitted parts moved along: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Parts that lost their fits: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'Viewport settings';
+
+  @override
+  String get helpVpset => 'Name, scale, view and lock of a viewport';
+
+  @override
+  String get promptViewportSetting => 'What to change';
+
+  @override
+  String get promptViewportName => 'Name of the viewport';
+
+  @override
+  String get promptViewportScale => 'Scale, such as 1:50';
+
+  @override
+  String get promptViewportView => 'Where to look from';
+
+  @override
+  String get noteViewportLocked =>
+      'The viewport is locked. Unlock it to change its scale or view.';
+
+  @override
+  String get keywordOn => 'On';
+
+  @override
+  String get keywordUnlock => 'Unlock';
+
+  @override
+  String get viewCurrent => 'Current 3D view';
+
+  @override
+  String get viewTop => 'Top';
+
+  @override
+  String get viewBottom => 'Bottom';
+
+  @override
+  String get viewFront => 'Front';
+
+  @override
+  String get viewBack => 'Back';
+
+  @override
+  String get viewLeft => 'Left';
+
+  @override
+  String get viewRight => 'Right';
+
+  @override
+  String get viewSouthwest => 'Southwest isometric';
+
+  @override
+  String get viewSoutheast => 'Southeast isometric';
+
+  @override
+  String get viewNortheast => 'Northeast isometric';
+
+  @override
+  String get viewNorthwest => 'Northwest isometric';
+
+  @override
   String get commandViewBase => '2D view';
 
   @override
@@ -6947,27 +7298,6 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordFirstAngle => 'First angle';
-
-  @override
-  String get keywordCurrent => 'Current';
-
-  @override
-  String get keywordFront => 'Front';
-
-  @override
-  String get keywordBack => 'Back';
-
-  @override
-  String get keywordLeft => 'Left';
-
-  @override
-  String get keywordRight => 'Right';
-
-  @override
-  String get keywordTop => 'Top';
-
-  @override
-  String get keywordBottom => 'Bottom';
 
   @override
   String get keywordSwIso => 'SW isometric';

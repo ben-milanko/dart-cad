@@ -281,6 +281,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get darkBackground => '暗い背景';
 
   @override
+  String get backgroundColors => '背景色';
+
+  @override
+  String get colorTypedHint =>
+      '色を選ぶか、#F5F0E1 や 245,240,225 のように入力します。図面と印刷は変わりません。';
+
+  @override
+  String get colorBlack => '黒';
+
+  @override
+  String get colorCream => 'クリーム';
+
+  @override
   String get displayMenu => '表示';
 
   @override
@@ -1790,6 +1803,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get saveCopies => 'コピーを保存';
 
   @override
+  String get saveChangesTitle => '変更を保存しますか?';
+
+  @override
+  String get dontSave => '保存しない';
+
+  @override
+  String get saveAll => 'すべて保存';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2332,4 +2354,60 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ribbonScans => '3Dスキャン';
+
+  @override
+  String get agents => 'AI エージェント (MCP)';
+
+  @override
+  String get agentsAllow => 'このコンピューターのエージェントに DartCAD の使用を許可';
+
+  @override
+  String get agentsAbout =>
+      '接続できるのは、このコンピューター上のキーを持つプログラムだけです。エージェントがファイルを置き換える前に DartCAD が確認します。';
+
+  @override
+  String get agentsConnect => 'Claude Code を接続するには、ターミナルでこれを一度実行します:';
+
+  @override
+  String get agentsCopy => 'コマンドをコピー';
+
+  @override
+  String get agentsNewKey => '新しいキー';
+
+  @override
+  String agentsFailed(String error) {
+    return 'エージェントが接続できません: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'エージェントにこのファイルの置き換えを許可しますか?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'エージェントが $path に上書き保存しようとしています。ファイルの現在の内容は失われます。';
+  }
+
+  @override
+  String get viewportOtherView => 'その他のビュー';
+
+  @override
+  String get viewportCurrentView => '現在の3Dビュー';
+
+  @override
+  String get viewportsFilter => 'ビューポートを検索';
+
+  @override
+  String get viewportsNone => 'このレイアウトにはまだビューポートがありません。';
+
+  @override
+  String get viewportsNoMatch => '一致するビューポートはありません。';
+
+  @override
+  String get viewportsOnLayout => 'レイアウトを開くとビューポートが表示されます。';
+
+  @override
+  String get viewportShowAll => 'モデル全体を表示';
+
+  @override
+  String get viewportWorkInside => '中で作業';
 }

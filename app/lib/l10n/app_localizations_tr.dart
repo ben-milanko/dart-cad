@@ -286,6 +286,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get darkBackground => 'Koyu arka plan';
 
   @override
+  String get backgroundColors => 'Arka plan renkleri';
+
+  @override
+  String get colorTypedHint =>
+      'Bir renk seçin veya #F5F0E1 ya da 245,240,225 gibi yazın. Çizimler ve baskılar değişmez.';
+
+  @override
+  String get colorBlack => 'Siyah';
+
+  @override
+  String get colorCream => 'Krem';
+
+  @override
   String get displayMenu => 'Görünüm';
 
   @override
@@ -1827,6 +1840,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saveCopies => 'Kopyaları kaydet';
 
   @override
+  String get saveChangesTitle => 'Değişiklikler kaydedilsin mi?';
+
+  @override
+  String get dontSave => 'Kaydetme';
+
+  @override
+  String get saveAll => 'Tümünü kaydet';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2385,4 +2407,64 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ribbonScans => '3B taramalar';
+
+  @override
+  String get agents => 'Yapay zekâ aracıları (MCP)';
+
+  @override
+  String get agentsAllow =>
+      'Bu bilgisayardaki aracıların DartCAD\'i kullanmasına izin ver';
+
+  @override
+  String get agentsAbout =>
+      'Yalnızca bu bilgisayarda anahtarı olan programlar bağlanabilir. Bir aracı bir dosyayı değiştirmeden önce DartCAD size sorar.';
+
+  @override
+  String get agentsConnect =>
+      'Claude Code\'u bağlamak için bunu bir terminalde bir kez çalıştırın:';
+
+  @override
+  String get agentsCopy => 'Komutu kopyala';
+
+  @override
+  String get agentsNewKey => 'Yeni anahtar';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Aracılar bağlanamıyor: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle =>
+      'Aracının bu dosyayı değiştirmesine izin verilsin mi?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Bir aracı $path dosyasının üzerine kaydetmek istiyor. Dosyanın şimdiki içeriği kaybolur.';
+  }
+
+  @override
+  String get viewportOtherView => 'Başka görünüm';
+
+  @override
+  String get viewportCurrentView => 'Geçerli 3B görünüm';
+
+  @override
+  String get viewportsFilter => 'Görünüm penceresi bul';
+
+  @override
+  String get viewportsNone => 'Bu düzende henüz görünüm penceresi yok.';
+
+  @override
+  String get viewportsNoMatch => 'Eşleşen görünüm penceresi yok.';
+
+  @override
+  String get viewportsOnLayout =>
+      'Görünüm pencerelerini görmek için bir düzen açın.';
+
+  @override
+  String get viewportShowAll => 'Modelin tamamını göster';
+
+  @override
+  String get viewportWorkInside => 'İçinde çalış';
 }

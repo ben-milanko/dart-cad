@@ -1895,7 +1895,8 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get promptSweepPath => '스윕 경로 선택';
 
   @override
-  String get notePathUnsupported => '경로로 선, 호, 원 또는 2D 폴리선을 쓸 수 있습니다.';
+  String get notePathUnsupported =>
+      '경로로 선, 곡선, 나선 또는 2D 폴리선을 쓸 수 있습니다. 3D 폴리선과 기울어진 선은 아직 쓸 수 없습니다.';
 
   @override
   String get promptLoftSection => '닫힌 윤곽을 아래에서 위로 선택 (끝나면 Enter)';
@@ -2132,6 +2133,136 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
       '이 뷰는 기울어져 있어 치수가 시트 위의 길이입니다. 실제 치수를 얻으려면 두 점을 모두 모델의 모서리에서 선택하세요.';
 
   @override
+  String get commandHelix => '나선';
+
+  @override
+  String get helpHelix => '스프링이나 나사산을 스윕할 나선을 그립니다';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return '위쪽 반지름 지정 <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return '위쪽 지름 지정 <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return '나선 높이 지정 <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return '회전 수 지정 <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return '한 회전의 높이 지정 <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => '나선은 최대 500회전까지 가능합니다.';
+
+  @override
+  String get keywordTurns => '회전 수';
+
+  @override
+  String get keywordPitch => '피치';
+
+  @override
+  String get keywordLeftHand => '왼나사';
+
+  @override
+  String get keywordRightHand => '오른나사';
+
+  @override
+  String get noteFitsRefuse => '맞춤 조건이 허용하지 않아 아무것도 이동하지 않았습니다';
+
+  @override
+  String get noteFitsShort => '맞춤 조건 때문에 그곳까지 가지 못했습니다';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '함께 이동한 맞춤 부품: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '맞춤을 잃은 부품: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => '뷰포트 설정';
+
+  @override
+  String get helpVpset => '뷰포트의 이름, 축척, 뷰, 잠금';
+
+  @override
+  String get promptViewportSetting => '변경할 항목';
+
+  @override
+  String get promptViewportName => '뷰포트 이름';
+
+  @override
+  String get promptViewportScale => '축척(예: 1:50)';
+
+  @override
+  String get promptViewportView => '보는 방향';
+
+  @override
+  String get noteViewportLocked => '뷰포트가 잠겨 있습니다. 축척이나 뷰를 바꾸려면 잠금을 해제하세요.';
+
+  @override
+  String get keywordOn => '켜기';
+
+  @override
+  String get keywordUnlock => '잠금 해제';
+
+  @override
+  String get viewCurrent => '현재 3D 뷰';
+
+  @override
+  String get viewTop => '평면';
+
+  @override
+  String get viewBottom => '맨 아래';
+
+  @override
+  String get viewFront => '정면';
+
+  @override
+  String get viewBack => '뒤';
+
+  @override
+  String get viewLeft => '왼쪽';
+
+  @override
+  String get viewRight => '우측면';
+
+  @override
+  String get viewSouthwest => '남서 등각투영';
+
+  @override
+  String get viewSoutheast => '남동 등각투영';
+
+  @override
+  String get viewNortheast => '북동 등각투영';
+
+  @override
+  String get viewNorthwest => '북서 등각투영';
+
+  @override
   String get commandViewBase => '2D 뷰';
 
   @override
@@ -2203,27 +2334,6 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => '제1각법';
-
-  @override
-  String get keywordCurrent => '현재';
-
-  @override
-  String get keywordFront => '정면';
-
-  @override
-  String get keywordBack => '뒤';
-
-  @override
-  String get keywordLeft => '왼쪽';
-
-  @override
-  String get keywordRight => '오른쪽';
-
-  @override
-  String get keywordTop => '위';
-
-  @override
-  String get keywordBottom => '맨 아래';
 
   @override
   String get keywordSwIso => '남서 등각투영';

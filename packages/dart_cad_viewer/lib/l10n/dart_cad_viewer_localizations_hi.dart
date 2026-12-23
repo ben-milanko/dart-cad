@@ -1959,7 +1959,7 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'पथ रेखा, चाप, वृत्त या 2D पॉलीलाइन हो सकता है।';
+      'पथ रेखा, वक्र, हेलिक्स या 2D पॉलीलाइन हो सकता है। 3D पॉलीलाइन और तिरछी रेखाएँ अभी काम नहीं करतीं।';
 
   @override
   String get promptLoftSection =>
@@ -2216,6 +2216,140 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
       'यह दृश्य तिरछा है, इसलिए माप शीट का है। सही माप के लिए दोनों बिंदु मॉडल के किनारों पर चुनें।';
 
   @override
+  String get commandHelix => 'हेलिक्स';
+
+  @override
+  String get helpHelix =>
+      'हेलिक्स बनाएँ, जिसके साथ स्प्रिंग या चूड़ी स्वीप की जा सके';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'ऊपरी त्रिज्या बताएँ <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'ऊपरी व्यास बताएँ <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'हेलिक्स की ऊँचाई बताएँ <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'फेरों की संख्या बताएँ <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'हर फेरे की ऊँचाई बताएँ <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'हेलिक्स में 500 तक फेरे हो सकते हैं।';
+
+  @override
+  String get keywordTurns => 'फेरे';
+
+  @override
+  String get keywordPitch => 'पिच';
+
+  @override
+  String get keywordLeftHand => 'बायाँ';
+
+  @override
+  String get keywordRightHand => 'दायाँ';
+
+  @override
+  String get noteFitsRefuse =>
+      'बैठाई गई जगहें इसकी अनुमति नहीं देतीं, कुछ नहीं हिलाया गया';
+
+  @override
+  String get noteFitsShort =>
+      'बैठाई गई जगहों ने उसे वहाँ तक पूरा नहीं जाने दिया';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'साथ में हिले बैठाए गए पार्ट: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'जिन पार्ट की बैठाई गई जगहें हट गईं: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'व्यूपोर्ट सेटिंग';
+
+  @override
+  String get helpVpset => 'व्यूपोर्ट का नाम, स्केल, दृश्य और लॉक';
+
+  @override
+  String get promptViewportSetting => 'क्या बदलना है';
+
+  @override
+  String get promptViewportName => 'व्यूपोर्ट का नाम';
+
+  @override
+  String get promptViewportScale => 'स्केल, जैसे 1:50';
+
+  @override
+  String get promptViewportView => 'कहाँ से देखना है';
+
+  @override
+  String get noteViewportLocked =>
+      'व्यूपोर्ट लॉक है। स्केल या दृश्य बदलने के लिए इसे अनलॉक करें।';
+
+  @override
+  String get keywordOn => 'चालू';
+
+  @override
+  String get keywordUnlock => 'अनलॉक करें';
+
+  @override
+  String get viewCurrent => 'मौजूदा 3D दृश्य';
+
+  @override
+  String get viewTop => 'शीर्ष';
+
+  @override
+  String get viewBottom => 'नीचे';
+
+  @override
+  String get viewFront => 'सामने';
+
+  @override
+  String get viewBack => 'पीछे';
+
+  @override
+  String get viewLeft => 'बाएँ';
+
+  @override
+  String get viewRight => 'दायाँ';
+
+  @override
+  String get viewSouthwest => 'दक्षिण-पश्चिम आइसोमेट्रिक';
+
+  @override
+  String get viewSoutheast => 'दक्षिण-पूर्व आइसोमेट्रिक';
+
+  @override
+  String get viewNortheast => 'उत्तर-पूर्व आइसोमेट्रिक';
+
+  @override
+  String get viewNorthwest => 'उत्तर-पश्चिम आइसोमेट्रिक';
+
+  @override
   String get commandViewBase => '2D दृश्य';
 
   @override
@@ -2290,27 +2424,6 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => 'प्रथम कोण';
-
-  @override
-  String get keywordCurrent => 'वर्तमान';
-
-  @override
-  String get keywordFront => 'सामने';
-
-  @override
-  String get keywordBack => 'पीछे';
-
-  @override
-  String get keywordLeft => 'बाएँ';
-
-  @override
-  String get keywordRight => 'दायाँ';
-
-  @override
-  String get keywordTop => 'ऊपर';
-
-  @override
-  String get keywordBottom => 'नीचे';
 
   @override
   String get keywordSwIso => 'दक्षिण-पश्चिम आइसोमेट्रिक';

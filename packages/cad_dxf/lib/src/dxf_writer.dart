@@ -925,6 +925,10 @@ class _DxfWriter {
             ),
           ))
         (_alloc(), viewStyleApp),
+      if (d.blocks.values.any(
+        (b) => b.entities.any((e) => e is CadViewport && e.name.isNotEmpty),
+      ))
+        (_alloc(), viewportNameApp),
       if (_sheetLinks.isNotEmpty) (_alloc(), sheetLinkApp),
     ];
     _table(o, 'APPID', t['APPID']!, apps.length, () {
@@ -2019,6 +2023,11 @@ class _DxfWriter {
       ..i(79, 0)
       ..d(146, 0);
     _ownStyle(o, e.style);
+    if (e.name.isNotEmpty) {
+      o
+        ..raw(1001, viewportNameApp)
+        ..str(1000, e.name);
+    }
   }
 
   void _ownStyle(_Out o, CadViewStyle style) {

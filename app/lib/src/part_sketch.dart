@@ -197,11 +197,12 @@ class PartSketching extends ChangeNotifier {
   }
 
   /// Makes room for something else: what was drawn is used, and nothing is
-  /// made of an empty sketch. False when it has to stay open.
+  /// made of a sketch with only construction lines, or none. False when it has to stay open.
   bool leave() {
     final sketch = _sketch;
     if (sketch == null) return true;
-    if (!sketch.model.dirty && sketch.model.sketch.curves.isEmpty) {
+    if (!sketch.model.dirty &&
+        sketch.model.sketch.curves.every((c) => c.construction)) {
       cancel();
       return true;
     }
