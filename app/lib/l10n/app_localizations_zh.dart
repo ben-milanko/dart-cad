@@ -2499,6 +2499,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sheetShellOutside => '轮廓为板材外侧';
+
+  @override
+  String get linksTitle => '外部参照';
+
+  @override
+  String get linksReload => '全部重新加载';
+
+  @override
+  String get linkOpen => '打开文件';
+
+  @override
+  String get linkFind => '查找文件…';
+
+  @override
+  String get linkBind => '并入此图形';
+
+  @override
+  String get linkChanged => '文件已更改';
+
+  @override
+  String get linkMissing => '未找到文件';
+
+  @override
+  String get linkOutside => '位于尚未打开过的文件夹中：请使用“查找文件”';
+
+  @override
+  String get linkUnreadable => '无法读取文件';
+
+  @override
+  String linksChanged(String names) {
+    return '已更改的文件：$names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return '已重新加载：$names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return '未加载的参照文件：$names';
+  }
+
+  @override
+  String get linksShow => '显示';
+
+  @override
+  String get linkSelf => '图形不能参照自身。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4992,4 +5040,52 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetShellOutside => '輪廓為板材外側';
+
+  @override
+  String get linksTitle => '外部參考';
+
+  @override
+  String get linksReload => '全部重新載入';
+
+  @override
+  String get linkOpen => '開啟檔案';
+
+  @override
+  String get linkFind => '尋找檔案…';
+
+  @override
+  String get linkBind => '併入此圖面';
+
+  @override
+  String get linkChanged => '檔案已變更';
+
+  @override
+  String get linkMissing => '找不到檔案';
+
+  @override
+  String get linkOutside => '位於尚未開啟過的資料夾：請使用「尋找檔案」';
+
+  @override
+  String get linkUnreadable => '無法讀取檔案';
+
+  @override
+  String linksChanged(String names) {
+    return '已變更的檔案：$names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return '已重新載入：$names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return '未載入的參考檔案：$names';
+  }
+
+  @override
+  String get linksShow => '顯示';
+
+  @override
+  String get linkSelf => '圖面不能參考自身。';
 }

@@ -2881,4 +2881,43 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteRuledMixed =>
       'Обидва контури мають бути замкненими або обидва розімкненими.';
+
+  @override
+  String get commandXattach => 'Вставити креслення посиланням';
+
+  @override
+  String get commandXref => 'Зовнішнє посилання';
+
+  @override
+  String get helpXref => 'Оновити, видалити або впровадити зовнішнє посилання';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'Укажіть місце для $name';
+  }
+
+  @override
+  String get promptXrefName => 'Введіть назву посилання';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'Що зробити з $name?';
+  }
+
+  @override
+  String get noteNoXrefs => 'У цьому кресленні немає посилань на інші файли.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'Файл $name не прочитано.';
+  }
+
+  @override
+  String get keywordReload => 'Оновити';
+
+  @override
+  String get keywordDetach => 'Видалити посилання';
+
+  @override
+  String get keywordBind => 'Впровадити';
 }

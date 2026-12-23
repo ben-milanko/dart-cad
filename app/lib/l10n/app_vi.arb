@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{Không dùng trong bản vẽ} other{Được đặt {count} lần trong bản vẽ}}",
   "sheetShellStep": "Góc mỗi lần uốn ở cung tròn (°)",
   "sheetShellSeam": "Hướng của mối nối (°)",
-  "sheetShellOutside": "Đường bao là mặt ngoài"
+  "sheetShellOutside": "Đường bao là mặt ngoài",
+  "linksTitle": "Tham chiếu ngoài",
+  "linksReload": "Tải lại tất cả",
+  "linkOpen": "Mở tệp",
+  "linkFind": "Tìm tệp…",
+  "linkBind": "Đưa vào bản vẽ này",
+  "linkChanged": "Tệp đã thay đổi",
+  "linkMissing": "Không tìm thấy tệp",
+  "linkOutside": "Trong thư mục chưa từng mở: hãy dùng Tìm tệp",
+  "linkUnreadable": "Không đọc được tệp",
+  "linksChanged": "Tệp đã thay đổi: {names}",
+  "linksReloaded": "Đã tải lại: {names}",
+  "linksNotFound": "Tệp tham chiếu chưa tải: {names}",
+  "linksShow": "Hiện",
+  "linkSelf": "Bản vẽ không thể hiển thị chính nó."
 }

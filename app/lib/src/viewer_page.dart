@@ -1,4 +1,4 @@
-import 'dart:async' show scheduleMicrotask;
+import 'dart:async' show scheduleMicrotask, unawaited;
 import 'dart:io' show File, FileSystemEntity, FileSystemException;
 import 'dart:ui' show AppExitResponse;
 
@@ -43,6 +43,7 @@ import 'dim_style_dialog.dart';
 import 'dock.dart';
 import 'dock_layout.dart';
 import 'document_tab.dart';
+import 'drawing_links.dart';
 import 'drawing_menu.dart';
 import 'export_file.dart';
 import 'file_drop.dart';
@@ -51,6 +52,8 @@ import 'info_dialog.dart';
 import 'inset_border.dart';
 import 'lasercut.dart';
 import 'layout_menu.dart';
+import 'link_panel.dart';
+import 'linked_files.dart';
 import 'notices.dart';
 import 'open_session.dart';
 import 'opened_files.dart';
@@ -278,13 +281,13 @@ class _ViewerPageState extends State<ViewerPage>
           ['assembly'],
         ],
         DockSide.end: [
-          ['properties', 'layers', 'viewports', 'blocks'],
+          ['properties', 'layers', 'viewports', 'blocks', 'links'],
         ],
         DockSide.bottom: [
           ['command'],
         ],
       },
-      closedAtFirst: const {'blocks'},
+      closedAtFirst: const {'blocks', 'links'},
     );
     _lifecycle = AppLifecycleListener(onExitRequested: _exitRequested);
     _removeUnloadGuard = guardUnload(() => _unsaved);
@@ -316,6 +319,7 @@ class _ViewerPageState extends State<ViewerPage>
     _shared.agents.remove(this);
     OpenedFiles.remove(this);
     _watched?.removeListener(_panelsChanged);
+    _watchedLinks?.watch(this, null);
     _lifecycle.dispose();
     _removeUnloadGuard();
     _shared
@@ -390,6 +394,11 @@ class _ViewerPageState extends State<ViewerPage>
       (HistoryTree.hasParts(c), c.space is CadLayoutSpace);
 
   void _watchPanels() {
+    final links = _linksOf(_tab);
+    if (links != _watchedLinks) {
+      _watchedLinks?.watch(this, null);
+      _watchedLinks = links?..watch(this, _linksChanged);
+    }
     final c = _tab?.controller;
     if (c == _watched) return;
     _watched?.changes.removeListener(_panelsChanged);
@@ -1032,85 +1041,93 @@ class _ViewerPageState extends State<ViewerPage>
   }
 
   /// Has [c] run on this page the commands that need one.
-  void _setCommands(CadViewController c) => c.hostCommands
-    ..clear()
-    ..addAll({
-      for (final n in ['SHEETMETAL', 'SM']) n: () => _sheetMetal(),
-      for (final t in SheetTool.values) t.command: () => _sheetTool(t),
-      'SKETCH': _sketchNewPart,
-      for (final n in ['PHOTOTRACE', 'PT']) n: _tracePhoto,
-      for (final n in ['PAPERTRACE', 'PTD']) n: _tracePaper,
-      'LC': _lasercut,
-      for (final n in ['SOLIDS', '3D']) n: _openSolids,
-      'FILLETEDGE': () => _blendEdges(SolidKind.fillet),
-      'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
-      '3DHISTORY': _toggleParts,
-      'VIEWPORTS': () => _dock.show('viewports'),
-      'BLOCKS': () => _dock.show('blocks'),
-      for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
-      'PLAN': _closeScene,
-      'ASSEMBLY': () => _openAssembly(AssemblyMode.fit),
-      'ASSEMBLYMOVE': () => _openAssembly(AssemblyMode.drag),
-      for (final n in ['INTERFERE', 'INF'])
-        n: () => _openAssembly()?.checkClashes(),
-      for (final n in ['VSCURRENT', 'VS', 'SHADEMODE', 'VISUALSTYLES'])
-        n: _chooseStyle,
-      for (final MapEntry(:key, value: style) in viewStyleCommands.entries)
-        key: () => _setStyle(style),
-      'PERSPECTIVE': () => _seeModel((s) => s.perspective = !s.perspective),
-      for (final (name, matrix) in [
-        ('TOP', CadSceneController.top),
-        ('BOTTOM', CadSceneController.bottom),
-        ('FRONT', CadSceneController.front),
-        ('BACK', CadSceneController.back),
-        ('LEFT', CadSceneController.left),
-        ('RIGHT', CadSceneController.right),
-        ('SWISO', CadSceneController.southWest),
-        ('SEISO', CadSceneController.southEast),
-        ('NEISO', CadSceneController.northEast),
-        ('NWISO', CadSceneController.northWest),
-      ])
-        name: () => _lookFrom(matrix, (s) => s.turnTo(matrix)),
-      for (final (kind, names) in [
-        (SolidKind.box, ['BOX']),
-        (SolidKind.wedge, ['WEDGE', 'WE']),
-        (SolidKind.cylinder, ['CYLINDER', 'CYL']),
-        (SolidKind.cone, ['CONE']),
-        (SolidKind.sphere, ['SPHERE']),
-        (SolidKind.torus, ['TORUS', 'TOR']),
-        // Where the drawing can't keep them the page can.
-        if (!keepsParts(c.drawing)) ...[
-          (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
-          (SolidKind.revolution, ['REVOLVE', 'REV']),
-          (SolidKind.union, ['UNION', 'UNI']),
-          (SolidKind.subtraction, ['SUBTRACT', 'SU']),
-          (SolidKind.intersection, ['INTERSECT', 'IN']),
-        ],
-      ])
-        for (final n in names) n: () => _openSolids(kind),
-      'NEWWINDOW': ?_openWindow,
-      'NEWVIEW': _newView,
-      for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
-      for (final n in ['STEPIMPORT', 'STEPIN']) n: _addStep,
-      for (final n in ['SCANATTACH', 'POINTCLOUDATTACH']) n: _addScan,
-      for (final n in ['PLOT', 'PRINT']) n: _print,
-      for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
-      for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
-      'BACKGROUND': _editBackgrounds,
-      for (final n in ['LAYER', 'LA']) n: () => _openPanel('layers'),
-      for (final n in ['PROPERTIES', 'PROPS', 'PR', 'MO', 'CH'])
-        n: () => _openPanel('properties'),
-      for (final n in ['NEW', 'QNEW']) n: _newDrawing,
-      'OPEN': _pick,
-      for (final n in ['REGEN', 'RE', 'REGENALL', 'REA']) n: c.regenerate,
-      for (final n in ['SAVE', 'QSAVE']) n: _save,
-      'SAVEAS': _saveAs,
-      'CLOSE': _closeTab,
-      // AutoCAD's names, old and new.
-      for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
-        name: _editAttributes,
-      for (final n in ['DDEDIT', 'ED', 'TEXTEDIT']) n: _editText,
-    });
+  void _setCommands(CadViewController c) {
+    c.reloadXrefs = _reloadLinks;
+    c.hostCommands
+      ..clear()
+      ..addAll({
+        for (final n in ['SHEETMETAL', 'SM']) n: () => _sheetMetal(),
+        for (final t in SheetTool.values) t.command: () => _sheetTool(t),
+        'SKETCH': _sketchNewPart,
+        for (final n in ['PHOTOTRACE', 'PT']) n: _tracePhoto,
+        for (final n in ['PAPERTRACE', 'PTD']) n: _tracePaper,
+        'LC': _lasercut,
+        for (final n in ['SOLIDS', '3D']) n: _openSolids,
+        'FILLETEDGE': () => _blendEdges(SolidKind.fillet),
+        'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
+        '3DHISTORY': _toggleParts,
+        'VIEWPORTS': () => _dock.show('viewports'),
+        'BLOCKS': () => _dock.show('blocks'),
+        if (keepsParts(c.drawing)) ...{
+          for (final n in ['XATTACH', 'XA', 'ATTACH']) n: _attachLinks,
+          for (final n in ['XREF', 'XR', 'EXTERNALREFERENCES'])
+            n: () => _dock.show('links'),
+        },
+        for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
+        'PLAN': _closeScene,
+        'ASSEMBLY': () => _openAssembly(AssemblyMode.fit),
+        'ASSEMBLYMOVE': () => _openAssembly(AssemblyMode.drag),
+        for (final n in ['INTERFERE', 'INF'])
+          n: () => _openAssembly()?.checkClashes(),
+        for (final n in ['VSCURRENT', 'VS', 'SHADEMODE', 'VISUALSTYLES'])
+          n: _chooseStyle,
+        for (final MapEntry(:key, value: style) in viewStyleCommands.entries)
+          key: () => _setStyle(style),
+        'PERSPECTIVE': () => _seeModel((s) => s.perspective = !s.perspective),
+        for (final (name, matrix) in [
+          ('TOP', CadSceneController.top),
+          ('BOTTOM', CadSceneController.bottom),
+          ('FRONT', CadSceneController.front),
+          ('BACK', CadSceneController.back),
+          ('LEFT', CadSceneController.left),
+          ('RIGHT', CadSceneController.right),
+          ('SWISO', CadSceneController.southWest),
+          ('SEISO', CadSceneController.southEast),
+          ('NEISO', CadSceneController.northEast),
+          ('NWISO', CadSceneController.northWest),
+        ])
+          name: () => _lookFrom(matrix, (s) => s.turnTo(matrix)),
+        for (final (kind, names) in [
+          (SolidKind.box, ['BOX']),
+          (SolidKind.wedge, ['WEDGE', 'WE']),
+          (SolidKind.cylinder, ['CYLINDER', 'CYL']),
+          (SolidKind.cone, ['CONE']),
+          (SolidKind.sphere, ['SPHERE']),
+          (SolidKind.torus, ['TORUS', 'TOR']),
+          // Where the drawing can't keep them the page can.
+          if (!keepsParts(c.drawing)) ...[
+            (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
+            (SolidKind.revolution, ['REVOLVE', 'REV']),
+            (SolidKind.union, ['UNION', 'UNI']),
+            (SolidKind.subtraction, ['SUBTRACT', 'SU']),
+            (SolidKind.intersection, ['INTERSECT', 'IN']),
+          ],
+        ])
+          for (final n in names) n: () => _openSolids(kind),
+        'NEWWINDOW': ?_openWindow,
+        'NEWVIEW': _newView,
+        for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
+        for (final n in ['STEPIMPORT', 'STEPIN']) n: _addStep,
+        for (final n in ['SCANATTACH', 'POINTCLOUDATTACH']) n: _addScan,
+        for (final n in ['PLOT', 'PRINT']) n: _print,
+        for (final n in ['EXPORTPDF', 'EPDF']) n: _exportPdf,
+        for (final n in ['DIMSTYLE', 'DST', 'D', 'DDIM']) n: _editDimStyles,
+        'BACKGROUND': _editBackgrounds,
+        for (final n in ['LAYER', 'LA']) n: () => _openPanel('layers'),
+        for (final n in ['PROPERTIES', 'PROPS', 'PR', 'MO', 'CH'])
+          n: () => _openPanel('properties'),
+        for (final n in ['NEW', 'QNEW']) n: _newDrawing,
+        'OPEN': _pick,
+        for (final n in ['REGEN', 'RE', 'REGENALL', 'REA']) n: c.regenerate,
+        for (final n in ['SAVE', 'QSAVE']) n: _save,
+        'SAVEAS': _saveAs,
+        'CLOSE': _closeTab,
+        // AutoCAD's names, old and new.
+        for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
+          name: _editAttributes,
+        for (final n in ['DDEDIT', 'ED', 'TEXTEDIT']) n: _editText,
+      });
+  }
 
   /// What is only done in the plan: finding text, and anything on a sheet or
   /// in a block.
@@ -1417,6 +1434,13 @@ class _ViewerPageState extends State<ViewerPage>
 
   void _doubleTap(CadEntity e) {
     final c = _controller!;
+    if (e is CadInsert) {
+      final link = linkedIn(c.drawing, [e]);
+      if (link != null && _linksOf(_tab)?.fileOf(link) != null) {
+        c.select([e]);
+        return _openLink(link);
+      }
+    }
     if (partIn(c.drawing, [e]) == null && !_isSheetMetal(c.drawing, e)) {
       editEntityDialog(context, c, e);
     } else {
@@ -2530,6 +2554,7 @@ class _ViewerPageState extends State<ViewerPage>
     final dgn = path.toLowerCase().endsWith('.dgn');
     try {
       await c.viewsDrawn;
+      if (!dgn && _desktop) tab.file.links?.moveTo(path);
       final revision = c.session.revision;
       final save = dgn ? _encodeDgn(c) : null;
       final original = dgn ? tab.file.dgnPath : tab.file.lossyPath;
@@ -2778,6 +2803,20 @@ class _ViewerPageState extends State<ViewerPage>
         title: _l.infoBlocks,
         builder: (_) => BlockPanel(key: ObjectKey(c), controller: c),
       ),
+      if (_linksOf(tab) case final links?)
+        DockPanel(
+          id: 'links',
+          title: _l.linksTitle,
+          builder: (_) => LinkPanel(
+            key: ObjectKey(c),
+            controller: c,
+            links: links,
+            onAttach: _attachLinks,
+            onReload: _reloadLinks,
+            onFind: _findLink,
+            onOpen: _openLink,
+          ),
+        ),
       if (_roomForParts && HistoryTree.hasParts(c))
         DockPanel(
           id: 'history',
@@ -2788,6 +2827,7 @@ class _ViewerPageState extends State<ViewerPage>
             editing: _editing,
             solids: _solidEditing,
             onEdit: (path, step, [tool]) => _editFromTree(c, path, step, tool),
+            onOpenLink: _openLink,
           ),
         ),
       if (tab.assembly case final assembly?)
@@ -2963,6 +3003,9 @@ class _ViewerPageState extends State<ViewerPage>
             loadReference: await _shared.fonts.loader(
               path == null || kIsWeb ? null : siblingReader(path),
             ),
+            xrefs: path == null || !_desktop
+                ? null
+                : LinkedFiles(path, DrawingLinks.allowed(_preferences)),
           );
         }
         if (!mounted || !_tabs.contains(tab)) return;
@@ -2977,6 +3020,7 @@ class _ViewerPageState extends State<ViewerPage>
         tab.fill(_controllerFor(drawing));
         _shared.files.add(tab.file);
         _openAsSaved(tab);
+        unawaited(_startLinks(tab));
         if (errors > 0) tab.error = _l.partsUnreadable(errors);
       }
     } on CosPasswordException {
@@ -3308,6 +3352,196 @@ class _ViewerPageState extends State<ViewerPage>
       c.zoomExtents();
     }
     _focusCanvas();
+  }
+
+  // ---- Other drawings shown in this one
+
+  DrawingLinks? _watchedLinks;
+
+  /// The files that the drawing in [tab] references; null when it can't have
+  /// any.
+  DrawingLinks? _linksOf(DocumentTab? tab) {
+    final c = tab?.controller;
+    if (tab == null || c == null || !c.editable || !keepsParts(c.drawing)) {
+      return null;
+    }
+    final file = tab.file;
+    return file.links ??= DrawingLinks(
+      c.session,
+      view: () => file.views.map((t) => t.controller).nonNulls.first,
+      pathOf: () => file.path,
+      preferences: _preferences,
+      recents: widget.recents,
+      find: () => _shared.fonts.loader(
+        file.path == null || kIsWeb ? null : siblingReader(file.path!),
+      ),
+    );
+  }
+
+  /// Looks again for what the drawing of [tab], just opened, references and
+  /// didn't find, and says what is missing.
+  Future<void> _startLinks(DocumentTab tab) async {
+    final links = _linksOf(tab);
+    if (links == null || links.all.isEmpty) return;
+    await links.start();
+    if (!mounted || tab != _tab) return;
+    final missing = [
+      for (final b in links.all)
+        if (links.stateOf(b) != LinkState.loaded) b.name,
+    ];
+    if (missing.isEmpty) return;
+    notify(
+      context,
+      _l.linksNotFound(missing.join(', ')),
+      kind: NoticeKind.problem,
+      action: _compact ? null : (_l.linksShow, () => _dock.show('links')),
+    );
+  }
+
+  /// The files of the references called [names] were written. Those saved in
+  /// a tab here are shown as they are now, and for others it is offered.
+  void _linksChanged(List<String> names) {
+    final links = _linksOf(_tab);
+    if (!mounted || links == null) return;
+    final open = [for (final f in _shared.files) ?f.path];
+    bool ours(CadBlock b) => switch (links.fileOf(b)) {
+      final file? => open.any((path) => _sameFile(path, file)),
+      null => false,
+    };
+    final now = [
+      for (final b in links.all)
+        if (names.contains(b.name) && ours(b)) b.name,
+    ];
+    if (now.isNotEmpty) _reloadLinks(now);
+    final other = [
+      for (final n in names)
+        if (!now.contains(n)) n,
+    ];
+    if (other.isEmpty) return;
+    notify(
+      context,
+      _l.linksChanged(other.join(', ')),
+      action: (cadL10n(context).keywordReload, () => _reloadLinks(other)),
+    );
+  }
+
+  Future<void> _reloadLinks(List<String> names) async {
+    final tab = _tab, links = _linksOf(tab);
+    if (links == null) return;
+    final failed = await links.reload(names);
+    if (!mounted || tab != _tab) return;
+    if (failed.isEmpty) {
+      _say(_l.linksReloaded(names.join(', ')));
+    } else {
+      notify(
+        context,
+        _l.linksNotFound(failed.join(', ')),
+        kind: NoticeKind.problem,
+      );
+    }
+  }
+
+  /// Asks for drawings to show in this one.
+  Future<List<XFile>> _pickLinks({required bool several}) async {
+    final group = XTypeGroup(
+      label: _l.drawingsFileType,
+      extensions: [
+        'dwg',
+        'dxf',
+        // GTK matches the case too.
+        if (defaultTargetPlatform == TargetPlatform.linux) ...['DWG', 'DXF'],
+      ],
+      uniformTypeIdentifiers: const ['public.data'],
+    );
+    try {
+      return several
+          ? await openFiles(acceptedTypeGroups: [group])
+          : [
+              ?await openFile(acceptedTypeGroups: [group]),
+            ];
+    } catch (e) {
+      if (mounted) setState(() => _error = _l.couldNotOpenPicker('$e'));
+      return const [];
+    }
+  }
+
+  /// Takes [file] in for [links]. Gives its path, where files keep one. False
+  /// when it is the drawing itself.
+  Future<(bool, String?)> _takeLink(DrawingLinks links, XFile file) async {
+    if (!_desktop) {
+      links.pick(file.name, bytes: await file.readAsBytes());
+      return (true, null);
+    }
+    final own = links.pathOf();
+    if (own != null && _sameFile(own, file.path)) {
+      if (mounted) notify(context, _l.linkSelf, kind: NoticeKind.problem);
+      return (false, null);
+    }
+    links.pick(file.name, path: file.path);
+    return (true, file.path);
+  }
+
+  void _linkFailed(String name, Object why) {
+    if (!mounted) return;
+    setState(
+      () => _error = _l.couldNotRead(
+        name,
+        why is CadOpenException && why.notCad ? _l.notADrawing : '$why',
+      ),
+    );
+  }
+
+  /// XATTACH: shows other drawings in this one, each where a click puts it.
+  Future<void> _attachLinks() async {
+    final c = _controller, links = _linksOf(_tab);
+    if (c == null || links == null) return;
+    final read = <(CadBlock, XrefContents)>[];
+    for (final file in await _pickLinks(several: true)) {
+      try {
+        final (taken, path) = await _takeLink(links, file);
+        if (!taken) continue;
+        read.add(
+          await links.open(
+            file.name,
+            path,
+            taken: {for (final (b, _) in read) b.name},
+          ),
+        );
+      } catch (e) {
+        _linkFailed(file.name, e);
+      }
+    }
+    if (read.isEmpty || !mounted || _controller != c) return;
+    c.startCommand(XrefAttachCommand(c, read));
+    _focusCanvas();
+  }
+
+  /// Picks another file for [link], or the one it means in another place.
+  Future<void> _findLink(CadBlock link) async {
+    final links = _linksOf(_tab);
+    if (links == null) return;
+    for (final file in await _pickLinks(several: false)) {
+      try {
+        final (taken, path) = await _takeLink(links, file);
+        if (taken) await links.relink(link.name, file.name, path);
+      } catch (e) {
+        _linkFailed(file.name, e);
+      }
+    }
+  }
+
+  /// Opens the file that [link] shows, to change it.
+  void _openLink(CadBlock link) {
+    final links = _linksOf(_tab);
+    final file = links?.fileOf(link);
+    if (file == null) return;
+    if (links!.bytesOf(file) case final bytes?) {
+      _addFiles([
+        DocumentTab.file(baseName(link.xrefPath), read: () async => bytes),
+      ]);
+    } else {
+      _openPath(file);
+    }
   }
 
   /// Adds a 3D scan to the open drawing.
@@ -4426,6 +4660,11 @@ class _ViewerPageState extends State<ViewerPage>
         enabled: _controller?.space is CadLayoutSpace,
       ),
       'BLOCKS': _frontAction('blocks'),
+      'XREF': _frontAction('links', enabled: keepsParts(c.drawing)),
+      'XATTACH': ToolAction(
+        _attachLinks,
+        enabled: c.editable && keepsParts(c.drawing),
+      ),
       '_commandLine': _panelAction('command'),
       '_resetPanels': ToolAction(_dock.reset),
       '3DORBIT': ToolAction(_openScene, on: scene != null),

@@ -2879,4 +2879,44 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
   @override
   String get noteRuledMixed =>
       'Kedua garis tepi harus sama-sama tertutup atau sama-sama terbuka.';
+
+  @override
+  String get commandXattach => 'Lampirkan gambar';
+
+  @override
+  String get commandXref => 'Referensi eksternal';
+
+  @override
+  String get helpXref =>
+      'Muat ulang, lepaskan, atau satukan referensi eksternal';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'Tentukan letak $name';
+  }
+
+  @override
+  String get promptXrefName => 'Masukkan nama referensi';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'Apa yang dilakukan dengan $name?';
+  }
+
+  @override
+  String get noteNoXrefs => 'Gambar ini tidak menampilkan file lain.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'File $name belum dibaca.';
+  }
+
+  @override
+  String get keywordReload => 'Muat ulang';
+
+  @override
+  String get keywordDetach => 'Lepaskan';
+
+  @override
+  String get keywordBind => 'Satukan';
 }

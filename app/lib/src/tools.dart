@@ -183,6 +183,8 @@ final _all = <AppTool>[
   const AppTool('BLOCK', CadGlyph.block, alias: 'B'),
   const AppTool('INSERT', CadGlyph.insert, alias: 'I'),
   AppTool('BLOCKS', CadGlyph.blockPanel, label: (l) => l.infoBlocks),
+  const AppTool('XATTACH', CadGlyph.linkFile, alias: 'XA'),
+  AppTool('XREF', CadGlyph.linkPanel, alias: 'XR', label: (l) => l.linksTitle),
   const AppTool('BEDIT', CadGlyph.editBlock, alias: 'BE'),
   AppTool(
     'BCLOSE',

@@ -6,6 +6,7 @@ import 'l10n/app_l10n.dart';
 import 'src/app_language.dart';
 import 'src/app_theme.dart';
 import 'src/control_click.dart';
+import 'src/drawing_links.dart';
 import 'src/file_access.dart';
 import 'src/notices.dart';
 import 'src/open_session.dart';
@@ -29,7 +30,11 @@ Future<void> main(List<String> args) async {
   final language = await AppLanguage.load();
   final preferences = await Preferences.load();
   final session = await OpenSession.load(access);
-  access.keepOnly([recents.paths, session.paths]);
+  access.keepOnly([
+    recents.paths,
+    session.paths,
+    DrawingLinks.allowed(preferences),
+  ]);
   final shared = SharedTools();
   final first = session.windows.firstOrNull ?? session.add();
   Widget app(SessionWindow files, [AppWindow? window]) => DartCadApp(

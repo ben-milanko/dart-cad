@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{Not used in the drawing} one{Placed once in the drawing} other{Placed {count} times in the drawing}}",
   "sheetShellStep": "Turn per bend in arcs (°)",
   "sheetShellSeam": "Seam faces (°)",
-  "sheetShellOutside": "Outlines are the outer side"
+  "sheetShellOutside": "Outlines are the outer side",
+  "linksTitle": "External references",
+  "linksReload": "Reload all",
+  "linkOpen": "Open file",
+  "linkFind": "Find file…",
+  "linkBind": "Make part of this drawing",
+  "linkChanged": "File has changed",
+  "linkMissing": "File not found",
+  "linkOutside": "In a folder not opened before: use Find file",
+  "linkUnreadable": "File can’t be read",
+  "linksChanged": "Files have changed: {names}",
+  "linksReloaded": "Loaded again: {names}",
+  "linksNotFound": "Referenced files not loaded: {names}",
+  "linksShow": "Show",
+  "linkSelf": "A drawing can’t show itself."
 }

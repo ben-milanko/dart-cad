@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{图形中未使用} other{在图形中放置了 {count} 次}}",
   "sheetShellStep": "圆弧处每次折弯角度 (°)",
   "sheetShellSeam": "接缝朝向 (°)",
-  "sheetShellOutside": "轮廓为板材外侧"
+  "sheetShellOutside": "轮廓为板材外侧",
+  "linksTitle": "外部参照",
+  "linksReload": "全部重新加载",
+  "linkOpen": "打开文件",
+  "linkFind": "查找文件…",
+  "linkBind": "并入此图形",
+  "linkChanged": "文件已更改",
+  "linkMissing": "未找到文件",
+  "linkOutside": "位于尚未打开过的文件夹中：请使用“查找文件”",
+  "linkUnreadable": "无法读取文件",
+  "linksChanged": "已更改的文件：{names}",
+  "linksReloaded": "已重新加载：{names}",
+  "linksNotFound": "未加载的参照文件：{names}",
+  "linksShow": "显示",
+  "linkSelf": "图形不能参照自身。"
 }

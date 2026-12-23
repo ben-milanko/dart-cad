@@ -2508,4 +2508,52 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sheetShellOutside => '輪郭は板の外側';
+
+  @override
+  String get linksTitle => '外部参照';
+
+  @override
+  String get linksReload => 'すべて再読み込み';
+
+  @override
+  String get linkOpen => 'ファイルを開く';
+
+  @override
+  String get linkFind => 'ファイルを探す…';
+
+  @override
+  String get linkBind => 'この図面に取り込む';
+
+  @override
+  String get linkChanged => 'ファイルが変更されました';
+
+  @override
+  String get linkMissing => 'ファイルが見つかりません';
+
+  @override
+  String get linkOutside => 'まだ開いていないフォルダーにあります。「ファイルを探す」を使ってください';
+
+  @override
+  String get linkUnreadable => 'ファイルを読み込めません';
+
+  @override
+  String linksChanged(String names) {
+    return '変更されたファイル: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return '再読み込みしました: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return '読み込めなかった参照ファイル: $names';
+  }
+
+  @override
+  String get linksShow => '表示';
+
+  @override
+  String get linkSelf => '図面自身は参照できません。';
 }

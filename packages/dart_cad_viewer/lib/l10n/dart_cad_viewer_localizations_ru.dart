@@ -2880,4 +2880,43 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   @override
   String get noteRuledMixed =>
       'Оба контура должны быть замкнутыми или оба разомкнутыми.';
+
+  @override
+  String get commandXattach => 'Вставить чертёж ссылкой';
+
+  @override
+  String get commandXref => 'Внешняя ссылка';
+
+  @override
+  String get helpXref => 'Обновить, удалить или внедрить внешнюю ссылку';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'Укажите место для $name';
+  }
+
+  @override
+  String get promptXrefName => 'Введите имя ссылки';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'Что сделать с $name?';
+  }
+
+  @override
+  String get noteNoXrefs => 'В этом чертеже нет ссылок на другие файлы.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'Файл $name не прочитан.';
+  }
+
+  @override
+  String get keywordReload => 'Обновить';
+
+  @override
+  String get keywordDetach => 'Удалить ссылку';
+
+  @override
+  String get keywordBind => 'Внедрить';
 }

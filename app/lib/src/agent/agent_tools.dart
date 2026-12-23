@@ -616,8 +616,17 @@ class AgentTools {
       ],
       'blocks': [
         for (final b in d.blocks.values)
-          if (!b.isAnonymous) b.name,
+          if (!b.isAnonymous && !b.isXref && !b.fromXref) b.name,
       ],
+      if (ownXrefs(d) case final links when links.isNotEmpty)
+        'references': [
+          for (final b in links)
+            {
+              'name': b.name,
+              'file': b.xrefPath,
+              if (c.xrefs?.contentsOf(b) == null) 'not_loaded': true,
+            },
+        ],
       'selected': [for (final e in c.selection.take(200)) _objects.of(e)],
       if (c.selection.length > 200) 'selected_count': c.selection.length,
       'undo': ?c.undoLabel,
@@ -1082,11 +1091,13 @@ class AgentTools {
     return AgentAnswer({
       'parts': [
         for (final (block, part) in partsOf(c.drawing))
-          if (partWithId(c.drawing, part.id) != null)
+          if (block.fromXref || partWithId(c.drawing, part.id) != null)
             {
               'part': part.id,
               'kind': part.kind,
               'name': part.name.isEmpty ? block.name : part.name,
+              // Its file has to be opened to change it.
+              if (block.fromXref) 'in_reference': block.name.split('|').first,
               'objects': [
                 for (final MapEntry(:key, :value) in here.entries)
                   if (value is CadInsert &&
@@ -1120,6 +1131,19 @@ class AgentTools {
       final (old, recognized) = which == null
           ? (null, null)
           : _part(c, which as Object);
+      if (old != null && recognized == null) {
+        final link = partsOf(c.drawing)
+            .where((p) => p.$2.id == old.id)
+            .map((p) => p.$1)
+            .where((b) => b.fromXref)
+            .firstOrNull;
+        if (link != null && partWithId(c.drawing, old.id) == null) {
+          throw AgentRefusal(
+            'That part is in another file, shown here as the reference '
+            '"${link.name.split('|').first}". Open that file to change it.',
+          );
+        }
+      }
       var part = design == null
           ? old!
           : designPart(

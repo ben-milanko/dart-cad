@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:cad_edit/cad_edit.dart' show CadDefinitions, XrefContents;
 import 'package:cad_dxf/cad_dxf.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
@@ -148,6 +149,53 @@ void main() {
     expect((await a.run('NONSENSE'))['error'], contains('NONSENSE'));
     final long = await a.run('POINT', ['1,1', '2,2']);
     expect(long['added'], isNotEmpty);
+  });
+
+  testWidgets('knows what is in other files shown here', (t) async {
+    final a = await _Agent.start(t);
+    await a.run('_new');
+    final part = PartSource.solids([
+      SolidFeature(
+        kind: SolidKind.box,
+        sizes: {
+          for (final s in [SolidSize.length, SolidSize.width, SolidSize.height])
+            s: 10,
+        },
+      ),
+    ]);
+    final b = part.block('BOX')!;
+    CadInsert at(String name) =>
+        CadInsert(const CadEntityProps(), block: name, position: CadVec3.zero);
+    a.c.attachXref(
+      CadBlock('FRAME', isXref: true, xrefPath: 'frame.dxf'),
+      XrefContents(
+        [at('FRAME|BOX')],
+        CadDefinitions(
+          blocks: [
+            CadBlock(
+              'FRAME|BOX',
+              entities: b.entities,
+              source: b.source,
+              fromXref: true,
+            ),
+          ],
+        ),
+      ),
+      at('FRAME'),
+    );
+    final state = await a.call('get_state');
+    expect(state['drawing']['references'], [
+      {'name': 'FRAME', 'file': 'frame.dxf'},
+    ]);
+    expect(state['drawing']['blocks'], isEmpty);
+    final parts = await a.call('get_part');
+    expect(parts['parts'], [containsPair('in_reference', 'FRAME')]);
+    final no = await a.answer('change_part', {'part': part.id, 'name': 'New'});
+    expect(no.json['error'], contains('Open that file'));
+    final gone = await a.run('-XREF', ['D']);
+    expect(gone, isNot(contains('error')), reason: '$gone');
+    expect(a.c.entities, isEmpty);
+    await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('names objects to a command by id', (t) async {

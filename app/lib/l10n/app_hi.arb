@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{ड्रॉइंग में उपयोग नहीं हुआ} one{ड्रॉइंग में {count} बार रखा गया} other{ड्रॉइंग में {count} बार रखा गया}}",
   "sheetShellStep": "चापों में प्रति मोड़ कोण (°)",
   "sheetShellSeam": "जोड़ की दिशा (°)",
-  "sheetShellOutside": "रूपरेखाएँ बाहरी ओर हैं"
+  "sheetShellOutside": "रूपरेखाएँ बाहरी ओर हैं",
+  "linksTitle": "बाहरी संदर्भ",
+  "linksReload": "सभी फिर से लोड करें",
+  "linkOpen": "फ़ाइल खोलें",
+  "linkFind": "फ़ाइल ढूँढें…",
+  "linkBind": "इस ड्रॉइंग में मिलाएँ",
+  "linkChanged": "फ़ाइल बदल गई है",
+  "linkMissing": "फ़ाइल नहीं मिली",
+  "linkOutside": "ऐसे फ़ोल्डर में है जो पहले नहीं खोला गया: फ़ाइल ढूँढें का उपयोग करें",
+  "linkUnreadable": "फ़ाइल पढ़ी नहीं जा सकती",
+  "linksChanged": "बदली हुई फ़ाइलें: {names}",
+  "linksReloaded": "फिर से लोड किया गया: {names}",
+  "linksNotFound": "लोड न हुई संदर्भ फ़ाइलें: {names}",
+  "linksShow": "दिखाएँ",
+  "linkSelf": "ड्रॉइंग स्वयं को नहीं दिखा सकती।"
 }

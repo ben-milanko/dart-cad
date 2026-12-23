@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{ไม่ได้ใช้ในแบบ} other{วางไว้ {count} ครั้งในแบบ}}",
   "sheetShellStep": "มุมต่อการพับในส่วนโค้ง (°)",
   "sheetShellSeam": "ทิศของรอยต่อ (°)",
-  "sheetShellOutside": "เส้นรอบรูปคือด้านนอก"
+  "sheetShellOutside": "เส้นรอบรูปคือด้านนอก",
+  "linksTitle": "การอ้างอิงภายนอก",
+  "linksReload": "โหลดใหม่ทั้งหมด",
+  "linkOpen": "เปิดไฟล์",
+  "linkFind": "ค้นหาไฟล์…",
+  "linkBind": "รวมเข้ากับแบบวาดนี้",
+  "linkChanged": "ไฟล์เปลี่ยนแปลงแล้ว",
+  "linkMissing": "ไม่พบไฟล์",
+  "linkOutside": "อยู่ในโฟลเดอร์ที่ยังไม่เคยเปิด: ใช้ค้นหาไฟล์",
+  "linkUnreadable": "อ่านไฟล์ไม่ได้",
+  "linksChanged": "ไฟล์ที่เปลี่ยนแปลง: {names}",
+  "linksReloaded": "โหลดใหม่แล้ว: {names}",
+  "linksNotFound": "ไฟล์อ้างอิงที่ไม่ได้โหลด: {names}",
+  "linksShow": "แสดง",
+  "linkSelf": "แบบวาดไม่สามารถแสดงตัวเองได้"
 }
