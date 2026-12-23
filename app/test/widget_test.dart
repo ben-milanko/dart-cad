@@ -19,7 +19,9 @@ void main() {
     expect(find.text('Recent'), findsOneWidget);
     expect(find.text('site.dwg'), findsOneWidget);
     expect(find.text('~/a'), findsOneWidget);
-    await tester.tap(find.byTooltip('Remove from list').first);
+    final remove = find.byTooltip('Remove from list').first;
+    await tester.ensureVisible(remove);
+    await tester.tap(remove);
     await tester.pump();
     expect(find.text('site.dwg'), findsNothing);
     expect(recents.paths, ['/Users/x/b/plan.dgn']);

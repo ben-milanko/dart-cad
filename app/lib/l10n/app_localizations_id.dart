@@ -25,6 +25,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get newDrawing => 'Gambar baru';
 
   @override
+  String get sampleModel => 'Model contoh';
+
+  @override
   String dropHint(String shortcut) {
     return 'atau letakkan file di sini · $shortcut';
   }

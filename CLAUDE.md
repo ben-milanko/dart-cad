@@ -121,6 +121,8 @@ only as an external oracle in tests.
   points, triangles, size and how long each took to read.
 - Parts from scans: `packages/cad_fit/tool/accuracy.dart [name] [round to]`
   fits parts to scans made by computer and prints how far sizes are off.
+- The model that opens on the first run, DART CAD: `dart run
+  tool/sample_model.dart` in `app` makes `app/assets/sample.dxf.gz` again.
 - PDF export: `packages/cad_pdf/tool/export_pdf.dart in.dwg out.pdf
   [fonts...]` prints each page's paper and scale.
 - Renders: `RENDER=a.dwg,b.dgn fvm flutter test

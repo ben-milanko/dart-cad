@@ -25,6 +25,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newDrawing => 'New drawing';
 
   @override
+  String get sampleModel => 'Sample model';
+
+  @override
   String dropHint(String shortcut) {
     return 'or drop a file here · $shortcut';
   }
@@ -2704,6 +2707,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get newDrawing => 'New drawing';
 
   @override
+  String get sampleModel => 'Sample model';
+
+  @override
   String dropHint(String shortcut) {
     return 'or drop a file here · $shortcut';
   }
@@ -5381,6 +5387,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get newDrawing => 'New drawing';
+
+  @override
+  String get sampleModel => 'Sample model';
 
   @override
   String dropHint(String shortcut) {

@@ -18,6 +18,8 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/types.dart';
 
+import 'support.dart' show drain, tab;
+
 Widget _host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
 void main() {
@@ -180,10 +182,12 @@ void main() {
   testWidgets('main starts the app', (t) async {
     await t.runAsync(() => app.main([]));
     await t.pump();
-    expect(find.text('Open drawing'), findsOneWidget);
+    // The sample, as on a first run.
+    expect(tab('DartCAD'), findsOneWidget);
     // It is on from the start, and hears what is printed.
     debugPrint('heard');
     expect(DevTools.instance.find('heard'), hasLength(1));
     DevTools.instance.uninstall();
+    await drain(t);
   });
 }

@@ -25,6 +25,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get newDrawing => 'Нове креслення';
 
   @override
+  String get sampleModel => 'Зразок моделі';
+
+  @override
   String dropHint(String shortcut) {
     return 'або перетягніть файл сюди · $shortcut';
   }

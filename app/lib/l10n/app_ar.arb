@@ -4,6 +4,7 @@
   "appTagline": "عرض رسومات DWG وDXF وDGN وتحريرها",
   "openDrawing": "فتح رسم",
   "newDrawing": "رسم جديد",
+  "sampleModel": "نموذج تجريبي",
   "dropHint": "أو أفلت ملفًا هنا · {shortcut}",
   "supportedFormats": "DWG R13–2018 وDXF وDGN V7 وV8 وSTEP وPDF",
   "recentFiles": "الأخيرة",
