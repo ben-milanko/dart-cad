@@ -303,7 +303,7 @@ void main() {
 
     await pick(ar.fileMenu, ar.language, ar.languageSystem);
     expect(lang.locale, isNull);
-    expect(find.text('New drawing'), findsOneWidget);
+    expect(find.text('Properties'), findsOneWidget);
   });
 
   testWidgets('without a language the app follows the device', (t) async {

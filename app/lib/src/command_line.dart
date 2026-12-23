@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
@@ -163,6 +165,13 @@ class CommandLineState extends State<CommandLine> {
       fontFamilyFallback: const ['Menlo', 'Consolas', 'Courier'],
       color: scheme.onSurfaceVariant,
     );
+    final measured = TextPainter(
+      text: TextSpan(text: 'X', style: mono),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final line = measured.height;
+    measured.dispose();
     return Material(
       color: scheme.surfaceContainerLow,
       child: ListenableBuilder(
@@ -207,9 +216,23 @@ class CommandLineState extends State<CommandLine> {
                   Expanded(
                     child: CadContextMenu(
                       items: _historyItems,
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: lines,
+                      child: LayoutBuilder(
+                        builder: (context, box) => Align(
+                          alignment: Alignment.bottomCenter,
+                          // Whole lines, so that none is cut in half.
+                          child: SizedBox(
+                            height: math.min(
+                              box.maxHeight,
+                              (math.max(0, box.maxHeight - 6) / line).floor() *
+                                      line +
+                                  6,
+                            ),
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: lines,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   )

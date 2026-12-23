@@ -28,6 +28,7 @@ import '../l10n/app_localizations.dart';
 import 'app_language.dart';
 import 'assembly_model.dart';
 import 'assembly_panel.dart';
+import 'cad_icons.dart';
 import 'command_line.dart';
 import 'command_menu.dart';
 import 'command_sheet.dart';
@@ -2936,6 +2937,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     final loading =
         tab?.loading ?? (tab?.isPlaceholder ?? false ? tab!.title : null);
     final compact = _compact;
+    final ribbon = _hasRibbon;
     final panels = compact || tab == null ? null : _panelsOf(tab);
     final theme = Theme.of(context);
     final l = appL10n(context);
@@ -3283,12 +3285,30 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     // ribbon comes and goes.
     body = Column(
       children: [
-        if (c != null && !compact && c.editable)
+        if (c != null && ribbon)
           Ribbon(
             controller: c,
             actions: () => _ribbonActions(c),
             beforeRun: _focusCanvas,
             listen: Listenable.merge([_scene, _dock, _shared.clipboard]),
+            start: [
+              const SizedBox(width: 4),
+              _fileMenu(c),
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: tipWithShortcut(l.save, LogicalKeyboardKey.keyS),
+                icon: CadIcon(tools['_save']!.glyph),
+                onPressed: _save,
+              ),
+              _UndoRedo(
+                controller: c,
+                sketching: _sketching!,
+                onUndo: _undo,
+                onRedo: _redo,
+              ),
+              const SizedBox(width: 8),
+            ],
+            end: _wideActions(c),
           ),
         Expanded(key: const ValueKey('page'), child: body),
       ],
@@ -3391,45 +3411,35 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
           key: _scaffold,
           appBar: _withTabs(
             compact: compact,
-            AppBar(
-              primary: compact || tab == null,
-              titleSpacing: compact && tab != null ? 0 : null,
-              leading: !compact || tab == null
-                  ? null
-                  : DocumentTabsButton(
-                      count: _tabs.length,
-                      labels: tabLabels(context),
-                      onPressed: () => _showTabs(compact: true),
-                    ),
-              title: _Title(name: _name, controller: c),
-              actions: [
-                if (c != null && c.editable)
-                  _UndoRedo(
-                    controller: c,
-                    sketching: _sketching!,
-                    onUndo: _undo,
-                    onRedo: _redo,
+            ribbon
+                ? null
+                : AppBar(
+                    primary: compact || tab == null,
+                    titleSpacing: compact && tab != null ? 0 : null,
+                    leading: !compact || tab == null
+                        ? null
+                        : DocumentTabsButton(
+                            count: _tabs.length,
+                            labels: tabLabels(context),
+                            onPressed: () => _showTabs(compact: true),
+                          ),
+                    title: _Title(name: _name, controller: c),
+                    actions: [
+                      if (c != null && c.editable)
+                        _UndoRedo(
+                          controller: c,
+                          sketching: _sketching!,
+                          onUndo: _undo,
+                          onRedo: _redo,
+                        ),
+                      if (tab?.pdf != null)
+                        ..._pdfActions(tab!, compact: compact),
+                      if (c != null && !compact) ..._wideActions(c),
+                      if (c != null && compact) ..._compactActions(c),
+                      _fileMenu(c),
+                      const SizedBox(width: 8),
+                    ],
                   ),
-                if (tab?.pdf != null) ..._pdfActions(tab!, compact: compact),
-                if (c != null && !compact) ..._wideActions(c),
-                if (c != null && compact) ..._compactActions(c),
-                _FileMenu(
-                  onNew: _newDrawing,
-                  onNewWindow: _openWindow,
-                  onOpen: _pick,
-                  onImportPdf: _pickPdf,
-                  onSave: c == null ? null : _save,
-                  onSaveDgn: _savesDgn ? _saveAs : null,
-                  onSaveDxf: c == null ? null : () => _saveCopy('dxf'),
-                  onExportPdf: c == null ? null : _exportPdf,
-                  onPrint: c == null && tab?.pdf == null ? null : _print,
-                  onFind: c == null ? null : _find,
-                  onAddFonts: _addFonts,
-                  language: widget.language,
-                ),
-                const SizedBox(width: 8),
-              ],
-            ),
           ),
           endDrawer: c != null && compact
               ? Drawer(
@@ -3461,13 +3471,34 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     );
   }
 
-  /// The document tabs above [bar], along the top of a wide window.
-  PreferredSizeWidget _withTabs(AppBar bar, {required bool compact}) {
-    if (compact || _tabs.isEmpty) return bar;
+  Widget _fileMenu(CadViewController? c) => _FileMenu(
+    named: _hasRibbon,
+    onNew: _newDrawing,
+    onNewWindow: _openWindow,
+    onOpen: _pick,
+    onImportPdf: _pickPdf,
+    onSave: c == null ? null : _save,
+    onSaveDgn: _savesDgn ? _saveAs : null,
+    onSaveDxf: c == null ? null : () => _saveCopy('dxf'),
+    onExportPdf: c == null ? null : _exportPdf,
+    onPrint: c == null && _tab?.pdf == null ? null : _print,
+    onFind: c == null ? null : _find,
+    onAddFonts: _addFonts,
+    language: widget.language,
+  );
+
+  /// Whether the drawing on screen has the ribbon. The file menu, undo and
+  /// the like are beside its tabs then, and there is no bar for them.
+  bool get _hasRibbon => !_compact && (_controller?.editable ?? false);
+
+  /// The document tabs above [bar], along the top of a wide window. No bar
+  /// where the ribbon has what would be in it.
+  PreferredSizeWidget _withTabs(AppBar? bar, {required bool compact}) {
+    if (bar != null && (compact || _tabs.isEmpty)) return bar;
     final theme = Theme.of(context);
     final height = _strip.metrics.height;
     // What the theme makes of the bar, which it can't say itself.
-    final barHeight = CadDensity.of(context).topBar;
+    final barHeight = bar == null ? 0 : CadDensity.of(context).topBar;
     return PreferredSize(
       preferredSize: Size.fromHeight(height + barHeight),
       child: Column(
@@ -3529,7 +3560,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
               ),
             ),
           ),
-          Expanded(child: bar),
+          if (bar != null) Expanded(child: bar),
         ],
       ),
     );
@@ -3863,6 +3894,9 @@ class _UndoRedo extends StatelessWidget {
     },
   );
 
+  static Widget _icon(CadGlyph glyph, bool enabled) =>
+      Opacity(opacity: enabled ? 1 : 0.38, child: CadIcon(glyph));
+
   Widget _buttons(
     BuildContext context,
     bool canUndo,
@@ -3879,7 +3913,7 @@ class _UndoRedo extends StatelessWidget {
             canUndo && undoLabel != null ? l.undoNamed(undoLabel) : l.undo,
             LogicalKeyboardKey.keyZ,
           ),
-          icon: const Icon(Icons.undo),
+          icon: _icon(CadGlyph.undo, canUndo),
           onPressed: canUndo ? onUndo : null,
         ),
         IconButton(
@@ -3888,7 +3922,7 @@ class _UndoRedo extends StatelessWidget {
             LogicalKeyboardKey.keyZ,
             shift: true,
           ),
-          icon: const Icon(Icons.redo),
+          icon: _icon(CadGlyph.redo, canRedo),
           onPressed: canRedo ? onRedo : null,
         ),
       ],
@@ -3899,6 +3933,7 @@ class _UndoRedo extends StatelessWidget {
 /// New, open, save (where available) and find.
 class _FileMenu extends StatelessWidget {
   const _FileMenu({
+    this.named = false,
     required this.onNew,
     required this.onOpen,
     required this.onImportPdf,
@@ -3912,6 +3947,9 @@ class _FileMenu extends StatelessWidget {
     this.onFind,
     this.language,
   });
+
+  /// Shows its name, as the first tab of a ribbon does.
+  final bool named;
   final VoidCallback onNew, onOpen, onImportPdf, onAddFonts;
   final VoidCallback? onSave, onExportPdf, onPrint, onFind;
 
@@ -4033,11 +4071,19 @@ class _FileMenu extends StatelessWidget {
         const _ThemeMenu(),
         if (lang != null) ...[_LanguageMenu(language: lang)],
       ],
-      builder: (context, menu, _) => IconButton(
-        tooltip: l.fileMenu,
-        icon: const Icon(Icons.folder_open),
-        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-      ),
+      builder: (context, menu, _) {
+        void toggle() => menu.isOpen ? menu.close() : menu.open();
+        return named
+            ? Tooltip(
+                message: l.fileMenu,
+                child: FilledButton(onPressed: toggle, child: Text(l.fileMenu)),
+              )
+            : IconButton(
+                tooltip: l.fileMenu,
+                icon: const Icon(Icons.folder_open),
+                onPressed: toggle,
+              );
+      },
     );
   }
 }
@@ -4530,6 +4576,7 @@ class _StatusBar extends StatelessWidget {
                       if (c.activeViewport != null) _ViewportBar(controller: c),
                       Flexible(
                         child: Text(
+                          '${c.drawing.format == CadFormat.unknown ? '' : '${describeDrawing(c.drawing, cadL10n(context))} · '}'
                           '${units.isEmpty ? '' : '$units · '}'
                           '${l.statusLayers(c.visibleLayerCount, c.layers.length)}'
                           '${c.selection.isEmpty ? '' : '  ·  ${l.statusSelected(c.selection.length)}'}',
