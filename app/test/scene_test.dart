@@ -346,7 +346,7 @@ void main() {
             await _draw(t);
           }
           if (closed) {
-            await t.tap(find.byTooltip('Close drawing'));
+            await t.tap(find.byTooltip('Close tab'));
             await settle(t);
             expect(_plan, findsNothing);
             expect(t.takeException(), isNull);
