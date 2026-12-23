@@ -141,7 +141,7 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup(
       'home.utilities',
       (l) => l.ribbonUtilities,
-      _small('_measure AREA LIST ID _find'),
+      _small('_measure AREA LIST ID CAL _find'),
     ),
     RibbonGroup('home.clipboard', (l) => l.ribbonClipboard, [
       _large('_paste'),

@@ -484,6 +484,31 @@ class IdCommand extends CadCommand {
   }
 }
 
+/// CAL: works out a sum and tells what it comes to. During another command
+/// the controller asks for the sum itself, and that command gets the result.
+class CalculateCommand extends CadCommand {
+  CalculateCommand(super.c);
+
+  @override
+  String get name => 'CAL';
+
+  @override
+  String get prompt => s.promptExpression;
+
+  @override
+  bool get acceptsText => true;
+
+  @override
+  void text(String t) {
+    final sum = t.trim();
+    if (sum.isEmpty) return finish();
+    final v = calculate(sum);
+    if (v == null) return c.note(s.historyInvalidInput(sum));
+    c.note('$sum = ${sumLabel(v)}');
+    finish();
+  }
+}
+
 /// LIST: a line in the history on each object, with its layer, where it is
 /// and its size.
 class ListCommand extends _SelectionCommand {

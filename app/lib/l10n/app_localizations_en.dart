@@ -2133,6 +2133,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolCoordinates => 'Coordinates';
 
   @override
+  String get toolCalculator => 'Calculator';
+
+  @override
   String get toolFind => 'Find';
 
   @override
@@ -4497,6 +4500,9 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get toolCoordinates => 'Coordinates';
 
   @override
+  String get toolCalculator => 'Calculator';
+
+  @override
   String get toolFind => 'Find';
 
   @override
@@ -6859,6 +6865,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get toolCoordinates => 'Coordinates';
+
+  @override
+  String get toolCalculator => 'Calculator';
 
   @override
   String get toolFind => 'Find';

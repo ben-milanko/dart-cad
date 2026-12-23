@@ -4768,7 +4768,7 @@ class _CommandPill extends StatelessWidget {
                 [?cmd.result, '${cmd.name}: ${c.commandPrompt}'].join('\n'),
                 style: theme.textTheme.bodyMedium?.copyWith(color: on),
               ),
-              for (final k in cmd.options)
+              for (final k in c.commandOptions)
                 TextButton(
                   style: TextButton.styleFrom(foregroundColor: on),
                   onPressed: () => c.commandInput(k),

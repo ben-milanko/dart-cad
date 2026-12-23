@@ -1358,6 +1358,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get helpId => '显示点的坐标';
 
   @override
+  String get helpCal => '计算算式';
+
+  @override
+  String get promptExpression => '输入算式';
+
+  @override
   String get keywordHorizontal => '水平';
 
   @override
@@ -3468,6 +3474,12 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get helpId => '顯示點的座標';
+
+  @override
+  String get helpCal => '計算算式';
+
+  @override
+  String get promptExpression => '輸入算式';
 
   @override
   String get keywordHorizontal => '水平';

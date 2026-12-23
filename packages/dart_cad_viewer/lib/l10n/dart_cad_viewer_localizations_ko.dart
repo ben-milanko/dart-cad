@@ -1358,6 +1358,12 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String get helpId => '점의 좌표 표시';
 
   @override
+  String get helpCal => '계산하기';
+
+  @override
+  String get promptExpression => '계산식 입력';
+
+  @override
   String get keywordHorizontal => '수평';
 
   @override

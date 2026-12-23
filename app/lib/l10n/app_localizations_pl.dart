@@ -2165,6 +2165,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get toolCoordinates => 'Współrzędne';
 
   @override
+  String get toolCalculator => 'Kalkulator';
+
+  @override
   String get toolFind => 'Znajdź';
 
   @override

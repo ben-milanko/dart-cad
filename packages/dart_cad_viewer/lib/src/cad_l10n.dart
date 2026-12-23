@@ -240,6 +240,7 @@ String commandDescription(String name, DartCadViewerLocalizations s) =>
       'INTERSECT' => s.helpIntersect,
       'LIST' => s.helpList,
       'ID' => s.helpId,
+      'CAL' => s.helpCal,
       'EXPLODE' => s.helpExplode,
       'ARRAY' => s.helpArray,
       'ARRAYPOLAR' => s.helpArraypolar,

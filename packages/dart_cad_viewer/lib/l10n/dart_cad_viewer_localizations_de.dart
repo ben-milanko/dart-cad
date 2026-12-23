@@ -1413,6 +1413,12 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get helpId => 'Koordinaten eines Punkts anzeigen';
 
   @override
+  String get helpCal => 'Eine Rechnung ausrechnen';
+
+  @override
+  String get promptExpression => 'Rechnung eingeben';
+
+  @override
   String get keywordHorizontal => 'Horizontal';
 
   @override
