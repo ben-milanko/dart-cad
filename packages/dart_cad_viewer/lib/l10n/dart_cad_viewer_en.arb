@@ -3779,5 +3779,64 @@
   "noteRuledMixed": "Both outlines have to be closed, or both open.",
   "@noteRuledMixed": {
     "description": "Note when one outline for SMRULED is closed and the other is not."
+  },
+  "commandXattach": "Attach drawing",
+  "@commandXattach": {
+    "description": "Name of the XATTACH command, which shows another drawing file in this one as an external reference. Also its button, and the name of the undo step."
+  },
+  "commandXref": "External reference",
+  "@commandXref": {
+    "description": "Name of the -XREF command, which reloads, detaches or binds external references by typing. Also the name of the undo step when a reference gets another file."
+  },
+  "helpXref": "Reload, detach or bind an external reference",
+  "@helpXref": {
+    "description": "Command list: what -XREF does."
+  },
+  "promptXrefPlace": "Specify where {name} goes",
+  "@promptXrefPlace": {
+    "description": "Command prompt (XATTACH): click where the reference called name goes.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "promptXrefName": "Enter the name of the reference",
+  "@promptXrefName": {
+    "description": "Command prompt (-XREF)."
+  },
+  "promptXrefAction": "What to do with {name}?",
+  "@promptXrefAction": {
+    "description": "Command prompt (-XREF), before the options Reload, Detach and Bind.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNoXrefs": "This drawing shows no other files.",
+  "@noteNoXrefs": {
+    "description": "Note, and text of the empty panel, when a drawing has no external references."
+  },
+  "noteXrefNotRead": "The file of {name} has not been read.",
+  "@noteXrefNotRead": {
+    "description": "Note when an external reference cannot be bound because its file was not read.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keywordReload": "Reload",
+  "@keywordReload": {
+    "description": "Command option and menu item: read the file of an external reference again."
+  },
+  "keywordDetach": "Detach",
+  "@keywordDetach": {
+    "description": "Command option and menu item: take an external reference out of the drawing."
+  },
+  "keywordBind": "Bind",
+  "@keywordBind": {
+    "description": "Command option: make an external reference a normal block of the drawing."
   }
 }

@@ -3308,5 +3308,76 @@
   "sheetShellOutside": "Outlines are the outer side",
   "@sheetShellOutside": {
     "description": "Tick box of a ruled shell: its two outlines are the outer side of the sheet instead of the inner side."
+  },
+  "linksTitle": "External references",
+  "@linksTitle": {
+    "description": "Title of the panel, and of the group in the ribbon, for external references: other drawing files shown in this one."
+  },
+  "linksReload": "Reload all",
+  "@linksReload": {
+    "description": "Button that reads the files of all external references again."
+  },
+  "linkOpen": "Open file",
+  "@linkOpen": {
+    "description": "Menu item: opens the file of an external reference in a tab of its own."
+  },
+  "linkFind": "Find file…",
+  "@linkFind": {
+    "description": "Menu item: picks the file of an external reference that was not found, or another one."
+  },
+  "linkBind": "Make part of this drawing",
+  "@linkBind": {
+    "description": "Menu item: makes an external reference a normal block of the drawing, which no longer follows the file."
+  },
+  "linkChanged": "File has changed",
+  "@linkChanged": {
+    "description": "State of an external reference in a list: its file was written since it was read."
+  },
+  "linkMissing": "File not found",
+  "@linkMissing": {
+    "description": "State of an external reference in a list: there is no such file."
+  },
+  "linkOutside": "In a folder not opened before: use Find file",
+  "@linkOutside": {
+    "description": "State of an external reference in a list: it is in a folder that the app does not read by itself until the person has picked a file there."
+  },
+  "linkUnreadable": "File can’t be read",
+  "@linkUnreadable": {
+    "description": "State of an external reference in a list: the file is there but cannot be read."
+  },
+  "linksChanged": "Files have changed: {names}",
+  "@linksChanged": {
+    "description": "Notice with a Reload button when files of external references were written by someone else. names lists the references.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "linksReloaded": "Loaded again: {names}",
+  "@linksReloaded": {
+    "description": "Note after external references were read again. names lists them.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "linksNotFound": "Referenced files not loaded: {names}",
+  "@linksNotFound": {
+    "description": "Notice when external references could not be read. names lists them.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "linksShow": "Show",
+  "@linksShow": {
+    "description": "Button of a notice: opens the panel with the external references."
+  },
+  "linkSelf": "A drawing can’t show itself.",
+  "@linkSelf": {
+    "description": "Notice when the drawing itself is picked as an external reference."
   }
 }

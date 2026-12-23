@@ -5091,6 +5091,72 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Both outlines have to be closed, or both open.'**
   String get noteRuledMixed;
+
+  /// Name of the XATTACH command, which shows another drawing file in this one as an external reference. Also its button, and the name of the undo step.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach drawing'**
+  String get commandXattach;
+
+  /// Name of the -XREF command, which reloads, detaches or binds external references by typing. Also the name of the undo step when a reference gets another file.
+  ///
+  /// In en, this message translates to:
+  /// **'External reference'**
+  String get commandXref;
+
+  /// Command list: what -XREF does.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload, detach or bind an external reference'**
+  String get helpXref;
+
+  /// Command prompt (XATTACH): click where the reference called name goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify where {name} goes'**
+  String promptXrefPlace(String name);
+
+  /// Command prompt (-XREF).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name of the reference'**
+  String get promptXrefName;
+
+  /// Command prompt (-XREF), before the options Reload, Detach and Bind.
+  ///
+  /// In en, this message translates to:
+  /// **'What to do with {name}?'**
+  String promptXrefAction(String name);
+
+  /// Note, and text of the empty panel, when a drawing has no external references.
+  ///
+  /// In en, this message translates to:
+  /// **'This drawing shows no other files.'**
+  String get noteNoXrefs;
+
+  /// Note when an external reference cannot be bound because its file was not read.
+  ///
+  /// In en, this message translates to:
+  /// **'The file of {name} has not been read.'**
+  String noteXrefNotRead(String name);
+
+  /// Command option and menu item: read the file of an external reference again.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get keywordReload;
+
+  /// Command option and menu item: take an external reference out of the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Detach'**
+  String get keywordDetach;
+
+  /// Command option: make an external reference a normal block of the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Bind'**
+  String get keywordBind;
 }
 
 class _DartCadViewerLocalizationsDelegate

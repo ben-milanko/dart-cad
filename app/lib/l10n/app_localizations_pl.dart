@@ -2598,4 +2598,53 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'Kontury są stroną zewnętrzną';
+
+  @override
+  String get linksTitle => 'Odnośniki zewnętrzne';
+
+  @override
+  String get linksReload => 'Wczytaj wszystkie ponownie';
+
+  @override
+  String get linkOpen => 'Otwórz plik';
+
+  @override
+  String get linkFind => 'Znajdź plik…';
+
+  @override
+  String get linkBind => 'Włącz do tego rysunku';
+
+  @override
+  String get linkChanged => 'Plik się zmienił';
+
+  @override
+  String get linkMissing => 'Nie znaleziono pliku';
+
+  @override
+  String get linkOutside =>
+      'W folderze jeszcze nieotwieranym: użyj Znajdź plik';
+
+  @override
+  String get linkUnreadable => 'Nie można odczytać pliku';
+
+  @override
+  String linksChanged(String names) {
+    return 'Zmienione pliki: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Wczytano ponownie: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'Niewczytane pliki odnośników: $names';
+  }
+
+  @override
+  String get linksShow => 'Pokaż';
+
+  @override
+  String get linkSelf => 'Rysunek nie może pokazywać sam siebie.';
 }

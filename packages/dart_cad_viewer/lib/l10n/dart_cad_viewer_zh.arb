@@ -824,5 +824,16 @@
   "promptRuledThickness": "指定板厚 <{distance}>",
   "promptRuledRadius": "指定内折弯半径 <{distance}>",
   "noteRuledOutline": "请选择圆、圆弧或不含自由曲线的多段线。",
-  "noteRuledMixed": "两个轮廓必须都闭合或都开放。"
+  "noteRuledMixed": "两个轮廓必须都闭合或都开放。",
+  "commandXattach": "附着图形",
+  "commandXref": "外部参照",
+  "helpXref": "重新加载、拆离或绑定外部参照",
+  "promptXrefPlace": "指定 {name} 的位置",
+  "promptXrefName": "输入参照名称",
+  "promptXrefAction": "如何处理 {name}？",
+  "noteNoXrefs": "此图形未显示其他文件。",
+  "noteXrefNotRead": "尚未读取 {name} 的文件。",
+  "keywordReload": "重新加载",
+  "keywordDetach": "拆离",
+  "keywordBind": "绑定"
 }

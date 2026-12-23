@@ -1,4 +1,4 @@
-import 'package:cad_edit/cad_edit.dart' show blockNameOf;
+import 'package:cad_edit/cad_edit.dart' show XrefContents, blockNameOf;
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -23,14 +23,24 @@ PartSource? partIn(CadDrawing d, Iterable<CadEntity> entities) {
 }
 
 /// The part of [d] with this [id], or null when it isn't shown anywhere, as
-/// deleting it leaves its block behind.
+/// deleting it leaves its block behind. Not one in a file that [d] references,
+/// as that can only be changed there.
 PartSource? partWithId(CadDrawing d, String? id) {
   if (id == null) return null;
   for (final (block, part) in partsOf(d)) {
+    if (block.fromXref) continue;
     if (part.id == id && _shown(d, block.name)) return part;
   }
   return null;
 }
+
+/// The reference to another file that the last of [path] is in, or is itself;
+/// the outermost where files reference others.
+CadBlock? linkedIn(CadDrawing d, Iterable<CadInsert> path) => path
+    .map((e) => d.block(e.block))
+    .nonNulls
+    .where((b) => b.isXref && !b.fromXref)
+    .firstOrNull;
 
 bool _shown(CadDrawing d, String block) =>
     [d.modelSpace, for (final b in d.blocks.values) b.entities].any(
@@ -171,7 +181,11 @@ void keepPart(
     return;
   }
   // The block it had before it was deleted, or else a new one.
-  var name = partsOf(d).where((p) => p.$2.id == part.id).firstOrNull?.$1.name;
+  var name = partsOf(d)
+      .where((p) => p.$2.id == part.id && !p.$1.fromXref)
+      .firstOrNull
+      ?.$1
+      .name;
   for (var i = 1; name == null; i++) {
     if (d.block('PART$i') == null) name = 'PART$i';
   }
@@ -237,4 +251,33 @@ void renamePart(
     also: designsNaming(d, block.name, to),
     label: label,
   );
+}
+
+/// Shows in the drawing of [c] what was [read] again from files that it
+/// references, by the name of the reference, and draws again what was made
+/// from the parts in them, such as flat patterns, as a step to undo.
+void showLinks(
+  CadViewController c,
+  Map<String, XrefContents> read, {
+  required String label,
+}) {
+  final d = c.drawing;
+  Map<String, PartSource> linked() => {
+    for (final (block, part) in partsOf(d))
+      if (block.fromXref && partWithId(d, part.id) == null) part.id: part,
+  };
+  final before = linked();
+  final builders = {
+    if (before.isNotEmpty) ...workshopBuilders(d),
+    if (before.isNotEmpty)
+      ...assemblyBuilders(d, move: (e, from, to) => moveInsert(d, e, from, to)),
+  };
+  c.showXrefs(read);
+  for (final part in linked().values) {
+    final old = before[part.id];
+    if (old == null || old.encode() == part.encode()) continue;
+    final change = changePart(d, part, builders: builders);
+    if (change.blocks.isEmpty) continue;
+    c.session.redefine(change.blocks, replace: change.replace, label: label);
+  }
 }

@@ -2566,4 +2566,53 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sheetShellOutside => 'Konturlar dış taraftır';
+
+  @override
+  String get linksTitle => 'Dış referanslar';
+
+  @override
+  String get linksReload => 'Tümünü yeniden yükle';
+
+  @override
+  String get linkOpen => 'Dosyayı aç';
+
+  @override
+  String get linkFind => 'Dosyayı bul…';
+
+  @override
+  String get linkBind => 'Bu çizime kat';
+
+  @override
+  String get linkChanged => 'Dosya değişti';
+
+  @override
+  String get linkMissing => 'Dosya bulunamadı';
+
+  @override
+  String get linkOutside =>
+      'Daha önce açılmamış bir klasörde: Dosyayı bul’u kullanın';
+
+  @override
+  String get linkUnreadable => 'Dosya okunamıyor';
+
+  @override
+  String linksChanged(String names) {
+    return 'Değişen dosyalar: $names';
+  }
+
+  @override
+  String linksReloaded(String names) {
+    return 'Yeniden yüklendi: $names';
+  }
+
+  @override
+  String linksNotFound(String names) {
+    return 'Yüklenemeyen referans dosyaları: $names';
+  }
+
+  @override
+  String get linksShow => 'Göster';
+
+  @override
+  String get linkSelf => 'Bir çizim kendisini gösteremez.';
 }

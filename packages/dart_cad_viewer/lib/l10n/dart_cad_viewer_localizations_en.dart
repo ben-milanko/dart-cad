@@ -2893,6 +2893,45 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get noteRuledMixed => 'Both outlines have to be closed, or both open.';
+
+  @override
+  String get commandXattach => 'Attach drawing';
+
+  @override
+  String get commandXref => 'External reference';
+
+  @override
+  String get helpXref => 'Reload, detach or bind an external reference';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'Specify where $name goes';
+  }
+
+  @override
+  String get promptXrefName => 'Enter the name of the reference';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'What to do with $name?';
+  }
+
+  @override
+  String get noteNoXrefs => 'This drawing shows no other files.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'The file of $name has not been read.';
+  }
+
+  @override
+  String get keywordReload => 'Reload';
+
+  @override
+  String get keywordDetach => 'Detach';
+
+  @override
+  String get keywordBind => 'Bind';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5780,6 +5819,45 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get noteRuledMixed => 'Both outlines have to be closed, or both open.';
+
+  @override
+  String get commandXattach => 'Attach drawing';
+
+  @override
+  String get commandXref => 'External reference';
+
+  @override
+  String get helpXref => 'Reload, detach or bind an external reference';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'Specify where $name goes';
+  }
+
+  @override
+  String get promptXrefName => 'Enter the name of the reference';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'What to do with $name?';
+  }
+
+  @override
+  String get noteNoXrefs => 'This drawing shows no other files.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'The file of $name has not been read.';
+  }
+
+  @override
+  String get keywordReload => 'Reload';
+
+  @override
+  String get keywordDetach => 'Detach';
+
+  @override
+  String get keywordBind => 'Bind';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -8667,4 +8745,43 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get noteRuledMixed => 'Both outlines have to be closed, or both open.';
+
+  @override
+  String get commandXattach => 'Attach drawing';
+
+  @override
+  String get commandXref => 'External reference';
+
+  @override
+  String get helpXref => 'Reload, detach or bind an external reference';
+
+  @override
+  String promptXrefPlace(String name) {
+    return 'Specify where $name goes';
+  }
+
+  @override
+  String get promptXrefName => 'Enter the name of the reference';
+
+  @override
+  String promptXrefAction(String name) {
+    return 'What to do with $name?';
+  }
+
+  @override
+  String get noteNoXrefs => 'This drawing shows no other files.';
+
+  @override
+  String noteXrefNotRead(String name) {
+    return 'The file of $name has not been read.';
+  }
+
+  @override
+  String get keywordReload => 'Reload';
+
+  @override
+  String get keywordDetach => 'Detach';
+
+  @override
+  String get keywordBind => 'Bind';
 }

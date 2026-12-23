@@ -824,5 +824,16 @@
   "promptRuledThickness": "Especifique a espessura da chapa <{distance}>",
   "promptRuledRadius": "Especifique o raio interno de dobra <{distance}>",
   "noteRuledOutline": "Escolha um círculo, um arco ou uma polilinha sem curvas livres.",
-  "noteRuledMixed": "Os dois contornos devem ser fechados, ou os dois abertos."
+  "noteRuledMixed": "Os dois contornos devem ser fechados, ou os dois abertos.",
+  "commandXattach": "Anexar desenho",
+  "commandXref": "Referência externa",
+  "helpXref": "Recarregar, desanexar ou vincular uma referência externa",
+  "promptXrefPlace": "Especifique onde fica {name}",
+  "promptXrefName": "Digite o nome da referência",
+  "promptXrefAction": "O que fazer com {name}?",
+  "noteNoXrefs": "Este desenho não mostra outros arquivos.",
+  "noteXrefNotRead": "O arquivo de {name} não foi lido.",
+  "keywordReload": "Recarregar",
+  "keywordDetach": "Desanexar",
+  "keywordBind": "Vincular"
 }

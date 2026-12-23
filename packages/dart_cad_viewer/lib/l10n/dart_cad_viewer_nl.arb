@@ -824,5 +824,16 @@
   "promptRuledThickness": "Geef plaatdikte op <{distance}>",
   "promptRuledRadius": "Geef binnenradius van de zettingen op <{distance}>",
   "noteRuledOutline": "Kies een cirkel, een boog of een polylijn zonder vrije krommen.",
-  "noteRuledMixed": "Beide omtrekken moeten gesloten zijn, of beide open."
+  "noteRuledMixed": "Beide omtrekken moeten gesloten zijn, of beide open.",
+  "commandXattach": "Tekening koppelen",
+  "commandXref": "Externe referentie",
+  "helpXref": "Een externe referentie herladen, ontkoppelen of inbinden",
+  "promptXrefPlace": "Geef aan waar {name} komt",
+  "promptXrefName": "Voer de naam van de referentie in",
+  "promptXrefAction": "Wat moet er met {name} gebeuren?",
+  "noteNoXrefs": "Deze tekening toont geen andere bestanden.",
+  "noteXrefNotRead": "Het bestand van {name} is niet gelezen.",
+  "keywordReload": "Herladen",
+  "keywordDetach": "Ontkoppelen",
+  "keywordBind": "Inbinden"
 }

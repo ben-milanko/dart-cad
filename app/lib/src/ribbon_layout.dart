@@ -158,6 +158,10 @@ final List<RibbonTab> ribbonTabs = [
       _large('BEDIT'),
       _large('BLOCKS'),
     ]),
+    RibbonGroup('insert.links', (l) => l.linksTitle, [
+      _large('XATTACH'),
+      _large('XREF'),
+    ]),
     RibbonGroup(
       'insert.attributes',
       (l) => l.sectionAttributes,
@@ -306,6 +310,7 @@ final List<RibbonTab> ribbonTabs = [
           '3DHISTORY',
           'VIEWPORTS',
           'BLOCKS',
+          'XREF',
           '_commandLine',
           '_resetPanels',
         ],

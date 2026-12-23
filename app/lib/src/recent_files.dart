@@ -62,6 +62,10 @@ class RecentFiles extends ChangeNotifier {
   /// after a restart, even if it isn't looked at before.
   void keep(String path) => _access?.keep(path);
 
+  /// Brings [path], once kept, within reach again. Gives where it is now.
+  Future<String> restore(String path) =>
+      _access?.restore(path) ?? Future.value(path);
+
   void remove(String path) {
     if (_paths.remove(path)) _save();
   }

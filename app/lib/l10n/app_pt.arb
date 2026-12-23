@@ -719,5 +719,19 @@
   "blockPlaced": "{count, plural, =0{Não usado no desenho} one{Colocado {count} vez no desenho} other{Colocado {count} vezes no desenho}}",
   "sheetShellStep": "Ângulo por dobra nos arcos (°)",
   "sheetShellSeam": "Direção da junta (°)",
-  "sheetShellOutside": "Os contornos são o lado externo"
+  "sheetShellOutside": "Os contornos são o lado externo",
+  "linksTitle": "Referências externas",
+  "linksReload": "Recarregar tudo",
+  "linkOpen": "Abrir arquivo",
+  "linkFind": "Localizar arquivo…",
+  "linkBind": "Incorporar a este desenho",
+  "linkChanged": "O arquivo mudou",
+  "linkMissing": "Arquivo não encontrado",
+  "linkOutside": "Em uma pasta ainda não aberta: use Localizar arquivo",
+  "linkUnreadable": "Não é possível ler o arquivo",
+  "linksChanged": "Arquivos alterados: {names}",
+  "linksReloaded": "Recarregado: {names}",
+  "linksNotFound": "Arquivos referenciados não carregados: {names}",
+  "linksShow": "Mostrar",
+  "linkSelf": "Um desenho não pode mostrar a si mesmo."
 }
