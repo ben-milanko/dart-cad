@@ -8,6 +8,7 @@ import 'dxf_common.dart';
 import 'dxf_data.dart';
 import 'dxf_tags.dart';
 import 'insert_clip.dart';
+import 'kept_solid.dart';
 
 /// Reads an ASCII (R12 through 2018) or binary DXF file into a
 /// [CadDrawing].
@@ -325,18 +326,20 @@ class _DxfReader {
     return _build();
   }
 
-  /// Finds the [CadBlock.source] of each block: an XRECORD in the extension
-  /// dictionary of its record.
+  /// Finds the [CadBlock.source] of each block, and the solid it is: XRECORDs
+  /// in the extension dictionary of its record.
   void _readSources(List<_Rec> recs) {
-    final keys = <String, String>{}, owners = <String, String>{};
+    // By the handle of the record: the name it has, and its dictionary.
+    final keys = <String, (String, String)>{}, owners = <String, String>{};
     for (final r in recs) {
       if (r.type != 'DICTIONARY') continue;
       String? key;
       for (final t in r.tags) {
         if (t.code == 3) {
           key = t.value.trim().toUpperCase();
-        } else if ((t.code == 350 || t.code == 360) && key == blockSourceKey) {
-          keys[t.value.trim().toUpperCase()] = r.handle ?? '';
+        } else if ((t.code == 350 || t.code == 360) &&
+            (key == blockSourceKey || key == blockSolidKey)) {
+          keys[t.value.trim().toUpperCase()] = (key!, r.handle ?? '');
         }
       }
       if ((r.handle, r.owner) case (final h?, final o?)) owners[h] = o;
@@ -344,17 +347,21 @@ class _DxfReader {
     if (keys.isEmpty) return;
     for (final r in recs) {
       if (r.type != 'XRECORD') continue;
-      final block = _recordNames[owners[keys[r.handle]]];
+      final (key, dictionary) = keys[r.handle] ?? ('', '');
+      final block = _recordNames[owners[dictionary]];
       if (block == null) continue;
       try {
-        _sources[block.toUpperCase()] = utf8.decode(
-          base64.decode(
-            [
-              for (final t in r.tags)
-                if (t.code == 1) t.value.trim(),
-            ].join(),
-          ),
+        final bytes = base64.decode(
+          [
+            for (final t in r.tags)
+              if (t.code == 1) t.value.trim(),
+          ].join(),
         );
+        if (key == blockSourceKey) {
+          _sources[block.toUpperCase()] = utf8.decode(bytes);
+        } else {
+          _solids[block.toUpperCase()] = bytes;
+        }
       } on FormatException {
         _warn('the design kept with block "$block" is damaged');
       }
@@ -362,6 +369,23 @@ class _DxfReader {
   }
 
   final _sources = <String, String>{};
+  final _solids = <String, Uint8List>{};
+
+  /// The solid kept with the block [name], unless it is damaged or not what
+  /// the block shows any more.
+  ({List<CadSurface> surfaces, List<CadFeature> history})? _solidOf(
+    String name,
+    List<CadEntity> entities,
+  ) {
+    final bytes = _solids[name.toUpperCase()];
+    if (bytes == null) return null;
+    try {
+      return readKeptSolid(bytes, entities);
+    } on FormatException {
+      _warn('the solid kept with block "$name" is damaged');
+      return null;
+    }
+  }
 
   /// Finds what viewports show layers with instead of what the layers say. It
   /// is kept with the layers, by the handles of the viewports: an XRECORD for
@@ -2152,6 +2176,7 @@ class _DxfReader {
     for (final b in _blockDefs) {
       final upper = b.name.toUpperCase();
       defined.add(upper);
+      final solid = _solidOf(b.name, _contents[upper] ?? const []);
       blocks[b.name] = CadBlock(
         b.name,
         basePoint: b.base,
@@ -2160,6 +2185,10 @@ class _DxfReader {
         isOverlay: b.flags & 8 != 0,
         xrefPath: b.xrefPath,
         source: _sources[upper],
+        readSurfaces: solid == null ? null : () => solid.surfaces,
+        readHistory: solid == null || solid.history.isEmpty
+            ? null
+            : () => solid.history,
       );
     }
     // Paper space entities with no BLOCK definition (R12 files).
