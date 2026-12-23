@@ -1751,4 +1751,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get styleNeedsViewport =>
       'Selecione primeiro uma janela de visualização.';
+
+  @override
+  String get editPart => 'Editar peça';
+
+  @override
+  String get turnOffLayer => 'Desativar';
 }

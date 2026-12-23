@@ -478,5 +478,7 @@
   "styleShadesOfGray": "Відтінки сірого",
   "styleXRay": "Рентген",
   "styleSketchy": "Ескізний",
-  "styleNeedsViewport": "Спершу виберіть видовий екран."
+  "styleNeedsViewport": "Спершу виберіть видовий екран.",
+  "editPart": "Редагувати деталь",
+  "turnOffLayer": "Вимкнути"
 }

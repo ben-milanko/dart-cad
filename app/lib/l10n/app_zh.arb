@@ -478,5 +478,7 @@
   "styleShadesOfGray": "灰度",
   "styleXRay": "X 射线",
   "styleSketchy": "勾画",
-  "styleNeedsViewport": "请先选择一个视口。"
+  "styleNeedsViewport": "请先选择一个视口。",
+  "editPart": "编辑零件",
+  "turnOffLayer": "关闭"
 }

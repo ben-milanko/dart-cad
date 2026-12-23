@@ -478,5 +478,7 @@
   "styleShadesOfGray": "Tonos de gris",
   "styleXRay": "Rayos X",
   "styleSketchy": "Boceto",
-  "styleNeedsViewport": "Seleccione primero una ventana gráfica."
+  "styleNeedsViewport": "Seleccione primero una ventana gráfica.",
+  "editPart": "Editar pieza",
+  "turnOffLayer": "Desactivar"
 }

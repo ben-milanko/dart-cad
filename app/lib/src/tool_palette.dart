@@ -12,7 +12,6 @@ class PaletteItem {
     this.alias, {
     this.icon,
     this.glyph,
-    this.inContextMenu = true,
   });
 
   /// English command name, alias and display [label]; [labelIn] gives
@@ -20,10 +19,6 @@ class PaletteItem {
   final String command, label, alias;
   final IconData? icon;
   final CadGlyph? glyph;
-
-  /// Whether the selection's context menu lists it. Commands that pick
-  /// their own objects can stay out, to keep the menu on screen.
-  final bool inContextMenu;
 
   String labelIn(BuildContext context) =>
       commandLabel(command, cadL10n(context));
@@ -69,20 +64,8 @@ const modifyItems = [
   PaletteItem('TRIM', 'Trim', 'TR', icon: Icons.content_cut),
   PaletteItem('EXTEND', 'Extend', 'EX', icon: Icons.keyboard_tab),
   PaletteItem('FILLET', 'Fillet', 'F', icon: Icons.rounded_corner),
-  PaletteItem(
-    'CHAMFER',
-    'Chamfer',
-    'CHA',
-    glyph: CadGlyph.chamfer,
-    inContextMenu: false,
-  ),
-  PaletteItem(
-    'BREAK',
-    'Break',
-    'BR',
-    glyph: CadGlyph.breakLine,
-    inContextMenu: false,
-  ),
+  PaletteItem('CHAMFER', 'Chamfer', 'CHA', glyph: CadGlyph.chamfer),
+  PaletteItem('BREAK', 'Break', 'BR', glyph: CadGlyph.breakLine),
   PaletteItem('ARRAY', 'Array', 'AR', icon: Icons.grid_view),
   PaletteItem('JOIN', 'Join', 'J', icon: Icons.merge_type),
   PaletteItem('EXPLODE', 'Explode', 'X', icon: Icons.scatter_plot_outlined),

@@ -478,5 +478,7 @@
   "styleShadesOfGray": "Sắc xám",
   "styleXRay": "Tia X",
   "styleSketchy": "Phác thảo",
-  "styleNeedsViewport": "Hãy chọn một khung nhìn trước."
+  "styleNeedsViewport": "Hãy chọn một khung nhìn trước.",
+  "editPart": "Sửa chi tiết",
+  "turnOffLayer": "Tắt"
 }

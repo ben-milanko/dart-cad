@@ -1742,4 +1742,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Selecteer eerst een viewport.';
+
+  @override
+  String get editPart => 'Onderdeel bewerken';
+
+  @override
+  String get turnOffLayer => 'Uitschakelen';
 }

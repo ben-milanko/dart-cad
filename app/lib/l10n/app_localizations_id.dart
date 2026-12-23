@@ -1730,4 +1730,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get styleNeedsViewport => 'Pilih viewport terlebih dahulu.';
+
+  @override
+  String get editPart => 'Edit komponen';
+
+  @override
+  String get turnOffLayer => 'Matikan';
 }
