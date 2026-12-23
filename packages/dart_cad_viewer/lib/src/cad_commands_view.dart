@@ -486,6 +486,13 @@ class ModelViewCommand extends _SelectionCommand {
     _at ??= at;
   }
 
+  /// Where [p] of the drawing is on the view it is placed round, which has
+  /// the scale [on], as if that had no breaks.
+  CadVec3 _whole(Offset p, double on) {
+    final q = (p - _at!) / on;
+    return _from!.broken.whole(CadVec3(q.dx, q.dy));
+  }
+
   /// The first letter no section or detail has yet, without those that look
   /// like numbers.
   String _freeLetter() {
@@ -647,7 +654,7 @@ class SectionViewCommand extends ModelViewCommand {
     if (_drawnLine) {
       final (look, at) = _viewAt(p);
       final view = _view(look);
-      _put(look, at, beside: view.mark(_frame));
+      _put(look, at, beside: view.mark(_from!));
       finish();
       return;
     }
@@ -704,7 +711,7 @@ class SectionViewCommand extends ModelViewCommand {
       dashes: view.dashes,
       cut: [
         for (final p in _line)
-          f.at((p.dx - _at!.dx) / _scale, (p.dy - _at!.dy) / _scale),
+          if (_whole(p, _scale) case final q) f.at(q.x, q.y),
       ],
       half: _kind == _Cut.half,
       label: _letter,
@@ -805,7 +812,7 @@ class DetailViewCommand extends ModelViewCommand {
         p,
         beside: view
             .copyWith(textHeight: view.textHeight * _scale / _on)
-            .mark(_from!.look),
+            .mark(_from!),
         on: _on,
       );
       finish();
@@ -824,9 +831,9 @@ class DetailViewCommand extends ModelViewCommand {
   @override
   ModelView _view(Frame3 look) {
     final view = super._view(look);
-    final from = _from!, m = (_middle! - _at!) / _on;
+    final from = _from!, m = _whole(_middle!, _on);
     return ModelView(
-      look: Frame3(from.look.at(m.dx, m.dy), look.x, look.y, look.z),
+      look: Frame3(from.look.at(m.x, m.y), look.x, look.y, look.z),
       shows: view.shows,
       hidden: view.hidden,
       tangent: view.tangent,
@@ -975,10 +982,12 @@ class ViewEditCommand extends _SelectionCommand {
   }
 
   /// Draws every view as [now] makes it, [scale] times its size when given.
-  /// False when the parts are gone.
+  /// [marks] of sections and details on them are drawn again too. False when
+  /// the parts are gone.
   bool _change(
     ModelView Function(CadInsert e, ModelView was) now, {
     double? scale,
+    bool marks = false,
   }) {
     final d = c.drawing;
     final model = shownModel(d);
@@ -1007,15 +1016,18 @@ class ViewEditCommand extends _SelectionCommand {
       }
       // A step has to change what is in the drawing, not only its blocks.
       replace[e] = _scaled(e, scale ?? e.scale.x.abs());
-      if (scale == null) continue;
+      if (scale == null && !marks) continue;
       for (final (line, view, on) in _cutsOn(e)) {
-        replace[line] = _scaled(line, scale);
-        if (!_onSheet) continue;
+        final to = scale ?? line.scale.x.abs();
+        replace[line] = _scaled(line, to);
+        if (!_onSheet && !marks) continue;
+        // In the model letters are as large as they were made.
+        final paper = _onSheet || view.detail != null ? on / to : 1.0;
         blocks[line.block] = CadBlock(
           line.block,
           entities: view
-              .copyWith(textHeight: view.textHeight * on / scale)
-              .mark(was.look),
+              .copyWith(textHeight: view.textHeight * paper)
+              .mark(now(e, was)),
         );
       }
     }
@@ -1063,5 +1075,150 @@ class ViewEditCommand extends _SelectionCommand {
       final at = inserts.where((o) => o.block == of).firstOrNull;
       yield (i, view, at?.scale.x.abs() ?? i.scale.x.abs());
     }
+  }
+}
+
+/// VIEWBREAK leaves out the middle of a view of something long, between two
+/// points on it.
+class ViewBreakCommand extends ViewEditCommand {
+  ViewBreakCommand(super.c) {
+    _selecting = false;
+  }
+
+  Offset? _start;
+
+  @override
+  String get name => 'VIEWBREAK';
+
+  (CadInsert, ModelView)? _view;
+
+  @override
+  bool get picksObjects => _view == null;
+
+  @override
+  bool canPick(CadEntity e) => _view != null || _breakable(e) != null;
+
+  /// The view [e] is, unless it is turned or a detail.
+  (CadInsert, ModelView)? _breakable(CadEntity e) {
+    if (e is! CadInsert || math.cos(e.rotation) < 1 - 1e-12) return null;
+    final v = ModelView.decode(c.drawing.block(e.block)?.source);
+    return v == null || v.detail != null ? null : (e, v);
+  }
+
+  @override
+  Offset? get base => null;
+
+  @override
+  String get prompt => _view == null
+      ? s.promptSelectView
+      : _start == null
+      ? s.promptBreakStart
+      : s.promptBreakEnd;
+
+  @override
+  List<String> get keywords =>
+      _start == null && (_view?.$2.breaks.isNotEmpty ?? false)
+      ? const ['Restore']
+      : const [];
+
+  @override
+  void started() {
+    final views = [for (final e in c.selection) ?_breakable(e)];
+    if (views.length == 1) _take(views.single);
+  }
+
+  void _take((CadInsert, ModelView) v) {
+    _view = v;
+    c.select([v.$1]);
+  }
+
+  @override
+  void enter() => finish();
+
+  @override
+  bool keyword(String k) {
+    if (k != 'R' || keywords.isEmpty) return false;
+    _change((_, v) => v.copyWith(breaks: const []), marks: true);
+    finish();
+    return true;
+  }
+
+  @override
+  void point(Offset p) {
+    final view = _view;
+    if (view == null) {
+      final e = c.entityAt(p);
+      if (e != null) {
+        if (_breakable(e) case final v?) _take(v);
+      }
+      return;
+    }
+    final start = _start;
+    if (start == null) {
+      _start = p;
+      return;
+    }
+    final (e, was) = view;
+    CadVec3 whole(Offset p) => was.broken.whole(
+      CadVec3(
+        (p.dx - e.position.x) / e.scale.x,
+        (p.dy - e.position.y) / e.scale.y,
+      ),
+    );
+    final level = _isLevel(start, p);
+    final a = whole(start), b = whole(p);
+    final (from, to) = level ? (a.y, b.y) : (a.x, b.x);
+    // Less than the gap leaves nothing out.
+    if ((to - from).abs() <= was.hatch) {
+      c.note(s.noteBreakTooShort);
+      return;
+    }
+    _change(
+      (_, v) => v.copyWith(
+        breaks: [
+          ...v.breaks,
+          ViewBreak(math.min(from, to), math.max(from, to), level: level),
+        ],
+      ),
+      marks: true,
+    );
+    finish();
+  }
+
+  /// Whether the break from [a] to [b] takes away from the height.
+  static bool _isLevel(Offset a, Offset b) =>
+      (b.dy - a.dy).abs() > (b.dx - a.dx).abs();
+
+  /// Where the view will be broken: two lines right across it.
+  @override
+  List<CadEntity> preview(Offset cursor) {
+    final start = _start;
+    if (start == null) return const [];
+    final (e, view) = _view!;
+    final size = CadBounds();
+    for (final l in c.drawing.block(e.block)!.entities.whereType<CadLine>()) {
+      size
+        ..add(l.start.x, l.start.y)
+        ..add(l.end.x, l.end.y);
+    }
+    final level = _isLevel(start, cursor);
+    final k = e.scale.x, o = view.hatch;
+    CadVec3 at(double x, double y) =>
+        CadVec3(e.position.x + k * x, e.position.y + k * y);
+    return [
+      if (!size.isEmpty)
+        for (final p in [start, cursor])
+          level
+              ? CadLine(
+                  c.newProps,
+                  start: CadVec3(at(size.minX - o, 0).x, p.dy),
+                  end: CadVec3(at(size.maxX + o, 0).x, p.dy),
+                )
+              : CadLine(
+                  c.newProps,
+                  start: CadVec3(p.dx, at(0, size.minY - o).y),
+                  end: CadVec3(p.dx, at(0, size.maxY + o).y),
+                ),
+    ];
   }
 }

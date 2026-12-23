@@ -123,7 +123,7 @@ void main() {
     expect(drawn.whereType<CadText>().single.text, 'B (2:1)');
     final [circle as CadCircle, letter as CadText] = read
         .copyWith(scaleNote: '5:1')
-        .mark(top);
+        .mark(ModelView(look: top));
     expect((circle.center - const CadVec3(95, 55)).length, lessThan(1e-9));
     expect(circle.radius, 12);
     expect(letter.text, 'B');

@@ -223,7 +223,7 @@ final List<RibbonTab> ribbonTabs = [
     ),
     RibbonGroup('3d.views', (l) => l.ribbonViews2d, [
       _large('VIEWBASE'),
-      ..._small('VIEWPROJ VIEWSECTION VIEWDETAIL VIEWEDIT FLATSHOT'),
+      ..._small('VIEWPROJ VIEWSECTION VIEWDETAIL VIEWBREAK VIEWEDIT FLATSHOT'),
     ]),
     RibbonGroup('3d.scan', (l) => l.ribbonScans, [
       _large('SCANATTACH'),
@@ -323,6 +323,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('VIEWPROJ'),
       _large('VIEWSECTION'),
       _large('VIEWDETAIL'),
+      _large('VIEWBREAK'),
       _large('VIEWEDIT'),
     ]),
     RibbonGroup('layout.print', (l) => l.printTitle, [
