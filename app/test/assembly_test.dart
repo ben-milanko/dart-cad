@@ -101,8 +101,17 @@ void main() {
     expect(c.undoLabel, 'Move');
     expect(m.selected.single.number, 3);
 
-    await t.ensureVisible(find.text('Turn about X'));
-    await t.pump();
+    await t.scrollUntilVisible(
+      find.text('Turn about X'),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(AssemblyPanel),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await settle(t);
     await t.tap(find.text('Turn about X'));
     await settle(t);
     expect(m.parts[2].place.z.y.abs(), closeTo(1, 1e-9));

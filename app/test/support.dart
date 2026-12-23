@@ -1,5 +1,6 @@
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:dart_pdf_tabs/dart_pdf_tabs.dart' show MiddleEllipsisText;
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/ribbon.dart';
@@ -38,6 +39,12 @@ Future<void> ribbonTab(WidgetTester t, String label) async {
   // Longer than a double tap.
   await settle(t);
 }
+
+/// The document tab named [title].
+Finder tab(String title) => find.byWidgetPredicate(
+  (w) => w is MiddleEllipsisText && w.data == title,
+  description: 'tab $title',
+);
 
 /// Pumps a few frames (pumpAndSettle can spin on a blinking cursor).
 Future<void> settle(WidgetTester t) async {

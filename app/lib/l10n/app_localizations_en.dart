@@ -59,10 +59,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'This drawing has changes that haven\'t been saved.';
-
-  @override
   String get discard => 'Discard';
 
   @override
@@ -212,9 +208,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get layersTab => 'Layers';
-
-  @override
-  String get closeDrawing => 'Close drawing';
 
   @override
   String get zoomOut => 'Zoom out (−)';
@@ -1785,6 +1778,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String get solidSketchHint => 'Draw one or more closed outlines.';
 
   @override
+  String get closeTab => 'Close tab';
+
+  @override
+  String get closeOtherTabs => 'Close other tabs';
+
+  @override
+  String get closeTabsToRight => 'Close tabs to the right';
+
+  @override
+  String get closeAllTabs => 'Close all tabs';
+
+  @override
+  String get sortTabsByName => 'Sort tabs by name';
+
+  @override
+  String get viewAllTabs => 'View all tabs';
+
+  @override
+  String get openTabs => 'Open tabs';
+
+  @override
+  String get tabs => 'Tabs';
+
+  @override
+  String get selectTabs => 'Select tabs';
+
+  @override
+  String get searchTabs => 'Search tabs';
+
+  @override
+  String get clearTabSearch => 'Clear search';
+
+  @override
+  String get noMatchingTabs => 'No matching tabs';
+
+  @override
+  String get closeSelectedTabs => 'Close selected';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString open';
+  }
+
+  @override
+  String get saveCopies => 'Save copies';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documents have unsaved changes.',
+      one: 'A document has unsaved changes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Show in folder';
+
+  @override
+  String get couldNotShowInFolder => 'Could not show the file in its folder.';
+
+  @override
   String get ribbonHome => 'Home';
 
   @override
@@ -1984,10 +2049,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'This drawing has changes that haven\'t been saved.';
-
-  @override
   String get discard => 'Discard';
 
   @override
@@ -2137,9 +2198,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get layersTab => 'Layers';
-
-  @override
-  String get closeDrawing => 'Close drawing';
 
   @override
   String get zoomOut => 'Zoom out (−)';
@@ -3708,6 +3766,78 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidSketchHint => 'Draw one or more closed outlines.';
+
+  @override
+  String get closeTab => 'Close tab';
+
+  @override
+  String get closeOtherTabs => 'Close other tabs';
+
+  @override
+  String get closeTabsToRight => 'Close tabs to the right';
+
+  @override
+  String get closeAllTabs => 'Close all tabs';
+
+  @override
+  String get sortTabsByName => 'Sort tabs by name';
+
+  @override
+  String get viewAllTabs => 'View all tabs';
+
+  @override
+  String get openTabs => 'Open tabs';
+
+  @override
+  String get tabs => 'Tabs';
+
+  @override
+  String get selectTabs => 'Select tabs';
+
+  @override
+  String get searchTabs => 'Search tabs';
+
+  @override
+  String get clearTabSearch => 'Clear search';
+
+  @override
+  String get noMatchingTabs => 'No matching tabs';
+
+  @override
+  String get closeSelectedTabs => 'Close selected';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString open';
+  }
+
+  @override
+  String get saveCopies => 'Save copies';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documents have unsaved changes.',
+      one: 'A document has unsaved changes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Show in folder';
+
+  @override
+  String get couldNotShowInFolder => 'Could not show the file in its folder.';
 
   @override
   String get ribbonHome => 'Home';
@@ -3909,10 +4039,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'This drawing has changes that haven\'t been saved.';
-
-  @override
   String get discard => 'Discard';
 
   @override
@@ -4062,9 +4188,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get layersTab => 'Layers';
-
-  @override
-  String get closeDrawing => 'Close drawing';
 
   @override
   String get zoomOut => 'Zoom out (−)';
@@ -5633,6 +5756,78 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidSketchHint => 'Draw one or more closed outlines.';
+
+  @override
+  String get closeTab => 'Close tab';
+
+  @override
+  String get closeOtherTabs => 'Close other tabs';
+
+  @override
+  String get closeTabsToRight => 'Close tabs to the right';
+
+  @override
+  String get closeAllTabs => 'Close all tabs';
+
+  @override
+  String get sortTabsByName => 'Sort tabs by name';
+
+  @override
+  String get viewAllTabs => 'View all tabs';
+
+  @override
+  String get openTabs => 'Open tabs';
+
+  @override
+  String get tabs => 'Tabs';
+
+  @override
+  String get selectTabs => 'Select tabs';
+
+  @override
+  String get searchTabs => 'Search tabs';
+
+  @override
+  String get clearTabSearch => 'Clear search';
+
+  @override
+  String get noMatchingTabs => 'No matching tabs';
+
+  @override
+  String get closeSelectedTabs => 'Close selected';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString open';
+  }
+
+  @override
+  String get saveCopies => 'Save copies';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documents have unsaved changes.',
+      one: 'A document has unsaved changes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Show in folder';
+
+  @override
+  String get couldNotShowInFolder => 'Could not show the file in its folder.';
 
   @override
   String get ribbonHome => 'Home';
