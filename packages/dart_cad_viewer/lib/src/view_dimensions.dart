@@ -162,6 +162,9 @@ class ViewInPlace {
     return b;
   }
 
+  /// The view a block is of; null when it is something else.
+  static ModelView? modelOf(CadBlock block) => _Source.of(block)?.model;
+
   bool holds(CadVec3 p) {
     final b = bounds, q = local(p);
     if (b.isEmpty) return false;
@@ -229,6 +232,41 @@ class ViewInPlace {
     final before = d.measurement ?? 0, after = next.measurement ?? 0;
     if (before < 1e-9) return next;
     return after < 1e-9 ? markLost(next) : timesLength(next, before / after);
+  }
+
+  /// The view this is of, null for one on a workshop drawing.
+  ModelView? get model => _source.model;
+
+  /// [d], a dimension on this, as it would be on a sheet with nothing but the
+  /// whole view at full size.
+  CadDimension atFullSize(CadDimension d) => d.copyWith(
+    points: [...d.points.map(whole)],
+    angle: d.angle - insert.rotation - (through?.twist ?? 0),
+    links: const [],
+  );
+
+  /// [d], a dimension on this, once the one [atFullSize] made of it, [was], is
+  /// [now].
+  CadDimension followed(CadDimension d, CadDimension was, CadDimension now) {
+    if (isLost(now) && !isLost(was)) return markLost(d);
+    final to = [
+      for (final (i, p) in d.points.indexed)
+        now.points[i] == was.points[i] ? p : shown(now.points[i]),
+    ];
+    final next = withMeasuredPoints(d, to);
+    if (isAngle(d)) return hasAngleOf(next) ? next : markLost(next);
+    double real(CadDimension d) =>
+        (d.measurement ?? 0) * d.style.number(CadDimVar.lengthFactor);
+    final a = real(was), b = real(now);
+    final before = d.measurement ?? 0, after = next.measurement ?? 0;
+    if ([a, b, before, after].any((v) => v < 1e-9)) return markLost(next);
+    // How much it is shortened can only be told for one from a corner.
+    if (_source.isSlanted &&
+        !viewportLookingAs(model!.look, 1).isPictorial &&
+        (a - b).abs() > 1e-9 * a) {
+      return markLost(next);
+    }
+    return timesLength(next, b / a * before / after);
   }
 
   /// Where something at [p] beside this goes to be as far from it when it is
@@ -319,6 +357,98 @@ ViewInPlace? viewMeasured(
   return null;
 }
 
+/// What an edit of the parts does to the dimensions on views of them, for
+/// each space of [d]. They follow the edges they are on, and are marked where
+/// those are gone. [follow] finds points of a block again (see [followParts]).
+Map<List<CadEntity>, Map<CadEntity, CadEntity>> followOnViews(
+  CadDrawing d,
+  CadModelEdit edit, {
+  required CadPointFollower follow,
+  required bool Function(CadInsert part) isPart,
+}) {
+  final out = Map<List<CadEntity>, Map<CadEntity, CadEntity>>.identity();
+  final touched = Set<CadEntity>.identity()
+    ..addAll([
+      for (final e in d.modelSpace)
+        if (e is CadInsert && isPart(e) && edit.touches(d, e)) e,
+    ]);
+  if (touched.isEmpty) return out;
+  final shown = Map<CadBlock, List<CadInsert>>.identity();
+  List<CadInsert> partsOn(ViewInPlace v) => shown[v.block] ??= [
+    for (final e in v.model!.of(d.modelSpace) ?? const <CadEntity>[])
+      if (e is CadInsert && isPart(e)) e,
+  ];
+  for (final space in _spacesOf(d)) {
+    final on = <CadInsert, (ViewInPlace, Map<CadDimension, CadDimension>)>{};
+    for (final e in space) {
+      if (e is! CadDimension || isLost(e)) continue;
+      if (e.kind == CadDimensionKind.ordinate) continue;
+      final view = viewMeasured(d, space, e);
+      if (view == null ||
+          view.model == null ||
+          !partsOn(view).any(touched.contains)) {
+        continue;
+      }
+      final (_, dims) = on[view.insert] ??= (view, Map.identity());
+      dims[e] = view.atFullSize(e);
+    }
+    for (final (view, dims) in on.values) {
+      final look = view.model!.look;
+      final points = [for (final e in dims.values) ...measuredPoints(e)];
+      final reach = points.fold(
+        0.0,
+        (r, p) => math.max(r, math.max(p.x.abs(), p.y.abs())),
+      );
+      // Only what is under those points matters, and a scene of everything
+      // takes long to make.
+      final under = [
+        for (final e in partsOn(view))
+          if (piecesBox(modelPieces([e], d.block), look)
+              case (final lo, final hi) when _isUnder(points, lo, hi))
+            e,
+      ];
+      if (!under.any(touched.contains)) continue;
+      final model = CadDrawing(
+        layers: d.layers,
+        linetypes: d.linetypes,
+        textStyles: d.textStyles,
+        blocks: d.blocks,
+        modelSpace: under,
+      );
+      final window = viewportLookingAs(look, 2 * reach + 1);
+      final moved = followParts(
+        model,
+        [window, window, ...dims.values],
+        parts: () => sceneOfParts(model),
+        edit: edit,
+        follow: follow,
+      );
+      dims.forEach((e, was) {
+        if (moved[was] case final now?) {
+          (out[space] ??= Map.identity())[e] = view.followed(e, was, now);
+        }
+      });
+    }
+  }
+  return out;
+}
+
+bool _isUnder(List<CadVec3> points, CadVec3 lo, CadVec3 hi) {
+  final near = 1e-3 * (hi.x - lo.x + hi.y - lo.y);
+  return points.any(
+    (p) =>
+        p.x > lo.x - near &&
+        p.x < hi.x + near &&
+        p.y > lo.y - near &&
+        p.y < hi.y + near,
+  );
+}
+
+List<List<CadEntity>> _spacesOf(CadDrawing d) => [
+  d.modelSpace,
+  for (final l in d.layouts) ?d.block(l.block)?.entities,
+];
+
 /// What an edit that changes views does to the dimensions on them, for each
 /// space of [d]: they stay on the same points of the parts and keep their
 /// size. [replace] has the views it changes, and [blocks] what they show
@@ -330,10 +460,7 @@ Map<List<CadEntity>, Map<CadEntity, CadEntity>> dimensionsOnViews(
 ) {
   final now = {for (final b in blocks.values) b.name.toUpperCase(): b};
   final out = Map<List<CadEntity>, Map<CadEntity, CadEntity>>.identity();
-  for (final space in [
-    d.modelSpace,
-    for (final l in d.layouts) ?d.block(l.block)?.entities,
-  ]) {
+  for (final space in _spacesOf(d)) {
     final swaps = Map<CadEntity, CadEntity>.identity();
     for (final e in space) {
       if (e is! CadDimension) continue;
