@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/main.dart' as app;
+import 'package:dartcad/src/devtools.dart';
 import 'package:dartcad/src/info_dialog.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/text_prompt.dart';
@@ -184,5 +185,9 @@ void main() {
     // The sample, as on a first run.
     expect(tab('DartCAD'), findsOneWidget);
     await drain(t);
+    // It is on from the start, and hears what is printed.
+    debugPrint('heard');
+    expect(DevTools.instance.find('heard'), hasLength(1));
+    DevTools.instance.uninstall();
   });
 }

@@ -1,3 +1,4 @@
+import 'package:dart_cad_viewer/dart_cad_viewer.dart' show CadView;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,12 +7,15 @@ import 'l10n/app_l10n.dart';
 import 'src/app_language.dart';
 import 'src/app_theme.dart';
 import 'src/control_click.dart';
+import 'src/devtools.dart';
+import 'src/devtools_panel.dart';
 import 'src/drawing_links.dart';
 import 'src/file_access.dart';
 import 'src/notices.dart';
 import 'src/open_session.dart';
 import 'src/preferences.dart';
 import 'src/recent_files.dart';
+import 'src/system_fonts.dart';
 import 'src/viewer_page.dart';
 import 'src/windows.dart';
 
@@ -23,6 +27,7 @@ const _startupFile = String.fromEnvironment('CAD_FILE');
 /// that was double-clicked.
 Future<void> main(List<String> args) async {
   DartCadBinding.ensureInitialized();
+  DevTools.instance.install();
   // The browser's own menu would cover the app's.
   if (kIsWeb) await BrowserContextMenu.disableContextMenu();
   final access = await FileAccess.load();
@@ -35,6 +40,7 @@ Future<void> main(List<String> args) async {
     session.paths,
     DrawingLinks.allowed(preferences),
   ]);
+  if (kIsWeb) CadView.defaultFontFamily = SystemFonts.standIn;
   final shared = SharedTools();
   final first = session.windows.firstOrNull ?? session.add();
   Widget app(SessionWindow files, [AppWindow? window]) => DartCadApp(
@@ -139,8 +145,9 @@ class _DartCadAppState extends State<DartCadApp> {
           // WidgetsApp re-resolves as soon as the choice changes.
           locale: _language.locale,
           // The boundary is for pictures of the window with its dialogs.
-          builder: (context, child) =>
-              NoticeScope(child: RepaintBoundary(child: child)),
+          builder: (context, child) => NoticeScope(
+            child: RepaintBoundary(child: DevToolsOverlay(child: child!)),
+          ),
           home: ViewerPage(
             recents: widget.recents,
             language: _language,

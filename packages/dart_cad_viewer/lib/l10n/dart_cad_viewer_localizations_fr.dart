@@ -626,6 +626,16 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       'Spécifiez l\'angle de rotation du texte <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Entrez le nom du style de texte <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Aucun style de texte ne s’appelle $name';
+  }
+
+  @override
   String get promptEnterText => 'Entrez le texte';
 
   @override
@@ -2980,4 +2990,8 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Lier';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Les solides sont joints à une seule pièce de tôlerie à la fois. Les autres pièces ont été laissées de côté.';
 }

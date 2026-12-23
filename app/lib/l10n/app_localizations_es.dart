@@ -247,7 +247,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saveAsDgn => 'Guardar como DGN…';
 
   @override
-  String get addShxFonts => 'Añadir fuentes SHX…';
+  String get addShxFonts => 'Añadir fuentes…';
 
   @override
   String shxFontsAdded(int count) {
@@ -258,14 +258,14 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString fuentes SHX añadidas',
-      one: '1 fuente SHX añadida',
+      other: '$countString fuentes añadidas',
+      one: '1 fuente añadida',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Ninguno de esos archivos es una fuente SHX';
+  String get noShxFonts => 'Ninguno de esos archivos es una fuente';
 
   @override
   String get language => 'Idioma';
@@ -619,9 +619,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get propPosition => 'Posición';
-
-  @override
-  String get propStyle => 'Estilo';
 
   @override
   String get propName => 'Nombre';
@@ -1091,6 +1088,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Volver a la hoja';
+
+  @override
+  String get textStyles => 'Estilos de texto';
+
+  @override
+  String get textStyle => 'Estilo de texto';
+
+  @override
+  String get textStyleEdit => 'Editar estilos de texto';
+
+  @override
+  String get propFont => 'Fuente';
+
+  @override
+  String get fontDefault => 'Fuente predeterminada';
+
+  @override
+  String get fontsOfComputer => 'Usar las fuentes de este equipo…';
+
+  @override
+  String get fontBold => 'Negrita';
+
+  @override
+  String get fontItalic => 'Cursiva';
+
+  @override
+  String get textFixedHeight => 'Altura fija (0: preguntar)';
+
+  @override
+  String get textWidthFactor => 'Factor de anchura';
+
+  @override
+  String get textSlant => 'Inclinación (°)';
 
   @override
   String get dimStyles => 'Estilos de cota';
@@ -2666,4 +2696,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get threadRemove => 'Quitar rosca';
+
+  @override
+  String get devTools => 'Herramientas para desarrolladores';
+
+  @override
+  String sheetBody(int number) {
+    return 'Sólido unido $number';
+  }
 }

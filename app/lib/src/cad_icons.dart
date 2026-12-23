@@ -60,11 +60,13 @@ enum CadGlyph {
   dimContinue,
   dimBaseline,
   dimStyle,
+  textStyle,
   leader,
   // Blocks and files brought in.
   block,
   insert,
   blockPanel,
+  devTools,
   linkFile,
   linkPanel,
   editBlock,

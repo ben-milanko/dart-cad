@@ -245,7 +245,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get saveAsDgn => 'Lưu dưới dạng DGN…';
 
   @override
-  String get addShxFonts => 'Thêm phông chữ SHX…';
+  String get addShxFonts => 'Thêm phông chữ…';
 
   @override
   String shxFontsAdded(int count) {
@@ -256,13 +256,13 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Đã thêm $countString phông chữ SHX',
+      other: 'Đã thêm $countString phông chữ',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Không có tệp nào là phông chữ SHX';
+  String get noShxFonts => 'Không có tệp nào là phông chữ';
 
   @override
   String get language => 'Ngôn ngữ';
@@ -612,9 +612,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get propPosition => 'Vị trí';
-
-  @override
-  String get propStyle => 'Kiểu';
 
   @override
   String get propName => 'Tên';
@@ -1083,6 +1080,39 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Quay lại tờ giấy';
+
+  @override
+  String get textStyles => 'Kiểu chữ';
+
+  @override
+  String get textStyle => 'Kiểu chữ';
+
+  @override
+  String get textStyleEdit => 'Sửa kiểu chữ';
+
+  @override
+  String get propFont => 'Phông chữ';
+
+  @override
+  String get fontDefault => 'Phông chữ mặc định';
+
+  @override
+  String get fontsOfComputer => 'Dùng phông chữ của máy tính này…';
+
+  @override
+  String get fontBold => 'Đậm';
+
+  @override
+  String get fontItalic => 'Nghiêng';
+
+  @override
+  String get textFixedHeight => 'Chiều cao cố định (0: hỏi)';
+
+  @override
+  String get textWidthFactor => 'Hệ số chiều rộng';
+
+  @override
+  String get textSlant => 'Độ nghiêng (°)';
 
   @override
   String get dimStyles => 'Kiểu kích thước';
@@ -2629,4 +2659,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get threadRemove => 'Bỏ ren';
+
+  @override
+  String get devTools => 'Công cụ cho nhà phát triển';
+
+  @override
+  String sheetBody(int number) {
+    return 'Khối ghép $number';
+  }
 }

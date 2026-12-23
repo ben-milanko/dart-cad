@@ -193,6 +193,8 @@
   "promptTextStart": "文字列の始点を指定",
   "promptTextHeight": "高さを指定 <{height}>",
   "promptTextRotation": "文字列の角度を指定 <0>",
+  "promptTextStyle": "文字スタイル名を入力 <{name}>",
+  "noteNoTextStyle": "{name} という文字スタイルはありません",
   "promptEnterText": "文字を入力",
   "promptAttributeTag": "属性の名称を入力 (スペースなし)",
   "promptAttributeQuestion": "ブロック挿入時に表示する質問を入力、なしの場合は Enter",
@@ -835,5 +837,6 @@
   "noteXrefNotRead": "{name} のファイルは読み込まれていません。",
   "keywordReload": "再読み込み",
   "keywordDetach": "アタッチ解除",
-  "keywordBind": "バインド"
+  "keywordBind": "バインド",
+  "noteSheetJoinAlone": "ソリッドは一度に1つの板金部品にのみ結合できます。他の部品は除外されました。"
 }

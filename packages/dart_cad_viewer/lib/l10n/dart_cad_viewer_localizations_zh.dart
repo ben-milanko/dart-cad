@@ -609,6 +609,16 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get promptTextRotation => '指定文字的旋转角度 <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return '输入文字样式名 <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return '没有名为 $name 的文字样式';
+  }
+
+  @override
   String get promptEnterText => '输入文字';
 
   @override
@@ -2787,6 +2797,9 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => '绑定';
+
+  @override
+  String get noteSheetJoinAlone => '实体一次只能与一个钣金件合并。其他零件已忽略。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3388,6 +3401,16 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get promptTextRotation => '指定文字的旋轉角度 <0>';
+
+  @override
+  String promptTextStyle(String name) {
+    return '輸入文字型式名稱 <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return '沒有名為 $name 的文字型式';
+  }
 
   @override
   String get promptEnterText => '輸入文字';
@@ -5568,4 +5591,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordBind => '併入';
+
+  @override
+  String get noteSheetJoinAlone => '實體一次只能與一個鈑金件合併。其他零件已略過。';
 }

@@ -619,6 +619,16 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String get promptTextRotation => 'Drehwinkel des Texts angeben <0>';
 
   @override
+  String promptTextStyle(String name) {
+    return 'Name des Textstils eingeben <$name>';
+  }
+
+  @override
+  String noteNoTextStyle(String name) {
+    return 'Es gibt keinen Textstil namens $name';
+  }
+
+  @override
   String get promptEnterText => 'Text eingeben';
 
   @override
@@ -2952,4 +2962,8 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordBind => 'Binden';
+
+  @override
+  String get noteSheetJoinAlone =>
+      'Körper werden immer nur mit einem Blechteil verbunden. Die anderen Teile wurden ausgelassen.';
 }

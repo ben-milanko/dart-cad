@@ -343,11 +343,11 @@
   "@saveAsDgn": {
     "description": "File menu item, for a drawing opened from a DGN."
   },
-  "addShxFonts": "Add SHX fonts…",
+  "addShxFonts": "Add fonts…",
   "@addShxFonts": {
-    "description": "File menu item: picks AutoCAD font files (.shx) to draw text with."
+    "description": "File menu item: picks font files (.shx, .ttf, .otf) to draw text with."
   },
-  "shxFontsAdded": "{count, plural, =1{1 SHX font added} other{{count} SHX fonts added}}",
+  "shxFontsAdded": "{count, plural, =1{1 font added} other{{count} fonts added}}",
   "@shxFontsAdded": {
     "description": "Brief message after adding font files.",
     "placeholders": {
@@ -357,7 +357,7 @@
       }
     }
   },
-  "noShxFonts": "None of those files is an SHX font",
+  "noShxFonts": "None of those files is a font",
   "@noShxFonts": {
     "description": "Brief message when none of the files picked can be used."
   },
@@ -794,7 +794,6 @@
   "@propPosition": {
     "description": "Properties row."
   },
-  "propStyle": "Style",
   "@propStyle": {
     "description": "Properties row: text style."
   },
@@ -1431,6 +1430,50 @@
   "viewportLeave": "Back to the sheet",
   "@viewportLeave": {
     "description": "Status bar: tooltip of the button that stops working in a viewport and goes back to the layout round it."
+  },
+  "textStyles": "Text styles",
+  "@textStyles": {
+    "description": "Title of the window that edits text styles (font, height, width), and its button on the ribbon."
+  },
+  "textStyle": "Text style",
+  "@textStyle": {
+    "description": "Properties row and window: the text style of a text or of new text."
+  },
+  "textStyleEdit": "Edit text styles",
+  "@textStyleEdit": {
+    "description": "Tooltip of the button beside the text style, and the Undo label of changing styles."
+  },
+  "propFont": "Font",
+  "@propFont": {
+    "description": "Properties row: the font a text is drawn in."
+  },
+  "fontDefault": "Default font",
+  "@fontDefault": {
+    "description": "In the list of fonts: text whose style names no font."
+  },
+  "fontsOfComputer": "Use this computer’s fonts…",
+  "@fontsOfComputer": {
+    "description": "First choice in the list of fonts in a browser. The browser then asks whether the page may see the installed fonts."
+  },
+  "fontBold": "Bold",
+  "@fontBold": {
+    "description": "Tick box: the bold version of a font."
+  },
+  "fontItalic": "Italic",
+  "@fontItalic": {
+    "description": "Tick box: the italic version of a font."
+  },
+  "textFixedHeight": "Fixed height (0: ask)",
+  "@textFixedHeight": {
+    "description": "Text style: a height that all its text gets. With 0 the height is asked for each text."
+  },
+  "textWidthFactor": "Width factor",
+  "@textWidthFactor": {
+    "description": "Text style: how wide its letters are drawn, 1 being the usual width."
+  },
+  "textSlant": "Slant (°)",
+  "@textSlant": {
+    "description": "Text style: angle in degrees that its letters lean to the right."
   },
   "dimStyles": "Dimension styles",
   "@dimStyles": {
@@ -3427,5 +3470,18 @@
   "threadRemove": "Remove thread",
   "@threadRemove": {
     "description": "Button and menu item: takes the screw thread off a solid."
+  },
+  "devTools": "Developer tools",
+  "@devTools": {
+    "description": "Entry in the File menu and title of a panel with frame rates, memory use and a log, for finding faults in the app. What the panel says stays English."
+  },
+  "sheetBody": "Joined solid {number}",
+  "@sheetBody": {
+    "description": "List entry: a solid, such as a welded stud, joined to a sheet metal part.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

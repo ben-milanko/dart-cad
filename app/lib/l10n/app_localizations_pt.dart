@@ -247,7 +247,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saveAsDgn => 'Salvar como DGN…';
 
   @override
-  String get addShxFonts => 'Adicionar fontes SHX…';
+  String get addShxFonts => 'Adicionar fontes…';
 
   @override
   String shxFontsAdded(int count) {
@@ -258,14 +258,14 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString fontes SHX adicionadas',
-      one: '$countString fonte SHX adicionada',
+      other: '$countString fontes adicionadas',
+      one: '$countString fonte adicionada',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Nenhum desses arquivos é uma fonte SHX';
+  String get noShxFonts => 'Nenhum desses arquivos é uma fonte';
 
   @override
   String get language => 'Idioma';
@@ -619,9 +619,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get propPosition => 'Posição';
-
-  @override
-  String get propStyle => 'Estilo';
 
   @override
   String get propName => 'Nome';
@@ -1090,6 +1087,39 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Voltar à folha';
+
+  @override
+  String get textStyles => 'Estilos de texto';
+
+  @override
+  String get textStyle => 'Estilo de texto';
+
+  @override
+  String get textStyleEdit => 'Editar estilos de texto';
+
+  @override
+  String get propFont => 'Fonte';
+
+  @override
+  String get fontDefault => 'Fonte padrão';
+
+  @override
+  String get fontsOfComputer => 'Usar as fontes deste computador…';
+
+  @override
+  String get fontBold => 'Negrito';
+
+  @override
+  String get fontItalic => 'Itálico';
+
+  @override
+  String get textFixedHeight => 'Altura fixa (0: perguntar)';
+
+  @override
+  String get textWidthFactor => 'Fator de largura';
+
+  @override
+  String get textSlant => 'Inclinação (°)';
 
   @override
   String get dimStyles => 'Estilos de cota';
@@ -2668,4 +2698,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get threadRemove => 'Remover rosca';
+
+  @override
+  String get devTools => 'Ferramentas do desenvolvedor';
+
+  @override
+  String sheetBody(int number) {
+    return 'Sólido unido $number';
+  }
 }

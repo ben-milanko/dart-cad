@@ -243,7 +243,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get saveAsDgn => 'DGN として保存…';
 
   @override
-  String get addShxFonts => 'SHX フォントを追加…';
+  String get addShxFonts => 'フォントを追加…';
 
   @override
   String shxFontsAdded(int count) {
@@ -254,13 +254,13 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString 個の SHX フォントを追加しました',
+      other: '$countString 個のフォントを追加しました',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => '選択したファイルに SHX フォントはありません';
+  String get noShxFonts => '選択したファイルにフォントはありません';
 
   @override
   String get language => '言語';
@@ -610,9 +610,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get propPosition => '位置';
-
-  @override
-  String get propStyle => 'スタイル';
 
   @override
   String get propName => '名前';
@@ -1078,6 +1075,39 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get viewportLeave => 'シートに戻る';
+
+  @override
+  String get textStyles => '文字スタイル';
+
+  @override
+  String get textStyle => '文字スタイル';
+
+  @override
+  String get textStyleEdit => '文字スタイルを編集';
+
+  @override
+  String get propFont => 'フォント';
+
+  @override
+  String get fontDefault => '既定のフォント';
+
+  @override
+  String get fontsOfComputer => 'このコンピューターのフォントを使用…';
+
+  @override
+  String get fontBold => '太字';
+
+  @override
+  String get fontItalic => '斜体';
+
+  @override
+  String get textFixedHeight => '固定の高さ (0: 毎回入力)';
+
+  @override
+  String get textWidthFactor => '幅係数';
+
+  @override
+  String get textSlant => '傾斜角度 (°)';
 
   @override
   String get dimStyles => '寸法スタイル';
@@ -2592,4 +2622,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get threadRemove => 'ねじを削除';
+
+  @override
+  String get devTools => '開発者ツール';
+
+  @override
+  String sheetBody(int number) {
+    return '結合ソリッド $number';
+  }
 }

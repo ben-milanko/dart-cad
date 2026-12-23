@@ -1295,6 +1295,18 @@ abstract class DartCadViewerLocalizations {
   /// **'Specify rotation angle of text <0>'**
   String get promptTextRotation;
 
+  /// Command prompt of TEXT and MTEXT after choosing Style; the name of the style in use is in angle brackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter text style name <{name}>'**
+  String promptTextStyle(String name);
+
+  /// Command line note when the text style that was typed doesn't exist.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no text style called {name}'**
+  String noteNoTextStyle(String name);
+
   /// Command prompt (TEXT): type the text.
   ///
   /// In en, this message translates to:
@@ -5157,6 +5169,12 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Bind'**
   String get keywordBind;
+
+  /// Note when more than one sheet metal part was picked to join solids to.
+  ///
+  /// In en, this message translates to:
+  /// **'Solids are joined to one sheet metal part at a time. The other parts were left out.'**
+  String get noteSheetJoinAlone;
 }
 
 class _DartCadViewerLocalizationsDelegate
