@@ -341,10 +341,60 @@ class CadViewController extends ChangeNotifier {
     _session
       ..followPoint = _followPoint
       ..addListener(_edited);
-    if (editable) _keeper = ViewKeeper.of(_session, _followPoint);
+    if (editable) {
+      _keeper = ViewKeeper.of(_session, _followPoint);
+      _xrefs = XrefKeeper.of(_session);
+    }
   }
 
   ViewKeeper? _keeper;
+
+  /// What the files that the drawing references hold; null when it can't be
+  /// edited.
+  XrefKeeper? get xrefs => _xrefs;
+  XrefKeeper? _xrefs;
+
+  /// Loads the xrefs with these names again. The host app sets it, as it
+  /// knows where the files are.
+  void Function(List<String> names)? reloadXrefs;
+
+  /// Attaches [block], an xref whose file holds [contents], and shows it as
+  /// [insert] in the space on screen.
+  void attachXref(CadBlock block, XrefContents contents, CadInsert insert) {
+    if (contents.images.isNotEmpty) addImages(contents.images);
+    _xrefs?.attach(
+      entities,
+      block,
+      contents,
+      inserts: [insert],
+      label: strings.commandXattach,
+    );
+    select([insert]);
+  }
+
+  /// Shows what was [read] from the files of the xrefs it has by name.
+  void showXrefs(Map<String, XrefContents> read) {
+    for (final r in read.values) {
+      if (r.images.isNotEmpty) addImages(r.images);
+    }
+    _xrefs?.reload(read, label: strings.keywordReload);
+  }
+
+  /// Has the xref [name] show the file saved as [path], which holds
+  /// [contents].
+  void linkXref(String name, String path, XrefContents contents) {
+    if (contents.images.isNotEmpty) addImages(contents.images);
+    _xrefs?.setPath(name, path, contents, label: strings.commandXref);
+  }
+
+  void detachXref(String name) =>
+      _xrefs?.detach(name, label: strings.keywordDetach);
+
+  /// Makes the xref [name] a block of the drawing. False when what it shows
+  /// wasn't read.
+  bool bindXref(String name) =>
+      _xrefs?.bind(name, designs: partDesigns, label: strings.keywordBind) ??
+      false;
 
   /// Done when the 2D views of 3D parts show those as they are. Large ones
   /// are drawn again in the background, so wait for it before writing or

@@ -379,6 +379,7 @@ List<CadFace> meshFaces(
 /// The blocks of [d] that have a source this version knows.
 Iterable<(CadBlock, PartSource)> partsOf(CadDrawing d) sync* {
   for (final b in d.blocks.values) {
+    if (b.fromXref) continue;
     if (PartSource.decode(b.source) case final s?) yield (b, s);
   }
 }

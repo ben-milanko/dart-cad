@@ -196,6 +196,7 @@ void main() {
     final problems = <CadDiagnostic>[];
     XrefHost(d).read(d.block('N')!, Files(files), problems: problems);
     expect(problems.single.message, contains('gone.dxf'));
+    expect(keeper.contentsOf(d.block('N')!)!.files, ['nest.dxf', 'a/part.dxf']);
     keeper.detach('N');
     expect(d.block('A'), isNull);
     expect(d.block('A|PIN'), isNull);
@@ -245,14 +246,31 @@ void main() {
     expect(d.block('A')!.xrefPath, 'a/part.dxf');
   });
 
+  test('paths change together when the drawing moves', () {
+    attach('A', 'a/part.dxf');
+    attach('B', 'b/part.dxf');
+    keeper.movePaths({
+      'A': '../a/part.dxf',
+      'B': 'b/part.dxf',
+      'OWN': 'x',
+      'NONE': 'x',
+    });
+    expect(d.block('A')!.xrefPath, '../a/part.dxf');
+    expect(lengthOf('A'), 100);
+    expect(d.block('A|PIN'), isNotNull);
+    session.undo();
+    expect(d.block('A')!.xrefPath, 'a/part.dxf');
+    d.blocks['E'] = xref('E', 'gone.dxf');
+    keeper.movePaths({'E': 'also gone.dxf'});
+    expect(keeper.contentsOf(d.block('E')!), isNull);
+  });
+
   test('pictures and fonts of the file come along', () {
     final b = xref('A', 'a/part.dxf'), found = read(b);
     keeper.attach(
       d.modelSpace,
       b,
-      XrefContents(
-        found.entities,
-        found.define,
+      found.copyWith(
         images: {'x.png': Uint8List(1)},
         fonts: {'a.shx': Uint8List(2)},
       ),
@@ -301,5 +319,74 @@ void main() {
     expect(keeper.bind('A'), isFalse);
     d.blocks['Z'] = xref('Z', 'gone.dxf');
     expect(keeper.bind('Z'), isFalse);
+  });
+
+  test('sizes on a sheet follow a part whose file changed', () {
+    files['box.dxf'] = () => CadDrawing(
+      modelSpace: [
+        for (final (a, b) in const [
+          (CadVec3.zero, CadVec3(100, 0)),
+          (CadVec3(100, 0), CadVec3(100, 40)),
+          (CadVec3(100, 40), CadVec3(0, 40)),
+          (CadVec3(0, 40), CadVec3.zero),
+        ])
+          CadLine(p0, start: a, end: b),
+      ],
+    );
+    CadViewport view() => const CadViewport(
+      p0,
+      center: CadVec3.zero,
+      width: 400,
+      height: 400,
+      viewCenter: CadVec3.zero,
+      viewHeight: 400,
+    );
+    d.blocks['*Paper_Space'] = CadBlock(
+      '*Paper_Space',
+      entities: [
+        view(),
+        view(),
+        CadDimension(
+          p0,
+          kind: CadDimensionKind.aligned,
+          points: const [CadVec3.zero, CadVec3(100, 0), CadVec3(0, -10)],
+        ).redrawn()!,
+      ],
+    );
+    d.layouts.add(const CadLayout('S', block: '*Paper_Space'));
+    d.invalidateIndexes();
+    attach('BOX', 'box.dxf');
+    CadDimension dim() =>
+        d.block('*Paper_Space')!.entities.last as CadDimension;
+    expect(dim().measurement, 100);
+    session.markSaved();
+    files['box.dxf'] = () => CadDrawing(
+      modelSpace: [
+        for (final (a, b) in const [
+          (CadVec3.zero, CadVec3(150, 0)),
+          (CadVec3(150, 0), CadVec3(150, 40)),
+          (CadVec3(150, 40), CadVec3(0, 40)),
+          (CadVec3(0, 40), CadVec3.zero),
+        ])
+          CadLine(p0, start: a, end: b),
+      ],
+    );
+    keeper.reload({'BOX': read(d.block('BOX')!)});
+    expect(dim().measurement == 150 || isLost(dim()), isTrue);
+    // That is a change of this drawing.
+    expect(session.dirty, isTrue);
+    expect(session.undoLabel, 'Reload');
+    session.undo();
+    expect((d.block('BOX')!.entities.first as CadLine).end.x, 150);
+  });
+
+  test('what goes along with an edit goes along with a file', () {
+    attach('A', 'a/part.dxf');
+    session.companion = (edit) {
+      expect(edit().blocks.keys, contains('A'));
+      return (blocks: [CadBlock('VIEW')], replace: const {});
+    };
+    keeper.reload({'A': read(d.block('A')!)});
+    expect(d.block('VIEW'), isNotNull);
   });
 }
