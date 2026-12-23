@@ -222,6 +222,20 @@ void main() {
     expect(b.getJson('s'), isNull);
   });
 
+  test('a preference tells those who listen to it alone', () {
+    final p = Preferences.memory();
+    var a = 0, b = 0;
+    p.changesOf('a').addListener(() => a++);
+    p.changesOf('b').addListener(() => b++);
+    p
+      ..set('a', 1)
+      ..set('a', 1)
+      ..set('b', 1)
+      ..set('a', null)
+      ..set('c', 1);
+    expect((a, b), (2, 1));
+  });
+
   test('preferences do without storage', () async {
     SharedPreferencesAsyncPlatform.instance = null;
     final p = await Preferences.load();
@@ -505,6 +519,44 @@ void main() {
         },
       );
       expect(make(old.toJson()).isOpen('blocks'), isFalse);
+    });
+
+    testWidgets('a press on a tab shows its panel at once', (t) async {
+      final l = await show(t);
+      final drawing = t.widget(find.text('drawing 0'));
+      final command = t.widget(find.text('in command 0'));
+      final press = await t.startGesture(
+        t.getCenter(find.text('Layers')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pump();
+      expect(find.text('in layers 0'), findsOneWidget);
+      expect(find.text('in props 0'), findsNothing);
+      // Nothing else was built again.
+      expect(t.widget(find.text('drawing 0')), same(drawing));
+      expect(t.widget(find.text('in command 0')), same(command));
+      await press.up();
+
+      // Another tab right after it is no double click.
+      await t.pump(const Duration(milliseconds: 80));
+      await t.tap(find.text('Properties'));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.text('in props 0'), findsOneWidget);
+      expect(l.floating, isEmpty);
+
+      // A right-click opens the menu and leaves the tabs alone.
+      await t.tap(find.text('Layers'), buttons: kSecondaryButton);
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.text('in props 0'), findsOneWidget);
+      await t.tapAt(const Offset(300, 300));
+      await t.pump(const Duration(milliseconds: 400));
+
+      // Twice on the same tab still floats the group.
+      await t.tap(find.text('Properties'));
+      await t.pump(const Duration(milliseconds: 80));
+      await t.tap(find.text('Properties'));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(l.floating, hasLength(1));
     });
 
     testWidgets('a panel for the task at hand comes to the front', (t) async {

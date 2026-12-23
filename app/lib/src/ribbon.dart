@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
@@ -44,7 +45,8 @@ class Ribbon extends StatefulWidget {
   /// Called before a tool runs (to give the drawing the focus).
   final VoidCallback? beforeRun;
 
-  /// Something else the [actions] depend on.
+  /// Something else the [actions] depend on. Only the buttons that it changes
+  /// are built again.
   final Listenable? listen;
 
   /// What of the window's own is beside the tabs, before and after them.
@@ -65,6 +67,7 @@ class _RibbonState extends State<Ribbon> {
   final _menu = GlobalKey<CadContextMenuState>();
   late bool _collapsed = _preferences.get(_key) ?? false;
   final _peek = MenuController();
+  final _actions = _Actions();
 
   /// The tab tapped a moment ago, until [_tapTimer] runs out.
   RibbonTab? _tapped;
@@ -74,10 +77,22 @@ class _RibbonState extends State<Ribbon> {
   void initState() {
     super.initState();
     _choices; // What is around it can't be looked up later.
+    widget.listen?.addListener(_refresh);
   }
 
   @override
+  void didUpdateWidget(Ribbon old) {
+    super.didUpdateWidget(old);
+    old.listen?.removeListener(_refresh);
+    widget.listen?.addListener(_refresh);
+  }
+
+  void _refresh() => _actions.update(widget.actions());
+
+  @override
   void dispose() {
+    widget.listen?.removeListener(_refresh);
+    _actions.dispose();
     _tapTimer?.cancel();
     _choices.dispose();
     super.dispose();
@@ -189,9 +204,11 @@ class _RibbonState extends State<Ribbon> {
       child: Material(
         color: scheme.surfaceContainerLow,
         child: ListenableBuilder(
-          listenable: Listenable.merge([c, _choices, widget.listen]),
+          listenable: Listenable.merge([c, _choices]),
           builder: (context, _) => LayoutBuilder(
             builder: (context, box) {
+              // Every button is built below, so none needs telling.
+              _actions.now = widget.actions();
               final tabs = [
                 for (final t in _choices.tabs)
                   if (!t.hidden &&
@@ -211,7 +228,7 @@ class _RibbonState extends State<Ribbon> {
                 width: box.maxWidth,
                 tools: _Tools(
                   c,
-                  widget.actions(),
+                  _actions,
                   _run,
                   (at, group, item) => _openMenu(at, tab, group, item),
                 ),
@@ -302,21 +319,74 @@ class _RibbonState extends State<Ribbon> {
 
 const _menuStyle = MenuStyle(padding: WidgetStatePropertyAll(EdgeInsets.zero));
 
+/// The window's own buttons as they stand.
+class _Actions extends ChangeNotifier {
+  Map<String, ToolAction> now = const {};
+
+  void update(Map<String, ToolAction> actions) {
+    now = actions;
+    notifyListeners();
+  }
+}
+
 /// The tools as they stand, and how to run one.
 class _Tools {
   _Tools(this.controller, this.actions, this.run, this.menu);
 
   final CadViewController controller;
-  final Map<String, ToolAction> actions;
+  final _Actions actions;
   final ValueChanged<String> run;
 
   /// Opens the menu of the button at [item] of a group.
   final void Function(Offset global, int group, int item) menu;
 
   bool on(String command) =>
-      actions[command]?.on ?? controller.command?.name == command;
+      actions.now[command]?.on ?? controller.command?.name == command;
 
-  bool enabled(String command) => actions[command]?.enabled ?? true;
+  bool enabled(String command) => actions.now[command]?.enabled ?? true;
+}
+
+/// Builds again when [tools] turns one of [commands] on or off.
+class _Live extends StatefulWidget {
+  const _Live(this.tools, this.commands, {required this.builder});
+
+  final _Tools tools;
+  final List<String> commands;
+  final WidgetBuilder builder;
+
+  @override
+  State<_Live> createState() => _LiveState();
+}
+
+class _LiveState extends State<_Live> {
+  late List<(bool, bool)> _shown;
+
+  List<(bool, bool)> get _now => [
+    for (final c in widget.commands)
+      (widget.tools.on(c), widget.tools.enabled(c)),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    widget.tools.actions.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    widget.tools.actions.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    if (!listEquals(_now, _shown)) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _shown = _now;
+    return widget.builder(context);
+  }
 }
 
 class _TabButton extends StatelessWidget {
@@ -754,12 +824,15 @@ class _More extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => MenuAnchor(
+  Widget build(BuildContext context) =>
+      _Live(tools, [item.command, ...item.more], builder: _menu);
+
+  Widget _menu(BuildContext context) => MenuAnchor(
     menuChildren: [
       for (final command in [item.command, ...item.more])
         ToolMenuItem(
           _toolOf(command),
-          on: tools.actions[command]?.on ?? false,
+          on: tools.actions.now[command]?.on ?? false,
           onPressed: tools.enabled(command) ? () => tools.run(command) : null,
         ),
     ],
@@ -814,7 +887,10 @@ class _ToolButton extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      _Live(tools, [tool.command], builder: _button);
+
+  Widget _button(BuildContext context) {
     final help = tool.helpIn(context);
     final enabled = tools.enabled(tool.command);
     return _Flat(
