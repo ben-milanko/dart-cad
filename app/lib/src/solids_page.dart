@@ -709,11 +709,10 @@ class _Panel extends StatelessWidget {
     return [
       if (s.face != null &&
           m.at(path.sublist(0, path.length - 1)).kind == SolidKind.subtraction)
-        SwitchListTile(
-          dense: true,
-          title: Text(l.solidThroughAll),
-          value: s.through,
-          onChanged: (v) => m.update((_) => s.copyWith(through: v)),
+        PanelToggle(
+          l.solidThroughAll,
+          s.through,
+          (v) => m.update((_) => s.copyWith(through: v)),
         ),
       for (final size in SolidSize.values)
         if (s.sizes[size] case final v?

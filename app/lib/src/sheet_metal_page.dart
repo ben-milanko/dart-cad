@@ -10,9 +10,9 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
-import 'filter_dropdown.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
+import 'filter_dropdown.dart';
 import 'lasercut.dart';
 import 'part_widgets.dart';
 import 'sheet_history_list.dart';
@@ -544,11 +544,10 @@ class _Panel extends StatelessWidget {
               (v) => m.change((part) => part.withProfile(width: v)),
               key: 'profile',
             ),
-            OnOffTile(
-              dense: true,
-              title: Text(l.sheetProfileFlip),
-              value: p.flip,
-              onChanged: (v) => m.change((part) => part.withProfile(flip: v)),
+            PanelToggle(
+              l.sheetProfileFlip,
+              p.flip,
+              (v) => m.change((part) => part.withProfile(flip: v)),
             ),
           ],
           header(l.sheetHistory),
@@ -891,11 +890,10 @@ class _Panel extends StatelessWidget {
         ),
       ),
       if (form is SheetStamp)
-        OnOffTile(
-          dense: true,
-          title: Text(l.sheetOpenBottom),
-          value: form.open,
-          onChanged: (v) => m.updateForm((_) => form.copyWith(open: v)),
+        PanelToggle(
+          l.sheetOpenBottom,
+          form.open,
+          (v) => m.updateForm((_) => form.copyWith(open: v)),
         ),
     ];
   }
@@ -952,11 +950,10 @@ class _Panel extends StatelessWidget {
         l.sheetDirection,
         _upOrDown(l, f.down, (v) => m.updateBend((_) => f.copyWith(down: v))),
       ),
-      OnOffTile(
-        dense: true,
-        title: Text(l.sheetUnbend),
-        value: f.unbent,
-        onChanged: (v) => m.updateBend((_) => f.copyWith(unbent: v)),
+      PanelToggle(
+        l.sheetUnbend,
+        f.unbent,
+        (v) => m.updateBend((_) => f.copyWith(unbent: v)),
       ),
     ];
   }
@@ -1147,11 +1144,10 @@ class _Panel extends StatelessWidget {
           ),
         ),
       ],
-      OnOffTile(
-        dense: true,
-        title: Text(l.sheetUnbend),
-        value: f.unbent,
-        onChanged: (v) => m.updateSelected((f) => f.copyWith(unbent: v)),
+      PanelToggle(
+        l.sheetUnbend,
+        f.unbent,
+        (v) => m.updateSelected((f) => f.copyWith(unbent: v)),
       ),
     ];
   }

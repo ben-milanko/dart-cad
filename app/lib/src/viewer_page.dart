@@ -42,22 +42,22 @@ import 'pdf_export.dart';
 import 'pdf_page.dart';
 import 'properties_panel.dart';
 import 'recent_files.dart';
-import 'scene_pane.dart';
 import 'safe_save.dart';
+import 'scene_pane.dart';
 import 'sheet_metal_model.dart';
-import 'shortcuts.dart';
 import 'sheet_metal_page.dart';
 import 'sheet_toolbar.dart';
+import 'shortcuts.dart';
+import 'show_in_folder.dart';
+import 'shx_fonts.dart';
+import 'sibling_files.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
 import 'solid_model.dart';
 import 'solids_page.dart';
-import 'shx_fonts.dart';
-import 'show_in_folder.dart';
-import 'sibling_files.dart';
-import 'text_prompt.dart';
 import 'start_view.dart';
 import 'tab_widgets.dart';
+import 'text_prompt.dart';
 import 'tool_palette.dart';
 import 'unload_guard.dart';
 import 'view_styles.dart';
@@ -3473,7 +3473,7 @@ class _StatusBar extends StatelessWidget {
     );
     return Container(
       height: sizes.statusBar,
-      padding: EdgeInsets.symmetric(horizontal: sizes.dense ? 4 : 12),
+      padding: EdgeInsetsDirectional.only(end: sizes.dense ? 4 : 12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
         border: Border(top: BorderSide(color: theme.dividerColor)),
@@ -3497,10 +3497,7 @@ class _StatusBar extends StatelessWidget {
                         ),
                         child: _SpaceTabs(controller: c),
                       ),
-                      SizedBox(
-                        height: 12,
-                        child: VerticalDivider(width: sizes.dense ? 9 : 17),
-                      ),
+                      SizedBox(width: sizes.padding),
                       if (c.activeViewport != null) _ViewportBar(controller: c),
                       Flexible(
                         child: Text(
@@ -3676,17 +3673,17 @@ class _Toggle extends StatelessWidget {
                 final box = context.findRenderObject()! as RenderBox;
                 onMenu!(box.localToGlobal(Offset.zero));
               },
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(sizes.radius),
         child: Container(
           margin: EdgeInsets.symmetric(
-            horizontal: sizes.dense ? 1 : 2,
+            horizontal: 1,
             vertical: sizes.dense ? 2 : 4,
           ),
-          padding: EdgeInsets.symmetric(horizontal: sizes.dense ? 5 : 6),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: on ? theme.colorScheme.primaryContainer : null,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(sizes.radius),
           ),
           child: Text(
             label,
@@ -3694,7 +3691,7 @@ class _Toggle extends StatelessWidget {
               color: on
                   ? theme.colorScheme.onPrimaryContainer
                   : theme.colorScheme.onSurfaceVariant,
-              fontWeight: on ? FontWeight.w700 : FontWeight.w400,
+              fontWeight: on ? FontWeight.w600 : FontWeight.w400,
             ),
           ),
         ),
@@ -3800,13 +3797,10 @@ class _SpaceTabs extends StatelessWidget {
         children: [
           // A block being edited is open beside them.
           for (final s in [if (c.editedBlock != null) c.space, ...spaces])
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 2),
-              child: _KeepInView(
-                key: ValueKey(s),
-                current: s == c.space,
-                child: _SpaceTab(controller: c, space: s),
-              ),
+            _KeepInView(
+              key: ValueKey(s),
+              current: s == c.space,
+              child: _SpaceTab(controller: c, space: s),
             ),
           if (c.editable)
             IconButton(
@@ -3876,7 +3870,7 @@ class _SpaceTab extends StatelessWidget {
     final theme = Theme.of(context);
     final current = space == c.space;
     final color = current
-        ? theme.colorScheme.onSecondaryContainer
+        ? theme.colorScheme.onSurface
         : theme.colorScheme.onSurfaceVariant;
     final sizes = CadDensity.of(context);
     final layout = c.editable && space is CadLayoutSpace ? space.layout : null;
@@ -3886,18 +3880,24 @@ class _SpaceTab extends StatelessWidget {
         void toggle() => menu.isOpen ? menu.close() : menu.open();
         final open = layout == null ? null : toggle;
         return InkWell(
-          borderRadius: BorderRadius.circular(4),
           onTap: () => c.space = space,
           onSecondaryTap: open,
           onLongPress: open,
           child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: sizes.dense ? 7 : 10,
-              vertical: sizes.dense ? 1 : 3,
-            ),
+            height: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: sizes.dense ? 9 : 12),
+            // A line above the one that is open, whose sheet is above it.
             decoration: BoxDecoration(
-              color: current ? theme.colorScheme.secondaryContainer : null,
-              borderRadius: BorderRadius.circular(4),
+              color: current ? theme.colorScheme.surfaceContainerLowest : null,
+              border: BorderDirectional(
+                top: BorderSide(
+                  width: 2,
+                  color: current
+                      ? theme.colorScheme.primary
+                      : Colors.transparent,
+                ),
+                end: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
             ),
             child: Row(
               children: [
