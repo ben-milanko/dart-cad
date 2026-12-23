@@ -1162,7 +1162,7 @@ class _ViewerPageState extends State<ViewerPage>
         'NEWWINDOW': ?_openWindow,
         'NEWVIEW': _newView,
         for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
-        for (final n in ['STEPIMPORT', 'STEPIN', 'ACISIN', 'SATIMPORT'])
+        for (final n in ['STEPIMPORT', 'STEPIN', 'IGESIMPORT', 'IGESIN', 'ACISIN', 'SATIMPORT'])
           n: _addSolidFile,
         for (final n in ['SCANATTACH', 'POINTCLOUDATTACH']) n: _addScan,
         for (final n in ['PLOT', 'PRINT']) n: _print,
@@ -3519,7 +3519,7 @@ class _ViewerPageState extends State<ViewerPage>
     }
   }
 
-  /// Adds the parts in STEP and SAT files to the open drawing.
+  /// Adds the parts in STEP, IGES and SAT files to the open drawing.
   Future<void> _addSolidFile() async {
     final c = _controller;
     if (c == null) return;
