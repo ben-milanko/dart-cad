@@ -246,7 +246,7 @@ SheetHistory sheetHistoryFrom(
       steps.add(
         SheetStep(
           id: s.id,
-          shape: s.shape,
+          shape: _asTyped(s.shape, feature?.size('Length'), part, tolerance),
           on: s.on,
           name: feature?.name ?? '',
           group: shapes.length > 1 ? shapes.first.id : null,
@@ -286,6 +286,29 @@ SheetHistory sheetHistoryFrom(
     }
   }
   return SheetHistory(steps);
+}
+
+/// [shape], measured to the end of the bend if that makes its length the
+/// [typed] one.
+SheetShape _asTyped(
+  SheetShape shape,
+  double? typed,
+  SheetMetalPart part,
+  double tolerance,
+) {
+  if (shape case FlangeShape(:final flange)
+      when flange.outline == null && flange.measure == FlangeLength.outside) {
+    // Up to where the outside faces meet, or to the outermost point.
+    final reach = flange.angle > math.pi / 2 ? 1 : math.tan(flange.angle / 2);
+    final radius = flange.radius ?? part.radius;
+    final flat = flange.length - (radius + part.thickness) * reach;
+    if (_same(typed, flat, tolerance)) {
+      return FlangeShape(
+        flange.copyWith(measure: FlangeLength.tangent, length: typed),
+      );
+    }
+  }
+  return shape;
 }
 
 List<SheetSize> _sizes(CadFeature? feature) => [

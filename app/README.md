@@ -209,6 +209,9 @@ outline into a folded part:
   highlight it and change its sizes; drag it to reorder; its menu renames,
   suppresses, deletes or rolls the part back to it. A feature that no longer
   fits says why and is left out until it does. The order is saved with the part.
+  Several flanges or holes made by one step are one row, such as
+  "Cutout (7) ×2": select it to change the sizes they share together, or open
+  it to change one.
 - Click an edge of the part, then Add flange. Each flange has its own length,
   angle, bend radius, direction, insets, miters and relief, and can carry more
   flanges. Add hem folds the edge back over the sheet instead.

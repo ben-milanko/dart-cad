@@ -545,11 +545,12 @@ void main() {
         ),
       );
       await settle(t);
-      await t.tap(find.text('Vents (4)'));
+      await t.tap(find.text('Vents ×4'));
       await settle(t);
       expect(m.outlineOfStep(), hasLength(8));
       expect(find.text('Pitch'), findsOneWidget);
-      expect(find.text('Diameter'), findsNothing);
+      // The size they share, to change them all.
+      expect(find.text('Diameter'), findsOneWidget);
       await feature(t, 'Vents', 'Roll back to here');
       expect(m.part.holes, hasLength(4));
       await t.tap(find.text('Show the whole part'));
@@ -977,6 +978,98 @@ void main() {
     expect(keepsParts(CadDrawing(format: CadFormat.dgnV8)), isFalse);
   });
 
+  test('a group is changed as one', () {
+    SheetMetalModel group(List<SheetShape> shapes) => SheetMetalModel.of(
+      SheetHistory([
+        SheetStep(
+          id: 0,
+          shape: BaseShape(
+            SheetMetalPart(outline: rectangleLoop(0, 0, 100, 60), thickness: 2),
+          ),
+        ),
+        for (final (i, s) in shapes.indexed)
+          SheetStep(id: i + 1, on: 0, group: 1, shape: s),
+      ]),
+    );
+    final m = group([
+      for (final edge in [0, 2])
+        FlangeShape(SheetFlange(edge: edge, length: 20, angle: math.pi / 2)),
+    ]);
+    m.selectGroup(m.history.steps.last);
+    SheetShape length(SheetShape s, double v) =>
+        FlangeShape((s as FlangeShape).flange.withLength(v));
+    m.updateGroup((s) => length(s, 35));
+    expect([for (final f in m.part.flanges) f.length], [35, 35]);
+    expect(m.wholeGroup, isTrue);
+    // Too short for its bend: refused, and nothing is half done.
+    m.updateGroup((s) => length(s, 1));
+    expect(m.error, contains('too short'));
+    m.updateGroup(
+      (_) => throw SheetMetalException('A hole must be larger than zero'),
+    );
+    expect(m.error, contains('larger than zero'));
+    expect([for (final f in m.part.flanges) f.length], [35, 35]);
+    m.undo();
+    expect([for (final f in m.part.flanges) f.length], [20, 20]);
+  });
+
+  testWidgets('flanges and round holes of one step', (t) async {
+    final c = await newDrawing(t, size: const Size(1400, 2400));
+    final base = SheetMetalPart(
+      outline: rectangleLoop(0, 0, 100, 60),
+      thickness: 2,
+    );
+    SheetStep step(int id, int group, SheetShape shape) =>
+        SheetStep(id: id, on: 0, group: group, name: 'S$group', shape: shape);
+    SheetFlange flange(int edge, double length) =>
+        SheetFlange(edge: edge, length: length, angle: math.pi / 2);
+    keepPart(
+      c,
+      PartSource.sheetHistory(
+        SheetHistory([
+          SheetStep(id: 0, shape: BaseShape(base)),
+          step(1, 1, FlangeShape(flange(0, 20))),
+          step(2, 1, FlangeShape(flange(2, 30))),
+          step(3, 3, HoleShape(circleLoop(20, 30, 4))),
+          step(4, 3, HoleShape(circleLoop(80, 30, 4))),
+        ]),
+      ),
+      label: 'Part',
+    );
+    c.runCommand('SM');
+    await settle(t);
+    final m = t.widget<SheetMetalPage>(find.byType(SheetMetalPage)).model;
+    Future<void> enter(String label, String value) async {
+      final field = find.descendant(
+        of: find.ancestor(
+          of: find.text(label).first,
+          matching: find.byType(Row),
+        ),
+        matching: find.byType(TextField),
+      );
+      await t.enterText(field.first, value);
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await settle(t);
+    }
+
+    await t.tap(find.text('S1 ×2'));
+    await settle(t);
+    await enter('Angle', '60');
+    await enter('Radius', '4');
+    expect(m.error, isNull);
+    for (final f in m.part.flanges) {
+      expect(f.angle, closeTo(math.pi / 3, 1e-9));
+      expect(f.radius, 4);
+    }
+    // They have lengths of their own.
+    expect([for (final f in m.part.flanges) f.length], [20, 30]);
+
+    await t.tap(find.text('S3 ×2'));
+    await settle(t);
+    await enter('Diameter', '6');
+    expect([for (final h in m.part.holes) HoleSize.of(h).width], [6, 6]);
+  });
+
   testWidgets("another program's steps are changed one by one", (t) async {
     final c = await newDrawing(t, size: const Size(1400, 2400));
     final part = SheetMetalPart(
@@ -1014,13 +1107,39 @@ void main() {
     final tops = [
       for (final name in [
         'Sheet metal',
-        'Cutout (7) (2)',
+        'Cutout (7) ×2',
         'Bend by edge (2)',
         'Fillet',
       ])
         t.getTopLeft(find.text(name).last).dy,
     ];
     expect(tops, [...tops]..sort());
+
+    // Both holes at once, as nanoCAD does, and one step to undo.
+    await t.tap(find.text('Cutout (7) ×2'));
+    await settle(t);
+    final m = t.widget<SheetMetalPage>(find.byType(SheetMetalPage)).model;
+    await t.enterText(
+      find
+          .descendant(
+            of: find.ancestor(
+              of: find.text('Width'),
+              matching: find.byType(Row),
+            ),
+            matching: find.byType(TextField),
+          )
+          .first,
+      '12',
+    );
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(
+      [for (final h in m.part.holes) HoleSize.of(h).width],
+      [closeTo(12, 1e-9), closeTo(12, 1e-9)],
+    );
+    m.undo();
+    await settle(t);
+    expect(HoleSize.of(m.part.holes.last).width, closeTo(10, 1e-9));
 
     await feature(t, 'Cutout (7)', 'Suppress');
     await t.pageBack();

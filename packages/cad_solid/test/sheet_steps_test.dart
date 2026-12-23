@@ -358,6 +358,29 @@ void main() {
       expect(made.part.mesh().volume, closeTo(part.mesh().volume, 1e-6));
     });
 
+    test('measures a length as the step does', () {
+      SheetFlange flange(double angle, double length, double typed) {
+        final part = SheetMetalPart(
+          outline: rectangleLoop(0, 0, 100, 60),
+          thickness: 2,
+          radius: 3,
+          flanges: [SheetFlange(edge: 0, angle: angle, length: length)],
+        );
+        final h = sheetHistoryFrom(part, askew, [
+          step('Bend', bend, sizes: {'Length': typed}),
+        ]);
+        final made = h.build().part;
+        expect(made.mesh().volume, closeTo(part.mesh().volume, 1e-6));
+        return made.flanges.single;
+      }
+
+      final square = flange(quarter, 30, 25);
+      expect(square.measure, FlangeLength.tangent);
+      expect(square.length, 25);
+      expect(flange(quarter * 1.5, 30, 25).length, 25);
+      expect(flange(quarter, 30, 28).measure, FlangeLength.outside);
+    });
+
     test('of a part with none of its own', () {
       final part = plate(holes: [circleLoop(50, 30, 4)]);
       final h = sheetHistoryFrom(part, askew, const []);
