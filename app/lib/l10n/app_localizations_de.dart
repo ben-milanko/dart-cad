@@ -1764,9 +1764,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sheetOtherStep => 'Kann hier nicht geändert werden';
 
   @override
-  String get sheetToolbar => 'Blech-Werkzeugleiste';
-
-  @override
   String get snapNextPoint => 'Fang für nächsten Punkt';
 
   @override
@@ -2062,4 +2059,152 @@ class AppLocalizationsDe extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Bewahren Sie diesen Scan im selben Ordner wie die Zeichnung auf: $files';
   }
+
+  @override
+  String get ribbonHome => 'Start';
+
+  @override
+  String get ribbonInsert => 'Einfügen';
+
+  @override
+  String get ribbonAnnotate => 'Beschriften';
+
+  @override
+  String get ribbonView => 'Ansicht';
+
+  @override
+  String get ribbonOutput => 'Ausgabe';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Blockeditor';
+
+  @override
+  String get ribbonCollapse => 'Multifunktionsleiste einklappen';
+
+  @override
+  String get ribbonExpand => 'Multifunktionsleiste ausklappen';
+
+  @override
+  String get ribbonSelection => 'Auswahl';
+
+  @override
+  String get ribbonUtilities => 'Dienstprogramme';
+
+  @override
+  String get ribbonClipboard => 'Zwischenablage';
+
+  @override
+  String get ribbonMarkup => 'Markierung';
+
+  @override
+  String get ribbonCombine => 'Kombinieren';
+
+  @override
+  String get ribbonEdges => 'Kanten';
+
+  @override
+  String get ribbonNavigate => 'Navigieren';
+
+  @override
+  String get ribbonViewports => 'Ansichtsfenster';
+
+  @override
+  String get toolPolarArray => 'Polare Anordnung';
+
+  @override
+  String get toolDimLinear => 'Linear';
+
+  @override
+  String get toolDimAligned => 'Ausgerichtet';
+
+  @override
+  String get toolDimOrdinate => 'Koordinate';
+
+  @override
+  String get toolDimContinue => 'Weiterführen';
+
+  @override
+  String get toolDimBaseline => 'Basislinie';
+
+  @override
+  String get toolLayerIsolate => 'Layer isolieren';
+
+  @override
+  String get toolLayerRestore => 'Layer wiederherstellen';
+
+  @override
+  String get toolLayerOff => 'Layer ausschalten';
+
+  @override
+  String get toolCopyClip => 'In Zwischenablage kopieren';
+
+  @override
+  String get toolList => 'Liste';
+
+  @override
+  String get toolCoordinates => 'Koordinaten';
+
+  @override
+  String get toolFind => 'Suchen';
+
+  @override
+  String get toolNewLayout => 'Neues Layout';
+
+  @override
+  String get toolModelSpace => 'Modell im Ansichtsfenster';
+
+  @override
+  String get toolFilletEdge => 'Kante abrunden';
+
+  @override
+  String get toolChamferEdge => 'Kante fasen';
+
+  @override
+  String get ribbonBends => 'Biegungen';
+
+  @override
+  String get ribbonCutouts => 'Löcher und Prägungen';
+
+  @override
+  String get ribbonCustomize => 'Multifunktionsleiste anpassen';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Werkzeuge und Abschnitte an die gewünschte Stelle ziehen oder ein Werkzeug doppelklicken, um es hinzuzufügen.';
+
+  @override
+  String get ribbonFindTool => 'Werkzeug suchen';
+
+  @override
+  String get ribbonAdd => 'Zur Multifunktionsleiste hinzufügen';
+
+  @override
+  String get ribbonRemove => 'Aus der Multifunktionsleiste entfernen';
+
+  @override
+  String get ribbonLarge => 'Große Schaltfläche';
+
+  @override
+  String get ribbonMoveUp => 'Nach oben';
+
+  @override
+  String get ribbonMoveDown => 'Nach unten';
+
+  @override
+  String get ribbonNewTab => 'Neue Registerkarte';
+
+  @override
+  String get ribbonNewGroup => 'Neuer Abschnitt';
+
+  @override
+  String get ribbonShowTab => 'Diese Registerkarte anzeigen';
+
+  @override
+  String get ribbonHideTab => 'Diese Registerkarte ausblenden';
+
+  @override
+  String get ribbonReset => 'Auf Standard zurücksetzen';
 }
