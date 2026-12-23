@@ -228,6 +228,14 @@ final _all = <AppTool>[
     label: (l) => l.undoPaste,
     shortcut: LogicalKeyboardKey.keyV,
   ),
+  const AppTool('COPYBASE', CadGlyph.copyBase),
+  const AppTool('PASTEORIG', CadGlyph.pasteOriginal),
+  AppTool(
+    'PHOTOTRACE',
+    CadGlyph.tracePhoto,
+    alias: 'PT',
+    label: (l) => l.photoTitle,
+  ),
 
   // Inquiry.
   AppTool('_measure', CadGlyph.measure, label: (l) => l.toolMeasure),

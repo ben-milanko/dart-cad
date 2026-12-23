@@ -189,26 +189,26 @@ class DrawingMenu {
       _item(
         _l.cut,
         onCut,
-        icon: const Icon(Icons.content_cut, size: 16),
+        icon: tools['_cut']?.iconWidget(),
         key: LogicalKeyboardKey.keyX,
       ),
       _item(
         _s.commandCopy,
         onCopy,
-        icon: const Icon(Icons.content_copy, size: 16),
+        icon: tools['_copy']?.iconWidget(),
         key: LogicalKeyboardKey.keyC,
       ),
       _item(
         commandLabel('COPYBASE', _s),
         onCopyBase,
-        icon: const Icon(Icons.control_point_duplicate, size: 16),
+        icon: tools['COPYBASE']?.iconWidget(),
       ),
     ],
     if (selected || canPaste)
       _item(
         _l.undoPaste,
         canPaste ? onPaste : null,
-        icon: const Icon(Icons.content_paste, size: 16),
+        icon: tools['_paste']?.iconWidget(),
         key: LogicalKeyboardKey.keyV,
       ),
     if (canPaste) _command('PASTEORIG'),
