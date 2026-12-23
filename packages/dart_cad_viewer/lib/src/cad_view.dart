@@ -852,6 +852,7 @@ class _OverlayPainter extends CustomPainter {
          repaint: Listenable.merge([
            controller,
            controller.pointer,
+           controller.highlight,
            box,
            controller.command?.ghost,
            // What is marked turns with the view.
@@ -906,6 +907,7 @@ class _OverlayPainter extends CustomPainter {
     }
     if (c.finding) _found(canvas, size);
     _outlines(canvas);
+    _highlight(canvas, size);
     // Under a window it would look selected.
     if (box.value == null) _hover(canvas, pointer);
     _commandPreview(canvas, size, pointer);
@@ -945,6 +947,53 @@ class _OverlayPainter extends CustomPainter {
       ], false);
     }
     canvas.drawPath(path, _stroke(accent, 2.5));
+  }
+
+  void _highlight(Canvas canvas, Size size) {
+    final c = controller;
+    final what = c.highlight.value;
+    if (what == null) return;
+    // Another colour than what is selected, which it can be part of.
+    const color = Color(0xFFFF9800);
+    if (what.objects.isNotEmpty) {
+      _objects(canvas, what.objects, _stroke(color, 3));
+    }
+    // The model isn't what a sheet is drawn in.
+    if (c.layout != null && c.activeViewport == null) return;
+    if (what.triangles.isEmpty && what.areas.isEmpty && what.lines.isEmpty) {
+      return;
+    }
+    Offset at(CadVec3 p) => c.lens?.project(p) ?? c.toScreen(Offset(p.x, p.y));
+    // As one, or it would be darker where faces are behind each other.
+    canvas.saveLayer(
+      Offset.zero & size,
+      Paint()..color = const Color(0x80000000),
+    );
+    if (what.triangles.isNotEmpty) {
+      final corners = Float32List(what.triangles.length * 2);
+      for (final (i, p) in what.triangles.indexed) {
+        final s = at(p);
+        corners[2 * i] = s.dx;
+        corners[2 * i + 1] = s.dy;
+      }
+      canvas.drawVertices(
+        ui.Vertices.raw(VertexMode.triangles, corners),
+        BlendMode.srcOver,
+        Paint()..color = color,
+      );
+    }
+    for (final area in what.areas) {
+      canvas.drawPath(
+        Path()..addPolygon([for (final p in area) at(p)], true),
+        Paint()..color = color,
+      );
+    }
+    canvas.restore();
+    final lines = Path();
+    for (final line in what.lines) {
+      lines.addPolygon([for (final p in line) at(p)], false);
+    }
+    canvas.drawPath(lines, _stroke(color, 2));
   }
 
   /// Draws primitives in screen space (small sets: hover, grip previews).
