@@ -1538,4 +1538,168 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Перспектива';
+
+  @override
+  String get assembly => 'Складання';
+
+  @override
+  String assemblyPart(int number) {
+    return 'Деталь $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'У цьому кресленні немає 3D-деталей.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count деталі',
+      many: '$count деталей',
+      few: '$count деталі',
+      one: '$count деталь',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'Вибір';
+
+  @override
+  String get assemblyDrag => 'Перенесення';
+
+  @override
+  String get assemblyFit => 'Стикування';
+
+  @override
+  String get assemblySelectHint =>
+      'Клацайте деталі, щоб вибрати їх. Утримуйте Shift, щоб додати інші.';
+
+  @override
+  String get assemblyDragHint =>
+      'Перетягніть деталь, щоб зсунути її вздовж грані, за яку ви її взяли.';
+
+  @override
+  String get assemblyFitFirst =>
+      'Клацніть грань, отвір або кромку деталі, яку треба перемістити.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'Клацніть місце на іншій деталі, куди її поставити. Переміститься: $part.';
+  }
+
+  @override
+  String get assemblyRefused =>
+      'Це неможливо разом із попередніми стикуваннями.';
+
+  @override
+  String get assemblyDistance => 'Відстань між ними';
+
+  @override
+  String get assemblyFlip => 'Перевернути';
+
+  @override
+  String get assemblyNoneSelected => 'Деталі не вибрано';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вибрано $count деталі',
+      many: 'Вибрано $count деталей',
+      few: 'Вибрано $count деталі',
+      one: 'Вибрано $count деталь',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'Перемістити';
+
+  @override
+  String get assemblyAngle => 'Кут';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'Повернути навколо $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'Повернути';
+
+  @override
+  String get assemblyCopies => 'Копії в ряд';
+
+  @override
+  String get assemblyCount => 'Кількість копій';
+
+  @override
+  String get assemblySpacing => 'Крок';
+
+  @override
+  String get assemblyCopy => 'Копіювати';
+
+  @override
+  String get assemblyCheck => 'Перевірка';
+
+  @override
+  String get assemblyClashes => 'Перевірити перетини';
+
+  @override
+  String get assemblyNoClash => 'Деталі не перетинаються.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Перетинаються $count пари деталей',
+      many: 'Перетинаються $count пар деталей',
+      few: 'Перетинаються $count пари деталей',
+      one: 'Перетинається $count пара деталей',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'У $count деталі є розриви в поверхні, тому для них перевірка ненадійна.',
+      many:
+          'У $count деталей є розриви в поверхні, тому для них перевірка ненадійна.',
+      few:
+          'У $count деталей є розриви в поверхні, тому для них перевірка ненадійна.',
+      one:
+          'У $count деталі є розриви в поверхні, тому для неї перевірка ненадійна.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'Глибина щонайменше $depth';
+  }
+
+  @override
+  String get assemblyPartsList => 'Список деталей';
+
+  @override
+  String get assemblyItem => 'Поз.';
+
+  @override
+  String get assemblyName => 'Назва';
+
+  @override
+  String get assemblyQuantity => 'Кількість';
+
+  @override
+  String get assemblySize => 'Габарити';
+
+  @override
+  String get assemblyCopyList => 'Копіювати як текст';
 }

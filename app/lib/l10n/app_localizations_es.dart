@@ -1525,4 +1525,162 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get viewPerspective => 'Perspectiva';
+
+  @override
+  String get assembly => 'Ensamblaje';
+
+  @override
+  String assemblyPart(int number) {
+    return 'Pieza $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'Este dibujo no tiene piezas 3D.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas',
+      many: '$count piezas',
+      one: '1 pieza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'Seleccionar';
+
+  @override
+  String get assemblyDrag => 'Arrastrar';
+
+  @override
+  String get assemblyFit => 'Encajar';
+
+  @override
+  String get assemblySelectHint =>
+      'Haga clic en las piezas para seleccionarlas. Mantenga pulsada la tecla Mayús para añadir más.';
+
+  @override
+  String get assemblyDragHint =>
+      'Arrastre una pieza para deslizarla por la cara por la que la toma.';
+
+  @override
+  String get assemblyFitFirst =>
+      'Haga clic en una cara, un agujero o una arista de la pieza que se va a mover.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'Haga clic en el lugar de otra pieza donde debe ir. Se moverá $part.';
+  }
+
+  @override
+  String get assemblyRefused =>
+      'No es posible junto con los encajes anteriores.';
+
+  @override
+  String get assemblyDistance => 'Distancia entre ambos';
+
+  @override
+  String get assemblyFlip => 'Invertir';
+
+  @override
+  String get assemblyNoneSelected => 'Ninguna pieza seleccionada';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas seleccionadas',
+      many: '$count piezas seleccionadas',
+      one: '1 pieza seleccionada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'Mover';
+
+  @override
+  String get assemblyAngle => 'Ángulo';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'Girar sobre $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'Girar';
+
+  @override
+  String get assemblyCopies => 'Copias en fila';
+
+  @override
+  String get assemblyCount => 'Número de copias';
+
+  @override
+  String get assemblySpacing => 'Separación';
+
+  @override
+  String get assemblyCopy => 'Copiar';
+
+  @override
+  String get assemblyCheck => 'Comprobar';
+
+  @override
+  String get assemblyClashes => 'Buscar interferencias';
+
+  @override
+  String get assemblyNoClash => 'Ninguna pieza se solapa.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pares de piezas se solapan',
+      many: '$count pares de piezas se solapan',
+      one: '1 par de piezas se solapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count piezas tienen huecos en su superficie, así que la comprobación no es segura para ellas.',
+      many:
+          '$count piezas tienen huecos en su superficie, así que la comprobación no es segura para ellas.',
+      one: '1 pieza tiene huecos en su superficie, así que la comprobación no es segura para ella.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'Al menos $depth de profundidad';
+  }
+
+  @override
+  String get assemblyPartsList => 'Lista de piezas';
+
+  @override
+  String get assemblyItem => 'N.º';
+
+  @override
+  String get assemblyName => 'Nombre';
+
+  @override
+  String get assemblyQuantity => 'Cantidad';
+
+  @override
+  String get assemblySize => 'Medidas totales';
+
+  @override
+  String get assemblyCopyList => 'Copiar como texto';
 }
