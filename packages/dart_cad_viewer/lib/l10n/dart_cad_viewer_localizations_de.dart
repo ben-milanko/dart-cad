@@ -2233,4 +2233,8 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
     );
     return '$_temp0 auf dem Layer Scan slice gezeichnet';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Blechteile werden nicht skaliert: ändern Sie stattdessen ihre Maße';
 }

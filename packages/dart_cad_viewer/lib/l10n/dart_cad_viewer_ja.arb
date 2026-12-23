@@ -638,5 +638,6 @@
   "keywordLevel": "水平",
   "keywordThickness": "厚さ",
   "noteScanNothingCut": "そこに線は見つかりません。別の高さか場所を試してください。",
-  "noteScanCut": "画層 Scan slice に輪郭を{count}個作図しました"
+  "noteScanCut": "画層 Scan slice に輪郭を{count}個作図しました",
+  "noteSheetMetalSize": "板金部品は尺度変更されません: 代わりに寸法を変更してください"
 }

@@ -2205,4 +2205,8 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String noteScanCut(int count) {
     return 'Контурів на шарі Scan slice: $count';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Деталі з листового металу не масштабуються: змініть їхні розміри';
 }

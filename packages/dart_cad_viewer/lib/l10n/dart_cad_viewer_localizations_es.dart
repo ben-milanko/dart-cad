@@ -2243,4 +2243,8 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
     );
     return '$_temp0 en la capa Scan slice';
   }
+
+  @override
+  String get noteSheetMetalSize =>
+      'Las piezas de chapa no se escalan: cambie sus medidas';
 }
