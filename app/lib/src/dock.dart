@@ -90,6 +90,11 @@ class _DockAreaState extends State<DockArea> {
   Rect? _fromRect;
   Offset _moved = Offset.zero;
 
+  /// The line or edge that lights up, as it can be dragged: the one held,
+  /// or else the one under the pointer.
+  final _lit = ValueNotifier<Object?>(null);
+  Object? _over, _held;
+
   DockLayout get _layout => widget.layout;
   Set<String> get _ids => {for (final p in widget.panels) p.id};
   DockPanel _panel(String id) => widget.panels.firstWhere((p) => p.id == id);
@@ -122,6 +127,7 @@ class _DockAreaState extends State<DockArea> {
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_dragKey);
+    _lit.dispose();
     super.dispose();
   }
 
@@ -357,7 +363,7 @@ class _DockAreaState extends State<DockArea> {
                       ? s.line.inflateXY(3, 0)
                       : s.line.inflateXY(0, 3),
                   key: ValueKey(('splitter', s.side, i)),
-                  _splitter(s),
+                  _splitter(s, (s.side, i)),
                 ),
               for (final MapEntry(key: group, value: r) in g.floats.entries)
                 _place(
@@ -401,34 +407,76 @@ class _DockAreaState extends State<DockArea> {
     );
   }
 
-  Widget _splitter(DockSplitter s) => MouseRegion(
-    cursor: s.movesSideways
-        ? SystemMouseCursors.resizeColumn
-        : SystemMouseCursors.resizeRow,
+  void _light({Object? over, Object? held}) {
+    _over = over;
+    _held = held;
+    _lit.value = held ?? over;
+  }
+
+  /// Something that changes a size when it is dragged. [id] is what [_lit]
+  /// calls it.
+  Widget _resizer(
+    Object id, {
+    required MouseCursor cursor,
+    required VoidCallback onStart,
+    required ValueChanged<Offset> onDrag,
+    VoidCallback? onDoubleTap,
+    Widget? child,
+  }) => MouseRegion(
+    cursor: cursor,
+    onEnter: (_) => _light(over: id, held: _held),
+    onExit: (_) => _light(over: _over == id ? null : _over, held: _held),
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       dragStartBehavior: DragStartBehavior.down,
       onPanStart: (_) {
-        _from = _geometry;
         _moved = Offset.zero;
+        _light(over: _over, held: id);
+        onStart();
       },
       onPanUpdate: (d) {
         _moved += _logical(d.delta);
-        _from?.drag(_layout, s, _moved);
+        onDrag(_moved);
         _layout.changing();
       },
-      onPanEnd: (_) => _layout.changed(),
-      // Back to the size it has at first.
-      onDoubleTap: () {
-        if (s.before == null) {
-          _layout.strip(s.side).size = null;
-        } else {
-          for (final g in _layout.strip(s.side).groups) {
-            g.share = null;
-          }
-        }
+      onPanEnd: (_) {
+        _light(over: _over);
         _layout.changed();
       },
+      onDoubleTap: onDoubleTap,
+      child: child,
+    ),
+  );
+
+  Widget _splitter(DockSplitter s, Object id) => _resizer(
+    id,
+    cursor: s.movesSideways
+        ? SystemMouseCursors.resizeColumn
+        : SystemMouseCursors.resizeRow,
+    onStart: () => _from = _geometry,
+    onDrag: (moved) => _from?.drag(_layout, s, moved),
+    // Back to the size it has at first.
+    onDoubleTap: () {
+      if (s.before == null) {
+        _layout.strip(s.side).size = null;
+      } else {
+        for (final g in _layout.strip(s.side).groups) {
+          g.share = null;
+        }
+      }
+      _layout.changed();
+    },
+    child: Center(
+      child: ValueListenableBuilder(
+        valueListenable: _lit,
+        builder: (context, lit, _) => AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          width: s.movesSideways ? 3 : double.infinity,
+          height: s.movesSideways ? double.infinity : 3,
+          color: Theme.of(context).colorScheme.primary
+              .withValues(alpha: lit == id ? 1 : 0),
+        ),
+      ),
     ),
   );
 
@@ -699,12 +747,39 @@ class _DockAreaState extends State<DockArea> {
             ),
           ),
         ),
-        if (!g.rolledUp)
+        if (!g.rolledUp) ...[
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ValueListenableBuilder(
+                valueListenable: _lit,
+                builder: (context, lit, _) {
+                  final (x, y) = switch (lit) {
+                    (final DockGroup of, final int x, final int y)
+                        when of == g =>
+                      (x, y),
+                    _ => (0, 0),
+                  };
+                  final line = BorderSide(color: scheme.primary, width: 2);
+                  return DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: BorderDirectional(
+                        start: x < 0 ? line : BorderSide.none,
+                        end: x > 0 ? line : BorderSide.none,
+                        top: y < 0 ? line : BorderSide.none,
+                        bottom: y > 0 ? line : BorderSide.none,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
           for (final (x, y) in const [
             (-1, 0), (1, 0), (0, -1), (0, 1), //
             (-1, -1), (1, -1), (-1, 1), (1, 1),
           ])
             _edge(g, r, x, y),
+        ],
       ],
     );
   }
@@ -719,7 +794,8 @@ class _DockAreaState extends State<DockArea> {
       bottom: y < 0 ? null : (y == 0 ? corner : 0),
       width: x == 0 ? null : (y == 0 ? width : corner),
       height: y == 0 ? null : (x == 0 ? width : corner),
-      child: MouseRegion(
+      child: _resizer(
+        (g, x, y),
         cursor: x == 0
             ? SystemMouseCursors.resizeUpDown
             : y == 0
@@ -727,39 +803,29 @@ class _DockAreaState extends State<DockArea> {
             : (x == y) != _mirrored
             ? SystemMouseCursors.resizeUpLeftDownRight
             : SystemMouseCursors.resizeUpRightDownLeft,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          dragStartBehavior: DragStartBehavior.down,
-          onPanStart: (_) {
-            _fromRect = _geometry.floats[g];
-            _moved = Offset.zero;
-          },
-          onPanUpdate: (d) {
-            final from = _fromRect;
-            if (from == null) return;
-            _moved += _logical(d.delta);
-            const least = Size(140, 60);
-            g.rect = Rect.fromLTRB(
-              x < 0
-                  ? math.min(from.left + _moved.dx, from.right - least.width)
-                  : from.left,
-              y < 0
-                  ? (from.top + _moved.dy).clamp(
-                      0,
-                      math.max(0, from.bottom - least.height),
-                    )
-                  : from.top,
-              x > 0
-                  ? math.max(from.right + _moved.dx, from.left + least.width)
-                  : from.right,
-              y > 0
-                  ? math.max(from.bottom + _moved.dy, from.top + least.height)
-                  : from.bottom,
-            );
-            _layout.changing();
-          },
-          onPanEnd: (_) => _layout.changed(),
-        ),
+        onStart: () => _fromRect = _geometry.floats[g],
+        onDrag: (moved) {
+          final from = _fromRect;
+          if (from == null) return;
+          const least = Size(140, 60);
+          g.rect = Rect.fromLTRB(
+            x < 0
+                ? math.min(from.left + moved.dx, from.right - least.width)
+                : from.left,
+            y < 0
+                ? (from.top + moved.dy).clamp(
+                    0,
+                    math.max(0, from.bottom - least.height),
+                  )
+                : from.top,
+            x > 0
+                ? math.max(from.right + moved.dx, from.left + least.width)
+                : from.right,
+            y > 0
+                ? math.max(from.bottom + moved.dy, from.top + least.height)
+                : from.bottom,
+          );
+        },
       ),
     );
   }
