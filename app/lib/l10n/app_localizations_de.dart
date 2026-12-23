@@ -2648,4 +2648,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get chamferSecond => 'Zweiter Abstand';
+
+  @override
+  String get toolThread => 'Gewinde';
+
+  @override
+  String get threadSize => 'Gewindegröße';
+
+  @override
+  String get threadPitch => 'Steigung';
+
+  @override
+  String get threadWhole => 'Ganze Länge';
+
+  @override
+  String get threadRemove => 'Gewinde entfernen';
 }

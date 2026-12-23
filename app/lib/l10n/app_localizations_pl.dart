@@ -2665,4 +2665,19 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get chamferSecond => 'Druga odległość';
+
+  @override
+  String get toolThread => 'Gwint';
+
+  @override
+  String get threadSize => 'Rozmiar gwintu';
+
+  @override
+  String get threadPitch => 'Skok';
+
+  @override
+  String get threadWhole => 'Cała długość';
+
+  @override
+  String get threadRemove => 'Usuń gwint';
 }

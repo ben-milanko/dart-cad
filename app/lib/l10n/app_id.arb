@@ -739,5 +739,10 @@
   "chamferTwo": "Dua jarak",
   "chamferAngle": "Jarak dan sudut",
   "chamferSwap": "Tukar sisi",
-  "chamferSecond": "Jarak kedua"
+  "chamferSecond": "Jarak kedua",
+  "toolThread": "Ulir",
+  "threadSize": "Ukuran ulir",
+  "threadPitch": "Jarak ulir",
+  "threadWhole": "Seluruh panjang",
+  "threadRemove": "Hapus ulir"
 }

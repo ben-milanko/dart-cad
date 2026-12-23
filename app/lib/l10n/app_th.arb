@@ -739,5 +739,10 @@
   "chamferTwo": "สองระยะ",
   "chamferAngle": "ระยะและมุม",
   "chamferSwap": "สลับด้าน",
-  "chamferSecond": "ระยะที่สอง"
+  "chamferSecond": "ระยะที่สอง",
+  "toolThread": "เกลียว",
+  "threadSize": "ขนาดเกลียว",
+  "threadPitch": "ระยะพิตช์",
+  "threadWhole": "ตลอดความยาว",
+  "threadRemove": "ลบเกลียว"
 }

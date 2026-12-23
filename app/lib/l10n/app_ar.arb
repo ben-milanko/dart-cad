@@ -739,5 +739,10 @@
   "chamferTwo": "مسافتان مختلفتان",
   "chamferAngle": "مسافة وزاوية",
   "chamferSwap": "تبديل الجانبين",
-  "chamferSecond": "المسافة الثانية"
+  "chamferSecond": "المسافة الثانية",
+  "toolThread": "سن لولبي",
+  "threadSize": "مقاس السن",
+  "threadPitch": "الخطوة",
+  "threadWhole": "الطول كاملاً",
+  "threadRemove": "إزالة السن اللولبي"
 }

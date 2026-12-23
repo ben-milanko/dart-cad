@@ -2670,4 +2670,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get chamferSecond => 'Друга відстань';
+
+  @override
+  String get toolThread => 'Різьба';
+
+  @override
+  String get threadSize => 'Розмір різьби';
+
+  @override
+  String get threadPitch => 'Крок';
+
+  @override
+  String get threadWhole => 'По всій довжині';
+
+  @override
+  String get threadRemove => 'Прибрати різьбу';
 }

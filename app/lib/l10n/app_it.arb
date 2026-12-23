@@ -739,5 +739,10 @@
   "chamferTwo": "Due distanze",
   "chamferAngle": "Distanza e angolo",
   "chamferSwap": "Scambia i lati",
-  "chamferSecond": "Seconda distanza"
+  "chamferSecond": "Seconda distanza",
+  "toolThread": "Filettatura",
+  "threadSize": "Misura filettatura",
+  "threadPitch": "Passo",
+  "threadWhole": "Tutta la lunghezza",
+  "threadRemove": "Rimuovi filettatura"
 }
