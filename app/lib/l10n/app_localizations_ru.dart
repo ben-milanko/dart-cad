@@ -1880,4 +1880,77 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'Не удалось показать файл в папке.';
+
+  @override
+  String get scanOpen => 'Открыть';
+
+  @override
+  String get scanUnits => 'Единицы в файле';
+
+  @override
+  String get scanUp => 'Верх';
+
+  @override
+  String scanSize(String size) {
+    return 'Размер: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString точки',
+      many: '$countString точек',
+      few: '$countString точки',
+      one: '$countString точка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString треугольника',
+      many: '$countString треугольников',
+      few: '$countString треугольника',
+      one: '$countString треугольник',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Точек слишком много, поэтому показана 1 из $countString.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Сжатые сканы LAZ открыть нельзя. Экспортируйте скан в LAS.';
+
+  @override
+  String get scanEmpty => 'В файле нет точек.';
+
+  @override
+  String get scanUnreadable =>
+      'Файл повреждён или это неизвестный DartCAD вид скана.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Храните этот скан в одной папке с чертежом: $files';
+  }
 }

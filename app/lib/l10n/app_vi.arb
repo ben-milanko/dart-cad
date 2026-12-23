@@ -510,5 +510,16 @@
   "saveCopies": "Lưu bản sao",
   "discardMany": "{count, plural, =1{Một tài liệu có các thay đổi chưa lưu.} other{{count} tài liệu có các thay đổi chưa lưu.}}",
   "showInFolder": "Hiển thị trong thư mục",
-  "couldNotShowInFolder": "Không thể hiển thị tệp trong thư mục."
+  "couldNotShowInFolder": "Không thể hiển thị tệp trong thư mục.",
+  "scanOpen": "Mở",
+  "scanUnits": "Đơn vị trong tệp",
+  "scanUp": "Hướng lên",
+  "scanSize": "Kích thước: {size}",
+  "scanPoints": "{count, plural, other{{count} điểm}}",
+  "scanTriangles": "{count, plural, other{{count} tam giác}}",
+  "scanThinned": "Có quá nhiều điểm nên chỉ hiển thị 1 trong {count}.",
+  "scanCompressed": "Không mở được bản quét LAZ nén. Hãy xuất bản quét dưới dạng LAS.",
+  "scanEmpty": "Tệp không có điểm nào.",
+  "scanUnreadable": "Tệp bị hỏng hoặc không phải loại bản quét mà DartCAD biết.",
+  "scanKeepBeside": "Giữ bản quét này trong cùng thư mục với bản vẽ: {files}"
 }

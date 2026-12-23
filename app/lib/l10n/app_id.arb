@@ -510,5 +510,16 @@
   "saveCopies": "Simpan salinan",
   "discardMany": "{count, plural, =1{Sebuah dokumen memiliki perubahan yang belum disimpan.} other{{count} dokumen memiliki perubahan yang belum disimpan.}}",
   "showInFolder": "Tampilkan di folder",
-  "couldNotShowInFolder": "Tidak dapat menampilkan file di foldernya."
+  "couldNotShowInFolder": "Tidak dapat menampilkan file di foldernya.",
+  "scanOpen": "Buka",
+  "scanUnits": "Satuan dalam file",
+  "scanUp": "Atas",
+  "scanSize": "Ukuran: {size}",
+  "scanPoints": "{count, plural, other{{count} titik}}",
+  "scanTriangles": "{count, plural, other{{count} segitiga}}",
+  "scanThinned": "Titiknya terlalu banyak, jadi hanya 1 dari {count} yang ditampilkan.",
+  "scanCompressed": "Pindaian LAZ terkompresi tidak dapat dibuka. Ekspor sebagai LAS.",
+  "scanEmpty": "Tidak ada titik di dalamnya.",
+  "scanUnreadable": "File rusak atau bukan jenis pindaian yang dikenal DartCAD.",
+  "scanKeepBeside": "Simpan pindaian ini di folder yang sama dengan gambar: {files}"
 }

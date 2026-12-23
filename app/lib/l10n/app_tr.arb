@@ -510,5 +510,16 @@
   "saveCopies": "Kopyaları kaydet",
   "discardMany": "{count, plural, =1{Bir belgede kaydedilmemiş değişiklikler var.} other{{count} belgede kaydedilmemiş değişiklikler var.}}",
   "showInFolder": "Klasörde göster",
-  "couldNotShowInFolder": "Dosya klasöründe gösterilemedi."
+  "couldNotShowInFolder": "Dosya klasöründe gösterilemedi.",
+  "scanOpen": "Aç",
+  "scanUnits": "Dosyadaki birimler",
+  "scanUp": "Yukarı",
+  "scanSize": "Boyut: {size}",
+  "scanPoints": "{count, plural, =1{1 nokta} other{{count} nokta}}",
+  "scanTriangles": "{count, plural, =1{1 üçgen} other{{count} üçgen}}",
+  "scanThinned": "Çok fazla nokta var, bu yüzden her {count} noktadan 1’i gösteriliyor.",
+  "scanCompressed": "Sıkıştırılmış LAZ taramaları açılamaz. LAS olarak dışa aktarın.",
+  "scanEmpty": "İçinde nokta yok.",
+  "scanUnreadable": "Dosya hasarlı veya DartCAD’in bildiği bir tarama türü değil.",
+  "scanKeepBeside": "Bu taramayı çizimle aynı klasörde tutun: {files}"
 }

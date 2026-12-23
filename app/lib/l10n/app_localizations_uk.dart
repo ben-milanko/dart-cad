@@ -1882,4 +1882,77 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'Не вдалося показати файл у папці.';
+
+  @override
+  String get scanOpen => 'Відкрити';
+
+  @override
+  String get scanUnits => 'Одиниці у файлі';
+
+  @override
+  String get scanUp => 'Верх';
+
+  @override
+  String scanSize(String size) {
+    return 'Розмір: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString точки',
+      many: '$countString точок',
+      few: '$countString точки',
+      one: '$countString точка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString трикутника',
+      many: '$countString трикутників',
+      few: '$countString трикутники',
+      one: '$countString трикутник',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Точок забагато, тому показано 1 з $countString.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Стиснені скани LAZ відкрити не можна. Експортуйте скан у LAS.';
+
+  @override
+  String get scanEmpty => 'У файлі немає точок.';
+
+  @override
+  String get scanUnreadable =>
+      'Файл пошкоджено або це невідомий DartCAD вид скану.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Зберігайте цей скан в одній папці з кресленням: $files';
+  }
 }

@@ -1813,4 +1813,69 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get couldNotShowInFolder => 'ファイルをフォルダーに表示できませんでした。';
+
+  @override
+  String get scanOpen => '開く';
+
+  @override
+  String get scanUnits => 'ファイルの単位';
+
+  @override
+  String get scanUp => '上方向';
+
+  @override
+  String scanSize(String size) {
+    return 'サイズ: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 個の三角形',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '点が多すぎるため、$countString 点につき 1 点を表示しています。';
+  }
+
+  @override
+  String get scanCompressed => '圧縮された LAZ スキャンは開けません。LAS として書き出してください。';
+
+  @override
+  String get scanEmpty => '点が含まれていません。';
+
+  @override
+  String get scanUnreadable => 'ファイルが破損しているか、DartCAD が対応していない種類のスキャンです。';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'このスキャンを図面と同じフォルダーに置いてください: $files';
+  }
 }

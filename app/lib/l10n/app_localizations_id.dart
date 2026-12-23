@@ -1847,4 +1847,71 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get couldNotShowInFolder =>
       'Tidak dapat menampilkan file di foldernya.';
+
+  @override
+  String get scanOpen => 'Buka';
+
+  @override
+  String get scanUnits => 'Satuan dalam file';
+
+  @override
+  String get scanUp => 'Atas';
+
+  @override
+  String scanSize(String size) {
+    return 'Ukuran: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString titik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString segitiga',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Titiknya terlalu banyak, jadi hanya 1 dari $countString yang ditampilkan.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Pindaian LAZ terkompresi tidak dapat dibuka. Ekspor sebagai LAS.';
+
+  @override
+  String get scanEmpty => 'Tidak ada titik di dalamnya.';
+
+  @override
+  String get scanUnreadable =>
+      'File rusak atau bukan jenis pindaian yang dikenal DartCAD.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Simpan pindaian ini di folder yang sama dengan gambar: $files';
+  }
 }

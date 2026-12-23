@@ -510,5 +510,16 @@
   "saveCopies": "儲存副本",
   "discardMany": "{count, plural, =1{有一份文件有未儲存的變更。} other{有 {count} 份文件有未儲存的變更。}}",
   "showInFolder": "在資料夾中顯示",
-  "couldNotShowInFolder": "無法在資料夾中顯示該檔案。"
+  "couldNotShowInFolder": "無法在資料夾中顯示該檔案。",
+  "scanOpen": "開啟",
+  "scanUnits": "檔案中的單位",
+  "scanUp": "向上",
+  "scanSize": "尺寸：{size}",
+  "scanPoints": "{count, plural, other{{count} 個點}}",
+  "scanTriangles": "{count, plural, other{{count} 個三角形}}",
+  "scanThinned": "點太多，因此每 {count} 個點顯示 1 個。",
+  "scanCompressed": "無法開啟壓縮的 LAZ 掃描。請匯出為 LAS。",
+  "scanEmpty": "檔案中沒有點。",
+  "scanUnreadable": "檔案已損毀，或不是 DartCAD 支援的掃描類型。",
+  "scanKeepBeside": "請將此掃描與圖面放在同一資料夾中：{files}"
 }

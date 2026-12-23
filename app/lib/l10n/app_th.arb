@@ -510,5 +510,16 @@
   "saveCopies": "บันทึกสำเนา",
   "discardMany": "{count, plural, =1{เอกสารมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก} other{เอกสาร {count} รายการมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก}}",
   "showInFolder": "แสดงในโฟลเดอร์",
-  "couldNotShowInFolder": "ไม่สามารถแสดงไฟล์ในโฟลเดอร์ได้"
+  "couldNotShowInFolder": "ไม่สามารถแสดงไฟล์ในโฟลเดอร์ได้",
+  "scanOpen": "เปิด",
+  "scanUnits": "หน่วยในไฟล์",
+  "scanUp": "ทิศขึ้น",
+  "scanSize": "ขนาด: {size}",
+  "scanPoints": "{count, plural, other{{count} จุด}}",
+  "scanTriangles": "{count, plural, other{{count} สามเหลี่ยม}}",
+  "scanThinned": "มีจุดมากเกินไป จึงแสดง 1 จุดจากทุก {count} จุด",
+  "scanCompressed": "เปิดสแกน LAZ ที่บีบอัดไม่ได้ ให้ส่งออกเป็น LAS",
+  "scanEmpty": "ไม่มีจุดในไฟล์",
+  "scanUnreadable": "ไฟล์เสียหายหรือไม่ใช่สแกนชนิดที่ DartCAD รู้จัก",
+  "scanKeepBeside": "เก็บสแกนนี้ไว้ในโฟลเดอร์เดียวกับแบบ: {files}"
 }

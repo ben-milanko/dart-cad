@@ -510,5 +510,16 @@
   "saveCopies": "Kopieën opslaan",
   "discardMany": "{count, plural, =1{Een document heeft niet-opgeslagen wijzigingen.} other{{count} documenten hebben niet-opgeslagen wijzigingen.}}",
   "showInFolder": "In map weergeven",
-  "couldNotShowInFolder": "Kan het bestand niet in de map weergeven."
+  "couldNotShowInFolder": "Kan het bestand niet in de map weergeven.",
+  "scanOpen": "Openen",
+  "scanUnits": "Eenheden in het bestand",
+  "scanUp": "Boven",
+  "scanSize": "Afmetingen: {size}",
+  "scanPoints": "{count, plural, =1{1 punt} other{{count} punten}}",
+  "scanTriangles": "{count, plural, =1{1 driehoek} other{{count} driehoeken}}",
+  "scanThinned": "Er zijn te veel punten, dus 1 op de {count} wordt getoond.",
+  "scanCompressed": "Gecomprimeerde LAZ-scans kunnen niet worden geopend. Exporteer de scan als LAS.",
+  "scanEmpty": "Er staan geen punten in.",
+  "scanUnreadable": "Het bestand is beschadigd of geen soort scan die DartCAD kent.",
+  "scanKeepBeside": "Bewaar deze scan in dezelfde map als de tekening: {files}"
 }

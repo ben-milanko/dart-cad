@@ -510,5 +510,16 @@
   "saveCopies": "Save copies",
   "discardMany": "{count, plural, =1{A document has unsaved changes.} other{{count} documents have unsaved changes.}}",
   "showInFolder": "Show in folder",
-  "couldNotShowInFolder": "Could not show the file in its folder."
+  "couldNotShowInFolder": "Could not show the file in its folder.",
+  "scanOpen": "Open",
+  "scanUnits": "Units in the file",
+  "scanUp": "Up",
+  "scanSize": "Size: {size}",
+  "scanPoints": "{count, plural, =1{1 point} other{{count} points}}",
+  "scanTriangles": "{count, plural, =1{1 triangle} other{{count} triangles}}",
+  "scanThinned": "There are too many points, so 1 in {count} is shown.",
+  "scanCompressed": "Compressed LAZ scans can’t be opened. Export it as LAS.",
+  "scanEmpty": "There are no points in it.",
+  "scanUnreadable": "It is damaged, or not a kind of scan DartCAD knows.",
+  "scanKeepBeside": "Keep this scan in the same folder as the drawing: {files}"
 }

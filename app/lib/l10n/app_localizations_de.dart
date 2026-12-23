@@ -1864,4 +1864,73 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get couldNotShowInFolder =>
       'Die Datei konnte nicht in ihrem Ordner angezeigt werden.';
+
+  @override
+  String get scanOpen => 'Öffnen';
+
+  @override
+  String get scanUnits => 'Einheiten in der Datei';
+
+  @override
+  String get scanUp => 'Oben';
+
+  @override
+  String scanSize(String size) {
+    return 'Größe: $size';
+  }
+
+  @override
+  String scanPoints(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Punkte',
+      one: '1 Punkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanTriangles(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Dreiecke',
+      one: '1 Dreieck',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanThinned(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Es sind zu viele Punkte, daher wird 1 von $countString angezeigt.';
+  }
+
+  @override
+  String get scanCompressed =>
+      'Komprimierte LAZ-Scans können nicht geöffnet werden. Exportieren Sie den Scan als LAS.';
+
+  @override
+  String get scanEmpty => 'Die Datei enthält keine Punkte.';
+
+  @override
+  String get scanUnreadable =>
+      'Die Datei ist beschädigt oder keine Art von Scan, die DartCAD kennt.';
+
+  @override
+  String scanKeepBeside(String files) {
+    return 'Bewahren Sie diesen Scan im selben Ordner wie die Zeichnung auf: $files';
+  }
 }
