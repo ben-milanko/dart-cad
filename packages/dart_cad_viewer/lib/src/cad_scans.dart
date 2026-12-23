@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_scan/cad_scan.dart';
 import 'package:cad_solid/cad_solid.dart' show PartSource, unitsPerMm;
@@ -128,6 +129,23 @@ CadDrawing scanDrawing(String file, CadScan scan, CadScanSetup setup) {
       ),
     ],
   );
+}
+
+/// The flat surface [hit] is on, by a point of it and which way it faces, in
+/// the coordinates of the drawing. For a scan it is made of all the points
+/// around, so it is far more exact than any one of them. Null where it
+/// isn't flat, and for a line.
+(CadVec3, CadVec3)? surfaceOf(CadSceneHit hit) {
+  if (hit.item.primitive case CadScanSkin(:final scan, :final matrix)) {
+    final found = flatSurfaceAt(scan, matrix.inverted().map(hit.point));
+    if (found == null) return null;
+    // Where it was asked, on the plane.
+    final at = matrix.inverted().map(hit.point);
+    final on = at - found.normal * found.heightOf(at);
+    return (matrix.map(on), matrix.mapVector(found.normal).normalized());
+  }
+  final n = hit.normal;
+  return n == null ? null : (hit.point, n);
 }
 
 /// The file of the scan [block] shows; null when it shows none.

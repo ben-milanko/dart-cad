@@ -677,10 +677,10 @@ class _ViewerPageState extends State<ViewerPage> {
         ..showLineweights = _lastDrawing?.controller?.showLineweights ?? true
         ..copyAidsFrom(_lastDrawing?.controller);
 
-  /// What is only done in the plan: picking points, measuring, finding text,
-  /// and anything on a sheet or in a block.
+  /// What is only done in the plan: finding text, and anything on a sheet or
+  /// in a block.
   bool _needsPlan(CadViewController c) =>
-      c.finding || c.space is! CadModelSpace || c.tool == CadTool.measure;
+      c.finding || c.space is! CadModelSpace;
 
   /// Shows model space in space, at first just as the plan does. Null when
   /// something is going on that needs the plan.
@@ -690,7 +690,9 @@ class _ViewerPageState extends State<ViewerPage> {
     final tab = _tab!;
     final scene = tab.lastScene ??= CadSceneController(c);
     scene.lookAsPlan();
-    if (c.command == null) c.tool = c.defaultTool;
+    if (c.command == null && c.tool != CadTool.measure) {
+      c.tool = c.defaultTool;
+    }
     setState(() {
       tab.scene = scene;
     });
@@ -3453,10 +3455,12 @@ class _ToolHint extends StatelessWidget {
           CadTool.pan || CadTool.select => null,
           CadTool.zoomWindow => l.hintDragZoomBox,
           CadTool.measure when m != null =>
-            '${c.formatMeasurement(m.distance)}   '
-                'Δx ${c.formatMeasurement(m.dx)}   '
-                'Δy ${c.formatMeasurement(m.dy)}   '
-                '${c.formatAngle(m.angleDegrees)}',
+            c.lens != null
+                ? c.measurementText(m)
+                : '${c.formatMeasurement(m.distance)}   '
+                      'Δx ${c.formatMeasurement(m.dx)}   '
+                      'Δy ${c.formatMeasurement(m.dy)}   '
+                      '${c.formatAngle(m.angleDegrees)}',
           CadTool.measure when c.measureFrom != null =>
             touch ? l.hintMeasureSecondTap : l.hintMeasureSecondClick,
           CadTool.measure =>
