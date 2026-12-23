@@ -265,6 +265,38 @@ void main() {
         expect(await compare(style, marks: marks), lessThan(without + 0.1));
       }
 
+      // Cut open, so that the inside shows.
+      final cut = scene.cutBy(
+        CadSceneCut(
+          _far + const CadVec3(30, 12, 20),
+          const CadVec3(0.1, -1, 0.2).normalized(),
+        ),
+      );
+      expect(cut.faceCount, greaterThan(20));
+      for (final style in [style, CadViewStyle.xRay]) {
+        final a = CadSceneRenderer(cut)
+            .render(_view(cut, 2), _w * 2, _h * 2, style: style, lineWidth: 2);
+        final image = drawer.draw(
+          SceneShot(
+            scene: cut,
+            view: _view(cut, 1),
+            width: _w,
+            height: _h,
+            look: 0,
+            style: style,
+          ),
+        );
+        if (Platform.environment['GPU_PICTURES'] case final dir?) {
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          File('$dir/${style.name}-cut.png')
+              .writeAsBytesSync(png!.buffer.asUint8List());
+        }
+        final b = (await image.toByteData())!.buffer.asUint8List();
+        image.dispose();
+        final small = CadSceneRenderer.halved(a.pixels, _w, _h);
+        expect(_differ(small, b), lessThan(0.7), reason: 'cut, ${style.name}');
+      }
+
       // A part shown another way than the scene has it, and then another.
       final place = scene.itemsOf(drawing.modelSpace[1]).first.place!;
       expect(place.insert.block, 'B');

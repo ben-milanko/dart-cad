@@ -190,6 +190,7 @@ enum CadGlyph {
   loft,
   ruledShell,
   pressPull,
+  cutView,
   union,
   subtract,
   intersect,
