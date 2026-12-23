@@ -2652,4 +2652,22 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get linkSelf => 'Креслення не може посилатися саме на себе.';
+
+  @override
+  String get chamferBy => 'Розмір за';
+
+  @override
+  String get chamferEqual => 'Рівні відстані';
+
+  @override
+  String get chamferTwo => 'Дві відстані';
+
+  @override
+  String get chamferAngle => 'Відстань і кут';
+
+  @override
+  String get chamferSwap => 'Поміняти сторони';
+
+  @override
+  String get chamferSecond => 'Друга відстань';
 }

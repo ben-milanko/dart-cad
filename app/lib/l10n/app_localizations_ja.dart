@@ -2556,4 +2556,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get linkSelf => '図面自身は参照できません。';
+
+  @override
+  String get chamferBy => 'サイズの指定';
+
+  @override
+  String get chamferEqual => '等距離';
+
+  @override
+  String get chamferTwo => '2 つの距離';
+
+  @override
+  String get chamferAngle => '距離と角度';
+
+  @override
+  String get chamferSwap => '側を入れ替え';
+
+  @override
+  String get chamferSecond => '2 番目の距離';
 }

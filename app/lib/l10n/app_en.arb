@@ -3379,5 +3379,29 @@
   "linkSelf": "A drawing can’t show itself.",
   "@linkSelf": {
     "description": "Notice when the drawing itself is picked as an external reference."
+  },
+  "chamferBy": "Size by",
+  "@chamferBy": {
+    "description": "Label of a choice in a panel: how the size of a chamfer on a solid is given. The choices are Equal distances, Two distances, and Distance and angle."
+  },
+  "chamferEqual": "Equal distances",
+  "@chamferEqual": {
+    "description": "Choice for a chamfer: the same distance along both faces."
+  },
+  "chamferTwo": "Two distances",
+  "@chamferTwo": {
+    "description": "Choice for a chamfer: another distance along each of the two faces."
+  },
+  "chamferAngle": "Distance and angle",
+  "@chamferAngle": {
+    "description": "Choice for a chamfer: a distance along one face, and the angle of the cut to that face."
+  },
+  "chamferSwap": "Swap sides",
+  "@chamferSwap": {
+    "description": "Button and menu item: measures the first distance of a chamfer along the other face."
+  },
+  "chamferSecond": "Second distance",
+  "@chamferSecond": {
+    "description": "Size of a chamfer: how far it is cut back along the second face."
   }
 }

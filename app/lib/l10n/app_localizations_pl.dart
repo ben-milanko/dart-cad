@@ -2647,4 +2647,22 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get linkSelf => 'Rysunek nie może pokazywać sam siebie.';
+
+  @override
+  String get chamferBy => 'Rozmiar przez';
+
+  @override
+  String get chamferEqual => 'Równe odległości';
+
+  @override
+  String get chamferTwo => 'Dwie odległości';
+
+  @override
+  String get chamferAngle => 'Odległość i kąt';
+
+  @override
+  String get chamferSwap => 'Zamień strony';
+
+  @override
+  String get chamferSecond => 'Druga odległość';
 }

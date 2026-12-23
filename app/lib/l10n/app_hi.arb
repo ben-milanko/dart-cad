@@ -733,5 +733,11 @@
   "linksReloaded": "फिर से लोड किया गया: {names}",
   "linksNotFound": "लोड न हुई संदर्भ फ़ाइलें: {names}",
   "linksShow": "दिखाएँ",
-  "linkSelf": "ड्रॉइंग स्वयं को नहीं दिखा सकती।"
+  "linkSelf": "ड्रॉइंग स्वयं को नहीं दिखा सकती।",
+  "chamferBy": "आकार का आधार",
+  "chamferEqual": "बराबर दूरियाँ",
+  "chamferTwo": "दो दूरियाँ",
+  "chamferAngle": "दूरी और कोण",
+  "chamferSwap": "पक्ष बदलें",
+  "chamferSecond": "दूसरी दूरी"
 }

@@ -4537,6 +4537,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A drawing can’t show itself.'**
   String get linkSelf;
+
+  /// Label of a choice in a panel: how the size of a chamfer on a solid is given. The choices are Equal distances, Two distances, and Distance and angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Size by'**
+  String get chamferBy;
+
+  /// Choice for a chamfer: the same distance along both faces.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal distances'**
+  String get chamferEqual;
+
+  /// Choice for a chamfer: another distance along each of the two faces.
+  ///
+  /// In en, this message translates to:
+  /// **'Two distances'**
+  String get chamferTwo;
+
+  /// Choice for a chamfer: a distance along one face, and the angle of the cut to that face.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance and angle'**
+  String get chamferAngle;
+
+  /// Button and menu item: measures the first distance of a chamfer along the other face.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap sides'**
+  String get chamferSwap;
+
+  /// Size of a chamfer: how far it is cut back along the second face.
+  ///
+  /// In en, this message translates to:
+  /// **'Second distance'**
+  String get chamferSecond;
 }
 
 class _AppLocalizationsDelegate
