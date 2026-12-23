@@ -137,7 +137,7 @@ void main() {
   for (final (kind, text, name, command) in [
     ('a SAT', _sat(), 'sheet.sat', 'ACISIN'),
     ('an IGES', _iges(), 'sheet.igs', 'IGESIMPORT'),
-  ])
+  ]) {
     testWidgets('$kind file is added and opens too', (t) async {
       final file = File('${folder.path}/$name')..writeAsStringSync(text);
       await open(t, file.readAsBytesSync());
@@ -153,6 +153,7 @@ void main() {
       expect(c.drawing.blocks.keys, contains('sheet'));
       await drain(t);
     });
+  }
 
   testWidgets('says when there is nothing in one', (t) async {
     await open(t, utf8.encode('ISO-10303-21;\nDATA;\nENDSEC;\n'));
