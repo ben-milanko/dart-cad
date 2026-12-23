@@ -19,11 +19,30 @@ class CadDefinitions {
   final List<CadDimStyle> dimStyles;
 }
 
+/// What pasting has to know of the designs that blocks hold, which are closed
+/// to this package.
+abstract class CadDesigns {
+  const CadDesigns();
+
+  /// Whether [block] is a part: pasting one gives a part of its own, and
+  /// changing that leaves the one it was copied from as it is.
+  bool isPart(CadBlock block);
+
+  /// The id of the design in [source], or null when it has none.
+  String? idOf(String source);
+
+  String newId();
+
+  /// [source] with the ids that are keys of [ids], its own and those it
+  /// names, exchanged for their values.
+  String withIds(String source, Map<String, String> ids);
+}
+
 /// Entities copied from a drawing, with the blocks, layers, linetypes and
 /// text styles they use, so they can be pasted into another one. Later
 /// edits to the source don't change it.
 class CadClipboard {
-  CadClipboard(CadDrawing source, Iterable<CadEntity> entities)
+  CadClipboard(CadDrawing source, Iterable<CadEntity> entities, {this.base})
     : entities = List.unmodifiable(entities),
       _layers = _byName(source.layers.values, (l) => l.name),
       _linetypes = _byName(source.linetypes.values, (l) => l.name),
@@ -54,6 +73,9 @@ class CadClipboard {
 
   final List<CadEntity> entities;
 
+  /// The point they are held by when pasted, if one was chosen.
+  final CadVec3? base;
+
   /// The arrowhead blocks [s] names, by code.
   static Map<int, String> _arrowBlocks(CadDimStyle s) => {
     for (var code = CadDimVar.leaderBlock; code <= CadDimVar.block2; code++)
@@ -77,7 +99,15 @@ class CadClipboard {
   /// AutoCAD, except for anonymous blocks (`*D1`): those names are only
   /// unique within a drawing, so another block of that name means the
   /// pasted one is renamed.
-  (List<CadEntity>, CadDefinitions) pasteInto(CadDrawing target) {
+  ///
+  /// With [designs], neither do parts: two drawings may well both have a
+  /// PART1. Those among [entities] themselves become parts of their own when
+  /// [target] still shows the original, as copies in nanoCAD are; after a
+  /// cut it is the same part again.
+  (List<CadEntity>, CadDefinitions) pasteInto(
+    CadDrawing target, {
+    CadDesigns? designs,
+  }) {
     final names = <String, String>{};
     final added = <String>{};
     final blocks = <CadBlock>[];
@@ -124,32 +154,67 @@ class CadClipboard {
       }
     }
 
+    /// PART1 to PART2, TRAY to TRAY_2. Longer numbers can be sizes.
+    String another(String name) {
+      final m = _numbered.firstMatch(name);
+      final stem = m?[1] ?? '${name}_';
+      for (var i = m == null ? 2 : int.parse(m[2]!) + 1; ; i++) {
+        final next = '$stem$i';
+        // Nor one that is still to come along.
+        if (!taken(next) && !_blocks.containsKey(next.toUpperCase())) {
+          return next;
+        }
+      }
+    }
+
+    late final shown = {
+      for (final es in [
+        target.modelSpace,
+        for (final b in target.blocks.values) b.entities,
+      ])
+        for (final e in es)
+          if (e is CadInsert) e.block.toUpperCase(),
+    };
+    late final ids = {
+      for (final b in target.blocks.values)
+        if (b.source case final s?) ?designs?.idOf(s),
+    };
+    final renewed = <String, String>{};
+
     late final CadEntity Function(CadEntity) bring;
 
-    String place(String name) {
+    String place(String name, {bool alone = false}) {
       final key = name.toUpperCase();
       if (names[key] case final done?) return done;
       final block = _blocks[key];
       if (block == null) return name;
       final own = target.block(name);
-      if (own != null && (!block.isAnonymous || identical(own, block))) {
+      final part = designs?.isPart(block) ?? false;
+      final same =
+          identical(own, block) ||
+          block.source != null && block.source == own?.source;
+      if (own != null &&
+          (part
+              ? same && !(alone && shown.contains(key))
+              : !block.isAnonymous || identical(own, block))) {
         return names[key] = own.name;
       }
-      final as = taken(block.name) ? unused(block.name) : block.name;
+      final as = !taken(block.name)
+          ? block.name
+          : block.isAnonymous
+          ? unused(block.name)
+          : another(block.name);
+      if (block.source case final s? when part) {
+        final id = designs!.idOf(s);
+        if (id != null && ids.contains(id)) renewed[id] ??= designs.newId();
+      }
       names[key] = as;
       added.add(as.toUpperCase());
       blocks.add(
-        CadBlock(
-          as,
-          basePoint: block.basePoint,
+        _blockLike(
+          block,
+          name: as,
           entities: [for (final e in block.entities) bring(e)],
-          isXref: block.isXref,
-          isOverlay: block.isOverlay,
-          xrefPath: block.xrefPath,
-          fromXref: block.fromXref,
-          readSurfaces: block.readSurfaces,
-          readHistory: block.readHistory,
-          source: block.source,
         ),
       );
       return as;
@@ -194,11 +259,26 @@ class CadClipboard {
       return e;
     };
 
+    if (designs != null) {
+      for (final e in entities) {
+        if (e is! CadInsert) continue;
+        final block = _blocks[e.block.toUpperCase()];
+        if (block != null && designs.isPart(block)) place(e.block, alone: true);
+      }
+    }
     final out = linkCopies(entities, [for (final e in entities) bring(e)]);
     return (
       out,
       CadDefinitions(
-        blocks: blocks,
+        blocks: renewed.isEmpty
+            ? blocks
+            : [
+                for (final b in blocks)
+                  if (b.source case final s?)
+                    _blockLike(b, source: designs!.withIds(s, renewed))
+                  else
+                    b,
+              ],
         layers: [...layers.values],
         linetypes: [...linetypes.values],
         textStyles: [...textStyles.values],
@@ -207,6 +287,26 @@ class CadClipboard {
     );
   }
 
+  static CadBlock _blockLike(
+    CadBlock b, {
+    String? name,
+    List<CadEntity>? entities,
+    String? source,
+  }) => CadBlock(
+    name ?? b.name,
+    basePoint: b.basePoint,
+    entities: entities ?? b.entities,
+    isXref: b.isXref,
+    isOverlay: b.isOverlay,
+    xrefPath: b.xrefPath,
+    fromXref: b.fromXref,
+    readSurfaces: b.readSurfaces,
+    readHistory: b.readHistory,
+    source: source ?? b.source,
+    scan: b.scan,
+  );
+
+  static final _numbered = RegExp(r'^(PART(?=\d+$)|.*_(?=\d\d?$))(\d+)$');
   static final _anonymous = RegExp(r'^\*([A-Za-z])\d*$');
 }
 

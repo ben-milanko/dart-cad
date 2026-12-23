@@ -130,6 +130,13 @@ Map<String, ShapeSize> sizesOf(SheetShape shape) => switch (shape) {
   HoleShape(:final outline) => _loop(outline, HoleShape.new),
   FormShape(:final form) => _form(form),
   FoldShape(:final fold) => _fold(fold),
+  CutShape(:final cut) => {
+    for (final MapEntry(key: name, :value) in cut.solid.numbers.entries)
+      name: ShapeSize(
+        value,
+        (v) => CutShape(SheetCut(cut.solid.withNumber(name, v))),
+      ),
+  },
   _ => const {},
 };
 

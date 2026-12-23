@@ -5,13 +5,14 @@ import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
-import 'filter_dropdown.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
+import 'filter_dropdown.dart';
 import 'lasercut.dart';
 import 'named_sizes.dart';
 import 'part_widgets.dart';
@@ -20,6 +21,7 @@ import 'sheet_metal_model.dart';
 import 'sheet_toolbar.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
+import 'solids_page.dart';
 import 'workshop_drawing.dart';
 
 /// Extension of a saved sheet metal part.
@@ -390,6 +392,38 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
     if (mounted) setState(() => _problem = problem);
   }
 
+  /// What a right-click in the view offers: what can go on the edge it is
+  /// on, or else in the selected piece, and what can be done to the
+  /// selected step.
+  List<Widget> _contextItems(Offset at) {
+    // A tool that waited for an edge would take this one.
+    if (_tool != null) setState(() => _tool = null);
+    final edge = _view.edgeAt(at);
+    _view.selected = edge;
+    final step = _m.step;
+    return [
+      for (final t
+          in edge != null
+              ? const [
+                  SheetTool.flange,
+                  SheetTool.hem,
+                  SheetTool.jog,
+                  SheetTool.bend,
+                ]
+              : const [
+                  SheetTool.sketch,
+                  SheetTool.roundHole,
+                  SheetTool.rectangularHole,
+                  SheetTool.roundStamp,
+                  SheetTool.rectangularStamp,
+                  SheetTool.louvre,
+                ])
+        CadMenuItem(t.label(_l), () => _use(t), icon: t.icon),
+      const CadMenuDivider(),
+      ...sheetStepItems(context, _m, step, all: _m.wholeGroup),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = _l;
@@ -402,9 +436,22 @@ class _SheetMetalPageState extends State<SheetMetalPage> {
       onRedo: _m.canRedo ? _m.redo : null,
       keeps: widget.onSave != null,
       onSave: _saveDrawing,
+      onOpen: _openPart,
+      contextItems: _contextItems,
       menu: [
-        PartMenuItem(Icons.folder_open, l.sheetOpenPart, _openPart),
-        PartMenuItem(Icons.save_outlined, l.partSaveFile, _savePart),
+        PartMenuItem(
+          Icons.folder_open,
+          l.sheetOpenPart,
+          _openPart,
+          shortcut: LogicalKeyboardKey.keyO,
+        ),
+        PartMenuItem(
+          Icons.save_outlined,
+          l.partSaveFile,
+          _savePart,
+          // With a drawing to keep it in, the keys save that.
+          shortcut: widget.onSave == null ? LogicalKeyboardKey.keyS : null,
+        ),
         const Divider(height: 1),
         PartMenuItem(Icons.architecture, l.workshopDrawingMenu, _draw),
         PartMenuItem(Icons.add_to_photos_outlined, l.sheetPlaceFlat, _place),
@@ -543,11 +590,10 @@ class _Panel extends StatelessWidget {
               size: 'width',
               of: base,
             ),
-            OnOffTile(
-              dense: true,
-              title: Text(l.sheetProfileFlip),
-              value: p.flip,
-              onChanged: (v) => m.change((part) => part.withProfile(flip: v)),
+            PanelToggle(
+              l.sheetProfileFlip,
+              p.flip,
+              (v) => m.change((part) => part.withProfile(flip: v)),
             ),
           ],
           header(l.sheetHistory),
@@ -567,6 +613,17 @@ class _Panel extends StatelessWidget {
               ),
               FoldShape(:final fold) => _bend(l, fold, field, row),
               FormShape(:final form) => _form(context, form, field, row),
+              CutShape(:final cut) => solidFields(
+                context,
+                cut.solid,
+                (label, name, value) => field(
+                  label,
+                  value,
+                  (v) => m.updateCut(cut.solid.withNumber(name, v)),
+                  key: step.id,
+                  size: name,
+                ),
+              ),
               UnfoldShape() || OtherShape() => _named(step, number, row),
             },
           ),
@@ -969,11 +1026,10 @@ class _Panel extends StatelessWidget {
         ),
       ),
       if (form is SheetStamp)
-        OnOffTile(
-          dense: true,
-          title: Text(l.sheetOpenBottom),
-          value: form.open,
-          onChanged: (v) => m.updateForm((_) => form.copyWith(open: v)),
+        PanelToggle(
+          l.sheetOpenBottom,
+          form.open,
+          (v) => m.updateForm((_) => form.copyWith(open: v)),
         ),
     ];
   }
@@ -1040,11 +1096,10 @@ class _Panel extends StatelessWidget {
         l.sheetDirection,
         _upOrDown(l, f.down, (v) => m.updateBend((_) => f.copyWith(down: v))),
       ),
-      OnOffTile(
-        dense: true,
-        title: Text(l.sheetUnbend),
-        value: f.unbent,
-        onChanged: (v) => m.updateBend((_) => f.copyWith(unbent: v)),
+      PanelToggle(
+        l.sheetUnbend,
+        f.unbent,
+        (v) => m.updateBend((_) => f.copyWith(unbent: v)),
       ),
     ];
   }
@@ -1259,11 +1314,10 @@ class _Panel extends StatelessWidget {
           ),
         ),
       ],
-      OnOffTile(
-        dense: true,
-        title: Text(l.sheetUnbend),
-        value: f.unbent,
-        onChanged: (v) => m.updateSelected((f) => f.copyWith(unbent: v)),
+      PanelToggle(
+        l.sheetUnbend,
+        f.unbent,
+        (v) => m.updateSelected((f) => f.copyWith(unbent: v)),
       ),
     ];
   }

@@ -3,21 +3,26 @@ import 'package:cad_model/cad_model.dart';
 import 'assembly.dart';
 import 'frame.dart';
 import 'part_source.dart';
+import 'sheet_history.dart';
+import 'sheet_metal.dart';
 import 'solid_feature.dart';
 
-/// The solids of a part where an insert puts them.
-class PlacedSolids {
-  const PlacedSolids._(
-    this.insert,
-    this.source,
-    this.solids,
-    this._place,
-    this._scale,
-  );
+/// A part where an insert puts it.
+sealed class PlacedDesign {
+  const PlacedDesign._(this.insert, this.source, this._place, this._scale);
 
-  /// What [insert] shows in [d], or null when that isn't a part made of
-  /// solids, or is one that it mirrors, stretches, repeats or clips.
-  static PlacedSolids? of(CadDrawing d, CadInsert insert) {
+  final CadInsert insert;
+  final PartSource source;
+
+  /// Takes the part's own coordinates, times [_scale], to those the insert
+  /// is in.
+  final Frame3 _place;
+  final double _scale;
+
+  /// What [insert] shows in [d], or null when that isn't a sheet metal part
+  /// or one made of solids, or is one that it mirrors, stretches, repeats or
+  /// clips.
+  static PlacedDesign? of(CadDrawing d, CadInsert insert) {
     final block = d.block(insert.block);
     final source = PartSource.decode(block?.source);
     if (block == null || source == null) return null;
@@ -30,16 +35,8 @@ class PlacedSolids {
         insert.clip.isNotEmpty) {
       return null;
     }
-    final List<SolidFeature>? solids;
-    try {
-      solids = source.solids;
-    } on FormatException {
-      return null;
-    } on TypeError {
-      return null;
-    }
-    if (solids == null || solids.isEmpty) return null;
-    // The solids are scaled first, and then moved.
+    // The part is scaled first, and then moved.
+    final own = source.frame;
     final place = placeOfInsert(
       CadInsert(
         insert.props,
@@ -49,31 +46,41 @@ class PlacedSolids {
         normal: insert.normal,
       ),
       block.basePoint * k,
-    )!;
-    final own = source.frame;
-    return PlacedSolids._(
-      insert,
-      source,
-      solids,
-      place.moveFrame(Frame3(own.origin * k, own.x, own.y, own.z)),
-      k,
-    );
+    )!.moveFrame(Frame3(own.origin * k, own.x, own.y, own.z));
+    try {
+      if (source.sheetHistory case final history?) {
+        return PlacedSheet._(insert, source, place, k, history);
+      }
+      final solids = source.solids;
+      return solids == null || solids.isEmpty
+          ? null
+          : PlacedSolids._(insert, source, place, k, solids);
+    } on FormatException {
+      return null;
+    } on SheetMetalException {
+      return null;
+    } on TypeError {
+      return null;
+    }
   }
+}
 
-  final CadInsert insert;
-  final PartSource source;
+/// The solids of a part where an insert puts them.
+class PlacedSolids extends PlacedDesign {
+  const PlacedSolids._(
+    super.insert,
+    super.source,
+    super._place,
+    super._scale,
+    this.solids,
+  ) : super._();
 
   /// In the part's own coordinates.
   final List<SolidFeature> solids;
 
-  /// Takes the part's own coordinates, times [_scale], to those the insert
-  /// is in.
-  final Frame3 _place;
-  final double _scale;
-
   /// [solids] in the own coordinates of [other]. Formulas go when they are
   /// scaled.
-  List<SolidFeature> seenFrom(PlacedSolids other) {
+  List<SolidFeature> seenFrom(PlacedDesign other) {
     if (identical(this, other)) return solids;
     final way = other._place.inverse.moveFrame(_place);
     final moved = Frame3(way.origin * (1 / other._scale), way.x, way.y, way.z);
@@ -82,6 +89,86 @@ class PlacedSolids {
     ];
   }
 }
+
+/// A sheet metal part where an insert puts it.
+class PlacedSheet extends PlacedDesign {
+  const PlacedSheet._(
+    super.insert,
+    super.source,
+    super._place,
+    super._scale,
+    this.history,
+  ) : super._();
+
+  final SheetHistory history;
+}
+
+SolidFeature _joined(SolidKind kind, List<SolidFeature> all) => all.length == 1
+    ? all.single
+    : SolidFeature(kind: kind, sizes: const {}, parts: all);
+
+/// The design of [sheet] with [tools] cut out of it, each as a step at the
+/// end of its history. It stays sheet metal, and keeps its id unless it is
+/// to be [separate].
+///
+/// Throws a [SheetMetalException] when one of them can't be cut out.
+PartSource cutSheetPart(
+  PlacedSheet sheet,
+  List<PlacedSolids> tools, {
+  bool separate = false,
+}) {
+  final steps = sheet.history.steps;
+  bool opened(SheetStep s) => switch (s.shape) {
+    FlangeShape(:final flange) => flange.unbent,
+    UnfoldShape() => true,
+    _ => false,
+  };
+  if (steps.any((s) => !s.suppressed && opened(s))) {
+    // It isn't where it will be in the finished part.
+    throw SheetMetalException('Fold the unbent flanges first');
+  }
+  var next = steps.fold(0, (m, s) => s.id > m ? s.id : m) + 1;
+  final added = [
+    for (final t in tools)
+      SheetStep(
+        id: next++,
+        on: steps.first.id,
+        shape: CutShape(
+          SheetCut(
+            // The part has names of its own.
+            _joined(SolidKind.union, t.seenFrom(sheet)).withoutFormulas(),
+          ),
+        ),
+      ),
+  ];
+  final history = SheetHistory([
+    ...steps,
+    ...added,
+  ], parameters: sheet.history.parameters);
+  final old = sheet.source;
+  final errors = history.build(tolerance: 0.05 * unitsPerMm(old.units)).errors;
+  for (final s in added) {
+    if (errors[s.id] case final why?) throw SheetMetalException(why);
+  }
+  return _remade(
+    old,
+    PartSource.sheetHistory(history, units: old.units),
+    separate,
+  );
+}
+
+/// [made] in the place of [old], or as a part of its own.
+PartSource _remade(PartSource old, PartSource made, bool separate) =>
+    PartSource(
+      id: separate ? made.id : old.id,
+      kind: made.kind,
+      data: made.data,
+      units: old.units,
+      name: old.name,
+      material: old.material,
+      density: old.density,
+      frame: old.frame,
+    );
 
 /// The design of the first of [parts] with all of them combined by [kind]:
 /// a union, an intersection, or a subtraction, which cuts [tools] away from
@@ -97,10 +184,6 @@ PartSource combineParts(
   bool separate = false,
 }) {
   final first = parts.first;
-  SolidFeature joined(SolidKind kind, List<SolidFeature> all) => all.length == 1
-      ? all.single
-      : SolidFeature(kind: kind, sizes: const {}, parts: all);
-
   // Names that mean something else in the first part go from the others.
   var names = first.source.parameters;
   final seen = <PlacedSolids, List<SolidFeature>>{};
@@ -119,26 +202,20 @@ PartSource combineParts(
   ];
 
   final whole = switch (kind) {
-    SolidKind.intersection => joined(kind, [
-      for (final p in parts) joined(SolidKind.union, seen[p]!),
+    SolidKind.intersection => _joined(kind, [
+      for (final p in parts) _joined(SolidKind.union, seen[p]!),
     ]),
-    SolidKind.subtraction => joined(kind, [
-      joined(SolidKind.union, all(parts)),
+    SolidKind.subtraction => _joined(kind, [
+      _joined(SolidKind.union, all(parts)),
       ...all(tools),
     ]),
-    _ => joined(SolidKind.union, all(parts)),
+    _ => _joined(SolidKind.union, all(parts)),
   };
   final old = first.source;
-  final made = PartSource.solids([whole], units: old.units, parameters: names);
-  return PartSource(
-    id: separate ? made.id : old.id,
-    kind: made.kind,
-    data: made.data,
-    units: old.units,
-    name: old.name,
-    material: old.material,
-    density: old.density,
-    frame: old.frame,
+  return _remade(
+    old,
+    PartSource.solids([whole], units: old.units, parameters: names),
+    separate,
   );
 }
 

@@ -7,12 +7,15 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart' show OrbitCamera;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'cad_ghost.dart';
 import 'cad_lens.dart';
 import 'cad_painter.dart';
 import 'cad_view_controller.dart';
+import 'view_compass.dart';
 
 /// Model space of a drawing in 3D: from where and how it is seen. The
 /// drawing, its layers and the selection are those of [drawing], so that a
@@ -68,8 +71,43 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   OrbitCamera _camera = southWest;
   OrbitCamera get camera => _camera;
   set camera(OrbitCamera c) {
+    _endGlide(false);
     _camera = c;
     notifyListeners();
+  }
+
+  _Glide? _glide;
+
+  /// Whether this gets to where [turnTo] sends it; null when it isn't on
+  /// its way.
+  Future<bool>? get turning => _glide?.done.future;
+
+  /// Turns smoothly to look from the direction of [from], at everything.
+  /// Whatever else moves the view meanwhile stops that.
+  void turnTo(OrbitCamera from) {
+    final to = _fit(
+      from.copyWith(scale: _camera.scale, target: _camera.target),
+    );
+    if (looksFrom(from) && _glide == null) {
+      camera = to;
+      return;
+    }
+    _endGlide(false);
+    _glide = _Glide(_camera, to);
+    notifyListeners();
+  }
+
+  void _glideAt(double t) {
+    final glide = _glide!;
+    _camera = t >= 1 ? glide.to : glide.at(t);
+    if (t >= 1) _endGlide(true);
+    notifyListeners();
+  }
+
+  void _endGlide(bool arrived) {
+    final glide = _glide;
+    _glide = null;
+    glide?.done.complete(arrived);
   }
 
   CadScene? _scene;
@@ -84,6 +122,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   }
 
   void _drawingChanged() {
+    if (!identical(_ghost, drawing.command?.ghost)) _dropGhost();
     // Editing and hiding objects make another display list.
     if (_scene != null && !identical(_list, drawing.displayList)) {
       _scene = null;
@@ -264,6 +303,20 @@ class CadSceneController extends ChangeNotifier implements CadLens {
             at(scene.corners, c),
         ]);
       }
+      if (i.scanMatrix != null) {
+        // The box around a scan.
+        final a = i.low, b = i.high;
+        CadVec3 corner(int k) => CadVec3(
+          k & 1 == 0 ? a.x : b.x,
+          k & 2 == 0 ? a.y : b.y,
+          k & 4 == 0 ? a.z : b.z,
+        );
+        for (var k = 0; k < 8; k++) {
+          for (final side in [1, 2, 4]) {
+            if (k & side == 0) from(corner(k), corner(k | side));
+          }
+        }
+      }
       if (i.primitive case CadTextRun(
         :final bounds,
         spatial: CadSpatial(:final plane?),
@@ -373,6 +426,157 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     return out;
   }
 
+  // --- what follows the pointer ---
+
+  CadGhost? _ghost;
+  CadSceneRenderer? _ghostRenderer;
+
+  /// The picture of [_ghost], what it was drawn for, where it was on the
+  /// screen then, and where its middle was.
+  ({ui.Image image, Object key, Rect area, Offset middle})? _ghostShown;
+
+  /// A picture of it is being made.
+  bool _ghostBusy = false;
+
+  /// Pixels of the screen for each of the view.
+  double _ratio = 1;
+
+  void _dropGhost() {
+    _ghostShown?.image.dispose();
+    _ghostShown = null;
+    _ghostRenderer = null;
+    _ghost = null;
+  }
+
+  @override
+  void paintGhost(Canvas canvas, CadGhost ghost, CadMatrix by) {
+    if (!identical(ghost, _ghost)) {
+      _dropGhost();
+      _ghost = ghost;
+      _ghostRenderer = CadSceneRenderer(ghost.scene);
+    }
+    final box = ghost.scene.box((_) => true);
+    if (box == null || _size.isEmpty) return;
+    final (low, high) = box;
+    final o = ghost.scene.origin;
+    Offset at(CadVec3 p) => project(by.map(o + p));
+    final middle = at((low + high) * 0.5);
+    final corners = [
+      for (final x in [low.x, high.x])
+        for (final y in [low.y, high.y])
+          for (final z in [low.z, high.z]) at(CadVec3(x, y, z)),
+    ];
+    var area = Rect.fromPoints(corners.first, corners.last);
+    for (final p in corners) {
+      area = area.expandToInclude(Rect.fromCircle(center: p, radius: 3));
+    }
+    final view = Offset.zero & _size;
+    if (_perspective || area.overlaps(view)) {
+      // In a parallel view moving it doesn't change how it looks, so one
+      // picture does unless most of it is outside.
+      final fits =
+          !_perspective &&
+          area.width <= _size.width * 2 &&
+          area.height <= _size.height * 2;
+      if (!fits) area = view;
+      final c = _camera;
+      final key = (
+        (c.rightAxis, c.upAxis, c.scale, _style, drawing.darkBackground),
+        (by.a, by.b, by.d, by.e),
+        fits ? null : (by.tx, by.ty, by.tz, c.target, _eye, _size),
+      );
+      if (!_ghostBusy && key != _ghostShown?.key) {
+        _drawGhost(ghost, by, key, area, middle, fits ? 4e6 : 1.5e6);
+      }
+    }
+    if (_ghostShown case final shown?) {
+      final im = shown.image;
+      canvas.drawImageRect(
+        im,
+        Rect.fromLTWH(0, 0, im.width.toDouble(), im.height.toDouble()),
+        shown.area.shift(middle - shown.middle),
+        Paint()
+          ..color = ghostTint
+          ..filterQuality = FilterQuality.medium,
+      );
+    }
+    // Its texts, which aren't in the picture, as boxes.
+    if (ghost.scene.texts.isEmpty) return;
+    final lines = <double>[];
+    _edges(
+      ghost.scene,
+      [for (final i in ghost.scene.texts) ghost.scene.items[i]],
+      by,
+      (ax, ay, bx, by) => lines.addAll([ax, ay, bx, by]),
+    );
+    canvas.drawRawPoints(
+      ui.PointMode.lines,
+      Float32List.fromList(lines),
+      Paint()..color = _foreground,
+    );
+  }
+
+  /// Makes a picture of [area] of the screen with at most [most] pixels.
+  void _drawGhost(
+    CadGhost ghost,
+    CadMatrix by,
+    Object key,
+    Rect area,
+    Offset middle,
+    double most,
+  ) {
+    final k = math.min(
+      math.max(2.0, _ratio),
+      math.sqrt(most / (area.width * area.height)),
+    );
+    final w = math.max(1, (area.width * k).ceil());
+    final h = math.max(1, (area.height * k).ceil());
+    final o = ghost.scene.origin;
+    final eye = _eye;
+    final picture = _ghostRenderer!.render(
+      CadMatrix.translation(-area.left * k, -area.top * k) *
+          _viewOf(_camera, k, o) *
+          CadMatrix.translation(-o.x, -o.y, -o.z) *
+          by *
+          CadMatrix.translation(o.x, o.y, o.z),
+      w,
+      h,
+      style: _style,
+      eye: eye == null ? null : eye * k,
+      colors: CadSceneColors(
+        foreground: _foreground.toARGB32() & 0xFFFFFF,
+        background: _background.toARGB32() & 0xFFFFFF,
+      ),
+      lineWidth: math.max(1, k.round()),
+    );
+    _ghostBusy = true;
+    ui.decodeImageFromPixels(picture.pixels, w, h, ui.PixelFormat.rgba8888, (
+      image,
+    ) {
+      _ghostBusy = false;
+      if (identical(ghost, _ghost)) {
+        _ghostShown?.image.dispose();
+        _ghostShown = (
+          image: image,
+          key: key,
+          area: Rect.fromLTWH(area.left, area.top, w / k, h / k),
+          middle: middle,
+        );
+      } else {
+        image.dispose();
+      }
+      // The latest one may have been waiting for this.
+      _ghost?.changed();
+    });
+  }
+
+  Color get _background => drawing.darkBackground
+      ? const Color(0xFF1E2127)
+      : const Color(0xFFFFFFFF);
+  Color get _foreground => drawing.darkBackground
+      ? const Color(0xFFFFFFFF)
+      : const Color(0xFF000000);
+
   @override
   double heightOf(CadEntity e, double x, double y) {
     if (e is CadInsert) return e.position.z;
@@ -446,29 +650,37 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   bool get hasParts {
     if (_partsOf != scene) {
       _partsOf = scene;
-      _hasParts = scene.items.any((i) => i.primitive is CadSkin);
+      _hasParts = scene.items.any(
+        (i) => i.primitive is CadSkin || i.primitive is CadScanSkin,
+      );
     }
     return _hasParts;
   }
 
+  /// Whether a 3D scan is showing, which the plan can't.
+  bool get showsScan =>
+      scene.items.any((i) => i.primitive is CadScanSkin && _shows(i));
+
   CadScene? _partsOf;
   bool _hasParts = false;
 
-  /// Whether this looks from the direction of [c].
-  bool looksFrom(OrbitCamera c) =>
-      (_camera.backAxis - c.backAxis).length < 1e-6 &&
-      (_camera.rightAxis - c.rightAxis).length < 1e-6;
+  /// Whether this looks from the direction of [c], or is turning to there.
+  bool looksFrom(OrbitCamera c) {
+    final now = _glide?.to ?? _camera;
+    return (now.backAxis - c.backAxis).length < 1e-6 &&
+        (now.rightAxis - c.rightAxis).length < 1e-6;
+  }
 
   /// Whether this looks straight down with north up, as the plan does.
-  bool get isPlan => !_perspective && _isNearTop(1e-6);
+  bool get isPlan => !_perspective && _glide == null && _isNearTop(1e-6);
 
   bool _isNearTop(double by) =>
-      math.pi / 2 - _camera.pitch <= by &&
-      math.sin((_camera.yaw - OrbitCamera.top.yaw) / 2).abs() * 2 <= by;
+      (_camera.backAxis - OrbitCamera.top.backAxis).length <= by &&
+      (_camera.rightAxis - OrbitCamera.top.rightAxis).length <= by;
 
   /// Looks straight down when it all but does.
   void snapToTop() {
-    if (!_isNearTop(0.05)) return;
+    if (_glide != null || !_isNearTop(0.05)) return;
     camera = OrbitCamera.top.copyWith(
       scale: _camera.scale,
       target: _camera.target,
@@ -492,14 +704,47 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     );
   }
 
+  /// Looks the way [v] does, at everything there is.
+  void lookLike(CadModelView v) {
+    final (right, _, back) = v.axes;
+    _style = v.style;
+    _perspective = v.perspective;
+    fit(OrbitCamera.facing(right: right, back: back), true);
+  }
+
+  /// What files keep of how this looks at the drawing.
+  CadModelView get modelView => CadModelView.of(
+    right: _camera.rightAxis,
+    back: _camera.backAxis,
+    target: _camera.target,
+    height: math.max(_size.height, 1) / _camera.scale,
+    aspect: _size.isEmpty ? 1.5 : _size.width / _size.height,
+    style: _style,
+    perspective: _perspective,
+  );
+
   /// Has the plan of [drawing] show what is in the middle of this.
   void showInPlan() =>
       drawing.lookAt(Offset(_camera.target.x, _camera.target.y), _camera.scale);
 
   /// Turns as if dragging by [dx], [dy] pixels, about [about], which stays
   /// where it is on the screen, or the middle of the view.
-  void turn(double dx, double dy, {CadVec3? about}) =>
-      camera = _turned(_camera, dx, dy, about);
+  void turn(double dx, double dy, {CadVec3? about}) {
+    _orbitCentre = about ?? _camera.target;
+    camera = _turned(_camera, dx, dy, about);
+  }
+
+  /// What the drawing is being turned about, marked in the view until
+  /// [stopTurning]. Null when it isn't being turned.
+  CadVec3? get orbitCentre => _orbitCentre;
+  CadVec3? _orbitCentre;
+
+  @override
+  void stopTurning() {
+    if (_orbitCentre == null) return;
+    _orbitCentre = null;
+    notifyListeners();
+  }
 
   static OrbitCamera _turned(OrbitCamera c, double dx, double dy, CadVec3? p) {
     final next = c.orbit(dx, dy);
@@ -528,7 +773,8 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   /// With [parts], just those when there are any: flat drawing around one
   /// would make it tiny.
   OrbitCamera _fit(OrbitCamera c, {bool parts = false}) {
-    bool isPart(CadSceneItem i) => i.primitive is CadSkin && _shows(i);
+    bool isPart(CadSceneItem i) =>
+        (i.primitive is CadSkin || i.primitive is CadScanSkin) && _shows(i);
     final include = parts && scene.items.any(isPart) ? isPart : _shows;
     final box = scene.box(include);
     if (box == null || _size.isEmpty) return c;
@@ -611,6 +857,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   @override
   void dispose() {
     drawing.removeListener(_drawingChanged);
+    _dropGhost();
     super.dispose();
   }
 }
@@ -728,6 +975,7 @@ class _CadOrbitAreaState extends State<CadOrbitArea> {
 
   void _end() {
     final turned = _turning != null;
+    _turning?.stopTurning();
     _from = null;
     _turning = null;
     if (turned) widget.onTurned();
@@ -750,6 +998,28 @@ class _CadOrbitAreaState extends State<CadOrbitArea> {
   );
 }
 
+/// The way from one view to another.
+class _Glide {
+  _Glide(this.from, this.to);
+
+  final OrbitCamera from, to;
+  final done = Completer<bool>();
+
+  OrbitCamera at(double t) {
+    double mix(double a, double b) => a + (b - a) * t;
+    // The short way round.
+    double turn(double a, double b) =>
+        a + math.atan2(math.sin(b - a), math.cos(b - a)) * t;
+    return OrbitCamera(
+      yaw: turn(from.yaw, to.yaw),
+      pitch: mix(from.pitch, to.pitch),
+      roll: turn(from.roll, to.roll),
+      target: from.target + (to.target - from.target) * t,
+      scale: from.scale * math.pow(to.scale / from.scale, t),
+    );
+  }
+}
+
 /// What a picture was drawn for.
 typedef _Shot = ({
   CadScene scene,
@@ -763,7 +1033,8 @@ typedef _Shot = ({
   int marks,
 });
 
-class _CadSceneViewState extends State<CadSceneView> {
+class _CadSceneViewState extends State<CadSceneView>
+    with SingleTickerProviderStateMixin {
   CadSceneController get _c => widget.controller;
   CadViewController get _d => _c.drawing;
 
@@ -781,6 +1052,9 @@ class _CadSceneViewState extends State<CadSceneView> {
 
   /// How finely to draw while moving: less when this machine can't keep up.
   double _coarse = 1;
+
+  /// How many points of a scan to draw while moving, in the same way.
+  int _scanShare = 400000;
 
   Size _size = Size.zero;
   double _ratio = 1;
@@ -824,6 +1098,7 @@ class _CadSceneViewState extends State<CadSceneView> {
       .._picker = null
       .._entityPicker = null;
     _settle?.cancel();
+    _ticker.dispose();
     _image?.dispose();
     _dropTexts();
     super.dispose();
@@ -839,7 +1114,36 @@ class _CadSceneViewState extends State<CadSceneView> {
   OrbitCamera? _last;
   int _lastMoves = 0;
 
+  static const _glideTime = Duration(milliseconds: 250);
+
+  late final Ticker _ticker = createTicker((elapsed) {
+    if (_c._glide == null) {
+      _ticker.stop();
+      return;
+    }
+    final t = elapsed.inMicroseconds / _glideTime.inMicroseconds;
+    if (t >= 1) _ticker.stop();
+    _c._glideAt(t >= 1 ? 1 : Curves.easeInOut.transform(t));
+  });
+  _Glide? _gliding;
+
+  /// Sets off to where [CadSceneController.turnTo] sends the view, from the
+  /// first picture on.
+  void _glide() {
+    final glide = _c._glide;
+    if (glide == _gliding || !_ready) return;
+    _gliding = glide;
+    _ticker.stop();
+    if (glide == null) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c._glideAt(1);
+    } else {
+      _ticker.start();
+    }
+  }
+
   void _changed() {
+    _glide();
     final moves = _c._scene?.moves ?? 0;
     if (_c.camera != _last || moves != _lastMoves) {
       _last = _c.camera;
@@ -853,10 +1157,8 @@ class _CadSceneViewState extends State<CadSceneView> {
     setState(() {});
   }
 
-  Color get _background =>
-      _d.darkBackground ? const Color(0xFF1E2127) : const Color(0xFFFFFFFF);
-  Color get _foreground =>
-      _d.darkBackground ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+  Color get _background => _c._background;
+  Color get _foreground => _c._foreground;
   static const _accent = Color(0xFF4FA3FF);
 
   /// Finds out what is visible and selected, if that may have changed.
@@ -921,12 +1223,15 @@ class _CadSceneViewState extends State<CadSceneView> {
       tints: _tinted(),
       marks: _c.marks,
       lineWidth: math.max(1, fine.round()),
+      mostOfScans: _moving ? _scanShare : 4000000,
     );
     if (_moving) {
       final ms = clock.elapsedMicroseconds / 1000;
       if (ms > 22) {
         _coarse = math.max(0.4, _coarse * 0.8);
+        _scanShare = math.max(100000, _scanShare * 3 ~/ 4);
       } else if (ms < 8) {
+        _scanShare = math.min(1000000, _scanShare * 5 ~/ 4);
         _coarse = math.min(math.max(1, _ratio), _coarse * 1.15);
       }
     }
@@ -950,6 +1255,7 @@ class _CadSceneViewState extends State<CadSceneView> {
         if (!_ready) {
           _ready = true;
           widget.onReady?.call();
+          _glide();
         }
       },
     );
@@ -1117,6 +1423,7 @@ class _CadSceneViewState extends State<CadSceneView> {
   }
 
   void _scaleEnd(ScaleEndDetails d) {
+    _c.stopTurning();
     if (_dragging == null) widget.onTurned?.call();
     _dragging?.dragEnd();
     _dragging = null;
@@ -1142,7 +1449,9 @@ class _CadSceneViewState extends State<CadSceneView> {
       camera = camera.zoom(d.scale / _lastScale, at.dx, at.dy);
       _lastScale = d.scale;
     }
-    _c.camera = camera;
+    _c
+      .._orbitCentre = pan ? null : _pivot ?? camera.target
+      ..camera = camera;
   }
 
   void _signal(PointerSignalEvent e) {
@@ -1170,13 +1479,21 @@ class _CadSceneViewState extends State<CadSceneView> {
     final k = e.logicalKey;
     _pivot = null;
     if (k == LogicalKeyboardKey.arrowLeft) {
-      _c.turn(-15, 0);
+      _c
+        ..turn(-15, 0)
+        ..stopTurning();
     } else if (k == LogicalKeyboardKey.arrowRight) {
-      _c.turn(15, 0);
+      _c
+        ..turn(15, 0)
+        ..stopTurning();
     } else if (k == LogicalKeyboardKey.arrowUp) {
-      _c.turn(0, -15);
+      _c
+        ..turn(0, -15)
+        ..stopTurning();
     } else if (k == LogicalKeyboardKey.arrowDown) {
-      _c.turn(0, 15);
+      _c
+        ..turn(0, 15)
+        ..stopTurning();
     } else if (k == LogicalKeyboardKey.equal ||
         k == LogicalKeyboardKey.add ||
         k == LogicalKeyboardKey.numpadAdd) {
@@ -1259,7 +1576,7 @@ class _CadSceneViewState extends State<CadSceneView> {
 
   @override
   Widget build(BuildContext context) {
-    _ratio = MediaQuery.devicePixelRatioOf(context);
+    _ratio = _c._ratio = MediaQuery.devicePixelRatioOf(context);
     return LayoutBuilder(
       builder: (context, box) {
         _size = box.biggest;
@@ -1316,8 +1633,11 @@ class _CadSceneViewState extends State<CadSceneView> {
                           image: _image,
                           background: _background,
                           foreground: _foreground,
-                          camera: (_shown?.camera ?? _c.camera),
                           texts: _paintTexts,
+                          centre: switch (_c.orbitCentre) {
+                            final p? => _c.project(p),
+                            null => null,
+                          },
                         ),
                       ),
                     ),
@@ -1337,13 +1657,15 @@ class _ScenePainter extends CustomPainter {
     required this.image,
     required this.background,
     required this.foreground,
-    required this.camera,
     required this.texts,
+    this.centre,
   });
+
+  /// Where what the view is turning about is.
+  final Offset? centre;
 
   final ui.Image? image;
   final Color background, foreground;
-  final OrbitCamera camera;
   final void Function(Canvas canvas) texts;
 
   @override
@@ -1359,44 +1681,20 @@ class _ScenePainter extends CustomPainter {
         Paint()..filterQuality = FilterQuality.medium,
       );
     texts(canvas);
-    _axes(canvas, Offset(44, size.height - 44));
+    if (centre case final at?) _orbitMark(canvas, at);
   }
 
-  /// Which way the drawing's axes point, in a corner.
-  void _axes(Canvas canvas, Offset at) {
-    final axes = [
-      ('X', const CadVec3(1, 0), const Color(0xFFE5534B)),
-      ('Y', const CadVec3(0, 1), const Color(0xFF46A758)),
-      ('Z', CadVec3.unitZ, const Color(0xFF3E8BFF)),
-    ];
-    final back = camera.backAxis;
-    // The nearest last, on top.
-    axes.sort((a, b) => a.$2.dot(back).compareTo(b.$2.dot(back)));
-    for (final (name, axis, color) in axes) {
-      final d = Offset(axis.dot(camera.rightAxis), -axis.dot(camera.upAxis));
-      canvas.drawLine(
-        at,
-        at + d * 26,
-        Paint()
-          ..color = color
-          ..strokeWidth = 2
-          ..strokeCap = StrokeCap.round,
-      );
-      if (d.distance < 0.2) continue;
-      final label = TextPainter(
-        text: TextSpan(
-          text: name,
-          style: TextStyle(
-            color: color,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      label
-        ..paint(canvas, at + d * 34 - label.size.center(Offset.zero))
-        ..dispose();
+  /// A ring round the point the view turns about, with an edge that shows on
+  /// anything.
+  void _orbitMark(Canvas canvas, Offset at) {
+    for (final (color, more) in [(background, 2.0), (sceneHighlight, 0.0)]) {
+      final line = Paint()
+        ..color = color
+        ..strokeWidth = 2 + more
+        ..style = PaintingStyle.stroke;
+      canvas
+        ..drawCircle(at, 9, line)
+        ..drawCircle(at, 2.5 + more / 2, Paint()..color = color);
     }
   }
 

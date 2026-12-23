@@ -8,6 +8,8 @@ import 'scene.dart';
 import 'shade.dart';
 import 'transform.dart';
 
+part 'scan_render.dart';
+
 /// How a scene is coloured, as 0xRRGGBB.
 class CadSceneColors {
   const CadSceneColors({
@@ -64,6 +66,7 @@ class CadSceneHit {
     this.face,
     this.triangle,
     this.line,
+    this.scanPoint,
   });
 
   final CadSceneItem item;
@@ -77,7 +80,7 @@ class CadSceneHit {
   final CadVec3? normal;
 
   /// The index of the triangle in [CadScene.faces], in threes; null for a
-  /// line or a filled area.
+  /// line, a filled area or a scan.
   final int? face;
 
   /// The corners of that triangle.
@@ -85,6 +88,10 @@ class CadSceneHit {
 
   /// The ends of the line; null for a face.
   final (CadVec3, CadVec3)? line;
+
+  /// The index of the point in [CadScan.points]; null for anything but a
+  /// scan of points alone.
+  final int? scanPoint;
 
   /// The block reference it is part of; null in model space itself.
   CadPlace? get place => item.place;
@@ -154,6 +161,9 @@ class CadSceneImage {
     CadVec3 corner(Float64List from, int i) =>
         CadVec3(from[i * 3], from[i * 3 + 1], from[i * 3 + 2]);
 
+    if (item.primitive case CadScanSkin(:final scan)) {
+      return _pickScan(item, scan, m * item.scanMatrix!, px, py);
+    }
     if (item.primitive is CadFill) {
       final cx = px + 0.5, cy = py + 0.5;
       // What the pixel looks along, from its place at the depth of the
@@ -363,6 +373,9 @@ class CadSceneRenderer {
   /// With an [eye] the picture is in perspective: seen from straight before
   /// its middle, that many pixels in front of where [view] gives a Z of 0.
   /// What is there keeps its size.
+  ///
+  /// Of each scan no more than about [mostOfScans] points or triangles are
+  /// drawn: fewer is quicker, and looks thinner or coarser.
   CadSceneImage render(
     CadMatrix view,
     int width,
@@ -375,6 +388,7 @@ class CadSceneRenderer {
     int lineWidth = 1,
     List<CadSceneMark> marks = const [],
     double? eye,
+    int mostOfScans = 1 << 30,
   }) {
     final n = width * height;
     if (_depth.length != n) {
@@ -432,12 +446,18 @@ class CadSceneRenderer {
         }
       }
     }
+    _scans(
+      shown,
+      color,
+      (i) => isSelected(i) || tints != null && tints[i] >= 0,
+      mostOfScans,
+    );
     // Flat areas after the parts they may lie on, those at the back first.
     for (final through in [false, true]) {
       for (final i in shown) {
         final item = items[i];
         final p = item.primitive;
-        if (p is! CadFill || p is CadSkin) continue;
+        if (p is! CadFill || p is CadSkin || p is CadScanSkin) continue;
         final tint =
             p.color == foregroundTranslucent ||
             p.color > 0 && p.color & translucentBit != 0;
@@ -494,6 +514,11 @@ class CadSceneRenderer {
   /// What [CadViewStyle.lit] makes of a colour from dark to light, as
   /// pixels.
   final _tones = <int, Uint32List>{};
+
+  /// The corners of a scan's triangles on the picture, and their light.
+  Float64List _scanView = Float64List(0);
+  Float32List _scanLight = Float32List(0);
+
   CadViewStyle? _tonesOf;
 
   Uint32List _tonesFor(int color) {

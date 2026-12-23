@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'property_grid.dart';
+import 'shortcuts.dart';
 import 'view_styles.dart';
 
 /// Asks before dropping an unsaved part. True to go ahead.
@@ -40,6 +42,7 @@ class PartScaffold extends StatefulWidget {
     required this.onUndo,
     required this.onRedo,
     required this.onSave,
+    required this.onOpen,
     required this.menu,
     required this.panel,
     this.toolbar,
@@ -59,7 +62,7 @@ class PartScaffold extends StatefulWidget {
   /// What went wrong last, shown above the view.
   final String? message;
   final VoidCallback? onUndo, onRedo;
-  final VoidCallback onSave;
+  final VoidCallback onSave, onOpen;
   final List<Widget> menu;
   final Widget panel;
 
@@ -100,8 +103,18 @@ class _PartScaffoldState extends State<PartScaffold> {
     _menu.currentState?.open(global, [
       ...own,
       if (own.isNotEmpty) const CadMenuDivider(),
-      CadMenuItem(l.undo, widget.onUndo, icon: Icons.undo),
-      CadMenuItem(l.redo, widget.onRedo, icon: Icons.redo),
+      CadMenuItem(
+        l.undo,
+        widget.onUndo,
+        icon: Icons.undo,
+        shortcut: platformShortcut(LogicalKeyboardKey.keyZ),
+      ),
+      CadMenuItem(
+        l.redo,
+        widget.onRedo,
+        icon: Icons.redo,
+        shortcut: platformShortcut(LogicalKeyboardKey.keyZ, shift: true),
+      ),
       const CadMenuDivider(),
       CadMenuItem(l.zoomExtents, view.fit, icon: Icons.fit_screen),
       for (final (label, camera) in _views(l))
@@ -143,23 +156,25 @@ class _PartScaffoldState extends State<PartScaffold> {
           top: 8,
           start: 8,
           end: 8,
-          child: Wrap(
-            spacing: 4,
-            children: [
-              for (final (label, camera) in _views(l))
-                TextButton(
-                  style: compactButton(context),
-                  onPressed: () => view.fit(camera),
-                  child: Text(label),
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: FloatingBar(
+              children: [
+                for (final (label, camera) in _views(l))
+                  TextButton(
+                    style: compactButton(context),
+                    onPressed: () => view.fit(camera),
+                    child: Text(label),
+                  ),
+                ListenableBuilder(
+                  listenable: view,
+                  builder: (context, _) => ViewStyleMenu(
+                    style: view.style,
+                    onChanged: (s) => view.style = s,
+                  ),
                 ),
-              ListenableBuilder(
-                listenable: view,
-                builder: (context, _) => ViewStyleMenu(
-                  style: view.style,
-                  onChanged: (s) => view.style = s,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         if (widget.hint case final text?)
@@ -196,30 +211,25 @@ class _PartScaffoldState extends State<PartScaffold> {
     void redo() => onRedo?.call();
     return CallbackShortcuts(
       bindings: {
-        for (final meta in [true, false]) ...{
-          SingleActivator(LogicalKeyboardKey.keyZ, meta: meta, control: !meta):
-              undo,
-          SingleActivator(
-            LogicalKeyboardKey.keyZ,
-            meta: meta,
-            control: !meta,
-            shift: true,
-          ): redo,
-          SingleActivator(LogicalKeyboardKey.keyS, meta: meta, control: !meta):
-              onSave,
-        },
+        ...undoShortcuts(undo, redo),
+        ...onShortcut(LogicalKeyboardKey.keyS, onSave),
+        ...onShortcut(LogicalKeyboardKey.keyO, widget.onOpen),
       },
       child: Scaffold(
         appBar: AppBar(
           title: Text(title),
           actions: [
             IconButton(
-              tooltip: l.undo,
+              tooltip: tipWithShortcut(l.undo, LogicalKeyboardKey.keyZ),
               icon: const Icon(Icons.undo),
               onPressed: onUndo,
             ),
             IconButton(
-              tooltip: l.redo,
+              tooltip: tipWithShortcut(
+                l.redo,
+                LogicalKeyboardKey.keyZ,
+                shift: true,
+              ),
               icon: const Icon(Icons.redo),
               onPressed: onRedo,
             ),
@@ -294,7 +304,7 @@ class _PartScaffoldState extends State<PartScaffold> {
 EdgeInsets panelInsets(BuildContext context) {
   final sizes = CadDensity.of(context);
   return sizes.dense
-      ? EdgeInsets.fromLTRB(sizes.padding, 2, sizes.padding, 4)
+      ? EdgeInsets.fromLTRB(sizes.padding, 6, sizes.padding, 8)
       : const EdgeInsets.fromLTRB(16, 4, 16, 8);
 }
 
@@ -339,15 +349,25 @@ class OnOffTile extends StatelessWidget {
 
 /// An entry of [PartScaffold.menu].
 class PartMenuItem extends StatelessWidget {
-  const PartMenuItem(this.icon, this.label, this.onPressed, {super.key});
+  const PartMenuItem(
+    this.icon,
+    this.label,
+    this.onPressed, {
+    super.key,
+    this.shortcut,
+  });
 
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
 
+  /// Only shown, with Cmd or Ctrl: the page listens for the keys.
+  final LogicalKeyboardKey? shortcut;
+
   @override
   Widget build(BuildContext context) => MenuItemButton(
     leadingIcon: Icon(icon, size: 18),
+    shortcut: shortcut == null ? null : platformShortcut(shortcut!),
     onPressed: onPressed,
     child: Text(label),
   );
@@ -360,12 +380,12 @@ class PanelHeader extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: CadDensity.of(context).dense
-        ? const EdgeInsets.fromLTRB(8, 8, 8, 2)
-        : const EdgeInsets.fromLTRB(16, 16, 16, 4),
-    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-  );
+  Widget build(BuildContext context) => CadDensity.of(context).dense
+      ? PropertyHeading(text)
+      : Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+        );
 }
 
 /// A label with a value or control beside it.
@@ -376,18 +396,23 @@ class PanelRow extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(
-      horizontal: CadDensity.of(context).padding,
-      vertical: CadDensity.of(context).dense ? 1 : 2,
-    ),
-    child: Row(
-      children: [
-        Expanded(flex: 5, child: Text(label)),
-        const SizedBox(width: 8),
-        Expanded(flex: 4, child: child),
-      ],
-    ),
+  Widget build(BuildContext context) => PropertyRow(label, child, share: 5 / 9);
+}
+
+/// A setting that is on or off, changed by a click anywhere on its label too.
+class PanelToggle extends StatelessWidget {
+  const PanelToggle(this.label, this.value, this.onChanged, {super.key});
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => PropertyRow(
+    label,
+    OnOff(value: value, onChanged: onChanged),
+    share: 5 / 9,
+    onLabelTap: () => onChanged(!value),
   );
 }
 
@@ -424,6 +449,7 @@ class PanelNumber extends StatelessWidget {
       autofocus: autofocus,
       formula: formula,
       onFormula: onFormula,
+      boxed: false,
     ),
   );
 }
@@ -438,6 +464,7 @@ class NumberField extends StatefulWidget {
     this.autofocus = false,
     this.formula,
     this.onFormula,
+    this.boxed = true,
   });
 
   final String label;
@@ -452,6 +479,9 @@ class NumberField extends StatefulWidget {
   /// when that takes the place of a [formula]. Null when only numbers will
   /// do.
   final ValueChanged<String>? onFormula;
+
+  /// Whether it draws a box, where no [PropertyRow] does.
+  final bool boxed;
 
   /// Takes the focus when it appears, with the number selected.
   final bool autofocus;
@@ -553,18 +583,24 @@ class _NumberFieldState extends State<NumberField> {
       if (widget.onFormula == null)
         FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]')),
     ],
-    decoration: InputDecoration(
-      isDense: true,
-      prefix: widget.formula == null
-          ? null
-          : Tooltip(
-              message: widget.formula,
-              child: Text(
-                'ƒ ',
-                style: TextStyle(color: Theme.of(context).colorScheme.primary),
-              ),
+    style: Theme.of(context).textTheme.bodyMedium,
+    decoration:
+        (!widget.boxed && CadDensity.of(context).dense
+                ? propertyField(context)
+                : const InputDecoration(isDense: true))
+            .copyWith(
+              prefix: widget.formula == null
+                  ? null
+                  : Tooltip(
+                      message: widget.formula,
+                      child: Text(
+                        'ƒ ',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ),
             ),
-    ),
     onSubmitted: (_) => _commit(),
   );
 }

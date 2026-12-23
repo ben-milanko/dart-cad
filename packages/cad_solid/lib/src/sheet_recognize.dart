@@ -37,17 +37,26 @@ enum SheetRecognitionProblem {
 /// What [recognizeSheetMetal] made of a solid: a [part] and where it lies,
 /// or the [problem].
 class SheetRecognition {
-  const SheetRecognition._(SheetMetalPart this.part, Frame3 this.frame)
-    : problem = null;
+  const SheetRecognition._(
+    SheetMetalPart this.part,
+    Frame3 this.frame, {
+    this.squared = false,
+  }) : problem = null;
   const SheetRecognition._failed(SheetRecognitionProblem this.problem)
     : part = null,
-      frame = null;
+      frame = null,
+      squared = false;
 
   final SheetMetalPart? part;
 
   /// Takes the part's coordinates to the solid's.
   final Frame3? frame;
   final SheetRecognitionProblem? problem;
+
+  /// Whether walls of the solid are cut slanting through the sheet, to meet
+  /// all the way at a corner. The [part] has them cut square, as wide as
+  /// their inner side.
+  final bool squared;
 }
 
 /// Finds the sheet metal part that has the shape of a solid given by its
@@ -78,9 +87,29 @@ SheetRecognition recognizeSheetMetal(
     }
     return found;
   } on _Unfit catch (e) {
+    if (e.problem == SheetRecognitionProblem.otherShape) {
+      if (_squared(surfaces, rule, tolerance) case final found?) return found;
+    }
     return SheetRecognition._failed(e.problem);
   } on SheetMetalException {
     return const SheetRecognition._failed(SheetRecognitionProblem.otherShape);
+  }
+}
+
+/// The part once slanted ends of its walls are cut square, or null when that
+/// isn't what is odd about it.
+SheetRecognition? _squared(
+  List<CadSurface> surfaces,
+  BendRule rule,
+  double tolerance,
+) {
+  try {
+    final square = _Recognizer(surfaces, rule, tolerance).squared();
+    if (square == null) return null;
+    final found = _Recognizer(square, rule, tolerance).run();
+    return SheetRecognition._(found.part!, found.frame!, squared: true);
+  } on Exception {
+    return null;
   }
 }
 
@@ -604,6 +633,88 @@ class _Recognizer {
       s += (points[loop[i]] - o).cross(points[loop[i + 1]] - o);
     }
     return s.dot(face.normal!);
+  }
+
+  /// The surfaces with walls that are cut slanting through the sheet, to
+  /// meet all the way at a corner, cut square to it where their short side
+  /// ends. Null when there are none.
+  List<CadSurface>? squared() {
+    _weld();
+    _classify();
+    _pairFaces();
+    final along = <(int, int), List<_Face>>{};
+    Iterable<(int, int)> edges(_Face f) => [
+      for (final loop in f.loops)
+        for (var i = 0; i < loop.length; i++)
+          (loop[i], loop[(i + 1) % loop.length]),
+    ];
+    for (final f in faces) {
+      for (final e in edges(f)) {
+        (along[e] ??= []).add(f);
+      }
+    }
+    final moved = {for (final f in faces) f: <int, CadVec3>{}};
+    for (final cut in faces) {
+      final e = cut.normal;
+      if (e == null) continue;
+      for (final (a, b) in edges(cut)) {
+        for (final long in along[(b, a)] ?? const <_Face>[]) {
+          final c = long.cylinder;
+          if (c == null ? long.normal == null : !c.convex) continue;
+          CadVec3 normal(int i) {
+            if (c == null) return long.normal!;
+            final d = points[i] - c.center;
+            return (d - c.axis * d.dot(c.axis)).normalized();
+          }
+
+          // Along the bend, or across the edge of a flat face.
+          final way =
+              c?.axis ?? long.normal!.cross(points[b] - points[a]).normalized();
+          final lean = way.dot(e);
+          if (lean.abs() < 0.1) continue;
+          final sharp = [
+            for (final i in [a, b]) normal(i).dot(e),
+          ];
+          if (sharp.any((d) => d > 1e-6 || d < -0.99) ||
+              sharp.every((d) => d > -1e-6)) {
+            continue;
+          }
+          for (final i in [a, b]) {
+            final n = normal(i);
+            final to = points[i] + way * (thickness * n.dot(e) / lean);
+            moved[long]![i] = to;
+            moved[cut]![i] = to;
+            // The edge of the sheet that ends there.
+            for (final (p, q) in edges(long)) {
+              if (p != i && q != i || (p, q) == (b, a)) continue;
+              for (final g in along[(q, p)] ?? const <_Face>[]) {
+                final m = g.normal;
+                if (m != null &&
+                    m.dot(e).abs() < 1e-6 &&
+                    m.dot(n).abs() < 1e-6) {
+                  moved[g]![i] = to;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    if (moved.values.every((m) => m.isEmpty)) return null;
+    return [
+      for (final f in faces)
+        CadSurface(
+          const CadEntityProps(),
+          points: [
+            for (final t in f.corners)
+              for (final i in t) moved[f]![i] ?? points[i],
+          ],
+          faces: [
+            for (var i = 0; i < f.corners.length; i++)
+              [i * 3, i * 3 + 1, i * 3 + 2],
+          ],
+        ),
+    ];
   }
 
   /// The bends that leave the piece with [face] on top.

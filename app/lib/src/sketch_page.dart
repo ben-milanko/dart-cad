@@ -10,8 +10,10 @@ import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'named_sizes.dart';
 import 'part_widgets.dart';
+import 'shortcuts.dart';
 import 'sketch_model.dart';
 import 'sketch_view.dart';
+import 'view_styles.dart';
 
 /// Draws and constrains the sketch behind a part.
 class SketchPage extends StatefulWidget {
@@ -119,8 +121,18 @@ class _SketchPageState extends State<SketchPage> {
         for (final (tool, icon, label) in _tools(l, cadL10n(context)))
           CadMenuItem(label, () => _tool(tool), icon: icon),
       const CadMenuDivider(),
-      CadMenuItem(l.undo, _m.canUndo ? _m.undo : null, icon: Icons.undo),
-      CadMenuItem(l.redo, _m.canRedo ? _m.redo : null, icon: Icons.redo),
+      CadMenuItem(
+        l.undo,
+        _m.canUndo ? _m.undo : null,
+        icon: Icons.undo,
+        shortcut: platformShortcut(LogicalKeyboardKey.keyZ),
+      ),
+      CadMenuItem(
+        l.redo,
+        _m.canRedo ? _m.redo : null,
+        icon: Icons.redo,
+        shortcut: platformShortcut(LogicalKeyboardKey.keyZ, shift: true),
+      ),
       CadMenuItem(
         l.zoomExtents,
         () => _view.currentState?.fit(),
@@ -181,23 +193,31 @@ class _SketchPageState extends State<SketchPage> {
           top: 8,
           start: 8,
           end: 8,
-          child: Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: [
-              for (final (tool, icon, label) in _tools(l, cad))
-                IconButton.filledTonal(
-                  tooltip: label,
-                  isSelected: _m.tool == tool,
-                  icon: Icon(icon),
-                  onPressed: () => _tool(tool),
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: FloatingBar(
+              children: [
+                for (final (tool, icon, label) in _tools(l, cad))
+                  IconButton(
+                    tooltip: label,
+                    style: _m.tool == tool
+                        ? IconButton.styleFrom(
+                            backgroundColor: theme.colorScheme.primaryContainer,
+                            foregroundColor:
+                                theme.colorScheme.onPrimaryContainer,
+                          )
+                        : null,
+                    isSelected: _m.tool == tool,
+                    icon: Icon(icon),
+                    onPressed: () => _tool(tool),
+                  ),
+                IconButton(
+                  tooltip: l.zoomExtents,
+                  icon: const Icon(Icons.fit_screen_outlined),
+                  onPressed: () => _view.currentState?.fit(),
                 ),
-              IconButton(
-                tooltip: l.zoomExtents,
-                icon: const Icon(Icons.fit_screen_outlined),
-                onPressed: () => _view.currentState?.fit(),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         PositionedDirectional(
@@ -220,18 +240,7 @@ class _SketchPageState extends State<SketchPage> {
     );
 
     return CallbackShortcuts(
-      bindings: {
-        for (final meta in [true, false]) ...{
-          SingleActivator(LogicalKeyboardKey.keyZ, meta: meta, control: !meta):
-              _m.undo,
-          SingleActivator(
-            LogicalKeyboardKey.keyZ,
-            meta: meta,
-            control: !meta,
-            shift: true,
-          ): _m.redo,
-        },
-      },
+      bindings: undoShortcuts(_m.undo, _m.redo),
       child: PopScope(
         canPop: !_m.dirty,
         onPopInvokedWithResult: (popped, _) async {
@@ -245,12 +254,16 @@ class _SketchPageState extends State<SketchPage> {
             title: Text(l.sketch),
             actions: [
               IconButton(
-                tooltip: l.undo,
+                tooltip: tipWithShortcut(l.undo, LogicalKeyboardKey.keyZ),
                 icon: const Icon(Icons.undo),
                 onPressed: _m.canUndo ? _m.undo : null,
               ),
               IconButton(
-                tooltip: l.redo,
+                tooltip: tipWithShortcut(
+                  l.redo,
+                  LogicalKeyboardKey.keyZ,
+                  shift: true,
+                ),
                 icon: const Icon(Icons.redo),
                 onPressed: _m.canRedo ? _m.redo : null,
               ),

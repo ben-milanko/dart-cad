@@ -269,7 +269,12 @@ void main() {
     await _show(t);
     final pitch = scene.camera.pitch;
     // One finger turns.
-    await t.dragFrom(const Offset(400, 300), const Offset(0, 60));
+    final finger = await t.startGesture(const Offset(400, 300));
+    await finger.moveBy(const Offset(0, 30));
+    await finger.moveBy(const Offset(0, 30));
+    expect(scene.orbitCentre, isNotNull);
+    await finger.up();
+    expect(scene.orbitCentre, isNull);
     await t.pump(const Duration(milliseconds: 400));
     expect(scene.camera.pitch, isNot(pitch));
     // The middle button pans, with Shift it turns.
@@ -297,6 +302,40 @@ void main() {
     c.select([flat]);
     await t.sendKeyEvent(LogicalKeyboardKey.delete);
     expect(c.entities, isEmpty);
+  });
+
+  testWidgets('Shift and a drag select in a window', (t) async {
+    await _start(t, [low, high, flat]);
+    final pitch = scene.camera.pitch;
+    Future<void> drag(Offset a, Offset b) async {
+      await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      final g = await t.startGesture(a, kind: PointerDeviceKind.mouse);
+      for (var i = 1; i <= 5; i++) {
+        await g.moveTo(Offset.lerp(a, b, i / 5)!);
+        await t.pump();
+      }
+      await g.up();
+      await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await t.pump(const Duration(milliseconds: 400));
+    }
+
+    final end = _at(250, 0, 20);
+    const by = Offset(20, 20);
+    await drag(end + by, end - by);
+    expect(c.selection, [flat]);
+    // From an object, and from the grip on its corner: it adds.
+    await drag(_at(50, 50, 30), _at(-40, 60, 0));
+    expect(c.selection, unorderedEquals([flat, low, high]));
+    // All in it are selected already, so they are taken out.
+    await drag(end + by, end - by);
+    expect(c.selection, unorderedEquals([low, high]));
+    // A grip of the upper plate stays put.
+    final corner = _at(100, 0, 30);
+    await drag(corner + const Offset(1, 0), end - by);
+    expect(c.entities, [low, high, flat]);
+    expect(c.command, isNull);
+    // Neither turned the view.
+    expect(scene.camera.pitch, pitch);
   });
 
   testWidgets('a right-click selects what is seen there', (t) async {

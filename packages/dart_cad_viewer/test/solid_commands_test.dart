@@ -331,7 +331,7 @@ void main() {
       final c = boxes();
       final [a, b, _] = c.entities;
       _type(c, ['SU']);
-      expect(c.command!.prompt, startsWith('Select solids to cut from'));
+      expect(c.command!.prompt, startsWith('Select solids or a sheet'));
       c.select([a]);
       _type(c, ['']);
       expect(c.command!.prompt, startsWith('Select solids to cut away'));
@@ -425,6 +425,60 @@ void main() {
       c.clearSelection();
       _type(c, ['']);
       expect(c.command, isNull);
+    });
+
+    test('a sheet metal part stays one when it is cut', () {
+      final c = boxes();
+      final sheet = PartSource.sheetMetal(
+        SheetMetalPart(
+          outline: rectangleLoop(-10, -10, 200, 100),
+          thickness: 2,
+        ),
+      ).block('S')!;
+      c.session.change(
+        c.entities,
+        add: const [CadInsert(_p, block: 'S', position: CadVec3(0, 0, 4))],
+        blocks: [sheet],
+      );
+      final [a, b, far, plate] = c.entities;
+      SheetMetalPart part() =>
+          partsOf(c.drawing).firstWhere((p) => p.$1.name == 'S').$2.sheetMetal!;
+
+      // Nothing else is cut with it.
+      _type(c, ['SU']);
+      c.select([a, plate]);
+      _type(c, ['']);
+      expect(c.history.last, startsWith('Sheet metal is cut one part'));
+      c.select([a, far]);
+      _type(c, ['']);
+      expect(c.command, isNull);
+      expect(c.entities, [b, plate]);
+      expect(part().cuts, hasLength(2));
+      expect(part().flatPattern().holes, hasLength(2));
+      c.undo();
+      expect(c.entities, hasLength(4));
+      expect(part().cuts, isEmpty);
+
+      // It can't cut others, or be joined to them.
+      c.select([a, plate]);
+      _type(c, ['UNI']);
+      expect(c.history.last, 'Not enough solids were selected.');
+      c.cancel();
+
+      // Too wide.
+      c.clearSelection();
+      c.session.redefine([
+        PartSource.sheetMetal(
+          SheetMetalPart(outline: rectangleLoop(10, 10, 200, 20), thickness: 2),
+        ).block('S')!,
+      ]);
+      _type(c, ['SU']);
+      c.select([c.entities.last]);
+      _type(c, ['']);
+      c.select([c.entities[1]]);
+      _type(c, ['']);
+      expect(c.history.last, startsWith("The solid can't be made: The cut"));
+      expect(c.entities, hasLength(4));
     });
   });
 }

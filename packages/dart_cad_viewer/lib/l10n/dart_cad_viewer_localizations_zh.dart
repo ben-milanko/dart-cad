@@ -332,6 +332,39 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get commandMove => '移动';
 
   @override
+  String get commandCut => '剪切';
+
+  @override
+  String get commandCopyBase => '带基点复制';
+
+  @override
+  String get commandPaste => '粘贴';
+
+  @override
+  String get commandPasteOriginal => '粘贴到原坐标';
+
+  @override
+  String get keywordOriginal => '原位置';
+
+  @override
+  String get noteClipboardEmpty => '尚未复制任何内容';
+
+  @override
+  String get helpCopyclip => '将对象复制到剪贴板';
+
+  @override
+  String get helpCutclip => '将对象移到剪贴板';
+
+  @override
+  String get helpCopybase => '带基点将对象复制到剪贴板';
+
+  @override
+  String get helpPasteclip => '在指针处粘贴复制的内容';
+
+  @override
+  String get helpPasteorig => '在原位置粘贴复制的内容';
+
+  @override
   String get commandCopy => '复制';
 
   @override
@@ -1897,9 +1930,6 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get promptSolidsToCombine => '选择要组合的实体（完成后按 Enter）';
 
   @override
-  String get promptSolidsToCutFrom => '选择要从中减去的实体（完成后按 Enter）';
-
-  @override
   String get promptSolidsToCutAway => '选择要减去的实体（完成后按 Enter）';
 
   @override
@@ -1922,6 +1952,12 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get hideAllLayers => '隐藏所有图层';
+
+  @override
+  String get promptPartsToCutFrom => '选择要从中减去的实体或一个钣金件（完成后按 Enter）';
+
+  @override
+  String get noteSheetAlone => '钣金件一次只能切割一个。其他零件已略过。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2246,6 +2282,39 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get commandMove => '移動';
+
+  @override
+  String get commandCut => '剪下';
+
+  @override
+  String get commandCopyBase => '與基準點一起複製';
+
+  @override
+  String get commandPaste => '貼上';
+
+  @override
+  String get commandPasteOriginal => '貼到原始座標';
+
+  @override
+  String get keywordOriginal => '原始位置';
+
+  @override
+  String get noteClipboardEmpty => '尚未複製任何內容';
+
+  @override
+  String get helpCopyclip => '將物件複製到剪貼簿';
+
+  @override
+  String get helpCutclip => '將物件移到剪貼簿';
+
+  @override
+  String get helpCopybase => '以基準點將物件複製到剪貼簿';
+
+  @override
+  String get helpPasteclip => '在指標處貼上複製的內容';
+
+  @override
+  String get helpPasteorig => '在原始位置貼上複製的內容';
 
   @override
   String get commandCopy => '複製';
@@ -3813,9 +3882,6 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get promptSolidsToCombine => '選取要組合的實體（完成後按 Enter）';
 
   @override
-  String get promptSolidsToCutFrom => '選取要從中減去的實體（完成後按 Enter）';
-
-  @override
   String get promptSolidsToCutAway => '選取要減去的實體（完成後按 Enter）';
 
   @override
@@ -3838,4 +3904,10 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get hideAllLayers => '隱藏所有圖層';
+
+  @override
+  String get promptPartsToCutFrom => '選取要從中減去的實體或一個鈑金件（完成後按 Enter）';
+
+  @override
+  String get noteSheetAlone => '鈑金件一次只能切割一個。其他零件已略過。';
 }

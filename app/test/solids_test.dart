@@ -9,6 +9,7 @@ import 'package:dartcad/l10n/app_l10n.dart';
 import 'package:dartcad/l10n/app_localizations.dart';
 import 'package:dartcad/main.dart';
 import 'package:dartcad/src/app_language.dart';
+import 'package:dartcad/src/part_widgets.dart';
 import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/sketch_view.dart';
 import 'package:dartcad/src/solid_model.dart';
@@ -541,8 +542,8 @@ void main() {
     // Right through, until that is switched off.
     expect(find.text('Height'), findsNothing);
     final m = t.widget<SolidsPage>(find.byType(SolidsPage)).model;
-    final through = find.widgetWithText(SwitchListTile, 'Through all');
-    expect(t.widget<SwitchListTile>(through).value, isTrue);
+    final through = find.widgetWithText(PanelToggle, 'Through all');
+    expect(t.widget<PanelToggle>(through).value, isTrue);
     await press(find.text('Extrusion 2'));
     await _enter(t, 'Height', '12');
     expect(
