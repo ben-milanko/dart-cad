@@ -608,8 +608,7 @@
   "ribbonShowTab": "Mostrar esta guia",
   "ribbonHideTab": "Ocultar esta guia",
   "ribbonReset": "Restaurar o padrão",
-  "namedSizes": "Medidas com nome",
-  "namedSizesHint": "Uma medida pode ser um número, um nome ou uma fórmula, como width / 2 - 1.5. Altere-a aqui e tudo o que a usa acompanha.",
-  "namedSizesFormula": "Medida ou fórmula",
-  "namedSizesValue": "Valor"
+  "theme": "Tema",
+  "themeLight": "Claro",
+  "themeDark": "Escuro"
 }

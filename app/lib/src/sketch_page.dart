@@ -9,8 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'cad_icons.dart';
+import 'dock.dart';
+import 'dock_layout.dart';
 import 'named_sizes.dart';
 import 'part_widgets.dart';
+import 'preferences.dart';
 import 'shortcuts.dart';
 import 'sketch_model.dart';
 import 'sketch_view.dart';
@@ -47,6 +50,7 @@ class _SketchPageState extends State<SketchPage> {
   final _view = GlobalKey<SketchViewState>();
   final _menu = GlobalKey<CadContextMenuState>();
   final _focus = FocusNode();
+  late final DockLayout _dock;
   SketchModel get _m => widget.model;
 
   /// Why finishing was refused, until something changes.
@@ -55,6 +59,15 @@ class _SketchPageState extends State<SketchPage> {
   @override
   void initState() {
     super.initState();
+    _dock = DockLayout(
+      key: 'dockSketch',
+      preferences: Preferences.of(context),
+      defaults: const {
+        DockSide.end: [
+          ['constraints'],
+        ],
+      },
+    );
     _m.addListener(_changed);
   }
 
@@ -62,6 +75,7 @@ class _SketchPageState extends State<SketchPage> {
   void dispose() {
     _m.removeListener(_changed);
     _focus.dispose();
+    _dock.dispose();
     super.dispose();
   }
 
@@ -244,6 +258,9 @@ class _SketchPageState extends State<SketchPage> {
       ],
     );
 
+    final panels = [
+      DockPanel(id: 'constraints', title: l.sketchConstraints, builder: _panel),
+    ];
     return CallbackShortcuts(
       bindings: undoShortcuts(_m.undo, _m.redo),
       child: PopScope(
@@ -272,6 +289,7 @@ class _SketchPageState extends State<SketchPage> {
                 icon: const Icon(Icons.redo),
                 onPressed: _m.canRedo ? _m.redo : null,
               ),
+              if (wide) DockMenuButton(layout: _dock, panels: panels),
               const SizedBox(width: 8),
               FilledButton(onPressed: _finish, child: Text(l.sketchFinish)),
               const SizedBox(width: 12),
@@ -297,24 +315,21 @@ class _SketchPageState extends State<SketchPage> {
                   ),
                 ),
               Expanded(
-                child: Flex(
-                  direction: wide ? Axis.horizontal : Axis.vertical,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(flex: 3, child: canvas),
-                    if (wide)
-                      const VerticalDivider(width: 1)
-                    else
-                      const Divider(height: 1),
-                    if (wide)
-                      SizedBox(
-                        width: CadDensity.of(context).dense ? 270 : 320,
-                        child: _panel(context),
+                child: wide
+                    ? DockArea(
+                        layout: _dock,
+                        sideWidth: CadDensity.of(context).dense ? 270 : 320,
+                        panels: panels,
+                        child: canvas,
                       )
-                    else
-                      Expanded(flex: 2, child: _panel(context)),
-                  ],
-                ),
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(flex: 3, child: canvas),
+                          const Divider(height: 1),
+                          Expanded(flex: 2, child: _panel(context)),
+                        ],
+                      ),
               ),
             ],
           ),

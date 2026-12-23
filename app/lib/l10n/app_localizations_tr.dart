@@ -2194,15 +2194,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ribbonReset => 'Standarda sıfırla';
 
   @override
-  String get namedSizes => 'Adlandırılmış ölçüler';
+  String get theme => 'Tema';
 
   @override
-  String get namedSizesHint =>
-      'Bir ölçü sayı, ad veya width / 2 - 1.5 gibi bir formül olabilir. Burada değiştirin, onu kullanan her şey uyum sağlar.';
+  String get themeLight => 'Açık';
 
   @override
-  String get namedSizesFormula => 'Ölçü veya formül';
-
-  @override
-  String get namedSizesValue => 'Değer';
+  String get themeDark => 'Koyu';
 }

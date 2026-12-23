@@ -608,8 +608,7 @@
   "ribbonShowTab": "यह टैब दिखाएँ",
   "ribbonHideTab": "यह टैब छिपाएँ",
   "ribbonReset": "मानक पर रीसेट करें",
-  "namedSizes": "नाम वाले माप",
-  "namedSizesHint": "माप कोई संख्या, नाम या सूत्र हो सकता है, जैसे width / 2 - 1.5. इसे यहाँ बदलें और इसका उपयोग करने वाली हर चीज़ बदल जाएगी।",
-  "namedSizesFormula": "माप या सूत्र",
-  "namedSizesValue": "मान"
+  "theme": "थीम",
+  "themeLight": "हल्की",
+  "themeDark": "गहरी"
 }

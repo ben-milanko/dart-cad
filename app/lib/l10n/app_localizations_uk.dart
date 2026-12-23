@@ -2230,15 +2230,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get ribbonReset => 'Повернути стандартну';
 
   @override
-  String get namedSizes => 'Іменовані розміри';
+  String get theme => 'Тема';
 
   @override
-  String get namedSizesHint =>
-      'Розмір може бути числом, ім’ям або формулою, наприклад width / 2 - 1.5. Змініть його тут, і все, що його використовує, зміниться слідом.';
+  String get themeLight => 'Світла';
 
   @override
-  String get namedSizesFormula => 'Розмір або формула';
-
-  @override
-  String get namedSizesValue => 'Значення';
+  String get themeDark => 'Темна';
 }

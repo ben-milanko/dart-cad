@@ -2176,15 +2176,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ribbonReset => 'Đặt lại mặc định';
 
   @override
-  String get namedSizes => 'Kích thước có tên';
+  String get theme => 'Giao diện';
 
   @override
-  String get namedSizesHint =>
-      'Kích thước có thể là số, tên hoặc công thức, chẳng hạn width / 2 - 1.5. Thay đổi ở đây và mọi thứ dùng nó sẽ thay đổi theo.';
+  String get themeLight => 'Sáng';
 
   @override
-  String get namedSizesFormula => 'Kích thước hoặc công thức';
-
-  @override
-  String get namedSizesValue => 'Giá trị';
+  String get themeDark => 'Tối';
 }

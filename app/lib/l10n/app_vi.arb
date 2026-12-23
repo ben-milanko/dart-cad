@@ -608,8 +608,7 @@
   "ribbonShowTab": "Hiện thẻ này",
   "ribbonHideTab": "Ẩn thẻ này",
   "ribbonReset": "Đặt lại mặc định",
-  "namedSizes": "Kích thước có tên",
-  "namedSizesHint": "Kích thước có thể là số, tên hoặc công thức, chẳng hạn width / 2 - 1.5. Thay đổi ở đây và mọi thứ dùng nó sẽ thay đổi theo.",
-  "namedSizesFormula": "Kích thước hoặc công thức",
-  "namedSizesValue": "Giá trị"
+  "theme": "Giao diện",
+  "themeLight": "Sáng",
+  "themeDark": "Tối"
 }

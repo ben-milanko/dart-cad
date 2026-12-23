@@ -2226,15 +2226,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get ribbonReset => 'Przywróć standardową';
 
   @override
-  String get namedSizes => 'Nazwane wymiary';
+  String get theme => 'Motyw';
 
   @override
-  String get namedSizesHint =>
-      'Wymiar może być liczbą, nazwą lub wzorem, na przykład width / 2 - 1.5. Zmień go tutaj, a zmieni się wszystko, co go używa.';
+  String get themeLight => 'Jasny';
 
   @override
-  String get namedSizesFormula => 'Wymiar lub wzór';
-
-  @override
-  String get namedSizesValue => 'Wartość';
+  String get themeDark => 'Ciemny';
 }

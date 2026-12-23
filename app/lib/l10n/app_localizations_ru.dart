@@ -2228,15 +2228,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ribbonReset => 'Вернуть стандартную';
 
   @override
-  String get namedSizes => 'Именованные размеры';
+  String get theme => 'Тема';
 
   @override
-  String get namedSizesHint =>
-      'Размер может быть числом, именем или формулой, например width / 2 - 1.5. Измените его здесь, и всё, что его использует, изменится следом.';
+  String get themeLight => 'Светлая';
 
   @override
-  String get namedSizesFormula => 'Размер или формула';
-
-  @override
-  String get namedSizesValue => 'Значение';
+  String get themeDark => 'Тёмная';
 }

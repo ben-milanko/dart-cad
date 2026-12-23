@@ -2204,15 +2204,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ribbonReset => 'Ripristina standard';
 
   @override
-  String get namedSizes => 'Misure con nome';
+  String get theme => 'Tema';
 
   @override
-  String get namedSizesHint =>
-      'Una misura può essere un numero, un nome o una formula, come width / 2 - 1.5. Modificala qui e tutto ciò che la usa si aggiorna.';
+  String get themeLight => 'Chiaro';
 
   @override
-  String get namedSizesFormula => 'Misura o formula';
-
-  @override
-  String get namedSizesValue => 'Valore';
+  String get themeDark => 'Scuro';
 }

@@ -3782,29 +3782,23 @@ abstract class AppLocalizations {
   /// **'Reset to standard'**
   String get ribbonReset;
 
-  /// Button and title of the table of sizes with names that formulas in a part can use
+  /// Submenu of the File menu: whether the interface is light or dark.
   ///
   /// In en, this message translates to:
-  /// **'Named sizes'**
-  String get namedSizes;
+  /// **'Theme'**
+  String get theme;
 
-  /// Above the table of named sizes. Keep the formula as it is, but the word width may be translated
+  /// Choice in the Theme menu: a light interface.
   ///
   /// In en, this message translates to:
-  /// **'A size can be a number, a name or a formula, such as width / 2 - 1.5. Change it here and everything that uses it follows.'**
-  String get namedSizesHint;
+  /// **'Light'**
+  String get themeLight;
 
-  /// Heading of the column with the number or formula of a named size
+  /// Choice in the Theme menu: a dark interface.
   ///
   /// In en, this message translates to:
-  /// **'Size or formula'**
-  String get namedSizesFormula;
-
-  /// Heading of the column with what the formula of a named size gives
-  ///
-  /// In en, this message translates to:
-  /// **'Value'**
-  String get namedSizesValue;
+  /// **'Dark'**
+  String get themeDark;
 }
 
 class _AppLocalizationsDelegate

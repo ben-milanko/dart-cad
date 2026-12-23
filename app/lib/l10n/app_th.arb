@@ -608,8 +608,7 @@
   "ribbonShowTab": "แสดงแท็บนี้",
   "ribbonHideTab": "ซ่อนแท็บนี้",
   "ribbonReset": "คืนค่ามาตรฐาน",
-  "namedSizes": "ขนาดที่มีชื่อ",
-  "namedSizesHint": "ขนาดเป็นตัวเลข ชื่อ หรือสูตรก็ได้ เช่น width / 2 - 1.5 เปลี่ยนที่นี่แล้วทุกอย่างที่ใช้ขนาดนี้จะเปลี่ยนตาม",
-  "namedSizesFormula": "ขนาดหรือสูตร",
-  "namedSizesValue": "ค่า"
+  "theme": "ธีม",
+  "themeLight": "สว่าง",
+  "themeDark": "มืด"
 }

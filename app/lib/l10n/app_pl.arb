@@ -608,8 +608,7 @@
   "ribbonShowTab": "Pokaż tę kartę",
   "ribbonHideTab": "Ukryj tę kartę",
   "ribbonReset": "Przywróć standardową",
-  "namedSizes": "Nazwane wymiary",
-  "namedSizesHint": "Wymiar może być liczbą, nazwą lub wzorem, na przykład width / 2 - 1.5. Zmień go tutaj, a zmieni się wszystko, co go używa.",
-  "namedSizesFormula": "Wymiar lub wzór",
-  "namedSizesValue": "Wartość"
+  "theme": "Motyw",
+  "themeLight": "Jasny",
+  "themeDark": "Ciemny"
 }
