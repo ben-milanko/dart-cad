@@ -4,8 +4,27 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_solid/cad_solid.dart' show Frame3;
 
 import 'cad_ghost.dart';
+
+extension FrameMatrix on Frame3 {
+  /// What takes the world's axes to these.
+  CadMatrix get matrix => CadMatrix(
+    x.x,
+    y.x,
+    z.x,
+    origin.x, //
+    x.y,
+    y.y,
+    z.y,
+    origin.y,
+    x.z,
+    y.z,
+    z.z,
+    origin.z,
+  );
+}
 
 /// A box in space.
 class CadBox {

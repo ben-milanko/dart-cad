@@ -280,6 +280,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get darkBackground => '深色背景';
 
   @override
+  String get backgroundColors => '背景颜色';
+
+  @override
+  String get colorTypedHint =>
+      '选择一种颜色，或输入 #F5F0E1、245,240,225 这样的颜色。图纸和打印不会改变。';
+
+  @override
+  String get colorBlack => '黑';
+
+  @override
+  String get colorCream => '米色';
+
+  @override
   String get displayMenu => '显示';
 
   @override
@@ -1784,6 +1797,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveCopies => '保存副本';
 
   @override
+  String get saveChangesTitle => '是否保存更改?';
+
+  @override
+  String get dontSave => '不保存';
+
+  @override
+  String get saveAll => '全部保存';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2593,6 +2615,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get darkBackground => '深色背景';
+
+  @override
+  String get backgroundColors => '背景顏色';
+
+  @override
+  String get colorTypedHint =>
+      '選擇一種顏色，或輸入 #F5F0E1、245,240,225 這樣的顏色。圖面和列印不會改變。';
+
+  @override
+  String get colorBlack => '黑';
+
+  @override
+  String get colorCream => '米色';
 
   @override
   String get displayMenu => '顯示';
@@ -4097,6 +4132,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get saveCopies => '儲存副本';
+
+  @override
+  String get saveChangesTitle => '是否儲存變更?';
+
+  @override
+  String get dontSave => '不儲存';
+
+  @override
+  String get saveAll => '全部儲存';
 
   @override
   String discardMany(int count) {

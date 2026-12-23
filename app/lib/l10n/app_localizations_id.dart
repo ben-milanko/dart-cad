@@ -285,6 +285,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get darkBackground => 'Latar gelap';
 
   @override
+  String get backgroundColors => 'Warna latar';
+
+  @override
+  String get colorTypedHint =>
+      'Pilih warna, atau ketik misalnya #F5F0E1 atau 245,240,225. Gambar dan hasil cetak tidak berubah.';
+
+  @override
+  String get colorBlack => 'Hitam';
+
+  @override
+  String get colorCream => 'Krem';
+
+  @override
   String get displayMenu => 'Tampilan';
 
   @override
@@ -1820,6 +1833,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get saveCopies => 'Simpan salinan';
+
+  @override
+  String get saveChangesTitle => 'Simpan perubahan?';
+
+  @override
+  String get dontSave => 'Jangan simpan';
+
+  @override
+  String get saveAll => 'Simpan semua';
 
   @override
   String discardMany(int count) {

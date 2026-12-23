@@ -286,6 +286,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get darkBackground => 'Koyu arka plan';
 
   @override
+  String get backgroundColors => 'Arka plan renkleri';
+
+  @override
+  String get colorTypedHint =>
+      'Bir renk seçin veya #F5F0E1 ya da 245,240,225 gibi yazın. Çizimler ve baskılar değişmez.';
+
+  @override
+  String get colorBlack => 'Siyah';
+
+  @override
+  String get colorCream => 'Krem';
+
+  @override
   String get displayMenu => 'Görünüm';
 
   @override
@@ -1825,6 +1838,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get saveCopies => 'Kopyaları kaydet';
+
+  @override
+  String get saveChangesTitle => 'Değişiklikler kaydedilsin mi?';
+
+  @override
+  String get dontSave => 'Kaydetme';
+
+  @override
+  String get saveAll => 'Tümünü kaydet';
 
   @override
   String discardMany(int count) {

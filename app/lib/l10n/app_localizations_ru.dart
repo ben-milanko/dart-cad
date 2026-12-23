@@ -293,6 +293,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get darkBackground => 'Тёмный фон';
 
   @override
+  String get backgroundColors => 'Цвета фона';
+
+  @override
+  String get colorTypedHint =>
+      'Выберите цвет или введите его, например #F5F0E1 или 245,240,225. Чертежи и печать не меняются.';
+
+  @override
+  String get colorBlack => 'Чёрный';
+
+  @override
+  String get colorCream => 'Кремовый';
+
+  @override
   String get displayMenu => 'Вид';
 
   @override
@@ -1854,6 +1867,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get saveCopies => 'Сохранить копии';
+
+  @override
+  String get saveChangesTitle => 'Сохранить изменения?';
+
+  @override
+  String get dontSave => 'Не сохранять';
+
+  @override
+  String get saveAll => 'Сохранить все';
 
   @override
   String discardMany(int count) {

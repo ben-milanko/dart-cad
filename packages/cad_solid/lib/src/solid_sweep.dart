@@ -105,6 +105,29 @@ const _wide = SolidException('The outline is too wide for a bend in the path.');
 
 const _itself = SolidException('The sweep would run into itself.');
 
+/// The volume of what [sweep] makes, without making it: how far each bit of
+/// the outline travels, which its middle tells for all of them.
+double sweepVolume(
+  Loop outer,
+  List<PathPiece> path, {
+  List<Loop> holes = const [],
+  CadVec3? side,
+}) {
+  final s = _Sweeping(outer, path, holes, side);
+  var area = 0.0, mx = 0.0, my = 0.0;
+  // Holes run the other way round.
+  for (final l in s.loops) {
+    final (x, y) = loopMoments(l);
+    area += loopArea(l);
+    mx += x;
+    my += y;
+  }
+  return [
+    for (final (i, p) in s.pieces.indexed)
+      p.volume((area, mx, my), s.cuts[i], s.cuts[(i + 1) % s.cuts.length]),
+  ].reduce((a, b) => a + b);
+}
+
 /// As [sweep], with a face of its own for each side of the outline along
 /// each piece of the path.
 Solid sweepInPieces(
@@ -113,120 +136,12 @@ Solid sweepInPieces(
   List<Loop> holes = const [],
   CadVec3? side,
 }) {
-  final loops = checkedOutlines(outer, holes);
-  final first = sweepFrame(path, side);
-  final pieces = <_Piece>[];
-  for (final p in path) {
-    final turn = p.to - p.from;
-    if (!(turn > 0) || !turn.isFinite) {
-      throw const SolidException('A piece of the path has no length.');
-    }
-    switch (p.curve) {
-      case LineCurve():
-        pieces.add(_Piece(p));
-      case EllipseCurve(isCircle: true):
-        if (turn > 2 * math.pi + 1e-9) {
-          throw const SolidException('An arc of the path goes round twice.');
-        }
-        final n = turn > math.pi + 1e-9 ? 2 : 1;
-        for (var i = 0; i < n; i++) {
-          pieces.add(
-            _Piece((
-              curve: p.curve,
-              from: p.from + turn * i / n,
-              to: p.from + turn * (i + 1) / n,
-            )),
-          );
-        }
-      case SplineCurve(:final spline):
-        for (final c in bendsOf(spline.part(p.from, p.to))) {
-          pieces.add(
-            _FreePiece((
-              curve: switch (p.curve) {
-                HelixCurve(:final axis) => HelixCurve(c, axis),
-                _ => SplineCurve(c),
-              },
-              from: c.from,
-              to: c.to,
-            )),
-          );
-        }
-      case EllipseCurve() || CrossingCurve():
-        throw const SolidException(
-          'A path can only have straight lines, arcs of circles, free curves '
-          'and helixes.',
-        );
-    }
-  }
-  var extent = 0.0;
-  for (final p in pieces) {
-    extent = math.max(extent, (p.end - first.origin).length);
-    extent = math.max(extent, (p.start - first.origin).length);
-  }
-  for (final v in loops.first) {
-    extent = math.max(extent, CadVec3(v.x, v.y).length);
-  }
-  final near = 1e-7 * extent;
-  for (var i = 0; i + 1 < pieces.length; i++) {
-    if ((pieces[i].end - pieces[i + 1].start).length > near) {
-      throw const SolidException('The path has a gap.');
-    }
-  }
-  final closed = (pieces.last.end - first.origin).length <= near;
-
-  // The outline's plane at the start and end of every piece.
-  var f = first;
-  for (final (i, p) in pieces.indexed) {
-    if (i > 0) f = _turned(f, pieces[i - 1].endDirection, p.startDirection);
-    p.first = Frame3(p.start, f.x, f.y, p.startDirection);
-    f = p.last = p.carry(p.first);
-  }
-  if (closed) {
-    final back = _turned(
-      f,
-      pieces.last.endDirection,
-      pieces.first.startDirection,
-    );
-    if ((back.x - first.x).length > 1e-6) {
-      throw const SolidException(
-        'The path comes back to its start with the outline turned.',
-      );
-    }
-  }
-
-  // The cuts across the path: square at the ends and where it runs on
-  // smoothly, and halfway where it bends.
-  _Cut cut(int i) {
-    final before = i > 0
-        ? pieces[i - 1]
-        : closed
-        ? pieces.last
-        : null;
-    final after = i < pieces.length
-        ? pieces[i]
-        : closed
-        ? pieces.first
-        : null;
-    if (before == null) return _Cut(loops, after!.first, null);
-    if (after == null) return _Cut(loops, before.last, null);
-    final d = before.endDirection, e = after.startDirection;
-    if ((d - e).length < 1e-6) return _Cut(loops, after.first, null);
-    if (before.curved || after.curved) {
-      throw const SolidException(
-        'A curve in the path has to run on smoothly from what is next to it.',
-      );
-    }
-    if ((d + e).length < 1e-3) {
-      throw const SolidException('The path turns back on itself.');
-    }
-    return _Cut(loops, before.last, (d + e).normalized());
-  }
-
-  final cuts = [
-    for (var i = 0; i < pieces.length; i++) cut(i),
-    if (!closed) cut(pieces.length),
-  ];
-
+  final _Sweeping(:loops, :pieces, :closed, :cuts, :extent, :near) = _Sweeping(
+    outer,
+    path,
+    holes,
+    side,
+  );
   final reach = [
     for (final v in flattenLoop(loops.first, tolerance: 1e-3 * extent))
       CadVec3(v.x, v.y).length,
@@ -268,6 +183,160 @@ Solid sweepInPieces(
       ]),
     ),
   ]);
+}
+
+/// An outline and a path that fit together, before any faces are made.
+class _Sweeping {
+  _Sweeping._(
+    this.loops,
+    this.pieces,
+    this.cuts, {
+    required this.closed,
+    required this.extent,
+    required this.near,
+  });
+
+  factory _Sweeping(
+    Loop outer,
+    List<PathPiece> path,
+    List<Loop> holes,
+    CadVec3? side,
+  ) {
+    final loops = checkedOutlines(outer, holes);
+    final first = sweepFrame(path, side);
+    final pieces = <_Piece>[];
+    for (final p in path) {
+      final turn = p.to - p.from;
+      if (!(turn > 0) || !turn.isFinite) {
+        throw const SolidException('A piece of the path has no length.');
+      }
+      switch (p.curve) {
+        case LineCurve():
+          pieces.add(_Piece(p));
+        case EllipseCurve(isCircle: true):
+          if (turn > 2 * math.pi + 1e-9) {
+            throw const SolidException('An arc of the path goes round twice.');
+          }
+          final n = turn > math.pi + 1e-9 ? 2 : 1;
+          for (var i = 0; i < n; i++) {
+            pieces.add(
+              _Piece((
+                curve: p.curve,
+                from: p.from + turn * i / n,
+                to: p.from + turn * (i + 1) / n,
+              )),
+            );
+          }
+        case SplineCurve(:final spline):
+          for (final c in bendsOf(spline.part(p.from, p.to))) {
+            pieces.add(
+              _FreePiece((
+                curve: switch (p.curve) {
+                  HelixCurve(:final axis) => HelixCurve(c, axis),
+                  _ => SplineCurve(c),
+                },
+                from: c.from,
+                to: c.to,
+              )),
+            );
+          }
+        case EllipseCurve() || CrossingCurve():
+          throw const SolidException(
+            'A path can only have straight lines, arcs of circles, free curves '
+            'and helixes.',
+          );
+      }
+    }
+    var extent = 0.0;
+    for (final p in pieces) {
+      extent = math.max(extent, (p.end - first.origin).length);
+      extent = math.max(extent, (p.start - first.origin).length);
+    }
+    for (final v in loops.first) {
+      extent = math.max(extent, CadVec3(v.x, v.y).length);
+    }
+    final near = 1e-7 * extent;
+    for (var i = 0; i + 1 < pieces.length; i++) {
+      if ((pieces[i].end - pieces[i + 1].start).length > near) {
+        throw const SolidException('The path has a gap.');
+      }
+    }
+    final closed = (pieces.last.end - first.origin).length <= near;
+
+    // The outline's plane at the start and end of every piece.
+    var f = first;
+    for (final (i, p) in pieces.indexed) {
+      if (i > 0) f = _turned(f, pieces[i - 1].endDirection, p.startDirection);
+      p.first = Frame3(p.start, f.x, f.y, p.startDirection);
+      f = p.last = p.carry(p.first);
+    }
+    if (closed) {
+      final back = _turned(
+        f,
+        pieces.last.endDirection,
+        pieces.first.startDirection,
+      );
+      if ((back.x - first.x).length > 1e-6) {
+        throw const SolidException(
+          'The path comes back to its start with the outline turned.',
+        );
+      }
+    }
+
+    // The cuts across the path: square at the ends and where it runs on
+    // smoothly, and halfway where it bends.
+    _Cut cut(int i) {
+      final before = i > 0
+          ? pieces[i - 1]
+          : closed
+          ? pieces.last
+          : null;
+      final after = i < pieces.length
+          ? pieces[i]
+          : closed
+          ? pieces.first
+          : null;
+      if (before == null) return _Cut(loops, after!.first, null);
+      if (after == null) return _Cut(loops, before.last, null);
+      final d = before.endDirection, e = after.startDirection;
+      if ((d - e).length < 1e-6) return _Cut(loops, after.first, null);
+      if (before.curved || after.curved) {
+        throw const SolidException(
+          'A curve in the path has to run on smoothly from what is next to it.',
+        );
+      }
+      if ((d + e).length < 1e-3) {
+        throw const SolidException('The path turns back on itself.');
+      }
+      return _Cut(loops, before.last, (d + e).normalized());
+    }
+
+    final cuts = [
+      for (var i = 0; i < pieces.length; i++) cut(i),
+      if (!closed) cut(pieces.length),
+    ];
+    return _Sweeping._(
+      loops,
+      pieces,
+      cuts,
+      closed: closed,
+      extent: extent,
+      near: near,
+    );
+  }
+
+  /// The outline and its holes.
+  final List<Loop> loops;
+
+  final List<_Piece> pieces;
+
+  /// Before each piece, and after the last one unless it is [closed].
+  final List<_Cut> cuts;
+
+  final bool closed;
+
+  /// How far it reaches from the start, and what counts as nothing there.
+  final double extent, near;
 }
 
 /// Whether [c] is a helix that is as wide at the top as at the bottom.
@@ -526,6 +595,22 @@ class _Piece {
     return out;
   }
 
+  /// The volume of an outline, given by its area and first moments, between
+  /// two cuts.
+  double volume((double, double, double) outline, _Cut from, _Cut to) {
+    final (area, mx, my) = outline;
+    final k = axis;
+    if (k == null) {
+      final middle = CadPolylineVertex(mx / area, my / area);
+      return area *
+          ((end - start).length + _lead(to, middle) - _lead(from, middle));
+    }
+    final out = start - (curve as EllipseCurve).center;
+    return (path.to - path.from) *
+        (area * out.length +
+            (first.x * mx + first.y * my).dot(out.normalized()));
+  }
+
   /// How far a cut's slant moves an outline point along this piece.
   double _lead(_Cut cut, CadPolylineVertex v) {
     final n = cut.normal;
@@ -583,6 +668,18 @@ class _FreePiece extends _Piece {
       _ => null,
     });
     return Frame3(end, motion.x.end, motion.y.end, endDirection);
+  }
+
+  @override
+  double volume((double, double, double) outline, _Cut from, _Cut to) {
+    final (area, mx, my) = outline;
+    final PlaneMotion(:origin, :x, :y) = motion;
+    return origin.over((t) {
+      final (e, f) = (x.at(t), y.at(t));
+      return e.$1
+          .cross(f.$1)
+          .dot(origin.at(t).$2 * area + e.$2 * mx + f.$2 * my);
+    });
   }
 
   @override

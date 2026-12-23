@@ -1946,7 +1946,7 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'A path can be a line, an arc, a circle or a 2D polyline.';
+      'A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don\'t work yet.';
 
   @override
   String get promptLoftSection =>
@@ -2203,6 +2203,76 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
+
+  @override
+  String get commandHelix => 'Helix';
+
+  @override
+  String get helpHelix => 'Draw a helix, to sweep a spring or a thread along';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Specify top radius <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Specify top diameter <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Specify height of helix <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Specify number of turns <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Specify height of each turn <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'A helix can have up to 500 turns.';
+
+  @override
+  String get keywordTurns => 'Turns';
+
+  @override
+  String get keywordPitch => 'Pitch';
+
+  @override
+  String get keywordLeftHand => 'Left-hand';
+
+  @override
+  String get keywordRightHand => 'Right-hand';
+
+  @override
+  String get noteFitsRefuse => 'The fits don\'t allow that, so nothing moved';
+
+  @override
+  String get noteFitsShort => 'The fits kept it from going all the way there';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Fitted parts moved along: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Parts that lost their fits: $countString';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4143,7 +4213,7 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get notePathUnsupported =>
-      'A path can be a line, an arc, a circle or a 2D polyline.';
+      'A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don\'t work yet.';
 
   @override
   String get promptLoftSection =>
@@ -4400,6 +4470,76 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
   @override
   String get noteDimAtAngle =>
       'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
+
+  @override
+  String get commandHelix => 'Helix';
+
+  @override
+  String get helpHelix => 'Draw a helix, to sweep a spring or a thread along';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Specify top radius <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Specify top diameter <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Specify height of helix <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Specify number of turns <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Specify height of each turn <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'A helix can have up to 500 turns.';
+
+  @override
+  String get keywordTurns => 'Turns';
+
+  @override
+  String get keywordPitch => 'Pitch';
+
+  @override
+  String get keywordLeftHand => 'Left-hand';
+
+  @override
+  String get keywordRightHand => 'Right-hand';
+
+  @override
+  String get noteFitsRefuse => 'The fits don\'t allow that, so nothing moved';
+
+  @override
+  String get noteFitsShort => 'The fits kept it from going all the way there';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Fitted parts moved along: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Parts that lost their fits: $countString';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6340,7 +6480,7 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get notePathUnsupported =>
-      'A path can be a line, an arc, a circle or a 2D polyline.';
+      'A path can be a line, a curve, a helix or a 2D polyline. 3D polylines and sloping lines don\'t work yet.';
 
   @override
   String get promptLoftSection =>
@@ -6597,4 +6737,74 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
   @override
   String get noteDimAtAngle =>
       'This view is at an angle, so the size is the one on the sheet. Pick both points on edges of the model for the true size.';
+
+  @override
+  String get commandHelix => 'Helix';
+
+  @override
+  String get helpHelix => 'Draw a helix, to sweep a spring or a thread along';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Specify top radius <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Specify top diameter <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Specify height of helix <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Specify number of turns <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Specify height of each turn <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'A helix can have up to 500 turns.';
+
+  @override
+  String get keywordTurns => 'Turns';
+
+  @override
+  String get keywordPitch => 'Pitch';
+
+  @override
+  String get keywordLeftHand => 'Left-hand';
+
+  @override
+  String get keywordRightHand => 'Right-hand';
+
+  @override
+  String get noteFitsRefuse => 'The fits don\'t allow that, so nothing moved';
+
+  @override
+  String get noteFitsShort => 'The fits kept it from going all the way there';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Fitted parts moved along: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Parts that lost their fits: $countString';
+  }
 }

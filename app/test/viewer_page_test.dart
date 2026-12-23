@@ -25,8 +25,7 @@ void main() {
     expect(find.byType(Ribbon), findsOneWidget);
     expect(find.byType(CommandLine), findsOneWidget);
     expect(find.byType(PropertiesPanel), findsOneWidget);
-    expect(find.text('Untitled'), findsOneWidget);
-    expect(find.text('New drawing'), findsWidgets);
+    expect(tab('Untitled'), findsOneWidget);
     expect(find.text('Model'), findsOneWidget);
     expect(c.drawing.units, CadUnits.millimeters);
 
@@ -206,7 +205,7 @@ void main() {
     c.addEntities([line(0, 0, 10, 10)], label: 'Line');
     await settle(t);
     expect(find.byTooltip('Undo Line'), findsOneWidget);
-    expect(find.text('Untitled •'), findsOneWidget);
+    expect(isUnsaved(t, 'Untitled'), isTrue);
     await t.tap(find.byTooltip('Undo Line'));
     await t.pump();
     expect(c.entities, isEmpty);
@@ -566,21 +565,21 @@ void main() {
     await settle(t);
   });
 
-  testWidgets('close asks before discarding changes', (t) async {
+  testWidgets('close asks about unsaved changes', (t) async {
     final c = await newDrawing(t);
     c.addEntities([line(0, 0, 10, 0)]);
     await settle(t);
 
     await t.tap(find.byTooltip('Close tab'));
     await settle(t);
-    expect(find.text('Discard changes?'), findsOneWidget);
+    expect(find.text('Save changes?'), findsOneWidget);
     await t.tap(find.text('Cancel'));
     await settle(t);
     expect(find.byType(CadView), findsOneWidget);
 
     await t.tap(find.byTooltip('Close tab'));
     await settle(t);
-    await t.tap(find.text('Discard'));
+    await t.tap(find.text("Don't save"));
     await settle(t);
     expect(find.byType(CadView), findsNothing);
     expect(find.text('Open drawing'), findsOneWidget);
@@ -593,7 +592,7 @@ void main() {
     expect(find.byType(CadView), findsNothing);
   });
 
-  testWidgets('quitting asks before discarding changes', (t) async {
+  testWidgets('quitting asks about unsaved changes', (t) async {
     final c = await newDrawing(t);
     Future<AppExitResponse> quit() => t.binding.handleRequestAppExit();
     expect(await quit(), AppExitResponse.exit);
@@ -602,11 +601,11 @@ void main() {
     await settle(t);
     var answer = quit();
     await settle(t);
-    expect(find.text('Discard changes?'), findsOneWidget);
+    expect(find.text('Save changes?'), findsOneWidget);
     // Closing the window again keeps the one dialog.
     expect(await quit(), AppExitResponse.cancel);
     await settle(t);
-    expect(find.text('Discard changes?'), findsOneWidget);
+    expect(find.text('Save changes?'), findsOneWidget);
     await t.tap(find.text('Cancel'));
     await settle(t);
     expect(await answer, AppExitResponse.cancel);
@@ -614,7 +613,7 @@ void main() {
 
     answer = quit();
     await settle(t);
-    await t.tap(find.text('Discard'));
+    await t.tap(find.text("Don't save"));
     await settle(t);
     expect(await answer, AppExitResponse.exit);
 
@@ -623,9 +622,7 @@ void main() {
     expect(await quit(), AppExitResponse.exit);
   });
 
-  testWidgets('the Android back button asks before discarding changes', (
-    t,
-  ) async {
+  testWidgets('the Android back button asks about unsaved changes', (t) async {
     var exits = 0;
     t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -648,7 +645,7 @@ void main() {
     final c = await newDrawing(t, size: const Size(400, 800));
     await back();
     expect(exits, 1);
-    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('Save changes?'), findsNothing);
 
     c.addEntities([line(0, 0, 10, 0)]);
     await settle(t);
@@ -658,16 +655,16 @@ void main() {
     expect(find.byType(Drawer), findsOneWidget);
     await back();
     expect(find.byType(Drawer), findsNothing);
-    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('Save changes?'), findsNothing);
 
     await back();
-    expect(find.text('Discard changes?'), findsOneWidget);
+    expect(find.text('Save changes?'), findsOneWidget);
     await back(); // Back dismisses the question.
-    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('Save changes?'), findsNothing);
     expect(exits, 1);
 
     await back();
-    await t.tap(find.text('Discard'));
+    await t.tap(find.text("Don't save"));
     await settle(t);
     expect(exits, 2);
   });
@@ -694,7 +691,7 @@ void main() {
       ),
     );
     await waitFor(t, find.byType(CadView));
-    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('Save changes?'), findsNothing);
     // The last is shown.
     expect(controllerOf(t).entities, hasLength(3));
     await t.tap(tab('two.dxf'));
@@ -716,7 +713,7 @@ void main() {
     expect(find.text('Save as DXF…'), findsOneWidget);
     await t.tap(find.text('New drawing').last);
     await settle(t);
-    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('Save changes?'), findsNothing);
     expect(controllerOf(t), isNot(c));
     expect(controllerOf(t).entities, isEmpty);
 

@@ -52,7 +52,7 @@ void main() {
       final again = SolidFeature.fromJson(jsonDecode(jsonEncode(f.toJson())));
       expect(jsonEncode(again.toJson()), jsonEncode(f.toJson()));
       expect(again.build().bounds.hi.z, closeTo(f.build().bounds.hi.z, 1e-9));
-      expect(f.isVolumeExact, isFalse);
+      expect(f.isVolumeExact, f.kind == SolidKind.sweep);
     }
 
     test('a tapered extrusion, and one saved before there were any', () {

@@ -1952,7 +1952,7 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Đường dẫn có thể là đường thẳng, cung, đường tròn hoặc đa tuyến 2D.';
+      'Đường dẫn có thể là đường thẳng, đường cong, đường xoắn ốc hoặc đa tuyến 2D. Đa tuyến 3D và đường thẳng nghiêng chưa dùng được.';
 
   @override
   String get promptLoftSection =>
@@ -2211,4 +2211,75 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'Khung nhìn này nghiêng nên kích thước là kích thước trên trang giấy. Hãy chọn cả hai điểm trên cạnh của mô hình để có kích thước thật.';
+
+  @override
+  String get commandHelix => 'Đường xoắn ốc';
+
+  @override
+  String get helpHelix => 'Vẽ đường xoắn ốc để quét lò xo hoặc ren dọc theo';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Chỉ định bán kính trên <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Chỉ định đường kính trên <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Chỉ định chiều cao đường xoắn ốc <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Chỉ định số vòng <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Chỉ định chiều cao mỗi vòng <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Đường xoắn ốc có thể có tối đa 500 vòng.';
+
+  @override
+  String get keywordTurns => 'Số vòng';
+
+  @override
+  String get keywordPitch => 'Bước xoắn';
+
+  @override
+  String get keywordLeftHand => 'Trái';
+
+  @override
+  String get keywordRightHand => 'Phải';
+
+  @override
+  String get noteFitsRefuse =>
+      'Các mối ghép không cho phép, không có gì được di chuyển';
+
+  @override
+  String get noteFitsShort => 'Các mối ghép không cho nó đến hẳn vị trí đó';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Số chi tiết ghép di chuyển theo: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Số chi tiết mất mối ghép: $countString';
+  }
 }
