@@ -690,5 +690,10 @@
   "viewportsOnLayout": "Откройте лист, чтобы увидеть его видовые экраны.",
   "viewportShowAll": "Показать всю модель",
   "viewportWorkInside": "Работать внутри",
-  "ribbonViews2d": "2D-виды"
+  "ribbonViews2d": "2D-виды",
+  "solidSlant": "Наклон",
+  "solidSlantDirection": "Направление наклона",
+  "solidSmooth": "Плавные стороны",
+  "solidSquareStart": "Перпендикулярно внизу",
+  "solidSquareEnd": "Перпендикулярно вверху"
 }

@@ -3197,5 +3197,78 @@
   "keywordNwIso": "NW isometric",
   "@keywordNwIso": {
     "description": "Command option: a part seen from above and the north-west."
+  },
+  "promptExtrudeFrom": "Specify a point, then how far sideways the other end goes",
+  "@promptExtrudeFrom": {
+    "description": "Command prompt (EXTRUDE, Direction option): first of two points that show how far sideways the far end goes."
+  },
+  "promptExtrudeTo": "Specify where the other end goes from that point",
+  "@promptExtrudeTo": {
+    "description": "Command prompt (EXTRUDE, Direction option): second of the two points."
+  },
+  "promptExtrudePath": "Select a sloping line or a curve to follow",
+  "@promptExtrudePath": {
+    "description": "Command prompt (EXTRUDE, Path option)."
+  },
+  "keywordPath": "Path",
+  "@keywordPath": {
+    "description": "Command option (EXTRUDE): follow a line or curve."
+  },
+  "keywordSmooth": "Smooth",
+  "@keywordSmooth": {
+    "description": "Command option (LOFT): curved sides through all outlines."
+  },
+  "keywordStraight": "Straight",
+  "@keywordStraight": {
+    "description": "Command option (LOFT): straight sides from outline to outline."
+  },
+  "keywordNormal": "Square ends",
+  "@keywordNormal": {
+    "description": "Command option (LOFT): the sides start and end square to the outlines."
+  },
+  "noteDimsLost": "{count, plural, =1{1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.} other{{count} dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.}}",
+  "@noteDimsLost": {
+    "description": "Command history after an edit of the model, about dimensions on layouts that can no longer tell what they measure. They are drawn in red with a question mark for their size.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commandViewSection": "Section view",
+  "@commandViewSection": {
+    "description": "Name of the VIEWSECTION command: 3D parts cut along a line and drawn as a 2D view."
+  },
+  "helpViewSection": "Cut the parts along a line on a 2D view",
+  "@helpViewSection": {
+    "description": "Command list: what VIEWSECTION does."
+  },
+  "promptSectionStart": "Specify start of the cutting line",
+  "@promptSectionStart": {
+    "description": "Command prompt (VIEWSECTION)."
+  },
+  "promptSectionNext": "Specify next point of the cutting line",
+  "@promptSectionNext": {
+    "description": "Command prompt (VIEWSECTION)."
+  },
+  "promptSectionMiddle": "Specify where the cut ends, in the middle of the parts",
+  "@promptSectionMiddle": {
+    "description": "Command prompt (VIEWSECTION), for a half section."
+  },
+  "promptSectionPosition": "Specify position of the section view",
+  "@promptSectionPosition": {
+    "description": "Command prompt (VIEWSECTION): the side it is placed on is the side it looks from."
+  },
+  "keywordFullSection": "Full section",
+  "@keywordFullSection": {
+    "description": "Command option (VIEWSECTION): the cut goes right through."
+  },
+  "keywordHalfSection": "Half section",
+  "@keywordHalfSection": {
+    "description": "Command option (VIEWSECTION): the cut goes as far as the middle."
+  },
+  "keywordSteppedSection": "Stepped section",
+  "@keywordSteppedSection": {
+    "description": "Command option (VIEWSECTION): the cutting line has steps."
   }
 }

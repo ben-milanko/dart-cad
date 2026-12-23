@@ -2462,4 +2462,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'Bekerja di dalamnya';
+
+  @override
+  String get solidSlant => 'Kemiringan';
+
+  @override
+  String get solidSlantDirection => 'Arah kemiringan';
+
+  @override
+  String get solidSmooth => 'Sisi halus';
+
+  @override
+  String get solidSquareStart => 'Tegak lurus di bawah';
+
+  @override
+  String get solidSquareEnd => 'Tegak lurus di atas';
 }

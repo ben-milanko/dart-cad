@@ -2447,4 +2447,72 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'СЗ изометрия';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Укажите точку, затем насколько вбок смещается другой конец';
+
+  @override
+  String get promptExtrudeTo => 'Укажите, куда от этой точки идёт другой конец';
+
+  @override
+  String get promptExtrudePath =>
+      'Выберите наклонный отрезок или кривую, вдоль которой выдавить';
+
+  @override
+  String get keywordPath => 'Траектория';
+
+  @override
+  String get keywordSmooth => 'Плавно';
+
+  @override
+  String get keywordStraight => 'Прямо';
+
+  @override
+  String get keywordNormal => 'Перпендикулярные концы';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count размера на листах больше не соответствуют модели. Они отмечены красным: перетащите их концы на нужные места.',
+      many:
+          '$count размеров на листах больше не соответствуют модели. Они отмечены красным: перетащите их концы на нужные места.',
+      few:
+          '$count размера на листах больше не соответствуют модели. Они отмечены красным: перетащите их концы на нужные места.',
+      one:
+          '$count размер на листе больше не соответствует модели. Он отмечен красным: перетащите его концы на нужные места.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => 'Разрез';
+
+  @override
+  String get helpViewSection => 'Разрезать детали по линии на 2D-виде';
+
+  @override
+  String get promptSectionStart => 'Укажите начало линии разреза';
+
+  @override
+  String get promptSectionNext => 'Укажите следующую точку линии разреза';
+
+  @override
+  String get promptSectionMiddle =>
+      'Укажите, где разрез заканчивается в середине деталей';
+
+  @override
+  String get promptSectionPosition => 'Укажите положение разреза';
+
+  @override
+  String get keywordFullSection => 'Полный разрез';
+
+  @override
+  String get keywordHalfSection => 'Половинный разрез';
+
+  @override
+  String get keywordSteppedSection => 'Ступенчатый разрез';
 }

@@ -27,6 +27,7 @@ import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'agent/agent_access.dart';
 import 'agent/agent_dialogs.dart';
+import 'agent/person_only.dart';
 import 'app_language.dart';
 import 'assembly_model.dart';
 import 'assembly_panel.dart';
@@ -583,37 +584,39 @@ class _ViewerPageState extends State<ViewerPage>
   ];
 
   /// Null to leave everything open.
-  Future<_CloseChoice?> _askSave(List<DocumentTab> dirty) =>
-      showDialog<_CloseChoice>(
-        context: context,
-        builder: (context) {
-          final l = appL10n(context);
-          final one = dirty.length == 1;
-          return CadAlertDialog(
-            title: Text(l.saveChangesTitle),
-            content: Text(
-              one
-                  ? l.discardBody(dirty.single.file.title)
-                  : l.discardMany(dirty.length),
+  Future<_CloseChoice?> _askSave(List<DocumentTab> dirty) => PersonOnly.ask(
+    'Save or discard the changes before closing?',
+    () => showDialog<_CloseChoice>(
+      context: context,
+      builder: (context) {
+        final l = appL10n(context);
+        final one = dirty.length == 1;
+        return CadAlertDialog(
+          title: Text(l.saveChangesTitle),
+          content: Text(
+            one
+                ? l.discardBody(dirty.single.file.title)
+                : l.discardMany(dirty.length),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, _CloseChoice.dontSave),
+              child: Text(l.dontSave),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, _CloseChoice.dontSave),
-                child: Text(l.dontSave),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l.cancel),
-              ),
-              FilledButton(
-                autofocus: true, // for Enter
-                onPressed: () => Navigator.pop(context, _CloseChoice.save),
-                child: Text(one ? l.save : l.saveAll),
-              ),
-            ],
-          );
-        },
-      );
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l.cancel),
+            ),
+            FilledButton(
+              autofocus: true, // for Enter
+              onPressed: () => Navigator.pop(context, _CloseChoice.save),
+              child: Text(one ? l.save : l.saveAll),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 
   /// Saves all that closing [tab] would lose. False when some of it still
   /// would be: saving failed or was cancelled, or the file can't hold it.

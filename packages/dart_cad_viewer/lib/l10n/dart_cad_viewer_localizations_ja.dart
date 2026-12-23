@@ -2353,4 +2353,62 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => '北西等角図';
+
+  @override
+  String get promptExtrudeFrom => '点を指定し、次に反対側の端が横にどれだけずれるかを指定';
+
+  @override
+  String get promptExtrudeTo => 'その点から反対側の端がどこへ行くかを指定';
+
+  @override
+  String get promptExtrudePath => 'たどる傾いた線分または曲線を選択';
+
+  @override
+  String get keywordPath => 'パス';
+
+  @override
+  String get keywordSmooth => '滑らか';
+
+  @override
+  String get keywordStraight => '直線';
+
+  @override
+  String get keywordNormal => '端を直角に';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'レイアウトの寸法 $count 個がモデルと合わなくなりました。赤で示されています。端点を正しい位置にドラッグしてください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => '断面ビュー';
+
+  @override
+  String get helpViewSection => '2D ビュー上の線に沿ってパーツを切断';
+
+  @override
+  String get promptSectionStart => '切断線の始点を指定';
+
+  @override
+  String get promptSectionNext => '切断線の次の点を指定';
+
+  @override
+  String get promptSectionMiddle => '切断が終わる位置（パーツの中央）を指定';
+
+  @override
+  String get promptSectionPosition => '断面ビューの位置を指定';
+
+  @override
+  String get keywordFullSection => '全断面';
+
+  @override
+  String get keywordHalfSection => '片側断面';
+
+  @override
+  String get keywordSteppedSection => '階段断面';
 }

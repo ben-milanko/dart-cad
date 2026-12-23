@@ -64,8 +64,12 @@ class FreeEdge extends PartEdge {
 List<PartEdge> partEdges(TriMesh mesh) {
   final sharp = mesh.sharpEdges;
   return [
-    ..._edges(mesh, sharp, tangent: false),
-    ..._edges(mesh, _tangents(mesh, sharp), tangent: true),
+    ..._edges(mesh.points, _inOrder(mesh, sharp), tangent: false),
+    ..._edges(
+      mesh.points,
+      _inOrder(mesh, _tangents(mesh, sharp)),
+      tangent: true,
+    ),
   ];
 }
 
@@ -109,8 +113,56 @@ List<(int, int)> _tangents(TriMesh mesh, Set<(int, int)> sharp) {
   ];
 }
 
+/// [edges] in the order of the faces they are between, and along the lower
+/// one of those as it is seen from outside. How a face is cut into triangles
+/// can change with any size, so nothing here goes by that.
+List<(int, int)> _inOrder(TriMesh mesh, Iterable<(int, int)> edges) {
+  int across(CadVec3 p, CadVec3 q) {
+    // Points that are level can differ in their last digits.
+    for (final d in [p.x - q.x, p.y - q.y, p.z - q.z]) {
+      if (d.abs() > 1e-6) return d.sign.toInt();
+    }
+    return 0;
+  }
+
+  final keyed = [
+    for (final e in edges)
+      () {
+        final on = mesh.edgeTriangles[e]!;
+        var low = on.first;
+        for (final t in on) {
+          if (mesh.faces[t] < mesh.faces[low]) low = t;
+        }
+        final high = on.map((t) => mesh.faces[t]).reduce(math.max);
+        final (a, b) = e;
+        final p = mesh.points[a], q = mesh.points[b];
+        final bool turn;
+        if (mesh.faces[low] == high && on.length > 1) {
+          turn = across(p, q) > 0;
+        } else {
+          final t = [for (var k = 0; k < 3; k++) mesh.triangles[low * 3 + k]];
+          turn = t[(t.indexOf(a) + 1) % 3] != b;
+        }
+        return (
+          low: mesh.faces[low],
+          high: high,
+          at: across(p, q) < 0 ? p : q,
+          to: across(p, q) < 0 ? q : p,
+          edge: turn ? (b, a) : e,
+        );
+      }(),
+  ];
+  keyed.sort((x, y) {
+    if (x.low != y.low) return x.low.compareTo(y.low);
+    if (x.high != y.high) return x.high.compareTo(y.high);
+    final by = across(x.at, y.at);
+    return by != 0 ? by : across(x.to, y.to);
+  });
+  return [for (final k in keyed) k.edge];
+}
+
 Iterable<PartEdge> _edges(
-  TriMesh mesh,
+  List<CadVec3> corners,
   Iterable<(int, int)> edges, {
   required bool tangent,
 }) sync* {
@@ -147,7 +199,7 @@ Iterable<PartEdge> _edges(
         ..addAll(turned);
       follow();
     }
-    yield* _split(_steps([for (final p in chain) mesh.points[p]]), tangent);
+    yield* _split(_steps([for (final p in chain) corners[p]]), tangent);
   }
 }
 
@@ -297,4 +349,50 @@ RoundEdge? _arcFrom(List<CadVec3> points, int i, bool tangent) {
     );
   }
   return null;
+}
+
+/// The edges that [block] draws of the part it is, like [partEdges] without
+/// the tangent ones. Null for a block that is no part, which has neither
+/// faces nor surfaces.
+List<PartEdge>? drawnEdges(CadBlock block) {
+  if (!block.hasSurfaces && !block.entities.any((e) => e is CadFace)) {
+    return null;
+  }
+  final points = <CadVec3>[];
+  final index = <(int, int, int), int>{};
+  final pairs = <(int, int)>{};
+  int at(CadVec3 p) {
+    // Programs that draw parts from a picture round each point on its own.
+    int cell(double v) => (v * 1e5).round();
+    return index.putIfAbsent((cell(p.x), cell(p.y), cell(p.z)), () {
+      points.add(p);
+      return points.length - 1;
+    });
+  }
+
+  void line(CadVec3 p, CadVec3 q) {
+    final a = at(p), b = at(q);
+    if (a != b) pairs.add(a < b ? (a, b) : (b, a));
+  }
+
+  for (final e in block.entities) {
+    switch (e) {
+      case CadFace(:final corners, :final hiddenEdges):
+        for (var i = 0; i < 4; i++) {
+          if (hiddenEdges & (1 << i) == 0) {
+            line(corners[i], corners[(i + 1) % 4]);
+          }
+        }
+      case CadLine(:final start, :final end):
+        line(start, end);
+      case CadPolyline(is3d: true, :final vertices, :final closed):
+        for (var i = closed ? 0 : 1; i < vertices.length; i++) {
+          final a = vertices[(i + vertices.length - 1) % vertices.length];
+          final b = vertices[i];
+          line(CadVec3(a.x, a.y, a.z), CadVec3(b.x, b.y, b.z));
+        }
+      default:
+    }
+  }
+  return _edges(points, pairs, tangent: false).toList();
 }

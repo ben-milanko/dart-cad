@@ -75,6 +75,13 @@ on `cad_model` only and is used by `dart_cad_viewer`.)
   `SafeSaver.write` or `exportFile`, or call `SafeSaver.checkReplace` first,
   so that the person is asked when an agent would replace one.
 
+- The 3D view draws with Flutter GPU (`dart_cad_viewer/lib/src/gpu/`) where
+  the app has it, else with `CadSceneRenderer` in `cad_graphics`. Both must
+  look the same, so change both. After changing a shader run
+  `packages/dart_cad_viewer/tool/shaders.sh <flutter>`, then `flutter test
+  --enable-impeller --enable-flutter-gpu test/gpu_scene_test.dart`, which
+  compares the two (without the flags it is skipped).
+
 ## Clean room
 
 LibreDWG is GPLv3 and this repo is Apache-2.0. Never copy or port its

@@ -73,6 +73,32 @@ double integral(double Function(double t) f) {
   return sum / 1200;
 }
 
+/// The sine of the largest angle at which stretches of a free surface meet
+/// inside a face.
+double crease(Solid s) {
+  var out = 0.0;
+  for (final t in s.faces.map((f) => f.surface).whereType<SplineSurface>()) {
+    CadVec3 normal(double u, double v) {
+      final p = t.at(u, v);
+      return p.u.cross(p.v).normalized();
+    }
+
+    final wide = t.toU - t.fromU, tall = t.toV - t.fromV;
+    for (var k = 0; k <= 10; k++) {
+      final v = t.fromV + tall * k / 10, u = t.fromU + wide * k / 10;
+      for (final x in t.stopsU.skip(1).take(t.stopsU.length - 2)) {
+        final n = normal(x - 1e-8 * wide, v), m = normal(x + 1e-8 * wide, v);
+        out = math.max(out, n.cross(m).length);
+      }
+      for (final y in t.stopsV.skip(1).take(t.stopsV.length - 2)) {
+        final n = normal(u, y - 1e-8 * tall), m = normal(u, y + 1e-8 * tall);
+        out = math.max(out, n.cross(m).length);
+      }
+    }
+  }
+  return out;
+}
+
 void main() {
   final frame = turnAbout(const CadVec3(1, 2, 3), const CadVec3(1, 1, 0), 0.7);
   final barrel = [
@@ -197,6 +223,58 @@ void main() {
         }
       }
     }
+  });
+
+  test('has no edges hidden inside its faces', () {
+    // A curve whose two halves meet in direction only, not in pace.
+    final uneven = [
+      SplineVertex(
+        BSpline(
+          2,
+          const [0, 0, 0, 0.3, 0.3, 1, 1, 1],
+          const [
+            CadVec3(-6, -4),
+            CadVec3(-3, -6),
+            CadVec3(0, -6),
+            CadVec3(5, -6),
+            CadVec3(6, -4),
+          ],
+          const [1, 0.8, 1, 0.6, 1],
+        ),
+      ),
+      const CadPolylineVertex(6, -4),
+      const CadPolylineVertex(5, 5),
+      const CadPolylineVertex(-6, 4),
+    ];
+    final shapes = [
+      rounded,
+      ellipse(7, 4),
+      circleLoop(1, 0, 5),
+      blob(),
+      uneven,
+      const [
+        CadPolylineVertex(-5, -5),
+        CadPolylineVertex(5, -5, bulge: 0.5),
+        CadPolylineVertex(5, 5),
+        CadPolylineVertex(-5, 5, bulge: -0.2),
+      ],
+    ];
+    for (final a in shapes) {
+      for (final b in shapes) {
+        for (final smooth in [false, true]) {
+          final s = loft(
+            [at(0, a), at(9, b)],
+            smooth: smooth,
+            upright: (true, true),
+          );
+          expect(crease(s), lessThan(1e-5));
+        }
+      }
+    }
+    final many = loft([
+      for (final (i, l) in shapes.take(4).indexed) at(9.0 * i, l),
+    ], smooth: true);
+    expect(crease(many), lessThan(1e-5));
   });
 
   test('can be cut, joined, seen and written', () {

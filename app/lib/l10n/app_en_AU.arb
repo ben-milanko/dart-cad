@@ -690,5 +690,10 @@
   "viewportsNoMatch": "No viewport matches.",
   "viewportsOnLayout": "Open a layout to see its viewports.",
   "viewportShowAll": "Show all of the model",
-  "viewportWorkInside": "Work inside"
+  "viewportWorkInside": "Work inside",
+  "solidSlant": "Slant",
+  "solidSlantDirection": "Slant direction",
+  "solidSmooth": "Smooth sides",
+  "solidSquareStart": "Square at the bottom",
+  "solidSquareEnd": "Square at the top"
 }

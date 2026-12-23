@@ -2506,4 +2506,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'العمل في الداخل';
+
+  @override
+  String get solidSlant => 'الميل';
+
+  @override
+  String get solidSlantDirection => 'اتجاه الميل';
+
+  @override
+  String get solidSmooth => 'جوانب ملساء';
+
+  @override
+  String get solidSquareStart => 'متعامد عند الأسفل';
+
+  @override
+  String get solidSquareEnd => 'متعامد عند الأعلى';
 }

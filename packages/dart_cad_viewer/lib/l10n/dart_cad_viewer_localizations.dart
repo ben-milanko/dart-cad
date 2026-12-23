@@ -4384,6 +4384,108 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'NW isometric'**
   String get keywordNwIso;
+
+  /// Command prompt (EXTRUDE, Direction option): first of two points that show how far sideways the far end goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify a point, then how far sideways the other end goes'**
+  String get promptExtrudeFrom;
+
+  /// Command prompt (EXTRUDE, Direction option): second of the two points.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify where the other end goes from that point'**
+  String get promptExtrudeTo;
+
+  /// Command prompt (EXTRUDE, Path option).
+  ///
+  /// In en, this message translates to:
+  /// **'Select a sloping line or a curve to follow'**
+  String get promptExtrudePath;
+
+  /// Command option (EXTRUDE): follow a line or curve.
+  ///
+  /// In en, this message translates to:
+  /// **'Path'**
+  String get keywordPath;
+
+  /// Command option (LOFT): curved sides through all outlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth'**
+  String get keywordSmooth;
+
+  /// Command option (LOFT): straight sides from outline to outline.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight'**
+  String get keywordStraight;
+
+  /// Command option (LOFT): the sides start and end square to the outlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Square ends'**
+  String get keywordNormal;
+
+  /// Command history after an edit of the model, about dimensions on layouts that can no longer tell what they measure. They are drawn in red with a question mark for their size.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dimension on a layout no longer fits the model. It is marked in red: drag its ends to where they belong.} other{{count} dimensions on layouts no longer fit the model. They are marked in red: drag their ends to where they belong.}}'**
+  String noteDimsLost(int count);
+
+  /// Name of the VIEWSECTION command: 3D parts cut along a line and drawn as a 2D view.
+  ///
+  /// In en, this message translates to:
+  /// **'Section view'**
+  String get commandViewSection;
+
+  /// Command list: what VIEWSECTION does.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut the parts along a line on a 2D view'**
+  String get helpViewSection;
+
+  /// Command prompt (VIEWSECTION).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify start of the cutting line'**
+  String get promptSectionStart;
+
+  /// Command prompt (VIEWSECTION).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify next point of the cutting line'**
+  String get promptSectionNext;
+
+  /// Command prompt (VIEWSECTION), for a half section.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify where the cut ends, in the middle of the parts'**
+  String get promptSectionMiddle;
+
+  /// Command prompt (VIEWSECTION): the side it is placed on is the side it looks from.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify position of the section view'**
+  String get promptSectionPosition;
+
+  /// Command option (VIEWSECTION): the cut goes right through.
+  ///
+  /// In en, this message translates to:
+  /// **'Full section'**
+  String get keywordFullSection;
+
+  /// Command option (VIEWSECTION): the cut goes as far as the middle.
+  ///
+  /// In en, this message translates to:
+  /// **'Half section'**
+  String get keywordHalfSection;
+
+  /// Command option (VIEWSECTION): the cutting line has steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Stepped section'**
+  String get keywordSteppedSection;
 }
 
 class _DartCadViewerLocalizationsDelegate

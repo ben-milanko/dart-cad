@@ -2485,4 +2485,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'Darin arbeiten';
+
+  @override
+  String get solidSlant => 'Neigung';
+
+  @override
+  String get solidSlantDirection => 'Neigungsrichtung';
+
+  @override
+  String get solidSmooth => 'Glatte Seiten';
+
+  @override
+  String get solidSquareStart => 'Unten rechtwinklig';
+
+  @override
+  String get solidSquareEnd => 'Oben rechtwinklig';
 }

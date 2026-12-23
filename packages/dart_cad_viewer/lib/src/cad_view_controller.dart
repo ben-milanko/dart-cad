@@ -330,8 +330,26 @@ class CadViewController extends ChangeNotifier {
     }
     _rebuild();
     if (drawing.images.isNotEmpty) _decodeImages(drawing.images);
-    _session.addListener(_edited);
+    _session
+      ..followPoint = _followPoint
+      ..addListener(_edited);
   }
+
+  /// Where a point of a part is after a change of it.
+  static CadVec3? _followPoint(CadBlock was, CadBlock now, CadVec3 p) {
+    // Every dimension on the part asks.
+    var known = _followers[now];
+    if (known == null || !identical(known.$1, was)) {
+      final a = drawnEdges(was), b = drawnEdges(now);
+      _followers[now] = known = (
+        was,
+        a == null || b == null ? null : EdgeFollower(a, b),
+      );
+    }
+    return known.$2 == null ? followInBlock(was, now, p) : known.$2!.follow(p);
+  }
+
+  static final _followers = Expando<(CadBlock, EdgeFollower?)>();
 
   final CadDrawing drawing;
 
@@ -2756,6 +2774,9 @@ class CadViewController extends ChangeNotifier {
     } else {
       _selection = _selection.where(isSelectable).toList();
     }
+    if (session.lastLost > 0 && _editor[_session] == this) {
+      _log(strings.noteDimsLost(session.lastLost));
+    }
     notifyListeners();
   }
 
@@ -3636,12 +3657,12 @@ class CadViewController extends ChangeNotifier {
   /// What there is to snap to on the 3D parts that this sheet shows; null
   /// for none.
   CadViewportSnaps? get _partSnaps {
-    if (!_onSheet || !drawing.blocks.values.any((b) => b.hasSurfaces)) {
-      return null;
-    }
+    if (!_onSheet) return null;
     final of = (contentVersion, layout);
     if (_partSnapsOf != of) {
-      _partSnapsNow = CadViewportSnaps(_modelScene, _showing);
+      _partSnapsNow = drawing.modelSpace.any((e) => showsPart(drawing, e))
+          ? CadViewportSnaps(_modelScene, _showing)
+          : null;
       _partSnapsOf = of;
     }
     return _partSnapsNow;
@@ -3680,7 +3701,9 @@ class CadViewController extends ChangeNotifier {
       for (final o in drawing.modelSpace)
         if (isLayerVisible(o.props.layer) &&
             !frozen.contains(o.props.layer.toUpperCase()) &&
-            !_hidden.contains(o))
+            !_hidden.contains(o) &&
+            // Its edges count (see [followParts]), not where it was put.
+            !showsPart(drawing, o))
           o,
     ]);
   }
@@ -4390,6 +4413,17 @@ class CadViewController extends ChangeNotifier {
     return d == null ? null : moveGrip(d.$1, d.$2, world.dx, world.dy);
   }
 
+  /// [e] with its grip [g] at [p]. Putting an end of a dimension that was
+  /// marked where it belongs says what its size is of again.
+  CadEntity withGripAt(CadEntity e, CadGrip g, Offset p) {
+    final next = moveGrip(e, g, p.dx, p.dy);
+    return e is CadDimension &&
+            next is CadDimension &&
+            linkablePoints(e).any((i) => e.points[i] != next.points[i])
+        ? unmarkLost(next, drawing.dimStyles[next.style.name])
+        : next;
+  }
+
   /// Drops the dragged grip at [screen] (snapped).
   void endGripDrag(Offset screen) {
     final d = _gripDrag;
@@ -4405,11 +4439,7 @@ class CadViewController extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    replaceEntity(
-      d.$1,
-      moveGrip(d.$1, d.$2, p.dx, p.dy),
-      label: strings.undoGripEdit,
-    );
+    replaceEntity(d.$1, withGripAt(d.$1, d.$2, p), label: strings.undoGripEdit);
   }
 
   /// Where a dragged grip lands: object snaps, then ortho from the

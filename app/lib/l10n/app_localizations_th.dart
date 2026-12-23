@@ -2435,4 +2435,19 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get viewportWorkInside => 'ทำงานภายใน';
+
+  @override
+  String get solidSlant => 'ความเอียง';
+
+  @override
+  String get solidSlantDirection => 'ทิศทางความเอียง';
+
+  @override
+  String get solidSmooth => 'ด้านข้างเรียบ';
+
+  @override
+  String get solidSquareStart => 'ตั้งฉากที่ด้านล่าง';
+
+  @override
+  String get solidSquareEnd => 'ตั้งฉากที่ด้านบน';
 }

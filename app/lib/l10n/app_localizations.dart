@@ -4279,6 +4279,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Work inside'**
   String get viewportWorkInside;
+
+  /// Size of an extrusion: how far its sides are off upright, as an angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Slant'**
+  String get solidSlant;
+
+  /// Size of a slanted extrusion: which way it leans, as an angle from the X axis.
+  ///
+  /// In en, this message translates to:
+  /// **'Slant direction'**
+  String get solidSlantDirection;
+
+  /// Tick box of a loft: curved sides through all of its outlines instead of straight ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth sides'**
+  String get solidSmooth;
+
+  /// Tick box of a smooth loft: its sides start square to the lowest outline.
+  ///
+  /// In en, this message translates to:
+  /// **'Square at the bottom'**
+  String get solidSquareStart;
+
+  /// Tick box of a smooth loft: its sides end square to the highest outline.
+  ///
+  /// In en, this message translates to:
+  /// **'Square at the top'**
+  String get solidSquareEnd;
 }
 
 class _AppLocalizationsDelegate

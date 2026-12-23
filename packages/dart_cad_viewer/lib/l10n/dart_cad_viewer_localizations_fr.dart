@@ -2503,4 +2503,71 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordNwIso => 'Isométrique nord-ouest';
+
+  @override
+  String get promptExtrudeFrom =>
+      'Spécifiez un point, puis le décalage latéral de l’autre extrémité';
+
+  @override
+  String get promptExtrudeTo =>
+      'Spécifiez où va l’autre extrémité depuis ce point';
+
+  @override
+  String get promptExtrudePath =>
+      'Sélectionnez une ligne inclinée ou une courbe à suivre';
+
+  @override
+  String get keywordPath => 'Trajectoire';
+
+  @override
+  String get keywordSmooth => 'Lisse';
+
+  @override
+  String get keywordStraight => 'Droit';
+
+  @override
+  String get keywordNormal => 'Extrémités perpendiculaires';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count cotes de présentations ne correspondent plus au modèle. Elles sont marquées en rouge : faites glisser leurs extrémités au bon endroit.',
+      one: '1 cote d\'une présentation ne correspond plus au modèle. Elle est marquée en rouge : faites glisser ses extrémités au bon endroit.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commandViewSection => 'Vue en coupe';
+
+  @override
+  String get helpViewSection =>
+      'Couper les pièces le long d’une ligne sur une vue 2D';
+
+  @override
+  String get promptSectionStart => 'Spécifiez le début de la ligne de coupe';
+
+  @override
+  String get promptSectionNext =>
+      'Spécifiez le point suivant de la ligne de coupe';
+
+  @override
+  String get promptSectionMiddle =>
+      'Spécifiez où la coupe s’arrête, au milieu des pièces';
+
+  @override
+  String get promptSectionPosition =>
+      'Spécifiez la position de la vue en coupe';
+
+  @override
+  String get keywordFullSection => 'Coupe complète';
+
+  @override
+  String get keywordHalfSection => 'Demi-coupe';
+
+  @override
+  String get keywordSteppedSection => 'Coupe brisée';
 }

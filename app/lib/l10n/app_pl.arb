@@ -690,5 +690,10 @@
   "viewportsOnLayout": "Otwórz arkusz, aby zobaczyć jego rzutnie.",
   "viewportShowAll": "Pokaż cały model",
   "viewportWorkInside": "Pracuj wewnątrz",
-  "ribbonViews2d": "Widoki 2D"
+  "ribbonViews2d": "Widoki 2D",
+  "solidSlant": "Nachylenie",
+  "solidSlantDirection": "Kierunek nachylenia",
+  "solidSmooth": "Gładkie boki",
+  "solidSquareStart": "Prostopadle na dole",
+  "solidSquareEnd": "Prostopadle na górze"
 }

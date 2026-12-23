@@ -690,5 +690,10 @@
   "viewportsOnLayout": "व्यूपोर्ट देखने के लिए कोई लेआउट खोलें।",
   "viewportShowAll": "पूरा मॉडल दिखाएँ",
   "viewportWorkInside": "अंदर काम करें",
-  "ribbonViews2d": "2D दृश्य"
+  "ribbonViews2d": "2D दृश्य",
+  "solidSlant": "झुकाव",
+  "solidSlantDirection": "झुकाव की दिशा",
+  "solidSmooth": "चिकनी भुजाएँ",
+  "solidSquareStart": "नीचे लंबवत",
+  "solidSquareEnd": "ऊपर लंबवत"
 }
