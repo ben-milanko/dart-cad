@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'formula.dart';
 import 'outline.dart';
 import 'profile.dart';
 import 'sketch_solver.dart';
@@ -157,6 +158,7 @@ class SketchConstraint {
     this.value,
     this.flip = false,
     this.label,
+    this.formula,
   });
 
   final int id;
@@ -175,6 +177,10 @@ class SketchConstraint {
   /// Where a dimension's text goes; null leaves it to the view.
   final (double, double)? label;
 
+  /// What [value] is calculated from, with angles in degrees; see
+  /// [Sketch.recalculated].
+  final String? formula;
+
   SketchConstraint copyWith({double? value, (double, double)? label}) =>
       SketchConstraint(
         id,
@@ -183,7 +189,18 @@ class SketchConstraint {
         value: value ?? this.value,
         flip: flip,
         label: label ?? this.label,
+        formula: formula,
       );
+
+  SketchConstraint _calculated(String? formula) => SketchConstraint(
+    id,
+    rule,
+    of,
+    value: value,
+    flip: flip,
+    label: label,
+    formula: formula,
+  );
 }
 
 /// One closed outline of a sketch.
@@ -278,8 +295,9 @@ class Sketch {
     return s._withoutNeedless();
   }
 
-  /// This, [by] times as large about the origin, its sizes too.
-  Sketch scaled(double by) => _with(
+  /// This, [by] times as large about the origin, its sizes too. Without
+  /// their [formulas], which another size also takes away.
+  Sketch scaled(double by, {bool formulas = true}) => _with(
     points: {
       for (final p in points) p.id: SketchPoint(p.id, p.x * by, p.y * by),
     },
@@ -296,7 +314,7 @@ class Sketch {
     },
     constraints: {
       for (final c in constraints)
-        c.id: c.copyWith(
+        c.id: (by == 1 && formulas ? c : c._calculated(null)).copyWith(
           value: switch (c.value) {
             final v? when c.rule != SketchRule.angle => v * by,
             _ => null,
@@ -680,7 +698,88 @@ class Sketch {
     if (c.rule == SketchRule.angle && value >= 2 * math.pi) {
       throw const SketchException('An angle must be less than a full turn');
     }
-    return withValue(id, value);
+    return _with(
+      constraints: {
+        ..._constraints,
+        id: constraint(id)._calculated(null).copyWith(value: value),
+      },
+    );
+  }
+
+  /// This with the size of dimension [id] calculated from [formula], which
+  /// comes to [value]. Throws a [SketchException] as [setValue] does.
+  Sketch setFormula(int id, String formula, double value) =>
+      setValue(id, value)._with(
+        constraints: {
+          ..._constraints,
+          id: constraint(id)._calculated(formula).copyWith(value: value),
+        },
+      );
+
+  /// The formulas of its dimensions.
+  Iterable<String> get formulas => constraints.map((c) => c.formula).nonNulls;
+
+  /// This with its formulas calculated again from [names], and solved if any
+  /// comes to something else now. Those that can't be calculated keep the
+  /// size they have. Throws a [SketchException] when the sizes can't all be
+  /// met.
+  Sketch recalculated(Parameters names) {
+    var next = this;
+    for (final c in constraints) {
+      final formula = c.formula;
+      if (formula == null) continue;
+      final double value;
+      try {
+        final v = names.evaluate(formula);
+        value = c.rule == SketchRule.angle ? v * math.pi / 180 : v;
+      } on FormulaException {
+        continue;
+      }
+      if (!sameSize(c.value, value)) {
+        next = next.setFormula(c.id, formula, value);
+      }
+    }
+    if (identical(next, this)) return this;
+    final solved = next.keepingLengths(this).solve();
+    if (!solved.solved) {
+      throw const SketchException('The sizes in the sketch can\'t all be met');
+    }
+    return solved.sketch;
+  }
+
+  /// This with [change] made to every formula.
+  Sketch withFormulas(String Function(String) change) => formulas.isEmpty
+      ? this
+      : _with(
+          constraints: {
+            for (final c in constraints)
+              c.id: c.formula == null ? c : c._calculated(change(c.formula!)),
+          },
+        );
+
+  /// This solved with level and upright lines as long as they are in
+  /// [before], where that can be: a lip at the end of a run moves along
+  /// rather than being pulled out, or turned round.
+  Sketch keepingLengths(Sketch before) {
+    final sides = frameLines.toSet();
+    final kept = <int>{};
+    var next = this;
+    for (final c in before.constraints) {
+      final line = c.of.first;
+      if (c.rule != SketchRule.horizontal && c.rule != SketchRule.vertical ||
+          !hasCurve(line) ||
+          sides.contains(line)) {
+        continue;
+      }
+      final made = next.constrain(SketchRule.distance, [line]);
+      if (made == null) continue;
+      final r = made.$1.solve();
+      if (!r.solved || r.redundant.contains(made.$2)) continue;
+      next = made.$1;
+      kept.add(made.$2);
+    }
+    if (kept.isEmpty) return this;
+    return next.solve().sketch.remove(kept);
   }
 
   /// [setValue] without the checks, for the solver.
@@ -834,6 +933,7 @@ class Sketch {
             [l.start, l.end],
             value: k.value,
             label: k.label,
+            formula: k.formula,
           );
         }
       }
@@ -1077,6 +1177,7 @@ class Sketch {
           'value': ?c.value,
           if (c.flip) 'flip': true,
           if (c.label case (final x, final y)) 'label': [x, y],
+          'formula': ?c.formula,
         },
     ],
     if (frame.isNotEmpty) ...{'frame': frame, 'frameLines': frameLines},
@@ -1166,6 +1267,7 @@ class Sketch {
                 [final num x, final num y] => (x.toDouble(), y.toDouble()),
                 _ => null,
               },
+              formula: c['formula'] as String?,
             ),
           },
           nextId: math.max(s.nextId, id + 1),

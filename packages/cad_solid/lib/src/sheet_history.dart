@@ -4,9 +4,12 @@ import 'dart:math' as math;
 import 'package:cad_model/cad_model.dart';
 
 import 'fold_profile.dart';
+import 'formula.dart';
 import 'profile.dart';
 import 'sheet_form.dart';
 import 'sheet_metal.dart';
+import 'sheet_sizes.dart';
+import 'sketch.dart';
 
 /// What a step of a [SheetHistory] makes.
 sealed class SheetShape {
@@ -79,6 +82,7 @@ class SheetStep {
     this.suppressed = false,
     this.group,
     this.sizes = const [],
+    this.formulas = const {},
   });
 
   /// Its number in this history, which it keeps when steps move.
@@ -103,6 +107,10 @@ class SheetStep {
   /// step, so changing its [shape] drops them.
   final List<SheetSize> sizes;
 
+  /// What sizes of its [shape] are calculated from, by the names [sizesOf]
+  /// gives them. One goes when its size is changed by itself.
+  final Map<String, String> formulas;
+
   /// Whether other steps can be on it.
   bool get isPiece => shape is BaseShape || shape is FlangeShape;
 
@@ -111,6 +119,7 @@ class SheetStep {
     int? on,
     String? name,
     bool? suppressed,
+    Map<String, String>? formulas,
   }) => SheetStep(
     id: id,
     shape: shape ?? this.shape,
@@ -119,7 +128,41 @@ class SheetStep {
     suppressed: suppressed ?? this.suppressed,
     group: group,
     sizes: shape == null ? sizes : const [],
+    formulas:
+        formulas ??
+        (shape == null || this.formulas.isEmpty
+            ? this.formulas
+            : _still(shape)),
   );
+
+  /// The [formulas] of sizes that [now] still has as they are.
+  Map<String, String> _still(SheetShape now) {
+    final before = sizesOf(shape), after = sizesOf(now);
+    return {
+      for (final MapEntry(:key, value: formula) in formulas.entries)
+        if ((before[key]?.value, after[key]?.value)
+            case (final double a, final double b) when (a - b).abs() < 1e-9)
+          key: formula,
+    };
+  }
+
+  Sketch? get _sketch => switch (shape) {
+    BaseShape(:final part) => part.sketch,
+    FlangeShape(:final flange) => flange.sketch,
+    _ => null,
+  };
+
+  Sketch? get _profile => switch (shape) {
+    BaseShape(:final part) => part.profile?.sketch,
+    _ => null,
+  };
+
+  /// All formulas in it, also those of its sketch.
+  Iterable<String> get _all => [
+    ...formulas.values,
+    ...?_sketch?.formulas,
+    ...?_profile?.formulas,
+  ];
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -142,6 +185,7 @@ class SheetStep {
         for (final s in sizes)
           {'name': s.name, 'value': s.value, 'expression': ?s.expression},
       ],
+    if (formulas.isNotEmpty) 'formulas': formulas,
   };
 
   static SheetStep _from(Object? json) {
@@ -168,6 +212,7 @@ class SheetStep {
             expression: s['expression'] as String?,
           ),
       ],
+      formulas: {...?(m['formulas'] as Map?)?.cast<String, String>()},
     );
   }
 }
@@ -229,7 +274,8 @@ class SheetBuild {
 /// way counts as the one that doesn't fit.
 class SheetHistory {
   /// Throws a [FormatException] when a step is not on a piece before it.
-  SheetHistory(List<SheetStep> steps) : steps = List.unmodifiable(steps) {
+  SheetHistory(List<SheetStep> steps, {this.parameters = Parameters.none})
+    : steps = List.unmodifiable(steps) {
     final pieces = <int>{}, ids = <int>{};
     for (final (i, s) in steps.indexed) {
       if ((i == 0) != (s.shape is BaseShape) ||
@@ -272,6 +318,12 @@ class SheetHistory {
   }
 
   final List<SheetStep> steps;
+
+  /// The named sizes that formulas can use.
+  final Parameters parameters;
+
+  SheetHistory _of(List<SheetStep> steps) =>
+      SheetHistory(steps, parameters: parameters);
 
   int indexOf(int id) => steps.indexWhere((s) => s.id == id);
 
@@ -522,7 +574,7 @@ class SheetHistory {
     );
     // Steps on a hole's new piece have to come after it.
     final at = count ?? steps.length;
-    return SheetHistory([
+    return _of([
       for (final (i, s) in steps.indexed) ...[
         if (i == at) ...added,
         if (!gone.contains(s.id) && !moved.contains(s.id)) now[s.id]!,
@@ -578,7 +630,7 @@ class SheetHistory {
   };
 
   SheetHistory _with(Set<int> ids, SheetStep Function(SheetStep) change) =>
-      SheetHistory([for (final s in steps) ids.contains(s.id) ? change(s) : s]);
+      _of([for (final s in steps) ids.contains(s.id) ? change(s) : s]);
 
   /// Names the step [id], and those it shares its group with.
   SheetHistory rename(int id, String name) =>
@@ -586,8 +638,122 @@ class SheetHistory {
 
   /// Leaves the step [id], or [all] of its [run], out of the part, or puts it
   /// back. Not the base.
-  SheetHistory suppress(int id, bool suppressed, {bool all = false}) =>
-      _with(_ids(id, all), (s) => s.copyWith(suppressed: suppressed));
+  SheetHistory suppress(int id, bool suppressed, {bool all = false}) {
+    final next = _with(
+      _ids(id, all),
+      (s) => s.copyWith(suppressed: suppressed),
+    );
+    if (suppressed) return next;
+    try {
+      // Its sketch may have missed a change.
+      return next.recalculated();
+    } on SheetMetalException {
+      return next;
+    }
+  }
+
+  /// Calculates the size called [size] of step [id], see [sizesOf], from
+  /// [formula] from now on. Throws a [FormulaException] when that can't be,
+  /// and a [SheetMetalException] for a size that can't.
+  SheetHistory withFormula(int id, String size, String formula) {
+    final value = parameters.evaluate(formula);
+    final s = step(id);
+    final next = s.copyWith(shape: sizesOf(s.shape)[size]!.apply(value));
+    return _with({
+      id,
+    }, (_) => next.copyWith(formulas: {...next.formulas, size: formula}));
+  }
+
+  /// This with [next] for [parameters], and all that is calculated from them
+  /// anew. Throws a [FormulaException] when a formula in use would lose its
+  /// value, and a [SheetMetalException] when a sketch can't be solved.
+  SheetHistory withParameters(Parameters next, {double tolerance = 0.05}) {
+    next.checkFor(steps.expand((s) => s._all), before: parameters);
+    return SheetHistory(
+      steps,
+      parameters: next,
+    ).recalculated(tolerance: tolerance);
+  }
+
+  /// This with the named size [from] called [to] everywhere. Throws a
+  /// [FormulaException] when that can't be.
+  SheetHistory withNameChanged(String from, String to) {
+    String change(String formula) => Formula.rename(formula, from, to);
+    Sketch? drawn(Sketch? s) => s?.withFormulas(change);
+    return SheetHistory([
+      for (final s in steps)
+        if (!s._all.any((f) => change(f) != f))
+          s
+        else
+          s.copyWith(
+            shape: switch (s.shape) {
+              _ when s._sketch == null && s._profile == null => null,
+              BaseShape(:final part) => BaseShape(
+                part.copyWith(
+                  sketch: drawn(part.sketch),
+                  profile: switch (part.profile) {
+                    final p? => p.withSketch(drawn(p.sketch)!),
+                    null => null,
+                  },
+                ),
+              ),
+              FlangeShape(:final flange) => FlangeShape(
+                flange.copyWith(sketch: drawn(flange.sketch)),
+              ),
+              final other => other,
+            },
+            formulas: {
+              for (final MapEntry(:key, :value) in s.formulas.entries)
+                key: change(value),
+            },
+          ),
+    ], parameters: parameters.rename(from, to));
+  }
+
+  /// This with every size that has a formula calculated again. Those that
+  /// can't be calculated keep the size they have, and sketches of pieces that
+  /// aren't in the part have to wait until they are.
+  SheetHistory recalculated({double tolerance = 0.05}) {
+    if (!steps.any((s) => s._all.isNotEmpty)) return this;
+    var next = this;
+    for (final s in steps) {
+      for (final MapEntry(key: size, value: formula) in s.formulas.entries) {
+        final double value;
+        try {
+          value = parameters.evaluate(formula);
+        } on FormulaException {
+          continue;
+        }
+        final has = sizesOf(next.step(s.id).shape)[size];
+        if (has == null || sameSize(has.value, value)) continue;
+        next = next.withFormula(s.id, size, formula);
+      }
+    }
+    if (!steps.any(
+      (s) => [...?s._sketch?.formulas, ...?s._profile?.formulas].isNotEmpty,
+    )) {
+      return next;
+    }
+    final build = next.build(tolerance: tolerance);
+    var part = build.part;
+    try {
+      if (part.profile?.sketch case final old?) {
+        final now = old.recalculated(parameters);
+        if (!identical(now, old)) part = part.withProfile(sketch: now);
+      }
+      for (final (:path, :index) in build.places.values) {
+        if (index != null) continue;
+        final old = path.isEmpty ? part.sketch : part.flangeAt(path).sketch;
+        final now = old?.recalculated(parameters);
+        if (now != null && !identical(now, old)) {
+          part = part.withSketch(now, path: path);
+        }
+      }
+    } on SketchException catch (e) {
+      throw SheetMetalException(e.message);
+    }
+    return identical(part, build.part) ? next : next.edited(build, part);
+  }
 
   /// Changes what the step [id] makes, whether it fits or not.
   SheetHistory reshape(int id, SheetShape shape) =>
@@ -597,7 +763,7 @@ class SheetHistory {
   /// Not the base.
   SheetHistory remove(int id, {bool all = false}) {
     final gone = {for (final i in _ids(id, all)) ...family(i)};
-    return SheetHistory([
+    return _of([
       for (final s in steps)
         if (!gone.contains(s.id)) s,
     ])._dropLines(gone, this);
@@ -664,7 +830,7 @@ class SheetHistory {
       for (final s in steps)
         if (!all.contains(s)) s,
     ];
-    return SheetHistory(rest..insertAll(index.clamp(first, last), all));
+    return _of(rest..insertAll(index.clamp(first, last), all));
   }
 
   static const _version = 2;
@@ -672,6 +838,7 @@ class SheetHistory {
   Map<String, Object?> toJson() => {
     'version': _version,
     'steps': [for (final s in steps) s.toJson()],
+    if (!parameters.isEmpty) 'parameters': parameters.toJson(),
   };
 
   /// Reads what [toJson] wrote, or [SheetMetalPart.toJson]. Throws a
@@ -684,7 +851,7 @@ class SheetHistory {
     try {
       return SheetHistory([
         for (final s in json['steps'] as List) SheetStep._from(s),
-      ]);
+      ], parameters: Parameters.fromJson(json['parameters']));
     } on TypeError {
       throw const FormatException('The sheet metal part is damaged');
     } on ArgumentError {

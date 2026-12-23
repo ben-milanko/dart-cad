@@ -545,36 +545,11 @@ class SketchModel extends ChangeNotifier {
   /// Gives a dimension another size; angles in radians.
   void setValue(int id, double value) {
     try {
-      _apply(_keepingLengths(_sketch.setValue(id, value)));
+      _apply(_sketch.setValue(id, value).keepingLengths(_sketch));
     } on SketchException catch (e) {
       error = e.message;
       notifyListeners();
     }
-  }
-
-  /// [s] solved with level and upright lines as long as they are, where that
-  /// can be: a lip at the end of a run moves along rather than being pulled
-  /// out, or turned round.
-  Sketch _keepingLengths(Sketch s) {
-    final frame = s.frameLines.toSet();
-    final kept = <int>{};
-    var next = s;
-    for (final c in _sketch.constraints) {
-      final line = c.of.first;
-      if (c.rule != SketchRule.horizontal && c.rule != SketchRule.vertical ||
-          !s.hasCurve(line) ||
-          frame.contains(line)) {
-        continue;
-      }
-      final made = next.constrain(SketchRule.distance, [line]);
-      if (made == null) continue;
-      final r = made.$1.solve();
-      if (!r.solved || r.redundant.contains(made.$2)) continue;
-      next = made.$1;
-      kept.add(made.$2);
-    }
-    if (kept.isEmpty) return s;
-    return next.solve().sketch.remove(kept);
   }
 
   // --- dimensions ---
