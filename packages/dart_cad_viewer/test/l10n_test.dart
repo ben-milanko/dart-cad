@@ -224,7 +224,7 @@ void main() {
       expect(keywordLabel(k, cadEnglish), k);
     }
     expect(keywordLabel('First', cadEnglish), 'First point');
-    expect(keywordLabel('Other', de), 'Other');
+    expect(keywordLabel('Something unknown', de), 'Something unknown');
     for (final p in CadHatchPattern.values) {
       expect(hatchPatternLabel(p, de), isNotEmpty);
     }
