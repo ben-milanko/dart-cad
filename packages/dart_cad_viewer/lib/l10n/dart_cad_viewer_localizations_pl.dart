@@ -1163,6 +1163,12 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Poprzedni';
 
   @override
+  String get keywordExtents => 'Zakres';
+
+  @override
+  String get promptZoom => 'Przeciągnij ramkę lub wpisz skalę, np. 2x';
+
+  @override
   String get keywordFence => 'Krawędź';
 
   @override
@@ -2512,4 +2518,175 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Przekrój stopniowy';
+
+  @override
+  String get commandScanFit => 'Dopasuj część do skanu';
+
+  @override
+  String get helpScanFit => 'Dopasuj edytowalną część z blachy do jej skanu 3D';
+
+  @override
+  String get commandScanCompare => 'Porównaj skan z częściami';
+
+  @override
+  String get helpScanCompare =>
+      'Pokaż kolorami, jak daleko skan 3D jest od części';
+
+  @override
+  String get keywordRound => 'Zaokrąglij';
+
+  @override
+  String get keywordOtherside => 'Druga strona';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Naciśnij Enter, aby dopasować część z blachy do skanu, z wymiarami zaokrąglonymi do $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Kliknij skan, do którego dopasować część z blachy, z wymiarami zaokrąglonymi do $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Wpisz, do ilu zaokrąglać wymiary, lub 0, aby zostawić je zmierzone';
+
+  @override
+  String get promptScanFitThickness =>
+      'Wpisz grubość blachy lub naciśnij Enter, aby ją zmierzyć';
+
+  @override
+  String get promptScanFitting => 'Szukanie płaskich ścian, gięć i otworów…';
+
+  @override
+  String get promptScanComparing => 'Mierzenie odległości skanu od części…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Blacha o grubości $thickness (zmierzono $measured), gięcia: $bends, otwory: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Blacha o grubości $thickness, gięcia: $bends, otwory: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'Połowa skanu leży w odległości do $half od części, 95% do $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Jeszcze niesprawdzone na prawdziwych skanach. Sprawdź wymiary na prawdziwej części, zanim coś wykonasz.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'Skan nie pokazuje, po której stronie jest materiał. Jeśli jest źle, cofnij i użyj opcji „Druga strona”.';
+
+  @override
+  String get noteScanOtherSideOn => 'Materiał będzie po drugiej stronie skanu';
+
+  @override
+  String get noteScanOtherSideOff =>
+      'Materiał będzie po prawdopodobnej stronie skanu';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Pominięte płaskie kawałki, bo nie znaleziono łączącego gięcia: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Wypełnione luki w skanie: $count. Sprawdź, czy żadna nie jest otworem.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'Krawędzi blachy prawie nie ma w skanie, więc jej obrys jest mniej pewny';
+
+  @override
+  String get noteScanOneSide =>
+      'W skanie jest tylko jedna strona blachy, więc nie można zmierzyć grubości';
+
+  @override
+  String get noteScanNoSheet => 'Nie znaleziono płaskiej blachy w skanie';
+
+  @override
+  String get noteScanNoFit => 'Żadna część z blachy nie pasuje do skanu';
+
+  @override
+  String get noteScanNoPart => 'W pobliżu skanu nie ma części';
+
+  @override
+  String get scanLegendInside => 'Wewnątrz';
+
+  @override
+  String get scanLegendOutside => 'Na zewnątrz';
+
+  @override
+  String get scanLegendFar => 'Szare nie są blisko części';
+
+  @override
+  String get commandViewEdit => 'Edytuj widok';
+
+  @override
+  String get helpViewEdit => 'Zmień linie i skalę widoków 2D';
+
+  @override
+  String get promptSelectViews => 'Wybierz widoki 2D';
+
+  @override
+  String get promptEditView =>
+      'Wybierz, co zmienić, lub naciśnij Enter, aby zakończyć';
+
+  @override
+  String get noteNoViews => 'Wśród tych obiektów nie ma widoku 2D części 3D';
+
+  @override
+  String get noteCenterLinesOn => 'Osie będą widoczne';
+
+  @override
+  String get noteCenterLinesOff => 'Osie nie będą widoczne';
+
+  @override
+  String get keywordCenterLines => 'Osie';
+
+  @override
+  String get commandFourViews => 'Cztery widoki';
+
+  @override
+  String get helpVports =>
+      'Widoki modelu z przodu, z góry, z boku i z narożnika na układzie';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Pierwszy narożnik dla czterech widoków ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'W modelu nie ma nic do pokazania albo brakuje miejsca na widoki.';
+
+  @override
+  String get commandAlignViewport => 'Wyrównaj rzutnie';
+
+  @override
+  String get helpVpalign => 'Wyrównaj zawartość rzutni z inną';
+
+  @override
+  String get promptAlignViewportTo => 'Rzutnia, z którą wyrównać';
+
+  @override
+  String get promptAlignViewport => 'Rzutnia do wyrównania';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'Te dwa widoki nie mają wspólnego kierunku do wyrównania.';
 }

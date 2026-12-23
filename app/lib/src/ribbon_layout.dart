@@ -224,12 +224,14 @@ final List<RibbonTab> ribbonTabs = [
     ),
     RibbonGroup('3d.views', (l) => l.ribbonViews2d, [
       _large('VIEWBASE'),
-      ..._small('VIEWPROJ VIEWSECTION FLATSHOT'),
+      ..._small('VIEWPROJ VIEWSECTION VIEWEDIT FLATSHOT'),
     ]),
     RibbonGroup('3d.scan', (l) => l.ribbonScans, [
       _large('SCANATTACH'),
       _large('SCANALIGN'),
       _large('SCANSLICE'),
+      _large('SCANFIT'),
+      _large('SCANCOMPARE'),
     ]),
     RibbonGroup('3d.navigate', (l) => l.ribbonNavigate, [
       _large('3DORBIT'),
@@ -266,7 +268,9 @@ final List<RibbonTab> ribbonTabs = [
   RibbonTab('view', (l) => l.ribbonView, [
     RibbonGroup('view.navigate', (l) => l.ribbonNavigate, [
       _large('_zoomExtents'),
-      ..._small('_zoomWindow _zoomIn _zoomOut _select _pan _measure'),
+      ..._small(
+        '_zoomWindow _zoomSelection _zoomIn _zoomOut _select _pan _measure',
+      ),
       _large('3DORBIT'),
       _large('PLAN'),
     ]),
@@ -316,13 +320,15 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup('layout.layouts', (l) => l.infoLayouts, [_large('_newLayout')]),
     RibbonGroup('layout.viewports', (l) => l.ribbonViewports, [
       _large('MVIEW'),
+      _large('VPORTS'),
       _large('VIEWPORTS'),
-      ..._small('VPSET VPCLIP MSPACE PSPACE'),
+      ..._small('VPSET VPALIGN VPCLIP MSPACE PSPACE'),
     ]),
     RibbonGroup('layout.views', (l) => l.ribbonViews2d, [
       _large('VIEWBASE'),
       _large('VIEWPROJ'),
       _large('VIEWSECTION'),
+      _large('VIEWEDIT'),
     ]),
     RibbonGroup('layout.print', (l) => l.printTitle, [
       _large('PLOT'),

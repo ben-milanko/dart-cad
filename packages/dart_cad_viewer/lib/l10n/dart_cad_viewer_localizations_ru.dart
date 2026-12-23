@@ -1160,6 +1160,12 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   String get keywordPrevious => 'Предыдущий';
 
   @override
+  String get keywordExtents => 'Границы';
+
+  @override
+  String get promptZoom => 'Обведите рамку или введите масштаб, например 2x';
+
+  @override
   String get keywordFence => 'Линия';
 
   @override
@@ -2509,4 +2515,175 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordSteppedSection => 'Ступенчатый разрез';
+
+  @override
+  String get commandScanFit => 'Подогнать деталь к скану';
+
+  @override
+  String get helpScanFit =>
+      'Подогнать редактируемую листовую деталь к её 3D-скану';
+
+  @override
+  String get commandScanCompare => 'Сравнить скан с деталями';
+
+  @override
+  String get helpScanCompare =>
+      'Показать цветом, насколько 3D-скан отстоит от деталей';
+
+  @override
+  String get keywordRound => 'Округлить';
+
+  @override
+  String get keywordOtherside => 'Другая сторона';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Нажмите Enter, чтобы подогнать листовую деталь к скану, размеры округляются до $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Щёлкните скан, к которому подогнать листовую деталь, размеры округляются до $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Введите, до чего округлять размеры, или 0, чтобы оставить их измеренными';
+
+  @override
+  String get promptScanFitThickness =>
+      'Введите толщину листа или нажмите Enter, чтобы измерить её';
+
+  @override
+  String get promptScanFitting => 'Поиск плоских сторон, сгибов и отверстий…';
+
+  @override
+  String get promptScanComparing => 'Измерение расстояния от скана до деталей…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    return 'Лист толщиной $thickness (измерено $measured), сгибов: $bends, отверстий: $holes';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    return 'Лист толщиной $thickness, сгибов: $bends, отверстий: $holes';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'Половина скана в пределах $half от детали, 95% в пределах $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Ещё не проверено на настоящих сканах. Проверьте размеры на настоящей детали, прежде чем что-либо изготавливать.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'Скан не показывает, с какой стороны материал. Если неверно, отмените и используйте «Другая сторона».';
+
+  @override
+  String get noteScanOtherSideOn => 'Материал будет с другой стороны скана';
+
+  @override
+  String get noteScanOtherSideOff => 'Материал будет с вероятной стороны скана';
+
+  @override
+  String noteScanLeftOut(int count) {
+    return 'Пропущено плоских кусков, для которых не найден соединяющий сгиб: $count';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    return 'Заполнено пробелов в скане: $count. Проверьте, что среди них нет отверстий.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'Краёв листа почти нет в скане, поэтому его контур менее точен';
+
+  @override
+  String get noteScanOneSide =>
+      'В скане только одна сторона листа, поэтому толщину нельзя измерить';
+
+  @override
+  String get noteScanNoSheet => 'Плоский лист в скане не найден';
+
+  @override
+  String get noteScanNoFit => 'Ни одна листовая деталь не подходит к скану';
+
+  @override
+  String get noteScanNoPart => 'Рядом со сканом нет деталей';
+
+  @override
+  String get scanLegendInside => 'Внутри';
+
+  @override
+  String get scanLegendOutside => 'Снаружи';
+
+  @override
+  String get scanLegendFar => 'Серое не рядом с деталью';
+
+  @override
+  String get commandViewEdit => 'Изменить вид';
+
+  @override
+  String get helpViewEdit => 'Изменить линии и масштаб 2D-видов';
+
+  @override
+  String get promptSelectViews => 'Выберите 2D-виды';
+
+  @override
+  String get promptEditView =>
+      'Выберите, что изменить, или нажмите Enter для завершения';
+
+  @override
+  String get noteNoViews => 'Среди этих объектов нет 2D-вида 3D-деталей';
+
+  @override
+  String get noteCenterLinesOn => 'Осевые линии будут показаны';
+
+  @override
+  String get noteCenterLinesOff => 'Осевые линии не будут показаны';
+
+  @override
+  String get keywordCenterLines => 'Осевые линии';
+
+  @override
+  String get commandFourViews => 'Четыре вида';
+
+  @override
+  String get helpVports =>
+      'Виды модели спереди, сверху, сбоку и с угла на листе';
+
+  @override
+  String promptFourViews(String projection) {
+    return 'Первый угол для четырёх видов ($projection)';
+  }
+
+  @override
+  String get noteNothingToShow =>
+      'В модели нечего показывать, или для видов нет места.';
+
+  @override
+  String get commandAlignViewport => 'Выровнять видовые экраны';
+
+  @override
+  String get helpVpalign => 'Выровнять содержимое видового экрана по другому';
+
+  @override
+  String get promptAlignViewportTo => 'Видовой экран, по которому выровнять';
+
+  @override
+  String get promptAlignViewport => 'Видовой экран, который выровнять';
+
+  @override
+  String get noteViewportsNotInLine =>
+      'У этих двух видов нет общего направления для выравнивания.';
 }

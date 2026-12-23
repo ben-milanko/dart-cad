@@ -451,4 +451,84 @@ void main() {
       expect(s.canUndo, isFalse);
     });
   });
+
+  group('several viewports', () {
+    const front = CadVec3(0, -1), above = CadVec3(0, 0, 1);
+    const side = CadVec3(1, 0);
+    const model = (CadVec3(0, 0), CadVec3(100, 50, 20));
+
+    test('four views line up, at one scale', () {
+      final views = fourViewports(
+        const CadEntityProps(),
+        _box(0, 0, 200, 200),
+        model,
+      );
+      expect(views, hasLength(4));
+      CadViewport from(CadVec3 d) => views.singleWhere(
+        (v) => (v.viewDirection.normalized() - d).length < 1e-9,
+      );
+      final f = from(front), a = from(above), r = from(side);
+      expect(a.scale, closeTo(f.scale, 1e-9));
+      expect(r.scale, closeTo(f.scale, 1e-9));
+      const corner = CadVec3(100, 0, 20);
+      expect(a.toSheet(corner).x, closeTo(f.toSheet(corner).x, 1e-9));
+      expect(r.toSheet(corner).y, closeTo(f.toSheet(corner).y, 1e-9));
+      // Third angle: from above is above the front, from the right beside it.
+      expect(a.center.y, greaterThan(f.center.y));
+      expect(r.center.x, greaterThan(f.center.x));
+      expect(views.where((v) => v.isPictorial), hasLength(1));
+    });
+
+    test('first angle puts the view from above below', () {
+      final views = fourViewports(
+        const CadEntityProps(),
+        _box(0, 0, 200, 200),
+        model,
+        firstAngle: true,
+      );
+      final f = views.singleWhere((v) => v.viewDirection.normalized().y < -.99);
+      final a = views.singleWhere((v) => v.viewDirection.normalized().z > .99);
+      expect(a.center.y, lessThan(f.center.y));
+    });
+
+    final view = copyViewport(_view, locked: false);
+    final flat = turnViewport(view, above, twist: 0);
+
+    test('one lines up with another beside or above it', () {
+      const p = CadVec3(3, 4);
+      final beside = copyViewport(
+        flat,
+        center: flat.center + const CadVec3(40, 3),
+      );
+      final next = alignViewport(scaleViewport(beside, 1), flat)!;
+      expect(next.scale, closeTo(flat.scale, 1e-9));
+      expect(next.toSheet(p).y, closeTo(flat.toSheet(p).y, 1e-9));
+      final over = copyViewport(
+        flat,
+        center: flat.center + const CadVec3(3, 40),
+      );
+      final up = alignViewport(over, flat)!;
+      expect(up.toSheet(p).x, closeTo(flat.toSheet(p).x, 1e-9));
+      expect(
+        alignViewport(turnViewport(flat, const CadVec3(1, 1, 1)), flat),
+        isNull,
+      );
+    });
+
+    test('one takes the look of another, a locked one keeps its view', () {
+      final from = copyViewport(
+        scaleViewport(turnViewport(view, front, twist: 0), 2),
+        frozenLayers: ['B'],
+      );
+      final next = matchViewport(flat, from);
+      expect(next.scale, closeTo(2, 1e-9));
+      expect((next.viewDirection.normalized() - front).length, lessThan(1e-9));
+      expect(next.frozenLayers, ['B']);
+      final kept = matchViewport(copyViewport(flat, locked: true), from);
+      expect(kept.scale, flat.scale);
+      expect(kept.viewDirection, flat.viewDirection);
+      expect(kept.frozenLayers, ['B']);
+      expect(kept.locked, isFalse);
+    });
+  });
 }

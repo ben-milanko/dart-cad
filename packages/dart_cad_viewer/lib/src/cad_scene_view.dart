@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 
 import 'cad_ghost.dart';
 import 'cad_lens.dart';
+import 'cad_scan_compare.dart';
 import 'cad_painter.dart';
 import 'cad_view_controller.dart';
 import 'gpu/scene_drawer.dart';
@@ -93,7 +94,9 @@ class CadSceneController extends ChangeNotifier implements CadLens {
       : null;
 
   OrbitCamera _camera = southWest;
+  @override
   OrbitCamera get camera => _camera;
+  @override
   set camera(OrbitCamera c) {
     _endGlide(false);
     _camera = c;
@@ -160,6 +163,9 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     notifyListeners();
   }
 
+  /// What the colours of the scans say.
+  CadScanComparison? _compared;
+
   void _dropScene() {
     _scene = null;
     // They are of places in the old one.
@@ -171,6 +177,10 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     // Editing and hiding objects make another display list.
     if (_scene != null && !identical(_list, drawing.displayList)) {
       _dropScene();
+    }
+    if (!identical(_compared, drawing.comparison)) {
+      _compared = drawing.comparison;
+      _shown++;
     }
     notifyListeners();
   }
@@ -212,7 +222,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     notifyListeners();
   }
 
-  /// Goes up with the marks and tints.
+  /// Goes up with the marks, the tints and the colours of scans.
   int _shown = 0;
 
   CadSceneHit? Function(Offset at, double reach, bool lines)? _picker;
@@ -700,6 +710,12 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   void zoomExtents() => fit();
 
   @override
+  void zoomTo(Iterable<CadEntity> es) => camera = _fit(
+    _camera,
+    of: es.expand(_itemsOf).where((i) => !i.isEmpty && _shows(i)).toList(),
+  );
+
+  @override
   void turnBy(Offset delta, Offset about) {
     if (about != _turnedAbout) {
       _turnedAbout = about;
@@ -888,7 +904,12 @@ class CadSceneController extends ChangeNotifier implements CadLens {
 
   /// With [parts], just those when there are any: flat drawing around one
   /// would make it tiny. With [only], what is in that.
-  OrbitCamera _fit(OrbitCamera c, {bool parts = false, CadPlace? only}) {
+  OrbitCamera _fit(
+    OrbitCamera c, {
+    bool parts = false,
+    CadPlace? only,
+    List<CadSceneItem>? of,
+  }) {
     bool isPart(CadSceneItem i) =>
         (i.primitive is CadSkin || i.primitive is CadScanSkin) && _shows(i);
     final include = only != null
@@ -896,19 +917,21 @@ class CadSceneController extends ChangeNotifier implements CadLens {
         : parts && scene.items.any(isPart)
         ? isPart
         : _shows;
-    final box = scene.box(include);
-    if (box == null || _size.isEmpty) return c;
+    if (_size.isEmpty || (of?.isEmpty ?? false)) return c;
+    // Of all there is, without the strays. What is asked for is all shown.
+    final box = of == null ? scene.box(include) : null;
+    if (of == null && box == null) return c;
     _fitted = true;
-    final (low, high) = box;
     final axes = [c.rightAxis, c.upAxis, c.backAxis];
     final least = [for (final _ in axes) double.infinity];
     final most = [for (final _ in axes) double.negativeInfinity];
-    for (final i in scene.items) {
-      if (i.isEmpty || !include(i)) continue;
+    for (final i in of ?? scene.items) {
+      if (of == null && (i.isEmpty || !include(i))) continue;
       final (a, b) = i.box;
-      // A stray that the box leaves out.
-      if (a.x < low.x || a.y < low.y || a.z < low.z) continue;
-      if (b.x > high.x || b.y > high.y || b.z > high.z) continue;
+      if (box case (final low, final high)?) {
+        if (a.x < low.x || a.y < low.y || a.z < low.z) continue;
+        if (b.x > high.x || b.y > high.y || b.z > high.z) continue;
+      }
       final mid = (a + b) * 0.5, half = (b - a) * 0.5;
       for (final (k, d) in axes.indexed) {
         final at = mid.dot(d);

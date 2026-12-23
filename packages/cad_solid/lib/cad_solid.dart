@@ -8,6 +8,7 @@ export 'src/bend_rule.dart';
 export 'src/block_mesh.dart';
 export 'src/blend.dart' show chamferEdges, filletEdges;
 export 'src/boolean.dart';
+export 'src/center_lines.dart';
 export 'src/clash.dart';
 export 'src/curve.dart';
 export 'src/drawing_assembly.dart';

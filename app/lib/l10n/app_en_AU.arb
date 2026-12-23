@@ -54,6 +54,7 @@
   "zoomIn": "Zoom in (+)",
   "zoomExtentsHome": "Zoom extents (Home)",
   "zoomExtents": "Zoom extents",
+  "zoomSelection": "Zoom to selection",
   "propertiesAndLayers": "Properties and layers",
   "fileMenu": "File",
   "openFile": "Open…",

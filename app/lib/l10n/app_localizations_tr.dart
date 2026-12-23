@@ -224,6 +224,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get zoomExtents => 'Kapsama yakınlaştır';
 
   @override
+  String get zoomSelection => 'Seçime yakınlaştır';
+
+  @override
   String get propertiesAndLayers => 'Özellikler ve katmanlar';
 
   @override
