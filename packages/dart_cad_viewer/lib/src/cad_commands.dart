@@ -70,6 +70,10 @@ abstract class CadCommand {
   /// True while the command is collecting a selection (clicks select).
   bool get selecting => false;
 
+  /// Whether [e] is a kind of object this works on. Others can't be picked
+  /// or highlighted, so that they aren't in the way.
+  bool canPick(CadEntity e) => true;
+
   /// True when the next input is free text (TEXT contents).
   bool get acceptsText => false;
 
@@ -231,6 +235,9 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'REV' || 'REVOLVE' => RevolveCommand(c),
       'SWEEP' => SweepCommand(c),
       'LOFT' => LoftCommand(c),
+      'UNI' || 'UNION' => CombineSolidsCommand(c, SolidKind.union),
+      'SU' || 'SUBTRACT' => CombineSolidsCommand(c, SolidKind.subtraction),
+      'IN' || 'INTERSECT' => CombineSolidsCommand(c, SolidKind.intersection),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
       'VPCLIP' => ViewportClipCommand(c),
@@ -323,6 +330,9 @@ const commandHelp = <(String, String, String)>[
   ('REVOLVE', 'REV', 'Make a solid by turning an outline about an axis'),
   ('SWEEP', '', 'Make a solid by taking an outline along a path'),
   ('LOFT', '', 'Make a solid between outlines above each other'),
+  ('UNION', 'UNI', 'Join solids into one'),
+  ('SUBTRACT', 'SU', 'Cut solids away from others'),
+  ('INTERSECT', 'IN', 'Keep only what solids have in common'),
   ('LIST', 'LI', 'Tell the layer, position and size of objects'),
   ('ID', '', 'Tell the coordinates of a point'),
   ('MSPACE', 'MS', 'Work on the model in a viewport of the layout'),
@@ -3350,7 +3360,7 @@ class _DimLook {
   /// Adds [e], attached to what it measures, and its style when the drawing
   /// has none of that name.
   void add(CadViewController c, CadDimension e) => c.addEntities(
-    [attachDimension(e, c.objectsAt(e.points))],
+    [c.attached(e)],
     label: c.strings.commandDimension,
     define: CadDefinitions(
       dimStyles: [if (c.drawing.dimStyle(style.name) == null) sized],
@@ -3869,13 +3879,30 @@ class NextDimensionCommand extends CadCommand {
 
   CadDimension? _next(Offset p) {
     final (from, first) = _from.last;
-    return nextDimension(
+    final next = nextDimension(
       from,
       _v(p),
       baseline: baseline,
       fromFirst: first,
       props: c.newProps,
     );
+    if (next == null ||
+        c.layout == null ||
+        c.activeViewport != null ||
+        next.kind != CadDimensionKind.linear &&
+            next.kind != CadDimensionKind.aligned) {
+      return next;
+    }
+    // It can go from one viewport to another, or off them.
+    final own = c.drawing.dimStyle(next.style.name) ?? const CadDimStyle('');
+    final style = c.dimensionStyleFor(
+      next.style.withValues({
+        CadDimVar.lengthFactor: own.number(CadDimVar.lengthFactor),
+      }),
+      next.points[0],
+      next.points[1],
+    );
+    return next.copyWith(style: style).redrawn();
   }
 
   @override
@@ -3896,9 +3923,7 @@ class NextDimensionCommand extends CadCommand {
     }
     final e = _next(p);
     if (e == null) return;
-    c.addEntities([
-      attachDimension(e, c.objectsAt(e.points)),
-    ], label: s.commandDimension);
+    c.addEntities([c.attached(e)], label: s.commandDimension);
     _from.add((e, false));
   }
 

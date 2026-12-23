@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'color.dart';
 import 'view_style.dart';
 import 'dim_style.dart';
@@ -602,6 +604,28 @@ class CadViewport extends CadEntity {
 
   /// Paper units per model unit.
   double get scale => viewHeight == 0 ? 1 : height / viewHeight;
+
+  /// Where the sheet point [p] is in the model, for a view from above.
+  CadVec3 toModel(CadVec3 p) {
+    final u = (p.x - center.x) / scale + viewCenter.x;
+    final w = (p.y - center.y) / scale + viewCenter.y;
+    final c = math.cos(twist), s = math.sin(twist);
+    return CadVec3(u * c + w * s + viewTarget.x, w * c - u * s + viewTarget.y);
+  }
+
+  /// Where the model point [p] shows on the sheet, for a view from above.
+  CadVec3 toSheet(CadVec3 p) {
+    final dx = p.x - viewTarget.x, dy = p.y - viewTarget.y;
+    final c = math.cos(twist), s = math.sin(twist);
+    return CadVec3(
+      (dx * c - dy * s - viewCenter.x) * scale + center.x,
+      (dx * s + dy * c - viewCenter.y) * scale + center.y,
+    );
+  }
+
+  /// Whether this shows the model from straight above, or did when it was
+  /// on.
+  bool get isPlan => height > 0 && viewHeight > 0 && viewDirection.isUnitZ;
 }
 
 /// One family of parallel hatch lines (DXF groups 53/43/44/45/46/49),

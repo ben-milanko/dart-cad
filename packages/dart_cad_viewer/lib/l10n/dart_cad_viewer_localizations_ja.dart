@@ -1879,5 +1879,50 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandUnion => '和';
+
+  @override
+  String get commandSubtract => '差';
+
+  @override
+  String get commandIntersect => '交差';
+
+  @override
+  String get helpUnion => 'ソリッドを 1 つに結合';
+
+  @override
+  String get helpSubtract => 'ほかのソリッドからソリッドを取り除く';
+
+  @override
+  String get helpIntersect => 'ソリッドの共通部分だけを残す';
+
+  @override
+  String get promptSolidsToCombine => '組み合わせるソリッドを選択（終わったら Enter）';
+
+  @override
+  String get promptSolidsToCutFrom => '切り取られる側のソリッドを選択（終わったら Enter）';
+
+  @override
+  String get promptSolidsToCutAway => '取り除くソリッドを選択（終わったら Enter）';
+
+  @override
+  String get noteNeedsSolids => '選択されたソリッドが足りません。';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '除外: $countString。板金部品、鏡像化または引き伸ばされた部品、その他のオブジェクトは組み合わせられません。';
+  }
+
+  @override
   String get noteSeenFromEdge => 'ビューを少し回転してください。作図平面を真横から見ています';
+
+  @override
+  String get showAllLayers => 'すべての画層を表示';
+
+  @override
+  String get hideAllLayers => 'すべての画層を非表示';
 }

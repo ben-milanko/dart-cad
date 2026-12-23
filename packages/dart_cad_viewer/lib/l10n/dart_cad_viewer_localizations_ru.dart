@@ -1946,6 +1946,54 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandUnion => 'Объединение';
+
+  @override
+  String get commandSubtract => 'Вычитание';
+
+  @override
+  String get commandIntersect => 'Пересечение';
+
+  @override
+  String get helpUnion => 'Соединить тела в одно';
+
+  @override
+  String get helpSubtract => 'Вычесть тела из других';
+
+  @override
+  String get helpIntersect => 'Оставить только общую часть тел';
+
+  @override
+  String get promptSolidsToCombine =>
+      'Выберите тела для объединения или пересечения (Enter для завершения)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'Выберите тела, из которых вычитать (Enter для завершения)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'Выберите вычитаемые тела (Enter для завершения)';
+
+  @override
+  String get noteNeedsSolids => 'Выбрано слишком мало тел.';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Пропущено: $countString. Детали из листового металла, отражённые или растянутые детали и другие объекты нельзя комбинировать.';
+  }
+
+  @override
   String get noteSeenFromEdge =>
       'Немного поверните вид: плоскость чертежа видна с ребра';
+
+  @override
+  String get showAllLayers => 'Показать все слои';
+
+  @override
+  String get hideAllLayers => 'Скрыть все слои';
 }

@@ -562,5 +562,18 @@
   "promptLoftHeight": "Określ wysokość konturu {number} nad poprzednim <{distance}>",
   "noteNeedsOutline": "Potrzebny jest zamknięty kontur: okrąg, zamknięta polilinia albo stykające się linie i łuki.",
   "noteSolidFailed": "Nie można utworzyć bryły: {reason}",
-  "noteSeenFromEdge": "Obróć nieco widok: płaszczyzna rysunku jest widoczna z krawędzi"
+  "commandUnion": "Suma",
+  "commandSubtract": "Różnica",
+  "commandIntersect": "Część wspólna",
+  "helpUnion": "Połącz bryły w jedną",
+  "helpSubtract": "Odejmij bryły od innych",
+  "helpIntersect": "Zostaw tylko część wspólną brył",
+  "promptSolidsToCombine": "Wybierz bryły do połączenia (Enter kończy)",
+  "promptSolidsToCutFrom": "Wybierz bryły, od których odjąć (Enter kończy)",
+  "promptSolidsToCutAway": "Wybierz bryły do odjęcia (Enter kończy)",
+  "noteNeedsSolids": "Wybrano za mało brył.",
+  "noteNotSolids": "Pominięto: {count}. Nie można łączyć części z blachy, części odbitych lub rozciągniętych ani innych obiektów.",
+  "noteSeenFromEdge": "Obróć nieco widok: płaszczyzna rysunku jest widoczna z krawędzi",
+  "showAllLayers": "Pokaż wszystkie warstwy",
+  "hideAllLayers": "Ukryj wszystkie warstwy"
 }

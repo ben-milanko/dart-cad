@@ -170,12 +170,25 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - Save the solids as a `.dcsolid` file, or export STEP (exact faces, for
   other CAD programs) or STL (triangles, for 3D printing), in millimetres.
 - With a solid selected, choose Union, Subtraction or Intersection, then click
-  the other solid; or type `UNION` (`UNI`), `SUBTRACT` (`SU`) or `INTERSECT`
-  (`IN`). The originals stay in the list under the result, where their sizes
-  can still be changed, and Separate takes them apart again.
+  the other solid. The originals stay in the list under the result, where
+  their sizes can still be changed, and Separate takes them apart again.
+- Solids in separate parts are combined in the drawing: `UNION` (`UNI`) joins
+  them, `SUBTRACT` (`SU`) asks what to cut from and then what to cut away, and
+  `INTERSECT` (`IN`) keeps what they have in common. The first part takes the
+  result, in its place and with its name, and the others go. If the first part
+  is placed more than once, only the one that was picked changes. Sheet metal
+  and mirrored or stretched parts can't be combined.
 - With a solid selected, click some of its edges, then Fillet to round them or
   Chamfer to cut them off. One edge of a smooth outline stands for all of it.
   The radius or distance can be changed later, and Restore edges removes it.
+- Sketch draws the outlines for a new extrusion with constraints and
+  dimensions, and Edit sketch opens those of any extrusion or revolution. A
+  revolution turns about the first construction line in its sketch.
+- Click a flat face of a solid, then Add on face or Cut from face, to sketch
+  on it. What is drawn goes 10 mm up or down to start with, and stays in the
+  list with its own height. It follows the face when the solid under it
+  changes, and dimensions from the face's edges keep their size. When the face
+  is gone, it stays where it was and the panel says so.
 - Leaving the page puts the solids in the drawing as one part (see below).
 
 ## Parts in the drawing
@@ -184,10 +197,13 @@ A part made on the Solids or the Sheet metal page is kept in the drawing as a
 block, `PART1` and so on, which can be copied, moved and turned like any other.
 Select one and type `SM` or `3D` to change it: every copy follows, and it is
 one step to undo. A sheet metal part made in nanoCAD works too: `SM` opens it
-with its thickness, bends and holes, found from its shape, and once you change
-it, it takes the place of the nanoCAD part. Other programs show the block's faces. DXF files keep the
-design with them; DGN files can't, so there a part is saved to a file of its
-own.
+with its thickness, bends and holes, found from its shape, under the names and
+in the order of nanoCAD's own history, and once you change it, it takes the
+place of the nanoCAD part. Steps that are only part of the outline, such as
+rounded corners, are listed but can't be changed as steps. A part that was saved
+unfolded opens flat with all its bends; leave out its Flatten step to fold it.
+Other programs show the block's faces. DXF files keep the design with them; DGN files can't, so
+there a part is saved to a file of its own.
 
 ## Assemblies
 
@@ -219,6 +235,16 @@ outline into a folded part:
 - Edit sketch opens the selected piece, the base or a flange, with its outline to
   notch, cut or round. A flange's outline keeps to its length and the edge it
   is on, and has to run along its bend.
+- The sheet metal toolbar has every tool, above the drawing and on the page. Each
+  is also a command (`SMNEW`, `SMFLANGE`, `SMHOLE`, `SMFLAT`, `SMEXPORT` and so
+  on). The 3D menu hides the toolbar in the main window.
+- History lists the features in the order they were made. Select one to
+  highlight it and change its sizes; drag it to reorder; its menu renames,
+  suppresses, deletes or rolls the part back to it. A feature that no longer
+  fits says why and is left out until it does. The order is saved with the part.
+  Several flanges or holes made by one step are one row, such as
+  "Cutout (7) ×2": select it to change the sizes they share together, or open
+  it to change one.
 - Click an edge of the part, then Add flange. Each flange has its own length,
   angle, bend radius, direction, insets, miters and relief, and can carry more
   flanges. Add hem folds the edge back over the sheet instead.

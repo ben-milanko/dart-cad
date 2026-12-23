@@ -672,6 +672,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get attributesNeedBlock => 'Pilih dulu blok yang memiliki atribut.';
 
   @override
+  String get editNeedsText => 'Pilih dulu sebuah teks.';
+
+  @override
   String get cut => 'Potong';
 
   @override
@@ -694,12 +697,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get sheetKFactor => 'Faktor K';
 
   @override
-  String get sheetFlanges => 'Flensa';
-
-  @override
-  String get sheetPickEdge => 'Klik tepi komponen untuk menambahkan flensa.';
-
-  @override
   String get sheetAddFlange => 'Tambah flensa';
 
   @override
@@ -710,9 +707,6 @@ class AppLocalizationsId extends AppLocalizations {
 
     return 'Flensa $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Hapus flensa';
 
   @override
   String get sheetDirection => 'Arah';
@@ -907,9 +901,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get sheetMeasureTangent => 'Akhir tekukan';
 
   @override
-  String get sheetHoles => 'Lubang';
-
-  @override
   String sheetHole(int number) {
     return 'Lubang $number';
   }
@@ -919,9 +910,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Lubang persegi panjang';
-
-  @override
-  String get sheetDeleteHole => 'Hapus lubang';
 
   @override
   String get sheetWidth => 'Lebar';
@@ -1139,9 +1127,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Menambah ukuran bagian';
-
-  @override
-  String get sheetForms => 'Cetakan tekan dan kisi';
 
   @override
   String get sheetRoundStamp => 'Cetakan tekan bulat';
@@ -1736,4 +1721,64 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Matikan';
+
+  @override
+  String get sheetNewPart => 'Bagian baru';
+
+  @override
+  String get sheetHistory => 'Riwayat';
+
+  @override
+  String get sheetExport => 'Ekspor';
+
+  @override
+  String get sheetClickEdge => 'Klik tepi bagian.';
+
+  @override
+  String get sheetRename => 'Ganti nama';
+
+  @override
+  String get sheetRollBack => 'Mundur sampai sini';
+
+  @override
+  String get sheetShowWhole => 'Tampilkan seluruh bagian';
+
+  @override
+  String get sheetLeaveOut => 'Nonaktifkan';
+
+  @override
+  String get sheetPutBack => 'Aktifkan kembali';
+
+  @override
+  String get sheetFeatureMenu => 'Opsi';
+
+  @override
+  String get sheetOtherStep => 'Tidak dapat diubah di sini';
+
+  @override
+  String get sheetToolbar => 'Bilah alat pelat logam';
+
+  @override
+  String get snapNextPoint => 'Snap untuk titik berikutnya';
+
+  @override
+  String get copyHistory => 'Salin riwayat';
+
+  @override
+  String get solidFaceAdd => 'Tambah pada muka';
+
+  @override
+  String get solidFaceCut => 'Potong dari muka';
+
+  @override
+  String get solidPickFace =>
+      'Klik muka datar untuk membuat sketsa di atasnya.';
+
+  @override
+  String get solidFaceGone =>
+      'Muka tempat sketsa ini dibuat sudah tidak ada, jadi posisinya tetap.';
+
+  @override
+  String get solidSketchHint =>
+      'Gambar satu atau beberapa garis luar tertutup.';
 }

@@ -12,6 +12,8 @@ import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
 import 'export_file.dart';
 import 'part_widgets.dart';
+import 'sketch_model.dart';
+import 'sketch_page.dart';
 import 'solid_model.dart';
 import 'workshop_drawing.dart';
 
@@ -83,6 +85,10 @@ class _SolidsPageState extends State<SolidsPage> {
   /// Number of the solid shown as selected.
   int? _shownSelected;
 
+  /// The flat face of the selected solid that was clicked last, which can be
+  /// sketched on.
+  int? _face;
+
   /// The solid whose edges can be picked.
   SolidFeature? _edgesOf;
 
@@ -117,6 +123,11 @@ class _SolidsPageState extends State<SolidsPage> {
   }
 
   void _changed() {
+    if (!identical(_m.solids, _shown) ||
+        _m.selected?.length != 1 ||
+        _m.selected!.single != _shownSelected) {
+      _face = null;
+    }
     if (!identical(_m.solids, _shown)) {
       final more = _m.solids.length > _shown!.length;
       _shown = _m.solids;
@@ -144,6 +155,7 @@ class _SolidsPageState extends State<SolidsPage> {
   /// Shows the selected solid in another colour.
   void _colour() {
     final on = _shownSelected = _m.selected?.first;
+    final face = _face;
     if (on == null) {
       _view.faceColor = null;
       return;
@@ -153,7 +165,11 @@ class _SolidsPageState extends State<SolidsPage> {
         .take(on)
         .fold(0, (n, s) => n + m.meshOf(s).faceCount);
     final end = first + m.meshOf(m.solids[on]).faceCount;
-    _view.faceColor = (f) => f >= first && f < end ? 0xffb74d : null;
+    _view.faceColor = (f) => f < first || f >= end
+        ? null
+        : f - first == face
+        ? 0x64b5f6
+        : 0xffb74d;
   }
 
   void _tapped(Offset at) {
@@ -161,11 +177,67 @@ class _SolidsPageState extends State<SolidsPage> {
     final solid = face == null ? null : _m.solidAt(face);
     if (_m.pending == null) {
       _m.selected = solid == null ? null : [solid];
+      if (solid == null) return;
+      final first = _m.solids
+          .take(solid)
+          .fold(0, (n, s) => n + _m.meshOf(s).faceCount);
+      final own = face! - first;
+      setState(
+        () => _face = _m.solids[solid].sketchOn(own) == null ? null : own,
+      );
+      _colour();
     } else if (solid == null) {
       _m.pending = null;
     } else {
       _m.combineWith(solid);
     }
+  }
+
+  Future<void> _openSketch(
+    Sketch sketch, {
+    required bool Function(Sketch) finish,
+    List<List<(double, double)>> ground = const [],
+    bool starts = false,
+  }) async {
+    final on = _m.selected;
+    final model = SketchModel(sketch, unitsPerMm: unitsPerMm(_m.units));
+    if (starts) model.tool = SketchTool.rectangle;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (context) => SketchPage(
+          model: model,
+          ground: ground,
+          startHint: starts ? _l.solidSketchHint : null,
+          onFinish: (s) => finish(s) ? null : _m.error,
+        ),
+      ),
+    );
+    // A refusal was shown there.
+    if (mounted && _m.error != null) _m.selected = on;
+  }
+
+  void _newSketch() =>
+      _openSketch(Sketch.empty, finish: _m.addSketch, starts: true);
+
+  void _editSketch() {
+    final path = _m.selected!;
+    _openSketch(
+      _m.at(path).drawing,
+      finish: (s) => _m.applySketch(path, s),
+      ground: _m.groundUnder(path),
+    );
+  }
+
+  void _sketchOnFace(bool cut) {
+    final solid = _m.selected!.single, face = _face!;
+    final (:frame, :sketch) = _m.solids[solid].sketchOn(face)!;
+    _openSketch(
+      sketch,
+      finish: (s) => _m.addOnFace(solid, face, frame, s, cut: cut),
+      ground: _m.groundOf(_m.solids[solid], face, frame),
+      starts: true,
+    );
   }
 
   Future<void> _export(
@@ -282,6 +354,15 @@ class _SolidsPageState extends State<SolidsPage> {
       onRedo: _m.canRedo ? _m.redo : null,
       onSave: _save,
       onTap: _tapped,
+      contextItems: (at) {
+        final face = _view.faceAt(at);
+        final solid = face == null ? null : _m.solidAt(face);
+        // Edges picked on it stay picked.
+        if (_m.selected?.firstOrNull != solid || _m.pending != null) {
+          _m.selected = solid == null ? null : [solid];
+        }
+        return _solidItems(context, _m, _view);
+      },
       menu: [
         PartMenuItem(Icons.folder_open, l.solidOpen, _open),
         PartMenuItem(Icons.save_outlined, l.solidSave, any ? _save : null),
@@ -302,18 +383,74 @@ class _SolidsPageState extends State<SolidsPage> {
           any ? _exportStl : null,
         ),
       ],
-      panel: _Panel(_m, _view, widget.sketch),
+      panel: _Panel(
+        _m,
+        _view,
+        widget.sketch,
+        onNewSketch: _newSketch,
+        onEditSketch: _editSketch,
+        onSketchOnFace: _face == null ? null : _sketchOnFace,
+      ),
     );
   }
 }
 
+/// What can be done to the selected solid, or what can be added when there
+/// is none.
+List<Widget> _solidItems(
+  BuildContext context,
+  SolidModel m,
+  CadPartController view,
+) {
+  final l = appL10n(context);
+  final path = m.selected;
+  if (path == null) {
+    return [
+      for (final kind in SolidKind.values)
+        if (!kind.hasOutline && !kind.hasParts)
+          CadMenuItem(_kindName(context, kind), () => m.add(kind)),
+    ];
+  }
+  final whole = path.length == 1;
+  final blend =
+      m.canSeparate &&
+      m.rows.firstWhere((r) => listEquals(r.$1, path)).$2.kind.isBlend;
+  return [
+    if (whole)
+      for (final kind in const [SolidKind.fillet, SolidKind.chamfer])
+        CadMenuItem(
+          _kindName(context, kind),
+          view.picked.isEmpty ? null : () => m.blend(kind, view.picked),
+        ),
+    if (whole && m.solids.length > 1)
+      for (final kind in SolidKind.values)
+        if (kind.operation != null)
+          CadMenuItem(_kindName(context, kind), () => m.pending = kind),
+    if (m.canSeparate)
+      CadMenuItem(blend ? l.solidRestoreEdges : l.solidSeparate, m.separate),
+    CadMenuItem(l.solidDelete, m.deleteSelected, icon: Icons.delete_outline),
+  ];
+}
+
 /// The solids' numbers.
 class _Panel extends StatelessWidget {
-  const _Panel(this.m, this.view, this.sketch);
+  const _Panel(
+    this.m,
+    this.view,
+    this.sketch, {
+    required this.onNewSketch,
+    required this.onEditSketch,
+    required this.onSketchOnFace,
+  });
 
   final SolidModel m;
   final CadPartController view;
   final SolidSketch? sketch;
+  final VoidCallback onNewSketch, onEditSketch;
+
+  /// Adds to the picked face, or cuts from it when told so. Null when none
+  /// is picked.
+  final ValueChanged<bool>? onSketchOnFace;
 
   @override
   Widget build(BuildContext context) {
@@ -331,7 +468,7 @@ class _Panel extends StatelessWidget {
         children: [
           PanelHeader(l.solidAdd),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: panelInsets(context),
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -342,6 +479,7 @@ class _Panel extends StatelessWidget {
                       onPressed: () => m.add(kind),
                       child: Text(_kindName(context, kind)),
                     ),
+                OutlinedButton(onPressed: onNewSketch, child: Text(l.sketch)),
                 if (sketch != null) ...[
                   FilledButton(
                     onPressed: () => m.extrude(sketch),
@@ -357,7 +495,9 @@ class _Panel extends StatelessWidget {
           ),
           if (sketch == null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(
+                horizontal: CadDensity.of(context).padding,
+              ),
               child: Text(
                 l.solidOutlineHint,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -367,30 +507,60 @@ class _Panel extends StatelessWidget {
             ),
           if (m.solids.isNotEmpty) PanelHeader(l.solids),
           for (final (i, (path, s)) in m.rows.indexed) ...[
-            ListTile(
+            CadContextMenu(
               key: ValueKey('solid $i'),
-              dense: true,
-              contentPadding: EdgeInsetsDirectional.only(
-                start: 16.0 * path.length,
-                end: 16,
+              items: () {
+                if (!listEquals(path, m.selected)) m.selected = path;
+                return _solidItems(context, m, view);
+              },
+              child: ListTile(
+                dense: true,
+                contentPadding: EdgeInsetsDirectional.only(
+                  start: 16.0 * path.length,
+                  end: 16,
+                ),
+                selected: listEquals(path, m.selected),
+                title: Text('${_kindName(context, s.kind)} ${i + 1}'),
+                trailing: listEquals(path, m.selected)
+                    ? IconButton(
+                        tooltip: l.solidDelete,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: m.deleteSelected,
+                      )
+                    : null,
+                onTap: () => m.pending != null && path.length == 1
+                    ? m.combineWith(path.single)
+                    : m.selected = path,
               ),
-              selected: listEquals(path, m.selected),
-              title: Text('${_kindName(context, s.kind)} ${i + 1}'),
-              trailing: listEquals(path, m.selected)
-                  ? IconButton(
-                      tooltip: l.solidDelete,
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: m.deleteSelected,
-                    )
-                  : null,
-              onTap: () => m.pending != null && path.length == 1
-                  ? m.combineWith(path.single)
-                  : m.selected = path,
             ),
             if (listEquals(path, m.selected)) ...[
               if (path.length == 1 && m.solids.length > 1 || m.canSeparate)
                 _combine(context, theme, path, s),
-              if (path.length == 1 && m.pending == null) _edges(theme),
+              if (path.length == 1 && m.pending == null) ...[
+                _edges(context, theme),
+                _faces(context, theme),
+              ],
+              if (s.canSketch)
+                Padding(
+                  padding: panelInsets(context),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OutlinedButton(
+                      onPressed: onEditSketch,
+                      child: Text(l.sketchEdit),
+                    ),
+                  ),
+                ),
+              if (s.face?.lost ?? false)
+                Padding(
+                  padding: panelInsets(context),
+                  child: Text(
+                    l.solidFaceGone,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
               ..._solid(context, path, s, number),
             ],
           ],
@@ -400,8 +570,8 @@ class _Panel extends StatelessWidget {
   }
 
   /// Buttons to round the picked edges or cut them off.
-  Widget _edges(ThemeData theme) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+  Widget _edges(BuildContext context, ThemeData theme) => Padding(
+    padding: panelInsets(context),
     child: ListenableBuilder(
       listenable: view,
       builder: (context, _) => Wrap(
@@ -425,6 +595,31 @@ class _Panel extends StatelessWidget {
     ),
   );
 
+  /// Buttons to sketch on the picked face.
+  Widget _faces(BuildContext context, ThemeData theme) {
+    final l = appL10n(context);
+    final sketch = onSketchOnFace;
+    return Padding(
+      padding: panelInsets(context),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (cut, label) in [
+            (false, l.solidFaceAdd),
+            (true, l.solidFaceCut),
+          ])
+            OutlinedButton(
+              onPressed: sketch == null ? null : () => sketch(cut),
+              child: Text(label),
+            ),
+          if (sketch == null)
+            Text(l.solidPickFace, style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+
   /// Buttons to combine [s] with another solid, or to take it apart.
   Widget _combine(
     BuildContext context,
@@ -432,7 +627,7 @@ class _Panel extends StatelessWidget {
     List<int> path,
     SolidFeature s,
   ) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+    padding: panelInsets(context),
     child: Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -514,24 +709,27 @@ class _Panel extends StatelessWidget {
               ..[i] = (outline: section.outline, height: v),
           ),
         ),
-      field('X', p.x, (v) => s.copyWith(position: CadVec3(v, p.y, p.z))),
-      field('Y', p.y, (v) => s.copyWith(position: CadVec3(p.x, v, p.z))),
-      field('Z', p.z, (v) => s.copyWith(position: CadVec3(p.x, p.y, v))),
-      field(
-        '${l.propRotation} X',
-        r.x / degree,
-        (v) => s.copyWith(rotation: CadVec3(v * degree, r.y, r.z)),
-      ),
-      field(
-        '${l.propRotation} Y',
-        r.y / degree,
-        (v) => s.copyWith(rotation: CadVec3(r.x, v * degree, r.z)),
-      ),
-      field(
-        '${l.propRotation} Z',
-        r.z / degree,
-        (v) => s.copyWith(rotation: CadVec3(r.x, r.y, v * degree)),
-      ),
+      // The face it is sketched on says where it is.
+      if (s.face?.lost ?? true) ...[
+        field('X', p.x, (v) => s.copyWith(position: CadVec3(v, p.y, p.z))),
+        field('Y', p.y, (v) => s.copyWith(position: CadVec3(p.x, v, p.z))),
+        field('Z', p.z, (v) => s.copyWith(position: CadVec3(p.x, p.y, v))),
+        field(
+          '${l.propRotation} X',
+          r.x / degree,
+          (v) => s.copyWith(rotation: CadVec3(v * degree, r.y, r.z)),
+        ),
+        field(
+          '${l.propRotation} Y',
+          r.y / degree,
+          (v) => s.copyWith(rotation: CadVec3(r.x, v * degree, r.z)),
+        ),
+        field(
+          '${l.propRotation} Z',
+          r.z / degree,
+          (v) => s.copyWith(rotation: CadVec3(r.x, r.y, v * degree)),
+        ),
+      ],
       PanelRow(
         l.solidVolume,
         Text(

@@ -685,6 +685,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get attributesNeedBlock => 'Сначала выберите блок с атрибутами.';
 
   @override
+  String get editNeedsText => 'Сначала выберите текст.';
+
+  @override
   String get cut => 'Вырезать';
 
   @override
@@ -707,12 +710,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sheetKFactor => 'Коэффициент K';
 
   @override
-  String get sheetFlanges => 'Фланцы';
-
-  @override
-  String get sheetPickEdge => 'Щёлкните кромку детали, чтобы добавить фланец.';
-
-  @override
   String get sheetAddFlange => 'Добавить фланец';
 
   @override
@@ -723,9 +720,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
     return 'Фланец $numberString';
   }
-
-  @override
-  String get sheetDeleteFlange => 'Удалить фланец';
 
   @override
   String get sheetDirection => 'Направление';
@@ -920,9 +914,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sheetMeasureTangent => 'Конец сгиба';
 
   @override
-  String get sheetHoles => 'Отверстия';
-
-  @override
   String sheetHole(int number) {
     return 'Отверстие $number';
   }
@@ -932,9 +923,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetRectangularHole => 'Прямоугольное отверстие';
-
-  @override
-  String get sheetDeleteHole => 'Удалить отверстие';
 
   @override
   String get sheetWidth => 'Ширина';
@@ -1152,9 +1140,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetJogAdds => 'Увеличивает деталь';
-
-  @override
-  String get sheetForms => 'Штамповки и жалюзи';
 
   @override
   String get sheetRoundStamp => 'Круглая штамповка';
@@ -1770,4 +1755,64 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Отключить';
+
+  @override
+  String get sheetNewPart => 'Новая деталь';
+
+  @override
+  String get sheetHistory => 'История';
+
+  @override
+  String get sheetExport => 'Экспорт';
+
+  @override
+  String get sheetClickEdge => 'Щёлкните ребро детали.';
+
+  @override
+  String get sheetRename => 'Переименовать';
+
+  @override
+  String get sheetRollBack => 'Вернуться к этому шагу';
+
+  @override
+  String get sheetShowWhole => 'Показать деталь целиком';
+
+  @override
+  String get sheetLeaveOut => 'Подавить';
+
+  @override
+  String get sheetPutBack => 'Вернуть';
+
+  @override
+  String get sheetFeatureMenu => 'Параметры';
+
+  @override
+  String get sheetOtherStep => 'Здесь изменить нельзя';
+
+  @override
+  String get sheetToolbar => 'Панель листового металла';
+
+  @override
+  String get snapNextPoint => 'Привязка для следующей точки';
+
+  @override
+  String get copyHistory => 'Копировать историю';
+
+  @override
+  String get solidFaceAdd => 'Добавить на грань';
+
+  @override
+  String get solidFaceCut => 'Вырезать из грани';
+
+  @override
+  String get solidPickFace =>
+      'Щёлкните плоскую грань, чтобы рисовать на ней эскиз.';
+
+  @override
+  String get solidFaceGone =>
+      'Грани, на которой был этот эскиз, больше нет, поэтому он остаётся на прежнем месте.';
+
+  @override
+  String get solidSketchHint =>
+      'Нарисуйте один или несколько замкнутых контуров.';
 }

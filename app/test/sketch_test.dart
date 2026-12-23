@@ -872,7 +872,7 @@ void main() {
       ),
     );
     await settle(t);
-    await t.tap(find.text('Edit sketch'));
+    await t.tap(find.text('Edit sketch').first);
     await t.pumpAndSettle();
     final m = t.widget<SketchPage>(find.byType(SketchPage)).model;
     m
@@ -915,7 +915,7 @@ void main() {
       ),
     );
     await settle(t);
-    await t.tap(find.text('Edit sketch'));
+    await t.tap(find.text('Edit sketch').first);
     await t.pumpAndSettle();
     final m = t.widget<SketchPage>(find.byType(SketchPage)).model;
     final top = m.sketch.point(m.sketch.frame[2]).y;
@@ -1029,16 +1029,22 @@ void main() {
     expect(part.part.profile!.sketch.chain(), hasLength(2));
   });
 
-  testWidgets('an empty sketch says what a part can start from', (t) async {
+  testWidgets('an empty sketch says what can start from it', (t) async {
+    final m = SketchModel(Sketch.empty)..tool = SketchTool.rectangle;
     await t.pumpWidget(
       MaterialApp(
         home: SketchPage(
-          model: SketchModel(Sketch.empty)..tool = SketchTool.rectangle,
+          model: m,
           onFinish: (_) => null,
-          starts: true,
+          startHint: 'Draw a plate',
         ),
       ),
     );
-    expect(find.textContaining('open side view'), findsOneWidget);
+    expect(find.text('Draw a plate'), findsOneWidget);
+    m
+      ..tap(0, 0, 1)
+      ..tap(20, 10, 1);
+    await t.pump();
+    expect(find.text('Draw a plate'), findsNothing);
   });
 }

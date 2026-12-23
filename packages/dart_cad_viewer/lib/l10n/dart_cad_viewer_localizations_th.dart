@@ -1903,6 +1903,54 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandUnion => 'รวม';
+
+  @override
+  String get commandSubtract => 'ลบออก';
+
+  @override
+  String get commandIntersect => 'ส่วนร่วม';
+
+  @override
+  String get helpUnion => 'รวมทรงตันเป็นชิ้นเดียว';
+
+  @override
+  String get helpSubtract => 'ตัดทรงตันออกจากทรงตันอื่น';
+
+  @override
+  String get helpIntersect => 'เก็บเฉพาะส่วนที่ทรงตันมีร่วมกัน';
+
+  @override
+  String get promptSolidsToCombine =>
+      'เลือกทรงตันที่ต้องการนำมารวม (กด Enter เมื่อเสร็จ)';
+
+  @override
+  String get promptSolidsToCutFrom =>
+      'เลือกทรงตันที่จะถูกตัด (กด Enter เมื่อเสร็จ)';
+
+  @override
+  String get promptSolidsToCutAway =>
+      'เลือกทรงตันที่ต้องการตัดออก (กด Enter เมื่อเสร็จ)';
+
+  @override
+  String get noteNeedsSolids => 'เลือกทรงตันไม่พอ';
+
+  @override
+  String noteNotSolids(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ข้ามไป: $countString ชิ้นส่วนโลหะแผ่น ชิ้นส่วนที่กลับด้านหรือยืด และวัตถุอื่นนำมารวมไม่ได้';
+  }
+
+  @override
   String get noteSeenFromEdge =>
       'หมุนมุมมองเล็กน้อย: ระนาบการเขียนถูกมองจากด้านขอบ';
+
+  @override
+  String get showAllLayers => 'แสดงเลเยอร์ทั้งหมด';
+
+  @override
+  String get hideAllLayers => 'ซ่อนเลเยอร์ทั้งหมด';
 }

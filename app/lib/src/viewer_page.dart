@@ -25,6 +25,7 @@ import 'app_language.dart';
 import 'assembly_model.dart';
 import 'assembly_panel.dart';
 import 'command_line.dart';
+import 'command_menu.dart';
 import 'dim_style_dialog.dart';
 import 'drawing_menu.dart';
 import 'info_dialog.dart';
@@ -39,6 +40,7 @@ import 'scene_pane.dart';
 import 'safe_save.dart';
 import 'sheet_metal_model.dart';
 import 'sheet_metal_page.dart';
+import 'sheet_toolbar.dart';
 import 'sketch_model.dart';
 import 'sketch_page.dart';
 import 'solid_model.dart';
@@ -104,6 +106,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// A PDF is being made.
   bool _makingPdf = false;
+  final _sheetTools = SheetToolbarChoice();
   bool _showLayers = true;
   bool _dragging = false;
 
@@ -149,6 +152,7 @@ class _ViewerPageState extends State<ViewerPage> {
     _controller?.dispose();
     _canvasFocus.dispose();
     _clipboard.dispose();
+    _sheetTools.dispose();
     super.dispose();
   }
 
@@ -190,7 +194,7 @@ class _ViewerPageState extends State<ViewerPage> {
       context: context,
       builder: (context) {
         final l = appL10n(context);
-        return AlertDialog(
+        return CadAlertDialog(
           title: Text(l.discardTitle),
           content: Text(
             name == null ? l.discardBodyUntitled : l.discardBody(name),
@@ -239,7 +243,7 @@ class _ViewerPageState extends State<ViewerPage> {
       context: context,
       builder: (context) {
         final l = appL10n(context);
-        return AlertDialog(
+        return CadAlertDialog(
           title: Text(l.overwriteTitle(name)),
           content: SingleChildScrollView(child: Text(lines.join('\n\n'))),
           actions: [
@@ -317,9 +321,10 @@ class _ViewerPageState extends State<ViewerPage> {
         )
         ..clipboard = _clipboard
         ..hostCommands.addAll({
-          for (final n in ['SHEETMETAL', 'SM']) n: _sheetMetal,
+          for (final n in ['SHEETMETAL', 'SM']) n: () => _sheetMetal(),
+          for (final t in SheetTool.values) t.command: () => _sheetTool(t),
           'SKETCH': _sketchNewPart,
-          for (final n in ['LASERCUT', 'LC']) n: _lasercut,
+          'LC': _lasercut,
           // The edges are picked on the page.
           for (final n in ['SOLIDS', '3D', 'FILLETEDGE', 'CHAMFEREDGE'])
             n: _openSolids,
@@ -360,10 +365,10 @@ class _ViewerPageState extends State<ViewerPage> {
             if (!keepsParts(d)) ...[
               (SolidKind.extrusion, ['EXTRUDE', 'EXT']),
               (SolidKind.revolution, ['REVOLVE', 'REV']),
+              (SolidKind.union, ['UNION', 'UNI']),
+              (SolidKind.subtraction, ['SUBTRACT', 'SU']),
+              (SolidKind.intersection, ['INTERSECT', 'IN']),
             ],
-            (SolidKind.union, ['UNION', 'UNI']),
-            (SolidKind.subtraction, ['SUBTRACT', 'SU']),
-            (SolidKind.intersection, ['INTERSECT', 'IN']),
           ])
             for (final n in names) n: () => _openSolids(kind),
           for (final n in ['PDFIMPORT', 'PDFATTACH']) n: _pickPdf,
@@ -373,6 +378,7 @@ class _ViewerPageState extends State<ViewerPage> {
           // AutoCAD's names, old and new.
           for (final name in const ['ATTEDIT', 'ATE', 'EATTEDIT', 'DDATTE'])
             name: _editAttributes,
+          for (final n in ['DDEDIT', 'ED', 'TEXTEDIT']) n: _editText,
         })
         ..copyAidsFrom(_controller);
 
@@ -571,6 +577,28 @@ class _ViewerPageState extends State<ViewerPage> {
     editAttributesDialog(context, c, block);
   }
 
+  /// Edits the selected text, as a double-click on it does.
+  void _editText() {
+    final c = _controller;
+    if (c == null) return;
+    final text = c.selection
+        .where(
+          (e) => switch (e) {
+            CadText() || CadMText() => true,
+            CadInsert(:final attributes) => attributes.isNotEmpty,
+            _ => false,
+          },
+        )
+        .firstOrNull;
+    if (text == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(_l.editNeedsText)));
+      return;
+    }
+    editEntityDialog(context, c, text);
+  }
+
   /// Works on [part] of the drawing, going on with the model there is when
   /// that is the same.
   void _useSheetMetal(PartSource part) {
@@ -585,9 +613,24 @@ class _ViewerPageState extends State<ViewerPage> {
     }
   }
 
-  /// Opens the page for the selected part, if there is one. With [recognize]
-  /// also for another program's solid that is a sheet metal part.
-  Future<bool> _openPart(CadViewController c, {bool recognize = false}) async {
+  void _doubleTap(CadEntity e) {
+    final c = _controller!;
+    if (partIn(c.drawing, [e]) == null) {
+      editEntityDialog(context, c, e);
+    } else {
+      c.select([e]);
+      _openPart(c);
+    }
+  }
+
+  /// Opens the page for the selected part, if there is one, with [tool].
+  /// With [recognize] also for another program's solid that is a sheet metal
+  /// part.
+  Future<bool> _openPart(
+    CadViewController c, {
+    SheetTool? tool,
+    bool recognize = false,
+  }) async {
     var part = partIn(c.drawing, c.selection);
     try {
       if (part == null && recognize) {
@@ -599,8 +642,8 @@ class _ViewerPageState extends State<ViewerPage> {
       if (part.kind == PartSource.sheetMetalKind) {
         _useSheetMetal(part);
         c.clearSelection();
-        await _showSheetMetal(c);
-      } else if (part.kind == PartSource.solidsKind) {
+        await _showSheetMetal(c, tool);
+      } else if (part.kind == PartSource.solidsKind && tool == null) {
         _useSolids(part);
         await _showSolids(c, null);
       } else {
@@ -617,9 +660,21 @@ class _ViewerPageState extends State<ViewerPage> {
 
   /// Opens the sheet metal page on the selected part or outline, or on the
   /// part last worked on when nothing is selected.
-  Future<void> _sheetMetal() async {
+  Future<void> _sheetMetal([SheetTool? tool]) async {
     final c = _controller;
-    if (c == null || await _openPart(c, recognize: true) || !mounted) return;
+    if (c == null) return;
+    if (tool == SheetTool.newPart) {
+      tool = null;
+      // One the drawing has is safe there.
+      if (_part case final m? when m.dirty && !keepsParts(c.drawing)) {
+        if (!await _confirmDiscard(always: true)) return;
+        if (!mounted || _controller != c) return;
+      }
+      _part = null;
+      if (partIn(c.drawing, c.selection) != null) c.clearSelection();
+    } else if (await _openPart(c, tool: tool, recognize: true) || !mounted) {
+      return;
+    }
     void needsOutline(String text) => ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
@@ -657,7 +712,7 @@ class _ViewerPageState extends State<ViewerPage> {
       // So that coming back without selecting anything resumes this part.
       c.clearSelection();
     }
-    await _showSheetMetal(c);
+    await _showSheetMetal(c, tool);
   }
 
   /// A new part from an empty sketch, whatever is selected or was worked on
@@ -665,15 +720,20 @@ class _ViewerPageState extends State<ViewerPage> {
   Future<void> _sketchNewPart() async {
     final c = _controller;
     if (c == null) return;
-    if (_part?.dirty ?? false) {
+    if (_part case final m? when m.dirty && !keepsParts(c.drawing)) {
       if (!await _confirmDiscard(always: true)) return;
       if (!mounted || _controller != c) return;
     }
     final drawn = await _sketchPart(c.drawing.units);
     if (drawn == null || !mounted || _controller != c) return;
     _part = drawn;
-    await _showSheetMetal(c);
+    await _showSheetMetal(c, null);
   }
+
+  /// Lasercut files are made from the drawing, which can hold many parts. The
+  /// other tools open one part.
+  Future<void> _sheetTool(SheetTool t) =>
+      t == SheetTool.lasercut ? _lasercut() : _sheetMetal(t);
 
   /// Makes the files for a laser cutter from the selected sheet metal parts,
   /// or from all of them when none is selected.
@@ -704,7 +764,7 @@ class _ViewerPageState extends State<ViewerPage> {
     _focusCanvas();
   }
 
-  Future<void> _showSheetMetal(CadViewController c) async {
+  Future<void> _showSheetMetal(CadViewController c, SheetTool? tool) async {
     (WorkshopPart, WorkshopOptions)? sheet;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -713,6 +773,7 @@ class _ViewerPageState extends State<ViewerPage> {
           name: baseNameWithoutExtension(_name ?? _l.untitled),
           onOpen: (m) => _part = m,
           onPlace: (flat) => _placeFlat(c, flat),
+          tool: tool,
           onDraw: (part, options) => sheet = (part, options),
         ),
       ),
@@ -720,7 +781,7 @@ class _ViewerPageState extends State<ViewerPage> {
     if (!mounted || _controller != c) return;
     if (_part case final m? when keepsParts(c.drawing)) {
       keepPart(c, m.source, label: _l.sheetMetal, recognized: _recognized);
-      m.markSaved(m.part);
+      m.markSaved(m.history);
     }
     // After the part is kept, which goes where the drawing was left.
     if (sheet case (final part, final options)?) {
@@ -739,7 +800,7 @@ class _ViewerPageState extends State<ViewerPage> {
         builder: (context) => SketchPage(
           model: SketchModel(Sketch.empty, unitsPerMm: unitsPerMm(units))
             ..tool = SketchTool.rectangle,
-          starts: true,
+          startHint: _l.sketchHintNew,
           onFinish: (s) {
             try {
               made = SheetMetalModel.fromSketch(s, units);
@@ -1215,20 +1276,28 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   /// Offers a snap for the next point only.
-  Future<void> _snapMenu(Offset global) async {
+  void _snapMenu(Offset global) {
     final c = _controller;
     if (c == null) return;
-    final s = cadL10n(context);
-    final pick = await _menuAt<({CadOsnapMode? mode})>(context, global, [
-      for (final m in [...CadOsnapMode.values, null])
-        PopupMenuItem(
-          value: (mode: m),
-          height: CadDensity.of(context).menuRow,
-          child: Text(m == null ? s.osnapNone : osnapLabel(m, s)),
-        ),
-    ]);
-    if (pick != null && c.takesPoint) c.snapOnce(pick.mode);
-    _focusCanvas();
+    _drawingMenu.currentState?.open(
+      global,
+      snapMenuItems(context, c, onDone: _focusCanvas),
+    );
+  }
+
+  /// Opens the menu for the command that is running.
+  void _commandMenu(Offset global) {
+    final c = _controller;
+    if (c == null) return;
+    _drawingMenu.currentState?.open(
+      global,
+      commandMenuItems(
+        context,
+        c,
+        onZoomExtents: () => _zoomExtents(c),
+        onDone: _focusCanvas,
+      ),
+    );
   }
 
   /// Opens the menu for the selection or the drawing, in the plan or the
@@ -1651,6 +1720,13 @@ class _ViewerPageState extends State<ViewerPage> {
                         Expanded(
                           child: Column(
                             children: [
+                              if (!compact && c.editable)
+                                ValueListenableBuilder(
+                                  valueListenable: _sheetTools,
+                                  builder: (context, shown, _) => shown
+                                      ? SheetToolbar(onTool: _sheetTool)
+                                      : const SizedBox.shrink(),
+                                ),
                               Expanded(
                                 child: AssemblyBeside(
                                   model: _assembly,
@@ -1691,13 +1767,9 @@ class _ViewerPageState extends State<ViewerPage> {
                                               focusNode: _canvasFocus,
                                               keyInterceptor: keys,
                                               onContextMenu: _contextMenu,
+                                              onCommandMenu: _commandMenu,
                                               onSnapMenu: _snapMenu,
-                                              onEntityDoubleTap: (e) =>
-                                                  editEntityDialog(
-                                                    context,
-                                                    c,
-                                                    e,
-                                                  ),
+                                              onEntityDoubleTap: _doubleTap,
                                             ),
                                           ),
                                         ),
@@ -2064,6 +2136,14 @@ class _ViewerPageState extends State<ViewerPage> {
         onPressed: _sheetMetal,
         child: Text('${_l.sheetMetal} (SM)'),
       ),
+      if (MediaQuery.sizeOf(context).width >= _compactWidth)
+        MenuItemButton(
+          leadingIcon: _sheetTools.value
+              ? const Icon(Icons.check, size: 18)
+              : const SizedBox(width: 18),
+          onPressed: () => setState(_sheetTools.toggle),
+          child: Text(_l.sheetToolbar),
+        ),
       MenuItemButton(
         leadingIcon: const Icon(Icons.content_cut, size: 18),
         onPressed: _lasercut,

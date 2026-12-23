@@ -1,3 +1,4 @@
+import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,9 +54,17 @@ class ScaleField extends StatelessWidget {
           icon: const Icon(Icons.arrow_drop_down),
           itemBuilder: (context) => [
             if (emptyLabel case final label?)
-              PopupMenuItem(value: 0, height: 36, child: Text(label)),
+              PopupMenuItem(
+                value: 0,
+                height: CadDensity.of(context).menuRow,
+                child: Text(label),
+              ),
             for (final v in _usual)
-              PopupMenuItem(value: v, height: 36, child: Text('1 : $v')),
+              PopupMenuItem(
+                value: v,
+                height: CadDensity.of(context).menuRow,
+                child: Text('1 : $v'),
+              ),
           ],
           onSelected: (v) {
             controller.text = v == 0 ? '' : '$v';
