@@ -121,6 +121,10 @@ class CadEditSession {
   /// now, which no step has to remember. True when it did.
   bool Function()? settle;
 
+  /// Like [settle], and called before it: puts what files hold that the
+  /// drawing references in it (see [XrefKeeper]).
+  bool Function()? fill;
+
   /// Puts [blocks] in the drawing in place of those with their names, as
   /// [settle] can. This is no step, and leaves the drawing as saved as it was.
   void refresh(Iterable<CadBlock> blocks) {
@@ -136,8 +140,42 @@ class CadEditSession {
   }
 
   void _settled() {
-    if (settle?.call() ?? false) lastChange = null;
+    final filled = fill?.call() ?? false;
+    if ((settle?.call() ?? false) || filled) lastChange = null;
     _changed();
+  }
+
+  /// Has [install] change what [fill] puts in the drawing, after which the
+  /// [blocks] are there. That is no step, as undoing it can't change a file.
+  /// Only what else changes with it is one, such as dimensions on a sheet
+  /// that measure those blocks.
+  void refill(
+    List<CadBlock> blocks,
+    void Function() install, {
+    String label = 'Reload',
+  }) {
+    lastFollowed = const {};
+    lastLost = 0;
+    final along = blocks.isEmpty
+        ? null
+        : companion?.call(() => _modelEdit(null, blocks: blocks));
+    final replace = along == null
+        ? const <List<CadEntity>, Map<CadEntity, CadEntity>>{}
+        : _withAlong(along, const {});
+    final plans = [
+      ..._swapPlans(replace),
+      if (blocks.isNotEmpty)
+        ..._sheetPlans(null, elsewhere: replace, blocks: blocks),
+    ];
+    install();
+    if (plans.isEmpty && (along == null || along.blocks.isEmpty)) {
+      _parts = null;
+      lastChange = null;
+      lastLayerChange = null;
+      _settled();
+      return;
+    }
+    _redefine(along?.blocks ?? const [], replace, plans, label);
   }
 
   /// How many dimensions the latest edit marked, because it can't be told
@@ -394,6 +432,8 @@ class CadEditSession {
     Iterable<CadEntity> behind = const [],
     Map<List<CadEntity>, Map<CadEntity, CadEntity>> elsewhere = const {},
     CadMatrix? moved,
+    CadDefinitions? drop,
+    Map<List<CadEntity>, List<CadEntity>> removeElsewhere = const {},
   }) {
     lastLost = 0;
     if (companion case final ask?) {
@@ -473,12 +513,14 @@ class CadEditSession {
       add: add,
       behind: behind,
     );
-    if (own == null) return;
+    if (own == null && drop == null) return;
     replace.forEach(recordReplacement);
     // New definitions come and go with the entities using them.
     final newBlocks = [...blocks, ...define.blocks];
     final plans = [
-      own,
+      ?own,
+      for (final MapEntry(key: other, value: gone) in removeElsewhere.entries)
+        ?_plan(other, replace: const {}, remove: gone, add: const []),
       ..._viewPlans(list, replace, remove, add, behind),
       for (final MapEntry(key: other, value: swaps) in elsewhere.entries)
         if (!identical(other, list))
@@ -503,9 +545,14 @@ class CadEditSession {
     for (final swaps in elsewhere.values) {
       swaps.forEach(recordReplacement);
     }
-    final out = [for (final (_, e) in own.removed) e];
-    final into = [for (final (_, e) in own.inserted) e];
+    final out = [
+      for (final (_, e) in own?.removed ?? const <(int, CadEntity)>[]) e,
+    ];
+    final into = [
+      for (final (_, e) in own?.inserted ?? const <(int, CadEntity)>[]) e,
+    ];
     final (addDefinitions, removeDefinitions) = _definitions(newBlocks, define);
+    final dropped = drop == null ? null : _without(drop);
 
     // Other entities may already use a name that had no definition, except
     // for the anonymous blocks made for one entity, and those that only keep
@@ -513,6 +560,7 @@ class CadEditSession {
     bool draws(CadBlock? b) =>
         b != null && (b.entities.isNotEmpty || b.hasSurfaces);
     final redrawAll =
+        drop != null ||
         newBlocks.any(
           (b) => !b.isAnonymous && (draws(b) || draws(drawing.block(b.name))),
         ) ||
@@ -528,8 +576,10 @@ class CadEditSession {
           for (final p in plans) {
             _apply(p.list, p.removed, p.inserted);
           }
+          dropped?.call(false);
         },
         () {
+          dropped?.call(true);
           for (final p in plans) {
             _apply(p.list, p.inserted, p.removed);
           }
@@ -559,21 +609,34 @@ class CadEditSession {
       replace = _withAlong(along, replace);
       blocks = [...along.blocks, ...blocks];
     }
-    final plans = [
-      for (final MapEntry(key: list, value: swaps) in replace.entries)
-        ?_plan(
-          list,
-          replace: swaps,
-          remove: const [],
-          add: const [],
-          behind: const [],
-        ),
-    ];
+    final plans = _swapPlans(replace);
     if (blocks.isEmpty && plans.isEmpty) return;
+    plans.addAll(_sheetPlans(null, elsewhere: replace, blocks: blocks));
+    _redefine(blocks, replace, plans, label);
+  }
+
+  static List<_Plan> _swapPlans(
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> replace,
+  ) => [
+    for (final MapEntry(key: list, value: swaps) in replace.entries)
+      ?_plan(
+        list,
+        replace: swaps,
+        remove: const [],
+        add: const [],
+        behind: const [],
+      ),
+  ];
+
+  void _redefine(
+    List<CadBlock> blocks,
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> replace,
+    List<_Plan> plans,
+    String label,
+  ) {
     for (final swaps in replace.values) {
       swaps.forEach(recordReplacement);
     }
-    plans.addAll(_sheetPlans(null, elsewhere: replace, blocks: blocks));
     final old = {for (final b in blocks) b.name: drawing.blocks[b.name]};
     _push(
       _Step(
@@ -1232,6 +1295,83 @@ class CadEditSession {
   /// [unusedDefinitions]).
   void removeDefinitions(CadDefinitions unused, {String label = 'Purge'}) {
     lastFollowed = const {};
+    final put = _without(unused);
+    const change = CadLayerChange();
+    _push(
+      _Step.layers(label, () => put(false), () => put(true), change, change),
+    );
+  }
+
+  /// Takes the block [name] out of the drawing with every reference of it,
+  /// and the [also] definitions.
+  void removeBlock(
+    String name, {
+    CadDefinitions also = const CadDefinitions(),
+    String label = 'Delete block',
+  }) {
+    final block = drawing.block(name);
+    if (block == null) return;
+    final key = name.toUpperCase(), model = drawing.modelSpace;
+    List<CadEntity> of(List<CadEntity> list) => [
+      for (final e in list)
+        if (e is CadInsert && e.block.toUpperCase() == key) e,
+    ];
+    // Views of the model go along with it.
+    final done = Set<List<CadEntity>>.identity()
+      ..add(model)
+      ..addAll([
+        for (final b in drawing.blocks.values)
+          if (b.viewOf case final v?
+              when identical(drawing.block(v)?.entities, model))
+            b.entities,
+      ]);
+    _change(
+      model,
+      label: label,
+      replace: const {},
+      remove: of(model),
+      removeElsewhere: Map.identity()
+        ..addEntries([
+          for (final list in _lists)
+            if (!done.contains(list))
+              if (of(list) case final es when es.isNotEmpty) MapEntry(list, es),
+        ]),
+      drop: CadDefinitions(
+        blocks: [block, ...also.blocks],
+        layers: also.layers,
+        linetypes: also.linetypes,
+        textStyles: also.textStyles,
+      ),
+    );
+  }
+
+  /// Puts [define] in the drawing and takes [remove] out, as one step.
+  void define(
+    CadDefinitions define, {
+    CadDefinitions remove = const CadDefinitions(),
+    String label = 'Edit',
+  }) {
+    lastFollowed = const {};
+    final put = _without(remove);
+    final (add, takeOut) = _definitions(define.blocks, define);
+    _push(
+      _Step(
+        label,
+        () {
+          put(false);
+          add();
+        },
+        () {
+          takeOut();
+          put(true);
+        },
+      ),
+    );
+  }
+
+  /// Takes [unused] out of the drawing's tables, or puts all back when called
+  /// with true.
+  void Function(bool all) _without(CadDefinitions unused) {
     // Keeps the whole table, so that undo puts everything back in order.
     void Function(bool all) table<T>(Map<String, T> table, List<T> unused) {
       final before = {...table}, gone = unused.toSet();
@@ -1251,17 +1391,12 @@ class CadEditSession {
       table(drawing.textStyles, unused.textStyles),
       table(drawing.dimStyles, unused.dimStyles),
     ];
-    void put(bool all) {
+    return (all) {
       for (final set in tables) {
         set(all);
       }
       drawing.invalidateIndexes();
-    }
-
-    const change = CadLayerChange();
-    _push(
-      _Step.layers(label, () => put(false), () => put(true), change, change),
-    );
+    };
   }
 
   void _changeLayer(CadLayer old, CadLayer? next, String label) {
