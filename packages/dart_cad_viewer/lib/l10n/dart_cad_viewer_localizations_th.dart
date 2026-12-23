@@ -2623,4 +2623,79 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'สองมุมมองนี้ไม่มีทิศทางร่วมกันให้จัดแนว';
+
+  @override
+  String get selectLayerObjects => 'เลือกวัตถุในเลเยอร์นี้';
+
+  @override
+  String get zoomToLayer => 'ซูมไปที่เลเยอร์';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return 'ไม่มีสิ่งใดในเลเยอร์ $layer ให้แสดงหรือเลือกที่นี่';
+  }
+
+  @override
+  String get commandLayerCurrent => 'ตั้งเลเยอร์เป็นปัจจุบัน';
+
+  @override
+  String get commandToCurrentLayer => 'ย้ายไปเลเยอร์ปัจจุบัน';
+
+  @override
+  String get commandThawLayers => 'เลิกตรึงเลเยอร์ทั้งหมด';
+
+  @override
+  String get commandTurnOnLayers => 'เปิดเลเยอร์ทั้งหมด';
+
+  @override
+  String get promptLayerObject => 'เลือกวัตถุบนเลเยอร์';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'เลเยอร์ปัจจุบัน: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'ไม่สามารถตรึงเลเยอร์ปัจจุบันได้';
+
+  @override
+  String get commandViewportLayers => 'เลเยอร์ของวิวพอร์ต';
+
+  @override
+  String get helpVplayer => 'ซ่อนหรือเปลี่ยนสีเลเยอร์ในวิวพอร์ตเดียวเท่านั้น';
+
+  @override
+  String get promptViewportLayers => 'คลิกวัตถุบนเลเยอร์ หรือพิมพ์ชื่อเลเยอร์';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '$layers ในวิวพอร์ตนี้';
+  }
+
+  @override
+  String get promptLayerColor => 'หมายเลขสี (1 ถึง 255) หรือ แดง,เขียว,น้ำเงิน';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return 'ไม่มีเลเยอร์ชื่อ $name';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name ไม่ใช่สี';
+  }
+
+  @override
+  String get keywordReset => 'รีเซ็ต';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'เฉพาะใน $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'สีในวิวพอร์ตนี้';
+
+  @override
+  String get colorAsLayer => 'เหมือนเลเยอร์';
 }

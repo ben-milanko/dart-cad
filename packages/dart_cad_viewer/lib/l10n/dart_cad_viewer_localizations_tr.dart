@@ -2671,4 +2671,82 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   @override
   String get noteViewportsNotInLine =>
       'Bu iki görünüşün hizalanacak ortak bir yönü yok.';
+
+  @override
+  String get selectLayerObjects => 'Nesnelerini seç';
+
+  @override
+  String get zoomToLayer => 'Katmana yakınlaş';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return '$layer katmanında burada gösterilecek veya seçilecek bir şey yok.';
+  }
+
+  @override
+  String get commandLayerCurrent => 'Katmanı geçerli yap';
+
+  @override
+  String get commandToCurrentLayer => 'Geçerli katmana taşı';
+
+  @override
+  String get commandThawLayers => 'Tüm katmanları çöz';
+
+  @override
+  String get commandTurnOnLayers => 'Tüm katmanları aç';
+
+  @override
+  String get promptLayerObject => 'Katmandaki bir nesneyi seçin';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return 'Geçerli katman: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => 'Geçerli katman dondurulamaz';
+
+  @override
+  String get commandViewportLayers => 'Görünüm penceresi katmanları';
+
+  @override
+  String get helpVplayer =>
+      'Katmanları yalnızca bir görünüm penceresinde gizle veya yeniden renklendir';
+
+  @override
+  String get promptViewportLayers =>
+      'Katmandaki bir nesneye tıklayın veya katman adlarını yazın';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return 'Bu görünüm penceresinde $layers';
+  }
+
+  @override
+  String get promptLayerColor =>
+      'Renk numarası (1 - 255) veya kırmızı,yeşil,mavi';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return '$name adlı bir katman yok';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name bir renk değil';
+  }
+
+  @override
+  String get keywordReset => 'Sıfırla';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return 'Yalnızca $viewport';
+  }
+
+  @override
+  String get colorInViewport => 'Bu görünüm penceresindeki renk';
+
+  @override
+  String get colorAsLayer => 'Katmanla aynı';
 }

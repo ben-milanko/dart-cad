@@ -83,6 +83,12 @@ CadDefinitions unusedDefinitions(
         }
       case CadViewport():
         layers.addAll(e.frozenLayers.map((l) => l.toUpperCase()));
+        for (final MapEntry(:key, :value) in e.layerLooks.entries) {
+          layers.add(key.toUpperCase());
+          if (value.linetype case final name?) {
+            linetypes.add(name.toUpperCase());
+          }
+        }
         if (e.boundary case final shape?) use(shape);
       default:
     }

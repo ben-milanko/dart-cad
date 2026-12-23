@@ -4,6 +4,7 @@ import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:dartcad/src/filter_dropdown.dart';
 import 'package:dartcad/src/property_grid.dart';
 import 'package:dartcad/src/viewport_panel.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -133,5 +134,53 @@ void main() {
       here(find.text('This layout has no viewports yet.')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a row lights up its viewport, two clicks zoom to it', (t) async {
+    final c = await _sheet(t);
+    c.runCommand('VIEWPORTS');
+    await settle(t);
+    final row = here(find.textContaining('Side')).first;
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: t.getCenter(row));
+    addTearDown(mouse.removePointer);
+    await t.pump(CadHighlightRegion.delay * 2);
+    expect(c.highlight.value!.objects.single, same(c.viewports[1]));
+    // Also while another is being worked in.
+    c.enterViewport(c.viewports[0]);
+    await settle(t);
+    await mouse.moveTo(t.getCenter(row));
+    await t.pump(CadHighlightRegion.delay * 2);
+    expect(
+      find.byType(CadView),
+      paints..path(color: const Color(0xFFFF9800), strokeWidth: 3),
+    );
+    c.leaveViewport();
+    await settle(t);
+
+    final scale = c.scale;
+    await t.tap(row);
+    await t.pump();
+    expect(c.selection.single, same(c.viewports[1]));
+    expect(c.scale, scale);
+    await t.tap(row);
+    await settle(t);
+    expect(c.scale, greaterThan(scale));
+    expect(c.center.dx, closeTo(100, 1));
+  });
+
+  testWidgets('two clicks on the tab of a layout rename it', (t) async {
+    final c = await _sheet(t);
+    final name = find.text(c.layout!.name).last;
+    await t.tap(name);
+    await t.pump();
+    expect(find.text('Rename layout'), findsNothing);
+    await t.tap(name);
+    await settle(t);
+    expect(find.text('Rename layout'), findsOneWidget);
+    await t.enterText(find.byType(TextField).last, 'Cover');
+    await t.tap(find.text('OK'));
+    await settle(t);
+    expect(c.layout!.name, 'Cover');
   });
 }

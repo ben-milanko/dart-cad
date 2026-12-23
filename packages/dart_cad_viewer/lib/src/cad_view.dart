@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_ghost.dart';
 import 'cad_commands.dart' show GripCommand;
+import 'cad_highlight.dart';
 import 'cad_l10n.dart';
 import 'cad_lens.dart';
 import 'cad_measure.dart';
@@ -239,6 +240,7 @@ class _CadViewState extends State<CadView> {
     _sheet.dispose();
     _selPicture?.dispose();
     _ghost.dispose();
+    _matched.dispose();
     _box.dispose();
     super.dispose();
   }
@@ -302,6 +304,9 @@ class _CadViewState extends State<CadView> {
       : Color.lerp(widget.accentColor, const Color(0xFF000000), 0.3)!;
 
   final _ghost = _Recording();
+
+  /// What [CadHighlight.matching] accepts.
+  final _matched = _Recording();
 
   /// Records what the command has following the pointer.
   void _ensureGhost() {
@@ -813,6 +818,16 @@ class _CadViewState extends State<CadView> {
                     RepaintBoundary(
                       child: CustomPaint(
                         size: size,
+                        painter: _MatchPainter(
+                          controller: _c,
+                          into: _matched,
+                          origin: _origin,
+                        ),
+                      ),
+                    ),
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        size: size,
                         painter: _OverlayPainter(
                           controller: _c,
                           box: _box,
@@ -869,6 +884,91 @@ void _viewTransform(
       ]),
     );
   }
+}
+
+/// What is pointed at in a list.
+const _highlightColor = Color(0xFFFF9800);
+
+/// All that a list points at when that can be much of the drawing. In a layer
+/// and a picture of its own, so that nothing else is drawn again for it, nor
+/// it again when the pointer moves.
+class _MatchPainter extends CustomPainter {
+  _MatchPainter({
+    required this.controller,
+    required this.into,
+    required this.origin,
+  }) : super(
+         repaint: Listenable.merge([controller.highlight, controller.lens]),
+       );
+
+  final CadViewController controller;
+  final _Recording into;
+  final Offset origin;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = controller;
+    final what = c.highlight.value;
+    canvas.clipRect(Offset.zero & size);
+    if (c.activeViewport != null && what != null) {
+      // The other viewports aren't part of what is worked on in this one.
+      for (final v in what.objects.whereType<CadViewport>()) {
+        canvas.drawPath(
+          ui.Path()..addPolygon(c.viewportOnScreen(v), true),
+          Paint()
+            ..color = _highlightColor
+            ..strokeWidth = 3
+            ..style = PaintingStyle.stroke,
+        );
+      }
+    }
+    final match = what?.matching;
+    if (match == null) return into.dispose();
+    if (c.lens case final lens?) {
+      canvas.drawRawPoints(
+        ui.PointMode.lines,
+        lens.edgesMatching(match),
+        Paint()
+          ..color = _highlightColor
+          ..strokeWidth = 2,
+      );
+      return;
+    }
+    if (c.activeViewportShape case final shape?) {
+      canvas.clipPath(ui.Path()..addPolygon(shape, true));
+    } else if (c.activeViewportRect case final window?) {
+      canvas.clipRect(window);
+    }
+    _viewTransform(canvas, size, c, origin);
+    canvas.drawPicture(_record(match));
+  }
+
+  ui.Picture _record(CadMatch match) {
+    final c = controller;
+    // As for the selection.
+    final zoom = c.scale > 0 ? (math.log(c.scale) / math.ln2 * 2).round() : 0;
+    final key = (match, c.displayList, c.contentVersion, zoom, origin);
+    if (into.picture case final picture? when into._key == key) return picture;
+    into.dispose();
+    into._key = key;
+    return into.picture = CadPictureRecorder(
+      displayList: CadDisplayList(
+        primitivesMatching(c.displayList.primitives, match),
+        layers: const [],
+      ),
+      origin: origin,
+      // What is on a hidden layer lights up too: where that is, is what the
+      // list is asked.
+      isLayerVisible: (_) => true,
+      foreground: _highlightColor,
+      colorOverride: _highlightColor,
+      showLineweights: false,
+      hairlineWidth: c.scale > 0 ? 3 / c.scale : 0,
+    ).record();
+  }
+
+  @override
+  bool shouldRepaint(_MatchPainter old) => true;
 }
 
 /// Measure line, snap marker, boxes, grips, previews and the crosshair,
@@ -991,7 +1091,7 @@ class _OverlayPainter extends CustomPainter {
     final what = c.highlight.value;
     if (what == null) return;
     // Another colour than what is selected, which it can be part of.
-    const color = Color(0xFFFF9800);
+    const color = _highlightColor;
     if (what.objects.isNotEmpty) {
       _objects(canvas, what.objects, _stroke(color, 3));
     }

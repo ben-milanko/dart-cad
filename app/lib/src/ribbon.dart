@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_l10n.dart';
 import 'cad_icons.dart';
 import 'preferences.dart';
+import 'inset_border.dart';
 import 'ribbon_choices.dart';
 import 'ribbon_dialog.dart';
 import 'ribbon_layout.dart';
@@ -446,7 +447,6 @@ class _TabButton extends StatelessWidget {
             style: TextStyle(
               fontSize: CadDensity.of(context).text,
               height: 1.2,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               color: selected || contextual ? accent : scheme.onSurface,
             ),
           ),
@@ -922,32 +922,6 @@ class _ToolButton extends StatelessWidget {
   }
 }
 
-/// What of a button lights up: a little less than takes clicks, so that two
-/// beside or under each other don't run together.
-class _Inset extends RoundedRectangleBorder {
-  const _Inset()
-    : super(borderRadius: const BorderRadius.all(Radius.circular(4)));
-
-  static const gap = 2.0;
-
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
-      super.getOuterPath(rect.deflate(gap / 2), textDirection: textDirection);
-
-  @override
-  void paintInterior(
-    Canvas canvas,
-    Rect rect,
-    Paint paint, {
-    TextDirection? textDirection,
-  }) => super.paintInterior(
-    canvas,
-    rect.deflate(gap / 2),
-    paint,
-    textDirection: textDirection,
-  );
-}
-
 /// A flat button that never takes the focus from the drawing.
 class _Flat extends StatelessWidget {
   const _Flat({
@@ -967,7 +941,7 @@ class _Flat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    const shape = _Inset();
+    const shape = InsetBorder();
     final button = Semantics(
       button: true,
       enabled: onTap != null,

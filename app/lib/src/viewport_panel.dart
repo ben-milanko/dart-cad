@@ -204,6 +204,8 @@ class _ViewportPanelState extends State<ViewportPanel> {
       '${formatPlotScale(_scaleOf(c, v))} ${viewStyleName(l, v.style)}';
 }
 
+final _twice = SecondClick();
+
 class _ViewportRow extends StatelessWidget {
   const _ViewportRow({
     super.key,
@@ -242,7 +244,12 @@ class _ViewportRow extends StatelessWidget {
               ? () => c.changeViewport(v, next, label: tip)
               : null,
         );
-    void select() {
+    void click() {
+      // Zooming on the second click, so that the first needn't wait.
+      if (_twice((c, number))) {
+        if (inside == null) c.zoomToObjects([v]);
+        return;
+      }
       if (identical(inside, v)) return;
       c.leaveViewport();
       c.select([v]);
@@ -251,66 +258,70 @@ class _ViewportRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Material(
-          color: chosen ? scheme.secondaryContainer : Colors.transparent,
-          child: InkWell(
-            onTap: select,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: sizes.row),
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(start: sizes.padding),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 20,
-                      child: Text(
-                        '$number',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
+        CadHighlightRegion(
+          controller: c,
+          highlight: () => CadHighlight(objects: [v]),
+          child: Material(
+            color: chosen ? scheme.secondaryContainer : Colors.transparent,
+            child: InkWell(
+              onTap: click,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: sizes.row),
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(start: sizes.padding),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 20,
+                        child: Text(
+                          '$number',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
-                    ),
-                    Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          text: v.name.isEmpty ? view : v.name,
-                          children: [
-                            if (v.name.isNotEmpty)
-                              TextSpan(
-                                text: '  $view',
-                                style: TextStyle(
-                                  color: scheme.onSurfaceVariant,
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            text: v.name.isEmpty ? view : v.name,
+                            children: [
+                              if (v.name.isNotEmpty)
+                                TextSpan(
+                                  text: '  $view',
+                                  style: TextStyle(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
                                 ),
-                              ),
-                          ],
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: v.on ? null : scheme.outline,
+                            ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: v.on ? null : scheme.outline,
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(width: sizes.gap),
-                    Text(
-                      formatPlotScale(_scaleOf(c, v)),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    button(
-                      v.locked ? Icons.lock_outline : Icons.lock_open,
-                      l.propViewLocked,
-                      v.locked,
-                      copyViewport(v, locked: !v.locked),
-                    ),
-                    button(
-                      v.on
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      l.propViewOn,
-                      v.on,
-                      copyViewport(v, on: !v.on),
-                    ),
-                  ],
+                      SizedBox(width: sizes.gap),
+                      Text(
+                        formatPlotScale(_scaleOf(c, v)),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      button(
+                        v.locked ? Icons.lock_outline : Icons.lock_open,
+                        l.propViewLocked,
+                        v.locked,
+                        copyViewport(v, locked: !v.locked),
+                      ),
+                      button(
+                        v.on
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        l.propViewOn,
+                        v.on,
+                        copyViewport(v, on: !v.on),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

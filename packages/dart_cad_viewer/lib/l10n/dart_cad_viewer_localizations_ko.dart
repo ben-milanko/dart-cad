@@ -2572,4 +2572,79 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
 
   @override
   String get noteViewportsNotInLine => '이 두 뷰에는 맞출 수 있는 공통 방향이 없습니다.';
+
+  @override
+  String get selectLayerObjects => '이 레이어의 객체 선택';
+
+  @override
+  String get zoomToLayer => '레이어로 확대';
+
+  @override
+  String noteNothingOnLayer(String layer) {
+    return '레이어 $layer에 여기서 표시하거나 선택할 것이 없습니다.';
+  }
+
+  @override
+  String get commandLayerCurrent => '도면층을 현재로 설정';
+
+  @override
+  String get commandToCurrentLayer => '현재 도면층으로 이동';
+
+  @override
+  String get commandThawLayers => '모든 도면층 동결 해제';
+
+  @override
+  String get commandTurnOnLayers => '모든 도면층 켜기';
+
+  @override
+  String get promptLayerObject => '도면층에 있는 객체 선택';
+
+  @override
+  String noteCurrentLayer(String name) {
+    return '현재 도면층: $name';
+  }
+
+  @override
+  String get noteCurrentLayerNotFrozen => '현재 도면층은 동결할 수 없습니다';
+
+  @override
+  String get commandViewportLayers => '뷰포트 도면층';
+
+  @override
+  String get helpVplayer => '한 뷰포트에서만 도면층 숨기기 또는 색상 변경';
+
+  @override
+  String get promptViewportLayers => '도면층의 객체를 클릭하거나 도면층 이름 입력';
+
+  @override
+  String promptViewportLayer(String layers) {
+    return '이 뷰포트의 $layers';
+  }
+
+  @override
+  String get promptLayerColor => '색상 번호(1~255) 또는 빨강,초록,파랑';
+
+  @override
+  String noteNoSuchLayer(String name) {
+    return '$name(이)라는 도면층이 없습니다';
+  }
+
+  @override
+  String noteNoSuchColor(String name) {
+    return '$name은(는) 색상이 아닙니다';
+  }
+
+  @override
+  String get keywordReset => '재설정';
+
+  @override
+  String onlyInViewport(String viewport) {
+    return '$viewport에서만';
+  }
+
+  @override
+  String get colorInViewport => '이 뷰포트의 색상';
+
+  @override
+  String get colorAsLayer => '도면층과 동일';
 }

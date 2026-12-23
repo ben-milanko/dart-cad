@@ -140,6 +140,14 @@ void expectEntity(CadEntity a, CadEntity b) {
       expect(a.viewDirection, b.viewDirection);
       expect(a.twist, angle(b.twist));
       expect(a.frozenLayers, b.frozenLayers);
+      expect(a.layerLooks.keys, unorderedEquals(b.layerLooks.keys));
+      for (final MapEntry(:key, :value) in b.layerLooks.entries) {
+        final look = a.layerLooks[key]!;
+        expect(look.color, value.color);
+        expect(look.linetype, value.linetype);
+        expect(look.lineweight, value.lineweight);
+        expect(look.opacity, value.opacity);
+      }
       expect(a.on, b.on);
       expect(a.style, b.style);
       expect(a.boundary == null, b.boundary == null);

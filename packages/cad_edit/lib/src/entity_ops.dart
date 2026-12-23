@@ -871,6 +871,15 @@ CadEntity withLayerRenamed(CadEntity e, String from, String? to) {
       frozenLayers: [for (final l in out.frozenLayers) ?(named(l) ? to : l)],
     );
   }
+  if (out is CadViewport && out.layerLooks.keys.any(named)) {
+    out = copyViewport(
+      out,
+      layerLooks: {
+        for (final MapEntry(:key, :value) in out.layerLooks.entries)
+          ?(named(key) ? to : key): value,
+      },
+    );
+  }
   return out;
 }
 
