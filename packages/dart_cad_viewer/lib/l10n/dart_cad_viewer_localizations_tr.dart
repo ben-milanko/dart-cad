@@ -2278,4 +2278,160 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
     return 'Oturtmalarını kaybeden parçalar: $countString';
   }
+
+  @override
+  String get commandScanFit => 'Fit part to scan';
+
+  @override
+  String get helpScanFit =>
+      'Fit an editable sheet metal part to a 3D scan of one';
+
+  @override
+  String get commandScanCompare => 'Compare scan with parts';
+
+  @override
+  String get helpScanCompare =>
+      'Show in color how far a 3D scan is from the parts';
+
+  @override
+  String get keywordRound => 'Round';
+
+  @override
+  String get keywordOtherside => 'Otherside';
+
+  @override
+  String promptScanFit(String size) {
+    return 'Press Enter to fit a sheet metal part to the scan, with sizes rounded to $size';
+  }
+
+  @override
+  String promptScanFitPick(String size) {
+    return 'Click the scan to fit a sheet metal part to, with sizes rounded to $size';
+  }
+
+  @override
+  String get promptScanFitRound =>
+      'Type what to round sizes to, or 0 to keep them as measured';
+
+  @override
+  String get promptScanFitThickness =>
+      'Type how thick the sheet is, or press Enter to measure it';
+
+  @override
+  String get promptScanFitting => 'Finding flat sides, bends and holes…';
+
+  @override
+  String get promptScanComparing => 'Measuring from the scan to the parts…';
+
+  @override
+  String noteScanFitted(
+    String thickness,
+    String measured,
+    int bends,
+    int holes,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      bends,
+      locale: localeName,
+      other: '$bends bends',
+      one: '1 bend',
+      zero: 'no bends',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      holes,
+      locale: localeName,
+      other: '$holes holes',
+      one: '1 hole',
+      zero: 'no holes',
+    );
+    return 'Sheet metal $thickness thick (measured $measured), $_temp0, $_temp1';
+  }
+
+  @override
+  String noteScanFittedGiven(String thickness, int bends, int holes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      bends,
+      locale: localeName,
+      other: '$bends bends',
+      one: '1 bend',
+      zero: 'no bends',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      holes,
+      locale: localeName,
+      other: '$holes holes',
+      one: '1 hole',
+      zero: 'no holes',
+    );
+    return 'Sheet metal $thickness thick, $_temp0, $_temp1';
+  }
+
+  @override
+  String noteScanDiffers(String half, String most) {
+    return 'Half of the scan is within $half of the part, 95% within $most';
+  }
+
+  @override
+  String get noteScanUnproven =>
+      'Not proven on real scans yet. Check sizes on the real part before you make anything.';
+
+  @override
+  String get noteScanSideUnknown =>
+      'The scan doesn\'t show which side the material is on. If it is wrong, undo and use Otherside.';
+
+  @override
+  String get noteScanOtherSideOn =>
+      'Material goes on the other side of the scan';
+
+  @override
+  String get noteScanOtherSideOff =>
+      'Material goes on the likely side of the scan';
+
+  @override
+  String noteScanLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count flat pieces were',
+      one: '1 flat piece was',
+    );
+    return '$_temp0 left out, as no bend was found to join';
+  }
+
+  @override
+  String noteScanGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gaps in the scan were',
+      one: '1 gap in the scan was',
+    );
+    return '$_temp0 filled. Check that none is a hole.';
+  }
+
+  @override
+  String get noteScanFewEdges =>
+      'The edges of the sheet are hardly in the scan, so its outline is less certain';
+
+  @override
+  String get noteScanOneSide =>
+      'Only one side of the sheet is in the scan, so its thickness can\'t be measured';
+
+  @override
+  String get noteScanNoSheet => 'No flat sheet found in the scan';
+
+  @override
+  String get noteScanNoFit => 'No sheet metal part fits the scan';
+
+  @override
+  String get noteScanNoPart => 'No part is near the scan';
+
+  @override
+  String get scanLegendInside => 'Inside';
+
+  @override
+  String get scanLegendOutside => 'Outside';
+
+  @override
+  String get scanLegendFar => 'Gray isn\'t near a part';
 }

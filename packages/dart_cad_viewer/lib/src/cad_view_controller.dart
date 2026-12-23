@@ -18,6 +18,7 @@ import 'cad_l10n.dart';
 import 'cad_ghost.dart';
 import 'cad_lens.dart';
 import 'cad_measure.dart';
+import 'cad_scan_compare.dart';
 import 'cad_scans.dart' show surfaceOf;
 import 'sums.dart';
 
@@ -2550,6 +2551,17 @@ class CadViewController extends ChangeNotifier {
   /// The view that made the latest change of each session.
   static final _editor = Expando<CadViewController>();
 
+  /// How far the scans are from the parts, which they are coloured by, until
+  /// the drawing changes.
+  CadScanComparison? get comparison => _comparison;
+  CadScanComparison? _comparison;
+  set comparison(CadScanComparison? to) {
+    if (identical(to, _comparison)) return;
+    _comparison?.hide();
+    _comparison = to?..show();
+    notifyListeners();
+  }
+
   /// Another view has changed the drawing.
   void _editedElsewhere() {
     // The command or drag may hold objects that are gone now.
@@ -2566,6 +2578,7 @@ class CadViewController extends ChangeNotifier {
   }
 
   void _edited() {
+    comparison = null;
     final editor = _editor[_session];
     if (editor != this) _editedElsewhere();
     try {

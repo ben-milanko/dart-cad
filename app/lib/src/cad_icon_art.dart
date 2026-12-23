@@ -1244,6 +1244,25 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
     case CadGlyph.scanSlice:
       _dots(p);
       p.shape([1, 19, 16, 26, 31, 19, 16, 12], _red, 2);
+    case CadGlyph.scanFit:
+      // A bent sheet over the points it was found in.
+      _dots(p);
+      p
+        ..fill([3, 21, 16, 28, 29, 21, 16, 14], _soft)
+        ..shape([3, 21, 16, 28, 29, 21, 16, 14], _orange, 2)
+        ..fill([16, 14, 29, 21, 29, 10, 16, 3], _soft)
+        ..shape([16, 14, 29, 21, 29, 10, 16, 3], _orange, 2);
+    case CadGlyph.scanCompare:
+      // The points of a face against its line, near and far.
+      p.line([3, 20, 29, 20], _ink, 2.5);
+      for (final (i, y) in const [20.0, 15.0, 9.0, 15.0, 24.0].indexed) {
+        p.disc(
+          4 + i * 6,
+          y,
+          2.6,
+          const [_blue, _blue, _red, _orange, _blue][i],
+        );
+      }
     case CadGlyph.lasercut:
       p
         ..fill([11, 2, 21, 2, 18, 11, 14, 11], _soft)

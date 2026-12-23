@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 
 import 'cad_ghost.dart';
 import 'cad_lens.dart';
+import 'cad_scan_compare.dart';
 import 'cad_painter.dart';
 import 'cad_view_controller.dart';
 import 'orbit_marks.dart';
@@ -158,6 +159,9 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     notifyListeners();
   }
 
+  /// What the colours of the scans say.
+  CadScanComparison? _compared;
+
   void _dropScene() {
     _scene = null;
     // They are of places in the old one.
@@ -169,6 +173,10 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     // Editing and hiding objects make another display list.
     if (_scene != null && !identical(_list, drawing.displayList)) {
       _dropScene();
+    }
+    if (!identical(_compared, drawing.comparison)) {
+      _compared = drawing.comparison;
+      _shown++;
     }
     notifyListeners();
   }
@@ -210,7 +218,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     notifyListeners();
   }
 
-  /// Goes up with the marks and tints.
+  /// Goes up with the marks, the tints and the colours of scans.
   int _shown = 0;
 
   CadSceneHit? Function(Offset at, double reach, bool lines)? _picker;
