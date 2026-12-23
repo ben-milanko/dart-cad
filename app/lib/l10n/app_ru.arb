@@ -486,5 +486,8 @@
   "sheetPutBack": "Вернуть",
   "sheetFeatureMenu": "Параметры",
   "sheetOtherStep": "Здесь изменить нельзя",
-  "sheetToolbar": "Панель листового металла"
+  "sheetToolbar": "Панель листового металла",
+  "assemblyFits": "Стыковки",
+  "assemblyRemoveFit": "Убрать стыковку",
+  "assemblyFixed": "Закреплено на месте"
 }

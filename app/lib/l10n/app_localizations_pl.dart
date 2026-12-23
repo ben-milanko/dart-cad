@@ -1785,4 +1785,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Pasek narzędzi blach';
+
+  @override
+  String get assemblyFits => 'Dopasowania';
+
+  @override
+  String get assemblyRemoveFit => 'Usuń dopasowanie';
+
+  @override
+  String get assemblyFixed => 'Unieruchomione';
 }

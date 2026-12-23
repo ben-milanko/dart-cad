@@ -1745,4 +1745,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Thanh công cụ kim loại tấm';
+
+  @override
+  String get assemblyFits => 'Các mối ghép';
+
+  @override
+  String get assemblyRemoveFit => 'Bỏ mối ghép';
+
+  @override
+  String get assemblyFixed => 'Cố định tại chỗ';
 }

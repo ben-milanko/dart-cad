@@ -486,5 +486,8 @@
   "sheetPutBack": "Unsuppress",
   "sheetFeatureMenu": "Options",
   "sheetOtherStep": "Can't be changed here",
-  "sheetToolbar": "Sheet metal toolbar"
+  "sheetToolbar": "Sheet metal toolbar",
+  "assemblyFits": "Fits",
+  "assemblyRemoveFit": "Remove fit",
+  "assemblyFixed": "Fixed in place"
 }

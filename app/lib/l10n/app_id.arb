@@ -486,5 +486,8 @@
   "sheetPutBack": "Aktifkan kembali",
   "sheetFeatureMenu": "Opsi",
   "sheetOtherStep": "Tidak dapat diubah di sini",
-  "sheetToolbar": "Bilah alat pelat logam"
+  "sheetToolbar": "Bilah alat pelat logam",
+  "assemblyFits": "Pemasangan",
+  "assemblyRemoveFit": "Lepas pemasangan",
+  "assemblyFixed": "Tetap di tempat"
 }

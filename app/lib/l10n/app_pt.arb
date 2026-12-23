@@ -486,5 +486,8 @@
   "sheetPutBack": "Reativar",
   "sheetFeatureMenu": "Opções",
   "sheetOtherStep": "Não pode ser alterado aqui",
-  "sheetToolbar": "Barra de chapa metálica"
+  "sheetToolbar": "Barra de chapa metálica",
+  "assemblyFits": "Encaixes",
+  "assemblyRemoveFit": "Remover encaixe",
+  "assemblyFixed": "Fixa no lugar"
 }

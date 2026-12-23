@@ -1754,4 +1754,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Bilah alat pelat logam';
+
+  @override
+  String get assemblyFits => 'Pemasangan';
+
+  @override
+  String get assemblyRemoveFit => 'Lepas pemasangan';
+
+  @override
+  String get assemblyFixed => 'Tetap di tempat';
 }

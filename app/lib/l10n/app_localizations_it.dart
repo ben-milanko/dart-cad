@@ -1768,4 +1768,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sheetToolbar => 'Barra della lamiera';
+
+  @override
+  String get assemblyFits => 'Accoppiamenti';
+
+  @override
+  String get assemblyRemoveFit => 'Rimuovi accoppiamento';
+
+  @override
+  String get assemblyFixed => 'Bloccata in posizione';
 }

@@ -486,5 +486,8 @@
   "sheetPutBack": "Unterdrückung aufheben",
   "sheetFeatureMenu": "Optionen",
   "sheetOtherStep": "Kann hier nicht geändert werden",
-  "sheetToolbar": "Blech-Werkzeugleiste"
+  "sheetToolbar": "Blech-Werkzeugleiste",
+  "assemblyFits": "Anfügungen",
+  "assemblyRemoveFit": "Anfügung lösen",
+  "assemblyFixed": "Fixiert"
 }
