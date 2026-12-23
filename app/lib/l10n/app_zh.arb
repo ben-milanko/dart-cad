@@ -680,5 +680,13 @@
   "agentsNewKey": "新密钥",
   "agentsFailed": "智能体无法连接：{error}",
   "agentsReplaceTitle": "允许智能体替换此文件吗？",
-  "agentsReplaceBody": "智能体想要覆盖保存 {path}。文件的当前内容将会丢失。"
+  "agentsReplaceBody": "智能体想要覆盖保存 {path}。文件的当前内容将会丢失。",
+  "viewportOtherView": "其他视图",
+  "viewportCurrentView": "当前三维视图",
+  "viewportsFilter": "查找视口",
+  "viewportsNone": "此布局还没有视口。",
+  "viewportsNoMatch": "没有匹配的视口。",
+  "viewportsOnLayout": "打开布局以查看其视口。",
+  "viewportShowAll": "显示整个模型",
+  "viewportWorkInside": "在其中工作"
 }

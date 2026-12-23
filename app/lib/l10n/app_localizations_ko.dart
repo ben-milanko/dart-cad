@@ -2385,4 +2385,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String agentsReplaceBody(String path) {
     return '에이전트가 $path에 덮어쓰려고 합니다. 파일의 현재 내용은 사라집니다.';
   }
+
+  @override
+  String get viewportOtherView => '기타 뷰';
+
+  @override
+  String get viewportCurrentView => '현재 3D 뷰';
+
+  @override
+  String get viewportsFilter => '뷰포트 찾기';
+
+  @override
+  String get viewportsNone => '이 배치에는 아직 뷰포트가 없습니다.';
+
+  @override
+  String get viewportsNoMatch => '일치하는 뷰포트가 없습니다.';
+
+  @override
+  String get viewportsOnLayout => '배치를 열면 뷰포트가 표시됩니다.';
+
+  @override
+  String get viewportShowAll => '모델 전체 표시';
+
+  @override
+  String get viewportWorkInside => '안에서 작업';
 }

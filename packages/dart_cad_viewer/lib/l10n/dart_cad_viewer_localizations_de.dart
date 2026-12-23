@@ -2320,4 +2320,66 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
     return 'Teile, die ihre Anfügungen verloren haben: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'Ansichtsfenster-Einstellungen';
+
+  @override
+  String get helpVpset =>
+      'Name, Maßstab, Ansicht und Sperre eines Ansichtsfensters';
+
+  @override
+  String get promptViewportSetting => 'Was soll geändert werden';
+
+  @override
+  String get promptViewportName => 'Name des Ansichtsfensters';
+
+  @override
+  String get promptViewportScale => 'Maßstab, zum Beispiel 1:50';
+
+  @override
+  String get promptViewportView => 'Blickrichtung';
+
+  @override
+  String get noteViewportLocked =>
+      'Das Ansichtsfenster ist gesperrt. Entsperren Sie es, um Maßstab oder Ansicht zu ändern.';
+
+  @override
+  String get keywordOn => 'Ein';
+
+  @override
+  String get keywordUnlock => 'Entsperren';
+
+  @override
+  String get viewCurrent => 'Aktuelle 3D-Ansicht';
+
+  @override
+  String get viewTop => 'Oben';
+
+  @override
+  String get viewBottom => 'Unten';
+
+  @override
+  String get viewFront => 'Vorne';
+
+  @override
+  String get viewBack => 'Hinten';
+
+  @override
+  String get viewLeft => 'Links';
+
+  @override
+  String get viewRight => 'Rechts';
+
+  @override
+  String get viewSouthwest => 'Isometrie Südwest';
+
+  @override
+  String get viewSoutheast => 'Isometrie Südost';
+
+  @override
+  String get viewNortheast => 'Isometrie Nordost';
+
+  @override
+  String get viewNorthwest => 'Isometrie Nordwest';
 }

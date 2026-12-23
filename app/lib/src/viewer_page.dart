@@ -90,6 +90,7 @@ import 'text_prompt.dart';
 import 'tools.dart';
 import 'unload_guard.dart';
 import 'view_styles.dart';
+import 'viewport_panel.dart';
 import 'windows.dart';
 import 'workshop_drawing.dart';
 
@@ -267,7 +268,7 @@ class _ViewerPageState extends State<ViewerPage>
           ['assembly'],
         ],
         DockSide.end: [
-          ['properties', 'layers'],
+          ['properties', 'layers', 'viewports'],
         ],
         DockSide.bottom: [
           ['command'],
@@ -300,7 +301,7 @@ class _ViewerPageState extends State<ViewerPage>
   void dispose() {
     if (widget.window?.page == this) widget.window!.page = null;
     _shared.agents.remove(this);
-    _watched?.removeListener(_partsChanged);
+    _watched?.removeListener(_panelsChanged);
     _lifecycle.dispose();
     _removeUnloadGuard();
     _shared
@@ -360,29 +361,34 @@ class _ViewerPageState extends State<ViewerPage>
     }
     if (tab?.controller != null) _lastDrawing = tab;
     _aids.controller = tab?.controller;
-    _watchParts();
+    _watchPanels();
     setState(() {});
     if (tab != null && tab.read != null && !tab.reading) _read(tab);
     _remember();
   }
 
-  /// The drawing on screen, and whether it had 3D parts.
+  /// The drawing on screen, and which panels it had: those for 3D parts, and
+  /// the one for viewports.
   CadViewController? _watched;
-  bool _hadParts = false;
+  (bool, bool) _had = (false, false);
 
-  void _watchParts() {
+  static (bool, bool) _has(CadViewController c) =>
+      (HistoryTree.hasParts(c), c.space is CadLayoutSpace);
+
+  void _watchPanels() {
     final c = _tab?.controller;
     if (c == _watched) return;
-    _watched?.removeListener(_partsChanged);
-    _watched = c?..addListener(_partsChanged);
-    _hadParts = c != null && HistoryTree.hasParts(c);
+    _watched?.removeListener(_panelsChanged);
+    _watched = c?..addListener(_panelsChanged);
+    _had = c == null ? (false, false) : _has(c);
   }
 
-  /// The panel for parts comes with the first and goes with the last.
-  void _partsChanged() {
-    final has = HistoryTree.hasParts(_watched!);
-    if (has == _hadParts || !mounted) return;
-    setState(() => _hadParts = has);
+  /// The panel for parts comes with the first and goes with the last, and
+  /// the one for viewports is only for layouts.
+  void _panelsChanged() {
+    final has = _has(_watched!);
+    if (has == _had || !mounted) return;
+    setState(() => _had = has);
   }
 
   void _filesChanged() {
@@ -1022,6 +1028,7 @@ class _ViewerPageState extends State<ViewerPage>
       'FILLETEDGE': () => _blendEdges(SolidKind.fillet),
       'CHAMFEREDGE': () => _blendEdges(SolidKind.chamfer),
       '3DHISTORY': _toggleParts,
+      'VIEWPORTS': () => _dock.show('viewports'),
       for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
       'PLAN': _closeScene,
       'ASSEMBLY': () => _openAssembly(AssemblyMode.fit),
@@ -1298,7 +1305,12 @@ class _ViewerPageState extends State<ViewerPage>
       ..removeListener(_leaveScene)
       ..lens = null;
     setState(() => _tab!.scene = null);
-    if (scene.drawing.space is CadModelSpace) scene.showInPlan();
+    if (scene.drawing.space is CadModelSpace) {
+      scene.showInPlan();
+    } else {
+      // For viewports that are to show the same.
+      scene.drawing.drawing.modelView = scene.modelView;
+    }
     _focusCanvas();
   }
 
@@ -2680,6 +2692,12 @@ class _ViewerPageState extends State<ViewerPage>
         title: _l.layersTab,
         builder: (_) => CadLayerList(key: ObjectKey(c), controller: c),
       ),
+      if (c.space is CadLayoutSpace)
+        DockPanel(
+          id: 'viewports',
+          title: _l.ribbonViewports,
+          builder: (_) => ViewportPanel(key: ObjectKey(c), controller: c),
+        ),
       if (_roomForParts && HistoryTree.hasParts(c))
         DockPanel(
           id: 'history',
@@ -2901,7 +2919,7 @@ class _ViewerPageState extends State<ViewerPage>
         }
       }
       _aids.controller = tab.controller;
-      _watchParts();
+      _watchPanels();
       WidgetsBinding.instance.addPostFrameCallback((_) => _focusTab());
     }
     setState(() {});
@@ -3272,6 +3290,20 @@ class _ViewerPageState extends State<ViewerPage>
     () => _dock.isOpen(id) ? _dock.close(id) : _dock.show(id),
     on: _dock.isOpen(id),
   );
+
+  /// Brings its panel to the front when it is behind another.
+  ToolAction _viewportsAction() {
+    const id = 'viewports';
+    final tab = _tab;
+    final shown =
+        tab != null &&
+        _dock.isShown(id, {for (final p in _panelsOf(tab)) p.id});
+    return ToolAction(
+      () => shown ? _dock.close(id) : _dock.show(id),
+      on: shown,
+      enabled: _controller?.space is CadLayoutSpace,
+    );
+  }
 
   /// Over the drawing, or over the page when there is none.
   Widget _notices() => ListenableBuilder(
@@ -4145,6 +4177,7 @@ class _ViewerPageState extends State<ViewerPage>
         on: _roomForParts && HistoryTree.hasParts(c) && _dock.isOpen('history'),
         enabled: HistoryTree.hasParts(c),
       ),
+      'VIEWPORTS': _viewportsAction(),
       '_commandLine': _panelAction('command'),
       '_resetPanels': ToolAction(_dock.reset),
       '3DORBIT': ToolAction(_openScene, on: scene != null),

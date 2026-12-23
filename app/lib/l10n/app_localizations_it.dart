@@ -2450,4 +2450,28 @@ class AppLocalizationsIt extends AppLocalizations {
   String agentsReplaceBody(String path) {
     return 'Un agente vuole sovrascrivere $path. Il contenuto attuale del file andrebbe perso.';
   }
+
+  @override
+  String get viewportOtherView => 'Altra vista';
+
+  @override
+  String get viewportCurrentView => 'Vista 3D corrente';
+
+  @override
+  String get viewportsFilter => 'Trova una finestra';
+
+  @override
+  String get viewportsNone => 'Questo layout non ha ancora finestre.';
+
+  @override
+  String get viewportsNoMatch => 'Nessuna finestra corrisponde.';
+
+  @override
+  String get viewportsOnLayout => 'Apri un layout per vederne le finestre.';
+
+  @override
+  String get viewportShowAll => 'Mostra tutto il modello';
+
+  @override
+  String get viewportWorkInside => 'Lavora all\'interno';
 }

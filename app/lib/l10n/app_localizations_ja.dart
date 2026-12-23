@@ -2383,4 +2383,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String agentsReplaceBody(String path) {
     return 'エージェントが $path に上書き保存しようとしています。ファイルの現在の内容は失われます。';
   }
+
+  @override
+  String get viewportOtherView => 'その他のビュー';
+
+  @override
+  String get viewportCurrentView => '現在の3Dビュー';
+
+  @override
+  String get viewportsFilter => 'ビューポートを検索';
+
+  @override
+  String get viewportsNone => 'このレイアウトにはまだビューポートがありません。';
+
+  @override
+  String get viewportsNoMatch => '一致するビューポートはありません。';
+
+  @override
+  String get viewportsOnLayout => 'レイアウトを開くとビューポートが表示されます。';
+
+  @override
+  String get viewportShowAll => 'モデル全体を表示';
+
+  @override
+  String get viewportWorkInside => '中で作業';
 }

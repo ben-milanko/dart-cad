@@ -680,5 +680,13 @@
   "agentsNewKey": "Nowy klucz",
   "agentsFailed": "Agenci nie mogą się połączyć: {error}",
   "agentsReplaceTitle": "Pozwolić agentowi zastąpić ten plik?",
-  "agentsReplaceBody": "Agent chce zapisać plik {path}, zastępując istniejący. Jego obecna zawartość zostanie utracona."
+  "agentsReplaceBody": "Agent chce zapisać plik {path}, zastępując istniejący. Jego obecna zawartość zostanie utracona.",
+  "viewportOtherView": "Inny widok",
+  "viewportCurrentView": "Bieżący widok 3D",
+  "viewportsFilter": "Znajdź rzutnię",
+  "viewportsNone": "Ten arkusz nie ma jeszcze rzutni.",
+  "viewportsNoMatch": "Brak pasującej rzutni.",
+  "viewportsOnLayout": "Otwórz arkusz, aby zobaczyć jego rzutnie.",
+  "viewportShowAll": "Pokaż cały model",
+  "viewportWorkInside": "Pracuj wewnątrz"
 }

@@ -680,5 +680,13 @@
   "agentsNewKey": "Nouvelle clé",
   "agentsFailed": "Les agents ne peuvent pas se connecter : {error}",
   "agentsReplaceTitle": "Autoriser l’agent à remplacer ce fichier ?",
-  "agentsReplaceBody": "Un agent veut enregistrer par-dessus {path}. Le contenu actuel du fichier serait perdu."
+  "agentsReplaceBody": "Un agent veut enregistrer par-dessus {path}. Le contenu actuel du fichier serait perdu.",
+  "viewportOtherView": "Autre vue",
+  "viewportCurrentView": "Vue 3D actuelle",
+  "viewportsFilter": "Rechercher une fenêtre",
+  "viewportsNone": "Cette présentation n'a pas encore de fenêtre.",
+  "viewportsNoMatch": "Aucune fenêtre ne correspond.",
+  "viewportsOnLayout": "Ouvrez une présentation pour voir ses fenêtres.",
+  "viewportShowAll": "Afficher tout le modèle",
+  "viewportWorkInside": "Travailler dedans"
 }

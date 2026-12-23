@@ -2405,4 +2405,28 @@ class AppLocalizationsTh extends AppLocalizations {
   String agentsReplaceBody(String path) {
     return 'เอเจนต์ต้องการบันทึกทับ $path เนื้อหาปัจจุบันของไฟล์จะหายไป';
   }
+
+  @override
+  String get viewportOtherView => 'มุมมองอื่น';
+
+  @override
+  String get viewportCurrentView => 'มุมมอง 3 มิติปัจจุบัน';
+
+  @override
+  String get viewportsFilter => 'ค้นหาวิวพอร์ต';
+
+  @override
+  String get viewportsNone => 'เลย์เอาต์นี้ยังไม่มีวิวพอร์ต';
+
+  @override
+  String get viewportsNoMatch => 'ไม่มีวิวพอร์ตที่ตรงกัน';
+
+  @override
+  String get viewportsOnLayout => 'เปิดเลย์เอาต์เพื่อดูวิวพอร์ต';
+
+  @override
+  String get viewportShowAll => 'แสดงโมเดลทั้งหมด';
+
+  @override
+  String get viewportWorkInside => 'ทำงานภายใน';
 }

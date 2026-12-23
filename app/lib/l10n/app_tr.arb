@@ -680,5 +680,13 @@
   "agentsNewKey": "Yeni anahtar",
   "agentsFailed": "Aracılar bağlanamıyor: {error}",
   "agentsReplaceTitle": "Aracının bu dosyayı değiştirmesine izin verilsin mi?",
-  "agentsReplaceBody": "Bir aracı {path} dosyasının üzerine kaydetmek istiyor. Dosyanın şimdiki içeriği kaybolur."
+  "agentsReplaceBody": "Bir aracı {path} dosyasının üzerine kaydetmek istiyor. Dosyanın şimdiki içeriği kaybolur.",
+  "viewportOtherView": "Başka görünüm",
+  "viewportCurrentView": "Geçerli 3B görünüm",
+  "viewportsFilter": "Görünüm penceresi bul",
+  "viewportsNone": "Bu düzende henüz görünüm penceresi yok.",
+  "viewportsNoMatch": "Eşleşen görünüm penceresi yok.",
+  "viewportsOnLayout": "Görünüm pencerelerini görmek için bir düzen açın.",
+  "viewportShowAll": "Modelin tamamını göster",
+  "viewportWorkInside": "İçinde çalış"
 }

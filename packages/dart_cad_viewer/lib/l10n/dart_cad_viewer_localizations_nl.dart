@@ -2318,4 +2318,66 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
     return 'Onderdelen die hun passingen kwijt zijn: $countString';
   }
+
+  @override
+  String get commandViewportSettings => 'Viewportinstellingen';
+
+  @override
+  String get helpVpset =>
+      'Naam, schaal, weergave en vergrendeling van een viewport';
+
+  @override
+  String get promptViewportSetting => 'Wat wijzigen';
+
+  @override
+  String get promptViewportName => 'Naam van de viewport';
+
+  @override
+  String get promptViewportScale => 'Schaal, bijvoorbeeld 1:50';
+
+  @override
+  String get promptViewportView => 'Van waaruit kijken';
+
+  @override
+  String get noteViewportLocked =>
+      'De viewport is vergrendeld. Ontgrendel deze om de schaal of weergave te wijzigen.';
+
+  @override
+  String get keywordOn => 'Aan';
+
+  @override
+  String get keywordUnlock => 'Ontgrendelen';
+
+  @override
+  String get viewCurrent => 'Huidige 3D-weergave';
+
+  @override
+  String get viewTop => 'Boven';
+
+  @override
+  String get viewBottom => 'Onder';
+
+  @override
+  String get viewFront => 'Voor';
+
+  @override
+  String get viewBack => 'Achter';
+
+  @override
+  String get viewLeft => 'Links';
+
+  @override
+  String get viewRight => 'Rechts';
+
+  @override
+  String get viewSouthwest => 'Isometrisch zuidwest';
+
+  @override
+  String get viewSoutheast => 'Isometrisch zuidoost';
+
+  @override
+  String get viewNortheast => 'Isometrisch noordoost';
+
+  @override
+  String get viewNorthwest => 'Isometrisch noordwest';
 }

@@ -680,5 +680,13 @@
   "agentsNewKey": "Новий ключ",
   "agentsFailed": "Агенти не можуть підключитися: {error}",
   "agentsReplaceTitle": "Дозволити агенту замінити цей файл?",
-  "agentsReplaceBody": "Агент хоче перезаписати {path}. Поточний вміст файлу буде втрачено."
+  "agentsReplaceBody": "Агент хоче перезаписати {path}. Поточний вміст файлу буде втрачено.",
+  "viewportOtherView": "Інший вигляд",
+  "viewportCurrentView": "Поточний 3D-вигляд",
+  "viewportsFilter": "Знайти видовий екран",
+  "viewportsNone": "На цьому аркуші ще немає видових екранів.",
+  "viewportsNoMatch": "Немає відповідних видових екранів.",
+  "viewportsOnLayout": "Відкрийте аркуш, щоб побачити його видові екрани.",
+  "viewportShowAll": "Показати всю модель",
+  "viewportWorkInside": "Працювати всередині"
 }

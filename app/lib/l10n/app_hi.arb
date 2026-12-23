@@ -680,5 +680,13 @@
   "agentsNewKey": "नई कुंजी",
   "agentsFailed": "एजेंट नहीं जुड़ सकते: {error}",
   "agentsReplaceTitle": "एजेंट को यह फ़ाइल बदलने दें?",
-  "agentsReplaceBody": "एक एजेंट {path} के ऊपर सहेजना चाहता है। फ़ाइल की मौजूदा सामग्री मिट जाएगी।"
+  "agentsReplaceBody": "एक एजेंट {path} के ऊपर सहेजना चाहता है। फ़ाइल की मौजूदा सामग्री मिट जाएगी।",
+  "viewportOtherView": "अन्य दृश्य",
+  "viewportCurrentView": "मौजूदा 3D दृश्य",
+  "viewportsFilter": "व्यूपोर्ट खोजें",
+  "viewportsNone": "इस लेआउट में अभी कोई व्यूपोर्ट नहीं है।",
+  "viewportsNoMatch": "कोई व्यूपोर्ट मेल नहीं खाता।",
+  "viewportsOnLayout": "व्यूपोर्ट देखने के लिए कोई लेआउट खोलें।",
+  "viewportShowAll": "पूरा मॉडल दिखाएँ",
+  "viewportWorkInside": "अंदर काम करें"
 }

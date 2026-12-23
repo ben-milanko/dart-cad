@@ -2443,4 +2443,28 @@ class AppLocalizationsNl extends AppLocalizations {
   String agentsReplaceBody(String path) {
     return 'Een agent wil $path overschrijven. De huidige inhoud van het bestand gaat dan verloren.';
   }
+
+  @override
+  String get viewportOtherView => 'Andere weergave';
+
+  @override
+  String get viewportCurrentView => 'Huidige 3D-weergave';
+
+  @override
+  String get viewportsFilter => 'Viewport zoeken';
+
+  @override
+  String get viewportsNone => 'Deze lay-out heeft nog geen viewports.';
+
+  @override
+  String get viewportsNoMatch => 'Geen viewport komt overeen.';
+
+  @override
+  String get viewportsOnLayout => 'Open een lay-out om de viewports te zien.';
+
+  @override
+  String get viewportShowAll => 'Hele model tonen';
+
+  @override
+  String get viewportWorkInside => 'Erin werken';
 }

@@ -2454,4 +2454,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String agentsReplaceBody(String path) {
     return 'Um agente quer salvar por cima de $path. O conteúdo atual do arquivo seria perdido.';
   }
+
+  @override
+  String get viewportOtherView => 'Outra vista';
+
+  @override
+  String get viewportCurrentView => 'Vista 3D atual';
+
+  @override
+  String get viewportsFilter => 'Localizar uma janela de visualização';
+
+  @override
+  String get viewportsNone =>
+      'Este layout ainda não tem janelas de visualização.';
+
+  @override
+  String get viewportsNoMatch => 'Nenhuma janela de visualização corresponde.';
+
+  @override
+  String get viewportsOnLayout =>
+      'Abra um layout para ver suas janelas de visualização.';
+
+  @override
+  String get viewportShowAll => 'Mostrar todo o modelo';
+
+  @override
+  String get viewportWorkInside => 'Trabalhar dentro';
 }

@@ -680,5 +680,13 @@
   "agentsNewKey": "Новый ключ",
   "agentsFailed": "Агенты не могут подключиться: {error}",
   "agentsReplaceTitle": "Разрешить агенту заменить этот файл?",
-  "agentsReplaceBody": "Агент хочет перезаписать {path}. Текущее содержимое файла будет потеряно."
+  "agentsReplaceBody": "Агент хочет перезаписать {path}. Текущее содержимое файла будет потеряно.",
+  "viewportOtherView": "Другой вид",
+  "viewportCurrentView": "Текущий 3D-вид",
+  "viewportsFilter": "Найти видовой экран",
+  "viewportsNone": "На этом листе пока нет видовых экранов.",
+  "viewportsNoMatch": "Нет подходящих видовых экранов.",
+  "viewportsOnLayout": "Откройте лист, чтобы увидеть его видовые экраны.",
+  "viewportShowAll": "Показать всю модель",
+  "viewportWorkInside": "Работать внутри"
 }
