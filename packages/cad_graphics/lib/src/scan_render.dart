@@ -49,6 +49,10 @@ class _CellView {
   }
 }
 
+/// Whether anything in [c] isn't cut away.
+bool _isLeft(CadPast? past, CadScanCell c) =>
+    past == null || past.within(c.low, c.high).$1 <= 0;
+
 /// How many spacings the colours of a comparison go in front.
 const _ahead = 0.75;
 
@@ -86,22 +90,24 @@ extension on CadSceneRenderer {
       if (p is! CadScanSkin) continue;
       _look(item);
       final m = _m * item.scanMatrix!;
+      final past = item.scanPast;
       final own = color(i, lit: true);
       // A selected one shows its own colours through that of the selection.
       final colors = _Colors(p.scan.shades ?? p.scan.colors, own, isMarked(i));
       final view = _CellView();
       final cells = [
         for (final c in p.scan.cells)
-          if ((view..look(m, c)).meets(
-            0,
-            0,
-            _w.toDouble(),
-            _h.toDouble(),
-            4,
-            _eye,
-            _mx,
-            _my,
-          ))
+          if (_isLeft(past, c) &&
+              (view..look(m, c)).meets(
+                0,
+                0,
+                _w.toDouble(),
+                _h.toDouble(),
+                4,
+                _eye,
+                _mx,
+                _my,
+              ))
             c,
       ];
       final faces = cells.fold(
@@ -109,9 +115,9 @@ extension on CadSceneRenderer {
         (n, c) => n + c.lastTriangle - c.firstTriangle,
       );
       if (faces > 0 && faces <= most && _style.isLit) {
-        _surface(p.scan, m, cells, i + 1, colors);
+        _surface(p.scan, m, cells, i + 1, colors, past);
       } else {
-        _points(p.scan, m, cells, i + 1, colors, most);
+        _points(p.scan, m, cells, i + 1, colors, most, past);
         if (first == 0) first = i + 1;
         last = i + 1;
       }
@@ -126,6 +132,7 @@ extension on CadSceneRenderer {
     int id,
     _Colors colors,
     int most,
+    CadPast? past,
   ) {
     final p = scan.points;
     final scale = math.sqrt(m.a * m.a + m.b * m.b + m.c * m.c);
@@ -164,6 +171,7 @@ extension on CadSceneRenderer {
       final end = (c.start + n) * 3;
       for (var i = c.start * 3; i < end; i += 3) {
         final x = p[i], y = p[i + 1], z = p[i + 2];
+        if (past != null && past(x, y, z) > 0) continue;
         var sx = ma * x + mb * y + mc * z + mtx;
         var sy = md * x + me * y + mf * z + mty;
         var sz = mg * x + mh * y + mi * z + mtz;
@@ -275,6 +283,7 @@ extension on CadSceneRenderer {
     List<CadScanCell> cells,
     int id,
     _Colors colors,
+    CadPast? past,
   ) {
     final p = scan.points, count = p.length;
     if (_scanView.length < count) _scanView = Float64List(count);
@@ -297,6 +306,7 @@ extension on CadSceneRenderer {
           _divide(v, i);
         }
       }
+      if (past != null && past(x, y, z) > 0) v[i + 2] = double.infinity;
       lights[i ~/ 3] = light(i);
     }
     final t = scan.triangles!;
@@ -308,7 +318,7 @@ extension on CadSceneRenderer {
     for (final c in cells) {
       for (var i = c.firstTriangle * 3; i < c.lastTriangle * 3; i += 3) {
         final a = t[i], b = t[i + 1], e = t[i + 2];
-        // Those this near the eye are left out.
+        // Those this near the eye are left out, and those cut away.
         if (v[a * 3 + 2] + v[b * 3 + 2] + v[e * 3 + 2] == double.infinity) {
           continue;
         }
@@ -364,7 +374,11 @@ extension on CadSceneImage {
     final p = scan.points;
     CadVec3 corner(int i) => CadVec3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
     CadVec3 world(CadVec3 q) => place.map(q) + o;
+    final past = item.scanPast;
     CadVec3? seen(int i) {
+      if (past != null && past(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]) > 0) {
+        return null;
+      }
       final q = m.map(corner(i));
       if (eye == 0) return q;
       if (q.z > eye * _near) return null;
