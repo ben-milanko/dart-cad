@@ -587,5 +587,16 @@
   "showAllLayers": "Mostrar todas as camadas",
   "hideAllLayers": "Ocultar todas as camadas",
   "promptPartsToCutFrom": "Selecione sólidos ou uma peça de chapa de onde cortar (Enter ao terminar)",
-  "noteSheetAlone": "A chapa é cortada uma peça de cada vez. As outras peças foram ignoradas."
+  "noteSheetAlone": "A chapa é cortada uma peça de cada vez. As outras peças foram ignoradas.",
+  "commandScanAlign": "Alinhar digitalização",
+  "helpScanAlign": "Nivelar uma digitalização 3D, colocá-la em esquadro e no zero",
+  "promptScanLevel": "Clique no piso ou em outra superfície para nivelar, ou pressione Enter para pular",
+  "promptScanSquare": "Clique em uma parede ou lado para alinhar com X e Y, ou pressione Enter para pular",
+  "promptScanZero": "Clique no ponto que ficará em X 0, Y 0, ou pressione Enter para terminar",
+  "promptScanLooking": "Procurando o piso e as paredes…",
+  "keywordAutomatic": "Automático",
+  "noteNeedsScan": "Clique em uma digitalização 3D, na vista 3D",
+  "noteScanNotFlat": "Nenhuma superfície plana encontrada ali",
+  "noteScanNotUpright": "Isso é horizontal. Clique em algo vertical.",
+  "measureGap": "Entre superfícies {length}"
 }

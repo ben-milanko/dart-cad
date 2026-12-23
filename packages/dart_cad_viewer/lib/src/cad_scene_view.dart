@@ -216,6 +216,9 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   double get scale => _camera.scale;
 
   @override
+  CadVec3 get towardsViewer => _camera.backAxis;
+
+  @override
   Offset project(CadVec3 p) {
     final d = p - _camera.target;
     final s = _camera.scale, eye = _eye;
