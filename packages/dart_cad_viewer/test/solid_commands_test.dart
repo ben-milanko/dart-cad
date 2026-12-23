@@ -174,19 +174,14 @@ void main() {
       final c = _ctl([
         _square(0, 0, 10),
         const CadLine(_p, start: CadVec3(80, 30, 2), end: CadVec3(20, 30, 2)),
-        const CadEllipse(
-          _p,
-          center: CadVec3(50, 60),
-          majorAxis: CadVec3(10, 0),
-          ratio: 0.5,
-        ),
+        const CadLine(_p, start: CadVec3(40, 60, 2), end: CadVec3(60, 60, 9)),
       ]);
       _type(c, ['SWEEP']);
       _click(c, 5, 0);
       _type(c, ['']);
       expect(c.command!.prompt, 'Select the path to sweep along');
       _click(c, 90, 90);
-      _click(c, 60, 60);
+      _click(c, 50, 60);
       expect(c.history.last, startsWith('A path can be'));
       _click(c, 50, 30);
       expect(c.command, isNull);
@@ -222,6 +217,155 @@ void main() {
       _type(c, ['']);
       expect(c.command, isNull);
       expect(c.entities, hasLength(2));
+    });
+  });
+
+  group('SWEEP along a curve', () {
+    test('an ellipse, round without ends', () {
+      final c = _ctl([
+        _square(0, 0, 2),
+        const CadEllipse(
+          _p,
+          center: CadVec3(50, 60, 4),
+          majorAxis: CadVec3(20, 0),
+          ratio: 0.75,
+        ),
+      ]);
+      _type(c, ['SWEEP', '1,0', '', '70,60']);
+      expect(c.command, isNull, reason: c.history.last);
+      _box(c, [29, 44, 3], [71, 76, 5]);
+      final (f, _, _) = _last(c);
+      expect(f.pathClosed, isTrue);
+      expect(f.build().problems(), isEmpty);
+    });
+
+    test('a level spline, from the end nearer to the outline', () {
+      final c = _ctl([
+        _square(0, 0, 2),
+        const CadSpline(
+          _p,
+          degree: 3,
+          fitPoints: [CadVec3(90, 40), CadVec3(60, 55), CadVec3(20, 20)],
+        ),
+      ]);
+      _type(c, ['SWEEP', '1,0', '', '60,55']);
+      expect(c.command, isNull, reason: c.history.last);
+      final (f, lo, _) = _last(c);
+      expect((f.rail, f.coil), (null, null));
+      expect(lo.x, closeTo(20, 1.5));
+      final insert = c.entities.last as CadInsert;
+      expect(insert.position.x, closeTo(20, 1e-9));
+    });
+
+    test('a spline in space', () {
+      final c = _ctl([
+        _square(0, 0, 2),
+        const CadSpline(
+          _p,
+          degree: 3,
+          controlPoints: [
+            CadVec3(90, 40, 30),
+            CadVec3(60, 40, 30),
+            CadVec3(50, 10, 5),
+            CadVec3(20, 10, 5),
+          ],
+          knots: [0, 0, 0, 0, 1, 1, 1, 1],
+        ),
+      ]);
+      _type(c, ['SWEEP', '1,0', '', '90,40']);
+      expect(c.command, isNull, reason: c.history.last);
+      final (f, lo, hi) = _last(c);
+      expect(f.rail, isNotNull);
+      expect((c.entities.last as CadInsert).position, const CadVec3(20, 10, 5));
+      expect(lo.x, closeTo(20, 1e-6));
+      expect(hi.x, closeTo(90, 1e-6));
+      expect(lo.z, closeTo(4, 0.1));
+      expect(hi.z, closeTo(31, 0.1));
+    });
+  });
+
+  group('HELIX', () {
+    /// The helix that was drawn last.
+    (Coil, Frame3) helix(CadViewController c) =>
+        Coil.of(BSpline.fromEntity(c.entities.last as CadSpline)!)!;
+
+    test('asks for its sizes, and becomes a spring that keeps them', () {
+      final c = _ctl([_square(0, 0, 2)]);
+      _type(c, ['HELIX', '50,50']);
+      expect(c.command!.keywords, ['Diameter']);
+      _type(c, ['20', '']);
+      expect(c.command!.prompt, 'Specify height of helix <40.00 mm>');
+      _type(c, ['T']);
+      expect(c.command!.prompt, 'Specify number of turns <3>');
+      expect(c.command!.value(501), isFalse);
+      _type(c, ['2.5', '30']);
+      expect(c.command, isNull);
+      final (coil, at) = helix(c);
+      expect(coil.radius, closeTo(20, 1e-9));
+      expect(coil.topRadius, closeTo(20, 1e-9));
+      expect(coil.height, closeTo(30, 1e-9));
+      expect(coil.turns, closeTo(2.5, 1e-9));
+      expect(coil.leftHand, isFalse);
+      expect((at.origin - const CadVec3(50, 50)).length, lessThan(1e-9));
+
+      _type(c, ['SWEEP', '1,0', '', '70,50']);
+      expect(c.command, isNull, reason: c.history.last);
+      final (f, lo, hi) = _last(c);
+      expect(f.numbers['coilTurns'], closeTo(2.5, 1e-9));
+      expect(lo.x, closeTo(29, 0.1));
+      expect(hi.x, closeTo(71, 0.1));
+      expect(lo.z, closeTo(-1, 0.1));
+      expect(hi.z, closeTo(31, 0.1));
+      c.undo();
+      c.undo();
+      expect(c.entities, hasLength(1));
+    });
+
+    test('by points, a pitch and the left hand', () {
+      final c = _ctl([]);
+      _type(c, ['HELIX']);
+      expect(c.command!.preview(Offset.zero), isEmpty);
+      expect(c.command!.value(5), isFalse);
+      _click(c, 50, 50);
+      expect(c.command!.base, const Offset(50, 50));
+      expect(c.command!.preview(const Offset(50, 70)), hasLength(1));
+      _click(c, 50, 70);
+      expect(c.command!.preview(const Offset(50, 60)), hasLength(2));
+      _click(c, 50, 60);
+      expect(c.command!.keywords, ['Turns', 'Pitch', 'Left']);
+      expect(c.command!.preview(Offset.zero).single, isA<CadSpline>());
+      _click(c, 0, 0);
+      _type(c, ['L']);
+      expect(c.command!.keywords.last, 'Right');
+      _type(c, ['P', '4']);
+      expect(c.command!.prompt, 'Specify height of helix <12.00 mm>');
+      expect(c.command!.value(4000), isFalse);
+      expect(c.history.last, 'A helix can have up to 500 turns.');
+      _type(c, ['20']);
+      final (coil, at) = helix(c);
+      expect(coil.leftHand, isTrue);
+      expect(coil.turns, closeTo(5, 1e-9));
+      expect(coil.radius, closeTo(20, 0.3));
+      expect(coil.topRadius, closeTo(10, 0.3));
+      expect(at.x.y, closeTo(1, 1e-3));
+    });
+
+    test('by diameters, and flat', () {
+      final c = _ctl([]);
+      _type(c, ['HELIX', '0,0', 'D']);
+      expect(c.command!.keywords, ['Radius']);
+      _type(c, ['R', 'D', '20']);
+      expect(c.command!.prompt, 'Specify top diameter <20.00 mm>');
+      _type(c, ['30', 'T', '', 'P', '']);
+      expect(c.command!.prompt, 'Specify height of helix <20.00 mm>');
+      expect(c.command!.value(-1), isFalse);
+      _type(c, ['0']);
+      final (coil, _) = helix(c);
+      expect(coil.radius, closeTo(10, 1e-9));
+      expect(coil.topRadius, closeTo(15, 1e-9));
+      expect(coil.height, closeTo(0, 1e-9));
+      _type(c, ['HELIX', '']);
+      expect(c.command, isNull);
     });
   });
 

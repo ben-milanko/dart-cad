@@ -183,8 +183,13 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
     with a negative angle.
   - `REVOLVE` (`REV`) turns them about an axis, given by two points or by a
     line (Object).
-  - `SWEEP` takes them along a line, arc, circle or polyline, upright and with
-    their middle on the path, or with another point (Base).
+  - `SWEEP` takes them along a line, arc, circle, ellipse, polyline, spline or
+    helix, upright and with their middle on the path, or with another point
+    (Base).
+  - `HELIX` draws the line of a spring or a thread to sweep along: its middle,
+    the radius at the bottom and at the top, and its height. Turns or Pitch
+    says how often it goes round, Left winds it the other way. After the sweep
+    its radii, height and turns are sizes of the solid.
   - `LOFT` goes from one outline to the next, picked from the bottom up. In a
     flat drawing it asks how far apart they are. Point ends it in a tip.
 

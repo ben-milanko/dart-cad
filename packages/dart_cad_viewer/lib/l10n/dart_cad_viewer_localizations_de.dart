@@ -1983,7 +1983,7 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Ein Pfad kann eine Linie, ein Bogen, ein Kreis oder eine 2D-Polylinie sein.';
+      'Ein Pfad kann eine Linie, eine Kurve, eine Helix oder eine 2D-Polylinie sein. 3D-Polylinien und geneigte Linien gehen noch nicht.';
 
   @override
   String get promptLoftSection =>
@@ -2247,4 +2247,51 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'Diese Ansicht ist schräg, daher gilt das Maß für das Blatt. Wählen Sie beide Punkte auf Kanten des Modells, um das wahre Maß zu erhalten.';
+
+  @override
+  String get commandHelix => 'Helix';
+
+  @override
+  String get helpHelix =>
+      'Eine Helix zeichnen, um eine Feder oder ein Gewinde daran entlang zu ziehen';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Oberen Radius angeben <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Oberen Durchmesser angeben <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Höhe der Helix angeben <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Anzahl der Windungen angeben <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Höhe jeder Windung angeben <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Eine Helix kann höchstens 500 Windungen haben.';
+
+  @override
+  String get keywordTurns => 'Windungen';
+
+  @override
+  String get keywordPitch => 'Steigung';
+
+  @override
+  String get keywordLeftHand => 'Linksgängig';
+
+  @override
+  String get keywordRightHand => 'Rechtsgängig';
 }

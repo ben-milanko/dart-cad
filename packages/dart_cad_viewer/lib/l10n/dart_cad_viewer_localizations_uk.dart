@@ -1962,7 +1962,7 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Траєкторією може бути відрізок, дуга, коло або 2D-полілінія.';
+      'Траєкторією може бути відрізок, крива, спіраль або 2D-полілінія. 3D-полілінії та похилі відрізки поки не підтримуються.';
 
   @override
   String get promptLoftSection =>
@@ -2219,4 +2219,51 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'Цей вигляд похилий, тому вказано розмір на аркуші. Щоб отримати справжній розмір, вкажіть обидві точки на ребрах моделі.';
+
+  @override
+  String get commandHelix => 'Спіраль';
+
+  @override
+  String get helpHelix =>
+      'Накреслити гвинтову лінію, щоб зсунути вздовж неї пружину або різьбу';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Вкажіть верхній радіус <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Вкажіть верхній діаметр <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Вкажіть висоту спіралі <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Вкажіть кількість витків <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Вкажіть висоту кожного витка <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Спіраль може мати до 500 витків.';
+
+  @override
+  String get keywordTurns => 'Витки';
+
+  @override
+  String get keywordPitch => 'Крок';
+
+  @override
+  String get keywordLeftHand => 'Ліва';
+
+  @override
+  String get keywordRightHand => 'Права';
 }

@@ -14,6 +14,7 @@ import 'package:dartcad/src/recent_files.dart';
 import 'package:dartcad/src/sketch_view.dart';
 import 'package:dartcad/src/solid_model.dart';
 import 'package:dartcad/src/solids_page.dart';
+import 'package:dartcad/src/solids_panel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -396,6 +397,34 @@ void main() {
     m.adopt(m.source.copyWith(data: PartSource.solids([box(0, 5)]).data));
     expect(m.selected, isNull);
     expect(m.solids, hasLength(1));
+  });
+
+  testWidgets('a spring made by commands keeps its sizes in the panel', (
+    t,
+  ) async {
+    final c = await newDrawing(t, size: const Size(1400, 1600));
+    for (final typed in [
+      ...['CIRCLE', '0,0', '1'],
+      ...['HELIX', '50,50', '10', '8', 'P', '5', '10'],
+      ...['SWEEP', '1,0', '', '60,50'],
+    ]) {
+      expect(c.commandInput(typed), isTrue, reason: typed);
+    }
+    expect(c.command, isNull, reason: c.history.last);
+    c.select([c.entities.last]);
+    c.runCommand('SOLIDS');
+    await _leave(t);
+    await t.tap(find.text('Sweep 1'));
+    await settle(t);
+    await _enter(t, 'Turns', '1.5');
+    await _enter(t, 'Top radius', '9');
+    await _enter(t, 'Radius', '11');
+    await _enter(t, 'Height', '12');
+    final m = t.widget<SolidsPanel>(find.byType(SolidsPanel)).m;
+    final coil = m.solids.single.coil!;
+    expect((coil.radius, coil.topRadius), (11, 9));
+    expect((coil.height, coil.turns), (12, 1.5));
+    expect(m.solids.single.problem, isNull);
   });
 
   testWidgets('commands, the menu and the page', (t) async {

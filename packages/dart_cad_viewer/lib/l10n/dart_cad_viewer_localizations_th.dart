@@ -1918,7 +1918,7 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'เส้นทางเป็นเส้นตรง ส่วนโค้ง วงกลม หรือโพลีไลน์ 2D ได้';
+      'เส้นทางเป็นเส้นตรง เส้นโค้ง เกลียว หรือโพลีไลน์ 2D ได้ ยังใช้โพลีไลน์ 3D และเส้นตรงที่ลาดเอียงไม่ได้';
 
   @override
   String get promptLoftSection =>
@@ -2167,4 +2167,50 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
   @override
   String get noteDimAtAngle =>
       'มุมมองนี้เอียง ขนาดจึงเป็นขนาดบนแผ่นงาน เลือกจุดทั้งสองบนขอบของโมเดลเพื่อให้ได้ขนาดจริง';
+
+  @override
+  String get commandHelix => 'เกลียว';
+
+  @override
+  String get helpHelix => 'วาดเส้นเกลียว เพื่อกวาดสปริงหรือเกลียวสกรูไปตามเส้น';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'ระบุรัศมีด้านบน <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'ระบุเส้นผ่านศูนย์กลางด้านบน <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'ระบุความสูงของเกลียว <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'ระบุจำนวนรอบ <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'ระบุความสูงของแต่ละรอบ <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'เกลียวมีได้สูงสุด 500 รอบ';
+
+  @override
+  String get keywordTurns => 'จำนวนรอบ';
+
+  @override
+  String get keywordPitch => 'ระยะพิทช์';
+
+  @override
+  String get keywordLeftHand => 'เวียนซ้าย';
+
+  @override
+  String get keywordRightHand => 'เวียนขวา';
 }
