@@ -193,6 +193,8 @@
   "promptTextStart": "Початкова точка тексту",
   "promptTextHeight": "Висота <{height}>",
   "promptTextRotation": "Кут повороту тексту <0>",
+  "promptTextStyle": "Введіть назву текстового стилю <{name}>",
+  "noteNoTextStyle": "Немає текстового стилю з назвою {name}",
   "promptEnterText": "Введіть текст",
   "promptAttributeTag": "Введіть тег атрибута (ім'я без пробілів)",
   "promptAttributeQuestion": "Введіть запитання, яке ставиться під час вставлення блоку, або натисніть Enter, якщо воно не потрібне",

@@ -667,6 +667,18 @@ class _DxfReader {
           final name = r.s(2);
           if (name == null || name.isEmpty) continue;
           final w = r.d(41, 1);
+          // The family of a TrueType font, and flags of its face.
+          final face = r.acadXdata
+              .where((t) => t.code == 1000)
+              .map((t) => unescapeDxfString(t.value).trim())
+              .firstOrNull;
+          final flags = switch (r.acadXdata
+              .where((t) => t.code == 1071)
+              .firstOrNull) {
+            final t? => toInt(t.value, 0),
+            null => 0,
+          };
+          final isShx = (r.s(3) ?? '').toLowerCase().endsWith('.shx');
           _styles[name] = CadTextStyle(
             name,
             font: r.s(3) ?? '',
@@ -674,6 +686,9 @@ class _DxfReader {
             height: r.d(40),
             widthFactor: w == 0 ? 1 : w,
             oblique: r.d(50) * degToRad,
+            typeface: isShx ? '' : face ?? '',
+            bold: !isShx && flags & 0x2000000 != 0,
+            italic: !isShx && flags & 0x1000000 != 0,
           );
           if (r.handle case final h?) _styleByHandle[h] = name;
         case 'DIMSTYLE':

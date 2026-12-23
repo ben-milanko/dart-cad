@@ -10,7 +10,15 @@ class CadFontFace {
     required this.bold,
     required this.italic,
     this.index,
+    this.name = '',
+    this.embeddable = true,
   });
+
+  /// The English name of the family, or the first there is.
+  final String name;
+
+  /// Whether its licence allows it in a PDF.
+  final bool embeddable;
 
   /// Lower case: a font can have a name for each language.
   final Set<String> families;
@@ -20,9 +28,9 @@ class CadFontFace {
   final int? index;
 }
 
-/// The fonts in a TrueType or OpenType file or collection that may be
-/// embedded in a PDF. Reads only headers, so that a folder of fonts can be
-/// gone through quickly. Empty for anything else.
+/// The fonts in a TrueType or OpenType file or collection. Reads only
+/// headers, so that a folder of fonts can be gone through quickly. Empty for
+/// anything else.
 List<CadFontFace> readFontFaces(CadFontReader read) {
   try {
     final starts = _starts(read);
@@ -99,25 +107,33 @@ CadFontFace? _face(CadFontReader read, int at, int? index) {
   final tables = _tables(read, at);
   final name = tables['name'], os2 = tables['OS/2'];
   if (name == null) return null;
-  var bold = false, italic = false;
+  var bold = false, italic = false, embeddable = true;
   if (os2 != null) {
     final d = _data(read, os2.offset, 64);
     // Not for embedding at all, or not in part, or only as bitmaps.
     final allowed = d.getUint16(8);
-    if (allowed & 0xF == 2 || allowed & 0x300 != 0) return null;
+    embeddable = allowed & 0xF != 2 && allowed & 0x300 == 0;
     final style = d.getUint16(62);
     italic = style & 1 != 0;
     bold = style & 0x20 != 0;
   }
-  final families = _families(_data(read, name.offset, name.length));
+  final (families, shown) = _families(_data(read, name.offset, name.length));
   if (families.isEmpty) return null;
-  return CadFontFace(families, bold: bold, italic: italic, index: index);
+  return CadFontFace(
+    families,
+    bold: bold,
+    italic: italic,
+    index: index,
+    name: shown,
+    embeddable: embeddable,
+  );
 }
 
-/// Every language's version of name 1. The light and black faces of a big
-/// family have names of their own there.
-Set<String> _families(ByteData d) {
+/// Every language's version of name 1, and the one to show. The light and
+/// black faces of a big family have names of their own there.
+(Set<String>, String) _families(ByteData d) {
   final out = <String>{};
+  var shown = '', isEnglish = false;
   final n = d.getUint16(2), strings = d.getUint16(4);
   for (var i = 0; i < n; i++) {
     final r = 6 + i * 12;
@@ -132,9 +148,19 @@ Set<String> _families(ByteData d) {
       ],
       _ => const <int>[],
     };
-    if (text.isNotEmpty) out.add(String.fromCharCodes(text).toLowerCase());
+    if (text.isEmpty) continue;
+    final family = String.fromCharCodes(text);
+    out.add(family.toLowerCase());
+    // Windows' US English, or Macintosh's.
+    final language = d.getUint16(r + 4);
+    final english =
+        platform == 3 && language == 0x409 || platform == 1 && language == 0;
+    if (shown.isEmpty || english && !isEnglish) {
+      shown = family;
+      isEnglish = english;
+    }
   }
-  return out;
+  return (out, shown);
 }
 
 /// The fonts of a device, for `CadPdfOptions.fontLookup` and
@@ -159,6 +185,14 @@ class CadFontLibrary {
        } {
     for (final MapEntry(key: file, value: faces) in files.entries) {
       for (final face in faces) {
+        if (!face.embeddable) continue;
+        // Some text styles name a file, and not the family in it.
+        final name = file.split(RegExp(r'[\\/]')).last.toLowerCase();
+        final dot = name.lastIndexOf('.');
+        (_files[dot < 0 ? name : name.substring(0, dot)] ??= []).add((
+          file,
+          face,
+        ));
         for (final family in face.families) {
           (_families[family] ??= []).add((file, face));
         }
@@ -169,11 +203,14 @@ class CadFontLibrary {
   final Uint8List? Function(String file) _load;
   final List<List<String>> _han;
   final _families = <String, List<(String, CadFontFace)>>{};
+  final _files = <String, List<(String, CadFontFace)>>{};
   final _loaded = <(String, int?), Uint8List?>{};
 
-  /// The face of [family] nearest to what is asked for.
+  /// The face of [family] nearest to what is asked for. It can also be the
+  /// name of a font's file, without the extension.
   Uint8List? find(String family, {required bool bold, required bool italic}) {
-    final faces = _families[family.toLowerCase()];
+    final key = family.toLowerCase();
+    final faces = _families[key] ?? _files[key];
     if (faces == null) return null;
     int misses(CadFontFace f) =>
         (f.bold == bold ? 0 : 2) + (f.italic == italic ? 0 : 1);

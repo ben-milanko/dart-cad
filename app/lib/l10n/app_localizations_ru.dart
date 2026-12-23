@@ -249,7 +249,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saveAsDgn => 'Сохранить как DGN…';
 
   @override
-  String get addShxFonts => 'Добавить шрифты SHX…';
+  String get addShxFonts => 'Добавить шрифты…';
 
   @override
   String shxFontsAdded(int count) {
@@ -260,16 +260,16 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Добавлено $countString шрифта SHX',
-      many: 'Добавлено $countString шрифтов SHX',
-      few: 'Добавлено $countString шрифта SHX',
-      one: 'Добавлен $countString шрифт SHX',
+      other: 'Добавлено $countString шрифта',
+      many: 'Добавлено $countString шрифтов',
+      few: 'Добавлено $countString шрифта',
+      one: 'Добавлен $countString шрифт',
     );
     return '$_temp0';
   }
 
   @override
-  String get noShxFonts => 'Среди этих файлов нет шрифтов SHX';
+  String get noShxFonts => 'Среди этих файлов нет шрифтов';
 
   @override
   String get language => 'Язык';
@@ -627,9 +627,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get propPosition => 'Положение';
-
-  @override
-  String get propStyle => 'Стиль';
 
   @override
   String get propName => 'Имя';
@@ -1097,6 +1094,39 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get viewportLeave => 'Вернуться на лист';
+
+  @override
+  String get textStyles => 'Текстовые стили';
+
+  @override
+  String get textStyle => 'Текстовый стиль';
+
+  @override
+  String get textStyleEdit => 'Изменить текстовые стили';
+
+  @override
+  String get propFont => 'Шрифт';
+
+  @override
+  String get fontDefault => 'Шрифт по умолчанию';
+
+  @override
+  String get fontsOfComputer => 'Использовать шрифты этого компьютера…';
+
+  @override
+  String get fontBold => 'Полужирный';
+
+  @override
+  String get fontItalic => 'Курсив';
+
+  @override
+  String get textFixedHeight => 'Фиксированная высота (0: спрашивать)';
+
+  @override
+  String get textWidthFactor => 'Коэффициент сжатия';
+
+  @override
+  String get textSlant => 'Наклон (°)';
 
   @override
   String get dimStyles => 'Размерные стили';

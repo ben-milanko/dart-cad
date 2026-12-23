@@ -95,8 +95,20 @@ extension Tables on DwgBuild {
     add(o);
   }
 
-  void style(int handle, String name, {double width = 1, String font = ''}) {
-    final o = obj(DwgType.style, handle)..object(owner: 4);
+  void style(
+    int handle,
+    String name, {
+    double width = 1,
+    String font = '',
+    List<int>? eed,
+  }) {
+    final o = ObjWriter(
+      version,
+      DwgType.style,
+      handle,
+      isEntity: false,
+      eedBytes: eed,
+    )..object(owner: 4);
     o.tableName(name);
     o.d.bit(false);
     o.d.bit(false);

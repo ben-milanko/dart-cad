@@ -515,14 +515,7 @@ class XrefKeeper {
         ],
         textStyles: [
           for (final s in found.define.textStyles)
-            CadTextStyle(
-              own(s.name),
-              font: s.font,
-              bigFont: s.bigFont,
-              height: s.height,
-              widthFactor: s.widthFactor,
-              oblique: s.oblique,
-            ),
+            s.copyWith(name: own(s.name), fromXref: false),
         ],
       ),
       remove: said,

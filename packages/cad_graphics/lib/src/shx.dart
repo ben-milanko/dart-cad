@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cad_model/cad_model.dart';
 
 import 'builtin_shx.dart';
+import 'fonts.dart';
 
 /// A character of a stroked font, in text heights: the baseline starts at
 /// the origin and capitals are 1 tall, Y up.
@@ -698,6 +699,40 @@ String? shxFileName(String name) {
 
 // Lower-case \f is for outline fonts, but may name an SHX file.
 final _fontCode = RegExp(r'\\(?:F([^|;\\{}]+)|f([^|;\\{}]+\.[sS][hH][xX]))');
+
+final _anyFontCode = RegExp(r'\\[fF]([^|;\\{}]+)');
+
+/// The fonts of the computer that [drawing] names, as [resolveCadFont] takes
+/// them: families, or files without an extension.
+Set<String> outlineFontsOf(CadDrawing drawing) {
+  final out = <String>{};
+  void add(String font) {
+    final family = resolveCadFont(font).family;
+    final file = shxFileName(font.split(',').first);
+    if (family == null ||
+        file != null &&
+            (font.toLowerCase().contains('.shx') || hasBuiltInShxFont(file))) {
+      return;
+    }
+    out.add(family);
+  }
+
+  for (final s in drawing.textStyles.values) {
+    add(s.shownFont);
+  }
+  for (final list in [
+    drawing.modelSpace,
+    for (final b in drawing.blocks.values) b.entities,
+  ]) {
+    for (final e in list) {
+      if (e is! CadMText || !e.text.contains(r'\')) continue;
+      for (final m in _anyFontCode.allMatches(e.text)) {
+        add(m[1]!);
+      }
+    }
+  }
+  return out;
+}
 
 /// Files of the SHX fonts [drawing] may use, in lower case, for a host to
 /// put in [CadDrawing.fonts]. A name without an extension is among them,

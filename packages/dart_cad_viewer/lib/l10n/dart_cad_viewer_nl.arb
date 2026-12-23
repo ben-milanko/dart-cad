@@ -193,6 +193,8 @@
   "promptTextStart": "Geef beginpunt van tekst op",
   "promptTextHeight": "Geef hoogte op <{height}>",
   "promptTextRotation": "Geef rotatiehoek van tekst op <0>",
+  "promptTextStyle": "Voer naam van tekststijl in <{name}>",
+  "noteNoTextStyle": "Er is geen tekststijl met de naam {name}",
   "promptEnterText": "Voer tekst in",
   "promptAttributeTag": "Geef de tag van het attribuut op (de naam, zonder spaties)",
   "promptAttributeQuestion": "Geef de vraag op die bij het invoegen van het blok wordt gesteld, of druk op Enter voor geen",
