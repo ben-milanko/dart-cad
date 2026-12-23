@@ -19,7 +19,7 @@ export 'src/scene_face.dart';
 export 'src/scene_keeper.dart';
 export 'src/scene_measure.dart';
 export 'src/scene_render.dart';
-export 'src/shade.dart' show faceBrightness;
+export 'src/light.dart';
 export 'src/shx.dart';
 export 'src/snap.dart';
 export 'src/tessellate.dart' show bulgeSegment, arcPoints;
