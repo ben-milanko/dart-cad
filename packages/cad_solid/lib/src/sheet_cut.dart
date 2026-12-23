@@ -503,21 +503,20 @@ extension _Cutting on SheetMetalPart {
       final by = [
         for (var i = 0; i < cells.length; i++) [for (final t in tools) ...t[i]],
       ];
-      for (final (i, cell) in cells.indexed) {
-        for (final g in cell.piece?.forms ?? const <SheetForm>[]) {
-          final rim = flattenLoop([
-            for (final v in g.footprint) cell.at.vertex(v),
-          ]);
-          for (final r in by[i]) {
-            final edge = flattenLoop(r.outer);
-            if (loopsCross(rim, edge) ||
-                loopContains(rim, edge.first.x, edge.first.y) ||
-                loopContains(edge, rim.first.x, rim.first.y)) {
-              throw SheetMetalException(
-                'The solid runs into a stamp, louvre or bead',
-              );
-            }
-          }
+      final forms = <FlatForm>[];
+      _unfold(_solved, _Flat.identity, const [], [], [], [], forms, 0.05);
+      final edges = [for (final r in by.expand((r) => r)) flattenLoop(r.outer)];
+      for (final f in forms) {
+        final rim = flattenLoop(f.outline);
+        if (edges.any(
+          (e) =>
+              loopsCross(rim, e) ||
+              loopContains(rim, e.first.x, e.first.y) ||
+              loopContains(e, rim.first.x, rim.first.y),
+        )) {
+          throw SheetMetalException(
+            'The solid runs into a stamp, louvre, bead or stiffener',
+          );
         }
       }
       _weld(by);

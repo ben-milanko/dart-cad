@@ -2299,6 +2299,26 @@ class AppLocalizationsDe extends AppLocalizations {
       'Es wurden keine Linien gefunden. Ändern Sie die Kantendunkelheit.';
 
   @override
+  String get sheetAddStiffener => 'Versteifungsrippe';
+
+  @override
+  String sheetStiffener(int number) {
+    return 'Versteifungsrippe $number';
+  }
+
+  @override
+  String get sheetAlongBend => 'Abstand entlang der Biegung';
+
+  @override
+  String get sheetStiffenerLength => 'Schenkellänge';
+
+  @override
+  String get ribbonModify3d => 'In 3D ändern';
+
+  @override
+  String get ribbonRotateAxis => 'Um Gerade drehen';
+
+  @override
   String get history3d => 'Teile und Verlauf';
 
   @override

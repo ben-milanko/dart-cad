@@ -2101,4 +2101,96 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
   String measureGap(String length) {
     return 'Entre superficies $length';
   }
+
+  @override
+  String get helpMove3d =>
+      'Desplazar objetos en cualquier dirección, también hacia arriba y abajo';
+
+  @override
+  String get helpRotate3d =>
+      'Girar objetos alrededor de un eje que pasa por un punto';
+
+  @override
+  String get helpRotateAxis =>
+      'Girar objetos alrededor de cualquier recta del espacio';
+
+  @override
+  String get helpScale3d => 'Escalar objetos respecto a un punto del espacio';
+
+  @override
+  String get helpMirror3d => 'Reflejar objetos en cualquier plano';
+
+  @override
+  String get helpArray3d =>
+      'Copiar objetos en filas, columnas y niveles, o alrededor de un eje';
+
+  @override
+  String get promptAxisThrough => 'Precise un punto del eje';
+
+  @override
+  String get promptAxisCurve => 'Designe una línea, un círculo o un arco';
+
+  @override
+  String get promptAxisDirection => 'Precise la dirección del eje';
+
+  @override
+  String get promptAngleOrStart => 'Precise ángulo de rotación o punto inicial';
+
+  @override
+  String get promptPlaneFirst =>
+      'Precise el primer punto del plano de simetría';
+
+  @override
+  String get promptPlaneSecond =>
+      'Precise el segundo punto del plano de simetría';
+
+  @override
+  String get promptPlaneThird =>
+      'Precise el tercer punto del plano de simetría';
+
+  @override
+  String get promptPlaneThrough => 'Precise un punto del plano';
+
+  @override
+  String get promptPlaneFacing => 'Precise un punto hacia el que mira el plano';
+
+  @override
+  String get promptPlaneObject =>
+      'Designe un círculo, arco, polilínea plana o cara';
+
+  @override
+  String get promptArrayType => 'Precise el tipo de matriz';
+
+  @override
+  String get promptArrayLevels => 'Indique número de niveles <1>';
+
+  @override
+  String get promptArrayLevelGap => 'Precise la distancia entre niveles';
+
+  @override
+  String get promptArrayTurn => '¿Girar las copias?';
+
+  @override
+  String get noteNoAxis => 'Ese objeto no tiene eje';
+
+  @override
+  String get noteNoPlane => 'Ese objeto no es plano';
+
+  @override
+  String get keywordXaxis => 'Eje X';
+
+  @override
+  String get keywordYaxis => 'Eje Y';
+
+  @override
+  String get keywordZaxis => 'Eje Z';
+
+  @override
+  String get keywordFree => 'Libre';
+
+  @override
+  String get keywordView => 'Vista';
+
+  @override
+  String get keywordPolar => 'Polar';
 }

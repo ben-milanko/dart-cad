@@ -208,6 +208,30 @@ List<_ShapeSize> _shapeSizes(
         (f, v) => f.copyWith(cornerRadius: v),
       ),
   ]),
+  StiffenerShape(:final stiffener) => [
+    for (final (label, value, set) in [
+      (
+        l.sheetAlongBend,
+        stiffener.position,
+        (SheetStiffener s, double v) => s.copyWith(position: v),
+      ),
+      (
+        l.sheetWidth,
+        stiffener.width,
+        (SheetStiffener s, double v) => s.copyWith(width: v),
+      ),
+      (
+        l.sheetStiffenerLength,
+        stiffener.length,
+        (SheetStiffener s, double v) => s.copyWith(length: v),
+      ),
+    ])
+      (
+        label: label,
+        value: value,
+        set: (s, v) => StiffenerShape(set((s as StiffenerShape).stiffener, v)),
+      ),
+  ],
   // Its solid has more than one kind of size: see [HistoryTree].
   CutShape() || BaseShape() || UnfoldShape() || OtherShape() => const [],
 };

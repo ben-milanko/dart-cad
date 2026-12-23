@@ -12,14 +12,18 @@ import 'mesh.dart';
 import 'profile.dart';
 import 'sheet_fold.dart';
 import 'sheet_form.dart';
+import 'sheet_solid.dart';
+import 'sheet_stiffener.dart';
 import 'sketch.dart';
 import 'solid.dart';
 import 'solid_build.dart';
 import 'solid_feature.dart';
+import 'solid_mesh.dart';
 import 'surface.dart';
 import 'triangulate.dart';
 
 part 'sheet_cut.dart';
+part 'sheet_ribs.dart';
 
 /// A sheet metal part that can't be made as described. [message] says why,
 /// in English.
@@ -197,6 +201,7 @@ class SheetFlange {
     this.forms = const [],
     this.folds = const [],
     this.flanges = const [],
+    this.stiffeners = const [],
     this.line,
   });
 
@@ -333,6 +338,7 @@ class SheetFlange {
     forms: forms,
     folds: folds,
     flanges: flanges,
+    stiffeners: stiffeners,
     line: line,
   );
 
@@ -351,6 +357,9 @@ class SheetFlange {
 
   /// Further flanges on edges 1 to 3.
   final List<SheetFlange> flanges;
+
+  /// Ribs pressed into its bend. A jog can't have any.
+  final List<SheetStiffener> stiffeners;
 
   /// The line of the part's [SheetMetalPart.profile] that it comes from,
   /// which then sets its length and its bend.
@@ -387,6 +396,8 @@ class SheetFlange {
     if (forms.isNotEmpty) 'forms': [for (final f in forms) f.toJson()],
     if (folds.isNotEmpty) 'folds': [for (final f in folds) f.toJson()],
     'flanges': [for (final f in flanges) f.toJson()],
+    if (stiffeners.isNotEmpty)
+      'stiffeners': [for (final s in stiffeners) s.toJson()],
     'line': ?line,
   };
 
@@ -435,6 +446,10 @@ class SheetFlange {
       forms: _forms(m['forms']),
       folds: _folds(m['folds']),
       flanges: [for (final f in m['flanges'] as List) fromJson(f)],
+      stiffeners: [
+        for (final s in m['stiffeners'] as List? ?? const [])
+          SheetStiffener.fromJson(s),
+      ],
       line: m['line'] as int?,
     );
   }
@@ -471,6 +486,7 @@ class SheetFlange {
     forms: forms,
     folds: folds,
     flanges: flanges,
+    stiffeners: stiffeners,
     line: line,
   );
 
@@ -529,6 +545,7 @@ class SheetFlange {
     List<SheetForm>? forms,
     List<SheetFold>? folds,
     List<SheetFlange>? flanges,
+    List<SheetStiffener>? stiffeners,
   }) => SheetFlange(
     edge: edge ?? this.edge,
     length: length ?? this.length,
@@ -555,6 +572,7 @@ class SheetFlange {
     forms: forms ?? this.forms,
     folds: folds ?? this.folds,
     flanges: flanges ?? this.flanges,
+    stiffeners: stiffeners ?? this.stiffeners,
     line: line,
   );
 }
@@ -650,6 +668,7 @@ class SheetMetalPart {
   late final _Piece _solved = _solve();
 
   /// The flat pattern with the [cuts] in it, if there are any.
+  late final List<_Rib> _ribs = _findRibs();
   late final _CutFlat? _cut = cuts.isEmpty ? null : _cutFlat();
 
   static Loop _outline(Loop loop) {
@@ -759,6 +778,28 @@ class SheetMetalPart {
       parent.isEmpty
       ? copyWith(folds: [...folds, fold])
       : updateFlange(parent, (f) => f.copyWith(folds: [...f.folds, fold]));
+
+  /// Stiffens the bend of the flange at [path], or number [fold] of the bends
+  /// across the piece there.
+  SheetMetalPart addStiffener(
+    SheetStiffener stiffener, {
+    required List<int> path,
+    int? fold,
+  }) {
+    if (fold == null) {
+      return updateFlange(
+        path,
+        (f) => f.copyWith(stiffeners: [...f.stiffeners, stiffener]),
+      );
+    }
+    List<SheetFold> with_(List<SheetFold> folds) => [
+      for (final (i, f) in folds.indexed)
+        i == fold ? f.copyWith(stiffeners: [...f.stiffeners, stiffener]) : f,
+    ];
+    return path.isEmpty
+        ? copyWith(folds: with_(folds))
+        : updateFlange(path, (f) => f.copyWith(folds: with_(f.folds)));
+  }
 
   /// Adds [jog] to the piece at [parent]. Holes, stamps and louvres that
   /// are where the piece beyond it comes move onto that piece.
@@ -1148,13 +1189,23 @@ class SheetMetalPart {
   ///
   /// [fold] goes from 0 (the flat pattern) to 1 (folded); in between, every
   /// bend is part-way.
+  /// The stiffeners are only in the folded part.
   TriMesh mesh({double tolerance = 0.05, double fold = 1}) {
+    if (_ribbed && fold >= 1) {
+      try {
+        return meshSolid(_solid, tolerance: tolerance);
+      } on SolidException catch (e) {
+        throw SheetMetalException(e.message);
+      }
+    }
     if (_cut != null) return _cutMesh(tolerance, fold.clamp(0, 1));
     final root = _solved;
     final b = MeshBuilder();
     _meshPiece(b, root, Frame3.world, tolerance, fold.clamp(0, 1));
     return b.build();
   }
+
+  late final Solid _solid = solidOfSheetMetal(this);
 
   /// Throws a [SheetMetalException] when the part can't be made.
   void check({double tolerance = 0.05}) {
@@ -1963,6 +2014,7 @@ class SheetMetalPart {
                 radius: b.radius,
                 allowance: b.allowance,
                 down: b.flange.down,
+                stiffeners: b.flange.stiffeners,
                 start: b.start,
                 end: b.end,
                 beyond: visit(b.child, curve.end),
@@ -2211,6 +2263,45 @@ class SheetMetalPart {
     return out;
   }
 
+  /// The edge, on the inside of the bend, of stiffener [index] on the flange
+  /// at [path], or on number [across] of the bends across the piece there.
+  List<List<CadVec3>> stiffenerOutline(
+    List<int> path,
+    int index, {
+    int? across,
+    double fold = 1,
+    double tolerance = 0.05,
+  }) {
+    final at = path.join('.');
+    final rib = _ribs.firstWhere(
+      (r) =>
+          r.index == index &&
+          r.bend.past?.fold == across &&
+          r.path.join('.') == at,
+    );
+    final bend = rib.bend, side = rib.shape.edge(tolerance);
+    final z = bend.flange.down ? 0.0 : thickness;
+    final near = <CadVec3>[], far = <CadVec3>[];
+    _visit(fold, (piece, f, _, _) {
+      if (identical(piece, bend.child)) {
+        far.addAll([for (final (x, y) in side) f.at(rib.at + x, y, z)]);
+      }
+      final i = piece.path.indexWhere((s) => identical(s.bend, bend));
+      if (i < 0) return;
+      final from = bend.on(
+        piece.path[i],
+        piece.path[(i + 1) % piece.path.length],
+      );
+      for (final (x, y) in side) {
+        final v = from.vertex(CadPolylineVertex(rib.at + x, -y));
+        near.add(f.at(v.x, v.y, z));
+      }
+    });
+    return [
+      [...near, ...far.reversed, near.first],
+    ];
+  }
+
   /// Goes through the pieces, each with its frame at [fold], its path and
   /// the flanges on it. A piece with folds comes once for each region.
   void _visit(
@@ -2298,6 +2389,17 @@ class SheetMetalPart {
         dx,
         dy,
       );
+      for (final r in _ribs) {
+        if (!identical(r.bend, bend)) continue;
+        final strip = _Flat(start.x, start.y, dx, dy);
+        forms.add(
+          FlatForm(
+            outline: [for (final v in r.edge(tolerance)) strip.vertex(v)],
+            depth: r.shape.height,
+            down: bend.flange.down,
+          ),
+        );
+      }
       final f = bend.flange;
       final a = middle.vertex(CadPolylineVertex(0, 0));
       final b = middle.vertex(CadPolylineVertex(bend.width, 0));
@@ -2472,6 +2574,7 @@ class FoldedBend {
     required this.start,
     required this.end,
     required this.beyond,
+    this.stiffeners = const [],
   });
 
   /// The number of its flange among those of the piece it is on. Null for the
@@ -2502,6 +2605,7 @@ class FoldedBend {
   /// flange's own names go: [end] is at X 0 and [start] at the [width].
   final BendEnd start, end;
   final FoldedPiece beyond;
+  final List<SheetStiffener> stiffeners;
 }
 
 /// A flat piece with its edges trimmed and its reliefs cut.
@@ -2613,6 +2717,10 @@ class _Bend {
   _Piece get beyond => flange.jog == null ? child : child.bends.single.child;
   Loop get beyondOutline =>
       flange.jog == null ? outline : child.bends.single.outline;
+
+  /// Its own coordinates on the piece where it goes from [s] to [e].
+  _Flat on(_Step s, _Step e) =>
+      _Flat(e.x, e.y, (s.x - e.x) / width, (s.y - e.y) / width);
 
   /// How far past where it starts the bend is at each end, [turn] (0 to 1)
   /// of the way round.

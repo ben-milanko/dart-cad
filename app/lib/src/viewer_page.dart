@@ -858,10 +858,8 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
         n: _openSolids,
       for (final n in ['3DORBIT', '3DO', 'ORBIT', '3DVIEW']) n: _openScene,
       'PLAN': _closeScene,
-      for (final n in ['ASSEMBLY', '3DALIGN', '3DAL'])
-        n: () => _openAssembly(AssemblyMode.fit),
-      for (final n in ['3DMOVE', '3M'])
-        n: () => _openAssembly(AssemblyMode.drag),
+      'ASSEMBLY': () => _openAssembly(AssemblyMode.fit),
+      'ASSEMBLYMOVE': () => _openAssembly(AssemblyMode.drag),
       for (final n in ['INTERFERE', 'INF'])
         n: () => _openAssembly()?.checkClashes(),
       for (final n in ['VSCURRENT', 'VS', 'SHADEMODE', 'VISUALSTYLES'])
@@ -3560,8 +3558,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       '_layers': _panelAction('layers'),
       '3DHISTORY': ToolAction(
         _toggleParts,
-        on:
-            _roomForParts && HistoryTree.hasParts(c) && _dock.isOpen('history'),
+        on: _roomForParts && HistoryTree.hasParts(c) && _dock.isOpen('history'),
         enabled: HistoryTree.hasParts(c),
       ),
       '_commandLine': _panelAction('command'),
