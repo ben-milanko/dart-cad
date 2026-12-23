@@ -257,6 +257,10 @@ class MeshBuilder {
   /// Starts a new face; the triangles that follow belong to it.
   int nextFace() => ++_face;
 
+  /// Starts on the next piece of a part that can move by itself, for those who
+  /// want to know what is on which.
+  void nextPlace() {}
+
   int point(CadVec3 p) {
     // Cells are two weld distances wide, so any match is in this cell or
     // the nearer neighbour on each axis.

@@ -244,14 +244,14 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
   set selectedForm(int? i) =>
       i == null ? selected = selected : step = _made<FormShape>(i);
 
-  double _fold = 1;
+  double get _fold => folding.value;
 
-  /// How far the part is folded in the view, 0 to 1.
-  double get fold => _fold;
-  set fold(double v) {
-    _fold = v;
-    notifyListeners();
-  }
+  /// How far the part is folded in the view, 0 to 1. This is only about how
+  /// it is shown, so [folding] tells of it and the model itself doesn't:
+  /// building panels again takes longer than there is while it is dragged.
+  double get fold => folding.value;
+  set fold(double v) => folding.value = v;
+  final folding = ValueNotifier<double>(1);
 
   final _undo = <(SheetHistory, int?)>[];
   final _redo = <(SheetHistory, int?)>[];
@@ -886,6 +886,9 @@ class SheetMetalModel extends ChangeNotifier with NamedSizes {
 
   TriMesh mesh({double? fold}) =>
       part.mesh(fold: fold ?? _fold, tolerance: _tolerance);
+
+  /// The same while it is being folded and unfolded, many times a second.
+  SheetFolding get foldingMesh => part.folding(tolerance: _tolerance);
 
   List<SheetEdge> edges() => part.edges(fold: _fold);
 
