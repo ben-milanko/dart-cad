@@ -19,6 +19,7 @@ CadViewport copyViewport(
   List<String>? frozenLayers,
   bool? on,
   bool? locked,
+  CadViewStyle? style,
   CadEntity? boundary,
 }) => CadViewport(
   props ?? v.props,
@@ -33,7 +34,7 @@ CadViewport copyViewport(
   frozenLayers: frozenLayers ?? v.frozenLayers,
   on: on ?? v.on,
   locked: locked ?? v.locked,
-  style: v.style,
+  style: style ?? v.style,
   boundary: boundary ?? v.boundary,
 );
 

@@ -215,7 +215,6 @@
   "sheetOpenPart": "पुर्ज़ा खोलें…",
   "sheetSavePart": "पुर्ज़ा सहेजें…",
   "sheetPlaceFlat": "सपाट पैटर्न ड्रॉइंग में रखें",
-  "sheetExportFlat": "सपाट पैटर्न निर्यात करें (DXF)…",
   "sheetExportStl": "मुड़ा पुर्ज़ा निर्यात करें (STL)…",
   "sheetPartFileType": "शीट मेटल पुर्ज़े",
   "exportPdf": "PDF के रूप में निर्यात करें…",
@@ -467,5 +466,17 @@
   "assemblyName": "नाम",
   "assemblyQuantity": "मात्रा",
   "assemblySize": "कुल आकार",
-  "assemblyCopyList": "टेक्स्ट के रूप में कॉपी करें"
+  "assemblyCopyList": "टेक्स्ट के रूप में कॉपी करें",
+  "lasercutMenu": "लेज़र कट फ़ाइल बनाएँ…",
+  "lasercutFile": "लेज़र कट फ़ाइल",
+  "lasercutQuantity": "मात्रा",
+  "lasercutLeftOut": "{count, plural, one{{count} ठोस छोड़ा गया: वह एक ही शीट से मोड़ा हुआ नहीं है।} other{{count} ठोस छोड़े गए: वे एक ही शीट से मोड़े हुए नहीं हैं।}}",
+  "lasercutNone": "यहाँ काटने के लिए कोई शीट मेटल पुर्ज़ा नहीं है। कोई पुर्ज़ा चुनें या वह ड्रॉइंग खोलें जिसमें 3D पुर्ज़ा है।",
+  "visualStyle": "दृश्य शैली",
+  "styleRealistic": "यथार्थवादी",
+  "styleConceptual": "संकल्पनात्मक",
+  "styleShadesOfGray": "धूसर रंग",
+  "styleXRay": "एक्स-रे",
+  "styleSketchy": "रेखाचित्र",
+  "styleNeedsViewport": "पहले एक व्यूपोर्ट चुनें।"
 }

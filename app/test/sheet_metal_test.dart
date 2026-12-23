@@ -1016,6 +1016,99 @@ void main() {
       await drain(t);
     }
 
+    testWidgets('lasercut files from the parts in a drawing', (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final names = <String>[];
+      var cancel = false;
+      mock(_fileSelector, (call) {
+        final name = (call.arguments as Map)['suggestedName'] as String;
+        names.add(name);
+        return cancel ? null : '${dir.path}/$name';
+      });
+      final c = await newDrawing(t);
+      c.runCommand('LASERCUT');
+      await settle(t);
+      expect(find.textContaining('no sheet metal part'), findsOneWidget);
+
+      SheetMetalPart plate(double thickness, {List<Loop> holes = const []}) =>
+          SheetMetalPart(
+            outline: rectangleLoop(0, 0, 100, 60),
+            thickness: thickness,
+            holes: holes,
+          );
+      for (final part in [
+        plate(2),
+        plate(2, holes: [circleLoop(99, 30, 5)]),
+        plate(1.6),
+      ]) {
+        c.clearSelection();
+        keepPart(c, PartSource.sheetMetal(part), label: 'Part');
+      }
+      c
+        ..clearSelection()
+        ..addEntities([
+          const CadInsert(_props, block: 'PART3', position: CadVec3(0, 500)),
+          const CadInsert(
+            _props,
+            block: 'PART1',
+            position: CadVec3(0, 900),
+            scale: CadVec3(1, 2, 1),
+          ),
+        ])
+        ..clearSelection();
+      Future<void> save() async {
+        await t.tap(find.text('Save'));
+        await drain(t);
+      }
+
+      int outlines(String name) =>
+          readDxf(File('${dir.path}/$name').readAsBytesSync()).modelSpace
+              .whereType<CadLine>()
+              .length;
+
+      c.runCommand('LC');
+      await settle(t);
+      expect(find.textContaining('1 solid is left out'), findsOneWidget);
+      expect(find.textContaining('A hole reaches past'), findsOneWidget);
+      final material = find.widgetWithText(TextFormField, 'Material, 2mm');
+      await t.enterText(material, 'Stainless Steel');
+      final quantity = find.widgetWithText(TextFormField, 'Quantity');
+      expect(quantity, findsNWidgets(3));
+      await t.enterText(quantity.at(0), '3');
+      await t.enterText(quantity.at(1), '');
+      await settle(t);
+      await save();
+      expect(names, hasLength(2));
+      expect(names[0], endsWith('_Lasercut-2mm Stainless Steel.dxf'));
+      expect(names[1], endsWith('_Lasercut-1.6mm.dxf'));
+      expect(outlines(names[0]), 12);
+      expect(outlines(names[1]), 8);
+
+      // Only what is selected, with the material typed last.
+      names.clear();
+      cancel = true;
+      c
+        ..select([
+          c.entities.whereType<CadInsert>().firstWhere(
+            (e) => e.block == 'PART1',
+          ),
+        ])
+        ..runCommand('LC');
+      await settle(t);
+      expect(quantity, findsOneWidget);
+      await save();
+      expect(names.single, endsWith('-2mm Stainless Steel.dxf'));
+      c.runCommand('LC');
+      await settle(t);
+      await t.enterText(quantity, '0');
+      await settle(t);
+      await save(); // nothing to save
+      await t.tap(find.text('Cancel'));
+      await settle(t);
+      expect(names, hasLength(1));
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('save, export and open on desktop', (t) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       String? target;
@@ -1034,9 +1127,12 @@ void main() {
       final stl = File('${dir.path}/bracket.stl').readAsBytesSync();
       expect(stl.length, greaterThan(84));
       target = '${dir.path}/flat.dxf';
-      await menu(t, 'Export flat pattern (DXF)…');
+      await menu(t, 'Make lasercut file…');
+      await settle(t);
+      await t.tap(find.text('Save'));
+      await drain(t);
       final flat = readDxf(File(target).readAsBytesSync());
-      expect(flat.modelSpace.map((e) => e.props.layer), ['OUTLINE', 'BEND_UP']);
+      expect(flat.modelSpace.map((e) => e.props.layer).toSet(), {'0', 'BENDS'});
 
       target = '${dir.path}/missing/x';
       await menu(t, 'Save part…');
