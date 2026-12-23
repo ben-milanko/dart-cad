@@ -2215,4 +2215,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get themeDark => 'Escuro';
+
+  @override
+  String get namedSizes => 'Medidas com nome';
+
+  @override
+  String get namedSizesHint =>
+      'Uma medida pode ser um número, um nome ou uma fórmula, como width / 2 - 1.5. Altere-a aqui e tudo o que a usa acompanha.';
+
+  @override
+  String get namedSizesFormula => 'Medida ou fórmula';
+
+  @override
+  String get namedSizesValue => 'Valor';
 }

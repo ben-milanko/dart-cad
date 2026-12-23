@@ -610,5 +610,9 @@
   "ribbonReset": "Restablecer la estándar",
   "theme": "Tema",
   "themeLight": "Claro",
-  "themeDark": "Oscuro"
+  "themeDark": "Oscuro",
+  "namedSizes": "Medidas con nombre",
+  "namedSizesHint": "Una medida puede ser un número, un nombre o una fórmula, como width / 2 - 1.5. Cámbiela aquí y todo lo que la usa cambia con ella.",
+  "namedSizesFormula": "Medida o fórmula",
+  "namedSizesValue": "Valor"
 }

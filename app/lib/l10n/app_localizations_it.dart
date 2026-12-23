@@ -2211,4 +2211,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get themeDark => 'Scuro';
+
+  @override
+  String get namedSizes => 'Misure con nome';
+
+  @override
+  String get namedSizesHint =>
+      'Una misura può essere un numero, un nome o una formula, come width / 2 - 1.5. Modificala qui e tutto ciò che la usa si aggiorna.';
+
+  @override
+  String get namedSizesFormula => 'Misura o formula';
+
+  @override
+  String get namedSizesValue => 'Valore';
 }

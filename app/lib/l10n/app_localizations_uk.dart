@@ -2237,4 +2237,17 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get themeDark => 'Темна';
+
+  @override
+  String get namedSizes => 'Іменовані розміри';
+
+  @override
+  String get namedSizesHint =>
+      'Розмір може бути числом, ім’ям або формулою, наприклад width / 2 - 1.5. Змініть його тут, і все, що його використовує, зміниться слідом.';
+
+  @override
+  String get namedSizesFormula => 'Розмір або формула';
+
+  @override
+  String get namedSizesValue => 'Значення';
 }

@@ -2218,4 +2218,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get themeDark => 'Sombre';
+
+  @override
+  String get namedSizes => 'Cotes nommées';
+
+  @override
+  String get namedSizesHint =>
+      'Une cote peut être un nombre, un nom ou une formule, comme width / 2 - 1.5. Modifiez-la ici et tout ce qui l’utilise suit.';
+
+  @override
+  String get namedSizesFormula => 'Cote ou formule';
+
+  @override
+  String get namedSizesValue => 'Valeur';
 }
