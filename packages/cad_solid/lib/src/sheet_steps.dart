@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
+import 'bend_rule.dart';
 import 'frame.dart';
 import 'profile.dart';
 import 'sheet_history.dart';
@@ -280,7 +281,7 @@ SheetHistory sheetHistoryFrom(
       steps.add(
         SheetStep(
           id: s.id,
-          shape: _asTyped(s.shape, feature?.size('Length'), part, tolerance),
+          shape: _asTyped(s.shape, feature, part, tolerance),
           on: s.on,
           name: feature?.name ?? '',
           group: shapes.length > 1 ? shapes.first.id : null,
@@ -325,9 +326,42 @@ SheetHistory sheetHistoryFrom(
   return SheetHistory(steps);
 }
 
-/// [shape], measured to the end of the bend or from the inside faces if that
-/// makes its length the [typed] one.
+/// [shape] with its sizes given as [feature] has them, where they are the
+/// same bend measured another way: the radius on the outside, the angle
+/// between the faces, the length to the end of the bend or from the inside
+/// faces. A K-factor other than the part's comes with it.
 SheetShape _asTyped(
+  SheetShape shape,
+  CadFeature? feature,
+  SheetMetalPart part,
+  double tolerance,
+) {
+  if (shape is! FlangeShape || feature == null) return shape;
+  var flange = shape.flange;
+  final t = part.thickness;
+  final r = flange.insideRadius(t) ?? part.radius;
+  if (!_same(feature.size('Radius'), r, tolerance) &&
+      _same(feature.size('Radius'), r + t, tolerance)) {
+    flange = flange.measuredOutside(true, t);
+  }
+  final angle = feature.size('Angle'), turn = flange.angle * 180 / math.pi;
+  if (!_same(angle, turn, 0.01) && _same(angle, 180 - turn, 0.01)) {
+    flange = flange.copyWith(angleIncluded: true);
+  }
+  if ((feature.size('K-factor'), part.rule)
+      case (final double k, KFactorRule(k: final usual))
+      when !_same(k, usual, 1e-6)) {
+    flange = flange.copyWith(kFactor: () => k);
+  }
+  return _lengthAsTyped(
+    FlangeShape(flange),
+    feature.size('Length'),
+    part,
+    tolerance,
+  );
+}
+
+SheetShape _lengthAsTyped(
   SheetShape shape,
   double? typed,
   SheetMetalPart part,
@@ -337,7 +371,7 @@ SheetShape _asTyped(
       when flange.outline == null && flange.measure == FlangeLength.outside) {
     // Up to where the outside faces meet, or to the outermost point.
     final reach = flange.angle > math.pi / 2 ? 1 : math.tan(flange.angle / 2);
-    final radius = flange.radius ?? part.radius;
+    final radius = flange.insideRadius(part.thickness) ?? part.radius;
     if (_same(typed, flange.length, tolerance)) return shape;
     final flat = flange.length - (radius + part.thickness) * reach;
     for (final (measure, length) in [

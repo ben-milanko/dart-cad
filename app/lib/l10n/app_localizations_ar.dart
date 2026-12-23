@@ -936,6 +936,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sheetEdgeOptions => 'خيارات الحافة';
 
   @override
+  String get sheetRadiusType => 'نوع نصف القطر';
+
+  @override
+  String get sheetRadiusInside => 'داخلي';
+
+  @override
+  String get sheetRadiusOutside => 'خارجي';
+
+  @override
+  String get sheetAngleType => 'نوع الزاوية';
+
+  @override
+  String get sheetAngleBend => 'زاوية الثني';
+
+  @override
+  String get sheetAngleIncluded => 'الزاوية المحصورة';
+
+  @override
+  String get sheetBendTangent => 'مماس للثني';
+
+  @override
+  String get sheetStartExtension => 'امتداد البداية';
+
+  @override
+  String get sheetEndExtension => 'امتداد النهاية';
+
+  @override
+  String get sheetAsPart => 'مثل القطعة';
+
+  @override
   String get sheetAddEdge => 'ثني حافة أخرى';
 
   @override

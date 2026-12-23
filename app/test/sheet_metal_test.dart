@@ -58,6 +58,9 @@ Future<void> feature(WidgetTester t, String name, String action) async {
 /// Parts have a page of their own where there is no room beside the view.
 const _phone = Size(700, 2400);
 
+/// Room for all options of a flange, and what comes after them.
+final _tall = Size(_phone.width, _phone.height + 400);
+
 void main() {
   void mock(MethodChannel ch, Object? Function(MethodCall) reply) {
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -1066,7 +1069,7 @@ void main() {
   });
 
   testWidgets('from outline to flat pattern in the drawing', (t) async {
-    final c = await newDrawing(t, size: _phone);
+    final c = await newDrawing(t, size: _tall);
     // With nothing selected it is drawn first; leaving that makes nothing.
     c.runCommand('SM');
     await leave(t);
@@ -1356,7 +1359,7 @@ void main() {
   });
 
   testWidgets('flanges and round holes of one step', (t) async {
-    final c = await newDrawing(t, size: _phone);
+    final c = await newDrawing(t, size: _tall);
     final base = SheetMetalPart(
       outline: rectangleLoop(0, 0, 100, 60),
       thickness: 2,

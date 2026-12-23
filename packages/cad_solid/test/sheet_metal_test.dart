@@ -47,6 +47,16 @@ void checkSolid(SheetMetalPart part) {
   expect(part.mesh(fold: 0.5).isClosed, isTrue);
 }
 
+/// Checks that [part] is the same as an exact solid, as STEP files have it.
+void checkExact(SheetMetalPart part) {
+  final solid = solidOfSheetMetal(part);
+  expect(solid.problems(), isEmpty);
+  final mesh = meshSolid(solid, tolerance: 0.002, angle: 0.06);
+  expect(mesh.isClosed, isTrue);
+  final volume = part.mesh(tolerance: 0.002).volume;
+  expect(mesh.volume, closeTo(volume, 5e-4 * volume));
+}
+
 void main() {
   test('a plate is a box, whichever way its outline runs', () {
     final p = SheetMetalPart(
@@ -145,6 +155,150 @@ void main() {
       ).mesh(),
       throwsA(isA<SheetMetalException>()),
     );
+  });
+
+  test('tangent placement keeps the bend inside the edge', () {
+    for (final angle in [0.3, math.pi / 3, quarter, 2 * math.pi / 3, math.pi]) {
+      final p = plate(
+        flanges: [
+          SheetFlange(
+            edge: 1,
+            length: 30,
+            angle: angle,
+            position: FlangePosition.tangent,
+          ),
+        ],
+      );
+      checkSolid(p);
+      final bend = p.folded().bends.values.single;
+      // The furthest that the outside of the bend goes.
+      final out = 5 * (angle < quarter ? math.sin(angle) : 1);
+      expect(bend.from.origin.x + out, closeTo(100, 1e-9));
+      expect(p.toJson(), SheetMetalPart.fromJson(p.toJson()).toJson());
+    }
+  });
+
+  test('a radius given on the outside', () {
+    SheetMetalPart part(SheetFlange f, {double thickness = 2}) =>
+        plate(flanges: [f]).copyWith(thickness: thickness);
+    const inside = SheetFlange(edge: 1, length: 30, radius: 4);
+    final outside = inside.measuredOutside(true, 2);
+    expect((outside.radius, outside.radiusOutside), (6, true));
+    expect(outside.measuredOutside(false, 2).radius, 4);
+    expect(part(outside).mesh().volume, part(inside).mesh().volume);
+    checkSolid(part(outside));
+    // It stays when the sheet gets thicker, and may be as sharp as can be.
+    double bend(SheetMetalPart p) => p.flatPattern().bends.single.radius;
+    expect(bend(part(outside, thickness: 3)), 3);
+    expect(bend(part(outside.copyWith(radius: 2))), 0);
+    // One that has none of its own goes on without.
+    final plain = const SheetFlange(
+      edge: 1,
+      length: 30,
+    ).measuredOutside(true, 2);
+    expect(plain.radius, isNull);
+    expect(bend(part(plain)), 3);
+    expect(SheetFlange.fromJson(outside.toJson()).insideRadius(2), 4);
+  });
+
+  test('an angle given between the faces', () {
+    final f = const SheetFlange(
+      edge: 1,
+      length: 30,
+      angleIncluded: true,
+    ).withShownAngle(math.pi / 3);
+    expect(f.angle, closeTo(2 * math.pi / 3, 1e-12));
+    expect(SheetFlange.fromJson(f.toJson()).shownAngle, f.shownAngle);
+    expect(f.copyWith(angleIncluded: false).shownAngle, f.angle);
+  });
+
+  test('a bend with a K-factor of its own', () {
+    double flat(SheetFlange f) =>
+        plate(flanges: [f]).flatPattern().bends.first.allowance;
+    const f = SheetFlange(edge: 1, length: 30, kFactor: 0.5);
+    expect(flat(f), closeTo(quarter * 4, 1e-9));
+    expect(flat(f.copyWith(allowance: 7)), closeTo(quarter * 4, 1e-9));
+    expect(flat(f.copyWith(kFactor: () => null)), closeTo(ba, 1e-9));
+    expect(flat(SheetFlange.fromJson(f.toJson())), closeTo(quarter * 4, 1e-9));
+    checkSolid(plate(flanges: [f]));
+    // Both bends of a jog.
+    final jog = plate(flanges: [f.copyWith(jog: 12)]).flatPattern();
+    expect(jog.bends, hasLength(2));
+    for (final b in jog.bends) {
+      expect(b.allowance, closeTo(quarter * 4, 1e-9));
+    }
+  });
+
+  test('a flange wider than its bend at the sides', () {
+    for (final (start, end) in [(8.0, 0.0), (0.0, 5.0), (8.0, 5.0)]) {
+      for (final inset in [0.0, 10.0]) {
+        final f = SheetFlange(
+          edge: 1,
+          length: 30,
+          startInset: inset,
+          endInset: inset,
+          startExtension: start,
+          endExtension: end,
+        );
+        final p = plate(flanges: [f]);
+        final flat = p.flatPattern();
+        expect(flat.problems, isEmpty);
+        expect(flat.bends.single.length, closeTo(60 - 2 * inset, 1e-9));
+        checkSolid(p);
+        checkExact(p);
+        final folded = p.folded().bends.values.single.beyond.outline;
+        final xs = [for (final v in folded) v.x];
+        final wide = xs.reduce(math.max) - xs.reduce(math.min);
+        expect(wide, closeTo(60 - 2 * inset + start + end, 1e-9));
+        // The start of the flange is at the start of its edge.
+        final (lo, hi) = p.mesh().bounds;
+        expect(lo.y, closeTo(math.min(0, inset - start), 1e-6));
+        expect(hi.y, closeTo(math.max(60, 60 - inset + end), 1e-6));
+        // Its own sides can still bend, and be cut at an angle.
+        checkSolid(
+          plate(
+            flanges: [
+              f.copyWith(
+                startMiter: 0.2,
+                flanges: [
+                  const SheetFlange(edge: 1, length: 15),
+                  const SheetFlange(edge: 3, length: 15),
+                ],
+              ),
+            ],
+          ),
+        );
+        expect(SheetMetalPart.fromJson(p.toJson()).toJson(), p.toJson());
+      }
+    }
+  });
+
+  test('a bend that goes on past the ends of its edge', () {
+    for (final position in FlangePosition.values) {
+      final p = plate(
+        flanges: [
+          SheetFlange(
+            edge: 1,
+            length: 30,
+            position: position,
+            startInset: -4,
+            endInset: -6,
+          ),
+        ],
+      );
+      final flat = p.flatPattern();
+      expect(flat.problems, isEmpty);
+      expect(p.mesh(tolerance: 1e-4).isClosed, isTrue);
+      final (lo, hi) = p.mesh().bounds;
+      expect(lo.y, closeTo(-4, 1e-6));
+      expect(hi.y, closeTo(66, 1e-6));
+      checkExact(p);
+    }
+    // Also where a bend across the plate cuts the edge short.
+    final folded = plate(
+      flanges: [const SheetFlange(edge: 1, length: 20, startInset: -4)],
+    ).addFold(const SheetFold(edge: 3, distance: 40));
+    expect(folded.mesh().isClosed, isTrue);
   });
 
   test('a length from the inside faces', () {
@@ -592,7 +746,16 @@ void main() {
     fails(const SheetFlange(edge: 0, length: 20, angle: 4), '180');
     fails(const SheetFlange(edge: 0, length: 20, radius: -1), 'negative');
     fails(const SheetFlange(edge: 0, length: 20, allowance: 0), 'flat length');
-    fails(const SheetFlange(edge: 0, length: 20, startInset: -1), 'wider');
+    fails(
+      const SheetFlange(edge: 0, length: 20, jog: 10, startInset: -1),
+      'wider',
+    );
+    fails(const SheetFlange(edge: 0, length: 20, kFactor: 1.5), 'K-factor');
+    fails(
+      const SheetFlange(edge: 0, length: 20, radius: 1.5, radiusOutside: true),
+      'less than the thickness',
+    );
+    fails(const SheetFlange(edge: 0, length: 20, startExtension: -1), 'extend');
     fails(
       const SheetFlange(edge: 0, length: 20, startInset: 60, endInset: 40),
       'No room',

@@ -923,6 +923,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sheetEdgeOptions => 'Opções da aresta';
 
   @override
+  String get sheetRadiusType => 'Tipo de raio';
+
+  @override
+  String get sheetRadiusInside => 'Interno';
+
+  @override
+  String get sheetRadiusOutside => 'Externo';
+
+  @override
+  String get sheetAngleType => 'Tipo de ângulo';
+
+  @override
+  String get sheetAngleBend => 'Ângulo de dobra';
+
+  @override
+  String get sheetAngleIncluded => 'Ângulo entre as faces';
+
+  @override
+  String get sheetBendTangent => 'Tangente à dobra';
+
+  @override
+  String get sheetStartExtension => 'Extensão inicial';
+
+  @override
+  String get sheetEndExtension => 'Extensão final';
+
+  @override
+  String get sheetAsPart => 'Como a peça';
+
+  @override
   String get sheetAddEdge => 'Dobrar outra aresta';
 
   @override

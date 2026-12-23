@@ -933,6 +933,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sheetEdgeOptions => 'Параметры ребра';
 
   @override
+  String get sheetRadiusType => 'Тип радиуса';
+
+  @override
+  String get sheetRadiusInside => 'Внутренний';
+
+  @override
+  String get sheetRadiusOutside => 'Внешний';
+
+  @override
+  String get sheetAngleType => 'Тип угла';
+
+  @override
+  String get sheetAngleBend => 'Угол сгиба';
+
+  @override
+  String get sheetAngleIncluded => 'Угол между гранями';
+
+  @override
+  String get sheetBendTangent => 'По касательной к сгибу';
+
+  @override
+  String get sheetStartExtension => 'Расширение в начале';
+
+  @override
+  String get sheetEndExtension => 'Расширение в конце';
+
+  @override
+  String get sheetAsPart => 'Как у детали';
+
+  @override
   String get sheetAddEdge => 'Согнуть ещё одно ребро';
 
   @override

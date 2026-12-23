@@ -148,7 +148,9 @@ extension ProfiledPart on SheetMetalPart {
       final arc = next.radii[i];
       if (arc == null) {
         final line = f?.line;
-        return line == null || before.rounded(line) ? null : f!.radius;
+        return line == null || before.rounded(line)
+            ? null
+            : f!.insideRadius(thickness);
       }
       final outside = next.turns[i] > 0 != turned;
       final r = outside ? arc - thickness : arc;
@@ -197,6 +199,7 @@ extension ProfiledPart on SheetMetalPart {
         length: flat(i),
         angle: next.turns[bend].abs(),
         radius: inside[bend],
+        thickness: thickness,
         down: next.turns[bend] < 0,
         flanges: beyond < 0 || beyond >= n
             ? _joined(f.flanges, const [])
@@ -272,7 +275,7 @@ extension ProfiledPart on SheetMetalPart {
       final f = _driven(flanges)[run.lines[bend].id];
       final outside = run.turns[bend] > 0 != p.flip;
       before =
-          ((f?.radius ?? radius) + (outside ? thickness : 0)) *
+          ((f?.insideRadius(thickness) ?? radius) + (outside ? thickness : 0)) *
           math.tan(run.turns[bend].abs() / 2);
     }
     final b = CadBounds();

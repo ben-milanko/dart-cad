@@ -923,6 +923,36 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sheetEdgeOptions => 'Randopties';
 
   @override
+  String get sheetRadiusType => 'Soort radius';
+
+  @override
+  String get sheetRadiusInside => 'Binnen';
+
+  @override
+  String get sheetRadiusOutside => 'Buiten';
+
+  @override
+  String get sheetAngleType => 'Soort hoek';
+
+  @override
+  String get sheetAngleBend => 'Buighoek';
+
+  @override
+  String get sheetAngleIncluded => 'Ingesloten hoek';
+
+  @override
+  String get sheetBendTangent => 'Rakend aan buiging';
+
+  @override
+  String get sheetStartExtension => 'Verlenging begin';
+
+  @override
+  String get sheetEndExtension => 'Verlenging eind';
+
+  @override
+  String get sheetAsPart => 'Zoals het onderdeel';
+
+  @override
   String get sheetAddEdge => 'Nog een rand buigen';
 
   @override
