@@ -273,6 +273,25 @@ class SheetHistory {
 
   final List<SheetStep> steps;
 
+  /// The history of [SheetMetalPart.mirrored], step for step.
+  SheetHistory get mirrored => SheetHistory([
+    for (final s in steps)
+      SheetStep(
+        id: s.id,
+        shape: switch (s.shape) {
+          BaseShape(:final part) => BaseShape(part.mirrored),
+          FlangeShape(:final flange) => FlangeShape(flange.turnedOver),
+          FormShape(:final form) => FormShape(form.turnedOver),
+          HoleShape() || OtherShape() => s.shape,
+        },
+        on: s.on,
+        name: s.name,
+        suppressed: s.suppressed,
+        group: s.group,
+        sizes: s.sizes,
+      ),
+  ]);
+
   int indexOf(int id) => steps.indexWhere((s) => s.id == id);
 
   SheetStep step(int id) => steps[indexOf(id)];
