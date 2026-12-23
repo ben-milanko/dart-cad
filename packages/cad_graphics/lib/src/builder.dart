@@ -2061,8 +2061,22 @@ class CadDisplayListBuilder {
           }
           _partEdges = true;
         }
-        for (final e in block.entities) {
-          _entity(e, child);
+        final scan = spatial ? block.scan : null;
+        if (scan != null) {
+          final o = scan.origin;
+          _layers.add(layer);
+          _out.add(
+            CadScanSkin(
+              layer,
+              color,
+              scan,
+              m * CadMatrix.translation(o.x, o.y, o.z),
+            )..opacity = child.opacity,
+          );
+        } else {
+          for (final e in block.entities) {
+            _entity(e, child);
+          }
         }
         _partEdges = false;
         _ofPart = ofPart;
