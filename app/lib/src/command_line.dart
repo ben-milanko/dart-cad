@@ -442,6 +442,9 @@ class CommandLineState extends State<CommandLine> {
                                     : '${_c.commandPrompt}: ',
                                 prefixStyle: mono,
                               ),
+                              // Coming back from another window, one goes
+                              // on where one was.
+                              selectAllOnFocus: false,
                               onSubmitted: (v) => _submit(v),
                             ),
                           ),

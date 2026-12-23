@@ -76,6 +76,26 @@ void main() {
     expect((c.entities.last as CadCircle).radius, 2.5);
   });
 
+  testWidgets('what was typed is not selected when the keyboard comes back', (
+    t,
+  ) async {
+    await newDrawing(t);
+    final field = find.descendant(
+      of: find.byType(CommandLine),
+      matching: find.byType(TextField),
+    );
+    await t.tap(field);
+    await t.enterText(field, 'wxyz');
+    final text = t.widget<TextField>(field).controller!
+      ..selection = const TextSelection.collapsed(offset: 2);
+    final focus = t.widget<TextField>(field).focusNode!..unfocus();
+    await t.pump();
+    focus.requestFocus();
+    await t.pump();
+    expect(focus.hasFocus, isTrue);
+    expect(text.selection, const TextSelection.collapsed(offset: 2));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('typing on the drawing lands in the command line', (t) async {
     final c = await newDrawing(t);
     expect(find.text('Type a command'), findsOneWidget);

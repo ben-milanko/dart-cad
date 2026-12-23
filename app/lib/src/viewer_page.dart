@@ -295,6 +295,8 @@ class _ViewerPageState extends State<ViewerPage>
     _aids = SharedAids(_preferences);
     _dock = DockLayout(
       preferences: _preferences,
+      json: widget.session?.layout,
+      onSave: (json) => widget.session?.layout = json,
       defaults: const {
         DockSide.start: [
           ['history'],
@@ -515,8 +517,13 @@ class _ViewerPageState extends State<ViewerPage>
 
   @override
   void takeFocus() {
-    final focus = FocusManager.instance.primaryFocus?.context;
-    final here = focus != null && View.maybeOf(focus) == View.of(context);
+    final focus = FocusManager.instance.primaryFocus;
+    // A scope by itself takes no keys: nothing in this window had them yet.
+    final here =
+        focus != null &&
+        focus is! FocusScopeNode &&
+        focus.context != null &&
+        View.maybeOf(focus.context!) == View.of(context);
     if (!here && (ModalRoute.isCurrentOf(context) ?? true)) _focusTab();
   }
 
@@ -620,7 +627,10 @@ class _ViewerPageState extends State<ViewerPage>
           for (final tab in dirty) {
             if (!await _saveToClose(tab)) return false;
           }
-          return mounted;
+          if (!mounted) return false;
+          // Where they were saved, while there is time to keep it.
+          _remember();
+          return true;
       }
     } finally {
       _confirming = false;
@@ -3110,6 +3120,8 @@ class _ViewerPageState extends State<ViewerPage>
 
   @override
   void openPaths(List<String> paths) {
+    // It may be behind others, or in the Dock.
+    if (!isFront) widget.window?.activate();
     // The app was started with a file, which the system tells it of only now.
     if (_welcome case final tab? when tab.isPlaceholder) _tabs.remove([tab]);
     _welcome = null;
@@ -4381,7 +4393,7 @@ class _ViewerPageState extends State<ViewerPage>
       ],
     );
 
-    if (!compact || kIsWeb) {
+    if (!compact || kIsWeb || _desktop) {
       body = FileDropTarget(
         window: widget.window,
         onEntered: () => setState(() => _dragging = true),
