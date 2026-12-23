@@ -2464,4 +2464,21 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordNormal => 'Перпендикулярные концы';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count размера на листах больше не соответствуют модели. Они отмечены красным: перетащите их концы на нужные места.',
+      many:
+          '$count размеров на листах больше не соответствуют модели. Они отмечены красным: перетащите их концы на нужные места.',
+      few:
+          '$count размера на листах больше не соответствуют модели. Они отмечены красным: перетащите их концы на нужные места.',
+      one:
+          '$count размер на листе больше не соответствует модели. Он отмечен красным: перетащите его концы на нужные места.',
+    );
+    return '$_temp0';
+  }
 }

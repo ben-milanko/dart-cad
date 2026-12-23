@@ -2452,4 +2452,16 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordNormal => 'Dik uçlar';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Yerleşimlerdeki $count ölçü artık modele uymuyor. Kırmızıyla işaretlendiler: uçlarını doğru yere sürükleyin.',
+      one: 'Bir yerleşimdeki 1 ölçü artık modele uymuyor. Kırmızıyla işaretlendi: uçlarını doğru yere sürükleyin.',
+    );
+    return '$_temp0';
+  }
 }

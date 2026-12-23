@@ -712,5 +712,6 @@
   "keywordPath": "Pfad",
   "keywordSmooth": "Glatt",
   "keywordStraight": "Gerade",
-  "keywordNormal": "Rechtwinklige Enden"
+  "keywordNormal": "Rechtwinklige Enden",
+  "noteDimsLost": "{count, plural, =1{1 Bemaßung in einem Layout passt nicht mehr zum Modell. Sie ist rot markiert: Ziehen Sie ihre Enden an die richtige Stelle.} other{{count} Bemaßungen in Layouts passen nicht mehr zum Modell. Sie sind rot markiert: Ziehen Sie ihre Enden an die richtige Stelle.}}"
 }

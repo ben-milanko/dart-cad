@@ -712,5 +712,6 @@
   "keywordPath": "Jalur",
   "keywordSmooth": "Halus",
   "keywordStraight": "Lurus",
-  "keywordNormal": "Ujung tegak lurus"
+  "keywordNormal": "Ujung tegak lurus",
+  "noteDimsLost": "{count, plural, =1{1 dimensi pada tata letak tidak lagi cocok dengan model. Dimensi itu ditandai merah: seret ujungnya ke tempat yang benar.} other{{count} dimensi pada tata letak tidak lagi cocok dengan model. Semuanya ditandai merah: seret ujungnya ke tempat yang benar.}}"
 }

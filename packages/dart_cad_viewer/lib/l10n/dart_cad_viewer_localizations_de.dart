@@ -2495,4 +2495,16 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordNormal => 'Rechtwinklige Enden';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Bemaßungen in Layouts passen nicht mehr zum Modell. Sie sind rot markiert: Ziehen Sie ihre Enden an die richtige Stelle.',
+      one: '1 Bemaßung in einem Layout passt nicht mehr zum Modell. Sie ist rot markiert: Ziehen Sie ihre Enden an die richtige Stelle.',
+    );
+    return '$_temp0';
+  }
 }

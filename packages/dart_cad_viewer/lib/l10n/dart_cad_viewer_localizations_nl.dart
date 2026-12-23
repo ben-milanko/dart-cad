@@ -2493,4 +2493,16 @@ class DartCadViewerLocalizationsNl extends DartCadViewerLocalizations {
 
   @override
   String get keywordNormal => 'Haakse uiteinden';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count maten op lay-outs kloppen niet meer met het model. Ze zijn rood gemarkeerd: sleep de uiteinden naar de juiste plek.',
+      one: '1 maat op een lay-out klopt niet meer met het model. Die is rood gemarkeerd: sleep de uiteinden naar de juiste plek.',
+    );
+    return '$_temp0';
+  }
 }

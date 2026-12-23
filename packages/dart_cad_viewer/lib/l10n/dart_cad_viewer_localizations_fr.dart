@@ -2520,4 +2520,16 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordNormal => 'Extrémités perpendiculaires';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count cotes de présentations ne correspondent plus au modèle. Elles sont marquées en rouge : faites glisser leurs extrémités au bon endroit.',
+      one: '1 cote d\'une présentation ne correspond plus au modèle. Elle est marquée en rouge : faites glisser ses extrémités au bon endroit.',
+    );
+    return '$_temp0';
+  }
 }

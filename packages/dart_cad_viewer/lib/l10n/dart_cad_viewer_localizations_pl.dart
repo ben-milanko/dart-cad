@@ -2467,4 +2467,21 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordNormal => 'Prostopadłe końce';
+
+  @override
+  String noteDimsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count wymiaru na układach nie pasuje już do modelu. Są oznaczone na czerwono: przeciągnij ich końce we właściwe miejsce.',
+      many:
+          '$count wymiarów na układach nie pasuje już do modelu. Są oznaczone na czerwono: przeciągnij ich końce we właściwe miejsce.',
+      few:
+          '$count wymiary na układach nie pasują już do modelu. Są oznaczone na czerwono: przeciągnij ich końce we właściwe miejsce.',
+      one:
+          '$count wymiar na układzie nie pasuje już do modelu. Jest oznaczony na czerwono: przeciągnij jego końce we właściwe miejsce.',
+    );
+    return '$_temp0';
+  }
 }
