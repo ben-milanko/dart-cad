@@ -2157,6 +2157,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ribbonNavigate => 'تنقل';
 
   @override
+  String get ribbonViews2d => 'مساقط ثنائية الأبعاد';
+
+  @override
   String get ribbonViewports => 'إطارات العرض';
 
   @override
@@ -2443,4 +2446,61 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ribbonScans => 'عمليات المسح ثلاثية الأبعاد';
+
+  @override
+  String get agents => 'وكلاء الذكاء الاصطناعي (MCP)';
+
+  @override
+  String get agentsAllow => 'السماح للوكلاء على هذا الكمبيوتر باستخدام DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'لا يمكن الاتصال إلا للبرامج الموجودة على هذا الكمبيوتر التي لديها المفتاح. يسألك DartCAD قبل أن يستبدل وكيل ملفًا.';
+
+  @override
+  String get agentsConnect =>
+      'لتوصيل Claude Code، شغّل هذا الأمر مرة واحدة في الطرفية:';
+
+  @override
+  String get agentsCopy => 'نسخ الأمر';
+
+  @override
+  String get agentsNewKey => 'مفتاح جديد';
+
+  @override
+  String agentsFailed(String error) {
+    return 'لا يمكن للوكلاء الاتصال: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'هل تسمح للوكيل باستبدال هذا الملف؟';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'يريد وكيل الحفظ فوق $path. سيُفقد المحتوى الحالي للملف.';
+  }
+
+  @override
+  String get viewportOtherView => 'منظر آخر';
+
+  @override
+  String get viewportCurrentView => 'المنظر ثلاثي الأبعاد الحالي';
+
+  @override
+  String get viewportsFilter => 'ابحث عن إطار عرض';
+
+  @override
+  String get viewportsNone => 'لا توجد إطارات عرض في هذا التخطيط بعد.';
+
+  @override
+  String get viewportsNoMatch => 'لا يوجد إطار عرض مطابق.';
+
+  @override
+  String get viewportsOnLayout => 'افتح تخطيطًا لعرض إطارات العرض فيه.';
+
+  @override
+  String get viewportShowAll => 'إظهار النموذج كاملًا';
+
+  @override
+  String get viewportWorkInside => 'العمل في الداخل';
 }

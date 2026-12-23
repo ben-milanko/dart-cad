@@ -508,6 +508,7 @@ class CadViewport extends CadEntity {
     this.locked = false,
     this.style = CadViewStyle.wireframe,
     this.boundary,
+    this.name = '',
   });
 
   /// Whether [e] is of a kind that can be the [boundary] of a viewport.
@@ -583,6 +584,9 @@ class CadViewport extends CadEntity {
   /// belongs to the viewport, so the layout doesn't list it as well.
   final CadEntity? boundary;
 
+  /// What the user calls it, to find it in a list; empty for nothing.
+  final String name;
+
   /// This viewport cut to [shape], or to a rectangle for null. Its window
   /// stays as it is.
   CadViewport withBoundary(CadEntity? shape) => CadViewport(
@@ -600,6 +604,7 @@ class CadViewport extends CadEntity {
     locked: locked,
     style: style,
     boundary: shape,
+    name: name,
   );
 
   /// Paper units per model unit.

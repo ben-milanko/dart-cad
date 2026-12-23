@@ -2061,6 +2061,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ribbonNavigate => '导航';
 
   @override
+  String get ribbonViews2d => '二维视图';
+
+  @override
   String get ribbonViewports => '视口';
 
   @override
@@ -2343,6 +2346,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ribbonScans => '三维扫描';
+
+  @override
+  String get agents => 'AI 智能体 (MCP)';
+
+  @override
+  String get agentsAllow => '允许此计算机上的智能体使用 DartCAD';
+
+  @override
+  String get agentsAbout => '只有此计算机上持有密钥的程序才能连接。智能体替换文件之前，DartCAD 会先询问您。';
+
+  @override
+  String get agentsConnect => '要连接 Claude Code，请在终端中运行一次此命令：';
+
+  @override
+  String get agentsCopy => '复制命令';
+
+  @override
+  String get agentsNewKey => '新密钥';
+
+  @override
+  String agentsFailed(String error) {
+    return '智能体无法连接：$error';
+  }
+
+  @override
+  String get agentsReplaceTitle => '允许智能体替换此文件吗？';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return '智能体想要覆盖保存 $path。文件的当前内容将会丢失。';
+  }
+
+  @override
+  String get viewportOtherView => '其他视图';
+
+  @override
+  String get viewportCurrentView => '当前三维视图';
+
+  @override
+  String get viewportsFilter => '查找视口';
+
+  @override
+  String get viewportsNone => '此布局还没有视口。';
+
+  @override
+  String get viewportsNoMatch => '没有匹配的视口。';
+
+  @override
+  String get viewportsOnLayout => '打开布局以查看其视口。';
+
+  @override
+  String get viewportShowAll => '显示整个模型';
+
+  @override
+  String get viewportWorkInside => '在其中工作';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4398,6 +4456,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ribbonNavigate => '導覽';
 
   @override
+  String get ribbonViews2d => '2D 視圖';
+
+  @override
   String get ribbonViewports => '視埠';
 
   @override
@@ -4680,4 +4741,59 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ribbonScans => '3D 掃描';
+
+  @override
+  String get agents => 'AI 代理程式 (MCP)';
+
+  @override
+  String get agentsAllow => '允許這部電腦上的代理程式使用 DartCAD';
+
+  @override
+  String get agentsAbout => '只有這部電腦上持有金鑰的程式才能連線。代理程式取代檔案之前，DartCAD 會先詢問您。';
+
+  @override
+  String get agentsConnect => '若要連接 Claude Code，請在終端機中執行一次此指令：';
+
+  @override
+  String get agentsCopy => '複製指令';
+
+  @override
+  String get agentsNewKey => '新金鑰';
+
+  @override
+  String agentsFailed(String error) {
+    return '代理程式無法連線：$error';
+  }
+
+  @override
+  String get agentsReplaceTitle => '允許代理程式取代此檔案嗎？';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return '代理程式想要覆寫 $path。檔案目前的內容將會遺失。';
+  }
+
+  @override
+  String get viewportOtherView => '其他視圖';
+
+  @override
+  String get viewportCurrentView => '目前的 3D 視圖';
+
+  @override
+  String get viewportsFilter => '尋找視埠';
+
+  @override
+  String get viewportsNone => '此配置還沒有視埠。';
+
+  @override
+  String get viewportsNoMatch => '沒有符合的視埠。';
+
+  @override
+  String get viewportsOnLayout => '開啟配置以檢視其視埠。';
+
+  @override
+  String get viewportShowAll => '顯示整個模型';
+
+  @override
+  String get viewportWorkInside => '在其中工作';
 }

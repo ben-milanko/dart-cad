@@ -2197,6 +2197,151 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
     return '失去配合关系的零件：$countString';
   }
+
+  @override
+  String get commandViewportSettings => '视口设置';
+
+  @override
+  String get helpVpset => '视口的名称、比例、视图和锁定';
+
+  @override
+  String get promptViewportSetting => '要更改的内容';
+
+  @override
+  String get promptViewportName => '视口名称';
+
+  @override
+  String get promptViewportScale => '比例，例如 1:50';
+
+  @override
+  String get promptViewportView => '从哪个方向查看';
+
+  @override
+  String get noteViewportLocked => '视口已锁定。请解锁后再更改比例或视图。';
+
+  @override
+  String get keywordOn => '开';
+
+  @override
+  String get keywordUnlock => '解锁';
+
+  @override
+  String get viewCurrent => '当前三维视图';
+
+  @override
+  String get viewTop => '俯视';
+
+  @override
+  String get viewBottom => '仰视';
+
+  @override
+  String get viewFront => '主视';
+
+  @override
+  String get viewBack => '后视';
+
+  @override
+  String get viewLeft => '左视';
+
+  @override
+  String get viewRight => '右视';
+
+  @override
+  String get viewSouthwest => '西南等轴测';
+
+  @override
+  String get viewSoutheast => '东南等轴测';
+
+  @override
+  String get viewNortheast => '东北等轴测';
+
+  @override
+  String get viewNorthwest => '西北等轴测';
+
+  @override
+  String get commandViewBase => '二维视图';
+
+  @override
+  String get commandViewProj => '投影视图';
+
+  @override
+  String get commandFlatshot => '平面线条';
+
+  @override
+  String get helpViewBase => '从一侧绘制三维零件，再绘制相邻各侧';
+
+  @override
+  String get helpViewProj => '绘制二维视图的相邻各侧';
+
+  @override
+  String get helpFlatshot => '按当前所见将三维零件绘制为普通线条';
+
+  @override
+  String get promptSelectParts => '选择三维零件，或按 Enter 选择整个模型';
+
+  @override
+  String get promptViewSide => '选择观察的一侧';
+
+  @override
+  String promptViewScale(String scale) {
+    return '指定视图比例，例如 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => '选择二维视图';
+
+  @override
+  String get promptViewPosition => '指定视图位置';
+
+  @override
+  String get promptProjectedView => '指定投影视图的位置，或按 Enter 结束';
+
+  @override
+  String get noteNoParts => '没有可绘制的三维零件';
+
+  @override
+  String get noteHiddenLinesOn => '将显示隐藏线';
+
+  @override
+  String get noteHiddenLinesOff => '不显示隐藏线';
+
+  @override
+  String get noteTangentLinesOn => '将显示相切线';
+
+  @override
+  String get noteTangentLinesOff => '不显示相切线';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text 不是比例';
+  }
+
+  @override
+  String get keywordOrientation => '方向';
+
+  @override
+  String get keywordHidden => '隐藏线';
+
+  @override
+  String get keywordTangent => '相切线';
+
+  @override
+  String get keywordThirdAngle => '第三角';
+
+  @override
+  String get keywordFirstAngle => '第一角';
+
+  @override
+  String get keywordSwIso => '西南等轴测';
+
+  @override
+  String get keywordSeIso => '东南等轴测';
+
+  @override
+  String get keywordNeIso => '东北等轴测';
+
+  @override
+  String get keywordNwIso => '西北等轴测';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4388,4 +4533,149 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
     return '失去配合關係的零件：$countString';
   }
+
+  @override
+  String get commandViewportSettings => '視埠設定';
+
+  @override
+  String get helpVpset => '視埠的名稱、比例、視圖和鎖定';
+
+  @override
+  String get promptViewportSetting => '要變更的內容';
+
+  @override
+  String get promptViewportName => '視埠名稱';
+
+  @override
+  String get promptViewportScale => '比例，例如 1:50';
+
+  @override
+  String get promptViewportView => '從哪個方向檢視';
+
+  @override
+  String get noteViewportLocked => '視埠已鎖定。請解鎖後再變更比例或視圖。';
+
+  @override
+  String get keywordOn => '開';
+
+  @override
+  String get keywordUnlock => '解鎖';
+
+  @override
+  String get viewCurrent => '目前的 3D 視圖';
+
+  @override
+  String get viewTop => '上視';
+
+  @override
+  String get viewBottom => '仰視';
+
+  @override
+  String get viewFront => '前視';
+
+  @override
+  String get viewBack => '後視';
+
+  @override
+  String get viewLeft => '左視';
+
+  @override
+  String get viewRight => '右視';
+
+  @override
+  String get viewSouthwest => '西南等角';
+
+  @override
+  String get viewSoutheast => '東南等角';
+
+  @override
+  String get viewNortheast => '東北等角';
+
+  @override
+  String get viewNorthwest => '西北等角';
+
+  @override
+  String get commandViewBase => '2D 視圖';
+
+  @override
+  String get commandViewProj => '投影視圖';
+
+  @override
+  String get commandFlatshot => '平面線條';
+
+  @override
+  String get helpViewBase => '從一側繪製 3D 零件，再繪製相鄰各側';
+
+  @override
+  String get helpViewProj => '繪製 2D 視圖的相鄰各側';
+
+  @override
+  String get helpFlatshot => '依目前所見將 3D 零件繪製為一般線條';
+
+  @override
+  String get promptSelectParts => '選取 3D 零件，或按 Enter 選取整個模型';
+
+  @override
+  String get promptViewSide => '選擇觀看的一側';
+
+  @override
+  String promptViewScale(String scale) {
+    return '指定視圖比例，例如 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => '選取 2D 視圖';
+
+  @override
+  String get promptViewPosition => '指定視圖位置';
+
+  @override
+  String get promptProjectedView => '指定投影視圖的位置，或按 Enter 結束';
+
+  @override
+  String get noteNoParts => '沒有可繪製的 3D 零件';
+
+  @override
+  String get noteHiddenLinesOn => '將顯示隱藏線';
+
+  @override
+  String get noteHiddenLinesOff => '不顯示隱藏線';
+
+  @override
+  String get noteTangentLinesOn => '將顯示相切線';
+
+  @override
+  String get noteTangentLinesOff => '不顯示相切線';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text 不是比例';
+  }
+
+  @override
+  String get keywordOrientation => '方向';
+
+  @override
+  String get keywordHidden => '隱藏線';
+
+  @override
+  String get keywordTangent => '相切線';
+
+  @override
+  String get keywordThirdAngle => '第三角';
+
+  @override
+  String get keywordFirstAngle => '第一角';
+
+  @override
+  String get keywordSwIso => '西南等角';
+
+  @override
+  String get keywordSeIso => '東南等角';
+
+  @override
+  String get keywordNeIso => '東北等角';
+
+  @override
+  String get keywordNwIso => '西北等角';
 }

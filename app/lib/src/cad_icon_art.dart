@@ -583,6 +583,26 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..dashes(4, 27, 4, 5)
         ..fill([16, 5, 28, 15, 22, 27, 8, 25, 5, 13], _blue, 0.25)
         ..shape([16, 5, 28, 15, 22, 27, 8, 25, 5, 13], _blue);
+    case CadGlyph.viewportPanel:
+      p
+        ..shape([3, 5, 29, 5, 29, 27, 3, 27], _soft)
+        ..line([7, 11, 13, 11], _blue)
+        ..line([7, 16, 13, 16], _blue)
+        ..line([7, 21, 13, 21], _blue)
+        ..fill([17, 9, 26, 9, 26, 15, 17, 15], _blue, 0.25)
+        ..shape([17, 9, 26, 9, 26, 15, 17, 15], _blue)
+        ..shape([17, 18, 26, 18, 26, 24, 17, 24], _blue);
+    case CadGlyph.viewportSettings:
+      p
+        ..fill([4, 5, 28, 5, 28, 19, 4, 19], _blue, 0.25)
+        ..shape([4, 5, 28, 5, 28, 19, 4, 19], _blue)
+        ..line([4, 25, 28, 25])
+        ..node(20, 25);
+      if (p.big) {
+        p
+          ..line([8, 14, 20, 14], _soft)
+          ..line([8, 10, 16, 10], _soft);
+      }
     case CadGlyph.modelSpace:
       p
         ..shape([3, 5, 29, 5, 29, 27, 3, 27], _soft)
@@ -1260,6 +1280,24 @@ void paintGlyph(CadGlyph glyph, IconPen p) {
         ..line([7, 9, 7, 17, 14, 17], _blue)
         ..cube(22, 13, 4, 4, edges: null);
       if (p.big) p.line([7, 22, 14, 22], _orange);
+    case CadGlyph.viewBase:
+      p
+        ..cube(10, 11, 7, 7)
+        ..shape([17, 18, 30, 18, 30, 29, 17, 29])
+        ..line([17, 24, 24, 24, 24, 18], _blue);
+    case CadGlyph.viewProjected:
+      p
+        ..shape([3, 17, 14, 17, 14, 28, 3, 28])
+        ..line([3, 23, 9, 23, 9, 17], _blue)
+        ..shape([21, 17, 29, 17, 29, 28, 21, 28])
+        ..shape([3, 4, 14, 4, 14, 10, 3, 10])
+        ..line([14, 22, 21, 22], _orange)
+        ..line([8, 17, 8, 10], _orange);
+    case CadGlyph.flatLines:
+      p
+        ..cube(16, 9, 7, 6)
+        ..arrow(16, 17, 16, 23, _orange)
+        ..line([4, 28, 28, 28], _blue, 3);
     case CadGlyph.exportStep:
       p
         ..cube(12, 15, 9, 10)

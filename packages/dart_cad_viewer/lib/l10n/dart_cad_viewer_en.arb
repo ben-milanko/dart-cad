@@ -2991,5 +2991,203 @@
         "format": "decimalPattern"
       }
     }
+  },
+  "commandViewportSettings": "Viewport settings",
+  "@commandViewportSettings": {
+    "description": "Name of the VPSET command, which changes the name, scale, view and lock of a viewport, and of that edit after \"Undo\"."
+  },
+  "helpVpset": "Name, scale, view and lock of a viewport",
+  "@helpVpset": {
+    "description": "Command help: VPSET."
+  },
+  "promptViewportSetting": "What to change",
+  "@promptViewportSetting": {
+    "description": "VPSET: choose which setting of the viewport to change."
+  },
+  "promptViewportName": "Name of the viewport",
+  "@promptViewportName": {
+    "description": "VPSET: type a name for the viewport."
+  },
+  "promptViewportScale": "Scale, such as 1:50",
+  "@promptViewportScale": {
+    "description": "VPSET: type the scale of the viewport."
+  },
+  "promptViewportView": "Where to look from",
+  "@promptViewportView": {
+    "description": "VPSET: choose the side the viewport shows the model from."
+  },
+  "noteViewportLocked": "The viewport is locked. Unlock it to change its scale or view.",
+  "@noteViewportLocked": {
+    "description": "Command history when VPSET is to change what a locked viewport shows."
+  },
+  "keywordOn": "On",
+  "@keywordOn": {
+    "description": "Option of VPSET: shows the model in the viewport again. Typed as ON."
+  },
+  "keywordUnlock": "Unlock",
+  "@keywordUnlock": {
+    "description": "Option of VPSET: lets the view in the viewport change again. Typed as U."
+  },
+  "viewCurrent": "Current 3D view",
+  "@viewCurrent": {
+    "description": "Option of VPSET: the view that model space was last turned to. Typed as C."
+  },
+  "viewTop": "Top",
+  "@viewTop": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewBottom": "Bottom",
+  "@viewBottom": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewFront": "Front",
+  "@viewFront": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewBack": "Back",
+  "@viewBack": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewLeft": "Left",
+  "@viewLeft": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewRight": "Right",
+  "@viewRight": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewSouthwest": "Southwest isometric",
+  "@viewSouthwest": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewSoutheast": "Southeast isometric",
+  "@viewSoutheast": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewNortheast": "Northeast isometric",
+  "@viewNortheast": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "viewNorthwest": "Northwest isometric",
+  "@viewNorthwest": {
+    "description": "Option of VPSET and VIEWBASE: where to look at the model from."
+  },
+  "commandViewBase": "2D view",
+  "@commandViewBase": {
+    "description": "Name of the VIEWBASE command, which draws 3D parts as a 2D view on the drawing."
+  },
+  "commandViewProj": "Projected view",
+  "@commandViewProj": {
+    "description": "Name of the VIEWPROJ command: another side of the parts, drawn beside a 2D view."
+  },
+  "commandFlatshot": "Flat lines",
+  "@commandFlatshot": {
+    "description": "Name of the FLATSHOT command: 3D parts drawn as plain 2D lines."
+  },
+  "helpViewBase": "Draw 3D parts from one side, then the sides next to it",
+  "@helpViewBase": {
+    "description": "Command list: what VIEWBASE does."
+  },
+  "helpViewProj": "Draw the sides next to a 2D view",
+  "@helpViewProj": {
+    "description": "Command list: what VIEWPROJ does."
+  },
+  "helpFlatshot": "Draw 3D parts as seen now, as plain lines",
+  "@helpFlatshot": {
+    "description": "Command list: what FLATSHOT does."
+  },
+  "promptSelectParts": "Select 3D parts, or press Enter for the whole model",
+  "@promptSelectParts": {
+    "description": "Command prompt (VIEWBASE, FLATSHOT)."
+  },
+  "promptViewSide": "Choose the side to look at",
+  "@promptViewSide": {
+    "description": "Command prompt (VIEWBASE): the options are Front, Top, Left and so on."
+  },
+  "promptViewScale": "Specify scale of the view, such as 1:10 <{scale}>",
+  "@promptViewScale": {
+    "description": "Command prompt (VIEWBASE). The value in <> is what Enter accepts.",
+    "placeholders": {
+      "scale": {
+        "type": "String"
+      }
+    }
+  },
+  "promptSelectView": "Select a 2D view",
+  "@promptSelectView": {
+    "description": "Command prompt (VIEWPROJ): the view to draw other sides beside."
+  },
+  "promptViewPosition": "Specify position of the view",
+  "@promptViewPosition": {
+    "description": "Command prompt (VIEWBASE, FLATSHOT)."
+  },
+  "promptProjectedView": "Specify position of a projected view, or press Enter to finish",
+  "@promptProjectedView": {
+    "description": "Command prompt (VIEWBASE, VIEWPROJ). A projected view is another side of the same parts, in line with the first view."
+  },
+  "noteNoParts": "There are no 3D parts to draw",
+  "@noteNoParts": {
+    "description": "Command note (VIEWBASE, VIEWPROJ, FLATSHOT)."
+  },
+  "noteHiddenLinesOn": "Hidden lines will show",
+  "@noteHiddenLinesOn": {
+    "description": "Command note (VIEWBASE): lines behind other parts are drawn dashed."
+  },
+  "noteHiddenLinesOff": "Hidden lines won't show",
+  "@noteHiddenLinesOff": {
+    "description": "Command note (VIEWBASE)."
+  },
+  "noteTangentLinesOn": "Tangent lines will show",
+  "@noteTangentLinesOn": {
+    "description": "Command note (VIEWBASE): lines where a flat side runs smoothly into a bend."
+  },
+  "noteTangentLinesOff": "Tangent lines won't show",
+  "@noteTangentLinesOff": {
+    "description": "Command note (VIEWBASE)."
+  },
+  "noteNotAScale": "{text} is not a scale",
+  "@noteNotAScale": {
+    "description": "Command note: what was typed, such as \"abc\", when a scale like 1:10 was asked for.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "keywordOrientation": "Orientation",
+  "@keywordOrientation": {
+    "description": "Command option (VIEWBASE): choose the side to look at."
+  },
+  "keywordHidden": "Hidden lines",
+  "@keywordHidden": {
+    "description": "Command option (VIEWBASE): show or leave out lines behind something."
+  },
+  "keywordTangent": "Tangent lines",
+  "@keywordTangent": {
+    "description": "Command option (VIEWBASE): show or leave out lines where a flat side runs smoothly into a bend."
+  },
+  "keywordThirdAngle": "Third angle",
+  "@keywordThirdAngle": {
+    "description": "Command option (VIEWBASE): third angle projection, where the view on the right shows the right side."
+  },
+  "keywordFirstAngle": "First angle",
+  "@keywordFirstAngle": {
+    "description": "Command option (VIEWBASE): first angle projection, where the view on the right shows the left side."
+  },
+  "keywordSwIso": "SW isometric",
+  "@keywordSwIso": {
+    "description": "Command option: a part seen from above and the south-west."
+  },
+  "keywordSeIso": "SE isometric",
+  "@keywordSeIso": {
+    "description": "Command option: a part seen from above and the south-east."
+  },
+  "keywordNeIso": "NE isometric",
+  "@keywordNeIso": {
+    "description": "Command option: a part seen from above and the north-east."
+  },
+  "keywordNwIso": "NW isometric",
+  "@keywordNwIso": {
+    "description": "Command option: a part seen from above and the north-west."
   }
 }

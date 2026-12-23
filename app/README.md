@@ -176,7 +176,8 @@ Points can be clicked or typed: `x,y`, `@dx,dy` (relative), `d<angle` and
 - Type `BOX`, `WEDGE`, `CYLINDER` (`CYL`), `CONE`, `SPHERE` or `TORUS`, or
   open Solids on the ribbon's 3D tab (`3D`). Each new solid is placed beside the
   others.
-- Or make a solid from closed outlines, right in the drawing. Outlines inside
+- Or make a solid from closed outlines, right in the drawing. They can have
+  lines, arcs, splines and arcs of ellipses that meet end to end. Outlines inside
   another are holes, each outline makes a part of its own, and what was drawn
   stays:
   - `EXTRUDE` (`EXT`) raises them. Taper leans the sides inwards, or outwards
@@ -444,6 +445,22 @@ the edges and holes they measure, your own included. The views keep their
 place and scale, so a part that grows a lot can need its views moved apart.
 A new hole or flange shows but gets no dimensions by itself. In a DGN file,
 which can't hold parts, the drawing stays as it is.
+
+## AI agents
+
+An AI agent on the same computer, such as Claude Code, can draw with you over
+MCP. Choose AI agents (MCP) in the File menu and turn it on, then run the
+command it shows once in a terminal to tell Claude Code about the app. On
+desktop only.
+
+- An agent can list and run every command, answering its prompts as you would
+  by typing, and gets back what was added, changed or refused. It can read the
+  objects of the drawing with their sizes, and look at the drawing or the whole
+  window.
+- What it does shows in the window as it happens, and is undone as usual.
+- It is off until you turn it on, takes connections from this computer only,
+  and needs the key in that command. New key shuts out whoever had the old one.
+- Before an agent replaces a file, the app asks you. An agent can't answer that.
 
 ## Languages
 

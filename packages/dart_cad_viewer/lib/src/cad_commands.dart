@@ -27,6 +27,7 @@ part 'cad_commands_paste.dart';
 part 'cad_commands_scan.dart';
 part 'cad_commands_solid.dart';
 part 'cad_commands_space.dart';
+part 'cad_commands_view.dart';
 part 'cad_commands_viewport.dart';
 
 CadVec3 _v(Offset p) => CadVec3(p.dx, p.dy);
@@ -306,11 +307,18 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'UNI' || 'UNION' => CombineSolidsCommand(c, SolidKind.union),
       'SU' || 'SUBTRACT' => CombineSolidsCommand(c, SolidKind.subtraction),
       'IN' || 'INTERSECT' => CombineSolidsCommand(c, SolidKind.intersection),
+      'VIEWBASE' => ModelViewCommand.base(c),
+      'VIEWPROJ' => ModelViewCommand.beside(c),
+      'FSHOT' || 'FLATSHOT' => ModelViewCommand.flat(c),
       'SCANALIGN' => ScanAlignCommand(c),
       'SCANSLICE' => ScanSliceCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
       'VPCLIP' => ViewportClipCommand(c),
+      'VPSET' => ViewportSetCommand(c),
+      'VPNAME' => ViewportSetCommand.name(c),
+      'VPSCALE' => ViewportSetCommand.scale(c),
+      'VPVIEW' => ViewportSetCommand.view(c),
       'SELECTSIMILAR' => SelectSimilarCommand(c),
       'ISOLATEOBJECTS' || 'ISOLATE' => HideCommand(c, isolate: true),
       'HIDEOBJECTS' => HideCommand(c),
@@ -357,6 +365,7 @@ const commandHelp = <(String, String, String)>[
   ('HATCH', 'H', 'Fill an area or closed objects'),
   ('MVIEW', 'MV', 'Show the model on a layout, in a viewport'),
   ('VPCLIP', '', 'Cut a viewport to another shape'),
+  ('VPSET', '', 'Name, scale, view and lock of a viewport'),
   ('STRETCH', 'S', 'Stretch the points inside a crossing window'),
   ('MATCHPROP', 'MA', 'Copy properties from one object to others'),
   ('PEDIT', 'PE', 'Edit a polyline: join, width, corners, curves'),
@@ -406,6 +415,9 @@ const commandHelp = <(String, String, String)>[
   ('AREA', 'AA', 'Measure an area and its perimeter'),
   ('OVERKILL', 'OV', 'Remove duplicate and overlapping objects'),
   ('PURGE', 'PU', 'Remove blocks, layers and styles that nothing uses'),
+  ('VIEWBASE', '', 'Draw 3D parts from one side, then the sides next to it'),
+  ('VIEWPROJ', '', 'Draw the sides next to a 2D view'),
+  ('FLATSHOT', 'FSHOT', 'Draw 3D parts as seen now, as plain lines'),
   ('EXTRUDE', 'EXT', 'Make a solid by raising an outline'),
   ('REVOLVE', 'REV', 'Make a solid by turning an outline about an axis'),
   ('SWEEP', '', 'Make a solid by taking an outline along a path'),
