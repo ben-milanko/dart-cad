@@ -42,6 +42,9 @@ CadDrawing _drawing(List<CadBlock> blocks, List<CadEntity> entities) =>
       (name) => block ?? d.block(name),
     ).bounds;
 
+PlacedSolids _solids(CadDrawing d, CadEntity e) =>
+    PlacedDesign.of(d, e as CadInsert)! as PlacedSolids;
+
 void _same(CadVec3 a, CadVec3 b) =>
     expect((a - b).length, lessThan(1e-6), reason: '$a is not $b');
 
@@ -95,9 +98,7 @@ void main() {
         ),
       ],
     );
-    final [a, b] = [
-      for (final e in d.modelSpace) PlacedSolids.of(d, e as CadInsert)!,
-    ];
+    final [a, b] = [for (final e in d.modelSpace) _solids(d, e)];
     expect(a.seenFrom(a), same(a.solids));
     // B drawn in A's block, and placed by A's insert, is where it was.
     final source = PartSource.solids(b.seenFrom(a)).copyWith(frame: turned);
@@ -111,7 +112,7 @@ void main() {
     _same(hi, wasHi);
   });
 
-  test('what is no part of solids, or is placed in another way', () {
+  test('what is no part to combine, or is placed in another way', () {
     final sheet = PartSource.sheetMetal(
       SheetMetalPart(outline: rectangleLoop(0, 0, 40, 30), thickness: 1),
     ).block('S')!;
@@ -126,14 +127,27 @@ void main() {
             '{"dartcad":1,"id":"x","kind":"solids","units":"millimeters",'
             '"data":{"solids":[1]}}',
       ),
+      CadBlock(
+        'FLAT',
+        source:
+            '{"dartcad":1,"id":"x","kind":"sheetMetal","units":"millimeters",'
+            '"data":{"version":1,"thickness":0,"radius":1,"rule":{"type":"k","k":0.4},'
+            '"outline":[],"holes":[],"flanges":[]}}',
+      ),
+      CadBlock(
+        'LATER',
+        source:
+            '{"dartcad":1,"id":"x","kind":"sheetMetal","units":"millimeters",'
+            '"data":{"version":9}}',
+      ),
     ], const []);
-    PlacedSolids? of(
+    PlacedDesign? of(
       String block, {
       CadVec3 scale = const CadVec3(1, 1, 1),
       int columns = 1,
       int rows = 1,
       List<CadVec3> clip = const [],
-    }) => PlacedSolids.of(
+    }) => PlacedDesign.of(
       d,
       CadInsert(
         _p,
@@ -146,9 +160,18 @@ void main() {
       ),
     );
     expect(of('A'), isNotNull);
-    for (final name in ['NONE', 'S', 'PLAIN', 'BROKEN', 'MISSING']) {
+    for (final name in [
+      'NONE',
+      'PLAIN',
+      'BROKEN',
+      'FLAT',
+      'LATER',
+      'MISSING',
+    ]) {
       expect(of(name), isNull, reason: name);
     }
+    expect(of('S'), isA<PlacedSheet>());
+    expect(of('S', columns: 2), isNull);
     expect(of('A', scale: const CadVec3(-1, 1, 1)), isNull);
     expect(of('A', scale: const CadVec3(1, 2, 1)), isNull);
     expect(of('A', scale: const CadVec3(1, 1, 2)), isNull);
@@ -170,9 +193,7 @@ void main() {
         CadInsert(_p, block: 'C', position: CadVec3(102, 0)),
       ],
     );
-    final [a, b, c] = [
-      for (final e in d.modelSpace) PlacedSolids.of(d, e as CadInsert)!,
-    ];
+    final [a, b, c] = [for (final e in d.modelSpace) _solids(d, e)];
     double volume(PartSource s) => s.solids!.single.volume;
 
     test('a union keeps the first part', () {
@@ -201,6 +222,84 @@ void main() {
       expect(
         combineParts(SolidKind.subtraction, [a], tools: [a]).mesh,
         throwsA(isA<SolidException>()),
+      );
+    });
+  });
+
+  group('cutting sheet metal', () {
+    CadDrawing plate(List<SheetFlange> flanges) => _drawing(
+      [
+        PartSource.sheetMetal(
+          SheetMetalPart(
+            outline: rectangleLoop(0, 0, 40, 30),
+            thickness: 1,
+            flanges: flanges,
+          ),
+          id: 'S',
+        ).copyWith(name: 'Plate').block('S')!,
+        _part('A', [_box(4, 5, 10)]),
+        _part('B', [_box(2, 2, 2), _box(2, 2, 2, at: const CadVec3(5, 0))]),
+      ],
+      const [
+        CadInsert(
+          _p,
+          block: 'S',
+          position: CadVec3(100, 0, 7),
+          scale: CadVec3(2, 2, 2),
+        ),
+        CadInsert(_p, block: 'A', position: CadVec3(120, 20, 3)),
+        CadInsert(_p, block: 'B', position: CadVec3(140, 20, 7)),
+        CadInsert(_p, block: 'A', position: CadVec3(-50, 0)),
+      ],
+    );
+
+    test('adds a step for each part cut away', () {
+      final d = plate(const []);
+      final [s, a, b, _] = d.modelSpace;
+      final sheet = PlacedDesign.of(d, s as CadInsert)! as PlacedSheet;
+      final made = cutSheetPart(sheet, [_solids(d, a), _solids(d, b)]);
+      expect(made.id, 'S');
+      expect(made.name, 'Plate');
+      expect(made.kind, PartSource.sheetMetalKind);
+      expect(made.sheetHistory!.steps, hasLength(3));
+      final flat = made.sheetMetal!.flatPattern();
+      // The plate is shown at twice its size.
+      expect(flat.holes, hasLength(3));
+      final (x, y) = loopMoments(flat.holes.first);
+      final area = loopArea(flat.holes.first);
+      expect(area, closeTo(-5, 1e-6));
+      expect(x / area, closeTo(11, 1e-6));
+      expect(y / area, closeTo(11.25, 1e-6));
+      expect(
+        cutSheetPart(sheet, [_solids(d, a)], separate: true).id,
+        isNot('S'),
+      );
+    });
+
+    test('says why it can not', () {
+      Matcher says(String why) => throwsA(
+        isA<SheetMetalException>().having(
+          (e) => e.message,
+          'message',
+          contains(why),
+        ),
+      );
+      final d = plate(const []);
+      final sheet =
+          PlacedDesign.of(d, d.modelSpace.first as CadInsert)! as PlacedSheet;
+      expect(
+        () => cutSheetPart(sheet, [_solids(d, d.modelSpace.last)]),
+        says('through the sheet'),
+      );
+      final open = plate(const [
+        SheetFlange(edge: 1, length: 10, unbent: true),
+      ]);
+      final unbent =
+          PlacedDesign.of(open, open.modelSpace.first as CadInsert)!
+              as PlacedSheet;
+      expect(
+        () => cutSheetPart(unbent, [_solids(open, open.modelSpace[1])]),
+        says('unbent'),
       );
     });
   });
