@@ -442,9 +442,6 @@ class _Piece {
   }
 
   List<SolidFace> sides(List<Loop> loops, _Cut from, _Cut to) {
-    const wide = SolidException(
-      'The outline is too wide for a bend in the path.',
-    );
     final k = axis;
     final out = <SolidFace>[];
     if (k == null) {
