@@ -2466,4 +2466,33 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => 'Hình cắt';
+
+  @override
+  String get helpViewSection =>
+      'Cắt chi tiết theo một đường trên hình chiếu 2D';
+
+  @override
+  String get promptSectionStart => 'Chỉ định điểm đầu của đường cắt';
+
+  @override
+  String get promptSectionNext => 'Chỉ định điểm tiếp theo của đường cắt';
+
+  @override
+  String get promptSectionMiddle =>
+      'Chỉ định nơi kết thúc vết cắt, ở giữa chi tiết';
+
+  @override
+  String get promptSectionPosition => 'Chỉ định vị trí của hình cắt';
+
+  @override
+  String get keywordFullSection => 'Cắt toàn bộ';
+
+  @override
+  String get keywordHalfSection => 'Cắt một nửa';
+
+  @override
+  String get keywordSteppedSection => 'Cắt bậc';
 }

@@ -713,5 +713,14 @@
   "keywordSmooth": "Liscio",
   "keywordStraight": "Dritto",
   "keywordNormal": "Estremità perpendicolari",
-  "noteDimsLost": "{count, plural, =1{1 quota di un layout non corrisponde più al modello. È segnata in rosso: trascina le sue estremità al posto giusto.} other{{count} quote dei layout non corrispondono più al modello. Sono segnate in rosso: trascina le loro estremità al posto giusto.}}"
+  "noteDimsLost": "{count, plural, =1{1 quota di un layout non corrisponde più al modello. È segnata in rosso: trascina le sue estremità al posto giusto.} other{{count} quote dei layout non corrispondono più al modello. Sono segnate in rosso: trascina le loro estremità al posto giusto.}}",
+  "commandViewSection": "Vista in sezione",
+  "helpViewSection": "Taglia le parti lungo una linea su una vista 2D",
+  "promptSectionStart": "Specificare l’inizio della linea di taglio",
+  "promptSectionNext": "Specificare il punto successivo della linea di taglio",
+  "promptSectionMiddle": "Specificare dove finisce il taglio, al centro delle parti",
+  "promptSectionPosition": "Specificare la posizione della vista in sezione",
+  "keywordFullSection": "Sezione completa",
+  "keywordHalfSection": "Semisezione",
+  "keywordSteppedSection": "Sezione a gradini"
 }

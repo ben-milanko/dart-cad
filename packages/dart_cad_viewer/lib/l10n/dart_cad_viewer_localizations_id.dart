@@ -2478,4 +2478,32 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => 'Tampak potongan';
+
+  @override
+  String get helpViewSection => 'Potong bagian sepanjang garis pada tampak 2D';
+
+  @override
+  String get promptSectionStart => 'Tentukan awal garis potong';
+
+  @override
+  String get promptSectionNext => 'Tentukan titik berikutnya dari garis potong';
+
+  @override
+  String get promptSectionMiddle =>
+      'Tentukan tempat potongan berakhir, di tengah bagian';
+
+  @override
+  String get promptSectionPosition => 'Tentukan posisi tampak potongan';
+
+  @override
+  String get keywordFullSection => 'Potongan penuh';
+
+  @override
+  String get keywordHalfSection => 'Potongan setengah';
+
+  @override
+  String get keywordSteppedSection => 'Potongan bertingkat';
 }

@@ -713,5 +713,14 @@
   "keywordSmooth": "Lisse",
   "keywordStraight": "Droit",
   "keywordNormal": "Extrémités perpendiculaires",
-  "noteDimsLost": "{count, plural, =1{1 cote d'une présentation ne correspond plus au modèle. Elle est marquée en rouge : faites glisser ses extrémités au bon endroit.} other{{count} cotes de présentations ne correspondent plus au modèle. Elles sont marquées en rouge : faites glisser leurs extrémités au bon endroit.}}"
+  "noteDimsLost": "{count, plural, =1{1 cote d'une présentation ne correspond plus au modèle. Elle est marquée en rouge : faites glisser ses extrémités au bon endroit.} other{{count} cotes de présentations ne correspondent plus au modèle. Elles sont marquées en rouge : faites glisser leurs extrémités au bon endroit.}}",
+  "commandViewSection": "Vue en coupe",
+  "helpViewSection": "Couper les pièces le long d’une ligne sur une vue 2D",
+  "promptSectionStart": "Spécifiez le début de la ligne de coupe",
+  "promptSectionNext": "Spécifiez le point suivant de la ligne de coupe",
+  "promptSectionMiddle": "Spécifiez où la coupe s’arrête, au milieu des pièces",
+  "promptSectionPosition": "Spécifiez la position de la vue en coupe",
+  "keywordFullSection": "Coupe complète",
+  "keywordHalfSection": "Demi-coupe",
+  "keywordSteppedSection": "Coupe brisée"
 }

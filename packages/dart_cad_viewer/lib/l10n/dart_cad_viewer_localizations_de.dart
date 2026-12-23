@@ -2507,4 +2507,33 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => 'Schnittansicht';
+
+  @override
+  String get helpViewSection =>
+      'Die Teile entlang einer Linie auf einer 2D-Ansicht schneiden';
+
+  @override
+  String get promptSectionStart => 'Anfang der Schnittlinie angeben';
+
+  @override
+  String get promptSectionNext => 'Nächsten Punkt der Schnittlinie angeben';
+
+  @override
+  String get promptSectionMiddle =>
+      'Angeben, wo der Schnitt in der Mitte der Teile endet';
+
+  @override
+  String get promptSectionPosition => 'Position der Schnittansicht angeben';
+
+  @override
+  String get keywordFullSection => 'Vollschnitt';
+
+  @override
+  String get keywordHalfSection => 'Halbschnitt';
+
+  @override
+  String get keywordSteppedSection => 'Stufenschnitt';
 }

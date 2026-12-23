@@ -1,4 +1,4 @@
-// VIEWBASE, VIEWPROJ and FLATSHOT.
+// VIEWBASE, VIEWPROJ, VIEWSECTION and FLATSHOT.
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
@@ -173,6 +173,96 @@ void main() {
     c.select([right]);
     _type(c, ['VIEWPROJ', '200,-200', '']);
     expect(_view(c, _views(c).last).look.z.y, closeTo(1, 1e-9));
+  });
+
+  group('VIEWSECTION', () {
+    /// The model from above, with its middle at 0, -200.
+    CadViewController top() {
+      final c = _ctl();
+      _type(c, ['VIEWBASE', '', 'O', 'T', '0,-200', '']);
+      return c..select([_views(c).single]);
+    }
+
+    double hatched(CadViewController c, CadInsert i) => c.drawing
+        .block(i.block)!
+        .entities
+        .whereType<CadHatch>()
+        .fold(0, (n, h) => n + h.loops.fold(0, (m, l) => m + loopArea(l)));
+
+    test('right through the hole, seen from below', () {
+      final c = top();
+      _type(c, ['VIEWSECTION', '-40,-200', '40,-200.5']);
+      expect(c.commandPrompt, 'Specify position of the section view');
+      _type(c, ['20,-300']);
+      expect(c.command, isNull);
+      final [_, section, line] = _views(c);
+      expect(section.position, const CadVec3(0, -300));
+      expect(line.position, const CadVec3(0, -200));
+      final v = _view(c, section);
+      expect(v.look.z.y, closeTo(-1, 1e-9));
+      expect(v.label, 'A');
+      expect(v.hidden, isFalse);
+      // Both parts are cut, less the hole.
+      expect(hatched(c, section), closeTo((60 - 10) * 20 + 20 * 10, 1e-2));
+      expect(_size(c, section), _is(60, 30));
+
+      // The next one has another letter, and looks from the side.
+      c.select([_views(c).first]);
+      _type(c, ['VIEWSECTION', '0,-240', '0,-160', 'F', '100,-190']);
+      final next = _views(c)[3];
+      expect(next.position, const CadVec3(100, -200));
+      expect(_view(c, next).label, 'B');
+      expect(_view(c, next).look.z.x, closeTo(-1, 1e-9));
+      c.undo();
+      expect(_views(c), hasLength(3));
+      expect(c.drawing.block('VIEW3'), isNull);
+    });
+
+    test('half, and with steps', () {
+      final c = top();
+      _type(c, ['VIEWSECTION', 'HALF', '-40,-200', '0,-200', '0,-300']);
+      final half = _views(c)[1];
+      expect(_view(c, half).half, isTrue);
+      expect(hatched(c, half), closeTo((30 - 10) * 20, 1e-2));
+
+      c.select([_views(c).first]);
+      _type(c, ['VIEWSECTION', 'S', '-40,-200', '0,-200', 'U', '0,-200']);
+      // Out of true, and put right.
+      _type(c, ['3,-215', '-20,-215', '50,-214', '50,-190', '', '0,-300']);
+      final cut = _view(c, _views(c)[3]).cut;
+      expect(cut, hasLength(4));
+      // The view is round 0, -200 and the parts round 30, 20.
+      expect((cut[2] - const CadVec3(30, 5, 15)).length, lessThan(1e-9));
+      expect((cut[3] - const CadVec3(80, 5, 15)).length, lessThan(1e-9));
+      // The upper part is behind the second half of the cut.
+      expect(hatched(c, _views(c)[3]), closeTo((60 - 10) * 20, 1e-2));
+    });
+
+    test('at a slant', () {
+      final c = top();
+      _type(c, ['VIEWSECTION', '-30,-230', '30,-170', '200,-300']);
+      final v = _views(c)[1];
+      expect(v.position, const CadVec3(200, -300));
+      expect(_view(c, v).look.y, CadVec3.unitZ);
+      expect(hatched(c, v), greaterThan(0));
+    });
+
+    test('of a view that is clicked, or of none', () {
+      final c = top()..clearSelection();
+      _type(c, ['VIEWSECTION']);
+      expect(c.commandPrompt, 'Select a 2D view');
+      expect(c.command!.keywords, isEmpty);
+      expect(c.command!.preview(Offset.zero), isEmpty);
+      c.tapAt(c.toScreen(const Offset(-30, -200)));
+      expect(c.commandPrompt, 'Specify start of the cutting line');
+      _type(c, ['S', '-40,-200']);
+      expect(c.command!.base, const Offset(-40, -200));
+      expect(c.command!.preview(const Offset(9, -200)), hasLength(1));
+      expect(c.command!.ghost, isNull);
+      _type(c, ['']);
+      expect(c.command, isNull);
+      expect(_views(c), hasLength(1));
+    });
   });
 
   test('FLATSHOT leaves lines', () {

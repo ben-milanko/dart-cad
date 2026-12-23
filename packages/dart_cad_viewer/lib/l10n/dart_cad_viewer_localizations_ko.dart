@@ -2378,4 +2378,31 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => '단면 뷰';
+
+  @override
+  String get helpViewSection => '2D 뷰의 선을 따라 부품 자르기';
+
+  @override
+  String get promptSectionStart => '절단선의 시작점 지정';
+
+  @override
+  String get promptSectionNext => '절단선의 다음 점 지정';
+
+  @override
+  String get promptSectionMiddle => '부품 가운데에서 절단이 끝나는 위치 지정';
+
+  @override
+  String get promptSectionPosition => '단면 뷰 위치 지정';
+
+  @override
+  String get keywordFullSection => '온단면';
+
+  @override
+  String get keywordHalfSection => '반단면';
+
+  @override
+  String get keywordSteppedSection => '계단 단면';
 }

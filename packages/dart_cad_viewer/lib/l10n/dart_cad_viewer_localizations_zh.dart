@@ -2373,6 +2373,33 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => '剖视图';
+
+  @override
+  String get helpViewSection => '沿二维视图上的线剖切零件';
+
+  @override
+  String get promptSectionStart => '指定剖切线的起点';
+
+  @override
+  String get promptSectionNext => '指定剖切线的下一点';
+
+  @override
+  String get promptSectionMiddle => '指定剖切在零件中部的终点';
+
+  @override
+  String get promptSectionPosition => '指定剖视图的位置';
+
+  @override
+  String get keywordFullSection => '全剖';
+
+  @override
+  String get keywordHalfSection => '半剖';
+
+  @override
+  String get keywordSteppedSection => '阶梯剖';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4740,4 +4767,31 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => '剖視圖';
+
+  @override
+  String get helpViewSection => '沿 2D 視圖上的線剖切零件';
+
+  @override
+  String get promptSectionStart => '指定剖切線的起點';
+
+  @override
+  String get promptSectionNext => '指定剖切線的下一點';
+
+  @override
+  String get promptSectionMiddle => '指定剖切在零件中部的終點';
+
+  @override
+  String get promptSectionPosition => '指定剖視圖的位置';
+
+  @override
+  String get keywordFullSection => '全剖';
+
+  @override
+  String get keywordHalfSection => '半剖';
+
+  @override
+  String get keywordSteppedSection => '階梯剖';
 }

@@ -713,5 +713,14 @@
   "keywordSmooth": "Trơn",
   "keywordStraight": "Thẳng",
   "keywordNormal": "Hai đầu vuông góc",
-  "noteDimsLost": "{count, plural, other{{count} kích thước trên bố cục không còn khớp với mô hình. Chúng được đánh dấu đỏ: hãy kéo các đầu đến đúng vị trí.}}"
+  "noteDimsLost": "{count, plural, other{{count} kích thước trên bố cục không còn khớp với mô hình. Chúng được đánh dấu đỏ: hãy kéo các đầu đến đúng vị trí.}}",
+  "commandViewSection": "Hình cắt",
+  "helpViewSection": "Cắt chi tiết theo một đường trên hình chiếu 2D",
+  "promptSectionStart": "Chỉ định điểm đầu của đường cắt",
+  "promptSectionNext": "Chỉ định điểm tiếp theo của đường cắt",
+  "promptSectionMiddle": "Chỉ định nơi kết thúc vết cắt, ở giữa chi tiết",
+  "promptSectionPosition": "Chỉ định vị trí của hình cắt",
+  "keywordFullSection": "Cắt toàn bộ",
+  "keywordHalfSection": "Cắt một nửa",
+  "keywordSteppedSection": "Cắt bậc"
 }

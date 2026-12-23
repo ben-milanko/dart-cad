@@ -2519,4 +2519,34 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => 'Vista em corte';
+
+  @override
+  String get helpViewSection =>
+      'Cortar as peças ao longo de uma linha em uma vista 2D';
+
+  @override
+  String get promptSectionStart => 'Especifique o início da linha de corte';
+
+  @override
+  String get promptSectionNext =>
+      'Especifique o próximo ponto da linha de corte';
+
+  @override
+  String get promptSectionMiddle =>
+      'Especifique onde o corte termina, no meio das peças';
+
+  @override
+  String get promptSectionPosition => 'Especifique a posição da vista em corte';
+
+  @override
+  String get keywordFullSection => 'Corte total';
+
+  @override
+  String get keywordHalfSection => 'Meio corte';
+
+  @override
+  String get keywordSteppedSection => 'Corte em desvio';
 }

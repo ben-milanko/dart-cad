@@ -2457,6 +2457,34 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => 'Section view';
+
+  @override
+  String get helpViewSection => 'Cut the parts along a line on a 2D view';
+
+  @override
+  String get promptSectionStart => 'Specify start of the cutting line';
+
+  @override
+  String get promptSectionNext => 'Specify next point of the cutting line';
+
+  @override
+  String get promptSectionMiddle =>
+      'Specify where the cut ends, in the middle of the parts';
+
+  @override
+  String get promptSectionPosition => 'Specify position of the section view';
+
+  @override
+  String get keywordFullSection => 'Full section';
+
+  @override
+  String get keywordHalfSection => 'Half section';
+
+  @override
+  String get keywordSteppedSection => 'Stepped section';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4908,6 +4936,34 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => 'Section view';
+
+  @override
+  String get helpViewSection => 'Cut the parts along a line on a 2D view';
+
+  @override
+  String get promptSectionStart => 'Specify start of the cutting line';
+
+  @override
+  String get promptSectionNext => 'Specify next point of the cutting line';
+
+  @override
+  String get promptSectionMiddle =>
+      'Specify where the cut ends, in the middle of the parts';
+
+  @override
+  String get promptSectionPosition => 'Specify position of the section view';
+
+  @override
+  String get keywordFullSection => 'Full section';
+
+  @override
+  String get keywordHalfSection => 'Half section';
+
+  @override
+  String get keywordSteppedSection => 'Stepped section';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7359,4 +7415,32 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => 'Section view';
+
+  @override
+  String get helpViewSection => 'Cut the parts along a line on a 2D view';
+
+  @override
+  String get promptSectionStart => 'Specify start of the cutting line';
+
+  @override
+  String get promptSectionNext => 'Specify next point of the cutting line';
+
+  @override
+  String get promptSectionMiddle =>
+      'Specify where the cut ends, in the middle of the parts';
+
+  @override
+  String get promptSectionPosition => 'Specify position of the section view';
+
+  @override
+  String get keywordFullSection => 'Full section';
+
+  @override
+  String get keywordHalfSection => 'Half section';
+
+  @override
+  String get keywordSteppedSection => 'Stepped section';
 }

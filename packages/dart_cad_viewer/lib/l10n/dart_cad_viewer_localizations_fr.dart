@@ -2532,4 +2532,35 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => 'Vue en coupe';
+
+  @override
+  String get helpViewSection =>
+      'Couper les pièces le long d’une ligne sur une vue 2D';
+
+  @override
+  String get promptSectionStart => 'Spécifiez le début de la ligne de coupe';
+
+  @override
+  String get promptSectionNext =>
+      'Spécifiez le point suivant de la ligne de coupe';
+
+  @override
+  String get promptSectionMiddle =>
+      'Spécifiez où la coupe s’arrête, au milieu des pièces';
+
+  @override
+  String get promptSectionPosition =>
+      'Spécifiez la position de la vue en coupe';
+
+  @override
+  String get keywordFullSection => 'Coupe complète';
+
+  @override
+  String get keywordHalfSection => 'Demi-coupe';
+
+  @override
+  String get keywordSteppedSection => 'Coupe brisée';
 }

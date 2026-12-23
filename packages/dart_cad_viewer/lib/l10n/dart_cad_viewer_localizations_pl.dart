@@ -2484,4 +2484,32 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get commandViewSection => 'Przekrój';
+
+  @override
+  String get helpViewSection => 'Przetnij części wzdłuż linii na widoku 2D';
+
+  @override
+  String get promptSectionStart => 'Określ początek linii cięcia';
+
+  @override
+  String get promptSectionNext => 'Określ następny punkt linii cięcia';
+
+  @override
+  String get promptSectionMiddle =>
+      'Określ, gdzie kończy się cięcie, w środku części';
+
+  @override
+  String get promptSectionPosition => 'Określ położenie przekroju';
+
+  @override
+  String get keywordFullSection => 'Przekrój pełny';
+
+  @override
+  String get keywordHalfSection => 'Półprzekrój';
+
+  @override
+  String get keywordSteppedSection => 'Przekrój stopniowy';
 }

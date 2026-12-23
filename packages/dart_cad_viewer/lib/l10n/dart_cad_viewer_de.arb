@@ -713,5 +713,14 @@
   "keywordSmooth": "Glatt",
   "keywordStraight": "Gerade",
   "keywordNormal": "Rechtwinklige Enden",
-  "noteDimsLost": "{count, plural, =1{1 Bemaßung in einem Layout passt nicht mehr zum Modell. Sie ist rot markiert: Ziehen Sie ihre Enden an die richtige Stelle.} other{{count} Bemaßungen in Layouts passen nicht mehr zum Modell. Sie sind rot markiert: Ziehen Sie ihre Enden an die richtige Stelle.}}"
+  "noteDimsLost": "{count, plural, =1{1 Bemaßung in einem Layout passt nicht mehr zum Modell. Sie ist rot markiert: Ziehen Sie ihre Enden an die richtige Stelle.} other{{count} Bemaßungen in Layouts passen nicht mehr zum Modell. Sie sind rot markiert: Ziehen Sie ihre Enden an die richtige Stelle.}}",
+  "commandViewSection": "Schnittansicht",
+  "helpViewSection": "Die Teile entlang einer Linie auf einer 2D-Ansicht schneiden",
+  "promptSectionStart": "Anfang der Schnittlinie angeben",
+  "promptSectionNext": "Nächsten Punkt der Schnittlinie angeben",
+  "promptSectionMiddle": "Angeben, wo der Schnitt in der Mitte der Teile endet",
+  "promptSectionPosition": "Position der Schnittansicht angeben",
+  "keywordFullSection": "Vollschnitt",
+  "keywordHalfSection": "Halbschnitt",
+  "keywordSteppedSection": "Stufenschnitt"
 }

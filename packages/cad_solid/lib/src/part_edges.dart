@@ -109,12 +109,60 @@ List<(int, int)> _tangents(TriMesh mesh, Set<(int, int)> sharp) {
   ];
 }
 
+/// [edges] in the order of the faces they are between, and along the lower
+/// one of those as it is seen from outside. How a face is cut into triangles
+/// can change with any size, so nothing here goes by that.
+List<(int, int)> _inOrder(TriMesh mesh, Iterable<(int, int)> edges) {
+  int across(CadVec3 p, CadVec3 q) {
+    // Points that are level can differ in their last digits.
+    for (final d in [p.x - q.x, p.y - q.y, p.z - q.z]) {
+      if (d.abs() > 1e-6) return d.sign.toInt();
+    }
+    return 0;
+  }
+
+  final keyed = [
+    for (final e in edges)
+      () {
+        final on = mesh.edgeTriangles[e]!;
+        var low = on.first;
+        for (final t in on) {
+          if (mesh.faces[t] < mesh.faces[low]) low = t;
+        }
+        final high = on.map((t) => mesh.faces[t]).reduce(math.max);
+        final (a, b) = e;
+        final p = mesh.points[a], q = mesh.points[b];
+        final bool turn;
+        if (mesh.faces[low] == high && on.length > 1) {
+          turn = across(p, q) > 0;
+        } else {
+          final t = [for (var k = 0; k < 3; k++) mesh.triangles[low * 3 + k]];
+          turn = t[(t.indexOf(a) + 1) % 3] != b;
+        }
+        return (
+          low: mesh.faces[low],
+          high: high,
+          at: across(p, q) < 0 ? p : q,
+          to: across(p, q) < 0 ? q : p,
+          edge: turn ? (b, a) : e,
+        );
+      }(),
+  ];
+  keyed.sort((x, y) {
+    if (x.low != y.low) return x.low.compareTo(y.low);
+    if (x.high != y.high) return x.high.compareTo(y.high);
+    final by = across(x.at, y.at);
+    return by != 0 ? by : across(x.to, y.to);
+  });
+  return [for (final k in keyed) k.edge];
+}
+
 Iterable<PartEdge> _edges(
   List<CadVec3> corners,
   Iterable<(int, int)> edges, {
   required bool tangent,
 }) sync* {
-  final pairs = edges.toList();
+  final pairs = _inOrder(mesh, edges);
   final at = <int, List<int>>{};
   for (final (i, (a, b)) in pairs.indexed) {
     (at[a] ??= []).add(i);
