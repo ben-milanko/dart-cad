@@ -21,6 +21,7 @@ enum SheetTool {
   louvre('SMLOUVRE', Icons.blinds_outlined),
   flat('SMFLAT', Icons.add_to_photos_outlined),
   drawing('SMDRAWING', Icons.architecture),
+  lasercut('LASERCUT', Icons.content_cut),
   export('SMEXPORT', Icons.file_upload_outlined);
 
   const SheetTool(this.command, this.icon, {this.onEdge = false});
@@ -46,6 +47,7 @@ enum SheetTool {
     louvre => l.sheetAddLouvre,
     flat => l.sheetFlatPattern,
     drawing => l.workshopDrawing,
+    lasercut => l.lasercutFile,
     export => l.sheetExport,
   };
 }

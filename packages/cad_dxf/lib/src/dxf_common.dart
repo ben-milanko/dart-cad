@@ -273,3 +273,24 @@ const degToRad = math.pi / 180;
 /// extension dictionary of its BLOCK_RECORD. There it stays with the block
 /// when another program renames or copies that.
 const blockSourceKey = 'DARTCAD';
+
+/// The render mode of a viewport (group 281) nearest to [style].
+int renderModeOf(CadViewStyle style) => switch (style) {
+  CadViewStyle.wireframe => 0,
+  CadViewStyle.hidden || CadViewStyle.sketchy => 2,
+  CadViewStyle.shaded || CadViewStyle.realistic => 4,
+  CadViewStyle.shadedWithEdges ||
+  CadViewStyle.conceptual ||
+  CadViewStyle.shadesOfGray ||
+  CadViewStyle.xRay => 6,
+};
+
+CadViewStyle viewStyleOfMode(int mode) => switch (mode) {
+  2 => CadViewStyle.hidden,
+  3 || 4 => CadViewStyle.shaded,
+  5 || 6 => CadViewStyle.shadedWithEdges,
+  _ => CadViewStyle.wireframe,
+};
+
+/// The application whose xdata names a style that group 281 can't tell.
+const viewStyleApp = 'DARTCAD_STYLE';

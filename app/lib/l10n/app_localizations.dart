@@ -1409,12 +1409,6 @@ abstract class AppLocalizations {
   /// Sheet metal page menu.
   ///
   /// In en, this message translates to:
-  /// **'Export flat pattern (DXF)…'**
-  String get sheetExportFlat;
-
-  /// Sheet metal page menu.
-  ///
-  /// In en, this message translates to:
   /// **'Export folded part (STL)…'**
   String get sheetExportStl;
 
@@ -2225,7 +2219,7 @@ abstract class AppLocalizations {
   /// 3D view style: only the edges that nothing covers.
   ///
   /// In en, this message translates to:
-  /// **'Hidden line'**
+  /// **'Hidden'**
   String get styleHidden;
 
   /// 3D view style: coloured faces without edges.
@@ -2905,6 +2899,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy as text'**
   String get assemblyCopyList;
+
+  /// Sheet metal page menu and 3D menu: opens the window that makes the files for a laser cutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Make lasercut file…'**
+  String get lasercutMenu;
+
+  /// Title of the window that makes files for a laser cutter from sheet metal parts.
+  ///
+  /// In en, this message translates to:
+  /// **'Lasercut file'**
+  String get lasercutFile;
+
+  /// Lasercut window: how many of a part to cut.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get lasercutQuantity;
+
+  /// Lasercut window: 3D solids in the drawing that no flat sheet can be bent into.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 solid is left out: it isn\'t bent from one sheet.} other{{count} solids are left out: they aren\'t bent from one sheet.}}'**
+  String lasercutLeftOut(int count);
+
+  /// Message when the lasercut command finds no sheet metal part.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no sheet metal part to cut here. Select one, or go to the drawing that has the 3D part.'**
+  String get lasercutNone;
+
+  /// How 3D parts are shown (wireframe, shaded and so on): title of the list, label in the properties palette, and tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual style'**
+  String get visualStyle;
+
+  /// 3D view style: shaded with a metal-like shine.
+  ///
+  /// In en, this message translates to:
+  /// **'Realistic'**
+  String get styleRealistic;
+
+  /// 3D view style: from cold to warm tones instead of dark to light.
+  ///
+  /// In en, this message translates to:
+  /// **'Conceptual'**
+  String get styleConceptual;
+
+  /// 3D view style: shaded in one grey, whatever the colours.
+  ///
+  /// In en, this message translates to:
+  /// **'Shades of gray'**
+  String get styleShadesOfGray;
+
+  /// 3D view style: see-through faces with every edge.
+  ///
+  /// In en, this message translates to:
+  /// **'X-ray'**
+  String get styleXRay;
+
+  /// 3D view style: lines as if drawn by hand.
+  ///
+  /// In en, this message translates to:
+  /// **'Sketchy'**
+  String get styleSketchy;
+
+  /// Command history: VSCURRENT on a sheet with several viewports and none chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a viewport first.'**
+  String get styleNeedsViewport;
 
   /// Sheet metal tool: starts a new part.
   ///

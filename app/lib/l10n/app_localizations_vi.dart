@@ -797,9 +797,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sheetPlaceFlat => 'Đặt hình trải phẳng vào bản vẽ';
 
   @override
-  String get sheetExportFlat => 'Xuất hình trải phẳng (DXF)…';
-
-  @override
   String get sheetExportStl => 'Xuất chi tiết đã gấp (STL)…';
 
   @override
@@ -1658,6 +1655,54 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get assemblyCopyList => 'Sao chép dạng văn bản';
+
+  @override
+  String get lasercutMenu => 'Tạo tệp cắt laser…';
+
+  @override
+  String get lasercutFile => 'Tệp cắt laser';
+
+  @override
+  String get lasercutQuantity => 'Số lượng';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bỏ qua $countString khối đặc: không được gập từ một tấm.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'Không có chi tiết kim loại tấm nào để cắt ở đây. Hãy chọn một chi tiết hoặc mở bản vẽ có chi tiết 3D.';
+
+  @override
+  String get visualStyle => 'Kiểu hiển thị';
+
+  @override
+  String get styleRealistic => 'Chân thực';
+
+  @override
+  String get styleConceptual => 'Khái niệm';
+
+  @override
+  String get styleShadesOfGray => 'Sắc xám';
+
+  @override
+  String get styleXRay => 'Tia X';
+
+  @override
+  String get styleSketchy => 'Phác thảo';
+
+  @override
+  String get styleNeedsViewport => 'Hãy chọn một khung nhìn trước.';
 
   @override
   String get sheetNewPart => 'Chi tiết mới';

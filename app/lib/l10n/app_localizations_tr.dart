@@ -803,9 +803,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sheetPlaceFlat => 'Açınımı çizime yerleştir';
 
   @override
-  String get sheetExportFlat => 'Açınımı dışa aktar (DXF)…';
-
-  @override
   String get sheetExportStl => 'Bükülmüş parçayı dışa aktar (STL)…';
 
   @override
@@ -1671,6 +1668,56 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get assemblyCopyList => 'Metin olarak kopyala';
+
+  @override
+  String get lasercutMenu => 'Lazer kesim dosyası oluştur…';
+
+  @override
+  String get lasercutFile => 'Lazer kesim dosyası';
+
+  @override
+  String get lasercutQuantity => 'Adet';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString katı dışarıda bırakıldı: tek bir sacdan bükülmemişler.',
+      one: '1 katı dışarıda bırakıldı: tek bir sacdan bükülmemiş.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'Burada kesilecek sac metal parça yok. Bir parça seçin veya 3D parçanın bulunduğu çizimi açın.';
+
+  @override
+  String get visualStyle => 'Görsel stil';
+
+  @override
+  String get styleRealistic => 'Gerçekçi';
+
+  @override
+  String get styleConceptual => 'Kavramsal';
+
+  @override
+  String get styleShadesOfGray => 'Gri tonları';
+
+  @override
+  String get styleXRay => 'X-ışını';
+
+  @override
+  String get styleSketchy => 'Eskiz';
+
+  @override
+  String get styleNeedsViewport => 'Önce bir görünüm penceresi seçin.';
 
   @override
   String get sheetNewPart => 'Yeni parça';

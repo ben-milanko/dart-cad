@@ -1,8 +1,10 @@
+import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:dart_cad_viewer/dart_cad_viewer.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
@@ -127,10 +129,10 @@ void main() {
     await _choose(t, 'Shaded with edges', 'Wireframe');
     expect(_turned, findsNothing);
     // A style can be chosen without turning.
-    await _choose(t, 'Wireframe', 'Hidden line');
+    await _choose(t, 'Wireframe', 'Hidden');
     expect(_scene(t).isPlan, isTrue);
     expect(_scene(t).style, CadViewStyle.hidden);
-    await _choose(t, 'Hidden line', 'Perspective');
+    await _choose(t, 'Hidden', 'Perspective');
     expect(_scene(t).perspective, isTrue);
   });
 
@@ -176,5 +178,104 @@ void main() {
     c.runCommand('PLAN');
     await settle(t);
     expect(_plan, findsOne);
+  });
+
+  testWidgets('styles and views by command', (t) async {
+    final c = await newDrawing(t);
+    c.session.change(c.entities, add: [_face], label: 'x');
+    await settle(t);
+    expect(c.runCommand('VSXRAY'), isTrue);
+    await _draw(t);
+    expect(_scene(t).style, CadViewStyle.xRay);
+    expect(find.text('X-ray'), findsOne);
+    c.runCommand('FRONT');
+    await _draw(t);
+    expect(_scene(t).looksFrom(CadSceneController.front), isTrue);
+    expect(_scene(t).style, CadViewStyle.xRay);
+    c.runCommand('PERSPECTIVE');
+    await _draw(t);
+    expect(_scene(t).perspective, isTrue);
+    c.runCommand('VSCURRENT');
+    await settle(t);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(t);
+    expect(find.text('Realistic'), findsNothing);
+    // What is typed next is a command again.
+    expect(
+      primaryFocus!.context!.findAncestorWidgetOfExactType<MenuAnchor>(),
+      isNull,
+    );
+    c.runCommand('VSCURRENT');
+    await settle(t);
+    await t.tap(find.text('Realistic'));
+    await _draw(t);
+    expect(_scene(t).style, CadViewStyle.realistic);
+  });
+
+  testWidgets('a viewport on a sheet takes a style', (t) async {
+    final c = await newDrawing(t);
+    c.session.change(c.entities, add: [_face], label: 'x');
+    c.addLayout(
+      makeLayout(
+        c.drawing,
+        CadBounds()
+          ..add(0, 0)
+          ..add(200, 200),
+      ),
+      label: 'x',
+    );
+    await settle(t);
+    CadViewport view(double x) => CadViewport(
+      const CadEntityProps(),
+      center: CadVec3(x, 100),
+      width: 80,
+      height: 80,
+      viewCenter: const CadVec3(50, 25),
+      viewHeight: 100,
+    );
+    List<CadViewport> views() =>
+        c.entities.whereType<CadViewport>().skip(1).toList();
+    const sheet = CadViewport(
+      CadEntityProps(),
+      center: CadVec3(100, 100),
+      width: 200,
+      height: 200,
+      viewCenter: CadVec3(100, 100),
+      viewHeight: 200,
+    );
+    c
+      ..select(views())
+      ..eraseSelection();
+    // Without one there is nothing to style.
+    c.runCommand('VSSHADED');
+    expect(c.viewportsToStyle, isEmpty);
+    c.addEntities([
+      if (c.entities.whereType<CadViewport>().isEmpty) sheet,
+      view(60),
+    ]);
+    await settle(t);
+    c.select([]);
+    c.runCommand('VS');
+    await settle(t);
+    await t.tap(find.text('Conceptual'));
+    await settle(t);
+    expect(views().single.style, CadViewStyle.conceptual);
+    // Of two, the one that is selected.
+    c.addEntities([view(160)]);
+    c.select([]);
+    c.runCommand('VSHIDDEN');
+    expect(views().last.style, CadViewStyle.wireframe);
+    c.select([views().last]);
+    c.runCommand('VSHIDDEN');
+    expect(views().map((v) => v.style), {
+      CadViewStyle.conceptual,
+      CadViewStyle.hidden,
+    });
+    // Or the one being worked in.
+    c.enterViewport(views().first);
+    c.runCommand('VSGRAY');
+    expect(c.activeViewport!.style, CadViewStyle.shadesOfGray);
+    c.leaveViewport();
+    expect(views().first.style, CadViewStyle.shadesOfGray);
   });
 }

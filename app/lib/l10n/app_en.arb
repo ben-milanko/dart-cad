@@ -1038,10 +1038,6 @@
   "@sheetPlaceFlat": {
     "description": "Sheet metal page menu, and Undo label in the drawing."
   },
-  "sheetExportFlat": "Export flat pattern (DXF)…",
-  "@sheetExportFlat": {
-    "description": "Sheet metal page menu."
-  },
   "sheetExportStl": "Export folded part (STL)…",
   "@sheetExportStl": {
     "description": "Sheet metal page menu."
@@ -1627,7 +1623,7 @@
   "@styleWireframe": {
     "description": "3D view style: all edges, see-through."
   },
-  "styleHidden": "Hidden line",
+  "styleHidden": "Hidden",
   "@styleHidden": {
     "description": "3D view style: only the edges that nothing covers."
   },
@@ -2173,6 +2169,60 @@
   "assemblyCopyList": "Copy as text",
   "@assemblyCopyList": {
     "description": "Parts list button: puts the table on the clipboard, for pasting into a spreadsheet."
+  },
+  "lasercutMenu": "Make lasercut file…",
+  "@lasercutMenu": {
+    "description": "Sheet metal page menu and 3D menu: opens the window that makes the files for a laser cutter."
+  },
+  "lasercutFile": "Lasercut file",
+  "@lasercutFile": {
+    "description": "Title of the window that makes files for a laser cutter from sheet metal parts."
+  },
+  "lasercutQuantity": "Quantity",
+  "@lasercutQuantity": {
+    "description": "Lasercut window: how many of a part to cut."
+  },
+  "lasercutLeftOut": "{count, plural, =1{1 solid is left out: it isn't bent from one sheet.} other{{count} solids are left out: they aren't bent from one sheet.}}",
+  "@lasercutLeftOut": {
+    "description": "Lasercut window: 3D solids in the drawing that no flat sheet can be bent into.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "lasercutNone": "There is no sheet metal part to cut here. Select one, or go to the drawing that has the 3D part.",
+  "@lasercutNone": {
+    "description": "Message when the lasercut command finds no sheet metal part."
+  },
+  "visualStyle": "Visual style",
+  "@visualStyle": {
+    "description": "How 3D parts are shown (wireframe, shaded and so on): title of the list, label in the properties palette, and tooltip."
+  },
+  "styleRealistic": "Realistic",
+  "@styleRealistic": {
+    "description": "3D view style: shaded with a metal-like shine."
+  },
+  "styleConceptual": "Conceptual",
+  "@styleConceptual": {
+    "description": "3D view style: from cold to warm tones instead of dark to light."
+  },
+  "styleShadesOfGray": "Shades of gray",
+  "@styleShadesOfGray": {
+    "description": "3D view style: shaded in one grey, whatever the colours."
+  },
+  "styleXRay": "X-ray",
+  "@styleXRay": {
+    "description": "3D view style: see-through faces with every edge."
+  },
+  "styleSketchy": "Sketchy",
+  "@styleSketchy": {
+    "description": "3D view style: lines as if drawn by hand."
+  },
+  "styleNeedsViewport": "Select a viewport first.",
+  "@styleNeedsViewport": {
+    "description": "Command history: VSCURRENT on a sheet with several viewports and none chosen."
   },
   "sheetNewPart": "New part",
   "@sheetNewPart": {

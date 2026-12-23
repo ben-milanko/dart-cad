@@ -817,9 +817,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sheetPlaceFlat => 'وضع المخطط المفرود في الرسم';
 
   @override
-  String get sheetExportFlat => 'تصدير المخطط المفرود (DXF)…';
-
-  @override
   String get sheetExportStl => 'تصدير القطعة المثنية (STL)…';
 
   @override
@@ -1701,6 +1698,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get assemblyCopyList => 'نسخ كنص';
+
+  @override
+  String get lasercutMenu => 'إنشاء ملف القص بالليزر…';
+
+  @override
+  String get lasercutFile => 'ملف القص بالليزر';
+
+  @override
+  String get lasercutQuantity => 'الكمية';
+
+  @override
+  String lasercutLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'استُبعد $countString مجسم لأنها ليست مثنية من لوح واحد.',
+      many: 'استُبعد $countString مجسمًا لأنها ليست مثنية من لوح واحد.',
+      few: 'استُبعدت $countString مجسمات لأنها ليست مثنية من لوح واحد.',
+      two: 'استُبعد مجسمان لأنهما ليسا مثنيين من لوح واحد.',
+      one: 'استُبعد مجسم واحد لأنه ليس مثنيًا من لوح واحد.',
+      zero: 'لم تُستبعد أي مجسمات.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lasercutNone =>
+      'لا توجد هنا قطعة صفائح معدنية لقصها. حدد قطعة أو انتقل إلى الرسم الذي يحتوي على القطعة ثلاثية الأبعاد.';
+
+  @override
+  String get visualStyle => 'النمط المرئي';
+
+  @override
+  String get styleRealistic => 'واقعي';
+
+  @override
+  String get styleConceptual => 'تصوري';
+
+  @override
+  String get styleShadesOfGray => 'تدرجات الرمادي';
+
+  @override
+  String get styleXRay => 'أشعة سينية';
+
+  @override
+  String get styleSketchy => 'رسم يدوي';
+
+  @override
+  String get styleNeedsViewport => 'حدد إطار عرض أولاً.';
 
   @override
   String get sheetNewPart => 'قطعة جديدة';

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
+import 'view_styles.dart';
 
 /// Asks before dropping an unsaved part. True to go ahead.
 Future<bool> askDiscard(BuildContext context) async {
@@ -100,9 +101,17 @@ class PartScaffold extends StatelessWidget {
                 (l.sheetViewRight, OrbitCamera.right),
               ])
                 TextButton(
+                  style: compactButton(context),
                   onPressed: () => view.fit(camera),
                   child: Text(label),
                 ),
+              ListenableBuilder(
+                listenable: view,
+                builder: (context, _) => ViewStyleMenu(
+                  style: view.style,
+                  onChanged: (s) => view.style = s,
+                ),
+              ),
             ],
           ),
         ),

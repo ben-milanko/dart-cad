@@ -18,6 +18,15 @@ class CadPartController extends ChangeNotifier {
   MeshRenderer get renderer => _renderer;
   TriMesh get mesh => _renderer.mesh;
 
+  /// How the part is shown.
+  CadViewStyle get style => _style;
+  CadViewStyle _style = CadViewStyle.shadedWithEdges;
+  set style(CadViewStyle s) {
+    if (s == _style) return;
+    _style = s;
+    notifyListeners();
+  }
+
   List<SheetEdge> _edges;
 
   /// Edges that can be picked.
@@ -294,6 +303,7 @@ class _CadPartViewState extends State<CadPartView> {
       h,
       smooth,
       _c.faceColor,
+      _c.style,
       widget.color,
       widget.edgeColor,
     );
@@ -305,6 +315,7 @@ class _CadPartViewState extends State<CadPartView> {
       h,
       color: widget.color.toARGB32() & 0xFFFFFF,
       faceColor: _c.faceColor,
+      style: _c.style,
       edgeColor: widget.edgeColor.toARGB32() & 0xFFFFFF,
       smooth: smooth,
     );
