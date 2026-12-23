@@ -27,6 +27,7 @@ export 'src/projection.dart';
 export 'src/render.dart';
 export 'src/same_shape.dart';
 export 'src/self_crossing.dart';
+export 'src/sheet_fold.dart' show SheetFold;
 export 'src/sheet_form.dart';
 export 'src/sheet_history.dart';
 export 'src/sheet_metal.dart';
