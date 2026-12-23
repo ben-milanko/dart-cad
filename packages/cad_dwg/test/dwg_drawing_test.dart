@@ -204,6 +204,93 @@ void main() {
         expect(pl.normal, const CadVec3(0, 0, -1));
       });
 
+      test('layers that a viewport shows in its own way', () {
+        if (!v.isR2000Plus) return;
+        final b = DwgBuild(v)..standardTables();
+        const dict = 0x70;
+        b.layer(0x12, 'Doors', dictionary: dict);
+        // One whose dictionary is something else, and one without any.
+        b.layer(0x13, 'Odd', dictionary: 0x7A);
+        b.layer(0x18, 'Lost', dictionary: 0x7F);
+        b.dictionary(dict, 0x12, {
+          'ADSK_XREC_LAYER_ALPHA_OVR': 0x71,
+          'ADSK_XREC_LAYER_COLOR_OVR': 0x72,
+          'ADSK_XREC_LAYER_LINETYPE_OVR': 0x73,
+          'ADSK_XREC_LAYER_LINEWT_OVR': 0x74,
+          'OTHER': 0x75,
+          'NOT_THERE': 0x76,
+        });
+        void record(int handle, void Function(ObjWriter o) groups) {
+          final body = ObjWriter(v, 0, 0, isEntity: false);
+          final before = body.d.length;
+          groups(body);
+          final bytes = (body.d.length - before) ~/ 8;
+          final o = b.obj(DwgType.xrecord, handle)
+            ..object(owner: dict, reactors: [dict]);
+          o.d.bl(bytes);
+          groups(o);
+          o.d.bs(1);
+          b.add(o);
+        }
+
+        void group(ObjWriter o, String name, int code, void Function() value) {
+          for (final view in [0x61, 0x62]) {
+            o
+              ..xText(102, '{ADSK_LYR_${name}_OVERRIDE')
+              ..xHandle(335, view)
+              ..d.rs(code);
+            value();
+            o.xText(102, '}');
+          }
+        }
+
+        record(0x71, (o) => group(o, 'ALPHA', 440, () => o.d.rl(0x020000E5)));
+        record(0x72, (o) {
+          group(o, 'COLOR', 420, () => o.d.rl(0xC30000FB));
+          // By block is no colour for a layer.
+          o
+            ..xHandle(335, 0x62)
+            ..d.rs(420)
+            ..d.rl(0xC1000000);
+        });
+        record(0x73, (o) {
+          group(o, 'LINETYPE', 343, () {
+            o.d
+              ..rl(H.dashed)
+              ..rl(0);
+          });
+        });
+        record(0x74, (o) => group(o, 'LINEWT', 91, () => o.d.rl(13)));
+        record(0x75, (o) {
+          o.d
+            ..rs(420)
+            ..rl(0xC3000001)
+            ..rs(70)
+            ..rs(1);
+        });
+        for (final h in [0x61, 0x62]) {
+          b.add(
+            b.entity(DwgType.viewport, h, const Ent(entmode: 1))
+              ..d.bd3(const CadVec3(100, 100))
+              ..d.bd(50)
+              ..d.bd(50)
+              ..vpTail(v),
+          );
+        }
+        final d = build(b);
+        expect(d.diagnostics, isEmpty, reason: messages(d).join('\n'));
+        final views = d.blocks['*Paper_Space']!.entities.cast<CadViewport>();
+        expect(views, hasLength(2));
+        for (final view in views) {
+          final look = view.layerLooks['Doors']!;
+          expect(view.layerLooks, hasLength(1));
+          expect(look.color, const CadIndexColor(251));
+          expect(look.linetype, 'DASHED');
+          expect(look.lineweight, 13);
+          expect(look.opacity, 0xE5);
+        }
+      });
+
       test('viewports cut to an object', () {
         if (!v.isR2000Plus) return;
         final b = DwgBuild(v)..standardTables();

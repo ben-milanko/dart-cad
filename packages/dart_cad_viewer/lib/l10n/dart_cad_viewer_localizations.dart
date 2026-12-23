@@ -4785,6 +4785,114 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Nothing on layer {layer} to show or select here.'**
   String noteNothingOnLayer(String layer);
+
+  /// Tool that makes the layer of a clicked object the current one (AutoCAD: LAYMCUR).
+  ///
+  /// In en, this message translates to:
+  /// **'Make layer current'**
+  String get commandLayerCurrent;
+
+  /// Tool that puts the picked objects on the current layer (AutoCAD: LAYCUR); also its Undo label.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to current layer'**
+  String get commandToCurrentLayer;
+
+  /// Tool that thaws every layer (AutoCAD: LAYTHW).
+  ///
+  /// In en, this message translates to:
+  /// **'Thaw all layers'**
+  String get commandThawLayers;
+
+  /// Tool that turns every layer on (AutoCAD: LAYON).
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on all layers'**
+  String get commandTurnOnLayers;
+
+  /// Prompt of LAYMCUR and LAYULK: click any object on the layer meant.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an object on the layer'**
+  String get promptLayerObject;
+
+  /// Command line note: which layer is the current one now.
+  ///
+  /// In en, this message translates to:
+  /// **'Current layer: {name}'**
+  String noteCurrentLayer(String name);
+
+  /// Said by LAYFRZ when the current layer was among those picked.
+  ///
+  /// In en, this message translates to:
+  /// **'The current layer can\'t be frozen'**
+  String get noteCurrentLayerNotFrozen;
+
+  /// Name of the VPLAYER command, which changes layers in one viewport only.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport layers'**
+  String get commandViewportLayers;
+
+  /// Help text of the VPLAYER command.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide or recolor layers in one viewport only'**
+  String get helpVplayer;
+
+  /// Prompt of VPLAYER for the layers to change in the viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Click an object on the layer, or type layer names'**
+  String get promptViewportLayers;
+
+  /// Prompt of VPLAYER for what to do with the layers named, in the viewport chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{layers} in this viewport'**
+  String promptViewportLayer(String layers);
+
+  /// Prompt for a color, typed as a number or as three numbers with commas.
+  ///
+  /// In en, this message translates to:
+  /// **'Color number (1 to 255) or red,green,blue'**
+  String get promptLayerColor;
+
+  /// Shown when a layer name that was typed is not in the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'No layer is called {name}'**
+  String noteNoSuchLayer(String name);
+
+  /// Shown when what was typed for a color can not be read as one.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not a color'**
+  String noteNoSuchColor(String name);
+
+  /// Option of VPLAYER: show the layer in the viewport as everywhere else.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get keywordReset;
+
+  /// Above the buttons of the layer list that change a layer in one viewport only; the name of the viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Only in {viewport}'**
+  String onlyInViewport(String viewport);
+
+  /// Menu for the color a layer has in one viewport only.
+  ///
+  /// In en, this message translates to:
+  /// **'Color in this viewport'**
+  String get colorInViewport;
+
+  /// Choice of color: the viewport shows the layer in its own color.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the layer'**
+  String get colorAsLayer;
 }
 
 class _DartCadViewerLocalizationsDelegate

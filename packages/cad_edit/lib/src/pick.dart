@@ -492,6 +492,36 @@ bool _inRing(Float64List r, double x, double y) {
   return inside;
 }
 
+/// The layer of whichever of [drawn] is nearest (x, y) within [tolerance],
+/// also of what is in a viewport. Only layers [include] accepts count.
+String? layerNearest(
+  Iterable<CadPrimitive> drawn,
+  double x,
+  double y,
+  double tolerance, {
+  bool Function(String layer)? include,
+}) {
+  String? best;
+  var bestD = tolerance;
+  void look(Iterable<CadPrimitive> ps) {
+    for (final p in ps) {
+      if (p is CadClipGroup) {
+        look(p.children);
+        continue;
+      }
+      if (include != null && !p.isShown(include)) continue;
+      final d = _distance(p, x, y, bestD, include);
+      if (d <= bestD) {
+        bestD = d;
+        best = p.layer;
+      }
+    }
+  }
+
+  look(drawn);
+  return best;
+}
+
 /// Distance from (x, y) to [p]. Only what [include] accepts counts inside
 /// a clipped reference, and only within [limit].
 double _distance(

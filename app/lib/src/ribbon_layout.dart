@@ -128,7 +128,10 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup(
       'home.layers',
       (l) => l.layersTab,
-      _small('LAYISO LAYUNISO LAYOFF'),
+      _small(
+        'LAYMCUR LAYCUR LAYISO LAYUNISO LAYOFF LAYON '
+        'LAYFRZ LAYTHW LAYLCK LAYULK',
+      ),
     ),
     RibbonGroup(
       'home.selection',
@@ -322,7 +325,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('MVIEW'),
       _large('VPORTS'),
       _large('VIEWPORTS'),
-      ..._small('VPSET VPALIGN VPCLIP MSPACE PSPACE'),
+      ..._small('VPSET VPLAYER VPALIGN VPCLIP MSPACE PSPACE'),
     ]),
     RibbonGroup('layout.views', (l) => l.ribbonViews2d, [
       _large('VIEWBASE'),

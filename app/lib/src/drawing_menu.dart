@@ -195,6 +195,7 @@ class DrawingMenu {
           icon: Icon(e.locked ? Icons.check : Icons.lock_outline, size: 16),
         ),
         _command('VPSET'),
+        _command('VPLAYER'),
         _command('VPCLIP'),
       ],
     ];
