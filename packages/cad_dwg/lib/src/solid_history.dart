@@ -28,10 +28,10 @@ const solidHistoryParts = {
 /// another. An object starts with its id and, before its own values, lists the
 /// ids of those it depends on: a solid its steps, a step its sizes. What isn't
 /// understood is left out.
-List<CadFeature> readSolidHistory(Uint8List solid, Iterable<Uint8List> others) {
+List<CadFeature> readSolidHistory(Uint8List solid, SolidSteps others) {
   final base = _Object.read(solid);
   if (base == null) return const [];
-  final byId = {for (final o in others.map(_Object.read).nonNulls) o.id: o};
+  final byId = others._byId;
   final sizes = <CadFeatureSize>[], steps = <CadFeature>[];
   for (final id in base.uses) {
     final o = byId[id];
@@ -51,6 +51,17 @@ List<CadFeature> readSolidHistory(Uint8List solid, Iterable<Uint8List> others) {
     ),
     ...steps,
   ];
+}
+
+/// The objects of a drawing that the histories of its solids name. They are
+/// read once for all the solids, when the first history is.
+class SolidSteps {
+  SolidSteps(this._stored);
+
+  final Iterable<Uint8List> _stored;
+  late final Map<String, _Object> _byId = {
+    for (final o in _stored.map(_Object.read).nonNulls) o.id: o,
+  };
 }
 
 CadFeature? _step(_Object o, Map<String, _Object> byId) {
