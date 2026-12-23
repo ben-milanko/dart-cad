@@ -84,14 +84,21 @@ extension SketchTrim on Sketch {
         second,
       ]);
       s = s._attached(before, p)._attached(after, q);
+      s = s._framed(this, c, p)._framed(this, c, q);
     } else if (before != null) {
       final int p;
       (s, p) = s._end(before);
-      s = s.withCurve(piece(id, first, p))._attached(before, p);
+      s = s
+          .withCurve(piece(id, first, p))
+          ._attached(before, p)
+          ._framed(this, c, p);
     } else {
       final int p;
       (s, p) = s._end(after!);
-      s = s.withCurve(piece(id, p, last))._attached(after, p);
+      s = s
+          .withCurve(piece(id, p, last))
+          ._attached(after, p)
+          ._framed(this, c, p);
     }
     return s._tidied({first, last});
   }
@@ -178,6 +185,22 @@ extension SketchTrim on Sketch {
   Sketch _attached(_Cut k, int p) => curve(k.by).points.contains(p)
       ? this
       : _held(SketchRule.coincident, [p, k.by]);
+
+  /// Keeps [p], an end that [c] of the sketch [was] got, on the side of the
+  /// frame that [c] ran along.
+  Sketch _framed(Sketch was, SketchCurve c, int p) {
+    if (c is! SketchLine) return this;
+    for (final f in was.frameLines) {
+      bool on(int e) =>
+          was.curve(f).points.contains(e) ||
+          was.constraints.any(
+            (k) =>
+                k.rule == SketchRule.coincident && k.of[0] == e && k.of[1] == f,
+          );
+      if (c.ends.every(on)) return _held(SketchRule.coincident, [p, f]);
+    }
+    return this;
+  }
 
   /// With a constraint, unless others see to it.
   Sketch _held(SketchRule rule, List<int> of) {
