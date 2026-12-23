@@ -59,10 +59,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'Questo disegno contiene modifiche non salvate.';
-
-  @override
   String get discard => 'Ignora';
 
   @override
@@ -212,9 +208,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get layersTab => 'Layer';
-
-  @override
-  String get closeDrawing => 'Chiudi disegno';
 
   @override
   String get zoomOut => 'Zoom indietro (−)';
@@ -800,9 +793,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sheetOpenPart => 'Apri parte…';
 
   @override
-  String get sheetSavePart => 'Salva parte…';
-
-  @override
   String get sheetPlaceFlat => 'Inserisci sviluppo nel disegno';
 
   @override
@@ -1010,9 +1000,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get solidOpen => 'Apri solidi…';
-
-  @override
-  String get solidSave => 'Salva solidi…';
 
   @override
   String get solidExportStep => 'Esporta STEP…';
@@ -1794,6 +1781,129 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get solidSketchHint => 'Disegna uno o più contorni chiusi.';
+
+  @override
+  String get closeTab => 'Chiudi scheda';
+
+  @override
+  String get closeOtherTabs => 'Chiudi le altre';
+
+  @override
+  String get closeTabsToRight => 'Chiudi le schede a destra';
+
+  @override
+  String get closeAllTabs => 'Chiudi tutto';
+
+  @override
+  String get sortTabsByName => 'Ordina schede per nome';
+
+  @override
+  String get viewAllTabs => 'Visualizza tutte le schede';
+
+  @override
+  String get openTabs => 'Schede aperte';
+
+  @override
+  String get tabs => 'Schede';
+
+  @override
+  String get selectTabs => 'Seleziona schede';
+
+  @override
+  String get searchTabs => 'Cerca nelle schede';
+
+  @override
+  String get clearTabSearch => 'Cancella ricerca';
+
+  @override
+  String get noMatchingTabs => 'Nessuna scheda corrispondente';
+
+  @override
+  String get closeSelectedTabs => 'Chiudi selezionate';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString aperte';
+  }
+
+  @override
+  String get saveCopies => 'Salva copie';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documenti hanno modifiche non salvate.',
+      one: 'Un documento ha modifiche non salvate.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Mostra nella cartella';
+
+  @override
+  String get couldNotShowInFolder =>
+      'Impossibile mostrare il file nella sua cartella.';
+
+  @override
+  String get sheetAddBend => 'Aggiungi piega';
+
+  @override
+  String sheetBend(int number) {
+    return 'Piega $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distanza dallo spigolo';
+
+  @override
+  String get partFinishTip => 'Inserisci la parte nel disegno e torna indietro';
+
+  @override
+  String get partSaveFile => 'Salva in un file di parte…';
+
+  @override
+  String get dockLeft => 'Ancora a sinistra';
+
+  @override
+  String get dockRight => 'Ancora a destra';
+
+  @override
+  String get dockTop => 'Ancora in alto';
+
+  @override
+  String get dockBottom => 'Ancora in basso';
+
+  @override
+  String get dockFloat => 'Rendi mobile';
+
+  @override
+  String get dockCollapse => 'Comprimi';
+
+  @override
+  String get dockExpand => 'Espandi';
+
+  @override
+  String get dockReset => 'Ripristina disposizione pannelli';
+
+  @override
+  String get panels => 'Pannelli';
+
+  @override
+  String get commandLinePanel => 'Riga di comando';
+
+  @override
+  String get solidThroughAll => 'Passante per tutto';
 
   @override
   String sheetCut(int number) {

@@ -243,7 +243,14 @@ class SketchModel extends ChangeNotifier {
     final from = _tool == SketchTool.line ? pending.firstOrNull : null;
     if (point != null) {
       final p = _sketch.point(point);
-      return SketchSnap(p.x, p.y, point: point);
+      final level = from != null && (p.y - from.y).abs() < reach;
+      return SketchSnap(
+        p.x,
+        p.y,
+        point: point,
+        horizontal: level,
+        vertical: from != null && !level && (p.x - from.x).abs() < reach,
+      );
     }
     final onCurve = _tool == SketchTool.arc && pending.length == 2
         ? null
@@ -259,12 +266,35 @@ class SketchModel extends ChangeNotifier {
         vertical: vertical,
       );
     }
+    // Elsewhere it goes to whole millimetres, or as near to them as the
+    // pointer can tell apart.
+    if (_tool == SketchTool.circle && pending.isNotEmpty) {
+      final o = pending.first, r = _length(x - o.x, y - o.y);
+      final k = r == 0 ? 1.0 : _round(r, reach) / r;
+      return SketchSnap(o.x + (x - o.x) * k, o.y + (y - o.y) * k);
+    }
     return SketchSnap(
-      vertical ? from.x : x,
-      horizontal ? from.y : y,
+      vertical ? from.x : _round(x, reach),
+      horizontal ? from.y : _round(y, reach),
       horizontal: horizontal,
       vertical: vertical,
     );
+  }
+
+  /// [v] to the nearest of the steps of 1, 2 or 5 that are less than half of
+  /// [reach] apart.
+  static double _round(double v, double reach) {
+    final least = reach / 2;
+    final power = (math.log(least) / math.ln10).floor();
+    final ten = math.pow(10.0, power.abs()).toDouble();
+    final unit = power < 0 ? 1 / ten : ten;
+    final many = [
+      5,
+      2,
+      1,
+    ].firstWhere((m) => m * unit <= least, orElse: () => 1);
+    final n = (v / (many * unit)).roundToDouble() * many;
+    return power < 0 ? n / ten : n * ten;
   }
 
   // --- drawing ---
@@ -515,11 +545,36 @@ class SketchModel extends ChangeNotifier {
   /// Gives a dimension another size; angles in radians.
   void setValue(int id, double value) {
     try {
-      _apply(_sketch.setValue(id, value));
+      _apply(_keepingLengths(_sketch.setValue(id, value)));
     } on SketchException catch (e) {
       error = e.message;
       notifyListeners();
     }
+  }
+
+  /// [s] solved with level and upright lines as long as they are, where that
+  /// can be: a lip at the end of a run moves along rather than being pulled
+  /// out, or turned round.
+  Sketch _keepingLengths(Sketch s) {
+    final frame = s.frameLines.toSet();
+    final kept = <int>{};
+    var next = s;
+    for (final c in _sketch.constraints) {
+      final line = c.of.first;
+      if (c.rule != SketchRule.horizontal && c.rule != SketchRule.vertical ||
+          !s.hasCurve(line) ||
+          frame.contains(line)) {
+        continue;
+      }
+      final made = next.constrain(SketchRule.distance, [line]);
+      if (made == null) continue;
+      final r = made.$1.solve();
+      if (!r.solved || r.redundant.contains(made.$2)) continue;
+      next = made.$1;
+      kept.add(made.$2);
+    }
+    if (kept.isEmpty) return s;
+    return next.solve().sketch.remove(kept);
   }
 
   // --- dimensions ---

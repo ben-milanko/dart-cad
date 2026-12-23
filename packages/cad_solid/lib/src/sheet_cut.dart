@@ -11,6 +11,11 @@ class SheetCut {
   /// In the part's own coordinates, with every bend folded.
   final SolidFeature solid;
 
+  /// The same cut in the opposite hand of a part this [thickness] thick.
+  SheetCut mirrored(double thickness) => SheetCut(
+    solid.mirrored(MirrorPlane(CadVec3(0, 0, thickness / 2), CadVec3.unitZ)),
+  );
+
   Map<String, Object?> toJson() => solid.toJson();
 
   factory SheetCut.fromJson(Object? json) =>

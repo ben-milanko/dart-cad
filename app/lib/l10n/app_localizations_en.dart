@@ -59,10 +59,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'This drawing has changes that haven\'t been saved.';
-
-  @override
   String get discard => 'Discard';
 
   @override
@@ -212,9 +208,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get layersTab => 'Layers';
-
-  @override
-  String get closeDrawing => 'Close drawing';
 
   @override
   String get zoomOut => 'Zoom out (−)';
@@ -799,9 +792,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetOpenPart => 'Open part…';
 
   @override
-  String get sheetSavePart => 'Save part…';
-
-  @override
   String get sheetPlaceFlat => 'Place flat pattern in drawing';
 
   @override
@@ -1009,9 +999,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get solidOpen => 'Open solids…';
-
-  @override
-  String get solidSave => 'Save solids…';
 
   @override
   String get solidExportStep => 'Export STEP…';
@@ -1788,6 +1775,128 @@ class AppLocalizationsEn extends AppLocalizations {
   String get solidSketchHint => 'Draw one or more closed outlines.';
 
   @override
+  String get closeTab => 'Close tab';
+
+  @override
+  String get closeOtherTabs => 'Close other tabs';
+
+  @override
+  String get closeTabsToRight => 'Close tabs to the right';
+
+  @override
+  String get closeAllTabs => 'Close all tabs';
+
+  @override
+  String get sortTabsByName => 'Sort tabs by name';
+
+  @override
+  String get viewAllTabs => 'View all tabs';
+
+  @override
+  String get openTabs => 'Open tabs';
+
+  @override
+  String get tabs => 'Tabs';
+
+  @override
+  String get selectTabs => 'Select tabs';
+
+  @override
+  String get searchTabs => 'Search tabs';
+
+  @override
+  String get clearTabSearch => 'Clear search';
+
+  @override
+  String get noMatchingTabs => 'No matching tabs';
+
+  @override
+  String get closeSelectedTabs => 'Close selected';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString open';
+  }
+
+  @override
+  String get saveCopies => 'Save copies';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documents have unsaved changes.',
+      one: 'A document has unsaved changes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Show in folder';
+
+  @override
+  String get couldNotShowInFolder => 'Could not show the file in its folder.';
+
+  @override
+  String get sheetAddBend => 'Add bend';
+
+  @override
+  String sheetBend(int number) {
+    return 'Bend $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distance from edge';
+
+  @override
+  String get partFinishTip => 'Put the part in the drawing and go back';
+
+  @override
+  String get partSaveFile => 'Save to a part file…';
+
+  @override
+  String get dockLeft => 'Dock left';
+
+  @override
+  String get dockRight => 'Dock right';
+
+  @override
+  String get dockTop => 'Dock at top';
+
+  @override
+  String get dockBottom => 'Dock at bottom';
+
+  @override
+  String get dockFloat => 'Float';
+
+  @override
+  String get dockCollapse => 'Collapse';
+
+  @override
+  String get dockExpand => 'Expand';
+
+  @override
+  String get dockReset => 'Reset panel layout';
+
+  @override
+  String get panels => 'Panels';
+
+  @override
+  String get commandLinePanel => 'Command line';
+
+  @override
+  String get solidThroughAll => 'Through all';
+
+  @override
   String sheetCut(int number) {
     return 'Cut $number';
   }
@@ -1842,10 +1951,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String discardBody(String name) {
     return '$name has changes that haven\'t been saved.';
   }
-
-  @override
-  String get discardBodyUntitled =>
-      'This drawing has changes that haven\'t been saved.';
 
   @override
   String get discard => 'Discard';
@@ -1997,9 +2102,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get layersTab => 'Layers';
-
-  @override
-  String get closeDrawing => 'Close drawing';
 
   @override
   String get zoomOut => 'Zoom out (−)';
@@ -2584,9 +2686,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get sheetOpenPart => 'Open part…';
 
   @override
-  String get sheetSavePart => 'Save part…';
-
-  @override
   String get sheetPlaceFlat => 'Place flat pattern in drawing';
 
   @override
@@ -2794,9 +2893,6 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidOpen => 'Open solids…';
-
-  @override
-  String get solidSave => 'Save solids…';
 
   @override
   String get solidExportStep => 'Export STEP…';
@@ -3571,6 +3667,128 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get solidSketchHint => 'Draw one or more closed outlines.';
+
+  @override
+  String get closeTab => 'Close tab';
+
+  @override
+  String get closeOtherTabs => 'Close other tabs';
+
+  @override
+  String get closeTabsToRight => 'Close tabs to the right';
+
+  @override
+  String get closeAllTabs => 'Close all tabs';
+
+  @override
+  String get sortTabsByName => 'Sort tabs by name';
+
+  @override
+  String get viewAllTabs => 'View all tabs';
+
+  @override
+  String get openTabs => 'Open tabs';
+
+  @override
+  String get tabs => 'Tabs';
+
+  @override
+  String get selectTabs => 'Select tabs';
+
+  @override
+  String get searchTabs => 'Search tabs';
+
+  @override
+  String get clearTabSearch => 'Clear search';
+
+  @override
+  String get noMatchingTabs => 'No matching tabs';
+
+  @override
+  String get closeSelectedTabs => 'Close selected';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString open';
+  }
+
+  @override
+  String get saveCopies => 'Save copies';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documents have unsaved changes.',
+      one: 'A document has unsaved changes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Show in folder';
+
+  @override
+  String get couldNotShowInFolder => 'Could not show the file in its folder.';
+
+  @override
+  String get sheetAddBend => 'Add bend';
+
+  @override
+  String sheetBend(int number) {
+    return 'Bend $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distance from edge';
+
+  @override
+  String get partFinishTip => 'Put the part in the drawing and go back';
+
+  @override
+  String get partSaveFile => 'Save to a part file…';
+
+  @override
+  String get dockLeft => 'Dock left';
+
+  @override
+  String get dockRight => 'Dock right';
+
+  @override
+  String get dockTop => 'Dock at top';
+
+  @override
+  String get dockBottom => 'Dock at bottom';
+
+  @override
+  String get dockFloat => 'Float';
+
+  @override
+  String get dockCollapse => 'Collapse';
+
+  @override
+  String get dockExpand => 'Expand';
+
+  @override
+  String get dockReset => 'Reset panel layout';
+
+  @override
+  String get panels => 'Panels';
+
+  @override
+  String get commandLinePanel => 'Command line';
+
+  @override
+  String get solidThroughAll => 'Through all';
 
   @override
   String sheetCut(int number) {
@@ -3629,10 +3847,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   }
 
   @override
-  String get discardBodyUntitled =>
-      'This drawing has changes that haven\'t been saved.';
-
-  @override
   String get discard => 'Discard';
 
   @override
@@ -3782,9 +3996,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get layersTab => 'Layers';
-
-  @override
-  String get closeDrawing => 'Close drawing';
 
   @override
   String get zoomOut => 'Zoom out (−)';
@@ -4369,9 +4580,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String get sheetOpenPart => 'Open part…';
 
   @override
-  String get sheetSavePart => 'Save part…';
-
-  @override
   String get sheetPlaceFlat => 'Place flat pattern in drawing';
 
   @override
@@ -4579,9 +4787,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidOpen => 'Open solids…';
-
-  @override
-  String get solidSave => 'Save solids…';
 
   @override
   String get solidExportStep => 'Export STEP…';
@@ -5356,6 +5561,128 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get solidSketchHint => 'Draw one or more closed outlines.';
+
+  @override
+  String get closeTab => 'Close tab';
+
+  @override
+  String get closeOtherTabs => 'Close other tabs';
+
+  @override
+  String get closeTabsToRight => 'Close tabs to the right';
+
+  @override
+  String get closeAllTabs => 'Close all tabs';
+
+  @override
+  String get sortTabsByName => 'Sort tabs by name';
+
+  @override
+  String get viewAllTabs => 'View all tabs';
+
+  @override
+  String get openTabs => 'Open tabs';
+
+  @override
+  String get tabs => 'Tabs';
+
+  @override
+  String get selectTabs => 'Select tabs';
+
+  @override
+  String get searchTabs => 'Search tabs';
+
+  @override
+  String get clearTabSearch => 'Clear search';
+
+  @override
+  String get noMatchingTabs => 'No matching tabs';
+
+  @override
+  String get closeSelectedTabs => 'Close selected';
+
+  @override
+  String tabsOpenCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString open';
+  }
+
+  @override
+  String get saveCopies => 'Save copies';
+
+  @override
+  String discardMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString documents have unsaved changes.',
+      one: 'A document has unsaved changes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showInFolder => 'Show in folder';
+
+  @override
+  String get couldNotShowInFolder => 'Could not show the file in its folder.';
+
+  @override
+  String get sheetAddBend => 'Add bend';
+
+  @override
+  String sheetBend(int number) {
+    return 'Bend $number';
+  }
+
+  @override
+  String get sheetFromEdge => 'Distance from edge';
+
+  @override
+  String get partFinishTip => 'Put the part in the drawing and go back';
+
+  @override
+  String get partSaveFile => 'Save to a part file…';
+
+  @override
+  String get dockLeft => 'Dock left';
+
+  @override
+  String get dockRight => 'Dock right';
+
+  @override
+  String get dockTop => 'Dock at top';
+
+  @override
+  String get dockBottom => 'Dock at bottom';
+
+  @override
+  String get dockFloat => 'Float';
+
+  @override
+  String get dockCollapse => 'Collapse';
+
+  @override
+  String get dockExpand => 'Expand';
+
+  @override
+  String get dockReset => 'Reset panel layout';
+
+  @override
+  String get panels => 'Panels';
+
+  @override
+  String get commandLinePanel => 'Command line';
+
+  @override
+  String get solidThroughAll => 'Through all';
 
   @override
   String sheetCut(int number) {
