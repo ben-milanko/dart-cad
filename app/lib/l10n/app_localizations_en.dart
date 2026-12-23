@@ -1743,6 +1743,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Turn off';
+
+  @override
+  String get snapNextPoint => 'Snap for next point';
+
+  @override
+  String get copyHistory => 'Copy history';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -3480,6 +3486,12 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get turnOffLayer => 'Turn off';
+
+  @override
+  String get snapNextPoint => 'Snap for next point';
+
+  @override
+  String get copyHistory => 'Copy history';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -5217,4 +5229,10 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get turnOffLayer => 'Turn off';
+
+  @override
+  String get snapNextPoint => 'Snap for next point';
+
+  @override
+  String get copyHistory => 'Copy history';
 }

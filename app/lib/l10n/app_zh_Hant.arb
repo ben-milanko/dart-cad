@@ -480,5 +480,7 @@
   "styleSketchy": "手繪",
   "styleNeedsViewport": "請先選取一個視埠。",
   "editPart": "編輯零件",
-  "turnOffLayer": "關閉"
+  "turnOffLayer": "關閉",
+  "snapNextPoint": "下一點的鎖點",
+  "copyHistory": "複製歷史記錄"
 }

@@ -1717,4 +1717,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'ปิด';
+
+  @override
+  String get snapNextPoint => 'สแนปสำหรับจุดถัดไป';
+
+  @override
+  String get copyHistory => 'คัดลอกประวัติ';
 }

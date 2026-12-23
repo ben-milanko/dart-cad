@@ -1876,4 +1876,10 @@ class DartCadViewerLocalizationsKo extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return '솔리드를 만들 수 없습니다: $reason';
   }
+
+  @override
+  String get showAllLayers => '모든 도면층 표시';
+
+  @override
+  String get hideAllLayers => '모든 도면층 숨기기';
 }

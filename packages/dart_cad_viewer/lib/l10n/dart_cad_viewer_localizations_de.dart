@@ -1965,4 +1965,10 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Der Volumenkörper lässt sich nicht erstellen: $reason';
   }
+
+  @override
+  String get showAllLayers => 'Alle Layer anzeigen';
+
+  @override
+  String get hideAllLayers => 'Alle Layer ausblenden';
 }

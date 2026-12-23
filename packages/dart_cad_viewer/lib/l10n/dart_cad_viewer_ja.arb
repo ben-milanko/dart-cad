@@ -561,5 +561,7 @@
   "promptLoftTip": "ソリッドが終わる点を指定",
   "promptLoftHeight": "前の輪郭から輪郭 {number} までの高さを指定 <{distance}>",
   "noteNeedsOutline": "閉じた輪郭が必要です。円、閉じたポリライン、またはつながった線分と円弧を選択してください。",
-  "noteSolidFailed": "ソリッドを作成できません: {reason}"
+  "noteSolidFailed": "ソリッドを作成できません: {reason}",
+  "showAllLayers": "すべての画層を表示",
+  "hideAllLayers": "すべての画層を非表示"
 }

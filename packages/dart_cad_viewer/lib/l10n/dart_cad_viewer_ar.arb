@@ -561,5 +561,7 @@
   "promptLoftTip": "حدد النقطة التي ينتهي عندها المجسم",
   "promptLoftHeight": "حدد ارتفاع المحيط {number} فوق السابق <{distance}>",
   "noteNeedsOutline": "يلزم محيط مغلق: دائرة أو خط متعدد مغلق أو خطوط وأقواس متصلة.",
-  "noteSolidFailed": "لا يمكن إنشاء المجسم: {reason}"
+  "noteSolidFailed": "لا يمكن إنشاء المجسم: {reason}",
+  "showAllLayers": "إظهار كل الطبقات",
+  "hideAllLayers": "إخفاء كل الطبقات"
 }

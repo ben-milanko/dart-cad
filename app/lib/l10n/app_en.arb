@@ -2255,5 +2255,13 @@
   "turnOffLayer": "Turn off",
   "@turnOffLayer": {
     "description": "Right-click menu, under Layer: hides the layers of the selected objects."
+  },
+  "snapNextPoint": "Snap for next point",
+  "@snapNextPoint": {
+    "description": "Menu during a command: a submenu of object snaps, used for the next point only."
+  },
+  "copyHistory": "Copy history",
+  "@copyHistory": {
+    "description": "Command line menu: copies the lines of the command history as text."
   }
 }

@@ -1770,4 +1770,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Отключить';
+
+  @override
+  String get snapNextPoint => 'Привязка для следующей точки';
+
+  @override
+  String get copyHistory => 'Копировать историю';
 }

@@ -1757,4 +1757,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Désactiver';
+
+  @override
+  String get snapNextPoint => 'Accrochage pour le point suivant';
+
+  @override
+  String get copyHistory => 'Copier l’historique';
 }

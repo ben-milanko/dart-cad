@@ -480,5 +480,7 @@
   "styleSketchy": "رسم يدوي",
   "styleNeedsViewport": "حدد إطار عرض أولاً.",
   "editPart": "تحرير القطعة",
-  "turnOffLayer": "إيقاف"
+  "turnOffLayer": "إيقاف",
+  "snapNextPoint": "التقاط للنقطة التالية",
+  "copyHistory": "نسخ السجل"
 }

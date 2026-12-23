@@ -1748,4 +1748,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Uitschakelen';
+
+  @override
+  String get snapNextPoint => 'Snap voor volgend punt';
+
+  @override
+  String get copyHistory => 'Geschiedenis kopiëren';
 }

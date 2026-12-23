@@ -561,5 +561,7 @@
   "promptLoftTip": "वह बिंदु निर्दिष्ट करें जहाँ ठोस समाप्त होता है",
   "promptLoftHeight": "पिछली रूपरेखा से ऊपर रूपरेखा {number} की ऊँचाई निर्दिष्ट करें <{distance}>",
   "noteNeedsOutline": "एक बंद रूपरेखा चाहिए: वृत्त, बंद पॉलीलाइन, या आपस में मिलती रेखाएँ और चाप।",
-  "noteSolidFailed": "ठोस नहीं बनाया जा सकता: {reason}"
+  "noteSolidFailed": "ठोस नहीं बनाया जा सकता: {reason}",
+  "showAllLayers": "सभी लेयर दिखाएँ",
+  "hideAllLayers": "सभी लेयर छिपाएँ"
 }

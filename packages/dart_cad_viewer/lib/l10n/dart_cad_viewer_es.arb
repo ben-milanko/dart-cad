@@ -561,5 +561,7 @@
   "promptLoftTip": "Precise el punto donde termina el sólido",
   "promptLoftHeight": "Precise la altura del contorno {number} sobre el anterior <{distance}>",
   "noteNeedsOutline": "Se necesita un contorno cerrado: un círculo, una polilínea cerrada, o líneas y arcos que se unan.",
-  "noteSolidFailed": "No se puede crear el sólido: {reason}"
+  "noteSolidFailed": "No se puede crear el sólido: {reason}",
+  "showAllLayers": "Mostrar todas las capas",
+  "hideAllLayers": "Ocultar todas las capas"
 }

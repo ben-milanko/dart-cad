@@ -1753,4 +1753,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get turnOffLayer => 'Desactivar';
+
+  @override
+  String get snapNextPoint => 'Referencia para el siguiente punto';
+
+  @override
+  String get copyHistory => 'Copiar historial';
 }

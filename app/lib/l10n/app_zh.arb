@@ -480,5 +480,7 @@
   "styleSketchy": "勾画",
   "styleNeedsViewport": "请先选择一个视口。",
   "editPart": "编辑零件",
-  "turnOffLayer": "关闭"
+  "turnOffLayer": "关闭",
+  "snapNextPoint": "下一点的捕捉",
+  "copyHistory": "复制历史记录"
 }

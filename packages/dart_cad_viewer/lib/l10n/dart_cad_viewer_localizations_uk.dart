@@ -1944,4 +1944,10 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Не вдається створити тіло: $reason';
   }
+
+  @override
+  String get showAllLayers => 'Показати всі шари';
+
+  @override
+  String get hideAllLayers => 'Приховати всі шари';
 }

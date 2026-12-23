@@ -480,5 +480,7 @@
   "styleSketchy": "Eskiz",
   "styleNeedsViewport": "Önce bir görünüm penceresi seçin.",
   "editPart": "Parçayı düzenle",
-  "turnOffLayer": "Kapat"
+  "turnOffLayer": "Kapat",
+  "snapNextPoint": "Sonraki nokta için kenetleme",
+  "copyHistory": "Geçmişi kopyala"
 }

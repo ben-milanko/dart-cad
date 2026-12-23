@@ -480,5 +480,7 @@
   "styleSketchy": "Phác thảo",
   "styleNeedsViewport": "Hãy chọn một khung nhìn trước.",
   "editPart": "Sửa chi tiết",
-  "turnOffLayer": "Tắt"
+  "turnOffLayer": "Tắt",
+  "snapNextPoint": "Bắt điểm cho điểm tiếp theo",
+  "copyHistory": "Sao chép lịch sử"
 }

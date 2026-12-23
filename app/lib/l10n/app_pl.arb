@@ -480,5 +480,7 @@
   "styleSketchy": "Szkicowy",
   "styleNeedsViewport": "Najpierw wybierz rzutnię.",
   "editPart": "Edytuj część",
-  "turnOffLayer": "Wyłącz"
+  "turnOffLayer": "Wyłącz",
+  "snapNextPoint": "Lokalizacja następnego punktu",
+  "copyHistory": "Kopiuj historię"
 }

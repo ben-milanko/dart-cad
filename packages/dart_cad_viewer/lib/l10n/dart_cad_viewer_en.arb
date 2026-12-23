@@ -2550,5 +2550,13 @@
         "type": "String"
       }
     }
+  },
+  "showAllLayers": "Show all layers",
+  "@showAllLayers": {
+    "description": "Layer list menu."
+  },
+  "hideAllLayers": "Hide all layers",
+  "@hideAllLayers": {
+    "description": "Layer list menu."
   }
 }

@@ -561,5 +561,7 @@
   "promptLoftTip": "Tentukan titik tempat solid berakhir",
   "promptLoftHeight": "Tentukan tinggi garis tepi {number} di atas yang sebelumnya <{distance}>",
   "noteNeedsOutline": "Diperlukan garis tepi tertutup: lingkaran, polilini tertutup, atau garis dan busur yang bertemu.",
-  "noteSolidFailed": "Solid tidak dapat dibuat: {reason}"
+  "noteSolidFailed": "Solid tidak dapat dibuat: {reason}",
+  "showAllLayers": "Tampilkan semua lapisan",
+  "hideAllLayers": "Sembunyikan semua lapisan"
 }

@@ -480,5 +480,7 @@
   "styleSketchy": "Ескізний",
   "styleNeedsViewport": "Спершу виберіть видовий екран.",
   "editPart": "Редагувати деталь",
-  "turnOffLayer": "Вимкнути"
+  "turnOffLayer": "Вимкнути",
+  "snapNextPoint": "Прив’язка для наступної точки",
+  "copyHistory": "Копіювати історію"
 }

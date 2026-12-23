@@ -1935,4 +1935,10 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
   String noteSolidFailed(String reason) {
     return 'Không thể tạo khối đặc: $reason';
   }
+
+  @override
+  String get showAllLayers => 'Hiện tất cả lớp';
+
+  @override
+  String get hideAllLayers => 'Ẩn tất cả lớp';
 }

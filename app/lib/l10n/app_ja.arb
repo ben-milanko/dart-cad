@@ -480,5 +480,7 @@
   "styleSketchy": "スケッチ",
   "styleNeedsViewport": "先にビューポートを選択してください。",
   "editPart": "部品を編集",
-  "turnOffLayer": "非表示"
+  "turnOffLayer": "非表示",
+  "snapNextPoint": "次の点のスナップ",
+  "copyHistory": "履歴をコピー"
 }
