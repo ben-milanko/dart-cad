@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// Start screen hint on phones: the formats the app reads. Keep the format names.
   ///
   /// In en, this message translates to:
-  /// **'DWG R13–2018, DXF, DGN V7 and V8, PDF'**
+  /// **'DWG R13–2018, DXF, DGN V7 and V8, STEP, PDF'**
   String get supportedFormats;
 
   /// Heading of the recent files list.
@@ -341,7 +341,7 @@ abstract class AppLocalizations {
   /// Reason a file cannot be opened.
   ///
   /// In en, this message translates to:
-  /// **'Not a DWG, DXF, DGN or PDF file'**
+  /// **'Not a DWG, DXF, DGN, STEP or PDF file'**
   String get notADrawing;
 
   /// Error banner; error is a system message.
@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// Shown while a file is dragged over the window.
   ///
   /// In en, this message translates to:
-  /// **'Drop a DWG, DXF, DGN or PDF file to open it'**
+  /// **'Drop a DWG, DXF, DGN, STEP or PDF file to open it'**
   String get dropToOpen;
 
   /// Button on the error banner: opens drawing info.
@@ -4273,6 +4273,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Work inside'**
   String get viewportWorkInside;
+
+  /// Size of an extrusion: how far its sides are off upright, as an angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Slant'**
+  String get solidSlant;
+
+  /// Size of a slanted extrusion: which way it leans, as an angle from the X axis.
+  ///
+  /// In en, this message translates to:
+  /// **'Slant direction'**
+  String get solidSlantDirection;
+
+  /// Tick box of a loft: curved sides through all of its outlines instead of straight ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth sides'**
+  String get solidSmooth;
+
+  /// Tick box of a smooth loft: its sides start square to the lowest outline.
+  ///
+  /// In en, this message translates to:
+  /// **'Square at the bottom'**
+  String get solidSquareStart;
+
+  /// Tick box of a smooth loft: its sides end square to the highest outline.
+  ///
+  /// In en, this message translates to:
+  /// **'Square at the top'**
+  String get solidSquareEnd;
+
+  /// Tool that adds the 3D parts in a STEP file to the open drawing, and the label of the undo step
+  ///
+  /// In en, this message translates to:
+  /// **'Add a STEP file'**
+  String get stepAdd;
+
+  /// Names the file type in the open dialog for STEP files, a format for 3D parts
+  ///
+  /// In en, this message translates to:
+  /// **'STEP files'**
+  String get stepFileType;
 }
 
 class _AppLocalizationsDelegate

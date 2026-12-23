@@ -25,7 +25,7 @@
       }
     }
   },
-  "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8, PDF",
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 and V8, STEP, PDF",
   "@supportedFormats": {
     "description": "Start screen hint on phones: the formats the app reads. Keep the format names."
   },
@@ -203,7 +203,7 @@
       }
     }
   },
-  "notADrawing": "Not a DWG, DXF, DGN or PDF file",
+  "notADrawing": "Not a DWG, DXF, DGN, STEP or PDF file",
   "@notADrawing": {
     "description": "Reason a file cannot be opened."
   },
@@ -228,7 +228,7 @@
       }
     }
   },
-  "dropToOpen": "Drop a DWG, DXF, DGN or PDF file to open it",
+  "dropToOpen": "Drop a DWG, DXF, DGN, STEP or PDF file to open it",
   "@dropToOpen": {
     "description": "Shown while a file is dragged over the window."
   },
@@ -3183,5 +3183,33 @@
   "viewportWorkInside": "Work inside",
   "@viewportWorkInside": {
     "description": "Button in the Viewports panel: goes into the viewport, to work on the model from the layout."
+  },
+  "solidSlant": "Slant",
+  "@solidSlant": {
+    "description": "Size of an extrusion: how far its sides are off upright, as an angle."
+  },
+  "solidSlantDirection": "Slant direction",
+  "@solidSlantDirection": {
+    "description": "Size of a slanted extrusion: which way it leans, as an angle from the X axis."
+  },
+  "solidSmooth": "Smooth sides",
+  "@solidSmooth": {
+    "description": "Tick box of a loft: curved sides through all of its outlines instead of straight ones."
+  },
+  "solidSquareStart": "Square at the bottom",
+  "@solidSquareStart": {
+    "description": "Tick box of a smooth loft: its sides start square to the lowest outline."
+  },
+  "solidSquareEnd": "Square at the top",
+  "@solidSquareEnd": {
+    "description": "Tick box of a smooth loft: its sides end square to the highest outline."
+  },
+  "stepAdd": "Add a STEP file",
+  "@stepAdd": {
+    "description": "Tool that adds the 3D parts in a STEP file to the open drawing, and the label of the undo step"
+  },
+  "stepFileType": "STEP files",
+  "@stepFileType": {
+    "description": "Names the file type in the open dialog for STEP files, a format for 3D parts"
   }
 }

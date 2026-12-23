@@ -8,12 +8,15 @@ import 'assembly_model.dart';
 bool keepsParts(CadDrawing d) =>
     d.format != CadFormat.dgnV7 && d.format != CadFormat.dgnV8;
 
-/// The part among [entities], when a single one is there.
+/// The part among [entities], when a single one is there. One read from
+/// another program's file has no design until [recognizePart] finds it.
 PartSource? partIn(CadDrawing d, Iterable<CadEntity> entities) {
   final sources = {
     for (final e in entities)
       if (e is CadInsert)
-        for (final s in [?PartSource.decode(d.block(e.block)?.source)]) s.id: s,
+        if (PartSource.decode(d.block(e.block)?.source) case final s?
+            when s.kind != PartSource.importedKind)
+          s.id: s,
   };
   return sources.length == 1 ? sources.values.first : null;
 }
@@ -62,7 +65,7 @@ RecognizedPart? recognizePart(CadDrawing d, Iterable<CadEntity> entities) {
   final solids = {
     for (final e in entities)
       if (e is CadInsert)
-        if (d.block(e.block) case final b? when b.hasSurfaces) b,
+        if (d.block(e.block) case final b? when isForeignSolid(b)) b,
   };
   if (solids.length != 1) return null;
   final block = solids.first;
