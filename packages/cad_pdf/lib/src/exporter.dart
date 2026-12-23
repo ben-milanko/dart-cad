@@ -27,6 +27,8 @@ class CadPdfOptions {
   const CadPdfOptions({
     this.paper,
     this.unitsPerMm,
+    this.modelUnitsPerMm,
+    this.modelArea,
     this.colors = CadPdfColors.color,
     this.defaultLineweight = 25,
     this.minLineweight = 5,
@@ -45,6 +47,13 @@ class CadPdfOptions {
   /// Drawing units per millimetre of paper, instead of the drawing's own
   /// plot scale: 100 for a drawing in millimetres at 1:100.
   final double? unitsPerMm;
+
+  /// As [unitsPerMm], for model space alone: layouts have a scale of their
+  /// own.
+  final double? modelUnitsPerMm;
+
+  /// The part of model space to show, instead of all of it.
+  final CadBounds? modelArea;
   final CadPdfColors colors;
 
   /// What the "Default" lineweight comes out as, in hundredths of a
@@ -80,7 +89,13 @@ class CadPdfOptions {
 
 /// A page of a [CadPdfResult].
 class CadPdfPage {
-  const CadPdfPage(this.layout, this.width, this.height, this.unitsPerMm);
+  const CadPdfPage(
+    this.layout,
+    this.width,
+    this.height,
+    this.unitsPerMm, {
+    this.cutOff = false,
+  });
 
   /// Null for model space.
   final CadLayout? layout;
@@ -90,6 +105,10 @@ class CadPdfPage {
 
   /// Drawing units per millimetre of paper.
   final double unitsPerMm;
+
+  /// The model, or the part asked for, is bigger than the paper at the scale
+  /// asked for.
+  final bool cutOff;
 }
 
 class CadPdfResult {
@@ -160,15 +179,23 @@ CadPdfResult exportCadPdf(
   final pages = <CadPdfPage>[];
   final contents = <CosReference>[];
   for (final (layout, list) in lists) {
+    final isModel = layout == null;
+    final area = isModel && !(options.modelArea?.isEmpty ?? true)
+        ? options.modelArea
+        : null;
+    final shown =
+        area ??
+        (isModel ? list.robustBounds(include: plots) : list.boundsWhere(plots));
+    final scale = isModel
+        ? options.modelUnitsPerMm ?? options.unitsPerMm
+        : options.unitsPerMm;
     final place = placeOnPage(
-      content: layout == null
-          ? list.robustBounds(include: plots)
-          : list.boundsWhere(plots),
-      isModel: layout == null,
+      content: shown,
+      isModel: isModel,
       page: layout?.page,
       unitsPerMm: list.unitsPerMm,
       paper: options.paper,
-      scale: options.unitsPerMm,
+      scale: scale,
     );
     final content = _PageWriter(
       place,
@@ -177,7 +204,7 @@ CadPdfResult exportCadPdf(
       options,
       plots,
       alphas,
-    ).write(list);
+    ).write(list, area);
     final packed = Uint8List.fromList(const ZLibEncoder().encodeBytes(content));
     contents.add(
       pdf.add(
@@ -190,7 +217,21 @@ CadPdfResult exportCadPdf(
         ),
       ),
     );
-    pages.add(CadPdfPage(layout, place.width, place.height, place.unitsPerMm));
+    // A little over is only how the edge is rounded.
+    bool over(double size, double paper) =>
+        size > paper * place.unitsPerMm * 1.001;
+    pages.add(
+      CadPdfPage(
+        layout,
+        place.width,
+        place.height,
+        place.unitsPerMm,
+        cutOff:
+            isModel &&
+            (over(shown.width, place.width) ||
+                over(shown.height, place.height)),
+      ),
+    );
   }
 
   final resources = pdf.add(
@@ -291,9 +332,18 @@ class _PageWriter {
   String? _pending;
   int _pendingPoints = 0;
 
-  Uint8List write(CadDisplayList list) {
+  /// Shows only [area] when given.
+  Uint8List write(CadDisplayList list, [CadBounds? area]) {
     // Round ends and joins, as in the viewer.
     _out.op('1 J 1 j');
+    if (area != null) {
+      _out
+        ..number(_x(area.minX))
+        ..number(_y(area.minY))
+        ..number(area.width * _scale)
+        ..number(area.height * _scale)
+        ..op('re W n');
+    }
     final page = CadBounds()
       ..add(place.x0, place.y0)
       ..add(

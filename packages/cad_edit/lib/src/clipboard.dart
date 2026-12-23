@@ -148,6 +148,8 @@ class CadClipboard {
           xrefPath: block.xrefPath,
           fromXref: block.fromXref,
           readSurfaces: block.readSurfaces,
+          readHistory: block.readHistory,
+          source: block.source,
         ),
       );
       return as;

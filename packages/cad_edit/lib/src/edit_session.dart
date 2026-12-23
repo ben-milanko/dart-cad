@@ -319,50 +319,7 @@ class CadEditSession {
     final into = [for (final (_, e) in own.inserted) e];
     // New definitions come and go with the entities using them.
     final newBlocks = [...blocks, ...define.blocks];
-    final oldBlocks = {
-      for (final b in newBlocks) b.name: ?drawing.blocks[b.name],
-    };
-    void addDefinitions() {
-      for (final b in newBlocks) {
-        drawing.blocks[b.name] = b;
-      }
-      for (final l in define.layers) {
-        drawing.layers[l.name] = l;
-      }
-      for (final l in define.linetypes) {
-        drawing.linetypes[l.name] = l;
-      }
-      for (final s in define.textStyles) {
-        drawing.textStyles[s.name] = s;
-      }
-      for (final s in define.dimStyles) {
-        drawing.dimStyles[s.name] = s;
-      }
-      drawing.invalidateIndexes();
-    }
-
-    void removeDefinitions() {
-      for (final b in newBlocks) {
-        if (oldBlocks[b.name] case final old?) {
-          drawing.blocks[b.name] = old;
-        } else {
-          drawing.blocks.remove(b.name);
-        }
-      }
-      for (final l in define.layers) {
-        drawing.layers.remove(l.name);
-      }
-      for (final l in define.linetypes) {
-        drawing.linetypes.remove(l.name);
-      }
-      for (final s in define.textStyles) {
-        drawing.textStyles.remove(s.name);
-      }
-      for (final s in define.dimStyles) {
-        drawing.dimStyles.remove(s.name);
-      }
-      drawing.invalidateIndexes();
-    }
+    final (addDefinitions, removeDefinitions) = _definitions(newBlocks, define);
 
     // Other entities may already use a name that had no definition, except
     // for the anonymous blocks made for one entity.
@@ -391,6 +348,105 @@ class CadEditSession {
         redrawAll ? null : CadEditChange(list, into, out),
       ),
     );
+  }
+
+  /// Puts [blocks] in the drawing in place of those with their names, and
+  /// swaps the entities in [replace], given by the list they are in, as one
+  /// step. For what is made from something else, such as the views of a part.
+  void redefine(
+    List<CadBlock> blocks, {
+    String label = 'Edit',
+    Map<List<CadEntity>, Map<CadEntity, CadEntity>> replace = const {},
+  }) {
+    final plans = [
+      for (final MapEntry(key: list, value: swaps) in replace.entries)
+        ?_plan(list, replace: swaps, remove: const [], add: const []),
+    ];
+    if (blocks.isEmpty && plans.isEmpty) return;
+    for (final swaps in replace.values) {
+      swaps.forEach(recordReplacement);
+    }
+    lastFollowed = const {};
+    final old = {for (final b in blocks) b.name: drawing.blocks[b.name]};
+    _push(
+      _Step(
+        label,
+        () {
+          for (final b in blocks) {
+            drawing.blocks[b.name] = b;
+          }
+          drawing.invalidateIndexes();
+          for (final p in plans) {
+            _apply(p.list, p.removed, p.inserted);
+          }
+        },
+        () {
+          for (final p in plans) {
+            _apply(p.list, p.inserted, p.removed);
+          }
+          for (final MapEntry(key: name, value: block) in old.entries) {
+            if (block == null) {
+              drawing.blocks.remove(name);
+            } else {
+              drawing.blocks[name] = block;
+            }
+          }
+          drawing.invalidateIndexes();
+        },
+      ),
+    );
+  }
+
+  /// Puts [blocks] and the rest of [define] in the drawing, and takes them
+  /// out again.
+  (void Function(), void Function()) _definitions(
+    List<CadBlock> blocks,
+    CadDefinitions define,
+  ) {
+    final oldBlocks = {for (final b in blocks) b.name: ?drawing.blocks[b.name]};
+    void addDefinitions() {
+      for (final b in blocks) {
+        drawing.blocks[b.name] = b;
+      }
+      for (final l in define.layers) {
+        drawing.layers[l.name] = l;
+      }
+      for (final l in define.linetypes) {
+        drawing.linetypes[l.name] = l;
+      }
+      for (final s in define.textStyles) {
+        drawing.textStyles[s.name] = s;
+      }
+      for (final s in define.dimStyles) {
+        drawing.dimStyles[s.name] = s;
+      }
+      drawing.invalidateIndexes();
+    }
+
+    void removeDefinitions() {
+      for (final b in blocks) {
+        if (oldBlocks[b.name] case final old?) {
+          drawing.blocks[b.name] = old;
+        } else {
+          drawing.blocks.remove(b.name);
+        }
+      }
+      for (final l in define.layers) {
+        drawing.layers.remove(l.name);
+      }
+      for (final l in define.linetypes) {
+        drawing.linetypes.remove(l.name);
+      }
+      for (final s in define.textStyles) {
+        drawing.textStyles.remove(s.name);
+      }
+      for (final s in define.dimStyles) {
+        drawing.dimStyles.remove(s.name);
+      }
+      drawing.invalidateIndexes();
+    }
+
+    return (addDefinitions, removeDefinitions);
   }
 
   /// Where in [list] an edit takes entities out and puts them in, or null
@@ -540,10 +596,12 @@ class CadEditSession {
   }
 
   /// Makes [next] the drawing's layouts, as one step. [add] are the blocks
-  /// of new ones; the block of a layout that is gone goes with it.
+  /// of new ones; the block of a layout that is gone goes with it. [define]
+  /// are names that what is on the new ones uses and the drawing lacks.
   void changeLayouts(
     List<CadLayout> next, {
     Iterable<CadBlock> add = const [],
+    CadDefinitions define = const CadDefinitions(),
     String label = 'Layout',
   }) {
     lastFollowed = const {};
@@ -559,6 +617,10 @@ class CadEditSession {
         if (!kept.contains(l.block)) ?drawing.block(l.block),
     ];
     final added = [...add];
+    final (addDefinitions, removeDefinitions) = _definitions(
+      define.blocks,
+      define,
+    );
     void set(
       List<CadLayout> layouts,
       String? initial,
@@ -581,8 +643,14 @@ class CadEditSession {
     _push(
       _Step(
         label,
-        () => set(after, opensAfter, gone, added),
-        () => set(before, opens, added, gone),
+        () {
+          addDefinitions();
+          set(after, opensAfter, gone, added);
+        },
+        () {
+          set(before, opens, added, gone);
+          removeDefinitions();
+        },
       ),
     );
   }

@@ -296,8 +296,8 @@ void main() {
     await t.pageBack();
     await _leave(t);
 
-    // They count as unsaved work, and are there to come back to.
-    c.eraseSelection();
+    // They are in the drawing now, and there to come back to.
+    c.clearSelection();
     await t.tap(find.byTooltip('3D'));
     await settle(t);
     await t.tap(find.text('Solids (3D)'));
@@ -359,6 +359,22 @@ void main() {
     await t.tapAt(corner + view.toScreen(const CadVec3(30, 20, 40)));
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text('Click the solid to combine it with.'), findsNothing);
+    await t.pageBack();
+    await _leave(t);
+    // All in one part, which opens again when it is selected.
+    expect(partsOf(c.drawing).single.$2.solids, hasLength(2));
+    expect(c.selection.single, isA<CadInsert>());
+    c.runCommand('SM');
+    await _leave(t);
+    expect(find.text('Box 1'), findsOneWidget);
+    await t.pageBack();
+    await _leave(t);
+    // One that was deleted doesn't come back with the next.
+    c.eraseSelection();
+    c.runCommand('SPHERE');
+    await _leave(t);
+    expect(find.text('Box 1'), findsNothing);
+    expect(find.text('Sphere 1'), findsOneWidget);
   });
 
   testWidgets('fillet and chamfer edges picked in the view', (t) async {
@@ -465,7 +481,12 @@ void main() {
       SolidModel? opened;
       await t.pumpWidget(
         MaterialApp(
-          home: SolidsPage(model: m, name: 'jig', onOpen: (n) => opened = n),
+          home: SolidsPage(
+            model: m,
+            name: 'jig',
+            onOpen: (n) => opened = n,
+            onDraw: (_, _) {},
+          ),
         ),
       );
       await settle(t);

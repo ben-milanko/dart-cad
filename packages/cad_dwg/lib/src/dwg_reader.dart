@@ -11,6 +11,7 @@ import 'leaders.dart';
 import 'multilines.dart';
 import 'objects.dart';
 import 'proxy_graphics.dart';
+import 'solid_history.dart';
 import 'r2004.dart';
 import 'r2007.dart';
 
@@ -87,6 +88,15 @@ class DwgDrawingBuilder {
   /// Blocks made of the pictures stored with objects, by name.
   final _pictures = <String, (List<CadEntity>, Uint8List?)>{};
 
+  /// What solids with a history hold, by the name of their block.
+  final _designs = <String, Uint8List>{};
+
+  static List<CadFeature> Function() _historyOf(
+    Uint8List solid,
+    List<Uint8List> steps,
+  ) =>
+      () => readSolidHistory(solid, steps);
+
   // Apart, to hold on to nothing but the picture.
   static List<CadSurface> Function() _surfacesOf(Uint8List picture) =>
       () => readProxySurfaces(picture);
@@ -108,10 +118,13 @@ class DwgDrawingBuilder {
   String addPicture(
     String typeName,
     List<CadEntity> entities,
-    Uint8List bytes,
-  ) {
+    Uint8List bytes, {
+    Uint8List? design,
+  }) {
     _pictured[typeName] = (_pictured[typeName] ?? 0) + 1;
-    return _addBlock(entities, hasProxySurfaces(bytes) ? bytes : null);
+    final name = _addBlock(entities, hasProxySurfaces(bytes) ? bytes : null);
+    if (design != null) _designs[name] = design;
+    return name;
   }
 
   /// Like [addPicture], for the edges of a solid or region.
@@ -366,12 +379,26 @@ class DwgDrawingBuilder {
       }
     }
 
+    final steps = <Uint8List>[];
+    if (_designs.isNotEmpty) {
+      for (final c in file.classes.values) {
+        if (!solidHistoryParts.contains(c.dxfName)) continue;
+        for (final h in byType[c.number] ?? const <int>[]) {
+          _guard(c.dxfName, () {
+            final data = reader.open(h)!.$1.data;
+            steps.add(data.readBytes(data.bitsRemaining ~/ 8));
+          });
+        }
+      }
+    }
     for (final MapEntry(key: name, value: (entities, bytes))
         in _pictures.entries) {
+      final design = _designs[name];
       drawing.blocks[name] = CadBlock(
         name,
         entities: entities,
         readSurfaces: bytes == null ? null : _surfacesOf(bytes),
+        readHistory: design == null ? null : _historyOf(design, steps),
       );
     }
 

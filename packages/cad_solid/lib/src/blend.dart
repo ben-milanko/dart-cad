@@ -465,6 +465,10 @@ class _Stage {
         throw const SolidException(
           'An inner edge that ends at a twisted side of a loft cannot be blended.',
         );
+      case BendEndSurface():
+        throw const SolidException(
+          'An inner edge that ends at the end of a bend cannot be blended.',
+        );
     }
   }
 

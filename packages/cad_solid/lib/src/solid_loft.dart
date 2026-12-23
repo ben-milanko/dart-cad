@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:cad_model/cad_model.dart';
 
-import 'curve.dart';
 import 'frame.dart';
 import 'outline.dart';
 import 'profile.dart';
@@ -62,7 +61,7 @@ Solid loft(List<LoftSection> sections, {Frame3 frame = Frame3.world}) {
       else
         [
           for (var k = 0; k < n; k++)
-            _edge(
+            outlineEdge(
               frame,
               sections[i].height,
               l[k],
@@ -154,31 +153,6 @@ const _tangled = SolidException(
 LoftSide _side(Loop l, int k) {
   final a = l[k], b = l[(k + 1) % l.length];
   return LoftSide(CadVec3(a.x, a.y), CadVec3(b.x, b.y), a.bulge);
-}
-
-SolidEdge _edge(
-  Frame3 frame,
-  double height,
-  CadPolylineVertex a,
-  CadPolylineVertex b,
-  SolidVertex from,
-  SolidVertex to,
-) {
-  if (a.bulge == 0) return SolidEdge.line(from, to);
-  final arc = OutlineArc(a, b), x = arc.direction(0);
-  final y = CadVec3(-x.y, x.x) * a.bulge.sign;
-  return SolidEdge(
-    EllipseCurve.circle(
-      frame.at(arc.center.x, arc.center.y, height),
-      frame.moveVector(x),
-      frame.moveVector(y),
-      arc.radius,
-    ),
-    0,
-    arc.sweep.abs(),
-    from,
-    to,
-  );
 }
 
 /// The surface between two sides, and whether its normal points into the
