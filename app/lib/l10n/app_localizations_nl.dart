@@ -1758,9 +1758,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sheetOtherStep => 'Kan hier niet worden gewijzigd';
 
   @override
-  String get sheetToolbar => 'Werkbalk plaatwerk';
-
-  @override
   String get snapNextPoint => 'Snap voor volgend punt';
 
   @override
@@ -2052,4 +2049,158 @@ class AppLocalizationsNl extends AppLocalizations {
   String scanKeepBeside(String files) {
     return 'Bewaar deze scan in dezelfde map als de tekening: $files';
   }
+
+  @override
+  String get ribbonHome => 'Start';
+
+  @override
+  String get ribbonInsert => 'Invoegen';
+
+  @override
+  String get ribbonAnnotate => 'Annoteren';
+
+  @override
+  String get ribbonView => 'Beeld';
+
+  @override
+  String get ribbonOutput => 'Uitvoer';
+
+  @override
+  String get ribbonLayout => 'Layout';
+
+  @override
+  String get ribbonBlock => 'Blokeditor';
+
+  @override
+  String get ribbonCollapse => 'Lint inklappen';
+
+  @override
+  String get ribbonExpand => 'Lint uitklappen';
+
+  @override
+  String get ribbonSelection => 'Selectie';
+
+  @override
+  String get ribbonUtilities => 'Hulpmiddelen';
+
+  @override
+  String get ribbonClipboard => 'Klembord';
+
+  @override
+  String get ribbonMarkup => 'Markering';
+
+  @override
+  String get ribbonCombine => 'Combineren';
+
+  @override
+  String get ribbonEdges => 'Randen';
+
+  @override
+  String get ribbonNavigate => 'Navigeren';
+
+  @override
+  String get ribbonViewports => 'Viewports';
+
+  @override
+  String get toolPolarArray => 'Polaire reeks';
+
+  @override
+  String get toolDimLinear => 'Lineair';
+
+  @override
+  String get toolDimAligned => 'Uitgelijnd';
+
+  @override
+  String get toolDimOrdinate => 'Ordinaat';
+
+  @override
+  String get toolDimContinue => 'Doorlopend';
+
+  @override
+  String get toolDimBaseline => 'Basislijn';
+
+  @override
+  String get toolLayerIsolate => 'Lagen isoleren';
+
+  @override
+  String get toolLayerRestore => 'Lagen herstellen';
+
+  @override
+  String get toolLayerOff => 'Lagen uitzetten';
+
+  @override
+  String get toolCopyClip => 'Naar klembord kopiëren';
+
+  @override
+  String get toolList => 'Lijst';
+
+  @override
+  String get toolCoordinates => 'Coördinaten';
+
+  @override
+  String get toolFind => 'Zoeken';
+
+  @override
+  String get toolNewLayout => 'Nieuwe layout';
+
+  @override
+  String get toolModelSpace => 'Model in viewport';
+
+  @override
+  String get toolFilletEdge => 'Rand afronden';
+
+  @override
+  String get toolChamferEdge => 'Rand afschuinen';
+
+  @override
+  String get ribbonBends => 'Zettingen';
+
+  @override
+  String get ribbonCutouts => 'Gaten en persvormen';
+
+  @override
+  String get ribbonCustomize => 'Lint aanpassen';
+
+  @override
+  String get ribbonCustomizeHint =>
+      'Sleep gereedschappen en secties naar de gewenste plek, of dubbelklik op een gereedschap om het toe te voegen.';
+
+  @override
+  String get ribbonFindTool => 'Gereedschap zoeken';
+
+  @override
+  String get ribbonAdd => 'Aan lint toevoegen';
+
+  @override
+  String get ribbonRemove => 'Van lint verwijderen';
+
+  @override
+  String get ribbonLarge => 'Grote knop';
+
+  @override
+  String get ribbonMoveUp => 'Omhoog';
+
+  @override
+  String get ribbonMoveDown => 'Omlaag';
+
+  @override
+  String get ribbonNewTab => 'Nieuw tabblad';
+
+  @override
+  String get ribbonNewGroup => 'Nieuwe sectie';
+
+  @override
+  String get ribbonShowTab => 'Dit tabblad tonen';
+
+  @override
+  String get ribbonHideTab => 'Dit tabblad verbergen';
+
+  @override
+  String get ribbonReset => 'Standaard herstellen';
+
+  @override
+  String get ribbonModify3d => 'Wijzigen in 3D';
+
+  @override
+  String get ribbonRotateAxis => 'Roteren om een lijn';
 }

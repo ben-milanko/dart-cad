@@ -105,6 +105,17 @@ class SolidEdge {
 
   CadVec3 get middle => at(0.5);
 
+  /// Fractions of the way along, from 0 to 1, between which the curve does
+  /// nothing much: at least [pieces] steps, and more of them where a free
+  /// curve changes pace.
+  List<double> fractions(int pieces) => switch (curve) {
+    SplineCurve(:final spline) => [
+      for (final t in spline.samples(from, to, least: pieces))
+        (t - from) / (to - from),
+    ],
+    _ => [for (var i = 0; i <= pieces; i++) i / pieces],
+  };
+
   /// Parameter of the point on this edge nearest [p].
   double nearest(CadVec3 p) {
     var t = curve.nearest(p);
@@ -127,11 +138,11 @@ class SolidEdge {
       ..add(start.point)
       ..add(end.point);
     if (curve is LineCurve) return box;
-    const n = 16;
+    final stops = fractions(16);
     var bulge = 0.0;
     var last = at(0);
-    for (var i = 1; i <= n; i++) {
-      final p = at(i / n), m = at((i - 0.5) / n);
+    for (var i = 1; i < stops.length; i++) {
+      final p = at(stops[i]), m = at((stops[i - 1] + stops[i]) / 2);
       bulge = math.max(bulge, (m - (last + p) * 0.5).length);
       box.add(p);
       last = p;
@@ -343,20 +354,24 @@ List<ChartSegment> chartSegments(
       return [ChartSegment(use, 0, 1, a, b, 0)];
     }
   }
-  final pts = [
-    a,
-    for (var i = 1; i < pieces; i++) chart(use.at(i / pieces)),
-    b,
-  ];
+  var stops = use.edge.fractions(pieces);
+  if (use.reversed) stops = [for (final s in stops.reversed) 1 - s];
+  final n = stops.length - 1;
+  final pts = [a, for (var i = 1; i < n; i++) chart(use.at(stops[i])), b];
   return [
-    for (var i = 0; i < pieces; i++)
+    for (var i = 0; i < n; i++)
       ChartSegment(
         use,
-        i / pieces,
-        (i + 1) / pieces,
+        stops[i],
+        stops[i + 1],
         pts[i],
         pts[i + 1],
-        1.5 * off(chart(use.at((i + 0.5) / pieces)), pts[i], pts[i + 1]) +
+        1.5 *
+                off(
+                  chart(use.at((stops[i] + stops[i + 1]) / 2)),
+                  pts[i],
+                  pts[i + 1],
+                ) +
             1e-14 * size,
       ),
   ];
@@ -385,8 +400,9 @@ class SolidLump {
   Iterable<SolidShell> get shells => [outer, ...voids];
 }
 
-/// A solid body with exact faces: planes, cylinders, cones, spheres, tori
-/// and the straight-lined sides of lofts. It can be in several separate lumps, and has none when empty.
+/// A solid body with exact faces: planes, cylinders, cones, spheres, tori,
+/// the straight-lined sides of lofts, and free curves moved straight or
+/// turned about an axis. It can be in several separate lumps, and has none when empty.
 class Solid {
   Solid(this.lumps);
 
