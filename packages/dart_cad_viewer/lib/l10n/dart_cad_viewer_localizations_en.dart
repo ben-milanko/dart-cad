@@ -2510,6 +2510,21 @@ class DartCadViewerLocalizationsEn extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Center lines';
+
+  @override
+  String get commandViewDetail => 'Detail view';
+
+  @override
+  String get helpViewDetail => 'Draw a part of a 2D view at a larger scale';
+
+  @override
+  String get promptDetailCenter => 'Specify center of the detail';
+
+  @override
+  String get promptDetailRadius => 'Specify radius of the detail';
+
+  @override
+  String get promptDetailPosition => 'Specify position of the detail view';
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -5014,6 +5029,21 @@ class DartCadViewerLocalizationsEnAu extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordCenterLines => 'Centre lines';
+
+  @override
+  String get commandViewDetail => 'Detail view';
+
+  @override
+  String get helpViewDetail => 'Draw a part of a 2D view at a larger scale';
+
+  @override
+  String get promptDetailCenter => 'Specify centre of the detail';
+
+  @override
+  String get promptDetailRadius => 'Specify radius of the detail';
+
+  @override
+  String get promptDetailPosition => 'Specify position of the detail view';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7518,4 +7548,19 @@ class DartCadViewerLocalizationsEnGb extends DartCadViewerLocalizationsEn {
 
   @override
   String get keywordCenterLines => 'Centre lines';
+
+  @override
+  String get commandViewDetail => 'Detail view';
+
+  @override
+  String get helpViewDetail => 'Draw a part of a 2D view at a larger scale';
+
+  @override
+  String get promptDetailCenter => 'Specify centre of the detail';
+
+  @override
+  String get promptDetailRadius => 'Specify radius of the detail';
+
+  @override
+  String get promptDetailPosition => 'Specify position of the detail view';
 }

@@ -2589,4 +2589,21 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Axes';
+
+  @override
+  String get commandViewDetail => 'Vue de détail';
+
+  @override
+  String get helpViewDetail =>
+      'Dessiner une partie d’une vue 2D à plus grande échelle';
+
+  @override
+  String get promptDetailCenter => 'Spécifiez le centre du détail';
+
+  @override
+  String get promptDetailRadius => 'Spécifiez le rayon du détail';
+
+  @override
+  String get promptDetailPosition =>
+      'Spécifiez la position de la vue de détail';
 }

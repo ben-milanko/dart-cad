@@ -730,5 +730,10 @@
   "noteNoViews": "No hay ninguna vista 2D de piezas 3D entre estos objetos",
   "noteCenterLinesOn": "Se mostrarán los ejes",
   "noteCenterLinesOff": "No se mostrarán los ejes",
-  "keywordCenterLines": "Ejes"
+  "keywordCenterLines": "Ejes",
+  "commandViewDetail": "Vista de detalle",
+  "helpViewDetail": "Dibujar una parte de una vista 2D a mayor escala",
+  "promptDetailCenter": "Precise el centro del detalle",
+  "promptDetailRadius": "Precise el radio del detalle",
+  "promptDetailPosition": "Precise la posición de la vista de detalle"
 }

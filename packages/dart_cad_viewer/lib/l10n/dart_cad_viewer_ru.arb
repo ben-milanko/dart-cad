@@ -730,5 +730,10 @@
   "noteNoViews": "Среди этих объектов нет 2D-вида 3D-деталей",
   "noteCenterLinesOn": "Осевые линии будут показаны",
   "noteCenterLinesOff": "Осевые линии не будут показаны",
-  "keywordCenterLines": "Осевые линии"
+  "keywordCenterLines": "Осевые линии",
+  "commandViewDetail": "Выносной элемент",
+  "helpViewDetail": "Начертить часть 2D-вида в более крупном масштабе",
+  "promptDetailCenter": "Укажите центр выносного элемента",
+  "promptDetailRadius": "Укажите радиус выносного элемента",
+  "promptDetailPosition": "Укажите положение выносного элемента"
 }

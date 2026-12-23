@@ -730,5 +730,10 @@
   "noteNoViews": "ไม่มีมุมมอง 2D ของชิ้นส่วน 3D ในวัตถุเหล่านี้",
   "noteCenterLinesOn": "จะแสดงเส้นศูนย์กลาง",
   "noteCenterLinesOff": "จะไม่แสดงเส้นศูนย์กลาง",
-  "keywordCenterLines": "เส้นศูนย์กลาง"
+  "keywordCenterLines": "เส้นศูนย์กลาง",
+  "commandViewDetail": "มุมมองขยาย",
+  "helpViewDetail": "เขียนบางส่วนของมุมมอง 2D ด้วยมาตราส่วนที่ใหญ่ขึ้น",
+  "promptDetailCenter": "ระบุจุดศูนย์กลางของส่วนขยาย",
+  "promptDetailRadius": "ระบุรัศมีของส่วนขยาย",
+  "promptDetailPosition": "ระบุตำแหน่งของมุมมองขยาย"
 }

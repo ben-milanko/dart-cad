@@ -2424,6 +2424,21 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => '中心线';
+
+  @override
+  String get commandViewDetail => '局部放大图';
+
+  @override
+  String get helpViewDetail => '以更大比例绘制二维视图的一部分';
+
+  @override
+  String get promptDetailCenter => '指定局部放大区域的中心';
+
+  @override
+  String get promptDetailRadius => '指定局部放大区域的半径';
+
+  @override
+  String get promptDetailPosition => '指定局部放大图的位置';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4842,4 +4857,19 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordCenterLines => '中心線';
+
+  @override
+  String get commandViewDetail => '局部放大圖';
+
+  @override
+  String get helpViewDetail => '以較大比例繪製 2D 視圖的一部分';
+
+  @override
+  String get promptDetailCenter => '指定局部放大區域的中心';
+
+  @override
+  String get promptDetailRadius => '指定局部放大區域的半徑';
+
+  @override
+  String get promptDetailPosition => '指定局部放大圖的位置';
 }

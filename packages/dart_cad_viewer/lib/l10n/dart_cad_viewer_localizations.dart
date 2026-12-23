@@ -4522,6 +4522,36 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Center lines'**
   String get keywordCenterLines;
+
+  /// Command name (VIEWDETAIL): a part of a 2D view drawn again at a larger scale.
+  ///
+  /// In en, this message translates to:
+  /// **'Detail view'**
+  String get commandViewDetail;
+
+  /// Command list: what VIEWDETAIL does.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a part of a 2D view at a larger scale'**
+  String get helpViewDetail;
+
+  /// Command prompt (VIEWDETAIL): the middle of the circle on the view.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify center of the detail'**
+  String get promptDetailCenter;
+
+  /// Command prompt (VIEWDETAIL).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify radius of the detail'**
+  String get promptDetailRadius;
+
+  /// Command prompt (VIEWDETAIL): where the larger view goes.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify position of the detail view'**
+  String get promptDetailPosition;
 }
 
 class _DartCadViewerLocalizationsDelegate

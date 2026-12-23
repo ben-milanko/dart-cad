@@ -730,5 +730,10 @@
   "noteNoViews": "Il n’y a aucune vue 2D de pièces 3D parmi ces objets",
   "noteCenterLinesOn": "Les axes seront affichés",
   "noteCenterLinesOff": "Les axes ne seront pas affichés",
-  "keywordCenterLines": "Axes"
+  "keywordCenterLines": "Axes",
+  "commandViewDetail": "Vue de détail",
+  "helpViewDetail": "Dessiner une partie d’une vue 2D à plus grande échelle",
+  "promptDetailCenter": "Spécifiez le centre du détail",
+  "promptDetailRadius": "Spécifiez le rayon du détail",
+  "promptDetailPosition": "Spécifiez la position de la vue de détail"
 }

@@ -2561,4 +2561,20 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Mittellinien';
+
+  @override
+  String get commandViewDetail => 'Detailansicht';
+
+  @override
+  String get helpViewDetail =>
+      'Einen Teil einer 2D-Ansicht in größerem Maßstab zeichnen';
+
+  @override
+  String get promptDetailCenter => 'Mittelpunkt des Details angeben';
+
+  @override
+  String get promptDetailRadius => 'Radius des Details angeben';
+
+  @override
+  String get promptDetailPosition => 'Position der Detailansicht angeben';
 }

@@ -2521,4 +2521,19 @@ class DartCadViewerLocalizationsVi extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Đường tâm';
+
+  @override
+  String get commandViewDetail => 'Hình trích';
+
+  @override
+  String get helpViewDetail => 'Vẽ một phần của hình chiếu 2D ở tỷ lệ lớn hơn';
+
+  @override
+  String get promptDetailCenter => 'Chỉ định tâm của hình trích';
+
+  @override
+  String get promptDetailRadius => 'Chỉ định bán kính của hình trích';
+
+  @override
+  String get promptDetailPosition => 'Chỉ định vị trí của hình trích';
 }

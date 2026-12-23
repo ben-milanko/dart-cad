@@ -2534,4 +2534,20 @@ class DartCadViewerLocalizationsRu extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Осевые линии';
+
+  @override
+  String get commandViewDetail => 'Выносной элемент';
+
+  @override
+  String get helpViewDetail =>
+      'Начертить часть 2D-вида в более крупном масштабе';
+
+  @override
+  String get promptDetailCenter => 'Укажите центр выносного элемента';
+
+  @override
+  String get promptDetailRadius => 'Укажите радиус выносного элемента';
+
+  @override
+  String get promptDetailPosition => 'Укажите положение выносного элемента';
 }

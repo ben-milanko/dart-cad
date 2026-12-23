@@ -730,5 +730,10 @@
   "noteNoViews": "這些物件中沒有 3D 零件的 2D 視圖",
   "noteCenterLinesOn": "將顯示中心線",
   "noteCenterLinesOff": "將不顯示中心線",
-  "keywordCenterLines": "中心線"
+  "keywordCenterLines": "中心線",
+  "commandViewDetail": "局部放大圖",
+  "helpViewDetail": "以較大比例繪製 2D 視圖的一部分",
+  "promptDetailCenter": "指定局部放大區域的中心",
+  "promptDetailRadius": "指定局部放大區域的半徑",
+  "promptDetailPosition": "指定局部放大圖的位置"
 }

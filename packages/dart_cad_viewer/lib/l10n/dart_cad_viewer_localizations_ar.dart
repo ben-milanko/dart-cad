@@ -2493,4 +2493,19 @@ class DartCadViewerLocalizationsAr extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'خطوط المركز';
+
+  @override
+  String get commandViewDetail => 'مسقط تفصيلي';
+
+  @override
+  String get helpViewDetail => 'رسم جزء من مسقط ثنائي الأبعاد بمقياس أكبر';
+
+  @override
+  String get promptDetailCenter => 'حدد مركز التفصيل';
+
+  @override
+  String get promptDetailRadius => 'حدد نصف قطر التفصيل';
+
+  @override
+  String get promptDetailPosition => 'حدد موضع المسقط التفصيلي';
 }

@@ -2429,4 +2429,19 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => '中心線';
+
+  @override
+  String get commandViewDetail => '詳細ビュー';
+
+  @override
+  String get helpViewDetail => '2D ビューの一部を大きな尺度で作図';
+
+  @override
+  String get promptDetailCenter => '詳細の中心を指定';
+
+  @override
+  String get promptDetailRadius => '詳細の半径を指定';
+
+  @override
+  String get promptDetailPosition => '詳細ビューの位置を指定';
 }

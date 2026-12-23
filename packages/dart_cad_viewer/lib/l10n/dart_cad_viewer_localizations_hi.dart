@@ -2524,4 +2524,19 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'केंद्र रेखाएँ';
+
+  @override
+  String get commandViewDetail => 'विस्तृत दृश्य';
+
+  @override
+  String get helpViewDetail => '2D दृश्य का एक भाग बड़े स्केल पर बनाएँ';
+
+  @override
+  String get promptDetailCenter => 'विवरण का केंद्र बताएँ';
+
+  @override
+  String get promptDetailRadius => 'विवरण की त्रिज्या बताएँ';
+
+  @override
+  String get promptDetailPosition => 'विस्तृत दृश्य की स्थिति बताएँ';
 }

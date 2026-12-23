@@ -730,5 +730,10 @@
   "noteNoViews": "この中に 3D パーツの 2D ビューはありません",
   "noteCenterLinesOn": "中心線を表示します",
   "noteCenterLinesOff": "中心線を表示しません",
-  "keywordCenterLines": "中心線"
+  "keywordCenterLines": "中心線",
+  "commandViewDetail": "詳細ビュー",
+  "helpViewDetail": "2D ビューの一部を大きな尺度で作図",
+  "promptDetailCenter": "詳細の中心を指定",
+  "promptDetailRadius": "詳細の半径を指定",
+  "promptDetailPosition": "詳細ビューの位置を指定"
 }

@@ -2575,4 +2575,20 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
 
   @override
   String get keywordCenterLines => 'Linhas de centro';
+
+  @override
+  String get commandViewDetail => 'Vista de detalhe';
+
+  @override
+  String get helpViewDetail => 'Desenhar parte de uma vista 2D em escala maior';
+
+  @override
+  String get promptDetailCenter => 'Especifique o centro do detalhe';
+
+  @override
+  String get promptDetailRadius => 'Especifique o raio do detalhe';
+
+  @override
+  String get promptDetailPosition =>
+      'Especifique a posição da vista de detalhe';
 }
