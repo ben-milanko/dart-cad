@@ -1552,4 +1552,168 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sheetProfileDrives => 'Длину и сгиб задаёт профиль.';
+
+  @override
+  String get assembly => 'Сборка';
+
+  @override
+  String assemblyPart(int number) {
+    return 'Деталь $number';
+  }
+
+  @override
+  String get assemblyNoParts => 'В этом чертеже нет 3D-деталей.';
+
+  @override
+  String assemblyParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count детали',
+      many: '$count деталей',
+      few: '$count детали',
+      one: '$count деталь',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblySelect => 'Выбор';
+
+  @override
+  String get assemblyDrag => 'Перенос';
+
+  @override
+  String get assemblyFit => 'Стыковка';
+
+  @override
+  String get assemblySelectHint =>
+      'Щёлкайте детали, чтобы выбрать их. Удерживайте Shift, чтобы добавить другие.';
+
+  @override
+  String get assemblyDragHint =>
+      'Перетащите деталь, чтобы сдвинуть её вдоль грани, за которую вы её взяли.';
+
+  @override
+  String get assemblyFitFirst =>
+      'Щёлкните грань, отверстие или кромку детали, которую нужно переместить.';
+
+  @override
+  String assemblyFitSecond(String part) {
+    return 'Щёлкните место на другой детали, куда её поставить. Переместится: $part.';
+  }
+
+  @override
+  String get assemblyRefused =>
+      'Это невозможно вместе с предыдущими стыковками.';
+
+  @override
+  String get assemblyDistance => 'Расстояние между ними';
+
+  @override
+  String get assemblyFlip => 'Перевернуть';
+
+  @override
+  String get assemblyNoneSelected => 'Детали не выбраны';
+
+  @override
+  String assemblySelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Выбрано $count детали',
+      many: 'Выбрано $count деталей',
+      few: 'Выбраны $count детали',
+      one: 'Выбрана $count деталь',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assemblyMove => 'Переместить';
+
+  @override
+  String get assemblyAngle => 'Угол';
+
+  @override
+  String assemblyTurn(String axis) {
+    return 'Повернуть вокруг $axis';
+  }
+
+  @override
+  String get assemblyTurned => 'Повернуть';
+
+  @override
+  String get assemblyCopies => 'Копии в ряд';
+
+  @override
+  String get assemblyCount => 'Число копий';
+
+  @override
+  String get assemblySpacing => 'Шаг';
+
+  @override
+  String get assemblyCopy => 'Копировать';
+
+  @override
+  String get assemblyCheck => 'Проверка';
+
+  @override
+  String get assemblyClashes => 'Проверить пересечения';
+
+  @override
+  String get assemblyNoClash => 'Детали не пересекаются.';
+
+  @override
+  String assemblyClashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Пересекаются $count пары деталей',
+      many: 'Пересекаются $count пар деталей',
+      few: 'Пересекаются $count пары деталей',
+      one: 'Пересекается $count пара деталей',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyUnsure(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'У $count детали есть разрывы в поверхности, поэтому для них проверка ненадёжна.',
+      many:
+          'У $count деталей есть разрывы в поверхности, поэтому для них проверка ненадёжна.',
+      few:
+          'У $count деталей есть разрывы в поверхности, поэтому для них проверка ненадёжна.',
+      one:
+          'У $count детали есть разрывы в поверхности, поэтому для неё проверка ненадёжна.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String assemblyDepth(String depth) {
+    return 'Глубина не менее $depth';
+  }
+
+  @override
+  String get assemblyPartsList => 'Список деталей';
+
+  @override
+  String get assemblyItem => 'Поз.';
+
+  @override
+  String get assemblyName => 'Название';
+
+  @override
+  String get assemblyQuantity => 'Количество';
+
+  @override
+  String get assemblySize => 'Габариты';
+
+  @override
+  String get assemblyCopyList => 'Копировать как текст';
 }
