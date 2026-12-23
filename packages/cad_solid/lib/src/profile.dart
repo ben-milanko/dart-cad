@@ -133,6 +133,47 @@ Loop flattenLoop(Loop loop, {double tolerance = 0.05}) {
   return out;
 }
 
+/// [loop] as lines and arcs one after another, or as a single circle when
+/// that is what it is.
+List<CadEntity> loopEntities(Loop loop, CadEntityProps props) {
+  final out = <CadEntity>[];
+  for (final (i, a) in loop.indexed) {
+    final b = loop[(i + 1) % loop.length];
+    final from = CadVec3(a.x, a.y), to = CadVec3(b.x, b.y);
+    final d = to - from;
+    if (d.length < 1e-9) continue;
+    if (a.bulge.abs() < 1e-9) {
+      out.add(CadLine(props, start: from, end: to));
+      continue;
+    }
+    // Centre: from the chord's middle along its left normal.
+    final k = (1 - a.bulge * a.bulge) / (4 * a.bulge);
+    final center = (from + to) * 0.5 + CadVec3(-d.y, d.x) * k;
+    // Arcs go counter-clockwise.
+    final (p, q) = a.bulge > 0 ? (from, to) : (to, from);
+    out.add(
+      CadArc(
+        props,
+        center: center,
+        radius: (from - center).length,
+        startAngle: math.atan2(p.y - center.y, p.x - center.x),
+        endAngle: math.atan2(q.y - center.y, q.x - center.x),
+      ),
+    );
+  }
+  if (out.firstOrNull case CadArc(:final center, :final radius)
+      when out.length > 1 &&
+          out.every(
+            (e) =>
+                e is CadArc &&
+                (e.center - center).length < 1e-6 * radius &&
+                (e.radius - radius).abs() < 1e-6 * radius,
+          )) {
+    return [CadCircle(props, center: center, radius: radius)];
+  }
+  return out;
+}
+
 /// Straight steps that draw an arc of [sweep] radians within [tolerance],
 /// at most 10 degrees each.
 int arcSteps(double radius, double sweep, double tolerance) {

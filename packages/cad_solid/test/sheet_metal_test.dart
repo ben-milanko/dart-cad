@@ -478,21 +478,68 @@ void main() {
         const SheetFlange(edge: 3, length: 30, down: true),
       ],
     ).addHole(circleLoop(50, 30, 10)).flatPattern();
-    final d = flat.toDrawing();
-    expect(d.units, CadUnits.millimeters);
-    expect(d.modelSpace.map((e) => e.props.layer), [
+    final all = flat.entities();
+    expect(all.map((e) => e.props.layer), [
       'OUTLINE',
       'HOLES',
       'BEND_UP',
       'BEND_DOWN',
     ]);
-    expect(d.layers.keys, containsAll(d.modelSpace.map((e) => e.props.layer)));
-    expect((d.modelSpace.first as CadPolyline).closed, isTrue);
-    expect(d.linetypes['DASHED']!.pattern, [6, -3]);
+    expect(
+      FlatPattern.layers.map((l) => l.name),
+      containsAll(all.map((e) => e.props.layer)),
+    );
+    // Closed shapes to edit.
+    expect((all.first as CadPolyline).closed, isTrue);
+    final hole = all[1] as CadCircle;
+    expect((hole.center - const CadVec3(50, 30)).length, lessThan(1e-9));
+    expect(hole.radius, closeTo(10, 1e-9));
+    expect(FlatPattern.dashed().pattern, [6, -3]);
+    expect(
+      FlatPattern.dashed(1 / 25.4).pattern.first,
+      closeTo(6 / 25.4, 1e-12),
+    );
+  });
 
-    final inches = flat.toDrawing(units: CadUnits.inches, unitsPerMm: 1 / 25.4);
-    expect(inches.units, CadUnits.inches);
-    expect(inches.linetypes['DASHED']!.pattern.first, closeTo(6 / 25.4, 1e-12));
+  test('a loop as lines and arcs', () {
+    const props = CadEntityProps(layer: 'X');
+    final slot = [
+      const CadPolylineVertex(0, 0),
+      const CadPolylineVertex(10, 0, bulge: 1),
+      const CadPolylineVertex(10, 6),
+      const CadPolylineVertex(0, 6, bulge: 1),
+      const CadPolylineVertex(0, 0),
+    ];
+    for (final loop in [slot, reverseLoop(slot)]) {
+      final made = loopEntities(loop, props);
+      expect(made, hasLength(4));
+      final arcs = made.whereType<CadArc>().toList()
+        ..sort((a, b) => a.center.x.compareTo(b.center.x));
+      expect(arcs.map((a) => a.center.x), [0, 10]);
+      for (final (a, side) in [(arcs[0], -1), (arcs[1], 1)]) {
+        expect(a.center.y, closeTo(3, 1e-9));
+        expect(a.radius, closeTo(3, 1e-9));
+        // Counter-clockwise round the outer end.
+        expect(math.sin(a.startAngle), closeTo(-side, 1e-9));
+        expect(math.sin(a.endAngle), closeTo(side, 1e-9));
+      }
+    }
+    // Quarter by quarter is a circle too, but half of one isn't.
+    final b = math.tan(math.pi / 8);
+    final round = [
+      for (final (x, y) in [(5.0, 0.0), (0.0, 5.0), (-5.0, 0.0), (0.0, -5.0)])
+        CadPolylineVertex(x, y, bulge: b),
+    ];
+    final circle = loopEntities(round, props).single as CadCircle;
+    expect(circle.radius, closeTo(5, 1e-9));
+    expect(circle.props.layer, 'X');
+    expect(
+      loopEntities(const [
+        CadPolylineVertex(5, 0, bulge: 1),
+        CadPolylineVertex(-5, 0),
+      ], props),
+      hasLength(2),
+    );
   });
 
   group('a flange with its own outline', () {
