@@ -1,5 +1,5 @@
-// 2D views of 3D parts: VIEWBASE, VIEWPROJ, VIEWSECTION, VIEWEDIT and
-// FLATSHOT.
+// 2D views of 3D parts: VIEWBASE, VIEWPROJ, VIEWSECTION, VIEWDETAIL, VIEWEDIT
+// and FLATSHOT.
 part of 'cad_commands.dart';
 
 /// Which way a view placed beside another one looks.
@@ -23,7 +23,7 @@ class ModelViewCommand extends _SelectionCommand {
     _selecting = false;
   }
 
-  ModelViewCommand._section(super.c) : name = 'VIEWSECTION' {
+  ModelViewCommand._of(super.c, this.name) {
     _selecting = false;
   }
 
@@ -49,8 +49,10 @@ class ModelViewCommand extends _SelectionCommand {
   /// Of the drawing it is on, to one of the model.
   double _scale = 1;
 
-  /// The view the others are placed round, once it is there.
+  /// The view the others are placed round, once it is there, and what it is
+  /// when it was before.
   Offset? _at;
+  ModelView? _from;
   int _placed = 0;
 
   bool _askSide = false, _askScale = false;
@@ -73,8 +75,7 @@ class ModelViewCommand extends _SelectionCommand {
     'NWiso': ViewDirection.isoNorthWest,
   };
 
-  bool get _picking =>
-      (name == 'VIEWPROJ' || name == 'VIEWSECTION') && _at == null;
+  bool get _picking => (name != 'VIEWBASE' && !_flat) && _at == null;
 
   @override
   bool get picksObjects => _picking;
@@ -215,6 +216,7 @@ class ModelViewCommand extends _SelectionCommand {
     _pieces = modelPieces(shown, c.drawing.block);
     _shows = view.shows;
     _uses = designsIn(shown, c.drawing.block);
+    _from = view;
     _look = view.look;
     _center = view.look.origin;
     _hidden = view.hidden ? null : false;
@@ -266,7 +268,14 @@ class ModelViewCommand extends _SelectionCommand {
     _askScale = false;
     if (t.trim().isEmpty) return;
     final v = parsePlotScale(t);
-    v == null ? c.note(s.noteNotAScale(t.trim())) : _scale = v * _fullSize;
+    if (v == null) {
+      c.note(s.noteNotAScale(t.trim()));
+      return;
+    }
+    _scale = v * _fullSize;
+    // Hatching and centre lines go by the size on paper.
+    _drawn.clear();
+    _ghosts.clear();
   }
 
   /// A bare number is no distance here: views go where they are put.
@@ -477,15 +486,36 @@ class ModelViewCommand extends _SelectionCommand {
     _at ??= at;
   }
 
+  /// The first letter no section or detail has yet, without those that look
+  /// like numbers.
+  String _freeLetter() {
+    final used = {
+      for (final b in c.drawing.blocks.values)
+        if (b.name.startsWith('VIEW')) ?ModelView.decode(b.source)?.label,
+    };
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    for (var i = 0; ; i++) {
+      final n = i ~/ letters.length;
+      final name = '${letters[i % letters.length]}${n == 0 ? '' : n}';
+      if (!used.contains(name)) return name;
+    }
+  }
+
   /// Puts the view that looks as [look] in the drawing at [at], with
-  /// [beside], in the coordinates of the view it is placed round, on that.
-  void _put(Frame3 look, Offset at, [List<CadEntity> beside = const []]) {
+  /// [beside], in the coordinates of the view it is placed round, on that,
+  /// which has the scale [on].
+  void _put(
+    Frame3 look,
+    Offset at, {
+    List<CadEntity> beside = const [],
+    double? on,
+  }) {
     final d = c.drawing;
-    CadInsert insert(String block, Offset at) => CadInsert(
+    CadInsert insert(String block, Offset at, double scale) => CadInsert(
       c.newProps,
       block: block,
       position: CadVec3(at.dx, at.dy),
-      scale: CadVec3(_scale, _scale, _scale),
+      scale: CadVec3(scale, scale, scale),
     );
     var i = 1;
     while (d.block('VIEW$i') != null) {
@@ -494,8 +524,8 @@ class ModelViewCommand extends _SelectionCommand {
     c.session.change(
       c.entities,
       add: [
-        insert('VIEW$i', at),
-        if (beside.isNotEmpty) insert('VIEW$i CUT', _at!),
+        insert('VIEW$i', at, _scale),
+        if (beside.isNotEmpty) insert('VIEW$i CUT', _at!, on ?? _scale),
       ],
       blocks: [
         CadBlock(
@@ -522,7 +552,7 @@ enum _Cut { full, half, offset }
 /// VIEWSECTION: a line on a view says where the parts are cut, and a click
 /// beside it from which side the cut is seen.
 class SectionViewCommand extends ModelViewCommand {
-  SectionViewCommand(super.c) : super._section();
+  SectionViewCommand(CadViewController c) : super._of(c, 'VIEWSECTION');
 
   _Cut _kind = _Cut.full;
 
@@ -617,7 +647,7 @@ class SectionViewCommand extends ModelViewCommand {
     if (_drawnLine) {
       final (look, at) = _viewAt(p);
       final view = _view(look);
-      _put(look, at, view.cutLine(_frame));
+      _put(look, at, beside: view.mark(_frame));
       finish();
       return;
     }
@@ -658,20 +688,7 @@ class SectionViewCommand extends ModelViewCommand {
   @override
   bool _hides(Frame3 look) => _hidden ?? false;
 
-  /// The first letter no section has yet, without those that look like
-  /// numbers.
-  late final String _letter = () {
-    final used = {
-      for (final b in c.drawing.blocks.values)
-        if (b.name.startsWith('VIEW')) ?ModelView.decode(b.source)?.label,
-    };
-    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-    for (var i = 0; ; i++) {
-      final n = i ~/ letters.length;
-      final name = '${letters[i % letters.length]}${n == 0 ? '' : n}';
-      if (!used.contains(name)) return name;
-    }
-  }();
+  late final String _letter = _freeLetter();
 
   @override
   ModelView _view(Frame3 look) {
@@ -713,6 +730,135 @@ class SectionViewCommand extends ModelViewCommand {
 
   @override
   String? readout(Offset cursor) => null;
+}
+
+/// VIEWDETAIL: a circle on a view, and what is in it again at a larger scale.
+class DetailViewCommand extends ModelViewCommand {
+  DetailViewCommand(CadViewController c) : super._of(c, 'VIEWDETAIL');
+
+  Offset? _middle;
+  double? _radius;
+
+  /// The scale of the view it is of.
+  double _on = 1;
+
+  bool get _placing => _radius != null;
+
+  @override
+  Offset? get base => _placing ? null : _middle;
+
+  @override
+  String get prompt => _picking || _askScale
+      ? super.prompt
+      : _placing
+      ? s.promptDetailPosition
+      : _middle == null
+      ? s.promptDetailCenter
+      : s.promptDetailRadius;
+
+  @override
+  List<String> get keywords => _placing && !_askScale
+      ? const ['Scale', 'Hidden', 'Tangent', 'CenterLines']
+      : const [];
+
+  @override
+  void enter() => _askScale ? super.enter() : finish();
+
+  @override
+  void _beside(CadEntity e) {
+    super._beside(e);
+    if (_from case final view?) {
+      _on = _scale;
+      _hidden = view.hidden;
+    }
+  }
+
+  void _circle(double radius) {
+    if (radius <= 0) return;
+    _radius = radius;
+    // The next usual scale from twice as large on.
+    final least = 2 * _on / _fullSize;
+    _scale =
+        _fullSize *
+        plotScales.lastWhere((v) => v >= least - 1e-9, orElse: () => least);
+  }
+
+  @override
+  bool value(double v) {
+    if (_middle == null || _placing || v <= 0) return false;
+    _circle(v);
+    return true;
+  }
+
+  @override
+  void point(Offset p) {
+    if (_picking) return super.point(p);
+    final middle = _middle;
+    if (middle == null) {
+      _middle = p;
+    } else if (!_placing) {
+      _circle((p - middle).distance);
+    } else {
+      final view = _view(_look);
+      _put(
+        _look,
+        p,
+        beside: view
+            .copyWith(textHeight: view.textHeight * _scale / _on)
+            .mark(_from!.look),
+        on: _on,
+      );
+      finish();
+    }
+  }
+
+  @override
+  (Frame3, Offset) _viewAt(Offset p) => (_look, p);
+
+  @override
+  double get _paperMm =>
+      _onSheet ? super._paperMm : super._paperMm * _on / _scale;
+
+  late final String _letter = _freeLetter();
+
+  @override
+  ModelView _view(Frame3 look) {
+    final view = super._view(look);
+    final from = _from!, m = (_middle! - _at!) / _on;
+    return ModelView(
+      look: Frame3(from.look.at(m.dx, m.dy), look.x, look.y, look.z),
+      shows: view.shows,
+      hidden: view.hidden,
+      tangent: view.tangent,
+      centers: view.centers,
+      hatch: view.hatch,
+      dashes: view.dashes,
+      cut: from.cut,
+      half: from.half,
+      label: _letter,
+      detail: _radius! / _on,
+      scaleNote: formatPlotScale(_scale / _fullSize),
+      textHeight: 3.5 * _paperMm,
+    );
+  }
+
+  /// Quick enough to be drawn as it is, because it is only a part.
+  @override
+  CadGhost? get ghost => _placing ? super.ghost : null;
+
+  @override
+  List<CadEntity> preview(Offset cursor) => _picking || _middle == null
+      ? const []
+      : [
+          CadCircle(
+            c.newProps,
+            center: CadVec3(_middle!.dx, _middle!.dy),
+            radius: _radius ?? (cursor - _middle!).distance,
+          ),
+        ];
+
+  @override
+  String? readout(Offset cursor) => _placing ? super.readout(cursor) : null;
 }
 
 /// VIEWEDIT changes which lines 2D views have, and their scale. Each option
@@ -823,6 +969,7 @@ class ViewEditCommand extends _SelectionCommand {
       return view.copyWith(
         hatch: view.hatch * k,
         textHeight: view.textHeight * k,
+        scaleNote: formatPlotScale(v),
       );
     }, scale: to);
   }
@@ -868,7 +1015,7 @@ class ViewEditCommand extends _SelectionCommand {
           line.block,
           entities: view
               .copyWith(textHeight: view.textHeight * on / scale)
-              .cutLine(was.look),
+              .mark(was.look),
         );
       }
     }

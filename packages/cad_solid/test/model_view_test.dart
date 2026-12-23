@@ -458,7 +458,7 @@ void main() {
         closeTo(3 * math.pi / 4, 1e-9),
       );
 
-      final line = view.cutLine(ViewDirection.top.frame);
+      final line = view.mark(ViewDirection.top.frame);
       expect(line.whereType<CadText>().map((t) => t.text), ['B', 'B']);
       // The arrows point the way it looks, away from the viewer.
       final [cut, arrow, _] = [...line.whereType<CadPolyline>()];
