@@ -55,7 +55,7 @@ Solid loft(
   }
   final loops = _matched([
     for (final (i, s) in sections.indexed)
-      if (!isTip(i)) checkedOutlines(s.outline, const []).single,
+      if (!isTip(i)) _smoothSides(checkedOutlines(s.outline, const []).single),
   ]);
   final n = loops.first.length;
   if (isTip(0)) loops.insert(0, List.filled(n, sections.first.outline.single));
@@ -507,6 +507,20 @@ double _heading(Loop l) {
   }
   return math.atan2(y, x);
 }
+
+/// [l] with its free curves cut where one stretch meets the next only in
+/// direction, not in pace. Between two outlines there would be an edge there.
+Loop _smoothSides(Loop l) => _divided(l, [
+  for (final v in l)
+    if (v is SplineVertex)
+      [
+        for (final t in v.curve.stops.skip(1).take(v.curve.stops.length - 2))
+          if (!v.curve.isEven(t))
+            (t - v.curve.from) / (v.curve.to - v.curve.from),
+      ]
+    else
+      const [],
+]);
 
 /// [l] with arcs over a third of a turn cut in two.
 Loop _thirds(Loop l) => _divided(l, [

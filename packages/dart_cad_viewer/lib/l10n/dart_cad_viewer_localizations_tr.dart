@@ -2280,6 +2280,157 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandViewportSettings => 'Görünüm penceresi ayarları';
+
+  @override
+  String get helpVpset =>
+      'Görünüm penceresinin adı, ölçeği, görünümü ve kilidi';
+
+  @override
+  String get promptViewportSetting => 'Ne değiştirilecek';
+
+  @override
+  String get promptViewportName => 'Görünüm penceresinin adı';
+
+  @override
+  String get promptViewportScale => 'Ölçek, örneğin 1:50';
+
+  @override
+  String get promptViewportView => 'Nereden bakılacak';
+
+  @override
+  String get noteViewportLocked =>
+      'Görünüm penceresi kilitli. Ölçeğini veya görünümünü değiştirmek için kilidini açın.';
+
+  @override
+  String get keywordOn => 'Açık';
+
+  @override
+  String get keywordUnlock => 'Kilidi aç';
+
+  @override
+  String get viewCurrent => 'Geçerli 3B görünüm';
+
+  @override
+  String get viewTop => 'Üst';
+
+  @override
+  String get viewBottom => 'Alt';
+
+  @override
+  String get viewFront => 'Ön';
+
+  @override
+  String get viewBack => 'Arka';
+
+  @override
+  String get viewLeft => 'Sol';
+
+  @override
+  String get viewRight => 'Sağ';
+
+  @override
+  String get viewSouthwest => 'Güneybatı izometrik';
+
+  @override
+  String get viewSoutheast => 'Güneydoğu izometrik';
+
+  @override
+  String get viewNortheast => 'Kuzeydoğu izometrik';
+
+  @override
+  String get viewNorthwest => 'Kuzeybatı izometrik';
+
+  @override
+  String get commandViewBase => '2B görünüş';
+
+  @override
+  String get commandViewProj => 'İzdüşüm görünüşü';
+
+  @override
+  String get commandFlatshot => 'Düz çizgiler';
+
+  @override
+  String get helpViewBase =>
+      '3B parçaları bir yandan, sonra yanındaki yanlardan çiz';
+
+  @override
+  String get helpViewProj => 'Bir 2B görünüşün yanındaki yanları çiz';
+
+  @override
+  String get helpFlatshot =>
+      '3B parçaları şu an göründüğü gibi düz çizgilerle çiz';
+
+  @override
+  String get promptSelectParts =>
+      '3B parçaları seçin veya tüm model için Enter tuşuna basın';
+
+  @override
+  String get promptViewSide => 'Bakılacak yanı seçin';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Görünüşün ölçeğini belirtin, örneğin 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Bir 2B görünüş seçin';
+
+  @override
+  String get promptViewPosition => 'Görünüşün konumunu belirtin';
+
+  @override
+  String get promptProjectedView =>
+      'Bir izdüşüm görünüşünün konumunu belirtin veya bitirmek için Enter tuşuna basın';
+
+  @override
+  String get noteNoParts => 'Çizilecek 3B parça yok';
+
+  @override
+  String get noteHiddenLinesOn => 'Gizli çizgiler gösterilecek';
+
+  @override
+  String get noteHiddenLinesOff => 'Gizli çizgiler gösterilmeyecek';
+
+  @override
+  String get noteTangentLinesOn => 'Teğet çizgiler gösterilecek';
+
+  @override
+  String get noteTangentLinesOff => 'Teğet çizgiler gösterilmeyecek';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text bir ölçek değil';
+  }
+
+  @override
+  String get keywordOrientation => 'Yön';
+
+  @override
+  String get keywordHidden => 'Gizli çizgiler';
+
+  @override
+  String get keywordTangent => 'Teğet çizgiler';
+
+  @override
+  String get keywordThirdAngle => 'Üçüncü açı';
+
+  @override
+  String get keywordFirstAngle => 'Birinci açı';
+
+  @override
+  String get keywordSwIso => 'Güneybatı izometrik';
+
+  @override
+  String get keywordSeIso => 'Güneydoğu izometrik';
+
+  @override
+  String get keywordNeIso => 'Kuzeydoğu izometrik';
+
+  @override
+  String get keywordNwIso => 'Kuzeybatı izometrik';
+
+  @override
   String get commandScanFit => 'Fit part to scan';
 
   @override

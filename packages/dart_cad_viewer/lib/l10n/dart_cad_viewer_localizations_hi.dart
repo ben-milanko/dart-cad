@@ -2289,6 +2289,155 @@ class DartCadViewerLocalizationsHi extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandViewportSettings => 'व्यूपोर्ट सेटिंग';
+
+  @override
+  String get helpVpset => 'व्यूपोर्ट का नाम, स्केल, दृश्य और लॉक';
+
+  @override
+  String get promptViewportSetting => 'क्या बदलना है';
+
+  @override
+  String get promptViewportName => 'व्यूपोर्ट का नाम';
+
+  @override
+  String get promptViewportScale => 'स्केल, जैसे 1:50';
+
+  @override
+  String get promptViewportView => 'कहाँ से देखना है';
+
+  @override
+  String get noteViewportLocked =>
+      'व्यूपोर्ट लॉक है। स्केल या दृश्य बदलने के लिए इसे अनलॉक करें।';
+
+  @override
+  String get keywordOn => 'चालू';
+
+  @override
+  String get keywordUnlock => 'अनलॉक करें';
+
+  @override
+  String get viewCurrent => 'मौजूदा 3D दृश्य';
+
+  @override
+  String get viewTop => 'शीर्ष';
+
+  @override
+  String get viewBottom => 'नीचे';
+
+  @override
+  String get viewFront => 'सामने';
+
+  @override
+  String get viewBack => 'पीछे';
+
+  @override
+  String get viewLeft => 'बाएँ';
+
+  @override
+  String get viewRight => 'दायाँ';
+
+  @override
+  String get viewSouthwest => 'दक्षिण-पश्चिम आइसोमेट्रिक';
+
+  @override
+  String get viewSoutheast => 'दक्षिण-पूर्व आइसोमेट्रिक';
+
+  @override
+  String get viewNortheast => 'उत्तर-पूर्व आइसोमेट्रिक';
+
+  @override
+  String get viewNorthwest => 'उत्तर-पश्चिम आइसोमेट्रिक';
+
+  @override
+  String get commandViewBase => '2D दृश्य';
+
+  @override
+  String get commandViewProj => 'प्रक्षेपित दृश्य';
+
+  @override
+  String get commandFlatshot => 'समतल रेखाएँ';
+
+  @override
+  String get helpViewBase => '3D पुर्ज़ों को एक ओर से बनाएँ, फिर बगल की ओर से';
+
+  @override
+  String get helpViewProj => '2D दृश्य के बगल की ओर बनाएँ';
+
+  @override
+  String get helpFlatshot =>
+      '3D पुर्ज़े जैसे अभी दिखते हैं, सादी रेखाओं में बनाएँ';
+
+  @override
+  String get promptSelectParts =>
+      '3D पुर्ज़े चुनें, या पूरे मॉडल के लिए Enter दबाएँ';
+
+  @override
+  String get promptViewSide => 'देखने की दिशा चुनें';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'दृश्य का स्केल बताएँ, जैसे 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'एक 2D दृश्य चुनें';
+
+  @override
+  String get promptViewPosition => 'दृश्य की स्थिति बताएँ';
+
+  @override
+  String get promptProjectedView =>
+      'प्रक्षेपित दृश्य की स्थिति बताएँ, या समाप्त करने के लिए Enter दबाएँ';
+
+  @override
+  String get noteNoParts => 'बनाने के लिए कोई 3D पुर्ज़ा नहीं है';
+
+  @override
+  String get noteHiddenLinesOn => 'छिपी रेखाएँ दिखेंगी';
+
+  @override
+  String get noteHiddenLinesOff => 'छिपी रेखाएँ नहीं दिखेंगी';
+
+  @override
+  String get noteTangentLinesOn => 'स्पर्श रेखाएँ दिखेंगी';
+
+  @override
+  String get noteTangentLinesOff => 'स्पर्श रेखाएँ नहीं दिखेंगी';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text स्केल नहीं है';
+  }
+
+  @override
+  String get keywordOrientation => 'दिशा';
+
+  @override
+  String get keywordHidden => 'छिपी रेखाएँ';
+
+  @override
+  String get keywordTangent => 'स्पर्श रेखाएँ';
+
+  @override
+  String get keywordThirdAngle => 'तृतीय कोण';
+
+  @override
+  String get keywordFirstAngle => 'प्रथम कोण';
+
+  @override
+  String get keywordSwIso => 'दक्षिण-पश्चिम आइसोमेट्रिक';
+
+  @override
+  String get keywordSeIso => 'दक्षिण-पूर्व आइसोमेट्रिक';
+
+  @override
+  String get keywordNeIso => 'उत्तर-पूर्व आइसोमेट्रिक';
+
+  @override
+  String get keywordNwIso => 'उत्तर-पश्चिम आइसोमेट्रिक';
+
+  @override
   String get commandScanFit => 'Fit part to scan';
 
   @override

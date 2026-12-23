@@ -2333,6 +2333,158 @@ class DartCadViewerLocalizationsPt extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandViewportSettings =>
+      'Configurações da janela de visualização';
+
+  @override
+  String get helpVpset =>
+      'Nome, escala, vista e bloqueio de uma janela de visualização';
+
+  @override
+  String get promptViewportSetting => 'O que alterar';
+
+  @override
+  String get promptViewportName => 'Nome da janela de visualização';
+
+  @override
+  String get promptViewportScale => 'Escala, por exemplo 1:50';
+
+  @override
+  String get promptViewportView => 'De onde olhar';
+
+  @override
+  String get noteViewportLocked =>
+      'A janela de visualização está bloqueada. Desbloqueie-a para mudar a escala ou a vista.';
+
+  @override
+  String get keywordOn => 'Ligar';
+
+  @override
+  String get keywordUnlock => 'Desbloquear';
+
+  @override
+  String get viewCurrent => 'Vista 3D atual';
+
+  @override
+  String get viewTop => 'Superior';
+
+  @override
+  String get viewBottom => 'Inferior';
+
+  @override
+  String get viewFront => 'Frontal';
+
+  @override
+  String get viewBack => 'Posterior';
+
+  @override
+  String get viewLeft => 'Esquerda';
+
+  @override
+  String get viewRight => 'Direita';
+
+  @override
+  String get viewSouthwest => 'Isométrica sudoeste';
+
+  @override
+  String get viewSoutheast => 'Isométrica sudeste';
+
+  @override
+  String get viewNortheast => 'Isométrica nordeste';
+
+  @override
+  String get viewNorthwest => 'Isométrica noroeste';
+
+  @override
+  String get commandViewBase => 'Vista 2D';
+
+  @override
+  String get commandViewProj => 'Vista projetada';
+
+  @override
+  String get commandFlatshot => 'Linhas planas';
+
+  @override
+  String get helpViewBase =>
+      'Desenhar peças 3D de um lado e depois os lados vizinhos';
+
+  @override
+  String get helpViewProj => 'Desenhar os lados vizinhos de uma vista 2D';
+
+  @override
+  String get helpFlatshot =>
+      'Desenhar peças 3D como são vistas agora, em linhas simples';
+
+  @override
+  String get promptSelectParts =>
+      'Selecione peças 3D ou pressione Enter para o modelo inteiro';
+
+  @override
+  String get promptViewSide => 'Escolha o lado a ver';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Especifique a escala da vista, como 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Selecione uma vista 2D';
+
+  @override
+  String get promptViewPosition => 'Especifique a posição da vista';
+
+  @override
+  String get promptProjectedView =>
+      'Especifique a posição de uma vista projetada ou pressione Enter para terminar';
+
+  @override
+  String get noteNoParts => 'Não há peças 3D para desenhar';
+
+  @override
+  String get noteHiddenLinesOn => 'As linhas ocultas serão mostradas';
+
+  @override
+  String get noteHiddenLinesOff => 'As linhas ocultas não serão mostradas';
+
+  @override
+  String get noteTangentLinesOn => 'As linhas tangentes serão mostradas';
+
+  @override
+  String get noteTangentLinesOff => 'As linhas tangentes não serão mostradas';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text não é uma escala';
+  }
+
+  @override
+  String get keywordOrientation => 'Orientação';
+
+  @override
+  String get keywordHidden => 'Linhas ocultas';
+
+  @override
+  String get keywordTangent => 'Linhas tangentes';
+
+  @override
+  String get keywordThirdAngle => 'Terceiro diedro';
+
+  @override
+  String get keywordFirstAngle => 'Primeiro diedro';
+
+  @override
+  String get keywordSwIso => 'Isométrica sudoeste';
+
+  @override
+  String get keywordSeIso => 'Isométrica sudeste';
+
+  @override
+  String get keywordNeIso => 'Isométrica nordeste';
+
+  @override
+  String get keywordNwIso => 'Isométrica noroeste';
+
+  @override
   String get commandScanFit => 'Fit part to scan';
 
   @override

@@ -2121,6 +2121,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get ribbonNavigate => 'Navigeren';
 
   @override
+  String get ribbonViews2d => '2D-aanzichten';
+
+  @override
   String get ribbonViewports => 'Viewports';
 
   @override
@@ -2410,4 +2413,61 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get ribbonScans => '3D-scans';
+
+  @override
+  String get agents => 'AI-agenten (MCP)';
+
+  @override
+  String get agentsAllow => 'Agenten op deze computer DartCAD laten gebruiken';
+
+  @override
+  String get agentsAbout =>
+      'Alleen programma\'s op deze computer die de sleutel hebben, kunnen verbinden. DartCAD vraagt het u voordat een agent een bestand vervangt.';
+
+  @override
+  String get agentsConnect =>
+      'Voer dit één keer uit in een terminal om Claude Code te verbinden:';
+
+  @override
+  String get agentsCopy => 'Opdracht kopiëren';
+
+  @override
+  String get agentsNewKey => 'Nieuwe sleutel';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Agenten kunnen niet verbinden: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Mag de agent dit bestand vervangen?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Een agent wil $path overschrijven. De huidige inhoud van het bestand gaat dan verloren.';
+  }
+
+  @override
+  String get viewportOtherView => 'Andere weergave';
+
+  @override
+  String get viewportCurrentView => 'Huidige 3D-weergave';
+
+  @override
+  String get viewportsFilter => 'Viewport zoeken';
+
+  @override
+  String get viewportsNone => 'Deze lay-out heeft nog geen viewports.';
+
+  @override
+  String get viewportsNoMatch => 'Geen viewport komt overeen.';
+
+  @override
+  String get viewportsOnLayout => 'Open een lay-out om de viewports te zien.';
+
+  @override
+  String get viewportShowAll => 'Hele model tonen';
+
+  @override
+  String get viewportWorkInside => 'Erin werken';
 }

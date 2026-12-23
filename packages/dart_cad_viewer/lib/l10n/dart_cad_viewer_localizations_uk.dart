@@ -2293,6 +2293,156 @@ class DartCadViewerLocalizationsUk extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandViewportSettings => 'Параметри видового екрана';
+
+  @override
+  String get helpVpset => 'Назва, масштаб, вигляд і блокування видового екрана';
+
+  @override
+  String get promptViewportSetting => 'Що змінити';
+
+  @override
+  String get promptViewportName => 'Назва видового екрана';
+
+  @override
+  String get promptViewportScale => 'Масштаб, наприклад 1:50';
+
+  @override
+  String get promptViewportView => 'Звідки дивитися';
+
+  @override
+  String get noteViewportLocked =>
+      'Видовий екран заблоковано. Розблокуйте його, щоб змінити масштаб або вигляд.';
+
+  @override
+  String get keywordOn => 'Увімк';
+
+  @override
+  String get keywordUnlock => 'Розблокувати';
+
+  @override
+  String get viewCurrent => 'Поточний 3D-вигляд';
+
+  @override
+  String get viewTop => 'Зверху';
+
+  @override
+  String get viewBottom => 'Знизу';
+
+  @override
+  String get viewFront => 'Спереду';
+
+  @override
+  String get viewBack => 'Ззаду';
+
+  @override
+  String get viewLeft => 'Зліва';
+
+  @override
+  String get viewRight => 'Справа';
+
+  @override
+  String get viewSouthwest => 'ПдЗх ізометрія';
+
+  @override
+  String get viewSoutheast => 'ПдСх ізометрія';
+
+  @override
+  String get viewNortheast => 'ПнСх ізометрія';
+
+  @override
+  String get viewNorthwest => 'ПнЗх ізометрія';
+
+  @override
+  String get commandViewBase => '2D-вигляд';
+
+  @override
+  String get commandViewProj => 'Проєкційний вигляд';
+
+  @override
+  String get commandFlatshot => 'Плоскі лінії';
+
+  @override
+  String get helpViewBase =>
+      'Накреслити 3D-деталі з одного боку, потім сусідні боки';
+
+  @override
+  String get helpViewProj => 'Накреслити сусідні боки 2D-вигляду';
+
+  @override
+  String get helpFlatshot =>
+      'Накреслити 3D-деталі так, як їх видно зараз, простими лініями';
+
+  @override
+  String get promptSelectParts =>
+      'Виберіть 3D-деталі або натисніть Enter для всієї моделі';
+
+  @override
+  String get promptViewSide => 'Виберіть бік, на який дивитися';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'Укажіть масштаб вигляду, наприклад 1:10 <$scale>';
+  }
+
+  @override
+  String get promptSelectView => 'Виберіть 2D-вигляд';
+
+  @override
+  String get promptViewPosition => 'Укажіть розташування вигляду';
+
+  @override
+  String get promptProjectedView =>
+      'Укажіть розташування проєкційного вигляду або натисніть Enter, щоб завершити';
+
+  @override
+  String get noteNoParts => 'Немає 3D-деталей для креслення';
+
+  @override
+  String get noteHiddenLinesOn => 'Невидимі лінії буде показано';
+
+  @override
+  String get noteHiddenLinesOff => 'Невидимі лінії не буде показано';
+
+  @override
+  String get noteTangentLinesOn => 'Дотичні лінії буде показано';
+
+  @override
+  String get noteTangentLinesOff => 'Дотичні лінії не буде показано';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text — не масштаб';
+  }
+
+  @override
+  String get keywordOrientation => 'Орієнтація';
+
+  @override
+  String get keywordHidden => 'Невидимі лінії';
+
+  @override
+  String get keywordTangent => 'Дотичні лінії';
+
+  @override
+  String get keywordThirdAngle => 'Метод третього кута';
+
+  @override
+  String get keywordFirstAngle => 'Метод першого кута';
+
+  @override
+  String get keywordSwIso => 'ПдЗх ізометрія';
+
+  @override
+  String get keywordSeIso => 'ПдСх ізометрія';
+
+  @override
+  String get keywordNeIso => 'ПнСх ізометрія';
+
+  @override
+  String get keywordNwIso => 'ПнЗх ізометрія';
+
+  @override
   String get commandScanFit => 'Fit part to scan';
 
   @override

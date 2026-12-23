@@ -77,28 +77,84 @@ PartView projectPart(
   Frame3 view, {
   Frame3? section,
   RoundSides? rounds,
+}) => projectPieces([ModelPiece(mesh, rounds: rounds)], view, section: section);
+
+/// One of the things a view shows.
+class ModelPiece {
+  ModelPiece(this.mesh, {this.rounds, List<PartEdge>? edges})
+    : edges = edges ?? partEdges(mesh);
+
+  final TriMesh mesh;
+
+  /// The round sides that [mesh] is of, when they are known.
+  final RoundSides? rounds;
+
+  /// [mesh]'s own.
+  final List<PartEdge> edges;
+
+  /// This moved from the world's axes to those of [to]; see [TriMesh.moved].
+  ModelPiece moved(Frame3 to) {
+    final m = mesh.moved(to);
+    // Stretched, circles are no circles and round sides aren't round. In a
+    // mirror they are, but turn the other way.
+    return m.hasShapeOf(mesh) && to.x.cross(to.y).dot(to.z) > 0
+        ? ModelPiece(
+            m,
+            edges: moveEdges(edges, to),
+            rounds: switch (rounds) {
+              null => null,
+              final r => RoundSides([
+                for (final s in r.solids) s.moved(to),
+              ], tolerance: r.tolerance),
+            },
+          )
+        : ModelPiece(m);
+  }
+}
+
+/// Draws [pieces] together, as [projectPart] does one. Each is cut on its
+/// own, so where two touch there is a line.
+PartView projectPieces(
+  Iterable<ModelPiece> pieces,
+  Frame3 view, {
+  Frame3? section,
 }) {
-  var regions = const <CutRegion>[];
+  final regions = <CutRegion>[];
   if (section != null) {
-    final cut = cutMesh(mesh, section);
-    mesh = cut.mesh;
     CadPolylineVertex move(CadPolylineVertex v) {
       final p = view.local(section.at(v.x, v.y));
       return CadPolylineVertex(p.x, p.y);
     }
 
-    regions = [
-      for (final r in cut.regions)
-        (
-          outer: [for (final v in r.outer) move(v)],
-          holes: [
-            for (final h in r.holes) [for (final v in h) move(v)],
-          ],
-        ),
-    ];
+    final left = <ModelPiece>[];
+    for (final p in pieces) {
+      final heights = [for (final q in p.mesh.points) section.local(q).z];
+      // One that isn't cut stays as it is.
+      if (heights.every((z) => z < 0)) {
+        left.add(p);
+        continue;
+      }
+      if (heights.every((z) => z > 0)) continue;
+      final cut = cutMesh(p.mesh, section);
+      left.add(ModelPiece(cut.mesh, rounds: p.rounds));
+      regions.addAll([
+        for (final r in cut.regions)
+          (
+            outer: [for (final v in r.outer) move(v)],
+            holes: [
+              for (final h in r.holes) [for (final v in h) move(v)],
+            ],
+          ),
+      ]);
+    }
+    pieces = left;
   }
-  if (mesh.triangleCount == 0) return PartView(const {}, regions);
-  return PartView(_Projector(mesh, view, section, rounds).run(), regions);
+  final shown = [
+    for (final p in pieces)
+      if (p.mesh.triangleCount > 0) p,
+  ];
+  if (shown.isEmpty) return PartView(const {}, regions);
+  return PartView(_Projector(shown, view, section).run(), regions);
 }
 
 /// How far a part reaches in the X and Y of [view]: [mesh] with its [edges],
@@ -145,7 +201,10 @@ CadBounds viewBounds(
 const _none = CadEntityProps();
 
 class _Projector {
-  _Projector(this.mesh, this.view, this.section, this.rounds)
+  _Projector(List<ModelPiece> pieces, Frame3 view, Frame3? section)
+    : this._(pieces, TriMesh.joined(pieces.map((p) => p.mesh)), view, section);
+
+  _Projector._(this.pieces, this.mesh, this.view, this.section)
     : points = [for (final p in mesh.points) view.local(p)] {
     final (lo, hi) = mesh.bounds;
     size = (hi - lo).length;
@@ -153,10 +212,12 @@ class _Projector {
     _front();
   }
 
+  final List<ModelPiece> pieces;
+
+  /// All of them.
   final TriMesh mesh;
   final Frame3 view;
   final Frame3? section;
-  final RoundSides? rounds;
 
   /// In the view's coordinates.
   final List<CadVec3> points;
@@ -171,6 +232,10 @@ class _Projector {
 
   late final _Grid grid;
 
+  /// Three numbers for each side of each triangle that can hide something:
+  /// how much of X, of Y and of 1 make up how far inside it a point is.
+  late final Float64List _sides;
+
   void _front() {
     final n = mesh.triangleCount;
     facing = Int8List(n);
@@ -181,10 +246,24 @@ class _Projector {
     }
     // What hides a line in a closed mesh always faces the viewer.
     final closed = mesh.isClosed;
-    grid = _Grid(points, mesh.triangles, [
+    final use = [
       for (var i = 0; i < n; i++)
         if (closed ? facing[i] > 0 : facing[i] != 0) i,
-    ]);
+    ];
+    grid = _Grid(points, mesh.triangles, use);
+    _sides = Float64List(n * 9);
+    for (final i in use) {
+      for (var k = 0; k < 3; k++) {
+        final s = points[mesh.triangles[i * 3 + k]];
+        final e = points[mesh.triangles[i * 3 + (k + 1) % 3]];
+        final ex = e.x - s.x, ey = e.y - s.y;
+        final l = math.sqrt(ex * ex + ey * ey) * facing[i];
+        if (l == 0) continue;
+        _sides[i * 9 + k * 3] = -ey / l;
+        _sides[i * 9 + k * 3 + 1] = ex / l;
+        _sides[i * 9 + k * 3 + 2] = (ey * s.x - ex * s.y) / l;
+      }
+    }
   }
 
   (CadVec3, CadVec3, CadVec3) _corners(int i) => (
@@ -204,22 +283,40 @@ class _Projector {
   final _roundAt = <(int, int), List<_RoundLine>>{};
 
   Map<ViewLine, List<CadEntity>> run() {
-    partEdges(mesh).forEach(_edge);
-    if (rounds case final r?) {
-      for (final o in r.outlines(view.z)) {
-        _outline(o, 1.5 * r.tolerance);
+    // Where the points and triangles of each piece start in all of them.
+    var firstPoint = 0, firstTriangle = 0;
+    for (final p in pieces) {
+      p.edges.forEach(_edge);
+      if (p.rounds case final r?) {
+        for (final o in r.outlines(view.z)) {
+          _outline(o, 1.5 * r.tolerance);
+        }
+      } else {
+        _turning(p.mesh, firstPoint, firstTriangle);
       }
-      return _collect();
-    }
-    final sharp = mesh.sharpEdges;
-    // Where a round side turns away from the viewer, or runs into a flat one
-    // that does.
-    for (final MapEntry(key: (a, b), :value) in mesh.edgeTriangles.entries) {
-      if (value.length != 2 || sharp.contains((a, b))) continue;
-      if (facing[value[0]] == facing[value[1]]) continue;
-      _steps(points[a], points[b], ViewLine.visible, free: true);
+      firstPoint += p.mesh.points.length;
+      firstTriangle += p.mesh.triangleCount;
     }
     return _collect();
+  }
+
+  /// Draws where a round side of [m] turns away from the viewer, or runs into
+  /// a flat one that does.
+  void _turning(TriMesh m, int firstPoint, int firstTriangle) {
+    for (final MapEntry(:key, :value) in m.edgeTriangles.entries) {
+      if (value.length != 2) continue;
+      if (facing[firstTriangle + value[0]] ==
+          facing[firstTriangle + value[1]]) {
+        continue;
+      }
+      if (m.sharpEdges.contains(key)) continue;
+      _steps(
+        points[firstPoint + key.$1],
+        points[firstPoint + key.$2],
+        ViewLine.visible,
+        free: true,
+      );
+    }
   }
 
   /// The mesh can reach past the outline [o], or not as far, so what is in
@@ -363,46 +460,49 @@ class _Projector {
     final length = _flat(d);
     if (length <= near) return const [];
     final hidden = <(double, double)>[];
-    for (final i in grid.above(a, b, math.min(a.z, b.z) + near)) {
+    // Whether triangle [i] hides all of it; what it hides goes in [hidden].
+    bool hides(int i) {
+      var from = 0.0, to = 1.0;
+      for (var k = i * 9; k < i * 9 + 9; k += 3) {
+        // How far inside this side the ends are.
+        final x = _sides[k], y = _sides[k + 1], w = _sides[k + 2] + near;
+        final u = x * a.x + y * a.y + w, v = x * b.x + y * b.y + w;
+        if (u < 0) {
+          if (v < 0) return false;
+          from = math.max(from, u / (u - v));
+        } else if (v < 0) {
+          to = math.min(to, u / (u - v));
+        }
+      }
       final (p, q, r) = _corners(i);
       // The sides are let out by a hair, which at a sharp corner reaches far
       // past it. Nothing beyond the corners is hidden.
       double reach(CadVec3 v) =>
           ((v.x - a.x) * d.x + (v.y - a.y) * d.y) / (length * length);
       final s0 = reach(p), s1 = reach(q), s2 = reach(r), hair = near / length;
-      var from = math.max(0.0, math.min(s0, math.min(s1, s2)) - hair);
-      var to = math.min(1.0, math.max(s0, math.max(s1, s2)) + hair);
-      final sign = facing[i];
-      for (final (s, e) in [(p, q), (q, r), (r, p)]) {
-        final ex = e.x - s.x, ey = e.y - s.y;
-        final l = math.sqrt(ex * ex + ey * ey) * sign;
-        if (l == 0) continue;
-        // How far inside this side the ends are.
-        final u = (ex * (a.y - s.y) - ey * (a.x - s.x)) / l + near;
-        final v = (ex * (b.y - s.y) - ey * (b.x - s.x)) / l + near;
-        if (u < 0 && v < 0) {
-          to = -1;
-          break;
-        }
-        if (u < 0) from = math.max(from, u / (u - v));
-        if (v < 0) to = math.min(to, u / (u - v));
-      }
-      if (from >= to) continue;
+      from = math.max(from, math.min(s0, math.min(s1, s2)) - hair);
+      to = math.min(to, math.max(s0, math.max(s1, s2)) + hair);
+      if (from >= to) return false;
       // How far the triangle's plane is in front.
       final n = (q - p).cross(r - p);
-      if (n.z == 0) continue;
+      if (n.z == 0) return false;
       double ahead(double t) {
         final x = a + d * t - p;
         return -(n.x * x.x + n.y * x.y) / n.z - x.z;
       }
 
       final f = ahead(from) - near * 10, g = ahead(to) - near * 10;
-      if (f <= 0 && g <= 0) continue;
+      if (f <= 0 && g <= 0) return false;
       final cross = f == g ? from : from + (to - from) * f / (f - g);
       if (f <= 0) from = cross;
       if (g <= 0) to = cross;
-      if (from <= 0 && to >= 1) return const [(0, 1, true)];
+      if (from <= 0 && to >= 1) return true;
       if (from < to) hidden.add((from, to));
+      return false;
+    }
+
+    if (grid.anyAbove(a, b, math.min(a.z, b.z) + near, hides)) {
+      return const [(0, 1, true)];
     }
     hidden.sort((x, y) => x.$1.compareTo(y.$1));
     final gap = 4 * near / length;
@@ -459,8 +559,12 @@ class _Projector {
 
   Map<ViewLine, List<CadEntity>> _collect() {
     final out = {for (final k in ViewLine.values) k: <CadEntity>[]};
+    final tolerance = pieces.fold(
+      0.0,
+      (most, p) => math.max(most, p.rounds?.tolerance ?? 0),
+    );
     for (final r in _round) {
-      r.collect(out, near, _turns, rounds?.tolerance ?? 0);
+      r.collect(out, near, _turns, tolerance);
     }
     _straight.collect(out, near);
     out.removeWhere((_, list) => list.isEmpty);
@@ -809,9 +913,9 @@ class _Grid {
   int _row(double y, int side) =>
       ((y - _y) / _h + side * 1e-3).floor().clamp(0, _n - 1);
 
-  /// The triangles near the line from [a] to [b] that reach above [z].
-  List<int> above(CadVec3 a, CadVec3 b, double z) {
-    final out = <int>[];
+  /// Whether [test] says yes to one of the triangles near the line from [a]
+  /// to [b] that reach above [z]. No more are looked at then.
+  bool anyAbove(CadVec3 a, CadVec3 b, double z, bool Function(int) test) {
     _query++;
     final (lo, hi) = a.y <= b.y ? (a, b) : (b, a);
     final first = _row(lo.y, -1), last = _row(hi.y, 1);
@@ -839,12 +943,13 @@ class _Grid {
           if (_boxes[t * 5] <= right &&
               _boxes[t * 5 + 1] >= left &&
               _boxes[t * 5 + 2] <= top &&
-              _boxes[t * 5 + 3] >= bottom) {
-            out.add(t);
+              _boxes[t * 5 + 3] >= bottom &&
+              test(t)) {
+            return true;
           }
         }
       }
     }
-    return out;
+    return false;
   }
 }

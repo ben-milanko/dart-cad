@@ -4091,6 +4091,288 @@ abstract class DartCadViewerLocalizations {
   /// **'Parts that lost their fits: {count}'**
   String noteFitsLost(int count);
 
+  /// Name of the VPSET command, which changes the name, scale, view and lock of a viewport, and of that edit after "Undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Viewport settings'**
+  String get commandViewportSettings;
+
+  /// Command help: VPSET.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, scale, view and lock of a viewport'**
+  String get helpVpset;
+
+  /// VPSET: choose which setting of the viewport to change.
+  ///
+  /// In en, this message translates to:
+  /// **'What to change'**
+  String get promptViewportSetting;
+
+  /// VPSET: type a name for the viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the viewport'**
+  String get promptViewportName;
+
+  /// VPSET: type the scale of the viewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale, such as 1:50'**
+  String get promptViewportScale;
+
+  /// VPSET: choose the side the viewport shows the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to look from'**
+  String get promptViewportView;
+
+  /// Command history when VPSET is to change what a locked viewport shows.
+  ///
+  /// In en, this message translates to:
+  /// **'The viewport is locked. Unlock it to change its scale or view.'**
+  String get noteViewportLocked;
+
+  /// Option of VPSET: shows the model in the viewport again. Typed as ON.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get keywordOn;
+
+  /// Option of VPSET: lets the view in the viewport change again. Typed as U.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get keywordUnlock;
+
+  /// Option of VPSET: the view that model space was last turned to. Typed as C.
+  ///
+  /// In en, this message translates to:
+  /// **'Current 3D view'**
+  String get viewCurrent;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get viewTop;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get viewBottom;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get viewFront;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get viewBack;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get viewLeft;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get viewRight;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Southwest isometric'**
+  String get viewSouthwest;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Southeast isometric'**
+  String get viewSoutheast;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Northeast isometric'**
+  String get viewNortheast;
+
+  /// Option of VPSET and VIEWBASE: where to look at the model from.
+  ///
+  /// In en, this message translates to:
+  /// **'Northwest isometric'**
+  String get viewNorthwest;
+
+  /// Name of the VIEWBASE command, which draws 3D parts as a 2D view on the drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'2D view'**
+  String get commandViewBase;
+
+  /// Name of the VIEWPROJ command: another side of the parts, drawn beside a 2D view.
+  ///
+  /// In en, this message translates to:
+  /// **'Projected view'**
+  String get commandViewProj;
+
+  /// Name of the FLATSHOT command: 3D parts drawn as plain 2D lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat lines'**
+  String get commandFlatshot;
+
+  /// Command list: what VIEWBASE does.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw 3D parts from one side, then the sides next to it'**
+  String get helpViewBase;
+
+  /// Command list: what VIEWPROJ does.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw the sides next to a 2D view'**
+  String get helpViewProj;
+
+  /// Command list: what FLATSHOT does.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw 3D parts as seen now, as plain lines'**
+  String get helpFlatshot;
+
+  /// Command prompt (VIEWBASE, FLATSHOT).
+  ///
+  /// In en, this message translates to:
+  /// **'Select 3D parts, or press Enter for the whole model'**
+  String get promptSelectParts;
+
+  /// Command prompt (VIEWBASE): the options are Front, Top, Left and so on.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the side to look at'**
+  String get promptViewSide;
+
+  /// Command prompt (VIEWBASE). The value in <> is what Enter accepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify scale of the view, such as 1:10 <{scale}>'**
+  String promptViewScale(String scale);
+
+  /// Command prompt (VIEWPROJ): the view to draw other sides beside.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a 2D view'**
+  String get promptSelectView;
+
+  /// Command prompt (VIEWBASE, FLATSHOT).
+  ///
+  /// In en, this message translates to:
+  /// **'Specify position of the view'**
+  String get promptViewPosition;
+
+  /// Command prompt (VIEWBASE, VIEWPROJ). A projected view is another side of the same parts, in line with the first view.
+  ///
+  /// In en, this message translates to:
+  /// **'Specify position of a projected view, or press Enter to finish'**
+  String get promptProjectedView;
+
+  /// Command note (VIEWBASE, VIEWPROJ, FLATSHOT).
+  ///
+  /// In en, this message translates to:
+  /// **'There are no 3D parts to draw'**
+  String get noteNoParts;
+
+  /// Command note (VIEWBASE): lines behind other parts are drawn dashed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden lines will show'**
+  String get noteHiddenLinesOn;
+
+  /// Command note (VIEWBASE).
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden lines won\'t show'**
+  String get noteHiddenLinesOff;
+
+  /// Command note (VIEWBASE): lines where a flat side runs smoothly into a bend.
+  ///
+  /// In en, this message translates to:
+  /// **'Tangent lines will show'**
+  String get noteTangentLinesOn;
+
+  /// Command note (VIEWBASE).
+  ///
+  /// In en, this message translates to:
+  /// **'Tangent lines won\'t show'**
+  String get noteTangentLinesOff;
+
+  /// Command note: what was typed, such as "abc", when a scale like 1:10 was asked for.
+  ///
+  /// In en, this message translates to:
+  /// **'{text} is not a scale'**
+  String noteNotAScale(String text);
+
+  /// Command option (VIEWBASE): choose the side to look at.
+  ///
+  /// In en, this message translates to:
+  /// **'Orientation'**
+  String get keywordOrientation;
+
+  /// Command option (VIEWBASE): show or leave out lines behind something.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden lines'**
+  String get keywordHidden;
+
+  /// Command option (VIEWBASE): show or leave out lines where a flat side runs smoothly into a bend.
+  ///
+  /// In en, this message translates to:
+  /// **'Tangent lines'**
+  String get keywordTangent;
+
+  /// Command option (VIEWBASE): third angle projection, where the view on the right shows the right side.
+  ///
+  /// In en, this message translates to:
+  /// **'Third angle'**
+  String get keywordThirdAngle;
+
+  /// Command option (VIEWBASE): first angle projection, where the view on the right shows the left side.
+  ///
+  /// In en, this message translates to:
+  /// **'First angle'**
+  String get keywordFirstAngle;
+
+  /// Command option: a part seen from above and the south-west.
+  ///
+  /// In en, this message translates to:
+  /// **'SW isometric'**
+  String get keywordSwIso;
+
+  /// Command option: a part seen from above and the south-east.
+  ///
+  /// In en, this message translates to:
+  /// **'SE isometric'**
+  String get keywordSeIso;
+
+  /// Command option: a part seen from above and the north-east.
+  ///
+  /// In en, this message translates to:
+  /// **'NE isometric'**
+  String get keywordNeIso;
+
+  /// Command option: a part seen from above and the north-west.
+  ///
+  /// In en, this message translates to:
+  /// **'NW isometric'**
+  String get keywordNwIso;
+
   /// Undo label for SCANFIT, which makes a sheet metal part that fits a 3D scan
   ///
   /// In en, this message translates to:

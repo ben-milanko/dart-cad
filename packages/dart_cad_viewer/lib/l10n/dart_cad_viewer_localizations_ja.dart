@@ -2204,6 +2204,151 @@ class DartCadViewerLocalizationsJa extends DartCadViewerLocalizations {
   }
 
   @override
+  String get commandViewportSettings => 'ビューポートの設定';
+
+  @override
+  String get helpVpset => 'ビューポートの名前、尺度、ビュー、ロック';
+
+  @override
+  String get promptViewportSetting => '変更する項目';
+
+  @override
+  String get promptViewportName => 'ビューポートの名前';
+
+  @override
+  String get promptViewportScale => '尺度（例: 1:50）';
+
+  @override
+  String get promptViewportView => '見る方向';
+
+  @override
+  String get noteViewportLocked => 'ビューポートはロックされています。尺度やビューを変えるにはロックを解除してください。';
+
+  @override
+  String get keywordOn => 'オン';
+
+  @override
+  String get keywordUnlock => 'ロック解除';
+
+  @override
+  String get viewCurrent => '現在の3Dビュー';
+
+  @override
+  String get viewTop => '上面';
+
+  @override
+  String get viewBottom => '底面';
+
+  @override
+  String get viewFront => '正面';
+
+  @override
+  String get viewBack => '背面';
+
+  @override
+  String get viewLeft => '左側面';
+
+  @override
+  String get viewRight => '右側面';
+
+  @override
+  String get viewSouthwest => '南西等角図';
+
+  @override
+  String get viewSoutheast => '南東等角図';
+
+  @override
+  String get viewNortheast => '北東等角図';
+
+  @override
+  String get viewNorthwest => '北西等角図';
+
+  @override
+  String get commandViewBase => '2D ビュー';
+
+  @override
+  String get commandViewProj => '投影ビュー';
+
+  @override
+  String get commandFlatshot => '平面の線';
+
+  @override
+  String get helpViewBase => '3D パーツを一方向から描き、続けて隣の面を描く';
+
+  @override
+  String get helpViewProj => '2D ビューの隣の面を描く';
+
+  @override
+  String get helpFlatshot => '3D パーツを今見えているとおりに単純な線で描く';
+
+  @override
+  String get promptSelectParts => '3D パーツを選択するか、Enter でモデル全体を選択';
+
+  @override
+  String get promptViewSide => '見る面を選択';
+
+  @override
+  String promptViewScale(String scale) {
+    return 'ビューの尺度を指定（例 1:10）<$scale>';
+  }
+
+  @override
+  String get promptSelectView => '2D ビューを選択';
+
+  @override
+  String get promptViewPosition => 'ビューの位置を指定';
+
+  @override
+  String get promptProjectedView => '投影ビューの位置を指定するか、Enter で終了';
+
+  @override
+  String get noteNoParts => '描ける 3D パーツがありません';
+
+  @override
+  String get noteHiddenLinesOn => '隠れ線を表示します';
+
+  @override
+  String get noteHiddenLinesOff => '隠れ線を表示しません';
+
+  @override
+  String get noteTangentLinesOn => '接線を表示します';
+
+  @override
+  String get noteTangentLinesOff => '接線を表示しません';
+
+  @override
+  String noteNotAScale(String text) {
+    return '$text は尺度ではありません';
+  }
+
+  @override
+  String get keywordOrientation => '方向';
+
+  @override
+  String get keywordHidden => '隠れ線';
+
+  @override
+  String get keywordTangent => '接線';
+
+  @override
+  String get keywordThirdAngle => '第三角法';
+
+  @override
+  String get keywordFirstAngle => '第一角法';
+
+  @override
+  String get keywordSwIso => '南西等角図';
+
+  @override
+  String get keywordSeIso => '南東等角図';
+
+  @override
+  String get keywordNeIso => '北東等角図';
+
+  @override
+  String get keywordNwIso => '北西等角図';
+
+  @override
   String get commandScanFit => 'Fit part to scan';
 
   @override
