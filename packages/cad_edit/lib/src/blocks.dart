@@ -71,6 +71,29 @@ String? blockNameOf(String name) {
       : n;
 }
 
+/// The blocks AutoCAD puts in a drawing for the arrowheads of dimensions.
+const _arrowheads = {
+  '_ARCHTICK',
+  '_BOXBLANK',
+  '_BOXFILLED',
+  '_CLOSED',
+  '_CLOSEDBLANK',
+  '_DATUMBLANK',
+  '_DATUMFILLED',
+  '_DOT',
+  '_DOTBLANK',
+  '_DOTSMALL',
+  '_INTEGRAL',
+  '_NONE',
+  '_OBLIQUE',
+  '_OPEN',
+  '_OPEN30',
+  '_OPEN90',
+  '_ORIGIN',
+  '_ORIGIN2',
+  '_SMALL',
+};
+
 /// The blocks of [drawing] that can be inserted by name, sorted: not the
 /// ones made for one object, the layouts, or what belongs to another file.
 List<CadBlock> insertableBlocks(CadDrawing drawing) {
@@ -81,6 +104,7 @@ List<CadBlock> insertableBlocks(CadDrawing drawing) {
           !b.isXref &&
           !b.fromXref &&
           b.viewOf == null &&
+          !_arrowheads.contains(b.name.toUpperCase()) &&
           !identical(b.entities, drawing.modelSpace) &&
           !layouts.contains(b.name.toUpperCase()))
         b,
