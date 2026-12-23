@@ -985,7 +985,10 @@ class CircleCommand extends CadCommand {
           ? s.promptCenterPoint
           : _diameter
           ? s.promptDiameter
-          : s.promptRadius,
+          : switch (c.circleRadius) {
+              final r? => s.promptTangentRadius(c.formatLength(r)),
+              null => s.promptRadius,
+            },
     _CircleBy.twoPoints =>
       _pts.isEmpty ? s.promptDiameterFirst : s.promptDiameterSecond,
     _CircleBy.threePoints => switch (_pts.length) {
@@ -1113,6 +1116,8 @@ class CircleCommand extends CadCommand {
   void enter() {
     if (_asksRadius) {
       value(_tangentRadius);
+    } else if (_hasCenter && !_diameter && c.circleRadius != null) {
+      value(c.circleRadius!);
     } else {
       super.enter();
     }

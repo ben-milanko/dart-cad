@@ -20,9 +20,13 @@ class AppTool {
     this.alias = '',
     this.label,
     this.shortcut,
+    this.typed,
   });
 
   final String command, alias;
+
+  /// What the command line calls a button of the window.
+  final String? typed;
   final CadGlyph glyph;
 
   /// The key that does the same with Cmd or Ctrl. Only shown: the page listens
@@ -299,18 +303,21 @@ final _all = <AppTool>[
   AppTool(
     '_new',
     CadGlyph.newFile,
+    typed: 'NEW',
     label: (l) => l.newDrawing,
     shortcut: LogicalKeyboardKey.keyN,
   ),
   AppTool(
     '_open',
     CadGlyph.open,
+    typed: 'OPEN',
     label: (l) => l.openFile,
     shortcut: LogicalKeyboardKey.keyO,
   ),
   AppTool(
     '_save',
     CadGlyph.save,
+    typed: 'SAVE',
     label: (l) => l.save,
     shortcut: LogicalKeyboardKey.keyS,
   ),
@@ -357,8 +364,21 @@ final _all = <AppTool>[
     label: (l) => l.propertiesAndLayers,
     shortcut: LogicalKeyboardKey.keyL,
   ),
-  AppTool('_properties', CadGlyph.properties, label: (l) => l.propertiesTab),
-  AppTool('_layers', CadGlyph.layerPanel, label: (l) => l.layersTab),
+  AppTool(
+    '_properties',
+    CadGlyph.properties,
+    alias: 'PR',
+    typed: 'PROPERTIES',
+    label: (l) => l.propertiesTab,
+    shortcut: LogicalKeyboardKey.digit1,
+  ),
+  AppTool(
+    '_layers',
+    CadGlyph.layerPanel,
+    alias: 'LA',
+    typed: 'LAYER',
+    label: (l) => l.layersTab,
+  ),
   AppTool(
     '_commandLine',
     CadGlyph.commandLine,

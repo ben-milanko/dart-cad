@@ -1236,6 +1236,12 @@ class CadViewController extends ChangeNotifier {
     return count;
   }
 
+  /// Draws everything afresh from the drawing (AutoCAD's REGEN).
+  void regenerate() {
+    _rebuildList();
+    notifyListeners();
+  }
+
   void _rebuild() {
     _rebuildList();
     _forgetTracks();
@@ -4499,6 +4505,18 @@ class CadViewController extends ChangeNotifier {
 
   /// Short history of what the command line said, newest last.
   final List<String> history = [];
+
+  /// What was typed on the command line, newest last, for the host's Up and
+  /// Down keys to bring back.
+  final List<String> typed = [];
+
+  /// Keeps [input] in [typed], once when it is given again and again.
+  void keepTyped(String input) {
+    final t = input.trim();
+    if (t.isEmpty || t == typed.lastOrNull) return;
+    typed.add(t);
+    if (typed.length > 200) typed.removeAt(0);
+  }
 
   void _log(String line) {
     history.add(line);
