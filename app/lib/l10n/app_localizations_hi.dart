@@ -2650,4 +2650,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get threadRemove => 'चूड़ी हटाएँ';
+
+  @override
+  String get devTools => 'डेवलपर टूल';
 }

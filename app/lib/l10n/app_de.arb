@@ -744,5 +744,6 @@
   "threadSize": "Gewindegröße",
   "threadPitch": "Steigung",
   "threadWhole": "Ganze Länge",
-  "threadRemove": "Gewinde entfernen"
+  "threadRemove": "Gewinde entfernen",
+  "devTools": "Entwicklertools"
 }

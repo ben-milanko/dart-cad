@@ -2626,4 +2626,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get threadRemove => 'Bỏ ren';
+
+  @override
+  String get devTools => 'Công cụ cho nhà phát triển';
 }

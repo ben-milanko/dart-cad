@@ -744,5 +744,6 @@
   "threadSize": "Розмір різьби",
   "threadPitch": "Крок",
   "threadWhole": "По всій довжині",
-  "threadRemove": "Прибрати різьбу"
+  "threadRemove": "Прибрати різьбу",
+  "devTools": "Інструменти розробника"
 }

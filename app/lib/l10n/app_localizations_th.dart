@@ -2611,4 +2611,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get threadRemove => 'ลบเกลียว';
+
+  @override
+  String get devTools => 'เครื่องมือสำหรับนักพัฒนา';
 }

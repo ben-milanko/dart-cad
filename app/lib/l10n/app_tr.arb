@@ -744,5 +744,6 @@
   "threadSize": "Diş ölçüsü",
   "threadPitch": "Hatve",
   "threadWhole": "Tüm uzunluk",
-  "threadRemove": "Dişi kaldır"
+  "threadRemove": "Dişi kaldır",
+  "devTools": "Geliştirici araçları"
 }

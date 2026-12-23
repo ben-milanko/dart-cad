@@ -744,5 +744,6 @@
   "threadSize": "ねじサイズ",
   "threadPitch": "ピッチ",
   "threadWhole": "全長",
-  "threadRemove": "ねじを削除"
+  "threadRemove": "ねじを削除",
+  "devTools": "開発者ツール"
 }

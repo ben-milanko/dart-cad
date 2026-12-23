@@ -2580,6 +2580,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get threadRemove => '移除螺纹';
+
+  @override
+  String get devTools => '开发者工具';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5154,4 +5157,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get threadRemove => '移除螺紋';
+
+  @override
+  String get devTools => '開發人員工具';
 }
