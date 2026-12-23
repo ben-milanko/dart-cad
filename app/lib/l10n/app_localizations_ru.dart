@@ -2264,4 +2264,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get newView => 'Новый вид этого чертежа';
+
+  @override
+  String partEditing(String name) {
+    return 'Редактирование: $name';
+  }
 }

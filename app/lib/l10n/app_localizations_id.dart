@@ -2224,4 +2224,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get newView => 'Tampilan baru gambar ini';
+
+  @override
+  String partEditing(String name) {
+    return 'Mengedit $name';
+  }
 }

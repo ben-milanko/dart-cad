@@ -3853,6 +3853,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New view of this drawing'**
   String get newView;
+
+  /// Shown over the 3D view while a part is being changed there, before a button that ends it. The name is that of its block, such as PART1.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing {name}'**
+  String partEditing(String name);
 }
 
 class _AppLocalizationsDelegate

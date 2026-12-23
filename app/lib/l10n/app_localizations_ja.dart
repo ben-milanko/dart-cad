@@ -2182,4 +2182,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get newView => 'この図面の新しいビュー';
+
+  @override
+  String partEditing(String name) {
+    return '$name を編集中';
+  }
 }

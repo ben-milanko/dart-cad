@@ -619,5 +619,6 @@
   "sheetSectionV": "Hình chữ V",
   "moveToNewWindow": "Chuyển sang cửa sổ mới",
   "newWindow": "Cửa sổ mới",
-  "newView": "Khung nhìn mới của bản vẽ này"
+  "newView": "Khung nhìn mới của bản vẽ này",
+  "partEditing": "Đang chỉnh sửa {name}"
 }

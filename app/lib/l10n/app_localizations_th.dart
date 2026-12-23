@@ -2198,4 +2198,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get newView => 'มุมมองใหม่ของแบบนี้';
+
+  @override
+  String partEditing(String name) {
+    return 'กำลังแก้ไข $name';
+  }
 }

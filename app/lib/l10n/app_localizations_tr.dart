@@ -2230,4 +2230,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get newView => 'Bu çizimin yeni görünümü';
+
+  @override
+  String partEditing(String name) {
+    return '$name düzenleniyor';
+  }
 }

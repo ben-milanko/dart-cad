@@ -619,5 +619,6 @@
   "sheetSectionV": "Bentuk V",
   "moveToNewWindow": "Pindahkan ke jendela baru",
   "newWindow": "Jendela baru",
-  "newView": "Tampilan baru gambar ini"
+  "newView": "Tampilan baru gambar ini",
+  "partEditing": "Mengedit {name}"
 }

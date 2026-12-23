@@ -2242,4 +2242,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get newView => 'Nueva vista de este dibujo';
+
+  @override
+  String partEditing(String name) {
+    return 'Editando $name';
+  }
 }

@@ -619,5 +619,6 @@
   "sheetSectionV": "V자형",
   "moveToNewWindow": "새 창으로 이동",
   "newWindow": "새 창",
-  "newView": "이 도면의 새 보기"
+  "newView": "이 도면의 새 보기",
+  "partEditing": "{name} 편집 중"
 }

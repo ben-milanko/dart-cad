@@ -2247,4 +2247,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get newView => 'Nouvelle vue de ce dessin';
+
+  @override
+  String partEditing(String name) {
+    return 'Modification de $name';
+  }
 }

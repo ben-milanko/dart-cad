@@ -2212,4 +2212,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get newView => 'Khung nhìn mới của bản vẽ này';
+
+  @override
+  String partEditing(String name) {
+    return 'Đang chỉnh sửa $name';
+  }
 }

@@ -619,5 +619,6 @@
   "sheetSectionV": "V-образное",
   "moveToNewWindow": "Переместить в новое окно",
   "newWindow": "Новое окно",
-  "newView": "Новый вид этого чертежа"
+  "newView": "Новый вид этого чертежа",
+  "partEditing": "Редактирование: {name}"
 }

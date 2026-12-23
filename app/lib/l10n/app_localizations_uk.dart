@@ -2266,4 +2266,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get newView => 'Новий вигляд цього креслення';
+
+  @override
+  String partEditing(String name) {
+    return 'Редагування: $name';
+  }
 }

@@ -619,5 +619,6 @@
   "sheetSectionV": "A V",
   "moveToNewWindow": "Sposta in una nuova finestra",
   "newWindow": "Nuova finestra",
-  "newView": "Nuova vista di questo disegno"
+  "newView": "Nuova vista di questo disegno",
+  "partEditing": "Modifica di {name}"
 }

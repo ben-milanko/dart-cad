@@ -2235,4 +2235,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get newView => 'Nieuwe weergave van deze tekening';
+
+  @override
+  String partEditing(String name) {
+    return '$name bewerken';
+  }
 }

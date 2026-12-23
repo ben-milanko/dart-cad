@@ -42,6 +42,8 @@ import 'info_dialog.dart';
 import 'lasercut.dart';
 import 'layout_menu.dart';
 import 'open_session.dart';
+import 'part_editing.dart';
+import 'part_editing_bar.dart';
 import 'parts.dart';
 import 'pdf_export.dart';
 import 'pdf_page.dart';
@@ -53,8 +55,10 @@ import 'ribbon.dart';
 import 'safe_save.dart';
 import 'scan_open.dart';
 import 'scene_pane.dart';
+import 'sheet_context_menu.dart';
 import 'sheet_metal_model.dart';
 import 'sheet_metal_page.dart';
+import 'sheet_part_dialogs.dart';
 import 'sheet_toolbar.dart';
 import 'shortcuts.dart';
 import 'show_in_folder.dart';
@@ -164,6 +168,12 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
   SolidModel? get _solids => _tab?.solids;
   set _solids(SolidModel? solids) => _tab?.solids = solids;
   CadSceneController? get _scene => _tab?.scene;
+
+  /// For changing parts of the drawing on screen in the 3D view.
+  PartEditing? get _editing {
+    final tab = _tab, c = tab?.controller;
+    return c == null ? null : tab!.editing ??= _editingFor(c);
+  }
 
   /// The tab that [_canvas] was last built for.
   DocumentTab? _shown;
@@ -786,6 +796,19 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
 
   AppLocalizations get _l => appL10n(context);
 
+  PartEditing _editingFor(CadViewController c) => PartEditing(
+    c,
+    turn: () {
+      final wasPlan = _scene == null;
+      if (c != _controller || !mounted) return null;
+      _closeAssembly();
+      if (c.space is! CadModelSpace) c.space = const CadModelSpace();
+      final scene = _turnPlan();
+      return scene == null ? null : (scene, wasPlan: wasPlan);
+    },
+    label: () => _l.sheetMetal,
+  );
+
   /// A controller for [d] speaking the UI language.
   CadViewController _controllerFor(CadDrawing d, [CadEditSession? session]) {
     final c = CadViewController(d, strings: cadL10n(context), session: session)
@@ -969,6 +992,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
 
   /// Opens the panel, turning the plan first if need be.
   AssemblyModel? _openAssembly([AssemblyMode? mode]) {
+    _editing?.close();
     final fromPlan = _scene == null;
     _openScene();
     final scene = _scene;
@@ -1051,8 +1075,9 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
 
   void _backIfPlan() {
     final scene = _scene;
-    // The panel works on the turned view, from the top too.
+    // These work on the turned view, from the top too.
     if (scene == null || !scene.isPlan || _assembly != null) return;
+    if (_editing?.isOpen ?? false) return;
     // The plan can't show one.
     if (scene.showsScan) return;
     if (scene.style == CadViewStyle.wireframe || !scene.hasParts) _closeScene();
@@ -1068,6 +1093,7 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
     final scene = _scene;
     if (scene == null) return;
     _closeAssembly();
+    _editing?.close();
     scene.drawing
       ..removeListener(_leaveScene)
       ..lens = null;
@@ -1142,13 +1168,31 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
 
   void _doubleTap(CadEntity e) {
     final c = _controller!;
-    if (partIn(c.drawing, [e]) == null) {
+    if (partIn(c.drawing, [e]) == null && !_isSheetMetal(c.drawing, e)) {
       editEntityDialog(context, c, e);
     } else {
       c.select([e]);
-      _openPart(c);
+      _openPart(c, recognize: true);
     }
   }
+
+  /// Whether [e] is another program's solid that can be changed as sheet
+  /// metal.
+  static bool _isSheetMetal(CadDrawing d, CadEntity e) {
+    if (!keepsParts(d)) return false;
+    try {
+      return recognizePart(d, [e]) != null;
+    } on SheetMetalException {
+      return false;
+    }
+  }
+
+  /// The first of the selected references that shows a part.
+  static CadInsert? _selectedPart(CadViewController c) =>
+      c.selection.whereType<CadInsert>().where((e) {
+        final b = c.drawing.block(e.block);
+        return b != null && (b.source != null || b.hasSurfaces);
+      }).firstOrNull;
 
   /// Opens the page for the selected part, if there is one, with [tool].
   /// With [recognize] also for another program's solid that is a sheet metal
@@ -1173,8 +1217,9 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       if (part == null) return false;
       if (part.kind == PartSource.sheetMetalKind) {
         _useSheetMetal(part);
+        final picked = _selectedPart(c);
         c.clearSelection();
-        await _showSheetMetal(c, tool);
+        await _showSheetMetal(c, tool, picked);
       } else if (part.kind == PartSource.solidsKind && tool == null) {
         _useSolids(part);
         await _showSolids(c, null);
@@ -1305,8 +1350,71 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
 
   /// Lasercut files are made from the drawing, which can hold many parts. The
   /// other tools open one part.
-  Future<void> _sheetTool(SheetTool t) =>
-      t == SheetTool.lasercut ? _lasercut() : _sheetMetal(t);
+  Future<void> _sheetTool(SheetTool t) async {
+    if (_editing case final editing? when editing.isOpen) {
+      if (t != SheetTool.newPart) return _useHere(editing, t);
+      editing.close();
+    }
+    return t == SheetTool.lasercut ? _lasercut() : _sheetMetal(t);
+  }
+
+  /// Uses [t] on the part being changed in the 3D view.
+  Future<void> _useHere(PartEditing editing, SheetTool t) async {
+    final m = editing.model!, c = editing.drawing;
+    if (editing.use(t)) return;
+    final name = PartEditingBar.partName(m.source.name, editing.part!);
+    switch (t) {
+      case SheetTool.sketch:
+        await editSheetSketch(context, m);
+      case SheetTool.flat:
+        _placeFlat(c, m.flat);
+      case SheetTool.drawing:
+        final options = await askWorkshopDrawing(context, name: name);
+        if (options == null || !mounted || _controller != c) return;
+        final part = m.workshopPart;
+        final id = m.source.id;
+        editing.close();
+        addWorkshopDrawing(context, c, part, options, follow: id);
+      case SheetTool.lasercut || SheetTool.export:
+        try {
+          final saved = t == SheetTool.lasercut
+              ? await makeLasercut(
+                  context,
+                  parts: [m.lasercutPart],
+                  drawing: name,
+                )
+              : await askPartExport(context, m, name: name);
+          if (saved != null && mounted) _tell([_l.saved(saved)]);
+        } catch (e) {
+          if (mounted) setState(() => _error = _l.couldNotSave(name, '$e'));
+        }
+      default:
+    }
+    _focusCanvas();
+  }
+
+  /// Changes [_part] in the 3D view, once the drawing has it. False when the
+  /// view doesn't show it: it can be on a layer that is off, on a sheet or
+  /// only inside other blocks.
+  /// [picked] tells which of its copies to work on.
+  Future<bool> _editHere(
+    CadViewController c,
+    SheetTool? tool,
+    CadInsert? picked,
+  ) async {
+    final editing = _editing!, m = _part!;
+    // The part last worked on is to be found in the model.
+    if (picked == null) c.space = const CadModelSpace();
+    keepPart(c, m.source, label: _l.sheetMetal, recognized: _recognized);
+    m.markSaved(m.history);
+    final shown = picked ?? c.selection.whereType<CadInsert>().firstOrNull;
+    if (shown == null || !await editing.open(shown)) return false;
+    if (!mounted || _controller != c) return true;
+    _showProperties();
+    if (tool != null) await _sheetTool(tool);
+    _focusCanvas();
+    return true;
+  }
 
   /// Makes the files for a laser cutter from the selected sheet metal parts,
   /// or from all of them when none is selected.
@@ -1368,7 +1476,18 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
           return _error;
         };
 
-  Future<void> _showSheetMetal(CadViewController c, SheetTool? tool) async {
+  Future<void> _showSheetMetal(
+    CadViewController c,
+    SheetTool? tool, [
+    CadInsert? picked,
+  ]) async {
+    // A DGN has no place for a part, and a phone none for its sizes.
+    if (keepsParts(c.drawing) &&
+        MediaQuery.sizeOf(context).width >= _compactWidth &&
+        await _editHere(c, tool, picked)) {
+      return;
+    }
+    if (!mounted || _controller != c) return;
     (WorkshopPart, WorkshopOptions)? sheet;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -1961,9 +2080,26 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
   void _contextMenu(Offset global) {
     final c = _controller, scene = _scene;
     if (c == null) return;
-    // What is pasted shows where the menu was opened until the pointer moves.
     final canvas = _canvasFocus.context?.findRenderObject() as RenderBox?;
+    // What is pasted shows where the menu was opened until the pointer moves.
     final at = canvas?.globalToLocal(global);
+    if (_editing case final editing? when editing.isOpen && at != null) {
+      editing.pickForMenu(at);
+      _drawingMenu.currentState?.open(global, [
+        ...sheetContextItems(
+          context,
+          editing.model!,
+          edge: editing.edge,
+          onTool: _sheetTool,
+        ),
+        const CadMenuDivider(),
+        CadMenuItem(_l.sketchFinish, () {
+          editing.close();
+          _focusCanvas();
+        }),
+      ]);
+      return;
+    }
     final compact = MediaQuery.sizeOf(context).width < _compactWidth;
     _drawingMenu.currentState?.open(
       global,
@@ -1996,7 +2132,13 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
       DockPanel(
         id: 'properties',
         title: _l.propertiesTab,
-        builder: (_) => PropertiesPanel(key: ObjectKey(c), controller: c),
+        builder: (_) => PartEditingPanel(
+          key: ObjectKey(c),
+          editing: _editing!,
+          onSketch: () => editSheetSketch(context, _editing!.model!),
+          onProfile: () => editSheetProfile(context, _editing!.model!),
+          properties: PropertiesPanel(controller: c),
+        ),
       ),
       DockPanel(
         id: 'layers',
@@ -2600,7 +2742,12 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
                                                     child: CadSceneView(
                                                       controller: scene,
                                                       autofocus: false,
-                                                      keyInterceptor: keys,
+                                                      keyInterceptor: (e) =>
+                                                          (keys?.call(e) ??
+                                                              false) ||
+                                                          _editing!.handleKey(
+                                                            e,
+                                                          ),
                                                       onReady: () =>
                                                           _sceneShown(scene),
                                                       onTurned: _turned,
@@ -2743,6 +2890,19 @@ class _ViewerPageState extends State<ViewerPage> implements TabWindow {
                                                     ],
                                                   ),
                                                 ),
+                                                if (_editing
+                                                    case final editing?)
+                                                  Positioned(
+                                                    left: 12,
+                                                    right: 12,
+                                                    bottom: 12,
+                                                    child: Center(
+                                                      child: PartEditingBar(
+                                                        editing: editing,
+                                                        onDone: _focusCanvas,
+                                                      ),
+                                                    ),
+                                                  ),
                                                 // Only where its menu is measured from.
                                                 Positioned.fill(
                                                   child: CadContextMenu(

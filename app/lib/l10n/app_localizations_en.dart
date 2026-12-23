@@ -2230,6 +2230,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newView => 'New view of this drawing';
+
+  @override
+  String partEditing(String name) {
+    return 'Editing $name';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4454,6 +4459,11 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get newView => 'New view of this drawing';
+
+  @override
+  String partEditing(String name) {
+    return 'Editing $name';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -6678,4 +6688,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get newView => 'New view of this drawing';
+
+  @override
+  String partEditing(String name) {
+    return 'Editing $name';
+  }
 }

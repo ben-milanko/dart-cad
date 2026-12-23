@@ -2868,5 +2868,14 @@
   "newView": "New view of this drawing",
   "@newView": {
     "description": "Tab menu: shows the same drawing a second time, so that its model and a sheet can be seen side by side."
+  },
+  "partEditing": "Editing {name}",
+  "@partEditing": {
+    "description": "Shown over the 3D view while a part is being changed there, before a button that ends it. The name is that of its block, such as PART1.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

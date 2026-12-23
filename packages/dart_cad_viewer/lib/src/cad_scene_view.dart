@@ -118,16 +118,35 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   CadScene get scene {
     if (_scene case final s?) return s;
     _list = drawing.displayList;
-    return _scene = CadScene.of(drawing.drawing, hidden: drawing.hiddenObjects);
+    return _scene = CadScene.of(
+      drawing.drawing,
+      hidden: drawing.hiddenObjects,
+      standIn: _standIn,
+    );
+  }
+
+  /// Shown in place of the drawing's block of the same name, while that is
+  /// being changed in a way the drawing doesn't keep, such as unfolding it.
+  CadBlock? get standIn => _standIn;
+  CadBlock? _standIn;
+  set standIn(CadBlock? block) {
+    if (identical(block, _standIn)) return;
+    _standIn = block;
+    _dropScene();
+    notifyListeners();
+  }
+
+  void _dropScene() {
+    _scene = null;
+    // They are of places in the old one.
+    _tints = const {};
   }
 
   void _drawingChanged() {
     if (!identical(_ghost, drawing.command?.ghost)) _dropGhost();
     // Editing and hiding objects make another display list.
     if (_scene != null && !identical(_list, drawing.displayList)) {
-      _scene = null;
-      // They are of places in the old one.
-      _tints = const {};
+      _dropScene();
     }
     notifyListeners();
   }
@@ -785,12 +804,26 @@ class CadSceneController extends ChangeNotifier implements CadLens {
     );
   }
 
+  /// Moves and zooms to show what is in [place], from the direction of
+  /// [from] or the present one.
+  void fitTo(CadPlace place, [OrbitCamera? from]) {
+    final c = from ?? _camera;
+    camera = _fit(
+      c.copyWith(scale: _camera.scale, target: _camera.target),
+      only: place,
+    );
+  }
+
   /// With [parts], just those when there are any: flat drawing around one
-  /// would make it tiny.
-  OrbitCamera _fit(OrbitCamera c, {bool parts = false}) {
+  /// would make it tiny. With [only], what is in that.
+  OrbitCamera _fit(OrbitCamera c, {bool parts = false, CadPlace? only}) {
     bool isPart(CadSceneItem i) =>
         (i.primitive is CadSkin || i.primitive is CadScanSkin) && _shows(i);
-    final include = parts && scene.items.any(isPart) ? isPart : _shows;
+    final include = only != null
+        ? (CadSceneItem i) => _shows(i) && (i.place?.isIn(only) ?? false)
+        : parts && scene.items.any(isPart)
+        ? isPart
+        : _shows;
     final box = scene.box(include);
     if (box == null || _size.isEmpty) return c;
     _fitted = true;
