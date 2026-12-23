@@ -272,7 +272,8 @@ SolidFeature _join(List<_Step> steps) {
 
   for (final s in steps.skip(1)) {
     if (s.combined case final how?) {
-      final more = parts.isNotEmpty && made.kind == how;
+      // A pulled face is that of all there is before, not of a part.
+      final more = parts.isNotEmpty && made.kind == how && !s.feature.pulled;
       if (!more) {
         whole = [...done];
         parts = {if (done.length == 1) done.single: 0};
