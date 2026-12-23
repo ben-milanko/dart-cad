@@ -261,4 +261,149 @@ void main() {
     final now = _dims(c).single;
     expect(isLost(now) || _text(now) != was, isTrue);
   });
+
+  group('a view that another program drew', () {
+    // As it is after opening: a picture at 500, -1000 with its middle there.
+    CadDrawing opened({double x = 1, bool hidden = false}) {
+      final d = _model();
+      final look = ViewDirection.isoSouthWest;
+      final v = ModelView(
+        look: Frame3(
+          const CadVec3(100, 0, 50),
+          look.across,
+          look.up,
+          look.frame.z,
+        ),
+        hidden: hidden,
+        plain: true,
+      );
+      final posts = [
+        for (final i in [0, 1]) d.modelSpace[i] as CadInsert,
+      ];
+      const at = CadVec3(500, -1000);
+      d.blocks['*U9'] = CadBlock(
+        '*U9',
+        basePoint: at,
+        entities: [
+          for (final e in v.draw(modelPieces(posts, d.block)))
+            transformEntity(e, CadMatrix.translation(at.x, at.y)),
+        ],
+        readView: () => CadSolidView(
+          origin: v.look.origin,
+          x: v.look.x * x,
+          y: v.look.y,
+          solids: const ['POST'],
+        ),
+      );
+      d.modelSpace.add(const CadInsert(_p, block: '*U9', position: at));
+      return d;
+    }
+
+    CadViewController open(CadDrawing d) {
+      final c = CadViewController(d)
+        ..attachViewport(const Size(800, 800))
+        ..osnapOn = false
+        ..polarOn = false;
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    test('becomes one of ours that looks the same', () async {
+      final d = opened();
+      final was = d.block('*U9')!;
+      final c = open(d);
+      expect(d.block('*U9'), same(was));
+      await c.viewsDrawn;
+      final now = d.block('*U9')!;
+      expect(ModelView.decode(now.source)!.shows, hasLength(2));
+      expect(now.basePoint, CadVec3.zero);
+      expect(now.entities, hasLength(was.entities.length));
+      final a = was.entities.whereType<CadLine>().first;
+      final b = now.entities.whereType<CadLine>().first;
+      expect((a.start - was.basePoint - b.start).length, lessThan(1e-9));
+      // Nothing for the person to save or undo.
+      expect(c.session.canUndo, isFalse);
+    });
+
+    test('shows real sizes and follows its parts', () async {
+      final c = open(opened());
+      await c.viewsDrawn;
+      final look = ViewDirection.isoSouthWest.frame;
+      String at(double x, double y, double z) {
+        final p = look.local(CadVec3(x - 100, y, z - 50));
+        return '${p.x + 500},${p.y - 1000}';
+      }
+
+      _type(c, ['DIMALIGNED', at(0, 0, 100), at(200, 0, 100), '500,-800']);
+      expect(_text(_dims(c).single), '200');
+      final was = c.drawing.block('*U9')!;
+      _move(c, [1], 25, 0);
+      await c.viewsDrawn;
+      final now = c.drawing.block('*U9')!;
+      expect(now, isNot(same(was)));
+      expect(now.entities.map((e) => e.props.color), {CadColor.byBlock});
+      expect(_text(_dims(c).single), '225');
+      c.undo();
+      expect(_text(_dims(c).single), '200');
+    });
+
+    test('is right too when a part moves before it is known', () async {
+      final quick = ViewKeeper.quick;
+      addTearDown(() => ViewKeeper.quick = quick);
+      ViewKeeper.quick = 0;
+      final d = opened();
+      final was = d.block('*U9')!;
+      final c = open(d);
+      await Future<void>.delayed(Duration.zero);
+      expect(c.drawing.block('*U9')!.source, isNull);
+      _move(c, [1], 25, 0);
+      await c.viewsDrawn;
+      final now = c.drawing.block('*U9')!;
+      expect(ModelView.decode(now.source), isNotNull);
+      double wide(CadBlock b) {
+        final box = CadBounds();
+        for (final e in b.entities.whereType<CadLine>()) {
+          box
+            ..add(e.start.x, e.start.y)
+            ..add(e.end.x, e.end.y);
+        }
+        return box.maxX - box.minX;
+      }
+
+      expect(wide(now), greaterThan(wide(was) + 10));
+    });
+
+    test('has dashes for its hidden lines', () async {
+      final c = open(opened(hidden: true));
+      expect(c.drawing.linetypes, isNot(contains('HIDDEN')));
+      await c.viewsDrawn;
+      final view = ModelView.decode(c.drawing.block('*U9')!.source)!;
+      expect(view.hidden, isTrue);
+      expect(c.drawing.linetypes['HIDDEN']!.pattern, [3, -1.5]);
+    });
+
+    test('in the background when there is much', () async {
+      final quick = ViewKeeper.quick;
+      addTearDown(() => ViewKeeper.quick = quick);
+      ViewKeeper.quick = 0;
+      final c = open(opened());
+      await c.viewsDrawn;
+      expect(ModelView.decode(c.drawing.block('*U9')!.source), isNotNull);
+    });
+
+    test('stays a picture when it is not the same or is broken', () async {
+      final d = opened(x: -1);
+      d.blocks['*U8'] = CadBlock(
+        '*U8',
+        readView: () => throw const FormatException(),
+      );
+      final e = opened()..blocks['*U8'] = CadBlock('*U8', readView: () => null);
+      final other = opened()..blocks['POST'] = _box(20, 20, 60).block('POST')!;
+      for (final (drawing, known) in [(d, false), (e, true), (other, false)]) {
+        final c = open(drawing);
+        await c.viewsDrawn;
+        expect(drawing.block('*U9')!.source, known ? isNotNull : isNull);
+      }
+    });
+  });
 }

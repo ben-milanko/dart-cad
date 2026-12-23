@@ -1,4 +1,5 @@
 import 'package:cad_edit/cad_edit.dart';
+import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart';
 import 'package:flutter/foundation.dart';
@@ -20,6 +21,9 @@ class _Drawn {
 /// because it follows from the model, also after undo. What is on a view is.
 ///
 /// Turning layers off to see something else leaves views as they are.
+///
+/// Views that another program drew are kept too, once it is clear that they
+/// come out the same when they are drawn here.
 class ViewKeeper {
   ViewKeeper._(this._session, this._follow) {
     for (final (block, _) in _views) {
@@ -28,6 +32,9 @@ class ViewKeeper {
     _session
       ..companion = _along
       ..settle = _settle;
+    if (_drawing.blocks.values.any((b) => b.readView != null)) {
+      _matching = _match();
+    }
   }
 
   /// The one of [session], for all views of the drawing. [follow] finds
@@ -82,9 +89,11 @@ class ViewKeeper {
     );
   }
 
-  _Drawn _stateOf(CadBlock block, Set<String> hidden) {
-    final of = ViewInPlace.modelOf(block)!
-        .of(shownModel(_drawing, layers: hidden));
+  _Drawn _stateOf(CadBlock block, Set<String> hidden) =>
+      _stateOfView(ViewInPlace.modelOf(block)!, hidden);
+
+  _Drawn _stateOfView(ModelView view, Set<String> hidden) {
+    final of = view.of(shownModel(_drawing, layers: hidden));
     final parts = <Object>[];
     for (final e in of ?? const <CadEntity>[]) {
       if (e is CadFace) parts.add(e);
@@ -175,6 +184,76 @@ class ViewKeeper {
     return next;
   }
 
+  // Views of other programs.
+
+  Future<void>? _matching;
+
+  /// Makes the views of other programs that come out the same here views of
+  /// this app, which changes nothing that shows.
+  Future<void> _match() async {
+    try {
+      // The drawing shows first.
+      await Future<void>.delayed(Duration.zero);
+      _partBlocks.clear();
+      final hidden = hiddenLayers(_drawing);
+      final all = <(CadBlock, ForeignView, _Drawn)>[];
+      for (final block in _drawing.blocks.values) {
+        if (block.readView == null) continue;
+        if (ForeignView.of(block, _drawing) case final v?) {
+          // They may have changed by the time it is known.
+          all.add((
+            block,
+            v,
+            _stateOfView(ModelView(look: v.look, shows: v.shows), hidden),
+          ));
+        }
+      }
+      if (all.isEmpty) return;
+      final triangles = all.fold(0, (n, v) => n + v.$2.triangleCount);
+      final views = [for (final (_, v, _) in all) v];
+      final found = triangles <= quick
+          ? _matches(views)
+          : await compute(_matches, views);
+      for (final (i, (block, _, was)) in all.indexed) {
+        final view = found[i];
+        if (view == null || !identical(_drawing.blocks[block.name], block)) {
+          continue;
+        }
+        final next = CadBlock(
+          block.name,
+          entities: [
+            for (final e in block.entities)
+              transformEntity(
+                e,
+                CadMatrix.translation(-block.basePoint.x, -block.basePoint.y),
+              ),
+          ],
+          source: view.source(_drawing.units).encode(),
+        );
+        _drawn[next] = was;
+        _drawing.blocks[block.name] = next;
+        // Its dashes had a linetype of the other program's.
+        if (view.hidden) {
+          final dashes = DrawingView.dashes(unitsPerMm(_drawing.units));
+          final known = _drawing.linetypes.keys.map((n) => n.toUpperCase());
+          if (!known.contains(dashes.name)) {
+            _drawing.linetypes[dashes.name] = dashes;
+          }
+        }
+      }
+      _drawing.invalidateIndexes();
+      if (_late().isNotEmpty) _working ??= _work();
+    } on Object {
+      // They stay the pictures they were.
+    } finally {
+      _matching = null;
+    }
+  }
+
+  static List<ModelView?> _matches(List<ForeignView> views) => [
+    for (final v in views) v.match(),
+  ];
+
   // Drawing them again.
 
   bool _settle() {
@@ -213,7 +292,10 @@ class ViewKeeper {
 
   /// Done when all views are as the model is. Wait for it before writing or
   /// plotting the drawing.
-  Future<void> get done => _working ?? Future.value();
+  Future<void> get done async {
+    await _matching;
+    await _working;
+  }
 
   Future<void> _work() async {
     try {
