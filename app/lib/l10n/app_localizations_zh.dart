@@ -2167,6 +2167,62 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetSectionV => 'V 形';
 
   @override
+  String get moveToNewWindow => '移至新窗口';
+
+  @override
+  String get newWindow => '新建窗口';
+
+  @override
+  String get newView => '此图纸的新视图';
+
+  @override
+  String partEditing(String name) {
+    return '正在编辑 $name';
+  }
+
+  @override
+  String get paperTitle => '描摹图纸';
+
+  @override
+  String get paperStepTake => '打开扫描件，或从上方拍摄且包含纸张四个角的照片。';
+
+  @override
+  String get paperStepSize => '选择纸张大小，或输入一条线的真实长度。';
+
+  @override
+  String get paperOther => '其他';
+
+  @override
+  String get paperCorners => '移动角点';
+
+  @override
+  String get paperUseCorners => '使用这些角点';
+
+  @override
+  String get paperCornersHelp => '将每个控点拖到纸张的一角附近，它随后会对齐到纸边。';
+
+  @override
+  String get paperSmooth => '平滑抖动的线条';
+
+  @override
+  String get paperLetters => '保留文字';
+
+  @override
+  String get paperLength => '长度';
+
+  @override
+  String get paperDiameter => '直径';
+
+  @override
+  String get paperRadius => '半径';
+
+  @override
+  String get paperSizeHelp => '单击一条线并输入其真实长度以设定比例。';
+
+  @override
+  String get paperNoLines => '未找到线条。请尝试调整边缘深浅。';
+
+  @override
   String get history3d => '零件与历史';
 
   @override
@@ -4345,6 +4401,62 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetSectionV => 'V 形';
+
+  @override
+  String get moveToNewWindow => '移至新視窗';
+
+  @override
+  String get newWindow => '新增視窗';
+
+  @override
+  String get newView => '此圖面的新檢視';
+
+  @override
+  String partEditing(String name) {
+    return '正在編輯 $name';
+  }
+
+  @override
+  String get paperTitle => '描摹圖紙';
+
+  @override
+  String get paperStepTake => '開啟掃描檔，或從上方拍攝且包含紙張四個角的照片。';
+
+  @override
+  String get paperStepSize => '選擇紙張大小，或輸入一條線的真實長度。';
+
+  @override
+  String get paperOther => '其他';
+
+  @override
+  String get paperCorners => '移動角點';
+
+  @override
+  String get paperUseCorners => '使用這些角點';
+
+  @override
+  String get paperCornersHelp => '將每個控點拖到紙張的一角附近，它隨後會對齊到紙邊。';
+
+  @override
+  String get paperSmooth => '平滑抖動的線條';
+
+  @override
+  String get paperLetters => '保留文字';
+
+  @override
+  String get paperLength => '長度';
+
+  @override
+  String get paperDiameter => '直徑';
+
+  @override
+  String get paperRadius => '半徑';
+
+  @override
+  String get paperSizeHelp => '按一下一條線並輸入其真實長度以設定比例。';
+
+  @override
+  String get paperNoLines => '找不到線條。請嘗試調整邊緣深淺。';
 
   @override
   String get history3d => '零件與歷程';

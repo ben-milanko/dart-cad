@@ -587,5 +587,16 @@
   "showAllLayers": "Tampilkan semua lapisan",
   "hideAllLayers": "Sembunyikan semua lapisan",
   "promptPartsToCutFrom": "Pilih solid atau satu komponen pelat logam yang akan dipotong (Enter jika selesai)",
-  "noteSheetAlone": "Pelat logam dipotong satu komponen setiap kali. Komponen lain dilewati."
+  "noteSheetAlone": "Pelat logam dipotong satu komponen setiap kali. Komponen lain dilewati.",
+  "commandScanAlign": "Luruskan pindaian",
+  "helpScanAlign": "Buat pindaian 3D datar, siku, dan di titik nol",
+  "promptScanLevel": "Klik lantai atau permukaan lain untuk didatarkan, atau tekan Enter untuk melewati",
+  "promptScanSquare": "Klik dinding atau sisi untuk disejajarkan dengan X dan Y, atau tekan Enter untuk melewati",
+  "promptScanZero": "Klik titik yang akan diletakkan di X 0, Y 0, atau tekan Enter untuk selesai",
+  "promptScanLooking": "Mencari lantai dan dinding…",
+  "keywordAutomatic": "Otomatis",
+  "noteNeedsScan": "Klik pindaian 3D, di tampilan 3D",
+  "noteScanNotFlat": "Tidak ada permukaan datar di sana",
+  "noteScanNotUpright": "Itu mendatar. Klik sesuatu yang tegak.",
+  "measureGap": "Antar permukaan {length}"
 }

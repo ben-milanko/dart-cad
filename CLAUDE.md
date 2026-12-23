@@ -29,7 +29,7 @@ each other or on `cad_graphics`; `cad_edit` depends on `cad_model` and
 `pdf_graphics` and `pdf_cos` packages from dart-pdf; `cad_solid`, the 3D parts, depends on
 `cad_model` only, is used by `dart_cad_viewer`, and is written without any
 native modelling library; `cad_trace`, photos of flat parts into outlines,
-depends on `cad_model` only; `cad_scan`, the readers of 3D scan files, depends
+depends on `cad_model` only; `cad_scan`, which reads 3D scan files and finds what is flat in them, depends
 on `cad_model` only and is used by `dart_cad_viewer`.)
 
 - `dart:ui` and Flutter imports are **only** allowed in `dart_cad_viewer`.
@@ -83,6 +83,8 @@ only as an external oracle in tests.
   oracle diffs), `bits.dart`/`sections.dart` (low-level debugging).
 - Photo tracing: `packages/cad_trace/tool/accuracy.dart [pixels wide]`
   prints traced sizes of a 120 x 80 plate in photos made by computer.
+- Paper drawings: `packages/cad_trace/tool/strokes.dart` prints what is
+  read from a drawing made by computer, with three widths of pen.
 - PDF import: `packages/cad_pdf/tool/import_pdf.dart in.pdf out.dxf
   [units per mm] [page]` prints counts, layers and the page's own scale.
 - 3D scans: `packages/cad_scan/tool/probe.dart room.las part.stl` prints

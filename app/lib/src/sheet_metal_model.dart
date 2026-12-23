@@ -231,12 +231,13 @@ class SheetMetalModel extends ChangeNotifier {
   /// The step that made the piece at [path].
   SheetStep stepAt(List<int> path) => _history.step(_build.pieceAt(path));
 
-  /// The step that made what is at [p] on the part, within 0.1 mm.
-  SheetStep? stepAtPoint(CadVec3 p) =>
-      switch (_build.stepAt(p, reach: 0.1 * unitsPerMm(units))) {
-        final id? => _history.step(id),
-        null => null,
-      };
+  /// The step that made what is at [p], in the part's own coordinates, or
+  /// null when that is nothing, and while the part isn't fully folded.
+  SheetStep? stepNear(CadVec3 p) {
+    if (_fold != 1) return null;
+    final id = _build.stepAt(p, reach: 2 * _tolerance);
+    return id == null ? null : _history.step(id);
+  }
 
   /// Whether [s] is in the part, not left out or rolled back.
   bool contains(SheetStep s) =>
@@ -743,6 +744,21 @@ class SheetMetalModel extends ChangeNotifier {
 
   void deleteSelected() {
     if (step.on != null) remove(_step, all: _whole);
+  }
+
+  /// Shows the part as a drawing has it after an edit there, such as undoing
+  /// one of this. The drawing is what remembers those. [error] is why it had
+  /// to go back.
+  void adopt(PartSource source, {String? error}) {
+    _show(source.sheetHistory!, source.sheetEnd);
+    _source = source;
+    _opened = _history;
+    _openedEnd = _end;
+    _undo.clear();
+    _redo.clear();
+    _error = error;
+    _saved = true;
+    notifyListeners();
   }
 
   void undo() => _back(_undo, _redo);

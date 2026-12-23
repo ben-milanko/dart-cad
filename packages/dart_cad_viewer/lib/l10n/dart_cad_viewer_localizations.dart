@@ -3664,6 +3664,72 @@ abstract class DartCadViewerLocalizations {
   /// In en, this message translates to:
   /// **'Sheet metal is cut one part at a time. The other parts were left out.'**
   String get noteSheetAlone;
+
+  /// Undo label for SCANALIGN, which puts a 3D scan level and square
+  ///
+  /// In en, this message translates to:
+  /// **'Line up scan'**
+  String get commandScanAlign;
+
+  /// Description of the SCANALIGN command in the command list
+  ///
+  /// In en, this message translates to:
+  /// **'Put a 3D scan level, square and at zero'**
+  String get helpScanAlign;
+
+  /// SCANALIGN prompt, first step
+  ///
+  /// In en, this message translates to:
+  /// **'Click the floor or another surface to make level, or press Enter to skip'**
+  String get promptScanLevel;
+
+  /// SCANALIGN prompt, second step
+  ///
+  /// In en, this message translates to:
+  /// **'Click a wall or side to set square to X and Y, or press Enter to skip'**
+  String get promptScanSquare;
+
+  /// SCANALIGN prompt, last step
+  ///
+  /// In en, this message translates to:
+  /// **'Click a point to put at X 0, Y 0, or press Enter to finish'**
+  String get promptScanZero;
+
+  /// SCANALIGN prompt while it works out by itself how the scan lies
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for the floor and walls…'**
+  String get promptScanLooking;
+
+  /// Command option label (SCANALIGN): finds the floor and walls by itself. The English first letter A still selects it.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get keywordAutomatic;
+
+  /// Command line note: a command for scans was used where there is none
+  ///
+  /// In en, this message translates to:
+  /// **'Click a 3D scan, in the 3D view'**
+  String get noteNeedsScan;
+
+  /// Command line note: SCANALIGN was given a place on a scan that is not flat
+  ///
+  /// In en, this message translates to:
+  /// **'No flat surface found there'**
+  String get noteScanNotFlat;
+
+  /// Command line note: SCANALIGN wants a wall but a floor was clicked
+  ///
+  /// In en, this message translates to:
+  /// **'That is level. Click something upright.'**
+  String get noteScanNotUpright;
+
+  /// Part of a measurement in 3D: how far apart the two flat surfaces are that were clicked
+  ///
+  /// In en, this message translates to:
+  /// **'Between surfaces {length}'**
+  String measureGap(String length);
 }
 
 class _DartCadViewerLocalizationsDelegate

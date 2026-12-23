@@ -1,20 +1,25 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show Offset;
 
 import 'package:cad_edit/cad_edit.dart';
 import 'package:cad_graphics/cad_graphics.dart';
 import 'package:cad_model/cad_model.dart';
+import 'package:cad_scan/cad_scan.dart' show lieOf;
 import 'package:cad_solid/cad_solid.dart';
+import 'package:flutter/foundation.dart' show compute;
 
 import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_ghost.dart';
 import 'cad_l10n.dart';
+import 'cad_scans.dart' show surfaceOf;
 import 'cad_view_controller.dart';
 import 'outlines.dart';
 
 part 'cad_commands_draw.dart';
 part 'cad_commands_edit.dart';
 part 'cad_commands_paste.dart';
+part 'cad_commands_scan.dart';
 part 'cad_commands_solid.dart';
 part 'cad_commands_viewport.dart';
 
@@ -84,6 +89,13 @@ abstract class CadCommand {
   /// True when the next click only has to land inside an area: where it is
   /// counts, so no object snap, ortho or grid moves it.
   bool get picksInside => false;
+
+  /// True when the next click is on something in space, a scan or a part,
+  /// which goes to [surface].
+  bool get picksSurface => false;
+
+  /// A click on what [hit] says, while [picksSurface].
+  void surface(CadSceneHit hit) {}
 
   /// Whether what it draws lies as high as the first point clicked, when the
   /// drawing is turned in space. Everything is drawn level.
@@ -238,6 +250,7 @@ CadCommand? commandFor(String name, CadViewController c) =>
       'UNI' || 'UNION' => CombineSolidsCommand(c, SolidKind.union),
       'SU' || 'SUBTRACT' => CombineSolidsCommand(c, SolidKind.subtraction),
       'IN' || 'INTERSECT' => CombineSolidsCommand(c, SolidKind.intersection),
+      'SCANALIGN' => ScanAlignCommand(c),
       'AA' || 'AREA' => AreaCommand(c),
       'MV' || 'MVIEW' || '-VPORTS' => ViewportCommand(c),
       'VPCLIP' => ViewportClipCommand(c),
@@ -333,6 +346,7 @@ const commandHelp = <(String, String, String)>[
   ('UNION', 'UNI', 'Join solids into one'),
   ('SUBTRACT', 'SU', 'Cut solids away from others'),
   ('INTERSECT', 'IN', 'Keep only what solids have in common'),
+  ('SCANALIGN', '', 'Put a 3D scan level, square and at zero'),
   ('LIST', 'LI', 'Tell the layer, position and size of objects'),
   ('ID', '', 'Tell the coordinates of a point'),
   ('MSPACE', 'MS', 'Work on the model in a viewport of the layout'),

@@ -1386,15 +1386,21 @@ class _OverlayPainter extends CustomPainter {
     final done = c.measurement;
     CadMeasurement? m;
     if (from != null && pointer != null) {
-      m = CadMeasurement(from, pointer.point);
+      m = CadMeasurement(
+        from,
+        pointer.point,
+        fromHeight: c.height,
+        toHeight: pointer.spot?.z ?? 0,
+      );
     } else if (done != null) {
       m = done;
     }
     if (m == null) {
-      if (from != null) _dot(canvas, c.toScreen(from));
+      if (from != null) _dot(canvas, c.toScreen(from, height: c.height));
       return;
     }
-    final a = c.toScreen(m.from), z = c.toScreen(m.to);
+    final a = c.toScreen(m.from, height: m.fromHeight);
+    final z = c.toScreen(m.to, height: m.toHeight);
     canvas.drawLine(a, z, line);
     _dot(canvas, a);
     _dot(canvas, z);
@@ -1402,7 +1408,7 @@ class _OverlayPainter extends CustomPainter {
       canvas,
       size,
       Offset.lerp(a, z, 0.5)! - const Offset(0, 18),
-      '${c.formatMeasurement(m.distance)}  ·  ${c.formatAngle(m.angleDegrees)}',
+      c.measurementText(m),
       accent,
     );
   }

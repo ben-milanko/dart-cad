@@ -15,6 +15,7 @@ import 'cad_images.dart';
 import 'cad_l10n.dart';
 import 'cad_ghost.dart';
 import 'cad_lens.dart';
+import 'cad_scans.dart' show surfaceOf;
 
 /// Which space of the drawing is shown.
 sealed class CadSpace {
@@ -110,7 +111,11 @@ class CadPointer {
     this.screen,
     this.mark,
     this.height = 0,
+    this.spot,
   });
+
+  /// The point in space a click gives, when measuring there.
+  final CadVec3? spot;
 
   /// Where the pointer is on the screen, when the drawing is turned in
   /// space; then [world] is only what is under it at some height.
@@ -160,12 +165,24 @@ typedef CadTrack = ({Offset from, Offset direction});
 /// A finished or in-progress distance measurement.
 @immutable
 class CadMeasurement {
-  const CadMeasurement(this.from, this.to);
+  const CadMeasurement(
+    this.from,
+    this.to, {
+    this.fromHeight = 0,
+    this.toHeight = 0,
+    this.gap,
+  });
   final Offset from, to;
+  final double fromHeight, toHeight;
+
+  /// How far apart the two surfaces the ends are on are, when those are flat
+  /// and face the same or opposite ways.
+  final double? gap;
 
   double get dx => to.dx - from.dx;
   double get dy => to.dy - from.dy;
-  double get distance => math.sqrt(dx * dx + dy * dy);
+  double get dz => toHeight - fromHeight;
+  double get distance => math.sqrt(dx * dx + dy * dy + dz * dz);
 
   /// Counter-clockwise from +X, in degrees, 0 to 360.
   double get angleDegrees {
@@ -289,7 +306,10 @@ class CadViewController extends ChangeNotifier {
     bool darkBackground = true,
     this.editable = true,
     DartCadViewerLocalizations? strings,
-  }) : strings = strings ?? cadEnglish,
+    CadEditSession? session,
+  }) : assert(session == null || identical(session.drawing, drawing)),
+       strings = strings ?? cadEnglish,
+       _session = session ?? CadEditSession(drawing),
        _dark = darkBackground,
        _tool = editable ? CadTool.select : CadTool.pan {
     final initial = drawing.initialLayout;
@@ -300,6 +320,7 @@ class CadViewController extends ChangeNotifier {
     }
     _rebuild();
     if (drawing.images.isNotEmpty) _decodeImages(drawing.images);
+    _session.addListener(_edited);
   }
 
   final CadDrawing drawing;
@@ -310,6 +331,7 @@ class CadViewController extends ChangeNotifier {
   late final Map<String, ui.Image?> _images = {
     for (final file in drawing.images.keys) file: null,
   };
+  late final _knownImages = {...drawing.images.keys};
   bool _disposed = false;
 
   /// Adds picture files, by lower-case name, for images added after this.
@@ -320,6 +342,7 @@ class CadViewController extends ChangeNotifier {
     };
     if (added.isEmpty) return;
     drawing.images.addAll(added);
+    _knownImages.addAll(added.keys);
     _images.addAll({for (final file in added.keys) file: null});
     _decodeImages(added);
   }
@@ -1257,8 +1280,10 @@ class CadViewController extends ChangeNotifier {
   /// [formatLength] in the UI locale's digits and decimal separator, for
   /// readouts (measurements, properties) rather than values a user
   /// retypes, which keep AutoCAD's period.
-  String formatMeasurement(double v) {
-    final mag = v.abs() < 1e-12 ? 0 : (math.log(v.abs()) / math.ln10).floor();
+  /// With [like], to as many decimals as that would have.
+  String formatMeasurement(double v, {double? like}) {
+    final size = (like ?? v).abs();
+    final mag = size < 1e-12 ? 0 : (math.log(size) / math.ln10).floor();
     final digits = (3 - mag).clamp(0, 4);
     final u = unitLabel;
     final n = formatDecimal(v, digits, strings.localeName);
@@ -2074,7 +2099,8 @@ class CadViewController extends ChangeNotifier {
           _tool == CadTool.select &&
           !_command!.selecting &&
           !_command!.picksObjects &&
-          !_command!.picksInside);
+          !_command!.picksInside &&
+          !_command!.picksSurface);
 
   /// Where ortho and perpendicular measure from.
   Offset? get _basePoint {
@@ -2085,6 +2111,19 @@ class CadViewController extends ChangeNotifier {
 
   CadPointer _pointerAt(Offset screen) {
     final lens = _lens;
+    if (lens != null && _tool == CadTool.measure) {
+      final (:at, hit: _, :mode) = _spotAt(lens, screen);
+      final flat = at == null ? toWorld(screen) : Offset(at.x, at.y);
+      return CadPointer(
+        flat,
+        snap: mode == null ? null : flat,
+        snapMode: mode,
+        mark: mode == null ? null : lens.project(at!),
+        screen: screen,
+        height: at?.z ?? 0,
+        spot: at,
+      );
+    }
     if (_wantsPoint) {
       final seen = lens == null ? null : _snapInSpace(lens, screen);
       final world = seen?.world ?? toWorld(screen);
@@ -2191,6 +2230,93 @@ class CadViewController extends ChangeNotifier {
   /// Where a tap at [screen] lands, with snaps and ortho applied.
   Offset pointFor(Offset screen) => _pointerAt(screen).point;
 
+  /// The point of what is seen at [screen], or of the ground where that is
+  /// nothing, for measuring in space. Ends and middles of lines go first.
+  ({CadVec3? at, CadSceneHit? hit, CadOsnapMode? mode}) _spotAt(
+    CadLens lens,
+    Offset screen,
+  ) {
+    final hit = lens.pick(screen, reach: snapRadius, lines: true);
+    if (hit == null) {
+      final p = lens.onPlane(screen, 0);
+      return (
+        at: p == null ? null : CadVec3(p.dx, p.dy),
+        hit: null,
+        mode: null,
+      );
+    }
+    var at = hit.point;
+    CadOsnapMode? mode;
+    if (hit.line case (final a, final b)) {
+      var near = snapRadius;
+      for (final (m, p) in [
+        (CadOsnapMode.endpoint, a),
+        (CadOsnapMode.endpoint, b),
+        (CadOsnapMode.midpoint, (a + b) * 0.5),
+      ]) {
+        final d = (lens.project(p) - screen).distance;
+        if (d < near) (at, mode, near) = (p, m, d);
+      }
+    }
+    return (at: at, hit: hit, mode: mode);
+  }
+
+  void _measureInSpace(CadLens lens, Offset screen) {
+    final (:at, :hit, mode: _) = _spotAt(lens, screen);
+    if (at == null) return note(strings.noteSeenFromEdge);
+    final surface = hit == null ? null : surfaceOf(hit);
+    final p = Offset(at.x, at.y);
+    final from = _measureFrom;
+    if (from == null) {
+      _measureFrom = p;
+      _measurement = null;
+      _height = at.z;
+      _measuredSurface = surface;
+      return;
+    }
+    double? gap;
+    if ((_measuredSurface, surface) case (
+      (final a, final n)?,
+      (final b, final m)?,
+    )) {
+      final same = n.dot(m) < 0 ? -1.0 : 1.0;
+      // Within two degrees.
+      if (n.dot(m) * same > 0.9994) {
+        gap = (b - a).dot((n + m * same).normalized()).abs();
+      }
+    }
+    final done = _measurement = CadMeasurement(
+      from,
+      p,
+      fromHeight: _height,
+      toHeight: at.z,
+      gap: gap,
+    );
+    _measureFrom = null;
+    _log(measurementText(done));
+  }
+
+  /// [m] in words: in space along each axis too, and how far apart the
+  /// surfaces are.
+  String measurementText(CadMeasurement m) {
+    String along(double d) => formatMeasurement(d.abs(), like: m.distance);
+    final parts = [
+      formatMeasurement(m.distance),
+      if (_lens == null)
+        formatAngle(m.angleDegrees)
+      else ...[
+        'ΔX ${along(m.dx)}',
+        'ΔY ${along(m.dy)}',
+        'ΔZ ${along(m.dz)}',
+        if (m.gap case final gap?) strings.measureGap(formatMeasurement(gap)),
+      ],
+    ];
+    return parts.join('  ·  ');
+  }
+
+  /// What the first point of a measurement in space is on.
+  (CadVec3, CadVec3)? _measuredSurface;
+
   Offset? _measureFrom;
   CadMeasurement? _measurement;
 
@@ -2202,6 +2328,11 @@ class CadViewController extends ChangeNotifier {
 
   /// Called by the view on a tap at [screen] while measuring.
   void measureTap(Offset screen) {
+    if (_lens case final lens?) {
+      _measureInSpace(lens, screen);
+      _pointGiven();
+      return notifyListeners();
+    }
     final p = _clicked(screen);
     if (p == null) return;
     _pointGiven();
@@ -2246,11 +2377,45 @@ class CadViewController extends ChangeNotifier {
 
   // --- editing ---
 
-  /// Undo history of this drawing's edits.
-  late final CadEditSession session = CadEditSession(drawing)
-    ..onChange = _edited;
+  /// Undo history of this drawing's edits. Give it to another controller for
+  /// a second view of the drawing.
+  CadEditSession get session {
+    // Every edit gets here first, so this is the view that makes it.
+    _editor[_session] = this;
+    return _session;
+  }
+
+  final CadEditSession _session;
+
+  /// The view that made the latest change of each session.
+  static final _editor = Expando<CadViewController>();
+
+  /// Another view has changed the drawing.
+  void _editedElsewhere() {
+    // The command or drag may hold objects that are gone now.
+    _cancelCommand();
+    _gripDrag = null;
+    final added = {
+      for (final MapEntry(:key, :value) in drawing.images.entries)
+        if (!_knownImages.contains(key)) key: value,
+    };
+    if (added.isEmpty) return;
+    _knownImages.addAll(added.keys);
+    _images.addAll({for (final file in added.keys) file: null});
+    _decodeImages(added);
+  }
 
   void _edited() {
+    final editor = _editor[_session];
+    if (editor != this) _editedElsewhere();
+    try {
+      _follow();
+    } finally {
+      _editor[_session] = editor;
+    }
+  }
+
+  void _follow() {
     if (editable) _layerVisible.clear();
     _usedLayers = null;
     if (_space is CadBlockSpace && editedBlock == null) {
@@ -3186,6 +3351,11 @@ class CadViewController extends ChangeNotifier {
   /// Pattern HATCH uses.
   CadHatchPattern hatchPattern = CadHatchPattern.solid;
 
+  /// For a command that went on by itself, once something took a while.
+  void settle() {
+    if (!_disposed) _settle();
+  }
+
   /// Adds a line to the command history (a command's feedback).
   void note(String message) {
     _log(message);
@@ -3841,6 +4011,14 @@ class CadViewController extends ChangeNotifier {
       openViewport(screen);
       return;
     }
+    if (cmd != null && !cmd.selecting && cmd.picksSurface) {
+      final hit = _lens?.pick(screen, reach: pickRadius);
+      if (hit != null) {
+        cmd.surface(hit);
+        _settle();
+      }
+      return;
+    }
     if (cmd != null && !cmd.selecting) {
       final p = cmd.picksObjects || cmd.picksInside
           ? _lens != null && cmd.picksObjects
@@ -3866,7 +4044,7 @@ class CadViewController extends ChangeNotifier {
 
   @override
   void dispose() {
-    session.onChange = null;
+    _session.removeListener(_edited);
     _disposed = true;
     for (final image in _images.values) {
       image?.dispose();

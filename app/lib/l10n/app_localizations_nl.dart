@@ -2228,6 +2228,67 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sheetSectionV => 'V-vormig';
 
   @override
+  String get moveToNewWindow => 'Naar nieuw venster verplaatsen';
+
+  @override
+  String get newWindow => 'Nieuw venster';
+
+  @override
+  String get newView => 'Nieuwe weergave van deze tekening';
+
+  @override
+  String partEditing(String name) {
+    return '$name bewerken';
+  }
+
+  @override
+  String get paperTitle => 'Tekening overtrekken';
+
+  @override
+  String get paperStepTake =>
+      'Open een scan, of een foto van bovenaf met alle vier de hoeken van het papier in beeld.';
+
+  @override
+  String get paperStepSize =>
+      'Kies het papierformaat, of vul de ware lengte van één lijn in.';
+
+  @override
+  String get paperOther => 'Anders';
+
+  @override
+  String get paperCorners => 'Hoeken verplaatsen';
+
+  @override
+  String get paperUseCorners => 'Deze hoeken gebruiken';
+
+  @override
+  String get paperCornersHelp =>
+      'Sleep elke greep naar een hoek van het papier. Hij springt dan naar de papierrand.';
+
+  @override
+  String get paperSmooth => 'Bibberige lijnen gladmaken';
+
+  @override
+  String get paperLetters => 'Letters behouden';
+
+  @override
+  String get paperLength => 'Lengte';
+
+  @override
+  String get paperDiameter => 'Diameter';
+
+  @override
+  String get paperRadius => 'Straal';
+
+  @override
+  String get paperSizeHelp =>
+      'Klik op een lijn en vul de ware lengte in om de schaal te bepalen.';
+
+  @override
+  String get paperNoLines =>
+      'Er zijn geen lijnen gevonden. Pas de donkerte van de rand aan.';
+
+  @override
   String get history3d => 'Onderdelen en geschiedenis';
 
   @override

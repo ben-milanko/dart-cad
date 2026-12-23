@@ -2857,6 +2857,83 @@
   "@sheetSectionV": {
     "description": "Choice for the cross-section of a bead: two walls that meet in a bend, like the letter V."
   },
+  "moveToNewWindow": "Move to new window",
+  "@moveToNewWindow": {
+    "description": "In the menu of a document tab: shows the tab in a window of its own."
+  },
+  "newWindow": "New window",
+  "@newWindow": {
+    "description": "File menu: opens another, empty window of the app (desktop)."
+  },
+  "newView": "New view of this drawing",
+  "@newView": {
+    "description": "Tab menu: shows the same drawing a second time, so that its model and a sheet can be seen side by side."
+  },
+  "partEditing": "Editing {name}",
+  "@partEditing": {
+    "description": "Shown over the 3D view while a part is being changed there, before a button that ends it. The name is that of its block, such as PART1.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paperTitle": "Trace a drawing",
+  "@paperTitle": {
+    "description": "Title of the page that turns a photo or scan of a drawing on paper into lines, its menu item, and the label of the undo step"
+  },
+  "paperStepTake": "Open a scan, or a photo taken from above with all four corners of the paper in it.",
+  "@paperStepTake": {
+    "description": "First step before there is a photo"
+  },
+  "paperStepSize": "Choose the paper size, or enter the true length of one line.",
+  "@paperStepSize": {
+    "description": "Second step before there is a photo"
+  },
+  "paperOther": "Other",
+  "@paperOther": {
+    "description": "Choice of paper size: none of those listed"
+  },
+  "paperCorners": "Move corners",
+  "@paperCorners": {
+    "description": "Button: shows the photo with handles on the corners of the paper"
+  },
+  "paperUseCorners": "Use these corners",
+  "@paperUseCorners": {
+    "description": "Button: goes by the corners as they are placed now"
+  },
+  "paperCornersHelp": "Drag each handle near a corner of the paper. It then moves to the paper's edge.",
+  "@paperCornersHelp": {
+    "description": "While the corners can be dragged"
+  },
+  "paperSmooth": "Smooth wobbly lines",
+  "@paperSmooth": {
+    "description": "Label of a slider: makes straight what was drawn by hand"
+  },
+  "paperLetters": "Keep letters",
+  "@paperLetters": {
+    "description": "Label of a tick box: whether text comes along, as lines"
+  },
+  "paperLength": "Length",
+  "@paperLength": {
+    "description": "Label of the length of the selected line"
+  },
+  "paperDiameter": "Diameter",
+  "@paperDiameter": {
+    "description": "Label of the size of the selected circle"
+  },
+  "paperRadius": "Radius",
+  "@paperRadius": {
+    "description": "Label of the size of the selected arc"
+  },
+  "paperSizeHelp": "Click a line and enter its true length to set the scale.",
+  "@paperSizeHelp": {
+    "description": "Under the length of the selected line"
+  },
+  "paperNoLines": "No lines were found. Try the edge darkness.",
+  "@paperNoLines": {
+    "description": "Message when no lines are found"
+  },
   "history3d": "Parts and history",
   "@history3d": {
     "description": "Title of the panel that lists the 3D parts of the drawing and the steps each was made in."

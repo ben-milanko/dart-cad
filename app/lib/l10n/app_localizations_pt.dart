@@ -2237,6 +2237,67 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sheetSectionV => 'Em V';
 
   @override
+  String get moveToNewWindow => 'Mover para uma nova janela';
+
+  @override
+  String get newWindow => 'Nova janela';
+
+  @override
+  String get newView => 'Nova vista deste desenho';
+
+  @override
+  String partEditing(String name) {
+    return 'Editando $name';
+  }
+
+  @override
+  String get paperTitle => 'Traçar um desenho';
+
+  @override
+  String get paperStepTake =>
+      'Abra uma digitalização, ou uma foto tirada de cima com os quatro cantos do papel.';
+
+  @override
+  String get paperStepSize =>
+      'Escolha o tamanho do papel ou digite o comprimento real de uma linha.';
+
+  @override
+  String get paperOther => 'Outro';
+
+  @override
+  String get paperCorners => 'Mover cantos';
+
+  @override
+  String get paperUseCorners => 'Usar estes cantos';
+
+  @override
+  String get paperCornersHelp =>
+      'Arraste cada alça para perto de um canto do papel. Depois ela se ajusta à borda.';
+
+  @override
+  String get paperSmooth => 'Suavizar linhas trêmulas';
+
+  @override
+  String get paperLetters => 'Manter letras';
+
+  @override
+  String get paperLength => 'Comprimento';
+
+  @override
+  String get paperDiameter => 'Diâmetro';
+
+  @override
+  String get paperRadius => 'Raio';
+
+  @override
+  String get paperSizeHelp =>
+      'Clique em uma linha e digite o comprimento real para definir a escala.';
+
+  @override
+  String get paperNoLines =>
+      'Nenhuma linha foi encontrada. Tente mudar a escuridão da borda.';
+
+  @override
   String get history3d => 'Peças e histórico';
 
   @override

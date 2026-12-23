@@ -162,6 +162,7 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup('insert.import', (l) => l.importButton, [
       _large('PDFIMPORT'),
       _large('PHOTOTRACE'),
+      _large('PAPERTRACE'),
       _large('_fonts'),
     ]),
   ]),
@@ -267,7 +268,7 @@ final List<RibbonTab> ribbonTabs = [
       ..._small('VSREALISTIC VSCONCEPTUAL VSGRAY VSXRAY VSSKETCHY'),
     ]),
     RibbonGroup('view.display', (l) => l.displayMenu, [
-      ..._small('_lineweights _dark'),
+      ..._small('_lineweights _dark NEWVIEW'),
       const RibbonItem(
         '_panel',
         more: [

@@ -82,7 +82,7 @@ class PhotoTraceModel extends ChangeNotifier {
     notifyListeners();
     final Photo photo;
     try {
-      photo = await _decode(file);
+      photo = await decodePhoto(file);
     } catch (_) {
       problem = PhotoProblem.unreadable;
       return;
@@ -90,36 +90,6 @@ class PhotoTraceModel extends ChangeNotifier {
     _photo = (photo: photo, focal35: focalLength35(file));
     await _flatten();
   });
-
-  static Future<Photo> _decode(Uint8List file) async {
-    final buffer = await ui.ImmutableBuffer.fromUint8List(file);
-    final codec = await ui.instantiateImageCodecWithSize(
-      buffer,
-      // More pixels than this say nothing new and take a phone's memory.
-      getTargetSize: (w, h) {
-        final by = math.max(w, h) / 6000;
-        return by <= 1
-            ? const ui.TargetImageSize()
-            : ui.TargetImageSize(
-                width: (w / by).round(),
-                height: (h / by).round(),
-              );
-      },
-    );
-    final frame = await codec.getNextFrame();
-    codec.dispose();
-    final image = frame.image;
-    try {
-      final bytes = await image.toByteData();
-      return Photo.fromRgba(
-        image.width,
-        image.height,
-        Uint8List.sublistView(bytes!),
-      );
-    } finally {
-      image.dispose();
-    }
-  }
 
   /// Runs [work] with [busy] on.
   Future<void> _work(Future<void> Function() work) async {
@@ -146,7 +116,7 @@ class PhotoTraceModel extends ChangeNotifier {
         height: _checkHeight,
       ));
       if (_disposed || job != _latest) return;
-      final shown = await _shown(got.image);
+      final shown = await photoImage(got.image);
       if (_disposed || job != _latest) {
         shown.dispose();
         return;
@@ -255,8 +225,39 @@ FlatPhoto _flattenJob(
 PhotoTrace _traceJob(({FlatPhoto flat, TraceOptions options}) job) =>
     traceParts(job.flat, job.options);
 
+/// The picture in a [file] that the platform can read.
+Future<Photo> decodePhoto(Uint8List file) async {
+  final buffer = await ui.ImmutableBuffer.fromUint8List(file);
+  final codec = await ui.instantiateImageCodecWithSize(
+    buffer,
+    // More pixels than this say nothing new and take a phone's memory.
+    getTargetSize: (w, h) {
+      final by = math.max(w, h) / 6000;
+      return by <= 1
+          ? const ui.TargetImageSize()
+          : ui.TargetImageSize(
+              width: (w / by).round(),
+              height: (h / by).round(),
+            );
+    },
+  );
+  final frame = await codec.getNextFrame();
+  codec.dispose();
+  final image = frame.image;
+  try {
+    final bytes = await image.toByteData();
+    return Photo.fromRgba(
+      image.width,
+      image.height,
+      Uint8List.sublistView(bytes!),
+    );
+  } finally {
+    image.dispose();
+  }
+}
+
 /// [photo] as a picture, no larger than a screen can show.
-Future<ui.Image> _shown(Photo photo) async {
+Future<ui.Image> photoImage(Photo photo) async {
   final p = photo.shrunk((math.max(photo.width, photo.height) / 2400).ceil());
   // Light back to what screens take, by way of a table.
   final gray = Uint8List(4096);
