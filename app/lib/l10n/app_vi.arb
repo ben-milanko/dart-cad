@@ -739,5 +739,10 @@
   "chamferTwo": "Hai khoảng cách",
   "chamferAngle": "Khoảng cách và góc",
   "chamferSwap": "Đổi bên",
-  "chamferSecond": "Khoảng cách thứ hai"
+  "chamferSecond": "Khoảng cách thứ hai",
+  "toolThread": "Ren",
+  "threadSize": "Cỡ ren",
+  "threadPitch": "Bước ren",
+  "threadWhole": "Toàn bộ chiều dài",
+  "threadRemove": "Bỏ ren"
 }

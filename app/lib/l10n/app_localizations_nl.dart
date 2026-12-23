@@ -2636,4 +2636,19 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get chamferSecond => 'Tweede afstand';
+
+  @override
+  String get toolThread => 'Schroefdraad';
+
+  @override
+  String get threadSize => 'Draadmaat';
+
+  @override
+  String get threadPitch => 'Spoed';
+
+  @override
+  String get threadWhole => 'Hele lengte';
+
+  @override
+  String get threadRemove => 'Schroefdraad verwijderen';
 }

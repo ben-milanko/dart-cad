@@ -739,5 +739,10 @@
   "chamferTwo": "İki mesafe",
   "chamferAngle": "Mesafe ve açı",
   "chamferSwap": "Tarafları değiştir",
-  "chamferSecond": "İkinci mesafe"
+  "chamferSecond": "İkinci mesafe",
+  "toolThread": "Diş",
+  "threadSize": "Diş ölçüsü",
+  "threadPitch": "Hatve",
+  "threadWhole": "Tüm uzunluk",
+  "threadRemove": "Dişi kaldır"
 }

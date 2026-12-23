@@ -2635,4 +2635,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chamferSecond => 'दूसरी दूरी';
+
+  @override
+  String get toolThread => 'चूड़ी';
+
+  @override
+  String get threadSize => 'चूड़ी का आकार';
+
+  @override
+  String get threadPitch => 'पिच';
+
+  @override
+  String get threadWhole => 'पूरी लंबाई';
+
+  @override
+  String get threadRemove => 'चूड़ी हटाएँ';
 }

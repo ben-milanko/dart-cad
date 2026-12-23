@@ -2650,4 +2650,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chamferSecond => 'Segunda distância';
+
+  @override
+  String get toolThread => 'Rosca';
+
+  @override
+  String get threadSize => 'Tamanho da rosca';
+
+  @override
+  String get threadPitch => 'Passo';
+
+  @override
+  String get threadWhole => 'Todo o comprimento';
+
+  @override
+  String get threadRemove => 'Remover rosca';
 }

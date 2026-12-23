@@ -2643,4 +2643,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chamferSecond => 'Seconda distanza';
+
+  @override
+  String get toolThread => 'Filettatura';
+
+  @override
+  String get threadSize => 'Misura filettatura';
+
+  @override
+  String get threadPitch => 'Passo';
+
+  @override
+  String get threadWhole => 'Tutta la lunghezza';
+
+  @override
+  String get threadRemove => 'Rimuovi filettatura';
 }
