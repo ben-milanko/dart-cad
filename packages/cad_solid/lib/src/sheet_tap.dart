@@ -96,14 +96,18 @@ extension on SheetMetalPart {
     ];
   }
 
-  /// The threads in its holes when it is folded, as lines.
-  List<List<CadVec3>> get _tapLines => [
+  /// The threads in its holes when it is folded.
+  List<PartThread> get _tapThreads => [
     for (final (t, _) in _taps)
       if (this.frameAt(t.path, near: CadPolylineVertex(t.x, t.y)) case final f)
-        ThreadSeat.hole(
-          Frame3(f.at(t.x, t.y), f.x, f.y, f.z),
-          radius: (t.thread.diameter - t.thread.pitch) / 2,
-          length: thickness,
-        ).line(t.thread.pitch),
+        PartThread.on(
+          ThreadSeat.hole(
+            Frame3(f.at(t.x, t.y), f.x, f.y, f.z),
+            radius: (t.thread.diameter - t.thread.pitch) / 2,
+            length: thickness,
+          ),
+          diameter: t.thread.diameter,
+          pitch: t.thread.pitch,
+        ),
   ];
 }
