@@ -473,7 +473,8 @@ class CadEditSession {
   }
 
   /// The same edit in every block that is a view of [list] (see
-  /// [CadBlock.viewOf]), less what is on the layers the view hides.
+  /// [CadBlock.viewOf]), less what is on the layers the view hides and with
+  /// its [CadBlock.standIns] changed alike.
   Iterable<_Plan> _viewPlans(
     List<CadEntity> list,
     Map<CadEntity, CadEntity> replace,
@@ -485,24 +486,52 @@ class CadEditSession {
       if (of == null || !identical(drawing.block(of)?.entities, list)) continue;
       final hidden = {for (final l in view.hiddenLayers) l.toUpperCase()};
       bool shown(CadEntity e) => !hidden.contains(e.props.layer.toUpperCase());
+      final standIns = view.standIns;
+      CadEntity seen(CadEntity e) => standIns[e] ?? e;
+      if (standIns.isNotEmpty) {
+        for (final MapEntry(:key, :value) in replace.entries) {
+          if (_standIn(key, standIns[key], value) case final s?) {
+            standIns[value] = s;
+          }
+        }
+      }
       final plan = _plan(
         view.entities,
         replace: Map.identity()
-          ..addEntries(replace.entries.where((e) => shown(e.value))),
+          ..addEntries([
+            for (final MapEntry(:key, :value) in replace.entries)
+              if (shown(value)) MapEntry(seen(key), seen(value)),
+          ]),
         remove: [
-          ...remove,
+          for (final e in remove) seen(e),
           for (final MapEntry(:key, :value) in replace.entries)
-            if (!shown(value)) key,
+            if (!shown(value)) seen(key),
         ],
         add: [
           // Moved off a hidden layer.
           for (final MapEntry(:key, :value) in replace.entries)
-            if (!shown(key) && shown(value)) value,
+            if (!shown(key) && shown(value)) seen(value),
           ...add.where(shown),
         ],
       );
       if (plan != null) yield plan;
     }
+  }
+
+  /// What stands in for [now], which replaces [was], where [standIn] stood
+  /// in for that: as much larger, and as far away.
+  static CadEntity? _standIn(CadEntity was, CadEntity? standIn, CadEntity now) {
+    if (was is! CadText || standIn is! CadText || now is! CadText) return null;
+    final shift = standIn.position - was.position;
+    return copyText(
+      now,
+      position: now.position + shift,
+      alignPoint: switch (now.alignPoint) {
+        final p? => p + shift,
+        null => null,
+      },
+      height: now.height * (standIn.height / was.height),
+    );
   }
 
   /// Takes [out] out of [list], then puts [into] in. Positions ascend:
