@@ -1889,4 +1889,86 @@ class DartCadViewerLocalizationsEs extends DartCadViewerLocalizations {
 
   @override
   String get noteNoTangentCircle => 'Ningún círculo así toca estos objetos.';
+
+  @override
+  String get commandExtrude => 'Extruir';
+
+  @override
+  String get commandRevolve => 'Revolucionar';
+
+  @override
+  String get commandSweep => 'Barrer';
+
+  @override
+  String get commandLoft => 'Solevar';
+
+  @override
+  String get helpExtrude => 'Crear un sólido elevando un contorno';
+
+  @override
+  String get helpRevolve =>
+      'Crear un sólido girando un contorno alrededor de un eje';
+
+  @override
+  String get helpSweep =>
+      'Crear un sólido llevando un contorno a lo largo de una trayectoria';
+
+  @override
+  String get helpLoft =>
+      'Crear un sólido entre contornos situados uno sobre otro';
+
+  @override
+  String get keywordTaper => 'Inclinación';
+
+  @override
+  String promptExtrudeHeight(String height) {
+    return 'Precise la altura de extrusión <$height>';
+  }
+
+  @override
+  String promptTaperAngle(String angle) {
+    return 'Precise el ángulo de inclinación <$angle>';
+  }
+
+  @override
+  String get promptAxisStart => 'Precise el inicio del eje';
+
+  @override
+  String get promptAxisEnd => 'Precise el final del eje';
+
+  @override
+  String get promptAxisObject => 'Designe una línea como eje';
+
+  @override
+  String promptRevolveAngle(String angle) {
+    return 'Precise el ángulo de revolución <$angle>';
+  }
+
+  @override
+  String get promptSweepPath => 'Designe la trayectoria de barrido';
+
+  @override
+  String get notePathUnsupported =>
+      'Una trayectoria puede ser una línea, un arco, un círculo o una polilínea 2D.';
+
+  @override
+  String get promptLoftSection =>
+      'Designe contornos cerrados de abajo arriba (Intro al terminar)';
+
+  @override
+  String get promptLoftTip => 'Precise el punto donde termina el sólido';
+
+  @override
+  String promptLoftHeight(String number, String distance) {
+    return 'Precise la altura del contorno $number sobre el anterior <$distance>';
+  }
+
+  @override
+  String get noteNeedsOutline =>
+      'Se necesita un contorno cerrado: un círculo, una polilínea cerrada, o líneas y arcos que se unan.';
+
+  @override
+  String noteSolidFailed(String reason) {
+    return 'No se puede crear el sólido: $reason';
+  }
 }

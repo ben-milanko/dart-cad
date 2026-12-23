@@ -288,6 +288,7 @@ void main() {
           CadBlock('window'),
           CadBlock('Door'),
           CadBlock('*U1'),
+          CadBlock('_ArchTick'),
           CadBlock('Sheet1'),
           CadBlock('Model', entities: model),
           CadBlock('View', viewOf: 'Model'),

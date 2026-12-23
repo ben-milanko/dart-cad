@@ -229,7 +229,8 @@ class CadEditSession {
   /// [replace] maps old entities (by identity) to new ones, which take
   /// their place in draw order. [define] and [blocks] are names the new
   /// entities use and the drawing doesn't have yet; a block of a name it has
-  /// takes the place of that one. Hatches follow the
+  /// takes the place of that one. New entities are drawn last, or behind the
+  /// first of [behind] that is in the list. Hatches follow the
   /// objects they fill (see [followBoundaries]), dimensions those they
   /// are attached to (see [followObjects]), and leaders and their notes each
   /// other (see [followNotes]).
@@ -241,6 +242,7 @@ class CadEditSession {
     Iterable<CadEntity> add = const [],
     List<CadBlock> blocks = const [],
     CadDefinitions define = const CadDefinitions(),
+    Iterable<CadEntity> behind = const [],
   }) => _change(
     list,
     label: label,
@@ -249,6 +251,7 @@ class CadEditSession {
     add: add,
     blocks: blocks,
     define: define,
+    behind: behind,
   );
 
   void _change(
@@ -259,6 +262,7 @@ class CadEditSession {
     Iterable<CadEntity> add = const [],
     List<CadBlock> blocks = const [],
     CadDefinitions define = const CadDefinitions(),
+    Iterable<CadEntity> behind = const [],
     CadMatrix? moved,
   }) {
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
@@ -301,10 +305,16 @@ class CadEditSession {
         });
     }
     lastFollowed = followed;
-    final own = _plan(list, replace: replace, remove: remove, add: add);
+    final own = _plan(
+      list,
+      replace: replace,
+      remove: remove,
+      add: add,
+      behind: behind,
+    );
     if (own == null) return;
     replace.forEach(recordReplacement);
-    final plans = [own, ..._viewPlans(list, replace, remove, add)];
+    final plans = [own, ..._viewPlans(list, replace, remove, add, behind)];
     final out = [for (final (_, e) in own.removed) e];
     final into = [for (final (_, e) in own.inserted) e];
     // New definitions come and go with the entities using them.
@@ -350,7 +360,13 @@ class CadEditSession {
   }) {
     final plans = [
       for (final MapEntry(key: list, value: swaps) in replace.entries)
-        ?_plan(list, replace: swaps, remove: const [], add: const []),
+        ?_plan(
+          list,
+          replace: swaps,
+          remove: const [],
+          add: const [],
+          behind: const [],
+        ),
     ];
     if (blocks.isEmpty && plans.isEmpty) return;
     for (final swaps in replace.values) {
@@ -446,7 +462,9 @@ class CadEditSession {
     required Map<CadEntity, CadEntity> replace,
     required Iterable<CadEntity> remove,
     required Iterable<CadEntity> add,
+    required Iterable<CadEntity> behind,
   }) {
+    final front = Set<CadEntity>.identity()..addAll(behind);
     final gone = Set<CadEntity>.identity()..addAll(remove);
     final swap = Map<CadEntity, CadEntity>.identity()..addAll(replace);
     // Positions in the list before the step.
@@ -455,6 +473,13 @@ class CadEditSession {
     var shift = 0;
     for (var i = 0; i < list.length; i++) {
       final e = list[i];
+      if (front.contains(e)) {
+        front.clear();
+        for (final n in add) {
+          inserted.add((i + shift++, n));
+        }
+        add = const [];
+      }
       if (gone.contains(e)) {
         removed.add((i, e));
         shift--;
@@ -479,6 +504,7 @@ class CadEditSession {
     Map<CadEntity, CadEntity> replace,
     Iterable<CadEntity> remove,
     Iterable<CadEntity> add,
+    Iterable<CadEntity> behind,
   ) sync* {
     for (final view in drawing.blocks.values) {
       final of = view.viewOf;
@@ -500,6 +526,7 @@ class CadEditSession {
             if (!shown(key) && shown(value)) value,
           ...add.where(shown),
         ],
+        behind: behind,
       );
       if (plan != null) yield plan;
     }
