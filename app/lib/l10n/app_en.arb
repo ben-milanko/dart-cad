@@ -385,6 +385,22 @@
   "@darkBackground": {
     "description": "Display menu item."
   },
+  "backgroundColors": "Background colors",
+  "@backgroundColors": {
+    "description": "Tool, display menu item and dialog title: what the model and the sheets are drawn on."
+  },
+  "colorTypedHint": "Pick a color, or type one such as #F5F0E1 or 245,240,225. Drawings and prints don't change.",
+  "@colorTypedHint": {
+    "description": "Below the fields of the background colors dialog. Keep the two examples as they are."
+  },
+  "colorBlack": "Black",
+  "@colorBlack": {
+    "description": "Choice of background color."
+  },
+  "colorCream": "Cream",
+  "@colorCream": {
+    "description": "Choice of background color, a yellowish white."
+  },
   "displayMenu": "Display",
   "@displayMenu": {
     "description": "Tooltip of the display menu button."
@@ -2362,6 +2378,18 @@
   "@saveCopies": {
     "description": "Tooltip in the view of all tabs: saves a copy of each selected document in a folder."
   },
+  "saveChangesTitle": "Save changes?",
+  "@saveChangesTitle": {
+    "description": "Title of the dialog about unsaved changes, on closing a document, a window or the app."
+  },
+  "dontSave": "Don't save",
+  "@dontSave": {
+    "description": "Button: close without saving the changes."
+  },
+  "saveAll": "Save all",
+  "@saveAll": {
+    "description": "Button: save every document with unsaved changes, then close."
+  },
   "discardMany": "{count, plural, =1{A document has unsaved changes.} other{{count} documents have unsaved changes.}}",
   "@discardMany": {
     "description": "Asked when closing several documents with unsaved changes at once.",
@@ -3077,5 +3105,83 @@
   "ribbonScans": "3D scans",
   "@ribbonScans": {
     "description": "Ribbon group with the tools for 3D scans: add, line up, slice"
+  },
+  "agents": "AI agents (MCP)",
+  "@agents": {
+    "description": "Entry in the File menu and title of its dialog, about letting AI agents such as Claude use the app. MCP is the name of the protocol and stays as it is."
+  },
+  "agentsAllow": "Let agents on this computer use DartCAD",
+  "@agentsAllow": {
+    "description": "Label of an on/off switch in the AI agents dialog."
+  },
+  "agentsAbout": "Only programs on this computer that have the key can connect. DartCAD asks you before an agent replaces a file.",
+  "@agentsAbout": {
+    "description": "Explanation under the switch in the AI agents dialog."
+  },
+  "agentsConnect": "To connect Claude Code, run this once in a terminal:",
+  "@agentsConnect": {
+    "description": "In the AI agents dialog, above a command to copy. Claude Code is a product name."
+  },
+  "agentsCopy": "Copy command",
+  "@agentsCopy": {
+    "description": "Button in the AI agents dialog: copies the command for the terminal."
+  },
+  "agentsNewKey": "New key",
+  "@agentsNewKey": {
+    "description": "Button in the AI agents dialog: makes a new secret key, so that programs with the old one can no longer connect."
+  },
+  "agentsFailed": "Agents can't connect: {error}",
+  "@agentsFailed": {
+    "description": "Error in the AI agents dialog.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "agentsReplaceTitle": "Let the agent replace this file?",
+  "@agentsReplaceTitle": {
+    "description": "Title of the question shown when an AI agent is about to save over a file."
+  },
+  "agentsReplaceBody": "An agent wants to save over {path}. What the file holds now would be lost.",
+  "@agentsReplaceBody": {
+    "description": "Question shown when an AI agent is about to save over a file. {path} is the file.",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "viewportOtherView": "Other view",
+  "@viewportOtherView": {
+    "description": "Viewports panel: the side a viewport shows the model from, when it is none of the usual ones."
+  },
+  "viewportCurrentView": "Current 3D view",
+  "@viewportCurrentView": {
+    "description": "Viewports panel: makes a viewport show the model the way model space was last turned."
+  },
+  "viewportsFilter": "Find a viewport",
+  "@viewportsFilter": {
+    "description": "Hint of the field that filters the list of viewports."
+  },
+  "viewportsNone": "This layout has no viewports yet.",
+  "@viewportsNone": {
+    "description": "Shown in the Viewports panel of an empty layout."
+  },
+  "viewportsNoMatch": "No viewport matches.",
+  "@viewportsNoMatch": {
+    "description": "Shown in the Viewports panel when nothing fits what was typed in the filter."
+  },
+  "viewportsOnLayout": "Open a layout to see its viewports.",
+  "@viewportsOnLayout": {
+    "description": "Shown in the Viewports panel while model space is on screen."
+  },
+  "viewportShowAll": "Show all of the model",
+  "@viewportShowAll": {
+    "description": "Button in the Viewports panel: centres the model in a viewport, at the largest usual scale at which all of it shows."
+  },
+  "viewportWorkInside": "Work inside",
+  "@viewportWorkInside": {
+    "description": "Button in the Viewports panel: goes into the viewport, to work on the model from the layout."
   }
 }

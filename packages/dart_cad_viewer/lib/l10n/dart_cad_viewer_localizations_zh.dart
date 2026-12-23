@@ -1893,7 +1893,7 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get promptSweepPath => '选择扫掠路径';
 
   @override
-  String get notePathUnsupported => '路径可以是直线、圆弧、圆或二维多段线。';
+  String get notePathUnsupported => '路径可以是直线、曲线、螺旋或二维多段线。三维多段线和倾斜的直线暂不支持。';
 
   @override
   String get promptLoftSection => '从下到上选择闭合轮廓（完成后按 Enter）';
@@ -2129,6 +2129,136 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
   String get noteDimAtAngle => '此视图是倾斜的，因此尺寸为图纸上的长度。请在模型的边上选取两个点以获得真实尺寸。';
 
   @override
+  String get commandHelix => '螺旋';
+
+  @override
+  String get helpHelix => '绘制螺旋线,以便沿其扫掠弹簧或螺纹';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return '指定顶部半径 <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return '指定顶部直径 <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return '指定螺旋高度 <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return '指定圈数 <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return '指定每圈高度 <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => '螺旋最多可有 500 圈。';
+
+  @override
+  String get keywordTurns => '圈数';
+
+  @override
+  String get keywordPitch => '螺距';
+
+  @override
+  String get keywordLeftHand => '左旋';
+
+  @override
+  String get keywordRightHand => '右旋';
+
+  @override
+  String get noteFitsRefuse => '配合关系不允许，未移动任何对象';
+
+  @override
+  String get noteFitsShort => '配合关系使其无法完全到达该处';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '一起移动的配合零件：$countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '失去配合关系的零件：$countString';
+  }
+
+  @override
+  String get commandViewportSettings => '视口设置';
+
+  @override
+  String get helpVpset => '视口的名称、比例、视图和锁定';
+
+  @override
+  String get promptViewportSetting => '要更改的内容';
+
+  @override
+  String get promptViewportName => '视口名称';
+
+  @override
+  String get promptViewportScale => '比例，例如 1:50';
+
+  @override
+  String get promptViewportView => '从哪个方向查看';
+
+  @override
+  String get noteViewportLocked => '视口已锁定。请解锁后再更改比例或视图。';
+
+  @override
+  String get keywordOn => '开';
+
+  @override
+  String get keywordUnlock => '解锁';
+
+  @override
+  String get viewCurrent => '当前三维视图';
+
+  @override
+  String get viewTop => '俯视';
+
+  @override
+  String get viewBottom => '仰视';
+
+  @override
+  String get viewFront => '主视';
+
+  @override
+  String get viewBack => '后视';
+
+  @override
+  String get viewLeft => '左视';
+
+  @override
+  String get viewRight => '右视';
+
+  @override
+  String get viewSouthwest => '西南等轴测';
+
+  @override
+  String get viewSoutheast => '东南等轴测';
+
+  @override
+  String get viewNortheast => '东北等轴测';
+
+  @override
+  String get viewNorthwest => '西北等轴测';
+
+  @override
   String get commandViewBase => '二维视图';
 
   @override
@@ -2200,27 +2330,6 @@ class DartCadViewerLocalizationsZh extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => '第一角';
-
-  @override
-  String get keywordCurrent => '当前';
-
-  @override
-  String get keywordFront => '前';
-
-  @override
-  String get keywordBack => '后视';
-
-  @override
-  String get keywordLeft => '左视';
-
-  @override
-  String get keywordRight => '右';
-
-  @override
-  String get keywordTop => '上';
-
-  @override
-  String get keywordBottom => '仰视';
 
   @override
   String get keywordSwIso => '西南等轴测';
@@ -4147,7 +4256,7 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get promptSweepPath => '選取掃掠路徑';
 
   @override
-  String get notePathUnsupported => '路徑可以是線、弧、圓或 2D 聚合線。';
+  String get notePathUnsupported => '路徑可以是線、曲線、螺旋或 2D 聚合線。3D 聚合線和傾斜的線尚不支援。';
 
   @override
   String get promptLoftSection => '由下往上選取封閉輪廓（完成後按 Enter）';
@@ -4383,6 +4492,136 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
   String get noteDimAtAngle => '此視圖是傾斜的，因此尺寸為圖紙上的長度。請在模型的邊上選取兩個點以取得真實尺寸。';
 
   @override
+  String get commandHelix => '螺旋';
+
+  @override
+  String get helpHelix => '繪製螺旋線,以便沿其掃掠彈簧或螺紋';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return '指定頂部半徑 <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return '指定頂部直徑 <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return '指定螺旋高度 <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return '指定圈數 <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return '指定每圈高度 <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => '螺旋最多可有 500 圈。';
+
+  @override
+  String get keywordTurns => '圈數';
+
+  @override
+  String get keywordPitch => '螺距';
+
+  @override
+  String get keywordLeftHand => '左旋';
+
+  @override
+  String get keywordRightHand => '右旋';
+
+  @override
+  String get noteFitsRefuse => '配合關係不允許，未移動任何物件';
+
+  @override
+  String get noteFitsShort => '配合關係使其無法完全到達該處';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '一起移動的配合零件：$countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '失去配合關係的零件：$countString';
+  }
+
+  @override
+  String get commandViewportSettings => '視埠設定';
+
+  @override
+  String get helpVpset => '視埠的名稱、比例、視圖和鎖定';
+
+  @override
+  String get promptViewportSetting => '要變更的內容';
+
+  @override
+  String get promptViewportName => '視埠名稱';
+
+  @override
+  String get promptViewportScale => '比例，例如 1:50';
+
+  @override
+  String get promptViewportView => '從哪個方向檢視';
+
+  @override
+  String get noteViewportLocked => '視埠已鎖定。請解鎖後再變更比例或視圖。';
+
+  @override
+  String get keywordOn => '開';
+
+  @override
+  String get keywordUnlock => '解鎖';
+
+  @override
+  String get viewCurrent => '目前的 3D 視圖';
+
+  @override
+  String get viewTop => '上視';
+
+  @override
+  String get viewBottom => '仰視';
+
+  @override
+  String get viewFront => '前視';
+
+  @override
+  String get viewBack => '後視';
+
+  @override
+  String get viewLeft => '左視';
+
+  @override
+  String get viewRight => '右視';
+
+  @override
+  String get viewSouthwest => '西南等角';
+
+  @override
+  String get viewSoutheast => '東南等角';
+
+  @override
+  String get viewNortheast => '東北等角';
+
+  @override
+  String get viewNorthwest => '西北等角';
+
+  @override
   String get commandViewBase => '2D 視圖';
 
   @override
@@ -4454,27 +4693,6 @@ class DartCadViewerLocalizationsZhHant extends DartCadViewerLocalizationsZh {
 
   @override
   String get keywordFirstAngle => '第一角';
-
-  @override
-  String get keywordCurrent => '目前';
-
-  @override
-  String get keywordFront => '前';
-
-  @override
-  String get keywordBack => '後視';
-
-  @override
-  String get keywordLeft => '左視';
-
-  @override
-  String get keywordRight => '右';
-
-  @override
-  String get keywordTop => '上';
-
-  @override
-  String get keywordBottom => '仰視';
 
   @override
   String get keywordSwIso => '西南等角';

@@ -1966,7 +1966,7 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Ścieżką może być linia, łuk, okrąg lub polilinia 2D.';
+      'Ścieżką może być linia, krzywa, helisa lub polilinia 2D. Polilinie 3D i linie pochyłe jeszcze nie działają.';
 
   @override
   String get promptLoftSection =>
@@ -2223,6 +2223,139 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
       'Ten widok jest ukośny, więc wymiar dotyczy arkusza. Wskaż oba punkty na krawędziach modelu, aby uzyskać rzeczywisty wymiar.';
 
   @override
+  String get commandHelix => 'Helisa';
+
+  @override
+  String get helpHelix =>
+      'Narysuj helisę, aby przeciągnąć po niej sprężynę lub gwint';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Podaj górny promień <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Podaj górną średnicę <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Podaj wysokość helisy <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Podaj liczbę zwojów <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Podaj wysokość każdego zwoju <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Helisa może mieć do 500 zwojów.';
+
+  @override
+  String get keywordTurns => 'Zwoje';
+
+  @override
+  String get keywordPitch => 'Skok';
+
+  @override
+  String get keywordLeftHand => 'Lewoskrętna';
+
+  @override
+  String get keywordRightHand => 'Prawoskrętna';
+
+  @override
+  String get noteFitsRefuse =>
+      'Dopasowania na to nie pozwalają, nic nie przesunięto';
+
+  @override
+  String get noteFitsShort => 'Dopasowania nie pozwoliły dotrzeć aż tam';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Dopasowane części przesunięte razem: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Części, które straciły dopasowania: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'Ustawienia rzutni';
+
+  @override
+  String get helpVpset => 'Nazwa, skala, widok i blokada rzutni';
+
+  @override
+  String get promptViewportSetting => 'Co zmienić';
+
+  @override
+  String get promptViewportName => 'Nazwa rzutni';
+
+  @override
+  String get promptViewportScale => 'Skala, na przykład 1:50';
+
+  @override
+  String get promptViewportView => 'Skąd patrzeć';
+
+  @override
+  String get noteViewportLocked =>
+      'Rzutnia jest zablokowana. Odblokuj ją, aby zmienić skalę lub widok.';
+
+  @override
+  String get keywordOn => 'Włącz';
+
+  @override
+  String get keywordUnlock => 'Odblokuj';
+
+  @override
+  String get viewCurrent => 'Bieżący widok 3D';
+
+  @override
+  String get viewTop => 'Góra';
+
+  @override
+  String get viewBottom => 'Dół';
+
+  @override
+  String get viewFront => 'Przód';
+
+  @override
+  String get viewBack => 'Tył';
+
+  @override
+  String get viewLeft => 'Lewa';
+
+  @override
+  String get viewRight => 'Prawo';
+
+  @override
+  String get viewSouthwest => 'Izometria płd.-zach.';
+
+  @override
+  String get viewSoutheast => 'Izometria płd.-wsch.';
+
+  @override
+  String get viewNortheast => 'Izometria płn.-wsch.';
+
+  @override
+  String get viewNorthwest => 'Izometria płn.-zach.';
+
+  @override
   String get commandViewBase => 'Widok 2D';
 
   @override
@@ -2298,27 +2431,6 @@ class DartCadViewerLocalizationsPl extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => 'Metoda europejska';
-
-  @override
-  String get keywordCurrent => 'Bieżący';
-
-  @override
-  String get keywordFront => 'Przód';
-
-  @override
-  String get keywordBack => 'Tył';
-
-  @override
-  String get keywordLeft => 'Lewa';
-
-  @override
-  String get keywordRight => 'Prawo';
-
-  @override
-  String get keywordTop => 'Góra';
-
-  @override
-  String get keywordBottom => 'Dół';
 
   @override
   String get keywordSwIso => 'Izometria płd.-zach.';

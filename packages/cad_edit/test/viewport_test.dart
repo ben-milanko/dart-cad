@@ -23,6 +23,9 @@ const _view = CadViewport(
   locked: true,
 );
 
+void _at(CadVec3 p, CadVec3 want) =>
+    expect((p - CadVec3(want.x, want.y)).length, lessThan(1e-9));
+
 /// Where the model point (x, y) shows on the sheet.
 (double, double) _shown(CadViewport v, double x, double y) {
   final p = viewportMatrix(v).map(CadVec3(x, y));
@@ -356,6 +359,41 @@ void main() {
       viewDirection: CadVec3(1, 0, 0),
     );
     expect(isPlanViewport(side), isFalse);
+  });
+
+  test('a view turned to another side keeps its middle and scale', () {
+    const model = (CadVec3(0, 0, 0), CadVec3(100, 60, 20));
+    final plan = copyViewport(
+      _view,
+      twist: 0,
+      viewTarget: CadVec3.zero,
+      viewCenter: const CadVec3(70, 10),
+      name: 'A',
+    );
+    expect(CadStandardView.of(plan), CadStandardView.top);
+    expect(CadStandardView.of(_view), isNull);
+    for (final s in CadStandardView.values) {
+      final v = turnViewport(plan, s.direction, model: model);
+      expect(CadStandardView.of(v), s);
+      expect(v.scale, plan.scale);
+      expect(v.name, 'A');
+      _at(v.toSheet(const CadVec3(70, 10, 10)), v.center);
+    }
+    final odd = turnViewport(plan, const CadVec3(1, 2, 3), twist: 0.2);
+    expect(CadStandardView.of(odd), isNull);
+    _at(odd.toSheet(const CadVec3(70, 10)), odd.center);
+  });
+
+  test('all of the model fits, seen from any side', () {
+    const model = (CadVec3(500, 0, 0), CadVec3(1500, 600, 200));
+    final front = turnViewport(_view, CadStandardView.front.direction);
+    final v = fitViewport(front, model);
+    // 1000 by 200 in 20 by 10.
+    expect(v.scale, closeTo(1 / 50, 1e-12));
+    _at(v.toSheet(const CadVec3(1000, 7, 100)), v.center);
+    final same = fitViewport(front, model, keepScale: true);
+    expect(same.scale, front.scale);
+    _at(same.toSheet(const CadVec3(1000, 0, 100)), v.center);
   });
 
   group('adjusting a view', () {

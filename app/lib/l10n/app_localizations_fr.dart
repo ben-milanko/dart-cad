@@ -286,6 +286,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get darkBackground => 'Fond sombre';
 
   @override
+  String get backgroundColors => 'Couleurs de fond';
+
+  @override
+  String get colorTypedHint =>
+      'Choisissez une couleur ou saisissez-en une, comme #F5F0E1 ou 245,240,225. Les dessins et les impressions ne changent pas.';
+
+  @override
+  String get colorBlack => 'Noir';
+
+  @override
+  String get colorCream => 'Crème';
+
+  @override
   String get displayMenu => 'Affichage';
 
   @override
@@ -1841,6 +1854,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveCopies => 'Enregistrer des copies';
 
   @override
+  String get saveChangesTitle => 'Enregistrer les modifications ?';
+
+  @override
+  String get dontSave => 'Ne pas enregistrer';
+
+  @override
+  String get saveAll => 'Tout enregistrer';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2403,4 +2425,63 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ribbonScans => 'Scans 3D';
+
+  @override
+  String get agents => 'Agents IA (MCP)';
+
+  @override
+  String get agentsAllow =>
+      'Autoriser les agents de cet ordinateur à utiliser DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Seuls les programmes de cet ordinateur qui possèdent la clé peuvent se connecter. DartCAD vous demande votre accord avant qu’un agent remplace un fichier.';
+
+  @override
+  String get agentsConnect =>
+      'Pour connecter Claude Code, exécutez ceci une fois dans un terminal :';
+
+  @override
+  String get agentsCopy => 'Copier la commande';
+
+  @override
+  String get agentsNewKey => 'Nouvelle clé';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Les agents ne peuvent pas se connecter : $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Autoriser l’agent à remplacer ce fichier ?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Un agent veut enregistrer par-dessus $path. Le contenu actuel du fichier serait perdu.';
+  }
+
+  @override
+  String get viewportOtherView => 'Autre vue';
+
+  @override
+  String get viewportCurrentView => 'Vue 3D actuelle';
+
+  @override
+  String get viewportsFilter => 'Rechercher une fenêtre';
+
+  @override
+  String get viewportsNone => 'Cette présentation n\'a pas encore de fenêtre.';
+
+  @override
+  String get viewportsNoMatch => 'Aucune fenêtre ne correspond.';
+
+  @override
+  String get viewportsOnLayout =>
+      'Ouvrez une présentation pour voir ses fenêtres.';
+
+  @override
+  String get viewportShowAll => 'Afficher tout le modèle';
+
+  @override
+  String get viewportWorkInside => 'Travailler dedans';
 }

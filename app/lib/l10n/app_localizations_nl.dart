@@ -286,6 +286,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get darkBackground => 'Donkere achtergrond';
 
   @override
+  String get backgroundColors => 'Achtergrondkleuren';
+
+  @override
+  String get colorTypedHint =>
+      'Kies een kleur of typ er een, zoals #F5F0E1 of 245,240,225. Tekeningen en afdrukken veranderen niet.';
+
+  @override
+  String get colorBlack => 'Zwart';
+
+  @override
+  String get colorCream => 'Crème';
+
+  @override
   String get displayMenu => 'Weergave';
 
   @override
@@ -1831,6 +1844,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get saveCopies => 'Kopieën opslaan';
 
   @override
+  String get saveChangesTitle => 'Wijzigingen opslaan?';
+
+  @override
+  String get dontSave => 'Niet opslaan';
+
+  @override
+  String get saveAll => 'Alles opslaan';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2391,4 +2413,61 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get ribbonScans => '3D-scans';
+
+  @override
+  String get agents => 'AI-agenten (MCP)';
+
+  @override
+  String get agentsAllow => 'Agenten op deze computer DartCAD laten gebruiken';
+
+  @override
+  String get agentsAbout =>
+      'Alleen programma\'s op deze computer die de sleutel hebben, kunnen verbinden. DartCAD vraagt het u voordat een agent een bestand vervangt.';
+
+  @override
+  String get agentsConnect =>
+      'Voer dit één keer uit in een terminal om Claude Code te verbinden:';
+
+  @override
+  String get agentsCopy => 'Opdracht kopiëren';
+
+  @override
+  String get agentsNewKey => 'Nieuwe sleutel';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Agenten kunnen niet verbinden: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Mag de agent dit bestand vervangen?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Een agent wil $path overschrijven. De huidige inhoud van het bestand gaat dan verloren.';
+  }
+
+  @override
+  String get viewportOtherView => 'Andere weergave';
+
+  @override
+  String get viewportCurrentView => 'Huidige 3D-weergave';
+
+  @override
+  String get viewportsFilter => 'Viewport zoeken';
+
+  @override
+  String get viewportsNone => 'Deze lay-out heeft nog geen viewports.';
+
+  @override
+  String get viewportsNoMatch => 'Geen viewport komt overeen.';
+
+  @override
+  String get viewportsOnLayout => 'Open een lay-out om de viewports te zien.';
+
+  @override
+  String get viewportShowAll => 'Hele model tonen';
+
+  @override
+  String get viewportWorkInside => 'Erin werken';
 }

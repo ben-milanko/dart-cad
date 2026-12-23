@@ -42,9 +42,19 @@ void main() {
     c.select([c.entities.first]);
     await settle(t);
     expect(_rowStep(t), sizes.row);
-    expect(t.getSize(find.byType(AppBar)).height, sizes.topBar);
+    // The ribbon's tabs share their row with the file menu.
+    expect(find.byType(AppBar), findsNothing);
     expect(
-      t.getSize(find.widgetWithIcon(IconButton, Icons.undo)),
+      t.getSize(find.widgetWithText(FilledButton, 'File')).height,
+      sizes.button,
+    );
+    expect(
+      t.getSize(
+        find.ancestor(
+          of: find.byTooltip(RegExp('^Undo')),
+          matching: find.byType(IconButton),
+        ),
+      ),
       Size.square(sizes.button),
     );
     await t.tap(find.text('Layers').last);
@@ -64,7 +74,10 @@ void main() {
     c.select([c.entities.first]);
     await settle(t);
     expect(_rowStep(t), greaterThanOrEqualTo(CadDensity.touch.row));
-    expect(t.getSize(find.byType(AppBar)).height, CadDensity.touch.topBar);
+    expect(
+      t.getSize(find.widgetWithText(FilledButton, 'File')).height,
+      greaterThanOrEqualTo(CadDensity.touch.button),
+    );
   });
 
   _on('a tick box for a mouse', TargetPlatform.windows, (t, c) async {

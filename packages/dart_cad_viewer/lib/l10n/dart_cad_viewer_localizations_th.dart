@@ -1918,7 +1918,7 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'เส้นทางเป็นเส้นตรง ส่วนโค้ง วงกลม หรือโพลีไลน์ 2D ได้';
+      'เส้นทางเป็นเส้นตรง เส้นโค้ง เกลียว หรือโพลีไลน์ 2D ได้ ยังใช้โพลีไลน์ 3D และเส้นตรงที่ลาดเอียงไม่ได้';
 
   @override
   String get promptLoftSection =>
@@ -2169,6 +2169,137 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
       'มุมมองนี้เอียง ขนาดจึงเป็นขนาดบนแผ่นงาน เลือกจุดทั้งสองบนขอบของโมเดลเพื่อให้ได้ขนาดจริง';
 
   @override
+  String get commandHelix => 'เกลียว';
+
+  @override
+  String get helpHelix => 'วาดเส้นเกลียว เพื่อกวาดสปริงหรือเกลียวสกรูไปตามเส้น';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'ระบุรัศมีด้านบน <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'ระบุเส้นผ่านศูนย์กลางด้านบน <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'ระบุความสูงของเกลียว <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'ระบุจำนวนรอบ <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'ระบุความสูงของแต่ละรอบ <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'เกลียวมีได้สูงสุด 500 รอบ';
+
+  @override
+  String get keywordTurns => 'จำนวนรอบ';
+
+  @override
+  String get keywordPitch => 'ระยะพิทช์';
+
+  @override
+  String get keywordLeftHand => 'เวียนซ้าย';
+
+  @override
+  String get keywordRightHand => 'เวียนขวา';
+
+  @override
+  String get noteFitsRefuse => 'การประกบไม่อนุญาต จึงไม่มีอะไรถูกย้าย';
+
+  @override
+  String get noteFitsShort => 'การประกบทำให้ไปไม่ถึงตำแหน่งนั้น';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ชิ้นงานที่ประกบซึ่งย้ายตามไปด้วย: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'ชิ้นงานที่เสียการประกบ: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'การตั้งค่าวิวพอร์ต';
+
+  @override
+  String get helpVpset => 'ชื่อ มาตราส่วน มุมมอง และการล็อกของวิวพอร์ต';
+
+  @override
+  String get promptViewportSetting => 'สิ่งที่จะเปลี่ยน';
+
+  @override
+  String get promptViewportName => 'ชื่อวิวพอร์ต';
+
+  @override
+  String get promptViewportScale => 'มาตราส่วน เช่น 1:50';
+
+  @override
+  String get promptViewportView => 'มองจากทิศใด';
+
+  @override
+  String get noteViewportLocked =>
+      'วิวพอร์ตถูกล็อกอยู่ ปลดล็อกเพื่อเปลี่ยนมาตราส่วนหรือมุมมอง';
+
+  @override
+  String get keywordOn => 'เปิด';
+
+  @override
+  String get keywordUnlock => 'ปลดล็อก';
+
+  @override
+  String get viewCurrent => 'มุมมอง 3 มิติปัจจุบัน';
+
+  @override
+  String get viewTop => 'บน';
+
+  @override
+  String get viewBottom => 'ด้านล่าง';
+
+  @override
+  String get viewFront => 'หน้า';
+
+  @override
+  String get viewBack => 'ด้านหลัง';
+
+  @override
+  String get viewLeft => 'ด้านซ้าย';
+
+  @override
+  String get viewRight => 'ขวา';
+
+  @override
+  String get viewSouthwest => 'ไอโซเมตริกตะวันตกเฉียงใต้';
+
+  @override
+  String get viewSoutheast => 'ไอโซเมตริกตะวันออกเฉียงใต้';
+
+  @override
+  String get viewNortheast => 'ไอโซเมตริกตะวันออกเฉียงเหนือ';
+
+  @override
+  String get viewNorthwest => 'ไอโซเมตริกตะวันตกเฉียงเหนือ';
+
+  @override
   String get commandViewBase => 'มุมมอง 2D';
 
   @override
@@ -2243,27 +2374,6 @@ class DartCadViewerLocalizationsTh extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => 'มุมที่หนึ่ง';
-
-  @override
-  String get keywordCurrent => 'ปัจจุบัน';
-
-  @override
-  String get keywordFront => 'ด้านหน้า';
-
-  @override
-  String get keywordBack => 'ด้านหลัง';
-
-  @override
-  String get keywordLeft => 'ด้านซ้าย';
-
-  @override
-  String get keywordRight => 'ด้านขวา';
-
-  @override
-  String get keywordTop => 'ด้านบน';
-
-  @override
-  String get keywordBottom => 'ด้านล่าง';
 
   @override
   String get keywordSwIso => 'ไอโซเมตริกตะวันตกเฉียงใต้';

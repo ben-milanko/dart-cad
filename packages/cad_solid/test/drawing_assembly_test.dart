@@ -113,6 +113,66 @@ void main() {
     expect(DrawingAssembly.of(having(d, [m[0]])).assembly.parts, hasLength(1));
   });
 
+  group('moving', () {
+    Frame3 to(double x, double y, double z) => Frame3(
+      CadVec3(x, y, z),
+      Frame3.world.x,
+      Frame3.world.y,
+      Frame3.world.z,
+    );
+
+    test('takes along what is fitted, and lets slide what can', () {
+      final d = drawing();
+      final a = DrawingAssembly.of(d);
+      final [plate, pin, loose] = d.modelSpace.cast<CadInsert>();
+      // Along the hole the pin can stay.
+      expect(a.moving({plate: to(0, 0, 9)})!.along, isEmpty);
+      final m = a.moving({plate: to(30, 0, 0)})!;
+      expect(m.solved, isTrue);
+      expect(m.short, isFalse);
+      expect(m.along.keys, [same(pin)]);
+      expect(
+        (m.along[pin]!.origin - const CadVec3(50, 20)).length,
+        lessThan(1e-9),
+      );
+      // Both at once, a loose one, and none of them.
+      expect(
+        a.moving({plate: to(3, 0, 0), pin: to(23, 20, 0)})!.along,
+        isEmpty,
+      );
+      expect(a.moving({loose: to(3, 0, 0)})!.along, isEmpty);
+      expect(a.moving({at('A', 0, 0, 0): to(3, 0, 0)}), isNull);
+      // Each its own way.
+      final both = a.moving({plate: to(3, 0, 0), pin: to(23, 20, 8)})!;
+      expect(both.solved, isTrue);
+      expect(both.along, isEmpty);
+    });
+
+    test('something fixed keeps it where the fits allow', () {
+      final d = drawing();
+      var a = DrawingAssembly.of(d);
+      final [plate, pin, _] = d.modelSpace.cast<CadInsert>();
+      final fixed = a.assembly.part(a.idOf(plate)!)!.copyWith(held: true);
+      a = a.withAssembly(a.assembly.replace(fixed));
+      final m = a.moving({pin: to(30, 20, 7)})!;
+      expect((m.solved, m.short), (true, true));
+      final p = m.along[pin]!.origin;
+      expect((p - CadVec3(20, 20, p.z)).length, lessThan(1e-6));
+      // Itself it can be moved.
+      expect(a.moving({plate: to(5, 0, 0)})!.along.keys, [same(pin)]);
+    });
+
+    test('what is no longer the same part loses its fits', () {
+      final d = drawing();
+      final a = DrawingAssembly.of(d);
+      final [plate, _, loose] = d.modelSpace.cast<CadInsert>();
+      final m = a.moving({plate: null, loose: null})!;
+      expect(m.lost, 1);
+      expect(m.along, isEmpty);
+      expect(m.assembly.assembly.mates, isEmpty);
+    });
+  });
+
   test('another thing in its place is left alone', () {
     final d = drawing();
     final name = DrawingAssembly.blockName;

@@ -1967,7 +1967,7 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Jalur dapat berupa garis, busur, lingkaran, atau polilini 2D.';
+      'Jalur dapat berupa garis, kurva, heliks, atau polilini 2D. Polilini 3D dan garis miring belum bisa.';
 
   @override
   String get promptLoftSection =>
@@ -2224,6 +2224,139 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
       'Tampilan ini miring, jadi ukurannya adalah ukuran di lembar. Pilih kedua titik pada tepi model untuk ukuran sebenarnya.';
 
   @override
+  String get commandHelix => 'Heliks';
+
+  @override
+  String get helpHelix =>
+      'Gambar heliks, untuk menyapu pegas atau ulir di sepanjangnya';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Tentukan radius atas <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Tentukan diameter atas <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Tentukan tinggi heliks <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Tentukan jumlah lilitan <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Tentukan tinggi tiap lilitan <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Heliks dapat memiliki hingga 500 lilitan.';
+
+  @override
+  String get keywordTurns => 'Lilitan';
+
+  @override
+  String get keywordPitch => 'Jarak ulir';
+
+  @override
+  String get keywordLeftHand => 'Kiri';
+
+  @override
+  String get keywordRightHand => 'Kanan';
+
+  @override
+  String get noteFitsRefuse =>
+      'Pemasangan tidak mengizinkannya, tidak ada yang dipindahkan';
+
+  @override
+  String get noteFitsShort => 'Pemasangan menahannya sebelum sampai di sana';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Komponen terpasang yang ikut pindah: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Komponen yang kehilangan pemasangannya: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'Pengaturan viewport';
+
+  @override
+  String get helpVpset => 'Nama, skala, tampilan, dan kunci viewport';
+
+  @override
+  String get promptViewportSetting => 'Apa yang diubah';
+
+  @override
+  String get promptViewportName => 'Nama viewport';
+
+  @override
+  String get promptViewportScale => 'Skala, misalnya 1:50';
+
+  @override
+  String get promptViewportView => 'Dilihat dari mana';
+
+  @override
+  String get noteViewportLocked =>
+      'Viewport terkunci. Buka kuncinya untuk mengubah skala atau tampilannya.';
+
+  @override
+  String get keywordOn => 'Aktif';
+
+  @override
+  String get keywordUnlock => 'Buka kunci';
+
+  @override
+  String get viewCurrent => 'Tampilan 3D saat ini';
+
+  @override
+  String get viewTop => 'Atas';
+
+  @override
+  String get viewBottom => 'Bawah';
+
+  @override
+  String get viewFront => 'Depan';
+
+  @override
+  String get viewBack => 'Belakang';
+
+  @override
+  String get viewLeft => 'Kiri';
+
+  @override
+  String get viewRight => 'Kanan';
+
+  @override
+  String get viewSouthwest => 'Isometrik barat daya';
+
+  @override
+  String get viewSoutheast => 'Isometrik tenggara';
+
+  @override
+  String get viewNortheast => 'Isometrik timur laut';
+
+  @override
+  String get viewNorthwest => 'Isometrik barat laut';
+
+  @override
   String get commandViewBase => 'Tampak 2D';
 
   @override
@@ -2299,27 +2432,6 @@ class DartCadViewerLocalizationsId extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => 'Sudut pertama';
-
-  @override
-  String get keywordCurrent => 'Saat ini';
-
-  @override
-  String get keywordFront => 'Depan';
-
-  @override
-  String get keywordBack => 'Belakang';
-
-  @override
-  String get keywordLeft => 'Kiri';
-
-  @override
-  String get keywordRight => 'Kanan';
-
-  @override
-  String get keywordTop => 'Atas';
-
-  @override
-  String get keywordBottom => 'Bawah';
 
   @override
   String get keywordSwIso => 'Isometrik barat daya';

@@ -293,6 +293,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get darkBackground => 'Темне тло';
 
   @override
+  String get backgroundColors => 'Кольори тла';
+
+  @override
+  String get colorTypedHint =>
+      'Виберіть колір або введіть його, наприклад #F5F0E1 чи 245,240,225. Креслення та друк не змінюються.';
+
+  @override
+  String get colorBlack => 'Чорний';
+
+  @override
+  String get colorCream => 'Кремовий';
+
+  @override
   String get displayMenu => 'Вигляд';
 
   @override
@@ -1858,6 +1871,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get saveCopies => 'Зберегти копії';
 
   @override
+  String get saveChangesTitle => 'Зберегти зміни?';
+
+  @override
+  String get dontSave => 'Не зберігати';
+
+  @override
+  String get saveAll => 'Зберегти все';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2421,4 +2443,63 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ribbonScans => '3D-скани';
+
+  @override
+  String get agents => 'ШІ-агенти (MCP)';
+
+  @override
+  String get agentsAllow =>
+      'Дозволити агентам на цьому комп’ютері користуватися DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Підключитися можуть лише програми на цьому комп’ютері, які мають ключ. DartCAD запитує вас, перш ніж агент замінить файл.';
+
+  @override
+  String get agentsConnect =>
+      'Щоб підключити Claude Code, виконайте це один раз у терміналі:';
+
+  @override
+  String get agentsCopy => 'Копіювати команду';
+
+  @override
+  String get agentsNewKey => 'Новий ключ';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Агенти не можуть підключитися: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Дозволити агенту замінити цей файл?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Агент хоче перезаписати $path. Поточний вміст файлу буде втрачено.';
+  }
+
+  @override
+  String get viewportOtherView => 'Інший вигляд';
+
+  @override
+  String get viewportCurrentView => 'Поточний 3D-вигляд';
+
+  @override
+  String get viewportsFilter => 'Знайти видовий екран';
+
+  @override
+  String get viewportsNone => 'На цьому аркуші ще немає видових екранів.';
+
+  @override
+  String get viewportsNoMatch => 'Немає відповідних видових екранів.';
+
+  @override
+  String get viewportsOnLayout =>
+      'Відкрийте аркуш, щоб побачити його видові екрани.';
+
+  @override
+  String get viewportShowAll => 'Показати всю модель';
+
+  @override
+  String get viewportWorkInside => 'Працювати всередині';
 }

@@ -291,6 +291,19 @@ class AppLocalizationsPl extends AppLocalizations {
   String get darkBackground => 'Ciemne tło';
 
   @override
+  String get backgroundColors => 'Kolory tła';
+
+  @override
+  String get colorTypedHint =>
+      'Wybierz kolor lub wpisz go, na przykład #F5F0E1 albo 245,240,225. Rysunki i wydruki się nie zmieniają.';
+
+  @override
+  String get colorBlack => 'Czarny';
+
+  @override
+  String get colorCream => 'Kremowy';
+
+  @override
   String get displayMenu => 'Wyświetlanie';
 
   @override
@@ -1853,6 +1866,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get saveCopies => 'Zapisz kopie';
 
   @override
+  String get saveChangesTitle => 'Zapisać zmiany?';
+
+  @override
+  String get dontSave => 'Nie zapisuj';
+
+  @override
+  String get saveAll => 'Zapisz wszystko';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2417,4 +2439,61 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get ribbonScans => 'Skany 3D';
+
+  @override
+  String get agents => 'Agenci AI (MCP)';
+
+  @override
+  String get agentsAllow => 'Pozwól agentom na tym komputerze używać DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Połączyć mogą się tylko programy na tym komputerze, które mają klucz. DartCAD pyta, zanim agent zastąpi plik.';
+
+  @override
+  String get agentsConnect =>
+      'Aby połączyć Claude Code, uruchom to raz w terminalu:';
+
+  @override
+  String get agentsCopy => 'Kopiuj polecenie';
+
+  @override
+  String get agentsNewKey => 'Nowy klucz';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Agenci nie mogą się połączyć: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Pozwolić agentowi zastąpić ten plik?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Agent chce zapisać plik $path, zastępując istniejący. Jego obecna zawartość zostanie utracona.';
+  }
+
+  @override
+  String get viewportOtherView => 'Inny widok';
+
+  @override
+  String get viewportCurrentView => 'Bieżący widok 3D';
+
+  @override
+  String get viewportsFilter => 'Znajdź rzutnię';
+
+  @override
+  String get viewportsNone => 'Ten arkusz nie ma jeszcze rzutni.';
+
+  @override
+  String get viewportsNoMatch => 'Brak pasującej rzutni.';
+
+  @override
+  String get viewportsOnLayout => 'Otwórz arkusz, aby zobaczyć jego rzutnie.';
+
+  @override
+  String get viewportShowAll => 'Pokaż cały model';
+
+  @override
+  String get viewportWorkInside => 'Pracuj wewnątrz';
 }

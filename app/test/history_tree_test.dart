@@ -9,7 +9,9 @@ import 'package:dartcad/l10n/app_localizations_en.dart';
 import 'package:dartcad/src/history_tree.dart';
 import 'package:dartcad/src/part_sizes.dart';
 import 'package:dartcad/src/sheet_metal_model.dart';
+import 'package:dartcad/src/parts.dart';
 import 'package:dartcad/src/sheet_metal_panel.dart';
+import 'package:dartcad/src/solid_editing_bar.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -502,6 +504,78 @@ void main() {
     c.session.undo();
     await settle(t);
     expect(find.byType(HistoryTree), findsNothing);
+  });
+
+  testWidgets('goes along with solids being changed in the view', (t) async {
+    final c = await newDrawing(t);
+    SolidFeature box(double x) => SolidFeature(
+      kind: SolidKind.box,
+      sizes: const {
+        SolidSize.length: 20,
+        SolidSize.width: 20,
+        SolidSize.height: 20,
+      },
+      position: CadVec3(x, 0),
+    );
+    keepPart(
+      c,
+      PartSource.solids([box(0), box(50)]).copyWith(name: 'PINS'),
+      label: 'Part',
+    );
+    c.clearSelection();
+    await settle(t);
+    await _menu(t, 'PINS', 'Edit part');
+    final editing = t
+        .widget<SolidEditingBar>(find.byType(SolidEditingBar))
+        .editing;
+    final tree = find.byType(HistoryTree);
+    Finder row(String text) =>
+        find.descendant(of: tree, matching: find.text(text));
+
+    // Its steps are listed, and choosing one selects it in the view.
+    await t.tap(row('Box 2'));
+    await settle(t);
+    expect(editing.isOpen, isTrue);
+    expect(editing.model!.selected, [1]);
+    expect(c.selection, isEmpty);
+
+    // A size changed here is changed in what is being edited.
+    editing.model!.selected = [0];
+    await settle(t);
+    await _open(t, 'Box 2');
+    final field = find.descendant(
+      of: tree,
+      matching: find.byType(EditableText),
+    );
+    final y = t.getCenter(row('Length')).dy;
+    final length = field
+        .evaluate()
+        .map((e) => find.byWidget(e.widget))
+        .firstWhere((f) => (t.getCenter(f).dy - y).abs() < 6);
+    await t.enterText(length, '35');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await settle(t);
+    expect(editing.isOpen, isTrue);
+    expect(editing.model!.solids[1].sizes[SolidSize.length], 35);
+    List<SolidFeature> kept() =>
+        partIn(c.drawing, [c.entities.single])!.solids!;
+    expect(kept()[1].sizes[SolidSize.length], 35);
+    c.undo();
+    await settle(t);
+    expect(kept()[1].sizes[SolidSize.length], 20);
+    expect(editing.model!.solids[1].sizes[SolidSize.length], 20);
+
+    // A step made in the view is listed, and can be left out from here.
+    editing.model!.selected = [1];
+    editing.model!.blend(SolidKind.fillet, const {0});
+    await settle(t);
+    await _menu(t, 'Fillet 3', 'Suppress');
+    expect(editing.isOpen, isTrue);
+    expect(editing.model!.solids[1].history.last.suppressed, isTrue);
+    expect(kept()[1].history.last.suppressed, isTrue);
+    await t.tap(row('Box 1'));
+    await settle(t);
+    expect(editing.model!.selected, [0]);
   });
 
   testWidgets('a narrow window has it when it is asked for', (t) async {

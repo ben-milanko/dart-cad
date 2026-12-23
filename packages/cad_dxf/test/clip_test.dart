@@ -204,6 +204,23 @@ void main() {
       expect(_paper(back).whereType<CadInsert>(), isEmpty);
     });
 
+    test('a viewport keeps the name it was given', () {
+      const named = CadViewport(
+        _p,
+        center: CadVec3.zero,
+        width: 1,
+        height: 1,
+        viewCenter: CadVec3.zero,
+        viewHeight: 1,
+        style: CadViewStyle.xRay,
+        name: 'Détail 東 ',
+      );
+      final back = _resave(_sheet(const [], more: const [named, named]));
+      final views = _paper(back).whereType<CadViewport>();
+      expect(views.map((v) => v.name.trim()), everyElement('Détail 東'));
+      expect(views.last.style, CadViewStyle.xRay);
+    });
+
     test('a layout without a block is left alone', () {
       final d = _sheet(const []);
       d.layouts.add(const CadLayout('Lost', block: 'none', tabOrder: 2));

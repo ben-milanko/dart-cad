@@ -1983,7 +1983,7 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Ein Pfad kann eine Linie, ein Bogen, ein Kreis oder eine 2D-Polylinie sein.';
+      'Ein Pfad kann eine Linie, eine Kurve, eine Helix oder eine 2D-Polylinie sein. 3D-Polylinien und geneigte Linien gehen noch nicht.';
 
   @override
   String get promptLoftSection =>
@@ -2249,6 +2249,141 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
       'Diese Ansicht ist schräg, daher gilt das Maß für das Blatt. Wählen Sie beide Punkte auf Kanten des Modells, um das wahre Maß zu erhalten.';
 
   @override
+  String get commandHelix => 'Helix';
+
+  @override
+  String get helpHelix =>
+      'Eine Helix zeichnen, um eine Feder oder ein Gewinde daran entlang zu ziehen';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Oberen Radius angeben <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Oberen Durchmesser angeben <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Höhe der Helix angeben <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Anzahl der Windungen angeben <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Höhe jeder Windung angeben <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Eine Helix kann höchstens 500 Windungen haben.';
+
+  @override
+  String get keywordTurns => 'Windungen';
+
+  @override
+  String get keywordPitch => 'Steigung';
+
+  @override
+  String get keywordLeftHand => 'Linksgängig';
+
+  @override
+  String get keywordRightHand => 'Rechtsgängig';
+
+  @override
+  String get noteFitsRefuse =>
+      'Das lassen die Anfügungen nicht zu, es wurde nichts verschoben';
+
+  @override
+  String get noteFitsShort =>
+      'Die Anfügungen haben es nicht ganz bis dorthin gelassen';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Mitbewegte angefügte Teile: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Teile, die ihre Anfügungen verloren haben: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'Ansichtsfenster-Einstellungen';
+
+  @override
+  String get helpVpset =>
+      'Name, Maßstab, Ansicht und Sperre eines Ansichtsfensters';
+
+  @override
+  String get promptViewportSetting => 'Was soll geändert werden';
+
+  @override
+  String get promptViewportName => 'Name des Ansichtsfensters';
+
+  @override
+  String get promptViewportScale => 'Maßstab, zum Beispiel 1:50';
+
+  @override
+  String get promptViewportView => 'Blickrichtung';
+
+  @override
+  String get noteViewportLocked =>
+      'Das Ansichtsfenster ist gesperrt. Entsperren Sie es, um Maßstab oder Ansicht zu ändern.';
+
+  @override
+  String get keywordOn => 'Ein';
+
+  @override
+  String get keywordUnlock => 'Entsperren';
+
+  @override
+  String get viewCurrent => 'Aktuelle 3D-Ansicht';
+
+  @override
+  String get viewTop => 'Oben';
+
+  @override
+  String get viewBottom => 'Unten';
+
+  @override
+  String get viewFront => 'Vorne';
+
+  @override
+  String get viewBack => 'Hinten';
+
+  @override
+  String get viewLeft => 'Links';
+
+  @override
+  String get viewRight => 'Rechts';
+
+  @override
+  String get viewSouthwest => 'Isometrie Südwest';
+
+  @override
+  String get viewSoutheast => 'Isometrie Südost';
+
+  @override
+  String get viewNortheast => 'Isometrie Nordost';
+
+  @override
+  String get viewNorthwest => 'Isometrie Nordwest';
+
+  @override
   String get commandViewBase => '2D-Ansicht';
 
   @override
@@ -2324,27 +2459,6 @@ class DartCadViewerLocalizationsDe extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => 'Erster Winkel';
-
-  @override
-  String get keywordCurrent => 'Aktuell';
-
-  @override
-  String get keywordFront => 'Vorne';
-
-  @override
-  String get keywordBack => 'Hinten';
-
-  @override
-  String get keywordLeft => 'Links';
-
-  @override
-  String get keywordRight => 'Rechts';
-
-  @override
-  String get keywordTop => 'Oben';
-
-  @override
-  String get keywordBottom => 'Unten';
 
   @override
   String get keywordSwIso => 'Isometrie Südwest';

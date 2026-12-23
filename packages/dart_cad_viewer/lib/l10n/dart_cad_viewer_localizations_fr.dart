@@ -2001,7 +2001,7 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Une trajectoire peut être une ligne, un arc, un cercle ou une polyligne 2D.';
+      'Une trajectoire peut être une ligne, une courbe, une hélice ou une polyligne 2D. Les polylignes 3D et les lignes inclinées ne fonctionnent pas encore.';
 
   @override
   String get promptLoftSection =>
@@ -2274,6 +2274,140 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
       'Cette vue est inclinée : la cote est celle de la feuille. Choisissez les deux points sur des arêtes du modèle pour obtenir la vraie dimension.';
 
   @override
+  String get commandHelix => 'Hélice';
+
+  @override
+  String get helpHelix =>
+      'Dessiner une hélice, pour y balayer un ressort ou un filetage';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Spécifiez le rayon supérieur <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Spécifiez le diamètre supérieur <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Spécifiez la hauteur de l’hélice <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Spécifiez le nombre de tours <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Spécifiez la hauteur de chaque tour <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Une hélice peut avoir jusqu’à 500 tours.';
+
+  @override
+  String get keywordTurns => 'Tours';
+
+  @override
+  String get keywordPitch => 'Pas';
+
+  @override
+  String get keywordLeftHand => 'À gauche';
+
+  @override
+  String get keywordRightHand => 'À droite';
+
+  @override
+  String get noteFitsRefuse =>
+      'Les ajustements ne le permettent pas : rien n\'a été déplacé';
+
+  @override
+  String get noteFitsShort =>
+      'Les ajustements l\'ont empêché d\'aller jusque-là';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pièces ajustées déplacées avec : $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pièces ayant perdu leurs ajustements : $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'Réglages de la fenêtre';
+
+  @override
+  String get helpVpset => 'Nom, échelle, vue et verrouillage d\'une fenêtre';
+
+  @override
+  String get promptViewportSetting => 'Que modifier';
+
+  @override
+  String get promptViewportName => 'Nom de la fenêtre';
+
+  @override
+  String get promptViewportScale => 'Échelle, par exemple 1:50';
+
+  @override
+  String get promptViewportView => 'D\'où regarder';
+
+  @override
+  String get noteViewportLocked =>
+      'La fenêtre est verrouillée. Déverrouillez-la pour changer son échelle ou sa vue.';
+
+  @override
+  String get keywordOn => 'Activer';
+
+  @override
+  String get keywordUnlock => 'Déverrouiller';
+
+  @override
+  String get viewCurrent => 'Vue 3D actuelle';
+
+  @override
+  String get viewTop => 'Dessus';
+
+  @override
+  String get viewBottom => 'Dessous';
+
+  @override
+  String get viewFront => 'Face';
+
+  @override
+  String get viewBack => 'Arrière';
+
+  @override
+  String get viewLeft => 'Gauche';
+
+  @override
+  String get viewRight => 'Droite';
+
+  @override
+  String get viewSouthwest => 'Isométrique sud-ouest';
+
+  @override
+  String get viewSoutheast => 'Isométrique sud-est';
+
+  @override
+  String get viewNortheast => 'Isométrique nord-est';
+
+  @override
+  String get viewNorthwest => 'Isométrique nord-ouest';
+
+  @override
   String get commandViewBase => 'Vue 2D';
 
   @override
@@ -2350,27 +2484,6 @@ class DartCadViewerLocalizationsFr extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => 'Premier dièdre';
-
-  @override
-  String get keywordCurrent => 'Actuelle';
-
-  @override
-  String get keywordFront => 'Avant';
-
-  @override
-  String get keywordBack => 'Arrière';
-
-  @override
-  String get keywordLeft => 'Gauche';
-
-  @override
-  String get keywordRight => 'Droite';
-
-  @override
-  String get keywordTop => 'Dessus';
-
-  @override
-  String get keywordBottom => 'Dessous';
 
   @override
   String get keywordSwIso => 'Isométrique sud-ouest';

@@ -182,7 +182,7 @@ void main() {
       await settle(t);
       await startImport(t);
       // The open drawing is offered first.
-      expect(find.text('Untitled'), findsWidgets);
+      expect(tab('Untitled'), findsWidgets);
       await t.tap(find.widgetWithText(FilledButton, 'Import'));
       await waitUntil(t, () => c.entities.length == 2 + i);
       await settle(t);

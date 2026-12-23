@@ -204,6 +204,7 @@ final List<RibbonTab> ribbonTabs = [
       _large('REVOLVE'),
       _large('SWEEP'),
       _large('LOFT'),
+      ..._small('HELIX'),
     ]),
     RibbonGroup(
       '3d.combine',
@@ -284,13 +285,14 @@ final List<RibbonTab> ribbonTabs = [
       ..._small('VSREALISTIC VSCONCEPTUAL VSGRAY VSXRAY VSSKETCHY'),
     ]),
     RibbonGroup('view.display', (l) => l.displayMenu, [
-      ..._small('_lineweights _dark NEWVIEW'),
+      ..._small('_lineweights _dark BACKGROUND NEWVIEW'),
       const RibbonItem(
         '_panel',
         more: [
           '_properties',
           '_layers',
           '3DHISTORY',
+          'VIEWPORTS',
           '_commandLine',
           '_resetPanels',
         ],
@@ -313,8 +315,8 @@ final List<RibbonTab> ribbonTabs = [
     RibbonGroup('layout.layouts', (l) => l.infoLayouts, [_large('_newLayout')]),
     RibbonGroup('layout.viewports', (l) => l.ribbonViewports, [
       _large('MVIEW'),
-      _large('VPCLIP'),
-      ..._small('MSPACE PSPACE'),
+      _large('VIEWPORTS'),
+      ..._small('VPSET VPCLIP MSPACE PSPACE'),
     ]),
     RibbonGroup('layout.views', (l) => l.ribbonViews2d, [
       _large('VIEWBASE'),

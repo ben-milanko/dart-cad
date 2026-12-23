@@ -293,6 +293,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get darkBackground => 'Тёмный фон';
 
   @override
+  String get backgroundColors => 'Цвета фона';
+
+  @override
+  String get colorTypedHint =>
+      'Выберите цвет или введите его, например #F5F0E1 или 245,240,225. Чертежи и печать не меняются.';
+
+  @override
+  String get colorBlack => 'Чёрный';
+
+  @override
+  String get colorCream => 'Кремовый';
+
+  @override
   String get displayMenu => 'Вид';
 
   @override
@@ -1856,6 +1869,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saveCopies => 'Сохранить копии';
 
   @override
+  String get saveChangesTitle => 'Сохранить изменения?';
+
+  @override
+  String get dontSave => 'Не сохранять';
+
+  @override
+  String get saveAll => 'Сохранить все';
+
+  @override
   String discardMany(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2419,4 +2441,63 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ribbonScans => '3D-сканы';
+
+  @override
+  String get agents => 'ИИ-агенты (MCP)';
+
+  @override
+  String get agentsAllow =>
+      'Разрешить агентам на этом компьютере использовать DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Подключиться могут только программы на этом компьютере, у которых есть ключ. DartCAD спрашивает вас, прежде чем агент заменит файл.';
+
+  @override
+  String get agentsConnect =>
+      'Чтобы подключить Claude Code, выполните это один раз в терминале:';
+
+  @override
+  String get agentsCopy => 'Копировать команду';
+
+  @override
+  String get agentsNewKey => 'Новый ключ';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Агенты не могут подключиться: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Разрешить агенту заменить этот файл?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Агент хочет перезаписать $path. Текущее содержимое файла будет потеряно.';
+  }
+
+  @override
+  String get viewportOtherView => 'Другой вид';
+
+  @override
+  String get viewportCurrentView => 'Текущий 3D-вид';
+
+  @override
+  String get viewportsFilter => 'Найти видовой экран';
+
+  @override
+  String get viewportsNone => 'На этом листе пока нет видовых экранов.';
+
+  @override
+  String get viewportsNoMatch => 'Нет подходящих видовых экранов.';
+
+  @override
+  String get viewportsOnLayout =>
+      'Откройте лист, чтобы увидеть его видовые экраны.';
+
+  @override
+  String get viewportShowAll => 'Показать всю модель';
+
+  @override
+  String get viewportWorkInside => 'Работать внутри';
 }

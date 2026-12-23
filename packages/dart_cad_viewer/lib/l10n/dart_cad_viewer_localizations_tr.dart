@@ -1951,7 +1951,7 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get notePathUnsupported =>
-      'Yol bir çizgi, yay, daire veya 2B çoklu çizgi olabilir.';
+      'Yol bir çizgi, eğri, helis veya 2B çoklu çizgi olabilir. 3B çoklu çizgiler ve eğimli çizgiler henüz çalışmıyor.';
 
   @override
   String get promptLoftSection =>
@@ -2209,6 +2209,139 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
       'Bu görünüm eğik olduğundan ölçü paftadaki ölçüdür. Gerçek ölçü için iki noktayı da modelin kenarlarında seçin.';
 
   @override
+  String get commandHelix => 'Helis';
+
+  @override
+  String get helpHelix => 'Boyunca yay veya diş süpürmek için bir helis çiz';
+
+  @override
+  String promptHelixTopRadius(String radius) {
+    return 'Üst yarıçapı belirtin <$radius>';
+  }
+
+  @override
+  String promptHelixTopDiameter(String diameter) {
+    return 'Üst çapı belirtin <$diameter>';
+  }
+
+  @override
+  String promptHelixHeight(String height) {
+    return 'Helisin yüksekliğini belirtin <$height>';
+  }
+
+  @override
+  String promptHelixTurns(String turns) {
+    return 'Tur sayısını belirtin <$turns>';
+  }
+
+  @override
+  String promptHelixPitch(String pitch) {
+    return 'Her turun yüksekliğini belirtin <$pitch>';
+  }
+
+  @override
+  String get noteHelixTurns => 'Bir helisin en fazla 500 turu olabilir.';
+
+  @override
+  String get keywordTurns => 'Tur sayısı';
+
+  @override
+  String get keywordPitch => 'Hatve';
+
+  @override
+  String get keywordLeftHand => 'Sol';
+
+  @override
+  String get keywordRightHand => 'Sağ';
+
+  @override
+  String get noteFitsRefuse =>
+      'Oturtmalar buna izin vermiyor, hiçbir şey taşınmadı';
+
+  @override
+  String get noteFitsShort => 'Oturtmalar oraya kadar gitmesine izin vermedi';
+
+  @override
+  String noteFitsAlong(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Birlikte taşınan oturtulmuş parçalar: $countString';
+  }
+
+  @override
+  String noteFitsLost(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Oturtmalarını kaybeden parçalar: $countString';
+  }
+
+  @override
+  String get commandViewportSettings => 'Görünüm penceresi ayarları';
+
+  @override
+  String get helpVpset =>
+      'Görünüm penceresinin adı, ölçeği, görünümü ve kilidi';
+
+  @override
+  String get promptViewportSetting => 'Ne değiştirilecek';
+
+  @override
+  String get promptViewportName => 'Görünüm penceresinin adı';
+
+  @override
+  String get promptViewportScale => 'Ölçek, örneğin 1:50';
+
+  @override
+  String get promptViewportView => 'Nereden bakılacak';
+
+  @override
+  String get noteViewportLocked =>
+      'Görünüm penceresi kilitli. Ölçeğini veya görünümünü değiştirmek için kilidini açın.';
+
+  @override
+  String get keywordOn => 'Açık';
+
+  @override
+  String get keywordUnlock => 'Kilidi aç';
+
+  @override
+  String get viewCurrent => 'Geçerli 3B görünüm';
+
+  @override
+  String get viewTop => 'Üst';
+
+  @override
+  String get viewBottom => 'Alt';
+
+  @override
+  String get viewFront => 'Ön';
+
+  @override
+  String get viewBack => 'Arka';
+
+  @override
+  String get viewLeft => 'Sol';
+
+  @override
+  String get viewRight => 'Sağ';
+
+  @override
+  String get viewSouthwest => 'Güneybatı izometrik';
+
+  @override
+  String get viewSoutheast => 'Güneydoğu izometrik';
+
+  @override
+  String get viewNortheast => 'Kuzeydoğu izometrik';
+
+  @override
+  String get viewNorthwest => 'Kuzeybatı izometrik';
+
+  @override
   String get commandViewBase => '2B görünüş';
 
   @override
@@ -2284,27 +2417,6 @@ class DartCadViewerLocalizationsTr extends DartCadViewerLocalizations {
 
   @override
   String get keywordFirstAngle => 'Birinci açı';
-
-  @override
-  String get keywordCurrent => 'Geçerli';
-
-  @override
-  String get keywordFront => 'Ön';
-
-  @override
-  String get keywordBack => 'Arka';
-
-  @override
-  String get keywordLeft => 'Sol';
-
-  @override
-  String get keywordRight => 'Sağ';
-
-  @override
-  String get keywordTop => 'Üst';
-
-  @override
-  String get keywordBottom => 'Alt';
 
   @override
   String get keywordSwIso => 'Güneybatı izometrik';
