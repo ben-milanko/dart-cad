@@ -7,12 +7,14 @@ import 'package:cad_model/cad_model.dart';
 import 'package:cad_solid/cad_solid.dart' show OrbitCamera;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'cad_lens.dart';
 import 'cad_painter.dart';
 import 'cad_view_controller.dart';
+import 'view_compass.dart';
 
 /// Model space of a drawing in 3D: from where and how it is seen. The
 /// drawing, its layers and the selection are those of [drawing], so that a
@@ -68,8 +70,43 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   OrbitCamera _camera = southWest;
   OrbitCamera get camera => _camera;
   set camera(OrbitCamera c) {
+    _endGlide(false);
     _camera = c;
     notifyListeners();
+  }
+
+  _Glide? _glide;
+
+  /// Whether this gets to where [turnTo] sends it; null when it isn't on
+  /// its way.
+  Future<bool>? get turning => _glide?.done.future;
+
+  /// Turns smoothly to look from the direction of [from], at everything.
+  /// Whatever else moves the view meanwhile stops that.
+  void turnTo(OrbitCamera from) {
+    final to = _fit(
+      from.copyWith(scale: _camera.scale, target: _camera.target),
+    );
+    if (looksFrom(from) && _glide == null) {
+      camera = to;
+      return;
+    }
+    _endGlide(false);
+    _glide = _Glide(_camera, to);
+    notifyListeners();
+  }
+
+  void _glideAt(double t) {
+    final glide = _glide!;
+    _camera = t >= 1 ? glide.to : glide.at(t);
+    if (t >= 1) _endGlide(true);
+    notifyListeners();
+  }
+
+  void _endGlide(bool arrived) {
+    final glide = _glide;
+    _glide = null;
+    glide?.done.complete(arrived);
   }
 
   CadScene? _scene;
@@ -454,13 +491,15 @@ class CadSceneController extends ChangeNotifier implements CadLens {
   CadScene? _partsOf;
   bool _hasParts = false;
 
-  /// Whether this looks from the direction of [c].
-  bool looksFrom(OrbitCamera c) =>
-      (_camera.backAxis - c.backAxis).length < 1e-6 &&
-      (_camera.rightAxis - c.rightAxis).length < 1e-6;
+  /// Whether this looks from the direction of [c], or is turning to there.
+  bool looksFrom(OrbitCamera c) {
+    final now = _glide?.to ?? _camera;
+    return (now.backAxis - c.backAxis).length < 1e-6 &&
+        (now.rightAxis - c.rightAxis).length < 1e-6;
+  }
 
   /// Whether this looks straight down with north up, as the plan does.
-  bool get isPlan => !_perspective && _isNearTop(1e-6);
+  bool get isPlan => !_perspective && _glide == null && _isNearTop(1e-6);
 
   bool _isNearTop(double by) =>
       (_camera.backAxis - OrbitCamera.top.backAxis).length <= by &&
@@ -468,7 +507,7 @@ class CadSceneController extends ChangeNotifier implements CadLens {
 
   /// Looks straight down when it all but does.
   void snapToTop() {
-    if (!_isNearTop(0.05)) return;
+    if (_glide != null || !_isNearTop(0.05)) return;
     camera = OrbitCamera.top.copyWith(
       scale: _camera.scale,
       target: _camera.target,
@@ -784,6 +823,28 @@ class _CadOrbitAreaState extends State<CadOrbitArea> {
   );
 }
 
+/// The way from one view to another.
+class _Glide {
+  _Glide(this.from, this.to);
+
+  final OrbitCamera from, to;
+  final done = Completer<bool>();
+
+  OrbitCamera at(double t) {
+    double mix(double a, double b) => a + (b - a) * t;
+    // The short way round.
+    double turn(double a, double b) =>
+        a + math.atan2(math.sin(b - a), math.cos(b - a)) * t;
+    return OrbitCamera(
+      yaw: turn(from.yaw, to.yaw),
+      pitch: mix(from.pitch, to.pitch),
+      roll: turn(from.roll, to.roll),
+      target: from.target + (to.target - from.target) * t,
+      scale: from.scale * math.pow(to.scale / from.scale, t),
+    );
+  }
+}
+
 /// What a picture was drawn for.
 typedef _Shot = ({
   CadScene scene,
@@ -797,7 +858,8 @@ typedef _Shot = ({
   int marks,
 });
 
-class _CadSceneViewState extends State<CadSceneView> {
+class _CadSceneViewState extends State<CadSceneView>
+    with SingleTickerProviderStateMixin {
   CadSceneController get _c => widget.controller;
   CadViewController get _d => _c.drawing;
 
@@ -858,6 +920,7 @@ class _CadSceneViewState extends State<CadSceneView> {
       .._picker = null
       .._entityPicker = null;
     _settle?.cancel();
+    _ticker.dispose();
     _image?.dispose();
     _dropTexts();
     super.dispose();
@@ -873,7 +936,36 @@ class _CadSceneViewState extends State<CadSceneView> {
   OrbitCamera? _last;
   int _lastMoves = 0;
 
+  static const _glideTime = Duration(milliseconds: 250);
+
+  late final Ticker _ticker = createTicker((elapsed) {
+    if (_c._glide == null) {
+      _ticker.stop();
+      return;
+    }
+    final t = elapsed.inMicroseconds / _glideTime.inMicroseconds;
+    if (t >= 1) _ticker.stop();
+    _c._glideAt(t >= 1 ? 1 : Curves.easeInOut.transform(t));
+  });
+  _Glide? _gliding;
+
+  /// Sets off to where [CadSceneController.turnTo] sends the view, from the
+  /// first picture on.
+  void _glide() {
+    final glide = _c._glide;
+    if (glide == _gliding || !_ready) return;
+    _gliding = glide;
+    _ticker.stop();
+    if (glide == null) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c._glideAt(1);
+    } else {
+      _ticker.start();
+    }
+  }
+
   void _changed() {
+    _glide();
     final moves = _c._scene?.moves ?? 0;
     if (_c.camera != _last || moves != _lastMoves) {
       _last = _c.camera;
@@ -984,6 +1076,7 @@ class _CadSceneViewState extends State<CadSceneView> {
         if (!_ready) {
           _ready = true;
           widget.onReady?.call();
+          _glide();
         }
       },
     );
@@ -1356,7 +1449,6 @@ class _CadSceneViewState extends State<CadSceneView> {
                           image: _image,
                           background: _background,
                           foreground: _foreground,
-                          camera: (_shown?.camera ?? _c.camera),
                           texts: _paintTexts,
                           centre: switch (_c.orbitCentre) {
                             final p? => _c.project(p),
@@ -1381,7 +1473,6 @@ class _ScenePainter extends CustomPainter {
     required this.image,
     required this.background,
     required this.foreground,
-    required this.camera,
     required this.texts,
     this.centre,
   });
@@ -1391,7 +1482,6 @@ class _ScenePainter extends CustomPainter {
 
   final ui.Image? image;
   final Color background, foreground;
-  final OrbitCamera camera;
   final void Function(Canvas canvas) texts;
 
   @override
@@ -1408,7 +1498,6 @@ class _ScenePainter extends CustomPainter {
       );
     texts(canvas);
     if (centre case final at?) _orbitMark(canvas, at);
-    _axes(canvas, Offset(44, size.height - 44));
   }
 
   /// A ring round the point the view turns about, with an edge that shows on
@@ -1416,7 +1505,7 @@ class _ScenePainter extends CustomPainter {
   void _orbitMark(Canvas canvas, Offset at) {
     for (final (color, more) in [
       (background, 2.0),
-      (const Color(0xFFFFB020), 0.0),
+      (sceneHighlight, 0.0),
     ]) {
       final line = Paint()
         ..color = color
@@ -1425,44 +1514,6 @@ class _ScenePainter extends CustomPainter {
       canvas
         ..drawCircle(at, 9, line)
         ..drawCircle(at, 2.5 + more / 2, Paint()..color = color);
-    }
-  }
-
-  /// Which way the drawing's axes point, in a corner.
-  void _axes(Canvas canvas, Offset at) {
-    final axes = [
-      ('X', const CadVec3(1, 0), const Color(0xFFE5534B)),
-      ('Y', const CadVec3(0, 1), const Color(0xFF46A758)),
-      ('Z', CadVec3.unitZ, const Color(0xFF3E8BFF)),
-    ];
-    final back = camera.backAxis;
-    // The nearest last, on top.
-    axes.sort((a, b) => a.$2.dot(back).compareTo(b.$2.dot(back)));
-    for (final (name, axis, color) in axes) {
-      final d = Offset(axis.dot(camera.rightAxis), -axis.dot(camera.upAxis));
-      canvas.drawLine(
-        at,
-        at + d * 26,
-        Paint()
-          ..color = color
-          ..strokeWidth = 2
-          ..strokeCap = StrokeCap.round,
-      );
-      if (d.distance < 0.2) continue;
-      final label = TextPainter(
-        text: TextSpan(
-          text: name,
-          style: TextStyle(
-            color: color,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      label
-        ..paint(canvas, at + d * 34 - label.size.center(Offset.zero))
-        ..dispose();
     }
   }
 
