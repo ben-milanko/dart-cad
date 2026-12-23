@@ -297,6 +297,7 @@ class SolidFeature {
     this.sketch,
     this.face,
     this.through = false,
+    this.lean = CadVec3.zero,
     this.axis = (CadVec3.zero, const CadVec3(0, 1)),
     this.path = const [],
     this.pathClosed = false,
@@ -338,6 +339,9 @@ class SolidFeature {
   /// Whether [followFaces] keeps its height at what it takes to go down
   /// through all that comes before it in a combination.
   final bool through;
+
+  /// How far an extrusion goes along its own X and Y for each step up.
+  final CadVec3 lean;
 
   /// Two points on the line a revolution turns about.
   final (CadVec3, CadVec3) axis;
@@ -496,6 +500,7 @@ class SolidFeature {
           size(SolidSize.height),
           holes: o.holes,
           taper: size(SolidSize.taper),
+          lean: lean,
           frame: frame,
         ),
       ),
@@ -590,6 +595,7 @@ class SolidFeature {
       sketch: sketch?.scaled(by),
       face: face?._scaled(by),
       through: through,
+      lean: lean,
       axis: (axis.$1 * by, axis.$2 * by),
       path: loop(path),
       pathClosed: pathClosed,
@@ -696,6 +702,7 @@ class SolidFeature {
       sketch: drawn,
       face: face,
       through: through,
+      lean: CadVec3(0.0 - lean.x, lean.y),
       axis: kind == SolidKind.revolution
           ? (across(axis.$2), across(axis.$1))
           : axis,
@@ -784,6 +791,7 @@ class SolidFeature {
     sketch: sketch,
     face: face,
     through: through ?? this.through,
+    lean: lean,
     axis: axis ?? this.axis,
     path: path,
     pathClosed: pathClosed,
@@ -1331,6 +1339,7 @@ class SolidFeature {
     sketch: sketch,
     face: face ?? this.face,
     through: through ?? this.through,
+    lean: lean,
     axis: axis,
     path: path,
     pathClosed: pathClosed,
@@ -1511,6 +1520,7 @@ class SolidFeature {
           sketch: sketch,
           face: face,
           through: through,
+          lean: lean,
           axis: axis,
           path: path,
           pathClosed: pathClosed,
@@ -1550,6 +1560,7 @@ class SolidFeature {
     },
     if (face case final f?) 'face': f._toJson(),
     if (through) 'through': true,
+    if (lean.x != 0 || lean.y != 0) 'lean': [lean.x, lean.y],
     if (kind == SolidKind.revolution)
       'axis': [axis.$1.x, axis.$1.y, axis.$2.x, axis.$2.y],
     if (kind == SolidKind.sweep) ...{
@@ -1626,6 +1637,10 @@ class SolidFeature {
                 height: (s['height'] as num).toDouble(),
               ),
         ],
+        lean: switch (m['lean']) {
+          [final num x, final num y] => CadVec3(x.toDouble(), y.toDouble()),
+          _ => CadVec3.zero,
+        },
         axis: (CadVec3(axis[0], axis[1]), CadVec3(axis[2], axis[3])),
         position: _fromList(m['position']),
         rotation: _fromList(m['rotation']),
