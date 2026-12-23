@@ -61,6 +61,36 @@ void main() {
     }
   });
 
+  test('what is left out or rolled back stays so', () {
+    final box = solid.solids!.single, shape = box.build();
+    final rounded = SolidFeature(
+      kind: SolidKind.fillet,
+      sizes: const {SolidSize.radius: 2},
+      parts: [box.copyWith(name: 'Chock')],
+      edges: [EdgeMark.of(shape, shape.edges.first)],
+      name: 'Soft',
+      suppressed: true,
+    );
+    final part = PartSource.solids([rounded], units: CadUnits.millimeters);
+    final twin = PartTwin.mirrored(part)!;
+    final f = twin.source.solids!.single;
+    expect(
+      (f.name, f.suppressed, f.parts.single.name),
+      ('Soft', true, 'Chock'),
+    );
+    expectTwin(twin, part, askew, plane.point);
+    final sheet = PartSource.sheetMetal(bracket, units: CadUnits.millimeters);
+    final early = PartSource(
+      id: 'e',
+      kind: sheet.kind,
+      units: sheet.units,
+      data: {...SheetHistory.of(bracket).toJson(), 'end': 1},
+    );
+    final other = PartTwin.mirrored(early)!;
+    expect(other.source.sheetEnd, 1);
+    expectTwin(other, early, askew, plane.point);
+  });
+
   test('only solids get another size', () {
     CadVec3 half(CadVec3 p) => p * 0.5;
     final twin = PartTwin.scaled(solid, 0.5)!;
