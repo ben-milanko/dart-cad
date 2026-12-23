@@ -234,6 +234,46 @@ class ViewInPlace {
     return after < 1e-9 ? markLost(next) : timesLength(next, before / after);
   }
 
+  /// The line, circle or arc of this nearest to [p] of the drawing and no
+  /// further than [near] from it, as it is there. What shows comes before what
+  /// is behind something.
+  CadEntity? lineAt(CadVec3 p, double near) {
+    final q = local(p), reach = near / scale;
+    double far(CadEntity e) => switch (e) {
+      CadLine(:final start, :final end) => () {
+        final d = end - start, long = d.dot(d);
+        final f = long == 0 ? 0.0 : (q - start).dot(d) / long;
+        return (start + d * f.clamp(0.0, 1.0) - q).length;
+      }(),
+      CadCircle(:final center, :final radius) =>
+        ((q - center).length - radius).abs(),
+      CadArc(:final center, :final radius) => () {
+        final at = curveAt(e, (q.x, q.y));
+        final way = q - center;
+        return at is CadArcCurve && at.contains(math.atan2(way.y, way.x))
+            ? (way.length - radius).abs()
+            : double.infinity;
+      }(),
+      _ => double.infinity,
+    };
+    CadEntity? best;
+    var least = double.infinity;
+    for (final e in block.entities) {
+      final d = far(e);
+      if (d > reach) continue;
+      final rank = d + (e.props.layer == DrawingView.hiddenLayer ? reach : 0);
+      if (rank < least) (best, least) = (e, rank);
+    }
+    if (best == null) return null;
+    final at = world(CadVec3.zero), x = world(const CadVec3(1, 0)) - at;
+    return transformEntity(
+      best,
+      CadMatrix.translation(at.x, at.y) *
+          CadMatrix.rotationZ(math.atan2(x.y, x.x)) *
+          CadMatrix.scale(scale, scale, scale),
+    );
+  }
+
   /// The view this is of, null for one on a workshop drawing.
   ModelView? get model => _source.model;
 
@@ -339,11 +379,17 @@ ViewInPlace? viewMeasured(
   CadDrawing d,
   List<CadEntity> space,
   CadDimension dim,
+) => !dim.normal.isUnitZ || dim.links.nonNulls.length > 1
+    ? null
+    : viewUnderPoints(d, space, measuredPoints(dim));
+
+/// The view that all of [points] of [space] are on; see [viewMeasured].
+ViewInPlace? viewUnderPoints(
+  CadDrawing d,
+  List<CadEntity> space,
+  List<CadVec3> points,
 ) {
-  final points = measuredPoints(dim);
-  if (points.isEmpty || !dim.normal.isUnitZ || dim.links.nonNulls.length > 1) {
-    return null;
-  }
+  if (points.isEmpty) return null;
   if (ViewInPlace.at(d, space, points) case final view?) return view;
   if (identical(space, d.modelSpace)) return null;
   // The first is the sheet itself.
