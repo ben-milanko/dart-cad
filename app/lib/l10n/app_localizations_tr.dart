@@ -2404,4 +2404,39 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ribbonScans => '3B taramalar';
+
+  @override
+  String get agents => 'Yapay zekâ aracıları (MCP)';
+
+  @override
+  String get agentsAllow =>
+      'Bu bilgisayardaki aracıların DartCAD\'i kullanmasına izin ver';
+
+  @override
+  String get agentsAbout =>
+      'Yalnızca bu bilgisayarda anahtarı olan programlar bağlanabilir. Bir aracı bir dosyayı değiştirmeden önce DartCAD size sorar.';
+
+  @override
+  String get agentsConnect =>
+      'Claude Code\'u bağlamak için bunu bir terminalde bir kez çalıştırın:';
+
+  @override
+  String get agentsCopy => 'Komutu kopyala';
+
+  @override
+  String get agentsNewKey => 'Yeni anahtar';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Aracılar bağlanamıyor: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle =>
+      'Aracının bu dosyayı değiştirmesine izin verilsin mi?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Bir aracı $path dosyasının üzerine kaydetmek istiyor. Dosyanın şimdiki içeriği kaybolur.';
+  }
 }

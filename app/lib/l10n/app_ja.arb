@@ -671,5 +671,14 @@
   "historyShow": "表示",
   "scanAdd": "3Dスキャンを追加",
   "scanFileType": "3Dスキャン",
-  "ribbonScans": "3Dスキャン"
+  "ribbonScans": "3Dスキャン",
+  "agents": "AI エージェント (MCP)",
+  "agentsAllow": "このコンピューターのエージェントに DartCAD の使用を許可",
+  "agentsAbout": "接続できるのは、このコンピューター上のキーを持つプログラムだけです。エージェントがファイルを置き換える前に DartCAD が確認します。",
+  "agentsConnect": "Claude Code を接続するには、ターミナルでこれを一度実行します:",
+  "agentsCopy": "コマンドをコピー",
+  "agentsNewKey": "新しいキー",
+  "agentsFailed": "エージェントが接続できません: {error}",
+  "agentsReplaceTitle": "エージェントにこのファイルの置き換えを許可しますか?",
+  "agentsReplaceBody": "エージェントが {path} に上書き保存しようとしています。ファイルの現在の内容は失われます。"
 }

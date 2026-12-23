@@ -2443,4 +2443,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ribbonScans => 'عمليات المسح ثلاثية الأبعاد';
+
+  @override
+  String get agents => 'وكلاء الذكاء الاصطناعي (MCP)';
+
+  @override
+  String get agentsAllow => 'السماح للوكلاء على هذا الكمبيوتر باستخدام DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'لا يمكن الاتصال إلا للبرامج الموجودة على هذا الكمبيوتر التي لديها المفتاح. يسألك DartCAD قبل أن يستبدل وكيل ملفًا.';
+
+  @override
+  String get agentsConnect =>
+      'لتوصيل Claude Code، شغّل هذا الأمر مرة واحدة في الطرفية:';
+
+  @override
+  String get agentsCopy => 'نسخ الأمر';
+
+  @override
+  String get agentsNewKey => 'مفتاح جديد';
+
+  @override
+  String agentsFailed(String error) {
+    return 'لا يمكن للوكلاء الاتصال: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'هل تسمح للوكيل باستبدال هذا الملف؟';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'يريد وكيل الحفظ فوق $path. سيُفقد المحتوى الحالي للملف.';
+  }
 }

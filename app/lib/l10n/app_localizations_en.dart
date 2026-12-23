@@ -2404,6 +2404,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ribbonScans => '3D scans';
+
+  @override
+  String get agents => 'AI agents (MCP)';
+
+  @override
+  String get agentsAllow => 'Let agents on this computer use DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Only programs on this computer that have the key can connect. DartCAD asks you before an agent replaces a file.';
+
+  @override
+  String get agentsConnect =>
+      'To connect Claude Code, run this once in a terminal:';
+
+  @override
+  String get agentsCopy => 'Copy command';
+
+  @override
+  String get agentsNewKey => 'New key';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Agents can\'t connect: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Let the agent replace this file?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'An agent wants to save over $path. What the file holds now would be lost.';
+  }
 }
 
 /// The translations for English, as used in Australia (`en_AU`).
@@ -4802,6 +4835,39 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
 
   @override
   String get ribbonScans => '3D scans';
+
+  @override
+  String get agents => 'AI agents (MCP)';
+
+  @override
+  String get agentsAllow => 'Let agents on this computer use DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Only programs on this computer that have the key can connect. DartCAD asks you before an agent replaces a file.';
+
+  @override
+  String get agentsConnect =>
+      'To connect Claude Code, run this once in a terminal:';
+
+  @override
+  String get agentsCopy => 'Copy command';
+
+  @override
+  String get agentsNewKey => 'New key';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Agents can\'t connect: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Let the agent replace this file?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'An agent wants to save over $path. What the file holds now would be lost.';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -7200,4 +7266,37 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get ribbonScans => '3D scans';
+
+  @override
+  String get agents => 'AI agents (MCP)';
+
+  @override
+  String get agentsAllow => 'Let agents on this computer use DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Only programs on this computer that have the key can connect. DartCAD asks you before an agent replaces a file.';
+
+  @override
+  String get agentsConnect =>
+      'To connect Claude Code, run this once in a terminal:';
+
+  @override
+  String get agentsCopy => 'Copy command';
+
+  @override
+  String get agentsNewKey => 'New key';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Agents can\'t connect: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Let the agent replace this file?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'An agent wants to save over $path. What the file holds now would be lost.';
+  }
 }

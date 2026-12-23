@@ -2440,4 +2440,38 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ribbonScans => '3D-скани';
+
+  @override
+  String get agents => 'ШІ-агенти (MCP)';
+
+  @override
+  String get agentsAllow =>
+      'Дозволити агентам на цьому комп’ютері користуватися DartCAD';
+
+  @override
+  String get agentsAbout =>
+      'Підключитися можуть лише програми на цьому комп’ютері, які мають ключ. DartCAD запитує вас, перш ніж агент замінить файл.';
+
+  @override
+  String get agentsConnect =>
+      'Щоб підключити Claude Code, виконайте це один раз у терміналі:';
+
+  @override
+  String get agentsCopy => 'Копіювати команду';
+
+  @override
+  String get agentsNewKey => 'Новий ключ';
+
+  @override
+  String agentsFailed(String error) {
+    return 'Агенти не можуть підключитися: $error';
+  }
+
+  @override
+  String get agentsReplaceTitle => 'Дозволити агенту замінити цей файл?';
+
+  @override
+  String agentsReplaceBody(String path) {
+    return 'Агент хоче перезаписати $path. Поточний вміст файлу буде втрачено.';
+  }
 }

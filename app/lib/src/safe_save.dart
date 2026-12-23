@@ -23,16 +23,31 @@ class SafeSaver {
   SafeSaver({Future<Directory> Function()? supportDirectory})
     : _support = supportDirectory ?? getApplicationSupportDirectory;
 
+  /// Asked before a file that is there is replaced, by a save or an export.
+  /// Null lets all go ahead.
+  static Future<bool> Function(String path)? mayReplace;
+
+  /// Throws a [FileSystemException] when [path] is there and [mayReplace]
+  /// says no.
+  static Future<void> checkReplace(String path) async {
+    final ask = mayReplace;
+    if (ask == null || !await File(path).exists()) return;
+    if (!await ask(path)) {
+      throw FileSystemException('Not allowed to replace', path);
+    }
+  }
+
   final Future<Directory> Function() _support;
 
   /// The save under way. Saves run one at a time, so that two of the same
   /// file can't mix.
   Future<void> _last = Future.value();
 
-  Future<void> write(String path, Uint8List bytes) {
+  Future<void> write(String path, Uint8List bytes) async {
+    await checkReplace(path);
     final save = _last.then((_) => _write(path, bytes));
     _last = save.then((_) {}, onError: (_) {});
-    return save;
+    await save;
   }
 
   Future<void> _write(String path, Uint8List bytes) async {

@@ -671,5 +671,14 @@
   "historyShow": "Tampilkan",
   "scanAdd": "Tambah pindaian 3D",
   "scanFileType": "Pindaian 3D",
-  "ribbonScans": "Pindaian 3D"
+  "ribbonScans": "Pindaian 3D",
+  "agents": "Agen AI (MCP)",
+  "agentsAllow": "Izinkan agen di komputer ini memakai DartCAD",
+  "agentsAbout": "Hanya program di komputer ini yang memiliki kunci yang dapat terhubung. DartCAD bertanya kepada Anda sebelum agen mengganti file.",
+  "agentsConnect": "Untuk menghubungkan Claude Code, jalankan ini sekali di terminal:",
+  "agentsCopy": "Salin perintah",
+  "agentsNewKey": "Kunci baru",
+  "agentsFailed": "Agen tidak dapat terhubung: {error}",
+  "agentsReplaceTitle": "Izinkan agen mengganti file ini?",
+  "agentsReplaceBody": "Agen ingin menimpa {path}. Isi file saat ini akan hilang."
 }
