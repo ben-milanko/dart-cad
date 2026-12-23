@@ -908,6 +908,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sheetEdgeOptions => '边选项';
 
   @override
+  String get sheetRadiusType => '半径类型';
+
+  @override
+  String get sheetRadiusInside => '内侧';
+
+  @override
+  String get sheetRadiusOutside => '外侧';
+
+  @override
+  String get sheetAngleType => '角度类型';
+
+  @override
+  String get sheetAngleBend => '折弯角度';
+
+  @override
+  String get sheetAngleIncluded => '夹角';
+
+  @override
+  String get sheetBendTangent => '与折弯相切';
+
+  @override
+  String get sheetStartExtension => '起点延伸';
+
+  @override
+  String get sheetEndExtension => '终点延伸';
+
+  @override
+  String get sheetAsPart => '与零件相同';
+
+  @override
   String get sheetAddEdge => '再折弯一条边';
 
   @override
@@ -3337,6 +3367,36 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sheetEdgeOptions => '邊選項';
+
+  @override
+  String get sheetRadiusType => '半徑類型';
+
+  @override
+  String get sheetRadiusInside => '內側';
+
+  @override
+  String get sheetRadiusOutside => '外側';
+
+  @override
+  String get sheetAngleType => '角度類型';
+
+  @override
+  String get sheetAngleBend => '折彎角度';
+
+  @override
+  String get sheetAngleIncluded => '夾角';
+
+  @override
+  String get sheetBendTangent => '與折彎相切';
+
+  @override
+  String get sheetStartExtension => '起點延伸';
+
+  @override
+  String get sheetEndExtension => '終點延伸';
+
+  @override
+  String get sheetAsPart => '與零件相同';
 
   @override
   String get sheetAddEdge => '再折彎一條邊';

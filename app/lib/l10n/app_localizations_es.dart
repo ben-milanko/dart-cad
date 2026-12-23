@@ -924,6 +924,36 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sheetEdgeOptions => 'Opciones de la arista';
 
   @override
+  String get sheetRadiusType => 'Tipo de radio';
+
+  @override
+  String get sheetRadiusInside => 'Interior';
+
+  @override
+  String get sheetRadiusOutside => 'Exterior';
+
+  @override
+  String get sheetAngleType => 'Tipo de ángulo';
+
+  @override
+  String get sheetAngleBend => 'Ángulo de plegado';
+
+  @override
+  String get sheetAngleIncluded => 'Ángulo comprendido';
+
+  @override
+  String get sheetBendTangent => 'Tangente al pliegue';
+
+  @override
+  String get sheetStartExtension => 'Extensión inicial';
+
+  @override
+  String get sheetEndExtension => 'Extensión final';
+
+  @override
+  String get sheetAsPart => 'Como la pieza';
+
+  @override
   String get sheetAddEdge => 'Plegar otra arista';
 
   @override

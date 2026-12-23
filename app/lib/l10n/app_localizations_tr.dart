@@ -921,6 +921,36 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sheetEdgeOptions => 'Kenar seçenekleri';
 
   @override
+  String get sheetRadiusType => 'Yarıçap türü';
+
+  @override
+  String get sheetRadiusInside => 'İç';
+
+  @override
+  String get sheetRadiusOutside => 'Dış';
+
+  @override
+  String get sheetAngleType => 'Açı türü';
+
+  @override
+  String get sheetAngleBend => 'Büküm açısı';
+
+  @override
+  String get sheetAngleIncluded => 'Yüzeyler arası açı';
+
+  @override
+  String get sheetBendTangent => 'Büküme teğet';
+
+  @override
+  String get sheetStartExtension => 'Başlangıç uzantısı';
+
+  @override
+  String get sheetEndExtension => 'Bitiş uzantısı';
+
+  @override
+  String get sheetAsPart => 'Parça gibi';
+
+  @override
   String get sheetAddEdge => 'Başka bir kenarı bük';
 
   @override

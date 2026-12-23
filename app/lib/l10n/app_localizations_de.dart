@@ -926,6 +926,36 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sheetEdgeOptions => 'Kantenoptionen';
 
   @override
+  String get sheetRadiusType => 'Radiusart';
+
+  @override
+  String get sheetRadiusInside => 'Innen';
+
+  @override
+  String get sheetRadiusOutside => 'Außen';
+
+  @override
+  String get sheetAngleType => 'Winkelart';
+
+  @override
+  String get sheetAngleBend => 'Biegewinkel';
+
+  @override
+  String get sheetAngleIncluded => 'Öffnungswinkel';
+
+  @override
+  String get sheetBendTangent => 'Tangential zur Biegung';
+
+  @override
+  String get sheetStartExtension => 'Verlängerung am Anfang';
+
+  @override
+  String get sheetEndExtension => 'Verlängerung am Ende';
+
+  @override
+  String get sheetAsPart => 'Wie das Teil';
+
+  @override
   String get sheetAddEdge => 'Weitere Kante biegen';
 
   @override

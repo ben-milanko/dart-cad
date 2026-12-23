@@ -920,6 +920,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetEdgeOptions => 'Edge options';
 
   @override
+  String get sheetRadiusType => 'Radius type';
+
+  @override
+  String get sheetRadiusInside => 'Inside';
+
+  @override
+  String get sheetRadiusOutside => 'Outside';
+
+  @override
+  String get sheetAngleType => 'Angle type';
+
+  @override
+  String get sheetAngleBend => 'Bend';
+
+  @override
+  String get sheetAngleIncluded => 'Included';
+
+  @override
+  String get sheetBendTangent => 'Tangent';
+
+  @override
+  String get sheetStartExtension => 'Start extension';
+
+  @override
+  String get sheetEndExtension => 'End extension';
+
+  @override
+  String get sheetAsPart => 'As the part';
+
+  @override
   String get sheetAddEdge => 'Bend another edge';
 
   @override
@@ -3414,6 +3444,36 @@ class AppLocalizationsEnAu extends AppLocalizationsEn {
   String get sheetEdgeOptions => 'Edge options';
 
   @override
+  String get sheetRadiusType => 'Radius type';
+
+  @override
+  String get sheetRadiusInside => 'Inside';
+
+  @override
+  String get sheetRadiusOutside => 'Outside';
+
+  @override
+  String get sheetAngleType => 'Angle type';
+
+  @override
+  String get sheetAngleBend => 'Bend';
+
+  @override
+  String get sheetAngleIncluded => 'Included';
+
+  @override
+  String get sheetBendTangent => 'Tangent';
+
+  @override
+  String get sheetStartExtension => 'Start extension';
+
+  @override
+  String get sheetEndExtension => 'End extension';
+
+  @override
+  String get sheetAsPart => 'As the part';
+
+  @override
   String get sheetAddEdge => 'Bend another edge';
 
   @override
@@ -5906,6 +5966,36 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get sheetEdgeOptions => 'Edge options';
+
+  @override
+  String get sheetRadiusType => 'Radius type';
+
+  @override
+  String get sheetRadiusInside => 'Inside';
+
+  @override
+  String get sheetRadiusOutside => 'Outside';
+
+  @override
+  String get sheetAngleType => 'Angle type';
+
+  @override
+  String get sheetAngleBend => 'Bend';
+
+  @override
+  String get sheetAngleIncluded => 'Included';
+
+  @override
+  String get sheetBendTangent => 'Tangent';
+
+  @override
+  String get sheetStartExtension => 'Start extension';
+
+  @override
+  String get sheetEndExtension => 'End extension';
+
+  @override
+  String get sheetAsPart => 'As the part';
 
   @override
   String get sheetAddEdge => 'Bend another edge';

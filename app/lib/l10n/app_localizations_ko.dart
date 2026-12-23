@@ -911,6 +911,36 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sheetEdgeOptions => '모서리 옵션';
 
   @override
+  String get sheetRadiusType => '반지름 유형';
+
+  @override
+  String get sheetRadiusInside => '안쪽';
+
+  @override
+  String get sheetRadiusOutside => '바깥쪽';
+
+  @override
+  String get sheetAngleType => '각도 유형';
+
+  @override
+  String get sheetAngleBend => '굽힘 각도';
+
+  @override
+  String get sheetAngleIncluded => '사잇각';
+
+  @override
+  String get sheetBendTangent => '굽힘에 접함';
+
+  @override
+  String get sheetStartExtension => '시작 연장';
+
+  @override
+  String get sheetEndExtension => '끝 연장';
+
+  @override
+  String get sheetAsPart => '부품과 동일';
+
+  @override
   String get sheetAddEdge => '다른 모서리도 굽히기';
 
   @override

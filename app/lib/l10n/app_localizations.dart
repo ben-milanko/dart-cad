@@ -1628,6 +1628,66 @@ abstract class AppLocalizations {
   /// **'Edge options'**
   String get sheetEdgeOptions;
 
+  /// Choice: which face the bend radius of a flange is that of.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius type'**
+  String get sheetRadiusType;
+
+  /// Bend radius of the inside face.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside'**
+  String get sheetRadiusInside;
+
+  /// Bend radius of the outside face.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside'**
+  String get sheetRadiusOutside;
+
+  /// Choice: which angle the angle of a flange is.
+  ///
+  /// In en, this message translates to:
+  /// **'Angle type'**
+  String get sheetAngleType;
+
+  /// How far the sheet turns at the bend.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend'**
+  String get sheetAngleBend;
+
+  /// The angle between the plate and the flange: 180 degrees less the bend angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Included'**
+  String get sheetAngleIncluded;
+
+  /// Flange position: the outside of the bend is tangent to a plane square to the plate at the edge, so that the bend is all inside the edge.
+  ///
+  /// In en, this message translates to:
+  /// **'Tangent'**
+  String get sheetBendTangent;
+
+  /// Number field: how much wider than its bend the flange is at its start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start extension'**
+  String get sheetStartExtension;
+
+  /// Number field: how much wider than its bend the flange is at its end.
+  ///
+  /// In en, this message translates to:
+  /// **'End extension'**
+  String get sheetEndExtension;
+
+  /// Choice under Unfold by: the bend uses the rule of the whole part and has none of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'As the part'**
+  String get sheetAsPart;
+
   /// Sheet metal tool and button: the selected flange also bends the edges clicked next, with the same sizes.
   ///
   /// In en, this message translates to:
