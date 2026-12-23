@@ -67,6 +67,10 @@ abstract interface class CadLens implements Listenable {
   /// line before the face it is on.
   CadSceneHit? pick(Offset screen, {double reach, bool lines});
 
+  /// The whole face of a part that the face [hit] is a piece of, unless it
+  /// is curved in another way than round.
+  CadSceneFace? faceOf(CadSceneHit hit);
+
   /// The round edge of a part that the line [hit] is a piece of, if it is.
   CadSceneCircle? circleOf(CadSceneHit hit);
 

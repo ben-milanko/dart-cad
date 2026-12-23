@@ -2057,9 +2057,13 @@ class CadDisplayListBuilder {
             final l = s.props.layer == '0' ? layer : s.props.layer;
             _layers.add(l);
             _out.add(
-              CadSkin(l, _resolveColor(s.props.color, l, child), [
-                for (final p in s.points) m.map(p),
-              ], s.faces)..opacity = _opacityOf(s.props, l, child),
+              CadSkin(
+                l,
+                _resolveColor(s.props.color, l, child),
+                [for (final p in s.points) m.map(p)],
+                s.faces,
+                whole: true,
+              )..opacity = _opacityOf(s.props, l, child),
             );
           }
           _ofPart = true;

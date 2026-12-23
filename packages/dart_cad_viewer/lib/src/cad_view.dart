@@ -15,6 +15,8 @@ import '../l10n/dart_cad_viewer_localizations.dart';
 import 'cad_ghost.dart';
 import 'cad_commands.dart' show GripCommand;
 import 'cad_l10n.dart';
+import 'cad_lens.dart';
+import 'cad_measure.dart';
 import 'cad_painter.dart';
 import 'cad_scene_view.dart';
 import 'cad_view_controller.dart';
@@ -1373,13 +1375,28 @@ class _OverlayPainter extends CustomPainter {
     final from = c.measureFrom;
     final done = c.measurement;
     CadMeasurement? m;
+    final spot = pointer?.spot;
+    if (c.lens case final lens?) {
+      for (final s in [c.measuredFrom, spot]) {
+        if (s != null) _spot(canvas, size, lens, s);
+      }
+      if (spot != null && c.spotText(spot) != null) {
+        _pill(
+          canvas,
+          size,
+          pointer!.screen! + const Offset(18, 22),
+          c.spotText(spot)!,
+          dark ? const Color(0xFF3A3F48) : const Color(0xFFEDEFF3),
+          textColor: dark ? const Color(0xFFFFFFFF) : const Color(0xFF1E2127),
+          left: true,
+        );
+      }
+    }
     if (from != null && pointer != null) {
-      m = CadMeasurement(
-        from,
-        pointer.point,
-        fromHeight: c.height,
-        toHeight: pointer.spot?.z ?? 0,
-      );
+      m = switch ((c.measuredFrom, spot)) {
+        (final a?, final b?) => CadMeasurement.between(a, b),
+        _ => CadMeasurement(from, pointer.point),
+      };
     } else if (done != null) {
       m = done;
     }
@@ -1389,7 +1406,7 @@ class _OverlayPainter extends CustomPainter {
     }
     final a = c.toScreen(m.from, height: m.fromHeight);
     final z = c.toScreen(m.to, height: m.toHeight);
-    canvas.drawLine(a, z, line);
+    if (m.isApart) canvas.drawLine(a, z, line);
     _dot(canvas, a);
     _dot(canvas, z);
     _pill(
@@ -1399,6 +1416,26 @@ class _OverlayPainter extends CustomPainter {
       c.measurementText(m),
       accent,
     );
+  }
+
+  /// Marks the edge or face [s] stands for.
+  void _spot(Canvas canvas, Size size, CadLens lens, CadMeasureSpot s) {
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    if (s.edge case (final a, final b)) {
+      canvas.drawLine(lens.project(a), lens.project(b), _stroke(accent, 3));
+    }
+    if (s.face case final face?) {
+      canvas.drawVertices(
+        ui.Vertices(ui.VertexMode.triangles, [
+          for (final (a, b, c) in face.triangles)
+            for (final p in [a, b, c]) lens.project(p),
+        ]),
+        BlendMode.dst,
+        Paint()..color = accent.withValues(alpha: 0.3),
+      );
+    }
+    canvas.restore();
   }
 
   void _crosshair(Canvas canvas, Size size, CadPointer pointer) {
