@@ -33,6 +33,25 @@ class _Step {
   /// the step changes tables (layers), which needs a full redraw.
   final CadEditChange? forward, backward;
 
+  /// What the step takes out of lists and puts into them, for steps that need
+  /// a full redraw all the same.
+  List<_Plan> plans = const [];
+
+  /// See [CadEditSession.lastSwaps].
+  List<CadEditChange> swaps({required bool forward}) => plans.isEmpty
+      ? [?(forward ? this.forward : backward)]
+      : [
+          for (final p in plans)
+            if ((
+                  [for (final (_, e) in p.removed) e],
+                  [for (final (_, e) in p.inserted) e],
+                )
+                case (final out, final into))
+              forward
+                  ? CadEditChange(p.list, out, into)
+                  : CadEditChange(p.list, into, out),
+        ];
+
   /// [CadEditSession.revision] on either side of the step.
   late final int before, after;
 
@@ -133,6 +152,7 @@ class CadEditSession {
     }
     drawing.invalidateIndexes();
     lastChange = null;
+    lastSwaps = const [];
     lastLayerChange = null;
     lastFollowed = const {};
     lastLost = 0;
@@ -212,6 +232,11 @@ class CadEditSession {
   /// changed something else (a layer) and everything should be redrawn.
   CadEditChange? lastChange;
 
+  /// The entities the latest edit, undo or redo swapped, in every list it
+  /// changed. Unlike [lastChange] this says so too when everything should be
+  /// redrawn, for whoever keeps track of entities.
+  List<CadEditChange> lastSwaps = const [];
+
   /// Hatches and dimensions the latest edit changed because the objects they
   /// follow did, or that the edit had in another version: what they were, or
   /// the edit made of them, and what they are now.
@@ -271,6 +296,7 @@ class CadEditSession {
     lastFollowed = followed;
     lastLayerChange = null;
     lastChange = CadEditChange(list, [...was.values], [...now.values]);
+    lastSwaps = [lastChange!];
     now.forEach((i, e) => list[i] = e);
     if (!step) {
       _adjusted = true;
@@ -344,6 +370,7 @@ class CadEditSession {
   void _push(_Step s) {
     _parts = null;
     lastChange = s.forward;
+    lastSwaps = s.swaps(forward: true);
     lastLayerChange = s.layersForward;
     s.redo();
     _undo.add(s);
@@ -361,6 +388,7 @@ class CadEditSession {
     lastLost = 0;
     lastFollowed = const {};
     lastChange = s.backward;
+    lastSwaps = s.swaps(forward: false);
     lastLayerChange = s.layersBackward;
     s.undo();
     _redo.add(s);
@@ -376,6 +404,7 @@ class CadEditSession {
     lastLost = 0;
     lastFollowed = const {};
     lastChange = s.forward;
+    lastSwaps = s.swaps(forward: true);
     lastLayerChange = s.layersForward;
     s.redo();
     _undo.add(s);
@@ -587,7 +616,7 @@ class CadEditSession {
         },
         redrawAll ? null : CadEditChange(list, out, into),
         redrawAll ? null : CadEditChange(list, into, out),
-      ),
+      )..plans = plans,
     );
   }
 
@@ -663,7 +692,7 @@ class CadEditSession {
           }
           drawing.invalidateIndexes();
         },
-      ),
+      )..plans = plans,
     );
   }
 
