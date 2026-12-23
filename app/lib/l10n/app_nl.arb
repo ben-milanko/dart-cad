@@ -5,7 +5,7 @@
   "openDrawing": "Tekening openen",
   "newDrawing": "Nieuwe tekening",
   "dropHint": "of zet hier een bestand neer · {shortcut}",
-  "supportedFormats": "DWG R13–2018, DXF, DGN V7 en V8, PDF",
+  "supportedFormats": "DWG R13–2018, DXF, DGN V7 en V8, STEP, PDF",
   "recentFiles": "Recent",
   "clearRecent": "Wissen",
   "removeFromList": "Uit lijst verwijderen",
@@ -34,10 +34,10 @@
   "couldNotReadMoved": "Kan {name} niet lezen. Het bestand is mogelijk verplaatst of verwijderd.",
   "partsUnreadable": "{count, plural, =1{Delen van deze tekening konden niet worden gelezen (1 fout). Zie tekeninginfo.} other{Delen van deze tekening konden niet worden gelezen ({count} fouten). Zie tekeninginfo.}}",
   "openFailed": "{name}: {message}",
-  "notADrawing": "Geen DWG-, DXF-, DGN- of PDF-bestand",
+  "notADrawing": "Geen DWG-, DXF-, DGN-, STEP- of PDF-bestand",
   "couldNotRead": "Kan {name} niet lezen: {error}",
   "opening": "{name} openen…",
-  "dropToOpen": "Zet een DWG-, DXF-, DGN- of PDF-bestand neer om het te openen",
+  "dropToOpen": "Zet een DWG-, DXF-, DGN-, STEP- of PDF-bestand neer om het te openen",
   "info": "Info",
   "dismiss": "Sluiten",
   "repeatCommand": "{command} herhalen",
@@ -694,5 +694,7 @@
   "solidSlantDirection": "Hellingsrichting",
   "solidSmooth": "Vloeiende zijden",
   "solidSquareStart": "Haaks aan de onderkant",
-  "solidSquareEnd": "Haaks aan de bovenkant"
+  "solidSquareEnd": "Haaks aan de bovenkant",
+  "stepAdd": "STEP-bestand toevoegen",
+  "stepFileType": "STEP-bestanden"
 }
