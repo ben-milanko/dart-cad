@@ -32,6 +32,7 @@ class SceneShot {
     this.lineWidth = 1,
     this.marks = const [],
     this.eye,
+    this.standIn,
   });
 
   final CadScene scene;
@@ -48,6 +49,10 @@ class SceneShot {
   final int lineWidth;
   final List<CadSceneMark> marks;
   final double? eye;
+
+  /// Drawn as well: a part shown another way than [scene] has it, which
+  /// changes while that doesn't. Its marks aren't drawn.
+  final SceneShot? standIn;
 
   /// Whether a [SceneDrawer] can draw this. Scans are left to
   /// [CadSceneRenderer], which thins them out.

@@ -189,15 +189,6 @@ void main() {
     _expectSame(keeper.of(d), CadScene.of(d));
   });
 
-  test('a stand-in changes only what it stands for', () {
-    final standIn = _plate('q', 33), es = d.modelSpace;
-    final after = keeper.of(d, standIn: standIn);
-    _expectSame(after, CadScene.of(d, standIn: standIn));
-    expectKept(after, es[1], true);
-    expectKept(after, es[9], false);
-    _expectSame(keeper.of(d), CadScene.of(d));
-  });
-
   test('hiding leaves out, and layers change everything', () {
     final es = d.modelSpace, hidden = {es[1], es[6]};
     _expectSame(keeper.of(d, hidden: hidden), CadScene.of(d, hidden: hidden));

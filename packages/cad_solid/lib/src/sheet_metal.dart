@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:cad_model/cad_model.dart';
 
@@ -23,6 +24,7 @@ import 'surface.dart';
 import 'triangulate.dart';
 
 part 'sheet_cut.dart';
+part 'sheet_folding.dart';
 part 'sheet_ribs.dart';
 
 /// A sheet metal part that can't be made as described. [message] says why,
@@ -1205,6 +1207,16 @@ class SheetMetalPart {
     return b.build();
   }
 
+  /// [mesh] for showing the part being folded, many times a second. Its bends
+  /// are as finely divided as when folded, and it has no stiffeners.
+  SheetFolding folding({double tolerance = 0.05}) {
+    final last = _folding[this];
+    if (last != null && last._tolerance == tolerance) return last;
+    return _folding[this] = SheetFolding._(this, tolerance);
+  }
+
+  static final _folding = Expando<SheetFolding>();
+
   late final Solid _solid = solidOfSheetMetal(this);
 
   /// Throws a [SheetMetalException] when the part can't be made.
@@ -2033,6 +2045,7 @@ class SheetMetalPart {
     double tolerance,
     double fold,
   ) {
+    b.nextPlace();
     // Flattened outline, remembering which segments continue into a bend.
     final outer = <CadPolylineVertex>[];
     final bends = <int, _Bend>{};
@@ -2137,10 +2150,12 @@ class SheetMetalPart {
     _BendCurve curve,
     double tolerance,
   ) {
+    b.nextPlace();
     final t = thickness;
+    // The same number at every stage of folding.
     final steps = curve.flat
         ? 1
-        : arcSteps(curve.radius + t, curve.angle, tolerance);
+        : arcSteps(bend.radius + t, bend.flange.angle, tolerance);
     // Points at the end and at the start of the parent's edge.
     CadVec3 p(int i, double h) =>
         curve.at(-bend.pastEnd(i / steps), i / steps, h);

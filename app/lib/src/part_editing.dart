@@ -105,6 +105,7 @@ class PartEditing extends ChangeNotifier {
     }
     _choose(model, step);
     model.addListener(_modelChanged);
+    model.folding.addListener(_folded);
     drawing.addListener(_drawingChanged);
     scene.tool = _EditTool(this);
     _show();
@@ -134,6 +135,7 @@ class PartEditing extends ChangeNotifier {
     // The part may have gone with that.
     if (_model != model) return;
     model.removeListener(_modelChanged);
+    model.folding.removeListener(_folded);
     drawing.removeListener(_drawingChanged);
     _forget();
     scene
@@ -153,12 +155,14 @@ class PartEditing extends ChangeNotifier {
     _edge = _over = null;
     _edges = null;
     _placeIn = null;
+    _shownIn = null;
   }
 
   @override
   void dispose() {
     sketching.removeListener(_sketchChanged);
     _model?.removeListener(_modelChanged);
+    _model?.folding.removeListener(_folded);
     drawing.removeListener(_drawingChanged);
     _forget();
     super.dispose();
@@ -294,7 +298,11 @@ class PartEditing extends ChangeNotifier {
       if (!_sketched) close();
       return;
     }
-    if (_content == drawing.contentVersion) return;
+    if (_content == drawing.contentVersion) {
+      // Hiding objects makes another scene too, without what this shows.
+      if (_shownIn != null && !identical(_shownIn, _scene!.scene)) _show();
+      return;
+    }
     _content = drawing.contentVersion;
     final m = _model!;
     if (_place == null && !_findAgain()) return close();
@@ -391,12 +399,15 @@ class PartEditing extends ChangeNotifier {
 
   static const _marked = 0xFF9800;
 
+  /// The scene that [_show] was last for.
+  CadScene? _shownIn;
+
   /// Shows the part as it is now, and what is picked and selected on it.
   void _show() {
-    final scene = _scene!, m = _model!;
-    // Unfolding is only for looking.
-    scene.standIn = m.fold == 1 ? null : _asSeen(m);
+    final scene = _scene!;
+    _shownIn = scene.scene;
     if (_place == null) return;
+    scene.standIn = _asSeen();
     final others = Map<CadPlace, int>.identity();
     final quiet = drawing.darkBackground ? 0x5B626E : 0xC6CBD3;
     for (final i in scene.scene.items) {
@@ -436,24 +447,63 @@ class PartEditing extends ChangeNotifier {
     ];
   }
 
-  CadBlock _asSeen(SheetMetalModel m) {
-    final block = drawing.drawing.block(part!.block)!;
-    final mesh = m.mesh(), frame = m.source.frame;
-    return CadBlock(
-      block.name,
-      basePoint: block.basePoint,
-      entities: meshFaces(
-        TriMesh(
-          [for (final p in mesh.points) frame.movePoint(p)],
-          mesh.triangles,
-          mesh.faces,
-          seams: mesh.seams,
-          smoothFaces: mesh.smoothFaces,
-        ),
-        block.entities.firstOrNull?.props ?? const CadEntityProps(),
-      ),
-    );
+  /// Follows the slider. Everything but the part stays as it is.
+  void _folded() {
+    _edges = null;
+    _over = null;
+    if (_place == null) return;
+    _scene!.standIn = _asSeen();
+    _mark();
   }
+
+  /// The part as far as it is folded, which is only for looking, or null when
+  /// that is how the drawing has it.
+  ({CadPlace place, CadScene scene})? _asSeen() {
+    final m = _model!;
+    if (m.fold == 1) return null;
+    final place = _place!, folding = m.foldingMesh;
+    final (:points, :normals) = folding.at(m.fold);
+    // As one step from the part's own coordinates to those of the drawing.
+    final at = place.matrix * _matrixOf(m.source.frame);
+    for (var i = 0; i < points.length; i += 3) {
+      final p = at.map(CadVec3(points[i], points[i + 1], points[i + 2]));
+      points[i] = p.x;
+      points[i + 1] = p.y;
+      points[i + 2] = p.z;
+    }
+    for (var i = 0; i < normals.length; i += 3) {
+      final n = at
+          .mapVector(CadVec3(normals[i], normals[i + 1], normals[i + 2]))
+          .normalized();
+      normals[i] = n.x;
+      normals[i + 1] = n.y;
+      normals[i + 2] = n.z;
+    }
+    final scene = _scene!.scene.standIn(
+      place,
+      points: points,
+      faces: folding.triangles,
+      edges: folding.edges,
+      normals: normals,
+      normalOf: folding.normalOf,
+    );
+    return scene == null ? null : (place: place, scene: scene);
+  }
+
+  static CadMatrix _matrixOf(Frame3 f) => CadMatrix(
+    f.x.x,
+    f.y.x,
+    f.z.x,
+    f.origin.x, //
+    f.x.y,
+    f.y.y,
+    f.z.y,
+    f.origin.y,
+    f.x.z,
+    f.y.z,
+    f.z.z,
+    f.origin.z,
+  );
 
   // ---- Tools
 

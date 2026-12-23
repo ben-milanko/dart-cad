@@ -141,10 +141,7 @@ class PartEditingBar extends StatelessWidget {
                       SizedBox(
                         width: roomy ? 130 : 90,
                         height: dense ? 24 : 40,
-                        child: Slider(
-                          value: m!.fold,
-                          onChanged: (v) => m.fold = v,
-                        ),
+                        child: FoldSlider(m!),
                       ),
                       if (roomy)
                         Text(l.sheetFolded, style: theme.textTheme.bodySmall),

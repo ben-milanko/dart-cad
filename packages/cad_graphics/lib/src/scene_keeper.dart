@@ -12,12 +12,8 @@ class CadSceneKeeper {
   _State? _state;
 
   /// Model space of [drawing] as it is now, as [CadScene.of] gives it.
-  CadScene of(
-    CadDrawing drawing, {
-    Set<CadEntity> hidden = const {},
-    CadBlock? standIn,
-  }) {
-    final state = _State(drawing, standIn, _state);
+  CadScene of(CadDrawing drawing, {Set<CadEntity> hidden = const {}}) {
+    final state = _State(drawing, _state);
     final changed = _state == null ? null : state.changedSince(_state!);
     final kept = CadKept(
       _kept,
@@ -31,7 +27,6 @@ class CadSceneKeeper {
       drawing,
       spatial: true,
       hidden: hidden,
-      standIn: standIn,
     ).buildModel(kept: kept);
     _state = state;
     _kept = kept;
@@ -50,7 +45,7 @@ Iterable<String> _blocksOf(CadEntity e) => switch (e) {
 /// What the look of an object depends on besides itself. Definitions are
 /// immutable but for the entities of a block, so comparing is quick.
 class _State {
-  _State(CadDrawing d, CadBlock? standIn, _State? was)
+  _State(CadDrawing d, _State? was)
     : _shared = [
         d,
         d.fonts,
@@ -64,11 +59,6 @@ class _State {
       _blocks = {
         for (final MapEntry(:key, :value) in d.blocks.entries)
           key.toUpperCase(): _Held(value, was?._blocks[key.toUpperCase()]),
-        if (standIn != null)
-          standIn.name.toUpperCase(): _Held(
-            standIn,
-            was?._blocks[standIn.name.toUpperCase()],
-          ),
       };
 
   final List<Object?> _shared;

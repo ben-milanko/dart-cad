@@ -100,25 +100,141 @@ class CadSceneItem {
 class CadScene {
   CadScene._(this.origin, this.layers);
 
-  /// Gathers model space of [drawing], without [hidden], and with [standIn]
-  /// for the block of that name.
-  factory CadScene.of(
-    CadDrawing drawing, {
-    Set<CadEntity> hidden = const {},
-    CadBlock? standIn,
-  }) => CadScene.from(
-    CadDisplayListBuilder(
-      drawing,
-      spatial: true,
-      hidden: hidden,
-      standIn: standIn,
-    ).buildModel(),
-  );
+  /// Gathers model space of [drawing], without [hidden].
+  factory CadScene.of(CadDrawing drawing, {Set<CadEntity> hidden = const {}}) =>
+      CadScene.from(
+        CadDisplayListBuilder(
+          drawing,
+          spatial: true,
+          hidden: hidden,
+        ).buildModel(),
+      );
 
   /// From a display list built with [CadDisplayListBuilder.spatial]. What
   /// [was] has of the same primitives is copied from there.
   factory CadScene.from(CadDisplayList list, {CadScene? was}) =>
       (_SceneBuilder(list, was)..add(list.primitives)).build();
+
+  /// The surface of one part, to be shown in place of what this scene has of
+  /// it in [place], as when it is being folded. It has the same layer, colour
+  /// and origin. Null when there is no such part here.
+  ///
+  /// [points] are x, y, z in the coordinates of the drawing, [faces] three of
+  /// them for each triangle and [edges] two for each line. [normals] are x,
+  /// y, z too, and [normalOf] says which one each corner of [faces] has.
+  CadScene? standIn(
+    CadPlace place, {
+    required Float64List points,
+    required Int32List faces,
+    required Int32List edges,
+    required Float64List normals,
+    required Int32List normalOf,
+  }) {
+    CadSceneItem? skin, edge;
+    for (final i in items) {
+      if (!(i.place?.isIn(place) ?? false)) continue;
+      if (i.primitive is CadSkin) skin ??= i;
+      if (i.ofPart) edge ??= i;
+      if (skin != null && edge != null) break;
+    }
+    if (skin == null) return null;
+    final out = CadScene._(origin, layers);
+    final corners = Float64List(points.length);
+    final whole = CadSceneItem._(
+      _like(CadSkin(skin.primitive.layer, skin.primitive.color, [], []), skin),
+      false,
+    );
+    for (var i = 0; i < points.length; i += 3) {
+      final x = corners[i] = points[i] - origin.x;
+      final y = corners[i + 1] = points[i + 1] - origin.y;
+      final z = corners[i + 2] = points[i + 2] - origin.z;
+      whole._grow(x, y, z);
+    }
+    final facing = Float32List(faces.length * 3);
+    for (var i = 0, to = 0; i < faces.length; i++) {
+      final n = normalOf[i] * 3;
+      facing[to++] = normals[n];
+      facing[to++] = normals[n + 1];
+      facing[to++] = normals[n + 2];
+    }
+    final lines = Float64List(edges.length * 3);
+    for (var i = 0, to = 0; i < edges.length; i++) {
+      final p = edges[i] * 3;
+      lines[to++] = corners[p];
+      lines[to++] = corners[p + 1];
+      lines[to++] = corners[p + 2];
+    }
+    whole
+      .._corner1 = points.length ~/ 3
+      .._face1 = faces.length ~/ 3;
+    out.items.add(whole);
+    final from = (edge ?? skin);
+    out.items.add(
+      CadSceneItem._(
+          _like(
+            CadSegments(
+              from.primitive.layer,
+              from.primitive.color,
+              Float64List(0),
+            ),
+            from,
+          ),
+          true,
+        )
+        .._corner0 = whole._corner1
+        .._corner1 = whole._corner1
+        .._face0 = whole._face1
+        .._face1 = whole._face1
+        .._line1 = edges.length ~/ 2
+        .._minX = whole._minX
+        .._minY = whole._minY
+        .._minZ = whole._minZ
+        .._maxX = whole._maxX
+        .._maxY = whole._maxY
+        .._maxZ = whole._maxZ,
+    );
+    return out
+      ..corners = corners
+      ..faces = faces
+      ..normals = facing
+      ..lines = lines
+      ..rings = Int32List(0);
+  }
+
+  static CadPrimitive _like(CadPrimitive p, CadSceneItem item) => p
+    ..source = item.source
+    ..place = item.place
+    ..opacity = item.primitive.opacity
+    ..frozenBy = item.primitive.frozenBy;
+
+  /// This with everything in [other], which has the same origin, after it.
+  CadScene joined(CadScene other) {
+    final corner = corners.length ~/ 3, face = faceCount, line = lineCount;
+    final ring = rings.length ~/ 2;
+    return CadScene._(origin, layers)
+      ..items.addAll(items)
+      ..items.addAll([
+        for (final i in other.items)
+          i._shifted(corner, face, line, ring).._moved = i._moved,
+      ])
+      ..texts.addAll(texts)
+      ..texts.addAll([for (final i in other.texts) i + items.length])
+      ..corners = (Float64List(corners.length + other.corners.length)
+        ..setAll(0, corners)
+        ..setAll(corners.length, other.corners))
+      ..faces = (Int32List(faces.length + other.faces.length)
+        ..setAll(0, faces)
+        ..setAll(faces.length, [for (final i in other.faces) i + corner]))
+      ..normals = (Float32List(normals.length + other.normals.length)
+        ..setAll(0, normals)
+        ..setAll(normals.length, other.normals))
+      ..lines = (Float64List(lines.length + other.lines.length)
+        ..setAll(0, lines)
+        ..setAll(lines.length, other.lines))
+      ..rings = (Int32List(rings.length + other.rings.length)
+        ..setAll(0, rings)
+        ..setAll(rings.length, [for (final i in other.rings) i + corner]));
+  }
 
   /// What the coordinates below are relative to, so that they stay small
   /// for a drawing far from zero.

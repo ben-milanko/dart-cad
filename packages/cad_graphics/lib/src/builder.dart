@@ -111,7 +111,6 @@ class CadDisplayListBuilder {
     this.defaultLineweight = 0,
     this.hidden = const {},
     this.spatial = false,
-    this.standIn,
     List<String> frozenLayers = const [],
   }) : _frozenHere = {for (final l in frozenLayers) l.toUpperCase()};
 
@@ -130,11 +129,6 @@ class CadDisplayListBuilder {
   /// Whether to say where everything is in space ([CadPrimitive.spatial]),
   /// and to give the faces of parts ([CadSkin]), for a 3D view.
   final bool spatial;
-
-  /// Shown wherever the drawing refers to a block of this name, instead of
-  /// its own: one that is being changed.
-  final CadBlock? standIn;
-  late final _standInKey = standIn?.name.toUpperCase();
 
   /// Layers left out, with everything in the blocks placed on them: those a
   /// viewport freezes, when model space is built as seen through it.
@@ -2040,9 +2034,7 @@ class CadDisplayListBuilder {
     _Ctx ctx,
   ) {
     if (ctx.depth >= maxDepth) return null;
-    final block = ins.block.toUpperCase() == _standInKey
-        ? standIn
-        : drawing.block(ins.block);
+    final block = drawing.block(ins.block);
     if (block == null) return null;
     final key = block.name.toUpperCase();
     if (_expanding.contains(key)) return null;
