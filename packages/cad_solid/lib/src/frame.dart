@@ -75,3 +75,35 @@ Frame3 turnAbout(CadVec3 point, CadVec3 axis, double angle) {
   final up = (z - x * z.dot(x)).normalized();
   return Frame3(point - turn(point), x, up.cross(x), up);
 }
+
+/// A plane that things are mirrored in.
+class MirrorPlane {
+  MirrorPlane(this.origin, CadVec3 normal) : normal = normal.normalized();
+
+  /// Any point on it.
+  final CadVec3 origin;
+
+  /// Square to it, one long. Either side will do.
+  final CadVec3 normal;
+
+  CadVec3 point(CadVec3 p) => p - normal * (2 * (p - origin).dot(normal));
+
+  CadVec3 vector(CadVec3 v) => v - normal * (2 * v.dot(normal));
+
+  /// This plane in the coordinates of [f].
+  MirrorPlane within(Frame3 f) =>
+      MirrorPlane(f.local(origin), f.inverse.moveVector(normal));
+
+  /// Where a thing in [f] goes, if in its own coordinates it is mirrored
+  /// along X: mirroring alone would leave its axes left-handed.
+  Frame3 alongX(Frame3 f) =>
+      Frame3(point(f.origin), vector(f.x) * -1, vector(f.y), vector(f.z));
+
+  /// Likewise for a thing that is mirrored along Y.
+  Frame3 alongY(Frame3 f) =>
+      Frame3(point(f.origin), vector(f.x), vector(f.y) * -1, vector(f.z));
+
+  /// Likewise for a thing that is mirrored along Z.
+  Frame3 alongZ(Frame3 f) =>
+      Frame3(point(f.origin), vector(f.x), vector(f.y), vector(f.z) * -1);
+}

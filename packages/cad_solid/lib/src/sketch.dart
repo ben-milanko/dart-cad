@@ -309,6 +309,107 @@ class Sketch {
     },
   );
 
+  /// This with left and right swapped, or top and bottom when [upsideDown].
+  /// Everything keeps its id, and the constraints hold as before.
+  Sketch mirrored({bool upsideDown = false}) {
+    (double, double) move(double x, double y) =>
+        upsideDown ? (x, 0 - y) : (0 - x, y);
+    return _with(
+      points: {
+        for (final p in points)
+          p.id: switch (move(p.x, p.y)) {
+            (final x, final y) => SketchPoint(p.id, x, y),
+          },
+      },
+      curves: {
+        for (final c in curves)
+          c.id: c is SketchArc
+              // Counter-clockwise again.
+              ? SketchArc(
+                  c.id,
+                  c.center,
+                  c.end,
+                  c.start,
+                  construction: c.construction,
+                )
+              : c,
+      },
+      constraints: {
+        for (final c in constraints)
+          c.id: SketchConstraint(
+            c.id,
+            c.rule,
+            // Those that are measured one way.
+            switch (c.rule) {
+              SketchRule.angle => [...c.of.reversed],
+              SketchRule.distanceX when !upsideDown => [...c.of.reversed],
+              SketchRule.distanceY when upsideDown => [...c.of.reversed],
+              _ => c.of,
+            },
+            value: c.value,
+            flip: c.flip,
+            label: switch (c.label) {
+              (final x, final y) => move(x, y),
+              null => null,
+            },
+          ),
+      },
+    );
+  }
+
+  /// This with [line] running from its end to its start.
+  Sketch turnLine(int line) {
+    final l = curve(line) as SketchLine;
+    return _with(
+      curves: {
+        ..._curves,
+        line: SketchLine(line, l.end, l.start, construction: l.construction),
+      },
+      constraints: {
+        for (final c in constraints)
+          c.id: c.rule == SketchRule.angle && c.of.contains(line)
+              ? SketchConstraint(
+                  c.id,
+                  c.rule,
+                  c.of,
+                  value: c.value,
+                  flip: !c.flip,
+                  label: c.label,
+                )
+              : c,
+      },
+    );
+  }
+
+  /// This with the [frame] listed in the order of the corners of [loop],
+  /// which it is on already, going round either way. Null when it isn't.
+  Sketch? withFrameOrder(Loop loop) {
+    final n = loop.length;
+    if (n != frame.length) return null;
+    final corners = <int>[];
+    for (final v in loop) {
+      final id = frame
+          .where((id) => _distance(point(id), SketchPoint(id, v.x, v.y)) < 1e-6)
+          .firstOrNull;
+      if (id == null || corners.contains(id)) return null;
+      corners.add(id);
+    }
+    var s = this;
+    final sides = <int>[];
+    for (var i = 0; i < n; i++) {
+      final a = corners[i], b = corners[(i + 1) % n];
+      int? found;
+      for (final id in frameLines) {
+        final SketchLine(:start, :end) = curve(id) as SketchLine;
+        if (start == b && end == a) s = s.turnLine(id);
+        if (start == a && end == b || start == b && end == a) found = id;
+      }
+      if (found == null) return null;
+      sides.add(found);
+    }
+    return s._with(frame: corners, frameLines: sides);
+  }
+
   /// Drops the constraints that say what others already do.
   Sketch _withoutNeedless() {
     var s = this;
