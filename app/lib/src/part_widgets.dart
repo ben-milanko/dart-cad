@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_l10n.dart';
 import '../l10n/app_localizations.dart';
+import 'shortcuts.dart';
 import 'view_styles.dart';
 
 /// Asks before dropping an unsaved part. True to go ahead.
@@ -40,6 +41,7 @@ class PartScaffold extends StatefulWidget {
     required this.onUndo,
     required this.onRedo,
     required this.onSave,
+    required this.onOpen,
     required this.menu,
     required this.panel,
     this.toolbar,
@@ -55,7 +57,7 @@ class PartScaffold extends StatefulWidget {
   /// What went wrong last, shown above the view.
   final String? message;
   final VoidCallback? onUndo, onRedo;
-  final VoidCallback onSave;
+  final VoidCallback onSave, onOpen;
   final List<Widget> menu;
   final Widget panel;
 
@@ -96,8 +98,18 @@ class _PartScaffoldState extends State<PartScaffold> {
     _menu.currentState?.open(global, [
       ...own,
       if (own.isNotEmpty) const CadMenuDivider(),
-      CadMenuItem(l.undo, widget.onUndo, icon: Icons.undo),
-      CadMenuItem(l.redo, widget.onRedo, icon: Icons.redo),
+      CadMenuItem(
+        l.undo,
+        widget.onUndo,
+        icon: Icons.undo,
+        shortcut: platformShortcut(LogicalKeyboardKey.keyZ),
+      ),
+      CadMenuItem(
+        l.redo,
+        widget.onRedo,
+        icon: Icons.redo,
+        shortcut: platformShortcut(LogicalKeyboardKey.keyZ, shift: true),
+      ),
       const CadMenuDivider(),
       CadMenuItem(l.zoomExtents, view.fit, icon: Icons.fit_screen),
       for (final (label, camera) in _views(l))
@@ -192,30 +204,25 @@ class _PartScaffoldState extends State<PartScaffold> {
     void redo() => onRedo?.call();
     return CallbackShortcuts(
       bindings: {
-        for (final meta in [true, false]) ...{
-          SingleActivator(LogicalKeyboardKey.keyZ, meta: meta, control: !meta):
-              undo,
-          SingleActivator(
-            LogicalKeyboardKey.keyZ,
-            meta: meta,
-            control: !meta,
-            shift: true,
-          ): redo,
-          SingleActivator(LogicalKeyboardKey.keyS, meta: meta, control: !meta):
-              onSave,
-        },
+        ...undoShortcuts(undo, redo),
+        ...onShortcut(LogicalKeyboardKey.keyS, onSave),
+        ...onShortcut(LogicalKeyboardKey.keyO, widget.onOpen),
       },
       child: Scaffold(
         appBar: AppBar(
           title: Text(title),
           actions: [
             IconButton(
-              tooltip: l.undo,
+              tooltip: tipWithShortcut(l.undo, LogicalKeyboardKey.keyZ),
               icon: const Icon(Icons.undo),
               onPressed: onUndo,
             ),
             IconButton(
-              tooltip: l.redo,
+              tooltip: tipWithShortcut(
+                l.redo,
+                LogicalKeyboardKey.keyZ,
+                shift: true,
+              ),
               icon: const Icon(Icons.redo),
               onPressed: onRedo,
             ),
@@ -327,15 +334,25 @@ class OnOffTile extends StatelessWidget {
 
 /// An entry of [PartScaffold.menu].
 class PartMenuItem extends StatelessWidget {
-  const PartMenuItem(this.icon, this.label, this.onPressed, {super.key});
+  const PartMenuItem(
+    this.icon,
+    this.label,
+    this.onPressed, {
+    super.key,
+    this.shortcut,
+  });
 
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
 
+  /// Only shown, with Cmd or Ctrl: the page listens for the keys.
+  final LogicalKeyboardKey? shortcut;
+
   @override
   Widget build(BuildContext context) => MenuItemButton(
     leadingIcon: Icon(icon, size: 18),
+    shortcut: shortcut == null ? null : platformShortcut(shortcut!),
     onPressed: onPressed,
     child: Text(label),
   );
